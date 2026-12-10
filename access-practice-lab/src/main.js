@@ -82,6 +82,8 @@ const VIEW_LOADERS = {
   test: () => import("./views/test.js"),
   tests: () => import("./views/tests.js"),
   "wida-tests": () => import("./views/wida-tests.js"),
+  // English Essentials: the newcomer course, /essentials[/<lesson>|/certificate/<topic>] (src/essentials/).
+  essentials: () => import("./views/essentials.js"),
   "wida-test": () => import("./views/wida-test.js"),
   road: () => import("./views/road.js"),
   "ready-plan": () => import("./views/ready-plan.js"),
@@ -260,6 +262,8 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "test") return { ...r, view: "test", testId: b || "" };
   // WIDA Practice Tests: /wida-tests?cluster=, /wida-test/<cluster>/<domain|report|booklet|kinder> (src/wida/).
   if (a === "wida-tests") return { ...r, view: "wida-tests", cluster: q.get("cluster") || "" };
+  if (a === "essentials")
+    return { ...r, view: a, id: b || "", sub: c || "", skill: q.get("skill") || "", q: Object.fromEntries(q) };
   if (a === "wida-test") return { ...r, view: "wida-test", cluster: b || "", domain: c || "" };
   if (a === "listen-for-clue") return { ...r, view: a, round: Number(q.get("round") || 0) };
   // Context Lab: /domain-lab[/<Domain>[/<taskId>]] (src/views/domain-lab.js).

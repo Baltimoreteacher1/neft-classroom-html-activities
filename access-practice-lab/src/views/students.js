@@ -117,8 +117,21 @@ function sitemapCard(id, band, customLine = null) {
   };
 }
 
+/** English Essentials, opened at the lessons for this skill: first in every skill's row of places. */
+const essentialsPlace = (domain) => ({
+  id: "essentials",
+  href: `${BASE}/essentials?skill=${domain}`,
+  icon: "star",
+  name: ["English Essentials", "Inglés esencial"],
+  line: ["Short lessons for new English learners.", "Lecciones cortas para quienes empiezan inglés."],
+});
+
 /** Curated, grade-matched studio/activity cards for each domain (K–3 and 3–8). */
 function domainActivitiesFor(domain, band) {
+  return [essentialsPlace(domain), ...domainPlaces(domain, band)];
+}
+
+function domainPlaces(domain, band) {
   const q = `?grades=${band}`;
   if (isEarlyBand(band)) {
     const map = {

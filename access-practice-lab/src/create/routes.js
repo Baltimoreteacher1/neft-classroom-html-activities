@@ -309,6 +309,9 @@ export const ROUTES = Object.freeze({
   early: hub(
     "Early learners' home: a launcher of the early pages; Create opens the source picker.",
   ),
+  essentials: hub(
+    "English Essentials is a fixed newcomer course with no Create adapter yet; Create opens the source picker.",
+  ),
   evidence: hub(
     "Evidence Studio pairs readings from the practice activities and missions; Create opens the source picker (the practice activities family holds those readings).",
   ),
@@ -363,7 +366,9 @@ export const ROUTES = Object.freeze({
   ),
   tools: hub("Teacher tools."),
   units: hub("Units overview."),
-  offline: excluded("Offline packs: a device-storage page with no content to build from.", { tray: false }),
+  offline: excluded("Offline packs: a device-storage page with no content to build from.", {
+    tray: false,
+  }),
   "vocab-curriculum": hub("Vocabulary curriculum overview."),
   warmup: hub(
     "Daily Warm-Up: the day's word changes daily; the picker offers the warm-up words in sets of ten.",

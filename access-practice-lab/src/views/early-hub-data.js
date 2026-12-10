@@ -196,6 +196,17 @@ export function extrasFor(band) {
       ? "Explora la plaza con un adulto, encuentra dos pistas y cuenta cómo pueden compartir noticias los vecinos."
       : "Encuentra dos pistas en la plaza, elige cómo ayudar y explica tu idea.",
   });
+  list.push({
+    id: "essentials",
+    href: "essentials",
+    icon: "star",
+    tag: "18 short lessons",
+    tagEs: "18 lecciones cortas",
+    title: "English Essentials",
+    es: "Inglés esencial",
+    blurb: "For new English learners: letters, sounds and first words, one step at a time.",
+    blurbEs: "Para quienes empiezan inglés: letras, sonidos y primeras palabras, paso a paso.",
+  });
   return list;
 }
 
@@ -215,7 +226,7 @@ export const HOME_GROUPS = [
       "Escucha los sonidos, forma palabras y juega con rimas.",
     ],
     lead: "phonics",
-    ids: ["phonics", "progression", "swap", "phonics-path", "words", "sight-words", "rhyme"],
+    ids: ["phonics", "progression", "swap", "phonics-path", "words", "sight-words", "rhyme", "essentials"],
   },
   {
     id: "read",
