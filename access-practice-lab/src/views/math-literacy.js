@@ -40,6 +40,7 @@ import * as Fluency from "./math-literacy-fluency.js";
 import * as XRay from "./math-literacy-xray.js";
 import { fluencyForSkill } from "../mls/fluency-map.js";
 import { generate } from "../mls/families.js";
+import { mountWordPops, unmountWordPops } from "../mls/word-pop.js";
 
 export const ROOT = `${BASE}/math-literacy`;
 // Skill ids contain a dot (g6.ratios). In a URL path the dot is written as a dash (g6-ratios) because many static servers read ".ratios" as a
@@ -1753,6 +1754,7 @@ export function mount(root, ctx) {
   }
   Builder.mount?.(root, ctx);
   clearTimeout(formT);
+  mountWordPops(root, ctx);
 }
 export function unmount() {
   destroyPhaserGame();
@@ -1762,5 +1764,6 @@ export function unmount() {
   words?.unmount();
   explain?.unmount();
   Builder.unmount?.();
+  unmountWordPops();
 }
 export { loadAll, loadGrade, loadInventory, ROLE_MAP, BANDS, buildResource };

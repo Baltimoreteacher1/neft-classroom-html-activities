@@ -2146,6 +2146,102 @@
         "assets/game-fx.js",
         "assets/game-fx-rive.js"
       ]
+    },
+    "mls-bridge": {
+      "file": "mls-bridge.riv",
+      "bytes": 4599,
+      "sha256": "f400ab737c54620c66f5877b3927892e9969d75b9171017f6d7c41206ce568c6",
+      "sourceHash": "e94404bed4b9dec5f8313b1430bd7cb88971e21ee9e6163f18496c3dd456a0e2",
+      "watermarked": false,
+      "artboard": "MlsBridge",
+      "stateMachine": "MlsBridge",
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "bridgeProgress(state) in access-practice-lab/src/mls/quest-model.js"
+        },
+        "wobble": {
+          "type": "trigger",
+          "source": "fired when checkTile() rejects a tile"
+        },
+        "cross": {
+          "type": "trigger",
+          "source": "fired when the sentence becomes complete"
+        }
+      },
+      "purpose": "Math Literacy Studio Sentence Bridge (Language Quest, Write station): each phrase tile the learner puts in the right order lays planks from the Math cliff to the Words cliff; a tile in the wrong place wobbles the deck; the finished because-sentence walks the learner across.",
+      "fallback": "Inline SVG bridge drawn by bridgeSVG() in access-practice-lab/src/mls/quest-art.js (same geometry) plus the HTML sentence slots and the 'N of M phrases in place' readout.",
+      "usedBy": [
+        "access-practice-lab/src/mls/quest-rive.js"
+      ]
+    },
+    "mls-compass": {
+      "file": "mls-compass.riv",
+      "bytes": 8301,
+      "sha256": "59cbfb22f7719ef4f3d3a940ee6831369113a65b6e92e597891405efce0e909d",
+      "sourceHash": "eb3d6b5cabc52cda6273b4ff710e970e9824d2896b986fe71d76e1f5ac60575d",
+      "watermarked": false,
+      "artboard": "MlsCompass",
+      "stateMachine": "MlsCompass",
+      "properties": {
+        "listen": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).listen in access-practice-lab/src/mls/quest-model.js"
+        },
+        "speak": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).speak in access-practice-lab/src/mls/quest-model.js"
+        },
+        "read": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).read in access-practice-lab/src/mls/quest-model.js"
+        },
+        "write": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).write in access-practice-lab/src/mls/quest-model.js"
+        },
+        "focus": {
+          "type": "number",
+          "range": [
+            0,
+            4
+          ],
+          "source": "focusIndex(station) in quest-model.js: the station on screen, or the domain door hovered/focused on the landing and skill page"
+        },
+        "audio": {
+          "type": "boolean",
+          "source": "true while speak() from access-practice-lab/src/speech.js is playing the listening script"
+        },
+        "celebrate": {
+          "type": "trigger",
+          "source": "fired by the host when questComplete() turns true during this page session"
+        }
+      },
+      "purpose": "Math Literacy Studio Language Compass: four WIDA domain stations (Listen, Speak, Read, Write) around a math hub. Each ring fills with the share of that domain's Language Quest station the learner finished; one station lifts when it is in view; the listening bars move only while speech plays; the hub celebrates once when all four are done.",
+      "fallback": "Inline SVG compass drawn by compassSVG() in access-practice-lab/src/mls/quest-art.js (same geometry), inside a role=img host whose aria-label states each domain's progress in words, plus the visible station list.",
+      "usedBy": [
+        "access-practice-lab/src/mls/quest-rive.js"
+      ]
     }
   }
 }
