@@ -19,6 +19,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".woff2": "font/woff2",
+  ".wasm": "application/wasm", // the Rive runtime; streaming compile rejects any other type, as production serves it
 };
 const UNIT_API = /^\/api\/bcpss\/units\/([a-zA-Z0-9_-]{2,80})$/;
 const UNITS_API = "/api/bcpss/units";
