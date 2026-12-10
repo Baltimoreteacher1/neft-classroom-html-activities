@@ -353,16 +353,17 @@ export function checkWriting(data, cluster, fileExists = () => true, ids = new S
     ["tierBC", "BC"],
   ]) {
     const tasks = data?.[key];
-    if (!Array.isArray(tasks) || tasks.length < 2) {
-      errs.push(`writing.${key}: needs the 2 core tasks, then optional picture-sequence tasks`);
+    // Grades 6-8 test three picture-sequence tasks; every other cluster tests the 2 core tasks.
+    const seqOnly = cluster === "6-8";
+    if (!Array.isArray(tasks) || tasks.length !== (seqOnly ? 3 : 2)) {
+      errs.push(`writing.${key}: needs exactly ${seqOnly ? "3 picture-sequence" : "2"} tasks`);
       continue;
     }
     tasks.forEach((t, i) => {
-      if (i >= 2) {
+      if (seqOnly) {
         // Extra tasks (grades 6-8): "describe what is happening" over a numbered picture sequence.
         const sw = `writing/${t.id || "?"}`;
-        if (t.format !== "sequence")
-          errs.push(`${sw}: tasks after the first 2 must have format "sequence"`);
+        if (t.format !== "sequence") errs.push(`${sw}: tasks must have format "sequence"`);
         if (!t.picture?.svg) errs.push(`${sw}: a sequence task needs a picture.svg`);
         if (
           !Array.isArray(t.standards) ||
@@ -377,7 +378,7 @@ export function checkWriting(data, cluster, fileExists = () => true, ids = new S
       if (ids.has(t.id)) errs.push(`${w}: duplicate id`);
       ids.add(t.id);
       if (t.tier !== tier) errs.push(`${w}: tier must be "${tier}"`);
-      if (i < 2 && JSON.stringify(t.standards) !== JSON.stringify(want[key][i]))
+      if (!seqOnly && JSON.stringify(t.standards) !== JSON.stringify(want[key][i]))
         errs.push(`${w}: standards must be ${JSON.stringify(want[key][i])}`);
       if (!KEY_USES.includes(t.keyUse)) errs.push(`${w}: keyUse`);
       for (const k of ["title", "directions", "prompt"])
@@ -625,13 +626,40 @@ function fixtureWriting() {
   });
   return {
     tierA: [
-      wt("68-w-a1", "A", ["LoLA"], { 1: "a", 2: "b", 3: "c" }),
-      wt("68-w-a2", "A", ["LoSc"], { 1: "a", 2: "b", 3: "c" }),
+      wt("45-w-a1", "A", ["LoLA"], { 1: "a", 2: "b", 3: "c" }),
+      wt("45-w-a2", "A", ["LoSc"], { 1: "a", 2: "b", 3: "c" }),
     ],
     tierBC: [
-      wt("68-w-b1", "BC", ["LoLA", "LoSS"], { 3: "a", 4: "b", 5: "c" }),
-      wt("68-w-b2", "BC", ["LoMa", "LoSc"], { 3: "a", 4: "b", 5: "c" }),
+      wt("45-w-b1", "BC", ["LoLA", "LoSS"], { 3: "a", 4: "b", 5: "c" }),
+      wt("45-w-b2", "BC", ["LoMa", "LoSc"], { 3: "a", 4: "b", 5: "c" }),
     ],
+  };
+}
+function fixtureSequence() {
+  const wt = (id, tier, standards, anchors) => ({
+    id,
+    tier,
+    format: "sequence",
+    standards,
+    keyUse: "explain",
+    title: "t",
+    directions: "d",
+    stimulus: ["s"],
+    picture: { svg: "pictures/wida/68-sw-seed-to-tree.svg", alt: "a" },
+    prompt: "p",
+    planning: ["a", "b"],
+    checklist: ["a", "b", "c"],
+    suggestedMinutes: 20,
+    anchors,
+  });
+  const set = (tier, anchors) => [
+    wt(`68-w-${tier}1`, tier, ["LoSc"], anchors),
+    wt(`68-w-${tier}2`, tier, ["LoMa", "LoSc"], anchors),
+    wt(`68-w-${tier}3`, tier, ["LoSc"], anchors),
+  ];
+  return {
+    tierA: set("A", { 1: "a", 2: "b", 3: "c" }),
+    tierBC: set("BC", { 3: "a", 4: "b", 5: "c" }),
   };
 }
 function selfTest() {
@@ -640,7 +668,8 @@ function selfTest() {
     ...checkRouted(fixtureRouted("listening"), "listening", "6-8", yes),
     ...checkRouted(fixtureRouted("reading"), "reading", "6-8", yes),
     ...checkSpeaking(fixtureSpeaking(), "6-8", yes),
-    ...checkWriting(fixtureWriting(), "6-8", yes),
+    ...checkWriting(fixtureWriting(), "4-5", yes),
+    ...checkWriting(fixtureSequence(), "6-8", yes),
     ...checkMeta({ cluster: "6-8", grades: ["6"], title: "T", writingMode: "keyboard" }, "6-8"),
   ];
   if (clean.length)
@@ -705,12 +734,12 @@ function selfTest() {
     "writing standards": () => {
       const d = fixtureWriting();
       d.tierBC[1].standards = ["LoSc"];
-      return checkWriting(d, "6-8", yes);
+      return checkWriting(d, "4-5", yes);
     },
     "writing three tasks": () => {
       const d = fixtureWriting();
       d.tierA.push(d.tierA[0]);
-      return checkWriting(d, "6-8", yes);
+      return checkWriting(d, "4-5", yes);
     },
     "sequence task without a picture": () => {
       const d = fixtureWriting();
@@ -720,7 +749,7 @@ function selfTest() {
         format: "sequence",
         picture: undefined,
       });
-      return checkWriting(d, "6-8", yes);
+      return checkWriting(d, "4-5", yes);
     },
     "paper mode": () =>
       checkMeta({ cluster: "6-8", grades: ["6"], title: "T", writingMode: "paper" }, "6-8"),
@@ -744,7 +773,7 @@ function selfTest() {
   cases["short C passage"] = () =>
     checkRigor(fixtureRouted("reading"), "reading", "6-8").filter((e) => e.includes("at least"));
   cases["thin speaking input and PL 5 prompt"] = () => checkSpeakingRigor(fixtureSpeaking(), "6-8");
-  cases["thin writing sources"] = () => checkWritingRigor(fixtureWriting(), "6-8");
+  cases["thin writing sources"] = () => checkWritingRigor(fixtureWriting(), "4-5");
   for (const [name, run] of Object.entries(cases))
     if (!run().length) throw new Error(`self-test: "${name}" was not caught`);
   return Object.keys(cases).length;
