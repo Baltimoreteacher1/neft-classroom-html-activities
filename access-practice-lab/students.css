@@ -220,6 +220,14 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-shelf.is-Writing { --c: var(--stu-writing); }
 .stu-shelf.is-games { --c: var(--stu-games); }
 
+/* Activity cards on the shelf: the skill colour on top, a bold title, and a clear way in (2026-12-10). */
+.stu-shelf .stu-card { border-color: color-mix(in srgb, var(--c) 30%, var(--line)); border-top: 6px solid var(--c); box-shadow: 0 3px 10px rgb(15 30 50 / 0.06); }
+.stu-shelf .stu-card:hover, .stu-shelf .stu-card:focus-visible { border-color: var(--c); box-shadow: 0 8px 22px rgb(15 30 50 / 0.12); }
+.stu-shelf .stu-art.is-topic, .stu-shelf .stu-art.is-emblem { background: radial-gradient(circle at 50% 55%, var(--surface) 0 2.9rem, transparent 3rem), linear-gradient(160deg, color-mix(in srgb, var(--c) 40%, var(--surface)), color-mix(in srgb, var(--c) 18%, var(--surface))); }
+.stu-shelf .stu-card-body { padding: 0.8rem 1rem 0.9rem; }
+.stu-shelf .stu-card-body strong { color: var(--ink); font-size: 1.1rem; }
+.stu-shelf .stu-card-meta { color: var(--ink-2); }
+.stu-shelf-head h3 { color: var(--ink); font-size: 1.3rem; }
 .stu-shelf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .stu-shelf-title { display: flex; align-items: center; gap: var(--s-3); }
 .stu-shelf-ico { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--c); color: var(--on-brand); }

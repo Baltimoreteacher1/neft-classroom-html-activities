@@ -295,8 +295,8 @@ for (const [type, s] of Object.entries(SAMPLES)) {
     assert.ok(learn.querySelector(".lf-mark-label"), "model parts are named in words");
     assert.equal(
       doc.querySelector("#lf-learn-body").hasAttribute("hidden"),
-      false,
-      "auto-open on the first visit",
+      true,
+      "the activity comes first: the skill lesson stays closed until opened",
     );
     assert.ok(doc.querySelector("[data-print]"), "print button");
     assert.ok(

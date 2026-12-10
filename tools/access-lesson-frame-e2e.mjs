@@ -84,6 +84,8 @@ async function open(
           "accessPracticeLab:v1:prefs",
           JSON.stringify({ lang: l, langChosen: true, textSize: size }),
         );
+        // Student devices show the task only (student-chrome.css); the skill lesson lives on teacher devices.
+        localStorage.setItem("accessPracticeLab:v1:audience", "teacher");
         sessionStorage.setItem("lf-seeded", "1");
       }
     },
@@ -161,10 +163,14 @@ for (const width of [360, 1366]) {
     /Step 1 of 4: Warm up/.test(await counts(page)),
     `${tag}: starts on Warm up (${await counts(page)})`,
   );
+  // The activity comes first (Joel, 2026-12-10): the skill lesson waits closed until someone opens it.
   ok(
-    await page.locator("#lf-learn-body").isVisible(),
-    `${tag}: the skill lesson is open on the first visit`,
+    !(await page.locator("#lf-learn-body").isVisible()) &&
+      (await page.locator(".answer-zone").isVisible()),
+    `${tag}: the skill lesson is closed on the first visit and the task is on screen`,
   );
+  await page.click("[data-frame-learn-toggle]");
+  ok(await page.locator("#lf-learn-body").isVisible(), `${tag}: the skill lesson opens on request`);
   ok(
     (await page.locator("#lf-learn svg.lf-dg").count()) === 1 &&
       (await page.locator("#lf-learn svg.lf-dg").evaluate((s) => s.getBoundingClientRect().width)) >

@@ -197,7 +197,7 @@ export default {
   ["src/teachback/concepts-68b.js?v=36b909",18805,"36b909f00bd9eafba10b4ba26139a8ad"],
   ["src/teachback/concepts.js?v=8018c8",1516,"8018c82eb610c95574170adbf9b8278d"],
   ["src/util.js?v=04077a",11365,"04077a0019392518f7dc74c2ac85e3c3"],
-  ["src/views/activity.js?v=d8d9a4",90322,"d8d9a4a188f219e0e8f131675a181c80"],
+  ["src/views/activity.js?v=f93d57",90385,"f93d57142fc429e60f2475f3e5991b93"],
   ["src/views/es-preview.js?v=2e64ab",1973,"2e64ab191d4d82ee6cef7b99466c16ee"],
   ["src/views/interactive-sheet.js?v=d613e7",23595,"d613e75a2b47e063fb636faf7f50ddbb"],
   ["src/views/key-warmup.js?v=1020b4",1618,"1020b41d1d9752e5afcb44b535c7a1df"],
@@ -236,7 +236,7 @@ export default {
   ["src/writing-support/word-art.js?v=7920b5",2756,"7920b5037acfe79e2925164336cc2555"],
   ["family.css",56615,"1d4a9ceb774685cc42db3016a188bfd9"],
   ["offline.css",1276,"6638bb42f9d1a5f0c4da4bb469ca8c21"],
-  ["student-chrome.css",5468,"664f423646013c5c59fe8c36fe287299"],
+  ["student-chrome.css",12937,"a1653ba21d6a642a1b9c68f203fdfe15"],
   ["units.css",37567,"2a99f161d5a5a36ddc7f484757c3e974"],
   ["writing-support.css",8781,"94078e122f7d69ed0b07d8c3f0df2078"]
 ],

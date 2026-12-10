@@ -725,7 +725,8 @@ function lessonFrameView(a, es, done) {
   const finished = done || Boolean(c && !c.ok && c.reveal === "full");
   const supportUsed = helpUsed.has(a.id) || Boolean(cur.record.supportUsed?.[a.id]);
   const learnSeen = Boolean(key && frame.seen[key]);
-  const open = mode === "supported" && Boolean(curFamily) && (learnOpen.has(key) ? learnOpen.get(key) : !learnSeen && !attempted);
+  // The activity comes first: the skill lesson opens only when someone asks for it (Joel, 2026-12-10).
+  const open = mode === "supported" && Boolean(curFamily) && Boolean(learnOpen.get(key));
   const arc = arcState({ mode, warmDone: supportUsed, learnSeen, attempted, done: finished, reflected: Boolean(frame.reflect[a.id]) });
   const links = navLinks();
   const words = mode === "supported" ? keyWords(a) : [];

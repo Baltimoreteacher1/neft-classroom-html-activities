@@ -75,7 +75,7 @@ const open = async (a, query = "") => {
   await page.goto(`${base}/access-practice-lab/Reading/A/${a.id}?grades=6-8${query}`, {
     waitUntil: "networkidle",
   });
-  await page.waitForSelector("article.activity .lf-rail");
+  await page.waitForSelector("article.activity .lf-rail", { state: "attached" });
   // the first visit opens the skill lesson; "Got it" closes it without opening any help
   if (
     await page
@@ -145,7 +145,7 @@ ok(
 
 // 3. following it opens the next activity with help closed, and help is still one switch away
 await page.click("#lf-next a.btn-primary");
-await page.waitForSelector("article.activity .lf-rail");
+await page.waitForSelector("article.activity .lf-rail", { state: "attached" });
 ok(
   await page.locator('input[name="practiceMode"][value="independent"]').isChecked(),
   "the offer opens the next activity in Try independently",
@@ -181,7 +181,7 @@ ok(
     await off.goto(`${base}/access-practice-lab/Reading/A/${a.id}?grades=6-8`, {
       waitUntil: "networkidle",
     });
-    await off.waitForSelector("article.activity .lf-rail");
+    await off.waitForSelector("article.activity .lf-rail", { state: "attached" });
     if (
       await off
         .locator("[data-frame-ready]")
