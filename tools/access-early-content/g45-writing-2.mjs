@@ -550,7 +550,7 @@ export default [
     title: "Science Report: Melting Ice",
     skill: "Write an observation report with data and a conclusion",
     dir: "Read the table about melting ice cubes. Write a short report with a question, what you observed, the data, and a conclusion.",
-    q: "Write a science report about where the ice cube melted fastest and what that shows.",
+    q: "Write a science report about where the ice cube melted fastest and what that shows. Explain why the ice melted faster in one place.",
     table: {
       caption: "Time for one ice cube to melt",
       headers: ["Place", "Temperature", "Result"],
@@ -666,7 +666,7 @@ export default [
     title: "Letter: A Safer Crosswalk",
     skill: "Write a formal letter that makes a request with reasons",
     dir: "Cars drive fast by your school. Write to the mayor asking for a safer crosswalk. Use a greeting, request, two reasons, thank-you, and closing.",
-    q: "Write a letter to the mayor asking for a safer crosswalk near your school.",
+    q: "Write a letter to the mayor asking for a safer crosswalk near your school. Explain why the crosswalk is needed.",
     focus: [
       "a formal greeting and a clear request",
       "two reasons that explain why the crosswalk is needed",
@@ -767,7 +767,7 @@ export default [
     title: "Revise and Edit: Plants and Light",
     skill: "Revise for transitions and edit for capital letters and punctuation",
     dir: "Read the draft. Revise it: add transition words and combine short sentences. Then edit it for capital letters and punctuation. Write the final paragraph.",
-    q: "Revise and edit the draft into one clear paragraph.",
+    q: "Revise and edit the draft into one clear paragraph. End with a sentence that explains why the plant grew at the window.",
     passageTitle: "Draft: My Plant Test",
     passage: [
       "plants need water. they also need light. i put my plant in the closet. it did not grow. then i moved it to the window. it grew",
@@ -776,6 +776,7 @@ export default [
       "transition words that connect the ideas",
       "capital letters for I and for each new sentence",
       "end marks and one combined sentence",
+      "a closing sentence that explains why the plant grew",
     ],
     label: "Your final paragraph",
     bank: [
@@ -792,7 +793,7 @@ export default [
     models: {
       A: "Plants need water and light. I put my plant in the closet, and it did not grow. Then I moved it to the window, and it grew.",
       B: "Plants need water and light. First, I put my plant in the closet, and it did not grow. After that, I moved it to the window, and it grew.",
-      C: "Plants need both water and light to grow. First, I put my plant in the dark closet, and it did not grow. However, after I moved it to the sunny window, it began to grow again. As a result, I learned that light is just as important to a plant as water.",
+      C: "Plants need both water and light to grow. First, I put my plant in the dark closet, and it did not grow. However, after I moved it to the sunny window, it began to grow again. As a result, I learned that light is just as important to a plant as water, because the window was the only new thing, and the plant started growing there.",
     },
     vocab: [
       [

@@ -17,7 +17,7 @@ const listening = {
         "Escucha el cuento. Toca cuántos votos más tuvo el conejo que la tortuga.",
       ],
       script:
-        "Room 4 voted for a class pet. Four children voted for a fish. Seven children voted for a rabbit. Three children voted for a turtle. The rabbit got the most votes. Then the teacher asks about the rabbit and the turtle.",
+        "Room 4 voted for a class pet. Each child could vote one time. Four children voted for a fish. Seven children voted for a rabbit. Three children voted for a turtle. Two children were absent, so they did not vote. The rabbit got the most votes, and the class cheered. Mr. Diaz wrote each number on the board next to a picture of the pet. Then he asked a math question. He said, now compare the rabbit and the turtle. Think about the difference between their votes.",
       q: [
         "How many more votes did the rabbit get than the turtle?",
         "¿Cuántos votos más tuvo el conejo que la tortuga?",
@@ -62,15 +62,16 @@ const reading = {
       skill: "Reading a time from a short text",
       dir: ["Read the text. Tap the time on the clock.", "Lee el texto. Toca la hora del reloj."],
       passage: [
-        "Mia looks at the clock. Class starts at 3 o'clock.",
-        "The short hand points to the 3. The long hand points to the 12.",
-        "It is 3 o'clock. Class starts now.",
+        "Mia looks at the clock on the wall. She is excited, because today her class will paint.",
+        "Art class starts at three. Lunch was at twelve, and the bus comes at four.",
+        "On the clock, the short hand points to the 3. The long hand points straight up to the 12.",
+        "The short hand tells the hour. So Mia knows it is time for art.",
       ],
       q: ["What time does the clock show?", "¿Qué hora marca el reloj?"],
       options: [
         ["a", "12 o'clock", "🕛"],
         ["b", "3 o'clock", "🕒"],
-        ["c", "6 o'clock", "🕕"],
+        ["c", "4 o'clock", "🕓"],
       ],
       answer: "b",
       vocab: [
@@ -86,10 +87,11 @@ const reading = {
         ),
       ],
       frame: "The clock shows ___ o'clock.",
-      correct: "The short hand points to 3 and the long hand points to 12. It is 3 o'clock.",
+      correct:
+        "The short hand tells the hour, and it points to the 3. It is 3 o'clock, time for art.",
       distractorFeedback: {
-        a: "The long hand points to 12, but the short hand tells the hour. Where does it point?",
-        c: "The text does not say 6. Find where the short hand points.",
+        a: "Lunch was at twelve. The long hand points to 12, but the short hand tells the hour.",
+        c: "The bus comes at four. The short hand points to the 3.",
       },
       hint: "The short hand tells the hour. Where does it point?",
       wida: ["Inform: read a time from a short text", "Language for Mathematics"],
@@ -148,8 +150,8 @@ const writing = {
         "Imprime tu página. Mia tenía 9 calcomanías. Le dio 4 calcomanías a una amiga. Escribe los pasos para hallar cuántas le quedan.",
       ],
       q: [
-        "How many stickers does Mia have left? Tell how you know.",
-        "¿Cuántas calcomanías le quedan a Mia? Di cómo lo sabes.",
+        "How many stickers does Mia have left? Explain how you know.",
+        "¿Cuántas calcomanías le quedan a Mia? Explica cómo lo sabes.",
       ],
       bank: ["first", "then", "so", "took away", "gave", "left", "9 − 4 = 5"],
       writeFor: [
@@ -171,7 +173,7 @@ const writing = {
       models: {
         A: "Mia had 9 stickers. She gave 4. She has 5 left.",
         B: "First, Mia had 9 stickers. Then she gave away 4. So she has 5 left.",
-        C: "First, Mia had 9 stickers. Then she gave away 4. I took away 4 from 9: 9 − 4 = 5. So Mia has 5 stickers left.",
+        C: "First, Mia had 9 stickers. Then she gave away 4 stickers to her friend. Giving away means I take away, so I subtract: 9 − 4 = 5. I checked by adding: 5 + 4 = 9. So Mia has 5 stickers left.",
       },
       modelNotes: {
         A: "States the numbers and the answer.",

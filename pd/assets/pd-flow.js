@@ -422,6 +422,8 @@
         change: "Change",
         sugg: "My helper suggested",
         day: "Class Helper day",
+        wrong: "What the AI got wrong or left out",
+        fix: "What I asked it to change",
       })
         .filter(([k]) => state.f[k])
         .map(([k, label]) => `${label}: ${state.f[k]}`),

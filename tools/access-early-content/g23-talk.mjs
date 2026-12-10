@@ -273,18 +273,21 @@ const speaking = {
       skill: "Narrating a sequence from pictures",
       scene: "seed-flower",
       dir: [
-        "Tell how Ana grew beans: plant, water, sprout, flowers. Use first, next, then and last.",
-        "Cuenta cómo Ana cultivó frijoles: sembrar, regar, brotar, flores. Usa first, next, then y last.",
+        "Tell how Ana grew beans: plant, water, sprout, flowers. Use first, next, then and last. Tell why the beans needed water.",
+        "Cuenta cómo Ana cultivó frijoles: sembrar, regar, brotar, flores. Usa first, next, then y last. Di por qué los frijoles necesitaban agua.",
       ],
-      q: ["How did the beans grow?", "¿Cómo crecieron los frijoles?"],
+      q: [
+        "How did the beans grow? Why did they need water?",
+        "¿Cómo crecieron los frijoles? ¿Por qué necesitaban agua?",
+      ],
       model: [
         "Leo, age 8",
-        "First, Ana planted the seeds in the dirt. Next, she watered them every day. Then little sprouts came up. Last, the plants grew flowers and beans.",
+        "First, Ana planted the seeds in the dirt. Next, she watered them every day, because seeds need water to grow. Then little sprouts came up. Last, the plants grew flowers and beans.",
       ],
       models: {
         A: "She planted seeds. They grew.",
         B: "First, she planted seeds. Then she watered them.",
-        C: "First, Ana planted the seeds in the dirt. Next, she watered them every day. Then little sprouts came up. Last, the plants grew flowers and beans.",
+        C: "First, Ana planted the seeds in the dirt. Next, she watered them every day, because seeds need water to grow. Then little sprouts came up. Last, the plants grew flowers and beans.",
       },
       sayFor: SAY3,
       vocab: [
@@ -711,12 +714,20 @@ const writing = {
       skill: "Writing a how-to with order words",
       scene: "seed-plant",
       dir: [
-        "Print your page. Write how to plant a seed. Use first, next, then and last.",
-        "Imprime tu página. Escribe cómo sembrar una semilla. Usa primero, después, luego y al final.",
+        "Print your page. Write how to plant a seed. Use first, next, then and last. Tell why one step matters.",
+        "Imprime tu página. Escribe cómo sembrar una semilla. Usa first, next, then y last. Di por qué un paso es importante.",
       ],
-      q: ["How do you plant a seed?", "¿Cómo se siembra una semilla?"],
+      q: [
+        "How do you plant a seed? Why does each step matter?",
+        "¿Cómo siembras una semilla? ¿Por qué es importante cada paso?",
+      ],
       bank: ["first", "next", "then", "last", "dig", "seed", "water", "sun"],
-      writeFor: ["I wrote the steps in order.", "I used order words.", "Each step is a sentence."],
+      writeFor: [
+        "I wrote the steps in order.",
+        "I used order words.",
+        "Each step is a sentence.",
+        "I told why a step matters.",
+      ],
       lines: 6,
       vocab: [
         ["step", "one part of how to do something", "paso: una parte de cómo hacer algo"],
@@ -727,7 +738,7 @@ const writing = {
       models: {
         A: "First, dig a hole. Next, put in the seed. Then, water it. Last, put it in the sun.",
         B: "First, dig a small hole in the dirt. Next, drop the seed in the hole. Then, cover it and water it. Last, put the pot in the sun.",
-        C: "First, dig a small hole in the soil. Next, drop the seed in and cover it. Then, give it a little water every day. Last, put it in the sun so it can grow.",
+        C: "First, dig a small hole in the soil. Next, drop the seed in and cover it, so birds cannot eat it. Then, give it a little water every day. Last, put it in the sun, because a plant needs light to grow.",
       },
       modelNotes: {
         A: "Uses all four order words with one short step each.",
@@ -746,7 +757,10 @@ const writing = {
         "Print your page. Write a story about a rainy park day. Tell the beginning, middle and end.",
         "Imprime tu página. Escribe un cuento sobre un día de lluvia en el parque. Cuenta el principio, el medio y el final.",
       ],
-      q: ["What happened on the rainy day?", "¿Qué pasó en el día de lluvia?"],
+      q: [
+        "What happened on the rainy day? Why did the characters feel that way?",
+        "¿Qué pasó el día lluvioso? ¿Por qué se sintieron así los personajes?",
+      ],
       bank: ["rain", "umbrella", "puddle", "splash", "wet", "then", "at the end"],
       writeFor: [
         "My story has a beginning, middle and end.",
@@ -763,7 +777,7 @@ const writing = {
       models: {
         A: "One day, it rained at the park. Then, I got wet. At the end, I was sad.",
         B: "One day, we went to the park, and it began to rain. Then, I opened my umbrella. At the end, I jumped in a puddle and felt happy.",
-        C: "One day, dark clouds came over the park, and rain began to fall. Then, my brother and I shared one umbrella and splashed in every puddle. At the end, we were wet but happy.",
+        C: "One day, dark clouds came over the park, and rain began to fall. At first, my brother and I felt sad because we could not play soccer. Then, we shared one umbrella and splashed in every puddle. At the end, we were wet but happy, because the rain turned into a game.",
       },
       modelNotes: {
         A: "Three sentences tell the beginning, middle and end, with a feeling (sad).",
@@ -798,7 +812,7 @@ const writing = {
       models: {
         A: "I think we should have a garden because we can grow vegetables. Also, we can learn.",
         B: "I think our school should have a garden because we can grow vegetables for lunch. Also, we can share food with families.",
-        C: "I think our school should have a garden because we can learn how plants grow from seeds. Also, we can share fresh vegetables with our neighbors. A garden would make our school better.",
+        C: "I think our school should have a garden because we can learn how plants grow from seeds. Also, we can share fresh vegetables with our neighbors. Some people say a garden is too much work, but if every class takes turns, the work will be easy. A garden would make our school better.",
       },
       modelNotes: {
         A: "States an opinion, then gives two reasons with 'because' and 'also'.",
@@ -817,9 +831,17 @@ const writing = {
         "Print your page. Write an invitation to a garden day. Tell what, when and where.",
         "Imprime tu página. Escribe una invitación a un día de huerto. Di qué, cuándo y dónde.",
       ],
-      q: ["What will your invitation say?", "¿Qué dirá tu invitación?"],
+      q: [
+        "What will your invitation say? Tell why neighbors should come.",
+        "¿Qué dirá tu invitación? Di por qué deben venir los vecinos.",
+      ],
       bank: ["Please come", "Saturday", "garden", "at", "bring", "From"],
-      writeFor: ["I told what the event is.", "I told when and where.", "I signed my name."],
+      writeFor: [
+        "I told what the event is.",
+        "I told when and where.",
+        "I signed my name.",
+        "I gave a reason to come.",
+      ],
       lines: 5,
       vocab: [
         ["invite", "to ask someone to come", "invitar: pedirle a alguien que venga"],
@@ -830,7 +852,7 @@ const writing = {
       models: {
         A: "Please come to garden day on Saturday at the school garden. From, Ana",
         B: "Please come to garden day on Saturday at the school garden. Please bring a hat. From, Ana",
-        C: "Please come to our garden day on Saturday at 10 o'clock. We will meet at the school garden. Bring gloves so you can help us plant flowers. From, Ana",
+        C: "Please come to our garden day on Saturday at 10 o'clock. We will meet at the school garden. Bring gloves so you can help us plant flowers. You should come because we need many helpers, and the flowers will make our street beautiful. From, Ana",
       },
       modelNotes: {
         A: "Tells what, when and where in one sentence and signs a name.",

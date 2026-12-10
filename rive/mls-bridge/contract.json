@@ -1,0 +1,31 @@
+{
+  "id": "mls-bridge",
+  "artboard": "MlsBridge",
+  "stateMachine": "MlsBridge",
+  "purpose": "Math Literacy Studio Sentence Bridge (Language Quest, Write station): each phrase tile the learner puts in the right order lays planks from the Math cliff to the Words cliff; a tile in the wrong place wobbles the deck; the finished because-sentence walks the learner across.",
+  "fallback": "Inline SVG bridge drawn by bridgeSVG() in access-practice-lab/src/mls/quest-art.js (same geometry) plus the HTML sentence slots and the 'N of M phrases in place' readout.",
+  "usedBy": [
+    "access-practice-lab/src/mls/quest-rive.js"
+  ],
+  "viewModel": {
+    "name": "MlsBridge",
+    "properties": {
+      "progress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "bridgeProgress(state) in access-practice-lab/src/mls/quest-model.js"
+      },
+      "wobble": {
+        "type": "trigger",
+        "source": "fired when checkTile() rejects a tile"
+      },
+      "cross": {
+        "type": "trigger",
+        "source": "fired when the sentence becomes complete"
+      }
+    }
+  }
+}

@@ -11,11 +11,11 @@ Each grade band (K, 1, 2-3, 3-5, 6-8, the same bands as `src/future-language/sch
 
 The learner picks a tier; the question never changes with it (`supportsFor` in `model.js`, proven in `tools/art-museum.test.mjs`).
 
-| Tier | Support |
-| --- | --- |
-| 1 | The question and a sentence starter |
-| 2 | Sentence frames and a word bank (tap a word to add it) |
-| 3 | Frames, word bank, picture words, an English/Spanish bridge and read-aloud |
+| Tier | Support                                                                    |
+| ---- | -------------------------------------------------------------------------- |
+| 1    | The question and a sentence starter                                        |
+| 2    | Sentence frames and a word bank (tap a word to add it)                     |
+| 3    | Frames, word bank, picture words, an English/Spanish bridge and read-aloud |
 
 K and Grade 1 are audio-first, so "Hear the question" is offered at every tier there.
 
@@ -48,6 +48,18 @@ Four more rooms and a progress layer, all at the same three tiers, all device-on
 - **Curate an Exhibit** (`/art-museum/exhibit`): pick three artworks for a theme and explain the choice; the writing must give a reason and name at least two picks.
 - **Chat with the Curator** (`/art-museum/chat`): three questions (describe, opinion, story). A thin answer gets a gentle follow-up, not a score.
 - **XP, levels, streak, daily quest**: XP and level are derived from what was done (no stored score), the streak from visit dates, and one featured activity per day gives a bonus. Five new badges. The only new stored data are dates and the quest mark, rebuilt by `cleanLab`.
+
+## Holo Tour (all four WIDA domains on one artwork)
+
+`/art-museum/holo` is the one guided path that uses listening, reading, speaking and writing on a single artwork, in that order, with one station on screen at a time. The lobby shows it as a single door above the galleries; each gallery links to it under its language strip. Logic is in `src/art-museum/holo-model.js` (unit-tested); the view is `src/views/art-museum-holo.js`, styles in `art-museum-holo.css`.
+
+- **Listen.** The audio guide reads the artwork's description (its alt text) aloud. The learner picks the art word the guide said from three. The right word is one of the artwork's own words that the description says; the other two are art words from the band's other artworks that it does not say (tested for every artwork). A wrong pick is crossed out and never reveals the answer. The guide's words can be shown as text, and are shown up front when the device cannot speak. The right word then lights up on the art.
+- **Read.** The museum card, then one authored question per artwork (`READ_ITEMS`, English and a Spanish draft) that the card answers. Several wrong answers come from other cards, so the learner has to read the card.
+- **Speak.** "Be the audio guide": describe the art for someone who cannot see it. A recording counts (recorder key `art-museum:holo:<artId>`), or "I said it to a partner" when there is no microphone.
+- **Write.** The exhibit label: the band's minimum words and at least one art word from this artwork.
+- **Holo card.** All four stations mint a card (art, title, the learner's label, the four domains) for the band's Holo Vault. Each card is worth 30 XP. Every station also lights that domain in the gallery's language strip.
+
+Tiers apply as everywhere else (Tier 1 starter only; Tier 2 frames and word bank; Tier 3 adds pictures, Spanish and read-aloud). Saved as `lab.holo` (`{ [artId]: { listen, read, speak, write, label } }`), rebuilt by `cleanHolo`. The card tilt, scan lines and mint animation run only with `prefers-reduced-motion: no-preference`. Browser coverage: two cases in `tools/art-museum-e2e.mjs` (K Tier 3, Grades 6–8 Tier 1).
 
 ## Open items
 

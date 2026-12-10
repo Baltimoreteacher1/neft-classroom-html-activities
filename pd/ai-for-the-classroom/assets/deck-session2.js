@@ -83,13 +83,13 @@
     title: "Show a partner",
     steps: 2,
     dur: [5000, 6000, 8000],
-    notes: note("SHARE · show a partner", "SAY: 'The second sentence is where your teaching lives.'", "BRIDGE OUT: 'Now make it real. Pick the day you will use it.'"),
+    notes: note("SHARE · show a partner", "SAY: 'Thirty seconds each, then switch. Listener: ask what they would change.'", "SAY: 'The second sentence is where your teaching lives.'", "BRIDGE OUT: 'Now make it real. Pick the day you will use it.'"),
     html: slide({
       title: "Show <em>a Partner</em>",
       body: cards([
         ["Start here", "“My helper suggested…”", "cream"],
         ["Then", "“I would change it, because my students…”", "sky"],
-      ]),
+      ]) + `<p class="s2-punch"><b>Listener asks:</b> “What would you change?”</p>`,
     }),
   });
 

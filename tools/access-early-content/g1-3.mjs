@@ -17,7 +17,7 @@ const listening = {
         "Escucha el cuento. Toca cuántos bloques tiene Ben ahora.",
       ],
       script:
-        "Ben has two blocks. His mom gives him one more block. Ben counts the blocks he has now.",
+        "Ben builds a tower with two blocks. His mom gives him one more block. Ben puts it on top. His tower is taller now. Ben counts all the blocks in his tower.",
       q: ["How many blocks does Ben have now?", "¿Cuántos bloques tiene Ben ahora?"],
       options: [
         ["a", "2 blocks", "🧱"],
@@ -50,16 +50,17 @@ const reading = {
       title: "Who Is the Tallest?",
       skill: "Reading to compare heights",
       dir: [
-        "Read the sentences. Tap who is the tallest.",
-        "Lee las oraciones. Toca quién es el más alto.",
+        "Read the sentences. Tap who stands in the back.",
+        "Lee las oraciones. Toca quién se para atrás.",
       ],
       passage: [
-        "Leo, Ana and Mia stand in a line.",
+        "Leo, Ana and Mia stand in a line for a class picture.",
+        "The teacher puts the tallest child in the back.",
         "Leo is taller than Ana.",
-        "Ana is taller than Mia.",
-        "Mia is the shortest.",
+        "Ana is taller than Mia. Ana stands in the middle.",
+        "Mia is the shortest, so she stands in the front.",
       ],
-      q: ["Who is the tallest?", "¿Quién es el más alto?"],
+      q: ["Who stands in the back?", "¿Quién se para atrás?"],
       options: [
         ["a", "Leo", "🧒"],
         ["b", "Ana", "🧒"],
@@ -75,12 +76,13 @@ const reading = {
         ),
       ],
       frame: "___ is the tallest.",
-      correct: "Leo is taller than Ana, and Ana is taller than Mia. Leo is the tallest.",
+      correct:
+        "The tallest child stands in the back. Leo is taller than Ana, and Ana is taller than Mia, so Leo is in the back.",
       distractorFeedback: {
-        b: "Ana is taller than Mia, but Leo is taller than Ana. Read the second sentence again.",
-        c: "The text says Mia is the shortest. Find who is taller than everyone.",
+        b: "Ana stands in the middle. Leo is taller than Ana.",
+        c: "Mia is the shortest, so she stands in the front.",
       },
-      hint: "Read the second and third sentences. Who is taller than Ana?",
+      hint: "Who is taller than everyone? That child goes in the back.",
       wida: ["Explain: compare three heights from a short text", "Language for Mathematics"],
     },
   ],
@@ -126,15 +128,19 @@ const writing = {
       title: "My Adding Story",
       skill: "Writing an addition story",
       dir: [
-        "Print your page. Write a story about two groups that you put together.",
-        "Imprime tu página. Escribe un cuento sobre dos grupos que juntas.",
+        "Print your page. Write a story about two groups that you put together. Explain how you found how many in all.",
+        "Imprime tu página. Escribe un cuento sobre dos grupos que juntas. Explica cómo encontraste cuántos hay en total.",
       ],
       q: [
-        "What two groups can you put together? How many are there in all?",
-        "¿Qué dos grupos puedes juntar? ¿Cuántos hay en total?",
+        "What two groups can you put together? How many are there in all? Explain how you know.",
+        "¿Qué dos grupos puedes juntar? ¿Cuántos hay en total? Explica cómo lo sabes.",
       ],
       bank: ["and", "more", "in all", "altogether", "two", "three", "five"],
-      writeFor: ["I told about two groups.", "I told how many in all."],
+      writeFor: [
+        "I told about two groups.",
+        "I told how many in all.",
+        "I explained how I found the total.",
+      ],
       lines: 4,
       vocab: [
         v(
@@ -149,7 +155,7 @@ const writing = {
       models: {
         A: "I have 2 cars and 3 cars. In all I have 5 cars.",
         B: "I have 2 red cars and 3 blue cars. In all I have 5 cars.",
-        C: "I have 2 red cars. My brother gives me 3 blue cars. Altogether I have 5 cars.",
+        C: "I have 2 red cars. My brother gives me 3 blue cars. I count 2 and 3 more, so altogether I have 5 cars.",
       },
       modelNotes: {
         A: "Uses the frame with the numbers and the words in all.",

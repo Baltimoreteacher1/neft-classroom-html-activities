@@ -13,8 +13,8 @@ export default [
       "Today we are comparing two paint mixes. Mix A uses three cups of blue paint for every two cups of white paint. Mix B uses six cups of blue paint for every four cups of white paint. At first, the numbers in Mix B look bigger, so some students think the colors will be different. But look at the relationship. If we multiply both numbers in Mix A by two, we get six and four. That means the two ratios are equivalent, and the paint colors will match. Mix B simply makes a larger batch. Remember, a ratio compares two quantities, and equivalent ratios keep the same relationship even when the amounts change.",
     opts: [
       "Both amounts in Mix A were multiplied by two, so the relationship stays the same.",
-      "Mix B has more blue paint than Mix A, so the two mixes are not the same color.",
-      "Both mixes use the same number of cups, so nothing about the paint can differ.",
+      "Mix B has more blue paint than Mix A, so the two mixes cannot possibly be the same color.",
+      "Both mixes use the same number of cups, so the colors match.",
     ],
     why: [
       "Mix B uses more of both colors, so what matters is how much blue there is compared with white, not how much blue there is alone.",

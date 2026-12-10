@@ -55,10 +55,10 @@ export default [
     dir: "Listen to the story about coins. Then choose the total amount.",
     q: "How much money does Luis have in all?",
     script:
-      "Luis has two quarters and one dime in his pocket. A quarter is worth twenty-five cents, and a dime is worth ten cents.",
+      "Luis has two quarters and one dime in his pocket. A quarter is worth twenty-five cents, and a dime is worth ten cents. His sister Rosa has one quarter and one dime. Luis wants to buy a juice at the school store, so he takes out all of his coins and counts them to see how much money he has in all.",
     opts: ["60 cents|🪙", "35 cents|🪙", "45 cents|🪙", "85 cents|🪙"],
     why: [
-      "That counts only one quarter. Luis has two quarters plus one dime.",
+      "That is how much Rosa has: one quarter and one dime. Luis has two quarters.",
       "Check the quarters again. Two quarters are fifty cents before you add the dime.",
       "That counts too many quarters. Luis has only two quarters and one dime.",
     ],
@@ -86,12 +86,12 @@ export default [
     dir: "Listen to the riddle. Choose the shape the teacher describes.",
     q: "Which shape is the teacher thinking of?",
     script:
-      "I am thinking of a shape. It has four sides. All four sides are the same length. It has four square corners.",
+      "Let's play our shape riddle game. Last time, the answer was a triangle, with three sides. This time, listen to every clue before you answer. I am thinking of a shape. It is not round like a circle. It has four sides. All four sides are the same length. It has four square corners, like the corner of a book. What shape is it?",
     opts: ["Square|🟦", "Triangle|🔺", "Circle|🟠", "Octagon|🛑"],
     why: [
-      "A triangle has three sides. The riddle says the shape has four sides.",
-      "A circle has no sides or corners. The riddle gives sides and square corners.",
-      "An octagon has eight sides. Count the sides the teacher says.",
+      "The triangle was last time's answer. This shape has four sides.",
+      "The teacher says the shape is not round like a circle. It has sides and corners.",
+      "An octagon has eight sides. The teacher says this shape has four sides.",
     ],
     vocab: [
       ["side", "a straight edge of a shape", "lado: borde recto de una figura"],
@@ -112,11 +112,11 @@ export default [
     dir: "Listen to the school nurse. Choose the number of hours of sleep she says.",
     q: "How many hours of sleep do children your age need each night?",
     script:
-      "Children your age need nine to twelve hours of sleep each night. Sleep helps your body grow, and it helps your brain remember what you learned. Try to go to bed at the same time every night.",
+      "Hello, I am Nurse Adams. Children your age need nine to twelve hours of sleep each night. Grown-ups need a little less, about seven to nine hours. Sleep helps your body grow, and it helps your brain remember what you learned. Try to go to bed at the same time every night, and turn off screens one hour before bed.",
     opts: ["9 to 12 hours|🛏️", "5 to 7 hours|🛏️", "13 to 15 hours|🛏️", "2 to 4 hours|🛏️"],
     why: [
-      "That is fewer hours than the speaker says. Listen for the two numbers.",
-      "That is more hours than the speaker says. Listen for the two numbers again.",
+      "That is even less than grown-ups need. The nurse says children need more sleep than grown-ups.",
+      "That is more hours than the nurse says. Listen for the two numbers for children your age.",
       "That is far too little sleep. Listen for the hours children your age need.",
     ],
     vocab: [
@@ -130,7 +130,7 @@ export default [
     frames: ["Children need ___ hours of sleep.", "Sleep helps my ___."],
     focus: ["the two numbers", "the word hours", "why sleep helps"],
     correct: "Right! The nurse said nine to twelve hours of sleep each night.",
-    hint: "Listen for two numbers with the word to between them.",
+    hint: "Two people are named: children and grown-ups. Listen for the numbers that go with children your age.",
     wida: ["Inform: identify a number range", "Notice number words"],
   },
   {
@@ -142,17 +142,17 @@ export default [
     dir: "Listen to two students talk. Then choose the best answer.",
     q: "Why is Leo sad?",
     script:
-      "Ana: Hi, Leo. Why are you sitting alone? Leo: I am sad. My best friend moved to a new city. Ana: I am sorry. Do you want to play catch with me? Leo: Yes, thank you!",
+      "Ana: Hi, Leo. Why are you sitting alone on the bench? Did you forget your lunch box again? Leo: No, I have my lunch. I am sad. My best friend Sam moved to a new city last week. Ana: Oh, I am sorry. I know how that feels. My cousin moved away last year. Do you want to play catch with me? Leo: Yes, thank you!",
     opts: [
       "His best friend moved away.|😢",
-      "He lost his lunch box at recess.|😢",
-      "He forgot his homework at home.|😢",
+      "He forgot his lunch box again.|😢",
+      "His cousin moved away last year.|😢",
       "Ana was unkind to him today.|😢",
     ],
     why: [
-      "Leo never talks about a lunch box. Listen to what he says about his friend.",
-      "Homework is not in the talk. Listen for the reason Leo gives Ana.",
-      "Ana is kind to Leo. She asks him to play catch.",
+      'Ana asks about his lunch box, but Leo says, "No, I have my lunch."',
+      "Ana's cousin moved away last year, not Leo's. Leo talks about his friend Sam.",
+      "Ana is kind to Leo. She says she is sorry and asks him to play catch.",
     ],
     vocab: [
       ["alone", "with no one else", "solo: sin nadie más"],
@@ -173,12 +173,12 @@ export default [
     dir: "Listen to the riddle about a community helper. Choose who the speaker is.",
     q: "Who is the speaker?",
     script:
-      "I drive a big red truck. My truck has a long ladder and a hose. I help put out fires and keep people safe. Who am I?",
+      "I wear a big hat and heavy boots. I drive a big red truck, but I do not bring letters, and I do not drive children to school. My truck has a long ladder and a hose. When the alarm rings, I hurry to help put out fires and keep people safe. Who am I?",
     opts: ["Firefighter|🚒", "Mail carrier|📮", "Dentist|🦷", "Bus driver|🚌"],
     why: [
-      "Mail carriers bring letters. This helper puts out fires.",
-      "A dentist helps teeth. The clues are a red truck, a ladder, and a hose.",
-      "A bus driver does not use a ladder and a hose. Listen to the clues again.",
+      'The speaker says, "I do not bring letters." A mail carrier brings letters.',
+      "A dentist helps teeth. The clues are a red truck, a ladder, a hose, and fires.",
+      'The speaker says, "I do not drive children to school." A bus driver does that.',
     ],
     vocab: [
       [
@@ -290,7 +290,7 @@ export default [
     dir: "Listen to the story about two pizzas. Then choose the best answer.",
     q: "Who ate more pizza, and what fraction did each person eat?",
     script:
-      'Maya and Omar each had a pizza. The two pizzas were the same size, and each one was cut into eight equal slices. Maya ate two slices of her pizza. Omar ate three slices of his pizza. Maya said, "I am still hungry." Omar said, "I ate more than you did."',
+      'Maya and Omar each had a pizza for dinner. The two pizzas were the same size, and each one was cut into eight equal slices. Maya ate two slices of her pizza. Omar ate three slices of his pizza. Maya said, "I am still hungry." Omar said, "I ate more than you did." Maya had six slices left, and Omar had five slices left. They wrapped up the rest to take to school for lunch the next day.',
     opts: [
       "Omar ate three eighths, and Maya ate two eighths.|🍕",
       "Maya ate three eighths, and Omar ate two eighths.|🍕",
@@ -328,12 +328,12 @@ export default [
     dir: "Listen to the talk about food groups. Choose ALL the foods the speaker puts in the grains group.",
     q: "Which foods are in the grains group?",
     script:
-      "A healthy plate has foods from five groups: fruits, vegetables, grains, protein, and dairy. Apples and bananas are fruits. Carrots and broccoli are vegetables. Rice and bread are grains. Beans, eggs, and chicken are protein. Milk and yogurt are dairy.",
+      "Our cafeteria tries to put foods from all five groups on every lunch tray. A healthy plate has foods from five groups: fruits, vegetables, grains, protein, and dairy. Apples and bananas are fruits. Carrots and broccoli are vegetables. Rice and bread are grains. Beans, eggs, and chicken are protein. Milk and yogurt are dairy. Some foods, like a sandwich, have more than one group. Today's lunch has chicken, rice, carrots, an apple, and milk.",
     opts: ["Rice|🍚", "Bread|🍞", "Carrots|🥕", "Yogurt|🥛", "Eggs|🥚"],
     why: [
       "Carrots are in the vegetables group. Listen for the foods named with grains.",
-      "Yogurt is in a different group. Listen for which foods the speaker calls dairy.",
-      "Eggs belong to the protein group in the talk.",
+      "Yogurt goes with milk in the dairy group.",
+      "Eggs belong to the protein group, with beans and chicken.",
     ],
     ans: 2,
     vocab: [
@@ -368,17 +368,17 @@ export default [
     dir: "Listen to the class meeting. Then choose the best answer.",
     q: "What problem does the new plan solve?",
     script:
-      "At our class meeting, some students said the swings are not fair, because the same students get them every day. So here is a plan. Each table gets the swings on one day of the week. Table one goes on Monday, table two goes on Tuesday, and so on. That way, every student gets a turn.",
+      "At our class meeting, some students said the swings are not fair, because the same students get them every day. Some students asked for more swings, but the principal said new swings cost too much this year. So here is a plan. Each table gets the swings on one day of the week. Table one goes on Monday, table two goes on Tuesday, and so on. Mr. Diaz will post the schedule by the door. That way, every student gets a turn.",
     opts: [
       "The same students always got the swings.|⚖️",
       "The swings were too high for the younger students.|⚖️",
       "There were not enough balls for everyone at recess.|⚖️",
-      "Students did not like going outside for recess.|⚖️",
+      "The school could not pay for more swings.|⚖️",
     ],
     why: [
-      "The height of the swings is never mentioned. Listen for what was not fair.",
+      "The height of the swings is never mentioned. Listen for what students said was not fair.",
       "Balls are not part of the problem. The plan is only about the swings.",
-      "Students want MORE time on the swings, so they do like recess.",
+      "The principal did say new swings cost too much, but the plan solves the fairness problem, not the money problem.",
     ],
     vocab: [
       ["fair", "treating everyone in an equal way", "justo: que trata a todos de manera igual"],
@@ -400,7 +400,7 @@ export default [
     dir: "Listen to the explanation about a simple machine. Then choose the best answer.",
     q: "What is the main benefit of using a ramp?",
     script:
-      "A ramp is a simple machine called an inclined plane. Suppose you must lift a heavy box onto a truck. Lifting the box straight up takes a lot of force. If you push the box up a ramp, you need less force, but you must push it a longer way.",
+      "A ramp is a simple machine called an inclined plane. Suppose you must lift a heavy box onto a truck. Lifting the box straight up takes a lot of force. If you push the box up a ramp, you need less force, but you must push it a longer way. The ramp does not make the box any lighter. It spreads the work over a longer distance, so each push is easier. That is why movers often roll heavy furniture up a ramp into their truck.",
     opts: [
       "It takes less force to move the box up.|📦",
       "It makes the box lighter to carry.|📦",
@@ -408,9 +408,9 @@ export default [
       "It means no force is needed at all.|📦",
     ],
     why: [
-      "The box weighs the same. The ramp changes the force you need, not the weight.",
-      "The speaker says the ramp makes the path longer, not shorter.",
-      "You still push the box up the ramp, so some force is needed.",
+      "The speaker says the ramp does not make the box any lighter. It changes the force you need.",
+      "The speaker says you must push the box a longer way, not a shorter way.",
+      "You still push the box up the ramp, so some force is needed. You just need less.",
     ],
     vocab: [
       ["force", "a push or a pull", "fuerza: un empujón o un jalón"],
@@ -442,17 +442,17 @@ export default [
     dir: "Listen to the talk about an animal. Then choose the best answer.",
     q: "Why does the Arctic fox change its fur color with the seasons?",
     script:
-      "In the Arctic, winters are long, cold, and white with snow. An Arctic fox grows thick white fur in the fall. Scientists call this color camouflage, because the fur matches the snow and helps the fox hide from predators such as wolves. When spring comes, the snow melts. The fox sheds its white coat and grows brown and gray fur that matches the rocks and plants. If the fox stayed white in summer, it would be easy to see.",
+      "In the Arctic, winters are long, cold, and white with snow. An Arctic fox grows thick white fur in the fall. Scientists call this color camouflage, because the fur matches the snow and helps the fox hide from predators such as wolves. When spring comes, the snow melts. The fox sheds its white coat and grows brown and gray fur that matches the rocks and plants. If the fox stayed white in summer, it would be easy to see. Other Arctic animals change too. The snowshoe hare also turns white in winter and brown in summer, for the same reason. Their winter coats also keep them warm when the temperature drops far below freezing.",
     opts: [
       "Its fur color helps it blend in with the land around it.|🦊",
       "Its thick white fur keeps it cool during the hot summer months.|🦊",
       "White fur helps it find food in the long, dark winter nights.|🦊",
-      "Foxes change their color whenever they feel scared or hungry.|🦊",
+      "Its coat changes to look like the snowshoe hare's coat.|🦊",
     ],
     why: [
       "The fox has white fur in winter, not summer. Listen for what white fur matches.",
       "The talk is about hiding from predators, not finding food at night.",
-      "Feelings are not the reason. Listen for how the fur matches snow, then rocks.",
+      "The hare changes color for the same reason, but the fox is not copying the hare. Both match the land.",
     ],
     vocab: [
       [
@@ -483,7 +483,7 @@ export default [
     dir: "Listen to a grandfather talk about the past. Then choose the best answer.",
     q: "What is the speaker's main idea?",
     script:
-      "When I was ten, my family did not have a computer. If I wanted to talk to my cousin in another town, I wrote a letter, and it took about a week to arrive. Today my granddaughter sends my cousin's family a video message, and they answer in minutes. Some things have not changed, though. We still love to share news with the people we care about, even when they live far away.",
+      "When I was ten, my family did not have a computer. If I wanted to talk to my cousin in another town, I wrote a letter, and it took about a week to arrive. My mother kept every letter in a wooden box, and I still read them sometimes. Letters were slow, but they were special. Today my granddaughter sends my cousin's family a video message, and they answer in minutes. I can see my cousin's smile right away. Some things have not changed, though. We still love to share news with the people we care about, even when they live far away.",
     opts: [
       "The ways we share news have changed, but the wish to share has not.|✉️",
       "Handwritten letters were always better than video messages for families.|✉️",
@@ -491,9 +491,9 @@ export default [
       "Cousins should always live in the same town as each other.|✉️",
     ],
     why: [
-      "The speaker never says letters were better. Listen for what changed and what stayed.",
-      "The speaker's family did not even have a computer. That is not the point.",
-      "The cousins live far away. The speaker talks about sharing news across distance.",
+      "The speaker says letters were special, but also likes seeing a smile right away. She never says letters were always better.",
+      "The speaker's family did not even have a computer when she was ten.",
+      "The cousins live far away. The speaker talks about sharing news across that distance.",
     ],
     vocab: [
       ["arrive", "to get to a place", "llegar: alcanzar un lugar"],
@@ -524,7 +524,7 @@ export default [
     dir: "Listen to a student report on a plant investigation. Then choose the best conclusion.",
     q: "What can Nia conclude from her investigation?",
     script:
-      "Nia tested what plants need. She planted two bean plants of the same size in the same kind of soil. She gave both plants the same amount of water. She put Plant A on a sunny window shelf and Plant B in a dark closet. After two weeks, Plant A had grown six centimeters and had green leaves. Plant B had grown only one centimeter, and its leaves were pale yellow.",
+      "Nia tested what plants need. She planted two bean plants of the same size in the same kind of soil. She gave both plants the same amount of water. She put Plant A on a sunny window shelf and Plant B in a dark closet. Every Monday she measured each plant with a ruler and wrote the numbers in a chart. After two weeks, Plant A had grown six centimeters and had green leaves. Plant B had grown only one centimeter, and its leaves were pale yellow. Then Nia moved Plant B to the window, and a week later its new leaves were green.",
     opts: [
       "Bean plants need light to grow well.|🌱",
       "Bean plants grow better with less water.|🌱",
@@ -532,8 +532,8 @@ export default [
       "Plant B needed more water than Plant A.|🌱",
     ],
     why: [
-      "The water stayed the same. Listen for the one thing Nia changed.",
-      "Nia did not test the soil's nutrients. Her test changed only where each plant sat.",
+      "The water stayed the same. The one thing Nia changed was where each plant sat.",
+      "Nia did not test the soil. Plant B's leaves turned green again once it moved to the window.",
       "Both plants got the same water, so water cannot explain the difference.",
     ],
     vocab: [
@@ -552,7 +552,7 @@ export default [
     frames: ["Nia changed only the ___.", "She can conclude that plants need ___."],
     focus: ["what stayed the same", "the one thing that was different", "how much each plant grew"],
     correct:
-      "Yes! Soil and water were the same, so light was the only difference, and the plant with light grew more.",
+      "Yes! Soil and water were the same, so light was the only difference. Plant B even turned green after it moved to the light.",
     hint: "List what was the same for both plants. Then find the one thing that was different.",
     wida: ["Argue: draw a conclusion from evidence", "Language for Science"],
   },
@@ -566,17 +566,17 @@ export default [
     dir: "Listen to the talk about the five senses. Choose ALL the sentences that match what the speaker says.",
     q: "Which sentences match the talk?",
     script:
-      "We learn about the world with five senses. Your eyes help you see colors and shapes. Your ears help you hear sounds. Your nose helps you smell, and your tongue helps you taste. Your skin helps you feel things like hot, cold, and soft. When you eat an orange, you use all five senses at once.",
+      "We learn about the world with five senses. Your eyes help you see colors and shapes. Your ears help you hear sounds, like a dog barking or music playing, and they help you tell where a sound is coming from. Your nose helps you smell, and your tongue helps you taste. Your nose and tongue often work together, so food can taste plain when you have a cold. Your skin helps you feel things like hot, cold, and soft. When you eat an orange, you can use all five senses at once. You see its bright color, smell it, feel its bumpy peel, taste the juice, and hear it squish.",
     opts: [
-      "Skin helps you feel hot and cold.|🖐️",
-      "Ears help you hear sounds.|👂",
-      "A nose helps you smell.|👃",
-      "Eyes help you taste food.|👁️",
-      "The tongue helps you hear.|👅",
+      "Your skin can feel heat and cold.|🖐️",
+      "You hear sounds with your ears.|👂",
+      "You use your nose to smell.|👃",
+      "Your eyes help you taste an orange.|👁️",
+      "A cold can make food taste sweeter.|👅",
     ],
     why: [
-      "The talk says your eyes help you see colors and shapes, not taste.",
-      "Check which sense the tongue goes with. Hearing goes with a different body part.",
+      "Your eyes see the orange's bright color. Your tongue tastes the juice.",
+      "The speaker says food can taste plain when you have a cold, not sweeter.",
     ],
     ans: 3,
     vocab: [
@@ -590,7 +590,8 @@ export default [
     ],
     frames: ["Your ___ help you ___.", "I use my ___ to ___."],
     focus: ["each body part and its sense", "the word skin", "the five senses together"],
-    correct: "Great listening! You matched skin, ears, and nose to the senses the speaker named.",
+    correct:
+      "Great listening! Skin feels hot and cold, ears hear, and the nose smells. A cold makes food taste plain, not sweeter.",
     hint: "Match each body part to its job. Eyes see, ears hear, nose smells, tongue tastes, skin feels.",
     wida: ["Inform: match details to categories", "Language for Science"],
   },
@@ -603,7 +604,7 @@ export default [
     dir: "Listen to a voicemail from the school. Then choose the best answer.",
     q: "Why is the nurse calling families?",
     script:
-      "Hello, this is Ms. Okafor, the school nurse. I am calling about Tuesday. All fourth-grade students will have a vision check in the morning, so please send your child to school with glasses if they wear them. The check takes only a few minutes and does not hurt. Please call me at the front office if you have questions. Thank you.",
+      "Hello, this is Ms. Okafor, the school nurse. I am calling about Tuesday. All fourth-grade students will have a vision check in the morning, so please send your child to school with glasses if they wear them. The check will be in the gym, and each class will go at a different time. It takes only a few minutes and does not hurt. If the check shows that a student may need glasses, I will send a letter home. There is no cost to families, and students do not need to bring anything else. Please call me at the front office if you have questions. Thank you.",
     opts: [
       "To tell families about a vision check and what to bring|📞",
       "To say that a student is sick and must be picked up|📞",

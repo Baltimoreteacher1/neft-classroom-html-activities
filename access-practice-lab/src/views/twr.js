@@ -1,4 +1,10 @@
-import { deskInviteHTML, renderDesk, onDeskInput, onDeskChange, onDeskClick } from "../writing-desk/view.js";
+import {
+  deskInviteHTML,
+  renderDesk,
+  onDeskInput,
+  onDeskChange,
+  onDeskClick,
+} from "../writing-desk/view.js";
 // TWR: /twr (the hub), /twr/<strategy> (its three sets) and /twr/<strategy>/<set> (the player, src/twr/view.js).
 // The hub reads no content: set ids are derived (registry setIdFor), so it opens instantly and shows real progress.
 // One obvious next step on every screen: the hub leads with "Start here", the strategy page with "Start".
@@ -17,11 +23,22 @@ import {
   strategiesFor,
 } from "../twr/registry.js";
 import { BASE, ensureStylesheet, html, icon } from "../util.js";
+import {
+  hubLens,
+  journeyHTML,
+  lensHref,
+  nextInLane,
+  sentenceBookHTML,
+  subjectLaneHTML,
+  subjectRowHTML,
+  subjectSets,
+  teacherBarHTML,
+} from "../twr/hub-extras.js";
 
 let player = null; // src/twr/view.js, loaded only when a strategy page or set opens
 
-const href = (slug, id, band) =>
-  `${BASE}/twr${slug ? `/${slug}` : ""}${id ? `/${id}` : ""}?grades=${BAND_INFO[band].picker}`;
+// Every hub and strategy link keeps the lens the page was opened with (?subject=, ?from=teacher).
+const href = (slug, id, band) => lensHref(`${slug ? `/${slug}` : ""}${id ? `/${id}` : ""}`, band);
 
 const setIds = (band, slug) =>
   Array.from({ length: SETS_PER_STRATEGY }, (_, i) => setIdFor(band, slug, i + 1));
@@ -90,8 +107,15 @@ function cardHTML(I, band, s) {
   </li>`;
 }
 
-function startCardHTML(I, band) {
-  const go = startHere(band);
+function startCardHTML(I, band, lanePick) {
+  const go = lanePick
+    ? {
+        strat: lanePick.strat,
+        id: lanePick.set.id,
+        started: strategiesFor(band).some((x) => doneCount(band, x.slug) > 0),
+        set: lanePick.set,
+      }
+    : startHere(band);
   if (!go)
     return html`<section class="twr-start is-all-done" aria-labelledby="twrStartH">
       <h2 id="twrStartH">
@@ -106,7 +130,9 @@ function startCardHTML(I, band) {
   return html`<section class="twr-start" aria-labelledby="twrStartH">
     <p class="twr-eyebrow">${icon("flag")} ${I.T("Start here", "Empieza aquí")}</p>
     <h2 id="twrStartH">${I.T(strat.title[0], strat.title[1])}</h2>
-    <p>${I.T(strat.blurb[0], strat.blurb[1])}</p>
+    <p>
+      ${go.set ? html`<strong>${I.T(go.set.title, go.set.titleEs)}</strong> · ` : ""}${I.T(strat.blurb[0], strat.blurb[1])}
+    </p>
     <a class="btn btn-primary" href="${href(strat.slug, id, band)}"
       >${started ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a
     >
@@ -147,11 +173,30 @@ function aboutHTML(I) {
   </section>`;
 }
 
-function hubHTML(I, band) {
+function stagesHTML(I, band, list) {
+  return STAGES.map((st, n) => {
+    const inStage = list.filter((s) => s.stage === st.id);
+    if (!inStage.length) return "";
+    return html`<section class="twr-stage" aria-labelledby="twrStage${n}">
+      <h2 id="twrStage${n}">
+        <span class="twr-stage-n" aria-hidden="true">${n + 1}</span>
+        ${I.T(st.title[0], st.title[1])}<span class="twr-stage-lead"
+          >${I.T(st.lead[0], st.lead[1])}</span
+        >
+      </h2>
+      <ul class="twr-cards">
+        ${inStage.map((s) => cardHTML(I, band, s))}
+      </ul>
+    </section>`;
+  });
+}
+
+function hubHTML(I, band, lens, picks) {
   const info = BAND_INFO[band];
   const list = strategiesFor(band);
-  const total = list.length * SETS_PER_STRATEGY;
-  const done = list.reduce((n, s) => n + doneCount(band, s.slug), 0);
+  const lanePick = lens.subject ? nextInLane(picks) : null;
+  const go = lanePick ? { slug: lanePick.strat.slug, id: lanePick.set.id } : startHere(band);
+  const nextHref = go ? href(go.slug || go.strat.slug, go.id, band) : "";
   return html`${crumbsHTML([
       [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${info.picker}`],
       ["TWR", null],
@@ -166,29 +211,21 @@ function hubHTML(I, band) {
         <p class="twr-lede">
           ${I.T("Strong writing starts with strong sentences. Pick a skill, practice for a few minutes, then write something of your own.", "Una buena escritura empieza con buenas oraciones. Elige una destreza, practica unos minutos y escribe algo tuyo.")}
         </p>
-        ${bandRowHTML(I, band)}
-        <p class="twr-count">
-          ${icon("medal")}
-          ${I.T(`${done} of ${total} sets finished on this device`, `${done} de ${total} conjuntos terminados en este dispositivo`)}
-        </p>
+        ${bandRowHTML(I, band)} ${subjectRowHTML(I, band, lens)} ${journeyHTML(I, band)}
       </header>
-      ${startCardHTML(I, band)}
+      ${teacherBarHTML(I, band, lens, nextHref)} ${startCardHTML(I, band, lanePick)}
+      ${subjectLaneHTML(I, band, lens, picks)} ${sentenceBookHTML(I, band, lens)}
       ${!["K", "1"].includes(band) ? deskInviteHTML(I, { band }, "twr") : ""}
-      ${STAGES.map((st, n) => {
-        const inStage = list.filter((s) => s.stage === st.id);
-        if (!inStage.length) return "";
-        return html`<section class="twr-stage" aria-labelledby="twrStage${n}">
-          <h2 id="twrStage${n}">
-            <span class="twr-stage-n" aria-hidden="true">${n + 1}</span>
-            ${I.T(st.title[0], st.title[1])}<span class="twr-stage-lead"
-              >${I.T(st.lead[0], st.lead[1])}</span
-            >
-          </h2>
-          <ul class="twr-cards">
-            ${inStage.map((s) => cardHTML(I, band, s))}
-          </ul>
-        </section>`;
-      })}
+      ${
+        lens.subject
+          ? html`<details class="twr-all-skills">
+              <summary>
+                ${I.T(`All ${list.length} skills, with any topic`, `Las ${list.length} destrezas, con cualquier tema`)}
+              </summary>
+              ${stagesHTML(I, band, list)}
+            </details>`
+          : stagesHTML(I, band, list)
+      }
       ${aboutHTML(I)}
     </div>`;
 }
@@ -246,7 +283,10 @@ export async function render(ctx) {
   await ensureStylesheet("twr.css");
   const I = i18nFor(ctx);
   const band = TWR_BANDS.includes(ctx.band) ? ctx.band : "3-5";
-  if (new URLSearchParams(location.search).get("desk") === "1") { player?.unmount(); return renderDesk(ctx, I, "twr"); }
+  if (new URLSearchParams(location.search).get("desk") === "1") {
+    player?.unmount();
+    return renderDesk(ctx, I, "twr");
+  }
   const slug = ctx.route?.id;
   const title = I.S("TWR · The Language Page", "TWR · The Language Page");
   if (isStrategy(slug) && STRATEGIES[slug].bands.includes(band)) {
@@ -264,10 +304,46 @@ export async function render(ctx) {
     };
   }
   player?.unmount();
-  return { title, html: hubHTML(I, band) };
+  const lens = hubLens();
+  let picks = [];
+  if (lens.subject) {
+    player ||= await import("../twr/view.js");
+    picks = await subjectSets(band, lens.subject, (s) => player.setsFor(s, band));
+  }
+  return { title, html: hubHTML(I, band, lens, picks) };
 }
 
-export const onClick = (e, ctx) => onDeskClick(e, ctx) || (player ? player.onClick(e, ctx) : false);
+/** The hub's writing-journey medallion is the shared progress asset; Rive draws over its SVG when allowed. */
+export function mount(root, ctx) {
+  // A set page: make every meaningful word tappable (picture + simple meaning), src/twr/view.js attachWords().
+  if (player && root?.querySelector?.(".twr-skill .prep-step"))
+    player.attachWords(root, TWR_BANDS.includes(ctx?.band) ? ctx.band : "3-5");
+  if (root?.querySelector?.("[data-progress-rive]"))
+    import("../progress-rive.js").then((m) => m.startProgressRive(root));
+}
+
+async function copyStudentLink(btn) {
+  const url = new URL(btn.dataset.twrCopy, location.origin).href;
+  const status = document.querySelector("[data-twr-copy-status]");
+  try {
+    await navigator.clipboard.writeText(url);
+    if (status) status.textContent = `Copied: ${url}`;
+  } catch {
+    if (status) status.textContent = `Copy this link: ${url}`;
+  }
+}
+
+export function onClick(e, ctx) {
+  const copy = e.target.closest?.("[data-twr-copy]");
+  if (copy) {
+    copyStudentLink(copy);
+    return true;
+  }
+  return onDeskClick(e, ctx) || (player ? player.onClick(e, ctx) : false);
+}
 export const onChange = (e, ctx) => onDeskChange(e, ctx) || player?.onChange(e, ctx);
 export const onInput = (e, ctx) => onDeskInput(e) || (player ? player.onInput(e, ctx) : false);
-export const unmount = () => player?.unmount();
+export function unmount() {
+  player?.unmount();
+  import("../progress-rive.js").then((m) => m.stopProgressRive());
+}

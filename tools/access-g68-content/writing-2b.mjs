@@ -277,7 +277,7 @@ export default [
     title: "Write a Note That Corrects a Math Mistake",
     skill: "Writing a respectful note that explains an error and shows the correct method",
     dir: "Study the model. Plan with the organizer. Then write a note to a classmate who made a math mistake.",
-    q: "A classmate wrote 3/4 - 1/3 = 2/1 by subtracting the tops and the bottoms. Write a kind note that explains the mistake and shows the correct way to solve the problem.",
+    q: "A classmate wrote 3/4 - 1/3 = 2/1 by subtracting the tops and the bottoms. Write a kind note that explains why the method does not work and shows the correct way to solve the problem.",
     focus: [
       "a kind opening",
       "why the method does not work",
@@ -349,7 +349,7 @@ export default [
     skill:
       "Writing a problem-solving explanation with what I know, my plan, my steps, and my check",
     dir: "Study the model. Plan with the organizer. Then solve the problem and write your explanation.",
-    q: "The school store sells 3 pens for $2.40. At the same rate, how much will 10 pens cost? Write a paragraph that tells what you know, your plan, your steps, and how you checked.",
+    q: "The school store sells 3 pens for $2.40. At the same rate, how much will 10 pens cost? Write a paragraph that tells what you know, your plan, your steps, and why your answer is reasonable.",
     focus: [
       "what the problem gives and asks",
       "the plan: find the unit rate",
@@ -412,7 +412,7 @@ export default [
     title: "Summarize a Science Paragraph",
     skill: "Writing a summary that keeps the main idea and key details in your own words",
     dir: "Read the paragraph in the question. Plan with the organizer. Then write a summary in your own words.",
-    q: 'Read: "Coral reefs cover less than one percent of the ocean floor, but they support about a quarter of all marine species. Reefs provide shelter for fish and protect coastlines from strong waves. However, warming water can cause corals to lose the algae that give them color and food, a process called bleaching. Scientists are studying heat-tolerant corals and working to reduce pollution so that reefs can recover." Write a summary of two or three sentences.',
+    q: 'Read: "Coral reefs cover less than one percent of the ocean floor, but they support about a quarter of all marine species. Reefs provide shelter for fish and protect coastlines from strong waves. However, warming water can cause corals to lose the algae that give them color and food, a process called bleaching. Scientists are studying heat-tolerant corals and working to reduce pollution so that reefs can recover." Write a summary of three or four sentences that explains why reefs matter, what threatens them, and what scientists are doing about it.',
     focus: ["the main idea", "two key details", "your own words, not copied sentences"],
     plan: [
       "Main idea: what the paragraph is mostly about",
@@ -438,10 +438,10 @@ export default [
     models: {
       A: "Coral reefs are small but important. They give homes to many animals. Warm water hurts them. Scientists want to help.",
       B: "The paragraph explains that coral reefs are small but very important. They give shelter to many ocean animals and protect coasts. However, warm water can harm corals, so scientists are looking for ways to help them recover.",
-      C: "Although coral reefs cover only a tiny part of the ocean floor, they are home to a large share of marine species and help protect coastlines. Warming water threatens reefs by causing bleaching, which removes the algae corals depend on. In response, researchers are studying corals that tolerate heat and trying to reduce pollution so reefs can recover.",
+      C: "Although coral reefs cover only a tiny part of the ocean floor, they matter because they are home to about a quarter of all marine species, give fish shelter, and protect coastlines from powerful waves. Their biggest threat is warming water, which causes bleaching: corals lose the algae that supply both their color and their food. In response, researchers are studying corals that can tolerate heat and working to cut pollution, so reefs have a chance to recover. In other words, a habitat that takes up very little space supports a huge share of ocean life, which explains why scientists are working so hard to save it.",
     },
     modelNotes: {
-      C: "Compresses the passage into one complex sentence with Although, paraphrases the cause (Warming water threatens reefs by causing bleaching), and uses In response for the solution, with no copied sentences.",
+      C: "Opens with an Although sentence that states why reefs matter, paraphrases the cause of bleaching (which causes bleaching: corals lose the algae …), uses In response for the solution, and closes with In other words to restate the main idea, with no copied sentences.",
     },
     criteria: [
       "I stated the main idea in my own words.",

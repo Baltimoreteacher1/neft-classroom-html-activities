@@ -79,7 +79,7 @@ export default [
     dir: "Listen to two students solve a probability problem. Then choose the best answer.",
     q: "What is the probability of pulling a blue marble?",
     script:
-      "Tariq: There are ten marbles in the bag. Three are red, five are blue, and two are green. Leah: What are the chances of pulling a blue marble without looking? Tariq: Probability is the number of favorable outcomes divided by the total number of outcomes. There are five blue marbles, so five outcomes are favorable. The total is ten. Leah: So the probability is five out of ten. Tariq: Yes, and that simplifies to one half. It means we would expect about half of our pulls to be blue if we put the marble back each time.",
+      "Tariq: There are ten marbles in the bag. Three are red, five are blue, and two are green. Leah: What are the chances of pulling a blue marble without looking? Tariq: Probability is the number of favorable outcomes divided by the total number of outcomes. There are five blue marbles, so five outcomes are favorable. The total is ten. Leah: So the probability is five out of ten. And for red, it would be three out of ten. Tariq: Yes, and five out of ten simplifies to one half. It means we would expect about half of our pulls to be blue if we put the marble back each time.",
     opts: [
       "Five out of ten, or one half",
       "Five out of five, or one whole",
@@ -171,7 +171,7 @@ export default [
     dir: "Listen to the teacher. Choose ALL the statements that are true about ratio tables. There is more than one answer.",
     q: "Which statements does the teacher make about ratio tables?",
     script:
-      "A ratio table organizes equivalent ratios in rows or columns. Suppose a car washes team washes three cars every hour. The first column shows hours: one, two, three, four. The second column shows cars: three, six, nine, twelve. Notice that to move from one row to the next, you multiply or add the same amount in each column. Every pair of numbers in the table is equivalent to three to one. We can use the table to answer new questions. For example, if the team works five hours, we continue the pattern, and they wash fifteen cars.",
+      "A ratio table organizes equivalent ratios in rows or columns. Suppose a car wash team washes three cars every hour. The first column shows hours: one, two, three, four. The second column shows cars: three, six, nine, twelve. Notice that to move from one row to the next, you multiply or add the same amount in each column. Every pair of numbers in the table is equivalent to three to one. We can use the table to answer new questions. For example, if the team works five hours, we continue the pattern, and they wash fifteen cars. You can also work backward to find smaller amounts.",
     opts: [
       "A ratio table lists equivalent ratios.",
       "Every row in the table shows the same relationship.",
@@ -218,9 +218,9 @@ export default [
     dir: "Listen to a short news report. Then choose the best answer.",
     q: "What is the main idea of the report?",
     script:
-      "Here is an update from Westfield Middle School. The school garden club has won a grant of twelve hundred dollars from a local hardware store. The students plan to spend the money on three raised beds, a rain barrel, and tools. Club president Mateo Ruiz says the barrel will collect rainwater, so the garden will use less tap water. The club also plans to give half of the vegetables to a nearby food pantry. Planting begins in April, and the club invites anyone to join.",
+      "Here is an update from Westfield Middle School. The school garden club has won a grant of twelve hundred dollars from a local hardware store. The students plan to spend the money on three raised beds, a rain barrel, and tools. Club president Mateo Ruiz says the barrel will collect rainwater, so the garden will use less tap water. The club also plans to give half of the vegetables to a nearby food pantry. Mateo says the club applied last fall and was turned down, so this time the members added their plan for sharing the harvest. Planting begins in April, and the club invites anyone to join.",
     opts: [
-      "A student club won money and has plans to grow a garden that helps others.",
+      "A student club won a grant for a garden that will also help others.",
       "A hardware store is planning to build a garden for the middle school.",
       "A food pantry is asking students for money to buy new vegetables.",
     ],
@@ -266,7 +266,7 @@ export default [
     dir: "Listen to two students plan a purchase. Then choose the best answer.",
     q: "What does the inequality the students write mean?",
     script:
-      "Sofia: The class has forty dollars to spend on tickets for the science center. Each ticket costs six dollars. Ravi: Let t be the number of tickets. Then the total cost is six t. We cannot spend more than forty dollars, so six t must be less than or equal to forty. Sofia: Can we buy seven tickets? Ravi: Six times seven is forty-two, and that is more than forty, so no. Six tickets cost thirty-six, which works. Sofia: So t is any number up to six, but not seven. Ravi: Right. And since we cannot buy part of a ticket, t has to be a whole number.",
+      "Sofia: The class has forty dollars to spend on tickets for the science center. Each ticket costs six dollars. Ravi: Let me write it on the board so the whole class can see. Let t be the number of tickets. Then the total cost is six t. We cannot spend more than forty dollars, so six t must be less than or equal to forty. Sofia: Can we buy seven tickets? Ravi: Six times seven is forty-two, and that is more than forty, so no. Six tickets cost thirty-six, which works. Sofia: So t is any number up to six, but not seven. And with six tickets we would have four dollars left over. Ravi: Right. And since we cannot buy part of a ticket, t has to be a whole number.",
     opts: [
       "The cost of the tickets can be at most forty dollars.",
       "The cost of the tickets must be exactly forty dollars.",
@@ -312,13 +312,17 @@ export default [
     title: "How Much Did the Price Go Up?",
     skill: "Following a percent change calculation in a spoken explanation",
     dir: "Listen to the math teacher explain a price change. Then choose the best answer.",
-    q: "By what percent did the price of the skateboard increase?",
+    q: "Why is the increase twenty-five percent and not twenty percent?",
     script:
-      "Let's look at a percent increase. Last month a skateboard cost twenty dollars. This month it costs twenty-five dollars. To find the percent increase, first find the change: twenty-five minus twenty is five dollars. Next, compare the change to the original price, not the new price. Five divided by twenty is one fourth, which is twenty-five percent. Many students divide by twenty-five by mistake and get twenty percent, but the change should always be compared with where you started. So the price increased by twenty-five percent.",
-    opts: ["Twenty-five percent", "Twenty percent or so", "Five percent, or five dollars"],
+      "Let's look at a percent increase. Last month a skateboard cost twenty dollars. This month it costs twenty-five dollars. To find the percent increase, first find the change: twenty-five minus twenty is five dollars. Next, compare the change to the original price, not the new price. Five divided by twenty is one fourth, which is twenty-five percent. Many students divide by twenty-five by mistake and get twenty percent, but the change should always be compared with where you started. Here is a way to check. Twenty-five percent of twenty dollars is five dollars, and twenty plus five is twenty-five, the new price. So the price increased by twenty-five percent. Notice that the same five-dollar change would be a smaller percent if the skateboard had started at fifty dollars.",
+    opts: [
+      "The five-dollar change is compared with the old price.",
+      "The five-dollar change is compared with the new price.",
+      "The new price is twenty-five dollars, so it is twenty-five percent.",
+    ],
     why: [
-      "Twenty percent comes from dividing by the new price, which is the mistake the teacher warns about.",
-      "Five is the change in dollars, not the percent; the change must be compared with the original price.",
+      "Comparing the change with the new price, twenty-five dollars, gives twenty percent, which is the mistake the teacher warns about.",
+      "Twenty-five dollars is the new price, not the percent; the percent comes from dividing the change by the original price.",
     ],
     vocab: [
       [
@@ -336,7 +340,7 @@ export default [
     frames: ["The change is ___ dollars.", "I divide the change by the ___ price."],
     focus: ["the change in dollars", "which price to divide by", "the common mistake"],
     correct:
-      "Yes. The change is five dollars, and five divided by the original price of twenty is twenty-five percent.",
+      "Yes. The change is five dollars, and the teacher compares it with the original price of twenty dollars: five divided by twenty is twenty-five percent.",
     hint: "Listen for which price the teacher says to compare the change with: the original or the new one.",
     wida: ["Explain: follow a multi-step percent calculation", "Notice a common-error warning"],
     es: [
@@ -354,15 +358,15 @@ export default [
     dir: "Listen to a student's math presentation. Then choose the best answer.",
     q: "How does the presenter justify that the volume is thirty cubic units?",
     script:
-      "For my presentation, I solved this problem: a box is five units long, three units wide, and two units tall. What is its volume? First, I pictured the bottom layer. It has five cubes in each row and three rows, so one layer has fifteen cubes. Then I noticed the box is two layers tall. Two layers of fifteen cubes is thirty cubes. I also checked using the formula: length times width times height is five times three times two, which equals thirty. Both methods match, so I am confident the volume is thirty cubic units.",
+      "For my presentation, I solved this problem: a box is five units long, three units wide, and two units tall. What is its volume? First, I pictured the bottom layer. It has five cubes in each row and three rows, so one layer has fifteen cubes. Then I noticed the box is two layers tall. Two layers of fifteen cubes is thirty cubes. At first I made a mistake. I added five, three, and two and got ten, but ten cubes would not even fill the bottom layer. So I knew that could not be right. I also checked using the formula: length times width times height is five times three times two, which equals thirty. Both of my methods match, so I am confident the volume is thirty cubic units.",
     opts: [
-      "She counts the cubes in layers and then checks with the formula.",
+      "She counts cubes layer by layer, then checks with a formula.",
       "She measures the box with a ruler and rounds to the nearest ten.",
-      "She adds the length, width and height and then doubles the sum.",
+      "She adds the three dimensions, as she did in her first try.",
     ],
     why: [
       "The problem gives the dimensions, and the presenter never measures or rounds anything.",
-      "Adding the dimensions gives ten and doubling gives twenty, which is not what she does or what she gets.",
+      "She says adding the dimensions gave ten, which was her mistake, because ten cubes would not even fill one layer.",
     ],
     vocab: [
       [

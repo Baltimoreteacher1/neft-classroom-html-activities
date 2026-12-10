@@ -59,11 +59,11 @@ export default [
       "Good morning, sixth graders. Tomorrow is our trip to the science museum. Please meet at the front entrance at eight fifteen. Do not go to the cafeteria first. The bus leaves at eight thirty. Bring a bag lunch, a water bottle, and your permission form. We will come back to school at two o'clock. If you forget your form, please see me before the bell rings.",
     opts: [
       "At the front entrance at eight fifteen",
-      "In the cafeteria at eight thirty",
+      "In the cafeteria, before the bus leaves",
       "At the front entrance at two o'clock",
     ],
     why: [
-      "The speaker says not to go to the cafeteria; eight thirty is the time the bus leaves.",
+      "The speaker says not to go to the cafeteria first; students meet at the front entrance.",
       "Two o'clock is when the class returns to school, not when students meet for the trip.",
     ],
     vocab: [
@@ -97,12 +97,12 @@ export default [
       "After a rainstorm, a puddle sits on the playground. By afternoon, the puddle is gone. Where did the water go? The Sun heats the water, and some of the water changes from a liquid into a gas called water vapor. This change is called evaporation. The water vapor rises into the air, where we cannot see it. Later, it can cool and form clouds.",
     opts: [
       "It changes into water vapor and goes into the air.",
-      "It sinks into the Sun and disappears forever.",
-      "It turns into ice and stays on the ground.",
+      "It soaks down into the ground below the playground.",
+      "It forms a cloud right away and rains back down.",
     ],
     why: [
-      "The Sun heats the water, but the water does not go into the Sun; it goes into the air as a gas.",
-      "Ice forms when water gets very cold, but the teacher describes the Sun heating the puddle.",
+      "The teacher explains that the Sun heats the water and it rises into the air; soaking into the ground is never mentioned.",
+      "Clouds can form later, after the vapor cools, but the teacher says the vapor first rises into the air where we cannot see it.",
     ],
     vocab: [
       [
@@ -139,7 +139,7 @@ export default [
     script:
       "Host: Nadia, you are running for student council president. What is your main idea? Nadia: I want the library to stay open for one hour after school. Host: Why is that important? Nadia: Many students do not have a quiet place to study at home, and some have to wait for a ride. An open library gives them a safe place to read and finish homework. Host: What about the cost? Nadia: A librarian already works until five, so we only need a teacher volunteer. I surveyed one hundred students, and seventy-two said they would use the library after school.",
     opts: [
-      "She wants the library open longer so students have a quiet place to study.",
+      "She wants longer library hours so students have a place to study.",
       "She wants more homework so students use the library after class.",
       "She wants to hire a new librarian so the library can stay open all night.",
     ],
@@ -183,21 +183,21 @@ export default [
     type: "multiSelect",
     title: "The Silk Road",
     skill: "Finding all the main ideas in a short history lecture",
-    dir: "Listen to the history teacher. Choose ALL the things that traveled along the Silk Road. There is more than one answer.",
-    q: "Which things traveled along the Silk Road?",
+    dir: "Listen to the history teacher. Choose ALL the statements that match the talk. There is more than one answer.",
+    q: "Which statements about the Silk Road match what the teacher says?",
     script:
-      "The Silk Road was not one road. It was a network of trade routes that connected China with lands to the west, including Central Asia, Persia, and the Mediterranean. Merchants carried silk, spices, and paper along these routes. But goods were not the only things that moved. Ideas moved too. Religions such as Buddhism spread from India into China, and new technologies, like papermaking, traveled west. Most merchants did not travel the whole distance. Instead, goods passed from trader to trader, so a bolt of silk might change hands many times.",
+      "The Silk Road was not one road. It was a network of trade routes that connected China with lands to the west, including Central Asia, Persia, and the Mediterranean. Merchants carried silk, spices, and paper along these routes. But goods were not the only things that moved. Ideas moved too. Religions such as Buddhism spread from India into China, and new technologies, like papermaking, traveled west. Most merchants did not travel the whole distance. Instead, goods passed from trader to trader, so a bolt of silk might change hands many times. Historians say these exchanges changed cultures at both ends of the routes.",
     opts: [
-      "Silk and spices",
-      "Religious ideas such as Buddhism",
-      "Papermaking technology",
-      "Steam engines",
-      "Plastic goods",
+      "Silk and spices moved with merchants.",
+      "Buddhism came into China from India.",
+      "Papermaking traveled from China to the west.",
+      "Most merchants carried goods the whole way.",
+      "Buddhism came into India from China.",
     ],
     ans: 3,
     why: [
-      "Steam engines were invented much later; the teacher lists silk, spices, paper, religions and technologies like papermaking.",
-      "Plastic goods are never mentioned, and the lecture is about long-ago trade routes.",
+      "The teacher says most merchants did not travel the whole distance; goods passed from trader to trader.",
+      "This reverses the direction. The teacher says Buddhism spread from India into China.",
     ],
     vocab: [
       [
@@ -218,12 +218,13 @@ export default [
       "the ideas that moved",
       "the phrase more than one road",
     ],
-    correct: "Yes. Silk, spices, Buddhism and papermaking all traveled along the Silk Road routes.",
-    hint: "Listen for two kinds of things: goods and ideas. Which choices were never mentioned?",
+    correct:
+      "Yes. Silk and spices moved with merchants, Buddhism spread from India into China, and papermaking traveled west. Most merchants did not travel the whole way.",
+    hint: "Listen for which way each thing moved, and for how far most merchants traveled.",
     wida: ["Inform: identify key details in a lecture", "Classify goods and ideas"],
     es: [
       "Hallar todas las ideas principales en una charla corta de historia",
-      "Escucha al maestro de historia. Elige TODAS las cosas que viajaron por la Ruta de la Seda. Hay más de una respuesta.",
+      "Escucha al maestro de historia. Elige TODAS las oraciones que coinciden con la charla. Hay más de una respuesta.",
     ],
   },
   {
@@ -296,11 +297,11 @@ export default [
     dir: "Listen to two speakers talk about school start times. Then choose the best answer.",
     q: "Which statement would BOTH speakers agree with?",
     script:
-      "Speaker one: Our school should start later. Teenagers need about nine hours of sleep, and many of us wake before six. Studies show that students with more sleep pay better attention in class. Speaker two: I understand the sleep problem, but a later start would push practice and clubs into the evening. Many students have jobs or take care of younger siblings after school, so a later day would make life harder for them. Speaker one: That is a fair concern. We could keep the same ending time by shortening lunch. Speaker two: Maybe, but students would lose time to eat. Whatever we decide, students' health and schedules both matter.",
+      "Speaker one: Our school should start later. Teenagers need about nine hours of sleep, and many of us wake before six. Studies show that students with more sleep pay better attention in class. Speaker two: I understand the sleep problem, but a later start would push practice and clubs into the evening. Many students have jobs or take care of younger siblings after school, so a later day would make life harder for them. Speaker one: That is a fair concern. Some districts that started later found that fewer students were late to first period. Speaker two: That is interesting, but those districts may have had different bus schedules. Speaker one: True. We could keep the same ending time by shortening lunch. Speaker two: Maybe, but students would lose time to eat. Whatever we decide, students' health and schedules both matter.",
     opts: [
-      "Students' health and their after-school responsibilities should both be considered.",
+      "Both sleep and after-school duties matter when choosing a start time.",
       "A later start time would solve every problem students have with sleep.",
-      "Students should not have clubs, jobs or other activities after school.",
+      "Students should give up clubs and jobs after school.",
     ],
     why: [
       "Speaker one admits there are concerns, and speaker two says a later start would not fix every schedule problem.",
@@ -332,15 +333,15 @@ export default [
     dir: "Listen to the start of a student podcast. Then choose the best answer.",
     q: "What is the speaker's main purpose in this part of the podcast?",
     script:
-      "Welcome back to Study Break. Today's topic is screen time. Some people say screens are ruining our brains. Others say screens are just tools. I think the truth is more complicated. A video call with my cousin overseas is wonderful, but when I scroll for an hour before bed, I notice I sleep worse. So in this episode, I will not tell you to throw away your phone. Instead, I will share three questions you can ask yourself to decide whether a screen is helping or hurting you.",
+      "Welcome back to Study Break. Today's topic is screen time. Some people say screens are ruining our brains. Others say screens are just tools, like a pencil or a calculator. I think the truth is more complicated. A video call with my cousin overseas is wonderful, and I learned to code from free videos online. But when I scroll for an hour before bed, I notice I sleep worse, and I feel tired in first period. So in this episode, I will not tell you to throw away your phone, and I will not tell you that screens are perfect either. Instead, I will share three questions you can ask yourself to decide whether a screen is helping or hurting you. Let's start right now with question number one.",
     opts: [
-      "To invite listeners to think carefully about how they use screens",
-      "To convince listeners to stop using phones completely",
-      "To prove that screens are always helpful for students",
+      "To help listeners judge for themselves when screens help them",
+      "To convince listeners to stop using their phones before bed",
+      "To argue that screens are simply tools, like calculators",
     ],
     why: [
-      "The speaker says she will not tell listeners to throw away their phones, so the purpose is not to ban them.",
-      "The speaker says scrolling before bed hurts her sleep, so she does not claim screens are always helpful.",
+      "She says scrolling before bed hurts her own sleep, but she will not tell listeners what to do; she wants them to decide.",
+      "She calls that one side of the debate and then says the truth is more complicated.",
     ],
     vocab: [
       [
@@ -380,14 +381,14 @@ export default [
     dir: "Listen to a museum guide. Then choose the best answer.",
     q: "What can you infer about the clay bowl from what the guide says?",
     script:
-      "Please gather around this display. This clay bowl is about two thousand years old. Notice the thin walls and the even decoration. A potter made this with great skill, and look here: the bottom has been worn smooth, and there is a small repaired crack near the rim. People did not repair things they did not value. Archaeologists believe this bowl was used for years, mended carefully, and kept rather than thrown away. Please do not touch the glass, but take your time to look closely.",
+      "Please gather around this display. This clay bowl is about two thousand years old. It was found in the ruins of a small farmhouse, not in a palace or a temple. Notice the thin walls and the even decoration. A potter made this with great skill, and look here: the bottom has been worn smooth, and there is a small repaired crack near the rim. Someone drilled tiny holes on each side of the crack and tied it together with cord. People did not repair things they did not value. Archaeologists believe this bowl was used for years, mended carefully, and kept rather than thrown away. Other bowls from the same house were plainer, and they were found broken in a trash pit. Please do not touch the glass, but take your time to look closely.",
     opts: [
-      "Its owners valued it enough to use it for a long time and repair it.",
-      "It was made recently to look like an old bowl for the museum.",
+      "Its owners used it often and cared enough to fix it.",
+      "It belonged to a rich family who lived in a palace.",
       "It was rarely used because the owners kept it for decoration only.",
     ],
     why: [
-      "The guide says it is about two thousand years old, so the museum is not presenting a modern copy.",
+      "The guide says the bowl was found in a small farmhouse, not in a palace.",
       "The smooth, worn bottom and the repaired crack show that people used it often.",
     ],
     vocab: [

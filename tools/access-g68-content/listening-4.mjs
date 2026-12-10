@@ -191,7 +191,7 @@ export default [
     script:
       "Guide: Here is a test car with a crash dummy. Say the car is moving at forty kilometers per hour and hits a wall. The wall exerts a large force on the car, and the car stops quickly. But what about the dummy? No wall touched the dummy. Because of inertia, the dummy keeps moving forward at the same speed until an unbalanced force acts on it. Without a belt, that force might come from the dashboard or the windshield, and that is dangerous. A seat belt gives a gentler force. It holds the dummy to the seat, so the dummy slows down together with the car. Notice that the belt does not remove inertia. Inertia is a property of the dummy's mass. The belt simply supplies the force that changes the dummy's motion in a safer way.",
     opts: [
-      "It supplies a force that slows the passenger along with the car.",
+      "It gives a force that slows the passenger along with the car.",
       "It removes the passenger's inertia so the body stops moving.",
       "It keeps the passenger from having any speed during the crash.",
       "It pushes the car's brakes harder against the road surface.",
@@ -376,7 +376,7 @@ export default [
     script:
       "Reporter: Good morning from Clear Lake. Look at how the sun shines on the water. The sun's heat makes some liquid water evaporate, which means it changes into a gas called water vapor. The vapor is invisible, and it rises into the sky. High up, the air is much colder. When the vapor cools, it condenses, which means it turns back into tiny drops of liquid water. Millions of those drops gather together and form a cloud. When the drops in the cloud grow heavy enough, they fall as rain, and the rain refills the lake. Then the whole cycle starts again. Remember, the water is not used up. It simply keeps changing its form and moving from place to place.",
     opts: [
-      "Water vapor rises, cools, and condenses into tiny drops.",
+      "Rising vapor cools and turns into tiny drops of water.",
       "The sun breaks the lake water apart into air and dust.",
       "The wind pushes lake water straight up into the sky.",
       "Rain falls upward from the lake and becomes a cloud.",

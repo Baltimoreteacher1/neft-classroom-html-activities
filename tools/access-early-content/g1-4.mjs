@@ -51,7 +51,7 @@ const domains = {
         script:
           "Eva packs lunch for the park. She puts a cheese sandwich and an orange in her box. She wants cold juice, but the bottle is empty. Eva fills it with water before she leaves home.",
         options: [
-          ["a", "cheese sandwich", "🥪"],
+          ["a", "a sandwich", "🥪"],
           ["b", "cup of juice", "🧃"],
           ["c", "orange", "🍊"],
         ],
@@ -116,11 +116,11 @@ const domains = {
         dir: ["Listen. Tap why Sam brings a towel.", "Escucha. Toca por qué Sam trae una toalla."],
         q: ["Why does Sam bring a towel?", "¿Por qué trae Sam una toalla?"],
         script:
-          "Sam and his aunt wash dishes after dinner. Sam drops some water on the floor. His aunt says the floor can get slippery. Sam brings a towel and wipes the water so no one will slip.",
+          "Sam and his aunt wash dishes after dinner. Sam drops some water on the floor. His aunt says the wet floor can get slippery. Sam runs to get a towel. He wipes up the water so no one will slip.",
         options: [
           ["a", "to dry the floor", "🧽"],
           ["b", "to wash a plate", "🍽️"],
-          ["c", "to cover a chair", "🪑"],
+          ["c", "to dry his hands", "🙌"],
         ],
         answer: "a",
         vocab: [
@@ -134,8 +134,8 @@ const domains = {
         frame: "Sam brings a towel because ___.",
         correct: "Sam wipes spilled water so the floor will not be slippery.",
         distractorFeedback: {
-          b: "Sam and his aunt wash plates, but the towel is for water on the floor.",
-          c: "No one needs to cover a chair. Listen for the problem on the floor.",
+          b: "Sam and his aunt wash plates, but the towel is for the water on the floor.",
+          c: "Sam's hands are wet from the dishes, but he wipes up the water on the floor.",
         },
         hint: "What problem happens just before Sam gets the towel?",
         wida: ["Infer a reason from an oral story"],
@@ -150,9 +150,13 @@ const domains = {
         level: "A",
         title: "Read: bus",
         skill: "Matching a printed transport word",
-        dir: ["Read the word. Tap its picture.", "Lee la palabra. Toca su dibujo."],
-        q: ["Which picture matches bus?", "¿Qué dibujo corresponde a bus?"],
-        passage: ["bus"],
+        dir: ["Read. Tap what Max gets on.", "Lee. Toca a lo que se sube Max."],
+        q: ["What does Max get on?", "¿A qué se sube Max?"],
+        passage: [
+          "Max waits at the stop.",
+          "Here comes the bus!",
+          "Max gets on the bus with his bag.",
+        ],
         options: [
           ["a", "bike", "🚲"],
           ["b", "bus", "🚌"],
@@ -168,7 +172,7 @@ const domains = {
           v("ride", "to travel in or on something", "viajar: trasladarse en algo"),
         ],
         frame: "I ride the ___.",
-        correct: "The printed word b-u-s names the bus.",
+        correct: "Max gets on the bus, b-u-s.",
         distractorFeedback: {
           a: "Bike starts with b, but it has more letters than bus.",
           c: "Boat starts with b, but the next letters are different. Read each letter.",
@@ -182,12 +186,21 @@ const domains = {
         title: "The Garden Sign",
         skill: "Reading a sign for directions",
         dir: ["Read the sign. Tap what you should do.", "Lee el letrero. Toca lo que debes hacer."],
-        q: ["What should visitors do?", "¿Qué deben hacer los visitantes?"],
-        passage: ["Please water the plants.", "Do not pick the flowers."],
+        q: [
+          "What does the sign ask visitors to do?",
+          "¿Qué pide el letrero que hagan los visitantes?",
+        ],
+        passage: [
+          "Welcome to Our Class Garden!",
+          "Please water the plants when the soil is dry.",
+          "Do not pick the flowers.",
+          "Walk on the path, not on the plants.",
+          "Thank you for helping our garden grow.",
+        ],
         options: [
-          ["a", "water plants", "💧"],
-          ["b", "pick flowers", "💐"],
-          ["c", "pull up plants", "🌱"],
+          ["a", "give the plants water", "💧"],
+          ["b", "pick a flower to take", "💐"],
+          ["c", "walk on the plants", "🌱"],
         ],
         answer: "a",
         vocab: [
@@ -195,10 +208,10 @@ const domains = {
           v("pick", "to take a flower off a plant", "arrancar: quitar una flor de la planta"),
         ],
         frame: "Visitors should ___.",
-        correct: "The sign asks visitors to water plants and says not to pick flowers.",
+        correct: "The sign says please water the plants when the soil is dry.",
         distractorFeedback: {
-          b: "The sign says do not pick flowers. Read the word before pick.",
-          c: "Pulling up plants would hurt the garden. The first sentence asks for help.",
+          b: "The sign says do not pick the flowers. Read the word before pick.",
+          c: "The sign says walk on the path, not on the plants.",
         },
         hint: "Look for the action in the sentence that begins with Please.",
         wida: ["Read a short functional sign"],
@@ -217,12 +230,15 @@ const domains = {
         passage: [
           "A frog can live near a pond.",
           "It needs water to keep its skin wet.",
-          "It also needs insects to eat.",
+          "If its skin gets dry, the frog can get sick.",
+          "A frog also needs insects to eat.",
+          "It catches flies with its long, sticky tongue.",
+          "A frog likes to sit on a rock in the sun, but it does not need the rock.",
         ],
         options: [
           ["a", "water", "💧"],
           ["b", "insects", "🐛"],
-          ["c", "a pillow", "🛏️"],
+          ["c", "a rock", "🪨"],
         ],
         answer: ["a", "b"],
         vocab: [
@@ -232,7 +248,7 @@ const domains = {
         frame: "A frog needs ___ and ___.",
         correct: "The text names water for wet skin and insects for food.",
         distractorFeedback: {
-          c: "A pillow is not named in the facts. Find the two sentences that say needs.",
+          c: "A frog likes to sit on a rock, but the text says it does not need the rock.",
         },
         hint: "Find both sentences with the word needs.",
         wida: ["Locate two facts in a short informational text"],
@@ -245,10 +261,12 @@ const domains = {
         dir: ["Read the note. Tap why Ben wrote it.", "Lee la nota. Toca por qué la escribió Ben."],
         q: ["Why did Ben write this note?", "¿Por qué escribió Ben esta nota?"],
         passage: [
-          "Dear Mrs. Lee,",
-          "Thank you for watering our plant when we were away.",
-          "It has a new leaf!",
-          "Your neighbor, Ben",
+          "Dear Mrs. Ortiz,",
+          "Thank you for watering our plant when my family was away for a week.",
+          "When we got home, the soil was still wet.",
+          "Our plant looks happy and green. It even has a new leaf!",
+          "You are a great neighbor.",
+          "Your friend, Ben",
         ],
         options: [
           ["a", "to say thank you", "💌"],
@@ -260,8 +278,8 @@ const domains = {
           v("neighbor", "a person who lives nearby", "vecino: persona que vive cerca"),
           v("leaf", "a flat green part of a plant", "hoja: parte verde y plana de una planta"),
         ],
-        frame: "Ben wrote to ___ Mrs. Lee.",
-        correct: "Ben thanks Mrs. Lee for caring for the plant.",
+        frame: "Ben wrote to ___ Mrs. Ortiz.",
+        correct: "Ben thanks Mrs. Ortiz for watering the plant while his family was away.",
         distractorFeedback: {
           b: "Ben says the plant has a new leaf. He does not ask for another plant.",
           c: "The note is about helping with a plant, not playing. Read its first words after the greeting.",
@@ -356,10 +374,13 @@ const domains = {
           "Dos amigos quieren el columpio. Sugiere un plan justo.",
         ],
         q: [
-          "How can both friends use the swing fairly?",
-          "¿Cómo pueden usar el columpio de manera justa los dos amigos?",
+          "How can both friends use the swing fairly? Why is that fair?",
+          "¿Cómo pueden usar el columpio de manera justa los dos amigos? ¿Por qué es justo?",
         ],
-        model: ["Iris, age 6", "They can take turns, so each friend gets a chance."],
+        model: [
+          "Iris, age 6",
+          "They can take turns and count to ten, so each friend gets the same chance.",
+        ],
         sayFor: ["I suggested a plan for both friends.", "I told why the plan is fair."],
         vocab: [
           v("turn", "a chance to do something", "turno: oportunidad para hacer algo"),
@@ -453,7 +474,7 @@ const domains = {
         models: {
           A: "Plant seed. Water.",
           B: "First, put a seed in soil. Next, give it water.",
-          C: "First, plant a seed in soil. Next, water it gently so it can grow.",
+          C: "First, plant a seed in the soil. Next, water it gently because a seed needs water to grow. Last, put it in the sun.",
         },
         modelNotes: {
           A: "Names two actions.",
@@ -472,9 +493,16 @@ const domains = {
           "Write a thank-you note to someone who helped you.",
           "Escribe una nota de agradecimiento a alguien que te ayudó.",
         ],
-        q: ["Who helped you? What did they do?", "¿Quién te ayudó? ¿Qué hizo?"],
+        q: [
+          "Who helped you? What did they do? Why did it help you?",
+          "¿Quién te ayudó? ¿Qué hizo? ¿Por qué te ayudó?",
+        ],
         bank: ["Dear", "Thank you", "helped", "because", "from"],
-        writeFor: ["I named the person I am thanking.", "I told what the person did."],
+        writeFor: [
+          "I named the person I am thanking.",
+          "I told what the person did.",
+          "I told why the help mattered.",
+        ],
         lines: 4,
         vocab: [
           v("thank", "to show you are glad for help", "agradecer: mostrar que aprecias la ayuda"),
@@ -485,12 +513,12 @@ const domains = {
         models: {
           A: "Thank you!",
           B: "Thank you for helping me read.",
-          C: "Dear Ms. Lee, thank you for helping me read the new book. From, Sam",
+          C: "Dear Mr. Diaz, thank you for helping me read the new book. Now I can read it by myself because you taught me the hard words. From, Sam",
         },
         modelNotes: {
           A: "Shows thanks.",
           B: "Names the helpful action.",
-          C: "Adds a greeting, a specific action, and a closing.",
+          C: "Adds a greeting, a specific action, a reason with because, and a closing.",
         },
         wida: ["Write a short social message with a reason"],
       },

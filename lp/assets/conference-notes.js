@@ -58,6 +58,56 @@ try {
   DATA = {};
 }
 
+// i-Ready placements, class grade and score questions (step 1), recalled at the meeting (step 4) and in the summary.
+let SCORES = null;
+try {
+  SCORES = JSON.parse(document.getElementById("cn-scores")?.textContent || "null");
+} catch {
+  SCORES = null;
+}
+const placementText = (v) => {
+  if (!SCORES || !v) return v || "";
+  const p = [...SCORES.placements, SCORES.notSure].find((x) => x.en === v);
+  return p ? L(p) : v;
+};
+const pickedScoreQs = () => {
+  const ids = new Set($$("[data-fr-score-q]:checked", root).map((c) => c.dataset.frScoreQ));
+  return (SCORES?.questions || []).filter((q) => ids.has(q.id));
+};
+/** The family's scores, class grade and score questions as label/value lines (empty values left out). */
+export function scoreLines({ withTeacher = true } = {}) {
+  if (!SCORES || !root) return [];
+  const lines = [];
+  for (const s of SCORES.subjects) {
+    const place = placementText(field(s.placement));
+    const score = field(s.score);
+    if (place || score) lines.push({ label: L(s), value: [place, score].filter(Boolean).join(" · ") });
+  }
+  const cg = field(SCORES.fields.classGrade);
+  if (cg) lines.push({ label: L(SCORES.classGrade), value: cg });
+  for (const q of pickedScoreQs()) lines.push({ label: L(q), value: "" });
+  const said = withTeacher ? field(SCORES.fields.teacherSaid) : "";
+  if (said) lines.push({ label: L(SCORES.teacherSaid), value: said });
+  return lines;
+}
+function renderScores() {
+  if (!SCORES) return;
+  // Option text follows the reading language; values stay English so a saved draft keeps its meaning.
+  for (const s of SCORES.subjects) {
+    for (const opt of $$(`[data-fr-field="${s.placement}"] option`, root))
+      if (opt.value) opt.textContent = placementText(opt.value);
+  }
+  const recall = $("[data-cn-score-recall]", root);
+  if (recall) {
+    recall.replaceChildren(
+      ...scoreLines({ withTeacher: false }).map((l) =>
+        el("li", {}, l.value ? el("strong", { text: `${l.label}: ` }) : null, l.value || l.label),
+      ),
+    );
+    recall.hidden = !recall.children.length;
+  }
+}
+
 const blank = () => ({ teachers: [], custom: [], answers: {}, cues: {}, concerns: [] });
 let notes = { ...blank(), ...(store.get(NOTES_KEY, null) || {}) };
 const save = () => store.set(NOTES_KEY, notes);
@@ -451,6 +501,13 @@ export function summaryText() {
   out.push([L(T.title), g ? L(g) : "", child].filter(Boolean).join(" · "));
   const date = fmtDate(field("date"));
   if (date) out.push(date);
+  const scores = scoreLines();
+  if (scores.length)
+    out.push(
+      "",
+      L(SCORES.title),
+      ...scores.map((l) => (l.value ? `• ${l.label}: ${l.value}` : `• ${l.label}`)),
+    );
   const quick = Object.fromEntries(G().quick.map((a) => [a.id, a]));
   const picked = pickedIds();
   for (const t of meetingTeachers()) {
@@ -484,6 +541,7 @@ export function summaryText() {
   return out.length > 2 || plan.length ? out.join("\n") : "";
 }
 function renderSummary() {
+  renderScores();
   const pre = $("[data-cn-summary]", root);
   if (pre) pre.textContent = summaryText() || L(T.empty);
 }
@@ -696,6 +754,7 @@ export function initConferenceNotes() {
     if (e.target.closest?.("[data-fr-field]")) renderSummary();
   });
   root.addEventListener("change", (e) => {
+    if (e.target.closest?.("[data-fr-score-q], select[data-fr-field]")) renderSummary();
     if (e.target.closest?.("[data-fr-q]")) {
       // Keep notes typed so far; re-render only when the meeting step is not being typed in.
       if (root.dataset.frStep !== "4") renderMeeting();

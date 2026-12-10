@@ -6,163 +6,6 @@
     "dir": "assets/vendor/rive-canvas-lite-2.57.1"
   },
   "assets": {
-    "luma": {
-      "file": "luma.riv",
-      "bytes": 9157,
-      "sha256": "92ce4866af223b6d606b38cd3424acc9edd3fd7f5d5c09d6c84f140b19883169",
-      "sourceHash": "bab658cd3131d808e976d5d81ba8ab63b6b1373c2f757eb04af6d4b04bda1353",
-      "artboard": "Luma",
-      "stateMachine": "Luma",
-      "watermarked": false,
-      "properties": {
-        "mood": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "greeting",
-            "listening",
-            "thinking",
-            "speaking",
-            "explaining",
-            "pointing",
-            "asking",
-            "encouraging",
-            "celebrating",
-            "uncertain",
-            "offline"
-          ],
-          "source": "AVATAR_STATES in lp/assets/luma/contract.js"
-        },
-        "mouthOpen": {
-          "type": "boolean",
-          "source": "true for 140 ms on each speechSynthesis word boundary (word-timed, not lip-sync)"
-        },
-        "lookX": {
-          "type": "number",
-          "range": [
-            -1,
-            1
-          ]
-        },
-        "lookY": {
-          "type": "number",
-          "range": [
-            -1,
-            1
-          ]
-        },
-        "armAngle": {
-          "type": "number",
-          "range": [
-            -2.7,
-            1.1
-          ],
-          "unit": "radians",
-          "source": "only while mood is pointing"
-        }
-      },
-      "purpose": "Luma, the family language guide on The Language Page: the same character as the SVG in lp/assets/luma/avatar.js, with natural idle, blink, breathing, mood poses, a word-timed mouth and a pointing arm. Moods come from what the Luma panel is really doing (opening a resource, thinking while a lesson loads, speaking real audio, offline).",
-      "fallback": "The SVG avatar in lp/assets/luma/avatar.js stays in the page and is shown whenever Rive is off, loading, unsupported, watermarked or reduced motion is on.",
-      "usedBy": [
-        "lp/assets/luma/avatar.js"
-      ]
-    },
-    "partner": {
-      "file": "partner.riv",
-      "bytes": 10686,
-      "sha256": "6e85be9ba078bda7ea58c347367407c251704d2b0e5abe7b9f34fcc383153123",
-      "sourceHash": "b4909e143a29781b36d9dbb880d2d8f87dda7266fe36e629b38a230ba345e8b3",
-      "watermarked": false,
-      "artboard": "Partner",
-      "stateMachine": "Partner",
-      "properties": {
-        "mood": {
-          "type": "enum",
-          "values": [
-            "curious",
-            "thinking",
-            "clarifying",
-            "encouraging",
-            "celebrating"
-          ],
-          "source": "characterMood from evaluateResponse() in future-language/action-engine.js"
-        },
-        "accent": {
-          "type": "color",
-          "source": "mission.character.accent"
-        },
-        "talking": {
-          "type": "boolean",
-          "source": "true while speech.js speak() is playing this character's line"
-        },
-        "archetype": {
-          "type": "enum",
-          "values": [
-            "scientist",
-            "engineer",
-            "commander",
-            "elder",
-            "caretaker",
-            "civic",
-            "explorer",
-            "guide"
-          ],
-          "source": "archetypeFor(character).id via the host's data-archetype (character-archetypes.js ARCHETYPE_IDS order)"
-        },
-        "energy": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "default": 0.5,
-          "source": "idle liveliness set by the host (partner-rive.js, data-energy; 0.5 when absent); breathing depth and sway only, never meaning"
-        }
-      },
-      "purpose": "The mission partner in Future Language (Mateo, Dr. Lin and the other mission characters). Its mood is the characterMood that evaluateResponse() computes from the student's language, so the character visibly reacts to what the student actually wrote: curious before an answer, thinking, clarifying when a detail is missing, encouraging, celebrating when the explanation resolves the mission. It talks only while its line is really being spoken aloud. Each mission character wears its archetype's accessories (goggles, hard hat, headset, glasses and silver hair, head wrap, lanyard, backpack straps, cap), and an energy value sets how lively its idle breathing and sway are.",
-      "fallback": "renderArchetypePortraitSVG() in access-practice-lab/src/future-language/character-archetypes.js (and renderCharacterSVG() in illustrations.js), which show the same mood and archetype as a static portrait; the dialogue bubble beside it carries the meaning in text.",
-      "usedBy": [
-        "access-practice-lab/src/future-language/partner-rive.js",
-        "access-practice-lab/src/future-language/character-archetypes.js",
-        "access-practice-lab/src/future-language/illustrations.js"
-      ]
-    },
-    "gate-machine": {
-      "file": "gate-machine.riv",
-      "bytes": 3892,
-      "sha256": "00ec6eb7a759896a37dacc12e11c975696a2b0642e0fcdd2e453104388627c05",
-      "sourceHash": "c44b0696e8697dbde8034f1a84d32104cd4f680ee6e372fb2d81be305cd07559",
-      "watermarked": false,
-      "artboard": "GateMachine",
-      "stateMachine": "GateMachine",
-      "properties": {
-        "status": {
-          "type": "enum",
-          "values": [
-            "locked",
-            "jammed",
-            "unlocked"
-          ],
-          "source": ".gatefeedback.bad (the book's checker) and .gatesolved inside the gate's .gatemount"
-        },
-        "progress": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "#badges .badge.earned / #badges .badge"
-        }
-      },
-      "purpose": "The machine every Axiom City gate guards. It shows the consequence of the student's mathematics inside the story: the gears turn while the gate is open to an answer, jam when the book's own checker marks the answer wrong (a visible, recoverable consequence; the hint ladder and revise loop are the book's own), and unlock when the gate is solved. The bar is the share of the book's gates solved.",
-      "fallback": "A static status strip with the same words (Gate locked / Jammed - revise and check again / Unlocked) and the same progress bar, drawn in HTML by graphic-novels/_shared/gn-machine.js.",
-      "usedBy": [
-        "graphic-novels/_shared/gn-machine.js",
-        "graphic-novels/_shared/gn-layer.js",
-        "access-practice-lab/src/games/escape-room.js",
-        "access-practice-lab/src/games/escape-room-rive.js"
-      ]
-    },
     "algebra-tiles": {
       "file": "algebra-tiles.riv",
       "bytes": 2470,
@@ -220,1264 +63,136 @@
         "curriculum/learning-labs/shared/model.mjs"
       ]
     },
-    "family-guide": {
-      "file": "family-guide.riv",
-      "bytes": 6097,
-      "sha256": "a974943281cad145e07e1228ac244ed8d25806cf6aed1e59466dbd6cdb1a5455",
-      "sourceHash": "bebfc5f677f2d2ea405cd3c9959339c9bb9dd569568b01cf59ccc10744050513",
-      "artboard": "FamilyGuide",
-      "stateMachine": "FamilyGuide",
+    "answer-cue": {
+      "file": "answer-cue.riv",
+      "bytes": 1010,
+      "sha256": "60009e643d90ed17dd6a4f914183ac867a6043896d3ed9e6e219f1f9458dc531",
+      "sourceHash": "35312466701ee5d7308224edec152278f8f7a3e7d1bebf25b34d55c852888d83",
       "watermarked": false,
+      "artboard": "AnswerCue",
+      "stateMachine": "AnswerCue",
       "properties": {
-        "mood": {
-          "type": "enum",
-          "values": [
-            "welcoming",
-            "listening",
-            "thinking",
-            "explaining",
-            "demonstrating",
-            "pointing",
-            "encouraging",
-            "celebrating",
-            "waiting",
-            "resting"
-          ],
-          "source": "homework-v4.core.js tab/check/goal events"
+        "good": {
+          "type": "trigger",
+          "source": "game-fx-rive.js fires it when showCoachToast(kind = good) runs, which the kit calls after the page itself marked an answer correct"
         },
-        "mouthOpen": {
-          "type": "boolean",
-          "source": "hwVoice.speak active speech state"
-        },
-        "progress": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "hwGoalSnapshot().done / hwGoalSnapshot().goal"
-        },
-        "stage": {
-          "type": "enum",
-          "values": [
-            "see",
-            "try_together",
-            "try_solo",
-            "explain"
-          ],
-          "source": "See it -> Try together -> Try solo -> Explain it progression"
-        },
-        "accent": {
-          "type": "color",
-          "source": "Unit accent token"
+        "tip": {
+          "type": "trigger",
+          "source": "game-fx-rive.js fires it when showCoachToast(kind = tip) runs, which the kit calls after the page itself marked an answer wrong; it is a nudge to read the tip, not a verdict"
         }
       },
-      "purpose": "Middle-school-respectful bilingual Family Math Guide reacting to tab stages, check verdicts, goal progress, and real speech boundaries",
-      "fallback": "Existing Family Studio CSS/SVG buddy and bilingual text cards",
+      "purpose": "The small mark inside the shared coach toast on labs, games and practice pages (assets/game-fx.js showCoachToast). A star pops when the host reports a right answer or a streak message; a lightbulb glows when the host shows a teaching tip after a miss. It never says whether an answer is right: the page's own checker decides, and the toast text carries the meaning. It shows no score, no streak count, no ranking and no timer.",
+      "fallback": "The emoji icon the toast always renders (sparkles for a right answer, light bulb for a tip) plus the toast text and its aria-live announcement.",
       "usedBy": [
-        "assets/rive/rive-math-engine.js",
-        "scripts/lib/homework-v4.core.js"
+        "assets/game-fx.js",
+        "assets/game-fx-rive.js"
       ]
     },
-    "geometry-morph": {
-      "file": "geometry-morph.riv",
-      "bytes": 2293,
-      "sha256": "75c9d4bf4f9237ce52f31220423787039e30b333db1ff65e65a2a06c1b306f54",
-      "sourceHash": "6b12904d384e15595583a9cc10dbe51ce33cec46665c6a8470c68ce9010a0213",
-      "artboard": "GeometryMorph",
-      "stateMachine": "GeometryMorph",
+    "data-shape": {
+      "file": "data-shape.riv",
+      "bytes": 6023,
+      "sha256": "a7cab37eff57ac1136d37f8e3edad0e123b1578f57502cd537750da96bc29453",
+      "sourceHash": "ec7f2147f6008f0aacfe8a39791cc907a7b6a6ab298966c877b8ef632f15b156",
+      "artboard": "DataShape",
+      "stateMachine": "DataShape",
       "watermarked": false,
       "properties": {
-        "baseScale": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "Normalized base dimension"
-        },
-        "heightScale": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "Normalized perpendicular height"
-        },
-        "morph": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "Decomposition / recompose progress"
-        },
         "mode": {
           "type": "enum",
           "values": [
-            "parallelogram",
-            "triangle",
-            "prism_net"
+            "histogram",
+            "box",
+            "spread"
           ],
-          "source": "parallelogram | triangle | prism_net"
+          "source": "lab model mode: histogram | box | spread"
         },
-        "status": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "exploring",
-            "perimeter_trap",
-            "volume_sa_trap",
-            "solved"
-          ],
-          "source": "Exploration & perimeter/volume trap state"
-        }
-      },
-      "purpose": "Area decomposition and net-unfolding companion for Unit 5 geometry lessons (complements Three.js 3D)",
-      "fallback": "Authoritative SVG geometry diagram / net and Three.js 3D solid viewer",
-      "usedBy": [
-        "assets/rive/rive-math-engine.js",
-        "curriculum/learning-labs/shared/model.mjs"
-      ]
-    },
-    "math-balance": {
-      "file": "math-balance.riv",
-      "bytes": 3593,
-      "sha256": "82f25c6ddfda7a5df22a45b7d07cc96f6042a3c5048b27619fb92d7eb8031b85",
-      "sourceHash": "cb6115098c222334791ccf187a6a65e68e38e7e2d691d9d175a1fe55c8842911",
-      "artboard": "MathBalance",
-      "stateMachine": "MathBalance",
-      "watermarked": false,
-      "properties": {
-        "tilt": {
-          "type": "number",
-          "range": [
-            -1,
-            1
-          ],
-          "source": "Normalized (right - left) from math.mjs evaluate()"
-        },
-        "leftLoad": {
+        "b1": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized left-hand expression value"
+          "source": "histogram: count in bin 1 of six equal intervals over 0..50, divided by the largest bin count"
         },
-        "rightLoad": {
+        "b2": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized right-hand target value"
+          "source": "histogram: count in bin 2 of six equal intervals over 0..50, divided by the largest bin count"
         },
-        "status": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "unbalanced",
-            "balanced",
-            "misconception",
-            "solved"
-          ],
-          "source": "Equality & misconception state"
-        },
-        "op": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "add",
-            "remove",
-            "divide"
-          ],
-          "source": "Last balance operation"
-        }
-      },
-      "purpose": "Equation & inequality balance scale visualizing real left-vs-right difference and equality-preserving operations",
-      "fallback": "Authoritative SVG balance scale and exact rational equation readout",
-      "usedBy": [
-        "assets/rive/rive-math-engine.js",
-        "curriculum/learning-labs/shared/model.mjs"
-      ]
-    },
-    "number-coord": {
-      "file": "number-coord.riv",
-      "bytes": 2391,
-      "sha256": "aa437956c47b31e4ba5fbb2e4fbf34b58089befb5f5da52711017e5d0bec2ac1",
-      "sourceHash": "8f2ad7b0175d8a5873fc41b5c823fdf321cab8b75fba26451900dcf62da95c87",
-      "artboard": "NumberCoord",
-      "stateMachine": "NumberCoord",
-      "watermarked": false,
-      "properties": {
-        "posX": {
-          "type": "number",
-          "range": [
-            -1,
-            1
-          ],
-          "source": "Normalized x or integer position"
-        },
-        "posY": {
-          "type": "number",
-          "range": [
-            -1,
-            1
-          ],
-          "source": "Normalized y or output position"
-        },
-        "magnitude": {
+        "b3": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized unsigned distance / absolute value"
+          "source": "histogram: count in bin 3 of six equal intervals over 0..50, divided by the largest bin count"
         },
-        "mode": {
-          "type": "enum",
-          "values": [
-            "number_line",
-            "coordinate",
-            "io_machine"
-          ],
-          "source": "number_line | coordinate | io_machine"
-        },
-        "status": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "exploring",
-            "reversed_coords",
-            "sign_flip",
-            "solved"
-          ],
-          "source": "Exploration & coordinate/sign misconception state"
-        }
-      },
-      "purpose": "Directed integer, coordinate-plane, reflection, and two-variable input-output motion explorer for Units 7 & 9",
-      "fallback": "Authoritative SVG number line / coordinate plane / linked table",
-      "usedBy": [
-        "assets/rive/rive-math-engine.js",
-        "curriculum/learning-labs/shared/model.mjs"
-      ]
-    },
-    "ratio-percent": {
-      "file": "ratio-percent.riv",
-      "bytes": 2165,
-      "sha256": "bbceeb8f101f2449c4658e6ed27535bb7b930f4482f1c6691cc89285069fce19",
-      "sourceHash": "bb6dda2c7a68ffe70c49efada239c0598d173fbeea40253a09f6c9264b33326b",
-      "artboard": "RatioPercent",
-      "stateMachine": "RatioPercent",
-      "watermarked": false,
-      "properties": {
-        "partA": {
+        "b4": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized first ratio quantity"
+          "source": "histogram: count in bin 4 of six equal intervals over 0..50, divided by the largest bin count"
         },
-        "partB": {
+        "b5": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized second ratio quantity"
+          "source": "histogram: count in bin 5 of six equal intervals over 0..50, divided by the largest bin count"
         },
-        "percent": {
+        "b6": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized percent of whole"
+          "source": "histogram: count in bin 6 of six equal intervals over 0..50, divided by the largest bin count"
         },
-        "mode": {
-          "type": "enum",
-          "values": [
-            "tape",
-            "percent",
-            "rate_compare"
-          ],
-          "source": "tape | percent | rate_compare"
-        },
-        "status": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "exploring",
-            "additive_trap",
-            "solved"
-          ],
-          "source": "Exploration & additive-trap state"
-        }
-      },
-      "purpose": "Linked proportional tape bars, unit-rate comparison, and percent-of-whole transformation for Units 3 & 4",
-      "fallback": "Authoritative SVG tape diagram / hundred-grid and equation readout",
-      "usedBy": [
-        "assets/rive/rive-math-engine.js",
-        "curriculum/learning-labs/shared/model.mjs"
-      ]
-    },
-    "stats-balance": {
-      "file": "stats-balance.riv",
-      "bytes": 1814,
-      "sha256": "4ea47cb22defca070aa663efdf278a16b87d06b44830562622690c50cf3a07e4",
-      "sourceHash": "c3153a4c55c9fb447b4c18ba55f9a0ce7c7889cbaeac83e5465657b03259ba7a",
-      "artboard": "StatsBalance",
-      "stateMachine": "StatsBalance",
-      "watermarked": false,
-      "properties": {
-        "meanPos": {
+        "minPos": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized sample mean"
+          "source": "box/spread: minimum / 50, from math.mjs statistics()"
         },
-        "medianPos": {
+        "q1Pos": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized sample median"
+          "source": "box/spread: Q1 (median of the lower half) / 50, from math.mjs statistics()"
         },
-        "outlierPos": {
+        "medPos": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized maximum/outlier data point"
+          "source": "box/spread: median / 50, from math.mjs statistics()"
         },
-        "spread": {
+        "q3Pos": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Normalized IQR / MAD spread"
+          "source": "box/spread: Q3 (median of the upper half) / 50, from math.mjs statistics()"
         },
-        "status": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "exploring",
-            "mean_median_trap",
-            "solved"
-          ],
-          "source": "Exploration & mean-vs-median trap state"
-        }
-      },
-      "purpose": "Statistics distribution companion showing mean fulcrum pulling toward an extreme value while median stays anchored",
-      "fallback": "Authoritative SVG dot plot / histogram / box plot and live statistical summary",
-      "usedBy": [
-        "assets/rive/rive-math-engine.js",
-        "curriculum/learning-labs/shared/model.mjs"
-      ]
-    },
-    "lp-coach": {
-      "file": "lp-coach.riv",
-      "bytes": 5545,
-      "sha256": "d0e5b58927b1a5af4f0adaff414849ea75e5ea2626b4cf583f704e6a89088df0",
-      "sourceHash": "ccfbef9e9e417fcac07ed95cbcd56e281d49afa8b6858686a9f64ac89acec268",
-      "artboard": "Coach",
-      "stateMachine": "Coach",
-      "watermarked": false,
-      "properties": {
-        "mood": {
-          "type": "enum",
-          "values": [
-            "ready",
-            "listening",
-            "thinking",
-            "hint",
-            "right",
-            "retry",
-            "celebrate"
-          ],
-          "source": "Activity state machine in lp/assets/practice.js and access-practice-lab/src/views/domain-lab.js"
-        },
-        "progress": {
-          "type": "number",
-          "range": [
-            0,
-            100
-          ],
-          "source": "Percentage of items completed in the current student activity"
-        },
-        "accent": {
-          "type": "color",
-          "source": "Active WIDA domain accent color (Listening teal, Reading navy, Speaking coral, Writing gold)"
-        },
-        "talking": {
-          "type": "boolean",
-          "source": "true only while speechSynthesis read-aloud or audio playback is actively playing"
-        }
-      },
-      "purpose": "The Language Studio Coach & Mastery Orb inside student practice activities on The Language Page (practice sets and ACCESS Context Lab). Its mood, progress halo, domain accent color, and speaking waves are driven directly by the activity engine's state (ready, listening, thinking, hint, right, retry, celebrate) and real speechSynthesis playback.",
-      "fallback": "An inline SVG Coach orb in lp/assets/practice.js and access-practice-lab/src/activity-kit.js renders the same mood, progress ring, and domain accent when Rive is off, loading, unsupported, watermarked, or reduced motion is on.",
-      "usedBy": [
-        "lp/assets/practice.js",
-        "access-practice-lab/src/views/domain-lab.js"
-      ]
-    },
-    "luma-studio": {
-      "file": "luma-studio.riv",
-      "bytes": 4317,
-      "sha256": "3bef224b225615ca1cb0846e66da0ab72174212bd35c4244d1f76025b9faeb22",
-      "sourceHash": "4b278b46e1e8ad1fa6a19f826cf010383bebf21d201d4e19b62eeb640cfe73c8",
-      "artboard": "LumaStudio",
-      "stateMachine": "LumaStudio",
-      "watermarked": false,
-      "properties": {
-        "domain": {
-          "type": "enum",
-          "values": [
-            "listening",
-            "speaking",
-            "reading",
-            "writing"
-          ],
-          "source": "Active WIDA domain in agent.js"
-        },
-        "mood": {
-          "type": "enum",
-          "values": [
-            "ready",
-            "guiding",
-            "listening",
-            "speaking",
-            "building",
-            "hint",
-            "celebrating"
-          ],
-          "source": "Coach state in agent.js"
-        },
-        "mastery": {
-          "type": "number",
-          "range": [
-            0,
-            100
-          ],
-          "source": "Session mastery score (0..100)"
-        },
-        "sentenceProgress": {
+        "maxPos": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "Fraction of sentence blocks assembled"
-        },
-        "speaking": {
-          "type": "boolean",
-          "source": "Active TTS or microphone state"
-        }
-      },
-      "purpose": "Interactive Rive learning stage for Luma Personal English Studio: 4 WIDA domain pillars, live voice-wave bars, sentence-architecture bar, and mastery meter.",
-      "fallback": "Accessible HTML/SVG domain pillar strip and progress readout inside lp/assets/luma/agent.js.",
-      "usedBy": [
-        "lp/assets/luma/agent.js"
-      ]
-    },
-    "fl-engine": {
-      "file": "fl-engine.riv",
-      "bytes": 9634,
-      "sha256": "5141056e53e50b751ca8946d42446db55a5bcb3ba721354ba25331f5ff03c257",
-      "sourceHash": "012b9a21c274c2e2a3cf8ffeda5464852e15c33487ba4c49e996a6007cd2f888",
-      "watermarked": false,
-      "artboard": "FutureEngine",
-      "stateMachine": "FutureEngine",
-      "properties": {
-        "focus": {
-          "type": "enum",
-          "values": [
-            "all",
-            "worlds",
-            "simulations",
-            "encounters",
-            "voice",
-            "director",
-            "council"
-          ],
-          "source": "ui.systemFilter in views/future-language.js (the lab filter the learner chose), via engineValues()"
-        },
-        "overall": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "labProgress().overall in future-language/engine-progress.js"
-        },
-        "worlds": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "labProgress().systems[\"worlds\"].value (missions finished / missions in the band)"
-        },
-        "simulations": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "labProgress().systems[\"simulations\"].value (missions finished / missions in the band)"
-        },
-        "encounters": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "labProgress().systems[\"encounters\"].value (missions finished / missions in the band)"
-        },
-        "voice": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "labProgress().systems[\"voice\"].value (missions finished / missions in the band)"
-        },
-        "director": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "labProgress().systems[\"director\"].value (missions finished / missions in the band)"
-        },
-        "council": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "labProgress().systems[\"council\"].value (missions finished / missions in the band)"
-        }
-      },
-      "purpose": "The Future Language Lab's Language-to-Action Engine, drawn as a constellation in the lab's hero. A voice core sits at the centre and the six labs orbit it. Each lab star fills, and its beam to the core brightens, as the learner finishes that lab's missions for their grade band; the core's halo follows overall progress; the lab the learner is browsing is lifted forward. It shows the learner, at a glance, where their language has already changed a world and where it has not yet travelled.",
-      "fallback": "renderEngineSVG() in access-practice-lab/src/future-language/illustrations.js draws the same constellation with the same fill per lab, and the HTML legend beside it states each lab's missions finished in words.",
-      "usedBy": [
-        "access-practice-lab/src/future-language/engine-rive.js",
-        "access-practice-lab/src/future-language/illustrations.js",
-        "access-practice-lab/src/views/future-language.js"
-      ]
-    },
-    "hero-harbor": {
-      "file": "hero-harbor.riv",
-      "bytes": 4794,
-      "sha256": "3c28190feb49dabbf6ae9963a6498159bc2f58ef0a22dee4676a3428c50a070c",
-      "sourceHash": "8926fbcd419bbdd4b04f104b1690192d2d82e931605ece97f9e3bf628f99877c",
-      "artboard": "Harbor",
-      "stateMachine": "Harbor",
-      "watermarked": false,
-      "properties": {
-        "hoverRole": {
-          "type": "number",
-          "range": [
-            0,
-            5
-          ],
-          "values": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "source": "heroRoleFor(data-audience-door) in access-practice-lab/src/hero-harbor-state.js: 0 none, 1 student, 2 family, 3 classroom teacher, 4 ESOL teacher, 5 future-language. Set on mouseover/focusin of a role door, back to 0 on mouseout/focusout."
-        },
-        "beam": {
-          "type": "boolean",
-          "source": "heroHarborValues(hoverRole).beam: true while a role door is hovered or focused (hoverRole > 0)."
-        },
-        "ready": {
-          "type": "trigger",
-          "source": "Fired once by the host in mountRiveAsset's onReady, when the hero first draws (one soft glint over the nodes and lamp)."
-        }
-      },
-      "purpose": "The home hero on thelanguagepage.com (the lab home, access-practice-lab/src/views/home-audience.js): over the scene-home lighthouse harbor, the four-skill path with its nodes and signal rings. When a visitor hovers or focuses one of the five role doors, the lighthouse beam turns to the node in that door's own colour (student teal, family coral, classroom teacher blue, ESOL teacher gold) or out to the horizon for The Future of Language Learning. Decoration of choices the door text already states.",
-      "fallback": "pictures/atlas/language-current.svg (the static path, nodes and CSS-pulsed rings) inside .lpa-stage, over scene-home.svg as the .lpa-scene background. The whole scene is aria-hidden; the role doors carry the meaning in text.",
-      "usedBy": [
-        "access-practice-lab/src/views/home-hero-harbor.js",
-        "access-practice-lab/src/hero-harbor-state.js",
-        "access-practice-lab/src/views/home-audience.js"
-      ]
-    },
-    "progress": {
-      "file": "progress.riv",
-      "bytes": 2310,
-      "sha256": "c8ab62480bcfcd7a4d693bd777b602f1253c8301ef7a3963801cbf238726e3cb",
-      "sourceHash": "5f26f6eff7d8014402c78d6bc9d167acc0a1e01089c9891db67e4da501932ea5",
-      "watermarked": false,
-      "artboard": "Progress",
-      "stateMachine": "Progress",
-      "properties": {
-        "progress": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "progress-model.js progressView(): Journey Map = steps done / all steps for the band (journey/state.js missionProgress over the accessPracticeLab:v1:journey record); Passport = activities finished / all activities (store.js loadRecord + isActivityComplete, the same stats the Passport cards show)"
-        },
-        "level": {
-          "type": "number",
-          "range": [
-            0,
-            3
-          ],
-          "source": "progress-model.js progressLevel(progress): 0 nothing finished, 1 started, 2 halfway or more, 3 everything finished. A progress tier, not a language level"
-        },
-        "stamp": {
-          "type": "trigger",
-          "source": "progress-rive.js fires it when the milestone count (Journey: missions complete; Passport: stamps) is higher than the value this page session last saw for the same view and band (stampEarned in progress-model.js). Never fires on the first view of a session"
-        }
-      },
-      "purpose": "The progress medallion on the ACCESS Practice Lab Journey Map and Passport, and on the Student Hub \"From your teacher\" panel. The ring fills to the share of saved practice, or of the work a teacher assigned, that is finished, three pips light as the learner starts, passes halfway and finishes, and the star stamps once when a new stamp, mission or assigned activity is finished since the host last looked. It shows finished work only, never a score, a due date, a streak, a ranking, a proficiency level or an ACCESS result.",
-      "fallback": "An inline SVG medallion with the same ring, pips and star, drawn by progressFigureHTML() in access-practice-lab/src/progress-rive.js. The host carries the progress in words (role=img aria-label, EN/ES/EN+ES from the lab's language setting) and a visible caption.",
-      "usedBy": [
-        "access-practice-lab/src/progress-rive.js",
-        "access-practice-lab/src/journey/ui/pages-map.js",
-        "access-practice-lab/src/views/passport.js",
-        "access-practice-lab/src/views/students-assigned.js"
-      ]
-    },
-    "sound-bridge": {
-      "file": "sound-bridge.riv",
-      "bytes": 5329,
-      "sha256": "595e45d27f1c5f4b95a25ef2620bb374ec2268940cffa6eb637047a9cb7bbd88",
-      "sourceHash": "081f5932732d59576a95b88a8f356df23db988b471f8145908b3d319ef71b3e3",
-      "artboard": "SoundBridge",
-      "stateMachine": "SoundBridge",
-      "watermarked": false,
-      "properties": {
-        "stonesTotal": {
-          "type": "number",
-          "range": [
-            0,
-            8
-          ],
-          "source": "game.goal (PLANKS = 8) via bridgeValues() in access-practice-lab/src/lang/sound-bridge-rive.js; slot rings past it are hidden"
-        },
-        "stonesCrossed": {
-          "type": "number",
-          "range": [
-            0,
-            8
-          ],
-          "source": "game.placed via bridgeValues(); lights stones 1..n and glides Luma onto stone n"
-        },
-        "hearing": {
-          "type": "boolean",
-          "source": "true only while the 'Hear the word' prompt is being read aloud (the speak() promise in soundsClick)"
-        },
-        "choose": {
-          "type": "trigger",
-          "source": "every non-null return of choose() (outcomeTriggers in sound-bridge-rive.js)"
-        },
-        "gentleRetry": {
-          "type": "trigger",
-          "source": "choose() returned { correct: false }: the pick was not the right sound; no stone moves"
-        },
-        "crossed": {
-          "type": "trigger",
-          "source": "choose() returned { correct: true }: one stone crossed"
-        },
-        "reset": {
-          "type": "trigger",
-          "source": "'Build a new bridge' (data-sb-new) started a new game"
-        }
-      },
-      "purpose": "The Sound Bridge minimal-pair listening game in the ACCESS Practice Lab Voice Lab (/voice/sounds/<set>). A small Luma (art reused from rive/luma) stands on the river bank and steps onto the next stone each time the learner picks the word they really heard. A pick that was not the right sound gets a gentle sway and nothing is lost; the game itself sends the pair back in line. Untimed, no lives, no score. The game (access-practice-lab/src/lang/sound-bridge.js) decides every outcome; Rive only draws it.",
-      "fallback": "The existing HTML bridge in access-practice-lab/src/views/voice-sounds.js (.sb-bridge: one plank per stone, laid planks filled, with the 'Bridge: N of M planks laid' accessible name) plus the unchanged 'Planks laid: N of M' line and the game's own feedback, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
-      "usedBy": [
-        "access-practice-lab/src/views/voice-sounds-rive.js",
-        "access-practice-lab/src/views/voice-sounds.js"
-      ]
-    },
-    "voice-mic": {
-      "file": "voice-mic.riv",
-      "bytes": 3088,
-      "sha256": "1da5a847c265a3a63cc94941d81e5e1a2c9053408af1e1b68066d840d8a3b4c7",
-      "sourceHash": "51d615b00a4763d7ecc7d0ca2a344128f29c1cbacdb2b9ced17d0749ebd4ed9c",
-      "watermarked": false,
-      "artboard": "Mic",
-      "stateMachine": "Mic",
-      "properties": {
-        "level": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "Smoothed RMS loudness computed in JS (access-practice-lab/src/voice-mic-level.js createLevelMeter) from the time-domain bytes of the recorder's own AnalyserNode (access-practice-lab/src/recorder.js), passed through main.js onLevel. Only this number reaches Rive; 0 whenever the recorder is off."
-        },
-        "recording": {
-          "type": "boolean",
-          "source": "recorder.js isRecording(key) for the recorder the host sits in (data-recording on the host, set at render time)."
-        },
-        "modelPlaying": {
-          "type": "boolean",
-          "source": "true only while model-student-ui.js playModelStudent() is speaking the model line for this host's model key (data-voice-mic-model)."
-        },
-        "playing": {
-          "type": "boolean",
-          "source": "true only while an <audio> take inside the same .recorder section is playing (play / pause / ended events)."
-        },
-        "done": {
-          "type": "trigger",
-          "source": "Fired once when the recorder's onStop runs for this key (main.js), after the re-rendered host's Rive instance is ready."
-        }
-      },
-      "purpose": "The microphone beside each recorder in the Voice Lab (thelanguagepage.com /access-practice-lab/voice/ladder, /shadow, /retell) and the Speaking Studio (/access-practice-lab/speak). Idle: slow breathing ring. Recording: rings grow and shrink with the student's own loudness. Model voice speaking: amber sound waves. Own take playing back: calm teal pulse. A take finishes: a soft green settle. It shows that the microphone hears the student; it never judges what was said.",
-      "fallback": "The existing Lab microphone icon (the `speaking` symbol in access-practice-lab/pictures/ui-icons.svg) in a .voice-mic host rendered by access-practice-lab/src/voice-mic-stage.js. It is decorative: the recorder's own words (Record / Stop button, the role=status line, the live level meter and seconds) carry the state, with or without Rive.",
-      "usedBy": [
-        "access-practice-lab/src/voice-mic-stage.js",
-        "access-practice-lab/src/components.js",
-        "access-practice-lab/src/views/speak.js",
-        "access-practice-lab/src/main.js",
-        "lp/assets/tools/readiness-kit.js"
-      ]
-    },
-    "wetland-scene": {
-      "file": "wetland-scene.riv",
-      "bytes": 6307,
-      "sha256": "14189597ba49faedd085098e405d3a20459b5304e40eb5943e46f737c4909a58",
-      "sourceHash": "08a851c6d67ffd33bd10c68d1a69d2a295dbb9b3fdb318fb149a76df0f8f0b7b",
-      "artboard": "Wetland",
-      "stateMachine": "Wetland",
-      "watermarked": false,
-      "properties": {
-        "oxygenPct": {
-          "type": "number",
-          "range": [
-            0,
-            100
-          ],
-          "source": "runSimulationModel(\"ecosystem-balance\", sliders).oxygen (future-language/action-engine.js), clamped by wetlandViewModel()"
-        },
-        "fishCount": {
-          "type": "number",
-          "range": [
-            0,
-            200
-          ],
-          "source": "runSimulationModel(...).fishPop, clamped to 200 by wetlandViewModel() (the simulator can report up to ~255; the scene saturates)"
-        },
-        "plantGrowth": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "the wetland slider value as a fraction of the mission control's own min..max (wetlandViewModel() in future-language/wetland-model.js)"
-        },
-        "waterClarity": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "oxygenPct / 100 (wetlandViewModel()): murky low-oxygen water clears as oxygen rises"
-        },
-        "stable": {
-          "type": "boolean",
-          "source": "runSimulationModel(...).stable, passed through unchanged (oxygen and fish both at or above the mission's targets)"
-        },
-        "oxygenTarget": {
-          "type": "number",
-          "range": [
-            0,
-            100
-          ],
-          "source": "missionTargets(mission).oxygen, parsed from the mission's own purpose text; 0 hides the mark"
-        },
-        "fishTarget": {
-          "type": "number",
-          "range": [
-            0,
-            200
-          ],
-          "source": "missionTargets(mission).fish, parsed from the mission's own purpose text; 0 hides the mark"
-        }
-      },
-      "purpose": "The living wetland behind the Future Language simulator Chesapeake Wetland Trophic Simulator (mission s68-wetland-ecosystem, grades 6-8). As the student moves the marsh-restoration and runoff sliders, the simulator's own runSimulationModel(\"ecosystem-balance\") computes dissolved oxygen, the fish population and whether the food web is stable; the scene shows that cascade: marsh grass grows with restored wetland, silt clears and bubbles rise as oxygen climbs, fish return, and the lamp and sun settle when the mission's own targets are met. Rive decides nothing; every value is mapped in wetland-model.js.",
-      "fallback": "The simulator's existing data-chart SVG (renderSimulationSVG() in access-practice-lab/src/future-language/illustrations.js, inside .fl-stage-visual) and the text readout under it, which state the same oxygen, fish count, target and status in words in the page's language. While the scene is mounted, the readout's text is repeated in a polite live region at most once per second.",
-      "usedBy": [
-        "access-practice-lab/src/future-language/wetland-rive.js",
-        "access-practice-lab/src/views/future-language.js"
-      ]
-    },
-    "luma-practice": {
-      "file": "luma-practice.riv",
-      "bytes": 868,
-      "sha256": "718eeb76096387a20e6359cd138f3c82041081d60978bddc277bd41b71070de4",
-      "sourceHash": "5458e6a915545f7bb6fdbdf4807dcd621efb92dc143822fbfe4dcd0f1d0f8283",
-      "artboard": "LumaPractice",
-      "stateMachine": "LumaPractice",
-      "watermarked": false,
-      "properties": {
-        "progress": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "Current step divided by two in practice-loop.js"
-        }
-      },
-      "purpose": "Light the three checkpoints as the learner moves from model, to practice, to self-check.",
-      "fallback": "An HTML progress rail and a labeled list marking the current step.",
-      "usedBy": [
-        "lp/assets/luma/practice-loop.js"
-      ]
-    },
-    "kitchen-oven": {
-      "file": "kitchen-oven.riv",
-      "bytes": 2414,
-      "sha256": "b92d4a6477e231c0d99ea4a7c98c1e419a7502b2127cec2bd9b3abb17989a72a",
-      "sourceHash": "a90a0717a429d60908d19c434045fa63d8c0b1fc241bb203624cd9c8e348d346",
-      "artboard": "KitchenOven",
-      "stateMachine": "KitchenOven",
-      "watermarked": false,
-      "properties": {
-        "orders": {
-          "type": "number",
-          "range": [
-            0,
-            3
-          ],
-          "source": "Orders solved in the current arcade run"
-        },
-        "bake": {
-          "type": "trigger",
-          "source": "The game accepts an order"
-        }
-      },
-      "purpose": "Corner Kitchen Arcade oven. Each solved algebra order lights one lamp and pops the baking tray.",
-      "fallback": "Static oven illustration and a text count of the orders solved at the current station.",
-      "usedBy": [
-        "assets/studio/kitchen-arcade.mjs"
-      ]
-    },
-    "states": {
-      "file": "studio/states.def27a58.riv",
-      "bytes": 2632,
-      "sha256": "def27a58b9cd901ebec1cb7b957e77d1075c2fc6efa6d7ebb5d54b9e564ad658",
-      "sourceHash": "5e582777dbb65010c43bce2c507cb3f03aaa6ea28caff09c6c0ea255b4e47d10",
-      "watermarked": false,
-      "artboard": "Loading",
-      "stateMachine": "Main",
-      "studio": true,
-      "artboards": [
-        "Loading",
-        "EmptyDocuments",
-        "EmptyForecast",
-        "NoData"
-      ],
-      "properties": {
-        "kind": {
-          "type": "enum",
-          "values": [
-            "loading",
-            "emptyDocuments",
-            "emptyForecast",
-            "noData"
-          ]
-        },
-        "prefersReducedMotion": {
-          "type": "boolean"
-        },
-        "highContrast": {
-          "type": "boolean"
-        }
-      },
-      "purpose": "Calm loading and empty-state scenes for the studio.",
-      "fallback": "The existing status and empty-state text, which stays on the page.",
-      "usedBy": [
-        "access-teacher/predictive/rive/states.js"
-      ]
-    },
-    "import-dropzone": {
-      "file": "studio/import-dropzone.0857371a.riv",
-      "bytes": 3947,
-      "sha256": "0857371ad135423bbffc5b58f4c4d46b444b96e4f36b047c4cb2c0abb66d9ca1",
-      "sourceHash": "189a354dfa1bb7789e17c37b35c20c7384776be17a9c8adad22fc2f916e23e48",
-      "watermarked": false,
-      "artboard": "Dropzone",
-      "stateMachine": "Main",
-      "studio": true,
-      "artboards": [
-        "Dropzone"
-      ],
-      "properties": {
-        "phase": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "dragover",
-            "reading",
-            "checking",
-            "ready",
-            "needsFix",
-            "error"
-          ]
-        },
-        "progress": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ]
-        },
-        "studentCount": {
-          "type": "number"
-        },
-        "okCount": {
-          "type": "number"
-        },
-        "issueCount": {
-          "type": "number"
-        },
-        "reset": {
-          "type": "trigger"
-        },
-        "prefersReducedMotion": {
-          "type": "boolean"
-        },
-        "highContrast": {
-          "type": "boolean"
-        }
-      },
-      "purpose": "Reflects the import phase and shows that files stay in this browser.",
-      "fallback": "The existing drop zone, file button and status text.",
-      "usedBy": [
-        "access-teacher/predictive/rive/import-dropzone.js"
-      ]
-    },
-    "level-ladder": {
-      "file": "studio/level-ladder.d9cf2723.riv",
-      "bytes": 8460,
-      "sha256": "d9cf2723898a8048939a309440a98c4e15c37e30df7909fb35342db68f77bdf3",
-      "sourceHash": "ee9eede09a98aacb9b80b57566ec40a3cd9d2771b2408c4a9b2aaffc756fc08c",
-      "watermarked": false,
-      "artboard": "Ladder",
-      "stateMachine": "Main",
-      "studio": true,
-      "artboards": [
-        "Ladder"
-      ],
-      "properties": {
-        "domain": {
-          "type": "enum",
-          "values": [
-            "listening",
-            "reading",
-            "speaking",
-            "writing"
-          ]
-        },
-        "status": {
-          "type": "enum",
-          "values": [
-            "validated",
-            "descriptive",
-            "none"
-          ]
-        },
-        "current": {
-          "type": "number"
-        },
-        "estimate": {
-          "type": "number"
-        },
-        "low": {
-          "type": "number"
-        },
-        "high": {
-          "type": "number"
-        },
-        "target": {
-          "type": "number"
-        },
-        "hasForecast": {
-          "type": "boolean"
-        },
-        "history": {
-          "type": "list",
-          "item": "Year",
-          "fields": {
-            "year": {
-              "type": "number"
-            },
-            "level": {
-              "type": "number"
-            }
-          }
-        },
-        "prefersReducedMotion": {
-          "type": "boolean"
-        },
-        "highContrast": {
-          "type": "boolean"
-        }
-      },
-      "purpose": "At-a-glance WIDA 1-6 ladder per domain: past comparable years, current, validated estimate and range, target.",
-      "fallback": "The studio's tables and charts.",
-      "usedBy": [
-        "access-teacher/predictive/rive/ladders.js"
-      ]
-    },
-    "uncertainty-explorer": {
-      "file": "studio/uncertainty-explorer.8fbe120e.riv",
-      "bytes": 10233,
-      "sha256": "8fbe120eae932db26d0f65989d02109505172e214cbac6e315983516162ad810",
-      "sourceHash": "83c5b27e790123e46dc166be6c31e89af96e89eb0f08dcdb99784841c774b99d",
-      "watermarked": false,
-      "artboard": "Explorer",
-      "stateMachine": "Main",
-      "studio": true,
-      "artboards": [
-        "Explorer"
-      ],
-      "properties": {
-        "observed": {
-          "type": "list",
-          "item": "Point",
-          "fields": {
-            "x": {
-              "type": "number"
-            },
-            "y": {
-              "type": "number"
-            }
-          }
-        },
-        "estimate": {
-          "type": "number"
-        },
-        "low": {
-          "type": "number"
-        },
-        "high": {
-          "type": "number"
-        },
-        "target": {
-          "type": "number"
-        },
-        "scaleMin": {
-          "type": "number"
-        },
-        "scaleMax": {
-          "type": "number"
-        },
-        "hasTarget": {
-          "type": "boolean"
-        },
-        "hasForecast": {
-          "type": "boolean"
-        },
-        "showRange": {
-          "type": "boolean"
-        },
-        "domain": {
-          "type": "enum",
-          "values": [
-            "listening",
-            "reading",
-            "speaking",
-            "writing"
-          ]
-        },
-        "status": {
-          "type": "enum",
-          "values": [
-            "validated",
-            "descriptive",
-            "none"
-          ]
-        },
-        "outcome": {
-          "type": "enum",
-          "values": [
-            "aboveTarget",
-            "withinRange",
-            "belowTarget",
-            "notApplicable"
-          ]
-        },
-        "explain": {
-          "type": "trigger"
-        },
-        "prefersReducedMotion": {
-          "type": "boolean"
-        },
-        "highContrast": {
-          "type": "boolean"
-        }
-      },
-      "purpose": "Teaching view of one domain: observed, model estimate, 80% range and a movable target, only when validated.",
-      "fallback": "The studio's SVG growth chart and its data table.",
-      "usedBy": [
-        "access-teacher/predictive/rive/uncertainty.js"
-      ]
-    },
-    "evidence-key": {
-      "file": "studio/evidence-key.b0d5d2ae.riv",
-      "bytes": 4781,
-      "sha256": "b0d5d2ae4c20cfb38d70e33a3b1a808d7a60ceae19f514480061387eb39f5818",
-      "sourceHash": "5a4b860190277df57454cba6b0faf6354156a36090f6b8b1114e6ab3498e429b",
-      "watermarked": false,
-      "artboard": "Key",
-      "stateMachine": "Main",
-      "studio": true,
-      "artboards": [
-        "Key"
-      ],
-      "properties": {
-        "step": {
-          "type": "number",
-          "range": [
-            0,
-            4
-          ]
-        },
-        "next": {
-          "type": "trigger"
-        },
-        "prev": {
-          "type": "trigger"
-        },
-        "replay": {
-          "type": "trigger"
-        },
-        "playing": {
-          "type": "boolean"
-        },
-        "label1": {
-          "type": "string"
-        },
-        "label2": {
-          "type": "string"
-        },
-        "label3": {
-          "type": "string"
-        },
-        "label4": {
-          "type": "string"
-        },
-        "caption": {
-          "type": "string"
-        },
-        "prefersReducedMotion": {
-          "type": "boolean"
-        },
-        "highContrast": {
-          "type": "boolean"
-        }
-      },
-      "purpose": "Step-by-step walk-through of how observed, estimate, range and recommendation are drawn.",
-      "fallback": "The existing evidence key with its text explanations.",
-      "usedBy": [
-        "access-teacher/predictive/rive/evidence-key.js"
-      ]
-    },
-    "hero-board": {
-      "file": "studio/hero-board.98fdf185.riv",
-      "bytes": 11831,
-      "sha256": "98fdf18514cb8d942767d83c3ddfd06ba3ca0cd8761854212a53ef12b6b4557b",
-      "sourceHash": "103dd54e89a0236f8c11eccb482105f4226d3d6a4396b1c82fc597523923d3ea",
-      "watermarked": false,
-      "artboard": "Hero",
-      "stateMachine": "Main",
-      "studio": true,
-      "artboards": [
-        "Hero"
-      ],
-      "properties": {
-        "classMode": {
-          "type": "enum",
-          "values": [
-            "sample",
-            "mine"
-          ]
-        },
-        "focusDomain": {
-          "type": "enum",
-          "values": [
-            "all",
-            "listening",
-            "reading",
-            "speaking",
-            "writing"
-          ]
-        },
-        "prefersReducedMotion": {
-          "type": "boolean"
-        },
-        "highContrast": {
-          "type": "boolean"
-        }
-      },
-      "purpose": "Decorative hero: an educator at a bar chart. Bars are illustrative, never student data.",
-      "fallback": "pictures/atlas/scene-educators.svg",
-      "usedBy": [
-        "access-teacher/predictive/rive/hero.js"
-      ]
-    },
-    "long-division": {
-      "file": "long-division.riv",
-      "bytes": 6936,
-      "sha256": "e883efb28aeb1c698161ad4d391b164dce727e02e057bf087b341ee595500ea4",
-      "sourceHash": "d64eaded7832da280d8fd05cdddf15bb008b6686fc0d83c7a2049bd17f2d8c36",
-      "artboard": "LongDivision",
-      "stateMachine": "LongDivision",
-      "watermarked": false,
-      "properties": {
-        "groups": {
-          "type": "number",
-          "range": [
-            0,
-            12
-          ],
-          "source": "floor(a / b) capped at 12, from math.mjs division values [a total supply, b amount per shipment]"
-        },
-        "groupFrac": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "One group's length as a fraction of the bar: min(1, b / a)"
-        },
-        "remainderFrac": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "(a - floor(a / b) * b) / a"
-        },
-        "moreGroups": {
-          "type": "boolean",
-          "source": "floor(a / b) > 12 (shows the 'continues' ellipsis after the 12th group)"
-        },
-        "decimalShift": {
-          "type": "boolean",
-          "source": "Decimal lesson (2-7) and a or b has a decimal part (shows the same-shift marker)"
+          "source": "box/spread: maximum / 50, from math.mjs statistics()"
         },
         "status": {
           "type": "enum",
@@ -1487,74 +202,11 @@
             "miss",
             "solved"
           ],
-          "source": "Lab check state: idle | exploring | miss (groups/remainder boundary) | solved"
+          "source": "lab check state; miss = histogram: coral on the bin edges (value reported where a frequency was asked), box/spread: coral on the full-range line vs the IQR box (range used for IQR); solved = emerald glow"
         }
       },
-      "purpose": "Measurement division for long division and decimal division (lessons 2-6, 2-7): how many divisor-length groups fit along the dividend, with the remainder left at the end and, for decimals, both numbers scaled by the same power of ten",
-      "fallback": "Authoritative lab SVG and the equation readout (dividend / divisor = quotient, multiplication check)",
-      "usedBy": [
-        "assets/rive/rive-math-engine.js",
-        "curriculum/learning-labs/shared/model.mjs"
-      ]
-    },
-    "fraction-groups": {
-      "file": "fraction-groups.riv",
-      "bytes": 13731,
-      "sha256": "3bd91b61d789aa398cf1edd1cbf8c3a929dd2384d815f4f9617faba9cab1c086",
-      "sourceHash": "a57e7fbb939abeeb019aefa60431dc90a61363f4bdd09e4a1fbf9d4e03519389",
-      "artboard": "FractionGroups",
-      "stateMachine": "FractionGroups",
-      "watermarked": false,
-      "properties": {
-        "supplyFrac": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "a / 8, from math.mjs fraction values [a supply in whole units, b serving numerator, c serving denominator]"
-        },
-        "servingFrac": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "(b / c) / 8"
-        },
-        "groups": {
-          "type": "number",
-          "range": [
-            0,
-            16
-          ],
-          "source": "floor(a / (b / c)) capped at 16 (math.mjs extra.full)"
-        },
-        "partialFrac": {
-          "type": "number",
-          "range": [
-            0,
-            1
-          ],
-          "source": "Fractional part of a / (b / c): the filled part of one more serving"
-        },
-        "moreGroups": {
-          "type": "boolean",
-          "source": "a / (b / c) > 16 (shows the 'continues' ellipsis after the 16th serving)"
-        },
-        "status": {
-          "type": "enum",
-          "values": [
-            "idle",
-            "exploring",
-            "miss",
-            "solved"
-          ],
-          "source": "Lab check state: idle | exploring | miss (size of one serving, the divisor) | solved"
-        }
-      },
-      "purpose": "Fraction division as measurement (lessons 6-1, 6-2, 6-9, 6-10, 6-11): how many servings, pieces or groups of size b/c fit in a supply of a wholes, with the part of one more serving that is filled",
-      "fallback": "Authoritative lab SVG and the readout (a / (b/c) = quotient, complete portions, units left, multiplication check)",
+      "purpose": "Shape of a data set: a histogram's touching bins show frequency per interval; a box plot's IQR box (amber in spread mode) is read against the full range line",
+      "fallback": "Authoritative lab SVG (dot plot / histogram / box plot) and the statistics readout from math.mjs evaluate()",
       "usedBy": [
         "assets/rive/rive-math-engine.js",
         "curriculum/learning-labs/shared/model.mjs"
@@ -1617,6 +269,119 @@
       "usedBy": [
         "assets/rive/rive-math-engine.js",
         "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "evidence-key": {
+      "file": "studio/evidence-key.b0d5d2ae.riv",
+      "bytes": 4781,
+      "sha256": "b0d5d2ae4c20cfb38d70e33a3b1a808d7a60ceae19f514480061387eb39f5818",
+      "sourceHash": "5a4b860190277df57454cba6b0faf6354156a36090f6b8b1114e6ab3498e429b",
+      "watermarked": false,
+      "artboard": "Key",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Key"
+      ],
+      "properties": {
+        "step": {
+          "type": "number",
+          "range": [
+            0,
+            4
+          ]
+        },
+        "next": {
+          "type": "trigger"
+        },
+        "prev": {
+          "type": "trigger"
+        },
+        "replay": {
+          "type": "trigger"
+        },
+        "playing": {
+          "type": "boolean"
+        },
+        "label1": {
+          "type": "string"
+        },
+        "label2": {
+          "type": "string"
+        },
+        "label3": {
+          "type": "string"
+        },
+        "label4": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Step-by-step walk-through of how observed, estimate, range and recommendation are drawn.",
+      "fallback": "The existing evidence key with its text explanations.",
+      "usedBy": [
+        "access-teacher/predictive/rive/evidence-key.js"
+      ]
+    },
+    "expedition-world": {
+      "file": "expedition-world.riv",
+      "bytes": 12481,
+      "sha256": "e578c5efb2a10261af51a34949dcf97fccf1237af7af64f9b082cf1d933841fa",
+      "sourceHash": "ab067ba90d8dc979f70f347f719f15ee9ccc205c271c1404768708f61a16fb3d",
+      "watermarked": false,
+      "artboard": "World",
+      "stateMachine": "World",
+      "properties": {
+        "theme": {
+          "type": "enum",
+          "enum": "WorldTheme",
+          "values": [
+            "ocean",
+            "mountain",
+            "factory",
+            "citadel",
+            "observatory",
+            "city"
+          ],
+          "source": "expeditionWorlds[lab.id].theme (shared/expedition-worlds.mjs), passed through by worldViewModel() in expedition-world-model.mjs"
+        },
+        "site0Restored": {
+          "type": "boolean",
+          "source": "expedition.repaired.includes(0)"
+        },
+        "site1Restored": {
+          "type": "boolean",
+          "source": "expedition.repaired.includes(1)"
+        },
+        "site2Restored": {
+          "type": "boolean",
+          "source": "expedition.repaired.includes(2)"
+        },
+        "selected": {
+          "type": "number",
+          "range": [
+            -1,
+            2
+          ],
+          "source": "the destination the student opened (selected in mountExpedition); -1 on the route map (the SVG draws the same frame, including on the site just restored)"
+        },
+        "restored": {
+          "type": "trigger",
+          "source": "fired once by refreshWorld() right after the lab's own restore handler added a site to expedition.repaired"
+        }
+      },
+      "purpose": "The world scene behind the Learning Labs expedition (Units 2-9). Three sites, one per destination, each a different silhouette (house, dome, tower). A site lights (green, lit windows, check mark) exactly when the lab's own restore logic has added it to expedition.repaired; the destination the student opened gets a white frame; the six themes (ocean, mountain, factory, citadel, observatory, city) are six scenery looks. When a restore happens the lit sites settle with one soft ring (about one second, once). Rive decides nothing: the mathematics, the test, the tolerance and the restore condition stay in expedition.mjs. There is no timer, life, score or streak.",
+      "fallback": "The existing role=\"img\" SVG from worldArt() (aria-label \"Expedition landscape: n of 3 locations restored\") stays in the page, made transparent while the canvas draws over it, and is kept current on every restore. The role=\"status\" line (\"n/3 restored\") and the destination buttons carry the same state in words. The canvas is aria-hidden. Units 1 and 10 labs never mount this asset and keep the SVG alone.",
+      "usedBy": [
+        "curriculum/learning-labs/shared/expedition.mjs"
       ]
     },
     "exponent-grow": {
@@ -1793,111 +558,196 @@
         "curriculum/learning-labs/shared/model.mjs"
       ]
     },
-    "data-shape": {
-      "file": "data-shape.riv",
-      "bytes": 6023,
-      "sha256": "a7cab37eff57ac1136d37f8e3edad0e123b1578f57502cd537750da96bc29453",
-      "sourceHash": "ec7f2147f6008f0aacfe8a39791cc907a7b6a6ab298966c877b8ef632f15b156",
-      "artboard": "DataShape",
-      "stateMachine": "DataShape",
+    "family-guide": {
+      "file": "family-guide.riv",
+      "bytes": 6097,
+      "sha256": "a974943281cad145e07e1228ac244ed8d25806cf6aed1e59466dbd6cdb1a5455",
+      "sourceHash": "bebfc5f677f2d2ea405cd3c9959339c9bb9dd569568b01cf59ccc10744050513",
+      "artboard": "FamilyGuide",
+      "stateMachine": "FamilyGuide",
       "watermarked": false,
       "properties": {
-        "mode": {
+        "mood": {
           "type": "enum",
           "values": [
-            "histogram",
-            "box",
-            "spread"
+            "welcoming",
+            "listening",
+            "thinking",
+            "explaining",
+            "demonstrating",
+            "pointing",
+            "encouraging",
+            "celebrating",
+            "waiting",
+            "resting"
           ],
-          "source": "lab model mode: histogram | box | spread"
+          "source": "homework-v4.core.js tab/check/goal events"
         },
-        "b1": {
+        "mouthOpen": {
+          "type": "boolean",
+          "source": "hwVoice.speak active speech state"
+        },
+        "progress": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "histogram: count in bin 1 of six equal intervals over 0..50, divided by the largest bin count"
+          "source": "hwGoalSnapshot().done / hwGoalSnapshot().goal"
         },
-        "b2": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "see",
+            "try_together",
+            "try_solo",
+            "explain"
+          ],
+          "source": "See it -> Try together -> Try solo -> Explain it progression"
+        },
+        "accent": {
+          "type": "color",
+          "source": "Unit accent token"
+        }
+      },
+      "purpose": "Middle-school-respectful bilingual Family Math Guide reacting to tab stages, check verdicts, goal progress, and real speech boundaries",
+      "fallback": "Existing Family Studio CSS/SVG buddy and bilingual text cards",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "scripts/lib/homework-v4.core.js"
+      ]
+    },
+    "fl-engine": {
+      "file": "fl-engine.riv",
+      "bytes": 9634,
+      "sha256": "5141056e53e50b751ca8946d42446db55a5bcb3ba721354ba25331f5ff03c257",
+      "sourceHash": "012b9a21c274c2e2a3cf8ffeda5464852e15c33487ba4c49e996a6007cd2f888",
+      "watermarked": false,
+      "artboard": "FutureEngine",
+      "stateMachine": "FutureEngine",
+      "properties": {
+        "focus": {
+          "type": "enum",
+          "values": [
+            "all",
+            "worlds",
+            "simulations",
+            "encounters",
+            "voice",
+            "director",
+            "council"
+          ],
+          "source": "ui.systemFilter in views/future-language.js (the lab filter the learner chose), via engineValues()"
+        },
+        "overall": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "histogram: count in bin 2 of six equal intervals over 0..50, divided by the largest bin count"
+          "source": "labProgress().overall in future-language/engine-progress.js"
         },
-        "b3": {
+        "worlds": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "histogram: count in bin 3 of six equal intervals over 0..50, divided by the largest bin count"
+          "source": "labProgress().systems[\"worlds\"].value (missions finished / missions in the band)"
         },
-        "b4": {
+        "simulations": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "histogram: count in bin 4 of six equal intervals over 0..50, divided by the largest bin count"
+          "source": "labProgress().systems[\"simulations\"].value (missions finished / missions in the band)"
         },
-        "b5": {
+        "encounters": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "histogram: count in bin 5 of six equal intervals over 0..50, divided by the largest bin count"
+          "source": "labProgress().systems[\"encounters\"].value (missions finished / missions in the band)"
         },
-        "b6": {
+        "voice": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "histogram: count in bin 6 of six equal intervals over 0..50, divided by the largest bin count"
+          "source": "labProgress().systems[\"voice\"].value (missions finished / missions in the band)"
         },
-        "minPos": {
+        "director": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "box/spread: minimum / 50, from math.mjs statistics()"
+          "source": "labProgress().systems[\"director\"].value (missions finished / missions in the band)"
         },
-        "q1Pos": {
+        "council": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "box/spread: Q1 (median of the lower half) / 50, from math.mjs statistics()"
-        },
-        "medPos": {
+          "source": "labProgress().systems[\"council\"].value (missions finished / missions in the band)"
+        }
+      },
+      "purpose": "The Future Language Lab's Language-to-Action Engine, drawn as a constellation in the lab's hero. A voice core sits at the centre and the six labs orbit it. Each lab star fills, and its beam to the core brightens, as the learner finishes that lab's missions for their grade band; the core's halo follows overall progress; the lab the learner is browsing is lifted forward. It shows the learner, at a glance, where their language has already changed a world and where it has not yet travelled.",
+      "fallback": "renderEngineSVG() in access-practice-lab/src/future-language/illustrations.js draws the same constellation with the same fill per lab, and the HTML legend beside it states each lab's missions finished in words.",
+      "usedBy": [
+        "access-practice-lab/src/future-language/engine-rive.js",
+        "access-practice-lab/src/future-language/illustrations.js",
+        "access-practice-lab/src/views/future-language.js"
+      ]
+    },
+    "fraction-groups": {
+      "file": "fraction-groups.riv",
+      "bytes": 13731,
+      "sha256": "3bd91b61d789aa398cf1edd1cbf8c3a929dd2384d815f4f9617faba9cab1c086",
+      "sourceHash": "a57e7fbb939abeeb019aefa60431dc90a61363f4bdd09e4a1fbf9d4e03519389",
+      "artboard": "FractionGroups",
+      "stateMachine": "FractionGroups",
+      "watermarked": false,
+      "properties": {
+        "supplyFrac": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "box/spread: median / 50, from math.mjs statistics()"
+          "source": "a / 8, from math.mjs fraction values [a supply in whole units, b serving numerator, c serving denominator]"
         },
-        "q3Pos": {
+        "servingFrac": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "box/spread: Q3 (median of the upper half) / 50, from math.mjs statistics()"
+          "source": "(b / c) / 8"
         },
-        "maxPos": {
+        "groups": {
+          "type": "number",
+          "range": [
+            0,
+            16
+          ],
+          "source": "floor(a / (b / c)) capped at 16 (math.mjs extra.full)"
+        },
+        "partialFrac": {
           "type": "number",
           "range": [
             0,
             1
           ],
-          "source": "box/spread: maximum / 50, from math.mjs statistics()"
+          "source": "Fractional part of a / (b / c): the filled part of one more serving"
+        },
+        "moreGroups": {
+          "type": "boolean",
+          "source": "a / (b / c) > 16 (shows the 'continues' ellipsis after the 16th serving)"
         },
         "status": {
           "type": "enum",
@@ -1907,11 +757,1157 @@
             "miss",
             "solved"
           ],
-          "source": "lab check state; miss = histogram: coral on the bin edges (value reported where a frequency was asked), box/spread: coral on the full-range line vs the IQR box (range used for IQR); solved = emerald glow"
+          "source": "Lab check state: idle | exploring | miss (size of one serving, the divisor) | solved"
         }
       },
-      "purpose": "Shape of a data set: a histogram's touching bins show frequency per interval; a box plot's IQR box (amber in spread mode) is read against the full range line",
-      "fallback": "Authoritative lab SVG (dot plot / histogram / box plot) and the statistics readout from math.mjs evaluate()",
+      "purpose": "Fraction division as measurement (lessons 6-1, 6-2, 6-9, 6-10, 6-11): how many servings, pieces or groups of size b/c fit in a supply of a wholes, with the part of one more serving that is filled",
+      "fallback": "Authoritative lab SVG and the readout (a / (b/c) = quotient, complete portions, units left, multiplication check)",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "gate-machine": {
+      "file": "gate-machine.riv",
+      "bytes": 3892,
+      "sha256": "00ec6eb7a759896a37dacc12e11c975696a2b0642e0fcdd2e453104388627c05",
+      "sourceHash": "c44b0696e8697dbde8034f1a84d32104cd4f680ee6e372fb2d81be305cd07559",
+      "watermarked": false,
+      "artboard": "GateMachine",
+      "stateMachine": "GateMachine",
+      "properties": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "locked",
+            "jammed",
+            "unlocked"
+          ],
+          "source": ".gatefeedback.bad (the book's checker) and .gatesolved inside the gate's .gatemount"
+        },
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "#badges .badge.earned / #badges .badge"
+        }
+      },
+      "purpose": "The machine every Axiom City gate guards. It shows the consequence of the student's mathematics inside the story: the gears turn while the gate is open to an answer, jam when the book's own checker marks the answer wrong (a visible, recoverable consequence; the hint ladder and revise loop are the book's own), and unlock when the gate is solved. The bar is the share of the book's gates solved.",
+      "fallback": "A static status strip with the same words (Gate locked / Jammed - revise and check again / Unlocked) and the same progress bar, drawn in HTML by graphic-novels/_shared/gn-machine.js.",
+      "usedBy": [
+        "graphic-novels/_shared/gn-machine.js",
+        "graphic-novels/_shared/gn-layer.js",
+        "access-practice-lab/src/games/escape-room.js",
+        "access-practice-lab/src/games/escape-room-rive.js"
+      ]
+    },
+    "geometry-morph": {
+      "file": "geometry-morph.riv",
+      "bytes": 2293,
+      "sha256": "75c9d4bf4f9237ce52f31220423787039e30b333db1ff65e65a2a06c1b306f54",
+      "sourceHash": "6b12904d384e15595583a9cc10dbe51ce33cec46665c6a8470c68ce9010a0213",
+      "artboard": "GeometryMorph",
+      "stateMachine": "GeometryMorph",
+      "watermarked": false,
+      "properties": {
+        "baseScale": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized base dimension"
+        },
+        "heightScale": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized perpendicular height"
+        },
+        "morph": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Decomposition / recompose progress"
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "parallelogram",
+            "triangle",
+            "prism_net"
+          ],
+          "source": "parallelogram | triangle | prism_net"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "perimeter_trap",
+            "volume_sa_trap",
+            "solved"
+          ],
+          "source": "Exploration & perimeter/volume trap state"
+        }
+      },
+      "purpose": "Area decomposition and net-unfolding companion for Unit 5 geometry lessons (complements Three.js 3D)",
+      "fallback": "Authoritative SVG geometry diagram / net and Three.js 3D solid viewer",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "hero-board": {
+      "file": "studio/hero-board.98fdf185.riv",
+      "bytes": 11831,
+      "sha256": "98fdf18514cb8d942767d83c3ddfd06ba3ca0cd8761854212a53ef12b6b4557b",
+      "sourceHash": "103dd54e89a0236f8c11eccb482105f4226d3d6a4396b1c82fc597523923d3ea",
+      "watermarked": false,
+      "artboard": "Hero",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Hero"
+      ],
+      "properties": {
+        "classMode": {
+          "type": "enum",
+          "values": [
+            "sample",
+            "mine"
+          ]
+        },
+        "focusDomain": {
+          "type": "enum",
+          "values": [
+            "all",
+            "listening",
+            "reading",
+            "speaking",
+            "writing"
+          ]
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Decorative hero: an educator at a bar chart. Bars are illustrative, never student data.",
+      "fallback": "pictures/atlas/scene-educators.svg",
+      "usedBy": [
+        "access-teacher/predictive/rive/hero.js"
+      ]
+    },
+    "hero-harbor": {
+      "file": "hero-harbor.riv",
+      "bytes": 4794,
+      "sha256": "3c28190feb49dabbf6ae9963a6498159bc2f58ef0a22dee4676a3428c50a070c",
+      "sourceHash": "8926fbcd419bbdd4b04f104b1690192d2d82e931605ece97f9e3bf628f99877c",
+      "artboard": "Harbor",
+      "stateMachine": "Harbor",
+      "watermarked": false,
+      "properties": {
+        "hoverRole": {
+          "type": "number",
+          "range": [
+            0,
+            5
+          ],
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "source": "heroRoleFor(data-audience-door) in access-practice-lab/src/hero-harbor-state.js: 0 none, 1 student, 2 family, 3 classroom teacher, 4 ESOL teacher, 5 future-language. Set on mouseover/focusin of a role door, back to 0 on mouseout/focusout."
+        },
+        "beam": {
+          "type": "boolean",
+          "source": "heroHarborValues(hoverRole).beam: true while a role door is hovered or focused (hoverRole > 0)."
+        },
+        "ready": {
+          "type": "trigger",
+          "source": "Fired once by the host in mountRiveAsset's onReady, when the hero first draws (one soft glint over the nodes and lamp)."
+        }
+      },
+      "purpose": "The home hero on thelanguagepage.com (the lab home, access-practice-lab/src/views/home-audience.js): over the scene-home lighthouse harbor, the four-skill path with its nodes and signal rings. When a visitor hovers or focuses one of the five role doors, the lighthouse beam turns to the node in that door's own colour (student teal, family coral, classroom teacher blue, ESOL teacher gold) or out to the horizon for The Future of Language Learning. Decoration of choices the door text already states.",
+      "fallback": "pictures/atlas/language-current.svg (the static path, nodes and CSS-pulsed rings) inside .lpa-stage, over scene-home.svg as the .lpa-scene background. The whole scene is aria-hidden; the role doors carry the meaning in text.",
+      "usedBy": [
+        "access-practice-lab/src/views/home-hero-harbor.js",
+        "access-practice-lab/src/hero-harbor-state.js",
+        "access-practice-lab/src/views/home-audience.js"
+      ]
+    },
+    "holo-core": {
+      "file": "holo-core.riv",
+      "bytes": 2983,
+      "sha256": "bedbf27b6f6b3487994f9a5f1d6238c5a7596f2f7b253e4ff1711a0a825fdd69",
+      "sourceHash": "44d3eaff6f97fc2423900b1feb51cbd6b40d2c74a0ba437200d5dc00f19dce27",
+      "watermarked": false,
+      "artboard": "HoloCore",
+      "stateMachine": "HoloCore",
+      "properties": {
+        "stations": {
+          "type": "number",
+          "range": [
+            0,
+            4
+          ],
+          "source": "holo-model.js: how many of STATION_IDS are true in progress.lab.holo[artId] (the saved Holo Tour record for this artwork and band)"
+        },
+        "mint": {
+          "type": "trigger",
+          "source": "art-museum-holo.js fires it once, on the render right after the learner finished the fourth station (st.minted === art.id). Never fires when the learner reopens an artwork whose card already exists"
+        }
+      },
+      "purpose": "The Holo Tour core on thelanguagepage.com's Art Museum (/access-practice-lab/art-museum/holo). A ring around four station nodes (Listen at the top, Read on the right, Speak at the bottom, Write on the left): the ring fills and each node lights as the learner finishes that station on the artwork in view, and the centre gem bursts once when the fourth station mints the holo card. It shows finished stations only, never a score, a level or a proficiency result.",
+      "fallback": "An inline SVG with the same disc, ring, four nodes and gem, drawn by holoCoreHTML() in access-practice-lab/src/views/art-museum-holo.js. The host states the count in words (role=img aria-label, EN/ES from the lab's language setting), and the station rail beside it lists each station as done or not.",
+      "usedBy": [
+        "access-practice-lab/src/views/art-museum-holo.js"
+      ]
+    },
+    "import-dropzone": {
+      "file": "studio/import-dropzone.0857371a.riv",
+      "bytes": 3947,
+      "sha256": "0857371ad135423bbffc5b58f4c4d46b444b96e4f36b047c4cb2c0abb66d9ca1",
+      "sourceHash": "189a354dfa1bb7789e17c37b35c20c7384776be17a9c8adad22fc2f916e23e48",
+      "watermarked": false,
+      "artboard": "Dropzone",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Dropzone"
+      ],
+      "properties": {
+        "phase": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "dragover",
+            "reading",
+            "checking",
+            "ready",
+            "needsFix",
+            "error"
+          ]
+        },
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ]
+        },
+        "studentCount": {
+          "type": "number"
+        },
+        "okCount": {
+          "type": "number"
+        },
+        "issueCount": {
+          "type": "number"
+        },
+        "reset": {
+          "type": "trigger"
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Reflects the import phase and shows that files stay in this browser.",
+      "fallback": "The existing drop zone, file button and status text.",
+      "usedBy": [
+        "access-teacher/predictive/rive/import-dropzone.js"
+      ]
+    },
+    "kitchen-oven": {
+      "file": "kitchen-oven.riv",
+      "bytes": 2414,
+      "sha256": "b92d4a6477e231c0d99ea4a7c98c1e419a7502b2127cec2bd9b3abb17989a72a",
+      "sourceHash": "a90a0717a429d60908d19c434045fa63d8c0b1fc241bb203624cd9c8e348d346",
+      "artboard": "KitchenOven",
+      "stateMachine": "KitchenOven",
+      "watermarked": false,
+      "properties": {
+        "orders": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "Orders solved in the current arcade run"
+        },
+        "bake": {
+          "type": "trigger",
+          "source": "The game accepts an order"
+        }
+      },
+      "purpose": "Corner Kitchen Arcade oven. Each solved algebra order lights one lamp and pops the baking tray.",
+      "fallback": "Static oven illustration and a text count of the orders solved at the current station.",
+      "usedBy": [
+        "assets/studio/kitchen-arcade.mjs"
+      ]
+    },
+    "level-ladder": {
+      "file": "studio/level-ladder.d9cf2723.riv",
+      "bytes": 8460,
+      "sha256": "d9cf2723898a8048939a309440a98c4e15c37e30df7909fb35342db68f77bdf3",
+      "sourceHash": "ee9eede09a98aacb9b80b57566ec40a3cd9d2771b2408c4a9b2aaffc756fc08c",
+      "watermarked": false,
+      "artboard": "Ladder",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Ladder"
+      ],
+      "properties": {
+        "domain": {
+          "type": "enum",
+          "values": [
+            "listening",
+            "reading",
+            "speaking",
+            "writing"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "validated",
+            "descriptive",
+            "none"
+          ]
+        },
+        "current": {
+          "type": "number"
+        },
+        "estimate": {
+          "type": "number"
+        },
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "hasForecast": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "list",
+          "item": "Year",
+          "fields": {
+            "year": {
+              "type": "number"
+            },
+            "level": {
+              "type": "number"
+            }
+          }
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "At-a-glance WIDA 1-6 ladder per domain: past comparable years, current, validated estimate and range, target.",
+      "fallback": "The studio's tables and charts.",
+      "usedBy": [
+        "access-teacher/predictive/rive/ladders.js"
+      ]
+    },
+    "long-division": {
+      "file": "long-division.riv",
+      "bytes": 6936,
+      "sha256": "e883efb28aeb1c698161ad4d391b164dce727e02e057bf087b341ee595500ea4",
+      "sourceHash": "d64eaded7832da280d8fd05cdddf15bb008b6686fc0d83c7a2049bd17f2d8c36",
+      "artboard": "LongDivision",
+      "stateMachine": "LongDivision",
+      "watermarked": false,
+      "properties": {
+        "groups": {
+          "type": "number",
+          "range": [
+            0,
+            12
+          ],
+          "source": "floor(a / b) capped at 12, from math.mjs division values [a total supply, b amount per shipment]"
+        },
+        "groupFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "One group's length as a fraction of the bar: min(1, b / a)"
+        },
+        "remainderFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "(a - floor(a / b) * b) / a"
+        },
+        "moreGroups": {
+          "type": "boolean",
+          "source": "floor(a / b) > 12 (shows the 'continues' ellipsis after the 12th group)"
+        },
+        "decimalShift": {
+          "type": "boolean",
+          "source": "Decimal lesson (2-7) and a or b has a decimal part (shows the same-shift marker)"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "miss",
+            "solved"
+          ],
+          "source": "Lab check state: idle | exploring | miss (groups/remainder boundary) | solved"
+        }
+      },
+      "purpose": "Measurement division for long division and decimal division (lessons 2-6, 2-7): how many divisor-length groups fit along the dividend, with the remainder left at the end and, for decimals, both numbers scaled by the same power of ten",
+      "fallback": "Authoritative lab SVG and the equation readout (dividend / divisor = quotient, multiplication check)",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "lp-coach": {
+      "file": "lp-coach.riv",
+      "bytes": 5545,
+      "sha256": "d0e5b58927b1a5af4f0adaff414849ea75e5ea2626b4cf583f704e6a89088df0",
+      "sourceHash": "ccfbef9e9e417fcac07ed95cbcd56e281d49afa8b6858686a9f64ac89acec268",
+      "artboard": "Coach",
+      "stateMachine": "Coach",
+      "watermarked": false,
+      "properties": {
+        "mood": {
+          "type": "enum",
+          "values": [
+            "ready",
+            "listening",
+            "thinking",
+            "hint",
+            "right",
+            "retry",
+            "celebrate"
+          ],
+          "source": "Activity state machine in lp/assets/practice.js and access-practice-lab/src/views/domain-lab.js"
+        },
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "Percentage of items completed in the current student activity"
+        },
+        "accent": {
+          "type": "color",
+          "source": "Active WIDA domain accent color (Listening teal, Reading navy, Speaking coral, Writing gold)"
+        },
+        "talking": {
+          "type": "boolean",
+          "source": "true only while speechSynthesis read-aloud or audio playback is actively playing"
+        }
+      },
+      "purpose": "The Language Studio Coach & Mastery Orb inside student practice activities on The Language Page (practice sets and ACCESS Context Lab). Its mood, progress halo, domain accent color, and speaking waves are driven directly by the activity engine's state (ready, listening, thinking, hint, right, retry, celebrate) and real speechSynthesis playback.",
+      "fallback": "An inline SVG Coach orb in lp/assets/practice.js and access-practice-lab/src/activity-kit.js renders the same mood, progress ring, and domain accent when Rive is off, loading, unsupported, watermarked, or reduced motion is on.",
+      "usedBy": [
+        "lp/assets/practice.js",
+        "access-practice-lab/src/views/domain-lab.js"
+      ]
+    },
+    "luma": {
+      "file": "luma.riv",
+      "bytes": 9157,
+      "sha256": "92ce4866af223b6d606b38cd3424acc9edd3fd7f5d5c09d6c84f140b19883169",
+      "sourceHash": "bab658cd3131d808e976d5d81ba8ab63b6b1373c2f757eb04af6d4b04bda1353",
+      "artboard": "Luma",
+      "stateMachine": "Luma",
+      "watermarked": false,
+      "properties": {
+        "mood": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "greeting",
+            "listening",
+            "thinking",
+            "speaking",
+            "explaining",
+            "pointing",
+            "asking",
+            "encouraging",
+            "celebrating",
+            "uncertain",
+            "offline"
+          ],
+          "source": "AVATAR_STATES in lp/assets/luma/contract.js"
+        },
+        "mouthOpen": {
+          "type": "boolean",
+          "source": "true for 140 ms on each speechSynthesis word boundary (word-timed, not lip-sync)"
+        },
+        "lookX": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        "lookY": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        "armAngle": {
+          "type": "number",
+          "range": [
+            -2.7,
+            1.1
+          ],
+          "unit": "radians",
+          "source": "only while mood is pointing"
+        }
+      },
+      "purpose": "Luma, the family language guide on The Language Page: the same character as the SVG in lp/assets/luma/avatar.js, with natural idle, blink, breathing, mood poses, a word-timed mouth and a pointing arm. Moods come from what the Luma panel is really doing (opening a resource, thinking while a lesson loads, speaking real audio, offline).",
+      "fallback": "The SVG avatar in lp/assets/luma/avatar.js stays in the page and is shown whenever Rive is off, loading, unsupported, watermarked or reduced motion is on.",
+      "usedBy": [
+        "lp/assets/luma/avatar.js"
+      ]
+    },
+    "luma-practice": {
+      "file": "luma-practice.riv",
+      "bytes": 868,
+      "sha256": "718eeb76096387a20e6359cd138f3c82041081d60978bddc277bd41b71070de4",
+      "sourceHash": "5458e6a915545f7bb6fdbdf4807dcd621efb92dc143822fbfe4dcd0f1d0f8283",
+      "artboard": "LumaPractice",
+      "stateMachine": "LumaPractice",
+      "watermarked": false,
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Current step divided by two in practice-loop.js"
+        }
+      },
+      "purpose": "Light the three checkpoints as the learner moves from model, to practice, to self-check.",
+      "fallback": "An HTML progress rail and a labeled list marking the current step.",
+      "usedBy": [
+        "lp/assets/luma/practice-loop.js"
+      ]
+    },
+    "luma-studio": {
+      "file": "luma-studio.riv",
+      "bytes": 4317,
+      "sha256": "3bef224b225615ca1cb0846e66da0ab72174212bd35c4244d1f76025b9faeb22",
+      "sourceHash": "4b278b46e1e8ad1fa6a19f826cf010383bebf21d201d4e19b62eeb640cfe73c8",
+      "artboard": "LumaStudio",
+      "stateMachine": "LumaStudio",
+      "watermarked": false,
+      "properties": {
+        "domain": {
+          "type": "enum",
+          "values": [
+            "listening",
+            "speaking",
+            "reading",
+            "writing"
+          ],
+          "source": "Active WIDA domain in agent.js"
+        },
+        "mood": {
+          "type": "enum",
+          "values": [
+            "ready",
+            "guiding",
+            "listening",
+            "speaking",
+            "building",
+            "hint",
+            "celebrating"
+          ],
+          "source": "Coach state in agent.js"
+        },
+        "mastery": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "Session mastery score (0..100)"
+        },
+        "sentenceProgress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Fraction of sentence blocks assembled"
+        },
+        "speaking": {
+          "type": "boolean",
+          "source": "Active TTS or microphone state"
+        }
+      },
+      "purpose": "Interactive Rive learning stage for Luma Personal English Studio: 4 WIDA domain pillars, live voice-wave bars, sentence-architecture bar, and mastery meter.",
+      "fallback": "Accessible HTML/SVG domain pillar strip and progress readout inside lp/assets/luma/agent.js.",
+      "usedBy": [
+        "lp/assets/luma/agent.js"
+      ]
+    },
+    "math-balance": {
+      "file": "math-balance.riv",
+      "bytes": 3593,
+      "sha256": "82f25c6ddfda7a5df22a45b7d07cc96f6042a3c5048b27619fb92d7eb8031b85",
+      "sourceHash": "cb6115098c222334791ccf187a6a65e68e38e7e2d691d9d175a1fe55c8842911",
+      "artboard": "MathBalance",
+      "stateMachine": "MathBalance",
+      "watermarked": false,
+      "properties": {
+        "tilt": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ],
+          "source": "Normalized (right - left) from math.mjs evaluate()"
+        },
+        "leftLoad": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized left-hand expression value"
+        },
+        "rightLoad": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized right-hand target value"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "unbalanced",
+            "balanced",
+            "misconception",
+            "solved"
+          ],
+          "source": "Equality & misconception state"
+        },
+        "op": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "add",
+            "remove",
+            "divide"
+          ],
+          "source": "Last balance operation"
+        }
+      },
+      "purpose": "Equation & inequality balance scale visualizing real left-vs-right difference and equality-preserving operations",
+      "fallback": "Authoritative SVG balance scale and exact rational equation readout",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "mls-bridge": {
+      "file": "mls-bridge.riv",
+      "bytes": 4599,
+      "sha256": "f400ab737c54620c66f5877b3927892e9969d75b9171017f6d7c41206ce568c6",
+      "sourceHash": "e94404bed4b9dec5f8313b1430bd7cb88971e21ee9e6163f18496c3dd456a0e2",
+      "watermarked": false,
+      "artboard": "MlsBridge",
+      "stateMachine": "MlsBridge",
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "bridgeProgress(state) in access-practice-lab/src/mls/quest-model.js"
+        },
+        "wobble": {
+          "type": "trigger",
+          "source": "fired when checkTile() rejects a tile"
+        },
+        "cross": {
+          "type": "trigger",
+          "source": "fired when the sentence becomes complete"
+        }
+      },
+      "purpose": "Math Literacy Studio Sentence Bridge (Language Quest, Write station): each phrase tile the learner puts in the right order lays planks from the Math cliff to the Words cliff; a tile in the wrong place wobbles the deck; the finished because-sentence walks the learner across.",
+      "fallback": "Inline SVG bridge drawn by bridgeSVG() in access-practice-lab/src/mls/quest-art.js (same geometry) plus the HTML sentence slots and the 'N of M phrases in place' readout.",
+      "usedBy": [
+        "access-practice-lab/src/mls/quest-rive.js"
+      ]
+    },
+    "mls-compass": {
+      "file": "mls-compass.riv",
+      "bytes": 8301,
+      "sha256": "59cbfb22f7719ef4f3d3a940ee6831369113a65b6e92e597891405efce0e909d",
+      "sourceHash": "eb3d6b5cabc52cda6273b4ff710e970e9824d2896b986fe71d76e1f5ac60575d",
+      "watermarked": false,
+      "artboard": "MlsCompass",
+      "stateMachine": "MlsCompass",
+      "properties": {
+        "listen": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).listen in access-practice-lab/src/mls/quest-model.js"
+        },
+        "speak": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).speak in access-practice-lab/src/mls/quest-model.js"
+        },
+        "read": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).read in access-practice-lab/src/mls/quest-model.js"
+        },
+        "write": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "questValues(progress).write in access-practice-lab/src/mls/quest-model.js"
+        },
+        "focus": {
+          "type": "number",
+          "range": [
+            0,
+            4
+          ],
+          "source": "focusIndex(station) in quest-model.js: the station on screen, or the domain door hovered/focused on the landing and skill page"
+        },
+        "audio": {
+          "type": "boolean",
+          "source": "true while speak() from access-practice-lab/src/speech.js is playing the listening script"
+        },
+        "celebrate": {
+          "type": "trigger",
+          "source": "fired by the host when questComplete() turns true during this page session"
+        }
+      },
+      "purpose": "Math Literacy Studio Language Compass: four WIDA domain stations (Listen, Speak, Read, Write) around a math hub. Each ring fills with the share of that domain's Language Quest station the learner finished; one station lifts when it is in view; the listening bars move only while speech plays; the hub celebrates once when all four are done.",
+      "fallback": "Inline SVG compass drawn by compassSVG() in access-practice-lab/src/mls/quest-art.js (same geometry), inside a role=img host whose aria-label states each domain's progress in words, plus the visible station list.",
+      "usedBy": [
+        "access-practice-lab/src/mls/quest-rive.js"
+      ]
+    },
+    "number-coord": {
+      "file": "number-coord.riv",
+      "bytes": 2391,
+      "sha256": "aa437956c47b31e4ba5fbb2e4fbf34b58089befb5f5da52711017e5d0bec2ac1",
+      "sourceHash": "8f2ad7b0175d8a5873fc41b5c823fdf321cab8b75fba26451900dcf62da95c87",
+      "artboard": "NumberCoord",
+      "stateMachine": "NumberCoord",
+      "watermarked": false,
+      "properties": {
+        "posX": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ],
+          "source": "Normalized x or integer position"
+        },
+        "posY": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ],
+          "source": "Normalized y or output position"
+        },
+        "magnitude": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized unsigned distance / absolute value"
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "number_line",
+            "coordinate",
+            "io_machine"
+          ],
+          "source": "number_line | coordinate | io_machine"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "reversed_coords",
+            "sign_flip",
+            "solved"
+          ],
+          "source": "Exploration & coordinate/sign misconception state"
+        }
+      },
+      "purpose": "Directed integer, coordinate-plane, reflection, and two-variable input-output motion explorer for Units 7 & 9",
+      "fallback": "Authoritative SVG number line / coordinate plane / linked table",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "partner": {
+      "file": "partner.riv",
+      "bytes": 10686,
+      "sha256": "6e85be9ba078bda7ea58c347367407c251704d2b0e5abe7b9f34fcc383153123",
+      "sourceHash": "b4909e143a29781b36d9dbb880d2d8f87dda7266fe36e629b38a230ba345e8b3",
+      "watermarked": false,
+      "artboard": "Partner",
+      "stateMachine": "Partner",
+      "properties": {
+        "mood": {
+          "type": "enum",
+          "values": [
+            "curious",
+            "thinking",
+            "clarifying",
+            "encouraging",
+            "celebrating"
+          ],
+          "source": "characterMood from evaluateResponse() in future-language/action-engine.js"
+        },
+        "accent": {
+          "type": "color",
+          "source": "mission.character.accent"
+        },
+        "talking": {
+          "type": "boolean",
+          "source": "true while speech.js speak() is playing this character's line"
+        },
+        "archetype": {
+          "type": "enum",
+          "values": [
+            "scientist",
+            "engineer",
+            "commander",
+            "elder",
+            "caretaker",
+            "civic",
+            "explorer",
+            "guide"
+          ],
+          "source": "archetypeFor(character).id via the host's data-archetype (character-archetypes.js ARCHETYPE_IDS order)"
+        },
+        "energy": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0.5,
+          "source": "idle liveliness set by the host (partner-rive.js, data-energy; 0.5 when absent); breathing depth and sway only, never meaning"
+        }
+      },
+      "purpose": "The mission partner in Future Language (Mateo, Dr. Lin and the other mission characters). Its mood is the characterMood that evaluateResponse() computes from the student's language, so the character visibly reacts to what the student actually wrote: curious before an answer, thinking, clarifying when a detail is missing, encouraging, celebrating when the explanation resolves the mission. It talks only while its line is really being spoken aloud. Each mission character wears its archetype's accessories (goggles, hard hat, headset, glasses and silver hair, head wrap, lanyard, backpack straps, cap), and an energy value sets how lively its idle breathing and sway are.",
+      "fallback": "renderArchetypePortraitSVG() in access-practice-lab/src/future-language/character-archetypes.js (and renderCharacterSVG() in illustrations.js), which show the same mood and archetype as a static portrait; the dialogue bubble beside it carries the meaning in text.",
+      "usedBy": [
+        "access-practice-lab/src/future-language/partner-rive.js",
+        "access-practice-lab/src/future-language/character-archetypes.js",
+        "access-practice-lab/src/future-language/illustrations.js"
+      ]
+    },
+    "progress": {
+      "file": "progress.riv",
+      "bytes": 2310,
+      "sha256": "c8ab62480bcfcd7a4d693bd777b602f1253c8301ef7a3963801cbf238726e3cb",
+      "sourceHash": "5f26f6eff7d8014402c78d6bc9d167acc0a1e01089c9891db67e4da501932ea5",
+      "watermarked": false,
+      "artboard": "Progress",
+      "stateMachine": "Progress",
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "progress-model.js progressView(): Journey Map = steps done / all steps for the band (journey/state.js missionProgress over the accessPracticeLab:v1:journey record); Passport = activities finished / all activities (store.js loadRecord + isActivityComplete, the same stats the Passport cards show)"
+        },
+        "level": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "progress-model.js progressLevel(progress): 0 nothing finished, 1 started, 2 halfway or more, 3 everything finished. A progress tier, not a language level"
+        },
+        "stamp": {
+          "type": "trigger",
+          "source": "progress-rive.js fires it when the milestone count (Journey: missions complete; Passport: stamps) is higher than the value this page session last saw for the same view and band (stampEarned in progress-model.js). Never fires on the first view of a session"
+        }
+      },
+      "purpose": "The progress medallion on the ACCESS Practice Lab Journey Map and Passport, and on the Student Hub \"From your teacher\" panel. The ring fills to the share of saved practice, or of the work a teacher assigned, that is finished, three pips light as the learner starts, passes halfway and finishes, and the star stamps once when a new stamp, mission or assigned activity is finished since the host last looked. It shows finished work only, never a score, a due date, a streak, a ranking, a proficiency level or an ACCESS result.",
+      "fallback": "An inline SVG medallion with the same ring, pips and star, drawn by progressFigureHTML() in access-practice-lab/src/progress-rive.js. The host carries the progress in words (role=img aria-label, EN/ES/EN+ES from the lab's language setting) and a visible caption.",
+      "usedBy": [
+        "access-practice-lab/src/progress-rive.js",
+        "access-practice-lab/src/journey/ui/pages-map.js",
+        "access-practice-lab/src/views/passport.js",
+        "access-practice-lab/src/views/students-assigned.js",
+        "access-practice-lab/src/twr/hub-extras.js"
+      ]
+    },
+    "ratio-percent": {
+      "file": "ratio-percent.riv",
+      "bytes": 2165,
+      "sha256": "bbceeb8f101f2449c4658e6ed27535bb7b930f4482f1c6691cc89285069fce19",
+      "sourceHash": "bb6dda2c7a68ffe70c49efada239c0598d173fbeea40253a09f6c9264b33326b",
+      "artboard": "RatioPercent",
+      "stateMachine": "RatioPercent",
+      "watermarked": false,
+      "properties": {
+        "partA": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized first ratio quantity"
+        },
+        "partB": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized second ratio quantity"
+        },
+        "percent": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized percent of whole"
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "tape",
+            "percent",
+            "rate_compare"
+          ],
+          "source": "tape | percent | rate_compare"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "additive_trap",
+            "solved"
+          ],
+          "source": "Exploration & additive-trap state"
+        }
+      },
+      "purpose": "Linked proportional tape bars, unit-rate comparison, and percent-of-whole transformation for Units 3 & 4",
+      "fallback": "Authoritative SVG tape diagram / hundred-grid and equation readout",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "sound-bridge": {
+      "file": "sound-bridge.riv",
+      "bytes": 5329,
+      "sha256": "595e45d27f1c5f4b95a25ef2620bb374ec2268940cffa6eb637047a9cb7bbd88",
+      "sourceHash": "081f5932732d59576a95b88a8f356df23db988b471f8145908b3d319ef71b3e3",
+      "artboard": "SoundBridge",
+      "stateMachine": "SoundBridge",
+      "watermarked": false,
+      "properties": {
+        "stonesTotal": {
+          "type": "number",
+          "range": [
+            0,
+            8
+          ],
+          "source": "game.goal (PLANKS = 8) via bridgeValues() in access-practice-lab/src/lang/sound-bridge-rive.js; slot rings past it are hidden"
+        },
+        "stonesCrossed": {
+          "type": "number",
+          "range": [
+            0,
+            8
+          ],
+          "source": "game.placed via bridgeValues(); lights stones 1..n and glides Luma onto stone n"
+        },
+        "hearing": {
+          "type": "boolean",
+          "source": "true only while the 'Hear the word' prompt is being read aloud (the speak() promise in soundsClick)"
+        },
+        "choose": {
+          "type": "trigger",
+          "source": "every non-null return of choose() (outcomeTriggers in sound-bridge-rive.js)"
+        },
+        "gentleRetry": {
+          "type": "trigger",
+          "source": "choose() returned { correct: false }: the pick was not the right sound; no stone moves"
+        },
+        "crossed": {
+          "type": "trigger",
+          "source": "choose() returned { correct: true }: one stone crossed"
+        },
+        "reset": {
+          "type": "trigger",
+          "source": "'Build a new bridge' (data-sb-new) started a new game"
+        }
+      },
+      "purpose": "The Sound Bridge minimal-pair listening game in the ACCESS Practice Lab Voice Lab (/voice/sounds/<set>). A small Luma (art reused from rive/luma) stands on the river bank and steps onto the next stone each time the learner picks the word they really heard. A pick that was not the right sound gets a gentle sway and nothing is lost; the game itself sends the pair back in line. Untimed, no lives, no score. The game (access-practice-lab/src/lang/sound-bridge.js) decides every outcome; Rive only draws it.",
+      "fallback": "The existing HTML bridge in access-practice-lab/src/views/voice-sounds.js (.sb-bridge: one plank per stone, laid planks filled, with the 'Bridge: N of M planks laid' accessible name) plus the unchanged 'Planks laid: N of M' line and the game's own feedback, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
+      "usedBy": [
+        "access-practice-lab/src/views/voice-sounds-rive.js",
+        "access-practice-lab/src/views/voice-sounds.js"
+      ]
+    },
+    "states": {
+      "file": "studio/states.def27a58.riv",
+      "bytes": 2632,
+      "sha256": "def27a58b9cd901ebec1cb7b957e77d1075c2fc6efa6d7ebb5d54b9e564ad658",
+      "sourceHash": "5e582777dbb65010c43bce2c507cb3f03aaa6ea28caff09c6c0ea255b4e47d10",
+      "watermarked": false,
+      "artboard": "Loading",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Loading",
+        "EmptyDocuments",
+        "EmptyForecast",
+        "NoData"
+      ],
+      "properties": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "loading",
+            "emptyDocuments",
+            "emptyForecast",
+            "noData"
+          ]
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Calm loading and empty-state scenes for the studio.",
+      "fallback": "The existing status and empty-state text, which stays on the page.",
+      "usedBy": [
+        "access-teacher/predictive/rive/states.js"
+      ]
+    },
+    "stats-balance": {
+      "file": "stats-balance.riv",
+      "bytes": 1814,
+      "sha256": "4ea47cb22defca070aa663efdf278a16b87d06b44830562622690c50cf3a07e4",
+      "sourceHash": "c3153a4c55c9fb447b4c18ba55f9a0ce7c7889cbaeac83e5465657b03259ba7a",
+      "artboard": "StatsBalance",
+      "stateMachine": "StatsBalance",
+      "watermarked": false,
+      "properties": {
+        "meanPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized sample mean"
+        },
+        "medianPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized sample median"
+        },
+        "outlierPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized maximum/outlier data point"
+        },
+        "spread": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized IQR / MAD spread"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "mean_median_trap",
+            "solved"
+          ],
+          "source": "Exploration & mean-vs-median trap state"
+        }
+      },
+      "purpose": "Statistics distribution companion showing mean fulcrum pulling toward an extreme value while median stays anchored",
+      "fallback": "Authoritative SVG dot plot / histogram / box plot and live statistical summary",
       "usedBy": [
         "assets/rive/rive-math-engine.js",
         "curriculum/learning-labs/shared/model.mjs"
@@ -2003,6 +1999,213 @@
         "access-practice-lab/src/games/conversation-crossroads-rive.js"
       ]
     },
+    "uncertainty-explorer": {
+      "file": "studio/uncertainty-explorer.8fbe120e.riv",
+      "bytes": 10233,
+      "sha256": "8fbe120eae932db26d0f65989d02109505172e214cbac6e315983516162ad810",
+      "sourceHash": "83c5b27e790123e46dc166be6c31e89af96e89eb0f08dcdb99784841c774b99d",
+      "watermarked": false,
+      "artboard": "Explorer",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Explorer"
+      ],
+      "properties": {
+        "observed": {
+          "type": "list",
+          "item": "Point",
+          "fields": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          }
+        },
+        "estimate": {
+          "type": "number"
+        },
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "scaleMin": {
+          "type": "number"
+        },
+        "scaleMax": {
+          "type": "number"
+        },
+        "hasTarget": {
+          "type": "boolean"
+        },
+        "hasForecast": {
+          "type": "boolean"
+        },
+        "showRange": {
+          "type": "boolean"
+        },
+        "domain": {
+          "type": "enum",
+          "values": [
+            "listening",
+            "reading",
+            "speaking",
+            "writing"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "validated",
+            "descriptive",
+            "none"
+          ]
+        },
+        "outcome": {
+          "type": "enum",
+          "values": [
+            "aboveTarget",
+            "withinRange",
+            "belowTarget",
+            "notApplicable"
+          ]
+        },
+        "explain": {
+          "type": "trigger"
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Teaching view of one domain: observed, model estimate, 80% range and a movable target, only when validated.",
+      "fallback": "The studio's SVG growth chart and its data table.",
+      "usedBy": [
+        "access-teacher/predictive/rive/uncertainty.js"
+      ]
+    },
+    "voice-mic": {
+      "file": "voice-mic.riv",
+      "bytes": 3088,
+      "sha256": "1da5a847c265a3a63cc94941d81e5e1a2c9053408af1e1b68066d840d8a3b4c7",
+      "sourceHash": "51d615b00a4763d7ecc7d0ca2a344128f29c1cbacdb2b9ced17d0749ebd4ed9c",
+      "watermarked": false,
+      "artboard": "Mic",
+      "stateMachine": "Mic",
+      "properties": {
+        "level": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Smoothed RMS loudness computed in JS (access-practice-lab/src/voice-mic-level.js createLevelMeter) from the time-domain bytes of the recorder's own AnalyserNode (access-practice-lab/src/recorder.js), passed through main.js onLevel. Only this number reaches Rive; 0 whenever the recorder is off."
+        },
+        "recording": {
+          "type": "boolean",
+          "source": "recorder.js isRecording(key) for the recorder the host sits in (data-recording on the host, set at render time)."
+        },
+        "modelPlaying": {
+          "type": "boolean",
+          "source": "true only while model-student-ui.js playModelStudent() is speaking the model line for this host's model key (data-voice-mic-model)."
+        },
+        "playing": {
+          "type": "boolean",
+          "source": "true only while an <audio> take inside the same .recorder section is playing (play / pause / ended events)."
+        },
+        "done": {
+          "type": "trigger",
+          "source": "Fired once when the recorder's onStop runs for this key (main.js), after the re-rendered host's Rive instance is ready."
+        }
+      },
+      "purpose": "The microphone beside each recorder in the Voice Lab (thelanguagepage.com /access-practice-lab/voice/ladder, /shadow, /retell) and the Speaking Studio (/access-practice-lab/speak). Idle: slow breathing ring. Recording: rings grow and shrink with the student's own loudness. Model voice speaking: amber sound waves. Own take playing back: calm teal pulse. A take finishes: a soft green settle. It shows that the microphone hears the student; it never judges what was said.",
+      "fallback": "The existing Lab microphone icon (the `speaking` symbol in access-practice-lab/pictures/ui-icons.svg) in a .voice-mic host rendered by access-practice-lab/src/voice-mic-stage.js. It is decorative: the recorder's own words (Record / Stop button, the role=status line, the live level meter and seconds) carry the state, with or without Rive.",
+      "usedBy": [
+        "access-practice-lab/src/voice-mic-stage.js",
+        "access-practice-lab/src/components.js",
+        "access-practice-lab/src/views/speak.js",
+        "access-practice-lab/src/main.js",
+        "lp/assets/tools/readiness-kit.js"
+      ]
+    },
+    "wetland-scene": {
+      "file": "wetland-scene.riv",
+      "bytes": 6307,
+      "sha256": "14189597ba49faedd085098e405d3a20459b5304e40eb5943e46f737c4909a58",
+      "sourceHash": "08a851c6d67ffd33bd10c68d1a69d2a295dbb9b3fdb318fb149a76df0f8f0b7b",
+      "artboard": "Wetland",
+      "stateMachine": "Wetland",
+      "watermarked": false,
+      "properties": {
+        "oxygenPct": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "runSimulationModel(\"ecosystem-balance\", sliders).oxygen (future-language/action-engine.js), clamped by wetlandViewModel()"
+        },
+        "fishCount": {
+          "type": "number",
+          "range": [
+            0,
+            200
+          ],
+          "source": "runSimulationModel(...).fishPop, clamped to 200 by wetlandViewModel() (the simulator can report up to ~255; the scene saturates)"
+        },
+        "plantGrowth": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "the wetland slider value as a fraction of the mission control's own min..max (wetlandViewModel() in future-language/wetland-model.js)"
+        },
+        "waterClarity": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "oxygenPct / 100 (wetlandViewModel()): murky low-oxygen water clears as oxygen rises"
+        },
+        "stable": {
+          "type": "boolean",
+          "source": "runSimulationModel(...).stable, passed through unchanged (oxygen and fish both at or above the mission's targets)"
+        },
+        "oxygenTarget": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "missionTargets(mission).oxygen, parsed from the mission's own purpose text; 0 hides the mark"
+        },
+        "fishTarget": {
+          "type": "number",
+          "range": [
+            0,
+            200
+          ],
+          "source": "missionTargets(mission).fish, parsed from the mission's own purpose text; 0 hides the mark"
+        }
+      },
+      "purpose": "The living wetland behind the Future Language simulator Chesapeake Wetland Trophic Simulator (mission s68-wetland-ecosystem, grades 6-8). As the student moves the marsh-restoration and runoff sliders, the simulator's own runSimulationModel(\"ecosystem-balance\") computes dissolved oxygen, the fish population and whether the food web is stable; the scene shows that cascade: marsh grass grows with restored wetland, silt clears and bubbles rise as oxygen climbs, fish return, and the lamp and sun settle when the mission's own targets are met. Rive decides nothing; every value is mapped in wetland-model.js.",
+      "fallback": "The simulator's existing data-chart SVG (renderSimulationSVG() in access-practice-lab/src/future-language/illustrations.js, inside .fl-stage-visual) and the text readout under it, which state the same oxygen, fish count, target and status in words in the page's language. While the scene is mounted, the readout's text is repeated in a polite live region at most once per second.",
+      "usedBy": [
+        "access-practice-lab/src/future-language/wetland-rive.js",
+        "access-practice-lab/src/views/future-language.js"
+      ]
+    },
     "word-parts": {
       "file": "word-parts.riv",
       "bytes": 3057,
@@ -2066,84 +2269,6 @@
       "usedBy": [
         "access-practice-lab/src/vocab-academy/games/word-builder.js",
         "access-practice-lab/src/lang/word-parts-rive.js"
-      ]
-    },
-    "expedition-world": {
-      "file": "expedition-world.riv",
-      "bytes": 12481,
-      "sha256": "e578c5efb2a10261af51a34949dcf97fccf1237af7af64f9b082cf1d933841fa",
-      "sourceHash": "ab067ba90d8dc979f70f347f719f15ee9ccc205c271c1404768708f61a16fb3d",
-      "watermarked": false,
-      "artboard": "World",
-      "stateMachine": "World",
-      "properties": {
-        "theme": {
-          "type": "enum",
-          "enum": "WorldTheme",
-          "values": [
-            "ocean",
-            "mountain",
-            "factory",
-            "citadel",
-            "observatory",
-            "city"
-          ],
-          "source": "expeditionWorlds[lab.id].theme (shared/expedition-worlds.mjs), passed through by worldViewModel() in expedition-world-model.mjs"
-        },
-        "site0Restored": {
-          "type": "boolean",
-          "source": "expedition.repaired.includes(0)"
-        },
-        "site1Restored": {
-          "type": "boolean",
-          "source": "expedition.repaired.includes(1)"
-        },
-        "site2Restored": {
-          "type": "boolean",
-          "source": "expedition.repaired.includes(2)"
-        },
-        "selected": {
-          "type": "number",
-          "range": [
-            -1,
-            2
-          ],
-          "source": "the destination the student opened (selected in mountExpedition); -1 on the route map (the SVG draws the same frame, including on the site just restored)"
-        },
-        "restored": {
-          "type": "trigger",
-          "source": "fired once by refreshWorld() right after the lab's own restore handler added a site to expedition.repaired"
-        }
-      },
-      "purpose": "The world scene behind the Learning Labs expedition (Units 2-9). Three sites, one per destination, each a different silhouette (house, dome, tower). A site lights (green, lit windows, check mark) exactly when the lab's own restore logic has added it to expedition.repaired; the destination the student opened gets a white frame; the six themes (ocean, mountain, factory, citadel, observatory, city) are six scenery looks. When a restore happens the lit sites settle with one soft ring (about one second, once). Rive decides nothing: the mathematics, the test, the tolerance and the restore condition stay in expedition.mjs. There is no timer, life, score or streak.",
-      "fallback": "The existing role=\"img\" SVG from worldArt() (aria-label \"Expedition landscape: n of 3 locations restored\") stays in the page, made transparent while the canvas draws over it, and is kept current on every restore. The role=\"status\" line (\"n/3 restored\") and the destination buttons carry the same state in words. The canvas is aria-hidden. Units 1 and 10 labs never mount this asset and keep the SVG alone.",
-      "usedBy": [
-        "curriculum/learning-labs/shared/expedition.mjs"
-      ]
-    },
-    "answer-cue": {
-      "file": "answer-cue.riv",
-      "bytes": 1010,
-      "sha256": "60009e643d90ed17dd6a4f914183ac867a6043896d3ed9e6e219f1f9458dc531",
-      "sourceHash": "35312466701ee5d7308224edec152278f8f7a3e7d1bebf25b34d55c852888d83",
-      "watermarked": false,
-      "artboard": "AnswerCue",
-      "stateMachine": "AnswerCue",
-      "properties": {
-        "good": {
-          "type": "trigger",
-          "source": "game-fx-rive.js fires it when showCoachToast(kind = good) runs, which the kit calls after the page itself marked an answer correct"
-        },
-        "tip": {
-          "type": "trigger",
-          "source": "game-fx-rive.js fires it when showCoachToast(kind = tip) runs, which the kit calls after the page itself marked an answer wrong; it is a nudge to read the tip, not a verdict"
-        }
-      },
-      "purpose": "The small mark inside the shared coach toast on labs, games and practice pages (assets/game-fx.js showCoachToast). A star pops when the host reports a right answer or a streak message; a lightbulb glows when the host shows a teaching tip after a miss. It never says whether an answer is right: the page's own checker decides, and the toast text carries the meaning. It shows no score, no streak count, no ranking and no timer.",
-      "fallback": "The emoji icon the toast always renders (sparkles for a right answer, light bulb for a tip) plus the toast text and its aria-live announcement.",
-      "usedBy": [
-        "assets/game-fx.js",
-        "assets/game-fx-rive.js"
       ]
     }
   }

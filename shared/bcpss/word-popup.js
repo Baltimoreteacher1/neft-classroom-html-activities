@@ -90,9 +90,15 @@ function pictureNode({ image, emoji, alt, term }) {
   const label = alt || `Picture for ${term}`;
   const tile = el("div", { class: "wp-pic", role: "img", "aria-label": label });
   const showEmoji = () => {
-    tile.replaceChildren(
-      el("span", { class: "wp-pic__emoji", "aria-hidden": "true", text: emojiOf(emoji) || "📖" }),
-    );
+    const glyphs = emojiOf(emoji) || "📖";
+    // Several emoji share the tile: each gets smaller so the row fits on one line.
+    const count =
+      typeof Intl?.Segmenter === "function"
+        ? [...new Intl.Segmenter().segment(glyphs)].length
+        : [...glyphs].length;
+    const span = el("span", { class: "wp-pic__emoji", "aria-hidden": "true", text: glyphs });
+    if (count > 1) span.style.setProperty("--wp-emoji-n", String(count));
+    tile.replaceChildren(span);
     tile.classList.toggle("wp-pic--blank", !emojiOf(emoji));
   };
   if (image) {
@@ -259,8 +265,11 @@ const BLOCK = "p, li, td, th, dd, dt, blockquote, h1, h2, h3, h4, h5, h6, figcap
  * Turn the first whole-word occurrence of each entry's term, per paragraph-like block, into a word button.
  * entries: [{ term, def, emoji, image, alt, example }]. Returns a function that stops watching and restores the text.
  * With `observe` (default true) text added to `root` later is scanned too.
+ * `skip` (a selector) adds places that stay plain text; `accept(element)` returning false leaves that text node's parent alone
+ * (for example a quiz whose answer the popup would give away).
  */
-export function attachWordPopups(root, entries, { band, observe = true } = {}) {
+export function attachWordPopups(root, entries, { band, observe = true, skip = "", accept } = {}) {
+  const skipSel = skip ? `${SKIP}, ${skip}` : SKIP;
   const rules = (entries || [])
     .filter((e) => e?.term)
     .sort((a, b) => b.term.length - a.term.length)
@@ -303,7 +312,10 @@ export function attachWordPopups(root, entries, { band, observe = true } = {}) {
   function scan(scope) {
     const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) =>
-        n.data.trim() && n.parentElement && !n.parentElement.closest(SKIP)
+        n.data.trim() &&
+        n.parentElement &&
+        !n.parentElement.closest(skipSel) &&
+        (!accept || accept(n.parentElement))
           ? NodeFilter.FILTER_ACCEPT
           : NodeFilter.FILTER_REJECT,
     });

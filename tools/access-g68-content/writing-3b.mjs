@@ -407,7 +407,7 @@ export default [
     skill:
       "Writing a compare-and-contrast paragraph about two equation-solving methods and when to use each",
     dir: "Study the model. Plan with the organizer. Then write a paragraph that compares two methods for solving an equation.",
-    q: "Method 1 divides both sides of 3(x + 2) = 21 by 3 first. Method 2 uses the distributive property first. Write a paragraph that compares the two methods and says when you would choose each one.",
+    q: "Method 1 divides both sides of 3(x + 2) = 21 by 3 first. Method 2 uses the distributive property first. Compare the two methods in a paragraph and explain when you would choose each one.",
     focus: [
       "the solution both methods give",
       "the steps of each method",
@@ -486,7 +486,7 @@ export default [
     title: "Write a Formal Letter Requesting a Field Trip",
     skill: "Writing a three-paragraph formal business letter with a purpose, details and a request",
     dir: "Study the model. Plan with the organizer. Then write a formal letter with three paragraphs.",
-    q: "Write a formal letter to the director of a science museum. In the first paragraph, introduce yourself and your purpose. In the second, give details about the visit. In the third, make a request and say thank you.",
+    q: "Write a formal letter to the director of a science museum. In the first paragraph, introduce yourself and your purpose. In the second, give details about the visit and explain why it would help your class. In the third, make a request and say thank you.",
     focus: [
       "a greeting and closing in letter format",
       "a clear purpose in the first paragraph",
@@ -647,7 +647,7 @@ export default [
     title: "Write a Scene with Dialogue: Trouble at the Science Fair",
     skill: "Writing a narrative scene with punctuated dialogue, feelings, and a turning point",
     dir: "Study the model. Plan with the organizer. Then write a scene with dialogue.",
-    q: "Write a scene of about eight sentences. Two students at a science fair discover that their project has a problem. Use dialogue with correct punctuation, show how each character feels, and include a turning point.",
+    q: "Write a scene of about eight sentences. Two students at a science fair discover that their project has a problem. Use dialogue with correct punctuation, show how each character feels, and include a turning point that makes clear why the students' fix works.",
     focus: [
       "a setting and a problem",
       "dialogue in quotation marks with speaker tags",

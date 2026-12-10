@@ -16,10 +16,13 @@ export async function makeConferenceDocx({ title, sections }) {
     for (const line of section.lines) {
       children.push(
         new Paragraph({
-          children: [
-            new TextRun({ text: `${line.label}: `, bold: true }),
-            new TextRun({ text: line.value }),
-          ],
+          // A line with no value (a checked question) is the label alone, not "Question?: ".
+          children: line.value
+            ? [
+                new TextRun({ text: `${line.label}: `, bold: true }),
+                new TextRun({ text: line.value }),
+              ]
+            : [new TextRun({ text: `• ${line.label}` })],
           spacing: { after: 120 },
         }),
       );

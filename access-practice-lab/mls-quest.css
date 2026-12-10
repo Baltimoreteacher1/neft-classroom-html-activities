@@ -1,0 +1,605 @@
+/* Math Literacy Studio: Language Quest (/math-literacy/quest), the Language Compass and the WIDA "Four ways in" strip
+   on the studio landing and skill pages. Layout only; tokens and components come from ds.css.
+   Domain colours are the lab's ramps (--listen-fill etc.), the same ones the Rive art uses (src/mls/quest-art.js). */
+
+/* ---------------------------------------------------------------- the art hosts (Rive draws over the SVG) */
+.mlq-compass {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+}
+.mlq-art {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 360px;
+  aspect-ratio: 360 / 240;
+}
+.mlq-bridge {
+  max-inline-size: 560px;
+  aspect-ratio: 360 / 150;
+  margin-block: var(--s-3);
+}
+.mlq-art > svg,
+.mlq-art > canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.mlq-art > canvas {
+  position: absolute;
+  inset: 0;
+}
+.mlq-compass.is-small .mlq-art {
+  max-inline-size: 240px;
+}
+
+/* ---------------------------------------------------------------- quest page */
+.mlq-head h1 {
+  margin-block: var(--s-1);
+}
+.mlq-how {
+  max-inline-size: 62ch;
+  margin-block-end: 0;
+}
+.mlq-pickhead {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+@media (min-width: 760px) {
+  .mlq-pickhead {
+    grid-template-columns: 1fr 240px;
+  }
+}
+.mlq-layout {
+  display: grid;
+  gap: var(--s-4);
+  align-items: start;
+  min-inline-size: 0;
+}
+@media (min-width: 900px) {
+  .mlq-layout {
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  }
+  .mlq-map {
+    position: sticky;
+    top: var(--s-4);
+  }
+}
+.mlq-map {
+  display: grid;
+  gap: var(--s-3);
+  min-inline-size: 0;
+}
+.mlq-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.mlq-go {
+  inline-size: 100%;
+  min-block-size: 48px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--border-control, #7c8799);
+  border-radius: var(--radius-md);
+  background: var(--surface, #fff);
+  color: var(--ink, #24323f);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+}
+.mlq-go:hover {
+  background: var(--bg-subtle, #f2efe9);
+}
+.mlq-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--dom-soft);
+  color: var(--dom-ink);
+  font-weight: 700;
+}
+.mlq-go.is-listen,
+.mlq-sthead.is-listen,
+.mlq-cando .is-listen,
+.mlq-way.is-listen {
+  --dom: var(--listen-fill, #0d7a80);
+  --dom-ink: var(--listen-ink, #0a5f66);
+  --dom-soft: var(--listen-soft, #d8f0ef);
+}
+.mlq-go.is-read,
+.mlq-sthead.is-read,
+.mlq-cando .is-read,
+.mlq-way.is-read {
+  --dom: var(--read-fill, #2b5f9e);
+  --dom-ink: var(--read-ink, #1f4a7d);
+  --dom-soft: var(--read-soft, #e1ecf8);
+}
+.mlq-go.is-speak,
+.mlq-sthead.is-speak,
+.mlq-cando .is-speak,
+.mlq-way.is-speak {
+  --dom: var(--speak-fill, #c0452a);
+  --dom-ink: var(--speak-ink, #a63a1d);
+  --dom-soft: var(--speak-soft, #fce4db);
+}
+.mlq-go.is-write,
+.mlq-sthead.is-write,
+.mlq-cando .is-write,
+.mlq-way.is-write {
+  --dom: var(--write-fill, #a5670a);
+  --dom-ink: var(--write-ink, #7a5200);
+  --dom-soft: var(--write-soft, #fdf1d3);
+}
+.mlq-go.is-here {
+  border-color: var(--dom);
+  background: var(--dom-soft);
+  box-shadow: inset 0 0 0 1px var(--dom);
+}
+.mlq-go.is-done .mlq-num {
+  background: var(--dom);
+  color: #fff;
+}
+.mlq-support summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+}
+.mlq-support fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.mlq-sup {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+.mlq-sup input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.2rem;
+}
+.mlq-sup > span {
+  display: grid;
+}
+
+/* ---------------------------------------------------------------- one station */
+.mlq-station {
+  min-inline-size: 0;
+}
+.mlq-sthead {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding-block-end: var(--s-3);
+  margin-block-end: var(--s-3);
+  border-block-end: 3px solid var(--dom);
+}
+.mlq-sthead h2 {
+  margin: 0;
+}
+.mlq-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  background: var(--dom);
+  color: #fff;
+}
+.mlq-badge .ico {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+.mlq-skillline {
+  margin: var(--s-1) 0 0;
+  max-inline-size: 62ch;
+}
+.mlq-tag {
+  display: inline-block;
+  padding: 0 var(--s-2);
+  border-radius: 999px;
+  background: var(--dom-soft);
+  color: var(--dom-ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.mlq-player,
+.mlq-finish-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-block: var(--s-3);
+}
+.mlq-script,
+.mlq-simpler {
+  margin-block: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle, #f2efe9);
+}
+.mlq-script summary,
+.mlq-simpler summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+}
+.mlq-text {
+  max-inline-size: 66ch;
+  font-size: var(--fs-prompt, 1.1875rem);
+  line-height: 1.6;
+}
+.mlq-text h3 {
+  margin-block-end: var(--s-2);
+}
+.mlq-count {
+  margin-block: var(--s-4) var(--s-1);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-muted, #4a6075);
+}
+.mlq-q {
+  font-size: var(--fs-prompt, 1.1875rem);
+  font-weight: 600;
+  max-inline-size: 62ch;
+  margin-block: var(--s-1) var(--s-3);
+}
+.mlq-choices {
+  display: grid;
+  gap: var(--s-2);
+  max-inline-size: 44rem;
+}
+.mlq-choice {
+  min-block-size: 52px;
+  padding: var(--s-2) var(--s-4);
+  border: 2px solid var(--border-control, #7c8799);
+  border-radius: var(--radius-md);
+  background: var(--surface, #fff);
+  color: var(--ink, #24323f);
+  font: inherit;
+  font-size: var(--fs-prompt, 1.1875rem);
+  text-align: start;
+  cursor: pointer;
+}
+.mlq-choice:hover:not(:disabled) {
+  border-color: var(--teal, #1fa6a2);
+  background: var(--bg-subtle, #f2efe9);
+}
+.mlq-choice.is-wrong {
+  text-decoration: line-through;
+  opacity: 0.7;
+  cursor: default;
+}
+.mlq-choice.is-right {
+  border-color: #1d7a3f;
+  background: #e5f4ea;
+  opacity: 1;
+  cursor: default;
+}
+[data-mlq-fb] {
+  margin-block-start: var(--s-3);
+}
+[data-mlq-fb]:focus {
+  outline: none;
+}
+.mlq-blank {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  max-inline-size: 62ch;
+  padding: var(--s-3);
+  border-radius: var(--radius-md);
+  background: var(--speak-soft, #fce4db);
+}
+.mlq-gap {
+  display: inline-block;
+  min-inline-size: 4.5rem;
+  border-block-end: 3px solid var(--speak-fill, #c0452a);
+  color: transparent;
+}
+.mlq-talk,
+.mlq-own {
+  margin-block-start: var(--s-5);
+  padding-block-start: var(--s-4);
+  border-block-start: 1px solid var(--border, #d6d2c8);
+}
+.mlq-frames {
+  display: grid;
+  gap: var(--s-2);
+  padding-inline-start: 1.25rem;
+  font-size: var(--fs-prompt, 1.1875rem);
+}
+
+/* ---------------------------------------------------------------- write: the bridge */
+.mlq-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  min-block-size: 3.25rem;
+  align-items: center;
+  padding: var(--s-2) var(--s-3);
+  border: 2px dashed var(--border-control, #7c8799);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-prompt, 1.1875rem);
+}
+.mlq-placed {
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--write-soft, #fdf1d3);
+  border: 1px solid var(--write-fill, #a5670a);
+}
+.mlq-readout {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-muted, #4a6075);
+}
+.mlq-tiles,
+.mlq-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+}
+.mlq-tile,
+.mlq-chip {
+  min-block-size: 48px;
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--navy, #17324d);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--navy, #17324d);
+  font: inherit;
+  font-size: var(--fs-prompt, 1.1875rem);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--navy, #17324d);
+}
+.mlq-chip {
+  min-block-size: 44px;
+  font-size: var(--fs-body, 1rem);
+  border-color: var(--write-fill, #a5670a);
+  box-shadow: none;
+}
+.mlq-tile:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.mlq-own textarea {
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  font: inherit;
+  font-size: var(--fs-prompt, 1.1875rem);
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--border-control, #7c8799);
+  border-radius: var(--radius-md);
+}
+.mlq-done {
+  margin-block-start: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-md);
+  background: #e5f4ea;
+  border: 1px solid #1d7a3f;
+}
+.mlq-done-title {
+  font-weight: 700;
+  margin-block-start: 0;
+}
+
+/* ---------------------------------------------------------------- finish + picker */
+.mlq-cando {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.mlq-cando li {
+  padding: var(--s-2) var(--s-3);
+  border-inline-start: 5px solid var(--dom);
+  background: var(--dom-soft);
+  border-radius: var(--radius-sm);
+}
+.mlq-cando strong {
+  display: block;
+  color: var(--dom-ink);
+}
+.mlq-grades,
+.mlq-skills {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.mlq-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+.mlq-skill {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  text-decoration: none;
+  min-block-size: 4.5rem;
+}
+.mlq-started {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: #1d7a3f;
+}
+
+/* ---------------------------------------------------------------- studio landing + skill page: Four ways in */
+.mlq-ways {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+@media (min-width: 860px) {
+  .mlq-ways {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+.mlq-waylist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+.mlq-way a {
+  display: grid;
+  gap: var(--s-1);
+  block-size: 100%;
+  padding: var(--s-3);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--dom-soft);
+  border-block-start: 5px solid var(--dom);
+  background: var(--surface, #fff);
+  color: var(--ink, #24323f);
+  text-decoration: none;
+}
+.mlq-way a:hover,
+.mlq-way a:focus-visible {
+  border-color: var(--dom);
+  background: var(--dom-soft);
+}
+.mlq-way strong {
+  color: var(--dom-ink);
+}
+.mlq-wida {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin-block-start: var(--s-4);
+}
+.mlq-wida > div {
+  padding: var(--s-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle, #f2efe9);
+}
+.mlq-wida h3 {
+  margin-block: 0 var(--s-2);
+  font-size: var(--fs-body, 1rem);
+}
+.mlq-wida ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+.mlq-klu {
+  display: inline-block;
+  padding: 0 var(--s-2);
+  margin-inline-end: var(--s-1);
+  border-radius: 999px;
+  background: var(--navy, #17324d);
+  color: #fff;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.mlq-student-door {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+  border-inline-start: 6px solid var(--teal, #1fa6a2);
+}
+@media (min-width: 760px) {
+  .mlq-student-door {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+.mlq-student-door h2 {
+  margin-block: 0 var(--s-2);
+}
+.mlq-door-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mlq-tile:active {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- skill page: resource groups fold to one line each */
+.ml-zone-fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  min-block-size: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+.ml-zone-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.ml-zone-fold > summary::before {
+  content: "";
+  flex: none;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-inline-end: 3px solid currentColor;
+  border-block-end: 3px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+  align-self: center;
+}
+.ml-zone-fold[open] > summary::before {
+  transform: rotate(45deg);
+}
+.ml-zone-fold > summary h2 {
+  margin: 0;
+}
+.ml-zone-fold[open] > summary {
+  margin-block-end: var(--s-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-zone-fold > summary::before {
+    transition: none;
+  }
+}
+@media (min-width: 860px) {
+  .mlq-ways .mlq-waylist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* phones and small tablets: a small compass beside the station list, so the station itself starts near the top */
+@media (max-width: 899px) {
+  .mlq-map {
+    grid-template-columns: minmax(110px, 150px) minmax(0, 1fr);
+    align-items: center;
+  }
+  .mlq-map .mlq-nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+  .mlq-map .mlq-go {
+    min-block-size: 44px;
+    padding-block: var(--s-1);
+  }
+  .mlq-map .mlq-support {
+    grid-column: 1 / -1;
+  }
+}

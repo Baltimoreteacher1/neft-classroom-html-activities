@@ -249,8 +249,8 @@ export default [
     label: "Planning notes",
     models: {
       A: "Hello. This is Amir. I will be absent today.",
-      B: "Hello, Ms. Lee. This is Amir from Room 10. I will be absent tomorrow because I have a doctor visit. Please send my homework.",
-      C: "Hello, Ms. Lee. This is Amir from Room 10. I am calling to tell you that I will be absent tomorrow because I have a doctor visit in the morning. Could you please send my homework with my cousin Layla? Thank you, and have a good day.",
+      B: "Hello, Ms. Torres. This is Amir from Room 10. I will be absent tomorrow because I have a doctor visit. Please send my homework.",
+      C: "Hello, Ms. Torres. This is Amir from Room 10. I am calling to tell you that I will be absent tomorrow because I have a doctor visit in the morning. Could you please send my homework with my cousin Layla? Thank you, and have a good day.",
     },
     vocab: [
       [
@@ -505,7 +505,7 @@ export default [
     title: "The Best Healthy Habit",
     skill: "Give an opinion with reasons and an example",
     dir: "Healthy habits include sleep, fruits and vegetables, exercise, and handwashing. Choose the one that matters most. Plan your opinion and reasons. Then record.",
-    q: "Which healthy habit matters most? Give your opinion, two reasons, and one example.",
+    q: "Which healthy habit matters most? Give your opinion and explain why, with two reasons and one example.",
     focus: [
       "an opinion sentence like I believe",
       "two reasons with because",
@@ -515,7 +515,7 @@ export default [
     models: {
       A: "I think sleep matters most. Sleep helps my brain.",
       B: "I believe sleep is the most important habit. Sleep helps my brain remember, and it gives my body energy.",
-      C: "I believe sleep is the most important healthy habit because it helps both the brain and the body. When I sleep nine or ten hours, I remember my lessons better, and I have more energy at recess. For example, after a short night of sleep I feel tired and I make more mistakes. That is why sleep matters most.",
+      C: "I believe sleep is the most important healthy habit because it helps both the brain and the body. When I sleep nine or ten hours, I remember my lessons better, and I have more energy at recess. For example, after a short night of sleep I feel tired and I make more mistakes. Exercise matters too, but when I do not sleep enough, I am too tired to run and play. That is why sleep matters most.",
     },
     vocab: [
       ["habit", "something you do again and again", "hábito: algo que haces una y otra vez"],
@@ -539,7 +539,7 @@ export default [
     title: "Explain the Plant Data",
     skill: "Describe a data table and draw a conclusion",
     dir: "Study the table about three bean plants. Plan what the table shows and what you can conclude. Then record your explanation.",
-    q: "What does the table show about light and how tall the bean plants grew?",
+    q: "What does the table show about light and how tall the bean plants grew? Explain why the numbers support your conclusion.",
     table: {
       caption: "Bean plant height after three weeks",
       headers: ["Plant", "Light it received", "Height (cm)"],
@@ -553,12 +553,13 @@ export default [
       "the height of the tallest and the shortest plant with units",
       "a comparison with more light and less light",
       "a conclusion that connects light and growth",
+      "a reason that uses the pattern in the numbers",
     ],
     label: "Planning notes",
     models: {
       A: "Plant 1 got full sun and grew 12 centimeters. Plant 3 got no light and grew 2 centimeters.",
       B: "Plant 1 got full sun and grew 12 centimeters, the most. Plant 3 got no light and grew only 2 centimeters. The plant with more light grew taller.",
-      C: "The table shows that the amount of light changed how tall the plants grew. Plant 1 had full sun and grew 12 centimeters, Plant 2 had some shade and grew 7 centimeters, and Plant 3 had no light and grew only 2 centimeters. The plants with more light grew taller, so I can conclude that bean plants need light to grow well.",
+      C: "The table shows that the amount of light changed how tall the plants grew. Plant 1 had full sun and grew 12 centimeters, Plant 2 had some shade and grew 7 centimeters, and Plant 3 had no light and grew only 2 centimeters. The plants with more light grew taller, so I can conclude that bean plants need light to grow well. The numbers support this because the height goes down every time the light goes down, from 12 to 7 to 2 centimeters.",
     },
     vocab: [
       [

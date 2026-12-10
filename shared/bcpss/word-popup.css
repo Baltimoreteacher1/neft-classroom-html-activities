@@ -65,11 +65,13 @@
   min-height: 240px;
 }
 .wp-pic__emoji {
-  font-size: clamp(4.5rem, 22vw, 6.5rem);
+  /* --wp-emoji-n: how many emoji share the tile (set by word-popup.js); one emoji keeps the full size. */
+  font-size: min(clamp(4.5rem, 22vw, 6.5rem), calc(190px / var(--wp-emoji-n, 1)));
   line-height: 1;
+  white-space: nowrap;
 }
 .wp-dialog--large .wp-pic__emoji {
-  font-size: 9rem;
+  font-size: min(9rem, calc(330px / var(--wp-emoji-n, 1)));
 }
 .wp-pic--blank .wp-pic__emoji {
   opacity: 0.45;
@@ -175,5 +177,10 @@
 @media print {
   .wp-overlay {
     display: none;
+  }
+  /* A printed page shows the word as plain text, not as a control. */
+  .wp-word--inline {
+    border-bottom: 0;
+    padding: 0;
   }
 }

@@ -17,11 +17,11 @@ export default [
       "On Saturday, Sam got a red bike for his birthday. He put on his helmet and rolled it out of the garage.",
       "Sam rode to the park at the end of his street. His sister Lila ran beside him. They stopped to drink water by the big oak tree.",
     ],
-    opts: ["To the park|🌳", "To school|🏫", "To the store|🏪", "To the library|📚"],
+    opts: ["To the park|🌳", "To the garage|🏠", "To school|🏫", "To Lila's house|🏡"],
     why: [
+      "The bike starts in the garage. Sam rolls it out of the garage and rides somewhere else.",
       "It is Saturday, and school is not in the story. Find where Sam rode.",
-      'The story never names a store. Reread the sentence that starts "Sam rode".',
-      "A library is not in the story. Look for the place at the end of his street.",
+      'Lila is his sister, and she runs beside him. The story does not name her house. Reread the sentence that starts "Sam rode".',
     ],
     vocab: [
       [
@@ -52,10 +52,11 @@ export default [
     title: "Class Weather Table",
     skill: "Reading a table to answer a question",
     dir: "Read the sentences and look at the table. Then choose the best answer.",
-    q: "On which day was it rainy?",
+    q: "On which day did Room 14 have indoor recess?",
     passageTitle: "Our Weather Week",
     passage: [
-      "Room 14 wrote down the weather every day. They used a table to keep the facts in order.",
+      "Room 14 wrote down the weather every day for one week. They used a table to keep the facts in order.",
+      "On the rainy day, the class had indoor recess in the gym. On the warmest day, they ate lunch outside.",
     ],
     table: {
       caption: "Weather in Room 14",
@@ -69,9 +70,9 @@ export default [
     },
     opts: ["Tuesday|🌧️", "Monday|☀️", "Wednesday|☁️", "Thursday|🌞"],
     why: [
-      'Monday\'s row says a different kind of weather. Find the row that says "Rainy".',
-      "Check Wednesday's row in the Weather column. Is that the rainy day?",
-      "Look at Thursday's row. What weather word is next to it?",
+      'Monday was sunny. The text says indoor recess was on the rainy day. Find the row that says "Rainy".',
+      "Wednesday was cloudy, not rainy. Indoor recess was on the rainy day.",
+      "Thursday was the warmest day, when the class ate lunch outside. Find the rainy day instead.",
     ],
     vocab: [
       [
@@ -87,8 +88,9 @@ export default [
       "the row with the word Rainy",
       "the day at the start of the row",
     ],
-    correct: "Right! You read across the row that says Rainy, and the day is Tuesday.",
-    hint: "Find the word Rainy in the Weather column. Then slide your finger left to the Day.",
+    correct:
+      "Right! The text says indoor recess was on the rainy day, and the row that says Rainy is Tuesday.",
+    hint: "The text says indoor recess was on the rainy day. Find Rainy in the Weather column, then slide your finger left to the Day.",
     wida: ["Inform: locate information in a table", "Notice table headings"],
   },
   {
@@ -227,10 +229,11 @@ export default [
     title: "Reading Time Chart",
     skill: "Using a bar chart to compare quantities",
     dir: "Read the paragraph and study the chart. Then choose the best answer.",
-    q: "Which statement is true about the number of books read?",
+    q: "Which statement is supported by the paragraph and the chart?",
     passageTitle: "The Reading Challenge",
     passage: [
-      "Four fifth-grade tables joined a reading challenge. At the end of the month, each table counted how many books its members read. The bar chart shows the totals.",
+      "Four fifth-grade tables in Ms. Okoro's room joined a reading challenge in March. The class goal was for each table to read at least 20 books by the end of the month. Every book had to be at least fifty pages long, and each reader wrote one sentence about the book on a card.",
+      "At the end of the month, each table counted its cards. A table that reached the goal earned a picnic lunch in the courtyard. The bar chart shows the totals. Ms. Okoro reminded the class that a table with fewer readers could still reach the goal if each person read a little more.",
     ],
     chart: {
       kind: "bar",
@@ -244,15 +247,15 @@ export default [
       ],
     },
     opts: [
-      "Table 2 read the most books.|📊",
-      "Table 3 read more than Table 1.|📉",
-      "Table 4 read the most books.|📈",
-      "Tables 1 and 4 read the same number.|🟰",
+      "Tables 2 and 4 both met the class goal.|📊",
+      "Table 3 read more books than Table 1 did.|📉",
+      "Table 4 read the most books of all four.|📈",
+      "Table 1 missed the goal by eight books.|🟰",
     ],
     why: [
-      "Compare the bars for Table 3 and Table 1. Which is taller?",
-      "Table 4 read a lot, but its bar is not the tallest. Check every bar.",
-      "Read the numbers for Tables 1 and 4. Are they the same?",
+      "Table 3's bar is at 12 and Table 1's bar is at 18. Table 1 read more.",
+      "Table 4 read 22 books, but Table 2's bar is taller, at 25. Check every bar.",
+      "The goal is 20 books. Table 1 read 18, so it missed by two books, not eight.",
     ],
     vocab: [
       ["challenge", "a goal that is hard but fun to try", "reto: meta difícil pero divertida"],
@@ -268,9 +271,14 @@ export default [
       ],
     ],
     frames: ["___ read the most books.", "___ read fewer books than ___."],
-    focus: ["the tallest bar", "the numbers on each bar", "words like most and fewer"],
-    correct: "Yes! The tallest bar is Table 2, with 25 books.",
-    hint: "Find the tallest bar and read the number and label that go with it.",
+    focus: [
+      "the class goal in the paragraph",
+      "the numbers on each bar",
+      "words like most and fewer",
+    ],
+    correct:
+      "Yes! The paragraph says the goal was 20 books. Table 2 read 25 and Table 4 read 22, so both reached it.",
+    hint: "Find the goal in the paragraph first. Then check which bars reach 20 or more.",
     wida: ["Inform: interpret a bar chart", "Notice comparing words"],
   },
   {
@@ -392,18 +400,20 @@ export default [
     q: "In this paragraph, what does the word scarce mean?",
     passageTitle: "Water in the Desert",
     passage: [
-      "In the desert, water is scarce. It rains only a few times each year, and rivers can be dry for months. Animals that live there, such as camels, have learned to survive with very little water.",
+      "In the desert, water is scarce. It rains only a few times each year, and rivers can be dry for months. When rain does fall, the hot sun dries the puddles quickly.",
+      "Animals that live there have learned to survive with very little water. A camel can go many days without a drink because its body saves water. Some desert plants, like cactuses, store water inside their thick stems so they can use it later.",
+      "People who cross the desert must carry their own water, because they may not find a stream or a well for many miles.",
     ],
     opts: [
-      "Hard to find because there is very little|🏜️",
-      "Easy to find in many places|💧",
-      "Cold and frozen solid|🧊",
-      "Loud and fast-moving|🌊",
+      "Hard to find because there is little|🏜️",
+      "Easy to find in deep rivers and lakes|💧",
+      "Too hot for animals to drink safely|🌡️",
+      "Hidden under the sand where camels dig|🐪",
     ],
     why: [
-      "That is the opposite. The rivers are dry for months and rain is rare.",
-      "The paragraph is about a hot desert, not ice. Look at the clues about rain.",
-      "Nothing in the paragraph is loud. Look for clues like very little water.",
+      'That is the opposite. The text says rivers "can be dry for months" and rain falls "only a few times each year."',
+      'The sun is hot, but scarce tells how much water there is, not how warm it is. Look at "very little water."',
+      'The text never says water is under the sand. People "may not find a stream or a well for many miles," so there is little water anywhere.',
     ],
     vocab: [
       [
@@ -431,18 +441,20 @@ export default [
     q: "Which details does the passage give about sprouting?",
     passageTitle: "Sprouting Seeds",
     passage: [
-      "A seed holds a tiny plant. Before it can sprout, the seed needs water to soften its hard coat. It also needs warmth, because cold soil slows the seed down. Most seeds do not need light until the sprout is above the soil.",
+      "A seed holds a tiny plant and a small supply of food. Before it can sprout, the seed needs water to soften its hard coat. The water makes the seed swell until the coat splits open.",
+      "A seed also needs warmth, because cold soil slows the seed down. That is why many farmers wait for spring to plant their crops.",
+      "Most seeds do not need light to sprout. They can begin to grow deep in dark soil, using the food stored inside them. Light becomes important later, once the sprout pushes above the soil and its first leaves open. Then the leaves use sunlight to make new food.",
     ],
     opts: [
-      "Water softens the seed coat.|💧",
-      "Warmth helps the seed grow.|🌡️",
-      "Light is not needed until the sprout is above the soil.|🌱",
-      "Cold soil makes the seed grow faster.|❄️",
-      "Seeds need to stay dry.|🏜️",
+      "Water makes the hard seed coat softer.|💧",
+      "Warm soil helps a seed sprout sooner.|🌡️",
+      "A seed can start growing in dark soil.|🌱",
+      "Cold soil makes a seed sprout faster.|❄️",
+      "A seed must stay dry until it sprouts.|🏜️",
     ],
     why: [
-      "The passage says cold soil slows the seed down. That is the opposite.",
-      "The passage says a seed needs water to soften its coat, so it does not stay dry.",
+      'The passage says "cold soil slows the seed down." That is the opposite of faster.',
+      'The passage says a seed "needs water to soften its hard coat," so it cannot stay dry.',
     ],
     ans: 3,
     vocab: [
@@ -469,6 +481,7 @@ export default [
     passage: [
       "Some bridges do not stay still. A drawbridge lifts its middle section so tall ships can pass underneath. When the ship has gone by, the section lowers, and cars can cross again.",
       "Engineers use heavy weights called counterweights to make the lifting easier. A counterweight hangs on the other side of the lifting arm, so a small motor can lift a very heavy road. Without it, the motor would need to be much larger.",
+      "In a busy harbor, a drawbridge may open many times a day. A bridge operator watches for boats from a small tower. When a tall ship comes near, the operator rings a bell, lowers gates to stop the cars, and then raises the road. Drivers usually wait only a few minutes.",
       "Drawbridges solve a problem: people need to cross the water, and boats need to travel through it. By moving, one bridge can serve both.",
     ],
     opts: [
@@ -478,9 +491,9 @@ export default [
       "Tall ships are the most important travelers, so bridges must always stay up.|🚢",
     ],
     why: [
-      "That is a true detail about counterweights, not the idea of the whole passage.",
-      "The passage says weights help the motor. Engineers use both.",
-      "The passage says cars cross too. It never ranks one traveler as most important.",
+      "That is a true detail from paragraph 2, but it explains only one part of how the bridge works, not the whole passage.",
+      'Paragraph 2 says a counterweight lets "a small motor" lift the road. Engineers use the weights and the motor together.',
+      "The last paragraph says people need to cross and boats need to travel. The road comes back down, so the bridge does not always stay up.",
     ],
     vocab: [
       [
@@ -519,7 +532,9 @@ export default [
     q: "Which conclusion is supported by the table?",
     passageTitle: "Saving Energy at School",
     passage: [
-      "Two classrooms tested ways to save energy for four weeks. Room 8 turned off the lights during the lunch hour, and Room 9 turned off the lights and the computers. The students recorded how many energy units each room used.",
+      "Two fifth-grade classrooms at Brook Hill School tested ways to save energy for four weeks. The rooms were the same size, had the same number of lights and computers, and kept the same schedule every day.",
+      "Room 8 turned off the lights during the lunch hour. Room 9 turned off the lights during the lunch hour too, and it also shut down its eight classroom computers. A meter on the wall of each room counted the energy the room used. Each Friday, two students read the meter and wrote the number of energy units in a shared table.",
+      "Before the test began, a student in Room 8 predicted that lights use much more energy than computers, so the two rooms would save about the same amount. At the end of the four weeks, both classes studied the table together to find out whether the prediction was right.",
     ],
     table: {
       caption: "Energy Used Each Week (units)",
@@ -532,15 +547,15 @@ export default [
       ],
     },
     opts: [
-      "Turning off lights and computers saved more energy than turning off lights alone.|⚡",
-      "Turning off lights alone saved more energy than turning off both.|💡",
-      "Room 8 used less energy in every week.|🔌",
-      "Both rooms used exactly the same energy.|🟰",
+      "Shutting down the computers too saved more energy than lights alone.|⚡",
+      "The Room 8 prediction was right, so both rooms saved about the same.|💡",
+      "Room 8 used less energy because its lights were off during lunch.|🔌",
+      "Room 9 saved energy in Week 1 but not in the weeks after that.|🟰",
     ],
     why: [
-      "Check which room used fewer units. That room turned off more things.",
-      "Compare the two columns each week. Room 8's numbers are higher.",
-      "The numbers in each row are different. Read across each week.",
+      "The prediction said the rooms would save about the same, but Room 9 used 6 to 8 fewer units than Room 8 in every week.",
+      "Both rooms turned off the lights at lunch. Room 8's numbers (49 to 52) are higher than Room 9's every week.",
+      "Room 9's numbers stay lower than Room 8's every week, and they keep dropping, from 46 to 42.",
     ],
     vocab: [
       [
@@ -566,7 +581,7 @@ export default [
       "a conclusion that all the weeks support",
     ],
     correct:
-      "Yes! Room 9 did more and used fewer units in every week, so the table supports that conclusion.",
+      "Yes! The rooms were the same except that Room 9 also shut down its computers, and Room 9 used fewer units in every week. The prediction was wrong.",
     hint: "Compare the two columns week by week. Which room has the smaller number each time?",
     wida: ["Argue: draw a conclusion from data", "Language for Science"],
   },

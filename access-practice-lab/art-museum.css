@@ -2347,3 +2347,74 @@
   outline: 3px solid var(--am-teal);
   outline-offset: 2px;
 }
+
+/* Holo Tour door in the lobby and the room's link to it (the tour itself: art-museum-holo.css). */
+.am-holo-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1.1rem;
+  border-radius: 1.1rem;
+  background: radial-gradient(120% 160% at 90% 0%, #1d3a5f 0%, #0b1424 65%);
+  color: #e9f4ff;
+  text-decoration: none;
+  border: 1px solid #27466b;
+  box-shadow: 0 0 0 1px rgb(95 227 240 / 0.18) inset, 0 12px 28px rgb(11 20 36 / 0.22);
+  min-height: 44px;
+}
+.am-holo-feature:hover,
+.am-holo-feature:focus-visible {
+  box-shadow: 0 0 0 3px #5fe3f0, 0 12px 28px rgb(11 20 36 / 0.22);
+}
+.am-holo-feature-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+  outline: 1px solid rgb(95 227 240 / 0.5);
+  outline-offset: 2px;
+}
+.am-holo-feature-copy {
+  display: grid;
+  gap: 0.2rem;
+}
+.am-holo-feature-copy small {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5fe3f0;
+}
+.am-holo-feature-copy strong {
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  line-height: 1.25;
+}
+.am-holo-feature-copy span {
+  color: #c9dcef;
+}
+.am-holo-feature-go {
+  font-size: 1.6rem;
+  color: #5fe3f0;
+}
+@media (max-width: 560px) {
+  .am-holo-feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .am-holo-feature-art {
+    max-width: 12rem;
+  }
+  .am-holo-feature-go {
+    display: none;
+  }
+}
+.am-holo-link {
+  margin: -0.75rem 0 0;
+  font-weight: 700;
+}
+.am-holo-link a {
+  color: #0e5e66;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}

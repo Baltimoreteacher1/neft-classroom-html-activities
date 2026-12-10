@@ -22,6 +22,7 @@ import {
   WidthType,
 } from "docx";
 import JSZip from "jszip";
+import { NOT_SURE, PLACEMENTS, SCORE_COPY as SC, SCORE_SUBJECTS } from "./scores.mjs";
 
 const NAVY = "17324D";
 const TEAL = "0B6E6A";
@@ -327,6 +328,37 @@ export async function renderConferenceDocx(m, png) {
       field("My #1 goal or question today", "Mi meta o pregunta #1 hoy", 2),
     ),
   );
+
+  // ---- Scores and grades: i-Ready placements, class grade, what they mean, questions to ask
+  const tick = (o) => [
+    par([run("☐  ", { bold: true, color: TEAL, size: 24 }), run(o.en, { size: 21 })], {
+      spacing: { before: 30, after: 0 },
+      indent: { left: 340, hanging: 340 },
+    }),
+    par(run(o.es, { size: 17, color: MUTED }), { spacing: { after: 30 }, indent: { left: 340 } }),
+  ];
+  const oneUp = (c) => table([new TableRow({ children: [c] })], [CONTENT]);
+  body.push(h1(SC.title));
+  body.push(hint(SC.hint));
+  for (const sub of SCORE_SUBJECTS) {
+    body.push(h2(sub.en, sub.es));
+    body.push(...[...PLACEMENTS, NOT_SURE].flatMap(tick));
+    body.push(oneUp(field("Score (optional)", "Puntaje (opcional)", 1, CONTENT)));
+  }
+  body.push(oneUp(field(SC.classGrade.en, SC.classGrade.es, 2, CONTENT)));
+  body.push(h2(SC.meaningTitle.en, SC.meaningTitle.es));
+  for (const pl of PLACEMENTS) {
+    body.push(
+      par([run(`${pl.en}: `, { bold: true }), run(pl.mean.en)], {
+        spacing: { before: 40, after: 0 },
+      }),
+      par(run(`${pl.es}: ${pl.mean.es}`, { size: 17, color: MUTED }), { spacing: { after: 40 } }),
+    );
+  }
+  for (const f of SC.facts) body.push(...bi(f, { size: 20 }));
+  body.push(h2(SC.questionsTitle.en, SC.questionsTitle.es));
+  body.push(...SC.questions.flatMap(tick));
+  body.push(oneUp(field(SC.teacherSaid.en, SC.teacherSaid.es, 2, CONTENT)));
 
   // ---- Page 2: Ask the teacher
   body.push(h1({ en: "Ask the teacher", es: "Pregunte al maestro" }));

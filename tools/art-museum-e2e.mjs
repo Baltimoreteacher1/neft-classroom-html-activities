@@ -11,6 +11,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
+import { holoArtworks } from "../access-practice-lab/src/art-museum/holo-model.js";
 import { REPO_ROOT } from "./lib/access-lab-content.mjs";
 
 let chromium;
@@ -313,6 +314,8 @@ try {
     { band: "K", tier: 3, id: "hunt" },
     { band: "6-8", tier: 1, id: "exhibit" },
     { band: "3-5", tier: 2, id: "chat" },
+    { band: "K", tier: 3, id: "holo" },
+    { band: "6-8", tier: 1, id: "holo" },
   ];
   for (const c of LAB_CASES) {
     const label = `Lab ${c.id} · ${c.band} · Tier ${c.tier}`;
@@ -605,6 +608,70 @@ try {
         `${label}: finishing the chat is saved`,
       );
       await common(page, label);
+    }
+    if (c.id === "holo") {
+      // Holo Tour: Listen → Read → Speak → Write on one artwork, one station on screen at a time, then a card.
+      await go(`?grades=${c.band}`);
+      check((await n(".am-holo-feature")) === 1, `${label}: lobby offers the Holo Tour`);
+      await go(`/holo?grades=${c.band}`);
+      check((await n(".holo-vault > li")) === 4, `${label}: vault lists the band's four artworks`);
+      await common(page, `${label} hub`);
+      await go(`/holo?grades=${c.band}&task=1`);
+      check(
+        (await n(".holo-station")) === 1 && (await n("[data-holo-pick='listen']")) === 3,
+        `${label}: only the Listen station is open, with three words`,
+      );
+      const pickRight = async (kind) => {
+        for (const key of await page.evaluate(
+          (k) =>
+            [...document.querySelectorAll(`[data-holo-pick="${k}"]`)].map((b) => b.dataset.key),
+          kind,
+        )) {
+          await page.locator(`[data-holo-pick="${kind}"][data-key="${key}"]`).click();
+          await page.waitForTimeout(250);
+          if ((await n(`[data-holo-pick="${kind}"]`)) === 0) return;
+          check(
+            (await n(`[data-holo-pick="${kind}"][aria-disabled="true"]`)) >= 1,
+            `${label}: a wrong ${kind} pick is crossed out, not revealed`,
+          );
+        }
+      };
+      await pickRight("listen");
+      check(
+        (await n(".holo-ping")) === 1,
+        `${label}: the word the guide said lights up on the art`,
+      );
+      await common(page, `${label} read`);
+      await pickRight("read");
+      check(
+        (await n("[data-holo-partner]")) === 1 && (await n("[data-rec-start]")) >= 1,
+        `${label}: Speak offers the recorder and a partner option`,
+      );
+      await page.locator("[data-holo-partner]").click();
+      await page.waitForTimeout(250);
+      await common(page, `${label} write`);
+      await page.locator("[data-holo-label]").fill("Nice.");
+      await page.locator("[data-holo-check]").click();
+      check((await n(".holo-card")) === 0, `${label}: a thin label does not mint a card`);
+      const word = holoArtworks(c.band)[0].vocab[0].en;
+      await page
+        .locator("[data-holo-label]")
+        .fill(
+          `In this artwork I can see the ${word} clearly, and the colors and shapes make the whole picture feel strong and full of life for every visitor.`,
+        );
+      await page.locator("[data-holo-check]").click();
+      await page.waitForSelector(".holo-card", { timeout: 5000 }).catch(() => {});
+      const saved = Object.values((await stored()).lab?.holo || {})[0] || {};
+      check(
+        (await n(".holo-card")) === 1 && saved.listen && saved.read && saved.speak && saved.write,
+        `${label}: all four stations saved and the holo card minted`,
+      );
+      const domains = Object.values((await stored()).lab?.domains || {})[0] || [];
+      check(
+        domains.length === 4,
+        `${label}: the gallery's language strip lights all four domains (${domains.join(",")})`,
+      );
+      await common(page, `${label} card`);
     }
     if (c.id === "journal") {
       await go(`/journal?grades=${c.band}`);

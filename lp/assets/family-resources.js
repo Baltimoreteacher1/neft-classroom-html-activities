@@ -1,6 +1,6 @@
 // Interactive controls for the Family Resources Hub and the Family–Teacher Conference Kit.
 // Everything stays strictly on-device (localStorage via store). Zero network calls, zero native dialogs.
-import { clearNotes, initConferenceNotes, meetingLines, refresh as refreshNotes, summaryText } from "./conference-notes.js";
+import { clearNotes, initConferenceNotes, meetingLines, refresh as refreshNotes, scoreLines, summaryText } from "./conference-notes.js";
 import { $, $$, store, toast, tr, uiLang } from "./lib.js";
 
 const GRADE_META = {
@@ -321,6 +321,10 @@ if (root) {
     for (const cb of $$("[data-fr-bring]", root)) {
       cb.checked = bringSet.has(cb.dataset.frBring);
     }
+    const scoreSet = new Set(draft.scoreQs || []);
+    for (const cb of $$("[data-fr-score-q]", root)) {
+      cb.checked = scoreSet.has(cb.dataset.frScoreQ);
+    }
     updateCheckedState();
     for (const card of $$("[data-fr-subject].has-checked", root)) setSubjectOpen(card, true);
   }
@@ -370,6 +374,8 @@ if (root) {
       const value = field.value.trim();
       if (!value) continue;
       const key = field.dataset.frField;
+      // Scores and grades get their own section (scoreLines), in the reading language.
+      if (key.startsWith("iready") || key === "classGrade" || key === "scoreNotes") continue;
       if ((key.startsWith("note-") || key.startsWith("child-")) && !key.startsWith(`note-${grade}-`) && !key.startsWith(`child-${grade}-`)) continue;
       const subject = field.closest(".fr-subj-card");
       const fieldLabel = subject
@@ -415,12 +421,13 @@ if (root) {
 
     const gradeLabel = (GRADE_META[grade] || GRADE_META["k-1"]).short;
     const sectionTitles = root.dataset.frView === "es"
-      ? ["Datos de la conferencia y notas familiares", "Preguntas para el maestro", "Conversar con mi hijo(a)", "Notas de la reunión", "Nuestro plan"]
-      : ["Conference details and family notes", "Questions for the teacher", "Talk with my child", "Notes from the meeting", "Our plan"];
+      ? ["Datos de la conferencia y notas familiares", "Preguntas para el maestro", "Conversar con mi hijo(a)", "Notas de la reunión", "Nuestro plan", "Puntajes y calificaciones"]
+      : ["Conference details and family notes", "Questions for the teacher", "Talk with my child", "Notes from the meeting", "Our plan", "Scores and grades"];
     return {
       title: root.dataset.frView === "es" ? `Kit para la conferencia — ${gradeLabel}` : `Family–Teacher Conference Kit — ${gradeLabel}`,
       sections: [
         { title: sectionTitles[0], lines: details },
+        { title: sectionTitles[5], lines: scoreLines() },
         { title: sectionTitles[1], lines: questions },
         { title: sectionTitles[2], lines: talk },
         { title: sectionTitles[3], lines: meetingLines() },
@@ -618,6 +625,13 @@ if (root) {
     const fRb = e.target.closest("[data-fr-feeling]");
     if (fRb) {
       draft.feelings[fRb.dataset.frFeeling] = fRb.value;
+      saveDraft();
+      updateSaveStatus();
+      return;
+    }
+    const scCb = e.target.closest("[data-fr-score-q]");
+    if (scCb) {
+      draft.scoreQs = $$("[data-fr-score-q]:checked", root).map((c) => c.dataset.frScoreQ);
       saveDraft();
       updateSaveStatus();
       return;

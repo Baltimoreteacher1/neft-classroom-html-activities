@@ -117,6 +117,31 @@
             <li><b>Check it.</b> Read what the AI wrote. Fix mistakes before students see it.</li>
             <li><b>You decide.</b> Follow City Schools rules. You choose what reaches students.</li>
           </ol>
+          <div class="pdx-card pdx-use">
+            <h2>When to use AI</h2>
+            <p>One rule: <b>AI drafts. You decide.</b></p>
+            <div class="pdx-two">
+              <div>
+                <h3>Good jobs for AI</h3>
+                <ul class="pdx-ticks">
+                  <li>A first draft of a lesson or letter</li>
+                  <li>Sorting or grouping ideas</li>
+                  <li>Rewording for easier reading</li>
+                  <li>Questions to practice a skill</li>
+                </ul>
+              </div>
+              <div>
+                <h3>Keep for yourself</h3>
+                <ul class="pdx-ticks pdx-ticks-no">
+                  <li>Grades and report card comments</li>
+                  <li>Anything with a student's name</li>
+                  <li>Decisions about a child</li>
+                  <li>Facts you have not checked</li>
+                </ul>
+              </div>
+            </div>
+            <p class="pdx-hint">Not sure it is allowed? Read the <a href="https://www.baltimorecityschools.org/page/ai-guidance" target="_blank" rel="noopener">City Schools AI guidance ↗</a>. When in doubt, leave it out.</p>
+          </div>
           <div class="pdx-card">
             <h2>Safe to paste, or stop?</h2>
             <p>Decide for each one. <span class="pdx-score" data-safe-score>0 of 3 done</span></p>
@@ -316,6 +341,17 @@
               From the City Schools Instructional Framework Rubric. Level 4 means students do the
               work. Three are picked for you. Keep them or swap, up to three.
             </p>
+            <details class="pdx-more pdx-eg" open>
+              <summary>See a finished example first</summary>
+              <p>A short lesson on equal ratios. Each tag shows where <b>students</b> do a TEACH move.</p>
+              <ol class="pdx-eg-list">
+                <li>Warm-up: 2 packs of stickers cost $3. How much do 6 packs cost?</li>
+                <li>Students pick a table, a drawing, or multiplying to solve it. <mark class="pdx-tag">T2 · students choose</mark></li>
+                <li>Students tell a partner how they know the answer is right. <mark class="pdx-tag">T3 · students explain</mark></li>
+                <li>Students trade papers, find one mistake, and fix their own work. <mark class="pdx-tag">T4 · students fix</mark></li>
+              </ol>
+              <p class="pdx-eg-no"><b>Watch for this:</b> "The teacher shows a table and students copy it." The teacher is doing T2, not the students. Ask Gemini to rewrite it.</p>
+            </details>
             <div class="pdx-teach" data-teach-picker></div>
             <p class="pdx-hint" data-teach-hint></p>
           </div>
@@ -346,8 +382,28 @@
             </div>
           </div>
 
+          <div class="pdx-card pdx-sub" data-sub="change">
+            <h2><span class="pdx-n">5</span> Ask for one change</h2>
+            <p>Gemini's first answer is a <b>draft</b>. Do not start over. Ask for one change, in plain words. Try one:</p>
+            <div class="pdx-row">
+              <button type="button" class="pdx-btn pdx-btn-soft" data-copy="Make it shorter.">Shorter</button>
+              <button type="button" class="pdx-btn pdx-btn-soft" data-copy="Add an example with real numbers.">Add an example</button>
+              <button type="button" class="pdx-btn pdx-btn-soft" data-copy="Add one harder question for students who finish early.">Harder question</button>
+            </div>
+            <div class="pdx-two">
+              <div>
+                <label class="pdx-label" for="s1-wrong">What did Gemini get wrong or leave out?</label>
+                <textarea id="s1-wrong" class="pdx-input" data-save="wrong" rows="2" placeholder="Example: it gave the answer away in step 1"></textarea>
+              </div>
+              <div>
+                <label class="pdx-label" for="s1-fix">What did you ask it to change?</label>
+                <textarea id="s1-fix" class="pdx-input" data-save="fix" rows="2" placeholder="Example: made the warm-up shorter"></textarea>
+              </div>
+            </div>
+          </div>
+
           <div class="pdx-card pdx-sub" data-sub="save">
-            <h2><span class="pdx-n">5</span> Save it</h2>
+            <h2><span class="pdx-n">6</span> Save it</h2>
             <ol class="pdx-do pdx-do-tight">
               <li>
                 <label
@@ -362,6 +418,21 @@
               <b>Done when</b> your lesson, with its TEACH labels, is in Google Docs.
             </p>
           </div>
+          <details class="pdx-more pdx-ladder">
+            <summary>Stuck? Three steps, in order</summary>
+            <ol>
+              <li><b>Try this.</b> Does the teacher do every step? Paste: "Rewrite it so students do each TEACH step."</li>
+              <li><b>Ask a neighbor.</b> Thirty seconds. They may have just solved it.</li>
+              <li><b>Use an example.</b> Copy the sample below, so you are not left behind. Your own is better, and you can swap it in later.</li>
+            </ol>
+            <p class="pdx-sample-h"><b>Sample lesson.</b> A sample for a different class. Your page only counts what you tick.</p>
+            <pre class="pdx-sample" id="sample-s1-lesson" tabindex="0">Equal ratios (15 minutes)
+Goal: Students find equal ratios with a table or a drawing.
+1. Warm-up (3 min). 2 packs of stickers cost $3. How much do 6 packs cost? Students choose a table, a drawing, or multiplying. (T2)
+2. Try it (7 min). Pairs solve three problems. Each pair tells another pair how they know their answer is right. (T3)
+3. Fix it (5 min). Pairs trade papers, find one mistake, and fix their own work. (T4)</pre>
+            <button type="button" class="pdx-btn pdx-btn-soft" data-copy-el="#sample-s1-lesson">Copy the sample</button>
+          </details>
         </section>
 
         <!-- 6 · TASK 2 EXIT TICKET -->
@@ -430,6 +501,25 @@
               </div>
             </div>
           </div>
+          <details class="pdx-more pdx-ladder">
+            <summary>Stuck? Three steps, in order</summary>
+            <ol>
+              <li><b>Try this.</b> Wrong answer in the key? Paste: "Check question 1 again." Then solve it yourself.</li>
+              <li><b>Ask a neighbor.</b> Thirty seconds. They may have just solved it.</li>
+              <li><b>Use an example.</b> Copy the sample below, so you are not left behind. Your own is better, and you can swap it in later.</li>
+            </ol>
+            <p class="pdx-sample-h"><b>Sample exit ticket.</b> A sample for a different class. Your page only counts what you tick.</p>
+            <pre class="pdx-sample" id="sample-s1-ticket" tabindex="0">Exit ticket: Equal ratios
+1. 3 pens cost $6. How much do 9 pens cost?
+2. A recipe uses 2 cups of flour for every 3 cups of milk. How much milk goes with 6 cups of flour?
+3. Are 4:6 and 10:15 equal ratios? Explain how you know.
+
+Answer key
+1. $18. 9 is 3 times 3, so $6 times 3 is $18.
+2. 9 cups. 6 is 3 times 2, so 3 cups times 3 is 9 cups.
+3. Yes. Both are equal to 2:3.</pre>
+            <button type="button" class="pdx-btn pdx-btn-soft" data-copy-el="#sample-s1-ticket">Copy the sample</button>
+          </details>
         </section>
 
         <!-- 7 · TASK 3 EASIER VERSION -->
@@ -510,6 +600,25 @@
               </button>
             </div>
           </div>
+          <details class="pdx-more pdx-ladder">
+            <summary>Stuck? Three steps, in order</summary>
+            <ol>
+              <li><b>Try this.</b> Still too hard to read? Paste: "Make the sentences shorter."</li>
+              <li><b>Ask a neighbor.</b> Thirty seconds. They may have just solved it.</li>
+              <li><b>Use an example.</b> Copy the sample below, so you are not left behind. Your own is better, and you can swap it in later.</li>
+            </ol>
+            <p class="pdx-sample-h"><b>Sample easier version.</b> A sample for a different class. Your page only counts what you tick.</p>
+            <pre class="pdx-sample" id="sample-s1-easy" tabindex="0">Equal ratios: student page
+Goal: Find equal ratios.
+Key words: ratio (compares two amounts), equal ratios (the same comparison), table (rows and columns), multiply (times), check (make sure it is right)
+Sentence starter: I know the ratios are equal because ...
+Steps:
+1. Write the ratio.
+2. Multiply both numbers by the same number.
+3. Check: did both numbers grow the same way?
+Choose a way to solve. Explain how you know. Fix one mistake.</pre>
+            <button type="button" class="pdx-btn pdx-btn-soft" data-copy-el="#sample-s1-easy">Copy the sample</button>
+          </details>
         </section>
 
         <!-- 8 · FINISH -->
@@ -550,6 +659,16 @@
               data-save="week"
               placeholder="exit ticket with my 3rd period class on Thursday"
             />
+          </div>
+          <div class="pdx-card pdx-plan">
+            <h2>Put it on your calendar</h2>
+            <p>Plans fade without a date. Pick the day you will use one of your three pieces with students, then download a reminder.</p>
+            <div class="pdx-row">
+              <label class="pdx-label" for="s1-date">Day</label>
+              <input id="s1-date" class="pdx-input pdx-date" type="date" data-ics-date />
+              <button type="button" class="pdx-btn pdx-btn-gold" data-ics data-ics-title="one of your three pieces with students">Download reminder</button>
+            </div>
+            <p class="pdx-hint">The file opens in Google Calendar, Apple Calendar or Outlook. Nothing is sent anywhere.</p>
           </div>
           <div class="pdx-cert" data-cert>
             <p class="pdx-cert-k">AI for the Classroom · Session 1</p>
