@@ -132,6 +132,7 @@
       title: "Would You <em>Trust This?</em>",
       body:
         `<div class="s2-quote">“Most students understand ratios. Review ratio skills.”${L.stamp("no dc-label", "Too vague", "", "", 1)}</div>` +
+        `<div class="s2-vote"><div class="dc-card sky"><h3>Trust it</h3></div><div class="dc-card cream"><h3>Do not trust it</h3></div></div>` +
         `<div class="dc-card cream s2-step" ${at(1, "rise")}><p><b>Your key says:</b> only 3 of 8 got both. 2 added, 2 flipped, 1 skipped.</p></div>` +
         `<div class="dc-card sky s2-step" ${at(2, "rise")}><p><b>Better:</b> “Count each mistake. Then give one 10-minute lesson.”</p></div>`,
     }),

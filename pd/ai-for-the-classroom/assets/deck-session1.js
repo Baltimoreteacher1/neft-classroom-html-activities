@@ -41,12 +41,13 @@
   const whatIs = beat({
     id: "what-is",
     title: "What is an AI chat tool",
-    steps: 4,
-    dur: [4000, 6000, 6000, 6000, 6000],
+    steps: 5,
+    dur: [4000, 6000, 6000, 6000, 6000, 6000],
     notes: note(
       "OPEN · plain words",
-      "DO: Click once per card, then once for the word 'prompt'.",
+      "DO: Click once per card, then once for the word 'prompt', then once for the rule.",
       "SAY: 'Gemini is a chat box. You type, it writes back. It is fast, it is sometimes wrong, and it has never met your class.'",
+      "SAY (last click): 'Use it for first drafts and sorting. Keep grades, private details and final decisions for yourself.'",
       "BRIDGE OUT: 'Sometimes wrong. Let's see what that looks like.'",
     ),
     html: slide({
@@ -59,7 +60,8 @@
           ["It has not met your kids", "It only knows what you type.", "sky"],
         ]
           .map((c, i) => `<div class="dc-card ${c[2]}" ${at(i + 1)}><h3>${c[0]}</h3><p>${c[1]}</p></div>`)
-          .join("")}</div>` + `<p class="s1-punch" ${at(4, "pop")}><b>Prompt</b> = what you type. Plain sentences work.</p>`,
+          .join("")}</div>` + `<p class="s1-punch" ${at(4, "pop")}><b>Prompt</b> = what you type. Plain sentences work.</p>` +
+        `<p class="s1-punch" ${at(5, "pop")}><b>Good for:</b> first drafts. <b>Not for:</b> grades or private details.</p>`,
     }),
   });
 
@@ -140,6 +142,32 @@
     }),
   });
 
+  const draft = beat({
+    id: "draft",
+    title: "Your first answer is a draft",
+    steps: 3,
+    dur: [4000, 6000, 6000, 6000],
+    notes: note(
+      "TASK 1 SETUP · ask for a change",
+      "DO: Click once per card.",
+      "SAY: 'Gemini's first answer is a draft, like a first copy from a new aide. You do not start over. You ask for one change, in plain words.'",
+      "SAY: 'Your page has these as Copy buttons. Try one after you read your lesson.'",
+      "BRIDGE OUT: 'Now fill in your class and make your lesson.'",
+    ),
+    html: slide({
+      title: "Your First Answer Is a <em>Draft</em>",
+      sub: "Do not start over. Ask for one change.",
+      body:
+        `<div class="k-gr">${[
+          ["Too long?", "“Make it shorter.”", "navy"],
+          ["Too general?", "“Add an example with real numbers.”", "blue"],
+          ["Too easy?", "“Add a harder question for early finishers.”", "green"],
+        ]
+          .map((g, i) => `<div class="dc-card ${g[2]}" ${at(i + 1)}><h3>${g[0]}</h3><p>${g[1]}</p></div>`)
+          .join("")}</div>`,
+    }),
+  });
+
   const show = beat({
     id: "show-one",
     title: "Show a partner",
@@ -147,7 +175,8 @@
     dur: [4000, 6000, 7000],
     notes: note(
       "HALFWAY · show a partner",
-      "DO: Stand up if you can. Click once per card. Thirty seconds each way.",
+      "DO: Stand up if you can. Click once per card. Thirty seconds each way, then switch.",
+      "SAY: 'Listener, ask one question: what would you change?'",
       "SAY: 'What you would change is the part no AI had. That is your expertise.'",
       "BRIDGE OUT: 'Last task: make the lesson easier to read without making it easier to learn.'",
     ),
@@ -157,7 +186,8 @@
       body:
         `<div class="k-gr k-what k-two">` +
         `<div class="dc-card sky" ${at(1, "left")}><h3>Keep</h3><p>One thing the AI got right.</p></div>` +
-        `<div class="dc-card cream" ${at(2, "right")}><h3>Change</h3><p>One thing you would fix for your class.</p></div></div>`,
+        `<div class="dc-card cream" ${at(2, "right")}><h3>Change</h3><p>One thing you would fix for your class.</p></div></div>` +
+        `<p class="s1-punch" ${at(2, "pop")}><b>Listener asks:</b> “What would you change?”</p>`,
     }),
   });
 
@@ -188,8 +218,8 @@
       ["Meet the tool", [[welcome, 1], [today, 2], [whatIs, 2], [LB.spotIt, 3], [LB.askLive, 3]]],
       ["Stay safe", [[rules, 2], [LB.safeRound, 4]]],
       ["Get ready", [[T("s1-ready", "Get ready", "Everyone gets to Gemini before we go on. Help your neighbor. Then: one slide on your rubric.")]]],
-      ["Task 1: Lesson", [[teach, 2], [T("s1-lesson", "Task 1 of 3", "Fill in your grade, subject and topic. Then check each TEACH label: do students do it?")]]],
-      ["Task 2: Exit ticket", [[T("s1-ticket", "Task 2 of 3", "Same chat. Solve question 1 yourself before you trust the key. Then show a partner.")], [show, 4]]],
+      ["Task 1: Lesson", [[teach, 2], [draft, 1], [T("s1-lesson", "Task 1 of 3", "Fill in your grade, subject and topic. Then check each TEACH label: do students do it?")]]],
+      ["Task 2: Exit ticket", [[T("s1-ticket", "Task 2 of 3", "Same chat. Solve question 1 yourself before you trust the key. Then show a partner.")], [show, 3]]],
       ["Task 3: Easier version", [[T("s1-easy", "Task 3 of 3", "Easier words, same learning goal, same TEACH moves. Then we wrap up.")]]],
       ["Wrap up", [[done, 3]]],
     ],

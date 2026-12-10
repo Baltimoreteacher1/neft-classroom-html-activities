@@ -1343,7 +1343,7 @@ body,
 .tsk-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 26px; }
 .tsk-steps li { display: flex; gap: 22px; align-items: flex-start; font-size: 40px; line-height: 1.25; }
 .tsk-steps .dc-num { flex: none; width: 60px; height: 60px; font-size: 40px; }
-.tsk .key { background: var(--dc-sky); border-radius: 10px; padding: 0 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.tsk .key { white-space: nowrap; background: var(--dc-sky); border-radius: 10px; padding: 0 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .tsk-paste { background: var(--dc-cream); border: 4px solid var(--dc-gold); border-radius: 0 36px; padding: 22px 30px; }
 .tsk-paste p { margin: 14px 0 0; font-size: 40px; line-height: 1.25; }
 .tsk .blank { font-weight: 700; color: var(--dc-navy); background: #fff; padding: 0 6px; border-radius: 8px; }
@@ -2443,6 +2443,11 @@ body,
   width: 76%;
   height: 76%;
 }
+
+/* "Would you trust this?": a thumbs row under the quote so the lower half of the slide is the vote. */
+.s2-vote { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 20px 0 4px; }
+.s2-vote .dc-card { text-align: center; padding: 18px 24px; }
+.s2-vote h3 { margin: 0; font-size: 44px; }
 </style>
     <style>/* Interactive Presenter Toolkit + Live Slide Controls (assets/interact.css)
    BCPSS palette: blue #2575A9, yellow #FDB71B, navy #0E2841.
@@ -5739,6 +5744,7 @@ window.TEACH_MOVES = [
       title: "Would You <em>Trust This?</em>",
       body:
         `<div class="s2-quote">“Most students understand ratios. Review ratio skills.”${L.stamp("no dc-label", "Too vague", "", "", 1)}</div>` +
+        `<div class="s2-vote"><div class="dc-card sky"><h3>Trust it</h3></div><div class="dc-card cream"><h3>Do not trust it</h3></div></div>` +
         `<div class="dc-card cream s2-step" ${at(1, "rise")}><p><b>Your key says:</b> only 3 of 8 got both. 2 added, 2 flipped, 1 skipped.</p></div>` +
         `<div class="dc-card sky s2-step" ${at(2, "rise")}><p><b>Better:</b> “Count each mistake. Then give one 10-minute lesson.”</p></div>`,
     }),
@@ -5860,13 +5866,13 @@ window.TEACH_MOVES = [
     title: "Show a partner",
     steps: 2,
     dur: [5000, 6000, 8000],
-    notes: note("SHARE · show a partner", "SAY: 'The second sentence is where your teaching lives.'", "BRIDGE OUT: 'Now make it real. Pick the day you will use it.'"),
+    notes: note("SHARE · show a partner", "SAY: 'Thirty seconds each, then switch. Listener: ask what they would change.'", "SAY: 'The second sentence is where your teaching lives.'", "BRIDGE OUT: 'Now make it real. Pick the day you will use it.'"),
     html: slide({
       title: "Show <em>a Partner</em>",
       body: cards([
         ["Start here", "“My helper suggested…”", "cream"],
         ["Then", "“I would change it, because my students…”", "sky"],
-      ]),
+      ]) + `<p class="s2-punch"><b>Listener asks:</b> “What would you change?”</p>`,
     }),
   });
 

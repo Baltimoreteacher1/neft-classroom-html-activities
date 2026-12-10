@@ -521,4 +521,57 @@
   }
   if ($("[data-save='week']"))
     P.certLine(() => (state.f.week ? `This week: ${esc(state.f.week)}` : ""));
+
+  /* ---------- copy a sample from the page ---------- */
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-copy-el]");
+    if (!btn) return;
+    const el = $(btn.dataset.copyEl);
+    if (el) P.copied(btn, await copy(el.textContent.trim()));
+  });
+
+  /* ---------- reminder: a calendar file made in the browser, nothing sent anywhere ---------- */
+  const pad = (n) => String(n).padStart(2, "0");
+  const ymd = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  $$("[data-ics-date]").forEach((input) => {
+    const d = new Date();
+    d.setDate(d.getDate() + 2);
+    input.min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    input.value = state.f.icsDate || input.min;
+    input.addEventListener("input", () => {
+      state.f.icsDate = input.value;
+      changed();
+    });
+  });
+  $$("[data-ics]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const input = $("[data-ics-date]", btn.closest(".pdx-plan"));
+      const [y, m, d] = (input?.value || "").split("-").map(Number);
+      if (!y) return toast("Pick a day first.", "warn");
+      const day = new Date(y, m - 1, d);
+      const next = new Date(y, m - 1, d + 1);
+      const what = btn.dataset.icsTitle || "my AI work";
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//AI for the Classroom//EN",
+        "BEGIN:VEVENT",
+        `UID:pd-${ymd(day)}-${Math.random().toString(36).slice(2, 8)}@local`,
+        `DTSTAMP:${ymd(new Date())}T000000Z`,
+        `DTSTART;VALUE=DATE:${ymd(day)}`,
+        `DTEND;VALUE=DATE:${ymd(next)}`,
+        `SUMMARY:Use ${what}`,
+        "DESCRIPTION:Plan from AI for the Classroom. Read what the AI wrote and fix mistakes before students see it. Keep student names out.",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ];
+      const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ai-for-the-classroom-reminder.ics";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast("Reminder downloaded. Open it to add it to your calendar.");
+    }),
+  );
 })();
