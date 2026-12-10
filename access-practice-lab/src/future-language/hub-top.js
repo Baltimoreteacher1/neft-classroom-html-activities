@@ -150,7 +150,7 @@ export function labCardsHTML(I, progress, focus, picker) {
         <a class="fl-lab-card fl-lab--art" href="${BASE}/art-museum?grades=${picker}">
           <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>
           <span class="fl-lab-name">${I.T("Art Museum Tour", "Recorrido por el museo de arte")}</span>
-          <span class="fl-lab-line">${I.T("Look at original art. Describe it and tell its story.", "Mira arte original. Descríbelo y cuenta su historia.")}</span>
+          <span class="fl-lab-line">${I.T("Step inside famous art. Talk to the artist, then become the artist.", "Entra en arte famoso. Habla con el artista y conviértete en el artista.")}</span>
         </a>
       </li>
       <li>

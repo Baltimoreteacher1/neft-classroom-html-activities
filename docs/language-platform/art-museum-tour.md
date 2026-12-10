@@ -61,6 +61,26 @@ Four more rooms and a progress layer, all at the same three tiers, all device-on
 
 Tiers apply as everywhere else (Tier 1 starter only; Tier 2 frames and word bank; Tier 3 adds pictures, Spanish and read-aloud). Saved as `lab.holo` (`{ [artId]: { listen, read, speak, write, label } }`), rebuilt by `cleanHolo`. The card tilt, scan lines and mint animation run only with `prefers-reduced-motion: no-preference`. Browser coverage: two cases in `tools/art-museum-e2e.mjs` (K Tier 3, Grades 6–8 Tier 1).
 
+## Meet the Artists (real artworks)
+
+`/art-museum/artists?grades=<band>` is a wing of 24 real artworks in the public domain, from about 1350 BCE to 1936: paintings, prints, a photograph, a bronze sculpture, a Greek vase, an embroidered tapestry, a Persian book page, a Mughal album page, a Chinese handscroll and a newspaper comic (Hokusai, Van Gogh, Monet, Vermeer, Bruegel, Leonardo, Rousseau, Cassatt, Kandinsky, Hilma af Klint, Dorothea Lange, Posada, Friedrich, Zhang Zeduan, the Nebamun tomb painters, Exekias, Rodin, the Bayeux embroiderers, Sultan Muhammad, Tanner, Velasco, Winslow Homer, Winsor McCay, Ustad Mansur). The lobby shows it as a door above the Holo Tour. Logic: `src/art-museum/masters-model.js`; content: `masters-data-a.js`, `masters-data-b.js`; sources and licences: `masters-credits.js`; views: `src/views/art-museum-masters.js` and `art-museum-masters-stations.js`; styles: `art-museum-masters.css`.
+
+Each artwork (`/art-museum/artists/<id>?grades=<band>&step=<station>`) has five stations, one on screen at a time:
+
+1. **Bring it back.** The artwork starts faded. Each detail the learner names in a description (stems and one-letter slips are forgiven) paints that part back in full color; three details restore the whole work. A hint points to a part of the artwork and gives the first letter, never the word. K and Grade 1 tap word chips.
+2. **Wake the art.** Speech bubbles on the artwork: the wave, the moon, a tired hunter, Achilles. Each one speaks (read aloud), asks the learner something, and answers back once the learner replies.
+3. **Ask the artist.** An interview chat. The learner writes questions; the artist answers in the first person. Nine topics (who, when, where, how, why, colors, feeling, the hard part, a secret); three finish the station. A statement gets a request for a question, a missing question mark gets a tip, a question about a detail gets a question back. Early bands tap question cards.
+4. **Be the artist.** A visitor asks the learner, now the artist, three questions. An answer needs the first person and one true fact from the artist's own answers (the interview notes can be opened). A recording also counts. Early bands pick which line the artist would say, then say it aloud.
+5. **Studio card.** Choose where to hang the artwork and give a reason (because/so). The card goes on the learner's Studio Wall in the gallery.
+
+The gallery also has genre filters and **Whose voice?**, five rounds of matching an artist's words (name hidden) to one of three artworks.
+
+**Facts about real people.** Every answer keeps to well-documented facts about the artist and the work. Where the maker is unknown (Nebamun's tomb, the Bayeux Tapestry) the "artist" says so. Spanish is a draft, like the rest of the tour.
+
+**Images.** Resized WebP copies of Wikimedia Commons files, each public domain or CC0 (`masters-credits.js` links the source page; each artwork shows its credit). They live in `access-practice-lab/masterworks/`, outside `pictures/`, so the offline worker does not precache 4 MB; a page loads only the artwork it shows. `validate:no-purple` skips these rasters because a reproduction must keep the artist's colors; code and text in the wing are still scanned.
+
+Saved on the device only (`accessPracticeLab:v1:art-artists:<band>`, rebuilt by `cleanMasters`). Tests: `tools/art-museum-masters.test.mjs` (in `npm test`) and `node tools/art-museum-masters-e2e.mjs` (Chromium: all stations at Grades 3–5, the K tap path, axe, 390px, console).
+
 ## Open items
 
 - **Spanish is a draft.** Every Spanish string (titles, alt text, museum cards, questions, frames, glosses) needs review by a native speaker before it is presented as reviewed. The tour says so on Tier 3.

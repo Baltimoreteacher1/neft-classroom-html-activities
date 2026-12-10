@@ -260,8 +260,14 @@ export function hasForbiddenPixels(rgba) {
   return false;
 }
 
-async function rasterSweep(imageFiles, baseDir = ROOT) {
-  if (!imageFiles.length) return { checked: 0, findings: [] };
+// Photographs of real, public-domain artworks (Meet the Artists, access-practice-lab/masterworks/). The palette rule
+// governs the interface; a reproduction must keep the artist's own colors (Van Gogh's night sky, Vermeer's
+// ultramarine), so these pixels are not scanned. Code, CSS and text around them still are.
+const ARTWORK_REPRODUCTIONS = /(?:^|[\\/])access-practice-lab[\\/]masterworks[\\/]/;
+
+async function rasterSweep(allImageFiles, baseDir = ROOT) {
+  const imageFiles = allImageFiles.filter((file) => !ARTWORK_REPRODUCTIONS.test(file));
+  if (!imageFiles.length) return { checked: 0, hits: [], failed: [] };
   const server = createServer((req, res) => {
     let file = localPath(baseDir, req.url || "/");
     if (file && existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");

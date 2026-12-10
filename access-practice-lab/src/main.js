@@ -360,7 +360,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "search") return { ...r, view: "search", id: b || "", q: q.get("q") || "", kind: q.get("kind") || "", all: q.get("all") || "" };
   if (a === "adventures") return { ...r, view: "adventures", id: b || "", worldId: b || "", missionId: c || "", scene: q.get("scene") || "" };
   if (a === "daily-discovery") return { ...r, grades: q.has("choose") && !q.get("grades") ? "" : r.grades, view: "daily-discovery", id: b || "" };
-  if (a === "art-museum") return { ...r, view: "art-museum", id: b || "", tab: q.get("task") || "" };
+  if (a === "art-museum") return { ...r, view: "art-museum", id: b || "", sub: c || "", tab: q.get("task") || "", step: q.get("step") || "" };
   if (a === "museum") return { ...r, grades: q.has("choose") && !q.get("grades") ? "" : r.grades, view: "museum", id: b || "" };
   if (a === "curiosity") return { ...r, view: "curiosity", id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (a === "book-studio") return { ...r, view: "book-studio", id: b || "", sub: c || "" };

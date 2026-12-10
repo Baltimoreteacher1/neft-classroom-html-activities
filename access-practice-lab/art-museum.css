@@ -2418,3 +2418,62 @@
   min-height: 44px;
   align-items: center;
 }
+
+/* Door to Meet the Artists (src/views/art-museum-masters.js): real artworks on a navy wall. */
+.am-artists-door {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto;
+  gap: 1.1rem;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border-radius: 1.1rem;
+  background: radial-gradient(120% 150% at 10% 0%, #24496b 0%, #17324d 55%, #0f2236 100%);
+  color: #fff;
+  text-decoration: none;
+  border: 3px solid #f2c15b;
+  min-height: 44px;
+}
+.am-artists-door:hover,
+.am-artists-door:focus-visible {
+  box-shadow: 0 0 0 3px #1fa6a2, 0 12px 28px rgb(15 34 54 / 0.3);
+}
+.am-artists-door-wall {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+}
+.am-artists-door-wall img {
+  width: 100%;
+  height: 4.2rem;
+  object-fit: cover;
+  border: 3px solid #e9dcc0;
+  border-radius: 2px;
+}
+.am-artists-door-copy {
+  display: grid;
+  gap: 0.2rem;
+}
+.am-artists-door-copy small {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f2c15b;
+}
+.am-artists-door-copy strong {
+  font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+}
+.am-artists-door-copy span {
+  color: #dde7f0;
+}
+.am-artists-door .am-holo-feature-go {
+  color: #f2c15b;
+}
+@media (max-width: 560px) {
+  .am-artists-door {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .am-artists-door .am-holo-feature-go {
+    display: none;
+  }
+}

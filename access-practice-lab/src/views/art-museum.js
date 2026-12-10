@@ -56,6 +56,8 @@ let current = null;
 let games = null;
 // The Holo Tour module, loaded only on its route.
 let holo = null;
+// Meet the Artists (real artworks), loaded only on its route.
+let masters = null;
 const helpers = { load: (band) => load(band), save: (band, p) => save(band, p) };
 
 const load = (band) => cleanProgress(band, safeJson(storage.get(STORE_PREFIX + band), {}));
@@ -128,6 +130,20 @@ function holoFeatureHTML(I, band, progress) {
   </a>`;
 }
 
+// The door to Meet the Artists (real public-domain artworks). Thumbnails only; the wing loads its own code.
+const ARTIST_DOOR_THUMBS = ["hokusai-wave", "vangogh-starry", "nebamun-tomb", "tanner-banjo"];
+function artistsDoorHTML(I, band) {
+  return html`<a class="am-artists-door" href="${labHref(band, "artists")}">
+    <span class="am-artists-door-wall" aria-hidden="true">${ARTIST_DOOR_THUMBS.map((id) => html`<img src="${BASE}/masterworks/thumbs/${id}.webp" alt="" width="96" height="72" loading="lazy" decoding="async" />`)}</span>
+    <span class="am-artists-door-copy">
+      <small>${I.T("New wing · 24 real masterpieces", "Nueva sala · 24 obras maestras reales")}</small>
+      <strong>${I.T("Meet the Artists", "Conoce a los artistas")}</strong>
+      <span>${I.T("Paint famous artworks back with your words, talk to what's inside them, interview the artist, then become the artist.", "Devuelve el color a obras famosas con tus palabras, habla con lo que hay dentro, entrevista al artista y conviértete en el artista.")}</span>
+    </span>
+    <span class="am-holo-feature-go" aria-hidden="true">→</span>
+  </a>`;
+}
+
 function lobbyHTML(I, band, progress) {
   const c = bandContent(band);
   const d = BAND_DEMAND[band];
@@ -146,6 +162,7 @@ function lobbyHTML(I, band, progress) {
     ${hudHTML(I, band, progress, labHref)}
     ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
+    ${artistsDoorHTML(I, band)}
     ${holoFeatureHTML(I, band, progress)}
     <section aria-labelledby="amRooms">
       <h2 id="amRooms">${I.T("Choose a gallery", "Elige una galería")}</h2>
@@ -168,7 +185,7 @@ function lobbyHTML(I, band, progress) {
     ${doorsHTML(I, band, progress, labHref)}
     <p class="am-fine">
       ${I.T("Practice only, not a test. Your answers and progress stay on this device. Recordings are never uploaded.", "Solo práctica, no es un examen. Tus respuestas y tu progreso se quedan en este dispositivo. Las grabaciones nunca se suben.")}
-      ${I.T("The artworks are original art made for this tour in the style of each art movement.", "Las obras son arte original hecho para este recorrido con el estilo de cada movimiento artístico.")}
+      ${I.T("The gallery artworks are original art made for this tour in the style of each art movement. Meet the Artists shows real artworks that are in the public domain.", "Las obras de las galerías son arte original hecho para este recorrido con el estilo de cada movimiento artístico. Conoce a los artistas muestra obras reales de dominio público.")}
     </p>
   </div>`;
 }
@@ -408,6 +425,13 @@ export async function render(ctx) {
   }
   holo?.unmountHolo();
   holo = null;
+  if (ctx.route.id === "artists") {
+    [masters] = await Promise.all([import("./art-museum-masters.js"), ensureStylesheet("art-museum-masters.css")]);
+    games = null;
+    return masters.renderMasters(ctx, I, band, progress, href, tierPickerHTML(I, progress.tier));
+  }
+  masters?.unmountMasters();
+  masters = null;
   if (LAB_IDS.includes(ctx.route.id)) {
     if (ctx.route.id === "journal") return { title, html: journalHTML(I, band, progress, labHref) };
     games = PLAY_ROUTES.includes(ctx.route.id)
@@ -440,6 +464,7 @@ export function mount(root, ctx) {
   if (studioRoom && host.classList.contains("am-room")) mountStudio(host, ctx, band, studioRoom, helpers);
   games?.mountGame(host, ctx, band, helpers);
   if (ctx.route.id === "holo") holo?.mountHolo(host, ctx, band, helpers);
+  if (ctx.route.id === "artists") masters?.mountMasters(host, ctx, i18nFor(ctx), band, load(band));
   host.addEventListener("change", (event) => {
     const radio = event.target.closest("[data-am-tier]");
     if (!radio) return;
@@ -512,6 +537,10 @@ export function mount(root, ctx) {
 export function onRecorded(key, ctx) {
   if (!key.startsWith("art-museum:")) return;
   const band = bandOf(ctx);
+  if (key.startsWith("art-museum:artists:")) {
+    masters?.mastersRecorded(key, band);
+    return;
+  }
   if (key.startsWith("art-museum:holo:")) {
     holo?.holoRecorded(key, band, helpers);
     return;
@@ -530,6 +559,8 @@ export function unmount() {
   games = null;
   holo?.unmountHolo();
   holo = null;
+  masters?.unmountMasters();
+  masters = null;
   flash = null;
   current = null;
 }

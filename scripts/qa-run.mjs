@@ -984,10 +984,11 @@ const COVERAGE = [
     ],
   ],
   // ART MUSEUM TOUR (access-practice-lab/src/art-museum/, src/views/art-museum.js, art-museum.css): content model, tier logic and
-  // original SVG art. The unit test (tools/art-museum.test.mjs) runs inside `test`; the Chromium check (`node tools/art-museum-e2e.mjs`)
-  // needs a browser, so run it by hand before shipping a change here.
+  // original SVG art, plus the Meet the Artists wing (masters-*, masterworks/ images). The unit tests (tools/art-museum.test.mjs,
+  // tools/art-museum-masters.test.mjs) run inside `test`; the Chromium checks (`node tools/art-museum-e2e.mjs`,
+  // `node tools/art-museum-masters-e2e.mjs`) need a browser, so run them by hand before shipping a change here.
   [
-    /^(access-practice-lab\/(src\/art-museum\/|src\/views\/art-museum(-lab|-games|-play|-holo)?\.js$|art-museum(-holo)?\.css$)|tools\/art-museum(-e2e)?(\.test)?\.mjs$)/,
+    /^(access-practice-lab\/(src\/art-museum\/|src\/views\/art-museum(-lab|-games|-play|-holo|-masters|-masters-stations)?\.js$|art-museum(-holo|-masters)?\.css$|masterworks\/)|tools\/art-museum(-masters)?(-e2e)?(\.test)?\.mjs$)/,
     ["test", "validate:js-syntax", "validate:no-purple", "validate:css-integrity", "check"],
   ],
   // TALK WITH A CHARACTER (access-practice-lab/src/talk/, src/views/talk-characters.js, talk-characters.css): authored scene scripts and
