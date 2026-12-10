@@ -40,7 +40,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const SCRIPTS = pkg.scripts || {};
-const DOC = readFileSync(join(ROOT, "CLAUDE.md"), "utf8");
+const DOC = ["CLAUDE.md", "docs/gate-reference.md"]
+  .map((f) => readFileSync(join(ROOT, f), "utf8"))
+  .join("\n");
 
 /* Commands the doc shows for illustration rather than as repo scripts. Each is
  * a real command a reader can run; none is an npm script in this package. */
