@@ -56,7 +56,7 @@ function cardHTML(I, m, band) {
               <h3>${I.T("Do one short activity together", "Hagan juntos una actividad corta")}</h3>
               <p lang="${I.spanish && activity.titleEs ? "es" : "en"}">${I.spanish && activity.titleEs ? activity.titleEs : activity.title}</p>
               ${I.bilingual && activity.titleEs ? html`<p lang="es" class="fine">${activity.titleEs}</p>` : ""}
-              <a class="btn btn-primary" href="${activity.href}">${I.T("Open the activity", "Abrir la actividad")}${icon("arrow-right")}<span class="visually-hidden">: ${activity.title}</span></a>
+              <a class="btn btn-primary" href="${activity.href}">${I.T("Open the activity", "Abrir la actividad")}${icon("arrow-right")}<span class="visually-hidden">: <span lang="en">${activity.title}</span></span></a>
             </li>`
           : ""
       }

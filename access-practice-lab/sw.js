@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "807385d12c0d";
+const BUILD_HASH = "99f7ee9f0664";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -42,7 +42,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/lang/text.js?v=391bd",
   "/access-practice-lab/src/lang/purpose.js?v=4a86b",
   "/access-practice-lab/src/lang/klu.js?v=abe5a",
-  "/access-practice-lab/src/i18n.js?v=8c3c2",
+  "/access-practice-lab/src/i18n.js?v=9abee",
   "/access-practice-lab/src/strings.js?v=0524d",
   "/access-practice-lab/src/learning.js?v=8a99a",
   "/access-practice-lab/src/audience.js?v=bbeba",
@@ -729,7 +729,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/story/wording.js?v=93ba8",
   "/access-practice-lab/src/family/summary.js?v=aa369",
   "/access-practice-lab/src/family/today.js?v=1a30b",
-  "/access-practice-lab/src/family/tonight.js?v=52bdb",
+  "/access-practice-lab/src/family/tonight.js?v=95078",
   "/access-practice-lab/src/family/toolkit.js?v=c5ece",
   "/access-practice-lab/src/family/trip-plan.js?v=3cf44",
   "/access-practice-lab/src/family/trip.js?v=19fca",
@@ -1226,8 +1226,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=52e2c",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=24b2b",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=54078",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=e0b6a",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -1883,7 +1883,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/write-from-math.js?v=04a9b",
   "/access-practice-lab/src/views/write-level-ui.js?v=a12ff",
   "/access-practice-lab/src/views/write-workbench.js?v=63b47",
-  "/access-practice-lab/src/views/write.js?v=0274c",
+  "/access-practice-lab/src/views/write.js?v=a2ddc",
   "/access-practice-lab/src/visual-vocab/activities.js?v=a9998",
   "/access-practice-lab/src/visual-vocab/doc.js?v=f5294",
   "/access-practice-lab/src/visual-vocab/downloads.js?v=560e8",

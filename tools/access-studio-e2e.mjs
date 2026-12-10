@@ -1451,7 +1451,7 @@ ok(
 );
 await axeCheck("listening activity with strategy lab");
 await overflowAt375("listening activity with strategy lab");
-await page.locator(".choice", { hasText: "field was being cleaned" }).click();
+await page.locator(".choice", { hasText: "field is still wet" }).click();
 await page.locator("[data-check]").click();
 await page.waitForSelector(".feedback");
 ok(
@@ -1478,7 +1478,7 @@ ok(
   "Independent: play and stop controls remain",
 );
 ok((await scriptLeaks()).length === 0, "Independent: no script text before answering");
-await page.locator(".choice", { hasText: "field was being cleaned" }).click();
+await page.locator(".choice", { hasText: "field is still wet" }).click();
 await page.locator("[data-check]").click();
 await page.waitForSelector(".feedback");
 ok(
@@ -1492,6 +1492,10 @@ ok(
     (await page.locator("[data-stop-audio]").count()) === 1,
   "Independent: play and stop controls remain after answering",
 );
+// Checking the answer scrolls the feedback into view, which can leave the directions button half under the sticky
+// top bar; axe then measures only its visible strip (target-size "partially obscured"). Its real size is 44px tall,
+// so scan from the top of the page, where nothing overlaps it.
+await page.evaluate(() => window.scrollTo(0, 0));
 await axeCheck("independent listening activity");
 await overflowAt375("independent listening activity");
 

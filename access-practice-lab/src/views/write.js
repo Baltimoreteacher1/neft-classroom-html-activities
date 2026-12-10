@@ -520,10 +520,18 @@ export async function render(ctx) {
     S.task = null;
     return { title: task.title, html: compareLessonHTML(I, ctx, task, await loadExemplars().catch(() => [])) };
   }
+  // render() reloads the studio before its awaits; anything typed while they ran went into the state object already on
+  // screen, not into the reloaded copy. Keep that live object when it is newer, or the redraw empties the draft.
+  const live = S.task?.id === task.id ? S.state : null;
   S.task = task;
   S.mission = mission;
   S.fx = choiceEffects(task, mission, S.studio);
   S.state = writingState(S.studio, task.id);
+  if (live && live !== S.state && (live.updatedAt || "") > (S.state.updatedAt || "")) {
+    S.studio.writing[task.id] = live;
+    S.state = live;
+    save();
+  }
   S.state.evidence ||= [];
   S.profile = buildProfile(S.ledger.entries, { band: ctx.band });
   const requestedStage = q.get("suggestedStage");
@@ -1053,6 +1061,13 @@ function copyOut(text) {
 }
 
 export function mount(root) {
+  // Words typed while a redraw was being built land in S.state but not in the new box; put them back.
+  const box = root.querySelector("[data-draft]");
+  if (box && S?.state && typeof S.state.draft === "string" && box.value !== S.state.draft) {
+    box.value = S.state.draft;
+    const feedback = root.querySelector("[data-feedback]");
+    if (feedback) feedback.disabled = wordCount(S.state.draft) < 4;
+  }
   if (location.hash === "#wrt-workbench") {
     const panel = root.querySelector("[data-workbench]");
     if (panel) panel.open = true;

@@ -30,6 +30,12 @@ const fill = (text, vars, lang) =>
     return String(v && typeof v === "object" ? (v[lang] ?? v.en) : v);
   });
 
+// English proper names kept inside Spanish copy (the site's name, WIDA's "Can Do") are marked lang="en" so a screen
+// reader says them in English, as src/intro/guide.js already does for the site name.
+const HAS_ENGLISH_NAME = /The Language Page|Can Do/;
+const tagEnglishNames = (text) =>
+  esc(text).replace(/The Language Page|Can Do/g, (name) => `<span lang="en">${name}</span>`);
+
 /** i18n bound to one language mode and the page's document language. */
 export function makeI18n(mode = DEFAULT_LANG, pageLang = "en") {
   const bilingual = mode === "bi";
@@ -39,8 +45,11 @@ export function makeI18n(mode = DEFAULT_LANG, pageLang = "en") {
   const S = (en, es) => (bilingual && es && es !== en ? `${en} / ${es}` : spanish && es ? es : en);
   const T = (en, es) => {
     if (!es || es === en) return en;
-    if (bilingual) return raw(`<span class="bi-pair">${esc(en)}<span class="bi-es" lang="es">${esc(es)}</span></span>`);
-    if (spanish) return wrapEs ? raw(`<span lang="es">${esc(es)}</span>`) : es;
+    if (bilingual) return raw(`<span class="bi-pair">${esc(en)}<span class="bi-es" lang="es">${tagEnglishNames(es)}</span></span>`);
+    if (spanish) {
+      if (wrapEs) return raw(`<span lang="es">${tagEnglishNames(es)}</span>`);
+      return HAS_ENGLISH_NAME.test(es) ? raw(tagEnglishNames(es)) : es;
+    }
     return en;
   };
   // Target English (the text being practiced or assessed, an answer choice, a clue to solve) is never replaced by
