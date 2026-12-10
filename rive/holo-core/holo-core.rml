@@ -1,0 +1,162 @@
+<Rive version="1" kind="fragment">
+<!-- Holo Tour core (Art Museum Holo Tour, thelanguagepage.com). Host: access-practice-lab/src/views/art-museum-holo.js.
+       stations  number 0..4  stations finished on this artwork (Listen, Read, Speak, Write), from holo-model.js
+       mint      trigger      fired by the host once, on the render where the fourth station was just finished
+     The host decides both; this file only draws them. -->
+    <Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="240" height="180" name="HoloCore" id="0:1">
+<LayoutComponentStyle name="HoloCore Style" id="0:5"/>
+        <Node x="120" y="86" name="core" id="1:1">
+            <Shape x="0" y="0" name="gem">
+                <PointsPath isClosed="true" name="Path"><StraightVertex x="19.1" y="11.0"/><StraightVertex x="0.0" y="22.0"/><StraightVertex x="-19.1" y="11.0"/><StraightVertex x="-19.1" y="-11.0"/><StraightVertex x="-0.0" y="-22.0"/><StraightVertex x="19.1" y="-11.0"/></PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FFF6C453" name="Color"/></Fill>
+                <Stroke thickness="3" join="round" name="Stroke"><SolidColor colorValue="FF0B1424" name="Color"/></Stroke>
+            </Shape>
+        </Node>
+        <Node x="120" y="86" opacity="0" name="burst" id="1:2">
+            <Shape x="0" y="0" name="rays"><PointsPath name="Path"><StraightVertex x="34.0" y="0.0"/><StraightVertex x="46.0" y="0.0"/></PointsPath><PointsPath name="Path"><StraightVertex x="24.0" y="24.0"/><StraightVertex x="32.5" y="32.5"/></PointsPath><PointsPath name="Path"><StraightVertex x="0.0" y="34.0"/><StraightVertex x="0.0" y="46.0"/></PointsPath><PointsPath name="Path"><StraightVertex x="-24.0" y="24.0"/><StraightVertex x="-32.5" y="32.5"/></PointsPath><PointsPath name="Path"><StraightVertex x="-34.0" y="0.0"/><StraightVertex x="-46.0" y="0.0"/></PointsPath><PointsPath name="Path"><StraightVertex x="-24.0" y="-24.0"/><StraightVertex x="-32.5" y="-32.5"/></PointsPath><PointsPath name="Path"><StraightVertex x="-0.0" y="-34.0"/><StraightVertex x="-0.0" y="-46.0"/></PointsPath><PointsPath name="Path"><StraightVertex x="24.0" y="-24.0"/><StraightVertex x="32.5" y="-32.5"/></PointsPath>
+                <Stroke thickness="4" cap="round" name="Stroke"><SolidColor colorValue="FFF6C453" name="Color"/></Stroke>
+            </Shape>
+        </Node>
+        <Shape x="120" y="24" name="listenLit" id="1:21">
+            <DataBindContext sourcePathIds="2:1-2:2" propertyKey="18" converterId="3:31"/>
+            <Ellipse originX="0.5" originY="0.5" width="14" height="14" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF5FE3F0" name="Color"/></Fill>
+        </Shape>
+        <Shape x="182" y="86" name="readLit" id="1:22">
+            <DataBindContext sourcePathIds="2:1-2:2" propertyKey="18" converterId="3:32"/>
+            <Ellipse originX="0.5" originY="0.5" width="14" height="14" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF5FE3F0" name="Color"/></Fill>
+        </Shape>
+        <Shape x="120" y="148" name="speakLit" id="1:23">
+            <DataBindContext sourcePathIds="2:1-2:2" propertyKey="18" converterId="3:33"/>
+            <Ellipse originX="0.5" originY="0.5" width="14" height="14" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF5FE3F0" name="Color"/></Fill>
+        </Shape>
+        <Shape x="58" y="86" name="writeLit" id="1:24">
+            <DataBindContext sourcePathIds="2:1-2:2" propertyKey="18" converterId="3:34"/>
+            <Ellipse originX="0.5" originY="0.5" width="14" height="14" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF5FE3F0" name="Color"/></Fill>
+        </Shape>
+        <Shape x="120" y="24" name="listenNode">
+            <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF12223A" name="Color"/></Fill>
+            <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF5FE3F0" name="Color"/></Stroke>
+        </Shape>
+        <Shape x="182" y="86" name="readNode">
+            <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF12223A" name="Color"/></Fill>
+            <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF5FE3F0" name="Color"/></Stroke>
+        </Shape>
+        <Shape x="120" y="148" name="speakNode">
+            <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF12223A" name="Color"/></Fill>
+            <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF5FE3F0" name="Color"/></Stroke>
+        </Shape>
+        <Shape x="58" y="86" name="writeNode">
+            <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF12223A" name="Color"/></Fill>
+            <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF5FE3F0" name="Color"/></Stroke>
+        </Shape>
+        <Shape x="120" y="86" rotation="3.1415927" scaleY="-1" name="ringFill">
+            <Ellipse originX="0.5" originY="0.5" width="124" height="124" name="Path"/>
+            <Stroke thickness="8" name="Stroke">
+                <SolidColor colorValue="FF1AA89C" name="Color"/>
+                <TrimPath start="0" end="0" name="Trim">
+                    <DataBindContext sourcePathIds="2:1-2:2" propertyKey="115" converterId="3:3"/>
+                </TrimPath>
+            </Stroke>
+        </Shape>
+        <Shape x="120" y="86" name="ringTrack">
+            <Ellipse originX="0.5" originY="0.5" width="124" height="124" name="Path"/>
+            <Stroke thickness="8" name="Stroke"><SolidColor colorValue="FF27466B" name="Color"/></Stroke>
+        </Shape>
+        <Node x="120" y="86" name="orbit" id="1:3">
+            <Shape x="76.0" y="0.0" name="dot0">
+                <Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF6C453" name="Color"/></Fill>
+            </Shape>
+            <Shape x="38.0" y="65.8" name="dot1">
+                <Ellipse originX="0.5" originY="0.5" width="5" height="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF5FE3F0" name="Color"/></Fill>
+            </Shape>
+            <Shape x="-38.0" y="65.8" name="dot2">
+                <Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF6C453" name="Color"/></Fill>
+            </Shape>
+            <Shape x="-76.0" y="0.0" name="dot3">
+                <Ellipse originX="0.5" originY="0.5" width="5" height="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF5FE3F0" name="Color"/></Fill>
+            </Shape>
+            <Shape x="-38.0" y="-65.8" name="dot4">
+                <Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF6C453" name="Color"/></Fill>
+            </Shape>
+            <Shape x="38.0" y="-65.8" name="dot5">
+                <Ellipse originX="0.5" originY="0.5" width="5" height="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF5FE3F0" name="Color"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="120" y="86" name="disc">
+            <Ellipse originX="0.5" originY="0.5" width="176" height="176" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF0B1424" name="Color"/></Fill>
+        </Shape>
+
+<StateMachine name="HoloCore" id="5:1">
+  <StateMachineLayer name="Mint" id="5:2">
+    <AnyState x="0" y="-120"><StateTransition stateToId="5:21" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:3" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnyState>
+    <ExitState x="160" y="-120"/>
+    <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+    <AnimationState x="160" y="120" animationId="4:10" id="5:20"/>
+    <AnimationState x="320" y="120" animationId="4:11" id="5:21"><StateTransition stateToId="5:20" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/></AnimationState>
+  </StateMachineLayer>
+  <StateMachineLayer name="Orbit" id="5:3">
+    <AnyState x="0" y="-120"/>
+    <ExitState x="160" y="-120"/>
+    <EntryState x="0" y="0"><StateTransition stateToId="5:30"/></EntryState>
+    <AnimationState x="160" y="120" animationId="4:12" id="5:30"/>
+  </StateMachineLayer>
+</StateMachine>
+<LinearAnimation loopValue="oneShot" duration="1" name="rest" id="4:10">
+  <KeyedObject objectId="1:1"><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:2"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="48" name="mint" id="4:11">
+  <KeyedObject objectId="1:1">
+    <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.35" frame="10" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.9" frame="20" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="32" interpolationType="hold"/></KeyedProperty>
+    <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.35" frame="10" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.9" frame="20" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="32" interpolationType="hold"/></KeyedProperty>
+    <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.0472" frame="32" interpolationType="hold"/></KeyedProperty>
+  </KeyedObject>
+  <KeyedObject objectId="1:2">
+    <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="1" frame="8" interpolationType="linear"/><KeyFrameDouble value="1" frame="22" interpolationType="linear"/><KeyFrameDouble value="0" frame="48" interpolationType="hold"/></KeyedProperty>
+    <KeyedProperty property="scaleX"><KeyFrameDouble value="0.8" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.25" frame="48" interpolationType="hold"/></KeyedProperty>
+    <KeyedProperty property="scaleY"><KeyFrameDouble value="0.8" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.25" frame="48" interpolationType="hold"/></KeyedProperty>
+  </KeyedObject>
+</LinearAnimation>
+<LinearAnimation loopValue="loop" duration="900" name="orbit" id="4:12">
+  <KeyedObject objectId="1:3"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="6.2831853" frame="900" interpolationType="hold"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+</Artboard>
+<DataConverterRangeMapper minInput="0" maxInput="4" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="StationsToTrim" id="3:1"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.6" name="Glide" id="3:2"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Ring" id="3:3"><DataConverterGroupItem converterId="3:1"/><DataConverterGroupItem converterId="3:2"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Node1" id="3:11"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Fade1" id="3:21"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Station1" id="3:31"><DataConverterGroupItem converterId="3:11"/><DataConverterGroupItem converterId="3:21"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="1" maxInput="2" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Node2" id="3:12"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Fade2" id="3:22"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Station2" id="3:32"><DataConverterGroupItem converterId="3:12"/><DataConverterGroupItem converterId="3:22"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="2" maxInput="3" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Node3" id="3:13"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Fade3" id="3:23"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Station3" id="3:33"><DataConverterGroupItem converterId="3:13"/><DataConverterGroupItem converterId="3:23"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="3" maxInput="4" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Node4" id="3:14"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Fade4" id="3:24"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Station4" id="3:34"><DataConverterGroupItem converterId="3:14"/><DataConverterGroupItem converterId="3:24"/></DataConverterGroup>
+<ViewModel defaultInstanceId="2:9" name="HoloCore" id="2:1">
+  <ViewModelPropertyNumber name="stations" id="2:2"/>
+  <ViewModelPropertyTrigger name="mint" id="2:3"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:3"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

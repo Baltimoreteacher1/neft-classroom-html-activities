@@ -126,6 +126,28 @@
 }
 
 /* ── run ── */
+.holo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.holo-core {
+  flex: 0 0 auto;
+  width: 8.5rem;
+  aspect-ratio: 4 / 3;
+  position: relative;
+}
+.holo-core svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 420px) {
+  .holo-core {
+    width: 6.5rem;
+  }
+}
 .holo-head h1 {
   margin-top: 0.1rem;
 }

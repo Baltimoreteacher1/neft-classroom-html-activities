@@ -1,0 +1,22 @@
+{
+  "id": "holo-core",
+  "artboard": "HoloCore",
+  "stateMachine": "HoloCore",
+  "purpose": "The Holo Tour core on thelanguagepage.com's Art Museum (/access-practice-lab/art-museum/holo). A ring around four station nodes (Listen at the top, Read on the right, Speak at the bottom, Write on the left): the ring fills and each node lights as the learner finishes that station on the artwork in view, and the centre gem bursts once when the fourth station mints the holo card. It shows finished stations only, never a score, a level or a proficiency result.",
+  "fallback": "An inline SVG with the same disc, ring, four nodes and gem, drawn by holoCoreHTML() in access-practice-lab/src/views/art-museum-holo.js. The host states the count in words (role=img aria-label, EN/ES from the lab's language setting), and the station rail beside it lists each station as done or not.",
+  "usedBy": ["access-practice-lab/src/views/art-museum-holo.js"],
+  "viewModel": {
+    "name": "HoloCore",
+    "properties": {
+      "stations": {
+        "type": "number",
+        "range": [0, 4],
+        "source": "holo-model.js: how many of STATION_IDS are true in progress.lab.holo[artId] (the saved Holo Tour record for this artwork and band)"
+      },
+      "mint": {
+        "type": "trigger",
+        "source": "art-museum-holo.js fires it once, on the render right after the learner finished the fourth station (st.minted === art.id). Never fires when the learner reopens an artwork whose card already exists"
+      }
+    }
+  }
+}

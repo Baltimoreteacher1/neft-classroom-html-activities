@@ -284,6 +284,52 @@ ${entry?.label || ""}</textarea>
     ${feedback(I)}`;
 }
 
+// The Holo core (rive/holo-core): a ring around four station nodes (Listen top, Read right, Speak bottom, Write
+// left). This SVG is the whole picture without Rive; the Rive file draws the same thing over it, with motion.
+const NODES = [
+  [120, 24],
+  [182, 86],
+  [120, 148],
+  [58, 86],
+];
+function holoCoreHTML(I, n) {
+  const hex = Array.from({ length: 6 }, (_, k) => {
+    const a = Math.PI / 6 + (k * Math.PI) / 3;
+    return `${(120 + 22 * Math.cos(a)).toFixed(1)},${(86 + 22 * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+  const nodes = NODES.map(
+    ([x, y], i) =>
+      `<circle cx="${x}" cy="${y}" r="11" fill="#12223a" stroke="#5fe3f0" stroke-width="2"/>${i < n ? `<circle cx="${x}" cy="${y}" r="7" fill="#5fe3f0"/>` : ""}`,
+  ).join("");
+  const svg =
+    `<svg viewBox="0 0 240 180" aria-hidden="true" focusable="false"><circle cx="120" cy="86" r="88" fill="#0b1424"/>` +
+    `<circle cx="120" cy="86" r="62" fill="none" stroke="#27466b" stroke-width="8"/>` +
+    `<circle cx="120" cy="86" r="62" fill="none" stroke="#1aa89c" stroke-width="8" pathLength="100" stroke-dasharray="${n * 25} 100" transform="rotate(180 120 86)"/>` +
+    `${nodes}<polygon points="${hex}" fill="#f6c453" stroke="#0b1424" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  return html`<div class="holo-core" data-holo-core data-stations="${String(n)}" role="img" aria-label="${I.S(`${n} of 4 stations done on this artwork`, `${n} de 4 estaciones hechas en esta obra`)}">${raw(svg)}</div>`;
+}
+
+let core = null; // the Rive controller for the core on screen
+const loadStage = () => import("/assets/rive/rive-stage.js").catch(() => null);
+function mountCore(host) {
+  core?.dispose();
+  core = null;
+  const el = host.querySelector("[data-holo-core]");
+  if (!el) return;
+  const mint = st.fireMint;
+  st.fireMint = false;
+  const proxy = { inner: null, disposed: false, dispose() { this.disposed = true; this.inner?.dispose(); } };
+  core = proxy;
+  loadStage().then((m) => {
+    if (!m || proxy.disposed || !el.isConnected) return;
+    proxy.inner = m.mountRiveAsset(el, "holo-core", {
+      fallback: el.querySelector("svg"),
+      values: { stations: Number(el.dataset.stations) || 0 },
+    });
+    if (mint) proxy.inner.ready.then((on) => on && !proxy.disposed && proxy.inner.fire("mint"));
+  });
+}
+
 function runHTML(I, band, progress, hrefFor, index) {
   const arts = holoArtworks(band);
   const art = arts[index];
@@ -301,11 +347,14 @@ function runHTML(I, band, progress, hrefFor, index) {
   return html`<div class="am am-holo am-holo-run">
     ${crumbs(I, band, hrefFor, art)}
     <header class="holo-head">
-      <p class="holo-kicker">
-        Holo Tour ·
-        ${I.T(`Artwork ${index + 1} of ${arts.length}`, `Obra ${index + 1} de ${arts.length}`)}
-      </p>
-      <h1 lang="en">${art.title.en}</h1>
+      <div>
+        <p class="holo-kicker">
+          Holo Tour ·
+          ${I.T(`Artwork ${index + 1} of ${arts.length}`, `Obra ${index + 1} de ${arts.length}`)}
+        </p>
+        <h1 lang="en">${art.title.en}</h1>
+      </div>
+      ${holoCoreHTML(I, STATIONS.filter((s) => entry?.[s.id]).length)}
     </header>
     <div class="holo-grid${station ? "" : " is-minted"}">
       <figure class="holo-stage">
@@ -378,7 +427,10 @@ function finish(ctx, band, h, art, station, en, es, label) {
   const holo = markStation(p.lab.holo, art.id, station, label);
   h.save(band, { ...p, lab: { ...p.lab, holo } });
   markDomain(h, band, art.roomId, station);
-  if (holoDone(holo[art.id])) st.minted = art.id;
+  if (holoDone(holo[art.id])) {
+    st.minted = art.id;
+    st.fireMint = true;
+  }
   st.flash = { ok: true, en, es };
   st.wrong = { listen: [], read: [] };
   st.focus = true;
@@ -405,6 +457,7 @@ export function mountHolo(host, ctx, band, h) {
   const I = i18nFor(ctx);
   const arts = holoArtworks(band);
   const art = arts[Number(ctx.route.tab) - 1];
+  mountCore(host);
   if (st.focus) {
     st.focus = false;
     host.querySelector("#holoStation")?.focus();
@@ -559,5 +612,7 @@ export function mountHolo(host, ctx, band, h) {
 
 export function unmountHolo() {
   stopSpeech();
+  core?.dispose();
+  core = null;
   st = { artId: "", wrong: { listen: [], read: [] }, flash: null, focus: false, minted: "" };
 }
