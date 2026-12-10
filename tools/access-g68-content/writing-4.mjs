@@ -269,7 +269,7 @@ export default [
     title: "Narrate: The Journey of a Carbon Atom",
     skill: "Writing a science narrative that follows matter through the carbon cycle",
     dir: "Study the model. Plan with the organizer. Then write a short story from the point of view of a carbon atom.",
-    q: "Write a short story from the point of view of one carbon atom. Follow it from the air, into a leaf, through at least one animal, and back to the air. Use science words correctly and keep the events in order.",
+    q: "Write a short story from the point of view of one carbon atom. Follow it from the air, into a leaf, through at least one animal, and back to the air. Use science words correctly, keep the events in order, and explain why the atom ends up back in the air.",
     focus: [
       "a beginning, middle and end",
       "each place the atom travels",

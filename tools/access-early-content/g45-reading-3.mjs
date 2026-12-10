@@ -84,8 +84,8 @@ export default [
     q: "Rani gets on at Pine Street. When should she be at her stop?",
     passageTitle: "A Correction for Bus 14 Riders",
     passage: [
-      "The schedule printed last week had mistakes. Please use only the Corrected column in the table. The order of the first two stops has changed, so Bus 14 now reaches Oak Avenue before Pine Street.",
-      "The times for the library corner, the Maple Street crossing, and the school did not change. This notice is made up for practice.",
+      "Dear Bus 14 families: The schedule printed last week had mistakes. Please use only the Corrected column in the table. The order of the first two stops has changed, so Bus 14 now reaches Oak Avenue before Pine Street. The new order lets the driver avoid a busy left turn near the gas station.",
+      "The times for the library corner, the Maple Street crossing, and the school did not change. The bus waits at each stop for only one minute, so please have your child ready at the time in the table. If you have questions, call the school office before 4:00 p.m. This notice is made up for practice.",
     ],
     table: {
       caption: "Bus 14 Morning Stops",
@@ -361,6 +361,7 @@ export default [
     passage: [
       "This report and its numbers are made up for practice. Two students tested whether a white wrap or a black wrap changes how much a bottle of water warms in the sun. Both bottles were the same size and held the same amount of water. They sat side by side on the same windowsill.",
       "The water in both bottles started at 70 degrees Fahrenheit. The students read each thermometer after thirty minutes. They repeated the test three times.",
+      "Before the test, Jonah predicted that the black-wrap bottle would warm more. Ana thought the color would not matter at all. To keep the test fair, they used the same kind of thermometer in each bottle and started every trial at the same time of day. After each trial, they poured out the water and refilled both bottles with fresh water at 70 degrees. They wrote each reading in the table below.",
     ],
     table: {
       caption: "Water Temperature After Thirty Minutes (degrees Fahrenheit)",
@@ -770,8 +771,8 @@ export default [
     q: "Which two statements are reasons that support the writer's claim?",
     passageTitle: "A Letter to the Editor",
     passage: [
-      "To the editor: Our town should vote to add a bike lane on Maple Road. First, a bike lane keeps riders safe. Right now, children ride next to fast cars, and that is dangerous.",
-      "Second, more people would bike to school and work, so there would be fewer cars and less traffic. Some neighbors worry that a bike lane will take away parking spaces. However, the town can add parking on the side streets, so everyone's needs can be met.",
+      "To the editor: Our town should vote to add a bike lane on Maple Road. I live on Maple Road, and every morning I watch children ride their bikes to school. First, a bike lane keeps riders safe. Right now, children ride next to fast cars, and that is dangerous. Last week, a girl on my block had to stop suddenly when a truck passed very close to her.",
+      "Second, more people would bike to school and work, so there would be fewer cars and less traffic. On Saturdays, families could even ride to the farmers' market instead of driving. Some neighbors worry that a bike lane will take away parking spaces. However, the town can add parking on the side streets, so everyone's needs can be met.",
       "Please vote yes on the bike lane. Sincerely, Mr. Ortiz. This letter is made up for practice.",
     ],
     opts: [

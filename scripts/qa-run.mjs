@@ -548,6 +548,13 @@ const COVERAGE = [
     /^(access-practice-lab\/(src\/cycle\/|content\/cycle\/|cycle\.css$|src\/views\/learn-cycle\.js$)|tools\/(cycle\/|access-learning-cycle(\.test|-e2e)\.mjs$)|docs\/language-page\/learning-cycle\/)/,
     ["validate:learning-cycle", "test", "validate:js-syntax", "check"],
   ],
+  // ACCESS PREP RIGOR: the prep activities (content/g<band>/<Domain>.json), the skill builders (content/prep/) and the
+  // specs that generate them are held to the WIDA Practice Tests' item rules (tools/validate-prep-rigor.mjs, which
+  // reads its thresholds from validate-wida-practice.mjs, so a threshold change re-runs it too).
+  [
+    /^(access-practice-lab\/content\/(g(K|1|2-3|3-5|6-8)\/(Listening|Reading|Speaking|Writing)\.json|prep\/[^/]+\.json)|tools\/(access-early-content\/|access-g68-content\/|validate-prep-rigor\.mjs$|validate-wida-practice\.mjs$))/,
+    ["validate:prep-rigor", "check"],
+  ],
   // WIDA PRACTICE TESTS (/wida-tests, /wida-test/...): the forms, the engine, the player and its gates
   // (WIDA-PRACTICE.md). The browser half is `npm run e2e:wida-practice`.
   [

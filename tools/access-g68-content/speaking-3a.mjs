@@ -660,7 +660,7 @@ export default [
     skill:
       "Comparing two ancient civilizations from a table with similarity and difference language",
     dir: "Look at the table about two ancient civilizations. Plan your comparison, then record yourself.",
-    q: "Tell your partner how Ancient Egypt and Ancient Mesopotamia were alike and different. Use the table to give at least one similarity and two differences.",
+    q: "Compare Ancient Egypt and Ancient Mesopotamia for your partner. Use the table to give at least one similarity and two differences, and explain why rivers mattered to both civilizations.",
     table: {
       caption: "Two ancient civilizations",
       headers: ["Feature", "Ancient Egypt", "Ancient Mesopotamia"],

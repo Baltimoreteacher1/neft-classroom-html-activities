@@ -16,12 +16,12 @@ export default [
     dir: "Listen to the announcement. Choose the time you hear.",
     q: "What time does the class eat lunch today?",
     script:
-      "Good morning, fourth graders. Please line up by the door at eleven thirty. Today we are having pizza and carrots for lunch.",
+      "Good morning, fourth graders. Here is the plan for today. Art class starts at ten thirty, so bring your smocks. Please line up by the door at eleven thirty for lunch. Today we are having pizza and carrots. Recess is after lunch, at twelve thirty. Then music class is at one thirty, so bring your recorders back from recess.",
     opts: ["11:30|🕦", "10:30|🕥", "12:30|🕧", "1:30|🕜"],
     why: [
-      'That time is an hour too early. Listen to the number after the word "at".',
-      "That time is an hour too late. Listen again to the hour the speaker says.",
-      "That time is after noon. The speaker says a time before twelve.",
+      "Ten thirty is when art class starts. Lunch comes after art.",
+      "Twelve thirty is recess. The speaker says recess is after lunch.",
+      "One thirty is music class. Listen for the time you line up for lunch.",
     ],
     vocab: [
       [
@@ -33,8 +33,9 @@ export default [
     ],
     frames: ["The class eats lunch at ___.", "We line up by the ___."],
     focus: ["a time like eleven thirty", "the words line up", "the food names"],
-    correct: 'Yes! You heard "eleven thirty." Numbers and times are important clues.',
-    hint: "Listen for a number after the word at. Say the number in your head.",
+    correct:
+      'Yes! You heard "line up by the door at eleven thirty for lunch." The other times were for art, recess, and music.',
+    hint: "Many times are named. Listen for the time that goes with lining up for lunch.",
     wida: ["Inform: identify a time in an announcement", "Notice number words"],
   },
   {
@@ -47,7 +48,7 @@ export default [
     dir: "Listen to the librarian. Choose ALL the rules you hear. There is more than one answer.",
     q: "Which rules does the librarian say?",
     script:
-      "Welcome to the library. Use a quiet voice. Walk, do not run. Put each book back on the shelf when you finish. You may not eat snacks here.",
+      "Welcome to the library, fourth graders. Before you pick a book, here are the rules. Use a quiet voice, because other classes are reading. Walk, do not run, even if you see a book you really want. Put each book back on the shelf when you finish. You may not eat snacks here. You can eat your snack at the table in the cafeteria after library time.",
     opts: [
       "Use a quiet voice|🤫",
       "Walk in the library|🚶",
@@ -56,8 +57,8 @@ export default [
       "Run to a seat|🏃",
     ],
     why: [
-      "The librarian says you may NOT eat snacks in the library.",
-      "The librarian says do not run. That is the opposite of this choice.",
+      "You may not eat snacks in the library. The table for snacks is in the cafeteria, after library time.",
+      "The librarian says walk, do not run, even when you see a book you really want.",
     ],
     ans: 3,
     vocab: [
@@ -185,17 +186,17 @@ export default [
     dir: "Listen to the science teacher. Then choose the tool and unit.",
     q: "What will the class use to measure the plant?",
     script:
-      "Today we will measure our bean plant. Take a ruler. Put the zero at the bottom of the stem. We measure in centimeters.",
+      "Today we will measure our bean plant to see how tall it is. Yesterday we used a cup to give it water, and the cup is still only for watering. Take a ruler, not the scale. The scale is for weighing rocks in science. Put the zero at the bottom of the stem. We measure in centimeters. Write the number in your plant journal.",
     opts: [
       "A ruler and centimeters|📏",
       "A scale and kilograms|⚖️",
       "A cup and liters|🥤",
-      "A clock and minutes|⏰",
+      "A clock to count minutes|⏰",
     ],
     why: [
-      "A scale measures weight. The class measures how tall the plant is.",
-      "A cup measures liquid. Listen for the tool the class puts at the stem.",
-      "A clock measures time, not height. Listen for the tool and the unit named.",
+      "The teacher says take a ruler, not the scale. The scale is for weighing rocks.",
+      "The cup is only for watering the plant. It does not show how tall the plant is.",
+      "A clock measures time. The class wants to know how tall the plant is.",
     ],
     vocab: [
       [
@@ -226,17 +227,17 @@ export default [
     dir: "Listen to the student council president. Then choose the main idea.",
     q: "What is the main idea of the talk?",
     script:
-      "Our school throws away a lot of paper. Last month, each classroom filled three trash cans with paper that could be recycled. Starting Monday, every room will get a blue bin just for paper. If we all use the bins, we can help trees and keep our school clean.",
+      "Our school throws away a lot of paper. Last month, each classroom filled three trash cans with paper that could be recycled. Our custodian, Mr. Brooks, says the trash bags are heavy with paper every night. Starting Monday, every room will get a blue bin just for paper. The bins will go next to each classroom door. On Fridays, the fifth-grade green team will empty them into the big recycling bin outside. If we all use the bins, we can help trees and keep our school clean.",
     opts: [
       "Blue bins will help the school recycle paper.|♻️",
-      "The school needs more trash cans.|🗑️",
-      "Trees grow better near schools.|🌳",
-      "Classrooms should use less paper.|📄",
+      "The school needs more trash cans for its paper.|🗑️",
+      "Mr. Brooks carries heavy bags of paper each night.|🧹",
+      "Classrooms should use less paper every day.|📄",
     ],
     why: [
-      "The speaker wants less paper in the trash, not more trash cans.",
-      "Trees are mentioned as one benefit. They are a detail, not the main idea.",
-      "Using less paper is a good idea, but the speaker's plan is about the new bins.",
+      "The speaker wants paper out of the trash, not more trash cans to hold it.",
+      "The heavy bags are one detail that shows the problem. The talk is mostly about the plan to fix it.",
+      "Using less paper is a good idea, but the speaker's plan is about the new blue bins.",
     ],
     vocab: [
       [
@@ -304,17 +305,17 @@ export default [
     dir: "Listen to the vote results. Then choose the true statement.",
     q: "Which statement matches the vote results?",
     script:
-      "Our class voted for a game to play on Friday. Kickball got twelve votes. Tag got nine votes. Four square got seven votes. Kickball won, but tag was close.",
+      "Our class voted for a game to play at Friday's fun hour. Every student got one vote, and Mr. Diaz wrote the numbers on the board. Kickball got twelve votes. Tag got nine votes. Four square got seven votes. Two students were absent, so they did not vote. Kickball won, but tag was close, only three votes behind. Next month we will vote again, and the game that came in second this time will get an extra turn.",
     opts: [
       "Kickball got more votes than tag.|⚽",
       "Tag got more votes than kickball.|🏃",
       "Four square got the most votes.|🎾",
-      "Tag and four square tied.|🤝",
+      "Tag lost to kickball by one vote.|🤝",
     ],
     why: [
-      "Compare the numbers: tag was close, but did it get more than kickball?",
-      "Four square got the fewest votes. Listen for which game won.",
-      "Tag and four square got different numbers of votes. Listen to each number again.",
+      "Tag was close, but it was behind. Twelve votes for kickball is more than nine for tag.",
+      "Four square got seven votes, the fewest of the three games. Kickball won.",
+      "Tag was three votes behind, not one. Twelve minus nine is three.",
     ],
     vocab: [
       [
@@ -349,17 +350,17 @@ export default [
     dir: "Listen to the teacher explain how to care for the class hamster. Choose ALL the things the hamster needs each day.",
     q: "What does the hamster need every day?",
     script:
-      "Our hamster needs three things every day. Fresh water goes in the bottle, and a small scoop of food goes in the dish. The hamster also needs a turn on the wheel to exercise. We clean the cage only on Fridays, so you do not need to do that today.",
+      "Our hamster, Peanut, needs three things every day. Fresh water goes in the bottle, and a small scoop of food goes in the dish. Peanut also needs a turn on the wheel to exercise. We clean the cage only on Fridays, so you do not need to do that today. Peanut likes to run at night, so put the wheel back in his cage before you go home. And remember, hamsters clean their own fur, so Peanut never needs a bath. Wash your hands after you hold him.",
     opts: [
-      "Fresh water|💧",
-      "A scoop of food|🥣",
-      "Time on the wheel|🎡",
-      "A clean cage|🧽",
-      "A bath|🛁",
+      "Fresh water in the bottle|💧",
+      "Some food in the dish|🥣",
+      "Exercise on the wheel|🎡",
+      "A cleaned-out cage|🧽",
+      "A bath in warm water|🛁",
     ],
     why: [
       "The cage is cleaned only on Fridays, so it is not an everyday job.",
-      "A bath is never mentioned. Listen for the three daily needs.",
+      "The speaker says hamsters clean their own fur, so Peanut never needs a bath.",
     ],
     ans: 3,
     vocab: [
@@ -443,17 +444,17 @@ export default [
     dir: "Listen to the science teacher. Then choose the best answer.",
     q: "Why did the puddle on the playground get smaller by lunch?",
     script:
-      "This morning there was a big puddle near the swings. By lunch, it was almost gone. Some students think the ground drank it, but that is only part of the story. The sun warmed the water, and the warm water slowly changed into vapor and rose into the air. That is called evaporation, and it happens faster when the weather is warm and windy.",
+      "This morning there was a big puddle near the swings. Ms. Brooks put a ruler in it at nine o'clock, and it was four centimeters deep. By lunch, it was less than one centimeter deep. Some students think the ground drank it, but that is only part of the story. A little water did soak into the dirt, but the ground under the swings is hard and packed down. The sun warmed the water, and the warm water slowly changed into vapor and rose into the air. That is called evaporation, and it happens faster when the weather is warm and a breeze is blowing, like it was all morning.",
     opts: [
-      "The sun warmed the water so it evaporated.|☀️",
-      "The wind pushed the puddle to the grass.|🍃",
-      "The ground drank all of the water.|🌱",
-      "Students stepped in the puddle.|👟",
+      "The sun's heat turned most of it into vapor.|☀️",
+      "The wind pushed the puddle over to the grass.|🍃",
+      "The ground soaked up all of the water.|🌱",
+      "Ms. Brooks measured it with a ruler at nine.|📏",
     ],
     why: [
-      "The speaker never says the wind pushed the water. Listen for what the sun did.",
-      "The speaker says this is only part of the story. Listen for the main cause.",
-      "Stepping in puddles is not in the talk. Listen for the science word.",
+      "A breeze made evaporation faster, but the speaker never says the wind moved the water.",
+      "The speaker says the ground idea is only part of the story. The ground is hard and packed down.",
+      "Ms. Brooks did measure the puddle, but measuring it did not make it smaller.",
     ],
     vocab: [
       [
@@ -471,7 +472,7 @@ export default [
       "the opinion the teacher says is only part of the story",
     ],
     correct:
-      "Right! The sun warmed the water, and that cause led to evaporation. The teacher said the ground idea was only part of the story.",
+      "Right! The sun warmed the water and it changed into vapor: evaporation. Only a little soaked in, because the ground is hard and packed down.",
     hint: "Listen for the word because or a change word. What caused the water to change into vapor?",
     wida: ["Explain: explain a cause and effect", "Language for Science"],
   },
@@ -484,17 +485,17 @@ export default [
     dir: "Listen to two students plan a test. Then choose the best answer.",
     q: "Why is Mai's test not fair?",
     script:
-      "Mai says, I want to find out which paper towel holds the most water. I will test two brands. Brand X gets one big cup of water, and brand Y gets a small spoon of water. Then I will see which towel is wetter. Her partner Luis stops her. He says, wait, you changed two things: the brand and the amount of water.",
+      'Mai says, "I want to find out which paper towel brand holds the most water. I will test two brands. Brand X gets one big cup of water, and brand Y gets a small spoon of water. Then I will see which towel is wetter." Her partner Luis stops her. He says, "Wait, you changed two things: the brand and the amount of water. If brand X is wetter, we will not know why. Was it the brand or the extra water?" Mai agrees. They decide to give both towels one spoon of water, and they cut both towels to the same size.',
     opts: [
-      "She changed the brand and the amount of water.|🧪",
-      "She tested only two kinds of paper towels.|🧻",
-      "She used a cup instead of a ruler.|🥛",
-      "She tested outside the classroom.|🏫",
+      "She changed two things in one test.|🧪",
+      "She tested only two brands of paper towels.|🧻",
+      "She cut the towels to the same size.|🥛",
+      "She planned to see which towel was wetter.|🏫",
     ],
     why: [
-      "Testing two brands is fine. Luis points out a different problem.",
-      "Rulers are never mentioned. Listen to what Luis says Mai changed.",
-      "Where she tested is not in the talk. Listen for the two things that changed.",
+      "Testing two brands is fine. Luis says the problem is that two things changed.",
+      "Cutting the towels to the same size keeps the test fair. That is part of the fix, not the problem.",
+      "Checking which towel is wetter is how Mai measures. Luis does not say that part is a problem.",
     ],
     vocab: [
       [
@@ -516,7 +517,7 @@ export default [
     frames: ["The test is not fair because ___.", "To make it fair, Mai should keep ___ the same."],
     focus: ["what Mai changed", "what Luis noticed", "the words fair test"],
     correct:
-      "Yes! Mai changed the brand and the amount of water. A fair test changes only one thing.",
+      "Yes! Mai changed the brand and the amount of water, so she could not tell which one made the difference. A fair test changes only one thing.",
     hint: "A fair test changes one thing. Listen for everything that is different between brand X and brand Y.",
     wida: ["Argue: evaluate a plan with a reason", "Language for Science"],
   },
@@ -529,17 +530,17 @@ export default [
     dir: "Listen to a student read part of a letter. Then choose the best answer.",
     q: "What does the writer want the mayor to do, and what reason does the writer give?",
     script:
-      "Dear Mayor Patel, I am a fifth grader at Hillside School. Every day, about forty students walk across Pine Street to get to school, but there is no crossing guard. Last week, a car did not stop for my friend. I am writing to ask you to put a crossing guard on Pine Street so every student can arrive safely.",
+      "Dear Mayor Patel, I am a fifth grader at Hillside School. Every day, about forty students walk across Pine Street to get to school, but there is no crossing guard. Last week, a car did not stop for my friend. She was not hurt, but she was very scared. My class counted the cars one morning, and sixty cars drove down Pine Street in ten minutes. Other streets near our school already have crossing guards. I am writing to ask you to put a crossing guard on Pine Street so every student can arrive safely. Thank you for reading my letter. Sincerely, Tomás",
     opts: [
-      "Add a crossing guard because students are not safe now.|🚸",
-      "Build a new school because Pine Street is busy.|🏫",
-      "Close Pine Street because cars are loud.|🚗",
-      "Give students bikes because walking takes time.|🚲",
+      "Add a crossing guard because students are not safe.|🚸",
+      "Move guards from other streets because Pine is busy.|👮",
+      "Close Pine Street because sixty cars drive on it.|🚗",
+      "Count the cars again because the class needs data.|🔢",
     ],
     why: [
-      "The writer asks for one person at the crossing, not a new building.",
-      "The writer never says cars are loud or asks to close the street.",
-      "Bikes are not in the letter. Listen for the exact request and the safety reason.",
+      "Tomás says other streets already have guards, but he asks for a new guard on Pine Street. He never asks to move them.",
+      "Tomás uses the sixty cars as a reason, but he never asks to close the street.",
+      "The class already counted the cars. Counting is the evidence, not the request.",
     ],
     vocab: [
       [

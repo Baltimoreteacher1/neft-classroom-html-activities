@@ -102,14 +102,14 @@ export default [
     passageTitle: "A Rainy Day",
     passage: RAIN,
     opts: [
-      "It rained all morning.|🌧️",
-      "The playground was closed.|🌧️",
-      "There was a card game.|🌧️",
-      "A storm book was due.|🌧️",
+      "Rain kept them from going outside.|🌧️",
+      "They wanted to see the rainbow.|🌈",
+      "Marcus brought a new card game.|🃏",
+      "Priya wanted to read about storms.|📘",
     ],
     why: [
-      'The text does not say the playground was closed. Find the reason before the word "so".',
-      "The card game happened inside, after students stayed in. It is not the reason.",
+      "The rainbow came at lunch, after recess was over. It is not the reason they stayed in.",
+      'Marcus played cards after the students were already in the gym. Find the reason before the word "so".',
       "Priya read a storm book in the gym. That is not why everyone stayed inside.",
     ],
     vocab: [
@@ -174,10 +174,10 @@ export default [
     q: "What is in Shelly's tank?",
     passageTitle: "Shelly the Turtle",
     passage: TURTLE,
-    opts: ["Water|💧", "A flat rock|🪨", "A warm lamp|💡", "A plastic boat|⛵", "A palm tree|🌴"],
+    opts: ["Water|💧", "A flat rock|🪨", "A warm lamp|💡", "A hard shell|🐢", "A pile of sand|🏖️"],
     why: [
-      "A boat is never named. Reread the sentence that tells what Shelly lives in.",
-      "The text does not mention a tree. Find what Shelly climbs onto and rests under.",
+      "Shelly has a hard shell, but it is part of her body. It is not something in the tank.",
+      "Sand is never named. Reread the sentence that tells what Shelly lives in.",
     ],
     ans: 3,
     vocab: [
@@ -292,15 +292,15 @@ export default [
     passageTitle: "How to Wash Your Hands",
     passage: HANDS,
     opts: [
-      "Twenty seconds|🧼",
-      "Just two seconds|🧼",
-      "Two whole minutes|🧼",
-      "About five seconds|🧼",
+      "For twenty seconds|🧼",
+      "Until you make bubbles|🫧",
+      "Until your hands are dry|🧻",
+      "For two whole minutes|⏱️",
     ],
     why: [
-      'That is much too short. Find the step that says "scrub".',
+      "Making bubbles is the step before scrubbing. Keep scrubbing after the bubbles. Find the number in the scrub step.",
+      'Drying is the last step, after you rinse. Find the step that says "scrub".',
       "Minutes are not in the text. Look for the number word in the scrub step.",
-      "Five is not in the text. Reread the scrub step for the number.",
     ],
     vocab: [
       [

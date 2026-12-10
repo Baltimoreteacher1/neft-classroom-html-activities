@@ -110,15 +110,15 @@ const domains = {
           "Escucha. Pon los dibujos del huerto en orden.",
         ],
         q: [
-          "What does Lee do first, next, and last?",
-          "¿Qué hace Lee primero, después y al final?",
+          "What does Theo do first, next, and last?",
+          "¿Qué hace Theo primero, después y al final?",
         ],
         script:
-          "Lee wants to grow a bean plant. First, Lee puts a seed in the soil. Next, Lee pours water on the soil. After many days, a green sprout comes up. Lee smiles at the new plant.",
+          "Theo wants to grow a bean plant. First, Theo puts a seed in the soil. Next, Theo pours water on the soil. After many days, a green sprout comes up. Theo smiles at the new plant.",
         items: [
-          ["w", "Lee waters the soil.", "scene:seed-water"],
-          ["s", "Lee sees a sprout.", "scene:seed-sprout"],
-          ["p", "Lee plants a seed.", "scene:seed-plant"],
+          ["w", "Theo waters the soil.", "scene:seed-water"],
+          ["s", "Theo sees a sprout.", "scene:seed-sprout"],
+          ["p", "Theo plants a seed.", "scene:seed-plant"],
         ],
         answer: ["p", "w", "s"],
         vocab: [
@@ -126,10 +126,10 @@ const domains = {
           v("sprout", "a new small plant", "brote: planta pequeña y nueva"),
         ],
         frame: "First ___, next ___, last ___.",
-        correct: "Lee plants the seed, waters the soil, and later sees a sprout.",
+        correct: "Theo plants the seed, waters the soil, and later sees a sprout.",
         itemFeedback: {
-          p: "The seed goes into the soil before Lee can water it.",
-          w: "Lee gives the planted seed water before it grows.",
+          p: "The seed goes into the soil before Theo can water it.",
+          w: "Theo gives the planted seed water before it grows.",
           s: "The sprout comes up after the seed gets water.",
         },
         hint: "Listen for first, next, and after many days.",

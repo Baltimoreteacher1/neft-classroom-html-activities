@@ -17,8 +17,8 @@ const listening = {
       id: "g23-l-a-pond-log",
       hint: "Listen for what each animal does at the pond.",
       distractorFeedback: {
-        a: "The duck swims in the water. Listen for who sits.",
-        c: "The fish jumps and splashes. Listen for who sits.",
+        a: "The duck swims in the water and looks for food. It does not sit on the log.",
+        c: "The fish swims under the log, not on top of it.",
       },
       level: "A",
       title: "Who Sits on the Log?",
@@ -29,7 +29,7 @@ const listening = {
         "Escucha el cuento. Toca el animal que se sienta en el tronco.",
       ],
       script:
-        "It is a sunny day at the pond. A duck swims in the water. A green frog sits on a log. A fish jumps up and splashes.",
+        "It is a sunny day at the pond. A white duck swims in the water and looks for food. A fish jumps up and splashes, then swims under a log. A green frog hops out of the water. The frog sits on top of the log in the sun.",
       q: ["Which animal sits on the log?", "¿Qué animal se sienta en el tronco?"],
       options: [
         ["a", "the duck", "🦆"],
@@ -42,15 +42,15 @@ const listening = {
         v("log", "a thick piece of a tree trunk", "tronco: pedazo grueso del tronco de un árbol"),
       ],
       frame: "The ___ sits on the log.",
-      correct: "The frog sits on the log. The duck swims and the fish jumps.",
+      correct: "The frog hops out of the water and sits on top of the log. The fish is under it.",
       wida: ["Identify who performs an action in an oral story"],
     },
     {
       id: "g23-l-a-measure-pencil",
       hint: "Listen for what Mia puts next to her pencil.",
       distractorFeedback: {
-        a: "A clock tells time, not how long something is.",
-        c: "A scale tells how heavy something is, not how long.",
+        a: "Mia looks at the clock to see the time, not to measure her pencil.",
+        c: "Mia uses the scale to see how heavy her apple is, not how long the pencil is.",
       },
       level: "A",
       title: "Measuring a Pencil",
@@ -61,8 +61,11 @@ const listening = {
         "Escucha. Toca la herramienta que usa Mia para medir.",
       ],
       script:
-        "Mia wants to know how long her pencil is. She puts it next to a ruler. The pencil is six inches long.",
-      q: ["What does Mia use to measure?", "¿Qué usa Mia para medir?"],
+        "Mia wants to know how long her pencil is. First she looks at the clock. It is almost time for math! Mia puts her pencil next to a ruler and lines up the ends. The pencil is six inches long. Later, she puts her apple on the scale to see how heavy it is.",
+      q: [
+        "What does Mia use to measure how long her pencil is?",
+        "¿Qué usa Mia para medir el largo de su lápiz?",
+      ],
       options: [
         ["a", "a clock", "🕐"],
         ["b", "a ruler", "📏"],
@@ -82,15 +85,15 @@ const listening = {
         ),
       ],
       frame: "Mia uses a ___ to measure.",
-      correct: "A ruler measures length. Mia's pencil is six inches long.",
+      correct: "Mia lines up her pencil next to a ruler. The pencil is six inches long.",
       wida: ["Identify a tool and a quantity in oral input"],
     },
     {
       id: "g23-l-a-lunch-water",
       hint: "Listen to what Leo says about his body.",
       distractorFeedback: {
-        a: "The story never says juice. Listen for Leo's cold drink.",
-        b: "The story never says milk. Listen for Leo's cold drink.",
+        a: "Leo has juice in his bag, but he saves it for after school.",
+        b: "Ben drinks the milk, not Leo.",
       },
       level: "A",
       title: "Leo's Healthy Lunch",
@@ -101,7 +104,7 @@ const listening = {
         "Escucha. Toca lo que Leo toma con el almuerzo.",
       ],
       script:
-        "Leo sits at the lunch table. His plate has an apple, carrots and rice. Leo drinks cold water. He says, water is good for my body.",
+        "Leo sits at the lunch table with his friend Ben. Leo's plate has an apple, carrots and rice. Ben drinks a carton of milk. Leo has juice in his bag, but he saves it for after school. At lunch, Leo drinks cold water. He says, water is good for my body.",
       q: ["What does Leo drink?", "¿Qué toma Leo?"],
       options: [
         ["a", "juice", "🧃"],
@@ -114,15 +117,15 @@ const listening = {
         v("carrot", "a long orange vegetable", "zanahoria: verdura larga y anaranjada"),
       ],
       frame: "Leo drinks ___.",
-      correct: "Leo drinks water. His plate has an apple, carrots and rice.",
+      correct: "Leo saves his juice and drinks cold water at lunch. Ben is the one with milk.",
       wida: ["Identify a detail about food and drink in an oral story"],
     },
     {
       id: "g23-l-b-states-liquid",
       hint: "Listen for which one can pour.",
       distractorFeedback: {
-        a: "Ice keeps its shape, so it is a solid.",
-        c: "Hot water rising from the pot is a gas.",
+        a: "The ice cubes stay square, so they keep their shape. That makes them a solid.",
+        c: "The steam rises into the air. Something that spreads out and floats up is a gas.",
       },
       level: "B",
       title: "Solid, Liquid or Gas?",
@@ -133,12 +136,12 @@ const listening = {
         "Escucha la charla de ciencias. Toca el líquido.",
       ],
       script:
-        "Water can be a solid, a liquid or a gas. Ice is a solid because it keeps its shape. Water in a cup is a liquid because it can pour. When water gets very hot, it turns into a gas and rises from the pot.",
+        "A solid keeps its own shape. A liquid can pour, and it takes the shape of what holds it. A gas spreads out and floats into the air. Now listen. Mr. Diaz holds up ice cubes on a tray, and they stay square. He pours juice from a bottle into a glass. Then he points to the steam rising over a hot pot.",
       q: ["Which one is a liquid?", "¿Cuál es un líquido?"],
       options: [
-        ["a", "ice cubes", "🧊"],
-        ["b", "water in a cup", "🥤"],
-        ["c", "gas from a hot pot", "♨️"],
+        ["a", "the square ice cubes", "🧊"],
+        ["b", "the juice he pours", "🧃"],
+        ["c", "the steam over the pot", "♨️"],
       ],
       answer: "b",
       vocab: [
@@ -153,8 +156,8 @@ const listening = {
           "sólido: algo que mantiene su propia forma",
         ),
       ],
-      frame: "Water in a cup is a ___ because it can ___.",
-      correct: "Water in a cup is a liquid. It pours and takes the shape of the cup.",
+      frame: "The juice is a ___ because it can ___.",
+      correct: "The juice pours into the glass and takes its shape, so the juice is the liquid.",
       wida: ["Classify examples using information from an oral explanation"],
     },
     {
@@ -168,7 +171,7 @@ const listening = {
         "Escucha a la guardia de cruce. Toca los dibujos en orden: primero, después, al final.",
       ],
       script:
-        "Hello, walkers! I am Ms. Lee, your crossing guard. Before you cross, stop at the curb. Do not step into the street yet. Then look left and look right for cars. Wait until I hold up my stop sign. Walk across only after my sign is up. Do not run!",
+        "Hello, walkers! I am Ms. Ortiz, your crossing guard. Before you cross, stop at the curb. Do not step into the street yet. Then look left and look right for cars. Wait until I hold up my stop sign. Walk across only after my sign is up. Do not run!",
       q: ["What do you do first, next and last?", "¿Qué haces primero, después y al final?"],
       items: [
         ["w", "walk across", "🚶"],
@@ -191,12 +194,12 @@ const listening = {
       ],
       frame: "First, ___. Next, ___. Last, ___.",
       correct:
-        "Stop at the curb, look both ways, wait for the sign, then walk. Ms. Lee keeps you safe.",
+        "Stop at the curb, look both ways, wait for the sign, then walk. Ms. Ortiz keeps you safe.",
       itemFeedback: {
         s: "Before you cross tells you when to stop.",
         l: "You look for cars while you wait at the curb.",
-        g: "Ms. Lee holds up her sign after you look.",
-        w: "Ms. Lee says walk only after her sign is up.",
+        g: "Ms. Ortiz holds up her sign after you look.",
+        w: "Ms. Ortiz says walk only after her sign is up.",
       },
       wida: ["Sequence steps in oral directions"],
     },
@@ -204,40 +207,44 @@ const listening = {
       id: "g23-l-b-seeds-fewest",
       hint: 'Listen for each number. "Fewest" means the smallest number.',
       distractorFeedback: {
-        a: "Cara plants ten seeds. Ten is the most.",
-        b: "Ana plants eight seeds. Someone planted fewer than eight.",
+        a: "Ben has five seeds. The bird ate six of Cara's ten, so she has fewer.",
+        b: "Ana planted eight seeds. That is more than Ben and more than Cara has now.",
       },
       level: "B",
       title: "Who Planted the Fewest?",
       skill: "Listening to compare numbers",
       scene: "seed-plant",
       dir: [
-        "Listen. Tap who planted the fewest seeds.",
-        "Escucha. Toca quién sembró menos semillas.",
+        "Listen. Tap who has the fewest seeds in the ground.",
+        "Escucha. Toca quién tiene menos semillas en la tierra.",
       ],
       script:
-        "Three friends plant seeds in the garden. Ana plants eight seeds. Ben plants five seeds. Cara plants ten seeds. Fewest means the smallest number.",
-      q: ["Who planted the fewest seeds?", "¿Quién sembró menos semillas?"],
+        "Three friends plant seeds in the garden. Ana plants eight seeds. Ben plants five seeds and covers them right away. Cara plants ten seeds, but a bird eats six of them before she can cover them with dirt. Now Grandpa Luis asks, who has the fewest seeds left in the ground? Fewest means the smallest number.",
+      q: [
+        "Who has the fewest seeds in the ground now?",
+        "¿Quién tiene menos semillas en la tierra ahora?",
+      ],
       options: [
-        ["a", "Cara", "🧒"],
+        ["a", "Ben", "👦"],
         ["b", "Ana", "👧"],
-        ["c", "Ben", "👦"],
+        ["c", "Cara", "🧒"],
       ],
       answer: "c",
       vocab: [
         v("fewest", "the smallest number of things", "menos: el número más pequeño de cosas"),
         v("plant", "to put seeds in the ground", "sembrar: poner semillas en la tierra"),
       ],
-      frame: "___ planted the fewest seeds.",
-      correct: "Five is less than eight and ten, so Ben planted the fewest.",
+      frame: "___ has the fewest seeds now.",
+      correct:
+        "Cara planted ten, but a bird ate six, so she has four. Four is less than five and eight.",
       wida: ["Compare quantities from oral input"],
     },
     {
       id: "g23-l-b-measure-zero",
       hint: 'Listen for the words "right on" and "not on".',
       distractorFeedback: {
-        b: "Mr. Ruiz says not on the edge. Many rulers have a little space before zero.",
-        c: "The point is the other end of the pencil. You read the number there after you line up.",
+        b: "Mr. Ruiz says not on the edge. Many rulers have a little space before the zero.",
+        c: "The sharp point is the other end of the pencil. You read the number there after you line up the flat end.",
       },
       level: "B",
       title: "Measure Your Pencil",
@@ -248,15 +255,15 @@ const listening = {
         "Escucha al Sr. Ruiz. Toca dónde va el extremo plano del lápiz.",
       ],
       script:
-        "Today we will measure our pencils in centimeters. Take out your ruler and find the zero mark. Put the flat end of your pencil right on the zero mark, not on the edge of the ruler. Then look at the point of your pencil and read the number closest to it.",
+        "Today we will measure our pencils in centimeters. Take out your ruler and find the zero mark. On many rulers there is a little space before the zero. Put the flat end of your pencil right on the zero mark, not on the edge of the ruler. Then look at the sharp point of your pencil and read the number closest to it.",
       q: [
         "Where do you put the flat end of the pencil?",
         "¿Dónde pones el extremo plano del lápiz?",
       ],
       options: [
-        ["a", "on the zero mark", "🎯"],
-        ["b", "on the edge of the ruler", "📏"],
-        ["c", "next to the pencil point", "✏️"],
+        ["a", "where the numbers start at 0", "🎯"],
+        ["b", "at the very end of the ruler", "📏"],
+        ["c", "beside the sharp point", "✏️"],
       ],
       answer: "a",
       vocab: [
@@ -268,15 +275,16 @@ const listening = {
         ),
       ],
       frame: "I put the end of my pencil on the ___.",
-      correct: "Line up the flat end on zero. Then read the number at the point.",
+      correct:
+        "Mr. Ruiz says to put the flat end right on the zero mark, not on the edge of the ruler.",
       wida: ["Follow multi-step oral directions for measuring"],
     },
     {
       id: "g23-l-c-owl-eyes",
       hint: "Listen for what big eyes let in.",
       distractorFeedback: {
-        b: "Big eyes are not for sleep. What do they do?",
-        c: "Owls do not swim. Listen for what big eyes do.",
+        b: "Owls rest with their eyes closed in the day. Big eyes help when they are open at night.",
+        c: "Soft feathers help owls fly quietly. The talk says big eyes let in light.",
       },
       level: "C",
       title: "Why Owls Have Big Eyes",
@@ -286,12 +294,12 @@ const listening = {
         "Escucha la charla sobre animales. Toca por qué los búhos tienen ojos grandes.",
       ],
       script:
-        "Many owls sleep in the day and wake up at night. At night it is dark, so it is hard to see. Owls have big eyes that let in a lot of light. That helps owls see small animals in the dark.",
+        "Many owls sleep in the day and wake up at night. During the day, an owl rests in a tree with its eyes closed. At night it is dark, so it is hard to see. An owl's eyes are very big for its head. Big eyes let in a lot of light, even when there is only a little moonlight. That helps the owl spot mice and other small animals in the dark. Owls also have soft feathers, so they can fly without making a sound.",
       q: ["Why do owls have big eyes?", "¿Por qué los búhos tienen ojos grandes?"],
       options: [
-        ["a", "to see in the dark", "🌙"],
+        ["a", "to find food at night", "🌙"],
         ["b", "to sleep better in the day", "😴"],
-        ["c", "to swim fast in the pond", "🏊"],
+        ["c", "to fly without making noise", "🪶"],
       ],
       answer: "a",
       vocab: [
@@ -299,15 +307,16 @@ const listening = {
         v("dark", "with little or no light", "oscuro: con poca luz o sin luz"),
       ],
       frame: "Owls have big eyes so they can ___.",
-      correct: "Big eyes let in more light, so owls can see in the dark.",
+      correct:
+        "Big eyes let in a lot of light, so owls can spot mice and other small animals in the dark.",
       wida: ["Identify a reason in an oral explanation"],
     },
     {
       id: "g23-l-c-new-student",
       hint: "Listen for what happens right before Mia smiles.",
       distractorFeedback: {
-        a: "There is no prize. Listen for what Ben asks.",
-        c: "Recess was not over. Listen for what Ben asks Mia.",
+        a: "Mia got the sticker in the morning and said a quiet thank you. Her big smile came at recess.",
+        c: "The bell rang after Mia played tag. She smiled before that.",
       },
       level: "C",
       title: "Mia Makes a Friend",
@@ -318,12 +327,12 @@ const listening = {
         "Escucha el cuento. Toca por qué sonrió Mia.",
       ],
       script:
-        "Mia was new at school, and she felt nervous. At recess she stood by the wall. Then Ben walked over. He asked, would you like to play tag with us? Mia smiled and said yes.",
-      q: ["Why did Mia smile?", "¿Por qué sonrió Mia?"],
+        "Mia was new at school, and she felt nervous. She did not know anyone's name yet. In the morning, her teacher gave her a gold star sticker for her neat writing, and Mia said a quiet thank you. At recess she stood alone by the wall and watched the other children. Then Ben walked over. He asked, would you like to play tag with us? Mia smiled a big smile and said yes. She ran with the group until the bell rang.",
+      q: ["Why did Mia smile a big smile at recess?", "¿Por qué Mia sonrió mucho en el recreo?"],
       options: [
-        ["a", "She won a prize.", "🏆"],
-        ["b", "Ben asked her to play.", "🤝"],
-        ["c", "Recess was over.", "🔔"],
+        ["a", "Her teacher gave her a gold star sticker.", "⭐"],
+        ["b", "A classmate invited her into a game.", "🤝"],
+        ["c", "The bell rang to end recess.", "🔔"],
       ],
       answer: "b",
       vocab: [
@@ -331,14 +340,14 @@ const listening = {
         v("recess", "play time at school", "recreo: tiempo de juego en la escuela"),
       ],
       frame: "Mia smiled because ___.",
-      correct: "Ben invited Mia to play, so she felt welcome.",
+      correct: "Mia smiled right after Ben asked her to play tag with the group. She felt welcome.",
       wida: ["Explain a character's feeling using details from an oral story"],
     },
     {
       id: "g23-l-c-plant-needs",
       hint: "Listen for three things a plant needs to grow.",
       distractorFeedback: {
-        b: "The speaker says a plant does not need candy.",
+        b: "The speaker says most plants grow well without plant food from the store.",
       },
       level: "C",
       type: "multiSelect",
@@ -350,14 +359,14 @@ const listening = {
         "Escucha la charla de ciencias. Toca todo lo que necesita una planta. Hay más de una.",
       ],
       script:
-        "Plants are living things. To grow, a plant needs sunlight, water and air. A plant does not need candy. The roots take in water from the soil, and the leaves use the sunlight.",
+        "Plants are living things, and they need a few things to grow. Look at a plant's leaves. The leaves take in air, and they use sunlight to make food for the plant. Now look under the soil. The roots drink water and carry it up the stem. Some people buy plant food at the store, but most plants grow well without it when the soil is good. A plant kept in a dark closet will not grow well, even if you water it.",
       q: [
         "What does a plant need? Choose all that fit.",
         "¿Qué necesita una planta? Elige todas las que sirven.",
       ],
       options: [
         ["a", "sunlight", "☀️"],
-        ["b", "candy", "🍬"],
+        ["b", "store plant food", "🛍️"],
         ["c", "water", "💧"],
         ["d", "air", "🌬️"],
       ],
@@ -375,15 +384,16 @@ const listening = {
         ),
       ],
       frame: "A plant needs ___, ___ and ___.",
-      correct: "Plants need sunlight, water and air. They do not need candy.",
+      correct:
+        "The leaves use air and sunlight, and the roots drink water. Plant food from the store is not needed.",
       wida: ["Identify several details, including a negated one, in an oral science talk"],
     },
     {
       id: "g23-l-c-kite-wind",
       hint: "Listen for what was different on Monday and Tuesday.",
       distractorFeedback: {
-        a: "It never rained. Listen for Monday and Tuesday.",
-        b: "Sam did not go home. He ran across the grass.",
+        a: "Sam used the same kite on Monday and Tuesday.",
+        b: "Sam ran and ran on Monday too, and the kite did not go up.",
       },
       level: "C",
       title: "Sam's Kite",
@@ -394,12 +404,12 @@ const listening = {
         "Escucha el cuento. Toca por qué voló la cometa el martes.",
       ],
       script:
-        "On Monday, Sam tried to fly his kite. It would not go up because there was no wind. On Tuesday the wind blew hard. Sam ran across the grass, and this time the kite flew high.",
+        "On Monday after school, Sam tried to fly his kite in the park. He ran and ran across the grass, but the kite would not go up. The air was very still, and the leaves on the trees did not move at all. On Tuesday, the leaves were shaking and the flag at school was flapping. Sam ran across the grass with the same kite, and this time it flew high above the trees. Sam shouted, look at it go!",
       q: ["Why did the kite fly on Tuesday?", "¿Por qué voló la cometa el martes?"],
       options: [
-        ["a", "It rained.", "🌧️"],
-        ["b", "Sam went home.", "🏠"],
-        ["c", "The wind blew.", "💨"],
+        ["a", "He had a new kite.", "🪁"],
+        ["b", "He ran faster this time.", "🏃"],
+        ["c", "The air was moving.", "💨"],
       ],
       answer: "c",
       vocab: [
@@ -407,7 +417,8 @@ const listening = {
         v("kite", "a toy that flies on a string", "cometa: juguete que vuela con un hilo"),
       ],
       frame: "The kite flew because ___.",
-      correct: "The wind blew on Tuesday. On Monday there was no wind.",
+      correct:
+        "On Tuesday the leaves shook and the flag flapped, so the wind was blowing. On Monday the air was still.",
       wida: ["Identify a cause in an oral story"],
     },
     {
@@ -417,19 +428,19 @@ const listening = {
       skill: "Listening for the order of steps",
       scene: "mail-carrier",
       dir: [
-        "Listen to how mail travels. Tap where the mail carrier takes the letter first.",
-        "Escucha cómo viaja el correo. Toca adónde lleva el cartero la carta primero.",
+        "Listen to how mail travels. Tap where the letter goes after the mail carrier picks it up.",
+        "Escucha cómo viaja el correo. Toca a dónde va la carta después de que el cartero la recoge.",
       ],
       script:
-        "A letter starts in a mailbox. A mail carrier picks it up and takes it to the post office. Workers there sort the letters by street. Then another mail carrier brings the letter to a house.",
+        "A letter starts its trip in a blue mailbox on the corner. In the morning, a mail carrier opens the mailbox and picks up all the letters. She drives them to the post office. Workers there sort the letters by street. The next day, another mail carrier puts the letter in a bag and brings it to a house.",
       q: [
-        "Where does the mail carrier take the letter first?",
-        "¿A dónde lleva el cartero la carta primero?",
+        "Where does the letter go right after the mail carrier picks it up?",
+        "¿A dónde va la carta justo después de que el cartero la recoge?",
       ],
       options: [
-        ["a", "to the post office", "🏤"],
-        ["b", "to a house", "🏠"],
-        ["c", "to a school", "🏫"],
+        ["a", "It is driven to the post office.", "🏤"],
+        ["b", "It is brought to a family's house.", "🏠"],
+        ["c", "It is put back in the mailbox.", "📮"],
       ],
       answer: "a",
       vocab: [
@@ -442,10 +453,10 @@ const listening = {
       ],
       frame: "First the letter goes to the ___.",
       correct:
-        "The mail carrier takes the letter to the post office first. Workers sort it, and then it goes to a house.",
+        "After the mail carrier picks it up, she drives it to the post office, where workers sort it.",
       distractorFeedback: {
-        b: "The letter goes to a house at the end, not first.",
-        c: "A school is not in the story. Listen for the first place after the mailbox.",
+        b: "The letter goes to a house at the end of its trip, after workers sort it.",
+        c: "The mail carrier takes the letters out of the mailbox. The letter does not go back in.",
       },
       hint: "Listen for the first place after the mailbox.",
       wida: [
@@ -461,7 +472,7 @@ const listening = {
       scene: "snow-day",
       dir: ["Listen to the clues. Tap the season.", "Escucha las pistas. Toca la estación."],
       script:
-        "Ben puts on a warm coat and a hat. The air is cold. Snow covers the ground. Ben builds a snowman with his sister.",
+        "Ben looks out the window. The trees have no leaves, and snow covers the ground. Ben puts on a warm coat, a hat and mittens. His sister says, in three months the flowers will come back. Ben smiles. Right now, the pond is frozen, and the air is so cold that he can see his breath.",
       q: ["Which season is it?", "¿Qué estación es?"],
       options: [
         ["a", "summer", "☀️"],
@@ -478,10 +489,11 @@ const listening = {
         v("winter", "the coldest season of the year", "invierno: la estación más fría del año"),
       ],
       frame: "It is ___ because the air is cold and there is snow.",
-      correct: "It is winter. The air is cold and snow covers the ground.",
+      correct:
+        "Snow, bare trees, a frozen pond and cold air are clues that it is winter right now.",
       distractorFeedback: {
-        a: "In summer the air is hot and there is no snow. Listen for the cold and the snow.",
-        c: "In spring the weather gets warmer and flowers grow. Listen for the cold and the snow.",
+        a: "Summer is hot. Ben sees snow, bare trees and a frozen pond.",
+        c: "His sister says the flowers will come back in three months. That is spring later, not now.",
       },
       hint: "Listen for the cold air and the snow.",
       wida: ["Explain: use clues from a story to name the season", "Language for Science"],
@@ -496,8 +508,8 @@ const reading = {
       id: "g23-r-a-pond-duck",
       hint: 'Find the words right after "swims".',
       distractorFeedback: {
-        a: "The sentences do not say box. Find the place word.",
-        c: "Ducks can fly, but read where this duck swims.",
+        a: "The frog sits on a log, not the duck.",
+        c: "A bird flies in the sky. Read where the duck swims.",
       },
       level: "A",
       title: "At the Pond",
@@ -509,12 +521,13 @@ const reading = {
       ],
       passage: [
         "Our class walks to the pond to look for animals.",
+        "A bird flies high in the sky.",
         "The duck swims in the pond.",
         "The frog sits on a log.",
       ],
       q: ["Where does the duck swim?", "¿Dónde nada el pato?"],
       options: [
-        ["a", "in a box", "📦"],
+        ["a", "on a log", "🪵"],
         ["b", "in the pond", "🏞️"],
         ["c", "in the sky", "☁️"],
       ],
@@ -524,15 +537,15 @@ const reading = {
         v("frog", "a green animal that hops", "rana: animal verde que salta"),
       ],
       frame: "The duck swims in the ___.",
-      correct: "The duck swims in the pond.",
+      correct: "The bird is in the sky and the frog is on a log. The duck swims in the pond.",
       wida: ["Identify location in a short text"],
     },
     {
       id: "g23-r-a-measure-ruler",
       hint: "Read the second sentence slowly.",
       distractorFeedback: {
-        b: "Mia does not measure a book. Read the second sentence.",
-        c: "The sentences do not say shoe. Read what Mia measures.",
+        b: "Mia has a math book, but she does not measure it.",
+        c: "The pencil goes in the box. Mia measures the pencil, not the box.",
       },
       level: "A",
       title: "Mia's Measuring Job",
@@ -543,15 +556,15 @@ const reading = {
         "Lee las oraciones. Toca lo que mide Mia.",
       ],
       passage: [
-        "Mia has a new pencil box.",
-        "Will her pencil fit? She measures her pencil with a ruler.",
+        "Mia has a new pencil box and a math book.",
+        "Will her pencil fit in the box? She measures her pencil with a ruler.",
         "It is six inches long. It fits!",
       ],
       q: ["What does Mia measure?", "¿Qué mide Mia?"],
       options: [
         ["a", "her pencil", "✏️"],
         ["b", "her book", "📕"],
-        ["c", "her shoe", "👟"],
+        ["c", "her pencil box", "📦"],
       ],
       answer: "a",
       vocab: [
@@ -559,7 +572,7 @@ const reading = {
         v("pencil", "something you write with", "lápiz: algo con lo que escribes"),
       ],
       frame: "Mia measures her ___.",
-      correct: "Mia measures her pencil with a ruler.",
+      correct: "Mia measures her pencil with a ruler to see if it fits in the box.",
       wida: ["Identify an object in a short text"],
     },
     {
@@ -567,7 +580,7 @@ const reading = {
       hint: 'Find the sentence with the words "red barn".',
       distractorFeedback: {
         a: "The hen is on the grass. Read about the barn.",
-        b: "The sentences never say pig. Read about the barn.",
+        b: "The pig is in the mud by the fence. Read about the barn.",
       },
       level: "A",
       title: "Farm Trip Morning",
@@ -579,6 +592,7 @@ const reading = {
       ],
       passage: [
         "Our class visits a farm.",
+        "A pig rolls in the mud by the fence.",
         "The cow is by the red barn.",
         "The hen is on the grass.",
       ],
@@ -598,15 +612,15 @@ const reading = {
         ),
       ],
       frame: "The ___ is by the red barn.",
-      correct: "The cow is by the barn. The hen is on the grass.",
+      correct: "The pig is by the fence and the hen is on the grass. The cow is by the red barn.",
       wida: ["Identify who and where in a short text"],
     },
     {
       id: "g23-r-b-wash-steps",
       hint: 'Find the order words: "first", "next", "then", "last".',
       distractorFeedback: {
-        a: "Drying is the last step. What comes right after soap?",
-        c: "Lunch is not a step. Read the step after soap.",
+        a: "Drying is the last step. You rinse before you dry.",
+        c: "Wetting your hands is the first step, before the soap.",
       },
       level: "B",
       title: "How to Wash Your Hands",
@@ -617,17 +631,18 @@ const reading = {
         "Lee los pasos. Toca lo que haces después de frotar el jabón.",
       ],
       passage: [
-        "Washing your hands keeps germs away.",
+        "Washing your hands keeps germs away, so wash them before you eat.",
         "First, wet your hands with clean water.",
-        "Next, rub soap on your hands until you see bubbles.",
+        "Next, rub soap on your hands until you see bubbles. Scrub for as long as it takes to sing the ABC song.",
         "Then, rinse the soap off with water.",
         "Last, dry your hands with a clean towel.",
+        "Now your hands are ready for lunch.",
       ],
       q: ["What do you do after you rub on soap?", "¿Qué haces después de frotar el jabón?"],
       options: [
-        ["a", "dry with a towel", "🧻"],
-        ["b", "rinse with water", "🚿"],
-        ["c", "eat lunch", "🍎"],
+        ["a", "dry them with a towel", "🧻"],
+        ["b", "wash the soap off", "🚿"],
+        ["c", "wet them with water", "💧"],
       ],
       answer: "b",
       vocab: [
@@ -639,15 +654,16 @@ const reading = {
         v("rinse", "to wash off with water", "enjuagar: quitar con agua"),
       ],
       frame: "After soap, I ___.",
-      correct: "After soap, you rinse. Then you dry your hands.",
+      correct:
+        "The text says, Then, rinse the soap off with water. That step comes right after the soap.",
       wida: ["Identify a step in a procedural text using signal words"],
     },
     {
       id: "g23-r-b-moon-light",
       hint: 'Read the sentence with the word "because".',
       distractorFeedback: {
-        b: "The moon does not make its own light.",
-        c: "Stars do not paint the moon. Read the second sentence.",
+        b: "The text says the moon does not make its own light.",
+        c: "The text says starlight is too weak to light up the moon.",
       },
       level: "B",
       title: "Why the Moon Shines",
@@ -658,15 +674,17 @@ const reading = {
         "Lee sobre la luna. Toca por qué brilla la luna.",
       ],
       passage: [
-        "The moon does not make its own light.",
-        "It shines because light from the sun bounces off it.",
+        "The moon looks bright at night, but it does not make its own light.",
+        "The sun is a star that makes its own light.",
+        "The moon shines because light from the sun hits it and bounces off.",
+        "Other stars are very far away, so their light is too weak to light up the moon.",
         "On some nights we see a round, full moon. On other nights we see only a thin curve.",
       ],
       q: ["Why does the moon shine?", "¿Por qué brilla la luna?"],
       options: [
-        ["a", "Light from the sun bounces off it.", "☀️"],
-        ["b", "It has a lamp inside.", "💡"],
-        ["c", "The stars paint it.", "⭐"],
+        ["a", "Sunlight hits it and bounces back.", "☀️"],
+        ["b", "It makes its own light, like a lamp.", "💡"],
+        ["c", "Light from the stars shines on it.", "⭐"],
       ],
       answer: "a",
       vocab: [
@@ -678,34 +696,39 @@ const reading = {
         ),
       ],
       frame: "The moon shines because ___.",
-      correct: "The moon shines because sunlight bounces off it.",
+      correct: "The moon shines because light from the sun hits it and bounces off.",
       wida: ["Identify a reason in an informational text"],
     },
     {
       id: "g23-r-b-doctor-helpers",
       hint: 'Find the sentence with the word "tall".',
       distractorFeedback: {
-        a: "There are no bus drivers. Read the last sentence.",
-        b: "There are no mail carriers. Read the last sentence.",
+        a: "The doctor checks your ears, eyes and heart.",
+        b: "The dentist looks at your teeth.",
       },
       level: "B",
       title: "Helpers Who Keep Us Healthy",
       skill: "Reading to find who does a job",
       scene: "doctor-visit",
       dir: [
-        "Read about health helpers. Tap who may measure how tall you are.",
-        "Lee sobre los ayudantes de la salud. Toca quién puede medir tu estatura.",
+        "Read about health helpers. Tap who most likely measured Kofi.",
+        "Lee sobre los ayudantes de la salud. Toca quién probablemente midió a Kofi.",
       ],
       passage: [
-        "Doctors help keep us healthy.",
-        "A doctor checks your ears, your eyes and your heart.",
+        "Many helpers keep us healthy.",
+        "A doctor checks your ears, your eyes and your heart. The doctor also listens to you breathe.",
         "A nurse may measure how tall you are and how much you weigh.",
+        "A dentist looks at your teeth and shows you how to brush.",
+        "At a checkup, the nurse often sees you first. Then the doctor comes in.",
       ],
-      q: ["Who may measure how tall you are?", "¿Quién puede medir tu estatura?"],
+      q: [
+        "Kofi is at his checkup. Someone finds out that he is 50 inches tall. Which helper most likely did this?",
+        "Kofi está en su chequeo. Alguien mide que tiene 50 pulgadas de estatura. ¿Qué ayudante probablemente lo hizo?",
+      ],
       options: [
-        ["a", "a bus driver", "🚌"],
-        ["b", "a mail carrier", "📬"],
-        ["c", "a nurse", "💉"],
+        ["a", "doctor", "🩺"],
+        ["b", "dentist", "🦷"],
+        ["c", "nurse", "💉"],
       ],
       answer: "c",
       vocab: [
@@ -717,7 +740,7 @@ const reading = {
         v("weigh", "to find out how heavy something is", "pesar: averiguar qué tan pesado es algo"),
       ],
       frame: "A ___ may measure how tall you are.",
-      correct: "A nurse may measure your height and weight.",
+      correct: "The text says a nurse may measure how tall you are.",
       wida: ["Identify who performs a job in an informational text"],
     },
     {
@@ -772,31 +795,32 @@ const reading = {
       id: "g23-r-c-three-states",
       hint: 'Read the sentence with the word "flows".',
       distractorFeedback: {
-        a: "A solid keeps its own shape, like an ice cube.",
-        b: "A gas spreads out to fill the space.",
+        a: "A solid keeps its own shape. The milk changed shape to fit the bowl.",
+        b: "A gas spreads out to fill all the space. The milk stays down in the bowl.",
       },
       level: "C",
       title: "Three States of Matter",
       skill: "Reading a science text to match a description",
       scene: "ice-melt",
       dir: [
-        "Read the text. Tap the state that flows and takes the shape of its container.",
-        "Lee el texto. Toca el estado que fluye y toma la forma de su recipiente.",
+        "Read the text. Tap the state of matter the milk is.",
+        "Lee el texto. Toca el estado de la materia de la leche.",
       ],
       passage: [
-        "Everything around us is made of matter. Matter has three common states.",
-        "A solid, like an ice cube, keeps its own shape.",
-        "A liquid, like water, flows and takes the shape of its container.",
-        "A gas, like the air in a balloon, spreads out to fill the space it is in.",
+        "Everything around us is made of matter. Matter has three common states: solid, liquid and gas.",
+        "A solid keeps its own shape. An ice cube stays a cube, even if you put it in a bowl.",
+        "A liquid flows. It takes the shape of its container, the thing that holds it. Water in a tall glass is tall and thin. Pour it into a bowl, and it becomes wide and flat.",
+        "A gas spreads out to fill all the space it is in. The air in a balloon fills the whole balloon.",
+        "Heat can change matter from one state to another.",
       ],
       q: [
-        "Which state flows and takes the shape of its container?",
-        "¿Qué estado fluye y toma la forma de su recipiente?",
+        "Kemi pours milk from a carton into a round bowl. The milk flows into the bowl and becomes round like the bowl. What state of matter is the milk?",
+        "Kemi echa leche de un cartón en un tazón redondo. La leche fluye y toma la forma redonda del tazón. ¿En qué estado de la materia está la leche?",
       ],
       options: [
-        ["a", "a solid", "🧱"],
-        ["b", "a gas", "💨"],
-        ["c", "a liquid", "💧"],
+        ["a", "solid", "🧱"],
+        ["b", "gas", "💨"],
+        ["c", "liquid", "💧"],
       ],
       answer: "c",
       vocab: [
@@ -804,7 +828,8 @@ const reading = {
         v("container", "something that holds things", "recipiente: algo que guarda cosas"),
       ],
       frame: "A ___ flows and takes the shape of its container.",
-      correct: "A liquid flows and takes the shape of its container, like water in a cup.",
+      correct:
+        "The milk flows and takes the shape of the bowl. The text says that is what a liquid does.",
       wida: ["Match a description to a concept in an informational text"],
     },
     {
@@ -893,10 +918,10 @@ const reading = {
     },
     {
       id: "g23-r-c-cookies-more",
-      hint: "Read the last sentence. Compare the two numbers.",
+      hint: "Change each child's number one step at a time.",
       distractorFeedback: {
-        a: "Jo has three cookies now. Compare three with Nina's number.",
-        c: "Five and three are not the same number.",
+        a: "Jo gets two cookies from Rosa and one from Grandma, so he has 5. Rosa has 7.",
+        c: "Rosa has 7 and Jo has 5. Those numbers are not the same.",
       },
       level: "C",
       title: "Sharing Cookies",
@@ -907,23 +932,25 @@ const reading = {
         "Lee el cuento. Toca quién tiene más galletas ahora.",
       ],
       passage: [
-        "Nina has six cookies. Jo has two cookies.",
-        "Nina gives Jo one cookie.",
-        "Now Nina has five cookies and Jo has three cookies.",
+        "Rosa and her little brother Jo bake cookies with Grandma on Saturday.",
+        "When the cookies cool, Grandma puts eight cookies on Rosa's plate and two cookies on Jo's plate.",
+        "Jo looks at his plate and frowns. Rosa sees that he has fewer, so she gives him two of her cookies. Jo stops frowning and says thank you.",
+        "Then Grandma finds two more cookies on the tray. She gives one to Rosa and one to Jo.",
+        "Rosa says, Let's count again! Jo counts the cookies on his plate, and Rosa counts the cookies on hers.",
       ],
       q: ["Who has more cookies now?", "¿Quién tiene más galletas ahora?"],
       options: [
         ["a", "Jo", "👦"],
-        ["b", "Nina", "👧"],
-        ["c", "they have the same", "🤝"],
+        ["b", "Rosa", "👧"],
+        ["c", "the same", "🤝"],
       ],
       answer: "b",
       vocab: [
         v("more", "a bigger number", "más: un número mayor"),
         v("share", "to give some to others", "compartir: dar un poco a otros"),
       ],
-      frame: "___ has more. Five is more than three.",
-      correct: "Nina has five and Jo has three. Five is more than three.",
+      frame: "___ has more. ___ is more than ___.",
+      correct: "Rosa has 8 − 2 + 1 = 7. Jo has 2 + 2 + 1 = 5. Seven is more than five.",
       wida: ["Compare quantities in a short narrative"],
     },
     {
@@ -932,19 +959,24 @@ const reading = {
       title: "Reading a Map Key",
       skill: "Reading to learn what a map symbol means",
       dir: [
-        "Read about maps. Tap what a map key tells.",
-        "Lee sobre los mapas. Toca lo que dice la clave de un mapa.",
+        "Read about maps. Tap where Amir should look.",
+        "Lee sobre los mapas. Toca dónde debe mirar Amir.",
       ],
       passage: [
         "A map is a drawing of a place as if you were looking down from above.",
         "A map uses symbols to show things. A star can show a school. A blue line can show a river.",
-        "A map key is a small box on the map. It tells what each symbol means.",
+        "A map key is a small box in the corner of the map. It tells what each symbol means.",
+        "A scale bar is a line that shows how far apart places are.",
+        "The title at the top tells what place the map shows.",
       ],
-      q: ["What does a map key tell?", "¿Qué dice la clave de un mapa?"],
+      q: [
+        "Amir sees a green tree shape on a map. Where should he look to find out what it shows?",
+        "Amir ve un árbol verde en un mapa. ¿Dónde debe mirar para saber qué muestra?",
+      ],
       options: [
-        ["a", "how far to walk", "🚶"],
-        ["b", "what each symbol means", "🔑"],
-        ["c", "who made the map", "✏️"],
+        ["a", "at the scale bar", "📏"],
+        ["b", "in the map key", "🔑"],
+        ["c", "at the title on top", "🏷️"],
       ],
       answer: "b",
       vocab: [
@@ -960,10 +992,11 @@ const reading = {
         ),
       ],
       frame: "A map key tells what each ___ means.",
-      correct: "A map key tells what each symbol means.",
+      correct:
+        "The map key tells what each symbol means, so it tells what the green tree shape shows.",
       distractorFeedback: {
-        a: "The passage does not say a key tells how far to walk. Reread the last sentence.",
-        c: "The passage does not say who made the map. Reread the last sentence.",
+        a: "The scale bar shows how far apart places are, not what a symbol means.",
+        c: "The title tells what place the map shows, not what one symbol means.",
       },
       hint: "Reread the last sentence.",
       wida: ["Inform: find the meaning of a map symbol in a text", "Language for Social Studies"],
@@ -980,12 +1013,13 @@ const reading = {
       ],
       passage: [
         "A duck swims and eats. A frog jumps and grows. A fish swims in the water.",
-        "All of them are living things. Living things need water. They grow and change.",
-        "A rock is not a living thing. It does not grow or change.",
+        "All of them are living things. Living things need food and water. They grow and change.",
+        "A rock sits at the edge of the pond. Water splashes on it, and green moss grows on top of it.",
+        "The moss is alive, but the rock itself does not eat, grow or change.",
       ],
       q: ["Which one is not a living thing?", "¿Cuál no es un ser vivo?"],
       options: [
-        ["a", "duck", "🦆"],
+        ["a", "moss", "🌿"],
         ["b", "frog", "🐸"],
         ["c", "rock", "🪨"],
       ],
@@ -995,10 +1029,11 @@ const reading = {
         v("rock", "a hard piece of stone", "roca: pedazo duro de piedra"),
       ],
       frame: "A ___ is not a living thing because it does not grow.",
-      correct: "A rock is not a living thing. It does not grow or change.",
+      correct:
+        "The rock does not eat, grow or change, so it is not a living thing. The moss on it is alive.",
       distractorFeedback: {
-        a: "A duck grows and changes, so it is a living thing. Reread the last sentence.",
-        b: "A frog grows and changes, so it is a living thing. Reread the last sentence.",
+        a: "Moss grows on the rock, and the text says the moss is alive.",
+        b: "A frog jumps and grows, so it is a living thing.",
       },
       hint: "Reread the last sentence. Which one does not grow or change?",
       wida: ["Inform: sort living and nonliving things using a text", "Language for Science"],
@@ -1223,15 +1258,18 @@ const speaking = {
         "Look at the crosswalk. Tell a friend how to cross the street safely.",
         "Mira el paso peatonal. Dile a un amigo cómo cruzar la calle con seguridad.",
       ],
-      q: ["How do you cross the street safely?", "¿Cómo se cruza la calle con seguridad?"],
+      q: [
+        "How do you cross the street safely? Why is each step important?",
+        "¿Cómo cruzas la calle con seguridad? ¿Por qué es importante cada paso?",
+      ],
       model: [
         "Leo, age 8",
-        "First, stop at the curb. Next, look both ways. Then walk across when it is safe, because cars can be fast.",
+        "First, stop at the curb. Next, look left and right, because cars can come from both ways. Then walk across when it is safe, and do not run, so you will not fall.",
       ],
       models: {
         A: "Look both ways.",
         B: "First, stop. Then look both ways.",
-        C: "First, stop at the curb. Next, look both ways. Then walk across when it is safe, because cars can be fast.",
+        C: "First, stop at the curb. Next, look left and right, because cars can come from both ways. Then walk across when it is safe, and do not run, so you will not fall.",
       },
       sayFor: SAY3,
       vocab: [
@@ -1253,15 +1291,18 @@ const speaking = {
         "Look at the pot. Tell what happens when water gets very hot.",
         "Mira la olla. Di qué pasa cuando el agua se calienta mucho.",
       ],
-      q: ["What happens when water gets very hot?", "¿Qué pasa cuando el agua se calienta mucho?"],
+      q: [
+        "What happens when water gets very hot? Explain why we see steam.",
+        "¿Qué pasa cuando el agua se calienta mucho? Explica por qué vemos vapor.",
+      ],
       model: [
         "Sofia, age 7",
-        "The water gets hot. Some of it turns into a gas and goes up. We see steam above the pot.",
+        "When the water gets very hot, it starts to bubble. Some of the water turns into a gas and goes up into the air. We see steam above the pot because the hot water is changing into a gas.",
       ],
       models: {
         A: "The water makes steam.",
         B: "The water gets hot and makes steam.",
-        C: "The water gets hot. Some of it turns into a gas and goes up. We see steam above the pot.",
+        C: "When the water gets very hot, it starts to bubble. Some of the water turns into a gas and goes up into the air. We see steam above the pot because the hot water is changing into a gas.",
       },
       sayFor: SAY3,
       vocab: [
@@ -1290,12 +1331,12 @@ const speaking = {
       q: ["How would you help? Why?", "¿Cómo ayudarías? ¿Por qué?"],
       model: [
         "Leo, age 8",
-        "I would say, I am sorry. I would share my snack, because friends help each other.",
+        "I would say, I am sorry you feel sad. Then I would sit with him and share my snack, because friends help each other when they feel bad.",
       ],
       models: {
         A: "I say sorry.",
         B: "I would say sorry and sit with him.",
-        C: "I would say, I am sorry. I would share my snack, because friends help each other.",
+        C: "I would say, I am sorry you feel sad. Then I would sit with him and share my snack, because friends help each other when they feel bad.",
       },
       sayFor: SAY3,
       vocab: [
@@ -1314,18 +1355,21 @@ const speaking = {
       skill: "Telling about a family meal with details",
       scene: "family-dinner",
       dir: [
-        "Look at the family. Tell who is at dinner and what you like about family meals.",
-        "Mira a la familia. Di quién está en la cena y qué te gusta de las comidas en familia.",
+        "Look at the family. Tell who is at dinner and why you like family meals.",
+        "Mira a la familia. Di quién está en la cena y por qué te gustan las comidas en familia.",
       ],
-      q: ["Who is at dinner? What do you like about it?", "¿Quién está en la cena? ¿Qué te gusta?"],
+      q: [
+        "Who is at dinner? Why do you like family meals?",
+        "¿Quién está en la cena? ¿Por qué te gustan las comidas en familia?",
+      ],
       model: [
         "Sofia, age 7",
-        "My mom, my dad and my brother eat dinner with me. I like it because we talk about our day.",
+        "My mom, my dad and my brother eat dinner with me. I like family meals because we talk about our day, and everyone helps set the table.",
       ],
       models: {
         A: "My family eats.",
         B: "My mom and dad eat with me.",
-        C: "My mom, my dad and my brother eat dinner with me. I like it because we talk about our day.",
+        C: "My mom, my dad and my brother eat dinner with me. I like family meals because we talk about our day, and everyone helps set the table.",
       },
       sayFor: SAY3,
       vocab: [
@@ -1618,12 +1662,12 @@ const writing = {
       skill: "Writing to explain a science idea",
       scene: "ice-melt",
       dir: [
-        "Print your page. Write three sentences about ice, water and steam.",
-        "Imprime tu página. Escribe tres oraciones sobre el hielo, el agua y el vapor.",
+        "Print your page. Write about ice, water and steam. Explain how heat changes them.",
+        "Imprime tu página. Escribe sobre el hielo, el agua y el vapor. Explica cómo el calor los cambia.",
       ],
       q: [
-        "How are ice, water and steam different?",
-        "¿En qué se diferencian el hielo, el agua y el vapor?",
+        "How are ice, water and steam different? Explain what makes each one change.",
+        "¿En qué se diferencian el hielo, el agua y el vapor? Explica qué hace cambiar a cada uno.",
       ],
       bank: ["solid", "liquid", "gas", "melts", "heat"],
       writeFor: [
@@ -1645,7 +1689,7 @@ const writing = {
       models: {
         A: "Ice is a solid. When it melts, it is a liquid. With more heat, it becomes a gas.",
         B: "Ice is a solid. When it melts, it is a liquid called water. With more heat, it becomes a gas called steam.",
-        C: "Ice is a solid that keeps its shape. When ice melts, it becomes liquid water that can flow. With more heat, water becomes steam, a gas that floats into the air.",
+        C: "Ice is a solid that keeps its shape. When ice gets warm, it melts and becomes liquid water that can flow. With more heat, water becomes steam, a gas that floats into the air. Heat is what makes each one change.",
       },
       modelNotes: {
         A: "Names the state of matter for ice, water and steam in order.",
@@ -1664,7 +1708,10 @@ const writing = {
         "Print your page. Write the steps to cross the street. Use First, Next and Last.",
         "Imprime tu página. Escribe los pasos para cruzar la calle. Usa First, Next y Last.",
       ],
-      q: ["How do you cross the street safely?", "¿Cómo se cruza la calle con seguridad?"],
+      q: [
+        "How do you cross the street safely? Explain why each step keeps you safe.",
+        "¿Cómo cruzas la calle con seguridad? Explica por qué cada paso te protege.",
+      ],
       bank: ["stop", "look", "wait", "walk", "safe"],
       writeFor: [
         "I wrote three steps in order.",
@@ -1685,7 +1732,7 @@ const writing = {
       models: {
         A: "First, stop at the corner. Next, look both ways. Last, walk across.",
         B: "First, stop at the curb. Next, look left and right for cars. Last, walk when it is safe.",
-        C: "First, stop at the curb. Next, look left and right and wait for the walk sign. Last, walk across. These steps keep you safe because drivers can see you.",
+        C: "First, stop at the curb. Next, look left and right and wait for the walk sign, because cars may be coming. Last, walk across and do not run. These steps keep you safe because drivers can see you.",
       },
       modelNotes: {
         A: "Three steps in order with First, Next and Last.",
@@ -1704,7 +1751,10 @@ const writing = {
         "Print your page. Write a welcome note to a new student.",
         "Imprime tu página. Escribe una nota de bienvenida para un estudiante nuevo.",
       ],
-      q: ["What would you write to a new student?", "¿Qué escribirías a un estudiante nuevo?"],
+      q: [
+        "What would you write to a new student? Tell why they will like our class.",
+        "¿Qué le escribirías a un estudiante nuevo? Di por qué le gustará nuestra clase.",
+      ],
       bank: ["Dear", "welcome", "friend", "play", "Your friend"],
       writeFor: [
         "I started with Dear and a name.",
@@ -1725,7 +1775,7 @@ const writing = {
       models: {
         A: "Dear Leo, Welcome to our class! We can play. Your friend, Mia",
         B: "Dear Leo, Welcome to our class! We can play tag at recess. Your friend, Mia",
-        C: "Dear Leo, Welcome to our class! We can play tag at recess, and I can show you the library. I hope we can be friends. Your friend, Mia",
+        C: "Dear Leo, Welcome to our class! We can play tag at recess, and I can show you the library. I think you will like our class because everyone helps each other. I hope we can be friends. Your friend, Mia",
       },
       modelNotes: {
         A: "Has Dear, a welcome, one kind sentence and a signed name.",
@@ -1765,7 +1815,7 @@ const writing = {
       models: {
         A: "I would pack an apple and a sandwich because they are healthy.",
         B: "I would pack carrots and rice because vegetables and grains give me energy.",
-        C: "I would pack chicken and carrots because they give my body protein and vegetables. This lunch helps me grow strong and learn all day.",
+        C: "I would pack chicken, carrots and an apple because they give my body protein, vegetables and fruit. I would drink water instead of soda, because water has no sugar. This lunch helps me grow strong and learn all day.",
       },
       modelNotes: {
         A: "Names two foods and gives a reason with 'because'.",

@@ -157,13 +157,13 @@ export function checkRouted(data, domain, cluster, fileExists = () => true, ids 
 }
 
 // ---------- rigor: the item-writing tells that make a form easy ----------
-const normText = (t) =>
+export const normText = (t) =>
   String(t)
     .toLowerCase()
     .replace(/[^a-z0-9 ]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-const wordsIn = (t) => (normText(t) ? normText(t).split(" ").length : 0);
+export const wordsIn = (t) => (normText(t) ? normText(t).split(" ").length : 0);
 /** Minimum stimulus words for B and C folders, by domain and cluster. */
 export const MIN_WORDS = {
   reading: {

@@ -574,11 +574,12 @@ export default [
     title: "A Day I Learned Something",
     skill: "Write a personal narrative with details, feelings, and reflection",
     dir: "Write about a day you learned something new, like riding a bike. Tell what happened, how you felt, and what you learned.",
-    q: "Tell about a time you learned something. Write a personal narrative.",
+    q: "Tell about a time you learned something. Write a personal narrative, and explain why that lesson still matters to you.",
     focus: [
       "a beginning that sets the scene",
       "events in order with details and feelings",
       "what you learned at the end",
+      "why the lesson still matters to you",
     ],
     label: "Write your narrative",
     bank: [
@@ -596,7 +597,7 @@ export default [
     models: {
       A: "I learned to ride a bike. I fell. Then I did it.",
       B: "Last summer, I learned to ride a bike. At first, I was nervous and I fell twice. Finally, I rode all the way down the street and felt proud.",
-      C: "Last summer, my dad took me to the parking lot to learn to ride a bike. At first, I was nervous, and I fell twice. After a while, I stopped looking at my feet and looked straight ahead, and suddenly I was riding. By the end of the day, I felt proud because I learned that practice and patience can make hard things possible.",
+      C: "Last summer, my dad took me to the parking lot to learn to ride a bike. At first, I was nervous, and I fell twice. After a while, I stopped looking at my feet and looked straight ahead, and suddenly I was riding. By the end of the day, I felt proud because I learned that practice and patience can make hard things possible. That lesson still matters to me, because now when math feels hard, I remember falling off my bike and getting back on.",
     },
     vocab: [
       [
@@ -623,7 +624,7 @@ export default [
     title: "A Letter to the Principal",
     skill: "Write a formal letter with a request and reasons",
     dir: "Write a letter asking your principal for a school improvement, like a quiet reading corner. Include a greeting, a request, two reasons, and a closing.",
-    q: "What would you ask your principal to do? Write a letter with reasons.",
+    q: "What would you ask your principal to do? Write a letter to convince your principal, and explain why your idea would help students.",
     focus: ["a greeting and a clear request", "two reasons with details", "a polite closing"],
     label: "Write your letter",
     bank: [
@@ -641,7 +642,7 @@ export default [
     models: {
       A: "Dear Principal, please add a reading corner. Thank you.",
       B: "Dear Principal Cruz, I am writing to ask you to add a quiet reading corner. One reason is that some students need a calm place. Thank you, Sam.",
-      C: "Dear Principal Cruz, I am writing to ask you to add a quiet reading corner in the library. One reason is that many students need a calm place to read after lunch. Another reason is that more students would enjoy books if they had comfortable seats. Thank you for thinking about my idea. Sincerely, Sam",
+      C: "Dear Principal Cruz, I am writing to ask you to add a quiet reading corner in the library. One reason is that many students need a calm place to read after lunch. Another reason is that more students would enjoy books if they had comfortable seats. Right now the library is busy and loud at lunch, so it is hard to finish even one chapter. A quiet corner would help students read more, and reading more makes us better readers. Thank you for thinking about my idea. Sincerely, Sam",
     },
     vocab: [
       [

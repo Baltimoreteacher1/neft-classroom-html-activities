@@ -106,7 +106,7 @@ export default [
     models: {
       A: "Can you help me, please?",
       B: "Excuse me, can you help me, please? I do not understand number four.",
-      C: "Excuse me, Ms. Lee. I tried number four, but I do not understand how to start. Can you show me the first step, please?",
+      C: "Excuse me, Ms. Torres. I tried number four, but I do not understand how to start. Can you show me the first step, please?",
     },
     vocab: [
       ["understand", "to know what something means", "entender: saber lo que algo significa"],
@@ -429,17 +429,18 @@ export default [
     title: "Retell and Respond",
     skill: "Retell a story with beginning, middle, and end, then respond",
     dir: "Think of a story or movie you know well. Plan a short retell with a beginning, middle, and end, plus what it teaches. Then record.",
-    q: "Retell a story you know. What happens, and what does it teach?",
+    q: "Retell a story you know. What happens, what does it teach, and why do you think so?",
     focus: [
       "a beginning, middle, and end",
       "the main character and the problem",
       "what the story teaches",
+      "a reason from the story that shows why that is the lesson",
     ],
     label: "Planning notes",
     models: {
       A: "In the story, a boy loses his dog. He finds it. He is happy.",
       B: "In the story, a boy loses his dog. He searches the park and asks neighbors. In the end, he finds the dog and learns to keep a collar on it.",
-      C: "In the story, a boy named Eli loses his dog at the park. He searches under benches and asks every neighbor, and finally a girl helps him find the dog by the pond. The story teaches that asking for help can solve a problem faster than trying alone.",
+      C: "In the story, a boy named Eli loses his dog at the park. He searches under benches and asks every neighbor, and finally a girl helps him find the dog by the pond. The story teaches that asking for help can solve a problem faster than trying alone. I think so because Eli searches by himself for a long time and finds nothing, but as soon as he asks for help, the dog is found.",
     },
     vocab: [
       [

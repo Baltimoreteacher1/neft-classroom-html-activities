@@ -18,8 +18,8 @@ const listening = {
       teacher: GROWN,
       dir: ["Listen. Point to the big one.", "Escucha. Señala el grande."],
       script:
-        "Pip sees an elephant and an ant. The elephant is big. The ant is small. Point to the big one.",
-      q: ["Which one is big?", "¿Cuál es el grande?"],
+        "Pip sees an elephant and an ant. A bird flies over them. The elephant is big. The ant is small.",
+      q: ["Which animal is big?", "¿Cuál animal es grande?"],
       options: [
         ["a", "elephant", "🐘"],
         ["b", "ant", "🐜"],
@@ -34,7 +34,7 @@ const listening = {
       correct: "The elephant is big. The ant is small.",
       distractorFeedback: {
         b: "The ant is small. Listen for the big one.",
-        c: "Pip does not see a bird. Listen to the two animals.",
+        c: "The bird flies over them. The story does not say the bird is big.",
       },
       hint: "Listen for the word big.",
       wida: [
@@ -55,15 +55,15 @@ const reading = {
       skill: "Reading a number word",
       teacher: GROWN,
       dir: [
-        "Read the sentence. Tap the words that match.",
-        "Lee la oración. Toca las palabras que coinciden.",
+        "Read the sentence. Tap the picture that matches.",
+        "Lee la oración. Toca el dibujo que coincide.",
       ],
       passage: ["I see three stars."],
       q: ["How many stars do I see?", "¿Cuántas estrellas veo?"],
       options: [
-        ["a", "one star", "⭐"],
-        ["b", "three stars", "⭐"],
-        ["c", "five stars", "⭐"],
+        ["a", "1 star", "⭐"],
+        ["b", "3 stars", "⭐"],
+        ["c", "5 stars", "⭐"],
       ],
       answer: "b",
       vocab: [
@@ -77,8 +77,8 @@ const reading = {
       frame: "I see ___ stars.",
       correct: "I see three stars.",
       distractorFeedback: {
-        a: "One star is not the number in the sentence. Read the number word again.",
-        c: "Five stars is not the number in the sentence. Read the number word again.",
+        a: "One star is not the number in the sentence. Read the number word again: three.",
+        c: "Five stars is too many. Read the number word again: three.",
       },
       hint: "Point to the number word. Say it out loud.",
       wida: ["Inform: read a number word in a sentence", "Language for Mathematics"],

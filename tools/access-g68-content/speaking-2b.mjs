@@ -354,7 +354,7 @@ export default [
     title: "Present Your Survey Results",
     skill: "Presenting survey data with percents to a small group",
     dir: "Look at the bar graph of a survey. Plan a short presentation, then record it.",
-    q: "Role-play: Your partner is a classmate in your small group. Present the survey results, say which subject was most popular, and use at least one percent.",
+    q: "Role-play: Your partner is a classmate in your small group. Present the survey results, say which subject was most popular, use at least one percent, and explain whether the results are strong enough to draw a conclusion.",
     chart: {
       kind: "bar",
       title: "Favorite Subject (50 students)",
@@ -416,7 +416,7 @@ export default [
     title: "Interview a Classmate About a Method",
     skill: "Asking and answering questions about a classmate's problem-solving method",
     dir: "Plan your questions and your answers. Then record both parts of the interview.",
-    q: "Role-play: Your partner solved 3x + 2 = 14 and got x = 4. Interview your partner about each step, then answer your partner's questions about how you would check it.",
+    q: "Role-play: Your partner solved 3x + 2 = 14 and got x = 4. Interview your partner about each step and why it works, then explain how you would check the answer.",
     focus: [
       "two questions about the steps",
       "the inverse operations",

@@ -80,13 +80,17 @@ export default [
     title: "Jacket on Sale",
     skill: "Listening for a discount and a sale price in a dialogue",
     dir: "Listen to two friends in a store. Then choose the best answer.",
-    q: "What is the sale price of the jacket?",
+    q: "How does Camila find the sale price of the jacket?",
     script:
-      "Camila: Look at this jacket, Andre. The tag says forty dollars, and the sign says twenty-five percent off. Andre: So how much will it cost? Camila: First I find the discount. Twenty-five percent of forty dollars is ten dollars. Andre: Ten dollars is how much we save, right? Camila: Yes. So I subtract the ten dollars from the forty dollars, and the sale price is thirty dollars. Andre: That is less than I thought. Let's ask if they have it in blue.",
-    opts: ["Thirty dollars", "Ten dollars", "Sixty-five dollars"],
+      "Camila: Look at this jacket, Andre. The tag says forty dollars, and the sign says twenty-five percent off. Andre: So it costs fifteen dollars? Forty minus twenty-five is fifteen. Camila: No, twenty-five is a percent, not dollars. First I find the discount. Twenty-five percent is one fourth, and one fourth of forty dollars is ten dollars. Andre: Ten dollars is how much we save, right? Camila: Yes. So I subtract the ten dollars from the forty dollars, and the sale price is thirty dollars. Andre: That is less than I thought. Let's ask if they have it in blue.",
+    opts: [
+      "She finds the discount and subtracts it from forty dollars.",
+      "She subtracts twenty-five dollars from the forty-dollar price.",
+      "She takes twenty-five percent of forty and stops there.",
+    ],
     why: [
-      "Ten dollars is the amount of the discount, the money saved, not the price the customer pays.",
-      "The speakers subtract the discount from the original price; they never add the numbers together.",
+      "That is Andre's first idea. Camila says twenty-five is a percent, not a number of dollars, so it cannot be subtracted from forty.",
+      "Twenty-five percent of forty is only the discount, ten dollars. Camila then subtracts it to find what they pay.",
     ],
     vocab: [
       [
@@ -100,8 +104,8 @@ export default [
     frames: ["The discount is ___ dollars.", "The sale price is ___ minus ___, which is ___."],
     focus: ["the original price", "the amount saved", "the word subtract"],
     correct:
-      "Yes. Camila finds a discount of ten dollars and subtracts it from forty dollars to get thirty dollars.",
-    hint: "Ask: is the sale price the money saved or the money paid? Listen for the word subtract.",
+      "Yes. Camila finds the discount, twenty-five percent of forty dollars, which is ten dollars, and subtracts it from forty to get a sale price of thirty dollars.",
+    hint: "Ask: does Camila subtract the percent itself, or the dollar amount of the discount?",
     wida: [
       "Inform: follow a multi-step money calculation",
       "Distinguish the discount from the sale price",
@@ -169,12 +173,12 @@ export default [
     dir: "Listen to two students explain the area of a triangle. Choose ALL the statements that are true. There is more than one answer.",
     q: "Which statements about the area of a triangle do the students make?",
     script:
-      "Mei: To find the area of a triangle, I multiply the base times the height and then divide by two. Jorge: Why do you divide by two? Mei: Because a triangle is half of a rectangle. If I draw a rectangle with the same base and the same height, I can cut it along the diagonal and get two equal triangles. Jorge: So one triangle is half of the rectangle's area. Mei: Exactly. And the answer is in square units, like square centimeters, because area measures flat space.",
+      "Mei: To find the area of a triangle, I multiply the base times the height and then divide by two. Jorge: Why do you divide by two? Mei: Because a triangle is half of a rectangle. If I draw a rectangle with the same base and the same height, I can cut it along the diagonal and get two equal triangles. Jorge: So one triangle is half of the rectangle's area. If the base is six centimeters and the height is four, the rectangle is twenty-four square centimeters, and the triangle is twelve. Mei: Exactly. And the answer is in square units, like square centimeters, because area measures flat space.",
     opts: [
       "Multiply the base by the height, then divide by two.",
       "A triangle is half of a rectangle with the same base and height.",
       "The area is measured in square units.",
-      "Add the base and the height to find the area.",
+      "Add the base and the height, then divide by two.",
       "The area is measured in cubic units.",
     ],
     ans: 3,
@@ -220,9 +224,9 @@ export default [
     dir: "Listen to two students disagree about a math problem. Then choose the best answer.",
     q: "What mistake did Priya make?",
     script:
-      "Teacher: Priya and Daniel are simplifying the expression three times the quantity x plus four. Priya says the answer is three x plus four. Daniel says it is three x plus twelve. Priya, explain your thinking. Priya: I multiplied three by x to get three x, and then I kept the four, because it was already there. Daniel: But the three is outside the parentheses, so it multiplies everything inside, not just the first term. Priya: Oh. So I also have to multiply three by four. Teacher: Exactly. When a number multiplies a sum, it multiplies every term in the sum. Try x equals one to check: the original expression gives fifteen, and three x plus twelve also gives fifteen, but three x plus four gives only seven.",
+      "Teacher: Priya and Daniel are simplifying the expression three times the quantity x plus four. Priya says the answer is three x plus four. Daniel says it is three x plus twelve. Priya, explain your thinking. Priya: I multiplied three by x to get three x, and then I kept the four, because it was already there. Daniel: But the three is outside the parentheses, so it multiplies everything inside, not just the first term. Think of three bags, each holding x apples and four pears. That is twelve pears, not four. Priya: Oh. So I also have to multiply three by four. Teacher: Exactly. When a number multiplies a sum, it multiplies every term in the sum. Try x equals one to check: the original expression gives fifteen, and three x plus twelve also gives fifteen, but three x plus four gives only seven.",
     opts: [
-      "She multiplied the three by only the first term inside the parentheses.",
+      "She multiplied x by three but left the four unchanged.",
       "She added three to the x instead of multiplying the two together.",
       "She multiplied the x by four instead of multiplying the three by four.",
     ],
@@ -274,15 +278,15 @@ export default [
     dir: "Listen to part of a math lesson. Then choose the best answer.",
     q: "Why does the teacher give the example of the two cyclists?",
     script:
-      "When we compare rates, the numbers can be hard to line up. Suppose Ana rides forty-five kilometers in three hours, and Ben rides sixty kilometers in five hours. Who is faster? It is not obvious. So we find a unit rate, which tells how much for one unit. Ana rides fifteen kilometers in one hour. Ben rides twelve kilometers in one hour. Now the comparison is simple: fifteen is greater than twelve, so Ana is faster. A unit rate puts different situations on the same scale, which makes a fair comparison possible.",
+      "When we compare rates, the numbers can be hard to line up. Suppose Ana rides forty-five kilometers in three hours, and Ben rides sixty kilometers in five hours. Who is faster? Some of you will say Ben, because sixty is bigger than forty-five. But Ben also rode for more hours, so the totals are not a fair comparison. So we find a unit rate, which tells how much for one unit. Ana rides forty-five divided by three, or fifteen kilometers in one hour. Ben rides sixty divided by five, or twelve kilometers in one hour. Now the comparison is simple: fifteen is greater than twelve, so Ana is faster. A unit rate puts different situations on the same scale, which makes a fair comparison possible. You can use the same idea to compare prices at the grocery store.",
     opts: [
-      "To show that a unit rate makes two different rates easy to compare",
-      "To prove that cyclists who ride for more hours are always faster",
-      "To explain how to convert kilometers into hours for each rider",
+      "To show that finding a rate per hour makes a fair comparison",
+      "To prove that the rider who goes farther in all is always faster",
+      "To explain how to compare food prices at a store",
     ],
     why: [
-      "Ben rides for more hours but is slower per hour, so the example shows the opposite of this claim.",
-      "Kilometers measure distance and hours measure time, and the teacher never converts one into the other.",
+      "Ben rides farther in all, but he is slower per hour, so the example shows the opposite of this claim.",
+      "The teacher mentions the grocery store only at the end, as another place to use the idea; the example itself is about the riders.",
     ],
     vocab: [
       [

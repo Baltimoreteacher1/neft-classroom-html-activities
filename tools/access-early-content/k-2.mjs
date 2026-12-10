@@ -28,8 +28,8 @@ const listening = {
         "Listen. Tap the face that shows the feeling.",
         "Escucha. Toca la cara que muestra el sentimiento.",
       ],
-      script: "Mia has three balloons. She smiles big. Mia is happy!",
-      q: ["How does Mia feel?", "¿Cómo se siente Mia?"],
+      script: "Mia's red balloon floats away. Then Dad gives her a new one. Mia smiles big!",
+      q: ["How does Mia feel at the end?", "¿Cómo se siente Mia al final?"],
       options: [
         ["a", "sad", "😢"],
         ["b", "happy", "😊"],
@@ -41,12 +41,12 @@ const listening = {
         v("balloon", "a round toy filled with air", "globo: juguete redondo lleno de aire"),
       ],
       frame: "Mia is ___.",
-      correct: "Mia smiles. She is happy.",
+      correct: "Mia smiles at the end. She is happy.",
       distractorFeedback: {
-        a: "A sad face frowns. Listen to what Mia's face does.",
-        c: "A sleepy face yawns. Listen to what Mia does.",
+        a: "Mia may feel sad when the balloon floats away. At the end, she smiles.",
+        c: "A sleepy face yawns. Mia smiles big.",
       },
-      hint: "Listen to what Mia's face does.",
+      hint: "Listen to what Mia's face does at the end.",
       wida: ["Identify a feeling word from oral input"],
     },
     {
@@ -61,12 +61,15 @@ const listening = {
         "Escucha. Toca lo que te ayuda a limpiarte las manos.",
       ],
       script:
-        "Wash, wash, wash your hands. Use water and soap. Rub, rub, rub. Now your hands are clean!",
-      q: ["What do we use to wash our hands?", "¿Qué usamos para lavarnos las manos?"],
+        "Wash, wash, wash your hands. Use water and soap. Rub, rub, rub. Dry them with a towel. Now your hands are clean!",
+      q: [
+        "What do we rub on our hands to clean them?",
+        "¿Qué nos frotamos en las manos para limpiarlas?",
+      ],
       options: [
-        ["a", "a ball", "⚽"],
+        ["a", "a towel", "🧻"],
         ["b", "soap", "🧼"],
-        ["c", "a shoe", "👟"],
+        ["c", "a toothbrush", "🪥"],
       ],
       answer: "b",
       vocab: [
@@ -78,12 +81,12 @@ const listening = {
         v("clean", "not dirty", "limpio: que no está sucio"),
       ],
       frame: "We wash with water and ___.",
-      correct: "Soap and water make hands clean.",
+      correct: "We rub soap and water on our hands. Then a towel dries them.",
       distractorFeedback: {
-        a: "A ball is for playing. Listen for what cleans.",
-        c: "A shoe goes on your foot. Listen again.",
+        a: "A towel dries your hands after you wash.",
+        c: "A toothbrush cleans teeth, not hands.",
       },
-      hint: "Listen for the two things we use.",
+      hint: "Listen for what we use with water.",
       wida: ["Identify an object from a short oral routine"],
     },
     {
@@ -164,11 +167,11 @@ const listening = {
       ],
       script:
         "Quack, quack, down the lane. Splash, splash, in the rain. One yellow duck swims, swims, swims. Quack, quack, here it comes!",
-      q: ["Which animal is in the chant?", "¿Qué animal está en la rima?"],
+      q: ["Who swims in the rain?", "¿Quién nada en la lluvia?"],
       options: [
         ["a", "duck", "🦆"],
         ["b", "cow", "🐄"],
-        ["c", "pig", "🐖"],
+        ["c", "fish", "🐟"],
       ],
       answer: "a",
       vocab: [
@@ -178,8 +181,8 @@ const listening = {
       frame: "The chant is about a ___.",
       correct: "Quack, quack. The chant is about a duck.",
       distractorFeedback: {
-        b: "A cow says moo. Listen to the chant sound.",
-        c: "A pig says oink. Listen to the chant sound.",
+        b: "A cow says moo. The chant says quack, quack.",
+        c: "Fish swim, but fish do not say quack. Listen to the chant sound.",
       },
       hint: "Listen for the animal sound in the chant.",
       wida: ["Identify the subject of a short chant"],
@@ -229,12 +232,12 @@ const listening = {
         "Escucha. Señala al ayudante que trae el correo.",
       ],
       script:
-        "Pip waits by the door. A mail carrier walks up the street. The mail carrier brings a letter to Pip.",
-      q: ["Who brings the mail?", "¿Quién trae el correo?"],
+        "Pip waits by the door. Mom is cooking soup. A mail carrier walks up the street with a big bag. She brings a letter to Pip.",
+      q: ["Who brings the letter?", "¿Quién trae la carta?"],
       options: [
         ["a", "a doctor", "🧑‍⚕️"],
         ["b", "a mail carrier", "📬"],
-        ["c", "a cook", "🧑‍🍳"],
+        ["c", "Mom", "🧑‍🍳"],
       ],
       answer: "b",
       vocab: [
@@ -246,10 +249,10 @@ const listening = {
         v("letter", "a note you send to someone", "carta: mensaje que se envía a alguien"),
       ],
       frame: "The ___ brings the mail.",
-      correct: "The mail carrier brings the mail.",
+      correct: "The mail carrier walks up with a big bag and brings the letter.",
       distractorFeedback: {
-        a: "A doctor helps people feel well. Listen for who brings letters.",
-        c: "A cook makes food. Listen for who brings letters.",
+        a: "No doctor is in the story. Listen for who walks up with a big bag.",
+        c: "Mom is cooking soup. Listen for who walks up the street.",
       },
       hint: "Listen for who brings the letter.",
       wida: [
@@ -267,7 +270,8 @@ const listening = {
         "Listen. Point to the part of the body that hears.",
         "Escucha. Señala la parte del cuerpo que oye.",
       ],
-      script: "Pip hears a bell. Ding, ding! Pip hears with her ears. Ears help us hear.",
+      script:
+        "Pip looks at a bell. Ding, ding! Pip cannot see the sound. Pip hears it with her ears.",
       q: ["What do we hear with?", "¿Con qué oímos?"],
       options: [
         ["a", "ears", "👂"],
@@ -282,8 +286,8 @@ const listening = {
       frame: "We hear with our ___.",
       correct: "We hear with our ears.",
       distractorFeedback: {
-        b: "Eyes help us see. Listen for what helps us hear.",
-        c: "A nose helps us smell. Listen for what helps us hear.",
+        b: "Pip looks at the bell with her eyes. The ding, ding goes to her ears.",
+        c: "A nose helps us smell. Listen for what helps Pip hear.",
       },
       hint: "Listen for the part of the body that hears.",
       wida: ["Inform: name a body part by what it does", "Language for Science"],
@@ -411,12 +415,12 @@ const reading = {
         "Read the sentence with a grown-up. Tap the picture.",
         "Lee la oración con un adulto. Toca el dibujo.",
       ],
-      passage: ["I see a fish."],
-      q: ["What do I see?", "¿Qué veo?"],
+      passage: ["I see a fish.", "It swims in the pond."],
+      q: ["What swims in the pond?", "¿Qué nada en la laguna?"],
       options: [
-        ["a", "a bird", "🐦"],
-        ["b", "a frog", "🐸"],
-        ["c", "a fish", "🐟"],
+        ["a", "bird", "🐦"],
+        ["b", "frog", "🐸"],
+        ["c", "fish", "🐟"],
       ],
       answer: "c",
       vocab: [
@@ -428,10 +432,10 @@ const reading = {
         v("see", "to look with your eyes", "ver: mirar con los ojos"),
       ],
       frame: "I see a ___.",
-      correct: "I see a fish.",
+      correct: "I see a fish. The fish swims in the pond.",
       distractorFeedback: {
-        a: "Bird starts with b. Look at the last word.",
-        b: "Frog has an r sound. Look at the last word.",
+        a: "Bird starts with b. Read the last word in the first sentence.",
+        b: "Frog starts with f too, but then comes r. Read f-i-sh.",
       },
       hint: "Point to the last word. Say its first sound.",
       wida: ["Match a simple sentence to an image"],
@@ -510,12 +514,12 @@ const reading = {
         "Read the sentence with a grown-up. Tap where we line up.",
         "Lee la oración con un adulto. Toca dónde hacemos fila.",
       ],
-      passage: ["We line up at the door."],
+      passage: ["We line up at the door.", "Then we go out to play."],
       q: ["Where do we line up?", "¿Dónde hacemos fila?"],
       options: [
-        ["a", "at the door", "🚪"],
-        ["b", "at the sink", "🚰"],
-        ["c", "on the bus", "🚌"],
+        ["a", "door", "🚪"],
+        ["b", "sink", "🚰"],
+        ["c", "bus", "🚌"],
       ],
       answer: "a",
       vocab: [
@@ -523,10 +527,10 @@ const reading = {
         v("door", "the part you open to go in or out", "puerta: lo que abres para entrar o salir"),
       ],
       frame: "We line up at the ___.",
-      correct: "We line up at the door. Then we walk together.",
+      correct: "We line up at the door. Then we go out.",
       distractorFeedback: {
-        b: "Sink starts with sss. The last word starts with d.",
-        c: "Bus starts with b. The last word starts with d.",
+        b: "Sink starts with s. The word after the starts with d.",
+        c: "Bus starts with b. The word after the starts with d.",
       },
       hint: "Point to the last word. What sound does it start with?",
       wida: ["Match a classroom direction sentence to an image"],
@@ -547,7 +551,7 @@ const reading = {
       options: [
         ["a", "stop and look", "🛑"],
         ["b", "run across", "🏃"],
-        ["c", "play a game", "🎲"],
+        ["c", "keep walking", "🚶"],
       ],
       answer: "a",
       vocab: [
@@ -562,7 +566,7 @@ const reading = {
       correct: "At a STOP sign, you stop and look.",
       distractorFeedback: {
         b: "Running across is not safe. A STOP sign says stop.",
-        c: "A STOP sign is not for playing. It tells us to stop.",
+        c: "Walking on is not safe. STOP means stand still and look.",
       },
       hint: "The sign says STOP. What do you do?",
       wida: ["Inform: read a safety sign and tell what it means", "Language for Social Studies"],
@@ -582,8 +586,8 @@ const reading = {
       q: ["What does a plant need?", "¿Qué necesita una planta?"],
       options: [
         ["a", "water", "💧"],
-        ["b", "a shoe", "👟"],
-        ["c", "a ball", "⚽"],
+        ["b", "milk", "🥛"],
+        ["c", "juice", "🧃"],
       ],
       answer: "a",
       vocab: [
@@ -597,8 +601,8 @@ const reading = {
       frame: "A plant needs ___.",
       correct: "A plant needs water.",
       distractorFeedback: {
-        b: "A shoe is not something a plant needs. Read the last word.",
-        c: "A ball is for playing. A plant does not need it. Read the last word.",
+        b: "Milk is a drink for people. Read the last word: w-a-t-e-r.",
+        c: "Juice is a drink for people. Read the last word: w-a-t-e-r.",
       },
       hint: "Point to the last word. It tells what the plant needs.",
       wida: ["Inform: read a sentence about what a plant needs", "Language for Science"],

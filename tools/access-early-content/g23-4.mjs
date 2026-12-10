@@ -14,12 +14,12 @@ const listening = [
       "Escucha la indicación del conductor. Elige qué hacer.",
     ],
     script:
-      "The school bus has stopped. The driver says, 'Wait on the sidewalk until the door opens. Then walk to the bus.' The door is still closed.",
+      "The school bus has stopped at the corner. The driver waves and says, 'Wait on the sidewalk until the door opens. Then walk to the bus one at a time. Never run across the street.' The children look at the bus. The door is still closed.",
     q: ["What should the children do now?", "¿Qué deben hacer los niños ahora?"],
     options: [
-      ["a", "wait on the sidewalk", "🚶"],
+      ["a", "stay on the sidewalk", "🚶"],
       ["b", "run across the street", "🏃"],
-      ["c", "walk into the bus", "🚌"],
+      ["c", "walk onto the bus", "🚌"],
     ],
     answer: "a",
     vocab: [
@@ -27,10 +27,11 @@ const listening = [
       v("until", "up to the time something happens", "hasta que: antes de que algo ocurra"),
     ],
     frame: "First, we wait ___.",
-    correct: "The door is closed, so the children wait on the sidewalk.",
+    correct:
+      "The door is still closed, and the driver says to wait on the sidewalk until it opens.",
     distractorFeedback: {
-      b: "The driver did not say to cross the street.",
-      c: "The door must open before they can get on.",
+      b: "The driver says, never run across the street.",
+      c: "The driver says to walk to the bus after the door opens. The door is still closed.",
     },
     hint: "Listen for the word until. Has the door opened yet?",
     wida: ["Follow an oral classroom direction"],
@@ -46,7 +47,7 @@ const listening = [
       "Escucha el cuento del almuerzo. Elige lo que comparte Nia.",
     ],
     script:
-      "Nia has two oranges and one sandwich. Her friend forgot a snack. Nia gives her friend one orange. They eat together at the table.",
+      "Nia has two oranges and one sandwich in her lunch. Her friend Kemi forgot her snack at home. Kemi says she likes bananas best, but Nia has no bananas. Nia keeps her sandwich for herself. She gives Kemi one orange. The girls eat together at the table.",
     q: ["What does Nia give her friend?", "¿Qué le da Nia a su amiga?"],
     options: [
       ["a", "a sandwich", "🥪"],
@@ -63,10 +64,10 @@ const listening = [
       v("snack", "a small food between meals", "merienda: comida pequeña entre comidas"),
     ],
     frame: "Nia shares an ___.",
-    correct: "Nia has two oranges and gives one to her friend.",
+    correct: "Nia keeps her sandwich and gives Kemi one of her two oranges.",
     distractorFeedback: {
-      a: "Nia has a sandwich, but she does not give it away.",
-      c: "No banana is named in the story.",
+      a: "Nia keeps her sandwich for herself.",
+      c: "Kemi likes bananas best, but Nia has no bananas to give.",
     },
     hint: "Listen for what Nia gives, not just what she has.",
     wida: ["Identify a detail in an oral narrative"],
@@ -83,7 +84,7 @@ const listening = [
       "Escucha la charla de ciencias. Elige las dos cosas que necesita la planta pequeña.",
     ],
     script:
-      "A seedling has tiny leaves. It needs sunlight to make food. It also needs water in the soil. A dark box will block the sunlight. A dry pot will not help it grow.",
+      "A seedling is a very young plant with tiny leaves. Its leaves use sunlight to make food, so keep it near a window. Its roots drink water from the soil. Mateo put his seedling inside a dark box, and the leaves turned pale. Gina forgot to water hers, and the soil got dry and hard. Both seedlings stopped growing.",
     q: [
       "Which two things help the seedling grow?",
       "¿Qué dos cosas ayudan a crecer a la planta pequeña?",
@@ -100,10 +101,11 @@ const listening = [
       v("soil", "the ground where plants grow", "tierra: suelo donde crecen las plantas"),
     ],
     frame: "A seedling needs ___ and ___.",
-    correct: "Sunlight and water help a seedling grow.",
+    correct:
+      "Leaves use sunlight and roots drink water. The dark box and the dry soil made the seedlings stop growing.",
     distractorFeedback: {
-      c: "A dark box blocks the light the seedling needs.",
-      d: "The plant needs water; dry soil will not help.",
+      c: "Mateo's seedling turned pale in the dark box, because the box blocks the sunlight.",
+      d: "Gina's soil got dry and hard, and her seedling stopped growing.",
     },
     hint: "Listen for the two things the speaker says it needs.",
     wida: ["Identify multiple details in an oral explanation"],
@@ -119,12 +121,12 @@ const listening = [
       "Escucha el aviso. Elige el nuevo plan.",
     ],
     script:
-      "Our class planned to play soccer outside today. Dark clouds came, and rain began. Ms. Lee says, 'We will play a word game in the classroom instead. We can play soccer tomorrow.'",
+      "Our class planned to play soccer outside after lunch. Then dark clouds came, and rain began to fall. Mr. Diaz says, 'We cannot play on a wet field. We will play a word game in the classroom instead. If the sun comes out tomorrow, we can play soccer then. School ends at the usual time.'",
     q: ["What will the class do today?", "¿Qué hará la clase hoy?"],
     options: [
-      ["a", "play soccer outside", "⚽"],
-      ["b", "play a word game inside", "🔤"],
-      ["c", "go home early", "🏠"],
+      ["a", "play soccer outside after lunch", "⚽"],
+      ["b", "play a word game indoors", "🔤"],
+      ["c", "leave school early because of rain", "🏠"],
     ],
     answer: "b",
     vocab: [
@@ -132,10 +134,11 @@ const listening = [
       v("instead", "in place of something else", "en vez de: en lugar de otra cosa"),
     ],
     frame: "Today the class will ___ instead.",
-    correct: "Rain changed the plan: the class will play a word game inside today.",
+    correct:
+      "The rain made the field wet, so Mr. Diaz says the class will play a word game in the classroom instead.",
     distractorFeedback: {
-      a: "Soccer was the first plan. Listen for what they will do instead.",
-      c: "The teacher does not say the class is going home.",
+      a: "Soccer was the first plan. Mr. Diaz says they can play soccer tomorrow if the sun comes out.",
+      c: "Mr. Diaz says school ends at the usual time.",
     },
     hint: "The word instead signals the new plan.",
     wida: ["Interpret a change in an oral announcement"],
@@ -188,15 +191,15 @@ const listening = [
       "Escucha la propuesta de la clase. Elige las dos razones para separar el papel.",
     ],
     script:
-      "Our class uses many sheets of paper. We should put clean used sheets in the blue bin. The paper can become new paper. Also, less paper will go into the trash. Food scraps belong in another bin.",
+      "Our class uses many sheets of paper every day. Right now, all of it goes into the trash can. I think we should put clean used sheets in a blue bin instead. Here is my first reason. A truck takes the paper to a factory, and the factory turns old paper into new paper. My second reason is that our trash can will not fill up so fast, so less trash goes to the dump. Food scraps and dirty napkins cannot go in the paper bin. They go in the trash can. We will still use paper, but we will use it in a smarter way.",
     q: [
       "Why does the speaker want a paper bin?",
       "¿Por qué quiere la persona un recipiente para papel?",
     ],
     options: [
-      ["a", "The paper can be made into new paper.", "📄"],
-      ["b", "Less paper will go in the trash.", "🗑️"],
-      ["c", "Food scraps will become paper.", "🍎"],
+      ["a", "Old sheets can be turned into new ones.", "📄"],
+      ["b", "The class will throw away less trash.", "🗑️"],
+      ["c", "Food scraps can be made into paper.", "🍎"],
       ["d", "The class will stop using paper.", "📚"],
     ],
     answer: ["a", "b"],
@@ -209,10 +212,11 @@ const listening = [
       v("scraps", "small leftover pieces", "restos: pedazos pequeños que sobran"),
     ],
     frame: "We should sort paper because ___ and ___.",
-    correct: "Sorting lets paper become new paper and keeps it out of the trash.",
+    correct:
+      "The speaker gives two reasons: a factory turns old paper into new paper, and less trash goes to the dump.",
     distractorFeedback: {
-      c: "Food scraps go in a different bin.",
-      d: "The speaker wants to sort paper, not stop using it.",
+      c: "The speaker says food scraps and dirty napkins cannot go in the paper bin.",
+      d: "The speaker says, we will still use paper.",
     },
     hint: "Listen for the two good results of putting paper in the blue bin.",
     wida: ["Identify reasons supporting an oral proposal"],
@@ -227,7 +231,13 @@ const reading = [
     skill: "Read a short school sign",
     scene: "library",
     dir: ["Read the sign. Choose what you can do.", "Lee el letrero. Elige lo que puedes hacer."],
-    passage: ["LIBRARY", "Choose one book. Bring it back on Friday."],
+    passage: [
+      "LIBRARY",
+      "Please choose one book.",
+      "Read it at home with your family.",
+      "Bring it back on Friday.",
+      "Then you may choose a new book.",
+    ],
     q: ["How many books may you choose?", "¿Cuántos libros puedes elegir?"],
     options: [
       ["a", "one book", "📕"],
@@ -240,10 +250,10 @@ const reading = [
       v("bring back", "to return something", "devolver: regresar algo"),
     ],
     frame: "I may choose ___ book.",
-    correct: "The sign says to choose one book.",
+    correct: "The sign says to choose one book and bring it back on Friday.",
     distractorFeedback: {
-      b: "Find the number on the sign.",
-      c: "The sign says you may choose a book.",
+      b: "The sign says choose one book. You get a new one after you bring it back.",
+      c: "The sign says, please choose one book, so you may take a book.",
     },
     hint: "Look for the number word in the sign.",
     wida: ["Read a short school notice for a detail"],
@@ -258,12 +268,18 @@ const reading = [
       "Read the note. Choose where the package is.",
       "Lee la nota. Elige dónde está el paquete.",
     ],
-    passage: ["Hello, Sam! I left your package by the front door. It is under the red bench."],
+    passage: [
+      "Hello, Sam!",
+      "I knocked on your door, but no one was home.",
+      "Your package was too big for the mailbox.",
+      "I left it under the red bench by the front door.",
+      "From, Rosa, your mail carrier",
+    ],
     q: ["Where is Sam's package?", "¿Dónde está el paquete de Sam?"],
     options: [
       ["a", "under the red bench", "📦"],
-      ["b", "inside the kitchen", "🍽️"],
-      ["c", "on the bus", "🚌"],
+      ["b", "in the mailbox", "📬"],
+      ["c", "at the post office", "🏤"],
     ],
     answer: "a",
     vocab: [
@@ -275,10 +291,10 @@ const reading = [
       v("under", "below something", "debajo de: en una posición más baja"),
     ],
     frame: "The package is under ___.",
-    correct: "The note says the package is under the red bench.",
+    correct: "The note says the package is under the red bench by the front door.",
     distractorFeedback: {
-      b: "The note does not mention the kitchen.",
-      c: "The note says the package is by the front door.",
+      b: "The note says the package was too big for the mailbox.",
+      c: "Rosa left the package at Sam's house, by the front door.",
     },
     hint: "Find the words after under.",
     wida: ["Locate a place detail in a written message"],
@@ -295,14 +311,19 @@ const reading = [
     ],
     passage: [
       "Mina puts an ice cube on a plate by the sunny window.",
-      "After ten minutes, the ice cube is smaller. Water covers the plate.",
-      "The warm sunlight made the ice melt.",
+      "She puts a second ice cube on a plate in the freezer.",
+      "After ten minutes, the cube by the window is smaller. Water covers that plate.",
+      "The cube in the freezer is still hard and square.",
+      "Mina writes in her science notebook: Warm light can change ice into water.",
     ],
-    q: ["Why is there water on the plate?", "¿Por qué hay agua en el plato?"],
+    q: [
+      "Why is there water on the plate by the window?",
+      "¿Por qué hay agua en el plato junto a la ventana?",
+    ],
     options: [
-      ["a", "The ice melted in the warmth.", "💧"],
-      ["b", "Mina poured water on it.", "🚰"],
-      ["c", "The plate came from the sink.", "🍽️"],
+      ["a", "The sun's heat melted the ice.", "💧"],
+      ["b", "Mina poured water on the plate.", "🚰"],
+      ["c", "The freezer made the ice melt.", "🧊"],
     ],
     answer: "a",
     vocab: [
@@ -314,12 +335,12 @@ const reading = [
       ),
     ],
     frame: "The ice melted because ___.",
-    correct: "Warm sunlight melted the ice into water.",
+    correct: "The warm sunlight melted the cube by the window, so water covers that plate.",
     distractorFeedback: {
-      b: "The note says the water came from the ice.",
-      c: "The sink is not in the note.",
+      b: "Mina never pours water. The water came from the ice cube.",
+      c: "The freezer kept the other cube hard and square. It did not melt it.",
     },
-    hint: "Read the last sentence. It tells the cause.",
+    hint: "Compare the cube by the window with the cube in the freezer.",
     wida: ["Explain cause and effect in a short science text"],
   },
   {
@@ -334,13 +355,15 @@ const reading = [
       "Lee el cuento. Elige las dos cosas que hace Elena.",
     ],
     passage: [
-      "Elena and her brother help make dinner. Elena washes the carrots. Her brother cuts the bread.",
-      "Then Elena sets the plates on the table. Their father cooks the rice.",
+      "Elena and her brother Tomas help make dinner.",
+      "Elena washes the carrots in the sink. Tomas wanted to cut the bread, but Dad said the knife was too sharp for him.",
+      "So Dad cuts the bread, and Tomas pours the water.",
+      "Then Elena puts a plate at each chair. Their mother cooks the rice on the stove. When everything is ready, the whole family sits down to eat.",
     ],
     q: ["Which two jobs does Elena do?", "¿Qué dos tareas hace Elena?"],
     options: [
       ["a", "wash the carrots", "🥕"],
-      ["b", "set the plates", "🍽️"],
+      ["b", "put out the plates", "🍽️"],
       ["c", "cut the bread", "🍞"],
       ["d", "cook the rice", "🍚"],
     ],
@@ -354,8 +377,11 @@ const reading = [
       v("wash", "to clean with water", "lavar: limpiar con agua"),
     ],
     frame: "Elena ___ and ___.",
-    correct: "Elena washes the carrots and sets the plates.",
-    distractorFeedback: { c: "Her brother cuts the bread.", d: "Their father cooks the rice." },
+    correct: "Elena washes the carrots and puts a plate at each chair.",
+    distractorFeedback: {
+      c: "Dad cuts the bread. Tomas wanted to, but the knife was too sharp.",
+      d: "Their mother cooks the rice on the stove.",
+    },
     hint: "Find Elena's name in both sentences.",
     wida: ["Locate multiple details in a narrative"],
   },
@@ -370,17 +396,20 @@ const reading = [
       "Lee el informe del estanque. Elige lo que come la rana.",
     ],
     passage: [
-      "Tiny insects fly over the pond. Frogs catch and eat the insects.",
-      "Herons sometimes eat frogs. Each animal gets food from another living thing.",
+      "Our class visited the pond and wrote a report about food.",
+      "Tiny insects fly over the water. Some insects eat bits of plants that float on top.",
+      "Lily pads are big, flat leaves that float on the pond. Frogs sit on lily pads and wait. When an insect flies close, a frog shoots out its long tongue and catches it.",
+      "A tall bird called a heron walks in the shallow water. It stands very still on its long legs and watches. Herons sometimes catch and eat frogs.",
+      "Each animal at the pond gets its food from another living thing.",
     ],
     q: [
-      "What food does the frog get at the pond?",
-      "¿Qué alimento consigue la rana en el estanque?",
+      "Which living thing is food for the frog and also eats plants?",
+      "¿Qué ser vivo es alimento para la rana y también come plantas?",
     ],
     options: [
       ["a", "insects", "🪰"],
       ["b", "herons", "🪿"],
-      ["c", "pond rocks", "🪨"],
+      ["c", "floating plants", "🌿"],
     ],
     answer: "a",
     vocab: [
@@ -388,10 +417,11 @@ const reading = [
       v("heron", "a tall bird that lives near water", "garza: ave alta que vive cerca del agua"),
     ],
     frame: "The frog eats ___, but the heron eats ___.",
-    correct: "Frogs eat insects. Herons may eat frogs.",
+    correct:
+      "Frogs catch insects with their tongues, and some insects eat bits of floating plants.",
     distractorFeedback: {
-      b: "Read which animal eats frogs.",
-      c: "Rocks are not food in this report.",
+      b: "Herons eat frogs. A heron is not the frog's food.",
+      c: "Insects eat the floating plants, but the frog does not.",
     },
     hint: "Find the sentence that starts with Frogs.",
     wida: ["Interpret relationships in an informational text"],
@@ -601,17 +631,24 @@ const speaking = [
       "Tell your partner about these drawings: Monday, a thin moon; Friday, a half moon; the next Friday, a full moon.",
       "Cuéntale a tu compañero sobre estos dibujos: el lunes, una luna delgada; el viernes, media luna; el viernes siguiente, luna llena.",
     ],
-    q: ["How did the moon's shape appear to change?", "¿Cómo pareció cambiar la forma de la luna?"],
+    q: [
+      "How did the moon's shape appear to change? Compare the first and last drawings.",
+      "¿Cómo pareció cambiar la forma de la luna? Compara el primer dibujo y el último.",
+    ],
     model: [
       "Leo, age 8",
-      "On Monday the moon looked thin. By Friday, it looked half round. The next Friday, it looked like a full circle.",
+      "On Monday the moon looked thin, like a curve. By Friday, it looked half round. The next Friday, it looked like a full circle. So more of the moon looked bright at the end than at the start.",
     ],
     models: {
       A: "Thin moon. Round moon.",
       B: "First it looked thin. Then it looked half round.",
-      C: "On Monday the moon looked thin. By Friday, it looked half round. The next Friday, it looked like a full circle.",
+      C: "On Monday the moon looked thin, like a curve. By Friday, it looked half round. The next Friday, it looked like a full circle. So more of the moon looked bright at the end than at the start.",
     },
-    sayFor: ["I told the three observations in order.", "I used time words to connect them."],
+    sayFor: [
+      "I told the three observations in order.",
+      "I used time words to connect them.",
+      "I compared the first and last drawings.",
+    ],
     vocab: [
       v("observe", "to look carefully and notice", "observar: mirar con atención y notar"),
       v("shape", "the form of something", "forma: apariencia de algo"),
@@ -790,7 +827,7 @@ const writing = [
     models: {
       A: "Use the paper bin.",
       B: "We should use the paper bin because we can recycle.",
-      C: "We should put clean used paper in a separate bin because it can become new paper. Also, less paper will go in the trash.",
+      C: "We should put clean used paper in a separate bin because it can become new paper. Also, less paper will go in the trash, so our trash can will not fill up so fast. Please keep food scraps out of the paper bin.",
     },
     modelNotes: {
       A: "States a position.",
@@ -820,14 +857,21 @@ const writing = [
       "Use these drawings to write a moon journal: Monday, a thin moon; Friday, a half moon; the next Friday, a full moon.",
       "Usa estos dibujos para escribir un diario lunar: el lunes, una luna delgada; el viernes, media luna; el viernes siguiente, luna llena.",
     ],
-    q: ["How did the moon look on each day?", "¿Cómo se veía la luna cada día?"],
+    q: [
+      "How did the moon look on each day? Compare how it changed.",
+      "¿Cómo se veía la luna cada día? Compara cómo cambió.",
+    ],
     bank: ["Monday", "Friday", "the next Friday", "thin", "half", "round", "first", "then", "last"],
-    writeFor: ["I included all three days in order.", "I described how the moon looked each day."],
+    writeFor: [
+      "I included all three days in order.",
+      "I described how the moon looked each day.",
+      "I compared how the moon changed.",
+    ],
     lines: 6,
     models: {
       A: "Thin moon. Half moon. Round moon.",
       B: "First it was thin. Then it was half round. Last it was round.",
-      C: "On Monday the moon looked thin. By Friday, it looked half round. The next Friday, it looked like a full circle.",
+      C: "On Monday the moon looked thin, like a curve. By Friday, it looked half round. The next Friday, it looked like a full circle. Each time, more of the moon was bright, so by the end it looked very different from Monday.",
     },
     modelNotes: {
       A: "Lists the observations.",
