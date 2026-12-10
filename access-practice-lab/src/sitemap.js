@@ -225,6 +225,22 @@ const UPPER = ["3-5", "6-8"];
 
 const ALL_DESTINATIONS = Object.freeze([
   {
+    id: "essentials",
+    section: "practice",
+    skill: "Mixed",
+    kind: "practice",
+    for: STF,
+    top: false,
+    href: "essentials",
+    icon: "star",
+    match: [["essentials"]],
+    title: P("English Essentials", "Inglés esencial"),
+    text: P(
+      "A short course for new English learners: letters and sounds, greetings, the classroom, food, people and actions. One step at a time, with stars and certificates.",
+      "Un curso corto para quienes empiezan inglés: letras y sonidos, saludos, el salón, la comida, las personas y las acciones. Paso a paso, con estrellas y certificados.",
+    ),
+  },
+  {
     id: "content-studio",
     section: "practice",
     skill: "Reading",

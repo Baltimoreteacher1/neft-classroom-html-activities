@@ -14,7 +14,7 @@ const NOT_PAGES = new Set(
     "daily-discovery museum art-museum home search explore start passport growth efficacy students family family-start family-bridge practice-together " +
     "class class-quiz class-teacher classroom session-done privacy accessibility method styleguide site-guide " +
     "test tests test-adaptive test-live-tools test-modes test-report test-rehearsal assess arena games language-games " +
-    "play skill-arcade mission voice speak say-it-right simulator radar bridge architect lesson-scanner snap-a-page"
+    "play skill-arcade mission voice speak say-it-right simulator radar bridge architect lesson-scanner snap-a-page essentials"
   ).split(" "),
 );
 

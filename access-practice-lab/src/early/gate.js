@@ -9,6 +9,8 @@ export const EARLY_VIEWS = new Set([
   "home",
   "explore",
   "early",
+  // English Essentials is a picture-first newcomer course (letters, greetings, classroom words); the K-3 hub links it.
+  "essentials",
   "reading-path",
   "activity",
   "play",
