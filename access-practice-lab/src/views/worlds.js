@@ -13,7 +13,7 @@ import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { activityHref } from "./room.js";
 import * as scienceLab from "./science-lab.js";
-import { scienceLabCardHTML } from "./science-lab-hub.js";
+import { scienceLabCardHTML, scienceLabStyles } from "./science-lab-hub.js";
 import { connectedWorldHTML, connectedWorldsHTML } from "../journey/worlds-portal.js";
 import { SoundEngine } from "../game-core/SoundEngine.js";
 import { recordRoundOutcome, unlockWorldBadge } from "../game-core/ProgressionStore.js";
@@ -478,7 +478,8 @@ async function worldHTML(ctx, world, index, studio, progress) {
 }
 
 export async function render(ctx) {
-  await ensureStylesheet("worlds.css");
+  // Science Lab sheets first: they preceded worlds.css in the shell cascade.
+  await Promise.all([scienceLabStyles(), ensureStylesheet("worlds.css")]);
   I = i18nFor(ctx);
   if (!WORLDS.length) WORLDS = (await loadWorlds()).worlds || [];
   const band = ctx.band;

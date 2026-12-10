@@ -2,7 +2,7 @@
 // the investigation: the scene, the question, one Start button, the help switch (default "Some") and the trail.
 import { CASES, STAGES, TRANSFER_STAGE } from "../content/science-lab.js";
 import { caseState, progress } from "../lang/science-lab.js";
-import { BASE, html, icon, raw } from "../util.js";
+import { BASE, ensureStylesheet, html, icon, raw } from "../util.js";
 import { loadLab, nextStageOf, statusOf } from "./science-lab-model.js";
 import { phenomenonSceneHTML } from "./science-lab-scene.js";
 import {
@@ -13,6 +13,14 @@ import {
   stageTitle,
   statusText,
 } from "./science-lab-ui.js";
+
+/** The Science Lab's stylesheets load on the routes that show it (the lab and the Worlds card), not in the lab shell.
+ *  Order is the cascade: science-lab.css restyles the shared exhibition.css path card. */
+export function scienceLabStyles() {
+  return Promise.all(
+    ["exhibition.css", "science-lab.css", "science-lab-scenes.css", "science-lab-steps.css"].map(ensureStylesheet),
+  );
+}
 
 /** A card on the Language Worlds page. It is not a world tile: the lab is an investigation, not a fifth world. */
 export const scienceLabCardHTML = (I, band) =>

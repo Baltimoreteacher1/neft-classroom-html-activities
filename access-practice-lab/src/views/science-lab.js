@@ -15,7 +15,7 @@ import {
 } from "./science-lab-actions.js";
 import { collectHTML } from "./science-lab-collect.js";
 import { evidenceHTML, representHTML } from "./science-lab-data.js";
-import { hubHTML } from "./science-lab-hub.js";
+import { hubHTML, scienceLabStyles } from "./science-lab-hub.js";
 import {
   chooseSupport,
   csOf,
@@ -78,6 +78,7 @@ let draftTimer = 0;
 const isStage = (id) => STAGES.includes(id) || id === TRANSFER_STAGE;
 
 export async function render(ctx) {
+  await scienceLabStyles();
   await Promise.all([ensureStylesheet("science-lab-argue.css"), ensureStylesheet("science-lab-share.css")]);
   const I = i18nFor(ctx);
   const t = targetOf(ctx);

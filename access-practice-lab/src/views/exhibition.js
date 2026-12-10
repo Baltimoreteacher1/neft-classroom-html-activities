@@ -19,7 +19,7 @@ import {
   suggestion,
   updateTask,
 } from "../lang/exhibition.js";
-import { ART, BASE, DOMAIN_META, TIERS, html, icon, raw, storage, wordCount } from "../util.js";
+import { ART, BASE, DOMAIN_META, TIERS, ensureStylesheet, html, icon, raw, storage, wordCount } from "../util.js";
 import { STATE_KEY, loadExhibition } from "../exhibition-state.js";
 export { STATE_KEY, loadExhibition } from "../exhibition-state.js";
 import {
@@ -351,6 +351,8 @@ function stepHTML(I, ctx, scenario, band, step) {
 }
 
 export async function render(ctx) {
+  // exhibition.css loads on /exhibition (and with the Science Lab), not in the lab shell.
+  await ensureStylesheet("exhibition.css");
   const I = i18nFor(ctx);
   const scenario = EXHIBITIONS[ctx.band] || EXHIBITIONS["6-8"];
   const band = bandState(loadExhibition(), scenario.band);
