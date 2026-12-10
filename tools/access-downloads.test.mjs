@@ -173,7 +173,8 @@ function answerOnly(a) {
   for (const k of ANSWER_FIELDS) delete shown[k];
   // The K-3 scene's alt text is shown too (it lives in early/scenes.js, not in the record).
   const visible = norm(
-    `${JSON.stringify(shown).replace(/\\"/g, '"')} ${a.scene ? asList(sceneAlt(a.scene)).join(" ") : ""}`,
+    // Consecutive items of a shown array (a passage's sentences) read as one run of text, so `","` becomes a space.
+    `${JSON.stringify(shown).replace(/\\"/g, '"').replace(/","/g, " ")} ${a.scene ? asList(sceneAlt(a.scene)).join(" ") : ""}`,
   );
   const text = [
     a.correct,

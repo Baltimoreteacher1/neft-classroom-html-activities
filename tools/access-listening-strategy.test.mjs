@@ -314,7 +314,7 @@ test("Learn with help renders the strategy lab without putting the heard script 
   await draw();
   assert.equal(
     document.querySelectorAll('[data-replay-seg^="bar:"]').length,
-    2,
+    3, // the item's script gained a closing sentence in a17875c802 (ACCESS Prep rigor), which adds a part
     "part replay after the first listen",
   );
   assert.doesNotMatch(
