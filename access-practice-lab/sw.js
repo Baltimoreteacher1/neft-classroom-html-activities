@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "5b266303b47a";
+const BUILD_HASH = "c1e017d0236d";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -427,7 +427,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/book/lang/ui-support.js?v=83799",
   "/access-practice-lab/src/book/lang/vocab-mark.js?v=9db9b",
   "/access-practice-lab/src/book/lang/work.js?v=b33e4",
-  "/access-practice-lab/src/book/maker-ideas.js?v=f5f1c",
+  "/access-practice-lab/src/book/maker-ideas.js?v=7938d",
   "/access-practice-lab/src/book/maker-layout.js?v=f6de2",
   "/access-practice-lab/src/book/maker-scene.js?v=28fdd",
   "/access-practice-lab/src/book/maker-stage.js?v=4e164",
@@ -967,10 +967,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/intro/tour/views-kit.js?v=7d6b2",
   "/access-practice-lab/src/intro/tour/views-steps.js?v=6e0e7",
   "/access-practice-lab/src/intro/tour/views-studio.js?v=39850",
-  "/access-practice-lab/src/intro/tour-bands.js?v=3336b",
+  "/access-practice-lab/src/intro/tour-bands.js?v=15427",
   "/access-practice-lab/src/intro/tour-data.js?v=9f28a",
   "/access-practice-lab/src/intro/tour-help.js?v=59748",
-  "/access-practice-lab/src/intro/tour-k1-data.js?v=89cb2",
+  "/access-practice-lab/src/intro/tour-k1-data.js?v=8182f",
   "/access-practice-lab/src/intro/tour-k1-quickref.js?v=67b6a",
   "/access-practice-lab/src/intro/tour-k1.js?v=a3917",
   "/access-practice-lab/src/intro/tour.js?v=ba61b",
