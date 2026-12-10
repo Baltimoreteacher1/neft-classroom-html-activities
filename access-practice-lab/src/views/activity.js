@@ -308,8 +308,10 @@ function stimulusHTML(a, ctx) {
           showCognates: mode === "supported" && showCognates,
           cognates: mode === "supported",
         })}
-        ${evidencePinHTML(a)}
-        ${pinMode ? "" : annotateBarHTML(I, { tool: markTool, count: marks.get(a.id)?.size || 0 })}
+        <div class="act-reading-tools" role="group" aria-label="${I.S("Reading tools", "Herramientas de lectura")}">
+          ${evidencePinHTML(a)}
+          ${pinMode ? "" : annotateBarHTML(I, { tool: markTool, count: marks.get(a.id)?.size || 0 })}
+        </div>
         <article class="passage lf-passage" data-reading-passage="${a.id}">
           ${a.passageTitle ? html`<h3>${a.passageTitle}</h3>` : ""}
           ${renderPassageSentences(asList(a.passage), {
@@ -910,10 +912,20 @@ export async function render(ctx) {
             ${a.title}${done ? html` <span class="done-badge">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}
           </h1>
           ${lf.goal}
-          ${cur.band !== "6-8" && CONTENT_BANDS.includes(cur.band) && early.EARLY_TYPES.has(a.type) ? html`<button type="button" class="btn small" data-early-on aria-pressed="false">${I.T("Audio-first mode: off", "Modo de audio primero: desactivado")}</button>` : ""}
           ${taskCardHTML(I, a, cur.domain, cur.band, directionsBlocks(a, es))}
-          ${mode === "supported" ? esPreviewHTML(I, a, cur.domain, es) : ""}
-          ${lf.words}
+          ${
+            (mode === "supported" && (esPreviewHTML(I, a, cur.domain, es) || lf.hasWords)) ||
+            (cur.band !== "6-8" && CONTENT_BANDS.includes(cur.band) && early.EARLY_TYPES.has(a.type))
+              ? html`<div class="act-support-strip" role="region" aria-label="${I.S("Support and tools", "Apoyo y herramientas")}">
+                  <span class="act-support-strip-label">${I.T("Support & tools", "Apoyo y herramientas")}</span>
+                  <div class="act-support-strip-items">
+                    ${cur.band !== "6-8" && CONTENT_BANDS.includes(cur.band) && early.EARLY_TYPES.has(a.type) ? html`<button type="button" class="btn small" data-early-on aria-pressed="false">${I.T("Audio-first mode: off", "Modo de audio primero: desactivado")}</button>` : ""}
+                    ${mode === "supported" ? esPreviewHTML(I, a, cur.domain, es) : ""}
+                    ${lf.words}
+                  </div>
+                </div>`
+              : ""
+          }
         </header>
         ${lf.learn}
         <div class="activity-workspace">

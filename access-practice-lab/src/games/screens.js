@@ -30,7 +30,7 @@ export const chips = (g, I, band) => html`<ul class="gs-chips" aria-label="${I.S
 
 export function supportSwitch(I, current, { name = "support", inline = false } = {}) {
   return html`<div class="gs-support${inline ? " is-inline" : ""}" role="group" aria-label="${I.S("Support mode", "Modo de apoyo")}">
-    ${["A", "B", "C"].map((k) => html`<button type="button" class="gs-sup-btn" data-g-${name}="${k}" aria-pressed="${k === current}"><strong>${pair(I, SUP[k].name)}</strong>${inline ? "" : html`<span>${pair(I, SUP[k].blurb)}</span>`}</button>`)}
+    ${["A", "B", "C"].map((k) => html`<button type="button" class="gs-sup-btn" data-g-${name}="${k}" aria-pressed="${k === current}" title="${I.S(SUP[k].blurb[0], SUP[k].blurb[1])}"><strong>${pair(I, SUP[k].name)}</strong>${inline ? "" : html`<span>${pair(I, SUP[k].blurb)}</span>`}</button>`)}
   </div>`;
 }
 
@@ -123,29 +123,32 @@ export function frameHTML({ g, I, band, session, content, stage, progress, fsmSt
 export function startHTML({ g, I, band, content, session, saved, len }) {
   const resumeable = saved && ["play", "transfer"].includes(saved.phase);
   const weakSpots = getWeakSpots(g.id, band);
+  const activeSup = SUP[session.support] || SUP.A;
   return html`<div class="gs gs-${g.id} gs-band-${band} gs-start-wrap" data-game="${g.id}" data-phase="start" data-fsm-state="${FSM_STATES.BRIEFING}">
     <nav class="crumbs" aria-label="${I.S("Breadcrumb", "Ruta de navegación")}"><ol><li><a href="${BASE}/?grades=${band}">${I.S("Home", "Inicio")}</a></li><li><a href="${BASE}/games?grades=${band}">${I.T("Language Game Studio", "Estudio de juegos de lenguaje")}</a></li><li><span aria-current="page">${pair(I, g.title)}</span></li></ol></nav>
     <section class="gs-start">
       <div class="gs-start-art">${scene(g.art, band)}<div class="gs-start-guide">${mascot(band === "3-5" ? "pip" : "juno", band, "hi", 96)}</div></div>
       <div class="gs-start-copy">
         <h1 tabindex="-1">${pair(I, g.title)}</h1>
-        <p class="lead">${pair(I, g.tag)}</p>
-        ${chips(g, I, band)}
         <p class="gs-goal"><strong>${I.T("Language goal:", "Meta de lenguaje:")}</strong> ${pair(I, g.obj[band])}</p>
-        ${rulesHTML({ rules: content.rules }, band, I)}
-        <fieldset class="gs-choose"><legend>${I.T("Choose your support mode", "Elige tu modo de apoyo")}</legend>${supportSwitch(I, session.support, { name: "pick" })}</fieldset>
-        <fieldset class="gs-choose gs-len"><legend>${I.T("How long?", "¿Cuánto tiempo?")}</legend>
-          <div class="gs-len-row" role="group">
-            <button type="button" class="gs-len-btn" data-g-len="quick" aria-pressed="${len === "quick"}"><strong>${I.T("Quick", "Rápido")}</strong><span>${I.T("about 5 minutes", "unos 5 minutos")}</span></button>
-            <button type="button" class="gs-len-btn" data-g-len="full" aria-pressed="${len === "full"}"><strong>${I.T("Full", "Completo")}</strong><span>${I.T(`about ${g.minutes} minutes`, `unos ${g.minutes} minutos`)}</span></button>
-          </div>
-        </fieldset>
+        <div class="gs-start-opts">
+          <fieldset class="gs-choose gs-choose-compact"><legend>${I.T("Support", "Apoyo")}</legend>${supportSwitch(I, session.support, { name: "pick", inline: true })}<p class="gs-sup-hint fine">${pair(I, activeSup.blurb)}</p></fieldset>
+          <fieldset class="gs-choose gs-choose-compact gs-len"><legend>${I.T("Length", "Duración")}</legend>
+            <div class="gs-len-row is-inline" role="group">
+              <button type="button" class="gs-len-btn" data-g-len="quick" aria-pressed="${len === "quick"}"><strong>${I.T("Quick", "Rápido")}</strong><span>${I.T("5 min", "5 min")}</span></button>
+              <button type="button" class="gs-len-btn" data-g-len="full" aria-pressed="${len === "full"}"><strong>${I.T("Full", "Completo")}</strong><span>${I.T(`${g.minutes} min`, `${g.minutes} min`)}</span></button>
+            </div>
+          </fieldset>
+        </div>
         <div class="gs-actions gs-actions-start">
           <button type="button" class="btn btn-primary btn-big" data-g-start>${icon("play")}${I.T("Start the game", "Empezar el juego")}</button>
           ${resumeable ? html`<button type="button" class="btn btn-big" data-g-resume>${icon("replay")}${I.T("Continue where I left off", "Continuar donde lo dejé")}</button>` : ""}
           ${weakSpots.length ? html`<button type="button" class="btn btn-big gs-weak-btn" data-g-weak-replay>${icon("sparkle")}${I.T(`Replay Weak Spots (${weakSpots.length})`, `Repasar puntos débiles (${weakSpots.length})`)}</button>` : ""}
         </div>
-        <p class="fine">${I.T("There is no timer. Your progress saves on this device.", "No hay temporizador. Tu progreso se guarda en este dispositivo.")}</p>
+        <p class="fine gs-start-reassure">${I.T("There is no timer. Your progress saves on this device.", "No hay temporizador. Tu progreso se guarda en este dispositivo.")}</p>
+        <p class="lead gs-start-tag">${pair(I, g.tag)}</p>
+        ${chips(g, I, band)}
+        ${rulesHTML({ rules: content.rules }, band, I)}
       </div>
     </section>
   </div>`;

@@ -1570,16 +1570,19 @@ details.helpers[open] > summary {
 }
 .activity.d-writing textarea[data-note] {
   padding-left: 2.75rem;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       90deg,
       transparent 2.1rem,
       color-mix(in srgb, var(--status-warning-border) 50%, transparent) 2.1rem 2.2rem,
       transparent 2.2rem
-    ), repeating-linear-gradient(
+    ),
+    repeating-linear-gradient(
       180deg,
       transparent 0 calc(1.9rem - 1px),
       var(--status-warning-bg) calc(1.9rem - 1px) 1.9rem
-    ), var(--ivory);
+    ),
+    var(--ivory);
   background-position: 0 0.55rem;
   line-height: 1.9rem;
 }
@@ -1590,6 +1593,9 @@ details.helpers[open] > summary {
 
 /* ── Your task: the numbered how-to card at the top of every activity (src/task-steps.js) ── */
 .task-card {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   margin-block: 14px 6px;
   padding: 16px 18px;
   background: var(--surface);
@@ -1606,9 +1612,14 @@ details.helpers[open] > summary {
   color: var(--room-ink, var(--brand-ink));
 }
 .task-card .directions {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
   margin: 0 0 12px;
 }
 .task-card .directions p {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 1.12rem;
   font-weight: 600;
   line-height: 1.45;
@@ -1622,13 +1633,17 @@ details.helpers[open] > summary {
 }
 .task-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 8px;
+  max-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .task-steps li {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1653,6 +1668,8 @@ details.helpers[open] > summary {
 }
 .task-step-text {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .task-step-hear {
   flex: none;
@@ -2590,7 +2607,10 @@ details.retell > :last-child {
   background: var(--room-bright);
 }
 /* lead-in: a drop cap on the first paragraph */
-.activity.d-reading .stimulus .passage.lf-passage > p:not(.gist-prompt):first-of-type::first-letter {
+.activity.d-reading
+  .stimulus
+  .passage.lf-passage
+  > p:not(.gist-prompt):first-of-type::first-letter {
   float: inline-start;
   margin-inline-end: 0.08em;
   padding-block-start: 0.05em;
@@ -3156,7 +3176,10 @@ details.retell > :last-child {
   .activity.d-reading .stimulus .passage.lf-passage {
     padding-inline: 1rem;
   }
-  .activity.d-reading .stimulus .passage.lf-passage > p:not(.gist-prompt):first-of-type::first-letter {
+  .activity.d-reading
+    .stimulus
+    .passage.lf-passage
+    > p:not(.gist-prompt):first-of-type::first-letter {
     font-size: 2.6em;
   }
 }
@@ -3261,7 +3284,10 @@ details.retell > :last-child {
 }
 
 .room-main .act-row .teacher-experience-link.is-student-hidden,
-body:not([data-lab-audience="teacher"]) .room-main .act-row .teacher-experience-link.is-student-hidden {
+body:not([data-lab-audience="teacher"])
+  .room-main
+  .act-row
+  .teacher-experience-link.is-student-hidden {
   display: none;
 }
 .room-main .act-row .teacher-experience-link {
@@ -3273,4 +3299,86 @@ body:not([data-lab-audience="teacher"]) .room-main .act-row .teacher-experience-
   body[data-lab-view="room"] .room-aside {
     order: 2;
   }
+}
+
+/* ── Compact Support & Tools strip + collapsed mini-lesson bar ─────────────── */
+.activity > .act-head {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.act-support-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.act-support-strip-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.act-support-strip-items {
+  flex: 1 1 240px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.act-support-strip-items > details.helpers {
+  margin: 0;
+  flex: 0 1 auto;
+}
+.act-support-strip-items > details.helpers[open] {
+  flex: 1 1 100%;
+  width: 100%;
+}
+.act-support-strip-items > details.helpers > summary {
+  /* The right padding keeps the label clear of the ds.css chevron (absolute, right: 1rem). */
+  padding: 6px 2.5rem 6px 12px;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+.act-reading-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.act-reading-tools .nb-pin-tools,
+.act-reading-tools .lf-annotate {
+  margin: 0;
+}
+.activity > .lf-learn:not(.is-open) {
+  padding: 10px 16px;
+  margin-block: 10px;
+}
+.activity > .lf-learn:not(.is-open) .lf-learn-head {
+  align-items: center;
+  gap: 12px;
+}
+.activity > .lf-learn:not(.is-open) .lf-can {
+  display: none;
+}
+.activity > .lf-learn:not(.is-open) .lf-eyebrow {
+  margin: 0 0 2px;
+  font-size: 0.78rem;
+}
+.activity > .lf-learn:not(.is-open) h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
 }
