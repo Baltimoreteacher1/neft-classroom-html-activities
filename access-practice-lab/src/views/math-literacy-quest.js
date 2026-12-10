@@ -10,6 +10,7 @@
 // (accessPracticeLab:v1:mls-quest); recordings stay in the tab.
 import { announceFeedback, feedbackPanelHTML } from "../activity-kit.js";
 import { recorderHTML } from "../components.js";
+import { isRecording } from "../recorder.js";
 import { loadInventory, loadSkill } from "../mls/content.js";
 import { GRADES, gradeLabel } from "../mls/grades.js";
 import * as Q from "../mls/quest-model.js";
@@ -462,7 +463,7 @@ function speakHTML() {
       <p class="fine">
         ${T("Use one sentence starter. Say it to a partner, or record it here.", "Usa un inicio de oración. Dilo a un compañero o grábalo aquí.")}
       </p>
-      ${recorderHTML(`mlq-${st.quest.id}`, { prompt: P.frames[0] || "", i18n: I })}
+      ${recorderHTML(`mlq-${st.quest.id}`, { prompt: P.frames[0] || "", i18n: I, recording: isRecording(`mlq-${st.quest.id}`) })}
     </section>`;
 }
 

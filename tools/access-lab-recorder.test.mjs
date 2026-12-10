@@ -190,7 +190,12 @@ test("a missing key never reads as recording (idle recorder must show Record, no
 test("every Lab recorder host passes recording: isRecording(<key>)", () => {
   const SRC = new URL("../access-practice-lab/src/", import.meta.url).pathname;
   // Files that define their own local recorderHTML or the shared one.
-  const OWN = new Set(["components.js", "book/editor-panels.js", "views/science-lab-work.js"]);
+  const OWN = new Set([
+    "components.js",
+    "book/editor-panels.js",
+    "views/science-lab-work.js",
+    "wida/speaking.js", // its own recorderHTML(task, done): one recording per task, no shared Stop control
+  ]);
   const walk = (d) =>
     readdirSync(d).flatMap((n) => {
       const f = join(d, n);

@@ -19,7 +19,7 @@ const studioTasks = () => [
 ];
 const twrSets = () =>
   readdirSync(join(LAB, "content/twr")).flatMap((b) =>
-    readdirSync(join(LAB, "content/twr", b)).flatMap((f) => json(`content/twr/${b}/${f}`).sets),
+    readdirSync(join(LAB, "content/twr", b)).flatMap((f) => json(`content/twr/${b}/${f}`).sets ?? []), // glossary.json (word popups) carries terms, not sets
   );
 const warmTier = (tier) =>
   json(`content/warmup-${["K-1", "2-3"].includes(tier) ? "early" : "upper"}.json`).tiers[

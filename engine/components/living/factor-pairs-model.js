@@ -18,7 +18,7 @@ export { placeCorrect };
 export const W = 480;
 export const H = 300;
 export const PANEL = 210; // width of one array panel
-export const MAX_ITEMS = 60;
+export const MAX_ITEMS = 70;
 export const okInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 
 const P = (en, es) => ({ en, es });
