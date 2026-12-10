@@ -1687,30 +1687,41 @@ body.th-body .fold-toggle {
 .th-body .tc-action-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .th-body .tc-action-card { transition: none; } }
 
-/* Monday morning: three ticked steps at the top of the Teacher Hub home (access-teacher/hub-home.js). */
+/* Monday morning: three ticked steps in a calm progressive disclosure (access-teacher/hub-home.js). */
 .th-morning {
-  margin: 0 0 var(--s-5);
-  padding: var(--s-4) var(--s-5);
-  border: 1px solid var(--border-subtle, #d6dde3);
-  border-inline-start: 6px solid #1fa6a2;
-  border-radius: var(--radius-md, 12px);
-  background: #fff;
+  margin: 0;
+  padding: 0;
 }
-.th-morning h2 {
-  margin: 0 0 var(--s-1);
+.th-morning-fold {
+  border-inline-start: 4px solid var(--teal);
+}
+.th-morning-body > .fine {
+  margin: 0 0 var(--s-2);
 }
 .th-morning-list {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   gap: var(--s-2);
-  margin: var(--s-3) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+@media (max-width: 779px) {
+  .th-morning-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .th-morning-step {
   display: flex;
   align-items: flex-start;
-  gap: var(--s-3);
+  gap: var(--s-2);
   min-height: 44px;
+  height: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
 }
 .th-morning-step > div {
   display: grid;
@@ -1718,14 +1729,15 @@ body.th-body .fold-toggle {
 }
 .th-morning-tick {
   display: grid;
+  flex: none;
   place-items: center;
   min-inline-size: 44px;
   min-block-size: 44px;
 }
 .th-morning-tick input {
-  inline-size: 24px;
-  block-size: 24px;
-  accent-color: #17324d;
+  inline-size: 22px;
+  block-size: 22px;
+  accent-color: var(--brand);
 }
 .th-morning-step.is-done strong {
   text-decoration: line-through;

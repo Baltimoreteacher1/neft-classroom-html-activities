@@ -47,7 +47,7 @@ function show(view) {
 }
 
 function unfold(el) {
-  const disclosure = el?.closest?.("details.th-teach-live");
+  const disclosure = el?.closest?.("details.th-teach-live, details.th-more-fold");
   if (disclosure) disclosure.open = true;
   const sec = el?.closest?.("section.th-sec[data-fold], #classEvidencePanel[data-fold]");
   const toggle = sec?.querySelector?.(':scope > .fold-head .fold-toggle[aria-expanded="false"]');

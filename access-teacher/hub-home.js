@@ -86,21 +86,30 @@ function morningSteps() {
     { id: "listen", title: "Warm up speaking", text: "A low-pressure start to the day.", href: destHref("speaking", band) },
   ];
 }
-function morningHTML() {
+function morningHTML(open = false) {
+  const steps = morningSteps();
   const done = readDone();
-  return html`<h2 id="thMorningTitle">Monday morning</h2>
-    <p class="fine">Three small steps. Ticks stay on this device and reset tomorrow.</p>
-    <ol class="th-morning-list">
-      ${morningSteps().map(
-        (st) => html`<li class="th-morning-step ${done.includes(st.id) ? "is-done" : ""}">
-          <label class="th-morning-tick">
-            <input type="checkbox" data-morning="${st.id}" ${done.includes(st.id) ? "checked" : ""} />
-            <span class="visually-hidden">Done: ${st.title}</span>
-          </label>
-          <div><a href="${st.href}"><strong>${st.title}</strong></a><span class="fine">${st.text}</span></div>
-        </li>`,
-      )}
-    </ol>`;
+  const doneCount = steps.filter((st) => done.includes(st.id)).length;
+  return html`<details class="th-more-fold th-morning-fold" ${open ? "open" : ""}>
+    <summary>
+      <strong id="thMorningTitle">Monday morning</strong>
+      <span>Three quick steps (${doneCount}/${steps.length} done today · stays on this device)</span>
+    </summary>
+    <div class="th-more-fold-body th-morning-body">
+      <p class="fine">Three small steps. Ticks stay on this device and reset tomorrow.</p>
+      <ol class="th-morning-list">
+        ${steps.map(
+          (st) => html`<li class="th-morning-step ${done.includes(st.id) ? "is-done" : ""}">
+            <label class="th-morning-tick">
+              <input type="checkbox" data-morning="${st.id}" ${done.includes(st.id) ? "checked" : ""} />
+              <span class="visually-hidden">Done: ${st.title}</span>
+            </label>
+            <div><a href="${st.href}"><strong>${st.title}</strong></a><span class="fine">${st.text}</span></div>
+          </li>`,
+        )}
+      </ol>
+    </div>
+  </details>`;
 }
 
 function workspaceHTML() {
@@ -175,8 +184,9 @@ function workspaceHTML() {
 
 function renderMorning() {
   if (!morningHost) return;
+  const wasOpen = morningHost.querySelector(".th-morning-fold")?.open ?? readDone().length > 0;
   morningHost.innerHTML = toHtml(
-    html`${sequenceEntryHTML(makeI18n("en"), { band, role: "teacher" })}<section class="th-morning" aria-labelledby="thMorningTitle">${morningHTML()}</section>`,
+    html`${sequenceEntryHTML(makeI18n("en"), { band, role: "teacher" })}<section class="th-morning" aria-labelledby="thMorningTitle">${morningHTML(wasOpen)}</section>`,
   );
 }
 

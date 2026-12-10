@@ -1421,27 +1421,49 @@ body.th-body .lab-main {
   .th-teach-live > summary { align-items: start; }
 }
 
-/* Keep every teacher navigation item available at phone widths. */
+/* Keep every teacher navigation item available and unscrunched at phone widths. */
 @media (max-width: 759px) {
+  .th-body .lab-top {
+    padding: 0.35rem 0.75rem;
+    gap: 0.2rem 0.5rem;
+  }
   .th-body .th-sitenav {
-    flex-wrap: wrap;
-    justify-content: center;
-    overflow-x: visible;
-    row-gap: .15rem;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.15rem;
+  }
+  .th-body .th-sitenav::-webkit-scrollbar {
+    display: none;
   }
   .th-body .th-sitenav a {
     flex: 0 0 auto;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
   }
   .th-views-list {
-    flex-wrap: wrap;
-    justify-content: center;
-    overflow-x: visible;
-    padding-block: .2rem;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.12rem;
+    padding-block: 0.15rem;
+  }
+  .th-views-list::-webkit-scrollbar {
+    display: none;
   }
   .th-views-list [role="tab"] {
-    min-height: 2.75rem;
-    padding-inline: .7rem;
-    white-space: normal;
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.52rem;
+    font-size: 0.86rem;
+    white-space: nowrap;
   }
 }
 
@@ -1651,4 +1673,488 @@ body.th-body .lab-main {
 .ttd-shelf-link:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* ── Publisher-grade Teacher Hub declutter & above-the-fold hierarchy ────────
+   Tightens top chrome so Grade Band + Primary Workspace Doors + 4 WIDA Domains
+   sit cleanly above the fold, enforces symmetrical equal-height card grids with
+   bottom-aligned CTAs, and calms secondary folds below the primary workspace. */
+.th-body .lab-top {
+  padding-block: 0.35rem;
+}
+
+.th-hero {
+  padding: clamp(0.7rem, 1.4vw, 1rem) 0 clamp(0.95rem, 1.8vw, 1.25rem);
+}
+.th-hero::before {
+  inset-block-start: 0.6rem;
+  inset-block-end: auto;
+  inline-size: min(19%, 12rem);
+}
+.th-hero::after {
+  block-size: clamp(10px, 1.2vw, 15px);
+}
+.th-kicker {
+  margin: 0 0 0.15rem;
+  font-size: 0.78rem;
+}
+.th-hero h1 {
+  font-size: clamp(1.5rem, 1.25rem + 1.15vw, 2rem);
+  line-height: 1.08;
+}
+.th-hero .lead {
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.9rem, 0.88rem + 0.12vw, 0.98rem);
+  line-height: 1.35;
+}
+.th-hero-bar {
+  max-inline-size: none;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+}
+@media (max-width: 859px) {
+  .th-hero-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+}
+.th-search {
+  padding: 0.15rem 0.2rem 0.15rem 0.75rem;
+}
+.th-body .th-search input[type="search"] {
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+}
+.th-search .btn {
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+}
+.th-hero .th-role-switch,
+.th-body[data-teacher-role="esol"] .th-hero .th-role-switch {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.5rem;
+  margin: 0;
+}
+.th-hero .th-role-pill,
+.th-body[data-teacher-role="esol"] .th-hero .th-role-pill {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.08rem;
+  height: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.7rem;
+}
+.th-hero .th-role-pill strong {
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+.th-hero .th-role-pill span,
+.th-body[data-teacher-role="esol"] .th-hero .th-role-pill span {
+  font-size: 0.76rem;
+  line-height: 1.2;
+}
+
+.th-views-list [role="tab"] {
+  min-height: 2.75rem;
+}
+
+#view-start.th-panel {
+  padding-top: clamp(0.65rem, 1.3vw, 0.9rem);
+}
+#view-start.th-panel > * + * {
+  margin-top: 0.7rem;
+}
+
+/* Primary ESOL / Teacher Workspace: Grade Band + 3 Doors + Active Spread */
+.th-esol-hub {
+  gap: 0.55rem;
+}
+.eh-band-bar {
+  padding: 0.45rem 0.8rem;
+  border-width: 1.5px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--paper-step);
+  gap: 0.4rem 0.85rem;
+}
+.eh-band-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.55rem;
+}
+.eh-band-kicker {
+  font-size: 0.75rem;
+}
+.eh-band-current {
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+.eh-band-hint {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.eh-band-bar .band-switch {
+  padding: 0.18rem;
+  border-width: 1.5px;
+  background: var(--surface);
+  gap: 0.18rem;
+}
+.eh-band-bar .band-btn {
+  justify-content: center;
+  min-width: 2.85rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+@media (max-width: 640px) {
+  .eh-band-bar {
+    padding: 0.45rem 0.6rem;
+  }
+  .eh-band-hint {
+    display: none;
+  }
+  .eh-band-bar .band-switch {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+  }
+  .eh-band-bar .band-btn {
+    min-width: 2.75rem;
+    padding-inline: 0.2rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* 3 Primary Workspace Doors: symmetrical equal-height cards */
+.eh-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.55rem;
+  border: 0;
+}
+.eh-pillar-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.2rem;
+  height: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--paper-step);
+}
+.eh-pillar-btn:hover {
+  border-color: var(--harbor-800);
+  background: var(--paper-deep);
+}
+.eh-pillar-btn.is-active {
+  border-color: var(--harbor-800);
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+.eh-pillar-ico {
+  width: 1.85rem;
+  height: 1.85rem;
+}
+.eh-pillar-ico .ico {
+  width: 1rem;
+  height: 1rem;
+}
+.eh-pillar-title {
+  margin-top: 0.05rem;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.eh-pillar-blurb {
+  margin-top: auto;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+@media (max-width: 720px) {
+  .eh-pillars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+  .eh-pillar-btn {
+    padding: 0.5rem 0.7rem;
+    gap: 0.12rem;
+  }
+}
+
+/* Active Workspace Spread & 4 WIDA Domain Cards */
+.eh-panel {
+  gap: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--paper-step);
+}
+.eh-panel-head {
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.5rem;
+}
+.eh-panel-head h2 {
+  font-size: clamp(1.15rem, 1.02rem + 0.5vw, 1.35rem);
+  line-height: 1.15;
+}
+.eh-panel-head p {
+  margin: 0.12rem 0 0;
+  font-size: 0.84rem;
+}
+.eh-panel-head .btn {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.88rem;
+}
+
+.eh-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.6rem;
+  border: 0;
+}
+@media (max-width: 959px) {
+  .eh-domain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 559px) {
+  .eh-domain-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.eh-domain-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 0.65rem 0.75rem 0.65rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.eh-domain-card::before {
+  inset-block: 0.55rem;
+  inline-size: 0.32rem;
+}
+.eh-domain-head {
+  gap: 0.5rem;
+}
+.eh-domain-card .eh-domain-ico {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+.eh-domain-ico .ico {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.eh-domain-head h3 {
+  font-size: 1.12rem;
+  line-height: 1.15;
+}
+.eh-domain-blurb {
+  flex: 1 1 auto;
+  margin: 0;
+  font: 400 0.82rem/1.35 var(--font);
+  color: var(--ink-2);
+}
+.eh-domain-actions {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: auto;
+}
+.eh-domain-actions .btn {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.86rem;
+  justify-content: center;
+}
+.eh-domain-actions .btn-primary {
+  color: var(--on-brand);
+}
+.eh-domain-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+}
+@media (min-width: 960px) {
+  .eh-domain-links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.eh-domain-link {
+  min-height: 2.75rem;
+  font-size: 0.8rem;
+}
+
+/* Symmetrical Activity & Tool Card Grids (zero orphan rows) */
+.eh-ess-grid,
+.eh-act-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.6rem;
+  border: 0;
+}
+#thDataTools .eh-act-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 959px) {
+  .eh-ess-grid,
+  .eh-act-grid,
+  #thDataTools .eh-act-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 559px) {
+  .eh-ess-grid,
+  .eh-act-grid,
+  #thDataTools .eh-act-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.eh-ess-grid > li,
+.eh-act-grid > li {
+  display: flex;
+}
+.eh-ess-card,
+.eh-act-card {
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+/* Calm Secondary Disclosures & Command Center */
+.th-more-fold {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: none;
+}
+.th-more-fold > summary {
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+}
+.th-more-fold > summary strong {
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+.th-more-fold > summary span {
+  font-size: 0.83rem;
+}
+.th-more-fold > .th-more-fold-body {
+  margin: 0;
+  padding: 0.8rem 1rem 0.95rem;
+  border-top: 0;
+}
+.th-more-fold-body .tc-center,
+.th-more-fold-body .th-library {
+  margin: 0;
+}
+.th-more-fold-body .tc-shell {
+  padding: 0;
+  gap: 0.7rem;
+}
+.th-body .tc-head {
+  align-items: center;
+}
+.th-body .tc-head h2 {
+  margin: 0;
+  font-size: clamp(1.12rem, 1.02rem + 0.35vw, 1.28rem);
+}
+.th-body .tc-head .fine {
+  margin: 0.1rem 0 0;
+}
+.th-body .tc-action-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.6rem;
+}
+@media (max-width: 680px) {
+  .th-body .tc-action-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.th-body .tc-action-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.7rem;
+  height: 100%;
+  min-height: 4.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  box-shadow: none;
+}
+.th-body .tc-action-ico {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+.th-body .tc-action-body strong {
+  font-size: 0.96rem;
+  line-height: 1.25;
+}
+.th-body .tc-action-body span {
+  font-size: 0.83rem;
+  line-height: 1.35;
+}
+.th-body .tc-more-tasks {
+  margin-block: 0.1rem 0.2rem;
+}
+.th-body .tc-more-tasks > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+}
+.th-body .tc-more-tasks > .tc-action-grid {
+  margin: 0.45rem 0 0;
+}
+.th-lib-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+}
+@media (max-width: 559px) {
+  .th-lib-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.th-lib-grid > li {
+  display: flex;
+}
+.th-lib-card {
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0.9rem;
+  border-color: var(--line);
+  background: var(--bg);
+  box-shadow: none;
+}
+[data-luma-handoff] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
