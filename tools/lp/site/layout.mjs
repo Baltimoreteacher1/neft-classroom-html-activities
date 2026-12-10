@@ -27,9 +27,9 @@ const FONT_READ = latinFace("Source Serif 4", "normal", 400);
 const FONT_VOICE = latinFace("Source Serif 4", "italic", 400);
 const preload = (f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`;
 
-// The same five links as the Practice Lab header (src/nav.js) and the Teacher Hub, so the header never changes
-// as a visitor moves between the lab, the Teacher Hub and these pages. The front layer's own sections (Practice,
-// Teacher Tools, Content + Language, ACCESS Guide, About) are in the footer.
+// Navigation links shared with the Practice Lab and Teacher Hub, with one clear Search button in header-tools
+// (and .nav-search on narrow screens) so Find Resources / Search are never duplicated. The front layer's own
+// sections (Practice, Teacher Tools, Content + Language, ACCESS Guide, About) are in the footer.
 export const NAV = [
   { key: "teachers", href: "/access-teacher/", i18n: "nav.teachers", label: "Teachers" },
   {
@@ -44,7 +44,6 @@ export const NAV = [
     i18n: "nav.families",
     label: "Families",
   },
-  { key: "find", href: "/access-practice-lab/search", i18n: "nav.find", label: "Find Resources" },
   { key: "help", href: "/access-practice-lab/site-guide", i18n: "nav.help", label: "Help" },
 ];
 
