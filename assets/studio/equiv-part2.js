@@ -1303,7 +1303,7 @@
     };
     bus.on("section", cancel);
     bus.on("reroll", cancel);
-    bus.on("solved", ({ tab, itemId, redeem }) => {
+    bus.on("solved", ({ tab, redeem }) => {
       cancel();
       if (redeem || !tab || tab < 1 || tab > 5) return;
       const startIdx = api.state.idx[tab];

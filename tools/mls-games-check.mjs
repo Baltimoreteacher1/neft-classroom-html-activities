@@ -75,7 +75,7 @@ if (noContent.length)
   );
 
 const { GAMES, defaultGameFor } = await import(pathToFileURL(join(LAB, "src/mls/games.js")).href);
-const { FAMILIES, generate } = await import(pathToFileURL(join(LAB, "src/mls/families.js")).href);
+const { FAMILIES } = await import(pathToFileURL(join(LAB, "src/mls/families.js")).href);
 const gameIds = Object.keys(GAMES);
 const hasFamily = (s) => Boolean(FAMILIES[s.familyId]);
 const missingFamilies = [...new Set(skills.filter((s) => !hasFamily(s)).map((s) => s.familyId))];

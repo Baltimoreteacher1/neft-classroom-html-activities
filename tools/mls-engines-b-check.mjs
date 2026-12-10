@@ -797,7 +797,7 @@ async function browserPart() {
   /* ---- engine drivers */
   const drivers = {
     async "listening-lab"(env) {
-      const { page, m, stage } = env;
+      const { m, stage } = env;
       const sk = m.skill;
       await env.chk("start");
       await env.tab("start");
@@ -903,7 +903,7 @@ async function browserPart() {
     },
 
     async "error-detective"(env) {
-      const { page, m, stage } = env;
+      const { m, stage } = env;
       const sk = m.skill;
       const cases = sk.misconceptions.filter((x) => x.errorCase);
       await env.chk("start");
@@ -1315,7 +1315,7 @@ async function browserPart() {
     },
 
     async "transfer-lab"(env) {
-      const { page, m, stage } = env;
+      const { m, stage } = env;
       const T = m.skill.transfer;
       await env.chk("start");
       await env.tab("sort");

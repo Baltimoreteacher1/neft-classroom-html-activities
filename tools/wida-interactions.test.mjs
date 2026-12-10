@@ -20,7 +20,7 @@ import {
 } from "../access-practice-lab/src/wida/speaking-rive.js";
 
 let passed = 0;
-function test(name, fn) {
+function test(_name, fn) {
   fn();
   passed += 1;
 }

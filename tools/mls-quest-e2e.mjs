@@ -156,7 +156,7 @@ for (const w of [1280, 390]) {
       const key = s === "speak" ? "answerIndex" : "answer";
       // click by option index: an option's text can be a substring of another option
       const right = it[key];
-      const wrong = it.options.findIndex((o, i) => i !== it[key]);
+      const wrong = it.options.findIndex((_o, i) => i !== it[key]);
       const btn = (i) => p.locator(`[data-mlq-answer="${s}:${it.id}:${i}"]`);
       if (n === 0) {
         await btn(wrong).click();
@@ -197,7 +197,7 @@ for (const w of [1280, 390]) {
   ok((await riveState(p, "[data-mlq-rive=bridge]"))[0]?.canvas, "bridge mounted Rive");
   const W = quest.stations.write;
   // one wrong tile first
-  const wrongTile = W.chunks.findIndex((c, i) => c !== W.chunks[0]);
+  const wrongTile = W.chunks.findIndex((c, _i) => c !== W.chunks[0]);
   await p.locator(".mlq-tile", { hasText: W.chunks[wrongTile] }).first().click();
   ok(await p.locator('[data-fb-status="notyet"]').isVisible(), "write: wrong tile gives Not yet");
   await settle(p, 300);

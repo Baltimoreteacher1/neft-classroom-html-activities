@@ -152,19 +152,19 @@ const SHOWS = {
   counting: (p, s) => s.counted === p.n,
   "ten-frame": (p, s) => s.filled === p.n,
   "number-bond": (p, s, o) => s.whole === 0 && s.partA === p.part && s.partB === o.other,
-  "number-path": (p, s, o) => s.pos === o.land,
+  "number-path": (_p, s, o) => s.pos === o.land,
   story: (p, s, o) => (p.type === "change" ? s.added === o.n : p.a + s.added - s.away === o.n),
-  "make-ten": (p, s, o) => s.fa === 10 && s.fa + s.fb === o.sum,
+  "make-ten": (_p, s, o) => s.fa === 10 && s.fa + s.fb === o.sum,
   compare: (p, s) => s.pairs === Math.min(p.a, p.b),
   bundling: (p, s, o) =>
     p.mode === "ungroup"
       ? s.t === o.tens && s.o === o.ones
       : s.o < 10 && s.t < 10 && valueOf(s) === o.n,
-  multidigit: (p, s, o) => s.o < 10 && s.t < 10 && valueOf(s) === o.n,
+  multidigit: (_p, s, o) => s.o < 10 && s.t < 10 && valueOf(s) === o.n,
   "equal-groups": (p, s, o) =>
     s.plates.length === p.g && s.plates.reduce((x, y) => x + y, 0) === o.total,
-  array: (p, s, o) => s.rows * s.cols === o.total,
-  sharing: (p, s, o) => s.friends.every((n) => n === o.each) && s.pool === o.left,
+  array: (_p, s, o) => s.rows * s.cols === o.total,
+  sharing: (_p, s, o) => s.friends.every((n) => n === o.each) && s.pool === o.left,
   area: (p, s, o) => {
     const work = modelById("area").work(p, s);
     return (
@@ -178,7 +178,7 @@ const SHOWS = {
 
 // Wrong answers each model must reject, with the misconception code it should name (null: any miss is fine).
 const WRONG = {
-  counting: (p, o) => [
+  counting: (_p, o) => [
     [{ count: o.count + 1 }, "one-to-one"],
     [{ count: o.count + 5 }, null],
   ],
@@ -205,7 +205,7 @@ const WRONG = {
     [{ sum: 10 + p.b }, "forgot-moved"],
     [{ sum: o.sum - 1 }, null],
   ],
-  compare: (p, o) => [
+  compare: (_p, o) => [
     [{ rel: o.rel, diff: o.diff + 1 }, null],
     ...(o.rel !== "same"
       ? [[{ rel: o.rel === "more" ? "fewer" : "more", diff: o.diff }, "reversed"]]

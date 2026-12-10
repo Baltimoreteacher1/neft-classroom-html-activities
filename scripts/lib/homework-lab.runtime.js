@@ -12,14 +12,14 @@ var KEY = "ewl_lab_steps_" + (window.LESSON_ID || location.pathname);
 function lsGet() {
   try {
     return JSON.parse(window.localStorage.getItem(KEY)) || {};
-  } catch (e) {
+  } catch (_e) {
     return {};
   }
 }
 function lsSet() {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(S.step));
-  } catch (e) {}
+  } catch (_e) {}
 }
 function bi(en, es) {
   return '<span class="lang-en">' + en + '</span><span class="lang-es" lang="es">' + es + "</span>";

@@ -138,7 +138,6 @@ const KEEP_BREAK = /^\s*(?:\d{1,3}[.)]|[A-Za-z][.)]\s|[-•*●▪◦]\s|[A-Z][A
 export function normalizeOcrText(input) {
   let t = String(input ?? "")
     .replace(/\r\n?/g, "\n")
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: strips control characters from untrusted OCR output
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‏‪-‮⁦-⁩﻿]/g, "")
     .replace(/[ \t ]+/g, " ");
   const lines = t.split("\n").map((l) => l.trim());

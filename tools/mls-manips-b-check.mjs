@@ -163,7 +163,7 @@ globalThis.document = dom.window.document;
 const { MANIPS, META } = await import(
   pathToFileURL(path.join(ROOT, "access-practice-lab/src/mls/manips-b.js")).href
 );
-const { renderVisual, PALETTE } = await import(
+const { PALETTE } = await import(
   pathToFileURL(path.join(ROOT, "access-practice-lab/src/mls/visuals.js")).href
 );
 const IDS = [

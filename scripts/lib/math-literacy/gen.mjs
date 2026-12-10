@@ -184,7 +184,7 @@ export const SKILL = {
     const a = int(r, 10, Math.min(max, 99 - b));
     return item(`${a} + ${b} = ___`, a + b, `${a}+${b}`, { kind: "addTens" });
   },
-  expanded: (r, { digits = 3 }) => {
+  expanded: (r) => {
     const h = int(r, 1, 9);
     const t = int(r, 0, 9);
     const o = int(r, 0, 9);

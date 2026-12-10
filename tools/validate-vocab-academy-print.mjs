@@ -75,7 +75,7 @@ export function orphanPages(pgms, { minInk = 0.03 } = {}) {
   return bad;
 }
 
-export function pdfFindings({ pages, info, fonts, size, text, leaks, orphans }) {
+export function pdfFindings({ pages, info, fonts, size, leaks, orphans }) {
   const f = [];
   if (!(pages > 0 && pages <= MAX_PAGES))
     f.push(`PAGES: ${pages} pages (1 to ${MAX_PAGES} expected)`);

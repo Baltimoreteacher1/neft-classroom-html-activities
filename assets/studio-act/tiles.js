@@ -521,7 +521,7 @@ body.show-es .sa-es,.sa-root[data-es="1"] .sa-es{display:block}
         root.append(cp);
       }
       root.append(read, mat);
-      var paintGroups = () => {
+      var _paintGroups = () => {
         mat.replaceChildren();
         st.g.forEach((/** @type {any} */ g, /** @type {number} */ i) => {
           const label = `${g.q < 0 ? MINUS : ""}${g.k === "x" ? (Math.abs(g.q) === 1 ? "x" : `${Math.abs(g.q)}x`) : Math.abs(g.q)}`;

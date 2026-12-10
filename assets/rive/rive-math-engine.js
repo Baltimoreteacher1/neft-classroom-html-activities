@@ -38,12 +38,7 @@ const median = (sorted) => {
  * lesson's prompt names; otherwise a miss stays neutral ("exploring" / the asset's resting state). Never decides
  * correctness: `outcome` comes from the host's own check.
  */
-export function detectMathMisconception({
-  assetId,
-  model = {},
-  result = {},
-  outcome = "exploring",
-} = {}) {
+export function detectMathMisconception({ assetId, model = {}, outcome = "exploring" } = {}) {
   const status = coachStatus(outcome);
   if (status === "solved") return "solved";
   if (status !== "miss") return "exploring";
