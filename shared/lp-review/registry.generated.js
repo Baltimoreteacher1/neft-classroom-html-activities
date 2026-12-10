@@ -746,9 +746,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 1 of 16",
   "pack": "/access-teacher/review/packs/es-strings__0.json",
-  "count": 405,
-  "digest": "1ab37f15cc22c0a9e0adcc3f63f9b471511fb2cf50f67950d03095b2d814aca9",
-  "hash": "ccafdabbb1198e63ec9e1c43a98e01b0c14b476b29d88fbdcacfb99d038f8e6f",
+  "count": 457,
+  "digest": "e544fb914fb5f2de95f8f0bb7816788310bb22ee411ecd9d920a7768913e693f",
+  "hash": "96d203e2f26f11011dd6304559da18a770189e686b5a7a0dd2099c1f61bd7a5a",
   "targets": [
    {
     "dimension": "translation",
@@ -765,9 +765,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 2 of 16",
   "pack": "/access-teacher/review/packs/es-strings__1.json",
-  "count": 432,
-  "digest": "418769fe7947d958b52edd28273e571cb8c9ea787c8071f35c16ef09c4d5622b",
-  "hash": "0d4d9a790892b946dbc66abdd4bfd1ce8cf22842da22967a0e6766ae2de835e2",
+  "count": 481,
+  "digest": "f9696e1859b0f7f9c2abea3e45bec0707abe6f49c4ee23752478f4a4d085d25c",
+  "hash": "2694b4a9aee7614329c70ea1cc0e924591d112e8c7eff9a8cbe649bc396715e4",
   "targets": [
    {
     "dimension": "translation",
@@ -784,9 +784,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 3 of 16",
   "pack": "/access-teacher/review/packs/es-strings__2.json",
-  "count": 388,
-  "digest": "745ec9a716ab1e54bd52106ab98d7363e799fcd1c40d32ef70e7e1650c33c7c5",
-  "hash": "5570f53bfaa6b5665d5b6529e528e68306f5df2badb2562e0cb68d8390baef79",
+  "count": 445,
+  "digest": "b70f1c7f1fbf65f76ffb41886dbf621dc3495bd3b8286fa740f1a1683a23ace3",
+  "hash": "59166bde3b2f1bdda362aa51dde37361c3d5d64ccc71c271d2a44d746fd2c179",
   "targets": [
    {
     "dimension": "translation",
@@ -803,9 +803,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 4 of 16",
   "pack": "/access-teacher/review/packs/es-strings__3.json",
-  "count": 408,
-  "digest": "d36b0a269dbc84d2629ce9069d4a821775cc6207a5f12f33e6634604f9eca962",
-  "hash": "95a5e61ed3ea40366148ed3d48182af016bf7124ab27f6c17172063a739e9632",
+  "count": 445,
+  "digest": "e1b0286a2404ebde83640ebb0ac467497fbfff89cd278f798b89b016b56934a7",
+  "hash": "7bd6272f7ab76e17813553abcc56bc68e81c099515f3f5bb1511982d034d2469",
   "targets": [
    {
     "dimension": "translation",
@@ -822,9 +822,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 5 of 16",
   "pack": "/access-teacher/review/packs/es-strings__4.json",
-  "count": 390,
-  "digest": "b0590111ba45f5bbace972df8cc29abf277a9838a33a5861a160a0400fcd4c5e",
-  "hash": "c8def0aca1924e26241f27a9fe2065e754f6a1ca7d76d39d1b0acd3ca944a567",
+  "count": 449,
+  "digest": "1ee5bcc7551db7c14ebbbe8110bfac15fe022dc8a3a963bd9a06cd2142ce76aa",
+  "hash": "6c2442f2a300eb06b01aa60c7130c9a5a429ef9cddda1447fca2adb28eb0f2a1",
   "targets": [
    {
     "dimension": "translation",
@@ -841,9 +841,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 6 of 16",
   "pack": "/access-teacher/review/packs/es-strings__5.json",
-  "count": 390,
-  "digest": "94b42539a24c7afa787c8486c6ea41702f143075fc3473feead7169c0aa2046c",
-  "hash": "4fd8b93c248096d9009caaf4a48849314e3a930479b52529e1906529cc20fba5",
+  "count": 430,
+  "digest": "51642b2fae7d5f62599d2c275c3dbd4ac168dd2532c6f2e8326c29dc5e0e3219",
+  "hash": "02450bfaac1d10163c104c68e87ac6735880a48ae4a233db5b91a80710e6706a",
   "targets": [
    {
     "dimension": "translation",
@@ -860,9 +860,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 7 of 16",
   "pack": "/access-teacher/review/packs/es-strings__6.json",
-  "count": 434,
-  "digest": "0c3790bfdbf116d0fd427544e835073f5e64cee23c25445a0a83ffa8f13d69f4",
-  "hash": "d0b2e18391c3655a9829ac2b4ce65ded01df93c861235bdbe469f09e5b9bbd96",
+  "count": 475,
+  "digest": "b7897e3dc61c1078c1505acbc119a8c670ecfa3aeba33865fdce629f3b03c8bc",
+  "hash": "5468fa799ae49e3e5d4c2c02f8ae937b317d92ed8c9e7a88901dbfaabbc14603",
   "targets": [
    {
     "dimension": "translation",
@@ -879,9 +879,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 8 of 16",
   "pack": "/access-teacher/review/packs/es-strings__7.json",
-  "count": 365,
-  "digest": "c2b23888f208b69c452e2308b2e300a699852793aca737a8d930fd07e02650d2",
-  "hash": "51de818beb0b47f3e00ad900b67ae3319fb46cde821e252aa0a49613908b1f9a",
+  "count": 428,
+  "digest": "033ff4cd03c039133db81fce346c8af57302df94f83a88e232152a5763bc3c2f",
+  "hash": "492dc0da7232913c3bb055439c4c1fb5f4f49c16d82e31f56525e16c963b2cb2",
   "targets": [
    {
     "dimension": "translation",
@@ -898,9 +898,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 9 of 16",
   "pack": "/access-teacher/review/packs/es-strings__8.json",
-  "count": 420,
-  "digest": "65e150827d8024358a2b40feed0fa6a412de1eb833dafef74ace1f12d881d794",
-  "hash": "d4b97a388b74e6e6d8ce9222d5e944675fcb2ea012fd058a0fdeba63b541c014",
+  "count": 463,
+  "digest": "1158c8d4a6219614135a48be0bf942eaa1221d4e9d54196203cc3a2f496b73da",
+  "hash": "3c8c5eb5cbd83e71c020f51628fef8222a24cf4075d1fff08455a1bf97dc07d6",
   "targets": [
    {
     "dimension": "translation",
@@ -917,9 +917,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 10 of 16",
   "pack": "/access-teacher/review/packs/es-strings__9.json",
-  "count": 391,
-  "digest": "3ebb2fda9450fa500eb325546075cbcd1fa04c7844282853eb9a28f4ce27d3e0",
-  "hash": "f2d017a3620e579f1a9f1a79b9b37a669d3666893e3a1527f59a3cb7dec564de",
+  "count": 447,
+  "digest": "3231e908e9498b013de9c5512427cf004da9dcf9de776ab9dc06f1b30e586656",
+  "hash": "843f2283a85e7e4c5477e53d4f905d0a0b003bb734a4803ee1384a6027f3668d",
   "targets": [
    {
     "dimension": "translation",
@@ -936,9 +936,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 11 of 16",
   "pack": "/access-teacher/review/packs/es-strings__a.json",
-  "count": 365,
-  "digest": "607c0bc4626589c9ec655dc4ba7aeaa269526e8c1d8938b574436caa61e2a1eb",
-  "hash": "7af0ea251eba16cf1a92ed2047b793d8ba973894cf6010b70bef105fa75b733c",
+  "count": 409,
+  "digest": "793ab68b655b1a4d0dfebecf3d6862d5a866dcb14427496133832d2c0931f845",
+  "hash": "77c8b47b3f18f43f799e1735b623c150a9d83554b988d9103b9effd686167d8b",
   "targets": [
    {
     "dimension": "translation",
@@ -955,9 +955,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 12 of 16",
   "pack": "/access-teacher/review/packs/es-strings__b.json",
-  "count": 422,
-  "digest": "e140966ccf4586ddfe8b8f2c37f94c6d3640915ad803ac8db0b9200603c9ce00",
-  "hash": "9f98fc92a7ea3323394310a072ffd2f39d1039ba6ef64af51c0c8e4a7e1cb9e6",
+  "count": 461,
+  "digest": "a956293ea733968520327795131e131a5a3b792bbe117433498fcdf642493d70",
+  "hash": "0d9efed600d4d0cf6b9124b84370e39bad4388ea864e1524c453a358313b36a1",
   "targets": [
    {
     "dimension": "translation",
@@ -974,9 +974,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 13 of 16",
   "pack": "/access-teacher/review/packs/es-strings__c.json",
-  "count": 413,
-  "digest": "d4752b49807e4cb964eb4db14ddd2ee50e8ee13eb23257437a0706c5839d6429",
-  "hash": "7c4b662c19707e4dd46a39388619c58895ea8c554d7ec31daf5de357f1abce5b",
+  "count": 463,
+  "digest": "7372af6dd14ce132e7f0c025ae7cf676f5acf65137cf7af78c14297ba17dbb19",
+  "hash": "33cdae7ea4b12522d8e747b2d173d5c2f87e3458c3742ea115206cf147a94f2a",
   "targets": [
    {
     "dimension": "translation",
@@ -993,9 +993,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 14 of 16",
   "pack": "/access-teacher/review/packs/es-strings__d.json",
-  "count": 407,
-  "digest": "85c9a38f0116db09459e70ecb1e3a949bd5b926094c8b138b311f66eb358f091",
-  "hash": "46736e3ef012d2bf7caaa69da0f1c3d73e07403e686f29dc8c7a1d814861f6f0",
+  "count": 456,
+  "digest": "40e48fab7238ebc4491a2072aa3418cb8bbf8d1aa8960fbdbee29ac12cd84206",
+  "hash": "18d73af4bf7ef6c9905ea1974349ca7d9afb79af2bfc9c849948b6d5e6a4c963",
   "targets": [
    {
     "dimension": "translation",
@@ -1012,9 +1012,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 15 of 16",
   "pack": "/access-teacher/review/packs/es-strings__e.json",
-  "count": 403,
-  "digest": "9ebe77f767d2131d1a9f239ae3cd1158dbfc3665c03012c2113aa790c63e17e2",
-  "hash": "9ad84dfc18576790a7fa2928aa602b6201f46191e75458b93d9d04514c5e40ab",
+  "count": 448,
+  "digest": "f7a9ac3ed309efc81ba51a17135a2f4e2064d8cfa20dee8336e6c24130b7b0e7",
+  "hash": "3199cdd8a6c38a11c3fa497bee22b1632b5247b8883cfc61922fe9222ad0c5ca",
   "targets": [
    {
     "dimension": "translation",
@@ -1031,9 +1031,9 @@ export const LP_REVIEW_BLOCKS = [
   "subject": "lp",
   "title": "Activity feedback in Spanish, set 16 of 16",
   "pack": "/access-teacher/review/packs/es-strings__f.json",
-  "count": 412,
-  "digest": "c132a61ccf93569190300f8eddd36d17f36b84a5f9cc6c4bb15a1c68dc519ecd",
-  "hash": "68807025d068e4904bdce37f2cbbde552097f2cd9ea1db7c695c780f1818f2f1",
+  "count": 458,
+  "digest": "88949feefa1a45d16e33d28526aa7d236a2a53c6c098259075b07dfbe7ebcc98",
+  "hash": "5c109be6cb3c9283a3773bfdd10cfeeb23220cbb09d4c8224b68ef1670ddc2e5",
   "targets": [
    {
     "dimension": "translation",
