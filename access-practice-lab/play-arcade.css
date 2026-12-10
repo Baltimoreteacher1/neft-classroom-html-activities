@@ -124,11 +124,24 @@
   display: grid;
   gap: 1rem;
 }
-.pa-games {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
-}
+.pa-games,
 .pa-places {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .pa-games,
+  .pa-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .pa-games,
+  .pa-places {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.pa-more {
+  margin: 0.9rem 0 0;
 }
 .pa-resume-list {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -172,6 +185,7 @@
 .pa-place-art {
   display: block;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: var(--brand-soft);
   border-bottom: 2px solid var(--line);
 }
@@ -180,6 +194,12 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+.pa-game-art .gs-scene-search,
+.pa-hero-art .gs-scene-search {
+  padding-bottom: 6px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #e3f3f1, #fbf0d6);
 }
 .pa-game-body,
 .pa-place-body {

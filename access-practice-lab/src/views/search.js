@@ -42,9 +42,11 @@ import { bandLabelEs } from "../bands.js";
 import { isLanguagePage } from "../brand.js";
 
 const PAGE = 20;
+const TASKS_PREVIEW = 4;
 let data = null;
 let state = null;
 let shown = PAGE;
+let tasksExpanded = false;
 let announceTimer = 0;
 let byId = new Map();
 
@@ -148,21 +150,30 @@ function filtersHTML(I, r) {
   const c = r.counts;
   const more = KIND_VALUES.filter(([v]) => !MAIN_KINDS.includes(v));
   const functions = Object.keys(c.fn || {}).map((v) => [v, { en: v[0]?.toUpperCase() + v.slice(1), es: v[0]?.toUpperCase() + v.slice(1) }]);
-  const moreOn = !!(state.format || state.time || state.lang || state.tech || state.edit || state.fn || more.some(([v]) => v === state.kind));
+  const moreOn = !!(
+    state.type ||
+    state.kind ||
+    state.format ||
+    state.time ||
+    state.lang ||
+    state.tech ||
+    state.edit ||
+    state.fn
+  );
   return html`${group(I, "for", I.T("Who it is for", "Para quién"), AUDIENCE_VALUES, c.for)}
     ${bandGroup(I, r)} ${group(I, "skill", I.T("Skill", "Destreza"), SKILL_VALUES, c.skill)}
-    ${group(I, "type", I.T("Resource type", "Tipo de recurso"), TYPE_VALUES, c.type)}
     ${Object.values(c.stage || {}).some(Boolean) ? html`<p class="fx-note" role="note">${I.T("Classroom support choice, not a WIDA level.", "Opción de apoyo en el aula; no es un nivel WIDA.")}</p>` : ""}
     ${group(I, "stage", I.T("Classroom support stage", "Etapa de apoyo en el aula"), STAGE_VALUES, c.stage)}
-    ${group(
-      I,
-      "kind",
-      I.T("Kind", "Tipo"),
-      KIND_VALUES.filter(([v]) => MAIN_KINDS.includes(v)),
-      c.kind,
-    )}
     <details class="fx-more" ${moreOn ? "open" : ""}>
       <summary>${I.T("More filters", "Más filtros")}</summary>
+      ${group(I, "type", I.T("Resource type", "Tipo de recurso"), TYPE_VALUES, c.type)}
+      ${group(
+        I,
+        "kind",
+        I.T("Kind", "Tipo"),
+        KIND_VALUES.filter(([v]) => MAIN_KINDS.includes(v)),
+        c.kind,
+      )}
       ${group(I, "format", I.T("Format", "Formato"), FORMAT_VALUES, c.format)}
       ${group(I, "time", I.T("Time", "Tiempo"), TIME_VALUES, c.time)}
       ${group(I, "lang", I.T("Language", "Idioma"), LANGUAGE_VALUES, c.lang)}
@@ -248,11 +259,12 @@ function savedMiniHTML(I) {
 }
 
 function homeHTML(I, band) {
+  const visibleTasks = tasksExpanded ? TASKS : TASKS.slice(0, TASKS_PREVIEW);
   return html`${savedHTML(I)}
     <section class="fx-tasks" aria-labelledby="fxTasksTitle">
       <h2 id="fxTasksTitle">${I.T("Common tasks", "Tareas comunes")}</h2>
       <ul class="fx-task-list">
-        ${TASKS.map(
+        ${visibleTasks.map(
           ([ic, en, es, qs]) =>
             html`<li>
               <a class="fx-task" href="${finderHref(qs, band)}"
@@ -261,6 +273,15 @@ function homeHTML(I, band) {
             </li>`,
         )}
       </ul>
+      ${
+        !tasksExpanded && TASKS.length > TASKS_PREVIEW
+          ? html`<p class="fx-tasks-more">
+              <button type="button" class="btn small ghost" data-fx-more-tasks>
+                ${I.T("Show more tasks", "Ver más tareas")} ${icon("chevron-down")}
+              </button>
+            </p>`
+          : ""
+      }
     </section>`;
 }
 
@@ -528,9 +549,26 @@ export function onClick(e, ctx) {
     return true;
   }
   if (e.target.closest("[data-fx-clear]")) {
-    Object.assign(state, { for: "", skill: "", kind: "", format: "", time: "" });
+    Object.assign(state, {
+      for: "",
+      skill: "",
+      kind: "",
+      format: "",
+      time: "",
+      type: "",
+      stage: "",
+      lang: "",
+      tech: "",
+      edit: "",
+      fn: "",
+    });
     shown = PAGE;
     refresh(ctx, { focusFilter: ["", ""] });
+    return true;
+  }
+  if (e.target.closest("[data-fx-more-tasks]")) {
+    tasksExpanded = true;
+    refresh(ctx);
     return true;
   }
   if (e.target.closest("[data-fx-more]")) {

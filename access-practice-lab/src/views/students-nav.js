@@ -79,6 +79,7 @@ export function gradeSwitcherHTML(I, activePick, skill = "") {
       ${GRADE_PICKS.map((p) => {
         const b = p.content[0];
         const extra = skill ? { skill } : {};
+        const label = p.id === "K" ? ["K", "K"] : p.name;
         return html`<li>
           <a
             class="stu-grade-pill"
@@ -86,7 +87,8 @@ export function gradeSwitcherHTML(I, activePick, skill = "") {
             data-student-grade-pill="${p.id}"
             aria-current="${p.id === activePick ? "true" : "false"}"
             aria-label="${I.S(p.name[0], p.name[1])}"
-            >${p.short[0]}</a
+            title="${I.S(p.name[0], p.name[1])}"
+            >${I.T(label[0], label[1])}</a
           >
         </li>`;
       })}

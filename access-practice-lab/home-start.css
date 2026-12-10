@@ -534,7 +534,7 @@ body:has(.lpa-bleed) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   gap: var(--s-3);
-  align-items: end;
+  align-items: stretch;
   margin: 0;
 }
 @media (min-width: 900px) {
@@ -548,6 +548,7 @@ body:has(.lpa-bleed) {
   align-content: start;
   justify-items: start;
   gap: 0.1rem;
+  height: 100%;
   overflow: hidden;
   padding: 0 0 0.85rem;
   border: 1px solid var(--border-subtle);
@@ -583,35 +584,25 @@ body:has(.lpa-bleed) {
 .lph-grade-art {
   display: block;
   inline-size: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   margin-bottom: 0.5rem;
   background: var(--paper-sky) center / cover no-repeat;
 }
 .lph-grade-card[data-grade-pick="K"] .lph-grade-art {
-  aspect-ratio: 16 / 7;
   background-image: url("/access-practice-lab/pictures/atlas/grade-k-1.svg");
 }
 .lph-grade-card[data-grade-pick="1"] .lph-grade-art {
-  aspect-ratio: 16 / 8;
   background-image: url("/access-practice-lab/pictures/atlas/grade-k-1.svg");
   background-position: 80% 40%;
 }
 .lph-grade-card[data-grade-pick="2-3"] .lph-grade-art {
-  aspect-ratio: 16 / 9;
   background-image: url("/access-practice-lab/pictures/atlas/grade-2-3.svg");
 }
 .lph-grade-card[data-grade-pick="4-5"] .lph-grade-art {
-  aspect-ratio: 16 / 10;
   background-image: url("/access-practice-lab/pictures/atlas/grade-4-5.svg");
 }
 .lph-grade-card[data-grade-pick="6-8"] .lph-grade-art {
-  aspect-ratio: 16 / 11;
   background-image: url("/access-practice-lab/pictures/atlas/grade-6-8.svg");
-}
-@media (max-width: 899px) {
-  .lph-grade-card .lph-grade-art {
-    aspect-ratio: 16 / 9 !important;
-  }
 }
 .lph-grade-card-n {
   font: 800 1.75rem/1 var(--font-display);
@@ -734,6 +725,16 @@ body:has(.lpa-bleed) {
 .lpa-skills .atlas-domain-tag {
   padding-block: 0.3rem;
   font-size: 0.9375rem;
+  text-decoration: none;
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.lpa-skills a.atlas-domain-tag:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--paper-step);
+}
+.lpa-skills a.atlas-domain-tag:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 .lpa-skills .atlas-domain-tag .ico {
   inline-size: 1.15rem;
@@ -1008,11 +1009,15 @@ body:has(.lpa-bleed) {
 .lpa-door.is-student:focus-visible {
   outline-color: var(--harbor-800);
 }
-/* Audience doors and the educator futures exhibit share one responsive card system. */
+/* Audience doors: balanced 4-card role row on desktop (2x2 on tablet/mobile) with Language Futures as a full-width spotlight strip below. */
+.lpa-door-item.is-future-language {
+  grid-column: 1 / -1;
+}
 @media (min-width: 860px) {
   .lpa-doors {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
+    grid-auto-rows: auto;
+    align-items: stretch;
     gap: var(--s-4);
   }
   .lpa-door {
@@ -1036,19 +1041,40 @@ body:has(.lpa-bleed) {
     inset-inline-end: var(--s-4);
     inset-block-end: var(--s-4);
   }
+  .lpa-door.is-future-language {
+    grid-template-columns: minmax(14rem, 26%) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+  .lpa-door.is-future-language .lpa-door-art {
+    aspect-ratio: auto;
+    min-block-size: 7.5rem;
+    max-block-size: 10.5rem;
+  }
+  .lpa-door.is-future-language .lpa-door-text {
+    padding: var(--s-4) 4.5rem var(--s-4) var(--s-5);
+  }
 }
 @media (min-width: 1120px) {
   .lpa-doors {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .lpa-door-text {
-    padding: var(--s-4) 3.5rem var(--s-5) var(--s-4);
+    padding: var(--s-4) 3.25rem var(--s-5) var(--s-4);
   }
   .lpa-door-text strong {
-    font-size: 1.2rem;
+    font-size: 1.18rem;
   }
   .lpa-door-text > span {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+  }
+  .lpa-door.is-future-language .lpa-door-text {
+    padding: var(--s-4) 4.5rem var(--s-4) var(--s-5);
+  }
+  .lpa-door.is-future-language .lpa-door-text strong {
+    font-size: 1.3rem;
+  }
+  .lpa-door.is-future-language .lpa-door-text > span {
+    font-size: 0.98rem;
   }
 }
 
@@ -1126,11 +1152,20 @@ body:has(.lpa-bleed) {
   }
   .lpa-doors {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
     gap: var(--s-2);
   }
   .lpa-door {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
+  }
+  .lpa-door.is-future-language {
+    grid-template-columns: minmax(5.5rem, 30%) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+  .lpa-door.is-future-language .lpa-door-art {
+    aspect-ratio: auto;
+    min-block-size: 100%;
   }
   .lpa-door-art {
     aspect-ratio: 16 / 10;

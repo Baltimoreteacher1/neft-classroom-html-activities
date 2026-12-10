@@ -158,12 +158,13 @@ function shortcutsRowHTML(I, items) {
 const DOOR_TONE = { student: "d-listening", family: "d-speaking", teacher: "d-reading", esol: "d-writing", "future-language": "d-speaking" };
 const SKILL_ES = { Listening: "Escuchar", Reading: "Leer", Speaking: "Hablar", Writing: "Escribir" };
 
-/** The four skills as a quiet legend in the hero: colour + glyph + word, so the atlas colours mean something from the first screen. */
-function skillLegendHTML(I) {
+/** The four skills as linked tags in the hero: colour + glyph + word, each opening practice for that skill. */
+function skillLegendHTML(I, grades = "") {
+  const g = grades ? `&grades=${grades}` : "";
   return html`<ul class="lpa-skills" aria-label="${I.S("The four skills", "Las cuatro destrezas")}">
     ${CORE_DOMAINS.map(
       (d) =>
-        html`<li class="atlas-domain-tag d-${d.toLowerCase()}">${icon(DOMAIN_META[d].icon)}<span>${I.T(d, SKILL_ES[d])}</span></li>`,
+        html`<li><a class="atlas-domain-tag d-${d.toLowerCase()}" href="${BASE}/explore/practice?skill=${d}${g}">${icon(DOMAIN_META[d].icon)}<span>${I.T(d, SKILL_ES[d])}</span></a></li>`,
     )}
   </ul>`;
 }
@@ -222,7 +223,7 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
           </li>`,
       )}
     </ul>
-    <div class="lpa-skill-legend">${skillLegendHTML(I)}</div>
+    <div class="lpa-skill-legend">${skillLegendHTML(I, grades)}</div>
     ${shortcutsRowHTML(I, shortcuts)}
     <div class="lpa-ways">
       <a class="lpa-search" data-audience-door="search" href="${BASE}/search${q}"

@@ -9,6 +9,13 @@ import { DESTINATIONS } from "../sitemap.js";
 import { worldScene } from "./play-arcade-art.js";
 import { BASE, html, icon } from "../util.js";
 
+const SHELF_PREVIEW = 4;
+const expandedShelves = new Set();
+
+export function expandArcadeShelf(id) {
+  if (id) expandedShelves.add(id);
+}
+
 // Quick games per band, in the order a student should meet them: an easy win first, then variety of skill.
 const QUICK = {
   "3-5": [
@@ -362,7 +369,7 @@ export function arcadeHTML(I, band, inBand) {
         : ""
     }
 
-    <section class="pa-shelf" aria-labelledby="pa-quick-h">
+    <section class="pa-shelf" data-pa-shelf="quick" tabindex="-1" aria-labelledby="pa-quick-h">
       <div class="pa-shelf-head">
         <h2 id="pa-quick-h" class="pa-shelf-title">
           ${icon("play")}${b ? I.T("Quick games · 8–12 minutes", "Juegos rápidos · 8–12 minutos") : I.T("Quick games · about 10 minutes", "Juegos rápidos · unos 10 minutos")}
@@ -371,22 +378,46 @@ export function arcadeHTML(I, band, inBand) {
           >${I.T(`All ${total} games`, `Los ${total} juegos`)}${icon("arrow-right")}</a
         >
       </div>
-      <ul class="pa-games" role="list">
-        ${(QUICK[band] || QUICK["3-5"]).map((id) => gameTile(id, band, I))}
-      </ul>
+      ${(() => {
+        const list = QUICK[band] || QUICK["3-5"];
+        const expanded = expandedShelves.has("quick");
+        const visible = expanded ? list : list.slice(0, SHELF_PREVIEW);
+        return html`<ul class="pa-games" role="list">
+            ${visible.map((id) => gameTile(id, band, I))}
+          </ul>
+          ${
+            !expanded && list.length > SHELF_PREVIEW
+              ? html`<p class="pa-more">
+                  <button type="button" class="btn small" data-pa-more="quick">
+                    ${I.T(`Show all ${list.length}`, `Mostrar los ${list.length}`)} ${icon("chevron-down")}
+                  </button>
+                </p>`
+              : ""
+          }`;
+      })()}
     </section>
 
-    ${shelvesFor(band, inBand).map(
-      (s) =>
-        html`<section class="pa-shelf pa-shelf-${s.id}" aria-labelledby="pa-${s.id}-h">
-          <div class="pa-shelf-head">
-            <h2 id="pa-${s.id}-h" class="pa-shelf-title">${I.T(...s.title[b])}</h2>
-            <p class="pa-shelf-lead">${I.T(...s.lead[b])}</p>
-          </div>
-          <ul class="pa-places" role="list">
-            ${s.rows.map((r) => placeCard(r, band, I))}
-          </ul>
-        </section>`,
-    )}
+    ${shelvesFor(band, inBand).map((s) => {
+      const expanded = expandedShelves.has(s.id);
+      const visible = expanded ? s.rows : s.rows.slice(0, SHELF_PREVIEW);
+      return html`<section class="pa-shelf pa-shelf-${s.id}" data-pa-shelf="${s.id}" tabindex="-1" aria-labelledby="pa-${s.id}-h">
+        <div class="pa-shelf-head">
+          <h2 id="pa-${s.id}-h" class="pa-shelf-title">${I.T(...s.title[b])}</h2>
+          <p class="pa-shelf-lead">${I.T(...s.lead[b])}</p>
+        </div>
+        <ul class="pa-places" role="list">
+          ${visible.map((r) => placeCard(r, band, I))}
+        </ul>
+        ${
+          !expanded && s.rows.length > SHELF_PREVIEW
+            ? html`<p class="pa-more">
+                <button type="button" class="btn small" data-pa-more="${s.id}">
+                  ${I.T(`Show all ${s.rows.length}`, `Mostrar los ${s.rows.length}`)} ${icon("chevron-down")}
+                </button>
+              </p>`
+            : ""
+        }
+      </section>`;
+    })}
   </div>`;
 }

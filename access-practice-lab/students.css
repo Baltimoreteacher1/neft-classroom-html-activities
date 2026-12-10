@@ -323,8 +323,46 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-go { flex: none; color: var(--ink-3); }
 
 /* Everything else, tucked away cleanly */
-.stu-more summary { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 700; cursor: pointer; }
-.stu-more-body { display: grid; gap: var(--s-4); margin-top: var(--s-3); }
+.stu-more {
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.stu-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.stu-more summary::-webkit-details-marker { display: none; }
+.stu-more summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.stu-more[open] summary::after { content: "−"; }
+.stu-more-body {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  padding-bottom: var(--s-2);
+  border-top: 1px solid var(--line);
+}
 .stu-more-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
 .stu-more-links a { display: grid; gap: 0.2rem; min-height: 4.75rem; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none; }
 .stu-more-links a strong { font: 500 1.15rem/1.2 var(--font-display); }

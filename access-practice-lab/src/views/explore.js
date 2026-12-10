@@ -22,11 +22,11 @@ import { jumpInHTML } from "../quick-start.js";
 import { loadLab } from "../lab/store.js";
 import { readinessPanelHTML } from "../lab/progress-ui.js";
 import { EDUCATIONAL_SYNONYMS } from "../resource-intelligence.js";
-import { arcadeHTML } from "./play-arcade.js";
+import { arcadeHTML, expandArcadeShelf } from "./play-arcade.js";
 
 const state = { section: "", for: "", skill: "", kind: "", q: "" };
-// Each group opens with six places; "Show all" expands that group. Any filter or search shows every match.
-const PREVIEW = 6;
+// Each group opens with four places (one full desktop row); "Show all" expands that group. Any filter or search shows every match.
+const PREVIEW = 4;
 const expandedGroups = new Set();
 const filtering = () => Boolean(state.q || state.for || state.skill || state.kind);
 let I = null;
@@ -164,21 +164,22 @@ function resultsHTML() {
         ${I.T("Clear filters", "Quitar filtros")}
       </button>
     </div>`;
+  const prioritizeTop = (items) => [...items.filter((d) => d.top), ...items.filter((d) => !d.top)];
   const groups =
     state.section === "practice" || state.section === ""
       ? null
-      : [{ id: state.section, title: null, items: list }];
+      : [{ id: state.section, title: null, items: prioritizeTop(list) }];
   const bySection = SECTIONS.map((s) => ({
     id: s.id,
     title: s.title,
-    items: list.filter((d) => d.section === s.id),
+    items: prioritizeTop(list.filter((d) => d.section === s.id)),
   })).filter((g) => g.items.length);
   const bySkill = SKILLS.map((s) => ({
     id: s.id,
     title: s.title,
     icon: s.icon,
     lead: skillLead(s, band),
-    items: list.filter((d) => d.skill === s.id),
+    items: prioritizeTop(list.filter((d) => d.skill === s.id)),
   }))
     .filter((g) => g.items.length)
     // The first practice set in a skill is the guided way in, so it carries "Start here".
@@ -365,6 +366,17 @@ export function onClick(e) {
   if (more) {
     expandedGroups.add(more.dataset.xpMore);
     refresh();
+    return true;
+  }
+  const paMore = e.target.closest("[data-pa-more]");
+  if (paMore) {
+    const shelfId = paMore.dataset.paMore;
+    expandArcadeShelf(shelfId);
+    const host = document.querySelector(".pa");
+    if (host) {
+      host.outerHTML = toHtml(arcadeHTML(I, band, (d) => inBand(d, band)));
+      document.querySelector(`[data-pa-shelf="${shelfId}"]`)?.focus?.({ preventScroll: true });
+    }
     return true;
   }
   const chip = e.target.closest("[data-xp-filter]");
