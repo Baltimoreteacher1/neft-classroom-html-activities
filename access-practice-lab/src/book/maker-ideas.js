@@ -1503,3 +1503,43 @@ export const PICKER = Object.freeze({
     "fx-question-burst",
   ],
 });
+
+/** A page the student adds beyond the idea's plan: the student decides what happens. */
+export const EXTRA_PAGE = Object.freeze({
+  little: pg(
+    L("You decide! What happens on this page?", "¡Tú decides! ¿Qué pasa en esta página?"),
+    [L("Then ", "Luego "), L("Look! ", "¡Mira! ")],
+    W([["happy", "feliz"], ["big", "grande"], ["fun", "divertido"], ["friend", "amigo"]]),
+    { bg: "bg-park", who: [], thing: "" },
+  ),
+  middle: pg(
+    L("Your page, your idea. What happens next?", "Tu página, tu idea. ¿Qué pasa después?"),
+    [L("Next, ", "Después, "), L("Suddenly, ", "De repente, "), L("Meanwhile, ", "Mientras tanto, ")],
+    W([["surprise", "sorpresa"], ["decided", "decidió"], ["because", "porque"], ["finally", "por fin"]]),
+    { bg: "bg-city", who: [], thing: "" },
+    L("Every page should move the book forward. What is new on this one?", "Cada página debe hacer avanzar el libro. ¿Qué hay de nuevo en esta?"),
+  ),
+  upper: pg(
+    L("Add a page only you would think of. What does it add to your book?", "Agrega una página que solo a ti se te ocurriría. ¿Qué le aporta a tu libro?"),
+    [L("Meanwhile, ", "Mientras tanto, "), L("What no one expected was ", "Lo que nadie esperaba era "), L("In other words, ", "En otras palabras, ")],
+    W([["however", "sin embargo"], ["consequently", "en consecuencia"], ["reveals", "revela"], ["significant", "importante"]]),
+    { bg: "bg-city", who: [], thing: "" },
+    L("Ask yourself: would the book be weaker without this page?", "Pregúntate: ¿sería más débil el libro sin esta página?"),
+  ),
+});
+
+/** The author's own pages: who the book is for, and who wrote it. */
+export const AUTHOR = Object.freeze({
+  dedications: [
+    L("For my family", "Para mi familia"),
+    L("For my mom", "Para mi mamá"),
+    L("For my teacher", "Para mi maestra"),
+    L("For my best friend", "Para mi mejor amigo"),
+    L("For everyone who is learning English", "Para todos los que aprenden inglés"),
+  ],
+  about: {
+    little: [L("My name is ", "Me llamo "), L("I like ", "Me gusta "), L("I am ", "Tengo ")],
+    middle: [L("I am in grade ", "Estoy en el grado "), L("When I am not writing, I like to ", "Cuando no escribo, me gusta "), L("I wrote this book because ", "Escribí este libro porque ")],
+    upper: [L("I wrote this book because ", "Escribí este libro porque "), L("Something people don't know about me is ", "Algo que la gente no sabe de mí es "), L("Next, I want to write about ", "Después quiero escribir sobre ")],
+  },
+});

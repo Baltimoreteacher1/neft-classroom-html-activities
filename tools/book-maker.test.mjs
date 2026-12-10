@@ -106,3 +106,105 @@ test("text always fits: long pages get smaller type or the side layout, never be
   assert.ok(Lay.fitSize(long, 92, 30, 3.4) < Lay.fitSize("Hi.", 92, 30, 3.4));
   assert.equal(Lay.wordCount("I like to play, ¿y tú?"), 6);
 });
+
+const Sc = await import(new URL("src/book/maker-scene.js", LAB));
+
+test("students own the picture: moved, resized, flipped parts, feelings, a bubble and a mood reach the page", () => {
+  const p = {
+    id: "p1234",
+    bg: "bg-park",
+    who: ["char-leo", "char-dog"],
+    thing: "obj-star",
+    text: "We play.",
+    pos: { who0: { x: 40, y: 10, s: 1.5, f: true } },
+    feel: { who0: "happy" },
+    mood: "snow",
+    say: { text: "Let's go!", kind: "shout" },
+  };
+  const page = Lay.storyPage(p, "middle");
+  const arts = page.elements.filter((e) => e.type === "art");
+  assert.equal(arts[0].x, 40);
+  assert.equal(arts[0].flip, true);
+  assert.equal(arts[0].expression, "happy");
+  const plain = Lay.storyPage({ ...p, pos: {}, feel: {} }, "middle").elements.find(
+    (e) => e.type === "art",
+  );
+  assert.ok(arts[0].w > plain.w, "bigger");
+  const bubble = page.elements.find((e) => e.type === "bubble");
+  assert.equal(bubble.variant, "shout");
+  assert.match(M.plainText(bubble.html), /Let's go!/);
+  assert.equal(page.scene.ambience, "snow");
+  assert.deepEqual(
+    Lay.pictureItems(p, "middle", false).map((i) => i.slot),
+    ["who0", "who1", "thing"],
+  );
+});
+
+test("scene controls: nudge, resize, remove shifts the second character into the first slot, a third replaces the second", () => {
+  const p = {
+    id: "p1234",
+    bg: "bg-park",
+    who: ["char-leo", "char-dog"],
+    thing: "",
+    pos: { who1: { x: 60, y: 5 } },
+    feel: { who1: "sad" },
+  };
+  assert.ok(Sc.applyItemControl(p, "little", "who0", "right"));
+  assert.ok(p.pos.who0.x > 0);
+  assert.ok(Sc.applyItemControl(p, "little", "who0", "bigger"));
+  assert.ok(p.pos.who0.s > 1);
+  Sc.applyItemControl(p, "little", "who0", "remove");
+  assert.deepEqual(p.who, ["char-dog"]);
+  assert.equal(p.pos.who0.x, 60, "the dog keeps where the student put it");
+  assert.equal(p.feel.who0, "sad");
+  Sc.applyPick(p, "little", "who", "char-cat");
+  assert.equal(Sc.applyPick(p, "little", "who", "char-owl"), "who1");
+  assert.deepEqual(p.who, ["char-dog", "char-owl"]);
+  assert.equal(
+    Sc.applyPick(p, "little", "who", "char-dog"),
+    "",
+    "tapping a chosen character takes it off",
+  );
+  assert.deepEqual(p.who, ["char-owl"]);
+  const q = { id: "p1234", bg: "", who: [], thing: "" };
+  Sc.surpriseScene(q, () => 0.1);
+  assert.ok(KEYS.has(q.bg) && q.who.every((k) => KEYS.has(k)));
+});
+
+test("the author's pages and the student's own pages are part of the book", () => {
+  for (const g of ["little", "middle", "upper"]) {
+    assert.ok(I.EXTRA_PAGE[g].ask.en && I.EXTRA_PAGE[g].ask.es, g);
+    assert.ok(I.AUTHOR.about[g].length >= 2, g);
+  }
+  const idea = I.IDEAS.little[0];
+  const s = {
+    group: "little",
+    ideaId: idea.id,
+    title: "Me",
+    author: "Ana",
+    coverId: M.newId("p"),
+    cover: idea.cover,
+    dedication: "For my family",
+    dedId: M.newId("p"),
+    about: "I like cats.",
+    aboutId: M.newId("p"),
+    authorPic: "char-maya",
+    pages: [
+      ...idea.pages.map((p) => ({ id: M.newId("p"), ...p.scene, text: "Hi." })),
+      { id: M.newId("p"), bg: "bg-park", who: [], thing: "", text: "My own page.", custom: true },
+    ],
+  };
+  const book = Lay.bookFromMaker(s);
+  assert.equal(book.pages.length, 1 + 1 + idea.pages.length + 1 + 1);
+  assert.match(
+    M.plainText(book.pages[1].elements.find((e) => e.type === "text").html),
+    /For my family/,
+  );
+  const last = book.pages.at(-1);
+  assert.match(M.plainText(last.elements.find((e) => e.role === "body").html), /I like cats/);
+  assert.ok(last.elements.some((e) => e.type === "art" && e.art === "char-maya"));
+  assert.equal(
+    Lay.bookFromMaker({ ...s, dedication: "", about: " " }).pages.length,
+    1 + idea.pages.length + 1,
+  );
+});

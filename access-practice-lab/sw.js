@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "cd6e04e17eb7";
+const BUILD_HASH = "39b6e9de4148";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -422,10 +422,14 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/book/lang/ui-support.js?v=83799",
   "/access-practice-lab/src/book/lang/vocab-mark.js?v=9db9b",
   "/access-practice-lab/src/book/lang/work.js?v=b33e4",
-  "/access-practice-lab/src/book/maker-ideas.js?v=2a8db",
-  "/access-practice-lab/src/book/maker-layout.js?v=12088",
+  "/access-practice-lab/src/book/maker-ideas.js?v=f5f1c",
+  "/access-practice-lab/src/book/maker-layout.js?v=f6de2",
+  "/access-practice-lab/src/book/maker-scene.js?v=28fdd",
+  "/access-practice-lab/src/book/maker-stage.js?v=4e164",
   "/access-practice-lab/src/book/maker-store.js?v=ec46e",
-  "/access-practice-lab/src/book/maker.js?v=c33eb",
+  "/access-practice-lab/src/book/maker-views.js?v=81dcf",
+  "/access-practice-lab/src/book/maker-voice.js?v=6152a",
+  "/access-practice-lab/src/book/maker.js?v=1a822",
   "/access-practice-lab/src/book/model.js?v=758ec",
   "/access-practice-lab/src/book/play.js?v=834f9",
   "/access-practice-lab/src/book/program-ui.js?v=c6edd",

@@ -1699,8 +1699,7 @@
         "access-practice-lab/src/progress-rive.js",
         "access-practice-lab/src/journey/ui/pages-map.js",
         "access-practice-lab/src/views/passport.js",
-        "access-practice-lab/src/views/students-assigned.js",
-        "access-practice-lab/src/twr/hub-extras.js"
+        "access-practice-lab/src/views/students-assigned.js"
       ]
     },
     "ratio-percent": {
@@ -2269,6 +2268,67 @@
       "usedBy": [
         "access-practice-lab/src/vocab-academy/games/word-builder.js",
         "access-practice-lab/src/lang/word-parts-rive.js"
+      ]
+    },
+    "book-maker": {
+      "file": "book-maker.riv",
+      "bytes": 6199,
+      "sha256": "2d4530b4aa4c06efaedba4374d595f0ca8e8cc6fa96b2e354df4a66743982cf9",
+      "sourceHash": "4ef1c881d325434f6dcb01220c69bb96b19b5fa46ef66443547a0006e69bcca0",
+      "watermarked": false,
+      "artboard": "BookMaker",
+      "stateMachine": "BookMaker",
+      "properties": {
+        "pagesTotal": {
+          "type": "number",
+          "range": [
+            4,
+            6
+          ],
+          "source": "S.pages.length in maker.js: the pages of the idea the student picked (cover not counted)"
+        },
+        "pagesDone": {
+          "type": "number",
+          "range": [
+            0,
+            6
+          ],
+          "source": "pages with at least one word or a voice recording (wordCount(p.text) > 0 || p.narration) in maker.js"
+        },
+        "current": {
+          "type": "number",
+          "range": [
+            0,
+            5
+          ],
+          "source": "index of the page on screen (S.step page:i) in maker.js"
+        },
+        "ink": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "min(1, wordCount(current page) / GROUPS[group].goodWords) in maker.js meter(): the grade group's own goal (maker-ideas.js)"
+        },
+        "flip": {
+          "type": "trigger",
+          "source": "fired by maker.js when the student moves from one page to another"
+        },
+        "added": {
+          "type": "trigger",
+          "source": "fired by maker.js when the student picks a place, a character, a thing, a feeling, a mood or a speech bubble for the page"
+        },
+        "finish": {
+          "type": "trigger",
+          "source": "fired once by maker.js renderDone() when the student finishes the book"
+        }
+      },
+      "purpose": "The student's own book in the Book Maker (thelanguagepage.com /access-practice-lab/book-studio/make), drawn as it grows. Writing lines on the open page grow as the student writes the current page, one pip per page fills when that page has words or a recording, an amber marker sits under the page being written, a sheet turns over the spine when the student turns to another page, a sparkle pops when they add a picture part, and the book bounces with stars when it is finished. It shows the student's own progress through their book, never a score, a grade, a time limit or a streak. All words (page numbers, 'Page 2 of 5', the word count) live in the HTML.",
+      "fallback": "The HTML page dots (.mk-dots: numbered buttons, finished pages marked) and the word meter in access-practice-lab/src/book/maker.js carry the same progress in words; the .mk-book host shows a static inline SVG book while Rive is off, loading, unsupported or reduced motion is on.",
+      "usedBy": [
+        "access-practice-lab/src/book/maker.js",
+        "access-practice-lab/src/book/maker-stage.js"
       ]
     }
   }

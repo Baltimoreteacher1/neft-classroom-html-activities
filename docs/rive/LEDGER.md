@@ -230,3 +230,16 @@ the module that also draws the static SVG fallbacks, so the two cannot drift. Ri
 progress are checked in `quest-model.js` (tested on all 95 skills at all three support levels). Verified in Chromium at
 1280 and 390 px with axe (WCAG 2.2 AA), `?rive=off`, reduced motion and keyboard, on K, grade 3, grade 6 and grade 8 skills.
 Open: Safari and real-device checks not run; the Quest's Spanish UI strings are machine-drafted and unreviewed.
+
+## Book Maker: the student's own book studio (2026-12-10)
+
+| Experience | Route | Asset | Host state drawn | Test |
+| --- | --- | --- | --- | --- |
+| The growing book | `/access-practice-lab/book-studio/make/<id>` (page, author and finished screens) | `book-maker` (new, 6.2 KB) | `pagesTotal`, `pagesDone` (pages with words or a recording), `current`, `ink` (words / the grade group's goal) from `maker.js`; `flip` on a page turn, `added` on a picture, feeling, mood or author picture, `finish` once | `tools/book-maker.test.mjs`, Chromium walk of K / 3-5 / 6-8 at 1280 and 390 px with axe |
+| Record my voice | same, stage tools | `voice-mic` (reused, contract unchanged) | `level` from `recorder.js` onLevel (smoothed in `maker-voice.js`), `recording`, `done` when the take is saved | same |
+| Book coach | every Book Maker screen | `lp-coach` (reused, via `lp/assets/coach-stage.js`) | `mood` from real events (a picture chosen, the word goal met, listening while Say it / Record runs, celebrate when finished), `talking` while read-aloud plays, `progress` = pages done | same |
+
+Mounted only through `mountRiveAsset()` (`access-practice-lab/src/book/maker-stage.js`, coach through `coach-stage.js`).
+Each host shows an SVG first (book, microphone, coach orb); the page dots, word meter and recorder buttons carry the
+same state in words. Verified: `?rive=off` and reduced motion keep the SVGs and stop the page-turn and pop-in motion; no
+console errors from the maker. Open: Safari, real-device microphone and screen-reader checks not run.
