@@ -4,6 +4,7 @@ import { crumbsHTML, setComponentsI18n } from "../components.js";
 import { award } from "../engagement.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { loadPuzzles } from "../content.js";
+import { speak, stop as stopSpeech } from "../speech.js";
 import {
   MAX_HINTS,
   brokenClues,
@@ -14,14 +15,15 @@ import {
   forBand,
   freshAttempt,
   gridComplete,
+  gridSolutions,
   normalizePuzzleState,
-  puzzleSummary,
   recordSolve,
-  starsFor,
 } from "../puzzles.js";
 import { BASE, announce, html, icon, safeJson, storage, todayISO } from "../util.js";
 import { SoundEngine } from "../game-core/SoundEngine.js";
 import { recordRoundOutcome } from "../game-core/ProgressionStore.js";
+
+import { workshopCSS, lobby, sentenceBoard, detectiveBoard, oddBoard, extension, solvedDetail, steps, gameName } from "./puzzle-workshop.js";
 
 const KEY = "accessPracticeLab:v1:puzzle-den";
 const load = () => normalizePuzzleState(safeJson(storage.get(KEY), {}));
@@ -32,27 +34,6 @@ let I = makeI18n("en");
 // The router calls handlers synchronously, so the puzzles loaded by render stay here for them.
 let DATA = null;
 
-const TYPE_LABEL = {
-  order: ["Sentence Builder", "Constructor de oraciones"],
-  grid: ["Clue Detective", "Detective de pistas"],
-  odd: ["Odd One Out", "La palabra distinta"],
-};
-const TYPE_BLURB = {
-  order: [
-    "Tap word tiles to build a correct sentence.",
-    "Toca las fichas para formar una oración correcta.",
-  ],
-  grid: [
-    "Use every clue to match each person to one thing.",
-    "Usa todas las pistas para unir a cada persona con una cosa.",
-  ],
-  odd: [
-    "Find the word that does not belong, and say why.",
-    "Encuentra la palabra que no pertenece y explica por qué.",
-  ],
-};
-const typeName = (type) => I.S(...TYPE_LABEL[type]);
-
 const starsHTML = (n, label) =>
   html`<span class="gm-stars" role="img" aria-label="${label}"
     >${[1, 2, 3].map((i) => html`<span class="gm-star ${i <= n ? "on" : ""}">${icon("star")}</span>`)}</span
@@ -61,204 +42,61 @@ const starsLabel = (n) => I.S(`${n} of 3 stars`, `${n} de 3 estrellas`);
 const rankLabel = (rank) => I.S(`Rank ${rank}`, `Rango ${rank}`);
 
 function listHTML(puzzles, state, band) {
-  const mine = forBand(puzzles, band);
-  const s = puzzleSummary(state, mine);
-  const sections = ["order", "grid", "odd"].map((type) => {
-    const rows = mine.filter((p) => p.type === type).sort((a, b) => a.rank - b.rank);
-    return html`<section class="panel gm-type" aria-labelledby="pz-${type}">
-      <h2 id="pz-${type}">${typeName(type)}</h2>
-      <p class="fine">${I.S(...TYPE_BLURB[type])}</p>
-      <ul class="gm-cards">
-        ${rows.map((p) => {
-          const done = state.solved[p.id];
-          return html`<li>
-            <a
-              class="gm-card ${done ? "is-solved" : ""}"
-              href="${BASE}/puzzles/${p.id}?grades=${band}"
-              ><span class="gm-card-title">${p.title}</span
-              ><span class="gm-card-meta"
-                >${rankLabel(p.rank)} ·
-                ${done ? starsHTML(done.stars, starsLabel(done.stars)) : I.T("Not solved yet", "Sin resolver")}</span
-              ></a
-            >
-          </li>`;
-        })}
-      </ul>
-    </section>`;
-  });
-  return html`<div class="gm-studio d-writing">
-    <header class="gm-hero">
-      <div>
-        <p class="gm-kicker">
-          ${icon("detective")} ${I.T("Language puzzles", "Rompecabezas de lenguaje")}
-        </p>
-        <h1 tabindex="-1">${I.T("Puzzle Den", "Rincón de rompecabezas")}</h1>
-        <p class="lead">
-          ${I.T("Think hard about words and sentences. Every puzzle has three hints that never give the answer away. There is no timer, and every puzzle is open.", "Piensa con atención en palabras y oraciones. Cada rompecabezas tiene tres pistas que nunca revelan la respuesta. No hay reloj y todos están abiertos.")}
-        </p>
-      </div>
-      <div class="gm-step-card">
-        <p class="gm-step-now">
-          ${I.T(`${s.solved} of ${s.total} solved`, `${s.solved} de ${s.total} resueltos`)}
-        </p>
-        <p>
-          ${starsHTML(Math.min(3, s.solved ? Math.round(s.stars / s.solved) : 0), I.S("Average stars", "Estrellas promedio"))}
-          <span class="fine"
-            >${I.T(`${s.threeStar} with three stars`, `${s.threeStar} con tres estrellas`)}</span
-          >
-        </p>
-      </div>
-    </header>
-    ${sections}
-    <p class="gm-note">
-      ${I.T("Stars show how much help you used. They are not a score, a language level or a prediction of any test result. Your progress stays on this device.", "Las estrellas muestran cuánta ayuda usaste. No son una calificación, un nivel de idioma ni una predicción del resultado de una prueba. Tu progreso se queda en este dispositivo.")}
-    </p>
-  </div>`;
+  return lobby(I, puzzles, state, band);
 }
 
-function orderBody(p, a, locked) {
-  const placed = a.placed.map((i) => p.tiles[i]);
-  return html`<p class="gm-sentence" aria-live="polite">
-      ${placed.length ? buildSentence(placed, p.end) : html`<span class="fine">${I.T("Your sentence will appear here.", "Tu oración aparecerá aquí.")}</span>`}
-    </p>
-    <div
-      class="gm-tiles"
-      role="group"
-      aria-label="${I.S("Your sentence, in order. Tap a word to take it back.", "Tu oración, en orden. Toca una palabra para quitarla.")}"
-    >
-      ${a.placed.map((tileIndex, pos) => html`<button type="button" class="gm-tile is-placed" data-pz-remove="${pos}" ${locked ? "disabled" : ""}>${p.tiles[tileIndex]}</button>`)}
-    </div>
-    <div class="gm-tiles" role="group" aria-label="${I.S("Word tiles", "Fichas de palabras")}">
-      ${p.tiles.map((tile, i) => html`<button type="button" class="gm-tile" data-pz-tile="${i}" ${a.placed.includes(i) || locked ? "disabled" : ""}>${tile}</button>`)}
-    </div>
-    ${locked ? "" : html`<div class="gm-actions"><button class="btn btn-primary" type="button" data-pz-check ${a.placed.length === p.tiles.length ? "" : "disabled"}>${I.T("Check my sentence", "Revisar mi oración")}</button><button class="btn" type="button" data-pz-undo ${a.placed.length ? "" : "disabled"}>${I.T("Undo last word", "Quitar la última palabra")}</button><button class="btn" type="button" data-pz-clear ${a.placed.length ? "" : "disabled"}>${I.T("Clear", "Borrar")}</button></div>`}`;
-}
+function orderBody(p, a, locked) { return sentenceBoard(I, p, a, locked); }
 
-function gridBody(p, a, locked) {
-  return html`<ol class="gm-clues" aria-label="${I.S("Clues", "Pistas")}">
-      ${p.clues.map((c, i) => html`<li id="pz-clue-${i + 1}">${c.text}</li>`)}
-    </ol>
-    <table class="gm-grid">
-      <caption class="fine">
-        ${I.T(`Choose one ${p.label} for each person. Each can be used once.`, `Elige una opción (${p.label}) para cada persona. Cada una se usa una sola vez.`)}
-      </caption>
-      <tbody>
-        ${p.people.map(
-          (person) =>
-            html`<tr>
-              <th scope="row">${person}</th>
-              <td>
-                <select
-                  aria-label="${person}: ${p.label}"
-                  data-pz-select="${person}"
-                  ${locked ? "disabled" : ""}
-                >
-                  <option value="">${I.S("Choose…", "Elige…")}</option>
-                  ${p.options.map((o) => html`<option value="${o}" ${a.picks[person] === o ? "selected" : ""}>${o}</option>`)}
-                </select>
-              </td>
-            </tr>`,
-        )}
-      </tbody>
-    </table>
-    ${locked ? "" : html`<div class="gm-actions"><button class="btn btn-primary" type="button" data-pz-check>${I.T("Check my answer", "Revisar mi respuesta")}</button></div>`}`;
-}
+function gridBody(p, a, locked) { return detectiveBoard(I, p, a, locked); }
 
-function oddBody(p, a, locked) {
-  return html`<div
-      class="gm-odd"
-      role="radiogroup"
-      aria-label="${I.S("Choose the word that does not belong", "Elige la palabra que no pertenece")}"
-    >
-      ${p.words.map((w, i) => html`<label class="gm-odd-word ${a.odd === i ? "is-picked" : ""}"><input type="radio" name="gm-odd" value="${i}" data-pz-odd ${a.odd === i ? "checked" : ""} ${locked ? "disabled" : ""} /> <span>${w}</span></label>`)}
-    </div>
-    ${locked ? "" : html`<div class="gm-actions"><button class="btn btn-primary" type="button" data-pz-check ${a.odd === null ? "disabled" : ""}>${I.T("Check my choice", "Revisar mi elección")}</button></div>`}`;
-}
+function oddBody(p, a, locked) { return oddBoard(I, p, a, locked); }
 
-function solvedHTML(p, row, next, band) {
-  const detail =
-    p.type === "odd"
-      ? html`<p>${p.rule}</p>`
-      : p.type === "order"
-        ? html`<p><b>${buildSentence(p.answers[0], p.end)}</b></p>`
-        : html`<p>${p.people.map((person) => html`<span class="gm-pair">${person}</span>`)}</p>`;
-  return html`<section class="feedback is-right" role="status" tabindex="-1">
-    <p class="fb-title">
-      ${icon("check")} ${I.T("Solved!", "¡Resuelto!")}
-      ${starsHTML(row.stars, starsLabel(row.stars))}
-    </p>
-    ${detail}
-    <p class="fine">
-      ${row.stars === 3 ? I.T("Three stars: you solved it with no hints and no misses.", "Tres estrellas: lo resolviste sin pistas y sin errores.") : I.T(`You used ${row.hints} ${row.hints === 1 ? "hint" : "hints"} and had ${row.misses} ${row.misses === 1 ? "miss" : "misses"}. Try it again for more stars.`, `Usaste ${row.hints} ${row.hints === 1 ? "pista" : "pistas"} y tuviste ${row.misses} ${row.misses === 1 ? "error" : "errores"}. Inténtalo otra vez para ganar más estrellas.`)}
-    </p>
-    <div class="gm-actions">
-      ${next ? html`<a class="btn btn-primary" href="${BASE}/puzzles/${next.id}?grades=${band}">${I.T("Next puzzle", "Siguiente rompecabezas")} ${icon("arrow-right")}</a>` : ""}<button
-        class="btn"
-        type="button"
-        data-pz-retry
-      >
-        ${I.T("Play again", "Jugar otra vez")}</button
-      ><a class="btn" href="${BASE}/puzzles?grades=${band}"
-        >${I.T("All puzzles", "Todos los rompecabezas")}</a
-      >
-    </div>
-  </section>`;
+function solvedHTML(p, row, next, band, state) {
+  return html`<section class="feedback is-right pz-victory" role="status" tabindex="-1">
+    <div class="pz-win-seal" aria-hidden="true">✓</div><div><p class="fb-title">${I.T("Solved!", "¡Resuelto!")} ${starsHTML(row.stars, starsLabel(row.stars))}</p>
+    <p>${p.type === "order" ? I.T("Your words work together.", "Tus palabras funcionan juntas.") : p.type === "grid" ? I.T("Every match fits the evidence.", "Cada pareja concuerda con la evidencia.") : I.T("You found the pattern.", "Encontraste el patrón.")}</p></div>
+  </section>
+  <section class="panel pz-debrief" aria-labelledby="pzDiscovery"><h2 id="pzDiscovery">${I.T("What you discovered", "Lo que descubriste")}</h2>${solvedDetail(I, p, state.notebook?.[p.id]?.sentence)}</section>
+  <nav class="gm-actions pz-next" aria-label="${I.S("Continue playing", "Continuar jugando")}">
+    ${next ? html`<a class="btn btn-primary" href="${BASE}/puzzles/${next.id}?grades=${band}">${I.T("Next challenge", "Siguiente reto")} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${BASE}/puzzles?grades=${band}">${I.T("Choose another game", "Elegir otro juego")}</a>`}
+    <button class="btn" type="button" data-pz-retry>${I.T("Play again", "Jugar otra vez")}</button>
+  </nav>
+  <details class="pz-bonus" ${state.notebook?.[p.id]?.reason != null ? "open" : ""}><summary>${I.T("Bonus: make it yours", "Extra: hazlo tuyo")}</summary>${extension(I, p, state)}</details>`;
 }
 
 function playHTML(p, state, puzzles, band) {
   const solvedNow = state.solved[p.id];
-  const a = { ...freshAttempt(), ...state.open[p.id] };
-  const replay = Boolean(state.open[p.id]) || !solvedNow;
-  const showSolved = solvedNow && !state.open[p.id];
-  const mine = forBand(puzzles, band);
-  const next = mine.find((q) => q.id !== p.id && !state.solved[q.id]) || null;
+  const showSolved = Boolean(solvedNow && !state.open[p.id]);
+  const draft = attemptOf(state, p.id);
+  // Recover a completed board for old saves too; completed attempts previously lost their tiles.
+  const a = showSolved ? { ...draft,
+    placed: p.type === "order" ? (() => { const used = new Set(); const answer = p.answers.find((words) => buildSentence(words, p.end) === state.notebook?.[p.id]?.sentence) || p.answers[0]; return answer.map((word) => { const i = p.tiles.findIndex((tile, n) => tile === word && !used.has(n)); used.add(i); return i; }); })() : [],
+    picks: p.type === "grid" ? gridSolutions(p)[0] : {},
+    odd: p.type === "odd" ? p.answer : null,
+  } : draft;
+  const series = forBand(puzzles, band).filter((q) => q.type === p.type).sort((x, y) => x.rank - y.rank);
+  const position = series.findIndex((q) => q.id === p.id);
+  const sequence = [...series.slice(position + 1), ...series.slice(0, position)];
+  const next = sequence.find((q) => !state.solved[q.id]) || null;
+  const solvedCount = series.filter((q) => state.solved[q.id]).length;
   const body = { order: orderBody, grid: gridBody, odd: oddBody }[p.type](p, a, showSolved);
-  const hints = p.hints.slice(0, a.hints);
   const left = MAX_HINTS - a.hints;
-  return html`<div class="gm-studio d-writing">
-    <header class="gm-hero gm-hero-play">
-      <div>
-        <p class="gm-kicker">${icon("detective")} ${typeName(p.type)} · ${rankLabel(p.rank)}</p>
-        <h1 tabindex="-1">${p.title}</h1>
-        <p class="lead">${p.prompt}</p>
-      </div>
-      <div class="gm-step-card">
-        <p class="gm-step-now">${I.T("Stars available", "Estrellas posibles")}</p>
-        <p>${starsHTML(starsFor(a.hints, a.misses), starsLabel(starsFor(a.hints, a.misses)))}</p>
-        <p class="fine">
-          ${I.T("Hints and misses cost a star.", "Las pistas y los errores cuestan una estrella.")}
-        </p>
-      </div>
-    </header>
-    <section class="panel gm-play" aria-label="${I.S("Puzzle", "Rompecabezas")}">
+  return html`<div class="pz-world pz-${p.type} ${showSolved ? "pz-is-solved" : ""}">
+    <nav class="pz-play-nav" aria-label="${I.S("Game navigation", "Navegación del juego")}"><a href="${BASE}/puzzles?grades=${band}">${icon("arrow-left")} ${I.T("All games", "Todos los juegos")}</a><span>${gameName(I, p.type)}</span><span>${I.T(`Challenge ${position + 1} of ${series.length}`, `Reto ${position + 1} de ${series.length}`)}</span><button class="pz-sound" type="button" data-pz-sound aria-pressed="${!SoundEngine.isMuted()}">${SoundEngine.isMuted() ? I.T("Sound off", "Sonido desactivado") : I.T("Sound on", "Sonido activado")}</button></nav>
+    <header class="pz-play-hero"><div><p class="pz-eyebrow">${p.skill ? I.TO(p.skill) : gameName(I, p.type)}</p><h1 tabindex="-1">${p.title}</h1><p class="lead">${p.prompt}</p></div><div class="pz-level"><span>${I.T(`${solvedCount} solved`, `${solvedCount} resueltos`)}</span><progress value="${solvedCount}" max="${series.length}" aria-label="${I.S("Game progress", "Progreso del juego")}"></progress><span>${rankLabel(p.rank)}</span></div></header>
+    ${steps(I, p, a, showSolved)}
+    ${showSolved ? solvedHTML(p, solvedNow, next, band, state) : ""}
+    ${showSolved ? html`<details class="pz-board-review"><summary>${I.T("Review the completed board", "Ver el tablero resuelto")}${html`<span class="pz-sr">: ${p.title}</span>`}</summary><section class="panel gm-play pz-play-board" aria-label="${I.S("Completed puzzle", "Rompecabezas resuelto")}">${body}</section></details>` : html`<section class="panel gm-play pz-play-board" aria-label="${I.S("Puzzle", "Rompecabezas")}">
       ${body}
-      ${a.missText && replay ? html`<p class="feedback is-hint" role="status" tabindex="-1">${icon("bulb")} ${a.missText}</p>` : ""}
-    </section>
-    ${
-      showSolved
-        ? solvedHTML(p, solvedNow, next, band)
-        : html`<section class="panel gm-hints" aria-labelledby="pzHints">
-            <h2 id="pzHints">${I.T("Hints", "Pistas")}</h2>
-            ${
-              hints.length
-                ? html`<ol>
-                    ${hints.map((h) => html`<li>${h}</li>`)}
-                  </ol>`
-                : html`<p class="fine">
-                    ${I.T("Try first. A hint helps you think; it will not give the answer.", "Intenta primero. Una pista te ayuda a pensar; no da la respuesta.")}
-                  </p>`
-            }
-            <button class="btn" type="button" data-pz-hint ${left ? "" : "disabled"}>
-              ${icon("bulb")}
-              ${left ? I.T(`Show a hint (${left} left)`, `Mostrar una pista (quedan ${left})`) : I.T("No more hints", "No hay más pistas")}
-            </button>
-          </section>`
-    }
-    <p class="gm-actions">
-      <a href="${BASE}/puzzles?grades=${band}"
-        >${icon("arrow-left")} ${I.T("All puzzles", "Todos los rompecabezas")}</a
-      >
-    </p>
+      ${a.missText && !showSolved ? html`<p class="feedback is-hint pz-feedback" role="status" tabindex="-1">${icon("bulb")} ${a.missText}</p>` : ""}
+    </section>`}
+    ${showSolved ? "" : html`
+      <details class="panel gm-hints pz-support" ${a.hints ? "open" : ""}><summary>${icon("bulb")} ${I.T("Need a nudge?", "¿Necesitas una pista?")}</summary>
+        ${p.strategy ? html`<p>${I.TO(p.strategy)}</p>` : ""}
+        <ol>${p.hints.slice(0, a.hints).map((hint) => html`<li>${hint}</li>`)}</ol>
+        <button class="btn" type="button" data-pz-hint ${left ? "" : "disabled"}>${left ? I.T(`Show a hint (${left} left)`, `Mostrar una pista (quedan ${left})`) : I.T("All hints shown", "Todas las pistas mostradas")}</button>
+        <p class="pz-quiet">${I.T("Use help whenever you need it. You can revise and try again.", "Usa ayuda cuando la necesites. Puedes revisar e intentarlo otra vez.")}</p>
+      </details>`}
   </div>`;
 }
 
@@ -277,12 +115,18 @@ export async function render(ctx) {
   ];
   return {
     title: p ? p.title : I.S("Puzzle Den", "Rincón de rompecabezas"),
-    html: html`${crumbsHTML(crumbs)}${p ? playHTML(p, state, data.puzzles, band) : listHTML(data.puzzles, state, band)}`,
+    chrome: p ? "activity" : undefined,
+    html: html`${workshopCSS()}${crumbsHTML(crumbs)}${p ? playHTML(p, state, data.puzzles, band) : listHTML(data.puzzles, state, band)}`,
   };
 }
 
 // ---- events: attempts are saved after every action, so a reload keeps hints and misses
-const attemptOf = (state, id) => ({ ...freshAttempt(), ...state.open[id] });
+const attemptOf = (state, id) => {
+  const a = { ...freshAttempt(), ...state.open[id] };
+  const p = DATA?.puzzles.find((q) => q.id === id);
+  if (p?.type === "order") a.placed = [...new Set(a.placed)].filter((i) => i >= 0 && i < p.tiles.length);
+  return a;
+};
 const withAttempt = (state, id, a) => ({ ...state, open: { ...state.open, [id]: a } });
 
 function checkResult(ctx, p, state, a) {
@@ -297,6 +141,7 @@ function checkResult(ctx, p, state, a) {
   }[p.type]();
   if (done) {
     const next = recordSolve(state, p.id, a, todayISO());
+    if (p.type === "order") next.notebook = { ...next.notebook, [p.id]: { ...next.notebook[p.id], sentence: buildSentence(a.placed.map((i) => p.tiles[i]), p.end) } };
     award(ctx, `puzzle:${p.id}`, next.solved[p.id].stars, "Puzzle solved");
     try {
       SoundEngine.unlock();
@@ -334,10 +179,10 @@ function checkResult(ctx, p, state, a) {
               .join(", ")}. Vuelve a leerlas.`,
           )
         : p.type === "odd"
-          ? I.S(
+          ? (p.choiceFeedback?.[a.odd] ? I.S(p.choiceFeedback[a.odd].en, p.choiceFeedback[a.odd].es) : I.S(
               "Not that one. Find the rule that three of the words share.",
               "No es esa. Busca la regla que comparten tres de las palabras.",
-            )
+            ))
           : I.S(
               "Not yet. Read your sentence aloud. Does it sound right? Move the tiles and try again.",
               "Todavía no. Lee tu oración en voz alta. ¿Suena bien? Mueve las fichas e inténtalo otra vez.",
@@ -356,30 +201,92 @@ export function onClick(event, ctx) {
   let state = load();
   const solved = state.solved[p.id] && !state.open[p.id];
   const a = attemptOf(state, p.id);
+  if (button.hasAttribute("data-pz-sound")) {
+    SoundEngine.toggleMute();
+    ctx.rerender();
+    return true;
+  }
+  if (button.hasAttribute("data-pz-listen")) {
+    if (!("speechSynthesis" in window)) return true;
+    const sentence = buildSentence(a.placed.map((i) => p.tiles[i]), a.placed.length === p.tiles.length ? p.end : "");
+    speak(sentence, { lang: "en-US", volume: SoundEngine.getVolumes().speech }).catch(() =>
+      announce(I.S("Read the sentence aloud, or ask a partner to read it with you.", "Lee la oración en voz alta o pídele a un compañero que la lea contigo.")),
+    );
+    return true;
+  }
+  if (button.hasAttribute("data-pz-reason-check")) {
+    const note = state.notebook[p.id] || {};
+    if (!Number.isInteger(note.reason)) return true;
+    save({ ...state, notebook: { ...state.notebook, [p.id]: { ...note, checked: true } } });
+    ctx.rerender();
+    return true;
+  }
   if (button.hasAttribute("data-pz-retry")) state = withAttempt(state, p.id, freshAttempt());
   else if (solved) return false;
-  else if (button.hasAttribute("data-pz-tile"))
-    state = withAttempt(state, p.id, {
-      ...a,
-      placed: [...a.placed, Number(button.dataset.pzTile)],
-      missText: "",
-    });
+  else if (button.hasAttribute("data-pz-tile")) {
+    const tile = Number(button.dataset.pzTile);
+    if (!Number.isInteger(tile) || tile < 0 || tile >= p.tiles.length || a.placed.includes(tile)) return true;
+    const placed = [...a.placed];
+    placed.splice(a.insert == null ? placed.length : Math.min(a.insert, placed.length), 0, tile);
+    state = withAttempt(state, p.id, { ...a, placed, insert: null, missText: "" });
+  }
+  else if (button.hasAttribute("data-pz-group")) {
+    const index = Number(button.dataset.pzGroup);
+    const group = a.group || [];
+    if (!Number.isInteger(index) || index < 0 || index >= p.words.length) return true;
+    state = withAttempt(state, p.id, { ...a, group: group.includes(index) ? group.filter((i) => i !== index) : group.length < 3 ? [...group, index] : group });
+  }
+  else if (button.hasAttribute("data-pz-use-group")) {
+    if (a.group?.length !== 3) return true;
+    state = withAttempt(state, p.id, { ...a, odd: p.words.findIndex((_, i) => !a.group.includes(i)), missText: "" });
+  }
+  else if (button.hasAttribute("data-pz-insert"))
+    state = withAttempt(state, p.id, { ...a, insert: Number(button.dataset.pzInsert) });
+  else if (button.hasAttribute("data-pz-tool"))
+    state = withAttempt(state, p.id, { ...a, tool: button.dataset.pzTool });
+  else if (button.hasAttribute("data-pz-reset-grid"))
+    state = withAttempt(state, p.id, { ...a, picks: {}, exclusions: [], clueNotes: [], missText: "" });
+  else if (button.hasAttribute("data-pz-cell")) {
+    const [row, col] = button.dataset.pzCell.split(":").map(Number);
+    const person = p.people[row];
+    const option = p.options[col];
+    if (!person || !option) return true;
+    const key = `${row}:${col}`;
+    const picks = { ...a.picks };
+    let exclusions = a.exclusions || [];
+    if (a.tool === "exclude") {
+      exclusions = exclusions.includes(key) ? exclusions.filter((x) => x !== key) : [...exclusions, key];
+      if (picks[person] === option) delete picks[person];
+    } else if (picks[person] === option) delete picks[person];
+    else {
+      for (const name of p.people) if (picks[name] === option) delete picks[name];
+      picks[person] = option;
+      exclusions = exclusions.filter((x) => x !== key);
+    }
+    state = withAttempt(state, p.id, { ...a, picks, exclusions, missText: "" });
+    announce(I.S(`${person}: ${option}. ${picks[person] === option ? "Matched" : exclusions.includes(key) ? "Ruled out" : "Cleared"}.`, `${person}: ${option}. ${picks[person] === option ? "Unidos" : exclusions.includes(key) ? "Descartado" : "Borrado"}.`));
+  }
   else if (button.hasAttribute("data-pz-remove"))
     state = withAttempt(state, p.id, {
       ...a,
       placed: a.placed.filter((_, i) => i !== Number(button.dataset.pzRemove)),
+      insert: null,
       missText: "",
     });
   else if (button.hasAttribute("data-pz-undo"))
-    state = withAttempt(state, p.id, { ...a, placed: a.placed.slice(0, -1), missText: "" });
+    state = withAttempt(state, p.id, { ...a, placed: a.placed.slice(0, -1), insert: null, missText: "" });
   else if (button.hasAttribute("data-pz-clear"))
-    state = withAttempt(state, p.id, { ...a, placed: [], missText: "" });
+    state = withAttempt(state, p.id, { ...a, placed: [], insert: null, missText: "" });
   else if (button.hasAttribute("data-pz-hint"))
     state = withAttempt(state, p.id, { ...a, hints: Math.min(MAX_HINTS, a.hints + 1) });
   else if (button.hasAttribute("data-pz-check")) state = checkResult(ctx, p, state, a);
   else return false;
   save(state);
-  ctx.rerender();
+  Promise.resolve(ctx.rerender()).then(() => {
+    if (button.hasAttribute("data-pz-check")) document.querySelector(".pz-feedback, .pz-victory")?.focus({ preventScroll: true });
+    else if (button.hasAttribute("data-pz-tile")) document.querySelector("[data-pz-tile]:not(:disabled), [data-pz-check]")?.focus({ preventScroll: true });
+    else if (button.hasAttribute("data-pz-remove")) document.querySelector("[data-pz-remove], [data-pz-tile]:not(:disabled)")?.focus({ preventScroll: true });
+  });
   return true;
 }
 
@@ -390,13 +297,37 @@ export function onChange(event, ctx) {
   if (!p) return;
   const state = load();
   const a = attemptOf(state, p.id);
-  if (target.matches("[data-pz-select]")) {
+  if (target.matches("[data-pz-reason]")) {
+    const note = state.notebook[p.id] || {};
+    save({ ...state, notebook: { ...state.notebook, [p.id]: { ...note, reason: Number(target.value), checked: false } } });
+    ctx.rerender();
+  } else if (state.solved[p.id] && !state.open[p.id]) return;
+  else if (target.matches("[data-pz-clue]")) {
+    const i = Number(target.dataset.pzClue);
+    const notes = a.clueNotes || [];
+    save(withAttempt(state, p.id, { ...a, clueNotes: target.checked ? [...new Set([...notes, i])] : notes.filter((n) => n !== i) }));
+    ctx.rerender();
+  } else if (target.matches("[data-pz-select]")) {
     const picks = { ...a.picks };
     if (target.value) picks[target.dataset.pzSelect] = target.value;
     else delete picks[target.dataset.pzSelect];
-    save(withAttempt(state, p.id, { ...a, picks, missText: "" }));
+    save(withAttempt(state, p.id, { ...a, picks, listMode: true, missText: "" }));
+    ctx.rerender();
   } else if (target.matches("[data-pz-odd]")) {
     save(withAttempt(state, p.id, { ...a, odd: Number(target.value), missText: "" }));
     ctx.rerender();
   }
+}
+
+export function onInput(event, ctx) {
+  if (!event.target.matches("[data-pz-draft]") || !ctx.route.id) return;
+  const state = load();
+  const id = ctx.route.id;
+  save({ ...state, notebook: { ...state.notebook, [id]: { ...state.notebook[id], draft: event.target.value.slice(0, 1200) } } });
+  const status = document.querySelector("[data-pz-save-note]");
+  if (status) status.textContent = I.S("Saved on this browser. Writing practice is not automatically graded.", "Guardado en este navegador. La práctica escrita no se califica automáticamente.");
+}
+
+export function unmount() {
+  stopSpeech();
 }

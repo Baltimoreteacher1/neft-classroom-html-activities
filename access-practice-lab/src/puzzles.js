@@ -105,10 +105,25 @@ export function normalizePuzzleState(raw) {
           ? Object.fromEntries(Object.entries(row.picks).filter(([, v]) => typeof v === "string"))
           : {},
       odd: Number.isInteger(row.odd) ? row.odd : null,
+      insert: Number.isInteger(row.insert) && row.insert >= 0 ? row.insert : null,
+      group: Array.isArray(row.group) ? [...new Set(row.group.filter((n) => Number.isInteger(n) && n >= 0 && n < 4))].slice(0, 3) : [],
+      listMode: row.listMode === true,
+      tool: row.tool === "exclude" ? "exclude" : "pick",
+      exclusions: Array.isArray(row.exclusions) ? row.exclusions.filter((x) => typeof x === "string").slice(0, 100) : [],
+      clueNotes: Array.isArray(row.clueNotes) ? row.clueNotes.filter((x) => Number.isInteger(x) && x >= 0).slice(0, 20) : [],
       missText: typeof row.missText === "string" ? row.missText.slice(0, 300) : "",
     };
   }
-  return { solved, open };
+  const notebook = {};
+  for (const [id, row] of Object.entries(value.notebook && typeof value.notebook === "object" ? value.notebook : {})) {
+    if (row && typeof row === "object") notebook[id] = {
+      sentence: typeof row.sentence === "string" ? row.sentence.slice(0, 1200) : "",
+      draft: typeof row.draft === "string" ? row.draft.slice(0, 1200) : "",
+      reason: Number.isInteger(row.reason) ? row.reason : null,
+      checked: row.checked === true,
+    };
+  }
+  return { solved, open, notebook };
 }
 
 export const freshAttempt = () => ({ hints: 0, misses: 0, placed: [], picks: {}, odd: null, missText: "" });

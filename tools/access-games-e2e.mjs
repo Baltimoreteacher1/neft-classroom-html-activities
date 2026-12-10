@@ -209,6 +209,7 @@ check(
   (await text(".feedback")).includes("Choose something for every person"),
   "an empty grid asks for every pick",
 );
+await page.locator(".pz-case-matrix .pz-toolbox summary").click();
 const pick = (person, option) => page.selectOption(`[data-pz-select="${person}"]`, option);
 await pick("Ana", "dog");
 await pick("Ben", "cat");
@@ -219,6 +220,7 @@ check(
   "a wrong grid names the clues it breaks",
 );
 check(!(await text(".feedback")).includes("fish"), "the miss never names the answer");
+await page.locator(".gm-hints summary").click();
 await page.click("[data-pz-hint]");
 check((await page.locator(".gm-hints li").count()) === 1, "a hint is shown");
 await pick("Ana", "fish");
@@ -238,7 +240,7 @@ await axe("odd one out");
 await page.check('input[name="gm-odd"][value="0"]');
 await page.click("[data-pz-check]");
 check(
-  (await text(".feedback")).includes("Not that one"),
+  (await text(".feedback")).includes(odd.words[0]),
   "a wrong word gets a nudge, not the answer",
 );
 check(
@@ -248,7 +250,7 @@ check(
 await page.check(`input[name="gm-odd"][value="${odd.answer}"]`);
 await page.click("[data-pz-check]");
 check(
-  (await text(".feedback")).includes("Solved!") && (await text(".feedback")).includes(odd.rule),
+  (await text(".feedback")).includes("Solved!") && (await text(".pz-debrief")).includes(odd.rule),
   "the right word is solved and the rule is explained",
 );
 await page.click("[data-pz-retry]");

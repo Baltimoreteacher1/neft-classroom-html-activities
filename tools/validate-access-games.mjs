@@ -114,6 +114,26 @@ for (const p of den.puzzles) {
   if (!["3-5", "6-8", "both"].includes(p.band)) fail(at, "band must be 3-5, 6-8 or both");
   if (![1, 2, 3].includes(p.rank)) fail(at, "rank must be 1, 2 or 3");
   if (!p.title || !p.prompt) fail(at, "missing title or prompt");
+  for (const field of ["skill", "strategy", "explanation", "transfer"]) {
+    if (!p[field]?.en?.trim() || !p[field]?.es?.trim())
+      fail(at, `${field} needs English and Spanish text`);
+  }
+  if (p.type === "odd") {
+    if (
+      !Array.isArray(p.reasons) ||
+      p.reasons.length !== 3 ||
+      p.reasons.some((r) => !r.en?.trim() || !r.es?.trim())
+    )
+      fail(at, "needs three bilingual reasoning choices");
+    if (!Number.isInteger(p.reasonAnswer) || p.reasonAnswer < 0 || p.reasonAnswer > 2)
+      fail(at, "reasonAnswer must identify one reasoning choice");
+    if (
+      !Array.isArray(p.choiceFeedback) ||
+      p.choiceFeedback.length !== p.words.length ||
+      p.choiceFeedback.some((r) => !r.en?.trim() || !r.es?.trim())
+    )
+      fail(at, "needs bilingual feedback for each word");
+  }
   if (!Array.isArray(p.hints) || p.hints.length !== 3 || p.hints.some((h) => !h))
     fail(at, "needs exactly three hints");
   for (const band of p.band === "both" ? ["3-5", "6-8"] : [p.band]) {
