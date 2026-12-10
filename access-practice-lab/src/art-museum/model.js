@@ -9,6 +9,7 @@
 import { BANDS_CONTENT } from "./content.js";
 import { cleanDomains, cleanFound } from "./studio-model.js";
 import { QUESTION_KINDS } from "./interview-model.js";
+import { cleanHolo } from "./holo-model.js";
 import { FUNCTIONS, SCENES, TASK_KINDS } from "./frames.js";
 
 export const GRADE_BANDS = Object.freeze(["K", "1", "2-3", "3-5", "6-8"]);
@@ -188,6 +189,7 @@ export function cleanLab(band, raw) {
         .map(([id, v]) => [id, { text: typeof v.text === "string" ? v.text.slice(0, MAX_TEXT) : "", wrote: v.wrote === true }]),
     ),
     domains: cleanDomains(src.domains, new Set(bandContent(band).rooms.map((r) => r.id))),
+    holo: cleanHolo(src.holo, artIds),
     mystery: { solved: ids(mystery.solved, artIds), points: clampInt(mystery.points, 0, 999), tries: clampInt(mystery.tries, 0, 9999) },
     barrier: { done: ids(barrier.done, sceneIds), tries: clampInt(barrier.tries, 0, 9999) },
     remix,

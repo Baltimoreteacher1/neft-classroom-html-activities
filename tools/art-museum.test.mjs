@@ -5,6 +5,19 @@ import test from "node:test";
 import { ART, artSVG } from "../access-practice-lab/src/art-museum/art.js";
 import { FUNCTIONS, TASK_KINDS } from "../access-practice-lab/src/art-museum/frames.js";
 import {
+  cleanHolo,
+  holoArtworks,
+  holoCards,
+  listenItem,
+  markStation,
+  mentions,
+  nextStation,
+  READ_ITEMS,
+  readItem,
+  reviewLabel,
+  STATION_IDS,
+} from "../access-practice-lab/src/art-museum/holo-model.js";
+import {
   allTasks,
   BAND_DEMAND,
   bandContent,
@@ -529,4 +542,95 @@ test("studio: every band has a sentence frame with a blank and a Spanish draft",
     assert.match(f.es, /___/, band);
     assert.notEqual(f.en, f.es, band);
   }
+});
+
+test("holo tour: every artwork has a listening item the guide's words answer, and no wrong word is said", () => {
+  for (const band of GRADE_BANDS) {
+    for (const art of holoArtworks(band)) {
+      const item = listenItem(band, art.id);
+      assert.ok(item, `${band}/${art.id}: listening item`);
+      assert.equal(item.choices.length, 3, `${art.id}: three choices`);
+      assert.ok(mentions(item.script.en, item.right), `${art.id}: the guide says "${item.right}"`);
+      assert.ok(
+        art.vocab.some((w) => w.en === item.right),
+        `${art.id}: the right word is this artwork's own word`,
+      );
+      for (const c of item.choices.filter((c) => c.en !== item.right))
+        assert.ok(
+          !mentions(item.script.en, c.en),
+          `${art.id}: wrong word "${c.en}" is not in the guide's words`,
+        );
+      assert.deepEqual(listenItem(band, art.id), item, `${art.id}: same order every time`);
+    }
+  }
+});
+
+test("holo tour: every artwork has one bilingual reading question with one right answer", () => {
+  const all = GRADE_BANDS.flatMap((b) => holoArtworks(b).map((a) => a.id));
+  assert.deepEqual(
+    Object.keys(READ_ITEMS).sort(),
+    [...all].sort(),
+    "a reading item for every artwork and no others",
+  );
+  for (const id of all) {
+    const item = readItem(id);
+    assert.equal(item.choices.length, 3, id);
+    assert.equal(item.choices.filter((c) => c.right).length, 1, `${id}: exactly one right answer`);
+    for (const c of [item.question, ...item.choices]) {
+      assert.ok(
+        c.en?.trim() && c.es?.trim() && c.en !== c.es,
+        `${id}: English and a Spanish draft`,
+      );
+    }
+    assert.equal(new Set(item.choices.map((c) => c.en)).size, 3, `${id}: choices differ`);
+  }
+  // The right answer for "registers" restates its own card (the reading is answerable from the card).
+  const egypt = holoArtworks("3-5").find((a) => a.id === "g35-egypt");
+  assert.match(egypt.card.en, /rows, called registers/);
+});
+
+test("holo tour: the label needs the band's words and one art word; stations save in order and survive storage", () => {
+  const art = holoArtworks("3-5")[0];
+  assert.deepEqual(reviewLabel(art, "Pretty boats.", 12).missing, ["words", "artword"]);
+  assert.deepEqual(
+    reviewLabel(
+      art,
+      "Pretty boats on the water under a big bright orange sky at the end of the day.",
+      12,
+    ).missing,
+    ["artword"],
+  );
+  const good = reviewLabel(
+    art,
+    "Short brushstrokes show the sunset and its reflections shining across the quiet harbor water tonight.",
+    12,
+  );
+  assert.ok(good.ok, JSON.stringify(good));
+  assert.ok(good.artWords.includes("reflection"), "an everyday ending still counts");
+  let holo = {};
+  assert.equal(nextStation(holo[art.id]), "listen");
+  for (const s of STATION_IDS)
+    holo = markStation(holo, art.id, s, s === "write" ? "My label" : undefined);
+  assert.equal(nextStation(holo[art.id]), null);
+  assert.equal(holoCards(holo), 1);
+  const ids = new Set(holoArtworks("3-5").map((a) => a.id));
+  const back = cleanHolo(
+    JSON.parse(
+      JSON.stringify({
+        ...holo,
+        "not-art": { listen: true },
+        [ids.values().next().value]: { ...holo[art.id], extra: 1 },
+      }),
+    ),
+    ids,
+  );
+  assert.deepEqual(Object.keys(back), [art.id]);
+  assert.equal(back[art.id].label, "My label");
+  const p = cleanProgress("3-5", { lab: { holo } });
+  assert.equal(holoCards(p.lab.holo), 1, "cleanProgress keeps the vault");
+  assert.deepEqual(
+    cleanProgress("3-5", { lab: { holo: { "k-farm": { listen: true } } } }).lab.holo,
+    {},
+    "another band's art is dropped",
+  );
 });

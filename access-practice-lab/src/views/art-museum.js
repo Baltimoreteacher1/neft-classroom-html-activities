@@ -21,6 +21,7 @@ import {
 import { recorderHTML } from "../components.js";
 import { doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML, PLAY_ROUTES } from "./art-museum-lab.js";
 import { addDay } from "../art-museum/play-model.js";
+import { holoCards, holoArtworks } from "../art-museum/holo-model.js";
 import { closeTour, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, pocketHTML, toolsHTML } from "./art-museum-studio.js";
 import { drawingThumbHTML } from "./art-museum-draw.js";
 import { zoomButtonHTML } from "./art-museum-zoom.js";
@@ -53,6 +54,8 @@ let flash = null;
 let current = null;
 // The games module, loaded only on a game route.
 let games = null;
+// The Holo Tour module, loaded only on its route.
+let holo = null;
 const helpers = { load: (band) => load(band), save: (band, p) => save(band, p) };
 
 const load = (band) => cleanProgress(band, safeJson(storage.get(STORE_PREFIX + band), {}));
@@ -110,6 +113,21 @@ function tierPickerHTML(I, tier) {
   </fieldset>`;
 }
 
+/** The Holo Tour door: the one recommended path through all four language domains on a single artwork. */
+function holoFeatureHTML(I, band, progress) {
+  const arts = holoArtworks(band);
+  const cards = holoCards(progress.lab.holo);
+  return html`<a class="am-holo-feature" href="${labHref(band, "holo")}">
+    <span class="am-holo-feature-art" aria-hidden="true">${raw(artSVG(arts[Math.min(cards, arts.length - 1)].id))}</span>
+    <span class="am-holo-feature-copy">
+      <small>Holo Tour · ${I.T("New", "Nuevo")}</small>
+      <strong>${I.T("Listen, read, speak and write about one artwork", "Escucha, lee, habla y escribe sobre una obra")}</strong>
+      <span>${I.T(`Earn a holo card for each artwork. Your vault: ${cards} of ${arts.length}.`, `Gana una tarjeta holográfica por cada obra. Tu bóveda: ${cards} de ${arts.length}.`)}</span>
+    </span>
+    <span class="am-holo-feature-go" aria-hidden="true">→</span>
+  </a>`;
+}
+
 function lobbyHTML(I, band, progress) {
   const c = bandContent(band);
   const d = BAND_DEMAND[band];
@@ -128,6 +146,7 @@ function lobbyHTML(I, band, progress) {
     ${hudHTML(I, band, progress, labHref)}
     ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
+    ${holoFeatureHTML(I, band, progress)}
     <section aria-labelledby="amRooms">
       <h2 id="amRooms">${I.T("Choose a gallery", "Elige una galería")}</h2>
       <div class="am-rooms">
@@ -341,6 +360,7 @@ function roomHTML(I, band, room, index, progress) {
       ${room.artworks.map((a, i) => artworkHTML(I, band, a, i + 1, progress.lab, rp.done === rp.total))}
     </section>
     ${domainStripHTML(I, band, room.id, progress.lab.domains?.[room.id] || [])}
+    <p class="am-holo-link"><a href="${labHref(band, "holo", holoArtworks(band).findIndex((a) => a.roomId === room.id) + 1)}">${I.T("Use all four on one artwork in the Holo Tour →", "Usa los cuatro en una obra en el Holo Tour →")}</a></p>
     ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
     <nav class="am-steps" aria-label="${I.S("Tasks in this gallery", "Tareas en esta galería")}">
@@ -381,6 +401,13 @@ export async function render(ctx) {
   if (!ctx.route.grades) return { title, html: pickerHTML(I) };
   const band = bandOf(ctx);
   const progress = load(band);
+  if (ctx.route.id === "holo") {
+    [holo] = await Promise.all([import("./art-museum-holo.js"), ensureStylesheet("art-museum-holo.css")]);
+    games = null;
+    return { chrome: "activity", title: `Holo Tour · ${title}`, html: holo.renderHolo(ctx, I, band, progress, labHref) };
+  }
+  holo?.unmountHolo();
+  holo = null;
   if (LAB_IDS.includes(ctx.route.id)) {
     if (ctx.route.id === "journal") return { title, html: journalHTML(I, band, progress, labHref) };
     games = PLAY_ROUTES.includes(ctx.route.id)
@@ -412,6 +439,7 @@ export function mount(root, ctx) {
   const studioRoom = ctx.route.id ? roomOf(band, ctx.route.id) : null;
   if (studioRoom && host.classList.contains("am-room")) mountStudio(host, ctx, band, studioRoom, helpers);
   games?.mountGame(host, ctx, band, helpers);
+  if (ctx.route.id === "holo") holo?.mountHolo(host, ctx, band, helpers);
   host.addEventListener("change", (event) => {
     const radio = event.target.closest("[data-am-tier]");
     if (!radio) return;
@@ -484,6 +512,10 @@ export function mount(root, ctx) {
 export function onRecorded(key, ctx) {
   if (!key.startsWith("art-museum:")) return;
   const band = bandOf(ctx);
+  if (key.startsWith("art-museum:holo:")) {
+    holo?.holoRecorded(key, band, helpers);
+    return;
+  }
   const progress = load(band);
   save(
     band,
@@ -496,6 +528,8 @@ export function unmount() {
   closeTour();
   games?.unmountGame?.();
   games = null;
+  holo?.unmountHolo();
+  holo = null;
   flash = null;
   current = null;
 }

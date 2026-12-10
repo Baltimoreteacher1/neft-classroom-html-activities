@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "28806af70592";
+const BUILD_HASH = "3a99eeb87787";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -238,6 +238,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/registers.css?v=dc73b",
   "/access-practice-lab/premium.css?v=386be",
   "/access-practice-lab/premium-platform.css?v=e73a9",
+  "/access-practice-lab/art-museum-holo.css",
   "/access-practice-lab/art-museum.css",
   "/access-practice-lab/boards.css",
   "/access-practice-lab/can-do.css",
@@ -383,11 +384,12 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/art-museum/frames.js?v=330a4",
   "/access-practice-lab/src/art-museum/games-model.js?v=abe71",
   "/access-practice-lab/src/art-museum/glossary.js?v=226e3",
+  "/access-practice-lab/src/art-museum/holo-model.js?v=57aa4",
   "/access-practice-lab/src/art-museum/hotspots.js?v=d1398",
   "/access-practice-lab/src/art-museum/interview-model.js?v=641d0",
   "/access-practice-lab/src/art-museum/lab-model.js?v=c27bb",
-  "/access-practice-lab/src/art-museum/model.js?v=7ce1e",
-  "/access-practice-lab/src/art-museum/play-model.js?v=4993f",
+  "/access-practice-lab/src/art-museum/model.js?v=ee8f8",
+  "/access-practice-lab/src/art-museum/play-model.js?v=60415",
   "/access-practice-lab/src/art-museum/studio-model.js?v=b2c32",
   "/access-practice-lab/src/book/art.js?v=cdf0a",
   "/access-practice-lab/src/book/coach-rules.js?v=bfab6",
@@ -1620,6 +1622,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/arena.js?v=3c53f",
   "/access-practice-lab/src/views/art-museum-draw.js?v=0ff60",
   "/access-practice-lab/src/views/art-museum-games.js?v=7dd6d",
+  "/access-practice-lab/src/views/art-museum-holo.js?v=0544c",
   "/access-practice-lab/src/views/art-museum-interview.js?v=7b326",
   "/access-practice-lab/src/views/art-museum-kit.js?v=47ff6",
   "/access-practice-lab/src/views/art-museum-lab.js?v=4da0a",
@@ -1627,7 +1630,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/art-museum-studio.js?v=22bd0",
   "/access-practice-lab/src/views/art-museum-terms.js?v=dc544",
   "/access-practice-lab/src/views/art-museum-zoom.js?v=1f4f7",
-  "/access-practice-lab/src/views/art-museum.js?v=0c6d9",
+  "/access-practice-lab/src/views/art-museum.js?v=d2e66",
   "/access-practice-lab/src/views/assess.js?v=48bf2",
   "/access-practice-lab/src/views/avatar-panel.js?v=87a27",
   "/access-practice-lab/src/views/benchmark-panel.js?v=8bfd0",

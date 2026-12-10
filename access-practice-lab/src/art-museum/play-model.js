@@ -2,6 +2,7 @@
 // XP, levels, streak and daily quest that tie everything together. No DOM, no storage, no timers. All progress is derived
 // from what the learner did, so nothing here awards a score for a test. Spanish is a draft for native-speaker review.
 import { HOTSPOTS } from "./hotspots.js";
+import { HOLO_XP, holoCards } from "./holo-model.js";
 import { badgesFor } from "./lab-model.js";
 import { artworkOf, bandContent, BAND_DEMAND, countWords, reviewWriting } from "./model.js";
 
@@ -153,6 +154,7 @@ export function xpOf(band, progress) {
   xp += Object.keys(lab.drawn || {}).length * 15;
   xp += badgesFor(band, progress).filter((b) => b.earned).length * 10;
   xp += lab.questDone.length * 20;
+  xp += holoCards(lab.holo) * HOLO_XP;
   return xp;
 }
 export function levelOf(xp) {
