@@ -2,7 +2,7 @@ import { CONTENT_BANDS } from "../bands.js";
 import { loadIndex } from "../content.js";
 import { i18nFor } from "../i18n.js";
 import { speak, stop as stopSpeech } from "../speech.js";
-import { BASE, announce, copyText, ensureStylesheet, html, raw, storage } from "../util.js";
+import { BASE, announce, copyText, ensureStylesheet, html, raw, rawText, storage } from "../util.js";
 import { UNITS, unitContent } from "../sequence/curriculum.js";
 import { extensionsFor } from "../sequence/catalog.js";
 import { DOMAINS, SUPPORTS, completedCount, isFinished, lessonRecord, nextLesson, optionsFrom, pathHref, readyToFinish, unitById } from "../sequence/model.js";
@@ -78,7 +78,11 @@ function checkHTML(I, domain, q, r) {
   </fieldset>`;
 }
 
-function lessonHTML(I, o, unit, c, r, extensions) {
+function extensionsHTML(I, extensions) {
+  return extensions.length ? html`<details class="sq-extensions"><summary>${I.T("Keep practicing with a site activity", "Sigue practicando con una actividad del sitio")}</summary><p>${I.T("These activities use this unit's language move. Your lesson draft stays saved here.", "Estas actividades usan el recurso de lenguaje de esta unidad. Tu borrador queda guardado aquí.")}</p><ul>${extensions.map((e) => html`<li><a href="${e.href}"><span lang="en">${e.title}</span> · ${I.T(...DOMAIN_NAMES[e.domain])}</a></li>`)}</ul></details>` : "";
+}
+
+function lessonHTML(I, o, unit, c, r) {
   const w = o.week - 1;
   const passage = o.week === 4 && c.transferPassage ? c.transferPassage : c.passage;
   return html`<section class="sq-lesson-head"><a class="sq-back" href="${link(o, { unit: "" })}">${I.T("All units", "Todas las unidades")}</a>
@@ -116,7 +120,7 @@ function lessonHTML(I, o, unit, c, r, extensions) {
   </section>
   ${supportHTML(I, o, c, r)}
   <details class="sq-transfer"><summary>${I.T("Try it somewhere new", "Inténtalo en otra situación")}</summary><p lang="en">${c.transfer}</p><p>${I.T("Try this later with a new topic. Your teacher can use it to check what you can do with less help.", "Inténtalo después con otro tema. Tu docente puede observar qué puedes hacer con menos ayuda.")}</p></details>
-  ${extensions.length ? html`<details class="sq-extensions"><summary>${I.T("Keep practicing with a site activity", "Sigue practicando con una actividad del sitio")}</summary><p>${I.T("These activities use this unit's language move. Your lesson draft stays saved here.", "Estas actividades usan el recurso de lenguaje de esta unidad. Tu borrador queda guardado aquí.")}</p><ul>${extensions.map((e) => html`<li><a href="${e.href}"><span lang="en">${e.title}</span> · ${I.T(...DOMAIN_NAMES[e.domain])}</a></li>`)}</ul></details>` : ""}`;
+  <div data-sequence-extensions></div>`;
 }
 
 function nextLinkHTML(I, o, unit) {
@@ -157,12 +161,11 @@ export async function render(ctx) {
   const unit = unitById(o.unit), c = unit && o.band ? unitContent(unit.id, o.band) : null;
   const r = c ? lessonRecord(state, o.band, unit.id, o.week) : null;
   active = { o, unit, c, r };
-  const index = c && o.role === "student" ? await loadIndex() : null;
   const content = !o.band ? html`<section class="sq-next"><h2>${I.T("Choose your grade to begin", "Elige tu grado para empezar")}</h2><p>${I.T("You can change it at any time. No account or test is needed.", "Puedes cambiarlo cuando quieras. No necesitas cuenta ni prueba.")}</p><div class="sq-grade-picks">${CONTENT_BANDS.map((b) => html`<a class="btn" href="${link(o, { grades: b })}">${I.T(...BAND_NAMES[b])}</a>`)}</div></section>`
     : !unit ? html`${o.role === "teacher" ? html`<section class="sq-step"><h2>${I.T("Plan a connected course", "Planear un curso conectado")}</h2><p>${I.T("Suggested 32-week sequence; use flex weeks for entry conversations, review and a portfolio celebration. Start with the class topic, choose a unit, and share its student and family links. Pacing is flexible and is not an ACCESS level or placement.", "Secuencia sugerida de 32 semanas; use semanas flexibles para conversaciones iniciales, repaso y una celebración del portafolio. Parta del tema de clase, elija una unidad y comparta sus enlaces para estudiantes y familias. El ritmo es flexible y no es un nivel ni una colocación de ACCESS.")}</p><a class="btn" href="/access-teacher/predictive/">${I.T("Tailor from ACCESS data", "Adaptar según los datos de ACCESS")}</a><button class="btn" data-sequence-print type="button">${I.T("Print the scope and sequence", "Imprimir el plan de aprendizaje")}</button><p>${I.T("The order builds language functions and revisits earlier ones. It is an authored instructional proposal; confirm the starting point with student work. The all-unit view below includes each week's goal.", "El orden desarrolla funciones lingüísticas y retoma las anteriores. Es una propuesta didáctica; confirme el punto de partida con el trabajo del estudiante. La vista de unidades incluye la meta de cada semana.")}</p></section>` : ""}${overviewHTML(I, o, state)}`
     : o.role === "family" ? familyHTML(I, o, unit, c, r)
     : o.role === "teacher" ? html`<a class="btn" href="${link(o, { unit: "" })}">${I.T("All units", "Todas las unidades")}</a><h2>${I.T(...unit.title)} · ${I.T(...unit.weeks[o.week - 1].title)}</h2>${teacherHTML(I, o, unit, c)}<section class="sq-step"><h2>${I.T("Family connection", "Conexión familiar")}</h2><p>${I.T(...c.family[o.week - 1])}</p></section>`
-    : lessonHTML(I, o, unit, c, r, extensionsFor(index, o.band, unit.id, o.focus));
+    : lessonHTML(I, o, unit, c, r);
   return { title: I.S("Learning path and scope and sequence", "Ruta y plan de aprendizaje"), html: html`<article class="sq-page" data-sequence-role="${o.role}">${headerHTML(I, o)}${content}<footer class="sq-foot"><p>${I.T("Your practice belongs to you. Work saves in this browser. On a shared device, download your work or use Passport to move your progress before another learner starts.", "Tu práctica te pertenece. El trabajo se guarda en este navegador. En un dispositivo compartido, descarga tu trabajo o usa Pasaporte para llevar tu progreso antes de que empiece otra persona.")}</p><a class="btn no-print" href="${BASE}/passport?grades=${o.band || "6-8"}">${I.T("Save or move my progress", "Guardar o llevar mi progreso")}</a><p>${I.T("Practice and self-reflection, not an official WIDA score or proficiency level.", "Práctica y reflexión personal; no es un puntaje oficial ni un nivel de dominio de WIDA.")}</p></footer></article>` };
 }
 
@@ -193,7 +196,15 @@ export function mount(root, ctx) {
   if (active?.o.band) {
     try { sessionStorage.setItem("accessPracticeLab:sequence-return", new URL(pathHref({ ...active.o, for: active.o.role, grades: active.o.band }), location.origin).search.slice(1)); } catch {}
   }
-  if (active?.o.role === "student" && active.unit) showStep(active.r.step);
+  if (active?.o.role === "student" && active.unit) {
+    showStep(active.r.step);
+    const { o, unit } = active, slot = root.querySelector("[data-sequence-extensions]"), I = i18nFor(ctx);
+    // The 239 KB catalog index only feeds optional extension links; load it after the lesson is usable.
+    if (slot) loadIndex().then((index) => {
+      const list = extensionsFor(index, o.band, unit.id, o.focus);
+      if (slot.isConnected && list.length) slot.innerHTML = rawText(extensionsHTML(I, list));
+    }).catch(() => {});
+  }
   const form = root.querySelector("[data-sequence-settings]");
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
