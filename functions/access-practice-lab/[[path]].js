@@ -34,7 +34,8 @@ const BUNDLE_CHUNK = /^\/access-practice-lab\/js\/[\w-]+\.([0-9a-f]{12})\.js$/;
 
 // A dot alone does not make a route a file: Math Literacy skill ids such as
 // `g6.equations` are app routes. Keep actual file formats out of the shell.
-const STATIC_ASSET = /\.(?:css|docx|html|jpg|js|json|md|mjs|mp3|pdf|png|svg|txt|wasm|wav)$/i;
+// webp: the Meet the Artists images (access-practice-lab/masterworks/) must reach the file, not the app shell.
+const STATIC_ASSET = /\.(?:css|docx|html|jpg|js|json|md|mjs|mp3|pdf|png|svg|txt|wasm|wav|webp)$/i;
 
 async function withImmutableCaching(url, response) {
   const version = BUNDLE_CHUNK.exec(url.pathname)?.[1] ?? (url.searchParams.get("v") || "");

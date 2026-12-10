@@ -375,6 +375,25 @@ test("the manifest is installable: scope, start URL, and real icon files", async
     assert.ok(existsSync(new URL(icon.src.replace("/access-practice-lab/", ""), lab)), icon.src);
 });
 
+test("the Pages Function serves .webp images as files, not the app shell", async () => {
+  const { onRequest } = await import("../functions/access-practice-lab/[[path]].js");
+  const asked = [];
+  const env = {
+    ASSETS: {
+      fetch: async (req) => {
+        asked.push(new URL(req.url ?? req).pathname);
+        return new Response("img", { headers: { "content-type": "image/webp" } });
+      },
+    },
+  };
+  const res = await onRequest({
+    request: new Request(`${ORIGIN}/access-practice-lab/masterworks/hokusai-wave.webp`),
+    env,
+  });
+  assert.equal(res.headers.get("content-type"), "image/webp");
+  assert.deepEqual(asked, ["/access-practice-lab/masterworks/hokusai-wave.webp"]);
+});
+
 test("the Pages Function marks only hashed .js/.css whose bytes match the hash as immutable", async () => {
   const { onRequest } = await import("../functions/access-practice-lab/[[path]].js");
   const env = {
