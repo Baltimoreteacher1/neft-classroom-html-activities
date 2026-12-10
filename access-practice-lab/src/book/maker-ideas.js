@@ -4,7 +4,8 @@
 // with an author's move. Every page suggests a picture (place, character, thing) from the Book Studio art library
 // (src/book/art.js keys); the student can change all of it. Pure data: Node-testable.
 
-const L = (en, es) => ({ en, es });
+// Named Pair, not L: access-i18n scans source for Pair("dictionary.key") calls, and this is a bilingual literal pair.
+const Pair = (en, es) => ({ en, es });
 
 /** Grade group for a site band. */
 export const groupForBand = (band) =>
@@ -14,7 +15,7 @@ export const groupForBand = (band) =>
 export const GROUPS = Object.freeze({
   little: {
     textSize: 4.6,
-    goal: L(
+    goal: Pair(
       "Write 1 or 2 sentences. You can also say it with your voice.",
       "Escribe 1 o 2 oraciones. También puedes decirlo con tu voz.",
     ),
@@ -26,7 +27,7 @@ export const GROUPS = Object.freeze({
   },
   middle: {
     textSize: 3.4,
-    goal: L("Write 2 to 4 sentences.", "Escribe de 2 a 4 oraciones."),
+    goal: Pair("Write 2 to 4 sentences.", "Escribe de 2 a 4 oraciones."),
     minWords: 10,
     goodWords: 25,
     starterOpen: true,
@@ -35,7 +36,7 @@ export const GROUPS = Object.freeze({
   },
   upper: {
     textSize: 3,
-    goal: L("Write a paragraph: 3 to 6 sentences.", "Escribe un párrafo: de 3 a 6 oraciones."),
+    goal: Pair("Write a paragraph: 3 to 6 sentences.", "Escribe un párrafo: de 3 a 6 oraciones."),
     minWords: 25,
     goodWords: 60,
     starterOpen: false,
@@ -48,29 +49,29 @@ export const GROUPS = Object.freeze({
 // suggested picture: bg (background key), who (character keys), thing (object key).
 const pg = (ask, starters, words, scene, tip = null) => ({ ask, starters, words, scene, tip });
 
-const W = (list) => list.map(([en, es]) => L(en, es));
+const W = (list) => list.map(([en, es]) => Pair(en, es));
 
 const LITTLE = [
   {
     id: "all-about-me",
-    title: L("All About Me", "Todo sobre mí"),
-    blurb: L(
+    title: Pair("All About Me", "Todo sobre mí"),
+    blurb: Pair(
       "A book about you: who you are, what you like and what you can do.",
       "Un libro sobre ti: quién eres, qué te gusta y qué puedes hacer.",
     ),
     cover: { bg: "bg-park", who: ["char-maya"], thing: "obj-star" },
     titles: [
-      L("All About Me", "Todo sobre mí"),
-      L("This Is Me!", "¡Este soy yo!"),
-      L("Me, Me, Me", "Yo, yo, yo"),
+      Pair("All About Me", "Todo sobre mí"),
+      Pair("This Is Me!", "¡Este soy yo!"),
+      Pair("Me, Me, Me", "Yo, yo, yo"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "Who are you? Tell your name and one thing about you.",
           "¿Quién eres? Di tu nombre y una cosa sobre ti.",
         ),
-        [L("My name is ", "Me llamo "), L("I am ", "Yo soy ")],
+        [Pair("My name is ", "Me llamo "), Pair("I am ", "Yo soy ")],
         W([
           ["happy", "feliz"],
           ["kind", "amable"],
@@ -82,8 +83,8 @@ const LITTLE = [
         { bg: "bg-home", who: ["char-maya"], thing: "" },
       ),
       pg(
-        L("Who is in your family?", "¿Quién está en tu familia?"),
-        [L("My family has ", "Mi familia tiene "), L("I live with ", "Vivo con ")],
+        Pair("Who is in your family?", "¿Quién está en tu familia?"),
+        [Pair("My family has ", "Mi familia tiene "), Pair("I live with ", "Vivo con ")],
         W([
           ["mom", "mamá"],
           ["dad", "papá"],
@@ -95,8 +96,8 @@ const LITTLE = [
         { bg: "bg-home", who: ["char-mom", "char-dad"], thing: "obj-heart" },
       ),
       pg(
-        L("What do you like to do?", "¿Qué te gusta hacer?"),
-        [L("I like to ", "Me gusta "), L("My favorite thing is ", "Lo que más me gusta es ")],
+        Pair("What do you like to do?", "¿Qué te gusta hacer?"),
+        [Pair("I like to ", "Me gusta "), Pair("My favorite thing is ", "Lo que más me gusta es ")],
         W([
           ["play", "jugar"],
           ["read", "leer"],
@@ -108,11 +109,11 @@ const LITTLE = [
         { bg: "bg-park", who: ["char-maya"], thing: "obj-music" },
       ),
       pg(
-        L(
+        Pair(
           "What can you do now? Show how you are growing.",
           "¿Qué puedes hacer ahora? Muestra cómo creces.",
         ),
-        [L("I can ", "Puedo "), L("Now I can ", "Ahora puedo ")],
+        [Pair("I can ", "Puedo "), Pair("Now I can ", "Ahora puedo ")],
         W([
           ["read", "leer"],
           ["count", "contar"],
@@ -127,24 +128,24 @@ const LITTLE = [
   },
   {
     id: "animal-friend",
-    title: L("My Animal Friend", "Mi amigo animal"),
-    blurb: L(
+    title: Pair("My Animal Friend", "Mi amigo animal"),
+    blurb: Pair(
       "Pick an animal friend. Tell what it looks like and what you do together.",
       "Elige un amigo animal. Cuenta cómo es y qué hacen juntos.",
     ),
     cover: { bg: "bg-park", who: ["char-dog"], thing: "nat-sun" },
     titles: [
-      L("My Best Friend", "Mi mejor amigo"),
-      L("My Animal Friend", "Mi amigo animal"),
-      L("A Pet for Me", "Una mascota para mí"),
+      Pair("My Best Friend", "Mi mejor amigo"),
+      Pair("My Animal Friend", "Mi amigo animal"),
+      Pair("A Pet for Me", "Una mascota para mí"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "Meet your animal friend. What is its name?",
           "Conoce a tu amigo animal. ¿Cómo se llama?",
         ),
-        [L("This is ", "Este es "), L("My friend is a ", "Mi amigo es un ")],
+        [Pair("This is ", "Este es "), Pair("My friend is a ", "Mi amigo es un ")],
         W([
           ["dog", "perro"],
           ["cat", "gato"],
@@ -155,8 +156,8 @@ const LITTLE = [
         { bg: "bg-home", who: ["char-dog"], thing: "" },
       ),
       pg(
-        L("What does your friend look like?", "¿Cómo es tu amigo?"),
-        [L("It has ", "Tiene "), L("It is ", "Es ")],
+        Pair("What does your friend look like?", "¿Cómo es tu amigo?"),
+        [Pair("It has ", "Tiene "), Pair("It is ", "Es ")],
         W([
           ["soft", "suave"],
           ["fluffy", "peludo"],
@@ -168,8 +169,8 @@ const LITTLE = [
         { bg: "bg-home", who: ["char-dog"], thing: "obj-heart" },
       ),
       pg(
-        L("What does your friend like to eat or do?", "¿Qué le gusta comer o hacer a tu amigo?"),
-        [L("It likes to ", "Le gusta "), L("It eats ", "Come ")],
+        Pair("What does your friend like to eat or do?", "¿Qué le gusta comer o hacer a tu amigo?"),
+        [Pair("It likes to ", "Le gusta "), Pair("It eats ", "Come ")],
         W([
           ["eat", "comer"],
           ["sleep", "dormir"],
@@ -181,8 +182,8 @@ const LITTLE = [
         { bg: "bg-kitchen", who: ["char-dog"], thing: "obj-food-bowl" },
       ),
       pg(
-        L("What do you do together?", "¿Qué hacen juntos?"),
-        [L("We like to ", "Nos gusta "), L("Together we ", "Juntos ")],
+        Pair("What do you do together?", "¿Qué hacen juntos?"),
+        [Pair("We like to ", "Nos gusta "), Pair("Together we ", "Juntos ")],
         W([
           ["walk", "caminar"],
           ["play", "jugar"],
@@ -197,21 +198,21 @@ const LITTLE = [
   },
   {
     id: "space-trip",
-    title: L("Trip to Space", "Viaje al espacio"),
-    blurb: L(
+    title: Pair("Trip to Space", "Viaje al espacio"),
+    blurb: Pair(
       "Blast off in a rocket! Tell what you see and what happens.",
       "¡Despega en un cohete! Cuenta lo que ves y lo que pasa.",
     ),
     cover: { bg: "bg-space", who: ["char-kai"], thing: "sci-rocket" },
     titles: [
-      L("Trip to Space", "Viaje al espacio"),
-      L("Blast Off!", "¡Despegue!"),
-      L("My Space Adventure", "Mi aventura espacial"),
+      Pair("Trip to Space", "Viaje al espacio"),
+      Pair("Blast Off!", "¡Despegue!"),
+      Pair("My Space Adventure", "Mi aventura espacial"),
     ],
     pages: [
       pg(
-        L("Get ready! Who is going to space?", "¡Prepárate! ¿Quién va al espacio?"),
-        [L("I get in my ", "Me subo a mi "), L("3, 2, 1, ", "3, 2, 1, ")],
+        Pair("Get ready! Who is going to space?", "¡Prepárate! ¿Quién va al espacio?"),
+        [Pair("I get in my ", "Me subo a mi "), Pair("3, 2, 1, ", "3, 2, 1, ")],
         W([
           ["rocket", "cohete"],
           ["blast off", "despegar"],
@@ -222,8 +223,8 @@ const LITTLE = [
         { bg: "bg-night", who: ["char-kai"], thing: "sci-rocket" },
       ),
       pg(
-        L("What do you see in space?", "¿Qué ves en el espacio?"),
-        [L("I see ", "Veo "), L("Look at the ", "Mira el ")],
+        Pair("What do you see in space?", "¿Qué ves en el espacio?"),
+        [Pair("I see ", "Veo "), Pair("Look at the ", "Mira el ")],
         W([
           ["stars", "estrellas"],
           ["moon", "luna"],
@@ -235,11 +236,11 @@ const LITTLE = [
         { bg: "bg-space", who: ["char-kai"], thing: "sci-earth" },
       ),
       pg(
-        L(
+        Pair(
           "Oh no! Something surprising happens. What is it?",
           "¡Oh no! Pasa algo sorprendente. ¿Qué es?",
         ),
-        [L("Oh no! ", "¡Oh no! "), L("Then I see a ", "Luego veo un ")],
+        [Pair("Oh no! ", "¡Oh no! "), Pair("Then I see a ", "Luego veo un ")],
         W([
           ["robot", "robot"],
           ["alien", "extraterrestre"],
@@ -250,8 +251,8 @@ const LITTLE = [
         { bg: "bg-space", who: ["char-kai", "char-robot"], thing: "fx-question-burst" },
       ),
       pg(
-        L("How do you get home? How do you feel?", "¿Cómo vuelves a casa? ¿Cómo te sientes?"),
-        [L("I fly home and I feel ", "Vuelo a casa y me siento "), L("At home, I ", "En casa, ")],
+        Pair("How do you get home? How do you feel?", "¿Cómo vuelves a casa? ¿Cómo te sientes?"),
+        [Pair("I fly home and I feel ", "Vuelo a casa y me siento "), Pair("At home, I ", "En casa, ")],
         W([
           ["happy", "feliz"],
           ["tired", "cansado"],
@@ -265,21 +266,21 @@ const LITTLE = [
   },
   {
     id: "my-day",
-    title: L("My Busy Day", "Mi día ocupado"),
-    blurb: L(
+    title: Pair("My Busy Day", "Mi día ocupado"),
+    blurb: Pair(
       "Tell your day in order: first, next, then, last.",
       "Cuenta tu día en orden: primero, después, luego, al final.",
     ),
     cover: { bg: "bg-city", who: ["char-sam"], thing: "obj-clock" },
     titles: [
-      L("My Busy Day", "Mi día ocupado"),
-      L("A Day with Me", "Un día conmigo"),
-      L("Morning to Night", "De la mañana a la noche"),
+      Pair("My Busy Day", "Mi día ocupado"),
+      Pair("A Day with Me", "Un día conmigo"),
+      Pair("Morning to Night", "De la mañana a la noche"),
     ],
     pages: [
       pg(
-        L("What do you do first in the morning?", "¿Qué haces primero en la mañana?"),
-        [L("First, I ", "Primero, ")],
+        Pair("What do you do first in the morning?", "¿Qué haces primero en la mañana?"),
+        [Pair("First, I ", "Primero, ")],
         W([
           ["wake up", "me despierto"],
           ["eat", "como"],
@@ -290,8 +291,8 @@ const LITTLE = [
         { bg: "bg-kitchen", who: ["char-sam"], thing: "obj-food-bowl" },
       ),
       pg(
-        L("What do you do next?", "¿Qué haces después?"),
-        [L("Next, I ", "Después, ")],
+        Pair("What do you do next?", "¿Qué haces después?"),
+        [Pair("Next, I ", "Después, ")],
         W([
           ["go to school", "voy a la escuela"],
           ["bus", "autobús"],
@@ -302,8 +303,8 @@ const LITTLE = [
         { bg: "bg-classroom", who: ["char-sam", "char-teacher"], thing: "obj-book" },
       ),
       pg(
-        L("What do you do after school?", "¿Qué haces después de la escuela?"),
-        [L("Then, I ", "Luego, ")],
+        Pair("What do you do after school?", "¿Qué haces después de la escuela?"),
+        [Pair("Then, I ", "Luego, ")],
         W([
           ["play", "juego"],
           ["park", "parque"],
@@ -314,8 +315,8 @@ const LITTLE = [
         { bg: "bg-park", who: ["char-sam", "char-amara"], thing: "nat-sun" },
       ),
       pg(
-        L("What do you do last, at night?", "¿Qué haces al final, en la noche?"),
-        [L("Last, I ", "Al final, ")],
+        Pair("What do you do last, at night?", "¿Qué haces al final, en la noche?"),
+        [Pair("Last, I ", "Al final, ")],
         W([
           ["bath", "baño"],
           ["story", "cuento"],
@@ -332,24 +333,24 @@ const LITTLE = [
 const MIDDLE = [
   {
     id: "adventure",
-    title: L("Adventure Story", "Cuento de aventura"),
-    blurb: L(
+    title: Pair("Adventure Story", "Cuento de aventura"),
+    blurb: Pair(
       "Make up a hero, give them a big problem, and show how they solve it.",
       "Inventa un héroe, dale un gran problema y muestra cómo lo resuelve.",
     ),
     cover: { bg: "bg-forest", who: ["char-amara"], thing: "obj-map" },
     titles: [
-      L("The Lost Map", "El mapa perdido"),
-      L("Into the Forest", "Dentro del bosque"),
-      L("The Brave Explorer", "La exploradora valiente"),
+      Pair("The Lost Map", "El mapa perdido"),
+      Pair("Into the Forest", "Dentro del bosque"),
+      Pair("The Brave Explorer", "La exploradora valiente"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "Meet your hero. Who are they, and what do they love?",
           "Conoce a tu héroe. ¿Quién es y qué le encanta?",
         ),
-        [L("Once upon a time, there was ", "Había una vez "), L(" loved to ", " le encantaba ")],
+        [Pair("Once upon a time, there was ", "Había una vez "), Pair(" loved to ", " le encantaba ")],
         W([
           ["curious", "curioso"],
           ["brave", "valiente"],
@@ -357,17 +358,17 @@ const MIDDLE = [
           ["dreamed", "soñaba"],
         ]),
         { bg: "bg-home", who: ["char-amara"], thing: "obj-map" },
-        L(
+        Pair(
           "Tell one thing that makes your hero special.",
           "Di una cosa que hace especial a tu héroe.",
         ),
       ),
       pg(
-        L(
+        Pair(
           "Where does the adventure begin? Describe the place.",
           "¿Dónde empieza la aventura? Describe el lugar.",
         ),
-        [L("One day, ", "Un día, "), L("The ___ was so ", "El ___ era tan ")],
+        [Pair("One day, ", "Un día, "), Pair("The ___ was so ", "El ___ era tan ")],
         W([
           ["forest", "bosque"],
           ["island", "isla"],
@@ -376,14 +377,14 @@ const MIDDLE = [
           ["mysterious", "misterioso"],
         ]),
         { bg: "bg-forest", who: ["char-amara"], thing: "" },
-        L(
+        Pair(
           "Use your senses: what can your hero see and hear?",
           "Usa los sentidos: ¿qué puede ver y oír tu héroe?",
         ),
       ),
       pg(
-        L("Uh-oh! What is the big problem?", "¡Ay! ¿Cuál es el gran problema?"),
-        [L("Suddenly, ", "De repente, "), L("Oh no! ", "¡Oh no! ")],
+        Pair("Uh-oh! What is the big problem?", "¡Ay! ¿Cuál es el gran problema?"),
+        [Pair("Suddenly, ", "De repente, "), Pair("Oh no! ", "¡Oh no! ")],
         W([
           ["lost", "perdido"],
           ["storm", "tormenta"],
@@ -392,17 +393,17 @@ const MIDDLE = [
           ["missing", "desaparecido"],
         ]),
         { bg: "bg-forest", who: ["char-amara"], thing: "fx-question-burst" },
-        L(
+        Pair(
           "Show the feeling: what does your hero's body do?",
           "Muestra el sentimiento: ¿qué hace el cuerpo de tu héroe?",
         ),
       ),
       pg(
-        L(
+        Pair(
           "What does your hero try? Does it work right away?",
           "¿Qué intenta tu héroe? ¿Funciona enseguida?",
         ),
-        [L("First, ", "Primero, "), L(" tried to ", " intentó "), L("Then, ", "Luego, ")],
+        [Pair("First, ", "Primero, "), Pair(" tried to ", " intentó "), Pair("Then, ", "Luego, ")],
         W([
           ["tried", "intentó"],
           ["climbed", "subió"],
@@ -411,11 +412,11 @@ const MIDDLE = [
           ["finally", "por fin"],
         ]),
         { bg: "bg-island", who: ["char-amara", "char-owl"], thing: "obj-key" },
-        L("Use order words: first, next, then.", "Usa palabras de orden: primero, después, luego."),
+        Pair("Use order words: first, next, then.", "Usa palabras de orden: primero, después, luego."),
       ),
       pg(
-        L("How does it end? What did your hero learn?", "¿Cómo termina? ¿Qué aprendió tu héroe?"),
-        [L("In the end, ", "Al final, "), L(" learned that ", " aprendió que ")],
+        Pair("How does it end? What did your hero learn?", "¿Cómo termina? ¿Qué aprendió tu héroe?"),
+        [Pair("In the end, ", "Al final, "), Pair(" learned that ", " aprendió que ")],
         W([
           ["proud", "orgulloso"],
           ["home", "casa"],
@@ -424,29 +425,29 @@ const MIDDLE = [
           ["never give up", "nunca rendirse"],
         ]),
         { bg: "bg-home", who: ["char-amara"], thing: "obj-trophy" },
-        L("End with a feeling or a lesson.", "Termina con un sentimiento o una lección."),
+        Pair("End with a feeling or a lesson.", "Termina con un sentimiento o una lección."),
       ),
     ],
   },
   {
     id: "real-moment",
-    title: L("A Moment I Remember", "Un momento que recuerdo"),
-    blurb: L(
+    title: Pair("A Moment I Remember", "Un momento que recuerdo"),
+    blurb: Pair(
       "Tell a true story from your life, from beginning to end.",
       "Cuenta una historia real de tu vida, del principio al final.",
     ),
     cover: { bg: "bg-city", who: ["char-leo"], thing: "obj-camera" },
     titles: [
-      L("The Day I Remember", "El día que recuerdo"),
-      L("My Big Day", "Mi gran día"),
-      L("I Will Never Forget", "Nunca lo olvidaré"),
+      Pair("The Day I Remember", "El día que recuerdo"),
+      Pair("My Big Day", "Mi gran día"),
+      Pair("I Will Never Forget", "Nunca lo olvidaré"),
     ],
     pages: [
       pg(
-        L("Where were you, and who was with you?", "¿Dónde estabas y quién estaba contigo?"),
+        Pair("Where were you, and who was with you?", "¿Dónde estabas y quién estaba contigo?"),
         [
-          L("It was a ___ day, and I was at ", "Era un día ___ y yo estaba en "),
-          L("I was with ", "Estaba con "),
+          Pair("It was a ___ day, and I was at ", "Era un día ___ y yo estaba en "),
+          Pair("I was with ", "Estaba con "),
         ],
         W([
           ["sunny", "soleado"],
@@ -455,14 +456,14 @@ const MIDDLE = [
           ["excited", "emocionado"],
         ]),
         { bg: "bg-city", who: ["char-leo", "char-dad"], thing: "" },
-        L(
+        Pair(
           "Hook your reader: start with a sound or someone talking.",
           "Atrapa a tu lector: empieza con un sonido o alguien que habla.",
         ),
       ),
       pg(
-        L("What happened first?", "¿Qué pasó primero?"),
-        [L("First, ", "Primero, "), L("At the beginning, ", "Al principio, ")],
+        Pair("What happened first?", "¿Qué pasó primero?"),
+        [Pair("First, ", "Primero, "), Pair("At the beginning, ", "Al principio, ")],
         W([
           ["noticed", "noté"],
           ["started", "empecé"],
@@ -472,10 +473,10 @@ const MIDDLE = [
         { bg: "bg-market", who: ["char-leo"], thing: "obj-camera" },
       ),
       pg(
-        L("What was the most important part?", "¿Cuál fue la parte más importante?"),
+        Pair("What was the most important part?", "¿Cuál fue la parte más importante?"),
         [
-          L("Then, the most exciting part happened: ", "Luego pasó la parte más emocionante: "),
-          L("All of a sudden, ", "De pronto, "),
+          Pair("Then, the most exciting part happened: ", "Luego pasó la parte más emocionante: "),
+          Pair("All of a sudden, ", "De pronto, "),
         ],
         W([
           ["heart", "corazón"],
@@ -484,14 +485,14 @@ const MIDDLE = [
           ["shouted", "grité"],
         ]),
         { bg: "bg-park", who: ["char-leo"], thing: "fx-sparkles" },
-        L(
+        Pair(
           "Slow down here. Tell what you saw, heard and felt.",
           "Ve despacio aquí. Cuenta lo que viste, oíste y sentiste.",
         ),
       ),
       pg(
-        L("What happened after that?", "¿Qué pasó después?"),
-        [L("After that, ", "Después de eso, "), L("Next, ", "Luego, ")],
+        Pair("What happened after that?", "¿Qué pasó después?"),
+        [Pair("After that, ", "Después de eso, "), Pair("Next, ", "Luego, ")],
         W([
           ["laughed", "reímos"],
           ["hugged", "abrazamos"],
@@ -501,10 +502,10 @@ const MIDDLE = [
         { bg: "bg-home", who: ["char-leo", "char-mom"], thing: "obj-heart" },
       ),
       pg(
-        L("Why do you remember this moment?", "¿Por qué recuerdas este momento?"),
+        Pair("Why do you remember this moment?", "¿Por qué recuerdas este momento?"),
         [
-          L("I will always remember this because ", "Siempre recordaré esto porque "),
-          L("Now I know ", "Ahora sé "),
+          Pair("I will always remember this because ", "Siempre recordaré esto porque "),
+          Pair("Now I know ", "Ahora sé "),
         ],
         W([
           ["important", "importante"],
@@ -518,26 +519,26 @@ const MIDDLE = [
   },
   {
     id: "animal-expert",
-    title: L("Animal Expert", "Experto en animales"),
-    blurb: L(
+    title: Pair("Animal Expert", "Experto en animales"),
+    blurb: Pair(
       "Teach your reader about an animal: where it lives, what it eats and an amazing fact.",
       "Enseña a tu lector sobre un animal: dónde vive, qué come y un dato increíble.",
     ),
     cover: { bg: "bg-forest", who: ["char-owl"], thing: "obj-magnifier" },
     titles: [
-      L("All About Owls", "Todo sobre los búhos"),
-      L("Amazing Animals", "Animales increíbles"),
-      L("Animal Facts", "Datos de animales"),
+      Pair("All About Owls", "Todo sobre los búhos"),
+      Pair("Amazing Animals", "Animales increíbles"),
+      Pair("Animal Facts", "Datos de animales"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "Which animal is your book about? Why is it interesting?",
           "¿De qué animal es tu libro? ¿Por qué es interesante?",
         ),
         [
-          L("Have you ever seen a ", "¿Alguna vez has visto un "),
-          L("This book is about ", "Este libro trata sobre "),
+          Pair("Have you ever seen a ", "¿Alguna vez has visto un "),
+          Pair("This book is about ", "Este libro trata sobre "),
         ],
         W([
           ["mammal", "mamífero"],
@@ -546,14 +547,14 @@ const MIDDLE = [
           ["interesting", "interesante"],
         ]),
         { bg: "bg-forest", who: ["char-owl"], thing: "obj-book" },
-        L(
+        Pair(
           "Start with a question to hook your reader.",
           "Empieza con una pregunta para atrapar a tu lector.",
         ),
       ),
       pg(
-        L("Where does it live? Describe its habitat.", "¿Dónde vive? Describe su hábitat."),
-        [L("lives in ", "vive en "), L("Its habitat is ", "Su hábitat es ")],
+        Pair("Where does it live? Describe its habitat.", "¿Dónde vive? Describe su hábitat."),
+        [Pair("lives in ", "vive en "), Pair("Its habitat is ", "Su hábitat es ")],
         W([
           ["habitat", "hábitat"],
           ["forest", "bosque"],
@@ -564,8 +565,8 @@ const MIDDLE = [
         { bg: "bg-forest", who: ["char-owl"], thing: "nat-tree" },
       ),
       pg(
-        L("What does it eat, and how does it get food?", "¿Qué come y cómo consigue comida?"),
-        [L("eat ", "comen "), L("To find food, they ", "Para encontrar comida, ")],
+        Pair("What does it eat, and how does it get food?", "¿Qué come y cómo consigue comida?"),
+        [Pair("eat ", "comen "), Pair("To find food, they ", "Para encontrar comida, ")],
         W([
           ["hunt", "cazar"],
           ["plants", "plantas"],
@@ -576,10 +577,10 @@ const MIDDLE = [
         { bg: "bg-night", who: ["char-owl"], thing: "nat-leaf" },
       ),
       pg(
-        L("Share an amazing fact.", "Comparte un dato increíble."),
+        Pair("Share an amazing fact.", "Comparte un dato increíble."),
         [
-          L("Did you know that ", "¿Sabías que "),
-          L("One amazing fact is ", "Un dato increíble es "),
+          Pair("Did you know that ", "¿Sabías que "),
+          Pair("One amazing fact is ", "Un dato increíble es "),
         ],
         W([
           ["can", "pueden"],
@@ -588,19 +589,19 @@ const MIDDLE = [
           ["fast", "rápido"],
         ]),
         { bg: "bg-forest", who: ["char-owl"], thing: "fx-idea" },
-        L(
+        Pair(
           "Use a number or a comparison: “as fast as a car.”",
           "Usa un número o una comparación: “tan rápido como un carro.”",
         ),
       ),
       pg(
-        L(
+        Pair(
           "Why does this animal matter? How can people help?",
           "¿Por qué importa este animal? ¿Cómo puede ayudar la gente?",
         ),
         [
-          L("This animal is important because ", "Este animal es importante porque "),
-          L("We can help by ", "Podemos ayudar "),
+          Pair("This animal is important because ", "Este animal es importante porque "),
+          Pair("We can help by ", "Podemos ayudar "),
         ],
         W([
           ["protect", "proteger"],
@@ -614,26 +615,26 @@ const MIDDLE = [
   },
   {
     id: "how-to",
-    title: L("How-To Book", "Libro de instrucciones"),
-    blurb: L(
+    title: Pair("How-To Book", "Libro de instrucciones"),
+    blurb: Pair(
       "Teach your reader how to make or do something, step by step.",
       "Enseña a tu lector a hacer algo, paso a paso.",
     ),
     cover: { bg: "bg-kitchen", who: ["char-abuela"], thing: "obj-food-bowl" },
     titles: [
-      L("How to Make Pancakes", "Cómo hacer panqueques"),
-      L("How to Plant a Seed", "Cómo sembrar una semilla"),
-      L("How to Be a Good Friend", "Cómo ser un buen amigo"),
+      Pair("How to Make Pancakes", "Cómo hacer panqueques"),
+      Pair("How to Plant a Seed", "Cómo sembrar una semilla"),
+      Pair("How to Be a Good Friend", "Cómo ser un buen amigo"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "What will your reader learn to do? Why is it fun or useful?",
           "¿Qué va a aprender a hacer tu lector? ¿Por qué es divertido o útil?",
         ),
         [
-          L("Do you want to learn how to ", "¿Quieres aprender a "),
-          L("In this book, you will learn how to ", "En este libro aprenderás a "),
+          Pair("Do you want to learn how to ", "¿Quieres aprender a "),
+          Pair("In this book, you will learn how to ", "En este libro aprenderás a "),
         ],
         W([
           ["learn", "aprender"],
@@ -644,8 +645,8 @@ const MIDDLE = [
         { bg: "bg-kitchen", who: ["char-abuela", "char-maya"], thing: "" },
       ),
       pg(
-        L("What do you need? List the materials.", "¿Qué necesitas? Haz una lista de materiales."),
-        [L("You will need ", "Vas a necesitar ")],
+        Pair("What do you need? List the materials.", "¿Qué necesitas? Haz una lista de materiales."),
+        [Pair("You will need ", "Vas a necesitar ")],
         W([
           ["materials", "materiales"],
           ["bowl", "tazón"],
@@ -656,8 +657,8 @@ const MIDDLE = [
         { bg: "bg-kitchen", who: [], thing: "obj-food-bowl" },
       ),
       pg(
-        L("Step 1: What does the reader do first?", "Paso 1: ¿Qué hace primero el lector?"),
-        [L("First, ", "Primero, ")],
+        Pair("Step 1: What does the reader do first?", "Paso 1: ¿Qué hace primero el lector?"),
+        [Pair("First, ", "Primero, ")],
         W([
           ["put", "pon"],
           ["mix", "mezcla"],
@@ -665,14 +666,14 @@ const MIDDLE = [
           ["carefully", "con cuidado"],
         ]),
         { bg: "bg-kitchen", who: ["char-maya"], thing: "sci-flask" },
-        L(
+        Pair(
           "Start each step with an action verb: mix, pour, fold.",
           "Empieza cada paso con un verbo de acción: mezcla, vierte, dobla.",
         ),
       ),
       pg(
-        L("Steps 2 and 3: What comes next?", "Pasos 2 y 3: ¿Qué sigue?"),
-        [L("Next, ", "Después, "), L("Then, ", "Luego, ")],
+        Pair("Steps 2 and 3: What comes next?", "Pasos 2 y 3: ¿Qué sigue?"),
+        [Pair("Next, ", "Después, "), Pair("Then, ", "Luego, ")],
         W([
           ["wait", "espera"],
           ["stir", "revuelve"],
@@ -682,11 +683,11 @@ const MIDDLE = [
         { bg: "bg-kitchen", who: ["char-maya"], thing: "obj-clock" },
       ),
       pg(
-        L(
+        Pair(
           "Last step: How does it end? Give one tip.",
           "Último paso: ¿Cómo termina? Da un consejo.",
         ),
-        [L("Finally, ", "Por último, "), L("Tip: ", "Consejo: ")],
+        [Pair("Finally, ", "Por último, "), Pair("Tip: ", "Consejo: ")],
         W([
           ["enjoy", "disfruta"],
           ["share", "comparte"],
@@ -699,23 +700,23 @@ const MIDDLE = [
   },
   {
     id: "mystery",
-    title: L("Mystery Story", "Cuento de misterio"),
-    blurb: L(
+    title: Pair("Mystery Story", "Cuento de misterio"),
+    blurb: Pair(
       "Something is missing! Follow the clues and solve the mystery.",
       "¡Algo desapareció! Sigue las pistas y resuelve el misterio.",
     ),
     cover: { bg: "bg-museum", who: ["char-detective"], thing: "obj-magnifier" },
     titles: [
-      L("The Missing Trophy", "El trofeo perdido"),
-      L("The Museum Mystery", "El misterio del museo"),
-      L("Case Closed!", "¡Caso cerrado!"),
+      Pair("The Missing Trophy", "El trofeo perdido"),
+      Pair("The Museum Mystery", "El misterio del museo"),
+      Pair("Case Closed!", "¡Caso cerrado!"),
     ],
     pages: [
       pg(
-        L("Meet the detective. What is missing?", "Conoce al detective. ¿Qué desapareció?"),
+        Pair("Meet the detective. What is missing?", "Conoce al detective. ¿Qué desapareció?"),
         [
-          L("Detective ", "La detective "),
-          L("One morning, the ___ was gone!", "Una mañana, ¡el ___ había desaparecido!"),
+          Pair("Detective ", "La detective "),
+          Pair("One morning, the ___ was gone!", "Una mañana, ¡el ___ había desaparecido!"),
         ],
         W([
           ["missing", "desaparecido"],
@@ -726,10 +727,10 @@ const MIDDLE = [
         { bg: "bg-museum", who: ["char-detective"], thing: "obj-trophy" },
       ),
       pg(
-        L("What is the first clue?", "¿Cuál es la primera pista?"),
+        Pair("What is the first clue?", "¿Cuál es la primera pista?"),
         [
-          L("The first clue was ", "La primera pista fue "),
-          L("Near the door, she found ", "Cerca de la puerta, encontró "),
+          Pair("The first clue was ", "La primera pista fue "),
+          Pair("Near the door, she found ", "Cerca de la puerta, encontró "),
         ],
         W([
           ["clue", "pista"],
@@ -740,13 +741,13 @@ const MIDDLE = [
         { bg: "bg-museum", who: ["char-detective"], thing: "obj-key" },
       ),
       pg(
-        L(
+        Pair(
           "Who could have done it? Name a suspect.",
           "¿Quién pudo hacerlo? Nombra a un sospechoso.",
         ),
         [
-          L("Maybe it was ", "Tal vez fue "),
-          L("The detective asked, “", "La detective preguntó: “"),
+          Pair("Maybe it was ", "Tal vez fue "),
+          Pair("The detective asked, “", "La detective preguntó: “"),
         ],
         W([
           ["suspect", "sospechoso"],
@@ -755,11 +756,11 @@ const MIDDLE = [
           ["alibi", "coartada"],
         ]),
         { bg: "bg-city", who: ["char-detective", "char-reporter"], thing: "fx-question-burst" },
-        L("Add a speech bubble feeling: have a character talk.", "Haz que un personaje hable."),
+        Pair("Add a speech bubble feeling: have a character talk.", "Haz que un personaje hable."),
       ),
       pg(
-        L("What is the big clue that solves it?", "¿Cuál es la gran pista que lo resuelve?"),
-        [L("Then she noticed ", "Entonces notó "), L("That's when she knew ", "Ahí supo ")],
+        Pair("What is the big clue that solves it?", "¿Cuál es la gran pista que lo resuelve?"),
+        [Pair("Then she noticed ", "Entonces notó "), Pair("That's when she knew ", "Ahí supo ")],
         W([
           ["realized", "se dio cuenta"],
           ["evidence", "evidencia"],
@@ -769,11 +770,11 @@ const MIDDLE = [
         { bg: "bg-museum", who: ["char-detective"], thing: "fx-idea" },
       ),
       pg(
-        L(
+        Pair(
           "Reveal the answer! How does the story end?",
           "¡Revela la respuesta! ¿Cómo termina el cuento?",
         ),
-        [L("It turns out ", "Resulta que "), L("In the end, ", "Al final, ")],
+        [Pair("It turns out ", "Resulta que "), Pair("In the end, ", "Al final, ")],
         W([
           ["surprise", "sorpresa"],
           ["returned", "devolvió"],
@@ -789,26 +790,26 @@ const MIDDLE = [
 const UPPER = [
   {
     id: "twist-story",
-    title: L("Short Story with a Twist", "Cuento con un giro"),
-    blurb: L(
+    title: Pair("Short Story with a Twist", "Cuento con un giro"),
+    blurb: Pair(
       "A character wants something. Build the tension, then surprise your reader.",
       "Un personaje quiere algo. Aumenta la tensión y luego sorprende al lector.",
     ),
     cover: { bg: "bg-night", who: ["char-kai"], thing: "obj-key" },
     titles: [
-      L("The Last Key", "La última llave"),
-      L("What We Didn't See", "Lo que no vimos"),
-      L("After Midnight", "Después de medianoche"),
+      Pair("The Last Key", "La última llave"),
+      Pair("What We Didn't See", "Lo que no vimos"),
+      Pair("After Midnight", "Después de medianoche"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "Introduce your main character. What do they want more than anything?",
           "Presenta a tu personaje principal. ¿Qué quiere más que nada?",
         ),
         [
-          L(" had wanted one thing for as long as ", " había querido una sola cosa desde que "),
-          L("Nobody knew that ", "Nadie sabía que "),
+          Pair(" had wanted one thing for as long as ", " había querido una sola cosa desde que "),
+          Pair("Nobody knew that ", "Nadie sabía que "),
         ],
         W([
           ["determined", "decidido"],
@@ -817,19 +818,19 @@ const UPPER = [
           ["ambitious", "ambicioso"],
         ]),
         { bg: "bg-city", who: ["char-kai"], thing: "" },
-        L(
+        Pair(
           "Show the want through an action, not only by naming it.",
           "Muestra el deseo con una acción, no solo nombrándolo.",
         ),
       ),
       pg(
-        L(
+        Pair(
           "Set the scene and the mood. Where and when does this happen?",
           "Crea la escena y el ambiente. ¿Dónde y cuándo pasa esto?",
         ),
         [
-          L("The ___ was silent except for ", "El ___ estaba en silencio salvo por "),
-          L("By the time the sun set, ", "Cuando se puso el sol, "),
+          Pair("The ___ was silent except for ", "El ___ estaba en silencio salvo por "),
+          Pair("By the time the sun set, ", "Cuando se puso el sol, "),
         ],
         W([
           ["eerie", "inquietante"],
@@ -838,19 +839,19 @@ const UPPER = [
           ["tense", "tenso"],
         ]),
         { bg: "bg-night", who: ["char-kai"], thing: "nat-cloud" },
-        L(
+        Pair(
           "Pick details that build a mood: light, sound, weather.",
           "Elige detalles que creen un ambiente: luz, sonido, clima.",
         ),
       ),
       pg(
-        L(
+        Pair(
           "What stands in the way? Introduce the conflict.",
           "¿Qué se interpone? Presenta el conflicto.",
         ),
         [
-          L("But there was a problem: ", "Pero había un problema: "),
-          L("Just as ___, ", "Justo cuando ___, "),
+          Pair("But there was a problem: ", "Pero había un problema: "),
+          Pair("Just as ___, ", "Justo cuando ___, "),
         ],
         W([
           ["obstacle", "obstáculo"],
@@ -859,16 +860,16 @@ const UPPER = [
           ["risk", "riesgo"],
         ]),
         { bg: "bg-city", who: ["char-kai", "char-reporter"], thing: "fx-pow" },
-        L("Use dialogue to show the conflict.", "Usa diálogo para mostrar el conflicto."),
+        Pair("Use dialogue to show the conflict.", "Usa diálogo para mostrar el conflicto."),
       ),
       pg(
-        L(
+        Pair(
           "Raise the stakes. What does your character risk?",
           "Sube el riesgo. ¿Qué arriesga tu personaje?",
         ),
         [
-          L("Every step closer made ", "Cada paso más cerca hacía "),
-          L("There was no turning back now.", "Ya no había vuelta atrás."),
+          Pair("Every step closer made ", "Cada paso más cerca hacía "),
+          Pair("There was no turning back now.", "Ya no había vuelta atrás."),
         ],
         W([
           ["hesitated", "dudó"],
@@ -877,16 +878,16 @@ const UPPER = [
           ["closer", "más cerca"],
         ]),
         { bg: "bg-forest", who: ["char-kai"], thing: "obj-key" },
-        L(
+        Pair(
           "Vary sentence length: short sentences speed the reader up.",
           "Varía el largo de las oraciones: las cortas aceleran la lectura.",
         ),
       ),
       pg(
-        L("The twist! What does your character discover?", "¡El giro! ¿Qué descubre tu personaje?"),
+        Pair("The twist! What does your character discover?", "¡El giro! ¿Qué descubre tu personaje?"),
         [
-          L("That was when ___ realized ", "Fue entonces cuando ___ se dio cuenta de que "),
-          L("It had never been about ", "Nunca se había tratado de "),
+          Pair("That was when ___ realized ", "Fue entonces cuando ___ se dio cuenta de que "),
+          Pair("It had never been about ", "Nunca se había tratado de "),
         ],
         W([
           ["realized", "se dio cuenta"],
@@ -895,17 +896,17 @@ const UPPER = [
           ["unexpected", "inesperado"],
         ]),
         { bg: "bg-night", who: ["char-kai"], thing: "fx-sparkles" },
-        L(
+        Pair(
           "Plant a hint earlier so the twist feels fair.",
           "Deja una pista antes para que el giro sea justo.",
         ),
       ),
       pg(
-        L(
+        Pair(
           "Resolve the story. How has your character changed?",
           "Resuelve el cuento. ¿Cómo cambió tu personaje?",
         ),
-        [L("Later, ", "Más tarde, "), L("Now ___ understood that ", "Ahora ___ entendía que ")],
+        [Pair("Later, ", "Más tarde, "), Pair("Now ___ understood that ", "Ahora ___ entendía que ")],
         W([
           ["changed", "cambió"],
           ["understood", "entendió"],
@@ -913,7 +914,7 @@ const UPPER = [
           ["lesson", "lección"],
         ]),
         { bg: "bg-home", who: ["char-kai"], thing: "obj-star" },
-        L(
+        Pair(
           "Leave the reader with an image or a line that shows the theme.",
           "Deja al lector con una imagen o una frase que muestre el tema.",
         ),
@@ -922,24 +923,24 @@ const UPPER = [
   },
   {
     id: "memoir",
-    title: L("Memoir Moment", "Momento de memorias"),
-    blurb: L(
+    title: Pair("Memoir Moment", "Momento de memorias"),
+    blurb: Pair(
       "Write about a moment that changed how you see something. Show it, then reflect.",
       "Escribe sobre un momento que cambió tu forma de ver algo. Muéstralo y luego reflexiona.",
     ),
     cover: { bg: "bg-city", who: ["char-amara"], thing: "obj-newspaper" },
     titles: [
-      L("The Day Everything Changed", "El día que todo cambió"),
-      L("Lessons from Home", "Lecciones de casa"),
-      L("Between Two Languages", "Entre dos idiomas"),
+      Pair("The Day Everything Changed", "El día que todo cambió"),
+      Pair("Lessons from Home", "Lecciones de casa"),
+      Pair("Between Two Languages", "Entre dos idiomas"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "Open in the middle of the moment. Where are you, and what is happening?",
           "Empieza en medio del momento. ¿Dónde estás y qué pasa?",
         ),
-        [L("“", "“"), L("I remember the exact moment ", "Recuerdo el momento exacto en que ")],
+        [Pair("“", "“"), Pair("I remember the exact moment ", "Recuerdo el momento exacto en que ")],
         W([
           ["vivid", "vívido"],
           ["overwhelmed", "abrumado"],
@@ -947,16 +948,16 @@ const UPPER = [
           ["anxious", "ansioso"],
         ]),
         { bg: "bg-city", who: ["char-amara"], thing: "" },
-        L(
+        Pair(
           "Start with dialogue, a sound or an action.",
           "Empieza con diálogo, un sonido o una acción.",
         ),
       ),
       pg(
-        L("Give the background the reader needs.", "Da el contexto que el lector necesita."),
+        Pair("Give the background the reader needs.", "Da el contexto que el lector necesita."),
         [
-          L("Before this, ", "Antes de esto, "),
-          L("At the time, I believed ", "En ese momento, yo creía que "),
+          Pair("Before this, ", "Antes de esto, "),
+          Pair("At the time, I believed ", "En ese momento, yo creía que "),
         ],
         W([
           ["background", "contexto"],
@@ -967,13 +968,13 @@ const UPPER = [
         { bg: "bg-home", who: ["char-amara", "char-abuela"], thing: "obj-book" },
       ),
       pg(
-        L(
+        Pair(
           "Slow down the most important part. Use your senses.",
           "Ve despacio en la parte más importante. Usa los sentidos.",
         ),
         [
-          L("Time seemed to slow down as ", "El tiempo pareció detenerse mientras "),
-          L("I could hear ", "Podía oír "),
+          Pair("Time seemed to slow down as ", "El tiempo pareció detenerse mientras "),
+          Pair("I could hear ", "Podía oír "),
         ],
         W([
           ["trembling", "temblando"],
@@ -982,11 +983,11 @@ const UPPER = [
           ["whispered", "susurré"],
         ]),
         { bg: "bg-classroom", who: ["char-amara"], thing: "obj-microphone" },
-        L("Stretch one minute into a whole page.", "Estira un minuto hasta llenar la página."),
+        Pair("Stretch one minute into a whole page.", "Estira un minuto hasta llenar la página."),
       ),
       pg(
-        L("What happened as a result?", "¿Qué pasó como resultado?"),
-        [L("Afterward, ", "Después, "), L("As a result, ", "Como resultado, ")],
+        Pair("What happened as a result?", "¿Qué pasó como resultado?"),
+        [Pair("Afterward, ", "Después, "), Pair("As a result, ", "Como resultado, ")],
         W([
           ["consequently", "en consecuencia"],
           ["relief", "alivio"],
@@ -996,10 +997,10 @@ const UPPER = [
         { bg: "bg-park", who: ["char-amara", "char-sam"], thing: "obj-heart" },
       ),
       pg(
-        L("Reflect. How did this moment change you?", "Reflexiona. ¿Cómo te cambió este momento?"),
+        Pair("Reflect. How did this moment change you?", "Reflexiona. ¿Cómo te cambió este momento?"),
         [
-          L("Looking back, I realize ", "Mirando atrás, me doy cuenta de que "),
-          L("This taught me that ", "Esto me enseñó que "),
+          Pair("Looking back, I realize ", "Mirando atrás, me doy cuenta de que "),
+          Pair("This taught me that ", "Esto me enseñó que "),
         ],
         W([
           ["realize", "darse cuenta"],
@@ -1008,17 +1009,17 @@ const UPPER = [
           ["grew", "crecí"],
         ]),
         { bg: "bg-night", who: ["char-amara"], thing: "obj-star" },
-        L(
+        Pair(
           "Reflection answers “so what?”: why it still matters.",
           "La reflexión responde “¿y qué?”: por qué todavía importa.",
         ),
       ),
       pg(
-        L(
+        Pair(
           "End with an image or line that stays with the reader.",
           "Termina con una imagen o frase que se quede con el lector.",
         ),
-        [L("Even now, ", "Incluso ahora, "), L("Whenever I ", "Cada vez que ")],
+        [Pair("Even now, ", "Incluso ahora, "), Pair("Whenever I ", "Cada vez que ")],
         W([
           ["still", "todavía"],
           ["remind", "recordar"],
@@ -1031,24 +1032,24 @@ const UPPER = [
   },
   {
     id: "make-a-case",
-    title: L("Make a Case", "Presenta tu argumento"),
-    blurb: L(
+    title: Pair("Make a Case", "Presenta tu argumento"),
+    blurb: Pair(
       "Pick a change you want at school or in your community and convince your reader.",
       "Elige un cambio que quieres en tu escuela o comunidad y convence a tu lector.",
     ),
     cover: { bg: "bg-newsroom", who: ["char-reporter"], thing: "obj-microphone" },
     titles: [
-      L("Why We Need Longer Recess", "Por qué necesitamos más recreo"),
-      L("A Better Lunchroom", "Un mejor comedor"),
-      L("Change Starts Here", "El cambio empieza aquí"),
+      Pair("Why We Need Longer Recess", "Por qué necesitamos más recreo"),
+      Pair("A Better Lunchroom", "Un mejor comedor"),
+      Pair("Change Starts Here", "El cambio empieza aquí"),
     ],
     pages: [
       pg(
-        L(
+        Pair(
           "State your claim. What should change, and why does it matter?",
           "Di tu postura. ¿Qué debe cambiar y por qué importa?",
         ),
-        [L("Our school should ", "Nuestra escuela debería "), L("It is time to ", "Es hora de ")],
+        [Pair("Our school should ", "Nuestra escuela debería "), Pair("It is time to ", "Es hora de ")],
         W([
           ["should", "debería"],
           ["claim", "postura"],
@@ -1056,14 +1057,14 @@ const UPPER = [
           ["benefit", "beneficio"],
         ]),
         { bg: "bg-classroom", who: ["char-reporter"], thing: "obj-flag" },
-        L(
+        Pair(
           "Make the claim one clear, debatable sentence.",
           "Haz que la postura sea una oración clara y debatible.",
         ),
       ),
       pg(
-        L("Give your first reason with evidence.", "Da tu primera razón con evidencia."),
-        [L("First, ", "Primero, "), L("According to ", "Según ")],
+        Pair("Give your first reason with evidence.", "Da tu primera razón con evidencia."),
+        [Pair("First, ", "Primero, "), Pair("According to ", "Según ")],
         W([
           ["evidence", "evidencia"],
           ["research", "investigación"],
@@ -1071,14 +1072,14 @@ const UPPER = [
           ["shows", "muestra"],
         ]),
         { bg: "bg-lab", who: ["char-scientist"], thing: "obj-newspaper" },
-        L(
+        Pair(
           "Name your source, then explain what the evidence shows.",
           "Nombra tu fuente y explica lo que muestra la evidencia.",
         ),
       ),
       pg(
-        L("Give your second reason with evidence.", "Da tu segunda razón con evidencia."),
-        [L("In addition, ", "Además, "), L("Another reason is ", "Otra razón es que ")],
+        Pair("Give your second reason with evidence.", "Da tu segunda razón con evidencia."),
+        [Pair("In addition, ", "Además, "), Pair("Another reason is ", "Otra razón es que ")],
         W([
           ["furthermore", "además"],
           ["improve", "mejorar"],
@@ -1088,10 +1089,10 @@ const UPPER = [
         { bg: "bg-park", who: ["char-sam", "char-amara"], thing: "obj-clock" },
       ),
       pg(
-        L("What would someone who disagrees say?", "¿Qué diría alguien que no está de acuerdo?"),
+        Pair("What would someone who disagrees say?", "¿Qué diría alguien que no está de acuerdo?"),
         [
-          L("Some people argue that ", "Algunas personas dicen que "),
-          L("Others might say ", "Otros podrían decir que "),
+          Pair("Some people argue that ", "Algunas personas dicen que "),
+          Pair("Others might say ", "Otros podrían decir que "),
         ],
         W([
           ["however", "sin embargo"],
@@ -1100,17 +1101,17 @@ const UPPER = [
           ["although", "aunque"],
         ]),
         { bg: "bg-classroom", who: ["char-teacher"], thing: "fx-question-burst" },
-        L(
+        Pair(
           "Describe the other side fairly; it makes you more convincing.",
           "Describe el otro lado con justicia; te hace más convincente.",
         ),
       ),
       pg(
-        L(
+        Pair(
           "Answer them. Why is your claim still stronger?",
           "Respóndeles. ¿Por qué tu postura sigue siendo más fuerte?",
         ),
-        [L("However, ", "Sin embargo, "), L("While that is true, ", "Aunque eso es cierto, ")],
+        [Pair("However, ", "Sin embargo, "), Pair("While that is true, ", "Aunque eso es cierto, ")],
         W([
           ["outweigh", "superar"],
           ["solution", "solución"],
@@ -1120,11 +1121,11 @@ const UPPER = [
         { bg: "bg-newsroom", who: ["char-reporter"], thing: "obj-lightbulb" },
       ),
       pg(
-        L(
+        Pair(
           "Call your reader to act. What should they do now?",
           "Llama al lector a actuar. ¿Qué debe hacer ahora?",
         ),
-        [L("Together, we can ", "Juntos podemos "), L("Join me and ", "Únete a mí y ")],
+        [Pair("Together, we can ", "Juntos podemos "), Pair("Join me and ", "Únete a mí y ")],
         W([
           ["act", "actuar"],
           ["together", "juntos"],
@@ -1132,7 +1133,7 @@ const UPPER = [
           ["future", "futuro"],
         ]),
         { bg: "bg-city", who: ["char-reporter", "char-leo"], thing: "obj-flag" },
-        L(
+        Pair(
           "End strong: a clear request and a reason to care.",
           "Termina fuerte: una petición clara y una razón para que importe.",
         ),
@@ -1141,23 +1142,23 @@ const UPPER = [
   },
   {
     id: "investigation",
-    title: L("Investigation Report", "Informe de investigación"),
-    blurb: L(
+    title: Pair("Investigation Report", "Informe de investigación"),
+    blurb: Pair(
       "Ask a science question, explain what you did and what you found.",
       "Haz una pregunta científica y explica lo que hiciste y lo que encontraste.",
     ),
     cover: { bg: "bg-lab", who: ["char-scientist"], thing: "sci-microscope" },
     titles: [
-      L("What Makes Plants Grow?", "¿Qué hace crecer a las plantas?"),
-      L("The Magnet Question", "La pregunta del imán"),
-      L("Testing Our Water", "Probando nuestra agua"),
+      Pair("What Makes Plants Grow?", "¿Qué hace crecer a las plantas?"),
+      Pair("The Magnet Question", "La pregunta del imán"),
+      Pair("Testing Our Water", "Probando nuestra agua"),
     ],
     pages: [
       pg(
-        L("What question did you investigate, and why?", "¿Qué pregunta investigaste y por qué?"),
+        Pair("What question did you investigate, and why?", "¿Qué pregunta investigaste y por qué?"),
         [
-          L("Our question was: ", "Nuestra pregunta fue: "),
-          L("We wanted to find out ", "Queríamos averiguar "),
+          Pair("Our question was: ", "Nuestra pregunta fue: "),
+          Pair("We wanted to find out ", "Queríamos averiguar "),
         ],
         W([
           ["investigate", "investigar"],
@@ -1168,10 +1169,10 @@ const UPPER = [
         { bg: "bg-lab", who: ["char-scientist"], thing: "obj-question" },
       ),
       pg(
-        L("What did you already know? What did you predict?", "¿Qué sabías ya? ¿Qué predijiste?"),
+        Pair("What did you already know? What did you predict?", "¿Qué sabías ya? ¿Qué predijiste?"),
         [
-          L("We predicted that ___ because ", "Predijimos que ___ porque "),
-          L("Scientists know that ", "Los científicos saben que "),
+          Pair("We predicted that ___ because ", "Predijimos que ___ porque "),
+          Pair("Scientists know that ", "Los científicos saben que "),
         ],
         W([
           ["hypothesis", "hipótesis"],
@@ -1180,14 +1181,14 @@ const UPPER = [
           ["expected", "esperábamos"],
         ]),
         { bg: "bg-lab", who: ["char-scientist"], thing: "obj-lightbulb" },
-        L(
+        Pair(
           "A hypothesis says what you expect AND why.",
           "Una hipótesis dice lo que esperas Y por qué.",
         ),
       ),
       pg(
-        L("What did you do? Explain your procedure.", "¿Qué hicieron? Explica el procedimiento."),
-        [L("First, we ", "Primero, "), L("We measured ", "Medimos ")],
+        Pair("What did you do? Explain your procedure.", "¿Qué hicieron? Explica el procedimiento."),
+        [Pair("First, we ", "Primero, "), Pair("We measured ", "Medimos ")],
         W([
           ["measured", "medimos"],
           ["materials", "materiales"],
@@ -1195,16 +1196,16 @@ const UPPER = [
           ["controlled", "controlamos"],
         ]),
         { bg: "bg-lab", who: ["char-scientist", "char-sam"], thing: "sci-flask" },
-        L(
+        Pair(
           "Write it so another scientist could repeat it.",
           "Escríbelo para que otro científico pueda repetirlo.",
         ),
       ),
       pg(
-        L("What did you find? Give the data.", "¿Qué encontraron? Da los datos."),
+        Pair("What did you find? Give the data.", "¿Qué encontraron? Da los datos."),
         [
-          L("The results showed that ", "Los resultados mostraron que "),
-          L("After ___ days, ", "Después de ___ días, "),
+          Pair("The results showed that ", "Los resultados mostraron que "),
+          Pair("After ___ days, ", "Después de ___ días, "),
         ],
         W([
           ["results", "resultados"],
@@ -1213,16 +1214,16 @@ const UPPER = [
           ["data", "datos"],
         ]),
         { bg: "bg-lab", who: ["char-scientist"], thing: "sci-thermometer" },
-        L("Use numbers and units.", "Usa números y unidades."),
+        Pair("Use numbers and units.", "Usa números y unidades."),
       ),
       pg(
-        L(
+        Pair(
           "What does it mean? Was your prediction right?",
           "¿Qué significa? ¿Era correcta tu predicción?",
         ),
         [
-          L("This means that ", "Esto significa que "),
-          L("Our hypothesis was ___ because ", "Nuestra hipótesis fue ___ porque "),
+          Pair("This means that ", "Esto significa que "),
+          Pair("Our hypothesis was ___ because ", "Nuestra hipótesis fue ___ porque "),
         ],
         W([
           ["conclude", "concluir"],
@@ -1231,16 +1232,16 @@ const UPPER = [
           ["therefore", "por lo tanto"],
         ]),
         { bg: "bg-lab", who: ["char-scientist"], thing: "fx-idea" },
-        L(
+        Pair(
           "Connect the claim to the evidence with reasoning.",
           "Conecta la conclusión con la evidencia usando razonamiento.",
         ),
       ),
       pg(
-        L("What would you investigate next?", "¿Qué investigarías después?"),
+        Pair("What would you investigate next?", "¿Qué investigarías después?"),
         [
-          L("Next time, we would ", "La próxima vez, "),
-          L("A new question we have is ", "Una nueva pregunta que tenemos es "),
+          Pair("Next time, we would ", "La próxima vez, "),
+          Pair("A new question we have is ", "Una nueva pregunta que tenemos es "),
         ],
         W([
           ["improve", "mejorar"],
@@ -1258,14 +1259,14 @@ const UPPER = [
 const OWN = {
   little: {
     id: "own",
-    title: L("My Own Idea", "Mi propia idea"),
-    blurb: L("Make a book about anything you want.", "Haz un libro sobre lo que quieras."),
+    title: Pair("My Own Idea", "Mi propia idea"),
+    blurb: Pair("Make a book about anything you want.", "Haz un libro sobre lo que quieras."),
     cover: { bg: "bg-park", who: ["char-sam"], thing: "obj-pencil" },
-    titles: [L("My Book", "Mi libro")],
+    titles: [Pair("My Book", "Mi libro")],
     pages: [
       pg(
-        L("What is your book about?", "¿De qué trata tu libro?"),
-        [L("This book is about ", "Este libro trata de ")],
+        Pair("What is your book about?", "¿De qué trata tu libro?"),
+        [Pair("This book is about ", "Este libro trata de ")],
         W([
           ["my", "mi"],
           ["the", "el"],
@@ -1274,8 +1275,8 @@ const OWN = {
         { bg: "bg-park", who: ["char-sam"], thing: "" },
       ),
       pg(
-        L("What happens first?", "¿Qué pasa primero?"),
-        [L("First, ", "Primero, ")],
+        Pair("What happens first?", "¿Qué pasa primero?"),
+        [Pair("First, ", "Primero, ")],
         W([
           ["go", "va"],
           ["see", "ve"],
@@ -1284,8 +1285,8 @@ const OWN = {
         { bg: "bg-park", who: ["char-sam"], thing: "" },
       ),
       pg(
-        L("What happens next?", "¿Qué pasa después?"),
-        [L("Next, ", "Después, ")],
+        Pair("What happens next?", "¿Qué pasa después?"),
+        [Pair("Next, ", "Después, ")],
         W([
           ["then", "luego"],
           ["big", "grande"],
@@ -1294,8 +1295,8 @@ const OWN = {
         { bg: "bg-city", who: ["char-sam"], thing: "" },
       ),
       pg(
-        L("How does it end?", "¿Cómo termina?"),
-        [L("Last, ", "Al final, ")],
+        Pair("How does it end?", "¿Cómo termina?"),
+        [Pair("Last, ", "Al final, ")],
         W([
           ["happy", "feliz"],
           ["home", "casa"],
@@ -1307,53 +1308,53 @@ const OWN = {
   },
   middle: {
     id: "own",
-    title: L("My Own Idea", "Mi propia idea"),
-    blurb: L(
+    title: Pair("My Own Idea", "Mi propia idea"),
+    blurb: Pair(
       "Any story or topic you want, with a beginning, middle and end.",
       "Cualquier cuento o tema, con principio, medio y final.",
     ),
     cover: { bg: "bg-city", who: ["char-leo"], thing: "obj-pencil" },
-    titles: [L("My Book", "Mi libro")],
+    titles: [Pair("My Book", "Mi libro")],
     pages: [
       pg(
-        L(
+        Pair(
           "Introduce your topic or your main character.",
           "Presenta tu tema o tu personaje principal.",
         ),
         [
-          L("This is the story of ", "Esta es la historia de "),
-          L("Have you ever ", "¿Alguna vez "),
+          Pair("This is the story of ", "Esta es la historia de "),
+          Pair("Have you ever ", "¿Alguna vez "),
         ],
         [],
         { bg: "bg-city", who: ["char-leo"], thing: "" },
       ),
       pg(
-        L(
+        Pair(
           "Tell what happens first, or your first big idea.",
           "Cuenta lo que pasa primero, o tu primera idea importante.",
         ),
-        [L("First, ", "Primero, ")],
+        [Pair("First, ", "Primero, ")],
         [],
         { bg: "bg-park", who: ["char-leo"], thing: "" },
       ),
       pg(
-        L("Add the most important part.", "Agrega la parte más importante."),
-        [L("Then, ", "Luego, "), L("The most important part is ", "La parte más importante es ")],
+        Pair("Add the most important part.", "Agrega la parte más importante."),
+        [Pair("Then, ", "Luego, "), Pair("The most important part is ", "La parte más importante es ")],
         [],
         { bg: "bg-park", who: ["char-leo"], thing: "" },
       ),
       pg(
-        L("Add more details or what happens next.", "Agrega más detalles o lo que pasa después."),
-        [L("After that, ", "Después de eso, ")],
+        Pair("Add more details or what happens next.", "Agrega más detalles o lo que pasa después."),
+        [Pair("After that, ", "Después de eso, ")],
         [],
         { bg: "bg-market", who: ["char-leo"], thing: "" },
       ),
       pg(
-        L(
+        Pair(
           "Wrap it up. How does it end, or what should the reader remember?",
           "Termina. ¿Cómo acaba, o qué debe recordar el lector?",
         ),
-        [L("In the end, ", "Al final, ")],
+        [Pair("In the end, ", "Al final, ")],
         [],
         { bg: "bg-home", who: ["char-leo"], thing: "obj-star" },
       ),
@@ -1361,62 +1362,62 @@ const OWN = {
   },
   upper: {
     id: "own",
-    title: L("My Own Idea", "Mi propia idea"),
-    blurb: L(
+    title: Pair("My Own Idea", "Mi propia idea"),
+    blurb: Pair(
       "Your topic, your genre. Six pages with a clear opening, development and ending.",
       "Tu tema, tu género. Seis páginas con un inicio claro, desarrollo y final.",
     ),
     cover: { bg: "bg-city", who: ["char-kai"], thing: "obj-pencil" },
-    titles: [L("My Book", "Mi libro")],
+    titles: [Pair("My Book", "Mi libro")],
     pages: [
       pg(
-        L(
+        Pair(
           "Open with a hook and introduce your focus.",
           "Empieza con un gancho y presenta tu enfoque.",
         ),
-        [L("Imagine ", "Imagina "), L("It started when ", "Empezó cuando ")],
+        [Pair("Imagine ", "Imagina "), Pair("It started when ", "Empezó cuando ")],
         [],
         { bg: "bg-city", who: ["char-kai"], thing: "" },
       ),
       pg(
-        L("Build the context the reader needs.", "Construye el contexto que el lector necesita."),
-        [L("To understand this, ", "Para entender esto, ")],
+        Pair("Build the context the reader needs.", "Construye el contexto que el lector necesita."),
+        [Pair("To understand this, ", "Para entender esto, ")],
         [],
         { bg: "bg-city", who: ["char-kai"], thing: "" },
       ),
       pg(
-        L(
+        Pair(
           "Develop your first main point or event.",
           "Desarrolla tu primer punto o suceso principal.",
         ),
-        [L("First, ", "Primero, ")],
+        [Pair("First, ", "Primero, ")],
         [],
         { bg: "bg-park", who: ["char-kai"], thing: "" },
       ),
       pg(
-        L(
+        Pair(
           "Develop the next point or turning point.",
           "Desarrolla el siguiente punto o momento decisivo.",
         ),
-        [L("However, ", "Sin embargo, "), L("Then, ", "Luego, ")],
+        [Pair("However, ", "Sin embargo, "), Pair("Then, ", "Luego, ")],
         [],
         { bg: "bg-forest", who: ["char-kai"], thing: "" },
       ),
       pg(
-        L(
+        Pair(
           "Bring it to a high point or strongest idea.",
           "Llega al punto más alto o a la idea más fuerte.",
         ),
-        [L("Most importantly, ", "Lo más importante es que ")],
+        [Pair("Most importantly, ", "Lo más importante es que ")],
         [],
         { bg: "bg-night", who: ["char-kai"], thing: "" },
       ),
       pg(
-        L(
+        Pair(
           "Close: resolve, reflect or call to action.",
           "Cierra: resuelve, reflexiona o llama a la acción.",
         ),
-        [L("In the end, ", "Al final, "), L("Looking back, ", "Mirando atrás, ")],
+        [Pair("In the end, ", "Al final, "), Pair("Looking back, ", "Mirando atrás, ")],
         [],
         { bg: "bg-home", who: ["char-kai"], thing: "obj-star" },
       ),
@@ -1507,39 +1508,39 @@ export const PICKER = Object.freeze({
 /** A page the student adds beyond the idea's plan: the student decides what happens. */
 export const EXTRA_PAGE = Object.freeze({
   little: pg(
-    L("You decide! What happens on this page?", "¡Tú decides! ¿Qué pasa en esta página?"),
-    [L("Then ", "Luego "), L("Look! ", "¡Mira! ")],
+    Pair("You decide! What happens on this page?", "¡Tú decides! ¿Qué pasa en esta página?"),
+    [Pair("Then ", "Luego "), Pair("Look! ", "¡Mira! ")],
     W([["happy", "feliz"], ["big", "grande"], ["fun", "divertido"], ["friend", "amigo"]]),
     { bg: "bg-park", who: [], thing: "" },
   ),
   middle: pg(
-    L("Your page, your idea. What happens next?", "Tu página, tu idea. ¿Qué pasa después?"),
-    [L("Next, ", "Después, "), L("Suddenly, ", "De repente, "), L("Meanwhile, ", "Mientras tanto, ")],
+    Pair("Your page, your idea. What happens next?", "Tu página, tu idea. ¿Qué pasa después?"),
+    [Pair("Next, ", "Después, "), Pair("Suddenly, ", "De repente, "), Pair("Meanwhile, ", "Mientras tanto, ")],
     W([["surprise", "sorpresa"], ["decided", "decidió"], ["because", "porque"], ["finally", "por fin"]]),
     { bg: "bg-city", who: [], thing: "" },
-    L("Every page should move the book forward. What is new on this one?", "Cada página debe hacer avanzar el libro. ¿Qué hay de nuevo en esta?"),
+    Pair("Every page should move the book forward. What is new on this one?", "Cada página debe hacer avanzar el libro. ¿Qué hay de nuevo en esta?"),
   ),
   upper: pg(
-    L("Add a page only you would think of. What does it add to your book?", "Agrega una página que solo a ti se te ocurriría. ¿Qué le aporta a tu libro?"),
-    [L("Meanwhile, ", "Mientras tanto, "), L("What no one expected was ", "Lo que nadie esperaba era "), L("In other words, ", "En otras palabras, ")],
+    Pair("Add a page only you would think of. What does it add to your book?", "Agrega una página que solo a ti se te ocurriría. ¿Qué le aporta a tu libro?"),
+    [Pair("Meanwhile, ", "Mientras tanto, "), Pair("What no one expected was ", "Lo que nadie esperaba era "), Pair("In other words, ", "En otras palabras, ")],
     W([["however", "sin embargo"], ["consequently", "en consecuencia"], ["reveals", "revela"], ["significant", "importante"]]),
     { bg: "bg-city", who: [], thing: "" },
-    L("Ask yourself: would the book be weaker without this page?", "Pregúntate: ¿sería más débil el libro sin esta página?"),
+    Pair("Ask yourself: would the book be weaker without this page?", "Pregúntate: ¿sería más débil el libro sin esta página?"),
   ),
 });
 
 /** The author's own pages: who the book is for, and who wrote it. */
 export const AUTHOR = Object.freeze({
   dedications: [
-    L("For my family", "Para mi familia"),
-    L("For my mom", "Para mi mamá"),
-    L("For my teacher", "Para mi maestra"),
-    L("For my best friend", "Para mi mejor amigo"),
-    L("For everyone who is learning English", "Para todos los que aprenden inglés"),
+    Pair("For my family", "Para mi familia"),
+    Pair("For my mom", "Para mi mamá"),
+    Pair("For my teacher", "Para mi maestra"),
+    Pair("For my best friend", "Para mi mejor amigo"),
+    Pair("For everyone who is learning English", "Para todos los que aprenden inglés"),
   ],
   about: {
-    little: [L("My name is ", "Me llamo "), L("I like ", "Me gusta "), L("I am ", "Tengo ")],
-    middle: [L("I am in grade ", "Estoy en el grado "), L("When I am not writing, I like to ", "Cuando no escribo, me gusta "), L("I wrote this book because ", "Escribí este libro porque ")],
-    upper: [L("I wrote this book because ", "Escribí este libro porque "), L("Something people don't know about me is ", "Algo que la gente no sabe de mí es "), L("Next, I want to write about ", "Después quiero escribir sobre ")],
+    little: [Pair("My name is ", "Me llamo "), Pair("I like ", "Me gusta "), Pair("I am ", "Tengo ")],
+    middle: [Pair("I am in grade ", "Estoy en el grado "), Pair("When I am not writing, I like to ", "Cuando no escribo, me gusta "), Pair("I wrote this book because ", "Escribí este libro porque ")],
+    upper: [Pair("I wrote this book because ", "Escribí este libro porque "), Pair("Something people don't know about me is ", "Algo que la gente no sabe de mí es "), Pair("Next, I want to write about ", "Después quiero escribir sobre ")],
   },
 });
