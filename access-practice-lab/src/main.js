@@ -26,6 +26,7 @@ import { LANG_MODES, i18nFor } from "./i18n.js";
 import { setItemsI18n } from "./items.js";
 import { setStudioI18n as setStudioUiI18n } from "./studio-ui.js";
 import { mountShell } from "./shell.js";
+import { currentTop } from "./nav.js";
 import { mountGloss } from "./glossary.js";
 import { registerSaveResume } from "./sync.js";
 import { readMathLanguageBridge } from "../../shared/math-language-bridge/v2.js";
@@ -258,7 +259,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     const mathBridge = readMathLanguageBridge(search);
     return mathBridge ? { ...r, view: "language-studios", mathBridge } : r;
   }
-  if (a === "reading" || a === "reading-room")
+  if (a === "reading-room" || (a === "reading" && b && !/^[ABC]$/i.test(b)))
     return { ...r, view: "reading-room", id: b || "" };
   if (a === "test") return { ...r, view: "test", testId: b || "" };
   // WIDA Practice Tests: /wida-tests?cluster=, /wida-test/<cluster>/<domain|report|booklet|kinder> (src/wida/).
@@ -383,15 +384,16 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   // A shared practice set and its completion code (/set?v=1&ids=…, /set/done?…): src/views/set.js.
   if (a === "set") return { ...r, view: "set", id: b || "" };
   if (a === "session-done") return { ...r, view: "session-done", sessionId: b || q.get("sid") || "" };
-  if (!DOMAINS.includes(a)) return { ...r, notFound: true };
-  if (a === "Model-Test") {
+  const domain = DOMAINS.find((dom) => dom.toLowerCase() === a.toLowerCase());
+  if (!domain) return { ...r, notFound: true };
+  if (domain === "Model-Test") {
     const level = b && c ? `${b}-${c}` : "";
     return d
-      ? { ...r, view: "activity", domain: a, level, id: d }
-      : { ...r, view: "room", domain: a, level };
+      ? { ...r, view: "activity", domain, level, id: d }
+      : { ...r, view: "room", domain, level };
   }
-  if (c) return { ...r, view: "activity", domain: a, level: b, id: c };
-  return { ...r, view: "room", domain: a, level: b || "" };
+  if (c) return { ...r, view: "activity", domain, level: b, id: c };
+  return { ...r, view: "room", domain, level: b || "" };
 }
 
 // Pages under the lab that are real files, not app routes: a click on a link to one is a normal navigation.
@@ -534,6 +536,14 @@ function focusKey(el) {
 async function render({ keepFocus = false, scroll = false, restoreY = null, inPlace = false } = {}) {
   const token = ++app.rendering;
   const route = parseRoute();
+  // Normalize case-insensitive domain paths (/listening -> /Listening, etc.) in the address bar.
+  if (route.domain) {
+    const segs = location.pathname.replace(new RegExp(`^${BASE}/?`), "").split("/").filter(Boolean);
+    if (segs[0] && segs[0] !== route.domain && segs[0].toLowerCase() === route.domain.toLowerCase()) {
+      segs[0] = route.domain;
+      history.replaceState(history.state, "", `${BASE}/${segs.join("/")}${location.search}${location.hash}`);
+    }
+  }
   // The old Practice Together walkthrough is retired: every family entry point opens the one Family Tour.
   if (route.view === "practice-together" && familyTourHost()) {
     location.replace(`${BASE}/family-tour/?grades=${normalizeBand(route.grades) || app.band}`);
@@ -652,6 +662,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   document.body.dataset.labBand = app.band;
   document.body.dataset.labRegister = registerFor(route.view);
   mountShell(ctx);
+  refinePlatformBar(route);
   mountReturnBar(ctx);
   mountCreateEntry(route);
   mountPageDownload(root, route);
@@ -709,6 +720,47 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     // sit above its heading); otherwise the heading.
     if (!framed || document.hasFocus())
       (root.querySelector("[data-focus-first]") || root.querySelector("h1"))?.focus({ preventScroll: true });
+  }
+}
+
+// Keep the workspace role/L1 bar aligned with the active audience in the header and compact on phones.
+let roleManuallyPicked = false;
+function refinePlatformBar(route) {
+  const bar = document.getElementById("tlpControlBar");
+  if (!bar) return;
+  if (!bar.dataset.roleClickBound) {
+    bar.dataset.roleClickBound = "1";
+    bar.addEventListener("click", (e) => {
+      if (e.target.closest?.("[data-tlp-role-btn]")) roleManuallyPicked = true;
+    }, true);
+  }
+  // Prevent contradictory active state: Row 1 shows Students active while Row 2 highlights Teacher.
+  const top = currentTop(route);
+  if (!roleManuallyPicked && top === "students" && registerFor(route?.view) === "student") {
+    const teacherBtn = bar.querySelector('[data-tlp-role-btn="teacher"]');
+    const studentBtn = bar.querySelector('[data-tlp-role-btn="student"]');
+    if (teacherBtn?.getAttribute("aria-pressed") === "true" && studentBtn) {
+      bar.querySelectorAll("[data-tlp-role-btn]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn === studentBtn ? "true" : "false");
+      });
+      document.documentElement.dataset.tlpRole = "student";
+    }
+  }
+  // Mobile collapsible toggle so phones don't stack extra rows above <h1>.
+  if (!bar.querySelector(".tlp-bar-toggle")) {
+    const activeRole = bar.querySelector('[data-tlp-role-btn][aria-pressed="true"]')?.textContent?.trim() || "Student";
+    const l1Select = bar.querySelector("#tlpGlobalL1");
+    const activeL1 = l1Select?.selectedOptions?.[0]?.textContent?.trim() || "ES";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "tlp-bar-toggle";
+    toggle.setAttribute("aria-expanded", bar.classList.contains("is-expanded") ? "true" : "false");
+    toggle.textContent = `${activeRole} · L1: ${activeL1}`;
+    toggle.addEventListener("click", () => {
+      const open = bar.classList.toggle("is-expanded");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    bar.prepend(toggle);
   }
 }
 

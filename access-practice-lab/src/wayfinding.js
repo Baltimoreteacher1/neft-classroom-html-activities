@@ -11,6 +11,7 @@ import { BASE, html, icon, raw } from "./util.js";
 const HIDDEN_VIEWS = new Set([
   "home",
   "learning-path",
+  "students",
   "session-done",
   "early",
   "test",

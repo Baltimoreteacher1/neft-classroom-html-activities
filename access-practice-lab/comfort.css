@@ -618,3 +618,9 @@ kbd {
 .cm-close {
   box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
 }
+
+/* Suppress the duplicate floating Aa button whenever the lab header's A+ reading-comfort button is present. */
+html:has(.lab-comfort-btn) .a11y-fab,
+body:has(.lab-comfort-btn) .a11y-fab {
+  display: none !important;
+}

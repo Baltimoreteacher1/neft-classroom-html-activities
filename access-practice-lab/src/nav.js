@@ -90,13 +90,43 @@ export function formerTopLinks(band, T) {
       ];
   return [
     { id: "access-prep", icon: "tests", label: T("Access Prep", "Preparación ACCESS"), href: `${BASE}/access-prep${q}`, featured: true },
-    ...(!isEarlyBand(band) ? [{ id: "ready-plan", icon: "road", label: T("My readiness plan", "Mi plan de preparación"), href: `${BASE}/ready-plan${q}` }] : []),
     ...learner,
-    ...(!isEarlyBand(band) ? [{ id: "audio-practice", icon: "listening", label: T("Audio practice", "Práctica con audio"), href: `${BASE}/audio-practice/${q}` }] : []),
     { id: "book-studio", icon: "writing", label: T("Create a Book", "Crear un libro"), href: `${BASE}/book-studio${q}` },
     { id: "bcpss", icon: "classroom", label: T("BCPSS Teachers", "Docentes de BCPSS"), href: "/bcpss-teachers" },
     { id: "site-guide", icon: "help", label: T("Site Guide", "Guía del sitio"), href: `${BASE}/site-guide${q}` },
-    { id: "teacher-start", icon: "teacher", label: T("Teacher start page and tour", "Inicio y recorrido para docentes"), href: `${BASE}/start${q}` },
+  ];
+}
+
+function primaryMenuGroups(band, T) {
+  const q = `?grades=${band}`;
+  const link = (name, label, path) => ({
+    icon: name,
+    label,
+    href: path.startsWith("/") && !path.startsWith(BASE) ? path : path.includes("grades=") ? `${BASE}/${path}` : `${BASE}/${path}${path.includes("?") ? `&grades=${band}` : q}`,
+  });
+  if (isEarlyBand(band)) return menuGroups(band, T);
+  return [
+    {
+      title: T("Practice by skill", "Práctica por destreza"),
+      items: [
+        link("listening", T("Listening", "Escuchar"), "Listening"),
+        link("reading", T("Reading", "Leer"), "Reading"),
+        link("speaking", T("Speaking", "Hablar"), "Speaking"),
+        link("writing", T("Writing", "Escribir"), "Writing"),
+        link("library", T("Vocabulary", "Vocabulario"), "wordlab"),
+      ],
+      all: link("grid", T("See all", "Ver todo"), "explore/practice"),
+    },
+    {
+      title: T("Journeys & support", "Recorridos y apoyo"),
+      items: [
+        link("road", T("My Journey Map", "Mi mapa de recorrido"), "journey/map"),
+        link("road", T("My readiness plan", "Mi plan de preparación"), "ready-plan"),
+        link("listening", T("Audio practice", "Práctica con audio"), "audio-practice/"),
+        link("families", T("Family Corner", "Rincón de la familia"), "family"),
+        link("teacher", T("Journey teacher guide", "Guía docente del recorrido"), "journey/guide"),
+      ],
+    },
   ];
 }
 
@@ -165,6 +195,14 @@ export function navHTML(ctx, I) {
       >${icon(l.icon)}<span>${l.label}</span></a
     >`;
   const focused = view === "test" || view === "assess";
+  const q = band ? `?grades=${band}` : "";
+  const early = isEarlyBand(band);
+  const renderGroup = (g) =>
+    html`<div class="menu-group">
+      <h2>${g.title}</h2>
+      ${g.items.map((i) => html`<a href="${i.href}">${icon(i.icon)}${i.label}</a>`)}
+      ${g.all ? html`<a class="menu-all" href="${g.all.href}">${g.all.label} →</a>` : ""}
+    </div>`;
   return html`${primaryLinks(band, T).map(topLink)}
     ${focused ? html`<span class="mode-flag">${icon("tests")}<span>${T("Focused practice mode", "Modo de práctica enfocada")}</span></span>` : ""}
     ${focused ? "" : gradeSelectHTML(ctx, I)}
@@ -176,14 +214,7 @@ export function navHTML(ctx, I) {
           <h2>${T("Go to", "Ir a")}</h2>
           ${formerTopLinks(band, T).map((l) => html`<a ${l.featured ? raw('class="menu-featured"') : ""} data-menu-link="${l.id}" href="${l.href}">${icon(l.icon)}${l.label}</a>`)}
         </div>
-        ${menuGroups(band, T).map(
-          (g) =>
-            html`<div class="menu-group">
-              <h2>${g.title}</h2>
-              ${g.items.map((i) => html`<a href="${i.href}">${icon(i.icon)}${i.label}</a>`)}
-              ${g.all ? html`<a class="menu-all" href="${g.all.href}">${g.all.label} →</a>` : ""}
-            </div>`,
-        )}
+        ${primaryMenuGroups(band, T).map(renderGroup)}
         <div class="menu-group">
           <h2>${T("This device", "Este dispositivo")}</h2>
           <button type="button" class="menu-item" data-lab-save>
@@ -207,6 +238,17 @@ export function navHTML(ctx, I) {
             </button></span
           >
         </div>
+        <div class="menu-explore-row">
+          <a class="menu-all menu-explore-all" href="${BASE}/explore${q}"
+            >${icon("grid")}<span>${T("Everything on the site", "Todo el sitio")}</span><span aria-hidden="true"> →</span></a
+          >
+        </div>
+        ${early
+          ? ""
+          : html`<details class="menu-more-all">
+              <summary>${T("More destinations", "Más destinos")}</summary>
+              <div class="menu-more-grid">${menuGroups(band, T).map(renderGroup)}</div>
+            </details>`}
         <p class="fine menu-note" data-save-unavailable hidden>
           ${T("Site saving is unavailable. Use Passport to export your lab work.", "El guardado del sitio no está disponible. Usa Pasaporte para exportar tu trabajo.")}
         </p>

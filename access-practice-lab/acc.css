@@ -723,3 +723,278 @@ label:has(> input[type="radio"]) {
 :root[data-no-es-voice] [data-say-es] {
   display: none;
 }
+
+/* ── shell & chrome declutter (2026-12-10) ──────────────────────────────────────────────────────────
+   Keeps the header on one line at 1280px, trims the More drawer to 4 scannable groups, centers
+   Grade and L1 controls, slims stacked inner-page bars, and suppresses the duplicate floating Aa FAB. */
+
+/* Suppress duplicate bottom-left floating Aa button whenever the lab header A+ comfort button is mounted. */
+html:has(.lab-comfort-btn) .a11y-fab,
+body:has(.lab-comfort-btn) .a11y-fab {
+  display: none !important;
+}
+
+/* Single-line desktop header at >= 1280px (no lonely More button wrapping onto row 2). */
+@media (min-width: 1280px) {
+  html body .lab-top {
+    flex-wrap: nowrap;
+    gap: 0 0.2rem;
+    min-height: 3.75rem;
+    padding-inline: clamp(0.85rem, 1.8vw, 1.75rem);
+  }
+  html body .lab-top .lab-tools > .lang-switch .lang-btn {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding-inline: 0.45rem;
+  }
+  html body .lab-top .lab-tools > .lab-utilities > summary {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.65rem;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  html body .lab-top .lab-tools > .top-link.top-aud {
+    padding-inline: 0.42rem !important;
+    font-size: 0.875rem !important;
+  }
+  html body .lab-top .lab-tools > .grade-select {
+    margin-inline-start: 0.25rem !important;
+  }
+}
+
+/* Vertical alignment of Grade and L1 dropdown labels and controls. */
+html body .lab-top .lab-tools > .grade-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.2rem 0 0.65rem;
+}
+html body .lab-top .lab-tools > .grade-select .grade-select-label {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+html body .lab-top .lab-tools > .grade-select select {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.1rem;
+  height: 2.1rem;
+  padding: 0 1.45rem 0 0.35rem;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+html body #tlpControlBar .tlp-control-right label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+html body #tlpControlBar .tlp-control-right label > span {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+html body #tlpControlBar #tlpGlobalL1 {
+  min-height: 2rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  line-height: 1.2;
+}
+@media (pointer: coarse), (max-width: 1099px) {
+  html body .lab-top .lab-tools > .grade-select select {
+    min-height: 2.4rem;
+    height: 2.4rem;
+  }
+  html body #tlpControlBar #tlpGlobalL1 {
+    min-height: 2.4rem;
+    height: 2.4rem;
+  }
+}
+
+/* 4-group More drawer with "Everything on the site ->" and collapsed secondary destinations. */
+html body .lab-utilities-body {
+  width: min(40rem, 92vw);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  padding: var(--s-4);
+}
+html body .lab-utilities-body .menu-group a,
+html body .lab-utilities-body .menu-group button.menu-item {
+  min-height: 2.35rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9rem;
+}
+html body .lab-utilities-body .menu-explore-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+html body .lab-utilities-body .menu-explore-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  color: var(--brand-deep);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+html body .lab-utilities-body .menu-explore-all:hover {
+  background: var(--surface-2);
+  text-decoration: underline;
+}
+html body .lab-utilities-body .menu-more-all {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+html body .lab-utilities-body .menu-more-all > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+html body .lab-utilities-body .menu-more-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: var(--s-3) var(--s-4);
+  padding-top: 0.65rem;
+}
+
+/* Slim contextual bars on inner pages (desktop & tablet). */
+html body:not([data-lab-chrome]) #tlpControlBar {
+  padding: 0.25rem clamp(1rem, 2.4vw, 2rem);
+  gap: 0.35rem 0.75rem;
+  min-height: 2.25rem;
+}
+html body:not([data-lab-chrome]) #tlpControlBar .tlp-role-pill {
+  padding: 0.3rem 0.65rem;
+  min-height: 1.85rem;
+}
+html body #tlpControlBar .tlp-bar-toggle {
+  display: none;
+}
+html body:not([data-lab-chrome]) #labSectionBar .sb-inner {
+  padding-block: 0.2rem;
+  gap: 0.5rem;
+}
+html body:not([data-lab-chrome]) #labSectionBar .sb-section,
+html body:not([data-lab-chrome]) #labSectionBar .sb-links a,
+html body:not([data-lab-chrome]) #labSectionBar .sb-all {
+  min-height: 2.25rem;
+  padding-inline: 0.65rem;
+  font-size: 0.875rem;
+}
+@media (max-width: 960px) {
+  html body:not([data-lab-chrome]) #labSectionBar .sb-inner {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+  html body:not([data-lab-chrome]) #labSectionBar .sb-links {
+    order: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  html body:not([data-lab-chrome]) #labSectionBar .sb-links::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Compact mobile chrome (<= 640px): keep total chrome above <h1> <= 120-160px on 390x844. */
+@media (max-width: 640px) {
+  html body .lab-top {
+    gap: 0.25rem 0.25rem;
+    padding: 0.3rem 0.75rem 0.35rem;
+  }
+  html body .lab-top .lab-brand {
+    min-height: 2.4rem;
+  }
+  html body .lab-top .lab-logo {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+  html body .lab-top .lab-tools > :is(.lab-search-btn, .lab-read-btn, .lab-comfort-btn),
+  html body .lab-top .lab-tools > .lab-utilities > summary {
+    min-height: 2.4rem;
+    min-width: 2.4rem !important;
+  }
+  html body .lab-top .lab-tools > .top-link.top-aud {
+    min-height: 2.1rem;
+    padding: 0.2rem 0.25rem !important;
+    font-size: 0.78rem !important;
+  }
+  html body .lab-top .lab-tools > .grade-select {
+    min-height: 2.15rem;
+  }
+  html body .lab-top .lab-tools > .grade-select select {
+    min-height: 2rem;
+    height: 2rem;
+    font-size: 0.82rem;
+  }
+  html body .lab-top .lab-tools > .lang-switch .lang-btn {
+    min-height: 2.15rem;
+    min-width: 2.15rem;
+    padding-inline: 0.35rem;
+    font-size: 0.78rem;
+  }
+  html body .lab-utilities-body {
+    grid-template-columns: 1fr;
+  }
+  /* Collapse Workspace Role + L1 bar into a single slim toggle on phones until expanded. */
+  html body:not([data-lab-chrome]) #tlpControlBar {
+    padding: 0.15rem 0.75rem;
+    min-height: 0;
+  }
+  html body:not([data-lab-chrome]) #tlpControlBar .tlp-bar-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 1.85rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--tlp-border);
+    border-radius: var(--radius-sm);
+    background: var(--tlp-surface);
+    color: var(--tlp-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  html body:not([data-lab-chrome]) #tlpControlBar:not(.is-expanded) .tlp-role-pills,
+  html body:not([data-lab-chrome]) #tlpControlBar:not(.is-expanded) .tlp-control-right {
+    display: none;
+  }
+  html body:not([data-lab-chrome]) #tlpControlBar.is-expanded {
+    padding-block: 0.35rem;
+  }
+  /* Keep Section Sub-Nav as one ultra-slim scrolling row on phones. */
+  html body:not([data-lab-chrome]) #labSectionBar .sb-where {
+    display: none;
+  }
+  html body:not([data-lab-chrome]) #labSectionBar .sb-inner {
+    padding: 0.15rem 0.75rem;
+  }
+  html body:not([data-lab-chrome]) #labSectionBar .sb-links a,
+  html body:not([data-lab-chrome]) #labSectionBar .sb-all {
+    min-height: 2rem;
+    padding-inline: 0.55rem;
+    font-size: 0.8rem;
+  }
+  html body .crumbs {
+    padding-block: 0.15rem;
+    font-size: 0.82rem;
+  }
+}
