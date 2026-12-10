@@ -2216,3 +2216,134 @@
     border-bottom-color: LinkText;
   }
 }
+
+/* ── Zoom viewer: magnifier on each gallery painting, full-screen pan/zoom dialog (views/art-museum-zoom.js) ── */
+.am-zoom-btn {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 2px solid #fff7e0;
+  border-radius: 999px;
+  background: rgba(29, 34, 51, 0.88);
+  color: #fff7e0;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: zoom-in;
+}
+.am-zoom-btn:hover {
+  background: #2b3350;
+}
+.am-zoom-btn:focus-visible {
+  outline: 3px solid var(--am-teal);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .am-zoom-btn-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+.am-zoom {
+  width: min(80rem, 100vw - 1rem);
+}
+.am-zoom-view {
+  position: relative;
+  width: min(100%, calc((100dvh - 15rem) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 6px solid var(--am-frame, #8a6a3a);
+  border-radius: 4px;
+  background: #fff;
+  touch-action: none;
+  cursor: zoom-in;
+  line-height: 0;
+}
+.am-zoom-view.is-zoomed {
+  cursor: grab;
+}
+.am-zoom-view.is-zoomed:active {
+  cursor: grabbing;
+}
+.am-zoom-view:focus-visible {
+  outline: 3px solid var(--am-teal);
+  outline-offset: 3px;
+}
+.am-zoom-stage {
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.am-zoom-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.am-zoom-how {
+  margin: 0;
+  color: #d9cfb6;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.am-zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.am-zoom-ctl {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #3a4260;
+  border-radius: 50%;
+  background: #161b2a;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.am-zoom-ctl:focus-visible {
+  outline: 3px solid var(--am-teal);
+  outline-offset: 2px;
+}
+.am-zoom-range {
+  width: min(16rem, 50vw);
+  min-height: 44px;
+  accent-color: #ffd36b;
+}
+.am-zoom-level {
+  min-width: 3.5rem;
+  color: #fff7e0;
+  font-weight: 800;
+  text-align: center;
+}
+.am-zoom-fit {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid #3a4260;
+  border-radius: 999px;
+  background: #161b2a;
+  color: #fff7e0;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.am-zoom-fit:focus-visible {
+  outline: 3px solid var(--am-teal);
+  outline-offset: 2px;
+}

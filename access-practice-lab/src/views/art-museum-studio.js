@@ -25,6 +25,7 @@ import { i18nFor } from "../i18n.js";
 import { startProgressRive } from "../progress-rive.js";
 import { drawButtonHTML, openDraw } from "./art-museum-draw.js";
 import { interviewButtonHTML, openInterview } from "./art-museum-interview.js";
+import { openZoom } from "./art-museum-zoom.js";
 import { closeDialogs, markDomain } from "./art-museum-kit.js";
 import { closeTerm, linkTerms, wireTerms } from "./art-museum-terms.js";
 import { html, raw, toHtml } from "../util.js";
@@ -264,6 +265,8 @@ export function mountStudio(host, ctx, band, room, h) {
       const btn = event.target.closest(`[${attr}]`);
       return btn ? room.artworks.find((a) => a.id === btn.getAttribute(attr)) : null;
     };
+    const zoom = pick("data-am-zoom");
+    if (zoom) return openZoom(I, zoom);
     const explore = pick("data-am-explore");
     if (explore) return openTour(I, band, room, explore, h, ctx, lang);
     const ask = pick("data-am-interview");

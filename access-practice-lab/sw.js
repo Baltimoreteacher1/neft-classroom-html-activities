@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "9571b6aed87d";
+const BUILD_HASH = "3a253c54147d";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -1622,9 +1622,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/art-museum-kit.js?v=47ff6",
   "/access-practice-lab/src/views/art-museum-lab.js?v=4da0a",
   "/access-practice-lab/src/views/art-museum-play.js?v=b3023",
-  "/access-practice-lab/src/views/art-museum-studio.js?v=d39ac",
+  "/access-practice-lab/src/views/art-museum-studio.js?v=22bd0",
   "/access-practice-lab/src/views/art-museum-terms.js?v=dc544",
-  "/access-practice-lab/src/views/art-museum.js?v=dcc38",
+  "/access-practice-lab/src/views/art-museum-zoom.js?v=1f4f7",
+  "/access-practice-lab/src/views/art-museum.js?v=0c6d9",
   "/access-practice-lab/src/views/assess.js?v=48bf2",
   "/access-practice-lab/src/views/avatar-panel.js?v=87a27",
   "/access-practice-lab/src/views/benchmark-panel.js?v=8bfd0",

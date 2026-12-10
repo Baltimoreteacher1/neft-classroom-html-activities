@@ -385,6 +385,51 @@ try {
         (await n(".am-glow-dot.is-lit")) >= 1,
         `${label}: a written art word lights up the painting`,
       );
+      // Zoom: the magnifier opens a pan/zoom viewer; buttons, keys and the wheel zoom; Fit resets.
+      check(
+        (await n("[data-am-zoom]")) === (await n(".am-artwork")),
+        `${label}: every gallery painting has a zoom button`,
+      );
+      if (process.env.SHOTS)
+        await page
+          .locator(".am-artwork")
+          .first()
+          .screenshot({ path: join(process.env.SHOTS, "art-museum-zoom-button.png") });
+      await page.locator("[data-am-zoom]").first().click();
+      await page.waitForSelector("dialog.am-zoom[open]", { timeout: 5000 }).catch(() => {});
+      const zoomScale = () =>
+        page.evaluate(() => {
+          const t = getComputedStyle(document.querySelector("[data-am-zoom-stage]")).transform;
+          return t === "none" ? 1 : new DOMMatrix(t).a;
+        });
+      check((await zoomScale()) === 1, `${label}: zoom opens at fit`);
+      await page.locator("[data-am-zoom-in]").click();
+      await page.locator("[data-am-zoom-in]").click();
+      check(Math.abs((await zoomScale()) - 2.25) < 0.01, `${label}: the + button zooms in`);
+      await page.locator("[data-am-zoom-view]").focus();
+      await page.keyboard.press("ArrowRight");
+      const moved = await page.evaluate(
+        () =>
+          new DOMMatrix(getComputedStyle(document.querySelector("[data-am-zoom-stage]")).transform)
+            .e,
+      );
+      check(moved < 0, `${label}: arrow keys move the zoomed painting`);
+      await page.keyboard.press("0");
+      check((await zoomScale()) === 1, `${label}: 0 resets the zoom`);
+      const box = await page.locator("[data-am-zoom-view]").boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, -400);
+      check((await zoomScale()) > 1.5, `${label}: the mouse wheel zooms`);
+      check(
+        /\d+%/.test(await page.locator("[data-am-zoom-level]").textContent()),
+        `${label}: the zoom level is shown`,
+      );
+      if (process.env.SHOTS)
+        await page.screenshot({ path: join(process.env.SHOTS, "art-museum-zoom.png") });
+      await common(page, `${label} (zoom)`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(200);
+      check((await n("dialog.am-zoom")) === 0, `${label}: Escape closes the zoom viewer`);
       await go(`/mystery?grades=${c.band}`);
       check((await n(".am-clues li")) === 1, `${label}: starts with one clue`);
       await page.locator("[data-gm-clue]").click();

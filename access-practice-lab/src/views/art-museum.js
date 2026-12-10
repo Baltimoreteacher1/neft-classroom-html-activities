@@ -23,6 +23,7 @@ import { doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mount
 import { addDay } from "../art-museum/play-model.js";
 import { closeTour, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, pocketHTML, toolsHTML } from "./art-museum-studio.js";
 import { drawingThumbHTML } from "./art-museum-draw.js";
+import { zoomButtonHTML } from "./art-museum-zoom.js";
 import { domainStripHTML, markDomain } from "./art-museum-kit.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
@@ -157,7 +158,7 @@ function artworkHTML(I, band, art, n, lab, gold) {
   const found = lab.found;
   const titleId = `am-art-${art.id}`;
   return html`<figure class="am-artwork${gold ? " is-gold" : ""}" aria-labelledby="${titleId}">
-    <div class="am-frame">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}${glowLayerHTML(art)}${hotspotsHTML(I, band, art)}</div>
+    <div class="am-frame">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}${glowLayerHTML(art)}${hotspotsHTML(I, band, art)}${zoomButtonHTML(I, art)}</div>
     ${toolsHTML(I, band, art, lab)}
     <figcaption>
       <span class="am-plaque-n" aria-hidden="true">${n}</span
