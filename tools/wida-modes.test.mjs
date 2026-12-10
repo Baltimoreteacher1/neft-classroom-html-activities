@@ -8,11 +8,11 @@ import { PREFIX } from "../access-practice-lab/src/store.js";
 import { toHtml } from "../access-practice-lab/src/util.js";
 import { routeFor } from "../access-practice-lab/src/wida/engine.js";
 import {
+  coachTipFor,
+  loadMode,
   MODE_INFO,
   MODE_KEY,
   MODES,
-  coachTipFor,
-  loadMode,
   quickRouteFor,
   saveMode,
 } from "../access-practice-lab/src/wida/modes.js";
@@ -236,9 +236,18 @@ for (const cluster of ["1", "2-3", "4-5", "6-8"]) {
 for (const keyUse of ["narrate", "inform", "explain", "argue", "NARRATE", "unknown", ""]) {
   for (const domain of ["listening", "reading", "speaking", "writing", undefined]) {
     const tip = coachTipFor(keyUse, domain);
-    assert.ok(Array.isArray(tip) && tip.length === 2, `tip for ${keyUse}/${domain} must be [en, es]`);
-    assert.ok(typeof tip[0] === "string" && tip[0].length > 10, `en tip non-empty for ${keyUse}/${domain}`);
-    assert.ok(typeof tip[1] === "string" && tip[1].length > 10, `es tip non-empty for ${keyUse}/${domain}`);
+    assert.ok(
+      Array.isArray(tip) && tip.length === 2,
+      `tip for ${keyUse}/${domain} must be [en, es]`,
+    );
+    assert.ok(
+      typeof tip[0] === "string" && tip[0].length > 10,
+      `en tip non-empty for ${keyUse}/${domain}`,
+    );
+    assert.ok(
+      typeof tip[1] === "string" && tip[1].length > 10,
+      `es tip non-empty for ${keyUse}/${domain}`,
+    );
     assert.notEqual(tip[0], tip[1], `en and es tips should differ for ${keyUse}/${domain}`);
   }
 }
@@ -258,4 +267,6 @@ assert.ok(markup.includes('aria-live="polite"'));
 assert.ok(markup.includes("Preview 10s countdown"));
 assert.ok(markup.includes("Done"));
 
-console.log(`wida-modes: ok (${shipped} shipped domain(s) quick-routed, modes + tips + sandbox verified)`);
+console.log(
+  `wida-modes: ok (${shipped} shipped domain(s) quick-routed, modes + tips + sandbox verified)`,
+);

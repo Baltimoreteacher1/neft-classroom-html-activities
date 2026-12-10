@@ -105,7 +105,11 @@ test("multi: handleEnhancedChange selects up to 2 and unselects purely", () => {
 
   // Locked input is ignored
   const rLocked = handleEnhancedChange(
-    fakeEvent("[data-wt-multi]", { "data-wt-multi": "m1", "data-locked": "1" }, { value: "c", checked: true }),
+    fakeEvent(
+      "[data-wt-multi]",
+      { "data-wt-multi": "m1", "data-locked": "1" },
+      { value: "c", checked: true },
+    ),
     multiItem,
     r4.answer,
   );
@@ -222,15 +226,23 @@ test("evidence: answered, correct, click, and aria-pressed markup", () => {
 // ---------- speaking-rive.js ----------
 
 test("speakingVisualState: idle", () => {
-  assert.deepEqual(speakingVisualState({ phase: "idle", recording: false, audioPlaying: false, level: 0.4 }), {
-    mic: { recording: false, modelPlaying: false, level: 0 },
-    turn: { phase: "reply", learnerSpeaking: false },
-  });
+  assert.deepEqual(
+    speakingVisualState({ phase: "idle", recording: false, audioPlaying: false, level: 0.4 }),
+    {
+      mic: { recording: false, modelPlaying: false, level: 0 },
+      turn: { phase: "reply", learnerSpeaking: false },
+    },
+  );
 });
 
 test("speakingVisualState: guideSpeaking", () => {
   assert.deepEqual(
-    speakingVisualState({ phase: "guideSpeaking", recording: false, audioPlaying: true, level: 0.2 }),
+    speakingVisualState({
+      phase: "guideSpeaking",
+      recording: false,
+      audioPlaying: true,
+      level: 0.2,
+    }),
     {
       mic: { recording: false, modelPlaying: true, level: 0 },
       turn: { phase: "meaning", learnerSpeaking: false },

@@ -4,21 +4,21 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PREFIX } from "../access-practice-lab/src/store.js";
-import { routeFor } from "../access-practice-lab/src/wida/engine.js";
 import {
-  KEY_USES,
-  KEY_USE_LABELS,
   analyzeWriting,
+  KEY_USE_LABELS,
+  KEY_USES,
   keyUseBreakdown,
   levelBreakdown,
   nextPracticeMoves,
 } from "../access-practice-lab/src/wida/analysis.js";
+import { routeFor } from "../access-practice-lab/src/wida/engine.js";
 import {
-  MAX_HISTORY,
   archiveAttempt,
   clearHistory,
   growthSummary,
   loadHistory,
+  MAX_HISTORY,
 } from "../access-practice-lab/src/wida/history.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,7 +44,8 @@ function runRouted(form, domain, right) {
             answers[it.id] = it.answer;
           } else if (it.type === "multi") {
             const wrongIds = it.options.map((o) => o.id).filter((id) => !it.answer.includes(id));
-            answers[it.id] = wrongIds.length >= 2 ? wrongIds.slice(0, 2) : [wrongIds[0], it.answer[0]];
+            answers[it.id] =
+              wrongIds.length >= 2 ? wrongIds.slice(0, 2) : [wrongIds[0], it.answer[0]];
           } else {
             answers[it.id] = it.options.find((o) => o.id !== it.answer).id;
           }
@@ -78,8 +79,16 @@ for (const ku of KEY_USES) {
 assert.deepEqual(keyUseBreakdown(form68, {}), []);
 assert.deepEqual(levelBreakdown(form68, {}), []);
 
-const lAnswers = runRouted(form68, "listening", (it) => it.keyUse === "inform" || it.targetLevel <= 2);
-const rAnswers = runRouted(form68, "reading", (it) => it.keyUse !== "explain" && it.targetLevel <= 3);
+const lAnswers = runRouted(
+  form68,
+  "listening",
+  (it) => it.keyUse === "inform" || it.targetLevel <= 2,
+);
+const rAnswers = runRouted(
+  form68,
+  "reading",
+  (it) => it.keyUse !== "explain" && it.targetLevel <= 3,
+);
 const sampleRec = {
   cluster: "6-8",
   domains: {
@@ -90,7 +99,9 @@ const sampleRec = {
 
 const kuRows = keyUseBreakdown(form68, sampleRec);
 assert.ok(kuRows.length > 0, "should produce keyUse breakdown rows");
-assert.ok(kuRows.every((row) => row.total > 0 && row.pct === Math.round((row.right / row.total) * 100)));
+assert.ok(
+  kuRows.every((row) => row.total > 0 && row.pct === Math.round((row.right / row.total) * 100)),
+);
 // Canonical order check
 const kuIndices = kuRows.map((row) => KEY_USES.indexOf(row.keyUse));
 assert.deepEqual(
@@ -109,20 +120,30 @@ assert.deepEqual(
 assert.ok(lvRows.every((r) => r.level >= 1 && r.level <= 5 && r.total > 0));
 
 // Off-route answers must be ignored in both breakdowns.
-const offRouteItem = form68.listening.folders.find((f) => f.stage === 3 && f.level === "C").items[0];
+const offRouteItem = form68.listening.folders.find((f) => f.stage === 3 && f.level === "C")
+  .items[0];
 const weakRec = {
   cluster: "6-8",
   domains: {
     listening: {
-      answers: { ...runRouted(form68, "listening", () => false), [offRouteItem.id]: offRouteItem.answer },
+      answers: {
+        ...runRouted(form68, "listening", () => false),
+        [offRouteItem.id]: offRouteItem.answer,
+      },
       done: true,
     },
   },
 };
 const weakKu = keyUseBreakdown(form68, weakRec);
-assert.ok(weakKu.every((r) => r.right === 0), "off-route right answer must not count in keyUseBreakdown");
+assert.ok(
+  weakKu.every((r) => r.right === 0),
+  "off-route right answer must not count in keyUseBreakdown",
+);
 const weakLv = levelBreakdown(form68, weakRec);
-assert.ok(weakLv.every((r) => r.right === 0), "off-route right answer must not count in levelBreakdown");
+assert.ok(
+  weakLv.every((r) => r.right === 0),
+  "off-route right answer must not count in levelBreakdown",
+);
 
 // ── 3. analyzeWriting against real Grade 6–8 tasks & anchors ─────────────────
 const seedTaskA = form68.writing.tierA.find((t) => t.id === "68-w-a3");
@@ -144,7 +165,10 @@ assert.equal(tinyAnalysis.suggestedLevel, null);
 const htmlInput =
   "<p>With the shade <strong>open</strong>, the ice melted &amp; the thermometer went from 0 to 9 degrees.</p><br/><p>With the shade closed, it went to 3 degrees&nbsp;because less sunlight came in.</p>";
 const htmlAnalysis = analyzeWriting(htmlInput, iceTaskA);
-assert.ok(htmlAnalysis.words >= 28, `expected >= 28 words after HTML strip, got ${htmlAnalysis.words}`);
+assert.ok(
+  htmlAnalysis.words >= 28,
+  `expected >= 28 words after HTML strip, got ${htmlAnalysis.words}`,
+);
 assert.equal(htmlAnalysis.sentences, 2);
 assert.ok(htmlAnalysis.wordBankUsed.includes("open"));
 assert.ok(htmlAnalysis.wordBankUsed.includes("melted"));
@@ -174,9 +198,18 @@ for (const task of form68.writing.tierA) {
   const r1 = analyzeWriting(task.anchors["1"], task);
   const r2 = analyzeWriting(task.anchors["2"], task);
   const r3 = analyzeWriting(task.anchors["3"], task);
-  assert.ok(r1.suggestedLevel >= 1 && r1.suggestedLevel <= 3, `${task.id} L1 out of bounds: ${r1.suggestedLevel}`);
-  assert.ok(r2.suggestedLevel >= 1 && r2.suggestedLevel <= 3, `${task.id} L2 out of bounds: ${r2.suggestedLevel}`);
-  assert.ok(r3.suggestedLevel >= 1 && r3.suggestedLevel <= 3, `${task.id} L3 out of bounds: ${r3.suggestedLevel}`);
+  assert.ok(
+    r1.suggestedLevel >= 1 && r1.suggestedLevel <= 3,
+    `${task.id} L1 out of bounds: ${r1.suggestedLevel}`,
+  );
+  assert.ok(
+    r2.suggestedLevel >= 1 && r2.suggestedLevel <= 3,
+    `${task.id} L2 out of bounds: ${r2.suggestedLevel}`,
+  );
+  assert.ok(
+    r3.suggestedLevel >= 1 && r3.suggestedLevel <= 3,
+    `${task.id} L3 out of bounds: ${r3.suggestedLevel}`,
+  );
   assert.ok(
     r3.suggestedLevel >= r2.suggestedLevel && r2.suggestedLevel >= r1.suggestedLevel,
     `${task.id} expected L3 >= L2 >= L1, got ${r3.suggestedLevel}, ${r2.suggestedLevel}, ${r1.suggestedLevel}`,
@@ -194,9 +227,18 @@ for (const task of form68.writing.tierBC) {
   const r3 = analyzeWriting(task.anchors["3"], task);
   const r4 = analyzeWriting(task.anchors["4"], task);
   const r5 = analyzeWriting(task.anchors["5"], task);
-  assert.ok(r3.suggestedLevel >= 3 && r3.suggestedLevel <= 5, `${task.id} L3 out of bounds: ${r3.suggestedLevel}`);
-  assert.ok(r4.suggestedLevel >= 3 && r4.suggestedLevel <= 5, `${task.id} L4 out of bounds: ${r4.suggestedLevel}`);
-  assert.ok(r5.suggestedLevel >= 3 && r5.suggestedLevel <= 5, `${task.id} L5 out of bounds: ${r5.suggestedLevel}`);
+  assert.ok(
+    r3.suggestedLevel >= 3 && r3.suggestedLevel <= 5,
+    `${task.id} L3 out of bounds: ${r3.suggestedLevel}`,
+  );
+  assert.ok(
+    r4.suggestedLevel >= 3 && r4.suggestedLevel <= 5,
+    `${task.id} L4 out of bounds: ${r4.suggestedLevel}`,
+  );
+  assert.ok(
+    r5.suggestedLevel >= 3 && r5.suggestedLevel <= 5,
+    `${task.id} L5 out of bounds: ${r5.suggestedLevel}`,
+  );
   assert.ok(
     r5.suggestedLevel >= r4.suggestedLevel && r4.suggestedLevel >= r3.suggestedLevel,
     `${task.id} expected L5 >= L4 >= L3, got ${r5.suggestedLevel}, ${r4.suggestedLevel}, ${r3.suggestedLevel}`,
@@ -209,7 +251,11 @@ for (const task of form68.writing.tierBC) {
 
 // Check specific evidence numbers on Water and the Window Shade anchor 3.
 const waterL3 = analyzeWriting(waterTaskA.anchors["3"], waterTaskA);
-assert.ok(waterL3.numbersCited.includes("15") && waterL3.numbersCited.includes("24") && waterL3.numbersCited.includes("17"));
+assert.ok(
+  waterL3.numbersCited.includes("15") &&
+    waterL3.numbersCited.includes("24") &&
+    waterL3.numbersCited.includes("17"),
+);
 // Check sequence connectors on From Seed to Tree anchor 3.
 const seedL3 = analyzeWriting(seedTaskA.anchors["3"], seedTaskA);
 assert.ok(seedL3.connectorsUsed.includes("first") && seedL3.connectorsUsed.includes("finally"));
@@ -263,7 +309,15 @@ assert.ok(snap1 && snap1.id && snap1.savedAt);
 assert.equal(snap1.cluster, "6-8");
 assert.ok(mem._map.has(histKey), `should store under ${histKey}`);
 assert.equal(loadHistory("6-8", mem).length, 1);
-assert.deepEqual(Object.keys(snap1).sort(), ["cluster", "composites", "domainsDone", "id", "levels", "savedAt", "tier"]);
+assert.deepEqual(Object.keys(snap1).sort(), [
+  "cluster",
+  "composites",
+  "domainsDone",
+  "id",
+  "levels",
+  "savedAt",
+  "tier",
+]);
 
 // Identical consecutive snapshot is deduplicated.
 const snap1Dup = archiveAttempt("6-8", weakRec, form68, mem);
@@ -289,7 +343,10 @@ assert.equal(hist2[1].id, snap1.id);
 // Growth summary comparing oldest vs newest archived attempt.
 const gArchive = growthSummary(hist2);
 assert.equal(gArchive.count, 2);
-assert.ok(gArchive.deltas.listening > 2, `expected positive listening delta, got ${gArchive.deltas.listening}`);
+assert.ok(
+  gArchive.deltas.listening > 2,
+  `expected positive listening delta, got ${gArchive.deltas.listening}`,
+);
 
 // Growth summary comparing oldest archived attempt vs live currentLevels.
 const syntheticHistory = [

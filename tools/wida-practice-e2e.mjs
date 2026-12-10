@@ -312,7 +312,10 @@ try {
   // 7. Report: all four domains, Key Language Uses, Next Practice Moves, Writing X-Ray, and rating controls
   await page.goto(`${LAB}/wida-test/${CLUSTER}/report`);
   await page.locator(".wr-card").first().waitFor();
-  ok((await page.locator(".wr-klu-list li").count()) > 0, "report shows Key Language Uses breakdown");
+  ok(
+    (await page.locator(".wr-klu-list li").count()) > 0,
+    "report shows Key Language Uses breakdown",
+  );
   ok((await page.locator(".wr-moves-grid li").count()) > 0, "report shows Next Practice Moves");
   ok((await page.locator(".wr-xray").count()) > 0, "report shows Writing Linguistic X-Ray");
   ok(
@@ -338,7 +341,10 @@ try {
     (await page.locator("[data-sb-progress]").innerText()).includes("1 / 4"),
     "Tool Sandbox tracks interactive try-it progress",
   );
-  await page.locator(".wt-sandbox [value='close'], .wt-sandbox button[type='submit']").first().click();
+  await page
+    .locator(".wt-sandbox [value='close'], .wt-sandbox button[type='submit']")
+    .first()
+    .click();
   await page.locator("[data-wida-mode='test']").click();
 
   // 8. Tools: magnifier, line guide, options, highlighter

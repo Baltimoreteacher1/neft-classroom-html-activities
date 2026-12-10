@@ -68,7 +68,7 @@ function teacherPanel(I, cluster, rec, s) {
       <select data-wida-tier>${opt("", "Automatic (from Listening and Reading)", "Automático (según Comprensión auditiva y Lectura)")}${opt("preA", "Pre-A (Speaking only)", "Pre-A (solo Expresión oral)")}${opt("A", "Tier A", "Nivel A")}${opt("BC", "Tier B/C", "Nivel B/C")}</select></label>
     <label class="wh-check"><input type="checkbox" data-wida-setting="repeatAudio" ${raw(s.repeatAudio ? "checked" : "")} /> ${I.T("RA · Repeat Item Audio (each audio may play one more time)", "RA · Repetir el audio (cada audio puede sonar una vez más)")}</label>
     <label class="wh-check"><input type="checkbox" data-wida-setting="extendedSpeaking" ${raw(s.extendedSpeaking ? "checked" : "")} /> ${I.T("ES · Extended Speaking Test Response Time (50% more time)", "ES · Tiempo extendido para responder en Expresión oral (50 % más)")}</label>
-    <p class="wh-note">${I.T("Answers are saved only on this device. Recordings are never saved or sent.", "Las respuestas se guardan solo en este dispositivo. Las grabaciones nunca se guardan ni se envían.")}</p>
+    <p class="wh-note">${I.T("Answers are saved only on this device. Recordings are never sent. A recording stays on this device only if you tap Keep on the report.", "Las respuestas se guardan solo en este dispositivo. Las grabaciones nunca se envían. Una grabación se queda en este dispositivo solo si tocas Guardar en el informe.")}</p>
     <button type="button" class="btn btn-small" data-wida-reset-all>${I.T(`Clear all ${LABEL[cluster][0]} answers on this device`, `Borrar todas las respuestas de ${LABEL[cluster][1]} en este dispositivo`)}</button>
   </details>`;
 }

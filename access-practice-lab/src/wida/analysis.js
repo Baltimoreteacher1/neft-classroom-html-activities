@@ -448,8 +448,8 @@ export function nextPracticeMoves(form, rec = {}, cluster = "", base = "/access-
       domain: nextUnfinished,
       titleEn: `Try ${info.domainEn} Practice Test`,
       titleEs: `Prueba de práctica de ${info.domainEs}`,
-      reasonEn: `Complete ${info.domainEn} to unlock your full composite score.`,
-      reasonEs: `Completa ${info.domainEs} para ver tu puntaje compuesto completo.`,
+      reasonEn: `Finish ${info.domainEn} to see results for all four skills.`,
+      reasonEs: `Termina ${info.domainEs} para ver los resultados de las cuatro destrezas.`,
       href: `${b}/wida-test/${encodeURIComponent(cluster)}/${nextUnfinished}`,
     });
   }
