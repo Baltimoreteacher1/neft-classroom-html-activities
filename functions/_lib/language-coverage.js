@@ -18,11 +18,11 @@ export const LANGUAGE_COVERAGE = Object.freeze([
         states: { "draft-unreviewed": 2120 },
       },
       feedback: {
-        total: 6148,
-        translated: 6148,
-        pct: 100,
+        total: 6158,
+        translated: 5388,
+        pct: 87.5,
         stale: 0,
-        states: { "draft-unreviewed": 6148 },
+        states: { "draft-unreviewed": 5388 },
       },
       glossary: {
         total: 1005,

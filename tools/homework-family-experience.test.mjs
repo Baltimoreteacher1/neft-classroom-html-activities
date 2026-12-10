@@ -33,7 +33,7 @@ const config = loadLessonConfig;
 test("all family lessons lead with a short bilingual idea and keep full steps optional", () => {
   const notesDir = "data/family-homework-notes";
   const files = readdirSync(notesDir).filter((name) => name.endsWith(".json"));
-  assert.equal(files.length, 167, "review page coverage when the family lesson inventory changes");
+  assert.equal(files.length, 168, "review page coverage when the family lesson inventory changes");
   let interactiveModels = 0;
   for (const file of files) {
     const id = file.replace(/\.json$/, "");

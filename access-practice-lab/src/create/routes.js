@@ -110,6 +110,8 @@ export const ROUTES = Object.freeze({
     slugRef("argument-arena"),
     "An Argument Arena topic: its question, evidence cards and objections.",
   ),
+  "wida-tests": excluded(STUDENT_ONLY),
+  "wida-test": excluded(STUDENT_ONLY),
   assess: source(
     (r) => (SLUG.test(r.id || "") ? { family: "access-bank", ref: r.id } : null),
     "An ACCESS Practice Lab set (instructional practice; no test material is reproduced).",
