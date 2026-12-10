@@ -71,6 +71,9 @@ export const EARLY_VIEWS = new Set([
   "daily-discovery",
   // Future Language Lab covers K, 1, 2-3, 3-5, and 6-8 with grade-band-tailored experiences and audio-first early paths.
   "future-language",
+  // Book Studio has a K–2 program (Little Authors, src/book/programs.js) and the Book Maker writes K–2 books with
+  // picture words, one-sentence pages, read-aloud and voice recording (src/book/maker-ideas.js).
+  "book-studio",
 ]);
 
 /**
@@ -93,7 +96,9 @@ export const earlyCanOpen = (route) =>
  * page, which every early band can already open, so no Writing Studio URL changes what it answers.
  */
 export const pictureWritingLinkHTML = (ctx, I) =>
-  html`<a class="btn btn-primary" href="${BASE}/early/picture-writing?grades=${BAND_INFO[ctx.band]?.picker || ctx.band}"
+  html`<a
+    class="btn btn-primary"
+    href="${BASE}/early/picture-writing?grades=${BAND_INFO[ctx.band]?.picker || ctx.band}"
     >${I.T("Picture to Sentence: say it, build it, write it", "Del dibujo a la oración: dilo, constrúyelo, escríbelo")}</a
   >`;
 
@@ -119,9 +124,11 @@ export function earlyGateHTML(ctx, I) {
         >
         ${
           ctx.route?.view === "write"
-            ? html`${pictureWritingLinkHTML(ctx, I)}<a class="btn btn-primary" href="${BASE}/write?tab=quick&grades=${ctx.band}"
-                >${I.T("Try a picture quick write", "Probar una escritura rápida con imágenes")}</a
-              >`
+            ? html`${pictureWritingLinkHTML(ctx, I)}<a
+                  class="btn btn-primary"
+                  href="${BASE}/write?tab=quick&grades=${ctx.band}"
+                  >${I.T("Try a picture quick write", "Probar una escritura rápida con imágenes")}</a
+                >`
             : ""
         }
         <a class="btn" href="${location.pathname}?grades=4-5"

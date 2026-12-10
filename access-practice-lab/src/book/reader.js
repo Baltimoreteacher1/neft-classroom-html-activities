@@ -12,6 +12,7 @@ import { esc, pageAltText, pageHTML, preloadMedia } from "./render.js";
 import { createSupportHost } from "./lang/ui-support.js";
 import { emptyWork } from "./lang/work.js";
 import { isAdventure } from "./story.js";
+import { inMaker } from "./maker-store.js";
 import { createBookCoach } from "../intel/book-coach.js";
 
 const PREFS_KEY = "accessPracticeLab:v1:book-reader";
@@ -102,7 +103,7 @@ export async function mountReader(root, ctx, book, I, opts = {}) {
 
   root.innerHTML = `<div class="bk-reader${rtl ? " is-rtl" : ""}" data-bk-reader data-atmosphere="${readerAtmosphere(R.prefs.atmosphere)}">
     <header class="bk-reader-bar">
-      ${opts.shared ? `<a class="btn ghost small" href="/access-practice-lab/book-studio">${bkIcon("book")}<span>${esc(tr("Book Studio", "Book Studio"))}</span></a>` : `<a class="btn ghost small" href="/access-practice-lab/book-studio/edit/${book.id}">${bkIcon("draw")}<span>${esc(tr("Back to editing", "Volver a editar"))}</span></a>`}
+      ${opts.shared ? `<a class="btn ghost small" href="/access-practice-lab/book-studio">${bkIcon("book")}<span>${esc(tr("Book Studio", "Book Studio"))}</span></a>` : `<a class="btn ghost small" href="/access-practice-lab/book-studio/${inMaker(book.id) ? "make" : "edit"}/${book.id}">${bkIcon("draw")}<span>${esc(tr("Back to editing", "Volver a editar"))}</span></a>`}
       <h1 class="bk-reader-title" tabindex="-1">${esc(book.title)}</h1>
       <div class="bk-reader-tools">
         ${isAdventure(book) && !opts.review ? `<a class="btn small" href="/access-practice-lab/book-studio/play/${book.id}${opts.shared ? "?shared=1" : ""}">${bkIcon("play")}<span>${esc(tr("Play the adventure", "Jugar la aventura"))}</span></a>` : ""}

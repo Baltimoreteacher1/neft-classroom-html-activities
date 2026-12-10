@@ -36,6 +36,7 @@ import { compareEditions, editionLevel, isEdition } from "../book/editions.js";
 import { TEMPLATE_GROUPS, templateById, templatesFor } from "../book/templates.js";
 import { BASE, announce, html } from "../util.js";
 import { openExplore, renderExploreShelf } from "../book/explore/view.js";
+import { graduate, inMaker } from "../book/maker-store.js";
 
 const STYLE_ID = "book-studio-css";
 // The Book Studio icon drawn on each blank-kind cover on the create page.
@@ -91,6 +92,8 @@ export async function render(ctx) {
             ? I.S("Play a story", "Jugar un cuento")
             : sub === "teacher"
               ? I.S("Teacher workspace", "Espacio del docente")
+              : sub === "make"
+                ? I.S("Book Maker", "Creador de libros")
               : sub === "new"
             ? I.S("Create a book", "Crear un libro")
             : sub === "templates"
@@ -137,6 +140,11 @@ export async function mount(root, ctx) {
     if (sub === "shared") return await openShared(box, ctx, I);
     if (sub === "play") return await openPlay(box, ctx, I, bookId);
     if (sub === "teacher") return await openTeacher(box, ctx, I);
+    if (sub === "make") {
+      const { mountMaker } = await import("../book/maker.js");
+      current = await mountMaker(box, ctx, I, { bookId, go: (path) => go(ctx, path) });
+      return;
+    }
     if (sub === "new") return await renderCreate(box, ctx, I);
     if (sub === "templates") return renderTemplates(box, ctx, I);
     return await renderHome(box, ctx, I);
@@ -230,6 +238,8 @@ async function openEditor(box, ctx, I, id) {
       })
       .catch(() => {});
   }
+  // A Book Maker book opened in the full editor stays there from now on (the maker would rewrite its pages).
+  graduate(id);
   const { mountEditor } = await import("../book/editor.js");
   current = await mountEditor(box, ctx, book, I);
   await db.requestPersist();
@@ -371,6 +381,8 @@ function comparePanelHTML(book, original, I) {
 
 function coverCard(book, I, { pending, editionOpen, compareWith } = {}) {
   let card = coverCardBase(book, I, { pending });
+  // A book still being made in the guided Book Maker reopens there, not in the full editor.
+  if (inMaker(book.id)) card = card.replaceAll(`${BASE}/book-studio/edit/${book.id}`, `${BASE}/book-studio/make/${book.id}`);
   const dup = /<button type="button" data-shelf="duplicate"[^>]*>[^<]*<\/button>/.exec(card);
   const extra = [
     `<button type="button" data-shelf="edition-open" data-id="${book.id}">${esc(I.S("Make a support edition…", "Crear una edición con apoyos…"))}</button>`,
@@ -429,9 +441,10 @@ async function renderHome(box, ctx, I) {
         <p class="eyebrow">${esc(pick(program.eyebrow, lang))}</p>
         <p class="lead">${esc(pick(program.lead, lang))}</p>
         <div class="row-actions">
-          <a class="btn btn-primary btn-big" href="${BASE}/book-studio/new">${bkIcon("plus")} ${esc(I.S("Create a new book", "Crear un libro nuevo"))}</a>
-          ${last ? `<a class="btn btn-big" href="${BASE}/book-studio/edit/${last.id}">${bkIcon("draw")} ${esc(I.S("Continue", "Continuar"))}: ${esc(last.title)}</a>` : ""}
+          <a class="btn btn-primary btn-big" href="${BASE}/book-studio/make">${bkIcon("plus")} ${esc(I.S("Make a book, step by step", "Haz un libro, paso a paso"))}</a>
+          ${last ? `<a class="btn btn-big" href="${BASE}/book-studio/${inMaker(last.id) ? "make" : "edit"}/${last.id}">${bkIcon("draw")} ${esc(I.S("Continue", "Continuar"))}: ${esc(last.title)}</a>` : ""}
         </div>
+        <p class="bk-hero-alt"><a href="${BASE}/book-studio/new">${esc(I.S("Or design every page yourself in the full editor", "O diseña cada página tú mismo en el editor completo"))}</a></p>
       </div>
       <div class="bk-hero-art" aria-hidden="true" inert>${featured
         .slice(0, 3)
@@ -696,7 +709,7 @@ async function renderCreate(box, ctx, I) {
             })()}</span><div><p class="eyebrow">${esc(I.S("Template", "Plantilla"))}</p><h2>${esc(pick(tpl.title, lang))}</h2><p>${esc(pick(tpl.summary, lang))}</p><p class="fine"><strong>${esc(I.S("You will make:", "Vas a hacer:"))}</strong> ${esc(pick(tpl.finished, lang))}</p>${tpl.targets?.length ? `<details><summary>${esc(I.S("Language goals", "Metas de lenguaje"))}</summary><ul>${tpl.targets.map((t) => `<li>${esc(pick(t, lang))}</li>`).join("")}</ul></details>` : ""}${tpl.teacherNotes ? `<details><summary>${esc(I.S("Teacher notes", "Notas para docentes"))}</summary><p>${esc(pick(tpl.teacherNotes, lang))}</p></details>` : ""}<p><a href="${BASE}/book-studio/new">${esc(I.S("Use a blank book instead", "Usar un libro en blanco"))}</a></p></div></div><input type="hidden" name="template" value="${tpl.id}" />`
           : `<fieldset class="bk-modes-pick"><legend>${esc(I.S("What do you want to make?", "¿Qué quieres hacer?"))}</legend><div class="bk-mode-radios">${CREATION_MODES.map((m) => `<label class="bk-kind"><input type="radio" name="bk-mode" value="${m.id}" ${(mode?.id || "story") === m.id ? "checked" : ""} /><span aria-hidden="true">${bkIcon(m.icon)}</span><span>${esc(m[lang])}</span></label>`).join("")}</div><p class="fine">${esc(I.S("The same story can be read as a book, played as an adventure, watched as a movie or printed as a comic.", "El mismo cuento se puede leer como libro, jugar como aventura, ver como película o imprimir como cómic."))}</p></fieldset><fieldset class="bk-kinds"><legend>${esc(I.S("1. What kind of book?", "1. ¿Qué tipo de libro?"))}</legend>${kindCards}</fieldset><p><a class="bk-create-tpl-link" href="${BASE}/book-studio/templates?grades=${ctx.band}">${esc(I.S(`Or choose one of ${templatesFor(ctx.band).length} templates with directions →`, `O elige una de ${templatesFor(ctx.band).length} plantillas con instrucciones →`))}</a></p>`
       }
-      <label class="bk-field bk-create-title"><span>${esc(tpl ? I.S("Title of your book", "Título de tu libro") : I.S("2. Title of your book", "2. Título de tu libro"))}</span><input name="title" required maxlength="80" value="${esc(tpl ? pick(tpl.title, lang) : "")}" placeholder="${esc(I.S("My amazing book", "Mi libro increíble"))}" /></label>
+      <label class="bk-field bk-create-title"><span>${esc(tpl ? I.S("Title of your book", "Título de tu libro") : I.S("2. Title of your book", "2. Título de tu libro"))}</span><input name="title" maxlength="80" value="${esc(tpl ? pick(tpl.title, lang) : "")}" placeholder="${esc(I.S("My amazing book", "Mi libro increíble"))}" /></label>
       <label class="bk-field"><span>${esc(I.S("Your name for the cover (optional; first name is enough)", "Tu nombre para la portada (opcional; basta con el nombre)"))}</span><input name="author" maxlength="60" autocomplete="off" /></label>
       ${!tpl ? `<label class="bk-field"><span>${esc(I.S("What is the book for? (optional)", "¿Para qué es el libro? (opcional)"))}</span><select name="purpose"><option value="">${esc(I.S("Just for fun", "Solo por diversión"))}</option><option value="Narrate">${esc(I.S("Tell a story (narrate)", "Contar una historia (narrar)"))}</option><option value="Inform">${esc(I.S("Teach about a topic (inform)", "Enseñar sobre un tema (informar)"))}</option><option value="Explain">${esc(I.S("Explain how or why (explain)", "Explicar cómo o por qué (explicar)"))}</option><option value="Argue">${esc(I.S("Convince the reader (argue)", "Convencer al lector (argumentar)"))}</option></select></label>` : ""}
       <div class="row-actions"><button type="submit" class="btn btn-primary btn-big">${bkIcon("book")} ${esc(I.S("Create and open the editor", "Crear y abrir el editor"))}</button></div>
