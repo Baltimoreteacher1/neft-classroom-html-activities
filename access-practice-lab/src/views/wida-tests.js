@@ -3,8 +3,14 @@
 // tier and the two accommodations the practice honors live here. Contract: WIDA-PRACTICE.md.
 import { BASE, ensureStylesheet, html, icon, raw } from "../util.js";
 import { i18nFor } from "../i18n.js";
+import { loadWidaForm } from "../content.js";
 import { DOMAINS } from "../wida/engine.js";
+import { archiveAttempt, clearHistory, loadHistory } from "../wida/history.js";
+import { MODE_INFO, MODES, loadMode, saveMode } from "../wida/modes.js";
+import { mountSandbox, sandboxDialogHTML } from "../wida/sandbox.js";
 import { ALL_CLUSTERS, clearDomain, clearRecord, clusterForBand, loadRecord, loadSettings, saveRecord, saveSettings } from "../wida/store.js";
+
+let unmountSb = null;
 
 const LABEL = { K: ["Kindergarten", "Kínder"], 1: ["Grade 1", "1.º grado"], "2-3": ["Grades 2–3", "Grados 2–3"], "4-5": ["Grades 4–5", "Grados 4–5"], "6-8": ["Grades 6–8", "Grados 6–8"] };
 const D = {
@@ -75,6 +81,56 @@ const toolsList = (I) => html`<ul class="wh-tools">
   <li><strong>${I.T("Microphone check", "Prueba de micrófono")}</strong> ${I.T("before Speaking: count out loud until the stars fill, then listen to yourself.", "antes de Expresión oral: cuenta en voz alta hasta llenar las estrellas y luego escúchate.")}</li>
 </ul>`;
 
+function modePickerHTML(I, mode) {
+  const info = MODE_INFO[mode] || MODE_INFO.test;
+  return html`<div class="wh-mode-wrap">
+    <div class="wh-modes" role="group" aria-label="${I.S("Practice mode", "Modo de práctica")}">
+      ${MODES.map(
+        (m) =>
+          html`<button
+            type="button"
+            class="wh-mode-btn"
+            data-wida-mode="${m}"
+            aria-pressed="${m === mode ? "true" : "false"}"
+          >
+            ${I.T(...MODE_INFO[m].label)}
+          </button>`,
+      )}
+    </div>
+    <p class="wh-mode-desc">${I.T(...info.desc)}</p>
+  </div>`;
+}
+
+function historyHTML(I, cluster) {
+  const list = loadHistory(cluster);
+  if (!list.length) return "";
+  return html`<details class="wh-history">
+    <summary>
+      ${icon("level")}
+      ${I.T(
+        `Past practice attempts (${list.length})`,
+        `Intentos anteriores de práctica (${list.length})`,
+      )}
+    </summary>
+    <ul class="wh-history-list">
+      ${list.map((snap, idx) => {
+        const dt = snap.savedAt ? new Date(snap.savedAt).toLocaleDateString() : "";
+        const ov = snap.composites?.overall;
+        const parts = DOMAINS.filter((d) => snap.levels?.[d] != null).map(
+          (d) => `${d[0].toUpperCase()} ${snap.levels[d].toFixed(1)}`,
+        );
+        return html`<li>
+          <strong>${I.T(`Attempt ${list.length - idx}`, `Intento ${list.length - idx}`)}</strong>
+          ${dt ? html`<span class="wh-history-date">${dt}</span>` : ""}
+          <span class="wh-history-scores"
+            >${ov != null ? html`<b>${I.T(`Overall ${ov.toFixed(1)}`, `General ${ov.toFixed(1)}`)}</b> · ` : ""}${parts.join(" · ") || I.T("In progress", "En curso")}</span
+          >
+        </li>`;
+      })}
+    </ul>
+  </details>`;
+}
+
 export async function render(ctx) {
   await ensureStylesheet("wida.css");
   const I = i18nFor(ctx);
@@ -83,6 +139,7 @@ export async function render(ctx) {
   const cluster = ALL_CLUSTERS.includes(asked) ? asked : clusterForBand(ctx.band) || "4-5";
   const rec = loadRecord(cluster);
   const s = loadSettings();
+  const mode = loadMode();
   return {
     title: I.S("WIDA Practice Tests", "Pruebas de práctica WIDA"),
     html: html`<article class="wh-page" data-wida-cluster="${cluster}">
@@ -99,30 +156,63 @@ export async function render(ctx) {
               <h2 id="whOrder">${I.T(`${LABEL[cluster][0]}: take the four tests in order`, `${LABEL[cluster][1]}: haz las cuatro pruebas en orden`)}</h2>
               <a class="btn" href="${BASE}/wida-test/${cluster}/report">${icon("level")} ${I.T("My practice report", "Mi informe de práctica")}</a>
             </div>
+            ${modePickerHTML(I, mode)}
             <p class="wh-note">${I.T("Like ACCESS, do Listening and Reading first: your results choose your Speaking and Writing tier. You can take one test at a time, on different days.", "Como en ACCESS, haz primero Comprensión auditiva y Lectura: tus resultados eligen tu nivel de Expresión oral y Escritura. Puedes hacer una prueba a la vez, en días diferentes.")}</p>
             ${domainCards(I, cluster, rec)}
+            ${historyHTML(I, cluster)}
           </section>`}
       <section class="wh-prep" aria-labelledby="whPrep">
-        <h2 id="whPrep">${I.T("Test screens and tools", "Pantallas y herramientas de la prueba")}</h2>
+        <div class="wh-prep-head">
+          <h2 id="whPrep">${I.T("Test screens and tools", "Pantallas y herramientas de la prueba")}</h2>
+          <button type="button" class="btn btn-small" data-wida-sandbox>
+            ${icon("settings")} ${I.T("Try the test tools (2 min)", "Probar las herramientas (2 min)")}
+          </button>
+        </div>
         ${toolsList(I)}
       </section>
       ${cluster === "K" ? "" : teacherPanel(I, cluster, rec, s)}
+      ${sandboxDialogHTML(I)}
     </article>`,
   };
 }
 
-export function onClick(e, ctx) {
+export function mount(root, ctx) {
+  unmount();
+  unmountSb = mountSandbox(root, i18nFor(ctx));
+}
+
+export function unmount() {
+  unmountSb?.();
+  unmountSb = null;
+}
+
+export async function onClick(e, ctx) {
   const page = document.querySelector("[data-wida-cluster]");
   if (!page) return false;
   const cluster = page.dataset.widaCluster;
+  const modeBtn = e.target.closest("[data-wida-mode]");
+  if (modeBtn) {
+    saveMode(modeBtn.dataset.widaMode);
+    ctx.rerender?.();
+    return true;
+  }
   const reset = e.target.closest("[data-wida-reset]");
   if (reset) {
+    try {
+      const form = await loadWidaForm(cluster);
+      archiveAttempt(cluster, loadRecord(cluster), form);
+    } catch {}
     clearDomain(cluster, reset.dataset.widaReset);
     ctx.rerender?.();
     return true;
   }
   if (e.target.closest("[data-wida-reset-all]")) {
+    try {
+      const form = await loadWidaForm(cluster);
+      archiveAttempt(cluster, loadRecord(cluster), form);
+    } catch {}
     clearRecord(cluster);
+    clearHistory(cluster);
     ctx.rerender?.();
     return true;
   }

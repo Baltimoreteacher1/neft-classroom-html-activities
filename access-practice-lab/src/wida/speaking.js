@@ -8,6 +8,7 @@
 import { BASE, html, icon } from "../util.js";
 import { canRecord, start as startRec, stop as stopRec, takesFor } from "../recorder.js";
 import { speakingTasks } from "./engine.js";
+import { mountSpeakingRive, speakingMicHostHTML } from "./speaking-rive.js";
 import { SPEAKING_CAST } from "./voices.js";
 import {
   S,
@@ -28,6 +29,12 @@ export const GUIDE = { name: "Mr. Díaz", img: "pictures/wida/guide-diaz.svg" };
 export const MODEL = { name: "Amara", img: "pictures/wida/model-amara.svg" };
 export const takeKey = (taskId) => `wida:${S.cluster}:${taskId}`;
 let timer = 0;
+let riveCtrl = null;
+
+function disposeRive() {
+  riveCtrl?.dispose?.();
+  riveCtrl = null;
+}
 
 const tasks = () => speakingTasks(S.form, domainRec().tier || "BC");
 const seconds = (task) =>
@@ -184,13 +191,17 @@ function modelScreen(n) {
 function recorderHTML(task, done) {
   const secs = seconds(task);
   if (done)
-    return html`<p class="wt-rec-finished" role="status">
-      ${icon("check")} ${T("Recording Finished", "Grabación terminada")}
-    </p>`;
+    return html`<div class="wt-rec-done-wrap">
+      <p class="wt-rec-finished" role="status">
+        ${icon("check")} ${T("Recording Finished", "Grabación terminada")}
+      </p>
+      ${S.mode === "coach" ? html`<button type="button" class="btn btn-small" data-rec-retry>${T("Try again", "Intentar otra vez")}</button>` : ""}
+    </div>`;
   return html`<div class="wt-recorder" data-recorder>
     <p class="wt-rec-time" data-rec-time>
       ${T(`You have ${secs} seconds to speak.`, `Tienes ${secs} segundos para hablar.`)}
     </p>
+    ${speakingMicHostHTML(S.I)}
     <button type="button" class="wt-record" data-rec-btn disabled>
       ${icon("record")}<span>${T("Record", "Grabar")}</span>
     </button>
@@ -213,8 +224,14 @@ function taskScreen(n) {
     </section>`,
     { next: { enabled: done, onNext: () => go(nextStep(n)) }, progress: [n, tasks().length] },
   );
+  disposeRive();
+  if (!done) {
+    riveCtrl = mountSpeakingRive(S.root);
+    riveCtrl.update({ phase: S.audioDone[key] ? "idle" : "guideSpeaking", recording: false, level: 0 });
+  }
   S.onAudioDone = (k) => {
     if (k !== key) return;
+    riveCtrl?.update({ phase: "idle", recording: false, level: 0 });
     const btn = S.root.querySelector("[data-rec-btn]");
     if (btn) btn.disabled = false;
     if (d.noMic)
@@ -222,6 +239,12 @@ function taskScreen(n) {
   };
   if (S.audioDone[key]) S.onAudioDone(key);
   S.onStageClick = (e) => {
+    if (S.mode === "coach" && e.target.closest("[data-rec-retry]")) {
+      delete d.recorded[task.id];
+      persist();
+      taskScreen(n);
+      return;
+    }
     const btn = e.target.closest("[data-rec-btn]");
     if (!btn || btn.disabled) return;
     if (btn.dataset.on === "1") return finish(task, n, true);
@@ -249,8 +272,12 @@ function begin(task, n, btn) {
     if (left <= 0) finish(task, n, false);
   };
   timer = setInterval(tick, 1000);
+  riveCtrl?.update({ phase: "recording", recording: true, level: 0.1 });
   if (!d.noMic) {
-    startRec(takeKey(task.id), { maxSeconds: total + 1 }).catch(() => {
+    startRec(takeKey(task.id), {
+      maxSeconds: total + 1,
+      onLevel: (level) => riveCtrl?.update({ phase: "recording", recording: true, level }),
+    }).catch(() => {
       d.noMic = true;
       persist();
     });
@@ -261,13 +288,15 @@ function begin(task, n, btn) {
 
 function finish(task, n) {
   clearTimer();
+  riveCtrl?.update({ phase: "done", recording: false, level: 0 });
+  disposeRive();
   const d = domainRec();
   if (!d.noMic) stopRec();
   d.recorded[task.id] = Math.round((Date.now() - (S.recStarted || Date.now())) / 1000);
   persist();
   const host = S.root.querySelector("[data-recorder]");
   if (host)
-    host.outerHTML = `<p class="wt-rec-finished" role="status">${S.I.S("Recording Finished", "Grabación terminada")}</p>`;
+    host.outerHTML = `<div class="wt-rec-done-wrap"><p class="wt-rec-finished" role="status">${S.I.S("Recording Finished", "Grabación terminada")}</p>${S.mode === "coach" ? `<button type="button" class="btn btn-small" data-rec-retry>${S.I.S("Try again", "Intentar otra vez")}</button>` : ""}</div>`;
   say(S.I.S("Recording Finished", "Grabación terminada"));
   setNext(true);
 }
@@ -322,6 +351,11 @@ function directions() {
 
 export function speakingStep(step) {
   clearTimer();
+  disposeRive();
+  S.onUnmount = () => {
+    clearTimer();
+    disposeRive();
+  };
   S.onAudioDone = null;
   if (step === "directions") return directions();
   if (step === "mic") return micCheck();

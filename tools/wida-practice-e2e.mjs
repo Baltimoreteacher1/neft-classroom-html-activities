@@ -32,6 +32,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".mp3": "audio/mpeg",
+  ".wasm": "application/wasm",
 };
 
 function serve() {
@@ -274,11 +275,11 @@ try {
   // 6. Writing: type, review, submit
   await page.goto(`${LAB}/wida-test/${CLUSTER}/writing`);
   await page.locator(".wt-app").waitFor();
-  await page.locator("[data-wt-next]").click();
   const taskTotal = Number(
     (await page.locator(".wt-app").innerText()).match(/· (\d+) tasks/)?.[1] || 2,
   );
   ok(taskTotal >= 2, `Writing announces its task count (${taskTotal})`);
+  await page.locator("[data-wt-next]").click();
   for (let t = 0; t < taskTotal; t += 1) {
     const ed = page.locator("[data-wt-editor]");
     await ed.click();
@@ -308,16 +309,37 @@ try {
   await page.locator("[data-wt-next]").click();
   await page.locator(".wt-done").waitFor();
 
-  // 7. Report: all four domains and rating controls
+  // 7. Report: all four domains, Key Language Uses, Next Practice Moves, Writing X-Ray, and rating controls
   await page.goto(`${LAB}/wida-test/${CLUSTER}/report`);
   await page.locator(".wr-card").first().waitFor();
+  ok((await page.locator(".wr-klu-list li").count()) > 0, "report shows Key Language Uses breakdown");
+  ok((await page.locator(".wr-moves-grid li").count()) > 0, "report shows Next Practice Moves");
+  ok((await page.locator(".wr-xray").count()) > 0, "report shows Writing Linguistic X-Ray");
   ok(
     (await page.locator("[data-wr-rate]").count()) > 0,
     "report offers Speaking and Writing ratings",
   );
   await page.locator("[data-wr-rate='writing']").first().check();
   await page.waitForTimeout(400);
+  await axe(page, "full report");
   await shot(page, `${CLUSTER}-report`);
+
+  // 7b. Hub: mode picker & interactive 2-minute tool sandbox
+  await page.goto(`${LAB}/wida-tests?cluster=${CLUSTER}`);
+  await page.locator("[data-wida-mode='coach']").click();
+  ok(
+    (await page.locator("[data-wida-mode='coach']").getAttribute("aria-pressed")) === "true",
+    "hub switches cleanly to Coach Mode",
+  );
+  await page.locator("[data-wida-sandbox]").click();
+  await page.locator(".wt-sandbox[open]").waitFor();
+  await page.locator("[data-sb-hl]").first().click();
+  ok(
+    (await page.locator("[data-sb-progress]").innerText()).includes("1 / 4"),
+    "Tool Sandbox tracks interactive try-it progress",
+  );
+  await page.locator(".wt-sandbox [value='close'], .wt-sandbox button[type='submit']").first().click();
+  await page.locator("[data-wida-mode='test']").click();
 
   // 8. Tools: magnifier, line guide, options, highlighter
   await page.goto(`${LAB}/wida-test/${CLUSTER}/reading`);

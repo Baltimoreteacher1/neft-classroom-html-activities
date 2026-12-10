@@ -2,7 +2,9 @@
 // the route each routed domain took, a by-standard tally, a full item review, and Speaking/Writing rating
 // against sample answers. Plus the printable Writing booklet for grades 1–3.
 import { BASE, html, icon, raw } from "../util.js";
+import * as audioStore from "../audio-store.js";
 import { takesFor } from "../recorder.js";
+import { KEY_USE_LABELS, analyzeWriting, keyUseBreakdown, nextPracticeMoves } from "./analysis.js";
 import {
   DOMAINS,
   composites,
@@ -15,7 +17,10 @@ import {
   tierFor,
   writingTasks,
 } from "./engine.js";
+import { growthSummary, loadHistory } from "./history.js";
 import { loadRecord, saveRecord } from "./store.js";
+
+const keptUrls = [];
 
 const NAMES = {
   listening: ["Listening", "Comprensión auditiva"],
@@ -109,12 +114,23 @@ function speakingReview(I, form, rec, cluster) {
       ${I.T("Play each recording (recordings stay only in this browser tab), compare it with the samples, and choose the closest level. A teacher can change any rating.", "Escucha cada grabación (solo quedan en esta pestaña), compárala con los ejemplos y elige el nivel más cercano. Un docente puede cambiar cualquier calificación.")}
     </p>
     ${list.map(({ folder, task }) => {
-      const take = takesFor(`wida:${cluster}:${task.id}`).at(-1);
+      const key = `wida:${cluster}:${task.id}`;
+      const take = takesFor(key).at(-1);
       const ex = Object.entries(task.exemplars || {});
-      return html`<article class="wr-task">
+      return html`<article class="wr-task" data-wr-speak-task="${task.id}">
         <h4>${folder.theme} · PL ${task.targetLevel}</h4>
         <p><strong>${task.prompt}</strong></p>
-        ${take ? html`<audio controls src="${take.url}"></audio>` : html`<p class="wr-note">${I.T("No recording in this tab. Rate from memory or ask your teacher.", "No hay grabación en esta pestaña. Califica de memoria o pregunta a tu docente.")}</p>`}
+        <div class="wr-audio-slot" data-wr-audio-slot="${task.id}">
+          ${
+            take
+              ? html`<audio controls src="${take.url}"></audio>
+                  <div class="wr-audio-actions">
+                    ${audioStore.available() ? html`<button type="button" class="btn btn-small" data-wr-keep="${task.id}">${I.T("Keep on this device for teacher", "Guardar en este dispositivo para el docente")}</button>` : ""}
+                    <a class="btn btn-small btn-ghost" href="${take.url}" download="wida-speaking-${task.id}.${take.extension || "webm"}">${I.T("Download clip", "Descargar audio")}</a>
+                  </div>`
+              : html`<p class="wr-note">${I.T("No recording in this tab. Rate from memory or ask your teacher.", "No hay grabación en esta pestaña. Califica de memoria o pregunta a tu docente.")}</p>`
+          }
+        </div>
         <ul class="wr-look">
           ${task.lookFor.map((x) => html`<li>${x}</li>`)}
         </ul>
@@ -144,12 +160,35 @@ function writingReview(I, form, rec) {
     <h3>${I.T("Writing: compare and rate", "Escritura: compara y califica")}</h3>
     ${writingTasks(form, d.tier || "BC").map((t) => {
       const ex = Object.entries(t.anchors || {});
+      const resp = d.responses?.[t.id] || "";
+      const xray = resp ? analyzeWriting(resp, t) : null;
       return html`<article class="wr-task">
         <h4>${t.title}</h4>
         <p><strong>${t.prompt}</strong></p>
         <div class="wr-response">
-          ${d.responses?.[t.id] ? raw(d.responses[t.id]) : html`<em>${form.writingMode === "paper" ? I.T("Written in the paper booklet.", "Escrita en el cuadernillo.") : I.T("No response.", "Sin respuesta.")}</em>`}
+          ${resp ? raw(resp) : html`<em>${form.writingMode === "paper" ? I.T("Written in the paper booklet.", "Escrita en el cuadernillo.") : I.T("No response.", "Sin respuesta.")}</em>`}
         </div>
+        ${
+          xray && xray.words > 0
+            ? html`<div class="wr-xray">
+                <div class="wr-xray-chips">
+                  <span>${I.T(`${xray.words} words`, `${xray.words} palabras`)}</span>
+                  <span>${I.T(`${xray.sentences} sentences`, `${xray.sentences} oraciones`)}</span>
+                  ${xray.wordBankTotal ? html`<span>${I.T(`Word bank: ${xray.wordBankUsed.length}/${xray.wordBankTotal}`, `Banco de palabras: ${xray.wordBankUsed.length}/${xray.wordBankTotal}`)}</span>` : ""}
+                  <span>${I.T(`Connectors: ${xray.connectorsUsed.length}`, `Conectores: ${xray.connectorsUsed.length}`)}</span>
+                  ${xray.numbersCited.length ? html`<span>${I.T(`Data cited: ${xray.numbersCited.length}`, `Datos citados: ${xray.numbersCited.length}`)}</span>` : ""}
+                  ${xray.suggestedLevel != null ? html`<strong class="wr-xray-suggest">${I.T(`Closest sample: Level ${xray.suggestedLevel}`, `Ejemplo más cercano: Nivel ${xray.suggestedLevel}`)}</strong>` : ""}
+                </div>
+                ${
+                  xray.tips.length
+                    ? html`<ul class="wr-xray-tips">
+                        ${xray.tips.map(([en, es]) => html`<li>${I.T(en, es)}</li>`)}
+                      </ul>`
+                    : ""
+                }
+              </div>`
+            : ""
+        }
         <ul class="wr-look">
           ${t.checklist.map((x) => html`<li>${x}</li>`)}
         </ul>
@@ -177,6 +216,10 @@ export function reportHTML(I, form, cluster) {
   const levels = levelsFor(form, rec);
   const comps = composites(levels);
   const rows = standardBreakdown(form, rec);
+  const keyUses = keyUseBreakdown(form, rec);
+  const moves = nextPracticeMoves(form, rec, cluster, BASE);
+  const hist = loadHistory(cluster);
+  const growth = growthSummary(hist, levels);
   const tier = tierFor(levels, rec.tierOverride);
   return html`<article class="wr-page">
     <header class="wr-head">
@@ -227,6 +270,54 @@ export function reportHTML(I, form, cluster) {
       ${I.T(`Speaking and Writing tier from Listening and Reading: ${tierName(tier)}.`, `Nivel de Expresión oral y Escritura según Comprensión auditiva y Lectura: ${tierName(tier)}.`)}
     </p>
     ${
+      growth.count > 1 && Object.keys(growth.deltas).length
+        ? html`<section class="wr-block wr-growth">
+            <h3>${I.T(`Progress across ${growth.count} attempts`, `Progreso en ${growth.count} intentos`)}</h3>
+            <div class="wr-growth-chips">
+              ${Object.entries(growth.deltas).map(([k, delta]) => {
+                const label = k === "overall" ? COMP.overall : NAMES[k] || [k, k];
+                const sign = delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1);
+                return html`<span class="wr-delta ${delta > 0 ? "is-up" : delta < 0 ? "is-down" : ""}">${I.T(...label)}: <strong>${sign}</strong></span>`;
+              })}
+            </div>
+          </section>`
+        : ""
+    }
+    ${
+      moves.length
+        ? html`<section class="wr-block wr-moves">
+            <h3>${I.T("Your next practice moves", "Tus próximos pasos de práctica")}</h3>
+            <ul class="wr-moves-grid" role="list">
+              ${moves.map(
+                (m) => html`<li>
+                  <div>
+                    <strong>${I.T(m.titleEn, m.titleEs)}</strong>
+                    <p>${I.T(m.reasonEn, m.reasonEs)}</p>
+                  </div>
+                  <a class="btn btn-small btn-primary" href="${m.href}">${I.T("Practice", "Practicar")} ${icon("arrow-right")}</a>
+                </li>`,
+              )}
+            </ul>
+          </section>`
+        : ""
+    }
+    ${
+      keyUses.length
+        ? html`<section class="wr-block">
+            <h3>${I.T("By Key Language Use", "Por uso clave del lenguaje")}</h3>
+            <ul class="wr-klu-list" role="list">
+              ${keyUses.map(
+                (k) => html`<li>
+                  <span class="wr-klu-name">${I.T(...KEY_USE_LABELS[k.keyUse])}</span>
+                  <span class="wr-klu-bar" aria-hidden="true"><span style="width:${k.pct}%"></span></span>
+                  <span class="wr-klu-num">${k.right} / ${k.total}</span>
+                </li>`,
+              )}
+            </ul>
+          </section>`
+        : ""
+    }
+    ${
       rows.length
         ? html`<section class="wr-block">
             <h3>${I.T("By standard", "Por estándar")}</h3>
@@ -266,6 +357,51 @@ export function onReportChange(e, cluster) {
   d.ratings[el.dataset.task] = Number(el.value);
   saveRecord(rec);
   return true;
+}
+
+export async function mountReport(root, I, cluster) {
+  unmountReport();
+  if (!audioStore.available()) return;
+  const kept = await audioStore.list();
+  const byTask = new Map(kept.map((m) => [m.task, m]));
+  for (const slot of root.querySelectorAll("[data-wr-audio-slot]")) {
+    const taskId = slot.dataset.wrAudioSlot;
+    const key = `wida:${cluster}:${taskId}`;
+    const meta = byTask.get(key);
+    if (!meta) continue;
+    const url = await audioStore.urlFor(meta.id);
+    if (!url) continue;
+    keptUrls.push(url);
+    slot.innerHTML = `<audio controls src="${url}"></audio><div class="wr-audio-actions"><span class="wr-kept-tag">${I.S("Kept on this device", "Guardado en este dispositivo")}</span><button type="button" class="btn btn-small btn-ghost" data-wr-unkeep="${meta.id}" data-wr-task="${taskId}">${I.S("Delete", "Borrar")}</button></div>`;
+  }
+}
+
+export function unmountReport() {
+  for (const u of keptUrls.splice(0)) URL.revokeObjectURL(u);
+}
+
+export async function onReportClick(e, I, cluster) {
+  const keepBtn = e.target.closest("[data-wr-keep]");
+  if (keepBtn) {
+    const taskId = keepBtn.dataset.wrKeep;
+    const key = `wida:${cluster}:${taskId}`;
+    const take = takesFor(key).at(-1);
+    if (!take) return true;
+    const saved = await audioStore.keep(take, key);
+    if (saved) {
+      keepBtn.disabled = true;
+      keepBtn.textContent = I.S("Kept on this device", "Guardado en este dispositivo");
+    }
+    return true;
+  }
+  const delBtn = e.target.closest("[data-wr-unkeep]");
+  if (delBtn) {
+    await audioStore.remove(delBtn.dataset.wrUnkeep);
+    const slot = delBtn.closest("[data-wr-audio-slot]");
+    if (slot) slot.innerHTML = `<p class="wr-note">${I.S("Recording deleted from this device.", "Grabación borrada de este dispositivo.")}</p>`;
+    return true;
+  }
+  return false;
 }
 
 /** Printable Writing booklet (grades 1–3 handwrite on ACCESS). */

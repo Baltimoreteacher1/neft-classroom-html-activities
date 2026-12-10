@@ -8,6 +8,8 @@
 // a student still at or below 2.5 two stages before the end stops there. Speaking and Writing use the tier
 // the Listening and Reading estimates point to (Pre-A, A or B/C).
 
+import { isEnhancedAnswered, isEnhancedCorrect, isEnhancedType } from "./interactions.js";
+
 export const DOMAINS = ["listening", "reading", "speaking", "writing"];
 export const ROUTED = ["listening", "reading"];
 export const LEVEL_NAMES = {
@@ -37,15 +39,12 @@ const round1 = (n) => Math.round(n * 10) / 10;
 
 export function isCorrect(item, answer) {
   if (answer == null) return false;
-  if (item.type === "multi") {
-    const a = Array.isArray(answer) ? [...answer].sort() : [];
-    return a.length === 2 && a.join() === [...item.answer].sort().join();
-  }
+  if (isEnhancedType(item.type)) return isEnhancedCorrect(item, answer);
   return answer === item.answer;
 }
 
 export function isAnswered(item, answer) {
-  if (item.type === "multi") return Array.isArray(answer) && answer.length === 2;
+  if (isEnhancedType(item.type)) return isEnhancedAnswered(item, answer);
   return typeof answer === "string" && answer.length > 0;
 }
 

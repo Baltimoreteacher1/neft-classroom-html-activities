@@ -10,7 +10,10 @@ import { loadWidaForm } from "../content.js";
 import { canSpeak } from "../speech.js";
 import { stop as stopRecorder } from "../recorder.js";
 import { playLines, stopAudio } from "./audio.js";
-import { isAnswered, levelsFor, routeFor } from "./engine.js";
+import { isAnswered, isCorrect, levelsFor, routeFor } from "./engine.js";
+import { archiveAttempt } from "./history.js";
+import { enhancedChoiceHTML, handleEnhancedChange, handleEnhancedClick, isEnhancedType } from "./interactions.js";
+import { MODE_INFO, coachTipFor, loadMode, quickRouteFor } from "./modes.js";
 import { loadRecord, loadSettings, saveRecord } from "./store.js";
 import {
   applyDisplay,
@@ -31,6 +34,10 @@ export const DOMAIN_NAMES = {
   writing: ["Writing", "Escritura"],
 };
 const TOTAL = { listening: 24, reading: 30 };
+const QUICK_TOTAL = 9;
+const activeRoute = (form, domain, answers) =>
+  S.mode === "quick" ? quickRouteFor(form, domain, answers) : routeFor(form, domain, answers);
+const totalItems = () => (S.mode === "quick" ? QUICK_TOTAL : TOTAL[S.domain]);
 
 /** The one live session. */
 export const S = { root: null, cleanups: [] };
@@ -113,6 +120,17 @@ export async function play(key, lines, onDone) {
   }
   const limit = S.settings.repeatAudio ? 2 : 1;
   if (btn && S.plays[key] < limit) btn.disabled = false;
+  if (S.mode === "coach" && canSpeak() && finished && lines.length && !wrap?.parentElement?.querySelector(".wt-coach-transcript")) {
+    wrap?.insertAdjacentHTML(
+      "afterend",
+      toHtml(
+        html`<details class="wt-coach-transcript">
+          <summary>${T("Read transcript", "Leer transcripción")}</summary>
+          ${lines.map((l) => html`<p>${l}</p>`)}
+        </details>`,
+      ),
+    );
+  }
   onDone?.();
 }
 
@@ -171,6 +189,7 @@ function shellHTML() {
       <div class="wt-title">
         <strong>${T(name[0], name[1])}</strong>
         <span>${S.form.title}</span>
+        ${S.mode && S.mode !== "test" ? html`<em class="wt-mode-pill">${T(...MODE_INFO[S.mode].label)}</em>` : ""}
       </div>
       ${toolbarHTML(S.I, S)}
       <a class="wt-exit" href="${BASE}/wida-tests?cluster=${S.cluster}" data-wt-exit
@@ -229,6 +248,7 @@ export function say(msg) {
 const routedDone = (answers) => Object.keys(answers).length;
 
 function choiceHTML(item, chosen, locked) {
+  if (isEnhancedType(item.type)) return enhancedChoiceHTML(item, chosen, locked, S.I);
   const name = `q-${item.id}`;
   const picture = item.type === "picture";
   return html`<fieldset class="wt-choices ${picture ? "is-picture" : ""} n-${item.options.length}">
@@ -311,8 +331,17 @@ function itemScreen(item, { folder = null, practice = false, index = 0 } = {}) {
         ${listening && folder?.picture ? pictureHTML(folder.picture) : ""}
         ${needsAudio ? playButtonHTML(key) : ""}
         <h2 class="wt-stem" data-focus>${item.stem}</h2>
+        ${
+          S.mode === "coach" && !practice
+            ? html`<details class="wt-coach-tip">
+                <summary>${T("Strategy tip", "Consejo de estrategia")}</summary>
+                <p>${T(...coachTipFor(item.keyUse, S.domain))}</p>
+              </details>`
+            : ""
+        }
         ${choiceHTML(item, chosen, !audioDone)}
         ${practice && chosen ? practiceFeedback(item, chosen) : ""}
+        ${S.mode === "coach" && !practice && isAnswered(item, chosen) ? coachFeedback(item, chosen) : ""}
       </div>
     </section>`,
     {
@@ -328,7 +357,7 @@ function itemScreen(item, { folder = null, practice = false, index = 0 } = {}) {
           advanceRouted();
         },
       },
-      progress: practice ? [0, 1] : [routedDone(d.answers), TOTAL[S.domain]],
+      progress: practice ? [0, 1] : [routedDone(d.answers), totalItems()],
     },
   );
   const context = folder ? [...(folder.script || []), ...folder.items.flatMap((x) => x.audio || [])] : audioLines;
@@ -336,10 +365,18 @@ function itemScreen(item, { folder = null, practice = false, index = 0 } = {}) {
 }
 
 function practiceFeedback(item, chosen) {
-  const right = chosen === item.answer;
+  const right = isCorrect(item, chosen);
   return html`<p class="wt-practice-fb ${right ? "is-right" : "is-wrong"}" role="status">
     ${right ? T("That's right.", "Correcto.") : T("Look again. Practice questions show you how the test works.", "Mira otra vez. Las preguntas de práctica te muestran cómo funciona la prueba.")}
   </p>`;
+}
+
+function coachFeedback(item, chosen) {
+  const right = isCorrect(item, chosen);
+  return html`<div class="wt-practice-fb wt-coach-fb ${right ? "is-right" : "is-wrong"}" role="status">
+    <strong>${right ? T("Correct.", "Correcto.") : T("Not quite — here is why:", "Casi — aquí tienes por qué:")}</strong>
+    <span>${item.rationale}</span>
+  </div>`;
 }
 
 function folderIntro(folder) {
@@ -356,7 +393,7 @@ function folderIntro(folder) {
     </section>`,
     {
       next: { enabled: done, onNext: () => go(`item:${folder.id}:0`) },
-      progress: [routedDone(domainRec().answers), TOTAL[S.domain]],
+      progress: [routedDone(domainRec().answers), totalItems()],
     },
   );
   S.current = { folder, key, audioLines: folder.script, context: [...folder.script, ...folder.items.flatMap((x) => x.audio || [])] };
@@ -366,7 +403,7 @@ function folderIntro(folder) {
 function advanceRouted() {
   const d = domainRec();
   const [, folderId, idx] = d.step.split(":");
-  const route = routeFor(S.form, S.domain, d.answers);
+  const route = activeRoute(S.form, S.domain, d.answers);
   const pos = route.folders.findIndex((f) => f.id === folderId);
   const folder = route.folders[pos];
   const i = Number(idx);
@@ -402,7 +439,7 @@ function routedStep(step) {
         next: {
           enabled: true,
           onNext: () => {
-            const first = routeFor(S.form, S.domain, d.answers).folders[0];
+            const first = activeRoute(S.form, S.domain, d.answers).folders[0];
             go(S.domain === "listening" ? `intro:${first.id}` : `item:${first.id}:0`);
           },
         },
@@ -423,6 +460,9 @@ export function doneScreen() {
   const nextDomain = order[order.indexOf(S.domain) + 1];
   const name = DOMAIN_NAMES[S.domain];
   persist();
+  try {
+    archiveAttempt(S.cluster, S.rec, S.form);
+  } catch {}
   showScreen(
     html`<section class="wt-directions wt-done">
       <h2 data-focus>
@@ -486,11 +526,39 @@ function onClick(e) {
     });
     return;
   }
+  if (S.current?.item && isEnhancedType(S.current.item.type)) {
+    const d = domainRec();
+    const store = S.current.practice ? (d.practice ||= {}) : d.answers;
+    const res = handleEnhancedClick(e, S.current.item, store[S.current.item.id]);
+    if (res.handled) {
+      store[S.current.item.id] = res.answer;
+      persist();
+      const ready = (!S.current.needsAudio || S.audioDone[S.current.key]) && isAnswered(S.current.item, res.answer);
+      setNext(ready);
+      const wrap = S.root.querySelector(".wt-choices");
+      if (wrap) wrap.outerHTML = toHtml(choiceHTML(S.current.item, res.answer, false));
+      return;
+    }
+  }
   S.onStageClick?.(e);
 }
 
 function onChange(e) {
   if (onSettingChange(e, S.root, S)) return;
+  if (S.current?.item && isEnhancedType(S.current.item.type)) {
+    const d = domainRec();
+    const store = S.current.practice ? (d.practice ||= {}) : d.answers;
+    const res = handleEnhancedChange(e, S.current.item, store[S.current.item.id]);
+    if (res.handled) {
+      store[S.current.item.id] = res.answer;
+      persist();
+      const ready = (!S.current.needsAudio || S.audioDone[S.current.key]) && isAnswered(S.current.item, res.answer);
+      setNext(ready);
+      const wrap = S.root.querySelector(".wt-choices");
+      if (wrap) wrap.outerHTML = toHtml(choiceHTML(S.current.item, res.answer, false));
+      return;
+    }
+  }
   const input = e.target.closest("[data-wt-answer]");
   if (input && S.current?.item) {
     const d = domainRec();
@@ -503,6 +571,11 @@ function onChange(e) {
       S.root
         .querySelector(".wt-choices")
         .insertAdjacentHTML("afterend", toHtml(practiceFeedback(S.current.item, input.value)));
+    } else if (S.mode === "coach") {
+      S.root.querySelector(".wt-coach-fb")?.remove();
+      S.root
+        .querySelector(".wt-choices")
+        .insertAdjacentHTML("afterend", toHtml(coachFeedback(S.current.item, input.value)));
     }
     return;
   }
@@ -531,6 +604,7 @@ export async function mountPlayer(root, ctx, I, cluster, domain) {
     I,
     cluster,
     domain,
+    mode: loadMode(),
     tool: "pointer",
     lineGuide: false,
     notepadOpen: false,
@@ -590,6 +664,8 @@ export async function mountPlayer(root, ctx, I, cluster, domain) {
 export function unmountPlayer() {
   stopAudio();
   stopRecorder();
+  S.onUnmount?.();
+  S.onUnmount = null;
   for (const c of S.cleanups || []) c();
   S.cleanups = [];
   S.root = null;

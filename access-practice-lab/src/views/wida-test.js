@@ -25,9 +25,15 @@ export async function render(ctx) {
 
 export async function mount(root, ctx) {
   const host = root.querySelector("[data-wt-host]");
-  if (!host) return;
   const I = i18nFor(ctx);
   const { cluster, domain } = ctx.route;
+  if (!host) {
+    if (domain === "report") {
+      active = "report";
+      return (await import("../wida/report.js")).mountReport(root, I, cluster);
+    }
+    return;
+  }
   if (cluster === "K") {
     active = "kinder";
     return (await import("../wida/kinder.js")).mountKinder(host, ctx, I);
@@ -39,13 +45,18 @@ export async function mount(root, ctx) {
 export function unmount() {
   if (active === "player") import("../wida/player.js").then((m) => m.unmountPlayer());
   if (active === "kinder") import("../wida/kinder.js").then((m) => m.unmountKinder());
+  if (active === "report") import("../wida/report.js").then((m) => m.unmountReport());
   active = null;
 }
 
-export function onClick(e) {
+export async function onClick(e, ctx) {
   if (e.target.closest("[data-wr-print]")) {
     window.print();
     return true;
+  }
+  if (e.target.closest("[data-wr-keep]") || e.target.closest("[data-wr-unkeep]")) {
+    const report = await import("../wida/report.js");
+    return report.onReportClick(e, i18nFor(ctx), ctx.route?.cluster);
   }
   return false;
 }
