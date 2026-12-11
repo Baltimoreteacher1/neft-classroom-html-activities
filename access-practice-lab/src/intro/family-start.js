@@ -1,25 +1,22 @@
 import { sequenceEntryHTML } from "../sequence/entry.js";
 // Family Hub (/family-start): where the home's "Families" door and the Families nav link land.
 //
-// One calm page, top to bottom (2026-12-09 rebuild): a short header with a one-tap switch to the other language and the
-// ONE grade picker (every card below follows it, and it is remembered as the Family Setup grade), then four task cards
-// (the reasons a family comes here: a parent-teacher conference, 5 minutes of practice together, a ready plan for
-// today, what my child practiced), questions to ask about the school day, ready notes to send the teacher, one short
-// "More ways to help" list, the FAQ, and the step-by-step path folded at the end. Every link goes to a page written for families, never a student catalog or a
+// Two steps (Joel, 2026-12-11: "they choose a child's grade (stays on page) and then they choose either family
+// conference or one of the domains to practice which then leads to the activities which are organized, easy to
+// follow, easy to access"). Step 1 is the ONE grade picker in the header (it reloads this page with ?pick= and is
+// remembered as the Family Setup grade). Step 2 is the parent–teacher conference card beside the four skill cards
+// (Listening, Reading, Speaking, Writing); each skill opens /family/practice?skill=<Domain>, that skill's activities
+// in three steps (src/family/domain.js). Below: one "More ways to help at home" list, questions about the school
+// day, notes to the teacher, the FAQ. Every link goes to a page written for families, never a student catalog or a
 // teacher tool (Joel, 2026-12-08: "clicks around to wrong pages, the family conference part is hard to find").
-// The grade comes from ?pick= (this page's grade buttons), else the grade this family chose before (prefs.family.grade).
-// The lab adds ?grades= to every link and the header select has a default band, so neither counts as a family's choice. The Family
-// Tour is one link among several, never the only door (Joel, 2026-11-17: "it shouldn't just go to tour").
-//
-// Quick start reuses the family planner's sessions (src/family/plan.js): unfinished work first, skills spread
-// evenly, trimmed to the length chosen here (5 / 10 / 15 minutes, default 5). The length is the family planner's own
-// preference (prefs.family.minutes), so the two pages never disagree. Minutes are estimates, never a countdown.
+// The grade comes from ?pick=, else the grade this family chose before (prefs.family.grade). The lab adds ?grades=
+// to every link and the header select has a default band, so neither counts as a family's choice. The Family Tour is
+// one link among several, never the only door (Joel, 2026-11-17: "it shouldn't just go to tour").
 import { rememberAudience } from "../audience.js";
 import { isEarlyBand, normalizeBand } from "../bands.js";
 import { bandRows } from "../content.js";
 import { familyTourHost } from "../family-tour-host.js";
-import { playlistHref, sessionMinutes, sessionOptions } from "../family/plan.js";
-import { MINUTES, familyPatch, getFamily } from "../family/state.js";
+import { familyPatch, getFamily } from "../family/state.js";
 import { GRADE_PICKS } from "../grade-bands.js";
 import { i18nFor } from "../i18n.js";
 import { BASE, ensureStylesheet, html, icon } from "../util.js";
@@ -32,8 +29,6 @@ import {
   unmountPathfinders,
 } from "../views/home-pathfinder.js";
 
-export const DEFAULT_QUICK_MINUTES = 5;
-
 const pickFrom = (value) => (GRADE_PICKS.some((p) => p.id === value) ? value : "");
 /** The grade picker id for a saved content band ("3-5" is served by the 4–5 pick). */
 export const pickForBand = (band) => GRADE_PICKS.find((p) => p.content.includes(band))?.id || "";
@@ -41,26 +36,6 @@ export const pickForBand = (band) => GRADE_PICKS.find((p) => p.content.includes(
 export const familyPick = (route, prefs) =>
   pickFrom(route?.pick) || pickForBand(getFamily(prefs).grade);
 const P = (en, es) => [en, es];
-
-/** Short lines a family can act on, shown beside the choices they fit. */
-export const FAMILY_TIPS = Object.freeze({
-  alone: P(
-    "Your child can try this independently.",
-    "Su hijo o hija puede intentarlo solo o sola.",
-  ),
-  explain: P(
-    "Ask your child to explain their answer.",
-    "Pida a su hijo o hija que explique su respuesta.",
-  ),
-  listen: P(
-    "Listen together, then let your child try.",
-    "Escuchen juntos y luego deje que su hijo o hija lo intente.",
-  ),
-  again: P("It is okay to practice again.", "Está bien practicar otra vez."),
-});
-
-/** The quick-start length: the family planner's saved length when it is 5, 10 or 15, else 5. */
-export const quickMinutes = (prefs) => getFamily(prefs).minutes || DEFAULT_QUICK_MINUTES;
 
 /** The family guide pages (/access-guide/families/*) name grades k-1, 2-3, 4-5, 6-8. */
 export function guideGrade(pick) {
@@ -72,64 +47,84 @@ const guideHref = (path, pick) => {
   return `/access-guide/families/${path}/${g ? `?grade=${encodeURIComponent(g)}` : ""}`;
 };
 
+/** The four skills a family can practice, in the order the lab lists them. */
+export const FAMILY_DOMAINS = Object.freeze([
+  {
+    id: "Listening",
+    icon: "listening",
+    name: P("Listening", "Escuchar"),
+    detail: P("Your child listens to a short talk and answers questions.", "Su hijo o hija escucha una charla corta y responde preguntas."),
+    action: P("Practice listening", "Practicar escuchar"),
+  },
+  {
+    id: "Reading",
+    icon: "reading",
+    name: P("Reading", "Leer"),
+    detail: P("Your child reads a short text and answers questions.", "Su hijo o hija lee un texto corto y responde preguntas."),
+    action: P("Practice reading", "Practicar lectura"),
+  },
+  {
+    id: "Speaking",
+    icon: "speaking",
+    name: P("Speaking", "Hablar"),
+    detail: P("Your child says answers out loud. You listen.", "Su hijo o hija dice sus respuestas en voz alta. Usted escucha."),
+    action: P("Practice speaking", "Practicar hablar"),
+  },
+  {
+    id: "Writing",
+    icon: "writing",
+    name: P("Writing", "Escribir"),
+    detail: P("Your child writes a few sentences about a question.", "Su hijo o hija escribe unas oraciones sobre una pregunta."),
+    action: P("Practice writing", "Practicar escritura"),
+  },
+]);
+
 /**
- * What the Family Hub offers, in the order families see it. `main` is the four big task cards (the reasons a family
- * comes here); `more` is one short list of other family pages. Every page here is written for families: nothing
- * drops a parent into a student catalog or a teacher tool. Lab links carry ?grades=<pick>; guide links ?grade=.
+ * What the Family Hub offers (Joel, 2026-12-11): choose the grade, then either the parent–teacher conference or one
+ * of the four skills, which leads to that skill's organized activities (/family/practice?skill=). `more` is one short
+ * list of other family pages below. Every page here is written for families: nothing drops a parent into a student
+ * catalog or a teacher tool. Lab links carry ?grades=<pick>; guide links ?grade=.
  */
 export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
   const q = pick ? `?grades=${pick}` : "";
   const early = pick ? isEarlyBand(normalizeBand(pick)) : false;
-  const main = [
-    {
-      id: "conference",
-      icon: "speaking",
-      href: guideHref("conference-guide", pick),
-      name: P("Parent–teacher conference", "Conferencia con el maestro o la maestra"),
-      detail: P(
-        "Five steps on your phone: what is on your mind, questions to ask, talk with your child, notes in the meeting, and a plan to take home.",
-        "Cinco pasos en su teléfono: qué le preocupa, preguntas para hacer, hablar con su hijo o hija, notas en la reunión y un plan para llevar a casa.",
-      ),
-      action: P("Open the conference kit", "Abrir el kit para la conferencia"),
-    },
+  const conference = {
+    id: "conference",
+    icon: "speaking",
+    href: guideHref("conference-guide", pick),
+    name: P("Parent–teacher conference", "Conferencia con el maestro o la maestra"),
+    detail: P(
+      "Get ready for the meeting on your phone: what is on your mind, questions to ask, talk with your child, notes in the meeting, and a plan to take home.",
+      "Prepárese para la reunión en su teléfono: qué le preocupa, preguntas para hacer, hablar con su hijo o hija, notas en la reunión y un plan para llevar a casa.",
+    ),
+    action: P("Open the conference kit", "Abrir el kit para la conferencia"),
+  };
+  const domains = FAMILY_DOMAINS.map((d) => ({
+    ...d,
+    href: `${BASE}/family/practice?skill=${d.id}${pick ? `&grades=${pick}` : ""}`,
+  }));
+  const more = [
     {
       id: "quick",
       icon: "play",
       href: `${BASE}/family/practice${q}`,
-      name: P("Practice together for 5 minutes", "Practiquen juntos 5 minutos"),
-      detail: P(
-        "Short English practice for your child's grade. It starts with work your child has not done yet.",
-        "Práctica corta de inglés para el grado de su hijo o hija. Empieza con lo que todavía no ha hecho.",
-      ),
-      action: P("Choose a practice session", "Elegir una sesión de práctica"),
-      tip: FAMILY_TIPS.alone,
+      name: P("A short mixed session", "Una sesión corta y variada"),
+      detail: P("5 to 15 minutes across all four skills.", "De 5 a 15 minutos con las cuatro destrezas."),
     },
     {
       id: "today",
       icon: "families",
       href: `${BASE}/family/today${q}`,
       name: P("A 10-minute plan for today", "Un plan de 10 minutos para hoy"),
-      detail: P(
-        "One question to talk about, five new words, one short activity and a story to read aloud.",
-        "Una pregunta para conversar, cinco palabras nuevas, una actividad corta y un cuento para leer en voz alta.",
-      ),
-      action: P("Open today's plan", "Abrir el plan de hoy"),
-      tip: FAMILY_TIPS.listen,
+      detail: P("A question, five words, an activity and a story.", "Una pregunta, cinco palabras, una actividad y un cuento."),
     },
     {
       id: "progress",
       icon: "growth",
       href: `${BASE}/family/progress${q}`,
       name: P("See what my child practiced", "Ver lo que practicó mi hijo o hija"),
-      detail: P(
-        "What your child worked on and what to try next, in plain words. It is practice, not a test score.",
-        "En qué trabajó su hijo o hija y qué probar después, en palabras sencillas. Es práctica, no un puntaje.",
-      ),
-      action: P("See our practice", "Ver nuestra práctica"),
-      tip: FAMILY_TIPS.again,
+      detail: P("Practice on this device, not a test score.", "La práctica en este dispositivo, no un puntaje."),
     },
-  ];
-  const more = [
     // Grades K–3 read in their own Story Time (/early); the Reading Room is written for grades 3–8.
     {
       id: "read",
@@ -143,10 +138,7 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
       icon: "conversation",
       href: `${BASE}/talk-table${q}`,
       name: P("Talk Table", "Mesa de conversación"),
-      detail: P(
-        "A conversation game for the dinner table.",
-        "Un juego de conversación para la mesa.",
-      ),
+      detail: P("A conversation game for the dinner table.", "Un juego de conversación para la mesa."),
     },
     {
       id: "resources",
@@ -163,10 +155,7 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
       icon: "road",
       href: tourHost ? `${BASE}/family-tour/${q}` : `${BASE}/practice-together${q}`,
       name: P("Take the Family Tour", "Hacer el recorrido familiar"),
-      detail: P(
-        "A guided walk through the site. About 8 minutes.",
-        "Un recorrido guiado por el sitio. Unos 8 minutos.",
-      ),
+      detail: P("A guided walk through the site. About 8 minutes.", "Un recorrido guiado por el sitio. Unos 8 minutos."),
     },
     {
       id: "museum",
@@ -180,20 +169,10 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
       icon: "help",
       href: `${BASE}/family/help${q}`,
       name: P("Family help", "Ayuda para familias"),
-      detail: P(
-        "Saving work, the microphone and phones.",
-        "Guardar el trabajo, el micrófono y los teléfonos.",
-      ),
+      detail: P("Saving work, the microphone and phones.", "Guardar el trabajo, el micrófono y los teléfonos."),
     },
   ];
-  return { main, more };
-}
-
-/** The quick-start set for a band and length: the family planner's recommended session. */
-async function quickSet(ctx, band, minutes) {
-  const rows = await bandRows(band).catch(() => []);
-  if (!rows.length) return [];
-  return sessionOptions({ rows, band, minutes, tiers: ctx.prefs.tiers }).recommended;
+  return { conference, domains, more };
 }
 
 /** The page's one grade picker. Every card below follows it. */
@@ -207,13 +186,10 @@ function pickerHTML(I, pick) {
     tabindex="-1"
   >
     <p class="tb-picker-label" id="fsPickLabel">
-      ${
+      <span class="fs-stepno" aria-hidden="true">1</span>${
         chosen
-          ? I.T(
-              `Your child's grade: ${chosen.name[0]}`,
-              `Grado de su hijo o hija: ${chosen.name[1]}`,
-            )
-          : I.T("First, choose your child's grade", "Primero, elija el grado de su hijo o hija")
+          ? I.T(`Your child's grade: ${chosen.name[0]}`, `Grado de su hijo o hija: ${chosen.name[1]}`)
+          : I.T("Choose your child's grade", "Elija el grado de su hijo o hija")
       }
     </p>
     <div class="tb-picker-btns">
@@ -247,63 +223,59 @@ function langNudgeHTML(I) {
   </p>`;
 }
 
-const tipHTML = (I, tip) =>
-  tip ? html`<p class="fs-tip">${icon("bulb")} ${I.T(tip[0], tip[1])}</p>` : "";
-
-/** The practice card's own controls: length, then one Start button. Without a grade it points up to the picker. */
-function quickControlsHTML(I, choice, quick) {
-  if (!quick)
-    return html`<a class="btn btn-secondary fs-task-go" href="#fsPick" data-fs-to-pick
-      >${icon("arrow-right")} ${I.T("Choose the grade first", "Primero elija el grado")}</a
-    >`;
-  const { set, minutes, band, gradeName } = quick;
-  const title = I.S(`Family practice · ${gradeName[0]}`, `Práctica en familia · ${gradeName[1]}`);
-  const about = set.length ? sessionMinutes(set) : minutes;
-  return html`<div class="fs-len" role="group" aria-labelledby="fsLenLabel">
-      <span class="fs-len-label" id="fsLenLabel">${I.T("How long?", "¿Cuánto tiempo?")}</span>
-      ${MINUTES.map(
-        (m) =>
-          html`<button
-            type="button"
-            class="band-btn"
-            data-fs-minutes="${m}"
-            aria-pressed="${String(m === minutes)}"
-          >
-            ${I.T(`${m} min`, `${m} min`)}
-          </button>`,
-      )}
-    </div>
-    <a
-      class="btn btn-primary btn-big fs-go fs-task-go"
-      href="${set.length ? playlistHref(set, title, band) : choice.href}"
-      data-family-start="quick"
-      >${icon("play")}
-      ${set.length ? I.T(`Start · about ${about} min`, `Empezar · unos ${about} min`) : I.T(choice.action[0], choice.action[1])}</a
-    >
-    ${set.length ? html`<a class="fs-task-alt" href="${choice.href}" data-family-start="quick-choose">${I.T("Or choose another session", "O elija otra sesión")}</a>` : ""}`;
+/** One big choice: the conference, or one of the four skills. Without a grade, a skill card points up to the picker. */
+function conferenceHTML(I, c) {
+  return html`<a class="fs-path fs-conf" href="${c.href}" data-family-start="conference">
+    <span class="fs-path-ic" aria-hidden="true">${icon(c.icon)}</span>
+    <h3 id="fsConfTitle">${I.T(c.name[0], c.name[1])}</h3>
+    <p>${I.T(c.detail[0], c.detail[1])}</p>
+    <span class="fs-path-go">${I.T(c.action[0], c.action[1])} ${icon("arrow-right")}</span>
+  </a>`;
 }
 
-function taskHTML(I, c, quick) {
-  const body = html`<span class="fs-task-ic" aria-hidden="true">${icon(c.icon)}</span>
-    <h3 id="fsTask-${c.id}">${I.T(c.name[0], c.name[1])}</h3>
-    <p>${I.T(c.detail[0], c.detail[1])}</p>`;
-  if (c.id === "quick")
-    return html`<li class="fs-task is-quick" aria-labelledby="fsTask-${c.id}">
-      ${body} ${quickControlsHTML(I, c, quick)} ${tipHTML(I, c.tip)}
-    </li>`;
-  return html`<li class="fs-task is-${c.id}" aria-labelledby="fsTask-${c.id}">
-    ${body}
+function domainCardHTML(I, d, pick, count) {
+  const ready = Boolean(pick);
+  return html`<li>
     <a
-      class="btn ${c.id === "conference" ? "btn-primary" : "btn-secondary"} fs-task-go"
-      href="${c.href}"
-      data-family-start="${c.id}"
-      >${I.T(c.action[0], c.action[1])} ${icon("arrow-right")}</a
+      class="fs-path fs-domain d-${d.id.toLowerCase()}"
+      href="${ready ? d.href : "#fsPick"}"
+      data-family-start="${d.id.toLowerCase()}"
+      ${ready ? "" : html`data-fs-to-pick`}
     >
-    ${tipHTML(I, c.tip)}
+      <span class="fs-path-ic" aria-hidden="true">${icon(d.icon)}</span>
+      <h3>${I.T(d.name[0], d.name[1])}</h3>
+      <p>${I.T(d.detail[0], d.detail[1])}</p>
+      ${ready && count ? html`<span class="fs-path-meta">${I.T(`${count} activities in 3 steps`, `${count} actividades en 3 pasos`)}</span>` : ""}
+      <span class="fs-path-go"
+        >${ready ? I.T(d.action[0], d.action[1]) : I.T("Choose the grade first", "Primero elija el grado")} ${icon("arrow-right")}</span
+      >
+    </a>
   </li>`;
 }
 
-function moreHTML(I, more) {
+function pathsHTML(I, { conference, domains }, pick, counts) {
+  return html`<section class="fs-paths" aria-labelledby="fsPathsTitle">
+    <h2 id="fsPathsTitle" tabindex="-1">
+      <span class="fs-stepno" aria-hidden="true">2</span>${I.T("What would you like to do?", "¿Qué le gustaría hacer?")}
+    </h2>
+    <div class="fs-paths-grid">
+      <div class="fs-col">
+        <h3 class="fs-col-title">${I.T("Meeting with the teacher?", "¿Tiene una reunión con el maestro?")}</h3>
+        ${conferenceHTML(I, conference)}
+      </div>
+      <div class="fs-domains" role="group" aria-labelledby="fsDomainsTitle">
+        <h3 class="fs-col-title" id="fsDomainsTitle">
+          ${I.T("Or practice English at home: pick a skill", "O practiquen inglés en casa: elija una destreza")}
+        </h3>
+        <ul class="fs-domain-grid">
+          ${domains.map((d) => domainCardHTML(I, d, pick, counts[d.id] || 0))}
+        </ul>
+      </div>
+    </div>
+  </section>`;
+}
+
+function moreHTML(I, more, extra = "") {
   return html`<section class="fs-more-list" aria-labelledby="fsMoreTitle">
     <h2 id="fsMoreTitle">${I.T("More ways to help at home", "Más maneras de ayudar en casa")}</h2>
     <ul class="fs-more-links">
@@ -320,6 +292,7 @@ function moreHTML(I, more) {
           </li>`,
       )}
     </ul>
+    ${extra}
   </section>`;
 }
 
@@ -327,13 +300,10 @@ export async function render(ctx) {
   const I = i18nFor(ctx);
   const pick = familyPick(ctx.route, ctx.prefs);
   const band = (pick && normalizeBand(pick)) || ctx.band;
-  const { main, more } = familyChoices(pick);
-  let quick = null;
-  if (pick) {
-    const minutes = quickMinutes(ctx.prefs);
-    const set = await quickSet(ctx, band, minutes);
-    quick = { set, minutes, band, pick, gradeName: GRADE_PICKS.find((p) => p.id === pick).name };
-  }
+  const choices = familyChoices(pick);
+  // Activity counts per skill for the chosen grade, so each card says what is behind it.
+  const counts = {};
+  if (pick) for (const r of await bandRows(band).catch(() => [])) counts[r.domain] = (counts[r.domain] || 0) + 1;
   const [{ subjectCardsHTML }] = await Promise.all([
     import("../subjects/cards.js"),
     ensureStylesheet("subjects.css"),
@@ -381,14 +351,8 @@ export async function render(ctx) {
           />
         </div>
       </header>
-      ${sequenceEntryHTML(I, { band: pick ? band : "", role: "family" })}
-      <section class="fs-tasks" aria-labelledby="fsTasksTitle">
-        <h2 id="fsTasksTitle">${I.T("What do you need today?", "¿Qué necesita hoy?")}</h2>
-        <ul class="fs-task-grid">
-          ${main.map((c) => taskHTML(I, c, quick))}
-        </ul>
-      </section>
-      ${school} ${familyMessagesHTML(I)} ${moreHTML(I, more)} ${familyFaqHTML(I, pick)}
+      ${pathsHTML(I, choices, pick, counts)} ${moreHTML(I, choices.more, sequenceEntryHTML(I, { band: pick ? band : "", role: "family" }))}
+      ${school} ${familyMessagesHTML(I)} ${familyFaqHTML(I, pick)}
       ${pathfinderHostHTML(I, { kinds: ["family"] })}
     </article>`,
   };
@@ -404,6 +368,12 @@ export function mount(root, ctx) {
     const grade = normalizeBand(pressed);
     if (grade && getFamily(ctx.prefs).grade !== grade)
       ctx.setPrefs(familyPatch(ctx.prefs, { grade }));
+    // The grade is step 1, so after a press take the family straight to step 2 (after the lab's own focus handling).
+    requestAnimationFrame(() => {
+      const next = document.getElementById("fsPathsTitle");
+      next?.scrollIntoView({ block: "start" });
+      next?.focus({ preventScroll: true });
+    });
   }
   void mountPathfinders(root, ctx);
   // Luma, the family guide (lp/assets/luma), greets families here. Loaded only by this view, so it never reaches a
@@ -428,11 +398,5 @@ export function onClick(e, ctx) {
     target?.focus({ preventScroll: true });
     return true;
   }
-  const len = e.target.closest?.("[data-fs-minutes]");
-  if (!len) return false;
-  const minutes = Number(len.dataset.fsMinutes);
-  if (!MINUTES.includes(minutes)) return false;
-  ctx.setPrefs(familyPatch(ctx.prefs, { minutes }));
-  ctx.rerender();
-  return true;
+  return false;
 }

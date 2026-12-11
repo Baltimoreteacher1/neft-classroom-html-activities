@@ -6,10 +6,21 @@ import { BASE, copyText, html, icon } from "../util.js";
 import { MINUTES, familyPatch, getFamily } from "./state.js";
 import { SKILL_GUIDE, fitOf, playlistHref, sessionMinutes, sessionOptions } from "./plan.js";
 import { SKILLS, crumbs, skillIcon, skillName, subnavHTML } from "./ui.js";
+import * as domainPage from "./domain.js";
 
 const query = () => new URLSearchParams(location.search);
 
 const DEFAULT_LENGTH = 5;
+
+/**
+ * A family that picked one skill on the Family Hub (?skill= alone) gets that skill's own page. The finder keeps the
+ * filter links it always had: they carry #finder, minutes or level.
+ */
+export function domainView(search = location.search, hash = location.hash) {
+  const q = new URLSearchParams(search);
+  if (hash === "#finder" || q.has("minutes") || q.has("level")) return "";
+  return domainPage.domainFrom(q.get("skill"));
+}
 const PAIR_SEP = { en: "; then ", es: "; luego " };
 
 /** "About 6 min", plus an honest note when the set runs past the length the family chose. */
@@ -103,6 +114,8 @@ function finder(I, rows, band) {
 }
 
 export async function render(ctx, I) {
+  const domain = domainView();
+  if (domain) return domainPage.render(ctx, I, domain);
   const band = ctx.band;
   const family = getFamily(ctx.prefs);
   // An unset length reads as five minutes, the same default as the family quick start.
@@ -144,6 +157,7 @@ export async function render(ctx, I) {
 }
 
 export function onClick(e, ctx) {
+  if (domainView() && domainPage.onClick(e, ctx)) return true;
   const m = e.target.closest("[data-fam-minutes-set]");
   if (m) {
     ctx.setPrefs(familyPatch(ctx.prefs, { minutes: Number(m.dataset.famMinutesSet) }));
