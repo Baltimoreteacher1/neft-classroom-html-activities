@@ -80,7 +80,11 @@ for (const width of [390, 1366]) {
     const h1 = (await page.textContent("#app h1").catch(() => "")) || "";
     // Since ebbc4bbf79 the K-2 hub opens with the shared audience doors, whose h1 is the site's; the grade name is in
     // the hub's own title (#earlyTitle) right below it.
-    const hubTitle = (await page.textContent("#earlyTitle").catch(() => "")) || "";
+    // Read it only where it exists: page.textContent() waits up to 30s for a missing element, which made every
+    // activity route here cost half a minute and the whole check run past the gate's timeout.
+    const hubTitle = await page.evaluate(
+      () => document.querySelector("#earlyTitle")?.textContent || "",
+    );
     if (heading && !h1.includes(heading) && !hubTitle.includes(heading))
       fail(
         `${width} ${path}: neither h1 "${h1.trim()}" nor the hub title "${hubTitle.trim()}" has "${heading}"`,

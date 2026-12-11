@@ -37,7 +37,7 @@ const REGISTERS = {
     floorTop: "#1A2650",
     floorBottom: "#080E25",
     star: 0.75,
-    paper: "#FFFDF8",
+    paper: "#fcfdff",
     shelf: "#24336A",
     rim: "#9AA6D2",
     sun: null,
@@ -52,7 +52,7 @@ const REGISTERS = {
     floorTop: "#33447C",
     floorBottom: "#1D2B58",
     star: 0,
-    paper: "#FFFDF8",
+    paper: "#fcfdff",
     shelf: "#2C3D78",
     rim: "#D5DCEB",
     sun: "#FFE9C4",
@@ -154,15 +154,15 @@ export function hallSVG(band) {
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R.skyTop}"/><stop offset="1" stop-color="${R.skyBottom}"/></linearGradient>
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R.floorTop}"/><stop offset="1" stop-color="${R.floorBottom}"/></linearGradient>
 <radialGradient id="poolOcean"><stop offset="0" stop-color="#91E2D6" stop-opacity=".55"/><stop offset="1" stop-color="#15969A" stop-opacity="0"/></radialGradient>
-<radialGradient id="poolIvory"><stop offset="0" stop-color="#FFFDF8" stop-opacity=".5"/><stop offset="1" stop-color="#D5DCEB" stop-opacity="0"/></radialGradient>
+<radialGradient id="poolIvory"><stop offset="0" stop-color="#fcfdff" stop-opacity=".5"/><stop offset="1" stop-color="#D5DCEB" stop-opacity="0"/></radialGradient>
 <radialGradient id="poolRose"><stop offset="0" stop-color="#F2B8A6" stop-opacity=".55"/><stop offset="1" stop-color="#C8553D" stop-opacity="0"/></radialGradient>
 <radialGradient id="poolCopper"><stop offset="0" stop-color="#F5D6A8" stop-opacity=".6"/><stop offset="1" stop-color="#D28B58" stop-opacity="0"/></radialGradient>
-<linearGradient id="beamIvory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8" stop-opacity=".22"/><stop offset="1" stop-color="#FFFDF8" stop-opacity="0"/></linearGradient>
+<linearGradient id="beamIvory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcfdff" stop-opacity=".22"/><stop offset="1" stop-color="#fcfdff" stop-opacity="0"/></linearGradient>
 <linearGradient id="beamRose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B8A6" stop-opacity=".34"/><stop offset="1" stop-color="#F2B8A6" stop-opacity=".02"/></linearGradient>
 <linearGradient id="beamCopper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5D6A8" stop-opacity=".7"/><stop offset="1" stop-color="#F5D6A8" stop-opacity="0"/></linearGradient>
 <radialGradient id="dome" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#91E2D6" stop-opacity=".42"/><stop offset="1" stop-color="#15969A" stop-opacity=".08"/></radialGradient>
 <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9562E"/><stop offset="1" stop-color="#5E2C17"/></linearGradient>
-<linearGradient id="page" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EFE9E4"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
+<linearGradient id="page" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6ecf3"/><stop offset="1" stop-color="#fcfdff"/></linearGradient>
 <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
 </defs>
 <rect width="${W}" height="${floorY}" fill="url(#wall)"/>
@@ -188,14 +188,14 @@ ${books(478, 240, 244, 1)}${books(478, 320, 244, 5)}${books(478, 400, 244, 9)}
 <ellipse cx="1040" cy="735" rx="230" ry="60" fill="url(#poolCopper)"/>
 <g>
 <rect x="566" y="420" width="68" height="84" rx="6" fill="#2C3D78"/><path d="M548 420H652L640 404H560Z" fill="#455A9A"/>
-<path d="M600 404L536 388L540 366L600 380Z" fill="url(#page)"/><path d="M600 404L664 388L660 366L600 380Z" fill="#FFFDF8"/>
+<path d="M600 404L536 388L540 366L600 380Z" fill="url(#page)"/><path d="M600 404L664 388L660 366L600 380Z" fill="#fcfdff"/>
 <path d="M548 380L590 389M548 388L590 397M610 389L652 380M610 397L652 388" stroke="#9AA6D2" stroke-width="2"/>
 </g>
 ${person({ x: 676, y: 386, s: 0.62, skin: "#8A5A3C", shirt: "#5A9481", hair: "#1B1410" })}
 <g>
 <rect x="232" y="540" width="106" height="66" rx="8" fill="#0B3F4E"/><ellipse cx="285" cy="540" rx="58" ry="12" fill="#15969A"/>
 <path d="M200 540A85 85 0 0 1 370 540Z" fill="url(#dome)" stroke="#91E2D6" stroke-opacity=".7" stroke-width="2.5"/>
-<path d="M226 520A60 60 0 0 1 344 520" fill="none" stroke="#FFFDF8" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+<path d="M226 520A60 60 0 0 1 344 520" fill="none" stroke="#fcfdff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
 <circle cx="285" cy="500" r="14" fill="#075568" stroke="#91E2D6" stroke-width="3"/>
 <g fill="none" stroke="#91E2D6" stroke-linecap="round" stroke-width="3"><path d="M305 484A26 26 0 0 1 305 516" opacity=".9"/><path d="M318 474A42 42 0 0 1 318 526" opacity=".6"/><path d="M265 484A26 26 0 0 0 265 516" opacity=".9"/><path d="M252 474A42 42 0 0 0 252 526" opacity=".6"/></g>
 <g fill="#91E2D6">${[6, 14, 22, 12, 26, 18, 8, 20, 12, 6].map((h, i) => `<rect x="${246 + i * 8}" y="${578 - h / 2}" width="4" height="${h}" rx="2"/>`).join("")}</g>
@@ -212,17 +212,17 @@ ${person({
 })}<path d="M128 466A22 22 0 0 1 172 466" fill="none" stroke="#075568" stroke-width="5"/><rect x="122" y="462" width="9" height="16" rx="4" fill="#075568"/><rect x="169" y="462" width="9" height="16" rx="4" fill="#075568"/>
 <path d="M840 0H900L990 610H750Z" fill="url(#beamRose)"/>
 <ellipse cx="870" cy="612" rx="130" ry="26" fill="#5A1F1A"/><ellipse cx="870" cy="604" rx="130" ry="26" fill="#C8553D"/><ellipse cx="870" cy="602" rx="112" ry="19" fill="#B06A87" opacity=".7"/>
-<g><path d="M842 604V520" stroke="#D5DCEB" stroke-width="4"/><path d="M826 604H858" stroke="#D5DCEB" stroke-width="4" stroke-linecap="round"/><rect x="834" y="494" width="16" height="30" rx="8" fill="#EFE9E4"/></g>
+<g><path d="M842 604V520" stroke="#D5DCEB" stroke-width="4"/><path d="M826 604H858" stroke="#D5DCEB" stroke-width="4" stroke-linecap="round"/><rect x="834" y="494" width="16" height="30" rx="8" fill="#e6ecf3"/></g>
 ${person({ x: 896, y: 440, s: 1.02, len: 162, skin: "#6E4630", shirt: "#5A1F1A", hair: "#120C0A" })}
 <path d="M872 520L854 506" stroke="#6E4630" stroke-width="12" stroke-linecap="round"/>
-<g><rect x="914" y="352" width="210" height="58" rx="18" fill="#FFFDF8"/><path d="M936 408L926 430L956 410Z" fill="#FFFDF8"/><text x="1019" y="388" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#5A1F1A">I noticed that…</text></g>
+<g><rect x="914" y="352" width="210" height="58" rx="18" fill="#fcfdff"/><path d="M936 408L926 430L956 410Z" fill="#fcfdff"/><text x="1019" y="388" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#5A1F1A">I noticed that…</text></g>
 <g><path d="M960 760L1010 660H1200V760Z" fill="url(#desk)"/><path d="M1010 660H1200V676H1004Z" fill="#C06A3B"/></g>
 <path d="M1108 500L1156 474L1220 690H990Z" fill="url(#beamCopper)" opacity=".75"/>
 <g><path d="M1170 662V560L1130 470" fill="none" stroke="#3B2216" stroke-width="7" stroke-linecap="round"/><path d="M1100 490L1142 460L1162 484L1116 512Z" fill="#D28B58"/><circle cx="1132" cy="470" r="6" fill="#3B2216"/></g>
-<g transform="rotate(-7 1060 672)"><rect x="1018" y="642" width="96" height="62" rx="3" fill="#EFE9E4"/></g>
-<g transform="rotate(4 1085 680)"><rect x="1036" y="648" width="100" height="64" rx="3" fill="#FFFDF8"/><path d="M1048 664H1120M1048 676H1124M1048 688H1112M1048 700H1096" stroke="#D28B58" stroke-width="2.4" stroke-linecap="round"/></g>
+<g transform="rotate(-7 1060 672)"><rect x="1018" y="642" width="96" height="62" rx="3" fill="#e6ecf3"/></g>
+<g transform="rotate(4 1085 680)"><rect x="1036" y="648" width="100" height="64" rx="3" fill="#fcfdff"/><path d="M1048 664H1120M1048 676H1124M1048 688H1112M1048 700H1096" stroke="#D28B58" stroke-width="2.4" stroke-linecap="round"/></g>
 <path d="M1140 720L1176 672" stroke="#1D2B58" stroke-width="5" stroke-linecap="round"/><path d="M1176 672L1182 664" stroke="#D28B58" stroke-width="5" stroke-linecap="round"/>
-<g opacity=".95">${chip(392, 404, "First,", "#E2F3F0", "#075568")}${chip(500, 186, "evidence", "#FFFDF8", "#2A4386")}${chip(760, 300, "¿Por qué?", "#F8EBF0", "#7D3354", "es")}${chip(940, 640, "therefore", "#FBEFE3", "#884326")}</g>
+<g opacity=".95">${chip(392, 404, "First,", "#E2F3F0", "#075568")}${chip(500, 186, "evidence", "#fcfdff", "#2A4386")}${chip(760, 300, "¿Por qué?", "#F8EBF0", "#7D3354", "es")}${chip(940, 640, "therefore", "#FBEFE3", "#884326")}</g>
 <g><ellipse cx="40" cy="640" rx="16" ry="70" fill="#162A2A" transform="rotate(-28 40 640)"/><ellipse cx="92" cy="628" rx="15" ry="74" fill="#1B3A36" transform="rotate(12 92 628)"/><ellipse cx="140" cy="676" rx="13" ry="58" fill="#162A2A" transform="rotate(38 140 676)"/><ellipse cx="18" cy="700" rx="13" ry="52" fill="#1B3A36" transform="rotate(-58 18 700)"/><ellipse cx="70" cy="598" rx="12" ry="60" fill="#264E48" transform="rotate(-4 70 598)"/><ellipse cx="118" cy="612" rx="11" ry="52" fill="#264E48" transform="rotate(26 118 612)"/><path d="M40 760C46 720 58 690 70 650M70 760C78 720 92 690 96 640M100 760C110 730 124 706 140 690" stroke="#264E48" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0 760V735C40 728 140 728 180 735V760Z" fill="#080E25"/></g>
 </svg>
 `;
@@ -283,8 +283,8 @@ export function studioSVG(domain) {
 <rect x="8" y="8" width="464" height="344" rx="28" fill="url(#g)"/><rect x="8" y="8" width="464" height="344" rx="28" fill="url(#l)"/>
 <g stroke="#91E2D6" stroke-opacity=".08">${[60, 100, 140, 180, 220, 260, 300].map((y) => `<line x1="30" y1="${y}" x2="450" y2="${y}"/>`).join("")}</g>
 <g fill="#91E2D6">${bars}</g>
-<path d="M176 132a64 64 0 0 1 128 0" fill="none" stroke="#FFFDF8" stroke-width="12" stroke-linecap="round"/>
-<rect x="158" y="120" width="34" height="56" rx="14" fill="#FFFDF8"/><rect x="288" y="120" width="34" height="56" rx="14" fill="#FFFDF8"/>
+<path d="M176 132a64 64 0 0 1 128 0" fill="none" stroke="#fcfdff" stroke-width="12" stroke-linecap="round"/>
+<rect x="158" y="120" width="34" height="56" rx="14" fill="#fcfdff"/><rect x="288" y="120" width="34" height="56" rx="14" fill="#fcfdff"/>
 <rect x="166" y="130" width="18" height="36" rx="8" fill="#15969A"/><rect x="296" y="130" width="18" height="36" rx="8" fill="#15969A"/>
 <g fill="none" stroke="#91E2D6" stroke-linecap="round" stroke-width="4" opacity=".7"><path d="M118 116a90 90 0 0 0 0 52"/><path d="M362 116a90 90 0 0 1 0 52"/></g>
 </svg>
@@ -294,7 +294,7 @@ export function studioSVG(domain) {
     return `${head}<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4E8F2"/><stop offset="1" stop-color="#D5DCEB"/></linearGradient></defs>
 <rect x="8" y="8" width="464" height="344" rx="28" fill="url(#g)"/>
 <ellipse cx="240" cy="300" rx="170" ry="18" fill="#1D2B58" opacity=".12"/>
-<g transform="rotate(-3 240 180)"><path d="M240 92C200 76 140 74 92 84V286C140 276 200 278 240 294Z" fill="#EFE9E4"/><path d="M240 92C280 76 340 74 388 84V286C340 276 280 278 240 294Z" fill="#FFFDF8"/><path d="M240 92V294" stroke="#C9CFE0" stroke-width="2"/>
+<g transform="rotate(-3 240 180)"><path d="M240 92C200 76 140 74 92 84V286C140 276 200 278 240 294Z" fill="#e6ecf3"/><path d="M240 92C280 76 340 74 388 84V286C340 276 280 278 240 294Z" fill="#fcfdff"/><path d="M240 92V294" stroke="#C9CFE0" stroke-width="2"/>
 <rect x="112" y="108" width="84" height="10" rx="3" fill="#2E4A94"/>
 <g fill="#C9CFE0">${[134, 152, 170, 188, 206, 224, 242].map((y, i) => `<rect x="112" y="${y}" width="${i % 3 === 2 ? 86 : 108}" height="6" rx="3"/>`).join("")}</g>
 <rect x="258" y="152" width="112" height="16" rx="4" fill="#F5D6A8"/>
@@ -307,9 +307,9 @@ export function studioSVG(domain) {
     return `${head}<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6F2C4A"/><stop offset="1" stop-color="#5A1F1A"/></linearGradient><radialGradient id="l" cx=".7" cy=".15" r=".7"><stop offset="0" stop-color="#F2B8A6" stop-opacity=".45"/><stop offset="1" stop-color="#F2B8A6" stop-opacity="0"/></radialGradient></defs>
 <rect x="8" y="8" width="464" height="344" rx="28" fill="url(#g)"/><rect x="8" y="8" width="464" height="344" rx="28" fill="url(#l)"/>
 <g fill="none" stroke="#F2B8A6"><circle cx="190" cy="190" r="118" stroke-opacity=".2" stroke-width="2"/><circle cx="190" cy="190" r="88" stroke-opacity=".4" stroke-width="2"/></g>
-<circle cx="190" cy="190" r="60" fill="#FFFDF8"/>
+<circle cx="190" cy="190" r="60" fill="#fcfdff"/>
 <rect x="174" y="150" width="32" height="54" rx="16" fill="#C8553D"/><path d="M162 190a28 28 0 0 0 56 0" fill="none" stroke="#5A1F1A" stroke-width="6" stroke-linecap="round"/><path d="M190 218v14" stroke="#5A1F1A" stroke-width="6" stroke-linecap="round"/>
-<path d="M286 70H432A18 18 0 0 1 450 88V136A18 18 0 0 1 432 154H330L304 176L310 154H286A18 18 0 0 1 268 136V88A18 18 0 0 1 286 70Z" fill="#FFFDF8"/>
+<path d="M286 70H432A18 18 0 0 1 450 88V136A18 18 0 0 1 432 154H330L304 176L310 154H286A18 18 0 0 1 268 136V88A18 18 0 0 1 286 70Z" fill="#fcfdff"/>
 <rect x="290" y="94" width="120" height="9" rx="4" fill="#C8553D"/><rect x="290" y="114" width="138" height="7" rx="3" fill="#F2B8A6"/><rect x="290" y="130" width="96" height="7" rx="3" fill="#F2B8A6"/>
 </svg>
 `;
@@ -317,7 +317,7 @@ export function studioSVG(domain) {
   return `${head}<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF5EA"/><stop offset="1" stop-color="#F3E4CF"/></linearGradient></defs>
 <rect x="8" y="8" width="464" height="344" rx="28" fill="url(#g)"/>
 <ellipse cx="236" cy="306" rx="160" ry="16" fill="#884326" opacity=".12"/>
-<g transform="rotate(2 236 180)"><rect x="120" y="56" width="236" height="244" rx="8" fill="#FFFDF8"/><path d="M152 56V300" stroke="#D28B58" stroke-width="3" opacity=".7"/>
+<g transform="rotate(2 236 180)"><rect x="120" y="56" width="236" height="244" rx="8" fill="#fcfdff"/><path d="M152 56V300" stroke="#D28B58" stroke-width="3" opacity=".7"/>
 <g stroke="#E5D3BC" stroke-width="2">${[96, 126, 156, 186, 216, 246, 276].map((y) => `<line x1="134" y1="${y}" x2="342" y2="${y}"/>`).join("")}</g>
 <rect x="166" y="80" width="120" height="9" rx="3" fill="#9A4A26"/><rect x="166" y="110" width="150" height="8" rx="3" fill="#C5B29B"/><path d="M164 114H320" stroke="#884326" stroke-width="3"/>
 <rect x="166" y="140" width="164" height="8" rx="3" fill="#9A4A26"/><path d="M160 146l-8 8M160 146l8 8" stroke="#884326" stroke-width="3" stroke-linecap="round"/>
