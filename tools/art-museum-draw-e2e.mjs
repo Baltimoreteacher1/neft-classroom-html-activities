@@ -74,13 +74,17 @@ const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => !/web-vitals|@engine\//.test(e.message) && errors.push(e.message));
 page.on("console", (m) => {
-  if (m.type() === "error" && !/web-vitals|@engine\/|favicon|Failed to load resource/.test(m.text()))
+  if (
+    m.type() === "error" &&
+    !/web-vitals|@engine\/|favicon|Failed to load resource/.test(m.text())
+  )
     errors.push(m.text());
 });
 try {
   await page.goto(`${base}/access-practice-lab/art-museum/colors-shapes?grades=K`);
   await page.waitForFunction(
-    () => !document.querySelector("#app[aria-busy='true']") && document.querySelector("[data-am-draw]"),
+    () =>
+      !document.querySelector("#app[aria-busy='true']") && document.querySelector("[data-am-draw]"),
     null,
     { timeout: 15000 },
   );
@@ -99,7 +103,8 @@ try {
   await page.mouse.up();
   const sides = await canvas.evaluate((c) => {
     const g = c.getContext("2d");
-    const ink = (x0, x1) => g.getImageData(x0, 0, x1 - x0, c.height).data.some((v, i) => i % 4 === 3 && v > 0);
+    const ink = (x0, x1) =>
+      g.getImageData(x0, 0, x1 - x0, c.height).data.some((v, i) => i % 4 === 3 && v > 0);
     return { left: ink(0, c.width / 2), right: ink(c.width / 2, c.width) };
   });
   check(sides.left && sides.right, "mirror paints both sides");
@@ -110,7 +115,10 @@ try {
   check((await chip.getAttribute("aria-pressed")) === "true", "word chip is armed");
   await page.mouse.click(box.x + box.width * 0.7, box.y + box.height * 0.3);
   const meter = await dlg.locator("[data-am-meter]").innerText();
-  check(/1 of \d/.test(meter) && meter.includes(word), `meter counts the placed word (${meter.slice(0, 40)})`);
+  check(
+    /1 of \d/.test(meter) && meter.includes(word),
+    `meter counts the placed word (${meter.slice(0, 40)})`,
+  );
   // Typing an art word in the sentence counts too.
   const second = await dlg.locator("[data-am-word]").nth(1).getAttribute("data-am-word");
   await dlg.locator("#amDrText").fill(`My picture has ${second}.`);
@@ -126,7 +134,10 @@ try {
   );
   // Eraser removes ink.
   await dlg.locator('[data-am-mode="eraser"]').click();
-  check((await dlg.locator('[data-am-mode="eraser"]').getAttribute("aria-pressed")) === "true", "eraser on");
+  check(
+    (await dlg.locator('[data-am-mode="eraser"]').getAttribute("aria-pressed")) === "true",
+    "eraser on",
+  );
   // Save, then check the record.
   await dlg.locator("[data-am-dr-save]").click();
   const msg = await dlg.locator("[data-am-dr-msg]").innerText();

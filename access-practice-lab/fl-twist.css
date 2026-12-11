@@ -1,0 +1,24 @@
+/* Future Language: Curveball and Word Garden. Navy/teal/amber/green only; 44px targets. */
+.fl-curve { margin-block: 1rem; padding: .9rem 1rem; border-radius: 1rem; background: #fff8e4; border: 2px solid #f2c15b; color: #24323f; }
+.fl-curve-roll {
+  min-block-size: 48px; padding: .5rem 1.2rem; border: 2px solid #17324d; border-radius: 999px;
+  background: #17324d; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.fl-curve-roll:focus-visible { outline: 3px solid #1fa6a2; outline-offset: 2px; }
+.fl-curve-hint, .fl-curve-how { margin-block: .4rem 0; }
+.fl-curve-twist { font-size: 1.1em; margin-block: 0 .4rem; }
+.fl-curve-result { margin-block: .6rem 0; padding: .55rem .8rem; border-radius: .6rem; background: #fff; border-inline-start: 5px solid #f2c15b; }
+.fl-curve-result.is-pass { border-inline-start-color: #2a7f56; }
+.fl-garden { margin-block: 1rem; padding: .9rem 1rem; border-radius: 1rem; background: #f1f8f2; border: 2px solid #2a7f56; color: #24323f; }
+.fl-garden h4 { margin: 0 0 .25rem; color: #17324d; }
+.fl-garden-help { margin-block: 0 .5rem; }
+.fl-garden-row { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.fl-bloom { display: grid; justify-items: center; min-inline-size: 76px; padding: .3rem .4rem; border-radius: .75rem; background: #fff; }
+.fl-bloom[data-stage="0"] svg { opacity: .45; }
+.fl-bloom-word { font-weight: 700; color: #17324d; }
+.fl-bloom-stage { font-size: .85em; color: #4a5a68; }
+.fl-garden-total { margin-block: .6rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .fl-bloom.is-new svg { animation: fl-bloom-pop .6s ease-out 1; transform-origin: 50% 100%; }
+  @keyframes fl-bloom-pop { from { transform: scale(.4); } 60% { transform: scale(1.25); } to { transform: scale(1); } }
+}

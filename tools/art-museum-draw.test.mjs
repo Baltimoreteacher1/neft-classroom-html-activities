@@ -1,11 +1,12 @@
 // Draw-your-version upgrades: word bank, mirror, rainbow, art-word meter, stored words.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { BANDS_CONTENT } from "../access-practice-lab/src/art-museum/content.js";
 import {
   addPlacedWord,
   CANVAS_W,
-  cleanPlacedWords,
   clampPoint,
+  cleanPlacedWords,
   meterLine,
   mirrorPoint,
   nextStickerSpot,
@@ -14,17 +15,22 @@ import {
   wordBank,
   wordMeter,
 } from "../access-practice-lab/src/art-museum/draw-model.js";
-import { BANDS_CONTENT } from "../access-practice-lab/src/art-museum/content.js";
 import { cleanLab } from "../access-practice-lab/src/art-museum/model.js";
 
 test("wordBank dedupes and keeps pictures and Spanish", () => {
-  const b = wordBank([{ en: "Sun", es: "sol", pic: "☀️" }, { en: "sun", es: "x" }, { en: "", es: "y" }, null]);
+  const b = wordBank([
+    { en: "Sun", es: "sol", pic: "☀️" },
+    { en: "sun", es: "x" },
+    { en: "", es: "y" },
+    null,
+  ]);
   assert.deepEqual(b, [{ en: "Sun", es: "sol", pic: "☀️" }]);
 });
 
 test("every artwork has a word bank", () => {
   for (const band of Object.values(BANDS_CONTENT))
-    for (const room of band.rooms) for (const a of room.artworks) assert.ok(wordBank(a.vocab).length >= 3, a.id);
+    for (const room of band.rooms)
+      for (const a of room.artworks) assert.ok(wordBank(a.vocab).length >= 3, a.id);
 });
 
 test("mirror, clamp and rainbow", () => {
@@ -42,7 +48,10 @@ test("mirror, clamp and rainbow", () => {
 test("placed words are clean and capped", () => {
   assert.deepEqual(addPlacedWord(["sun"], "Sun"), ["sun"]);
   assert.deepEqual(addPlacedWord([], " Barn "), ["barn"]);
-  assert.deepEqual(cleanPlacedWords(["Sun", "sun", 4, "", "x".repeat(40)]), ["sun", "x".repeat(24)]);
+  assert.deepEqual(cleanPlacedWords(["Sun", "sun", 4, "", "x".repeat(40)]), [
+    "sun",
+    "x".repeat(24),
+  ]);
   let l = [];
   for (let i = 0; i < 30; i++) l = addPlacedWord(l, `w${i}`);
   assert.equal(l.length, 12);
@@ -60,7 +69,9 @@ test("meter counts written and placed words", () => {
 });
 
 test("cleanLab keeps drawn words", () => {
-  const lab = cleanLab("K", { drawn: { "k-farm": { text: "hi", wrote: true, words: ["barn", 3] } } });
+  const lab = cleanLab("K", {
+    drawn: { "k-farm": { text: "hi", wrote: true, words: ["barn", 3] } },
+  });
   assert.deepEqual(lab.drawn["k-farm"].words, ["barn"]);
   assert.deepEqual(cleanLab("K", { drawn: { "k-farm": { text: "x" } } }).drawn["k-farm"].words, []);
 });

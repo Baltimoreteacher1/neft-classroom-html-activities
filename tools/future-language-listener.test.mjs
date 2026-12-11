@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ALL_MISSIONS } from "../access-practice-lab/src/future-language/catalog.js";
-import { listenerCheckHTML, listenerScene } from "../access-practice-lab/src/future-language/listener-check.js";
+import {
+  listenerCheckHTML,
+  listenerScene,
+} from "../access-practice-lab/src/future-language/listener-check.js";
 import { makeI18n } from "../access-practice-lab/src/i18n.js";
 import { esc, toHtml } from "../access-practice-lab/src/util.js";
 
@@ -13,7 +16,10 @@ test("each mission has an age-matched listener scene with two distinct messages 
     scenes.add(scene);
     for (const pair of Object.values(scene)) {
       assert.equal(pair.length, 2);
-      assert.ok(pair.every(text => Boolean(text.trim())), m.id);
+      assert.ok(
+        pair.every((text) => Boolean(text.trim())),
+        m.id,
+      );
       assert.notEqual(pair[0], pair[1]);
     }
     assert.notDeepEqual(scene.useful, scene.other);

@@ -14,6 +14,9 @@ import { playRecording, speak, stop as stopSpeech } from "../speech.js";
 import { BASE, announce, ensureStylesheet, html, icon, toHtml } from "../util.js";
 import { evaluateResponse, evaluateTransfer, normalize, parseLanguageActions, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
+import { appendConnector, calibrationHTML, confidenceHTML, stretchHTML } from "../future-language/boost.js";
+import { bindDepth } from "../future-language/depth.js";
+import { curveballHTML, curveballPassed, gardenHTML, growGarden, loadGarden, rollCurveball, saveGarden, wordsUsed } from "../future-language/twist.js";
 import { chooseListenerMessage, listenerCheckHTML } from "../future-language/listener-check.js";
 import { renderEngineSVG } from "../future-language/illustrations.js";
 import { worldStageHTML } from "../future-language/worlds-hotspots.js";
@@ -102,6 +105,11 @@ const ui = {
   forgeFocus: {}, // missionId -> index of the blank a tapped word goes into
   scan: {}, // missionId -> { round, wrong, open }
   echo: {}, // missionId -> { idx, said, open }
+  curve: {}, // missionId -> { roll, base, result } once the student rolled a Curveball
+  gardenSeen: {}, // missionId -> Set of vocabulary words already grown this session
+  gardenGrown: {}, // missionId -> words that grew on the latest test
+  garden3d: {}, // missionId -> true once the student opened the 3D garden (it re-opens after each test)
+  confAtTest: {}, // missionId -> Sure-meter value (1..3) the student gave before the latest test
   timeAt: {}, // missionId -> Time Machine slider position
   dictBase: "", // draft text that was there when dictation started
   goalHits: {}, // missionId -> Set of goal keys already met (so a goal ticks and beams once, when it is newly met)
@@ -437,6 +445,10 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
           </div>`
         : ""
     }
+    ${calibrationHTML(I, ui.confAtTest[mission.id], evalRes)}
+    ${evalRes.status !== "empty" ? curveballHTML(I, mission, ui.curve[mission.id], curDraft) : ""}
+    ${evalRes.status !== "empty" ? gardenHTML(I, mission, loadGarden(), ui.gardenGrown[mission.id] || []) : ""}
+    ${evalRes.status !== "empty" && !ui.lastTiles[mission.id] && !ui.transferResult[mission.id]?.passed ? stretchHTML(I, mission, curDraft) : ""}
     ${evalRes.status !== "empty" && !ui.transferResult[mission.id]?.passed ? listenerCheckHTML(I, mission) : ""}
     ${echoHTML(I, mission, ui.echo[mission.id])}
     ${
@@ -592,6 +604,7 @@ function activeMissionViewHTML(I, mission, state) {
             ${mode === "tiles" ? "hidden" : ""}
             placeholder="${I.S("Type your idea here, or press Say it and talk...", "Escribe tu idea aquí o presiona Dilo y habla...")}"
           >${savedDraft.draft || ""}</textarea>
+          ${confidenceHTML(I, savedDraft.confidence)}
           <div class="fl-action-row">
             <button type="button" class="fl-primary-btn fl-test-btn" data-fl-evaluate>
               ${icon("sparkle")} ${evalRes ? I.T("Test my new version", "Probar mi nueva versión") : I.T("Test my idea", "Probar mi idea")}
@@ -645,11 +658,12 @@ function engineThumbHTML(band, state) {
 }
 
 export async function render(ctx) {
-  await Promise.all(["future-language.css", "fl-worlds-sims.css", "fl-stages-b.css", "fl-worldsim-hub.css", "fl-evidence.css", "fl-listener.css", "fl-mission-discovery.css"].map((f) => ensureStylesheet(f)));
+  await Promise.all(["future-language.css", "fl-worlds-sims.css", "fl-stages-b.css", "fl-worldsim-hub.css", "fl-evidence.css", "fl-listener.css", "fl-boost.css", "fl-twist.css", "fl-depth.css", "fl-mission-discovery.css"].map((f) => ensureStylesheet(f)));
   startPartnerRive();
   startEngineRive();
   startWetlandRive();
   bindAmbientPause(composingBusy);
+  bindDepth();
   ui.ctx = ctx;
   bindForgeDrag();
   bindVocabZoneHover((word) => {
@@ -987,6 +1001,30 @@ export function onChange(e, ctx) {
   }
 }
 
+/** Mounts the lit 3D garden into the feedback panel. Falls back to the flat garden (always on the page) with a note. */
+async function openGarden3D(mission, ctx, I) {
+  const host = document.querySelector("[data-fl-garden3d]");
+  if (!host) return;
+  ui.garden3d[mission.id] = true;
+  host.textContent = I.S("Growing your 3D garden…", "Creciendo tu jardín en 3D…");
+  const garden = loadGarden();
+  const plants = (mission.vocabulary || []).map((v) => ({ word: v.word, stage: garden.words[v.word] || 0 }));
+  const { mountGarden3D } = await import("../future-language/garden3d.js");
+  const mounted = await mountGarden3D(host, plants, {
+    grown: ui.gardenGrown[mission.id] || [],
+    calm: reducedMotion(),
+    label: I.S("Your word garden in 3D", "Tu jardín de palabras en 3D"),
+    onPick: (word) => {
+      announce(word);
+      speak(word, { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
+    },
+  });
+  if (!mounted) {
+    ui.garden3d[mission.id] = false;
+    host.textContent = I.S("3D is not available on this device. Your flat garden above still grows.", "El 3D no está disponible en este dispositivo. Tu jardín de arriba sigue creciendo.");
+  }
+}
+
 export async function onClick(e, ctx) {
   const I = i18nFor(ctx);
 
@@ -1127,6 +1165,46 @@ export async function onClick(e, ctx) {
 
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return false;
+
+  const sureBtn = e.target.closest?.("[data-fl-sure]");
+  if (sureBtn) {
+    const value = Number(sureBtn.dataset.flSure);
+    for (const b of sureBtn.parentElement.querySelectorAll("[data-fl-sure]")) {
+      const on = b === sureBtn;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    }
+    saveFutureState(saveDraft(loadFutureState(), mission.id, { confidence: value }));
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-garden-3d]")) {
+    await openGarden3D(mission, ctx, I);
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-curve-roll]")) {
+    ui.curve[mission.id] = { roll: 0, base: ui.lastDraft[mission.id] || "", result: null };
+    await ctx.rerender();
+    document.querySelector(".fl-curve")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
+    announce(I.S("A curveball! Change your answer to meet it.", "¡Un giro inesperado! Cambia tu respuesta para enfrentarlo."));
+    return true;
+  }
+
+  const stretchBtn = e.target.closest?.("[data-fl-stretch]");
+  if (stretchBtn) {
+    const ta = document.querySelector("[data-fl-draft]");
+    if (ta) {
+      ta.hidden = false;
+      ta.value = appendConnector(ta.value, stretchBtn.dataset.flStretch);
+      saveFutureState(saveDraft(loadFutureState(), mission.id, { draft: ta.value, inputMode: "write" }));
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      ta.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+      announce(I.S(`Added ${stretchBtn.dataset.flStretch}. Now finish your idea.`, `Se añadió ${stretchBtn.dataset.flStretch}. Ahora termina tu idea.`));
+    }
+    return true;
+  }
 
   const listenerPick = e.target.closest?.("[data-fl-listener-pick]");
   if (listenerPick) {
@@ -1459,15 +1537,28 @@ export async function onClick(e, ctx) {
     ui.worldGrow[mission.id] = (result.actions?.triggeredActions || []).map((a) => a.id).filter((id) => !before.has(id));
     ui.prevDraft[mission.id] = ui.lastDraft[mission.id] || "";
     ui.lastDraft[mission.id] = text;
+    // Curveball: the revised answer must meet the twist. Word Garden: each mission word used grows one stage.
+    let garden = loadGarden();
+    const curve = ui.curve[mission.id];
+    if (curve && !curve.result?.passed && text.trim() !== curve.base.trim()) {
+      curve.result = curveballPassed(rollCurveball(mission, curve.roll).kind, curve.base, text);
+      if (curve.result.passed) garden = { ...garden, curveballs: garden.curveballs + 1 };
+    }
+    const seen = (ui.gardenSeen[mission.id] ||= new Set());
+    const grew = growGarden(garden, wordsUsed(mission, text), seen);
+    ui.gardenGrown[mission.id] = grew.grown;
+    saveGarden(grew.garden);
 
     let state = loadFutureState();
     const existing = state.activeDrafts[mission.id] || {};
+    ui.confAtTest[mission.id] = existing.confidence || 0;
     const initialDraft = existing.initialDraft || text;
     const revisedDraft = initialDraft.trim() !== text.trim() ? text : "";
     state = saveDraft(state, mission.id, {
       draft: text,
       initialDraft,
       revisedDraft,
+      confidence: 0,
     });
     // A sentence built from Word Tiles is the full tier-1 frame, so it counts as the most supported work and
     // never nudges the student toward the no-frame level.
@@ -1492,6 +1583,7 @@ export async function onClick(e, ctx) {
     });
     saveFutureState(state);
     await ctx.rerender();
+    if (ui.garden3d[mission.id]) await openGarden3D(mission, ctx, I);
     // Scan, world, partner and meters: 1.2 s, interruptible, presentation only (the result is already on the page).
     const shell = document.querySelector(".fl-mission-shell");
     choreographEval(shell, result, prev, {

@@ -1,0 +1,23 @@
+/* Future Language: Sure-meter and Stretch it. Navy/teal/amber only; 44px+ targets. */
+.fl-sure { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .75rem; }
+.fl-sure-label { font-weight: 700; color: #17324d; margin-inline-end: .25rem; }
+.fl-sure-btn {
+  min-block-size: 44px; padding: .4rem .9rem; border: 2px solid #17324d; border-radius: 999px;
+  background: #fff; color: #24323f; font: inherit; cursor: pointer;
+}
+.fl-sure-btn.is-on { background: #17324d; color: #fff; }
+.fl-sure-btn:focus-visible, .fl-tile--connector:focus-visible { outline: 3px solid #1fa6a2; outline-offset: 2px; }
+.fl-calibration {
+  margin-block: .75rem; padding: .7rem .9rem; border-radius: .75rem; background: #f7f4ec;
+  border-inline-start: 5px solid #1fa6a2; color: #24323f;
+}
+.fl-calibration--over { border-inline-start-color: #f2c15b; }
+.fl-stretch { margin-block: 1rem; padding: .9rem 1rem; border: 2px dashed #1fa6a2; border-radius: 1rem; background: #fff; color: #24323f; }
+.fl-stretch-help { margin-block: .25rem .6rem; }
+.fl-stretch-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fl-tile--connector { min-block-size: 44px; border-color: #f2c15b; background: #fff8e4; color: #17324d; }
+.fl-tile--connector small { color: #4a5a68; }
+.fl-stretch-vocab { margin-block: .7rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .fl-sure-btn { transition: background-color .15s, color .15s; }
+}

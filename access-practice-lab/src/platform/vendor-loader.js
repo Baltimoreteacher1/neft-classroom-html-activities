@@ -22,6 +22,15 @@ export const OSS_VENDOR_REGISTRY = Object.freeze({
     globalName: "inkjs",
     upstream: "https://github.com/y-lohse/inkjs",
   },
+  three: {
+    name: "three.js",
+    version: "0.160.0",
+    license: "MIT",
+    licensePath: "/assets/vendor/three-0.160.0/build/three.module.js",
+    modulePath: "/assets/vendor/three-0.160.0/build/three.module.js",
+    globalName: "THREE",
+    upstream: "https://github.com/mrdoob/three.js",
+  },
   pdfmake: {
     name: "pdfmake",
     version: "0.2.20",
@@ -119,6 +128,14 @@ export async function loadInkJS() {
   })();
   pendingModules.set("inkjs", p);
   return p;
+}
+
+/** The self-hosted three.js ES module (loaded only when a student opens a 3D view). */
+export function loadThree() {
+  if (!pendingModules.has("three")) {
+    pendingModules.set("three", import(OSS_VENDOR_REGISTRY.three.modulePath));
+  }
+  return pendingModules.get("three");
 }
 
 export async function loadPdfMake() {
