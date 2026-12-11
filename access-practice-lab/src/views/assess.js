@@ -10,7 +10,8 @@ import { I18nEngine } from "../acc/i18n/I18nEngine.js";
 import { makeAudioStimulusRenderer } from "../acc/audio/listening-ui.js";
 import { makeSpeakingRenderer } from "../acc/audio/speaking-ui.js";
 import { registerRenderer } from "../acc/engine/renderers.js";
-import { assembleSet } from "../acc/adapt/mastery.js";
+import { assembleSet, fadeAdvice } from "../acc/adapt/mastery.js";
+import { picturesEnabled } from "../acc/picture/prefs.js";
 import { renderTeacherFeedback } from "../acc/review/feedback-ui.js";
 import { openStorage } from "../acc/storage/access-db.js";
 import { mountConnectionStatus, renderStoragePanel } from "../acc/storage/storage-ui.js";
@@ -23,6 +24,20 @@ let controller = null;
 let registered = false;
 let connection = null;
 let i18n = null;
+let picture = null;
+
+/** The picture layer (src/acc/picture/) loads only on a set page and only while ?pictures=off has not switched it off. */
+async function loadPictureLayer() {
+  if (!picturesEnabled()) return null;
+  try {
+    const [{ createPictureLayer, loadAdvice }, map] = await Promise.all([import("../acc/picture/layer.js"), getJson(`${CONTENT}/pictures.json`)]);
+    const advice = await loadAdvice({ openStorage, fadeAdvice });
+    return createPictureLayer({ map, speech, advice });
+  } catch (err) {
+    console.warn("[assess] picture layer unavailable", err);
+    return null;
+  }
+}
 
 async function getJson(path) {
   const res = await fetch(path);
@@ -165,11 +180,16 @@ export async function mount(root) {
     registered = true;
     registerRenderer("speaking-response", makeSpeakingRenderer({ getStorage: openStorage }));
   }
+  picture?.destroy();
+  picture = null;
+  // Loads while the intro is on screen; the canvas waits for it only when the learner starts.
+  const pictureReady = loadPictureLayer().then((layer) => (picture = layer));
   const saved = await persist.loadSession(set.id, mode);
   const usable = saved && saved.session && saved.session.setId === set.id && saved.session.status !== "submitted" ? saved : null;
   const done = saved?.session?.status === "submitted" ? saved : null;
 
   const start = async (resume, withTimer = true) => {
+    await pictureReady;
     const session = resume && usable ? AssessmentSession.restore(set, usable.session) : new AssessmentSession(set, { mode, minutes: mode === "summative" && withTimer ? set.minutes : null });
     session.start();
     host.replaceChildren();
@@ -177,6 +197,7 @@ export async function mount(root) {
       prefs: usable?.prefs || saved?.prefs,
       tools: resume && usable ? usable.tools : null,
       stimulusRenderers: { audio: makeAudioStimulusRenderer(speech) },
+      picture,
       save: (snapshot) => persist.saveSession(set.id, mode, snapshot),
       onSubmit: (result) => persist.submitResult(set, mode, canvas.snapshot(), result),
     });
@@ -186,8 +207,9 @@ export async function mount(root) {
   };
 
   if (done) {
+    await pictureReady;
     const session = AssessmentSession.restore(set, done.session);
-    controller = new AssessmentCanvas(host, session, { prefs: done.prefs, tools: done.tools, stimulusRenderers: { audio: makeAudioStimulusRenderer(speech) }, save: (s) => persist.saveSession(set.id, mode, s) }).mount();
+    controller = new AssessmentCanvas(host, session, { prefs: done.prefs, tools: done.tools, stimulusRenderers: { audio: makeAudioStimulusRenderer(speech) }, picture, save: (s) => persist.saveSession(set.id, mode, s) }).mount();
     return;
   }
   host.innerHTML = introHTML(set, mode, Boolean(usable));
@@ -225,4 +247,6 @@ export function unmount() {
   connection = null;
   controller?.destroy();
   controller = null;
+  picture?.destroy();
+  picture = null;
 }

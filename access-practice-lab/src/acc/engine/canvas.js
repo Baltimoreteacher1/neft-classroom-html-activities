@@ -22,6 +22,8 @@ export class AssessmentCanvas {
    * @param {Record<string, (stim: object, ctx: object) => HTMLElement>} [deps.stimulusRenderers]
    * @param {(result: object) => void} [deps.onSubmit]
    * @param {(href: string) => void} [deps.onExit]
+   * @param {object} [deps.picture]  optional picture layer (src/acc/picture/layer.js): stimulus(), artFor(), question(),
+   *   feedback(), tools(), checklistUpfront(). Without it the canvas draws exactly as before.
    */
   constructor(root, session, deps = {}) {
     this.root = root;
@@ -42,7 +44,8 @@ export class AssessmentCanvas {
   mount() {
     const d = this.doc;
     this.root.replaceChildren();
-    this.canvas = h(d, "section", { class: "acc-canvas", id: "accCanvas", "data-mode": this.session.mode, "aria-labelledby": "accCanvasTitle" });
+    this.picture = this.deps.picture || null;
+    this.canvas = h(d, "section", { class: `acc-canvas${this.picture ? " has-pictures" : ""}`, id: "accCanvas", "data-mode": this.session.mode, "aria-labelledby": "accCanvasTitle" });
     this.live = h(d, "div", { class: "acc-visually-hidden", role: "status", "aria-live": "polite", id: "accLive" });
     this.head = h(d, "header", { class: "acc-canvas-head" });
     this.toolHost = h(d, "div", { class: "acc-toolbar-host" });
@@ -63,7 +66,11 @@ export class AssessmentCanvas {
     });
     // On phones the tools fold into a disclosure so the passage starts on the first screen; on larger screens they stay open.
     const details = h(d, "details", { class: "acc-tools-details" }, h(d, "summary", { text: "Tools: highlighter, line reader, text size, cross-out" }), this.toolbar.render());
-    details.open = !this.doc.defaultView.matchMedia?.("(max-width: 40rem)").matches;
+    // With the picture layer the question comes first on every screen size: the tools wait behind their summary.
+    details.open = this.picture ? Boolean(this.prefs.toolsOpen) : !this.doc.defaultView.matchMedia?.("(max-width: 40rem)").matches;
+    // A learner who opens the tools keeps them open on the next question and after a reload.
+    if (this.picture) details.addEventListener("toggle", () => details.open !== Boolean(this.prefs.toolsOpen) && this.savePrefs({ toolsOpen: details.open }));
+    this.picture?.tools?.(details);
     this.toolHost.append(details);
     this.startTimer();
     this.draw();
@@ -180,6 +187,7 @@ export class AssessmentCanvas {
     } else {
       for (const t of stim.paragraphs || [stim.text]) scroll.append(h(d, "p", { class: "acc-prompt-text", text: t }));
     }
+    this.picture?.stimulus?.({ stim, item, scroll, session: this.session, canvas: this });
     return wrap;
   }
 
@@ -273,6 +281,7 @@ export class AssessmentCanvas {
       mode: s.mode,
       session: s,
       toolbar: this.toolbar,
+      art: this.picture?.artFor?.(item, s) || null,
       announce: (m) => this.say(m),
       onChange: (value) => {
         s.setResponse(item.id, value);
@@ -284,6 +293,7 @@ export class AssessmentCanvas {
     box.append(handle.el);
     if (s.mode === "formative") box.append(this.renderFormative(item));
     box.append(this.renderActions(item));
+    this.picture?.question?.({ item, box, handle, session: s, canvas: this });
     return box;
   }
   refreshChrome(item) {
@@ -397,7 +407,7 @@ export class AssessmentCanvas {
     const nudge = score.status === "incorrect" ? nudgeFor(repeatedTag(s.items, s.attempts, item, attempt.response), item, s.tierEver(item.id)) : null;
     if (nudge) el.append(this.nudgeBox(nudge));
     const c = item.constructed?.checklist || item.speaking?.checklist;
-    if (c) {
+    if (c && !this.picture?.checklistUpfront?.(item)) {
       // Self-check: the learner ticks what they can honestly say about their own response. Ticks are saved and counted as evidence of reflection, never as a score.
       const saved = (this.toolState.selfCheck ||= {})[item.id] || [];
       el.append(
@@ -430,6 +440,7 @@ export class AssessmentCanvas {
       );
     }
     if (score.status !== "correct" && s.attemptList(item.id).length >= s.config.maxAttempts) el.append(h(d, "p", { class: "acc-hint", text: "That was your last attempt on this question. Move on, and try a similar one later." }));
+    this.picture?.feedback?.({ item, attempt, score, el, canvas: this });
     return el;
   }
 

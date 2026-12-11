@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "about": "Picture layer for the assessment simulator. Items and stimuli are unchanged; this file says which library picture (src/acc/picture/scenes-*.js) goes with which stimulus or answer part, which passage words to quote as evidence, and which supports to offer. Checked by tools/acc-picture.test.mjs. Spanish glosses are drafts pending human review.",
+  "stimuli": {
+    "b35-listen-01:kite": { "scene": "park-kite" },
+    "b35-listen-01:magnet": { "scene": "magnet-table" },
+    "b35-listen-01:survey": { "scene": "survey-front" },
+    "b68-listen-02:talk2": { "scene": "hallway-talk" },
+    "b68-listen-02:sci2": { "scene": "beach" },
+    "b35-read-01:puppet": {
+      "scene": "puppet-setup",
+      "after": 1,
+      "caption": "Kiran and Tomás set up the lamp and the sheet."
+    },
+    "b68-read-01:lantern": {
+      "scene": "lighthouse",
+      "after": 1,
+      "caption": "Gull Rock as the fog rolls in."
+    },
+    "b35-speak-01:b35s01-p1": {
+      "panels": ["mitten-1", "mitten-2", "mitten-3", "mitten-4"],
+      "panelLabel": "Scene"
+    },
+    "b35-speak-03:b35s03-p1": { "scene": "market-day" },
+    "b35-speak-03:b35s03-p3": { "scene": "pool-edge" },
+    "b35-speak-04:b35s04-p2": { "scene": "crossing-guard" },
+    "b68-speak-02:s02-p1": { "scene": "bus-stop-rain" },
+    "b68-speak-01:s01-p1": { "scene": "willow-village" },
+    "b35-write-02:s6": {
+      "panels": ["omar-1", "omar-2", "omar-3", "omar-4"],
+      "panelLabel": "Picture"
+    },
+    "b35-write-02:s7": { "scene": "rectangle-4x2" },
+    "b35-write-01:s1": {
+      "scene": "samir-kite",
+      "after": 1,
+      "caption": "Samir and Dalia at the field."
+    },
+    "b68-write-03:w03s2": { "scene": "garden-pond" },
+    "b68-write-01:w01s1": { "scene": "boat-contest" }
+  },
+  "items": {
+    "b35l01-1": {
+      "options": {
+        "a": "kite-string-broken",
+        "b": "kite-weak-wind",
+        "c": "kite-in-tree",
+        "d": "kite-too-big"
+      },
+      "evidence": ["At first, the wind was too weak, so the kite stayed on the grass."]
+    },
+    "b35l01-2": {
+      "steps": {
+        "s1": "kite-on-grass",
+        "s2": "tomas-runs",
+        "s3": "string-breaks",
+        "s4": "man-returns-kite"
+      }
+    },
+    "b35l01-3": {
+      "options": { "a": "face-proud", "b": "face-happy", "c": "face-worried", "d": "face-sad" },
+      "evidence": ["Mei and Tomás felt sad."]
+    },
+    "b35l01-5": {
+      "tokens": { "clip": "obj-clip", "spoon": "obj-spoon", "foil": "obj-foil" }
+    },
+    "b68l02-1": {
+      "options": {
+        "a": "alarm-dark",
+        "b": "bus-never-came",
+        "c": "office-stop",
+        "d": "neighbor-drives-past"
+      },
+      "evidence": ["my alarm didn't go off because the power went out during the night"]
+    },
+    "b68l02-3": {
+      "steps": {
+        "e1": "breeze-1",
+        "e2": "breeze-2",
+        "e3": "breeze-3",
+        "e4": "breeze-4",
+        "e5": "breeze-5"
+      }
+    },
+    "b68l02-5": {
+      "evidence": [
+        "After sunset, the process reverses, because the land cools faster than the water does"
+      ]
+    },
+    "b35r01-1": {
+      "steps": { "a": "puppet-ask", "b": "puppet-gasp", "c": "puppet-blob", "d": "puppet-closer" }
+    },
+    "b35r01-3": {
+      "evidence": [
+        "Kiran’s stomach felt tight",
+        "Maybe we should just draw a picture instead",
+        "When the show ended, everyone clapped"
+      ]
+    },
+    "b35r01-4": {
+      "zones": { "sharp": "shadow-sharp", "bigger": "shadow-big" },
+      "evidence": [
+        "Tomás carried the bird closer to the sheet. At once, the edges of the shadow became sharp.",
+        "Then Kiran moved the lamp closer to the bird, and the shadow grew bigger and filled the sheet."
+      ]
+    },
+    "b35r01-7": {
+      "zones": {
+        "m1": "bring-folder",
+        "m2": "bring-name-tag",
+        "m3": "bring-drawing",
+        "m4": "bring-lunch"
+      }
+    },
+    "b68r01-1": {
+      "evidence": [
+        "He had promised to be back before sunset. Now the sun was sinking, the fog was thickening, and his boat had not appeared."
+      ]
+    },
+    "b68r01-4": {
+      "evidence": [
+        "Somewhere a ship was searching for the channel",
+        "Her hands were not quite steady.",
+        "the sound grew steadily closer to the safe channel"
+      ]
+    },
+    "b68r01-6": {
+      "evidence": [
+        "You asked each group leader to send a short report about Thursday’s museum trip, so I am writing to explain what happened to my group."
+      ]
+    },
+    "b35s01-1": {
+      "partner": true,
+      "words": ["mitten", "sidewalk", "picks up", "looks around", "fence post", "smiles"]
+    },
+    "b35s03-1": {
+      "partner": true,
+      "words": ["apron", "oranges", "bananas", "balloon", "umbrella", "sleeps"]
+    },
+    "b35s03-3": {
+      "partner": true,
+      "words": ["goggles", "edge", "arms crossed", "holds out her hand", "cheer"]
+    },
+    "b35s04-2": {
+      "partner": true,
+      "words": ["crossing guard", "vest", "stop sign", "crosswalk", "drivers", "safe"]
+    },
+    "b68s02-1": {
+      "partner": true,
+      "words": ["bus stop", "cardboard box", "kitten", "shivering", "rain"]
+    },
+    "b68s01-1": {
+      "partner": true,
+      "words": ["village", "river", "flooded", "willow", "roots", "neighbors"]
+    },
+    "b35w02-6": { "words": ["kitten", "bench", "towel", "sign", "front door", "hugs"] },
+    "b35w02-7": { "words": ["perimeter", "side", "add", "centimeters", "around"] },
+    "b35w01-1": { "words": ["kite", "string", "fence", "tree", "caretaker", "pole"] },
+    "b68w03-2": { "words": ["area", "length", "width", "subtract", "square meters"] },
+    "b68w01-1": { "words": ["boat", "sank", "soaked", "wax", "floated", "advice"] }
+  },
+  "glosses": {
+    "b35-read-01:puppet": {
+      "blurry": { "def": "not clear; hard to see the shape", "es": "borroso" },
+      "shrugged": {
+        "def": "moved his shoulders up to show he did not know",
+        "es": "se encogió de hombros"
+      },
+      "sheet": { "def": "a big, flat piece of cloth", "es": "sábana" },
+      "edges": { "def": "the outside lines of a shape", "es": "bordes" },
+      "gasp": { "def": "breathe in fast because you are surprised", "es": "quedarse sin aliento" }
+    },
+    "b68-read-01:lantern": {
+      "fog": { "def": "a thick cloud close to the ground or water", "es": "niebla" },
+      "keeper": { "def": "the person who takes care of a lighthouse", "es": "farero" },
+      "mainland": { "def": "the main part of the land, not an island", "es": "tierra firme" },
+      "channel": { "def": "a safe, deep path for boats through the water", "es": "canal" },
+      "lens": { "def": "curved glass that makes light stronger", "es": "lente" },
+      "steady": { "def": "not shaking", "es": "firmes" }
+    }
+  }
+}

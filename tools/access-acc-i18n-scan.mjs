@@ -117,6 +117,11 @@ for (const setId of ["starter-3-5", "starter-6-8"]) {
   await start(page, setId, "summative", `${setId} summative`);
   await page.locator("#accTimer").count();
   await collect(page, `${setId} q1`);
+  // The tools wait behind their summary (phones, and the picture layer). Open them without moving focus.
+  await page.evaluate(() =>
+    document.querySelectorAll(".acc-tools-details:not([open])").forEach((d) => (d.open = true)),
+  );
+  await collect(page, `${setId} tools open`);
   await page.locator("[data-tool=eliminator]").click();
   await page.locator(".acc-strike").first().click();
   await page.locator("[data-tool=mark]").click();

@@ -3,6 +3,7 @@
 // not yet reviewed by a human translator. Practice content (passages, questions, choices, supports) is never translated.
 import { TEACHER_EXACT, TEACHER_PATTERNS } from "./es-hub.js";
 import { P6_EXACT, P6_PATTERNS } from "./es-phase6.js";
+import { PIC_EXACT, PIC_PATTERNS } from "./es-picture.js";
 
 export const ES_EXACT = {
   "Mixed practice samples": "Muestras de práctica mixta",
@@ -15,6 +16,7 @@ export const ES_EXACT = {
   Domain: "Destreza",
   ...TEACHER_EXACT,
   ...P6_EXACT,
+  ...PIC_EXACT,
   // chooser and set page
   "Assessment simulator": "Simulador de evaluación",
   "Practice like the real thing, or learn as you go":
@@ -317,6 +319,7 @@ export const ES_PATTERNS = [
   [/^(Listening|Reading|Speaking|Writing) · Grades (\d)–(\d) · (\d+) questions · about (\d+) minutes$/, (d, a, b, q, m) => `${{ Listening: "Comprensión auditiva", Reading: "Lectura", Speaking: "Expresión oral", Writing: "Escritura" }[d]} · Grados ${a}–${b} · ${q} preguntas · unos ${m} minutos`],
   [/^Grades (\d)–(\d) · (\d+) questions · about (\d+) minutes$/, (a, b, q, m) => `Grados ${a}–${b} · ${q} preguntas · unos ${m} minutos`],
   ...P6_PATTERNS,
+  ...PIC_PATTERNS,
   ...TEACHER_PATTERNS,
   [
     /^Question (\d+) of (\d+) · (\d+) answered$/,

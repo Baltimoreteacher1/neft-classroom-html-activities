@@ -21,6 +21,9 @@ export const isInterface = (node) => {
   if (!el?.closest) return true;
   // The listening player lives in the passage pane but is interface; only its transcript is content.
   if (el.closest(".acc-listen") && !el.closest(".acc-transcript p")) return true;
+  // The picture layer's controls in the passage pane (word help, "what is in the picture", panel numbers) are interface too;
+  // the words they show are marked data-i18n-skip and stay English.
+  if (el.closest(".acc-pic-ui") && !el.closest("[data-i18n-skip]")) return true;
   return !el.closest(SKIP);
 };
 

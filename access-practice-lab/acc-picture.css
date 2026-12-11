@@ -1,0 +1,646 @@
+/* Picture layer for the assessment simulator (src/acc/picture/). Every rule is scoped under .has-pictures, the class the
+   canvas carries only while the layer is on, so ?pictures=off draws the simulator exactly as before.
+   Palette: navy #17324D, teal #1FA6A2, warm off-white #F7F4EC, amber #F2C15B, coral for speaking. No purple.
+   Motion: state changes only, all of it removed under prefers-reduced-motion. Targets: 44px minimum. */
+
+.has-pictures {
+  --pic-navy: #17324d;
+  --pic-teal: #1fa6a2;
+  --pic-teal-ink: #0f6e6b; /* 5.6:1 on white, for text and borders */
+  --pic-paper: #f7f4ec;
+  --pic-amber: #f2c15b;
+  --pic-amber-soft: #fdf3d8;
+  --pic-coral: #e07a5f;
+  --pic-ink: #24323f;
+  --pic-line: #c9d3dc;
+}
+
+/* ── calm shell: the question first, one obvious next step ───────────────── */
+.has-pictures .acc-canvas-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.has-pictures .acc-tools-details > summary {
+  display: flex;
+  padding-inline: var(--acc-space-4);
+  font-size: 0.95rem;
+  color: var(--pic-navy);
+}
+.has-pictures .acc-tools-extra {
+  display: flex;
+  gap: var(--acc-space-2);
+  padding: var(--acc-space-2) var(--acc-space-4) var(--acc-space-3);
+}
+.has-pictures .acc-stem {
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
+  line-height: 1.35;
+  color: var(--pic-navy);
+}
+.has-pictures .acc-instruction {
+  color: var(--acc-text-muted);
+  margin-block: var(--acc-space-1) var(--acc-space-3);
+}
+.has-pictures .acc-actions [data-act="review"]:not(.primary),
+.has-pictures .acc-actions [data-act="prev"] {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.has-pictures .acc-actions [data-act="prev"]:disabled {
+  visibility: hidden;
+}
+.has-pictures .acc-ladder .acc-tier {
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+.acc-btn.acc-btn-quiet {
+  background: var(--acc-surface, #fff);
+  border-color: var(--pic-line, #c9d3dc);
+  font-weight: 600;
+}
+
+/* ── scenes and inline figures ────────────────────────────────────────────── */
+.has-pictures .acc-scene-figure {
+  margin: 0 0 var(--acc-space-4);
+}
+.has-pictures .acc-scene-figure.is-inline {
+  margin: var(--acc-space-3) 0 var(--acc-space-4) 2rem;
+  max-width: 34rem;
+}
+.has-pictures .acc-scene,
+.has-pictures .acc-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.has-pictures .acc-scene {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--pic-line);
+  background: var(--pic-paper);
+}
+.has-pictures .acc-scene-figure figcaption {
+  margin-top: var(--acc-space-2);
+  font-size: 0.95rem;
+  color: var(--acc-text-muted);
+}
+.has-pictures .acc-scene [data-object] {
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.has-pictures .acc-scene.has-spotlight [data-object]:not(.is-spotlit) {
+  opacity: 0.35;
+}
+.has-pictures .acc-scene [data-object].is-spotlit {
+  filter: drop-shadow(0 0 3px #f2c15b) drop-shadow(0 0 2px #17324d);
+}
+.has-pictures .acc-spots-wrap,
+.has-pictures .acc-wordhelp {
+  margin-top: var(--acc-space-2);
+}
+.has-pictures .acc-spots-wrap > summary,
+.has-pictures .acc-wordhelp > summary,
+.has-pictures .acc-helpers > summary,
+.has-pictures .acc-plan > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--pic-teal-ink);
+}
+.has-pictures .acc-spots,
+.has-pictures .acc-wordhelp-list,
+.has-pictures .acc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acc-space-2);
+  padding-block: var(--acc-space-2);
+}
+.has-pictures .acc-chip {
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--pic-teal-ink);
+  background: #fff;
+  color: var(--pic-navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.has-pictures .acc-chip[aria-pressed="true"] {
+  background: var(--pic-navy);
+  border-color: var(--pic-navy);
+  color: #fff;
+}
+.has-pictures .acc-chip:focus-visible {
+  outline: 3px solid var(--acc-focus);
+  outline-offset: 2px;
+}
+
+/* numbered picture strip (stories told in panels) */
+.has-pictures .acc-panels {
+  list-style: none;
+  margin: 0 0 var(--acc-space-4);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--acc-space-3);
+}
+.has-pictures .acc-panel {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--pic-line);
+}
+.has-pictures .acc-panel-num {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--pic-navy);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* ── picture answer cards ────────────────────────────────────────────────── */
+.has-pictures .acc-choice.has-art,
+.has-pictures .acc-choices:has(.acc-hear-choice) .acc-choice {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.has-pictures .acc-hear-choice {
+  min-height: 44px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+}
+.has-pictures .acc-hear-choice,
+.has-pictures .acc-choice .acc-strike {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+}
+.has-pictures .acc-choice-art {
+  flex: none;
+  width: 6.5rem;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--pic-line);
+}
+.has-pictures .acc-choices--cards.is-large {
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice-label {
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+  padding: var(--acc-space-2) var(--acc-space-2) var(--acc-space-3);
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice-art {
+  width: 100%;
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice-letter {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  background: #fff;
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice > :is(.acc-hear-choice, .acc-strike) {
+  justify-self: start;
+  margin-inline-start: var(--acc-space-2);
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice {
+  row-gap: var(--acc-space-1);
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice > .acc-hear-choice {
+  grid-row: 2;
+}
+.has-pictures .acc-choices--cards.is-large .acc-choice:has(.acc-hear-choice) > .acc-strike {
+  grid-row: 2;
+  justify-self: end;
+  margin-inline-end: var(--acc-space-2);
+}
+.has-pictures .acc-choice input:checked + .acc-choice-label {
+  border-color: var(--pic-teal-ink);
+  box-shadow: inset 0 0 0 2.5px var(--pic-teal-ink);
+}
+.has-pictures .acc-choice.is-right .acc-choice-label {
+  border-color: #1d7a45;
+  box-shadow:
+    inset 0 0 0 2.5px #1d7a45,
+    0 0 0 4px #d6f0df;
+  animation: acc-pic-pop 0.45s ease-out;
+}
+
+/* ordering with pictures: each step is a picture card with its sentence */
+.has-pictures .acc-strip {
+  counter-reset: step;
+}
+.has-pictures .acc-strip .acc-order-row.has-art {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--acc-space-3);
+}
+.has-pictures .acc-order-art,
+.has-pictures .acc-token-art,
+.has-pictures .acc-zone-art {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--pic-line);
+  background: var(--pic-paper);
+}
+.has-pictures .acc-token.has-art {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--acc-space-1);
+  padding: var(--acc-space-2);
+}
+.has-pictures .acc-token-art {
+  width: 5.5rem;
+}
+.has-pictures .acc-zone.has-art .acc-zone-target {
+  display: flex;
+  align-items: center;
+  gap: var(--acc-space-3);
+  text-align: start;
+}
+.has-pictures .acc-zone-art {
+  flex: none;
+  width: 6rem;
+}
+
+/* ── listening player ────────────────────────────────────────────────────── */
+.has-pictures .acc-listen .acc-bars i {
+  width: 5px;
+}
+.has-pictures .acc-listen-play {
+  min-width: 14rem;
+  border-radius: 999px;
+}
+
+/* ── speaking: partner and recorder steps ────────────────────────────────── */
+.has-pictures .acc-partner {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--acc-space-3);
+  align-items: start;
+  margin-bottom: var(--acc-space-3);
+}
+.has-pictures .acc-partner-face {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--pic-teal);
+}
+.has-pictures .acc-partner-face .acc-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.has-pictures .acc-bubble {
+  position: relative;
+  padding: var(--acc-space-3) var(--acc-space-4);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--pic-teal-ink);
+}
+.has-pictures .acc-bubble::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 1.4rem;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-left: 1.5px solid var(--pic-teal-ink);
+  border-bottom: 1.5px solid var(--pic-teal-ink);
+  transform: rotate(45deg);
+}
+.has-pictures .acc-partner-name {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--pic-teal-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.has-pictures .acc-bubble .acc-stem {
+  margin: var(--acc-space-1) 0 var(--acc-space-2);
+}
+.has-pictures .acc-steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acc-space-1);
+  margin: 0 0 var(--acc-space-3);
+  padding: 0;
+}
+.has-pictures .acc-steps li {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--pic-line);
+  color: var(--acc-text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.has-pictures .acc-steps li.is-done {
+  border-color: var(--pic-teal-ink);
+  color: var(--pic-teal-ink);
+}
+.has-pictures .acc-steps li.is-done::before {
+  content: "✓ ";
+}
+.has-pictures .acc-steps li[aria-current="step"] {
+  background: var(--pic-navy);
+  border-color: var(--pic-navy);
+  color: #fff;
+}
+.has-pictures .acc-speak[data-state="RECORDING"] {
+  box-shadow: 0 0 0 3px var(--pic-coral);
+  border-radius: var(--acc-radius-lg);
+}
+.has-pictures .acc-model {
+  margin-top: var(--acc-space-3);
+  padding: var(--acc-space-3) var(--acc-space-4);
+  border-radius: 12px;
+  background: var(--pic-paper);
+  box-shadow: 0 0 0 1px var(--pic-line);
+}
+.has-pictures .acc-model-text strong {
+  color: var(--pic-navy);
+  background: var(--pic-amber-soft);
+  border-radius: 4px;
+  padding: 0 0.15em;
+}
+
+/* ── writing and speaking helpers ───────────────────────────────────────── */
+.has-pictures .acc-helpers,
+.has-pictures .acc-plan,
+.has-pictures .acc-mycheck {
+  margin-block: var(--acc-space-3);
+  padding: var(--acc-space-1) var(--acc-space-4) var(--acc-space-2);
+  border-radius: 12px;
+  background: var(--pic-paper);
+  box-shadow: 0 0 0 1px var(--pic-line);
+}
+.has-pictures .acc-mycheck {
+  padding-block: var(--acc-space-3);
+}
+.has-pictures .acc-helpers-title {
+  margin: var(--acc-space-2) 0 0;
+  font-weight: 700;
+  color: var(--pic-navy);
+}
+.has-pictures .acc-frame {
+  margin: var(--acc-space-2) 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.has-pictures .acc-starter {
+  border-style: dashed;
+}
+.has-pictures .acc-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--acc-space-2);
+  padding-bottom: var(--acc-space-2);
+}
+.has-pictures .acc-plan-slot {
+  position: relative;
+  display: grid;
+  gap: var(--acc-space-1);
+  padding: var(--acc-space-2);
+  border-radius: 10px;
+  border: 1.5px solid var(--pic-line);
+  background: #fff;
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+.has-pictures .acc-plan-slot label {
+  font-weight: 700;
+  color: var(--pic-navy);
+}
+.has-pictures .acc-plan-input {
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--acc-control-border);
+  border-radius: 8px;
+  font: inherit;
+}
+.has-pictures .acc-plan-slot.is-used {
+  border-color: var(--pic-teal-ink);
+  background: #eef8f7;
+}
+.has-pictures .acc-plan-slot.is-used::after {
+  content: "✓";
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+  font-weight: 800;
+  color: var(--pic-teal-ink);
+}
+
+/* ── feedback that points at the evidence ───────────────────────────────── */
+.has-pictures mark.acc-evidence {
+  background: var(--pic-amber-soft);
+  color: inherit;
+  box-shadow: inset 0 -3px 0 var(--pic-amber);
+  border-radius: 3px;
+  padding: 0 0.1em;
+}
+.has-pictures .acc-para.is-look-here {
+  border-radius: 10px;
+  box-shadow: -4px 0 0 var(--pic-teal);
+  background: #eef8f7;
+}
+.has-pictures .acc-evidence-note {
+  font-weight: 600;
+}
+.has-pictures .acc-feedback.is-celebrating {
+  animation: acc-pic-rise 0.4s ease-out;
+}
+.has-pictures .acc-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--acc-space-2) var(--acc-space-3);
+  margin-bottom: var(--acc-space-3);
+  padding: var(--acc-space-2) var(--acc-space-3);
+  border-radius: 10px;
+  background: #eef8f7;
+}
+.has-pictures .acc-offer p {
+  margin: 0;
+}
+
+/* ── word help ───────────────────────────────────────────────────────────── */
+.has-pictures .acc-gloss-word {
+  text-decoration: underline dotted var(--pic-teal-ink) 2px;
+  text-underline-offset: 0.25em;
+  cursor: help;
+}
+.has-pictures .acc-gloss-card {
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--acc-space-3);
+  padding: var(--acc-space-3) var(--acc-space-4);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1.5px var(--pic-teal-ink),
+    0 8px 24px rgb(23 50 77 / 0.12);
+}
+.has-pictures .acc-gloss-word-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pic-navy);
+}
+.has-pictures .acc-gloss-def,
+.has-pictures .acc-gloss-es {
+  margin: var(--acc-space-1) 0;
+}
+.has-pictures .acc-gloss-es {
+  font-weight: 600;
+  color: var(--pic-teal-ink);
+}
+.has-pictures .acc-gloss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--acc-space-2);
+}
+
+/* ── phones ─────────────────────────────────────────────────────────────── */
+@media (max-width: 56rem) {
+  /* One page scroll, not a scroll box inside the page: only long passages keep the capped pane. */
+  .has-pictures .acc-stim-scroll:not(.acc-pic-passage) {
+    max-height: none;
+  }
+}
+@media (max-width: 40rem) {
+  /* The set title already names the set: keep it short and drop the repeated last crumb. */
+  .acc-wide:has(.has-pictures) > h1 {
+    font-size: 1.4rem;
+    margin-block: var(--acc-space-1) var(--acc-space-3);
+  }
+  .acc-wide:has(.has-pictures) .acc-crumb [aria-current="page"] {
+    display: none;
+  }
+  .has-pictures .acc-canvas-head {
+    flex-wrap: wrap;
+    gap: var(--acc-space-1) var(--acc-space-3);
+    padding-block: var(--acc-space-2);
+  }
+  .has-pictures .acc-canvas-head .acc-bar {
+    flex-basis: 100%;
+  }
+  .has-pictures .acc-listen [data-act="listen-stop"] {
+    flex: 0 0 auto;
+  }
+  .has-pictures .acc-choice-art {
+    width: 5rem;
+  }
+  .has-pictures .acc-choices--cards.is-large {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .has-pictures .acc-choices--cards.is-large .acc-choice-label {
+    font-size: 0.95rem;
+  }
+  .has-pictures .acc-strip .acc-order-row.has-art {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+  .has-pictures .acc-strip .acc-order-row.has-art .acc-order-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .has-pictures .acc-scene-figure.is-inline {
+    margin-inline-start: 0;
+  }
+  .has-pictures .acc-partner {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+  }
+  .has-pictures .acc-partner-face {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+}
+
+/* ── motion and themes ───────────────────────────────────────────────────── */
+@keyframes acc-pic-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes acc-pic-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-pictures *,
+  .has-pictures *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-comfort-theme="contrast"]
+  .has-pictures
+  :is(.acc-scene, .acc-panel, .acc-choice-art, .acc-order-art, .acc-token-art, .acc-zone-art) {
+  box-shadow: 0 0 0 2px #000;
+}
+:root[data-comfort-theme="contrast"]
+  .has-pictures
+  :is(.acc-helpers, .acc-plan, .acc-mycheck, .acc-model, .acc-offer, .acc-bubble, .acc-gloss-card) {
+  background: #fff;
+  box-shadow: 0 0 0 2px #000;
+}
+:root[data-comfort-theme="contrast"] .has-pictures :is(.acc-chip, .acc-plan-slot, .acc-steps li) {
+  border-color: #000;
+  color: #000;
+}
+:root[data-comfort-theme="contrast"] .has-pictures .acc-steps li[aria-current="step"] {
+  background: #000;
+  color: #fff;
+}
+:root[data-comfort-theme="contrast"] .has-pictures mark.acc-evidence {
+  background: #fff3b0;
+  box-shadow: inset 0 -3px 0 #000;
+}
+@media (forced-colors: active) {
+  .has-pictures .acc-steps li[aria-current="step"],
+  .has-pictures .acc-chip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .has-pictures mark.acc-evidence {
+    forced-color-adjust: none;
+    background: Mark;
+    color: MarkText;
+  }
+}

@@ -154,6 +154,21 @@ export class AssessmentSession {
   awaitingRevision(itemId) {
     return this.awaiting.has(itemId);
   }
+  /** On-demand help from the picture layer (a word gloss, choices read aloud, objects named): saved with the tools, and
+   *  it makes the item supported, exactly like a support tier, so "on my own" stays honest. */
+  helped(itemId) {
+    return Boolean(this.tools?.helped?.[itemId]?.length);
+  }
+  noteHelp(itemId, kind) {
+    if (this.locked || !this.itemById(itemId)) return false;
+    const tools = (this.tools ||= { highlights: {}, eliminated: {}, marks: [] });
+    const list = ((tools.helped ||= {})[itemId] ||= []);
+    if (!list.includes(kind)) {
+      list.push(kind);
+      this.log("help", { item: itemId, kind, attempt: this.attemptNo(itemId) });
+    }
+    return true;
+  }
 
   /** Formative only. Scores the current response and keeps it as a checked attempt. */
   check(itemId) {
@@ -163,7 +178,7 @@ export class AssessmentSession {
     const list = this.attemptList(itemId);
     if (this.awaiting.has(itemId)) return list[list.length - 1]; // never log a second check of the same attempt
     const score = scoreItem(item, this.responses[itemId]);
-    const attempt = { n: list.length + 1, response: structuredClone(this.responses[itemId]), status: score.status, correct: score.correct, tier: this.tierUsed(itemId), t: this.now() };
+    const attempt = { n: list.length + 1, response: structuredClone(this.responses[itemId]), status: score.status, correct: score.correct, tier: this.tierUsed(itemId) || (this.helped(itemId) ? 1 : 0), t: this.now() };
     list.push(attempt);
     this.awaiting.add(itemId);
     this.log("check", { item: itemId, attempt: attempt.n, status: score.status });
@@ -226,7 +241,7 @@ export class AssessmentSession {
         marked: this.marked.has(item.id),
         independent,
         supportTier: this.tierEver(item.id),
-        supported: everSupported || checked.length > 1,
+        supported: everSupported || checked.length > 1 || this.helped(item.id),
         attempts: this.mode === "summative" ? (score.status === "unanswered" ? 0 : 1) : checked.length,
         firstAttempt: first ? { correct: first.correct, tier: first.tier } : null,
         // What the learner chose on the first attempt (single-choice items): feeds misconception reporting.

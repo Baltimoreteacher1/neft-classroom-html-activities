@@ -58,6 +58,10 @@ const open = async (page, set, mode, { timer = false } = {}) => {
   if ((await box.count()) && !timer) await box.uncheck();
   await page.locator("[data-act=begin]").click();
   await page.locator(".acc-stem").waitFor();
+  // The tools wait behind their summary (phones, and the picture layer). Open them without moving focus.
+  await page.evaluate(() =>
+    document.querySelectorAll(".acc-tools-details:not([open])").forEach((d) => (d.open = true)),
+  );
 };
 
 // ── chooser ─────────────────────────────────────────────────────────────────────

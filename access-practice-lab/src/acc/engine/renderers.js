@@ -1,6 +1,8 @@
 // Question renderers: one per response type, all keyboard-operable, all returning the same small contract.
 //   render(item, ctx) -> { el, get(), set(value), focus() }
-// ctx: { doc, response, readOnly, toolbar, onChange(value), announce(msg), prefix }
+// ctx: { doc, response, readOnly, toolbar, onChange(value), announce(msg), prefix, art? }
+// ctx.art (optional, the picture layer): { option(id), step(id), token(id), zone(id) } each return an element or null,
+// and listen(text, label) returns a read-aloud button or null. Pictures never change what is scored.
 // Nothing here scores or reveals: the session does that. Pointer-only interactions always have an equivalent
 // keyboard / click-to-place path (select a token, choose a destination, place or replace, reverse, hear a confirmation).
 import { h } from "./dom.js";
@@ -24,6 +26,13 @@ function renderChoices(item, ctx) {
     const row = h(doc, "div", { class: "acc-choice", "data-option": o.id });
     const label = h(doc, "label", { for: id, class: "acc-choice-label" }, h(doc, "span", { class: "acc-choice-letter", "aria-hidden": "true", text: letter(i) }), h(doc, "span", { class: "acc-choice-text", text: o.text }));
     row.append(input, label);
+    const pic = ctx.art?.option?.(o.id);
+    if (pic) {
+      label.prepend(h(doc, "span", { class: "acc-choice-art" }, pic));
+      row.classList.add("has-art");
+    }
+    const hear = ctx.art?.listen?.(o.text, `choice ${letter(i)}`);
+    if (hear) row.append(hear);
     const strike = h(doc, "button", { type: "button", class: "acc-btn acc-strike", "aria-pressed": "false", "aria-label": `Cross out choice ${letter(i)}`, text: "Cross out" });
     strike.addEventListener("click", () => {
       const r = ctx.toolbar?.toggleChoice(item, o.id, letter(i));
@@ -47,6 +56,7 @@ function renderChoices(item, ctx) {
     list.append(row);
     return { row, input, sync };
   });
+  if (rows.some((r) => r.row.classList.contains("has-art"))) list.classList.add("acc-choices--cards", `is-${ctx.art?.size || "small"}`);
   return {
     el: list,
     get: () => (multi ? [...list.querySelectorAll("input:checked")].map((x) => x.value) : (list.querySelector("input:checked")?.value ?? "")),
@@ -103,7 +113,8 @@ function renderOrdering(item, ctx) {
         };
         up.addEventListener("click", () => move(-1));
         down.addEventListener("click", () => move(1));
-        const li = h(doc, "li", { class: "acc-order-row", "data-id": id }, h(doc, "span", { class: "acc-order-text", text: byId[id].text }), h(doc, "span", { class: "acc-order-actions" }, up, down));
+        const pic = ctx.art?.step?.(id);
+        const li = h(doc, "li", { class: `acc-order-row${pic ? " has-art" : ""}`, "data-id": id }, pic ? h(doc, "span", { class: "acc-order-art" }, pic) : null, h(doc, "span", { class: "acc-order-text", text: byId[id].text }), h(doc, "span", { class: "acc-order-actions" }, up, down));
         li.addEventListener("keydown", (e) => {
           if (ctx.readOnly || !e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
           const d = e.key === "ArrowUp" ? -1 : 1;
@@ -114,6 +125,7 @@ function renderOrdering(item, ctx) {
         return li;
       }),
     );
+    ol.classList.toggle("acc-strip", Boolean(ol.querySelector(".has-art")));
     if (focusId) {
       const [id, dir] = focusId.split(":");
       const row = ol.querySelector(`[data-id="${id}"]`);
@@ -183,6 +195,11 @@ function renderPlacement(item, ctx, spec) {
   const nextFocus = (zoneId) => tokens.find((t) => !(t.id in placed))?.id ?? `zone:${zoneId}`;
   const tokenButton = (t, inZone) => {
     const b = h(doc, "button", { type: "button", class: `acc-token${selected === t.id ? " is-selected" : ""}`, draggable: ctx.readOnly ? undefined : "true", "aria-pressed": String(selected === t.id), disabled: ctx.readOnly, "data-token": t.id, text: t.text });
+    const pic = ctx.art?.token?.(t.id);
+    if (pic) {
+      b.prepend(h(doc, "span", { class: "acc-token-art" }, pic));
+      b.classList.add("has-art");
+    }
     if (inZone) b.setAttribute("aria-label", `${t.text}, placed. Press to return it to the list.`);
     b.addEventListener("click", () => {
       if (inZone) return unplace(t.id);
@@ -212,6 +229,11 @@ function renderPlacement(item, ctx, spec) {
           const id = e.dataTransfer?.getData("text/plain");
           if (id && tokens.some((t) => t.id === id)) place(id, z.id);
         });
+        const zpic = ctx.art?.zone?.(z.id);
+        if (zpic) {
+          target.prepend(h(doc, "span", { class: "acc-zone-art" }, zpic));
+          drop.classList.add("has-art");
+        }
         drop.append(target);
         for (const id of inside) drop.append(tokenButton(tokens.find((t) => t.id === id), true));
         return drop;
