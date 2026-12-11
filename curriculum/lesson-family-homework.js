@@ -840,5 +840,10 @@ window.LESSON_FAMILY_HOMEWORK = {
     "text": "🏠 Pre-Unit 1 Review — Family Practice",
     "href": "/lessons/1-review/homework.html",
     "isFamilyHomework": true
+  },
+  "6-review": {
+    "text": "🏠 Unit 6 Test Review: Expressions, Exponents, GCF and LCM",
+    "href": "/lessons/6-review/homework.html",
+    "isFamilyHomework": true
   }
 };

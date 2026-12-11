@@ -526,6 +526,12 @@ export const ACTIVITIES = [
     unit: 1,
   },
   {
+    path: "/lessons/6-review/homework.html",
+    title: "6-review Unit 6 Test Review — Family Homework",
+    category: "Homework",
+    unit: 6,
+  },
+  {
     path: "/math/unit-1/projects/",
     title: "Unit 6 Culminating Projects · Unit 1 projects",
     category: "Project",

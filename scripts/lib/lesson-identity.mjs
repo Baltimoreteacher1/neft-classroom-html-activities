@@ -21,6 +21,7 @@ let titlesEs;
 const UNNUMBERED = {
   "1-practice": { en: "Unit 1 · Practice", es: "Unidad 1 · Práctica" },
   "1-review": { en: "Pre-Unit 1 · Review", es: "Antes de la Unidad 1 · Repaso" },
+  "6-review": { en: "Unit 6 · Test Review", es: "Unidad 6 · Repaso para la prueba" },
   "6-1-6-2-practice": {
     en: "Lessons 6.1–6.2 · Extra practice",
     es: "Lecciones 6.1–6.2 · Práctica adicional",
@@ -29,6 +30,10 @@ const UNNUMBERED = {
 const UNNUMBERED_TITLE = {
   "1-practice": { en: "Unit 1 Practice", es: "Práctica de la Unidad 1" },
   "1-review": { en: "Review Before Unit 1", es: "Repaso antes de la Unidad 1" },
+  "6-review": {
+    en: "Unit 6 Test Review: Expressions, Exponents, GCF and LCM",
+    es: "Repaso de la Unidad 6: expresiones, exponentes, MCD y mcm",
+  },
   "6-1-6-2-practice": {
     en: "Fraction Division Practice",
     es: "Práctica de división de fracciones",
