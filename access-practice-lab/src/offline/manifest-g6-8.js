@@ -150,7 +150,7 @@ export default {
   ["src/platform/services/logger.js?v=87651c",1134,"87651c076e6000c22a245b6779c74741"],
   ["src/platform/services/storageService.js?v=009e1a",4636,"009e1a6b380ba6b08ec49a56ac1fbf7f"],
   ["src/platform/shellIntegration.js?v=ee1a59",9462,"ee1a590244a56655b0da2646daf2f801"],
-  ["src/platform/vendor-loader.js?v=05526e",5207,"05526e2668911a53a5bb2b40ff323674"],
+  ["src/platform/vendor-loader.js?v=8e1289",5787,"8e12897b295e3a5675f93ca27d234dd8"],
   ["src/postcard-store.js?v=12b58b",3867,"12b58be35e97342f0400798e9c2753b7"],
   ["src/practice-fade.js?v=131c5f",3039,"131c5f3f6568b7561d5cc7a2d448aa13"],
   ["src/practice-plan.js?v=e0ccb9",4902,"e0ccb901e2cd6f8fc2d8675123793971"],
