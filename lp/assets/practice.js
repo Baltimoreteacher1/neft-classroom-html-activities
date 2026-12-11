@@ -571,6 +571,10 @@ function init() {
 }
 
 /* ---------- speaking recorder: think time -> record -> play back. Audio never leaves the page. ---------- */
+/** The site's own sprite icon, decorative: every button that uses one also has a text label. */
+function ico(name) {
+  return `<svg aria-hidden="true" focusable="false" width="20" height="20"><use href="/lp/assets/icons.svg#i-${name}"></use></svg>`;
+}
 function recorder(box) {
   const think = Number(box.dataset.think) || 20;
   const respond = Number(box.dataset.respond) || 45;
@@ -585,7 +589,7 @@ function recorder(box) {
     for (const t of takes) URL.revokeObjectURL(t.url);
   });
   const checks = taskInfo(card.dataset.task).checklist;
-  box.innerHTML = `<div class="btn-row"><button type="button" class="btn secondary small" data-hear>${escapeHtml(tr("read.listen", "Listen"))}</button><button type="button" class="btn small" data-begin>${escapeHtml(tr("practice.start", "Start"))}</button></div><div class="rec-stage" aria-live="polite"></div>`;
+  box.innerHTML = `<div class="btn-row rec-actions"><button type="button" class="btn secondary" data-hear>${ico("speaker")}<span>${escapeHtml(tr("read.listen", "Listen"))}</span></button><button type="button" class="btn rec-start" data-begin>${ico("mic")}<span>${escapeHtml(tr("practice.start", "Start"))}</span></button></div><div class="rec-stage" aria-live="polite"></div>`;
   const stage = $(".rec-stage", box);
   $("[data-hear]", box).addEventListener("click", () => speech.speak(prompt));
   $("[data-begin]", box).addEventListener("click", startThink);
@@ -635,7 +639,7 @@ function recorder(box) {
     };
     rec.start();
     let elapsed = 0;
-    stage.innerHTML = `<div class="rec-timer is-rec"><div class="ring" data-ring aria-hidden="true"><span class="countdown" data-elapsed>0</span></div><div><p><span class="rec-dot" aria-hidden="true"></span> ${escapeHtml(tr("stage.recordingNow", "Recording"))} · <span data-elapsed-text>0</span> / ${respond}s</p><div class="mic-level" aria-hidden="true"><span data-level></span></div><p class="muted" data-mic-hint>${escapeHtml(tr("stage.micHint", "Speak up: the bar moves when the microphone hears you."))}</p><button type="button" class="btn small" data-stop>${escapeHtml(tr("practice.stop", "Stop"))}</button></div></div>`;
+    stage.innerHTML = `<div class="rec-timer is-rec"><div class="ring" data-ring aria-hidden="true"><span class="countdown" data-elapsed>0</span></div><div><p><span class="rec-dot" aria-hidden="true"></span> ${escapeHtml(tr("stage.recordingNow", "Recording"))} · <span data-elapsed-text>0</span> / ${respond}s</p><div class="mic-level" aria-hidden="true"><span data-level></span></div><p class="muted" data-mic-hint>${escapeHtml(tr("stage.micHint", "Speak up: the bar moves when the microphone hears you."))}</p><button type="button" class="btn small" data-stop>${ico("stop")}<span>${escapeHtml(tr("practice.stop", "Stop"))}</span></button></div></div>`;
     $("[data-stop]", stage).addEventListener("click", stop);
     $("[data-stop]", stage).focus();
     const ring = $("[data-ring]", stage);
@@ -714,7 +718,7 @@ function recorder(box) {
       takes.length > 1
         ? `<p class="note take-compare">${escapeHtml(tr("practice.compareTries", "Play your first try and your newest try. What sounds better now? One more word, a detail, a because?"))}</p>`
         : "";
-    stage.innerHTML = `<ol class="takes">${rows}</ol>${compare}${list}<p class="take-progress" aria-live="polite"></p><div class="btn-row"><button type="button" class="btn small" data-again>${escapeHtml(tr("practice.tryAgain", "Try again"))}</button><a class="btn small secondary" href="${latest.url}" download="my-answer-${card.dataset.task}-try${tryNo}.${latest.ext}">${escapeHtml(tr("practice.download", "Download my recording"))}</a></div><p class="muted">${escapeHtml(tr("practice.recordingPrivate", "Your recording stays on this device. It is never uploaded."))}</p>`;
+    stage.innerHTML = `<ol class="takes">${rows}</ol>${compare}${list}<p class="take-progress" aria-live="polite"></p><div class="btn-row"><button type="button" class="btn small" data-again>${ico("mic")}<span>${escapeHtml(tr("practice.tryAgain", "Try again"))}</span></button><a class="btn small secondary" href="${latest.url}" download="my-answer-${card.dataset.task}-try${tryNo}.${latest.ext}">${escapeHtml(tr("practice.download", "Download my recording"))}</a></div><p class="muted">${escapeHtml(tr("practice.recordingPrivate", "Your recording stays on this device. It is never uploaded."))}</p>`;
     const progress = $(".take-progress", stage);
     const boxes = own.length ? own : $$("[data-take-check]", stage);
     const count = () => {
