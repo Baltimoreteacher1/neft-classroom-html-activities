@@ -932,3 +932,225 @@
 .twr-all-skills > .twr-stage {
   padding-inline: var(--s-5);
 }
+
+/* ── premium player (2026-12-11): quieter chrome, the task first, clearer finish ───────────────────────────────── */
+.twr-skill {
+  display: flex;
+  flex-direction: column;
+}
+.twr-skill > .prep-skill-head { order: 1; }
+.twr-skill > .prep-step { order: 2; }
+.twr-skill > .prep-steps-nav { order: 3; }
+.twr-skill > .dl-page { order: 4; margin: 0 0 var(--s-5); padding: var(--s-2) var(--s-3); opacity: 0.92; }
+.twr-skill > .dl-page .dl-menu { gap: var(--s-2); }
+
+/* Header: one tight card. The rail is the progress bar, so the second bar goes. */
+.twr-skill .prep-skill-head {
+  padding: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-3);
+}
+.twr-skill .prep-skill-head h1 {
+  margin: 0.1rem 0 0.5rem;
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+  line-height: 1.2;
+}
+.twr-skill .prep-progress-track { display: none; }
+.twr-skill .prep-chips { margin: 0 0 var(--s-2); gap: 0.4rem; }
+.twr-skill .prep-chips .cat-chip { min-height: 0; padding: 0.15rem 0.65rem; font-size: 0.8125rem; }
+.twr-skill .prep-rail { flex-wrap: nowrap; gap: 0.4rem; margin: 0; }
+.twr-skill .prep-rail li { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0.3rem 0.5rem; }
+.twr-skill .prep-rail li.is-now { background: var(--writing-soft); border-width: 2px; }
+.twr-skill .prep-rail li.is-done { color: var(--ink); }
+@media (max-width: 599px) {
+  .twr-skill .prep-rail li:not(.is-now) > span:last-child { display: none; }
+  .twr-skill .prep-rail li:not(.is-now) { flex: 0 0 auto; padding: 0.3rem; }
+  .twr-skill .prep-rail li.is-now { flex: 1 1 auto; }
+  .twr-skill .prep-step { padding: var(--s-3); }
+  .twr-skill .prep-step-h { margin-bottom: var(--s-2); }
+  .twr-skill > .prep-steps-nav:has([data-prep-act="next"]) {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: var(--s-3) calc(var(--s-3) * -1) 0;
+    padding: var(--s-2) var(--s-3);
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .twr-skill > .prep-steps-nav .btn { flex: 1 1 0; justify-content: center; }
+}
+
+/* Tap-a-word: findable, not shouting. No gaps around words, a faint line, a clear hover. */
+.twr-skill .wp-word--inline {
+  padding: 0;
+  border-bottom: 1.5px dotted color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 0;
+}
+.twr-skill .wp-word--inline:hover,
+.twr-skill .wp-word--inline:focus-visible {
+  border-bottom-color: var(--teal);
+  background: var(--writing-soft);
+}
+
+/* Reading surfaces use the full width, not a narrow column. */
+.twr-skill .twr-model,
+.twr-skill .twr-text { max-width: none; }
+
+/* Learn */
+.twr-label {
+  margin: 0 0 0.3rem;
+  color: var(--teal);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.twr-move { margin: 0 0 var(--s-3); }
+.twr-move .twr-rule { margin: 0; align-items: center; border: 1px solid color-mix(in srgb, var(--amber, #f2c15b) 55%, var(--line)); }
+.twr-skill .twr-model figcaption { color: var(--teal); letter-spacing: 0.06em; }
+.twr-skill .twr-model p { font-family: var(--font-serif); font-size: 1.375rem; line-height: 1.6; }
+.twr-next-up {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px dashed var(--line);
+}
+.twr-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.twr-hint .ico { flex: none; width: 1.1rem; height: 1.1rem; color: var(--teal); }
+.twr-roadmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.twr-roadmap li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.twr-roadmap li span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 0.8125rem;
+}
+
+/* Practice: the sentence being worked on leads, choices are big, even tiles. */
+.twr-skill .twr-progress { margin-bottom: var(--s-3); }
+.twr-skill .twr-dot { flex: 1 1 0; max-width: 3.5rem; height: 0.6rem; }
+.twr-skill .twr-dot.is-now { background: var(--teal); }
+.twr-skill .prep-q > legend { font-size: 1.1875rem; font-weight: 800; line-height: 1.4; }
+.twr-skill .choices { gap: var(--s-2); }
+.twr-skill .choice {
+  min-height: 3.5rem;
+  border-radius: 14px;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .twr-skill .choice:not(.is-right):not(.is-wrong):hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+}
+.twr-skill .choice.is-right { border-color: var(--right); background: var(--right-soft); }
+
+/* Write: checklist with a running count */
+.twr-checks-wrap { margin: 0 0 var(--s-3); border-radius: 14px; background: var(--surface-2); }
+.twr-checks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--s-2) var(--s-4) 0;
+  font-weight: 800;
+}
+.twr-checks-count {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.twr-checks-count.is-all { background: var(--right); color: #fff; }
+.twr-checks-wrap .twr-checks { margin: 0; background: transparent; padding-top: var(--s-2); }
+.twr-skill .twr-write-prompt { font-size: 1.1875rem; }
+.twr-skill .twr-textarea { min-height: 8.5rem; border-radius: 14px; border: 2px solid var(--line-strong, var(--line)); padding: var(--s-3); }
+.twr-skill .twr-textarea:focus { border-color: var(--teal); }
+
+/* Finish: a real celebration, one next step, extras tucked away. */
+.twr-skill .twr-finish {
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--writing-soft), transparent 70%);
+}
+.twr-skill .twr-star .ico { width: 3.5rem; height: 3.5rem; fill: none; stroke-width: 1.6; }
+.twr-skill .twr-star.is-on .ico { fill: currentColor; color: var(--amber, #f2c15b); stroke: #b27a10; filter: drop-shadow(0 2px 3px rgba(23, 50, 77, 0.2)); }
+@media (prefers-reduced-motion: no-preference) {
+  .twr-skill .twr-star.is-on .ico { animation: twr-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .twr-skill .twr-star.is-on:nth-child(2) .ico { animation-delay: 120ms; }
+  .twr-skill .twr-star.is-on:nth-child(3) .ico { animation-delay: 240ms; }
+  @keyframes twr-pop { from { opacity: 0; transform: scale(0.4); } }
+}
+.twr-skill .twr-finish-h { font-size: 1.9rem; margin-bottom: 0.2rem; }
+.twr-finish-note { margin: 0 0 var(--s-3); color: var(--ink-2); font-size: 1.125rem; }
+.twr-yours { max-width: 40rem; margin: 0 auto var(--s-4); text-align: left; background: var(--surface); }
+.twr-yours .twr-label { margin: 0; }
+.twr-saved { display: flex; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: var(--s-2); color: var(--ink-2); font-size: 0.9375rem; font-weight: 700; }
+.twr-saved .ico { width: 1.1rem; height: 1.1rem; color: var(--teal); }
+.twr-recap { margin: var(--s-4) auto 0; max-width: 40rem; color: var(--ink-2); font-size: 1rem; }
+.twr-desk { margin-top: var(--s-4); }
+.twr-extras { margin-top: var(--s-3); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.twr-extras > summary { min-height: 48px; display: flex; align-items: center; padding: 0 var(--s-4); font-weight: 800; cursor: pointer; }
+.twr-extras[open] > summary { border-bottom: 1px solid var(--line); }
+.twr-extras > :not(summary) { margin: var(--s-3); }
+@media print {
+  .twr-skill > .prep-steps-nav { position: static; }
+}
+
+.twr-skill .twr-finish > * { max-width: none; }
+.twr-skill .twr-finish > .twr-yours,
+.twr-skill .twr-finish > .twr-recap { max-width: 40rem; }
+.twr-yours .twr-label,
+.twr-yours .twr-saved { font-family: var(--font-sans, inherit); line-height: 1.4; }
+.twr-yours .twr-saved a { font-family: inherit; }
+
+/* Strategy page: sets first, print tools last, cards that say what happens on tap. */
+.twr-strategy { display: flex; flex-direction: column; }
+.twr-strategy > .prep-skill-head { order: 1; }
+.twr-strategy > .twr-sets-h { order: 2; }
+.twr-strategy > .twr-sets { order: 3; }
+.twr-strategy > .dl-page { order: 4; margin-top: var(--s-4); }
+.twr-sets-h { margin: var(--s-2) 0 var(--s-3); font-size: 1.35rem; }
+.twr-sets-h span { display: block; margin-top: 0.15rem; color: var(--ink-2); font-size: 0.9375rem; font-weight: 600; }
+.twr-sets .prep-set a {
+  height: 100%;
+  min-height: 8rem;
+  border-width: 2px;
+  border-radius: 16px;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+.twr-sets .prep-set a:hover,
+.twr-sets .prep-set a:focus-visible { border-color: var(--teal); box-shadow: var(--shadow); }
+@media (prefers-reduced-motion: no-preference) { .twr-sets .prep-set a:hover { transform: translateY(-2px); } }
+.twr-sets .prep-set.is-done a { border-color: color-mix(in srgb, var(--right) 45%, var(--line)); background: color-mix(in srgb, var(--right-soft) 40%, var(--surface)); }
+.prep-set-go { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: auto; color: var(--teal); font-weight: 800; }
+.prep-set-go .ico { width: 1rem; height: 1rem; }

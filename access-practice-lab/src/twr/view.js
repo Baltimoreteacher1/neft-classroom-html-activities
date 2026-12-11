@@ -82,15 +82,27 @@ export async function render(ctx, slug, setId, band) {
 
 function learnHTML(I, set) {
   const L = set.learn;
-  return html`<p class="twr-rule">${icon("bulb")} ${I.T(L.rule, L.ruleEs)}</p>
+  const n = set.items.length;
+  return html`<section class="twr-move" aria-label="${I.S("The move", "La estrategia")}">
+      <p class="twr-label">${I.T("The move", "La estrategia")}</p>
+      <p class="twr-rule">${icon("bulb")} <span>${I.T(L.rule, L.ruleEs)}</span></p>
+    </section>
     <figure class="twr-model">
-      <figcaption>${I.T("Model", "Modelo")}</figcaption>
+      <figcaption>${I.T("See it in a sentence", "Mírala en una oración")}</figcaption>
       <p lang="en">${L.model}</p>
       ${hearPairHTML(I, L.model)}
     </figure>
     <p class="twr-notice">
-      ${icon("sparkle")} <strong>${I.T("Notice:", "Fíjate:")}</strong> ${L.notice}
-    </p>`;
+      ${icon("sparkle")} <strong>${I.T("Look closer:", "Fíjate:")}</strong> ${L.notice}
+    </p>
+    <aside class="twr-next-up" aria-label="${I.S("What comes next", "Lo que sigue")}">
+      <p class="twr-hint">${icon("info")} ${I.T("Tap any word to see its picture and meaning.", "Toca cualquier palabra para ver su imagen y su significado.")}</p>
+      <ol class="twr-roadmap">
+        <li><span>1</span> ${I.T(`${n} short questions`, `${n} preguntas cortas`)}</li>
+        <li><span>2</span> ${I.T("Write your own", "Escribe tu propia oración")}</li>
+        <li><span>3</span> ${I.T("Collect your stars", "Gana tus estrellas")}</li>
+      </ol>
+    </aside>`;
 }
 
 function practiceHTML(I, set, st, band) {
@@ -135,13 +147,17 @@ function mirrorHTML(w, text) {
 }
 
 function checklistHTML(I, w, text) {
-  return html`<ul
-    class="twr-checks"
-    data-twr-live
-    aria-label="${I.S("My writing checklist", "Mi lista de revisión")}"
-  >
-    ${writeChecklist(w, text).map((c) => html`<li class="${c.ok ? "is-met" : ""}">${c.ok ? icon("check") : html`<span class="twr-box" aria-hidden="true"></span>`} ${I.T(c.rule.label[0], c.rule.label[1])}</li>`)}
-  </ul>`;
+  const list = writeChecklist(w, text);
+  const met = list.filter((c) => c.ok).length;
+  return html`<div class="twr-checks-wrap" data-twr-live>
+    <p class="twr-checks-head">
+      <span>${I.T("My checklist", "Mi lista")}</span>
+      <span class="twr-checks-count ${met === list.length ? "is-all" : ""}">${I.T(`${met} of ${list.length}`, `${met} de ${list.length}`)}</span>
+    </p>
+    <ul class="twr-checks" aria-label="${I.S("My writing checklist", "Mi lista de revisión")}">
+      ${list.map((c) => html`<li class="${c.ok ? "is-met" : ""}">${c.ok ? icon("check") : html`<span class="twr-box" aria-hidden="true"></span>`} ${I.T(c.rule.label[0], c.rule.label[1])}</li>`)}
+    </ul>
+  </div>`;
 }
 
 function writeHTML(I, set, st, band) {
@@ -226,22 +242,31 @@ ${text}</textarea>
     }`;
 }
 
+const FINISH_NOTE = [
+  null,
+  ["Good start. Do the set again to make it stronger.", "Buen comienzo. Haz el conjunto otra vez para mejorarlo."],
+  ["Nice work. You used the move well.", "Buen trabajo. Usaste bien la estrategia."],
+  ["Strong work. You used the move like a writer.", "Excelente. Usaste la estrategia como un escritor."],
+];
+
 function finishHTML(I, set, st, band, strat) {
   const stars = starsFor(st);
   const idx = cur.sets.findIndex((s) => s.id === set.id);
   const next = cur.sets[idx + 1];
+  const note = FINISH_NOTE[Math.min(3, Math.max(1, stars))];
   return html`<div class="twr-finish" role="status">
-      <p class="twr-stars" aria-label="${I.S(`${stars} of 3 stars`, `${stars} de 3 estrellas`)}">
+      <p class="twr-stars" role="img" aria-label="${I.S(`${stars} of 3 stars`, `${stars} de 3 estrellas`)}">
         ${[1, 2, 3].map((n) => html`<span class="twr-star ${n <= stars ? "is-on" : ""}">${icon("star")}</span>`)}
       </p>
       <h3 class="twr-finish-h">${I.T("You finished!", "¡Terminaste!")}</h3>
-      ${st.answers?.write ? html`<p class="twr-book-note">${icon("bookmark")} ${I.T("Saved to My Sentence Book.", "Guardado en Mi libro de oraciones.")} <a href="${twrHref("", "", band)}#twr-book">${I.T("See your book", "Ver tu libro")}</a></p>` : ""}
-      <p>${I.T(set.learn.rule, set.learn.ruleEs)}</p>
+      <p class="twr-finish-note">${I.T(note[0], note[1])}</p>
       ${
         st.answers?.write
-          ? html`<blockquote class="twr-text">
+          ? html`<blockquote class="twr-text twr-yours">
+              <p class="twr-label">${I.T("Your writing", "Tu escritura")}</p>
               <p lang="en">${st.answers.write}</p>
               ${hearBtn(I, st.answers.write, I.T("Hear my writing", "Escuchar lo que escribí"))}
+              <span class="twr-saved twr-book-note">${icon("bookmark")} ${I.T("Saved to My Sentence Book.", "Guardado en Mi libro de oraciones.")} <a href="${twrHref("", "", band)}#twr-book">${I.T("See your book", "Ver tu libro")}</a></span>
             </blockquote>`
           : ""
       }
@@ -251,9 +276,10 @@ function finishHTML(I, set, st, band, strat) {
           ${icon("replay")} ${I.T("Do this set again", "Hacer este conjunto otra vez")}
         </button>
       </p>
+      <p class="twr-recap"><strong>${I.T("Remember:", "Recuerda:")}</strong> ${I.T(set.learn.rule, set.learn.ruleEs)}</p>
     </div>
-    ${!["K", "1"].includes(band) ? html`<section class="panel"><h3>${I.T("Use this move in your own writing", "Usa esta estrategia en tu escritura")}</h3><p>${I.T("Choose a short source, collect evidence and build a paragraph at your writing desk.", "Elige una fuente breve, reúne evidencia y construye un párrafo en tu mesa de escritura.")}</p><a class="btn" href="${BASE}/twr?desk=1&grades=${BAND_INFO[band]?.picker || band}&move=${({ "because-but-so": "because", expand: "expand", combine: "combine" })[strat.slug] || "paragraph"}">${I.T("Open my writing desk", "Abrir mi mesa de escritura")}</a></section>` : ""}
-    ${familyTeacherHTML(I, set)}`;
+    ${!["K", "1"].includes(band) ? html`<section class="panel twr-desk"><h3>${I.T("Use this move in your own writing", "Usa esta estrategia en tu escritura")}</h3><p>${I.T("Choose a short source, collect evidence and build a paragraph at your writing desk.", "Elige una fuente breve, reúne evidencia y construye un párrafo en tu mesa de escritura.")}</p><a class="btn" href="${BASE}/twr?desk=1&grades=${BAND_INFO[band]?.picker || band}&move=${({ "because-but-so": "because", expand: "expand", combine: "combine" })[strat.slug] || "paragraph"}">${I.T("Open my writing desk", "Abrir mi mesa de escritura")}</a></section>` : ""}
+    <details class="twr-extras"><summary>${I.T("For families and teachers", "Para familias y docentes")}</summary>${familyTeacherHTML(I, set)}</details>`;
 }
 
 function body(I, set, st, step, band) {
@@ -450,7 +476,7 @@ export async function attachWords(root, band) {
   const step = root?.querySelector?.(".twr-skill .prep-step");
   if (!step) return;
   // Headings and small labels ("Model", "Notice:") stay plain; the sentences around them are what learners read.
-  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title"))
+  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title, .twr-label, .twr-roadmap, .twr-hint, .twr-checks-head, .twr-saved, .twr-recap > strong"))
     el.setAttribute("data-no-wordpop", "");
   const [mod, data] = await Promise.all([
     import("/shared/bcpss/word-popup.js").catch(() => null),

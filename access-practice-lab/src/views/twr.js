@@ -257,7 +257,8 @@ function strategyHTML(I, band, strat, sets, lessonConnections) {
           ${next ? html`<a class="btn btn-primary small" href="${href(strat.slug, next.id, band)}">${n > 0 && n < all ? I.T("Continue next set", "Continuar siguiente conjunto") : I.T("Start first set", "Empezar primer conjunto")} ${icon("arrow-right")}</a>` : ""}
         </div>
       </header>
-      <ul class="prep-sets">
+      <h2 class="twr-sets-h">${I.T("Choose a set", "Elige un conjunto")} <span>${I.T("Do them in order, or pick any.", "Hazlos en orden o elige cualquiera.")}</span></h2>
+      <ul class="prep-sets twr-sets">
         ${sets.map((s, i) => {
           const done = isDone(s.id);
           return html`<li class="prep-set ${done ? "is-done" : ""}">
@@ -271,6 +272,7 @@ function strategyHTML(I, band, strat, sets, lessonConnections) {
                 >${s.area} · ${I.T(`about ${s.minutes} min`, `unos ${s.minutes} min`)}</span
               >
               ${done ? html`<span class="prep-set-done">${icon("check")} ${I.T("Done on this device", "Hecho en este dispositivo")}</span>` : ""}
+              <span class="prep-set-go">${done ? I.T("Practice again", "Practicar otra vez") : I.T("Start", "Empezar")} ${icon("arrow-right")}</span>
             </a>
           </li>`;
         })}
