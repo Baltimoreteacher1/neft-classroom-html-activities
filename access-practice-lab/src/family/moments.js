@@ -4,6 +4,9 @@
 // home-language family engagement associated with vocabulary growth (Spanish FEAs).
 // This module invents no scores, timers, or accounts. Talk stamps stay on this device.
 import { BASE, announce, copyText, html, icon, safeJson, storage } from "../util.js";
+import { placeThumbHTML, sceneStageHTML, turnIndexForSpot } from "./family-scenes.js";
+
+export { sceneHTML } from "./family-scenes.js";
 
 const STORE_KEY = "accessPracticeLab:v1:family-moments";
 export const PLACE_IDS = ["dinner", "walk", "car", "chores", "bedtime", "waiting"];
@@ -21,6 +24,7 @@ export function loadMomentState() {
   return {
     place: PLACE_IDS.includes(raw.place) ? raw.place : "",
     minutes: MINUTE_CHOICES.includes(Number(raw.minutes)) ? Number(raw.minutes) : 5,
+    spot: typeof raw.spot === "string" ? raw.spot : "",
     talked: raw.talked && typeof raw.talked === "object" ? raw.talked : {},
   };
 }
@@ -47,6 +51,7 @@ export function pickMoment(catalog, { place, minutes = 5, date = new Date(), ban
     place: loc.id,
     klu: loc.klu,
     picture: loc.picture,
+    spots: Array.isArray(loc.spots) ? loc.spots : [],
     label: loc.label,
     hint: loc.hint,
     know: loc.know,
@@ -66,16 +71,14 @@ export function shareText(model) {
   return `${model.label.en} / ${model.label.es} · ${model.minutes} min\n${model.know.en}\n${model.know.es}\n\n${turns}${bridge}\n\nAny language is welcome. Practice, not a grade.`;
 }
 
-const picture = (name) => `${BASE}/pictures/${name}`;
-
-function chip(kind, id, pressed, label, hint, thumb = "") {
+function chip(kind, id, pressed, label, hint, place = "") {
   return html`<button
     type="button"
-    class="fam-moment-chip${thumb ? " fam-moment-chip--scene" : ""}"
+    class="fam-moment-chip${place ? " fam-moment-chip--scene" : ""}"
     data-fam-moment-${kind}="${id}"
     aria-pressed="${pressed ? "true" : "false"}"
   >
-    ${thumb ? html`<img src="${picture(thumb)}" alt="" width="96" height="64" decoding="async" />` : ""}
+    ${place ? placeThumbHTML(place) : ""}
     <span>
       <strong>${label}</strong>
       ${hint ? html`<span>${hint}</span>` : ""}
@@ -90,6 +93,9 @@ export function momentCardHTML(I, catalog, band, date = new Date()) {
   if (!model) return "";
   const talked = Boolean(state.talked[model.stampKey]);
   const loc = (catalog.places || []).find((p) => p.id === model.place);
+  const spots = loc?.spots || [];
+  const activeSpot = spots.some((s) => s.id === state.spot) ? state.spot : "";
+  const activeTurn = turnIndexForSpot(spots, activeSpot, model.turns.length, model.minutes);
   return html`<section
     class="fam-moments panel"
     id="famMoments"
@@ -105,7 +111,7 @@ export function momentCardHTML(I, catalog, band, date = new Date()) {
     <fieldset class="fam-moment-places">
       <legend>${I.T("Where are you?", "¿Dónde están?")}</legend>
       <div class="fam-moment-chip-row" role="group">
-        ${(catalog.places || []).map((p) => chip("place", p.id, p.id === model.place, pair(I, p.label), pair(I, p.hint), p.picture))}
+        ${(catalog.places || []).map((p) => chip("place", p.id, p.id === model.place, pair(I, p.label), pair(I, p.hint), p.id))}
       </div>
     </fieldset>
     <fieldset class="fam-moment-mins">
@@ -114,26 +120,44 @@ export function momentCardHTML(I, catalog, band, date = new Date()) {
         ${MINUTE_CHOICES.map((n) => chip("mins", String(n), n === model.minutes, I.T(`${n} minutes`, `${n} minutos`), ""))}
       </div>
     </fieldset>
-    <article class="fam-moment-card">
-      <figure class="fam-moment-visual fam-moment-visual--${model.place}">
-        <img
-          src="${picture(loc?.picture || "ds/family-home.svg")}"
-          alt=""
-          width="720"
-          height="360"
-          decoding="async"
-        />
-        <figcaption>
-          ${pair(I, model.label)} · ${I.T(`${model.minutes} minutes`, `${model.minutes} minutos`)}
-        </figcaption>
-      </figure>
+    <article class="fam-moment-card fam-moment-card--scene">
+      ${sceneStageHTML(I, {
+        place: model.place,
+        spots,
+        activeSpot,
+        minutes: model.minutes,
+        label: model.label,
+      })}
+      <p class="fam-moment-stage-hint fine">
+        ${I.T("Tap something in the room to open a talk turn.", "Toque algo en la escena para abrir un turno de conversación.")}
+      </p>
+      <div
+        class="fam-moment-spot-chips"
+        role="group"
+        aria-label="${I.T("Objects to talk about", "Objetos para conversar")}"
+      >
+        ${spots.map(
+          (s) =>
+            html`<button
+              type="button"
+              class="fam-moment-spot-chip${s.id === activeSpot ? " fam-moment-spot-chip--on" : ""}"
+              data-fam-moment-spot="${s.id}"
+              aria-pressed="${s.id === activeSpot ? "true" : "false"}"
+            >
+              ${pair(I, s.label)}
+            </button>`,
+        )}
+      </div>
       <p class="fam-moment-klu">
         <span>${I.T("School language move", "Uso del lenguaje en la escuela")}</span> ${model.klu}
       </p>
       <ol class="fam-moment-turns">
         ${model.turns.map(
           (t, n) =>
-            html`<li class="fam-moment-turn">
+            html`<li
+              class="fam-moment-turn${activeTurn === n ? " fam-moment-turn--active" : activeSpot && activeTurn !== n ? " fam-moment-turn--quiet" : ""}"
+              ${activeTurn === n ? "data-fam-moment-turn-active" : ""}
+            >
               <span class="fam-moment-n" aria-hidden="true">${n + 1}</span>
               <div>
                 <p class="fam-moment-q">${pair(I, t)}</p>
@@ -191,10 +215,38 @@ export async function momentsCardHTML(I, band, date = new Date()) {
   }
 }
 
+let momentsLumaHooks = null;
+
+export function mountMoments(root, luma) {
+  const section = root?.querySelector?.("[data-fam-moments]");
+  if (!section) return;
+  momentsLumaHooks?.abort?.();
+  const ac = new AbortController();
+  momentsLumaHooks = ac;
+  const mood = (state) => luma?.set?.(state);
+  for (const el of section.querySelectorAll("[data-fam-moment-spot]")) {
+    el.addEventListener("pointerenter", () => mood("encouraging"), { signal: ac.signal });
+    el.addEventListener("pointerleave", () => mood("idle"), { signal: ac.signal });
+    el.addEventListener("focus", () => mood("pointing"), { signal: ac.signal });
+    el.addEventListener("blur", () => mood("idle"), { signal: ac.signal });
+  }
+}
+
+export function unmountMoments() {
+  momentsLumaHooks?.abort?.();
+  momentsLumaHooks = null;
+}
+
 export function onFamilyMomentsClick(e, ctx) {
+  const spot = e.target.closest("[data-fam-moment-spot]");
+  if (spot) {
+    saveMomentState({ spot: spot.dataset.famMomentSpot });
+    ctx.rerender();
+    return true;
+  }
   const place = e.target.closest("[data-fam-moment-place]");
   if (place) {
-    saveMomentState({ place: place.dataset.famMomentPlace });
+    saveMomentState({ place: place.dataset.famMomentPlace, spot: "" });
     ctx.rerender();
     return true;
   }
