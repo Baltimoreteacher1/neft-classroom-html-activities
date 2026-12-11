@@ -17,7 +17,7 @@ import { bandOf, framesFor, wordBank, checkSentence } from "./lang.js";
 
 /* ------------------------------------------------------------------ small shared helpers */
 
-const PAL = { navy: "#17324D", teal: "#1FA6A2", tealD: "#0F7E7B", amber: "#F2C15B", coral: "#E8765A", ink: "#24323F", paper: "#F7F4EC" };
+const PAL = { navy: "#17324D", teal: "#1FA6A2", tealD: "#0F7E7B", amber: "#F2C15B", coral: "#E8765A", ink: "#24323F", paper: "#f3f7fb" };
 let uid = 0;
 const nid = (p) => `eb-${p}-${++uid}`;
 const gradeBand = (sk) => (sk?.grade <= 2 ? 0 : sk?.grade <= 5 ? 1 : 2);

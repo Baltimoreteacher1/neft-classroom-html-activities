@@ -19,7 +19,7 @@ export function gardenSVG(s) {
   const ramp = s.on("accessibility");
   const sky = `<defs>
       <linearGradient id="flw-garden-sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${sun ? "#cdeee8" : "#d9e6ea"}"/><stop offset="100%" stop-color="#fffcf5"/>
+        <stop offset="0%" stop-color="${sun ? "#cdeee8" : "#d9e6ea"}"/><stop offset="100%" stop-color="#fafcff"/>
       </linearGradient>
       <linearGradient id="flw-garden-lawn" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#bfe0bd"/><stop offset="100%" stop-color="#97c99b"/>
@@ -45,7 +45,7 @@ export function gardenSVG(s) {
     <rect x="24" y="66" width="182" height="14" rx="4" fill="#7f4430" stroke="#15324a" stroke-width="2.4"/>
     <g fill="#e3f2ee" stroke="#15324a" stroke-width="2">${[50, 98, 146].map((x) => `<rect x="${x}" y="100" width="32" height="38" rx="4"/>`).join("")}</g>
     <rect x="96" y="176" width="38" height="58" rx="4" fill="#15324a"/>
-    ${pill(115, 262, "2 h", { icon: SUN_GLYPH, fill: "#fffcf5" })}`;
+    ${pill(115, 262, "2 h", { icon: SUN_GLYPH, fill: "#fafcff" })}`;
   const plot = `<ellipse cx="500" cy="238" rx="150" ry="56" fill="${sun ? "#b5dfb6" : "#d2e7cf"}" stroke="${sun ? "#2a7f56" : "#6c9186"}" stroke-width="2.6" stroke-dasharray="${sun ? "0" : "9 7"}"/>`;
   const beds = sun
     ? `<g class="fl-amb fl-amb-glow" style="--i:1"><polygon points="580,80 612,82 560,226 470,226" fill="#fde18c" opacity="0.32"/><polygon points="560,74 590,72 452,214 400,214" fill="#fde18c" opacity="0.22"/></g>
@@ -63,7 +63,7 @@ export function gardenSVG(s) {
     : `<g stroke="#6c9186" stroke-width="3" stroke-linecap="round"><line x1="420" y1="228" x2="420" y2="248"/><line x1="580" y1="228" x2="580" y2="248"/><line x1="500" y1="270" x2="500" y2="286"/></g>`;
   const sunZone = zone(
     "sunlight",
-    `${plot}${beds}${pill(606, 186, "7 h", { icon: SUN_GLYPH, fill: sun ? "#e3f2ee" : "#fffcf5", stroke: sun ? "#0d7a74" : "#15324a" })}`,
+    `${plot}${beds}${pill(606, 186, "7 h", { icon: SUN_GLYPH, fill: sun ? "#e3f2ee" : "#fafcff", stroke: sun ? "#0d7a74" : "#15324a" })}`,
     {
       grow: s.fresh("sunlight"),
       i: 0,
@@ -93,7 +93,7 @@ export function oceanSVG(s) {
   const sensor = s.on("sensor");
   const safe = s.on("protect");
   const atmos = `<defs>
-      <linearGradient id="flw-ocean-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fffcf5"/></linearGradient>
+      <linearGradient id="flw-ocean-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fafcff"/></linearGradient>
       <linearGradient id="flw-ocean-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f8f96"/><stop offset="55%" stop-color="#11566b"/><stop offset="100%" stop-color="#0b3145"/></linearGradient>
     </defs>
     <rect width="680" height="360" rx="18" fill="url(#flw-ocean-water)"/>
@@ -111,7 +111,7 @@ export function oceanSVG(s) {
     </g>
     ${safe ? "" : `<line x1="${boatX + 96}" y1="94" x2="${boatX + 96}" y2="268" stroke="#d9e3e6" stroke-width="2" stroke-dasharray="5 5"/><path d="M${boatX + 86} 268 q10 14 20 0 M${boatX + 96} 256 v16" stroke="#d9e3e6" stroke-width="3" fill="none"/>`}`;
   const floats = safe
-    ? `<line x1="214" y1="86" x2="500" y2="86" stroke="#fffcf5" stroke-width="2" stroke-dasharray="6 5"/>${[214, 286, 358, 430, 500].map((x) => `<circle cx="${x}" cy="86" r="7" fill="#fffcf5" stroke="#c85a38" stroke-width="3"/>`).join("")}`
+    ? `<line x1="214" y1="86" x2="500" y2="86" stroke="#fafcff" stroke-width="2" stroke-dasharray="6 5"/>${[214, 286, 358, 430, 500].map((x) => `<circle cx="${x}" cy="86" r="7" fill="#fafcff" stroke="#c85a38" stroke-width="3"/>`).join("")}`
     : "";
   const sand = `<path d="M0 298 Q170 276 340 298 T680 288 L680 342 A18 18 0 0 1 662 360 H18 A18 18 0 0 1 0 342 Z" fill="#e7d1a5"/>
     <g fill="#d3b986">${[60, 160, 520, 610].map((x, i) => `<ellipse cx="${x}" cy="${322 + (i % 2) * 14}" rx="10" ry="4"/>`).join("")}</g>`;

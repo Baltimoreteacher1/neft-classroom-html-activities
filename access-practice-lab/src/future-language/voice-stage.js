@@ -42,7 +42,7 @@ function constellationSVG(concepts, lit) {
     <circle cx="120" cy="120" r="104" fill="none" stroke="#d5e0df" stroke-width="1"/>
     <path d="M120 10 L120 26 M120 214 L120 230 M10 120 L26 120 M214 120 L230 120" stroke="#d5e0df" stroke-width="2"/>
     ${nodes}
-    <circle cx="120" cy="120" r="26" fill="#fffcf5" stroke="${INK}" stroke-width="2.5"/>
+    <circle cx="120" cy="120" r="26" fill="#fafcff" stroke="${INK}" stroke-width="2.5"/>
     <path d="M120 104 L124 116 L136 120 L124 124 L120 136 L116 124 L104 120 L116 116 Z" fill="#f0b443" stroke="${INK}" stroke-width="1.5"/>
   </svg>`);
 }

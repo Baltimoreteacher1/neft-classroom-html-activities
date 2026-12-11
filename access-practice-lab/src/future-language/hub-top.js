@@ -71,17 +71,17 @@ const LAB_COLOR = Object.freeze(Object.fromEntries(ENGINE_LABS.map((l) => [l.id,
 const VIGNETTES = Object.freeze({
   worlds: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M0 40 q24 -12 48 -4 t48 -2 v14 h-96 z" fill="#2fa36c"/>
     <path d="M30 36 v-12" stroke="#15324a" stroke-width="2"/><circle cx="30" cy="20" r="7" fill="#2a7f56"/>
-    <g class="fl-amb fl-ca-drift"><ellipse cx="62" cy="12" rx="10" ry="4.5" fill="#fffcf5"/><ellipse cx="70" cy="9" rx="7" ry="4.5" fill="#fffcf5"/></g>`,
-  simulations: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M58 44 l2 -30 l2 30 z" fill="#fffcf5" stroke="#15324a" stroke-width="1.5"/>
+    <g class="fl-amb fl-ca-drift"><ellipse cx="62" cy="12" rx="10" ry="4.5" fill="#fafcff"/><ellipse cx="70" cy="9" rx="7" ry="4.5" fill="#fafcff"/></g>`,
+  simulations: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M58 44 l2 -30 l2 30 z" fill="#fafcff" stroke="#15324a" stroke-width="1.5"/>
     <g transform="translate(60 14)"><g class="fl-amb fl-ca-turn"><path d="M0 0 l2 -12 h-4 z M0 0 l-11 6 l2 3 z M0 0 l10 7 l-2 3 z" fill="#0d7a74"/><circle r="2.5" fill="#f0b443"/></g></g>
     <path d="M14 42 h22 l-4 -16 h-14 z" fill="#1fa6a2" stroke="#15324a" stroke-width="1.5"/><path d="M20 26 v-8 h10 v8" fill="none" stroke="#15324a" stroke-width="1.5"/>`,
   encounters: `<rect width="96" height="48" rx="10" fill="#fdf6e0"/>
-    <g class="fl-amb fl-ca-bob"><rect x="10" y="8" width="38" height="18" rx="8" fill="#fffcf5" stroke="#0d7a74" stroke-width="2"/><path d="M18 26 l-4 7 l10 -7" fill="#fffcf5" stroke="#0d7a74" stroke-width="2"/></g>
+    <g class="fl-amb fl-ca-bob"><rect x="10" y="8" width="38" height="18" rx="8" fill="#fafcff" stroke="#0d7a74" stroke-width="2"/><path d="M18 26 l-4 7 l10 -7" fill="#fafcff" stroke="#0d7a74" stroke-width="2"/></g>
     <rect x="46" y="22" width="40" height="18" rx="8" fill="#f0b443" stroke="#15324a" stroke-width="1.5"/>`,
   voice: `<rect width="96" height="48" rx="10" fill="#fbe3da"/><rect x="42" y="8" width="12" height="22" rx="6" fill="#c85a38"/><path d="M36 24 a12 12 0 0 0 24 0 M48 36 v6" stroke="#15324a" stroke-width="2" fill="none"/>
     <g class="fl-amb fl-ca-twinkle" fill="#0d7a74"><rect x="14" y="18" width="4" height="12" rx="2"/><rect x="22" y="12" width="4" height="24" rx="2"/><rect x="70" y="14" width="4" height="20" rx="2"/><rect x="78" y="19" width="4" height="10" rx="2"/></g>`,
   director: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/>
-    ${[10, 38, 66].map((x, i) => `<rect x="${x}" y="12" width="22" height="24" rx="3" fill="#fffcf5" stroke="#15324a" stroke-width="1.5"/><circle cx="${x + 8}" cy="20" r="3" fill="${["#f0b443", "#0d7a74", "#c85a38"][i]}"/>`).join("")}
+    ${[10, 38, 66].map((x, i) => `<rect x="${x}" y="12" width="22" height="24" rx="3" fill="#fafcff" stroke="#15324a" stroke-width="1.5"/><circle cx="${x + 8}" cy="20" r="3" fill="${["#f0b443", "#0d7a74", "#c85a38"][i]}"/>`).join("")}
     <g class="fl-amb fl-ca-twinkle"><path d="M84 8 l2 4 l4 1 l-4 2 l-1 4 l-2 -3 l-4 0 l3 -3 z" fill="#f0b443"/></g>`,
   council: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M48 10 v28" stroke="#15324a" stroke-width="2.5"/><path d="M36 42 h24" stroke="#15324a" stroke-width="3"/>
     <g class="fl-amb fl-ca-bob"><path d="M24 14 h48" stroke="#15324a" stroke-width="2.5"/><path d="M24 14 l-8 14 h16 z" fill="#0d7a74"/><path d="M72 14 l-8 14 h16 z" fill="#f0b443"/></g>`,

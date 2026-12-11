@@ -81,7 +81,7 @@ export function echoSelfHTML(ctx, promptId = "default") {
     </div>
 
     ${compareOpen ? html`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin:.85rem 0;">
-      <div class="card" style="background:#f7f4ec;">
+      <div class="card" style="background:#f3f7fb;">
         <p class="eyebrow">Day 1 (Baseline · ${entry.baseline.text.split(/\s+/).filter(Boolean).length} words)</p>
         ${raw(waveSVG(entry.baseline.bars, "#64748b", "Day 1 voice waveform"))}
         <p class="fine">${entry.baseline.text}</p>

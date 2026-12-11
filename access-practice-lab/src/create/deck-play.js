@@ -13,7 +13,7 @@ export const PLAY_CSS = `
 .team.up{animation:pop .45s ease-out}
 .pick{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,18,28,.72);z-index:6}
 .pick.on{display:grid}
-.pick-box{display:grid;gap:14px;justify-items:center;padding:28px 36px;border-radius:18px;background:#fffdf8;color:#1b2430;font:17px system-ui,sans-serif;text-align:center;max-width:92vw}
+.pick-box{display:grid;gap:14px;justify-items:center;padding:28px 36px;border-radius:18px;background:#fcfdff;color:#1b2430;font:17px system-ui,sans-serif;text-align:center;max-width:92vw}
 .pick-n{font-size:clamp(72px,22vmin,200px);font-weight:800;line-height:1;color:#0f6b68}
 .pick-n.spin{animation:pop .5s ease-out}
 .pick-box label{display:flex;gap:8px;align-items:center}

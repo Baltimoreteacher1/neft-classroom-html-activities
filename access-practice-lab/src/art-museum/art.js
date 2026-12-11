@@ -208,7 +208,7 @@ export const ART = {
     <rect x="0" y="282" width="400" height="18" fill="#c99a2e"/>${range(10, (i) => `<polygon points="${i * 40},300 ${i * 40 + 20},284 ${i * 40 + 40},300" fill="#111a2e"/>`)}`,
   // ── Grades 6–8 ──
   "g68-grid":
-    () => `<rect width="400" height="300" fill="#f7f4ec"/><rect x="0" y="0" width="150" height="120" fill="#d32f2f"/><rect x="310" y="210" width="90" height="90" fill="#1d4f9e"/><rect x="0" y="245" width="70" height="55" fill="#f2c230"/><rect x="230" y="0" width="80" height="60" fill="#f2c230"/>
+    () => `<rect width="400" height="300" fill="#f3f7fb"/><rect x="0" y="0" width="150" height="120" fill="#d32f2f"/><rect x="310" y="210" width="90" height="90" fill="#1d4f9e"/><rect x="0" y="245" width="70" height="55" fill="#f2c230"/><rect x="230" y="0" width="80" height="60" fill="#f2c230"/>
     <g fill="#111"><rect x="150" y="0" width="10" height="300"/><rect x="300" y="0" width="10" height="300"/><rect x="0" y="120" width="400" height="10"/><rect x="0" y="235" width="160" height="10"/><rect x="300" y="200" width="100" height="10"/><rect x="60" y="235" width="10" height="65"/><rect x="230" y="0" width="8" height="120"/><rect x="230" y="60" width="70" height="8"/></g>`,
   "g68-swirl":
     () => `<rect width="400" height="300" fill="#e2552a"/>${range(9, (i) => `<path d="M-20 ${20 + i * 18} C 80 ${-10 + i * 18}, 160 ${60 + i * 18}, 260 ${20 + i * 18} S 420 ${-10 + i * 18}, 440 ${30 + i * 18}" fill="none" stroke="${["#f2a541", "#c2382c", "#f7d774", "#8a2a1e"][i % 4]}" stroke-width="9" stroke-linecap="round"/>`)}

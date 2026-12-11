@@ -41,7 +41,7 @@ export function cohesionXrayHTML(ctx) {
 
     <p class="fine">${I.T("Clause Surgery: move Condition, Cause, and Effect blocks to hear how meaning shifts.", "Cirugía de cláusulas: mueve los bloques para escuchar cómo cambia el sentido.")}</p> <!-- ES-REVIEW -->
     <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;">
-      ${clauses.map((c, idx) => html`<div class="card" style="padding:.55rem .75rem;display:flex;align-items:center;gap:.4rem;background:#f7f4ec;">
+      ${clauses.map((c, idx) => html`<div class="card" style="padding:.55rem .75rem;display:flex;align-items:center;gap:.4rem;background:#f3f7fb;">
         <span class="is-std-pill">${c.role}</span>
         <span>${c.text}</span>
         ${idx > 0 ? html`<button type="button" class="ghost small" data-cx-move="${idx}:-1" aria-label="Move ${c.role} left">←</button>` : ""}

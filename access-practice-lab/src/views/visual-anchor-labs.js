@@ -24,7 +24,7 @@ const LABS = [
   {
     id: "science",
     title: ["2. Science Lab & Equipment Blueprint", "2. Plano de laboratorio de ciencias"], // ES-REVIEW
-    svg: `<rect x="10" y="16" width="240" height="88" rx="10" fill="#f7f4ec" stroke="#17324d" stroke-width="2"/>
+    svg: `<rect x="10" y="16" width="240" height="88" rx="10" fill="#f3f7fb" stroke="#17324d" stroke-width="2"/>
       <path d="M44 28h28v16l10 26H34l10-26z" fill="#eaf4f4" stroke="#075568" stroke-width="2.5"/>
       <rect x="115" y="28" width="32" height="42" rx="4" fill="#1fa6a2" opacity="0.3" stroke="#17324d" stroke-width="2"/>
       <text x="58" y="88" text-anchor="middle" fill="#17324d" font-size="10" font-weight="700">Flask</text>
@@ -42,7 +42,7 @@ const LABS = [
     svg: `<rect x="10" y="16" width="240" height="88" rx="10" fill="#fff" stroke="#17324d" stroke-width="2"/>
       <rect x="22" y="26" width="216" height="20" rx="3" fill="#17324d"/><text x="130" y="40" text-anchor="middle" fill="#f2c15b" font-size="11" font-weight="700">HEADLINE: WHO · WHAT · WHY</text>
       <rect x="22" y="54" width="100" height="38" rx="4" fill="#eaf4f4" stroke="#1fa6a2" stroke-width="1.5"/>
-      <rect x="132" y="54" width="106" height="38" rx="4" fill="#f7f4ec" stroke="#17324d" stroke-width="1.5"/>`,
+      <rect x="132" y="54" width="106" height="38" rx="4" fill="#f3f7fb" stroke="#17324d" stroke-width="1.5"/>`,
     terms: [
       { en: "Primary Source", es: "Fuente primaria" },
       { en: "Headline", es: "Titular" },
@@ -82,7 +82,7 @@ export function visualAnchorLabsHTML(ctx) {
     <div style="display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;">
       ${lab.terms.map((t) => html`<button type="button" class="btn small" data-val-say="${t.en}">${icon("volume")} <strong>${t.en}</strong>${I.mode !== "en" ? ` · ${t.es}` : ""}</button>`)}
     </div>
-    <div class="panel" style="margin-top:1rem;background:var(--bg,#f7f4ec);">
+    <div class="panel" style="margin-top:1rem;background:var(--bg,#f3f7fb);">
       <p style="margin:0 0 .4rem;"><strong>${I.T("Quick Check:", "Verificación rápida:")}</strong> ${I.T(`Which term means "${lab.terms[0].es}"?`, `¿Qué término significa "${lab.terms[0].es}"?`)}</p> <!-- ES-REVIEW -->
       <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
         ${lab.terms.map((t, idx) => html`<button type="button" class="btn small" data-val-qc="${idx}">${t.en}</button>`)}

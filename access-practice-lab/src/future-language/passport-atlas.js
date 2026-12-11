@@ -29,9 +29,9 @@ const LANDMARKS = {
   turbine: (on) =>
     `<path d="M0 0 v-22" stroke="${NAVY}" stroke-width="2"/><path d="M0 -22 l2 -10 h-4 z M0 -22 l-9 5 l2 2 z M0 -22 l9 5 l-2 2 z" fill="${on ? "#0d7a74" : "none"}" stroke="${NAVY}" stroke-width="1"/>`,
   house: (on) =>
-    `<rect x="-8" y="-12" width="16" height="12" fill="${on ? "#fffcf5" : "none"}" stroke="${NAVY}" stroke-width="1.5"/><path d="M-10 -12 l10 -9 l10 9 z" fill="${on ? "#c85a38" : "none"}" stroke="${NAVY}" stroke-width="1.5"/>`,
+    `<rect x="-8" y="-12" width="16" height="12" fill="${on ? "#fafcff" : "none"}" stroke="${NAVY}" stroke-width="1.5"/><path d="M-10 -12 l10 -9 l10 9 z" fill="${on ? "#c85a38" : "none"}" stroke="${NAVY}" stroke-width="1.5"/>`,
   tower: (on) =>
-    `<path d="M-5 0 l2 -24 h6 l2 24 z" fill="${on ? "#fffcf5" : "none"}" stroke="${NAVY}" stroke-width="1.5"/><circle cy="-27" r="4" fill="${on ? SUN : "none"}" stroke="${NAVY}" stroke-width="1.5"/>`,
+    `<path d="M-5 0 l2 -24 h6 l2 24 z" fill="${on ? "#fafcff" : "none"}" stroke="${NAVY}" stroke-width="1.5"/><circle cy="-27" r="4" fill="${on ? SUN : "none"}" stroke="${NAVY}" stroke-width="1.5"/>`,
   flag: (on) =>
     `<path d="M0 0 v-22" stroke="${NAVY}" stroke-width="2"/><path d="M0 -22 l12 4 l-12 5 z" fill="${on ? "#1fa6a2" : "none"}" stroke="${NAVY}" stroke-width="1.2"/>`,
   dome: (on) =>
@@ -91,7 +91,7 @@ function harborSVG(progress) {
   const routes = `<path d="M205 130 Q270 190 340 200 Q410 190 480 130 M200 270 Q270 230 340 220 Q410 230 490 270 M340 150 V200" fill="none" stroke="${NAVY}" stroke-width="1.5" stroke-dasharray="3 7" opacity="0.4"/>`;
   return `<svg viewBox="0 0 680 380" aria-hidden="true" focusable="false">
     <rect width="680" height="380" rx="18" fill="${SEA}"/>${waves}${routes}
-    <g transform="translate(340 205)"><circle r="16" fill="#fffcf5" stroke="${NAVY}" stroke-width="2"/><path d="M0 -10 v20 M-10 0 h20" stroke="${NAVY}" stroke-width="2"/><path d="M0 -10 l-3 6 h6 z" fill="#c85a38"/></g>
+    <g transform="translate(340 205)"><circle r="16" fill="#fafcff" stroke="${NAVY}" stroke-width="2"/><path d="M0 -10 v20 M-10 0 h20" stroke="${NAVY}" stroke-width="2"/><path d="M0 -10 l-3 6 h6 z" fill="#c85a38"/></g>
     ${progress.systems.map(islandSVG).join("")}
   </svg>`;
 }

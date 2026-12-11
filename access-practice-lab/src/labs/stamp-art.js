@@ -19,6 +19,6 @@ const GLYPHS = {
 export const stampSVG = (kind, earned) =>
   raw(`<svg class="llp-seal${earned ? " is-inked" : ""}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
     <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="${earned ? 2.4 : 1.6}" stroke-dasharray="${earned ? "2.4 2.8" : "4 4"}"/>
-    <circle cx="32" cy="32" r="23.5" fill="${earned ? "var(--ivory,#fffcf5)" : "none"}" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="32" cy="32" r="23.5" fill="${earned ? "var(--ivory,#fafcff)" : "none"}" stroke="currentColor" stroke-width="1.6"/>
     <g transform="translate(20 20)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="${earned ? 1 : 0.55}">${GLYPHS[kind] || GLYPHS.solo}</g>
   </svg>`);

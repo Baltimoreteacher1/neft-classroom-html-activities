@@ -16,7 +16,7 @@ export const LP_PALETTE = Object.freeze({
   coral: "#B8490F",
   slate: "#4A6075",
   ink: "#24323F",
-  paper: "#F7F4EC",
+  paper: "#f3f7fb",
   white: "#FFFFFF",
   border: "#D5CFC2",
   series: ["#17324D", "#1FA6A2", "#B8490F", "#E0A62E", "#4A6075", "#147A77"],

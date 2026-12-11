@@ -61,7 +61,7 @@ export function worldStageHTML(
   const active = hotspots.find((h) => h.id === activeId);
   const calm = BAND_PROFILE[mission.gradeBand]?.audioFirst ? " is-early" : "";
   const spot = active
-    ? `<circle class="fl-spot" cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="44" fill="none" stroke="#f0b443" stroke-width="5" stroke-dasharray="14 10"/><circle cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="52" fill="none" stroke="#fffcf5" stroke-width="2" opacity="0.8"/>`
+    ? `<circle class="fl-spot" cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="44" fill="none" stroke="#f0b443" stroke-width="5" stroke-dasharray="14 10"/><circle cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="52" fill="none" stroke="#fafcff" stroke-width="2" opacity="0.8"/>`
     : "";
   return html`<div class="fl-stage-card fl-world-stage${calm}" data-fl-world="${mission.sceneId}">
     <div class="fl-world-frame">

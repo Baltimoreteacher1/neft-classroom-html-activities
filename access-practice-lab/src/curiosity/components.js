@@ -331,7 +331,7 @@ function kTopicMiniIcon(kind) {
     weather: `<circle cx="10" cy="10" r="4" fill="#F2C15B" stroke="#B87E14" stroke-width="1.3"/><path d="M9 18 H18 A3.2 3.2 0 0 0 17.5 11.8 A4.2 4.2 0 0 0 9.5 12.2 A3 3 0 0 0 9 18 Z" fill="#FFFFFF" stroke="#17324D" stroke-width="1.4"/>`,
     building: `<rect x="4" y="13" width="16" height="7" rx="1.5" fill="#F2765A" stroke="#17324D" stroke-width="1.5"/><rect x="7" y="6" width="10" height="7" rx="1.5" fill="#1FA6A2" stroke="#17324D" stroke-width="1.5"/>`,
     stories: `<path d="M4 6 H11 Q12 6 12 8 V19 Q11 18 4 18 Z M20 6 H13 Q12 6 12 8 V19 Q13 18 20 18 Z" fill="#FDF2D6" stroke="#17324D" stroke-width="1.5" stroke-linejoin="round"/>`,
-    places: `<polygon points="12,4 20,11 4,11" fill="#1FA6A2" stroke="#17324D" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="11" width="12" height="9" fill="#F7F4EC" stroke="#17324D" stroke-width="1.5"/><rect x="10.5" y="14.5" width="3" height="5.5" fill="#8C6239"/>`,
+    places: `<polygon points="12,4 20,11 4,11" fill="#1FA6A2" stroke="#17324D" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="11" width="12" height="9" fill="#f3f7fb" stroke="#17324D" stroke-width="1.5"/><rect x="10.5" y="14.5" width="3" height="5.5" fill="#8C6239"/>`,
   };
   return raw(
     `<svg class="cur-k-pill-ico" viewBox="0 0 24 24" width="22" height="22" style="background:transparent" aria-hidden="true" focusable="false">${icons[kind] || icons.stories}</svg>`,

@@ -34,14 +34,14 @@ const BACKDROPS = {
   hallway: `<rect width="360" height="200" fill="#f8f3ea"/><rect y="150" width="360" height="50" fill="#e3d6c2"/>
     <rect x="20" y="40" width="70" height="110" rx="6" fill="#e3f2ee" stroke="${INK}" stroke-width="2"/><circle cx="80" cy="98" r="3" fill="${INK}"/>
     <rect x="270" y="40" width="70" height="110" rx="6" fill="#e3f2ee" stroke="${INK}" stroke-width="2"/>
-    <rect x="120" y="30" width="120" height="44" rx="6" fill="#fffcf5" stroke="${INK}" stroke-width="2"/>
+    <rect x="120" y="30" width="120" height="44" rx="6" fill="#fafcff" stroke="${INK}" stroke-width="2"/>
     <rect x="132" y="42" width="40" height="22" fill="#fde18c"/><rect x="182" y="42" width="46" height="22" fill="#e3f2ee"/>`,
   lab: `<rect width="360" height="200" fill="#e3f2ee"/><rect y="140" width="360" height="60" fill="#d5e0df"/>
     <rect x="0" y="128" width="360" height="14" fill="${INK}" opacity=".85"/>
-    <rect x="24" y="30" width="96" height="64" rx="6" fill="#fffcf5" stroke="${INK}" stroke-width="2"/>
+    <rect x="24" y="30" width="96" height="64" rx="6" fill="#fafcff" stroke="${INK}" stroke-width="2"/>
     <path d="M36 80 L56 56 L76 70 L104 42" fill="none" stroke="#0d7a74" stroke-width="3"/>
     <path d="M262 92 L270 60 L286 60 L294 92 Z" fill="#fde18c" stroke="${INK}" stroke-width="2"/>
-    <rect x="300" y="70" width="14" height="58" rx="5" fill="#fffcf5" stroke="${INK}" stroke-width="2"/><rect x="300" y="100" width="14" height="28" rx="5" fill="#1fa6a2"/>
+    <rect x="300" y="70" width="14" height="58" rx="5" fill="#fafcff" stroke="${INK}" stroke-width="2"/><rect x="300" y="100" width="14" height="28" rx="5" fill="#1fa6a2"/>
     <circle class="fl-amb fl-amb--bubble" cx="278" cy="52" r="5" fill="#1fa6a2" opacity=".5"/>`,
   library: `<rect width="360" height="200" fill="#faf6ee"/><rect y="156" width="360" height="44" fill="#e3d6c2"/>
     ${[0, 1, 2]
@@ -57,7 +57,7 @@ const BACKDROPS = {
             .join("")}`,
       )
       .join("")}
-    <rect x="250" y="34" width="90" height="70" rx="8" fill="#fffcf5" stroke="${INK}" stroke-width="2"/>
+    <rect x="250" y="34" width="90" height="70" rx="8" fill="#fafcff" stroke="${INK}" stroke-width="2"/>
     <circle cx="295" cy="66" r="16" fill="#fde18c"/><circle class="fl-amb fl-amb--glow" cx="295" cy="66" r="24" fill="#f0b443" opacity=".12"/>`,
   garden: `<rect width="360" height="200" fill="#e3f2ee"/><circle cx="310" cy="38" r="20" fill="#fde18c"/>
     <path class="fl-amb fl-amb--cloud" d="M40 44 q10 -16 26 -6 q14 -10 24 6 z" fill="#ffffff" opacity=".85"/>
@@ -65,10 +65,10 @@ const BACKDROPS = {
     <rect x="34" y="70" width="12" height="74" fill="#8a5a2b"/><circle cx="40" cy="62" r="30" fill="#2a7f56"/>
     <rect x="236" y="118" width="96" height="8" rx="3" fill="#8a5a2b"/><rect x="244" y="126" width="6" height="18" fill="#8a5a2b"/><rect x="318" y="126" width="6" height="18" fill="#8a5a2b"/>`,
   harbor: `<rect width="360" height="200" fill="#e3f2ee"/><rect y="120" width="360" height="80" fill="#1fa6a2" opacity=".45"/>
-    <path class="fl-amb fl-amb--wave" d="M0 132 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fffcf5" stroke-width="2" opacity=".6"/>
-    <rect x="280" y="40" width="22" height="82" fill="#fffcf5" stroke="${INK}" stroke-width="2"/><rect x="280" y="62" width="22" height="12" fill="#c85a38"/>
+    <path class="fl-amb fl-amb--wave" d="M0 132 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fafcff" stroke-width="2" opacity=".6"/>
+    <rect x="280" y="40" width="22" height="82" fill="#fafcff" stroke="${INK}" stroke-width="2"/><rect x="280" y="62" width="22" height="12" fill="#c85a38"/>
     <path d="M276 40 L291 24 L306 40 Z" fill="#c85a38" stroke="${INK}" stroke-width="2"/>
-    <path d="M40 122 L120 122 L110 136 L50 136 Z" fill="#c85a38" stroke="${INK}" stroke-width="2"/><path d="M80 120 L80 86 L104 118 Z" fill="#fffcf5" stroke="${INK}" stroke-width="1.5"/>`,
+    <path d="M40 122 L120 122 L110 136 L50 136 Z" fill="#c85a38" stroke="${INK}" stroke-width="2"/><path d="M80 120 L80 86 L104 118 Z" fill="#fafcff" stroke="${INK}" stroke-width="1.5"/>`,
   community: `<rect width="360" height="200" fill="#faf6ee"/><rect y="150" width="360" height="50" fill="#d5e0df"/>
     <rect x="16" y="40" width="80" height="110" fill="#e3f2ee" stroke="${INK}" stroke-width="2"/>
     <rect x="104" y="64" width="64" height="86" fill="#fde18c" stroke="${INK}" stroke-width="2"/>
@@ -76,10 +76,10 @@ const BACKDROPS = {
     ${[0, 1, 2]
       .map(
         (r) =>
-          `<rect x="28" y="${54 + r * 30}" width="20" height="16" fill="#fffcf5"/><rect x="62" y="${54 + r * 30}" width="20" height="16" fill="#fffcf5"/><rect x="276" y="${46 + r * 34}" width="22" height="18" fill="#fffcf5"/><rect x="310" y="${46 + r * 34}" width="22" height="18" fill="#fffcf5"/>`,
+          `<rect x="28" y="${54 + r * 30}" width="20" height="16" fill="#fafcff"/><rect x="62" y="${54 + r * 30}" width="20" height="16" fill="#fafcff"/><rect x="276" y="${46 + r * 34}" width="22" height="18" fill="#fafcff"/><rect x="310" y="${46 + r * 34}" width="22" height="18" fill="#fafcff"/>`,
       )
       .join("")}
-    <rect x="118" y="78" width="36" height="22" fill="#fffcf5"/>`,
+    <rect x="118" y="78" width="36" height="22" fill="#fafcff"/>`,
 };
 
 function backdropSVG(setting) {
@@ -170,7 +170,7 @@ function compassHTML(I, step, fill) {
       <g class="fl-compass-needle" style="transform: rotate(${ANGLE[step]}deg)">
         <path d="M80 84 L76 80 L80 26 L84 80 Z" fill="${INK}" />
       </g>
-      <circle cx="80" cy="84" r="7" fill="#fffcf5" stroke="${INK}" stroke-width="2.5" />
+      <circle cx="80" cy="84" r="7" fill="#fafcff" stroke="${INK}" stroke-width="2.5" />
     </svg>
     <ol
       class="fl-compass-steps"

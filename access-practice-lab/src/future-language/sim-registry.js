@@ -17,7 +17,7 @@ const genericGeometry = (_vars, out) => ({
 const genericTemplate = (g) =>
   simFrame(
     "generic",
-    `<rect width="680" height="360" rx="18" fill="#fffcf5"/><rect x="60" y="150" width="560" height="44" rx="22" fill="#e3f2ee"/>
+    `<rect width="680" height="360" rx="18" fill="#fafcff"/><rect x="60" y="150" width="560" height="44" rx="22" fill="#e3f2ee"/>
     <rect x="60" y="150" width="560" height="44" rx="22" fill="#0d7a74" class="fl-sim-tween" data-sim-ghost${a(g, "bar")}/>
     <text x="340" y="260" text-anchor="middle" font-family="${FONT}" font-size="32" font-weight="800" fill="#15324a"${a(g, "score-text")}>${t(g, "score-text")}</text>`,
   );

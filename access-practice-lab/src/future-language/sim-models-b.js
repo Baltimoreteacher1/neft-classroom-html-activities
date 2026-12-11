@@ -59,13 +59,13 @@ export function energyTemplate(g) {
     return `<rect x="${x}" y="${y}" width="26" height="18" rx="2" fill="#1f7fa0" stroke="#15324a" stroke-width="1.4" transform="skewX(-12)" class="fl-sim-tween"${a(g, `panel-${i}`)}/>`;
   }).join("");
   const turbine = (x, y, i) =>
-    `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 66}" stroke="#d9e3e6" stroke-width="4"/><g transform="translate(${x} ${y})"><g class="fl-amb fl-amb-spin" style="--i:${i}">${[0, 120, 240].map((r) => `<path d="M0 0 L-4 -34 L0 -40 L4 -34 Z" fill="#fffcf5" stroke="#15324a" stroke-width="1.4" transform="rotate(${r})"/>`).join("")}<circle r="4" fill="#15324a"/></g></g>`;
+    `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 66}" stroke="#d9e3e6" stroke-width="4"/><g transform="translate(${x} ${y})"><g class="fl-amb fl-amb-spin" style="--i:${i}">${[0, 120, 240].map((r) => `<path d="M0 0 L-4 -34 L0 -40 L4 -34 Z" fill="#fafcff" stroke="#15324a" stroke-width="1.4" transform="rotate(${r})"/>`).join("")}<circle r="4" fill="#15324a"/></g></g>`;
   const dials = DIALS.map(
     (d) => `<g>
       <path d="${dialArc(d.cx, DIAL_CY, DIAL_R, 0, 1)}" fill="none" stroke="#33506a" stroke-width="14" stroke-linecap="round"/>
       <path d="${dialArc(d.cx, DIAL_CY, DIAL_R, d.lo, d.hi)}" fill="none" stroke="#2fa36c" stroke-width="14" stroke-linecap="round"/>
-      <line x1="${d.cx}" y1="${DIAL_CY}" x2="${d.cx}" y2="${DIAL_CY - 50}" stroke="#fffcf5" stroke-width="4" stroke-linecap="round" class="fl-sim-tween"${a(g, `${d.id}-needle`)}/>
-      <circle cx="${d.cx}" cy="${DIAL_CY}" r="9" stroke="#fffcf5" stroke-width="2" class="fl-sim-tween"${a(g, `${d.id}-hub`)}/>
+      <line x1="${d.cx}" y1="${DIAL_CY}" x2="${d.cx}" y2="${DIAL_CY - 50}" stroke="#fafcff" stroke-width="4" stroke-linecap="round" class="fl-sim-tween"${a(g, `${d.id}-needle`)}/>
+      <circle cx="${d.cx}" cy="${DIAL_CY}" r="9" stroke="#fafcff" stroke-width="2" class="fl-sim-tween"${a(g, `${d.id}-hub`)}/>
       <text x="${d.cx}" y="${DIAL_CY + 40}" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="800" fill="#ffffff"${a(g, `${d.id}-text`)}>${t(g, `${d.id}-text`)}</text>
     </g>`,
   ).join("");
@@ -74,7 +74,7 @@ export function energyTemplate(g) {
     <g transform="translate(${DIALS[2].cx - 86} 236)"><circle r="20" fill="#fde18c" stroke="#15324a" stroke-width="1.6"/><text y="10" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="900" fill="#15324a">$</text></g>`;
   return simFrame(
     "urban-energy",
-    `<defs><linearGradient id="fls-energy-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cfe9e6"/><stop offset="100%" stop-color="#fffcf5"/></linearGradient></defs>
+    `<defs><linearGradient id="fls-energy-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cfe9e6"/><stop offset="100%" stop-color="#fafcff"/></linearGradient></defs>
     <rect width="680" height="360" rx="18" fill="url(#fls-energy-sky)"/>
     <circle cx="300" cy="44" r="22" fill="#f0b443" stroke="#15324a" stroke-width="2"/>
     <path d="M0 150 Q90 110 180 140 T360 146 T680 140 V204 H0 Z" fill="#9fcfa4"/>
@@ -82,7 +82,7 @@ export function energyTemplate(g) {
     <g>${panels}</g><g class="fl-amb fl-amb-glint"><path d="M210 150 l40 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6"/></g>
     <rect x="370" y="122" width="44" height="68" rx="6" fill="#e3f2ee" stroke="#15324a" stroke-width="2.4"/><rect x="384" y="114" width="16" height="9" rx="2" fill="#15324a"/>
     <g transform="translate(374 0)"><rect x="0" y="126" width="36" height="64" rx="4" fill="#2fa36c" class="fl-sim-tween"${a(g, "battery")}/></g>
-    <g fill="#fffcf5" stroke="#15324a" stroke-width="2"><rect x="446" y="104" width="40" height="96" rx="3"/><rect x="492" y="82" width="44" height="118" rx="3"/><rect x="542" y="122" width="38" height="78" rx="3"/></g>
+    <g fill="#fafcff" stroke="#15324a" stroke-width="2"><rect x="446" y="104" width="40" height="96" rx="3"/><rect x="492" y="82" width="44" height="118" rx="3"/><rect x="542" y="122" width="38" height="78" rx="3"/></g>
     <g fill="#fde18c">${[454, 466, 500, 514, 500, 514, 550, 562].map((x, i) => `<rect x="${x}" y="${[116, 116, 96, 96, 124, 124, 136, 136][i]}" width="8" height="10"/>`).join("")}</g>
     <rect x="622" y="128" width="36" height="72" fill="#8a989e" stroke="#15324a" stroke-width="2"/><rect x="632" y="110" width="16" height="20" fill="#6c7d8a" stroke="#15324a" stroke-width="2"/>
     <g data-sim-ghost><g fill="#8a989e" stroke="#6c7d8a" stroke-width="1.5" class="fl-sim-tween"${a(g, "cloud")}><circle cx="626" cy="92" r="18"/><circle cx="648" cy="80" r="22"/><circle cx="664" cy="98" r="14"/></g></g>
@@ -129,7 +129,7 @@ export function ecoGeometry(vars, out, triggered = []) {
   const tg = targetsFor();
   const fishShown = Math.round((clamp(fish, 0, FISH_MAX) / FISH_MAX) * FISH_SPOTS.length);
   const chip = (met) => ({
-    style: `fill:${met ? "#2fa36c" : "#fffcf5"};stroke:${met ? "#2a7f56" : "#c85a38"}`,
+    style: `fill:${met ? "#2fa36c" : "#fafcff"};stroke:${met ? "#2a7f56" : "#c85a38"}`,
   });
   const g = {
     grass: {
@@ -185,7 +185,7 @@ export function ecoTemplate(g) {
   return simFrame(
     "ecosystem-balance",
     `<defs>
-      <linearGradient id="fls-eco-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fffcf5"/></linearGradient>
+      <linearGradient id="fls-eco-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fafcff"/></linearGradient>
       <linearGradient id="fls-eco-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a9a9a"/><stop offset="100%" stop-color="#11566b"/></linearGradient>
     </defs>
     <rect width="680" height="360" rx="18" fill="url(#fls-eco-sky)"/>
@@ -199,7 +199,7 @@ export function ecoTemplate(g) {
     <g class="fl-sim-tween"${a(g, "grass")}>${blades}</g>
     <g transform="translate(170 118)" stroke="#15324a" stroke-width="2"><ellipse cx="0" cy="0" rx="16" ry="10" fill="#d9e3e6"/><path d="M10 -4 q10 -24 4 -32" fill="none" stroke="#d9e3e6" stroke-width="5"/><path d="M14 -36 l16 3" stroke="#f0b443" stroke-width="3"/><path d="M-4 8 v30 M4 8 v30" stroke-width="2.4"/></g>
     <g data-sim-ghost>${fishes}</g>${bubbles}
-    <rect x="12" y="12" width="656" height="56" rx="28" fill="#fffcf5" stroke="#15324a" stroke-width="2" opacity="0.96"/>
+    <rect x="12" y="12" width="656" height="56" rx="28" fill="#fafcff" stroke="#15324a" stroke-width="2" opacity="0.96"/>
     <g fill="none" stroke="#0d7a74" stroke-width="2.4"><circle cx="40" cy="44" r="8"/><circle cx="54" cy="32" r="5"/><circle cx="56" cy="50" r="4"/></g>
     <text x="70" y="51" font-family="${FONT}" font-size="30" font-weight="800" fill="#15324a"${a(g, "o2-text")}>${t(g, "o2-text")}</text>
     ${chipBox(146, 100, "o2-chip", "o2-target")}

@@ -242,8 +242,8 @@
   --mi-600: #1d5a78;
   --mi-500: #2b7a88;
   --mi-300: #9cc8c6;
-  --ivory: #fffcf5; /* Ivory & Pearl */
-  --pearl: #efe9e4;
+  --ivory: #fafcff; /* Ivory & Pearl */
+  --pearl: #e6ecf3;
   --pearl-blue: #d5dceb;
   --ocean-900: #075568; /* Ocean Glass — Listening */
   --ocean-600: #15969a;
@@ -261,10 +261,10 @@
   /* ── Editorial Academic theme: warm paper, deep slate ink ──────────────
      Semantic tokens first; the legacy names below alias them so every screen
      sheet inherits the theme without being edited. */
-  --bg-canvas: #f8f4ea; /* ivory stock: page background */
-  --bg-surface: #fffdf8; /* warm-white cards and elevated containers */
-  --bg-subtle: #f0e9da; /* wells, table heads, sidebars */
-  --bg-interactive-hover: #e6dcc6;
+  --bg-canvas: #f3f7fb; /* ivory stock: page background */
+  --bg-surface: #fcfdff; /* warm-white cards and elevated containers */
+  --bg-subtle: #e8eff7; /* wells, table heads, sidebars */
+  --bg-interactive-hover: #d9e5f0;
   --text-primary: #101c2c; /* midnight ink, 15.6:1 on canvas */
   --text-secondary: #3f4c5e;
   --text-tertiary: #4f5b6c; /* captions; 5.0:1 or better on every surface including hover */
@@ -282,9 +282,9 @@
   --status-error-bg: #fef2f2;
   --status-error-text: #991b1b;
   --status-error-border: #fecaca;
-  --border-subtle: #e5dbc6; /* 1px hairlines */
-  --border-strong: #d2c4a6; /* cards that are active, dividers that need weight */
-  --border-control: #857b66; /* form-control edges: 3.8:1 on canvas, 4.1:1 on surface (WCAG 1.4.11) */
+  --border-subtle: #d6e0ec; /* 1px hairlines */
+  --border-strong: #b5c5d8; /* cards that are active, dividers that need weight */
+  --border-control: #66788d; /* form-control edges: 3.8:1 on canvas, 4.1:1 on surface (WCAG 1.4.11) */
 
   /* ink and surfaces (legacy names, aliased to the theme above) */
   --ink: var(--text-primary);
@@ -3103,9 +3103,9 @@ dialog::backdrop {
   --harbor-300: #9fc0dc;
 
   /* ── Paper: warm editorial neutrals ── */
-  --paper: #f7f4ec;
-  --paper-deep: #efe7d3;
-  --paper-warm: #f6e9cf;
+  --paper: #f3f7fb;
+  --paper-deep: #e5edf6;
+  --paper-warm: #eaf1f8;
   --paper-sky: #e3f0f1;
   --paper-blush: #fbe6dd;
 
@@ -3128,7 +3128,7 @@ dialog::backdrop {
   --speak-deep: #6e2412;
   --write-fill: #a5670a; /* white text 4.6:1; on amber art use navy text */
   --write-ink: #7a5200;
-  --write-soft: #fdf1d3;
+  --write-soft: #fbf0e3;
   --write-bright: #f2c15b;
   --write-deep: #4a3200;
 
@@ -3268,7 +3268,7 @@ dialog::backdrop {
   block-size: clamp(28px, 4vw, 56px);
   margin-block-start: -1px;
   background: no-repeat bottom / 100% 100%
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V30C160 6 320 4 480 22s320 30 480 10 320-26 480-6v30z' fill='%23efe7d3'/%3E%3Cpath d='M0 56V42c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v18z' fill='%23f7f4ec'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V30C160 6 320 4 480 22s320 30 480 10 320-26 480-6v30z' fill='%23e5edf6'/%3E%3Cpath d='M0 56V42c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v18z' fill='%23f3f7fb'/%3E%3C/svg%3E");
   pointer-events: none;
 }
 .atlas-edge--from-band {
@@ -3395,8 +3395,8 @@ dialog::backdrop {
 /* ── Signature 5: the stacked-paper surface (replaces the generic white card) ── */
 .atlas-sheet {
   position: relative;
-  background: var(--bg-surface, #fffdf8);
-  border: 1px solid var(--border-subtle, #e5dbc6);
+  background: var(--bg-surface, #fcfdff);
+  border: 1px solid var(--border-subtle, #d6e0ec);
   border-radius: 12px;
   box-shadow: var(--paper-step);
   transition:

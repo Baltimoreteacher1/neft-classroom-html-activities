@@ -12,12 +12,12 @@ const SVG = `<svg class="look-svg" viewBox="0 0 520 300" role="img" aria-label="
   <rect width="520" height="300" rx="18" fill="#e3f0f1"/>
   <path d="M0 240c90-30 170-30 270-6s170 20 250-8v74H0z" fill="#c9e5e5"/>
   <g>
-    <rect x="70" y="22" width="380" height="262" rx="16" fill="#fffdf8" stroke="#d9d2bf" stroke-width="2"/>
+    <rect x="70" y="22" width="380" height="262" rx="16" fill="#fcfdff" stroke="#d9d2bf" stroke-width="2"/>
     <rect x="70" y="22" width="380" height="34" rx="16" fill="#c0452a"/><rect x="70" y="40" width="380" height="16" fill="#c0452a"/>
     <rect x="86" y="34" width="86" height="9" rx="4.5" fill="#fff" opacity=".9"/>
     <rect x="392" y="31" width="44" height="14" rx="7" fill="#fcc"/>
     <!-- 1 picture -->
-    <rect x="88" y="70" width="150" height="104" rx="10" fill="#fdf1d3"/>
+    <rect x="88" y="70" width="150" height="104" rx="10" fill="#fbf0e3"/>
     <path d="M88 150c34-26 62-8 92-22s46-4 58 4v42H88z" fill="#f2c15b"/>
     <circle cx="198" cy="98" r="13" fill="#f2765a"/>
     <rect x="124" y="108" width="34" height="42" rx="8" fill="#17324d"/><circle cx="141" cy="98" r="11" fill="#9a6a45"/>

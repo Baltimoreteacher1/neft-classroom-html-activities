@@ -15,7 +15,7 @@ export const GEAR = {
     {
       name: { en: "a scarf", es: "una bufanda" },
       box: "26 52 44 36",
-      svg: `<path d="M36 64l-5 18 9-3 2-15z" fill="#178a87"/><path d="M33 58h34v8H33z" fill="#1fa6a2"/><path d="M52 58h15v8H52z" fill="#178a87"/><path d="M33 58h34v2.5H33z" fill="#5fc9c2"/><path d="M38 58h3v8h-3zM46 58h3v8h-3zM34 70l3 1-.6 2.6-3-1z" fill="#f7f4ec" opacity=".75"/>`,
+      svg: `<path d="M36 64l-5 18 9-3 2-15z" fill="#178a87"/><path d="M33 58h34v8H33z" fill="#1fa6a2"/><path d="M52 58h15v8H52z" fill="#178a87"/><path d="M33 58h34v2.5H33z" fill="#5fc9c2"/><path d="M38 58h3v8h-3zM46 58h3v8h-3zM34 70l3 1-.6 2.6-3-1z" fill="#f3f7fb" opacity=".75"/>`,
     },
     {
       name: { en: "a map case", es: "un portamapas" },
@@ -25,7 +25,7 @@ export const GEAR = {
     {
       name: { en: "a feather pen", es: "una pluma para escribir" },
       box: "16 0 30 34",
-      svg: `<path d="M40 26Q34 8 20 1Q28 14 37 28Z" fill="#f7f4ec"/><path d="M40 26Q35 10 20 1Q31 16 38.5 27Z" fill="#c9d3dc"/><path d="M39 28L23 4" stroke="#8a6343" stroke-width="1.2" stroke-linecap="round"/><path d="M37 27l3 3" stroke="#17324d" stroke-width="2" stroke-linecap="round"/>`,
+      svg: `<path d="M40 26Q34 8 20 1Q28 14 37 28Z" fill="#f3f7fb"/><path d="M40 26Q35 10 20 1Q31 16 38.5 27Z" fill="#c9d3dc"/><path d="M39 28L23 4" stroke="#8a6343" stroke-width="1.2" stroke-linecap="round"/><path d="M37 27l3 3" stroke="#17324d" stroke-width="2" stroke-linecap="round"/>`,
     },
   ],
   "6-8": [
@@ -47,7 +47,7 @@ export const GEAR = {
     {
       name: { en: "a compass", es: "una brújula" },
       box: "38 66 24 24",
-      svg: `<path d="M44 52L50 72L56 52" stroke="#2a3a48" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="50" cy="78" r="8.1" fill="#c98b3a"/><circle cx="50.6" cy="77.4" r="6" fill="#f7f4ec"/><path d="M50 72.5l2 5.5-2 5.5-2-5.5z" fill="#2a3a48"/><path d="M50 72.5l2 5.5h-4z" fill="#c94f3b"/>`,
+      svg: `<path d="M44 52L50 72L56 52" stroke="#2a3a48" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="50" cy="78" r="8.1" fill="#c98b3a"/><circle cx="50.6" cy="77.4" r="6" fill="#f3f7fb"/><path d="M50 72.5l2 5.5-2 5.5-2-5.5z" fill="#2a3a48"/><path d="M50 72.5l2 5.5h-4z" fill="#c94f3b"/>`,
     },
   ],
 };

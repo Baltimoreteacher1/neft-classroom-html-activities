@@ -90,7 +90,7 @@ export function plantTemplate(g) {
     .join("");
   return simFrame(
     "plant-growth",
-    `<defs><linearGradient id="fls-plant-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fffcf5"/></linearGradient></defs>
+    `<defs><linearGradient id="fls-plant-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fafcff"/></linearGradient></defs>
     <rect width="680" height="360" rx="18" fill="url(#fls-plant-sky)"/>
     <polygon points="590,84 636,84 400,250 290,250" fill="#fde18c"${a(g, "sun-shaft")} class="fl-sim-tween"/>
     <g stroke="#e0a83a" stroke-width="4" stroke-linecap="round" class="fl-sim-tween fl-sim-center"${a(g, "sun-rays")}>${rays}</g>
@@ -168,7 +168,7 @@ export function shadeTemplate(g) {
     .join("");
   return simFrame(
     "playground-shade",
-    `<defs><linearGradient id="fls-shade-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fffcf5"/></linearGradient></defs>
+    `<defs><linearGradient id="fls-shade-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f2ee"/><stop offset="100%" stop-color="#fafcff"/></linearGradient></defs>
     <rect width="680" height="360" rx="18" fill="url(#fls-shade-sky)"/>
     <circle cx="96" cy="56" r="40" fill="#fde18c" opacity="0.5"/><circle cx="96" cy="56" r="26" fill="#f0b443" stroke="#15324a" stroke-width="2.4"/>
     <path d="M0 214 H680 V342 A18 18 0 0 1 662 360 H18 A18 18 0 0 1 0 342 Z" fill="#c9e4c5"/>
@@ -184,7 +184,7 @@ export function shadeTemplate(g) {
     <line x1="60" y1="108" x2="60" y2="318" stroke="#6c7d8a" stroke-width="6" stroke-linecap="round"/>
     <line x1="470" y1="94" x2="470" y2="312" stroke="#6c7d8a" stroke-width="6" stroke-linecap="round" class="fl-sim-tween"${a(g, "post-r")}/>
     <polygon points="60,112 470,98 460,150 70,162" fill="#1fa6a2" stroke="#15324a" stroke-width="2.4" stroke-linejoin="round" class="fl-sim-tween"${a(g, "sail")}/>
-    <rect x="584" y="40" width="32" height="232" rx="16" fill="#fffcf5" stroke="#15324a" stroke-width="2.5"/>
+    <rect x="584" y="40" width="32" height="232" rx="16" fill="#fafcff" stroke="#15324a" stroke-width="2.5"/>
     <rect x="592" y="64" width="16" height="198" rx="8" class="fl-sim-tween" data-sim-ghost${a(g, "mercury")}/>
     <circle cx="600" cy="284" r="22" stroke="#15324a" stroke-width="2.5" class="fl-sim-tween"${a(g, "bulb")}/>
     <line x1="576" y1="${tempY(SAFE_F)}" x2="624" y2="${tempY(SAFE_F)}" stroke="#0d7a74" stroke-width="3" stroke-dasharray="5 4"/>

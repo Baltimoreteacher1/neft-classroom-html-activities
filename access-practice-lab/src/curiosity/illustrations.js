@@ -9,7 +9,7 @@ export const PALETTE = Object.freeze({
   teal: "#1FA6A2",
   tealDark: "#147572",
   tealSoft: "#DDF3F2",
-  paper: "#F7F4EC",
+  paper: "#f3f7fb",
   paperWarm: "#EFE9DA",
   white: "#FFFFFF",
   amber: "#F2C15B",

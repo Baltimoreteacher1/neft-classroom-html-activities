@@ -20,12 +20,12 @@ export const DOMAIN_COLORS = Object.freeze({
   listen: { fill: "#0d7a80", soft: "#d8f0ef", ink: "#ffffff" },
   speak: { fill: "#c0452a", soft: "#fce4db", ink: "#ffffff" },
   read: { fill: "#2b5f9e", soft: "#e1ecf8", ink: "#ffffff" },
-  write: { fill: "#a5670a", soft: "#fdf1d3", ink: "#ffffff" },
+  write: { fill: "#a5670a", soft: "#fbf0e3", ink: "#ffffff" },
 });
 
 export const INK = {
   navy: "#17324D",
-  paper: "#F7F4EC",
+  paper: "#f3f7fb",
   track: "#DADEE3",
   amber: "#F2C15B",
   teal: "#1FA6A2",

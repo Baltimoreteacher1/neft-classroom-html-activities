@@ -98,7 +98,7 @@ const WIDE = {
           `<ellipse cx="${x + 80}" cy="124" rx="20" ry="7" fill="#5a3a24"/><ellipse cx="${x + 80}" cy="98" rx="6" ry="9" fill="#d9a441"/><path d="M${x + 80} 76v12" stroke="#5a3a24" stroke-width="3" stroke-dasharray="3 3"/>`,
           `<path d="M${x + 40} 70h34l12 12h-46Z" fill="${C.teal}"/><path d="M${x + 86} 82q16 6 18 24" stroke="#8fd0ea" stroke-width="4" stroke-dasharray="4 4" fill="none"/><path d="M${x + 104} 124v-14q-8 -8 -14 -2M${x + 104} 112q8 -10 14 -4" stroke="#3f9b5f" stroke-width="4" fill="none"/>`,
         ][n];
-        return `<rect x="${x + 4}" y="4" width="152" height="152" rx="12" fill="#f7f4ec" stroke="${C.navy}" stroke-width="3"/><rect x="${x + 4}" y="124" width="152" height="32" rx="0" fill="#c9965e"/><circle cx="${x + 24}" cy="26" r="14" fill="${C.navy}"/><text x="${x + 24}" y="31" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">${n + 1}</text>${body}`;
+        return `<rect x="${x + 4}" y="4" width="152" height="152" rx="12" fill="#f3f7fb" stroke="${C.navy}" stroke-width="3"/><rect x="${x + 4}" y="124" width="152" height="32" rx="0" fill="#c9965e"/><circle cx="${x + 24}" cy="26" r="14" fill="${C.navy}"/><text x="${x + 24}" y="31" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">${n + 1}</text>${body}`;
       })
       .join(""),
   ],
@@ -119,11 +119,11 @@ const WIDE = {
   ],
   keeper: [
     "0 0 320 180",
-    `<rect width="320" height="180" fill="#17324d"/><circle cx="270" cy="34" r="14" fill="#f7f4ec"/><rect y="130" width="320" height="50" fill="#1f4a63"/><path d="M60 130V50l20 -14 20 14v80Z" fill="#f7f4ec"/><path d="M60 72h40M60 100h40" stroke="#c94f3b" stroke-width="10"/><rect x="72" y="40" width="16" height="10" fill="${C.gold}"/><circle cx="170" cy="96" r="12" fill="#5a3a24"/><rect x="158" y="108" width="24" height="26" rx="8" fill="${C.teal}"/><rect x="192" y="104" width="44" height="28" rx="3" fill="#f7f4ec"/><path d="M198 112h30M198 120h24" stroke="${C.navy}" stroke-width="2"/>`,
+    `<rect width="320" height="180" fill="#17324d"/><circle cx="270" cy="34" r="14" fill="#f3f7fb"/><rect y="130" width="320" height="50" fill="#1f4a63"/><path d="M60 130V50l20 -14 20 14v80Z" fill="#f3f7fb"/><path d="M60 72h40M60 100h40" stroke="#c94f3b" stroke-width="10"/><rect x="72" y="40" width="16" height="10" fill="${C.gold}"/><circle cx="170" cy="96" r="12" fill="#5a3a24"/><rect x="158" y="108" width="24" height="26" rx="8" fill="${C.teal}"/><rect x="192" y="104" width="44" height="28" rx="3" fill="#f3f7fb"/><path d="M198 112h30M198 120h24" stroke="${C.navy}" stroke-width="2"/>`,
   ],
   lighthouse: [
     "0 0 320 180",
-    `<rect width="320" height="180" fill="#10243b"/><path d="M150 46L20 10V80Z" fill="${C.gold}" opacity=".35"/><rect y="138" width="320" height="42" fill="#1f4a63"/><path d="M200 140L210 40H240L250 140Z" fill="#f7f4ec"/><path d="M205 90h40M202 118h46" stroke="#c94f3b" stroke-width="12"/><rect x="208" y="26" width="34" height="16" fill="${C.gold}"/><path d="M204 26h42l-21 -14Z" fill="#c94f3b"/><path d="M40 120q10 -20 30 0Z" fill="#7a5a3a"/><path d="M60 100v20" stroke="#f7f4ec" stroke-width="2"/><path d="M0 150q40 -10 80 0t80 0t80 0t80 0" stroke="#8fc7e8" stroke-width="2" fill="none"/>`,
+    `<rect width="320" height="180" fill="#10243b"/><path d="M150 46L20 10V80Z" fill="${C.gold}" opacity=".35"/><rect y="138" width="320" height="42" fill="#1f4a63"/><path d="M200 140L210 40H240L250 140Z" fill="#f3f7fb"/><path d="M205 90h40M202 118h46" stroke="#c94f3b" stroke-width="12"/><rect x="208" y="26" width="34" height="16" fill="${C.gold}"/><path d="M204 26h42l-21 -14Z" fill="#c94f3b"/><path d="M40 120q10 -20 30 0Z" fill="#7a5a3a"/><path d="M60 100v20" stroke="#f3f7fb" stroke-width="2"/><path d="M0 150q40 -10 80 0t80 0t80 0t80 0" stroke="#8fc7e8" stroke-width="2" fill="none"/>`,
   ],
   "station-desk": [
     "0 0 320 180",
@@ -131,7 +131,7 @@ const WIDE = {
   ],
   "station-dish": [
     "0 0 320 180",
-    `<rect width="320" height="180" fill="#f2c18a"/><path d="M0 180L120 70L200 120L320 60V180Z" fill="#8a4a3a"/><rect x="150" y="70" width="70" height="44" fill="#f7f4ec"/><rect x="160" y="84" width="14" height="14" fill="${C.teal}"/><rect x="196" y="84" width="14" height="30" fill="#5a3a24"/><path d="M230 64a28 28 0 0 1 40 -30" stroke="#f7f4ec" stroke-width="8" fill="none"/><path d="M246 46l-16 24" stroke="#2a3a48" stroke-width="4"/><path d="M90 150h24M96 140h12" stroke="${C.navy}" stroke-width="3"/><circle cx="72" cy="140" r="8" fill="${C.navy}"/><rect x="66" y="148" width="12" height="18" rx="4" fill="${C.teal}"/>`,
+    `<rect width="320" height="180" fill="#f2c18a"/><path d="M0 180L120 70L200 120L320 60V180Z" fill="#8a4a3a"/><rect x="150" y="70" width="70" height="44" fill="#f3f7fb"/><rect x="160" y="84" width="14" height="14" fill="${C.teal}"/><rect x="196" y="84" width="14" height="30" fill="#5a3a24"/><path d="M230 64a28 28 0 0 1 40 -30" stroke="#f3f7fb" stroke-width="8" fill="none"/><path d="M246 46l-16 24" stroke="#2a3a48" stroke-width="4"/><path d="M90 150h24M96 140h12" stroke="${C.navy}" stroke-width="3"/><circle cx="72" cy="140" r="8" fill="${C.navy}"/><rect x="66" y="148" width="12" height="18" rx="4" fill="${C.teal}"/>`,
   ],
 };
 

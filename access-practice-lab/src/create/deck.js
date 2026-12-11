@@ -216,7 +216,7 @@ const TONE = {
 const CSS = `
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#16212e;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 main{height:100%;display:grid;place-items:center;padding:16px 16px 72px}
-.slide{--t:#1e3a5f;display:none;position:relative;width:min(100%,calc((100vh - 104px)*16/9));aspect-ratio:16/9;background:#fffdf8;color:#1b2430;border-radius:14px;padding:4.5% 6% 5%;overflow:auto;box-shadow:0 10px 34px rgba(0,0,0,.4);border-top:1.2vmin solid var(--t)}
+.slide{--t:#1e3a5f;display:none;position:relative;width:min(100%,calc((100vh - 104px)*16/9));aspect-ratio:16/9;background:#fcfdff;color:#1b2430;border-radius:14px;padding:4.5% 6% 5%;overflow:auto;box-shadow:0 10px 34px rgba(0,0,0,.4);border-top:1.2vmin solid var(--t)}
 .slide.on{display:flex;flex-direction:column;gap:2.4vmin}
 .slide h1{font-size:clamp(30px,6vmin,72px);margin:0;line-height:1.1}
 .slide h2{font-size:clamp(22px,4.2vmin,50px);margin:0;line-height:1.2}

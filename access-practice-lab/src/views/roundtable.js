@@ -33,11 +33,11 @@ export function roundtableHTML(ctx) {
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-bottom:1rem;">
-      <div class="card" style="background:#f7f4ec;">
+      <div class="card" style="background:#f3f7fb;">
         <strong>Seat 1 · Scientist:</strong> "Rain gardens filter runoff before it reaches the river."
         <br><button type="button" class="btn small" style="margin-top:.4rem;" data-rt-say="Rain gardens filter runoff before it reaches the river.">${icon("volume")} Hear Seat 1</button>
       </div>
-      <div class="card" style="background:#f7f4ec;">
+      <div class="card" style="background:#f3f7fb;">
         <strong>Seat 2 · Community Member:</strong> "Neighborhood sidewalks need safe walking space too."
         <br><button type="button" class="btn small" style="margin-top:.4rem;" data-rt-say="Neighborhood sidewalks need safe walking space too.">${icon("volume")} Hear Seat 2</button>
       </div>

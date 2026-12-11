@@ -38,7 +38,7 @@ const N = {
   warmL: "#ffe9a0",
   coral: "#c8553d",
   teal: "#1fa6a2",
-  ivory: "#f7f4ec",
+  ivory: "#f3f7fb",
 };
 const D = {
   rock: "#9a4f3a",
@@ -54,7 +54,7 @@ const D = {
   cave: "#2a140c",
   teal: "#1fa6a2",
   amber: "#f2c15b",
-  ivory: "#f7f4ec",
+  ivory: "#f3f7fb",
 };
 
 /** A stone block wall seam pattern (thin, low-contrast line detail). */
@@ -534,7 +534,7 @@ export const HERO = {
     `<g class="lexp-leg-r"><rect x="52" y="102" width="11" height="34" rx="5" fill="#2d5a7b"/><ellipse cx="60" cy="137" rx="7" ry="3.6" fill="#22313f"/></g>`,
     P("M30 66Q30 58 40 58H60Q70 58 70 66V108H30Z", "#c8553d"),
     P("M54 58H60Q70 58 70 66V108H56Z", "#a8432f"),
-    P("M43 58H57L50 72Z", "#f7f4ec"),
+    P("M43 58H57L50 72Z", "#f3f7fb"),
     L("M50 72V106", "#a8432f", 2),
     R(30, 98, 40, 8, "#7a3324", 'rx="3"'),
     P("M33 64Q24 80 30 96", "none", 'stroke="#a8432f" stroke-width="9" stroke-linecap="round"'),

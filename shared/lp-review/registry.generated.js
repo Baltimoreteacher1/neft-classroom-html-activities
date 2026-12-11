@@ -329,8 +329,8 @@ export const LP_REVIEW_BLOCKS = [
   "title": "Language Quest: characters",
   "pack": "/access-teacher/review/packs/quest__characters.json",
   "count": 48,
-  "digest": "ea8b38f45d74a6e73aaa05923dd4ce4088d6f9365bdb40e781abc1560985a036",
-  "hash": "9031e1642897e995a3a487e5bf3a03137db9a178882e810462062c7033c0a52f",
+  "digest": "c0080c2a7e3eee7d1406f6114bfc4c9df9cb8638c21138225aaab69db83ddb25",
+  "hash": "d7bf2297e270d3ef4d97bed01791d393d1cc5204eab9a70eebbd881d92d8513e",
   "targets": [
    {
     "dimension": "translation",

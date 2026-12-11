@@ -17,7 +17,7 @@ export const C = Object.freeze({
   green: "#2a7f56",
   leaf: "#2fa36c",
   cream: "#faf6ee",
-  paper: "#fffcf5",
+  paper: "#fafcff",
   sky: "#e3f2ee",
   mist: "#9fb1bc",
   steel: "#5b7285",

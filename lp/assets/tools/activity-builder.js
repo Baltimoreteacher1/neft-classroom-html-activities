@@ -297,7 +297,7 @@ async function exportHtml() {
 <title>${escapeHtml(state.title || "Activity")}</title>
 <style>
 ${css}
-html,body{margin:0;background:#f7f4ec}footer{max-width:48rem;margin:0 auto;padding:8px 20px 24px;font:14px system-ui,sans-serif;color:#4f5b66}
+html,body{margin:0;background:#f3f7fb}footer{max-width:48rem;margin:0 auto;padding:8px 20px 24px;font:14px system-ui,sans-serif;color:#4f5b66}
 </style>
 </head>
 <body>

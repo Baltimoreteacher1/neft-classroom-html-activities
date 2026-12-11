@@ -14,7 +14,7 @@ const windows = (x0, y0, cols, rows, lit) =>
 export function citySVG(s) {
   const cool = s.on("cooling");
   const rain = s.on("runoff");
-  const sky = `<defs><linearGradient id="flw-city-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${cool ? "#d3ede7" : "#f4d9bd"}"/><stop offset="100%" stop-color="#fffcf5"/></linearGradient></defs>
+  const sky = `<defs><linearGradient id="flw-city-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${cool ? "#d3ede7" : "#f4d9bd"}"/><stop offset="100%" stop-color="#fafcff"/></linearGradient></defs>
     <rect width="680" height="360" rx="18" fill="url(#flw-city-sky)"/>
     <circle cx="612" cy="54" r="${cool ? 40 : 58}" fill="${cool ? "#fde18c" : "#f0b443"}" opacity="0.4"/>
     <circle cx="612" cy="54" r="26" fill="#f0b443" stroke="#15324a" stroke-width="2.4"/>
@@ -33,10 +33,10 @@ export function citySVG(s) {
           : `<rect x="${x - 4}" y="${y - 12}" width="${w + 8}" height="14" rx="5" fill="#4b555e" stroke="#15324a" stroke-width="2"/>`,
       )
       .join("") +
-    `<rect x="216" y="80" width="168" height="14" rx="5" fill="${green ? "#fffcf5" : "#4b555e"}" stroke="${green ? "#0d7a74" : "#15324a"}" stroke-width="2"/>`;
-  const buildings = `<rect x="40" y="120" width="130" height="144" rx="6" fill="#fffcf5" stroke="#15324a" stroke-width="2.4"/>${windows(56, 136, 4, 3, cool)}
+    `<rect x="216" y="80" width="168" height="14" rx="5" fill="${green ? "#fafcff" : "#4b555e"}" stroke="${green ? "#0d7a74" : "#15324a"}" stroke-width="2"/>`;
+  const buildings = `<rect x="40" y="120" width="130" height="144" rx="6" fill="#fafcff" stroke="#15324a" stroke-width="2.4"/>${windows(56, 136, 4, 3, cool)}
     <rect x="220" y="92" width="160" height="172" rx="6" fill="#f8f3ea" stroke="#15324a" stroke-width="2.4"/>${windows(240, 110, 5, 4, cool)}
-    <rect x="440" y="136" width="130" height="128" rx="6" fill="#fffcf5" stroke="#15324a" stroke-width="2.4"/>${windows(456, 152, 4, 3, cool)}
+    <rect x="440" y="136" width="130" height="128" rx="6" fill="#fafcff" stroke="#15324a" stroke-width="2.4"/>${windows(456, 152, 4, 3, cool)}
     <rect x="566" y="150" width="8" height="114" fill="#6c7d8a"/>`;
   const street = `<rect y="262" width="680" height="18" fill="#d9d3c7"/>
     <rect y="280" width="680" height="58" fill="${cool ? "#76838c" : "#3c454d"}"/>
@@ -64,7 +64,7 @@ export function citySVG(s) {
   // Heat badge: the mission's own clue numbers (blocks without trees run 7-9°F hotter) — no invented readings.
   const badge = cool
     ? `<g><rect x="18" y="18" width="104" height="44" rx="22" fill="#e3f2ee" stroke="#0d7a74" stroke-width="2"/><g transform="translate(46 40)">${thermoGlyph(0.3, "#0d7a74")}</g><path d="M82 30 v18 m-8 -8 l8 8 l8 -8" stroke="#0d7a74" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
-    : `<g><rect x="18" y="18" width="130" height="44" rx="22" fill="#fffcf5" stroke="#c85a38" stroke-width="2"/><g transform="translate(44 40)">${thermoGlyph(0.9, "#c85a38")}</g><text x="98" y="49" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="800" fill="#9c391c">+9°F</text></g>`;
+    : `<g><rect x="18" y="18" width="130" height="44" rx="22" fill="#fafcff" stroke="#c85a38" stroke-width="2"/><g transform="translate(44 40)">${thermoGlyph(0.9, "#c85a38")}</g><text x="98" y="49" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="800" fill="#9c391c">+9°F</text></g>`;
   const coolZone = zone("cooling", `${roofs(cool)}${trees}${breeze}${badge}`, {
     grow: s.fresh("cooling"),
     i: 0,
@@ -158,7 +158,7 @@ export function lunarSVG(s) {
            return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
          })
          .join("")}</g>
-       <g><rect x="196" y="154" width="84" height="42" rx="21" fill="#fffcf5" stroke="#15324a" stroke-width="2"/><text x="238" y="184" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="800" fill="#15324a">2 m</text></g>`
+       <g><rect x="196" y="154" width="84" height="42" rx="21" fill="#fafcff" stroke="#15324a" stroke-width="2"/><text x="238" y="184" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="800" fill="#15324a">2 m</text></g>`
     : "";
   const shieldZone = zone("shielding", `${radiation}${shell}`, {
     grow: s.fresh("shielding"),
@@ -168,8 +168,8 @@ export function lunarSVG(s) {
   // Solar array on the sunlit rim, a power conduit and an ice-water line into the dome.
   const array = power
     ? `<line x1="596" y1="176" x2="596" y2="118" stroke="#8fa0ad" stroke-width="5"/>
-       <g transform="translate(596 116)"><rect x="-74" y="-22" width="62" height="40" rx="4" fill="#1fa6a2" stroke="#fffcf5" stroke-width="2"/><rect x="12" y="-22" width="62" height="40" rx="4" fill="#1fa6a2" stroke="#fffcf5" stroke-width="2"/>
-         <g stroke="#fffcf5" stroke-width="1.4"><line x1="-43" y1="-22" x2="-43" y2="18"/><line x1="43" y1="-22" x2="43" y2="18"/><line x1="-74" y1="-2" x2="-12" y2="-2"/><line x1="12" y1="-2" x2="74" y2="-2"/></g>
+       <g transform="translate(596 116)"><rect x="-74" y="-22" width="62" height="40" rx="4" fill="#1fa6a2" stroke="#fafcff" stroke-width="2"/><rect x="12" y="-22" width="62" height="40" rx="4" fill="#1fa6a2" stroke="#fafcff" stroke-width="2"/>
+         <g stroke="#fafcff" stroke-width="1.4"><line x1="-43" y1="-22" x2="-43" y2="18"/><line x1="43" y1="-22" x2="43" y2="18"/><line x1="-74" y1="-2" x2="-12" y2="-2"/><line x1="12" y1="-2" x2="74" y2="-2"/></g>
          <circle r="6" fill="#f0b443" stroke="#15324a" stroke-width="1.6"/></g>
        <path d="M596 180 Q560 250 440 266" fill="none" stroke="#15324a" stroke-width="7" stroke-linecap="round"/>
        <path class="fl-amb fl-amb-flow" d="M596 180 Q560 250 440 266" fill="none" stroke="#fde18c" stroke-width="3" stroke-dasharray="6 12" stroke-linecap="round"/>

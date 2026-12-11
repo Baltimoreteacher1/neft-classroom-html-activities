@@ -61,7 +61,7 @@ export const PALETTE = {
   coral: "#E8765A",
   blue: "#2F6FB0",
   ink: "#24323F",
-  paper: "#F7F4EC",
+  paper: "#f3f7fb",
   white: "#FFFFFF",
   tealL: "#CFEDEB",
   tealM: "#7CC9C5",

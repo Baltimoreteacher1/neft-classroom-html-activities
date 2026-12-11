@@ -49,7 +49,7 @@ export function pill(
   x,
   y,
   text,
-  { w = 0, fill = "#fffcf5", ink = "#15324a", stroke = "#15324a", icon = "" } = {},
+  { w = 0, fill = "#fafcff", ink = "#15324a", stroke = "#15324a", icon = "" } = {},
 ) {
   const width = w || 28 + text.length * 17 + (icon ? 30 : 0);
   const tx = x + (icon ? 15 : 0);
@@ -65,7 +65,7 @@ export const SUN_GLYPH = `<circle r="7" fill="#f0b443" stroke="#15324a" stroke-w
 
 /** Thermometer glyph centred on 0,0; `level` 0..1 fills the column. */
 export const thermoGlyph = (level, color) =>
-  `<rect x="-4" y="-14" width="8" height="22" rx="4" fill="#fffcf5" stroke="#15324a" stroke-width="1.6"/><rect x="-2" y="${(6 - 18 * level).toFixed(1)}" width="4" height="${(18 * level).toFixed(1)}" rx="2" fill="${color}"/><circle cy="10" r="6" fill="${color}" stroke="#15324a" stroke-width="1.6"/>`;
+  `<rect x="-4" y="-14" width="8" height="22" rx="4" fill="#fafcff" stroke="#15324a" stroke-width="1.6"/><rect x="-2" y="${(6 - 18 * level).toFixed(1)}" width="4" height="${(18 * level).toFixed(1)}" rx="2" fill="${color}"/><circle cy="10" r="6" fill="${color}" stroke="#15324a" stroke-width="1.6"/>`;
 
 /** A small swimming fish centred on 0,0, facing right. */
 export const fish = (x, y, color, s = 1, cls = "fl-amb fl-amb-swim", i = 0) =>

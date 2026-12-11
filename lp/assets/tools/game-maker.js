@@ -174,7 +174,7 @@ async function exportHtml() {
 <title>${escapeHtml(game.title)}</title>
 <style>
 ${css}
-html,body{margin:0;background:#f7f4ec}main{max-width:64rem;margin:0 auto;padding:16px}footer{max-width:64rem;margin:0 auto;padding:8px 16px 24px;font:14px system-ui,sans-serif;color:#4f5b66}
+html,body{margin:0;background:#f3f7fb}main{max-width:64rem;margin:0 auto;padding:16px}footer{max-width:64rem;margin:0 auto;padding:8px 16px 24px;font:14px system-ui,sans-serif;color:#4f5b66}
 </style>
 </head>
 <body>

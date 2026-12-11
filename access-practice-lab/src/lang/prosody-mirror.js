@@ -33,7 +33,7 @@ export function prosodyMirrorHTML(ctx, modelSentence = "Evidence helps explain h
       <span class="is-std-pill">${I.T("Audio stays on your device.", "El audio permanece en tu dispositivo.")}</span> <!-- ES-REVIEW -->
     </div>
     <p class="fine" style="margin:.5rem 0;"><strong>Model:</strong> ${modelSentence}</p>
-    <div style="background:#f7f4ec;padding:.6rem;border-radius:10px;border:1px solid #d5d9e0;">
+    <div style="background:#f3f7fb;padding:.6rem;border-radius:10px;border:1px solid #d5d9e0;">
       <small>Model Stress Envelope</small>
       ${raw(barsSVG(modelBars, "#17324d", "Model sentence stress wave"))}
       <small>Your Voice Rhythm</small>

@@ -78,7 +78,7 @@ function sceneSVG(g, objects, label) {
     return `<g transform="translate(${o.c * cell + cell / 2},${o.r * cell + cell / 2})" fill="${GAME_COLORS[o.color]}" stroke="#212121" stroke-width="2">${SHAPE_PATH[o.shape](s)}</g>`;
   });
   const lines = [...Array(g.cols + 1)].map((_, i) => `<line x1="${i * cell}" y1="0" x2="${i * cell}" y2="${h}"/>`).concat([...Array(g.rows + 1)].map((_, i) => `<line x1="0" y1="${i * cell}" x2="${w}" y2="${i * cell}"/>`));
-  return raw(`<svg class="am-scene" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label.replace(/"/g, "&quot;")}"><rect width="${w}" height="${h}" fill="#fffdf8"/><g stroke="#d8cdbb" stroke-width="1.5">${lines.join("")}</g>${shapes.join("")}</svg>`);
+  return raw(`<svg class="am-scene" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label.replace(/"/g, "&quot;")}"><rect width="${w}" height="${h}" fill="#fcfdff"/><g stroke="#d8cdbb" stroke-width="1.5">${lines.join("")}</g>${shapes.join("")}</svg>`);
 }
 const readBack = (I, o) => `${o.size || "big"} ${o.color || "?"} ${o.shape || "?"}`;
 

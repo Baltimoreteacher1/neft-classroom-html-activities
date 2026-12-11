@@ -61,19 +61,19 @@ const draftNote = (I) =>
 const owl = `<ellipse cx="80" cy="150" rx="26" ry="5" fill="#17324D" opacity=".15"/>
   <path d="M32 92c-12 28 0 54 14 62-2-24 0-42 4-58z" fill="#1FA6A2"/><path d="M128 92c12 28 0 54-14 62 2-24 0-42-4-58z" fill="#1FA6A2"/>
   <ellipse cx="80" cy="98" rx="46" ry="50" fill="#17324D"/><path d="M44 58l10-26 18 22zM116 58l-10-26-18 22z" fill="#17324D"/>
-  <ellipse cx="80" cy="112" rx="29" ry="32" fill="#F7F4EC"/><path d="M62 104q18 10 36 0M64 118q16 9 32 0" stroke="#1FA6A2" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <circle cx="62" cy="74" r="17" fill="#F7F4EC"/><circle cx="98" cy="74" r="17" fill="#F7F4EC"/>
-  <circle cx="62" cy="75" r="8" fill="#17324D"/><circle cx="98" cy="75" r="8" fill="#17324D"/><circle cx="65" cy="72" r="2.6" fill="#F7F4EC"/><circle cx="101" cy="72" r="2.6" fill="#F7F4EC"/>
+  <ellipse cx="80" cy="112" rx="29" ry="32" fill="#f3f7fb"/><path d="M62 104q18 10 36 0M64 118q16 9 32 0" stroke="#1FA6A2" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="62" cy="74" r="17" fill="#f3f7fb"/><circle cx="98" cy="74" r="17" fill="#f3f7fb"/>
+  <circle cx="62" cy="75" r="8" fill="#17324D"/><circle cx="98" cy="75" r="8" fill="#17324D"/><circle cx="65" cy="72" r="2.6" fill="#f3f7fb"/><circle cx="101" cy="72" r="2.6" fill="#f3f7fb"/>
   <path d="M72 84h16l-8 14z" fill="#F2C15B"/><path class="tc-mouth" d="M74 98q6 9 12 0z" fill="#E0674F"/>
   <rect x="62" y="148" width="12" height="6" rx="3" fill="#F2C15B"/><rect x="86" y="148" width="12" height="6" rx="3" fill="#F2C15B"/>`;
 
 const fox = `<ellipse cx="80" cy="152" rx="30" ry="5" fill="#17324D" opacity=".15"/>
-  <path d="M118 140c26-4 34-36 20-52-4 22-14 34-30 38z" fill="#F2C15B"/><path d="M138 90c-6 8-6 14-4 22 6-6 8-14 4-22z" fill="#F7F4EC"/>
+  <path d="M118 140c26-4 34-36 20-52-4 22-14 34-30 38z" fill="#F2C15B"/><path d="M138 90c-6 8-6 14-4 22 6-6 8-14 4-22z" fill="#f3f7fb"/>
   <path d="M48 150c-10-26 0-46 32-46s42 20 32 46z" fill="#F2C15B"/><path d="M62 112q18 12 36 0l-4 16q-14 8-28 0z" fill="#1FA6A2"/>
   <path d="M36 70l6-44 32 28zM124 70l-6-44-32 28z" fill="#F2C15B"/><path d="M45 56l3-18 14 12zM115 56l-3-18-14 12z" fill="#17324D"/>
   <path d="M32 78q48-52 96 0 4 32-48 44-52-12-48-44z" fill="#F2C15B"/>
-  <path d="M50 96q30-16 60 0-12 26-30 26T50 96z" fill="#F7F4EC"/>
-  <circle cx="62" cy="80" r="6" fill="#17324D"/><circle cx="98" cy="80" r="6" fill="#17324D"/><circle cx="64" cy="78" r="2" fill="#F7F4EC"/><circle cx="100" cy="78" r="2" fill="#F7F4EC"/>
+  <path d="M50 96q30-16 60 0-12 26-30 26T50 96z" fill="#f3f7fb"/>
+  <circle cx="62" cy="80" r="6" fill="#17324D"/><circle cx="98" cy="80" r="6" fill="#17324D"/><circle cx="64" cy="78" r="2" fill="#f3f7fb"/><circle cx="100" cy="78" r="2" fill="#f3f7fb"/>
   <ellipse cx="80" cy="97" rx="7" ry="5" fill="#17324D"/><path class="tc-mouth" d="M72 106q8 10 16 0z" fill="#E0674F"/>`;
 
 const ART = { owl, fox };

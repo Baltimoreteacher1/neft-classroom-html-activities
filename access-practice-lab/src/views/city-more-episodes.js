@@ -82,7 +82,7 @@ function sceneSVG(ep, label) {
   const accent = ep.id === "sunrise-clinic" ? "#1FA6A2" : "#17324D";
   const warm = "#F2C15B";
   return `<svg class="mk-svg" viewBox="0 0 800 320" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">
-    <rect width="800" height="320" fill="#F7F4EC"/>
+    <rect width="800" height="320" fill="#f3f7fb"/>
     <rect x="0" y="240" width="800" height="80" fill="#E6DEC8"/>
     <rect x="44" y="42" width="210" height="170" rx="12" fill="#FFFFFF" stroke="${accent}" stroke-width="3"/>
     <rect x="295" y="42" width="210" height="170" rx="12" fill="#FFFFFF" stroke="${accent}" stroke-width="3"/>

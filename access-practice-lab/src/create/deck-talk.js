@@ -10,7 +10,7 @@ nav{flex-wrap:wrap}
 main{padding-bottom:calc(72px + var(--rb,0px))}
 .slide{width:min(100%,calc((100vh - 104px - var(--rb,0px))*16/9))}
 @media (min-width:1000px){body.voting main{padding-left:372px}}
-.vote{position:fixed;left:12px;top:14px;display:none;width:min(340px,86vw);padding:12px 14px;border-radius:14px;background:#fffdf8;color:#1b2430;box-shadow:0 6px 20px rgba(0,0,0,.4);font:15px system-ui,sans-serif;z-index:5}
+.vote{position:fixed;left:12px;top:14px;display:none;width:min(340px,86vw);padding:12px 14px;border-radius:14px;background:#fcfdff;color:#1b2430;box-shadow:0 6px 20px rgba(0,0,0,.4);font:15px system-ui,sans-serif;z-index:5}
 .vote.on{display:grid;gap:8px}
 .vote h2{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .vote h2 small{font-weight:500;color:#475467;font-size:13px}

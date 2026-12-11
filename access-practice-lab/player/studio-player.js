@@ -6689,9 +6689,9 @@ function mountGame(stage, ctx, { onFinish }) {
 
 const PRESETS = {
   classic: {
-    "--sp-bg": "#f8f4ea",
+    "--sp-bg": "#f3f7fb",
     "--sp-surface": "#ffffff",
-    "--sp-surface-2": "#f0e9da",
+    "--sp-surface-2": "#e8eff7",
     "--sp-ink": "#101c2c",
     "--sp-ink-2": "#3f4c5e",
     "--sp-line": "#c9c4b4",

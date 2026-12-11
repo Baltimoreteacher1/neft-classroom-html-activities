@@ -44,7 +44,7 @@ export function silentBridgeHTML(ctx, promptId = "speak-task") {
       <div class="is-word-bank" role="group" aria-label="${I.S("Phrase tiles", "Fichas de frases")}">
         ${TILES.map((tile) => html`<button type="button" class="is-bank-chip" data-sb-tile="${tile}">${tile}</button>`)}
       </div>
-      <p style="background:#f7f4ec;padding:.75rem;border-radius:8px;border:1px solid #d5d9e0;min-height:2.5rem;">${sentence || I.T("Your built response appears here…", "Tu respuesta aparecerá aquí…")}</p>
+      <p style="background:#f3f7fb;padding:.75rem;border-radius:8px;border:1px solid #d5d9e0;min-height:2.5rem;">${sentence || I.T("Your built response appears here…", "Tu respuesta aparecerá aquí…")}</p>
       <div class="is-actions">
         <button type="button" class="btn small" data-sb-hear>${icon("volume")} ${I.T("Hear Built Sentence", "Escuchar oración")}</button>
         <button type="button" class="btn btn-primary small" data-sb-save="${promptId}">${icon("check")} ${I.T("Save Receptive Progress", "Guardar progreso receptivo")}</button> <!-- ES-REVIEW -->

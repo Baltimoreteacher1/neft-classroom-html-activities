@@ -104,7 +104,7 @@ const RESTORE = {
     // Writing: the summit dish turns and lights, sending its signal up.
     (o) =>
       wash(o, "#1fa6a2") +
-      `<g class="lexp-feel-dish" style="transform-origin:${o + 2925}px 470px"><path d="M${o + 2870} 470a60 60 0 0 0 110 0Z" fill="#f7f4ec" stroke="#2a3a48" stroke-width="5"/><path d="M${o + 2925} 470v-50" stroke="#2a3a48" stroke-width="6"/><circle cx="${o + 2925}" cy="414" r="14" fill="#7fe0d0"/></g><path d="M${o + 2925} 410L${o + 2780} 0H${o + 3070}Z" fill="#7fe0d0" opacity=".22"/>`,
+      `<g class="lexp-feel-dish" style="transform-origin:${o + 2925}px 470px"><path d="M${o + 2870} 470a60 60 0 0 0 110 0Z" fill="#f3f7fb" stroke="#2a3a48" stroke-width="5"/><path d="M${o + 2925} 470v-50" stroke="#2a3a48" stroke-width="6"/><circle cx="${o + 2925}" cy="414" r="14" fill="#7fe0d0"/></g><path d="M${o + 2925} 410L${o + 2780} 0H${o + 3070}Z" fill="#7fe0d0" opacity=".22"/>`,
   ],
 };
 

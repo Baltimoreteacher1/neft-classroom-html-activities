@@ -23,12 +23,12 @@ export const PROPS = [
   [
     "rocket",
     /\b(rockets?|space|stars?|planets?|moon)\b/i,
-    `<path d="M0 -38 C8 -30 8 -14 6 -6 L-6 -6 C-8 -14 -8 -30 0 -38 Z" fill="#fffcf5" ${S}/><circle cx="0" cy="-24" r="3.4" fill="#1fa6a2" ${S}/><path d="M-6 -12 L-12 -2 L-5 -5 Z M6 -12 L12 -2 L5 -5 Z" fill="#c85a38" ${S}/><path d="M-3 -6 L0 0 L3 -6 Z" fill="#f0b443"/>`,
+    `<path d="M0 -38 C8 -30 8 -14 6 -6 L-6 -6 C-8 -14 -8 -30 0 -38 Z" fill="#fafcff" ${S}/><circle cx="0" cy="-24" r="3.4" fill="#1fa6a2" ${S}/><path d="M-6 -12 L-12 -2 L-5 -5 Z M6 -12 L12 -2 L5 -5 Z" fill="#c85a38" ${S}/><path d="M-3 -6 L0 0 L3 -6 Z" fill="#f0b443"/>`,
   ],
   [
     "boat",
     /\b(boats?|ships?|sail|sailboat|ferry)\b/i,
-    `<path d="M-17 -8 L17 -8 L11 0 L-11 0 Z" fill="#c85a38" ${S}/><path d="M0 -9 L0 -36 L14 -11 Z" fill="#fffcf5" ${S}/>`,
+    `<path d="M-17 -8 L17 -8 L11 0 L-11 0 Z" fill="#c85a38" ${S}/><path d="M0 -9 L0 -36 L14 -11 Z" fill="#fafcff" ${S}/>`,
   ],
   [
     "dog",
@@ -38,7 +38,7 @@ export const PROPS = [
   [
     "bunny",
     /\b(bunn(y|ies)|rabbits?)\b/i,
-    `<ellipse cx="0" cy="-8" rx="9" ry="7" fill="#fffcf5" ${S}/><circle cx="6" cy="-17" r="5" fill="#fffcf5" ${S}/><ellipse cx="4" cy="-27" rx="2" ry="6" fill="#fffcf5" ${S}/><ellipse cx="9" cy="-27" rx="2" ry="6" fill="#fffcf5" ${S}/>`,
+    `<ellipse cx="0" cy="-8" rx="9" ry="7" fill="#fafcff" ${S}/><circle cx="6" cy="-17" r="5" fill="#fafcff" ${S}/><ellipse cx="4" cy="-27" rx="2" ry="6" fill="#fafcff" ${S}/><ellipse cx="9" cy="-27" rx="2" ry="6" fill="#fafcff" ${S}/>`,
   ],
   [
     "house",
@@ -63,7 +63,7 @@ export const PROPS = [
   [
     "book",
     /\b(books?|library|read|reading|stor(y|ies)|script)\b/i,
-    `<path d="M-14 -4 L-14 -22 Q-7 -25 0 -21 Q7 -25 14 -22 L14 -4 Q7 -7 0 -3 Q-7 -7 -14 -4 Z" fill="#fffcf5" ${S}/><path d="M0 -21 L0 -3" ${S}/>`,
+    `<path d="M-14 -4 L-14 -22 Q-7 -25 0 -21 Q7 -25 14 -22 L14 -4 Q7 -7 0 -3 Q-7 -7 -14 -4 Z" fill="#fafcff" ${S}/><path d="M0 -21 L0 -3" ${S}/>`,
   ],
   [
     "lamp",
@@ -88,7 +88,7 @@ export const PROPS = [
   [
     "compass",
     /\b(compass|maps?|lost|needle)\b/i,
-    `<circle cx="0" cy="-16" r="13" fill="#fffcf5" ${S}/><path d="M0 -27 L4 -16 L0 -5 L-4 -16 Z" fill="#c85a38" ${S}/>`,
+    `<circle cx="0" cy="-16" r="13" fill="#fafcff" ${S}/><path d="M0 -27 L4 -16 L0 -5 L-4 -16 Z" fill="#c85a38" ${S}/>`,
   ],
   [
     "box",
@@ -103,7 +103,7 @@ export const PROPS = [
   [
     "paint",
     /\b(paint|painted|painting|mural|art)\b/i,
-    `<rect x="-14" y="-32" width="28" height="22" fill="#fffcf5" ${S}/><path d="M-10 -14 Q-4 -28 2 -20 T12 -26" fill="none" stroke="#0d7a74" stroke-width="2.4"/><circle cx="-6" cy="-26" r="3" fill="#f0b443"/><path d="M-10 -10 L-14 0 M10 -10 L14 0" ${S}/>`,
+    `<rect x="-14" y="-32" width="28" height="22" fill="#fafcff" ${S}/><path d="M-10 -14 Q-4 -28 2 -20 T12 -26" fill="none" stroke="#0d7a74" stroke-width="2.4"/><circle cx="-6" cy="-26" r="3" fill="#f0b443"/><path d="M-10 -10 L-14 0 M10 -10 L14 0" ${S}/>`,
   ],
   [
     "music",
@@ -128,7 +128,7 @@ export const PROPS = [
   [
     "train",
     /\b(trains?|rail|railway|tracks)\b/i,
-    `<rect x="-18" y="-22" width="26" height="16" rx="3" fill="#0d7a74" ${S}/><rect x="8" y="-18" width="10" height="12" rx="2" fill="#c85a38" ${S}/><circle cx="-11" cy="-4" r="4" fill="${INK}"/><circle cx="3" cy="-4" r="4" fill="${INK}"/><rect x="-14" y="-19" width="7" height="6" fill="#fffcf5"/>`,
+    `<rect x="-18" y="-22" width="26" height="16" rx="3" fill="#0d7a74" ${S}/><rect x="8" y="-18" width="10" height="12" rx="2" fill="#c85a38" ${S}/><circle cx="-11" cy="-4" r="4" fill="${INK}"/><circle cx="3" cy="-4" r="4" fill="${INK}"/><rect x="-14" y="-19" width="7" height="6" fill="#fafcff"/>`,
   ],
   [
     "camera",
@@ -183,9 +183,9 @@ export function backdropFor(setting) {
 
 export const BACKDROPS = {
   meadow: `<rect width="320" height="180" fill="#e3f2ee"/><path d="M0 132 Q80 104 170 126 T320 118 L320 180 L0 180 Z" fill="#2fa36c" opacity=".55"/><path d="M0 150 Q120 138 320 150 L320 180 L0 180 Z" fill="#2a7f56" opacity=".6"/>`,
-  shore: `<rect width="320" height="180" fill="#e3f2ee"/><rect y="112" width="320" height="38" fill="#1fa6a2" opacity=".45"/><path class="fl-amb fl-amb--wave" d="M0 122 q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fffcf5" stroke-width="2" opacity=".6"/><path d="M0 150 Q160 140 320 150 L320 180 L0 180 Z" fill="#fde18c"/><rect x="268" y="56" width="16" height="58" fill="#fffcf5" stroke="${INK}" stroke-width="1.6"/><rect x="268" y="72" width="16" height="9" fill="#c85a38"/><path d="M265 56 L276 44 L287 56 Z" fill="#c85a38" stroke="${INK}" stroke-width="1.6"/>`,
+  shore: `<rect width="320" height="180" fill="#e3f2ee"/><rect y="112" width="320" height="38" fill="#1fa6a2" opacity=".45"/><path class="fl-amb fl-amb--wave" d="M0 122 q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fafcff" stroke-width="2" opacity=".6"/><path d="M0 150 Q160 140 320 150 L320 180 L0 180 Z" fill="#fde18c"/><rect x="268" y="56" width="16" height="58" fill="#fafcff" stroke="${INK}" stroke-width="1.6"/><rect x="268" y="72" width="16" height="9" fill="#c85a38"/><path d="M265 56 L276 44 L287 56 Z" fill="#c85a38" stroke="${INK}" stroke-width="1.6"/>`,
   forest: `<rect width="320" height="180" fill="#e3f2ee"/>${[20, 60, 250, 292].map((x, i) => `<path d="M${x} ${150 - (i % 2) * 8} L${x + 18} ${66 + (i % 2) * 10} L${x + 36} ${150 - (i % 2) * 8} Z" fill="#2a7f56" opacity="${0.55 + (i % 2) * 0.2}"/>`).join("")}<path d="M0 150 L320 150 L320 180 L0 180 Z" fill="#2a7f56" opacity=".55"/><path d="M110 180 Q150 150 210 150" fill="none" stroke="#e3d6c2" stroke-width="14"/>`,
-  garden: `<rect width="320" height="180" fill="#e3f2ee"/><rect y="150" width="320" height="30" fill="#8a5a2b" opacity=".55"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${8 + i * 40}" y="108" width="8" height="42" fill="#fffcf5" stroke="${INK}" stroke-width="1"/>`).join("")}<rect y="116" width="320" height="6" fill="#fffcf5"/><rect y="136" width="320" height="6" fill="#fffcf5"/>${[30, 110, 190, 270].map((x) => `<circle cx="${x}" cy="150" r="10" fill="#2fa36c"/>`).join("")}`,
+  garden: `<rect width="320" height="180" fill="#e3f2ee"/><rect y="150" width="320" height="30" fill="#8a5a2b" opacity=".55"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${8 + i * 40}" y="108" width="8" height="42" fill="#fafcff" stroke="${INK}" stroke-width="1"/>`).join("")}<rect y="116" width="320" height="6" fill="#fafcff"/><rect y="136" width="320" height="6" fill="#fafcff"/>${[30, 110, 190, 270].map((x) => `<circle cx="${x}" cy="150" r="10" fill="#2fa36c"/>`).join("")}`,
   night: `<rect width="320" height="180" fill="#15324a"/>${[
     [30, 30],
     [80, 18],
@@ -216,16 +216,16 @@ export const BACKDROPS = {
     )
     .join(
       "",
-    )}<rect y="150" width="320" height="30" fill="#495c6b" opacity=".55"/><path d="M0 164 H320" stroke="#fffcf5" stroke-width="2" stroke-dasharray="14 10"/>`,
+    )}<rect y="150" width="320" height="30" fill="#495c6b" opacity=".55"/><path d="M0 164 H320" stroke="#fafcff" stroke-width="2" stroke-dasharray="14 10"/>`,
   home: `<rect width="320" height="180" fill="#faf6ee"/><rect y="138" width="320" height="42" fill="#e3d6c2"/><rect x="30" y="34" width="72" height="56" fill="#e3f2ee" stroke="${INK}" stroke-width="1.6"/><path d="M66 34 V90 M30 62 H102" stroke="${INK}" stroke-width="1.2"/><rect x="210" y="96" width="84" height="42" rx="8" fill="#0d7a74" opacity=".7"/><circle class="fl-amb fl-amb--glow" cx="170" cy="40" r="22" fill="#f0b443" opacity=".12"/>`,
-  school: `<rect width="320" height="180" fill="#faf6ee"/><rect y="140" width="320" height="40" fill="#e3d6c2"/><rect x="96" y="26" width="128" height="62" rx="4" fill="#2a7f56" stroke="${INK}" stroke-width="2"/><path d="M110 50 H170 M110 66 H200" stroke="#fffcf5" stroke-width="2" opacity=".8"/><rect x="18" y="40" width="54" height="80" fill="#e3f2ee" stroke="${INK}" stroke-width="1.4"/><rect x="250" y="40" width="54" height="80" fill="#e3f2ee" stroke="${INK}" stroke-width="1.4"/>`,
+  school: `<rect width="320" height="180" fill="#faf6ee"/><rect y="140" width="320" height="40" fill="#e3d6c2"/><rect x="96" y="26" width="128" height="62" rx="4" fill="#2a7f56" stroke="${INK}" stroke-width="2"/><path d="M110 50 H170 M110 66 H200" stroke="#fafcff" stroke-width="2" opacity=".8"/><rect x="18" y="40" width="54" height="80" fill="#e3f2ee" stroke="${INK}" stroke-width="1.4"/><rect x="250" y="40" width="54" height="80" fill="#e3f2ee" stroke="${INK}" stroke-width="1.4"/>`,
   stage: `<rect width="320" height="180" fill="#faf6ee"/><path d="M0 0 H60 Q44 70 54 150 H0 Z M320 0 H260 Q276 70 266 150 H320 Z" fill="#c85a38" opacity=".8"/><rect y="150" width="320" height="30" fill="#8a5a2b" opacity=".6"/>`,
 };
 
 /** Mood lighting + ambient layer (every moving element carries fl-amb; calm mode freezes them). */
 export function moodLayer(mood) {
   if (mood === "stormy")
-    return `<rect width="320" height="180" fill="#15324a" opacity=".28"/><g class="fl-amb fl-amb--rain" stroke="#e3f2ee" stroke-width="1.4" opacity=".5">${Array.from({ length: 18 }, (_, i) => `<path d="M${(i * 37) % 320} ${(i * 23) % 120} l-5 14"/>`).join("")}</g><rect class="fl-amb fl-amb--flash" width="320" height="180" fill="#fffcf5" opacity="0"/>`;
+    return `<rect width="320" height="180" fill="#15324a" opacity=".28"/><g class="fl-amb fl-amb--rain" stroke="#e3f2ee" stroke-width="1.4" opacity=".5">${Array.from({ length: 18 }, (_, i) => `<path d="M${(i * 37) % 320} ${(i * 23) % 120} l-5 14"/>`).join("")}</g><rect class="fl-amb fl-amb--flash" width="320" height="180" fill="#fafcff" opacity="0"/>`;
   if (mood === "sunset")
     return `<rect width="320" height="180" fill="#f0b443" opacity=".18"/><rect width="320" height="70" fill="#c85a38" opacity=".08"/><g class="fl-amb fl-amb--dust" fill="#fde18c">${Array.from({ length: 10 }, (_, i) => `<circle cx="${20 + ((i * 61) % 290)}" cy="${30 + ((i * 29) % 100)}" r="${1.4 + (i % 3) * 0.6}" opacity=".7"/>`).join("")}</g>`;
   return `<g class="fl-amb fl-amb--clouds" fill="#ffffff" opacity=".85"><path d="M40 34 q8 -12 20 -5 q10 -8 18 5 z"/><path d="M200 24 q8 -12 20 -5 q10 -8 18 5 z"/></g><path class="fl-amb fl-amb--beam" d="M300 0 L230 180 L270 180 Z" fill="#fde18c" opacity=".12"/>`;

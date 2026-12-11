@@ -60,7 +60,7 @@ const ICONS = [
   ],
   [
     /\b(book|library|read|story|museum|archive)/i,
-    `<path d="M-10 8 L-10 -8 Q-5 -10 0 -7 Q5 -10 10 -8 L10 8 Q5 6 0 9 Q-5 6 -10 8 Z M0 -7 L0 9" fill="#fffcf5" stroke="${INK}" stroke-width="1.6"/>`,
+    `<path d="M-10 8 L-10 -8 Q-5 -10 0 -7 Q5 -10 10 -8 L10 8 Q5 6 0 9 Q-5 6 -10 8 Z M0 -7 L0 9" fill="#fafcff" stroke="${INK}" stroke-width="1.6"/>`,
   ],
   [
     /\b(solar|sun|energy|power|shade|heat|cool|light)/i,
@@ -76,11 +76,11 @@ const ICONS = [
   ],
   [
     /\b(play|sport|game|field|court|swing|slide|playground|gym)/i,
-    `<circle r="9" fill="#fffcf5" stroke="${INK}" stroke-width="1.6"/><path d="M-9 0 H9 M0 -9 Q5 0 0 9 M0 -9 Q-5 0 0 9" fill="none" stroke="${INK}" stroke-width="1.2"/>`,
+    `<circle r="9" fill="#fafcff" stroke="${INK}" stroke-width="1.6"/><path d="M-9 0 H9 M0 -9 Q5 0 0 9 M0 -9 Q-5 0 0 9" fill="none" stroke="${INK}" stroke-width="1.2"/>`,
   ],
   [
     /\b(block|build|robot|tool|repair|bike|bus|transit|road|lane)/i,
-    `<circle r="5" fill="#fffcf5" stroke="${INK}" stroke-width="1.6"/><path d="M0 -10 V-6 M0 6 V10 M-10 0 H-6 M6 0 H10 M-7 -7 L-4 -4 M4 4 L7 7 M7 -7 L4 -4 M-4 4 L-7 7" stroke="${INK}" stroke-width="2.4"/>`,
+    `<circle r="5" fill="#fafcff" stroke="${INK}" stroke-width="1.6"/><path d="M0 -10 V-6 M0 6 V10 M-10 0 H-6 M6 0 H10 M-7 -7 L-4 -4 M4 4 L7 7 M7 -7 L4 -4 M-4 4 L-7 7" stroke="${INK}" stroke-width="2.4"/>`,
   ],
 ];
 const STAR = `<path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3 Z" fill="#f0b443" stroke="${INK}" stroke-width="1.6"/>`;
@@ -106,7 +106,7 @@ function arenaSVG(mission, levels, choiceOpt) {
       const portrait = renderArchetypePortraitSVG(st, L.mood, 64, { host: false });
       const svg = typeof portrait === "string" ? portrait : rawText(portrait);
       return `<g class="fl-seat ${L.cls}" data-fl-seat="${i}">
-        <circle cx="${x}" cy="${y}" r="40" fill="#fffcf5" stroke="#d5e0df" stroke-width="7"/>
+        <circle cx="${x}" cy="${y}" r="40" fill="#fafcff" stroke="#d5e0df" stroke-width="7"/>
         <circle class="fl-gauge" cx="${x}" cy="${y}" r="40" fill="none" stroke="${L.color}" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="${L.pct} 100" transform="rotate(-90 ${x} ${y})"/>
         <g transform="translate(${x - 32} ${y - 32})">${svg}</g>
         <text x="${x}" y="${y + 58}" text-anchor="middle" class="fl-seat-name">${shortName(st.name).replace(/[<&>"]/g, "")}</text>
@@ -120,7 +120,7 @@ function arenaSVG(mission, levels, choiceOpt) {
     <path class="fl-amb fl-amb--glow" d="M90 214 A90 90 0 0 1 270 214 Z" fill="#fde18c" opacity=".14"/>
     ${seats}
     <g class="fl-podium" transform="translate(180 186)">
-      <rect x="-30" y="-20" width="60" height="40" rx="10" fill="#fffcf5" stroke="${INK}" stroke-width="2"/>
+      <rect x="-30" y="-20" width="60" height="40" rx="10" fill="#fafcff" stroke="${INK}" stroke-width="2"/>
       <g transform="scale(1.3)">${choiceOpt ? optionIcon(choiceOpt) : STAR}</g>
     </g>
   </svg>`);

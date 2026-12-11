@@ -40,11 +40,11 @@ export const PROPS = Object.freeze({
   },
   bag: {
     origin: "original-shapes",
-    svg: `<path d="M22 24a10 10 0 0 1 20 0" fill="none" stroke="#17324d" stroke-width="3"/><rect x="12" y="24" width="40" height="30" rx="6" fill="#f2c15b" stroke="#17324d" stroke-width="2.5"/><rect x="22" y="34" width="20" height="8" rx="2" fill="#f7f4ec" stroke="#17324d" stroke-width="2"/>`,
+    svg: `<path d="M22 24a10 10 0 0 1 20 0" fill="none" stroke="#17324d" stroke-width="3"/><rect x="12" y="24" width="40" height="30" rx="6" fill="#f2c15b" stroke="#17324d" stroke-width="2.5"/><rect x="22" y="34" width="20" height="8" rx="2" fill="#f3f7fb" stroke="#17324d" stroke-width="2"/>`,
   },
   cup: {
     origin: "original-shapes",
-    svg: `<path d="M18 18h28l-4 40H22z" fill="#f7f4ec" stroke="#17324d" stroke-width="2.5"/><path d="M45 26h6a6 6 0 0 1 0 12h-7" fill="none" stroke="#17324d" stroke-width="2.5"/>`,
+    svg: `<path d="M18 18h28l-4 40H22z" fill="#f3f7fb" stroke="#17324d" stroke-width="2.5"/><path d="M45 26h6a6 6 0 0 1 0 12h-7" fill="none" stroke="#17324d" stroke-width="2.5"/>`,
   },
 });
 

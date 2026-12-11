@@ -25,8 +25,8 @@ function slotsSVG(beat, act) {
 function clapperSVG(act) {
   return `<g class="fl-clap" transform="translate(12 12)">
     <rect x="0" y="12" width="44" height="30" rx="3" fill="${INK}"/>
-    <text x="22" y="34" text-anchor="middle" class="fl-clap-num" data-fl-clap-num fill="#fffcf5">${act + 1}</text>
-    <g class="fl-clap-stick"><rect x="0" y="2" width="44" height="9" rx="2" fill="#fffcf5" stroke="${INK}" stroke-width="1.6"/>
+    <text x="22" y="34" text-anchor="middle" class="fl-clap-num" data-fl-clap-num fill="#fafcff">${act + 1}</text>
+    <g class="fl-clap-stick"><rect x="0" y="2" width="44" height="9" rx="2" fill="#fafcff" stroke="${INK}" stroke-width="1.6"/>
       <path d="M6 2 L12 11 M18 2 L24 11 M30 2 L36 11" stroke="${INK}" stroke-width="3"/></g>
   </g>`;
 }

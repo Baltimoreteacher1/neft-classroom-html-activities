@@ -170,17 +170,17 @@ function clothing(a) {
   const base = `<path d="M18 120 C20 94 38 86 60 86 C82 86 100 94 102 120 Z" fill="${acc}" stroke="${INK}" stroke-width="2"/>`;
   switch (a.wear) {
     case "labcoat":
-      return `${base}<path d="M24 120 C26 98 40 90 52 88 L60 120 Z M96 120 C94 98 80 90 68 88 L60 120 Z" fill="#fffcf5" stroke="${INK}" stroke-width="2"/>`;
+      return `${base}<path d="M24 120 C26 98 40 90 52 88 L60 120 Z M96 120 C94 98 80 90 68 88 L60 120 Z" fill="#fafcff" stroke="${INK}" stroke-width="2"/>`;
     case "vest":
-      return `${base}<path d="M34 120 L40 94 L52 90 L56 120 Z M86 120 L80 94 L68 90 L64 120 Z" fill="#f0b443" stroke="${INK}" stroke-width="1.8"/><rect x="38" y="104" width="16" height="3" fill="#fffcf5"/><rect x="66" y="104" width="16" height="3" fill="#fffcf5"/>`;
+      return `${base}<path d="M34 120 L40 94 L52 90 L56 120 Z M86 120 L80 94 L68 90 L64 120 Z" fill="#f0b443" stroke="${INK}" stroke-width="1.8"/><rect x="38" y="104" width="16" height="3" fill="#fafcff"/><rect x="66" y="104" width="16" height="3" fill="#fafcff"/>`;
     case "uniform":
-      return `${base}<path d="M52 88 L60 100 L68 88" fill="none" stroke="#fffcf5" stroke-width="2.5"/><circle cx="78" cy="102" r="4.5" fill="#f0b443" stroke="${INK}" stroke-width="1.5"/>`;
+      return `${base}<path d="M52 88 L60 100 L68 88" fill="none" stroke="#fafcff" stroke-width="2.5"/><circle cx="78" cy="102" r="4.5" fill="#f0b443" stroke="${INK}" stroke-width="1.5"/>`;
     case "cardigan":
       return `${base}<path d="M60 90 L60 120" stroke="${INK}" stroke-width="2"/><circle cx="60" cy="102" r="1.8" fill="${INK}"/><circle cx="60" cy="112" r="1.8" fill="${INK}"/>`;
     case "apron":
-      return `${base}<path d="M44 96 L76 96 L80 120 L40 120 Z" fill="#fffcf5" stroke="${INK}" stroke-width="2"/><path d="M48 96 L52 86 M72 96 L68 86" stroke="${INK}" stroke-width="2"/>`;
+      return `${base}<path d="M44 96 L76 96 L80 120 L40 120 Z" fill="#fafcff" stroke="${INK}" stroke-width="2"/><path d="M48 96 L52 86 M72 96 L68 86" stroke="${INK}" stroke-width="2"/>`;
     case "blazer":
-      return `${base}<path d="M48 88 L60 108 L72 88" fill="#fffcf5" stroke="${INK}" stroke-width="1.8"/><path d="M60 96 L57 108 L60 114 L63 108 Z" fill="#c85a38"/>`;
+      return `${base}<path d="M48 88 L60 108 L72 88" fill="#fafcff" stroke="${INK}" stroke-width="1.8"/><path d="M60 96 L57 108 L60 114 L63 108 Z" fill="#c85a38"/>`;
     case "hoodie":
       return `${base}<path d="M42 90 C46 98 74 98 78 90" fill="none" stroke="${INK}" stroke-width="2"/><path d="M24 120 L30 96 M96 120 L90 96" stroke="#c85a38" stroke-width="5" stroke-linecap="round"/>`;
     default:
@@ -227,7 +227,7 @@ function prop(a, mood) {
     case "leaf":
       return `<path d="M94 112 C94 100 104 96 110 96 C110 106 104 112 94 112 Z" fill="#2fa36c" stroke="${INK}" stroke-width="1.5"/>`;
     case "lanyard":
-      return `<path d="M50 88 L58 104 M70 88 L62 104" stroke="#0d7a74" stroke-width="2"/><rect x="55" y="104" width="10" height="12" rx="2" fill="#fffcf5" stroke="${INK}" stroke-width="1.5"/>`;
+      return `<path d="M50 88 L58 104 M70 88 L62 104" stroke="#0d7a74" stroke-width="2"/><rect x="55" y="104" width="10" height="12" rx="2" fill="#fafcff" stroke="${INK}" stroke-width="1.5"/>`;
     case "backpack":
       return "";
     case "map":

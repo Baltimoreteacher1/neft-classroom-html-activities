@@ -12,7 +12,7 @@ const CATEGORIES = [
     items: [
       { en: "I need help, please.", es: "Necesito ayuda, por favor.", svg: `<circle cx="32" cy="32" r="18" fill="#eaf4f4" stroke="#17324d" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#17324d">?</text>` },
       { en: "Please repeat that.", es: "Por favor, repita eso.", svg: `<path d="M20 32a12 12 0 1 1 4 9" fill="none" stroke="#1fa6a2" stroke-width="3"/><polygon points="16,38 24,38 20,46" fill="#17324d"/>` },
-      { en: "May I go to the restroom?", es: "¿Puedo ir al baño?", svg: `<rect x="20" y="14" width="24" height="36" rx="4" fill="#f7f4ec" stroke="#17324d" stroke-width="2.5"/><circle cx="39" cy="32" r="2.5" fill="#17324d"/>` },
+      { en: "May I go to the restroom?", es: "¿Puedo ir al baño?", svg: `<rect x="20" y="14" width="24" height="36" rx="4" fill="#f3f7fb" stroke="#17324d" stroke-width="2.5"/><circle cx="39" cy="32" r="2.5" fill="#17324d"/>` },
       { en: "I need a pencil.", es: "Necesito un lápiz.", svg: `<path d="M18 46l4-12L42 14l8 8-20 20z" fill="#f2c15b" stroke="#17324d" stroke-width="2.5"/>` },
     ],
   },
@@ -81,7 +81,7 @@ export function renderCommunicationBoard(ctx) {
       </button>`)}
     </div>
 
-    <div class="panel no-print" style="margin-top:1rem;background:var(--bg,#f7f4ec);">
+    <div class="panel no-print" style="margin-top:1rem;background:var(--bg,#f3f7fb);">
       <label for="cbStrip"><strong>${I.T("Type-and-Speak Strip", "Tira para escribir y hablar")}</strong></label> <!-- ES-REVIEW -->
       <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
         <input id="cbStrip" type="text" class="is-fib-input" style="flex:1;min-width:220px;" value="${stripText}" placeholder="${I.S("Tap symbols above or type here…", "Toca símbolos arriba o escribe aquí…")}" />
