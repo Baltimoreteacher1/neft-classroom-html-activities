@@ -371,17 +371,55 @@ function listeningSet(set) {
 </div>`;
 }
 
+/** How to answer a speaking task: the same numbered-plan shape the reading and listening sets give. */
+const speakPlan =
+  () => html`<ol class="listen-plan speak-plan no-print" aria-label="How to answer a speaking task" data-i18n-label="speakplan.label">
+<li><span class="pass-n" aria-hidden="true">1</span><span><strong data-i18n="speakplan.1">Look and listen.</strong> <span data-i18n="speakplan.1text">Study the picture. Tap Listen to hear the task.</span></span></li>
+<li><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="speakplan.2">Think.</strong> <span data-i18n="speakplan.2text">Plan your answer, one reason and one detail.</span></span></li>
+<li><span class="pass-n" aria-hidden="true">3</span><span><strong data-i18n="speakplan.3">Speak.</strong> <span data-i18n="speakplan.3text">Tap Start. Use the words and sentence starters.</span></span></li>
+<li><span class="pass-n" aria-hidden="true">4</span><span><strong data-i18n="speakplan.4">Listen back.</strong> <span data-i18n="speakplan.4text">Play your try, check the list, then try again.</span></span></li>
+</ol>`;
+
+/** A speaking task's support line, drawn as what it is. "Words: a, b." and "Use: a, b." become word chips a student
+ *  can tap to hear; a frame with blanks ("I think ___ because ___.") becomes one sentence starter per line. The
+ *  wording is the data's own, so print, translation and screen readers get the same text. Anything else stays a note. */
+function speakSupport(support) {
+  if (!support) return "";
+  const list = /^(Use the words|Use|Words):\s*(.+?)\.?$/.exec(support.trim());
+  if (list && !support.includes("___")) {
+    const terms = list[2].split(/,\s*/).filter(Boolean);
+    return html`<div class="sp-kit sp-kit--words"><p class="sp-kit-label">${raw(icon("cards"))}<span>${list[1]}:</span></p>
+<ul class="sp-chips" aria-label="${list[1]}">${terms.map((term) => html`<li><button type="button" class="sp-chip" data-say="${term}"><span>${term}</span>${raw(icon("speaker"))}<span class="visually-hidden" data-i18n="speak.hearIt"> (hear it)</span></button></li>`)}</ul></div>`;
+  }
+  if (support.includes("___")) {
+    const blank = raw(
+      '<span class="sp-blank"><span aria-hidden="true">___</span><span class="visually-hidden">blank</span></span>',
+    );
+    const lines = support.split(/(?<=[.?!])\s+/).filter(Boolean);
+    return html`<div class="sp-kit sp-kit--frames"><p class="sp-kit-label">${raw(icon("frames"))}<span data-i18n="speak.frames">Sentence starters</span></p>
+<ul class="sp-frames">${lines.map((l) => html`<li>${l.split("___").map((bit, k) => (k ? html`${blank}${bit}` : bit))}</li>`)}</ul></div>`;
+  }
+  return html`<p class="note">${support}</p>`;
+}
+
+/** Six steps, filled up to the sample's level: how far up the ladder this answer is. Decorative; the level is in the
+ *  text beside it. */
+const levelMeter = (level) =>
+  raw(
+    `<span class="lvl-meter" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map((n) => `<i${n <= level ? ' class="on"' : ""}></i>`).join("")}</span>`,
+  );
+
 function speakingSet(set) {
-  return html`<div class="q-col"><ol class="items tasks" data-content-en aria-label="Speaking tasks">${set.tasks.map(
+  return html`<div class="q-col">${speakPlan()}<ol class="items tasks" data-content-en aria-label="Speaking tasks">${set.tasks.map(
     (task, i) => html`<li class="q-card task" data-task="${task.id}" id="${task.id}">
   <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span></p>
   ${picture(task)}
   <p class="q-stem">${task.prompt}</p>
-  ${task.support ? html`<p class="note">${task.support}</p>` : ""}
-  <p class="muted">Think: ${task.thinkSeconds} seconds · Speak: about ${task.responseSeconds} seconds</p>
+  ${speakSupport(task.support)}
+  <p class="sp-time"><span class="sp-time-chip">${raw(icon("clock"))}Think: ${task.thinkSeconds} seconds</span><span class="sp-time-chip">${raw(icon("mic"))}Speak: about ${task.responseSeconds} seconds</span></p>
   <div class="recorder no-print" data-recorder data-think="${task.thinkSeconds}" data-respond="${task.responseSeconds}"></div>
   <details class="accordion"><summary><span data-i18n="practice.models">Hear sample answers</span></summary><div class="body">${connLegend}
-  ${task.models.map((m) => html`<div class="model"><p class="lvl">Level ${m.level} sample</p><p class="reading">${markConnectors(m.text)}</p><button type="button" class="btn small ghost no-print" data-say="${m.text}">${raw(icon("speaker"))}<span data-i18n="read.listen">Listen</span></button><p class="muted teacher-note">${m.note}</p></div>`)}
+  ${task.models.map((m) => html`<div class="model lvl-${m.level}"><p class="lvl"><span>Level ${m.level} sample</span>${levelMeter(m.level)}</p><p class="reading">${markConnectors(m.text)}</p><button type="button" class="btn small ghost no-print" data-say="${m.text}">${raw(icon("speaker"))}<span data-i18n="read.listen">Listen</span></button><p class="muted teacher-note">${m.note}</p></div>`)}
   </div></details>
   <fieldset><legend data-i18n="practice.selfCheck">Check yourself</legend>${task.checklist.map((c, j) => html`<label class="check"><input type="checkbox" data-check="${task.id}-${j}"><span>${c}</span></label>`)}</fieldset>
 </li>`,

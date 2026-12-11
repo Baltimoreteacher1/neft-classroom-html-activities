@@ -7,7 +7,7 @@ import { BASE, esc } from "../util.js";
 import { ACTIVITIES, ACTIVITY_BY_ID, RECOMMENDED_NEXT, RECOMMENDED_NEXT_FAMILY } from "./data.js";
 
 const KEY = "accessPracticeLab:intro-return";
-const INTRO_VIEWS = new Set(["start", "practice-together", "site-guide", "learning-path"]);
+const INTRO_VIEWS = new Set(["start", "practice-together", "site-guide", "learning-path", "family", "family-start"]);
 
 /** Where each `intro` id returns to, and what the button says. */
 export const RETURNS = {
@@ -41,6 +41,11 @@ export const RETURNS = {
   },
   sequence: { to: "/learning-path", en: "Back to my learning path", es: "Volver a mi ruta de aprendizaje" },
   siteguide: { to: "/site-guide", en: "Back to Guide", es: "Volver a la guía" },
+  // A family's skill page (src/family/domain.js): every activity it opens offers the way back to that skill's list.
+  famListening: { to: "/family/practice?skill=Listening", en: "Back to Listening practice", es: "Volver a la práctica para escuchar" },
+  famReading: { to: "/family/practice?skill=Reading", en: "Back to Reading practice", es: "Volver a la práctica de lectura" },
+  famSpeaking: { to: "/family/practice?skill=Speaking", en: "Back to Speaking practice", es: "Volver a la práctica para hablar" },
+  famWriting: { to: "/family/practice?skill=Writing", en: "Back to Writing practice", es: "Volver a la práctica de escritura" },
 };
 
 /** Adds ?intro=<from> to a lab route or path so the activity can offer a way back. */
