@@ -302,6 +302,7 @@ export function mountCaseFile(host, scene, opts = {}) {
       audio = new Audio(`${opts.audioBase}/${scene.id}.${lang}.${i}.mp3`);
       audio.playbackRate = slow ? 0.8 : 1;
       audio.onended = once;
+      setTimeout(once, Math.max(15000, pacing(i) * 3)); // a stalled clip never holds the sequence
       audio.onerror = () => setTimeout(once, pacing(i));
       audio.play().catch(() => setTimeout(once, pacing(i)));
       return true;
