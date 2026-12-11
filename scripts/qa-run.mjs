@@ -1023,6 +1023,14 @@ const COVERAGE = [
     /^(access-practice-lab\/(src\/art-museum\/|src\/views\/art-museum(-lab|-games|-play|-holo|-masters|-masters-stations)?\.js$|art-museum(-holo|-masters)?\.css$|masterworks\/)|tools\/art-museum(-masters)?(-e2e)?(\.test)?\.mjs$)/,
     ["test", "validate:js-syntax", "validate:no-purple", "validate:css-integrity", "check"],
   ],
+  // ASSESSMENT SIMULATOR PICTURE LAYER (access-practice-lab/src/acc/picture/, acc-picture.css, content/assess/pictures.json):
+  // scaffold model, picture map rules against the real bank (fairness, verbatim evidence), art budget and session help
+  // counting run inside `test` (tools/acc-picture.test.mjs). The Chromium walk (`node tools/acc-picture-e2e.mjs`, also in
+  // `npm run e2e:access-acc`) needs a browser, so run it by hand before shipping a change here.
+  [
+    /^(access-practice-lab\/(src\/acc\/picture\/|acc-picture\.css$|content\/assess\/pictures\.json$)|tools\/acc-picture(-e2e|-sheet|-perf)?(\.test)?\.mjs$|tools\/acc-activity-audit\.mjs$)/,
+    ["test", "validate:js-syntax", "validate:no-purple", "validate:css-integrity", "check"],
+  ],
   // TALK WITH A CHARACTER (access-practice-lab/src/talk/, src/views/talk-characters.js, talk-characters.css): authored scene scripts and
   // their walker. The jsdom/source test runs in `test:talk-characters`; the Chromium walk (`npm run e2e:talk-characters`) needs a
   // browser, so run it by hand before shipping a change here.

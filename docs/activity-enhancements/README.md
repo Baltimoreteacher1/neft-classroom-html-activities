@@ -5,15 +5,16 @@ picture-first layer. The layer is built from a shared scene library and a scaffo
 How it works and how to author items: [`../design-system.md`](../design-system.md). The before audit:
 [`../activity-audit.md`](../activity-audit.md).
 
-## Folders
+## Screenshots and metrics
 
-| Folder                                      | What it holds                                                                                |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `before/`                                   | The Phase 0 audit shots (12 items sampled across domains, grades and bands).                 |
-| `before-matched/`                           | The converted items with `?pictures=off`: the old simulator on the same items as `after/`.   |
-| `after/`                                    | The same items with the picture layer. `-desk` is 1280 × 800; `-phone` is 375 px, full page. |
-| `personas/`                                 | The three persona walkthroughs (`node tools/acc-persona-walk.mjs`).                          |
-| `metrics-before.json`, `metrics-after.json` | Layout metrics behind the table below (`tools/acc-activity-audit.mjs`).                      |
+The before/after screenshots (desktop 1280 and phone 375), persona walkthrough shots and layout metrics were removed
+from the tree to keep the repo light. They are in git history at commit `245fceb47e`
+(`git show 245fceb47e --stat -- docs/activity-enhancements`). To regenerate them:
+
+- `node tools/acc-activity-audit.mjs <out-dir> '[["b35-listen-01", 0, "label"]]'` takes screenshots and layout
+  metrics with the picture layer.
+- The same command with `Q="&pictures=off"` set first measures the old simulator.
+- `node tools/acc-picture-sheet.mjs <out.png>` draws every scene and card.
 
 ## Converted items (25)
 
@@ -56,7 +57,7 @@ Neither change has been re-scored. The brief's target (every dimension at least 
   planning ticks and example compare help, but there is no feedback on the response itself.
 - **Reading item 3** is a dropdown cloze. Its picture is the passage figure, so interaction stays at 3.
 
-## Layout (from `metrics-*.json`)
+## Layout (measured with `tools/acc-activity-audit.mjs`)
 
 **Desktop:**
 

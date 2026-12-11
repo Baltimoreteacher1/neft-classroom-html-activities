@@ -5,7 +5,7 @@ Date: 2026-12-11. Scope: the assessment simulator at `/access-practice-lab/asses
 
 Method: `node tools/acc-activity-audit.mjs <out-dir> '<picks json>'` opens each sampled item in learning mode in
 Chromium at 1280×800 and 375×812, records layout metrics, runs axe (WCAG 2.2 AA, serious and critical only) on the
-canvas, and saves a screenshot. Screenshots: `docs/activity-enhancements/before/`.
+canvas, and saves a screenshot. The screenshots are in git history at `245fceb47e` (`docs/activity-enhancements/before/`).
 
 ## What the bank carries (and what it does not)
 
