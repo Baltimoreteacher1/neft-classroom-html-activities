@@ -78,8 +78,11 @@ for (const width of [390, 1366]) {
       .waitForSelector("#app h1", { timeout: 20000 })
       .catch(() => fail(`${width} ${path}: no h1`));
     const h1 = (await page.textContent("#app h1").catch(() => "")) || "";
-    if (heading && !h1.includes(heading))
-      fail(`${width} ${path}: h1 "${h1.trim()}" lacks "${heading}"`);
+    // Since ebbc4bbf79 the K-2 hub opens with the shared audience doors, whose h1 is the site's; the grade name is in
+    // the hub's own title (#earlyTitle) right below it.
+    const hubTitle = (await page.textContent("#earlyTitle").catch(() => "")) || "";
+    if (heading && !h1.includes(heading) && !hubTitle.includes(heading))
+      fail(`${width} ${path}: neither h1 "${h1.trim()}" nor the hub title "${hubTitle.trim()}" has "${heading}"`);
     const over = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
@@ -94,6 +97,14 @@ for (const width of [390, 1366]) {
         .map((e) => e.className),
     );
     if (small.length) fail(`${width} ${path}: targets under 64px: ${small.slice(0, 3).join(", ")}`);
+    // Let one-shot entrance animations (the doors fade in) finish, or axe measures text mid-fade (a false 3.6:1).
+    await page
+      .waitForFunction(
+        () => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+        null,
+        { timeout: 5000 },
+      )
+      .catch(() => {});
     const axe = await new AxeBuilder({ page })
       .include("#app")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

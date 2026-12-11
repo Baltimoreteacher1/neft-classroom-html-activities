@@ -82,8 +82,8 @@ let page = await open("/");
 // No door opens a tour: the Teacher door opens the Teacher Hub, the Family door the family start page, and the
 // Teacher start page (/start, in More) offers the tour among other choices.
 ok(
-  (await page.locator(".lpa-doors .lpa-door").count()) === 4,
-  "home shows the four audience doors",
+  (await page.locator(".lpa-doors .lpa-door").count()) === 5, // + Future Language Lab (5779d338a3)
+  "home shows the five audience doors",
 );
 ok(
   (await page.locator(".lpa-door.is-teacher").innerText()).includes("Teacher"),
@@ -115,7 +115,7 @@ ok(
 );
 await axe(page, "home");
 await page.goto(`${LAB}/start?grades=6-8`, { waitUntil: "load" });
-await page.locator(".in-choice.is-tour").click();
+await page.locator('[data-start-link="tour"]').click();
 await page.waitForSelector(".t2-cards");
 ok(
   path(page).startsWith("/start/tour") && /grades=/.test(path(page)),
@@ -126,7 +126,8 @@ await page.locator('[data-t2="next"]').click();
 await page.waitForSelector('[data-t2-root][data-step="experience"]');
 await page.goto(`${LAB}/start`, { waitUntil: "load" });
 await page.waitForSelector(".in-hub");
-ok((await page.locator(".in-choices a").count()) === 3, "three choices on the start page");
+// d42507fe75 (Joel: "a simple, easy to use structure"): four big teacher tasks; the tour is a link in "Learn the site".
+ok((await page.locator(".in-choices a").count()) === 4, "four teacher tasks on the start page");
 ok(
   (await page.locator(".ts-chips li").count()) === 4,
   "overview: four at-a-glance facts in the band",
@@ -144,9 +145,16 @@ ok(
     (await page.locator(".ov-progress").innerText()).includes("Teacher Tour:"),
   "overview: progress panel shows the saved tour",
 );
+// d42507fe75 folds the overview sections (button.fold-toggle); open them as a teacher would before using them.
+const openFolds = async () => {
+  const closed = page.locator('.fold-toggle[aria-expanded="false"]:visible');
+  for (let i = 0; i < 20 && (await closed.count()); i++) await closed.first().click();
+};
+await openFolds();
 // The grade picker re-renders the page in place and puts the choice in the address.
 await page.locator('[data-tb-pick="2-3"]').click();
 await page.waitForFunction(() => new URL(location.href).searchParams.get("grades") === "2-3");
+await openFolds();
 ok(
   (await page.locator('[data-tb-pick="2-3"]').getAttribute("aria-pressed")) === "true" &&
     (await page.locator(".tb-domain").count()) === 4,
@@ -157,7 +165,7 @@ ok(
   "overview: Grades 6–8 material hides for Grades 2–3",
 );
 ok(
-  (await page.locator(".in-choice.is-tour").getAttribute("href")).includes("grades=2-3"),
+  (await page.locator('[data-start-link="tour"]').getAttribute("href")).includes("grades=2-3"),
   "overview: the tour choice carries the grade",
 );
 const tourCard = await page
@@ -178,11 +186,12 @@ ok(
   (await page.locator(".pg").innerText()).length > 200,
   "overview: a Mr. Neft question button answers in place",
 );
+// d42507fe75 replaced the jump links with folded sections: each section is present with its own toggle.
 for (const id of ["ov-domains", "ov-how", "ov-resources", "ov-families", "ov-share"])
   ok(
     (await page.locator(`#${id}`).count()) === 1 &&
-      (await page.locator(`.ov-jump a[href$="#${id}"]`).count()) === 1,
-    `overview section and jump link: ${id}`,
+      (await page.locator(`#${id} .fold-toggle, #${id}:not(.is-folded)`).count()) >= 1,
+    `overview section with its fold: ${id}`,
   );
 ok(
   (await page.locator("#ov-resources .ov-res").count()) === 5,
@@ -198,16 +207,11 @@ ok(
     "https://thelanguagepage.com/access-practice-lab/practice-together?grades=2-3",
   "overview: Copy the family link copies the family page for the chosen grade",
 );
-await page.locator('.ov-jump a[href$="#ov-families"]').click();
-await page.waitForTimeout(500);
 ok(
-  await page.locator("#ov-families").evaluate((e) => {
-    const r = e.getBoundingClientRect();
-    return r.top >= -5 && r.top < innerHeight;
-  }),
-  "overview: a jump link scrolls to its section",
+  await page.locator("#ov-families [data-ov-copy]").isVisible(),
+  "overview: the opened Families fold shows its content",
 );
-ok((await page.locator(".in-hub").count()) === 1, "overview: jumping keeps the page");
+ok((await page.locator(".in-hub").count()) === 1, "overview: opening folds keeps the page");
 // Grades 6–8 adds the featured lesson and the class-time routines.
 await page.locator('[data-tb-pick="6-8"]').click();
 await page.waitForSelector("#ov-more");

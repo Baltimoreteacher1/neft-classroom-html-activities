@@ -9,7 +9,7 @@
 //
 // Contract: access-practice-lab/JOURNEY.md. Everything heavy loads on demand so the main bundle stays small.
 import { i18nFor } from "../i18n.js";
-import { BASE, html } from "../util.js";
+import { BASE, ensureStylesheet, html } from "../util.js";
 
 let runner = null; // set while the step runner owns the screen
 let guide = null; // set while the teacher guide owns the screen
@@ -42,7 +42,12 @@ const asView = (out, title) =>
   out && typeof out === "object" && "html" in out ? out : { title, html: out };
 
 export async function render(ctx) {
-  const [{ deps }, curriculum] = await Promise.all([import("../journey/runner-deps.js"), import("../journey/curriculum.js")]);
+  // journey-map.css styles only this route (map, overview, units), so it loads here instead of blocking every page.
+  const [{ deps }, curriculum] = await Promise.all([
+    import("../journey/runner-deps.js"),
+    import("../journey/curriculum.js"),
+    ensureStylesheet("journey-map.css"),
+  ]);
   const params = resolveJourney(journeyParams(), curriculum);
   runner = null;
   guide = null;

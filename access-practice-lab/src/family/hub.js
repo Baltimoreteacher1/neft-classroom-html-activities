@@ -125,6 +125,7 @@ export async function render(ctx, I, extras = {}) {
     [`${BASE}/family/practice?grades=${band}#finder`, "library", I.L("hub.more.choose")],
     ...(familyTourHost() ? [[`${BASE}/family-tour/?grades=${band}&lang=${I.spanish ? "es" : "en"}`, "road", I.T("Take the Family Tour (new to The Language Page?)", "Hacer el recorrido familiar (¿es su primera vez en The Language Page?)")]] : []),
     [`${BASE}/flashcards?grades=${band}`, "words", I.L("hub.more.cards")],
+    [`${BASE}/games?grades=${band}`, "play", I.T("Try a language game", "Prueba un juego de lenguaje")],
     [`${BASE}/family/save?grades=${band}`, "save", I.L("hub.more.save")],
     [setupHref, "settings", I.L("hub.more.setup")],
     [`${BASE}/early/family?grades=1`, "families", I.T("Younger children (K–Grade 2): family talk-and-play", "Niños más pequeños (kínder a 2.º): hablar y jugar en familia")],

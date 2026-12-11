@@ -67,6 +67,9 @@ async function open(width, lang = "en") {
     "console",
     (m) =>
       m.type() === "error" &&
+      // /api/* are Pages Functions (e.g. /api/review/lp/status, 200 in production); this static server has none,
+      // so a failed request there is the harness, not the page. Missing static files still count.
+      !/\/api\//.test(m.location()?.url || "") &&
       problems.push(`console error: ${m.text().slice(0, 160)} (${page.url()})`),
   );
   page.on(

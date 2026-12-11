@@ -171,6 +171,8 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
       (await page.locator("#app[inert]").count()) === 0,
     "palette: Escape closes and the page is live again",
   );
+  // Text size is the site-wide access profile since e64904b7c3 (window.lpA11y), not the lab's --lab-scale.
+  const sizeBefore = await page.evaluate(() => Number(window.lpA11y?.get().size));
   await page.keyboard.press("Control+k");
   await page.waitForSelector(".sx-overlay");
   await page.keyboard.type("text bigger");
@@ -178,11 +180,7 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
   await page.keyboard.press("Enter");
   await page.waitForTimeout(200);
   check(
-    Number(
-      await page.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue("--lab-scale"),
-      ),
-    ) > 1,
+    (await page.evaluate(() => Number(window.lpA11y?.get().size))) > sizeBefore,
     "palette: an action (bigger text) runs",
   );
   // The header menu's own box goes to the results page.

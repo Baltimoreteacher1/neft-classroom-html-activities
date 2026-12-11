@@ -149,9 +149,17 @@ try {
     (await page.locator('.lph-dashboard [data-home-card="path"]').count()) === 1,
     "lab home links My Language Path",
   );
+  // ec91495ada took My Language Path out of the More menu's top links (top: false); the menu's Progress
+  // "See all" hub lists it behind "Show all", and the lab home dashboard links it directly.
   ok(
-    /\/path\b/.test((await page.locator(".lab-utilities").innerHTML()) || ""),
-    "the More menu links My Language Path",
+    /\/explore\/progress\b/.test((await page.locator(".lab-utilities").innerHTML()) || ""),
+    "the More menu links the Progress hub",
+  );
+  await go("/explore/progress?grades=6-8");
+  await page.locator("[data-xp-more]").click();
+  ok(
+    (await page.locator('a[href*="/path"]').count()) >= 1,
+    "the Progress hub (Show all) links My Language Path",
   );
 
   // ── empty state ───────────────────────────────────────────────────────────
@@ -229,11 +237,15 @@ try {
     "On my own renders no frame, bank labels, model or hint",
   );
   // First piece by pointer drag, the rest by keyboard.
+  // Measure after layout settles, and measure the slot again once the drag has started: a late font or the drag
+  // starting can shift the page, and a stale box drops the piece beside the slot (about one run in three).
+  await page.locator(`[data-slot="${sa.slots[0].id}"]`).scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready);
   const from = await page.locator(`[data-tile="${sa.answer[0]}"]`).boundingBox();
-  const to = await page.locator(`[data-slot="${sa.slots[0].id}"]`).boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(from.x + 30, from.y + 30, { steps: 4 });
+  const to = await page.locator(`[data-slot="${sa.slots[0].id}"]`).boundingBox();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 6 });
   await page.mouse.up();
   await page.waitForTimeout(150);

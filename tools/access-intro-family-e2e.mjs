@@ -56,7 +56,9 @@ async function open(lang, width, path, { denyMic = false } = {}) {
     if (!/web-vitals/.test(e.message)) errors.push(`${path}: ${e.message}`);
   });
   page.on("console", (m) => {
-    if (m.type() === "error" && !/web-vitals/.test(m.text())) errors.push(`${path}: ${m.text()}`);
+    // /api/* are Pages Functions, absent from this static server; a failed request there is the harness.
+    if (m.type() === "error" && !/web-vitals/.test(m.text()) && !/\/api\//.test(m.location()?.url || ""))
+      errors.push(`${path}: ${m.text()}`);
   });
   await page.goto(`${base}${LAB}${path}`, { waitUntil: "load" });
   await page.waitForSelector("#app h1", { timeout: 15000 });
@@ -87,7 +89,7 @@ try {
       if (!/web-vitals/.test(e.message)) errors.push(`/practice-together: ${e.message}`);
     });
     page.on("console", (m) => {
-      if (m.type() === "error" && !/web-vitals/.test(m.text()))
+      if (m.type() === "error" && !/web-vitals/.test(m.text()) && !/\/api\//.test(m.location()?.url || ""))
         errors.push(`/practice-together: ${m.text()}`);
     });
     await page.goto(`${base}${LAB}/practice-together?grades=6-8`, { waitUntil: "load" });

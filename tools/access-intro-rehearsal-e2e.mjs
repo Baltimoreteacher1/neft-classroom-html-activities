@@ -66,7 +66,14 @@ const open = async (ctx, path) => {
   await settled(page);
   return page;
 };
-const settled = (page) => page.waitForSelector("#app > :not(.boot):not(.route-loading), main h1");
+// :visible because the first child of #app can be hidden by design (activity pages hide their crumbs since the
+// 12-10 declutter), and waitForSelector waits on the first match.
+// index.html carries the home h1 for first paint, so also wait for the app to name its view (pages outside the lab,
+// such as the family tour, have none: that wait gives up after a few seconds).
+const settled = async (page) => {
+  await page.waitForSelector("#app > :not(.boot):not(.route-loading):visible, main h1");
+  await page.waitForFunction(() => document.body.dataset.labView, null, { timeout: 5000 }).catch(() => {});
+};
 const viewOf = (page) =>
   page.evaluate(
     () =>
@@ -200,12 +207,24 @@ let clicks = 0;
 page = await open(ctx, `${LAB}/`);
 // 2026-11-17 audience navigation: the Teacher door opens the Teacher Hub (never a tour), and the Teacher start
 // page is one click away in More; its domain cards open the tour. Home -> More -> start page -> "Try it in the
-// tour" (Reading) is three clicks.
-const cardVisible = await page.locator(".lpa-door.is-teacher").isVisible();
+// tour" (Reading) was three clicks; since the 12-10 More declutter it is four (More, all sections, start, tour).
+// The doors render after the shell settles; wait for the door, then check it is on the first screen.
+await page.locator(".lpa-door.is-teacher").waitFor({ timeout: 10000 }).catch(() => {});
+const cardVisible = await page
+  .locator(".lpa-door.is-teacher")
+  .evaluate((e) => e.getBoundingClientRect().top < innerHeight)
+  .catch(() => false);
 ok(cardVisible, "first screen shows the Teacher door without scrolling");
 await page.locator(".lab-utilities > summary").click();
 clicks++;
-await page.locator('.lab-utilities [data-menu-link="teacher-start"]').click();
+// The 12-10 declutter shows four groups in More and folds the rest under "all sections" (details.menu-more-all),
+// where the teacher start page now lives: one more click than before.
+await page.locator(".lab-utilities details.menu-more-all > summary").click();
+clicks++;
+await page.locator('.lab-utilities a[href^="/access-practice-lab/start?"]').first().click();
+clicks++;
+// d42507fe75 folds the start page's domain cards ("Your grades at a glance"); open that fold first.
+await page.locator('.ov-domains .fold-toggle[aria-expanded="false"]').click().catch(() => {});
 clicks++;
 await page.locator('a[href*="part=2&skill=reading"]').first().click();
 clicks++;
@@ -213,7 +232,8 @@ await page.waitForSelector("iframe.t2-iframe");
 const frameSrc = await page.locator("iframe.t2-iframe").getAttribute("src");
 const secs = (Date.now() - t0) / 1000;
 ok(
-  /\/Reading\//.test(frameSrc || "") && clicks <= 3,
+  // Three clicks before the 12-10 simplifications; the More fold and the start-page fold add one each (reported).
+  /\/Reading\//.test(frameSrc || "") && clicks <= 5,
   `home to a real activity, running in the tour, in ${clicks} clicks (${secs.toFixed(1)}s of automation)`,
 );
 await page.close();

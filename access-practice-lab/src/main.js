@@ -7,6 +7,7 @@
 // New: /tests, /road[/<week>], /family, /passport, /play?ids=…, /tools, and
 // ?grades=3-5|6-8 on any URL.
 import { brandName, brandTitle, onLanguagePage } from "./brand.js";
+import { readAudience } from "./audience.js";
 import { installCalmFocus } from "./keep-in-view.js";
 import { micDeniedMessage, notePlay, scripts, setComponentsI18n } from "./components.js";
 import { earlyCanOpen, earlyGateHTML } from "./early/gate.js";
@@ -736,7 +737,10 @@ function refinePlatformBar(route) {
   }
   // Prevent contradictory active state: Row 1 shows Students active while Row 2 highlights Teacher.
   const top = currentTop(route);
-  if (!roleManuallyPicked && top === "students" && registerFor(route?.view) === "student") {
+  // Only when no hub door was remembered: a visitor who came through the Teacher or Family door keeps that role on
+  // student pages (src/platform/role.js: switch choice, then door, then Student; tools/access-role-default-e2e.mjs).
+  const doorRole = ["teacher", "family"].includes(readAudience());
+  if (!roleManuallyPicked && !doorRole && top === "students" && registerFor(route?.view) === "student") {
     const teacherBtn = bar.querySelector('[data-tlp-role-btn="teacher"]');
     const studentBtn = bar.querySelector('[data-tlp-role-btn="student"]');
     if (teacherBtn?.getAttribute("aria-pressed") === "true" && studentBtn) {
