@@ -616,14 +616,15 @@ function recorder(box) {
   async function startRecording() {
     clear();
     if (!canRecord) {
-      stage.innerHTML = `<p>Recording is not available on this device. Say your answer out loud to a partner or to yourself, then open the sample answers.</p>`;
+      stage.innerHTML = `<div class="rec-note" role="status"><p class="rec-note-title">${escapeHtml(tr("rec.noRecorder", "This device cannot record."))}</p><p>${escapeHtml(tr("rec.noRecorderNext", "Say your answer out loud to a partner. Then open the sample answers and compare."))}</p></div>`;
       return;
     }
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      stage.innerHTML = `<p>The microphone is turned off for this site. You can still say your answer out loud, then compare it with the sample answers.</p>`;
+      stage.innerHTML = `<div class="rec-note" role="status"><p class="rec-note-title">${escapeHtml(tr("rec.micOff", "The microphone is off."))}</p><p>${escapeHtml(tr("rec.micOffNext", "Click the lock icon next to the web address and allow the microphone. Then try again. You can also say your answer out loud, then open the sample answers."))}</p><button type="button" class="btn small" data-retry>${ico("mic")}<span>${escapeHtml(tr("practice.tryAgain", "Try again"))}</span></button></div>`;
+      $("[data-retry]", stage).addEventListener("click", startThink);
       return;
     }
     const chunks = [];

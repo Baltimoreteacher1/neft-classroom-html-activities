@@ -8,7 +8,7 @@ import { DISCLAIMER } from "./layout.mjs";
 import { castOf, strategyFor } from "./listen-cast.mjs";
 import { renderScene } from "./scenes.mjs";
 import { splitSentences } from "./sentences.mjs";
-import { CLUSTERS, DOMAINS, ELD, esc, html, PL_LABEL, raw, words } from "./util.mjs";
+import { CLUSTERS, DOMAINS, ELD, esc, hashFile, html, PL_LABEL, raw, words } from "./util.mjs";
 import { buildWordLab, seededShuffle } from "./wordlab.mjs";
 import { setGlossary, wordEntries } from "./words.mjs";
 
@@ -27,6 +27,11 @@ const LAB_DOMAIN = {
   writing: "/wida-access/writing/",
 };
 export const setPath = (s) => `/practice/${s.cluster}/${s.domain}/${s.slug}/`;
+/** Speaking pages load their own sheet (hub, set cards and task layout), so site.css, which every page waits for, stays
+ *  small and a change to it cannot take the speaking styles with it. */
+export const speakingCss = () =>
+  `/lp/assets/speaking.css?v=${hashFile(new URL("../../../lp/assets/speaking.css", import.meta.url))}`;
+
 const cluster = (slug) => CLUSTERS.find((c) => c.slug === slug);
 const domain = (slug) => DOMAINS.find((d) => d.slug === slug);
 
@@ -41,12 +46,27 @@ const chips = (s) =>
 function setCard(s, level = 3, n = 0) {
   const h = `h${level}`;
   const d = domain(s.domain);
+  if (s.domain === "speaking") return speakingCard(s, h, level, n);
   return html`<article class="at-row ${DOMAIN_CLASS[s.domain]}" data-set-card="${s.id}">
   <span class="at-row-n" aria-hidden="true">${n ? String(n).padStart(2, "0") : emblem(d.slug)}</span>
   <div class="at-row-main">
   ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${setPath(s)}">${s.title}</a>${raw(`</${h}>`)}
   <p>${s.summary}</p>
   <div class="meta">${chips(s)}</div>
+  </div>
+  <span class="at-row-go" aria-hidden="true"><span data-i18n="practice.start">Start</span> →</span>
+</article>`;
+}
+
+/** A speaking set as a card a student can read: its picture-word number, a line to the student, the subject and the
+ *  time, and one Start. ELD and Key Language Use stay on the set page, in the teacher view. */
+function speakingCard(s, h, level, n) {
+  return html`<article class="at-row at-row--speak ${DOMAIN_CLASS[s.domain]}" data-set-card="${s.id}">
+  <span class="at-row-n" aria-hidden="true">${n ? String(n).padStart(2, "0") : emblem("speaking")}</span>
+  <div class="at-row-main">
+  ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${setPath(s)}">${s.title}</a>${raw(`</${h}>`)}
+  <p>${s.studentSummary}</p>
+  <div class="meta"><span class="chip teal">${s.contentArea}</span><span class="chip">${s.minutes} min</span></div>
   </div>
   <span class="at-row-go" aria-hidden="true"><span data-i18n="practice.start">Start</span> →</span>
 </article>`;
@@ -155,7 +175,7 @@ export const domainHero = (c, d) => ({
     { t: "practice", em: true, k: "at.word.practice" },
   ],
   lede: `${d.verb} Each set has easier and harder parts, so everyone can start.`,
-  scene: `scene-${d.slug}`,
+  ...(d.slug === "speaking" ? { variant: "strip" } : { scene: `scene-${d.slug}` }),
 });
 
 export function domainPage(data, c, d) {
@@ -285,7 +305,7 @@ ${lab.fill.length ? html`<p><strong>Fill the gap:</strong> ${fillKey}</p>` : ""}
   return html`${sheet}${key}`;
 }
 
-function modeBar(kind) {
+function modeBar() {
   return html`<div class="mode-bar no-print">
   <div class="seg" role="group" aria-label="View">
     <button type="button" data-mode="student" aria-pressed="true" data-i18n="practice.studentMode">Student view</button>
@@ -295,7 +315,7 @@ function modeBar(kind) {
     <button type="button" class="btn small secondary" data-print>${raw(icon("print"))}<span data-i18n="practice.print">Print</span></button>
     <button type="button" class="btn small secondary" data-project>${raw(icon("project"))}<span data-i18n="practice.project">Project this</span></button>
   </div>
-</div>${kind === "speaking" ? html`<p class="note no-print">${raw(icon("mic"))} <span data-i18n="practice.recordingPrivate">Your recording stays on this device. It is never uploaded.</span></p>` : ""}`;
+</div>`;
 }
 
 function printHeader(set) {
@@ -410,14 +430,19 @@ const levelMeter = (level) =>
   );
 
 function speakingSet(set) {
-  return html`<div class="q-col">${speakPlan()}<ol class="items tasks" data-content-en aria-label="Speaking tasks">${set.tasks.map(
+  return html`<div class="q-col"><ol class="items tasks" data-content-en aria-label="Speaking tasks">${set.tasks.map(
     (task, i) => html`<li class="q-card task" data-task="${task.id}" id="${task.id}">
-  <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span></p>
-  ${picture(task)}
-  <p class="q-stem">${task.prompt}</p>
-  ${speakSupport(task.support)}
-  <p class="sp-time"><span class="sp-time-chip">${raw(icon("clock"))}Think: ${task.thinkSeconds} seconds</span><span class="sp-time-chip">${raw(icon("mic"))}Speak: about ${task.responseSeconds} seconds</span></p>
-  <div class="recorder no-print" data-recorder data-think="${task.thinkSeconds}" data-respond="${task.responseSeconds}"></div>
+  <p class="muted sp-task-n"><span>Task ${i + 1} of ${set.tasks.length}</span><span class="sp-t-only"> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span></span></p>
+  <div class="sp-task">
+    <div class="sp-task-pic">${picture(task)}</div>
+    <div class="sp-task-body">
+      <p class="q-stem">${task.prompt}</p>
+      <div class="recorder no-print" data-recorder data-think="${task.thinkSeconds}" data-respond="${task.responseSeconds}"></div>
+      <p class="sp-time"><span class="sp-time-chip">${raw(icon("clock"))}Think: ${task.thinkSeconds} seconds</span><span class="sp-time-chip">${raw(icon("mic"))}Speak: about ${task.responseSeconds} seconds</span></p>
+      <p class="sp-privacy no-print">${raw(icon("mic"))}<span data-i18n="practice.recordingPrivate">Your recording stays on this device. It is never uploaded.</span></p>
+      ${speakSupport(task.support)}
+    </div>
+  </div>
   <details class="accordion"><summary><span data-i18n="practice.models">Hear sample answers</span></summary><div class="body">${connLegend}
   ${task.models.map((m) => html`<div class="model lvl-${m.level}"><p class="lvl"><span>Level ${m.level} sample</span>${levelMeter(m.level)}</p><p class="reading">${markConnectors(m.text)}</p><button type="button" class="btn small ghost no-print" data-say="${m.text}">${raw(icon("speaker"))}<span data-i18n="read.listen">Listen</span></button><p class="muted teacher-note">${m.note}</p></div>`)}
   </div></details>
@@ -461,10 +486,11 @@ export function setPage(set, data) {
   const siblings = data.practice.filter(
     (s) => s.cluster === set.cluster && s.domain === set.domain && s.id !== set.id,
   );
+  if (set.domain === "speaking") return speakingPage(set, data, body, siblings, labSheet);
   return html`<div class="wrap at-main ${DOMAIN_CLASS[set.domain]}">
 ${bandNav(set.cluster, set.domain)}
 ${printHeader(set)}
-${modeBar(set.domain)}
+${modeBar()}
 ${vocabPanel(set, data)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">
 ${body}
@@ -477,10 +503,47 @@ ${onPageDisclaimer()}
 </div>`;
 }
 
+/** A speaking page, in the order a student needs it: the activity first, then everything else. The page opens on the
+ *  task (picture, prompt, Start); the words with Spanish, how it works, the teacher view, the grade picker and more
+ *  practice follow. Reading order and focus order are the same as what a student sees. */
+function speakingPage(set, data, body, siblings, labSheet) {
+  const more = siblings.map((x) => setCard(x));
+  return html`<div class="wrap at-main ${DOMAIN_CLASS[set.domain]} sp-page">
+${printHeader(set)}
+<div class="practice sp-practice" id="practice-start" data-practice="speaking" data-set="${set.id}">
+${body}
+${labSheet}
+</div>
+<details class="sp-fold sp-words no-print" id="words"><summary><span data-i18n="speak.words">Word meanings, with Spanish</span></summary>${vocabPanel(set, data)}</details>
+<details class="sp-fold no-print"><summary><span data-i18n="speak.how">How this works</span></summary>${speakPlan()}</details>
+<section class="sp-teacher no-print" id="teacher-tools" aria-labelledby="sp-teacher-h">
+  <h2 class="h3" id="sp-teacher-h" data-i18n="speak.teachers">For teachers</h2>
+  ${modeBar()}
+  <p class="meta sp-t-only"><span class="chip" title="${ELD[set.eld]}">${set.eld}</span><span class="chip amber">${set.klu}</span><span class="muted">${set.summary}</span></p>
+</section>
+<section class="at-section wordlab no-print" id="word-lab" data-wordlab="${set.id}" aria-label="Word Lab" hidden></section>
+${bandNav(set.cluster, set.domain)}
+<section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${more}</div></section>
+${onPageDisclaimer()}
+</div>`;
+}
+
 /** The set page header: a strip in the color of its skill, compact so the passage and questions start high. */
 export function setHero(set) {
   const c = cluster(set.cluster);
   const d = domain(set.domain);
+  if (set.domain === "speaking")
+    return {
+      tone: d.slug,
+      emblem: d.slug,
+      variant: "strip",
+      noPrint: true,
+      eyebrow: `${c.label} · ${d.label}`,
+      title: [set.title],
+      size: "md",
+      lede: set.studentSummary,
+      extra: html`<span class="chip">${set.contentArea}</span><span class="chip">${set.minutes} min</span><a class="sp-teacher-link" href="#teacher-tools" data-i18n="speak.teachers">For teachers</a>`,
+    };
   return {
     tone: d.slug,
     emblem: d.slug,

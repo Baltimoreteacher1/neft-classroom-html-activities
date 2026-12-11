@@ -1,0 +1,506 @@
+/* The Language Page: speaking practice (hub, set cards, set pages). Loaded only on those pages, after site.css.
+   Tokens only (the room colors come from .d-speaking), so every display theme and dark mode recolor it; every control
+   keeps a 44px target. Drawn by tools/lp/site/practice.mjs and lp/assets/practice.js. */
+
+/* ---------- speaking tasks: plan, word chips, sentence starters, timing, level ladder ----------
+   Drawn by tools/lp/site/practice.mjs (speakPlan, speakSupport, levelMeter) and the recorder in lp/assets/practice.js.
+   Tokens only (the room colors come from .d-speaking), so every display theme and dark mode recolor them; every
+   control keeps a 44px target. */
+.speak-plan {
+  counter-reset: none;
+}
+@media (min-width: 52rem) {
+  .speak-plan {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .speak-plan li {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}
+.speak-plan .pass-n {
+  background: var(--room-ink, var(--primary));
+}
+.sp-kit {
+  margin: 0 0 var(--s2);
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--room-ink, var(--teal-ink));
+  border-radius: var(--radius-sm);
+  background: var(--room-soft, var(--teal-tint));
+}
+.sp-kit-label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--room-ink, var(--teal-ink));
+}
+.sp-kit-label svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-chip {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-chip svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--room-ink, var(--teal-ink));
+}
+.sp-chip:hover {
+  border-color: var(--room-ink, var(--teal-ink));
+}
+.sp-chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.sp-frames {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-frames li {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--fs-lg, 1.125rem);
+  line-height: 1.7;
+}
+.sp-blank {
+  display: inline-block;
+  min-width: 3.5em;
+  margin-inline: 0.15em;
+  border-bottom: 2px solid var(--room-ink, var(--teal-ink));
+  color: transparent;
+  line-height: 1.1;
+  vertical-align: baseline;
+}
+.sp-time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 var(--s2);
+}
+.sp-time-chip {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.sp-time-chip svg {
+  width: 1rem;
+  height: 1rem;
+}
+.rec-actions .btn {
+  min-height: 48px;
+}
+.rec-actions .btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.rec-start {
+  padding-inline: 1.5rem;
+}
+.task .btn svg + span,
+.rec-stage .btn svg + span {
+  margin-inline-start: 0.1rem;
+}
+.model .lvl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.lvl-meter {
+  display: inline-flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 1.1rem;
+}
+.lvl-meter i {
+  width: 6px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.lvl-meter i:nth-child(1) { height: 30%; }
+.lvl-meter i:nth-child(2) { height: 44%; }
+.lvl-meter i:nth-child(3) { height: 58%; }
+.lvl-meter i:nth-child(4) { height: 72%; }
+.lvl-meter i:nth-child(5) { height: 86%; }
+.lvl-meter i:nth-child(6) { height: 100%; }
+.lvl-meter i.on {
+  background: var(--room-ink, var(--teal-ink));
+}
+@media (forced-colors: active) {
+  .lvl-meter i {
+    background: GrayText;
+  }
+  .lvl-meter i.on {
+    background: CanvasText;
+  }
+  .sp-blank {
+    border-bottom-color: CanvasText;
+  }
+}
+@media print {
+  .sp-chip svg,
+  .sp-kit-label svg {
+    display: none;
+  }
+  .sp-chip {
+    min-height: 0;
+    padding: 0.1rem 0.5rem;
+  }
+  .sp-kit {
+    background: none;
+  }
+}
+@media (max-width: 40rem) {
+  .sp-kit {
+    padding: 0.6rem 0.65rem;
+  }
+  .sp-frames li {
+    padding: 0.4rem 0.6rem;
+    font-size: var(--fs-base, 1rem);
+    line-height: 1.55;
+  }
+}
+
+/* ---------- the page opens on the task: a slim header strip ---------- */
+.at-hero--strip .at-hero-scene {
+  display: none;
+}
+.at-hero--strip .at-hero-grid {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--s2) 0.9rem;
+}
+.at-hero--strip .at-hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--s4);
+  align-items: center;
+}
+.at-hero--strip .at-hero-copy > * {
+  grid-column: 1;
+}
+.at-hero--strip .at-hero-extra {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.at-hero--strip .at-eyebrow {
+  margin: 0 0 0.2rem;
+}
+.at-hero--strip .at-h1 {
+  margin: 0 0 0.2rem;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+  line-height: 1.15;
+}
+.at-hero--strip .at-lede {
+  margin: 0;
+  max-width: 44rem;
+  font-size: var(--fs-base, 1rem);
+}
+.sp-teacher-link {
+  color: var(--on-dark-muted, #fff);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sp-teacher-link:hover,
+.sp-teacher-link:focus-visible {
+  color: #fff;
+}
+@media (max-width: 47.99rem) {
+  .at-hero--strip .at-hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-hero--strip .at-hero-extra {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: flex-start;
+    margin-top: 0.4rem;
+  }
+  .at-hero--strip .at-lede {
+    display: none;
+  }
+  .at-hero--strip .sp-teacher-link {
+    display: none;
+  }
+}
+
+/* ---------- the task: picture beside the prompt, Start where the eye lands ---------- */
+.sp-page .stepper {
+  margin-bottom: 0.4rem;
+}
+.sp-page .lp-coach-bar {
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  padding: 0.2rem 0.7rem;
+}
+.sp-page .lp-coach-orb,
+.sp-page .lp-coach-orb svg,
+.sp-page .lp-coach-orb canvas {
+  width: 34px;
+  height: 34px;
+}
+.sp-page .lp-coach-msg {
+  font-size: var(--fs-sm);
+}
+.sp-task-n {
+  margin: 0 0 0.4rem;
+}
+.sp-task {
+  display: grid;
+  gap: var(--s2);
+}
+@media (min-width: 56rem) {
+  .sp-task {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s4);
+    align-items: start;
+  }
+}
+.sp-task-pic .scene {
+  margin: 0;
+}
+.sp-task-pic .scene-svg {
+  max-inline-size: 100%;
+}
+.sp-task-pic .scene--picture.is-crop .sc-pic {
+  max-block-size: 21rem;
+}
+@media (max-width: 55.99rem) {
+  .sp-task-pic .scene-svg {
+    max-block-size: 10.5rem;
+  }
+  .sp-task-pic .scene--picture.is-crop .sc-pic {
+    max-block-size: 10.5rem;
+  }
+}
+.sp-task-body .q-stem {
+  margin-block: 0 var(--s1);
+}
+.sp-task-body .sp-time {
+  margin: 0 0 var(--s1);
+}
+.sp-task-body .recorder {
+  margin: 0;
+}
+.sp-privacy {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.5rem 0 var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.sp-privacy svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.rec-note {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: var(--s2);
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--teal-ink);
+  border-radius: var(--radius-sm);
+  background: var(--teal-tint);
+}
+.rec-note p {
+  margin: 0;
+}
+.rec-note-title {
+  font-weight: 700;
+}
+
+/* ---------- everything else sits below the activity ---------- */
+.sp-fold {
+  margin: var(--s2) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sp-fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sp-fold > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.sp-fold[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+.sp-fold .lp-vocab {
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.sp-words .lp-vocab-title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sp-fold .speak-plan {
+  margin: var(--s2);
+}
+.sp-teacher {
+  margin: var(--s3) 0;
+  padding-block-start: var(--s2);
+  border-top: 1px solid var(--line);
+}
+.sp-teacher h2 {
+  margin: 0 0 var(--s1);
+  color: var(--muted);
+}
+.sp-teacher .mode-bar {
+  margin: 0;
+}
+.sp-teacher .meta {
+  align-items: center;
+  margin-top: var(--s1);
+}
+
+/* ---------- the hub: a card a student can read, one Start ---------- */
+.at-row--speak .at-row-main p {
+  max-inline-size: 40rem;
+  font-size: var(--fs-lg, 1.125rem);
+  line-height: 1.5;
+}
+.at-row--speak .at-row-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+@media (forced-colors: active) {
+  .at-row--speak .at-row-go {
+    border: 2px solid ButtonText;
+  }
+}
+
+/* ---------- tighter: the first screen is the task ---------- */
+.at-hero--strip .at-eyebrow .at-emblem {
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: 0.5rem;
+}
+.at-hero--strip .atlas-edge {
+  block-size: 0.9rem;
+}
+.sp-page .lp-coach-slot,
+.sp-page .stepper .progress {
+  display: none;
+}
+.sp-page .lp-step-meta {
+  margin-bottom: 0;
+}
+.sp-page .q-card {
+  padding-block-start: var(--s2);
+}
+.sp-task-n {
+  margin: 0 0 0.25rem;
+}
+.sp-task-body .sp-time {
+  margin: var(--s1) 0 0;
+}
+.sp-privacy {
+  margin: 0.4rem 0 var(--s2);
+}
+@media (max-width: 40rem) {
+  .sp-time-chip {
+    padding: 0.15rem 0.55rem;
+    font-size: var(--fs-xs);
+  }
+  .sp-task-pic .scene-svg,
+  .sp-task-pic .scene--picture.is-crop .sc-pic {
+    max-block-size: 11rem;
+  }
+}
+
+/* Teacher-only detail (ELD, Key Language Use, levels): shown in Teacher view, hidden in Student view. */
+:root.student-mode .sp-t-only {
+  display: none;
+}
+
+/* "Task 1 of 3" repeats the "1 / 3" step count above it: kept for screen readers, hidden to the eye. */
+.sp-task-n > span:first-child {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sp-task-n {
+  margin: 0;
+}
+:root.student-mode .sp-task-n {
+  display: contents;
+}
+@media (max-width: 47.99rem) {
+  .at-hero--strip .at-eyebrow {
+    display: none;
+  }
+}
+
+/* Self-check boxes: a 24px box inside a 44px row. */
+.sp-page .check {
+  min-height: 44px;
+  align-items: center;
+}
+.sp-page .check input {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}

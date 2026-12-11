@@ -33,6 +33,7 @@ domain (3 clusters) cover all 5 ELD Standards with ELD-MA, ELD-SC and ELD-SS eac
 | `slug` | string | kebab-case, unique within the file, 2-5 words, e.g. `city-garden-data` |
 | `title` | string | student-facing, 2-7 words, sentence case |
 | `summary` | string | one sentence for teachers: what students do and the language focus |
+| `studentSummary` | string | speaking sets only: one or two short sentences to the student ("Look at…", "Tell…"), at most 170 characters; shown on the set card and the page header instead of `summary` |
 | `eld` | ELD | the set's main ELD Standard |
 | `klu` | KLU | the set's main Key Language Use |
 | `contentArea` | string | `"Math"`, `"Science"`, `"Social Studies"`, `"Language Arts"` or `"School life"` |

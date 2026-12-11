@@ -58,6 +58,7 @@ import {
   setPage,
   setPath,
   setsIndex,
+  speakingCss,
 } from "./practice.mjs";
 import { completeSearchIndex } from "./search-index.mjs";
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
@@ -305,6 +306,7 @@ export function renderAll(data, assets) {
         ],
         hero: domainHero(c, d),
         body: domainPage(data, c, d),
+        styles: d.slug === "speaking" ? [speakingCss()] : [],
       });
       searchIndex.push({
         k: "practice",
@@ -334,7 +336,7 @@ export function renderAll(data, assets) {
       hero: setHero(s),
       body: setPage(s, data),
       scripts: ["/lp/assets/practice.js", "/lp/assets/wordlab.js"],
-      styles: ["/lp/assets/wordlab.css"],
+      styles: ["/lp/assets/wordlab.css", ...(s.domain === "speaking" ? [speakingCss()] : [])],
       data: {
         "set-data": setClientData(s),
         "wordlab-data": buildWordLab(s, data.pictures),

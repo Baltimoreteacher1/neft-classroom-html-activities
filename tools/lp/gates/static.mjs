@@ -274,6 +274,13 @@ export function validateSet(set, errs) {
   const id = set.id || "(no id)";
   for (const f of ["id", "slug", "title", "summary", "eld", "klu", "contentArea", "minutes"])
     if (set[f] == null || set[f] === "") errs.push(`${id}: missing ${f}`);
+  if (set.domain === "speaking") {
+    const t = set.studentSummary;
+    if (!t || t.length > 170 || /^Students\b/.test(t))
+      errs.push(
+        `${id}: speaking sets need studentSummary, in the student's voice, at most 170 characters`,
+      );
+  }
   if (!new RegExp(`^${set.cluster}-${set.domain}-[1-3]$`).test(set.id))
     errs.push(`${id}: id must be <cluster>-<domain>-<1..3>`);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+){1,5}$/.test(set.slug || ""))
