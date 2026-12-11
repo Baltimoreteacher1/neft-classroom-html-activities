@@ -549,6 +549,7 @@ function init() {
 
   /* ---------- speaking ---------- */
   for (const box of $$("[data-recorder]", app)) recorder(box);
+  for (const pic of $$(".sp-task-pic", app)) enlarge(pic);
 
   /* ---------- writing ---------- */
   for (const task of $$(".task[data-min]", app)) writing(task);
@@ -568,6 +569,52 @@ function init() {
     toast(`${tr("practice.resumed", "Picked up where you left off")}: ${saved + 1} / ${steps.length}`);
   }
   render();
+}
+
+/* ---------- enlarge a task picture: a corner button that appears only when the picture is drawn small ---------- */
+function enlarge(pic) {
+  const art = $("svg.scene-svg, img.sc-pic", pic);
+  if (!art || typeof HTMLDialogElement !== "function") return;
+  const label = tr("speak.enlarge", "Enlarge picture");
+  const hint = tr("speak.panHint", "Swipe to see all of the picture.");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "sp-zoom no-print";
+  btn.hidden = true;
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+  btn.innerHTML = ico("search");
+  pic.append(btn);
+  const natural = () => art.viewBox?.baseVal?.width || Number(art.getAttribute("width")) || 0;
+  const sync = () => {
+    const w = art.getBoundingClientRect().width;
+    btn.hidden = !(w > 0 && natural() > 0 && w < natural() * 0.85);
+    art.classList.toggle("is-zoomable", !btn.hidden);
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(sync).observe(art);
+  sync();
+  function open() {
+    const dlg = document.createElement("dialog");
+    dlg.className = "sp-zoom-dialog";
+    dlg.setAttribute("aria-label", art.getAttribute("aria-label") || art.getAttribute("alt") || label);
+    dlg.innerHTML = `<button type="button" class="btn small sp-zoom-close" data-close>${escapeHtml(tr("speak.closeZoom", "Close"))}</button><div class="sp-zoom-body" tabindex="0" role="group" aria-label="${escapeHtml(hint)}"></div><p class="muted sp-zoom-hint" hidden>${escapeHtml(hint)}</p>`;
+    const body = $(".sp-zoom-body", dlg);
+    body.append(art.cloneNode(true));
+    document.body.append(dlg);
+    dlg.addEventListener("close", () => {
+      dlg.remove();
+      btn.focus();
+    });
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg || e.target.closest("[data-close]")) dlg.close();
+    });
+    dlg.showModal();
+    $(".sp-zoom-hint", dlg).hidden = body.scrollWidth <= body.clientWidth + 1;
+  }
+  btn.addEventListener("click", open);
+  art.addEventListener("click", () => {
+    if (!btn.hidden) open();
+  });
 }
 
 /* ---------- speaking recorder: think time -> record -> play back. Audio never leaves the page. ---------- */

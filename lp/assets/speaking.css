@@ -504,3 +504,87 @@
   inline-size: 1.5rem;
   block-size: 1.5rem;
 }
+/* ---------- tap to enlarge a small picture ---------- */
+.sp-task-pic {
+  position: relative;
+}
+.sp-zoom {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-start: 0.35rem;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(23, 50, 77, 0.2);
+  cursor: pointer;
+}
+.sp-zoom[hidden] {
+  display: none;
+}
+.sp-zoom svg {
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+}
+.sp-zoom:focus-visible,
+.sp-zoom-close:focus-visible,
+.sp-zoom-body:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.is-zoomable {
+  cursor: zoom-in;
+}
+.sp-zoom-dialog {
+  inline-size: min(96vw, 60rem);
+  max-block-size: 92vh;
+  padding: 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.sp-zoom-dialog::backdrop {
+  background: rgba(10, 20, 35, 0.65);
+}
+.sp-zoom-close {
+  display: block;
+  min-block-size: 44px;
+  margin: 0 0 0.5rem auto;
+}
+.sp-zoom-body {
+  max-block-size: calc(92vh - 6rem);
+  overflow: auto;
+}
+.sp-zoom-body svg {
+  display: block;
+  inline-size: max(100%, 40rem);
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  cursor: default;
+}
+.sp-zoom-body img {
+  display: block;
+  inline-size: min(100%, 26rem);
+  max-inline-size: 100%;
+  max-block-size: none;
+  block-size: auto;
+  margin-inline: auto;
+  cursor: default;
+}
+.sp-zoom-hint {
+  margin: 0.4rem 0 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+@media print {
+  .sp-zoom {
+    display: none;
+  }
+}
