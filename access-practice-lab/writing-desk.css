@@ -323,3 +323,63 @@
 .wd-source blockquote{white-space:pre-line}.wd-connections{padding:2rem;background:#fff;border:1px solid #c9d2d6}.wd-connections a{min-height:44px}.wd-connections ul{padding-left:1.25rem}.wd-connections li{margin:1rem 0}
 
 .wd-connection-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 1.5rem;padding:0!important;list-style:none}.wd-connection-list li{border-top:2px solid #c9d2d6;padding-top:1rem;min-width:0}.wd-connection-list h4{font-size:1.1rem;margin:.25rem 0}.wd-connection-list .wd-actions{align-items:stretch}.wd-connection-list .btn{flex:1 1 13rem}@media(max-width:720px){.wd-connection-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Premium pass (2026-12-11): shorter header, numbered steps, print tools last. CSS only. */
+.writing-desk {
+  display: flex;
+  flex-direction: column;
+  counter-reset: wd;
+}
+.writing-desk > .dl-page {
+  order: 99;
+  margin: 1rem 0 0;
+}
+.writing-desk .wd-header {
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.writing-desk .wd-header h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  margin: 0.25rem 0 0.5rem;
+}
+.writing-desk .wd-header p {
+  margin: 0 0 0.5rem;
+}
+.writing-desk .wd-privacy {
+  margin: 0.75rem 0 0;
+  padding-top: 0.6rem;
+  font-size: 0.9375rem;
+  color: #dbe6ef;
+}
+.writing-desk .wd-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  counter-increment: wd;
+}
+.writing-desk .wd-step::before {
+  content: counter(wd);
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--wd-navy);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.writing-desk textarea {
+  border: 2px solid #8aa0b3;
+  border-radius: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  font: inherit;
+  line-height: 1.6;
+}
+.writing-desk textarea:focus {
+  border-color: var(--wd-teal);
+  outline: 3px solid #bfe3e0;
+  outline-offset: 1px;
+}
+.writing-desk .wd-draft textarea {
+  min-height: 14rem;
+}

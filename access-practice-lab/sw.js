@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "73d9fd77a782";
+const BUILD_HASH = "056cb88be9a9";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=41e98",
   "/access-practice-lab/home.css?v=4414b",
