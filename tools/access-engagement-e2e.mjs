@@ -185,9 +185,17 @@ try {
   // Family quest, read-aloud, local encouragement and no unsolicited notification permission.
   await go("/family?grades=6-8");
   await page.screenshot({ path: join(shots, "family-home-phone.png"), fullPage: true });
+  // The family hub folds its talk-at-home pieces (d42507fe75): the quest is one closed summary line until opened.
+  const questFold = page.locator('[data-fam-fold="quest"]');
   check(
-    await page.getByRole("heading", { name: "Find the clue together" }).isVisible(),
-    "Family Corner presents an optional role-based weekly quest",
+    (await questFold.locator("> summary").innerText()).includes("Find the clue together") &&
+      !(await questFold.evaluate((d) => d.open)),
+    "Family Corner presents an optional role-based weekly quest, folded until a family opens it",
+  );
+  await questFold.locator("> summary").click();
+  check(
+    await page.locator("[data-independent-quest]").isVisible(),
+    "opening the quest shows its adult and child roles and the finish buttons",
   );
   check(
     (await page.locator("[data-say]").count()) >= 2,
@@ -197,7 +205,7 @@ try {
     !(await page.locator("[data-reminder-enable]").isVisible()),
     "reminders stay in collapsed settings and no permission is requested on entry",
   );
-  await page.locator("[data-family-settings] summary").click();
+  await page.locator('[data-fam-fold="settings"] > summary').click();
   check(
     await page.locator("[data-reminder-enable]").isVisible(),
     "families can find the optional reminder controls",
@@ -208,17 +216,17 @@ try {
     ),
     "reminder explanation states when notification permission is requested",
   );
-  await page.locator("[data-family-settings] summary").click();
+  await page.locator('[data-fam-fold="settings"] > summary').click();
   await page.locator("[data-independent-quest]").click();
   await page.waitForSelector(".goal-done");
   check(
     (await page.locator(".goal-done").innerText()).includes("Quest complete"),
     "independent practice earns the same optional quest credit",
   );
-  await page.locator("[data-family-settings] summary").click();
+  await page.locator('[data-fam-fold="settings"] > summary').click();
   await page.locator("[data-family-encouragement]").selectOption("strategy");
   check(
-    await page.locator("[data-family-settings]").evaluate((el) => el.open),
+    await page.locator('[data-fam-fold="settings"]').evaluate((el) => el.open),
     "family settings remain open after saving encouragement",
   );
   await go("/?grades=6-8");
@@ -273,7 +281,9 @@ try {
   await page.locator("#hub-es").click();
   await page.waitForFunction(() => document.documentElement.lang === "es");
   check(
-    (await page.locator("#famQuestTitle").innerText()).includes("Encuentren la pista"),
+    (await page.locator('[data-fam-fold="quest"] > summary').innerText()).includes(
+      "Encuentren la pista",
+    ),
     "the family quest is available in Spanish",
   );
   check(
