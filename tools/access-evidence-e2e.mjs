@@ -147,7 +147,7 @@ ok(
   (await page.locator('[data-sure="1"]').getAttribute("aria-pressed")) === "true",
   "choosing a confidence chip marks it pressed",
 );
-await page.locator(".choice", { hasText: "Students can save water" }).click();
+await page.locator(".choice", { hasText: "simple ways students can use less water" }).click();
 await page.click("[data-check]");
 await page.waitForSelector(".sure-note.is-lucky");
 ok(
@@ -179,7 +179,7 @@ await overflowAt375("reading activity with confidence and retell");
 await page.evaluate(() => localStorage.clear());
 await go(`${BASE}/Reading/A/read-main-idea?grades=6-8&mode=independent`);
 await page.locator('[data-sure="3"]').click();
-await page.locator(".choice", { hasText: "Students have backpacks" }).click();
+await page.locator(".choice", { hasText: "tell a teacher when they see a leak" }).click();
 await page.click("[data-check]");
 await page.waitForSelector(".sure-note.is-sure-wrong");
 ok(
@@ -188,7 +188,7 @@ ok(
 );
 ok((await page.locator(".retell").count()) === 0, "no retell after a wrong answer");
 await page
-  .locator(".choice", { hasText: "Students can save water" })
+  .locator(".choice", { hasText: "simple ways students can use less water" })
   .click()
   .catch(() => {});
 
