@@ -424,3 +424,113 @@ body[data-lab-student][data-lab-view="activity"] .act-nav .btn {
   body[data-lab-student] .activity .act-step .bar { width: 4rem; }
   body[data-lab-student] .activity :is(.stimulus, .response-workspace) { padding: 0.9rem 1rem 1rem; }
 }
+
+/* ── K–3 audio-first player, same look as the 3–8 activities (2026-12-10) ───────────────────────────────
+   Header band on the domain ink colour, big picture choices across the row, readable buttons in every state.
+   The adult note ("Practice only…") is for grown-ups; it stays on teacher and family devices. */
+body[data-lab-student] .early-player {
+  --stu-ink: var(--room-ink, var(--ink));
+  --stu-fill: var(--room, var(--brand));
+  --stu-soft: var(--room-soft, var(--surface-2));
+}
+body[data-lab-student] .early-player .early-honest {
+  display: none;
+}
+body[data-lab-student] .early-player > .early-head {
+  position: relative;
+  overflow: hidden;
+  padding: 0 1.25rem 1rem;
+  border: 2px solid color-mix(in srgb, var(--stu-ink) 30%, var(--line));
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgb(15 30 50 / 0.08);
+}
+body[data-lab-student] .early-player > .early-head::before,
+body[data-lab-student] .early-player > .early-head::after {
+  display: none;
+}
+body[data-lab-student] .early-player .early-context {
+  box-sizing: border-box;
+  align-self: stretch;
+  justify-self: stretch;
+  width: calc(100% + 2.5rem);
+  max-width: none;
+  margin: 0 -1.25rem 0.8rem;
+  padding: 0.7rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--stu-ink);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+body[data-lab-student] .early-player .early-context .ico {
+  color: #fff;
+}
+body[data-lab-student] .early-player .early-head h1 {
+  margin: 0 0 0.6rem;
+  color: var(--ink);
+}
+body[data-lab-student] .early-player .early-switch .btn {
+  min-height: 2.75rem;
+  border-radius: 999px;
+}
+body[data-lab-student] .early-player .early-guide .btn-primary,
+body[data-lab-student] .early-player .early-actions .btn-primary {
+  border: 0;
+  background: var(--stu-ink);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--stu-ink) 70%, #000);
+  color: #fff;
+  font-weight: 800;
+}
+/* Not ready yet: a light button with dark text, never pale-on-pale. */
+body[data-lab-student] .early-player .early-actions .btn-primary:is(:disabled, [aria-disabled="true"]) {
+  background: #e8ebf0;
+  box-shadow: none;
+  color: #3b4656;
+  opacity: 1;
+}
+body[data-lab-student] .early-player .early-prompt {
+  margin-block: 1.25rem 0.5rem;
+  color: var(--ink);
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+  font-weight: 800;
+}
+body[data-lab-student] .early-player .early-choices:not(.has-scenes) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+body[data-lab-student] .early-player .early-pick {
+  min-height: 11rem;
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgb(15 30 50 / 0.07);
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+body[data-lab-student] .early-player .early-pick:hover {
+  border-color: var(--stu-ink);
+  transform: translateY(-2px);
+}
+body[data-lab-student] .early-player .early-pick[aria-pressed="true"] {
+  border-color: var(--stu-ink);
+  background: var(--stu-soft);
+  box-shadow: 0 0 0 3px var(--stu-ink) inset;
+}
+body[data-lab-student] .early-player .early-emoji {
+  font-size: 4.5rem;
+}
+body[data-lab-student] .early-player .early-choice-text {
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+body[data-lab-student] .early-player .early-hear {
+  border-color: var(--stu-ink);
+  color: var(--stu-ink);
+}
+body[data-lab-student] .early-player :is(.early-talk, .early-scene) {
+  border-radius: 1.25rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-lab-student] .early-player .early-pick { transition: none; }
+  body[data-lab-student] .early-player .early-pick:hover { transform: none; }
+}

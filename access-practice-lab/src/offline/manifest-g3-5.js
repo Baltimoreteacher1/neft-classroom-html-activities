@@ -236,7 +236,7 @@ export default {
   ["src/writing-support/word-art.js?v=7920b5",2756,"7920b5037acfe79e2925164336cc2555"],
   ["family.css",56615,"1d4a9ceb774685cc42db3016a188bfd9"],
   ["offline.css",1276,"6638bb42f9d1a5f0c4da4bb469ca8c21"],
-  ["student-chrome.css",12937,"a1653ba21d6a642a1b9c68f203fdfe15"],
+  ["student-chrome.css",16651,"9ac551fc88a207488e9020a0106e03f3"],
   ["units.css",37567,"2a99f161d5a5a36ddc7f484757c3e974"],
   ["writing-support.css",8781,"94078e122f7d69ed0b07d8c3f0df2078"]
 ],
