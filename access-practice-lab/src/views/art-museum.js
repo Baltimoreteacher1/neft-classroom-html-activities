@@ -26,6 +26,7 @@ import { closeTour, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, p
 import { drawingThumbHTML } from "./art-museum-draw.js";
 import { zoomButtonHTML } from "./art-museum-zoom.js";
 import { domainStripHTML, markDomain } from "./art-museum-kit.js";
+import { meterHTML, mountDomains, passportHTML, pathHTML, refreshPathFor, warmupHTML } from "./art-museum-domains.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage } from "../util.js";
@@ -58,6 +59,8 @@ let games = null;
 let holo = null;
 // Meet the Artists (real artworks), loaded only on its route.
 let masters = null;
+// Stops read-along speech when the room view leaves.
+let domainsCleanup = null;
 const helpers = { load: (band) => load(band), save: (band, p) => save(band, p) };
 
 const load = (band) => cleanProgress(band, safeJson(storage.get(STORE_PREFIX + band), {}));
@@ -160,6 +163,7 @@ function lobbyHTML(I, band, progress) {
       <figure class="am-hero-art">${raw(artSVG(c.rooms[0].artworks[0].id))}</figure>
     </section>
     ${hudHTML(I, band, progress, labHref)}
+    ${passportHTML(I, band, progress, href)}
     ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
     ${artistsDoorHTML(I, band)}
@@ -312,17 +316,20 @@ function taskHTML(I, band, room, task, index, progress) {
     <h2 id="amTaskTitle" tabindex="-1" lang="en">${task.question.en}</h2>
     ${I.mode !== "en" && !s.bridge ? html`<p class="am-gloss">${es(task.question.es)}</p>` : ""}
     ${s.readAloud ? html`<button type="button" class="btn" data-say="${task.question.en}">${I.T("Hear the question", "Escuchar la pregunta")}</button>` : ""}
+    ${pathHTML(I, progress, task)}
+    ${warmupHTML(I, band, task, progress)}
+    <p class="am-warm-then">${I.T("Now answer the question. Steps 3 and 4: say it, then write it.", "Ahora responde la pregunta. Pasos 3 y 4: dilo y luego escríbelo.")}</p>
     <div class="am-support am-tier-${progress.tier}">${supportsHTML(I, s, task)}${foundChipsHTML(I, band, room, progress.lab.found, task.id)}</div>
     <div class="am-respond">
       <section class="am-say" aria-labelledby="amSay">
-        <h3 id="amSay">${I.T("Say it", "Dilo")}</h3>
+        <h3 id="amSay"><span class="am-step-n" aria-hidden="true">3</span> ${I.T("Say it", "Dilo")}</h3>
         <p class="am-fine">
           ${I.T("Record your answer. A recording counts as a finished task.", "Graba tu respuesta. Una grabación cuenta como tarea terminada.")}
         </p>
         ${recorderHTML(key, { i18n: I, recording: isRecording(key) })}${entry?.spoke ? html`<p class="am-done-note">✓ ${I.T("Spoken answer counted.", "Respuesta hablada contada.")}</p>` : ""}
       </section>
       <section class="am-write" aria-labelledby="amWrite">
-        <h3 id="amWrite">${I.T("Write it", "Escríbelo")}</h3>
+        <h3 id="amWrite"><span class="am-step-n" aria-hidden="true">4</span> ${I.T("Write it", "Escríbelo")}</h3>
         <label for="amText-${task.id}"
           >${I.T(`Your answer in English (aim for about ${d.targetWords} words)`, `Tu respuesta en inglés (intenta unas ${d.targetWords} palabras)`)}</label
         >
@@ -335,6 +342,7 @@ function taskHTML(I, band, room, task, index, progress) {
           spellcheck="true"
         >
 ${entry?.text || ""}</textarea>
+        ${meterHTML(I, band, task, progress.tier, entry?.text || "")}
         ${glowStripHTML(I, room)}
         <button type="button" class="btn btn-primary" data-am-check="${task.id}">
           ${I.T("Check my writing", "Revisar mi escritura")}
@@ -461,7 +469,10 @@ export function mount(root, ctx) {
   const band = bandOf(ctx);
   mountLab(host, ctx, band, helpers);
   const studioRoom = ctx.route.id ? roomOf(band, ctx.route.id) : null;
-  if (studioRoom && host.classList.contains("am-room")) mountStudio(host, ctx, band, studioRoom, helpers);
+  if (studioRoom && host.classList.contains("am-room")) {
+    mountStudio(host, ctx, band, studioRoom, helpers);
+    domainsCleanup = mountDomains(host, ctx, band, studioRoom, helpers, i18nFor(ctx));
+  }
   games?.mountGame(host, ctx, band, helpers);
   if (ctx.route.id === "holo") holo?.mountHolo(host, ctx, band, helpers);
   if (ctx.route.id === "artists") masters?.mountMasters(host, ctx, i18nFor(ctx), band, load(band));
@@ -550,10 +561,15 @@ export function onRecorded(key, ctx) {
     band,
     markTask(progress, key.slice("art-museum:".length), { spoke: true, tier: progress.tier }),
   );
-  if (ctx.route.id) markDomain(helpers, band, ctx.route.id, "speak");
+  if (ctx.route.id) {
+    markDomain(helpers, band, ctx.route.id, "speak", i18nFor(ctx));
+    refreshPathFor(band, ctx.route.id, key.slice("art-museum:".length), helpers, i18nFor(ctx));
+  }
 }
 
 export function unmount() {
+  domainsCleanup?.();
+  domainsCleanup = null;
   closeTour();
   games?.unmountGame?.();
   games = null;
