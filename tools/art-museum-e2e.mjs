@@ -675,7 +675,7 @@ try {
     }
     if (c.id === "journal") {
       await go(`/journal?grades=${c.band}`);
-      check((await n(".am-badges li")) === 13, `${label}: thirteen badges listed`);
+      check((await n(".am-badges li")) === 15, `${label}: fifteen badges listed`);
       check(
         (await n("[data-am-export]")) === 1 && (await n("[data-am-print]")) === 1,
         `${label}: export and print offered`,

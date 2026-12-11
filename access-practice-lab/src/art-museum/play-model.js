@@ -155,6 +155,8 @@ export function xpOf(band, progress) {
   xp += badgesFor(band, progress).filter((b) => b.earned).length * 10;
   xp += lab.questDone.length * 20;
   xp += holoCards(lab.holo) * HOLO_XP;
+  // Listen and Read warm-ups on a task: 5 XP each.
+  xp += Object.values(lab.warm || {}).reduce((n, list) => n + list.length * 5, 0);
   return xp;
 }
 export function levelOf(xp) {

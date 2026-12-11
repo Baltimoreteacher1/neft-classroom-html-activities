@@ -71,7 +71,14 @@ export const BADGE_DEFS = Object.freeze([
   B("talker", "Gallery talker", "Conversador", ["Finish a chat with the curator.", "Termina una conversación con la curadora."]),
   B("streak", "Three days in a row", "Tres días seguidos", ["Visit the museum on three days in a row.", "Visita el museo tres días seguidos."]),
   B("climber", "Less help, same goal", "Menos ayuda, misma meta", ["Finish a task at a lower support tier than before.", "Termina una tarea con un nivel de apoyo más bajo."]),
+  B("four-ways", "All four", "Los cuatro", ["Listen, read, speak and write on one task.", "Escucha, lee, habla y escribe en una tarea."]),
+  B("four-gallery", "Four-domain gallery", "Galería de cuatro dominios", ["Use all four on every task in one gallery.", "Usa los cuatro en todas las tareas de una galería."]),
 ]);
+const fourOn = (progress, id) => {
+  const warm = progress.lab.warm?.[id] || [];
+  const t = progress.tasks[id];
+  return warm.includes("listen") && warm.includes("read") && Boolean(t?.spoke) && Boolean(t?.wrote);
+};
 /** Longest run of consecutive visit days (a badge is for ever having done it, so it does not need today's date). */
 function streakRun(days) {
   const nums = [...new Set(days.map((d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000)))].sort((a, b) => a - b);
@@ -99,6 +106,8 @@ export function badgesFor(band, progress) {
       case "talker": return lab.chat.done.length > 0;
       case "streak": return streakRun(lab.days) >= 3;
       case "climber": return lab.maxTier > 1 && tasks.some((t) => isDone(t) && t.tier < lab.maxTier);
+      case "four-ways": return Object.keys(progress.tasks).some((id) => fourOn(progress, id));
+      case "four-gallery": return rooms.some((r) => r.tasks.length > 0 && r.tasks.every((t) => fourOn(progress, t.id)));
       default: return false;
     }
   };

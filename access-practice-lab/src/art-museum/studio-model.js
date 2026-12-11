@@ -74,7 +74,7 @@ export function pocketWords(found, artIds) {
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A pattern for one art word that also accepts the everyday endings a learner writes: -s, -es, -ed, -ing. */
-function wordPattern(word) {
+export function wordPattern(word) {
   const parts = word.toLowerCase().split(/\s+/).map(esc);
   const last = parts.pop();
   const stem = last.endsWith("e")

@@ -189,6 +189,7 @@ export function cleanLab(band, raw) {
         .map(([id, v]) => [id, { text: typeof v.text === "string" ? v.text.slice(0, MAX_TEXT) : "", wrote: v.wrote === true }]),
     ),
     domains: cleanDomains(src.domains, new Set(bandContent(band).rooms.map((r) => r.id))),
+    warm: cleanWarm(src.warm, new Set(allTasks(band).map((t) => t.id))),
     holo: cleanHolo(src.holo, artIds),
     mystery: { solved: ids(mystery.solved, artIds), points: clampInt(mystery.points, 0, 999), tries: clampInt(mystery.tries, 0, 9999) },
     barrier: { done: ids(barrier.done, sceneIds), tries: clampInt(barrier.tries, 0, 9999) },
@@ -196,6 +197,18 @@ export function cleanLab(band, raw) {
     maxTier: normalizeTier(src.maxTier || 1),
     faded: src.faded === true,
   };
+}
+
+/** The warm-up record as stored: { [taskId]: ["listen" | "read"] }, only real tasks. */
+export function cleanWarm(raw, taskIds) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const out = {};
+  for (const [id, list] of Object.entries(src)) {
+    if (!taskIds.has(id) || !Array.isArray(list)) continue;
+    const clean = ["listen", "read"].filter((d) => list.includes(d));
+    if (clean.length) out[id] = clean;
+  }
+  return out;
 }
 
 /** Rebuild progress from whatever was stored, dropping anything that does not belong to this band. */
