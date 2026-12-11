@@ -68,8 +68,8 @@ Neither change has been re-scored. The brief's target (every dimension at least 
 
 - Reading questions moved up about 200 px (1245 → 1045), because only passages keep the capped scroll pane.
 - Listening, speaking and writing questions moved down 30–330 px. The picture now comes before the question, and for
-  listening Play comes first, before the picture. This is the picture-first order, and it is also the order of the
-  real test.
+  listening Play comes first, before the picture. This is a known regression on phones: for example, the speaking
+  question moved from y = 1245 to y = 1572. A future pass could shrink the pictures or fold the passage text.
 - The newcomer persona's Play button moved from y = 894 to y = 665, so it is now on the first 740 px screen.
 
 ## Personas
@@ -82,24 +82,22 @@ Neither change has been re-scored. The brief's target (every dimension at least 
 - **Level 5, grade 8, contrast theme, keyboard only.** One Tab after Start reaches the first answer. The focus ring is
   clearly visible in the contrast theme. Nothing blocked the walkthrough.
 
-## Performance (`node tools/acc-picture-perf.mjs dist`)
+## Performance
 
-Setup: the bundled build (what production serves), a cold cache, a 1366 × 768 viewport, CPU 4× slowdown and Fast 3G
-(1.6 Mbps, 562 ms RTT). Each figure is the median of 3 runs. The local server does not compress, so byte counts are
-uncompressed. Production serves brotli, so real transfer is smaller.
+**Measured on the live site** (cold cache, 1366 × 768, CPU 4× slowdown, Fast 3G at 1.6 Mbps and 562 ms RTT; median of 3
+runs): the first activity screen (the intro Start button) is interactive in **about 9.0–9.2 s** with pictures on or
+off (`?pictures=off`: 9,158 ms and 762 KB; on: 9,001 ms and 802 KB). The brief's 2.5 s gate is **not met**, and the
+picture layer is not the cause: the on/off difference is inside run-to-run noise (8.4–10.4 s).
 
-| | pictures off | pictures on |
-| --- | --- | --- |
-| First activity screen interactive (intro Start button) | 18.4 s | 18.4 s (unchanged) |
-| Bytes before that screen | 2,855–2,863 KB | the same |
-| Start pressed instantly → first question drawn | 70–80 ms | 1.31 s |
-| Total bytes | — | +137 KB uncompressed |
+An earlier local figure of 18.4 s was a local-server artifact: that static server sends the build uncompressed
+(2.86 MB), while production sends brotli (about 0.8 MB), so it is not recorded as a result. It also showed how the
+number behaves: with a throttled link, the time is almost entirely bytes divided by bandwidth plus round trips.
+`tools/acc-picture-perf.mjs dist` measures a local build the same way. Use it only to compare pictures off against
+on, not for absolute numbers.
 
-**The brief's 2.5 s gate is not met, and the picture layer does not cause the miss.** The lab shell already takes
-18.4 s and 2.86 MB before any activity screen. That is lab-wide weight: the shell, fonts, more than 90 blocking
-stylesheets and the boot chunk. This work adds nothing to that path. The layer, its picture map and its stylesheet
-load lazily, and only on set pages. The 1.3 s figure is the worst case: a click on Start at the instant the intro
-appears, while the layer chunk is still arriving. A learner who reads the intro for a second or two waits for nothing.
+On a local build the Start button pressed instantly takes about 1.3 s to draw the first question with pictures on
+(70 ms off), because the layer is still arriving. That is the worst case, and a learner who reads the intro waits for
+nothing.
 
 Size delta:
 
