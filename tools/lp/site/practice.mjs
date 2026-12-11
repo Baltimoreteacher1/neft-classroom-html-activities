@@ -10,6 +10,7 @@ import { renderScene } from "./scenes.mjs";
 import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, html, PL_LABEL, raw, words } from "./util.mjs";
 import { buildWordLab, seededShuffle } from "./wordlab.mjs";
+import { setGlossary, wordEntries } from "./words.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
 // practice pages point to it by matching grade band instead.
@@ -170,6 +171,32 @@ ${onPageDisclaimer()}
 /* ---------- set pages ---------- */
 
 const LETTERS = "ABCD";
+/** Pre-teach the set's own words before the task: picture, plain meaning, Spanish, and one tap to hear the word.
+ *  Silent when a set has no glossary (Word Lab needs three words, this panel needs one). */
+function vocabPanel(set, data) {
+  const entries = wordEntries(setGlossary(set), data.pictures, set.id);
+  if (!entries.length) return "";
+  return html`<section class="lp-vocab" aria-labelledby="vocab-${set.id}" data-no-wordpop>
+<h2 class="lp-vocab-title" id="vocab-${set.id}" data-i18n="vocab.title">Words to know</h2>
+<p class="lp-vocab-lede" data-i18n="vocab.lede">Look at the picture, listen, then say each word. These words come back in this set.</p>
+<ul class="lp-vocab-list">${entries.map(
+    (w) => html`<li class="lp-vocab-card">
+  <span class="lp-vocab-pic" role="img" aria-label="${w.alt}">${w.emoji}</span>
+  <div class="lp-vocab-body">
+  <p class="lp-vocab-term"><strong>${w.term}</strong><button type="button" class="lp-vocab-hear" data-say="${w.term}" aria-label="Hear the word" data-i18n-label="vocab.hear">${raw(icon("speaker"))}</button></p>
+  <p class="lp-vocab-def">${w.def}</p>
+  ${w.es ? html`<p class="lp-vocab-es" lang="es">${w.es}${w.esDef ? html` · ${w.esDef}` : ""}</p>` : ""}
+  </div></li>`,
+  )}</ul></section>`;
+}
+
+/** How to answer a reading question, the same two-pass shape the Listening Stage gives listening sets. */
+const readPlan =
+  () => html`<ol class="listen-plan read-plan no-print" aria-label="How to read a question" data-i18n-label="readplan.label">
+<li><span class="pass-n" aria-hidden="true">1</span><span><strong data-i18n="readplan.1">Read the question first.</strong> <span data-i18n="readplan.1text">What is it asking you to find?</span></span></li>
+<li><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="readplan.2">Find the words that prove it.</strong> <span data-i18n="readplan.2text">After you answer, tap Find it in the passage.</span></span></li>
+<li><span class="pass-n" aria-hidden="true">3</span><span><strong data-i18n="readplan.3">Check the whole sentence.</strong> <span data-i18n="readplan.3text">Watch for small words: not, all, before, after.</span></span></li>
+</ol>`;
 /** A drawn scene when the task has one (scenes.mjs), else its icon row or table. */
 const picture = (x) => (x.scene ? raw(renderScene(x.scene, x.visual?.alt)) : visual(x.visual));
 
@@ -200,7 +227,7 @@ function itemCard(item, n, total, kind = "") {
   <p class="muted"><span>Question ${n} of ${total}</span> · <span class="chip">${PL_LABEL[item.pl]}</span></p>
   ${picture(item)}
   <p class="q-stem">${item.stem}</p>
-  ${kind === "listening" ? html`<p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-hear-q>${raw(icon("speaker"))}<span data-i18n="stage.hearQ">Hear the question</span></button></p>` : ""}
+  ${kind === "listening" || kind === "reading" ? html`<p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-hear-q>${raw(icon("speaker"))}<span data-i18n="stage.hearQ">Hear the question</span></button></p>` : ""}
   <ul class="choices">${item.choices.map(
     (c, i) =>
       html`<li><button type="button" class="choice" data-choice="${i}" aria-pressed="false"><span class="letter" aria-hidden="true">${LETTERS[i]}</span>${c.icon ? raw(icon(c.icon, { cls: "pic" })) : ""}<span>${c.text}</span></button></li>`,
@@ -285,7 +312,7 @@ function readingSet(set) {
   ${set.passage.paragraphs.map((p, i) => raw(`<p data-para="${i}"><span class="para-n" aria-hidden="true">${i + 1}</span>${sentences(esc(p), i)}</p>`))}
   <details class="accordion no-print"><summary><span data-i18n="practice.wordHelp">Word help</span></summary><div class="body"><dl class="kv">${g.map((x) => html`<dt>${x.term}</dt><dd>${x.definition} <span class="muted" lang="es" data-es-gloss>(${x.es}: ${x.esDefinition})</span></dd>`)}</dl></div></details>
 </section>
-<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "reading"))}</ol></div>
+<div class="q-col">${readPlan()}<ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "reading"))}</ol></div>
 </div>`;
 }
 
@@ -368,6 +395,7 @@ function writingSet(set) {
       return html`<li class="q-card task" data-task="${task.id}" id="${task.id}" data-min="${task.wordTarget[0]}" data-max="${task.wordTarget[1]}">
   <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span> · <span class="chip">${task.wordTarget[0]}–${task.wordTarget[1]} words</span></p>
   <p class="q-stem">${task.prompt}</p>
+  <p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-say="${task.prompt}">${raw(icon("speaker"))}<span data-i18n="stage.hearPrompt">Hear the prompt</span></button></p>
   <details class="accordion" open><summary><span data-i18n="practice.plan">Plan</span></summary><div class="body organizer" data-organizer="${task.organizer.type}">
   ${task.organizer.fields.map((f, j) => html`<div class="field"><label for="${task.id}-o${j}">${f}</label><input type="text" id="${task.id}-o${j}" data-org="${j}"><span class="print-only write-lines"></span></div>`)}
   </div></details>
@@ -399,6 +427,7 @@ export function setPage(set, data) {
 ${bandNav(set.cluster, set.domain)}
 ${printHeader(set)}
 ${modeBar(set.domain)}
+${vocabPanel(set, data)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">
 ${body}
 ${set.items ? answerKey(set) : ""}

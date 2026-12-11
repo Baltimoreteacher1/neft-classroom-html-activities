@@ -534,15 +534,18 @@ function init() {
           },
         })
       : null;
-  if (stage) {
-    app.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-hear-q]");
-      if (!b) return;
-      const card = b.closest("[data-item]");
-      const it = data.items.find((x) => x.id === card.dataset.item);
-      stage.say(`${it.stem} ${it.choiceText.map((c, i) => `${"ABCD"[i]}. ${c}.`).join(" ")}`);
-    });
-  }
+  // Read a question aloud. Listening sets use the stage voice (same speed as the recording); reading sets use the
+  // device voice, so a new reader can hear the question and every choice before choosing.
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-hear-q]");
+    if (!b) return;
+    const card = b.closest("[data-item]");
+    const it = data.items?.find((x) => x.id === card?.dataset.item);
+    if (!it) return;
+    const said = `${it.stem} ${it.choiceText.map((c, i) => `${"ABCD"[i]}. ${c}.`).join(" ")}`;
+    if (stage) stage.say(said);
+    else speech.speak(said);
+  });
 
   /* ---------- speaking ---------- */
   for (const box of $$("[data-recorder]", app)) recorder(box);
