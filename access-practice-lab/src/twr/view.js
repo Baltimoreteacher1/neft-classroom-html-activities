@@ -76,6 +76,8 @@ export async function render(ctx, slug, setId, band) {
       allHref: twrHref(slug, "", band),
       cls: "twr-skill",
       hideNext: step === 1,
+      // Writing can come first, so a step only shows a check when its work is done (not just because it is behind).
+      done: [step > 0, (st.i || 0) >= set.items.length, step > 2, false],
     }),
   };
 }
@@ -282,9 +284,19 @@ function finishHTML(I, set, st, band, strat) {
     <details class="twr-extras"><summary>${I.T("For families and teachers", "Para familias y docentes")}</summary>${familyTeacherHTML(I, set)}</details>`;
 }
 
+/** Writing is open from the start: Learn and Practice are recommended, never a gate in front of the Write step. */
+function writeNowHTML(I) {
+  return html`<p class="twr-write-tools twr-write-now">
+    <button type="button" class="btn" data-prep-act="write-now">
+      ${icon("writing")} ${I.T("Start writing now", "Empieza a escribir ahora")}
+    </button>
+    <span class="twr-write-now-note">${I.T("You can come back to the questions any time.", "Puedes volver a las preguntas cuando quieras.")}</span>
+  </p>`;
+}
+
 function body(I, set, st, step, band) {
-  if (step === 0) return learnHTML(I, set);
-  if (step === 1) return practiceHTML(I, set, st, band);
+  if (step === 0) return html`${writeNowHTML(I)} ${learnHTML(I, set)}`;
+  if (step === 1) return html`${writeNowHTML(I)} ${practiceHTML(I, set, st, band)}`;
   if (step === 2) return writeHTML(I, set, st, band);
   return finishHTML(I, set, st, band, cur.strat);
 }
@@ -350,6 +362,13 @@ export function onClick(e, ctx) {
     }
     stopSpeech();
     advance(ctx);
+    return true;
+  }
+  if (act === "write-now") {
+    stopSpeech();
+    st.step = 2;
+    save();
+    settle(ctx, "#twrWrite");
     return true;
   }
   if (act === "back") {
@@ -476,7 +495,7 @@ export async function attachWords(root, band) {
   const step = root?.querySelector?.(".twr-skill .prep-step");
   if (!step) return;
   // Headings and small labels ("Model", "Notice:") stay plain; the sentences around them are what learners read.
-  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title, .twr-label, .twr-roadmap, .twr-hint, .twr-checks-head, .twr-saved, .twr-recap > strong"))
+  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title, .twr-label, .twr-roadmap, .twr-hint, .twr-write-now-note, .twr-checks-head, .twr-saved, .twr-recap > strong"))
     el.setAttribute("data-no-wordpop", "");
   const [mod, data] = await Promise.all([
     import("/shared/bcpss/word-popup.js").catch(() => null),

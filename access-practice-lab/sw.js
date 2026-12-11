@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "d8b506332c4d";
+const BUILD_HASH = "f9efbcbcae28";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=41e98",
   "/access-practice-lab/home.css?v=4414b",
@@ -1287,7 +1287,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/prep/registry.js?v=879d0",
   "/access-practice-lab/src/prep/task-words.js?v=858ef",
   "/access-practice-lab/src/prep/text-structures.js?v=2016f",
-  "/access-practice-lab/src/prep/ui.js?v=88378",
+  "/access-practice-lab/src/prep/ui.js?v=b1b94",
   "/access-practice-lab/src/prep/view.js?v=4842f",
   "/access-practice-lab/src/prep/word-meanings.js?v=8018c",
   "/access-practice-lab/src/print-sheet.js?v=55245",
@@ -1636,7 +1636,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/twr/items.js?v=d5cfe",
   "/access-practice-lab/src/twr/model.js?v=6526c",
   "/access-practice-lab/src/twr/registry.js?v=c495a",
-  "/access-practice-lab/src/twr/view.js?v=aceee",
+  "/access-practice-lab/src/twr/view.js?v=78de4",
   "/access-practice-lab/src/twr/write-tools.js?v=3364e",
   "/access-practice-lab/src/ui/shared/caption-strip.js?v=965e4",
   "/access-practice-lab/src/ui/shared/home-language-toggle.js?v=55b6f",

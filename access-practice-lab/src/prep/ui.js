@@ -12,8 +12,9 @@ export const prepHref = (slug, id, band) =>
 /** Page frame: crumbs, title block, step rail, the current step, and the step buttons. */
 export function frameHTML(
   I,
-  { skill, set, band, steps, step, body, canNext, nextLabel, crumbs, allHref, cls = "", hideNext = false },
+  { skill, set, band, steps, step, body, canNext, nextLabel, crumbs, allHref, cls = "", hideNext = false, done },
 ) {
+  const isDone = (i) => (done ? Boolean(done[i]) : i < step);
   const last = step === steps.length - 1;
   const all = allHref || prepHref(skill.slug, "", band);
   return html`${crumbsHTML(
@@ -53,11 +54,11 @@ export function frameHTML(
           ${steps.map(
             (s, i) =>
               html`<li
-                class="${i < step ? "is-done" : ""} ${i === step ? "is-now" : ""}"
+                class="${isDone(i) && i !== step ? "is-done" : ""} ${i === step ? "is-now" : ""}"
                 ${i === step ? raw('aria-current="step"') : ""}
               >
                 <span class="prep-rail-n" aria-hidden="true"
-                  >${i < step ? icon("check") : i + 1}</span
+                  >${isDone(i) && i !== step ? icon("check") : i + 1}</span
                 >
                 <span>${I.T(s[0], s[1])}</span>
               </li>`,

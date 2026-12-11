@@ -236,6 +236,35 @@ for (const band of TWR_BANDS) {
   });
 }
 
+test("writing opens right away: no questions answered first", async () => {
+  ctx.prefs = { lang: "en" };
+  const set = content("3-5", "because-but-so").sets[0];
+  M.resetState(set.id);
+  view.unmount();
+  await go("3-5", "because-but-so", set.id);
+  assert.match(stepTitle(), /Learn/);
+  await click('[data-prep-act="write-now"]');
+  assert.match(stepTitle(), /Write/, "one tap from Learn");
+  assert.ok(app.querySelector("#twrWrite"), "the writing box is there");
+  assert.equal(M.loadState(set.id).i || 0, 0, "no question was answered");
+  assert.ok(
+    !app.querySelectorAll(".prep-rail li")[1].classList.contains("is-done"),
+    "skipped practice is not checked off",
+  );
+  await click('[data-prep-act="back"]');
+  assert.match(stepTitle(), /Practice/, "the questions are still there");
+  assert.ok(app.querySelector(".twr-item"), "first question drawn");
+  await click('[data-prep-act="write-now"]');
+  assert.match(stepTitle(), /Write/, "one tap from Practice");
+  const ta = app.querySelector("#twrWrite");
+  ta.value = set.write.model;
+  view.onInput({ target: ta }, ctx);
+  await click('[data-prep-act="next"]');
+  assert.match(stepTitle(), /Finish/, "can finish from the writing");
+  ctx.prefs = { lang: "es" };
+  M.resetState(set.id);
+});
+
 test("typed writing is gated by the checklist or a model", async () => {
   const set = content("6-8", "because-but-so").sets[0];
   M.resetState(set.id);
