@@ -47,6 +47,25 @@ const { toHtml } = await import("../access-practice-lab/src/util.js");
 const BANDS = ["3-5", "6-8"];
 const symbols = /[%°&]/;
 
+test("every Access Prep band has a WIDA practice test card beside the four domains", async () => {
+  for (const [band, cluster] of [
+    ["K", "K"],
+    ["1", "1"],
+    ["2-3", "2-3"],
+    ["3-5", "4-5"],
+    ["6-8", "6-8"],
+  ]) {
+    ctx.band = band;
+    ctx.route = { grades: band };
+    const page = toHtml((await hub.render(ctx)).html);
+    assert.match(page, new RegExp(`data-domain="wida-tests"`), `${band} has the card`);
+    assert.ok(
+      page.includes(`/wida-tests?cluster=${cluster}`),
+      `${band} links to cluster ${cluster}`,
+    );
+  }
+});
+
 test("early grade prep routes show their own four-domain activities and no older-grade skill sets", async () => {
   for (const [band, prefix] of [
     ["K", "gk-"],

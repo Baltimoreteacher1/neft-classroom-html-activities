@@ -6,6 +6,7 @@ import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { loadRecord } from "../store.js";
 import { STUDIOS, studioPath } from "../studios.js";
+import { clusterForBand } from "../wida/store.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, html, icon, raw } from "../util.js";
 import { isDone, wordSentenceCheck } from "../prep/model.js";
 import { PREP_SKILL_LIST, isPrepSkill } from "../prep/registry.js";
@@ -555,6 +556,14 @@ function domainChoicesHTML(I, band, defaultPicker, activitiesByDomain, domainCou
           </a>
         </li>`;
       })}
+      <li>
+        <a class="prep-domain-card is-wida" href="${BASE}/wida-tests${clusterForBand(band) ? `?cluster=${clusterForBand(band)}` : ""}" data-domain="wida-tests">
+          <span class="prep-domain-card-ico">${icon("tests")}</span>
+          <span class="prep-domain-card-name">${I.T("WIDA ACCESS Practice Tests", "Pruebas de práctica WIDA ACCESS")}</span>
+          <span class="prep-domain-card-blurb">${I.T("Take a full practice test in the ACCESS order: Listening, Reading, Speaking, then Writing.", "Haz una prueba de práctica completa en el orden de ACCESS: comprensión auditiva, lectura, expresión oral y escritura.")}</span>
+          <span class="prep-domain-card-go">${I.T("Start a practice test", "Empezar una prueba de práctica")} ${icon("arrow-right")}</span>
+        </a>
+      </li>
     </ul>
   </section>`;
 }
