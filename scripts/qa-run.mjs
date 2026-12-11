@@ -358,6 +358,11 @@ const COVERAGE = [
     /^tools\/verify-fl-award-browser\.mjs$/,
     ["verify:fl-award-browser", "validate:js-syntax", "check"],
   ],
+  // FUTURE LANGUAGE Sure-meter, Stretch it, Curveball, Word Garden (3D) and depth styling
+  [
+    /^tools\/future-language-boost(\.test|-e2e)\.mjs$/,
+    ["test", "verify:fl-boost-browser", "validate:js-syntax", "check"],
+  ],
   // EXPRESSION LENS on the expressions Practice Studios (assets/studio/expression-lens*): the model, the widget and its
   // Chromium journey. The studio rules still run their own checks for the same paths.
   [
