@@ -411,7 +411,7 @@ export class AssessmentCanvas {
     const nudge = score.status === "incorrect" ? nudgeFor(repeatedTag(s.items, s.attempts, item, attempt.response), item, s.tierEver(item.id)) : null;
     if (nudge) el.append(this.nudgeBox(nudge));
     const c = item.constructed?.checklist || item.speaking?.checklist;
-    if (c && !this.picture?.checklistUpfront?.(item)) {
+    if (c && !this.picture?.checklistUpfront?.(item, s)) {
       // Self-check: the learner ticks what they can honestly say about their own response. Ticks are saved and counted as evidence of reflection, never as a score.
       const saved = (this.toolState.selfCheck ||= {})[item.id] || [];
       el.append(

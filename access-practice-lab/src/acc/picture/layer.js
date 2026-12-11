@@ -38,8 +38,9 @@ export function createPictureLayer({ map, speech, advice = {} }) {
       mode: session.mode,
       fade: session.tools?.fade?.[item.id] || 0,
     });
-  const help = (session, item, kind) => {
-    if (session.mode !== "formative" || !session.noteHelp?.(item.id, kind)) return;
+  /** Records help. `shared` help (word help, picture names) belongs to the stimulus, so it counts for every item on it. */
+  const help = (session, item, kind, shared = false) => {
+    if (session.mode !== "formative" || !session.noteHelp?.(item.id, kind, { stimulus: shared ? item.stimulus : null })) return;
     session.onToolsChange?.();
   };
 
@@ -49,13 +50,15 @@ export function createPictureLayer({ map, speech, advice = {} }) {
       return h(
         doc,
         "ol",
-        { class: "acc-panels acc-pic-ui", "aria-label": `${spec.panels.length} pictures` },
+        // The prompt already describes every panel in words ("Scene 1: ..."), so the strip is hidden from screen readers
+        // instead of being read twice.
+        { class: "acc-panels acc-pic-ui", "aria-hidden": "true" },
         ...spec.panels.map((id, i) =>
           h(
             doc,
             "li",
             { class: "acc-panel" },
-            cardElement(doc, id, { decorative: false }),
+            cardElement(doc, id),
             h(doc, "span", { class: "acc-panel-num", text: `${label} ${i + 1}` }),
           ),
         ),
@@ -77,7 +80,7 @@ export function createPictureLayer({ map, speech, advice = {} }) {
         sceneEl,
         sceneId: spec.scene,
         speak,
-        onOpen: () => help(session, item, "picture-names"),
+        onOpen: () => help(session, item, "picture-names", true),
       });
     return fig;
   }
@@ -104,7 +107,7 @@ export function createPictureLayer({ map, speech, advice = {} }) {
           scroll,
           glosses: gl,
           speak,
-          onOpen: () => help(session, item, "word-help"),
+          onOpen: () => help(session, item, "word-help", true),
         });
       for (const el of scroll.querySelectorAll(".acc-wordhelp, .acc-gloss-card, .acc-spots-wrap"))
         el.classList.add("acc-pic-ui");
@@ -298,11 +301,12 @@ export function createPictureLayer({ map, speech, advice = {} }) {
 
     /** Plain names for the support ladder (the tiers themselves, and what they open, are unchanged). */
     tierLabel(tier) {
-      return { 1: "Hint", 2: "Words to use", 3: "See an example" }[tier] || null;
+      return { 1: "Hint", 2: "Sentence starter", 3: "See an example" }[tier] || null;
     },
 
-    checklistUpfront(item) {
-      return Boolean(item.constructed?.checklist || item.speaking?.checklist);
+    /** True when the question already shows the checklist, so the feedback does not repeat it. */
+    checklistUpfront(item, session) {
+      return Boolean((item.constructed?.checklist || item.speaking?.checklist) && session && scaffold(item, session).checklistUpfront);
     },
 
     destroy() {

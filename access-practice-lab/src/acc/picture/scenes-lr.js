@@ -155,15 +155,17 @@ export const SCENES = {
 
 // ── cards ────────────────────────────────────────────────────────────────────
 export const CARDS = {
-  // b35l01-1: Why did the kite stay on the grass at first? (all four on the same grass, so the grass gives nothing away)
+  // b35l01-1: Why did the kite stay on the grass at first? Each card pictures only its own cause, and NO card shows the
+  // kite resting on the grass (that is the stem's end state, so showing it on one card would point at that card).
   "kite-string-broken": {
     alt: "A kite flying away with a broken string.",
     draw: () =>
       `${park()}${kite(70, 40, 0.75, { angle: -15 })}<path d="M66 64 q-6 12 2 20" stroke="${C.ink}" stroke-width="1.3" fill="none"/><path d="M60 82 l5 4 m-2 -7 l5 2" stroke="${C.red}" stroke-width="1.6"/>`,
   },
   "kite-weak-wind": {
-    alt: "A kite lying on the grass beside a flag that hangs down with no wind.",
-    draw: () => `${park()}${flag(118, 96, { limp: true })}${kite(64, 88, 0.6, { angle: 80 })}`,
+    alt: "Mei holds a kite up high. A flag beside her hangs down because there is almost no wind.",
+    draw: () =>
+      `${park()}${flag(118, 96, { limp: true })}${person({ ...CAST.mei, x: 58, y: 108, s: 0.5, arms: "up" })}${kite(58, 40, 0.5, { tail: false })}`,
   },
   "kite-in-tree": {
     alt: "A kite stuck in the branches of a tree.",
@@ -173,7 +175,7 @@ export const CARDS = {
   "kite-too-big": {
     alt: "A very large kite next to a small girl.",
     draw: () =>
-      `${park()}${person({ ...CAST.mei, x: 40, y: 104, s: 0.52 })}${kite(92, 58, 1.4, { tail: false })}`,
+      `${park()}${person({ ...CAST.mei, x: 40, y: 104, s: 0.52, arms: "reach" })}${kite(92, 50, 1.4, { tail: false })}`,
   },
   // b35l01-2: order of events
   "kite-on-grass": {

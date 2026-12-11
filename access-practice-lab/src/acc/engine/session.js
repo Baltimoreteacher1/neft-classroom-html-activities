@@ -155,17 +155,19 @@ export class AssessmentSession {
     return this.awaiting.has(itemId);
   }
   /** On-demand help from the picture layer (a word gloss, choices read aloud, objects named): saved with the tools, and
-   *  it makes the item supported, exactly like a support tier, so "on my own" stays honest. */
+   *  it makes the item supported, exactly like a support tier, so "on my own" stays honest. Help on a shared passage or
+   *  picture (`stimulus`) counts for every item that uses it; an item already checked keeps its first-try record. */
   helped(itemId) {
-    return Boolean(this.tools?.helped?.[itemId]?.length);
+    const stim = this.itemById(itemId)?.stimulus;
+    return Boolean(this.tools?.helped?.[itemId]?.length || (stim && this.tools?.helpedStim?.[stim]?.length));
   }
-  noteHelp(itemId, kind) {
+  noteHelp(itemId, kind, { stimulus = null } = {}) {
     if (this.locked || !this.itemById(itemId)) return false;
     const tools = (this.tools ||= { highlights: {}, eliminated: {}, marks: [] });
-    const list = ((tools.helped ||= {})[itemId] ||= []);
+    const list = stimulus ? ((tools.helpedStim ||= {})[stimulus] ||= []) : ((tools.helped ||= {})[itemId] ||= []);
     if (!list.includes(kind)) {
       list.push(kind);
-      this.log("help", { item: itemId, kind, attempt: this.attemptNo(itemId) });
+      this.log("help", { item: itemId, kind, stimulus, attempt: this.attemptNo(itemId) });
     }
     return true;
   }
@@ -241,7 +243,8 @@ export class AssessmentSession {
         marked: this.marked.has(item.id),
         independent,
         supportTier: this.tierEver(item.id),
-        supported: everSupported || checked.length > 1 || this.helped(item.id),
+        // Help counts when it came before the first try (checked attempts record it); unchecked work counts any help.
+        supported: everSupported || checked.length > 1 || (first ? first.tier > 0 : this.helped(item.id)),
         attempts: this.mode === "summative" ? (score.status === "unanswered" ? 0 : 1) : checked.length,
         firstAttempt: first ? { correct: first.correct, tier: first.tier } : null,
         // What the learner chose on the first attempt (single-choice items): feeds misconception reporting.

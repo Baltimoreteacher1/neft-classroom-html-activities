@@ -282,6 +282,18 @@
 }
 
 /* ── listening player ────────────────────────────────────────────────────── */
+/* Play is the first thing to do, so the player comes before the picture (DOM order stays title, picture, player). */
+.has-pictures .acc-pic-audio {
+  display: flex;
+  flex-direction: column;
+}
+.has-pictures .acc-pic-audio > .acc-listen {
+  order: 1;
+}
+.has-pictures .acc-pic-audio > .acc-scene-figure {
+  order: 2;
+  margin-top: var(--acc-space-4);
+}
 .has-pictures .acc-listen .acc-bars i {
   width: 5px;
 }
@@ -526,17 +538,6 @@
 
 /* ── phones ─────────────────────────────────────────────────────────────── */
 @media (max-width: 56rem) {
-  /* Listening on a small screen: Play is the first thing to do, so the player comes before the picture. */
-  .has-pictures .acc-pic-audio {
-    display: flex;
-    flex-direction: column;
-  }
-  .has-pictures .acc-pic-audio > .acc-scene-figure {
-    order: 2;
-  }
-  .has-pictures .acc-pic-audio > .acc-listen {
-    order: 1;
-  }
   /* One page scroll, not a scroll box inside the page: only long passages keep the capped pane. */
   .has-pictures .acc-stim-scroll:not(.acc-pic-passage) {
     max-height: none;

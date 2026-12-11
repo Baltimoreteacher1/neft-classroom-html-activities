@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
+import { AssessmentSession } from "../access-practice-lab/src/acc/engine/session.js";
 import {
   stimulusKey,
   stimulusText,
@@ -146,4 +147,40 @@ test("art: every scene and card draws, has a text alternative, and stays small",
     assert.ok(c.draw().startsWith("<"), `${id} draws`);
     if (id !== "partner") assert.ok(c.alt.length > 5, `${id} alt text`);
   }
+});
+
+test("session: help on a shared passage counts for every item on it, but never rewrites a first try", () => {
+  const set = SETS.find((x) => x.id === "b35-read-01");
+  let t = 1000;
+  const s = new AssessmentSession(set, { mode: "formative", now: () => t++ });
+  s.start();
+  const [i1, i2] = set.items
+    .filter((i) => i.stimulus === "puppet" && i.type === "multiple-choice")
+    .slice(0, 2)
+    .map((i) => i.id);
+  const right = (id) => set.items.find((i) => i.id === id).answer;
+  s.setResponse(i1, right(i1));
+  s.check(i1); // first item checked BEFORE any help: stays on its own
+  s.noteHelp(i2, "word-help", { stimulus: "puppet" });
+  assert.equal(s.helped(i1), true, "the passage now carries help");
+  s.setResponse(i2, right(i2));
+  s.check(i2);
+  const rows = Object.fromEntries(s.submit().rows.map((r) => [r.id, r]));
+  assert.equal(rows[i1].independent, true, "checked before help: still independent");
+  assert.equal(rows[i1].supported, false, "and not marked supported after the fact");
+  assert.equal(rows[i2].independent, false, "checked after shared help: not independent");
+  assert.equal(rows[i2].supported, true);
+});
+
+test("session: sittings saved before the picture layer restore and score the same", () => {
+  const set = SETS.find((x) => x.id === "b35-listen-01");
+  const s = new AssessmentSession(set, { mode: "formative", now: () => 5 });
+  s.start();
+  s.setResponse("b35l01-1", "b");
+  const old = s.serialize();
+  old.tools = { highlights: {}, eliminated: {}, marks: [] }; // the shape saved before the picture layer existed
+  const r = AssessmentSession.restore(set, old);
+  assert.equal(r.helped("b35l01-1"), false);
+  r.check("b35l01-1");
+  assert.equal(r.submit().rows[0].independent, true);
 });

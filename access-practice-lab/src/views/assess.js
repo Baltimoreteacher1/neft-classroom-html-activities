@@ -25,6 +25,8 @@ let registered = false;
 let connection = null;
 let i18n = null;
 let picture = null;
+let mountToken = null;
+let earlyLayer = null;
 
 /** The picture layer (src/acc/picture/) loads only on a set page and only while ?pictures=off has not switched it off. */
 async function loadPictureLayer() {
@@ -133,6 +135,8 @@ export async function render(ctx) {
   }
   const mode = modeParam === "formative" ? "formative" : "summative";
   loaded = { set, mode };
+  // Start fetching the picture layer while the page draws, so it is ready before the learner presses Start.
+  earlyLayer = loadPictureLayer();
   return {
     title: set.title,
     html: raw(`<section class="acc-wrap acc-wide" aria-labelledby="accTitle">
@@ -183,7 +187,14 @@ export async function mount(root) {
   picture?.destroy();
   picture = null;
   // Loads while the intro is on screen; the canvas waits for it only when the learner starts.
-  const pictureReady = loadPictureLayer().then((layer) => (picture = layer));
+  const token = (mountToken = {});
+  const early = earlyLayer;
+  earlyLayer = null;
+  const pictureReady = (early || loadPictureLayer()).then((layer) => {
+    // A learner who left before the layer arrived must not get it attached to the next page.
+    if (token !== mountToken) return layer?.destroy();
+    picture = layer;
+  });
   const saved = await persist.loadSession(set.id, mode);
   const usable = saved && saved.session && saved.session.setId === set.id && saved.session.status !== "submitted" ? saved : null;
   const done = saved?.session?.status === "submitted" ? saved : null;
@@ -249,4 +260,5 @@ export function unmount() {
   controller = null;
   picture?.destroy();
   picture = null;
+  mountToken = null;
 }

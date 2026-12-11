@@ -115,7 +115,7 @@ const noOverflow = (page) =>
   );
   ok(
     (await page.locator("[data-support-tier]").allInnerTexts()).join("|") ===
-      "1. Hint|2. Words to use|3. See an example",
+      "1. Hint|2. Sentence starter|3. See an example",
     "shell: supports have plain names",
   );
   await axe(page, "listening question");
@@ -184,6 +184,15 @@ const noOverflow = (page) =>
     "listening: a hotspot lights its object in the scene",
   );
   await axe(page, "listening matching with hotspots");
+  {
+    const [play, scene] = await page.evaluate(() =>
+      [
+        document.querySelector("[data-act=listen-play]"),
+        document.querySelector(".acc-stim .acc-scene"),
+      ].map((e) => e.getBoundingClientRect().top),
+    );
+    ok(play < scene, "desktop: Play comes before the listening picture");
+  }
   ok(errors.length === 0, `listening: no console errors${errors.length ? `: ${errors[0]}` : ""}`);
   await ctx.close();
 }
@@ -267,8 +276,9 @@ const noOverflow = (page) =>
   const { ctx, page, errors } = await fresh();
   await open(page, "b35-speak-01", "formative");
   ok(
-    (await page.locator(".acc-panels .acc-panel svg[role=img]").count()) === 4,
-    "speaking: the four scenes are pictures with alt text",
+    (await page.locator(".acc-panels[aria-hidden=true] .acc-panel svg").count()) === 4 &&
+      /Scene 1: Amara/.test(await page.locator(".acc-stim").innerText()),
+    "speaking: four scene pictures, hidden from screen readers because the prompt describes each one",
   );
   ok(
     await page.locator(".acc-partner .acc-bubble .acc-stem").count(),

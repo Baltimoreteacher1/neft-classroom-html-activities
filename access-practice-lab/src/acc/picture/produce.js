@@ -67,7 +67,10 @@ export function helpers({ doc, item, spec, sc, write, speak, onOpen }) {
   const words = spec?.words || [];
   const frame = item.support?.frame;
   const showWords = words.length && sc.wordChips !== "none";
-  const showFrame = frame && sc.frame !== "none";
+  // The frame itself lives in the support ladder ("Sentence starter"), so it is never shown twice. Helpers only turn it
+  // into tap-to-add starter tiles for early-band writing.
+  const starters = frame && sc.frame !== "none" && sc.sentenceBuilder && write ? starterTiles(frame) : [];
+  const showFrame = starters.length > 0;
   if (!showWords && !showFrame) return null;
   const body = h(doc, "div", { class: "acc-helpers-body" });
   if (showWords) {
@@ -90,15 +93,12 @@ export function helpers({ doc, item, spec, sc, write, speak, onOpen }) {
     );
   }
   if (showFrame) {
-    // Sentence builder (early band, writing): each starter is a tile that adds itself; otherwise the frame is shown to read.
-    const starters = sc.sentenceBuilder && write ? starterTiles(frame) : [];
     body.append(
       h(doc, "p", {
         class: "acc-helpers-title",
-        text: starters.length ? "Build a sentence: tap a starter" : "Start like this",
+        text: "Build a sentence: tap a starter",
       }),
     );
-    if (starters.length) {
       body.append(
         h(
           doc,
@@ -118,10 +118,6 @@ export function helpers({ doc, item, spec, sc, write, speak, onOpen }) {
           }),
         ),
       );
-    } else
-      body.append(
-        h(doc, "p", { class: "acc-frame", "data-i18n-skip": "", lang: "en", text: frame }),
-      );
   }
   const open = (showWords ? sc.wordChips : sc.frame) === "open";
   const det = h(
@@ -132,8 +128,14 @@ export function helpers({ doc, item, spec, sc, write, speak, onOpen }) {
     body,
   );
   det.open = open;
-  if (open) onOpen?.();
-  det.addEventListener("toggle", () => det.open && onOpen?.());
+  // Help is recorded when the learner USES it (opens a closed panel, taps a word or starter), never just because a
+  // band shows it open: an early-band item can still be done on one's own.
+  let settled = !open;
+  det.addEventListener("toggle", () => {
+    if (settled && det.open) onOpen?.();
+    settled = true;
+  });
+  body.addEventListener("click", (e) => e.target.closest?.("button") && onOpen?.());
   return det;
 }
 

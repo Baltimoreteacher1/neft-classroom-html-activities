@@ -183,13 +183,14 @@ export const SCENES = {
     draw: () =>
       `${wall(170)}${table(70, 236, 260)}${obj("tray", `<rect x="96" y="182" width="210" height="16" rx="3" fill="${C.water}" stroke="${C.ink}" stroke-width="1.5"/>`)}${obj("ming", P("ming", { x: 150, y: 236, s: 0.95, arms: "hold" }))}${obj("boat", paperBoat(150, 176, 0.8))}${obj("rosa", P("rosa", { x: 250, y: 236, s: 0.95 }))}`,
   },
-  // Diagrams: they show the numbers the text gives and nothing computed.
+  // Diagrams: they show the numbers the text gives and nothing computed. No grid: squares would invite counting
+  // that disagrees with the labels. Shapes are drawn to scale (4:2; 8:5 with the pond 2/8 by 2/5).
   "rectangle-4x2": {
     title: "The rectangle",
     alt: "A rectangle. The two long sides are each 4 centimeters. The two short sides are each 2 centimeters.",
     objects: [["shape", "the rectangle"]],
     draw: () =>
-      `<rect width="400" height="250" fill="${C.paper}"/>${grid(400, 250)}${obj("shape", `<rect x="80" y="75" width="240" height="120" fill="${C.sky}" stroke="${C.ink}" stroke-width="3"/>`)}${label(200, 64, "4 cm", { size: 16 })}${label(200, 218, "4 cm", { size: 16 })}${label(52, 140, "2 cm", { size: 16 })}${label(348, 140, "2 cm", { size: 16 })}`,
+      `<rect width="400" height="250" fill="${C.paper}"/>${obj("shape", `<rect x="80" y="75" width="240" height="120" fill="${C.sky}" stroke="${C.ink}" stroke-width="3"/>`)}${label(200, 64, "4 cm", { size: 16 })}${label(200, 218, "4 cm", { size: 16 })}${label(52, 140, "2 cm", { size: 16 })}${label(348, 140, "2 cm", { size: 16 })}`,
   },
   "garden-pond": {
     title: "The garden and the pond",
@@ -199,16 +200,10 @@ export const SCENES = {
       ["pond", "the pond"],
     ],
     draw: () =>
-      `<rect width="400" height="250" fill="${C.paper}"/>${grid(400, 250)}${obj("garden", `<rect x="60" y="40" width="280" height="175" fill="${C.grass}" stroke="${C.ink}" stroke-width="3"/>`)}${obj("pond", `<rect x="165" y="92" width="70" height="70" fill="${C.water}" stroke="${C.ink}" stroke-width="2.5"/>`)}${label(200, 32, "8 m", { size: 16 })}${label(36, 132, "5 m", { size: 16 })}${label(200, 182, "2 m", { size: 13 })}${label(252, 131, "2 m", { size: 13 })}`,
+      `<rect width="400" height="250" fill="${C.paper}"/>${obj("garden", `<rect x="60" y="40" width="280" height="175" fill="${C.grass}" stroke="${C.ink}" stroke-width="3"/>`)}${obj("pond", `<rect x="165" y="92" width="70" height="70" fill="${C.water}" stroke="${C.ink}" stroke-width="2.5"/>`)}${label(200, 32, "8 m", { size: 16 })}${label(36, 132, "5 m", { size: 16 })}${label(200, 182, "2 m", { size: 13 })}${label(252, 131, "2 m", { size: 13 })}`,
   },
 };
 
-function grid(w, h) {
-  let s = "";
-  for (let x = 20; x < w; x += 20) s += `<line x1="${x}" y1="0" x2="${x}" y2="${h}"/>`;
-  for (let y = 20; y < h; y += 20) s += `<line x1="0" y1="${y}" x2="${w}" y2="${y}"/>`;
-  return `<g stroke="${C.stone}" stroke-width=".6" opacity=".6">${s}</g>`;
-}
 
 export const CARDS = {
   // b35-speak-01: four scenes of the red mitten
