@@ -7957,6 +7957,15 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   font-weight: 600;
 }
 
+/* Finished: the summary takes the width of the practice area, not the question column. */
+.practice:has(.done-card:not([hidden])) .practice-shell.split {
+  grid-template-columns: minmax(0, 1fr);
+}
+.practice:has(.done-card:not([hidden])) .practice-shell.split .source {
+  position: static;
+  max-height: none;
+}
+
 /* Language report at the end of a set. */
 .lang-report {
   margin: var(--s3) auto 0;
@@ -7978,16 +7987,17 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   padding: 0;
   list-style: none;
 }
+/* One level per row: the name and the count share a line, the meter fills the line below. A three-column row
+   collapsed the bar to zero width inside the finished card, where the column is narrow. */
 .lr-bands li {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem var(--s2);
+  align-items: baseline;
 }
-@media (min-width: 40rem) {
-  .lr-bands li {
-    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--s2);
-  }
+.lr-bands .lr-meter {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 .lr-name {
   font-weight: 600;
