@@ -1,0 +1,52 @@
+.fl-evidence {
+  background: #fffdf5;
+  border: 1px solid #b5c5ba;
+  border-radius: 12px;
+  color: #1b3942;
+  overflow-wrap: anywhere;
+}
+.fl-evidence > summary {
+  display: list-item;
+  padding: 12px 14px;
+  cursor: pointer;
+  color: #184f4d;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.fl-evidence > summary .ico { vertical-align: -.16em; margin-inline: 2px 4px; }
+.fl-evidence-body { padding: 2px 14px 14px; }
+.fl-evidence-body fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.fl-evidence-body legend { font-size: 1.05rem; font-weight: 700; line-height: 1.45; padding: 0; }
+.fl-evidence .fl-evidence-listen { margin: 8px 0 3px; }
+.fl-evidence-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 7px 0 0;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid #c0cec4;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.fl-evidence-option input { margin: .23em 0 0; width: 1.05em; height: 1.05em; flex-shrink: 0; accent-color: #175653; }
+.fl-evidence-option:has(input:checked) { border-color: #207770; background: #e8f6ef; box-shadow: inset 3px 0 #207770; }
+.fl-evidence-option:focus-within, .fl-evidence summary:focus-visible { outline: 3px solid #316ba5; outline-offset: 2px; }
+.fl-evidence-feedback p { margin: 10px 0 0; padding: 9px 12px; background: #f7ebcd; border-radius: 7px; line-height: 1.45; }
+.fl-evidence-feedback p[data-evidence-result="match"] { background: #e2f2e8; }
+.fl-evidence-feedback [hidden] { display: none; }
+.fl-evidence-sketch { width: 100%; max-height: 102px; display: block; margin: 0 auto 10px; }
+.fl-evidence-chart { margin: 0 0 12px; background: #e7f2ed; border-radius: 8px; padding: 10px; font-size: .93rem; }
+.fl-evidence-chart figcaption { margin: 0 0 6px; font-weight: 700; }
+.fl-evidence-chart ul { margin: 0; padding: 0; list-style: none; }
+.fl-evidence-chart li { display: grid; grid-template-columns: minmax(3em, 1fr) minmax(2em, 1.7fr) 3ch; align-items: center; gap: 8px; margin: 2px 0; }
+.fl-evidence-chart li strong { text-align: end; font-variant-numeric: tabular-nums; }
+.fl-evidence-track, .fl-evidence-track i { display: block; height: 7px; border-radius: 2px; }
+.fl-evidence-track { background: #c8dbd2; }
+.fl-evidence-track i { background: #32786a; }
+@media (forced-colors: active) {
+  .fl-evidence-track i { forced-color-adjust: none; background: CanvasText; }
+}

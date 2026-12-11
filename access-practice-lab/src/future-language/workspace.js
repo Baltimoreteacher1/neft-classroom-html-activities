@@ -6,6 +6,7 @@
 //   - Voice-to-Meaning recording bar (explicit user-initiated start, never auto-records, playback & transcript edit)
 
 import { html, icon } from "../util.js";
+import { bindEvidenceCheck, evidenceCheckHTML } from "./evidence-check.js";
 
 export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", brainstorm = "", canRecord = false, isRecording = false, takes = [], modality = "written", usedVocab = [] }) {
   const tierKey = supportTier === 1 ? "tier1" : supportTier === 3 ? "tier3" : "tier2";
@@ -28,6 +29,7 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
       </div>
     </div>
 
+    ${evidenceCheckHTML(mission, I)}
     <div class="fl-frame-box">
       <div class="fl-frame-top">
         <span class="fl-frame-tag">${I.T(supportTier === 1 ? "Sentence Frame (Tier 1)" : supportTier === 2 ? "Language Cues (Tier 2)" : "Independent Organizer (Tier 3)", supportTier === 1 ? "Marco de oración (Nivel 1)" : supportTier === 2 ? "Pistas de lenguaje (Nivel 2)" : "Organizador independiente (Nivel 3)")}</span>
@@ -96,6 +98,7 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
 export function bindVocabZoneHover(zoneIdsFor) {
   if (typeof document === "undefined" || bindVocabZoneHover.bound) return;
   bindVocabZoneHover.bound = true;
+  bindEvidenceCheck();
   const light = (ids) => {
     for (const z of document.querySelectorAll(".fl-mission-main [data-fl-zone]")) z.classList.toggle("is-blueprint", ids.includes(z.dataset.flZone));
   };

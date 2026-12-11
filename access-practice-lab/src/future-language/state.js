@@ -61,6 +61,9 @@ export function saveDraft(state, missionId, patch) {
 }
 
 export function recordEvidence(state, entry) {
+  // A practice attempt can update the working draft without replacing an earned passport entry.
+  const previous = state.evidence.find((e) => e.missionId === entry.missionId);
+  if (previous?.transferred && !entry.transferred) return state;
   const clean = {
     missionId: entry.missionId,
     titleEn: entry.titleEn || entry.missionId,

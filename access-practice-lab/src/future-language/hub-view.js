@@ -7,6 +7,7 @@ import { cardArtSVG } from "./card-art.js";
 import { ALL_MISSIONS, missionsForBand, systemMeta } from "./catalog.js";
 import { labProgress } from "./engine-progress.js";
 import { labCardsHTML } from "./hub-top.js";
+import { renderWorldSVG } from "./worlds-render.js";
 import { BAND_PROFILE, GRADE_BANDS } from "./schema.js";
 
 const EXHIBITS = [
@@ -72,31 +73,132 @@ export function missionStatus(state, mission) {
   return "new";
 }
 
+// These openings introduce a real decision from the mission without giving away its answer.
+const COVERS = {
+  K: ["wk-sunny-garden", "Where should Pepita plant her seed?", "¿Dónde debería plantar Pepita su semilla?", "Find a spot where the seed can grow. Tell a friend how to get there.", "Busca un lugar donde pueda crecer la semilla. Dile a un amigo cómo llegar."],
+  "1": ["s1-sun-water-lab", "Can you help a sunflower grow?", "¿Puedes ayudar a crecer a un girasol?", "Try giving the plant more water or more sunlight. Tell your partner what changed.", "Prueba con más agua o más luz del sol. Cuéntale a tu pareja qué cambió."],
+  "2-3": ["s23-shade-playground", "The playground is too hot for recess.", "El patio está demasiado caliente para el recreo.", "Try shade trees and light-colored paint. Which change cools the ground? Explain how you know.", "Prueba con árboles que den sombra y pintura clara. ¿Qué cambio enfría el suelo? Explica cómo lo sabes."],
+  "3-5": ["fs35-robot-lab", "Why does Bolt keep dropping the cans?", "¿Por qué se le caen las latas a Bolt?", "Bolt can see each can. He can roll right up to it. Read his sensors and tell the engineer what to fix.", "Bolt ve cada lata y puede acercarse a ella. Lee los datos de sus sensores y dile a la ingeniera qué debe reparar."],
+  "6-8": ["w68-lunar-habitat", "Where would you build a base on the Moon?", "¿Dónde construirías una base en la Luna?", "The crew needs sunlight for power and ice for water. Scout the crater and brief Mission Control on your choice.", "La tripulación necesita luz solar para generar energía y hielo para obtener agua. Explora el cráter y explica tu decisión al centro de control."],
+};
+
+export function missionCoverHTML(I, band, state, soundControl = "") {
+  const bandMissions = missionsForBand(band);
+  const [id, questionEn, questionEs, briefEn, briefEs] = COVERS[band] || COVERS["3-5"];
+  const active = bandMissions.find((m) => m.id === state.activeMissionId && missionStatus(state, m) === "started");
+  const suggested = bandMissions.find((m) => m.id === id);
+  const mission = active || (suggested && missionStatus(state, suggested) === "new" ? suggested : bandMissions.find((m) => missionStatus(state, m) !== "done")) || suggested;
+  if (!mission) return "";
+  const useBrief = mission === suggested && !active;
+  const verb = VERBS[mission.keyLanguageUse];
+  const art = ["garden", "ocean", "city", "lunar"].includes(mission.sceneId) ? renderWorldSVG(mission.sceneId) : cardArtSVG(mission);
+  return html`<header class="fl-mission-cover" aria-labelledby="flCoverQuestion">
+    <div class="fl-cover-top"><p>${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio de Lenguaje del Futuro")}</p>${soundControl}</div>
+    <div class="fl-cover-body">
+      <div class="fl-cover-copy">
+        <p class="fl-cover-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</p>
+        <h1 id="flCoverQuestion" tabindex="-1">${useBrief ? I.T(questionEn, questionEs) : I.T(mission.title.en, mission.title.es)}</h1>
+        <p class="fl-cover-brief">${useBrief ? I.T(briefEn, briefEs) : I.T(mission.intro.en, mission.intro.es)}</p>
+        <button class="fl-cover-launch" type="button" data-fl-open="${mission.id}">${active ? I.T("Continue my mission", "Continuar mi misión") : I.T("Enter the mission", "Entrar en la misión")} ${icon("arrow-right")}</button>
+      </div>
+      <figure class="fl-cover-scene">
+        <div class="fl-cover-picture" aria-hidden="true">${art}</div>
+        <figcaption>${icon(systemMeta(mission.system).icon)} ${I.T(mission.title.en, mission.title.es)}</figcaption>
+      </figure>
+    </div>
+  </header>`;
+}
+
+// A student-facing invitation for each mission. The fuller objective stays in the mission and teacher table.
+const CARD_INVITES = {
+  "wk-sunny-garden": ["Where can a little seed get sun? Show a friend the way.", "¿Dónde le dará el sol a una semilla? Muéstrale el camino a un amigo."],
+  "sk-water-sun-plant": ["What helps a sprout grow tall? Try it and tell a friend.", "¿Qué ayuda a un brote a crecer? Haz la prueba y cuéntaselo a un amigo."],
+  "ek-lost-teddy": ["Bear lost his hat. What does it look like, and where should he look?", "Oso perdió su gorro. ¿Cómo es y dónde debe buscarlo?"],
+  "vk-hello-school": ["Where do you like to play or learn? Tell a new friend.", "¿Dónde te gusta jugar o aprender? Cuéntaselo a un nuevo amigo."],
+  "dk-sunny-picnic": ["It starts to rain at the picnic. What happens next?", "Empieza a llover en el pícnic. ¿Qué pasa después?"],
+  "ck-class-pet": ["Which corner would help your class? Tell us why.", "¿Qué rincón le serviría a tu clase? Cuéntanos por qué."],
+  "w1-school-garden": ["Pick a spot for the vegetable box. Can everyone reach it?", "Elige un lugar para el huerto. ¿Podrán llegar todos?"],
+  "s1-sun-water-lab": ["Give the sunflower water and light. What changes when you try again?", "Dale agua y luz al girasol. ¿Qué cambia al volver a probar?"],
+  "e1-build-tower": ["Sam’s tower wobbles. What could he change so it stays up?", "La torre de Sam se tambalea. ¿Qué podría cambiar para que se mantenga en pie?"],
+  "v1-animal-fact": ["Introduce an animal. Where does it live, and what does it do there?", "Presenta un animal. ¿Dónde vive y qué hace allí?"],
+  "d1-lost-kite": ["The wind takes the kite. Tell how the friends get it back.", "El viento se lleva la cometa. Cuenta cómo la recuperan los amigos."],
+  "c1-playground-pick": ["What would help kids on the playground? Give the class a reason to vote for it.", "¿Qué ayudaría a los niños en el patio? Dale a la clase una razón para votar por tu idea."],
+  "w23-reef-rescue": ["The reef needs help. Which tool should Dr. Lin take, and how can the crew protect the coral?", "El arrecife necesita ayuda. ¿Qué herramienta debe llevar la doctora Lin y cómo puede la tripulación proteger el coral?"],
+  "s23-shade-playground": ["The blacktop is too hot. Test two ways to cool it before recess.", "El suelo del patio quema. Prueba dos formas de enfriarlo antes del recreo."],
+  "e23-bridge-helper": ["Sam’s paper bridge sags. What should he try, and why might it work?", "El puente de papel de Sam se dobla. ¿Qué debería probar y por qué podría funcionar?"],
+  "v23-school-guide": ["A visitor is new to school. Pick a stop and tell them what to look for.", "Alguien visita la escuela por primera vez. Elige una parada y dile en qué fijarse."],
+  "d23-garden-mystery": ["The strawberries are gone. Give your audience a clue before you reveal the ending.", "Las fresas desaparecieron. Dale una pista al público antes de revelar el final."],
+  "c23-library-corner": ["Which park plan would you pick? See if it still works when it rains.", "¿Qué plan elegirías para el parque? Averigua si funciona cuando llueve."],
+  "w35-neighborhood-garden": ["Pick a place for a garden that gets sun and welcomes every neighbor.", "Elige un lugar soleado para un huerto al que todos los vecinos puedan llegar."],
+  "w35-ocean-station": ["The reef is warming. Tell the crew what to measure and how to work near the coral.", "El arrecife se calienta. Dile a la tripulación qué medir y cómo trabajar cerca del coral."],
+  "s35-plant-lab": ["Run a greenhouse trial. Which change made the biggest difference to your plant?", "Haz una prueba en el invernadero. ¿Qué cambio tuvo mayor efecto en tu planta?"],
+  "s35-cool-playground": ["Try two playground designs. Use the temperatures you measure to recommend one.", "Prueba dos diseños para el patio. Usa las temperaturas que midas para recomendar uno."],
+  "e35-science-fair-repair": ["Your partner read the bridge plan differently. Talk through a fold that will hold the load.", "Tu pareja interpretó el plano del puente de otra manera. Explícale cómo hacer un pliegue que soporte el peso."],
+  "e35-library-helper": ["The monarch exhibit is missing a label. Help visitors follow the butterflies’ journey.", "Falta el letrero de la exposición de mariposas monarca. Ayuda a los visitantes a seguir su viaje."],
+  "v35-neighborhood-audio-guide": ["What should a first-time visitor know about your neighborhood? Make an audio stop for them.", "¿Qué debería saber alguien que visita tu barrio por primera vez? Prepara una parada de la audioguía."],
+  "v35-weather-reporter": ["Families are listening. What weather is coming, and how should they prepare?", "Las familias te escuchan. ¿Qué tiempo hará y cómo deberían prepararse?"],
+  "d35-lost-compass": ["The compass breaks. Give your characters a turning point and a way home.", "Se rompe la brújula. Dale un giro a la historia para que tus personajes encuentren el camino a casa."],
+  "d35-time-capsule-story": ["What did someone leave in the schoolyard? Direct the moment your characters find it.", "¿Qué dejó alguien en el patio de la escuela? Dirige la escena en que tus personajes lo descubren."],
+  "c35-vacant-lot-council": ["The empty lot could serve many neighbors. Make the case for one design.", "El terreno vacío podría servir a muchos vecinos. Defiende un diseño."],
+  "c35-school-cafeteria": ["Make a case for one change that would keep lunch from going to waste.", "Defiende un cambio que ayudaría a desperdiciar menos comida en el comedor."],
+  "w68-sustainable-city": ["The block overheats, then floods. Explain a design that could help with both.", "La manzana se recalienta y luego se inunda. Explica un diseño que resuelva ambos problemas."],
+  "w68-lunar-habitat": ["Mission Control needs a site for a lunar base. Where could the crew find power, water and shelter?", "El centro de control necesita un lugar para una base lunar. ¿Dónde encontraría la tripulación energía, agua y refugio?"],
+  "s68-wetland-ecosystem": ["The fish population is in trouble. Track oxygen and fish counts as you test a change.", "La población de peces está en peligro. Registra los niveles de oxígeno y la cantidad de peces mientras pruebas un cambio."],
+  "s68-energy-tradeoffs": ["Buy solar capacity or battery storage? Test a mix the city can afford and explain the compromise.", "¿Más paneles solares o más baterías? Prueba una combinación que la ciudad pueda pagar y explica qué se gana y qué se pierde."],
+  "e68-journalist-factcheck": ["Jordan has a headline. Does the evidence hold up when you check who was counted and what else changed?", "Jordan tiene un titular. ¿Lo respaldan los datos si revisas a quiénes se contó y qué más cambió?"],
+  "e68-historical-perspective": ["Two accounts tell different stories. Tell the curator what a visitor could learn from reading both.", "Dos relatos cuentan historias distintas. Explícale a la curadora qué descubriría un visitante al leer ambos."],
+  "v68-policy-pitch": ["You have the council’s attention. Pitch an idea and answer the objection you expect to hear.", "El consejo te escucha. Presenta una idea y responde a la objeción que esperas oír."],
+  "v68-science-explainer": ["How can a material store heat and release it later? Make the idea clear to a podcast listener.", "¿Cómo puede un material almacenar calor y liberarlo después? Explícaselo a quien escucha tu pódcast."],
+  "d68-two-perspectives": ["Two people see the same mural. Direct the moment each sees something the other missed.", "Dos personas ven el mismo mural. Dirige el momento en que cada una descubre algo que la otra pasó por alto."],
+  "d68-documentary-script": ["Which scene belongs in the final cut? Write a script that gives viewers a reason to keep watching.", "¿Qué escena merece quedar en la versión final? Escribe un guion que mantenga la atención del público."],
+  "c68-heat-action-council": ["There’s a heat warning and a limited budget. Defend who gets help first.", "Hay una alerta de calor y el presupuesto es limitado. Defiende a quién se debe ayudar primero."],
+  "c68-research-supply-council": ["Make a plan for the expedition supplies. What stays on board when cargo space shrinks?", "Planifica los suministros de la expedición. ¿Qué se queda a bordo si se reduce el espacio de carga?"],
+  "fw35-transit-hub": ["A rider needs to catch the Sky Train. Give directions they can follow from the entrance.", "Un pasajero necesita tomar el Sky Train. Dale indicaciones que pueda seguir desde la entrada."],
+  "fs35-robot-lab": ["Bolt sees the cans but keeps dropping them. Read his sensors and tell the engineer what to fix.", "Bolt ve las latas, pero se le caen. Lee los datos de sus sensores y dile a la ingeniera qué debe reparar."],
+  "fs35-eco-station": ["The pond readings are changing. What pattern do you notice, and what would help?", "Las mediciones del estanque están cambiando. ¿Qué patrón observas y qué ayudaría?"],
+  "fc35-market": ["You get one market stall. Which item will you sell, and what evidence backs your choice?", "Tienes un puesto en el mercado. ¿Qué producto venderás y qué datos respaldan tu elección?"],
+  "fs35-comms-center": ["A voice message has a long way to travel. Tell what happens from recording to arrival.", "Un mensaje de voz tiene un largo viaje por delante. Cuenta qué pasa desde que se graba hasta que llega."],
+  "fw35-space-station": ["The capsule is closing in. Give the commander the docking steps in order.", "La cápsula se acerca. Dale al comandante los pasos para acoplarse en el orden correcto."],
+  "fc35-green-city": ["A city lot is up for grabs. Use the neighborhood evidence to argue for its next use.", "Hay un terreno disponible en la ciudad. Usa los datos del barrio para defender el uso que propones."],
+  "fc35-museum": ["A clay object has no label. What clues tell you how someone used it?", "Un objeto de arcilla no tiene etiqueta. ¿Qué pistas indican para qué se usaba?"],
+  "fc35-emergency": ["Floodwater is rising. Which plan gives students the safest way to get help?", "El agua de la inundación está subiendo. ¿Con qué plan pueden los estudiantes conseguir ayuda de forma más segura?"],
+  "fw68-transit-hub": ["A closure blocks the usual route. Guide a rider to Platform 3 without using stairs.", "Un cierre bloquea la ruta habitual. Guía a un pasajero al andén 3 sin usar escaleras."],
+  "fs68-robot-lab": ["ARC-7 keeps shutting down. Build a diagnosis from the readouts and explain why the fault stops the robot.", "ARC-7 se apaga repetidamente. Usa los datos para diagnosticar la avería y explicar por qué se detiene el robot."],
+  "fs68-eco-station": ["Something is changing in the bay. Use a pattern in the readings to justify your recommendation.", "Algo está cambiando en la bahía. Usa un patrón de las mediciones para justificar tu recomendación."],
+  "fc68-market": ["Two businesses want the last stall. Defend your pick and answer the strongest case for the other.", "Dos negocios quieren el último puesto. Defiende tu elección y responde al mejor argumento a favor del otro."],
+  "fs68-comms-center": ["An alert must arrive in another language. Trace its path so a new operator can follow it.", "Una alerta debe llegar en otro idioma. Describe su recorrido para que un nuevo operador pueda seguirlo."],
+  "fw68-space-station": ["Flight Control is waiting. Give the docking crew four precise instructions in sequence.", "El centro de control está esperando. Dale a la tripulación cuatro instrucciones precisas y en orden para acoplarse."],
+  "fc68-green-city": ["Neighbors disagree about Lot 14. Which design makes the better case, and what evidence challenges it?", "Los vecinos no se ponen de acuerdo sobre el lote 14. ¿Qué diseño defenderías y qué datos lo ponen en duda?"],
+  "fc68-museum": ["Who should decide what happens to an artifact? Weigh both perspectives before you advise the museum.", "¿Quién debería decidir qué se hace con un objeto histórico? Sopesa las dos perspectivas antes de aconsejar al museo."],
+  "fc68-emergency": ["The city needs a heat-wave plan. Defend your response and explain why the alternative falls short.", "La ciudad necesita un plan para la ola de calor. Defiende tu propuesta y explica por qué la otra se queda corta."],
+};
+
 function missionCardHTML(I, m, state) {
   const sys = systemMeta(m.system);
   const verb = VERBS[m.keyLanguageUse];
   const status = missionStatus(state, m);
+  const [inviteEn, inviteEs] = CARD_INVITES[m.id] || [m.purpose.en, m.purpose.es];
   const statusText = status === "done" ? I.T("Finished", "Terminada") : status === "started" ? I.T("Keep going", "Sigue") : "";
   return html`<li class="fl-mcard fl-tone--${sys.tone}${status === "done" ? " is-done" : ""}" data-fl-card-system="${m.system}" data-fl-card-verb="${m.keyLanguageUse}">
     <div class="fl-mcard-art">${cardArtSVG(m)}${statusText ? html`<span class="fl-mcard-status is-${status}">${status === "done" ? "✓ " : ""}${statusText}</span>` : ""}</div>
     <div class="fl-mcard-body">
       <p class="fl-mcard-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</p>
       <h3><button type="button" class="fl-mcard-open" data-fl-open="${m.id}">${I.T(m.title.en, m.title.es)}</button></h3>
-      <p class="fl-mcard-do">${I.T(m.purpose.en, m.purpose.es)}</p>
+      <p class="fl-mcard-do">${I.T(inviteEn, inviteEs)}</p>
       <p class="fl-mcard-lab">${I.T(sys.en, sys.es)}</p>
     </div>
   </li>`;
 }
 
-export function exploreViewHTML(I, band, state, ui, navHTML = "") {
+export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "") {
   const bandMissions = missionsForBand(band);
   const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
   const picker = BAND_INFO[band]?.picker || band;
-  const verbs = VERB_ORDER.filter((v) => bandMissions.some((m) => m.keyLanguageUse === v));
+  const scoped = ui.systemFilter === "all" ? bandMissions : bandMissions.filter((m) => m.system === ui.systemFilter);
+  const verbs = VERB_ORDER.filter((v) => scoped.some((m) => m.keyLanguageUse === v));
   if (ui.verbFilter !== "all" && !verbs.includes(ui.verbFilter)) ui.verbFilter = "all";
   const statusRank = { started: 0, new: 1, done: 2 };
-  const shown = bandMissions
-    .filter((m) => ui.systemFilter === "all" || m.system === ui.systemFilter)
+  const shown = scoped
     .filter((m) => ui.verbFilter === "all" || m.keyLanguageUse === ui.verbFilter)
     .map((m, i) => ({ m, i, r: statusRank[missionStatus(state, m)] }))
     .sort((a, b) => a.r - b.r || a.i - b.i)
@@ -106,9 +208,7 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "") {
   const lab = ui.systemFilter !== "all" ? systemMeta(ui.systemFilter) : null;
 
   const progress = labProgress(state, band, ALL_MISSIONS);
-  return html`<div class="fl-explore">
-    ${navHTML}
-    ${labCardsHTML(I, progress, ui.systemFilter, picker)}
+  const catalog = html`
 
     ${
       profile.audioFirst
@@ -123,11 +223,11 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "") {
       </header>
       <div class="fl-verb-row" role="group" aria-label="${I.S("What do you want to do?", "¿Qué quieres hacer?")}">
         <button type="button" class="fl-verb${ui.verbFilter === "all" ? " is-on" : ""}" data-fl-verb="all" aria-pressed="${ui.verbFilter === "all" ? "true" : "false"}">
-          ${I.T("Show me everything", "Mostrar todo")} <span class="fl-verb-n">${bandMissions.length}</span>
+          ${I.T("Show me everything", "Mostrar todo")} <span class="fl-verb-n">${scoped.length}</span>
         </button>
         ${verbs.map((v) => {
           const on = ui.verbFilter === v;
-          const n = bandMissions.filter((m) => m.keyLanguageUse === v).length;
+          const n = scoped.filter((m) => m.keyLanguageUse === v).length;
           return html`<button type="button" class="fl-verb${on ? " is-on" : ""}" data-fl-verb="${v}" aria-pressed="${on ? "true" : "false"}">
             ${icon(VERBS[v].icon)} ${I.T(VERBS[v].en, VERBS[v].es)} <span class="fl-verb-n">${n}</span>
           </button>`;
@@ -153,6 +253,15 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "") {
       }
     </section>
 
+  `;
+  return html`<div class="fl-explore">
+    ${navHTML}
+    ${labCardsHTML(I, progress, ui.systemFilter, picker, catalog)}
+    ${engineHTML ? html`<section class="fl-engine-progress-panel" aria-labelledby="flEngineProgressTitle">
+      <div><h2 id="flEngineProgressTitle">${I.T("Your lab progress", "Tu progreso en los laboratorios")}</h2>
+      <p>${I.T(`You've finished ${progress.doneTotal} of ${progress.missionTotal} missions in this grade band.`, `Has terminado ${progress.doneTotal} de ${progress.missionTotal} misiones en este grupo de grados.`)}</p></div>
+      ${engineHTML}
+    </section>` : ""}
     <details class="fl-educator-fold">
       <summary>${I.T("For teachers: goals, WIDA alignment and privacy", "Para docentes: metas, alineación WIDA y privacidad")}</summary>
       <div class="fl-exhibits">

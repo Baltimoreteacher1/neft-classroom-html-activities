@@ -1,0 +1,75 @@
+.fl-listener {
+  margin-block: 1rem;
+  color: #182f44;
+  background: #f6f8fb;
+  border: 1px solid #aabdc9;
+  border-radius: 1rem;
+  overflow: clip;
+}
+.fl-listener > summary {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  list-style: none;
+  min-height: 48px;
+  padding: .65rem 1rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fl-listener > summary::-webkit-details-marker { display: none; }
+.fl-listener > summary::after { content: "+"; margin-inline-start: auto; font-size: 1.3em; }
+.fl-listener[open] > summary::after { content: "−"; }
+.fl-listener > summary:focus-visible { outline: 3px solid #005c8a; outline-offset: -4px; }
+.fl-listener-body { padding: 0 clamp(.8rem, 3vw, 1.35rem) 1rem; }
+.fl-listener-body .fl-listener-invite { margin-block: .25rem .8rem; }
+.fl-listener-body blockquote {
+  position: relative;
+  inline-size: fit-content;
+  margin: .5rem 0 1.1rem;
+  border: 0;
+  border-radius: 1rem 1rem 1rem 0;
+  padding: .8rem 1rem;
+  background: #203f59;
+  color: #fff;
+  font-size: 1.08em;
+  font-weight: 650;
+}
+.fl-listener-body blockquote .bi-es { color: #e0f2f8; }
+.fl-listener-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .6rem;
+  margin-block: .9rem;
+}
+.fl-listener-choices button {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  background: #fff;
+  color: #182f44;
+  border: 2px solid #a7b9c6;
+  border-radius: .65rem;
+  padding: .75rem;
+  text-align: start;
+  font: inherit;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.fl-listener-choices button:hover { border-color: #406779; }
+.fl-listener-choices button[aria-pressed="true"] { border-color: #23586d; background: #e1f1f3; }
+.fl-listener-letter {
+  flex: none;
+  display: grid;
+  place-content: center;
+  inline-size: 1.55em;
+  block-size: 1.55em;
+  color: #fff;
+  background: #28546a;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.fl-listener-result { padding: .85rem 1rem; border-inline-start: 4px solid #237471; background: #fff; }
+.fl-listener-result p { margin-block: .4rem 0; }
+.fl-listener-result .fl-listener-tip { margin-top: .7rem; }
+.fl-listener-body [data-fl-listener-revise] { margin-top: .75rem; }
+.fl-listener-body [hidden] { display: none; }

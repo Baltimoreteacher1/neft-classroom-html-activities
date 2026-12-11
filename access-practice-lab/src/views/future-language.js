@@ -14,6 +14,7 @@ import { playRecording, speak, stop as stopSpeech } from "../speech.js";
 import { BASE, announce, ensureStylesheet, html, icon, toHtml } from "../util.js";
 import { evaluateResponse, evaluateTransfer, normalize, parseLanguageActions, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
+import { chooseListenerMessage, listenerCheckHTML } from "../future-language/listener-check.js";
 import { renderEngineSVG } from "../future-language/illustrations.js";
 import { worldStageHTML } from "../future-language/worlds-hotspots.js";
 import { celebrateNewGoals, liveStageUpdate, sfxToggleHTML } from "../future-language/stage-live.js";
@@ -35,7 +36,7 @@ import { waxSealHTML } from "../future-language/passport-atlas.js";
 import { passportViewHTML } from "../future-language/passport-view.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { engineValues, labProgress } from "../future-language/engine-progress.js";
-import { VERBS, bandPickerHTML, exploreViewHTML } from "../future-language/hub-view.js";
+import { VERBS, bandPickerHTML, exploreViewHTML, missionCoverHTML } from "../future-language/hub-view.js";
 import { hasLiveArt, liveAnnouncement, liveCardHTML, storyLines, worldSummary } from "../future-language/live-card.js";
 import { startEngineRive } from "../future-language/engine-rive.js";
 import { startWetlandRive } from "../future-language/wetland-rive.js";
@@ -64,6 +65,7 @@ import * as sfx from "../future-language/sfx.js";
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
 const ui = {
   tab: "explore", // "explore" | "mission" | "passport"
+  routeApplied: false,
   systemFilter: "all",
   verbFilter: "all", // Key Language Use chosen on the hub ("all" | "Explain" | ...)
   showAllCards: false,
@@ -435,6 +437,7 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
           </div>`
         : ""
     }
+    ${evalRes.status !== "empty" && !ui.transferResult[mission.id]?.passed ? listenerCheckHTML(I, mission) : ""}
     ${echoHTML(I, mission, ui.echo[mission.id])}
     ${
       ui.transferResult[mission.id]?.passed
@@ -642,7 +645,7 @@ function engineThumbHTML(band, state) {
 }
 
 export async function render(ctx) {
-  await Promise.all(["future-language.css", "fl-worlds-sims.css", "fl-stages-b.css", "fl-worldsim-hub.css"].map((f) => ensureStylesheet(f)));
+  await Promise.all(["future-language.css", "fl-worlds-sims.css", "fl-stages-b.css", "fl-worldsim-hub.css", "fl-evidence.css", "fl-listener.css", "fl-mission-discovery.css"].map((f) => ensureStylesheet(f)));
   startPartnerRive();
   startEngineRive();
   startWetlandRive();
@@ -657,22 +660,30 @@ export async function render(ctx) {
   const band = currentBand(ctx);
   const state = loadFutureState();
 
-  // Deep-link support: /future-language/<system>/<missionId> or ?tab=passport
-  if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
-    ui.activeMissionId = ctx.route.missionId;
-    ui.tab = "mission";
-    // ?tier=1|2|3 (a teacher's link) sets the starting support once; the learner's own tier buttons still work.
-    const tier = Number(ctx.route.tier);
-    const tierKey = `${ctx.route.missionId}:${tier}`;
-    if ([1, 2, 3].includes(tier) && ui.tierLinkApplied !== tierKey) {
-      ui.tierLinkApplied = tierKey;
-      ui.supportTierOverride[ctx.route.missionId] = tier;
+  if (!ui.routeApplied) {
+    ui.routeApplied = true;
+    ui.transferDraft = "";
+    ui.tierLinkApplied = "";
+    ui.systemFilter = "all";
+    // Deep-link support: /future-language/<system>/<missionId> or ?tab=passport
+    if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
+      ui.activeMissionId = ctx.route.missionId;
+      ui.tab = "mission";
+      // ?tier=1|2|3 (a teacher's link) sets the starting support once; the learner's own tier buttons still work.
+      const tier = Number(ctx.route.tier);
+      const tierKey = `${ctx.route.missionId}:${tier}`;
+      if ([1, 2, 3].includes(tier) && ui.tierLinkApplied !== tierKey) {
+        ui.tierLinkApplied = tierKey;
+        ui.supportTierOverride[ctx.route.missionId] = tier;
+      }
+    } else if (ctx.route?.system && SYSTEMS.some((s) => s.id === ctx.route.system)) {
+      ui.systemFilter = ctx.route.system;
+      ui.tab = "explore";
+    } else if (ctx.route?.tab === "passport") {
+      ui.tab = "passport";
+    } else {
+      ui.tab = "explore";
     }
-  } else if (ctx.route?.system && SYSTEMS.some((s) => s.id === ctx.route.system)) {
-    ui.systemFilter = ctx.route.system;
-    if (ui.tab !== "mission") ui.tab = "explore";
-  } else if (ctx.route?.tab === "passport") {
-    ui.tab = "passport";
   }
 
   const activeMission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
@@ -711,7 +722,9 @@ export async function render(ctx) {
               </div>
               ${sfxToggleHTML(I)}
             </header>`
-          : html`<header class="fl-hero">
+          : ui.tab === "explore"
+            ? missionCoverHTML(I, band, state, sfxToggleHTML(I))
+            : html`<header class="fl-hero">
               <div class="fl-hero-grid">
                 <div class="fl-hero-copy">
                   <div class="fl-eyebrow-row">
@@ -726,7 +739,7 @@ export async function render(ctx) {
                 </div>
                 ${engineThumbHTML(band, state)}
               </div>
-              ${ui.tab === "explore" ? "" : heroNav}
+              ${heroNav}
             </header>`
       }
 
@@ -736,7 +749,7 @@ export async function render(ctx) {
             ? activeMissionViewHTML(I, activeMission, state)
             : ui.tab === "passport"
               ? passportViewHTML(I, band, state)
-              : exploreViewHTML(I, band, state, ui, heroNav)
+              : exploreViewHTML(I, band, state, ui, heroNav, engineThumbHTML(band, state))
         }
       </div>
     </div>`,
@@ -1007,9 +1020,10 @@ export async function onClick(e, ctx) {
 
   const tabBtn = e.target.closest?.("[data-fl-tab]");
   if (tabBtn) {
-    ui.tab = tabBtn.dataset.flTab;
-    ctx.rerender();
-    window.scrollTo?.(0, 0);
+    const tab = tabBtn.dataset.flTab;
+    if (tab === ui.tab) return true;
+    const picker = BAND_INFO[currentBand(ctx)]?.picker || currentBand(ctx);
+    await ctx.navigate(`${BASE}/future-language?grades=${picker}${tab === "passport" ? "&tab=passport" : ""}`);
     return true;
   }
 
@@ -1058,9 +1072,8 @@ export async function onClick(e, ctx) {
       resetCausalBeams();
       ui.activeVocab = m.vocabulary[0]?.word || "";
       ui.tab = "mission";
-      ui.transferDraft = "";
-      ctx.rerender();
-      window.scrollTo?.(0, 0);
+      const picker = BAND_INFO[m.gradeBand]?.picker || m.gradeBand;
+      await ctx.navigate(`${BASE}/future-language/${m.system}/${m.id}?grades=${picker}`);
     }
     return true;
   }
@@ -1094,6 +1107,12 @@ export async function onClick(e, ctx) {
 
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return false;
+
+  const listenerPick = e.target.closest?.("[data-fl-listener-pick]");
+  if (listenerPick) {
+    chooseListenerMessage(listenerPick, I, mission);
+    return true;
+  }
 
   const blankClick = e.target.closest?.("[data-fl-forge-blank]");
   if (blankClick) {
@@ -1368,7 +1387,7 @@ export async function onClick(e, ctx) {
 
   if (e.target.closest?.("[data-fl-focus-draft]")) {
     const blank = document.querySelector("[data-fl-forge-blank]");
-    if (blank && ui.lastTiles[mission.id]) {
+    if (blank && document.querySelector("[data-fl-draft]")?.hidden) {
       blank.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
       blank.focus({ preventScroll: true });
       return true;
@@ -1400,6 +1419,12 @@ export async function onClick(e, ctx) {
   if (e.target.closest?.("[data-fl-evaluate]")) {
     const ta = document.querySelector("[data-fl-draft]");
     const text = ta ? ta.value : "";
+    if (!text.trim()) {
+      const input = document.querySelector("[data-fl-forge-blank]") || ta;
+      input?.focus();
+      announce(I.S("Add words to your message, then test it.", "Añade palabras a tu mensaje y pruébalo."));
+      return true;
+    }
     const attempt = (ui.attemptCount[mission.id] || 0) + 1;
     ui.attemptCount[mission.id] = attempt;
     const prev = ui.lastEval[mission.id] || null;
@@ -1417,10 +1442,12 @@ export async function onClick(e, ctx) {
 
     let state = loadFutureState();
     const existing = state.activeDrafts[mission.id] || {};
+    const initialDraft = existing.initialDraft || text;
+    const revisedDraft = initialDraft.trim() !== text.trim() ? text : "";
     state = saveDraft(state, mission.id, {
       draft: text,
-      initialDraft: existing.initialDraft || text,
-      revisedDraft: attempt >= 2 ? text : existing.revisedDraft || "",
+      initialDraft,
+      revisedDraft,
     });
     // A sentence built from Word Tiles is the full tier-1 frame, so it counts as the most supported work and
     // never nudges the student toward the no-frame level.
@@ -1438,10 +1465,10 @@ export async function onClick(e, ctx) {
       supportTier,
       contentScore: result.contentScore,
       languageScore: result.languageScore,
-      revised: attempt >= 2 && result.improvedFromPrevious,
+      revised: Boolean(revisedDraft),
       transferred: false,
-      initialDraft: existing.initialDraft || text,
-      revisedDraft: attempt >= 2 ? text : "",
+      initialDraft,
+      revisedDraft,
     });
     saveFutureState(state);
     await ctx.rerender();
@@ -1492,7 +1519,7 @@ export async function onClick(e, ctx) {
         revised: Boolean(existing.revisedDraft),
         transferred: true,
         initialDraft: existing.initialDraft || existing.draft || "",
-        revisedDraft: existing.revisedDraft || existing.draft || "",
+        revisedDraft: existing.revisedDraft || "",
         transferResponse: text,
       });
       saveFutureState(state);
@@ -1513,6 +1540,7 @@ export async function onClick(e, ctx) {
 }
 
 export function unmount() {
+  ui.routeApplied = false;
   ui.film?.stop();
   ui.film = null;
   ui.ribbon?.stop();

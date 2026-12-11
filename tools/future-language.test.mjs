@@ -674,3 +674,19 @@ test("future-language unmount calls real recorder.stop() export (never unexporte
   assert.doesNotMatch(curSrc, /\brec\.stopActive\b/);
   assert.match(flSrc, /export function unmount\(\)[\s\S]*?\brec\.stop\(\)/);
 });
+
+test("revisiting a finished mission keeps its passport work until a new transfer is finished", () => {
+  const completed = recordEvidence(loadFutureState(() => null), {
+    missionId: "w68-sustainable-city", band: "6-8", klu: "Explain",
+    initialDraft: "A first idea.", transferResponse: "A finished message.", transferred: true,
+  });
+  const practice = recordEvidence(completed, {
+    missionId: "w68-sustainable-city", band: "6-8", klu: "Explain", transferred: false,
+  });
+  assert.deepEqual(practice.evidence, completed.evidence);
+  const updated = recordEvidence(practice, {
+    ...completed.evidence[0], transferResponse: "A different solution.", transferred: true,
+  });
+  assert.equal(updated.evidence.length, 1);
+  assert.equal(updated.evidence[0].transferResponse, "A different solution.");
+});

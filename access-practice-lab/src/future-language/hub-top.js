@@ -103,7 +103,7 @@ function ringSVG(p, color) {
  * query value the Museum link carries. Six lab cards filter the missions below (a toggle: aria-pressed + a "Showing"
  * tag, not colour alone); the Museum card links out and the Passport card opens the passport tab.
  */
-export function labCardsHTML(I, progress, focus, picker) {
+export function labCardsHTML(I, progress, focus, picker, catalog = "") {
   const summary =
     progress.doneTotal === 0
       ? I.T("Pick a lab to see its missions.", "Elige un laboratorio para ver sus misiones.")
@@ -111,9 +111,9 @@ export function labCardsHTML(I, progress, focus, picker) {
           `${progress.labsLit} of 6 labs lit · ${progress.doneTotal} of ${progress.missionTotal} missions finished. Pick a lab to see its missions.`,
           `${progress.labsLit} de 6 laboratorios encendidos · ${progress.doneTotal} de ${progress.missionTotal} misiones terminadas. Elige un laboratorio para ver sus misiones.`,
         );
-  return html`<section class="fl-labs" aria-labelledby="flLabsTitle">
+  return html`<section class="fl-labs fl-discovery-labs" aria-labelledby="flLabsTitle">
     <header class="fl-labs-head">
-      <h2 id="flLabsTitle">${I.T("Choose what to do", "Elige qué hacer")}</h2>
+      <h2 id="flLabsTitle">${I.T("Explore the six labs", "Explora los seis laboratorios")}</h2>
       <p class="fl-engine-summary">${summary}</p>
       ${
         focus !== "all"
@@ -139,6 +139,12 @@ export function labCardsHTML(I, progress, focus, picker) {
           </button>
         </li>`;
       })}
+    </ul>
+  </section>
+  ${catalog}
+  <section class="fl-labs fl-discovery-links" aria-labelledby="flMorePlaces">
+    <header class="fl-labs-head"><h2 id="flMorePlaces">${I.T("Museums, studios and your passport", "Museos, estudios y tu pasaporte")}</h2></header>
+    <ul class="fl-lab-grid" role="list">
       <li>
         <a class="fl-lab-card fl-lab--museum" href="${BASE}/museum?grades=${picker}">
           <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>

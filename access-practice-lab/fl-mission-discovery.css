@@ -1,0 +1,137 @@
+/* The featured mission opens straight into the same workspace as its catalog card. */
+.fl-mission-cover {
+  --cover-ink: #152f38;
+  --cover-paper: #fffcf2;
+  min-width: 0;
+  color: var(--cover-ink);
+  background: var(--cover-paper);
+  border: 1px solid #bfcbc2;
+  border-radius: 1rem;
+  overflow: clip;
+}
+.fl-cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .65rem;
+  padding: .65rem clamp(1rem, 2.5vw, 2.3rem);
+  background: #163b40;
+  color: white;
+}
+.fl-cover-top p,
+.fl-cover-verb,
+.fl-cover-scene figcaption {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  font-weight: 700;
+}
+.fl-cover-top .ico,
+.fl-cover-verb .ico,
+.fl-cover-scene .ico,
+.fl-cover-launch .ico {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.fl-cover-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+}
+.fl-cover-copy { min-width: 0; }
+.fl-cover-verb { margin-bottom: .5rem; color: #25665c; }
+.fl-mission-cover h1 {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--cover-ink);
+  font-family: Georgia, Cambria, serif;
+  font-size: clamp(2.15rem, 4vw, 4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -.036em;
+  text-wrap: balance;
+}
+.fl-mission-cover h1 .bi-es { font-size: .65em; }
+.fl-cover-brief {
+  max-width: 44ch;
+  margin: .85rem 0 1.1rem;
+  color: #2a4449;
+  font-size: clamp(1rem, 1.3vw, 1.14rem);
+  line-height: 1.48;
+}
+.fl-cover-launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 46px;
+  max-width: 100%;
+  padding: .65rem 1.1rem;
+  border: 2px solid #173f3e;
+  border-radius: .5rem;
+  color: #fff;
+  background: #17564c;
+  font: inherit;
+  font-weight: 750;
+  text-align: start;
+  cursor: pointer;
+}
+.fl-cover-launch:hover { background: #103f38; }
+.fl-cover-launch:focus-visible { outline: 3px solid #814612; outline-offset: 3px; }
+.fl-cover-scene {
+  min-width: 0;
+  margin: 0;
+  padding: .45rem;
+  background: #fff;
+  border: 1px solid #b6c7bd;
+  border-radius: .65rem;
+  box-shadow: 0 4px 0 #d8ded1;
+}
+.fl-cover-picture {
+  overflow: hidden;
+  border-radius: .35rem;
+  background: #e7eeeb;
+}
+.fl-cover-picture > svg { display: block; width: 100%; max-width: none; height: auto; }
+.fl-cover-scene figcaption {
+  padding: .55rem .35rem .2rem;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: #254644;
+}
+.fl-explore .fl-discovery-labs .fl-lab-card {
+  border-width: 1px;
+  border-top-width: 4px;
+  border-radius: .7rem;
+  box-shadow: none;
+}
+.fl-explore .fl-mcard { border-width: 1px; border-color: #bdcdc8; }
+.fl-explore .fl-mcard-open { text-wrap: balance; }
+.fl-engine-progress-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem);
+  align-items: center;
+  gap: .75rem 1.5rem;
+  padding: 1.1rem clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--fl-border);
+  border-radius: .9rem;
+  background: white;
+}
+.fl-engine-progress-panel h2,
+.fl-engine-progress-panel p { margin: 0; }
+.fl-engine-progress-panel .fl-hero-art { display: flex; }
+.fl-engine-progress-panel .fl-engine { width: 100%; margin: 0; }
+@media (max-width: 650px) {
+  .fl-cover-body { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+  .fl-cover-scene { max-width: 27rem; width: 100%; box-sizing: border-box; }
+  .fl-cover-picture > svg { max-height: 10.25rem; }
+  .fl-cover-top { padding: .55rem .85rem; }
+  .fl-mission-cover h1 { font-size: clamp(1.95rem, 7vw, 2.7rem); }
+  .fl-engine-progress-panel { grid-template-columns: minmax(0, 1fr); }
+  .fl-engine-progress-panel .fl-hero-art { align-items: start; }
+  .fl-engine-progress-panel .fl-engine { max-width: 20rem; }
+}
