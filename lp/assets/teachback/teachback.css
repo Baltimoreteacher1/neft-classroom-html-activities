@@ -1,0 +1,374 @@
+/* Teach-Back Postcard family view (/family/postcard/). Mobile first; tokens from site.css so the access profile's
+   themes, text size and spacing apply. The EN / ES / both view uses the shared .fr-root rules in site.css. */
+
+.pc-root {
+  gap: var(--s4);
+  padding-block: var(--s3) var(--s5);
+  max-width: 46rem;
+}
+.pc-root :where(h2, h3, h4) {
+  margin: 0;
+}
+.pc-root :where(p, ul, ol) {
+  margin-block: 0;
+}
+
+/* The reading-language switch: 44px targets on this page. */
+.pc-root .fr-seg-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+.pc-lang-bar {
+  margin-bottom: var(--s2);
+}
+
+/* Spanish first when the postcard says so (LANG = S), in the both-languages view. */
+.pc-root[data-pc-first="es"] .fr-bi .fr-es,
+.pc-root[data-pc-first="es"] .pc-w-es,
+.pc-root[data-pc-first="es"] .pc-q .fr-es {
+  order: -1;
+}
+.pc-root[data-pc-first="es"][data-fr-view="bilingual"] .fr-bi .fr-en {
+  font-size: max(0.9em, 0.8125rem);
+  color: var(--muted);
+  font-weight: 400;
+}
+.pc-root[data-pc-first="es"][data-fr-view="bilingual"] .fr-bi .fr-es {
+  font-size: inherit;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.pc-card-region {
+  display: grid;
+  gap: var(--s2);
+}
+.pc-card {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s3);
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-top: 6px solid var(--teal);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.pc-meta {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.pc-part {
+  display: grid;
+  gap: var(--s1);
+}
+.pc-part h3,
+.pc-reflect h3,
+.pc-echo h3,
+.pc-msg h3 {
+  font-size: var(--fs-lg);
+  color: var(--text);
+}
+
+/* Words: English and Spanish side by side, a speaker button each. */
+.pc-words {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.pc-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  padding: var(--s2);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.pc-w {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+.pc-w-text {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pc-w-es .pc-w-text {
+  font-weight: 600;
+  color: var(--teal-ink);
+}
+.pc-cognate {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--amber-tint);
+  border: 1px solid var(--amber);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.pc-say {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pc-say:hover {
+  border-color: var(--primary);
+}
+
+.pc-frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  background: var(--teal-tint);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.pc-routine {
+  display: grid;
+  gap: var(--s1);
+  padding-left: 1.4em;
+}
+.pc-q {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  font-size: var(--fs-md);
+}
+.pc-q > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+.pc-praise {
+  padding: var(--s2);
+  background: var(--amber-tint);
+  border-radius: var(--radius-sm);
+}
+
+/* Reflection: large single-choice buttons. */
+.pc-reflect,
+.pc-echo,
+.pc-msg {
+  display: grid;
+  gap: var(--s2);
+}
+.pc-reflect {
+  padding-top: var(--s3);
+  border-top: 1.5px dashed var(--line-strong);
+}
+.pc-group {
+  display: grid;
+  gap: var(--s1);
+}
+.pc-group h4 {
+  font-size: var(--fs-md);
+}
+.pc-picks {
+  display: grid;
+  gap: var(--s1);
+}
+.pc-group-done .pc-picks,
+.pc-group-lang .pc-picks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.pc-picks:has(.pc-pick-sm) {
+  display: flex;
+  flex-wrap: wrap;
+}
+.pc-pick {
+  min-height: 56px;
+  padding: 0.6rem 1rem;
+  text-align: left;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pc-pick-sm {
+  min-height: 44px;
+  min-width: 56px;
+  text-align: center;
+}
+.pc-pick:hover {
+  border-color: var(--primary);
+}
+.pc-pick[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.pc-pick[aria-pressed="true"] .fr-bi .fr-es,
+.pc-pick[aria-pressed="true"] .fr-bi .fr-en {
+  color: inherit;
+}
+.pc-pick[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.pc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.pc-actions .btn {
+  min-height: 44px;
+}
+.pc-need {
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* The Home Echo: big, grouped for copying by hand. */
+.pc-echo {
+  scroll-margin-top: 5rem; /* clear the sticky site header */
+  padding: var(--s3);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.pc-echo h3:focus {
+  outline: none;
+}
+.pc-echo h3:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+/* Inline-block groups, not flex items, so the code's text reads as one unbroken string when copied. */
+.pc-code {
+  display: block;
+  line-height: 1.9;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+.pc-code-group {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+}
+.pc-code-dash {
+  color: var(--muted);
+}
+.pc-qr svg {
+  display: block;
+  width: min(176px, 100%);
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+.pc-msg {
+  padding: var(--s1) 0;
+}
+
+/* Static explainer and links. */
+.pc-about {
+  display: grid;
+  gap: var(--s2);
+}
+.pc-about-list {
+  display: grid;
+  gap: var(--s1);
+  padding-left: 1.4em;
+}
+.pc-links ul {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--s2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.pc-links .btn {
+  min-height: 44px;
+}
+.pc-nojs {
+  padding: var(--s2);
+  background: var(--amber-tint);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.pc-root :where(button, a):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 40rem) {
+  .pc-reflect .pc-group-reflection .pc-picks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-root * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: only the Echo (lib.js printOnly hides the rest), large and black on white. */
+@media print {
+  .pc-echo {
+    border: 2px solid #000;
+    background: #fff;
+    color: #000;
+    break-inside: avoid;
+  }
+  .pc-code {
+    color: #000;
+    font-size: 28pt;
+  }
+  .pc-code-group {
+    border-color: #000;
+  }
+  .pc-qr svg {
+    width: 2in;
+    border: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Suggest a better translation (lp/assets/teachback/suggest.js): only where Spanish is on screen, never in print. */
+.suggest-es {
+  margin-top: var(--s2, 0.75rem);
+}
+.fr-root[data-fr-view="en"] .suggest-es {
+  display: none;
+}
+@media print {
+  .suggest-es {
+    display: none;
+  }
+}

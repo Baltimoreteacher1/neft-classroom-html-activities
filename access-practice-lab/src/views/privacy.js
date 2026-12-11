@@ -157,7 +157,7 @@ export const PRIVACY_SECTIONS = [
       ],
       [
         "Luma, the family guide: when it cannot answer on its own, your question and up to three earlier questions go to Google Gemini, or else Anthropic Claude Haiku, or else Cloudflare Workers AI. The site removes emails, long numbers, street addresses and names it recognizes first, but this can miss things, so do not type names. This site does not keep the question; the AI company may keep a copy for a limited time under its own terms.",
-        "Luma, la guía para familias: cuando no puede responder sola, tu pregunta y hasta tres preguntas anteriores van a Google Gemini, o si no a Anthropic Claude Haiku, o si no a Cloudflare Workers AI. Antes el sitio quita correos, números largos, direcciones y los nombres que reconoce, pero puede fallar, así que no escribas nombres. Este sitio no guarda la pregunta; la empresa de IA puede conservar una copia por un tiempo limitado según sus condiciones.",
+        "Luma, la guía para familias: cuando no puede responder sola, su pregunta y hasta tres preguntas anteriores van a Google Gemini, o si no a Anthropic Claude Haiku, o si no a Cloudflare Workers AI. Antes el sitio quita correos, números largos, direcciones y los nombres que reconoce, pero puede fallar, así que no escriba nombres. Este sitio no guarda la pregunta; la empresa de IA puede conservar una copia por un tiempo limitado según sus condiciones.",
       ],
       [
         "Writing “second look” and the Book Studio coach: the words you wrote (up to about 2,000 characters), and for the coach also the page prompt, the book title and the headings, go to Anthropic Claude Haiku or Cloudflare Workers AI, never to Gemini. Nothing is stored. No picture or recording is sent, only the name of a picture from the catalogue.",
@@ -198,6 +198,10 @@ export const PRIVACY_SECTIONS = [
       [
         `Counts are not taken on teacher, class or family pages, in the writing studios or for writing activities. The Learning Cycle counts which stage a learner reached, never what they wrote. The owner's report leaves out any activity-day with fewer than ${K_THRESHOLD} events, so a small class cannot be picked out.`,
         `No se toman conteos en las páginas de docentes, de clase ni de familia, en los estudios de escritura ni en las actividades de escritura. El Ciclo de aprendizaje cuenta en qué etapa llegó un estudiante, nunca lo que escribió. El informe del propietario omite cualquier actividad-día con menos de ${K_THRESHOLD} eventos, para que no se pueda identificar a una clase pequeña.`,
+      ],
+      [
+        "Teach-Back Postcards and Home Echo: a postcard's words live in the part of its link after the # sign, which browsers do not send to any server, and its QR code is made on the device. A Home Echo code has no names, no typed words and no device id, and the family's taps are not stored. The teacher's Echo tally stays in the teacher's browser, with a reset button. Only when the teacher presses the share button is an anonymous count of Echoes added to these totals; nothing from any Echo is sent.",
+        "Postales para enseñar en casa y Eco del hogar: las palabras de una postal están en la parte del enlace después del signo #, que los navegadores no envían a ningún servidor, y su código QR se hace en el dispositivo. Un código de Eco del hogar no tiene nombres, ni palabras escritas, ni identificador de dispositivo, y no se guardan los toques de la familia. El conteo de Ecos del docente se queda en su navegador, con un botón para reiniciarlo. Solo cuando el docente presiona el botón para compartir se suma a estos totales un conteo anónimo de Ecos; no se envía nada de ningún Eco.",
       ],
       [
         "Nothing is counted when your browser sends Global Privacy Control or Do Not Track. You can also turn counts off for this browser with the button below. That choice is saved on this device only, under the name “ewl.signals.off”.",

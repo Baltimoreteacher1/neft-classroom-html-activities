@@ -543,6 +543,12 @@ const COVERAGE = [
     /^(lp\/assets\/luma\/.*|tools\/luma(-e2e|\.test)\.mjs|tools\/luma-eval(-holdout|-safety)?\.json|functions\/api\/language-guide\.js|functions\/_lib\/luma-guide\.js|tools\/lp\/site\/luma-page\.mjs|docs\/language-page\/(LUMA|luma-pilot-protocol)\.md|scripts\/lib\/luma-spanish(-sheet)?\.mjs|data\/luma-(spanish-review|resource-graph)\.json|tools\/luma-(spanish|resources)\.test\.mjs)$/,
     ["validate:lp", "validate:js-syntax", "check"],
   ],
+  // Teach-Back Postcard + Home Echo (docs/teach-back-echo.md): the shared codec and the family/builder scripts also run
+  // their unit and privacy tests (npm run test:teachback), which the general lp/ rule below does not.
+  [
+    /^(lp\/assets\/teachback\/.*|bcpss-teachers\/home-echo\/.*|tools\/lp\/site\/(postcards|postcard-page|review-status)\.mjs)$/,
+    ["test:teachback", "validate:lp", "validate:language-framework", "validate:js-syntax", "check"],
+  ],
   // The Language Page front layer (thelanguagepage.com): generated pages in lp/, their generator, data and gates in
   // tools/lp/, and the generated route table. validate:lp is the browser-free half of check:lp (links, URL
   // preservation, no purple, content, math, privacy, disclaimer, i18n, freshness); `npm run check:lp` adds axe,

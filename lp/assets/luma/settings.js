@@ -65,7 +65,7 @@ export const ROUTE_LABELS = {
   "/access-guide/scores/": { en: "Reading a score report", es: "Cómo leer un reporte de puntajes" },
   "/access-guide/families/": { en: "For families", es: "Para familias" },
   "/access-guide/families/resources/": { en: "Family Resources", es: "Recursos para familias" },
-  "/access-guide/families/conference-guide/": { en: "Conference Kit", es: "Kit para conferencias" },
+  "/access-guide/families/conference-guide/": { en: "Conference Kit", es: "Kit para la conferencia" },
   "/access-practice-lab/family-start": { en: "Family activities", es: "Actividades para familias" },
   "/access-practice-lab/family-tour/": {
     en: "Family tour of the site",

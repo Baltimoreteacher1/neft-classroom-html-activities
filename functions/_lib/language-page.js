@@ -432,6 +432,20 @@ const HOME_PICKER_MARK =
   '<script>if(document.documentElement.classList.contains("lab-home-first"))';
 const NOSCRIPT_RE = /<noscript><p class="panel">[^<]*needs JavaScript turned on\.<\/p><\/noscript>/;
 
+/** Lab routes made for families. Without JavaScript they point to the family pages that work as plain pages. */
+const FAMILY_LAB_KEYS = new Set([
+  "/family",
+  "/family-start",
+  "/practice-together",
+  "/early/family",
+]);
+const FAMILY_NOSCRIPT =
+  '<p>The activities on this page need JavaScript. These family pages open without it: <span lang="es">Las actividades de esta página necesitan JavaScript. Estas páginas para familias se abren sin él:</span></p>' +
+  '<ul><li><a href="/access-guide/families/">For families · <span lang="es">Para familias</span></a></li>' +
+  '<li><a href="/access-guide/families/resources/">Family Resources · <span lang="es">Recursos para familias</span></a></li>' +
+  '<li><a href="/access-guide/families/conference-guide/">Conference Kit · <span lang="es">Kit para la conferencia</span></a></li>' +
+  '<li><a href="/access-guide/families/language-at-home/">Language at home · <span lang="es">El idioma en casa</span></a></li></ul>';
+
 /**
  * Per-route title, description and a readable summary for the lab shell, so a crawler, a link preview and a reader
  * without JavaScript get this route's own words and not the shared shell's. The words are what the route itself renders
@@ -443,9 +457,19 @@ export function labSeoHtml(html, pathname) {
   const seo = LAB_SEO[key];
   if (NOINDEX_LAB_PATHS.includes(`${LAB_BASE}${key}`))
     return html.replace("</head>", `<meta name="robots" content="noindex, follow" />\n</head>`);
+  const family = FAMILY_LAB_KEYS.has(key);
+  // A family route with no row of its own still gets the family links instead of the bare "needs JavaScript" line.
+  if (!seo && family)
+    return html.replace(
+      NOSCRIPT_RE,
+      `<noscript><main class="panel">${FAMILY_NOSCRIPT}</main></noscript>`,
+    );
   if (!seo || key === "/") return html;
   const title = `${seo.title} · ${LAB_BRAND.name}`;
-  const summary = `<noscript><main class="panel"><h1>${escHtml(seo.h1)}</h1><p>${escHtml(seo.description)}</p><p>The activities on this page need JavaScript. Without it, <a href="/practice/">practice sets</a>, <a href="/content/">content units</a>, <a href="/tools/">teacher tools</a> and <a href="/about/">about this site</a> still open as plain pages.</p></main></noscript>`;
+  const more = family
+    ? FAMILY_NOSCRIPT
+    : `<p>The activities on this page need JavaScript. Without it, <a href="/practice/">practice sets</a>, <a href="/content/">content units</a>, <a href="/tools/">teacher tools</a> and <a href="/about/">about this site</a> still open as plain pages.</p>`;
+  const summary = `<noscript><main class="panel"><h1>${escHtml(seo.h1)}</h1><p>${escHtml(seo.description)}</p>${more}</main></noscript>`;
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${escHtml(title)}</title>`)
     .replace(

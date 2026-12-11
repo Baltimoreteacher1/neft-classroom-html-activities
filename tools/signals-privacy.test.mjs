@@ -279,3 +279,88 @@ test("client: ids outside the vocabulary are never queued, and a request never e
   assert.ok(b.sent.length >= 3);
   assert.deepEqual([...EVENTS], ["start", "step", "hint", "complete", "quit"]);
 });
+
+// ---- explicit opt-in totals (reportOptIn, OPT_IN_IDS) -----------------------------------------
+
+const ECHO_ID = "lp:home-echo";
+const ECHO_PAGE = "/bcpss-teachers/home-echo/";
+const click = { isTrusted: true };
+
+test("opt-in: the only opt-in id is lp:home-echo, on the Home Echo panel, and it is on the allow-list", async () => {
+  const { OPT_IN_IDS } = await import("../shared/signals/vocab.js");
+  assert.deepEqual(OPT_IN_IDS, { [ECHO_ID]: ECHO_PAGE });
+  assert.ok(ACTIVITY_IDS.has(ECHO_ID));
+});
+
+test("opt-in: a trusted press on the panel sends n complete events and nothing else, capped at 20", async () => {
+  for (const path of [ECHO_PAGE, "/bcpss-teachers/home-echo", `${ECHO_PAGE}index.html`]) {
+    client.setOptOut(false);
+    const b = browser({ path });
+    b.writes.length = 0;
+    assert.deepEqual(client.reportOptIn(ECHO_ID, 3, click), { sent: 3, reason: "" }, path);
+    assert.equal(b.sent.length, 1);
+    const body = await bodyOf(b.sent[0]);
+    assert.deepEqual(Object.keys(body), ["events"]);
+    assert.deepEqual(body.events, Array(3).fill([ECHO_ID, "complete", 9]));
+    assert.deepEqual(b.writes, [], "reporting writes nothing to storage");
+  }
+  const b = browser({ path: ECHO_PAGE });
+  assert.deepEqual(client.reportOptIn(ECHO_ID, 500, click), { sent: 20, reason: "" });
+  assert.equal((await bodyOf(b.sent[0])).events.length, 20);
+  assert.deepEqual(client.reportOptIn(ECHO_ID, 0, click), { sent: 0, reason: "none" });
+  assert.deepEqual(client.reportOptIn(ECHO_ID, -4, click), { sent: 0, reason: "none" });
+  assert.equal(b.sent.length, 1);
+});
+
+test("opt-in: refused without a trusted gesture, for another id, off its page, and under every opt-out", () => {
+  const refusals = [
+    ["no gesture", { path: ECHO_PAGE }, ECHO_ID, undefined, "gesture"],
+    ["synthetic event", { path: ECHO_PAGE }, ECHO_ID, { isTrusted: false }, "gesture"],
+    ["plain object", { path: ECHO_PAGE }, ECHO_ID, {}, "gesture"],
+    ["another id", { path: ECHO_PAGE }, LP, click, "id"],
+    ["prototype key", { path: ECHO_PAGE }, "constructor", click, "id"],
+    ["another bcpss page", { path: "/bcpss-teachers/studio/" }, ECHO_ID, click, "page"],
+    ["a public page", {}, ECHO_ID, click, "page"],
+    ["a look-alike path", { path: "/bcpss-teachers/home-echo/x/" }, ECHO_ID, click, "page"],
+    ["Global Privacy Control", { path: ECHO_PAGE, gpc: true }, ECHO_ID, click, "browser"],
+    ["Do Not Track", { path: ECHO_PAGE, dnt: "1" }, ECHO_ID, click, "browser"],
+    [
+      "device opt-out",
+      { path: ECHO_PAGE, stored: { [OPT_OUT_KEY]: "1" } },
+      ECHO_ID,
+      click,
+      "device",
+    ],
+    ["eduwonderlab.com", { path: ECHO_PAGE, host: "eduwonderlab.com" }, ECHO_ID, click, "host"],
+  ];
+  for (const [name, opts, id, gesture, reason] of refusals) {
+    client.setOptOut(false);
+    const b = browser(opts);
+    assert.deepEqual(client.reportOptIn(id, 3, gesture), { sent: 0, reason }, name);
+    client.flush();
+    assert.equal(b.sent.length, 0, `${name}: a request was sent`);
+  }
+  // A stale activation (the press was long ago) is refused where the browser reports one.
+  client.setOptOut(false);
+  const b = browser({ path: ECHO_PAGE });
+  globalThis.navigator.userActivation = { isActive: false };
+  assert.deepEqual(client.reportOptIn(ECHO_ID, 1, click), { sent: 0, reason: "gesture" });
+  globalThis.navigator.userActivation = { isActive: true };
+  assert.equal(client.reportOptIn(ECHO_ID, 1, click).sent, 1);
+  assert.equal(b.sent.length, 1);
+});
+
+test("opt-in: the Home Echo page is still a private page for everything else", () => {
+  client.setOptOut(false);
+  const b = browser({ path: ECHO_PAGE });
+  assert.equal(client.offReason(), "private-page");
+  for (const id of [ECHO_ID, LP]) {
+    const v = client.trackActivity(id);
+    v.step(4);
+    v.hint();
+    v.complete();
+  }
+  client.endAll();
+  client.flush();
+  assert.equal(b.sent.length, 0);
+});

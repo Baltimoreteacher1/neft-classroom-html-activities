@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { art, sectionHead } from "./atlas.mjs";
 import { AREAS } from "./data.mjs";
 import { icon } from "./icons.mjs";
+import { postcardPanel, unitEntry } from "./postcards.mjs";
 import { ELD, esc, html, raw } from "./util.mjs";
 
 // Math Fluency Lab crosswalk (docs/fluency-lab-crosswalk.json): grade-band deep links for the /content/math hub,
@@ -352,6 +353,7 @@ ${fluencySection(u)}
 ${u.fluencyLab?.deepLink ? html`<p class="note">Say it, then solve it: practice this skill in the <a href="${u.fluencyLab.deepLink}">Math Fluency Lab</a>, then come back and use the frames above to explain your answer.</p>` : ""}
 </section>
 ${u.crossLinks?.length ? html`<section class="section no-print"><h2>Related practice</h2><ul>${u.crossLinks.map((l) => html`<li><a href="${l.href}">${l.label}</a></li>`)}</ul></section>` : ""}
+${postcardPanel(unitEntry(u))}
 <details class="accordion answer-key print-only"><summary>Answer key</summary><div class="body"><ol>${(act.problems || []).map((p) => html`<li>${p.answer}</li>`)}</ol></div></details>
 </div>`;
 }

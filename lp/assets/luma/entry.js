@@ -10,7 +10,7 @@ const entries = {
   write: ["Build an explanation with Luma", "Arma una explicación con Luma"],
   words: ["Use a word in a new sentence with Luma", "Usa una palabra en otra oración con Luma"],
   content: ["Explain a pattern with Luma", "Explica un patrón con Luma"],
-  family: ["Rehearse a school question with Luma", "Ensaya una pregunta para la escuela con Luma"],
+  family: ["Rehearse a school question with Luma", "Ensaye una pregunta para la escuela con Luma"],
   teacher: ["Preview a language scaffold with Luma", "Prueba un apoyo lingüístico con Luma"],
   future: ["Practice a decision and its reasons with Luma", "Practica cómo justificar una decisión con Luma"],
 };

@@ -1,0 +1,304 @@
+/* Home Echo teacher panel. Builds on the Beta Usage shell (insights/insights.css): same header, panels and KPIs. */
+
+.he-main {
+  display: grid;
+  gap: 1.25rem;
+}
+.he-h2 {
+  margin: 0 0 0.85rem;
+  font: 600 1.25rem/1.2 var(--font-display);
+}
+.he-h3 {
+  margin: 1.1rem 0 0.5rem;
+  font: 600 1.05rem/1.25 var(--font-display);
+}
+.he-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.he-hint {
+  margin: 0.35rem 0;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+.he-form textarea {
+  width: 100%;
+  min-height: 7rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  font: 1rem/1.5 var(--font-mono);
+  color: var(--ink);
+  background: var(--surface);
+  resize: vertical;
+}
+.he-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.he-btn {
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--brand);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--brand);
+  font: 700 0.98rem/1.2 var(--font);
+  cursor: pointer;
+}
+.he-btn:hover {
+  background: var(--bg-interactive-hover);
+}
+.he-btn:disabled {
+  border-color: var(--border-strong);
+  color: var(--ink-3);
+  background: var(--surface-2);
+  cursor: not-allowed;
+}
+.he-btn--primary {
+  background: var(--brand);
+  color: #ffffff;
+}
+.he-btn--primary:hover {
+  background: var(--brand-hover);
+}
+.he-btn--danger {
+  border-color: var(--rose-900);
+  color: var(--rose-900);
+}
+.he-btn--danger[data-armed="1"] {
+  background: var(--rose-900);
+  color: #ffffff;
+}
+.he-scan {
+  margin-top: 0.75rem;
+}
+.he-video {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--ink);
+}
+.he-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.he-result {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
+  gap: 0.15rem 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-left-width: 5px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.he-result--added {
+  border-left-color: var(--sage-900);
+}
+.he-result--duplicate {
+  border-left-color: var(--ocean-900);
+}
+.he-result--invalid {
+  border-left-color: var(--rose-900);
+}
+.he-result__status {
+  font-weight: 700;
+}
+.he-result__code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.he-result__why {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+.he-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.he-kpi-note {
+  margin: 0.2rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.86rem;
+}
+.he-table-panel {
+  overflow-x: auto;
+}
+.he-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.he-table caption {
+  text-align: left;
+  font: 600 1.08rem/1.25 var(--font-display);
+  margin-bottom: 0.5rem;
+}
+.he-table th,
+.he-table td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+.he-table thead th {
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.he-table td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.he-table tbody th {
+  font-weight: 600;
+}
+.he-key {
+  font: 400 0.82rem var(--font-mono);
+  color: var(--ink-3);
+}
+.he-steplist {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.he-step p {
+  margin: 0;
+}
+.he-step a {
+  color: var(--ocean-900);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.he-storage {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--copper-900);
+  border-radius: 6px;
+  background: var(--copper-200);
+  color: var(--copper-900);
+  font-weight: 600;
+}
+.he-brief-wrap {
+  display: grid;
+  gap: 0.75rem;
+}
+.he-brief {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 1.25rem;
+}
+.he-brief > h2 {
+  margin: 0;
+  font: 600 1.35rem/1.2 var(--font-display);
+}
+.he-brief__meta {
+  margin: 0.25rem 0 0;
+  color: var(--ink-2);
+}
+.he-brief ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.he-brief li + li {
+  margin-top: 0.35rem;
+}
+.he-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.he-footer code {
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 900px) {
+  .he-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Printing this page prints the Impact Brief and nothing else. */
+@media print {
+  body > *:not(main),
+  .he-main > *:not(.he-brief-wrap),
+  #heExport,
+  .no-print {
+    display: none !important;
+  }
+  .in-main {
+    padding: 0;
+    max-width: none;
+  }
+  .he-brief {
+    border: 0;
+    padding: 0;
+  }
+  .in-kpi,
+  .in-panel {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .he-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .he-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* Compact enough for one page. */
+  @page {
+    margin: 0.5in;
+  }
+  html {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .in-kpi-row,
+  .in-grid {
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .in-kpi,
+  .in-panel {
+    padding: 0.45rem 0.6rem;
+  }
+  .in-kpi-value {
+    font-size: 1.5rem;
+  }
+  .he-table th,
+  .he-table td {
+    padding: 0.15rem 0.35rem;
+  }
+  .he-h3 {
+    margin: 0.6rem 0 0.3rem;
+  }
+  .he-brief li + li {
+    margin-top: 0.15rem;
+  }
+}

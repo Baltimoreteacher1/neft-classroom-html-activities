@@ -2,15 +2,26 @@
 // Service-Worker-Allowed: /), but it only ever answers front-layer URLs; every other request (the Practice Lab, the
 // Teacher Hub, /api/...) goes to the network untouched because this worker does not call respondWith for it.
 // Pages: network first, cached copy when offline. Assets and fonts: cached copy first, refreshed in the background.
-const CACHE = "lp-front-v30";
-const FRONT = /^\/(?:$|practice\/|tools\/|content\/|access-guide\/|about\/|search\/|styleguide\/)/;
-const ASSET = /^\/(?:lp\/assets\/|assets\/fonts\/|assets\/rive\/rive-stage\.js$|access-practice-lab\/pictures\/atlas\/)/;
+const CACHE = "lp-front-v31";
+const FRONT = /^\/(?:$|practice\/|tools\/|content\/|access-guide\/|about\/|search\/|styleguide\/|family\/postcard\/)/;
+const ASSET = /^\/(?:lp\/assets\/|shared\/qr\/qr-code\.mjs$|assets\/fonts\/|assets\/rive\/rive-stage\.js$|access-practice-lab\/pictures\/atlas\/)/;
+const CATALOG = "/lp/assets/teachback/catalog.json";
 const PRECACHE = [
   "/",
   "/practice/",
   "/tools/",
   "/content/",
   "/access-guide/",
+  // Teach-Back Postcard family view and builder: the page and everything they need, so a postcard opens offline.
+  // The postcard itself is the URL fragment, which is never part of a request or a cache key.
+  "/family/postcard/",
+  "/lp/assets/teachback/family.js",
+  "/lp/assets/teachback/codec.js",
+  "/lp/assets/teachback/teachback.css",
+  "/lp/assets/teachback/catalog.json",
+  "/shared/qr/qr-code.mjs",
+  "/lp/assets/teachback/builder.js",
+  "/lp/assets/teachback/builder.css",
   "/lp/assets/site.css",
   "/lp/assets/a11y-profile.css",
   "/lp/assets/a11y-profile.js",
@@ -127,7 +138,10 @@ self.addEventListener("install", (event) => {
       .open(CACHE)
       // "reload": a new version must not be filled from the browser's HTTP cache (assets are cached for hours),
       // or a returning family gets new pages driving old modules.
-      .then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" }))))
+      // One by one, not addAll: addAll is all-or-nothing, so one missing file would leave the whole cache empty.
+      .then((c) =>
+        Promise.allSettled(PRECACHE.map((u) => c.add(new Request(u, { cache: "reload" })))),
+      )
       .catch(() => {})
       .then(() => self.skipWaiting()),
   );
@@ -149,13 +163,32 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // The postcard catalog changes when teachers' activities change: network first, so a new postcard's key is found,
+  // and the cached copy when offline.
+  if (url.pathname === CATALOG) {
+    event.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(CATALOG, copy));
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match(CATALOG)) || Response.error()),
+    );
+    return;
+  }
   if (ASSET.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
-        const hit = await cache.match(req);
+        // Stored without a fragment (an SVG sprite's "#i-search", never part of the request), so Cache Storage
+        // holds no fragment at all.
+        const key = url.origin + url.pathname + url.search;
+        const hit = await cache.match(key);
         const fresh = fetch(req, { cache: "no-cache" }) // revalidate, never write an HTTP-cached old copy back
           .then((res) => {
-            if (res.ok) cache.put(req, res.clone());
+            if (res.ok) cache.put(key, res.clone());
             return res;
           })
           .catch(() => hit);
@@ -165,14 +198,21 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (req.mode === "navigate" && FRONT.test(url.pathname)) {
+    const pageKey = url.origin + url.pathname;
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+          // Clone before returning: the page consumes the body, so a later clone would throw and nothing is cached.
+          // The key is origin + path only: never a query and never a fragment (a postcard lives in the fragment).
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(pageKey, copy));
+          }
           return res;
         })
         .catch(
           async () =>
+            (await caches.match(pageKey)) ||
             (await caches.match(req, { ignoreSearch: true })) ||
             (await caches.match("/")) ||
             Response.error(),

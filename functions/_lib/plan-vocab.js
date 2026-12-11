@@ -5724,6 +5724,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/bcpss-teachers/home-echo/",
+    title: "Home Echo — BCPSS K–8 Curriculum & Language Bridge",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/bcpss-teachers/insights/",
     title: "Beta Usage — BCPSS K–8 Curriculum & Language Bridge",
     category: "Tool",
@@ -6049,7 +6055,7 @@ export const ACTIVITIES = [
   },
   {
     path: "/language-studio/arcade/",
-    title: "Arcade · The Language Page",
+    title: "Language Arcade · The Language Page",
     category: "Tool",
     unit: null,
   },

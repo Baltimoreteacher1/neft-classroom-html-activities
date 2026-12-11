@@ -1,10 +1,12 @@
 // The ACCESS Guide and the About pages: an editorial, chaptered guide with a sticky chapter rail, and short
 // editorial articles. Chapter bodies are the same plain-language text as before; only their frame changed.
 
+import fs from "node:fs";
 import { DEMOS } from "../../../lp/assets/luma/demos.js";
 import { sectionHead } from "./atlas.mjs";
 import { signalsStatus, signalsToggle } from "./layout.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
+import { reviewStatusLine } from "./review-status.mjs";
 import { html, LEVEL_NAMES, raw, slugify } from "./util.mjs";
 
 const approx = () =>
@@ -93,16 +95,58 @@ function familyGuides() {
 </section>`;
 }
 
-function familiesGuide() {
+/** The words of the "All family pages" list (EN + ES), kept in tools/lp/data/i18n/family-hub.json. */
+const HUB_STRINGS = JSON.parse(
+  fs.readFileSync(new URL("../data/i18n/family-hub.json", import.meta.url), "utf8"),
+).strings;
+
+/**
+ * Every family page on thelanguagepage.com, grouped. Each href answers on this host without redirecting away
+ * (functions/_lib/language-page.js: front-layer routes, LAB_PREFIXES, LAB_EXACT and the /studios proxy).
+ * /access-practice-lab/practice-together is left out on purpose: on this host it sends people on to the Family Tour.
+ */
+export const FAMILY_PAGES = [
+  ["read", "resources", "/access-guide/families/resources/"],
+  ["read", "conference", "/access-guide/families/conference-guide/"],
+  ["read", "ai", "/access-guide/families/ai-help/"],
+  ["read", "home", "/access-guide/families/language-at-home/"],
+  ["read", "luma", "/access-guide/families/luma/"],
+  ["school", "postcard", "/family/postcard/"],
+  ["school", "bcpss", "/family/bcpss"],
+  ["practice", "start", "/access-practice-lab/family-start"],
+  ["practice", "tour", "/access-practice-lab/family-tour/"],
+  ["practice", "early", "/access-practice-lab/early/family"],
+  ["practice", "studios", "/studios/language/family"],
+];
+
+function allFamilyPages() {
+  const s = (k) => HUB_STRINGS[k];
+  const groups = ["read", "school", "practice"];
+  return html`<section class="section note fh-all" aria-labelledby="fh-all-title" data-suggest-es="family-hub">
+<h2 id="fh-all-title">${s("fh.all.title").en} · <span lang="es">${s("fh.all.title").es}</span></h2>
+<p>${s("fh.all.lede").en} <span lang="es">${s("fh.all.lede").es}</span></p>
+${groups.map(
+  (g) => html`<h3>${s(`fh.group.${g}`).en} · <span lang="es">${s(`fh.group.${g}`).es}</span></h3>
+<ul class="fh-all-list">${FAMILY_PAGES.filter(([group]) => group === g).map(([, id, href]) => {
+    const t = s(`fh.p.${id}.t`);
+    const d = s(`fh.p.${id}.d`);
+    return html`<li><a href="${href}"><strong>${t.en}</strong> · <span lang="es">${t.es}</span></a><br>${d.en} <span lang="es">${d.es}</span></li>`;
+  })}</ul>`,
+)}
+</section>`;
+}
+
+function familiesGuide(data) {
   const two = (en, es) =>
-    html`<div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p>${en}</div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p>${es}</div></div>`;
+    html`<div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p>${en}</div><div class="panel" lang="es" data-suggest-es="family-hub"><p class="at-lang" aria-hidden="true">Español</p>${es}</div></div>`;
   return html`<div class="at-chapter prose">
 <section class="luma-home-slot" data-luma-home aria-label="Luma, your family guide · Luma, su guía para familias"><p><a href="/access-guide/families/luma/">Luma, your family guide · <span lang="es">Luma, su guía para familias</span></a></p></section>
+${allFamilyPages()}
 ${familyGuides()}
 <section class="section note" aria-labelledby="family-resources-cta" data-luma-target="families-resources">
 <h2 id="family-resources-cta">Family Resources · <span lang="es">Recursos para familias</span></h2>
-<p>The Family–Teacher Conference Kit, grade-level conference questions, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">El Kit para conferencias, preguntas por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>
-<p class="btn-row"><a class="btn btn-primary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-guide/families/conference-guide/">Conference Kit · Kit para conferencias</a> <a class="btn secondary" href="/access-guide/families/ai-help/">Supporting your student with AI · Apoyar a su estudiante con IA</a> <a class="btn secondary" href="/access-guide/families/language-at-home/">Language at home · El idioma en casa</a></p>
+<p>The Family–Teacher Conference Kit, grade-level conference questions, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">El Kit para la conferencia, preguntas por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>
+<p class="btn-row"><a class="btn btn-primary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-guide/families/conference-guide/">Conference Kit · Kit para la conferencia</a> <a class="btn secondary" href="/access-guide/families/ai-help/">Supporting your student with AI · Apoyar a su estudiante con IA</a> <a class="btn secondary" href="/access-guide/families/language-at-home/">Language at home · El idioma en casa</a></p>
 </section>
 <section class="section" data-luma-target="families-what"><h2>What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
 ${two(
@@ -128,8 +172,11 @@ ${two(
   html`<ul><li>¿Cuándo es la prueba de mi hijo o hija?</li><li>¿Cuáles son sus destrezas más fuertes y más débiles?</li><li>¿Cómo puedo ayudar con la destreza más débil?</li></ul>`,
 )}
 <div class="fam-interactive-slot" data-family-question-picker></div>
-<p class="btn-row section"><a class="btn btn-primary" href="/access-guide/families/conference-guide/">Open the Family–Teacher Conference Kit · Abrir el Kit para conferencias</a></p></section>
-<p class="muted">Spanish on this page is a draft awaiting review by a native speaker. <span lang="es">El español de esta página es un borrador pendiente de revisión.</span></p>
+<p class="btn-row section"><a class="btn btn-primary" href="/access-guide/families/conference-guide/">Open the Family–Teacher Conference Kit · Abrir el Kit para la conferencia</a></p></section>
+${raw(
+  (data && reviewStatusLine(data, "family-hub")) ||
+    '<p class="muted">Spanish on this page is a draft awaiting review by a native speaker. <span lang="es">El español de esta página es un borrador pendiente de revisión por un hablante nativo.</span></p>',
+)}
 ${onPageDisclaimer()}
 </div>`;
 }
@@ -304,14 +351,22 @@ ${sec(
   "Activity counts",
   html`<p>When you start, ask for help with, finish or leave a practice activity, the page adds one to a total for that activity. We use the totals to find activities that are too hard, too easy or confusing, and to fix them.</p>
 <p>A total holds the activity, what happened (started, moved on, asked for help, finished, left), roughly how far through the activity it was (in tenths) and the date in UTC. It never holds a name, an account, a device or browser id, a cookie, your IP address, details about your browser, anything you typed or said, a class code or the time of day.</p>
-<p>Counts are not taken on teacher, class or family pages, in the writing studios or for writing activities. The owner's report leaves out any activity-day with fewer than 10 events, so a small class cannot be picked out. Daily totals older than 90 days are combined into weekly totals.</p>
+<p>Counts are not taken on teacher, class or family pages, in the writing studios or for writing activities. The one exception is a teacher's own button press on the Home Echo page, which adds an anonymous count of Echoes (see <a href="#teach-back">Teach-Back Postcards and Home Echo</a>). The owner's report leaves out any activity-day with fewer than 10 events, so a small class cannot be picked out. Daily totals older than 90 days are combined into weekly totals.</p>
 <p>Nothing is counted if your browser sends Global Privacy Control or Do Not Track. You can also turn counts off for this browser here. The choice is saved on this device only.</p>
 <p>${signalsToggle("signals-status-page")}</p>${signalsStatus("signals-status-page")}
 <p>A total cannot be traced to one person, so it cannot be deleted for one person. Clearing your browser data does not remove counts already added.</p>`,
   "activity-counts",
 )}
-${sec("What stays on your device", html`<ul><li>Display settings (text size, colors, font) and your language choice.</li><li>Drafts in the teacher tools, so you can come back to them.</li><li>Your choice about activity counts, if you turn them off.</li><li>Speaking recordings exist only in the open page. They are never uploaded. If you want to keep one, use Download.</li></ul><p>These are stored in your browser's local storage. To remove them, clear this site's data in your browser settings.</p>`)}
+${sec("What stays on your device", html`<ul><li>Display settings (text size, colors, font) and your language choice.</li><li>Drafts in the teacher tools, so you can come back to them.</li><li>Your choice about activity counts, if you turn them off.</li><li>On a teacher's device only: the Home Echo tally, until the teacher resets it. A family's device keeps nothing from a postcard or an Echo.</li><li>Speaking recordings exist only in the open page. They are never uploaded. If you want to keep one, use Download.</li></ul><p>These are stored in your browser's local storage. To remove them, clear this site's data in your browser settings.</p>`)}
 ${sec("Share links", html`<p>A Game Maker share link holds the whole game inside the link itself. Nothing is stored on our server. Anyone with the link can open the game, so do not put student names in games.</p>`)}
+${sec(
+  "Teach-Back Postcards and Home Echo",
+  html`<p><strong>Postcards.</strong> A Teach-Back Postcard is a link a teacher makes and sends home. Everything on the card is written in the part of the link after the # sign. Browsers do not send that part to any server, so our server never sees which words or sentence a card shows. The QR code is made on the teacher's device. A card can be printed, and it is shared only when the teacher or family chooses to share it.</p>
+<p><strong>Home Echo.</strong> After the routine, a family can tap a few answers and show a short Echo code to the teacher. The code holds only the activity, the week, whether you did it, the language you used, one of four reflections and, if you choose, a grade band. It has no names, no typed words and no device id. A random four-character part keeps two families' codes apart; it does not identify anyone. The family's taps are not stored on the family's device.</p>
+<p>When a teacher scans or pastes Echo codes, the tally lives only in that teacher's browser, with a button to reset it. If the teacher presses the button to share it, an anonymous count of Echoes is added to the activity counts described above. Nothing from any Echo is sent, and nothing is sent unless the teacher presses that button.</p>
+<p><strong>Known limits.</strong> Echoes are what families report about themselves, and Home Echo is a pilot, not district-wide evidence. Read-aloud uses the voices on your device. Scanning a code with the camera works only in some browsers; pasting the code works everywhere. The Spanish on the postcard and Echo pages is a draft awaiting native-speaker review.</p>`,
+  "teach-back",
+)}
 ${sec("Scores", html`<p>The Score Interpreter works entirely in your browser. Nothing you enter is transmitted. Use initials or IDs, never full names.</p>`)}
 ${sec("Children's privacy", html`<p>These pages collect no personal information, so students can use them without an account and without sharing anything about themselves. The only counts the site keeps are anonymous totals per activity.</p>`)}
 ${sec("The rest of the site", html`<p>Some other areas, such as the Teacher Hub's class features, have their own privacy notes. See the <a href="/access-practice-lab/privacy">Practice Lab privacy page</a> for those.</p>`)}
@@ -330,7 +385,7 @@ export function accessibility() {
   return html`<div class="wrap at-main at-article">
 ${sec("Built in on every page", html`<ul><li>Full keyboard use, visible focus, skip link and clear landmarks.</li><li><strong>Display</strong> button: text size, light, dark and high-contrast colors, a reading-friendly font, roomy spacing and a line-focus ruler.</li><li>Read-aloud with the device voice: read a whole page, or turn on "tap a sentence to hear it". Choose the voice and speed.</li><li>Transcripts for every listening passage, and captions are not needed because no audio files are used.</li><li>Large touch targets, no autoplay, no flashing, and reduced motion when your device asks for it.</li><li>An English and Spanish interface.</li></ul>`)}
 ${sec("How we check", html`<p>Every page is tested with automated tools (axe-core and Lighthouse) and in a real browser at phone, tablet and desktop sizes before it is published. Automated tests find only part of the problems that real users meet.</p>`)}
-${sec("Known limits", html`<ul><li>Read-aloud depends on the voices your device has. Some school devices have only one voice.</li><li>A screen-reader review by a person (NVDA and VoiceOver) has not been done yet.</li><li>Spanish interface text has not yet been reviewed by a native speaker.</li></ul>`)}
+${sec("Known limits", html`<ul><li>Read-aloud depends on the voices your device has. Some school devices have only one voice.</li><li>A screen-reader review by a person (NVDA and VoiceOver) has not been done yet.</li><li>Spanish interface text has not yet been reviewed by a native speaker.</li><li>On the Home Echo teacher page, scanning a code with the camera works only in browsers that support it. Typing or pasting the code works in every browser.</li></ul>`)}
 ${sec("Report a problem", html`<p>If something does not work for you, tell your teacher or school ESOL office so they can pass it on. We fix accessibility problems first.</p>`)}
 ${onPageDisclaimer()}
 </div>`;

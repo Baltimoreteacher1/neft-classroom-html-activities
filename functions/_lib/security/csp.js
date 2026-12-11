@@ -54,20 +54,48 @@ export function isBcpssPage(url) {
   return p === SCOPE_PREFIX || p.startsWith(`${SCOPE_PREFIX}/`);
 }
 
+/** The one /bcpss-teachers/ page that may ask for the camera: the Home Echo panel's "Scan a code". */
+const CAMERA_PAGE_RE = /^\/bcpss-teachers\/home-echo(?:\/(?:index\.html)?)?$/;
+/** The site-wide policy from `_headers`, used when the static response did not carry one. */
+const SITE_PERMISSIONS = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()";
+
+export const isCameraPage = (url) => CAMERA_PAGE_RE.test(url.pathname);
+
+/**
+ * The same Permissions-Policy with camera=(self) in place of the camera directive. Only the camera changes; the
+ * browser still asks the teacher before the camera turns on. Same pattern as functions/lessons/_middleware.js.
+ */
+export function withCameraSelf(policy) {
+  const rest = String(policy || SITE_PERMISSIONS)
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part && !/^camera\s*=/i.test(part));
+  return ["camera=(self)", ...rest].join(", ");
+}
+
 /**
  * Attach the CSP to a /bcpss-teachers/ HTML response. Anything else is returned untouched.
  * Inline <script> tags get the nonce when the Workers HTMLRewriter is available (it is not in Node tests).
  * In enforce mode a nonce is only valid for the response that carries it, so validators are dropped
  * and the page is not cached; report-only leaves caching alone.
+ * The Home Echo panel (isCameraPage) also gets camera=(self) in its Permissions-Policy, in every mode.
  */
 export function applyBcpssCsp(response, url, env) {
   const mode = cspModeFor(env);
-  if (mode === "off" || !isBcpssPage(url)) return response;
+  const camera = isCameraPage(url);
+  if ((mode === "off" && !camera) || !isBcpssPage(url)) return response;
   if (response.status !== 200) return response;
   if (!(response.headers.get("content-type") || "").includes("text/html")) return response;
 
-  const nonce = newNonce();
   const headers = new Headers(response.headers);
+  if (camera) headers.set("Permissions-Policy", withCameraSelf(headers.get("Permissions-Policy")));
+  if (mode === "off")
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  const nonce = newNonce();
   headers.set(
     mode === "enforce" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
     buildCsp(nonce),

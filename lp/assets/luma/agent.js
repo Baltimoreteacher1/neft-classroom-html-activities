@@ -159,7 +159,7 @@ const REAL_LIFE_CARDS = [
     id: "absent",
     title: { en: "Reporting an Absence", es: "Avisar una ausencia" },
     en: "My child is not feeling well today and will miss school. Please excuse the absence.",
-    es: "Mi hijo/a no se siente bien hoy y faltará a la escuela. Por favor, justifique la ausencia.",
+    es: "Mi hijo o hija no se siente bien hoy y faltará a la escuela. Por favor, justifique la ausencia.",
   },
   {
     id: "conference",

@@ -164,3 +164,21 @@ test("flagship routes are in the sitemap with their own title, and only the home
     "the home keeps its picker",
   );
 });
+
+test("family routes without JavaScript link to the family pages that open as plain pages", () => {
+  for (const key of ["/family-start", "/early/family", "/family", "/practice-together"]) {
+    const html = brandLabHtml(SHELL, `${LAB}${key}`);
+    const noscript = html.match(/<noscript><main[\s\S]*?<\/noscript>/)?.[0] || "";
+    assert.match(
+      noscript,
+      /href="\/access-guide\/families\/"/,
+      `${key}: no link to the family hub`,
+    );
+    assert.match(
+      noscript,
+      /href="\/access-guide\/families\/resources\/"/,
+      `${key}: no Family Resources link`,
+    );
+    assert.doesNotMatch(html, /needs JavaScript turned on/, `${key}: still the bare shell line`);
+  }
+});

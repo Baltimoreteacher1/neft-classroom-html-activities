@@ -517,7 +517,7 @@ export const DEMOS = [
         say: { en: "Bring the report to the teacher. Ask: “What does this mean for my child? How can we help at home?” You can ask for an interpreter.", es: "Lleven el reporte al maestro. Pregunten: “¿Qué significa esto para mi hijo o hija? ¿Cómo podemos ayudar en casa?” Pueden pedir un intérprete." },
         links: [
           { route: "/access-guide/scores/", label: { en: "Reading a score report", es: "Cómo leer un reporte de puntajes" } },
-          { route: "/access-guide/families/conference-guide/", label: { en: "Conference Kit", es: "Kit para conferencias" } },
+          { route: "/access-guide/families/conference-guide/", label: { en: "Conference Kit", es: "Kit para la conferencia" } },
         ],
       },
     ],

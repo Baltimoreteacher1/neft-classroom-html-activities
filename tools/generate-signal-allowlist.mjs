@@ -7,12 +7,13 @@
 //   lp:<set id>      the front-layer practice sets (tools/lp/data/practice)
 //   lab:<id>         the ACCESS Practice Lab activities (access-practice-lab/content/index.json)
 //   cycle:<lesson>   the Learning Cycle lessons (access-practice-lab/src/cycle/model.js)
+//   OPT_IN_IDS       the explicit opt-in totals a private page may send on a button press (shared/signals/vocab.js)
 // Writing is left out on purpose (docs/language-page/privacy.md, "Activity counts"): what a learner types is
 // the most personal thing the site holds, so no writing activity is ever counted.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ACTIVITY_ID_RE } from "../shared/signals/vocab.js";
+import { ACTIVITY_ID_RE, OPT_IN_IDS } from "../shared/signals/vocab.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "functions/_lib/signals/allowlist.generated.js");
@@ -54,7 +55,7 @@ export async function cycleIds() {
 }
 
 export async function build() {
-  const all = [...lpIds(), ...labIds(), ...(await cycleIds())];
+  const all = [...lpIds(), ...labIds(), ...(await cycleIds()), ...Object.keys(OPT_IN_IDS)];
   const bad = all.filter((id) => !ACTIVITY_ID_RE.test(id));
   if (bad.length) throw new Error(`ids the endpoint would reject: ${bad.slice(0, 5).join(", ")}`);
   const ids = [...new Set(all)].sort();

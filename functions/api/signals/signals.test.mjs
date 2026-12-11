@@ -258,3 +258,22 @@ test("a missing table (migration not applied) is reported, not thrown", async ()
   const out = await runRetention(env, Date.now());
   assert.equal(out.signals, null, "a missing signals table is not a retention failure");
 });
+
+test("the Home Echo opt-in id is accepted as complete events and counted like any activity", async () => {
+  const w = world();
+  const ECHO = "lp:home-echo";
+  assert.ok(ACTIVITY_IDS.has(ECHO));
+  const res = await post(w, { events: Array(3).fill(ev(ECHO, "complete", 9)) });
+  assert.equal(res.status, 204);
+  assert.deepEqual(
+    rows(w).map((r) => [r.activity_id, r.event, r.step, r.n]),
+    [[ECHO, "complete", 9, 3]],
+  );
+  // GPC still wins on the server side, even for an opt-in total.
+  const w2 = world();
+  await post(w2, { events: [ev(ECHO, "complete", 9)] }, { headers: { "Sec-GPC": "1" } });
+  assert.deepEqual(rows(w2), []);
+  // A look-alike id is still refused whole.
+  const bad = await post(world(), { events: [ev("lp:home-echo-x", "complete", 9)] });
+  assert.equal(bad.status, 400);
+});

@@ -105,7 +105,7 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   if (!speech.supported) return toast("Read-aloud is not available in this browser.");
   const lang = b.getAttribute("data-say-lang") || "";
-  speech.speak(b.getAttribute("data-say"), lang.startsWith("es") ? { lang: "es-US" } : {});
+  speech.speak(b.getAttribute("data-say"), lang.startsWith("es") ? { lang: "es" } : {});
 });
 
 /* ---------- progress on this device: a "Done" chip on practice set cards ---------- */

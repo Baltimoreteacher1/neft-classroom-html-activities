@@ -35,6 +35,20 @@ export function mergeImportedUi(strings, code, imported) {
 export function loadData(root) {
   const base = path.join(root, "tools/lp/data");
   const i18n = readJson(path.join(base, "i18n.json"));
+  // Teach-Back Postcard / Home Echo strings live in one fragment file per feature area (tools/lp/data/i18n/*.json, same
+  // shape as i18n.json), so parallel work never edits one shared file. A key defined twice is a build error.
+  const fragDir = path.join(base, "i18n");
+  if (fs.existsSync(fragDir))
+    for (const f of fs
+      .readdirSync(fragDir)
+      .filter((n) => n.endsWith(".json"))
+      .sort()) {
+      const frag = readJson(path.join(fragDir, f));
+      for (const [k, v] of Object.entries(frag.strings || {})) {
+        if (i18n.strings[k]) throw new Error(`i18n: key "${k}" in i18n/${f} is already defined`);
+        i18n.strings[k] = v;
+      }
+    }
   Object.assign(i18n.strings, pathfinderStrings()); // the homepage flow charts keep their words in pathfinder.mjs
   const languages = liveLanguages(loadRegistry(root));
   for (const l of languages)
@@ -71,6 +85,11 @@ export function loadData(root) {
   const familyToolkits = readJson(path.join(base, "family-toolkits.json"));
   const aiSupport = readJson(path.join(base, "ai-support.json"));
   const searchAliases = readJson(path.join(base, "search-aliases.json"));
+  // Teach-Back Postcard copy (routine, parent questions) and the Spanish review status of family-facing string sets.
+  const optional = (f, fallback) =>
+    fs.existsSync(path.join(base, f)) ? readJson(path.join(base, f)) : fallback;
+  const teachback = optional("teachback.json", { $comment: "stub", questions: {}, routine: {} });
+  const spanishReview = optional("spanish-review.json", { $comment: "stub", sets: {} });
   return {
     searchAliases,
     i18n,
@@ -85,5 +104,7 @@ export function loadData(root) {
     familyToolkits,
     aiSupport,
     pictures: loadTermPictures(root),
+    teachback,
+    spanishReview,
   };
 }

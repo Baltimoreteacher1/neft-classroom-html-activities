@@ -6,6 +6,7 @@ import { art, DOMAIN_CLASS, emblem, sectionHead, tx } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
 import { DISCLAIMER } from "./layout.mjs";
 import { castOf, strategyFor } from "./listen-cast.mjs";
+import { postcardPanel, practiceEntry } from "./postcards.mjs";
 import { renderScene } from "./scenes.mjs";
 import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, hashFile, html, PL_LABEL, raw, words } from "./util.mjs";
@@ -499,6 +500,7 @@ ${labSheet}
 </div>
 <section class="at-section wordlab no-print" id="word-lab" data-wordlab="${set.id}"${set.domain === "listening" ? raw(" data-locked") : ""} aria-label="Word Lab" hidden></section>
 <section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${siblings.map((s) => setCard(s))}</div></section>
+${postcardPanel(practiceEntry(set, data))}
 ${onPageDisclaimer()}
 </div>`;
 }
@@ -524,6 +526,7 @@ ${labSheet}
 <section class="at-section wordlab no-print" id="word-lab" data-wordlab="${set.id}" aria-label="Word Lab" hidden></section>
 ${bandNav(set.cluster, set.domain)}
 <section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${more}</div></section>
+${postcardPanel(practiceEntry(set, data))}
 ${onPageDisclaimer()}
 </div>`;
 }

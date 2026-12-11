@@ -3,11 +3,14 @@
 //   docs/language-page/claims-ledger.md   (C-002 and C-006 are unverified, so neither claim appears here)
 //   docs/language-page/human-required.md  (H-03, H-04, H-05, H-10, H-19: the reviews no person has done)
 //   docs/language-page/ai-model-cards.md  (the seven AI routes this host serves, and the rule they follow)
+//   docs/teach-back-echo-contracts.md     (what a postcard link and a Home Echo code hold and send)
+//   tools/lp/data/spanish-review.json     (the Spanish review status table, rendered by review-status.mjs)
 //   tools/lp/gates                        (G-01, G-02, G-07, G-08, G-10, G-11, G-12: what is checked before a release)
 // A statement that cannot be traced to one of these does not belong here. Update STATUS_DATE when the review list changes.
-import { html } from "./util.mjs";
+import { reviewStatusTable } from "./review-status.mjs";
+import { html, raw } from "./util.mjs";
 
-export const STATUS_DATE = "November 30, 2026";
+export const STATUS_DATE = "December 11, 2026";
 
 export const editorialHero = () => ({
   eyebrow: "About",
@@ -17,7 +20,7 @@ export const editorialHero = () => ({
   mini: true,
 });
 
-export function editorial() {
+export function editorial(data) {
   return html`<div class="wrap at-main at-editorial prose">
 <nav class="toc" aria-label="On this page"><ul>
 <li><a href="#methodology">Methodology</a></li>
@@ -53,7 +56,11 @@ export function editorial() {
 <li><strong>Listening audio.</strong> Listening passages are read aloud by the device's voice. No human recording has been made.</li>
 <li><strong>Screen readers.</strong> The pages are checked with automated accessibility tools and by keyboard. A formal screen-reader pass has not been done. See <a href="/about/accessibility/">Accessibility</a>.</li>
 <li><strong>Effect on learning.</strong> Nobody has measured whether this practice improves anything, and the site makes no claim that it does.</li>
+<li><strong>Teach-Back Postcards and Home Echo.</strong> Home Echo answers are what families report about themselves. It is a pilot, not district-wide evidence. See <a href="/about/privacy/#teach-back">what the postcard and Echo send</a>, which is nothing unless a teacher presses the share button.</li>
 </ul>
+<h3 id="spanish-review">Spanish review status</h3>
+<p>The review status of each set of family-facing Spanish text is kept in one file in the site's source, <code>tools/lp/data/spanish-review.json</code>, and shown below. A set is marked reviewed only when a reviewer, named by role, approves it there.</p>
+${raw((data && reviewStatusTable(data)) || "")}
 
 <h2 id="ai">Where AI is used</h2>
 <p>AI tools helped draft some practice content, some Spanish text and the code behind this site. Anything drafted that way went through the same automated checks as everything else, and AI-assisted Spanish is labelled as a draft until a native speaker reviews it.</p>

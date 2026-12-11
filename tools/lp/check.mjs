@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { languagePageRoute, SITEMAP_PATHS } from "../../functions/_lib/language-page.js";
 import { frontRoute, isFrontPath } from "../../functions/_lib/lp-front.js";
+import { spanishControl, spanishGate } from "./gates/spanish.mjs";
 import * as S from "./gates/static.mjs";
 import { runLighthouse } from "./lighthouse-run.mjs";
 import { startServer } from "./server.mjs";
@@ -672,6 +673,14 @@ gate(
   },
 );
 
+/* G-16 Spanish on family pages: glossary terms, usted register, and tools/lp/data/spanish-review.json (docs/spanish-review.md). */
+gate(
+  "G-16",
+  "Spanish on family pages: glossary terms, usted register, review-status file",
+  () => spanishGate(ROOT, data.i18n.strings, pages),
+  () => spanishControl(ROOT),
+);
+
 /* ---------- live-only checks: security headers on production ---------- */
 if (LIVE)
   gate(
@@ -715,7 +724,7 @@ for (const g of GATES) {
   if (ONLY && !ONLY.includes(g.id)) continue;
   if (
     LIVE &&
-    ["G-04", "G-06", "G-07", "G-08", "G-09", "G-10", "G-12", "G-13", "G-14"].includes(g.id)
+    ["G-04", "G-06", "G-07", "G-08", "G-09", "G-10", "G-12", "G-13", "G-14", "G-16"].includes(g.id)
   )
     continue;
   const started = Date.now();

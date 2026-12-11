@@ -19,6 +19,8 @@ const FRONT_PREFIXES = [
   "/about",
   "/search",
   "/styleguide",
+  // The Teach-Back Postcard family view (docs/teach-back-echo.md). Only this sub-path: /family/bcpss stays a lab path.
+  "/family/postcard",
 ];
 
 const isLpHost = (hostname) => hostname === LP_HOST || hostname === `www.${LP_HOST}`;

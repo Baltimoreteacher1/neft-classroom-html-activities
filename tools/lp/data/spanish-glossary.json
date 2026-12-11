@@ -1,0 +1,263 @@
+{
+  "$comment": [
+    "Canonical Spanish for the key terms on family-facing pages, and the register rule. Read by gate G-16 (tools/lp/gates/spanish.mjs, run by tools/lp/check.mjs).",
+    "terms: one canonical Spanish term per English key term. `allowed` are other forms that are fine (plural, short form after a first mention). `disallowed` are regular expressions (case-insensitive, Unicode) that fail the gate anywhere in family-facing Spanish. Keep `disallowed` tight: only variants that are clearly wrong for these pages.",
+    "register: families are addressed with usted (or ustedes for the whole family). Informal tú words fail the gate in family-facing Spanish, except inside quoted speech («…», “…”, '…', \"…\") and in the allowlisted places, which are lines the family says to the child or the child reads.",
+    "allowlist: exact places, never a whole file unless the whole file speaks to a child or a student. Each entry needs a reason. Entries marked `pending` are waiting for a fix in a file another workstream owns (see docs/spanish-review.md). `rule` says which check an entry relaxes: register (tú) or glossary.",
+    "Style guide and the reasons for each choice: docs/spanish-review.md. This file is a draft too: a native-speaking reviewer may change any canonical choice."
+  ],
+  "terms": [
+    {
+      "en": "teacher",
+      "es": "maestro",
+      "allowed": [
+        "maestra",
+        "maestros",
+        "maestro o maestra",
+        "el maestro o la maestra",
+        "maestro(a)"
+      ],
+      "disallowed": [
+        "\\bprofesor(?:a|es|as)?\\b"
+      ],
+      "why": "The word families hear from US elementary and middle schools. Docente stays in site navigation (an audience label), not in family text."
+    },
+    {
+      "en": "score report",
+      "es": "reporte de puntajes",
+      "allowed": [
+        "reportes de puntajes",
+        "reporte de puntajes de WIDA ACCESS"
+      ],
+      "disallowed": [
+        "\\binformes? de (?:puntajes?|resultados|calificaciones)\\b",
+        "\\breportes? de puntaje\\b(?! general)",
+        "\\breportes? de resultados\\b"
+      ],
+      "why": "The Luma guide, the hub and the ACCESS guide already say reporte de puntajes. A report card is a different thing: boleta de calificaciones."
+    },
+    {
+      "en": "WIDA ACCESS test",
+      "es": "la prueba WIDA ACCESS",
+      "allowed": [
+        "la prueba ACCESS",
+        "ACCESS"
+      ],
+      "disallowed": [
+        "\\bexamen(?:es)? (?:de )?(?:WIDA )?ACCESS\\b",
+        "\\bevaluaci[oó]n (?:de )?(?:WIDA )?ACCESS\\b",
+        "(?<!(?:antes|anteriormente) )\\bACCESS for ELLs\\b"
+      ],
+      "why": "One name for the test. Prueba is used everywhere already; examen sounds like a pass-or-fail exam, and ACCESS does not decide if a child passes. ACCESS for ELLs is the old name and appears only in the trademark notice."
+    },
+    {
+      "en": "ESOL",
+      "es": "ESOL",
+      "allowed": [
+        "el programa ESOL",
+        "servicios para estudiantes de inglés"
+      ],
+      "disallowed": [
+        "\\bESL\\b"
+      ],
+      "why": "The program name the school uses (BCPS says ESOL). Explained once in plain words: inglés para hablantes de otros idiomas."
+    },
+    {
+      "en": "proficiency level",
+      "es": "nivel de dominio del inglés",
+      "allowed": [
+        "nivel",
+        "nivel de inglés",
+        "niveles 1 a 6"
+      ],
+      "disallowed": [
+        "\\bniveles? de (?:competencia|suficiencia|proficiencia)\\b",
+        "\\bniveles? de habilidad (?:del|en) ingl[eé]s\\b"
+      ],
+      "why": "Plain nivel is used on the pages today. The full form follows the Spanish wording families see on WIDA's own family materials; proficiencia is an anglicism."
+    },
+    {
+      "en": "family / parent",
+      "es": "familia",
+      "allowed": [
+        "familias",
+        "padre, madre o tutor",
+        "padres y maestros",
+        "conferencia de padres y maestros"
+      ],
+      "disallowed": [
+        "\\bapoderad[oa]s?\\b",
+        "\\bpadres de familia\\b"
+      ],
+      "why": "The site speaks to the whole family. Padres stays only in the fixed phrase conferencia de padres y maestros."
+    },
+    {
+      "en": "child",
+      "es": "su hijo o hija",
+      "allowed": [
+        "su hijo",
+        "su estudiante",
+        "su niño o niña",
+        "hijo(a)"
+      ],
+      "disallowed": [
+        "\\bhij[oa]\\s*/\\s*[ao]\\b"
+      ],
+      "why": "Hijo o hija is written out on every family page. The slash form (hijo/a) is hard to read aloud and for screen readers. The bracket form hijo(a) is still used in the Conference Kit and Family Resources labels; whether to write it out is a reviewer decision (docs/spanish-review.md)."
+    },
+    {
+      "en": "conference (family-teacher)",
+      "es": "conferencia",
+      "allowed": [
+        "conferencia con el maestro",
+        "conferencia de padres y maestros",
+        "reunión",
+        "Kit para la conferencia"
+      ],
+      "disallowed": [
+        "\\bKit para conferencias\\b",
+        "\\bjunta(?:s)? de padres\\b"
+      ],
+      "why": "The name schools use for the event; reunión stays fine for any meeting. The page names itself Kit para la conferencia (page title and heading), so links and crumbs use the same name."
+    },
+    {
+      "en": "homework",
+      "es": "tarea",
+      "allowed": [
+        "tareas"
+      ],
+      "disallowed": [
+        "\\bdeberes\\b"
+      ],
+      "why": "US school Spanish. Deberes is Spain."
+    }
+  ],
+  "register": {
+    "informal": [
+      "tú",
+      "tu",
+      "tus",
+      "ti",
+      "contigo",
+      "te",
+      "puedes",
+      "tienes",
+      "quieres",
+      "eres",
+      "estás",
+      "sabes",
+      "necesitas",
+      "debes",
+      "haces",
+      "vas"
+    ],
+    "imperativesAtStart": [
+      "elige",
+      "escoge",
+      "toca",
+      "pulsa",
+      "practica",
+      "ensaya",
+      "prueba",
+      "arma",
+      "haz",
+      "pon",
+      "ven",
+      "dile",
+      "dime",
+      "cuéntame",
+      "muéstrame",
+      "imprime",
+      "descarga",
+      "guarda",
+      "comparte",
+      "intenta",
+      "recuerda",
+      "revisa",
+      "busca",
+      "mira",
+      "escucha",
+      "abre"
+    ]
+  },
+  "allowlist": [
+    {
+      "where": "^conference-kit\\.json \\.childPage\\.",
+      "reason": "The child's own page: written to the child.",
+      "rule": "register"
+    },
+    {
+      "where": "^conference-kit\\.json \\.talk\\.[^.]+\\.[^.]+\\[\\d+\\]\\.ask$",
+      "reason": "Questions the family asks the child.",
+      "rule": "register"
+    },
+    {
+      "where": "^family-toolkits\\.json \\.dinnerPrompts\\[",
+      "reason": "Dinner questions the family asks the child.",
+      "rule": "register"
+    },
+    {
+      "where": "^ai-support\\.json \\.builder\\.template$",
+      "reason": "The prompt itself, addressed to the AI tool.",
+      "rule": "register"
+    },
+    {
+      "where": "^page /access-guide/families/resources/ ",
+      "text": "^¿Qué detalle pequeño notaste hoy\\?",
+      "reason": "A talk question the family asks the child (tools/lp/site/family-resources.mjs, lp/assets/family-resources.js).",
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/entry\\.js entries\\.(?!family)",
+      "reason": "Luma entry buttons on student practice, content and teacher pages, written to the student. Only entries.family is shown on family pages.",
+      "rule": "register"
+    },
+    {
+      "where": "^luma tools/lp/site/luma-page\\.mjs ",
+      "text": "^Practica y repasa con Luma$",
+      "reason": "PENDING REVIEWER DECISION: the practice section of the Luma page is for students and adults alike; listed in docs/spanish-review.md.",
+      "pending": true,
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/(?:practice-moves|practice-loop|wordquiz|readalong|stories)\\.js ",
+      "reason": "Student practice inside Luma (opened from /practice/): written to the student.",
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/talk\\.js TALK_CARDS\\[",
+      "reason": "Talk cards: questions the family asks the child.",
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/activities\\.js ACTIVITIES\\[[^\\]]+\\]\\.child\\[",
+      "reason": "Lines for the child in a family activity.",
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/luma\\.js QUICK_PLANS\\.",
+      "reason": "Short plan steps the child does.",
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/agent\\.js ",
+      "reason": "PENDING REVIEWER DECISION: the personal English studio speaks to the adult learner with tú. Listed in docs/spanish-review.md (register).",
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/contract\\.js URGENT_PARTS",
+      "reason": "Safety-screen patterns that match what a person types, not text shown to families.",
+      "rule": "register"
+    },
+    {
+      "where": "^luma lp/assets/luma/lessons\\.js LESSONS\\[[^\\]]+\\]\\.steps\\[",
+      "reason": "English model sentences inside the Spanish lesson text.",
+      "rule": "register"
+    },
+    {
+      "where": "^i18n (?:brand\\.tagline|signals\\.btnBrowser|luma\\.entry|nav\\.|footer\\.|header\\.)",
+      "reason": "Site-wide header, footer and navigation, shared with student pages. Register of the site chrome is a reviewer decision listed in docs/spanish-review.md.",
+      "rule": "register"
+    }
+  ]
+}

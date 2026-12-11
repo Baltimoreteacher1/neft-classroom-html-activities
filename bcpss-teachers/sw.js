@@ -3,6 +3,14 @@
 const SHELL_CACHE = "ewl-bcpss-shell-v3";
 const UNIT_CACHE_PREFIX = "ewl-bcpss-offline-";
 
+// Front-layer files the Home Echo panel imports. Outside this worker's usual prefixes, so they are listed exactly.
+const LP_SHARED_URLS = [
+  "/lp/assets/teachback/codec.js",
+  "/lp/assets/teachback/catalog.json",
+  "/lp/assets/a11y-profile.css",
+  "/lp/assets/a11y-profile.js",
+];
+
 const SHELL_URLS = [
   "/bcpss-teachers/",
   "/bcpss-teachers/index.html",
@@ -31,6 +39,17 @@ const SHELL_URLS = [
   "/bcpss-teachers/assign.css",
   "/bcpss-teachers/assigned-bar.js",
   "/bcpss-teachers/assigned-bar.css",
+  "/bcpss-teachers/home-echo/",
+  "/bcpss-teachers/home-echo/home-echo.js",
+  "/bcpss-teachers/home-echo/aggregate.js",
+  "/bcpss-teachers/home-echo/home-echo.css",
+  "/bcpss-teachers/insights/insights.css",
+  "/bcpss-teachers/export-bar.js",
+  "/bcpss-teachers/export-bar.css",
+  "/assets/lib/zip-store.js",
+  "/shared/signals/client.js",
+  "/shared/signals/vocab.js",
+  ...LP_SHARED_URLS,
   "/shared/bcpss-provenance.js",
   "/shared/bcpss-reveal.js",
   "/shared/bcpss-family-tips.js",
@@ -159,7 +178,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/bcpss-teachers/") ||
     url.pathname.startsWith("/api/bcpss/") ||
     url.pathname.startsWith("/shared/") ||
-    url.pathname.startsWith("/assets/");
+    url.pathname.startsWith("/assets/") ||
+    LP_SHARED_URLS.includes(url.pathname);
   if (!inScope) return;
 
   event.respondWith(

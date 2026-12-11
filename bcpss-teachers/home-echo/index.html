@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="/lp/assets/a11y-profile.css" />
+    <script src="/lp/assets/a11y-profile.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Home Echo — BCPSS K–8 Curriculum &amp; Language Bridge</title>
+    <meta
+      name="description"
+      content="Count the Home Echo codes families send back from Teach-Back Postcards. Everything stays on this device: no names, no accounts."
+    />
+    <meta name="theme-color" content="#1e3a5f" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='17' height='17' rx='5.5' fill='%231e3a5f'/%3E%3Crect x='21' y='2' width='17' height='17' rx='5.5' fill='%230f766e'/%3E%3Crect x='2' y='21' width='17' height='17' rx='5.5' fill='%239a3412'/%3E%3Crect x='21' y='21' width='17' height='17' rx='5.5' fill='%23b45309'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/assets/fonts/inter-1dc044f4.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/assets/fonts/plus-jakarta-sans-069be307.woff2"
+    />
+    <link rel="stylesheet" href="/bcpss-teachers/insights/insights.css" />
+    <link rel="stylesheet" href="/bcpss-teachers/export-bar.css" />
+    <link rel="stylesheet" href="/bcpss-teachers/home-echo/home-echo.css" />
+    <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
+  <!-- nsr-injected:end -->
+</head>
+  <body>
+    <a class="skip-link" href="#heMain">Skip to Home Echo</a>
+
+    <header class="in-header">
+      <div class="in-header-inner">
+        <nav class="in-breadcrumb" aria-label="Breadcrumb">
+          <a href="/bcpss-teachers">← Back to BCPSS Teachers</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Home Echo</span>
+        </nav>
+        <div class="in-header-row">
+          <div>
+            <h1>Home Echo</h1>
+            <p class="in-subtitle">
+              Families send back a short code after a Teach-Back Postcard. Add the codes here to see
+              what happened at home: who joined in, which language they used, and who wants more
+              help.
+            </p>
+            <p class="in-subtitle">
+              <strong>On this device only.</strong> Codes are counted in this browser. No names, no
+              accounts, and nothing leaves this device unless you press the opt-in button below.
+            </p>
+          </div>
+          <span class="in-ferpa-badge">No names · Stays on this device</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="heMain" class="in-main he-main" tabindex="-1" data-nsr-ignore>
+      <p class="he-storage" id="heStorage" role="status" hidden></p>
+
+      <section class="in-panel he-intake" aria-labelledby="heIntakeTitle">
+        <h2 id="heIntakeTitle">Add Echo codes</h2>
+        <form id="heForm" class="he-form" autocomplete="off" novalidate>
+          <label for="heInput" class="he-label">Paste or type one or more codes</label>
+          <p class="he-hint" id="heInputHint">
+            One code per line, or separate them with spaces or commas. Capital letters and dashes
+            are optional, and a full link from a QR code works too. Example:
+            E1-PD70WP-2650-1B46-SQWT-THTC
+          </p>
+          <textarea
+            id="heInput"
+            name="codes"
+            rows="4"
+            spellcheck="false"
+            autocapitalize="characters"
+            aria-describedby="heInputHint"
+          ></textarea>
+          <div class="he-actions">
+            <button type="submit" class="he-btn he-btn--primary">Count these codes</button>
+            <button type="button" class="he-btn" id="heScanBtn" hidden>Scan a code</button>
+          </div>
+          <p class="he-hint" id="heScanNote">Pasting works on every device.</p>
+        </form>
+        <div class="he-scan" id="heScan" hidden>
+          <video
+            id="heVideo"
+            class="he-video"
+            muted
+            playsinline
+            aria-label="Camera view for scanning a Home Echo QR code"
+          ></video>
+          <div class="he-actions">
+            <button type="button" class="he-btn" id="heScanStop">Stop scanning</button>
+          </div>
+        </div>
+        <div id="heResultsWrap" hidden>
+          <h3 class="he-h3">What happened with each code</h3>
+          <ul class="he-results" id="heResults"></ul>
+        </div>
+        <p class="he-sr" id="heAnnounce" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="he-section" aria-labelledby="heCountsTitle">
+        <h2 id="heCountsTitle" class="he-h2">What families told you</h2>
+        <div id="heCounts"></div>
+      </section>
+
+      <section class="in-panel he-steps" aria-labelledby="heStepsTitle">
+        <h2 id="heStepsTitle">Suggested next step</h2>
+        <ul class="he-steplist" id="heSteps"></ul>
+      </section>
+
+      <section class="in-panel he-optin" aria-labelledby="heOptinTitle">
+        <h2 id="heOptinTitle">Anonymous Beta Usage total (opt-in, off unless you press it)</h2>
+        <p>
+          You can add this week's number of new Echoes to the site's anonymous Beta Usage total.
+          Only a count is sent, as "Home Echo: completed" events. No code, activity, language,
+          reflection or grade from any Echo is sent. Each Echo is added at most once.
+        </p>
+        <p id="heOptinPending" class="he-hint"></p>
+        <div class="he-actions">
+          <button type="button" class="he-btn" id="heOptinBtn">
+            Add this week's count to the anonymous Beta Usage total
+          </button>
+        </div>
+        <p id="heOptinStatus" class="he-hint" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="in-panel he-reset" aria-labelledby="heResetTitle">
+        <h2 id="heResetTitle">Start over</h2>
+        <p>
+          Removes every Echo counted on this device. Use it when a new class or a new term starts.
+        </p>
+        <div class="he-actions">
+          <button type="button" class="he-btn he-btn--danger" id="heResetBtn" data-tb="reset">
+            Reset this class
+          </button>
+          <button type="button" class="he-btn" id="heResetCancel" hidden>Keep my Echoes</button>
+        </div>
+        <p id="heResetStatus" class="he-hint" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="he-brief-wrap" aria-labelledby="heBriefTitle">
+        <div id="heExport"></div>
+        <article class="he-brief" id="heBrief">
+          <h2 id="heBriefTitle">Home Echo Impact Brief</h2>
+          <div id="heBriefBody"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="in-footer he-footer">
+      <p>
+        <strong>Privacy:</strong> a Home Echo code carries an activity key, an ISO week, and four
+        tapped answers. It never carries a name, free text or a device id. The codes you add live in
+        this browser's storage (<code>lp.homeEcho.v1</code>) until you reset them.
+      </p>
+    </footer>
+
+    <script type="module" src="/bcpss-teachers/home-echo/home-echo.js"></script>
+  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
+  <!-- nsr-injected:end -->
+  </body>
+</html>

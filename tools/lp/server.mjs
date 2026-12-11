@@ -32,6 +32,9 @@ const MOUNTS = [
   ["/access-practice-lab/pictures/", "access-practice-lab/pictures/"],
   // Negative-control fixtures for tools/lp/check.mjs. Local server only; production never serves this path.
   ["/__fixtures/", "tools/lp/fixtures/"],
+  // The vitals adapter imports the bare specifier "web-vitals", which Vite bundles in production. Locally the adapter is
+  // served with that import pointed here, so pages load without a module-resolution error. Local server only.
+  ["/__node_modules/web-vitals/", "node_modules/web-vitals/"],
 ];
 
 function resolveFile(urlPath) {
@@ -99,7 +102,13 @@ export function startServer({ port = 4810, audioDir = "" } = {}) {
     const out = {};
     for (const [k, v] of final) out[k] = v;
     res.writeHead(200, out);
-    res.end(req.method === "HEAD" ? undefined : fs.readFileSync(filePath));
+    let body = fs.readFileSync(filePath);
+    if (url.pathname === "/assets/nt-web-vitals.js")
+      body = String(body).replace(
+        /from "web-vitals"/,
+        'from "/__node_modules/web-vitals/dist/web-vitals.js"',
+      );
+    res.end(req.method === "HEAD" ? undefined : body);
   });
   return new Promise((resolve) =>
     server.listen(port, "127.0.0.1", () => resolve({ server, base: `http://localhost:${port}` })),

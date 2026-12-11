@@ -9,7 +9,15 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { onRequest as middleware } from "../../bcpss-teachers/_middleware.js";
-import { applyBcpssCsp, buildCsp, cspModeFor, isBcpssPage, newNonce } from "./csp.js";
+import {
+  applyBcpssCsp,
+  buildCsp,
+  cspModeFor,
+  isBcpssPage,
+  isCameraPage,
+  newNonce,
+  withCameraSelf,
+} from "./csp.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 let passed = 0;
@@ -67,6 +75,33 @@ assert.equal(r.headers.get("Content-Security-Policy-Report-Only"), null, "non-HT
 r = applyBcpssCsp(new Response(null, { status: 304, headers: { "content-type": "text/html" } }), at("/bcpss-teachers/"), {});
 assert.equal(r.headers.get("Content-Security-Policy-Report-Only"), null, "304 untouched");
 ok("headers: report-only vs enforce vs off, scope, content type, status");
+
+// Camera: only the Home Echo panel ("Scan a code") gets camera=(self); every other directive is kept as served.
+const SITE_PP = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()";
+assert.equal(withCameraSelf(SITE_PP), "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()");
+assert.equal(withCameraSelf(null), withCameraSelf(SITE_PP), "a missing header falls back to the site policy");
+for (const p of ["/bcpss-teachers/home-echo/", "/bcpss-teachers/home-echo", "/bcpss-teachers/home-echo/index.html"]) {
+  assert.ok(isCameraPage(at(p)), p);
+  for (const env of [{}, { BCPSS_CSP_MODE: "enforce" }, { BCPSS_CSP_MODE: "off" }]) {
+    r = applyBcpssCsp(html("x", { "Permissions-Policy": SITE_PP }), at(p), env);
+    assert.equal(r.headers.get("Permissions-Policy"), withCameraSelf(SITE_PP), `${p} ${JSON.stringify(env)}`);
+  }
+}
+for (const p of [
+  "/bcpss-teachers/",
+  "/bcpss-teachers/insights/",
+  "/bcpss-teachers/home-echo/home-echo.js",
+  "/bcpss-teachers/home-echo/x/",
+  "/bcpss-teachers/home-echox/",
+  "/lessons/1-1/",
+]) {
+  assert.ok(!isCameraPage(at(p)), p);
+  r = applyBcpssCsp(html("x", { "Permissions-Policy": SITE_PP }), at(p), {});
+  assert.equal(r.headers.get("Permissions-Policy"), SITE_PP, `${p} keeps camera=()`);
+}
+r = applyBcpssCsp(new Response("{}", { headers: { "content-type": "application/json", "Permissions-Policy": SITE_PP } }), at("/bcpss-teachers/home-echo/"), {});
+assert.equal(r.headers.get("Permissions-Policy"), SITE_PP, "non-HTML untouched");
+ok("camera=(self) on the Home Echo panel only, in every CSP mode; everything else keeps camera=()");
 
 // Nonce injection through a stand-in HTMLRewriter (the real one exists only on Workers).
 globalThis.HTMLRewriter = class {

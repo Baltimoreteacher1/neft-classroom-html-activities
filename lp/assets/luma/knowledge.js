@@ -232,7 +232,7 @@ export const INTENTS = [
       "conference conferencia meeting reunion teacher maestro maestra cita appointment questions preguntas parent teacher junta meet reunirse nervous nerviosa nervioso",
     answer: {
       en: "For a teacher conference: bring two or three questions, ask about your child's strongest and weakest skills, and ask how you can help at home. You can ask for an interpreter. The Conference Kit helps you plan, and we can rehearse it together.",
-      es: "Para una conferencia con el maestro: lleve dos o tres preguntas, pregunte por las destrezas más fuertes y más débiles de su hijo o hija y cómo puede ayudar en casa. Puede pedir un intérprete. El Kit para conferencias le ayuda a planear, y podemos ensayarlo juntos.",
+      es: "Para una conferencia con el maestro: lleve dos o tres preguntas, pregunte por las destrezas más fuertes y más débiles de su hijo o hija y cómo puede ayudar en casa. Puede pedir un intérprete. El Kit para la conferencia le ayuda a planear, y podemos ensayarlo juntos.",
     },
     actions: [
       { type: "meeting" },

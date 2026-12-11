@@ -37,5 +37,12 @@ export const OPT_OUT_KEY = "ewl.signals.off";
 export const PRIVATE_PATH_RE =
   /^\/(?:access-teacher|bcpss-teachers|teacher|family|class|my-class|tour|studios|learning-studios|tools\/activity-signals)(?:\/|$)|^\/access-practice-lab\/(?:teacher|family|class|my-class|write|writing|book-studio|portfolio|passport|tests)(?:\/|-|$)|writing-lab|write-studio/i;
 
+/**
+ * The only activity ids a private page may report, and the page each one belongs to. They are sent only by
+ * `reportOptIn()` in the client, only after a person presses a clearly labeled button on that page, and carry no
+ * content: the Home Echo panel adds one `complete` per newly counted Echo, never a code or an Echo field.
+ */
+export const OPT_IN_IDS = Object.freeze({ "lp:home-echo": "/bcpss-teachers/home-echo/" });
+
 /** Counting is part of thelanguagepage.com only (and local previews). eduwonderlab.com never sends. */
 export const SIGNAL_HOST_RE = /^(?:www\.)?thelanguagepage\.com$|^localhost$|^127\.0\.0\.1$/;

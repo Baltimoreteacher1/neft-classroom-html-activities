@@ -321,6 +321,21 @@ await t("robots.txt and sitemap.xml are generated for the lab host and name only
   for (const p of NOINDEX_LAB_PATHS)
     assert.ok(!locs.includes(`https://thelanguagepage.com${p}`), `${p} should not be in the sitemap`);
   assert.ok(!locs.some((l) => l.includes("portfolio?")), "stateful family view is not a separate sitemap URL");
+  // The family hub and the Teach-Back Postcard family view are listed, each with en, es and x-default alternates.
+  for (const p of ["/access-guide/families/", "/family/postcard/"]) {
+    const loc = `https://thelanguagepage.com${p}`;
+    assert.ok(locs.includes(loc), `${p} should be in the sitemap`);
+    const entry = xml.split("<url>").find((u) => u.includes(`<loc>${loc}</loc>`));
+    for (const [lang, href] of [
+      ["en", loc],
+      ["es", `${loc}?lang=es`],
+      ["x-default", loc],
+    ])
+      assert.ok(
+        entry.includes(`hreflang="${lang}" href="${href}"`),
+        `${p} should carry the ${lang} alternate`,
+      );
+  }
 });
 
 await t("the middleware redirects a non-lab path on the lab host before any gate runs", async () => {

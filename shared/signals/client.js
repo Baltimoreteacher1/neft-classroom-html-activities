@@ -8,10 +8,13 @@
 //
 // Nothing is sent when the browser sends Global Privacy Control or Do Not Track, when this device has opted
 // out, on a teacher, class, family or writing page (PRIVATE_PATH_RE), or off thelanguagepage.com (SIGNAL_HOST_RE).
+// The one exception to the private-page rule is reportOptIn(): an explicit, button-pressed total under a fixed
+// opt-in id (OPT_IN_IDS) on the one page that id belongs to. Every other rule above still applies to it.
 import {
   ACTIVITY_ID_RE,
   ENDPOINT,
   MAX_EVENTS_PER_REQUEST,
+  OPT_IN_IDS,
   OPT_OUT_KEY,
   PRIVATE_PATH_RE,
   SIGNAL_HOST_RE,
@@ -47,11 +50,15 @@ export const isOptedOut = () => readOptOut();
 
 /** Why signals are off, or "" when they are on. Used by the tests and the toggle's status line. */
 export function offReason(path = globalThis.location?.pathname || "") {
+  return baseOffReason() || (PRIVATE_PATH_RE.test(path) ? "private-page" : "");
+}
+
+/** The rules that hold on every page, opt-in or not: the host, the browser's own signal, this device's switch. */
+function baseOffReason() {
   const host = globalThis.location?.hostname;
   if (host && !SIGNAL_HOST_RE.test(host)) return "host";
   if (browserSaysNo()) return "browser";
   if (readOptOut()) return "device";
-  if (PRIVATE_PATH_RE.test(path)) return "private-page";
   return "";
 }
 
@@ -156,6 +163,32 @@ export function trackActivity(id) {
   live.set(id, visit);
   push(id, "start", 0);
   return visit;
+}
+
+/**
+ * Send an explicit opt-in total: `n` `complete` events under one OPT_IN_IDS id, sent at once and never queued.
+ * Allowed on a private page only for that id's own page, and only inside the handler of a real user gesture
+ * (pass the click event: it must be trusted, and the browser's transient activation must be live where it
+ * reports one). GPC / Do Not Track, the device opt-out and the host rule still stop it. Nothing but the fixed
+ * id, event and step bucket is sent. `n` is capped at MAX_EVENTS_PER_REQUEST.
+ * Returns { sent, reason } where reason is "" when sent, else
+ * "id" | "gesture" | "page" | "host" | "browser" | "device" | "none".
+ */
+export function reportOptIn(id, n, gesture) {
+  const page = Object.hasOwn(OPT_IN_IDS, id) ? OPT_IN_IDS[id] : null;
+  if (!page || !ACTIVITY_ID_RE.test(id)) return { sent: 0, reason: "id" };
+  const activation = globalThis.navigator?.userActivation;
+  if (gesture?.isTrusted !== true || activation?.isActive === false)
+    return { sent: 0, reason: "gesture" };
+  const path = globalThis.location?.pathname || "";
+  if (![page, page.slice(0, -1), `${page}index.html`].includes(path))
+    return { sent: 0, reason: "page" };
+  const off = baseOffReason();
+  if (off) return { sent: 0, reason: off };
+  const count = Math.max(0, Math.min(MAX_EVENTS_PER_REQUEST, Math.floor(Number(n) || 0)));
+  if (!count) return { sent: 0, reason: "none" };
+  send(Array.from({ length: count }, () => [id, "complete", STEP_MAX]));
+  return { sent: count, reason: "" };
 }
 
 /** End every open visit as a quit and send what is queued. */

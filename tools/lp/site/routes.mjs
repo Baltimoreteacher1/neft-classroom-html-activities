@@ -43,6 +43,7 @@ import {
 import { page } from "./layout.mjs";
 import { LUMA_ASSETS, lumaPage } from "./luma-page.mjs";
 import { pathfinderSection } from "./pathfinder.mjs";
+import { postcardHero, postcardPage } from "./postcard-page.mjs";
 import {
   clusterHero,
   clusterPage,
@@ -562,7 +563,7 @@ export function renderAll(data, assets) {
       navKey: "guide",
       crumbs: [crumb("ACCESS Guide", "/access-guide/"), crumb(ch.title, ch.href)],
       hero: chapterHero(ch, i),
-      body: guideShell(ch.key, ch.body()),
+      body: guideShell(ch.key, ch.body(data)),
       ...LUMA_ASSETS,
     });
     searchIndex.push({ k: "guide", t: ch.title, u: ch.href, d: chapterDescription[ch.key] });
@@ -648,6 +649,24 @@ export function renderAll(data, assets) {
     styles: LUMA_ASSETS.styles,
   });
 
+  // Teach-Back Postcard family view (docs/teach-back-echo.md). The postcard itself is in the URL fragment, never sent.
+  add({
+    path: "/family/postcard/",
+    title: "A postcard from school · Una postal de la escuela",
+    description:
+      "A Teach-Back Postcard: three words, one sentence and a three-minute routine your child teaches you at home, in English and Spanish. Optional, not homework. Nothing you tap leaves this device.",
+    navKey: "guide",
+    crumbs: [
+      crumb("ACCESS Guide", "/access-guide/"),
+      crumb("For families", "/access-guide/families/"),
+      { label: "Postcard", href: "/family/postcard/", i18n: "pc.crumb" },
+    ],
+    hero: postcardHero(),
+    body: postcardPage(data),
+    scripts: ["/lp/assets/teachback/family.js", "/lp/assets/teachback/suggest.js"],
+    styles: ["/lp/assets/teachback/teachback.css"],
+  });
+
   // Language at home: optional family explainers (shared source: assets/family-explainers/).
   add({
     path: "/access-guide/families/language-at-home/",
@@ -719,7 +738,7 @@ export function renderAll(data, assets) {
     navKey: "about",
     crumbs: [crumb("About", "/about/"), crumb("How we make this", "/about/how-we-make-this/")],
     hero: editorialHero(),
-    body: editorial(),
+    body: editorial(data),
   });
   add({
     path: "/about/privacy/",

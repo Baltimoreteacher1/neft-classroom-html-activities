@@ -4748,7 +4748,12 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .btn-primary .fr-bi .fr-es,
 .fr-seg-btn[aria-pressed="true"] .fr-bi .fr-es,
 .fr-both-btn[aria-pressed="true"] .fr-bi .fr-es,
-.fr-stepper-btn[aria-current="step"] .fr-bi .fr-es {
+.fr-stepper-btn[aria-current="step"] .fr-bi .fr-es,
+/* The both-languages view mutes Spanish with a more specific rule; on a filled button that fails contrast. */
+.fr-root[data-fr-view="bilingual"] .btn-primary .fr-bi .fr-es,
+.fr-root[data-fr-view="bilingual"] .fr-seg-btn[aria-pressed="true"] .fr-bi .fr-es,
+.fr-root[data-fr-view="bilingual"] .fr-both-btn[aria-pressed="true"] .fr-bi .fr-es,
+.fr-root[data-fr-view="bilingual"] .fr-stepper-btn[aria-current="step"] .fr-bi .fr-es {
   color: inherit;
   opacity: 0.9;
 }

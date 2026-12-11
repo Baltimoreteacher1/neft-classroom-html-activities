@@ -85,7 +85,7 @@ const START_CARDS = [
       "Choose questions for the teacher and note i-Ready scores and grades. Print or save.",
       "Elija preguntas para el maestro y anote los puntajes de i-Ready y las calificaciones. Imprima o guarde.",
     ],
-    action: ["Open the Conference Kit", "Abrir el Kit para conferencias"],
+    action: ["Open the Conference Kit", "Abrir el Kit para la conferencia"],
   },
   {
     cls: "practice",

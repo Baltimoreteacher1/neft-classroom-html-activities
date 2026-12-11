@@ -1,0 +1,229 @@
+/* Teach-Back Postcard builder ("Make a postcard for home") on practice set and unit pages. Palette: navy #17324d,
+   teal #1fa6a2, off-white #f7f4ec, amber #f2c15b, text #24323f. The printed half-sheet is the card alone. */
+
+.tb-builder .tb-panel {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.tb-builder .tb-panel[hidden] {
+  display: none;
+}
+.tb-field {
+  border: 1px solid var(--line-strong, #c9c1ad);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  min-width: 0;
+}
+.tb-field legend {
+  font-weight: 700;
+  padding: 0 0.25rem;
+}
+.tb-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tb-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line-strong, #c9c1ad);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--text, #24323f);
+  cursor: pointer;
+}
+.tb-opt input {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.tb-opt:has(input:checked) {
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+.tb-opt:focus-within {
+  outline: 3px solid #1fa6a2;
+  outline-offset: 2px;
+}
+.tb-pick:empty,
+.tb-status:empty {
+  display: none;
+}
+.tb-status {
+  font-weight: 700;
+}
+.tb-actions .btn,
+.tb-sms .btn {
+  min-height: 44px;
+}
+.tb-sms textarea {
+  width: 100%;
+  font: inherit;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- the card (preview and print) ---------- */
+.tb-card {
+  border: 2px dashed #17324d;
+  border-radius: 14px;
+  background: #f7f4ec;
+  color: #24323f;
+  padding: 1rem 1.1rem;
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+}
+.tb-card:empty {
+  display: none;
+}
+.tb-card p,
+.tb-card ul,
+.tb-card ol {
+  margin: 0.2rem 0;
+}
+.tb-card-head {
+  border-bottom: 3px solid #f2c15b;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.tb-card-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #17324d;
+}
+.tb-card-meta {
+  font-size: 0.95rem;
+}
+.tb-card-h {
+  margin: 0.7rem 0 0.2rem;
+  font-size: 1rem;
+  color: #17324d;
+}
+.tb-label-part + .tb-label-part::before {
+  content: " / ";
+  font-weight: 400;
+}
+.tb-words {
+  list-style: none;
+  padding: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.tb-w-es {
+  color: #17324d;
+}
+.tb-cog {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  background: #f2c15b;
+  color: #24323f;
+  font-size: 0.8rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.tb-frame {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.tb-steps {
+  padding-left: 1.3rem;
+}
+.tb-steps li span + span {
+  display: block;
+}
+.tb-card .tb-es {
+  color: #17324d;
+}
+.tb-question {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.tb-optional {
+  font-style: italic;
+}
+.tb-card-foot {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #c9d3dc;
+}
+.tb-qr svg {
+  display: block;
+}
+.tb-card a {
+  color: #17324d;
+}
+.tb-link {
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+/* The half-sheet exists only for printing (lib.js printOnly un-hides it for the print). */
+.tb-print-sheet[hidden],
+.tb-builder [data-tb-open][hidden] {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+  .tb-print-sheet .tb-card {
+    max-width: none;
+    border: 2px dashed #000;
+    background: #fff;
+    color: #000;
+    font-size: 9.5pt;
+    line-height: 1.15;
+    padding: 0.14in 0.22in;
+    break-inside: avoid;
+  }
+  .tb-print-sheet .tb-card-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25in;
+  }
+  .tb-print-sheet .tb-card-h {
+    margin-top: 0.06in;
+    font-size: 10.5pt;
+  }
+  .tb-print-sheet .tb-card-foot {
+    margin-top: 0.1in;
+    padding-top: 0.08in;
+  }
+  .tb-print-sheet .tb-card-title {
+    font-size: 15pt;
+  }
+  .tb-print-sheet .tb-words {
+    font-size: 14pt;
+  }
+  .tb-print-sheet .tb-card .tb-frame,
+  .tb-print-sheet .tb-card .tb-question {
+    font-size: 12pt;
+  }
+  .tb-print-sheet .tb-card-head {
+    padding-bottom: 0.04in;
+    margin-bottom: 0.04in;
+  }
+  .tb-print-sheet .tb-card .tb-es,
+  .tb-print-sheet .tb-w-es,
+  .tb-print-sheet .tb-card-h {
+    color: #000;
+  }
+  .tb-print-sheet .tb-qr svg {
+    width: 1in;
+    height: 1in;
+  }
+  .tb-print-sheet .tb-link a {
+    color: #000;
+    text-decoration: none;
+  }
+}
