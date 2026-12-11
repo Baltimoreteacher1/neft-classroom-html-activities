@@ -1001,8 +1001,12 @@ export async function onClick(e, ctx) {
       return true;
     }
     caseBtn.setAttribute("aria-expanded", "true");
-    const [{ mountCaseBoard }] = await Promise.all([import("/assets/casefile/case-board.js"), import("/assets/casefile/boot.js").then((m) => m.ensureCaseFileCss())]);
-    mountCaseBoard(host, "wilted-plant", { lang: ctx.prefs?.lang === "es" ? "es" : "en", audioBase: "/assets/casefile/audio" });
+    try {
+      const [{ mountCaseBoard }] = await Promise.all([import("/assets/casefile/case-board.js"), import("/assets/casefile/boot.js").then((m) => m.ensureCaseFileCss())]);
+      mountCaseBoard(host, "wilted-plant", { lang: ctx.prefs?.lang === "es" ? "es" : "en", audioBase: "/assets/casefile/audio" });
+    } catch {
+      caseBtn.setAttribute("aria-expanded", "false"); // a failed load leaves the card closed, not open and empty
+    }
     return true;
   }
 

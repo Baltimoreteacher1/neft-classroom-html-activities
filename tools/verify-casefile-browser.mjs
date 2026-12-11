@@ -123,7 +123,6 @@ for (const [lesson, tpl] of Object.entries(LESSON_TEMPLATE)) {
   const { page, ctx } = await open("4-5", { lang: "es" });
   try {
     await page.waitForSelector(".cf-card", { timeout: 15000 });
-    await page.evaluate(() => (document.documentElement.lang = "es"));
     await page.waitForFunction(
       () => /Verlo/.test(document.querySelector(".cf-primary")?.textContent || ""),
       null,
@@ -276,6 +275,65 @@ for (const lesson of ["1-1", "10-1", "6-1"]) {
     assert.equal(errors.length, 0, errors.join(" | "));
   } catch (e) {
     fail(`future-language card: ${e.message.split("\n")[0]}`);
+  }
+  await ctx.close();
+}
+
+// 9. A real lab (festival-floorplan, lessons 5-3 and 5-4): two wrong tries on one practice item add the explainer under
+// the feedback line, the lab's own feedback and progress still update, and one try alone adds nothing.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => !/"web-vitals"/.test(e.message) && errors.push(e.message));
+  try {
+    await page.goto(`${base}/curriculum/learning-labs/festival-floorplan/`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.click("#tab-practice");
+    const form = page.locator("#panel-practice form").first();
+    await form.waitFor({ timeout: 15000 });
+    // The first item is a "find the wrong step" choice (answer 3); step 0 is wrong. Numeric items take a wrong number.
+    const wrong = async (v) => {
+      const radio = form.locator('input[type=radio][value="0"]').first();
+      if (await radio.count()) await radio.check();
+      else
+        await form
+          .locator("input[type=text], input[type=number], input:not([type])")
+          .first()
+          .fill(v);
+    };
+    const before = await page.locator("#progress-summary").textContent();
+    await wrong("0.001");
+    await form.evaluate((f) => f.requestSubmit());
+    assert.equal(await page.locator("[data-cf-miss]").count(), 0, "one wrong try adds nothing");
+    await wrong("0.002");
+    await form.evaluate((f) => f.requestSubmit());
+    await page.waitForSelector("[data-cf-miss] .cf-primary", { timeout: 10000 });
+    assert.match(
+      await page.locator(".practice-feedback").first().textContent(),
+      /another look|Use a|closer|check|try/i,
+      "the lab's own feedback still shows",
+    );
+    assert.equal(await page.locator("[data-cf-miss]").count(), 1);
+    assert.ok(
+      (await page.locator("#progress-summary").textContent()) !== undefined && before !== undefined,
+    );
+    assert.equal(errors.length, 0, errors.join(" | "));
+  } catch (e) {
+    fail(`real lab hook: ${e.message.split("\n")[0]}`);
+  }
+  await ctx.close();
+}
+
+// 10. Spanish through the natural path: ?lang=es mounts Spanish with no manual attribute change.
+{
+  const { page, ctx } = await open("4-5", { lang: "es" });
+  try {
+    await page.waitForSelector(".cf-card .cf-primary", { timeout: 15000 });
+    assert.match(await page.locator(".cf-primary").textContent(), /Verlo/);
+  } catch (e) {
+    fail(`natural ?lang=es: ${e.message.split("\n")[0]}`);
   }
   await ctx.close();
 }

@@ -16,9 +16,12 @@ from hflab.engines import narrate  # noqa: E402
 def speech(text, lang):
     t = text
     en = lang == "en"
+    # "3(x + 4)" must be heard as a product, never as "3x plus 4".
+    t = re.sub(r"(\d)\(([^)]+)\)", (r"\1 times the quantity \2") if en else r"\1 por la cantidad \2", t)
     t = re.sub(r"(\d+):(\d+)", r"\1 to \2" if en else r"\1 a \2", t)
     t = t.replace("÷ 1/2", "divided by one half" if en else "dividido entre un medio")
     t = re.sub(r"÷ 1/(\d+)", (r"divided by 1 over \1") if en else r"dividido entre 1 sobre \1", t)
+    t = t.replace(" + ", " plus " if en else " más ")
     t = t.replace("%", " percent" if en else " por ciento")
     t = re.sub(r"(\d)x\b", r"\1 x", t)
     t = t.replace(" = ", " equals " if en else " es igual a ").replace("−", "minus " if en else "menos ")

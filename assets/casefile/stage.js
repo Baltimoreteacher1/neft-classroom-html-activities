@@ -139,6 +139,18 @@ function drawItem(g, it, lang, band, animate) {
       },
       grp,
     ).textContent = txt(it.text);
+  } else if (it.k === "poly") {
+    el(
+      "polygon",
+      {
+        points: it.pts.map((q) => q.join(",")).join(" "),
+        fill: FILL[it.fill],
+        stroke: FILL.ink,
+        "stroke-width": 2.5,
+        "stroke-linejoin": "round",
+      },
+      grp,
+    );
   } else if (it.k === "ring") {
     el(
       "ellipse",

@@ -12,7 +12,7 @@ One scene descriptor, several outputs. Descriptors live in `assets/casefile/scen
 ## Where it is wired
 
 - **Family Practice** (`lessons/<id>/homework`): `curriculum/family-connections/shared/family-shell.js` calls `bootFamilyCaseFile()`. One card under the hero, a single Watch button, a think-first pause before the last step, a "how to help without giving the answer" line. Language follows the page.
-- **Practice Labs** (`curriculum/learning-labs`): after 2 wrong tries on one item (`MISS_LIMIT`), `explainAfterMisses()` adds the lesson's card under the feedback line. The lab keeps its answer, score and retry. The rule is a visible miss count, not a diagnosis.
+- **Practice Labs** (`curriculum/learning-labs`): after 2 wrong tries on one item (`MISS_LIMIT`), `explainAfterMisses()` adds the explainer for that item's own lesson under the feedback line. The lab keeps its answer, score and retry. The rule is a visible miss count, not a diagnosis.
 
 ## Rules
 
@@ -25,7 +25,7 @@ One scene descriptor, several outputs. Descriptors live in `assets/casefile/scen
 
 ## Grade bands
 
-`BANDS` holds K-2, 3-5 and 6-8 tokens. Only 6-8 is used on the site today (every mapped lesson is Grade 6); the others are untested tokens.
+`BANDS` holds K-2, 3-5 and 6-8 tokens. Only 6-8 is used on the site today (every mapped lesson is Grade 6; the Future Language Case Files card shows at every grade band with the 6-8 treatment). The other bands are untested tokens.
 
 ## Licence note
 

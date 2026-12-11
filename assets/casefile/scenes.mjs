@@ -80,12 +80,12 @@ T["balance-equation"] = ({ add = 3, total = 8 } = {}) => ({
   facts: { add, total, solution: total - add },
   steps: [
     { say: pair(`The equation x + ${add} = ${total} is a balanced scale. Both sides weigh the same.`, `La ecuación x + ${add} = ${total} es una balanza equilibrada. Ambos lados pesan lo mismo.`),
-      items: [{ k: "box", x: 70, y: 190, w: 200, h: 60, fill: "navy", label: `x + ${add}` }, { k: "box", x: 370, y: 190, w: 200, h: 60, fill: "yellow", label: `${total}` }, { k: "text", text: "=", x: 320, y: 232, size: 40 }] },
+      items: [{ k: "box", x: 70, y: 190, w: 200, h: 60, fill: "navy", label: `x + ${add}` }, { k: "box", x: 370, y: 190, w: 200, h: 60, fill: "yellow", label: `${total}` }, { k: "text", text: "=", x: 320, y: 232, size: 40 }, { k: "box", x: 60, y: 256, w: 520, h: 10, fill: "ink" }, { k: "poly", pts: [[320, 270], [300, 300], [340, 300]], fill: "ink" }] },
     { say: pair(`Take ${add} away from both sides. The scale stays balanced.`, `Quiten ${add} de ambos lados. La balanza sigue equilibrada.`),
       tag: pair(`− ${add} on both sides`, `− ${add} en ambos lados`),
       items: [{ k: "arrow", x1: 170, y1: 150, x2: 170, y2: 185 }, { k: "arrow", x1: 470, y1: 150, x2: 470, y2: 185 }] },
     { say: pair(`Now x alone balances ${total - add}. So x = ${total - add}.`, `Ahora x sola equilibra ${total - add}. Entonces x = ${total - add}.`),
-      items: [{ k: "ransom", text: `x = ${total - add}`, x: 220, y: 310, red: true }] },
+      items: [{ k: "ransom", text: `x = ${total - add}`, x: 220, y: 345, red: true }] },
   ],
   help: pair("Ask: \"If we do something to one side, what must we do to the other?\"", "Pregunte: «Si hacemos algo a un lado, ¿qué debemos hacer al otro?»"),
 });
@@ -110,17 +110,20 @@ T["lcm"] = ({ p = 4, q = 6 } = {}) => {
 
 T["trapezoid-area"] = ({ b1 = 4, b2 = 8, h = 3 } = {}) => {
   const area = ((b1 + b2) * h) / 2;
-  const u = 28;
+  const u = 28, x0 = 70, y0 = 110, off = ((b2 - b1) / 2) * u, H = h * u;
+  // Trapezoid: long base b2 on the bottom, short base b1 on top. Its 180-degree turn sits on the right slanted side.
+  const trap = [[x0, y0 + H], [x0 + b2 * u, y0 + H], [x0 + off + b1 * u, y0], [x0 + off, y0]];
+  const turned = [[x0 + off + b1 * u, y0], [x0 + off + b1 * u + b2 * u, y0], [x0 + b2 * u + b1 * u, y0 + H], [x0 + b2 * u, y0 + H]];
   return {
     topic: "area",
     facts: { b1, b2, h, parallelogram: (b1 + b2) * h, area },
     steps: [
       { say: pair(`A trapezoid has bases ${b1} and ${b2} and height ${h}.`, `Un trapecio tiene bases de ${b1} y ${b2} y una altura de ${h}.`),
-        items: [{ k: "box", x: 90, y: 120, w: b2 * u, h: h * u, fill: "navy", label: `${b1} + ${b2}` }, { k: "text", text: `h = ${h}`, x: 60, y: 120 + (h * u) / 2, size: 20 }] },
+        items: [{ k: "poly", pts: trap, fill: "navy" }, { k: "text", text: `${b1}`, x: x0 + off + (b1 * u) / 2 - 6, y: y0 - 8, size: 22 }, { k: "text", text: `${b2}`, x: x0 + (b2 * u) / 2 - 6, y: y0 + H + 26, size: 22 }, { k: "text", text: `h = ${h}`, x: 8, y: y0 + H / 2, size: 20 }] },
       { say: pair(`Make a second copy and turn it around. The two fit together into a parallelogram.`, `Hagan una segunda copia y denle la vuelta. Las dos encajan y forman un paralelogramo.`),
-        items: [{ k: "box", x: 90, y: 230, w: b2 * u, h: h * u, fill: "yellow", label: `${b1} + ${b2}` }] },
+        items: [{ k: "poly", pts: turned, fill: "yellow" }, { k: "text", text: `${b2}`, x: x0 + off + b1 * u + (b2 * u) / 2 - 6, y: y0 - 8, size: 22 }] },
       { say: pair(`The parallelogram is ${b1 + b2} by ${h}, which is ${(b1 + b2) * h}. One trapezoid is half: ${area}.`, `El paralelogramo mide ${b1 + b2} por ${h}, es decir ${(b1 + b2) * h}. Un trapecio es la mitad: ${area}.`),
-        items: [{ k: "ransom", text: `${area}`, x: 440, y: 150, red: true }] },
+        items: [{ k: "text", text: pair(`${b1 + b2} × ${h} = ${(b1 + b2) * h}, half is ${area}`, `${b1 + b2} × ${h} = ${(b1 + b2) * h}, la mitad es ${area}`), x: 70, y: 270, size: 22 }, { k: "ransom", text: `${area}`, x: 280, y: 330, red: true }] },
     ],
     help: pair("Ask: \"Why did we use two trapezoids?\"", "Pregunte: «¿Por qué usamos dos trapecios?»"),
   };
@@ -151,7 +154,7 @@ T["mean-leveling"] = ({ data = [2, 3, 4, 7] } = {}) => {
       { say: pair("Share blocks from the tall stacks to the short ones until every stack is the same height.", "Pasen bloques de las torres altas a las bajas hasta que todas tengan la misma altura."),
         items: [{ k: "arrow", x1: 80, y1: 285 - (mean - 1) * 30, x2: 580, y2: 285 - (mean - 1) * 30 }] },
       { say: pair(`Every stack ends with ${mean} blocks. The mean is ${mean}.`, `Cada torre queda con ${mean} bloques. La media es ${mean}.`),
-        items: [{ k: "ransom", text: `mean = ${mean}`, x: 400, y: 100, red: true }] },
+        items: [{ k: "ransom", text: `mean = ${mean}`, x: 330, y: 70, red: true }] },
     ],
     help: pair("Ask: \"What would you move first, and why?\"", "Pregunte: «¿Qué movería primero y por qué?»"),
   };
@@ -198,7 +201,7 @@ export function validateScene(s) {
   s.steps.forEach((st, i) => {
     for (const l of LANGS) if (!st.say?.[l]) bad.push(`step ${i}: say.${l} missing`);
     for (const it of st.items || []) {
-      if (!["dots", "box", "ransom", "tag", "ring", "arrow", "text"].includes(it.k)) bad.push(`step ${i}: unknown item ${it.k}`);
+      if (!["dots", "box", "ransom", "tag", "ring", "arrow", "text", "poly"].includes(it.k)) bad.push(`step ${i}: unknown item ${it.k}`);
       if (it.text !== undefined && textOf(it.text).some((t) => !t)) bad.push(`step ${i}: item text missing a language`);
       for (const key of ["x", "y", "x1", "x2", "y1", "y2"]) if (it[key] !== undefined && !(it[key] >= 0 && it[key] <= (key[0] === "y" ? VIEW.h : VIEW.w))) bad.push(`step ${i}: ${it.k}.${key} off the stage`);
     }
