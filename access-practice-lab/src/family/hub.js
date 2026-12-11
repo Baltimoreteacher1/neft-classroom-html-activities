@@ -312,7 +312,11 @@ export async function render(ctx, I, extras = {}) {
         ]
       : []),
     [`${BASE}/flashcards?grades=${band}`, "words", I.L("hub.more.cards")],
-    [`${BASE}/games?grades=${band}`, "play", I.T("Try a language game", "Prueba un juego de lenguaje")],
+    [
+      `${BASE}/games?grades=${band}`,
+      "play",
+      I.T("Try a language game", "Prueba un juego de lenguaje"),
+    ],
     [`${BASE}/family/save?grades=${band}`, "save", I.L("hub.more.save")],
     [setupHref, "settings", I.L("hub.more.setup")],
     [
@@ -630,12 +634,16 @@ export function mount(root, ctx) {
           card.addEventListener("pointerleave", () => hubLuma?.set("idle"));
           card.addEventListener("focus", () => hubLuma?.set("pointing"));
         }
+        import("./moments.js")
+          .then(({ mountMoments }) => mountMoments(root, hubLuma))
+          .catch(() => {});
       })
       .catch(() => {});
   }
 }
 
 export function unmount() {
+  import("./moments.js").then(({ unmountMoments }) => unmountMoments()).catch(() => {});
   hubLuma?.destroy();
   hubLuma = null;
 }

@@ -354,7 +354,7 @@ export function conferenceGuidePage(data) {
     );
 
   return html`<div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="en" data-fr-active-grade="k-1" data-fr-step="1">
-  ${gradePicker(data.familyResources.grades, "conf")}
+  <div class="fr-grade-dock no-print">${gradePicker(data.familyResources.grades, "conf")}</div>
   <p class="cn-save-ribbon no-print" role="status" aria-live="polite" data-fr-save-status>${b("Saved on this phone. Nothing is sent to the school.", "Guardado en este teléfono. No se envía nada a la escuela.")}</p>
   <section class="cn-start-coach no-print" aria-labelledby="cn-start-h">
     <h3 id="cn-start-h">${b("Start in two minutes", "Empiece en dos minutos")}</h3>

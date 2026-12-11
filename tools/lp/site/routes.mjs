@@ -115,14 +115,16 @@ function home(data, assets) {
   <h2><a class="at-stretch" href="${href}" data-i18n="${key}">${title}</a></h2>
   <p data-i18n="${textKey}">${text}</p><p class="at-go"><span data-i18n="${goKey}">${go}</span> <span aria-hidden="true">→</span></p></li>`;
   return html`<div class="wrap at-main">
+<section class="at-doors-band" aria-label="Choose your path">
 <ul class="at-doors">
 ${door("student", "aud-student", "door.student", "I'm a student", "door.student.text", "Pick your grade and a skill. Start practicing right away.", "door.student.go", "Start practicing", "/practice/")}
 ${door("teacher", "aud-educator", "door.teacher", "I'm a teacher", "door.teacher.text", "Make a game, an activity, sentence frames or a score summary in two minutes.", "door.teacher.go", "Open Teacher Tools", "/tools/")}
 ${door("plan", "aud-esol-educator", "door.plan", "I'm planning a lesson", "door.plan.text", "Find a math, science, ELA or social studies lesson with the language demands already mapped.", "door.plan.go", "Browse Content + Language", "/content/")}
 </ul>
+</section>
 ${tryItSection()}
 ${pathfinderSection(data, assets)}
-<section class="section note" aria-labelledby="early-start"><h2 id="early-start" data-i18n="early.homeTitle">Starting in Kindergarten, Grade 1, or Grades 2–3?</h2><p data-i18n="early.homeText">Open the early-grade paths for picture-rich stories, sound and word play, short writing, and six guided Grades 2–3 lessons.</p><p><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.homeCta">Explore K–3 practice</a></p></section>
+<section class="section at-early-callout" aria-labelledby="early-start"><h2 id="early-start" data-i18n="early.homeTitle">Starting in Kindergarten, Grade 1, or Grades 2–3?</h2><p data-i18n="early.homeText">Open the early-grade paths for picture-rich stories, sound and word play, short writing, and six guided Grades 2–3 lessons.</p><p><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.homeCta">Explore K–3 practice</a></p></section>
 <p class="below-doors"><span data-i18n="home.also">Also here:</span> <a href="/access-guide/families/" data-i18n="home.families">Families: practice at home</a> · <a href="/access-guide/families/resources/" data-i18n="home.familyResources">Family Resources</a> · <a href="/bcpss-teachers" data-i18n="home.bcpss">Baltimore City teachers: curriculum bridges</a> · <a href="/access-practice-lab/" data-i18n="home.lab">The full ACCESS Practice Lab</a></p>
 <section class="strip" aria-labelledby="new-title"><h2 id="new-title"><span data-i18n="home.new">New this month</span> · ${data.updates.month}</h2>
 <ul>${data.updates.items.slice(0, 4).map((u) => html`<li><a href="${u.href}">${u.label}</a></li>`)}</ul></section>

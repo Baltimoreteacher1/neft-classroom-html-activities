@@ -26,7 +26,7 @@ import * as trip from "../family/trip.js";
 import * as understand from "../family/understand.js";
 import * as today from "../family/today.js";
 import { tonightCardHTML } from "../family/tonight.js";
-import { momentsCardHTML, onFamilyMomentsClick } from "../family/moments.js";
+import { momentsCardHTML, onFamilyMomentsClick, unmountMoments } from "../family/moments.js";
 
 const PAGES = {
   "": hub,
@@ -89,7 +89,10 @@ export async function render(ctx) {
 }
 
 export const mount = (root, ctx) => current.mount?.(root, ctx);
-export const unmount = () => current.unmount?.();
+export const unmount = () => {
+  unmountMoments();
+  current.unmount?.();
+};
 export const onClick = async (e, ctx) => {
   const I = i18nFor(ctx);
   if (onFamilyMomentsClick(e, ctx)) return true;
