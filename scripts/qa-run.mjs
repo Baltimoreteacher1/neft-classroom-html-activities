@@ -255,6 +255,38 @@ const EXCLUSIVE = new Set([
  * whole budget of a "fast" lane. It is added below only when a changed path can
  * actually carry a script, and the full gate at push time runs it regardless. */
 const UNIVERSAL = ["check"];
+
+/* COMMIT TIER. A commit is an inner-loop save point (this repo auto-commits during sessions), so the
+ * commit hook runs only checks that are static (no dist/, no browser), measured at under ~25 s each
+ * (.qa-logs: check 5, validate:static 3, validate:secrets 8, validate:js-syntax 23, the rest 0-3 s).
+ * Everything else the change-scoped set selects (`test`, `validate:access-lab`, browser sweeps,
+ * `build`) is DEFERRED to pre-push, which diffs origin/main...HEAD and so selects a superset for the
+ * same commits. Deferral never drops a check from the path to production; it only moves it from every
+ * commit to the one push that deploys. tools/qa-run.test.mjs pins this. */
+const COMMIT_FAST = new Set([
+  "check",
+  "typecheck",
+  "validate:deps-installed",
+  "validate:sync-conflicts",
+  "validate:workflow-yaml",
+  "validate:determinism",
+  "validate:extra-help",
+  "validate:static",
+  "validate:secrets",
+  "validate:js-syntax",
+  "validate:css-integrity",
+  "validate:gate-coverage",
+  "validate:plan-notes",
+  "validate:data-contracts",
+  "validate:lp-separation",
+]);
+/** Split a resolved check list into what the commit hook runs and what waits for push. */
+function commitTier(checks) {
+  return {
+    run: checks.filter((c) => COMMIT_FAST.has(c)),
+    deferred: checks.filter((c) => !COMMIT_FAST.has(c)),
+  };
+}
 const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 // Anything thelanguagepage.com serves or rewrites: a change here could put the EduWonderLab name or an eduwonderlab.com
 // link back on that host (decision lp-separate-from-eduwonderlab). validate:lp-separation takes about 1.5s, so it rides
@@ -2425,9 +2457,12 @@ function testEnv(name, checks, scopeFile = null, scope = {}) {
 
 export {
   CARRIES_SCRIPT,
+  COMMIT_FAST,
   COVERAGE,
   classifyResult,
+  commitTier,
   ENHANCEMENTS_LESSONS,
+  EXCLUSIVE,
   expand,
   GATE,
   NEEDS_DIST,
@@ -2556,6 +2591,14 @@ async function main() {
   } else {
     checks = resolveSet(GATE);
     label = "FULL gate";
+  }
+
+  if (COMMIT_MODE && !ONLY) {
+    const { run: fast, deferred } = commitTier(checks);
+    if (deferred.length) {
+      checks = fast;
+      label += ` — commit tier; ${deferred.length} heavier check(s) deferred to pre-push: ${deferred.join(", ")}`;
+    }
   }
 
   const missing = checks.filter((c) => !SCRIPTS[c]);

@@ -17,10 +17,14 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  COMMIT_FAST,
   COVERAGE,
+  commitTier,
   ENHANCEMENTS_LESSONS,
+  EXCLUSIVE,
   expand,
   GATE,
+  NEEDS_DIST,
   narrowStudioSweeps,
   needsOf,
   packageScriptsDelta,
@@ -432,6 +436,33 @@ check(
   /\/math\/unit-4\/\$\{d\}\//.test(enhSrc) && /percent-practice-studio/.test(enhSrc),
   "the enhancements verifier's Unit 4 pages changed shape; re-check ENHANCEMENTS_LESSONS",
 );
+
+/* COMMIT TIER: the commit hook runs a cheap static subset; pre-push keeps everything it defers. */
+for (const c of COMMIT_FAST) {
+  check(pkg.scripts[c], `COMMIT_FAST names ${c}, which is not an npm script`);
+  check(fullSet.has(c), `COMMIT_FAST names ${c}, which is not in the full gate`);
+  check(
+    !EXCLUSIVE.has(c),
+    `COMMIT_FAST holds ${c}, a browser check: it takes the machine lock and runs minutes`,
+  );
+  check(!NEEDS_DIST.has(c), `COMMIT_FAST holds ${c}, which needs dist/ and so a build`);
+}
+for (const heavy of ["build", "test", "validate:access-lab"]) {
+  check(!COMMIT_FAST.has(heavy), `${heavy} is a push-time check; it must not run on every commit`);
+}
+for (const [, checks] of COVERAGE) {
+  const { run, deferred } = commitTier(resolveSet(checks));
+  const all = new Set(resolveSet(checks));
+  check(
+    run.length + deferred.length === all.size && run.every((c) => all.has(c)),
+    `commitTier must only split a rule's set, never add or drop (${checks.join(", ")})`,
+  );
+}
+{
+  const { run, deferred } = commitTier(["check", "test", "build", "validate:hub"]);
+  check(run.join() === "check", "commitTier keeps only the fast static checks");
+  check(deferred.join() === "test,build,validate:hub", "commitTier defers the rest, in order");
+}
 
 /* -------------------------------------------------------------------------- */
 if (failures.length) {
