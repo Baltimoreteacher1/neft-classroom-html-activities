@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "97cb69bca972";
+const BUILD_HASH = "f397cf99d3a7";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=41e98",
   "/access-practice-lab/home.css?v=4414b",
@@ -208,7 +208,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/games-p.css?v=cb078",
   "/access-practice-lab/labs.css?v=e08a0",
   "/access-practice-lab/acc-engine.css?v=fb525",
-  "/access-practice-lab/acc-picture.css?v=84d2d",
+  "/access-practice-lab/acc-picture.css?v=d0c74",
   "/access-practice-lab/scaffold.css?v=ba7c9",
   "/access-practice-lab/studio-labs.css?v=9a10c",
   "/access-practice-lab/quest.css?v=24b00",
@@ -319,7 +319,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/acc/audio/speaking-machine.js?v=4503d",
   "/access-practice-lab/src/acc/audio/speaking-ui.js?v=f124a",
   "/access-practice-lab/src/acc/content/item-meta.js?v=2ed63",
-  "/access-practice-lab/src/acc/engine/canvas.js?v=683f4",
+  "/access-practice-lab/src/acc/engine/canvas.js?v=1e012",
   "/access-practice-lab/src/acc/engine/dom.js?v=c2236",
   "/access-practice-lab/src/acc/engine/highlight-dom.js?v=126b9",
   "/access-practice-lab/src/acc/engine/persist.js?v=67e8f",
@@ -334,10 +334,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/acc/i18n/I18nEngine.js?v=258b6",
   "/access-practice-lab/src/acc/i18n/locales/es-hub.js?v=85f0e",
   "/access-practice-lab/src/acc/i18n/locales/es-phase6.js?v=af031",
-  "/access-practice-lab/src/acc/i18n/locales/es-picture.js?v=32093",
+  "/access-practice-lab/src/acc/i18n/locales/es-picture.js?v=b2887",
   "/access-practice-lab/src/acc/i18n/locales/es.js?v=aa6c7",
   "/access-practice-lab/src/acc/picture/art-kit.js?v=acd8a",
-  "/access-practice-lab/src/acc/picture/layer.js?v=fd0fe",
+  "/access-practice-lab/src/acc/picture/layer.js?v=cf624",
   "/access-practice-lab/src/acc/picture/lens.js?v=220d9",
   "/access-practice-lab/src/acc/picture/pictures.js?v=d4acc",
   "/access-practice-lab/src/acc/picture/prefs.js?v=5a07f",

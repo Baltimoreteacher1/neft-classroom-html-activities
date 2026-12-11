@@ -296,6 +296,11 @@ export function createPictureLayer({ map, speech, advice = {} }) {
       details.append(h(doc, "div", { class: "acc-tools-extra" }, b));
     },
 
+    /** Plain names for the support ladder (the tiers themselves, and what they open, are unchanged). */
+    tierLabel(tier) {
+      return { 1: "Hint", 2: "Words to use", 3: "See an example" }[tier] || null;
+    },
+
     checklistUpfront(item) {
       return Boolean(item.constructed?.checklist || item.speaking?.checklist);
     },

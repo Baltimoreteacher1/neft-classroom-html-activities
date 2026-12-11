@@ -526,6 +526,17 @@
 
 /* ── phones ─────────────────────────────────────────────────────────────── */
 @media (max-width: 56rem) {
+  /* Listening on a small screen: Play is the first thing to do, so the player comes before the picture. */
+  .has-pictures .acc-pic-audio {
+    display: flex;
+    flex-direction: column;
+  }
+  .has-pictures .acc-pic-audio > .acc-scene-figure {
+    order: 2;
+  }
+  .has-pictures .acc-pic-audio > .acc-listen {
+    order: 1;
+  }
   /* One page scroll, not a scroll box inside the page: only long passages keep the capped pane. */
   .has-pictures .acc-stim-scroll:not(.acc-pic-passage) {
     max-height: none;

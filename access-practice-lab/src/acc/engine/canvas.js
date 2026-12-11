@@ -320,7 +320,7 @@ export class AssessmentCanvas {
       if (!item.support?.[t.key]) continue;
       const open = (s.supports[item.id] || []).some((x) => x.tier === t.tier);
       const unlocked = t.tier <= ever + 1;
-      const b = h(d, "button", { type: "button", class: "acc-btn acc-tier", "data-support-tier": String(t.tier), "aria-pressed": String(open), "aria-disabled": unlocked ? undefined : "true", text: `${t.tier}. ${t.label}` });
+      const b = h(d, "button", { type: "button", class: "acc-btn acc-tier", "data-support-tier": String(t.tier), "aria-pressed": String(open), "aria-disabled": unlocked ? undefined : "true", text: `${t.tier}. ${this.tierLabel(t)}` });
       b.addEventListener("click", () => {
         // Decided at click time: opening support 1 unlocks support 2 without redrawing the page.
         if (t.tier > s.tierEver(item.id) + 1) return this.say(`Open support ${t.tier - 1} first.`);
@@ -345,13 +345,17 @@ export class AssessmentCanvas {
     }
     return wrap;
   }
+  /** The support's name on screen; the picture layer may give it a plainer one. Saved data keeps the tier number. */
+  tierLabel(t) {
+    return this.picture?.tierLabel?.(t.tier) || t.label;
+  }
   drawLadderState() {
     const ever = this.session.tierEver(this.session.current.id);
     for (const b of this.ladder.querySelectorAll("[data-support-tier]")) b.toggleAttribute("aria-disabled", Number(b.dataset.supportTier) > ever + 1);
   }
   supportCard(got) {
     const d = this.doc;
-    const card = h(d, "div", { class: `acc-support-card tier-${got.tier}` }, h(d, "h3", { text: got.label }));
+    const card = h(d, "div", { class: `acc-support-card tier-${got.tier}` }, h(d, "h3", { text: this.tierLabel(got) }));
     const paras = String(got.content).split("\n\n");
     for (const p of paras) card.append(h(d, "p", { text: p }));
     return card;
@@ -359,7 +363,7 @@ export class AssessmentCanvas {
   showSupport(wrap, got) {
     this.supportBox.querySelector(`.tier-${got.tier}`)?.remove();
     this.supportBox.append(this.supportCard(got));
-    this.say(`${got.label} opened.`);
+    this.say(`${this.tierLabel(got)} opened.`);
   }
   /** The repeat-mistake nudge: one plain sentence (English, no label shown) and a button for the next support on the ladder. */
   nudgeBox(nudge) {
@@ -367,7 +371,7 @@ export class AssessmentCanvas {
     const box = h(d, "div", { class: "acc-nudge" }, h(d, "p", { class: "acc-nudge-line", "data-i18n-skip": "", lang: "en", text: nudge.line }));
     const def = TIERS.find((t) => t.tier === nudge.tier);
     if (def) {
-      const go = h(d, "button", { type: "button", class: "acc-btn", "data-nudge-tier": String(def.tier), text: `${def.tier}. ${def.label}` });
+      const go = h(d, "button", { type: "button", class: "acc-btn", "data-nudge-tier": String(def.tier), text: `${def.tier}. ${this.tierLabel(def)}` });
       go.addEventListener("click", () => this.ladder?.querySelector(`[data-support-tier="${def.tier}"]`)?.click());
       box.append(go);
     }

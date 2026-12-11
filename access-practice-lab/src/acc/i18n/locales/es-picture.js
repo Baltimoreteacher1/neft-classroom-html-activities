@@ -36,6 +36,12 @@ export const PIC_EXACT = {
   "The words that show the answer are highlighted in the transcript.": "Las palabras que muestran la respuesta están resaltadas en la transcripción.",
   "The words that show the answer are highlighted in the passage.": "Las palabras que muestran la respuesta están resaltadas en el texto.",
   Sound: "Sonido",
+  "1. Hint": "1. Pista",
+  "2. Words to use": "2. Palabras para usar",
+  "3. See an example": "3. Ver un ejemplo",
+  Hint: "Pista",
+  "Words to use": "Palabras para usar",
+  "See an example": "Ver un ejemplo",
   "Try with fewer supports": "Intentar con menos apoyos",
   "You have been getting these right on your own. Want to try this one with fewer supports?": "Has respondido bien estas preguntas por tu cuenta. ¿Quieres intentar esta con menos apoyos?",
   "These have been tricky lately. Your supports are back on.": "Estas preguntas han sido difíciles últimamente. Tus apoyos están activos otra vez.",
@@ -50,4 +56,5 @@ export const PIC_PATTERNS = [
   [/^Scene (\d+)$/, (n) => `Escena ${n}`],
   [/^Picture (\d+)$/, (n) => `Imagen ${n}`],
   [/^(\d+) pictures$/, (n) => `${n} imágenes`],
+  [/^(Hint|Words to use|See an example) opened\.$/, (l) => `${{ Hint: "Pista", "Words to use": "Palabras para usar", "See an example": "Ejemplo" }[l]} abierto.`],
 ];

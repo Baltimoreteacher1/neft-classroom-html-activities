@@ -113,6 +113,11 @@ const noOverflow = (page) =>
     (await page.locator(".acc-tools-details[open]").count()) === 0,
     "shell: tools wait behind their summary",
   );
+  ok(
+    (await page.locator("[data-support-tier]").allInnerTexts()).join("|") ===
+      "1. Hint|2. Words to use|3. See an example",
+    "shell: supports have plain names",
+  );
   await axe(page, "listening question");
   // keyboard: arrow from A to B, check
   await page.locator(".acc-choice input").first().focus();
@@ -449,6 +454,15 @@ for (const [set, n] of [
   await open(page, set, "formative");
   if (n > 1) await goto(page, n);
   ok(await noOverflow(page), `phone 375px: no sideways scroll (${set})`);
+  if (set === "b35-listen-01") {
+    const [play, scene] = await page.evaluate(() =>
+      [
+        document.querySelector("[data-act=listen-play]"),
+        document.querySelector(".acc-stim .acc-scene"),
+      ].map((e) => e.getBoundingClientRect().top),
+    );
+    ok(play < scene, "phone: Play comes before the listening picture");
+  }
   const small = await page.evaluate(() =>
     [
       ...document.querySelectorAll(
