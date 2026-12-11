@@ -23,3 +23,7 @@ sample test items are copied or closely paraphrased.
 All newly authored Spanish strings and ESOL bridge guidance are tagged `needs_review: true`
 and surfaced at `/access-practice-lab/review-spanish` for bilingual educator and ESOL
 specialist review prior to claiming external validation.
+
+## Case File kit (2026-12-11)
+
+`~/casefile-kit` (outside this repo) holds the upstream "case-file-story" skill. No LICENSE file; terms unconfirmed. Not shipped. `assets/casefile/` is original code. Narration: Kokoro (Apache-2.0) run locally.

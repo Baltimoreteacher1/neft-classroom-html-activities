@@ -478,6 +478,8 @@ export function practice(ctx, host) {
     const button = host.querySelector(`[data-question="${index}"]`);
     if (ok) { button.textContent = '✓'; button.className = 'is-done'; button.setAttribute('aria-label', `Activity ${index + 1}, complete`); }
     else if (!record.correct) { button.className = 'is-tried'; }
+    // Case File explainer after repeated misses (docs/casefile/README.md). A visible rule, not a diagnosis; the student chooses to watch.
+    if (!ok && !record.correct && record.attempts >= 2) import('/assets/casefile/boot.js').then((m) => m.explainAfterMisses?.({ lessonIds: lab.lessons.map((l) => l.id), attempts: record.attempts, anchor: status })).catch(() => {});
     refresh();
   };
   const go = (i) => { state.practiceIndex[state.level] = i; save(); practice(ctx, host); host.querySelector('.question').scrollIntoView({ block: 'nearest' }); host.querySelector('.question-prompt').setAttribute('tabindex', '-1'); host.querySelector('.question-prompt').focus(); };

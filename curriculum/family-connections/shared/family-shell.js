@@ -72,6 +72,13 @@ document.addEventListener("change", (event) => {
 });
 document.addEventListener("family-math-complete", () => import("./family-state.js").then(({ markToday }) => markToday(storage)));
 
+// Case File explainer (docs/casefile/README.md): one animated card for lessons that have a matching template. It idles in
+// before drawing anything and the stage itself downloads only when the card mounts; lessons without a template get nothing.
+if (isHomework) {
+  const bootCaseFile = () => import("/assets/casefile/boot.js").then((m) => m.bootFamilyCaseFile?.()).catch(() => {});
+  "requestIdleCallback" in window ? requestIdleCallback(bootCaseFile, { timeout: 3000 }) : setTimeout(bootCaseFile, 1200);
+}
+
 // Rive loads only after the family acts, so the first view downloads none of it (docs/rive/README.md): the lesson's
 // companion when Try Together opens "See it move", the Family Math Guide on the practice card at the first tap or key.
 if (isHomework) {

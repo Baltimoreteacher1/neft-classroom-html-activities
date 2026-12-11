@@ -244,3 +244,7 @@ hand-rolled canvas. Load the `rive-education` skill first; build sources in `riv
 drive them through view model inputs, mount only with `mountRiveAsset()` from `assets/rive/rive-stage.js`, keep every
 asset listed in `assets/rive/manifest.json` and `docs/rive/LEDGER.md`, and verify in a browser (390px, reduced motion,
 `?rive=off`). The page must work without Rive. Details: `docs/rive/README.md`, `RIVE_PLAN.md`.
+
+## Case File engine (animated explainers)
+
+Shared engine in `assets/casefile/`; read `docs/casefile/README.md` before touching it. Scenes never grade, store or fetch. New templates need their arithmetic in `tools/casefile-scenes.test.mjs`. Gates: `node tools/casefile-scenes.test.mjs`, `node tools/verify-casefile-browser.mjs`. Hooks: family-shell.js (Family Practice), learning-labs activities.mjs (after 2 misses), Future Language hub card. Units 1 and 10 stay untouched.

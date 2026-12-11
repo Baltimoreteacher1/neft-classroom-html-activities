@@ -188,3 +188,7 @@ evaluate these first (skill `educational-interactive-engine`; rules and examples
 - JSXGraph: not vendored yet. Add it only with a real consumer: `node ~/creative-lab/scripts/vendor-jsxgraph.mjs assets/vendor`.
 - Math in pure tested modules; keyboard and touch paths; text readout; works without WebGL or Rive.
 - Never rewrite working pages to adopt a library. Scoring, save/resume, SCORM, auth and URL contracts stay.
+
+## Case File engine (animated explainers)
+
+Shared engine in `assets/casefile/`; read `docs/casefile/README.md` before touching it. Scenes never grade, store or fetch. New templates need their arithmetic in `tools/casefile-scenes.test.mjs`. Gates: `node tools/casefile-scenes.test.mjs`, `node tools/verify-casefile-browser.mjs`. Hooks: family-shell.js (Family Practice), learning-labs activities.mjs (after 2 misses), Future Language hub card. Units 1 and 10 stay untouched.

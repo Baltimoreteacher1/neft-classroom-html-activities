@@ -166,6 +166,15 @@ export function labCardsHTML(I, progress, focus, picker, catalog = "") {
           <span class="fl-lab-line">${I.T("See the missions you finished.", "Mira las misiones terminadas.")}</span>
         </button>
       </li>
+      <li class="fl-lab-wide">
+        <section class="fl-lab-card fl-lab--casefile" aria-labelledby="flCaseTitle">
+          <span class="fl-lab-ico" aria-hidden="true">${icon("words")}</span>
+          <h3 class="fl-lab-name" id="flCaseTitle">${I.T("Case Files", "Expedientes")}</h3>
+          <p class="fl-lab-line">${I.T("Pin the clues. Follow the red string. Then explain what happened.", "Fija las pistas. Sigue el hilo rojo. Luego explica qué pasó.")}</p>
+          <button type="button" class="fl-secondary-btn" data-fl-casefile aria-expanded="false" aria-controls="flCaseHost">${I.T("Open the case", "Abrir el caso")}</button>
+          <div id="flCaseHost" data-cf-board-host></div>
+        </section>
+      </li>
       ${studiosCardHTML(I)}
     </ul>
   </section>`;

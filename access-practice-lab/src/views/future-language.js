@@ -990,6 +990,22 @@ export function onChange(e, ctx) {
 export async function onClick(e, ctx) {
   const I = i18nFor(ctx);
 
+  // Case Files card (assets/casefile/): opens an evidence board in place. Practice, not an assessment; nothing is stored.
+  const caseBtn = e.target.closest?.("[data-fl-casefile]");
+  if (caseBtn) {
+    const host = caseBtn.closest("section")?.querySelector("[data-cf-board-host]");
+    if (!host) return true;
+    if (host.firstChild) {
+      host.textContent = "";
+      caseBtn.setAttribute("aria-expanded", "false");
+      return true;
+    }
+    caseBtn.setAttribute("aria-expanded", "true");
+    const [{ mountCaseBoard }] = await Promise.all([import("/assets/casefile/case-board.js"), import("/assets/casefile/boot.js").then((m) => m.ensureCaseFileCss())]);
+    mountCaseBoard(host, "wilted-plant", { lang: ctx.prefs?.lang === "es" ? "es" : "en", audioBase: "/assets/casefile/audio" });
+    return true;
+  }
+
   const labJump = e.target.closest?.("[data-fl-lab-jump]");
   if (labJump) {
     e.preventDefault();

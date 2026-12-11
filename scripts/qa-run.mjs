@@ -303,6 +303,11 @@ const COVERAGE = [
     /^(tools\/validate-lp-separation\.mjs|data\/lp-separation-allowlist\.json|assets\/lp-brand-guard\.js)$/,
     ["validate:lp-separation", "validate:js-syntax", "check"],
   ],
+  // CASE FILE ENGINE (docs/casefile/README.md)
+  [
+    /^(assets\/casefile\/|tools\/casefile\/|tools\/(casefile-scenes\.test|verify-casefile-browser)\.mjs$|docs\/casefile\/)/,
+    ["validate:casefile", "validate:casefile-browser", "validate:js-syntax", "check"],
+  ],
   // LUMA FAMILY GUIDES
   [
     /^(lp\/assets\/luma\/demo|tools\/(luma-demos\.test|verify-luma-demos-browser)\.mjs$)/,
