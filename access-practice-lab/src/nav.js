@@ -175,7 +175,7 @@ function menuGroups(band, T) {
     if (sec.id === "practice") {
       for (const sk of SKILLS) {
         const list = items.filter((d) => d.skill === sk.id);
-        if (list.length) groups.push({ title: `${T(...sec.title)} · ${T(...sk.title)}`, items: list.map(dest), all: link("grid", T("See all", "Ver todo"), `explore/practice?skill=${sk.id}`) });
+        if (list.length) groups.push({ title: html`${T(...sec.title)} · ${T(...sk.title)}`, items: list.map(dest), all: link("grid", T("See all", "Ver todo"), `explore/practice?skill=${sk.id}`) });
       }
     } else if (items.length) groups.push({ title: T(...sec.title), items: items.map(dest), all: link("grid", T("See all", "Ver todo"), `explore/${sec.id}`) });
   }

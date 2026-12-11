@@ -139,7 +139,7 @@ export default {
   ["src/media.js?v=cae853",4997,"cae85355948a46efd4edbf545a3eb864"],
   ["src/model-student-ui.js?v=c3d5f5",6590,"c3d5f54c41ab1b27957462eadc96841d"],
   ["src/multilingual.js?v=d0b46f",5841,"d0b46fb38de3d9581d28a4c3cc92194f"],
-  ["src/nav.js?v=d0250d",18116,"d0250db76c6e1fbc9635da816f276541"],
+  ["src/nav.js?v=492ae1",18120,"492ae106b2b6ee4ec5281900936c4692"],
   ["src/offline/pack-client.js?v=2faa4d",5517,"2faa4ddafaef8a2d6443727a70d85987"],
   ["src/offline/pack-core.js?v=3eff0e",7526,"3eff0e3ab9e68026f9465348069146d5"],
   ["src/offline/pack-ui.js?v=3dc270",11187,"3dc27042fe342acd425777ce69e848ca"],

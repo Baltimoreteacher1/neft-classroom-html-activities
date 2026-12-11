@@ -48,9 +48,9 @@ export function taskKind(type, domain) {
   return (
     {
       multipleChoice: P("Choose the answer", "Elegir la respuesta"),
-      multiSelect: P("Choose all that fit", "Elegir todas las que van"),
+      multiSelect: P("Choose all that fit", "Elegir todas las correctas"),
       order: P("Put in order", "Poner en orden"),
-      cloze: P("Fill in the blanks", "Completar los espacios"),
+      cloze: P("Fill in the blanks", "Completar los espacios en blanco"),
       sort: P("Sort into groups", "Ordenar en grupos"),
       hotText: P("Tap the words", "Tocar las palabras"),
       worksheet: P("Printable page", "Hoja para imprimir"),
@@ -226,7 +226,7 @@ export async function render(ctx, I, domain) {
           ${I.T(`All ${name.toLowerCase()} activities`, `Todas las actividades: ${name.toLowerCase()}`)}
         </h2>
         <p>
-          ${I.T("Three steps, from more help to more independence. Go in order, or pick any activity. Done marks are saved on this device only.", "Tres pasos, de más ayuda a más independencia. Sigan el orden o elijan cualquier actividad. Las marcas de hecho se guardan solo en este dispositivo.")}
+          ${I.T("Three steps, from more help to more independence. Go in order, or pick any activity. Done marks are saved on this device only.", "Tres pasos, de más ayuda a más independencia. Sigan el orden o elijan cualquier actividad. Lo que terminen se marca solo en este dispositivo.")}
         </p>
         ${steps.length ? steps.map((s, i) => stepHTML(I, s, band, doneOf, i === openAt)) : html`<p class="fine">${I.T("No activities are ready for this grade yet.", "Todavía no hay actividades para este grado.")}</p>`}
       </section>

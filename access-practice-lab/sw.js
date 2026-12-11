@@ -11,9 +11,9 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "638ea58c55ef";
+const BUILD_HASH = "5cb0ecc481d8";
 const PRECACHE_CORE = [
-  "/access-practice-lab/ds.css?v=41e98",
+  "/access-practice-lab/ds.css?v=288bf",
   "/access-practice-lab/home.css?v=4414b",
   "/access-practice-lab/home-start.css?v=62fc8",
   "/access-practice-lab/progress.css?v=116ed",
@@ -85,7 +85,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/lang/scaffolds.js?v=18c8e",
   "/access-practice-lab/src/shell.js?v=88974",
   "/access-practice-lab/src/comfort.js?v=9fe0d",
-  "/access-practice-lab/src/nav.js?v=d0250",
+  "/access-practice-lab/src/nav.js?v=492ae",
   "/access-practice-lab/src/acc/copy.js?v=04ebe",
   "/access-practice-lab/src/register.js?v=f6468",
   "/access-practice-lab/src/family-tour-host.js?v=5c22b",
@@ -707,9 +707,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/coach.js?v=95a9e",
   "/access-practice-lab/src/family/copilot.js?v=1ca6a",
   "/access-practice-lab/src/family/curiosity-recap.js?v=6bbc0",
-  "/access-practice-lab/src/family/domain.js?v=6588c",
+  "/access-practice-lab/src/family/domain.js?v=020b8",
   "/access-practice-lab/src/family/engage.js?v=82cee",
-  "/access-practice-lab/src/family/family-scenes.js?v=0c898",
+  "/access-practice-lab/src/family/family-scenes.js?v=fe75d",
   "/access-practice-lab/src/family/growth.js?v=a96a3",
   "/access-practice-lab/src/family/help.js?v=b1286",
   "/access-practice-lab/src/family/hub.js?v=29fb3",
@@ -1230,8 +1230,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=3da33",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=07ac9",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=500e4",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=9ae5b",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",

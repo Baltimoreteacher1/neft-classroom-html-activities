@@ -1730,11 +1730,28 @@ await teacherCtx.close();
 // ── accessibility (axe: WCAG 2.2 AA) ──────────────────────────────────────────
 async function axeCheck(label, pg = page) {
   if (!AxeBuilder) return;
+  // The lab smooth-scrolls feedback into view (src/keep-in-view.js). Audit the page where it comes to rest, not mid-
+  // scroll: a control passing under the sticky bar during the animation reads as an obscured target.
+  await pg.evaluate(
+    () =>
+      new Promise((done) => {
+        let last = -1;
+        let still = 0;
+        const tick = () => {
+          still = scrollY === last ? still + 1 : 0;
+          last = scrollY;
+          if (still >= 5) done();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
   const res = await new AxeBuilder({ page: pg })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   const bad = res.violations.map(
-    (v) => `${v.id}(${v.nodes.length}): ${v.nodes[0].target.join(" ")}`,
+    (v) =>
+      `${v.id}(${v.nodes.length}): ${v.nodes[0].target.join(" ")}${process.env.AXE_DETAIL ? ` [${v.nodes[0].failureSummary?.replace(/\s+/g, " ")}]` : ""}`,
   );
   ok(
     bad.length === 0,

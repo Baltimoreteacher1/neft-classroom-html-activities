@@ -103,7 +103,7 @@ export function sceneSVG(place) {
 
 export function sceneStageHTML(I, { place, spots = [], activeSpot = "", minutes = 5, label }) {
   const layout = SCENE_SPOTS[place] || {};
-  const caption = `${pair(I, label)} · ${I.T(`${minutes} minutes`, `${minutes} minutos`)}`;
+  const caption = html`${pair(I, label)} · ${I.T(`${minutes} minutes`, `${minutes} minutos`)}`;
   return html`<figure
     class="fam-moment-stage fam-moment-stage--${place}"
     data-fam-moment-stage="${place}"

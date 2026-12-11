@@ -17,8 +17,12 @@
 import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
+import { STRINGS } from "../access-practice-lab/src/strings.js";
 import { openHubSections } from "./lib/access-hub.mjs";
 import { REPO_ROOT } from "./lib/access-lab-content.mjs";
+
+// The family home headline, read from its source string so a wording change cannot leave this journey pinned to old text.
+const HUB_TITLE = STRINGS["hub.title"];
 
 let chromium;
 let AxeBuilder;
@@ -155,7 +159,7 @@ try {
     const page = await newPage();
     await page.go(`${BASE}/family?grades=4`.replace("grades=4", "grades=3-5"));
     ok(
-      (await page.locator("h1").first().innerText()).includes("Practice English Together"),
+      (await page.locator("h1").first().innerText()).includes(HUB_TITLE.en),
       "L: English home headline",
     );
     ok((await page.locator("html").getAttribute("lang")) === "en", "L: English page is lang=en");
@@ -166,7 +170,7 @@ try {
     await page.locator('.lab-tools [data-lang-mode="es"]').click();
     await page.waitForFunction(() => document.documentElement.lang === "es");
     ok(
-      (await page.locator("h1").first().innerText()).includes("Practiquemos inglés juntos"),
+      (await page.locator("h1").first().innerText()).includes(HUB_TITLE.es),
       "L: Español headline after switching",
     );
     // The audience navigation (2026-11-17) keeps the same six places in every language.
@@ -182,7 +186,7 @@ try {
     await page.waitForFunction(() => document.querySelector("h1 .bi-es"));
     const h1 = await page.locator("h1").first().innerText();
     ok(
-      h1.includes("Practice English Together") && h1.includes("Practiquemos inglés juntos"),
+      h1.includes(HUB_TITLE.en) && h1.includes(HUB_TITLE.es),
       "L: bilingual shows English and Español together",
     );
     ok(
@@ -210,9 +214,10 @@ try {
         const w = await page.overflow();
         ok(w <= 0, `L: ${mode} /family${sub} has no horizontal overflow (${w}px)`);
         const raw = await page.text();
+        const leak = raw.match(/.{0,60}(Missing string|undefined|\[object Object\]).{0,60}/)?.[0];
         ok(
-          !/Missing string|undefined|\[object Object\]/.test(raw),
-          `L: ${mode} /family${sub} shows no placeholder or undefined text`,
+          !leak,
+          `L: ${mode} /family${sub} shows no placeholder or undefined text${leak ? ` (${JSON.stringify(leak)})` : ""}`,
         );
       }
     }
@@ -340,7 +345,7 @@ try {
     // resume
     await page.go(`${BASE}/family`);
     ok(
-      (await page.locator("h1").first().innerText()).includes("Practiquemos"),
+      (await page.locator("h1").first().innerText()).includes(HUB_TITLE.es),
       "A: language is remembered on return",
     );
     clean(page, "journey A");
