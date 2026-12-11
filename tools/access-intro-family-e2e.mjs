@@ -57,7 +57,11 @@ async function open(lang, width, path, { denyMic = false } = {}) {
   });
   page.on("console", (m) => {
     // /api/* are Pages Functions, absent from this static server; a failed request there is the harness.
-    if (m.type() === "error" && !/web-vitals/.test(m.text()) && !/\/api\//.test(m.location()?.url || ""))
+    if (
+      m.type() === "error" &&
+      !/web-vitals/.test(m.text()) &&
+      !/\/api\//.test(m.location()?.url || "")
+    )
       errors.push(`${path}: ${m.text()}`);
   });
   await page.goto(`${base}${LAB}${path}`, { waitUntil: "load" });
@@ -89,7 +93,11 @@ try {
       if (!/web-vitals/.test(e.message)) errors.push(`/practice-together: ${e.message}`);
     });
     page.on("console", (m) => {
-      if (m.type() === "error" && !/web-vitals/.test(m.text()) && !/\/api\//.test(m.location()?.url || ""))
+      if (
+        m.type() === "error" &&
+        !/web-vitals/.test(m.text()) &&
+        !/\/api\//.test(m.location()?.url || "")
+      )
         errors.push(`/practice-together: ${m.text()}`);
     });
     await page.goto(`${base}${LAB}/practice-together?grades=6-8`, { waitUntil: "load" });

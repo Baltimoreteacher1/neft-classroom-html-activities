@@ -78,7 +78,8 @@ async function fresh(width, height = 900, { lang } = {}) {
   // /api/* are Pages Functions, absent from this static server; a failed request there is the harness, not the page.
   page.on(
     "console",
-    (m) => m.type() === "error" && !/\/api\//.test(m.location()?.url || "") && errors.push(m.text()),
+    (m) =>
+      m.type() === "error" && !/\/api\//.test(m.location()?.url || "") && errors.push(m.text()),
   );
   page.errors = () => errors.filter((e) => !/web-vitals/.test(e));
   if (lang)

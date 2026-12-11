@@ -82,7 +82,9 @@ for (const width of [390, 1366]) {
     // the hub's own title (#earlyTitle) right below it.
     const hubTitle = (await page.textContent("#earlyTitle").catch(() => "")) || "";
     if (heading && !h1.includes(heading) && !hubTitle.includes(heading))
-      fail(`${width} ${path}: neither h1 "${h1.trim()}" nor the hub title "${hubTitle.trim()}" has "${heading}"`);
+      fail(
+        `${width} ${path}: neither h1 "${h1.trim()}" nor the hub title "${hubTitle.trim()}" has "${heading}"`,
+      );
     const over = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
@@ -100,7 +102,12 @@ for (const width of [390, 1366]) {
     // Let one-shot entrance animations (the doors fade in) finish, or axe measures text mid-fade (a false 3.6:1).
     await page
       .waitForFunction(
-        () => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+        () =>
+          document
+            .getAnimations()
+            .every(
+              (a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity,
+            ),
         null,
         { timeout: 5000 },
       )

@@ -72,7 +72,9 @@ const open = async (ctx, path) => {
 // such as the family tour, have none: that wait gives up after a few seconds).
 const settled = async (page) => {
   await page.waitForSelector("#app > :not(.boot):not(.route-loading):visible, main h1");
-  await page.waitForFunction(() => document.body.dataset.labView, null, { timeout: 5000 }).catch(() => {});
+  await page
+    .waitForFunction(() => document.body.dataset.labView, null, { timeout: 5000 })
+    .catch(() => {});
 };
 const viewOf = (page) =>
   page.evaluate(
@@ -209,7 +211,10 @@ page = await open(ctx, `${LAB}/`);
 // page is one click away in More; its domain cards open the tour. Home -> More -> start page -> "Try it in the
 // tour" (Reading) was three clicks; since the 12-10 More declutter it is four (More, all sections, start, tour).
 // The doors render after the shell settles; wait for the door, then check it is on the first screen.
-await page.locator(".lpa-door.is-teacher").waitFor({ timeout: 10000 }).catch(() => {});
+await page
+  .locator(".lpa-door.is-teacher")
+  .waitFor({ timeout: 10000 })
+  .catch(() => {});
 const cardVisible = await page
   .locator(".lpa-door.is-teacher")
   .evaluate((e) => e.getBoundingClientRect().top < innerHeight)
@@ -224,7 +229,10 @@ clicks++;
 await page.locator('.lab-utilities a[href^="/access-practice-lab/start?"]').first().click();
 clicks++;
 // d42507fe75 folds the start page's domain cards ("Your grades at a glance"); open that fold first.
-await page.locator('.ov-domains .fold-toggle[aria-expanded="false"]').click().catch(() => {});
+await page
+  .locator('.ov-domains .fold-toggle[aria-expanded="false"]')
+  .click()
+  .catch(() => {});
 clicks++;
 await page.locator('a[href*="part=2&skill=reading"]').first().click();
 clicks++;
