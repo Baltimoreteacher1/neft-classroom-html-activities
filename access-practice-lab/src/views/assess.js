@@ -16,7 +16,7 @@ import { renderTeacherFeedback } from "../acc/review/feedback-ui.js";
 import { openStorage } from "../acc/storage/access-db.js";
 import { mountConnectionStatus, renderStoragePanel } from "../acc/storage/storage-ui.js";
 import * as speech from "../speech.js";
-import { BASE, esc, raw } from "../util.js";
+import { BASE, ensureStylesheet, esc, raw } from "../util.js";
 
 const CONTENT = `${BASE}/content/assess`;
 let loaded = null;
@@ -32,8 +32,11 @@ let earlyLayer = null;
 async function loadPictureLayer() {
   if (!picturesEnabled()) return null;
   try {
-    const [{ createPictureLayer, loadAdvice }, map] = await Promise.all([import("../acc/picture/layer.js"), getJson(`${CONTENT}/pictures.json`)]);
-    const advice = await loadAdvice({ openStorage, fadeAdvice });
+    // The layer's stylesheet loads with it (util.ensureStylesheet), so the lab shell carries no extra blocking CSS.
+    const [{ createPictureLayer, loadAdvice }, map] = await Promise.all([import("../acc/picture/layer.js"), getJson(`${CONTENT}/pictures.json`), ensureStylesheet("acc-picture.css")]);
+    // The adaptive offer reads saved evidence; it fills in when ready and never holds up the first question.
+    const advice = {};
+    loadAdvice({ openStorage, fadeAdvice }).then((a) => Object.assign(advice, a));
     return createPictureLayer({ map, speech, advice });
   } catch (err) {
     console.warn("[assess] picture layer unavailable", err);
