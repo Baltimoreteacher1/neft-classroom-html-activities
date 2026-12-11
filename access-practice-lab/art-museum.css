@@ -2911,3 +2911,95 @@
     display: none;
   }
 }
+
+/* Draw your version: brush styles, stamps, art-word bank and meter. */
+.am-dr-tools2 {
+  margin-top: 0.1rem;
+}
+.am-dr-sep {
+  width: 1px;
+  align-self: stretch;
+  background: #3a4260;
+}
+.am-dr-stamp {
+  min-width: 44px;
+  padding: 0.3rem 0.5rem;
+  font-size: 1.3rem;
+}
+.am-dr-words {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #3a4260;
+  border-radius: 0.8rem;
+  background: #10162a;
+}
+.am-dr-words h3 {
+  margin: 0;
+  color: #fff7e0;
+}
+.am-dr-words p {
+  margin: 0;
+}
+.am-dr-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.am-dr-bank li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.am-dr-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.am-dr-word small {
+  color: #cbbf9f;
+}
+.am-dr-word.is-used {
+  border-color: #8fe3c8;
+}
+.am-dr-hear {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #3a4260;
+  border-radius: 50%;
+  background: #141a2a;
+  color: #fff7e0;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.am-dr-hear:focus-visible,
+.am-dr-word:focus-visible,
+.am-dr-stamp:focus-visible {
+  outline: 3px solid #ffd36b;
+  outline-offset: 2px;
+}
+.am-dr-meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: #8fe3c8;
+  font-weight: 700;
+}
+.am-dr-chip {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid #3a4260;
+  border-radius: 999px;
+  color: #cbbf9f;
+  font-weight: 600;
+}
+.am-dr-chip.is-on {
+  border-color: #8fe3c8;
+  color: #8fe3c8;
+}
+.am-dr-stage canvas.is-stamping {
+  cursor: copy;
+}

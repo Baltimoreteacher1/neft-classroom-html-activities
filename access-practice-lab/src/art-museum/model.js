@@ -8,6 +8,7 @@
 // Spanish in this tour is a draft that still needs native-speaker review (see docs/language-platform/art-museum-tour.md).
 import { BANDS_CONTENT } from "./content.js";
 import { cleanDomains, cleanFound } from "./studio-model.js";
+import { cleanPlacedWords } from "./draw-model.js";
 import { QUESTION_KINDS } from "./interview-model.js";
 import { cleanHolo } from "./holo-model.js";
 import { FUNCTIONS, SCENES, TASK_KINDS } from "./frames.js";
@@ -186,7 +187,7 @@ export function cleanLab(band, raw) {
     drawn: Object.fromEntries(
       Object.entries(src.drawn && typeof src.drawn === "object" ? src.drawn : {})
         .filter(([id, v]) => artIds.has(id) && v && typeof v === "object")
-        .map(([id, v]) => [id, { text: typeof v.text === "string" ? v.text.slice(0, MAX_TEXT) : "", wrote: v.wrote === true }]),
+        .map(([id, v]) => [id, { text: typeof v.text === "string" ? v.text.slice(0, MAX_TEXT) : "", wrote: v.wrote === true, words: cleanPlacedWords(v.words) }]),
     ),
     domains: cleanDomains(src.domains, new Set(bandContent(band).rooms.map((r) => r.id))),
     warm: cleanWarm(src.warm, new Set(allTasks(band).map((t) => t.id))),

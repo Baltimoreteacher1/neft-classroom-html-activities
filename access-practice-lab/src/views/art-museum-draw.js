@@ -4,7 +4,22 @@
 // Drawing works with a pointer, a finger, or the keyboard (arrow keys move the brush, Space lifts or lowers it).
 // The picture is saved on this device only (its own storage key, a small WebP), never uploaded.
 import { artSVG } from "../art-museum/art.js";
+import {
+  addPlacedWord,
+  CANVAS_H,
+  CANVAS_W,
+  clampPoint,
+  cleanPlacedWords,
+  meterLine,
+  mirrorPoint,
+  nextStickerSpot,
+  rainbowColor,
+  STAMPS,
+  wordBank,
+  wordMeter,
+} from "../art-museum/draw-model.js";
 import { BAND_DEMAND, countWords, STORE_PREFIX } from "../art-museum/model.js";
+import { createSpeaker } from "../studio/player/speech.js";
 import { storage, html, raw } from "../util.js";
 import {
   closeButtonHTML,
@@ -15,8 +30,8 @@ import {
   wireDictation,
 } from "./art-museum-kit.js";
 
-const W = 800;
-const H = 600;
+const W = CANVAS_W;
+const H = CANVAS_H;
 const SIZES = { s: 6, m: 14, l: 28 };
 const drawKey = (band, artId) => `${STORE_PREFIX}${band}:draw:${artId}`;
 
@@ -92,6 +107,7 @@ export function drawingThumbHTML(I, band, art, drawn) {
 
 function dialogHTML(I, band, art, prev) {
   const frame = drawFrame(band);
+  const bank = wordBank(art.vocab);
   const colors = paletteOf(art.id);
   return html`<dialog class="am-dark am-dr" aria-labelledby="amDrTitle">
     <div class="am-dark-inner">
@@ -153,6 +169,71 @@ function dialogHTML(I, band, art, prev) {
           ${I.T("Start over", "Empezar de nuevo")}
         </button>
       </div>
+      <div
+        class="am-dr-tools am-dr-tools2"
+        role="toolbar"
+        aria-label="${I.S("Brush styles and stamps", "Estilos de pincel y sellos")}"
+      >
+        <button type="button" class="am-dr-btn" data-am-mode="eraser" aria-pressed="false">
+          🧽 ${I.T("Eraser", "Borrador")}
+        </button>
+        <button type="button" class="am-dr-btn" data-am-mode="mirror" aria-pressed="false">
+          🦋 ${I.T("Mirror", "Espejo")}
+        </button>
+        <button type="button" class="am-dr-btn" data-am-mode="rainbow" aria-pressed="false">
+          🌈 ${I.T("Rainbow", "Arcoíris")}
+        </button>
+        <span class="am-dr-sep" aria-hidden="true"></span>
+        ${STAMPS.map(
+          (s) =>
+            html`<button
+              type="button"
+              class="am-dr-btn am-dr-stamp"
+              data-am-stamp="${s.id}"
+              aria-pressed="false"
+              aria-label="${I.S(`Stamp: ${s.en}`, `Sello: ${s.es}`)}"
+            >
+              <span aria-hidden="true">${s.glyph}</span>
+            </button>`,
+        )}
+      </div>
+      <section class="am-dr-words" aria-labelledby="amDrWords">
+        <h3 id="amDrWords">${I.T("Art words", "Palabras de arte")}</h3>
+        <p class="am-fine">
+          ${I.T(
+            "Tap a word, then tap your picture to put it there. The speaker says it out loud.",
+            "Toca una palabra y luego toca tu dibujo para ponerla ahí. La bocina la dice en voz alta.",
+          )}
+        </p>
+        <ul class="am-dr-bank">
+          ${bank.map(
+            (b) =>
+              html`<li>
+                <button
+                  type="button"
+                  class="am-dr-btn am-dr-word"
+                  data-am-word="${b.en}"
+                  aria-pressed="false"
+                >
+                  <span aria-hidden="true">${b.pic}</span>
+                  <span lang="en">${b.en}</span>
+                  ${I.mode === "en" || !b.es
+                    ? ""
+                    : html`<small lang="es">${b.es}</small>`}
+                </button>
+                <button
+                  type="button"
+                  class="am-dr-hear"
+                  data-am-hear="${b.en}"
+                  aria-label="${I.S(`Hear the word ${b.en}`, `Escuchar la palabra ${b.en}`)}"
+                >
+                  🔊
+                </button>
+              </li>`,
+          )}
+        </ul>
+        <p class="am-dr-meter" role="status" aria-live="polite" data-am-meter></p>
+      </section>
       <div class="am-dr-stage is-trace" data-am-dr-stage>
         <div class="am-dr-under" aria-hidden="true">${raw(artSVG(art.id))}</div>
         <canvas
@@ -189,6 +270,12 @@ ${prev?.text || ""}</textarea>
           <button type="button" class="btn btn-primary" data-am-dr-save>
             ${I.T("Save my version", "Guardar mi versión")}
           </button>
+          <button type="button" class="am-dr-btn" data-am-hear-mine>
+            🔊 ${I.T("Hear my sentence", "Escuchar mi oración")}
+          </button>
+          <button type="button" class="am-dr-btn" data-am-download>
+            ⬇ ${I.T("Download picture", "Descargar dibujo")}
+          </button>
           <p class="am-dr-msg" role="status" data-am-dr-msg></p>
         </div>
       </section>
@@ -204,6 +291,11 @@ export function openDraw(I, band, room, art, h, ctx) {
   const prev = h.load(band).lab.drawn?.[art.id];
   const { dlg } = openDialog(dialogHTML(I, band, art, prev), () => {
     stopDictation?.();
+    try {
+      globalThis.speechSynthesis?.cancel();
+    } catch {
+      /* nothing is speaking */
+    }
     if (changed) ctx.rerender();
   });
   const canvas = dlg.querySelector("[data-am-canvas]");
@@ -219,15 +311,105 @@ export function openDraw(I, band, room, art, h, ctx) {
   let color = paletteOf(art.id)[0];
   let size = SIZES.m;
   let strokes = old ? 1 : 0;
+  // Upgrades: eraser / mirror / rainbow brush, shape stamps, and art-word stickers.
+  const mode = { eraser: false, mirror: false, rainbow: false };
+  let armed = null; // { kind: "word" | "stamp", value }
+  let markCount = 0;
+  let placed = cleanPlacedWords(prev?.words);
+  const bank = wordBank(art.vocab);
+  const speaker = createSpeaker();
+  const stickerCount = { n: 0 };
   const history = [];
   const snapshot = () => {
     history.push(g.getImageData(0, 0, W, H));
     if (history.length > 20) history.shift();
   };
   const ink = () => {
-    g.strokeStyle = color;
-    g.fillStyle = color;
-    g.lineWidth = size;
+    const c = mode.rainbow && !mode.eraser ? rainbowColor(markCount) : color;
+    g.globalCompositeOperation = mode.eraser ? "destination-out" : "source-over";
+    g.strokeStyle = mode.eraser ? "#000" : c;
+    g.fillStyle = mode.eraser ? "#000" : c;
+    g.lineWidth = mode.eraser ? Math.max(size, 18) : size;
+  };
+  /** One dab of the brush, and its mirror twin when Mirror is on. */
+  const dab = (p) => {
+    for (const q of mode.mirror ? [p, mirrorPoint(p)] : [p]) {
+      g.beginPath();
+      g.arc(q.x, q.y, (mode.eraser ? Math.max(size, 18) : size) / 2, 0, Math.PI * 2);
+      g.fill();
+    }
+  };
+  /** One stretch of line from a to b, and its mirror twin when Mirror is on. */
+  const seg = (a, b) => {
+    markCount++;
+    ink();
+    for (const [from, to] of mode.mirror ? [[a, b], [mirrorPoint(a), mirrorPoint(b)]] : [[a, b]]) {
+      g.beginPath();
+      g.moveTo(from.x, from.y);
+      g.lineTo(to.x, to.y);
+      g.stroke();
+    }
+  };
+  const meterEl = dlg.querySelector("[data-am-meter]");
+  const textEl = dlg.querySelector("#amDrText");
+  const refreshMeter = () => {
+    const m = wordMeter(bank, textEl.value, placed, art.id);
+    meterEl.innerHTML = "";
+    if (!m.total) return;
+    const line = document.createElement("span");
+    line.textContent = meterLine(m, lang);
+    meterEl.append(line, " ");
+    for (const b of bank) {
+      const on = m.used.includes(b.en);
+      const chip = document.createElement("span");
+      chip.className = `am-dr-chip${on ? " is-on" : ""}`;
+      chip.lang = "en";
+      chip.textContent = `${on ? "✓ " : ""}${b.en}`;
+      meterEl.append(chip);
+    }
+    for (const btn of dlg.querySelectorAll("[data-am-word]"))
+      btn.classList.toggle("is-used", m.used.includes(btn.dataset.amWord));
+  };
+  /** Press a word label or a shape onto the picture at p. */
+  const place = (p) => {
+    if (!armed) return false;
+    snapshot();
+    g.globalCompositeOperation = "source-over";
+    const q = clampPoint(p.x, p.y);
+    if (armed.kind === "stamp") {
+      g.font = '64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(STAMPS.find((s) => s.id === armed.value)?.glyph || "⭐", q.x, q.y);
+    } else {
+      g.font = "700 34px system-ui, -apple-system, 'Segoe UI', sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const wd = g.measureText(armed.value).width + 28;
+      const x = Math.max(wd / 2 + 4, Math.min(W - wd / 2 - 4, q.x));
+      const y = Math.max(28, Math.min(H - 28, q.y));
+      g.fillStyle = "#fffdf5";
+      g.strokeStyle = "#1f2430";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.roundRect(x - wd / 2, y - 24, wd, 48, 14);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#1f2430";
+      g.fillText(armed.value, x, y + 1);
+      placed = addPlacedWord(placed, armed.value);
+      refreshMeter();
+    }
+    strokes++;
+    stickerCount.n++;
+    live.textContent =
+      lang === "es" ? "Puesto en tu dibujo." : "Placed on your picture.";
+    return true;
+  };
+  const disarm = () => {
+    armed = null;
+    for (const b of dlg.querySelectorAll("[data-am-word],[data-am-stamp]")) b.setAttribute("aria-pressed", "false");
+    canvas.classList.remove("is-stamping");
   };
   const toCanvas = (e) => {
     const r = canvas.getBoundingClientRect();
@@ -235,22 +417,21 @@ export function openDraw(I, band, room, art, h, ctx) {
   };
   let last = null;
   canvas.addEventListener("pointerdown", (e) => {
+    if (armed) {
+      place(toCanvas(e));
+      return;
+    }
     canvas.setPointerCapture(e.pointerId);
     snapshot();
     ink();
     last = toCanvas(e);
-    g.beginPath();
-    g.arc(last.x, last.y, size / 2, 0, Math.PI * 2);
-    g.fill();
+    dab(last);
     strokes++;
   });
   canvas.addEventListener("pointermove", (e) => {
     if (!last) return;
     const p = toCanvas(e);
-    g.beginPath();
-    g.moveTo(last.x, last.y);
-    g.lineTo(p.x, p.y);
-    g.stroke();
+    seg(last, p);
     last = p;
   });
   const lift = () => {
@@ -283,13 +464,15 @@ export function openDraw(I, band, room, art, h, ctx) {
     }[e.key];
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
+      if (armed) {
+        place({ x: key.x, y: key.y });
+        return;
+      }
       key.down = !key.down;
       if (key.down) {
         snapshot();
         ink();
-        g.beginPath();
-        g.arc(key.x, key.y, size / 2, 0, Math.PI * 2);
-        g.fill();
+        dab({ x: key.x, y: key.y });
         strokes++;
       }
       live.textContent = key.down
@@ -306,13 +489,7 @@ export function openDraw(I, band, room, art, h, ctx) {
     e.preventDefault();
     const nx = Math.max(0, Math.min(W, key.x + move[0]));
     const ny = Math.max(0, Math.min(H, key.y + move[1]));
-    if (key.down) {
-      ink();
-      g.beginPath();
-      g.moveTo(key.x, key.y);
-      g.lineTo(nx, ny);
-      g.stroke();
-    }
+    if (key.down) seg({ x: key.x, y: key.y }, { x: nx, y: ny });
     key = { ...key, x: nx, y: ny };
     showCursor();
   });
@@ -330,6 +507,58 @@ export function openDraw(I, band, room, art, h, ctx) {
     if (s) {
       size = SIZES[s.dataset.amSize];
       return pick("[data-am-size]", s);
+    }
+    const md = e.target.closest("[data-am-mode]");
+    if (md) {
+      const k = md.dataset.amMode;
+      mode[k] = !mode[k];
+      if (k === "eraser" && mode.eraser) mode.rainbow = false;
+      if (k === "rainbow" && mode.rainbow) mode.eraser = false;
+      for (const b of dlg.querySelectorAll("[data-am-mode]"))
+        b.setAttribute("aria-pressed", String(mode[b.dataset.amMode]));
+      disarm();
+      return;
+    }
+    const arm = (kind, value, btn) => {
+      const was = btn.getAttribute("aria-pressed") === "true";
+      disarm();
+      if (was) return;
+      armed = { kind, value };
+      btn.setAttribute("aria-pressed", "true");
+      canvas.classList.add("is-stamping");
+      live.textContent =
+        lang === "es"
+          ? "Toca tu dibujo para ponerlo. En teclado: mueve el cursor y pulsa Espacio."
+          : "Tap your picture to place it. On a keyboard, move the brush and press Space.";
+      if (kind === "word") speaker.speak(value);
+    };
+    const wd = e.target.closest("[data-am-word]");
+    if (wd) return arm("word", wd.dataset.amWord, wd);
+    const st = e.target.closest("[data-am-stamp]");
+    if (st) return arm("stamp", st.dataset.amStamp, st);
+    const hear = e.target.closest("[data-am-hear]");
+    if (hear) {
+      if (!speaker.speak(hear.dataset.amHear))
+        live.textContent =
+          lang === "es" ? "Este aparato no tiene voz." : "This device has no voice to read aloud.";
+      return;
+    }
+    if (e.target.closest("[data-am-hear-mine]")) {
+      const said = textEl.value.trim();
+      if (!said)
+        live.textContent = lang === "es" ? "Escribe primero tu oración." : "Write your sentence first.";
+      else if (!speaker.speak(said))
+        live.textContent =
+          lang === "es" ? "Este aparato no tiene voz." : "This device has no voice to read aloud.";
+      return;
+    }
+    if (e.target.closest("[data-am-download]")) {
+      const out = flatten(800, 600);
+      const a = document.createElement("a");
+      a.download = `my-${art.id}.png`;
+      a.href = out.toDataURL("image/png");
+      a.click();
+      return;
     }
     const t = e.target.closest("[data-am-trace]");
     if (t) {
@@ -353,6 +582,20 @@ export function openDraw(I, band, room, art, h, ctx) {
     }
     if (e.target.closest("[data-am-dr-save]")) save();
   });
+
+  /** The picture composited onto white at the given size. */
+  const flatten = (w, hgt) => {
+    const out = document.createElement("canvas");
+    out.width = w;
+    out.height = hgt;
+    const o = out.getContext("2d");
+    o.fillStyle = "#ffffff";
+    o.fillRect(0, 0, w, hgt);
+    o.drawImage(canvas, 0, 0, w, hgt);
+    return out;
+  };
+  textEl.addEventListener("input", refreshMeter);
+  refreshMeter();
 
   const save = () => {
     const msg = dlg.querySelector("[data-am-dr-msg]");
@@ -378,7 +621,10 @@ export function openDraw(I, band, room, art, h, ctx) {
     const p = h.load(band);
     h.save(band, {
       ...p,
-      lab: { ...p.lab, drawn: { ...p.lab.drawn, [art.id]: { text: text.slice(0, 600), wrote } } },
+      lab: {
+        ...p.lab,
+        drawn: { ...p.lab.drawn, [art.id]: { text: text.slice(0, 600), wrote, words: placed } },
+      },
     });
     if (wrote) markDomain(h, band, room.id, "write", I);
     changed = true;
