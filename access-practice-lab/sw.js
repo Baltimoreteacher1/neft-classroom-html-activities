@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "056cb88be9a9";
+const BUILD_HASH = "bc89724dbfd6";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=41e98",
   "/access-practice-lab/home.css?v=4414b",
@@ -707,13 +707,14 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/copilot.js?v=1ca6a",
   "/access-practice-lab/src/family/curiosity-recap.js?v=6bbc0",
   "/access-practice-lab/src/family/engage.js?v=82cee",
+  "/access-practice-lab/src/family/family-scenes.js?v=0c898",
   "/access-practice-lab/src/family/growth.js?v=a96a3",
   "/access-practice-lab/src/family/help.js?v=b1286",
-  "/access-practice-lab/src/family/hub.js?v=bfcf2",
+  "/access-practice-lab/src/family/hub.js?v=29fb3",
   "/access-practice-lab/src/family/journey-companion.js?v=55cc1",
   "/access-practice-lab/src/family/journey-link.js?v=e1584",
   "/access-practice-lab/src/family/journey.js?v=cd658",
-  "/access-practice-lab/src/family/moments.js?v=a8b87",
+  "/access-practice-lab/src/family/moments.js?v=c840f",
   "/access-practice-lab/src/family/next-step.js?v=574f9",
   "/access-practice-lab/src/family/planner.js?v=b37f4",
   "/access-practice-lab/src/family/progress.js?v=cf944",
@@ -1227,8 +1228,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=9ff18",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=8fdb6",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=b1573",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=ff10b",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -1709,7 +1710,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/experience-builder.js?v=4f4cc",
   "/access-practice-lab/src/views/explore.js?v=38ea2",
   "/access-practice-lab/src/views/family-copilot.js?v=fd676",
-  "/access-practice-lab/src/views/family.js?v=3fa26",
+  "/access-practice-lab/src/views/family.js?v=ba85f",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
   "/access-practice-lab/src/views/future-language.js?v=59cff",
   "/access-practice-lab/src/views/games.js?v=2fda5",
