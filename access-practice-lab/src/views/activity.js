@@ -7,7 +7,6 @@ import {
   listeningTrapHTML,
   playCount,
   modelLadderHTML,
-  readingToolbarHTML,
   recorderHTML,
   renderPassageSentences,
   speakingChecksHTML,
@@ -137,7 +136,6 @@ let renderGeneration = 0;
 let loading = false;
 let earlyActive = false; // the audio-first player owns this activity (src/early/player.js)
 let cur = null; // { band, domain, level, activity, list, index, record, playlist }
-let showCognates = false;
 // Evidence Notebook on a Reading passage: pin mode turns sentences into select buttons; `picked` is the
 // selected sentence index or data-point key. Gist notes are Learn-with-help scaffolds kept for this visit only.
 let pinMode = false;
@@ -302,12 +300,6 @@ function stimulusHTML(a, ctx) {
   ${
     hasPassage
       ? html`
-        ${readingToolbarHTML(a.id, asList(a.passage), {
-          rate: ctx.prefs.rate,
-          voiceURI: ctx.prefs.readingVoice,
-          showCognates: mode === "supported" && showCognates,
-          cognates: mode === "supported",
-        })}
         <div class="act-reading-tools" role="group" aria-label="${I.S("Reading tools", "Herramientas de lectura")}">
           ${evidencePinHTML(a)}
           ${pinMode ? "" : annotateBarHTML(I, { tool: markTool, count: marks.get(a.id)?.size || 0 })}
@@ -315,7 +307,6 @@ function stimulusHTML(a, ctx) {
         <article class="passage lf-passage" data-reading-passage="${a.id}">
           ${a.passageTitle ? html`<h3>${a.passageTitle}</h3>` : ""}
           ${renderPassageSentences(asList(a.passage), {
-            showCognates: mode === "supported" && showCognates,
             glossary: pinMode ? null : wordHelp(),
             tagMode: pinMode,
             pickKey: a.id,
@@ -1258,35 +1249,6 @@ export function onClick(e, ctx) {
     return true;
   }
 
-  // Reading Audio Toolbar - Read Passage
-  const readPassage = t.closest("[data-read-passage]");
-  if (readPassage) {
-    const passageKey = readPassage.dataset.readPassage;
-    const sentences = [...document.querySelectorAll(`[data-reading-passage="${CSS.escape(passageKey)}"] .reading-sentence`)];
-    if (sentences.length) {
-      const texts = sentences.map((el) => el.textContent.trim());
-      readPassage.classList.add("is-playing");
-      speak(texts, {
-        rate: ctx.prefs.rate || 0.9,
-        voiceURI: ctx.prefs.readingVoice || "default",
-        onSegment: (idx) => {
-          sentences.forEach((el, i) => {
-            el.classList.toggle("is-active-reading-sentence", i === idx);
-            if (i === idx) el.setAttribute("aria-current", "true");
-            else el.removeAttribute("aria-current");
-          });
-        },
-      }).then(() => {
-        readPassage.classList.remove("is-playing");
-        sentences.forEach((el) => {
-          el.classList.remove("is-active-reading-sentence");
-          el.removeAttribute("aria-current");
-        });
-      });
-      return true;
-    }
-  }
-
   // Reading - Evidence Notebook: pin mode, select a sentence or data point, tag it
   if (t.closest("[data-nb-pin-mode]")) {
     pinMode = !pinMode;
@@ -1333,14 +1295,6 @@ export function onClick(e, ctx) {
             ),
     );
     Promise.resolve(ctx.rerender({ keepFocus: true })).then(() => document.querySelector(back)?.focus());
-    return true;
-  }
-
-  // Reading - Toggle Spanish Cognates (Learn with help only)
-  if (t.closest("[data-toggle-cognates]") && mode === "supported") {
-    showCognates = !showCognates;
-    announce(showCognates ? I.S("Cognate highlighting active.", "Resaltado de cognados activado.") : I.S("Cognate highlighting off.", "Resaltado de cognados desactivado."));
-    ctx.rerender({ keepFocus: true });
     return true;
   }
 
@@ -1530,12 +1484,6 @@ export function onChange(e, ctx) {
   const I = i18nFor(ctx);
   const a = cur.activity;
   const t = e.target;
-  if (t.matches("[data-select-voice]")) {
-    ctx.setPrefs({ readingVoice: t.value });
-    announce(I.S("Reading voice updated.", "Voz de lectura actualizada."));
-    ctx.rerender({ keepFocus: true });
-    return;
-  }
   if (t.matches("[data-mode]")) {
     const url = new URL(location.href); url.searchParams.set("mode", t.value); url.searchParams.set("grades", cur.band);
     ctx.navigate(url.pathname + url.search, { replace: true }); return;

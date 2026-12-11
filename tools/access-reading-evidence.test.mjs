@@ -44,9 +44,7 @@ globalThis.fetch = async (url) => {
 };
 
 const nbm = await import("../access-practice-lab/src/lang/evidence-notebook.js");
-const { renderPassageSentences, readingToolbarHTML } = await import(
-  "../access-practice-lab/src/components.js"
-);
+const { renderPassageSentences } = await import("../access-practice-lab/src/components.js");
 const { storage, toHtml } = await import("../access-practice-lab/src/util.js");
 const { PREFIX } = await import("../access-practice-lab/src/store.js");
 const evidence = await import("../access-practice-lab/src/views/evidence.js");
@@ -250,12 +248,6 @@ test("passage renderer: tag mode uses real buttons; gist prompts only when asked
   assert.match(gist, /value="saved"/);
 });
 
-test("reading toolbar: cognate lens only when supported", () => {
-  // Node has no speech synthesis, so only the cognate control can appear.
-  assert.equal(toHtml(readingToolbarHTML("k", ["a"], { cognates: false })), "");
-  assert.match(toHtml(readingToolbarHTML("k", ["a"], { cognates: true })), /data-toggle-cognates/);
-});
-
 const ctxFor = (band, domain, level, id) => ({
   band,
   route: { view: "activity", domain, level, id },
@@ -274,7 +266,11 @@ test("tiered reading scaffolds in the rendered activity: supported has them, ind
   reset();
   const supported = await renderActivity("supported");
   assert.match(supported, /data-reading-passage="g35-r-c-monarchs"/);
-  assert.match(supported, /data-toggle-cognates/, "cognate toggle");
+  assert.doesNotMatch(
+    supported,
+    /reading-toolbar|data-read-passage|data-select-voice|data-toggle-cognates/,
+    "no read-aloud toolbar",
+  );
   assert.match(supported, /class="gloss-word"/, "inline glossary");
   assert.match(supported, /data-gist="0"/, "paragraph gist prompts");
   assert.match(supported, /nb-organizer/, "graphic organizer");
@@ -282,7 +278,10 @@ test("tiered reading scaffolds in the rendered activity: supported has them, ind
   const independent = await renderActivity("independent");
   assert.match(independent, /data-reading-passage="g35-r-c-monarchs"/);
   for (const [re, what] of [
-    [/data-toggle-cognates/, "cognates"],
+    [
+      /reading-toolbar|data-read-passage|data-select-voice|data-toggle-cognates/,
+      "read-aloud toolbar",
+    ],
     [/gloss-word|gloss-list/, "glossary"],
     [/data-gist/, "gist prompts"],
     [/nb-organizer/, "organizer"],

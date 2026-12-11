@@ -3,8 +3,7 @@
 import { SPEAKING_CHECKS } from "./grade.js";
 import { canRecord, takesFor } from "./recorder.js";
 import { waveformSVG } from "./waveform.js";
-import { canSpeak, getVoiceOptions } from "./speech.js";
-import { findCognatesInText } from "./multilingual.js";
+import { canSpeak } from "./speech.js";
 import { glossInline } from "./glossary.js";
 import { INLINE_BTN } from "./evidence-ui.js";
 import { i18nFor, makeI18n } from "./i18n.js";
@@ -110,82 +109,7 @@ export function listenPlayerHTML(
 }
 
 /**
- * Reading companion bar: read-aloud (voice, speed) when the browser can speak, and the Spanish cognate lens
- * only when `cognates` is on (Learn with help). "Try independently" passes cognates: false.
- */
-export function readingToolbarHTML(
-  passageKey,
-  segments,
-  { rate = 0.9, voiceURI = "", showCognates = false, cognates = true, i18n = null } = {},
-) {
-  const L = i18n || I;
-  scripts.set(passageKey, asList(segments));
-  const speech = canSpeak();
-  if (!speech && !cognates) return "";
-  const voices = speech ? getVoiceOptions("en") : [];
-
-  return html`<div class="reading-toolbar" data-reading-toolbar="${passageKey}">
-    <div class="reading-toolbar-controls">
-      ${
-        speech
-          ? html`<button type="button" class="btn btn-secondary reading-play-btn" data-read-passage="${passageKey}">
-        <span class="play-icon" aria-hidden="true">${icon("volume")}</span>
-        <span class="play-label">${L.T("Read Passage Aloud", "Leer el texto en voz alta")}</span>
-      </button>
-      <button type="button" class="ghost small reading-stop-btn" data-stop-audio>
-        ${icon("stop")} ${L.T("Stop", "Detener")}
-      </button>
-
-      <label class="voice-picker-label">
-        <span class="visually-hidden">${L.T("Choose Reading Voice", "Elige la voz de lectura")}</span>
-        <select class="voice-select" data-select-voice aria-label="${L.S("Reading voice", "Voz de lectura")}">
-          ${voices.map(
-            (v) =>
-              html`<option value="${v.id}" ${voiceURI === v.id || (!voiceURI && v.id === "default") ? raw("selected") : ""}>
-                ${v.name}
-              </option>`,
-          )}
-        </select>
-      </label>
-
-      <div class="speed" role="group" aria-label="${L.S("Reading speed", "Velocidad de lectura")}">
-        <button type="button" class="speed-btn" data-rate="0.75" aria-pressed="${rate <= 0.78}">
-          0.75x
-        </button>
-        <button type="button" class="speed-btn" data-rate="0.9" aria-pressed="${rate > 0.78 && rate <= 0.95}">
-          0.9x
-        </button>
-        <button type="button" class="speed-btn" data-rate="1.0" aria-pressed="${rate > 0.95}">
-          1.0x
-        </button>
-      </div>`
-          : ""
-      }
-      ${
-        cognates
-          ? html`<button
-        type="button"
-        class="cognate-toggle-btn ${showCognates ? "is-active" : ""}"
-        data-toggle-cognates
-        aria-pressed="${showCognates}"
-      >
-        ${icon("language")} ${L.T("Spanish cognates", "Cognados en español")}
-      </button>`
-          : ""
-      }
-    </div>
-    ${
-      speech
-        ? html`<p class="fine reading-helper-note">
-      ${L.T("Tip: Click or tap any sentence in the text below (or focus it and press Enter) to hear just that sentence read aloud in your chosen voice.", "Consejo: haz clic o toca cualquier oración del texto de abajo (o enfócala y presiona Enter) para escuchar solo esa oración en la voz que elegiste.")}
-    </p>`
-        : ""
-    }
-  </div>`;
-}
-
-/**
- * Reading passage as sentence spans for voice playback and cognate exploration.
+ * Reading passage as sentence spans for voice playback.
  * - `tagMode`: each sentence becomes a real <button data-nb-pick="<pickKey>|<index>"> that selects it for the
  *   Evidence Notebook (aria-pressed shows the selection); glossary words are not wrapped in this mode.
  * - `pinned`: Map(sentence index → tag id) shows a visible tag after sentences already in the notebook.
@@ -194,7 +118,7 @@ export function readingToolbarHTML(
  */
 export function renderPassageSentences(
   paragraphs,
-  { showCognates = false, glossary = null, tagMode = false, pickKey = "", picked = -1, pinned = null, gist = null, i18n = null } = {},
+  { glossary = null, tagMode = false, pickKey = "", picked = -1, pinned = null, gist = null, i18n = null } = {},
 ) {
   const L = i18n || I;
   const paras = asList(paragraphs);
@@ -206,7 +130,6 @@ export function renderPassageSentences(
     const body = html`<p>
       ${sentences.map((sentence) => {
         const sIdx = globalSentIdx++;
-        const cognates = showCognates ? findCognatesInText(sentence) : [];
         const tag = pinned?.get(sIdx);
         const mark = tag ? html`<span class="badge">${tagLabel(tag)}</span> ` : "";
         if (tagMode)
@@ -218,7 +141,7 @@ export function renderPassageSentences(
           aria-pressed="${String(sIdx === picked)}"
         >${sentence}</button> ${mark}`;
         return html`<span
-          class="reading-sentence ${cognates.length ? "has-cognates" : ""}"
+          class="reading-sentence"
           data-say="${sentence}"
           data-sent-idx="${sIdx}"
           tabindex="0"
