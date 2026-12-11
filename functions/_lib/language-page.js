@@ -547,7 +547,7 @@ export function brandLabHtml(html, pathname) {
   if (canonicalPath === "/")
     html = html.replace(
       HOME_PICKER_MARK,
-      `<noscript><style>#app>.boot{display:none}</style></noscript><noscript id="labHomeNoJs">${HOME_PICKER}</noscript><noscript>${HOME_SUBJECTS}</noscript>${HOME_PICKER_MARK}`,
+      `<noscript><style>#app>.boot{display:none}#app{visibility:visible}</style></noscript><noscript id="labHomeNoJs">${HOME_PICKER}</noscript><noscript>${HOME_SUBJECTS}</noscript>${HOME_PICKER_MARK}`,
     );
   const canonical = `https://${LANGUAGE_PAGE_HOST}${canonicalPath}`;
   const titled = hubTitle(html)

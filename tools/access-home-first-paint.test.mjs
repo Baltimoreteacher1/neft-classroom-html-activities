@@ -49,6 +49,15 @@ test("the host's home picker is exactly what the app renders, with the role card
   assert.ok(HOME_SUBJECTS.includes("English for every class"));
 });
 
+test("with JavaScript off the home page unhides #app (lab-critical.css hides main while .boot exists)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const host = await readFile(
+    new URL("../functions/_lib/language-page.js", import.meta.url),
+    "utf8",
+  );
+  assert.match(host, /<noscript><style>[^<]*#app\{visibility:visible\}[^<]*<\/style><\/noscript>/);
+});
+
 const headScript = [...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map((m) => m[1])
   .find((code) => code.includes("lab-home-first") && code.includes("localStorage"));
