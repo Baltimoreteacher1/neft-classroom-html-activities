@@ -4,7 +4,16 @@
 //  2) "Tonight's 5-Minute Pick" one-tap spotlight + Interactive Kitchen-Table Talk Cards
 //     ("Talk in Spanish first -> Bridge to English") with "We talked about this!" tracker & 1-click Copy for SMS/TalkingPoints
 //  3) Printable Bilingual Reading & School-Advocacy Tip Sheets
-import { BASE, announce, copyText, ensureStylesheet, html, icon, safeJson, storage } from "../util.js";
+import {
+  BASE,
+  announce,
+  copyText,
+  ensureStylesheet,
+  html,
+  icon,
+  safeJson,
+  storage,
+} from "../util.js";
 
 const STORE_KEY = "tlp_family_toolkit_v1";
 
@@ -51,18 +60,66 @@ const KLU_PILLS = [
 
 // Existing lab illustrations give families something concrete to notice as they talk.
 const TALK_VISUALS = {
-  "tk-k2-narrate-1": ["35-speaking-family-dinner.svg", "A family sharing a moment at the table.", "Una familia comparte un momento en la mesa."],
-  "tk-k2-inform-1": ["35-speaking-family-dinner.svg", "Rice and fruit on a family table to compare by color, shape, and taste.", "Arroz y fruta en una mesa familiar para comparar por color, forma y sabor."],
-  "tk-k2-explain-1": ["packs/time-calendar-morning.svg", "A morning routine with steps in order.", "Una rutina de la mañana con pasos en orden."],
-  "tk-k2-argue-1": ["packs/school-book.svg", "A book to choose and talk about.", "Un libro para elegir y conversar."],
-  "tk-35-narrate-1": ["35-speaking-family-dinner.svg", "Family members listening to a story.", "Familiares escuchan una historia."],
-  "tk-35-inform-1": ["35-speaking-classroom-jobs.svg", "A student sharing something learned at school.", "Un estudiante comparte algo que aprendió en la escuela."],
-  "tk-35-explain-1": ["35-speaking-lemonade.svg", "Ingredients mixed to make lemonade.", "Ingredientes mezclados para preparar limonada."],
-  "tk-35-argue-1": ["35-speaking-neighborhood-map.svg", "A neighborhood map with places to improve.", "Un mapa del vecindario con lugares que se pueden mejorar."],
-  "tk-68-narrate-1": ["35-speaking-family-dinner.svg", "A family member telling a story while others listen.", "Un familiar cuenta una historia mientras los demás escuchan."],
-  "tk-68-inform-1": ["35-speaking-market.svg", "A market scene with information to compare.", "Una escena de mercado con información para comparar."],
-  "tk-68-explain-1": ["35-speaking-recycling.svg", "Recycling materials moving through a process.", "Materiales reciclables que avanzan por un proceso."],
-  "tk-68-argue-1": ["35-speaking-family-dinner.svg", "Family members sharing different ideas.", "Familiares comparten distintas ideas."],
+  "tk-k2-narrate-1": [
+    "35-speaking-family-dinner.svg",
+    "A family sharing a moment at the table.",
+    "Una familia comparte un momento en la mesa.",
+  ],
+  "tk-k2-inform-1": [
+    "35-speaking-family-dinner.svg",
+    "Rice and fruit on a family table to compare by color, shape, and taste.",
+    "Arroz y fruta en una mesa familiar para comparar por color, forma y sabor.",
+  ],
+  "tk-k2-explain-1": [
+    "packs/time-calendar-morning.svg",
+    "A morning routine with steps in order.",
+    "Una rutina de la mañana con pasos en orden.",
+  ],
+  "tk-k2-argue-1": [
+    "packs/school-book.svg",
+    "A book to choose and talk about.",
+    "Un libro para elegir y conversar.",
+  ],
+  "tk-35-narrate-1": [
+    "35-speaking-family-dinner.svg",
+    "Family members listening to a story.",
+    "Familiares escuchan una historia.",
+  ],
+  "tk-35-inform-1": [
+    "35-speaking-classroom-jobs.svg",
+    "A student sharing something learned at school.",
+    "Un estudiante comparte algo que aprendió en la escuela.",
+  ],
+  "tk-35-explain-1": [
+    "35-speaking-lemonade.svg",
+    "Ingredients mixed to make lemonade.",
+    "Ingredientes mezclados para preparar limonada.",
+  ],
+  "tk-35-argue-1": [
+    "35-speaking-neighborhood-map.svg",
+    "A neighborhood map with places to improve.",
+    "Un mapa del vecindario con lugares que se pueden mejorar.",
+  ],
+  "tk-68-narrate-1": [
+    "35-speaking-family-dinner.svg",
+    "A family member telling a story while others listen.",
+    "Un familiar cuenta una historia mientras los demás escuchan.",
+  ],
+  "tk-68-inform-1": [
+    "35-speaking-market.svg",
+    "A market scene with information to compare.",
+    "Una escena de mercado con información para comparar.",
+  ],
+  "tk-68-explain-1": [
+    "35-speaking-recycling.svg",
+    "Recycling materials moving through a process.",
+    "Materiales reciclables que avanzan por un proceso.",
+  ],
+  "tk-68-argue-1": [
+    "35-speaking-family-dinner.svg",
+    "Family members sharing different ideas.",
+    "Familiares comparten distintas ideas.",
+  ],
 };
 
 function formatShareText(card) {
@@ -81,7 +138,9 @@ function talkCardHTML(I, c, isDone, isSpotlight = false) {
     "Family members talking together.",
     "Familiares conversan juntos.",
   ];
-  return html`<article class="ftk-talk-card ${isDone ? "is-done" : ""} ${isSpotlight ? "is-spotlight" : ""}">
+  return html`<article
+    class="ftk-talk-card ${isDone ? "is-done" : ""} ${isSpotlight ? "is-spotlight" : ""}"
+  >
     <div class="ftk-meta">
       ${isSpotlight ? html`<span class="ftk-badge ftk-badge--pick">${I.T("Tonight's 5-Min Pick", "Idea de 5 min para hoy")}</span>` : ""}
       <span class="ftk-badge ftk-badge--band">${c.band}</span>
@@ -90,10 +149,20 @@ function talkCardHTML(I, c, isDone, isSpotlight = false) {
     </div>
     <h4>${I.TO(c.title)}</h4>
     <figure class="ftk-talk-visual">
-      <button type="button" class="ftk-visual-open" data-ftk-zoom data-src="${BASE}/pictures/${visual}" data-alt="${I.S(altEn, altEs)}" aria-haspopup="dialog" aria-label="${I.S(`Enlarge picture: ${altEn}`, `Ampliar imagen: ${altEs}`)}">
+      <button
+        type="button"
+        class="ftk-visual-open"
+        data-ftk-zoom
+        data-src="${BASE}/pictures/${visual}"
+        data-alt="${I.S(altEn, altEs)}"
+        aria-haspopup="dialog"
+        aria-label="${I.S(`Enlarge picture: ${altEn}`, `Ampliar imagen: ${altEs}`)}"
+      >
         <img src="${BASE}/pictures/${visual}" alt="" loading="lazy" width="280" height="175" />
       </button>
-      <figcaption>${I.T("Select to enlarge. Look together, then talk.", "Seleccionen para ampliar. Miren juntos y luego conversen.")}</figcaption>
+      <figcaption>
+        ${I.T("Select to enlarge. Look together, then talk.", "Seleccionen para ampliar. Miren juntos y luego conversen.")}
+      </figcaption>
     </figure>
     <p class="ftk-prompt">${I.TO(c.homeFirst)}</p>
     <p class="ftk-bridge-frame">
@@ -114,7 +183,8 @@ function talkCardHTML(I, c, isDone, isSpotlight = false) {
         data-ftk-done="${c.id}"
         aria-pressed="${isDone ? "true" : "false"}"
       >
-        ${icon("check")} ${isDone ? I.T("We talked!", "¡Hablamos!") : I.T("We talked about this", "Hablamos de esto")}
+        ${icon("check")}
+        ${isDone ? I.T("We talked!", "¡Hablamos!") : I.T("We talked about this", "Hablamos de esto")}
       </button>
       <button type="button" class="ftk-action-btn" data-ftk-copy="${c.id}">
         ${I.T("Copy to Share", "Copiar para compartir")}
@@ -141,15 +211,27 @@ export async function familyToolkitHTML(I, ctxBand = "") {
 
     const allCards = data.talkCards || [];
     const cards = allCards.filter(
-      (c) => (activeBand === "all" || c.band === activeBand) && (selectedKlu === "all" || c.klu === selectedKlu),
+      (c) =>
+        (activeBand === "all" || c.band === activeBand) &&
+        (selectedKlu === "all" || c.klu === selectedKlu),
     );
     const doneCount = allCards.filter((c) => state.done[c.id]).length;
+    if (!spotlightId && cards.length) {
+      const day = new Date();
+      const seed = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}:${activeBand}`;
+      const n = [...seed].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+      spotlightId = cards[n % cards.length].id;
+    }
     const spotlightCard = spotlightId ? allCards.find((c) => c.id === spotlightId) : null;
 
     return html`<section class="ftk-wrap panel" aria-labelledby="ftkTitle">
       <div class="ftk-head">
-        <p class="eyebrow">${I.T("Home-Language Superpower · English & Español", "El poder del idioma en casa · Inglés y Español")}</p>
-        <h2 id="ftkTitle">${I.T("Kitchen-Table Talk Cards & Family Toolkit", "Tarjetas de conversación y guía para familias")}</h2>
+        <p class="eyebrow">
+          ${I.T("Home-Language Superpower · English & Español", "El poder del idioma en casa · Inglés y Español")}
+        </p>
+        <h2 id="ftkTitle">
+          ${I.T("Kitchen-Table Talk Cards & Family Toolkit", "Tarjetas de conversación y guía para familias")}
+        </h2>
         <p class="fine">
           ${I.T(
             "Research shows that talking and thinking in Spanish at home makes school English stronger. Start in the language your family loves best, then try one English bridge sentence together.",
@@ -171,51 +253,73 @@ export async function familyToolkitHTML(I, ctxBand = "") {
         <p class="ftk-live-status" role="status" aria-live="polite">${statusMsg}</p>
       </div>
 
-      ${spotlightCard
-        ? html`<div class="ftk-spotlight-wrap" aria-label="${I.S("Tonight's spotlight talk card", "Tarjeta destacada para hoy")}">
-            ${talkCardHTML(I, spotlightCard, Boolean(state.done[spotlightCard.id]), true)}
-          </div>`
-        : ""}
+      ${
+        spotlightCard
+          ? html`<div
+              class="ftk-spotlight-wrap"
+              aria-label="${I.S("Tonight's spotlight talk card", "Tarjeta destacada para hoy")}"
+            >
+              ${talkCardHTML(I, spotlightCard, Boolean(state.done[spotlightCard.id]), true)}
+            </div>`
+          : ""
+      }
 
       <div class="ftk-block" aria-labelledby="ftkKluHeading">
-        <h3 id="ftkKluHeading">${I.T("The 4 Ways Students Use Language at School (WIDA)", "Las 4 formas de usar el lenguaje en la escuela (WIDA)")}</h3>
+        <h3 id="ftkKluHeading">
+          ${I.T("The 4 Ways Students Use Language at School (WIDA)", "Las 4 formas de usar el lenguaje en la escuela (WIDA)")}
+        </h3>
         <div class="ftk-klu-grid">
           ${(data.kluGuides || []).map(
-            (g) => html`<article class="ftk-klu-card">
-              <h4>${I.TO(g.title)}</h4>
-              <p>${I.TO(g.plain)}</p>
-              <p class="ftk-home-idea"><strong>${I.T("At home:", "En casa:")}</strong> ${I.TO(g.atHome)}</p>
-              <p class="ftk-bridge-words"><span>${I.TO(g.bridgeWords)}</span></p>
-            </article>`,
+            (g) =>
+              html`<article class="ftk-klu-card">
+                <h4>${I.TO(g.title)}</h4>
+                <p>${I.TO(g.plain)}</p>
+                <p class="ftk-home-idea">
+                  <strong>${I.T("At home:", "En casa:")}</strong> ${I.TO(g.atHome)}
+                </p>
+                <p class="ftk-bridge-words"><span>${I.TO(g.bridgeWords)}</span></p>
+              </article>`,
           )}
         </div>
       </div>
 
       <div class="ftk-block" aria-labelledby="ftkTalkHeading">
         <div class="ftk-row-head">
-          <h3 id="ftkTalkHeading">${I.T("5-Minute Kitchen-Table Talk Cards", "Tarjetas de conversación de 5 minutos")}</h3>
-          <div class="ftk-filters" role="group" aria-label="${I.S("Filter talk cards by grade", "Filtrar tarjetas por grado")}">
+          <h3 id="ftkTalkHeading">
+            ${I.T("5-Minute Kitchen-Table Talk Cards", "Tarjetas de conversación de 5 minutos")}
+          </h3>
+          <div
+            class="ftk-filters"
+            role="group"
+            aria-label="${I.S("Filter talk cards by grade", "Filtrar tarjetas por grado")}"
+          >
             ${BAND_PILLS.map(
-              (b) => html`<button
-                type="button"
-                class="ftk-pill ${(selectedBand === "all" ? activeBand : selectedBand) === b.id ? "is-active" : ""}"
-                data-ftk-band="${b.id}"
-                aria-pressed="${(selectedBand === "all" ? activeBand : selectedBand) === b.id ? "true" : "false"}"
-              >
-                ${I.T(b.en, b.es)}
-              </button>`,
+              (b) =>
+                html`<button
+                  type="button"
+                  class="ftk-pill ${(selectedBand === "all" ? activeBand : selectedBand) === b.id ? "is-active" : ""}"
+                  data-ftk-band="${b.id}"
+                  aria-pressed="${(selectedBand === "all" ? activeBand : selectedBand) === b.id ? "true" : "false"}"
+                >
+                  ${I.T(b.en, b.es)}
+                </button>`,
             )}
           </div>
-          <div class="ftk-filters" role="group" aria-label="${I.S("Filter talk cards by language use", "Filtrar tarjetas por uso del lenguaje")}">
+          <div
+            class="ftk-filters"
+            role="group"
+            aria-label="${I.S("Filter talk cards by language use", "Filtrar tarjetas por uso del lenguaje")}"
+          >
             ${KLU_PILLS.map(
-              (k) => html`<button
-                type="button"
-                class="ftk-pill ${selectedKlu === k.id ? "is-active" : ""}"
-                data-ftk-klu="${k.id}"
-                aria-pressed="${selectedKlu === k.id ? "true" : "false"}"
-              >
-                ${I.T(k.en, k.es)}
-              </button>`,
+              (k) =>
+                html`<button
+                  type="button"
+                  class="ftk-pill ${selectedKlu === k.id ? "is-active" : ""}"
+                  data-ftk-klu="${k.id}"
+                  aria-pressed="${selectedKlu === k.id ? "true" : "false"}"
+                >
+                  ${I.T(k.en, k.es)}
+                </button>`,
             )}
           </div>
         </div>
@@ -228,27 +332,32 @@ export async function familyToolkitHTML(I, ctxBand = "") {
       <dialog class="ftk-visual-dialog" id="ftkVisualDialog" aria-labelledby="ftkVisualDialogTitle">
         <div class="ftk-visual-dialog-head">
           <h3 id="ftkVisualDialogTitle">${I.T("Talk card picture", "Imagen de la tarjeta")}</h3>
-          <button type="button" class="ftk-action-btn" data-ftk-close>${I.T("Close", "Cerrar")}</button>
+          <button type="button" class="ftk-action-btn" data-ftk-close>
+            ${I.T("Close", "Cerrar")}
+          </button>
         </div>
         <img id="ftkVisualDialogImage" src="" alt="" />
       </dialog>
 
       <div class="ftk-block" aria-labelledby="ftkTipsHeading">
         <div class="ftk-row-head ftk-row-head--inline">
-          <h3 id="ftkTipsHeading">${I.T("Bilingual Reading & School-Partnership Tip Sheets", "Guías bilingües de lectura y colaboración escolar")}</h3>
+          <h3 id="ftkTipsHeading">
+            ${I.T("Bilingual Reading & School-Partnership Tip Sheets", "Guías bilingües de lectura y colaboración escolar")}
+          </h3>
           <button type="button" class="btn small" data-print>
             ${I.T("Print Tip Sheets", "Imprimir guías")}
           </button>
         </div>
         <div class="ftk-tips-list">
           ${(data.tipSheets || []).map(
-            (t) => html`<details class="ftk-tip-sheet">
-              <summary>${I.TO(t.title)}</summary>
-              <p class="ftk-tip-summary">${I.TO(t.summary)}</p>
-              <ul>
-                ${(t.bullets || []).map((b) => html`<li>${I.TO(b)}</li>`)}
-              </ul>
-            </details>`,
+            (t) =>
+              html`<details class="ftk-tip-sheet">
+                <summary>${I.TO(t.title)}</summary>
+                <p class="ftk-tip-summary">${I.TO(t.summary)}</p>
+                <ul>
+                  ${(t.bullets || []).map((b) => html`<li>${I.TO(b)}</li>`)}
+                </ul>
+              </details>`,
           )}
         </div>
       </div>

@@ -310,7 +310,6 @@ const shareActions = () => html`<section class="fr-take no-print" aria-labelledb
   </div>
   <p class="fr-hint fr-pdf-help">${b("To save a filled PDF, choose “Save as PDF” in the print window.", "Para guardar un PDF completado, elija “Guardar como PDF” en la ventana de impresión.")}</p>
   <div class="fr-online-tools">
-    <p class="fr-save-status" role="status" aria-live="polite" data-fr-save-status>${b("Your answers stay in this browser while you work. Nothing is sent to the site.", "Sus respuestas permanecen en este navegador mientras trabaja. No se envían al sitio.")}</p>
     <details class="fr-email-details">
       <summary>${b("Email a copy to yourself", "Envíese una copia por correo")}</summary>
       <div class="fr-email-form" data-fr-email-form role="group" aria-labelledby="fr-email-self-label">
@@ -356,6 +355,17 @@ export function conferenceGuidePage(data) {
 
   return html`<div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="en" data-fr-active-grade="k-1" data-fr-step="1">
   ${gradePicker(data.familyResources.grades, "conf")}
+  <p class="cn-save-ribbon no-print" role="status" aria-live="polite" data-fr-save-status>${b("Saved on this phone. Nothing is sent to the school.", "Guardado en este teléfono. No se envía nada a la escuela.")}</p>
+  <section class="cn-start-coach no-print" aria-labelledby="cn-start-h">
+    <h3 id="cn-start-h">${b("Start in two minutes", "Empiece en dos minutos")}</h3>
+    <ol class="cn-start-steps">
+      <li><span class="cn-start-n" aria-hidden="true">1</span><span>${b("Pick your child’s grade above.", "Elija el grado de su hijo o hija arriba.")}</span></li>
+      <li><span class="cn-start-n" aria-hidden="true">2</span><span>${b("Tap what is on your mind. One tap is enough.", "Toque qué le preocupa. Un toque basta.")}</span></li>
+      <li><span class="cn-start-n" aria-hidden="true">3</span><span>${b("Add who you will meet, then go to Questions.", "Agregue con quién se reunirá y pase a Preguntas.")}</span></li>
+    </ol>
+    <p class="cn-start-cta"><button type="button" class="btn btn-primary" data-fr-step-btn="2">${b("Skip to questions", "Ir a las preguntas")}</button></p>
+    <p class="fr-hint">${b("Notes stay on this phone. Nothing is sent to the school from this page.", "Las notas quedan en este teléfono. Esta página no envía nada a la escuela.")}</p>
+  </section>
   ${stepper()}
 
   <article class="fr-sheet" aria-labelledby="fr-sheet-title">
@@ -437,7 +447,16 @@ export function conferenceGuidePage(data) {
         <div class="fr-two-col">
           <details class="fr-ref-box fr-ref-box--teal cn-ref" open>
             <summary><h4>${b("Phrases you can read or point to", "Frases que puede leer o señalar")}</h4></summary>
-            <ul class="fr-ref-list">${first.phrases.map((p) => html`<li>${bi(p)}</li>`)}</ul>
+            <ul class="cn-phrase-list">${first.phrases.map(
+              (p) => html`<li class="cn-phrase-card">
+              <p>${bi(p)}</p>
+              <div class="cn-phrase-acts">
+                <button type="button" class="btn secondary" data-say="${p.en}">${b("Listen EN", "Escuchar EN")}</button>
+                <button type="button" class="btn secondary" data-say="${p.es}" data-say-lang="es">${b("Listen ES", "Escuchar ES")}</button>
+                <button type="button" class="btn secondary" data-cn-copy-en="${p.en}" data-cn-copy-es="${p.es}">${b("Copy", "Copiar")}</button>
+              </div>
+            </li>`,
+            )}</ul>
           </details>
           <details class="fr-ref-box fr-ref-box--amber cn-ref">
             <summary><h4>${b("What to bring", "Qué llevar")}</h4></summary>

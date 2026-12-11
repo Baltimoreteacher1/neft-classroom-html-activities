@@ -26,8 +26,11 @@ import { BASE, ensureStylesheet, html, icon } from "../util.js";
 import { voices } from "../family/ui.js";
 import { familyFaqHTML } from "./family-help.js";
 import { familyMessagesHTML, onMessagesClick, onMessagesInput } from "./family-messages.js";
-import { mountPathfinders, pathfinderHostHTML, unmountPathfinders } from "../views/home-pathfinder.js";
-
+import {
+  mountPathfinders,
+  pathfinderHostHTML,
+  unmountPathfinders,
+} from "../views/home-pathfinder.js";
 
 export const DEFAULT_QUICK_MINUTES = 5;
 
@@ -35,7 +38,8 @@ const pickFrom = (value) => (GRADE_PICKS.some((p) => p.id === value) ? value : "
 /** The grade picker id for a saved content band ("3-5" is served by the 4–5 pick). */
 export const pickForBand = (band) => GRADE_PICKS.find((p) => p.content.includes(band))?.id || "";
 /** The grade on this page: the button just pressed (?pick=), else the grade this family chose before. */
-export const familyPick = (route, prefs) => pickFrom(route?.pick) || pickForBand(getFamily(prefs).grade);
+export const familyPick = (route, prefs) =>
+  pickFrom(route?.pick) || pickForBand(getFamily(prefs).grade);
 const P = (en, es) => [en, es];
 
 /** Short lines a family can act on, shown beside the choices they fit. */
@@ -83,8 +87,8 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
       href: guideHref("conference-guide", pick),
       name: P("Parent–teacher conference", "Conferencia con el maestro o la maestra"),
       detail: P(
-        "Pick your questions, make a short plan for the meeting, and print it in English or Spanish.",
-        "Elija sus preguntas, haga un plan corto para la reunión e imprímalo en inglés o en español.",
+        "Five steps on your phone: what is on your mind, questions to ask, talk with your child, notes in the meeting, and a plan to take home.",
+        "Cinco pasos en su teléfono: qué le preocupa, preguntas para hacer, hablar con su hijo o hija, notas en la reunión y un plan para llevar a casa.",
       ),
       action: P("Open the conference kit", "Abrir el kit para la conferencia"),
     },
@@ -139,7 +143,10 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
       icon: "conversation",
       href: `${BASE}/talk-table${q}`,
       name: P("Talk Table", "Mesa de conversación"),
-      detail: P("A conversation game for the dinner table.", "Un juego de conversación para la mesa."),
+      detail: P(
+        "A conversation game for the dinner table.",
+        "Un juego de conversación para la mesa.",
+      ),
     },
     {
       id: "resources",
@@ -156,7 +163,10 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
       icon: "road",
       href: tourHost ? `${BASE}/family-tour/${q}` : `${BASE}/practice-together${q}`,
       name: P("Take the Family Tour", "Hacer el recorrido familiar"),
-      detail: P("A guided walk through the site. About 8 minutes.", "Un recorrido guiado por el sitio. Unos 8 minutos."),
+      detail: P(
+        "A guided walk through the site. About 8 minutes.",
+        "Un recorrido guiado por el sitio. Unos 8 minutos.",
+      ),
     },
     {
       id: "museum",
@@ -170,7 +180,10 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
       icon: "help",
       href: `${BASE}/family/help${q}`,
       name: P("Family help", "Ayuda para familias"),
-      detail: P("Saving work, the microphone and phones.", "Guardar el trabajo, el micrófono y los teléfonos."),
+      detail: P(
+        "Saving work, the microphone and phones.",
+        "Guardar el trabajo, el micrófono y los teléfonos.",
+      ),
     },
   ];
   return { main, more };
@@ -186,11 +199,22 @@ async function quickSet(ctx, band, minutes) {
 /** The page's one grade picker. Every card below follows it. */
 function pickerHTML(I, pick) {
   const chosen = GRADE_PICKS.find((p) => p.id === pick);
-  return html`<div class="tb-picker fs-picker" id="fsPick" role="group" aria-labelledby="fsPickLabel" tabindex="-1">
+  return html`<div
+    class="tb-picker fs-picker"
+    id="fsPick"
+    role="group"
+    aria-labelledby="fsPickLabel"
+    tabindex="-1"
+  >
     <p class="tb-picker-label" id="fsPickLabel">
-      ${chosen
-        ? I.T(`Your child's grade: ${chosen.name[0]}`, `Grado de su hijo o hija: ${chosen.name[1]}`)
-        : I.T("First, choose your child's grade", "Primero, elija el grado de su hijo o hija")}
+      ${
+        chosen
+          ? I.T(
+              `Your child's grade: ${chosen.name[0]}`,
+              `Grado de su hijo o hija: ${chosen.name[1]}`,
+            )
+          : I.T("First, choose your child's grade", "Primero, elija el grado de su hijo o hija")
+      }
     </p>
     <div class="tb-picker-btns">
       ${GRADE_PICKS.map(
@@ -212,7 +236,12 @@ function langNudgeHTML(I) {
   if (I.mode === "bi") return "";
   const toEs = I.mode === "en";
   return html`<p class="fs-lang-nudge">
-    <button type="button" class="btn btn-secondary" data-lang-mode="${toEs ? "es" : "en"}" lang="${toEs ? "es" : "en"}">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      data-lang-mode="${toEs ? "es" : "en"}"
+      lang="${toEs ? "es" : "en"}"
+    >
       ${icon("language")} ${toEs ? "Ver esta página en español" : "View this page in English"}
     </button>
   </p>`;
@@ -234,7 +263,12 @@ function quickControlsHTML(I, choice, quick) {
       <span class="fs-len-label" id="fsLenLabel">${I.T("How long?", "¿Cuánto tiempo?")}</span>
       ${MINUTES.map(
         (m) =>
-          html`<button type="button" class="band-btn" data-fs-minutes="${m}" aria-pressed="${String(m === minutes)}">
+          html`<button
+            type="button"
+            class="band-btn"
+            data-fs-minutes="${m}"
+            aria-pressed="${String(m === minutes)}"
+          >
             ${I.T(`${m} min`, `${m} min`)}
           </button>`,
       )}
@@ -243,7 +277,8 @@ function quickControlsHTML(I, choice, quick) {
       class="btn btn-primary btn-big fs-go fs-task-go"
       href="${set.length ? playlistHref(set, title, band) : choice.href}"
       data-family-start="quick"
-      >${icon("play")} ${set.length ? I.T(`Start · about ${about} min`, `Empezar · unos ${about} min`) : I.T(choice.action[0], choice.action[1])}</a
+      >${icon("play")}
+      ${set.length ? I.T(`Start · about ${about} min`, `Empezar · unos ${about} min`) : I.T(choice.action[0], choice.action[1])}</a
     >
     ${set.length ? html`<a class="fs-task-alt" href="${choice.href}" data-family-start="quick-choose">${I.T("Or choose another session", "O elija otra sesión")}</a>` : ""}`;
 }
@@ -258,7 +293,10 @@ function taskHTML(I, c, quick) {
     </li>`;
   return html`<li class="fs-task is-${c.id}" aria-labelledby="fsTask-${c.id}">
     ${body}
-    <a class="btn ${c.id === "conference" ? "btn-primary" : "btn-secondary"} fs-task-go" href="${c.href}" data-family-start="${c.id}"
+    <a
+      class="btn ${c.id === "conference" ? "btn-primary" : "btn-secondary"} fs-task-go"
+      href="${c.href}"
+      data-family-start="${c.id}"
       >${I.T(c.action[0], c.action[1])} ${icon("arrow-right")}</a
     >
     ${tipHTML(I, c.tip)}
@@ -274,7 +312,10 @@ function moreHTML(I, more) {
           html`<li>
             <a href="${c.href}" data-family-start="${c.id}"
               ><span class="fs-more-ic" aria-hidden="true">${icon(c.icon)}</span
-              ><span><strong>${I.T(c.name[0], c.name[1])}</strong><span>${I.T(c.detail[0], c.detail[1])}</span></span></a
+              ><span
+                ><strong>${I.T(c.name[0], c.name[1])}</strong
+                ><span>${I.T(c.detail[0], c.detail[1])}</span></span
+              ></a
             >
           </li>`,
       )}
@@ -298,7 +339,12 @@ export async function render(ctx) {
     ensureStylesheet("subjects.css"),
     ensureStylesheet("family-hub.css"),
   ]);
-  const school = html`<section class="sub-family" id="fsSchool" aria-labelledby="fsSchoolTitle" tabindex="-1">
+  const school = html`<section
+    class="sub-family"
+    id="fsSchool"
+    aria-labelledby="fsSchoolTitle"
+    tabindex="-1"
+  >
     <h2 id="fsSchoolTitle">${I.T("Ask about the school day", "Pregunte por el día escolar")}</h2>
     <p>
       ${I.T(
@@ -313,7 +359,10 @@ export async function render(ctx) {
     html: html`<article class="in-page in-hub fs-page" aria-labelledby="fsTitle">
       <header class="fs-head fam-page">
         <div class="fs-head-copy">
-          <p class="atlas-eyebrow"><span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ${I.T("For families", "Para familias")}</p>
+          <p class="atlas-eyebrow">
+            <span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            ${I.T("For families", "Para familias")}
+          </p>
           <h1 id="fsTitle" class="atlas-display" tabindex="-1">
             ${voices(I, "Help Your Child Learn English at Home", "Ayude a su hijo a aprender inglés en casa", { tag: false })}
           </h1>
@@ -322,12 +371,22 @@ export async function render(ctx) {
           </p>
           ${langNudgeHTML(I)} ${pickerHTML(I, pick)}
         </div>
-        <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
+        <div class="fs-head-art" aria-hidden="true">
+          <img
+            src="${BASE}/pictures/atlas/scene-families.svg"
+            alt=""
+            width="1200"
+            height="520"
+            decoding="async"
+          />
+        </div>
       </header>
       ${sequenceEntryHTML(I, { band: pick ? band : "", role: "family" })}
       <section class="fs-tasks" aria-labelledby="fsTasksTitle">
         <h2 id="fsTasksTitle">${I.T("What do you need today?", "¿Qué necesita hoy?")}</h2>
-        <ul class="fs-task-grid">${main.map((c) => taskHTML(I, c, quick))}</ul>
+        <ul class="fs-task-grid">
+          ${main.map((c) => taskHTML(I, c, quick))}
+        </ul>
       </section>
       ${school} ${familyMessagesHTML(I)} ${moreHTML(I, more)} ${familyFaqHTML(I, pick)}
       ${pathfinderHostHTML(I, { kinds: ["family"] })}
@@ -343,7 +402,8 @@ export function mount(root, ctx) {
   const pressed = pickFrom(ctx.route?.pick);
   if (pressed) {
     const grade = normalizeBand(pressed);
-    if (grade && getFamily(ctx.prefs).grade !== grade) ctx.setPrefs(familyPatch(ctx.prefs, { grade }));
+    if (grade && getFamily(ctx.prefs).grade !== grade)
+      ctx.setPrefs(familyPatch(ctx.prefs, { grade }));
   }
   void mountPathfinders(root, ctx);
   // Luma, the family guide (lp/assets/luma), greets families here. Loaded only by this view, so it never reaches a

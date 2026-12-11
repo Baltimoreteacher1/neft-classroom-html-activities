@@ -50,7 +50,10 @@ function applyLang(requested) {
   if (attr) root.setAttribute("data-ui-lang", attr);
   else root.removeAttribute("data-ui-lang");
   // Feedback badges are CSS content; the registry-driven text arrives through custom properties (CSSOM, so CSP-safe).
-  for (const [prop, key] of [["--badge-right", "practice.badgeRight"], ["--badge-wrong", "practice.badgeWrong"]]) {
+  for (const [prop, key] of [
+    ["--badge-right", "practice.badgeRight"],
+    ["--badge-wrong", "practice.badgeWrong"],
+  ]) {
     const badge = attr ? tr(key, "") : "";
     if (badge) root.style.setProperty(prop, JSON.stringify(badge));
     else root.style.removeProperty(prop);
@@ -101,7 +104,8 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-say]");
   if (!b) return;
   if (!speech.supported) return toast("Read-aloud is not available in this browser.");
-  speech.speak(b.getAttribute("data-say"));
+  const lang = b.getAttribute("data-say-lang") || "";
+  speech.speak(b.getAttribute("data-say"), lang.startsWith("es") ? { lang: "es-US" } : {});
 });
 
 /* ---------- progress on this device: a "Done" chip on practice set cards ---------- */
@@ -225,7 +229,18 @@ if ($("#lp-words"))
   const hero = $(".at-hero.has-scene");
   if (hero && location.pathname === "/") {
     const h = new Date().getHours();
-    hero.dataset.daypart = h < 5 ? "night" : h < 8 ? "dawn" : h < 16 ? "day" : h < 18 ? "golden" : h < 21 ? "dusk" : "night";
+    hero.dataset.daypart =
+      h < 5
+        ? "night"
+        : h < 8
+          ? "dawn"
+          : h < 16
+            ? "day"
+            : h < 18
+              ? "golden"
+              : h < 21
+                ? "dusk"
+                : "night";
   }
 }
 

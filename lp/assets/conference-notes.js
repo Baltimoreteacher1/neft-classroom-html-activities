@@ -81,7 +81,8 @@ export function scoreLines({ withTeacher = true } = {}) {
   for (const s of SCORES.subjects) {
     const place = placementText(field(s.placement));
     const score = field(s.score);
-    if (place || score) lines.push({ label: L(s), value: [place, score].filter(Boolean).join(" · ") });
+    if (place || score)
+      lines.push({ label: L(s), value: [place, score].filter(Boolean).join(" · ") });
   }
   const cg = field(SCORES.fields.classGrade);
   if (cg) lines.push({ label: L(SCORES.classGrade), value: cg });
@@ -681,6 +682,12 @@ export function initConferenceNotes() {
     const t = e.target;
     const concern = t.closest("[data-cn-concern]");
     if (concern) return toggleConcern(concern);
+    const phrase = t.closest("[data-cn-copy-en]");
+    if (phrase) {
+      const en = phrase.getAttribute("data-cn-copy-en") || "";
+      const es = phrase.getAttribute("data-cn-copy-es") || "";
+      return copy(`${en}\n${es}`.trim());
+    }
     if (t.closest("[data-cn-add-teacher]")) return addTeacher();
     const rmT = t.closest("[data-cn-rm-teacher]");
     if (rmT) {

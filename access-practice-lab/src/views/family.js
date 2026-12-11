@@ -26,8 +26,20 @@ import * as trip from "../family/trip.js";
 import * as understand from "../family/understand.js";
 import * as today from "../family/today.js";
 import { tonightCardHTML } from "../family/tonight.js";
+import { momentsCardHTML, onFamilyMomentsClick } from "../family/moments.js";
 
-const PAGES = { "": hub, start: setup, understand, practice: planner, trip, progress, help, save, story, today };
+const PAGES = {
+  "": hub,
+  start: setup,
+  understand,
+  practice: planner,
+  trip,
+  progress,
+  help,
+  save,
+  story,
+  today,
+};
 const LEGACY_FILTERS = ["skill", "minutes", "level"];
 
 const COMPANION = {};
@@ -36,7 +48,8 @@ let lastPath = "";
 
 function pageFor(route) {
   const id = route.id || "";
-  if (id === "" && LEGACY_FILTERS.some((k) => new URLSearchParams(location.search).has(k))) return planner;
+  if (id === "" && LEGACY_FILTERS.some((k) => new URLSearchParams(location.search).has(k)))
+    return planner;
   return PAGES[id] || hub;
 }
 
@@ -67,6 +80,7 @@ export async function render(ctx) {
       copilot: familyCoPilotHTML(ctx),
       toolkit: await familyToolkitHTML(I, ctx.band).catch(() => ""),
       tonight: await tonightCardHTML(I, ctx.band),
+      moments: await momentsCardHTML(I, ctx.band).catch(() => ""),
     };
   }
   const page = await current.render(ctx, I, extras);
@@ -78,6 +92,7 @@ export const mount = (root, ctx) => current.mount?.(root, ctx);
 export const unmount = () => current.unmount?.();
 export const onClick = async (e, ctx) => {
   const I = i18nFor(ctx);
+  if (onFamilyMomentsClick(e, ctx)) return true;
   if (onFamilyToolkitClick(e, ctx)) return true;
   if (await onCuriosityRecapClick(e, I)) return true;
   const { onFamilyCoPilotClick } = await import("./family-copilot.js");
