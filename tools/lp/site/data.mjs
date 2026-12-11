@@ -70,7 +70,9 @@ export function loadData(root) {
   const conferenceKit = readJson(path.join(base, "conference-kit.json"));
   const familyToolkits = readJson(path.join(base, "family-toolkits.json"));
   const aiSupport = readJson(path.join(base, "ai-support.json"));
+  const searchAliases = readJson(path.join(base, "search-aliases.json"));
   return {
+    searchAliases,
     i18n,
     languages,
     practice,

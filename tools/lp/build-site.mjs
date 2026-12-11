@@ -56,6 +56,9 @@ const { pages, searchIndex, routes, unitsForTools } = renderAll(data, assets);
 for (const p of pages) files.set(path.join(p.path.replace(/^\//, ""), "index.html"), p.html);
 files.set("assets/icons.svg", spriteSvg());
 files.set("assets/search-index.json", `${JSON.stringify(searchIndex)}\n`);
+// The page needs the concepts and suggestions; "surfaces" is already folded into the index entries.
+const { _about, surfaces, ...searchAliases } = data.searchAliases;
+files.set("assets/search-aliases.json", `${JSON.stringify(searchAliases)}\n`);
 files.set("assets/units.json", `${JSON.stringify(unitsForTools)}\n`);
 // Every listening script, one dialogue per set: the Polly render (tools/tts/tts-sources.json) reads this shipped file,
 // so Studio voices exist for exactly the lines lp/assets/listen-stage.js plays.

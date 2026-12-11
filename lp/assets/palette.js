@@ -2,10 +2,11 @@
 // main teacher destinations. Opens with Ctrl/Cmd+K or "/" from anywhere, or the header Search button. Loaded on
 // first use by site.js; no network beyond the same-origin index, which the service worker already caches.
 import { $, escapeHtml, tr } from "./lib.js";
-import { searchScore, tokenize } from "./search-core.js";
+import { loadSearchData, parseQuery, searchScore } from "./search-core.js";
 
 const KIND = {
   practice: ["Practice", "practice"],
+  lab: ["Practice Lab", "go"],
   tool: ["Teacher tool", "tool"],
   content: ["Content + Language", "content"],
   guide: ["ACCESS Guide", "guide"],
@@ -53,6 +54,7 @@ const SUGGESTED = [
 ];
 
 let index = null;
+let aliases = null;
 let dialog;
 let input;
 let list;
@@ -63,8 +65,10 @@ let opener = null;
 async function loadIndex() {
   if (index) return index;
   try {
-    const r = await fetch("/lp/assets/search-index.json");
-    index = [...(await r.json()), ...DESTINATIONS];
+    const data = await loadSearchData();
+    aliases = data.aliases;
+    const known = new Set(data.index.map((e) => e.u));
+    index = [...data.index, ...DESTINATIONS.filter((d) => !known.has(d.u))];
   } catch {
     index = DESTINATIONS;
   }
@@ -100,7 +104,7 @@ function build() {
 }
 
 function render() {
-  const tokens = tokenize(input.value);
+  const tokens = parseQuery(input.value, aliases);
   if (!tokens.length) {
     hits = SUGGESTED.map((u) => index.find((e) => e.u === u)).filter(Boolean);
   } else {

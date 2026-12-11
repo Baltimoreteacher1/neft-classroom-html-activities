@@ -59,6 +59,7 @@ import {
   setPath,
   setsIndex,
 } from "./practice.mjs";
+import { completeSearchIndex } from "./search-index.mjs";
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
@@ -147,6 +148,7 @@ function searchPage() {
     ["tool", "Teacher tool"],
     ["content", "Content + Language"],
     ["guide", "ACCESS Guide"],
+    ["lab", "Practice Lab"],
   ])}
   ${sel("f-cluster", "Grades", [
     ["kindergarten-grade-3", "Kindergarten–Grade 3"],
@@ -169,8 +171,14 @@ function searchPage() {
     ["Narrate", "Inform", "Explain", "Argue"].map((k) => [k, k]),
   )}
 </form>
-<p class="muted" data-search-count aria-live="polite"></p>
+<p class="muted" data-search-count role="status" aria-live="polite" aria-atomic="true"></p>
 <ul class="search-results" data-search-results></ul>
+<section class="search-empty" data-search-empty hidden aria-labelledby="search-empty-h">
+  <h2 id="search-empty-h" data-i18n="search.emptyTitle">No matches yet</h2>
+  <p class="muted" data-i18n="search.emptyHelp">Check the spelling, use fewer words, or try one of these. Spanish works too.</p>
+  <p class="muted" data-search-narrow hidden></p>
+  <ul class="search-suggest" data-search-suggest></ul>
+</section>
 <noscript><p>Search needs JavaScript. Browse from the menu above instead.</p></noscript>
 </div>`;
 }
@@ -506,6 +514,12 @@ export function renderAll(data, assets) {
       t: u.title,
       u: unitPath(u),
       d: `${u.summary} ${u.standard.code}. ${u.vocabulary.map((v) => v.term).join(", ")}`,
+      x: `${u.vocabulary
+        .map((v) => v.es)
+        .filter(Boolean)
+        .join(
+          ", ",
+        )}. vocabulary key words${u.vocabulary.some((v) => v.cognate) ? " cognates" : ""}`,
       a: a.label,
       g: u.grade <= 3 ? "grades-2-3" : u.grade <= 5 ? "grades-4-5" : "grades-6-8",
       klu: u.klu,
@@ -766,5 +780,10 @@ export function renderAll(data, assets) {
     noindex: true,
   });
 
-  return { pages, searchIndex, routes, unitsForTools: data.units.map(unitToolData) };
+  return {
+    pages,
+    searchIndex: completeSearchIndex(searchIndex, data.searchAliases),
+    routes,
+    unitsForTools: data.units.map(unitToolData),
+  };
 }
