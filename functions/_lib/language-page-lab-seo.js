@@ -336,4 +336,40 @@ export const LAB_SEO = {
     description:
       "Choose a topic, use sources if they help, then draft and revise at your own pace.",
   },
+  "/missions": {
+    title: "Academic Missions",
+    h1: "Academic Missions",
+    description:
+      "Investigations that use all four skills. You listen, read, make a decision that changes what you learn, speak, and write — with your evidence in hand.",
+  },
+  "/detective": {
+    title: "Language Error Detective",
+    h1: "Language Error Detective",
+    description:
+      "Find a pattern in your own writing, learn the rule, fix your sentence, try new ones, then use it in new writing.",
+  },
+  "/classroom": {
+    title: "Whole-Class Language Studio",
+    h1: "Whole-Class Language Studio",
+    description:
+      "Guide a brief listen, read, discuss, and revise routine. Reveal prompts and models when your class is ready.",
+  },
+  "/diagnostic": {
+    title: "Find a useful place to begin",
+    h1: "Find a useful place to begin",
+    description:
+      "An optional check-in of about four minutes that suggests a place to begin. It stays in this browser. It is a starting suggestion, not a score or a level.",
+  },
+  "/launch-studio": {
+    title: "Teacher Launch Studio",
+    h1: "Teacher Launch Studio",
+    description:
+      "Build a focused, direct classroom link in a few steps. Learners can open it without an account.",
+  },
+  "/road": {
+    title: "Road to ACCESS",
+    h1: "Road to ACCESS",
+    description:
+      "A weekly playlist with a language goal and something to talk about at home. Family week has two activities.",
+  },
 };

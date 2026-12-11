@@ -147,3 +147,20 @@ test("personal-state routes are marked noindex, kept out of the sitemap, and sti
   }
   assert.doesNotMatch(brandLabHtml(SHELL, `${LAB}/arena`), /name="robots"/);
 });
+
+test("flagship routes are in the sitemap with their own title, and only the home keeps the no-JavaScript picker", () => {
+  const titles = new Set();
+  for (const r of ["missions", "detective", "classroom", "diagnostic", "launch-studio", "road"]) {
+    assert.ok(SITEMAP_PATHS.includes(`${LAB}/${r}`), `${r} is in the sitemap`);
+    const out = brandLabHtml(SHELL, `${LAB}/${r}`);
+    const title = out.match(/<title>([^<]*)<\/title>/)[1];
+    assert.ok(!titles.has(title) && title.endsWith(`· ${LAB_BRAND.name}`), `${r}: ${title}`);
+    titles.add(title);
+    assert.ok(out.includes(`<link rel="canonical" href="https://thelanguagepage.com${LAB}/${r}"`));
+    assert.ok(!out.includes('id="labHomeNoJs"'), `${r}: no home picker outside the home route`);
+  }
+  assert.ok(
+    brandLabHtml(SHELL, `${LAB}/`).includes('id="labHomeNoJs"'),
+    "the home keeps its picker",
+  );
+});

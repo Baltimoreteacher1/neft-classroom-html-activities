@@ -49,6 +49,11 @@ export const OVERRIDES = {
       "Sentence starters, words and practice for retelling stories and explaining a text with evidence, with questions to talk about at home.",
     why: "the heading names the subject only",
   },
+  "/diagnostic": {
+    description:
+      "An optional check-in of about four minutes that suggests a place to begin. It stays in this browser. It is a starting suggestion, not a score or a level.",
+    why: "the first paragraph read is the time and privacy tag line, not a description",
+  },
   "/twr": {
     title: "Sentence-to-paragraph writing routines",
     why: "the heading is the acronym TWR",

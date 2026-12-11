@@ -402,7 +402,7 @@ await t("the lab host's HTML names The Language Page, powered by EduWonderLab, w
   assert.match(out, /<strong>The Language Page<\/strong><small>English for school, in your language, K–8<\/small>/);
   assert.match(out, /<link rel="canonical" href="https:\/\/thelanguagepage\.com\/access-practice-lab\/path" \/>/);
   assert.equal((out.match(/rel="canonical"/g) || []).length, 1);
-  assert.equal(out.length > shell.length, true);
+  assert.notEqual(out, shell, "the host rewrites the shell");
 });
 
 await t("the shell still carries the exact strings the rewrite targets, so a rename cannot silently disable it", () => {

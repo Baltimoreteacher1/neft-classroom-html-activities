@@ -19,6 +19,7 @@ import { STUDIO_APP_PAGES } from "../../access-practice-lab/src/studio-app.js";
 import { STUDIOS, studioFor, studioPath } from "../../access-practice-lab/src/studios.js";
 import { isLpToolPath } from "../../access-teacher/tools-catalog.js";
 import { alternates } from "../../lp/assets/lang.js";
+import { HOME_PICKER, HOME_SUBJECTS } from "./language-page-home.js";
 import { LAB_SEO } from "./language-page-lab-seo.js";
 import { studioLabHtml } from "./language-page-studios.js";
 import { LIVE_LANGUAGES } from "./language-registry.js";
@@ -144,6 +145,12 @@ export const SITEMAP_PATHS = [
   `${LAB_BASE}/warmup`,
   `${LAB_BASE}/search`,
   `${LAB_BASE}/write`,
+  `${LAB_BASE}/missions`,
+  `${LAB_BASE}/detective`,
+  `${LAB_BASE}/classroom`,
+  `${LAB_BASE}/diagnostic`,
+  `${LAB_BASE}/launch-studio`,
+  `${LAB_BASE}/road`,
   `${LAB_BASE}/vocabulary`,
   `${LAB_BASE}/grammar`,
   `${LAB_BASE}/reading-room`,
@@ -420,6 +427,9 @@ const escHtml = (v) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+// The shell's inline home script. The picker goes just before it, because the script reads the picker.
+const HOME_PICKER_MARK =
+  '<script>if(document.documentElement.classList.contains("lab-home-first"))';
 const NOSCRIPT_RE = /<noscript><p class="panel">[^<]*needs JavaScript turned on\.<\/p><\/noscript>/;
 
 /**
@@ -532,6 +542,13 @@ export function brandLabHtml(html, pathname) {
         `<script src="/assets/lp-brand-guard.js?v=${BRAND_GUARD_VERSION}" defer></script>\n</head>`,
       );
   const canonicalPath = pathname === LAB_BASE || pathname === `${LAB_BASE}/` ? "/" : pathname;
+  // The home route gets the full picker (tools/sync-access-shell.mjs): the page without JavaScript, and what the shell's
+  // script copies in before any module loads. Every other route keeps the shell as it is.
+  if (canonicalPath === "/")
+    html = html.replace(
+      HOME_PICKER_MARK,
+      `<noscript><style>#app>.boot{display:none}</style></noscript><noscript id="labHomeNoJs">${HOME_PICKER}</noscript><noscript>${HOME_SUBJECTS}</noscript>${HOME_PICKER_MARK}`,
+    );
   const canonical = `https://${LANGUAGE_PAGE_HOST}${canonicalPath}`;
   const titled = hubTitle(html)
     .replace(

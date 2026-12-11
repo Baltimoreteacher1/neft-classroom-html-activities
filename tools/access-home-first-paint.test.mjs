@@ -23,6 +23,32 @@ test("the shell heading is exactly what the app renders", () => {
   assert.ok(squash(toHtml(audienceHTML(English, {}))).includes(squash(template[1])));
 });
 
+test("the host's home picker is exactly what the app renders, with the role cards linked", async () => {
+  const { HOME_PICKER, HOME_SUBJECTS } = await import(
+    new URL("../functions/_lib/language-page-home.js", import.meta.url)
+  );
+  const flat = (s) =>
+    s
+      .replace(/\s+/g, " ")
+      .replace(/ ?([<>]) ?/g, "$1")
+      .replace(/ >/g, ">")
+      .trim();
+  assert.equal(
+    flat(HOME_PICKER),
+    flat(toHtml(audienceHTML(English, {}))),
+    "run node tools/sync-access-shell.mjs",
+  );
+  assert.ok(flat(HOME_PICKER).includes(flat(toHtml(audienceHeadHTML(English)))));
+  for (const href of [
+    "/access-practice-lab/students",
+    "/access-practice-lab/family-start",
+    "/access-teacher/classroom/",
+    "/access-teacher/?role=esol",
+  ])
+    assert.ok(HOME_PICKER.includes(`href="${href}"`), href);
+  assert.ok(HOME_SUBJECTS.includes("English for every class"));
+});
+
 const headScript = [...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map((m) => m[1])
   .find((code) => code.includes("lab-home-first") && code.includes("localStorage"));
