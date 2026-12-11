@@ -192,6 +192,16 @@ const noOverflow = (page) =>
       ].map((e) => e.getBoundingClientRect().top),
     );
     ok(play < scene, "desktop: Play comes before the listening picture");
+    ok(
+      await page.evaluate(() =>
+        Boolean(
+          document
+            .querySelector("[data-act=listen-play]")
+            .compareDocumentPosition(document.querySelector(".acc-stim .acc-scene")) & 4,
+        ),
+      ),
+      "listening: Play precedes the picture in reading and Tab order too",
+    );
   }
   ok(errors.length === 0, `listening: no console errors${errors.length ? `: ${errors[0]}` : ""}`);
   await ctx.close();
@@ -322,9 +332,11 @@ const noOverflow = (page) =>
   const ta = page.locator(".acc-textarea");
   ok((await ta.inputValue()) === "", "writing: nothing is put into the writing by itself");
   ok(
-    await page.locator("details.acc-helpers[open] .acc-starter").count(),
-    "writing: early band offers sentence-starter tiles",
+    (await page.locator("details.acc-helpers:not([open]) .acc-starter").count()) > 0 &&
+      (await ta.evaluate((e) => e.getBoundingClientRect().top < innerHeight)),
+    "writing: starter tiles wait behind one tap, so the writing box stays on the first screen",
   );
+  await page.locator("details.acc-helpers summary").click();
   await page.locator(".acc-starter").first().click();
   await page.locator("[data-word=perimeter]").click();
   const v = await ta.inputValue();

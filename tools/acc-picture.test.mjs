@@ -11,6 +11,7 @@ import {
   stimulusText,
   validatePictures,
 } from "../access-practice-lab/src/acc/picture/pictures.js";
+import { helpers } from "../access-practice-lab/src/acc/picture/produce.js";
 import {
   adaptiveOffer,
   bandOf,
@@ -183,4 +184,26 @@ test("session: sittings saved before the picture layer restore and score the sam
   assert.equal(r.helped("b35l01-1"), false);
   r.check("b35l01-1");
   assert.equal(r.submit().rows[0].independent, true);
+});
+
+test("helpers: shown open by the band is not help; using them is", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { window } = new JSDOM("<!doctype html><body></body>");
+  const doc = window.document;
+  const item = { id: "x", type: "speaking-response", support: { frame: "First, ______." } };
+  let opened = 0;
+  const el = helpers({
+    doc,
+    item,
+    spec: { words: ["kite", "string", "tree"] },
+    sc: scaffoldFor({ band: "early", mode: "formative" }),
+    speak: () => {},
+    onOpen: () => opened++,
+  });
+  doc.body.append(el);
+  await new Promise((r) => setTimeout(r, 20)); // the programmatic open fires a toggle event: it must not count
+  assert.equal(el.open, true, "early band: helpers start open");
+  assert.equal(opened, 0, "showing helpers is not using them");
+  el.querySelector("[data-word=kite]").click();
+  assert.equal(opened, 1, "tapping a word is using them");
 });

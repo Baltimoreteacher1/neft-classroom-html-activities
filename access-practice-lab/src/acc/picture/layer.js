@@ -94,8 +94,11 @@ export function createPictureLayer({ map, speech, advice = {} }) {
       scroll.classList.add(`acc-pic-${stim.kind}`);
       if (spec) {
         const fig = figureFor(doc, spec, { item, session, sc });
-        // A passage figure sits after its paragraph; every other picture leads the pane, right under its title.
-        const anchor = spec.after ? scroll.querySelectorAll(".acc-para")[spec.after - 1] : scroll.querySelector(".acc-stim-title");
+        // A passage figure sits after its paragraph; other pictures lead the pane, under the title (after the player).
+        // Listening: the player comes first (Play is the first thing to do), so the picture follows it in reading order.
+        const anchor = spec.after
+          ? scroll.querySelectorAll(".acc-para")[spec.after - 1]
+          : scroll.querySelector(":scope > .acc-listen") || scroll.querySelector(".acc-stim-title");
         if (anchor) anchor.after(fig);
         else scroll.prepend(fig);
       }
@@ -216,11 +219,12 @@ export function createPictureLayer({ map, speech, advice = {} }) {
       if (item.type === "constructed-response" && sc.learn) {
         const textarea = handle.el.querySelector?.(".acc-textarea");
         const write = textarea && !textarea.readOnly ? (t) => insertAtCursor(textarea, t) : null;
+        // Writing keeps the box on the first screen: helpers wait closed at every band (one tap opens them).
         const helperEl = helpers({
           doc,
           item,
           spec,
-          sc,
+          sc: { ...sc, wordChips: sc.wordChips === "open" ? "closed" : sc.wordChips },
           write,
           speak,
           onOpen: () => help(session, item, "helpers"),

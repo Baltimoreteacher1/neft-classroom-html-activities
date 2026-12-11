@@ -158,9 +158,9 @@ export const CARDS = {
   // b35l01-1: Why did the kite stay on the grass at first? Each card pictures only its own cause, and NO card shows the
   // kite resting on the grass (that is the stem's end state, so showing it on one card would point at that card).
   "kite-string-broken": {
-    alt: "A kite flying away with a broken string.",
+    alt: "Mei holds the red kite. Its string hangs down, snapped in two.",
     draw: () =>
-      `${park()}${kite(70, 40, 0.75, { angle: -15 })}<path d="M66 64 q-6 12 2 20" stroke="${C.ink}" stroke-width="1.3" fill="none"/><path d="M60 82 l5 4 m-2 -7 l5 2" stroke="${C.red}" stroke-width="1.6"/>`,
+      `${park()}${person({ ...CAST.mei, x: 58, y: 108, s: 0.5, arms: "up" })}${kite(58, 40, 0.5, { tail: false })}<path d="M58 53 q4 10 -2 18" stroke="${C.ink}" stroke-width="1.3" fill="none"/><path d="M50 74 l5 3 m-1 -7 l5 2" stroke="${C.red}" stroke-width="1.6"/><path d="M96 92 q6 -6 12 -2" stroke="${C.ink}" stroke-width="1.3" fill="none"/>`,
   },
   "kite-weak-wind": {
     alt: "Mei holds a kite up high. A flag beside her hangs down because there is almost no wind.",
@@ -173,9 +173,9 @@ export const CARDS = {
       `${sky(160, 120)}${ground(92, { w: 160, h: 120 })}${tree(84, 100, 0.95)}${kite(90, 40, 0.55, { angle: 20 })}`,
   },
   "kite-too-big": {
-    alt: "A very large kite next to a small girl.",
+    alt: "Mei holds up a kite that is much bigger than she is.",
     draw: () =>
-      `${park()}${person({ ...CAST.mei, x: 40, y: 104, s: 0.52, arms: "reach" })}${kite(92, 50, 1.4, { tail: false })}`,
+      `${park()}${kite(86, 52, 1.45, { tail: false })}${person({ ...CAST.mei, x: 58, y: 108, s: 0.5, arms: "up" })}`,
   },
   // b35l01-2: order of events
   "kite-on-grass": {

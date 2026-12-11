@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "e37791941082";
+const BUILD_HASH = "ea7f07b3d0b4";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=41e98",
   "/access-practice-lab/home.css?v=4414b",
@@ -208,7 +208,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/games-p.css?v=cb078",
   "/access-practice-lab/labs.css?v=e08a0",
   "/access-practice-lab/acc-engine.css?v=fb525",
-  "/access-practice-lab/acc-picture.css?v=7ae3d",
+  "/access-practice-lab/acc-picture.css?v=1cd76",
   "/access-practice-lab/scaffold.css?v=ba7c9",
   "/access-practice-lab/studio-labs.css?v=9a10c",
   "/access-practice-lab/quest.css?v=24b00",
@@ -337,13 +337,13 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/acc/i18n/locales/es-picture.js?v=af4a1",
   "/access-practice-lab/src/acc/i18n/locales/es.js?v=aa6c7",
   "/access-practice-lab/src/acc/picture/art-kit.js?v=acd8a",
-  "/access-practice-lab/src/acc/picture/layer.js?v=2b328",
+  "/access-practice-lab/src/acc/picture/layer.js?v=b1ccd",
   "/access-practice-lab/src/acc/picture/lens.js?v=220d9",
   "/access-practice-lab/src/acc/picture/pictures.js?v=d4acc",
   "/access-practice-lab/src/acc/picture/prefs.js?v=5a07f",
   "/access-practice-lab/src/acc/picture/produce.js?v=530fc",
   "/access-practice-lab/src/acc/picture/scaffold.js?v=50318",
-  "/access-practice-lab/src/acc/picture/scenes-lr.js?v=83a0b",
+  "/access-practice-lab/src/acc/picture/scenes-lr.js?v=c7b00",
   "/access-practice-lab/src/acc/picture/scenes-sw.js?v=40221",
   "/access-practice-lab/src/acc/picture/scenes.js?v=628fa",
   "/access-practice-lab/src/acc/review/feedback-ui.js?v=fa8f1",
