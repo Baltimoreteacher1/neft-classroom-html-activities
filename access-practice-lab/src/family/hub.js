@@ -46,7 +46,7 @@ const sceneImg = (name, w, h, eager = false) =>
     alt=""
     width="${w}"
     height="${h}"
-    ${eager ? "" : 'loading="lazy"'}
+    loading="${eager ? "eager" : "lazy"}"
     decoding="async"
   />`;
 const STOP_ART = ["aud-family", "tool-playlist", "state-complete"];
@@ -299,43 +299,56 @@ export async function render(ctx, I, extras = {}) {
   </ul>`;
   // One short list of other family pages. Help and progress are already big cards above, and the "5 minutes tonight"
   // card links the ten-minute plan, so they are not repeated here.
-  const more = [
-    [`${BASE}/family/understand?grades=${band}`, "info", I.L("nav.family.understand")],
-    [`${BASE}/family/trip?grades=${band}`, "road", I.L("trip.cta")],
-    [`${BASE}/family/practice?grades=${band}#finder`, "library", I.L("hub.more.choose")],
-    ...(familyTourHost()
-      ? [
-          [
-            `${BASE}/family-tour/?grades=${band}&lang=${I.spanish ? "es" : "en"}`,
-            "road",
-            I.T(
-              "Take the Family Tour (new to The Language Page?)",
-              "Hacer el recorrido familiar (¿es su primera vez en The Language Page?)",
-            ),
-          ],
-        ]
-      : []),
-    [`${BASE}/flashcards?grades=${band}`, "words", I.L("hub.more.cards")],
-    [
-      `${BASE}/games?grades=${band}`,
-      "play",
-      I.T("Try a language game", "Prueba un juego de lenguaje"),
-    ],
-    [`${BASE}/family/save?grades=${band}`, "save", I.L("hub.more.save")],
-    [setupHref, "settings", I.L("hub.more.setup")],
-    [
-      `${BASE}/early/family?grades=1`,
-      "families",
-      I.T(
-        "Younger children (K–Grade 2): family talk-and-play",
-        "Niños más pequeños (kínder a 2.º): hablar y jugar en familia",
-      ),
-    ],
-    [
-      `${BASE}/early/story?grades=K`,
-      "reading",
-      I.T("Kindergarten Story Time (read together)", "Hora del cuento de kínder (lean juntos)"),
-    ],
+  // Grouped so a long list reads as three short ones (ES-REVIEW: group headings are a machine-assisted Spanish draft).
+  const tourLink = familyTourHost()
+    ? [
+        [
+          `${BASE}/family-tour/?grades=${band}&lang=${I.spanish ? "es" : "en"}`,
+          "road",
+          I.T(
+            "Take the Family Tour (new to The Language Page?)",
+            "Hacer el recorrido familiar (¿es su primera vez en The Language Page?)",
+          ),
+        ],
+      ]
+    : [];
+  const moreGroups = [
+    {
+      title: I.T("Practice and play", "Práctica y juegos"),
+      links: [
+        [`${BASE}/family/practice?grades=${band}#finder`, "library", I.L("hub.more.choose")],
+        [`${BASE}/games?grades=${band}`, "play", I.T("Try a language game", "Prueba un juego de lenguaje")],
+        [`${BASE}/flashcards?grades=${band}`, "words", I.L("hub.more.cards")],
+        [
+          `${BASE}/early/family?grades=1`,
+          "families",
+          I.T(
+            "Younger children (K–Grade 2): family talk-and-play",
+            "Niños más pequeños (kínder a 2.º): hablar y jugar en familia",
+          ),
+        ],
+        [
+          `${BASE}/early/story?grades=K`,
+          "reading",
+          I.T("Kindergarten Story Time (read together)", "Hora del cuento de kínder (lean juntos)"),
+        ],
+      ],
+    },
+    {
+      title: I.T("Understand and explore", "Entender y explorar"),
+      links: [
+        [`${BASE}/family/understand?grades=${band}`, "info", I.L("nav.family.understand")],
+        [`${BASE}/family/trip?grades=${band}`, "road", I.L("trip.cta")],
+        ...tourLink,
+      ],
+    },
+    {
+      title: I.T("Your device", "Su dispositivo"),
+      links: [
+        [`${BASE}/family/save?grades=${band}`, "save", I.L("hub.more.save")],
+        [setupHref, "settings", I.L("hub.more.setup")],
+      ],
+    },
   ];
   // Talk-at-home pieces: each authored block stays whole, folded behind one summary line.
   // ES-REVIEW: the one-line hints below are a machine-assisted Spanish draft with no native review (same status as
@@ -442,20 +455,6 @@ export async function render(ctx, I, extras = {}) {
 
       ${extras.moments || extras.tonight || ""}
       ${extras.moments && extras.tonight ? extras.tonight : ""}
-      ${fold(
-        "steps",
-        I.T(
-          "How family practice works: three steps",
-          "Cómo funciona la práctica en familia: tres pasos",
-        ),
-        steps,
-        {
-          open: !(extras.moments || extras.tonight),
-          id: "famSteps",
-          hint: I.T("Three short steps. Start with step one.", "Tres pasos cortos. Empiecen por el paso uno."),
-        },
-      )}
-
       <section class="fam-section" aria-labelledby="famChooseTitle">
         <h2 id="famChooseTitle">${I.T("Choose what to do", "Elijan qué hacer")}</h2>
         <p class="fam-section-lede">
@@ -471,7 +470,7 @@ export async function render(ctx, I, extras = {}) {
             href="${BASE}/family/practice?grades=${band}"
           >
             <span class="fam-door-scene" aria-hidden="true"
-              >${sceneImg("tool-activity", 480, 300)}</span
+              >${sceneImg("scene-speaking", 480, 270)}</span
             >
             <span class="fam-door-ico" aria-hidden="true">${icon("play")}</span>
             <span>
@@ -571,9 +570,29 @@ export async function render(ctx, I, extras = {}) {
         <p class="fam-section-lede">
           ${I.T("Printables, practice and settings.", "Materiales para imprimir, práctica y ajustes.")}
         </p>
-        <ul class="fam-links">
-          ${more.map(([href, ic, label]) => html`<li><a href="${href}">${icon(ic)} ${label}</a></li>`)}
-        </ul>
+        <div class="fam-more-groups">
+          ${moreGroups.map(
+            (g, i) => html`<section class="fam-more-group" aria-labelledby="famMoreG${i}">
+              <h3 id="famMoreG${i}">${g.title}</h3>
+              <ul class="fam-links">
+                ${g.links.map(([href, ic, label]) => html`<li><a href="${href}">${icon(ic)} ${label}</a></li>`)}
+              </ul>
+            </section>`,
+          )}
+        </div>
+        ${fold(
+                "steps",
+                I.T(
+                  "How family practice works: three steps",
+                  "Cómo funciona la práctica en familia: tres pasos",
+                ),
+                steps,
+                {
+                  open: !(extras.moments || extras.tonight),
+                  id: "famSteps",
+                  hint: I.T("Three short steps. Start with step one.", "Tres pasos cortos. Empiecen por el paso uno."),
+                },
+              )}
         ${fold("tips", I.L("hub.tips.heading"), tips, {
           hint: I.T("Four things to say at the table.", "Cuatro frases para decir en la mesa."),
         })}

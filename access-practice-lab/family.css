@@ -2620,7 +2620,7 @@ body.printing-quickstart #labLangBanner {
   }
   body[data-lab-view="family"] .fam-more .fam-links {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-2);
   }
   body[data-lab-view="family"] .fam-more .fam-links a {
@@ -3050,4 +3050,108 @@ body.printing-quickstart #labLangBanner {
 @media print {
   .fd-switch, .fd-len, .fd-go, .fd-act-go { display: none; }
   .fd-step > *:not(summary) { display: block; }
+}
+
+/* ── family home organization pass (2026-12-12) ──
+   Talk card: the scene stays beside its turns on a wide screen instead of pushing them a screen down.
+   Door art fills its card. "More" links read as three short groups. */
+.fam-moment-left,
+.fam-moment-right {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .fam-moment-card--scene {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .fam-moment-left {
+    position: sticky;
+    inset-block-start: 5rem;
+  }
+}
+/* Place chooser: each place is a picture card, so the six rooms read at a glance. */
+.fam-moment-chip-row:has(.fam-moment-chip--scene) {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+.fam-moment-chip--scene {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.4rem 0.4rem 0.7rem;
+}
+.fam-moment-chip--scene .fam-place-thumb {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 2 / 1;
+  border-radius: 0.6rem;
+}
+.fam-moment-chip--scene .fam-place-thumb .fam-scene-svg {
+  display: block;
+}
+.fam-moment-chip--scene > span:not(.fam-place-thumb) {
+  padding-inline: 0.3rem;
+}
+.fam-moment-spot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* Door art: the card has padding, so the picture spans the padding as well as the content box. */
+.fam-door-scene {
+  inline-size: calc(100% + 2.5rem);
+  max-inline-size: none;
+}
+.fam-door-card--featured .fam-door-scene {
+  inline-size: auto;
+}
+@media (max-width: 899px) {
+  .fam-door-card--featured .fam-door-scene {
+    inline-size: calc(100% + 2.5rem);
+  }
+}
+/* Tonight: two step cards side by side on a wide screen. */
+.fam-tonight-steps {
+  display: grid;
+  gap: 0.75rem;
+  margin-inline: 0;
+}
+/* More: three short groups across, one column on a phone. */
+.fam-more-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s-5, 1.5rem);
+  margin-block: var(--s-4, 1rem) var(--s-3, 0.75rem);
+}
+.fam-more-group h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  color: var(--fam-ink-2);
+}
+.fam-more-group .fam-links {
+  margin: 0;
+}
+/* Phone: the scene is small, so a spot is a dot on the object. The name stays on the button for screen readers and
+   the chips below the picture. */
+@media (max-width: 599px) {
+  .fam-moment-hotspots .fam-spot {
+    padding: 0;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, #f2c15b 85%, #fff);
+  }
+  .fam-moment-hotspots .fam-spot .fam-spot-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

@@ -121,6 +121,7 @@ export function momentCardHTML(I, catalog, band, date = new Date()) {
       </div>
     </fieldset>
     <article class="fam-moment-card fam-moment-card--scene">
+      <div class="fam-moment-left">
       ${sceneStageHTML(I, {
         place: model.place,
         spots,
@@ -148,6 +149,8 @@ export function momentCardHTML(I, catalog, band, date = new Date()) {
             </button>`,
         )}
       </div>
+      </div>
+      <div class="fam-moment-right">
       <p class="fam-moment-klu">
         <span>${I.T("School language move", "Uso del lenguaje en la escuela")}</span> ${model.klu}
       </p>
@@ -200,6 +203,7 @@ export function momentCardHTML(I, catalog, band, date = new Date()) {
         <a class="btn" href="${BASE}/family/today?grades=${encodeURIComponent(band)}"
           >${I.T("Full 10-minute plan", "Plan completo de 10 minutos")}</a
         >
+      </div>
       </div>
     </article>
   </section>`;

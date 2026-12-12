@@ -234,7 +234,7 @@ export default {
   ["src/writing-support/support-data.js?v=4bf821",2903,"4bf821624652108beaa6eb7de5d48c88"],
   ["src/writing-support/text-marks.js?v=fa6724",2445,"fa67248de0feb77e6e3ee9020ac35462"],
   ["src/writing-support/word-art.js?v=7920b5",2756,"7920b5037acfe79e2925164336cc2555"],
-  ["family.css",74442,"85cc091707eb74a4f9d80d2134203d4d"],
+  ["family.css",77234,"487e3ab301e85e11f5dcf31b41036311"],
   ["offline.css",1276,"6638bb42f9d1a5f0c4da4bb469ca8c21"],
   ["student-chrome.css",16850,"da2d26aa2468d04863be084de9d536e3"],
   ["units.css",37567,"2a99f161d5a5a36ddc7f484757c3e974"],
