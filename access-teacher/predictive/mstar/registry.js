@@ -12,11 +12,12 @@
 //    tests, replaced with MSTAR Integrated Math Assessments", with no end date published.
 //  - MSDE, "State MCAP Scores Reach Five-Year High…", 2026-07-28: 2025-26 was the fifth and final full MCAP
 //    administration; MSTAR starts with grades 3-8 in 2026-27, first administration spring 2027.
-//  - MSDE MSTAR blueprints, September 2026 (Grade 6 Mathematics, Grade 7 Mathematics, Grades 6 & 7 ELA/L).
+//  - MSDE MSTAR blueprints, September/October 2026: Grades 3-8 Mathematics and Grades 3, 4-5, 6-7, 8 & 10 ELA/L.
+//  - MSDE MCAP High-Level Blueprints: Algebra I, Geometry, Algebra II, and ELA Grade 10 (for 2026-27).
 //
 // Nothing here predicts a score. No MSTAR cut scores, scale, or performance-level names are published, so the
 // registry marks them unknown and the lab refuses to convert a score into a level or a probability.
-export const REGISTRY_VERSION = "2026-12-12.1";
+export const REGISTRY_VERSION = "2026-12-12.2";
 
 export const SUBJECTS = Object.freeze({
   math: { label: "Mathematics", short: "Math", widaStandard: "WIDA ELD Standard 3: Language for Mathematics" },
@@ -62,6 +63,202 @@ const MCAP_LEVELS = {
     "MCAP reports four performance levels. The lab does not hold MCAP cut tables, so it reads the level and scale score you enter and never recomputes them.",
 };
 
+const MSTAR_MATH_BLUEPRINTS = {
+  3: {
+    version: "2026-09-09",
+    source: "msde-mstar-math-g3",
+    content: 56,
+    reasoning: 22,
+    modeling: 22,
+    points: 32,
+    items: "34-36",
+    minutes: 120,
+    notes: [
+      "Content 18 points (3.NOS 28-34%, 3.AT 9-13%, 3.GR 3-9%, 3.DS 3-9%), Reasoning 7 points, Modeling 7 points.",
+      "Reasoning and Modeling each contain one 3-point constructed response.",
+    ],
+  },
+  4: {
+    version: "2026-09-09",
+    source: "msde-mstar-math-g4",
+    content: 56,
+    reasoning: 22,
+    modeling: 22,
+    points: 32,
+    items: "34-36",
+    minutes: 120,
+    notes: [
+      "Content 18 points (4.NOS 28-32%, 4.AT 9-16%, 4.GR 6-10%, 4.DS 3-9%), Reasoning 7 points, Modeling 7 points.",
+      "Reasoning and Modeling each contain one 3-point constructed response.",
+    ],
+  },
+  5: {
+    version: "2026-09-09",
+    source: "msde-mstar-math-g5",
+    content: 56,
+    reasoning: 22,
+    modeling: 22,
+    points: 32,
+    items: "34-36",
+    minutes: 120,
+    notes: [
+      "Content 18 points (5.NOS 31-38%, 5.AT 9-13%, 5.GR 6-10%, 5.DS 3-9%), Reasoning 7 points, Modeling 7 points.",
+      "Reasoning and Modeling each contain one 3-point constructed response.",
+    ],
+  },
+  6: {
+    version: "2026-09-09",
+    source: "msde-mstar-math-g6",
+    content: 52,
+    reasoning: 24,
+    modeling: 24,
+    points: 34,
+    items: "29-30",
+    minutes: 120,
+    notes: [
+      "Content 18 points (6.NOS 8-15%, 6.AT 24-29%, 6.GR 3-9%, 6.DS 6-12%), Reasoning 8 points, Modeling 8 points.",
+      "Reasoning and Modeling each hold one 3-point and one 4-point constructed response (14 of 34 points).",
+    ],
+  },
+  7: {
+    version: "2026-09-09",
+    source: "msde-mstar-math-g7",
+    content: 52,
+    reasoning: 24,
+    modeling: 24,
+    points: 34,
+    items: "29-30",
+    minutes: 120,
+    notes: [
+      "Content 18 points (7.NOS 3-9%, 7.AT 23-30%, 7.GR 6-12%, 7.DS 9-12%), Reasoning 8 points, Modeling 8 points.",
+      "Reasoning and Modeling each hold one 3-point and one 4-point constructed response (14 of 34 points).",
+    ],
+  },
+  8: {
+    version: "2026-09-09",
+    source: "msde-mstar-math-g8",
+    content: 52,
+    reasoning: 24,
+    modeling: 24,
+    points: 34,
+    items: "29-30",
+    minutes: 120,
+    notes: [
+      "Content 18 points (8.NOS 3-9%, 8.AT 30-36%, 8.GR 6-9%, 8.DS 6-12%), Reasoning 8 points, Modeling 8 points.",
+      "Reasoning and Modeling each hold one 3-point and one 4-point constructed response (14 of 34 points).",
+    ],
+  },
+};
+
+const MSTAR_ELA_BLUEPRINTS = {
+  3: {
+    version: "2026-09-09",
+    source: "msde-mstar-ela-g3",
+    reading: 83,
+    writing: 17,
+    points: 41,
+    items: "35-51",
+    minutes: 210,
+    notes: ["Reading 34 points (RI, RL and RF.3 13-15%); Writing 7 points across W.1, W.2, W.3."],
+  },
+  4: {
+    version: "2026-09-09",
+    source: "msde-mstar-ela-g4-5",
+    reading: 83,
+    writing: 17,
+    points: 41,
+    items: "34-48",
+    minutes: 210,
+    notes: ["Reading 34 points (RI and RL balanced); Writing 7 points across W.1, W.2, W.3."],
+  },
+  5: {
+    version: "2026-09-09",
+    source: "msde-mstar-ela-g4-5",
+    reading: 83,
+    writing: 17,
+    points: 41,
+    items: "34-48",
+    minutes: 210,
+    notes: ["Reading 34 points (RI and RL balanced); Writing 7 points across W.1, W.2, W.3."],
+  },
+  6: {
+    version: "2026-09-09",
+    source: "msde-mstar-ela-g6-7",
+    reading: 83,
+    writing: 17,
+    points: 41,
+    items: "33-47",
+    minutes: 210,
+    notes: ["Reading 34 points (RI 22-27%, 12-17%, 4-8%; RL 17-24%, 9-15%, 2-5%); Writing 7 points across W.1, W.2, W.3."],
+  },
+  7: {
+    version: "2026-09-09",
+    source: "msde-mstar-ela-g6-7",
+    reading: 83,
+    writing: 17,
+    points: 41,
+    items: "33-47",
+    minutes: 210,
+    notes: ["Reading 34 points (RI 22-27%, 12-17%, 4-8%; RL 17-24%, 9-15%, 2-5%); Writing 7 points across W.1, W.2, W.3."],
+  },
+  8: {
+    version: "2026-10-23",
+    source: "msde-mstar-ela-8-10",
+    reading: 83,
+    writing: 17,
+    points: 41,
+    items: "34-46",
+    minutes: 210,
+    notes: ["Reading 34 points; Writing 7 points across W.1 and W.2 only (Narrative W.3 is not assessed)."],
+  },
+  10: {
+    version: "2026-10-23",
+    source: "msde-mstar-ela-8-10",
+    reading: 83,
+    writing: 17,
+    points: 41,
+    items: "34-46",
+    minutes: 210,
+    notes: ["Reading 34 points; Writing 7 points across W.1 and W.2 only (Narrative W.3 is not assessed)."],
+  },
+};
+
+const MCAP_HS_MATH_BLUEPRINTS = {
+  "algebra-1": {
+    version: "2022-09-01",
+    source: "msde-mcap-math-hs",
+    content: 50,
+    reasoning: 25,
+    modeling: 25,
+    points: 48,
+    items: "36",
+    minutes: null,
+    notes: ["24 Content 1-pt items (N 1, A 12, F 9, S 2), 6 Reasoning items (12 pts), 6 Modeling items (12 pts)."],
+  },
+  geometry: {
+    version: "2022-09-01",
+    source: "msde-mcap-math-hs",
+    content: 49,
+    reasoning: 25.5,
+    modeling: 25.5,
+    points: 47,
+    items: "35",
+    minutes: null,
+    notes: ["23 Content 1-pt items (G.CO 7, G.SRT 8, G.C 3, G.PE 3, G.GMD 1, G.MG 1), 12 Reasoning pts, 12 Modeling pts."],
+  },
+  "algebra-2": {
+    version: "2022-09-01",
+    source: "msde-mcap-math-hs",
+    content: 49,
+    reasoning: 25.5,
+    modeling: 25.5,
+    points: 47,
+    items: "35",
+    minutes: null,
+    notes: ["23 Content 1-pt items (N 3, A 8, F 11, S 1), 12 Reasoning pts, 12 Modeling pts."],
+  },
+};
+
 /**
  * One entry per assessment. `years` holds the school years the assessment is administered in:
  * { from, to } where `to: null` means "still scheduled". `pending: true` means MSDE announced the assessment
@@ -91,43 +288,9 @@ export const ASSESSMENT_REGISTRY = Object.freeze([
     short: `MSTAR Math ${g}`,
     years: { from: "2026-27", to: null },
     levels: NO_MSTAR_LEVELS,
-    // Only the grades whose blueprints were read are detailed; the others state their structure is unpublished here.
-    blueprint:
-      g === 6
-        ? {
-            version: "2026-09-09",
-            source: "msde-mstar-math-g6",
-            content: 52,
-            reasoning: 24,
-            modeling: 24,
-            points: 34,
-            items: "29-30",
-            minutes: 120,
-            notes: [
-              "Content 18 points, Reasoning 8 points, Modeling 8 points.",
-              "Reasoning and Modeling each hold one 3-point and one 4-point constructed response.",
-              "About 50-65% multiple choice/multiple select, 20-35% technology enhanced items.",
-            ],
-          }
-        : g === 7
-          ? {
-              version: "2026-09-09",
-              source: "msde-mstar-math-g7",
-              content: 52,
-              reasoning: 24,
-              modeling: 24,
-              points: 34,
-              items: "29-30",
-              minutes: 120,
-              notes: [
-                "Content 18 points, Reasoning 8 points, Modeling 8 points.",
-                "Content clusters: NOS 3-9%, AT 23-30%, GR 6-12%, DS 9-12%.",
-                "Reasoning and Modeling each hold one 3-point and one 4-point constructed response.",
-              ],
-            }
-          : null,
+    blueprint: MSTAR_MATH_BLUEPRINTS[g],
     demandGrade: g,
-    sources: ["msde-mstar-transition", g === 6 ? "msde-mstar-math-g6" : g === 7 ? "msde-mstar-math-g7" : "msde-math-assessment"],
+    sources: ["msde-mstar-transition", MSTAR_MATH_BLUEPRINTS[g].source],
   })),
 
   // ---- Grades 3-8 ELA/L --------------------------------------------------------------------------------
@@ -153,25 +316,9 @@ export const ASSESSMENT_REGISTRY = Object.freeze([
     short: `MSTAR ELA ${g}`,
     years: { from: "2026-27", to: null },
     levels: NO_MSTAR_LEVELS,
-    blueprint:
-      g === 6 || g === 7
-        ? {
-            version: "2026-09-09",
-            source: "msde-mstar-ela-g6-7",
-            reading: 83,
-            writing: 17,
-            points: 41,
-            items: "33-47",
-            minutes: 210,
-            notes: [
-              "Reading claim 34 points: Reading Informational 22-27% key ideas, 12-17% craft/structure/vocabulary, 4-8% integration; Reading Literature 17-24%, 9-15%, 2-5%.",
-              "Writing claim 7 points, text types and purposes W.1, W.2, W.3.",
-              "75-90% multiple choice single select; 210 minutes is the full test time for grades 6 and 7.",
-            ],
-          }
-        : null,
+    blueprint: MSTAR_ELA_BLUEPRINTS[g],
     demandGrade: g,
-    sources: ["msde-mstar-transition", g === 6 || g === 7 ? "msde-mstar-ela-g6-7" : "msde-ela-assessment"],
+    sources: ["msde-mstar-transition", MSTAR_ELA_BLUEPRINTS[g].source],
   })),
 
   // ---- Science (grades 5 and 8): MCAP through 2026-27, MSTAR from 2027-28 ------------------------------
@@ -214,7 +361,7 @@ export const ASSESSMENT_REGISTRY = Object.freeze([
     levels: MCAP_LEVELS,
     blueprint: null,
     demandGrade: 8,
-    sources: ["msde-state-assessments", "msde-mstar-transition"],
+    sources: ["msde-state-assessments", "msde-mstar-transition", "msde-ss-rubrics"],
   },
   {
     id: "mstar-social-8",
@@ -240,9 +387,18 @@ export const ASSESSMENT_REGISTRY = Object.freeze([
     short: "MCAP ELA 10",
     years: { from: null, to: "2026-27" },
     levels: MCAP_LEVELS,
-    blueprint: null,
+    blueprint: {
+      version: "2024-02-01",
+      source: "msde-mcap-ela-overview",
+      reading: 67,
+      writing: 33,
+      points: 66,
+      items: "4 sections",
+      minutes: null,
+      notes: ["Legacy MCAP Grade 10 ELA (2026-27): Reading 44 points, Writing 22 points across 4 sections."],
+    },
     demandGrade: 10,
-    sources: ["msde-ela-assessment", "msde-mstar-transition"],
+    sources: ["msde-ela-assessment", "msde-mstar-transition", "msde-mcap-ela-overview"],
   },
   {
     id: "mstar-ela-10",
@@ -253,7 +409,7 @@ export const ASSESSMENT_REGISTRY = Object.freeze([
     short: "MSTAR ELA 10",
     years: { from: "2027-28", to: null },
     levels: NO_MSTAR_LEVELS,
-    blueprint: null,
+    blueprint: MSTAR_ELA_BLUEPRINTS[10],
     demandGrade: 10,
     sources: ["msde-mstar-transition", "msde-mstar-ela-8-10"],
   },
@@ -297,7 +453,7 @@ export const ASSESSMENT_REGISTRY = Object.freeze([
     levels: MCAP_LEVELS,
     blueprint: null,
     demandGrade: 9,
-    sources: ["msde-state-assessments", "msde-mstar-transition"],
+    sources: ["msde-state-assessments", "msde-mstar-transition", "msde-ss-rubrics"],
   },
   {
     id: "mstar-government",
@@ -325,9 +481,9 @@ export const ASSESSMENT_REGISTRY = Object.freeze([
     years: { from: null, to: null },
     phasesOut: true,
     levels: MCAP_LEVELS,
-    blueprint: null,
+    blueprint: MCAP_HS_MATH_BLUEPRINTS[course],
     demandGrade: 9,
-    sources: ["msde-math-assessment", "msde-mstar-transition"],
+    sources: ["msde-math-assessment", "msde-mstar-transition", "msde-mcap-math-hs"],
   })),
   {
     id: "mstar-integrated-math",
@@ -451,12 +607,12 @@ export function scoringGaps(entry) {
   if (entry.family === "MSTAR")
     gaps.push({
       what: "Scale scores",
-      why: "MSTAR is a multi-stage adaptive test. MSDE has published blueprints but no score scale for the lab to read.",
+      why: "MSTAR is a multi-stage adaptive test. MSDE has published blueprints and holistic rubrics, but no score scale or lookup table for the lab to read.",
     });
   if (!entry.blueprint)
     gaps.push({
-      what: "Blueprint detail in this lab",
-      why: "MSDE publishes a blueprint per grade and subject. This lab has entered the Grade 6 and Grade 7 mathematics and Grades 6-7 ELA/L blueprints; it states the test structure for the other grades only.",
+      what: "Blueprint percentages",
+      why: "MSDE has not yet published an MSTAR blueprint PDF for this assessment (or this lab holds only the published rubrics).",
     });
   if (entry.pending)
     gaps.push({ what: "Schedule", why: "MSDE has not published a start year for this assessment." });

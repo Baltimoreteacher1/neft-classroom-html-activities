@@ -597,12 +597,102 @@ test("lab palette has no purple, violet or indigo", () => {
 
 test("page shell loads the module and its stylesheet", () => {
   const html = readFileSync(M("index.html"), "utf8");
-  assert.match(html, /<script type="module" src="\/access-teacher\/predictive\/mstar\/app\.js">/);
+  assert.match(
+    html,
+    /<script type="module" src="\/access-teacher\/predictive\/mstar\/app\.js(\?[^"]*)?">/,
+  );
   assert.match(html, /mstar\.css\?v=/);
   assert.match(html, /name="robots" content="noindex"/);
   assert.match(html, /id="msxApp"/);
   assert.match(html, /Not produced, reviewed or\s+endorsed by MSDE or WIDA/);
   assert.ok(!/answer key/i.test(html));
+});
+
+const blueprints = await import(M("blueprints.js"));
+const visuals = await import(M("visuals.js"));
+
+test("blueprint shares add to a whole test and match the registry entry exactly", () => {
+  for (const key of ["math-6", "math-7", "ela-6", "ela-7"]) {
+    const [subject, grade] = [key.split("-")[0], Number(key.split("-")[1])];
+    const form = blueprints.formFor({ subject, grade });
+    assert.equal(form.known, true, `${key} should be a read blueprint`);
+    const balance = blueprints.claimsBalance(form.claims);
+    assert.equal(balance.share, 100, `${key}: claim shares are a whole test`);
+    assert.equal(balance.whole, true);
+    assert.equal(balance.points, form.points, `${key}: points add up`);
+
+    // The registry carries the same published numbers. Two copies drift unless a test says they agree.
+    const entry = registry.byId(`mstar-${key}`);
+    assert.ok(entry, `${key}: registry entry exists`);
+    assert.equal(entry.blueprint.points, form.points);
+    assert.equal(entry.blueprint.minutes, form.minutes);
+    assert.equal(entry.blueprint.items, form.items);
+    for (const claim of form.claims)
+      assert.equal(entry.blueprint[claim.id], claim.share, `${key}: ${claim.id}`);
+  }
+});
+
+test("a grade whose blueprint was not read gets no charted percentages", () => {
+  const form = blueprints.formFor({ subject: "math", grade: 2 });
+  assert.equal(form.known, false);
+  assert.equal(form.claims.length, 0);
+  assert.equal(form.subclaims.length, 0);
+  assert.equal(form.clusters.length, 0);
+  assert.match(form.reason, /blueprint/i);
+  const science = blueprints.formFor({ subject: "science", grade: 8 });
+  assert.equal(science.known, false);
+  assert.match(science.reason, /2027-28/);
+});
+
+test("the phase-in strip agrees with the registry year by year", () => {
+  const { rows } = blueprints.timelineFor({ subject: "math", grade: 6, schoolYear: "2027-28" });
+  assert.equal(rows.length, 4);
+  const bySchoolYear = Object.fromEntries(rows.map((r) => [r.year, r]));
+  assert.equal(bySchoolYear["2025-26"].family, "MCAP");
+  assert.equal(bySchoolYear["2026-27"].family, "MSTAR");
+  assert.equal(bySchoolYear["2027-28"].family, "MSTAR");
+  assert.equal(bySchoolYear["2027-28"].current, true);
+  assert.equal(rows.filter((r) => r.current).length, 1);
+  // A grade 4 student in 2026-27 takes MSTAR; in 2025-26 they took MCAP.
+  const four = blueprints.timelineFor({ subject: "math", grade: 4, schoolYear: "2026-27" }).rows;
+  assert.equal(four.find((r) => r.year === "2025-26").family, "MCAP");
+  assert.equal(four.find((r) => r.year === "2026-27").family, "MSTAR");
+});
+
+test("grade clusters and the assessment line carry no score and no level", () => {
+  assert.equal(blueprints.widaCluster(7), "WIDA grades 6-8");
+  assert.equal(blueprints.widaCluster(10), "WIDA grades 9-12");
+  const line = blueprints.assessmentLine({
+    entry: registry.byId("mstar-math-6"),
+    schoolYear: "2026-27",
+    grade: 6,
+  });
+  assert.equal(line.family, "MSTAR");
+  assert.match(line.text, /administered from 2026-27/);
+  assert.ok(!/\d+%/.test(line.text), "no percentage in an assessment identity line");
+  const none = blueprints.assessmentLine({ entry: null, schoolYear: "2026-27", grade: 9 });
+  assert.equal(none.family, "none");
+  assert.match(none.text, /No Maryland state test/);
+});
+
+test("the visual layer exports every figure the interface imports", () => {
+  for (const name of [
+    "claimBar",
+    "claimStrip",
+    "clusterBars",
+    "demandMatrix",
+    "evidenceRing",
+    "formatChips",
+    "levelRibbon",
+    "phaseTimeline",
+    "rangeBars",
+    "statRow",
+    "statTile",
+    "bandLegend",
+  ])
+    assert.equal(typeof visuals[name], "function", `${name} is exported`);
+  assert.ok(Object.keys(visuals.VIZ).length >= 6);
+  for (const hex of Object.values(visuals.VIZ)) assert.match(hex, /^#[0-9a-f]{6}$/);
 });
 
 test("every module in the lab parses as an ES module", () => {

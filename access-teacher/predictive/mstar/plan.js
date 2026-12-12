@@ -5,39 +5,69 @@
 // its objectives, the supports, the formative check, the independent transfer attempt, the scaffold-fading
 // criterion and the review dates. Plans never contain a probability and never claim that a plan caused growth.
 //
-// Standards references are limited to what was read (see sources.js): MSTAR Grade 6 and Grade 7 mathematics and
-// Grades 6-7 ELA/L blueprint codes, and WIDA's public framework structure. For science and social studies the
-// plan names the grade-level Maryland standards by subject only, because the lab has not mapped their codes.
+// Standards references are limited to primary MSDE blueprints read in sources.js: MSTAR Grades 3-8 Mathematics,
+// MCAP Algebra I/Geometry/Algebra II, MSTAR Grades 3, 4-5, 6-7 and 8 & 10 ELA/L, and WIDA's public framework
+// structure. For science and social studies the plan names the grade-level Maryland standards by subject only,
+// because the lab has not mapped specific MCAP science/social studies standard codes.
 import { guidanceFor, levelName } from "../interpret.js";
 import { demandById, languageContentClass } from "./demands.js";
-import { resourcesFor } from "./resources.js";
 import { SUBJECTS } from "./registry.js";
+import { resourcesFor } from "./resources.js";
 
-export const PLAN_VERSION = "2026-12-12.1";
+export const PLAN_VERSION = "2026-12-12.2";
 export const CYCLE_WEEKS = Object.freeze([4, 6, 8]);
 
-/** Blueprint standard codes that were actually read, by demand. `null` means: name the subject's standards only. */
-const STANDARD_CODES = Object.freeze({
-  "math-quantitative-relationships": { math: "6.AT.A and 6.M.3 (MSTAR Grade 6 blueprint)", m7: "7.AT.A and 7.M.3 (MSTAR Grade 7 blueprint)" },
-  "math-multistep-reasoning": { math: "6.R.1 and 6.R.2 (MSTAR Grade 6 blueprint)", m7: "7.R.1 and 7.R.2 (MSTAR Grade 7 blueprint)" },
-  "math-justification": { math: "6.R.3 and 6.R.4 (MSTAR Grade 6 blueprint)", m7: "7.R.3 and 7.R.4 (MSTAR Grade 7 blueprint)" },
-  "math-representation": { math: "6.R.1 and 6.M.4 (MSTAR Grade 6 blueprint)", m7: "7.R.1 and 7.M.4 (MSTAR Grade 7 blueprint)" },
-  "math-modeling-context": { math: "6.M.1 to 6.M.6 (MSTAR Grade 6 blueprint)", m7: "7.M.1 to 7.M.6 (MSTAR Grade 7 blueprint)" },
-  "ela-inference": { ela: "RL.1 and RI.1 (MSTAR Grades 6-7 ELA blueprint)" },
-  "ela-text-structure": { ela: "RI.2, RI.4 and L.4 (MSTAR Grades 6-7 ELA blueprint)" },
-  "ela-evidence": { ela: "RI.1 and W.1 (MSTAR Grades 6-7 ELA blueprint)" },
-  "ela-argument": { ela: "W.1 (MSTAR Grades 6-7 ELA blueprint)" },
-});
-
-/** The standards a plan cites, in plain words. */
-export function standardsFor(demand, { subject, grade }) {
-  const codes = STANDARD_CODES[demand.id] || {};
+/** Grade-specific MSTAR & MCAP blueprint standard codes verified from MSDE blueprint PDFs. */
+function mathStandardFor(demandId, grade) {
   const g = Number(grade);
+  if (g >= 3 && g <= 8) {
+    const map = {
+      "math-quantitative-relationships": `${g}.AT.A and ${g}.M.3 (MSTAR Grade ${g} blueprint)`,
+      "math-multistep-reasoning": `${g}.R.1 and ${g}.R.2 (MSTAR Grade ${g} blueprint)`,
+      "math-justification": `${g}.R.3 and ${g}.R.4 (MSTAR Grade ${g} blueprint)`,
+      "math-representation": `${g}.R.1 and ${g}.M.4 (MSTAR Grade ${g} blueprint)`,
+      "math-modeling-context": `${g}.M.1 to ${g}.M.6 (MSTAR Grade ${g} blueprint)`,
+    };
+    return map[demandId] || null;
+  }
+  if (g >= 9) {
+    const hsMap = {
+      "math-quantitative-relationships": "N.Q.A, A.CED.A and F.IF.B (MCAP High-School Math blueprint)",
+      "math-multistep-reasoning": "A.REI.A, A1.R.5 and A1.R.8 (MCAP High-School Math blueprint)",
+      "math-justification": "A1.R.4, A1.R.6 and A1.R.9 / G.R.5 (MCAP High-School Math blueprint)",
+      "math-representation": "F.IF.C, A1.R.3 and A1.M.5 (MCAP High-School Math blueprint)",
+      "math-modeling-context": "A1.M.1 to A1.M.8 / G.M.1 to G.M.7 (MCAP High-School Math blueprint)",
+    };
+    return hsMap[demandId] || null;
+  }
+  return null;
+}
+
+function elaStandardFor(demandId, grade) {
+  const g = Number(grade);
+  const band = g === 3 ? "Grade 3" : g === 4 || g === 5 ? "Grades 4-5" : g === 8 || g === 10 ? "Grades 8 & 10" : "Grades 6-7";
+  const map = {
+    "ela-inference": `RL.1 and RI.1 (MSTAR ${band} ELA/L blueprint)`,
+    "ela-text-structure": `RI.2, RI.4-RI.5 and L.4-L.5 (MSTAR ${band} ELA/L blueprint)`,
+    "ela-evidence": `RI.1, RI.8 and W.1-W.2 (MSTAR ${band} ELA/L blueprint)`,
+    "ela-argument": `W.1 and RI.8 (MSTAR ${band} ELA/L blueprint)`,
+  };
+  return map[demandId] || null;
+}
+
+/** The standards a plan cites, in plain words, plus short pill codes for visual display. */
+export function standardsFor(demand, { subject, grade }) {
   const academic =
-    subject === "math" && (g === 6 || g === 7)
-      ? codes[g === 6 ? "math" : "m7"]
-      : codes[subject] || null;
+    subject === "math"
+      ? mathStandardFor(demand.id, grade)
+      : subject === "ela"
+        ? elaStandardFor(demand.id, grade)
+        : null;
+  const codes = academic
+    ? (academic.split(" (")[0] || "").split(/,| and /).map((s) => s.trim()).filter(Boolean)
+    : [];
   return {
+    codes,
     academic:
       academic ||
       `Maryland grade-level ${SUBJECTS[subject].label} standards addressed by the lesson; this lab has not mapped specific MCAP ${SUBJECTS[subject].label} codes.`,
@@ -58,7 +88,7 @@ function successCriteria(demand, level) {
   const base = [
     `In a new task, the student states the ${demand.label.toLowerCase()} in ${l < 3 ? "one sentence with a frame" : "two or more sentences without a frame"}.`,
     `The student uses at least ${l < 3 ? "two" : "three"} of these words correctly: ${demand.vocabulary.slice(0, 4).join(", ")}.`,
-    `The student's written explanation names the evidence (a number, a detail or a source) and says how it supports the idea.`,
+    "The student's written explanation names the evidence (a number, a detail or a source) and says how it supports the idea.",
   ];
   if (demand.blueprint === "reasoning" || demand.blueprint === "writing")
     base.push("The student answers a second, similar task without the support sheet, and the explanation still holds.");
@@ -74,20 +104,19 @@ const pairedTask = (demand) => ({
 });
 
 function weeklyActions(demand, weeks) {
-  const g = guidanceFor(2.5);
   const steps = [
-    `Week 1: Model the task aloud with the visual version. Students attempt the visual version and you record what they did.`,
+    "Week 1: Model the task aloud with the visual version (using the MSTAR Drawing Box routine for math or graphic organizer). Students attempt the visual version and you record what they did.",
     `Week 2: Teach the ${demand.functions[0]} language with the frame "${demand.frames[0]}". Students rehearse orally in pairs, then write one sentence.`,
-    `Week 3: Students do the written version of the same task with the support sheet. Collect both attempts and compare.`,
-    `Week 4: Remove one support and repeat a similar task. Note which students still use the frame.`,
+    "Week 3: Students do the written version of the same task with the support sheet. Collect both attempts and compare.",
+    "Week 4: Remove one support and repeat a similar task. Note which students still use the frame.",
   ];
   if (weeks >= 6) {
     steps.push("Week 5: Transfer to a different context in the same subject (new numbers, text or data) with no frame.");
-    steps.push(`Week 6: Students write the explanation unaided and give feedback to a partner using the success criteria.`);
+    steps.push("Week 6: Students write the explanation unaided and give feedback to a partner using the MSDE holistic rubric look-fors.");
   }
   if (weeks >= 8) {
-    steps.push(`Week 7: Combine this demand with one other priority demand in a longer task.`);
-    steps.push(`Week 8: Independent transfer task, scored against the success criteria, then review the plan.`);
+    steps.push("Week 7: Combine this demand with one other priority demand in a multi-part constructed response.");
+    steps.push("Week 8: Independent transfer task, scored against the success criteria, then review the plan.");
   }
   return steps;
 }
@@ -96,11 +125,10 @@ function reviewDates(startISO, weeks) {
   const start = new Date(`${startISO}T12:00:00Z`);
   const at = (w) => new Date(start.getTime() + w * 7 * 86400000).toISOString().slice(0, 10);
   const rows = [
-    { week: Math.min(2, weeks), what: "Check the paired task and adjust the support." },
+    { week: Math.min(2, weeks), what: "Check the paired visual/written task and adjust the support." },
     { week: Math.min(4, weeks), what: "Review the first unaided attempt." },
-    { week: weeks, what: "Review the transfer task and decide the next cycle." },
+    { week: weeks, what: "Review the independent transfer task and decide the next cycle." },
   ];
-  // One review per week: the final week keeps the cycle-review wording.
   const byWeek = new Map();
   for (const r of rows) byWeek.set(r.week, r);
   return [...byWeek.values()].sort((a, b) => a.week - b.week).map((r) => ({ week: r.week, date: at(r.week), what: r.what }));
@@ -125,7 +153,12 @@ export function buildPlan({
   const chosen = (readiness?.priorities || []).slice(0, includeSecond ? 2 : 1);
   const priorities = chosen.length
     ? chosen
-    : (readiness?.demands || []).slice(0, 1).map((d) => ({ demand: d.demand, low: d.low, status: d.status, basis: "No demand was above the student's profile; the plan keeps grade-level work and checks transfer." }));
+    : (readiness?.demands || []).slice(0, 1).map((d) => ({
+        demand: d.demand,
+        low: d.low,
+        status: d.status,
+        basis: "No demand was above the student's profile; the plan keeps grade-level work and checks transfer.",
+      }));
   const order = chosen.length > 1 ? "the two priorities below run together in every week" : "one priority, so the plan can go deeper";
   const supports = [];
   for (const p of priorities) for (const s of p.demand.scaffolds) if (!supports.includes(s)) supports.push(s);
@@ -164,6 +197,8 @@ export function buildPlan({
     priorities: priorities.map((p) => ({
       demandId: p.demand.id,
       label: p.demand.label,
+      blueprint: p.demand.blueprint,
+      klu: p.demand.klu,
       why: p.basis || p.demand.plain,
       className: languageContentClass(p.demand),
       goal: goalFor(p.demand),
@@ -175,16 +210,16 @@ export function buildPlan({
       language: `Students use ${p.demand.functions.join(", ")} with the words ${p.demand.vocabulary.slice(0, 5).join(", ")}.`,
     })),
     successCriteria: priorities.flatMap((p) => successCriteria(p.demand, level)),
-    weeks: w,
     weeklyActions: priorities.flatMap((p) => weeklyActions(p.demand, w)),
     strategies: [
       guidance?.sentence ? `Sentence support: ${guidance.sentence}` : "Sentence frames with a word bank.",
       "Oral rehearsal before writing, in pairs.",
-      "Visual first, then written, so the content is visible before the language is judged.",
+      "Visual first (diagram, Drawing Box sketch or table), then written, so the content is visible before English prose is judged.",
       "Because / but / so routine to connect evidence and reason.",
     ],
     studentExamples: priorities.map((p) => ({
       demandId: p.demand.id,
+      label: p.demand.label,
       frames: p.demand.frames,
       words: p.demand.vocabulary,
       task: p.demand.classroomTask,
@@ -207,7 +242,7 @@ export function buildPlan({
     fadeCriteria: priorities.map((p) => ({
       demandId: p.demand.id,
       fade: p.demand.fadeWhen,
-      keep: `Keep the visual support and the word bank for as long as the student needs them; a support that is still needed is not a failure.`,
+      keep: "Keep the visual support and the word bank for as long as the student needs them; a support that is still needed is not a failure.",
     })),
     monitoring: {
       measure: priorities.map((p) => `${p.demand.label}: ${p.demand.diagnostic.written.lookFors.slice(0, 2).join("; ")}`),
@@ -241,7 +276,7 @@ export function buildGroupPlan({ group, students, weeks = 6, startDate = new Dat
   const members = group.members.map((m) => m.student || m);
   const lead = group.members[0]?.readiness || null;
   const demand = demandById(group.demandId) || null;
-  const memberIds = new Set(members.map((m) => m.id));
+  const memberIds = new Set(members.map((m) => m.id || m.studentId).filter(Boolean));
   const shared = {
     ...(lead || {}),
     priorities: demand ? [{ demand, low: group.low, status: "may-limit", basis: group.rationale }] : [],
@@ -270,11 +305,15 @@ export function buildClassPlan({ students, bundles, weeks = 6, startDate = new D
   }
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2);
   const demandRows = top.map(([id, n]) => ({ demand: demandById(id), n })).filter((r) => r.demand);
-  const base = demandRows[0]?.demand;
   const readiness = {
     subject,
     grade: bundles[students[0]?.id]?.grade ?? 7,
-    priorities: demandRows.map((r) => ({ demand: r.demand, low: 0, status: "may-limit", basis: `${r.n} of ${students.length} students show this demand above their WIDA profile.` })),
+    priorities: demandRows.map((r) => ({
+      demand: r.demand,
+      low: 0,
+      status: "may-limit",
+      basis: `${r.n} of ${students.length} students show this demand above their WIDA profile.`,
+    })),
     strengths: [],
     wida: { hasData: false, levels: {} },
     completeness: { label: "Class" },
@@ -297,9 +336,9 @@ export function buildClassPlan({ students, bundles, weeks = 6, startDate = new D
  * Cross-content coordination: one shared language priority, four subject-specific tasks, and two short actions
  * for the ESOL teacher and the content teachers. This replaces four separate plans with one brief.
  */
-export function crossContentBrief({ subjectPriorities, weeks = 6 }) {
-  const por = subjectPriorities || {};
-  const available = Object.keys(por).filter((s) => por[s]?.length);
+export function crossContentBrief({ subjectPriorities, weeks = 6, ...rest }) {
+  const por = subjectPriorities || rest || {};
+  const available = ["math", "ela", "science", "social"].filter((s) => Array.isArray(por[s]) && por[s].length);
   const counts = new Map();
   for (const s of available)
     for (const p of por[s]) {
@@ -307,8 +346,10 @@ export function crossContentBrief({ subjectPriorities, weeks = 6 }) {
       const klu = p.demand?.klu?.[0] || "";
       const key = klu || id;
       if (!counts.has(key)) counts.set(key, { key, klu, subjects: [], tasks: [] });
-      counts.get(key).subjects.push(s);
-      counts.get(key).tasks.push({ subject: s, task: p.demand?.classroomTask });
+      if (!counts.get(key).subjects.includes(s)) {
+        counts.get(key).subjects.push(s);
+        counts.get(key).tasks.push({ subject: s, demandLabel: p.demand?.label || p.label, task: p.demand?.classroomTask });
+      }
     }
   const best = [...counts.values()].sort((a, b) => b.subjects.length - a.subjects.length)[0] || null;
   return {
@@ -325,6 +366,7 @@ export function crossContentBrief({ subjectPriorities, weeks = 6 }) {
       ? best.subjects.map((s) => ({
           subject: s,
           label: SUBJECTS[s].label,
+          demandLabel: best.tasks.find((t) => t.subject === s)?.demandLabel,
           task: best.tasks.find((t) => t.subject === s)?.task,
           note: `Keep the ${SUBJECTS[s].label.toLowerCase()} content at grade level; change only how much language the task asks for.`,
         }))
