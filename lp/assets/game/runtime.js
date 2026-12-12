@@ -1,7 +1,12 @@
 /* The Language Page game runtime. One classic script, no imports, no network: the Game Maker preview, the
    share-link player and every downloaded .html game run this same code (the export inlines it).
    window.LPGame.mount(element, game) where game = { v, title, template, theme, items: [[...cells]], opts, icons }.
-   Every interaction is a button (tap, click, Enter or Space); nothing depends on dragging. */
+   Every interaction is a button (tap, click, Enter or Space); nothing depends on dragging.
+
+   Teaching rules this file follows (see docs/language-page/language-missions.md, "Instructional quality
+   conventions"): a first try is kept apart from tries after feedback, a repeated click is not a new try, a wrong
+   choice gets feedback written for that choice, a hint is not the answer, and finishing is not mastery — so the
+   finish panel shows what to look at again. */
 (function () {
   "use strict";
   var TEMPLATES = {};
@@ -47,13 +52,13 @@
       .replace(/[.!?,;:"'’]/g, "")
       .replace(/\s+/g, " ");
   }
-  function speak(text) {
+  function speak(text, rate) {
     try {
       if (!("speechSynthesis" in window)) return;
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = "en-US";
-      u.rate = 0.9;
+      u.rate = rate || 0.9;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -74,15 +79,26 @@
     svg.innerHTML = body;
     return svg;
   }
+  function plural(n, one, many) {
+    return n + " " + (n === 1 ? one : many);
+  }
 
   function mount(root, game) {
     game.opts = game.opts || {};
+    game.items = game.items || [];
     root.innerHTML = "";
     var shell = el("div", { class: "lpg", "data-theme": game.theme || "harbor" });
     var live = el("p", { class: "lpg-live", "aria-live": "polite" });
     var statusEl = el("p", { class: "lpg-status" });
     var meterFill = el("i");
-    var meter = el("div", { class: "lpg-meter", "aria-hidden": "true" }, [meterFill]);
+    var meter = el("div", {
+      class: "lpg-meter",
+      role: "progressbar",
+      "aria-label": "Game progress",
+      "aria-valuemin": "0",
+      "aria-valuemax": "100",
+      "aria-valuenow": "0",
+    }, [meterFill]);
     var head = el("div", { class: "lpg-head" }, [
       el("div", { class: "lpg-id" }, [el("h2", { class: "lpg-title", text: game.title || "Game" }), statusEl]),
       meter,
@@ -93,6 +109,7 @@
     var api = {
       game: game,
       stage: stage,
+      hints: 0,
       say: function (msg) {
         live.textContent = "";
         setTimeout(function () {
@@ -106,6 +123,7 @@
       meter: function (pct) {
         var p = Math.max(0, Math.min(100, Math.round(pct || 0)));
         meterFill.style.setProperty("inline-size", p + "%");
+        meter.setAttribute("aria-valuenow", String(p));
       },
       /** One call for both: a running game reports done/total once and keeps the two in step. */
       progress: function (done, total, note) {
@@ -127,15 +145,76 @@
         }
         return wrap;
       },
-      /** The finish panel every template shares: a badge, the result, and one way back in. */
-      celebrate: function (message, againLabel, againFn) {
-        var panel = el("div", { class: "lpg-done" }, [
-          api.confetti(),
-          el("span", { class: "lpg-badge", "aria-hidden": "true", text: "★" }),
-          el("p", { class: "lpg-big", text: message }),
-          againFn ? api.again(againLabel || "Play again", againFn) : null,
-        ]);
-        api.say(message);
+      /**
+       * A hint a student asks for: one button, then one useful next step. A hint never answers the whole item,
+       * and every template counts the hints it gave so the finish panel can report them.
+       */
+      coach: function (label, hintFn) {
+        var text = el("p", { class: "lpg-coach-text", hidden: true });
+        var btn = el("button", {
+          type: "button",
+          class: "lpg-btn lpg-ghost lpg-small lpg-hint-btn",
+          "aria-expanded": "false",
+          text: label || "Need a hint?",
+          on: {
+            click: function () {
+              var msg = typeof hintFn === "function" ? hintFn() : hintFn;
+              if (!msg) return;
+              api.hints++;
+              if (text.textContent === msg) {
+                api.say(msg);
+                return;
+              }
+              text.textContent = msg;
+              text.hidden = false;
+              btn.setAttribute("aria-expanded", "true");
+              api.say(msg);
+            },
+          },
+        });
+        return el("div", { class: "lpg-coach" }, [btn, text]);
+      },
+      /**
+       * The finish panel every template shares: a badge, the result, the hints used, a "look again" list of the
+       * items that needed help, and one way back in. Finishing is not mastery, so the list is always shown.
+       */
+      finish: function (o) {
+        o = o || {};
+        var panel = el("section", { class: "lpg-done", tabindex: "-1" });
+        // append() turns null into the text "null": the confetti is absent under reduced motion.
+        [api.confetti(), el("span", { class: "lpg-badge", "aria-hidden": "true", text: "★" }), el("h3", { class: "lpg-big", text: o.title || "Well done." })].forEach(
+          function (node) {
+            if (node) panel.append(node);
+          },
+        );
+        if (o.stats) panel.append(el("p", { class: "lpg-stat", text: o.stats }));
+        if (o.missed && o.missed.length) {
+          var list = el("ul", { class: "lpg-review" });
+          o.missed.slice(0, 10).forEach(function (m) {
+            list.append(
+              el("li", {}, [
+                el("span", { class: "lpg-review-q", text: m.q }),
+                el("span", { class: "lpg-review-a", text: m.a }),
+              ]),
+            );
+          });
+          panel.append(
+            el("h4", { class: "lpg-sub", text: o.reviewTitle || "Look again" }),
+            el("p", {
+              class: "lpg-small-note",
+              text: o.reviewNote || "These needed help. Say each one out loud, then play again.",
+            }),
+            list,
+          );
+        }
+        if (o.again) panel.append(api.again(o.againLabel || "Play again", o.again));
+        api.say(o.say || o.title || "Well done.");
+        // The stage is cleared before this panel is added, so a keyboard user would lose focus to <body>.
+        setTimeout(function () {
+          try {
+            panel.focus({ preventScroll: true });
+          } catch (e) {}
+        }, 0);
         return panel;
       },
       speakBtn: function (text) {
@@ -166,6 +245,7 @@
       shuffle: shuffle,
       differentOrder: differentOrder,
       norm: norm,
+      plural: plural,
       RM: RM,
     };
     var items = (game.items || []).filter(function (r) {
@@ -181,9 +261,11 @@
 
   /* ---------- Matching / Memory ---------- */
   TEMPLATES.match = function (g, items) {
-    var pairs = items.filter(function (r) {
-      return r[1];
-    }).slice(0, 8);
+    var pairs = items
+      .filter(function (r) {
+        return r[1];
+      })
+      .slice(0, 8);
     if (pairs.length < 2) {
       g.stage.append(g.el("p", { class: "lpg-empty", text: "Matching needs at least two lines like: word, meaning." }));
       return;
@@ -191,9 +273,13 @@
     var mode = "memory";
     var toggle = g.el("div", { class: "lpg-seg", role: "group", "aria-label": "Game mode" });
     function start() {
+      g.hints = 0;
       g.stage.innerHTML = "";
       toggle.innerHTML = "";
-      [["memory", "Memory (cards face down)"], ["match", "Match (cards face up)"]].forEach(function (m) {
+      [
+        ["memory", "Memory (cards face down)"],
+        ["match", "Match (cards face up)"],
+      ].forEach(function (m) {
         toggle.append(
           g.el("button", {
             type: "button",
@@ -209,7 +295,6 @@
           }),
         );
       });
-      g.stage.append(toggle);
       var cards = [];
       pairs.forEach(function (p, i) {
         cards.push({ pair: i, side: 0, text: p[0], gloss: p[2] }, { pair: i, side: 1, text: p[1] });
@@ -220,15 +305,26 @@
       var moves = 0;
       var found = 0;
       var busy = false;
+      var flagged = {};
+      var matched = {};
       function label(c, shown) {
         return shown ? (c.side ? "Meaning: " : "Word: ") + c.text : "Card, face down";
       }
+      var coach = g.coach("Need a hint?", function () {
+        var left = [];
+        pairs.forEach(function (p, i) {
+          if (!matched[i]) left.push(i);
+        });
+        if (!left.length) return "Every pair is matched. Well done.";
+        var p = pairs[left[0]];
+        return "Find the card that says “" + p[0] + "”. Its partner means “" + p[1] + "”.";
+      });
       cards.forEach(function (c, i) {
-        var face = g.el(
-          "span",
-          { class: "lpg-face" },
-          [g.icon(c.text), g.el("span", { text: c.text }), c.side ? null : g.gloss(c.gloss)],
-        );
+        var face = g.el("span", { class: "lpg-face" }, [
+          g.icon(c.text),
+          g.el("span", { text: c.text }),
+          c.side ? null : g.gloss(c.gloss),
+        ]);
         var flip = g.el("span", { class: "lpg-flip" }, [
           g.el("span", { class: "lpg-back" }),
           g.el("span", { class: "lpg-face-wrap" }, [face]),
@@ -250,7 +346,7 @@
           b.classList.add("is-up", "is-open");
           b.setAttribute("aria-label", label(c, true));
           open.push(c);
-          if (g.game.opts.tts && mode === "memory") speakSoft(c.text);
+          if (g.game.opts.tts && mode === "memory") speak(c.text, 0.85);
           if (open.length < 2) {
             g.say(label(c, true) + ". Choose its partner.");
             return;
@@ -267,47 +363,59 @@
               x.btn.setAttribute("aria-disabled", "true");
             });
             found++;
+            matched[a.pair] = true;
             open = [];
             g.say("A match: " + pairs[a.pair][0] + " means " + pairs[a.pair][1] + ".");
             status();
             if (found === pairs.length) finish();
           } else {
             busy = true;
+            flagged[a.pair] = true;
+            flagged[bb.pair] = true;
             g.say("Not a match. Try again.");
-            setTimeout(function () {
-              open.forEach(function (x) {
-                x.btn.classList.remove("is-open");
-                if (mode === "memory") {
-                  x.btn.classList.remove("is-up");
-                  x.btn.setAttribute("aria-label", label(x, false));
-                }
-              });
-              open = [];
-              busy = false;
-            }, g.RM ? 600 : 1200);
+            setTimeout(
+              function () {
+                open.forEach(function (x) {
+                  x.btn.classList.remove("is-open");
+                  if (mode === "memory") {
+                    x.btn.classList.remove("is-up");
+                    x.btn.setAttribute("aria-label", label(x, false));
+                  }
+                });
+                open = [];
+                busy = false;
+              },
+              g.RM ? 600 : 1200,
+            );
             status();
           }
         });
         grid.append(b);
       });
       function status() {
-        g.progress(found, pairs.length, found + " of " + pairs.length + " matched · " + moves + " tries");
+        g.progress(found, pairs.length, found + " of " + pairs.length + " matched · " + g.plural(moves, "try", "tries"));
       }
       function finish() {
-        var movesLine = "All matched in " + moves + (moves === 1 ? " try." : " tries.");
-        g.stage.append(g.celebrate(movesLine, "Play again", start));
-        g.status(movesLine);
+        var missed = [];
+        Object.keys(flagged).forEach(function (k) {
+          var p = pairs[+k];
+          if (p) missed.push({ q: p[0], a: p[1] });
+        });
+        var stat =
+          g.plural(moves, "try", "tries") + (g.hints ? " · " + g.plural(g.hints, "hint", "hints") : "");
+        g.stage.append(
+          g.finish({
+            title: "All " + pairs.length + " pairs matched.",
+            stats: stat,
+            missed: missed,
+            again: start,
+            againLabel: "Play again",
+          }),
+        );
+        g.status("Done · " + stat);
       }
-      g.stage.append(grid);
+      g.stage.append(coach, grid);
       status();
-    }
-    function speakSoft(text) {
-      try {
-        var u = new SpeechSynthesisUtterance(text);
-        u.rate = 0.9;
-        speechSynthesis.cancel();
-        speechSynthesis.speak(u);
-      } catch (e) {}
     }
     start();
   };
@@ -333,11 +441,17 @@
       { name: "Team B", score: 0 },
     ];
     var used = {};
+    var scored = {};
     function board() {
       g.stage.innerHTML = "";
       var scores = g.el("div", { class: "lpg-teams" });
       teams.forEach(function (t, i) {
-        var input = g.el("input", { type: "text", value: t.name, "aria-label": "Team " + (i + 1) + " name", class: "lpg-team-name" });
+        var input = g.el("input", {
+          type: "text",
+          value: t.name,
+          "aria-label": "Team " + (i + 1) + " name",
+          class: "lpg-team-name",
+        });
         input.addEventListener("input", function () {
           t.name = input.value || "Team " + (i + 1);
         });
@@ -414,7 +528,7 @@
         );
       }, 0);
       var done = totalQ - left;
-      g.progress(done, totalQ, left ? left + " questions left" : "Board complete");
+      g.progress(done, totalQ, left ? g.plural(left, "question", "questions") + " left" : "Board complete");
       if (!left) {
         var best = teams.slice().sort(function (a, b) {
           return b.score - a.score;
@@ -423,16 +537,40 @@
           best[0].score === (best[1] || {}).score
             ? "A tie! Great teamwork."
             : best[0].name + " wins with " + best[0].score + "!";
+        var missed = [];
+        Object.keys(used).forEach(function (id) {
+          if (scored[id]) return;
+          var row = +id.split("|")[1];
+          var c = id.slice(0, id.lastIndexOf("|"));
+          var q = byCat[c] && byCat[c][row];
+          if (q) missed.push({ q: q[0], a: q[1] || "" });
+        });
         g.stage.append(
-          g.celebrate(line, "New game", function () {
-            used = {};
-            teams.forEach(function (t) {
-              t.score = 0;
-            });
-            board();
+          g.finish({
+            title: line,
+            stats: teamLine(teams),
+            missed: missed,
+            reviewTitle: "Questions nobody scored",
+            reviewNote: "Ask each one again. Every team answers in a full sentence, with a reason.",
+            again: function () {
+              used = {};
+              scored = {};
+              teams.forEach(function (t) {
+                t.score = 0;
+              });
+              board();
+            },
+            againLabel: "New game",
           }),
         );
       }
+    }
+    function teamLine(list) {
+      return list
+        .map(function (t) {
+          return t.name + ": " + t.score;
+        })
+        .join(" · ");
     }
     function ask(q, pts, id) {
       g.stage.innerHTML = "";
@@ -448,6 +586,7 @@
               click: function () {
                 t.score += pts;
                 used[id] = true;
+                scored[id] = true;
                 board();
               },
             },
@@ -467,6 +606,7 @@
           },
         }),
       );
+      var frame = g.el("p", { class: "lpg-frame", hidden: true, text: "Say it in a sentence: “The answer is ___ because ___.”" });
       var reveal = g.el("button", {
         type: "button",
         class: "lpg-btn",
@@ -475,9 +615,10 @@
           click: function () {
             answer.hidden = false;
             award.hidden = false;
+            frame.hidden = false;
             reveal.hidden = true;
             award.querySelector("button").focus();
-            g.say("Answer: " + (q[1] || ""));
+            g.say("Answer: " + (q[1] || "") + ". Say it in a sentence.");
           },
         },
       });
@@ -485,7 +626,12 @@
         g.el("p", { class: "lpg-pts", text: pts + " points" }),
         g.el("p", { class: "lpg-big", text: q[0] }),
         g.speakBtn(q[0]),
+        g.coach(
+          "Need a hint?",
+          "Say your answer in a full sentence: “I think the answer is ___ because ___.” Then ask: “Does anyone see it a different way?”",
+        ),
         answer,
+        frame,
         g.el("div", { class: "lpg-row" }, [
           reveal,
           g.el("button", { type: "button", class: "lpg-btn lpg-ghost", text: "Back to the board", on: { click: board } }),
@@ -510,19 +656,24 @@
       });
     var i = 0;
     var score = 0;
+    var missed = [];
     function show() {
       g.stage.innerHTML = "";
       if (i >= sentences.length) {
         g.stage.append(
-          g.celebrate(
-            "You built " + score + " of " + sentences.length + " sentences on the first try.",
-            "Play again",
-            function () {
+          g.finish({
+            title: score + " of " + sentences.length + " sentences on the first try.",
+            stats: g.hints ? g.plural(g.hints, "hint", "hints") + " used" : "No hints used",
+            missed: missed,
+            again: function () {
               i = 0;
               score = 0;
+              missed = [];
+              g.hints = 0;
               show();
             },
-          ),
+            againLabel: "Play again",
+          }),
         );
         g.status("Done");
         return;
@@ -535,9 +686,24 @@
       );
       var line = [];
       var tries = 0;
+      var solved = false;
       var lineEl = g.el("div", { class: "lpg-line", "aria-label": "Your sentence" });
       var bankEl = g.el("div", { class: "lpg-bank", "aria-label": "Word bank" });
       var fb = g.el("p", { class: "lpg-fb", "aria-live": "polite" });
+      var coach = g.coach("Need a hint?", function () {
+        if (line.length < target.length) {
+          return (
+            "The next word is “" +
+            target[line.length] +
+            "”. It is word " +
+            (line.length + 1) +
+            " of " +
+            target.length +
+            "."
+          );
+        }
+        return "Your line is full. Take one word out, then start with “" + target[0] + "”.";
+      });
       function draw() {
         lineEl.innerHTML = "";
         bankEl.innerHTML = "";
@@ -585,27 +751,45 @@
         text: "Check",
         on: {
           click: function () {
+            if (solved) return;
+            if (!line.length) {
+              fb.textContent = "Choose a word from the bank first.";
+              return;
+            }
             tries++;
-            var built = line
-              .map(function (t) {
-                return t.w;
-              })
-              .join(" ");
+            var words = line.map(function (t) {
+              return t.w;
+            });
+            var built = words.join(" ");
             if (built === target.join(" ")) {
+              solved = true;
               if (tries === 1) score++;
               fb.textContent = "Yes! " + built;
               g.say("Correct. " + built);
               i++;
               setTimeout(show, g.RM ? 300 : 900);
             } else if (line.length < target.length) {
-              fb.textContent = "Use every word. " + bank.length + " left.";
+              fb.textContent = "Use every word. " + g.plural(bank.length, "word", "words") + " left.";
             } else {
-              fb.textContent = "Not yet. The sentence starts with “" + target[0] + "”.";
+              if (!missed.some(function (m) { return m.a === sentences[i]; }))
+                missed.push({ q: "Sentence " + (i + 1), a: sentences[i] });
+              var n = 0;
+              while (n < target.length && words[n] === target[n]) n++;
+              fb.textContent =
+                n > 0
+                  ? "Good start. The first " +
+                    g.plural(n, "word is", "words are") +
+                    " right. Check the word after “" +
+                    target[n - 1] +
+                    "”."
+                  : "Not yet. The sentence starts with “" + target[0] + "”.";
             }
+            g.say(fb.textContent);
           },
         },
       });
       g.stage.append(
+        coach,
         lineEl,
         bankEl,
         g.el("div", { class: "lpg-row" }, [
@@ -649,6 +833,7 @@
       })
       .slice(0, 16);
     function start() {
+      g.hints = 0;
       g.stage.innerHTML = "";
       var words = g.shuffle(
         rows.map(function (r, k) {
@@ -656,9 +841,17 @@
         }),
       );
       var picked = null;
+      var wrongSet = {};
       var bank = g.el("div", { class: "lpg-bank", "aria-label": "Words to sort" });
       var bins = g.el("div", { class: "lpg-bins" });
       var fb = g.el("p", { class: "lpg-fb", "aria-live": "polite" });
+      var coach = g.coach("Need a hint?", function () {
+        var next = words.filter(function (w) {
+          return w.at !== w.g;
+        })[0];
+        if (!next) return "Every word is in its group. Check your sort.";
+        return "“" + next.w + "” belongs in “" + next.g + "”. Find it, then choose that group.";
+      });
       function draw() {
         bank.innerHTML = "";
         bins.innerHTML = "";
@@ -738,29 +931,57 @@
         text: "Check my sort",
         on: {
           click: function () {
-            var wrong = 0;
-            words.forEach(function (w) {
-              if (w.at != null && w.at !== w.g) {
-                w.wrong = true;
-                wrong++;
-              }
+            var wrong = words.filter(function (w) {
+              return w.at != null && w.at !== w.g;
+            });
+            wrong.forEach(function (w) {
+              w.wrong = true;
+              wrongSet[w.k] = true;
             });
             var left = words.filter(function (w) {
               return w.at == null;
             }).length;
-            if (!wrong && !left) {
+            if (!wrong.length && !left) {
+              var missed = Object.keys(wrongSet)
+                .map(function (k) {
+                  var w = words.filter(function (x) {
+                    return x.k === +k;
+                  })[0];
+                  return w ? { q: w.w, a: w.g } : null;
+                })
+                .filter(Boolean);
               fb.textContent = "Every word is in the right group!";
-              g.stage.append(g.celebrate("Every word is in the right group!", "Play again", start));
-            } else
-              fb.textContent =
-                (wrong ? wrong + " word" + (wrong > 1 ? "s are" : " is") + " in the wrong group (marked). " : "") +
-                (left ? left + " still to sort." : "");
+              g.stage.append(
+                g.finish({
+                  title: "Every word is in the right group!",
+                  stats: g.hints ? g.plural(g.hints, "hint", "hints") + " used" : "No hints used",
+                  missed: missed,
+                  again: start,
+                  againLabel: "Play again",
+                }),
+              );
+            } else {
+              var parts = [];
+              if (wrong.length) {
+                parts.push(
+                  wrong
+                    .slice(0, 3)
+                    .map(function (w) {
+                      return "“" + w.w + "” belongs in “" + w.g + "”";
+                    })
+                    .join("; ") + ".",
+                );
+                parts.push("Take the marked " + (wrong.length === 1 ? "word" : "words") + " out and try again.");
+              }
+              if (left) parts.push(g.plural(left, "word", "words") + " still to sort.");
+              fb.textContent = parts.join(" ");
+            }
             g.say(fb.textContent);
             draw();
           },
         },
       });
-      g.stage.append(bank, bins, g.el("div", { class: "lpg-row" }, [check]), fb);
+      g.stage.append(coach, bank, bins, g.el("div", { class: "lpg-row" }, [check]), fb);
       draw();
     }
     if (groups.length < 2) {
@@ -794,14 +1015,23 @@
       });
     var i = 0;
     var score = 0;
+    var missed = [];
     function show() {
       g.stage.innerHTML = "";
       if (i >= qs.length) {
         g.stage.append(
-          g.celebrate(score + " of " + qs.length + " on the first try.", "Play again", function () {
-            i = 0;
-            score = 0;
-            show();
+          g.finish({
+            title: score + " of " + qs.length + " on the first try.",
+            stats: g.hints ? g.plural(g.hints, "hint", "hints") + " used" : "No hints used",
+            missed: missed,
+            again: function () {
+              i = 0;
+              score = 0;
+              missed = [];
+              g.hints = 0;
+              show();
+            },
+            againLabel: "Play again",
           }),
         );
         g.status("Done");
@@ -810,23 +1040,45 @@
       var q = qs[i];
       var parts = q.text.split(/\[[^\]]+\]/);
       var tries = 0;
+      var solved = false;
       var fb = g.el("p", { class: "lpg-fb", "aria-live": "polite" });
       var sentence = g.el("p", { class: "lpg-big lpg-sentence" }, [
         parts[0],
         g.el("span", { class: "lpg-blank", text: "_____" }),
         parts.slice(1).join(""),
       ]);
+      var coach = g.coach("Need a hint?", function () {
+        var letters = q.answer.replace(/\s+/g, "").length;
+        return (
+          "The missing word starts with “" +
+          q.answer.charAt(0) +
+          "” and has " +
+          g.plural(letters, "letter", "letters") +
+          ". Read the words on both sides of the blank."
+        );
+      });
       function check(value) {
+        if (solved) return;
+        var word = String(value == null ? "" : value).trim();
+        if (!word) {
+          fb.textContent = "Choose or type a word first.";
+          return;
+        }
         tries++;
-        if (g.norm(value) === g.norm(q.answer)) {
+        if (g.norm(word) === g.norm(q.answer)) {
+          solved = true;
           if (tries === 1) score++;
           sentence.querySelector(".lpg-blank").textContent = q.answer;
+          sentence.querySelector(".lpg-blank").classList.add("is-filled");
           fb.textContent = "Yes! " + q.text.replace(/\[|\]/g, "");
           g.say(fb.textContent);
           i++;
           setTimeout(show, g.RM ? 300 : 1000);
         } else {
-          fb.textContent = "Not quite. Read the whole sentence again and try another word.";
+          if (!missed.some(function (m) { return m.a === q.answer; }))
+            missed.push({ q: q.text.replace(/\[[^\]]+\]/g, "_____").replace(/\[|\]/g, ""), a: q.answer });
+          fb.textContent =
+            "“" + word + "” does not fit this sentence. Read the words before and after the blank, then try another word.";
           g.say(fb.textContent);
         }
       }
@@ -863,11 +1115,10 @@
           [input, g.el("button", { type: "submit", class: "lpg-btn", text: "Check" })],
         );
       }
-      // append() turns a null argument into the text "null"; only add the button when speech is available.
       g.stage.append(sentence);
       var hear = g.speakBtn(q.text.replace(/\[[^\]]+\]/, "blank"));
       if (hear) g.stage.append(hear);
-      g.stage.append(answerUi, fb);
+      g.stage.append(coach, answerUi, fb);
       g.progress(i, qs.length, "Sentence " + (i + 1) + " of " + qs.length + " · Score " + score);
     }
     show();
@@ -883,32 +1134,51 @@
       return;
     }
     var timerOn = !!g.game.opts.timer;
-    var order, i, score, left, tick;
+    var order, i, score, left, tick, missed;
     function start() {
+      g.hints = 0;
       order = g.shuffle(qs);
       i = 0;
       score = 0;
       left = 60;
+      missed = [];
       clearInterval(tick);
       if (timerOn)
         tick = setInterval(function () {
           left--;
           if (left <= 0) {
             clearInterval(tick);
-            end();
+            end(true);
           } else g.progress(60 - left, 60, "Score " + score + " · " + left + "s");
         }, 1000);
       show();
     }
-    function end() {
+    function end(byTimer) {
       clearInterval(tick);
       g.stage.innerHTML = "";
-      var line = "Score: " + score + " of " + Math.min(i, order.length);
-      g.stage.append(g.celebrate(line, "Play again", start));
+      var answered = Math.min(i, order.length);
+      if (byTimer)
+        order.slice(answered).forEach(function (q) {
+          if (!missed.some(function (m) { return m.a === q[1]; })) missed.push({ q: q[0], a: q[1] });
+        });
+      var line = "Score: " + score + " of " + answered;
+      g.stage.append(
+        g.finish({
+          title: line,
+          stats:
+            (byTimer ? "Time is up. " : "") +
+            (g.hints ? g.plural(g.hints, "hint", "hints") + " used" : "No hints used"),
+          missed: missed,
+          reviewTitle: "Say these again",
+          reviewNote: "Say each answer in a full sentence before you play again.",
+          again: start,
+          againLabel: "Play again",
+        }),
+      );
       g.status("Done");
     }
     function show() {
-      if (i >= order.length) return end();
+      if (i >= order.length) return end(false);
       g.stage.innerHTML = "";
       var q = order[i];
       var others = g
@@ -929,26 +1199,49 @@
       var fb = g.el("p", { class: "lpg-fb", "aria-live": "polite" });
       var list = g.el("div", { class: "lpg-choices" });
       var tries = 0;
+      var solved = false;
       var letters = "ABCDEFGH";
+      var buttons = [];
+      var coach = g.coach("Need a hint?", function () {
+        var open = buttons.filter(function (b) {
+          return !b.disabled && b.dataset.right !== "1";
+        });
+        if (!open.length) return "One choice is left. Choose it.";
+        var pick = open[Math.floor(Math.random() * open.length)];
+        pick.disabled = true;
+        pick.classList.add("is-out");
+        pick.setAttribute("aria-label", "Eliminated choice");
+        return "One wrong choice is gone. Read the others again and choose.";
+      });
       choices.forEach(function (c, k) {
         var b = g.el(
           "button",
           {
             type: "button",
             class: "lpg-choice",
+            "data-right": c === q[1] ? "1" : "0",
             on: {
               click: function () {
+                if (solved || b.disabled) return;
                 tries++;
                 if (c === q[1]) {
+                  solved = true;
                   if (tries === 1) score++;
                   b.classList.add("is-right");
-                  fb.textContent = "Yes!";
+                  b.disabled = true;
+                  fb.textContent = "Yes! " + c;
                   i++;
                   setTimeout(show, g.RM ? 250 : 700);
                 } else {
                   b.classList.add("is-wrong");
                   b.disabled = true;
-                  fb.textContent = "Not that one. Try again.";
+                  if (!missed.some(function (m) { return m.a === q[1]; })) missed.push({ q: q[0], a: q[1] });
+                  var owner = qs.filter(function (r) {
+                    return g.norm(r[1]) === g.norm(c) && g.norm(r[0]) !== g.norm(q[0]);
+                  })[0];
+                  fb.textContent = owner
+                    ? "Not that one. “" + c + "” is the answer for “" + owner[0] + "”."
+                    : "Not that one. Read the question again, then choose another.";
                 }
                 g.say(fb.textContent);
                 g.status("Score " + score + (timerOn ? " · " + left + "s" : ""));
@@ -957,12 +1250,57 @@
           },
           [g.el("span", { class: "lpg-key", "aria-hidden": "true", text: letters.charAt(k) }), g.el("span", { text: c })],
         );
+        buttons.push(b);
         list.append(b);
+      });
+      list.addEventListener("keydown", function (e) {
+        var m = /^([1-8])$/.exec(e.key || "");
+        var idx = m ? +m[1] - 1 : letters.toLowerCase().indexOf(String(e.key || "").toLowerCase());
+        if (idx >= 0 && idx < buttons.length) {
+          if (String(e.key || "").length === 1) {
+            e.preventDefault();
+            if (!buttons[idx].disabled) buttons[idx].click();
+          }
+        }
+      });
+      var next = g.el("button", {
+        type: "button",
+        class: "lpg-btn",
+        text: "Next question",
+        hidden: true,
+        on: {
+          click: function () {
+            i++;
+            show();
+          },
+        },
+      });
+      // A revealed answer stays on screen until the student says it and presses Next. 1.4 s was too short to
+      // read a sentence in a second language.
+      var skip = g.el("button", {
+        type: "button",
+        class: "lpg-btn lpg-ghost lpg-small",
+        text: "Show the answer",
+        on: {
+          click: function () {
+            if (solved) return;
+            solved = true;
+            if (!missed.some(function (m) { return m.a === q[1]; })) missed.push({ q: q[0], a: q[1] });
+            fb.textContent = "The answer is “" + q[1] + "”. Say it in a sentence, then press Next question.";
+            g.say(fb.textContent);
+            buttons.forEach(function (b) {
+              b.disabled = true;
+            });
+            skip.hidden = true;
+            next.hidden = false;
+            next.focus();
+          },
+        },
       });
       g.stage.append(g.el("p", { class: "lpg-big" }, [g.icon(q[0]), q[0]]));
       var hear = g.speakBtn(q[0]);
       if (hear) g.stage.append(hear);
-      g.stage.append(list, fb);
+      g.stage.append(coach, list, fb, g.el("div", { class: "lpg-row" }, [skip, next]));
       list.querySelector("button").focus({ preventScroll: true });
       g.progress(
         timerOn ? 60 - left : i,

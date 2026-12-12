@@ -744,6 +744,43 @@
   color: #fff;
 }
 
+/* ---- the coach: a hint the student asks for ---- */
+.lpg-coach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+  margin-block-end: 12px;
+}
+.lpg-coach-text {
+  flex: 1 1 16rem;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed color-mix(in srgb, var(--g-fill) 55%, var(--g-line));
+  background: linear-gradient(180deg, #fff, var(--g-tint));
+  box-shadow: 0 1px 0 #fff inset;
+  font-weight: 600;
+}
+.lpg-hint-btn {
+  white-space: nowrap;
+}
+.lpg-frame {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--g-tint);
+  border-inline-start: 4px solid var(--g-fill);
+  font-weight: 600;
+}
+.lpg-blank.is-filled {
+  color: var(--g-right);
+}
+.lpg-choice.is-out {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
 /* ---- feedback and finish ---- */
 .lpg-fb {
   min-height: 1.6em;
@@ -771,6 +808,60 @@
 .lpg-done .lpg-big {
   margin: 0;
   font-size: 1.45em;
+}
+.lpg-done:focus {
+  outline: none;
+}
+.lpg-done:focus-visible {
+  outline: 3px solid var(--g-fill);
+  outline-offset: 4px;
+}
+.lpg-stat {
+  margin: 0;
+  font-weight: 700;
+  color: var(--g-muted);
+}
+.lpg-sub {
+  margin: 8px 0 0;
+  font-size: 1.02em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-muted);
+}
+.lpg-small-note {
+  margin: 0;
+  font-size: 0.95em;
+  color: var(--g-muted);
+}
+.lpg-review {
+  list-style: none;
+  inline-size: min(100%, 34rem);
+  margin: 6px 0 2px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  text-align: start;
+}
+.lpg-review li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px 14px;
+  padding: 9px 12px;
+  border: 1px solid rgba(23, 50, 77, 0.12);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23, 50, 77, 0.07);
+}
+.lpg-review-q {
+  font-weight: 800;
+}
+.lpg-review-a {
+  color: var(--g-accent);
+}
+@media (max-width: 30rem) {
+  .lpg-review li {
+    grid-template-columns: 1fr;
+  }
 }
 .lpg-badge {
   inline-size: 64px;
@@ -843,6 +934,10 @@
   }
   .lpg-choice.is-wrong {
     animation: none;
+  }
+  .lpg-coach-text,
+  .lpg-frame {
+    transition: none;
   }
   .lpg-confetti {
     display: none;

@@ -205,31 +205,48 @@ export const GAME_TEMPLATES = [
     "Matching / Memory",
     "Flip cards to match each word with its meaning.",
     "term, meaning",
+    "Best for a first pass at new words: a term on one card, its meaning on another.",
+    "Say the pair as a sentence: “A ratio is a comparison of two quantities.”",
   ],
   [
     "quiz",
     "Quiz Show",
     "A projected board for teams. Pick a tile, read the question, reveal the answer, score points.",
     "question, answer, category (optional)",
+    "Best for review on the board, with the whole class or two teams. The answer stays hidden until the class talks.",
+    "Ask for a full sentence and a reason before a team scores: “We think ___ because ___.”",
   ],
   [
     "builder",
     "Sentence Builder",
     "Tap the words in the right order to build each sentence.",
     "one sentence per line",
+    "Best when word order carries meaning: sentence frames, signal phrases, definitions.",
+    "Read the finished sentence aloud. Then ask a partner to say it again in their own words.",
   ],
-  ["sort", "Word Sort", "Put each word in the right group.", "word, group"],
+  [
+    "sort",
+    "Word Sort",
+    "Put each word in the right group.",
+    "word, group",
+    "Best when one set of words splits into two to four groups: math words and science words, examples and non-examples.",
+    "Ask why a word belongs to a group. The check tells the student the right group to fix.",
+  ],
   [
     "frame",
     "Fill the Frame",
     "Choose the missing word for each sentence. Mark the answer with [square brackets].",
     "one sentence per line, answer in [brackets]",
+    "Best for one-sentence checks with a word bank, so students choose instead of type.",
+    "Cover the word bank, read the sentence, then choose. Say the whole sentence after the check.",
   ],
   [
     "speed",
     "Speed Review",
     "Quick multiple-choice review. The timer is off unless you turn it on.",
     "question, answer",
+    "Best for quick, low-stakes review after the words are taught. The timer stays off by default.",
+    "Students choose with keys A–D or 1–4. A wrong answer names the question that the word does fit.",
   ],
 ];
 export const GAME_THEMES = [
@@ -283,6 +300,32 @@ ${steps(["Pick a game", "Add your words", "Preview", "Export"])}
   </div>
 </section>
 </div>
+<section class="section no-print" aria-labelledby="gm-when-title">
+  <h2 id="gm-when-title" class="h3">Choose a game that fits the task</h2>
+  <p class="lede">The style should match what students must do with the words, not just the topic.</p>
+  <div class="grid cols-2">${GAME_TEMPLATES.map(
+    ([, label, , format, when, teach]) =>
+      html`<div class="panel"><h3 class="h4">${label}</h3><p>${when}</p><p class="muted"><strong>In class:</strong> ${teach}</p><p class="hint">Format: ${format}</p></div>`,
+  )}</div>
+</section>
+<section class="section no-print" aria-labelledby="gm-supports-title">
+  <h2 id="gm-supports-title" class="h3">Supports for multilingual learners</h2>
+  <div class="grid cols-2">
+    <div class="panel"><h3 class="h4">Every game has a hint</h3><p>“Need a hint?” gives one next step, never the whole answer. A hint costs nothing but time: the finish panel reports how many were used.</p></div>
+    <div class="panel"><h3 class="h4">Read it, hear it, say it</h3><p>Turn on read-aloud so a student can hear a word or question with the device voice. Reading and hearing the same words builds both skills.</p></div>
+    <div class="panel"><h3 class="h4">A home-language bridge</h3><p>Add the Spanish column and each word card shows the Spanish term as a hint, labeled in Spanish for screen readers.</p></div>
+    <div class="panel"><h3 class="h4">Feedback that teaches</h3><p>A wrong choice says what is wrong and what to try. A finished game lists the items that needed help under “Look again”, for a short debrief.</p></div>
+  </div>
+</section>
+<section class="section no-print" aria-labelledby="gm-routine-title">
+  <h2 id="gm-routine-title" class="h3">A four-step classroom routine</h2>
+  <ol class="panel">
+    <li><strong>Preview.</strong> Show the word list. Students read each word, then say it to a partner.</li>
+    <li><strong>Model.</strong> Play one round together on the board, thinking aloud as you choose.</li>
+    <li><strong>Play in pairs.</strong> One student chooses, the other explains why. Trade after each round.</li>
+    <li><strong>Debrief.</strong> Open “Look again”. Students say each item in a full sentence and add one example of their own.</li>
+  </ol>
+</section>
 <div class="print-only" data-gm-cards></div>
 ${privacyNote()}
 </div>`;
@@ -292,6 +335,7 @@ export function gamePlayPage() {
   return html`<div class="wrap">
 <div class="page-head"><span class="eyebrow">Game</span><h1 data-game-title>Game</h1><p class="lede no-print" data-game-note>This game was shared as a link. Everything in it lives in the link itself.</p></div>
 <div class="preview-frame" data-game-root><p class="empty">Loading the game from the link… If nothing appears, the link may be incomplete. <a href="/tools/game-maker/">Make a game</a>.</p></div>
+<p class="muted no-print">Play in pairs. One student chooses, the other says the answer in a full sentence. Then trade.</p>
 <p class="no-print section"><a class="btn secondary" href="/tools/game-maker/" data-edit-game>Edit this game</a></p>
 </div>`;
 }
