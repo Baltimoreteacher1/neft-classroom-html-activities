@@ -84,6 +84,9 @@ test("routing: what the worker serves, and what it never touches", () => {
   assert.equal(kind(sw, nav(`${S}/arcade`)), "network");
   assert.equal(kind(sw, nav(`${S}/videos/`)), "network");
   assert.equal(kind(sw, nav(`${S}/videos`)), "network");
+  assert.equal(kind(sw, nav(`${S}/living-evidence/`)), "network");
+  assert.equal(kind(sw, nav(`${S}/living-evidence`)), "network");
+  assert.equal(kind(sw, nav(`${S}/living-evidence/index.html`)), "network");
   assert.equal(kind(sw, nav("/lessons/1-1/")), "network");
   assert.equal(kind(sw, req(`${S}/src/main.js?v=abc123abc123`)), "immutable");
   assert.equal(kind(sw, req(`${S}/styles.css?v=abc123abc123`)), "immutable");

@@ -3293,6 +3293,8 @@ function route(request, url, origin) {
       !path.startsWith(`${SCOPE}arcade/`) &&
       path !== `${SCOPE}arcade` &&
       !path.startsWith(`${SCOPE}videos/`) &&
+      !path.startsWith(`${SCOPE}living-evidence/`) &&
+      path !== `${SCOPE}living-evidence` &&
       path !== `${SCOPE}videos` &&
       !/\.[a-z0-9]+$/i.test(path)
       ? "shell"
