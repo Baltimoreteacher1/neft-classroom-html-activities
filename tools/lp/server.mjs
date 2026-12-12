@@ -4,6 +4,7 @@
 //   node tools/lp/server.mjs [--port 4810]          or import { startServer } for tests.
 import fs from "node:fs";
 import http from "node:http";
+import https from "node:https";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { frontHeaders, frontRoute, isFrontPath } from "../../functions/_lib/lp-front.js";
@@ -62,9 +63,11 @@ function directoryBucket(dir) {
 }
 
 /** audioDir: serve /audio/<key>.(mp3|marks.json|dialogue.json) from this folder through functions/audio. */
-export function startServer({ port = 4810, audioDir = "" } = {}) {
-  const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, `http://localhost:${port}`);
+export function startServer({ port = 4810, audioDir = "", extraRoute, tls } = {}) {
+  const protocol = tls ? "https" : "http";
+  const handle = async (req, res) => {
+    const url = new URL(req.url, `${protocol}://localhost:${server.address().port}`);
+    if (extraRoute && (await extraRoute(req, res, url))) return;
     if (audioDir && url.pathname.startsWith("/audio/")) {
       const out = await audioRoute({
         request: new Request(url, { method: req.method, headers: req.headers }),
@@ -94,7 +97,7 @@ export function startServer({ port = 4810, audioDir = "" } = {}) {
     const final = route.kind === "page" ? frontHeaders(url.pathname, headers) : headers;
     if (route.kind === "sw") final.set("Service-Worker-Allowed", "/");
     // Plain-http localhost: upgrading subresources to https would break every request.
-    if (final.has("content-security-policy"))
+    if (!tls && final.has("content-security-policy"))
       final.set(
         "content-security-policy",
         final.get("content-security-policy").replace("; upgrade-insecure-requests", ""),
@@ -109,9 +112,12 @@ export function startServer({ port = 4810, audioDir = "" } = {}) {
         'from "/__node_modules/web-vitals/dist/web-vitals.js"',
       );
     res.end(req.method === "HEAD" ? undefined : body);
-  });
+  };
+  const server = tls ? https.createServer(tls, handle) : http.createServer(handle);
   return new Promise((resolve) =>
-    server.listen(port, "127.0.0.1", () => resolve({ server, base: `http://localhost:${port}` })),
+    server.listen(port, "127.0.0.1", () =>
+      resolve({ server, base: `${protocol}://localhost:${server.address().port}` }),
+    ),
   );
 }
 

@@ -12,6 +12,7 @@ const LP_HOST = "thelanguagepage.com";
 const ROUTES = new Set(LP_ROUTES);
 const MIC = new Set(LP_MIC_ROUTES);
 const FRONT_PREFIXES = [
+  "/connect",
   "/practice",
   "/tools",
   "/content",
@@ -78,7 +79,10 @@ export function frontHeaders(pathname, base = new Headers()) {
   const h = new Headers(base);
   h.set("Content-Security-Policy", FRONT_CSP);
   h.set("Strict-Transport-Security", "max-age=31536000");
-  h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  h.set(
+    "Referrer-Policy",
+    pathname === "/connect/" ? "no-referrer" : "strict-origin-when-cross-origin",
+  );
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Cross-Origin-Opener-Policy", "same-origin");
   h.set(
@@ -86,7 +90,10 @@ export function frontHeaders(pathname, base = new Headers()) {
     `camera=(), microphone=${MIC.has(pathname) ? "(self)" : "()"}, geolocation=(), payment=(), usb=(), interest-cohort=()`,
   );
   // Cloudflare does not inject its analytics beacon into a no-transform response (decision lp-no-third-party-analytics).
-  h.set("Cache-Control", "no-cache, no-transform");
+  h.set(
+    "Cache-Control",
+    pathname === "/connect/" ? "no-store, no-transform" : "no-cache, no-transform",
+  );
   h.delete("content-length");
   h.delete("etag");
   return h;

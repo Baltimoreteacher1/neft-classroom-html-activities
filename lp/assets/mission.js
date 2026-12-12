@@ -1,6 +1,6 @@
-// Language Mission runtime: one step per screen, state saved on this device, feedback from mission-model.js.
+// Language Mission runtime: one step per screen, with public device save or authorized Connect progress.
 // The page is readable without this script (tools/lp/site/missions.mjs). Contracts: docs/language-page/language-missions.md.
-// No network, no recording, no speech recognition: audio is the device voice, only when the student presses Play.
+// Guest practice uses device audio and never sends learner work.
 import { $, $$, download, escapeHtml as esc, readJson, speech, store, uiLang } from "./lib.js";
 import { gardenMap } from "./mission-map.js";
 import * as M from "./mission-model.js";
@@ -10,12 +10,28 @@ const C = readJson("mission-data");
 const app = $("[data-mission-app]");
 if (C && app) start();
 
-function start() {
+async function start() {
   const KEY = `mission:${C.id}`;
-  let r = M.clean(store.get(KEY), C);
+  const query = new URL(location.href).searchParams;
+  const classroomId = app.dataset.connectProgress && query.get("classroom");
+  const scope = classroomId ? { classroomId, learnerId: query.get("learner") } : null;
+  let connection;
+  let unwatch = () => {};
+  let accessCleared = false;
+  let r = scope ? M.blank() : M.clean(store.get(KEY), C);
+  const connector = new AbortController();
+  const cloudBox = document.createElement("div");
+  const cloudStatus = document.createElement("p");
+  cloudStatus.setAttribute("role", "status");
+  cloudStatus.tabIndex = -1;
+  cloudBox.className = "ms-note ms-connect";
+  cloudBox.append(cloudStatus);
+  let cloudState = "loading";
+  let voiceMount;
+  let initialLoaded = false;
   let playing = false;
   let played = false; // this visit only: the button then reads "Play again". Listening is not a support.
-  let transferOpen = r.transfer.q.length > 0 && !r.transfer.done;
+  let transferOpen = (r.transfer.open || r.transfer.q.length > 0) && !r.transfer.done;
   let evShown = r.tries.read.length > 0; // evidence verdicts show for the selection last checked
   let tevShown = r.transfer.ev.length > 0;
   const live = document.createElement("p");
@@ -41,6 +57,10 @@ function start() {
     const fa = M.furthestAllowed(r, C);
     r.reached = Math.min(Math.max(r.reached, Math.min(r.step, fa)), fa);
     if (r.step > r.reached) r.step = r.reached;
+    if (scope) {
+      connection?.capture();
+      return;
+    }
     store.set(KEY, r);
     // Same keys as practice sets, so the playlist, My practice and the 6-8 entry read the mission without changes.
     if (r.doneAt) {
@@ -104,7 +124,7 @@ ${q.choices.map((c, i) => btn(`${q.id}-${i}`, `<span lang="en">${esc(c.text)}</s
 ${last ? fb(last.correct, L(last.feedback), !last.correct ? `<p class="ms-small">${esc(U("tryAgain"))}</p>${r.pointer[q.id] ? `<p><span class="ms-label">${esc(U("hintLabel"))}</span> ${esc(L(q.hint))}</p>` : ""}` : "") : ""}</fieldset>`;
         })
         .join("");
-      return `<p>${esc(U("listenDo"))}</p>${audio}<div class="ms-helps">${details("words", U("words"), words())}</div>
+      return `<p>${esc(U("listenDo"))}</p>${scope ? '<div data-ms-instructional-audio></div>' : ""}${audio}<div class="ms-helps">${details("words", U("words"), words())}</div>
 <section class="ms-transcript" aria-labelledby="ms-tr-h"><h3 id="ms-tr-h">${esc(U("transcript"))}</h3>
 <ol lang="en">${lines.map((l, i) => `<li${pointed.has(i) ? ' class="is-pointed"' : ""}><span class="ms-speaker">${esc(C.voicemail.speaker)}:</span> ${esc(l)}</li>`).join("")}</ol></section>${qs}`;
     },
@@ -190,7 +210,7 @@ ${help}
       const d = m.decisions.find((x) => x.id === r.decision);
       const ev = C.notice.lines.filter((l) => r.evidence.includes(l.id));
       const other = Object.entries(C.teammates).find(([id]) => id !== r.teammate);
-      const pl = store.get("playlist");
+      const pl = scope ? null : store.get("playlist");
       const onPl = pl?.code && Array.isArray(pl.items) && pl.items.some((x) => x.id === C.id);
       const plNext = onPl
         ? pl.items.find((x) => x.id !== C.id && !store.get(`done:${x.id}`))
@@ -209,7 +229,7 @@ ${did("didTalk", esc(r.talk.mode === "say" ? U("didSaid") : U("didTyped")))}${di
 ${r.transfer.done ? `<p class="ms-fb is-ok">${esc(TU("doneLine"))}</p>` : transferOpen ? transfer() : `<p class="btn-row">${btn("open-transfer", esc(TU("open")), { attrs: "data-open-transfer" })}</p>`}
 <p class="btn-row">${onPl ? `<a class="btn${r.transfer.done ? "" : " secondary"}" href="${esc(plNext ? plNext.u : `${C.links.playlist}#p=${pl.code}`)}">${esc(plNext ? `${U("playlistNext")}: ${plNext.t}` : U("playlistBack"))}</a>` : ""}
 ${btn("other", esc(U("helpOther", { name: other[1].name })), { cls: "btn secondary", attrs: `data-other="${other[0]}"` })}
-<a class="btn ghost" href="${C.links.lesson}">${esc(U("lesson"))}</a><a class="btn ghost" href="${C.links.explore}">${esc(U("explore"))}</a>${btn("download", esc(U("download")), { cls: "btn ghost", attrs: "data-download" })}</p></section>
+<a class="btn ghost" href="${C.links.lesson}">${esc(U("lesson"))}</a><a class="btn ghost" href="${C.links.explore}">${esc(U("explore"))}</a>${scope ? "" : btn("download", esc(U("download")), { cls: "btn ghost", attrs: "data-download" })}</p></section>
 <details class="ms-teacher"><summary data-fk="teacher">${esc(U("teacherTitle"))}</summary><p class="ms-small">${esc(U("teacherNote"))}</p><div lang="en">${teacherHtml(r, C, esc)}</div></details>
 <p class="ms-small ms-family"><strong>${esc(U("familyTitle"))}:</strong> ${esc(U("familyText"))}</p>`;
     },
@@ -251,7 +271,7 @@ ${
     : ""
 }</section>`;
   }
-  let transferSel = null;
+  let transferSel = r.transfer.selection ?? null;
 
   /* ---------- frame: progress, step, nav ---------- */
   const NEED = {
@@ -279,6 +299,7 @@ ${
     return `<div class="ms-nav">${need}<div class="btn-row">${back}${primary}</div></div>`;
   }
   function render({ focus } = {}) {
+    if (accessCleared) return;
     const keep = focus || document.activeElement?.dataset?.fk;
     const id = M.STEPS[r.step];
     const total = M.STEPS.length;
@@ -302,6 +323,21 @@ ${lang() === "es" ? `<p class="ms-esdraft" lang="es">${esc(U("esDraft"))}</p>` :
 ${r.teammate && id !== "meet" && id !== "result" ? `<p class="ms-chosen">${esc(U("chosen"))} · ${esc(L(mate().focus))}</p>` : ""}
 ${STEP[id]()}${navHtml()}</section>`;
     app.append(live);
+    if (scope) {
+      app.prepend(cloudBox);
+      paintCloud();
+      const audioHost = $("[data-ms-instructional-audio]", app);
+      if (audioHost && connection?.identity && voiceMount) {
+        voiceMount(audioHost, {
+          ...connection.identity,
+          teacherVoiceAvailable: connection.teacherVoiceAvailable,
+          segmentId: "listening-directions",
+          contentVersion: "1",
+          locale: lang(),
+          transcript: U("listenDo"),
+        });
+      }
+    }
     if (id === "decide") paintSignals();
     for (const de of $$("details[data-help]", app))
       de.addEventListener("toggle", () => {
@@ -432,6 +468,7 @@ ${STEP[id]()}${navHtml()}</section>`;
     }
     if (d.openTransfer !== undefined) {
       transferOpen = true;
+      if (scope) update({ ...r, transfer: { ...r.transfer, open: true } });
       render();
       return $("#ms-t-h", app)?.focus();
     }
@@ -445,6 +482,7 @@ ${STEP[id]()}${navHtml()}</section>`;
       const s = new Set(transferSel ?? r.transfer.ev.at(-1) ?? []);
       s.has(d.tev) ? s.delete(d.tev) : s.add(d.tev);
       transferSel = [...s];
+      if (scope) update({ ...r, transfer: { ...r.transfer, selection: transferSel } });
       tevShown = false;
       return render();
     }
@@ -456,7 +494,7 @@ ${STEP[id]()}${navHtml()}</section>`;
       );
       transferSel = null;
       tevShown = true;
-      update(next);
+      update(scope ? { ...next, transfer: { ...next.transfer, selection: null } } : next);
       render();
       return announce(
         result.ok ? TU("evOk") : result.missing.length ? TU("evMissing") : TU("evWrong"),
@@ -472,13 +510,14 @@ ${STEP[id]()}${navHtml()}</section>`;
       render({ focus: "heading" });
       return announce(TU("doneLine"));
     }
-    if (d.download !== undefined)
+    if (d.download !== undefined && !scope)
       download(`community-garden-mission.txt`, workText(r, C), "text/plain");
   });
 
   // Typing saves as it goes; nothing re-renders, so the caret and focus stay where they are.
   let timer;
   const status = () => {
+    if (scope) return;
     const el = $("[data-draft-status]", app);
     if (el) el.textContent = U("saved");
   };
@@ -492,9 +531,10 @@ ${STEP[id]()}${navHtml()}</section>`;
     refreshNav();
     const row = $("[data-tfinish-row]", app);
     if (row) row.hidden = !M.transferTextReady(r);
+    if (scope) save();
     clearTimeout(timer);
     timer = setTimeout(() => {
-      save();
+      if (!scope) save();
       status();
       if (t.matches("[data-draft]")) paintSignals();
     }, 300);
@@ -510,13 +550,147 @@ ${STEP[id]()}${navHtml()}</section>`;
     save();
     refreshNav();
   });
-  // A draft typed in the last 300 ms is saved when the page is hidden or closed.
-  addEventListener("pagehide", () => save());
-  document.addEventListener("lp:lang", () => render());
+  const copy = (en, es) => (lang() === "es" ? es : en);
+  const retryLink = () => location.reload();
+  const link = (label, href) => {
+    const a = document.createElement("a");
+    a.className = "btn ghost";
+    a.href = href;
+    a.textContent = label;
+    return a;
+  };
+  function cloudAction(label, listener) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn secondary small";
+    button.textContent = label;
+    button.addEventListener("click", listener);
+    const actions = cloudBox.querySelector(".btn-row") || document.createElement("div");
+    actions.className = "btn-row";
+    actions.append(button);
+    cloudBox.append(actions);
+  }
+  function paintCloud() {
+    const messages = {
+      loading: copy("Opening your classroom work…", "Abriendo tu trabajo de clase…"),
+      ready: copy("Classroom practice. Your work will save here.", "Práctica de clase. Tu trabajo se guardará aquí."),
+      saving: copy("Saving…", "Guardando…"),
+      saved: copy("Saved.", "Guardado."),
+      offline: copy("Offline. Your work will sync when you reconnect.", "Sin conexión. Tu trabajo se sincronizará al volver a conectarte."),
+      memory: copy("Offline. Keep this tab open to sync your work.", "Sin conexión. Mantén esta pestaña abierta para sincronizar tu trabajo."),
+      error: copy("Unable to sync. You can try again.", "No se pudo sincronizar. Puedes volver a intentarlo."),
+      conflict: copy("There’s a newer save online. Choose which version to keep.", "Hay una versión más reciente en línea. Elige qué versión guardar."),
+      access: copy("Sign in to open classroom work.", "Inicia sesión para abrir tu trabajo de clase."),
+      unavailable: copy("Classroom work is unavailable right now.", "El trabajo de clase no está disponible en este momento."),
+    };
+    if (cloudStatus.textContent !== messages[cloudState]) cloudStatus.textContent = messages[cloudState];
+    // Preserve focused controls during ordinary status updates and repeated edits on conflict.
+    if (cloudBox.dataset.status === cloudState && cloudBox.lang === lang()) return;
+    cloudBox.dataset.status = cloudState;
+    cloudBox.lang = lang();
+    cloudBox.querySelector(".btn-row")?.remove();
+    if (cloudState === "conflict") {
+      cloudAction(copy("Keep online version", "Guardar la versión en línea"), () =>
+        void connection.resolveConflict("online").then(() => $("#ms-h", app)?.focus()));
+      cloudAction(copy("Keep this version", "Guardar esta versión"), () =>
+        void connection.resolveConflict("device").then(() => $("#ms-h", app)?.focus()));
+    }
+    if (cloudState === "error") cloudAction(copy("Try again", "Intentar de nuevo"), () => void connection.flush());
+    if (["access", "unavailable"].includes(cloudState)) {
+      if (cloudState === "unavailable") cloudAction(copy("Try again", "Intentar de nuevo"), retryLink);
+      const actions = cloudBox.querySelector(".btn-row") || document.createElement("div");
+      actions.className = "btn-row";
+      actions.append(
+        link(copy("Go to Connect", "Ir a Conectar"), "/connect/"),
+        link(copy("Practice as a guest", "Practicar como invitado"), location.pathname),
+      );
+      cloudBox.append(actions);
+    }
+    if (cloudState === "ready" && connection && !connection.hasWork && store.get(KEY)?.teammate) {
+      cloudAction(copy("Copy practice saved on this device", "Copiar la práctica guardada en este dispositivo"), () => {
+        const saved = store.get(KEY);
+        if (!saved?.teammate) return;
+        if (!window.confirm(copy("Copy the guest practice on this device to this learner’s classroom work?",
+          "¿Copiar la práctica de invitado de este dispositivo al trabajo de clase de esta cuenta?"))) return;
+        restore(saved);
+        save();
+      });
+    }
+  }
+
+  function restore(state) {
+    r = M.clean(state, C);
+    transferSel = r.transfer.selection ?? null;
+    transferOpen = (r.transfer.open || r.transfer.q.length > 0) && !r.transfer.done;
+    evShown = r.tries.read.length > 0;
+    tevShown = r.transfer.ev.length > 0;
+    if (initialLoaded) render();
+  }
+
+  function clearClassroom(reason = "access", discard = true) {
+    accessCleared = true;
+    connector.abort();
+    clearTimeout(timer);
+    connection?.stop({ discard });
+    unwatch();
+    r = M.blank();
+    transferSel = null;
+    speech.stop();
+    cloudState = reason;
+    app.replaceChildren(cloudBox);
+    paintCloud();
+    if (discard) cloudStatus.focus();
+  }
+  // Public draft persistence is unchanged. Connected work is captured eagerly and private DOM is removed
+  // before the browser can retain this page in its back/forward cache.
+  addEventListener("pagehide", () => {
+    if (scope) {
+      void connection?.flush({ departing: true });
+      clearClassroom("access", false);
+    } else save();
+  });
+  addEventListener("pageshow", ({ persisted }) => { if (scope && persisted) location.reload(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) void connection?.flush();
+  });
+  document.addEventListener("lp:lang", () => { if (accessCleared || !initialLoaded) paintCloud(); else render(); });
 
   $("[data-mission-static]")?.setAttribute("hidden", "");
   app.hidden = false;
-  render();
+  if (scope) {
+    app.append(cloudBox);
+    paintCloud();
+    try {
+      const { startConnectedProgress, watchConnectSession } = await import(app.dataset.connectProgress);
+      if (accessCleared) return;
+      unwatch = watchConnectSession(() => clearClassroom());
+      connection = await startConnectedProgress(scope, {
+        activityId: C.id,
+        schemaVersion: M.VERSION,
+        serializeState: () => M.clean(r, C),
+        restoreState: restore,
+      }, {
+        signal: connector.signal,
+        onStatus: (name) => { cloudState = name; paintCloud(); },
+        onAccessLost: () => clearClassroom(),
+      });
+      if (accessCleared) {
+        connection.stop({ discard: true });
+        return;
+      }
+      // Download the teacher narration controls only for an authorized connection.
+      void import(app.dataset.connectVoice).then(({ mountInstructionalAudio }) => {
+        voiceMount = mountInstructionalAudio;
+        if (!accessCleared && M.STEPS[r.step] === "listen") render();
+      }).catch(() => {});
+      cloudBox.dataset.status = "";
+    } catch (err) {
+      if (!accessCleared) clearClassroom(err.message === "access" ? "access" : "unavailable", false);
+      return;
+    }
+  }
+  initialLoaded = true;
+  render(scope && r.step > 0 ? { focus: "heading" } : {});
   if (r.step > 0 && !r.doneAt) {
     const msg = U("resumed", { n: r.step + 1, label: L(C.steps[r.step].label) });
     app.insertAdjacentHTML("afterbegin", `<p class="ms-note ms-resumed">${esc(msg)}</p>`);

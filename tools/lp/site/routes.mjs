@@ -73,6 +73,7 @@ import {
 } from "./practice.mjs";
 import { completeSearchIndex } from "./search-index.mjs";
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
+import { connectPage } from "./connect-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, raw, SITE } from "./util.mjs";
@@ -239,6 +240,8 @@ export function renderAll(data, assets) {
       },
     },
   });
+
+  add(connectPage());
 
   // Practice
   add({

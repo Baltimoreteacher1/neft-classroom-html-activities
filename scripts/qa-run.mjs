@@ -546,6 +546,18 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // Connected Learning: dedicated identity, activity sync and voice bindings.
+  [
+    /^(functions\/(?:api|_lib|connect)\/connect\/.*|functions\/connect\/.*|migrations-connect\/.*|tools\/lp\/(?:connect\/.*|connect-e2e\.mjs)|docs\/language-page\/connect(?:-[a-z-]+)?\.md)$/,
+    [
+      "test",
+      "validate:lp",
+      "validate:auth-contract",
+      "validate:route-contract",
+      "validate:js-syntax",
+      "check",
+    ],
+  ],
   // Luma, the family guide (lp/assets/luma, docs/language-page/LUMA.md): the front-layer gates its pages ride on.
   // Its own suites run by hand before a ship (node --test tools/luma.test.mjs; node tools/luma-e2e.mjs) and the unit
   // suite runs in npm test; give them npm scripts here once the full gate is green on main.

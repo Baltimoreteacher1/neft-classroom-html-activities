@@ -1,4 +1,4 @@
-// Page shell: head, header with the five-item navigation, breadcrumbs, footer with the disclaimer.
+// Page shell: head, shared header navigation, breadcrumbs, footer with the disclaimer.
 import fs from "node:fs";
 import { alternates } from "../../../lp/assets/lang.js";
 import { lumaEntry } from "../../../lp/assets/luma/entry.js";
@@ -44,12 +44,14 @@ export const NAV = [
     i18n: "nav.families",
     label: "Families",
   },
+  { key: "connect", href: "/connect/", i18n: "nav.connect", label: "Connect" },
   { key: "help", href: "/access-practice-lab/site-guide", i18n: "nav.help", label: "Help" },
 ];
 
 /** Which header link a front-layer page belongs under: its audience, from its section and path. */
 export function audienceFor(navKey, path = "") {
   if (path.startsWith("/access-guide/families")) return "families";
+  if (navKey === "connect") return "connect";
   if (navKey === "practice") return "students";
   if (navKey === "tools" || navKey === "content" || navKey === "guide") return "teachers";
   return "";
@@ -142,7 +144,7 @@ export function signalsStatus(id) {
   return html`<p class="muted" id="${id}" data-signals-status role="status">${spans}</p>`;
 }
 
-function footer() {
+function footer(noSignals) {
   const col = (key, title, links) =>
     html`<div><h2 data-i18n="${key}">${title}</h2><ul>${links.map(([href, label, k]) => raw(`<li><a href="${href}"${k ? ` data-i18n="${k}"` : ""}>${esc(label)}</a></li>`))}</ul></div>`;
   return html`<footer class="site-footer">
@@ -187,8 +189,8 @@ function footer() {
         ["/about/accessibility/", "Accessibility", "footer.accessibility"],
       ])}
     </div>
-    <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
-    <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
+${noSignals ? "" : html`    <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
+`}    <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
     <p class="disclaimer" data-disclaimer><span data-i18n="disclaimer">${DISCLAIMER}</span></p>
   </div>
 </footer>`;
@@ -273,7 +275,7 @@ ${styles}
 <script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
 <script type="module" src="/lp/assets/site.js?v=${v.site}"></script>
-<script type="module" src="/shared/signals/client.js"></script>
+${p.noSignals ? "" : raw('<script type="module" src="/shared/signals/client.js"></script>')}
 ${scripts}
 ${ld}
 </head>
@@ -286,7 +288,7 @@ ${p.hero ? heroBand(p.hero, breadcrumbs(p.crumbs)) : ""}
 ${raw(String(p.body))}
 ${entry ? html`<p class="section"><a class="btn" href="${entry.href}" data-luma-handoff data-i18n="luma.entry">${entry.en}</a></p>` : ""}
 </main>
-${footer()}
+${footer(p.noSignals)}
 <div class="toast" role="status" aria-live="polite" hidden data-toast></div>
 <script type="application/json" id="lp-i18n">${raw(jsonBlock(i18n))}</script>
 ${data}

@@ -101,6 +101,8 @@ export function clean(raw, content) {
     text: str(tr.text, 1000),
     help: bool(tr.help),
     done: bool(tr.done),
+    ...(tr.open === true ? { open: true } : {}),
+    ...(Array.isArray(tr.selection) ? { selection: [...new Set(list(tr.selection, (x) => tl.has(x), 20))] } : {}),
   };
   r.history = list(
     raw.history,

@@ -31,8 +31,9 @@ goal in a new situation. The lesson itself is not modified (Unit 1 stays untouch
   - `lp:playlist` is read, never written, by the mission (written by `/practice/playlist/`).
 - The mission joins the sets index (`setsIndex`) as skill `mission`, so a teacher can put it on a playlist, and
   My practice lists it. Mission id: `grades-6-8-mission-community-garden`.
-- No new network calls, no recording, no speech recognition, no analytics event. Audio is the device voice through the
-  shared access profile (`speech` in `lib.js`), only when the student presses Play.
+- Guest practice keeps work on the device and reads aloud through the shared access profile (`speech` in `lib.js`).
+  The activity does not record speech or emit analytics. Authorized classroom launches can sync progress
+  and play approved instructional directions through [Connect](connect-progress.md).
 - No SCORM on the front layer (the SCORM/Canvas bridge belongs to the lab and the classroom site); nothing there changes.
 
 ## Plan

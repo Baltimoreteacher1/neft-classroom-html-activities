@@ -39,9 +39,13 @@ export const missionHero = (m) => ({
 });
 
 export function missionPage(m) {
+  const connected =
+    m.id === "grades-6-8-mission-community-garden"
+      ? html`data-connect-progress="${versioned("connect-progress.js")}" data-connect-voice="${versioned("connect-voice.js")}"`
+      : "";
   const mates = Object.values(m.teammates);
   return html`<div class="wrap mission-wrap" data-mission="${m.id}">
-<div class="mission-app" data-mission-app hidden></div>
+<div class="mission-app" data-mission-app ${raw(connected)} hidden></div>
 <article class="mission-static" data-mission-static lang="en">
   <p class="mission-sit">${m.situation.en}</p>
   <p class="mission-goal"><strong>${m.goal.en}</strong></p>

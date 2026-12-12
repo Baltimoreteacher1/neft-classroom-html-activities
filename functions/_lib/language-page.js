@@ -61,6 +61,7 @@ const LAB_PREFIXES = [
   // The class platform (functions/api/class, docs/class-platform.md): class sync, live quiz and voice notes
   // must answer on the lab's own origin, because lab progress lives in that origin's storage.
   "/api/class/",
+  "/api/connect/",
   // Human review of the lab's Spanish and lesson checks: the public "pending review / reviewed" status the lab pages
   // read, and the reviewer queue (teacher key). Only this sub-path; the rest of /api/review still answers on the main site.
   "/api/review/lp/",

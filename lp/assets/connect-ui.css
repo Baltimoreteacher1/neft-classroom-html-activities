@@ -1,0 +1,197 @@
+.connect-page {
+  background: var(--surface-2);
+}
+.connect-wrap {
+  max-inline-size: 62rem;
+}
+.connect-hero {
+  background: linear-gradient(105deg, var(--teal-tint), var(--surface-2) 75%);
+  border-block-end: 1px solid var(--line);
+  padding-block: clamp(var(--s3), 5vw, var(--s5));
+}
+.connect-hero h1 {
+  margin: 0 0 0.25em;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+.connect-hero p {
+  margin: 0;
+  color: var(--muted);
+  max-inline-size: 52ch;
+}
+.connect-body {
+  padding-block: var(--s3) var(--s6);
+}
+.connect-body h2,
+.connect-body h3 {
+  margin: 0 0 0.4em;
+}
+.connect-body section {
+  margin-block: 0 var(--s3);
+}
+.connect-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(var(--s2), 3vw, var(--s3));
+}
+.connect-panel > :first-child {
+  margin-block-start: 0;
+}
+.connect-panel > :last-child {
+  margin-block-end: 0;
+}
+.connect-actions,
+.connect-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  align-items: center;
+}
+.connect-bar {
+  justify-content: space-between;
+  margin-block-end: var(--s2);
+}
+.connect-bar h2 {
+  margin: 0;
+}
+.connect-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--s2);
+  margin-block-end: var(--s3);
+}
+.connect-cards .connect-panel {
+  margin: 0;
+}
+.connect-page input,
+.connect-page select {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  width: 100%;
+}
+.connect-form {
+  display: grid;
+  gap: var(--s2);
+  max-inline-size: 34rem;
+}
+.connect-form .btn {
+  justify-self: start;
+}
+.connect-form label {
+  display: block;
+  font-weight: 600;
+}
+.connect-form p {
+  margin: 0;
+}
+.connect-pages {
+  display: grid;
+  gap: var(--s2);
+}
+.connect-rows {
+  padding: 0;
+  list-style: none;
+}
+.connect-rows li {
+  overflow-wrap: anywhere;
+  border-block-start: 1px solid var(--line);
+  padding-block: var(--s1);
+}
+.connect-rows p {
+  margin-block: 0.25em;
+}
+.connect-rows .connect-form {
+  margin-block: var(--s1);
+}
+.connect-page details summary {
+  min-block-size: 44px;
+  width: fit-content;
+  align-content: center;
+  cursor: pointer;
+  color: var(--link);
+  font-weight: 600;
+}
+.connect-invitation {
+  border: 2px solid var(--line-strong);
+  overflow-wrap: anywhere;
+}
+.connect-code {
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: var(--s1);
+  border-radius: var(--radius-sm);
+  background: var(--teal-tint);
+  color: var(--text);
+  font-size: clamp(1.1rem, 4vw, 1.55rem);
+  user-select: all;
+}
+.connect-qr svg {
+  display: block;
+  max-inline-size: 100%;
+  height: auto;
+}
+#connect-status:empty,
+#connect-error:empty {
+  margin: 0;
+}
+#connect-error {
+  color: var(--error);
+}
+.connect-page [inert] {
+  opacity: 0.72;
+}
+@media print {
+  body.connect-print .site-header,
+  body.connect-print .site-footer,
+  body.connect-print .connect-hero,
+  body.connect-print .skip-link,
+  body.connect-print #connect-status,
+  body.connect-print #connect-error,
+  body.connect-print #connect-guest,
+  body.connect-print #connect-app > :not(.connect-invitation),
+  body.connect-print .connect-invitation .connect-actions {
+    display: none;
+  }
+  body.connect-print .connect-body {
+    padding: 0;
+    width: auto;
+  }
+  body.connect-print .connect-invitation {
+    box-shadow: none;
+    color: #17324d;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+}
+
+#connect-guest[hidden] {
+  display: none;
+}
+.connect-picker {
+  display: block;
+  max-inline-size: 34rem;
+  margin-block: var(--s1);
+  font-weight: 600;
+}
+.connect-page #main {
+  padding-block-start: 0;
+}
+.connect-page .site-footer [data-draft-note] {
+  color: var(--on-dark-muted);
+}
+.connect-panel > .connect-form + .btn,
+.connect-panel > .connect-form + .connect-rows,
+.connect-rows .connect-actions,
+.connect-rows li > .btn {
+  margin-block-start: var(--s1);
+}
+.connect-page input[type="email"],
+.connect-page input[type="date"] {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  padding-inline: var(--s1);
+  font: inherit;
+}
