@@ -19,7 +19,7 @@ const esc = (s) =>
   );
 
 export const gradeLabel = (g) => (g === "K" ? "Kindergarten" : `Grade ${g}`);
-export const gradeShort = (g) => (g === "K" ? "K" : `G${g}`);
+export const gradeShort = (g) => String(g);
 
 export function unitStudioUrl(unitId, activityOrder = null) {
   const params = new URLSearchParams({ unit: String(unitId || "") });
