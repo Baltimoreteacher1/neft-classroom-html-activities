@@ -1,48 +1,85 @@
-/* The Language Page game styles. Inlined into every exported game; scoped under .lpg. No purple anywhere. */
+/* The Language Page game styles. Inlined into every exported game; scoped under .lpg. No purple anywhere.
+   Logical properties only (the right-to-left gate). Motion is opt-out through prefers-reduced-motion. */
 .lpg {
-  --g-bg: #f3f7fb;
-  --g-surface: #ffffff;
-  --g-ink: #24323f;
-  --g-muted: #4f5b66;
+  --g-ink: #16283a;
+  --g-muted: #46586a;
   --g-accent: #17324d;
+  --g-accent-lift: #24486a;
   --g-on-accent: #ffffff;
   --g-fill: #1fa6a2;
+  --g-fill-deep: #157f7c;
   --g-tint: #e3f4f3;
   --g-hi: #f2c15b;
-  --g-line: #d6cfbf;
+  --g-hi-deep: #c99a2b;
+  --g-coral: #e07a5f;
+  --g-line: #d3cbbb;
+  --g-surface: #ffffff;
   --g-right: #1b7a4b;
   --g-wrong: #b42318;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --g-shadow: 0 1px 0 #fff inset, 0 22px 44px -30px rgba(23, 50, 77, 0.7), 0 2px 6px rgba(23, 50, 77, 0.08);
+  position: relative;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif;
   font-size: 18px;
   line-height: 1.5;
   color: var(--g-ink);
-  background: var(--g-bg);
-  padding: 20px;
-  border-radius: 16px;
+  background:
+    radial-gradient(58rem 18rem at 8% -12%, rgba(31, 166, 162, 0.22), transparent 62%),
+    radial-gradient(46rem 16rem at 108% -6%, rgba(242, 193, 91, 0.26), transparent 58%),
+    linear-gradient(180deg, #f8fbfe 0%, #ecf3fa 58%, #e7eff7 100%);
+  border: 1px solid rgba(23, 50, 77, 0.14);
+  border-radius: 22px;
+  box-shadow: var(--g-shadow);
+  padding: 22px clamp(14px, 2.4vw, 26px) 26px;
   min-height: 18rem;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 .lpg[data-theme="sunrise"] {
-  --g-bg: #fff7ec;
+  background:
+    radial-gradient(58rem 18rem at 8% -12%, rgba(242, 118, 90, 0.24), transparent 62%),
+    radial-gradient(46rem 16rem at 108% -6%, rgba(242, 193, 91, 0.3), transparent 58%),
+    linear-gradient(180deg, #fffaf3 0%, #fdf1e6 58%, #fbe9dd 100%);
   --g-accent: #8a3b12;
+  --g-accent-lift: #a54c1d;
   --g-fill: #f2765a;
+  --g-fill-deep: #c2523a;
   --g-tint: #fde7dc;
   --g-hi: #f2c15b;
+  --g-hi-deep: #c99a2b;
   --g-line: #e8cfb8;
 }
 .lpg[data-theme="garden"] {
-  --g-bg: #f1f7ee;
+  background:
+    radial-gradient(58rem 18rem at 8% -12%, rgba(95, 174, 110, 0.26), transparent 62%),
+    radial-gradient(46rem 16rem at 108% -6%, rgba(233, 212, 107, 0.3), transparent 58%),
+    linear-gradient(180deg, #f7fbf4 0%, #eef7ea 58%, #e6f1e2 100%);
   --g-accent: #1d5c35;
+  --g-accent-lift: #2b7546;
   --g-fill: #5fae6e;
+  --g-fill-deep: #418250;
   --g-tint: #e1f1e3;
   --g-hi: #e9d46b;
+  --g-hi-deep: #c2ad45;
   --g-line: #c9dcc6;
 }
 .lpg[data-theme="slate"] {
-  --g-bg: #eef2f6;
+  background:
+    radial-gradient(58rem 18rem at 8% -12%, rgba(123, 147, 171, 0.26), transparent 62%),
+    radial-gradient(46rem 16rem at 108% -6%, rgba(207, 224, 238, 0.6), transparent 58%),
+    linear-gradient(180deg, #f6f9fc 0%, #ecf1f7 58%, #e6ecf3 100%);
   --g-accent: #2d3e50;
+  --g-accent-lift: #43596f;
   --g-fill: #7b93ab;
+  --g-fill-deep: #5c7288;
   --g-tint: #dfe7ef;
   --g-hi: #cfe0ee;
+  --g-hi-deep: #a9c2d8;
   --g-line: #c7d2dd;
 }
 .lpg *,
@@ -50,7 +87,6 @@
 .lpg *::after {
   box-sizing: border-box;
 }
-/* Inside a host page (the Game Maker preview), the host's heading and text colors must not leak in. */
 .lpg :where(h1, h2, h3, p, span, label, li) {
   color: inherit;
 }
@@ -62,36 +98,83 @@
 .lpg .lpg-pts {
   color: var(--g-muted);
 }
+
+/* ---- the head: title, running status and a progress meter ---- */
 .lpg-head {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.lpg-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-inline-size: 0;
 }
 .lpg-title {
-  font-size: 1.4em;
   margin: 0;
+  font-size: 1.5em;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+  color: var(--g-accent);
 }
 .lpg-status,
 .lpg-progress {
-  color: var(--g-muted);
   margin: 0;
-  font-size: 0.9em;
+  font-size: 0.82em;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-muted);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(23, 50, 77, 0.12);
+  border-radius: 999px;
+  padding: 3px 11px;
+  box-shadow: 0 1px 0 #fff inset;
+}
+.lpg-progress {
+  display: inline-block;
+}
+.lpg-meter {
+  flex: 1 1 100%;
+  display: block;
+  block-size: 8px;
+  border-radius: 999px;
+  background: rgba(23, 50, 77, 0.12);
+  box-shadow: 0 1px 2px rgba(23, 50, 77, 0.18) inset;
+  overflow: hidden;
+}
+.lpg-meter > i {
+  display: block;
+  block-size: 100%;
+  inline-size: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--g-fill), var(--g-hi));
+  box-shadow: 0 0 10px rgba(31, 166, 162, 0.45);
 }
 .lpg-live {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inline-size: 1px;
+  block-size: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-.lpg-big {
-  font-size: 1.35em;
-  font-weight: 600;
-  margin: 12px 0;
+.lpg-stage {
+  position: relative;
 }
+.lpg-big {
+  font-size: 1.3em;
+  font-weight: 700;
+  margin-block: 12px;
+  letter-spacing: -0.01em;
+}
+
+/* ---- buttons: tactile, layered, never bigger than a tap ---- */
 .lpg-btn,
 .lpg-chip,
 .lpg-choice,
@@ -100,28 +183,53 @@
   font: inherit;
   cursor: pointer;
   min-height: 48px;
-  min-width: 48px;
-  border-radius: 12px;
+  min-inline-size: 48px;
+  border-radius: 13px;
 }
 .lpg-btn {
-  padding: 0 20px;
-  border: 2px solid var(--g-accent);
-  background: var(--g-accent);
+  padding-block: 0;
+  padding-inline: 20px;
+  border: 1px solid var(--g-accent);
+  background: linear-gradient(180deg, var(--g-accent-lift), var(--g-accent));
   color: var(--g-on-accent);
   font-weight: 700;
+  letter-spacing: 0.005em;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 3px 0 rgba(9, 24, 38, 0.55),
+    0 10px 20px -12px rgba(23, 50, 77, 0.8);
+}
+.lpg-btn:hover {
+  filter: brightness(1.08);
+}
+.lpg-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 1px 0 rgba(9, 24, 38, 0.55);
+  filter: none;
 }
 .lpg-btn.lpg-ghost {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.92);
   color: var(--g-accent);
+  border: 1px solid rgba(23, 50, 77, 0.28);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 2px 0 rgba(23, 50, 77, 0.14);
+}
+.lpg-btn.lpg-ghost:hover {
+  background: #fff;
+  filter: none;
 }
 .lpg-btn.lpg-small {
   min-height: 44px;
-  padding: 0 14px;
   font-size: 0.9em;
+  padding-inline: 14px;
 }
 .lpg-btn[disabled] {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
+  filter: none;
 }
 .lpg :focus-visible {
   outline: 3px solid var(--g-accent);
@@ -132,83 +240,183 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 12px 0;
+  margin-block: 12px;
   align-items: center;
 }
+.lpg-say {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- matching: playing cards that flip ---- */
 .lpg-grid {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  margin-block-start: 4px;
 }
 .lpg-card {
   position: relative;
-  min-height: 6.5rem;
-  padding: 10px;
-  border: 2px solid var(--g-line);
-  background: var(--g-accent);
-  color: transparent;
+  min-height: 7.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 900px;
 }
-.lpg-card .lpg-face {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  visibility: hidden;
+.lpg-flip {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  min-block-size: 7.5rem;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.25, 1);
+  border-radius: 16px;
 }
-.lpg-card::after {
-  content: "?";
+.lpg-card.is-up .lpg-flip {
+  transform: rotateY(180deg);
+}
+.lpg-back,
+.lpg-face-wrap {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--g-on-accent);
-  font-size: 1.6em;
-  font-weight: 700;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
 }
-.lpg-card.is-up {
-  background: var(--g-surface);
-  color: var(--g-ink);
+.lpg-back {
+  background: linear-gradient(158deg, var(--g-accent-lift) 0%, var(--g-accent) 46%, #0f2638 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 8px 18px -12px rgba(9, 24, 38, 0.9);
 }
-.lpg-card.is-up::after {
-  content: none;
+.lpg-back::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.07) 0 8px,
+    transparent 8px 20px
+  );
+  opacity: 0.9;
 }
-.lpg-card.is-up .lpg-face {
-  visibility: visible;
+.lpg-back::after {
+  content: "?";
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.4em;
+  block-size: 2.4em;
+  border-radius: 999px;
+  background: rgba(242, 193, 91, 0.16);
+  border: 1px solid rgba(242, 193, 91, 0.55);
+  color: var(--g-hi);
+  font-size: 1.25em;
+  font-weight: 800;
+  line-height: 1;
 }
-.lpg-card.is-open {
+.lpg-card:hover .lpg-back {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.26) inset,
+    0 14px 24px -12px rgba(9, 24, 38, 0.9);
+}
+.lpg-card:active .lpg-flip {
+  transform: scale(0.985);
+}
+.lpg-card.is-up:active .lpg-flip {
+  transform: rotateY(180deg) scale(0.985);
+}
+.lpg-face-wrap {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #fff, #f6fafc);
+  border: 2px solid var(--g-line);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 10px 20px -16px rgba(23, 50, 77, 0.9);
+  padding: 0.4rem;
+}
+.lpg-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 0.94em;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.lpg-card.is-open .lpg-face-wrap {
   border-color: var(--g-hi);
-  box-shadow: 0 0 0 3px var(--g-hi);
+  box-shadow:
+    0 0 0 3px rgba(242, 193, 91, 0.45),
+    0 10px 20px -16px rgba(23, 50, 77, 0.9);
 }
-.lpg-card.is-done {
-  background: var(--g-tint);
+.lpg-card.is-done .lpg-face-wrap {
+  background: linear-gradient(180deg, #f4fcfb, var(--g-tint));
   border-color: var(--g-fill);
 }
+.lpg-card.is-done .lpg-face-wrap::after {
+  content: "✓";
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 999px;
+  background: var(--g-fill);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(21, 127, 124, 0.5);
+}
+.lpg-card.is-done .lpg-face {
+  opacity: 0.92;
+}
 .lpg-gloss {
-  font-size: 0.8em;
+  font-size: 0.78em;
+  font-style: italic;
   color: var(--g-muted);
 }
 .lpg-icon {
-  width: 36px;
-  height: 36px;
+  inline-size: 38px;
+  block-size: 38px;
   vertical-align: middle;
+  color: var(--g-accent);
+  background: var(--g-tint);
+  border-radius: 999px;
+  padding: 6px;
 }
+
+/* ---- quiz show board ---- */
 .lpg-teams {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .lpg-team {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--g-surface);
-  border: 1px solid var(--g-line);
-  border-radius: 12px;
-  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(23, 50, 77, 0.14);
+  border-radius: 14px;
+  padding-block: 5px;
+  padding-inline: 8px;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 6px 14px -12px rgba(23, 50, 77, 0.8);
 }
 .lpg-team-name {
-  width: 7.5em;
+  inline-size: 7.5em;
   font: inherit;
   font-weight: 700;
   border: 0;
@@ -217,10 +425,12 @@
   min-height: 44px;
 }
 .lpg-score {
-  font-size: 1.4em;
+  font-size: 1.45em;
   font-weight: 800;
-  min-width: 2.5em;
+  min-inline-size: 2.6em;
   text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-accent);
 }
 .lpg-board {
   display: grid;
@@ -228,166 +438,442 @@
   gap: 8px;
 }
 .lpg-cat {
-  background: var(--g-accent);
+  background: linear-gradient(180deg, var(--g-accent-lift), var(--g-accent));
   color: var(--g-on-accent);
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 0.92em;
+  letter-spacing: 0.02em;
   text-align: center;
-  padding: 10px 6px;
-  border-radius: 10px;
+  padding-block: 12px;
+  padding-inline: 6px;
+  border-radius: 12px;
   overflow-wrap: anywhere;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 8px 16px -12px rgba(9, 24, 38, 0.9);
+  border-bottom: 4px solid var(--g-hi);
 }
 .lpg-tile {
-  border: 0;
-  background: var(--g-fill);
-  color: #10202e;
+  border: 1px solid var(--g-fill-deep);
+  background: linear-gradient(180deg, #2cbdb8, var(--g-fill));
+  color: #0d2432;
   font-size: 1.3em;
   font-weight: 800;
-  min-height: 3.5rem;
+  font-variant-numeric: tabular-nums;
+  min-height: 3.6rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 4px 0 var(--g-fill-deep),
+    0 10px 18px -14px rgba(9, 24, 38, 0.8);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.lpg-tile:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.45) inset,
+    0 6px 0 var(--g-fill-deep),
+    0 18px 24px -16px rgba(9, 24, 38, 0.85);
+}
+.lpg-tile:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 2px 0 var(--g-fill-deep);
 }
 .lpg-tile.is-used,
 .lpg-tile.is-empty {
-  background: var(--g-tint);
+  background: rgba(255, 255, 255, 0.55);
+  border-style: dashed;
+  border-color: rgba(23, 50, 77, 0.22);
   color: var(--g-muted);
+  box-shadow: none;
 }
 .lpg-question {
-  background: var(--g-surface);
-  border-radius: 16px;
-  padding: 20px;
-  border: 1px solid var(--g-line);
+  background: linear-gradient(180deg, #fff, #f7fbfd);
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid rgba(23, 50, 77, 0.14);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 26px 48px -34px rgba(23, 50, 77, 0.85);
 }
 .lpg-question .lpg-big {
   font-size: 1.8em;
+  line-height: 1.25;
 }
 .lpg-pts {
   color: var(--g-muted);
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 0.82em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin: 0;
 }
 .lpg-answer {
-  font-size: 1.5em;
+  font-size: 1.45em;
   font-weight: 700;
-  background: var(--g-tint);
-  padding: 12px 16px;
-  border-radius: 12px;
+  background: linear-gradient(180deg, #f2fcfb, var(--g-tint));
+  border: 1px solid rgba(31, 166, 162, 0.5);
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-radius: 14px;
+  box-shadow: 0 1px 0 #fff inset;
 }
+
+/* ---- sentence builder ---- */
 .lpg-line,
 .lpg-bank {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  min-height: 64px;
+  min-height: 68px;
   padding: 10px;
-  border-radius: 12px;
-  margin: 10px 0;
+  border-radius: 16px;
+  margin-block: 10px;
+  align-items: flex-start;
 }
 .lpg-line {
-  background: var(--g-surface);
-  border: 2px dashed var(--g-line);
+  background: linear-gradient(180deg, #fff, #f5fafc);
+  border: 2px dashed rgba(23, 50, 77, 0.3);
+  box-shadow: 0 1px 0 #fff inset;
 }
 .lpg-bank {
-  background: var(--g-tint);
+  background: linear-gradient(180deg, rgba(227, 244, 243, 0.95), rgba(227, 244, 243, 0.55));
+  border: 1px solid rgba(31, 166, 162, 0.28);
 }
 .lpg-hint {
   color: var(--g-muted);
   align-self: center;
+  font-style: italic;
 }
 .lpg-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 16px;
-  border: 2px solid var(--g-line);
-  background: var(--g-surface);
+  padding-block: 0;
+  padding-inline: 16px;
+  border: 1px solid rgba(23, 50, 77, 0.26);
+  background: linear-gradient(180deg, #fff, #f4f8fb);
   color: var(--g-ink);
-  font-weight: 600;
+  font-weight: 650;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 3px 0 rgba(23, 50, 77, 0.16);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.lpg-chip:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 4px 0 rgba(23, 50, 77, 0.18);
+}
+.lpg-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(23, 50, 77, 0.16);
 }
 .lpg-chip.is-placed {
   border-color: var(--g-accent);
+  background: linear-gradient(180deg, #fff, #eef4f9);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 3px 0 var(--g-accent);
 }
 .lpg-chip.is-picked {
-  border-color: var(--g-hi);
-  box-shadow: 0 0 0 3px var(--g-hi);
+  border-color: var(--g-hi-deep);
+  box-shadow:
+    0 0 0 3px rgba(242, 193, 91, 0.5),
+    0 3px 0 var(--g-hi-deep);
 }
 .lpg-chip.is-wrong {
   border-color: var(--g-wrong);
   border-style: dashed;
+  background: #fdecea;
 }
+
+/* ---- word sort ---- */
 .lpg-bins {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 .lpg-bin {
+  --bin: #1fa6a2;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-content: flex-start;
-  min-height: 8rem;
+  min-height: 8.5rem;
   padding: 10px;
-  background: var(--g-surface);
-  border: 2px solid var(--g-line);
-  border-radius: 12px;
+  background: linear-gradient(180deg, #fff, #f7fafc);
+  border: 1px solid rgba(23, 50, 77, 0.16);
+  border-block-start: 5px solid var(--bin);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 10px 20px -18px rgba(23, 50, 77, 0.9);
 }
+.lpg-bin:nth-child(2) {
+  --bin: #e07a5f;
+}
+.lpg-bin:nth-child(3) {
+  --bin: #e0a92a;
+}
+.lpg-bin:nth-child(4) {
+  --bin: #46688a;
+}
+/* An empty bin invites; it turns into a solid accent button only once a word is picked. */
 .lpg-bin-btn {
-  width: 100%;
+  inline-size: 100%;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--g-accent);
+  border: 1px dashed color-mix(in srgb, var(--bin) 70%, var(--g-ink));
+  box-shadow: 0 1px 0 #fff inset;
 }
+.lpg-bin-btn:not([disabled]) {
+  background: linear-gradient(180deg, var(--g-accent-lift), var(--g-accent));
+  color: var(--g-on-accent);
+  border-style: solid;
+  border-color: var(--g-accent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 3px 0 rgba(9, 24, 38, 0.55);
+}
+.lpg-bin-btn[disabled] {
+  opacity: 1;
+  cursor: default;
+}
+.lpg-bin-btn[disabled]:hover {
+  filter: none;
+}
+
+/* ---- fill the frame ---- */
 .lpg-blank {
   display: inline-block;
-  min-width: 4em;
-  border-bottom: 3px solid var(--g-accent);
+  min-inline-size: 4em;
+  border-block-end: 3px solid var(--g-accent);
   text-align: center;
   color: var(--g-accent);
+  font-weight: 800;
+}
+.lpg-sentence {
+  line-height: 1.6;
 }
 .lpg-input {
   font: inherit;
   min-height: 48px;
-  padding: 0 12px;
-  border: 2px solid var(--g-line);
-  border-radius: 10px;
+  padding-block: 0;
+  padding-inline: 12px;
+  border: 2px solid rgba(23, 50, 77, 0.22);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 6px rgba(23, 50, 77, 0.08) inset;
 }
+
+/* ---- speed review ---- */
 .lpg-choices {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 }
 .lpg-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: start;
-  padding: 10px 16px;
-  border: 2px solid var(--g-line);
-  background: var(--g-surface);
+  padding-block: 12px;
+  padding-inline: 14px;
+  border: 1px solid rgba(23, 50, 77, 0.2);
+  background: linear-gradient(180deg, #fff, #f6fafc);
   color: var(--g-ink);
+  font-weight: 600;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 3px 0 rgba(23, 50, 77, 0.14);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    border-color 0.14s ease;
+}
+.lpg-choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--g-fill);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 6px 0 rgba(23, 50, 77, 0.12),
+    0 18px 26px -22px rgba(23, 50, 77, 0.9);
+}
+.lpg-choice:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(23, 50, 77, 0.14);
+}
+.lpg-key {
+  flex: none;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.82em;
+  font-weight: 800;
+  background: var(--g-tint);
+  color: var(--g-accent);
+  border: 1px solid rgba(31, 166, 162, 0.45);
 }
 .lpg-choice.is-right {
   border-color: var(--g-right);
-  background: #e5f4ec;
+  background: linear-gradient(180deg, #f2fbf6, #e5f4ec);
+  box-shadow: 0 0 0 3px rgba(27, 122, 75, 0.22);
+}
+.lpg-choice.is-right .lpg-key {
+  background: var(--g-right);
+  border-color: var(--g-right);
+  color: #fff;
 }
 .lpg-choice.is-wrong {
   border-color: var(--g-wrong);
   background: #fdecea;
+  animation: lpg-shake 0.32s ease;
 }
+.lpg-choice.is-wrong .lpg-key {
+  background: var(--g-wrong);
+  border-color: var(--g-wrong);
+  color: #fff;
+}
+
+/* ---- feedback and finish ---- */
 .lpg-fb {
-  min-height: 1.5em;
-  font-weight: 600;
+  min-height: 1.6em;
+  font-weight: 700;
+  margin-block: 10px 0;
 }
 .lpg-done {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
   text-align: center;
-  padding: 16px;
-  background: var(--g-surface);
-  border-radius: 16px;
-  margin-top: 12px;
+  padding: clamp(18px, 3vw, 30px) 16px;
+  margin-block-start: 12px;
+  background:
+    radial-gradient(26rem 12rem at 50% -30%, rgba(242, 193, 91, 0.35), transparent 70%),
+    linear-gradient(180deg, #fff, #f4f9fd);
+  border: 1px solid rgba(23, 50, 77, 0.14);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 26px 48px -34px rgba(23, 50, 77, 0.85);
+}
+.lpg-done .lpg-big {
+  margin: 0;
+  font-size: 1.45em;
+}
+.lpg-badge {
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 1.8em;
+  color: #6b4a00;
+  background: radial-gradient(circle at 32% 28%, #ffe9b0, var(--g-hi) 62%, var(--g-hi-deep));
+  border: 2px solid #fff;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 12px 22px -12px rgba(201, 154, 43, 0.9);
+}
+.lpg-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.lpg-confetti i {
+  position: absolute;
+  inset-block-start: -14px;
+  inset-inline-start: var(--x, 50%);
+  inline-size: 8px;
+  block-size: 12px;
+  border-radius: 2px;
+  background: var(--c, var(--g-fill));
+  opacity: 0;
+  animation: lpg-fall 1.8s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  animation-delay: var(--d, 0s);
 }
 .lpg-empty {
   color: var(--g-muted);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .lpg-card,
+@keyframes lpg-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(240px) rotate(var(--r, 320deg));
+  }
+}
+@keyframes lpg-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-4px);
+  }
+  70% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lpg-flip,
   .lpg-chip,
-  .lpg-choice {
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+  .lpg-choice,
+  .lpg-tile,
+  .lpg-meter > i {
+    transition: none;
+  }
+  .lpg-choice.is-wrong {
+    animation: none;
+  }
+  .lpg-confetti {
+    display: none;
+  }
+  /* No flip motion: the two faces swap by visibility alone, so a face-down card never shows its word. */
+  .lpg-flip {
+    transform-style: flat;
+  }
+  .lpg-card.is-up .lpg-flip {
+    transform: none;
+  }
+  .lpg-face-wrap {
+    transform: none;
+    visibility: hidden;
+  }
+  .lpg-card.is-up .lpg-face-wrap,
+  .lpg-card.is-done .lpg-face-wrap {
+    visibility: visible;
+  }
+  .lpg-card.is-up .lpg-back,
+  .lpg-card.is-done .lpg-back {
+    visibility: hidden;
   }
 }
 @media print {
   .lpg {
     background: #fff;
+    box-shadow: none;
+  }
+  .lpg-meter,
+  .lpg-confetti {
+    display: none;
   }
 }

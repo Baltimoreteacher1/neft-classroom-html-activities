@@ -8986,3 +8986,114 @@ body {
     padding: var(--s3);
   }
 }
+
+/* ==== Illustration depth: ground shadow, light and a little life =============================================
+   The drawings stay flat by design; the page gives them a surface and light, so a scene reads as an object
+   laid on paper instead of a sticker. Motion is the smallest possible and stops for reduced motion and print. */
+.at-art {
+  filter: drop-shadow(0 4px 8px rgba(23, 50, 77, 0.16));
+}
+.at-hero-scene {
+  position: relative;
+}
+/* A soft pool of light behind the hero scene, so the drawing sits in front of something rather than on white. */
+.at-hero-scene::before {
+  content: "";
+  position: absolute;
+  inset-block: 10% 2%;
+  inset-inline: -8%;
+  border-radius: 48px;
+  background: radial-gradient(58% 58% at 50% 52%, rgba(31, 166, 162, 0.34), transparent 72%);
+  filter: blur(26px);
+  pointer-events: none;
+  z-index: 0;
+}
+.at-hero-scene .at-art {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 22px 30px rgba(6, 18, 30, 0.5));
+}
+.at-door .at-art,
+.at-tile .at-art,
+.at-panel .at-art,
+.at-tool-art .at-art,
+.at-subject-art .at-art {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.25, 1),
+    filter 0.28s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+.at-door:hover .at-art,
+.at-tile:hover .at-art,
+.at-panel:hover .at-art,
+a:hover .at-tool-art .at-art {
+  transform: translateY(-4px) scale(1.012);
+  filter: drop-shadow(0 12px 18px rgba(23, 50, 77, 0.22));
+}
+.scene-svg {
+  filter: drop-shadow(0 10px 18px rgba(23, 50, 77, 0.13));
+}
+.sc-art {
+  filter: drop-shadow(0 2px 3px rgba(23, 50, 77, 0.22));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-hero-scene .at-art {
+    animation: ill-float 9s ease-in-out infinite;
+  }
+  @keyframes ill-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .at-door .at-art,
+  .at-tile .at-art,
+  .at-panel .at-art,
+  .at-tool-art .at-art,
+  .at-subject-art .at-art {
+    transition: none;
+  }
+  .at-door:hover .at-art,
+  .at-tile:hover .at-art,
+  .at-panel:hover .at-art,
+  a:hover .at-tool-art .at-art {
+    transform: none;
+  }
+}
+@media print {
+  .at-art,
+  .scene-svg,
+  .sc-art,
+  .at-hero-scene::before {
+    filter: none;
+    animation: none;
+  }
+}
+
+/* ==== Scene depth: the drawn map and chart sit above the page ================================================
+   Same drawings, same colors; each layer gets a small shadow so road sits over grass, labels over road, and a
+   building over its own ground. Nothing here changes size or position, so maps stay aligned with their labels. */
+.sc-road {
+  filter: drop-shadow(0 1px 1px rgba(23, 50, 77, 0.28));
+}
+.sc-pill,
+.sc-road-tag {
+  filter: drop-shadow(0 1px 2px rgba(23, 50, 77, 0.3));
+}
+.sc-place,
+.sc-pin,
+.sc-compass,
+.sc-num,
+.sc-card {
+  filter: drop-shadow(0 2px 3px rgba(23, 50, 77, 0.24));
+}
+.sc-bar {
+  filter: drop-shadow(0 2px 1px rgba(23, 50, 77, 0.16));
+}
+.sc-land {
+  filter: drop-shadow(0 1px 0 rgba(23, 50, 77, 0.12));
+}

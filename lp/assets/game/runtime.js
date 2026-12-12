@@ -6,6 +6,7 @@
   "use strict";
   var TEMPLATES = {};
   var RM = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var CONFETTI = ["#1fa6a2", "#f2c15b", "#e07a5f", "#17324d"];
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -79,7 +80,13 @@
     root.innerHTML = "";
     var shell = el("div", { class: "lpg", "data-theme": game.theme || "harbor" });
     var live = el("p", { class: "lpg-live", "aria-live": "polite" });
-    var head = el("div", { class: "lpg-head" }, [el("h2", { class: "lpg-title", text: game.title || "Game" }), el("p", { class: "lpg-status" })]);
+    var statusEl = el("p", { class: "lpg-status" });
+    var meterFill = el("i");
+    var meter = el("div", { class: "lpg-meter", "aria-hidden": "true" }, [meterFill]);
+    var head = el("div", { class: "lpg-head" }, [
+      el("div", { class: "lpg-id" }, [el("h2", { class: "lpg-title", text: game.title || "Game" }), statusEl]),
+      meter,
+    ]);
     var stage = el("div", { class: "lpg-stage" });
     shell.append(head, stage, live);
     root.append(shell);
@@ -93,11 +100,58 @@
         }, 30);
       },
       status: function (msg) {
-        head.querySelector(".lpg-status").textContent = msg;
+        statusEl.textContent = msg;
+      },
+      /** The meter is decoration for the eye; the status pill carries the same fact as text. */
+      meter: function (pct) {
+        var p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+        meterFill.style.setProperty("inline-size", p + "%");
+      },
+      /** One call for both: a running game reports done/total once and keeps the two in step. */
+      progress: function (done, total, note) {
+        var n = total ? Math.round((done / total) * 100) : 0;
+        api.meter(n);
+        if (note) statusEl.textContent = note;
+        else statusEl.textContent = done + " / " + total;
+      },
+      confetti: function () {
+        if (RM) return null;
+        var wrap = el("span", { class: "lpg-confetti", "aria-hidden": "true" });
+        for (var k = 0; k < 22; k++) {
+          var bit = el("i");
+          bit.style.setProperty("--x", (k * 4.6 + (k % 3) * 2.4).toFixed(1) + "%");
+          bit.style.setProperty("--d", ((k % 6) * 0.05).toFixed(2) + "s");
+          bit.style.setProperty("--r", 170 + k * 31 + "deg");
+          bit.style.setProperty("--c", CONFETTI[k % CONFETTI.length]);
+          wrap.append(bit);
+        }
+        return wrap;
+      },
+      /** The finish panel every template shares: a badge, the result, and one way back in. */
+      celebrate: function (message, againLabel, againFn) {
+        var panel = el("div", { class: "lpg-done" }, [
+          api.confetti(),
+          el("span", { class: "lpg-badge", "aria-hidden": "true", text: "★" }),
+          el("p", { class: "lpg-big", text: message }),
+          againFn ? api.again(againLabel || "Play again", againFn) : null,
+        ]);
+        api.say(message);
+        return panel;
       },
       speakBtn: function (text) {
         if (!game.opts.tts || !("speechSynthesis" in window)) return null;
-        return el("button", { type: "button", class: "lpg-btn lpg-ghost lpg-say", "aria-label": "Hear: " + text, text: "Hear it", on: { click: function (e) { e.stopPropagation(); speak(text); } } });
+        return el("button", {
+          type: "button",
+          class: "lpg-btn lpg-ghost lpg-say",
+          "aria-label": "Hear: " + text,
+          text: "Hear it",
+          on: {
+            click: function (e) {
+              e.stopPropagation();
+              speak(text);
+            },
+          },
+        });
       },
       gloss: function (text) {
         return game.opts.gloss && text ? el("span", { class: "lpg-gloss", lang: "es", text: text }) : null;
@@ -140,7 +194,20 @@
       g.stage.innerHTML = "";
       toggle.innerHTML = "";
       [["memory", "Memory (cards face down)"], ["match", "Match (cards face up)"]].forEach(function (m) {
-        toggle.append(g.el("button", { type: "button", class: "lpg-btn lpg-small" + (mode === m[0] ? "" : " lpg-ghost"), "aria-pressed": String(mode === m[0]), text: m[1], on: { click: function () { mode = m[0]; start(); } } }));
+        toggle.append(
+          g.el("button", {
+            type: "button",
+            class: "lpg-btn lpg-small" + (mode === m[0] ? "" : " lpg-ghost"),
+            "aria-pressed": String(mode === m[0]),
+            text: m[1],
+            on: {
+              click: function () {
+                mode = m[0];
+                start();
+              },
+            },
+          }),
+        );
       });
       g.stage.append(toggle);
       var cards = [];
@@ -157,8 +224,25 @@
         return shown ? (c.side ? "Meaning: " : "Word: ") + c.text : "Card, face down";
       }
       cards.forEach(function (c, i) {
-        var face = g.el("span", { class: "lpg-face" }, [g.icon(c.text), g.el("span", { text: c.text }), c.side ? null : g.gloss(c.gloss)]);
-        var b = g.el("button", { type: "button", class: "lpg-card" + (mode === "match" ? " is-up" : ""), "aria-label": label(c, mode === "match"), "data-i": i }, [face]);
+        var face = g.el(
+          "span",
+          { class: "lpg-face" },
+          [g.icon(c.text), g.el("span", { text: c.text }), c.side ? null : g.gloss(c.gloss)],
+        );
+        var flip = g.el("span", { class: "lpg-flip" }, [
+          g.el("span", { class: "lpg-back" }),
+          g.el("span", { class: "lpg-face-wrap" }, [face]),
+        ]);
+        var b = g.el(
+          "button",
+          {
+            type: "button",
+            class: "lpg-card" + (mode === "match" ? " is-up" : ""),
+            "aria-label": label(c, mode === "match"),
+            "data-i": i,
+          },
+          [flip],
+        );
         c.btn = b;
         b.addEventListener("click", function () {
           if (busy || c.done || open.indexOf(c) >= 0) return;
@@ -207,12 +291,12 @@
         grid.append(b);
       });
       function status() {
-        g.status(found + " of " + pairs.length + " matched · " + moves + " tries");
+        g.progress(found, pairs.length, found + " of " + pairs.length + " matched · " + moves + " tries");
       }
       function finish() {
-        var done = g.el("div", { class: "lpg-done" }, [g.el("p", { class: "lpg-big", text: "All matched in " + moves + " tries." }), g.again("Play again", start)]);
-        g.stage.append(done);
-        g.say("All matched in " + moves + " tries.");
+        var movesLine = "All matched in " + moves + (moves === 1 ? " try." : " tries.");
+        g.stage.append(g.celebrate(movesLine, "Play again", start));
+        g.status(movesLine);
       }
       g.stage.append(grid);
       status();
@@ -241,6 +325,9 @@
       if (byCat[c].length < 5) byCat[c].push(r);
     });
     cats = cats.slice(0, 5);
+    var totalQ = cats.reduce(function (n, c) {
+      return n + byCat[c].length;
+    }, 0);
     var teams = [
       { name: "Team A", score: 0 },
       { name: "Team B", score: 0 },
@@ -254,10 +341,39 @@
         input.addEventListener("input", function () {
           t.name = input.value || "Team " + (i + 1);
         });
-        scores.append(g.el("div", { class: "lpg-team" }, [input, g.el("span", { class: "lpg-score", text: String(t.score) }), g.el("button", { type: "button", class: "lpg-btn lpg-ghost lpg-small", "aria-label": "Subtract 100 from " + t.name, text: "−100", on: { click: function () { t.score -= 100; board(); } } })]));
+        scores.append(
+          g.el("div", { class: "lpg-team" }, [
+            input,
+            g.el("span", { class: "lpg-score", text: String(t.score) }),
+            g.el("button", {
+              type: "button",
+              class: "lpg-btn lpg-ghost lpg-small",
+              "aria-label": "Subtract 100 from " + t.name,
+              text: "−100",
+              on: {
+                click: function () {
+                  t.score -= 100;
+                  board();
+                },
+              },
+            }),
+          ]),
+        );
       });
       if (teams.length < 4)
-        scores.append(g.el("button", { type: "button", class: "lpg-btn lpg-ghost lpg-small", text: "+ Team", on: { click: function () { teams.push({ name: "Team " + String.fromCharCode(65 + teams.length), score: 0 }); board(); } } }));
+        scores.append(
+          g.el("button", {
+            type: "button",
+            class: "lpg-btn lpg-ghost lpg-small",
+            text: "+ Team",
+            on: {
+              click: function () {
+                teams.push({ name: "Team " + String.fromCharCode(65 + teams.length), score: 0 });
+                board();
+              },
+            },
+          }),
+        );
       var table = g.el("div", { class: "lpg-board", style: null });
       table.style.setProperty("--cols", cats.length);
       cats.forEach(function (c) {
@@ -272,21 +388,50 @@
           }
           var id = c + "|" + row;
           var pts = (row + 1) * 100;
-          table.append(g.el("button", { type: "button", class: "lpg-tile" + (used[id] ? " is-used" : ""), disabled: used[id] ? true : null, "aria-label": c + " for " + pts + (used[id] ? ", done" : ""), text: used[id] ? "✓" : String(pts), on: { click: function () { ask(q, pts, id); } } }));
+          table.append(
+            g.el("button", {
+              type: "button",
+              class: "lpg-tile" + (used[id] ? " is-used" : ""),
+              disabled: used[id] ? true : null,
+              "aria-label": c + " for " + pts + (used[id] ? ", done" : ""),
+              text: used[id] ? "✓" : String(pts),
+              on: {
+                click: function () {
+                  ask(q, pts, id);
+                },
+              },
+            }),
+          );
         });
       }
       g.stage.append(scores, table);
       var left = Object.keys(byCat).reduce(function (n, c) {
-        return n + byCat[c].filter(function (_, r) {
-          return !used[c + "|" + r];
-        }).length;
+        return (
+          n +
+          byCat[c].filter(function (_, r) {
+            return !used[c + "|" + r];
+          }).length
+        );
       }, 0);
-      g.status(left ? left + " questions left" : "Board complete");
+      var done = totalQ - left;
+      g.progress(done, totalQ, left ? left + " questions left" : "Board complete");
       if (!left) {
         var best = teams.slice().sort(function (a, b) {
           return b.score - a.score;
         });
-        g.stage.append(g.el("div", { class: "lpg-done" }, [g.el("p", { class: "lpg-big", text: best[0].score === (best[1] || {}).score ? "A tie! Great teamwork." : best[0].name + " wins with " + best[0].score + "!" }), g.again("New game", function () { used = {}; teams.forEach(function (t) { t.score = 0; }); board(); })]));
+        var line =
+          best[0].score === (best[1] || {}).score
+            ? "A tie! Great teamwork."
+            : best[0].name + " wins with " + best[0].score + "!";
+        g.stage.append(
+          g.celebrate(line, "New game", function () {
+            used = {};
+            teams.forEach(function (t) {
+              t.score = 0;
+            });
+            board();
+          }),
+        );
       }
     }
     function ask(q, pts, id) {
@@ -294,11 +439,59 @@
       var answer = g.el("p", { class: "lpg-answer", hidden: true, text: q[1] || "" });
       var award = g.el("div", { class: "lpg-row", hidden: true });
       teams.forEach(function (t) {
-        award.append(g.el("button", { type: "button", class: "lpg-btn", text: t.name + " +" + pts, on: { click: function () { t.score += pts; used[id] = true; board(); } } }));
+        award.append(
+          g.el("button", {
+            type: "button",
+            class: "lpg-btn",
+            text: t.name + " +" + pts,
+            on: {
+              click: function () {
+                t.score += pts;
+                used[id] = true;
+                board();
+              },
+            },
+          }),
+        );
       });
-      award.append(g.el("button", { type: "button", class: "lpg-btn lpg-ghost", text: "No points", on: { click: function () { used[id] = true; board(); } } }));
-      var reveal = g.el("button", { type: "button", class: "lpg-btn", text: "Show the answer", on: { click: function () { answer.hidden = false; award.hidden = false; reveal.hidden = true; award.querySelector("button").focus(); g.say("Answer: " + (q[1] || "")); } } });
-      var card = g.el("div", { class: "lpg-question" }, [g.el("p", { class: "lpg-pts", text: pts + " points" }), g.el("p", { class: "lpg-big", text: q[0] }), g.speakBtn(q[0]), answer, g.el("div", { class: "lpg-row" }, [reveal, g.el("button", { type: "button", class: "lpg-btn lpg-ghost", text: "Back to the board", on: { click: board } })]), award]);
+      award.append(
+        g.el("button", {
+          type: "button",
+          class: "lpg-btn lpg-ghost",
+          text: "No points",
+          on: {
+            click: function () {
+              used[id] = true;
+              board();
+            },
+          },
+        }),
+      );
+      var reveal = g.el("button", {
+        type: "button",
+        class: "lpg-btn",
+        text: "Show the answer",
+        on: {
+          click: function () {
+            answer.hidden = false;
+            award.hidden = false;
+            reveal.hidden = true;
+            award.querySelector("button").focus();
+            g.say("Answer: " + (q[1] || ""));
+          },
+        },
+      });
+      var card = g.el("div", { class: "lpg-question" }, [
+        g.el("p", { class: "lpg-pts", text: pts + " points" }),
+        g.el("p", { class: "lpg-big", text: q[0] }),
+        g.speakBtn(q[0]),
+        answer,
+        g.el("div", { class: "lpg-row" }, [
+          reveal,
+          g.el("button", { type: "button", class: "lpg-btn lpg-ghost", text: "Back to the board", on: { click: board } }),
+        ]),
+        award,
+      ]);
       g.stage.append(card);
       reveal.focus();
       g.say(q[0]);
@@ -308,22 +501,38 @@
 
   /* ---------- Sentence Builder ---------- */
   TEMPLATES.builder = function (g, items) {
-    var sentences = items.map(function (r) {
-      return r.join(", ").trim();
-    }).filter(function (s) {
-      return s.split(/\s+/).length >= 2;
-    });
+    var sentences = items
+      .map(function (r) {
+        return r.join(", ").trim();
+      })
+      .filter(function (s) {
+        return s.split(/\s+/).length >= 2;
+      });
     var i = 0;
     var score = 0;
     function show() {
       g.stage.innerHTML = "";
       if (i >= sentences.length) {
-        g.stage.append(g.el("div", { class: "lpg-done" }, [g.el("p", { class: "lpg-big", text: "You built " + score + " of " + sentences.length + " sentences on the first try." }), g.again("Play again", function () { i = 0; score = 0; show(); })]));
+        g.stage.append(
+          g.celebrate(
+            "You built " + score + " of " + sentences.length + " sentences on the first try.",
+            "Play again",
+            function () {
+              i = 0;
+              score = 0;
+              show();
+            },
+          ),
+        );
         g.status("Done");
         return;
       }
       var target = sentences[i].split(/\s+/);
-      var bank = g.differentOrder(target.map(function (w, k) { return { w: w, k: k }; }));
+      var bank = g.differentOrder(
+        target.map(function (w, k) {
+          return { w: w, k: k };
+        }),
+      );
       var line = [];
       var tries = 0;
       var lineEl = g.el("div", { class: "lpg-line", "aria-label": "Your sentence" });
@@ -334,47 +543,118 @@
         bankEl.innerHTML = "";
         if (!line.length) lineEl.append(g.el("span", { class: "lpg-hint", text: "Tap words to build the sentence." }));
         line.forEach(function (t, pos) {
-          lineEl.append(g.el("button", { type: "button", class: "lpg-chip is-placed", "aria-label": "Remove " + t.w, text: t.w, on: { click: function () { line.splice(pos, 1); bank.push(t); draw(); } } }));
+          lineEl.append(
+            g.el("button", {
+              type: "button",
+              class: "lpg-chip is-placed",
+              "aria-label": "Remove " + t.w,
+              text: t.w,
+              on: {
+                click: function () {
+                  line.splice(pos, 1);
+                  bank.push(t);
+                  draw();
+                },
+              },
+            }),
+          );
         });
         bank.forEach(function (t, pos) {
-          bankEl.append(g.el("button", { type: "button", class: "lpg-chip", "aria-label": "Add " + t.w, text: t.w, on: { click: function () { bank.splice(pos, 1); line.push(t); draw(); var next = bankEl.querySelector("button") || checkBtn; next.focus(); } } }));
+          bankEl.append(
+            g.el("button", {
+              type: "button",
+              class: "lpg-chip",
+              "aria-label": "Add " + t.w,
+              text: t.w,
+              on: {
+                click: function () {
+                  bank.splice(pos, 1);
+                  line.push(t);
+                  draw();
+                  var next = bankEl.querySelector("button") || checkBtn;
+                  next.focus();
+                },
+              },
+            }),
+          );
         });
       }
-      var checkBtn = g.el("button", { type: "button", class: "lpg-btn", text: "Check", on: { click: function () {
-        tries++;
-        var built = line.map(function (t) { return t.w; }).join(" ");
-        if (built === target.join(" ")) {
-          if (tries === 1) score++;
-          fb.textContent = "Yes! " + built;
-          g.say("Correct. " + built);
-          i++;
-          setTimeout(show, g.RM ? 300 : 900);
-        } else if (line.length < target.length) {
-          fb.textContent = "Use every word. " + bank.length + " left.";
-        } else {
-          fb.textContent = "Not yet. The sentence starts with “" + target[0] + "”.";
-        }
-      } } });
-      g.stage.append(g.el("p", { class: "lpg-progress", text: "Sentence " + (i + 1) + " of " + sentences.length }), lineEl, bankEl, g.el("div", { class: "lpg-row" }, [checkBtn, g.speakBtn(sentences[i]), g.el("button", { type: "button", class: "lpg-btn lpg-ghost", text: "Clear", on: { click: function () { bank = bank.concat(line); line = []; draw(); } } })]), fb);
+      var checkBtn = g.el("button", {
+        type: "button",
+        class: "lpg-btn",
+        text: "Check",
+        on: {
+          click: function () {
+            tries++;
+            var built = line
+              .map(function (t) {
+                return t.w;
+              })
+              .join(" ");
+            if (built === target.join(" ")) {
+              if (tries === 1) score++;
+              fb.textContent = "Yes! " + built;
+              g.say("Correct. " + built);
+              i++;
+              setTimeout(show, g.RM ? 300 : 900);
+            } else if (line.length < target.length) {
+              fb.textContent = "Use every word. " + bank.length + " left.";
+            } else {
+              fb.textContent = "Not yet. The sentence starts with “" + target[0] + "”.";
+            }
+          },
+        },
+      });
+      g.stage.append(
+        lineEl,
+        bankEl,
+        g.el("div", { class: "lpg-row" }, [
+          checkBtn,
+          g.speakBtn(sentences[i]),
+          g.el("button", {
+            type: "button",
+            class: "lpg-btn lpg-ghost",
+            text: "Clear",
+            on: {
+              click: function () {
+                bank = bank.concat(line);
+                line = [];
+                draw();
+              },
+            },
+          }),
+        ]),
+        fb,
+      );
       draw();
-      g.status("Score " + score);
+      g.progress(i, sentences.length, "Sentence " + (i + 1) + " of " + sentences.length + " · Score " + score);
     }
     show();
   };
 
   /* ---------- Word Sort ---------- */
   TEMPLATES.sort = function (g, items) {
-    var rows = items.filter(function (r) { return r[1]; });
+    var rows = items.filter(function (r) {
+      return r[1];
+    });
     var groups = [];
     rows.forEach(function (r) {
       var c = r[1].trim();
       if (groups.indexOf(c) < 0) groups.push(c);
     });
     groups = groups.slice(0, 4);
-    rows = rows.filter(function (r) { return groups.indexOf(r[1].trim()) >= 0; }).slice(0, 16);
+    rows = rows
+      .filter(function (r) {
+        return groups.indexOf(r[1].trim()) >= 0;
+      })
+      .slice(0, 16);
     function start() {
       g.stage.innerHTML = "";
-      var words = g.shuffle(rows.map(function (r, k) { return { w: r[0], g: r[1].trim(), k: k, at: null }; }));
+      var words = g.shuffle(
+        rows.map(function (r, k) {
+          return { w: r[0], g: r[1].trim(), k: k, at: null };
+        }),
+      );
       var picked = null;
       var bank = g.el("div", { class: "lpg-bank", "aria-label": "Words to sort" });
       var bins = g.el("div", { class: "lpg-bins" });
@@ -382,35 +662,104 @@
       function draw() {
         bank.innerHTML = "";
         bins.innerHTML = "";
-        words.filter(function (w) { return w.at == null; }).forEach(function (w) {
-          bank.append(g.el("button", { type: "button", class: "lpg-chip" + (picked === w ? " is-picked" : ""), "aria-pressed": String(picked === w), text: w.w, on: { click: function () { picked = picked === w ? null : w; draw(); g.say(picked ? w.w + " picked. Now choose a group." : ""); } } }, [g.icon(w.w)].filter(Boolean)));
-        });
+        words
+          .filter(function (w) {
+            return w.at == null;
+          })
+          .forEach(function (w) {
+            bank.append(
+              g.el(
+                "button",
+                {
+                  type: "button",
+                  class: "lpg-chip" + (picked === w ? " is-picked" : ""),
+                  "aria-pressed": String(picked === w),
+                  text: w.w,
+                  on: {
+                    click: function () {
+                      picked = picked === w ? null : w;
+                      draw();
+                      g.say(picked ? w.w + " picked. Now choose a group." : "");
+                    },
+                  },
+                },
+                [g.icon(w.w)].filter(Boolean),
+              ),
+            );
+          });
         groups.forEach(function (name) {
-          var inBin = words.filter(function (w) { return w.at === name; });
-          var bin = g.el("div", { class: "lpg-bin" }, [g.el("button", { type: "button", class: "lpg-btn lpg-bin-btn", text: "Put in: " + name, disabled: picked ? null : true, on: { click: function () { if (!picked) return; picked.at = name; picked.wrong = false; g.say(picked.w + " is in " + name + "."); picked = null; draw(); } } })]);
+          var inBin = words.filter(function (w) {
+            return w.at === name;
+          });
+          var bin = g.el("div", { class: "lpg-bin" }, [
+            g.el("button", {
+              type: "button",
+              class: "lpg-btn lpg-bin-btn",
+              text: "Put in: " + name,
+              disabled: picked ? null : true,
+              on: {
+                click: function () {
+                  if (!picked) return;
+                  picked.at = name;
+                  picked.wrong = false;
+                  g.say(picked.w + " is in " + name + ".");
+                  picked = null;
+                  draw();
+                },
+              },
+            }),
+          ]);
           inBin.forEach(function (w) {
-            bin.append(g.el("button", { type: "button", class: "lpg-chip is-placed" + (w.wrong ? " is-wrong" : ""), "aria-label": w.w + " in " + name + ". Tap to take it back.", text: w.w, on: { click: function () { w.at = null; draw(); } } }));
+            bin.append(
+              g.el("button", {
+                type: "button",
+                class: "lpg-chip is-placed" + (w.wrong ? " is-wrong" : ""),
+                "aria-label": w.w + " in " + name + ". Tap to take it back.",
+                text: w.w,
+                on: {
+                  click: function () {
+                    w.at = null;
+                    draw();
+                  },
+                },
+              }),
+            );
           });
           bins.append(bin);
         });
-        g.status(words.filter(function (w) { return w.at != null; }).length + " of " + words.length + " sorted");
+        var sorted = words.filter(function (w) {
+          return w.at != null;
+        }).length;
+        g.progress(sorted, words.length, sorted + " of " + words.length + " sorted");
       }
-      var check = g.el("button", { type: "button", class: "lpg-btn", text: "Check my sort", on: { click: function () {
-        var wrong = 0;
-        words.forEach(function (w) {
-          if (w.at != null && w.at !== w.g) {
-            w.wrong = true;
-            wrong++;
-          }
-        });
-        var left = words.filter(function (w) { return w.at == null; }).length;
-        if (!wrong && !left) {
-          fb.textContent = "Every word is in the right group!";
-          g.stage.append(g.el("div", { class: "lpg-done" }, [g.again("Play again", start)]));
-        } else fb.textContent = (wrong ? wrong + " word" + (wrong > 1 ? "s are" : " is") + " in the wrong group (marked). " : "") + (left ? left + " still to sort." : "");
-        g.say(fb.textContent);
-        draw();
-      } } });
+      var check = g.el("button", {
+        type: "button",
+        class: "lpg-btn",
+        text: "Check my sort",
+        on: {
+          click: function () {
+            var wrong = 0;
+            words.forEach(function (w) {
+              if (w.at != null && w.at !== w.g) {
+                w.wrong = true;
+                wrong++;
+              }
+            });
+            var left = words.filter(function (w) {
+              return w.at == null;
+            }).length;
+            if (!wrong && !left) {
+              fb.textContent = "Every word is in the right group!";
+              g.stage.append(g.celebrate("Every word is in the right group!", "Play again", start));
+            } else
+              fb.textContent =
+                (wrong ? wrong + " word" + (wrong > 1 ? "s are" : " is") + " in the wrong group (marked). " : "") +
+                (left ? left + " still to sort." : "");
+            g.say(fb.textContent);
+            draw();
+          },
+        },
+      });
       g.stage.append(bank, bins, g.el("div", { class: "lpg-row" }, [check]), fb);
       draw();
     }
@@ -423,22 +772,38 @@
 
   /* ---------- Fill the Frame (cloze) ---------- */
   TEMPLATES.frame = function (g, items) {
-    var qs = items.map(function (r) {
-      var s = r.join(", ");
-      var m = /\[([^\]]+)\]/.exec(s);
-      return m ? { text: s, answer: m[1].trim() } : null;
-    }).filter(Boolean);
+    var qs = items
+      .map(function (r) {
+        var s = r.join(", ");
+        var m = /\[([^\]]+)\]/.exec(s);
+        return m ? { text: s, answer: m[1].trim() } : null;
+      })
+      .filter(Boolean);
     if (!qs.length) {
-      g.stage.append(g.el("p", { class: "lpg-empty", text: "Mark the missing word in each sentence with [square brackets]." }));
+      g.stage.append(
+        g.el("p", { class: "lpg-empty", text: "Mark the missing word in each sentence with [square brackets]." }),
+      );
       return;
     }
-    var bank = qs.map(function (q) { return q.answer; }).filter(function (w, k, a) { return a.indexOf(w) === k; });
+    var bank = qs
+      .map(function (q) {
+        return q.answer;
+      })
+      .filter(function (w, k, a) {
+        return a.indexOf(w) === k;
+      });
     var i = 0;
     var score = 0;
     function show() {
       g.stage.innerHTML = "";
       if (i >= qs.length) {
-        g.stage.append(g.el("div", { class: "lpg-done" }, [g.el("p", { class: "lpg-big", text: score + " of " + qs.length + " on the first try." }), g.again("Play again", function () { i = 0; score = 0; show(); })]));
+        g.stage.append(
+          g.celebrate(score + " of " + qs.length + " on the first try.", "Play again", function () {
+            i = 0;
+            score = 0;
+            show();
+          }),
+        );
         g.status("Done");
         return;
       }
@@ -446,7 +811,11 @@
       var parts = q.text.split(/\[[^\]]+\]/);
       var tries = 0;
       var fb = g.el("p", { class: "lpg-fb", "aria-live": "polite" });
-      var sentence = g.el("p", { class: "lpg-big lpg-sentence" }, [parts[0], g.el("span", { class: "lpg-blank", text: "_____" }), parts.slice(1).join("")]);
+      var sentence = g.el("p", { class: "lpg-big lpg-sentence" }, [
+        parts[0],
+        g.el("span", { class: "lpg-blank", text: "_____" }),
+        parts.slice(1).join(""),
+      ]);
       function check(value) {
         tries++;
         if (g.norm(value) === g.norm(q.answer)) {
@@ -465,21 +834,50 @@
       if (g.game.opts.bank !== false) {
         answerUi = g.el("div", { class: "lpg-bank", "aria-label": "Word bank" });
         g.shuffle(bank).forEach(function (w) {
-          answerUi.append(g.el("button", { type: "button", class: "lpg-chip", text: w, on: { click: function () { check(w); } } }));
+          answerUi.append(
+            g.el("button", {
+              type: "button",
+              class: "lpg-chip",
+              text: w,
+              on: {
+                click: function () {
+                  check(w);
+                },
+              },
+            }),
+          );
         });
       } else {
         var input = g.el("input", { type: "text", class: "lpg-input", "aria-label": "Missing word" });
-        answerUi = g.el("form", { class: "lpg-row", on: { submit: function (e) { e.preventDefault(); check(input.value); } } }, [input, g.el("button", { type: "submit", class: "lpg-btn", text: "Check" })]);
+        answerUi = g.el(
+          "form",
+          {
+            class: "lpg-row",
+            on: {
+              submit: function (e) {
+                e.preventDefault();
+                check(input.value);
+              },
+            },
+          },
+          [input, g.el("button", { type: "submit", class: "lpg-btn", text: "Check" })],
+        );
       }
-      g.stage.append(g.el("p", { class: "lpg-progress", text: "Sentence " + (i + 1) + " of " + qs.length }), sentence, g.speakBtn(q.text.replace(/\[[^\]]+\]/, "blank")), answerUi, fb);
-      g.status("Score " + score);
+      // append() turns a null argument into the text "null"; only add the button when speech is available.
+      g.stage.append(sentence);
+      var hear = g.speakBtn(q.text.replace(/\[[^\]]+\]/, "blank"));
+      if (hear) g.stage.append(hear);
+      g.stage.append(answerUi, fb);
+      g.progress(i, qs.length, "Sentence " + (i + 1) + " of " + qs.length + " · Score " + score);
     }
     show();
   };
 
   /* ---------- Speed Review (timer off unless turned on) ---------- */
   TEMPLATES.speed = function (g, items) {
-    var qs = items.filter(function (r) { return r[1]; });
+    var qs = items.filter(function (r) {
+      return r[1];
+    });
     if (qs.length < 2) {
       g.stage.append(g.el("p", { class: "lpg-empty", text: "Speed Review needs at least two lines: question, answer." }));
       return;
@@ -498,48 +896,79 @@
           if (left <= 0) {
             clearInterval(tick);
             end();
-          } else g.status("Score " + score + " · " + left + "s");
+          } else g.progress(60 - left, 60, "Score " + score + " · " + left + "s");
         }, 1000);
       show();
     }
     function end() {
       clearInterval(tick);
       g.stage.innerHTML = "";
-      g.stage.append(g.el("div", { class: "lpg-done" }, [g.el("p", { class: "lpg-big", text: "Score: " + score + " of " + Math.min(i, order.length) }), g.again("Play again", start)]));
+      var line = "Score: " + score + " of " + Math.min(i, order.length);
+      g.stage.append(g.celebrate(line, "Play again", start));
       g.status("Done");
-      g.say("Score " + score);
     }
     function show() {
       if (i >= order.length) return end();
       g.stage.innerHTML = "";
       var q = order[i];
-      var others = g.shuffle(qs.filter(function (r) { return r !== q && g.norm(r[1]) !== g.norm(q[1]); }).map(function (r) { return r[1]; })).filter(function (a, k, arr) { return arr.indexOf(a) === k; }).slice(0, 3);
+      var others = g
+        .shuffle(
+          qs
+            .filter(function (r) {
+              return r !== q && g.norm(r[1]) !== g.norm(q[1]);
+            })
+            .map(function (r) {
+              return r[1];
+            }),
+        )
+        .filter(function (a, k, arr) {
+          return arr.indexOf(a) === k;
+        })
+        .slice(0, 3);
       var choices = g.shuffle([q[1]].concat(others));
       var fb = g.el("p", { class: "lpg-fb", "aria-live": "polite" });
       var list = g.el("div", { class: "lpg-choices" });
       var tries = 0;
-      choices.forEach(function (c) {
-        var b = g.el("button", { type: "button", class: "lpg-choice", text: c, on: { click: function () {
-          tries++;
-          if (c === q[1]) {
-            if (tries === 1) score++;
-            b.classList.add("is-right");
-            fb.textContent = "Yes!";
-            i++;
-            setTimeout(show, g.RM ? 250 : 700);
-          } else {
-            b.classList.add("is-wrong");
-            b.disabled = true;
-            fb.textContent = "Not that one. Try again.";
-          }
-          g.say(fb.textContent);
-          g.status("Score " + score + (timerOn ? " · " + left + "s" : ""));
-        } } });
+      var letters = "ABCDEFGH";
+      choices.forEach(function (c, k) {
+        var b = g.el(
+          "button",
+          {
+            type: "button",
+            class: "lpg-choice",
+            on: {
+              click: function () {
+                tries++;
+                if (c === q[1]) {
+                  if (tries === 1) score++;
+                  b.classList.add("is-right");
+                  fb.textContent = "Yes!";
+                  i++;
+                  setTimeout(show, g.RM ? 250 : 700);
+                } else {
+                  b.classList.add("is-wrong");
+                  b.disabled = true;
+                  fb.textContent = "Not that one. Try again.";
+                }
+                g.say(fb.textContent);
+                g.status("Score " + score + (timerOn ? " · " + left + "s" : ""));
+              },
+            },
+          },
+          [g.el("span", { class: "lpg-key", "aria-hidden": "true", text: letters.charAt(k) }), g.el("span", { text: c })],
+        );
         list.append(b);
       });
-      g.stage.append(g.el("p", { class: "lpg-progress", text: "Question " + (i + 1) + " of " + order.length }), g.el("p", { class: "lpg-big" }, [g.icon(q[0]), q[0]]), g.speakBtn(q[0]), list, fb);
+      g.stage.append(g.el("p", { class: "lpg-big" }, [g.icon(q[0]), q[0]]));
+      var hear = g.speakBtn(q[0]);
+      if (hear) g.stage.append(hear);
+      g.stage.append(list, fb);
       list.querySelector("button").focus({ preventScroll: true });
-      g.status("Score " + score + (timerOn ? " · " + left + "s" : ""));
+      g.progress(
+        timerOn ? 60 - left : i,
+        timerOn ? 60 : order.length,
+        "Question " + (i + 1) + " of " + order.length + " · Score " + score + (timerOn ? " · " + left + "s" : ""),
+      );
     }
     start();
   };
