@@ -170,10 +170,11 @@ export const SKIP_FILE_RE =
 // timeline and Ori's learning state) and resume the exact checkpoint; their
 // controls live in a shadow root. The arcade and teacher pages beside them hold
 // no student state. The generic widget would offer a second, conflicting save.
+// living-evidence: uses its own versioned local-only state, including original and revised drafts; no generic identity or remote widget.
 // bcpss-teachers/studio/: the BCPSS Teacher Studio (teacher app) and its student-safe activity player keep
 // their own anonymous, device-local state (classes, favourites, per-activity resume and evidence codes in
 // core/store.js and core/evidence.js). The generic widget would offer a second, conflicting save.
 // access-practice-lab/prototypes/: flag-gated, unlinked prototypes (cause-effect). They hold no student work (only a
 // remembered language choice) and are not activities, so the generic widget would add a Save button with nothing to save.
 export const SKIP_PATH_RE =
-  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|manipulatives\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;
+  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/living-evidence\/|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|manipulatives\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;
