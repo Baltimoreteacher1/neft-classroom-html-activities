@@ -11,11 +11,32 @@ import { Pdf, wrap } from "../access-practice-lab/family-tour/pdf.js";
 import { activityPath, recommend } from "../access-practice-lab/family-tour/picks.js";
 import { clean, STAGES } from "../access-practice-lab/family-tour/state.js";
 import { SCENES } from "../access-practice-lab/src/early/scenes.js";
+import { familyTourElsewhere } from "../functions/_lib/language-page.js";
+import { frontRoute } from "../functions/_lib/lp-front.js";
 import { qrModules } from "../shared/qr/qr-code.mjs";
 import { picksJson } from "./build-family-tour-picks.mjs";
 
 const TOUR = "access-practice-lab/family-tour";
 const picks = JSON.parse(readFileSync(`${TOUR}/picks.json`, "utf8")).picks;
+
+test("no-script family links resolve on the tour's host", () => {
+  const page = readFileSync(`${TOUR}/index.html`, "utf8");
+  const links = [...page.matchAll(/href="(\/access-guide\/families\/[^"]*)"/g)].map((m) => m[1]);
+  assert.equal(links.length, 4);
+  for (const link of links) {
+    const route = frontRoute(link);
+    assert.equal(route.kind, "page", `${link} has a front route`);
+    assert.ok(existsSync(join(".", route.asset, "index.html")), `${link} has a built page`);
+  }
+  assert.equal(
+    familyTourElsewhere(new URL("https://thelanguagepage.com/access-practice-lab/family-tour/")),
+    null,
+  );
+  assert.equal(
+    familyTourElsewhere(new URL("https://eduwonderlab.com/access-practice-lab/family-tour/")),
+    "https://eduwonderlab.com/access-practice-lab/family",
+  );
+});
 
 test("picks.json is current with the lab content", () => {
   assert.equal(readFileSync(`${TOUR}/picks.json`, "utf8"), picksJson());

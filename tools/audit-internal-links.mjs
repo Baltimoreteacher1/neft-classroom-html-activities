@@ -40,6 +40,9 @@ const BUILT_ASSETS = new Set(["/assets/homework-lesson-models.js"]);
 // and is still reported). tools/lp/fixtures are pages that are broken ON PURPOSE, to prove the lp
 // gates fail when they should; they are not part of any site and are not scanned.
 const LP_DIR = join(ROOT, "lp");
+// This entry point is served only on thelanguagepage.com; other hosts redirect
+// it to their Family Corner (familyTourElsewhere in language-page.js).
+const LP_FAMILY_TOUR = join(ROOT, "access-practice-lab", "family-tour", "index.html");
 const FIXTURES_DIR = join(ROOT, "tools", "lp", "fixtures");
 
 // ---- gather source HTML files ----
@@ -155,9 +158,9 @@ for (const file of htmlFiles) {
     // Practice / Family / Assignments pages are rendered by a Pages Function (functions/_lib/pfa):
     // a link resolves only if the renderer really answers it.
     if (routePfa(pathname)) continue;
-    // Language Page front routes, for links written inside lp/ pages.
+    // Language Page front routes, for lp/ pages and its host-exclusive family tour.
     if (
-      file.startsWith(`${LP_DIR}/`) &&
+      (file.startsWith(`${LP_DIR}/`) || file === LP_FAMILY_TOUR) &&
       url.startsWith("/") &&
       frontRoute(pathname).kind === "page"
     )

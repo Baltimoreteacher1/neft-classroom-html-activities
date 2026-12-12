@@ -144,6 +144,12 @@ for (const w of [1280, 390]) {
   }
 
   // quest walk at desktop width
+  await p.goto(`${base}/quest`, { waitUntil: "networkidle" });
+  await p.locator(".mlq-pickhead").waitFor();
+  ok((await p.locator(".mlq-skills").count()) === 0, "picker waits for a grade selection");
+  await p.goto(`${base}/quest?grade=0`, { waitUntil: "networkidle" });
+  await p.locator(".mlq-skills").waitFor();
+  ok((await p.locator('.mlq-skill[href*="g0-"]').count()) > 0, "Kindergarten remains selectable");
   await p.goto(`${base}/quest/${SKILL.replace(".", "-")}?rive=on`, { waitUntil: "networkidle" });
   await p.locator("#mlq-st-h").waitFor();
   await settle(p, 2500);
@@ -183,11 +189,7 @@ for (const w of [1280, 390]) {
     }
     if (s === "read") await p.screenshot({ path: `${OUT}/q-after-read.png`, fullPage: true });
   }
-  ok(
-    (await p.locator(".mlq-talk").count()) === 1 ||
-      (await p.locator("#mlq-st-h", { hasText: "Write" }).count()) === 1,
-    "speak finishes into talk or write",
-  );
+  ok((await p.locator(".mlq-talk").count()) === 1, "speaking practice is shown before writing");
   if (await p.locator("#mlq-st-h", { hasText: "Speak" }).count()) {
     await p.screenshot({ path: `${OUT}/q-talk.png`, fullPage: true });
     await p.locator(".mlq-done [data-mlq-go]").click();
@@ -229,6 +231,10 @@ for (const w of [1280, 390]) {
   );
   await p.locator("[data-mlq-finish]").click();
   await p.locator(".mlq-finish").waitFor();
+  ok(
+    (await p.locator(".mlq-finish").innerText()).includes("The ratios are equivalent"),
+    "finish shows the learner's saved explanation",
+  );
   await settle(p, 1200);
   await p.screenshot({ path: `${OUT}/q-finish.png`, fullPage: true });
   const stored = await p.evaluate(() =>
@@ -239,6 +245,22 @@ for (const w of [1280, 390]) {
   await p.reload({ waitUntil: "networkidle" });
   await p.locator("#mlq-st-h").waitFor();
   ok((await p.locator(".mlq-finish").count()) === 1, "reload resumes at the finish");
+  await p.goto(`${base}/quest`, { waitUntil: "networkidle" });
+  await p.locator(".mlq-return a").click();
+  await p.locator(".mlq-finish").waitFor();
+  ok(
+    (await p.locator(".mlq-finish").innerText()).includes("The ratios are equivalent"),
+    "saved quest link restores the explanation",
+  );
+  await p.getByRole("link", { name: "Try a math story" }).click();
+  await p.getByRole("heading", { name: "Mathematical Story Studio" }).waitFor();
+  ok(true, "the same-skill math story opens from the finish");
+  await p.evaluate(() => localStorage.removeItem("accessPracticeLab:v1:mls-quest"));
+  await p.goto(`${base}/quest`, { waitUntil: "networkidle" });
+  ok(
+    (await p.locator(".mlq-return").count()) === 0,
+    "a stale last-quest pointer does not promise erased work",
+  );
   ok(p.errs.length === 0, `quest: no console errors ${p.errs.slice(0, 3).join(" | ")}`);
   await p.context().close();
 }

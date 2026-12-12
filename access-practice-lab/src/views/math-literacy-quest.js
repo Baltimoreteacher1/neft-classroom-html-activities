@@ -29,6 +29,7 @@ import { speak, stop as stopSpeech } from "../speech.js";
 import { announce, ensureStylesheet, html, icon, raw, storage, toHtml } from "../util.js";
 
 const KEY = "accessPracticeLab:v1:mls-quest";
+const LAST_KEY = "accessPracticeLab:v1:mls-quest-last";
 const NAMES = {
   listen: ["Listen", "Escuchar"],
   read: ["Read", "Leer"],
@@ -62,6 +63,7 @@ function save(id, progress) {
   const all = loadAll();
   all[id] = progress;
   storage.set(KEY, JSON.stringify(all));
+  storage.set(LAST_KEY, JSON.stringify({ id, support: progress.placedSupport || "standard" }));
 }
 
 /* ------------------------------------------------------------------------------------------------ module state */
@@ -141,7 +143,17 @@ export async function render(ctx, i18n, sub, h) {
 
 async function pickerHTML(h) {
   const inv = await loadInventory();
-  const g = GRADES.includes(Number(param("grade"))) ? Number(param("grade")) : null;
+  const grade = param("grade");
+  const g = grade !== "" && GRADES.includes(Number(grade)) ? Number(grade) : null;
+  let last = null;
+  try {
+    const saved = JSON.parse(storage.get(LAST_KEY) || "null");
+    const skill = inv.skills.find((s) => s.id === saved?.id);
+    if (skill && loadAll()[saved.id] && (!saved.support || Q.SUPPORTS.includes(saved.support)))
+      last = { ...saved, skill };
+  } catch {
+    // Ignore old or damaged local preferences; grade selection still works.
+  }
   return html`${h.crumbs(I, ["Language Quest", null])}
     <header class="panel mlq-head mlq-pickhead">
       <div>
@@ -156,6 +168,14 @@ async function pickerHTML(h) {
       </div>
       ${compassHTML({ listen: 0, speak: 0, read: 0, write: 0, focus: 0 }, S("The four stations: listen, speak, read and write.", "Las cuatro estaciones: escuchar, hablar, leer y escribir."), { cls: "is-small" })}
     </header>
+    ${last ? html`<section class="panel mlq-return" aria-labelledby="mlq-return-h">
+      <div>
+        <p class="eyebrow">${T("Saved on this device", "Guardado en este dispositivo")}</p>
+        <h2 id="mlq-return-h">${T("Return to your quest", "Vuelve a tu misión")}</h2>
+        <p>${last.skill.title} · ${gradeLabel(last.skill.grade)}</p>
+      </div>
+      <a class="btn primary" href="${mh(`quest/${last.id}`, { support: last.support })}">${T("Open saved quest", "Abrir misión guardada")}</a>
+    </section>` : ""}
     <section class="panel">
       <h2>${T("1. Choose your grade", "1. Elige tu grado")}</h2>
       <ul class="mlq-grades">
@@ -207,7 +227,8 @@ function doneMark(id) {
 
 function navHTML() {
   const v = Q.questValues(st.quest, st.progress);
-  return html`<ol class="mlq-nav">
+  const completed = Q.STATION_ORDER.filter((s) => v[s] >= 1).length;
+  return html`<p class="mlq-map-progress">${T(`${completed} of 4 station activities complete`, `${completed} de 4 actividades de estación completas`)}</p><ol class="mlq-nav">
     ${Q.STATION_ORDER.map((s, i) => {
       const state = v[s] >= 1 ? S("done", "terminado") : v[s] > 0 ? S("started", "empezado") : "";
       return html`<li>
@@ -335,7 +356,7 @@ function feedbackHTML(s, it, onRight) {
     fb.status === "right"
       ? html`<button type="button" class="btn primary" data-mlq-next="${s}">
           ${icon("arrow-right")}
-          ${last ? T("Next station", "Siguiente estación") : T("Next question", "Siguiente pregunta")}
+          ${last && s === "speak" ? T("Try speaking", "Practica hablar") : last ? T("Next station", "Siguiente estación") : T("Next question", "Siguiente pregunta")}
         </button>`
       : "";
   return html`<div data-mlq-fb tabindex="-1">
@@ -453,9 +474,8 @@ function speakHTML() {
       </p>
       ${choicesHTML("speak", it, "answerIndex")}${feedbackHTML("speak", it, hear)}`;
   }
-  return html`${doneHTML("speak", T("You chose the right joining words. Now talk about the math.", "Elegiste las palabras correctas para unir. Ahora habla de las matemáticas."))}
-    <section class="mlq-talk" aria-labelledby="mlq-talk-h">
-      <h3 id="mlq-talk-h">${T("Your turn to talk", "Tu turno de hablar")}</h3>
+  return html`<section class="mlq-talk" aria-labelledby="mlq-talk-h">
+      <h3 id="mlq-talk-h" tabindex="-1">${T("Your turn to talk", "Tu turno de hablar")}</h3>
       <p>${P.skill}</p>
       <ul class="mlq-frames">
         ${P.frames.map((f) => html`<li>${f}</li>`)}
@@ -464,7 +484,8 @@ function speakHTML() {
         ${T("Use one sentence starter. Say it to a partner, or record it here.", "Usa un inicio de oración. Dilo a un compañero o grábalo aquí.")}
       </p>
       ${recorderHTML(`mlq-${st.quest.id}`, { prompt: P.frames[0] || "", i18n: I, recording: isRecording(`mlq-${st.quest.id}`) })}
-    </section>`;
+    </section>
+    ${doneHTML("speak", T("You chose the joining words. When you are ready, continue to writing.", "Elegiste las palabras de conexión. Cuando quieras, continúa a escribir."))}`;
 }
 
 function writeHTML() {
@@ -511,6 +532,7 @@ function ownHTML(W) {
     </p>
     <section class="mlq-own" aria-labelledby="mlq-own-h">
       <h3 id="mlq-own-h">${T("Now write your own", "Ahora escribe la tuya")}</h3>
+      <p>${T("Try your own explanation. The check looks for connecting words and lesson vocabulary; a person can help check whether your math makes sense.", "Escribe tu propia explicación. La revisión busca palabras de conexión y vocabulario de la lección; una persona puede ayudarte a revisar si las matemáticas tienen sentido.")}</p>
       ${W.frame ? html`<p>${T("Sentence starter:", "Inicio de oración:")} <em>${W.frame}</em></p>` : ""}
       ${
         W.wordBank.length
@@ -536,8 +558,8 @@ function ownHTML(W) {
               why:
                 res.status === "right"
                   ? S(
-                      "You gave a reason and used the math words.",
-                      "Diste una razón y usaste las palabras de matemáticas.",
+                      "Your sentence includes a connecting word and a lesson word. Read it again: does your reason explain the math?",
+                      "Tu oración incluye una palabra de conexión y una palabra de la lección. Léela de nuevo: ¿tu razón explica las matemáticas?",
                     )
                   : !res.reason
                     ? S("Add a reason with because or so.", "Agrega una razón con because o so.")
@@ -549,22 +571,27 @@ function ownHTML(W) {
           : ""
       }
     </section>
-    ${doneHTML("write", T("You built the sentence that explains the math.", "Construiste la oración que explica las matemáticas."))}`;
+    ${doneHTML("write", T("You built the model sentence. Your own explanation is optional and saves on this device.", "Construiste la oración modelo. Tu explicación es opcional y se guarda en este dispositivo."))}`;
 }
 
 function finishHTML() {
   const q = st.quest;
   return html`<div class="mlq-finish">
     <h2 id="mlq-st-h" tabindex="-1">
-      ${icon("star")} ${T("You finished all four stations", "Terminaste las cuatro estaciones")}
+      ${icon("star")} ${T("You completed the four station activities", "Completaste las actividades de las cuatro estaciones")}
     </h2>
     <ul class="mlq-cando">
       ${Q.STATION_ORDER.map((s) => html`<li class="is-${s}"><strong>${nm(s)}</strong> ${q.stations[s].skill}</li>`)}
     </ul>
     <p>${q.languageObjective}</p>
+    <p>${T("You answered the listening, reading and sentence questions and built a model sentence. Speaking aloud and writing your own explanation are optional.", "Respondiste las preguntas de escuchar, leer y completar oraciones, y construiste una oración modelo. Hablar en voz alta y escribir tu propia explicación son opcionales.")}</p>
+    ${st.progress.own?.trim() ? html`<section class="mlq-own"><h3>${T("Your explanation", "Tu explicación")}</h3><p>${st.progress.own}</p></section>` : ""}
     <p class="mlq-finish-links">
       <a class="btn primary" href="${mh(`play/${q.id}/auto`)}"
         >${icon("arrow-right")} ${T("Play a game with this skill", "Juega con esta destreza")}</a
+      >
+      <a class="btn" href="${mh(`learn/${q.id}/story-studio`, { support: q.support })}"
+        >${T("Try a math story", "Prueba una historia matemática")}</a
       >
       <a class="btn" href="${mh("quest", { grade: q.grade })}"
         >${T("Choose another skill", "Elige otra destreza")}</a
@@ -714,6 +741,8 @@ export function onClick(e, ctx) {
     st.fb = null;
     const s = next.dataset.mlqNext;
     if (stationDoneAfter(s)) {
+      // Show the optional oral practice before moving on: the choice items alone do not require speaking.
+      if (s === "speak") return (refresh(root, { focus: "#mlq-talk-h" }), true);
       const n = Q.nextStation(st.quest, st.progress);
       if (n) return (goStation(root, n), true);
       return (finish(root), true);
@@ -797,8 +826,8 @@ export function onClick(e, ctx) {
     announce(
       st.progress.ownStatus === "right"
         ? S(
-            "Your sentence gives a reason and uses math words.",
-            "Tu oración da una razón y usa palabras de matemáticas.",
+            "Your sentence includes a connecting word and a lesson word. Check whether your reason explains the math.",
+            "Tu oración incluye una palabra de conexión y una palabra de la lección. Revisa si tu razón explica las matemáticas.",
           )
         : S(
             "Look at the feedback under your sentence.",

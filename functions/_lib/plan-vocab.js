@@ -6678,6 +6678,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/access-practice-lab/living-evidence/",
+    title: "The Rain Garden Investigation",
+    category: "Practice",
+    unit: null,
+  },
+  {
     path: "/access-practice-lab/support/",
     title: "Contact and help | The Language Page",
     category: "Practice",

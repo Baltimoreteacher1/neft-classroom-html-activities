@@ -302,10 +302,10 @@ for (const file of htmlFiles) {
     if (!targetExists(abs)) {
       if (isFunctionBackedRoute(link)) continue;
       // The Language Page (lp/) is served on thelanguagepage.com from this project: its clean URLs
-      // (/practice/, /content/...) are answered by functions/_lib/lp-front.js, so a link inside an lp/
-      // page also resolves when the front router has that exact route (an unknown one is `missing`).
+      // (/practice/, /content/...) are answered by functions/_lib/lp-front.js. The family tour entry
+      // is also exclusive to that host; other hosts redirect it to their Family Corner.
       if (
-        relFile.startsWith("lp/") &&
+        (relFile.startsWith("lp/") || relFile === "access-practice-lab/family-tour/index.html") &&
         link.startsWith("/") &&
         frontRoute(link.split("#")[0].split("?")[0]).kind === "page"
       )

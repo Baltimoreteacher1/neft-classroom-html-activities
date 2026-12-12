@@ -107,7 +107,7 @@ export const SKIP_TOPLEVEL = new Set([
 //   - worksheet-answer-key.html → teacher print keys (gated by isTeacherSurface
 //     via the answer-key substring; no student work to save)
 export const SKIP_FILE_RE =
-  /(^|[/\\])(404|sitemap|robots)\b|(^|[/\\])(printable|worksheet-answer-key)\.html$/i;
+  /(^|[/\\])(404|sitemap|robots)\b|(^|[/\\])(printable|worksheet(?:-\d+)?-answer-key)\.html$/i;
 
 // Path patterns for surfaces with no capturable student state for the generic
 // widget. The injector applies this to INJECTION ONLY (revert stays allowed so

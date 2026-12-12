@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "e5cbbfe80cf8";
+const BUILD_HASH = "c590d417538c";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -780,7 +780,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/flagship/newsroom-challenge.js?v=5ee78",
   "/access-practice-lab/src/flagship/ui.js?v=47184",
   "/access-practice-lab/src/future-language/action-engine.js?v=b59a7",
-  "/access-practice-lab/src/future-language/boost.js?v=8e5cc",
+  "/access-practice-lab/src/future-language/boost.js?v=0a0e6",
   "/access-practice-lab/src/future-language/card-art.js?v=d87ac",
   "/access-practice-lab/src/future-language/catalog.js?v=af6bb",
   "/access-practice-lab/src/future-language/character-archetypes.js?v=7e0a0",
@@ -794,7 +794,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/evidence-check.js?v=d30ca",
   "/access-practice-lab/src/future-language/evidence-plates.js?v=99903",
   "/access-practice-lab/src/future-language/evidence-prompts.js?v=a9b87",
-  "/access-practice-lab/src/future-language/garden3d.js?v=28956",
+  "/access-practice-lab/src/future-language/garden3d.js?v=1ebd5",
   "/access-practice-lab/src/future-language/hub-top.js?v=c9b82",
   "/access-practice-lab/src/future-language/hub-view.js?v=c3452",
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
@@ -822,7 +822,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/stage-live.js?v=8ff31",
   "/access-practice-lab/src/future-language/stage-motion.js?v=39450",
   "/access-practice-lab/src/future-language/state.js?v=ff010",
-  "/access-practice-lab/src/future-language/twist.js?v=299c6",
+  "/access-practice-lab/src/future-language/twist.js?v=e473d",
   "/access-practice-lab/src/future-language/voice-stage.js?v=cbf7d",
   "/access-practice-lab/src/future-language/wetland-model.js?v=fba85",
   "/access-practice-lab/src/future-language/wetland-rive.js?v=bf7bc",
@@ -1765,7 +1765,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/math-literacy-fluency.js?v=1ec6d",
   "/access-practice-lab/src/views/math-literacy-play.js?v=79787",
   "/access-practice-lab/src/views/math-literacy-present.js?v=295ee",
-  "/access-practice-lab/src/views/math-literacy-quest.js?v=ebed8",
+  "/access-practice-lab/src/views/math-literacy-quest.js?v=94f61",
   "/access-practice-lab/src/views/math-literacy-today.js?v=69cdf",
   "/access-practice-lab/src/views/math-literacy-words-panels.js?v=45ea8",
   "/access-practice-lab/src/views/math-literacy-words.js?v=7e899",

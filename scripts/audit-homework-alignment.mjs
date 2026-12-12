@@ -223,8 +223,9 @@ const lessons = loadLessons();
    denominator and still reporting "all compliant". Was 74 until the book-TOC
    renumber brought the curriculum to 84, and 164 until lesson 9-4 gained its
    Apply Day on 2026-09-20. 166 since 2026-09-22, when lesson 3-2 — the one
-   lesson taught over three sections — gained its Section 3 page. */
-const expectedCount = 168;
+   lesson taught over three sections — gained its Section 3 page. 169 includes the hand-authored Unit 6 test review,
+   whose config and family homework page intentionally exist outside the numbered lesson spine. */
+const expectedCount = 169;
 const failures = [];
 const alignmentRows = [];
 
