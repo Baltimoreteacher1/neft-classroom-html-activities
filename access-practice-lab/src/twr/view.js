@@ -8,7 +8,7 @@ import { i18nFor } from "../i18n.js";
 import { frameHTML, familyTeacherHTML, hearBtn, hearPairHTML } from "../prep/ui.js";
 import { stop as stopSpeech } from "../speech.js";
 import { announce, BASE, html, icon, raw, toHtml } from "../util.js";
-import { checkItem, itemKey, renderItem } from "./items.js";
+import { checkItem, itemKey, placeLine, renderItem } from "./items.js";
 import {
   isDone,
   loadState,
@@ -22,13 +22,23 @@ import {
 } from "./model.js";
 import { lensHref } from "./hub-extras.js";
 import { STRATEGIES, TWR_STEPS } from "./registry.js";
-import { firstTryStreak, mirrorParts, wordBank } from "./write-tools.js";
+import {
+  LANES,
+  composeLanes,
+  firstTryStreak,
+  hasLanes,
+  lanesFromText,
+  mirrorParts,
+  wordBank,
+} from "./write-tools.js";
+import { xray } from "./xray.js";
+import { legendHTML, modelHTML, partsHTML } from "./xray-ui.js";
 
 /** Links keep the lens the hub was opened with (?subject=, ?from=teacher). */
 export const twrHref = (slug, id, band) =>
   lensHref(`${slug ? `/${slug}` : ""}${id ? `/${id}` : ""}`, band);
 
-let cur = null; // { strat, set, sets, st, band, I }
+let cur = null; // { strat, set, sets, st, band, I, xray }
 
 export async function setsFor(slug, band) {
   const data = await loadTwr(band, slug);
@@ -82,17 +92,16 @@ export async function render(ctx, slug, setId, band) {
   };
 }
 
-function learnHTML(I, set) {
+function learnHTML(I, set, slug) {
   const L = set.learn;
   const n = set.items.length;
   return html`<section class="twr-move" aria-label="${I.S("The move", "La estrategia")}">
       <p class="twr-label">${I.T("The move", "La estrategia")}</p>
       <p class="twr-rule">${icon("bulb")} <span>${I.T(L.rule, L.ruleEs)}</span></p>
     </section>
-    <figure class="twr-model">
+    <figure class="twr-model ${cur.xray ? "is-xray" : ""}">
       <figcaption>${I.T("See it in a sentence", "Mírala en una oración")}</figcaption>
-      <p lang="en">${L.model}</p>
-      ${hearPairHTML(I, L.model)}
+      ${modelHTML(I, slug, set, cur.xray, hearPairHTML(I, L.model))}
     </figure>
     <p class="twr-notice">
       ${icon("sparkle")} <strong>${I.T("Look closer:", "Fíjate:")}</strong> ${L.notice}
@@ -117,7 +126,7 @@ function practiceHTML(I, set, st, band) {
       <span class="twr-progress-text" aria-hidden="true">${n + 1} / ${set.items.length}</span>
       ${streakHTML(I, set, st, n)}
     </p>
-    ${renderItem(I, set, n, st, early(band))}`;
+    ${renderItem(I, set, n, st, early(band), cur.strat.slug)}`;
 }
 
 const nSay = (st) => (st.answers?.say || []).length;
@@ -140,12 +149,17 @@ function wordBankHTML(I, w) {
   </div>`;
 }
 
-/** The learner's own writing, with the checklist words lit as they appear. Visual only: the checklist speaks. */
-function mirrorHTML(w, text) {
-  const parts = mirrorParts(w, text);
-  const body = parts.map((p) => (p.hit ? html`<mark class="twr-hit">${p.text}</mark>` : html`${p.text}`));
+/** The learner's own writing, X-rayed: the parts of the move in color with their labels, checklist words lit. The
+ *  colored copy is visual (aria-hidden); the legend under it names the parts in words for everyone. */
+function mirrorHTML(I, w, text, slug) {
+  const x = String(text || "").trim() ? xray(slug, text) : null;
+  const parts = x ? [] : mirrorParts(w, text);
+  const body = x
+    ? partsHTML(I, x, w)
+    : parts.map((p) => (p.hit ? html`<mark class="twr-hit">${p.text}</mark>` : html`${p.text}`));
+  const empty = !x && !parts.length;
   // One line on purpose: the mirror keeps the learner's own line breaks (pre-wrap), so template whitespace would show.
-  return html`<p class="twr-mirror ${parts.length ? "" : "is-empty"}" data-twr-mirror data-no-wordpop aria-hidden="true" lang="en">${body}</p>`;
+  return html`<div class="twr-mirror-wrap" data-twr-mirror-wrap><p class="twr-mirror ${x ? "twr-xray-line is-on" : ""} ${empty ? "is-empty" : ""}" data-twr-mirror data-no-wordpop aria-hidden="true" lang="en">${body}</p>${x ? html`<div class="twr-xray-mine"><span class="twr-xray-mine-label">${icon("sparkle")} ${I.T("X-ray of your writing:", "Radiografía de tu escritura:")}</span>${legendHTML(I, x, I.S("Parts found in your writing", "Partes que hay en tu escritura"))}</div>` : ""}</div>`;
 }
 
 function checklistHTML(I, w, text) {
@@ -161,6 +175,44 @@ function checklistHTML(I, w, text) {
     </ul>
   </div>`;
 }
+
+const LANE_JOB = {
+  because: [["gives the reason", "da la razón"], ["Why is it true?", "¿Por qué es cierto?"]],
+  but: [["shows a surprise or a difference", "muestra una sorpresa o una diferencia"], ["What is surprising or different?", "¿Qué es sorprendente o diferente?"]],
+  so: [["tells what happened next", "dice lo que pasó después"], ["What happens because of it?", "¿Qué pasa por eso?"]],
+};
+const LANE_ROLE = { because: "reason", but: "contrast", so: "result" };
+
+/** Because · But · So, three lanes: the stem is written for the learner, each lane adds one ending. */
+function lanesHTML(I, w, st) {
+  const lanes = st.answers?.lanes || {};
+  const stem = w.text.trim().replace(/[.!?]+$/, "");
+  return html`<div class="twr-lanes" role="group" aria-label="${I.S("Finish the stem three ways", "Termina el comienzo de tres maneras")}">
+    ${LANES.map(
+      (word) => html`<div class="twr-lane xr-${LANE_ROLE[word]}">
+        <label class="twr-lane-head" for="twrLane-${word}">
+          <span class="twr-lane-stem" lang="en">${stem}${word === "because" ? "" : ","}</span>
+          <span class="twr-lane-word" lang="en">${word}</span>
+          <span class="twr-lane-job">${I.T(LANE_JOB[word][0][0], LANE_JOB[word][0][1])}</span>
+        </label>
+        <textarea
+          id="twrLane-${word}"
+          class="prep-textarea twr-lane-input"
+          rows="2"
+          data-twr-lane="${word}"
+          lang="en"
+          placeholder="${I.S(LANE_JOB[word][1][0], LANE_JOB[word][1][1])}"
+        >
+${lanes[word] || ""}</textarea
+        >
+      </div>`,
+    )}
+  </div>`;
+}
+
+/** Lanes are on for a because-but-so set unless the learner chose one box, or typed there before lanes existed. */
+const lanesOn = (slug, w, st) =>
+  hasLanes(slug, w) && !st.laneOff && !(st.answers?.write && !st.answers?.lanes);
 
 function writeHTML(I, set, st, band) {
   const w = set.write;
@@ -202,6 +254,19 @@ function writeHTML(I, set, st, band) {
       </div>`;
   }
   const text = st.answers?.write || "";
+  const slug = cur.strat.slug;
+  const laned = lanesOn(slug, w, st);
+  const switcher = hasLanes(slug, w)
+    ? laned
+      ? html`<button type="button" class="btn small" data-prep-act="lanes-off">${I.T("Type all three in one box", "Escribir las tres en un cuadro")}</button>`
+      : html`<button type="button" class="btn small" data-prep-act="lanes-on">${icon("grid")} ${I.T("Use the three-lane builder", "Usar el constructor de tres carriles")}</button>`
+    : "";
+  if (laned)
+    return html`${head} ${lanesHTML(I, w, st)} ${mirrorHTML(I, w, text, slug)}
+      <p class="twr-write-tools">
+        ${hearBtn(I, text || w.prompt, I.T("Hear my writing", "Escuchar lo que escribí"))} ${switcher}
+      </p>
+      ${checklistHTML(I, w, text)} ${modelBoxHTML(I, w, st, text)}`;
   return html`${head}
     <label class="visually-hidden" for="twrWrite">${I.T("Your writing", "Tu escritura")}</label>
     <textarea
@@ -213,13 +278,17 @@ function writeHTML(I, set, st, band) {
       placeholder="${I.S("Write here…", "Escribe aquí…")}"
     >
 ${text}</textarea>
-    ${wordBankHTML(I, w)} ${mirrorHTML(w, text)}
+    ${wordBankHTML(I, w)} ${mirrorHTML(I, w, text, slug)}
     <p class="twr-write-tools">
       ${w.frame ? html`<button type="button" class="btn small" data-prep-act="frame">${I.T("Use the starter", "Usar el comienzo")}</button>` : ""}
-      ${hearBtn(I, text || w.prompt, I.T("Hear my writing", "Escuchar lo que escribí"))}
+      ${hearBtn(I, text || w.prompt, I.T("Hear my writing", "Escuchar lo que escribí"))} ${switcher}
     </p>
-    ${checklistHTML(I, w, text)}
-    ${
+    ${checklistHTML(I, w, text)} ${modelBoxHTML(I, w, st, text)}`;
+}
+
+/** "Show a model" (after three words), then the model to compare with. */
+function modelBoxHTML(I, w, st, text) {
+  return html`${
       st.modelSeen
         ? html`<div class="feedback is-right twr-model-box" role="status">
             <p class="fb-title">
@@ -251,6 +320,37 @@ const FINISH_NOTE = [
   ["Strong work. You used the move like a writer.", "Excelente. Usaste la estrategia como un escritor."],
 ];
 
+/** The Sentence Card: the learner's finished writing, X-rayed, with the move it practiced. Printable on its own. */
+function cardHTML(I, set, st, band, strat, stars) {
+  const text = st.answers.write;
+  const x = xray(strat.slug, text);
+  return html`<figure class="twr-sentence-card" data-twr-card aria-labelledby="twrCardH">
+      <p class="twr-sc-top">
+        <span class="twr-sc-move">${icon(strat.icon)} ${I.T(strat.title[0], strat.title[1])}</span>
+        <span class="twr-sc-set">${I.T(set.title, set.titleEs)}</span>
+      </p>
+      <h4 class="twr-sc-h" id="twrCardH">${I.T("My Sentence Card", "Mi tarjeta de oraciones")}</h4>
+      <blockquote class="twr-sc-text">
+        <p lang="en" class="${x ? "twr-xray-line is-on" : ""}">${x ? partsHTML(I, x) : text}</p>
+      </blockquote>
+      ${x ? legendHTML(I, x, I.S("Parts of my writing", "Partes de mi escritura")) : ""}
+      <figcaption class="twr-sc-foot">
+        <span class="twr-sc-stars" aria-hidden="true">${[1, 2, 3].map((n) => html`<span class="${n <= stars ? "is-on" : ""}">★</span>`)}</span>
+        <span>${I.T("The move:", "La estrategia:")} ${I.T(set.learn.rule, set.learn.ruleEs)}</span>
+      </figcaption>
+    </figure>
+    <p class="twr-sc-actions">
+      ${hearBtn(I, text, I.T("Hear my writing", "Escuchar lo que escribí"))}
+      <button type="button" class="btn small" data-prep-act="print-card">
+        ${icon("print")} ${I.T("Print my card", "Imprimir mi tarjeta")}
+      </button>
+    </p>
+    <p class="twr-saved twr-book-note">
+      ${icon("bookmark")} ${I.T("Saved to My Sentence Book.", "Guardado en Mi libro de oraciones.")}
+      <a href="${twrHref("", "", band)}#twr-book">${I.T("See your book", "Ver tu libro")}</a>
+    </p>`;
+}
+
 function finishHTML(I, set, st, band, strat) {
   const stars = starsFor(st);
   const idx = cur.sets.findIndex((s) => s.id === set.id);
@@ -262,16 +362,7 @@ function finishHTML(I, set, st, band, strat) {
       </p>
       <h3 class="twr-finish-h">${I.T("You finished!", "¡Terminaste!")}</h3>
       <p class="twr-finish-note">${I.T(note[0], note[1])}</p>
-      ${
-        st.answers?.write
-          ? html`<blockquote class="twr-text twr-yours">
-              <p class="twr-label">${I.T("Your writing", "Tu escritura")}</p>
-              <p lang="en">${st.answers.write}</p>
-              ${hearBtn(I, st.answers.write, I.T("Hear my writing", "Escuchar lo que escribí"))}
-              <span class="twr-saved twr-book-note">${icon("bookmark")} ${I.T("Saved to My Sentence Book.", "Guardado en Mi libro de oraciones.")} <a href="${twrHref("", "", band)}#twr-book">${I.T("See your book", "Ver tu libro")}</a></span>
-            </blockquote>`
-          : ""
-      }
+      ${st.answers?.write ? cardHTML(I, set, st, band, strat, stars) : ""}
       <p class="twr-finish-actions">
         ${next ? html`<a class="btn btn-primary" href="${twrHref(strat.slug, next.id, band)}">${I.T("Next set:", "Siguiente conjunto:")} ${I.T(next.title, next.titleEs)} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${twrHref("", "", band)}">${I.T("Back to TWR", "Volver a TWR")} ${icon("arrow-right")}</a>`}
         <button type="button" class="btn" data-prep-act="restart">
@@ -295,7 +386,7 @@ function writeNowHTML(I) {
 }
 
 function body(I, set, st, step, band) {
-  if (step === 0) return html`${writeNowHTML(I)} ${learnHTML(I, set)}`;
+  if (step === 0) return html`${writeNowHTML(I)} ${learnHTML(I, set, cur.strat.slug)}`;
   if (step === 1) return html`${writeNowHTML(I)} ${practiceHTML(I, set, st, band)}`;
   if (step === 2) return writeHTML(I, set, st, band);
   return finishHTML(I, set, st, band, cur.strat);
@@ -401,6 +492,42 @@ export function onClick(e, ctx) {
     else settle(ctx, ".twr-progress");
     return true;
   }
+  if (act === "xray") {
+    cur.xray = !cur.xray;
+    if (cur.xray)
+      announce(I.S("X-ray on: each part of the sentence has a color and a label.", "Radiografía activada: cada parte de la oración tiene un color y una etiqueta."), { toast: false });
+    settle(ctx, '[data-prep-act="xray"]');
+    return true;
+  }
+  if (act === "order-place" || act === "order-unplace") {
+    const k = btn.dataset.key;
+    const it = set.items[st.i || 0];
+    if (!k || it?.kind !== "order") return true;
+    st.answers ||= {};
+    st.answers[k] = placeLine(st.answers[k], btn.dataset.line, it.lines.length);
+    delete st.checked?.[k];
+    save();
+    const full = Object.keys(st.answers[k]).length === it.lines.length;
+    settle(ctx, full ? '[data-prep-act="check-item"]' : ".twr-build-card");
+    return true;
+  }
+  if (act === "lanes-off" || act === "lanes-on") {
+    st.laneOff = act === "lanes-off";
+    st.answers ||= {};
+    if (!st.laneOff) {
+      st.answers.lanes = { ...lanesFromText(st.answers.write), ...(st.answers.lanes || {}) };
+      st.answers.write = composeLanes(set.write.text, st.answers.lanes);
+    }
+    save();
+    settle(ctx, st.laneOff ? "#twrWrite" : "#twrLane-because");
+    return true;
+  }
+  if (act === "print-card") {
+    document.body.classList.add("twr-printing");
+    addEventListener("afterprint", () => document.body.classList.remove("twr-printing"), { once: true });
+    window.print?.();
+    return true;
+  }
   if (act === "frame") {
     st.answers.write = `${set.write.frame.replace(/_+\s*$/, "").trimEnd()} `;
     save();
@@ -462,22 +589,32 @@ function insertWord(word) {
   ta.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-/** Typing never re-renders (that would move the caret): only the live checklist and the model button refresh. */
+/** Refresh the live parts of the Write step (checklist, X-ray mirror, model button, Next) without a re-render. */
+function refreshLive(text) {
+  const w = cur.set.write;
+  const live = document.querySelector("[data-twr-live]");
+  if (live) live.outerHTML = toHtml(checklistHTML(cur.I, w, text));
+  const mirror = document.querySelector("[data-twr-mirror-wrap]");
+  if (mirror) mirror.outerHTML = toHtml(mirrorHTML(cur.I, w, text, cur.strat.slug));
+  const model = document.querySelector('[data-prep-act="model"]');
+  if (model) model.disabled = wordList(text).length < 3;
+  const next = document.querySelector('.prep-steps-nav [data-prep-act="next"]');
+  if (next) next.setAttribute("aria-disabled", String(!ready(cur.set, cur.st, 2)));
+}
+
+/** Typing never re-renders (that would move the caret): only the live parts refresh. */
 export function onInput(e) {
   if (!cur) return;
   const t = e.target;
-  if (!t.matches?.("[data-prep-text]")) return;
   cur.st.answers ||= {};
-  cur.st.answers.write = t.value.slice(0, 1500);
+  if (t.matches?.("[data-twr-lane]")) {
+    cur.st.answers.lanes = { ...(cur.st.answers.lanes || {}), [t.dataset.twrLane]: t.value.slice(0, 500) };
+    cur.st.answers.write = composeLanes(cur.set.write.text, cur.st.answers.lanes);
+  } else if (t.matches?.("[data-prep-text]")) {
+    cur.st.answers.write = t.value.slice(0, 1500);
+  } else return;
   save();
-  const live = document.querySelector("[data-twr-live]");
-  if (live) live.outerHTML = toHtml(checklistHTML(cur.I, cur.set.write, t.value));
-  const mirror = document.querySelector("[data-twr-mirror]");
-  if (mirror) mirror.outerHTML = toHtml(mirrorHTML(cur.set.write, t.value));
-  const model = document.querySelector('[data-prep-act="model"]');
-  if (model) model.disabled = wordList(t.value).length < 3;
-  const next = document.querySelector('.prep-steps-nav [data-prep-act="next"]');
-  if (next) next.setAttribute("aria-disabled", String(!ready(cur.set, cur.st, 2)));
+  refreshLive(cur.st.answers.write);
 }
 
 // ---------------------------------------------------------------------------------------- tap-a-word popups
@@ -495,7 +632,7 @@ export async function attachWords(root, band) {
   const step = root?.querySelector?.(".twr-skill .prep-step");
   if (!step) return;
   // Headings and small labels ("Model", "Notice:") stay plain; the sentences around them are what learners read.
-  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title, .twr-label, .twr-roadmap, .twr-hint, .twr-write-now-note, .twr-checks-head, .twr-saved, .twr-recap > strong"))
+  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title, .twr-label, .twr-roadmap, .twr-hint, .twr-write-now-note, .twr-checks-head, .twr-saved, .twr-recap > strong, .xr-tag, .xr-sent-tag, .twr-xray-legend, .twr-xray-cue, .twr-xray-built figcaption, .twr-xray-mine-label, .twr-build-help, .twr-slot-empty, .twr-lane-job, .twr-sc-top, .twr-sc-h, .twr-sc-foot"))
     el.setAttribute("data-no-wordpop", "");
   const [mod, data] = await Promise.all([
     import("/shared/bcpss/word-popup.js").catch(() => null),

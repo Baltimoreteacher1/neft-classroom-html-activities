@@ -64,3 +64,43 @@ export function firstTryStreak(st, n) {
   }
   return k;
 }
+
+/** Because · But · So lanes: one ending per joining word, in this order. */
+export const LANES = ["because", "but", "so"];
+
+/** Rebuild the three sentences from a stem and the lane endings: "Stem because …. Stem, but …. Stem, so …." Empty
+ *  lanes are left out; a lane that repeats its joining word or skips end punctuation is tidied, nothing else. */
+export function composeLanes(stem, lanes = {}) {
+  const s = String(stem || "")
+    .trim()
+    .replace(/[.!?]+$/, "");
+  return LANES.filter((w) => String(lanes[w] || "").trim())
+    .map((w) => {
+      let t = String(lanes[w])
+        .trim()
+        .replace(new RegExp(`^${w}\\b[\\s,]*`, "i"), "");
+      if (!/[.!?]["')]?$/.test(t)) t += ".";
+      return `${s}${w === "because" ? "" : ","} ${w} ${t}`;
+    })
+    .join(" ");
+}
+
+/** A set gets the three-lane builder when it is a typed because-but-so set with a stem to finish and a checklist
+ *  that asks for all three joining words. A spoken or one-ending set keeps the single box. */
+export const hasLanes = (slug, write) => {
+  if (slug !== "because-but-so" || write?.say || !write?.text) return false;
+  const asked = new Set(
+    (write.checks || []).flatMap((c) => c.any || []).map((w) => String(w).toLowerCase()),
+  );
+  return LANES.every((w) => asked.has(w));
+};
+
+/** Read lane endings back out of typed text (switching from one box to the lanes keeps the learner's words). */
+export function lanesFromText(text) {
+  const out = {};
+  for (const w of LANES) {
+    const m = String(text || "").match(new RegExp(`\\b${w}\\s+([^.!?]*[.!?]?)`, "i"));
+    if (m?.[1]?.trim()) out[w] = m[1].trim();
+  }
+  return out;
+}

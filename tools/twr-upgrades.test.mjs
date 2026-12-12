@@ -177,6 +177,9 @@ test("the word bank inserts at the caret and the finish step saves the set title
     done: false,
   });
   await draw();
+  // This set opens on the three-lane builder; the word bank lives in the one-box view, one tap away.
+  view.onClick({ target: app.querySelector('[data-prep-act="lanes-off"]') }, ctx);
+  await new Promise((r) => setTimeout(r, 0));
   const ta = app.querySelector("#twrWrite");
   ta.value = "Cities adopt codes";
   ta.setSelectionRange(ta.value.length, ta.value.length);

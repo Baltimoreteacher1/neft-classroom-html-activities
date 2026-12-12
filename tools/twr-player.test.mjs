@@ -41,6 +41,7 @@ const { BAND_TOKEN, STRATEGY_LIST, TWR_BANDS, setIdFor, strategiesFor } = await 
   "../access-practice-lab/src/twr/registry.js"
 );
 const M = await import("../access-practice-lab/src/twr/model.js");
+const W = await import("../access-practice-lab/src/twr/write-tools.js");
 
 const app = document.getElementById("app");
 const ctx = {
@@ -103,11 +104,18 @@ async function answer(it, n, right = true) {
     for (const o of it.options)
       if (o.right) await change(`input[data-prep-box="${k}"][value="${o.id}"]`);
   } else {
-    for (let i = 0; i < it.lines.length; i++)
-      await change(
-        `select[data-prep-blank="${k}:${i}"]`,
-        right ? i + 1 : ((i + 1) % it.lines.length) + 1,
+    // Order items are built by tapping: one tap places a line in the next open slot. A wrong run places them
+    // in a shuffled order, the same set of taps a learner makes.
+    const order = it.lines.map((_, i) => i);
+    const run = right ? order : [...order.slice(1), order[0]];
+    for (const line of run) {
+      const card = app.querySelector(
+        `[data-prep-act="order-place"][data-key="${k}"][data-line="${line}"]`,
       );
+      assert.ok(card, `found the order card for line ${line}`);
+      view.onClick({ target: card }, ctx);
+      await settle();
+    }
   }
 }
 
@@ -207,6 +215,16 @@ for (const band of TWR_BANDS) {
         if (w.say) {
           for (let i = 0; i < w.checks.length; i++)
             await change(`input[data-prep-box="say"][value="${i}"]`);
+        } else if (app.querySelector("#twrLane-because")) {
+          // The because-but-so builder: the model's three sentences go in one lane each.
+          const lanes = W.lanesFromText(w.model);
+          for (const word of W.LANES) {
+            const lane = app.querySelector(`#twrLane-${word}`);
+            assert.ok(lane, `${where}: lane ${word}`);
+            assert.ok(lanes[word], `${where}: the model has a ${word} ending`);
+            lane.value = lanes[word];
+            view.onInput({ target: lane }, ctx);
+          }
         } else {
           const ta = app.querySelector("#twrWrite");
           ta.value = w.model;
@@ -245,7 +263,10 @@ test("writing opens right away: no questions answered first", async () => {
   assert.match(stepTitle(), /Learn/);
   await click('[data-prep-act="write-now"]');
   assert.match(stepTitle(), /Write/, "one tap from Learn");
-  assert.ok(app.querySelector("#twrWrite"), "the writing box is there");
+  assert.ok(
+    app.querySelector("#twrLane-because"),
+    "the three-lane builder is there: one stem, three endings",
+  );
   assert.equal(M.loadState(set.id).i || 0, 0, "no question was answered");
   assert.ok(
     !app.querySelectorAll(".prep-rail li")[1].classList.contains("is-done"),
@@ -256,7 +277,9 @@ test("writing opens right away: no questions answered first", async () => {
   assert.ok(app.querySelector(".twr-item"), "first question drawn");
   await click('[data-prep-act="write-now"]');
   assert.match(stepTitle(), /Write/, "one tap from Practice");
+  await click('[data-prep-act="lanes-off"]');
   const ta = app.querySelector("#twrWrite");
+  assert.ok(ta, "the one-box writing view is one tap away");
   ta.value = set.write.model;
   view.onInput({ target: ta }, ctx);
   await click('[data-prep-act="next"]');
@@ -279,6 +302,7 @@ test("typed writing is gated by the checklist or a model", async () => {
     app.querySelector('.prep-steps-nav [data-prep-act="next"]').getAttribute("aria-disabled"),
     "true",
   );
+  await click('[data-prep-act="lanes-off"]');
   const ta = app.querySelector("#twrWrite");
   ta.value = "Too short.";
   view.onInput({ target: ta }, ctx);

@@ -5,6 +5,7 @@ import { html, icon, raw } from "../util.js";
 import { seededOrder } from "../prep/model.js";
 import { blanksHTML, checkBtn, choicesHTML, hearPairHTML, resultHTML } from "../prep/ui.js";
 import { buildText, checkBoxes, checkBuild, checkOrder } from "./model.js";
+import { builtXrayHTML } from "./xray-ui.js";
 
 const IGN = raw("data-nsr-ignore");
 export const itemKey = (n) => `i${n}`;
@@ -47,36 +48,116 @@ function pickHTML(I, it, k, st, res) {
   </fieldset>`;
 }
 
+/** Order items: tap the lines in order to build the paragraph; tap a placed line to send it back. Buttons only, so
+ *  keyboard and touch work the same. Picks are { lineIndex: position }, the shape checkOrder() grades. */
 function orderHTML(I, it, k, st, seed, res) {
   const picks = st.answers[k] || {};
-  const lines = seededOrder(
+  const locked = res?.ok;
+  const placed = it.lines.map((_, pos) => {
+    const i = Object.keys(picks).find((x) => Number(picks[x]) === pos + 1);
+    return i === undefined ? null : Number(i);
+  });
+  const pool = seededOrder(
     it.lines.map((text, i) => ({ text, i })),
     seed,
-  );
-  return html`<fieldset class="prep-q twr-order">
+  ).filter(({ i }) => !picks[i]);
+  const next = placed.indexOf(null) + 1;
+  return html`<fieldset class="prep-q twr-order twr-build" data-twr-order="${k}">
     <legend>${it.prompt}</legend>
-    <ul class="twr-order-list">
-      ${lines.map(({ text, i }) => {
+    <p class="twr-build-help">
+      ${icon("info")}
+      ${I.T("Tap the sentences in order. Tap a placed sentence to take it back.", "Toca las oraciones en orden. Toca una oración colocada para quitarla.")}
+    </p>
+    <ol class="twr-build-slots" aria-label="${I.S("Your order", "Tu orden")}">
+      ${placed.map((i, pos) => {
+        if (i === null)
+          return html`<li class="twr-build-slot is-empty">
+            <span class="twr-build-n" aria-hidden="true">${pos + 1}</span>
+            <span class="twr-build-empty">${pos + 1 === next ? I.T("Tap a sentence below", "Toca una oración abajo") : I.T("Empty", "Vacío")}</span>
+          </li>`;
         const ok = res?.slots?.[i];
-        return html`<li class="twr-order-row ${res ? (ok ? "is-right" : "is-wrong") : ""}">
-          <label>
-            <span class="twr-order-pos"
-              ><select
-                data-prep-blank="${k}:${i}"
-                aria-label="${I.S("Place in the order", "Lugar en el orden")}"
-                ${res?.ok ? raw("disabled") : ""}
-                ${IGN}
-              >
-                <option value="">${I.T("Place…", "Lugar…")}</option>
-                ${it.lines.map((_, n) => html`<option value="${n + 1}" ${String(picks[i]) === String(n + 1) ? raw("selected") : ""}>${n + 1}</option>`)}
-              </select></span
-            >
-            <span class="twr-order-text">${text}</span>
-          </label>
+        return html`<li class="twr-build-slot ${res ? (ok ? "is-right" : "is-wrong") : ""}">
+          <button
+            type="button"
+            class="twr-build-line"
+            data-prep-act="order-unplace"
+            data-key="${k}"
+            data-line="${i}"
+            ${locked ? raw("disabled") : ""}
+            aria-label="${I.S(`Place ${pos + 1}: ${it.lines[i]}. Tap to take it back.`, `Lugar ${pos + 1}: ${it.lines[i]}. Toca para quitarla.`)}"
+          >
+            <span class="twr-build-n" aria-hidden="true">${pos + 1}</span>
+            <span class="twr-build-text" lang="en">${it.lines[i]}</span>
+            ${res ? html`<span class="twr-build-mark">${icon(ok ? "check" : "retry")}<span class="visually-hidden">${ok ? I.T("right place", "lugar correcto") : I.T("move this one", "mueve esta")}</span></span>` : locked ? "" : html`<span class="twr-build-undo" aria-hidden="true">${icon("replay")}</span>`}
+          </button>
         </li>`;
       })}
-    </ul>
+    </ol>
+    ${
+      pool.length
+        ? html`<div class="twr-build-pool" role="group" aria-label="${I.S("Sentences to place", "Oraciones para colocar")}">
+            ${pool.map(
+              ({ text, i }) => html`<button
+                type="button"
+                class="twr-build-card"
+                data-prep-act="order-place"
+                data-key="${k}"
+                data-line="${i}"
+                aria-label="${I.S(`Place as number ${next}: ${text}`, `Colocar como número ${next}: ${text}`)}"
+              >
+                <span class="twr-build-plus" aria-hidden="true">${next}</span>
+                <span class="twr-build-text" lang="en">${text}</span>
+              </button>`,
+            )}
+          </div>`
+        : ""
+    }
   </fieldset>`;
+}
+
+/** Place a line at the first empty position, or take it back. Returns the new picks. Pure, for the player and tests. */
+export function placeLine(picks = {}, line, total) {
+  const out = { ...picks };
+  if (out[line]) {
+    delete out[line];
+    return out;
+  }
+  const used = new Set(Object.values(out).map(Number));
+  for (let pos = 1; pos <= total; pos++)
+    if (!used.has(pos)) {
+      out[line] = pos;
+      break;
+    }
+  return out;
+}
+
+/** A choice stem left open for its ending ("The ice melted because"): the ending snaps into a slot in the sentence. */
+const OPEN_STEM = /\b(?:because|but|so|when|after|before|although|while|since|unless|until|if)\s*$/i;
+export const isOpenStem = (it) => it.kind === "choice" && Boolean(it.text) && OPEN_STEM.test(it.text.trim());
+
+/** The finished sentence a correct answer makes, for the X-ray after "Correct!": a stem plus its ending, the built
+ *  sentence of a blanks item, or a right choice that is itself a full sentence. Null when there is none. */
+export function finishedSentence(it) {
+  if (it.kind === "blanks") return buildText(it.parts).trim();
+  if (it.kind !== "choice") return null;
+  const right = it.options.find((o) => o.id === it.answer)?.text || "";
+  if (isOpenStem(it)) return `${it.text.trim()} ${right.trim()}`;
+  return right.split(/\s+/).length >= 5 && /[.!?]["')]?$/.test(right.trim()) ? right.trim() : null;
+}
+
+function stemHTML(I, it, k, st, res) {
+  const pick = it.options.find((o) => o.id === st.answers[k]);
+  const state = res ? (res.ok ? "is-right" : "is-wrong") : pick ? "is-filled" : "";
+  const said = pick ? `${it.text.trim()} ${pick.text.trim()}` : it.text;
+  return html`<blockquote class="twr-text twr-stem">
+    <p lang="en">
+      ${it.text.trim()}
+      <span class="twr-slot ${state}"
+        >${pick ? pick.text : html`<span class="twr-slot-empty">${I.T("pick an ending", "elige un final")}</span>`}</span
+      >
+    </p>
+    ${hearPairHTML(I, said)}
+  </blockquote>`;
 }
 
 const ready = (it, st, k) => {
@@ -122,7 +203,7 @@ function resultFor(I, it, res) {
 }
 
 /** One question: the instruction, the text it is about, the controls, the check button and the verdict. */
-export function renderItem(I, set, n, st, early) {
+export function renderItem(I, set, n, st, early, slug = "") {
   const it = set.items[n];
   const k = itemKey(n);
   const res = st.checked?.[k];
@@ -149,9 +230,12 @@ export function renderItem(I, set, n, st, early) {
       ${blanksHTML(I, { key: k, parts: it.parts, picks: st.answers[k] || {}, result: res })}`;
   else if (it.kind === "pick") control = pickHTML(I, it, k, st, res);
   else control = orderHTML(I, it, k, st, `${set.id}:${n}`, res);
+  const built = done ? finishedSentence(it) : null;
   return html`<div class="twr-item" data-twr-kind="${it.kind}">
     ${
-      it.text
+      isOpenStem(it)
+        ? stemHTML(I, it, k, st, res)
+        : it.text
         ? html`<blockquote class="twr-text">
             <p lang="en">${it.text}</p>
             ${hearPairHTML(I, sayText(it))}
@@ -172,6 +256,7 @@ export function renderItem(I, set, n, st, early) {
           )
     }
     ${res ? resultFor(I, it, res) : ""}
+    ${built ? builtXrayHTML(I, slug, built, I.T("X-ray: how this sentence works", "Radiografía: cómo funciona esta oración")) : ""}
     ${
       done
         ? html`<p class="twr-next">

@@ -23,6 +23,7 @@ import {
   strategiesFor,
 } from "../twr/registry.js";
 import { BASE, ensureStylesheet, html, icon } from "../util.js";
+import { labHTML, onLabClick, onLabInput } from "../twr/xray-lab.js";
 import {
   hubLens,
   journeyHTML,
@@ -214,6 +215,7 @@ function hubHTML(I, band, lens, picks) {
         ${bandRowHTML(I, band)} ${subjectRowHTML(I, band, lens)} ${journeyHTML(I, band)}
       </header>
       ${teacherBarHTML(I, band, lens, nextHref)} ${startCardHTML(I, band, lanePick)}
+      ${lens.subject ? "" : labHTML(I, band)}
       ${subjectLaneHTML(I, band, lens, picks)} ${sentenceBookHTML(I, band, lens)}
       ${!["K", "1"].includes(band) ? deskInviteHTML(I, { band }, "twr") : ""}
       ${
@@ -341,10 +343,16 @@ export function onClick(e, ctx) {
     copyStudentLink(copy);
     return true;
   }
-  return onDeskClick(e, ctx) || (player ? player.onClick(e, ctx) : false);
+  const band = TWR_BANDS.includes(ctx?.band) ? ctx.band : "3-5";
+  return (
+    onLabClick(e, i18nFor(ctx), band) ||
+    onDeskClick(e, ctx) ||
+    (player ? player.onClick(e, ctx) : false)
+  );
 }
 export const onChange = (e, ctx) => onDeskChange(e, ctx) || player?.onChange(e, ctx);
-export const onInput = (e, ctx) => onDeskInput(e) || (player ? player.onInput(e, ctx) : false);
+export const onInput = (e, ctx) =>
+  onLabInput(e, i18nFor(ctx)) || onDeskInput(e) || (player ? player.onInput(e, ctx) : false);
 export function unmount() {
   player?.unmount();
   import("../progress-rive.js").then((m) => m.stopProgressRive());
