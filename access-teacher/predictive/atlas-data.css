@@ -264,6 +264,30 @@
   outline: 3px solid var(--on-dark-write);
   outline-offset: 2px;
 }
+/* MSTAR link sits directly under the Documents tab as its own button, in the same rail. */
+.pi-body .pi-side .pi-rail-link {
+  margin-top: 0.35rem;
+}
+.pi-body .pi-side .pi-rail-link a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  color: var(--on-dark);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: inset 4px 0 0 var(--write-bright);
+}
+.pi-body .pi-side .pi-rail-link a:hover {
+  background: color-mix(in srgb, var(--on-dark) 10%, transparent);
+}
+.pi-body .pi-side .pi-rail-link a:focus-visible {
+  outline: 3px solid var(--on-dark-write);
+  outline-offset: 2px;
+}
 @media (max-width: 900px) {
   .pi-body .pi-side {
     position: static;

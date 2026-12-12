@@ -385,6 +385,16 @@ function moreMenu() {
   );
 }
 
+/** MSTAR Predictions & Planning Lab: its own page, so it is a link directly under Documents in the left rail. */
+function mstarRailLink() {
+  const href = ws.mode === "demo" ? "/access-teacher/predictive/mstar/?demo=1" : "/access-teacher/predictive/mstar/";
+  return h(
+    "div",
+    { class: "pi-tabs pi-rail-link" },
+    h("a", { href, id: "pi-rail-mstar", "data-analysis": "mstar" }, icon("lab"), h("span", {}, "MSTAR Predictions & Planning")),
+  );
+}
+
 function destinationNav() {
   const list = h("nav", { class: "pi-side", "aria-label": "Studio destinations" });
   const tl = h("div", { class: "pi-tabs", role: "tablist", "aria-label": "Studio destinations", "aria-orientation": "vertical" });
@@ -422,7 +432,7 @@ function destinationNav() {
       ),
     ),
   );
-  list.append(tl);
+  list.append(tl, mstarRailLink());
   return list;
 }
 
