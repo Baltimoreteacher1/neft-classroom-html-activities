@@ -347,3 +347,100 @@
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------- the floating launcher and its panel (src/mls/board-dock.js) */
+.mlb-dock,
+.mlb-drawer {
+  --mlb-accent: var(--listening-ink, #075568);
+  --mlb-soft: var(--listening-soft, #d9f0ec);
+}
+.mlb-dock {
+  position: fixed;
+  inset-inline-start: 16px;
+  inset-block-end: 16px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: 48px;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--mlb-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+.mlb-dock[hidden],
+.mlb-drawer[hidden] {
+  display: none;
+}
+.mlb-dock-ico {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.mlb-dock:hover {
+  filter: brightness(1.12);
+}
+.mlb-dock:focus-visible,
+.mlb-drawer-close:focus-visible {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: 3px;
+}
+.mlb-dock[aria-expanded="true"] {
+  background: var(--text-primary, #1f2937);
+}
+.mlb-drawer {
+  position: fixed;
+  inset-inline-end: 16px;
+  inset-block-end: 16px;
+  z-index: 56;
+  inline-size: min(480px, calc(100vw - 32px));
+  max-block-size: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-3);
+  border: 2px solid var(--mlb-accent);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface, #fff);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
+}
+.mlb-drawer-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--s-1);
+}
+.mlb-drawer .mlb {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .mlb-dock {
+    inset-inline-start: 8px;
+    inset-block-end: 8px;
+    min-inline-size: 48px;
+    padding: 0 var(--s-3);
+  }
+  .mlb-dock-lbl {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mlb-drawer {
+    inset-inline: 8px;
+    inset-block-end: 8px;
+    inline-size: auto;
+    max-block-size: 88dvh;
+  }
+}
+@media print {
+  .mlb-dock,
+  .mlb-drawer {
+    display: none;
+  }
+}

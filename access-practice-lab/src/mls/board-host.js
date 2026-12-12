@@ -9,6 +9,16 @@ const KEY = "accessPracticeLab:v1:mls-board";
 const KEEP = 12;
 let live = null; // { id, lang, api }
 let timer = 0;
+let inline = false; // a board slot is in the page right now (the Language Quest listening station)
+const watchers = new Set();
+const setInline = (v) => {
+  if (inline === v) return;
+  inline = v;
+  for (const fn of watchers) fn(v);
+};
+/** True while the page itself shows the board, so the floating launcher steps aside. */
+export const hasInlineBoard = () => inline;
+export const onInlineChange = (fn) => (watchers.add(fn), () => watchers.delete(fn));
 
 function readAll() {
   try {
@@ -41,10 +51,15 @@ const queueSave = () => {
   timer = setTimeout(flush, 500);
 };
 
-/** Put the board for this skill into the page's [data-mlq-board-slot], creating or rebuilding it when needed. */
-export function attachBoard(root, { skillId, grade, S }) {
+/** The quest view's inline board: use the page's [data-mlq-board-slot] when it has one. */
+export function attachBoard(root, args) {
   const slot = root.querySelector("[data-mlq-board-slot]");
-  if (!slot) return;
+  setInline(!!slot);
+  if (slot) attachBoardTo(slot, args);
+}
+
+/** Put the board for this skill or page into `slot`, creating or rebuilding it when needed. */
+export function attachBoardTo(slot, { skillId, grade, S }) {
   const lang = S("en", "es");
   if (!live || live.id !== skillId || live.lang !== lang) {
     let start = live?.id === skillId ? live.api.getBoard() : restore(readAll()[skillId]?.b);
@@ -63,6 +78,7 @@ export const setBoardListening = (on) => live?.api.setListening(on);
 
 /** The learner left the quest: save and let go. */
 export function releaseBoard() {
+  setInline(false);
   flush();
   live?.api.destroy();
   live = null;

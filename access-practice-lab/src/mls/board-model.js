@@ -48,7 +48,10 @@ export const BG_NAMES = Object.freeze({
 
 /** Which pieces and backgrounds suit a grade band. Grade 0 is kindergarten. */
 export function toolsFor(grade) {
-  const g = Number.isInteger(grade) ? grade : 3;
+  // A page with no grade of its own (the landing, a station of a lesson plan) gets every tool.
+  if (!Number.isInteger(grade))
+    return { pieces: Object.keys(PIECE_NAMES), backgrounds: Object.keys(BG_NAMES) };
+  const g = grade;
   if (g <= 2)
     return {
       pieces: ["counterA", "counterB", "tenframe", "label"],

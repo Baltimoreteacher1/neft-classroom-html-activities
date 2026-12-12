@@ -31,6 +31,7 @@ import { buildResource, sequenceSteps } from "../mls/model.js";
 import { ROLE_MAP, TYPE_LABEL, TYPE_META } from "../mls/roles.js";
 import { optsFromParsed, parseQuery, searchResources } from "../mls/search.js";
 import * as Store from "../mls/store.js";
+import { mountDock, unmountDock } from "../mls/board-dock.js";
 import * as Builder from "./math-literacy-builder.js";
 import * as Play from "./math-literacy-play.js";
 import { mountWriteCards, writeCardHTML } from "../bridge/math-write-card.js";
@@ -1413,6 +1414,7 @@ export async function render(ctx) {
   setComponentsI18n(I);
   await ensureStylesheet("mls.css");
   await ensureStylesheet("mls-quest.css");
+  await ensureStylesheet("mls-board.css");
   const id = ctx.route.id || "";
   const sub = idFromPath(ctx.route.sub || "");
   const sub2 = idFromPath(ctx.route.sub2 || "");
@@ -1759,6 +1761,7 @@ export function mount(root, ctx) {
   if (ctx.route.id === "words") words?.mount(root, ctx);
   if (ctx.route.id === "explain") explain?.mount(root, ctx);
   if (ctx.route.id === "quest") quest?.mount(root, ctx);
+  mountDock(ctx, i18nFor(ctx).S); // the Thinking Board launcher, on every page of the studio
   // the Language Compass on the landing and skill pages (the quest page starts its own)
   startQuestRive(root);
   wireWays(root);
@@ -1786,6 +1789,7 @@ export function unmount() {
   words?.unmount();
   explain?.unmount();
   quest?.unmount();
+  unmountDock();
   stopQuestRive();
   Builder.unmount?.();
   unmountWordPops();

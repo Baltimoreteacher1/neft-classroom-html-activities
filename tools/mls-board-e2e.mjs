@@ -63,6 +63,7 @@ const skill = JSON.parse(
 const results = [];
 const ok = (c, m) => (results.push(`${c ? "PASS" : "FAIL"} ${m}`), c);
 const browser = await chromium.launch();
+const NAV = { timeout: 90000 };
 
 async function open(w, extra = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, ...extra });
@@ -295,6 +296,124 @@ async function axe(p, label) {
   const es = await p.locator(".mlb-tab").allInnerTexts();
   ok(es.join("|") === "Dibujar|Piezas|Construir 3D|Notas", `Spanish tabs (${es.join(" | ")})`);
   await p.ctx.close();
+}
+
+/* ---------------------------------------------------------------- the launcher on every page of the studio */
+{
+  const p = await open(1440);
+  await p.goto(`${base}/skill/${SKILL}`, { waitUntil: "domcontentloaded", ...NAV });
+  const hrefs = await p.$$eval('a[href*="/math-literacy/"]', (as) =>
+    as.map((a) => a.getAttribute("href")),
+  );
+  const firstOf = (re) => hrefs.find((h) => re.test(h));
+  const pages = [
+    ["landing", base],
+    ["quest picker", `${base}/quest`],
+    ["quest read", `${base}/quest/${SKILL}?station=read&rive=off`],
+    ["quest speak", `${base}/quest/${SKILL}?station=speak&rive=off`],
+    ["quest write", `${base}/quest/${SKILL}?station=write&rive=off`],
+    ["skill", `${base}/skill/${SKILL}`],
+    ...[
+      "explain",
+      "words",
+      "fluency",
+      "learn",
+      "play",
+      "tool",
+      "x-ray",
+      "present",
+      "resource",
+      "family",
+      "teach",
+      "create",
+      "support",
+      "guide",
+    ].map((r) => [r, firstOf(new RegExp(`/math-literacy/${r}(/|\\?|$)`)) || `${base}/${r}`]),
+  ];
+  for (const [name, url] of pages) {
+    await p.goto(url.startsWith("http") ? url : `http://localhost:${server.address().port}${url}`, {
+      waitUntil: "domcontentloaded",
+      ...NAV,
+    });
+    await p
+      .locator(".mlb-dock")
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    const present = await p.locator(".mlb-dock").isVisible();
+    ok(present, `launcher on ${name}`);
+    if (!present) continue;
+    ok(
+      (await p.locator(".mlb-drawer").isHidden()) && (await p.locator(".mlb").count()) === 0,
+      `${name}: board stays closed until asked`,
+    );
+    await p.locator(".mlb-dock").click();
+    await p.locator(".mlb-drawer .mlb").waitFor();
+    await p.locator(".mlb-drawer .mlb-canvas").scrollIntoViewIfNeeded();
+    const r = await p.locator(".mlb-drawer .mlb-canvas").boundingBox();
+    await p.mouse.move(r.x + 40, r.y + 40);
+    await p.mouse.down();
+    await p.mouse.move(r.x + 160, r.y + 90, { steps: 5 });
+    await p.mouse.up();
+    const drawn = await text(p, ".mlb-sum"); // one board per skill, so a later page may already hold earlier strokes
+    ok(/\d+ drawings?/.test(drawn), `${name}: can draw in the panel`);
+    await p.keyboard.press("Escape");
+    ok(
+      (await p.locator(".mlb-drawer").isHidden()) &&
+        (await p.evaluate(() => document.activeElement?.classList.contains("mlb-dock"))),
+      `${name}: Escape closes and returns focus to the launcher`,
+    );
+    await p.locator(".mlb-dock").click();
+    ok((await text(p, ".mlb-sum")) === drawn, `${name}: the drawing is still there on reopen`);
+    await p.keyboard.press("Escape");
+  }
+  ok(p.errs.length === 0, `launcher pages: no console errors ${p.errs.slice(0, 2)}`);
+
+  // one board follows a learner through the stations of a skill
+  await p.goto(`${base}/quest/${SKILL}?station=read&rive=off`, {
+    waitUntil: "domcontentloaded",
+    ...NAV,
+  });
+  await p.locator(".mlb-dock").click();
+  await p.locator(".mlb-drawer .mlb").waitFor();
+  const before = await text(p, ".mlb-sum");
+  await p.locator('[data-mlq-go="listen"]').click();
+  await p.locator("[data-mlq-board-slot] .mlb").waitFor();
+  ok(
+    (await p.locator(".mlb-dock").isHidden()) && (await p.locator(".mlb-drawer").isHidden()),
+    "Listen station: the launcher steps aside for the inline board",
+  );
+  ok((await text(p, ".mlb-sum")) === before, "the same board moved to the Listen station");
+  await p.locator('[data-mlq-go="read"]').click();
+  await p.locator(".mlb-dock").waitFor();
+  ok(await p.locator(".mlb-dock").isVisible(), "launcher returns on the Read station");
+  await p.locator(".mlb-dock").click();
+  await p.screenshot({ path: `${OUT}/dock-1440-open.png` });
+  await axe(p, "launcher panel open");
+  await p.ctx.close();
+
+  const m = await open(390, { hasTouch: true });
+  await m.goto(`${base}/words?rive=off`, { waitUntil: "domcontentloaded", ...NAV });
+  const dock = m.locator(".mlb-dock");
+  const db = await dock.boundingBox();
+  ok(
+    db.width >= 44 && db.height >= 44,
+    `390: launcher is a 44px+ target (${Math.round(db.width)}x${Math.round(db.height)})`,
+  );
+  await dock.click();
+  await m.locator(".mlb-drawer .mlb").waitFor();
+  const dr = await m.locator(".mlb-drawer").boundingBox();
+  ok(
+    dr.x >= 0 && dr.x + dr.width <= 390 && dr.y >= 0,
+    `390: panel fits the screen (${Math.round(dr.width)}px)`,
+  );
+  ok(
+    (await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0,
+    "390: panel adds no horizontal overflow",
+  );
+  await m.screenshot({ path: `${OUT}/dock-390-open.png` });
+  await axe(m, "390 launcher panel open");
+  ok(m.errs.length === 0, `390 launcher: no console errors ${m.errs.slice(0, 2)}`);
+  await m.ctx.close();
 }
 
 /* ---------------------------------------------------------------- phone and reduced motion */
