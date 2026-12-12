@@ -264,21 +264,6 @@
   width: 1.15rem;
   height: 1.15rem;
 }
-.eh-pillar-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-.eh-pillar-btn.is-active .eh-pillar-badge {
-  background: var(--surface);
-  color: var(--brand-ink);
-}
 .eh-pillar-title {
   margin-top: 0.15rem;
   font: 600 1.15rem/1.2 var(--font-display);
@@ -1427,44 +1412,23 @@ body.th-body .lab-main {
     padding: 0.35rem 0.75rem;
     gap: 0.2rem 0.5rem;
   }
-  .th-body .th-sitenav {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 0.15rem;
-  }
-  .th-body .th-sitenav::-webkit-scrollbar {
-    display: none;
-  }
-  .th-body .th-sitenav a {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding-inline: 0.5rem;
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
+  .th-body .th-sitenav,
   .th-views-list {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 0.12rem;
-    padding-block: 0.15rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.1rem;
+    height: auto;
   }
-  .th-views-list::-webkit-scrollbar {
-    display: none;
-  }
+  .th-body .th-sitenav a,
   .th-views-list [role="tab"] {
-    flex: 0 0 auto;
-    min-width: 44px;
+    flex: 1 0 auto;
+    justify-content: center;
     min-height: 44px;
-    padding-inline: 0.52rem;
-    font-size: 0.86rem;
-    white-space: nowrap;
+    padding-inline: 0.25rem;
+    font-size: 0.85rem;
   }
+  .th-body .th-sitenav a { flex-basis: min-content; text-align: center; overflow-wrap: normal; word-break: normal; }
+
 }
 
 /* The name-wheel labels belong to an optional dock and should not be exposed while it is closed. */
@@ -1687,24 +1651,20 @@ body.th-body .lab-main {
   padding: clamp(0.7rem, 1.4vw, 1rem) 0 clamp(0.95rem, 1.8vw, 1.25rem);
 }
 .th-hero::before {
-  inset-block-start: 0.6rem;
-  inset-block-end: auto;
-  inline-size: min(19%, 12rem);
+  inset-block: 0.55rem auto;
+  inline-size: min(16%, 9rem);
+  box-shadow: none;
 }
 .th-hero::after {
   block-size: clamp(10px, 1.2vw, 15px);
-}
-.th-kicker {
-  margin: 0 0 0.15rem;
-  font-size: 0.78rem;
 }
 .th-hero h1 {
   font-size: clamp(1.5rem, 1.25rem + 1.15vw, 2rem);
   line-height: 1.08;
 }
 .th-hero .lead {
-  margin: 0.15rem 0 0;
-  font-size: clamp(0.9rem, 0.88rem + 0.12vw, 0.98rem);
+  margin: 0.35rem 0 0;
+  font: 400 1rem var(--font);
   line-height: 1.35;
 }
 .th-hero-bar {
@@ -1774,33 +1734,30 @@ body.th-body .lab-main {
   gap: 0.55rem;
 }
 .eh-band-bar {
-  padding: 0.45rem 0.8rem;
-  border-width: 1.5px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--paper-step);
+  padding: 0 0 0.3rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   gap: 0.4rem 0.85rem;
 }
 .eh-band-meta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.55rem;
+  flex-direction: row;
+  gap: 0.25rem 0.75rem;
 }
 .eh-band-kicker {
-  font-size: 0.75rem;
-}
-.eh-band-current {
-  font-size: 1.05rem;
-  line-height: 1.15;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
 }
 .eh-band-hint {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   color: var(--ink-2);
 }
 .eh-band-bar .band-switch {
   padding: 0.18rem;
-  border-width: 1.5px;
+  border: 1px solid var(--line);
+  box-shadow: none;
   background: var(--surface);
   gap: 0.18rem;
 }
@@ -1831,26 +1788,25 @@ body.th-body .lab-main {
   }
 }
 
-/* 3 Primary Workspace Doors: symmetrical equal-height cards */
+/* These switch the active panel. Keep all three visible together on narrow screens. */
 .eh-pillars {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 0.55rem;
+  gap: 0.6rem;
   border: 0;
 }
 .eh-pillar-btn {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.2rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
   height: 100%;
   min-height: 2.75rem;
-  padding: 0.55rem 0.8rem;
-  border: 1.5px solid var(--line-strong);
+  padding: 0.8rem;
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--paper-step);
+  box-shadow: none;
 }
 .eh-pillar-btn:hover {
   border-color: var(--harbor-800);
@@ -1861,33 +1817,28 @@ body.th-body .lab-main {
   background: var(--harbor-800);
   color: var(--on-dark);
 }
-.eh-pillar-ico {
-  width: 1.85rem;
-  height: 1.85rem;
-}
-.eh-pillar-ico .ico {
-  width: 1rem;
-  height: 1rem;
-}
 .eh-pillar-title {
-  margin-top: 0.05rem;
-  font-size: 1rem;
-  line-height: 1.2;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
 }
 .eh-pillar-blurb {
-  margin-top: auto;
-  font-size: 0.8rem;
-  line-height: 1.3;
+  grid-column: 1 / -1;
+  font-size: 0.925rem;
+  line-height: 1.4;
 }
-@media (max-width: 720px) {
-  .eh-pillars {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.4rem;
-  }
+@media (max-width: 780px) {
+  .eh-pillars { gap: 0.3rem; }
   .eh-pillar-btn {
-    padding: 0.5rem 0.7rem;
-    gap: 0.12rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.55rem 0.25rem;
   }
+  .eh-pillar-top, .eh-pillar-blurb, .th-hero .th-role-pill span { display: none; }
+  .eh-pillar-title { font-size: 0.9rem; overflow-wrap: anywhere; }
 }
 
 /* Active Workspace Spread & 4 WIDA Domain Cards */
@@ -1940,14 +1891,15 @@ body.th-body .lab-main {
   flex-direction: column;
   gap: 0.35rem;
   height: 100%;
-  padding: 0.65rem 0.75rem 0.65rem 0.95rem;
+  padding: 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--bg);
 }
 .eh-domain-card::before {
-  inset-block: 0.55rem;
-  inline-size: 0.32rem;
+  inset: 0 0 auto;
+  inline-size: 100%;
+  block-size: 0.25rem;
 }
 .eh-domain-head {
   gap: 0.5rem;
@@ -1967,7 +1919,7 @@ body.th-body .lab-main {
 .eh-domain-blurb {
   flex: 1 1 auto;
   margin: 0;
-  font: 400 0.82rem/1.35 var(--font);
+  font: 400 0.95rem/1.45 var(--font);
   color: var(--ink-2);
 }
 .eh-domain-actions {
@@ -1999,7 +1951,7 @@ body.th-body .lab-main {
 }
 .eh-domain-link {
   min-height: 2.75rem;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 /* Symmetrical Activity & Tool Card Grids (zero orphan rows) */

@@ -17,7 +17,6 @@ export const ESOL_PILLARS = Object.freeze([
     panelId: "thWidaDomains",
     icon: "tests",
     label: "ACCESS Prep",
-    badge: "4 Domains",
     blurb: "Listening, Reading, Speaking, Writing & practice tests.",
   },
   {
@@ -25,7 +24,6 @@ export const ESOL_PILLARS = Object.freeze([
     panelId: "thJustActivities",
     icon: "grid",
     label: "Classroom Activities",
-    badge: "Ready to use",
     blurb: "Unit finder, vocab, reading room, games & newcomers.",
   },
   {
@@ -33,7 +31,6 @@ export const ESOL_PILLARS = Object.freeze([
     panelId: "thDataTools",
     icon: "growth",
     label: "Data & Class Tools",
-    badge: "WIDA & Class",
     blurb: "WIDA Data Studio, live class, review & sheet maker.",
   },
 ]);
@@ -309,9 +306,9 @@ export function mountEsolHub(host) {
     host.innerHTML = toHtml(html`
       <div class="eh-band-bar">
         <div class="eh-band-meta">
-          <span class="eh-band-kicker">Choose your grade band</span>
+          <span class="eh-band-kicker">Grade band</span>
           <strong class="eh-band-current">${bandText}</strong>
-          <span class="eh-band-hint">One choice for the whole hub: WIDA practice, tasks, studios, and lesson links all use it.</span>
+          <span class="eh-band-hint">Applies to all resources in this hub.</span>
         </div>
         <div class="band-switch" role="group" aria-label="Grade band for WIDA materials and activities">
           ${CONTENT_BANDS.map(
@@ -344,7 +341,6 @@ export function mountEsolHub(host) {
           >
             <span class="eh-pillar-top">
               <span class="eh-pillar-ico" aria-hidden="true">${icon(p.icon)}</span>
-              <span class="eh-pillar-badge">${p.badge}</span>
             </span>
             <strong class="eh-pillar-title">${p.label}</strong>
             <span class="eh-pillar-blurb">${p.blurb}</span>
@@ -361,8 +357,7 @@ export function mountEsolHub(host) {
       >
         <div class="eh-panel-head">
           <div>
-            <h2 id="ehWidaTitle">ACCESS Prep — 4 WIDA Domains</h2>
-            <p>Choose a domain for ${bandText}, or open the full ACCESS Prep hub.</p>
+            <h2 id="ehWidaTitle">WIDA domains for ${bandText}</h2>
           </div>
           <a class="btn btn-primary" href="${accessPrepHubHref}" id="thAccessPrepBtn">
             ${icon("tests")} Open ACCESS Prep Hub →
