@@ -2,21 +2,16 @@
 // game ships with no external art and no network requests.
 
 import * as THREE from "/assets/vendor/three-0.160.0/build/three.module.js";
+import { DISTRICTS as LAYOUT, NPCS } from "./content.js";
 
 const SAND = "#e6d6ba";
 const GRASS = "#a9c6a1";
 const DEEP = "#2b7f93";
 const SHALLOW = "#5db3b6";
 
-const DISTRICTS = {
-  home: { x: -20, z: 8 },
-  neighborhood: { x: -6, z: 12 },
-  market: { x: 8, z: 8 },
-  cafe: { x: 19, z: 2 },
-  library: { x: 11, z: -10 },
-  garden: { x: -4, z: -12 },
-  townhall: { x: -19, z: -4 },
-};
+// content.js owns the map. This file only needs the two coordinates.
+const DISTRICTS = Object.fromEntries(LAYOUT.map((district) => [district.id, { x: district.x, z: district.z }]));
+const shortName = (name) => String(name).split(" ").pop();
 
 /* ── small builders ─────────────────────────────────────────────────── */
 
@@ -87,7 +82,14 @@ function labelSprite(text, color = "#17324D") {
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.fillStyle = color;
-      ctx.font = "600 44px ui-sans-serif, system-ui, sans-serif";
+      // Long district names shrink to fit their own board instead of clipping.
+      let size = 44;
+      const font = (value) => `600 ${value}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.font = font(size);
+      while (size > 20 && ctx.measureText(text).width > w - 64) {
+        size -= 2;
+        ctx.font = font(size);
+      }
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(text, w / 2, h / 2 + 2);
@@ -420,11 +422,29 @@ export function createWorld({ container, onInteract, onObject, onVicinity, getHo
     ["home", "neighborhood"],
     ["neighborhood", "market"],
     ["market", "cafe"],
-    ["market", "library"],
-    ["library", "garden"],
-    ["garden", "townhall"],
+    ["cafe", "bakery"],
+    ["bakery", "townhall"],
     ["townhall", "home"],
     ["home", "market"],
+    ["home", "clinic"],
+    ["neighborhood", "garden"],
+    ["market", "library"],
+    ["cafe", "field"],
+    ["bakery", "ferry"],
+    ["townhall", "studio"],
+    ["garden", "townhall"],
+    ["library", "garden"],
+    ["garden", "school"],
+    ["school", "clinic"],
+    ["clinic", "firehouse"],
+    ["firehouse", "ferry"],
+    ["ferry", "docks"],
+    ["docks", "studio"],
+    ["studio", "beach"],
+    ["beach", "field"],
+    ["field", "workshop"],
+    ["workshop", "museum"],
+    ["museum", "library"],
   ];
   for (const [a, b] of links) {
     const A = DISTRICTS[a];
@@ -439,16 +459,16 @@ export function createWorld({ container, onInteract, onObject, onVicinity, getHo
     scene.add(walk);
   }
 
-  // Pier south of the market.
-  const pier = box(3.4, 0.18, 12, "#c9a97f");
-  pier.position.set(8, 0.1, 18);
+  // Pier beside the docks, running out over the water.
+  const pier = box(12, 0.18, 3.4, "#c9a97f");
+  pier.position.set(-27, 0.1, 4);
   scene.add(pier);
-  for (const z of [13, 16, 19, 22]) {
+  for (const x of [-22, -25, -28, -31]) {
     const post = cylinder(0.15, 0.15, 1.4, "#8f7350", 6);
-    post.position.set(6.4, -0.4, z);
+    post.position.set(x, -0.4, 2.4);
     scene.add(post);
     const post2 = post.clone();
-    post2.position.x = 9.6;
+    post2.position.z = 5.6;
     scene.add(post2);
   }
 
@@ -832,6 +852,624 @@ export function createWorld({ container, onInteract, onObject, onVicinity, getHo
     districtLabel("townhall", "Town hall", 6.2);
   }
 
+  /* Bakery ───────────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.bakery;
+    const walls = box(4.6, 2.6, 3.6, "#e8c9a0");
+    walls.position.set(d.x, 1.3, d.z);
+    scene.add(walls);
+    const roof = box(5, 0.28, 4, "#c4705c");
+    roof.position.set(d.x, 2.74, d.z);
+    scene.add(roof);
+    const door = box(1, 1.8, 0.12, "#7c5a3c");
+    door.position.set(d.x - 1, 0.9, d.z + 1.84);
+    scene.add(door);
+    const shade = awning(3.6, 1.3, "#f2c15b", "#f7f4ec");
+    shade.position.set(d.x + 0.6, 2.35, d.z + 1.9);
+    scene.add(shade);
+    const chimney = cylinder(0.28, 0.28, 1.4, "#8f6c4a", 8);
+    chimney.position.set(d.x + 1.6, 3.4, d.z - 1);
+    scene.add(chimney);
+    addCollider(d.x, d.z, 3);
+
+    const oven = prop(box(1.2, 1.1, 0.9, "#6b7f86"), {
+      id: "bakery-oven",
+      name: "Bread oven",
+      line: "The oven is at 220 °C. The tray goes in for twelve minutes.",
+      words: ["oven", "bake", "timer"],
+    });
+    oven.position.set(d.x + 2.4, 0.55, d.z - 1.4);
+    const trays = prop(box(1.4, 0.12, 0.7, "#d9b381"), {
+      id: "bakery-trays",
+      name: "Bread trays",
+      line: "Two trays of loaves cool on the rack. Each tray holds eight.",
+      words: ["tray", "loaf", "batch"],
+    });
+    trays.position.set(d.x - 2.3, 0.9, d.z + 1.4);
+    const book = prop(box(0.6, 0.06, 0.44, "#f7f4ec"), {
+      id: "bakery-orderbook",
+      name: "Order book",
+      line: "Order book: three orders before ten, and one of them has no nuts.",
+      words: ["order", "allergen"],
+    });
+    book.position.set(d.x + 1.9, 0.95, d.z + 1.1);
+    const bin = prop(cylinder(0.38, 0.42, 0.8, "#c08a52", 10), {
+      id: "bakery-flourbin",
+      name: "Flour bin",
+      line: "A flour bin with a scoop. The label reads 25 kg.",
+      words: ["flour", "weigh"],
+    });
+    bin.position.set(d.x - 2.6, 0.4, d.z - 1.6);
+    districtLabel("bakery", "Bakery", 4.6);
+  }
+
+  /* School ──────────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.school;
+    const block = box(6, 3, 4, "#d8e3f0");
+    block.position.set(d.x, 1.5, d.z);
+    scene.add(block);
+    const roof = box(6.4, 0.3, 4.4, "#8b9bb4");
+    roof.position.set(d.x, 3.15, d.z);
+    scene.add(roof);
+    for (let i = 0; i < 3; i += 1) {
+      const window = box(1, 1.1, 0.1, "#cfe9ee");
+      window.position.set(d.x - 2 + i * 2, 1.9, d.z + 2.04);
+      scene.add(window);
+    }
+    const flagpole = cylinder(0.05, 0.05, 3, "#8f8f8f", 6);
+    flagpole.position.set(d.x - 3.4, 1.5, d.z + 1.6);
+    scene.add(flagpole);
+    const flag = box(0.9, 0.55, 0.04, "#1fa6a2", { shadow: false });
+    flag.position.set(d.x - 2.9, 2.7, d.z + 1.6);
+    scene.add(flag);
+    addCollider(d.x, d.z, 3.4);
+
+    const noticeboard = prop(box(1.8, 1.2, 0.1, "#f7f4ec"), {
+      id: "school-noticeboard",
+      name: "Class notice board",
+      line: "Timetable, lab rules and the new student's welcome list.",
+      words: ["noticeboard", "schedule", "rules"],
+    });
+    noticeboard.position.set(d.x + 3.4, 1.5, d.z + 1.8);
+    noticeboard.rotation.y = -0.3;
+    for (const side of [-0.6, 0.6]) {
+      const leg = cylinder(0.05, 0.05, 1.6, "#8f6c4a", 5);
+      leg.position.set(d.x + 3.4 + side, 0.8, d.z + 1.8);
+      scene.add(leg);
+    }
+    const lab = prop(box(1.2, 0.9, 0.8, "#cfd9ea"), {
+      id: "school-lab",
+      name: "Lab bench",
+      line: "Goggles on, question first, then the experiment.",
+      words: ["lab", "goggles", "experiment"],
+    });
+    lab.position.set(d.x - 2.2, 0.45, d.z + 2.6);
+    const bikes = prop(box(1.8, 0.7, 0.3, "#1fa6a2"), {
+      id: "school-bikes",
+      name: "Bike rack",
+      line: "Six spaces. Today five bikes are locked in, so one is free.",
+      words: ["safe"],
+    });
+    bikes.position.set(d.x + 2.6, 0.4, d.z - 2.4);
+    districtLabel("school", "School", 4.8);
+  }
+
+  /* Health center ─────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.clinic;
+    const block = box(5.4, 2.8, 3.8, "#cfe8e4");
+    block.position.set(d.x, 1.4, d.z);
+    scene.add(block);
+    const roof = box(5.8, 0.3, 4.2, "#8b9bb4");
+    roof.position.set(d.x, 2.95, d.z);
+    scene.add(roof);
+    const canopy = box(4, 0.2, 1.4, "#f7f4ec");
+    canopy.position.set(d.x, 2.3, d.z + 2.4);
+    scene.add(canopy);
+    for (const side of [-1, 1]) {
+      const column = cylinder(0.1, 0.1, 2.2, "#f7f4ec", 8);
+      column.position.set(d.x + side * 1.7, 1.1, d.z + 2.9);
+      scene.add(column);
+    }
+    const door = box(1.2, 1.9, 0.1, "#1fa6a2");
+    door.position.set(d.x, 0.95, d.z + 1.94);
+    scene.add(door);
+    addCollider(d.x, d.z, 3.2);
+
+    const shelf = prop(box(1.2, 1.3, 0.4, "#f7f4ec"), {
+      id: "clinic-shelf",
+      name: "Medicine shelf",
+      line: "Every box has a dose and a warning on the label.",
+      words: ["medicine", "dose", "warning", "pharmacy"],
+    });
+    shelf.position.set(d.x + 2.2, 0.7, d.z + 2);
+    const forms = prop(box(0.6, 0.12, 0.44, "#f7f4ec"), {
+      id: "clinic-forms",
+      name: "Form tray",
+      line: "Name, date, reason for the visit. One form for each visitor.",
+      words: ["form", "appointment"],
+    });
+    forms.position.set(d.x - 2.4, 0.94, d.z + 2);
+    const bench = prop(box(1.8, 0.16, 0.5, "#b07a4c"), {
+      id: "clinic-bench",
+      name: "Waiting bench",
+      line: "Three seats. The nurse calls each name one time.",
+      words: ["nurse"],
+    });
+    bench.position.set(d.x + 0.2, 0.55, d.z + 3.4);
+    districtLabel("clinic", "Health center", 4.4);
+  }
+
+  /* Fire station ──────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.firehouse;
+    const bay = box(6, 3.2, 4.4, "#e6d2c3");
+    bay.position.set(d.x, 1.6, d.z);
+    scene.add(bay);
+    const roof = box(6.4, 0.3, 4.8, "#8b9bb4");
+    roof.position.set(d.x, 3.35, d.z);
+    scene.add(roof);
+    for (const side of [-1, 1]) {
+      const door = box(2.2, 2.6, 0.12, "#e8705a");
+      door.position.set(d.x + side * 1.3, 1.3, d.z + 2.26);
+      scene.add(door);
+    }
+    addCollider(d.x, d.z, 3.6);
+
+    const engine = new THREE.Group();
+    const body = box(3.2, 1.1, 1.4, "#e8705a");
+    body.position.y = 0.9;
+    engine.add(body);
+    const cab = box(1.2, 0.7, 1.3, "#f7f4ec");
+    cab.position.set(-1.1, 1.7, 0);
+    engine.add(cab);
+    for (const [wx, wz] of [[-1.1, 0.7], [1.1, 0.7], [-1.1, -0.7], [1.1, -0.7]]) {
+      const wheel = cylinder(0.34, 0.34, 0.24, "#24323f", 10);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(wx, 0.34, wz);
+      engine.add(wheel);
+    }
+    engine.position.set(d.x + 1.2, 0, d.z + 5.2);
+    engine.rotation.y = 0.2;
+    scene.add(engine);
+    register(engine, {
+      type: "object",
+      id: "fire-engine",
+      name: "Fire engine",
+      line: "The bell rings one time, then the crew is out in under a minute.",
+      words: ["alarm", "emergency", "drill"],
+    });
+
+    const hose = prop(cylinder(0.35, 0.35, 0.5, "#e8705a", 10), {
+      id: "fire-hose",
+      name: "Hose reel",
+      line: "The hose is checked every Friday. The tag shows the date.",
+      words: ["safety", "report"],
+    });
+    hose.rotation.z = Math.PI / 2;
+    hose.position.set(d.x - 3.4, 0.6, d.z + 2.2);
+    const poster = prop(box(0.9, 1.1, 0.06, "#f7f4ec"), {
+      id: "fire-poster",
+      name: "Safety poster",
+      line: "Get out, stay out, meet at the flagpole. Never go back inside.",
+      words: ["exit", "meetingpoint", "safety"],
+    });
+    poster.position.set(d.x + 0.4, 1.6, d.z + 2.3);
+    const cone = prop(new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.6, 8), new THREE.MeshStandardMaterial({ color: "#f2c15b", roughness: 0.9 })), {
+      id: "fire-cone",
+      name: "Drill cone",
+      line: "The drill course starts here. Walk, do not run.",
+      words: ["drill", "rule"],
+    });
+    cone.position.set(d.x - 2.4, 0.3, d.z + 5.4);
+    districtLabel("firehouse", "Fire station", 4.8);
+  }
+
+  /* Ferry terminal ────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.ferry;
+    const hall = box(5, 2.6, 3.6, "#c9dbe6");
+    hall.position.set(d.x, 1.3, d.z);
+    scene.add(hall);
+    const roof = box(5.4, 0.3, 4, "#8b9bb4");
+    roof.position.set(d.x, 2.75, d.z);
+    scene.add(roof);
+    addCollider(d.x, d.z, 3);
+
+    const timetable = prop(box(1.6, 1.1, 0.1, "#17324d"), {
+      id: "ferry-timetable",
+      name: "Timetable",
+      line: "Next sailings: 10:00, 11:30 and 13:00 from berth two.",
+      words: ["timetable", "departure", "berth"],
+    });
+    timetable.position.set(d.x - 1.6, 1.7, d.z + 1.86);
+    const counter = prop(box(1.1, 0.6, 0.4, "#f7f4ec"), {
+      id: "ferry-window",
+      name: "Ticket window",
+      line: "Tickets here. Ask for a return fare and keep the stub.",
+      words: ["ticket", "fare"],
+    });
+    counter.position.set(d.x + 1.4, 1.05, d.z + 1.9);
+    const bench = prop(box(1.8, 0.16, 0.5, "#b07a4c"), {
+      id: "ferry-bench",
+      name: "Waiting bench",
+      line: "Passengers wait here with their bags and their tickets.",
+      words: ["passenger", "delay"],
+    });
+    bench.position.set(d.x + 0.4, 0.55, d.z + 3.2);
+
+    const hull = new THREE.Group();
+    const deck = box(4.4, 0.5, 1.8, "#f7f4ec");
+    deck.position.y = 0.5;
+    hull.add(deck);
+    const cabin = box(2.4, 1.1, 1.5, "#1fa6a2");
+    cabin.position.set(-0.4, 1.3, 0);
+    hull.add(cabin);
+    const funnel = cylinder(0.16, 0.2, 0.9, "#17324d", 8);
+    funnel.position.set(1.2, 1.4, 0);
+    hull.add(funnel);
+    hull.position.set(d.x + 3.4, 0, d.z - 2.6);
+    hull.rotation.y = -0.3;
+    scene.add(hull);
+    register(hull, {
+      type: "object",
+      id: "ferry-hull",
+      name: "Island ferry",
+      line: "The ramp is down. Board with care and hold the rail.",
+      words: ["ferry", "ramp", "board"],
+    });
+    districtLabel("ferry", "Ferry terminal", 4.6);
+  }
+
+  /* Harbor docks ──────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.docks;
+    const quay = box(6.4, 0.24, 4.8, "#c8a67c");
+    quay.position.set(d.x, 0.12, d.z);
+    scene.add(quay);
+    for (let i = 0; i < 3; i += 1) {
+      for (let j = 0; j < 2; j += 1) {
+        const crate = box(0.9, 0.9, 0.9, i % 2 ? "#c08a52" : "#a9744d");
+        crate.position.set(d.x - 1.4 + i * 1.1, 0.55 + j * 0.92, d.z - 1.5);
+        scene.add(crate);
+      }
+    }
+    addCollider(d.x, d.z, 2.2);
+    const capstan = cylinder(0.4, 0.5, 0.7, "#6b7f86", 10);
+    capstan.position.set(d.x + 2.4, 0.35, d.z + 1.4);
+    scene.add(capstan);
+    const mast = cylinder(0.1, 0.12, 5, "#8f8f8f", 6);
+    mast.position.set(d.x - 2.6, 2.5, d.z + 1.8);
+    scene.add(mast);
+    const boom = box(3.4, 0.14, 0.14, "#8f8f8f");
+    boom.position.set(d.x - 4.2, 4.6, d.z + 1.8);
+    scene.add(boom);
+
+    const manifest = prop(box(0.6, 0.08, 0.44, "#f7f4ec"), {
+      id: "docks-manifest",
+      name: "Cargo manifest",
+      line: "Twelve crates in, nine out, three still on the quay.",
+      words: ["manifest", "cargo", "quantity"],
+    });
+    manifest.position.set(d.x + 1.1, 1, d.z + 1.5);
+    const crateProp = prop(box(0.9, 0.9, 0.9, "#c08a52"), {
+      id: "docks-crate",
+      name: "Crate",
+      line: "A crate stamped HARBORVIEW 4. The lid is loose.",
+      words: ["crate", "label"],
+    });
+    crateProp.position.set(d.x + 0.2, 0.55, d.z + 2.1);
+    const rope = prop(cylinder(0.28, 0.28, 0.4, "#d8bd95", 10), {
+      id: "docks-rope",
+      name: "Coil of rope",
+      line: "A coil of rope for the Little Gull. It is wet, so it is heavy.",
+      words: ["dock", "weight"],
+    });
+    rope.position.set(d.x - 1.8, 0.25, d.z + 2.3);
+    districtLabel("docks", "Harbor docks", 4.6);
+  }
+
+  /* Radio studio ──────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.studio;
+    const block = box(4.4, 2.8, 3.4, "#e3d8c9");
+    block.position.set(d.x, 1.4, d.z);
+    scene.add(block);
+    const roof = box(4.8, 0.3, 3.8, "#8b9bb4");
+    roof.position.set(d.x, 2.95, d.z);
+    scene.add(roof);
+    addCollider(d.x, d.z, 3);
+    const mast = cylinder(0.08, 0.1, 4.6, "#8f8f8f", 6);
+    mast.position.set(d.x + 2.4, 2.3, d.z - 1.2);
+    scene.add(mast);
+    for (let i = 0; i < 3; i += 1) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.5 - i * 0.1, 0.03, 6, 16),
+        new THREE.MeshStandardMaterial({ color: "#f2c15b", roughness: 0.6 }),
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(d.x + 2.4, 4.2 + i * 0.35, d.z - 1.2);
+      scene.add(ring);
+    }
+
+    const onAir = prop(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 12, 10),
+        new THREE.MeshStandardMaterial({ color: "#e8705a", emissive: "#e8705a", emissiveIntensity: 1.2, roughness: 0.5 }),
+      ),
+      {
+        id: "studio-onair",
+        name: "On air light",
+        line: "The light is red. On air means quiet in the studio.",
+        words: ["live", "broadcast", "announce"],
+      },
+    );
+    onAir.position.set(d.x + 0.4, 2.5, d.z + 1.8);
+
+    const mic = new THREE.Group();
+    const stand = cylinder(0.04, 0.06, 1.3, "#17324d", 6);
+    stand.position.y = 0.65;
+    mic.add(stand);
+    const capsule = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 10, 8),
+      new THREE.MeshStandardMaterial({ color: "#24323f", roughness: 0.5 }),
+    );
+    capsule.position.y = 1.4;
+    mic.add(capsule);
+    mic.position.set(d.x - 1.4, 0, d.z + 2.4);
+    scene.add(mic);
+    register(mic, {
+      type: "object",
+      id: "studio-mic",
+      name: "Microphone",
+      line: "Speak into the microphone. Short sentences read best.",
+      words: ["microphone", "interview"],
+    });
+    const desk = prop(box(1.6, 0.7, 0.7, "#8f6c4a"), {
+      id: "studio-desk",
+      name: "Script desk",
+      line: "The script for the ten o'clock show lies open on the desk.",
+      words: ["script", "headline"],
+    });
+    desk.position.set(d.x - 1.2, 0.35, d.z + 1.6);
+    const speaker = prop(box(0.6, 0.9, 0.6, "#17324d"), {
+      id: "studio-speaker",
+      name: "Studio speaker",
+      line: "The studio speaker carries the show across the whole harbor.",
+      words: ["radio", "signal"],
+    });
+    speaker.position.set(d.x + 1.9, 0.45, d.z + 2.2);
+    districtLabel("studio", "Radio studio", 4.6);
+  }
+
+  /* Beach ────────────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.beach;
+    const duneGrass = new THREE.MeshStandardMaterial({ color: "#a9c6a1", roughness: 1, flatShading: true });
+    for (let i = 0; i < 7; i += 1) {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.9, 4), duneGrass);
+      tuft.position.set(d.x - 3 + i, 0.45, d.z - 2.6 + (i % 3) * 0.5);
+      tuft.rotation.y = i * 0.7;
+      tuft.castShadow = true;
+      scene.add(tuft);
+    }
+    const hut = box(2.2, 1.8, 1.8, "#f7f4ec");
+    hut.position.set(d.x + 2, 0.9, d.z + 1.4);
+    scene.add(hut);
+    const hutRoof = box(2.5, 0.2, 2.1, "#e8705a");
+    hutRoof.position.set(d.x + 2, 1.9, d.z + 1.4);
+    scene.add(hutRoof);
+    addCollider(d.x + 2, d.z + 1.4, 1.6);
+
+    const lifeRing = prop(
+      new THREE.Mesh(
+        new THREE.TorusGeometry(0.34, 0.1, 8, 16),
+        new THREE.MeshStandardMaterial({ color: "#e8705a", roughness: 0.8 }),
+      ),
+      {
+        id: "beach-lifering",
+        name: "Life ring",
+        line: "A life ring on a post. Throw it, do not swim out.",
+        words: ["safety", "safe"],
+      },
+    );
+    lifeRing.position.set(d.x + 0.4, 0.9, d.z + 2.2);
+
+    const chart = prop(box(1.1, 0.9, 0.08, "#f7f4ec"), {
+      id: "beach-tidechart",
+      name: "Tide chart",
+      line: "Low tide 08:10, high tide 14:20. The clean-up ends by one.",
+      words: ["tide", "tidechart", "lowtide", "hightide"],
+    });
+    chart.position.set(d.x - 2.4, 1.5, d.z + 2.1);
+    chart.rotation.y = 0.2;
+    const chartPost = cylinder(0.06, 0.06, 1.6, "#8f6c4a", 5);
+    chartPost.position.set(d.x - 2.4, 0.8, d.z + 2.1);
+    scene.add(chartPost);
+    const hutSign = prop(box(0.7, 0.5, 0.06, "#f7f4ec"), {
+      id: "beach-hutsign",
+      name: "First aid hut",
+      line: "First aid kit, water and a radio. Ranger Tavi has the key.",
+      words: ["firstaid", "hut"],
+    });
+    hutSign.position.set(d.x + 2, 1.5, d.z + 2.34);
+    const bins = prop(box(0.8, 0.5, 0.6, "#6b7f4f"), {
+      id: "beach-bins",
+      name: "Clean-up bins",
+      line: "Gloves, bags and bins. Five bags came off the sand today.",
+      words: ["cleanup", "litter", "bin", "gloves"],
+    });
+    bins.position.set(d.x - 3, 0.25, d.z + 3);
+    districtLabel("beach", "Beach", 4.4);
+  }
+
+  /* Sports field ──────────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.field;
+    const pitch = box(9, 0.06, 6, "#5f9463");
+    pitch.position.set(d.x, 0.06, d.z);
+    scene.add(pitch);
+    const lineMaterial = new THREE.MeshStandardMaterial({ color: "#f7f4ec", roughness: 0.9 });
+    for (const z of [-2.9, 2.9]) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(9, 0.02, 0.1), lineMaterial);
+      line.position.set(d.x, 0.11, d.z + z);
+      scene.add(line);
+    }
+    for (const x of [-4.4, 0, 4.4]) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 6), lineMaterial);
+      line.position.set(d.x + x, 0.11, d.z);
+      scene.add(line);
+    }
+    for (const side of [-1, 1]) {
+      for (const post of [-0.9, 0.9]) {
+        const upright = cylinder(0.09, 0.09, 1.6, "#f7f4ec", 6);
+        upright.position.set(d.x + side * 4.4, 0.8, d.z + post);
+        scene.add(upright);
+      }
+      const crossbar = box(0.1, 0.1, 1.9, "#f7f4ec");
+      crossbar.position.set(d.x + side * 4.4, 1.6, d.z);
+      scene.add(crossbar);
+    }
+
+    for (const side of [-0.8, 0.8]) {
+      const scorePost = cylinder(0.07, 0.09, 2.2, "#8f8f8f", 6);
+      scorePost.position.set(d.x - 5.6, 1.1, d.z - 1.4 + side);
+      scene.add(scorePost);
+    }
+    const scoreboard = prop(box(2, 1.1, 0.1, "#17324d"), {
+      id: "field-scoreboard",
+      name: "Scoreboard",
+      line: "Home 2, Visitors 1. Twelve minutes left in the second half.",
+      words: ["score", "match", "team"],
+    });
+    scoreboard.position.set(d.x - 5.6, 2.2, d.z - 1.4);
+    const bench = prop(box(2.4, 0.16, 0.5, "#b07a4c"), {
+      id: "field-bench",
+      name: "Team bench",
+      line: "Water bottles, jackets and the whistle wait on the bench.",
+      words: ["warmup", "whistle", "coach"],
+    });
+    bench.position.set(d.x + 3.2, 0.55, d.z + 3.4);
+    const goal = prop(box(0.9, 0.1, 0.9, "#f7f4ec"), {
+      id: "field-goal",
+      name: "Goal area",
+      line: "The goal area is marked in white. The keeper stands here.",
+      words: ["goal", "rules", "player"],
+    });
+    goal.position.set(d.x - 4.4, 0.2, d.z);
+    districtLabel("field", "Sports field", 4.4);
+  }
+
+  /* Repair workshop ───────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.workshop;
+    const wall = box(5, 2.4, 0.2, "#d7cfc2");
+    wall.position.set(d.x, 1.2, d.z - 1.8);
+    scene.add(wall);
+    const roof = box(5.4, 0.18, 3.4, "#8b9bb4");
+    roof.position.set(d.x, 2.4, d.z - 0.6);
+    scene.add(roof);
+    for (const side of [-1, 1]) {
+      const post = cylinder(0.1, 0.1, 2.4, "#8f6c4a", 6);
+      post.position.set(d.x + side * 2.4, 1.2, d.z + 0.8);
+      scene.add(post);
+    }
+    addCollider(d.x, d.z - 1.6, 1.8);
+
+    const bench = prop(box(2.2, 0.2, 0.9, "#b07a4c"), {
+      id: "workshop-bench",
+      name: "Work bench",
+      line: "A bench with a vice. Measure two times, cut one time.",
+      words: ["repair", "measure", "tool"],
+    });
+    bench.position.set(d.x - 0.6, 0.85, d.z - 0.4);
+    const tools = prop(box(1.4, 1, 0.08, "#17324d"), {
+      id: "workshop-tools",
+      name: "Tool board",
+      line: "Every tool has a painted outline. The 10 mm wrench is missing.",
+      words: ["wrench", "tool", "size"],
+    });
+    tools.position.set(d.x, 1.6, d.z - 1.68);
+    const ticket = prop(box(0.6, 0.08, 0.44, "#f7f4ec"), {
+      id: "workshop-ticket",
+      name: "Repair ticket",
+      line: "Ticket 41: rear brake, squealing. Owner: Priya. Parts on order.",
+      words: ["workorder", "fault", "part"],
+    });
+    ticket.position.set(d.x - 1.2, 0.97, d.z - 0.4);
+
+    const bike = new THREE.Group();
+    const wheelMaterial = new THREE.MeshStandardMaterial({ color: "#24323f", roughness: 0.8 });
+    for (const wx of [-0.6, 0.6]) {
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 18), wheelMaterial);
+      wheel.position.set(wx, 0.36, 0);
+      bike.add(wheel);
+    }
+    const frameMesh = box(1.1, 0.08, 0.08, "#1fa6a2");
+    frameMesh.position.y = 0.62;
+    bike.add(frameMesh);
+    bike.position.set(d.x + 2.2, 0, d.z + 1.6);
+    bike.rotation.y = 0.4;
+    scene.add(bike);
+    register(bike, {
+      type: "object",
+      id: "workshop-bike",
+      name: "Bicycle in for repair",
+      line: "The rear wheel is off. The ticket says the brake is the fault.",
+      words: ["metal", "part", "repair"],
+    });
+    districtLabel("workshop", "Repair workshop", 4.4);
+  }
+
+  /* Maritime museum ───────────────────────────────────────────────────── */
+  {
+    const d = DISTRICTS.museum;
+    const base = box(5.6, 3, 4, "#e6d8c4");
+    base.position.set(d.x, 1.5, d.z);
+    scene.add(base);
+    const roof = box(6, 0.3, 4.4, "#8b9bb4");
+    roof.position.set(d.x, 3.15, d.z);
+    scene.add(roof);
+    for (let i = 0; i < 4; i += 1) {
+      const column = cylinder(0.2, 0.2, 2.8, "#f7f4ec", 10);
+      column.position.set(d.x - 1.8 + i * 1.2, 1.4, d.z + 2.1);
+      scene.add(column);
+    }
+    addCollider(d.x, d.z, 3.4);
+
+    const plinth = prop(box(1.1, 0.9, 1.1, "#cfd9ea"), {
+      id: "museum-plinth",
+      name: "Model boat",
+      line: "A model of the 1890 pier boat. The label says pine.",
+      words: ["artifact", "material", "exhibit"],
+    });
+    plinth.position.set(d.x - 2.6, 0.45, d.z + 3);
+    const timeline = prop(box(1.8, 1.2, 0.1, "#f7f4ec"), {
+      id: "museum-timeline",
+      name: "Timeline panel",
+      line: "1890 pier, 1955 storm, 1962 stone pier, 2026 festival.",
+      words: ["century", "display", "sequence"],
+    });
+    timeline.position.set(d.x + 2.6, 1.6, d.z + 2.2);
+    timeline.rotation.y = -0.3;
+    const caption = prop(box(0.5, 0.06, 0.34, "#f7f4ec"), {
+      id: "museum-caption",
+      name: "Caption card",
+      line: "Caption: a fishing net, 1955. Photograph from the town archive.",
+      words: ["caption", "photograph", "source"],
+    });
+    caption.position.set(d.x - 3.4, 1, d.z + 3);
+    const desk = prop(box(1.4, 0.8, 0.6, "#8f6c4a"), {
+      id: "museum-desk",
+      name: "Ticket desk",
+      line: "Tours start at eleven and two. Each stop takes one minute.",
+      words: ["tour", "visitor", "guide"],
+    });
+    desk.position.set(d.x + 0.6, 0.4, d.z + 3.4);
+    districtLabel("museum", "Maritime museum", 5);
+  }
+
   /* Small props, each one a real one-line interaction ─────────────────── */
   const EXTRA_PROPS = [
     { d: "home", id: "home-rug", name: "Woven rug", line: "A rug from the market, woven in teal and amber.", words: [], shape: "box", size: [2.4, 0.04, 1.6], color: "#c4705c", dx: 0.4, dz: 2.6, y: 0.04 },
@@ -877,26 +1515,20 @@ export function createWorld({ container, onInteract, onObject, onVicinity, getHo
 
   /* NPCs and the player ──────────────────────────────────────────────── */
   const npcMeshes = new Map();
-  const npcPalettes = {
-    omar: { skin: "#8d5a3b", hair: "#2b1c14", hairStyle: "short", shirt: "#f7f4ec", pants: "#17324d", apron: "#e8705a" },
-    marisol: { skin: "#6f4326", hair: "#1d1410", hairStyle: "braids", shirt: "#1fa6a2", pants: "#24323f" },
-    chen: { skin: "#f0c9a4", hair: "#3a302b", hairStyle: "bun", shirt: "#f2c15b", pants: "#17324d" },
-    rivera: { skin: "#c58c62", hair: "#4a3324", hairStyle: "wave", shirt: "#cfd9ea", pants: "#24323f" },
-    kai: { skin: "#a9744d", hair: "#1a2a2f", hairStyle: "short", shirt: "#e8705a", pants: "#17324d" },
-    bennett: { skin: "#e2b592", hair: "#8c8c8c", hairStyle: "short", shirt: "#17324d", pants: "#24323f" },
-  };
-  const npcPlacements = {
-    omar: [18.4, 5.4],
-    marisol: [7.4, 5.2],
-    chen: [-3.2, -9.4],
-    rivera: [10.2, -7.2],
-    kai: [-5.2, 9.4],
-    bennett: [-18.4, -1.4],
-  };
-
-  for (const [id, palette] of Object.entries(npcPalettes)) {
-    const npc = createAvatar(palette);
-    const [x, z] = npcPlacements[id];
+  // Every character comes from content.js: palette, district and street spot.
+  for (const data of NPCS) {
+    if (data.companion || data.id === "lumi") continue;
+    if (typeof data.x !== "number" || typeof data.z !== "number") continue;
+    const id = data.id;
+    const npc = createAvatar(data.palette || {});
+    // The town is wider than the first seven districts, so keep every character
+    // clear of the building at their district centre and easy to reach.
+    const centre = DISTRICTS[data.district] || { x: 0, z: 0 };
+    const offX = data.x - centre.x;
+    const offZ = data.z - centre.z;
+    const spread = Math.max(1, 4.4 / (Math.hypot(offX, offZ) || 1));
+    const x = centre.x + offX * spread;
+    const z = centre.z + offZ * spread;
     npc.position.set(x, 0, z);
     npc.userData.npcId = id;
     npc.userData.baseY = 0;
@@ -911,7 +1543,7 @@ export function createWorld({ container, onInteract, onObject, onVicinity, getHo
     marker.position.set(x, 0.06, z);
     marker.userData.pulse = true;
     scene.add(marker);
-    const sprite = labelSprite(id.charAt(0).toUpperCase() + id.slice(1), "#17324D");
+    const sprite = labelSprite(shortName(data.name), "#17324D");
     sprite.position.set(x, 2.75, z);
     sprite.scale.set(2.6, 0.9, 1);
     scene.add(sprite);
@@ -923,8 +1555,8 @@ export function createWorld({ container, onInteract, onObject, onVicinity, getHo
   let avatar = createAvatar({}, "medium");
   playerGroup.add(avatar);
   scene.add(playerGroup);
-  let playerX = -20;
-  let playerZ = 11;
+  let playerX = -2.1;
+  let playerZ = 15.4;
 
   const lumi = new THREE.Group();
   const orb = new THREE.Mesh(

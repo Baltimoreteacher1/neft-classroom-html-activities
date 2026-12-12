@@ -192,7 +192,7 @@ function renderQueue(summary) {
   if (nextHost) {
     nextHost.textContent = summary.nextMission
       ? `Suggested next: ${summary.nextMission.title}`
-      : "Every mission in the vertical slice is complete. Repeat one for fluency, or try a new grade band.";
+      : "Every mission is complete. Repeat one for fluency, or try another grade band.";
   }
 
   const queue = $("queue");

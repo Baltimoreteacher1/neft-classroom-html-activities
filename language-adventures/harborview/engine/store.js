@@ -39,7 +39,7 @@ export function freshState() {
       level: 2,
       domains: { listening: 2, speaking: 1, reading: 3, writing: 2 },
     },
-    position: { x: -20, z: 11, district: "home" },
+    position: { x: -2.1, z: 15.4, district: "home" },
     progress: {},
     evidence: [],
     journal: [],

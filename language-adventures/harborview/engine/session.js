@@ -195,7 +195,7 @@ export function createSession({ state, view, onSave }) {
       case "math":
         html = `<div class="math-row">
             <label for="math-answer">${escapeHtml(step.prompt2 || "Your answer")}</label>
-            <div class="math-input"><span aria-hidden="true">$</span><input id="math-answer" inputmode="decimal" autocomplete="off" /></div>
+            <div class="math-input"><span aria-hidden="true">${escapeHtml(step.unit || "$")}</span><input id="math-answer" inputmode="decimal" autocomplete="off" /></div>
           </div>
           <div class="reply-actions"><button class="btn primary" id="check">Check</button></div>`;
         break;

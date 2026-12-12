@@ -1,13 +1,14 @@
-# Harborview — the Language Adventures vertical slice
+# Harborview — Language Adventures: A World of Words
 
-`A World of Words` vertical slice for The Language Page Studios. It is the market
-episode from the studio blueprint: a coastal town, seven characters, thirteen
-missions, a Language Lens, a living journal, a HarborPhone, local-only evidence
-and a bilingual family page.
+The browser game for The Language Page Studios, built from the studio
+blueprint: a coastal town of eighteen districts, twenty-nine characters,
+seventeen campaigns and one hundred and twenty-one missions, with a Language
+Lens, a living journal, a HarborPhone, local-only evidence and a bilingual
+family page.
 
 Open `/language-adventures/harborview/` on eduwonderlab.com.
 
-## What the slice proves
+## What the game proves
 
 - **Language is the mechanic.** Every mission keeps its content objective
   (sequence, unit rate, variable, argument) and changes only the language access.
@@ -25,14 +26,40 @@ Open `/language-adventures/harborview/` on eduwonderlab.com.
 - **Privacy is local.** No account, no analytics, no network calls, no audio
   retention. Progress lives in `localStorage` under `harborview.save.v1`.
 
-## Missions
+## The world
 
-The Missing Delivery: Omar's request, read the recipe, find the market, ask
-Marisol, compare the labels, the flour is sold out, pay at the cashier, bake and
-explain.
+Eighteen districts on one island, each with its own place, props and people.
+Travel is free from the Map sheet; the mission chain decides what is next.
 
-Side and transfer work: Kai's festival poster, Dr. Chen's bean trial, the archive
-sequence, the council budget, and a new stall that reuses the shopping language.
+| District | People |
+| --- | --- |
+| Home | Lumi, the guide |
+| Neighborhood | Kai |
+| Market | Marisol |
+| Café | Omar |
+| Bakery | Noor, Benji |
+| Town hall | Mayor Bennett |
+| Academy and library | Ms. Rivera |
+| Innovation garden | Dr. Chen |
+| Harborview School | Ms. Osei, Pablo |
+| Health center | Nurse Amara, Felix |
+| Fire station | Captain Ruiz, Tomas |
+| Ferry terminal | Priya, Captain Nils |
+| Harbor docks | Sal, Ada |
+| Radio studio | Dev, Lena |
+| Beach and tideline | Ranger Tavi, Millie |
+| Sports field | Coach Bell, Jun |
+| Repair workshop | Rafa, Ida |
+| Maritime museum | Ms. Okonkwo, Theo |
+
+## Campaigns
+
+The Missing Delivery (8 missions), Festival of Cultures (2), Innovation
+Challenge, Harborview Mystery, The City Council, then nine-mission campaigns in
+each new district: Ferry Lines, School Days, Health Center, Fire Station,
+Bakery Orders, Radio Voice, Tide Team, Game Plan, Fix It, Museum Story, Harbor
+Routines and Festival Finale. Every campaign ends with a transfer mission that
+reuses the same skills in a new setting.
 
 ## Files
 
@@ -40,8 +67,10 @@ sequence, the council budget, and a new stall that reuses the shopping language.
 | --- | --- |
 | `index.html` | Shell, sheets, start and avatar screen, settings |
 | `styles.css` | Palette, world chrome, panel, sheets, responsive and access modes |
-| `engine/content.js` | Districts, characters, vocabulary, missions, band variants |
-| `engine/world.js` | Three.js low-poly town, avatar builder, movement, interaction |
+| `engine/content.js` | World layout, characters, vocabulary, the core missions, merged campaigns |
+| `engine/world-data.js` | The eleven districts and twenty-two characters beyond the original seven |
+| `engine/missions/*.js` | One campaign per file, each with its own vocabulary |
+| `engine/world.js` | Three.js low-poly town for all eighteen districts, avatars, movement |
 | `engine/session.js` | Mission runner, support ladder, evidence and completion |
 | `engine/store.js` | Versioned local save, evidence log, summary for teachers |
 | `engine/speech.js` | Browser speech out and optional speech in |
@@ -62,19 +91,16 @@ python3 -m http.server 4813 --bind 127.0.0.1
 Serve the repository root, not this folder: the Three.js import is
 root-absolute.
 
-## Not in this slice
-
-The blueprint's full edition needs a funded team and cannot be produced by a web
-build. The following are deliberately absent, not forgotten:
+## Not built yet
 
 - Final 3D art, rigs, animation clips, licensed music and recorded voice. The
-  slice uses primitive geometry and browser speech so it can be tested today.
-- Fifteen to twenty districts and one hundred and twenty missions. This slice has
-  seven districts and thirteen missions.
-- NPC schedules and routines, save migration across releases beyond version 1,
-  and cloud accounts for rosters.
-- Generated dialogue. The blueprint requires an authored fallback for every AI
-  interaction, so the slice uses authored lines only.
+  game uses primitive geometry and browser speech so it runs in any classroom
+  browser today.
+- NPC schedules and routines, and generated dialogue. Every line is authored, as
+  the blueprint requires for AI fallback.
+- Cloud accounts for rosters. Progress stays in one browser, by design.
 - A measured Chromebook frame-rate report. The renderer is capped at 30 fps and
   lowers itself to 4 fps behind a sheet, but the benchmark on school hardware is
   still an open gate from the blueprint.
+- Grades K–2 and 9–12 bands. The build covers the two bands the blueprint names
+  for the first release, 3–5 and 6–8.

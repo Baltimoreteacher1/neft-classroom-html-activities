@@ -1,5 +1,19 @@
-// Harborview content: world, characters, vocabulary and the vertical-slice missions.
+// Harborview content: world, characters, vocabulary and the missions.
 // Original IP for The Language Page Studios. No third-party art or audio.
+
+import { MISSIONS as FERRY_MISSIONS, VOCAB as FERRY_VOCAB } from "./missions/ferry-lines.js";
+import { MISSIONS as SCHOOL_MISSIONS, VOCAB as SCHOOL_VOCAB } from "./missions/school-days.js";
+import { MISSIONS as CLINIC_MISSIONS, VOCAB as CLINIC_VOCAB } from "./missions/clinic-care.js";
+import { MISSIONS as FIRE_MISSIONS, VOCAB as FIRE_VOCAB } from "./missions/fire-safe.js";
+import { MISSIONS as BAKERY_MISSIONS, VOCAB as BAKERY_VOCAB } from "./missions/bakery-orders.js";
+import { MISSIONS as RADIO_MISSIONS, VOCAB as RADIO_VOCAB } from "./missions/radio-voice.js";
+import { MISSIONS as TIDE_MISSIONS, VOCAB as TIDE_VOCAB } from "./missions/tide-team.js";
+import { MISSIONS as GAME_MISSIONS, VOCAB as GAME_VOCAB } from "./missions/game-plan.js";
+import { MISSIONS as FIX_MISSIONS, VOCAB as FIX_VOCAB } from "./missions/fix-it.js";
+import { MISSIONS as MUSEUM_MISSIONS, VOCAB as MUSEUM_VOCAB } from "./missions/museum-story.js";
+import { MISSIONS as ROUTINE_MISSIONS, VOCAB as ROUTINE_VOCAB } from "./missions/harbor-routines.js";
+import { MISSIONS as FINALE_MISSIONS, VOCAB as FINALE_VOCAB } from "./missions/festival-finale.js";
+import { MORE_DISTRICTS, MORE_NPCS } from "./world-data.js";
 
 export const PALETTE = {
   navy: "#17324D",
@@ -24,66 +38,68 @@ export const LEVELS = {
   6: { label: "Reaching", blurb: "Independent, qualified recommendations." },
 };
 
-export const DISTRICTS = [
+const CORE_DISTRICTS = [
   {
     id: "home",
     name: "Home",
     blurb: "Your cottage by the harbor steps.",
-    x: -20,
-    z: 8,
+    x: -2.1,
+    z: 11.8,
     color: "#e9c9a6",
   },
   {
     id: "neighborhood",
     name: "Neighborhood",
     blurb: "Kai's house, the park and the boardwalk.",
-    x: -6,
-    z: 12,
+    x: 9.2,
+    z: 7.7,
     color: "#cfe3cf",
   },
   {
     id: "market",
     name: "Market",
     blurb: "Marisol's stalls, labels and prices.",
-    x: 8,
-    z: 8,
+    x: 11.3,
+    z: -4.1,
     color: "#f0b9a0",
   },
   {
     id: "cafe",
     name: "Café",
     blurb: "Omar's kitchen and the festival order.",
-    x: 19,
-    z: 2,
+    x: 2.1,
+    z: -11.8,
     color: "#f3d79a",
   },
   {
     id: "library",
     name: "Academy and library",
     blurb: "Ms. Rivera's sources and the reading room.",
-    x: 11,
-    z: -10,
+    x: 24.5,
+    z: 0,
     color: "#cfd9ea",
   },
   {
     id: "garden",
     name: "Innovation garden",
     blurb: "Dr. Chen's plots, weather station and tools.",
-    x: -4,
-    z: -12,
+    x: 21.2,
+    z: 12.3,
     color: "#bfe0c4",
   },
   {
     id: "townhall",
     name: "Town hall",
     blurb: "Mayor Bennett's council chamber.",
-    x: -19,
-    z: -4,
+    x: -9.2,
+    z: -7.7,
     color: "#e6d2c3",
   },
 ];
 
-export const NPCS = [
+export const DISTRICTS = [...CORE_DISTRICTS, ...MORE_DISTRICTS];
+
+const CORE_NPCS = [
   {
     id: "lumi",
     name: "Lumi",
@@ -98,8 +114,8 @@ export const NPCS = [
     name: "Omar",
     role: "Café owner",
     district: "cafe",
-    x: 18.4,
-    z: 5.2,
+    x: 3.2,
+    z: -9.6,
     intro: {
       "3-5": "You made it! The festival is in two days and my dessert order never came.",
       "6-8": "Good timing. The festival starts in two days, and the supplier never delivered my dessert order.",
@@ -111,8 +127,8 @@ export const NPCS = [
     name: "Marisol",
     role: "Market owner",
     district: "market",
-    x: 7.6,
-    z: 5.4,
+    x: 9.6,
+    z: -2.6,
     intro: {
       "3-5": "Welcome to my market. Ask me and I will help you find what you need.",
       "6-8": "Welcome in. Tell me what you need and I'll point you to the right shelf.",
@@ -124,8 +140,8 @@ export const NPCS = [
     name: "Dr. Chen",
     role: "Inventor",
     district: "garden",
-    x: -3.4,
-    z: -9.6,
+    x: 19,
+    z: 10.8,
     intro: {
       "3-5": "My bean plants are in a contest. Look at the numbers with me?",
       "6-8": "I'm comparing two bean trials for the festival exhibit. Want to check my data?",
@@ -137,8 +153,8 @@ export const NPCS = [
     name: "Ms. Rivera",
     role: "Librarian",
     district: "library",
-    x: 10.4,
-    z: -7.4,
+    x: 22.2,
+    z: 1.6,
     intro: {
       "3-5": "I keep the harbor's stories. Some of them are out of order!",
       "6-8": "The archive has three sources on the harbor festival. One of them is out of sequence.",
@@ -150,8 +166,8 @@ export const NPCS = [
     name: "Kai",
     role: "Neighbor",
     district: "neighborhood",
-    x: -5.2,
-    z: 9.6,
+    x: 7.6,
+    z: 6.6,
     intro: {
       "3-5": "I'm making a poster for the festival. Can you help me write it?",
       "6-8": "I'm on the festival poster team. I need words that make people want to come.",
@@ -163,8 +179,8 @@ export const NPCS = [
     name: "Mayor Bennett",
     role: "Mayor",
     district: "townhall",
-    x: -18.6,
-    z: -1.6,
+    x: -7.5,
+    z: -6.4,
     intro: {
       "3-5": "The council has money for one festival project. Which one should we pick?",
       "6-8": "The council can fund one festival project. I need a recommendation with a reason and a fair answer to the other side.",
@@ -173,8 +189,10 @@ export const NPCS = [
   },
 ];
 
+export const NPCS = [...CORE_NPCS, ...MORE_NPCS];
+
 // Words the Language Lens can show. `plain` is a short definition a student can read alone.
-export const VOCAB = {
+const CORE_VOCAB = {
   flour: { word: "flour", es: "harina", plain: "A soft powder made from grain. Bread and cake use it." },
   jam: { word: "jam", es: "mermelada", plain: "Sweet fruit cooked with sugar. You spread it on bread." },
   butter: { word: "butter", es: "mantequilla", plain: "A soft yellow food made from cream." },
@@ -220,9 +238,27 @@ export const VOCAB = {
   directions: { word: "directions", es: "indicaciones", plain: "The words that tell you how to get somewhere." },
   delay: { word: "delay", es: "retraso", plain: "When something comes later than it should." },
   quantity: { word: "quantity", es: "cantidad", plain: "How much or how many there is." },
+  list: { word: "list", es: "lista", plain: "Items written one under another so you do not forget them." },
   prefer: { word: "prefer", es: "preferir", plain: "To like one thing more than another." },
   reason: { word: "reason", es: "razón", plain: "The 'why' for a choice." },
   because: { word: "because", es: "porque", plain: "A word that joins a reason to an idea." },
+};
+
+// Every campaign brings its own words. One merged lens for the whole world.
+export const VOCAB = {
+  ...CORE_VOCAB,
+  ...FERRY_VOCAB,
+  ...SCHOOL_VOCAB,
+  ...CLINIC_VOCAB,
+  ...FIRE_VOCAB,
+  ...BAKERY_VOCAB,
+  ...RADIO_VOCAB,
+  ...TIDE_VOCAB,
+  ...GAME_VOCAB,
+  ...FIX_VOCAB,
+  ...MUSEUM_VOCAB,
+  ...ROUTINE_VOCAB,
+  ...FINALE_VOCAB,
 };
 
 export const STRINGS = {
@@ -244,7 +280,7 @@ const S = (words) => ({ words });
  * Every mission keeps the content objective and the cognitive demand, and
  * changes only the language access. `byBand` holds the grade-specific text.
  */
-export const MISSIONS = [
+const CORE_MISSIONS = [
   {
     id: "missing-1",
     campaign: "The Missing Delivery",
@@ -405,6 +441,11 @@ export const MISSIONS = [
           { text: "The rear delivery entrance, because it is before 4 p.m.", ok: false, why: "That entrance is for deliveries, not shoppers." },
         ],
         words: ["directions"],
+        supports: {
+          clue: "The sign gives two moves: one direction along the boardwalk, then one turn.",
+          frame: "Walk ___ past ___, then turn ___ at ___.",
+          model: "Walk east on the boardwalk past the blue boat, then turn left at the yellow awning.",
+        },
         feedback: {
           right: "Good. You used the sign, not a guess.",
           wrong: "Check the sign again. Which direction does it send you first?",
@@ -1096,6 +1137,22 @@ export const MISSIONS = [
     ],
     next: null,
   },
+];
+
+export const MISSIONS = [
+  ...CORE_MISSIONS,
+  ...FERRY_MISSIONS,
+  ...SCHOOL_MISSIONS,
+  ...CLINIC_MISSIONS,
+  ...FIRE_MISSIONS,
+  ...BAKERY_MISSIONS,
+  ...RADIO_MISSIONS,
+  ...TIDE_MISSIONS,
+  ...GAME_MISSIONS,
+  ...FIX_MISSIONS,
+  ...MUSEUM_MISSIONS,
+  ...ROUTINE_MISSIONS,
+  ...FINALE_MISSIONS,
 ];
 
 export const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map((m) => [m.id, m]));

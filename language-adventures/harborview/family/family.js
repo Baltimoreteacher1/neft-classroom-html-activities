@@ -85,7 +85,7 @@ export const COPY = {
     "how.start": "Start playing",
     "footer.studio": "The Language Page Studios",
     "footer.note":
-      "Harborview is an original concept slice. This page is a family guide, not a test, and it does not report a score.",
+      "Harborview is an original adventure game. This page is a family guide, not a test, and it does not report a score.",
     "footer.back": "Back to the game",
   },
   es: {

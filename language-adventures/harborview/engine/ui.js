@@ -393,7 +393,8 @@ const view = {
   complete({ mission, steps, independent, next, hasNext, onNext, onAgain }) {
     $("done-eyebrow").textContent = `${mission.campaign} · mission complete`;
     $("done-title").textContent = mission.title;
-    const nextText = hasNext && next ? `Next up: ${next.title}` : "That is the end of this slice.";
+    const nextText =
+      hasNext && next ? `Next up: ${next.title}` : "That is the end of this mission chain. Open the map to pick another.";
     $("done-body").innerHTML = `
       <p class="done-lede">You kept the content task and handled the language. That is the point.</p>
       <ul class="done-stats">
@@ -576,11 +577,13 @@ function renderMissions() {
           const unlocked = done || active || missionAvailable(mission, state);
           const blocker = MISSIONS.find((m) => m.next === mission.id && state.progress[m.id]?.status !== "done");
           const status = done ? "Done" : active ? "In progress" : unlocked ? "Ready" : "Locked";
-          const action = done ? "Replay" : active ? "Resume" : "Start";
+          const action = done ? "Replay" : active ? "Resume" : unlocked ? "Start" : "Locked";
           return `<li class="mission-row ${done ? "done" : active ? "active" : unlocked ? "" : "locked"}">
             <div class="mission-main">
               <h4>${escapeHtml(mission.title)}</h4>
-              <p class="muted small">${escapeHtml(mission.use)} · ${escapeHtml(mission.domain)} · ${
+              <p class="muted small">${escapeHtml(districtOf(mission.district).name)} · ${escapeHtml(
+                mission.use,
+              )} · ${escapeHtml(mission.domain)} · ${
                 mission.band.length === 2 ? "both bands" : escapeHtml(mission.band[0])
               }</p>
               <p class="mission-lang">${escapeHtml(mission.language)}</p>

@@ -6000,6 +6000,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/language-adventures/harborview/",
+    title: "Harborview · Language Adventures: A World of Words",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/language-adventures/help/",
     title: "Help · The Language Page",
     category: "Tool",
@@ -6134,6 +6140,12 @@ export const ACTIVITIES = [
   {
     path: "/lp/access-guide/",
     title: "ACCESS Guide · The Language Page",
+    category: "Tool",
+    unit: null,
+  },
+  {
+    path: "/lp/connect/",
+    title: "Connect · The Language Page",
     category: "Tool",
     unit: null,
   },
