@@ -98,6 +98,29 @@ function ringSVG(p, color) {
   </svg>`;
 }
 
+// Small pictures for the "Museums, studios and your passport" cards, drawn like the six lab vignettes (96 x 48).
+const PLACE_VIGNETTES = Object.freeze({
+  museum: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M14 18 L48 4 L82 18 z" fill="#fafcff" stroke="#15324a" stroke-width="2" stroke-linejoin="round"/>
+    ${[22, 38, 54, 70].map((x) => `<rect x="${x}" y="20" width="6" height="18" rx="1.5" fill="#fafcff" stroke="#15324a" stroke-width="1.5"/>`).join("")}
+    <path d="M10 44 h76 M14 38 h68" stroke="#15324a" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="14" r="2.6" fill="#f0b443"/>`,
+  passport: `<rect width="96" height="48" rx="10" fill="#fdf3d0"/><rect x="26" y="6" width="44" height="36" rx="5" fill="#15324a"/><rect x="30" y="10" width="36" height="28" rx="3" fill="#fafcff"/>
+    <circle cx="48" cy="24" r="9" fill="none" stroke="#1fa6a2" stroke-width="2.5"/><path d="M43.5 24.5 l3.5 3.5 l6 -7" fill="none" stroke="#2a7f56" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="14" cy="14" r="2" fill="#f0b443"/><circle cx="84" cy="34" r="2.4" fill="#1fa6a2"/>`,
+  casefile: `<rect width="96" height="48" rx="10" fill="#f3e6c8"/><rect x="8" y="9" width="24" height="18" rx="2" fill="#fafcff" stroke="#15324a" stroke-width="1.5"/>
+    <rect x="62" y="6" width="26" height="16" rx="2" fill="#fafcff" stroke="#15324a" stroke-width="1.5"/><rect x="38" y="28" width="26" height="15" rx="2" fill="#fafcff" stroke="#15324a" stroke-width="1.5"/>
+    <path d="M20 12 L74 12 M74 12 L51 31" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="20" cy="12" r="2.6" fill="#c0392b"/><circle cx="74" cy="12" r="2.6" fill="#c0392b"/><circle cx="51" cy="31" r="2.6" fill="#c0392b"/>`,
+});
+
+/** The picture row on a place card: the icon, then a vignette (or a real artwork thumbnail). Decoration only. */
+const placeTopHTML = (iconName, art) =>
+  html`<span class="fl-lab-top" aria-hidden="true"><span class="fl-lab-ico">${icon(iconName)}</span>${art}</span>`;
+const vignette = (id) =>
+  html`<svg class="fl-lab-vignette" viewBox="0 0 96 48" aria-hidden="true" focusable="false">${raw(PLACE_VIGNETTES[id])}</svg>`;
+// Hokusai, The Great Wave (public domain, from the Meet the Artists wing).
+const artThumb = () =>
+  html`<img class="fl-lab-vignette fl-lab-photo" src="${BASE}/masterworks/thumbs/hokusai-wave.webp" alt="" width="96" height="48" loading="lazy" decoding="async" />`;
+
 /**
  * Option cards. `progress` comes from labProgress(); `focus` is the chosen lab id or "all"; `picker` is the grade-band
  * query value the Museum link carries. Six lab cards filter the missions below (a toggle: aria-pressed + a "Showing"
@@ -147,28 +170,28 @@ export function labCardsHTML(I, progress, focus, picker, catalog = "") {
     <ul class="fl-lab-grid" role="list">
       <li>
         <a class="fl-lab-card fl-lab--museum" href="${BASE}/museum?grades=${picker}">
-          <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>
+          ${placeTopHTML("worlds", vignette("museum"))}
           <span class="fl-lab-name">${I.T("Language Museum", "Museo del Lenguaje")}</span>
           <span class="fl-lab-line">${I.T("Walk through four short rooms.", "Recorre cuatro salas breves.")}</span>
         </a>
       </li>
       <li>
         <a class="fl-lab-card fl-lab--art" href="${BASE}/art-museum?grades=${picker}">
-          <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>
+          ${placeTopHTML("worlds", artThumb())}
           <span class="fl-lab-name">${I.T("Art Museum Tour", "Recorrido por el museo de arte")}</span>
           <span class="fl-lab-line">${I.T("Step inside famous art. Talk to the artist, then become the artist.", "Entra en arte famoso. Habla con el artista y conviértete en el artista.")}</span>
         </a>
       </li>
       <li>
         <button type="button" class="fl-lab-card fl-lab--passport" data-fl-tab="passport">
-          <span class="fl-lab-ico" aria-hidden="true">${icon("growth")}</span>
+          ${placeTopHTML("growth", vignette("passport"))}
           <span class="fl-lab-name">${I.T("My Language Passport", "Mi Pasaporte")}</span>
           <span class="fl-lab-line">${I.T("See the missions you finished.", "Mira las misiones terminadas.")}</span>
         </button>
       </li>
       <li class="fl-lab-wide">
         <section class="fl-lab-card fl-lab--casefile" aria-labelledby="flCaseTitle">
-          <span class="fl-lab-ico" aria-hidden="true">${icon("words")}</span>
+          ${placeTopHTML("words", vignette("casefile"))}
           <h3 class="fl-lab-name" id="flCaseTitle">${I.T("Case Files", "Expedientes")}</h3>
           <p class="fl-lab-line">${I.T("Pin the clues. Follow the red string. Then explain what happened.", "Fija las pistas. Sigue el hilo rojo. Luego explica qué pasó.")}</p>
           <button type="button" class="fl-secondary-btn" data-fl-casefile aria-expanded="false" aria-controls="flCaseHost">${I.T("Open the case", "Abrir el caso")}</button>

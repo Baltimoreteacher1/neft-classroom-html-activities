@@ -16,6 +16,16 @@ import { toHtml } from "../access-practice-lab/src/util.js";
 const I = makeI18n("en");
 const empty = { evidence: [] };
 
+test("hub: every place card (museum, art museum, passport, case files) carries a picture", () => {
+  const out = toHtml(labCardsHTML(I, labProgress(empty, "3-5", ALL_MISSIONS), "all", "3-5"));
+  for (const cls of ["fl-lab--museum", "fl-lab--art", "fl-lab--passport", "fl-lab--casefile"]) {
+    const card = out.split(cls)[1].split("</li>")[0];
+    assert.match(card, /class="fl-lab-vignette/, `${cls} has no picture`);
+    assert.match(card, /aria-hidden="true"/);
+  }
+  assert.match(out, /masterworks\/thumbs\/hokusai-wave\.webp/);
+});
+
 test("hub: six lab cards are toggle buttons, Museum is a link, Passport a button, progress is text", () => {
   const progress = labProgress(empty, "3-5", ALL_MISSIONS);
   const out = toHtml(labCardsHTML(I, progress, "all", "3-5"));
