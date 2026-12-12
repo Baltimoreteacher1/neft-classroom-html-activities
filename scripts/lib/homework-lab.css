@@ -2,24 +2,25 @@
    Everything is scoped under html[data-hw-lab], which the runtime sets only after it has built its controls, so a page
    whose script fails keeps today's layout. Colors use light-dark() like assets/design/family/tokens.css. */
 html[data-hw-lab] {
-  --lab-bg: light-dark(#efe9db, #131a21);
-  --lab-surface: light-dark(#ffffff, #1c2530);
-  --lab-surface-2: light-dark(#faf7f0, #18212a);
-  --lab-ink: light-dark(#24323f, #e5e9ed);
-  --lab-muted: light-dark(#56626e, #a3aeb9);
-  --lab-navy: light-dark(#1d3557, #10213a);
-  --lab-on-navy: #ffffff;
-  --lab-on-navy-soft: light-dark(#c9d6e6, #afc2da);
-  --lab-teal: light-dark(#1f5f5b, #3b9c93);
-  --lab-teal-ink: light-dark(#193e3b, #9edfd5);
-  --lab-on-teal: light-dark(#ffffff, #0c1a19);
-  --lab-tint: light-dark(#e1f0ec, #1d3936);
-  --lab-mustard: light-dark(#ddaa3a, #e4b954);
-  --lab-good: light-dark(#2d7a4c, #5cc287);
-  --lab-line: light-dark(#d8d0bf, #33414e);
-  --lab-shadow: 0 1px 2px rgb(29 53 87 / 0.08), 0 8px 24px rgb(29 53 87 / 0.06);
-  --lab-display: "Hanken Grotesk", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --lab-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  /* The lab reads from the family design tokens (assets/design/family/tokens.css) and adds no palette of its own. */
+  --lab-bg: var(--fm-surface);
+  --lab-surface: var(--fm-raised);
+  --lab-surface-2: var(--fm-surface);
+  --lab-ink: var(--fm-text);
+  --lab-muted: var(--fm-text-muted);
+  --lab-navy: var(--fm-inverse);
+  --lab-on-navy: var(--fm-text-inverse);
+  --lab-on-navy-soft: var(--fm-text-inverse);
+  --lab-teal: var(--fm-accent-ink);
+  --lab-teal-ink: var(--fm-accent-ink);
+  --lab-on-teal: var(--fm-on-primary);
+  --lab-tint: var(--fm-accent-tint);
+  --lab-mustard: var(--fm-highlight);
+  --lab-good: var(--fm-success);
+  --lab-line: var(--fm-border-strong);
+  --lab-shadow: var(--fm-shadow-raised);
+  --lab-display: var(--fm-font-display);
+  --lab-body: var(--fm-font-text);
 }
 html[data-hw-lab] body {
   background: var(--lab-bg);
@@ -32,7 +33,7 @@ html[data-hw-lab] .hw-hero .fm-hero {
   background: var(--lab-navy);
   color: var(--lab-on-navy);
   border: 0;
-  border-radius: 22px;
+  border-radius: var(--fm-radius-lg);
   box-shadow: none;
   grid-template-columns: 1fr;
   padding: clamp(20px, 3vw, 34px) clamp(18px, 3vw, 36px);
@@ -52,13 +53,13 @@ html[data-hw-lab] .hw-hero .fm-hero__meta {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: var(--fm-fs-xs);
 }
 html[data-hw-lab] .hw-hero .fm-hero__title {
   color: var(--lab-on-navy);
   font-family: var(--lab-display);
   font-weight: 700;
-  font-size: clamp(1.9rem, 4.6vw, 2.9rem);
+  font-size: var(--fm-fs-3xl);
   line-height: 1.08;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -67,7 +68,7 @@ html[data-hw-lab] .hw-hero .fm-hook {
   background: rgb(255 255 255 / 0.08);
   border: 1px solid rgb(255 255 255 / 0.22);
   color: var(--lab-on-navy);
-  border-radius: 14px;
+  border-radius: var(--fm-radius-md);
   box-shadow: none;
 }
 html[data-hw-lab] .hw-hero .fm-hook * {
@@ -81,7 +82,7 @@ html[data-hw-lab] .hw-hero .hw-v4-card,
 html[data-hw-lab] .hw-hero .hw-weekly-sheet {
   background: var(--lab-surface);
   border: 1px solid var(--lab-line);
-  border-radius: 18px;
+  border-radius: var(--fm-radius-md);
   box-shadow: var(--lab-shadow);
 }
 html[data-hw-lab] .hw-hero .fm-hero__q {
@@ -90,7 +91,7 @@ html[data-hw-lab] .hw-hero .fm-hero__q {
 }
 html[data-hw-lab] #hw_start_button {
   background: var(--lab-mustard);
-  color: #1d2a3a;
+  color: var(--fm-on-highlight);
   border-color: transparent;
   font-family: var(--lab-display);
   font-weight: 700;
@@ -118,12 +119,12 @@ html[data-hw-lab] .homework-tab-chrome {
   background: var(--lab-surface);
   border: 0;
   border-bottom: 1px solid var(--lab-line);
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 var(--fm-radius-md) var(--fm-radius-md);
   box-shadow: var(--lab-shadow);
 }
 html[data-hw-lab] .homework-tab-chrome::before {
   content: "Learning Lab";
-  font: 700 0.95rem/1 var(--lab-display);
+  font: 700 var(--fm-fs-sm) / 1 var(--lab-display);
   color: var(--lab-teal-ink);
   margin-right: 4px;
 }
@@ -152,10 +153,10 @@ html[data-hw-lab] .homework-tab-btn {
   min-height: 44px;
   padding: 6px 14px 6px 7px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--fm-radius-pill);
   background: transparent;
   color: var(--lab-teal-ink);
-  font: 700 1rem/1 var(--lab-display);
+  font: 700 var(--fm-fs-md) / 1 var(--lab-display);
   white-space: nowrap;
   box-shadow: none;
 }
@@ -165,7 +166,7 @@ html[data-hw-lab] .homework-tab-btn .tab-step {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 0.85rem;
+  font-size: var(--fm-fs-xs);
   border: 1.5px solid var(--lab-line);
   background: var(--lab-surface-2);
   color: var(--lab-teal-ink);
@@ -187,7 +188,7 @@ html[data-hw-lab] .homework-tab-btn[aria-current="step"] .tab-step {
 }
 html[data-hw-lab] .homework-tab-btn.is-done:not(.is-active) .tab-step {
   background: var(--lab-good);
-  color: #fff;
+  color: var(--fm-on-success);
   border-color: transparent;
 }
 html[data-hw-lab] .homework-tab-btn:focus-visible {
@@ -209,8 +210,8 @@ html[data-hw-lab] .hw-utility-controls {
 html[data-hw-lab] .hw-utility-controls > *,
 html[data-hw-lab] .hw-fun-btn {
   min-height: 36px;
-  border-radius: 999px;
-  font-size: 0.85rem;
+  border-radius: var(--fm-radius-pill);
+  font-size: var(--fm-fs-xs);
   padding: 4px 12px;
 }
 html[data-hw-lab] .hw-fun-zone {
@@ -235,7 +236,7 @@ html[data-hw-lab] .tab-panel-inner {
 html[data-hw-lab] .tab-panel-inner > .fp-head .fp-head__kicker,
 html[data-hw-lab] .tab-panel-inner > .fp-head [class*="kicker"] {
   color: var(--lab-teal);
-  font: 700 0.8rem/1.2 var(--lab-body);
+  font: 700 var(--fm-fs-xs) / 1.2 var(--lab-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -243,13 +244,13 @@ html[data-hw-lab] .tab-panel-inner > .fp-head h2,
 html[data-hw-lab] .hw-reflect h2 {
   font-family: var(--lab-display);
   color: var(--lab-teal-ink);
-  font-size: clamp(1.7rem, 3.6vw, 2.1rem);
+  font-size: var(--fm-fs-2xl);
 }
 html[data-hw-lab] [data-lab-step] {
   background: var(--lab-surface);
   border: 0;
   border-top: 4px solid var(--lab-teal);
-  border-radius: 18px;
+  border-radius: var(--fm-radius-md);
   box-shadow: var(--lab-shadow);
   padding: clamp(16px, 2.6vw, 26px);
   margin: 0;
@@ -276,11 +277,11 @@ html[data-hw-lab] .tab-panel-inner > .tab-flow-nav {
 .hw-lab-progress__label {
   font-weight: 700;
   color: var(--lab-muted);
-  font-size: 0.95rem;
+  font-size: var(--fm-fs-sm);
 }
 .hw-lab-progress__bar {
   height: 8px;
-  border-radius: 99px;
+  border-radius: var(--fm-radius-pill);
   background: var(--lab-line);
   overflow: hidden;
 }
@@ -301,9 +302,9 @@ html[data-hw-lab] .tab-panel-inner > .tab-flow-nav {
 }
 .hw-lab-btn {
   min-height: 46px;
-  border-radius: 12px;
+  border-radius: var(--fm-radius-sm);
   padding: 10px 20px;
-  font: 700 1rem/1.2 var(--lab-display);
+  font: 700 var(--fm-fs-md) / 1.2 var(--lab-display);
   cursor: pointer;
   border: 1.5px solid var(--lab-line);
   background: transparent;
@@ -319,7 +320,7 @@ html[data-hw-lab] .tab-panel-inner > .tab-flow-nav {
   outline-offset: 2px;
 }
 .hw-lab-celebrate-title {
-  font: 700 1.5rem/1.2 var(--lab-display);
+  font: 700 var(--fm-fs-2xl) / 1.2 var(--lab-display);
   color: var(--lab-teal-ink);
   margin: 0 0 10px;
 }
@@ -333,7 +334,7 @@ html[data-hw-lab] .tab-panel-inner > .tab-flow-nav {
     display: none;
   }
   html[data-hw-lab] .homework-tab-btn .tab-label {
-    font-size: 0.92rem;
+    font-size: var(--fm-fs-sm);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -394,13 +395,13 @@ html[data-hw-lab] .hw-hero .hw-hero-bigidea {
 .hw-lab-btn--start {
   background: var(--lab-mustard);
   border-color: var(--lab-mustard);
-  color: #1d2a3a;
+  color: var(--fm-on-highlight);
 }
 html[data-hw-lab] #hw_panel_check > .hw-mission-start {
   background: var(--lab-surface);
   border: 0;
   border-top: 4px solid var(--lab-mustard);
-  border-radius: 18px;
+  border-radius: var(--fm-radius-md);
   box-shadow: var(--lab-shadow);
   padding: clamp(14px, 2.4vw, 22px);
   margin: 0;
@@ -415,7 +416,7 @@ html[data-hw-lab] #hw_panel_check > .hw-mission-start {
   border-top: 1px solid var(--lab-line);
 }
 .hw-lab-extras__title {
-  font: 700 1.25rem/1.2 var(--lab-display);
+  font: 700 var(--fm-fs-xl) / 1.2 var(--lab-display);
   color: var(--lab-teal-ink);
   margin: 0;
 }
@@ -423,13 +424,13 @@ html[data-hw-lab] #hw_panel_check > .hw-mission-start {
 .hw-lab-extras > .hw-weekly-sheet {
   background: var(--lab-surface);
   border: 1px solid var(--lab-line);
-  border-radius: 18px;
+  border-radius: var(--fm-radius-md);
   box-shadow: var(--lab-shadow);
   margin: 0;
 }
 /* The family shell's own rule loses to an older link color, which left "This Week" and "Math Studio" dark on navy. */
 html[data-hw-lab] nav.family-shell > a:not([aria-current="page"]) {
-  color: #ffffff !important;
+  color: var(--fm-text-inverse) !important;
 }
 html[data-hw-lab] .hw-hero .fm-hero::before {
   display: none;
@@ -440,30 +441,6 @@ html[data-hw-lab] .tab-panel-inner > .fm-hook {
   transform: none;
 }
 
-/* ---- re-theme the family design tokens so every card inside the stages reads as the Learning Lab ------------ */
-html[data-hw-lab]:not([data-theme="contrast"]) {
-  --fm-font-display: "Hanken Grotesk", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --fm-font-text: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Hanken Grotesk", system-ui, sans-serif;
-  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --fm-surface: var(--lab-bg);
-  --fm-family-surface: var(--lab-bg);
-  --fm-raised: var(--lab-surface);
-  --fm-border: var(--lab-line);
-  --fm-border-strong: light-dark(#bdb3a0, #4a5967);
-  --fm-key-edge: transparent;
-  --fm-shadow-raised: var(--lab-shadow);
-  --fm-shadow-float: var(--lab-shadow);
-  --fm-shadow-key: none;
-  --fm-radius-lg: 18px;
-  --fm-primary: var(--lab-teal);
-  --fm-primary-hover: light-dark(#184c49, #4fb3a9);
-  --fm-primary-press: light-dark(#123b39, #63c2b8);
-  --fm-on-primary: var(--lab-on-teal);
-  --fm-accent: var(--lab-teal);
-  --fm-accent-ink: var(--lab-teal-ink);
-  --fm-accent-tint: var(--lab-tint);
-}
 html[data-hw-lab] .hw-hero.fm-page {
   background: transparent;
   border: 0;
@@ -479,4 +456,17 @@ html[data-hw-lab] body h3,
 html[data-hw-lab] body h4 {
   font-family: var(--lab-display);
   letter-spacing: -0.005em;
+}
+
+/* Stage chips change state when a stop opens. Swap their colors at once: a fade passes through colors that are not
+   in the design tokens and through contrast pairs below AA. */
+html[data-hw-lab] .homework-tab-btn,
+html[data-hw-lab] .homework-tab-btn .tab-step,
+html[data-hw-lab] .homework-tab-btn .tab-done {
+  transition: none;
+}
+
+/* A step card paints --lab-surface, which left the dark scoreboard hook with light text on a light card. */
+html[data-hw-lab] [data-lab-step].fm-hook[data-variant="scoreboard"] {
+  background: var(--fm-inverse);
 }

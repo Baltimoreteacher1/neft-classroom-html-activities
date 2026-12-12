@@ -19,14 +19,8 @@ const css = read("./homework-lab.css")
   .replace(/\s*([{};,>])\s*/g, "$1")
   .trim();
 
-const FONTS = [
-  "/assets/fonts/hub-curriculum.css",
-  "/assets/fonts/hanken-grotesk-outfit-c00c07.css",
-];
-
 const SOURCE = `(function () {
 "use strict";
-${JSON.stringify(FONTS)}.forEach(function (href) { if (document.querySelector('link[href="' + href + '"]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); });
 var s = document.createElement('style'); s.id = 'hw-lab-style'; s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s);
 ${read("./homework-lab.runtime.js")}
 })();

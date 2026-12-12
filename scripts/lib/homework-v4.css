@@ -14,10 +14,11 @@
 /* ---- the buddy ---- */
 .hw-v4-buddy {
   --bs: 4rem;
+  /* Face colors are design tokens: front, shaded side, lit top, and the dark ink for eyes and mouth. */
   --b1: var(--fm-accent);
-  --b2: color-mix(in srgb, var(--b1) 68%, black);
-  --b3: color-mix(in srgb, var(--b1) 55%, white);
-  --ink: color-mix(in srgb, var(--b1) 20%, black);
+  --b2: var(--fm-accent-ink);
+  --b3: var(--fm-accent-tint);
+  --ink: var(--fm-key-edge);
   position: relative;
   display: block;
   inline-size: 1em;
@@ -40,12 +41,18 @@
 }
 .hw-v4-k-orbi {
   --b1: var(--fm-highlight);
+  --b2: var(--fm-highlight-ink);
+  --b3: var(--fm-highlight-tint);
 }
 .hw-v4-k-prisma {
-  --b1: color-mix(in srgb, var(--fm-error) 70%, white);
+  --b1: var(--fm-error);
+  --b2: var(--fm-error-ink);
+  --b3: var(--fm-error-tint);
 }
 .hw-v4-k-blip {
-  --b1: color-mix(in srgb, var(--fm-success) 68%, white);
+  --b1: var(--fm-success);
+  --b2: var(--fm-success-ink);
+  --b3: var(--fm-success-tint);
 }
 
 .hw-v4-shadow {
@@ -54,7 +61,7 @@
   inset-block-end: 0;
   block-size: 0.14em;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--fm-text) 24%, transparent);
+  background: var(--fm-shade-3);
 }
 .hw-v4-lift {
   position: absolute;
@@ -83,7 +90,7 @@
 .hw-v4-cubebody .f {
   position: absolute;
   inset: 0;
-  border-radius: 9%;
+  border-radius: var(--fm-radius-xs);
   background: var(--b1);
   display: grid;
   place-items: center;
@@ -102,7 +109,7 @@
 }
 .hw-v4-cubebody .fl {
   transform: rotateY(-90deg) translateZ(0.5em);
-  background: color-mix(in srgb, var(--b2) 85%, var(--b1));
+  background: var(--b2);
 }
 .hw-v4-cubebody .ft {
   transform: rotateX(90deg) translateZ(0.5em);
@@ -151,7 +158,7 @@
   inset-inline: -18%;
   inset-block-start: 40%;
   block-size: 24%;
-  border: 0.035em solid color-mix(in srgb, var(--b2) 80%, transparent);
+  border: 0.035em solid var(--b2);
   border-radius: 50%;
   transform: rotate(-14deg);
 }
@@ -195,8 +202,8 @@
   block-size: 0.12em;
   margin-inline-start: -0.14em;
   border-block-end: 0.05em solid var(--ink);
-  border-radius: 0 0 0.3em 0.3em;
-  transition: all var(--fm-dur-1);
+  border-radius: 0 0 var(--fm-radius-lg) var(--fm-radius-lg);
+  transition: inline-size var(--fm-dur-1), block-size var(--fm-dur-1), margin-inline-start var(--fm-dur-1), background-color var(--fm-dur-1);
 }
 .hw-v4-face .cheek {
   position: absolute;
@@ -243,7 +250,7 @@
   margin-inline-start: -0.15em;
   border: 0;
   background: var(--ink);
-  border-radius: 0 0 0.3em 0.3em;
+  border-radius: 0 0 var(--fm-radius-lg) var(--fm-radius-lg);
 }
 .hw-v4-buddy[data-mood="happy"] .cheek,
 .hw-v4-buddy[data-mood="cheer"] .cheek {
@@ -272,7 +279,7 @@
   position: absolute;
   inset-block-start: -0.1em;
   inset-inline-end: -0.15em;
-  font-size: 0.32em;
+  font-size: var(--fm-fs-2xl);
   font-weight: 800;
   color: var(--fm-text-muted);
   opacity: 0;
@@ -317,7 +324,8 @@
   block-size: 0.18em;
   border-radius: 50%;
   background: var(--fm-highlight);
-  box-shadow: 0 0 0.25em var(--fm-highlight);
+  box-shadow: none;
+  filter: drop-shadow(0 0 0.25em var(--fm-highlight));
 }
 .hw-v4-buddy .a-halo {
   inset-inline: 22%;
@@ -325,7 +333,8 @@
   block-size: 0.12em;
   border: 0.035em solid var(--fm-highlight);
   border-radius: 50%;
-  box-shadow: 0 0 0.2em var(--fm-highlight);
+  box-shadow: none;
+  filter: drop-shadow(0 0 0.2em var(--fm-highlight));
 }
 .hw-v4-buddy .a-prop {
   inset-inline: 36%;
@@ -341,7 +350,7 @@
   inset-block-start: -0.09em;
   block-size: 0.04em;
   background: var(--fm-text);
-  border-radius: 1em;
+  border-radius: var(--fm-radius-pill);
   animation: hw-v4-prop 0.7s linear infinite;
 }
 .hw-v4-buddy .a-crown {
@@ -440,7 +449,7 @@
 .hw-v4-meter {
   flex: 1;
   block-size: 0.75rem;
-  border-radius: 99px;
+  border-radius: var(--fm-radius-pill);
   background: var(--fm-sunken);
   overflow: hidden;
   box-shadow: var(--fm-shadow-inset);
@@ -644,7 +653,7 @@
   gap: 0.15rem;
   padding: 0.35rem;
   border: 2px solid color-mix(in srgb, var(--fm-text) 25%, transparent);
-  border-radius: 0.5rem;
+  border-radius: var(--fm-radius-sm);
   text-align: center;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -742,7 +751,7 @@
   inline-size: 5rem;
   block-size: 5rem;
   border: 3px dashed var(--fm-border-strong);
-  border-radius: 0.8rem;
+  border-radius: var(--fm-radius-md);
   transform: rotate(8deg);
 }
 
@@ -982,7 +991,7 @@
   position: relative;
   inline-size: 68%;
   block-size: calc(var(--h, 0) * 5.4rem + 0.4rem);
-  border-radius: 0.3rem 0.3rem 0.15rem 0.15rem;
+  border-radius: var(--fm-radius-sm) var(--fm-radius-sm) var(--fm-radius-xs) var(--fm-radius-xs);
   background: linear-gradient(90deg, var(--fm-primary), var(--fm-primary-hover));
   transform-origin: bottom;
   animation: hw-v4-grow 0.7s var(--fm-ease) both;
@@ -1202,7 +1211,7 @@
 
   /* 2. Magazine-Cover Hero Stage: vibrant artwork, luminous depth, elevated launchpad */
   .hw-hero .fm-hero {
-    border-radius: 1.75rem;
+    border-radius: var(--fm-radius-lg);
     border: 1.5px solid color-mix(in srgb, var(--unit-accent, var(--fm-accent)) 35%, var(--fm-lip));
     background-image:
       radial-gradient(ellipse 75% 70% at 80% 10%, color-mix(in srgb, var(--fm-highlight) 24%, transparent), transparent 65%),
@@ -1210,7 +1219,7 @@
     box-shadow: 0 18px 44px color-mix(in srgb, var(--fm-inverse) 24%, transparent), 0 4px 12px color-mix(in srgb, var(--fm-inverse) 12%, transparent);
   }
   .hw-hero .fm-hero__art {
-    border-radius: 1.25rem;
+    border-radius: var(--fm-radius-md);
     border: 1.5px solid color-mix(in srgb, var(--fm-text-inverse) 26%, transparent);
     background: linear-gradient(180deg, color-mix(in srgb, var(--unit-accent-tint, var(--fm-accent-tint)) 88%, var(--fm-raised)) 0%, var(--fm-raised) 100%);
     box-shadow: inset 0 2px 10px color-mix(in srgb, var(--fm-inverse) 10%, transparent);
@@ -1225,7 +1234,7 @@
   .hw-hero .fm-hook {
     border: 1.5px solid color-mix(in srgb, var(--fm-highlight) 65%, var(--fm-lip));
     border-inline-start: 6px solid var(--fm-highlight);
-    border-radius: 1.15rem;
+    border-radius: var(--fm-radius-md);
     background: var(--fm-raised);
     box-shadow: 0 10px 26px color-mix(in srgb, var(--fm-inverse) 22%, transparent);
     transform: none;
@@ -1243,7 +1252,7 @@
   .hw-hero .hw-mission-start {
     border: 1.5px solid color-mix(in srgb, var(--fm-highlight) 55%, var(--fm-lip));
     border-block-start: 5px solid var(--fm-highlight);
-    border-radius: 1.35rem;
+    border-radius: var(--fm-radius-md);
     background: var(--fm-raised);
     box-shadow: 0 16px 36px color-mix(in srgb, var(--fm-inverse) 26%, transparent);
     padding: var(--fm-space-4);
@@ -1253,7 +1262,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fm-space-2);
     padding: var(--fm-space-3);
-    border-radius: 1rem;
+    border-radius: var(--fm-radius-md);
     background: color-mix(in srgb, var(--unit-accent-tint, var(--fm-accent-tint)) 55%, var(--fm-surface));
     border: 1px solid color-mix(in srgb, var(--unit-accent, var(--fm-accent)) 28%, var(--fm-lip));
   }
@@ -1312,7 +1321,7 @@
   /* Tonight's Idea & Session Strip */
   .hw-hero-bigidea {
     padding: var(--fm-space-3) var(--fm-space-4);
-    border-radius: 1.15rem;
+    border-radius: var(--fm-radius-md);
     border: 1px solid color-mix(in srgb, var(--unit-accent, var(--fm-accent)) 30%, var(--fm-lip));
     border-inline-start: 5px solid var(--unit-accent, var(--fm-accent));
     background: var(--fm-raised);
@@ -1320,7 +1329,7 @@
   }
   .hw-weekly-sheet {
     padding: var(--fm-space-3) var(--fm-space-4);
-    border-radius: 1.15rem;
+    border-radius: var(--fm-radius-md);
     border: 1px solid var(--fm-lip, var(--fm-border));
     background: var(--fm-raised);
     box-shadow: var(--fm-shadow-raised);
@@ -1328,7 +1337,7 @@
 
   /* 3. Studio Buddy 4.0 Showcase Card: radiant publisher companion stage */
   .hw-v4-card {
-    border-radius: 1.5rem;
+    border-radius: var(--fm-radius-lg);
     border: 1.5px solid color-mix(in srgb, var(--unit-accent, var(--fm-accent)) 38%, var(--fm-lip));
     border-block-start: 5px solid var(--unit-accent, var(--fm-accent));
     background: linear-gradient(145deg, color-mix(in srgb, var(--unit-accent-tint, var(--fm-accent-tint)) 85%, var(--fm-raised)) 0%, var(--fm-raised) 58%, color-mix(in srgb, var(--fm-highlight) 14%, var(--fm-raised)) 100%);
@@ -1353,14 +1362,14 @@
   /* 4. 5-Stop Adventure Rail (Tonight's Path) */
   .homework-tab-bar {
     padding: 0.65rem;
-    border-radius: 1.35rem;
+    border-radius: var(--fm-radius-md);
     border: 1.5px solid var(--fm-lip, var(--fm-border));
     background: var(--fm-raised);
     box-shadow: 0 10px 28px color-mix(in srgb, var(--fm-inverse) 9%, transparent);
     margin-block: var(--fm-space-4);
   }
   .homework-tab-btn {
-    border-radius: 1rem;
+    border-radius: var(--fm-radius-md);
     border: 1.5px solid transparent;
     font-weight: 800;
     transition: transform var(--fm-dur-1) var(--fm-ease);
@@ -1393,7 +1402,7 @@
   .fp-head {
     padding: 1.25rem 1.5rem;
     margin-block-end: var(--fm-space-4);
-    border-radius: 1.25rem;
+    border-radius: var(--fm-radius-md);
     border: 1px solid color-mix(in srgb, var(--unit-accent, var(--fm-accent)) 28%, var(--fm-lip));
     border-inline-start: 6px solid var(--unit-accent, var(--fm-accent));
     background: linear-gradient(135deg, color-mix(in srgb, var(--unit-accent-tint, var(--fm-accent-tint)) 80%, var(--fm-raised)) 0%, var(--fm-raised) 72%);
@@ -1409,7 +1418,7 @@
   .practice-tier {
     inline-size: 100%;
     max-inline-size: none;
-    border-radius: 1.35rem;
+    border-radius: var(--fm-radius-md);
     border: 1px solid var(--fm-lip, var(--fm-border));
     background: var(--fm-raised);
     box-shadow: 0 8px 24px color-mix(in srgb, var(--fm-inverse) 7%, transparent);
@@ -1468,7 +1477,7 @@
     gap: 0.75rem;
     padding: 0.9rem 1.1rem;
     border: 1.5px solid var(--fm-lip, var(--fm-border-strong));
-    border-radius: 1rem;
+    border-radius: var(--fm-radius-md);
     background: var(--fm-raised);
     box-shadow: 0 3px 10px color-mix(in srgb, var(--fm-inverse) 6%, transparent);
     cursor: pointer;

@@ -529,13 +529,14 @@
       display: none !important;
     }
   }
+  /* Text on the accent tint (flow.css): --fm-text reads in dark mode too. */
   .hw-path-card.is-selected {
-    background: var(--fm-accent);
-    color: var(--fm-on-highlight);
+    background: var(--fm-accent-tint);
+    color: var(--fm-text);
     transform: translateY(-2px);
   }
   .hw-path-card.is-selected * {
-    color: var(--fm-on-highlight);
+    color: var(--fm-text);
   }
   @media (prefers-reduced-motion: reduce) {
     .fm-btn--primary,
