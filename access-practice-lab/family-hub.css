@@ -594,3 +594,41 @@
 .fs-paths > h2 { scroll-margin-top: 5.5rem; }
 .fs-paths > h2:focus { outline: none; }
 .fs-paths > h2:focus-visible { outline: 3px solid var(--focus, #bd7322); outline-offset: 4px; border-radius: 8px; }
+
+/* Keep the language shortcut and grade choice together, ahead of both paths. */
+@media screen {
+  .fs-head.fam-page {
+    padding: clamp(1rem, 2vw, 2rem);
+    margin-bottom: 0;
+    background: linear-gradient(115deg, var(--surface, white) 30%, var(--listening-soft));
+    border-color: var(--line);
+    box-shadow: 0 10px 28px rgb(23 50 77 / 8%);
+  }
+  .fs-intro { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; }
+  .fs-intro :is(.atlas-eyebrow, .fs-lang-nudge) { margin: 0; }
+  .fs-intro .btn { padding: .25rem .6rem; font-size: 1rem; }
+  .fs-head .atlas-display { font-size: clamp(1.8rem, 3.4vw, 2.8rem); text-wrap: balance; }
+  .fs-head .fs-picker { padding: 0; border: none; box-shadow: none; background: transparent; }
+  .fs-head .tb-pick { box-shadow: none; }
+  .fs-head .tb-pick-short { font-size: 1.22rem; }
+  .fs-head-art { aspect-ratio: 2 / 1; box-shadow: 0 8px 20px rgb(23 50 77 / 12%); }
+  .fs-paths .fs-conf {
+    background: radial-gradient(ellipse at top right, #086864, #143751 70%);
+    justify-content: center;
+  }
+  .fs-paths .fs-conf p { color: #f3f7fb; }
+  .fs-conf .fs-path-go { margin-top: 1rem; }
+  .fs-domain-grid .fs-domain { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; }
+  .fs-domain-grid .fs-domain :is(p, .fs-path-meta, .fs-path-go) { width: 100%; }
+  .fs-domain-grid .fs-path-go { padding-top: 0; }
+  .fs-more-links a { height: 100%; }
+}
+@media screen and (min-width: 641px) and (max-width: 899px) {
+  .fs-head { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .fs-head-art { order: 0; aspect-ratio: 1.35; }
+}
+@media screen and (max-width: 40rem) {
+  .fs-head .tb-picker-btns { grid-template-columns: repeat(auto-fit, minmax(2.9rem, 1fr)); gap: .25rem; }
+  .fs-head .tb-pick { padding-inline: .1rem; }
+  .fs-head .fs-picker { width: 100%; }
+}

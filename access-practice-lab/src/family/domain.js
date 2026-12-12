@@ -152,6 +152,9 @@ function rowHTML(I, row, n, band, done) {
 
 function stepHTML(I, step, band, doneOf, open) {
   const done = step.rows.filter((r) => doneOf(r)).length;
+  const preview = 6;
+  const remaining = step.rows.length - preview;
+  const rows = (start, end) => step.rows.slice(start, end).map((r, i) => rowHTML(I, r, start + i + 1, band, doneOf(r)));
   return html`<details class="fd-step" ${open ? "open" : ""}>
     <summary>
       <span class="fd-step-name">${I.T(step.name[0], step.name[1])}</span>
@@ -160,9 +163,13 @@ function stepHTML(I, step, band, doneOf, open) {
         ${I.T(step.hint[0], step.hint[1])}</span
       >
     </summary>
-    <ol class="fd-acts">
-      ${step.rows.map((r, i) => rowHTML(I, r, i + 1, band, doneOf(r)))}
-    </ol>
+    <ol class="fd-acts">${rows(0, preview)}</ol>
+    ${remaining > 0 ? html`<details class="fd-extra">
+      <summary>${remaining === 1
+        ? I.T("One more activity", "Una actividad más")
+        : I.T(`${remaining} more activities`, `${remaining} actividades más`)}</summary>
+      <ol class="fd-acts" start="${preview + 1}">${rows(preview)}</ol>
+    </details>` : ""}
   </details>`;
 }
 

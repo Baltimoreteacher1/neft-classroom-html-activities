@@ -94,8 +94,8 @@ export function familyChoices(pick, { tourHost = familyTourHost() } = {}) {
     href: guideHref("conference-guide", pick),
     name: P("Parent–teacher conference", "Conferencia con el maestro o la maestra"),
     detail: P(
-      "Get ready for the meeting on your phone: what is on your mind, questions to ask, talk with your child, notes in the meeting, and a plan to take home.",
-      "Prepárese para la reunión en su teléfono: qué le preocupa, preguntas para hacer, hablar con su hijo o hija, notas en la reunión y un plan para llevar a casa.",
+      "Choose questions with your child, take notes during the meeting and make a plan for home.",
+      "Elija preguntas con su hijo o hija, tome notas durante la reunión y haga un plan para casa.",
     ),
     action: P("Open the conference kit", "Abrir el kit para la conferencia"),
   };
@@ -218,7 +218,7 @@ function langNudgeHTML(I) {
       data-lang-mode="${toEs ? "es" : "en"}"
       lang="${toEs ? "es" : "en"}"
     >
-      ${icon("language")} ${toEs ? "Ver esta página en español" : "View this page in English"}
+      ${icon("language")} ${toEs ? "Ver en español" : "View in English"}
     </button>
   </p>`;
 }
@@ -260,12 +260,11 @@ function pathsHTML(I, { conference, domains }, pick, counts) {
     </h2>
     <div class="fs-paths-grid">
       <div class="fs-col">
-        <h3 class="fs-col-title">${I.T("Meeting with the teacher?", "¿Tiene una reunión con el maestro?")}</h3>
         ${conferenceHTML(I, conference)}
       </div>
       <div class="fs-domains" role="group" aria-labelledby="fsDomainsTitle">
-        <h3 class="fs-col-title" id="fsDomainsTitle">
-          ${I.T("Or practice English at home: pick a skill", "O practiquen inglés en casa: elija una destreza")}
+        <h3 class="visually-hidden" id="fsDomainsTitle">
+          ${I.T("Choose a skill to practice", "Elija una destreza para practicar")}
         </h3>
         <ul class="fs-domain-grid">
           ${domains.map((d) => domainCardHTML(I, d, pick, counts[d.id] || 0))}
@@ -329,17 +328,20 @@ export async function render(ctx) {
     html: html`<article class="in-page in-hub fs-page" aria-labelledby="fsTitle">
       <header class="fs-head fam-page">
         <div class="fs-head-copy">
-          <p class="atlas-eyebrow">
-            <span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            ${I.T("For families", "Para familias")}
-          </p>
+          <div class="fs-intro">
+            <p class="atlas-eyebrow">
+              <span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              ${I.T("For families", "Para familias")}
+            </p>
+            ${langNudgeHTML(I)}
+          </div>
           <h1 id="fsTitle" class="atlas-display" tabindex="-1">
-            ${voices(I, "Help Your Child Learn English at Home", "Ayude a su hijo a aprender inglés en casa", { tag: false })}
+            ${voices(I, "Help your child learn English at home", "Ayude a su hijo a aprender inglés en casa", { tag: false })}
           </h1>
           <p class="lead atlas-lede">
-            ${voices(I, "You do not need to speak perfect English to help.", "No necesita hablar inglés perfecto para ayudar.", { tag: false })}
+            ${voices(I, "Use the language your family speaks at home.", "Usen el idioma que hablan en casa.", { tag: false })}
           </p>
-          ${langNudgeHTML(I)} ${pickerHTML(I, pick)}
+          ${pickerHTML(I, pick)}
         </div>
         <div class="fs-head-art" aria-hidden="true">
           <img
