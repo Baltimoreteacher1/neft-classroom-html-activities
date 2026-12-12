@@ -87,6 +87,51 @@ function switchHTML(I, domain, band) {
   </nav>`;
 }
 
+// A brief rehearsal using everyday objects and situations, independent of the scored activities.
+const PARTNER = {
+  Listening: {
+    prompt: P("First touch your nose. Then clap twice. What did you do first?", "Primero toca tu nariz. Luego aplaude dos veces. ¿Qué hiciste primero?"),
+    frame: P("First I ___. Then I ___.", "Primero ___. Luego ___."),
+    follow: P("Switch roles. Give me two new directions.", "Cambiemos de papel. Dame dos instrucciones nuevas."),
+  },
+  Reading: {
+    prompt: P("Read this together. The dog shook rain off its fur. How do you know the dog was wet?", "Lean juntos. El perro se sacudió la lluvia del pelo. ¿Cómo sabes que estaba mojado?"),
+    frame: P("The words ___ tell me the dog was wet.", "Las palabras ___ me dicen que el perro estaba mojado."),
+    follow: P("Point to the words that helped you.", "Señala las palabras que te ayudaron."),
+  },
+  Speaking: {
+    prompt: P("Would you rather visit a park or a library? Tell me why.", "¿Qué prefieres visitar, un parque o una biblioteca? Dime por qué."),
+    frame: P("I would pick ___ because ___.", "Elegiría ___ porque ___."),
+    follow: P("What would we do there together?", "¿Qué haríamos allí juntos?"),
+  },
+  Writing: {
+    prompt: P("Look around. Write a clue about an object without naming it. You can tell me what to write.", "Mira a tu alrededor. Escribe una pista sobre un objeto sin nombrarlo. Puedes decirme qué escribir."),
+    frame: P("It looks like ___. I use it to ___.", "Se parece a ___. Lo uso para ___."),
+    follow: P("Read your clue to me. If I guess wrong, add one detail.", "Léeme tu pista. Si no adivino, agrega un detalle."),
+  },
+};
+
+function partnerHTML(I, domain) {
+  const { prompt, frame, follow } = PARTNER[domain];
+  return html`<details class="fd-partner">
+    <summary>${I.T("Try a warm-up together", "Practiquen juntos antes de empezar")}</summary>
+    <div>
+      <strong>${I.T("You say", "Diga")}</strong>
+      <p>${I.T(...prompt)}</p>
+      <div class="fd-audio no-print">
+        <button type="button" class="ghost small" data-say="${prompt[0]}">${icon("volume")} ${I.T("Hear English", "Escuchar en inglés")}</button>
+        <button type="button" class="ghost small" data-say-es="${prompt[1]}">${icon("volume")} ${I.T("Hear Spanish", "Escuchar en español")}</button>
+      </div>
+      <details>
+        <summary>${I.T("Need a sentence starter?", "¿Necesitan ayuda para empezar la oración?")}</summary>
+        <p>${I.TARGET(...frame)}</p>
+      </details>
+      <strong>${I.T("Then say", "Luego diga")}</strong>
+      <p>${I.T(...follow)}</p>
+    </div>
+  </details>`;
+}
+
 function helpHTML(I, domain) {
   const g = SKILL_GUIDE[domain];
   return html`<ul class="fd-roles">
@@ -100,7 +145,7 @@ function helpHTML(I, domain) {
 }
 
 function startHTML(I, { set, minutes, band, domain }) {
-  const title = I.S(`${skillName(I, domain)} practice`, `Práctica: ${skillName(I, domain)}`);
+  const title = I.S(...DOMAIN_TITLE[domain]);
   const about = set.length ? sessionMinutes(set) : minutes;
   return html`<section class="fd-start" aria-labelledby="fdStartTitle">
     <h2 id="fdStartTitle">${I.T("Start here", "Empiece aquí")}</h2>
@@ -197,7 +242,7 @@ export async function render(ctx, I, domain) {
     0,
     steps.findIndex((s) => s.rows.some((r) => !doneOf(r))),
   );
-  const name = skillName(I, domain);
+  const name = I.pair(`hub.skill.name.${domain}`);
   const g = band.replace("-", "–");
   const grade = band === "K" ? P("Kindergarten", "Kínder") : /^\d$/.test(band) ? P(`Grade ${g}`, `${g}.º grado`) : P(`Grades ${g}`, `Grados ${g}`);
   const total = steps.reduce((n, s) => n + s.rows.length, 0);
@@ -226,11 +271,12 @@ export async function render(ctx, I, domain) {
         <section class="fd-help" aria-labelledby="fdHelpTitle">
           <h2 id="fdHelpTitle">${I.T("How to help", "Cómo ayudar")}</h2>
           ${helpHTML(I, domain)}
+          ${partnerHTML(I, domain)}
         </section>
       </div>
       <section class="fd-steps" aria-labelledby="fdAllTitle">
         <h2 id="fdAllTitle">
-          ${I.T(`All ${name.toLowerCase()} activities`, `Todas las actividades: ${name.toLowerCase()}`)}
+          ${I.T(`All ${name.en.toLowerCase()} activities`, `Todas las actividades para ${name.es.toLowerCase()}`)}
         </h2>
         <p>
           ${I.T("Three steps, from more help to more independence. Go in order, or pick any activity. Done marks are saved on this device only.", "Tres pasos, de más ayuda a más independencia. Sigan el orden o elijan cualquier actividad. Lo que terminen se marca solo en este dispositivo.")}
