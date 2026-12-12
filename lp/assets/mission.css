@@ -6,11 +6,12 @@
   border: 2px solid var(--navy);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: var(--s3);
+  padding: var(--s2) var(--s3);
   box-shadow: var(--shadow);
 }
 .next-step h2 {
-  margin-top: 0;
+  margin: 0 0 0.2rem;
+  font-size: var(--fs-md);
 }
 .next-step-kicker {
   margin: 0;
@@ -19,8 +20,8 @@
   color: var(--teal-ink);
 }
 .next-step-name {
-  margin: 0.2em 0 0.4em;
-  font-size: var(--fs-lg);
+  margin: 0.1em 0 0.3em;
+  font-size: var(--fs-md);
 }
 .next-step .btn-row {
   flex-wrap: wrap;
@@ -144,11 +145,10 @@
 .ms-progress ol {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0 0 var(--s2);
+  gap: 0.3rem;
+  margin: 0 0 var(--s1);
   padding: 0;
   list-style: none;
-  counter-reset: none;
 }
 .ms-pi {
   display: inline-flex;
@@ -195,21 +195,24 @@ button.ms-pi {
   color: var(--muted);
   border-style: dashed;
 }
-/* On narrow screens only the current step keeps its words; the others keep their numbers. */
-@media (max-width: 640px) {
-  .ms-progress li:not(.is-current) .ms-pl {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
+/* Only the current step shows its words; the others are numbered pills. Every label stays for screen readers. */
+.ms-progress li:not(.is-current) .ms-pl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ms-progress li:not(.is-current) .ms-pi {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0.25rem;
 }
 
 .ms-step h2 {
-  margin-top: var(--s1);
-  font-size: var(--fs-lg);
+  margin: var(--s1) 0 0.4rem;
+  font-size: var(--fs-md);
 }
 .ms-step h2:focus {
   outline: none;
@@ -230,15 +233,16 @@ button.ms-pi {
   color: var(--muted);
 }
 .ms-sit {
-  font-size: var(--fs-md);
+  margin-top: 0;
 }
 .ms-esdraft,
 .ms-note {
-  padding: var(--s1) var(--s2);
+  padding: 0.4rem 0.75rem;
   border-left: 4px solid var(--amber);
   background: var(--amber-tint);
   border-radius: var(--radius-sm);
   color: var(--text);
+  font-size: var(--fs-sm);
 }
 .ms-label {
   font-weight: 700;
@@ -254,8 +258,8 @@ button.ms-pi {
 /* choices: whole-row buttons, state shown by a mark and words as well as colour */
 .ms-choices {
   display: grid;
-  gap: var(--s1);
-  margin: var(--s2) 0;
+  gap: 0.5rem;
+  margin: var(--s1) 0;
   padding: 0;
   border: 0;
 }
@@ -269,7 +273,7 @@ button.ms-pi {
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 0.7rem 0.9rem 0.7rem 2.6rem;
+  padding: 0.5rem 0.8rem 0.5rem 2.4rem;
   position: relative;
   border: 2px solid var(--line-strong);
   border-radius: var(--radius-sm);
@@ -287,8 +291,8 @@ button.ms-pi {
 .ms-line::before {
   content: "";
   position: absolute;
-  left: 0.8rem;
-  top: 0.95rem;
+  left: 0.75rem;
+  top: 0.8rem;
   width: 1rem;
   height: 1rem;
   border: 2px solid var(--navy);
@@ -324,18 +328,17 @@ button.ms-pi {
   font-size: var(--fs-sm);
 }
 .ms-q {
-  padding-top: var(--s2);
-  border-top: 1px solid var(--line);
+  margin-top: var(--s2);
 }
 
 .ms-fb {
-  margin: var(--s1) 0 var(--s2);
-  padding: var(--s1) var(--s2);
+  margin: 0.4rem 0 var(--s1);
+  padding: 0.4rem 0.8rem;
   border-radius: var(--radius-sm);
   border-left: 5px solid;
 }
 .ms-fb p {
-  margin: 0.3em 0;
+  margin: 0.2em 0;
 }
 .ms-fb.is-ok {
   border-color: var(--success);
@@ -351,11 +354,11 @@ button.ms-pi {
 .ms-recap,
 .ms-reply,
 .ms-plan,
+.ms-mine,
 .ms-write,
-.ms-transfer,
-.ms-family {
-  margin: var(--s2) 0;
-  padding: var(--s2);
+.ms-transfer {
+  margin: var(--s1) 0;
+  padding: 0.6rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -364,8 +367,8 @@ button.ms-pi {
 .ms-notice h3,
 .ms-write h3,
 .ms-transfer h3 {
-  margin-top: 0;
-  font-size: var(--fs-md);
+  margin: 0 0 0.4rem;
+  font-size: var(--fs-base);
 }
 .ms-transcript ol {
   font-family: var(--font-read);
@@ -373,8 +376,8 @@ button.ms-pi {
   padding-left: 1.6rem;
 }
 .ms-transcript li {
-  margin: 0.25em 0;
-  padding: 0.1em 0.3em;
+  margin: 0.1em 0;
+  padding: 0.05em 0.3em;
 }
 .ms-transcript li.is-pointed {
   outline: 3px solid var(--amber);
@@ -392,12 +395,14 @@ button.ms-pi {
   list-style: none;
 }
 .ms-line {
-  font-family: var(--font-read);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
 }
 .ms-verdict {
   display: block;
-  margin: 0.3em 0 0 2.6rem;
-  font-size: var(--fs-sm);
+  margin: 0.2em 0 0 2.4rem;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
 }
 .ms-verdict.is-key {
   color: var(--success);
@@ -419,13 +424,14 @@ button.ms-pi {
 }
 .ms-reply {
   background: var(--surface-2);
+  font-size: var(--fs-sm);
 }
 .ms-reply p {
   margin: 0.25em 0;
 }
 
 .ms-help {
-  margin: var(--s1) 0;
+  margin: 0;
 }
 .ms-help summary {
   min-height: 44px;
@@ -475,8 +481,8 @@ button.ms-pi {
 .ms-seg {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1);
-  margin: var(--s2) 0;
+  gap: 0.5rem;
+  margin: var(--s1) 0;
   padding: 0;
   border: 0;
 }
@@ -491,12 +497,13 @@ button.ms-pi {
 }
 .ms-segbtn {
   min-height: 44px;
-  padding: 0.4rem 1rem;
+  padding: 0.3rem 0.8rem;
   border: 2px solid var(--line-strong);
   border-radius: 999px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 .ms-segbtn[aria-pressed="true"] {
@@ -512,7 +519,7 @@ button.ms-pi {
 }
 .ms-field textarea {
   width: 100%;
-  min-height: 6rem;
+  min-height: 4.5rem;
   padding: 0.6rem;
   border: 2px solid var(--line-strong);
   border-radius: var(--radius-sm);
@@ -522,8 +529,8 @@ button.ms-pi {
   color: var(--text);
 }
 .ms-self {
-  margin: var(--s2) 0;
-  padding: var(--s2);
+  margin: var(--s1) 0;
+  padding: 0.5rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -556,8 +563,8 @@ button.ms-pi {
 }
 
 .ms-nav {
-  margin-top: var(--s3);
-  padding-top: var(--s2);
+  margin-top: var(--s2);
+  padding-top: var(--s1);
   border-top: 1px solid var(--line);
 }
 .ms-nav .btn-row {
@@ -590,8 +597,8 @@ button.ms-pi {
   background: var(--surface-2);
 }
 .ms-teacher {
-  margin: var(--s3) 0;
-  padding: var(--s2);
+  margin: var(--s2) 0 var(--s1);
+  padding: 0.4rem 0.9rem;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
 }
@@ -628,4 +635,82 @@ button.ms-pi {
   .ms-help {
     display: none;
   }
+}
+
+/* ---------- compact layout: text beside the map, helps on one row, result summary ---------- */
+.ms-esdraft {
+  border-left-width: 3px;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 0 0 0.6rem;
+}
+.ms-intro,
+.ms-result-top {
+  display: grid;
+  gap: var(--s1) var(--s2);
+  align-items: start;
+}
+.ms-intro .mission-map,
+.ms-result-top .mission-map {
+  margin: 0;
+}
+@media (min-width: 760px) {
+  .ms-intro,
+  .ms-result-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
+  .ms-result-top {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+}
+.ms-intro .garden-map,
+.ms-result-top .garden-map {
+  max-width: 22rem;
+}
+.ms-result-top .ms-plan {
+  margin: 0;
+}
+.ms-audio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin: var(--s1) 0;
+}
+.ms-audio .ms-small {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.ms-helps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s2);
+  margin: 0.2rem 0;
+}
+.ms-helps .ms-help[open] {
+  flex-basis: 100%;
+}
+.ms-mine p {
+  margin: 0.2em 0;
+}
+.ms-work {
+  margin: var(--s1) 0;
+}
+.ms-work summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--link);
+}
+.ms-family {
+  margin: var(--s1) 0 0;
+}
+.ms-next h3 {
+  margin: var(--s2) 0 0.4rem;
+  font-size: var(--fs-md);
+}
+.next-step p {
+  margin: 0.3em 0;
 }

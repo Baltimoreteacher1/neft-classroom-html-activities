@@ -77,8 +77,8 @@ function start() {
     meet() {
       const mates = Object.entries(C.teammates);
       const switching = r.teammate && r.reached > 2;
-      return `<p class="ms-sit">${esc(L(C.situation))}</p><p class="ms-goal"><strong>${esc(L(C.goal))}</strong></p>
-<figure class="mission-map">${gardenMap({}, { id: "map-meet", title: U("mapTitle") })}</figure>
+      return `<div class="ms-intro"><div><p class="ms-sit">${esc(L(C.situation))}</p><p class="ms-goal"><strong>${esc(L(C.goal))}</strong></p></div>
+<figure class="mission-map">${gardenMap({}, { id: "map-meet", title: U("mapTitle") })}</figure></div>
 <fieldset class="ms-choices ms-mates"><legend>${esc(L(C.chooseTeammate))}</legend>
 ${mates
   .map(
@@ -86,14 +86,13 @@ ${mates
       `<button type="button" class="ms-mate" data-fk="mate-${id}" data-mate="${id}" aria-pressed="${r.teammate === id}"><strong>${esc(L(t.choice))}</strong><span lang="en">${esc(t.name)}: “${esc(t.need)}”</span>${lang() === "es" ? `<span lang="es" class="ms-gloss">${esc(t.needEs)}</span>` : ""}</button>`,
   )
   .join("")}</fieldset>
-<p class="ms-why">${esc(L(C.choiceEffect))}</p>
-${switching ? `<p class="ms-note">${esc(U("switchWarn"))}</p>` : ""}`;
+<p class="ms-why">${esc(switching ? U("switchWarn") : L(C.choiceEffect))}</p>`;
     },
     listen() {
       const lines = C.voicemail.lines;
       const pointed = new Set(C.listen.filter((q) => r.pointer[q.id]).map((q) => q.line));
       const audio = speech.supported
-        ? `<div class="btn-row ms-audio">${btn("play", esc(playing ? U("stop") : U(played || playing ? "replay" : "play")), { cls: "btn secondary", attrs: "data-play" })}</div><p class="ms-small">${esc(U("audioOptional"))}</p>`
+        ? `<div class="ms-audio">${btn("play", esc(playing ? U("stop") : U(played || playing ? "replay" : "play")), { cls: "btn secondary small", attrs: "data-play" })}<p class="ms-small">${esc(L(C.voicemail.setting))} ${esc(U("audioOptional"))}</p></div>`
         : `<p class="ms-note">${esc(U("noVoice"))}</p>`;
       const qs = C.listen
         .map((q, qi) => {
@@ -105,7 +104,7 @@ ${q.choices.map((c, i) => btn(`${q.id}-${i}`, `<span lang="en">${esc(c.text)}</s
 ${last ? fb(last.correct, L(last.feedback), !last.correct ? `<p class="ms-small">${esc(U("tryAgain"))}</p>${r.pointer[q.id] ? `<p><span class="ms-label">${esc(U("hintLabel"))}</span> ${esc(L(q.hint))}</p>` : ""}` : "") : ""}</fieldset>`;
         })
         .join("");
-      return `<p>${esc(U("listenDo"))}</p><p class="ms-small">${esc(L(C.voicemail.setting))}</p>${audio}${details("words", U("words"), words())}
+      return `<p>${esc(U("listenDo"))}</p>${audio}<div class="ms-helps">${details("words", U("words"), words())}</div>
 <section class="ms-transcript" aria-labelledby="ms-tr-h"><h3 id="ms-tr-h">${esc(U("transcript"))}</h3>
 <ol lang="en">${lines.map((l, i) => `<li${pointed.has(i) ? ' class="is-pointed"' : ""}><span class="ms-speaker">${esc(C.voicemail.speaker)}:</span> ${esc(l)}</li>`).join("")}</ol></section>${qs}`;
     },
@@ -113,7 +112,7 @@ ${last ? fb(last.correct, L(last.feedback), !last.correct ? `<p class="ms-small"
       const m = mate();
       const q = m.questions.find((x) => x.id === r.question);
       return `<p>${esc(U("askDo"))}</p>
-${details("frames", U("frames"), frameList(C.frames.ask))}${details("words", U("words"), words())}
+<div class="ms-helps">${details("frames", U("frames"), frameList(C.frames.ask))}${details("words", U("words"), words())}</div>
 <fieldset class="ms-choices"><legend class="visually-hidden">${esc(U("askDo"))}</legend>
 ${m.questions.map((x) => btn(`ask-${x.id}`, `<span lang="en">“${esc(x.text)}”</span>`, { cls: "ms-choice", pressed: r.question === x.id, attrs: `data-ask="${x.id}"` })).join("")}</fieldset>
 ${q ? `${askedCard()}<div class="ms-fb ${q.quality === "strong" ? "is-ok" : "is-retry"}"><p>${esc(L(q.why))}</p><p>${esc(q.quality === "strong" ? U("strongDone") : U("chooseAgain"))}</p></div>` : ""}`;
@@ -142,7 +141,7 @@ ${q ? `${askedCard()}<div class="ms-fb ${q.quality === "strong" ? "is-ok" : "is-
         else
           result = `<div class="ms-fb is-retry">${check.missing.length ? `<p><strong>${esc(U("missing"))}</strong> ${esc(L(m.evidenceHint))}</p>` : ""}${check.wrong.length === 1 ? `<p>${esc(U("removeNo"))}</p>` : check.wrong.length > 1 ? `<p>${esc(U("tooMany", { n: check.wrong.length }))}</p>` : ""}</div>`;
       }
-      return `${askedCard()}<p>${esc(U("readDo"))}</p>${details("words", U("words"), words())}
+      return `${askedCard()}<p>${esc(U("readDo"))}</p><div class="ms-helps">${details("words", U("words"), words())}</div>
 <section class="ms-notice" aria-labelledby="ms-notice-h"><h3 id="ms-notice-h" lang="en">${esc(C.notice.title)}</h3><ul>${items}</ul></section>
 <p class="btn-row">${btn("check-ev", esc(U("checkEvidence")), { attrs: "data-check-ev" })}</p>${result}`;
     },
@@ -152,7 +151,7 @@ ${q ? `${askedCard()}<div class="ms-fb ${q.quality === "strong" ? "is-ok" : "is-
       const say = r.talk.mode === "say";
       return `<p>${esc(U("talkDo"))}</p>
 <div class="ms-recap"><p class="ms-label">${esc(U("evidenceRecap"))}</p><ul lang="en">${ev.map((l) => `<li>${esc(l.text)}</li>`).join("")}</ul></div>
-${details("frames", U("frames"), frameList(C.frames.talk))}${details("model", U("model"), `<p>${esc(L(C.talkModel))}</p>`)}
+<div class="ms-helps">${details("frames", U("frames"), frameList(C.frames.talk))}${details("model", U("model"), `<p>${esc(L(C.talkModel))}</p>`)}</div>
 <fieldset class="ms-seg"><legend class="visually-hidden">${esc(U("talkDo"))}</legend>${btn("mode-type", esc(U("modeType")), { cls: "ms-segbtn", pressed: !say, attrs: 'data-mode="type"' })}${btn("mode-say", esc(U("modeSay")), { cls: "ms-segbtn", pressed: say, attrs: 'data-mode="say"' })}</fieldset>
 ${say ? `<p class="ms-note">${esc(U("sayNote"))}</p><label class="check"><input type="checkbox" data-fk="said" data-said${r.talk.said ? " checked" : ""}> ${esc(U("saidIt"))}</label>` : `<label class="ms-field"><span>${esc(U("talkLabel"))}</span><textarea rows="4" lang="en" data-fk="talk" data-talk spellcheck="true">${esc(r.talk.text)}</textarea></label>`}
 <fieldset class="ms-self"><legend>${esc(U("selfCheck"))}</legend>${C.talkChecks.map((c, i) => `<label class="check"><input type="checkbox" data-fk="chk-${i}" data-check="${i}"${r.talk.checks[i] ? " checked" : ""}> ${esc(fill(L(c), vars()))}</label>`).join("")}<p class="ms-small">${esc(U("selfNote"))}</p></fieldset>`;
@@ -169,7 +168,7 @@ ${say ? `<p class="ms-note">${esc(U("sayNote"))}</p><label class="check"><input 
           : level === "more"
             ? `<p class="ms-frame" lang="en">${esc(fill(C.frames.more, vars()))}</p><p class="ms-label">${esc(U("words"))}</p><ul class="ms-bank" lang="en">${C.frames.bank.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`
             : "";
-      return `${askedCard()}<p>${esc(U("decideDo"))}</p>
+      return `<p>${esc(U("decideDo"))}</p>
 <fieldset class="ms-choices"><legend>${esc(U("planLegend"))}</legend>${m.decisions.map((x) => btn(`dec-${x.id}`, `<span lang="en">${esc(x.text)}</span>`, { cls: "ms-choice", pressed: r.decision === x.id, attrs: `data-decide="${x.id}"` })).join("")}</fieldset>
 ${d ? `<div class="ms-fb ${d.verdict === "conflicts" ? "is-retry" : "is-ok"}"><p><strong>${esc(U(d.verdict))}</strong> ${esc(L(d.feedback))}</p></div>` : ""}
 ${
@@ -177,7 +176,7 @@ ${
     ? `<section class="ms-write" aria-labelledby="ms-w-h"><h3 id="ms-w-h">${esc(U("writeDo"))}</h3>
 <fieldset class="ms-seg"><legend>${esc(U("support"))}</legend>${["own", "some", "more"].map((s) => btn(`sup-${s}`, esc(U(`support${s[0].toUpperCase()}${s.slice(1)}`)), { cls: "ms-segbtn", pressed: level === s, attrs: `data-support="${s}"` })).join("")}<p class="ms-small">${esc(U("supportNote"))}</p></fieldset>
 ${help}
-<label class="ms-field"><span>${esc(U("draftLabel"))}</span><textarea rows="6" lang="en" data-fk="draft" data-draft spellcheck="true">${esc(r.draft)}</textarea></label>
+<label class="ms-field"><span>${esc(U("draftLabel"))}</span><textarea rows="4" lang="en" data-fk="draft" data-draft spellcheck="true">${esc(r.draft)}</textarea></label>
 <p class="ms-small" data-draft-status></p>
 <div class="ms-signals" data-signals aria-live="off"></div></section>`
     : ""
@@ -199,20 +198,20 @@ ${help}
       const did = (k, v, isEn) =>
         `<div><dt>${esc(U(k))}</dt><dd${isEn ? ' lang="en"' : ""}>${v}</dd></div>`;
       return `<p>${esc(U("resultLead"))}</p>
-<figure class="mission-map">${gardenMap({ ...o, who: m.name }, { id: "map-result", title: U("mapTitle") })}</figure>
-<div class="ms-plan"><p class="ms-label">${esc(U("whatPlan"))}</p><ul><li>${esc(U("planGate", { gate: U(o.gate === "main" ? "gateMain" : "gateSide") }))}</li><li>${esc(U("planWhen", { when: lang() === "es" && o.whenEs ? o.whenEs : o.when }))}</li></ul>${o.pending ? `<p class="ms-note">${esc(U("pendingNote"))}</p>` : ""}</div>
-<section aria-labelledby="ms-did-h"><h3 id="ms-did-h">${esc(U("youDid"))}</h3><dl class="ms-did">
+<div class="ms-result-top"><figure class="mission-map">${gardenMap({ ...o, who: m.name }, { id: "map-result", title: U("mapTitle") })}</figure>
+<div class="ms-plan"><p class="ms-label">${esc(U("whatPlan"))}</p><ul><li>${esc(U("planGate", { gate: U(o.gate === "main" ? "gateMain" : "gateSide") }))}</li><li>${esc(U("planWhen", { when: lang() === "es" && o.whenEs ? o.whenEs : o.when }))}</li></ul>${o.pending ? `<p class="ms-note">${esc(U("pendingNote"))}</p>` : ""}</div></div>
+<div class="ms-mine"><p class="ms-label">${esc(U("yourWords"))}</p><p lang="en">${esc(r.draft)}</p></div>
+<details class="ms-work"><summary data-fk="work">${esc(U("seeWork"))}</summary><dl class="ms-did">
 ${did("didListen", "✓")}${did("didAsk", `“${esc(q?.text)}”`, true)}${did("didEvidence", `<ul>${ev.map((l) => `<li>${esc(l.text)}</li>`).join("")}</ul>`, true)}
-${did("didTalk", esc(r.talk.mode === "say" ? U("didSaid") : U("didTyped")))}${did("didPlan", esc(d?.text), true)}${did("yourWords", esc(r.draft), true)}</dl></section>
-<p><strong>${esc(U("skillTitle"))}:</strong> ${esc(L(C.skill))}</p><p class="ms-note">${esc(U("practiceNote"))}</p>
+${did("didTalk", esc(r.talk.mode === "say" ? U("didSaid") : U("didTyped")))}${did("didPlan", esc(d?.text), true)}</dl></details>
+<p class="ms-note"><strong>${esc(U("skillTitle"))}:</strong> ${esc(L(C.skill))}. ${esc(U("practiceNote"))}</p>
 <section class="ms-next" aria-labelledby="ms-next-h"><h3 id="ms-next-h">${esc(U("nextTitle"))}</h3>
 ${r.transfer.done ? `<p class="ms-fb is-ok">${esc(TU("doneLine"))}</p>` : transferOpen ? transfer() : `<p class="btn-row">${btn("open-transfer", esc(TU("open")), { attrs: "data-open-transfer" })}</p>`}
 <p class="btn-row">${onPl ? `<a class="btn${r.transfer.done ? "" : " secondary"}" href="${esc(plNext ? plNext.u : `${C.links.playlist}#p=${pl.code}`)}">${esc(plNext ? `${U("playlistNext")}: ${plNext.t}` : U("playlistBack"))}</a>` : ""}
 ${btn("other", esc(U("helpOther", { name: other[1].name })), { cls: "btn secondary", attrs: `data-other="${other[0]}"` })}
-<a class="btn secondary" href="${C.links.lesson}">${esc(U("lesson"))}</a><a class="btn ghost" href="${C.links.explore}">${esc(U("explore"))}</a></p>
-<p>${btn("download", esc(U("download")), { cls: "btn ghost small", attrs: "data-download" })}</p></section>
+<a class="btn ghost" href="${C.links.lesson}">${esc(U("lesson"))}</a><a class="btn ghost" href="${C.links.explore}">${esc(U("explore"))}</a>${btn("download", esc(U("download")), { cls: "btn ghost", attrs: "data-download" })}</p></section>
 <details class="ms-teacher"><summary data-fk="teacher">${esc(U("teacherTitle"))}</summary><p class="ms-small">${esc(U("teacherNote"))}</p><div lang="en">${teacherHtml(r, C, esc)}</div></details>
-<section class="ms-family"><h3>${esc(U("familyTitle"))}</h3><p>${esc(U("familyText"))}</p></section>`;
+<p class="ms-small ms-family"><strong>${esc(U("familyTitle"))}:</strong> ${esc(U("familyText"))}</p>`;
     },
   };
 
