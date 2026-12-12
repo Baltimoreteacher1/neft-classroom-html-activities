@@ -275,6 +275,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/mls-play-manips-b.css",
   "/access-practice-lab/mls-play.css",
   "/access-practice-lab/mls-present.css",
+  "/access-practice-lab/mls-board.css",
   "/access-practice-lab/mls-quest.css",
   "/access-practice-lab/mls-words.css",
   "/access-practice-lab/mls.css",

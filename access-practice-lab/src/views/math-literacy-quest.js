@@ -11,6 +11,7 @@
 import { announceFeedback, feedbackPanelHTML } from "../activity-kit.js";
 import { recorderHTML } from "../components.js";
 import { isRecording } from "../recorder.js";
+import { attachBoard, releaseBoard, setBoardListening } from "../mls/board-host.js";
 import { loadInventory, loadSkill } from "../mls/content.js";
 import { GRADES, gradeLabel } from "../mls/grades.js";
 import * as Q from "../mls/quest-model.js";
@@ -87,6 +88,7 @@ export async function render(ctx, i18n, sub, h) {
   I = i18n;
   mh = h.mh;
   await ensureStylesheet("mls-quest.css");
+  await ensureStylesheet("mls-board.css");
   if (!sub) return h.wrap("Language Quest", await pickerHTML(h), "mlq-page");
   const skill = await loadSkill(sub);
   if (!skill)
@@ -387,7 +389,9 @@ function doneHTML(s, text) {
 function listenHTML() {
   const L = st.quest.stations.listen;
   const it = currentItem("listen");
-  return html`<div class="mlq-player" data-no-wordpop>
+  return html`<div class="mlq-listen">
+    <div class="mlq-listen-hear">
+    <div class="mlq-player" data-no-wordpop>
       <button type="button" class="btn primary" data-mlq-play="1">
         ${icon("volume")} ${T("Play", "Escuchar")}
       </button>
@@ -400,6 +404,9 @@ function listenHTML() {
       <summary>${T("Show the words", "Mostrar las palabras")}</summary>
       <p>${L.script}</p>
     </details>
+    </div>
+    <div class="mlq-board-slot" data-mlq-board-slot></div>
+    <div class="mlq-listen-ask">
     ${
       it
         ? html`${counter("listen", it)}
@@ -412,7 +419,8 @@ function listenHTML() {
               "Escuchaste las matemáticas y respondiste.",
             ),
           )
-    }`;
+    }
+    </div></div>`;
 }
 
 function readHTML() {
@@ -669,12 +677,15 @@ function judge(s, itemId, choice) {
   return r.correct;
 }
 
+const boardArgs = () => ({ skillId: st.quest.id, grade: st.quest.grade, S });
+
 /* ------------------------------------------------------------------------------------------------ in-place updates */
 function refresh(root, { focus = "" } = {}) {
   const panel = root.querySelector("[data-mlq-station]");
   const nav = root.querySelector("[data-mlq-nav]");
   if (panel) panel.innerHTML = toHtml(stationHTML());
   if (nav) nav.innerHTML = toHtml(navHTML());
+  attachBoard(root, boardArgs());
   updateCompass(compassValues(), labelFor());
   startQuestRive(root);
   const v = Q.questValues(st.quest, st.progress);
@@ -693,14 +704,20 @@ function goStation(root, s) {
   u.searchParams.set("station", s);
   history.replaceState(history.state, "", u);
   stopSpeech();
-  setCompassAudio(false);
+  audio(false);
   refresh(root, { focus: "#mlq-st-h" });
   setCompassFocus(Q.focusIndex(s));
 }
 
+/** Audio on or off: the Compass animates and the Thinking Board changes its prompt. */
+function audio(on) {
+  setCompassAudio(on);
+  setBoardListening(on);
+}
+
 function sayText(text, rate = 0.9) {
-  setCompassAudio(true);
-  speak(text, { rate }).finally(() => setCompassAudio(false));
+  audio(true);
+  speak(text, { rate }).finally(() => audio(false));
 }
 
 export function onClick(e, ctx) {
@@ -712,13 +729,13 @@ export function onClick(e, ctx) {
   const play = t.closest("[data-mlq-play]");
   if (play) {
     const rate = Number(play.dataset.mlqPlay) === 1 ? 0.9 : 0.7;
-    setCompassAudio(true);
+    audio(true);
     speak(st.quest.stations.listen.script, { rate, persona: "narrator" }).finally(() =>
-      setCompassAudio(false),
+      audio(false),
     );
     return true;
   }
-  if (t.closest("[data-mlq-stop]")) return (stopSpeech(), setCompassAudio(false), true);
+  if (t.closest("[data-mlq-stop]")) return (stopSpeech(), audio(false), true);
   const say = t.closest("[data-mlq-say]");
   if (say) {
     const [kind, id] = say.dataset.mlqSay.split(":");
@@ -877,11 +894,13 @@ export function onInput(e) {
 }
 
 export function mount(root) {
+  if (st) attachBoard(root, boardArgs());
   startQuestRive(root);
   if (st) setCompassFocus(Q.focusIndex(st.station));
 }
 
 export function unmount() {
   stopSpeech();
+  releaseBoard();
   stopQuestRive();
 }
