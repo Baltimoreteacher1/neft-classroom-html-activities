@@ -33,6 +33,7 @@ const TYPES = {
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
 };
 function serve() {
   const server = http.createServer((req, res) => {
@@ -226,9 +227,7 @@ try {
   await page.fill("#librarySearch", "phonics");
   ok(
     (await page.locator("#learning-areas .lib-studio-title").count()) === 1 &&
-      (await page.locator("#learning-areas").textContent()).includes(
-        "Decoding and connected reading",
-      ),
+      (await page.locator("#learning-areas").textContent()).includes("Science of Reading Studio"),
     "library search finds the reviewed phonics pathway",
   );
   await page.fill("#librarySearch", "");
@@ -361,14 +360,17 @@ try {
   ok(await page.isVisible(".lab-chart svg"), "chart drawn from data");
 
   // Tap-a-word help: glossed words in a passage open a card with the Spanish; "on my own" gets none.
-  const readingWithPassage = await page.evaluate(async () => {
-    const d = await (await fetch("/access-practice-lab/content/g6-8/Reading.json")).json();
-    return d.levels.B.activities.find((a) => a.passage?.length && a.vocabulary?.length)?.id;
-  });
+  await go("/Reading/B/read-infer-meaning");
+  ok(
+    (await page.locator(".gloss-word").allTextContents()).join() === "infer",
+    "only the assigned prompt word is marked, no unrelated library passage words",
+  );
+  const readingWithPassage = "rv5-info-volcano-1";
   await go(`/Reading/B/${readingWithPassage}`);
   ok(
-    (await page.locator(".passage .gloss-word").count()) > 0,
-    "passage words are glossed in supported mode",
+    (await page.locator(".passage .gloss-word").count()) === 3 &&
+      (await page.locator('.gloss-word[data-gloss="erupt"]').count()) === 1,
+    "the three lesson terms are marked once across passage and question",
   );
   ok(
     (await page.locator(".gloss-chip").count()) > 0,
@@ -399,7 +401,13 @@ try {
     }, readingWithPassage),
     "opening a word counts as help used",
   );
-  await go(`/Reading/B/${readingWithPassage}?mode=independent`);
+  await page.locator(".gloss-chip").first().click();
+  ok(await page.isVisible("#glossCard"), "the glossary reopens");
+  // Exercise SPA navigation without an outside click or a document reload closing the card.
+  await page.locator('[data-mode][value="independent"]').dispatchEvent("change");
+  await page.waitForURL(/mode=independent/);
+  await page.locator(".gloss-list").waitFor({ state: "detached" });
+  ok(!(await page.isVisible("#glossCard")), "switching modes clears the open definition");
   ok(
     (await page.locator(".gloss-word, .gloss-chip").count()) === 0,
     "on my own offers no word help",
@@ -752,6 +760,10 @@ try {
     "postcard is excluded from teacher share until the learner opts in",
   );
   await page.check("[data-postcard-keep]");
+  // The first copy left "copied" in the status; clear it so the wait below sees this copy.
+  await page.evaluate(() => {
+    document.querySelector("[data-share-status]").textContent = "";
+  });
   await page.click("[data-share-copy]");
   await page.waitForFunction(() =>
     (document.querySelector("[data-share-status]")?.textContent || "").includes("copied"),
