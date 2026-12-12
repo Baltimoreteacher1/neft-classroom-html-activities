@@ -48,6 +48,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".wasm": "application/wasm", // streaming compile needs it; Pages serves it, this static server must too
 };
 let server = null;
 let origin = flag("--origin");

@@ -59,7 +59,6 @@ const goto = async (pg, p) => {
   });
 };
 const heading = (pg) => pg.locator("#ms-h").innerText();
-const btnText = (pg, text) => pg.locator("[data-mission-app] button", { hasText: text }).first();
 const next = (pg) => pg.locator("[data-next]:not([hidden])").click();
 const record = (pg) =>
   pg.evaluate((id) => JSON.parse(localStorage.getItem(`lp:mission:${id}`) || "null"), ID);
@@ -80,7 +79,6 @@ async function axe(pg, label) {
 }
 const overflow = (pg) =>
   pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-const L1 = (t) => C.listen[0].choices.find((c) => c.text === t).text;
 
 /** Full run. opts: mate, wrongListen, firstAsk, evTries, firstPlan, help, keyboard, talk */
 async function play(pg, o) {
@@ -316,7 +314,11 @@ try {
     const fresh = await record(pg);
     log(
       "help other: the new run starts clean (no draft, no ticked self-checks) and the Jordan run is archived",
-      fresh.draft === "" && fresh.talk.checks.every((x) => !x) && fresh.doneAt === 0 && fresh.history.length === 1 && fresh.history[0].teammate === "jordan",
+      fresh.draft === "" &&
+        fresh.talk.checks.every((x) => !x) &&
+        fresh.doneAt === 0 &&
+        fresh.history.length === 1 &&
+        fresh.history[0].teammate === "jordan",
     );
     await ctx.close();
   }
@@ -336,15 +338,18 @@ try {
     await pg.locator('[data-ev="n5"]').click();
     log(
       "review #1: unselecting needed evidence after finishing locks the later steps and the result",
-      (await pg.locator('.ms-progress li.is-locked').count()) >= 3 && (await pg.locator('[data-go="6"]').count()) === 0,
+      (await pg.locator(".ms-progress li.is-locked").count()) >= 3 &&
+        (await pg.locator('[data-go="6"]').count()) === 0,
     );
     for (const id of C.notice.lines.map((l) => l.id)) {
-      if ((await pg.locator(`[data-ev="${id}"]`).getAttribute("aria-pressed")) !== "true") await pg.locator(`[data-ev="${id}"]`).click();
+      if ((await pg.locator(`[data-ev="${id}"]`).getAttribute("aria-pressed")) !== "true")
+        await pg.locator(`[data-ev="${id}"]`).click();
     }
     await pg.locator("[data-check-ev]").click();
     log(
       "review #8: selecting every sentence gets a count, not a per-line answer key",
-      (await pg.locator(".ms-verdict").count()) === 0 && /2 of the sentences you chose do not answer/.test(await pg.locator(".ms-fb").innerText()),
+      (await pg.locator(".ms-verdict").count()) === 0 &&
+        /2 of the sentences you chose do not answer/.test(await pg.locator(".ms-fb").innerText()),
     );
     await ctx.close();
     const { ctx: c2, pg: p2 } = await ctxPage();
@@ -353,10 +358,19 @@ try {
     await next(p2);
     await p2.locator('[data-listen="l2"][data-i="2"]').dblclick();
     const rec = await record(p2);
-    log("review #4: a double click is one try, and the pointer stays closed", rec.tries.l2.length === 1 && rec.pointer.l2 === false);
-    for (const q of C.listen) await p2.locator(`[data-listen="${q.id}"][data-i="${q.choices.findIndex((c) => c.correct)}"]`).click();
+    log(
+      "review #4: a double click is one try, and the pointer stays closed",
+      rec.tries.l2.length === 1 && rec.pointer.l2 === false,
+    );
+    for (const q of C.listen)
+      await p2
+        .locator(`[data-listen="${q.id}"][data-i="${q.choices.findIndex((c) => c.correct)}"]`)
+        .click();
     await p2.locator("[data-next]:not([hidden])").dblclick();
-    log("review nit: double-clicking Next moves one step, not two", (await heading(p2)).includes("Choose a question"));
+    log(
+      "review nit: double-clicking Next moves one step, not two",
+      (await heading(p2)).includes("Choose a question"),
+    );
     await c2.close();
   }
 

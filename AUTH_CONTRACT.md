@@ -62,6 +62,12 @@ path, no query) does **not** canonicalize. A separate Worker,
 path canonicalizes, so a credential is always entered on the apex. Fixing it is a
 change to a different Worker and a different deploy.
 
+**The apex page is separately locked, on purpose.** `https://eduwonderlab.com/` (not `www`, not any other path) is
+answered by the `eduwonderlab-home-redirect` Worker, which enforces HTTP Basic with its own `SITE_PASSWORD` secret
+(`~/eduwonderlab-home/src/index.js`) and answers 503 if the secret is unset. So a `curl` of the apex returns 401
+(`www-authenticate: Basic realm="EduWonderLab"`) while `/curriculum/`, `/access-practice-lab/` and the rest return 200.
+That is the Worker working as written, not a deploy fault, and not something this project's middleware controls.
+
 ## 2. SITE_PASSWORD — HTTP Basic, on teacher surfaces only
 
 The site is **student-open**. There is no site-wide entry password and has not

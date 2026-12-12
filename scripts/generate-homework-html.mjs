@@ -73,7 +73,7 @@ import { renderImprove } from "./lib/homework-flow.mjs";
 import { FLOW_JS } from "./lib/homework-flow-js.mjs";
 import { HOMEWORK_FRACTIONS_JS } from "./lib/homework-fractions.mjs";
 import { HERO_JS, READER_BOOT_JS } from "./lib/homework-hero.mjs";
-import { labFiles, labTag } from "./lib/homework-lab.mjs";
+import { labFiles, labHold, labTag } from "./lib/homework-lab.mjs";
 import { renderExploreMoreSheet } from "./lib/homework-mission.mjs";
 import { MISSION_JS } from "./lib/homework-mission-js.mjs";
 import { renderMathMysterySection } from "./lib/homework-mystery-engine.mjs";
@@ -1534,6 +1534,7 @@ ${WEB_PRINT_CSS}
   <meta property="og:url" content="https://eduwonderlab.com/lessons/${esc(lessonId)}/homework.html">
   <meta property="og:image" content="https://eduwonderlab.com/assets/og-curriculum.png">
   <!-- enthead-injected:end -->
+${labHold()}
 </head>
 <body${familyStyle === "standard" ? "" : ` data-family-style="${familyStyle}"`}>
 ${renderIconSprite()}

@@ -265,17 +265,28 @@ function onClick(e) {
   if (panel) move(panel, b.getAttribute("data-lab") === "next" ? 1 : -1);
 }
 
+/* The page head holds the body unpainted until the layout is on; lift that hold when there is nothing to build. */
+function release() {
+  var lift = function () {
+    window.requestAnimationFrame(function () {
+      document.documentElement.setAttribute("data-hw-lab-release", "1");
+    });
+  };
+  if (document.readyState === "complete") lift();
+  else window.addEventListener("load", lift);
+}
+
 function start() {
   var bar = document.querySelector(".homework-tab-bar");
   var panels = document.getElementById("hw_tab_panels");
-  if (!bar || !panels) return;
+  if (!bar || !panels) return release();
   S.order = Array.prototype.map.call(
     bar.querySelectorAll(".homework-tab-btn[data-tab]"),
     function (b) {
       return b.getAttribute("data-tab");
     },
   );
-  if (!S.order.length) return;
+  if (!S.order.length) return release();
   S.step = lsGet();
   arrange();
   S.order.forEach(function (id) {
@@ -307,6 +318,7 @@ function start() {
   });
   S.shown = visiblePanel();
   document.documentElement.setAttribute("data-hw-lab", "on");
+  release();
   window.EWLLab = {
     step: function (id) {
       return S.step[id] || 0;
@@ -326,5 +338,8 @@ function start() {
   };
 }
 
-if (document.readyState === "complete") start();
-else window.addEventListener("load", start);
+/* Start as soon as the DOM is ready, before the first paint, so the step cards never appear as a late restyle of a page
+   the family has already seen (that was a layout shift near 0.9 on every page). Blocks other scripts add later are
+   picked up by the observers in start(). */
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+else start();

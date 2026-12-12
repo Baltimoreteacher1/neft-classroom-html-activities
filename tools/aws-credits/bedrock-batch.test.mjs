@@ -341,7 +341,11 @@ test("CLI path: --dry-run prints the estimate and never touches AWS", async () =
     log: (l) => lines.push(l),
   });
   assert.equal(code, 0);
-  assert.match(lines.join("\n"), /336 records.*\n.*estimate \$\d+\.\d\d/);
+  const out = lines.join("\n");
+  // The page count grows with every family homework page, so the record count is derived, not pinned.
+  const pages = Number(out.match(/(\d+) pages, \d+ persona runs/)?.[1]);
+  assert.ok(pages > 0, out);
+  assert.match(out, new RegExp(`${pages * 2} records.*\\n.*estimate \\$\\d+\\.\\d\\d`));
 });
 
 test("an unverified price blocks the dry run with a spend error", async () => {

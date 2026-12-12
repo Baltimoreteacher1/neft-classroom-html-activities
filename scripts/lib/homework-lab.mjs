@@ -43,4 +43,13 @@ export const LAB_URL = `/assets/homework/${NAME}`;
 /** { name: content } for the shared files writer. */
 export const labFiles = () => ({ [NAME]: RUNTIME });
 /** The one tag placed per page, right after the Studio 4.0 tags. */
+/**
+ * Placed first in <head>. The Learning Lab layout switches on once the runtime has built its controls (html[data-hw-lab]),
+ * which collapses the hero and moves everything below it, and the family-practice route script then trims the tab bar at
+ * load: a layout shift near 0.9 if the family has already seen the first paint. So the body stays unpainted until the
+ * layout is on and the page has loaded. The runtime lifts the hold itself (data-hw-lab-release, after load); this 1.5 s timer lifts it if the script never arrives, and print
+ * and no-JS are never held.
+ */
+export const labHold = () =>
+  `<style>html:not([data-hw-lab-release]) body{visibility:hidden}@media print{body{visibility:visible!important}}</style><noscript><style>body{visibility:visible!important}</style></noscript><script>setTimeout(function(){document.documentElement.dataset.hwLabRelease=1},1500)</script>`;
 export const labTag = () => `<script src="${LAB_URL}" defer></script>`;
