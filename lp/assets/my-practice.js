@@ -11,8 +11,20 @@ const dateText = (ms) => new Date(ms).toLocaleDateString(uiLang(), { year: "nume
 
 function rows() {
   return index
-    .map((s) => ({ s, done: store.get(`done:${s.id}`), pos: store.get(`pos:${s.id}`), wl: store.get(`wl:${s.id}`) }))
-    .filter((r) => r.done || (r.pos != null && Number(r.pos) > 0) || (r.wl && Object.keys(r.wl).length));
+    .map((s) => ({
+      s,
+      done: store.get(`done:${s.id}`),
+      pos: store.get(`pos:${s.id}`),
+      wl: store.get(`wl:${s.id}`),
+      retell: store.get(`retell:${s.id}`),
+    }))
+    .filter(
+      (r) =>
+        r.done ||
+        (r.pos != null && Number(r.pos) > 0) ||
+        (r.wl && Object.keys(r.wl).length) ||
+        r.retell?.doneAt,
+    );
 }
 
 function render() {
@@ -28,6 +40,11 @@ function render() {
     ? `${scored.reduce((n, r) => n + r.done.right, 0)} / ${scored.reduce((n, r) => n + r.done.total, 0)}`
     : "—";
   $("[data-mine-minutes]").textContent = String(finished.reduce((n, r) => n + r.s.m, 0));
+  // Tell it back: a retell is evidence of language use, so it shows beside the set counts.
+  const retold = all.filter((r) => r.retell?.doneAt).length;
+  const retellLine = $("[data-mine-retells]");
+  retellLine.hidden = retold === 0;
+  retellLine.textContent = fmt("mine.retells", "{n} told back in your own words", { n: retold });
 
   // One table per grade band, in the site's order; finished sets first, newest first.
   const groups = new Map();
@@ -40,7 +57,7 @@ function render() {
     .map(([label, list]) => {
       list.sort((a, b) => (b.done?.at || 0) - (a.done?.at || 0));
       const body = list
-        .map(({ s, done, pos, wl }) => {
+        .map(({ s, done, pos, wl, retell }) => {
           // Word Lab: up to 3 games (Match it, Fill the gap, Build it); stars count the ones finished on this device
           const stars = Object.values(wl || {}).filter(Boolean).length;
           const wlCell = `<td><span aria-hidden="true">${"★".repeat(stars)}${"☆".repeat(Math.max(0, 3 - stars))}</span><span class="visually-hidden">${stars} / 3</span></td>`;
@@ -54,7 +71,10 @@ function render() {
                   n: Math.min(Number(pos) + 1, s.n),
                   total: s.n,
                 });
-          return `<tr><th scope="row"><a href="${escapeHtml(s.u)}">${escapeHtml(s.t)}</a><br><span class="muted">${escapeHtml(s.dl)} · ${s.m} min</span></th><td>${escapeHtml(result)}</td><td>${done ? escapeHtml(dateText(done.at)) : escapeHtml(tr("mine.started", "Started, not finished"))}</td>${wlCell}</tr>`;
+          const own = retell?.doneAt
+            ? `<br><span class="muted">✓ ${escapeHtml(tr("mine.retold", "Told back in your own words"))}</span>`
+            : "";
+          return `<tr><th scope="row"><a href="${escapeHtml(s.u)}">${escapeHtml(s.t)}</a><br><span class="muted">${escapeHtml(s.dl)} · ${s.m} min</span></th><td>${escapeHtml(result)}${own}</td><td>${done ? escapeHtml(dateText(done.at)) : retell?.doneAt ? escapeHtml(dateText(retell.doneAt)) : escapeHtml(tr("mine.started", "Started, not finished"))}</td>${wlCell}</tr>`;
         })
         .join("");
       return `<section class="section"><h2 class="h3">${escapeHtml(label)}</h2><div class="table-wrap"><table class="mine-table"><thead>${head}</thead><tbody>${body}</tbody></table></div></section>`;
@@ -73,6 +93,7 @@ confirm.addEventListener("click", () => {
   for (const s of index) {
     store.remove(`done:${s.id}`);
     store.remove(`pos:${s.id}`);
+    store.remove(`retell:${s.id}`);
     if (s.d === "mission") store.remove(`mission:${s.id}`); // the mission's answers and drafts (lp/assets/mission.js)
   }
   store.remove("playlist");

@@ -1,0 +1,283 @@
+/* Tell it back (tools/lp/site/retell.mjs and lp/assets/retell.js). Tokens only, no raw colors, no violet/purple.
+   The card is calm: one numbered column, the set's words as chips, frames that fade, one save button. */
+
+.retell {
+  margin-top: var(--s5);
+  scroll-margin-top: 5.5rem;
+}
+
+.retell-head {
+  max-width: 44rem;
+}
+
+.retell-card {
+  margin-top: var(--s3);
+  padding: var(--s3) var(--s3) var(--s2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--teal);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.retell-support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+  padding-bottom: var(--s2);
+  border-bottom: 1px dashed var(--line);
+}
+
+.retell-support .label {
+  margin: 0;
+}
+
+.retell-seg {
+  flex-wrap: wrap;
+}
+
+.retell-prompts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.retell-prompts > li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--s2);
+  align-items: start;
+}
+
+.retell-n {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--on-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.retell-prompts h3 {
+  margin: 0 0 0.35rem;
+  font-size: var(--fs-md);
+  line-height: 1.35;
+}
+
+.retell-frame {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-read);
+  font-size: var(--fs-md);
+}
+
+.retell-frame[hidden],
+.retell .btn[hidden] {
+  display: none;
+}
+
+.retell-words {
+  margin-top: var(--s3);
+}
+
+.retell-chips {
+  list-style: none;
+  margin: var(--s1) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.retell-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retell-chip:hover {
+  border-color: var(--teal-ink);
+  background: var(--teal-tint);
+}
+
+.retell-chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.retell-emoji {
+  font-size: 1.3em;
+  line-height: 1;
+}
+
+.retell-speaker {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--teal-ink);
+}
+
+.retell-card .field {
+  margin-top: var(--s3);
+}
+
+.retell-card textarea {
+  min-height: 9rem;
+  font-family: var(--font-read);
+  font-size: var(--fs-md);
+  line-height: 1.65;
+}
+
+.retell-count {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.retell-actions {
+  margin-top: var(--s2);
+}
+
+.retell-left {
+  margin-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.retell-left:empty {
+  display: none;
+}
+
+.retell-checks {
+  margin: var(--s3) 0 0;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.retell-checks legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+
+.retell-card .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.45rem 0;
+}
+
+.retell-card .check input {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.15rem;
+  accent-color: var(--teal-ink);
+}
+
+.retell-status {
+  min-height: 1.6em;
+  margin: var(--s2) 0 0;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.retell-privacy {
+  margin: var(--s2) 0 0;
+  font-size: var(--fs-sm);
+}
+
+/* The teacher view (practice.js adds .student-mode to <html>) explains how to listen to a retell. */
+html.student-mode .retell-teacher {
+  display: none;
+}
+
+.retell-teacher {
+  margin: var(--s2) 0 0;
+  padding: var(--s2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* Print: the interactive step is hidden; the sheet below is the paper version. */
+.retell-print {
+  margin-top: 1rem;
+  break-inside: avoid;
+}
+
+.retell-print h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.retell-print-bank {
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid currentColor;
+}
+
+.retell-print .write-lines {
+  margin: 0.55rem 0;
+}
+
+@media (max-width: 32rem) {
+  .retell-card {
+    padding: var(--s2);
+    border-left-width: 4px;
+  }
+
+  .retell-prompts > li {
+    grid-template-columns: 1.9rem minmax(0, 1fr);
+  }
+
+  .retell-n {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: var(--fs-sm);
+  }
+
+  .retell-support,
+  .retell-seg {
+    align-items: stretch;
+  }
+
+  .retell-seg button {
+    flex: 1 1 auto;
+    padding-inline: 0.55rem;
+    font-size: var(--fs-sm);
+  }
+
+  .retell-chip {
+    gap: 0.35rem;
+    padding: 0.35rem 0.6rem;
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retell-chip,
+  .retell-frame {
+    transition: none;
+  }
+}

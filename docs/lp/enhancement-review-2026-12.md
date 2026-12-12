@@ -53,6 +53,15 @@ Fill the gap with a word bank, Build it with ruled lines) from the same data as 
 view shows the matching answer key. Listening sets are left out on purpose: their sentences come from the audio
 script, so a printed copy would give away the listening answers. Covered by `wordlab.test.mjs`.
 
+## Added 2026-12-12: Tell it back
+
+Every reading and listening set now ends with one optional retell step, built from the set itself: three prompts that
+follow its Key Language Use, its own glossary words as chips, sentence frames that fade from full to light to on my
+own, a private 30-second spoken rehearsal, read-back of the student's own words, three self-checks and a local save.
+It quotes no passage or script line, so it cannot hand over an answer, and it has no score. The finish screen links to
+it, My practice counts it, set cards show "In my own words", and the print output carries a paper version. Rules,
+storage and checks: [`tell-it-back.md`](tell-it-back.md).
+
 ## Recommended next (not done here)
 
 - **More sets per skill.** Three per band and skill is the real ceiling on how long a student can practise here.

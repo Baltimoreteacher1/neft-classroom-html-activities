@@ -17,6 +17,7 @@ the design, switches and limits are in `docs/language-page/privacy.md` ("Activit
 | `functions/index.js`, `functions/{practice,tools,content,access-guide,about,search,styleguide,lp}/[[path]].js` | One-line mounts of that handler. The auth-pinned `functions/_middleware.js` is not touched. |
 | `functions/_lib/language-page.js` | Adds the front paths to what the Language Page host serves, makes `/` the front-layer home, adds the pages to the sitemap, and skips the lab's HTML branding for front pages. |
 | `tools/lp/check.mjs` | `npm run check:lp`: every gate, each with a negative control (`tools/lp/fixtures/`). |
+| `tools/lp/site/retell.mjs`, `lp/assets/retell.js` | Tell it back: the retell step after the questions of every reading and listening set. Rules and checks: `docs/lp/tell-it-back.md`. |
 | `tools/lp/server.mjs` | Local server with the same routing and headers as production. |
 
 ## Everyday tasks

@@ -111,6 +111,14 @@ document.addEventListener("click", (e) => {
 /* ---------- progress on this device: a "Done" chip on practice set cards ---------- */
 for (const card of $$("[data-set-card]")) {
   const done = store.get(`done:${card.dataset.setCard}`);
+  const retell = store.get(`retell:${card.dataset.setCard}`);
+  // Tell it back is language use, not a score: it shows beside the set even when the questions are not finished.
+  if (retell?.doneAt) {
+    const own = document.createElement("span");
+    own.className = "chip teal";
+    own.textContent = `${tr("mine.ownWords", "In my own words")} ✓`;
+    card.querySelector(".meta")?.prepend(own);
+  }
   if (!done) continue;
   const chip = document.createElement("span");
   chip.className = "chip done-chip";

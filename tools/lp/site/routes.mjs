@@ -72,6 +72,7 @@ import {
   setsIndex,
   speakingCss,
 } from "./practice.mjs";
+import { retellCss, retellData } from "./retell.mjs";
 import { completeSearchIndex } from "./search-index.mjs";
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
@@ -400,15 +401,22 @@ export function renderAll(data, assets) {
       ],
       hero: setHero(s),
       body: setPage(s, data),
-      scripts: ["/lp/assets/practice.js", "/lp/assets/wordlab.js", ...vizAssets(s).scripts],
+      scripts: [
+        "/lp/assets/practice.js",
+        "/lp/assets/wordlab.js",
+        ...(s.items ? ["/lp/assets/retell.js"] : []),
+        ...vizAssets(s).scripts,
+      ],
       styles: [
         "/lp/assets/wordlab.css",
+        ...(s.items ? [retellCss()] : []),
         ...vizAssets(s).styles,
         ...(s.domain === "speaking" ? [speakingCss()] : []),
       ],
       data: {
         "set-data": setClientData(s),
         "wordlab-data": buildWordLab(s, data.pictures),
+        ...(s.items ? { "retell-data": retellData(s, data.pictures) } : {}),
         ...vizAssets(s).data,
         "lp-words": wordEntries(setGlossary(s), data.pictures, s.id),
       },

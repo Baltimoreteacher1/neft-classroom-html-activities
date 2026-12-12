@@ -156,12 +156,26 @@ function init() {
     store.remove(`pos:${data.id}`);
     const again = document.createElement("button");
     again.type = "button";
-    again.className = "btn";
+    again.className = "btn secondary";
     again.textContent = tr("practice.restart", "Practice again");
     again.addEventListener("click", restart);
     done.append(again);
     store.set(`done:${data.id}`, data.items ? { at: Date.now(), right, total } : { at: Date.now() });
     window.dispatchEvent(new CustomEvent("lp:set-done", { detail: { id: data.id } }));
+    // Tell it back: reading and listening sets only. The language step comes before the word games.
+    const retell = document.getElementById("tell-it-back");
+    if (retell) {
+      const go = document.createElement("a");
+      go.className = "btn";
+      go.href = "#tell-it-back";
+      go.textContent = tr("retell.cta", "Tell it back in your own words");
+      go.addEventListener("click", (e) => {
+        e.preventDefault();
+        retell.scrollIntoView({ behavior: "smooth", block: "start" });
+        $("[data-retell-text]", retell)?.focus({ preventScroll: true });
+      });
+      done.insertBefore(go, again);
+    }
     // Bonus: the Word Lab under the set (three short word games from this set's own words).
     const lab = document.getElementById("word-lab");
     if (lab) {

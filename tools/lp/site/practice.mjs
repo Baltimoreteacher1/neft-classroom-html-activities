@@ -7,6 +7,7 @@ import { icon } from "./icons.mjs";
 import { DISCLAIMER } from "./layout.mjs";
 import { castOf, strategyFor } from "./listen-cast.mjs";
 import { postcardPanel, practiceEntry } from "./postcards.mjs";
+import { retellPanel, retellSheet } from "./retell.mjs";
 import { renderScene } from "./scenes.mjs";
 import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, hashFile, html, PL_LABEL, raw, words } from "./util.mjs";
@@ -122,7 +123,7 @@ ${sectionHead({ id: "skills", eyebrow: { t: "Step 2", k: "at.step2" }, title: { 
 <li><a class="at-shelf-row" href="/tools/playlist-maker/"><span><strong data-i18n="at.practice.playlist">Teachers: make a playlist</strong><span data-i18n="at.practice.playlistText">Choose sets in the order you want and share one link or QR code. No student accounts.</span></span><span aria-hidden="true">→</span></a></li>
 </ul>
 </section>
-<section class="section note"><p><strong data-i18n="wl.shelfTitle">New: Word Lab on every set</strong> <span data-i18n="wl.shelfText">Each set ends with three quick word games made from its own words: Match it, Fill the gap and Build it. Stars are saved on this device.</span></p></section>
+<section class="section note"><p><strong data-i18n="wl.shelfTitle">New: Word Lab on every set</strong> <span data-i18n="wl.shelfText">Each set ends with three quick word games made from its own words: Match it, Fill the gap and Build it. Stars are saved on this device.</span></p><p><strong data-i18n="retell.shelfTitle">New: Tell it back</strong> <span data-i18n="retell.shelfText">Reading and listening sets now end with one short step: say the idea in your own words, with the set's words and sentence frames that fade. No score.</span></p></section>
 <section class="section note"><p><strong>More practice:</strong> the full <a href="/access-practice-lab/">ACCESS Practice Lab</a> has hundreds more activities, practice tests and a 12-week Road to ACCESS plan.</p></section>
 <section class="section note"><p><strong>Math practice:</strong> the <a href="/math/fluency-lab/">Math Fluency Lab</a> has K-8 math practice — see the idea, try it with a model, then practice one problem at a time with help that explains. Choose a grade band below or in the Lab itself.</p></section>
 ${onPageDisclaimer()}
@@ -481,6 +482,9 @@ function writingSet(set) {
 
 export function setPage(set, data) {
   const labSheet = wordLabSheet(set, data.pictures);
+  // Tell it back: reading and listening sets only (speaking and writing already produce language).
+  const retell = set.items ? retellPanel(set, data) : "";
+  const retellPrint = set.items ? retellSheet(set, data) : "";
   const body = {
     reading: readingSet,
     listening: listeningSet,
@@ -499,8 +503,10 @@ ${vocabPanel(set, data)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">
 ${body}
 ${set.items ? answerKey(set) : ""}
+${retellPrint}
 ${labSheet}
 </div>
+${retell}
 <section class="at-section wordlab no-print" id="word-lab" data-wordlab="${set.id}"${set.domain === "listening" ? raw(" data-locked") : ""} aria-label="Word Lab" hidden></section>
 <section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${siblings.map((s) => setCard(s))}</div></section>
 ${postcardPanel(practiceEntry(set, data))}
@@ -653,6 +659,7 @@ export function myPracticePage() {
     <div class="card"><p class="stat" data-mine-right>0</p><p data-i18n="mine.firstTry">questions right on the first try</p></div>
     <div class="card"><p class="stat" data-mine-minutes>0</p><p data-i18n="mine.minutes">minutes of practice (about)</p></div>
   </div>
+  <p class="mine-retells" data-mine-retells hidden></p>
   <div class="empty" data-mine-empty hidden><p data-i18n="mine.empty">You have not finished a practice set on this device yet.</p><p><a href="/practice/" data-i18n="playlist.browse">Browse all practice</a></p></div>
   <div data-mine-list></div>
   <div class="btn-row no-print section" data-mine-actions hidden>
