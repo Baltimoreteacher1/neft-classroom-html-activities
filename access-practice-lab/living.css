@@ -1,0 +1,211 @@
+/* Phase II character-state foundation (src/ui/character-state.js). Any surface can load this with ensureStylesheet.
+   Poses are small transforms keyed to data-state. Calm motion (html[data-a11y-motion="reduce"]), the OS
+   reduced-motion setting and .lc-still hold one still pose; the visible state label and line carry the change. */
+.lc-character {
+  --lc-ink: #24323f;
+  --lc-navy: #17324d;
+  --lc-teal: #1fa6a2;
+  --lc-amber: #f2c15b;
+  --lc-paper: #f7f4ec;
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 14px;
+  align-items: start;
+  background: var(--lc-paper);
+  border: 2px solid var(--lc-navy);
+  border-radius: 18px;
+  padding: 14px;
+  color: var(--lc-ink);
+  margin: 0 0 16px;
+}
+.lc-figure {
+  width: 88px;
+  height: 88px;
+}
+.lc-portrait {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.lc-copy {
+  min-width: 0;
+}
+.lc-name {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.lc-name span {
+  display: block;
+  font-size: 15px;
+  color: #3f4f5d;
+}
+.lc-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--lc-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.lc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lc-teal);
+  flex: none;
+}
+.lc-line {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 1.5em;
+}
+.lc-disclosure {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #4a5967;
+}
+.lc-think {
+  opacity: 0;
+}
+.lc-head,
+.lc-prop,
+.lc-eyes,
+.lc-mouth,
+.lc-think,
+.lc-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+[data-state="listen"] .lc-head {
+  transform: rotate(-7deg) translateY(1px);
+}
+[data-state="listen"] .lc-dot {
+  background: var(--lc-teal);
+}
+[data-state="think"] .lc-think {
+  opacity: 1;
+}
+[data-state="think"] .lc-eyes {
+  transform: translate(2px, -2px);
+}
+[data-state="think"] .lc-dot {
+  background: var(--lc-amber);
+}
+[data-state="clarify"] .lc-head {
+  transform: rotate(8deg);
+}
+[data-state="clarify"] .lc-brow {
+  transform: translateY(-2px);
+}
+[data-state="clarify"] .lc-dot {
+  background: var(--lc-amber);
+}
+[data-state="demonstrate"] .lc-prop {
+  transform: translate(-6px, -10px) rotate(-12deg);
+}
+[data-state="demonstrate"] .lc-dot {
+  background: var(--lc-navy);
+}
+[data-state="revise"] .lc-prop {
+  transform: rotate(14deg);
+}
+[data-state="revise"] .lc-dot {
+  background: var(--lc-amber);
+}
+[data-state="react"] .lc-head {
+  transform: translateY(-3px);
+}
+[data-state="react"] .lc-mouth {
+  transform: scaleX(0.7);
+}
+[data-state="acknowledge"] .lc-head {
+  transform: translateY(2px);
+}
+[data-state="acknowledge"] .lc-mouth {
+  transform: scale(1.25, 1.4);
+}
+[data-state="acknowledge"] .lc-dot {
+  background: var(--lc-teal);
+  box-shadow: 0 0 0 4px rgba(31, 166, 162, 0.25);
+}
+[data-state="conclude"] .lc-body {
+  transform: translateY(-2px);
+}
+[data-state="conclude"] .lc-mouth {
+  transform: scale(1.2, 1.3);
+}
+[data-state="greet"] .lc-prop {
+  animation: lc-wave 1.2s ease 1;
+}
+@keyframes lc-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-14deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+}
+.lc-still *,
+.lc-still {
+  transition: none !important;
+  animation: none !important;
+}
+html[data-a11y-motion="reduce"] .lc-character * {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-character * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (max-width: 520px) {
+  .lc-character {
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+  .lc-figure {
+    width: 64px;
+    height: 64px;
+  }
+  .lc-line {
+    font-size: 16px;
+  }
+}
+@media print {
+  .lc-character {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .lc-character {
+    border: 2px solid CanvasText;
+  }
+  .lc-dot {
+    background: CanvasText;
+  }
+}
+.lc-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:6px 12px;border-radius:999px;background:#f7f4ec;border:1px solid #17324d;color:#24323f;font-size:15px;width:fit-content;max-width:100%}
+.lc-status .lc-dot{width:10px;height:10px;border-radius:50%;background:#1fa6a2}
+.lc-status[data-state="clarify"] .lc-dot,.lc-status[data-state="revise"] .lc-dot{background:#f2c15b}
+.lc-status-note{color:#4a5967;font-size:13px}
+/* Draft history: each checked revision stays visible so the improvement is visible. */
+.lc-drafts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.lc-drafts li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;background:#fff;border:1px solid #c9d3da;border-left:5px solid #f2c15b;border-radius:8px;padding:6px 10px;font-size:15px}
+.lc-drafts li.is-fixed{border-left-color:#1fa6a2;background:#e6f6f5}
+.lc-drafts em{font-style:normal;font-weight:700;color:#17324d;margin-left:auto}

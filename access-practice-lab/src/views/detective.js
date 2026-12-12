@@ -9,7 +9,8 @@ import { detectiveState, loadStudio, saveStudio } from "../lang/studio.js";
 import { chooserHeroHTML, highlightHTML, jumpNavHTML, setStudioI18n, stepperHTML } from "../studio-ui.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { crumbsHTML, setComponentsI18n } from "../components.js";
-import { ART, BASE, announce, html, icon, raw, wordCount } from "../util.js";
+import { characterStatusHTML } from "../ui/character-state.js";
+import { ART, BASE, announce, ensureStylesheet, html, icon, raw, wordCount } from "../util.js";
 
 const IGN = raw("data-nsr-ignore");
 let D = null;
@@ -192,6 +193,7 @@ function caseHTML(ctx, p, id) {
                       ${D.peek ? html`<p class="rule-text">${lesson.rule}</p>` : ""}`
                   : ""
               }
+              ${characterStatusHTML(I, "Inspector Ada", D.result ? (D.result.ok ? "acknowledge" : D.result.hint ? "demonstrate" : "revise") : "listen")}
               <p class="fine">${cur.prompt}</p>
               <label class="field paper"><span class="paper-head">${I.T("Your corrected sentence", "Tu oración corregida")}</span><textarea id="det-answer" rows="3" data-answer ${IGN}>
 ${D.answer ?? cur.broken}</textarea></label>
@@ -208,6 +210,7 @@ ${D.answer ?? cur.broken}</textarea></label>
                     </div>`
                   : ""
               }
+              ${D.drafts?.length > 1 ? html`<ol class="lc-drafts" aria-label="${I.S("Your drafts", "Tus borradores")}">${D.drafts.map((d, n) => html`<li class="${d.ok ? "is-fixed" : ""}"><b>${I.T(`Draft ${n + 1}`, `Borrador ${n + 1}`)}</b> <span>${d.text}</span> <em>${d.ok ? I.T("fixed", "corregida") : I.T("not yet", "todavía no")}</em></li>`)}</ol>` : ""}
             </section>`
           : ""
       }
@@ -266,7 +269,7 @@ export async function render(ctx) {
   I = i18nFor(ctx);
   setComponentsI18n(I);
   setStudioI18n(I);
-  const data = await loadPatterns();
+  const [data] = await Promise.all([loadPatterns(), ensureStylesheet("living.css")]);
   const id = ctx.route.id;
   const studio = loadStudio();
   const keep = D && D.id === id ? D : null;
@@ -327,6 +330,7 @@ export function onClick(e, ctx) {
     D.peek = false;
     D.misses = 0;
     D.itemHelped = false;
+    D.drafts = [];
     ctx.rerender();
   };
   if (t.closest("[data-next]")) {
@@ -382,6 +386,8 @@ export function onClick(e, ctx) {
       );
     const ok = !msg;
     D.result = { ok, msg: ok ? M("The pattern is fixed and your meaning is the same.", "El patrón está corregido y tu significado es el mismo.") : msg };
+    // Every checked draft stays on screen, so the student sees the sentence improve (not stored).
+    D.drafts = [...(D.drafts || []), { text: String(D.answer ?? item.broken).slice(0, 400), ok }].slice(-6);
     if (!ok) D.misses = (D.misses || 0) + 1;
     const clean = ok && !D.itemHelped && (D.misses || 0) === 0; // fixed on the first check, with no hint or rule
     if (ok) {

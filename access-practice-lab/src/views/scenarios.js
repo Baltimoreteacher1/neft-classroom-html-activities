@@ -25,7 +25,8 @@ import {
 } from "../platform/oss-engines.js";
 import { canRecord, isRecording } from "../recorder.js";
 import { canDictate, startDictation } from "../stt.js";
-import { announce, html, icon, raw } from "../util.js";
+import { characterStatusHTML, stateForReply } from "../ui/character-state.js";
+import { announce, ensureStylesheet, html, icon, raw } from "../util.js";
 import { LEARNER_LOOKS, characterSVG, placeThumbSVG, sceneSVG } from "./scenario-art.js";
 import { heroArt } from "./studio-art.js";
 import {
@@ -544,6 +545,9 @@ function playHTML(ctx, I, st, scene) {
   const looks = LEARNER_LOOKS[st.look] || LEARNER_LOOKS[0];
   const speaker = node.who === "npc2" && scene.npc2 ? scene.npc2 : scene.npc;
   const title = I.T(scene.title, scene.titleEs);
+  // The partner reacts to the last reply in words as well as in the picture (character-state foundation).
+  const lastPick = cur.path.length ? choiceOf(nodeOf(scene, cur.path.at(-1).n), cur.path.at(-1).c) : null;
+  const partnerState = node.end ? "conclude" : cur.ack === false && lastPick ? stateForReply(lastPick.q) : cur.path.length ? "listen" : "greet";
   const art = raw(
     sceneSVG(scene, {
       mood: node.mood || "neutral",
@@ -565,6 +569,7 @@ function playHTML(ctx, I, st, scene) {
         </p>
       </header>
       <div class="scn-stage">${art}</div>
+      ${characterStatusHTML(I, speaker.name, partnerState)}
     </article>`;
   if (node.end) return html`${head}${summaryHTML(ctx, I, st, scene, cur, node)}</article>`;
   const pending = cur.ack === false && cur.path.length;
@@ -677,6 +682,7 @@ function summaryHTML(ctx, I, st, scene, cur, end) {
 export async function render(ctx) {
   const I = i18nFor(ctx);
   setComponentsI18n(I);
+  await ensureStylesheet("living.css");
   const id = ctx.route.id || "";
   if (current !== id) ui = { es: false, say: {}, dict: null };
   current = id;

@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+// Phase II living-language foundations: character states, in-experience scaffold fading, and the Language Museum's
+// exhibit rules (radio relay, revision clarity, evidence pins, word machine). Pure modules; no browser.
+import assert from "node:assert/strict";
+import { MUSEUM_EXHIBITS, museumContent } from "../access-practice-lab/src/content/museum.js";
+import {
+  clarity,
+  evidenceSentences,
+  hopperOrder,
+  MAX_RELAY,
+  machineOutput,
+  RELAY_GRID,
+  RELAY_START,
+  relayArrived,
+  relayGap,
+  relayRocks,
+  relayTarget,
+  runRoute,
+  tierOf,
+  wordParts,
+} from "../access-practice-lab/src/museum/living.js";
+import {
+  CHARACTER_STATES,
+  characterMotionAllowed,
+  EVENT_STATES,
+  isCharacterState,
+  STATE_LABELS,
+  stateForEvent,
+} from "../access-practice-lab/src/ui/character-state.js";
+import {
+  FADE_AFTER,
+  FADE_AFTER_RESTORE,
+  freshSupport,
+  readSupport,
+  recordAttempt,
+  restoreSupport,
+} from "../access-practice-lab/src/ui/support-fade.js";
+
+let n = 0;
+const test = (name, fn) => {
+  fn();
+  n += 1;
+  console.log(`PASS ${name}`);
+};
+
+test("character: the nine authored states each have English and Spanish labels", () => {
+  assert.deepEqual(CHARACTER_STATES, [
+    "greet",
+    "listen",
+    "think",
+    "clarify",
+    "demonstrate",
+    "revise",
+    "react",
+    "acknowledge",
+    "conclude",
+  ]);
+  for (const s of CHARACTER_STATES) assert.ok(STATE_LABELS[s]?.[0] && STATE_LABELS[s]?.[1], s);
+});
+test("character: every event maps to a real state; unknown events keep listening", () => {
+  for (const s of Object.values(EVENT_STATES)) assert.ok(isCharacterState(s), s);
+  assert.equal(stateForEvent("correct"), "acknowledge");
+  assert.equal(stateForEvent("miss"), "revise");
+  assert.equal(stateForEvent("nonsense"), "listen");
+});
+test("character: calm motion or OS reduced motion stops character motion", () => {
+  const doc = (v) => ({ documentElement: { getAttribute: () => v } });
+  const win = (m) => ({ matchMedia: () => ({ matches: m }) });
+  assert.equal(characterMotionAllowed(doc("reduce"), win(false)), false);
+  assert.equal(characterMotionAllowed(doc(null), win(true)), false);
+  assert.equal(characterMotionAllowed(doc(null), win(false)), true);
+});
+
+const first = { correct: true, firstTry: true, helpUsed: false };
+test("fade: two help-free first tries step supports down one level, never below zero", () => {
+  let s = freshSupport();
+  for (let i = 0; i < FADE_AFTER - 1; i++) s = recordAttempt(s, first).support;
+  const r = recordAttempt(s, first);
+  assert.equal(r.change, "faded");
+  assert.equal(r.support.level, 1);
+  let z = r.support;
+  for (let i = 0; i < 10; i++) z = recordAttempt(z, first).support;
+  assert.equal(z.level, 0);
+});
+test("fade: opening help or needing a retry resets the streak without fading", () => {
+  let s = recordAttempt(freshSupport(), first).support;
+  s = recordAttempt(s, { correct: true, firstTry: true, helpUsed: true }).support;
+  assert.equal(s.streak, 0);
+  assert.equal(s.level, 2);
+});
+test("fade: two misses in a row bring one level of support back", () => {
+  const low = { level: 0, streak: 0, misses: 0, restored: false };
+  const a = recordAttempt(low, { correct: false });
+  assert.equal(a.change, null);
+  const b = recordAttempt(a.support, { correct: false });
+  assert.equal(b.change, "restored");
+  assert.equal(b.support.level, 1);
+});
+test("fade: restored supports need a longer streak before they fade again", () => {
+  let s = restoreSupport();
+  for (let i = 0; i < FADE_AFTER_RESTORE - 1; i++) {
+    const r = recordAttempt(s, first);
+    assert.equal(r.change, null);
+    s = r.support;
+  }
+  assert.equal(recordAttempt(s, first).change, "faded");
+});
+test("fade: malformed stored values read as full supports", () => {
+  assert.deepEqual(readSupport(null), freshSupport());
+  assert.deepEqual(
+    readSupport({ level: 7, streak: -1, misses: "x", restored: "yes" }),
+    freshSupport(),
+  );
+});
+
+const reachable = (tier, target) => {
+  const rocks = relayRocks(tier);
+  const seen = new Set([RELAY_START.join()]);
+  const queue = [[...RELAY_START, 0]];
+  while (queue.length) {
+    const [x, y, d] = queue.shift();
+    if (x === target[0] && y === target[1]) return d;
+    for (const [dx, dy] of [
+      [0, -1],
+      [0, 1],
+      [1, 0],
+      [-1, 0],
+    ]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (
+        nx < 0 ||
+        ny < 0 ||
+        nx >= RELAY_GRID.cols ||
+        ny >= RELAY_GRID.rows ||
+        rocks.some((r) => r[0] === nx && r[1] === ny) ||
+        seen.has(`${nx},${ny}`)
+      )
+        continue;
+      seen.add(`${nx},${ny}`);
+      queue.push([nx, ny, d + 1]);
+    }
+  }
+  return -1;
+};
+test("relay: every buoy is reachable within one message, never on a rock or the dock", () => {
+  for (const tier of ["early", "middle", "upper"])
+    for (let i = 0; i < 4; i++) {
+      const t = relayTarget(tier, i);
+      const d = reachable(tier, t);
+      assert.ok(d > 0 && d <= MAX_RELAY, `${tier} ${i} distance ${d}`);
+      assert.ok(!relayRocks(tier).some((r) => r[0] === t[0] && r[1] === t[1]));
+    }
+});
+test("relay: the boat does only what the message says and stops at edges and rocks", () => {
+  assert.deepEqual(runRoute(["east", "east"]).end, [2, 3]);
+  const edge = runRoute(["south"]);
+  assert.equal(edge.blocked, "edge");
+  assert.deepEqual(edge.end, RELAY_START);
+  const rock = runRoute(["east", "north", "north"], { rocks: [[1, 2]] });
+  assert.equal(rock.blocked, "rock");
+  assert.deepEqual(rock.end, [1, 3]);
+  assert.deepEqual(runRoute(["north"], { start: [2, 2] }).end, [2, 1]);
+});
+test("relay: the gap names what is still needed and arrival is exact", () => {
+  assert.deepEqual(relayGap([0, 3], [2, 1]), [
+    ["north", 2],
+    ["east", 2],
+  ]);
+  assert.deepEqual(relayGap([2, 1], [2, 1]), []);
+  assert.ok(relayArrived([2, 1], [2, 1]));
+  assert.ok(!relayArrived([2, 2], [2, 1]));
+});
+test("tiers follow museumContent's band mapping", () => {
+  assert.equal(tierOf("K"), "early");
+  assert.equal(tierOf("1"), "early");
+  assert.equal(tierOf("3-5"), "middle");
+  assert.equal(tierOf("6-8"), "upper");
+  for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
+    const t = tierOf(band);
+    const expect =
+      t === "early"
+        ? museumContent("K")
+        : t === "middle"
+          ? museumContent("3-5")
+          : museumContent("6-8");
+    assert.equal(museumContent(band), expect, band);
+  }
+});
+
+for (const band of ["K", "3-5", "6-8"]) {
+  const content = museumContent(band);
+  test(`content ${band}: every clue has at least one evidence sentence that comes from its notes`, () => {
+    for (const t of content.clue) {
+      const ev = evidenceSentences(t.text);
+      assert.ok(ev.length >= 1, t.id);
+      for (const s of ev) assert.ok(t.text.includes(s), `${t.id}: ${s}`);
+    }
+  });
+  test(`content ${band}: clarity counts in-place pieces and the answer order is fully clear`, () => {
+    for (const t of content.sentence) {
+      const c = clarity(t.order, t.order);
+      assert.equal(c.inPlace, c.total, t.id);
+      assert.ok(clarity([...t.order].reverse(), t.order).inPlace < c.total, t.id);
+    }
+  });
+  test(`content ${band}: the word machine starts shuffled and only the right order builds the word`, () => {
+    for (const t of content.words) {
+      const parts = wordParts(t);
+      const hop = hopperOrder(t);
+      assert.deepEqual(
+        [...hop].sort(),
+        parts.map((_, i) => i),
+        t.id,
+      );
+      if (parts.length > 1)
+        assert.notDeepEqual(
+          hop,
+          parts.map((_, i) => i),
+          `${t.id} hopper already in order`,
+        );
+      assert.equal(
+        machineOutput(
+          t,
+          parts.map((_, i) => i),
+        ).word,
+        t.word,
+      );
+      if (parts.length > 1) assert.equal(machineOutput(t, [...parts.keys()].reverse()).ok, false);
+    }
+  });
+}
+test("museum still has its four exhibits (keys and stamps depend on these ids)", () => {
+  assert.deepEqual(
+    MUSEUM_EXHIBITS.map((e) => e.id),
+    ["clue", "sentence", "listening", "words"],
+  );
+});
+console.log(`museum-living: ${n} checks passed`);
