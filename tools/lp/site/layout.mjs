@@ -189,8 +189,12 @@ function footer(noSignals) {
         ["/about/accessibility/", "Accessibility", "footer.accessibility"],
       ])}
     </div>
-${noSignals ? "" : html`    <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
-`}    <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
+${
+  noSignals
+    ? ""
+    : html`    <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
+`
+}    <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
     <p class="disclaimer" data-disclaimer><span data-i18n="disclaimer">${DISCLAIMER}</span></p>
   </div>
 </footer>`;
