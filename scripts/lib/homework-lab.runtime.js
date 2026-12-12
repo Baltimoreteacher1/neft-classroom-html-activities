@@ -245,7 +245,16 @@ function arrange() {
     go.innerHTML =
       '<button type="button" class="hw-lab-btn hw-lab-btn--start" data-lab="start">' +
       bi("Start the lesson", "Empezar la lección") +
-      "</button>";
+      "</button>" +
+      '<button type="button" class="hw-lab-btn hw-lab-btn--go" data-act="startFamilyPath">' +
+      bi("Quick practice", "Práctica rápida") +
+      "</button>" +
+      '<p class="hw-lab-done">' +
+      bi(
+        "Done when your child has tried the practice problems. Your job: listen, and ask “How do you know?” Don’t give the answer.",
+        "Listo cuando su hijo(a) haya intentado los problemas de práctica. Su papel: escuchar y preguntar «¿Cómo lo sabes?». No dé la respuesta.",
+      ) +
+      "</p>";
     copy.appendChild(go);
   }
 }

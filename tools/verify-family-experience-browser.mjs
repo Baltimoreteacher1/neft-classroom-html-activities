@@ -41,6 +41,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".wasm": "application/wasm",
 };
 const server = createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
@@ -125,6 +126,8 @@ async function sweepPhone(browser, lesson) {
   if (firstClass.includes("lang-mode-bilingual")) fail(where, "bilingual mode is still offered");
 
   // Tonight Mode changes only how many authored practice problems are in the short path.
+  // The Learning Lab keeps the time choice inside the Practice stage, so open it first.
+  await page.evaluate(() => window.switchHomeworkTab("check"));
   const timePicker = page.locator("[data-family-time-picker]");
   if (!(await timePicker.isVisible())) fail(where, "Tonight Mode time choices are not visible");
   const timeChoices = await page
@@ -244,7 +247,7 @@ async function sweepPhone(browser, lesson) {
   if (start.banner) fail(where, "goal banner is showing before any work");
   if (!start.mystery) fail(where, "no mystery challenge card");
   const startTop = await page.evaluate(
-    () => document.getElementById("hw_start_button").getBoundingClientRect().top + scrollY,
+    () => document.querySelector("[data-lab=start]").getBoundingClientRect().top + scrollY,
   );
   if (startTop > 1500)
     fail(where, `the Start button is ${Math.round(startTop)}px down; keep it within two screens`);
@@ -455,18 +458,39 @@ async function sweepStops(browser, lesson) {
       () => [...document.querySelectorAll("[data-tab-panel]")].filter((p) => !p.hidden).length,
     );
     if (shown !== 1) fail(where, `${shown} stages show at once on ${id}`);
-    // One forward button, in the stop navigation; it names the next step.
-    await page.locator("#hw_stop_next").click();
+    // The Learning Lab's Continue button walks the steps of a stage, then moves to the next stage.
+    for (
+      let i = 0;
+      i < 14 && (await page.evaluate(() => document.body.dataset.activeTab)) === id;
+      i++
+    )
+      await page
+        .locator(
+          ".homework-panel:not([hidden]) .hw-lab-nav [data-lab=next]:visible, [data-tab-panel]:not([hidden]) .hw-lab-nav [data-lab=next]:visible",
+        )
+        .first()
+        .click();
   }
   const stop = await page.evaluate(() => document.body.dataset.activeTab);
   if (stop !== "check") fail(where, `Next from Try Together landed on ${stop}, not check`);
   // Later stops have Back; it returns, and the progress reads Not started before any attempt.
-  if (await page.locator("#hw_stop_back").isHidden()) fail(where, `no Back button on ${stop}`);
+  await page
+    .locator("[data-tab-panel]:not([hidden]) .hw-lab-nav [data-lab=back]")
+    .first()
+    .waitFor({ state: "attached" });
   await page.evaluate(() => window.switchHomeworkTab("check"));
   const progress = await page.locator("#progress_text").textContent();
   if (progress.trim() !== "Not started")
     fail(where, `progress reads "${progress}" before any attempt`);
-  await page.locator("#hw_stop_back").click();
+  for (
+    let i = 0;
+    i < 14 && (await page.evaluate(() => document.body.dataset.activeTab)) === "check";
+    i++
+  )
+    await page
+      .locator("[data-tab-panel]:not([hidden]) .hw-lab-nav [data-lab=back]:visible")
+      .first()
+      .click();
   if ((await page.evaluate(() => document.body.dataset.activeTab)) === "check")
     fail(where, "Back did not leave the Practice stop");
   // The Learning-supports icon lives in the tracker row, not floating over the page.
@@ -483,7 +507,7 @@ async function sweepDesktop(browser, lesson) {
   const { page } = await openPage(context, lesson);
   // Laptops and Chromebooks: the route choice and Start are on the first screen (button bottom <= 700px).
   const startBottom = await page.evaluate(
-    () => document.getElementById("hw_start_button").getBoundingClientRect().bottom + scrollY,
+    () => document.querySelector("[data-lab=start]").getBoundingClientRect().bottom + scrollY,
   );
   if (startBottom > 700)
     fail(
@@ -500,6 +524,10 @@ async function sweepDesktop(browser, lesson) {
   // Case File: spans both columns of the stop and uses both sides of its own card.
   await page.evaluate(() => window.switchHomeworkTab("connect"));
   await page.waitForTimeout(100);
+  // The Learning Lab shows one step at a time; measure the Case File with every step shown.
+  await page.evaluate(() =>
+    document.querySelectorAll("[data-lab-off]").forEach((el) => el.removeAttribute("data-lab-off")),
+  );
   const cf = await page.evaluate(() => {
     const card = document.getElementById("hw_case");
     if (!card) return null;
@@ -544,6 +572,12 @@ async function sweepDesktop(browser, lesson) {
   const gfx = inCase ? caseGfx : exploreGfx;
   if (await gfx.count()) {
     await page.evaluate((id) => window.switchHomeworkTab(id), inCase ? "connect" : "explore");
+    // The Learning Lab shows one step of a stage at a time; show them all so the graphic can be reached.
+    await page.evaluate(() =>
+      document
+        .querySelectorAll("[data-lab-off]")
+        .forEach((el) => el.removeAttribute("data-lab-off")),
+    );
     await gfx.scrollIntoViewIfNeeded();
     await gfx.click();
     const opened = await page.locator(".hw-lightbox-dialog[open]").count();
