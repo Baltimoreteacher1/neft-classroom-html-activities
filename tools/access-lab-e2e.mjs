@@ -444,6 +444,11 @@ try {
   });
   await go(`/Speaking/A/${speaking}`);
   ok(await page.isVisible(".recorder"), "speaking item has a recorder");
+  // The self-check sits in a fold that opens on its own after a take; open it as a student would.
+  const selfCheck = page.locator("details.sp-after");
+  if (await selfCheck.count()) {
+    if (!(await selfCheck.evaluate((d) => d.open))) await selfCheck.locator("summary").click();
+  }
   await page.click("[data-practiced]");
   await page.waitForSelector("[data-practiced]:checked");
   await page.check('[data-selfcheck="topic"]');
