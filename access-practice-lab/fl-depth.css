@@ -42,3 +42,21 @@
 }
 .fl-garden3d-canvas:active { cursor: grabbing; }
 .fl-garden3d-canvas:focus-visible { outline: 3px solid #1fa6a2; outline-offset: 3px; }
+/* A tinted, softly lit backdrop so the white cards stand off the page instead of sitting flat on it. */
+.fl-mission-shell {
+  position: relative;
+  background:
+    radial-gradient(60rem 28rem at 8% -4%, rgb(31 166 162 / .13), transparent 60%),
+    radial-gradient(48rem 24rem at 100% 18%, rgb(242 193 91 / .16), transparent 62%),
+    linear-gradient(180deg, #f3f8f7 0%, #f7f4ec 100%);
+  border-radius: 1.5rem;
+  padding: clamp(.5rem, 2vw, 1.25rem);
+}
+/* The picture sits in a recessed window: inner shadow at the edges, a lit rim below. */
+.fl-stage-visual { position: relative; border-radius: 1rem; }
+.fl-stage-visual::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 10px 22px -12px rgb(23 50 77 / .45), inset 0 -8px 16px -12px rgb(255 255 255 / .8);
+}
+.fl-mission-header { border-top: 4px solid #1fa6a2; }
+.fl-feedback { border-top: 4px solid #f2c15b; }
