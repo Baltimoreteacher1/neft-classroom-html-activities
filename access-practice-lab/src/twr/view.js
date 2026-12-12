@@ -2,13 +2,13 @@
 // question at a time. This file owns routing into a set, the saved state (model.js) and the events; items.js draws
 // and grades the questions. Untimed: nothing here is a score against anyone, stars only record how it went for you.
 import { BAND_INFO } from "../bands.js";
-import { loadTwr, loadTwrGlossary } from "../content.js";
+import { loadTwr, loadTwrGlossary, loadTwrUnit } from "../content.js";
 import { award } from "../engagement.js";
 import { i18nFor } from "../i18n.js";
 import { frameHTML, familyTeacherHTML, hearBtn, hearPairHTML } from "../prep/ui.js";
 import { stop as stopSpeech } from "../speech.js";
 import { announce, BASE, html, icon, raw, toHtml } from "../util.js";
-import { checkItem, itemKey, placeLine, renderItem } from "./items.js";
+import { checkItem, itemKey, lessonTagHTML, placeLine, renderItem } from "./items.js";
 import {
   isDone,
   loadState,
@@ -38,7 +38,22 @@ import { legendHTML, modelHTML, partsHTML } from "./xray-ui.js";
 export const twrHref = (slug, id, band) =>
   lensHref(`${slug ? `/${slug}` : ""}${id ? `/${id}` : ""}`, band);
 
+/** A unit set id is `<unitId>--<strategy>` (tools/build-twr-unit-sets.mjs); lab set ids never hold "--". */
+export const unitOfSetId = (setId) => {
+  const m = /^(g(?:k|[1-8])-(?:ela|math|sci|ss)-u\d+)--([a-z-]+)$/.exec(setId || "");
+  return m ? { unit: m[1], slug: m[2] } : null;
+};
+
+/** One BCPSS unit's pack with only playable sets, or null when it cannot load. */
+export async function unitPackFor(unitId) {
+  const pack = await loadTwrUnit(unitId).catch(() => null);
+  if (!pack?.unit) return null;
+  return { ...pack, sets: (pack.sets || []).filter((s) => !setProblems(s).length) };
+}
+
 let cur = null; // { strat, set, sets, st, band, I, xray }
+/** The band of the set on screen (a unit set's own band), or null off a set page. */
+export const activeBand = () => cur?.band || null;
 
 export async function setsFor(slug, band) {
   const data = await loadTwr(band, slug);
@@ -58,18 +73,26 @@ const early = (band) => band === "K" || band === "1";
 export async function render(ctx, slug, setId, band) {
   const I = i18nFor(ctx);
   const strat = STRATEGIES[slug];
-  const sets = await setsFor(slug, band);
+  // A unit set plays inside its unit: its band, its six sets in order, and crumbs back to the unit page.
+  const inUnit = unitOfSetId(setId);
+  const pack = inUnit?.slug === slug ? await unitPackFor(inUnit.unit) : null;
+  if (pack) band = pack.unit.band;
+  const sets = pack ? pack.sets : await setsFor(slug, band);
   const set = sets.find((s) => s.id === setId);
   if (!set) return null;
   if (cur?.set.id !== set.id) cur = { strat, set, sets, band, st: loadState(set.id) };
   cur.sets = sets;
+  cur.unit = pack?.unit || null;
+  cur.band = band;
   cur.I = I;
   const { st } = cur;
   const step = Math.min(st.step || 0, TWR_STEPS.length - 1);
   const crumbs = [
     [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`],
     ["TWR", twrHref("", "", band)],
-    [I.S(strat.title[0], strat.title[1]), twrHref(slug, "", band)],
+    pack
+      ? [pack.unit.title, twrHref("unit", pack.unit.id, band)]
+      : [I.S(strat.title[0], strat.title[1]), twrHref(slug, "", band)],
     [I.S(set.title, set.titleEs), null],
   ];
   return {
@@ -83,7 +106,7 @@ export async function render(ctx, slug, setId, band) {
       body: body(I, set, st, step, band),
       canNext: ready(set, st, step),
       crumbs,
-      allHref: twrHref(slug, "", band),
+      allHref: pack ? twrHref("unit", pack.unit.id, band) : twrHref(slug, "", band),
       cls: "twr-skill",
       hideNext: step === 1,
       // Writing can come first, so a step only shows a check when its work is done (not just because it is behind).
@@ -216,7 +239,7 @@ const lanesOn = (slug, w, st) =>
 
 function writeHTML(I, set, st, band) {
   const w = set.write;
-  const head = html`${
+  const head = html`${lessonTagHTML(I, w.lesson)}${
       w.text
         ? html`<blockquote class="twr-text">
             <p lang="en">${w.text}</p>
@@ -364,7 +387,7 @@ function finishHTML(I, set, st, band, strat) {
       <p class="twr-finish-note">${I.T(note[0], note[1])}</p>
       ${st.answers?.write ? cardHTML(I, set, st, band, strat, stars) : ""}
       <p class="twr-finish-actions">
-        ${next ? html`<a class="btn btn-primary" href="${twrHref(strat.slug, next.id, band)}">${I.T("Next set:", "Siguiente conjunto:")} ${I.T(next.title, next.titleEs)} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${twrHref("", "", band)}">${I.T("Back to TWR", "Volver a TWR")} ${icon("arrow-right")}</a>`}
+        ${next ? html`<a class="btn btn-primary" href="${twrHref(next.slug || strat.slug, next.id, band)}">${I.T("Next set:", "Siguiente conjunto:")} ${I.T(next.title, next.titleEs)} ${icon("arrow-right")}</a>` : cur.unit ? html`<a class="btn btn-primary" href="${twrHref("unit", cur.unit.id, band)}">${I.T("Back to this unit's sets", "Volver a los conjuntos de esta unidad")} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${twrHref("", "", band)}">${I.T("Back to TWR", "Volver a TWR")} ${icon("arrow-right")}</a>`}
         <button type="button" class="btn" data-prep-act="restart">
           ${icon("replay")} ${I.T("Do this set again", "Hacer este conjunto otra vez")}
         </button>

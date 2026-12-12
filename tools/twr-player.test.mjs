@@ -3,7 +3,7 @@
 // a wrong answer never marks the unpicked right answer, a second miss reveals it, writing needs its checklist or
 // the model, and progress is saved.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { JSDOM } from "jsdom";
@@ -184,6 +184,62 @@ test("wrong answers never mark the right one; the second miss reveals it", async
   M.resetState(set.id);
 });
 
+/** Walks one set the way a learner does: learn, every question with its key, the writing, finish. */
+async function walkSet(band, slug, set, where) {
+  M.resetState(set.id);
+  await go(band, slug, set.id);
+  assert.equal(app.querySelectorAll(".prep-rail li").length, 4, `${where}: four steps`);
+  assert.match(stepTitle(), /Learn/, where);
+  assert.ok(app.querySelector(".twr-model [data-say]"), `${where}: model can be heard`);
+  await click('[data-prep-act="next"]');
+  assert.match(stepTitle(), /Practice/, where);
+  for (let n = 0; n < set.items.length; n++) {
+    assert.ok(app.querySelector(".twr-item"), `${where}: item ${n + 1} drawn`);
+    await answer(set.items[n], n);
+    await click('[data-prep-act="check-item"]');
+    assert.ok(
+      app.querySelector(".feedback.is-right"),
+      `${where}: item ${n + 1} accepts its own key`,
+    );
+    await click('[data-prep-act="item-next"]');
+  }
+  assert.match(stepTitle(), /Write/, where);
+  const w = set.write;
+  if (w.say) {
+    for (let i = 0; i < w.checks.length; i++)
+      await change(`input[data-prep-box="say"][value="${i}"]`);
+  } else if (app.querySelector("#twrLane-because")) {
+    // The because-but-so builder: the model's three sentences go in one lane each.
+    const lanes = W.lanesFromText(w.model);
+    for (const word of W.LANES) {
+      const lane = app.querySelector(`#twrLane-${word}`);
+      assert.ok(lane, `${where}: lane ${word}`);
+      assert.ok(lanes[word], `${where}: the model has a ${word} ending`);
+      lane.value = lanes[word];
+      view.onInput({ target: lane }, ctx);
+    }
+  } else {
+    const ta = app.querySelector("#twrWrite");
+    ta.value = w.model;
+    view.onInput({ target: ta }, ctx);
+    assert.ok(
+      [...app.querySelectorAll(".twr-checks li")].every((li) => li.classList.contains("is-met")),
+      `${where}: model meets the live checklist`,
+    );
+    assert.equal(
+      app.querySelector('.prep-steps-nav [data-prep-act="next"]').getAttribute("aria-disabled"),
+      "false",
+      where,
+    );
+  }
+  await click('[data-prep-act="next"]');
+  assert.match(stepTitle(), /Finish/, where);
+  assert.equal(app.querySelectorAll(".twr-star.is-on").length >= 1, true, `${where}: stars`);
+  assert.ok(app.querySelector(".prep-adults"), `${where}: family and teacher notes`);
+  assert.ok(M.isDone(set.id), `${where}: saved as done`);
+  M.resetState(set.id);
+}
+
 for (const band of TWR_BANDS) {
   test(`every ${band} set can be finished: learn, practice, write, finish`, async () => {
     ctx.prefs = { lang: "en" };
@@ -193,62 +249,7 @@ for (const band of TWR_BANDS) {
         const set = data.sets[s];
         const where = `${band}/${strat.slug}#${s + 1}`;
         assert.equal(set.id, setIdFor(band, strat.slug, s + 1), where);
-        M.resetState(set.id);
-        await go(band, strat.slug, set.id);
-        assert.equal(app.querySelectorAll(".prep-rail li").length, 4, `${where}: four steps`);
-        assert.match(stepTitle(), /Learn/, where);
-        assert.ok(app.querySelector(".twr-model [data-say]"), `${where}: model can be heard`);
-        await click('[data-prep-act="next"]');
-        assert.match(stepTitle(), /Practice/, where);
-        for (let n = 0; n < set.items.length; n++) {
-          assert.ok(app.querySelector(".twr-item"), `${where}: item ${n + 1} drawn`);
-          await answer(set.items[n], n);
-          await click('[data-prep-act="check-item"]');
-          assert.ok(
-            app.querySelector(".feedback.is-right"),
-            `${where}: item ${n + 1} accepts its own key`,
-          );
-          await click('[data-prep-act="item-next"]');
-        }
-        assert.match(stepTitle(), /Write/, where);
-        const w = set.write;
-        if (w.say) {
-          for (let i = 0; i < w.checks.length; i++)
-            await change(`input[data-prep-box="say"][value="${i}"]`);
-        } else if (app.querySelector("#twrLane-because")) {
-          // The because-but-so builder: the model's three sentences go in one lane each.
-          const lanes = W.lanesFromText(w.model);
-          for (const word of W.LANES) {
-            const lane = app.querySelector(`#twrLane-${word}`);
-            assert.ok(lane, `${where}: lane ${word}`);
-            assert.ok(lanes[word], `${where}: the model has a ${word} ending`);
-            lane.value = lanes[word];
-            view.onInput({ target: lane }, ctx);
-          }
-        } else {
-          const ta = app.querySelector("#twrWrite");
-          ta.value = w.model;
-          view.onInput({ target: ta }, ctx);
-          assert.ok(
-            [...app.querySelectorAll(".twr-checks li")].every((li) =>
-              li.classList.contains("is-met"),
-            ),
-            `${where}: model meets the live checklist`,
-          );
-          assert.equal(
-            app
-              .querySelector('.prep-steps-nav [data-prep-act="next"]')
-              .getAttribute("aria-disabled"),
-            "false",
-            where,
-          );
-        }
-        await click('[data-prep-act="next"]');
-        assert.match(stepTitle(), /Finish/, where);
-        assert.equal(app.querySelectorAll(".twr-star.is-on").length >= 1, true, `${where}: stars`);
-        assert.ok(app.querySelector(".prep-adults"), `${where}: family and teacher notes`);
-        assert.ok(M.isDone(set.id), `${where}: saved as done`);
-        M.resetState(set.id);
+        await walkSet(band, strat.slug, set, where);
       }
     }
   });
@@ -338,4 +339,103 @@ test("model rules: stars, order and pick checks, set problems", () => {
   assert.equal(M.ruleMet({ end: true }, "Does it end?"), true);
   assert.ok(M.setProblems({ id: "x" }).length > 0);
   assert.ok(STRATEGY_LIST.length === 12 && Object.keys(BAND_TOKEN).length === 5);
+});
+
+// ------------------------------------------------------------------------------- BCPSS unit sets (/twr/unit/<id>)
+const UNIT_DIR = new URL("access-practice-lab/content/twr/units/", ROOT);
+const unitPack = (id) => JSON.parse(readFileSync(new URL(`${id}.json`, UNIT_DIR), "utf8"));
+const unitIds = readdirSync(UNIT_DIR)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => f.replace(/\.json$/, ""))
+  .sort();
+
+// Two units per grade, rotating through the four subjects, are walked in the browser model here (every set of all
+// 162 units walks clean; that run takes about two minutes, so it is not repeated on every commit). Every unit set's
+// shape and answer keys are checked by tools/twr-unit-sets.test.mjs.
+const SUBJECTS = ["ela", "math", "sci", "ss"];
+const walkedUnits = ["k", "1", "2", "3", "4", "5", "6", "7", "8"].flatMap((g, i) =>
+  [SUBJECTS[i % 4], SUBJECTS[(i + 2) % 4]]
+    .map((subj) => unitIds.find((u) => u.startsWith(`g${g}-${subj}-`)))
+    .filter(Boolean),
+);
+
+test("BCPSS unit sets can be finished, and each question names its lesson", async () => {
+  ctx.prefs = { lang: "en" };
+  assert.equal(unitIds.length, 162);
+  assert.equal(walkedUnits.length, 18);
+  for (const id of walkedUnits) {
+    const pack = unitPack(id);
+    for (const set of pack.sets) {
+      // Opened from any band: a unit set always plays in its own band. The unit page between sets clears the player.
+      M.resetState(set.id);
+      await go("3-5", "unit", id);
+      await go("3-5", set.slug, set.id);
+      assert.ok(
+        app.querySelector(".prep-crumbs, nav")?.textContent.includes(pack.unit.title),
+        `${set.id}: crumbs lead back to the unit`,
+      );
+      await click('[data-prep-act="next"]');
+      const tag = app.querySelector(".twr-from-t")?.textContent.trim();
+      if (set.items[0].lesson) assert.equal(tag, set.items[0].lesson, `${set.id}: lesson tag`);
+      M.resetState(set.id);
+      await go("3-5", "unit", id);
+      await walkSet(pack.unit.band, set.slug, set, set.id);
+    }
+  }
+});
+
+test("a unit page lists its six sets in order and its lessons with the sets that practise them", async () => {
+  const pack = unitPack("g4-math-u1");
+  await go("3-5", "unit", "g4-math-u1");
+  assert.equal(app.querySelector("h1").textContent.trim(), pack.unit.title);
+  const links = [...app.querySelectorAll(".twr-unit-sets .prep-set a")].map((a) =>
+    a.getAttribute("href"),
+  );
+  assert.deepEqual(
+    links.map((h) => h.split("?")[0].split("/").slice(-2).join("/")),
+    pack.sets.map((s) => `${s.slug}/${s.id}`),
+  );
+  assert.ok(
+    links.every((h) => h.includes("grades=4-5")),
+    "links carry the unit's grade band",
+  );
+  const lessons = [...app.querySelectorAll(".twr-unit-lesson-list > li")];
+  assert.equal(lessons.length, pack.lessons.length);
+  lessons.forEach((li, i) => {
+    assert.equal(li.querySelector("strong").textContent.trim(), pack.lessons[i].title);
+    assert.equal(li.querySelectorAll(".twr-unit-chip").length, pack.lessons[i].sets.length);
+  });
+  assert.ok(!app.querySelector(".twr-teacher"), "students see no teacher bar");
+  history.replaceState(
+    null,
+    "",
+    "/access-practice-lab/twr/unit/g4-math-u1?grades=4-5&from=teacher",
+  );
+  await go("3-5", "unit", "g4-math-u1");
+  const copy =
+    app.querySelector(".twr-teacher [data-twr-copy]")?.getAttribute("data-twr-copy") || "";
+  assert.match(
+    copy,
+    /\/twr\/unit\/g4-math-u1\?grades=4-5$/,
+    "student link opens the unit page without the bar",
+  );
+  history.replaceState(null, "", "/access-practice-lab/twr");
+  await go("3-5", "unit", "g9-math-u1");
+  assert.ok(app.querySelector(".twr-hero"), "an unknown unit falls back to the hub");
+});
+
+test("finishing a unit set leads to the unit's next set, and the last one back to the unit", async () => {
+  const pack = unitPack("gk-sci-u1");
+  for (const [i, set] of pack.sets.entries()) {
+    await walkSet(pack.unit.band, set.slug, set, set.id);
+    // walkSet resets progress; finish again to read the finish screen.
+    await go(pack.unit.band, set.slug, set.id);
+    M.saveState(set.id, { ...M.loadState(set.id), step: 3, done: true, answers: {} });
+    await go(pack.unit.band, set.slug, set.id);
+    const next = app.querySelector(".twr-finish-actions a.btn-primary").getAttribute("href");
+    if (i < pack.sets.length - 1)
+      assert.ok(next.includes(`/${pack.sets[i + 1].slug}/${pack.sets[i + 1].id}?`), next);
+    else assert.ok(next.includes("/twr/unit/gk-sci-u1?"), next);
+    M.resetState(set.id);
+  }
 });

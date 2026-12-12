@@ -3,86 +3,64 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { pickUnitSets, twrContentBand, twrSetUrl } from "../access-teacher/classroom/twr-match.js";
+import {
+  twrPickerBand,
+  twrSetUrl,
+  twrUnitUrl,
+  unitTwr,
+} from "../access-teacher/classroom/twr-match.js";
 import { domainArt, domainKey, subjectArt } from "../shared/activity-art.js";
 import { applyPictures } from "../shared/bcpss/term-pictures-fill.js";
 import { buildIndex, OUT } from "./build-twr-unit-index.mjs";
 
 const index = JSON.parse(readFileSync(OUT, "utf8"));
 
-test("twr-sets.json is fresh: rerun node tools/build-twr-unit-index.mjs after editing TWR content", async () => {
+test("twr-sets.json is fresh: rerun node tools/build-twr-unit-index.mjs after the unit sets change", async () => {
   assert.deepEqual(index, JSON.parse(JSON.stringify(await buildIndex())));
 });
 
-test("every indexed set has a stage, a strategy file and a unique id", () => {
-  const seen = new Set();
-  for (const [band, sets] of Object.entries(index.bands)) {
-    assert.ok(sets.length > 0, band);
-    for (const s of sets) {
-      assert.ok(["sentences", "join", "paragraphs"].includes(s.stage), s.id);
-      assert.ok(!seen.has(s.id), `duplicate ${s.id}`);
-      seen.add(s.id);
-      const file = JSON.parse(
-        readFileSync(`access-practice-lab/content/twr/${band}/${s.slug}.json`, "utf8"),
+test("every BCPSS unit's TWR path is its own six sets, each in its unit pack", async () => {
+  const seed = await import("../data/bcpss-curriculum-seed.mjs");
+  assert.equal(Object.keys(index.units).length, seed.BCPSS_UNITS.length);
+  for (const unit of seed.BCPSS_UNITS) {
+    const twr = unitTwr(index, unit.id, unit.grade);
+    assert.ok(twr, unit.id);
+    assert.equal(twr.sets.length, 6, unit.id);
+    assert.deepEqual(
+      twr.sets.map((s) => s.stage),
+      ["sentences", "sentences", "sentences", "sentences", "sentences", "paragraphs"],
+      unit.id,
+    );
+    const pack = JSON.parse(
+      readFileSync(`access-practice-lab/content/twr/units/${unit.id}.json`, "utf8"),
+    );
+    for (const s of twr.sets) {
+      assert.ok(s.id.startsWith(`${unit.id}--`), s.id);
+      assert.ok(
+        pack.sets.some((x) => x.id === s.id),
+        `${s.id} missing from its pack`,
       );
       assert.ok(
-        file.sets.some((x) => x.id === s.id),
-        `${s.id} missing from ${band}/${s.slug}.json`,
+        s.url.includes(`/${s.slug}/${s.id}?grades=${twrPickerBand(unit.grade)}&from=teacher`),
       );
     }
+    assert.equal(twr.page, twrUnitUrl(unit.id, unit.grade));
   }
 });
 
-const unit = (grade, subject, title, vocab = []) => ({
-  unit: { id: "u", grade, subject, unit_title: title, unit_number: 1 },
-  studio: { vocab: vocab.map((term) => ({ term })) },
+test("a unit without sets gets no TWR path rather than another topic's sets", () => {
+  assert.equal(unitTwr(index, "g9-math-u1", "9"), null);
+  assert.equal(unitTwr(null, "g4-math-u1", "4"), null);
 });
 
-test("a unit gets one set per stage, in learning order, in its own subject, deep-linked by the lab router", () => {
-  for (const [grade, subject] of [
-    ["4", "Science"],
-    ["6", "Social Studies"],
-    ["2", "Math"],
-    ["7", "ELA"],
-  ]) {
-    const picks = pickUnitSets(
-      index,
-      unit(grade, subject, "Energy and motion", ["energy", "collision"]),
-      { grade, subject },
-    );
-    assert.deepEqual(
-      picks.map((p) => p.stage),
-      ["sentences", "join", "paragraphs"],
-      `${grade} ${subject}`,
-    );
-    const area = subject === "ELA" ? "Literature" : subject;
-    const bandSets = index.bands[twrContentBand(grade)];
-    for (const p of picks) {
-      if (bandSets.some((x) => x.stage === p.stage && x.area === area))
-        assert.equal(p.area, area, p.id);
-      assert.match(p.url, /^\/access-practice-lab\/twr\/[a-z-]+\/[a-z0-9-]+\?grades=/);
-      assert.ok(p.url.includes(`/${p.slug}/${p.id}?`));
-    }
-  }
-});
-
-test("grade bands match the lab: grade 3 reads 2-3 content, grades 4-5 read 3-5 via the 4-5 picker", () => {
-  assert.equal(twrContentBand("3"), "2-3");
-  assert.equal(twrContentBand("5"), "3-5");
-  assert.equal(twrContentBand("K"), "K");
-  assert.match(
-    twrSetUrl({ slug: "expand", id: "g35-expand-1" }, "5", "Math"),
-    /grades=4-5&subject=Math&from=teacher$/,
+test("grade bands match the lab picker: grade 3 opens 2-3, grades 4-5 open 4-5", () => {
+  assert.equal(twrPickerBand("3"), "2-3");
+  assert.equal(twrPickerBand("5"), "4-5");
+  assert.equal(twrPickerBand("K"), "K");
+  assert.equal(
+    twrSetUrl({ slug: "expand", id: "g5-math-u1--expand" }, "5"),
+    "/access-practice-lab/twr/expand/g5-math-u1--expand?grades=4-5&from=teacher",
   );
-});
-
-test("'about this unit' is claimed only when a set shares at least two topic words", () => {
-  const picks = pickUnitSets(index, unit("K", "Science", "Zzzz qqqq"), {
-    grade: "K",
-    subject: "Science",
-  });
-  assert.ok(picks.length > 0);
-  assert.ok(picks.every((p) => p.matched === false));
 });
 
 test("picture fill keeps authored icons and fills the rest from the map", () => {

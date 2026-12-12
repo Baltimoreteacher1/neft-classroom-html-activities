@@ -203,6 +203,15 @@ function resultFor(I, it, res) {
 }
 
 /** One question: the instruction, the text it is about, the controls, the check button and the verdict. */
+/** "From lesson: …" on a unit set's question or writing task: the curriculum lesson the sentence comes from. */
+export const lessonTagHTML = (I, lesson) =>
+  lesson
+    ? html`<p class="twr-from">
+        <span class="twr-from-k">${I.T("From lesson", "De la lección")}</span>
+        <span class="twr-from-t" lang="en">${lesson}</span>
+      </p>`
+    : "";
+
 export function renderItem(I, set, n, st, early, slug = "") {
   const it = set.items[n];
   const k = itemKey(n);
@@ -232,6 +241,7 @@ export function renderItem(I, set, n, st, early, slug = "") {
   else control = orderHTML(I, it, k, st, `${set.id}:${n}`, res);
   const built = done ? finishedSentence(it) : null;
   return html`<div class="twr-item" data-twr-kind="${it.kind}">
+    ${lessonTagHTML(I, it.lesson)}
     ${
       isOpenStem(it)
         ? stemHTML(I, it, k, st, res)

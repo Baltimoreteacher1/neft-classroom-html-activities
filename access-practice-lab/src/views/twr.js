@@ -5,7 +5,8 @@ import {
   onDeskChange,
   onDeskClick,
 } from "../writing-desk/view.js";
-// TWR: /twr (the hub), /twr/<strategy> (its three sets) and /twr/<strategy>/<set> (the player, src/twr/view.js).
+// TWR: /twr (the hub), /twr/<strategy> (its three sets), /twr/<strategy>/<set> (the player, src/twr/view.js) and
+// /twr/unit/<unitId> (one BCPSS unit's six sets, built from its lessons: src/twr/unit-page.js).
 // The hub reads no content: set ids are derived (registry setIdFor), so it opens instantly and shows real progress.
 // One obvious next step on every screen: the hub leads with "Start here", the strategy page with "Start".
 import { BAND_INFO } from "../bands.js";
@@ -293,7 +294,25 @@ export async function render(ctx) {
   }
   const slug = ctx.route?.id;
   const title = I.S("TWR · The Language Page", "TWR · The Language Page");
-  if (isStrategy(slug) && STRATEGIES[slug].bands.includes(band)) {
+  if (slug === "unit" && ctx.route.setId) {
+    player ||= await import("../twr/view.js");
+    player.unmount();
+    const pack = await player.unitPackFor(ctx.route.setId);
+    if (pack) {
+      const { unitPageHTML } = await import("../twr/unit-page.js");
+      return {
+        title: `${pack.unit.title} · TWR`,
+        html: html`${crumbsHTML([
+            [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[pack.unit.band].picker}`],
+            ["TWR", href("", "", pack.unit.band)],
+            [pack.unit.title, null],
+          ])}${unitPageHTML(I, pack, hubLens())}`,
+      };
+    }
+  }
+  // A unit set (`<unitId>--<strategy>`) carries its own grade band, so it opens whatever band the link names.
+  const unitSet = isStrategy(slug) && /--/.test(ctx.route?.setId || "");
+  if (isStrategy(slug) && (unitSet || STRATEGIES[slug].bands.includes(band))) {
     player ||= await import("../twr/view.js");
     if (ctx.route.setId) {
       const out = await player.render(ctx, slug, ctx.route.setId, band);
@@ -321,7 +340,10 @@ export async function render(ctx) {
 export function mount(root, ctx) {
   // A set page: make every meaningful word tappable (picture + simple meaning), src/twr/view.js attachWords().
   if (player && root?.querySelector?.(".twr-skill .prep-step"))
-    player.attachWords(root, TWR_BANDS.includes(ctx?.band) ? ctx.band : "3-5");
+    player.attachWords(
+      root,
+      player.activeBand() || (TWR_BANDS.includes(ctx?.band) ? ctx.band : "3-5"),
+    );
   if (root?.querySelector?.("[data-progress-rive]"))
     import("../progress-rive.js").then((m) => m.startProgressRive(root));
 }

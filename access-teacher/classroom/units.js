@@ -7,7 +7,7 @@ export const SUBJECTS = Object.freeze(["ELA", "Math", "Science", "Social Studies
 
 import { buildLessonPlans, LEVEL_IDS, numberedActivities } from "./unit-kit.js";
 import { kitPanelHTML, printHTML, TABS } from "./unit-kit-view.js";
-import { loadTwrIndex, pickUnitSets } from "./twr-match.js";
+import { loadTwrIndex, unitTwr } from "./twr-match.js";
 import { fillVocabPictures } from "../../shared/bcpss/term-pictures-fill.js";
 
 const STORAGE_KEY = "accessTeacher:v1:unitFinder";
@@ -240,8 +240,8 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       const res = await fetcher(`/api/bcpss/units/${encodeURIComponent(unitId)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      // Word cards show a picture for every key word that has one in the shared picture map; the TWR path picks
-      // one set per stage for the unit. Both are best-effort: a slow fetch never blocks the kit.
+      // Word cards show a picture for every key word that has one in the shared picture map; the TWR path is the
+      // unit's own sets, built from its lessons. Both are best-effort: a slow fetch never blocks the kit.
       const [, twrIndex] = await Promise.all([
         data?.studio?.vocab ? fillVocabPictures(data.studio.vocab) : 0,
         loadTwrIndex(fetcher),
@@ -250,9 +250,12 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       state.detail = data;
       const unitGrade = String(data?.unit?.grade ?? state.grade);
       const unitSubject = data?.unit?.subject || state.subject;
+      const own = twrIndex ? unitTwr(twrIndex, unitId, unitGrade) : null;
       state.twr = {
-        hub: twrUrl(unitGrade, unitSubject),
-        sets: twrIndex ? pickUnitSets(twrIndex, data, { grade: unitGrade, subject: unitSubject }) : [],
+        gradeHub: twrUrl(unitGrade, unitSubject),
+        unitPage: own?.page || "",
+        writing: own?.writing || "",
+        sets: own?.sets || [],
       };
       state.plans = data?.studio?.activities?.length ? buildLessonPlans(data.studio) : null;
       state.openLessons = new Set([0]);

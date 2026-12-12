@@ -667,9 +667,10 @@
   color: #f3f7fb;
 }
 .twr-teacher .btn-primary {
-  background: #1fa6a2;
-  border-color: #1fa6a2;
-  color: #fff;
+  /* Amber with navy text: white on teal measured 2.98:1, below the 4.5:1 WCAG AA minimum. */
+  background: #f2c15b;
+  border-color: #f2c15b;
+  color: #17324d;
 }
 .twr-teacher-status {
   grid-column: 1 / -1;
@@ -1468,4 +1469,102 @@
   body.twr-printing .prep-step > :not(.twr-finish),
   body.twr-printing .twr-finish > *:not(.twr-sentence-card) { display: none !important; }
   body.twr-printing .twr-sentence-card { max-width: none; border-color: #000; border-top-color: #000; box-shadow: none; }
+}
+
+/* ---------------------------------------------------------------- BCPSS unit sets (/twr/unit/<unitId>) */
+/* The unit page reuses the strategy page's flex column: heading, teacher bar, the six sets, then practice by lesson. */
+.twr-unit > .twr-teacher { order: 2; }
+.twr-unit > .twr-sets-h { order: 3; }
+.twr-unit > .twr-sets { order: 4; }
+.twr-unit > .twr-unit-lessons { order: 5; }
+.twr-unit > .dl-page { order: 6; }
+/* "From lesson": the curriculum lesson a unit set's question or writing task comes from. */
+.twr-from {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  margin: 0 0 var(--s-3);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.twr-from-k {
+  color: var(--writing-ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+}
+.twr-from-t {
+  color: var(--ink);
+  font-weight: 600;
+}
+.twr-unit-set-lessons {
+  display: block;
+  margin-top: var(--s-1);
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.twr-unit-set-lessons > span:first-child {
+  color: var(--writing-ink);
+  font-weight: 700;
+}
+.twr-unit-lessons {
+  margin-top: var(--s-5);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.twr-unit-lessons h2 {
+  margin: 0 0 var(--s-1);
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+.twr-unit-lesson-list {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding-left: var(--s-5);
+}
+.twr-unit-lesson-list > li > strong {
+  display: block;
+  color: var(--ink);
+}
+.twr-unit-lesson-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.twr-unit-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--writing-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.twr-unit-chip:hover {
+  border-color: var(--teal);
+}
+.twr-unit-chip:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+@media print {
+  .twr-unit-chip {
+    min-height: 0;
+    border: 0;
+    padding: 0;
+  }
 }
