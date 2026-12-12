@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "bba4cc73c882";
+const BUILD_HASH = "586c0fee5def";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=02372",
   "/access-practice-lab/acc.css?v=fddb7",
   "/access-practice-lab/studios.css?v=92b3c",
-  "/access-practice-lab/src/main.js?v=de96d",
+  "/access-practice-lab/src/main.js?v=68daf",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=bbeba",
   "/access-practice-lab/src/util.js?v=04077",
@@ -49,7 +49,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/voice-mic-stage.js?v=746fe",
   "/access-practice-lab/src/voice-mic-level.js?v=d9cbf",
   "/access-practice-lab/src/early/gate.js?v=0ab0a",
-  "/access-practice-lab/src/wayfinding.js?v=358a4",
+  "/access-practice-lab/src/wayfinding.js?v=cfafc",
   "/access-practice-lab/src/grade-bands.js?v=f6809",
   "/access-practice-lab/src/sitemap.js?v=11368",
   "/access-practice-lab/src/studio-app.js?v=d58ef",
@@ -1268,8 +1268,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
   "/access-practice-lab/src/museum/living.js?v=d07fa",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=99120",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=8921f",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=9faa5",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=e1f62",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",

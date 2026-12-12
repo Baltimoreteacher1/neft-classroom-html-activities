@@ -28,6 +28,14 @@ test("the family hub keeps a grade choice when the header grade changes", () => 
     `${BASE}/family-start?pick=6-8&grades=6-8`,
   );
   assert.equal(
+    gradeSwitchTarget({ view: "family-start" }, "3-5", {
+      currentPathname: `${BASE}/family-start`,
+      currentSearch: "?pick=6-8&tour=1",
+      currentHash: "#start",
+    }),
+    `${BASE}/family-start?pick=4-5&tour=1&grades=3-5#start`,
+  );
+  assert.equal(
     gradeSwitchTarget({ view: "family-start" }, "3-5"),
     `${BASE}/family-start?pick=4-5&grades=3-5`,
   );
@@ -49,9 +57,35 @@ test("an explore hub keeps its section", () => {
     `${BASE}/explore/practice?grades=3-5`,
   );
 });
-test("a band-specific activity goes to its section hub, never to another band's activity", () => {
-  const to = gradeSwitchTarget({ view: "activity", domain: "Listening", id: "l-1" }, "3-5");
-  assert.match(to, /^\/access-practice-lab\/(explore\/[a-z]+\?grades=3-5|\?grades=3-5)$/);
+test("a band-specific activity stays on the activity URL and changes its grade context", () => {
+  const to = gradeSwitchTarget(
+    { view: "activity", domain: "Speaking", level: "B", id: "speak-explain-process" },
+    "3-5",
+    {
+      currentPathname: `${BASE}/Speaking/B/speak-explain-process`,
+      currentSearch: "?grades=6-8&intro=famSpeaking",
+      currentHash: "#activity-source",
+    },
+  );
+  assert.equal(
+    to,
+    `${BASE}/Speaking/B/speak-explain-process?grades=3-5&intro=famSpeaking#activity-source`,
+  );
+});
+test("WIDA detail pages stay on their cluster and domain", () => {
+  assert.equal(
+    gradeSwitchTarget({ view: "wida-test", cluster: "6-8", domain: "Speaking" }, "3-5", {
+      currentPathname: `${BASE}/wida-test/6-8/Speaking`,
+      currentSearch: "?grades=6-8&mode=practice",
+    }),
+    `${BASE}/wida-test/6-8/Speaking?grades=3-5&mode=practice`,
+  );
+});
+test("an activity page without a query keeps the current path and adds the selected grade", () => {
+  const to = gradeSwitchTarget({ view: "activity", domain: "Listening", id: "l-1" }, "3-5", {
+    currentPathname: `${BASE}/Listening/A/l-1`,
+  });
+  assert.equal(to, `${BASE}/Listening/A/l-1?grades=3-5`);
 });
 test("a page an early band cannot open falls back to a hub it can open, or home", () => {
   assert.match(
@@ -61,6 +95,18 @@ test("a page an early band cannot open falls back to a hub it can open, or home"
   assert.equal(
     gradeSwitchTarget({ view: "start", id: "" }, "K", { canOpen: () => false }),
     `${BASE}/?grades=K`,
+  );
+  assert.match(
+    gradeSwitchTarget(
+      { view: "activity", domain: "Speaking", level: "B", id: "speak-explain-process" },
+      "K",
+      {
+        canOpen: (r) => r.view === "explore",
+        currentPathname: `${BASE}/Speaking/B/speak-explain-process`,
+        currentSearch: "?grades=6-8",
+      },
+    ),
+    /^\/access-practice-lab\/(explore\/[a-z]+\?grades=K|\?grades=K)$/,
   );
 });
 test("the select lists every band and marks the current one", () => {

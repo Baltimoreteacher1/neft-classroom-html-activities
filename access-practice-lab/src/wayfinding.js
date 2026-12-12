@@ -30,13 +30,28 @@ const GRADE_NEUTRAL_VIEWS = new Set([
 ]);
 
 /**
- * Where the header grade switch sends the learner. A page that is not tied to one band's content stays put (with the
- * new band in the URL); a band-specific page (an activity, a test, a world, a mission) goes to its section's hub for
- * the new band, so the switch never shows another band's activity or a dead end. Pure: no DOM, no storage.
+ * Where the header grade switch sends the learner. With a current path, the switch preserves the page and its URL
+ * state while updating the grade lens. The route-only fallback remains for callers that do not have location state.
+ * Pure: no DOM, no storage.
  */
-export function gradeSwitchTarget(route = {}, band, { canOpen = () => true, currentSearch = "" } = {}) {
+export function gradeSwitchTarget(
+  route = {},
+  band,
+  { canOpen = () => true, currentPathname = "", currentSearch = "", currentHash = "" } = {},
+) {
   const view = route.view || "home";
   const hub = (sectionId) => `${BASE}/explore/${sectionId}?grades=${band}`;
+  // Keep deep links, activity IDs, selected tabs, filters, and anchors intact; each view renders from ctx.band.
+  // A page the new band cannot open (an early band on a grades 3-8 activity) falls through to a hub it can open.
+  if (currentPathname && canOpen({ ...route, grades: band })) {
+    const params = new URLSearchParams(currentSearch);
+    params.set("grades", band);
+    if (view === "family-start") {
+      const pick = GRADE_PICKS.find((p) => p.content.includes(band))?.id;
+      if (pick) params.set("pick", pick);
+    }
+    return `${currentPathname}?${params}${currentHash}`;
+  }
   if (view === "home" || view === "early") return `${BASE}/?grades=${band}`;
   if (view === "family-start") {
     const pick = GRADE_PICKS.find((p) => p.content.includes(band))?.id;

@@ -1016,7 +1016,12 @@ document.addEventListener("change", (e) => {
     const from = parseRoute();
     if (!next || (next === app.band && !(from.view === "home" && !from.grades))) return;
     ctx.setBand(next);
-    const to = gradeSwitchTarget(from, app.band, { canOpen: (r) => !isEarlyBand(app.band) || earlyCanOpen(r), currentSearch: location.search });
+    const to = gradeSwitchTarget(from, app.band, {
+      canOpen: (r) => !isEarlyBand(app.band) || earlyCanOpen(r),
+      currentPathname: location.pathname,
+      currentSearch: location.search,
+      currentHash: location.hash,
+    });
     // Same page, other grade: change it in place (no new history entry, no jump). Another page is a real move.
     const samePage = new URL(to, location.origin).pathname === location.pathname;
     navigate(to, samePage ? { replace: true, inPlace: true } : {});
