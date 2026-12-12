@@ -775,28 +775,80 @@ a.adv-node-card:focus-visible {
     transform: none;
   }
 }
-/* Museum field desk: disclosures expose the authored clues without implying correctness. */
-.museum-inspection { margin-block: 1.25rem; overflow: hidden; border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--hint-soft); color: var(--teal); }
-.museum-gallery-art { background: var(--hint-soft); }
-.museum-gallery-art > svg { display: block; width: 100%; height: auto; max-height: 22rem; }
-.museum-inspection-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-control); }
-.museum-inspection-head strong { display: inline-flex; align-items: center; gap: .5rem; }
-.museum-inspection-head span { font-size: 1rem; }
-.museum-evidence-markers { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0 1.25rem 1.25rem; margin: 0; }
-.museum-evidence-markers li { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .65rem; border: 1px solid var(--border-control); border-radius: var(--radius-sm); font-size: .9375rem; background: var(--surface-2); }
-.museum-evidence-markers li.is-collected { background: var(--right-soft); border-color: var(--teal); font-weight: 700; }
-.museum-evidence-markers svg { width: 1.2rem; height: 1.2rem; }
-@media (max-width:600px) { .museum-gallery-art > svg { min-height: 10rem; object-fit: cover; } }
-
-.museum-gallery-art img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-
-.museum-gallery-art { position: relative; }
-.museum-case-hotspot { position: absolute; left: 48%; top: 65%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: .4rem; padding: .7rem 1rem; min-height: 48px; border: 2px solid var(--accent); border-radius: var(--radius-sm); background: var(--brand); color: var(--hint-soft); text-decoration: none; box-shadow: var(--shadow-card); font-weight: 700; }
-.museum-case-hotspot:hover { background: var(--teal); color: var(--hint-soft); }
-.museum-case-hotspot:focus-visible { outline: 3px solid var(--surface); outline-offset: 4px; }
-#museum-evidence { scroll-margin-top: 12rem; }
-@media(max-width: 500px) { .museum-case-hotspot { font-size: .875rem; padding: .55rem .75rem; gap: .3rem; white-space: nowrap; } }
-.museum-case-hotspot svg { width: 1.2rem; height: 1.2rem; min-height: 0; max-height: none; flex: none; }
+/* Explorable clue scenes (src/adventures/explore.js): the world as a place, clues as objects to inspect. */
+.adv-x { margin-block: 1.25rem; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-control); background: var(--surface-2); }
+.adv-x-place { position: relative; aspect-ratio: 800 / 380; background: #17324d; overflow: hidden; }
+.adv-x-env, .adv-x-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.adv-x-photo { filter: saturate(.95) brightness(.92); }
+.adv-x.is-solved .adv-x-photo, .adv-x.is-solved .adv-x-env { filter: brightness(1.06) saturate(1.1); transition: filter .8s ease; }
+.adv-x-threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.adv-x-thread { fill: none; stroke: #f2765a; stroke-width: 3; stroke-dasharray: 8 6; opacity: .9; animation: adv-x-thread 1.2s ease-out both; }
+@keyframes adv-x-thread { from { stroke-dashoffset: 120; opacity: 0; } }
+.adv-x-lamp { position: absolute; left: 2%; top: 4%; width: 54px; height: 54px; border-radius: 50%; background: #24323f; border: 3px solid #f7f4ec; box-shadow: 0 0 calc(var(--lamp) * .4) rgba(242, 193, 91, .9); }
+.adv-x-lamp span { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, #f2c15b); opacity: calc(var(--lamp) / 100); transition: opacity .5s ease; }
+.adv-x-obj { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 68px; height: 68px; padding: 0; border-radius: 50%; border: 3px solid #f7f4ec; background: rgba(255, 255, 255, .88); box-shadow: 0 4px 14px rgba(23, 50, 77, .35); cursor: pointer; transition: transform .2s ease, opacity .3s ease, box-shadow .2s ease; animation: adv-x-bob 3.2s ease-in-out infinite; animation-delay: calc(var(--k) * .35s); }
+.adv-x-obj svg { width: 46px; height: 46px; }
+.adv-x-obj:hover { transform: translate(-50%, -50%) scale(1.08); }
+.adv-x-obj:focus-visible { outline: 4px solid #f2c15b; outline-offset: 3px; }
+.adv-x-obj.is-new::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #f2c15b; animation: adv-x-ping 2s ease-out infinite; }
+.adv-x-obj.is-seen { background: #fff; }
+.adv-x-obj.is-kept { background: #e3f2ee; border-color: #1fa6a2; box-shadow: 0 0 0 4px rgba(31, 166, 162, .45), 0 4px 14px rgba(23, 50, 77, .35); animation: none; }
+.adv-x-obj.is-aside { opacity: .5; filter: grayscale(.8); animation: none; }
+.adv-x-obj.is-open { transform: translate(-50%, -50%) scale(1.14); border-color: #f2c15b; z-index: 2; }
+.adv-x-num { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: #17324d; color: #fff; font: 700 .8rem/22px system-ui, sans-serif; }
+@keyframes adv-x-bob { 50% { margin-top: -4px; } }
+@keyframes adv-x-ping { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
+.adv-x-lens { padding: .8rem 1rem; background: #f7f4ec; color: #24323f; border-top: 4px solid #f2c15b; animation: adv-x-lens .25s ease-out both; }
+@keyframes adv-x-lens { from { transform: translateY(10px); opacity: 0; } }
+.adv-x-lens-h { margin: 0 0 .25rem; font-weight: 800; color: #17324d; display: flex; gap: .35rem; align-items: center; }
+.adv-x-lens-text { margin: 0 0 .5rem; font-size: 1.02rem; }
+.adv-x-lens-state { margin: 0; font-weight: 700; }
+.adv-x-lens-state.is-kept { color: #0b5f5a; }
+.adv-x-lens-state.is-aside { color: #7a3a2a; font-weight: 600; }
+.adv-x-lens svg.ico { width: 1.1rem; height: 1.1rem; }
+.adv-x-guide { display: flex; gap: .75rem; align-items: center; padding: .75rem 1rem; background: var(--surface); border-top: 1px solid var(--border-control); }
+.adv-x-guide p { margin: 0; }
+.adv-x-guide-art { width: 56px; height: 56px; border-radius: 50%; background: var(--hint-soft); flex: none; }
+.adv-x-help { margin: 0; padding: .4rem 1rem .75rem; background: var(--surface); }
+.adv-x-amb { animation: adv-x-amb 6s ease-in-out infinite; }
+@keyframes adv-x-amb { 50% { transform: translateX(-12px); opacity: .7; } }
+#adv-evidence-list { scroll-margin-top: 12rem; }
+/* Evidence desk beside a response (src/adventures/desk.js) */
+.adv-write-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 760px) { .adv-write-row { grid-template-columns: 1fr; } }
+.adv-desk { padding: .85rem; border-radius: var(--radius-md); background: #6b4f2a; background-image: linear-gradient(135deg, rgba(255,255,255,.06) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.06) 50%, rgba(255,255,255,.06) 75%, transparent 75%); background-size: 24px 24px; color: #fff; }
+.adv-desk h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.adv-desk-strip { display: flex; gap: .35rem; list-style: none; margin: 0 0 .6rem; padding: 0; }
+.adv-desk-step { flex: 1; text-align: center; padding: .35rem .3rem; border-radius: 8px; background: rgba(255,255,255,.18); font-weight: 700; font-size: .88rem; transition: background .3s ease; }
+.adv-desk-step.is-on { background: #f2c15b; color: #17324d; }
+.adv-desk-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.adv-desk-card { position: relative; display: flex; gap: .5rem; align-items: flex-start; padding: .5rem .6rem; border-radius: 6px; background: #f7f4ec; color: #24323f; transform: rotate(-.6deg); box-shadow: 0 3px 6px rgba(0,0,0,.25); transition: transform .25s ease, box-shadow .25s ease; }
+.adv-desk-card:nth-child(even) { transform: rotate(.7deg); }
+.adv-desk-card.is-cited { transform: rotate(0) scale(1.02); box-shadow: 0 0 0 3px #1fa6a2, 0 4px 10px rgba(0,0,0,.3); }
+.adv-desk-pin { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #f2765a; color: #fff; font-weight: 800; font-size: .8rem; }
+.adv-desk-used { display: none; margin-left: auto; padding: .05rem .45rem; border-radius: 999px; background: #e3f2ee; color: #0b5f5a; font-weight: 800; font-size: .78rem; white-space: nowrap; }
+.adv-desk-card.is-cited .adv-desk-used { display: inline-block; }
+.adv-desk-card.is-cited .adv-desk-used::before { content: "✓ "; }
+.adv-desk-nudge { margin: .65rem 0 .3rem; padding: .5rem .6rem; border-radius: 8px; background: rgba(23,50,77,.55); font-weight: 600; }
+.adv-desk-note { margin: 0; color: #f7f4ec; opacity: .92; }
+.adv-desk-empty { color: #f7f4ec; }
+html[data-a11y-motion="reduce"] .adv-desk *, html[data-a11y-motion="reduce"] .adv-recap * { transition: none !important; animation: none !important; }
+/* "Your path" mission ending (src/adventures/recap.js) */
+.adv-recap { margin-top: 1rem; padding: 1rem 1.15rem; border-radius: var(--radius-md); background: #f7f4ec; border: 2px solid #d9e4e8; }
+.adv-recap h3 { margin: 0 0 .5rem; color: #17324d; }
+.adv-recap-list { list-style: none; margin: 0; padding: 0 0 0 .4rem; border-left: 4px dashed #1fa6a2; display: grid; gap: .55rem; }
+.adv-recap-step { display: flex; gap: .6rem; align-items: flex-start; padding-left: .5rem; }
+.adv-recap-dot { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-left: -1.55rem; border-radius: 50%; background: #fff; border: 2px solid #1fa6a2; font-size: .95rem; }
+.adv-recap-step.is-choice .adv-recap-dot { border-color: #f2c15b; }
+.adv-recap-close { margin: .8rem 0 0; font-weight: 700; color: #17324d; }
+@media (max-width: 640px) {
+  .adv-x-place { aspect-ratio: 1 / 1; }
+  .adv-x-obj { width: 48px; height: 48px; border-width: 2px; }
+  .adv-x-obj svg { width: 32px; height: 32px; }
+  .adv-x-lamp { width: 40px; height: 40px; }
+}
+html[data-a11y-motion="reduce"] .adv-x *, html[data-a11y-motion="reduce"] .adv-x *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .adv-x *, .adv-x *::after { animation: none !important; transition: none !important; } }
 
 /* ══ Atlas adventures ═══════════════════════════════════════════════════════════════════════════════════════════
    Seven worlds, seven colour stories (each world already sets --adv-accent / --adv-soft / --adv-ink). The hub is a

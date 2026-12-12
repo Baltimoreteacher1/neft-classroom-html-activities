@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "c590d417538c";
+const BUILD_HASH = "4b82fda20fb6";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=02372",
   "/access-practice-lab/acc.css?v=fddb7",
   "/access-practice-lab/studios.css?v=92b3c",
-  "/access-practice-lab/src/main.js?v=3743e",
+  "/access-practice-lab/src/main.js?v=cbcf9",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=bbeba",
   "/access-practice-lab/src/util.js?v=04077",
@@ -223,7 +223,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/goals.css?v=e727e",
   "/access-practice-lab/reading-path.css?v=460d1",
   "/access-practice-lab/boards.css?v=1c12e",
-  "/access-practice-lab/adventures.css?v=b750c",
+  "/access-practice-lab/adventures.css?v=dcd92",
   "/access-practice-lab/language-games.css?v=2625e",
   "/access-practice-lab/book-collab.css?v=ed2f2",
   "/access-practice-lab/wayfinding.css?v=391c2",
@@ -266,6 +266,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/learning-sequence.css",
   "/access-practice-lab/lens.css",
   "/access-practice-lab/lesson-builder.css",
+  "/access-practice-lab/mls-board.css",
   "/access-practice-lab/mls-explain.css",
   "/access-practice-lab/mls-investigate.css",
   "/access-practice-lab/mls-play-engines-a.css",
@@ -275,7 +276,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/mls-play-manips-b.css",
   "/access-practice-lab/mls-play.css",
   "/access-practice-lab/mls-present.css",
-  "/access-practice-lab/mls-board.css",
   "/access-practice-lab/mls-quest.css",
   "/access-practice-lab/mls-words.css",
   "/access-practice-lab/mls.css",
@@ -355,7 +355,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/activity-kit.js?v=1837b",
   "/access-practice-lab/src/adventures/art.js?v=4cf5c",
   "/access-practice-lab/src/adventures/checks.js?v=b6e90",
+  "/access-practice-lab/src/adventures/desk.js?v=62764",
   "/access-practice-lab/src/adventures/engine.js?v=aabdf",
+  "/access-practice-lab/src/adventures/explore.js?v=3c3ed",
+  "/access-practice-lab/src/adventures/recap.js?v=34533",
   "/access-practice-lab/src/adventures/validate.js?v=3ff6a",
   "/access-practice-lab/src/adventures/worlds/city-of-conversations.js?v=07e33",
   "/access-practice-lab/src/adventures/worlds/community-design-lab.js?v=79519",
@@ -796,8 +799,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/evidence-plates.js?v=99903",
   "/access-practice-lab/src/future-language/evidence-prompts.js?v=a9b87",
   "/access-practice-lab/src/future-language/garden3d.js?v=1ebd5",
-  "/access-practice-lab/src/future-language/hub-top.js?v=c9b82",
-  "/access-practice-lab/src/future-language/hub-view.js?v=c3452",
+  "/access-practice-lab/src/future-language/hub-top.js?v=5a98e",
+  "/access-practice-lab/src/future-language/hub-view.js?v=5a200",
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
   "/access-practice-lab/src/future-language/listener-check.js?v=afd1f",
   "/access-practice-lab/src/future-language/live-card.js?v=7fdd2",
@@ -820,6 +823,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/sim-models-a.js?v=7be74",
   "/access-practice-lab/src/future-language/sim-models-b.js?v=86289",
   "/access-practice-lab/src/future-language/sim-registry.js?v=99917",
+  "/access-practice-lab/src/future-language/site-lab-model.js?v=2bba1",
+  "/access-practice-lab/src/future-language/site-lab.js?v=03a1d",
+  "/access-practice-lab/src/future-language/site-lab3d.js?v=1acb0",
   "/access-practice-lab/src/future-language/stage-live.js?v=8ff31",
   "/access-practice-lab/src/future-language/stage-motion.js?v=39450",
   "/access-practice-lab/src/future-language/state.js?v=ff010",
@@ -1184,6 +1190,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/math-language/trap-hunter.js?v=426f9",
   "/access-practice-lab/src/math-language/x-ray.js?v=87338",
   "/access-practice-lab/src/media.js?v=cae85",
+  "/access-practice-lab/src/mls/board-art.js?v=054a1",
+  "/access-practice-lab/src/mls/board-host.js?v=96bac",
+  "/access-practice-lab/src/mls/board-model.js?v=e5b1f",
+  "/access-practice-lab/src/mls/board-ui.js?v=94dcb",
   "/access-practice-lab/src/mls/content.js?v=36cda",
   "/access-practice-lab/src/mls/engines-a.js?v=f0e52",
   "/access-practice-lab/src/mls/engines-b.js?v=b8e58",
@@ -1670,8 +1680,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/accessibility.js?v=512c6",
   "/access-practice-lab/src/views/activity-studio.js?v=f25a9",
   "/access-practice-lab/src/views/activity.js?v=4d676",
-  "/access-practice-lab/src/views/adventures-scenes.js?v=a1139",
-  "/access-practice-lab/src/views/adventures.js?v=addb8",
+  "/access-practice-lab/src/views/adventures-scenes.js?v=8899b",
+  "/access-practice-lab/src/views/adventures.js?v=a5fbf",
   "/access-practice-lab/src/views/arena.js?v=3c53f",
   "/access-practice-lab/src/views/art-museum-domains.js?v=0d529",
   "/access-practice-lab/src/views/art-museum-draw.js?v=c0301",
@@ -1737,7 +1747,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family-copilot.js?v=fd676",
   "/access-practice-lab/src/views/family.js?v=ba85f",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
-  "/access-practice-lab/src/views/future-language.js?v=ed234",
+  "/access-practice-lab/src/views/future-language.js?v=4b8ce",
   "/access-practice-lab/src/views/games.js?v=2fda5",
   "/access-practice-lab/src/views/goals.js?v=3dbce",
   "/access-practice-lab/src/views/grammar.js?v=dae82",
@@ -1766,7 +1776,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/math-literacy-fluency.js?v=1ec6d",
   "/access-practice-lab/src/views/math-literacy-play.js?v=79787",
   "/access-practice-lab/src/views/math-literacy-present.js?v=295ee",
-  "/access-practice-lab/src/views/math-literacy-quest.js?v=94f61",
+  "/access-practice-lab/src/views/math-literacy-quest.js?v=2ad8b",
   "/access-practice-lab/src/views/math-literacy-today.js?v=69cdf",
   "/access-practice-lab/src/views/math-literacy-words-panels.js?v=45ea8",
   "/access-practice-lab/src/views/math-literacy-words.js?v=7e899",
@@ -1777,7 +1787,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/missions-feedback.js?v=4c38d",
   "/access-practice-lab/src/views/missions.js?v=72128",
   "/access-practice-lab/src/views/move.js?v=f3dd0",
-  "/access-practice-lab/src/views/museum-scene.js?v=e049b",
   "/access-practice-lab/src/views/museum.js?v=cebc8",
   "/access-practice-lab/src/views/newsroom-scene.js?v=b0a1b",
   "/access-practice-lab/src/views/newsroom.js?v=2cb6c",
@@ -3294,8 +3303,6 @@ function route(request, url, origin) {
       !path.startsWith(`${SCOPE}arcade/`) &&
       path !== `${SCOPE}arcade` &&
       !path.startsWith(`${SCOPE}videos/`) &&
-      !path.startsWith(`${SCOPE}living-evidence/`) &&
-      path !== `${SCOPE}living-evidence` &&
       path !== `${SCOPE}videos` &&
       !/\.[a-z0-9]+$/i.test(path)
       ? "shell"

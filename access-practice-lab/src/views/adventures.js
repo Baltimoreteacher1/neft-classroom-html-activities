@@ -13,6 +13,8 @@ import { i18nFor } from "../i18n.js";
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { speak, stop as stopSpeech } from "../speech.js";
 import { BASE, announce, html, icon, raw, storage } from "../util.js";
+import { pathRecapHTML } from "../adventures/recap.js";
+import { patchDesk } from "../adventures/desk.js";
 import { recordEvent } from "../lab/store.js";
 import { artSrc, sceneHTML, stageHTML } from "./adventures-scenes.js";
 
@@ -278,6 +280,7 @@ function doneHTML(I, w, m, band, entry, progress) {
           : ""
       }
     </article>
+    ${raw(pathRecapHTML(I, m, band, entry))}
     <div class="row-actions adv-done-actions">
       ${m.book ? html`<button type="button" class="btn btn-primary" data-adv-book="${m.id}">${icon("library")} ${I.T("Write this up in Book Studio", "Escribir esto en el Estudio de libros")}</button>` : ""}
       ${sum.next ? html`<a class="btn ${m.book ? "" : "btn-primary"}" href="${urlOf(band, w.id, sum.next.id)}">${I.T("Next mission", "Siguiente misión")}: ${pick(I, sum.next.title)} ${icon("arrow-right")}</a>` : ""}
@@ -358,7 +361,7 @@ function runnerHTML(I, w, m, band, entry, scenes, view, progress) {
         }
       </div>
     </header>
-    ${view === "start" ? startHTML(I, w, m, band) : view === "done" ? doneHTML(I, w, m, band, entry, progress) : sceneHTML(I, scenes[i], i, entry.answers[i] || {}, entry, w)}
+    ${view === "start" ? startHTML(I, w, m, band) : view === "done" ? doneHTML(I, w, m, band, entry, progress) : sceneHTML(I, scenes[i], i, entry.answers[i] || {}, entry, w, scenes[i]?.kind === "respond" ? A.evidenceClues(w, m, band, progress, entry) : [])}
     ${
       view === "scene"
         ? html`<nav
@@ -480,9 +483,11 @@ function withEntry(ctx, fn) {
 export function onInput(e, ctx) {
   const t = e.target;
   if (!t.matches?.("[data-adv-text]")) return;
-  withEntry(ctx, ({ progress, entry }) => {
+  withEntry(ctx, ({ w, m, band, progress, entry, scenes }) => {
     (entry.answers[Number(t.dataset.advText)] ||= {}).text = t.value.slice(0, 4000);
     save(progress);
+    const scene = scenes[Number(t.dataset.advText)];
+    if (scene?.check?.evidenceFrom === "clues") patchDesk(t.closest(".adv-respond"), i18nFor(ctx), scene, t.value, A.evidenceClues(w, m, band, progress, entry));
     const count = t.closest(".adv-respond")?.querySelector(".row-actions .fine");
     if (count)
       count.textContent = i18nFor(ctx).S(
@@ -664,15 +669,29 @@ export function onClick(e, ctx) {
       a.gloss = ds.advGloss;
       return done();
     }
+    if (ds.advInspect) {
+      // Explorable scene (adventures/explore.js): open the lens on an object. Looking is free; deciding is the clue action.
+      if (!s.clues?.some((c) => c.id === ds.advInspect)) return true;
+      a.lens = a.lens === ds.advInspect ? null : ds.advInspect;
+      if (a.lens) a.seen = [...new Set([...(a.seen || []), a.lens])];
+      const id = ds.advInspect;
+      done();
+      // Keyboard and screen-reader users land on what they opened: the lens text, or the object when it closes.
+      requestAnimationFrame(() => (a.lens ? document.getElementById("advLensH") : document.querySelector(`[data-adv-inspect="${CSS.escape(id)}"]`))?.focus());
+      return true;
+    }
     if (ds.advClue) {
       const r = K.checkClue(s, ds.advClue);
       if (!r) return true;
+      const fromLens = Boolean(t.closest?.(".adv-x-lens"));
       a.last = ds.advClue;
       if (r.ok) a.picked = [...new Set([...(a.picked || []), ds.advClue])];
       else a.aside = [...new Set([...(a.aside || []), ds.advClue])];
       const st = K.boardStatus(s, a.picked || []);
       a.ok = st.done;
-      return done();
+      done();
+      if (fromLens) requestAnimationFrame(() => document.getElementById("advLensH")?.focus());
+      return true;
     }
     if (ds.advUnclue) {
       a.picked = (a.picked || []).filter((x) => x !== ds.advUnclue);

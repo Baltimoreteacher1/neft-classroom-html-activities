@@ -118,26 +118,39 @@ async function play(page, s, label, { wrongFirst = true } = {}) {
     );
   }
   if (s.kind === "clues") {
-    const inspect = page.locator(".museum-case-hotspot");
-    if (await inspect.count()) {
-      await inspect.scrollIntoViewIfNeeded();
-      await page.locator(".museum-gallery-art img").evaluate((image) => image.decode());
-      await inspect.focus();
-      await inspect.press("Enter");
-      ok(
-        await page.evaluate(() => document.activeElement?.id === "museum-evidence"),
-        `${label}: keyboard inspection opens written evidence`,
-      );
-      const box = await inspect.boundingBox();
-      ok(
-        box && box.width >= 44 && box.height >= 44 && box.height <= 70,
-        `${label}: inspection target stays readable and correctly sized`,
-      );
-      ok(
-        await inspect.evaluate((link) => !link.closest('[aria-hidden="true"]')),
-        `${label}: inspection control is exposed to assistive technology`,
-      );
-    }
+    // Explorable scene (src/adventures/explore.js): every clue stands in the place as an object to inspect.
+    const objects = page.locator("[data-adv-inspect]");
+    ok(
+      (await objects.count()) === s.clues.length,
+      `${label}: every clue is an object in the explorable scene`,
+    );
+    const first = objects.first();
+    const box = await first.boundingBox();
+    ok(
+      box && box.width >= 44 && box.height >= 44,
+      `${label}: scene objects are at least 44px touch targets`,
+    );
+    await first.focus();
+    await first.press("Enter");
+    await page.waitForSelector(".adv-x-lens");
+    ok(
+      await page.evaluate(() => document.activeElement?.id === "advLensH"),
+      `${label}: keyboard inspection moves focus to the lens text`,
+    );
+    ok(
+      (await page.locator(".adv-x-lens .adv-x-lens-text").innerText()).includes(
+        s.clues[0].text.en.slice(0, 20),
+      ),
+      `${label}: the lens shows the inspected clue in words`,
+    );
+    ok(
+      !(await page.locator(".adv-x-lens").innerText()).match(/relevant|correct/i),
+      `${label}: inspecting does not reveal whether a clue is relevant`,
+    );
+    await first.press("Enter"); // close the lens again
+    await page.waitForSelector(".adv-x-lens", { state: "detached" });
+  }
+  if (s.kind === "clues") {
     const bad = s.clues.find((c) => !c.relevant);
     if (wrongFirst) {
       await page.click(`[data-adv-clue="${bad.id}"]`);

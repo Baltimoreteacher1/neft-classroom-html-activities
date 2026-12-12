@@ -11,7 +11,7 @@ import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
 import * as rec from "../recorder.js";
 import { playRecording, speak, stop as stopSpeech } from "../speech.js";
-import { BASE, announce, ensureStylesheet, html, icon, toHtml } from "../util.js";
+import { BASE, announce, ensureStylesheet, html, icon, raw, toHtml } from "../util.js";
 import { evaluateResponse, evaluateTransfer, normalize, parseLanguageActions, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
 import { appendConnector, calibrationHTML, confidenceHTML, stretchHTML } from "../future-language/boost.js";
@@ -20,6 +20,7 @@ import { curveballHTML, curveballPassed, gardenHTML, growGarden, loadGarden, rol
 import { chooseListenerMessage, listenerCheckHTML } from "../future-language/listener-check.js";
 import { renderEngineSVG } from "../future-language/illustrations.js";
 import { worldStageHTML } from "../future-language/worlds-hotspots.js";
+import { benchHTML, bindBench } from "../future-language/site-lab.js";
 import { celebrateNewGoals, liveStageUpdate, sfxToggleHTML } from "../future-language/stage-live.js";
 import { simulationStageHTML, toggleSimSnapshot, updateSimulationSVG } from "../future-language/sim-animator.js";
 import { BAND_PROFILE, GRADE_BANDS, SYSTEMS } from "../future-language/schema.js";
@@ -161,14 +162,15 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
   if (mission.system === "worlds") {
     const grow = ui.worldGrow[mission.id] || [];
     ui.worldGrow[mission.id] = [];
-    return worldStageHTML(mission, {
+    // The Field Test Bench (site-lab.js) follows the diorama for scenes that have a model (lunar, city).
+    return html`${worldStageHTML(mission, {
       I,
       triggered,
       discovered: ui.discoveredClues[mission.id] || [],
       summary: `${I.S(mission.title.en, mission.title.es)}: ${worldSummary(mission, evalRes, I, {})}`,
       mood: evalRes?.characterMood || "curious",
       grow: reducedMotion() ? [] : grow,
-    });
+    })}${raw(benchHTML(mission, I))}`;
   }
 
   // 2. LANGUAGE-POWERED SIMULATIONS — sliders patch the drawing in place (sim-animator.js)
@@ -658,7 +660,7 @@ function engineThumbHTML(band, state) {
 }
 
 export async function render(ctx) {
-  await Promise.all(["future-language.css", "fl-worlds-sims.css", "fl-stages-b.css", "fl-worldsim-hub.css", "fl-evidence.css", "fl-listener.css", "fl-boost.css", "fl-twist.css", "fl-depth.css", "fl-mission-discovery.css"].map((f) => ensureStylesheet(f)));
+  await Promise.all(["future-language.css", "fl-worlds-sims.css", "fl-stages-b.css", "fl-worldsim-hub.css", "fl-evidence.css", "fl-listener.css", "fl-boost.css", "fl-twist.css", "fl-depth.css", "fl-mission-discovery.css", "fl-bench.css"].map((f) => ensureStylesheet(f)));
   startPartnerRive();
   startEngineRive();
   startWetlandRive();
@@ -671,6 +673,7 @@ export async function render(ctx) {
     return m ? parseLanguageActions(word, m).triggeredActions.map((x) => x.id) : [];
   });
   const I = i18nFor(ctx);
+  bindBench(I, missionById);
   const band = currentBand(ctx);
   const state = loadFutureState();
 

@@ -1,22 +1,50 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { exploreSceneHTML } from "../access-practice-lab/src/adventures/explore.js";
 import { toHtml } from "../access-practice-lab/src/util.js";
-import { museumSceneHTML } from "../access-practice-lab/src/views/museum-scene.js";
 import { newsroomDeskHTML } from "../access-practice-lab/src/views/newsroom-scene.js";
 
 const I = { S: (en) => en, T: (en) => en };
-test("museum scene reflects collected evidence without revealing the answer", () => {
-  const markup = toHtml(
-    museumSceneHTML(
-      I,
-      [{ id: "lock", text: { en: "The lock is <closed>." }, relevant: true }],
-      ["lock"],
-    ),
+test("explorable clue scene reflects collected evidence without revealing the answer", () => {
+  const world = { id: "mystery-museum", guide: { name: "Ms. Ortega" } };
+  const scene = {
+    need: 1,
+    clues: [
+      {
+        id: "lock",
+        text: { en: "The lock is <closed>." },
+        relevant: true,
+        keys: ["lock"],
+        why: { en: "w", es: "w" },
+      },
+      {
+        id: "wrapper",
+        text: { en: "A candy wrapper." },
+        relevant: false,
+        why: { en: "Visitors sit here.", es: "x" },
+      },
+    ],
+  };
+  const fresh = toHtml(exploreSceneHTML(I, world, scene, {}));
+  assert.equal(
+    (fresh.match(/data-adv-inspect=/g) || []).length,
+    2,
+    "every clue is an inspectable object",
   );
-  assert.match(markup, /data-collected="true"/);
-  assert.doesNotMatch(markup, /The lock is/);
-  assert.match(markup, /On your board/);
-  assert.doesNotMatch(markup, /relevant|correct answer/);
+  assert.doesNotMatch(fresh, /The lock is/, "clue text appears only after inspecting");
+  assert.doesNotMatch(fresh, /relevant|correct answer|Visitors sit here/);
+  const kept = toHtml(
+    exploreSceneHTML(I, world, scene, {
+      picked: ["lock"],
+      seen: ["lock"],
+      lens: "lock",
+      last: "lock",
+    }),
+  );
+  assert.match(kept, /is-kept/);
+  assert.match(kept, /On your board/);
+  assert.match(kept, /The lock is &lt;closed&gt;\./, "lens text is escaped");
+  assert.match(kept, /adv-x-thread/, "a kept clue is threaded to the evidence lamp");
 });
 test("newsroom desk reports actual local notes and word counts, never publication success", () => {
   const markup = toHtml(

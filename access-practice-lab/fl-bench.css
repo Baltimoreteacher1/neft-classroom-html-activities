@@ -1,0 +1,327 @@
+/* Future Language Lab — Field Test Bench (src/future-language/site-lab.js). Palette: navy, teal, off-white, amber. */
+.fl-bench {
+  margin: 1.25rem 0;
+  padding: 1.1rem;
+  border-radius: 18px;
+  background: #f7f4ec;
+  border: 2px solid #d9e4e8;
+  color: #24323f;
+  container-type: inline-size;
+}
+.fl-bench-head h3 {
+  margin: 0 0 0.25rem;
+  color: #17324d;
+  font-size: 1.25rem;
+}
+.fl-bench-head p {
+  margin: 0 0 0.9rem;
+  max-width: 62ch;
+}
+.fl-bench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@container (max-width: 640px) {
+  .fl-bench-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.fl-bench-picture {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(23, 50, 77, 0.18);
+}
+.fl-bench-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fl-bench-sun {
+  transition: transform 0.5s ease;
+}
+.fl-bench-lightband path,
+.fl-bench-panel {
+  transition: opacity 0.4s ease;
+}
+.fl-bench-ray {
+  stroke: #f2765a;
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  opacity: 0.35;
+}
+.fl-bench-ray.is-hit {
+  opacity: 0.95;
+  animation: fl-bench-ray 1.4s linear infinite;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+@keyframes fl-bench-ray {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.fl-bench-heat {
+  transition: opacity 0.4s ease;
+}
+.fl-bench-wave {
+  animation: fl-bench-wave 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+@keyframes fl-bench-wave {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.fl-bench-tree {
+  animation: fl-bench-pop 0.4s ease-out both;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes fl-bench-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+.fl-bench-field {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.8rem;
+}
+.fl-bench-field legend,
+.fl-bench-range {
+  font-weight: 700;
+  color: #17324d;
+}
+.fl-bench-sites {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.fl-bench-site {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 2px solid #c9d6dc;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fl-bench-site:has(input:checked) {
+  border-color: #1fa6a2;
+  background: #e3f2ee;
+}
+.fl-bench-site input {
+  width: 24px;
+  height: 24px;
+  accent-color: #0d7a74;
+}
+.fl-bench-range {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.6rem;
+  margin: 0 0 0.8rem;
+}
+.fl-bench-range input {
+  grid-column: 1;
+  min-height: 44px;
+  accent-color: #0d7a74;
+}
+.fl-bench-range output {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  min-width: 4.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fl-bench-meters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.fl-bench-meters li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0.4rem 0.6rem;
+  align-items: start;
+  padding: 0.5rem 0.6rem;
+  background: #fff;
+  border-radius: 10px;
+}
+@container (max-width: 420px) {
+  .fl-bench-meters li {
+    grid-template-columns: 1fr auto;
+  }
+  .fl-bench-meters li > span:last-child {
+    grid-column: 1 / -1;
+  }
+}
+.fl-bench-mlabel {
+  font-weight: 700;
+  color: #17324d;
+}
+.fl-bench-chip {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 2px solid currentColor;
+  white-space: nowrap;
+}
+.fl-bench-chip.is-met {
+  color: #0b5f5a;
+  background: #e3f2ee;
+}
+.fl-bench-chip.is-met::before {
+  content: "✓ ";
+}
+.fl-bench-chip.is-weak {
+  color: #7a5200;
+  background: #fdf1d3;
+}
+.fl-bench-chip.is-weak::before {
+  content: "~ ";
+}
+.fl-bench-chip.is-fail {
+  color: #9b2c1a;
+  background: #fde7e1;
+}
+.fl-bench-chip.is-fail::before {
+  content: "✕ ";
+}
+.fl-bench-verdict {
+  margin: 0.7rem 0;
+  padding: 0.55rem 0.75rem;
+  border-left: 5px solid #f2c15b;
+  background: #fff;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.fl-bench-verdict.is-ready {
+  border-left-color: #1fa6a2;
+  background: #e3f2ee;
+}
+.fl-bench-mini {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+}
+.fl-bench-chart {
+  width: 100%;
+  height: auto;
+}
+.fl-bench-axis {
+  font:
+    700 16px system-ui,
+    sans-serif;
+  fill: #24323f;
+}
+.fl-bench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.fl-bench-btn {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 2px solid #17324d;
+  background: #17324d;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fl-bench-btn.ghost {
+  background: #fff;
+  color: #17324d;
+}
+.fl-bench-stage .fl-bench-btn {
+  margin-top: 0.6rem;
+}
+.fl-bench-btn:focus-visible,
+.fl-bench-site:has(input:focus-visible),
+.fl-bench-canvas:focus-visible,
+.fl-bench-jump:focus-visible {
+  outline: 3px solid #f2c15b;
+  outline-offset: 3px;
+}
+.fl-bench-3d {
+  margin-top: 0.6rem;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #081726;
+}
+.fl-bench-canvas {
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.fl-bench-3dstatus {
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  color: #fff;
+  font-weight: 600;
+}
+.fl-bench-trials {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+.fl-bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fl-bench-table caption {
+  text-align: left;
+  font-weight: 700;
+  color: #17324d;
+  padding-bottom: 0.3rem;
+}
+.fl-bench-table th,
+.fl-bench-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid #e3e9ec;
+  text-align: left;
+}
+.fl-bench-table tr.is-new {
+  animation: fl-bench-new 1.2s ease-out;
+}
+@keyframes fl-bench-new {
+  from {
+    background: #fdf1d3;
+  }
+}
+.fl-bench-empty,
+.fl-bench-note {
+  font-size: 0.92rem;
+  color: #3a4a57;
+}
+.fl-bench-explain {
+  margin: 0.9rem 0 0.4rem;
+  font-weight: 600;
+}
+.fl-bench-jump {
+  color: #0b5f5a;
+  font-weight: 700;
+}
+html[data-a11y-motion="reduce"] .fl-bench *,
+html[data-a11y-motion="reduce"] .fl-bench {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-bench * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

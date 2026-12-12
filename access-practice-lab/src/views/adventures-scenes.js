@@ -1,7 +1,8 @@
 // Adventure Worlds scene screens (one scene per screen): story, read, listen, clues, choice, order, respond,
 // checkpoint (ADVENTURE-SCHEMA.md). Pure markup builders; state and events live in src/views/adventures.js.
 // Every control is a button, link, textarea or disclosure: no drag-only interaction anywhere.
-import { museumSceneHTML } from "./museum-scene.js";
+import { exploreSceneHTML } from "../adventures/explore.js";
+import { deskHTML } from "../adventures/desk.js";
 import { ADV_ART } from "../adventures/art.js";
 import * as K from "../adventures/checks.js";
 import { ART } from "../book/art.js";
@@ -156,8 +157,8 @@ function clues(I, s, i, a, world) {
   const last = s.clues.find((c) => c.id === a.last);
   return html`<section class="adv-scene adv-clues" aria-labelledby="advSceneH">
     <h2 id="advSceneH">${I.T(s.prompt.en, s.prompt.es)}</h2>
-    ${world?.id === "mystery-museum" ? museumSceneHTML(I, s.clues, picked) : ""}
-    <div class="adv-clue-grid" ${world?.id === "mystery-museum" ? raw('id="museum-evidence" tabindex="-1" role="region" aria-label="Written clues"') : ""}>
+    ${world ? exploreSceneHTML(I, world, s, a) : ""}
+    <div class="adv-clue-grid" id="adv-evidence-list" tabindex="-1" role="region" aria-label="${I.S("Written clues", "Pistas escritas")}">
       <ul class="adv-clue-list" aria-label="${I.S("Clues to examine", "Pistas para examinar")}">
         ${s.clues.map((c) => {
           const kept = picked.includes(c.id);
@@ -311,7 +312,8 @@ function order(I, s, i, a) {
 }
 
 // ── production ───────────────────────────────────────────────────────────────
-function respond(I, s, i, a, entry) {
+function respond(I, s, i, a, entry, deskClues = []) {
+  const desk = deskHTML(I, s, a.text || "", deskClues);
   const helpOpen = entry.mode === "help" || a.help;
   const r = a.result;
   const say = s.mode === "say";
@@ -361,6 +363,7 @@ function respond(I, s, i, a, entry) {
           </div>`
         : ""
     }
+    <div class="${desk ? "adv-write-row" : ""}">
     <label class="field adv-field">
       <span
         >${say ? I.T("What I said (you can type or fix it)", "Lo que dije (puedes escribir o corregir)") : I.T("My writing", "Mi escritura")}</span
@@ -368,6 +371,8 @@ function respond(I, s, i, a, entry) {
       <textarea rows="${say ? 5 : 8}" lang="en" data-adv-text="${i}" data-nsr-ignore>
 ${a.text || ""}</textarea>
     </label>
+    ${raw(desk)}
+    </div>
     <div class="row-actions">
       <button type="button" class="btn btn-primary" data-adv-check-respond="${i}">
         ${icon("check")} ${I.T("Check my work", "Revisar mi trabajo")}
@@ -409,13 +414,13 @@ ${a.text || ""}</textarea>
   </section>`;
 }
 
-export function sceneHTML(I, s, i, a, entry, world) {
+export function sceneHTML(I, s, i, a, entry, world, deskClues = []) {
   if (s.kind === "story") return story(I, s, i, a, world);
   if (s.kind === "read") return read(I, s, i, a);
   if (s.kind === "listen") return listen(I, s, i, a);
   if (s.kind === "clues") return clues(I, s, i, a, world);
   if (s.kind === "choice") return choice(I, s, i, a);
   if (s.kind === "order") return order(I, s, i, a);
-  if (s.kind === "respond") return respond(I, s, i, a, entry);
+  if (s.kind === "respond") return respond(I, s, i, a, entry, deskClues);
   return checkpoint(I, s);
 }
