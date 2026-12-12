@@ -88,6 +88,8 @@ function buildPlant(T, stage) {
  * Mounts the diorama into `host`. `plants` is [{ word, stage }]. Returns { dispose } or null when WebGL or the module
  * is unavailable (the caller keeps the flat garden). Stops itself when `host` leaves the page.
  */
+let current = null;
+
 export async function mountGarden3D(
   host,
   plants,
@@ -116,6 +118,7 @@ export async function mountGarden3D(
     "aria-label",
     `${label}. Arrow keys turn the garden. Enter speaks the next word.`,
   );
+  current?.dispose();
   host.replaceChildren(canvas);
 
   const scene = new T.Scene();
@@ -169,6 +172,7 @@ export async function mountGarden3D(
   let spin = 0;
   let dragging = false;
   let lastX = 0;
+  let downX = 0;
   let frame = 0;
   let disposed = false;
   const ray = new T.Raycaster();
@@ -207,6 +211,7 @@ export async function mountGarden3D(
   function dispose() {
     if (disposed) return;
     disposed = true;
+    if (current?.dispose === dispose) current = null;
     cancelAnimationFrame(frame);
     scene.traverse((o) => {
       o.geometry?.dispose();
@@ -220,7 +225,7 @@ export async function mountGarden3D(
 
   canvas.addEventListener("pointerdown", (e) => {
     dragging = true;
-    lastX = e.clientX;
+    lastX = downX = e.clientX;
     canvas.setPointerCapture?.(e.pointerId);
     kick();
   });
@@ -231,7 +236,7 @@ export async function mountGarden3D(
     kick();
   });
   canvas.addEventListener("pointerup", (e) => {
-    const moved = Math.abs(e.clientX - lastX) > 3;
+    const moved = Math.abs(e.clientX - downX) > 3;
     dragging = false;
     if (moved) return;
     const r = canvas.getBoundingClientRect();
@@ -262,5 +267,6 @@ export async function mountGarden3D(
   size();
   kick();
   host.dataset.ready = "1";
-  return { dispose };
+  current = { dispose };
+  return current;
 }

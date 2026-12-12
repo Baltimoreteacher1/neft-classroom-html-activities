@@ -60,3 +60,13 @@
 }
 .fl-mission-header { border-top: 4px solid #1fa6a2; }
 .fl-feedback { border-top: 4px solid #f2c15b; }
+||||||| base
+/* Comfort setting (calm motion) matches the OS setting: no tilt, no lift, no press animation. */
+html[data-a11y-motion="reduce"] .fl-stage-card,
+html[data-a11y-motion="reduce"] .fl-live { transform: none; transition: none; }
+html[data-a11y-motion="reduce"] .fl-stage-svg { transform: none; }
+html[data-a11y-motion="reduce"] .fl-tile,
+html[data-a11y-motion="reduce"] .fl-sure-btn,
+html[data-a11y-motion="reduce"] .fl-mode-btn,
+html[data-a11y-motion="reduce"] .fl-primary-btn,
+html[data-a11y-motion="reduce"] .fl-curve-roll { transition: none; }

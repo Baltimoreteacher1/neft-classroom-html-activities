@@ -189,6 +189,7 @@ export function growGarden(garden, used, seen = new Set()) {
   return { garden: { ...garden, words }, grown };
 }
 
+const plural = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 export const gardenSize = (garden) => Object.keys(garden.words).length;
 export const bloomCount = (garden) =>
   Object.values(garden.words).filter((n) => n >= MAX_STAGE).length;
@@ -245,7 +246,7 @@ export function gardenHTML(I, mission, garden, grown = []) {
       <button type="button" class="fl-curve-roll" data-fl-garden-3d><span aria-hidden="true">🌱</span> ${I.T("View my garden in 3D", "Ver mi jardín en 3D")}</button>
     </div>
     <p class="fl-garden-total" role="status">
-      ${I.T(`${gardenSize(garden)} words planted · ${bloomCount(garden)} in bloom · ${garden.curveballs} curveballs handled`, `${gardenSize(garden)} palabras plantadas · ${bloomCount(garden)} en flor · ${garden.curveballs} giros superados`)}
+      ${I.T(`${plural(gardenSize(garden), "word")} planted · ${bloomCount(garden)} in bloom · ${plural(garden.curveballs, "curveball")} handled`, `${plural(gardenSize(garden), "palabra")} ${gardenSize(garden) === 1 ? "plantada" : "plantadas"} · ${bloomCount(garden)} en flor · ${plural(garden.curveballs, "giro")} ${garden.curveballs === 1 ? "superado" : "superados"}`)}
       ${grown.length ? I.T(` Just grew: ${grown.map((g) => g.word).join(", ")}.`, ` Acaba de crecer: ${grown.map((g) => g.word).join(", ")}.`) : ""}
     </p>
   </section>`;
