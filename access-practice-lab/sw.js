@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "d9b51e37e253";
+const BUILD_HASH = "12a76e313965";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -727,14 +727,14 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/curiosity-recap.js?v=6bbc0",
   "/access-practice-lab/src/family/domain.js?v=020b8",
   "/access-practice-lab/src/family/engage.js?v=82cee",
-  "/access-practice-lab/src/family/family-scenes.js?v=fe75d",
+  "/access-practice-lab/src/family/family-scenes.js?v=55c1e",
   "/access-practice-lab/src/family/growth.js?v=a96a3",
   "/access-practice-lab/src/family/help.js?v=b1286",
-  "/access-practice-lab/src/family/hub.js?v=60fdb",
+  "/access-practice-lab/src/family/hub.js?v=63442",
   "/access-practice-lab/src/family/journey-companion.js?v=55cc1",
   "/access-practice-lab/src/family/journey-link.js?v=e1584",
   "/access-practice-lab/src/family/journey.js?v=cd658",
-  "/access-practice-lab/src/family/moments.js?v=c840f",
+  "/access-practice-lab/src/family/moments.js?v=8102c",
   "/access-practice-lab/src/family/next-step.js?v=574f9",
   "/access-practice-lab/src/family/planner.js?v=44423",
   "/access-practice-lab/src/family/progress.js?v=cf944",
@@ -1267,8 +1267,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
   "/access-practice-lab/src/museum/living.js?v=d07fa",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=dd1b8",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=2a965",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=e2372",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=26ac3",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
