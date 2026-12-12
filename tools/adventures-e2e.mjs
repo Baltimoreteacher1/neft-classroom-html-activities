@@ -273,7 +273,7 @@ try {
   await page.waitForFunction(() => new URLSearchParams(location.search).get("scene") === "0");
   await settle(page);
   ok(
-    (await page.locator(".adv-progress .chip").innerText()).includes("On my own"),
+    (await page.locator(".adv-progress .adv-support-toggle").innerText()).includes("On my own"),
     "the learner chose to work on their own",
   );
   for (const [i, s] of scenes.entries()) {
@@ -291,7 +291,7 @@ try {
         `${label}: Help in Spanish shows the Spanish text`,
       );
       ok(
-        (await page.locator(".adv-progress .chip").innerText()).includes("With help"),
+        (await page.locator(".adv-progress .adv-support-toggle").innerText()).includes("With help"),
         `${label}: opening Spanish marks the mission supported`,
       );
       if (SHOTS) await shot(page, "story-1280");

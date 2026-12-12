@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "4b82fda20fb6";
+const BUILD_HASH = "260a4809d2ce";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=02372",
   "/access-practice-lab/acc.css?v=fddb7",
   "/access-practice-lab/studios.css?v=92b3c",
-  "/access-practice-lab/src/main.js?v=cbcf9",
+  "/access-practice-lab/src/main.js?v=de96d",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=bbeba",
   "/access-practice-lab/src/util.js?v=04077",
@@ -1681,7 +1681,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/activity-studio.js?v=f25a9",
   "/access-practice-lab/src/views/activity.js?v=4d676",
   "/access-practice-lab/src/views/adventures-scenes.js?v=8899b",
-  "/access-practice-lab/src/views/adventures.js?v=a5fbf",
+  "/access-practice-lab/src/views/adventures.js?v=e66b5",
   "/access-practice-lab/src/views/arena.js?v=3c53f",
   "/access-practice-lab/src/views/art-museum-domains.js?v=0d529",
   "/access-practice-lab/src/views/art-museum-draw.js?v=c0301",

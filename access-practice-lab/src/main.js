@@ -639,13 +639,6 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   // A route listed in data/studio-videos.json gets its video card; every other route does nothing here.
   void mountStudioVideo(root, location.pathname, () => token === app.rendering);
   syncPresent();
-  // Orientation on navigation only: the new screen settles in place (reduced motion turns this off).
-  if (swapPage) {
-    root.classList.remove("is-entering");
-    void root.offsetWidth;
-    root.classList.add("is-entering");
-    root.addEventListener("animationend", () => root.classList.remove("is-entering"), { once: true });
-  }
   app.rendered = true;
   // Shared links carry their grade context into a fresh browser.
   for (const link of root.querySelectorAll("a[href]")) {

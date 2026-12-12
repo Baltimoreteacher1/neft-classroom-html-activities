@@ -675,9 +675,12 @@ export function onClick(e, ctx) {
       a.lens = a.lens === ds.advInspect ? null : ds.advInspect;
       if (a.lens) a.seen = [...new Set([...(a.seen || []), a.lens])];
       const id = ds.advInspect;
-      done();
+      save(progress);
       // Keyboard and screen-reader users land on what they opened: the lens text, or the object when it closes.
-      requestAnimationFrame(() => (a.lens ? document.getElementById("advLensH") : document.querySelector(`[data-adv-inspect="${CSS.escape(id)}"]`))?.focus());
+      // Focus moves once the re-render has finished, so it is not lost to the old DOM or to keepFocus.
+      Promise.resolve(ctx.rerender()).then(() =>
+        (a.lens ? document.getElementById("advLensH") : document.querySelector(`[data-adv-inspect="${CSS.escape(id)}"]`))?.focus(),
+      );
       return true;
     }
     if (ds.advClue) {
@@ -689,8 +692,9 @@ export function onClick(e, ctx) {
       else a.aside = [...new Set([...(a.aside || []), ds.advClue])];
       const st = K.boardStatus(s, a.picked || []);
       a.ok = st.done;
-      done();
-      if (fromLens) requestAnimationFrame(() => document.getElementById("advLensH")?.focus());
+      save(progress);
+      const rendered = Promise.resolve(ctx.rerender());
+      if (fromLens) rendered.then(() => document.getElementById("advLensH")?.focus());
       return true;
     }
     if (ds.advUnclue) {
