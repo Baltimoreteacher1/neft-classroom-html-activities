@@ -11,6 +11,7 @@ import { clear, h, s } from "./dom.js";
 import { evidenceKey } from "./domain-style.js";
 import { forecastFor, transitionsByKey, validateAll } from "./forecast.js";
 import { KEYS, loadRealStudents, loadState, read, saveState, write } from "./store.js";
+import { bindCommandShortcut, openCommandPalette } from "./command-palette.js";
 import { renderAsk } from "./view-ask.js";
 import { renderAnalysis } from "./view-analysis.js";
 import { renderClassroom } from "./view-classroom.js";
@@ -36,11 +37,13 @@ const TABS = [
   { id: "today", dest: "overview", label: "Today", load: lazy("./view-today.js", "renderToday") },
   { id: "glance", dest: "overview", label: "Class at a glance", render: renderGlance },
   { id: "overview", dest: "overview", label: "Student overview", render: renderOverview },
+  { id: "usage", dest: "overview", label: "Usage & practice", load: lazy("./view-usage.js", "renderUsage") },
   { id: "ask", dest: "overview", label: "Ask the data", render: renderAsk },
   { id: "students", dest: "students", label: "Student profiles", render: renderStudents },
   { id: "evidence", dest: "students", label: "Classroom evidence", load: lazy("./view-evidence.js", "renderEvidence") },
   { id: "growth", dest: "growth", label: "Growth", render: renderGrowth },
   { id: "forecasts", dest: "growth", label: "Forecasts & scenarios", render: renderForecasts },
+  { id: "cohorts", dest: "growth", label: "Cohort & domain lab", load: lazy("./view-cohorts.js", "renderCohorts") },
   { id: "charts", dest: "growth", label: "Charts", load: lazy("./view-charts.js", "renderCharts") },
   { id: "analysis", dest: "growth", label: "Statistical lab", render: renderAnalysis },
   { id: "lab", dest: "growth", label: "Deeper tools", render: renderLab },
@@ -120,6 +123,10 @@ function sessionSet(k, v) {
     /* private mode: the choice simply is not remembered */
   }
 }
+
+bindCommandShortcut(() => ws);
+// Usage, cohort-lab, palette and report styles load after first paint so they never block the shell.
+document.head.append(h("link", { rel: "stylesheet", href: "/access-teacher/predictive/studio-insights.css?v=2026.12.12" }));
 
 function load() {
   ws.live = null;
@@ -233,6 +240,7 @@ function topbar() {
     h("label", { class: "pi-tech", for: "piTech" }, tech, " Show technical detail"),
     dataAnalysisMenu(),
     moreMenu(),
+    h("button", { type: "button", class: "btn pi-quickjump", id: "piQuickJump", "aria-keyshortcuts": "Control+K Meta+K", on: { click: () => openCommandPalette(ws) } }, "Quick jump ⌘K"),
     h(
       "button",
       { type: "button", class: `btn pi-import${ws.tab === "data" ? " is-on" : ""}`, id: "piImportBtn", "aria-pressed": String(ws.tab === "data"), on: { click: () => ws.go("data") } },

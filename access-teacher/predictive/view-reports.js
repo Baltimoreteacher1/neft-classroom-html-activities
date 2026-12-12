@@ -1,21 +1,34 @@
-// Reporting Studio: individual analysis, growth, classroom, family-friendly summary (English or Spanish) and a
-// forecast report (only when a validated model supports one). Reports are built on this device from the data
-// in the current mode; Print saves a PDF through the browser; CSV exports the records shown. Every report
-// carries assessment dates, provenance and the generation date, and is marked confidential.
-import { fmt1, h, table } from "./dom.js";
+// Publisher Reporting Studio: Executive Class Briefing, Usage & Engagement Report, Student Analysis,
+// Growth, Classroom, Bilingual Family Summary (EN / ES / Both), Forecast (only when validated), and
+// Language Story. Built 100% on-device with inline vector charts, customizable local masthead, Copy
+// executive summary, Print/Save PDF, and CSV export.
+import { activityColumns } from "./charts2.js";
+import { classArchetypes } from "./cohort-analytics.js";
+import { fmt1, h, pct, table } from "./dom.js";
+import { SERIES_KEYS } from "./forecast.js";
 import { recordsToCSV } from "./import.js";
 import { classSummary, comparableSteps, domainProfile, levelName } from "./interpret.js";
-import { SERIES_KEYS } from "./forecast.js";
 import { findingsFor } from "./planner.js";
 import { practicePlan } from "./practice.js";
 import { recordsOf } from "./records.js";
+import {
+  buildExecutiveText,
+  classMedianSpreadSvg,
+  levelBandBarSvg,
+  reportMasthead,
+  studentDomainBarsSvg,
+} from "./report-visuals.js";
+import { ASSESSMENTS, COMPOSITE_INFO, COMPOSITES, DOMAINS } from "./rules.js";
 import { audit } from "./store.js";
-import { ASSESSMENTS, DOMAINS } from "./rules.js";
+import { classUsageReport, usageToCSV } from "./usage-analytics.js";
+import { usageSummary } from "./usage.js";
 import { assessmentLabel, emptyState, studentPicker, subnav } from "./view-common.js";
 import { scoreTable } from "./view-overview.js";
 
 const TYPES = [
+  ["executive", "Executive brief"],
   ["student", "Student analysis"],
+  ["usage", "Usage & engagement"],
   ["growth", "Growth"],
   ["class", "Classroom"],
   ["family", "Family summary"],
@@ -23,6 +36,44 @@ const TYPES = [
   ["story", "Language story"],
 ];
 const BULK = new Set(["family", "story", "student"]);
+
+/** Optional local-only report masthead branding (school, teacher, term). Never leaves the browser. */
+function brandEditor(ws) {
+  const brand = (ws.state.reportBrand ||= { school: "", teacher: "", term: "" });
+  const field = (id, key, label, placeholder) =>
+    h(
+      "label",
+      { class: "pi-field", for: id },
+      h("span", {}, label),
+      h("input", {
+        id,
+        type: "text",
+        maxlength: "80",
+        placeholder,
+        value: brand[key] || "",
+        on: {
+          change: (e) => {
+            brand[key] = e.target.value.trim();
+            ws.save();
+            ws.rerender();
+          },
+        },
+      }),
+    );
+
+  return h(
+    "details",
+    { class: "pi-card pi-more pi-pub-brand no-print" },
+    h("summary", {}, "Customize report header (school, teacher, term — saved on this device)"),
+    h(
+      "div",
+      { class: "pi-gl-filters" },
+      field("piBrandSchool", "school", "School or program", "e.g. Harborview Middle School"),
+      field("piBrandTeacher", "teacher", "Prepared by", "e.g. Mr. Neft, ESOL Dept."),
+      field("piBrandTerm", "term", "Term or window", "e.g. Spring 2026 PLC Review"),
+    ),
+  );
+}
 
 /** Every result, grouped into eras that may be compared, with a sentence per era. */
 function storyReport(ws, st) {
@@ -41,7 +92,10 @@ function storyReport(ws, st) {
     const gradeLabel = grade == null ? "grade not recorded" : `grade ${grade}`;
     const first = list[0].composites.Overall.level;
     const last = list.at(-1).composites.Overall.level;
-    const span = grade != null && list.length > 1 && first != null && last != null ? Math.round((last - first) * 10) / 10 : null;
+    const span =
+      grade != null && list.length > 1 && first != null && last != null
+        ? Math.round((last - first) * 10) / 10
+        : null;
     return h(
       "section",
       { class: "pi-story-era" },
@@ -58,17 +112,28 @@ function storyReport(ws, st) {
       table(
         `${test} results`,
         ["Year", "Tested grade", "Date", ...DOMAINS, "Overall"],
-        list.map((r) => [r.academicYear, r.grade ?? "—", r.administrationDate || "—", ...DOMAINS.map((d) => fmt1(r.domains[d].level)), fmt1(r.composites.Overall.level)]),
+        list.map((r) => [
+          r.academicYear,
+          r.grade ?? "—",
+          r.administrationDate || "—",
+          ...DOMAINS.map((d) => fmt1(r.domains[d].level)),
+          fmt1(r.composites.Overall.level),
+        ]),
       ),
     );
   });
   return frame(
     ws,
+    "Language Story",
     `Language story: ${st.name}`,
     h(
       "div",
       {},
-      h("p", {}, `${recs.length} result${recs.length === 1 ? "" : "s"} on file. Groups are kept apart where WIDA changed the test, scale, cut scores or tested grade. WIDA proficiency levels are grade-specific.`),
+      h(
+        "p",
+        {},
+        `${recs.length} result${recs.length === 1 ? "" : "s"} on file. Groups are kept apart where WIDA changed the test, scale, cut scores or tested grade. WIDA proficiency levels are grade-specific.`,
+      ),
       ...sections,
       notes(ws, `story:${st.id}`),
     ),
@@ -91,24 +156,13 @@ function bulkReports(ws, make) {
   );
 }
 
-function frame(ws, title, body, recs) {
+function frame(ws, badge, title, body, recs) {
   const dates = [...new Set(recs.map((r) => assessmentLabel(r, ASSESSMENTS)))];
+  const sources = [...new Set(recs.map((r) => `${r.sourceType}${r.sourceVerified ? "" : " (unverified)"}`))];
   return h(
     "article",
-    { class: "pi-report", id: "piReport", "aria-label": title },
-    h(
-      "p",
-      { class: "pi-report-conf" },
-      ws.mode === "demo"
-        ? "SAMPLE CLASS: fictional students and results for practice."
-        : "Confidential student record. Share only with people authorized to see it.",
-    ),
-    h("h2", {}, title),
-    h(
-      "p",
-      { class: "fine" },
-      `Generated ${new Date().toLocaleDateString()} · The Language Page, WIDA Data Studio · Data from: ${dates.join("; ") || "no results"} · Source: ${[...new Set(recs.map((r) => `${r.sourceType}${r.sourceVerified ? "" : " (unverified)"}`))].join(", ") || "—"}`,
-    ),
+    { class: "pi-report pi-pub-report", id: "piReport", "aria-label": title },
+    reportMasthead({ ws, badge, title, dates, sources }),
     body,
   );
 }
@@ -128,25 +182,209 @@ function notes(ws, key) {
   return h("label", { class: "pi-field" }, h("span", {}, "Teacher notes"), t);
 }
 
+/** NEW: Publisher-grade Executive Class Briefing for PLCs, grade teams & school leaders. */
+function executiveReport(ws) {
+  const sum = classSummary(ws.students);
+  const usage = classUsageReport(ws.students, { today: ws.today });
+  const archetypes = classArchetypes(ws.students);
+  const recs = sum.groups.flatMap((g) => g.records.map((x) => x.record));
+  const primary = sum.groups[0] || null;
+
+  return frame(
+    ws,
+    "Executive Class Briefing",
+    "Multilingual Learner Class Data Briefing",
+    h(
+      "div",
+      { class: "pi-stack" },
+      h(
+        "div",
+        { class: "pi-kpis pi-pub-kpis" },
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Students"), h("strong", { class: "pi-kpi-value" }, String(sum.total)), h("span", { class: "pi-kpi-note" }, `${sum.total - sum.missing} with official scores`)),
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Comparable pairs"), h("strong", { class: "pi-kpi-value" }, String(sum.multi)), h("span", { class: "pi-kpi-note" }, "Same-scale annual pairs")),
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Practice volume"), h("strong", { class: "pi-kpi-value" }, String(usage.totalActivities)), h("span", { class: "pi-kpi-note" }, `${usage.activeStudents} active · ${usage.independentShare == null ? "—" : pct(usage.independentShare)} own`)),
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Focus alignment"), h("strong", { class: "pi-kpi-value" }, `${usage.alignmentCounts.aligned} of ${sum.total}`), h("span", { class: "pi-kpi-note" }, usage.alignmentCounts.rebalance ? `${usage.alignmentCounts.rebalance} to rebalance` : "Well aligned")),
+      ),
+      primary
+        ? h(
+            "section",
+            { class: "pi-pub-sec" },
+            h(
+              "h3",
+              {},
+              `Primary cohort profile: ${ASSESSMENTS[primary.type].short} ${primary.year}, ${primary.grade == null ? "grade not recorded" : `Grade ${primary.grade}`} (${primary.records.length} students)`,
+            ),
+            h(
+              "p",
+              { class: "fine" },
+              `${primary.words}. Proficiency levels are grade-specific and are never pooled across grades, versions, or the 2025-26 scale reset.${sum.groups.length > 1 ? ` ${sum.groups.length - 1} other cohort version(s) appear in the Classroom report.` : ""}`,
+            ),
+            classMedianSpreadSvg(primary),
+            levelBandBarSvg(primary),
+          )
+        : h("p", { class: "pi-note" }, "No official score cohorts on file yet."),
+      archetypes.groups.length
+        ? h(
+            "section",
+            { class: "pi-pub-sec" },
+            h("h3", {}, "Language profile patterns & instructional bridges"),
+            table(
+              "Class breakdown by strengths-based profile pattern",
+              ["Pattern", "Students", "Instructional bridge"],
+              archetypes.groups.map((g) => [g.label, String(g.count), g.move]),
+            ),
+          )
+        : null,
+      Object.values(ws.state.groups || {}).length
+        ? h(
+            "section",
+            { class: "pi-pub-sec" },
+            h("h3", {}, "Approved temporary groups"),
+            h(
+              "ul",
+              {},
+              Object.values(ws.state.groups).map((g) =>
+                h("li", {}, `${g.name}: ${g.members.length} student${g.members.length === 1 ? "" : "s"}`),
+              ),
+            ),
+          )
+        : null,
+      h(
+        "p",
+        { class: "fine" },
+        "Interpretation note: Official WIDA scores are one sample of language on one day and are shown alongside — never combined with — Language Page classroom practice counts. This briefing supports instructional planning and never decides placement or reclassification.",
+      ),
+      notes(ws, "executive"),
+    ),
+    recs,
+  );
+}
+
+/** NEW: Dedicated Usage & Engagement Report (class + per-student alignment). */
+function usageReport(ws) {
+  const usage = classUsageReport(ws.students, { today: ws.today });
+  const recs = ws.students.flatMap((s) => recordsOf(s));
+  return frame(
+    ws,
+    "Usage & Engagement Report",
+    "The Language Page Practice & Alignment Report",
+    h(
+      "div",
+      { class: "pi-stack" },
+      h(
+        "div",
+        { class: "pi-kpis pi-pub-kpis" },
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Total activities"), h("strong", { class: "pi-kpi-value" }, String(usage.totalActivities))),
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Active students"), h("strong", { class: "pi-kpi-value" }, `${usage.activeStudents} of ${usage.totalStudents}`)),
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Independent share"), h("strong", { class: "pi-kpi-value" }, usage.independentShare == null ? "—" : pct(usage.independentShare))),
+        h("div", { class: "pi-kpi" }, h("span", { class: "pi-kpi-label" }, "Aligned with focus"), h("strong", { class: "pi-kpi-value" }, `${usage.alignmentCounts.aligned} of ${usage.totalStudents}`)),
+      ),
+      usage.weeks.length
+        ? h(
+            "section",
+            { class: "pi-pub-sec" },
+            h("h3", {}, "Weekly practice volume by domain"),
+            activityColumns({
+              title: "Weekly practice activities by domain",
+              weeks: usage.weeks,
+              domains: DOMAINS,
+            }),
+          )
+        : null,
+      table(
+        "Domain practice volume and scaffold independence",
+        ["Domain", "Activities", "Independent share", "Avg. with support", "Avg. on own"],
+        usage.domainSupport.map((d) => [
+          d.domain,
+          String(d.count),
+          d.independentShare == null ? "—" : pct(d.independentShare),
+          pct(d.supportedMean),
+          pct(d.independentMean),
+        ]),
+      ),
+      table(
+        "Student engagement and WIDA focus alignment",
+        ["Student", "Activities", "On own", "WIDA focus domain", "Focus share", "Alignment"],
+        usage.rows.map((r) => [
+          r.name,
+          String(r.total),
+          r.independentShare == null ? "—" : pct(r.independentShare),
+          r.focus ? `${r.focus.domain} (${fmt1(r.focus.level)})` : "—",
+          r.focusShare == null ? "—" : `${Math.round(r.focusShare * 100)}%`,
+          r.alignment.label,
+        ]),
+      ),
+      h(
+        "p",
+        { class: "fine" },
+        "Practice activity counts describe engagement on The Language Page. They are kept strictly separate from official WIDA proficiency levels and are never converted into test scores.",
+      ),
+      notes(ws, "usage"),
+    ),
+    recs,
+  );
+}
+
 function studentReport(ws, st) {
   const recs = recordsOf(st);
   const rec = recs.at(-1);
   if (!rec) return h("p", { class: "pi-note" }, "No results on file for this student.");
   const prof = domainProfile(rec);
+  const use = usageSummary(st.entries || []);
   return frame(
     ws,
+    "Student Language Analysis",
     `Language analysis: ${st.name}`,
     h(
       "div",
-      {},
-      scoreTable(rec),
-      h("p", {}, prof.text),
-      h("h3", {}, "Instructional priorities"),
+      { class: "pi-stack" },
       h(
-        "ul",
-        {},
-        findingsFor(rec).map((f) =>
-          h("li", {}, `${f.domain}: ${f.gather} Then ${f.teach[0].toLowerCase()}`),
+        "section",
+        { class: "pi-pub-sec" },
+        h("h3", {}, "Domain proficiency profile"),
+        studentDomainBarsSvg(rec),
+        h("p", {}, prof.text),
+      ),
+      scoreTable(rec),
+      h(
+        "div",
+        { class: "pi-pub-comp-strip" },
+        COMPOSITES.map((c) => {
+          const sc = rec.composites[c];
+          return h(
+            "div",
+            { class: "pi-pub-comp" },
+            h("span", { class: "fine" }, COMPOSITE_INFO[c].label),
+            h(
+              "strong",
+              {},
+              sc.level != null
+                ? `${sc.level.toFixed(1)} ${levelName(sc.level)}`
+                : sc.calculatedScale != null
+                  ? `Scale ${sc.calculatedScale}*`
+                  : "—",
+            ),
+          );
+        }),
+      ),
+      use.total
+        ? h(
+            "p",
+            { class: "pi-usage-callout" },
+            h("strong", {}, "Practice on The Language Page (separate from WIDA scores): "),
+            `${use.total} logged activities across ${use.weeks} week${use.weeks === 1 ? "" : "s"} (${pct(use.independentShare)} completed independently). Most practiced: ${use.most || "—"}; least practiced: ${use.least || "—"}.`,
+          )
+        : null,
+      h(
+        "section",
+        { class: "pi-pub-sec" },
+        h("h3", {}, "Instructional priorities"),
+        h(
+          "ul",
+          { class: "pi-pub-priorities" },
+          findingsFor(rec).map((f) =>
+            h("li", {}, h("strong", {}, `${f.domain}: `), `${f.gather} Then ${f.teach[0].toLowerCase()}`),
+          ),
         ),
       ),
       notes(ws, `student:${st.id}`),
@@ -159,23 +397,26 @@ function growthReport(ws, st) {
   const steps = comparableSteps(st);
   return frame(
     ws,
+    "Longitudinal Growth Report",
     `Growth: ${st.name}`,
     h(
       "div",
-      {},
+      { class: "pi-stack" },
       steps.length
         ? steps.map((s) =>
-            s.levelsComparable
+            s.levelsComparable || s.scalesComparable
               ? table(
                   `${assessmentLabel(s.from, ASSESSMENTS)} to ${assessmentLabel(s.to, ASSESSMENTS)}`,
-                  ["Score", "Before", "After", "Observed change"],
+                  ["Score", "Before", "After", "Observed level change", "Scale change", "Beyond error?"],
                   s.rows.map((r) => [
                     r.key,
                     fmt1(r.from.level),
                     fmt1(r.to.level),
                     r.levelChange == null
-                      ? "—"
-                      : `${r.levelChange > 0 ? "+" : ""}${r.levelChange.toFixed(1)}${r.beyondError === false ? " (within measurement error)" : ""}`,
+                      ? "Grade-specific"
+                      : `${r.levelChange > 0 ? "+" : ""}${r.levelChange.toFixed(1)}${r.beyondError === false ? " (within error)" : ""}`,
+                    r.scaleChange == null ? "—" : `${r.scaleChange > 0 ? "+" : ""}${r.scaleChange}`,
+                    r.beyondError == null ? "Not supplied" : r.beyondError ? "Yes" : "No",
                   ]),
                 )
               : h(
@@ -192,7 +433,7 @@ function growthReport(ws, st) {
       h(
         "p",
         { class: "fine" },
-        "Changes are observed differences between two reported results. With two results there is no trend; proficiency levels are not equal steps.",
+        "Changes are observed differences between two reported results. Proficiency levels are grade-specific; across grades on the same scale version, scale scores show growth alongside the 95% combined measurement error.",
       ),
       notes(ws, `growth:${st.id}`),
     ),
@@ -205,10 +446,11 @@ function classReport(ws) {
   const recs = sum.groups.flatMap((g) => g.records.map((x) => x.record));
   return frame(
     ws,
+    "Classroom Roster Analysis",
     "Classroom analysis",
     h(
       "div",
-      {},
+      { class: "pi-stack" },
       h(
         "p",
         {},
@@ -248,6 +490,7 @@ function classReport(ws) {
 
 const FAMILY = {
   en: {
+    badge: "Family Conference Summary",
     title: (n) => `How ${n} is growing in English`,
     intro:
       "This test looks at how your child uses English for listening, speaking, reading and writing. These results are one part of your child's learning story.",
@@ -266,8 +509,10 @@ const FAMILY = {
     note: "Scores are one piece of information. Teachers also look at your child's work in class.",
     editMessage: "Add a message for the family (optional)",
     messageHint: "This message appears in the report. Keep it appropriate to share with the family.",
+    practiceHead: "Practice together on The Language Page (free, no account)",
   },
   es: {
+    badge: "Resumen para la familia",
     title: (n) => `Cómo crece ${n} en inglés`,
     intro:
       "Esta prueba observa cómo su hijo o hija usa el inglés para escuchar, hablar, leer y escribir. Estos resultados son una parte de su aprendizaje.",
@@ -286,6 +531,7 @@ const FAMILY = {
     note: "Los puntajes son solo una parte de la información. Los maestros también miran el trabajo de su hijo o hija en clase.",
     editMessage: "Agregue un mensaje para la familia (opcional)",
     messageHint: "Este mensaje aparecerá en el informe. Escriba algo apropiado para compartir con la familia.",
+    practiceHead: "Practiquen juntos en The Language Page (gratis, sin cuenta)",
   },
 };
 const DOMAIN_ES = {
@@ -294,12 +540,15 @@ const DOMAIN_ES = {
   Reading: "leer",
   Writing: "escribir",
 };
+const DOMAIN_ES_CAP = {
+  Listening: "Escuchar",
+  Speaking: "Hablar",
+  Reading: "Leer",
+  Writing: "Escribir",
+};
 
-function familyReport(ws, st) {
-  const lang = ws.sub.familyLang || "en";
+function familySingleBlock(ws, st, rec, lang, { showEditor = true } = {}) {
   const T = FAMILY[lang];
-  const rec = recordsOf(st).at(-1);
-  if (!rec) return h("p", { class: "pi-note" }, "No results on file for this student.");
   const prof = domainProfile(rec);
   const dn = (d) => (lang === "es" ? DOMAIN_ES[d] : d.toLowerCase());
   const goal = (ws.state.goals[st.id] || []).at(-1);
@@ -315,28 +564,104 @@ function familyReport(ws, st) {
     },
     message,
   );
-  const messageEditor = h(
-    "label",
-    { class: "pi-field no-print" },
-    h("span", {}, T.editMessage),
-    h("textarea", {
-      rows: 3,
-      maxlength: "600",
-      "data-family-message": "",
-      "aria-label": T.editMessage,
-      value: message,
-      on: {
-        input: (event) => {
-          const value = event.currentTarget.value.slice(0, 600);
-          translated[lang] = value;
-          teacherMessage.textContent = value;
-          teacherMessage.hidden = !value.trim();
-          ws.save();
-        },
-      },
-    }),
-    h("small", {}, T.messageHint),
+  const messageEditor = showEditor
+    ? h(
+        "label",
+        { class: "pi-field no-print" },
+        h("span", {}, T.editMessage),
+        h("textarea", {
+          rows: 3,
+          maxlength: "600",
+          "data-family-message": "",
+          "aria-label": T.editMessage,
+          value: message,
+          on: {
+            input: (event) => {
+              const value = event.currentTarget.value.slice(0, 600);
+              translated[lang] = value;
+              teacherMessage.textContent = value;
+              teacherMessage.hidden = !value.trim();
+              ws.save();
+            },
+          },
+        }),
+        h("small", {}, T.messageHint),
+      )
+    : null;
+
+  return h(
+    "div",
+    { lang, class: "pi-stack pi-pub-family-pane" },
+    h("p", {}, T.intro),
+    h("p", {}, T.context),
+    studentDomainBarsSvg(rec, { labels: lang === "es" ? DOMAIN_ES_CAP : null }),
+    h(
+      "ul",
+      { class: "pi-family-levels" },
+      DOMAINS.filter((d) => rec.domains[d].level != null).map((d) =>
+        h(
+          "li",
+          {},
+          h("strong", {}, `${lang === "es" ? DOMAIN_ES_CAP[d] : d}: `),
+          `${T.level} ${fmt1(rec.domains[d].level)}${lang === "en" ? ` (${levelName(rec.domains[d].level)})` : ""}`,
+        ),
+      ),
+    ),
+    prof.strength && prof.gap > 0 ? h("p", {}, T.strong(dn(prof.strength))) : null,
+    prof.need && prof.gap > 0 ? h("p", {}, T.next(dn(prof.need))) : null,
+    goal?.student ? h("p", {}, h("strong", {}, `${T.goal}: `), goal.student) : null,
+    h("h3", {}, T.home),
+    h(
+      "ul",
+      {},
+      T.ideas.map((x) => h("li", {}, x)),
+    ),
+    h("h3", {}, T.practiceHead),
+    h(
+      "ul",
+      { class: "pi-family-links" },
+      practicePlan(rec, { max: 1 }).map((p) =>
+        h(
+          "li",
+          {},
+          h("a", { href: `${location.origin}${p.activities[0].href}` }, p.activities[0].title),
+          ` · ${p.domain === "Vocabulary" ? (lang === "es" ? "palabras" : "words") : lang === "es" ? DOMAIN_ES[p.domain] : p.domain.toLowerCase()}`,
+        ),
+      ),
+    ),
+    h("p", { class: "fine" }, T.note),
+    messageEditor,
+    teacherMessage,
+    lang === "es"
+      ? h(
+          "p",
+          { class: "fine no-print" },
+          "Spanish text is a draft; it has not been reviewed by a native speaker.",
+        )
+      : null,
   );
+}
+
+function familyReport(ws, st) {
+  const lang = ws.sub.familyLang || "en";
+  const rec = recordsOf(st).at(-1);
+  if (!rec) return h("p", { class: "pi-note" }, "No results on file for this student.");
+
+  const body =
+    lang === "both"
+      ? h(
+          "div",
+          { class: "pi-bilingual-grid" },
+          h("section", {}, h("h3", {}, FAMILY.en.title(st.name)), familySingleBlock(ws, st, rec, "en")),
+          h("section", {}, h("h3", { lang: "es" }, FAMILY.es.title(st.name)), familySingleBlock(ws, st, rec, "es", { showEditor: false })),
+        )
+      : familySingleBlock(ws, st, rec, lang);
+
+  const title =
+    lang === "both"
+      ? `${FAMILY.en.title(st.name)} / ${FAMILY.es.title(st.name)}`
+      : FAMILY[lang].title(st.name);
+
   return h(
     "div",
     {},
@@ -346,63 +671,11 @@ function familyReport(ws, st) {
       [
         ["en", "English"],
         ["es", "Español"],
+        ["both", "Bilingual (EN + ES)"],
       ],
       lang,
     ),
-    frame(
-      ws,
-      T.title(st.name),
-      h(
-        "div",
-        { lang },
-        h("p", {}, T.intro),
-      h("p", {}, T.context),
-        h(
-          "ul",
-          { class: "pi-family-levels" },
-          DOMAINS.filter((d) => rec.domains[d].level != null).map((d) =>
-            h(
-              "li",
-              {},
-              h(
-                "strong",
-                {},
-                `${lang === "es" ? DOMAIN_ES[d][0].toUpperCase() + DOMAIN_ES[d].slice(1) : d}: `,
-              ),
-              `${T.level} ${fmt1(rec.domains[d].level)}${lang === "en" ? ` (${levelName(rec.domains[d].level)})` : ""}`,
-            ),
-          ),
-        ),
-        prof.strength && prof.gap > 0 ? h("p", {}, T.strong(dn(prof.strength))) : null,
-        prof.need && prof.gap > 0 ? h("p", {}, T.next(dn(prof.need))) : null,
-        goal?.student ? h("p", {}, h("strong", {}, `${T.goal}: `), goal.student) : null,
-        h("h3", {}, T.home),
-        h(
-          "ul",
-          {},
-          T.ideas.map((x) => h("li", {}, x)),
-        ),
-        h("h3", {}, lang === "es" ? "Practiquen juntos en The Language Page (gratis, sin cuenta)" : "Practice together on The Language Page (free, no account)"),
-        h(
-          "ul",
-          { class: "pi-family-links" },
-          practicePlan(rec, { max: 1 }).map((p) =>
-            h("li", {}, h("a", { href: `${location.origin}${p.activities[0].href}` }, p.activities[0].title), ` · ${p.domain === "Vocabulary" ? (lang === "es" ? "palabras" : "words") : lang === "es" ? DOMAIN_ES[p.domain] : p.domain.toLowerCase()}`),
-          ),
-        ),
-        h("p", { class: "fine" }, T.note),
-      messageEditor,
-      teacherMessage,
-        lang === "es"
-          ? h(
-              "p",
-              { class: "fine no-print" },
-              "Spanish text is a draft; it has not been reviewed by a native speaker.",
-            )
-          : null,
-      ),
-      [rec],
-    ),
+    frame(ws, lang === "es" ? FAMILY.es.badge : FAMILY.en.badge, title, body, [rec]),
   );
 }
 
@@ -417,10 +690,11 @@ function forecastReport(ws, st) {
     );
   return frame(
     ws,
+    "Validated Forecast Report",
     `Forecast: ${st.name}`,
     h(
       "div",
-      {},
+      { class: "pi-stack" },
       table(
         "Validated forecast ranges",
         ["Score", "Year forecast", "Expected", "80% range", "Model", "Held-out error (MAE)"],
@@ -467,9 +741,11 @@ function download(name, text) {
 
 export function renderReports(ws) {
   if (!ws.students.length) return emptyState(ws);
-  const type = ws.sub.report || "student";
+  const type = ws.sub.report || "executive";
   const st = ws.student();
   const makers = {
+    executive: () => executiveReport(ws),
+    usage: () => usageReport(ws),
     student: (x) => studentReport(ws, x),
     growth: (x) => growthReport(ws, x),
     class: () => classReport(ws),
@@ -477,21 +753,58 @@ export function renderReports(ws) {
     forecast: (x) => forecastReport(ws, x),
     story: (x) => storyReport(ws, x),
   };
+  const isClassWide = type === "class" || type === "executive" || type === "usage";
   const all = BULK.has(type) && ws.sub.reportAll === "all";
   const body = all ? bulkReports(ws, makers[type]) : makers[type](st);
-  const rows = (type === "class" ? ws.students : [st]).flatMap((s) =>
+  const rows = (isClassWide ? ws.students : [st]).flatMap((s) =>
     recordsOf(s).map((record) => ({ name: s.name, record })),
   );
+
+  const copySummary = async () => {
+    const sum = classSummary(ws.students);
+    const usage = classUsageReport(ws.students, { today: ws.today });
+    const archetypes = classArchetypes(ws.students);
+    const text = buildExecutiveText({ ws, sum, usage, archetypes });
+    try {
+      await navigator.clipboard.writeText(text);
+      ws.announce("Executive briefing copied to clipboard.");
+    } catch {
+      ws.announce("Clipboard copy was blocked; use Print or Export CSV instead.");
+    }
+  };
+
   return h(
     "div",
     { class: "pi-stack" },
     subnav(ws, "report", TYPES, type),
-    BULK.has(type) ? subnav(ws, "reportAll", [["one", "One student"], ["all", "Whole class (one page each)"]], ws.sub.reportAll || "one") : null,
-    type === "class" || all ? null : studentPicker(ws),
-    type === "family" && all ? subnav(ws, "familyLang", [["en", "English"], ["es", "Español"]], ws.sub.familyLang || "en") : null,
+    BULK.has(type)
+      ? subnav(
+          ws,
+          "reportAll",
+          [
+            ["one", "One student"],
+            ["all", "Whole class (one page each)"],
+          ],
+          ws.sub.reportAll || "one",
+        )
+      : null,
+    isClassWide || all ? null : studentPicker(ws),
+    type === "family" && all
+      ? subnav(
+          ws,
+          "familyLang",
+          [
+            ["en", "English"],
+            ["es", "Español"],
+            ["both", "Bilingual (EN + ES)"],
+          ],
+          ws.sub.familyLang || "en",
+        )
+      : null,
+    brandEditor(ws),
     h(
       "div",
-      { class: "pi-row no-print" },
+      { class: "pi-row pi-pub-actions no-print" },
       h(
         "button",
         {
@@ -511,17 +824,34 @@ export function renderReports(ws) {
           on: {
             click: () => {
               audit("export-csv", { type, mode: ws.mode, records: rows.length });
-              download(
-                `${ws.mode === "demo" ? "synthetic-" : ""}wida-${type}-${new Date().toISOString().slice(0, 10)}.csv`,
-                recordsToCSV(rows),
-              );
+              if (type === "usage") {
+                download(
+                  `${ws.mode === "demo" ? "synthetic-" : ""}wida-usage-${new Date().toISOString().slice(0, 10)}.csv`,
+                  usageToCSV(classUsageReport(ws.students, { today: ws.today })),
+                );
+              } else {
+                download(
+                  `${ws.mode === "demo" ? "synthetic-" : ""}wida-${type}-${new Date().toISOString().slice(0, 10)}.csv`,
+                  recordsToCSV(rows),
+                );
+              }
             },
           },
         },
         "Export CSV",
       ),
+      type === "executive"
+        ? h(
+            "button",
+            {
+              type: "button",
+              class: "btn ghost",
+              on: { click: copySummary },
+            },
+            "Copy executive brief",
+          )
+        : null,
     ),
     body,
   );
 }
-

@@ -146,7 +146,17 @@ export const newState = () => ({
   domain: "",
   key: "",
   status: "",
+  search: "",
 });
+
+const QUICK_PRESETS = [
+  { id: "report-student-progress", who: "student", family: "report", label: "Student progress sheet" },
+  { id: "report-family-conference", who: "student", family: "report", label: "Bilingual family conference" },
+  { id: "meeting-esol-data", who: "student", family: "meeting", label: "ESOL data meeting" },
+  { id: "report-el-committee", who: "student", family: "report", label: "EL committee sheet" },
+  { id: "report-class-summary", who: "group", family: "report", label: "Class summary" },
+  { id: "inst-grouping-roster", who: "group", family: "instructional", label: "Flexible grouping roster" },
+];
 
 export function renderDocuments(ws) {
   if (!ws.students.length) return emptyState(ws);
@@ -323,34 +333,96 @@ export function renderDocuments(ws) {
 
   const purpose = () => {
     const k = kind();
+    const q = (ui.search || "").trim().toLowerCase();
     const counts = Object.fromEntries(
       DOC_FAMILIES.map((f) => [f.id, templatesFor(k, f.id).length]),
     );
     if (!counts[ui.family]) ui.family = DOC_FAMILIES.find((f) => counts[f.id])?.id || ui.family;
-    const list = templatesFor(k, ui.family);
+    const list = q
+      ? templatesFor(k).filter((t) =>
+          `${t.title.en} ${t.purpose} ${t.audience}`.toLowerCase().includes(q),
+        )
+      : templatesFor(k, ui.family);
     return h(
       "section",
       { class: "docs-step", "aria-labelledby": "docs-h-purpose" },
       h("h3", { id: "docs-h-purpose" }, "2. What is it for?"),
       h(
         "div",
-        { class: "pi-seg", role: "group", "aria-label": "Document family" },
-        DOC_FAMILIES.map((f) =>
+        { class: "docs-quick-bar no-print", role: "group", "aria-label": "Quick-start templates" },
+        h("span", { class: "fine" }, "Most used:"),
+        QUICK_PRESETS.map((p) =>
           h(
             "button",
             {
               type: "button",
-              class: `btn small${ui.family === f.id ? " is-on" : ""}`,
-              "aria-pressed": String(ui.family === f.id),
-              disabled: !counts[f.id],
-              "data-fk": `fam-${f.id}`,
-              on: { click: () => ((ui.family = f.id), draw()) },
+              class: `pi-ask-chip${ui.template === p.id ? " is-on" : ""}`,
+              on: {
+                click: () => {
+                  ui.who = p.who;
+                  ui.family = p.family;
+                  ui.template = p.id;
+                  ui.search = "";
+                  draw();
+                },
+              },
             },
-            `${f.label} (${counts[f.id]})`,
+            p.label,
           ),
         ),
       ),
-      h("p", { class: "docs-note" }, DOC_FAMILIES.find((f) => f.id === ui.family)?.blurb),
+      h(
+        "div",
+        { class: "docs-filter-row" },
+        h(
+          "div",
+          { class: "pi-seg", role: "group", "aria-label": "Document family" },
+          DOC_FAMILIES.map((f) =>
+            h(
+              "button",
+              {
+                type: "button",
+                class: `btn small${!q && ui.family === f.id ? " is-on" : ""}`,
+                "aria-pressed": String(!q && ui.family === f.id),
+                disabled: !counts[f.id],
+                "data-fk": `fam-${f.id}`,
+                on: { click: () => ((ui.search = ""), (ui.family = f.id), draw()) },
+              },
+              `${f.label} (${counts[f.id]})`,
+            ),
+          ),
+        ),
+        h(
+          "label",
+          { class: "pi-field docs-search-field", for: "docs-search" },
+          h("span", { class: "visually-hidden" }, "Search document templates"),
+          h("input", {
+            id: "docs-search",
+            type: "search",
+            placeholder: "Search templates (e.g. family, MTSS, reclassification)…",
+            value: ui.search || "",
+            "data-fk": "docs-search",
+            on: {
+              input: (e) => {
+                ui.search = e.target.value;
+                draw();
+                const el = root.querySelector("#docs-search");
+                if (el) {
+                  el.focus();
+                  el.setSelectionRange(el.value.length, el.value.length);
+                }
+              },
+            },
+          }),
+        ),
+      ),
+      h(
+        "p",
+        { class: "docs-note" },
+        q
+          ? `${list.length} matching template${list.length === 1 ? "" : "s"} for "${ui.search.trim()}".`
+          : DOC_FAMILIES.find((f) => f.id === ui.family)?.blurb,
+      ),
       h(
         "ul",
         { class: "docs-cards" },
