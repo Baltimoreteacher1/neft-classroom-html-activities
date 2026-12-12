@@ -181,7 +181,9 @@ const surfaceFiles = [
     (f) => /\.js$/.test(f) && !f.startsWith("access-practice-lab/src/review/"),
   ),
   ...walk("lp", (f) => /\.html$/.test(f)),
-  ...walk("tools/lp/site", (f) => /\.mjs$/.test(f)),
+  // review-status.mjs is the status mark itself: it prints "Spanish reviewed by <role>" only when
+  // tools/lp/data/spanish-review.json holds a recorded review, so its own text is not a claim.
+  ...walk("tools/lp/site", (f) => /\.mjs$/.test(f) && f !== "tools/lp/site/review-status.mjs"),
   ...walk(
     "access-teacher",
     (f) => /\.(js|html)$/.test(f) && !f.startsWith("access-teacher/review/"),

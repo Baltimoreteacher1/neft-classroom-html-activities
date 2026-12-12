@@ -20,7 +20,7 @@ test("hub: six lab cards are toggle buttons, Museum is a link, Passport a button
   const progress = labProgress(empty, "3-5", ALL_MISSIONS);
   const out = toHtml(labCardsHTML(I, progress, "all", "3-5"));
   assert.equal((out.match(/aria-pressed="false"/g) || []).length, 6);
-  assert.equal((out.match(/<button/g) || []).length, 7);
+  assert.equal((out.match(/<button/g) || []).length, 8); // six labs, Passport, and the Case Files card (5a1da52b35)
   assert.match(out, /<a[^>]*href="[^"]*\/art-museum\?grades=3-5"/);
   assert.match(out, /<a[^>]*href="[^"]*\/museum\?grades=3-5"/);
   assert.match(out, /Language Museum/);
