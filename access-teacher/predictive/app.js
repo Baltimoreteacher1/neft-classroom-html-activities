@@ -231,6 +231,7 @@ function topbar() {
     { class: "pi-topbar pi-controls" },
     h("div", { class: "pi-seg pi-modes", role: "group", "aria-label": "Which class" }, modeBtn("demo", "Sample class"), modeBtn("real", "My class")),
     h("label", { class: "pi-tech", for: "piTech" }, tech, " Show technical detail"),
+    dataAnalysisMenu(),
     moreMenu(),
     h(
       "button",
@@ -306,6 +307,49 @@ function welcome() {
       ),
       " Scores stay on this device. Nothing is uploaded. ",
       h("a", { href: "?demo=1&tour=1", "data-welcome": "tour" }, "Take the 3-minute tour"),
+    ),
+  );
+}
+
+/**
+ * Data analysis: one menu for the analysis surfaces, plus the MSTAR Predictions & Planning Lab, which is a
+ * separate page (its own route) because it carries a state assessment registry and a plan workspace.
+ */
+function dataAnalysisMenu() {
+  const item = (id, label, note) =>
+    h(
+      "button",
+      { type: "button", class: "pi-more-item", "data-analysis": id, on: { click: (e) => (e.target.closest("details").open = false, ws.go(id)) } },
+      h("strong", {}, label),
+      h("span", {}, note),
+    );
+  const mstar = h(
+    "button",
+    {
+      type: "button",
+      class: "pi-more-item is-mstar",
+      "data-analysis": "mstar",
+      on: {
+        click: () => {
+          location.href =
+            ws.mode === "demo" ? "/access-teacher/predictive/mstar/?demo=1" : "/access-teacher/predictive/mstar/";
+        },
+      },
+    },
+    h("strong", {}, "MSTAR Predictions & Planning"),
+    h("span", {}, "Which Maryland test applies, what language it asks for, and the plan to teach it. Separate page."),
+  );
+  return h(
+    "details",
+    { class: "pi-more-menu pi-data-menu" },
+    h("summary", { class: "btn small", "aria-label": "Data analysis: forecasts, statistical lab, charts, MSTAR planning" }, "Data analysis"),
+    h(
+      "div",
+      { class: "pi-more-pop" },
+      item("forecasts", "Forecasts & scenarios", "What the validated models say, and what they refuse to say."),
+      item("analysis", "Statistical lab", "Validation, calibration and model eligibility for this class."),
+      item("charts", "Charts", "Domain profiles, growth and class patterns."),
+      mstar,
     ),
   );
 }

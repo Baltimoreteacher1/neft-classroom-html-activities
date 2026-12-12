@@ -18,7 +18,25 @@ export const KEYS = Object.freeze({
 
 export const SESSION_ONLY_KEY = "accessTeacher:v1:predictive:sessiononly";
 /** Keys the backup and the delete-everything control cover: the Studio's own stores plus the hub's two score stores. */
-export const BACKUP_KEYS = Object.freeze([KEYS.roster, KEYS.official, KEYS.imports, KEYS.interim, KEYS.audit, KEYS.real, KEYS.demo, KEYS.classData, KEYS.classDataDemo]);
+export const BACKUP_KEYS = Object.freeze([
+  KEYS.roster,
+  KEYS.official,
+  KEYS.imports,
+  KEYS.interim,
+  KEYS.audit,
+  KEYS.real,
+  KEYS.demo,
+  KEYS.classData,
+  KEYS.classDataDemo,
+  // The MSTAR Predictions & Planning Lab keeps its academic evidence, plans and observations in the same
+  // browser store, so the backup and the delete-everything control cover them too.
+  "accessTeacher:v1:mstar:academic:real",
+  "accessTeacher:v1:mstar:academic:demo",
+  "accessTeacher:v1:mstar:plans:real",
+  "accessTeacher:v1:mstar:plans:demo",
+  "accessTeacher:v1:mstar:observations:real",
+  "accessTeacher:v1:mstar:observations:demo",
+]);
 
 const local = () => {
   try {
