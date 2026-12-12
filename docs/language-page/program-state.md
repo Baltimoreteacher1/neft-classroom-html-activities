@@ -147,3 +147,17 @@ Built on `feat/lp-learning-cycle-award-20261201`. What and why: `learning-cycle/
 | Fix: lab backup restore now carries Learning Cycle records; teacher records are left out of the offline cache | `src/store.js`, `tools/sync-access-shell.mjs` |
 
 Pending a person: H-27 to H-30 and H-05, H-08, H-09, H-10. No study has been run; no award has been entered.
+
+## Words that come back, and the lines a student keeps (2026-12-12)
+
+Three small memory features on `/future-language`, all on this device, all additive to the lab's existing keys:
+
+| Feature | What it does | Where | Storage |
+| --- | --- | --- | --- |
+| Words that come back (`src/future-language/comeback.js`) | A mission word the student met returns after 5 minutes, then 1 day, 3 days and 7 days. One word at a time, at most three waiting. The student brings it back by using it in a sentence of their own; the check is plain (the word is there and the sentence has at least four words). "Not now" moves the word five minutes away and is not a failure. No timer, no streak, no score. | One compact card under the hub hero, shown only when a word is due | `accessPracticeLab:v1:flComeback` |
+| Lines I kept (`src/future-language/keep-lines.js`) | At the end of a mission the student may keep one line (the new-challenge answer on screen, else their revision, else the tested draft). It appears in the Passport with its mission and can be removed. | "Keep this line" on the completion card; "Lines I kept" in the Passport | `accessPracticeLab:v1:flBestLines` |
+| Welcome back | A mission the student already tested shows their last sentence in one line, with a listen button, until they test a new version. | Mission header | none (reads the existing draft and evidence) |
+
+Both stored shapes are cleaned on read: an unknown version, a tampered entry or a word the mission no longer defines becomes a safe default, never a broken page. Nothing is uploaded and no new third party is involved.
+
+Checks: `node --test tools/future-language-comeback.test.mjs` (14 tests: cleaning, seeding, due order, the gap ladder, the sentence check, blocked storage, every mission in EN/ES/bilingual, kept-line cap and dedupe) plus the existing Future Language suites. Browser-checked in Chromium at 1280 and 390: the card, the gentle retry, a word coming back, the next word, the welcome-back line, keeping a line and the Passport list. `npm run qa:fast` and the Playwright gates could not run in this session (no `node_modules`), so `verify:fl-award-browser` and Biome were not run here.

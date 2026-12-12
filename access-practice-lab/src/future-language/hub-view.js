@@ -4,7 +4,8 @@
 import { BAND_INFO } from "../bands.js";
 import { html, icon, BASE } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
-import { ALL_MISSIONS, missionsForBand, systemMeta } from "./catalog.js";
+import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "./catalog.js";
+import { comebackCardHTML, dueWords, loadComeback } from "./comeback.js";
 import { labProgress } from "./engine-progress.js";
 import { labCardsHTML, startCardHTML } from "./hub-top.js";
 import { recommendNextMission } from "./state.js";
@@ -273,6 +274,7 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "
   `;
   return html`<div class="fl-explore">
     ${navHTML}
+    ${comebackCardHTML(I, dueWords(loadComeback(), { missionFor: missionById }), { done: ui.comebackDone || null })}
     ${labCardsHTML(I, progress, ui.systemFilter, picker, catalog, startCard)}
     ${engineHTML ? html`<section class="fl-engine-progress-panel" aria-labelledby="flEngineProgressTitle">
       <div><h2 id="flEngineProgressTitle">${I.T("Your lab progress", "Tu progreso en los laboratorios")}</h2>

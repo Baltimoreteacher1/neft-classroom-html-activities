@@ -15,6 +15,8 @@ import { BASE, announce, ensureStylesheet, html, icon, raw, toHtml } from "../ut
 import { evaluateResponse, evaluateTransfer, normalize, parseLanguageActions, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
 import { appendConnector, calibrationHTML, confidenceHTML, stretchHTML } from "../future-language/boost.js";
+import { bringBack, listenText, MIN_SENTENCE_WORDS, nextGapText, postponeComeback, saveComeback, sentenceUses, seedComeback, loadComeback } from "../future-language/comeback.js";
+import { addLine, dropLine, hasLine, lineToKeep, loadLines, saveLines } from "../future-language/keep-lines.js";
 import { bindDepth } from "../future-language/depth.js";
 import { curveballHTML, curveballPassed, gardenHTML, growGarden, loadGarden, rollCurveball, saveGarden, wordsUsed } from "../future-language/twist.js";
 import { chooseListenerMessage, listenerCheckHTML } from "../future-language/listener-check.js";
@@ -114,6 +116,7 @@ const ui = {
   timeAt: {}, // missionId -> Time Machine slider position
   dictBase: "", // draft text that was there when dictation started
   goalHits: {}, // missionId -> Set of goal keys already met (so a goal ticks and beams once, when it is newly met)
+  comebackDone: null, // { word, next } after a word came back on the hub, so the card can say what just happened
 };
 
 /** Is the student dictating or recording right now? (Ambient stage motion pauses while they do.) */
@@ -497,6 +500,8 @@ function completeCardHTML(I, mission, state) {
   if (!tr?.passed) return "";
   const next = nextMissionAfter(state, mission);
   const frames = timelineFrames(state.activeDrafts[mission.id] || {}, ui.transferDraft || "");
+  const keepText = lineToKeep(state.activeDrafts[mission.id] || {}, ui.transferDraft || "");
+  const kept = keepText ? hasLine(loadLines(), keepText) : false;
   return html`<section class="fl-complete" role="status" aria-labelledby="flDoneTitle">
     <div class="fl-complete-stamp">${waxSealHTML(I, mission)}</div>
     <div class="fl-complete-copy">
@@ -508,6 +513,11 @@ function completeCardHTML(I, mission, state) {
         ${
           next
             ? html`<button type="button" class="fl-primary-btn" data-fl-open="${next.id}">${I.T(`Next: ${next.title.en}`, `Siguiente: ${next.title.es}`)} ${icon("arrow-right")}</button>`
+            : ""
+        }
+        ${
+          keepText
+            ? html`<button type="button" class="fl-secondary-btn fl-keep-btn" data-fl-keep-line aria-pressed="${kept ? "true" : "false"}">${icon("writing")} ${kept ? I.T("Kept in my Passport", "Guardada en mi Pasaporte") : I.T("Keep this line", "Guardar esta línea")}</button>`
             : ""
         }
         <button type="button" class="fl-secondary-btn" data-fl-tab="explore">${I.T("Choose another mission", "Elegir otra misión")}</button>
@@ -533,6 +543,12 @@ function activeMissionViewHTML(I, mission, state) {
   const simVars = mission.system === "simulations" && !mission.interaction ? getSimVars(mission, savedDraft) : null;
   const simOut = simVars ? runSimulationModel(mission.modelId, simVars) : null;
   const dirBeats = mission.system === "director" ? getBeats(mission, savedDraft) : [];
+  // A mission the student has already tested, opened again: their last sentence comes back to them in one line,
+  // and steps aside as soon as they test a new version.
+  const recall =
+    !evalRes && state.evidence.some((e) => e.missionId === mission.id)
+      ? String(savedDraft.revisedDraft || savedDraft.initialDraft || savedDraft.draft || "").trim().slice(0, 320)
+      : "";
 
   return html`<article class="fl-mission-shell" aria-labelledby="flMissionTitle" data-fl-art="${artOn ? "on" : "off"}">
     <header class="fl-mission-header">
@@ -544,6 +560,11 @@ function activeMissionViewHTML(I, mission, state) {
         <button type="button" class="fl-mini-btn fl-listen-btn" data-fl-speak="${mission.title.en}. ${mission.intro.en}">${icon("volume")} ${I.T("Read aloud", "Escuchar")}</button>
       </div>
       <p class="fl-mission-intro">${I.T(mission.intro.en, mission.intro.es)}</p>
+      ${
+        recall
+          ? html`<p class="fl-recall">${icon("conversation")} <span class="fl-recall-label">${I.T("Welcome back. When you left, you wrote:", "Bienvenido de nuevo. Cuando te fuiste, escribiste:")} <button type="button" class="fl-mini-btn" data-fl-speak="${recall}">${icon("volume")}<span class="visually-hidden">${I.S("Hear your last sentence", "Escucha tu última oración")}</span></button></span> <q dir="auto">${recall}</q></p>`
+          : ""
+      }
       <p class="fl-mission-goal"><strong>${I.T("Your mission:", "Tu misión:")}</strong> ${I.T(mission.purpose.en, mission.purpose.es)}</p>
       ${stepTrackerHTML(I, steps)}
       <nav class="fl-help-jump" aria-label="${I.S("Help for this mission", "Ayuda para esta misión")}">
@@ -1166,8 +1187,88 @@ export async function onClick(e, ctx) {
     return true;
   }
 
+  // ── Words that come back (comeback.js): hear a due word, bring it back in a sentence, or let it wait ───────
+  const cbHear = e.target.closest?.("[data-fl-cb-hear]");
+  if (cbHear) {
+    const record = Object.values(loadComeback().words).find((w) => w.word === cbHear.dataset.flCbHear);
+    const source = record ? missionById(record.missionId) : null;
+    const vocab = source?.vocabulary.find((v) => v.word === record.word);
+    speak(vocab ? listenText(vocab) : cbHear.dataset.flCbHear, { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
+    return true;
+  }
+
+  const cbCheck = e.target.closest?.("[data-fl-cb-check]");
+  if (cbCheck) {
+    const key = cbCheck.dataset.flCbCheck;
+    const store = loadComeback();
+    const record = store.words[key];
+    if (!record) return true;
+    const source = missionById(record.missionId);
+    const vocab = source?.vocabulary.find((v) => v.word === record.word) || { word: record.word };
+    const input = document.querySelector("[data-fl-cb-input]");
+    const text = input ? input.value : "";
+    const res = sentenceUses(text, vocab);
+    // An unfinished sentence gets said back, not a red cross: name what is missing and keep the words typed.
+    if (!res.used || !res.long) {
+      const message = !res.used
+        ? I.S(`Use the word “${record.word}” in your sentence.`, `Usa la palabra «${record.word}» en tu oración.`)
+        : I.S(
+            `Add ${Math.max(1, MIN_SENTENCE_WORDS - res.words)} more ${MIN_SENTENCE_WORDS - res.words === 1 ? "word" : "words"} so it is a full sentence.`,
+            `Agrega ${Math.max(1, MIN_SENTENCE_WORDS - res.words)} ${MIN_SENTENCE_WORDS - res.words === 1 ? "palabra más" : "palabras más"} para que sea una oración completa.`,
+          );
+      const msg = document.querySelector("[data-fl-cb-msg]");
+      if (msg) msg.textContent = message;
+      input?.focus();
+      return true;
+    }
+    saveComeback(bringBack(store, key));
+    const stage = Math.min(3, (record.stage || 0) + 1);
+    ui.comebackDone = { word: record.word, next: nextGapText(stage, I) };
+    sfx.tileSnap(1);
+    await ctx.rerender();
+    document.querySelector("[data-fl-comeback]")?.focus?.({ preventScroll: true });
+    announce(
+      I.S(
+        `“${record.word}” came back. It will return ${nextGapText(stage, I)}.`,
+        `«${record.word}» volvió. Regresará ${nextGapText(stage, I)}.`,
+      ),
+    );
+    return true;
+  }
+
+  const cbLater = e.target.closest?.("[data-fl-cb-later]");
+  if (cbLater) {
+    saveComeback(postponeComeback(loadComeback(), cbLater.dataset.flCbLater));
+    ui.comebackDone = null;
+    await ctx.rerender();
+    announce(I.S("Okay. That word will wait five minutes.", "Está bien. Esa palabra esperará cinco minutos."));
+    return true;
+  }
+
+  const dropKept = e.target.closest?.("[data-fl-drop-line]");
+  if (dropKept) {
+    saveLines(dropLine(loadLines(), dropKept.dataset.flDropLine));
+    await ctx.rerender();
+    document.getElementById("flKeptTitle")?.focus?.({ preventScroll: true });
+    announce(I.S("Removed from my Passport.", "Se quitó de mi Pasaporte."));
+    return true;
+  }
+
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return false;
+
+  // Keep one line: the student's own sentence goes to the Passport, read back any time, on this device only.
+  if (e.target.closest?.("[data-fl-keep-line]")) {
+    const text = lineToKeep(loadFutureState().activeDrafts[mission.id] || {}, ui.transferDraft || "");
+    if (text) {
+      saveLines(addLine(loadLines(), { missionId: mission.id, text }));
+      sfx.tilePick();
+      await ctx.rerender();
+      document.querySelector("[data-fl-keep-line]")?.focus({ preventScroll: true });
+      announce(I.S("Saved to my Passport. You can read it any time.", "Guardada en mi Pasaporte. Puedes leerla cuando quieras."));
+    }
+    return true;
+  }
 
   const sureBtn = e.target.closest?.("[data-fl-sure]");
   if (sureBtn) {
@@ -1585,6 +1686,8 @@ export async function onClick(e, ctx) {
       revisedDraft,
     });
     saveFutureState(state);
+    // The mission's words join the comeback queue: each returns after a short gap, then a day, three days and a week.
+    saveComeback(seedComeback(loadComeback(), mission));
     await ctx.rerender();
     if (ui.garden3d[mission.id]) await openGarden3D(mission, ctx, I);
     // Scan, world, partner and meters: 1.2 s, interruptible, presentation only (the result is already on the page).

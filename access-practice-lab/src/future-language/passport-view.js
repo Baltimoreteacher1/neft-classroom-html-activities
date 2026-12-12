@@ -5,6 +5,7 @@ import { cardArtSVG } from "./card-art.js";
 import { missionById, missionsForBand } from "./catalog.js";
 import { VERBS } from "./hub-view.js";
 import { passportAtlasHTML } from "./passport-atlas.js";
+import { linesHTML, loadLines } from "./keep-lines.js";
 import { timelineFrames } from "./power-tools.js";
 import { BAND_PROFILE, KEY_LANGUAGE_USES } from "./schema.js";
 import { buildLearnerProfile } from "./state.js";
@@ -57,6 +58,8 @@ export function passportViewHTML(I, band, state) {
         <div class="fl-stat"><strong>${prof.modalities.written}</strong><span>${I.T("Written", "Escritas")}</span></div>
       </div>
     </header>
+
+    ${linesHTML(I, loadLines(), missionById)}
 
     <section class="fl-pass-history" aria-labelledby="flMyWords">
       <h3 id="flMyWords">${I.T("My words", "Mis palabras")}</h3>

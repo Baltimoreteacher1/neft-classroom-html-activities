@@ -3556,3 +3556,161 @@ html[data-a11y-motion="reduce"] [data-fl-fx-host] {
 .fl-entry-question { font-weight: 650; }
 .fl-klu-card h4 { font-size: 1.2rem; margin: .4rem 0; }
 .fl-klu-card a { display: inline-flex; align-items: center; min-height: 44px; color: #085c57; text-decoration: underline; }
+
+/* ── Words that come back (comeback.js) ──────────────────────────────────────────────────────────
+   One compact card under the hub hero, shown only when a word is due. One word, one sentence box.
+   Nothing is scored, timed or ranked; the note says so. */
+.fl-cb {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.15rem clamp(1rem, 2.5vw, 1.6rem);
+  background: var(--fl-card);
+  border: 1px solid var(--fl-border);
+  border-inline-start: 5px solid var(--fl-teal);
+  border-radius: 1rem;
+  box-shadow: var(--fl-shadow);
+  scroll-margin-top: 1rem;
+}
+.fl-cb:focus-visible {
+  outline: 3px solid #be7700;
+  outline-offset: 2px;
+}
+.fl-cb-head {
+  display: grid;
+  gap: 0.3rem;
+}
+.fl-cb-head h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  color: var(--fl-navy);
+  line-height: 1.3;
+}
+.fl-cb-lede,
+.fl-cb-note,
+.fl-cb-left {
+  margin: 0;
+  color: var(--fl-muted);
+  font-size: 1rem;
+}
+.fl-cb-done {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 700;
+  color: #085c57;
+}
+.fl-cb-word {
+  display: grid;
+  gap: 0.55rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--fl-border);
+}
+.fl-cb-term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+}
+.fl-cb-term strong {
+  font-size: 1.5rem;
+  color: var(--fl-navy);
+  overflow-wrap: anywhere;
+}
+.fl-cb-from {
+  color: var(--fl-muted);
+  font-size: 0.95rem;
+}
+.fl-cb-def {
+  margin: 0;
+  font-size: 1.06rem;
+}
+.fl-cb-label {
+  font-weight: 650;
+}
+.fl-cb-word .fl-textarea {
+  min-height: 4.5rem;
+}
+.fl-cb-msg {
+  margin: 0;
+  min-height: 1.4rem;
+  font-weight: 650;
+  color: #8a3b1f;
+}
+
+/* ── Lines I kept (keep-lines.js) in the Passport ─────────────────────────────────────────────── */
+.fl-kept {
+  display: grid;
+  gap: 0.75rem;
+}
+.fl-kept h3 {
+  margin: 0;
+}
+.fl-kept-lede {
+  margin: 0;
+  color: var(--fl-muted);
+  font-size: 1rem;
+}
+.fl-kept-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fl-kept-line {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  background: #fffdf7;
+  border: 1px solid var(--fl-border);
+  border-inline-start: 0.3rem solid var(--fl-amber);
+  border-radius: 0.7rem;
+}
+.fl-kept-line blockquote {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--fl-navy);
+  overflow-wrap: anywhere;
+}
+.fl-kept-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.fl-kept-from {
+  color: var(--fl-muted);
+  font-size: 0.95rem;
+}
+
+/* ── Welcome back: the student's last tested sentence, once, until they test a new one ─────────── */
+.fl-recall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0;
+  padding: 0.65rem 0.9rem;
+  background: var(--fl-teal-soft);
+  border-radius: 0.6rem;
+  color: #0b3f3b;
+}
+.fl-recall q {
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+/* The comeback card keeps its two actions together: "Not now" stays a real, visible button next to the primary one. */
+.fl-cb .fl-action-row {
+  justify-content: flex-start;
+}
+.fl-cb .fl-quiet-btn {
+  margin-inline-start: 0;
+  border-color: var(--fl-border);
+  color: var(--fl-navy);
+}
