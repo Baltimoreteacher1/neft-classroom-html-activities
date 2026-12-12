@@ -125,9 +125,12 @@ export function clarity(order, expected) {
 
 // ---- Clue gallery -------------------------------------------------------------------------------------------------
 /** The field-notes sentences a student can pin as evidence. Every sentence of a clue text is a real detail. */
+/** Whether pinning sentence n is evidence for the clue's answer (content tags in CLUE_EVIDENCE). */
+export const supportsAnswer = (evidence, n) => Array.isArray(evidence) && evidence.includes(n);
+
 export const evidenceSentences = (text) =>
   String(text || "")
-    .match(/[^.!?]+[.!?]+/g)
+    .match(/[^.!?]+[.!?]+['"’”]*/g)
     ?.map((s) => s.trim())
     .filter(Boolean) || [];
 

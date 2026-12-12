@@ -1,9 +1,9 @@
 // Four local-only practice exhibits. Completion records visits, never proficiency or test readiness.
-import { MUSEUM_EXHIBITS, museumContent } from "../content/museum.js";
+import { CLUE_EVIDENCE, MUSEUM_EXHIBITS, museumContent } from "../content/museum.js";
 import { i18nFor } from "../i18n.js";
 import { canSpeak, speak, stop } from "../speech.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage, toHtml } from "../util.js";
-import { clarity, evidenceSentences, machineOutput, relayArrived, relayGap, relayTarget, tierOf, wordParts } from "../museum/living.js";
+import { clarity, evidenceSentences, supportsAnswer, machineOutput, relayArrived, relayGap, relayTarget, tierOf, wordParts } from "../museum/living.js";
 import { characterMotionAllowed, createCharacter } from "../ui/character-state.js";
 import { readSupport, recordAttempt, restoreSupport } from "../ui/support-fade.js";
 import { draftsHTML, evidenceHTML, guideHTML, harborMapHTML, lineFor, machineHTML, relayHTML, relayRun, supportHTML, wallHTML } from "./museum-living.js";
@@ -38,6 +38,9 @@ function readState(band, content) {
       explained: Object.fromEntries(tasks.filter((t) => Number.isInteger(old.explained?.[t.id]) && old.explained[t.id] >= 0 && old.explained[t.id] < 8).map((t) => [t.id, old.explained[t.id]])),
       relayed: Array.isArray(old.relayed) ? old.relayed.filter((id) => tasks.some((t) => t.id === id)) : [],
       support: readSupport(old.support),
+      // A replay re-runs every language step; saved pins, relays and stamps stay until the replay redoes them.
+      replay: old.replay === true,
+      answered: Array.isArray(old.answered) ? old.answered.filter((id) => tasks.some((t) => t.id === id)) : [],
     };
   }
   return state;
@@ -171,15 +174,17 @@ function specimensHTML(I, scene) {
 
 /** Whether the language step that opens the next discovery is done. It is saved, so a reload never skips it. */
 function stepDone(id, task, room, ui) {
-  if (id === "clue") return Number.isInteger(room.explained[task.id]);
-  if (id === "listening") return room.relayed.includes(task.id);
+  if (ui.stepDone) return true;
+  // A replay re-runs the pin and the relay; the sentence and word rooms have no second step.
+  if (id === "clue") return !room.replay && Number.isInteger(room.explained[task.id]);
+  if (id === "listening") return !room.replay && room.relayed.includes(task.id);
   return true;
 }
 
 function taskHTML(I, exhibit, task, room, content, ui) {
   const id = exhibit.id;
   const done = room.completed.includes(task.id);
-  const unlocked = done || ui.correct;
+  const unlocked = (done && !room.replay) || ui.correct;
   const ready = unlocked && stepDone(id, task, room, ui);
   const level = room.support.level;
   const built = id !== "words" || ui.wasDone || (ui.fed.length === wordParts(task).length && machineOutput(task, ui.fed).ok);
@@ -198,9 +203,9 @@ function taskHTML(I, exhibit, task, room, content, ui) {
       <div class="lm-options" role="group" aria-label="${I.S("Choose an answer", "Elige una respuesta")}">${task.options.map((option, n) => html`<button type="button" class="lm-option ${ui.choice === n ? "is-selected" : ""}" data-museum-choice="${n}" aria-pressed="${ui.choice === n}" lang="en"><span aria-hidden="true">${String.fromCharCode(65 + n)}</span>${I.TARGET(option.text, option.esText)}</button>`)}</div>` : ""}
     <div class="lm-feedback ${ui.correct ? "is-correct" : ""}" role="status" aria-live="polite">${ui.message ? I.T(ui.message[0], ui.message[1]) : ""}</div>
     <details class="lm-hint" ${ui.hint ? raw("open") : ""}><summary>${I.T("Give me a hint", "Dame una pista")}</summary><p>${I.T(task.hint, task.esHint)}</p></details>
-    ${id === "clue" && unlocked ? evidenceHTML(I, task, Number.isInteger(room.explained[task.id]) ? room.explained[task.id] : null, level) : ""}
-    ${id === "listening" && unlocked && !room.relayed.includes(task.id) ? relayHTML(I, ui.tier, room.index, ui.route, ui.relay, ui.reduced) : ""}
-    ${id === "listening" && room.relayed.includes(task.id) ? html`<p class="lm-relay-done"><span aria-hidden="true">⚓</span> ${I.T("Boat delivered to the buoy. Logged in the harbor radio book.", "Barco entregado en la boya. Anotado en el registro de la radio del puerto.")}</p>` : ""}
+    ${id === "clue" && unlocked ? evidenceHTML(I, task, ui.stepDone || !room.replay ? (Number.isInteger(room.explained[task.id]) ? room.explained[task.id] : null) : null, level, ui.pointAt) : ""}
+    ${id === "listening" && unlocked && !stepDone(id, task, room, ui) ? relayHTML(I, ui.tier, room.index, ui.route, ui.relay, ui.reduced) : ""}
+    ${id === "listening" && unlocked && stepDone(id, task, room, ui) ? html`<p class="lm-relay-done"><span aria-hidden="true">⚓</span> ${I.T("Boat delivered to the buoy. Logged in the harbor radio book.", "Barco entregado en la boya. Anotado en el registro de la radio del puerto.")}</p>` : ""}
     ${ready ? html`<div class="lm-discovery-saved"><span aria-hidden="true">✓</span>${I.T("Discovery saved. What would you like to remember?", "Descubrimiento guardado. ¿Qué te gustaría recordar?")}</div>` : ""}
     <div class="lm-reflection"><label for="museumReflection">${I.T("A note for your field notebook (optional)", "Una nota para tu cuaderno de campo (opcional)")}</label>${level > 0 ? html`<p id="museumReflectionHelp">${I.T("Try: I noticed… I think… because… You can write in any language.", "Prueba: Observé que… Pienso que… porque… Puedes escribir en cualquier idioma.")}</p>` : html`<p id="museumReflectionHelp">${I.T("You can write in any language.", "Puedes escribir en cualquier idioma.")}</p>`}<textarea id="museumReflection" data-museum-note rows="3" maxlength="${CONFIG.maxNote}" aria-describedby="museumReflectionHelp">${room.notes[task.id] || ""}</textarea></div>
     <div class="lm-task-footer"><a href="#museumNotebook" data-museum-notebook-link>${I.T("My field notebook", "Mi cuaderno de campo")}</a>${ready ? html`<button type="button" class="btn btn-primary" data-museum-next>${room.index === content[id].length - 1 ? I.T("Collect my room stamp", "Conseguir el sello de la sala") : I.T("Next discovery", "Siguiente descubrimiento")}</button>` : html`<span class="lm-small">${unlocked ? (id === "clue" ? I.T("Pin your evidence to open the next case.", "Fija tu evidencia para abrir el siguiente caso.") : I.T("Guide the boat to the buoy to log this call.", "Guía el barco hasta la boya para registrar esta llamada.")) : I.T("Try an answer. You can always try again.", "Elige una respuesta. Siempre puedes volver a intentarlo.")}</span>`}</div>`;
@@ -210,7 +215,7 @@ function taskHTML(I, exhibit, task, room, content, ui) {
 const SAY_EVENT = { greet: "enter", pinned: "correct", restored: "hint", faded: "correct", draft: "partial", relay: "partial", machine: "partial" };
 
 /** Per-visit interaction state for one discovery. wasDone: saved on an earlier visit, so its next step stays open. */
-const freshUi = (room, task, band) => ({ order: task ? room.orders[task.id] || [] : [], choice: null, message: null, correct: false, hint: false, tries: 0, hintUsed: false, drafts: [], fed: [], route: [], relay: null, wasDone: !!task && room.completed.includes(task.id), scored: false, tier: tierOf(band), reduced: !characterMotionAllowed() });
+const freshUi = (room, task, band) => ({ order: task ? room.orders[task.id] || [] : [], choice: null, message: null, correct: !!task && room.answered.includes(task.id), hint: false, tries: 0, hintUsed: false, drafts: [], fed: [], route: [], relay: null, wasDone: !!task && room.completed.includes(task.id) && !room.replay, scored: !!task && room.answered.includes(task.id), stepDone: false, wrongPins: 0, pointAt: null, tier: tierOf(band), reduced: !characterMotionAllowed() });
 
 function finishedHTML(I, ex, band) {
   return html`<div class="lm-finished"><div class="lm-stamp-large" aria-hidden="true">✓</div><h2 id="museumTaskTitle" tabindex="-1">${I.T("A new room stamp for your trail.", "Un nuevo sello para tu recorrido.")}</h2><p>${I.T("You explored all four discoveries in this room. Choose another room, or return to your notes.", "Exploraste los cuatro descubrimientos de esta sala. Elige otra sala o vuelve a tus notas.")}</p><div class="lm-actions"><a href="${href("", band)}" class="btn btn-primary">${I.T("Choose another room", "Elige otra sala")}</a><button type="button" class="btn" data-museum-replay>${I.T("Explore this room again", "Explorar esta sala de nuevo")}</button></div><a href="#museumNotebook">${I.T("Open my notebook", "Abrir mi cuaderno")}</a></div>`;
@@ -389,7 +394,7 @@ export function mount(root, ctx) {
     const room = state[ex.id];
     const task = content[ex.id][room.index];
     if (button.hasAttribute("data-museum-replay")) {
-      room.index = 0; room.orders = {}; ui = freshUi(room, content[ex.id][0], ctx.band); save(); draw(true); say("greet"); return;
+      room.index = 0; room.orders = {}; room.replay = true; room.answered = []; ui = freshUi(room, content[ex.id][0], ctx.band); save(); draw(true); say("greet"); return;
     }
     if (button.hasAttribute("data-museum-supports")) {
       room.support = restoreSupport(); save(); draw(); say("restored"); host.querySelector("#museumTaskTitle")?.focus({ preventScroll: true }); return;
@@ -408,8 +413,18 @@ export function mount(root, ctx) {
     if (button.hasAttribute("data-machine-reset")) { ui.fed = []; draw(); host.querySelector("[data-machine-part]")?.focus({ preventScroll: true }); return; }
     if (button.hasAttribute("data-museum-evidence")) {
       const n = Number(button.dataset.museumEvidence);
-      room.explained[task.id] = n; save(); drawWall();
-      say("pinned", task.options[task.answer].text, evidenceSentences(task.text)[n] || "");
+      const answer = task.options[task.answer].text;
+      if (!supportsAnswer(CLUE_EVIDENCE[task.id], n)) {
+        // A true sentence that does not point to the answer: Ines asks again; after two tries she points to one.
+        ui.wrongPins += 1;
+        if (ui.wrongPins >= 2) ui.pointAt = CLUE_EVIDENCE[task.id]?.[0] ?? null;
+        draw();
+        sayAs(ui.pointAt === null ? "revise" : "demonstrate", lineFor(ui.pointAt === null ? "notEvidence" : "pointEvidence", ex.id, answer));
+        host.querySelector(`[data-museum-evidence="${ui.pointAt ?? n}"]`)?.focus({ preventScroll: true });
+        return;
+      }
+      room.explained[task.id] = n; ui.stepDone = true; ui.pointAt = null; complete(task); drawWall();
+      say("pinned", answer, evidenceSentences(task.text)[n] || "");
       draw(); host.querySelector("[data-museum-next]")?.focus({ preventScroll: true });
       return;
     }
@@ -424,7 +439,7 @@ export function mount(root, ctx) {
       const run = relayRun(ui.tier, ui.route, ui.relay ? ui.relay.end : undefined);
       const target = relayTarget(ui.tier, room.index);
       const arrived = relayArrived(run.end, target);
-      if (arrived) { if (!room.relayed.includes(task.id)) room.relayed.push(task.id); save(); ui.route = []; ui.relay = null; draw(); sayAs("acknowledge", lineFor("relay", ex.id, run, [], true)); host.querySelector("[data-museum-next]")?.focus({ preventScroll: true }); return; }
+      if (arrived) { if (!room.relayed.includes(task.id)) room.relayed.push(task.id); ui.stepDone = true; complete(task); ui.route = []; ui.relay = null; draw(); sayAs("acknowledge", lineFor("relay", ex.id, run, [], true)); host.querySelector("[data-museum-next]")?.focus({ preventScroll: true }); return; }
       // The boat stays where the message left it; the next message starts from there.
       ui.relay = run; ui.route = [];
       draw(); sail(run.path); sayAs(run.blocked ? "clarify" : "react", lineFor("relay", ex.id, run, relayGap(run.end, target), false));
@@ -456,13 +471,14 @@ export function mount(root, ctx) {
       ui.choice = Number(button.dataset.museumChoice); ui.correct = ui.choice === task.answer;
       ui.message = ui.correct ? [task.feedback, task.esFeedback] : ["Look for the detail that fits the whole message. Try another answer, or open the hint.", "Busca el detalle que coincide con todo el mensaje. Prueba otra respuesta o abre la pista."];
       const change = attempt(ui.correct);
-      if (ui.correct) complete(task); else save();
+      if (ui.correct && (ex.id === "clue" || ex.id === "listening")) { if (!room.answered.includes(task.id)) room.answered.push(task.id); save(); }
+      else if (ui.correct) complete(task); else save();
       draw();
       if (change) sayAs(change === "faded" ? "acknowledge" : "demonstrate", lineFor(change), QUIET);
       else sayAs(ui.correct ? "acknowledge" : "revise", lineFor(ui.correct ? "correct" : "miss", ex.id), QUIET);
       host.querySelector(`[data-museum-choice="${ui.choice}"]`)?.focus({ preventScroll: true });
     } else if (button.hasAttribute("data-museum-next")) {
-      stop(); clearInterval(sailing); room.index += 1; ui = freshUi(room, content[ex.id][room.index], ctx.band); save(); refreshNotes(); draw(true); if (content[ex.id][room.index]) say("greet");
+      stop(); clearInterval(sailing); room.index += 1; if (room.index >= content[ex.id].length) room.replay = false; ui = freshUi(room, content[ex.id][room.index], ctx.band); save(); refreshNotes(); draw(true); if (content[ex.id][room.index]) say("greet");
     }
   });
 }

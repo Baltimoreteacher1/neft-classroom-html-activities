@@ -2,7 +2,11 @@
 // Phase II living-language foundations: character states, in-experience scaffold fading, and the Language Museum's
 // exhibit rules (radio relay, revision clarity, evidence pins, word machine). Pure modules; no browser.
 import assert from "node:assert/strict";
-import { MUSEUM_EXHIBITS, museumContent } from "../access-practice-lab/src/content/museum.js";
+import {
+  CLUE_EVIDENCE,
+  MUSEUM_EXHIBITS,
+  museumContent,
+} from "../access-practice-lab/src/content/museum.js";
 import {
   clarity,
   evidenceSentences,
@@ -16,6 +20,7 @@ import {
   relayRocks,
   relayTarget,
   runRoute,
+  supportsAnswer,
   tierOf,
   wordParts,
 } from "../access-practice-lab/src/museum/living.js";
@@ -230,6 +235,27 @@ for (const band of ["K", "3-5", "6-8"]) {
     }
   });
 }
+test("clue evidence: every clue is tagged, tags point at real sentences, and at least one sentence is not evidence or all are", () => {
+  const all = [
+    ...museumContent("K").clue,
+    ...museumContent("3-5").clue,
+    ...museumContent("6-8").clue,
+  ];
+  assert.deepEqual(Object.keys(CLUE_EVIDENCE).sort(), all.map((t) => t.id).sort());
+  for (const t of all) {
+    const n = evidenceSentences(t.text).length;
+    const ev = CLUE_EVIDENCE[t.id];
+    assert.ok(ev.length >= 1 && ev.every((i) => Number.isInteger(i) && i >= 0 && i < n), t.id);
+    for (const i of ev) assert.ok(supportsAnswer(ev, i));
+    assert.equal(supportsAnswer(ev, n), false, t.id);
+  }
+});
+test("evidence sentences keep a closing quotation mark", () => {
+  assert.deepEqual(evidenceSentences("She said, 'It could be.' Then it left."), [
+    "She said, 'It could be.'",
+    "Then it left.",
+  ]);
+});
 test("museum still has its four exhibits (keys and stamps depend on these ids)", () => {
   assert.deepEqual(
     MUSEUM_EXHIBITS.map((e) => e.id),

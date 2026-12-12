@@ -246,6 +246,15 @@ const UPPER = {
   ],
 };
 
+// Evidence a student may pin for each clue: indexes into the clue's field-notes sentences (src/museum/living.js
+// evidenceSentences). A sentence counts when it points to the answer, including the contrast that shows a change
+// (yesterday vs today, noon vs four o'clock). A sentence that sets the scene but proves nothing is not listed.
+export const CLUE_EVIDENCE = Object.freeze({
+  "early-wet": [0, 1], "early-sprout": [0, 1], "early-night": [0, 1], "early-boat": [0, 1],
+  "middle-bridge": [0, 1], "middle-shade": [1, 2], "middle-cloud": [0], "middle-tide": [0, 1, 2],
+  "upper-runoff": [1, 2], "upper-fair": [1, 2], "upper-observation": [0, 1, 2], "upper-wetland": [1, 2],
+});
+
 export function museumContent(band = "6-8") {
   if (["K", "k", "K-1", "k-1", "1"].includes(String(band))) return EARLY;
   if (["2-3", "3-5", "4-5"].includes(String(band))) return MIDDLE;

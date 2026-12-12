@@ -153,6 +153,8 @@ export const LINES = {
           `The machine printed "${out.word}". That is not a word I know. Which part goes first?`,
           `La máquina imprimió "${out.word}". No conozco esa palabra. ¿Qué parte va primero?`,
         ],
+  notEvidence: (answer) => [`That sentence is in the notes, but does it show why you chose "${answer.replace(/\.$/, "")}"? Find the detail that points to your answer.`, `Esa oración está en las notas, pero ¿muestra por qué elegiste "${answer.replace(/\.$/, "")}"? Busca el detalle que apunta a tu respuesta.`],
+  pointEvidence: () => ["Let me show you where I would look. Read the sentence I am pointing to, then pin it if it fits.", "Te muestro dónde miraría yo. Lee la oración que señalo y fíjala si encaja."],
   complete: () => [
     "This room is complete. Everything you did here stays on the walls for your next visit.",
     "Esta sala está completa. Todo lo que hiciste aquí queda en las paredes para tu próxima visita.",
@@ -209,7 +211,7 @@ export function supportHTML(I, exhibit, level) {
 }
 
 /** Clue gallery: pin the sentence that is your evidence. */
-export function evidenceHTML(I, task, pinned, level) {
+export function evidenceHTML(I, task, pinned, level, pointAt = null) {
   const answer = task.options[task.answer].text;
   return html`<fieldset class="lm-evidence">
     <legend>
@@ -217,7 +219,7 @@ export function evidenceHTML(I, task, pinned, level) {
     </legend>
     ${level > 0 ? html`<p class="lm-frame" lang="en">I chose <strong>${answer.replace(/\.$/, "")}</strong> because the notes say …</p>` : ""}
     <div class="lm-evidence-options">
-      ${evidenceSentences(task.text).map((s, n) => html`<button type="button" class="lm-evidence-option" data-museum-evidence="${n}" aria-pressed="${pinned === n}" lang="en">${s}</button>`)}
+      ${evidenceSentences(task.text).map((s, n) => html`<button type="button" class="lm-evidence-option" data-museum-evidence="${n}" aria-pressed="${pinned === n}" lang="en">${pointAt === n ? html`<span class="lm-point">${I.T("Ines points here", "Ines señala aquí")}</span> ` : ""}${s}</button>`)}
     </div>
   </fieldset>`;
 }

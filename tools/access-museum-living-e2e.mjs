@@ -106,12 +106,136 @@ try {
   });
 
   await check(
+    "clue gallery: a pin that is not evidence gets a revise reply, then Ines points; the stamp waits for the pin",
+    async () => {
+      // Grades 2-3, discovery 3 (clouds): only "At sunset, thick clouds covered the sky." supports the answer.
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "accessPracticeLab:v1:museum:2-3",
+          JSON.stringify({
+            clue: {
+              index: 2,
+              completed: ["middle-bridge", "middle-shade"],
+              orders: {},
+              notes: {},
+              explained: { "middle-bridge": 0, "middle-shade": 1 },
+            },
+          }),
+        ),
+      );
+      await page.goto(url("museum/clue?grades=2-3"));
+      await ready(page);
+      await page.click('[data-museum-choice="2"]');
+      assert.match(
+        await page.textContent("[data-museum-count]"),
+        /2 of 4/,
+        "no stamp before the evidence pin",
+      );
+      await page.reload();
+      await ready(page);
+      assert.equal(
+        await page.locator(".lm-evidence").count(),
+        1,
+        "a correct answer survives a reload before the pin",
+      );
+      await page.click('[data-museum-evidence="1"]');
+      assert.equal(await page.getAttribute("[data-character]", "data-state"), "revise");
+      assert.equal(await page.locator("[data-museum-next]").count(), 0);
+      await page.click('[data-museum-evidence="1"]');
+      assert.equal(await page.getAttribute("[data-character]", "data-state"), "demonstrate");
+      assert.equal(await page.locator('[data-museum-evidence="0"] .lm-point').count(), 1);
+      await page.click('[data-museum-evidence="0"]');
+      assert.equal(await page.locator("[data-museum-next]").count(), 1);
+      assert.match(await page.textContent("[data-museum-count]"), /3 of 4/);
+    },
+  );
+
+  await check(
+    "replay of a finished sentence room still opens Next after a clear sentence",
+    async () => {
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "accessPracticeLab:v1:museum:K",
+          JSON.stringify({
+            sentence: {
+              index: 4,
+              completed: ["early-seed", "early-boat", "early-bird", "early-water"],
+              orders: {},
+              notes: {},
+            },
+          }),
+        ),
+      );
+      await page.goto(url("museum/sentence?grades=K"));
+      await ready(page);
+      await page.click("[data-museum-replay]");
+      for (const n of [1, 2, 0]) await page.click(`[data-museum-chunk="${n}"]`);
+      await page.click("[data-museum-check]");
+      assert.equal(await page.locator("[data-museum-next]").count(), 1);
+      await page.evaluate(() => localStorage.removeItem("accessPracticeLab:v1:museum:K"));
+    },
+  );
+
+  await check(
+    "replay: a finished room re-runs the answer and the pin, and keeps its saved stamps",
+    async () => {
+      const ids = ["early-wet", "early-sprout", "early-night", "early-boat"];
+      await page.evaluate(
+        (list) =>
+          localStorage.setItem(
+            "accessPracticeLab:v1:museum:1",
+            JSON.stringify({
+              clue: {
+                index: 4,
+                completed: list,
+                orders: {},
+                notes: {},
+                explained: Object.fromEntries(list.map((id) => [id, 1])),
+              },
+            }),
+          ),
+        ids,
+      );
+      await page.goto(url("museum/clue?grades=1"));
+      await ready(page);
+      await page.click("[data-museum-replay]");
+      assert.equal(
+        await page.locator(".lm-evidence").count(),
+        0,
+        "replay asks for the answer again",
+      );
+      assert.equal(await page.locator("[data-museum-next]").count(), 0);
+      await page.click('[data-museum-choice="0"]');
+      assert.equal(
+        await page.locator('.lm-evidence [aria-pressed="true"]').count(),
+        0,
+        "no pin carried into the replay",
+      );
+      await page.click('[data-museum-evidence="1"]');
+      assert.equal(await page.locator("[data-museum-next]").count(), 1);
+      assert.match(await page.textContent("[data-museum-count]"), /4 of 4/);
+      await page.reload();
+      await ready(page);
+      assert.match(
+        await page.textContent("#museumTaskTitle"),
+        /Wet footprints/,
+        "replay survives a reload",
+      );
+    },
+  );
+
+  await check(
     "harbor radio: a short message leaves the boat short; a revised message reaches the buoy and is logged",
     async () => {
       await page.goto(url("museum/listening?grades=6-8"));
       await ready(page);
       for (let i = 0; i < 3 && !(await page.locator(".lm-relay").count()); i++)
         await page.click(`[data-museum-choice="${i}"]`);
+      assert.match(
+        await page.textContent("[data-museum-count]"),
+        /0 of 4/,
+        "no stamp before the relay",
+      );
       for (const d of ["east", "east"]) await page.click(`[data-relay-add="${d}"]`);
       await page.click("[data-relay-send]");
       assert.match(
