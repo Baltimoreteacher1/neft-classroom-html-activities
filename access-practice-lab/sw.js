@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "12a76e313965";
+const BUILD_HASH = "bba4cc73c882";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -296,6 +296,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/shared-ui.css",
   "/access-practice-lab/site-guide.css",
   "/access-practice-lab/snap-a-page.css",
+  "/access-practice-lab/speak-stage.css",
   "/access-practice-lab/student-chrome.css",
   "/access-practice-lab/students.css",
   "/access-practice-lab/subjects.css",
@@ -1267,8 +1268,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
   "/access-practice-lab/src/museum/living.js?v=d07fa",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=e2372",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=26ac3",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=99120",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=8921f",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -1404,6 +1405,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/sor/path.js?v=6275d",
   "/access-practice-lab/src/sor/player.js?v=ae039",
   "/access-practice-lab/src/sor/sequence.js?v=3a948",
+  "/access-practice-lab/src/speak-stage.js?v=e3ef2",
   "/access-practice-lab/src/speaking/question-bank.js?v=d5625",
   "/access-practice-lab/src/speaking/task-pack-store.js?v=3c087",
   "/access-practice-lab/src/speaking/task-packs.js?v=8d8db",
@@ -1690,7 +1692,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/access-prep.js?v=54e93",
   "/access-practice-lab/src/views/accessibility.js?v=512c6",
   "/access-practice-lab/src/views/activity-studio.js?v=f25a9",
-  "/access-practice-lab/src/views/activity.js?v=4d676",
+  "/access-practice-lab/src/views/activity.js?v=c0188",
   "/access-practice-lab/src/views/adventures-scenes.js?v=8899b",
   "/access-practice-lab/src/views/adventures.js?v=e66b5",
   "/access-practice-lab/src/views/arena.js?v=3c53f",

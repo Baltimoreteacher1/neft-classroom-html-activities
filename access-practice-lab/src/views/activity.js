@@ -52,6 +52,7 @@ import {
 } from "../learning.js";
 import { choiceTarget, inputHTML, reduceAnswer, seedAnswer, setItemsI18n } from "../items.js";
 import { visualsHTML } from "../media.js";
+import { mountSpeakStage, speakStageHTML } from "../speak-stage.js";
 import { keyWarmupHTML } from "./key-warmup.js";
 import { isRecording, takesFor } from "../recorder.js";
 import { answerOf, loadRecord, saveRecord } from "../store.js";
@@ -295,7 +296,7 @@ function stimulusHTML(a, ctx) {
   const lab = listening && a.script && mode === "supported";
   return html`${listening && a.script ? listenPlayerHTML(a.id, a.script, { rate: ctx.prefs.rate }) : ""}
   ${lab ? listeningStrategyHTML(a.id, { purpose: listeningPurpose(a), parts: listeningSegments(a.script), played: playCount(a.id) > 0 || answeredOnce, notes: loadListenNotes(storage, a.id), open: helpUsed.has(a.id) }) : ""}
-  ${listening && a.script && answeredOnce ? transcriptHTML(a.id, a.script, lab ? { interactive: true, tags: listenTags.get(a.id), target: c?.diag && !c.ok ? c.diag.segment : null } : {}) : ""} ${visualsHTML(a)}
+  ${listening && a.script && answeredOnce ? transcriptHTML(a.id, a.script, lab ? { interactive: true, tags: listenTags.get(a.id), target: c?.diag && !c.ok ? c.diag.segment : null } : {}) : ""} ${cur.domain === "Speaking" && a.type === "constructed" ? html`${speakStageHTML(a, I)}${visualsHTML({ ...a, picture: undefined })}` : visualsHTML(a)}
   ${cur.domain === "Writing" && a.type === "constructed" ? writingSceneHTML(a, I) : ""}
   ${
     hasPassage
@@ -458,6 +459,8 @@ function speakingHTML(a) {
   };
   return html`${recorderHTML(a.id, { prompt: a.prompt, level: cur.level, recording: isRecording(a.id), models: hasTake && mode === "supported" ? a.models : null, activity: a })}
     ${!hasTake && a.models ? html`<p class="fine">${I.T("Record or practice aloud with a partner, then hear sample answers in Learn with help mode.", "Graba o practica en voz alta con un compañero y luego escucha respuestas de ejemplo en el modo Aprender con ayuda.")}</p>` : ""}
+    <details class="sp-after" ${hasTake ? raw("open") : ""}>
+      <summary>${I.T("Plan and check yourself", "Planea y revisa tu respuesta")}</summary>
     <label class="field">
       <span>${a.responseLabel || I.T("Planning notes (optional)", "Notas para planear (opcional)")}</span>
       <textarea
@@ -479,6 +482,7 @@ ${notes}</textarea>
       />
       ${I.T("I practiced out loud (with a partner or my teacher).", "Practiqué en voz alta (con un compañero o con mi docente).")}</label
     >
+    </details>
     <button type="button" class="btn btn-primary" data-save-speaking>
       ${I.T("Save my speaking practice", "Guardar mi práctica de habla")}
     </button>
@@ -769,7 +773,7 @@ export async function render(ctx) {
   // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
   // stylesheet loads alongside the content instead of ahead of it.
   const generation = ++renderGeneration;
-  const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css")]);
+  const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css"), ensureStylesheet("speak-stage.css")]);
   I = i18nFor(ctx);
   intelCtx = ctx;
   setItemsI18n(I);
@@ -904,7 +908,7 @@ export async function render(ctx) {
             ${a.title}${done ? html` <span class="done-badge">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}
           </h1>
           ${lf.goal}
-          ${taskCardHTML(I, a, cur.domain, cur.band, directionsBlocks(a, es))}
+          ${cur.domain === "Speaking" ? "" : taskCardHTML(I, a, cur.domain, cur.band, directionsBlocks(a, es))}
           ${
             (mode === "supported" && (esPreviewHTML(I, a, cur.domain, es) || lf.hasWords)) ||
             (cur.band !== "6-8" && CONTENT_BANDS.includes(cur.band) && early.EARLY_TYPES.has(a.type))
@@ -1580,6 +1584,7 @@ export function mount(root, ctx) {
   if (earlyActive) return early.mount(root, ctx, i18nFor(ctx), cur);
   const owner = cur;
   applyMarks(root);
+  mountSpeakStage(root);
   for (const details of root.querySelectorAll(".helpers, .strategy, .ladder, .transcript, .writing-starters")) {
     details.addEventListener("toggle", () => {
       if (details.open && details.isConnected && cur === owner) noteHelp(cur.activity.id);

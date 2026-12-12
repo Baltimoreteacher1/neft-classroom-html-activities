@@ -1,0 +1,163 @@
+/* Say it, see it (src/speak-stage.js): the task picture with a word tray. Tapped words become pins on the picture. */
+.ss {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.25rem 0.75rem;
+}
+.ss-board {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 2px solid #17324d;
+  background: #f7f4ec;
+  box-shadow: 0 4px 0 #17324d;
+}
+.ss-board .lab-pictures,
+.ss-board .lab-picture {
+  margin: 0;
+}
+.ss-board .lab-picture img,
+.ss-board .lab-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ss-pins {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.ss-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: grab;
+  box-shadow: 0 2px 6px rgb(23 50 77 / 0.35);
+  animation: ss-pop 0.22s ease-out;
+}
+.ss-pin:active {
+  cursor: grabbing;
+}
+.ss-pin:focus-visible,
+.ss-word:focus-visible {
+  outline: 3px solid #17324d;
+  outline-offset: 2px;
+}
+.ss-c0 {
+  background: #9a4a26;
+  color: #fff;
+}
+.ss-c1 {
+  background: #17324d;
+  color: #fff;
+}
+.ss-c2 {
+  background: #0f6f6c;
+  color: #fff;
+}
+.ss-c3 {
+  background: #f2c15b;
+  color: #17324d;
+}
+.ss-tray {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.9rem;
+  background: #fff7e0;
+  border: 1.5px solid #f2c15b;
+}
+.ss-tray > * {
+  margin: 0;
+}
+.ss-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  color: #24323f;
+}
+.ss-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: #9a4a26;
+  color: #fff;
+  font-weight: 800;
+}
+.ss-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ss-word {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 1rem;
+  border: 2px solid #17324d;
+  border-radius: 999px;
+  background: #fff;
+  color: #17324d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ss-word:hover {
+  background: #17324d;
+  color: #fff;
+}
+.ss-clear {
+  margin-inline-start: 0.4rem;
+}
+.sp-after {
+  border: 1.5px solid var(--line-control, #c9d3dc);
+  border-radius: 0.9rem;
+  padding: 0.25rem 1rem 0.75rem;
+  margin-block: 0.5rem;
+}
+.sp-after > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+@keyframes ss-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-pin {
+    animation: none;
+  }
+}
+html[data-a11y-motion="reduce"] .ss-pin {
+  animation: none;
+}
+@media print {
+  .ss-tray {
+    display: none;
+  }
+}
+
+/* The picture pane grows with its picture instead of scrolling inside itself. */
+@media (min-width: 861px) {
+  .d-speaking .activity-workspace .stimulus:has(.ss) {
+    max-height: none;
+    overflow: visible;
+  }
+}
