@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#17324D" />
+    <title>Harborview · Language Adventures: A World of Words</title>
+    <meta
+      name="description"
+      content="Harborview is a browser adventure where language is the way forward: explore a coastal town, talk to neighbors, solve the missing-delivery problem and keep a word journal."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="hv">
+    <a class="skip-link" href="#panel-dialogue">Skip to the conversation</a>
+
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="tb-group tb-brand">
+          <span class="wordmark">Harborview</span>
+          <span class="tb-divider" aria-hidden="true"></span>
+          <span class="tb-location" id="hud-location">Home</span>
+          <span class="tb-clock" id="hud-clock">9:00</span>
+        </div>
+        <p class="tb-objective" id="hud-objective">Look around, then talk to a neighbor.</p>
+        <div class="tb-group tb-actions">
+          <span class="coins" title="Harbor coins">
+            <span class="coin-dot" aria-hidden="true"></span>
+            <span id="hud-coins">12</span>
+            <span class="sr-only">Harbor coins</span>
+          </span>
+          <button class="tb-btn" id="btn-map" type="button" aria-haspopup="dialog">Map</button>
+          <button class="tb-btn" id="btn-missions" type="button" aria-haspopup="dialog">
+            Missions
+          </button>
+          <button class="tb-btn" id="btn-journal" type="button" aria-haspopup="dialog">
+            Journal
+          </button>
+          <button class="tb-btn" id="btn-phone" type="button" aria-haspopup="dialog">
+            Phone<span class="dot-badge" id="phone-badge" hidden></span>
+          </button>
+          <button class="tb-btn" id="btn-settings" type="button" aria-haspopup="dialog">
+            Settings
+          </button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage-main">
+        <div class="world" id="world" role="group" aria-label="Harborview world">
+          <div class="world-hint" id="world-hint">
+            Walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys. Press
+            <kbd>E</kbd> near a person to talk. On a tablet, tap the ground to walk.
+          </div>
+          <div class="world-controls" role="group" aria-label="Camera">
+            <button class="world-btn" id="cam-left" type="button" aria-label="Turn the view left">⟲</button>
+            <button class="world-btn" id="cam-right" type="button" aria-label="Turn the view right">⟳</button>
+            <button class="world-btn" id="cam-in" type="button" aria-label="Zoom in">+</button>
+            <button class="world-btn" id="cam-out" type="button" aria-label="Zoom out">−</button>
+            <button class="world-btn wide" id="cam-reset" type="button">Recenter</button>
+          </div>
+          <div class="nearby" id="nearby" hidden>
+            <button class="nearby-btn" id="nearby-btn" type="button"></button>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <div class="world-fallback" id="world-fallback" hidden>
+            <h2>Text mode</h2>
+            <p>
+              This browser cannot draw the 3D town. You can still play every mission. Choose a
+              place to stand:
+            </p>
+            <div class="fallback-grid" id="fallback-grid"></div>
+          </div>
+        </div>
+
+        <section class="panel" id="panel-dialogue" aria-label="Conversation" tabindex="-1">
+          <div class="panel-head">
+            <div class="speaker">
+              <span class="portrait" id="speaker-portrait" aria-hidden="true">O</span>
+              <span class="speaker-text">
+                <span class="speaker-name" id="speaker-name">Lumi</span>
+                <span class="speaker-role" id="speaker-role">Floating guide</span>
+              </span>
+            </div>
+            <div class="panel-tools" id="stage-tools"></div>
+          </div>
+
+          <div class="stage-body" id="stage" aria-live="polite">
+            <div class="step-head">
+              <p class="kicker">Welcome</p>
+              <h2 id="stage-title">Every conversation opens a new door.</h2>
+            </div>
+            <p class="prompt">
+              Walk up to Omar at the café, Marisol at the market, or open
+              <strong>Missions</strong> to choose a task. Lumi can help when a sentence is hard.
+            </p>
+          </div>
+
+          <aside class="lens" id="lens" aria-labelledby="lens-title" hidden>
+            <div class="lens-head">
+              <h3 id="lens-title">Language Lens</h3>
+              <button class="icon-btn" id="lens-close" type="button" aria-label="Close word help">×</button>
+            </div>
+            <ul class="lens-list" id="lens-list"></ul>
+            <p class="muted small">Tap a word to hear it. Meanings stay here while you work.</p>
+          </aside>
+
+          <div class="reply" id="reply">
+            <button class="btn primary" id="first-mission" type="button">Start the first mission</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Start / avatar -->
+    <section class="sheet" id="sheet-start" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="sheet-card start-card">
+        <p class="eyebrow">Language Adventures · A World of Words</p>
+        <h1 id="start-title">Harborview</h1>
+        <p class="lede">
+          You just moved to a coastal town two days before its festival. Language is how you get
+          things done here: ask, compare, explain and help.
+        </p>
+
+        <div class="start-grid">
+          <div class="avatar-preview" aria-hidden="true">
+            <div class="avatar-face" id="avatar-face">
+              <span class="av-hair" id="av-hair"></span>
+              <span class="av-eye left"></span><span class="av-eye right"></span>
+              <span class="av-mouth"></span>
+            </div>
+            <p class="avatar-caption">Your character</p>
+            <p class="muted small" id="avatar-note">No score. No timer. Look however you like.</p>
+          </div>
+
+          <form class="start-form" id="start-form">
+            <label class="field">
+              <span>What should we call you? <em>(optional)</em></span>
+              <input id="player-name" maxlength="18" autocomplete="off" placeholder="First name or nickname" />
+            </label>
+
+            <fieldset class="swatches">
+              <legend>Skin tone</legend>
+              <div class="swatch-row" id="swatch-skin"></div>
+            </fieldset>
+            <fieldset class="swatches">
+              <legend>Hair</legend>
+              <div class="swatch-row" id="swatch-hair"></div>
+            </fieldset>
+            <fieldset class="swatches">
+              <legend>Hair color</legend>
+              <div class="swatch-row" id="swatch-haircolor"></div>
+            </fieldset>
+            <fieldset class="swatches">
+              <legend>Shirt</legend>
+              <div class="swatch-row" id="swatch-shirt"></div>
+            </fieldset>
+            <fieldset class="swatches">
+              <legend>Body</legend>
+              <div class="swatch-row" id="swatch-body"></div>
+            </fieldset>
+
+            <div class="start-row">
+              <fieldset class="segmented">
+                <legend>Grade band</legend>
+                <label><input type="radio" name="band" value="3-5" checked /><span>Grades 3–5</span></label>
+                <label><input type="radio" name="band" value="6-8" /><span>Grades 6–8</span></label>
+              </fieldset>
+              <label class="field compact">
+                <span>English level</span>
+                <select id="level-select"></select>
+              </label>
+            </div>
+            <p class="muted small">
+              Grade and English level are separate on purpose. A Grade 8 student can do Grade 8
+              work with more language help.
+            </p>
+
+            <div class="start-actions">
+              <button class="btn primary large" type="submit" id="start-btn">Start in Harborview</button>
+              <button class="btn ghost large" type="button" id="continue-btn" hidden>Continue</button>
+            </div>
+            <p class="start-links">
+              <a href="./family/">Family guide</a>
+              <span aria-hidden="true">·</span>
+              <a href="./teacher/">Teacher evidence</a>
+              <span aria-hidden="true">·</span>
+              <span>Saved only in this browser</span>
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map -->
+    <section class="sheet" id="sheet-map" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <h2 id="map-title">Harborview map</h2>
+          <button class="icon-btn" type="button" data-close="sheet-map" aria-label="Close map">×</button>
+        </div>
+        <p class="muted">Traveling is free. The story decides what you can do, not your English level.</p>
+        <ul class="district-list" id="district-list"></ul>
+      </div>
+    </section>
+
+    <!-- Missions -->
+    <section class="sheet" id="sheet-missions" role="dialog" aria-modal="true" aria-labelledby="missions-title" hidden>
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <h2 id="missions-title">Missions</h2>
+          <button class="icon-btn" type="button" data-close="sheet-missions" aria-label="Close missions">×</button>
+        </div>
+        <p class="muted">
+          Each mission keeps the same thinking task and changes only the language help. Finished
+          missions stay open to replay.
+        </p>
+        <div id="mission-groups"></div>
+      </div>
+    </section>
+
+    <!-- Journal -->
+    <section class="sheet" id="sheet-journal" role="dialog" aria-modal="true" aria-labelledby="journal-title" hidden>
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <h2 id="journal-title">Living journal</h2>
+          <button class="icon-btn" type="button" data-close="sheet-journal" aria-label="Close journal">×</button>
+        </div>
+        <p class="muted">Useful expressions you said or wrote. Add your own any time.</p>
+        <ul class="journal-list" id="journal-list"></ul>
+        <form class="inline-form" id="journal-form">
+          <label class="sr-only" for="journal-input">Add an expression</label>
+          <input id="journal-input" maxlength="120" placeholder="Add a phrase you want to keep…" />
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Phone -->
+    <section class="sheet" id="sheet-phone" role="dialog" aria-modal="true" aria-labelledby="phone-title" hidden>
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <h2 id="phone-title">HarborPhone</h2>
+          <button class="icon-btn" type="button" data-close="sheet-phone" aria-label="Close phone">×</button>
+        </div>
+        <ul class="phone-list" id="phone-list"></ul>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <h2 id="settings-title">Settings and access</h2>
+          <button class="icon-btn" type="button" data-close="sheet-settings" aria-label="Close settings">×</button>
+        </div>
+        <div class="setting-grid">
+          <label class="switch"><input type="checkbox" id="set-voice" /><span>Read text aloud</span></label>
+          <label class="switch"><input type="checkbox" id="set-captions" /><span>Captions under speech</span></label>
+          <label class="switch"><input type="checkbox" id="set-motion" /><span>Reduce motion</span></label>
+          <label class="switch"><input type="checkbox" id="set-contrast" /><span>High contrast</span></label>
+          <label class="field compact">
+            <span>Text size</span>
+            <select id="set-scale">
+              <option value="0.95">Small</option>
+              <option value="1" selected>Normal</option>
+              <option value="1.15">Large</option>
+              <option value="1.3">Larger</option>
+              <option value="1.5">Largest</option>
+            </select>
+          </label>
+          <label class="field compact">
+            <span>Speech speed</span>
+            <select id="set-rate">
+              <option value="0.75">Slow</option>
+              <option value="0.95" selected>Normal</option>
+              <option value="1.1">Fast</option>
+            </select>
+          </label>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn" type="button" id="settings-export">Download my work</button>
+          <button class="btn ghost" type="button" id="settings-reset">Start over on this browser</button>
+          <a class="btn ghost" href="./teacher/">Teacher evidence</a>
+          <a class="btn ghost" href="./family/">Family guide</a>
+        </div>
+        <p class="muted small">
+          No account, no analytics, no server. Your name, choices and samples stay in this browser
+          until you remove them. A microphone is optional and its audio never leaves the device.
+        </p>
+      </div>
+    </section>
+
+    <!-- Mission complete -->
+    <section class="sheet" id="sheet-done" role="dialog" aria-modal="true" aria-labelledby="done-title" hidden>
+      <div class="sheet-card done-card">
+        <p class="eyebrow" id="done-eyebrow">Mission complete</p>
+        <h2 id="done-title">The delivery is solved</h2>
+        <div class="done-body" id="done-body"></div>
+        <div class="sheet-actions" id="done-actions"></div>
+      </div>
+    </section>
+
+    <script type="module" src="./engine/ui.js"></script>
+  </body>
+</html>
