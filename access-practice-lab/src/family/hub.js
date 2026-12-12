@@ -110,7 +110,9 @@ function wireFolds() {
     true,
   );
 }
-const fold = (key, summary, body, { open = false, id = "" } = {}) =>
+// `hint` is one plain line under the fold's title, so a folded block still says what is inside it. Without it the
+// closed list read as a wall of bare labels (2026-12-12).
+const fold = (key, summary, body, { open = false, id = "", hint = "" } = {}) =>
   body
     ? html`<details
         class="fam-fold fam-fold--${key}"
@@ -118,7 +120,9 @@ const fold = (key, summary, body, { open = false, id = "" } = {}) =>
         ${id ? html`id="${id}"` : ""}
         ${open || openFolds.has(key) ? "open" : ""}
       >
-        <summary>${summary}</summary>
+        <summary
+          >${summary}${hint ? html`<span class="fam-fold-hint">${hint}</span>` : ""}</summary
+        >
         <div class="fam-fold-body">${body}</div>
       </details>`
     : "";
@@ -334,33 +338,44 @@ export async function render(ctx, I, extras = {}) {
     ],
   ];
   // Talk-at-home pieces: each authored block stays whole, folded behind one summary line.
+  // ES-REVIEW: the one-line hints below are a machine-assisted Spanish draft with no native review (same status as
+  // the rest of the family Spanish). The titles are the existing authored copy.
   const talk = [
-    fold("quest", I.L("hub.quest.title"), quest),
-    fold("note", I.T("A note from your teacher", "Una nota de su maestro o maestra"), extras.note),
+    fold("quest", I.L("hub.quest.title"), quest, {
+      hint: I.T("One question for you. One for your child.", "Una pregunta para usted. Una para su hijo o hija."),
+    }),
+    fold("note", I.T("A note from your teacher", "Una nota de su maestro o maestra"), extras.note, {
+      hint: I.T("A short note your teacher wrote for you.", "Una nota breve que escribió su maestro o maestra."),
+    }),
     fold(
       "missions",
       I.T("Continue the family missions", "Continuar las misiones en familia"),
       extras.cont,
+      { hint: I.T("The next mission from class, with talk steps.", "La próxima misión de clase, con pasos para conversar.") },
     ),
     fold(
       "pathway",
       I.T("Your child’s pathway: talk about it", "La ruta de su hijo o hija: conversen"),
       extras.talk,
+      { hint: I.T("The goals from class, in plain words.", "Las metas de clase, en palabras sencillas.") },
     ),
     fold(
       "toolkit",
       I.T("Kitchen-table talk cards", "Tarjetas de conversación para la mesa"),
       extras.toolkit,
+      { hint: I.T("Cards and guides you can print.", "Tarjetas y guías para imprimir.") },
     ),
     fold(
       "prompt",
       I.T("Talk about an English prompt at home", "Conversen en casa sobre una pregunta en inglés"),
       extras.copilot,
+      { hint: I.T("Questions to ask about any school task.", "Preguntas para cualquier tarea escolar.") },
     ),
     fold(
       "recap",
       I.T("What your child explored (curiosity recap)", "Lo que exploró su hijo o hija (resumen)"),
       extras.recap,
+      { hint: I.T("The places your child visited in the lab.", "Los lugares que visitó su hijo o hija en el laboratorio.") },
     ),
   ];
   return {
@@ -411,11 +426,6 @@ export async function render(ctx, I, extras = {}) {
           }
         </div>
         <div class="fam-hero-art">
-          <div
-            class="fam-luma-companion"
-            data-fam-luma-host
-            aria-label="${I.S("Luma, your family guide", "Luma, su guía para familias")}"
-          ></div>
           <img
             src="${BASE}/pictures/premium/family-reading.svg"
             alt=""
@@ -424,15 +434,33 @@ export async function render(ctx, I, extras = {}) {
             decoding="async"
             aria-hidden="true"
           />
+          <div class="fam-luma-companion" data-fam-luma-host role="img"
+            aria-label="${I.S("Luma, your family guide", "Luma, su guía para familias")}"
+          ></div>
         </div>
       </section>
 
       ${extras.moments || extras.tonight || ""}
       ${extras.moments && extras.tonight ? extras.tonight : ""}
-      ${fold("steps", I.T("How family practice works: three steps", "Cómo funciona la práctica en familia: tres pasos"), steps, { open: !(extras.moments || extras.tonight), id: "famSteps" })}
+      ${fold(
+        "steps",
+        I.T(
+          "How family practice works: three steps",
+          "Cómo funciona la práctica en familia: tres pasos",
+        ),
+        steps,
+        {
+          open: !(extras.moments || extras.tonight),
+          id: "famSteps",
+          hint: I.T("Three short steps. Start with step one.", "Tres pasos cortos. Empiecen por el paso uno."),
+        },
+      )}
 
       <section class="fam-section" aria-labelledby="famChooseTitle">
         <h2 id="famChooseTitle">${I.T("Choose what to do", "Elijan qué hacer")}</h2>
+        <p class="fam-section-lede">
+          ${I.T("Five ways to start. Each one takes a few minutes.", "Cinco formas de empezar. Cada una toma unos minutos.")}
+        </p>
         <nav
           class="fam-primary-doors"
           aria-label="${I.S("Family actions", "Acciones para la familia")}"
@@ -487,7 +515,7 @@ export async function render(ctx, I, extras = {}) {
             href="${BASE}/family/progress?grades=${band}"
           >
             <span class="fam-door-scene" aria-hidden="true"
-              >${sceneImg("viz-growth-path", 480, 300)}</span
+              >${sceneImg("aud-family", 480, 300)}</span
             >
             <span class="fam-door-ico" aria-hidden="true">${icon("growth")}</span>
             <span>
@@ -514,12 +542,18 @@ export async function render(ctx, I, extras = {}) {
             </span>
           </a>
         </nav>
-        ${fold("reco", I.L("hub.reco.heading"), recoHTML)}
+        ${fold("reco", I.L("hub.reco.heading"), recoHTML, {
+          hint: I.T(
+            "Picked from what your child did last time.",
+            "Elegido según lo que practicó su hijo o hija la última vez.",
+          ),
+        })}
         ${fold(
           "skills",
           html`${I.L("hub.skills.heading")} <span class="fine">· ${bandLabel(band)}</span>`,
           html`<p class="fine">${I.L("hub.skills.lead")}</p>
             ${skillCards(I, rows, options, band)}`,
+          { hint: I.T("Listening, reading, speaking, writing.", "Escuchar, leer, hablar, escribir.") },
         )}
       </section>
 
@@ -534,12 +568,21 @@ export async function render(ctx, I, extras = {}) {
 
       <section class="fam-section fam-more" aria-labelledby="famMoreTitle">
         <h2 id="famMoreTitle">${I.L("hub.more.heading")}</h2>
+        <p class="fam-section-lede">
+          ${I.T("Printables, practice and settings.", "Materiales para imprimir, práctica y ajustes.")}
+        </p>
         <ul class="fam-links">
           ${more.map(([href, ic, label]) => html`<li><a href="${href}">${icon(ic)} ${label}</a></li>`)}
         </ul>
-        ${fold("tips", I.L("hub.tips.heading"), tips)}
-        ${fold("progress", I.L("hub.progress.heading"), progressPreview(I, summary, band))}
-        ${fold("settings", I.L("hub.settings.more"), settings)}
+        ${fold("tips", I.L("hub.tips.heading"), tips, {
+          hint: I.T("Four things to say at the table.", "Cuatro frases para decir en la mesa."),
+        })}
+        ${fold("progress", I.L("hub.progress.heading"), progressPreview(I, summary, band), {
+          hint: I.T("What your child practiced on this device.", "Lo que practicó su hijo o hija en este dispositivo."),
+        })}
+        ${fold("settings", I.L("hub.settings.more"), settings, {
+          hint: I.T("Words to use, and a quiet reminder.", "Palabras para usar y un recordatorio discreto."),
+        })}
         <p class="fine">${I.L("hub.disclaimer")}</p>
       </section>`,
   };

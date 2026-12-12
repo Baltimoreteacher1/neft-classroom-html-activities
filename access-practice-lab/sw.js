@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "98292d806838";
+const BUILD_HASH = "a21a67852037";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -730,7 +730,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/family-scenes.js?v=fe75d",
   "/access-practice-lab/src/family/growth.js?v=a96a3",
   "/access-practice-lab/src/family/help.js?v=b1286",
-  "/access-practice-lab/src/family/hub.js?v=29fb3",
+  "/access-practice-lab/src/family/hub.js?v=60fdb",
   "/access-practice-lab/src/family/journey-companion.js?v=55cc1",
   "/access-practice-lab/src/family/journey-link.js?v=e1584",
   "/access-practice-lab/src/family/journey.js?v=cd658",
@@ -751,7 +751,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/story/wording.js?v=93ba8",
   "/access-practice-lab/src/family/summary.js?v=aa369",
   "/access-practice-lab/src/family/today.js?v=1a30b",
-  "/access-practice-lab/src/family/tonight.js?v=95078",
+  "/access-practice-lab/src/family/tonight.js?v=05c75",
   "/access-practice-lab/src/family/toolkit.js?v=b092d",
   "/access-practice-lab/src/family/trip-plan.js?v=3cf44",
   "/access-practice-lab/src/family/trip.js?v=19fca",
@@ -1265,8 +1265,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
   "/access-practice-lab/src/museum/living.js?v=d07fa",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=37895",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=69b66",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=dd1b8",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=2a965",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",

@@ -49,7 +49,7 @@ function cardHTML(I, m, band) {
   return html`<section class="panel fam-tonight" aria-labelledby="famTonightTitle" data-fam-tonight>
     <p class="eyebrow">${I.T("For families", "Para familias")}</p>
     <h2 id="famTonightTitle">${I.T("5 minutes tonight", "5 minutos esta noche")}</h2>
-    <ol class="fam-tonight-steps">
+    <ol class="fam-tonight-steps" role="list">
       ${
         activity
           ? html`<li>

@@ -1412,9 +1412,9 @@ body.printing-quickstart #labLangBanner {
   border-radius: 0.3rem;
 }
 .fam-hero-art {
+  position: relative;
   align-self: center;
   aspect-ratio: 3 / 2;
-  overflow: hidden;
   border-radius: 1.1rem;
   background: var(--paper);
   box-shadow: var(--paper-step), var(--paper-ring);
@@ -1424,6 +1424,35 @@ body.printing-quickstart #labLangBanner {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  border-radius: inherit;
+}
+/* Luma peeks over the corner of the scene like a guide pulling up a chair, not a white box that pushed the picture
+   down (2026-12-12). The frame keeps no overflow, so the avatar can sit half outside it; the halo keeps the face
+   readable over any art. */
+.fam-luma-companion {
+  position: absolute;
+  inset-block-end: -0.7rem;
+  inset-inline-start: -0.7rem;
+  display: grid;
+  place-items: center;
+  inline-size: 5.25rem;
+  block-size: 5.25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #fffdf8 46%, rgba(255, 253, 248, 0.6) 60%, transparent 71%);
+  filter: drop-shadow(0 10px 18px rgba(23, 50, 77, 0.2));
+  pointer-events: none;
+}
+.fam-luma-companion svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+@media (min-width: 900px) {
+  .fam-luma-companion {
+    inline-size: 6.25rem;
+    block-size: 6.25rem;
+    inset-block-end: -0.85rem;
+    inset-inline-start: -0.85rem;
+  }
 }
 .fam-hero .fam-window {
   margin-block-start: 1.25rem;
@@ -1434,10 +1463,11 @@ body.printing-quickstart #labLangBanner {
 @media (max-width: 899px) {
   .fam-hero {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
   }
+  /* On a phone the words come first: the title, the promise and the one button, then the picture (2026-12-12). */
   .fam-hero-art {
-    order: -1;
-    aspect-ratio: 16 / 7;
+    aspect-ratio: 16 / 8;
   }
   .fam-hero-art img {
     object-position: center 60%;
@@ -1445,6 +1475,12 @@ body.printing-quickstart #labLangBanner {
   .fam-hero .btn-big {
     inline-size: 100%;
     justify-content: center;
+  }
+  .fam-luma-companion {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    inset-block-end: -0.5rem;
+    inset-inline-start: -0.5rem;
   }
 }
 
@@ -2331,11 +2367,39 @@ body.printing-quickstart #labLangBanner {
   background: color-mix(in srgb, #fff 72%, transparent);
   border: 1px solid color-mix(in srgb, var(--harbor-800) 18%, transparent);
 }
+/* The step number sits inside its card, so the pair reads as a pair instead of two boxes with markers stranded in
+   the margin (2026-12-12). One column on a phone; two equal cards from 760px. */
 .fam-tonight-steps {
+  counter-reset: fam-tonight-step;
+  padding-inline-start: 0;
+  list-style: none;
+}
+.fam-tonight-steps li {
+  position: relative;
+  padding: 2.9rem 1.1rem 1rem;
+}
+.fam-tonight-steps li::before {
+  counter-increment: fam-tonight-step;
+  content: counter(fam-tonight-step);
+  position: absolute;
+  inset-block-start: 0.85rem;
+  inset-inline-start: 1.1rem;
   display: grid;
-  gap: 1rem;
-  margin: 0 0 0.75rem;
-  padding-inline-start: 1.25rem;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--listen-bright, #1fa6a2);
+  color: #fff;
+  font: 700 1rem/1 var(--font);
+}
+.fam-tonight-steps h3 {
+  margin-block-end: 0.4rem;
+}
+@media (min-width: 760px) {
+  .fam-tonight-steps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
 }
 .fam-tonight-steps h3 {
   margin: 0 0 0.25rem;
@@ -2398,6 +2462,10 @@ body.printing-quickstart #labLangBanner {
 .fam-section > h2 {
   margin-top: 0;
 }
+.fam-section > .fam-section-lede {
+  margin: 0.35rem 0 0;
+  color: var(--fam-ink-2);
+}
 .fam-section > .fam-primary-doors {
   margin-top: var(--s-4);
 }
@@ -2409,13 +2477,25 @@ body.printing-quickstart #labLangBanner {
 }
 .fam-fold > summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3);
+  gap: 0.15rem var(--s-3);
   min-height: 3.5rem;
   padding: var(--s-3) var(--s-4);
   cursor: pointer;
   font-weight: 700;
   list-style: none;
+}
+/* One line under a folded section's title: a closed fold still says what it holds. */
+.fam-fold-hint {
+  flex-basis: 100%;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fam-ink-2);
+}
+.fam-fold-hint .bi-es {
+  color: var(--fam-ink-2);
 }
 .fam-fold > summary::-webkit-details-marker {
   display: none;
