@@ -41,7 +41,7 @@ const CALIBRATION_TEXT = {
   ],
   over: [
     "The result was lower than you expected. That is useful: read the feedback, then change one thing.",
-    "El resultado fue menor de lo que esperabas. Eso sirve: lee los comentarios y cambia una cosa.",
+    "El resultado fue menor de lo que esperabas. Eso es útil: lee los comentarios y cambia una cosa.",
   ],
   under: [
     "The result was better than you expected. Your answer is stronger than you thought.",

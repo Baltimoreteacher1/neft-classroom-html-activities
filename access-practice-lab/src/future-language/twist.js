@@ -111,7 +111,7 @@ export function curveballHTML(I, mission, state, draft) {
         <span aria-hidden="true">🎲</span> ${I.T("Roll a curveball", "Lanza un giro inesperado")}
       </button>
       <p class="fl-curve-hint">
-        ${I.T("Optional. The story throws a twist. Can your answer handle it?", "Opcional. La historia da un giro. ¿Puede tu respuesta enfrentarlo?")}
+        ${I.T("Optional. The story throws a twist. Can your answer handle it?", "Opcional. La historia da un giro. ¿Puede tu respuesta superarlo?")}
       </p>
     </div>`;
   }
@@ -136,7 +136,7 @@ export function curveballHTML(I, mission, state, draft) {
       result
         ? result.passed
           ? html`<p class="fl-curve-result is-pass" role="status">
-              <strong>${I.T("You handled the curveball!", "¡Enfrentaste el giro!")}</strong>
+              <strong>${I.T("You handled the curveball!", "¡Superaste el giro inesperado!")}</strong>
               ${I.T(`You added ${result.added} words and used “${result.fresh[0]}”.`, `Añadiste ${result.added} palabras y usaste «${result.fresh[0]}».`)}
             </p>`
           : html`<p class="fl-curve-result" role="status">
@@ -245,7 +245,7 @@ export function gardenHTML(I, mission, garden, grown = []) {
       <button type="button" class="fl-curve-roll" data-fl-garden-3d><span aria-hidden="true">🌱</span> ${I.T("View my garden in 3D", "Ver mi jardín en 3D")}</button>
     </div>
     <p class="fl-garden-total" role="status">
-      ${I.T(`${gardenSize(garden)} words planted · ${bloomCount(garden)} in bloom · ${garden.curveballs} curveballs handled`, `${gardenSize(garden)} palabras plantadas · ${bloomCount(garden)} en flor · ${garden.curveballs} giros enfrentados`)}
+      ${I.T(`${gardenSize(garden)} words planted · ${bloomCount(garden)} in bloom · ${garden.curveballs} curveballs handled`, `${gardenSize(garden)} palabras plantadas · ${bloomCount(garden)} en flor · ${garden.curveballs} giros superados`)}
       ${grown.length ? I.T(` Just grew: ${grown.map((g) => g.word).join(", ")}.`, ` Acaba de crecer: ${grown.map((g) => g.word).join(", ")}.`) : ""}
     </p>
   </section>`;
