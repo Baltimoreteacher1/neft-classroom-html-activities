@@ -1,7 +1,7 @@
 import { mission } from './mission.js';
 export const KEY = 'accessPracticeLab:v1:living-evidence:rain-garden';
 export const STAGES = ['access', 'investigate', 'discuss', 'sentences', 'explain', 'transfer'];
-export const initialState = () => ({ version: 1, stage: 'access', mode: '2d', support: true, seen: [], asked: [], clarified: [], sentences: { because: '', but: '', so: '' }, selected: [], original: '', revised: '', transfer: '', reply: '', recommendation: '' });
+export const initialState = () => ({ version: 1, stage: 'access', mode: '2d', lang: 'en', support: true, seen: [], asked: [], clarified: [], sentences: { because: '', but: '', so: '' }, selected: [], original: '', revised: '', transfer: '', reply: '', recommendation: '' });
 const uniqueKnown = (values, ids) => [...new Set(Array.isArray(values) ? values.filter((x) => ids.includes(x)) : [])];
 const text = (value) => typeof value === 'string' ? value.slice(0, 4000) : '';
 export function restore(raw) {
@@ -9,6 +9,7 @@ export function restore(raw) {
   if (!raw || raw.version !== 1) return s;
   s.stage = STAGES.includes(raw.stage) ? raw.stage : s.stage;
   s.mode = raw.mode === '3d' ? '3d' : '2d';
+  s.lang = ['en', 'es', 'both'].includes(raw.lang) ? raw.lang : 'en';
   s.support = typeof raw.support === 'boolean' ? raw.support : true;
   s.seen = uniqueKnown(raw.seen, mission.evidence.map((e) => e.id));
   s.selected = uniqueKnown(raw.selected, s.seen);
@@ -23,6 +24,7 @@ export function transition(state, action) {
   switch (action.type) {
     case 'stage': if (STAGES.includes(action.value)) next.stage = action.value; break;
     case 'mode': if (['2d', '3d'].includes(action.value)) next.mode = action.value; break;
+    case 'lang': if (['en', 'es', 'both'].includes(action.value)) next.lang = action.value; break;
     case 'support': next.support = Boolean(action.value); break;
     case 'see': if (mission.evidence.some((e) => e.id === action.id) && !next.seen.includes(action.id)) next.seen.push(action.id); break;
     case 'ask': if (mission.dialogue.some((d) => d.id === action.id) && !next.asked.includes(action.id)) next.asked.push(action.id); break;

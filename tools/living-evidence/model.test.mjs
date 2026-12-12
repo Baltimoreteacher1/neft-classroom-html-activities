@@ -121,3 +121,17 @@ test("unknown identifiers, broken saves, and unavailable storage are contained",
     false,
   );
 });
+
+import { missionEs, validateTranslation } from '../../access-practice-lab/living-evidence/mission-es.js';
+import { ui, plain } from '../../access-practice-lab/living-evidence/i18n.js';
+test('Spanish content covers every English id and has no empty strings', () => {
+  assert.deepEqual(validateTranslation(mission, missionEs), []);
+  for (const [k, v] of Object.entries(ui)) assert.ok(Array.isArray(v) && v.length === 2 && v.flat(2).every((x) => typeof x === 'string' && x.length), `ui.${k}`);
+});
+test('language preference is restored, validated and reset safely', () => {
+  assert.equal(restore({ version: 1, lang: 'es' }).lang, 'es');
+  assert.equal(restore({ version: 1, lang: 'fr' }).lang, 'en');
+  assert.equal(transition(initialState(), { type: 'lang', value: 'both' }).lang, 'both');
+  assert.equal(transition(initialState(), { type: 'lang', value: 'xx' }).lang, 'en');
+  assert.equal(plain('both', 'deleted'), 'Local work deleted. / Se borró el trabajo local.');
+});
