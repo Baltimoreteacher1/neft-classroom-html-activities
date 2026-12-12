@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { localConnectDatabase } from "../../../tools/lp/connect/sqlite.mjs";
-import { ACTIVITY } from "../../_lib/connect/classroom.js";
-import { dispatchConnect } from "./[[path]].js";
+import { localConnectDatabase } from "./sqlite.mjs";
+import { ACTIVITY } from "../../../functions/_lib/connect/classroom.js";
+import { dispatchConnect } from "../../../functions/api/connect/[[path]].js";
 
 const origin = "https://thelanguagepage.test";
 const initialTime = Date.UTC(2026, 11, 12);

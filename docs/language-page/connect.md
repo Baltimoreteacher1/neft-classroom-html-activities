@@ -88,7 +88,7 @@ Storage assumes one current 4 KiB snapshot plus 48 receipts estimated at 200 byt
 ## Reproduce the local checks
 
 ```sh
-node --test functions/api/connect/accounts.test.mjs tools/lp/connect/voice.test.mjs
+node --test tools/lp/connect/accounts.test.mjs tools/lp/connect/voice.test.mjs
 node tools/lp/connect-e2e.mjs --webkit
 node tools/lp/connect/interface-e2e.mjs
 node tools/lp/connect/voice-browser.mjs

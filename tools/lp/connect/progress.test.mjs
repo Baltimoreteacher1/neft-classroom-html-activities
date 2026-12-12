@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as mission from "../../../lp/assets/mission-model.js";
-import { localConnectDatabase } from "../../../tools/lp/connect/sqlite.mjs";
-import garden from "../../../tools/lp/data/missions/grades-6-8/community-garden.json" with { type: "json" };
-import { handleProgress } from "../../_lib/connect/progress.js";
+import { localConnectDatabase } from "./sqlite.mjs";
+import garden from "../data/missions/grades-6-8/community-garden.json" with { type: "json" };
+import { handleProgress } from "../../../functions/_lib/connect/progress.js";
 
 const now = Date.UTC(2026, 11, 12);
 const activityId = garden.id;

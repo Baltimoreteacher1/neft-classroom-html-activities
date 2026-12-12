@@ -6,7 +6,7 @@ Community Garden is the reference activity. Launch it from an authorized classro
 
 | Activity | Identity | Cloud progress | Teacher voice | Offline | Verification |
 | --- | --- | --- | --- | --- | --- |
-| Community Garden Language Mission | Student or caregiver in the selected classroom | Step, teammate, selected answers, checks, support use, transfer and drafts. A teacher sees a summary. | Listening directions can use an authorized voice when enabled. The fictional voicemail keeps its existing narrator. | Continue in an open authorized tab. The encrypted queue can resume after the browser reauthenticates in the same tab. | `tools/lp/connect-progress-e2e.mjs`, `functions/api/connect/progress.test.mjs`, `tools/lp/mission-e2e.mjs` |
+| Community Garden Language Mission | Student or caregiver in the selected classroom | Step, teammate, selected answers, checks, support use, transfer and drafts. A teacher sees a summary. | Listening directions can use an authorized voice when enabled. The fictional voicemail keeps its existing narrator. | Continue in an open authorized tab. The encrypted queue can resume after the browser reauthenticates in the same tab. | `tools/lp/connect-progress-e2e.mjs`, `tools/lp/connect/progress.test.mjs`, `tools/lp/mission-e2e.mjs` |
 | Other activities and studios | Existing experience | Existing device storage, resume codes or classroom tools | Existing activity audio | Existing activity behavior | Connect coverage still pending |
 
 ## Add an activity
@@ -30,7 +30,7 @@ Browser queues are scoped to the session, classroom, learner, activity and tab. 
 ## Local checks
 
 ```sh
-node --test functions/api/connect/progress.test.mjs tools/lp/mission.test.mjs
+node --test tools/lp/connect/progress.test.mjs tools/lp/mission.test.mjs
 node tools/lp/connect-progress-e2e.mjs
 node tools/lp/connect-progress-e2e.mjs --webkit
 node tools/lp/mission-e2e.mjs
