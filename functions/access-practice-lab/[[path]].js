@@ -61,7 +61,8 @@ export async function onRequest(context) {
   // These standalone pages use relative paths and require a trailing slash.
   if (
     url.pathname === "/access-practice-lab/arcade" ||
-    url.pathname === "/access-practice-lab/audio-practice"
+    url.pathname === "/access-practice-lab/audio-practice" ||
+    url.pathname === "/access-practice-lab/living-evidence"
   ) {
     url.pathname += "/";
     return Response.redirect(url, 308);
@@ -81,7 +82,9 @@ export async function onRequest(context) {
     // The Activity Arcade is its own static page (arcade/index.html, hash-routed), not an app route.
     url.pathname === "/access-practice-lab/arcade/" ||
     // Flag-gated prototypes are standalone static pages (prototypes/<name>/index.html), not app routes.
-    url.pathname.startsWith("/access-practice-lab/prototypes/")
+    url.pathname.startsWith("/access-practice-lab/prototypes/") ||
+    // Living Evidence Worlds pilot is a standalone static page (living-evidence/index.html), not an app route.
+    url.pathname.startsWith("/access-practice-lab/living-evidence/")
   ) {
     const asset = await env.ASSETS.fetch(request);
     return withImmutableCaching(url, asset);

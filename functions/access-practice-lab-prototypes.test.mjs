@@ -10,4 +10,8 @@ const body = async (path) => (await onRequest({ request: new Request(`https://ex
 assert.equal(await body("/access-practice-lab/prototypes/cause-effect/"), "ASSET:/access-practice-lab/prototypes/cause-effect/");
 assert.equal(await body("/access-practice-lab/Listening/A/classroom-directions"), "ASSET:/access-practice-lab/app-shell");
 assert.equal(await body("/access-practice-lab/family-tour/"), "ASSET:/access-practice-lab/family-tour/");
-console.log("access-practice-lab prototypes routing: 3 checks passed");
+assert.equal(await body("/access-practice-lab/living-evidence/"), "ASSET:/access-practice-lab/living-evidence/");
+const noSlash = await onRequest({ request: new Request("https://example.test/access-practice-lab/living-evidence"), env });
+assert.equal(noSlash.status, 308);
+assert.equal(noSlash.headers.get("location"), "https://example.test/access-practice-lab/living-evidence/");
+console.log("access-practice-lab prototypes routing: 6 checks passed");
