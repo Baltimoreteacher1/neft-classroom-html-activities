@@ -1,5 +1,8 @@
 // "My practice": every set this device has finished or started, from local storage only. Nothing is sent anywhere.
 import { $, escapeHtml, readJson, store, toast, tr, uiLang } from "./lib.js";
+// A mission counts steps, not questions. Kept here, not in the shared dictionary every page embeds.
+const STEP_TEXT = { en: "Started: step {n} of {total}", es: "Empezado: paso {n} de {total}" };
+const stepText = (v) => (STEP_TEXT[uiLang()] || STEP_TEXT.en).replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 
 const index = readJson("sets-index") || [];
 const fmt = (key, fallback, vars) =>
@@ -45,10 +48,12 @@ function render() {
             ? done.total
               ? fmt("playlist.firstTry", "{right} of {total} right on the first try", done)
               : `${tr("playlist.done", "Done")} ✓`
-            : fmt("playlist.inProgress", "Started: question {n} of {total}", {
-                n: Math.min(Number(pos) + 1, s.n),
-                total: s.n,
-              });
+            : s.d === "mission"
+              ? stepText({ n: Math.min(Number(pos) + 1, s.n), total: s.n })
+              : fmt("playlist.inProgress", "Started: question {n} of {total}", {
+                  n: Math.min(Number(pos) + 1, s.n),
+                  total: s.n,
+                });
           return `<tr><th scope="row"><a href="${escapeHtml(s.u)}">${escapeHtml(s.t)}</a><br><span class="muted">${escapeHtml(s.dl)} · ${s.m} min</span></th><td>${escapeHtml(result)}</td><td>${done ? escapeHtml(dateText(done.at)) : escapeHtml(tr("mine.started", "Started, not finished"))}</td>${wlCell}</tr>`;
         })
         .join("");
@@ -68,6 +73,7 @@ confirm.addEventListener("click", () => {
   for (const s of index) {
     store.remove(`done:${s.id}`);
     store.remove(`pos:${s.id}`);
+    if (s.d === "mission") store.remove(`mission:${s.id}`); // the mission's answers and drafts (lp/assets/mission.js)
   }
   store.remove("playlist");
   confirm.hidden = true;

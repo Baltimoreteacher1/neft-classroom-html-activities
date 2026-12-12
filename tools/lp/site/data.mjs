@@ -62,6 +62,21 @@ export function loadData(root) {
       for (const set of doc.sets || [])
         practice.push({ ...set, cluster: c.slug, domain: d.slug, file: path.relative(root, file) });
     }
+  // Language Missions (docs/language-page/language-missions.md): one JSON per mission, under its cluster.
+  const missions = [];
+  for (const c of CLUSTERS) {
+    const dir = path.join(base, "missions", c.slug);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs
+      .readdirSync(dir)
+      .filter((n) => n.endsWith(".json"))
+      .sort()) {
+      const m = readJson(path.join(dir, f));
+      if (m.cluster !== c.slug)
+        throw new Error(`missions/${c.slug}/${f}: cluster is "${m.cluster}"`);
+      missions.push({ ...m, file: path.relative(root, path.join(dir, f)) });
+    }
+  }
   const units = [];
   for (const a of AREAS) {
     const dir = path.join(base, "content", a.slug);
@@ -95,6 +110,7 @@ export function loadData(root) {
     i18n,
     languages,
     practice,
+    missions,
     units,
     tools,
     banks,

@@ -1,6 +1,9 @@
 // Student side of a practice playlist. The playlist (title, note, set ids) lives in the link after #p=; progress is
 // read from this device only (done:<id>, pos:<id>). Nothing is sent anywhere.
 import { $, decodeShare, escapeHtml, readJson, store, tr, uiLang } from "./lib.js";
+// A mission counts steps, not questions. Kept here, not in the shared dictionary every page embeds.
+const STEP_TEXT = { en: "Started: step {n} of {total}", es: "Empezado: paso {n} de {total}" };
+const stepText = (v) => (STEP_TEXT[uiLang()] || STEP_TEXT.en).replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 
 const index = readJson("sets-index") || [];
 const byId = new Map(index.map((s) => [s.id, s]));
@@ -59,7 +62,9 @@ function render() {
           : "";
         detail = `<span class="chip done-chip">${escapeHtml(tr("playlist.done", "Done"))} ✓</span> <span class="muted">${escapeHtml(dateText(st.done.at))}${escapeHtml(score)}</span>`;
       } else if (st.state === "started") {
-        detail = `<span class="chip amber">${escapeHtml(fmt("playlist.inProgress", "Started: question {n} of {total}", { n: st.pos, total: s.n }))}</span>`;
+        const v = { n: st.pos, total: s.n };
+        const text = s.d === "mission" ? stepText(v) : fmt("playlist.inProgress", "Started: question {n} of {total}", v);
+        detail = `<span class="chip amber">${escapeHtml(text)}</span>`;
       } else {
         detail = `<span class="chip">${escapeHtml(tr("playlist.notStarted", "Not started"))}</span>`;
       }

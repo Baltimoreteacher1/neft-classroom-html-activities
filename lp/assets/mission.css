@@ -1,0 +1,631 @@
+/* Language Missions: the mission page and the cluster page's "Your next step" panel. Uses site.css tokens, so dark,
+   paper, calm and high-contrast themes follow. No animation beyond short colour transitions, off with reduced motion. */
+
+/* ---------- Your next step (cluster page) ---------- */
+.next-step {
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--s3);
+  box-shadow: var(--shadow);
+}
+.next-step h2 {
+  margin-top: 0;
+}
+.next-step-kicker {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--teal-ink);
+}
+.next-step-name {
+  margin: 0.2em 0 0.4em;
+  font-size: var(--fs-lg);
+}
+.next-step .btn-row {
+  flex-wrap: wrap;
+}
+.next-step-es {
+  margin: var(--s2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* ---------- mission page ---------- */
+.mission-wrap {
+  max-width: 52rem;
+  padding-bottom: var(--s5);
+}
+.mission-static h2 {
+  font-size: var(--fs-md);
+}
+.mission-map {
+  margin: var(--s2) 0;
+}
+.garden-map {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+.gm-ground {
+  fill: var(--surface-2);
+}
+.gm-street {
+  fill: #dfe5ec;
+}
+.gm-street-label {
+  fill: var(--text);
+  font-weight: 700;
+}
+.gm-fence {
+  fill: #eef6ee;
+  stroke: var(--navy);
+  stroke-width: 2;
+}
+.gm-beds text,
+.gm-route text,
+.gm-gate text {
+  fill: var(--text);
+}
+.gm-raised {
+  fill: #b9dcc4;
+  stroke: var(--navy);
+  stroke-width: 1.5;
+}
+.gm-low {
+  fill: #d8c8a8;
+  stroke: #6b5a3a;
+}
+.gm-path-paved {
+  stroke: #8a98a8;
+  stroke-width: 16;
+  fill: none;
+}
+.gm-path-gravel {
+  stroke: #9a8a6a;
+  stroke-width: 12;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  fill: none;
+}
+.gm-gate rect {
+  fill: var(--amber);
+  stroke: var(--navy);
+  stroke-width: 1.5;
+}
+.gm-route.is-chosen path {
+  stroke: var(--teal-ink);
+}
+.gm-route.is-chosen text,
+.gm-gate.is-chosen text {
+  font-weight: 700;
+}
+.gm-route.is-other,
+.gm-gate.is-other {
+  opacity: 0.45;
+}
+.gm-marker circle {
+  fill: var(--teal-ink);
+}
+.gm-marker path {
+  stroke: #fff;
+  stroke-width: 2.5;
+  fill: none;
+}
+.gm-marker text {
+  fill: var(--navy);
+  font-weight: 700;
+}
+.gm-banner rect {
+  fill: var(--navy);
+}
+.gm-banner text {
+  fill: #fff;
+  font-weight: 700;
+}
+.gm-banner.is-pending rect {
+  fill: var(--amber);
+}
+.gm-banner.is-pending text {
+  fill: var(--navy);
+}
+.gm-banner.is-open rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+.gm-banner.is-open text {
+  fill: var(--text);
+}
+
+/* progress: numbered steps with words, never colour alone */
+.ms-progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.ms-pi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+}
+button.ms-pi {
+  cursor: pointer;
+}
+.ms-pn {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--line);
+  font-weight: 700;
+}
+.is-current .ms-pi {
+  border: 2px solid var(--navy);
+  font-weight: 700;
+}
+.is-current .ms-pn {
+  background: var(--navy);
+  color: #fff;
+}
+.is-done .ms-pn::after {
+  content: "✓";
+  margin-left: 1px;
+}
+.is-done .ms-pn {
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+}
+.is-locked .ms-pi {
+  color: var(--muted);
+  border-style: dashed;
+}
+/* On narrow screens only the current step keeps its words; the others keep their numbers. */
+@media (max-width: 640px) {
+  .ms-progress li:not(.is-current) .ms-pl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.ms-step h2 {
+  margin-top: var(--s1);
+  font-size: var(--fs-lg);
+}
+.ms-step h2:focus {
+  outline: none;
+}
+.ms-step h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.ms-count {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--teal-ink);
+}
+.ms-chosen,
+.ms-small {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.ms-sit {
+  font-size: var(--fs-md);
+}
+.ms-esdraft,
+.ms-note {
+  padding: var(--s1) var(--s2);
+  border-left: 4px solid var(--amber);
+  background: var(--amber-tint);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+.ms-label {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.ms-gloss {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* choices: whole-row buttons, state shown by a mark and words as well as colour */
+.ms-choices {
+  display: grid;
+  gap: var(--s1);
+  margin: var(--s2) 0;
+  padding: 0;
+  border: 0;
+}
+.ms-choices legend {
+  margin-bottom: var(--s1);
+  font-weight: 700;
+}
+.ms-choice,
+.ms-mate,
+.ms-line {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.9rem 0.7rem 2.6rem;
+  position: relative;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.ms-choice::before,
+.ms-mate::before,
+.ms-line::before {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  top: 0.95rem;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+}
+.ms-line::before {
+  border-radius: 3px;
+}
+.ms-choice[aria-pressed="true"],
+.ms-mate[aria-pressed="true"],
+.ms-line[aria-pressed="true"] {
+  border-color: var(--navy);
+  background: var(--teal-tint);
+}
+.ms-choice[aria-pressed="true"]::before,
+.ms-mate[aria-pressed="true"]::before,
+.ms-line[aria-pressed="true"]::before {
+  background: var(--navy);
+  box-shadow: inset 0 0 0 2px var(--surface);
+}
+.ms-choice[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+.ms-mate strong,
+.ms-mate span {
+  display: block;
+}
+.ms-mates {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+.ms-why {
+  font-size: var(--fs-sm);
+}
+.ms-q {
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+
+.ms-fb {
+  margin: var(--s1) 0 var(--s2);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius-sm);
+  border-left: 5px solid;
+}
+.ms-fb p {
+  margin: 0.3em 0;
+}
+.ms-fb.is-ok {
+  border-color: var(--success);
+  background: var(--success-tint);
+}
+.ms-fb.is-retry {
+  border-color: var(--amber);
+  background: var(--amber-tint);
+}
+
+.ms-transcript,
+.ms-notice,
+.ms-recap,
+.ms-reply,
+.ms-plan,
+.ms-write,
+.ms-transfer,
+.ms-family {
+  margin: var(--s2) 0;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ms-transcript h3,
+.ms-notice h3,
+.ms-write h3,
+.ms-transfer h3 {
+  margin-top: 0;
+  font-size: var(--fs-md);
+}
+.ms-transcript ol {
+  font-family: var(--font-read);
+  margin: 0;
+  padding-left: 1.6rem;
+}
+.ms-transcript li {
+  margin: 0.25em 0;
+  padding: 0.1em 0.3em;
+}
+.ms-transcript li.is-pointed {
+  outline: 3px solid var(--amber);
+  background: var(--amber-tint);
+}
+.ms-speaker {
+  font-weight: 700;
+  font-family: var(--font-ui);
+}
+.ms-notice ul {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ms-line {
+  font-family: var(--font-read);
+}
+.ms-verdict {
+  display: block;
+  margin: 0.3em 0 0 2.6rem;
+  font-size: var(--fs-sm);
+}
+.ms-verdict.is-key {
+  color: var(--success);
+}
+.ms-verdict.is-no {
+  color: var(--error);
+}
+.ms-verdict::before {
+  font-weight: 700;
+}
+.ms-verdict.is-key::before {
+  content: "✓ ";
+}
+.ms-verdict.is-helps::before {
+  content: "+ ";
+}
+.ms-verdict.is-no::before {
+  content: "✕ ";
+}
+.ms-reply {
+  background: var(--surface-2);
+}
+.ms-reply p {
+  margin: 0.25em 0;
+}
+
+.ms-help {
+  margin: var(--s1) 0;
+}
+.ms-help summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--link);
+}
+.ms-frames,
+.ms-bank {
+  margin: var(--s1) 0;
+}
+.ms-frame {
+  padding: var(--s1) var(--s2);
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.ms-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.ms-bank li {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--teal-tint);
+}
+.ms-words div {
+  margin: 0.3em 0;
+}
+.ms-words dt {
+  font-weight: 700;
+  display: inline;
+}
+.ms-words dt::after {
+  content: ": ";
+}
+.ms-words dd {
+  display: inline;
+  margin: 0;
+}
+
+.ms-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin: var(--s2) 0;
+  padding: 0;
+  border: 0;
+}
+.ms-seg legend:not(.visually-hidden) {
+  width: 100%;
+  margin-bottom: var(--s1);
+  font-weight: 700;
+}
+.ms-seg .ms-small {
+  width: 100%;
+  margin: 0;
+}
+.ms-segbtn {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.ms-segbtn[aria-pressed="true"] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.ms-field {
+  display: grid;
+  gap: 0.3rem;
+  margin: var(--s2) 0;
+  font-weight: 600;
+}
+.ms-field textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.6rem;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 400;
+  background: var(--surface);
+  color: var(--text);
+}
+.ms-self {
+  margin: var(--s2) 0;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.ms-self legend {
+  font-weight: 700;
+  padding: 0 0.3rem;
+}
+.ms-self .check,
+.ms-step > .check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 0.3rem 0;
+}
+.ms-self input,
+.ms-step input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.15rem;
+  flex: none;
+}
+.ms-signals ul {
+  margin: 0.3em 0;
+  padding: 0;
+  list-style: none;
+}
+.ms-signals li.is-ok {
+  color: var(--success);
+}
+
+.ms-nav {
+  margin-top: var(--s3);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+.ms-nav .btn-row {
+  justify-content: space-between;
+}
+.ms-nav [hidden] {
+  display: none;
+}
+
+.ms-did div {
+  margin: 0 0 var(--s1);
+}
+.ms-did dt {
+  font-weight: 700;
+}
+.ms-did dd {
+  margin: 0;
+}
+.ms-did ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.ms-next .btn-row {
+  flex-wrap: wrap;
+}
+.ms-transfer blockquote {
+  margin: var(--s2) 0;
+  padding: var(--s1) var(--s2);
+  border-left: 4px solid var(--navy);
+  background: var(--surface-2);
+}
+.ms-teacher {
+  margin: var(--s3) 0;
+  padding: var(--s2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+.ms-teacher summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+.ms-teacher h3 {
+  font-size: var(--fs-md);
+}
+.ms-resumed {
+  margin-bottom: var(--s2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-choice,
+  .ms-mate,
+  .ms-line {
+    transition: none;
+  }
+}
+:root[data-a11y-motion="reduce"] .ms-choice,
+:root[data-a11y-motion="reduce"] .ms-mate,
+:root[data-a11y-motion="reduce"] .ms-line {
+  transition: none;
+}
+@media print {
+  .ms-progress,
+  .ms-nav,
+  .ms-next,
+  .ms-help {
+    display: none;
+  }
+}

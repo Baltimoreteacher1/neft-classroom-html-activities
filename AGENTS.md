@@ -113,6 +113,7 @@ Preserve existing student-facing routes. This repo is live-classroom oriented: c
 - Use retries, hints, feedback, and writing explanations where learning improves.
 - Keep answer keys separate from student-facing screens unless Joel requests a teacher-only reveal flow.
 - Preserve simple navigation: home/back/retry/reset/print paths should be obvious.
+- Scored practice that records progress follows the evidence conventions in `docs/language-page/language-missions.md` ("Instructional quality conventions"): first try kept apart from tries after feedback, repeated clicks are not tries, a wrong choice gets feedback written for that choice, help that was shown is not logged as help that was asked for, completion is never mastery, and the teacher view separates observations from possible reasons. The Language Mission model (`lp/assets/mission-model.js`) is the reference implementation, with tests in `tools/lp/mission.test.mjs`.
 
 ## Cloudflare, Vite, And Static HTML Rules
 

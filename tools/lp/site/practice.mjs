@@ -148,11 +148,12 @@ export const clusterHero = (c) => ({
   scene: `grade-${c.slug.replace("grades-", "")}`,
 });
 
-export function clusterPage(data, c) {
+export function clusterPage(data, c, nextStep = "") {
   return html`<div class="wrap at-main">
 ${bandNav(c.slug)}
+${nextStep}
 ${c.slug === "grades-2-3" ? html`<section class="section note"><p><strong data-i18n="early.grade3Note">These four-skill practice sets are written for Grade 3. Grade 2 learners can start with the short, picture-supported activities in the Early Language Path.</strong></p><p><a href="/practice/early-primary/" data-i18n="early.grade2Cta">Choose a Grade 2 starting point</a></p></section>` : ""}
-<ul class="at-domains">${DOMAINS.map((d) => {
+<ul class="at-domains" id="skills">${DOMAINS.map((d) => {
     const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
     return html`<li class="at-domain ${DOMAIN_CLASS[d.slug]}">
   ${art(`scene-${d.slug}`, { cls: "at-domain-art" })}

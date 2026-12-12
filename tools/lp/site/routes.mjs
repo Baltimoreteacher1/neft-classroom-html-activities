@@ -42,6 +42,16 @@ import {
 } from "./guide.mjs";
 import { page } from "./layout.mjs";
 import { LUMA_ASSETS, lumaPage } from "./luma-page.mjs";
+import {
+  missionAssets,
+  missionClientData,
+  missionHero,
+  missionIndexEntry,
+  missionPage,
+  missionPath,
+  nextStepData,
+  nextStepPanel,
+} from "./missions.mjs";
 import { pathfinderSection } from "./pathfinder.mjs";
 import { postcardHero, postcardPage } from "./postcard-page.mjs";
 import {
@@ -261,7 +271,8 @@ export function renderAll(data, assets) {
     d: "Picture-rich stories, sound and word play, oral language, short writing, and six guided Grades 2–3 lessons.",
     g: "kindergarten-grade-3",
   });
-  data.setsIndex = setsIndex(data);
+  data.setsIndex = [...setsIndex(data), ...data.missions.map(missionIndexEntry)];
+  const mAssets = missionAssets();
   add({
     path: "/practice/playlist/",
     title: "Practice playlist",
@@ -285,6 +296,7 @@ export function renderAll(data, assets) {
     data: { "sets-index": data.setsIndex },
   });
   for (const c of CLUSTERS) {
+    const ns = nextStepData(data.missions, c);
     add({
       path: `/practice/${c.slug}/`,
       title: `${c.label} practice`,
@@ -292,8 +304,56 @@ export function renderAll(data, assets) {
       navKey: "practice",
       crumbs: [crumb("Practice", "/practice/"), crumb(c.label, `/practice/${c.slug}/`)],
       hero: clusterHero(c),
-      body: clusterPage(data, c),
+      body: clusterPage(data, c, nextStepPanel(data.missions, c)),
+      ...(ns
+        ? {
+            scripts: [mAssets.entry],
+            styles: [mAssets.style],
+            data: {
+              "next-step-data": ns,
+              "sets-index": data.setsIndex.filter((s) => s.c === c.slug),
+            },
+          }
+        : {}),
     });
+    for (const m of data.missions.filter((x) => x.cluster === c.slug)) {
+      add({
+        path: missionPath(m),
+        title: `${m.title.en} · Language mission ${c.short}`,
+        description: m.card.en,
+        navKey: "practice",
+        crumbs: [
+          crumb("Practice", "/practice/"),
+          crumb(c.label, `/practice/${c.slug}/`),
+          { label: m.title.en, href: missionPath(m) },
+        ],
+        hero: missionHero(m),
+        body: missionPage(m),
+        scripts: [mAssets.script],
+        styles: [mAssets.style],
+        data: { "mission-data": missionClientData(m, c), "sets-index": data.setsIndex },
+        jsonld: {
+          "@context": "https://schema.org",
+          "@type": "LearningResource",
+          name: m.title.en,
+          description: m.card.en,
+          learningResourceType: "Practice activity",
+          educationalLevel: c.label,
+          inLanguage: "en",
+          isAccessibleForFree: true,
+          teaches: m.skill.en,
+          url: `${SITE.origin}${missionPath(m)}`,
+        },
+      });
+      searchIndex.push({
+        k: "practice",
+        t: m.title.en,
+        u: missionPath(m),
+        d: m.card.en,
+        g: m.cluster,
+        klu: m.klu,
+      });
+    }
     for (const d of DOMAINS) {
       add({
         path: `/practice/${c.slug}/${d.slug}/`,
