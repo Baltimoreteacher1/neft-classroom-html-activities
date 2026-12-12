@@ -77,6 +77,7 @@ import { connectPage } from "./connect-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, raw, SITE } from "./util.mjs";
+import { vizAssets } from "./visualize.mjs";
 import { buildWordLab } from "./wordlab.mjs";
 import { setGlossary, wordEntries } from "./words.mjs";
 
@@ -399,11 +400,16 @@ export function renderAll(data, assets) {
       ],
       hero: setHero(s),
       body: setPage(s, data),
-      scripts: ["/lp/assets/practice.js", "/lp/assets/wordlab.js"],
-      styles: ["/lp/assets/wordlab.css", ...(s.domain === "speaking" ? [speakingCss()] : [])],
+      scripts: ["/lp/assets/practice.js", "/lp/assets/wordlab.js", ...vizAssets(s).scripts],
+      styles: [
+        "/lp/assets/wordlab.css",
+        ...vizAssets(s).styles,
+        ...(s.domain === "speaking" ? [speakingCss()] : []),
+      ],
       data: {
         "set-data": setClientData(s),
         "wordlab-data": buildWordLab(s, data.pictures),
+        ...vizAssets(s).data,
         "lp-words": wordEntries(setGlossary(s), data.pictures, s.id),
       },
       mic: s.domain === "speaking" || s.domain === "listening", // listening: Class voices record the script

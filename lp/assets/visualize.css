@@ -1,0 +1,350 @@
+/* Visualize as you read (lp/assets/visualize.js). Site tokens only; no purple.
+   Under 64rem the panel is a bottom dock (a slim bar, or an open panel with the page padded above it).
+   From 64rem it opens beside the passage and the questions drop below both; from 90rem it is a third column. */
+.viz {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--viz-bottom, 0px);
+  z-index: 30;
+  background: var(--surface, #fff);
+  color: var(--text, #24323f);
+  border-top: 4px solid var(--room, var(--primary, #17324d));
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 14%);
+  font-size: 0.8em;
+}
+body.viz-has {
+  padding-bottom: calc(3.5rem + var(--viz-bottom, 0px));
+}
+body.viz-docked {
+  padding-bottom: calc(min(52vh, 34rem) + var(--viz-bottom, 0px));
+}
+body.viz-lock {
+  overflow: hidden;
+}
+.viz-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.viz-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 var(--s2, 1rem);
+  border: 0;
+  background: transparent;
+  color: var(--text, #24323f);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.viz-glyph {
+  font-size: 1.1rem;
+}
+.viz-body {
+  padding: 0 var(--s2, 1rem) var(--s2, 1rem);
+}
+.viz[data-open="1"] .viz-body {
+  max-height: calc(min(52vh, 34rem) - 3.5rem);
+  overflow: auto;
+}
+.viz[data-big="1"] {
+  top: 0;
+  border-top-width: 6px;
+}
+.viz[data-big="1"] .viz-body {
+  max-height: none;
+  height: calc(100dvh - 3.5rem);
+}
+.viz-top,
+.viz-drawbar,
+.viz-labelrow,
+.viz-shapes,
+.viz-actions,
+.viz-maps,
+.viz-frames,
+.viz-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.viz-top {
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+.viz-modes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.viz-modes button,
+.viz-small,
+.viz-chip,
+.viz-card,
+.viz-swatch,
+.viz-link {
+  font: inherit;
+  color: var(--text, #24323f);
+  cursor: pointer;
+}
+.viz-modes button,
+.viz-small,
+.viz-chip {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 2px solid var(--line-strong, #c9c1ad);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  font-weight: 600;
+}
+.viz-modes button[aria-pressed="true"],
+.viz-small[aria-pressed="true"],
+.viz-chip[aria-pressed="true"] {
+  background: var(--room, var(--primary, #17324d));
+  border-color: var(--room, var(--primary, #17324d));
+  color: #fff;
+}
+.viz-small:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.viz-danger {
+  border-color: #b3261e;
+  color: #8f1d17;
+}
+.viz-link {
+  border: 0;
+  background: none;
+  padding: 0.5rem 0.25rem;
+  min-height: 44px;
+  text-decoration: underline;
+  color: var(--primary, #17324d);
+}
+.viz-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  margin: 0;
+  font-weight: 700;
+}
+.viz-help,
+.viz-note {
+  margin: 0 0 0.4rem;
+  color: var(--muted, #4f5b66);
+}
+.viz-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.4rem;
+  max-height: 9.5rem;
+  overflow: auto;
+  padding: 2px;
+}
+.viz-card {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.3rem 0.5rem;
+  border: 2px solid var(--line-strong, #c9c1ad);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  text-align: start;
+  line-height: 1.2;
+}
+.viz-card[aria-pressed="true"] {
+  border-color: var(--room, var(--primary, #17324d));
+  background: #eef6f5;
+}
+.viz-icon {
+  font-size: 1.5rem;
+}
+.viz-swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid var(--surface, #fff);
+  background: var(--sw);
+  box-shadow: 0 0 0 2px var(--line-strong, #c9c1ad);
+}
+.viz-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px var(--text, #24323f);
+}
+.viz-labelrow {
+  margin: 0.4rem 0;
+}
+.viz-labelrow input,
+.viz-inspector input,
+.viz-inspector select {
+  min-height: 44px;
+  padding: 0.25rem 0.6rem;
+  border: 2px solid var(--line-strong, #c9c1ad);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text, #24323f);
+  font: inherit;
+  max-width: 100%;
+}
+.viz-labelrow input {
+  flex: 1 1 9rem;
+}
+.viz-frames {
+  margin: 0.4rem 0;
+}
+.viz-board {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0.5rem auto;
+  aspect-ratio: 400 / 440;
+  border: 2px solid var(--line-strong, #c9c1ad);
+  border-radius: 12px;
+  background: #fff;
+  touch-action: pan-y;
+  user-select: none;
+}
+.viz-board[data-tool="pen"],
+.viz-board[data-tool="erase"] {
+  touch-action: none;
+  cursor: crosshair;
+}
+.viz-item {
+  cursor: grab;
+  touch-action: none;
+}
+.viz-inspector {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+.viz-inspector:empty {
+  display: none;
+}
+.viz-inspector label {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+.viz-sel,
+.viz-confirm p {
+  margin: 0;
+}
+.viz-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.4rem 0;
+  padding: 0.6rem;
+  border: 2px solid #b3261e;
+  border-radius: 10px;
+  background: #fdf1ef;
+}
+.viz-confirm[hidden] {
+  display: none;
+}
+.viz-check {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 44px;
+}
+.viz-describe summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.viz-warn {
+  color: #8f1d17;
+  font-weight: 700;
+}
+.viz button:focus-visible,
+.viz input:focus-visible,
+.viz select:focus-visible,
+.viz summary:focus-visible,
+.viz-item:focus-visible,
+.viz-board:focus-visible {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: 2px;
+}
+.sentence.viz-hl {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: 2px;
+  background: #fff3c4;
+}
+@media (min-width: 64rem) {
+  /* a page with no side-by-side layout of its own keeps the dock, but as a centred card rather than a full-width slab */
+  .viz {
+    inset-inline: auto;
+    left: 50%;
+    width: min(46rem, 100%);
+    transform: translateX(-50%);
+    border-radius: 14px 14px 0 0;
+  }
+  .viz[data-big="1"] {
+    left: 0;
+    width: 100%;
+    transform: none;
+    border-radius: 0;
+  }
+  .practice-shell.split.viz-cols > .viz[data-open="1"] {
+    left: auto;
+    width: auto;
+    transform: none;
+    position: sticky;
+    inset: auto;
+    top: 84px;
+    align-self: start;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+    border: 1px solid var(--line, #e2dccd);
+    border-top: 6px solid var(--room, var(--primary, #17324d));
+    border-radius: 4px 4px 14px 14px;
+    box-shadow: none;
+    z-index: auto;
+  }
+  .practice-shell.split.viz-cols > .q-col {
+    grid-column: 1 / -1;
+  }
+  .practice-shell.split.viz-cols > .viz .viz-body {
+    max-height: none;
+    overflow: visible;
+  }
+  body.viz-inline.viz-docked {
+    padding-bottom: 0;
+  }
+  .practice-shell.split.viz-cols .viz-bigbtn {
+    display: none;
+  }
+}
+@media (min-width: 90rem) {
+  .practice-shell.split.viz-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
+  }
+  .practice-shell.split.viz-cols > .q-col {
+    grid-column: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viz * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  .viz {
+    display: none !important;
+  }
+  body.viz-has {
+    padding-bottom: 0;
+  }
+}

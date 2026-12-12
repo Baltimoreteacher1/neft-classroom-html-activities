@@ -10,6 +10,7 @@ import { postcardPanel, practiceEntry } from "./postcards.mjs";
 import { renderScene } from "./scenes.mjs";
 import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, hashFile, html, PL_LABEL, raw, words } from "./util.mjs";
+import { vizMount } from "./visualize.mjs";
 import { buildWordLab, seededShuffle } from "./wordlab.mjs";
 import { setGlossary, wordEntries } from "./words.mjs";
 
@@ -334,6 +335,7 @@ function readingSet(set) {
   ${set.passage.paragraphs.map((p, i) => raw(`<p data-para="${i}"><span class="para-n" aria-hidden="true">${i + 1}</span>${sentences(esc(p), i)}</p>`))}
   <details class="accordion no-print"><summary><span data-i18n="practice.wordHelp">Word help</span></summary><div class="body"><dl class="kv">${g.map((x) => html`<dt>${x.term}</dt><dd>${x.definition} <span class="muted" lang="es" data-es-gloss>(${x.es}: ${x.esDefinition})</span></dd>`)}</dl></div></details>
 </section>
+${vizMount(set)}
 <div class="q-col">${readPlan()}<ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "reading"))}</ol></div>
 </div>`;
 }
