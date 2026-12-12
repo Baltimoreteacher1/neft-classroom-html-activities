@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { ALL_MISSIONS } from "../access-practice-lab/src/future-language/catalog.js";
 import { labProgress } from "../access-practice-lab/src/future-language/engine-progress.js";
-import { labCardsHTML } from "../access-practice-lab/src/future-language/hub-top.js";
+import { labCardsHTML, startCardHTML } from "../access-practice-lab/src/future-language/hub-top.js";
 import {
   hasLiveArt,
   liveAnnouncement,
@@ -15,6 +15,23 @@ import { toHtml } from "../access-practice-lab/src/util.js";
 
 const I = makeI18n("en");
 const empty = { evidence: [] };
+
+test("hub: the Start here card is the first card, with the mission art and one Start button", () => {
+  const mission = ALL_MISSIONS.find((m) => m.gradeBand === "3-5");
+  const verb = { icon: "writing", en: "Tell a story", es: "Cuenta una historia" };
+  const start = startCardHTML(I, { mission, kind: "first" }, verb);
+  const out = toHtml(
+    labCardsHTML(I, labProgress(empty, "3-5", ALL_MISSIONS), "all", "3-5", "", start),
+  );
+  assert.ok(
+    out.indexOf("fl-start-li") < out.indexOf("fl-lab--worlds"),
+    "Start here comes before the lab cards",
+  );
+  assert.match(out, /Start here: your first mission/);
+  assert.match(out, /class="fl-feature-art" aria-hidden="true"><svg/);
+  assert.equal((out.match(new RegExp(`data-fl-open="${mission.id}"`, "g")) || []).length, 1);
+  assert.equal(startCardHTML(I, null, verb), "");
+});
 
 test("hub: every place card (museum, art museum, passport, case files) carries a picture", () => {
   const out = toHtml(labCardsHTML(I, labProgress(empty, "3-5", ALL_MISSIONS), "all", "3-5"));

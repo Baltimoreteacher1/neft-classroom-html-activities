@@ -6,7 +6,8 @@ import { html, icon, BASE } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
 import { ALL_MISSIONS, missionsForBand, systemMeta } from "./catalog.js";
 import { labProgress } from "./engine-progress.js";
-import { labCardsHTML } from "./hub-top.js";
+import { labCardsHTML, startCardHTML } from "./hub-top.js";
+import { recommendNextMission } from "./state.js";
 import { renderWorldSVG } from "./worlds-render.js";
 import { BAND_PROFILE, GRADE_BANDS } from "./schema.js";
 
@@ -173,6 +174,20 @@ const CARD_INVITES = {
   "fc68-emergency": ["The city needs a heat-wave plan. Defend your response and explain why the alternative falls short.", "La ciudad necesita un plan para la ola de calor. Defiende tu propuesta y explica por qué la otra se queda corta."],
 };
 
+/** The one mission the hub offers first: the newest unfinished draft in this grade band, else a recommended start. */
+function featuredMission(state, band) {
+  const drafts = missionsForBand(band)
+    .filter((m) => missionStatus(state, m) === "started")
+    .sort((a, b) =>
+      String(state.activeDrafts[b.id]?.updatedAt || "").localeCompare(String(state.activeDrafts[a.id]?.updatedAt || "")),
+    );
+  if (drafts.length) return { mission: drafts[0], kind: "continue" };
+  const rec = recommendNextMission(state, band, ALL_MISSIONS);
+  if (!rec) return null;
+  const anyDone = state.evidence.some((e) => e.band === band && e.transferred);
+  return { mission: rec.mission, kind: anyDone ? "next" : "first" };
+}
+
 function missionCardHTML(I, m, state) {
   const sys = systemMeta(m.system);
   const verb = VERBS[m.keyLanguageUse];
@@ -208,6 +223,8 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "
   const lab = ui.systemFilter !== "all" ? systemMeta(ui.systemFilter) : null;
 
   const progress = labProgress(state, band, ALL_MISSIONS);
+  const featured = featuredMission(state, band);
+  const startCard = featured ? startCardHTML(I, featured, VERBS[featured.mission.keyLanguageUse]) : "";
   const catalog = html`
 
     ${
@@ -256,7 +273,7 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "
   `;
   return html`<div class="fl-explore">
     ${navHTML}
-    ${labCardsHTML(I, progress, ui.systemFilter, picker, catalog)}
+    ${labCardsHTML(I, progress, ui.systemFilter, picker, catalog, startCard)}
     ${engineHTML ? html`<section class="fl-engine-progress-panel" aria-labelledby="flEngineProgressTitle">
       <div><h2 id="flEngineProgressTitle">${I.T("Your lab progress", "Tu progreso en los laboratorios")}</h2>
       <p>${I.T(`You've finished ${progress.doneTotal} of ${progress.missionTotal} missions in this grade band.`, `Has terminado ${progress.doneTotal} de ${progress.missionTotal} misiones en este grupo de grados.`)}</p></div>

@@ -3,6 +3,7 @@
 // a real button or link; icons are decoration. Progress is text.
 
 import { html, icon, raw, BASE } from "../util.js";
+import { cardArtSVG } from "./card-art.js";
 import { STUDIO_APP_PAGES } from "../studio-app.js";
 import { ENGINE_LABS } from "./engine-progress.js";
 import { systemMeta } from "./catalog.js";
@@ -121,12 +122,37 @@ const vignette = (id) =>
 const artThumb = () =>
   html`<img class="fl-lab-vignette fl-lab-photo" src="${BASE}/masterworks/thumbs/hokusai-wave.webp" alt="" width="96" height="48" loading="lazy" decoding="async" />`;
 
+/** The "Start here" card: the recommended next mission, first in the hub grid. `featured` = { mission, kind }. */
+export function startCardHTML(I, featured, verb) {
+  if (!featured) return "";
+  const m = featured.mission;
+  const sys = systemMeta(m.system);
+  const kicker =
+    featured.kind === "continue"
+      ? I.T("Start here: pick up where you left off", "Empieza aquí: sigue donde lo dejaste")
+      : featured.kind === "next"
+        ? I.T("Start here: your next mission", "Empieza aquí: tu próxima misión")
+        : I.T("Start here: your first mission", "Empieza aquí: tu primera misión");
+  return html`<section class="fl-feature fl-start fl-tone--${sys.tone}" aria-labelledby="flFeatureTitle">
+    <div class="fl-feature-art" aria-hidden="true">${cardArtSVG(m)}</div>
+    <div class="fl-feature-copy">
+      <p class="fl-kicker">${kicker}</p>
+      <h3 id="flFeatureTitle">${I.T(m.title.en, m.title.es)}</h3>
+      <p class="fl-start-line">${I.T(m.purpose.en, m.purpose.es)}</p>
+      <p class="fl-feature-verb">${icon(verb.icon)} <span><strong>${I.T("What you will do:", "Qué vas a hacer:")}</strong> ${I.T(verb.en, verb.es)}</span></p>
+      <button type="button" class="fl-primary-btn fl-feature-go" data-fl-open="${m.id}">
+        ${featured.kind === "continue" ? I.T("Keep going", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}
+      </button>
+    </div>
+  </section>`;
+}
+
 /**
  * Option cards. `progress` comes from labProgress(); `focus` is the chosen lab id or "all"; `picker` is the grade-band
  * query value the Museum link carries. Six lab cards filter the missions below (a toggle: aria-pressed + a "Showing"
  * tag, not colour alone); the Museum card links out and the Passport card opens the passport tab.
  */
-export function labCardsHTML(I, progress, focus, picker, catalog = "") {
+export function labCardsHTML(I, progress, focus, picker, catalog = "", start = "") {
   const summary =
     progress.doneTotal === 0
       ? I.T("Pick a lab to see its missions.", "Elige un laboratorio para ver sus misiones.")
@@ -145,6 +171,7 @@ export function labCardsHTML(I, progress, focus, picker, catalog = "") {
       }
     </header>
     <ul class="fl-lab-grid" role="list">
+      ${start ? html`<li class="fl-lab-wide fl-start-li">${start}</li>` : ""}
       ${progress.systems.map((p) => {
         const sys = systemMeta(p.id);
         const on = focus === p.id;
