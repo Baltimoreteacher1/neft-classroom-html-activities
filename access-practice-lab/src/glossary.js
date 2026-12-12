@@ -1,5 +1,5 @@
-// Tap-a-word help: any word the lab has already taught somewhere (the vocabulary of every activity, with its
-// kid-friendly definition and Spanish) can be opened in place while a learner reads a passage or a question.
+// Tap-a-word help in passages and questions uses the current activity's vocabulary.
+// A word can have different meanings in different lessons.
 //
 // Rules this file keeps:
 //  * Help is a support. It is only offered in supported mode, and opening one counts as opened help, so an
@@ -11,6 +11,17 @@ import { html, icon, toHtml } from "./util.js";
 
 export const MAX_GLOSSED = 12;
 const MIN_LENGTH = 4;
+
+/** Use the same [word, meaning, "translation: meaning"] rows as the activity's word bank. */
+export function activityGlossary(vocabulary) {
+  if (!vocabulary?.length) return null;
+  const terms = vocabulary.map(([word, def, spanish]) => {
+    const term = word.trim().toLowerCase();
+    const [es, esDef] = (spanish || "").split(/:\s*(.*)/s);
+    return { term, def, es: es.trim(), esDef };
+  });
+  return { terms };
+}
 
 const matchers = new WeakMap();
 
@@ -150,7 +161,10 @@ export function mountGloss() {
   if (mounted) return;
   mounted = true;
   document.addEventListener("click", (e) => {
+    if (!card) return;
     if (e.target.closest?.("[data-gloss-close]")) closeGloss();
+    else if (!card.contains(e.target) && !e.target.closest?.("[data-gloss]"))
+      closeGloss({ restoreFocus: false });
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && card) {

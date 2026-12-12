@@ -2,6 +2,7 @@
 // a perfect round, one step down after two or more misses, and the same step otherwise. The learner can
 // start at any step. Steps are practice steps on this device, not a reading level, Lexile or WIDA level.
 import { crumbsHTML, setComponentsI18n } from "../components.js";
+import { splitSentences } from "../lab/evidence-highlight.js";
 import { award } from "../engagement.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { loadGlossary, loadLadder, loadLadderLevels } from "../content.js";
@@ -100,7 +101,40 @@ const rungs = (state) =>
     )}
   </ol>`;
 
-function questionHTML(q, i, picks, checked) {
+// Explain: compare a tentative answer with an actual line before committing the round.
+// This is a rehearsal, never a second grade or an automatic judgment about evidence.
+function evidenceHTML(q, sentences, original) {
+  return html`<details class="ld-evidence" name="ld-evidence">
+    <summary>${I.T("Find a clue in the text", "Buscar una pista en el texto")}</summary>
+    ${original ? html`<p lang="en">${q.hint}</p>` : ""}
+    <label class="field">
+      <span>${I.T("Which sentence supports your answer?", "¿Qué oración apoya tu respuesta?")}</span>
+      <select data-ld-clue>
+        <option value="">${I.S("Choose a sentence", "Elige una oración")}</option>
+        ${sentences.map((line, n) => html`<option value="${line}">${n + 1}. ${line.length > 44 ? line.slice(0, 42) + "…" : line}</option>`)}
+      </select>
+    </label>
+    <div role="status" aria-atomic="true">
+      <div data-ld-pair hidden>
+        <p><strong>${I.T("My answer", "Mi respuesta")}</strong> <span data-ld-answer lang="en"></span></p>
+        <blockquote lang="en"></blockquote>
+        <p>${I.T("Say “This supports my answer because…” If the clue doesn’t fit, change your answer or try another sentence.", "Di «Esta pista apoya mi respuesta porque…». Si la pista no encaja, cambia tu respuesta o prueba con otra oración.")}</p>
+      </div>
+    </div>
+  </details>`;
+}
+
+function compareEvidence(fieldset) {
+  const select = fieldset.querySelector("[data-ld-clue]");
+  if (!select) return;
+  const pair = fieldset.querySelector("[data-ld-pair]");
+  pair.hidden = !select.value;
+  pair.querySelector("blockquote").textContent = select.value;
+  const answer = fieldset.querySelector("[data-ld-pick]:checked + span");
+  pair.querySelector("[data-ld-answer]").textContent = answer?.textContent || I.S("Choose an answer above.", "Elige una respuesta arriba.");
+}
+
+function questionHTML(q, i, picks, checked, sentences, original) {
   const pick = picks[i];
   const right = pick === q.answer;
   return html`<fieldset
@@ -112,6 +146,7 @@ function questionHTML(q, i, picks, checked) {
       ${i + 1}. ${q.q}
     </legend>
     ${q.choices.map((choice, c) => html`<label class="gm-choice ${checked && c === q.answer ? "is-key" : ""}"><input type="radio" name="gm-q${i}" value="${c}" data-ld-pick="${i}" ${pick === c ? "checked" : ""} /> <span>${choice}</span></label>`)}
+    ${sentences ? evidenceHTML(q, sentences, original) : ""}
     ${
       checked
         ? html`<p class="gm-why ${right ? "is-right" : "is-miss"}">
@@ -213,6 +248,7 @@ export async function render(ctx) {
   const picks = state.open?.picks || [];
   const level = placing ? "on" : state.open?.level || "on";
   const shown = textAt(passage, leveled, level);
+  const sentences = placing || checked ? null : splitSentences(shown);
   const justPlaced = placement && !placing && placement.result && state.open?.placed === true;
   const bandLabel =
     band === "3-5" ? I.T("Grades 3–5", "Grados 3–5") : I.T("Grades 6–8", "Grados 6–8");
@@ -257,7 +293,7 @@ export async function render(ctx) {
             ${placing ? "" : html`${knownCountHTML(I, shown, known)}${wordCardHTML(I, tapped, glossary, known)}${wordListHTML(I, shown)}${controls.ladderSpanish ? spanishParallelHTML(I, spanishOf(passage, leveled), false) : ""}`}
           </section>
           <section class="panel gm-questions" aria-label="${I.S("Questions", "Preguntas")}">
-            ${passage.questions.map((q, i) => questionHTML(q, i, picks, checked))}
+            ${passage.questions.map((q, i) => questionHTML(q, i, picks, checked, sentences, level === "on"))}
             ${checked ? (justPlaced ? placementResultHTML(I, placement, band) : resultHTML(state, passage, band)) : html`<div class="gm-actions"><button class="btn btn-primary" type="button" data-ld-check>${I.T("Check my answers", "Revisar mis respuestas")}</button></div>`}
           </section>
         </div>
@@ -287,7 +323,13 @@ export async function render(ctx) {
   };
 }
 
+export function unmount() {
+  tapped = "";
+}
+
 export function onChange(event, ctx) {
+  const fieldset = event.target.closest(".gm-question");
+  if (fieldset) compareEvidence(fieldset);
   const radio = event.target.closest("[data-ld-pick]");
   if (!radio) return;
   const band = bandKey(ctx.band);
@@ -305,6 +347,8 @@ function onToolClick(event, ctx, band) {
     const state = load(band);
     if (state.open && !state.open.checked) save(band, { ...state, open: { ...state.open, help: true } });
   };
+  const clue = t.closest?.(".ld-evidence summary");
+  if (clue && !clue.parentElement.open) markHelp();
   if (t.closest?.("[data-ld-spanish] summary")) {
     markHelp();
     return false; // let the <details> open
@@ -328,6 +372,7 @@ function onToolClick(event, ctx, band) {
     const state = load(band);
     if (!state.open || state.open.checked) return true;
     const l = level.dataset.ldLevel;
+    tapped = "";
     save(band, { ...state, open: { ...state.open, level: l, help: state.open.help || l !== "on" } });
     ctx.rerender();
     return true;
@@ -402,6 +447,7 @@ export function onClick(event, ctx) {
     const step = Number(document.querySelector("[data-ld-step]")?.value);
     if (!(step >= 1 && step <= LADDER_STEPS)) return true;
     if (placement?.active) savePlacement(band, { ...placement, active: false });
+    tapped = "";
     state = openRound(data, { ...state, step, open: null });
   } else return false;
   save(band, state);

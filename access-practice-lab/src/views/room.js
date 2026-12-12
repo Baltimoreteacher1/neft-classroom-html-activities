@@ -2,7 +2,7 @@
 // level's skill strands as a folded list, and a tier picker. Replaces the old
 // wall of 28 cards.
 import { crumbsHTML, ringHTML, tierPickerHTML } from "../components.js";
-import { bandDomains, loadDomain, loadIndex, ordered } from "../content.js";
+import { bandDomains, loadDomain, ordered } from "../content.js";
 import { activityStatus } from "../practice-plan.js";
 import { loadRecord } from "../store.js";
 import { i18nFor } from "../i18n.js";
@@ -105,7 +105,6 @@ export async function render(ctx) {
   // Grades 6-8 only: a Grade 6, 7 or 8 focus lists the activities written for it plus the ones that suit every grade.
   const focus = activeGradeFocus(ctx.prefs, band);
   const list = byGradeFocus(all, focus);
-  const focusCounts = band === "6-8" ? (await loadIndex()).gradeBands?.find((g) => g.contentBand === "6-8")?.gradeFocus : null;
   const next = list.find((a) => !done.has(a.id)) || list[0] || all[0];
   const meta = DOMAIN_META[domain];
   const tier = TIERS[level];
@@ -150,28 +149,28 @@ export async function render(ctx) {
         [S("Students", "Estudiantes"), `${BASE}/students?grades=${band}`],
         [S(meta.room, ROOM_ES[domain]), null],
       ])}
-      <section class="room-hero atlas-fold d-${domain.toLowerCase()}">
+      <section class="room-hero d-${domain.toLowerCase()}">
         <div class="room-hero-copy">
           <p class="eyebrow">${T(`${bandLabel(band)}${tier ? ` · ${tier.name} support` : ""}`, `${bandEs(band)}${tier ? ` · apoyo: ${tier.es}` : ""}`)}</p>
-          ${STUDIO_NAME[domain] ? html`<p class="room-studio"><span class="room-studio-mark" aria-hidden="true">${icon(meta.icon)}</span>${T(...STUDIO_NAME[domain])}</p>` : ""}
+          ${STUDIO_NAME[domain] ? html`<p class="room-studio visually-hidden"><span class="room-studio-mark" aria-hidden="true">${icon(meta.icon)}</span>${T(...STUDIO_NAME[domain])}</p>` : ""}
           <h1 tabindex="-1">${T(meta.room, ROOM_ES[domain])}</h1>
           <p class="lead">${L.info?.headline || L.studentGoal || data.description}</p>
-          ${band === "6-8" && domain !== "Model-Test" ? gradeFocusHTML(I, focus, { counts: focusCounts }) : ""}
-          ${domain !== "Model-Test" ? tierPickerHTML(domain, level, (k) => roomHref(domain, k)) : ""}
-          ${CONTEXT_LAB_DOMAINS.includes(domain) ? html`<section class="panel context-lab-entry"><h2>${T("Practice in context", "Practica en contexto")}</h2><p>${T(CONTEXT_LAB_COPY[domain][0], CONTEXT_LAB_COPY[domain][1])}</p><a class="btn" href="${BASE}/domain-lab/${domain}">${T("Open the Context Lab", "Abrir el Laboratorio en contexto")}</a></section>` : ""}
-          ${domain === "Listening" ? html`<section class="panel listening-clue-entry"><h2>${T("Listen for the Clue", "Escucha la pista")}</h2><p>${T("Hear a short passage, answer a question, and find the words that support your answer.", "Escucha un pasaje breve, responde una pregunta y encuentra las palabras que apoyan tu respuesta.")}</p><a class="btn" href="${BASE}/listen-for-clue">${T("Start clue rounds", "Empezar las rondas de pistas")}</a></section>` : ""}
           <a class="btn btn-primary btn-big btn-next" href="${activityHref(domain, level, next.id)}">
             <span class="btn-kicker">${doneCount ? T("Keep going", "Sigue adelante") : T("Start here", "Empieza aquí")}</span><span class="next-title">${next.title}</span>${icon("arrow-right")}
           </a>
         </div>
         <div class="room-hero-art">
-          <img src="${BASE}/pictures/atlas/scene-${domain === "Model-Test" ? "reading" : domain.toLowerCase()}.svg" width="1200" height="520" alt="" decoding="async" />
+          ${STUDIO_NAME[domain] ? html`<div class="skill-scene" aria-hidden="true"></div>` : html`<img src="${BASE}/pictures/atlas/scene-${domain === "Model-Test" ? "reading" : domain.toLowerCase()}.svg" width="1200" height="520" alt="" decoding="async" />`}
           <div class="room-hero-progress">
             ${ringHTML(doneCount, list.length, { size: 64, label: S(`${doneCount} of ${list.length} done`, `${doneCount} de ${list.length} hechas`) })}
             <p><strong>${T(`${doneCount} of ${list.length}`, `${doneCount} de ${list.length}`)}</strong><span>${T("activities done at this level", "actividades hechas en este nivel")}</span></p>
           </div>
         </div>
       </section>
+      ${domain !== "Model-Test" ? html`<div class="room-options d-${domain.toLowerCase()}">
+        <div>${tierPickerHTML(domain, level, (k) => roomHref(domain, k))}</div>
+        ${band === "6-8" ? gradeFocusHTML(I, focus, { note: Boolean(focus) }) : ""}
+      </div>` : ""}
       <div class="room-layout">
       <div class="room-main">
       <section class="strands" aria-label="${S("All activities", "Todas las actividades")}">
@@ -202,6 +201,8 @@ export async function render(ctx) {
               </section>`
             : ""
         }
+          ${CONTEXT_LAB_DOMAINS.includes(domain) ? html`<section class="panel context-lab-entry"><h2>${T("Practice in context", "Practica en contexto")}</h2><p>${T(CONTEXT_LAB_COPY[domain][0], CONTEXT_LAB_COPY[domain][1])}</p><a class="btn" href="${BASE}/domain-lab/${domain}">${T("Open the Context Lab", "Abrir el Laboratorio en contexto")}</a></section>` : ""}
+          ${domain === "Listening" ? html`<section class="panel listening-clue-entry"><h2>${T("Listen for the Clue", "Escucha la pista")}</h2><p>${T("Hear a short passage, answer a question, and find the words that support your answer.", "Escucha un pasaje breve, responde una pregunta y encuentra las palabras que apoyan tu respuesta.")}</p><a class="btn" href="${BASE}/listen-for-clue">${T("Start clue rounds", "Empezar las rondas de pistas")}</a></section>` : ""}
         <details class="room-more-tools">
           <summary>${T("Printables & teacher tools", "Hojas para imprimir y herramientas docentes")}</summary>
           <div class="room-more-tools-body">

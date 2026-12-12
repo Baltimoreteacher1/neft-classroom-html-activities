@@ -3,7 +3,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { glossList, glossSpans, MAX_GLOSSED } from "../access-practice-lab/src/glossary.js";
+import {
+  activityGlossary,
+  glossList,
+  glossSpans,
+  MAX_GLOSSED,
+} from "../access-practice-lab/src/glossary.js";
 import { allActivities, buildGlossary } from "./lib/access-lab-content.mjs";
 
 const g = {
@@ -20,6 +25,15 @@ const g = {
     { term: "sun", def: "too short", es: "sol", esDef: "x" },
   ],
 };
+
+test("a lesson offers only its own meanings, including the Spanish for that sense", () => {
+  const lesson = activityGlossary([["Table", "a chart of data", "tabla: cuadro de datos"]]);
+  const sentence = "Use the table to compare water and plants.";
+  assert.deepEqual(glossList([sentence], lesson), [
+    { term: "table", def: "a chart of data", es: "tabla", esDef: "cuadro de datos" },
+  ]);
+  assert.deepEqual(glossSpans(sentence, activityGlossary()), []);
+});
 
 test("the longest phrase wins and its words are not glossed again", () => {
   const spans = glossSpans("The water cycle moves water.", g);

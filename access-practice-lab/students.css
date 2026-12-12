@@ -501,3 +501,34 @@ body:has(.stu-page) { background: var(--bg-canvas); }
   .stu-card-body strong { font-size: 0.95rem; }
 }
 @media (prefers-reduced-motion: reduce) { .stu-card { transition: none; } .stu-card:hover { transform: none; } }
+
+/* The four skill choices match the illustrations on their practice pages. */
+.stu-page .stu-smart { padding: 0; background: none; border: none; }
+.stu-page .stu-choices { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.stu-page .stu-choice-wrap:has(.is-games,.is-wida) { grid-column: span 2; }
+.stu-page .stu-skill {
+  border: 1px solid var(--line);
+  padding: 1rem;
+  box-shadow: 0 3px 12px rgb(20 42 65 / 7%);
+  overflow-wrap: anywhere;
+}
+.stu-page .stu-skill:is(:hover,[aria-current="true"]) { box-shadow: 0 0 0 3px var(--c); }
+.stu-page .stu-skill:not(.is-games,.is-wida)::before {
+  margin: -1rem -1rem .5rem;
+  aspect-ratio: 2;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.stu-page .stu-skill:not(.is-games,.is-wida) .stu-skill-ico { display: none; }
+.stu-page .stu-skill:is(.is-games,.is-wida) {
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  column-gap: .8rem;
+  min-height: 0;
+}
+.stu-page .stu-skill:is(.is-games,.is-wida) .stu-skill-ico { grid-row: span 2; }
+.stu-page .stu-skill strong { color: var(--ink); }
+.stu-page .stu-skill-line { color: var(--ink-2); font-size: 1rem; }
+@media (max-width: 760px) {
+  .stu-page .stu-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .stu-page .stu-skill strong { font-size: 1.08rem; }
+}

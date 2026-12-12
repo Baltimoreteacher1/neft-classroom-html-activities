@@ -18,13 +18,13 @@ import { onWritingClick, onWritingInput, syncWritingLive } from "../writing-supp
 import { finishedCardHTML, writingCheckHTML, writingSceneHTML, writingSupportHTML } from "../writing-support/render.js";
 import { resetWritingState } from "../writing-support/state.js";
 import { CONTENT_BANDS } from "../bands.js";
-import { findActivity, loadDomain, loadEsGuide, loadEsStrings, loadFamilyCoach, loadGlossary, loadLessonLearn, loadShared, ordered } from "../content.js";
+import { findActivity, loadDomain, loadEsGuide, loadEsStrings, loadFamilyCoach, loadLessonLearn, loadShared, ordered } from "../content.js";
 import { buildCoaching } from "../family/coach.js";
 import { copilotHTML } from "../family/copilot.js";
 import { getFamily } from "../family/state.js";
 import { award, getEngagement, saveEngagement } from "../engagement.js";
 import { i18nFor, makeI18n } from "../i18n.js";
-import { glossInline, glossList, glossListHTML, openGloss } from "../glossary.js";
+import { activityGlossary, closeGloss, glossInline, glossList, glossListHTML, openGloss } from "../glossary.js";
 import {
   SPEAKING_CHECKS,
   band,
@@ -46,7 +46,6 @@ import {
   loadListenNotes,
   purposeOf,
   saveListenNotes,
-  strategyFor,
   taskCriteria,
   wordBank,
 } from "../learning.js";
@@ -158,31 +157,67 @@ let markTool = "";
 const marks = new Map(); // activity id → Map(sentence index → tool)
 // Listening Strategy Lab (Learn with help only): signal-word tags are UI state for this attempt.
 const listenTags = new Map(); // id → Set("part:index")
-const strategyPicks = new Map(); // id → chosen step id
 // "Helpful words and starters" stays as the learner left it; it never opens by itself above the answer after Check.
 const helpersOpen = new Set(); // ids
 const modelBorrows = new Map(); // id → chosen technique id
 /** A diagnosed listening miss holds the answer back until the learner replays the targeted part. */
 const revealHeld = (c) => Boolean(c && !c.ok && c.reveal === "full" && c.diag && !c.replayed && canSpeak());
 
-const STRATEGY_STEPS = {
-  Listening: [
-    ["question", "1. Read the question first", "1. Leer la pregunta primero"],
-    ["signals", "2. Listen for signal words", "2. Escuchar las palabras señal"],
-  ],
+// A scratchpad for the current practice item. Never submit rehearsal text as an answer.
+let rehearsal = ["", ""];
+let rehearsing = false;
+let listenLabOpen = false;
+let retrying = false;
+const rehearsalPrompts = {
   Reading: [
-    ["question", "1. Read the question first", "1. Leer la pregunta primero"],
-    ["evidence", "2. Point to the proving sentence", "2. Señalar la oración que lo prueba"],
+    ["Explain your answer", "Explica tu respuesta"],
+    ["What do you think?", "¿Qué piensas?"],
+    ["Which detail supports it?", "¿Qué detalle lo apoya?"],
+    "because",
+  ],
+  Listening: [
+    ["Connect what you heard", "Relaciona lo que escuchaste"],
+    ["What words stood out?", "¿Qué palabras te llamaron la atención?"],
+    ["What do they tell you?", "¿Qué te dicen?"],
+    "so",
   ],
   Speaking: [
-    ["topic", "1. Name the main idea", "1. Nombrar la idea principal"],
-    ["detail", "2. Add a detail with because", "2. Agregar un detalle con because"],
+    ["Rehearse before you speak", "Ensaya antes de hablar"],
+    ["What do you want to say?", "¿Qué quieres decir?"],
+    ["Give a reason or example.", "Da una razón o un ejemplo."],
+    "because",
   ],
   Writing: [
-    ["prompt", "1. Answer the prompt directly", "1. Responder directamente a la consigna"],
-    ["connect", "2. Connect ideas and check words", "2. Conectar ideas y revisar palabras"],
+    ["Build a sentence", "Construye una oración"],
+    ["Write your main idea.", "Escribe tu idea principal."],
+    ["Add a reason.", "Agrega una razón."],
+    "because",
   ],
 };
+
+function rehearsalText() {
+  const [idea, detail] = rehearsal.map((s) => s.trim());
+  if (!idea || !detail) return idea || detail;
+  const link = rehearsalPrompts[cur.domain][3];
+  return `${idea.replace(/[.]$/, "")} ${link} ${detail}${/[.!?]$/.test(detail) ? "" : "."}`;
+}
+
+function rehearsalHTML() {
+  const prompts = rehearsalPrompts[cur.domain];
+  if (!prompts) return "";
+  const text = rehearsalText();
+  return html`<details class="strategy rehearsal" data-help ${rehearsing ? raw("open") : ""}>
+    <summary>${icon("bulb")} ${I.T(...prompts[0])}</summary>
+    <div class="rehearsal-body">
+      <p>${I.T("Try two ideas in English. Listen, then revise. These notes stay here until you leave this activity.", "Prueba dos ideas en inglés. Escucha y revisa. Estas notas se quedan aquí hasta que salgas de la actividad.")}</p>
+      ${rehearsal.map((value, i) => html`<label>${I.T(...prompts[i + 1])}
+        <input data-rehearse="${i}" lang="en" maxlength="180" value="${value}" autocomplete="off" ${IGN} />
+      </label>`)}
+      <p class="rehearsal-preview" lang="en">${text || `… ${prompts[3]} …`}</p>
+      <button type="button" class="btn small" data-hear-draft data-say="${text}" ${text ? "" : raw("disabled")}>${icon("volume")} ${I.T("Hear my sentence", "Escuchar mi oración")}</button>
+    </div>
+  </details>`;
+}
 
 async function resolve(ctx) {
   const r = ctx.route;
@@ -286,7 +321,7 @@ function signalActivity() {
 }
 const save = () => saveRecord(cur.band, cur.domain, cur.level, cur.record);
 
-function stimulusHTML(a, ctx) {
+function stimulusHTML(a, ctx, glossed) {
   const listening = isListening(cur.domain, a);
   const c = checked.get(a.id);
   const answeredOnce = Boolean(c) || cur.record.complete.includes(a.id);
@@ -295,20 +330,24 @@ function stimulusHTML(a, ctx) {
   // only the player (play, stop, speed) and, after an answer, the plain transcript.
   const lab = listening && a.script && mode === "supported";
   return html`${listening && a.script ? listenPlayerHTML(a.id, a.script, { rate: ctx.prefs.rate }) : ""}
-  ${lab ? listeningStrategyHTML(a.id, { purpose: listeningPurpose(a), parts: listeningSegments(a.script), played: playCount(a.id) > 0 || answeredOnce, notes: loadListenNotes(storage, a.id), open: helpUsed.has(a.id) }) : ""}
+  ${lab ? listeningStrategyHTML(a.id, { purpose: listeningPurpose(a), parts: listeningSegments(a.script), played: playCount(a.id) > 0 || answeredOnce, notes: loadListenNotes(storage, a.id), open: listenLabOpen }) : ""}
   ${listening && a.script && answeredOnce ? transcriptHTML(a.id, a.script, lab ? { interactive: true, tags: listenTags.get(a.id), target: c?.diag && !c.ok ? c.diag.segment : null } : {}) : ""} ${cur.domain === "Speaking" && a.type === "constructed" ? html`${speakStageHTML(a, I)}${visualsHTML({ ...a, picture: undefined })}` : visualsHTML(a)}
   ${cur.domain === "Writing" && a.type === "constructed" ? writingSceneHTML(a, I) : ""}
   ${
     hasPassage
       ? html`
+        <details class="reading-toolbox" ${pinMode || markTool ? "open" : ""}>
+          <summary>${I.T("Mark text or pin evidence", "Marcar texto o fijar evidencia")}</summary>
         <div class="act-reading-tools" role="group" aria-label="${I.S("Reading tools", "Herramientas de lectura")}">
           ${evidencePinHTML(a)}
           ${pinMode ? "" : annotateBarHTML(I, { tool: markTool, count: marks.get(a.id)?.size || 0 })}
         </div>
+        </details>
         <article class="passage lf-passage" data-reading-passage="${a.id}">
           ${a.passageTitle ? html`<h3>${a.passageTitle}</h3>` : ""}
           ${renderPassageSentences(asList(a.passage), {
             glossary: pinMode ? null : wordHelp(),
+            seen: glossed,
             tagMode: pinMode,
             pickKey: a.id,
             picked: typeof picked === "number" ? picked : -1,
@@ -323,8 +362,8 @@ function stimulusHTML(a, ctx) {
   ${
     a.prompt && !hasPassage
       ? html`<div class="prompt">
-          <p class="prompt-text">${wordHelp() ? glossInline(a.prompt, wordHelp()) : a.prompt}</p>
-          ${cur.domain !== "Reading" || mode === "supported" ? html`<button type="button" class="ghost small" data-say="${a.prompt}" aria-label="${I.S("Read the question aloud", "Escuchar la pregunta en inglés")}">${icon("volume")} ${I.T("Hear question", "Escuchar la pregunta")}</button>` : ""}
+          <p class="prompt-text">${wordHelp() ? glossInline(a.prompt, wordHelp(), glossed) : a.prompt}</p>
+          ${cur.domain !== "Reading" || mode === "supported" ? html`<button type="button" class="ghost small" data-say="${a.prompt}">${icon("volume")} ${I.T("Hear question", "Escuchar la pregunta")}</button>` : ""}
         </div>`
       : ""
   }
@@ -439,7 +478,8 @@ function interactiveHTML(a) {
   const c = checked.get(a.id);
   const answer = answerOf(cur.record, a.id);
   const reveal = c ? (c.ok || revealHeld(c) ? "mark" : c.reveal || "mark") : "none";
-  return html`${cur.domain === "Speaking" ? html`<p class="fine warmup-note">${icon("speaking")}<span><strong>${I.T("Warm-up, not speaking evidence.", "Calentamiento, no evidencia de habla.")}</strong> ${I.T("Picking a model answer is practice with help. To show your speaking, record your own words in the", "Elegir una respuesta modelo es práctica con ayuda. Para mostrar cómo hablas, graba tus propias palabras en el")} <a href="${BASE}/speak?grades=${cur.band}">${I.T("Speaking Studio", "Estudio de habla")}</a>.</span></p>` : ""}${inputHTML(a, answer, { reveal })}
+  return html`${retrying && mode === "supported" && !c && a.hint ? html`<p class="retry-clue">${icon("bulb")} ${tx(a.hint)}</p>` : ""}
+  ${cur.domain === "Speaking" ? html`<p class="fine warmup-note">${icon("speaking")}<span><strong>${I.T("Warm-up, not speaking evidence.", "Calentamiento, no evidencia de habla.")}</strong> ${I.T("Picking a model answer is practice with help. To show your speaking, record your own words in the", "Elegir una respuesta modelo es práctica con ayuda. Para mostrar cómo hablas, graba tus propias palabras en el")} <a href="${BASE}/speak?grades=${cur.band}">${I.T("Speaking Studio", "Estudio de habla")}</a>.</span></p>` : ""}${inputHTML(a, answer, { reveal })}
   ${!c ? sureHTML(a) : ""}
   ${!c ? html`<button type="button" class="btn btn-primary btn-check" data-check ${isAnswered(a, answer ?? seedAnswer(a)) ? "" : raw("disabled")}>${I.T("Check my answer", "Revisar mi respuesta")}</button>` : ""}
   ${feedbackHTML(a)}
@@ -770,6 +810,7 @@ function responseHeading(I, domain, type) {
 let I = makeI18n("en");
 
 export async function render(ctx) {
+  closeGloss({ restoreFocus: false });
   // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
   // stylesheet loads alongside the content instead of ahead of it.
   const generation = ++renderGeneration;
@@ -794,7 +835,6 @@ export async function render(ctx) {
   }
   const found = await resolve(snapshot);
   const shared = await loadShared().catch(() => null);
-  glossary = await loadGlossary();
   const [coachData, esGuide, learnData, esStrings] = await Promise.all([loadFamilyCoach(), loadEsGuide(), loadLessonLearn(), I.spanish || I.bilingual ? loadEsStrings() : {}]); // 300 KB: only Spanish and bilingual feedback read it; a language switch re-renders the route
   esText = esStrings;
   lessonLearn = learnData;
@@ -821,6 +861,8 @@ export async function render(ctx) {
   cur = { ...found, record: loadRecord(found.band, found.domain, found.level), gradeFocus: activeGradeFocus(ctx.prefs, found.band) };
   signalActivity();
   if (!sameActivity) {
+    rehearsal = ["", ""];
+    listenLabOpen = rehearsing = retrying = false;
     checked.clear();
     resetWritingState();
     writingChecks.clear();
@@ -833,6 +875,7 @@ export async function render(ctx) {
     picked = null;
   }
   const a = cur.activity;
+  glossary = activityGlossary(a.vocabulary);
   if (sheetMode === "1") {
     const u = new URL(location.href);
     u.searchParams.delete("sheet");
@@ -883,6 +926,7 @@ export async function render(ctx) {
   const journeyStop = Math.max(1, journeyStops.findIndex(([from, to]) => cur.index >= from && cur.index < to) + 1);
   const country = COUNTRIES[cur.domain]?.[cur.level];
   const lf = lessonFrameView(a, es, done);
+  const glossed = new Set(); // One underline per term across the passage and its question.
   return {
     chrome: "activity",
     title: a.title,
@@ -925,13 +969,13 @@ export async function render(ctx) {
         </header>
         ${lf.learn}
         <div class="activity-workspace">
-        <section id="activity-source" tabindex="-1" class="stimulus ${hasPassage ? "has-passage" : ""}" aria-labelledby="sourceHeading"><h2 id="sourceHeading" class="workbook-heading"><span aria-hidden="true">1</span> ${sourceHeading(I, cur.domain, listening)}</h2>${stimulusHTML(a, ctx)}${listening ? storyPrintHTML(I, a) : ""}</section>
+        <section id="activity-source" tabindex="-1" class="stimulus ${hasPassage ? "has-passage" : ""}" aria-labelledby="sourceHeading"><h2 id="sourceHeading" class="workbook-heading"><span aria-hidden="true">1</span> ${sourceHeading(I, cur.domain, listening)}</h2>${stimulusHTML(a, ctx, glossed)}${listening ? storyPrintHTML(I, a) : ""}</section>
         <section class="response-workspace" aria-labelledby="responseHeading"><h2 id="responseHeading" class="workbook-heading"><span aria-hidden="true">2</span> ${responseHeading(I, cur.domain, a.type)}</h2>
         ${
           hasPassage && a.prompt
             ? html`<div class="prompt response-prompt">
-                <p class="prompt-text">${wordHelp() ? glossInline(a.prompt, wordHelp()) : a.prompt}</p>
-                ${cur.domain !== "Reading" || mode === "supported" ? html`<button type="button" class="ghost small" data-say="${a.prompt}" aria-label="${I.S("Read the question aloud", "Escuchar la pregunta en inglés")}">${icon("volume")} ${I.T("Hear question", "Escuchar la pregunta")}</button>` : ""}
+                <p class="prompt-text">${wordHelp() ? glossInline(a.prompt, wordHelp(), glossed) : a.prompt}</p>
+                ${cur.domain !== "Reading" || mode === "supported" ? html`<button type="button" class="ghost small" data-say="${a.prompt}">${icon("volume")} ${I.T("Hear question", "Escuchar la pregunta")}</button>` : ""}
               </div>`
             : ""
         }
@@ -939,7 +983,7 @@ export async function render(ctx) {
           <label><input type="radio" name="practiceMode" value="supported" data-mode ${mode === "supported" ? raw("checked") : ""} data-nsr-ignore /> ${I.T("Learn with help", "Aprender con ayuda")}</label>
           <label><input type="radio" name="practiceMode" value="independent" data-mode ${mode === "independent" ? raw("checked") : ""} data-nsr-ignore /> ${I.T("Try independently", "Intentar solo o sola")}</label>
           ${mode === "independent" ? html`<p class="fine">${I.T("Hints stay closed until you check.", "Las pistas quedan cerradas hasta que revises.")}</p>` : ""}</fieldset>
-        ${mode === "supported" ? html`<details class="strategy" data-help ${strategyPicks.has(a.id) ? raw("open") : ""}><summary>${I.T("First: try a strategy", "Primero: prueba una estrategia")}</summary><p>${learnCopy(strategyFor(cur.domain))}</p><div class="strategy-steps" role="group" aria-label="${I.S("Pick your first strategy move", "Elige tu primer paso de estrategia")}"><span class="fine"><strong>${I.T("Pick your first move:", "Elige tu primer paso:")}</strong></span><div class="learn-chip-row">${(STRATEGY_STEPS[cur.domain] || STRATEGY_STEPS.Reading).map(([sid, en, es]) => html`<button type="button" class="cat-chip ${strategyPicks.get(a.id) === sid ? "is-active" : ""}" data-strategy-step="${sid}" aria-pressed="${String(strategyPicks.get(a.id) === sid)}">${strategyPicks.get(a.id) === sid ? icon("check") : icon("bulb")} ${I.T(en, es)}</button>`)}</div>${strategyPicks.get(a.id) ? html`<p class="fine strategy-step-ok" role="status">${icon("check")} ${I.T("Strategy move active! Now apply it to your response below.", "¡Paso de estrategia activo! Ahora aplícalo en tu respuesta abajo.")}</p>` : ""}</div></details>${cur.domain === "Writing" && a.type === "constructed" ? "" : vocabHTML(a, shared, { focused: Boolean(checked.get(a.id) || writingChecks.get(a.id)), open: helpersOpen.has(a.id), terms: !lf.hasWords })}` : ""}
+        ${mode === "supported" ? html`${rehearsalHTML()}${cur.domain === "Writing" && a.type === "constructed" ? "" : vocabHTML(a, shared, { focused: Boolean(checked.get(a.id) || writingChecks.get(a.id)), open: helpersOpen.has(a.id), terms: !lf.hasWords })}` : ""}
         <p id="answerValidation" role="alert" ${validation ? "" : raw("hidden")}>${validation}</p>
         <section class="answer-zone" aria-label="${I.S("Your answer", "Tu respuesta")}">${answerZone(a)}</section>
         ${!["constructed", "worksheet"].includes(a.type) && cur.record.results[a.id] ? html`<div class="fresh-attempt"><button type="button" class="btn" data-fresh-attempt>${I.T("Start a fresh independent attempt", "Empezar un intento nuevo e independiente")}</button><p class="fine">${I.T("Your first try stays in your history.", "Tu primer intento queda en tu historial.")}</p></div>` : ""}
@@ -998,6 +1042,7 @@ function check(a, ctx) {
   const diag = !ok && mode === "supported" && isListening(cur.domain, a) ? diagnoseListening(a, answer) : null;
   const sure = normalizeSure(sureNow.get(a.id));
   sureNow.delete(a.id);
+  retrying = false;
   checked.set(a.id, { ok, sure, attempt: n, reveal: ok ? "mark" : n >= 2 && mode === "supported" ? "full" : "mark", diag });
   cur.record.results[a.id] = {
     ok,
@@ -1337,6 +1382,8 @@ export function onClick(e, ctx) {
   }
   if (t.closest("[data-fresh-attempt]")) {
     if (["constructed", "worksheet"].includes(a.type)) return;
+    rehearsal = ["", ""];
+    listenLabOpen = rehearsing = retrying = false;
     startIndependentAttempt(cur.record, a.id);
     checked.delete(a.id); tries.delete(a.id); helpUsed.delete(a.id); listenTags.delete(a.id); sureNow.delete(a.id);
     validation = "";
@@ -1353,13 +1400,6 @@ export function onClick(e, ctx) {
     toggleRetellCheck(cur.record, a.id, retellBox.dataset.retellCheck);
     save();
     return;
-  }
-  const stratBtn = t.closest("[data-strategy-step]");
-  if (stratBtn) {
-    strategyPicks.set(a.id, stratBtn.dataset.strategyStep);
-    noteHelp(a.id);
-    ctx.rerender({ keepFocus: true });
-    return true;
   }
   const borrowBtn = t.closest("[data-model-borrow]");
   if (borrowBtn) {
@@ -1384,6 +1424,7 @@ export function onClick(e, ctx) {
   }
   if (t.closest("[data-check]")) return check(a, ctx);
   if (t.closest("[data-retry]")) {
+    retrying = mode === "supported";
     checked.delete(a.id);
     ctx.rerender();
     return;
@@ -1516,6 +1557,16 @@ export function onChange(e, ctx) {
 export function onInput(e) {
   if (onLoopInput(e)) return;
   if (!cur || loading) return;
+  if (e.target.matches("[data-rehearse]")) {
+    rehearsal[Number(e.target.dataset.rehearse)] = e.target.value;
+    const panel = e.target.closest(".rehearsal");
+    const text = rehearsalText();
+    panel.querySelector(".rehearsal-preview").textContent = text || `… ${rehearsalPrompts[cur.domain][3]} …`;
+    const hear = panel.querySelector("[data-hear-draft]");
+    hear.disabled = !text;
+    hear.dataset.say = text;
+    return;
+  }
   if (onWritingInput(e, { cur, save })) return;
   const qParams = new URLSearchParams(location.search);
   const sheetMode = qParams.get("sheet");
@@ -1587,12 +1638,16 @@ export function mount(root, ctx) {
   mountSpeakStage(root);
   for (const details of root.querySelectorAll(".helpers, .strategy, .ladder, .transcript, .writing-starters")) {
     details.addEventListener("toggle", () => {
-      if (details.open && details.isConnected && cur === owner) noteHelp(cur.activity.id);
+      if (!details.isConnected || cur !== owner) return;
+      if (details.matches(".listen-strategy")) listenLabOpen = details.open;
+      if (details.matches(".rehearsal")) rehearsing = details.open;
+      if (details.open && !helpUsed.has(cur.activity.id)) noteHelp(cur.activity.id);
     });
   }
 }
 
 export function unmount() {
+  closeGloss({ restoreFocus: false });
   endSignal();
   early.unmount();
   renderGeneration++;

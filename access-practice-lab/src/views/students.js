@@ -543,9 +543,9 @@ export async function render(ctx) {
         ${gradeSwitcherHTML(I, pick, skill)}
       </header>
       ${assigned}
-      ${sequenceEntryHTML(I, { band })}
       ${continueBar}
       ${pickerStageHTML(I, { pick, band, skill, support, shelf, quick })}
+      ${sequenceEntryHTML(I, { band })}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
       <details class="stu-more">
         <summary id="stuMoreTitle">${I.T("More: stories, books, my progress", "Más: cuentos, libros, mi progreso")}</summary>

@@ -118,11 +118,10 @@ export function listenPlayerHTML(
  */
 export function renderPassageSentences(
   paragraphs,
-  { glossary = null, tagMode = false, pickKey = "", picked = -1, pinned = null, gist = null, i18n = null } = {},
+  { glossary = null, seen = new Set(), tagMode = false, pickKey = "", picked = -1, pinned = null, gist = null, i18n = null } = {},
 ) {
   const L = i18n || I;
   const paras = asList(paragraphs);
-  const seen = new Set();
   let globalSentIdx = 0;
 
   return paras.map((para, pIdx) => {
@@ -468,7 +467,7 @@ export function tierPickerHTML(domain, level, hrefFor, { i18n = null } = {}) {
           <strong>${tierName(L, k)}</strong><span>${L.T(TIERS[k].range, TIER_RANGE_ES[k])}</span>
         </a>`,
     )}
-  </nav><p class="fine">${L.T("Support choice changes the task set: Starting uses words and short sentences; Growing connects ideas; Expanding develops details and explanations. Each set still offers optional help. These are not WIDA scores or placement levels.", "La opción de apoyo cambia el conjunto de tareas: Comenzando usa palabras y oraciones cortas; Creciendo conecta ideas; Ampliando desarrolla detalles y explicaciones. Cada conjunto sigue ofreciendo ayuda opcional. Estos no son puntajes ni niveles de ubicación de WIDA.")}</p>`;
+  </nav><details class="tier-guide"><summary>${L.T("Which support should I choose?", "¿Qué apoyo elijo?")}</summary><p class="fine">${L.T("Support choice changes the task set: Starting uses words and short sentences; Growing connects ideas; Expanding develops details and explanations. Each set still offers optional help. These are not WIDA scores or placement levels.", "La opción de apoyo cambia el conjunto de tareas: Comenzando usa palabras y oraciones cortas; Creciendo conecta ideas; Ampliando desarrolla detalles y explicaciones. Cada conjunto sigue ofreciendo ayuda opcional. Estos no son puntajes ni niveles de ubicación de WIDA.")}</p></details>`;
 }
 
 export function bandSwitchHTML(band, bands, { i18n = null } = {}) {

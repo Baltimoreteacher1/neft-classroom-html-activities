@@ -142,6 +142,43 @@ test("the ladder view renders the tools, hides them during placement, and keeps 
     );
     assert.ok(document.querySelector("[data-ld-place-start]"));
   }
+  const ctx = { prefs: { lang: "en" }, band: "6-8", route: { view: "ladder" }, rerender() {} };
+  const paint = async () => {
+    document.body.innerHTML = toHtml((await view.render(ctx)).html);
+  };
+  await paint();
+  const field = document.querySelector(".gm-question");
+  const clue = field.querySelector("[data-ld-clue]");
+  view.onClick({ target: field.querySelector(".ld-evidence summary") }, ctx);
+  clue.selectedIndex = 1;
+  view.onChange({ target: clue }, ctx);
+  assert.equal(field.querySelector("blockquote").textContent, clue.value);
+  for (const radio of field.querySelectorAll("[data-ld-pick]")) {
+    radio.checked = true;
+    view.onChange({ target: radio }, ctx);
+    assert.equal(
+      field.querySelector("[data-ld-answer]").textContent,
+      radio.nextElementSibling.textContent,
+    );
+  }
+  const saved = JSON.parse(dom.window.localStorage.getItem("accessPracticeLab:v1:reading-ladder"))[
+    "6-8"
+  ];
+  assert.equal(saved.open.help, true);
+  assert.equal(saved.history.length, 0);
+  for (const change of ["version", "step", "leave"]) {
+    view.onClick({ target: document.querySelector(".gm-passage span.lw") }, ctx);
+    await paint();
+    assert.ok(document.querySelector("#lwCard .ld-word"));
+    if (change === "leave") view.unmount();
+    else {
+      const selector =
+        change === "version" ? '[data-ld-level][aria-pressed="false"]' : "[data-ld-go]";
+      view.onClick({ target: document.querySelector(selector) }, ctx);
+    }
+    await paint();
+    assert.equal(document.querySelector("#lwCard .ld-word"), null, change);
+  }
   dom.window.localStorage.setItem(
     "accessPracticeLab:v1:reading-ladder-placement",
     JSON.stringify({ "6-8": place.newPlacement("6-8") }),
@@ -149,6 +186,9 @@ test("the ladder view renders the tools, hides them during placement, and keeps 
   const out = await view.render({ prefs: { lang: "en" }, band: "6-8", route: { view: "ladder" } });
   document.body.innerHTML = toHtml(out.html);
   assert.ok(document.querySelector(".ld-placement-banner"));
-  assert.equal(document.querySelectorAll("span.lw, [data-ld-level], [data-ld-spanish]").length, 0);
+  assert.equal(
+    document.querySelectorAll("span.lw, [data-ld-level], [data-ld-spanish], [data-ld-clue]").length,
+    0,
+  );
   assert.doesNotMatch(document.body.textContent, /Lexile (level|measure) of|your WIDA level is/i);
 });
