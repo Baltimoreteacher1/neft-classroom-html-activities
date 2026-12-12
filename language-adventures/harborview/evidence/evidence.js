@@ -219,7 +219,7 @@ function renderQueue(summary) {
 /* ── Assignment builder ──────────────────────────────────────────────── */
 
 function baseUrl() {
-  const path = location.pathname.replace(/teacher\/?$/, "");
+  const path = location.pathname.replace(/evidence\/?$/, "");
   return `${location.origin}${path}`;
 }
 

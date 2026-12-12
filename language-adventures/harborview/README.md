@@ -46,7 +46,7 @@ sequence, the council budget, and a new stall that reuses the shopping language.
 | `engine/store.js` | Versioned local save, evidence log, summary for teachers |
 | `engine/speech.js` | Browser speech out and optional speech in |
 | `engine/ui.js` | Boot, HUD, navigation, sheets, world wiring |
-| `teacher/` | Evidence page, assignment link builder, local data controls |
+| `evidence/` | Evidence page, assignment link builder, local data controls |
 | `family/` | Bilingual family guide and home adventures |
 
 Three.js is the repo's vendored `assets/vendor/three-0.160.0`. There are no new
