@@ -40,6 +40,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".wasm": "application/wasm",
 };
 function serve() {
   const server = http.createServer((req, res) => {

@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "260a4809d2ce";
+const BUILD_HASH = "0ac739b005f3";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -1191,8 +1191,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/math-language/x-ray.js?v=87338",
   "/access-practice-lab/src/media.js?v=cae85",
   "/access-practice-lab/src/mls/board-art.js?v=054a1",
-  "/access-practice-lab/src/mls/board-host.js?v=96bac",
-  "/access-practice-lab/src/mls/board-model.js?v=e5b1f",
+  "/access-practice-lab/src/mls/board-dock.js?v=d2bba",
+  "/access-practice-lab/src/mls/board-host.js?v=84f15",
+  "/access-practice-lab/src/mls/board-model.js?v=6fa2f",
   "/access-practice-lab/src/mls/board-ui.js?v=94dcb",
   "/access-practice-lab/src/mls/content.js?v=36cda",
   "/access-practice-lab/src/mls/engines-a.js?v=f0e52",
@@ -1781,7 +1782,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/math-literacy-words-panels.js?v=45ea8",
   "/access-practice-lab/src/views/math-literacy-words.js?v=7e899",
   "/access-practice-lab/src/views/math-literacy-xray.js?v=8e2f7",
-  "/access-practice-lab/src/views/math-literacy.js?v=f47ae",
+  "/access-practice-lab/src/views/math-literacy.js?v=77c2c",
   "/access-practice-lab/src/views/mentor.js?v=118cb",
   "/access-practice-lab/src/views/method.js?v=d63ba",
   "/access-practice-lab/src/views/missions-feedback.js?v=4c38d",
