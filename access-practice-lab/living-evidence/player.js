@@ -1,83 +1,147 @@
-import { mission, validateMission } from './mission.js';
-import { missionEs, validateTranslation } from './mission-es.js';
-import { ui, fill, plain, plainPair, stageName } from './i18n.js';
-import { STAGES, initialState, transition, load, save, clear } from './model.js';
+import { S, apply, resetWork, esc, t, P, pair, mission, missionEs, ui, evPlain, guideLine, guidePlain, gotLine } from './core.js';
+import { validateMission } from './mission.js';
+import { validateTranslation } from './mission-es.js';
+import { STAGES } from './model.js';
+import { stageName, plain } from './i18n.js';
+import { views } from './views.js';
+import { icon } from './icons.js';
 
-const app = document.querySelector('#app');
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let storage; try { storage = window.localStorage; } catch { storage = null; }
-const loaded = load(storage); let state = loaded.state; let storageOK = loaded.available;
-let scene = null; let renderToken = 0; let view = 'above'; let relation = 'because'; let status = ''; let recording = null; let stream = null; let recordingUrl = ''; let discardRecording = false; let micPending = false; let micGeneration = 0;
-const apply = (action) => { state = transition(state, action); storageOK = save(storage, state); };
-// Language helpers. bi(): HTML for the selected language(s); block stacks EN over ES. P(): plain text for aria/live regions.
-const bi = (en, es, block = false) => state.lang === 'en' ? esc(en) : state.lang === 'es' ? `<span lang="es">${esc(es)}</span>` : block ? `<span lang="en" class="bi">${esc(en)}</span><span lang="es" class="bi">${esc(es)}</span>` : `<span lang="en">${esc(en)}</span> <span class="sep" aria-hidden="true">/</span> <span lang="es">${esc(es)}</span>`;
-const t = (key, ...a) => bi(fill(ui[key][0], a), fill(ui[key][1], a));
-const tb = (key, ...a) => bi(fill(ui[key][0], a), fill(ui[key][1], a), true);
-const P = (key, ...a) => plain(state.lang, key, ...a);
-const tp = (key, en, es) => bi(fill(ui[key][0], [en]), fill(ui[key][1], [es]));
-const pp = (key, i) => plainPair(state.lang, fill(ui[key][0], [ui.stageNames[0][i]]), fill(ui[key][1], [ui.stageNames[1][i]]));
-const kind = (k, id, field) => bi(mission[k].find((x) => x.id === id)[field], missionEs[k][id][field], true);
-const evText = (id) => { const e = mission.evidence.find((x) => x.id === id); return plainPair(state.lang, e.text, missionEs.evidence[id].text); };
-const evTitle = (id, block = false) => bi(mission.evidence.find((x) => x.id === id).title, missionEs.evidence[id].title, block);
-const textArea = (id, label, value, extra = '') => `<label for="${id}">${label}</label><textarea id="${id}" data-field="${id}" ${extra}>${esc(value)}</textarea>`;
-const support = (body) => state.support ? `<div class="notice"><strong>${t('supportLabel')}</strong> ${body}</div>` : '';
-const sayButton = (en, es) => { const parts = state.lang === 'en' ? [[en, 'en-US']] : state.lang === 'es' ? [[es, 'es-US']] : [[en, 'en-US'], [es, 'es-US']]; return `<button type="button" data-say="${esc(JSON.stringify(parts))}">${t('listen')}</button>`; };
-const heading = (title, domain) => `<p class="eyebrow">${domain}</p><h2 id="stage-title" tabindex="-1">${title}</h2>`;
-const svgLabel = (x, y, size, color, key) => { const [en, es] = ui[key]; const open = `<text x="${x}" y="${y}" font-size="${size}" fill="${color}"`; if (state.lang === 'en') return `${open}>${esc(en)}</text>`; if (state.lang === 'es') return `${open} lang="es">${esc(es)}</text>`; return `${open}>${esc(en)}</text><text x="${x}" y="${y + 16}" font-size="${size - 5}" fill="${color}" lang="es">${esc(es)}</text>`; };
-const flatScene = () => `<svg viewBox="0 0 700 310" role="img" aria-label="${esc(P('svgAbove'))}"><rect width="700" height="310" fill="#d9eadc"/><path d="M0 275 L0 120 L335 135 L370 275Z" fill="#9faeaa"/><path d="M335 135 L370 275" stroke="#526a63" stroke-width="4"/><rect x="405" y="75" width="220" height="140" rx="5" fill="#816245"/><path d="M430 160q0-40 20-40t20 40m40 0q0-50 20-50t20 50m30 0q0-40 20-40t20 40" fill="none" stroke="#3b7d4e" stroke-width="12"/><ellipse cx="380" cy="253" rx="55" ry="20" fill="#6baab5"/><rect x="452" y="242" width="45" height="26" fill="#4d625b"/>${svgLabel(75, 205, 23, '#203e39', 'paved')}${svgLabel(420, 100, 22, 'white', 'raised')}${svgLabel(120, 290, 19, '#173e42', 'lowCorner')}</svg>`;
-const sideScene = () => `<svg viewBox="0 0 700 310" role="img" aria-label="${esc(P('svgSide'))}"><rect width="700" height="310" fill="#d9eadc"/><path d="M0 225 L700 225 L700 310 L0 310Z" fill="#91b881"/><path d="M0 140 L310 215 L310 225 L0 155Z" fill="#8b9b97"/><path d="M390 225 L390 150 L650 150 L650 225Z" fill="#816245"/><path d="M420 150q0-45 20-45t20 45m55 0q0-45 20-45t20 45" fill="none" stroke="#397b46" stroke-width="10"/><ellipse cx="340" cy="225" rx="55" ry="9" fill="#6baab5"/><rect x="365" y="213" width="38" height="10" fill="#4d625b"/>${svgLabel(35, 115, 21, '#203e39', 'slopes')}${svgLabel(420, 185, 21, 'white', 'higher')}${svgLabel(255, 266, 19, '#173e42', 'lowCorner')}</svg>`;
-function sceneMarkup(){
-  const svg = view === 'side' ? sideScene() : flatScene();
-  const drain = state.recommendation.includes('drain');
-  const garden = state.recommendation.includes('rain garden');
-  if (!drain && !garden) return svg;
-  const ring = view === 'side' ? (drain ? '<ellipse cx="384" cy="218" rx="35" ry="21"' : '<ellipse cx="520" cy="160" rx="145" ry="80"') : (drain ? '<ellipse cx="474" cy="255" rx="40" ry="28"' : '<ellipse cx="515" cy="145" rx="125" ry="88"');
-  return svg.replace('</svg>', `${ring} fill="none" stroke="#8b3e00" stroke-width="6" stroke-dasharray="9 5"/></svg>`);
+const $ = (s) => document.querySelector(s);
+const app = $('#app');
+let renderToken = 0; let recording = null; let stream = null; let discardRecording = false; let micPending = false; let micGeneration = 0; let luma = null; let settingsOpen = false; let found = 0;
+S.recordingUrl = '';
+const stageIndex = () => STAGES.indexOf(S.state.stage);
+const setStatus = (text) => { S.status = text; const n = $('#status'); if (n) n.textContent = text; };
+const saveStatus = () => (S.storageOK ? '' : P('noSave'));
+
+// ---- Luma (the shared guide). Optional: the page works without it.
+const LUMA_STATE = ['greeting', 'pointing', 'asking', 'explaining', 'thinking', 'encouraging'];
+async function mountLuma() {
+  try {
+    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/lp/assets/luma/luma.css'; document.head.append(link);
+    const { mountAvatar } = await import('/lp/assets/luma/avatar.js');
+    luma = mountAvatar($('#luma'), { size: 112, title: 'Luma' });
+    luma.set(LUMA_STATE[stageIndex()]);
+  } catch { luma = null; $('#luma').hidden = true; }
 }
-const trayItems = () => `<ul>${state.seen.map((id) => `<li><strong>${evTitle(id)}:</strong> ${bi(mission.evidence.find((x) => x.id === id).text, missionEs.evidence[id].text)}</li>`).join('')}</ul>`;
-const tray = () => `<details><summary>${t('trayRevisit', state.seen.length)}</summary>${state.seen.length ? trayItems() : `<p>${t('trayHint')}</p>`}</details>`;
-const recLabel = (v) => bi(v, missionEs.recommendations[v] ?? v);
-function access() { return `${heading(t('accessTitle'), t('accessEyebrow'))}<p>${bi(mission.introduction, missionEs.introduction, true)}</p>${sayButton(mission.introduction, missionEs.introduction)}<details><summary>${t('transcript')}</summary><p>${bi(mission.introduction, missionEs.introduction, true)}</p></details><h3>${t('words')}</h3><div class="grid">${mission.vocabulary.map((v, i) => `<div class="word"><strong>${bi(v.word, missionEs.vocabulary[i].word)}</strong><p>${bi(v.meaning, missionEs.vocabulary[i].meaning, true)}</p></div>`).join('')}</div><p class="notice">${tb('fiction')}</p>`; }
-function investigate() { const drain = state.recommendation.includes('drain'); const garden = state.recommendation.includes('rain garden'); return `${heading(t('invTitle'), t('invEyebrow'))}<p>${tb('invIntro')}</p><div class="controls"><button data-mode="2d" aria-pressed="${state.mode==='2d'}">${t('mode2d')}</button><button data-mode="3d" aria-pressed="${state.mode==='3d'}">${t('mode3d')}</button><button data-view="above" aria-pressed="${view==='above'}">${t('viewAbove')}</button><button data-view="side" aria-pressed="${view==='side'}">${t('viewSide')}</button></div><div id="scene" class="scene">${sceneMarkup()}</div><p id="view-description">${view==='side'?tb('descSide'):tb('descAbove')} ${tb('descNote')}</p>${state.recommendation?`<p class="notice"><strong>${t('focusLabel')}</strong> ${recLabel(state.recommendation)}. ${drain?tb('focusDrain'):garden?tb('focusGarden'):tb('focusOther')} ${tb('focusNote')}</p>`:''}<div class="grid">${mission.evidence.map((e)=>`<article class="card"><p class="eyebrow">${bi(e.kind, missionEs.kinds[e.kind])}</p><h3>${evTitle(e.id)}</h3><button data-see="${e.id}">${tp(state.seen.includes(e.id)?'revisit':'inspect', e.title, missionEs.evidence[e.id].title)}</button>${state.seen.includes(e.id)?`<p id="evidence-${e.id}" tabindex="-1">${kind('evidence', e.id, 'text')}</p>${sayButton(e.text, missionEs.evidence[e.id].text)}`:''}</article>`).join('')}</div><details open><summary>${t('tray', state.seen.length)}</summary>${state.seen.length?trayItems():`<p>${t('trayEmpty')}</p>`}</details>`; }
-function discuss() { return `${heading(t('disTitle'), t('disEyebrow'))}<p>${tb('disIntro')}</p><div class="grid">${mission.dialogue.map((d)=>`<article class="card"><h3>${kind('dialogue', d.id, 'question')}</h3><button data-ask="${d.id}">${tp('ask', d.question, missionEs.dialogue[d.id].question)}</button>${state.asked.includes(d.id)?`<p id="answer-${d.id}" tabindex="-1"><strong>${t('rivera')}</strong> ${kind('dialogue', d.id, 'answer')}</p>${sayButton(d.answer, missionEs.dialogue[d.id].answer)} <button data-clarify="${d.id}">${t('clarify')}</button>${state.clarified.includes(d.id)?`<p id="clarification-${d.id}" tabindex="-1"><strong>${t('rivera')}</strong> ${kind('dialogue', d.id, 'clarification')}</p>${sayButton(d.clarification, missionEs.dialogue[d.id].clarification)}`:''}`:''}</article>`).join('')}</div>${support(tb('disFrames'))}<p>${tb('disRespond')}</p>${textArea('reply',t('reply'),state.reply)}<div class="controls"><button data-record="start">${t('recStart')}</button><button data-record="stop">${t('recStop')}</button><button data-record="delete">${t('recDelete')}</button></div><p class="small">${tb('recNote')}</p><div id="recording">${recordingUrl?`<audio controls src="${esc(recordingUrl)}">${esc(P('noPlay'))}</audio>`:''}</div>`; }
-function sentences() { const rel = mission.relationships[relation]; const relEs = missionEs.relationships[relation]; return `${heading(t('senTitle'), t('senEyebrow'))}<p>${tb('senIntro')}</p><div class="grid">${Object.entries(mission.relationships).map(([id,r])=>`<article class="card"><p class="eyebrow">${bi(r.label, missionEs.relationships[id].label)}</p><h3>${bi(id, missionEs.relationships[id].name)}</h3><p>${bi(r.explanation, missionEs.relationships[id].explanation, true)}</p><label for="sentence-${id}">${bi(r.stem, missionEs.relationships[id].stem, true)}</label><textarea id="sentence-${id}" data-sentence="${id}">${esc(state.sentences[id])}</textarea></article>`).join('')}</div>${support(tb('senFrames'))}<h3>${t('senCompare')}</h3><div class="controls">${Object.keys(mission.relationships).map(id=>`<button data-relation="${id}" aria-pressed="${relation===id}">${bi(id, missionEs.relationships[id].name)}</button>`).join('')}</div><p class="notice" role="status"><strong>${bi(rel.label, relEs.label)}:</strong> ${bi(rel.explanation, relEs.explanation, true)} ${tb('senNote')}</p><details><summary>${t('senDetails')}</summary><p>${['because','but','so'].map((id)=>`<strong>${bi(id[0].toUpperCase()+id.slice(1), missionEs.relationships[id].name[0].toUpperCase()+missionEs.relationships[id].name.slice(1))}</strong> ${tb('sen'+id[0].toUpperCase()+id.slice(1))}`).join(' ')} ${tb('senRead')}</p><p>${tb('senOptional')}</p></details>`; }
-function explain() { const recs = Object.keys(missionEs.recommendations); return `${heading(t('expTitle'), t('expEyebrow'))}<p>${tb('expIntro')}</p><fieldset><legend>${t('expChoose')}</legend>${state.seen.length?state.seen.map((id)=>`<label><input type="checkbox" data-select="${id}" ${state.selected.includes(id)?'checked':''}> <span class="lbl">${evTitle(id)}: ${bi(mission.evidence.find((x)=>x.id===id).text, missionEs.evidence[id].text)}</span></label>`).join(''):`<p>${t('expNone')}</p>`}</fieldset><label for="recommendation">${t('expNext')}</label><select id="recommendation" data-field="recommendation"><option value="">${esc(P('expOwn'))}</option>${recs.map((v)=>`<option value="${esc(v)}" ${state.recommendation===v?'selected':''}>${esc(plainPair(state.lang, v, missionEs.recommendations[v]))}</option>`).join('')}</select>${state.recommendation?`<p class="notice"><strong>${t('expProposed')}</strong> ${recLabel(state.recommendation)}. ${tb('expProposedNote')}</p>`:''}<p class="notice">${tb('expDisclaimer')}</p>${support(tb('expFrames'))} ${textArea('original',t('original'),state.original)}<h3>${t('before')}</h3><ul><li>${t('chk1')}</li><li>${t('chk2')}</li><li>${t('chk3')}</li></ul><p>${tb('chkNote')}</p>${textArea('revised',t('revised'),state.revised)}`; }
-function transfer() { return `${heading(t('trnTitle'), t('trnEyebrow'))}<p>${bi(mission.transfer, missionEs.transfer, true)}</p><p>${tb('trnNote')}</p>${sayButton(mission.transfer, missionEs.transfer)}${textArea('transfer',t('trnAttempt'),state.transfer)}<p>${tb('trnClose')}</p>`; }
-const views = [access, investigate, discuss, sentences, explain, transfer];
-const langButtons = () => `<div class="controls" role="group" aria-label="Language / Idioma"><button data-lang="en" lang="en" aria-pressed="${state.lang==='en'}">English</button><button data-lang="es" lang="es" aria-pressed="${state.lang==='es'}">Español</button><button data-lang="both" aria-pressed="${state.lang==='both'}"><span lang="en">English</span> + <span lang="es">Español</span></button></div>`;
-const saveStatus = () => P(storageOK ? 'saved' : 'noSave');
+const lumaSet = (s, back) => { luma?.set(s); if (back) setTimeout(() => luma?.set(LUMA_STATE[stageIndex()]), back); };
+
+// ---- Chrome: header, trail, settings, guide, footer
+function langButtons() {
+  const b = (id, html) => `<button type="button" data-lang="${id}" aria-pressed="${S.state.lang === id}">${html}</button>`;
+  return `<div class="seg" role="group" aria-label="Language / Idioma">${b('en', '<span lang="en">English</span>')}${b('es', '<span lang="es">Español</span>')}${b('both', '<span lang="en">English</span> + <span lang="es">Español</span>')}</div>`;
+}
 function chrome() {
-  document.documentElement.lang = state.lang === 'es' ? 'es' : 'en';
-  document.title = state.lang === 'es' ? missionEs.title : state.lang === 'both' ? `${mission.title} / ${missionEs.title}` : mission.title;
-  document.querySelector('#mast-back').textContent = `← ${ui.back[0]}`;
-  document.querySelector('#mast-label').textContent = P('mast');
+  const l = S.state.lang; const i = stageIndex();
+  document.documentElement.lang = l === 'es' ? 'es' : 'en';
+  document.title = l === 'es' ? missionEs.title : l === 'both' ? `${mission.title} / ${missionEs.title}` : mission.title;
+  $('#mast-back').textContent = `← ${ui.back[0]}`;
+  $('#brand').textContent = pair(mission.title, missionEs.title);
+  $('#skip').textContent = P('skip');
+  $('#trail').setAttribute('aria-label', P('stagesNav'));
+  $('#trail').innerHTML = `<ol>${STAGES.map((id, n) => `<li><button type="button" class="step${n < i ? ' done' : ''}" data-stage="${id}" ${n === i ? 'aria-current="step"' : ''} aria-label="${esc(`${n + 1}. ${stageName(l, n)}`)}"><span class="num">${n < i ? icon.check : n + 1}</span><span class="name">${esc(stageName(l, n))}</span></button></li>`).join('')}</ol>`;
+  $('#settings').innerHTML = `<details class="menu"${settingsOpen ? ' open' : ''}><summary aria-label="${esc(P('settings'))}">${icon.gear}<span>${esc(pair(ui.settings[0], ui.settings[1]))}</span></summary><div class="menu-body"><p class="menu-h">${t('settingsLang')}</p>${langButtons()}
+<button type="button" class="btn" data-support aria-pressed="${S.state.support}">${t(S.state.support ? 'supportOn' : 'supportOff')}</button><button type="button" class="btn" data-delete>${icon.trash}${t('deleteWork')}</button><a class="btn" href="./teacher.html">${icon.lock}${t('forTeachers')}</a></div></details>`;
+  const done = S.state.revised.trim() || S.state.original.trim();
+  $('#guide-text').innerHTML = i === 1 && S.state.seen.length === mission.evidence.length ? t('guideAll') : i === 5 && done ? t('guideDone') : guideLine(i);
+  $('#status').textContent = S.status || saveStatus();
+  $('#legal').innerHTML = `<p>${esc(P('practiceNote'))}</p><p>${esc(P('pilot'))}</p>`;
+  const last = i === STAGES.length - 1;
+  $('#foot').innerHTML = `${i > 0 ? `<button type="button" class="btn ghost" data-stage="${STAGES[i - 1]}">${icon.prev}<span>${t('prev')}</span></button>` : '<span></span>'}${!last ? `<button type="button" class="btn primary" data-stage="${STAGES[i + 1]}"><span>${i === 0 ? t('start') : t('next', stageName(l === 'both' ? 'en' : l, i + 1))}</span>${icon.next}</button>` : ''}`;
 }
 function draw(focus = false) {
-  scene?.dispose(); scene = null; const token = ++renderToken; const index = STAGES.indexOf(state.stage); chrome();
-  app.innerHTML = `<section class="hero"><p class="eyebrow">${t('heroEyebrow')}</p><h1>${bi(mission.title, missionEs.title)}</h1><p>${bi(mission.question, missionEs.question, true)}</p><p class="small">${tb('saveNote')}</p>${langButtons()}<div class="controls"><button data-support aria-pressed="${state.support}">${t(state.support?'supportOn':'supportOff')}</button><button data-delete>${t('deleteWork')}</button><a class="button" href="./teacher.html">${t('teacherGuide')}</a></div><p id="status" class="status" role="status" aria-live="polite">${esc(status || saveStatus())}</p></section><div id="captions" class="notice" role="status" aria-live="polite" hidden></div><nav class="steps" aria-label="${esc(P('stagesNav'))}">${STAGES.map((id,i)=>`<button data-stage="${id}" ${i===index?'aria-current="step"':''}>${i+1}. ${esc(stageName(state.lang, i))}</button>`).join('')}</nav><section class="panel">${views[index]()}${state.stage==='investigate'?'':tray()}</section><div class="footnav">${index>0?`<button data-stage="${STAGES[index-1]}">${esc(pp('prev', index-1))}</button>`:'<span></span>'}${index<STAGES.length-1?`<button data-stage="${STAGES[index+1]}">${esc(pp('next', index+1))}</button>`:''}</div>`;
-  if (focus) document.querySelector('#stage-title')?.focus();
-  if (state.stage==='investigate' && state.mode==='3d') {
-    import('./scene.js').then(({mountScene})=>{if(token!==renderToken)return;return mountScene(document.querySelector('#scene'),()=>{if(token!==renderToken)return;apply({type:'mode',value:'2d'});status=P('no3d');draw();},state.recommendation);}).then((s)=>{if(!s)return;if(token!==renderToken){s.dispose();return;}scene=s;scene.setView(view);}).catch(()=>{if(token===renderToken){apply({type:'mode',value:'2d'});status=P('fail3d');draw();}});
-  }
+  renderToken++; chrome();
+  app.innerHTML = views[stageIndex()]();
+  if (focus) $('#stage-title')?.focus();
+  luma?.set(LUMA_STATE[stageIndex()]);
 }
-app.addEventListener('input',(e)=>{const t=e.target;if(t.dataset.sentence)apply({type:'sentence',id:t.dataset.sentence,value:t.value});else if(t.dataset.field){apply({type:'write',id:t.dataset.field,value:t.value});if(t.dataset.field==='recommendation'){draw();document.querySelector('#recommendation')?.focus();return;}}if(t.dataset.select)apply({type:'select',id:t.dataset.select,value:t.checked});const n=document.querySelector('#status');if(n)n.textContent=saveStatus();});
-app.addEventListener('change',(e)=>{const t=e.target;if(t.dataset.field){apply({type:'write',id:t.dataset.field,value:t.value});if(t.dataset.field==='recommendation'){draw();document.querySelector('#recommendation')?.focus();return;}}if(t.dataset.select)apply({type:'select',id:t.dataset.select,value:t.checked});});
-app.addEventListener('click',async(e)=>{const b=e.target.closest('button');if(!b)return;status='';
-  if(b.dataset.stage){if(b.dataset.stage!=='discuss'){micGeneration++;discardRecording=true;if(recording?.state==='recording')recording.stop();stream?.getTracks().forEach(t=>t.stop());}apply({type:'stage',value:b.dataset.stage});draw(true);return;}
-  if(b.dataset.mode){const id=b.dataset.mode;apply({type:'mode',value:id});draw();document.querySelector(`[data-mode="${id}"]`)?.focus();return;}
-  if(b.dataset.view){view=b.dataset.view;draw();document.querySelector(`[data-view="${view}"]`)?.focus();return;}
-  if(b.dataset.relation){relation=b.dataset.relation;draw();document.querySelector(`[data-relation="${relation}"]`)?.focus();return;}
-  if(b.dataset.see){const id=b.dataset.see;apply({type:'see',id});status=evText(id);draw();document.getElementById(`evidence-${id}`)?.focus();return;}
-  if(b.dataset.ask){const id=b.dataset.ask;apply({type:'ask',id});status=plainPair(state.lang,mission.dialogue.find(x=>x.id===id).answer,missionEs.dialogue[id].answer);draw();document.getElementById(`answer-${id}`)?.focus();return;}
-  if(b.dataset.clarify){const id=b.dataset.clarify;apply({type:'clarify',id});status=plainPair(state.lang,mission.dialogue.find(x=>x.id===id).clarification,missionEs.dialogue[id].clarification);draw();document.getElementById(`clarification-${id}`)?.focus();return;}
-  if(b.hasAttribute('data-support')){apply({type:'support',value:!state.support});draw();document.querySelector('[data-support]')?.focus();return;}
-  if(b.hasAttribute('data-delete')){if(confirm(P('confirmDelete'))){micGeneration++;discardRecording=true;if(recording?.state==='recording')recording.stop();stream?.getTracks().forEach(t=>t.stop());if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl='';const ok=clear(storage);state={...initialState(),lang:state.lang};status=P(ok?'deleted':'deleteFail');draw(true);}return;}
-  if(b.dataset.say){const n=()=>document.querySelector('#status');if(!('speechSynthesis' in window)){n().textContent=P('noAudio');return;}try{const parts=JSON.parse(b.dataset.say);const spoken=parts.map(([x])=>x).join(' / ');speechSynthesis.cancel();const caption=document.querySelector('#captions');caption.hidden=false;caption.textContent=P('nowPlaying')+spoken;parts.forEach(([text,lang],i)=>{const utterance=new SpeechSynthesisUtterance(text);utterance.lang=lang;if(i===parts.length-1)utterance.onend=()=>{caption.textContent=P('transcriptLabel')+spoken;};utterance.onerror=()=>{if(n())n().textContent=P('noAudio');};speechSynthesis.speak(utterance);});}catch{n().textContent=P('noAudio');}return;}
-  if(b.dataset.lang){apply({type:'lang',value:b.dataset.lang});draw();document.querySelector(`[data-lang="${b.dataset.lang}"]`)?.focus();return;}
-  if(b.dataset.record==='start'){try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error();if(micPending||recording)return;micPending=true;const generation=++micGeneration;const startedAt=renderToken;const newStream=await navigator.mediaDevices.getUserMedia({audio:true});micPending=false;if(startedAt!==renderToken||generation!==micGeneration){newStream.getTracks().forEach(t=>t.stop());return;}stream=newStream;discardRecording=false;const chunks=[];recording=new MediaRecorder(newStream);const activeRecorder=recording;recording.ondataavailable=(event)=>{if(event.data.size)chunks.push(event.data)};recording.onstop=()=>{newStream.getTracks().forEach((t)=>t.stop());if(stream===newStream)stream=null;if(recording===activeRecorder)recording=null;if(discardRecording||generation!==micGeneration)return;if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=URL.createObjectURL(new Blob(chunks,{type:activeRecorder.mimeType}));const target=document.querySelector('#recording');if(target)target.innerHTML=`<audio controls src="${esc(recordingUrl)}">${esc(P('noPlay'))}</audio>`;};recording.start();document.querySelector('#status').textContent=P('recording');}catch{micPending=false;stream?.getTracks().forEach(t=>t.stop());stream=null;recording=null;const n=document.querySelector('#status');if(n)n.textContent=P('micFail');}return;}
-  if(b.dataset.record==='stop'){if(recording?.state==='recording')recording.stop();return;}
-  if(b.dataset.record==='delete'){micGeneration++;discardRecording=true;if(recording?.state==='recording')recording.stop();if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl='';document.querySelector('#recording').replaceChildren();document.querySelector('#status').textContent=P('recDeleted');}
+
+// ---- Audio (speech synthesis) with a live transcript
+function say(raw) {
+  if (!('speechSynthesis' in window)) { setStatus(P('noAudio')); return; }
+  try {
+    const parts = JSON.parse(raw); const spoken = parts.map(([x]) => x).join(' / ');
+    speechSynthesis.cancel(); const cap = $('#captions'); cap.hidden = false; cap.textContent = P('nowPlaying') + spoken; lumaSet('speaking');
+    parts.forEach(([text, l], n) => {
+      const u = new SpeechSynthesisUtterance(text); u.lang = l;
+      u.onboundary = () => luma?.word();
+      if (n === parts.length - 1) u.onend = () => { cap.textContent = P('transcriptLabel') + spoken; luma?.set(LUMA_STATE[stageIndex()]); };
+      u.onerror = () => { setStatus(P('noAudio')); luma?.set(LUMA_STATE[stageIndex()]); };
+      speechSynthesis.speak(u);
+    });
+  } catch { setStatus(P('noAudio')); }
+}
+
+// ---- Microphone practice (optional, on-device only)
+function stopMic() { micGeneration++; discardRecording = true; if (recording?.state === 'recording') recording.stop(); stream?.getTracks().forEach((x) => x.stop()); }
+async function startRecording() {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw Error();
+    if (micPending || recording) return; micPending = true; const generation = ++micGeneration; const started = renderToken;
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true }); micPending = false;
+    if (started !== renderToken || generation !== micGeneration) { s.getTracks().forEach((x) => x.stop()); return; }
+    stream = s; discardRecording = false; const chunks = []; const rec = new MediaRecorder(s); recording = rec;
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      s.getTracks().forEach((x) => x.stop()); if (stream === s) stream = null; if (recording === rec) recording = null;
+      if (discardRecording || generation !== micGeneration) return;
+      if (S.recordingUrl) URL.revokeObjectURL(S.recordingUrl);
+      S.recordingUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }));
+      const target = $('#recording'); if (target) target.innerHTML = `<audio controls src="${esc(S.recordingUrl)}">${esc(P('noPlay'))}</audio>`;
+    };
+    rec.start(); setStatus(P('recording'));
+  } catch { micPending = false; stream?.getTracks().forEach((x) => x.stop()); stream = null; recording = null; setStatus(P('micFail')); }
+}
+function dropRecording() { if (S.recordingUrl) URL.revokeObjectURL(S.recordingUrl); S.recordingUrl = ''; $('#recording')?.replaceChildren(); }
+
+// ---- Events
+const insertChip = (text) => {
+  const target = (S.lastField && document.getElementById(S.lastField)) || ['because', 'but', 'so'].map((id) => document.getElementById(`sentence-${id}`)).find((e) => e && !e.value.trim()) || $('[data-sentence]');
+  if (!target) return;
+  const before = target.value.trim(); target.value = before ? `${before} ${text}` : text;
+  target.dispatchEvent(new Event('input', { bubbles: true })); target.focus();
+};
+document.addEventListener('focusin', (e) => { if (e.target.matches?.('textarea')) S.lastField = e.target.id; });
+document.addEventListener('toggle', (e) => { if (e.target.matches?.('.menu')) settingsOpen = e.target.open; }, true);
+const closeMenu = () => { const m = $('.menu'); if (m?.open) { m.open = false; settingsOpen = false; } };
+document.addEventListener('click', (e) => { if (!e.target.closest?.('.menu') || e.target.closest?.('[data-delete]')) closeMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.menu')?.open) { closeMenu(); $('.menu summary')?.focus(); } });
+const onWrite = (e) => {
+  const x = e.target;
+  if (x.dataset.sentence) apply({ type: 'sentence', id: x.dataset.sentence, value: x.value });
+  else if (x.dataset.field) {
+    apply({ type: 'write', id: x.dataset.field, value: x.value });
+    if (x.dataset.field === 'recommendation') { draw(); document.querySelector('input[name="rec"]:checked')?.focus(); return; }
+  } else if (x.dataset.select) { apply({ type: 'select', id: x.dataset.select, value: x.checked }); x.closest('.pick')?.classList.toggle('on', x.checked); }
+  if (e.type === 'input') { const n = $('#status'); if (n && !S.status) n.textContent = saveStatus(); }
+};
+app.addEventListener('input', onWrite); app.addEventListener('change', onWrite);
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button, summary'); if (!b || b.tagName === 'SUMMARY') return;
+  const d = b.dataset;
+  if (d.stage) { if (d.stage !== 'discuss') stopMic(); S.status = ''; apply({ type: 'stage', value: d.stage }); draw(true); window.scrollTo({ top: 0 }); return; }
+  if (d.view) { S.view = d.view; draw(); $(`[data-view="${d.view}"]`)?.focus(); return; }
+  if (d.see || d.open || d.clue) {
+    const id = d.see || d.open || d.clue; const isNew = !S.state.seen.includes(id); apply({ type: 'see', id }); S.open = id; S.lastGot = isNew ? id : '';
+    if (isNew) { found++; S.status = `${gotLine(found)} ${pair(mission.evidence.find((x) => x.id === id).title, missionEs.evidence[id].title)}`; lumaSet('celebrating', 1800); } else S.status = evPlain(id);
+    draw(); document.getElementById(`evidence-${id}`)?.focus(); return;
+  }
+  if (d.ask) { apply({ type: 'ask', id: d.ask }); S.status = ''; draw(); document.getElementById(`answer-${d.ask}`)?.focus(); lumaSet('listening', 1500); return; }
+  if (d.clarify) { apply({ type: 'clarify', id: d.clarify }); S.status = ''; draw(); document.getElementById(`clarification-${d.clarify}`)?.focus(); return; }
+  if (d.chip) { insertChip(S.state.lang === 'es' ? missionEs.chips[d.chip] : mission.chips.find((c) => c.id === d.chip).text); return; }
+  if (d.lang) { apply({ type: 'lang', value: d.lang }); S.status = ''; draw(); $(`[data-lang="${d.lang}"]`)?.focus(); return; }
+  if (b.hasAttribute('data-support')) { apply({ type: 'support', value: !S.state.support }); draw(); $('[data-support]')?.focus(); return; }
+  if (b.hasAttribute('data-print')) { window.print(); return; }
+  if (b.hasAttribute('data-delete')) {
+    if (confirm(P('confirmDelete'))) { stopMic(); dropRecording(); const ok = resetWork(); S.status = P(ok ? 'deleted' : 'deleteFail'); found = 0; draw(true); }
+    return;
+  }
+  if (d.say) { say(d.say); return; }
+  if (d.record === 'start') { await startRecording(); return; }
+  if (d.record === 'stop') { if (recording?.state === 'recording') recording.stop(); return; }
+  if (d.record === 'delete') { micGeneration++; discardRecording = true; if (recording?.state === 'recording') recording.stop(); dropRecording(); setStatus(P('recDeleted')); }
 });
-window.addEventListener('pagehide',()=>{micGeneration++;discardRecording=true;if(recording?.state==='recording')recording.stop();stream?.getTracks().forEach((t)=>t.stop());scene?.dispose();if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl='';});
-window.addEventListener('pageshow',(event)=>{if(event.persisted)draw();});
-if(validateMission(mission).length||validateTranslation(mission,missionEs).length) app.textContent=ui.loadFail.join(' / '); else draw();
+window.addEventListener('pagehide', () => { stopMic(); if (S.recordingUrl) URL.revokeObjectURL(S.recordingUrl); S.recordingUrl = ''; });
+window.addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
+if (validateMission(mission).length || validateTranslation(mission, missionEs).length) app.textContent = ui.loadFail.join(' / ');
+else { draw(); mountLuma(); }

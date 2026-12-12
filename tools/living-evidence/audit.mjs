@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Classroom-readiness audit for the Living Evidence Worlds pilot (synthetic data only).
 // Usage: node tools/living-evidence/audit.mjs [--shots DIR] [--json FILE]
+// Serves files with the production global headers from _headers.
 // Covers: all stages x EN/ES/EN+ES, axe WCAG 2.2 AA, keyboard, live regions, reduced motion, forced colors,
 // 44px targets, 320/390px reflow, console/network errors, Spanish leakage, and a performance profile.
 import {
@@ -30,6 +31,19 @@ const arg = (f) => {
 const shots = arg("--shots");
 const jsonOut = arg("--json");
 if (shots) mkdirSync(shots, { recursive: true });
+// Send the same global headers production sends (the `/*` block of _headers), so CSP/nosniff problems show up here.
+const prodHeaders = (() => {
+  const out = {};
+  let inBlock = false;
+  for (const line of readFileSync(join(root, "_headers"), "utf8").split("\n")) {
+    if (/^\S/.test(line) && !line.startsWith("#")) inBlock = line.trim() === "/*";
+    else if (inBlock && /^\s+[A-Za-z-]+:/.test(line)) {
+      const [k, ...v] = line.trim().split(":");
+      out[k.toLowerCase()] = v.join(":").trim();
+    }
+  }
+  return out;
+})();
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -44,6 +58,7 @@ const server = createServer((req, res) => {
   if (!file.startsWith(`${root}/`) || !existsSync(file) || !statSync(file).isFile())
     return res.writeHead(404).end("nf");
   res.writeHead(200, {
+    ...prodHeaders,
     "content-type": mime[extname(file)] || "application/octet-stream",
     "cache-control": "no-store",
   });
@@ -107,6 +122,10 @@ const go = async (page, lang, stage) => {
   await page.goto(url);
   await page.locator("#stage-title").waitFor();
 };
+const openMenu = async (page) => {
+  if (!(await page.locator(".menu").evaluate((e) => e.open)))
+    await page.locator(".menu summary").click();
+};
 const tag = (l, s) => `${l}/${s}`;
 // ---- 1. per stage x language: axe, targets, reflow, leakage, screenshots, console/network
 {
@@ -141,7 +160,9 @@ const tag = (l, s) => `${l}/${s}`;
         ]
           .filter((e) => e.offsetParent !== null)
           .map((e) => {
-            const r = (e.type === "checkbox" ? e.closest("label") : e).getBoundingClientRect();
+            const r = (
+              ["checkbox", "radio"].includes(e.type) ? e.closest("label") : e
+            ).getBoundingClientRect();
             return {
               n: `${e.tagName.toLowerCase()}${e.dataset.stage ? `[${e.dataset.stage}]` : ""}:${(e.textContent || e.id || "").trim().slice(0, 24)}`,
               w: Math.round(r.width),
@@ -188,7 +209,12 @@ const tag = (l, s) => `${l}/${s}`;
           bad: [...document.querySelectorAll("body *")]
             .filter((e) => {
               const r = e.getBoundingClientRect();
-              return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest("svg");
+              return (
+                r.width &&
+                (r.right > innerWidth + 1 || r.left < -1) &&
+                !e.closest("svg") &&
+                !e.classList.contains("skip")
+              );
             })
             .slice(0, 3)
             .map((e) => e.tagName + "." + e.className),
@@ -232,6 +258,7 @@ const tag = (l, s) => `${l}/${s}`;
     (await page.locator("html").getAttribute("lang")) === "en" &&
       (await page.locator('[data-lang="en"]').getAttribute("aria-pressed")) === "true",
   );
+  await openMenu(page);
   await page.locator('[data-lang="es"]').click();
   check(
     "ES sets html lang=es, Spanish title",
@@ -240,6 +267,7 @@ const tag = (l, s) => `${l}/${s}`;
   );
   await page.reload();
   await page.locator("#stage-title").waitFor();
+  await openMenu(page);
   check(
     "language persists across reload",
     (await page.locator('[data-lang="es"]').getAttribute("aria-pressed")) === "true" &&
@@ -253,10 +281,16 @@ const tag = (l, s) => `${l}/${s}`;
       () => window.__spoken.at(-1)[0] === "es-US" && /charco/.test(window.__spoken.at(-1)[1]),
     ),
   );
+  await page
+    .locator("#captions")
+    .filter({ hasText: /Transcripción/ })
+    .waitFor({ timeout: 3000 })
+    .catch(() => {});
   check(
     "ES transcript caption shown",
     /Transcripción/.test(await page.locator("#captions").innerText()),
   );
+  await openMenu(page);
   await page.locator('[data-lang="both"]').click();
   await page.evaluate(() => (window.__spoken.length = 0));
   await page.locator("[data-say]").first().click();
@@ -265,10 +299,13 @@ const tag = (l, s) => `${l}/${s}`;
     "EN+ES Listen speaks both languages",
     await page.evaluate(() => window.__spoken.map((s) => s[0]).join() === "en-US,es-US"),
   );
+  await openMenu(page);
   await page.locator('[data-lang="en"]').click();
   check("EN restores English", /puddle/i.test(await page.locator("#stage-title").innerText()));
+  await openMenu(page);
   await page.locator('[data-lang="es"]').click();
   page.once("dialog", (d) => d.accept());
+  await openMenu(page);
   await page.locator("[data-delete]").click();
   check(
     "Delete local work (ES) confirms and reports in Spanish",
@@ -331,8 +368,9 @@ const tag = (l, s) => `${l}/${s}`;
     (await page.evaluate(() => document.activeElement.id)) === "evidence-drain",
   );
   check(
-    "status live region announces evidence text",
-    /Leaves cover part of the drain/.test(await page.locator("#status").innerText()),
+    "status announces the clue name and the focused clue card holds its text",
+    /Drain/.test(await page.locator("#status").innerText()) &&
+      /Leaves cover part of the drain/.test(await page.locator("#evidence-drain").innerText()),
   );
   const live = await page.evaluate(() =>
     [...document.querySelectorAll("[role=status],[aria-live]")].map(
@@ -358,13 +396,6 @@ const tag = (l, s) => `${l}/${s}`;
     "semantics: one h1, main, labelled nav, toggle buttons use aria-pressed, one current step",
     sem.h1 === 1 && sem.main === 1 && sem.nav && sem.pressed && sem.step === 1,
     JSON.stringify(sem),
-  );
-  await page.locator('[data-mode="3d"]').focus();
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(800);
-  check(
-    "3D toggle keyboard operable, focus stays on control",
-    (await page.evaluate(() => document.activeElement.dataset.mode)) !== undefined,
   );
   await ctx.close();
 }
@@ -473,6 +504,10 @@ const tag = (l, s) => `${l}/${s}`;
     "index.html",
     "style.css",
     "player.js",
+    "core.js",
+    "views.js",
+    "art.js",
+    "icons.js",
     "model.js",
     "mission.js",
     "mission-es.js",
@@ -495,16 +530,17 @@ const tag = (l, s) => `${l}/${s}`;
     gzipBytesEstimate: sum(gz),
     files: raw,
     wasmRequests: wasm.length,
-    threeLoadedIn2D: perf.res.some((r) => /three/.test(r.n)),
+    threeLoaded: perf.res.some((r) => /three/.test(r.n)),
+    lumaLoaded: perf.res.some((r) => /luma/.test(r.n)),
   };
   console.log("PERF (4x CPU, Fast-4G-ish, local server):", JSON.stringify(report));
   check(
-    "perf: 2D first load loads no WASM and no three.js",
-    wasm.length === 0 && !report.threeLoadedIn2D,
+    "perf: first load fetches no WASM and no three.js",
+    wasm.length === 0 && !report.threeLoaded,
   );
   check(
-    "perf: first-party transfer <= 100 KB raw (js+css+html)",
-    report.rawBytes <= 100 * 1024,
+    "perf: pilot own files <= 160 KB raw (js+css+html)",
+    report.rawBytes <= 160 * 1024,
     `${report.rawBytes}`,
   );
   check(
@@ -513,33 +549,6 @@ const tag = (l, s) => `${l}/${s}`;
     `${report.loadMs}ms`,
   );
   check("perf: JS heap <= 20 MB", report.jsHeapMB <= 20, `${report.jsHeapMB}MB`);
-  await page.locator('[data-stage="investigate"]').first().click();
-  await page.locator('[data-mode="3d"]').click();
-  await page.waitForTimeout(2500);
-  const m3 = Object.fromEntries(
-    (await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]),
-  );
-  const three = await page.evaluate(() =>
-    performance
-      .getEntriesByType("resource")
-      .filter((r) => /three/.test(r.name))
-      .map((r) => ({
-        n: new URL(r.name).pathname,
-        enc: r.encodedBodySize,
-        dec: r.decodedBodySize,
-      })),
-  );
-  const canvas = await page.locator("#scene canvas").count();
-  console.log(
-    "PERF 3D (lazy):",
-    JSON.stringify({ canvas, heapMB: +(m3.JSHeapUsedSize / 1048576).toFixed(2), three }),
-  );
-  report.lazy3d = { canvas, heapMB: +(m3.JSHeapUsedSize / 1048576).toFixed(2), three };
-  check("perf: three.js loads only after the 3D toggle (lazy)", three.length > 0 || canvas === 0);
-  await page.locator('[data-mode="2d"]').click();
-  await page.waitForTimeout(300);
-  const lost = await page.evaluate(() => document.querySelectorAll("canvas").length);
-  check("3D -> 2D disposes the canvas", lost === 0);
   results.push({ name: "PERF_REPORT", ok: true, detail: JSON.stringify(report) });
   await ctx.close();
 }

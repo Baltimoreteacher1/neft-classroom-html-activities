@@ -5,7 +5,7 @@ export const reviewStatus = 'pending human bilingual (EN/ES) review';
 export const missionEs = {
   title: 'La investigación del jardín de lluvia',
   question: '¿Por qué se acumula el agua junto al huerto comunitario y qué podría intentar la comunidad?',
-  introduction: 'Después de una tarde de lluvia, queda un charco junto a un huerto comunitario. El sendero, la cama de cultivo y el desagüe están cerca, pero no están a la misma altura. Investiga la evidencia y recomienda un próximo paso.',
+  introduction: 'Ayer llovió. Todavía hay un charco grande junto al huerto comunitario. El sendero, la cama de cultivo y el desagüe están cerca, pero no están a la misma altura. Busca pistas. Luego sugiere qué probar.',
   transfer: 'Después de la lluvia, el agua baja del techo de una escuela hacia la acera y se junta cerca de una puerta. Sugiere una pregunta para investigar y explica un posible próximo paso con porque, pero o así que.',
   vocabulary: [
     { word: 'escorrentía', meaning: 'agua de lluvia que corre sobre el suelo' },
@@ -13,6 +13,7 @@ export const missionEs = {
     { word: 'evidencia', meaning: 'una observación o información que puede apoyar una idea' },
     { word: 'recomendar', meaning: 'sugerir una acción y dar una razón' },
   ],
+  chips: { path: 'el agua corre por el sendero', leaves: 'hojas cubren el desagüe', bed: 'la cama de cultivo está más alta', corner: 'el charco está en la esquina baja', unknown: 'no sabemos si la tubería está libre', adult: 'pedir a un adulto que revise el desagüe' },
   kinds: { Observation: 'Observación', Record: 'Registro', Interview: 'Entrevista' },
   evidence: {
     pavement: { title: 'Sendero pavimentado', text: 'El agua se queda sobre el sendero pavimentado. El sendero baja hacia la esquina baja, junto al huerto.' },
@@ -44,6 +45,7 @@ export function validateTranslation(m, es) {
   for (const k of ['title', 'question', 'introduction', 'transfer']) need(es?.[k], k);
   need(es?.vocabulary?.length === m.vocabulary.length && es.vocabulary.every((v) => v.word && v.meaning), 'vocabulary');
   for (const e of m.evidence) { need(es?.evidence?.[e.id]?.title && es.evidence[e.id].text, `evidence ${e.id}`); need(es?.kinds?.[e.kind], `kind ${e.kind}`); }
+  for (const c of m.chips) need(es?.chips?.[c.id], `chip ${c.id}`);
   for (const d of m.dialogue) need(es?.dialogue?.[d.id]?.question && es.dialogue[d.id].answer && es.dialogue[d.id].clarification, `dialogue ${d.id}`);
   for (const id of Object.keys(m.relationships)) need(es?.relationships?.[id]?.label && es.relationships[id].name && es.relationships[id].explanation && es.relationships[id].stem, `relationship ${id}`);
   return errors;

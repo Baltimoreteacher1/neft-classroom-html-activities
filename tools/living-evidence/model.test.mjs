@@ -27,7 +27,7 @@ test("only visited evidence can be selected and dialogue clarification follows a
   assert.deepEqual(s.clarified, ["sure"]);
   assert.deepEqual(s.selected, ["bed"]);
 });
-test("save, restore, revision, mode switch and deletion preserve boundaries", () => {
+test("save, restore, revision, a legacy saved mode field and deletion preserve boundaries", () => {
   const data = new Map();
   const storage = {
     getItem: (k) => data.get(k) ?? null,
@@ -38,13 +38,15 @@ test("save, restore, revision, mode switch and deletion preserve boundaries", ()
   for (const a of [
     { type: "write", id: "original", value: "First idea" },
     { type: "write", id: "revised", value: "New idea" },
-    { type: "mode", value: "3d" },
     { type: "stage", value: "transfer" },
   ])
     s = transition(s, a);
   assert.equal(save(storage, s), true);
   assert.deepEqual(load(storage).state, s);
-  s = transition(load(storage).state, { type: "mode", value: "2d" });
+  const legacy = restore({ ...s, mode: "3d" });
+  assert.equal("mode" in legacy, false, "old saved 2D/3D choice is dropped, not carried forward");
+  assert.equal(legacy.original, "First idea");
+  s = transition(load(storage).state, { type: "stage", value: "explain" });
   assert.equal(s.original, "First idea");
   assert.equal(s.revised, "New idea");
   assert.equal(clear(storage), true);

@@ -8,7 +8,7 @@ export const mission = {
   supports: { language: ['vocabulary', 'frames'], accessibility: ['transcript', 'read aloud', 'keyboard', '2D'] },
   outcomes: ['A proposal to inspect the drain', 'A proposal to assess a rain garden', 'A proposal to gather more evidence'],
   question: 'Why does water collect beside the community garden, and what could the community try?',
-  introduction: 'After a rainy afternoon, a puddle remains beside a community garden. The path, garden bed, and drain are close together, but they are not at the same height. Investigate the evidence and recommend a next step.',
+  introduction: 'It rained yesterday. A big puddle is still next to the community garden. The path, the garden bed, and the drain are close together, but they are not the same height. Find clues. Then suggest what to try next.',
   vocabulary: [
     { word: 'runoff', meaning: 'rainwater that moves over the ground' },
     { word: 'infiltrate', meaning: 'to soak into the ground' },
@@ -33,14 +33,22 @@ export const mission = {
     but: { label: 'Contrast', explanation: 'But connects ideas that differ or create a complication.', stem: 'The planted bed can absorb some water, but …' },
     so: { label: 'Result', explanation: 'So connects a situation to a result or possible next step.', stem: 'Leaves cover part of the drain, so …' },
   },
+  chips: [
+    { id: 'path', text: 'water moves over the path' },
+    { id: 'leaves', text: 'leaves cover the drain' },
+    { id: 'bed', text: 'the garden bed is higher' },
+    { id: 'corner', text: 'the puddle is in the low corner' },
+    { id: 'unknown', text: 'we do not know if the pipe is clear' },
+    { id: 'adult', text: 'ask an adult to check the drain' },
+  ],
   transfer: 'After rain, water runs from a school roof onto a sidewalk and gathers near a doorway. Suggest one question to investigate and explain a possible next step using because, but, or so.',
 };
 
 export function validateMission(m) {
   const errors = [];
   if (!m || m.version !== 1 || !m.id || !m.question || !m.introduction || !m.transfer) errors.push('Missing mission fields');
-  for (const key of ['evidence', 'dialogue', 'vocabulary']) if (!Array.isArray(m?.[key]) || !m[key].length) errors.push(`Missing ${key}`);
-  for (const key of ['evidence', 'dialogue']) {
+  for (const key of ['evidence', 'dialogue', 'vocabulary', 'chips']) if (!Array.isArray(m?.[key]) || !m[key].length) errors.push(`Missing ${key}`);
+  for (const key of ['evidence', 'dialogue', 'chips']) {
     const ids = (Array.isArray(m?.[key]) ? m[key] : []).map((item) => item?.id);
     if (ids.some((id) => !id) || new Set(ids).size !== ids.length) errors.push(`Invalid ${key} ids`);
   }
