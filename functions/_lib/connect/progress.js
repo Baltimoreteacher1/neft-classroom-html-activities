@@ -1,9 +1,7 @@
 import * as mission from "../../../lp/assets/mission-model.js";
-import garden from "../../../tools/lp/data/missions/grades-6-8/community-garden.json" with {
-  type: "json",
-};
 import { ACTIVITY } from "./classroom.js";
 import { all, error, get, hash, isId, json, privateHash, stmt } from "./core.js";
+import garden from "./garden.generated.js";
 
 const MAX_STATE_BYTES = 36_000;
 const ACTIVITY_MODELS = new Map([[ACTIVITY.id, { model: mission, content: garden }]]);
