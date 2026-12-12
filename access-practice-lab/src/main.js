@@ -459,7 +459,9 @@ function resolveBand(route) {
 // `replace` rewrites the current history entry (a mode change on the same page: grade, language, support level).
 // `inPlace` re-renders the same page without the loading blank, the scroll to the top or the entrance animation;
 // it is for changes the learner makes on the page they are reading, never for moving to another page.
-export function navigate(path, { replace = false, inPlace = false } = {}) {
+// `keepScroll` is for a link that only changes the query of the page already open (a skill, support level or grade chip
+// that redraws the shelf below it): it adds a history entry like a new page would, but redraws where the learner is.
+export function navigate(path, { replace = false, inPlace = false, keepScroll = false } = {}) {
   const url = new URL(path, location.origin);
   if (onLanguagePage() && (url.pathname === `${BASE}/` || url.pathname === BASE)) {
     url.pathname = "/";
@@ -473,7 +475,7 @@ export function navigate(path, { replace = false, inPlace = false } = {}) {
   // Remember where the learner was on this page so Back returns them there, not to the top.
   if (!replace) history.replaceState({ ...history.state, scrollY: window.scrollY }, "");
   history[replace ? "replaceState" : "pushState"](replace ? { ...history.state } : { from: here }, "", target + url.hash);
-  if (inPlace) return render({ keepFocus: true, inPlace: true });
+  if (inPlace || keepScroll) return render({ keepFocus: true, inPlace: true });
   // Moving between Museum pages (door, room, lobby) zooms through a View Transition where the browser has one.
   // Reduced motion, or no support, gets the plain render: same result, no animation.
   const museumMove = /\/museum(\/|$)/.test(here.split("?")[0]) || /\/museum(\/|$)/.test(url.pathname);
@@ -996,7 +998,10 @@ function interceptLink(e) {
   )
     return false;
   e.preventDefault();
-  navigate(url.pathname + url.search + url.hash);
+  // Same page, other query (?skill=, ?support=, ?grades=): redraw in place instead of throwing the learner to the top.
+  // A link that really starts something new can opt out with data-scroll-top.
+  const sameView = url.pathname === location.pathname && url.search !== location.search && !url.hash && !a.hasAttribute("data-scroll-top");
+  navigate(url.pathname + url.search + url.hash, sameView ? { keepScroll: true } : {});
   return true;
 }
 
