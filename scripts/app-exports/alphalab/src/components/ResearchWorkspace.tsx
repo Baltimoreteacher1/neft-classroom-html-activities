@@ -730,7 +730,7 @@ export const ResearchWorkspace: React.FC<ResearchWorkspaceProps> = ({
                   </button>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
@@ -1136,7 +1136,7 @@ export const ResearchWorkspace: React.FC<ResearchWorkspaceProps> = ({
               </div>
 
               <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
@@ -1469,7 +1469,7 @@ export const ResearchWorkspace: React.FC<ResearchWorkspaceProps> = ({
                 <div className="px-6 py-4 border-b border-slate-200">
                   <h3 className="text-base font-semibold text-slate-950">Security &amp; Governance Audit Log</h3>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">

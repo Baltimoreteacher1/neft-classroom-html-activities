@@ -195,7 +195,7 @@ export const IntegrationKitView: React.FC = () => {
               {activeArtifact.description}
             </div>
 
-            <pre className="p-5 bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto max-h-[520px] leading-relaxed">
+            <pre tabIndex={0} aria-label="Generated artifact text" className="p-5 bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto max-h-[520px] leading-relaxed">
               <code>{activeArtifact.content}</code>
             </pre>
           </div>
