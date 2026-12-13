@@ -294,6 +294,12 @@ const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 const LP_SEPARATION =
   /^(access-practice-lab\/|access-teacher\/|lp\/|tools\/lp\/|learning-studios\/|bcpss-teachers\/|math\/fluency-lab\/|shared\/save-resume\/|assets\/(nt-chrome|lp-brand-guard)\.js$|functions\/_lib\/(language-page|studios-proxy|lp-front)[^/]*\.js$|data\/lp-separation-allowlist\.json$|tools\/validate-lp-separation\.mjs$)/;
 const COVERAGE = [
+  // WORLDQUEST + LANGUAGE MUSEUM (AI Studio exports): the export sources, their committed bundles, the two
+  // Cloudflare Functions that serve the guide, and their data/bundle test.
+  [
+    /^(?:scripts\/app-exports\/|access-practice-lab\/future-language\/(?:worldquest|language-museum)\/|functions\/api\/worldquest\/|tools\/worldquest-export\.test\.mjs$|docs\/integrations\/worldquest-and-language-museum\.md$)/,
+    ["test:worldquest", "validate:static", "validate:js-syntax", "check"],
+  ],
   [
     /^(?:access-practice-lab\/(?:src\/sequence\/|src\/views\/learning-path\.js$|learning-sequence\.css$)|access-teacher\/predictive\/(?:sequence-recommendation|view-learning-path)\.js$|tools\/access-sequence(?:-recommendation\.test|\.test|-e2e|-teacher-e2e)\.mjs$)/,
     ["validate:learning-sequence", "check", "validate:js-syntax", "validate:no-purple"],

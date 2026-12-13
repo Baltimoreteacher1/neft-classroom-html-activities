@@ -195,6 +195,21 @@ export function labCardsHTML(I, progress, focus, picker, catalog = "", start = "
   <section class="fl-labs fl-discovery-links" aria-labelledby="flMorePlaces">
     <header class="fl-labs-head"><h2 id="flMorePlaces">${I.T("Museums, studios and your passport", "Museos, estudios y tu pasaporte")}</h2></header>
     <ul class="fl-lab-grid" role="list">
+      <li class="fl-lab-wide">
+        <a class="fl-lab-card fl-lab--quest" href="${BASE}/future-language/worldquest/">
+          <img class="fl-lab-photo" src="${BASE}/future-language/worldquest/src/assets/images/wq_hero_expedition_1797165092573.jpg" alt="" loading="lazy" width="1200" height="648" />
+          <span class="fl-lab-name">${I.T("WorldQuest — Global Language Adventures", "WorldQuest — Aventuras globales de idiomas")}</span>
+          <span class="fl-lab-line">${I.T("Travel to 40 places on all 7 continents. Listen, read a clue, decide, speak, then write your report.", "Viaja a 40 lugares en los 7 continentes. Escucha, lee una pista, decide, habla y escribe tu informe.")}</span>
+          <span class="fl-lab-count">${I.T("40 missions · 7 continents · Grades K–12 · Family Mode in 5 languages", "40 misiones · 7 continentes · Grados K–12 · Modo familiar en 5 idiomas")}</span>
+        </a>
+      </li>
+      <li>
+        <a class="fl-lab-card fl-lab--studio-museum" href="${BASE}/future-language/language-museum/">
+          <img class="fl-lab-photo" src="${BASE}/future-language/language-museum/src/assets/images/museum_harbor_clues_1797162201349.jpg" alt="" loading="lazy" width="1024" height="768" />
+          <span class="fl-lab-name">${I.T("Language Museum & TWR Studio", "Museo del Lenguaje y Taller TWR")}</span>
+          <span class="fl-lab-line">${I.T("Five exhibits, four TWR writing labs, a teacher bridge and a family corner.", "Cinco salas, cuatro talleres de escritura TWR, un puente docente y un rincón familiar.")}</span>
+        </a>
+      </li>
       <li>
         <a class="fl-lab-card fl-lab--museum" href="${BASE}/museum?grades=${picker}">
           ${placeTopHTML("worlds", vignette("museum"))}

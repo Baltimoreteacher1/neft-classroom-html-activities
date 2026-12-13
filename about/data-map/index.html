@@ -139,7 +139,7 @@
         <ul class="toc">
           <li><a href="#group-device">Stays on your device</a> (13)</li>
           <li><a href="#group-server">Saved on our server</a> (48)</li>
-          <li><a href="#group-ai">Sent to an AI service</a> (11)</li>
+          <li><a href="#group-ai">Sent to an AI service</a> (12)</li>
           <li><a href="#group-third-party">Loads from another website</a> (11)</li>
         </ul>
       </nav>
@@ -586,6 +586,12 @@
           <p>Notes and questions typed into a personal planner app.</p>
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/ai in the Focus School and Shai School apps (Anthropic and Google Gemini)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. A Pages Functions folder inside each app; whether it is deployed separately was not checked.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The owner presses a button.</dd></div></dl>
           <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code>, <code>generativelanguage.googleapis.com</code></li><li>Code: <code>focus-school/functions/api/ai.js</code>, <code>shai-school/functions/api/ai.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-worldquest-guide">
+          <h3>WorldQuest expedition guide</h3>
+          <p>The mission title and place (authored), the grade band, the WIDA practice level, the home language, and the student's one sentence or question (up to 900 characters) with names, emails and phone numbers replaced before the call.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/worldquest/guide (Gemini, else Claude, else Cloudflare Workers AI (the first that answers))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. No sign-in; 8 requests a minute per IP and a 300-a-day site cap. Voice recordings never leave the browser.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student presses a guide, hint, glossary or writing-feedback button inside an open mission.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Routes: <code>/api/worldquest/guide</code></li><li>Code: <code>functions/api/worldquest/guide.js</code></li></ul></details>
         </article>
       </section>
       <section aria-labelledby="group-third-party">

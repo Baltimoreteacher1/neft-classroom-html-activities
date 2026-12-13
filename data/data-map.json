@@ -2961,6 +2961,38 @@
       "hosts": [
         "haftorahaudio.com"
       ]
+    },
+    {
+      "id": "worldquest-guide",
+      "title": "WorldQuest expedition guide",
+      "channel": "ai",
+      "summary": "The mission title and place (authored), the grade band, the WIDA practice level, the home language, and the student's one sentence or question (up to 900 characters) with names, emails and phone numbers replaced before the call.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Gemini, else Claude, else Cloudflare Workers AI (the first that answers)",
+      "destination": "POST /api/worldquest/guide",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules."
+      },
+      "consent": "A student presses a guide, hint, glossary or writing-feedback button inside an open mission.",
+      "sources": [
+        "functions/api/worldquest/guide.js"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/worldquest/guide"
+      ],
+      "caveat": "No sign-in; 8 requests a minute per IP and a 300-a-day site cap. Voice recordings never leave the browser."
     }
   ]
 }

@@ -77,6 +77,12 @@ export const ROUTE_POLICY = Object.freeze({
     reply: "json",
     exception: "D-ai-07",
   },
+  "worldquest/guide": {
+    kind: "answer-from-authored",
+    audience: "student",
+    reply: "json",
+    exception: "D-ai-09",
+  },
   "ai/daily-update": {
     kind: "teacher-draft",
     audience: "student",

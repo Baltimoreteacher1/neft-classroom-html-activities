@@ -127,6 +127,11 @@ The feature behind each was built so it works without the decision (local-only, 
 - Options: (a) keep, with the output checks; (b) restrict the tutor to `hint` levels 1 and 2, `socratic` and `diagnose`, and serve practice problems and worked solutions from authored banks; (c) keep `solve` and `another` behind a teacher-set class flag.
 - Recommendation: (b). The authored banks exist (practice studios, worked examples); `solve` is also the mode that most invites copying. It changes what students can do on `infinite-practice` and `write-math`, so it is your call.
 
+## D-ai-09. WorldQuest expedition guide writes short learner-facing lines
+- State: `/api/worldquest/guide` (Future of Language Learning → WorldQuest) lets a model answer as an expedition character, give one next step on a writing draft, offer a hint, or gloss up to four words. The mission facts are authored; the wording is the model's. The guard replaces personal details, caps the reply at 70 words and drops a reply that states a level, carries a link or markup, or is in the wrong language; with no model the client shows its authored offline scaffold.
+- Options: (a) keep, with the guard; (b) restrict the route to interviewing an authored character script, with hints and glosses served only from the authored bank; (c) keep the guide but turn off `writing_feedback` for students under 13.
+- Recommendation: (a) for character interviews and hints (the scaffold already bounds every answer), and (b) for writing feedback, which is the mode that most resembles a model marking a student's work.
+
 ## D-ai-04. Study Pack
 - State: `/api/study-pack` turns a student's pasted notes into flashcards and quiz items for that student, with no teacher in between and no authentication. Notes up to 12,000 characters and an optional image go to Anthropic.
 - Options: (a) keep; (b) make it teacher-only (the teacher builds a pack from authored text, and the student sees it after approval); (c) remove the generate and audio modes and keep only "ask about my notes".
