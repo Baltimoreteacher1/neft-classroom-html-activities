@@ -1396,7 +1396,7 @@ export const ResearchWorkspace: React.FC<ResearchWorkspaceProps> = ({
                       type="button"
                       onClick={() =>
                         handleRunSuitability(
-                          'Benchmark Bayesian Knowledge Tracing vs Elo mastery with spaced repetition for EduWonderLab'
+                          'Benchmark Bayesian Knowledge Tracing vs Elo mastery with spaced repetition for K–8 English learners'
                         )
                       }
                       className="px-3 py-1.5 text-xs font-medium text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md cursor-pointer"

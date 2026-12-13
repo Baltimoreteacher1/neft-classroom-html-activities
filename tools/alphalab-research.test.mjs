@@ -26,9 +26,17 @@ test("reads are synthetic and open; ids are validated", async () => {
 });
 
 test("admin routes: 503 unconfigured, 403 anonymous or forged, no public claim route", async () => {
-  assert.equal((await call("POST", "research/campaigns", { title: "t", hypothesis: "h" }, {}, {})).status, 503);
-  assert.equal((await call("POST", "research/campaigns", { title: "t", hypothesis: "h" })).status, 403);
-  const forged = await call("GET", "auth/status", null, { authorization: "Bearer researcher.9999999999999.abc" });
+  assert.equal(
+    (await call("POST", "research/campaigns", { title: "t", hypothesis: "h" }, {}, {})).status,
+    503,
+  );
+  assert.equal(
+    (await call("POST", "research/campaigns", { title: "t", hypothesis: "h" })).status,
+    403,
+  );
+  const forged = await call("GET", "auth/status", null, {
+    authorization: "Bearer researcher.9999999999999.abc",
+  });
   assert.equal(forged.json.role, "teacher");
   assert.equal((await call("POST", "auth/claim-admin", { passcode: "12345678" })).status, 404);
   assert.equal((await call("POST", "auth/login", { passcode: "wrong" })).status, 401);
@@ -37,13 +45,27 @@ test("admin routes: 503 unconfigured, 403 anonymous or forged, no public claim r
 test("researcher campaigns are scripted demonstrations: no candidate model, PII blocked, paid mode refused", async () => {
   const l = await call("POST", "auth/login", { passcode: KEY });
   const A = { authorization: `Bearer ${l.json.token}` };
-  const c = await call("POST", "research/campaigns", { title: "Frames", hypothesis: "Frames help writing" }, A);
+  const c = await call(
+    "POST",
+    "research/campaigns",
+    { title: "Frames", hypothesis: "Frames help writing" },
+    A,
+  );
   assert.equal(c.status, 201);
   assert.equal(c.json.campaign.candidateModelId, null);
   assert.ok(c.json.campaign.stages.slice(1).every((s) => s.status === "skipped"));
   assert.match(c.json.campaign.datasetNotice, /not tested/);
-  assert.equal((await call("POST", "research/campaigns", { title: "x", hypothesis: "email a@b.com" }, A)).status, 400);
-  const paid = await call("POST", "research/campaigns", { title: "y", hypothesis: "z", executionMode: "routed_hybrid" }, A);
+  assert.equal(
+    (await call("POST", "research/campaigns", { title: "x", hypothesis: "email a@b.com" }, A))
+      .status,
+    400,
+  );
+  const paid = await call(
+    "POST",
+    "research/campaigns",
+    { title: "y", hypothesis: "z", executionMode: "routed_hybrid" },
+    A,
+  );
   assert.equal(paid.status, 201); // forced to local mode, never routed
   assert.equal(paid.json.campaign.executionMode, "local_cpu");
 });
