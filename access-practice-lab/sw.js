@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "b4de9467a896";
+const BUILD_HASH = "5b881d15ad0a";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=02372",
   "/access-practice-lab/acc.css?v=4dec9",
   "/access-practice-lab/studios.css?v=92b3c",
-  "/access-practice-lab/src/main.js?v=fe0dc",
+  "/access-practice-lab/src/main.js?v=a16fb",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=bbeba",
   "/access-practice-lab/src/util.js?v=04077",
@@ -1273,8 +1273,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
   "/access-practice-lab/src/museum/living.js?v=d07fa",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=61161",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=5207e",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=d8eeb",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=73564",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -2091,8 +2091,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/vocab-ecosystem/store.js?v=0e709",
   "/access-practice-lab/src/vocab-ecosystem/ui.js?v=60a65",
   "/access-practice-lab/src/vocab-ecosystem/views/reading-studio.js?v=89292",
+  "/access-practice-lab/src/vocab-ecosystem/views/vocab-classroom.js?v=8b8dd",
   "/access-practice-lab/src/vocab-ecosystem/views/vocab-esol.js?v=9c6f6",
-  "/access-practice-lab/src/vocab-ecosystem/views/vocab-teachers.js?v=8b8dd",
   "/access-practice-lab/src/vocab-ecosystem/views/wordbook.js?v=30d98",
   "/access-practice-lab/src/vocab-sets/model.js?v=d1eff",
   "/access-practice-lab/src/vocab-sets/practice.js?v=32975",
