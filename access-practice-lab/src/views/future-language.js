@@ -174,7 +174,7 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
       summary: `${I.S(mission.title.en, mission.title.es)}: ${worldSummary(mission, evalRes, I, {})}`,
       mood: evalRes?.characterMood || "curious",
       grow: reducedMotion() ? [] : grow,
-    })}${raw(benchHTML(mission, I))}`;
+    })}${raw(evalRes ? benchHTML(mission, I) : "")}`;
   }
 
   // 2. LANGUAGE-POWERED SIMULATIONS — sliders patch the drawing in place (sim-animator.js)
@@ -239,18 +239,45 @@ function stepState(mission, savedDraft, evalRes) {
   return { done, current };
 }
 
+// Where each step lives on the page, so the rail and the next-step bar can jump straight to it.
+const STEP_TARGET = Object.freeze({
+  look: "flWorldStage",
+  write: "flResponseBox",
+  test: "flTestBtn",
+  revise: "flFeedback",
+  transfer: "flTransferInput",
+});
+
 function stepTrackerHTML(I, steps) {
   return html`<ol class="fl-steps" aria-label="${I.S("Mission steps", "Pasos de la misión")}">
     ${STEPS.map(([id, en, es], i) => {
       const isDone = steps.done[id];
       const isNow = steps.current === id;
       return html`<li class="fl-step${isDone ? " is-done" : ""}${isNow ? " is-now" : ""}" ${isNow ? 'aria-current="step"' : ""}>
-        <span class="fl-step-dot" aria-hidden="true">${isDone ? "✓" : i + 1}</span>
-        <span class="fl-step-name">${I.T(en, es)}</span>
-        ${isDone ? html`<span class="visually-hidden">${I.S("(done)", "(hecho)")}</span>` : ""}
+        <button type="button" class="fl-step-btn" data-fl-jump="${STEP_TARGET[id]}">
+          <span class="fl-step-dot" aria-hidden="true">${isDone ? "✓" : i + 1}</span>
+          <span class="fl-step-name">${I.T(en, es)}</span>
+          ${isDone ? html`<span class="visually-hidden">${I.S("(done)", "(hecho)")}</span>` : ""}
+        </button>
       </li>`;
     })}
   </ol>`;
+}
+
+// A thin bar that always names the one next action, so a student never has to hunt down a five-screen page.
+function nextStepBarHTML(I, steps) {
+  const index = STEPS.findIndex(([sid]) => sid === steps.current);
+  const [id, en, es] = index >= 0 ? STEPS[index] : ["done", "Look back at your work", "Mira tu trabajo"];
+  const target = STEP_TARGET[id] || "flResponseBox";
+  return html`<div class="fl-nextstep no-print">
+    <p class="fl-nextstep-label">
+      <span class="fl-nextstep-count">${index >= 0 ? I.T(`Step ${index + 1} of ${STEPS.length}`, `Paso ${index + 1} de ${STEPS.length}`) : I.T("All steps done", "Todos los pasos hechos")}</span>
+      <strong>${I.T(en, es)}</strong>
+    </p>
+    <button type="button" class="fl-primary-btn fl-nextstep-go" data-fl-jump="${target}">
+      ${I.T("Take me there", "Llévame")} ${icon("arrow-right")}
+    </button>
+  </div>`;
 }
 
 /** The picture is shown unless the student hid it or calm motion is on and they have not chosen. */
@@ -592,7 +619,7 @@ function activeMissionViewHTML(I, mission, state) {
         })}
         ${stageForMissionHTML(mission, I, savedDraft, evalRes)}
 
-        <section class="fl-response-box" aria-labelledby="flRespTitle">
+        <section class="fl-response-box" id="flResponseBox" aria-labelledby="flRespTitle">
           <div class="fl-resp-head">
             <h3 id="flRespTitle">${
               mission.system === "director"
@@ -630,7 +657,7 @@ function activeMissionViewHTML(I, mission, state) {
           >${savedDraft.draft || ""}</textarea>
           ${confidenceHTML(I, savedDraft.confidence)}
           <div class="fl-action-row">
-            <button type="button" class="fl-primary-btn fl-test-btn" data-fl-evaluate>
+            <button type="button" class="fl-primary-btn fl-test-btn" id="flTestBtn" data-fl-evaluate>
               ${icon("sparkle")} ${evalRes ? I.T("Test my new version", "Probar mi nueva versión") : I.T("Test my idea", "Probar mi idea")}
             </button>
             ${voiceBtnHTML(I, "fl-draft")}
@@ -657,6 +684,7 @@ function activeMissionViewHTML(I, mission, state) {
       })}
       </div>
     </div>
+    ${nextStepBarHTML(I, steps)}
   </article>`;
 }
 
@@ -1419,7 +1447,9 @@ export async function onClick(e, ctx) {
     const target = document.getElementById(jumpBtn.dataset.flJump);
     if (target) {
       if (!target.matches("textarea, input, button")) target.setAttribute("tabindex", "-1");
-      target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+      // A panel taller than the screen starts at its top; a short one is centred.
+      const tall = target.getBoundingClientRect().height > window.innerHeight * 0.8;
+      target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: tall ? "start" : "center" });
       target.focus({ preventScroll: true });
     }
     return true;
@@ -1429,6 +1459,20 @@ export async function onClick(e, ctx) {
   if (snapBtn) {
     const on = toggleSimSnapshot(snapBtn);
     announce(on ? I.S("Snapshot saved. Move a slider to compare with the faded picture.", "Foto guardada. Mueve un control para comparar con la imagen tenue.") : I.S("Snapshot cleared.", "Foto borrada."));
+    return true;
+  }
+
+  const clueNote = e.target.closest?.("[data-fl-clue-note]");
+  if (clueNote) {
+    // Looking turns into writing: the clue goes into the student's own notes, not into their answer.
+    const box = document.querySelector("[data-fl-brainstorm]");
+    if (box) {
+      const line = String(clueNote.dataset.flClueNote || "").trim();
+      box.value = box.value.trim() ? `${box.value.trimEnd()} ${line}` : line;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      box.focus();
+      announce(I.S("Clue added to your notes.", "Pista agregada a tus notas."));
+    }
     return true;
   }
 

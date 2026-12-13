@@ -63,7 +63,7 @@ export function worldStageHTML(
   const spot = active
     ? `<circle class="fl-spot" cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="44" fill="none" stroke="#f0b443" stroke-width="5" stroke-dasharray="14 10"/><circle cx="${pos[active.id].x}" cy="${pos[active.id].y}" r="52" fill="none" stroke="#fafcff" stroke-width="2" opacity="0.8"/>`
     : "";
-  return html`<div class="fl-stage-card fl-world-stage${calm}" data-fl-world="${mission.sceneId}">
+  return html`<div id="flWorldStage" class="fl-stage-card fl-world-stage${calm}" data-fl-world="${mission.sceneId}">
     <div class="fl-world-frame">
       <div class="fl-stage-visual" role="img" aria-label="${summary}">
         ${renderWorldSVG(mission.sceneId, triggered, discovered, { grow })}
@@ -119,9 +119,14 @@ export function worldStageHTML(
                 <strong>${I.T(active.labelEn, active.labelEs)}</strong>
                 <p>${I.T(active.clueEn, active.clueEs)}</p>
               </div>
-              <button type="button" class="fl-mini-btn" data-fl-speak="${active.clueEn}">
-                ${icon("volume")} ${I.T("Listen", "Oír")}
-              </button>
+              <div class="fl-field-note-acts">
+                <button type="button" class="fl-mini-btn" data-fl-speak="${active.clueEn}">
+                  ${icon("volume")} ${I.T("Listen", "Oír")}
+                </button>
+                <button type="button" class="fl-mini-btn fl-note-btn" data-fl-clue-note="${active.clueEn}">
+                  ${icon("writing")} ${I.T("Use this clue", "Usa esta pista")}
+                </button>
+              </div>
             </article>`
           : html`<p class="fl-field-note-hint">
               ${I.T("Tap a glowing marker in the picture to inspect a clue.", "Toca un marcador brillante del dibujo para ver una pista.")}

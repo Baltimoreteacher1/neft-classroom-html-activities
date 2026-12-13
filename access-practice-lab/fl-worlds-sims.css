@@ -185,6 +185,28 @@ html[data-a11y-motion="reduce"] .fl-pin.is-touring .fl-pin-dot {
   border-left-width: 6px;
   border-radius: 1rem;
 }
+/* Two actions on a clue: hear it, or send it to the notes so looking turns into writing. */
+.fl-field-note-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.fl-field-note-acts .fl-mini-btn {
+  min-height: 44px;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .fl-field-note {
+    grid-template-columns: auto 1fr;
+  }
+  .fl-field-note-acts {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+  .fl-field-note-acts .fl-mini-btn {
+    flex: 1 1 auto;
+  }
+}
 .fl-field-note-body strong {
   display: block;
   font-family: "Fraunces", Georgia, serif;
