@@ -51,6 +51,7 @@ const TABS = [
   { id: "classroom", dest: "planning", label: "Classroom insights", render: renderClassroom },
   { id: "groups", dest: "planning", label: "Flexible groups", load: lazy("./view-groups.js", "renderGroups") },
   { id: "planner", dest: "planning", label: "Instructional planner", render: renderPlanner },
+  { id: "curriculum-map", dest: "planning", label: "Scope & sequence", load: lazy("./view-curriculum-map.js", "renderCurriculumMap") },
   { id: "act", dest: "planning", label: "Act and assign", load: lazy("./view-act.js", "renderAct") },
   { id: "plans", dest: "planning", label: "Cycle plans", load: lazy("./view-plans.js", "renderPlans") },
   { id: "documents", dest: "documents", label: "Document studio", load: lazy("./view-documents.js", "renderDocuments") },

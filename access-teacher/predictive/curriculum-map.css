@@ -1,0 +1,148 @@
+.pi-cmap-intro,
+.pi-cmap-help,
+.pi-cmap-note {
+  max-width: 76ch;
+  color: var(--text-secondary);
+}
+.pi-cmap-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.85rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface, #fff);
+}
+.pi-cmap-field {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  font-weight: 650;
+}
+.pi-cmap-field input,
+.pi-cmap-field textarea,
+.pi-cmap-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface, #fff);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 400;
+}
+.pi-cmap-field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.pi-cmap-field :focus-visible,
+.pi-cmap-actions :focus-visible,
+.pi-cmap-form button:focus-visible {
+  outline: 3px solid var(--focus-ring, #1d4e89);
+  outline-offset: 2px;
+}
+.pi-cmap-help,
+.pi-cmap-form > button {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.pi-cmap-empty {
+  padding: 1rem;
+  border-inline-start: 4px solid var(--brand, #1fa6a2);
+  background: var(--bg-subtle, #f4f7f8);
+}
+.pi-cmap-output {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.pi-cmap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.pi-cmap-cover,
+.pi-cmap-section,
+.pi-cmap-unit {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface, #fff);
+}
+.pi-cmap-cover {
+  border-top: 5px solid var(--brand, #1fa6a2);
+  background: var(--bg-subtle, #f4f7f8);
+}
+.pi-cmap-cover h2 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--text-primary);
+  font-size: clamp(1.6rem, 4vw, 2.35rem);
+}
+.pi-cmap-section > h2,
+.pi-cmap-unit h3 {
+  color: var(--text-primary);
+}
+.pi-cmap-section > h2 {
+  margin-top: 0;
+}
+.pi-cmap-kicker {
+  margin: 0 0 0.45rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+}
+.pi-cmap-unit {
+  margin: 1rem 0;
+  border-inline-start: 4px solid var(--brand, #1fa6a2);
+}
+.pi-cmap-unit h3 {
+  margin-top: 0;
+}
+.pi-cmap-unit h4 {
+  margin-bottom: 0.25rem;
+}
+.pi-cmap-links {
+  padding-inline-start: 1.25rem;
+}
+.pi-cmap-links li {
+  margin-block: 0.45rem;
+}
+.pi-cmap-links a {
+  display: inline-block;
+  min-height: 28px;
+  color: var(--link, #125b78);
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .pi-cmap-actions > button,
+  .pi-cmap-form > button {
+    min-height: 44px;
+    width: 100%;
+  }
+}
+@media print {
+  body * { visibility: hidden !important; }
+  #pi-cmap-plan,
+  #pi-cmap-plan * { visibility: visible !important; }
+  #pi-cmap-plan {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    color: #202b34;
+    font: 11pt/1.45 Arial, sans-serif;
+  }
+  .pi-cmap-actions { display: none !important; }
+  .pi-cmap-cover,
+  .pi-cmap-section,
+  .pi-cmap-unit {
+    break-inside: avoid;
+    border-color: #777;
+    box-shadow: none;
+  }
+  .pi-cmap-unit { break-inside: auto; }
+  .pi-cmap-links a { color: #111; }
+  a::after { content: " (" attr(href) ")"; overflow-wrap: anywhere; font-size: 9pt; }
+}
