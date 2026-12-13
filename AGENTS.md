@@ -115,6 +115,35 @@ Preserve existing student-facing routes. This repo is live-classroom oriented: c
 - Preserve simple navigation: home/back/retry/reset/print paths should be obvious.
 - Scored practice that records progress follows the evidence conventions in `docs/language-page/language-missions.md` ("Instructional quality conventions"): first try kept apart from tries after feedback, repeated clicks are not tries, a wrong choice gets feedback written for that choice, help that was shown is not logged as help that was asked for, completion is never mastery, and the teacher view separates observations from possible reasons. The Language Mission model (`lp/assets/mission-model.js`) is the reference implementation, with tests in `tools/lp/mission.test.mjs`.
 
+## Unified Language Activity Integration
+
+When integrating an AI Studio export or another generated learning prototype, extend the existing first-party activity routes and engines. Do not ship a second app, iframe, cloned progress store, or duplicate student/family/teacher portal.
+
+- Map each capability to its existing owner before changing code:
+  - `access-practice-lab/src/views/activity.js` and `src/store.js` own practice and resume.
+  - `src/resource-intelligence.js` owns discovery, differentiation, pathways and shareable playlists.
+  - `src/glossary.js` and the vocabulary studios own word support; `src/speech.js` and the recorder own media.
+  - Existing Family and Teacher hubs own those workflows.
+- Author content in its maintained source catalog or studio model, then regenerate
+  derived indexes. Preserve production routes, storage keys, SCORM and suspend
+  data contracts, and direct-link launch behavior. Do not add duplicate samples
+  without a specific content need.
+- Reuse local feedback, scaffolds, retries, revision and completion patterns.
+  Keep the learning objective and challenge intact while adding optional language
+  access. Author English/Spanish copy and audio alternatives; do not guess them at
+  runtime.
+- Keep progress local or use an existing approved integration. Do not add demo
+  learner codes, default names, fake progress, a new identity system, client-side
+  secrets, or external transmission of student responses. Optional AI must be
+  nonessential, privacy-reviewed and served through an existing protected API;
+  deterministic local support must remain available.
+- Reuse existing dependencies and design tokens. Do not add a framework, server
+  runtime, or paid API to package output designed for static Cloudflare Pages.
+- For cross-studio changes, update the coverage inventory and route/content
+  validators. Run `node --test tools/lp-unified-experience.test.mjs`, the relevant
+  domain validator and browser suite, and `npm run qa:fast` for release-ready
+  changes. Browser checks that cannot launch are unverified, never passes.
+
 ## Cloudflare, Vite, And Static HTML Rules
 
 - Keep Cloudflare Pages output directory as `dist` unless explicitly changing deployment architecture.
