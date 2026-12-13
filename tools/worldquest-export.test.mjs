@@ -94,6 +94,20 @@ test("the Future of Language hub links both exports and the museum card", () => 
   assert.match(hub, /Language Museum & TWR Studio/);
 });
 
+test("the two app URLs reach their own page before the lab catch-all", () => {
+  const lines = read("_redirects").split("\n");
+  const catchAll = lines.findIndex((l) => l.startsWith("/access-practice-lab/* "));
+  for (const app of ["worldquest", "language-museum"]) {
+    for (const suffix of ["", "/"]) {
+      const rule = `/access-practice-lab/future-language/${app}${suffix} `;
+      const at = lines.findIndex((l) => l.startsWith(rule));
+      assert.ok(at >= 0, `${rule} exists`);
+      assert.ok(at < catchAll, `${rule} comes before the catch-all`);
+      assert.match(lines[at], new RegExp(`/future-language/${app}/index\\.html 200$`));
+    }
+  }
+});
+
 test("a teacher can deep-link one mission", () => {
   const app = read("scripts/app-exports/worldquest/src/App.tsx");
   assert.match(app, /params\.get\('mission'\)/);
