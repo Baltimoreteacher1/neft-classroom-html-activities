@@ -347,10 +347,21 @@ function dataAnalysisMenu() {
     h("strong", {}, "MSTAR Predictions & Planning"),
     h("span", {}, "Which Maryland test applies, what language it asks for, and the plan to teach it. Separate page."),
   );
+  const research = h(
+    "button",
+    {
+      type: "button",
+      class: "pi-more-item is-research",
+      "data-analysis": "research",
+      on: { click: () => (location.href = "/access-teacher/predictive/research/") },
+    },
+    h("strong", {}, "Advanced Research & Model Intelligence"),
+    h("span", {}, "Synthetic research sandbox: model comparison, interventions, adaptive simulation. Never replaces the validated forecasts. Separate page."),
+  );
   return h(
     "details",
     { class: "pi-more-menu pi-data-menu" },
-    h("summary", { class: "btn small", "aria-label": "Data analysis: forecasts, statistical lab, charts, MSTAR planning" }, "Data analysis"),
+    h("summary", { class: "btn small", "aria-label": "Data analysis: forecasts, statistical lab, charts, MSTAR planning, advanced research" }, "Data analysis"),
     h(
       "div",
       { class: "pi-more-pop" },
@@ -358,6 +369,7 @@ function dataAnalysisMenu() {
       item("analysis", "Statistical lab", "Validation, calibration and model eligibility for this class."),
       item("charts", "Charts", "Domain profiles, growth and class patterns."),
       mstar,
+      research,
     ),
   );
 }
