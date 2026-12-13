@@ -1,3 +1,4 @@
+import { courtyardPage } from "./courtyard.mjs";
 // Every route of the front layer, rendered. Returns pages, the client search index and the route list.
 
 import fs from "node:fs";
@@ -246,6 +247,7 @@ export function renderAll(data, assets) {
   add(connectPage());
 
   // Practice
+  add(courtyardPage());
   add({
     path: "/practice/",
     title: "Practice",

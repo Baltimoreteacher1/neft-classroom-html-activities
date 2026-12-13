@@ -102,6 +102,7 @@ export function practiceHome(data) {
   const count = (pred) => data.practice.filter(pred).length;
   return html`<div class="wrap at-main">
 <section class="section note" aria-labelledby="early-practice"><div class="at-sec-head"><p class="atlas-eyebrow" data-i18n="early.start">Start here</p><h2 class="atlas-display-md" id="early-practice" data-i18n="early.practiceTitle">A picture-rich path for early grades</h2></div><p data-i18n="early.practiceText">Kindergarten and Grade 1 learners can begin with stories, letter sounds, word play, speaking, and picture-to-sentence writing. Grades 2–3 learners can try the six-step interactive Learn Hub.</p><div class="btn-row"><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.practiceCta">Explore K–3 practice</a><a class="btn" href="/access-practice-lab/learn?grades=2-3" data-i18n="early.learnCta">Open the Grades 2–3 Learn Hub</a></div></section>
+<section class="section note"><p class="atlas-eyebrow">School council · 12 minutes</p><h2 class="atlas-display-md">Our Place, Our Voice</h2><p>Can you find a cooler spot to read? Hear two neighbors, test a plan on the courtyard map and make your case.</p><a class="btn btn-primary" href="/practice/our-place/">Explore the courtyard</a></section>
 <section class="at-section" aria-labelledby="grades">
 ${sectionHead({ id: "grades", eyebrow: { t: "Step 1", k: "at.step1" }, title: { t: "Choose your grade", k: "at.practice.pickGrade" } })}
 <ol class="at-ribbon">${CLUSTERS.map((c, i) => {
