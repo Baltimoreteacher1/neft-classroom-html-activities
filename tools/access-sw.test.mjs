@@ -378,6 +378,25 @@ test("the manifest is installable: scope, start URL, and real icon files", async
     assert.ok(existsSync(new URL(icon.src.replace("/access-practice-lab/", ""), lab)), icon.src);
 });
 
+test("the Pages Function serves student skill illustrations as files, not the app shell", async () => {
+  const { onRequest } = await import("../functions/access-practice-lab/[[path]].js");
+  const asked = [];
+  const env = {
+    ASSETS: {
+      fetch: async (req) => {
+        asked.push(new URL(req.url ?? req).pathname);
+        return new Response("img", { headers: { "content-type": "image/avif" } });
+      },
+    },
+  };
+  const res = await onRequest({
+    request: new Request(`${ORIGIN}/access-practice-lab/pictures/atlas/practice-skills.avif`),
+    env,
+  });
+  assert.equal(res.headers.get("content-type"), "image/avif");
+  assert.deepEqual(asked, ["/access-practice-lab/pictures/atlas/practice-skills.avif"]);
+});
+
 test("the Pages Function serves .webp images as files, not the app shell", async () => {
   const { onRequest } = await import("../functions/access-practice-lab/[[path]].js");
   const asked = [];
