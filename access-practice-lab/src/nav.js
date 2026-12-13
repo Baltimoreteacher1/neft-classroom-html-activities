@@ -163,7 +163,7 @@ function menuGroups(band, T) {
           link("teacher", T("Teacher Hub", "Centro docente"), "/access-teacher/"),
           link("launch", T("Launch Studio", "Estudio de lanzamiento"), "launch-studio"),
           link("teacher", T("Activity Studio", "Estudio de actividades"), "activity-studio"),
-          link("language", T("Content-Teacher ESOL Bridge", "Puente ESOL para docentes"), "teacher-bridge"),
+          link("language", T("Content-Teacher ESOL Bridge", "Puente ESOL para docentes"), "content-bridge"),
         ],
       },
     ];

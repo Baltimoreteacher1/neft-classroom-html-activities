@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "45025a23152d";
+const BUILD_HASH = "17401e4bddf7";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=02372",
   "/access-practice-lab/acc.css?v=4dec9",
   "/access-practice-lab/studios.css?v=92b3c",
-  "/access-practice-lab/src/main.js?v=dfe4c",
+  "/access-practice-lab/src/main.js?v=26da3",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=bbeba",
   "/access-practice-lab/src/util.js?v=04077",
@@ -85,7 +85,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/multilingual.js?v=d0b46",
   "/access-practice-lab/src/shell.js?v=88974",
   "/access-practice-lab/src/comfort.js?v=9fe0d",
-  "/access-practice-lab/src/nav.js?v=f78d4",
+  "/access-practice-lab/src/nav.js?v=01525",
   "/access-practice-lab/src/acc/copy.js?v=04ebe",
   "/access-practice-lab/src/register.js?v=f6468",
   "/access-practice-lab/src/family-tour-host.js?v=5c22b",
@@ -1745,6 +1745,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/communication-board.js?v=67810",
   "/access-practice-lab/src/views/communication.js?v=f04a7",
   "/access-practice-lab/src/views/construction.js?v=d18d7",
+  "/access-practice-lab/src/views/content-bridge.js?v=bddde",
   "/access-practice-lab/src/views/content-studio.js?v=c966c",
   "/access-practice-lab/src/views/conversation.js?v=d3b3f",
   "/access-practice-lab/src/views/craft-ui.js?v=68c93",
@@ -1902,7 +1903,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/talk-table.js?v=a0382",
   "/access-practice-lab/src/views/task-packs.js?v=fad86",
   "/access-practice-lab/src/views/teach-back.js?v=c5253",
-  "/access-practice-lab/src/views/teacher-bridge.js?v=bddde",
   "/access-practice-lab/src/views/teacher-experience.js?v=d1dd0",
   "/access-practice-lab/src/views/test-adaptive.js?v=b244d",
   "/access-practice-lab/src/views/test-live-tools.js?v=de470",

@@ -225,7 +225,7 @@ const VIEW_LOADERS = {
   // Language Studio (2026-12): Museum, TWR Labs, Teacher Bridge. /museum and /twr stay the Future Language and BCPSS TWR pages.
   "language-museum": () => import("./views/language-museum.js"),
   "twr-labs": () => import("./views/twr-labs.js"),
-  "teacher-bridge": () => import("./views/teacher-bridge.js"),
+  "content-bridge": () => import("./views/content-bridge.js"), // not "teacher-*": that substring is behind the teacher password gate
 };
 const VIEW_ALIASES = {
   sor: "science-of-reading",
@@ -283,7 +283,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "access-prep") return { ...r, view: a, id: b || "", setId: c || "", tab: q.get("tab") || "" };
   // TWR: /twr, /twr/<strategy>, /twr/<strategy>/<set> (src/views/twr.js, src/twr/view.js).
   if (a === "twr") return { ...r, view: a, id: b || "", setId: c || "" };
-  if (["goals", "demand", "teach-back", "claim-check", "lens", "content-studio", "can-do", "language-museum", "twr-labs", "teacher-bridge"].includes(a)) return { ...r, view: a, id: b || "" };
+  if (["goals", "demand", "teach-back", "claim-check", "lens", "content-studio", "can-do", "language-museum", "twr-labs", "content-bridge"].includes(a)) return { ...r, view: a, id: b || "" };
   if (a === "worlds") {
     return { ...r, view: "worlds", id: b || "", worldId: b || "", missionId: c || "", tab: q.get("tab") || "" };
   }

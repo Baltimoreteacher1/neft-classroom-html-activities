@@ -116,7 +116,7 @@ second navigation bar, so it was ported into native lab views and the bundle was
   (Flashlight Tour, Harbor Clues, Syntax Conservatory, Sound Signal Studio, Academic Word
   Machine). The existing `/museum` lobby links to it and its breadcrumb leads back.
 - `/access-practice-lab/twr-labs`: four TWR writing labs. The BCPSS TWR sets stay at `/twr`.
-- `/access-practice-lab/teacher-bridge`: Content-Teacher ESOL Bridge (Teacher menu).
+- `/access-practice-lab/content-bridge`: Content-Teacher ESOL Bridge (Teacher menu). Public by decision (2026-12-13); the path avoids the word "teacher", which the teacher gate matches.
 - Family Corner and the Two-Minute Talk Table sit on the Family hub, in five languages
   (Arabic right to left).
 - Progress saves under `accessPracticeLab:v1:language-studio:*`, which the Passport and site
