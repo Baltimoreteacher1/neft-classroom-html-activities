@@ -197,11 +197,21 @@ await tab("forecasts");
 ok((await numbers()) === 0, "real mode with no data shows no forecast numbers");
 
 // 3. Keyboard tabs.
+// The growth row is Growth, Forecasts, Cohorts, Charts, Analysis, Deeper tools. This assertion named Charts
+// until 2026-12-13, when Cohorts had already been sitting between them: the app was right and the expectation
+// was a tab out of date. Charts is also the row's lazy view, so the second hop proves focus survives the
+// re-render a lazily loaded leaf triggers.
 await page.focus("#pi-tab-forecasts");
 await page.keyboard.press("ArrowRight");
 ok(
-  (await page.evaluate(() => document.activeElement?.id)) === "pi-tab-charts",
+  (await page.evaluate(() => document.activeElement?.id)) === "pi-tab-cohorts",
   "ArrowRight moves to the next section in the row",
+);
+await page.keyboard.press("ArrowRight");
+await page.waitForFunction(() => Boolean(document.getElementById("pi-tab-charts")));
+ok(
+  (await page.evaluate(() => document.activeElement?.id)) === "pi-tab-charts",
+  "ArrowRight reaches the lazily loaded Charts tab and keeps focus there",
 );
 await page.focus("#pi-dest-growth");
 await page.keyboard.press("ArrowDown");

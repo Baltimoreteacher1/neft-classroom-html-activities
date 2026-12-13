@@ -482,6 +482,12 @@ function leafStrip() {
 const KEY_HIDDEN = new Set(["data", "settings", "methods", "toolkit", "documents", "ask"]);
 
 function render() {
+  // A lazily loaded leaf (Charts, Cohorts) paints "Loading…" and then renders again when its module arrives.
+  // That second render rebuilds the tab strip, so a tab button focused between the two renders ends up
+  // detached and focus falls back to <body>: ArrowRight moved the tab but not the focus ring. Remember a
+  // focused tab and put it back after the rebuild.
+  const activeId = document.activeElement?.id || "";
+  const keepTab = /^pi-(tab|dest)-[\w-]+$/.test(activeId) ? activeId : null;
   document.body.dataset.view = ws.view;
   document.body.dataset.mode = ws.mode;
   const tab = TABS.find((t) => t.id === ws.tab) || TABS[0];
@@ -539,6 +545,7 @@ function render() {
       ),
     ),
   );
+  if (keepTab) document.getElementById(keepTab)?.focus({ preventScroll: true });
   // Presentation hook: the Rive graphics (rive/studio.js) read the rendered workspace; nothing reads back here.
   globalThis.lpState = { ws, tab: ws.tab, root };
   document.dispatchEvent(new CustomEvent("lp:state", { detail: globalThis.lpState }));
