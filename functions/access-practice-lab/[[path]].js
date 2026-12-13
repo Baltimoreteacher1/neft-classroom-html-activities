@@ -55,6 +55,10 @@ async function withImmutableCaching(url, response) {
   });
 }
 
+/** The two AI Studio export apps are real static pages with their own index.html, not lab routes. */
+const STATIC_APP =
+  /^\/access-practice-lab\/future-language\/(?:worldquest|language-museum)(?:\/|$)/;
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -85,7 +89,9 @@ export async function onRequest(context) {
     // Flag-gated prototypes are standalone static pages (prototypes/<name>/index.html), not app routes.
     url.pathname.startsWith("/access-practice-lab/prototypes/") ||
     // Living Evidence Worlds pilot is a standalone static page (living-evidence/index.html), not an app route.
-    url.pathname.startsWith("/access-practice-lab/living-evidence/")
+    url.pathname.startsWith("/access-practice-lab/living-evidence/") ||
+    // The two AI Studio export apps are standalone static pages with their own index.html.
+    STATIC_APP.test(url.pathname)
   ) {
     const asset = await env.ASSETS.fetch(request);
     return withImmutableCaching(url, asset);
