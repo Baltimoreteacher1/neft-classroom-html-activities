@@ -1,4 +1,4 @@
-// Classroom Teacher Vocabulary Program (/vocabulary-teachers).
+// Classroom Teacher Vocabulary Program (/vocabulary-classroom).
 //
 // K–8 academic vocabulary by grade band, subject and purpose; the five-day
 // routine; a custom set builder that saves on this device; printable word

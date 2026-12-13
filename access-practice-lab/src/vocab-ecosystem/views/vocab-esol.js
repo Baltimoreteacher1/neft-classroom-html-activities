@@ -72,7 +72,7 @@ function shell(ctx) {
         )}</p>
         <div class="vx-hero-actions">
           <a class="vx-btn" href="${BASE}/reading-studio">📚 ${T("Reading Studio", "Estudio de lectura")}</a>
-          <a class="vx-btn secondary" href="${BASE}/vocabulary-teachers">🍎 ${T("Classroom program", "Programa de aula")}</a>
+          <a class="vx-btn secondary" href="${BASE}/vocabulary-classroom">🍎 ${T("Classroom program", "Programa de aula")}</a>
           <a class="vx-btn quiet" href="${BASE}/wordbook">📖 ${T("Wordbook", "Diccionario")}</a>
         </div>
       </div>

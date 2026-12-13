@@ -132,7 +132,7 @@ const VIEW_LOADERS = {
   vocabulary: () => import("./views/vocabulary.js"),
   wordbook: () => import("./vocab-ecosystem/views/wordbook.js"),
   "reading-studio": () => import("./vocab-ecosystem/views/reading-studio.js"),
-  "vocabulary-teachers": () => import("./vocab-ecosystem/views/vocab-teachers.js"),
+  "vocabulary-classroom": () => import("./vocab-ecosystem/views/vocab-teachers.js"),
   "vocabulary-esol": () => import("./vocab-ecosystem/views/vocab-esol.js"),
   lingua: () => import("./views/lingua.js"),
   flashcards: () => import("./views/flashcards.js"),
@@ -313,7 +313,10 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "vocab-curriculum")
     return { ...r, view: "vocab-curriculum", id: b || "", lessonId: c || "" };
   // Vocabulary ecosystem: My Living Dictionary, Reading Studio and the two teacher programs.
-  if (["wordbook", "reading-studio", "vocabulary-teachers", "vocabulary-esol"].includes(a))
+  // The classroom program lives at /vocabulary-classroom: any path containing "teacher" is behind the
+  // teacher password (functions/_lib/teacher-surface.js). /vocabulary-teachers, its first URL, still opens it.
+  if (a === "vocabulary-teachers") return { ...r, view: "vocabulary-classroom", id: b || "" };
+  if (["wordbook", "reading-studio", "vocabulary-classroom", "vocabulary-esol"].includes(a))
     return { ...r, view: a, id: b || "" };
   // Vocabulary Academy: /vocabulary-academy[/…]; src/vocab-academy/router.js does the sub-routing from `path`.
   if (a === "vocabulary-academy")

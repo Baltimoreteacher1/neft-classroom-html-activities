@@ -59,7 +59,7 @@ function shell(ctx) {
         )}</p>
         <div class="vx-hero-actions">
           <a class="vx-btn" href="${BASE}/wordbook">📖 ${T("My Living Dictionary", "Mi diccionario vivo")}</a>
-          <a class="vx-btn secondary" href="${BASE}/vocabulary-teachers">🍎 ${T("Teacher program", "Programa para maestros")}</a>
+          <a class="vx-btn secondary" href="${BASE}/vocabulary-classroom">🍎 ${T("Teacher program", "Programa para maestros")}</a>
         </div>
       </div>
       <img src="${BASE}/pictures/vocab-ecosystem/vocab_harbor_museum.jpg" alt="${T("A harbor museum with boats, a compass and a shell fossil", "Un museo del puerto con botes, una brújula y un fósil de concha")}" width="900" height="675" loading="lazy" />

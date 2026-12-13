@@ -11,7 +11,7 @@ a second site: the same small engine serves every surface below.
 | --- | --- | --- |
 | `/access-practice-lab/wordbook` | Students | My Living Dictionary: save, edit, add a word, practice, spaced review, print, export/import |
 | `/access-practice-lab/reading-studio` | Students | Five reading passages with tap-a-word help, saved answers, sentence frames |
-| `/access-practice-lab/vocabulary-teachers` | Classroom teachers | K–8 scope, five-day routine, set builder, printable cards, projection mode |
+| `/access-practice-lab/vocabulary-classroom` | Classroom teachers | K–8 scope, five-day routine, set builder, printable cards, projection mode |
 | `/access-practice-lab/vocabulary-esol` | ESOL teachers | WIDA differentiation, key language uses, morphology and cognates, 15-minute groups, evidence-based next steps |
 | `/access-practice-lab/vocabulary` | Students | Existing Word Builder; now links to the ecosystem |
 | `/vocab-hub/` | Students | Existing math vocabulary hub; now links to the wordbook |
