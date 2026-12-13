@@ -98,6 +98,12 @@ export async function render(ctx) {
           </div>
           <div class="vm-word-art" aria-hidden="true"><span class="vm-tile">${I.S("prefix", "prefijo")}</span><span class="vm-word-plus">+</span><span class="vm-tile tile-b">${I.S("root", "raíz")}</span><span class="vm-word-plus">+</span><span class="vm-tile tile-c">${I.S("suffix", "sufijo")}</span><span class="vm-art-caption">${I.S("parts → meaning → use", "partes → significado → uso")}</span></div>
         </header>
+        <nav class="panel" aria-label="${I.S("Vocabulary ecosystem", "Ecosistema de vocabulario")}" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+          <a class="btn small" href="${BASE}/wordbook">${I.T("My Living Dictionary", "Mi diccionario vivo")}</a>
+          <a class="btn small" href="${BASE}/reading-studio">${I.T("Reading Studio", "Estudio de lectura")}</a>
+          <a class="btn small" href="${BASE}/vocabulary-teachers">${I.T("Classroom teacher program", "Programa para maestros")}</a>
+          <a class="btn small" href="${BASE}/vocabulary-esol">${I.T("ESOL teacher program", "Programa ESOL")}</a>
+        </nav>
         ${roundBlock(round)}
         ${goalBlock(weekly)}
 

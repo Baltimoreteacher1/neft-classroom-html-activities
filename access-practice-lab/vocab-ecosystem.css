@@ -1,0 +1,330 @@
+/* The Language Page — Vocabulary Ecosystem.
+   One stylesheet for the word popup, the Wordbook drawer, My Living Dictionary,
+   the Reading Studio and the two teacher programs. It reads the lab's --acc-*
+   tokens, so a saved contrast or text-size choice reaches every surface here.
+   Loaded per route with ensureStylesheet(), never in the lab shell. */
+
+.vx-page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 78rem;
+  margin-inline: auto;
+}
+.vx-page :where(h1, h2, h3) {
+  font-family: var(--acc-font-display, inherit);
+  letter-spacing: -0.02em;
+  color: var(--acc-slate, #0f172a);
+}
+.vx-page h1 { margin: 0 0 0.35rem; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.2rem); }
+.vx-page h2 { margin: 0 0 0.6rem; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); }
+.vx-page h3 { margin: 0 0 0.35rem; font-size: 1.15rem; }
+.vx-page p { max-width: 72ch; }
+.vx-lede { margin: 0 0 1.2rem; color: var(--acc-text-muted, #475569); font-size: 1.1rem; }
+.vx-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.65rem;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: #e8f3f1;
+  color: #0b4f47;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.vx-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: clamp(1.2rem, 3vw, 2.4rem);
+  border: 1px solid #d7e3e0;
+  border-radius: 1.4rem;
+  background: linear-gradient(135deg, #f4fbf9 0%, #eef5ff 100%);
+}
+.vx-hero img {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.vx-hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.vx-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.vx-card {
+  border: 1px solid #dbe4ea;
+  border-radius: 1rem;
+  background: #fff;
+  padding: 1.1rem 1.2rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+.vx-card h3 { margin-bottom: 0.25rem; }
+.vx-card p { margin: 0.25rem 0; color: var(--acc-text-muted, #475569); }
+.vx-card a { color: #0b5c54; font-weight: 650; }
+
+/* buttons */
+.vx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #0e5f57;
+  border-radius: 0.7rem;
+  background: #0f766e;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vx-btn:hover { background: #115e59; }
+.vx-btn:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
+.vx-btn.secondary { background: #fff; color: #0b4f47; border-color: #0e5f57; }
+.vx-btn.secondary:hover { background: #e8f3f1; }
+.vx-btn.quiet { background: transparent; color: #0b4f47; border-color: transparent; }
+.vx-btn.quiet:hover { background: #e8f3f1; }
+.vx-btn.danger { background: #fff; color: #a61b1b; border-color: #a61b1b; }
+.vx-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* chips and inputs */
+.vx-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.vx-chip {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.4rem 0.85rem;
+  min-height: 2.5rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: #0f172a;
+  cursor: pointer;
+}
+.vx-chip[aria-pressed="true"], .vx-chip.is-on { background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 700; }
+.vx-chip:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
+.vx-field { display: grid; gap: 0.3rem; margin: 0 0 0.9rem; }
+.vx-field > span, .vx-field > label { font-weight: 650; font-size: 0.95rem; }
+.vx-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #64748b;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: #0f172a;
+  background: #fff;
+}
+.vx-field textarea { min-height: 5rem; resize: vertical; }
+.vx-row { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: end; }
+.vx-row > .vx-field { flex: 1 1 10rem; margin-bottom: 0; }
+.vx-note { color: #475569; font-size: 0.9rem; }
+.vx-empty { padding: 1.4rem; border: 1px dashed #94a3b8; border-radius: 1rem; background: #f8fafc; }
+
+/* sections */
+.vx-section { display: grid; gap: 0.8rem; }
+.vx-section-head { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: baseline; justify-content: space-between; }
+.vx-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; border-bottom: 1px solid #dbe4ea; padding-bottom: 0.5rem; }
+.vx-tab {
+  border: 0;
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: transparent;
+  padding: 0.65rem 0.95rem;
+  min-height: 2.75rem;
+  font: inherit;
+  font-weight: 650;
+  color: #334155;
+  cursor: pointer;
+}
+.vx-tab[aria-selected="true"] { background: #0f766e; color: #fff; }
+.vx-tab:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
+
+/* word grid */
+.vx-words { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
+.vx-word {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem;
+  border: 1px solid #dbe4ea;
+  border-radius: 0.9rem;
+  background: #fff;
+  text-align: left;
+}
+.vx-word .vx-word-top { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+.vx-word strong { font-size: 1.15rem; }
+.vx-word small { color: #475569; }
+.vx-word .vx-tier { font-size: 0.78rem; font-weight: 700; color: #0b4f47; background: #e8f3f1; border-radius: 999px; padding: 0.1rem 0.55rem; }
+.vx-word .vx-def { color: #334155; font-size: 0.98rem; margin: 0; }
+.vx-word a, .vx-word button.link { color: #0b5c54; font-weight: 650; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+
+/* entry list (wordbook) */
+.vx-list { display: grid; gap: 0.7rem; }
+.vx-entry { border: 1px solid #dbe4ea; border-radius: 0.9rem; background: #fff; padding: 0.9rem 1rem; }
+.vx-entry summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: baseline; }
+.vx-entry summary::marker { color: #0f766e; }
+.vx-entry .vx-entry-word { font-size: 1.1rem; font-weight: 750; }
+.vx-entry .vx-badge { font-size: 0.78rem; border-radius: 999px; padding: 0.1rem 0.55rem; background: #eef2f7; color: #334155; font-weight: 700; }
+.vx-entry .vx-badge.new { background: #e0f2fe; color: #075985; }
+.vx-entry .vx-badge.practicing { background: #fef3c7; color: #92400e; }
+.vx-entry .vx-badge.mastered { background: #dcfce7; color: #166534; }
+.vx-entry-body { display: grid; gap: 0.7rem; margin-top: 0.8rem; }
+
+/* practice */
+.vx-practice { border: 1px solid #dbe4ea; border-radius: 1rem; background: #fff; padding: 1.1rem; display: grid; gap: 0.9rem; }
+.vx-practice .vx-question { font-size: 1.2rem; font-weight: 650; }
+.vx-options { display: grid; gap: 0.55rem; }
+.vx-option {
+  text-align: left;
+  border: 1px solid #94a3b8;
+  border-radius: 0.7rem;
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  min-height: 2.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+.vx-option:hover { background: #f1f5f9; }
+.vx-option[aria-pressed="true"] { border-color: #0f766e; background: #e8f3f1; }
+.vx-option.is-correct { border-color: #15803d; background: #dcfce7; }
+.vx-option.is-wrong { border-color: #b91c1c; background: #fee2e2; }
+.vx-feedback { font-weight: 650; }
+.vx-feedback.ok { color: #166534; }
+.vx-feedback.no { color: #a61b1b; }
+.vx-progress { height: 0.5rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.vx-progress > span { display: block; height: 100%; background: #0f766e; }
+
+/* popup */
+.vx-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(15 23 42 / 0.45);
+}
+.vx-card {
+  position: relative;
+  width: min(26rem, 100%);
+  max-height: min(88vh, 44rem);
+  overflow: auto;
+  border-radius: 1.1rem;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 24px 60px rgb(15 23 42 / 0.35);
+}
+.vx-card-media { position: relative; background: #e8f3f1; }
+.vx-card-media img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.vx-card-art { display: grid; place-items: center; aspect-ratio: 16 / 6; background: linear-gradient(120deg, #d9efe9, #e6effb); }
+.vx-card-art span { font-size: 3.4rem; font-weight: 800; color: #0f766e; letter-spacing: -0.05em; }
+.vx-card-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.7rem;
+  background: rgb(255 255 255 / 0.95);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.vx-card-body { display: grid; gap: 0.7rem; padding: 1rem 1.1rem 1.2rem; }
+.vx-card-head { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: space-between; align-items: start; }
+.vx-card-head h2 { margin: 0; font-size: 1.75rem; }
+.vx-meta { color: #475569; font-size: 0.85rem; }
+.vx-audio { display: flex; gap: 0.4rem; }
+.vx-def-main { font-size: 1.05rem; font-weight: 650; margin: 0; }
+.vx-quote { margin: 0; color: #334155; font-style: italic; }
+.vx-bridge { display: flex; gap: 0.45rem; border-top: 1px solid #eef2f7; padding-top: 0.7rem; font-size: 0.95rem; color: #334155; }
+.vx-morph { font-size: 0.86rem; color: #475569; }
+.vx-frame { border-left: 3px solid #0f766e; padding-left: 0.7rem; font-size: 0.95rem; }
+.vx-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid #eef2f7; padding-top: 0.8rem; }
+.vx-card-actions .vx-btn { flex: 1 1 11rem; }
+
+/* drawer */
+.vx-drawer-scrim { position: fixed; inset: 0; z-index: 1100; background: rgb(15 23 42 / 0.35); }
+.vx-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1101;
+  width: min(24rem, 100%);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: #fff;
+  box-shadow: -12px 0 40px rgb(15 23 42 / 0.25);
+}
+.vx-drawer header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 1rem 1.1rem; border-bottom: 1px solid #e2e8f0; }
+.vx-drawer header h2 { margin: 0; font-size: 1.25rem; }
+.vx-drawer-body { overflow: auto; padding: 0.8rem 1.1rem; display: grid; gap: 0.55rem; }
+.vx-drawer-body .vx-entry { padding: 0.7rem 0.8rem; }
+.vx-drawer footer { padding: 0.9rem 1.1rem; border-top: 1px solid #e2e8f0; display: grid; gap: 0.5rem; }
+
+/* gloss integration (existing lab word help) */
+.gloss-save { margin-top: 0.6rem; }
+
+/* teacher program */
+.vx-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.vx-table th, .vx-table td { border: 1px solid #dbe4ea; padding: 0.55rem 0.65rem; text-align: left; vertical-align: top; }
+.vx-table th { background: #f1f5f9; }
+.vx-routine { display: grid; gap: 0.7rem; }
+.vx-routine article { border: 1px solid #dbe4ea; border-radius: 0.8rem; background: #fff; padding: 0.9rem 1rem; }
+.vx-routine h3 { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; }
+.vx-routine ol { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.vx-routine li { margin-bottom: 0.25rem; }
+.vx-routine .vx-check { margin: 0.6rem 0 0; font-weight: 650; color: #0b4f47; }
+.vx-projection {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: #0b2b26;
+  color: #fff;
+  padding: 1.2rem;
+}
+.vx-projection .vx-proj-top { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.vx-projection .vx-proj-body { display: grid; place-items: center; text-align: center; gap: 0.5rem; }
+.vx-projection .vx-proj-word { font-size: clamp(3rem, 10vw, 8rem); font-weight: 800; letter-spacing: -0.04em; }
+.vx-projection .vx-proj-def { font-size: clamp(1.2rem, 2.6vw, 2rem); max-width: 22ch; }
+.vx-projection .vx-proj-foot { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+.vx-projection .vx-btn { background: #fff; color: #0b2b26; border-color: #fff; }
+.vx-projection .vx-btn.secondary { background: transparent; color: #fff; border-color: #fff; }
+
+/* print */
+@media print {
+  .vx-page { max-width: none; }
+  .vx-btn, .vx-tabs, .vx-chips, .vx-audio, .vx-card-actions, .vx-scrim, .vx-drawer, .vx-drawer-scrim { display: none !important; }
+  .vx-card, .vx-entry, .vx-practice { break-inside: avoid; box-shadow: none; }
+  .vx-words { grid-template-columns: repeat(2, 1fr); }
+  .vx-entry-body { display: block; }
+  .vx-print-only { display: block; }
+}
+
+/* motion */
+@media (prefers-reduced-motion: reduce) {
+  .vx-scrim, .vx-card, .vx-drawer { animation: none !important; transition: none !important; }
+}
+
+/* narrow screens */
+@media (max-width: 640px) {
+  .vx-hero { grid-template-columns: 1fr; }
+  .vx-hero img { order: -1; aspect-ratio: 16 / 9; }
+  .vx-scrim { align-items: end; padding: 0; }
+  .vx-card { width: 100%; max-height: 90vh; border-radius: 1.1rem 1.1rem 0 0; }
+}
+
+/* forced colors */
+@media (forced-colors: active) {
+  .vx-btn, .vx-chip, .vx-option, .vx-tab { border: 1px solid ButtonText; }
+  .vx-card { border: 1px solid CanvasText; }
+}
+
+/* the print sheet replaces the on-screen word list */
+@media print {
+  body[data-lab-view="wordbook"] #vxMain { display: none !important; }
+  #vxPrint[hidden] { display: none !important; }
+}

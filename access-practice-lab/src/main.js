@@ -130,6 +130,10 @@ const VIEW_LOADERS = {
   "captions-teacher": () => import("./views/captions.js"),
   "captions-family": () => import("./views/captions.js"),
   vocabulary: () => import("./views/vocabulary.js"),
+  wordbook: () => import("./vocab-ecosystem/views/wordbook.js"),
+  "reading-studio": () => import("./vocab-ecosystem/views/reading-studio.js"),
+  "vocabulary-teachers": () => import("./vocab-ecosystem/views/vocab-teachers.js"),
+  "vocabulary-esol": () => import("./vocab-ecosystem/views/vocab-esol.js"),
   lingua: () => import("./views/lingua.js"),
   flashcards: () => import("./views/flashcards.js"),
   reading: () => import("./views/reading-room.js"),
@@ -308,6 +312,9 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     return { ...r, view: "subject-reading", id: b || "" };
   if (a === "vocab-curriculum")
     return { ...r, view: "vocab-curriculum", id: b || "", lessonId: c || "" };
+  // Vocabulary ecosystem: My Living Dictionary, Reading Studio and the two teacher programs.
+  if (["wordbook", "reading-studio", "vocabulary-teachers", "vocabulary-esol"].includes(a))
+    return { ...r, view: a, id: b || "" };
   // Vocabulary Academy: /vocabulary-academy[/…]; src/vocab-academy/router.js does the sub-routing from `path`.
   if (a === "vocabulary-academy")
     return { ...r, view: "vocab-academy", path: parts.slice(1), q: Object.fromEntries(q) };

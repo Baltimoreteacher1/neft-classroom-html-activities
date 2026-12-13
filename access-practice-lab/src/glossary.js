@@ -7,7 +7,7 @@
 //  * Glossed words are plain spans, never nested buttons (sentences are already role=button). Keyboard and
 //    screen-reader users get the same help from the "Word help" list, which holds a real button per word.
 //  * First occurrence of each word only, at most MAX per text, so a passage never turns into a wall of underlines.
-import { html, icon, toHtml } from "./util.js";
+import { announce, html, icon, toHtml } from "./util.js";
 
 export const MAX_GLOSSED = 12;
 const MIN_LENGTH = 4;
@@ -147,6 +147,7 @@ export function openGloss(term, glossary, from) {
             </p>`
           : ""
       }
+      <p class="gloss-save"><button type="button" class="btn small" data-gloss-save="${entry.term}">＋ My Living Dictionary</button></p>
       <button type="button" class="btn small" data-gloss-close>Close · Cerrar</button>`,
   );
   document.body.append(card);
@@ -162,6 +163,28 @@ export function mountGloss() {
   mounted = true;
   document.addEventListener("click", (e) => {
     if (!card) return;
+    const save = e.target.closest?.("[data-gloss-save]");
+    if (save) {
+      // Lazy: the vocabulary store must stay off the lab shell's critical path.
+      const term = save.dataset.glossSave;
+      const es = card.querySelector("p[lang='es'] strong")?.textContent || "";
+      const def = card.querySelector("h2")?.nextElementSibling?.textContent || "";
+      save.disabled = true;
+      save.textContent = "Saving…";
+      Promise.all([import("./vocab-ecosystem/registry.js"), import("./vocab-ecosystem/store.js")])
+        .then(([registry, store]) => {
+          const item = registry.lookupVocab(term);
+          if (item) store.saveWord(item, { source: "Word help" });
+          else store.saveManual({ word: term, simpleDefinition: def, homeTranslation: es, source: "Word help" });
+          save.textContent = "✓ Saved to My Living Dictionary";
+          announce(`${term} saved to My Living Dictionary.`);
+        })
+        .catch(() => {
+          save.disabled = false;
+          save.textContent = "＋ My Living Dictionary";
+        });
+      return;
+    }
     if (e.target.closest?.("[data-gloss-close]")) closeGloss();
     else if (!card.contains(e.target) && !e.target.closest?.("[data-gloss]"))
       closeGloss({ restoreFocus: false });

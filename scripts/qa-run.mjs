@@ -300,6 +300,13 @@ const COVERAGE = [
     /^(?:scripts\/app-exports\/|access-practice-lab\/future-language\/(?:worldquest|language-museum)\/|functions\/api\/worldquest\/|tools\/worldquest-export\.test\.mjs$|docs\/integrations\/worldquest-and-language-museum\.md$)/,
     ["test:worldquest", "validate:static", "validate:js-syntax", "check"],
   ],
+  // The vocabulary hub links to the ecosystem pages; static pinning catches a dead href.
+  [/^vocab-hub\/index\.html$/, ["validate:static", "validate:vocab-ecosystem", "check"]],
+  // VOCABULARY ECOSYSTEM (My Living Dictionary, Reading Studio, teacher programs).
+  [
+    /^(access-practice-lab\/(?:src\/vocab-ecosystem\/|vocab-ecosystem\.css$|content\/vocab-ecosystem\/|pictures\/vocab-ecosystem\/)|tools\/(?:validate-vocab-ecosystem|vocab-ecosystem\.test)\.mjs$|docs\/vocabulary-ecosystem\/)/,
+    ["validate:vocab-ecosystem", "test", "validate:js-syntax", "check"],
+  ],
   [
     /^(?:access-practice-lab\/(?:src\/sequence\/|src\/views\/learning-path\.js$|learning-sequence\.css$)|access-teacher\/predictive\/(?:sequence-recommendation|view-learning-path)\.js$|tools\/access-sequence(?:-recommendation\.test|\.test|-e2e|-teacher-e2e)\.mjs$)/,
     ["validate:learning-sequence", "check", "validate:js-syntax", "validate:no-purple"],
