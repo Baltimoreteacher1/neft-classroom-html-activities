@@ -22,7 +22,7 @@ ALLOW_DEPLOY=1 npm run ship -- HEAD             # current commit
 | Cherry-pick the named SHAs                 | `main` takes reviewed commits only                                      | Shipping half-finished concurrent work                  |
 | GH007 author rewrite                       | Non-noreply author emails get `--reset-author`                          | GitHub rejecting the push (GH007)                       |
 | Orphan-port cleanup (41847)                | Kills stale smoke servers first                                         | `validate:lesson-boot` 0/16 "-1 content" false failures |
-| Push `HEAD:main`                           | Pre-push hook runs change-scoped QA; unmapped paths run the full gate   | Broken builds going live                                |
+| Push `HEAD:main`                           | No local gate (`.githooks/pre-push` is a pass-through); CI runs the Pre-Deploy Gate | Broken builds going live (caught in CI, not before the push) |
 | Live-stamp verification                    | Polls `/access-practice-lab/config.json` until it serves the pushed SHA | Silent CF build failures; frozen production             |
 
 Useful variants:
@@ -45,8 +45,14 @@ ALLOW_DEPLOY=1 npm run ship:rebuild   # empty commit: unfreeze a stuck CF build
 - **Never hand-push the working branch to `main`.** The repo auto-commits
   during sessions; `main` is assembled only from cherry-picked SHAs, which
   `ship` does for you.
-- The pre-push hook runs `npm run qa:fast -- --push`, using the shipped commit
-  diff against `origin/main`. Use `QA_FULL=1` when a full sweep is needed.
+- **There is no local push gate.** `.githooks/pre-push` has been a pass-through
+  since 2026-11-05; the Pre-Deploy Gate runs in CI. Run `npm run qa:fast` (or
+  `QA_FULL=1 npm run qa:loop`) yourself before shipping.
+- `ship` assembles the deploy commit with `git merge-tree` in the object store
+  (no worktree checkout; ~2 s instead of a ~35k-file checkout). A conflict, merge
+  commit or empty result falls back to a full detached worktree. The single-flight
+  lock is held only until the push lands, so the next ship can start while this
+  one polls the stamp.
 - **Anything imported by a build step must be in `dependencies`** (not
   `devDependencies`) — CF's production install omits dev deps, and a crashed
   build silently leaves production serving the last successful one.
