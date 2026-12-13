@@ -242,7 +242,9 @@ if ! mkdir "$LOCK_DIR" 2>/dev/null; then
   mkdir "$LOCK_DIR" || fail "could not take ship lock at $LOCK_DIR"
 fi
 printf '%s' "$$" >"$LOCK_DIR/pid"
-release_lock() { rm -rf "$LOCK_DIR"; }
+# Only the owner may remove the lock: it is released right after the push (before the long
+# poll), so by exit another ship may hold it and a blind rm would delete THEIR lock.
+release_lock() { [ "$(cat "$LOCK_DIR/pid" 2>/dev/null)" = "$$" ] && rm -rf "$LOCK_DIR"; return 0; }
 trap release_lock EXIT
 
 git worktree prune 2>/dev/null || true
@@ -266,120 +268,169 @@ if [ -n "$ORPHANS" ]; then
   kill $ORPHANS 2>/dev/null || true
 fi
 
-# --- Clean detached worktree at origin/main -----------------------------------------
-# MUST live outside the repo and contain no dot-dir path segment: vite's
-# copyStandaloneHtml filter skips any absolute path containing /.claude/ etc.,
-# so a worktree under .claude/worktrees/ builds a dist with ALL standalone
-# content silently filtered out (every copied dir empty; QA false-fails).
-WT="$(mktemp -d "${TMPDIR:-/tmp}/eduwonderlab-ship-XXXXXX")" || fail "mktemp failed"
-git worktree add --detach --force "$WT" origin/main --quiet || fail "could not create worktree at origin/main"
+# --- Fast path: assemble the deploy commit(s) with plumbing, no checkout ------------------
+# Shipping only cherry-picks onto origin/main and pushes (the local QA gate was retired
+# 2026-11-05, and nothing here builds), so materialising ~35k files (measured 127 s) plus a
+# node_modules symlink farm is pure overhead. `git merge-tree --write-tree` does the same
+# three-way merge as cherry-pick entirely in the object store. Anything it cannot do
+# cleanly (conflict, merge/root commit, empty result, the generated-manifest conflict) returns
+# non-zero and the original worktree path below runs unchanged.
+WT=""
 KEEP_WT=0
-cleanup() {
-  release_lock
-  if [ "$KEEP_WT" = "1" ]; then
-    say "Worktree kept for inspection: $WT"
-    say "Remove with: git worktree remove --force '$WT'"
+NEW_SHA=""
+fast_assemble() {
+  local cur="$MAIN_SHA" r tree n_words ae new
+  if [ "$MODE" = "rebuild" ]; then
+    NEW_SHA="$(git commit-tree "${cur}^{tree}" -p "$cur" -m "chore(deploy): empty rebuild commit to refresh Cloudflare Pages")" || return 1
     return 0
   fi
-  # Concurrent automation in this repo can transiently hold files in the
-  # worktree; retry the removal briefly, then surface any survivor loudly.
-  local tries=0
-  while [ -d "$WT" ] && [ "$tries" -lt 3 ]; do
-    git worktree remove --force "$WT" 2>/dev/null && break
-    tries=$((tries + 1))
-    sleep 1
-  done
-  git worktree prune 2>/dev/null || true
-  if [ -d "$WT" ]; then
-    say "⚠ Could not remove worktree $WT — remove it manually:" >&2
-    say "    git worktree remove --force '$WT'" >&2
-  fi
-}
-trap cleanup EXIT
-
-# Any QA run in this worktree builds from the worktree root; share node_modules.
-# Link entry by entry rather than the whole directory: @eduwonderlab/engine is a
-# workspace symlink to ../../engine, and a whole-directory link resolves it to
-# the CHECKOUT's engine/ — whatever branch that is — so a stale checkout fakes
-# a red gate at every commit. Pointing it at the worktree's own engine/ makes
-# the gate test the code being shipped.
-preflight_fail=""
-if [ ! -d "$ROOT/node_modules" ]; then
-  preflight_fail="$ROOT/node_modules is missing — run npm ci in the checkout first"
-elif [ ! -e "$ROOT/node_modules/@eduwonderlab/engine" ]; then
-  preflight_fail="node_modules/@eduwonderlab/engine is missing (stale branch or no workspace install) — run npm ci in the checkout first"
-elif [ ! -d "$WT/engine" ]; then
-  preflight_fail="origin/main has no engine/ workspace — wrong remote?"
-fi
-[ -z "$preflight_fail" ] || fail "preflight: $preflight_fail"
-mkdir "$WT/node_modules"
-for entry in "$ROOT"/node_modules/* "$ROOT"/node_modules/.bin; do
-  [ -e "$entry" ] || continue
-  name="$(basename "$entry")"
-  [ "$name" = "@eduwonderlab" ] && continue
-  ln -s "$entry" "$WT/node_modules/$name"
-done
-mkdir "$WT/node_modules/@eduwonderlab"
-for entry in "$ROOT"/node_modules/@eduwonderlab/*; do
-  name="$(basename "$entry")"
-  if [ "$name" = "engine" ]; then
-    ln -s "$WT/engine" "$WT/node_modules/@eduwonderlab/engine"
-  else
-    ln -s "$entry" "$WT/node_modules/@eduwonderlab/$name"
-  fi
-done
-# …and reports/, for the same reason. It is gitignored generated output, so a
-# fresh worktree never has it, and tools/a11y-ratchet.test.mjs asserts on
-# reports/a11y-audit.md — which failed the QA gate on every ship regardless of
-# what was being deployed.
-[ -d "$ROOT/reports" ] && ln -s "$ROOT/reports" "$WT/reports"
-
-# --- Assemble the deploy commit(s) ----------------------------------------------------
-if [ "$MODE" = "rebuild" ]; then
-  git -C "$WT" commit --allow-empty -m "chore(deploy): empty rebuild commit to refresh Cloudflare Pages" --quiet ||
-    {
-      KEEP_WT=1
-      fail "empty rebuild commit failed"
-    }
-else
   for r in "${RESOLVED[@]}"; do
-    if ! git -C "$WT" cherry-pick "$r" >/dev/null 2>&1; then
-      # The download manifest records per-file byte sizes, so every concurrent
-      # ship that touches a shipped file conflicts on it. It is GENERATED: take
-      # origin/main's copy and regenerate rather than bouncing the ship.
-      CONFLICTED="$(git -C "$WT" diff --name-only --diff-filter=U)"
-      if [ "$CONFLICTED" = "$GENERATED_MANIFEST" ] &&
-        git -C "$WT" checkout --ours -- "$GENERATED_MANIFEST" &&
-        (cd "$WT" && node scripts/generate-download-manifest.mjs >/dev/null) &&
-        git -C "$WT" add "$GENERATED_MANIFEST" &&
-        git -C "$WT" -c core.editor=true cherry-pick --continue >/dev/null 2>&1; then
-        say "• Regenerated $GENERATED_MANIFEST while applying ${r:0:9}"
-      else
-        git -C "$WT" cherry-pick --abort 2>/dev/null || true
-        KEEP_WT=0
-        fail "cherry-pick of ${r:0:9} conflicts with origin/main${CONFLICTED:+ ($(echo "$CONFLICTED" | tr '\n' ' '))}. Rebase your branch on origin/main, re-commit, then ship the new SHA."
-      fi
-    fi
-    # GH007 guard: GitHub rejects pushes exposing a private author email.
-    AUTHOR_EMAIL="$(git -C "$WT" log -1 --format='%ae')"
-    case "$AUTHOR_EMAIL" in
-    *users.noreply.github.com) : ;;
+    n_words="$(git rev-list --parents -n1 "$r" | wc -w | tr -d ' ')"
+    [ "$n_words" = "2" ] || return 1
+    tree="$(git merge-tree --write-tree --merge-base="${r}^" "$cur" "$r" 2>/dev/null | head -n1)" || return 1
+    [ "${#tree}" -ge 40 ] || return 1
+    [ "$tree" != "$(git rev-parse "${cur}^{tree}")" ] || return 1
+    ae="$(git log -1 --format=%ae "$r")"
+    case "$ae" in
+    *users.noreply.github.com)
+      new="$(git log -1 --format=%B "$r" |
+        GIT_AUTHOR_NAME="$(git log -1 --format=%an "$r")" GIT_AUTHOR_EMAIL="$ae"           GIT_AUTHOR_DATE="$(git log -1 --format=%aI "$r")" git commit-tree "$tree" -p "$cur")" || return 1
+      ;;
     *)
-      say "• Rewriting private author email ($AUTHOR_EMAIL) → noreply on ${r:0:9}"
-      # Metadata-only rewrite: the tree is unchanged, so re-running the
-      # commit gate here would only queue it per commit.
-      git -C "$WT" -c core.hooksPath=/dev/null commit --amend --no-edit --reset-author --quiet
+      say "• Rewriting private author email ($ae) → noreply on ${r:0:9}"
+      new="$(git log -1 --format=%B "$r" |
+        GIT_AUTHOR_NAME="$(git config user.name)" GIT_AUTHOR_EMAIL="$(git config user.email)"           git commit-tree "$tree" -p "$cur")" || return 1
       ;;
     esac
+    cur="$new"
   done
-fi
+  NEW_SHA="$cur"
+}
 
-NEW_SHA="$(git -C "$WT" rev-parse HEAD)"
+slow_assemble() {
+  # --- Clean detached worktree at origin/main -----------------------------------------
+  # MUST live outside the repo and contain no dot-dir path segment: vite's
+  # copyStandaloneHtml filter skips any absolute path containing /.claude/ etc.,
+  # so a worktree under .claude/worktrees/ builds a dist with ALL standalone
+  # content silently filtered out (every copied dir empty; QA false-fails).
+  WT="$(mktemp -d "${TMPDIR:-/tmp}/eduwonderlab-ship-XXXXXX")" || fail "mktemp failed"
+  git worktree add --detach --force "$WT" origin/main --quiet || fail "could not create worktree at origin/main"
+  KEEP_WT=0
+  cleanup() {
+    release_lock
+    if [ "$KEEP_WT" = "1" ]; then
+      say "Worktree kept for inspection: $WT"
+      say "Remove with: git worktree remove --force '$WT'"
+      return 0
+    fi
+    # Concurrent automation in this repo can transiently hold files in the
+    # worktree; retry the removal briefly, then surface any survivor loudly.
+    local tries=0
+    while [ -d "$WT" ] && [ "$tries" -lt 3 ]; do
+      git worktree remove --force "$WT" 2>/dev/null && break
+      tries=$((tries + 1))
+      sleep 1
+    done
+    git worktree prune 2>/dev/null || true
+    if [ -d "$WT" ]; then
+      say "⚠ Could not remove worktree $WT — remove it manually:" >&2
+      say "    git worktree remove --force '$WT'" >&2
+    fi
+  }
+  trap cleanup EXIT
+
+  # Any QA run in this worktree builds from the worktree root; share node_modules.
+  # Link entry by entry rather than the whole directory: @eduwonderlab/engine is a
+  # workspace symlink to ../../engine, and a whole-directory link resolves it to
+  # the CHECKOUT's engine/ — whatever branch that is — so a stale checkout fakes
+  # a red gate at every commit. Pointing it at the worktree's own engine/ makes
+  # the gate test the code being shipped.
+  preflight_fail=""
+  if [ ! -d "$ROOT/node_modules" ]; then
+    preflight_fail="$ROOT/node_modules is missing — run npm ci in the checkout first"
+  elif [ ! -e "$ROOT/node_modules/@eduwonderlab/engine" ]; then
+    preflight_fail="node_modules/@eduwonderlab/engine is missing (stale branch or no workspace install) — run npm ci in the checkout first"
+  elif [ ! -d "$WT/engine" ]; then
+    preflight_fail="origin/main has no engine/ workspace — wrong remote?"
+  fi
+  [ -z "$preflight_fail" ] || fail "preflight: $preflight_fail"
+  mkdir "$WT/node_modules"
+  for entry in "$ROOT"/node_modules/* "$ROOT"/node_modules/.bin; do
+    [ -e "$entry" ] || continue
+    name="$(basename "$entry")"
+    [ "$name" = "@eduwonderlab" ] && continue
+    ln -s "$entry" "$WT/node_modules/$name"
+  done
+  mkdir "$WT/node_modules/@eduwonderlab"
+  for entry in "$ROOT"/node_modules/@eduwonderlab/*; do
+    name="$(basename "$entry")"
+    if [ "$name" = "engine" ]; then
+      ln -s "$WT/engine" "$WT/node_modules/@eduwonderlab/engine"
+    else
+      ln -s "$entry" "$WT/node_modules/@eduwonderlab/$name"
+    fi
+  done
+  # …and reports/, for the same reason. It is gitignored generated output, so a
+  # fresh worktree never has it, and tools/a11y-ratchet.test.mjs asserts on
+  # reports/a11y-audit.md — which failed the QA gate on every ship regardless of
+  # what was being deployed.
+  [ -d "$ROOT/reports" ] && ln -s "$ROOT/reports" "$WT/reports"
+
+  # --- Assemble the deploy commit(s) ----------------------------------------------------
+  if [ "$MODE" = "rebuild" ]; then
+    git -C "$WT" commit --allow-empty -m "chore(deploy): empty rebuild commit to refresh Cloudflare Pages" --quiet ||
+      {
+        KEEP_WT=1
+        fail "empty rebuild commit failed"
+      }
+  else
+    for r in "${RESOLVED[@]}"; do
+      if ! git -C "$WT" cherry-pick "$r" >/dev/null 2>&1; then
+        # The download manifest records per-file byte sizes, so every concurrent
+        # ship that touches a shipped file conflicts on it. It is GENERATED: take
+        # origin/main's copy and regenerate rather than bouncing the ship.
+        CONFLICTED="$(git -C "$WT" diff --name-only --diff-filter=U)"
+        if [ "$CONFLICTED" = "$GENERATED_MANIFEST" ] &&
+          git -C "$WT" checkout --ours -- "$GENERATED_MANIFEST" &&
+          (cd "$WT" && node scripts/generate-download-manifest.mjs >/dev/null) &&
+          git -C "$WT" add "$GENERATED_MANIFEST" &&
+          git -C "$WT" -c core.editor=true cherry-pick --continue >/dev/null 2>&1; then
+          say "• Regenerated $GENERATED_MANIFEST while applying ${r:0:9}"
+        else
+          git -C "$WT" cherry-pick --abort 2>/dev/null || true
+          KEEP_WT=0
+          fail "cherry-pick of ${r:0:9} conflicts with origin/main${CONFLICTED:+ ($(echo "$CONFLICTED" | tr '\n' ' '))}. Rebase your branch on origin/main, re-commit, then ship the new SHA."
+        fi
+      fi
+      # GH007 guard: GitHub rejects pushes exposing a private author email.
+      AUTHOR_EMAIL="$(git -C "$WT" log -1 --format='%ae')"
+      case "$AUTHOR_EMAIL" in
+      *users.noreply.github.com) : ;;
+      *)
+        say "• Rewriting private author email ($AUTHOR_EMAIL) → noreply on ${r:0:9}"
+        # Metadata-only rewrite: the tree is unchanged, so re-running the
+        # commit gate here would only queue it per commit.
+        git -C "$WT" -c core.hooksPath=/dev/null commit --amend --no-edit --reset-author --quiet
+        ;;
+      esac
+    done
+  fi
+
+  NEW_SHA="$(git -C "$WT" rev-parse HEAD)"
+}
+
+if fast_assemble; then
+  say "• Assembled ${NEW_SHA:0:9} with merge-tree (no worktree checkout)"
+else
+  NEW_SHA=""
+  say "• Fast assemble not applicable (conflict, merge commit or empty) — using a full worktree"
+  slow_assemble
+fi
 
 if [ "$DRY_RUN" = "1" ]; then
   say ""
   say "DRY RUN — assembled ${NEW_SHA:0:9} on top of origin/main; not pushing."
-  git -C "$WT" log --oneline "origin/main..HEAD" | sed 's/^/  /'
+  git log --oneline "origin/main..$NEW_SHA" | sed 's/^/  /'
   exit 0
 fi
 
@@ -394,11 +445,22 @@ fi
 if [ "${TEST_JOBS:-8}" -lt 4 ]; then
   export TEST_JOBS=8
 fi
-if ! git -C "$WT" push origin HEAD:main; then
-  KEEP_WT=1
+if ! git push origin "${NEW_SHA}:refs/heads/main"; then
+  [ -z "$WT" ] || KEEP_WT=1
   fail "push failed (QA loop failure or remote rejection — see output above)"
 fi
 say "✓ Pushed. Cloudflare Pages is building..."
+
+# origin/main now carries the new tip, so the single-flight lock has done its job: release it
+# before the multi-minute poll so the next ship can assemble and push while this one verifies.
+# The smoke script is extracted from the shipped commit's object (not a worktree), so a later
+# ship sweeping orphan worktrees cannot pull it out from under this one.
+SMOKE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ship-smoke-XXXXXX")" || fail "mktemp failed"
+mkdir "$SMOKE_DIR/lib"
+for f in scripts/smoke-live.mjs scripts/lib/cloudflare-access.mjs; do
+  git show "${NEW_SHA}:$f" >"$SMOKE_DIR/${f#scripts/}" || fail "cannot read $f from ${NEW_SHA:0:9}"
+done
+release_lock
 
 # --- Verify it actually went live ---------------------------------------------------------
 poll_stamp "$NEW_SHA" || exit 1
@@ -416,7 +478,10 @@ say "Running post-deploy smoke test against production..."
 # tree silently decides whether production is judged healthy. $WT is a clean
 # checkout of origin/main and is alive here (cleanup runs on EXIT). smoke-live
 # imports only node: builtins, so it needs no node_modules.
-if ! node "$WT/scripts/smoke-live.mjs" --expect "$NEW_SHA"; then
+node "$SMOKE_DIR/smoke-live.mjs" --expect "$NEW_SHA"
+SMOKE_RC=$?
+rm -rf "$SMOKE_DIR"
+if [ "$SMOKE_RC" -ne 0 ]; then
   say "" >&2
   say "✗ The deploy promoted but production is DEGRADED (see failures above)." >&2
   say "  Roll back by shipping the previous good commit:" >&2
