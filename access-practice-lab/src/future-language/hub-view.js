@@ -95,6 +95,7 @@ export function missionCoverHTML(I, band, state, soundControl = "") {
   const verb = VERBS[mission.keyLanguageUse];
   const art = ["garden", "ocean", "city", "lunar"].includes(mission.sceneId) ? renderWorldSVG(mission.sceneId) : cardArtSVG(mission);
   return html`<header class="fl-mission-cover" aria-labelledby="flCoverQuestion">
+    <span class="fl-cover-glow fl-amb" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
     <div class="fl-cover-top"><p>${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio de Lenguaje del Futuro")}</p>${soundControl}</div>
     <div class="fl-cover-body">
       <div class="fl-cover-copy">

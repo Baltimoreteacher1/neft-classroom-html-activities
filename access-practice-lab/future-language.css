@@ -2009,8 +2009,30 @@
     box-shadow 0.15s ease;
 }
 .fl-mcard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(21, 50, 74, 0.12);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(21, 50, 74, 0.16);
+}
+/* The picture leans in when the card is hovered or focused, so the card feels alive without moving the text. */
+.fl-mcard-art .fl-card-art {
+  transition: transform 0.4s ease;
+}
+.fl-mcard:hover .fl-mcard-art .fl-card-art,
+.fl-mcard:focus-within .fl-mcard-art .fl-card-art {
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-mcard,
+  .fl-mcard-art .fl-card-art {
+    transition: none;
+  }
+  .fl-mcard:hover .fl-mcard-art .fl-card-art,
+  .fl-mcard:focus-within .fl-mcard-art .fl-card-art {
+    transform: none;
+  }
+}
+html[data-a11y-motion="reduce"] .fl-mcard:hover .fl-mcard-art .fl-card-art,
+html[data-a11y-motion="reduce"] .fl-mcard:focus-within .fl-mcard-art .fl-card-art {
+  transform: none;
 }
 .fl-mcard:focus-within {
   outline: 3px solid #be7700;

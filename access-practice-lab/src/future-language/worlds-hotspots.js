@@ -91,7 +91,24 @@ export function worldStageHTML(
       </div>
     </div>
     <p class="fl-world-progress">
-      ${I.T(`${found.length} of ${hotspots.length} clues found`, `${found.length} de ${hotspots.length} pistas encontradas`)}
+      <span>${I.T(`${found.length} of ${hotspots.length} clues found`, `${found.length} de ${hotspots.length} pistas encontradas`)}</span>
+      ${
+        hotspots.length
+          ? html`<button
+              type="button"
+              class="fl-mini-btn fl-tour-btn"
+              data-fl-tour
+              aria-pressed="false"
+              aria-describedby="flTourHint"
+            >
+              ${icon("worlds")} ${I.T("Show me where to look", "Muéstrame dónde mirar")}
+            </button>
+            <span id="flTourHint" class="visually-hidden">${I.S(
+              "Highlights each clue marker in the picture, one at a time. Nothing is marked as found.",
+              "Resalta cada marcador de pista en el dibujo, uno por uno. No marca ninguna como encontrada.",
+            )}</span>`
+          : ""
+      }
     </p>
     <div class="fl-field-note-wrap" aria-live="polite">
       ${

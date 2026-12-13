@@ -117,6 +117,7 @@ const ui = {
   dictBase: "", // draft text that was there when dictation started
   goalHits: {}, // missionId -> Set of goal keys already met (so a goal ticks and beams once, when it is newly met)
   comebackDone: null, // { word, next } after a word came back on the hub, so the card can say what just happened
+  tour: null, // { timer, pins, i, btn } while a student walks the clue markers
 };
 
 /** Is the student dictating or recording right now? (Ambient stage motion pauses while they do.) */
@@ -914,6 +915,19 @@ async function runVoice(id, mission, ctx, I) {
 }
 const escapeText = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+/** Stops a clue walkthrough and puts the button back. Safe to call when nothing is running. */
+function stopTour() {
+  if (ui.tour?.timer) clearTimeout(ui.tour.timer);
+  ui.tour = null;
+  document.querySelectorAll(".fl-pin.is-touring").forEach((pin) => pin.classList.remove("is-touring"));
+  const btn = document.querySelector("[data-fl-tour]");
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", "false");
+  if (!ui.ctx) return;
+  const I = i18nFor(ui.ctx);
+  btn.textContent = I.S("Show me where to look", "Muéstrame dónde mirar");
+}
+
 export function onInput(e, ctx) {
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return;
@@ -1418,6 +1432,34 @@ export async function onClick(e, ctx) {
     return true;
   }
 
+  const tourBtn = e.target.closest?.("[data-fl-tour]");
+  if (tourBtn) {
+    stopTour();
+    // Highlight each clue marker in reading order without marking it found: the student still taps to inspect.
+    const pins = [...document.querySelectorAll("[data-fl-clue]")];
+    if (!pins.length) return true;
+    tourBtn.setAttribute("aria-pressed", "true");
+    tourBtn.textContent = I.S("Stop the walkthrough", "Detener el recorrido");
+    const wait = reducedMotion() ? 700 : 1500;
+    const step = (i) => {
+      pins.forEach((pin) => pin.classList.remove("is-touring"));
+      if (i >= pins.length) {
+        stopTour();
+        announce(I.S("End of the walkthrough. Tap any marker to read its clue.", "Fin del recorrido. Toca cualquier marcador para leer su pista."));
+        pins[0]?.focus({ preventScroll: true });
+        return;
+      }
+      const pin = pins[i];
+      pin.classList.add("is-touring");
+      const label = pin.querySelector(".fl-pin-label")?.textContent || pin.getAttribute("aria-label") || "";
+      announce(I.S(`Look here: ${label}`, `Mira aquí: ${label}`));
+      pin.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
+      ui.tour = { timer: setTimeout(() => step(i + 1), wait), pins, i, btn: tourBtn };
+    };
+    step(0);
+    return true;
+  }
+
   const clueBtn = e.target.closest?.("[data-fl-clue]");
   if (clueBtn) {
     const id = clueBtn.dataset.flClue;
@@ -1758,6 +1800,7 @@ export async function onClick(e, ctx) {
 }
 
 export function unmount() {
+  stopTour();
   ui.routeApplied = false;
   ui.film?.stop();
   ui.film = null;
