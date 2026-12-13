@@ -232,7 +232,7 @@ export const TeacherWorkspace: React.FC<TeacherWorkspaceProps> = ({
 
         {/* Sub-view segmented selector */}
         <div className="no-print flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 bg-slate-100 rounded-lg">
             <button
               type="button"
               onClick={() => onSelectSurface('teacher_wida')}

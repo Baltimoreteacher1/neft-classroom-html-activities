@@ -790,7 +790,7 @@ export function getStatisticalEngine(): TrainedEngineState {
 /**
  * Runs an illustrative mastery-growth recurrence with hand-set rates (not fitted BKT, IRT or Elo)
  * comparing three adaptive instructional policies across 120 synthetic learners over 30 sessions
- * for The Language Page & EduWonderLab.
+ * for The Language Page.
  */
 export function runAdaptiveLearningSimulation(): AdaptiveSimulationSummary {
   const sessions = 30;
@@ -835,7 +835,7 @@ export function runAdaptiveLearningSimulation(): AdaptiveSimulationSummary {
     isSyntheticSimulation: true,
     cohortSize: 120,
     sessionsSimulated: sessions,
-    platformScope: 'The Language Page (ACCESS Practice Lab) & EduWonderLab Adaptive Engine',
+    platformScope: 'The Language Page (ACCESS Practice Lab)',
     curve,
     policies: [
       {

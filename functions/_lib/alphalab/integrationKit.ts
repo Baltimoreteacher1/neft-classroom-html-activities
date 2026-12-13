@@ -333,7 +333,7 @@ Do NOT invoke AlphaLab for ordinary coding, UI styling, copywriting, routine deb
 - **Shared Research Interface**: Connect to the local \`alphalab-mcp-server\` exposing 12 research tools (\`assess_research_suitability\`, \`inspect_dataset\`, \`plan_experiment\`, \`estimate_cost\`, \`run_campaign\`, \`compare_models\`, \`validate_statistics\`, \`monitor_research\`, \`get_results\`, \`get_playbook\`, \`cancel_experiment\`, \`reproducibility_report\`).
 - **Automatic Routing**: Call \`assess_research_suitability\` before starting predictive modeling, adaptive learning optimization, or statistical hypothesis testing. Skip AlphaLab for standard frontend/backend coding and routine fixes.
 - **Model Routing & Billing**: Consumer ChatGPT Plus/Pro subscriptions do not include OpenAI API credits. Run baseline statistical fits on local CPU first; require explicit approval for any campaign exceeding \`$0.00\`.
-- **The Language Page & EduWonderLab Safeguards**: Preserve all existing routes, authentication, and WCAG 2.2 AA accessibility. Never present unvalidated or synthetic predictions as evidence of real student effectiveness.
+- **The Language Page Safeguards**: Preserve all existing routes, authentication, and WCAG 2.2 AA accessibility. Never present unvalidated or synthetic predictions as evidence of real student effectiveness.
 `,
     },
     {

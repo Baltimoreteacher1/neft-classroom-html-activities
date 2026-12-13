@@ -115,7 +115,7 @@ export function ensureAlphaLabInitialized(): void {
       methodology: '30-session synthetic learner simulation (N=120) evaluating 14-day delayed transfer retention and cognitive demand balance.',
       keyFinding: 'BKT with spaced retrieval lifted simulated 14-day transfer retention from 54.2% (Static Linear) to 79.4% while keeping tasks inside grade-level cognitive demand.',
       statisticalAssumptions: ['BKT transition and forgetting parameters calibrated for synthetic academic syntax items.'],
-      datasetLimitations: ['Simulation evidence only; requires small-scale supervised pilot before student-facing rollout on The Language Page or EduWonderLab.'],
+      datasetLimitations: ['Simulation evidence only; requires small-scale supervised pilot before student-facing rollout on The Language Page.'],
       nextRecommendation: 'Test hint-timing thresholds to ensure students retain agency and productive struggle.',
       fingerprint: 'adaptive_learning::bkt_spaced_fading',
     },
