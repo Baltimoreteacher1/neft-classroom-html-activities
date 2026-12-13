@@ -297,7 +297,7 @@ const COVERAGE = [
   // WORLDQUEST + LANGUAGE MUSEUM (AI Studio exports): the export sources, their committed bundles, the two
   // Cloudflare Functions that serve the guide, and their data/bundle test.
   [
-    /^(?:scripts\/app-exports\/|access-practice-lab\/future-language\/(?:worldquest|language-museum)\/|functions\/api\/worldquest\/|tools\/worldquest-export\.test\.mjs$|docs\/integrations\/worldquest-and-language-museum\.md$)/,
+    /^(?:scripts\/app-exports\/|access-practice-lab\/future-language\/worldquest\/|functions\/api\/worldquest\/|tools\/worldquest-export\.test\.mjs$|docs\/integrations\/worldquest-and-language-museum\.md$)/,
     ["test:worldquest", "validate:static", "validate:js-syntax", "check"],
   ],
   // The vocabulary hub links to the ecosystem pages; static pinning catches a dead href.

@@ -204,8 +204,8 @@ export function labCardsHTML(I, progress, focus, picker, catalog = "", start = "
         </a>
       </li>
       <li>
-        <a class="fl-lab-card fl-lab--studio-museum" href="${BASE}/future-language/language-museum/">
-          <img class="fl-lab-photo" src="${BASE}/future-language/language-museum/src/assets/images/museum_harbor_clues_1797162201349.jpg" alt="" loading="lazy" width="1024" height="768" />
+        <a class="fl-lab-card fl-lab--studio-museum" href="${BASE}/language-museum?grades=${picker}">
+          <img class="fl-lab-photo" src="${BASE}/pictures/language-studio/museum_harbor_clues_1797162201349.jpg" alt="" loading="lazy" width="1200" height="896" />
           <span class="fl-lab-name">${I.T("Language Museum & TWR Studio", "Museo del Lenguaje y Taller TWR")}</span>
           <span class="fl-lab-line">${I.T("Five exhibits, four TWR writing labs, a teacher bridge and a family corner.", "Cinco salas, cuatro talleres de escritura TWR, un puente docente y un rincón familiar.")}</span>
         </a>

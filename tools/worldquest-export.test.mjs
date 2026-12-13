@@ -7,7 +7,6 @@ import { test } from "node:test";
 const root = new URL("..", import.meta.url).pathname;
 const read = (p) => readFileSync(`${root}${p}`, "utf8");
 const WQ_OUT = "access-practice-lab/future-language/worldquest";
-const LM_OUT = "access-practice-lab/future-language/language-museum";
 
 test("WorldQuest keeps 40 unique missions across every continent and key language use", () => {
   const data =
@@ -65,8 +64,8 @@ test("every artwork file the WorldQuest app asks for is in the built bundle", ()
   }
 });
 
-test("both built apps have an entry page and a hashed bundle", () => {
-  for (const out of [WQ_OUT, LM_OUT]) {
+test("the WorldQuest build has an entry page and a hashed bundle", () => {
+  for (const out of [WQ_OUT]) {
     assert.ok(existsSync(`${root}${out}/index.html`), `${out}/index.html`);
     const assets = readdirSync(`${root}${out}/assets`);
     assert.ok(
@@ -86,26 +85,60 @@ test("both built apps have an entry page and a hashed bundle", () => {
   }
 });
 
-test("the Future of Language hub links both exports and the museum card", () => {
+test("the Future of Language hub links WorldQuest and the museum's native Studio Wing", () => {
   const hub = read("access-practice-lab/src/future-language/hub-top.js");
   assert.match(hub, /href="\$\{BASE\}\/future-language\/worldquest\/"/);
-  assert.match(hub, /href="\$\{BASE\}\/future-language\/language-museum\/"/);
+  assert.match(hub, /href="\$\{BASE\}\/language-museum\?grades=/);
+  assert.doesNotMatch(hub, /future-language\/language-museum/);
   assert.match(hub, /WorldQuest — Global Language Adventures/);
   assert.match(hub, /Language Museum & TWR Studio/);
 });
 
-test("the lab function lets the two app URLs through to their own page", () => {
-  const fn = read("functions/access-practice-lab/[[path]].js");
-  // The pattern is written across two lines in the function; match either layout.
-  const m = fn.match(/const STATIC_APP\s*=\s*(\/[^\n]*\/);/);
-  assert.ok(m, "STATIC_APP pattern exists");
-  const re = eval(m[1]);
-  for (const app of ["worldquest", "language-museum"]) {
-    assert.ok(re.test(`/access-practice-lab/future-language/${app}/`));
-    assert.ok(re.test(`/access-practice-lab/future-language/${app}`));
+test("the lab function serves WorldQuest's own page and moves the old museum app URL", async () => {
+  // functions/access-practice-lab/[[path]].js runs before _redirects, so routing for these URLs lives there.
+  const { onRequest } = await import(`${root}functions/access-practice-lab/[[path]].js`);
+  const fetched = [];
+  const env = {
+    ASSETS: {
+      fetch: async (req) => {
+        fetched.push(new URL(req.url).pathname);
+        return new Response("ok", { status: 200 });
+      },
+    },
+  };
+  const call = (path) => onRequest({ request: new Request(`https://example.test${path}`), env });
+
+  for (const path of [
+    "/access-practice-lab/future-language/worldquest",
+    "/access-practice-lab/future-language/worldquest/",
+  ]) {
+    fetched.length = 0;
+    await call(path);
+    assert.deepEqual(fetched, [path], `${path} reaches WorldQuest, not the lab shell`);
   }
-  assert.ok(!re.test("/access-practice-lab/future-language/"));
-  assert.match(fn, /STATIC_APP\.test\(url\.pathname\)/);
+
+  for (const path of [
+    "/access-practice-lab/future-language/language-museum",
+    "/access-practice-lab/future-language/language-museum/",
+    "/access-practice-lab/future-language/language-museum/assets/index-old.js",
+  ]) {
+    const moved = await call(path);
+    assert.equal(moved.status, 301, path);
+    assert.equal(
+      new URL(moved.headers.get("Location")).pathname,
+      "/access-practice-lab/language-museum",
+    );
+  }
+
+  fetched.length = 0;
+  await call("/access-practice-lab/language-museum");
+  assert.deepEqual(fetched, ["/access-practice-lab/app-shell"], "the Studio Wing is a lab route");
+
+  assert.ok(
+    !existsSync(`${root}access-practice-lab/future-language/language-museum`),
+    "no second museum bundle",
+  );
+  assert.doesNotMatch(read("_redirects"), /future-language\/(?:worldquest|language-museum)/);
 });
 
 test("a teacher can deep-link one mission", () => {

@@ -7,7 +7,7 @@ no second login, and no second navigation bar.
 | Experience | Live route | Source of truth | Build output (committed) |
 | --- | --- | --- | --- |
 | WorldQuest — Global Language Adventures | `/access-practice-lab/future-language/worldquest/` | `scripts/app-exports/worldquest/src/` | `access-practice-lab/future-language/worldquest/` |
-| Language Museum & TWR Studio | `/access-practice-lab/future-language/language-museum/` | `scripts/app-exports/language-museum/src/` | `access-practice-lab/future-language/language-museum/` |
+| Language Museum Studio Wing, TWR Labs, Teacher Bridge, Family Corner | `/access-practice-lab/language-museum`, `/twr-labs`, `/teacher-bridge`, Family hub | `access-practice-lab/src/views/{language-museum,twr-labs,teacher-bridge,family-corner-part}.js`, `src/lang/language-studio-data.js` | none (native ES modules) |
 
 Both cards sit in **Future of Language Learning → Museums, studios and your passport**
 (`access-practice-lab/src/future-language/hub-top.js`).
@@ -41,9 +41,7 @@ The built output is committed, because the site's static copy publishes it as-is
 after a change to the export sources:
 
 ```
-npm run build:app-exports      # both apps
-npm run build:worldquest       # one app
-npm run build:language-museum
+npm run build:app-exports      # WorldQuest
 ```
 
 Then run the normal `npm run build` so `dist/` picks the new files up.
@@ -107,3 +105,19 @@ If only one experience misbehaves, remove its card from
 - The export's six WorldQuest artwork files were missing from the package. They were
   regenerated in the same hand-drawn style and committed with the app; alt text is
   unchanged.
+
+## 2026-12-13: the Language Museum export became native
+
+The Language Museum & TWR Studio export first shipped as a second React bundle under
+`/future-language/language-museum/`. It duplicated the lab's own museum and gave students a
+second navigation bar, so it was ported into native lab views and the bundle was removed:
+
+- `/access-practice-lab/language-museum`: the museum's **Studio Wing**, five painted exhibits
+  (Flashlight Tour, Harbor Clues, Syntax Conservatory, Sound Signal Studio, Academic Word
+  Machine). The existing `/museum` lobby links to it and its breadcrumb leads back.
+- `/access-practice-lab/twr-labs`: four TWR writing labs. The BCPSS TWR sets stay at `/twr`.
+- `/access-practice-lab/teacher-bridge`: Content-Teacher ESOL Bridge (Teacher menu).
+- Family Corner and the Two-Minute Talk Table sit on the Family hub, in five languages
+  (Arabic right to left).
+- Progress saves under `accessPracticeLab:v1:language-studio:*`, which the Passport and site
+  backup carry. The old URL answers with a 301 to the Studio Wing.

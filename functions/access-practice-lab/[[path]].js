@@ -55,9 +55,8 @@ async function withImmutableCaching(url, response) {
   });
 }
 
-/** The two AI Studio export apps are real static pages with their own index.html, not lab routes. */
-const STATIC_APP =
-  /^\/access-practice-lab\/future-language\/(?:worldquest|language-museum)(?:\/|$)/;
+/** The WorldQuest AI Studio export is a real static page with its own index.html, not a lab route. */
+const STATIC_APP = /^\/access-practice-lab\/future-language\/worldquest(?:\/|$)/;
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -71,6 +70,16 @@ export async function onRequest(context) {
   ) {
     url.pathname += "/";
     return Response.redirect(url, 308);
+  }
+
+  // The Language Museum & TWR Studio export is now the museum's native Studio Wing (src/views/language-museum.js).
+  // Its old standalone app URL, and anything under it, moves there. This function runs before _redirects, so the
+  // move lives here.
+  if (
+    url.pathname === "/access-practice-lab/future-language/language-museum" ||
+    url.pathname.startsWith("/access-practice-lab/future-language/language-museum/")
+  ) {
+    return Response.redirect(new URL("/access-practice-lab/language-museum", url.origin), 301);
   }
 
   // Static assets (known file extensions), the generated printable packets (under /printables/, real
@@ -90,7 +99,7 @@ export async function onRequest(context) {
     url.pathname.startsWith("/access-practice-lab/prototypes/") ||
     // Living Evidence Worlds pilot is a standalone static page (living-evidence/index.html), not an app route.
     url.pathname.startsWith("/access-practice-lab/living-evidence/") ||
-    // The two AI Studio export apps are standalone static pages with their own index.html.
+    // The WorldQuest AI Studio export is a standalone static page with their own index.html.
     STATIC_APP.test(url.pathname)
   ) {
     const asset = await env.ASSETS.fetch(request);

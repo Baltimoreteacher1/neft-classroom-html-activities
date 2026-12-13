@@ -11,6 +11,7 @@
 import { i18nFor } from "../i18n.js";
 import { familyHubCardHTML } from "../pathways/family-card.js";
 import { ensureStylesheet, html } from "../util.js";
+import { familyCornerClick, familyCornerHTML, familyCornerMount, familyCornerUnmount } from "./family-corner-part.js";
 import * as help from "../family/help.js";
 import * as hub from "../family/hub.js";
 import { continueSectionHTML, companionPageFor } from "../family/journey-companion.js";
@@ -55,6 +56,7 @@ function pageFor(route) {
 
 export async function render(ctx) {
   await ensureStylesheet("family.css");
+  await ensureStylesheet("language-studio.css");
   const I = i18nFor(ctx);
   const isHome = (ctx.route.id || "") === "";
   const companion = isHome ? await companionPageFor(ctx, I) : null;
@@ -84,17 +86,23 @@ export async function render(ctx) {
     };
   }
   const page = await current.render(ctx, I, extras);
+  if (current === hub) page.html = html`${page.html}${familyCornerHTML(ctx)}`;
   const slug = ctx.route.id || "home";
   return { ...page, html: html`<div class="fam-page fam-page--${slug}">${page.html}</div>` };
 }
 
-export const mount = (root, ctx) => current.mount?.(root, ctx);
+export const mount = (root, ctx) => {
+  if (current === hub) familyCornerMount();
+  current.mount?.(root, ctx);
+};
 export const unmount = () => {
   unmountMoments();
+  familyCornerUnmount();
   current.unmount?.();
 };
 export const onClick = async (e, ctx) => {
   const I = i18nFor(ctx);
+  if (current === hub && familyCornerClick(e, ctx) === true) return true;
   if (onFamilyMomentsClick(e, ctx)) return true;
   if (onFamilyToolkitClick(e, ctx)) return true;
   if (await onCuriosityRecapClick(e, I)) return true;
