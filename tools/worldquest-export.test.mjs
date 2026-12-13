@@ -96,7 +96,8 @@ test("the Future of Language hub links both exports and the museum card", () => 
 
 test("the lab function lets the two app URLs through to their own page", () => {
   const fn = read("functions/access-practice-lab/[[path]].js");
-  const m = fn.match(/const STATIC_APP = (\/.*\/);/);
+  // The pattern is written across two lines in the function; match either layout.
+  const m = fn.match(/const STATIC_APP\s*=\s*(\/[^\n]*\/);/);
   assert.ok(m, "STATIC_APP pattern exists");
   const re = eval(m[1]);
   for (const app of ["worldquest", "language-museum"]) {
