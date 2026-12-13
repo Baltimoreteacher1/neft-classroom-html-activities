@@ -6,8 +6,9 @@ import { findActivity } from "../content.js";
 import { finishSession, getEngagement, sessionHref } from "../engagement.js";
 import { i18nFor } from "../i18n.js";
 import { jumpSetAttrs, pickSet, practicePool } from "../quick-start.js";
+import { nextStepReason, sessionRows, sessionSummary } from "../session-evidence.js";
 import { loadRecord, needsReview } from "../store.js";
-import { ART, BASE, DOMAIN_META, html, icon } from "../util.js";
+import { ART, BASE, DOMAIN_META, ensureStylesheet, html, icon } from "../util.js";
 import { studentHubHref, transferHTML } from "./students.js";
 
 function sessionFor(ctx) {
@@ -22,8 +23,42 @@ function sessionFor(ctx) {
   return { engagement, session: session && session.id === id ? session : null };
 }
 
-/** The four next steps. New sets come from the same pool as Jump in, at the level the learner just practiced. */
-async function nextStepsHTML(I, ctx, session, practiced) {
+/**
+ * One row per activity: the condition it was done under (on your own / with help / needs another look) and
+ * one fact from the learner's own saved work. Read from saved records only; nothing is inferred.
+ */
+function changedHTML(I, rows) {
+  if (!rows.length) return "";
+  return html`<section class="done-changed" aria-labelledby="doneChangedTitle">
+    <h2 id="doneChangedTitle">${I.T("What you did today", "Lo que hiciste hoy")}</h2>
+    <ul class="done-rows">
+      ${rows.map(
+        (row) => html`<li class="done-row" data-condition="${row.condition}">
+          <span class="done-condition">${I.T(row.label.en, row.label.es)}</span>
+          <span class="done-row-title"
+            ><span lang="en">${row.title}</span>
+            <span class="fine"
+              >· ${I.T(DOMAIN_META[row.domain]?.name || row.domain, DOMAIN_META[row.domain]?.es || row.domain)}</span
+            ></span
+          >
+          <span class="done-row-ev">${I.T(row.evidence.en, row.evidence.es)}</span>
+        </li>`,
+      )}
+    </ul>
+    <p class="fine">
+      ${I.T("This describes what you did and how much help you used. It is not a score, a level, or a test result.", "Esto describe lo que hiciste y cuánta ayuda usaste. No es un puntaje, un nivel ni un resultado de examen.")}
+    </p>
+    <p>
+      ${I.T("Try this strategy next: name the evidence, explain your choice, then use that move on a new task.", "Prueba esta estrategia: nombra la evidencia, explica tu elección y usa ese paso en una tarea nueva.")}
+    </p>
+  </section>`;
+}
+
+/**
+ * The four next steps. New sets come from the same pool as Jump in, at the level the learner just practiced.
+ * `reason` says why these steps fit what the learner just did.
+ */
+async function nextStepsHTML(I, ctx, session, practiced, reason) {
   const band = session.band;
   const counts = new Map();
   for (const item of practiced) counts.set(item.domain, (counts.get(item.domain) || 0) + 1);
@@ -37,7 +72,8 @@ async function nextStepsHTML(I, ctx, session, practiced) {
   const meta = DOMAIN_META[domain];
   const step = (cls, attrs, iconName, label) =>
     html`<a class="btn ${cls} done-step" ${attrs}>${icon(iconName)} <span>${label}</span></a>`;
-  return html`<nav class="done-steps" aria-label="${I.S("What next?", "¿Qué sigue?")}">
+  return html`${reason ? html`<p class="done-why">${I.T(reason.en, reason.es)}</p>` : ""}
+  <nav class="done-steps" aria-label="${I.S("What next?", "¿Qué sigue?")}">
     ${another.length ? step("btn-primary", jumpSetAttrs(band, another, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas")), "sparkle", I.T("Try another activity", "Probar otra actividad")) : step("btn-primary", html`href="${hub}"`, "sparkle", I.T("Try another activity", "Probar otra actividad"))}
     ${again.length && meta ? step("", jumpSetAttrs(band, again, I.S(`Quick practice · ${meta.name}`, `Práctica rápida · ${meta.es}`)), meta.icon, I.T(`Practice ${meta.name.toLowerCase()} again`, `Practicar ${meta.es.toLowerCase()} otra vez`)) : ""}
     ${step("", html`href="${BASE}/passport?grades=${band}"`, "passport", I.T("View my progress", "Ver mi progreso"))}
@@ -47,6 +83,10 @@ async function nextStepsHTML(I, ctx, session, practiced) {
 
 export async function render(ctx) {
   const I = i18nFor(ctx);
+  // Every view loads its own stylesheet. This one went without, so a direct visit to /session-done (a saved
+  // bookmark, a reload, the browser's Back button) painted the whole page unstyled unless the Student Hub had
+  // already loaded students.css in the same document.
+  await ensureStylesheet("students.css");
   const { engagement, session } = sessionFor(ctx);
   if (!session)
     return {
@@ -88,6 +128,15 @@ export async function render(ctx) {
     engagement.activeSession?.id === session.id ? finishSession(ctx, session.id, true).earned : 0;
   const domains = [...new Set(practiced.map((item) => item.domain))];
   const domainNames = domains.map((d) => I.T(DOMAIN_META[d]?.name || d, DOMAIN_META[d]?.es || d));
+  const rows = sessionRows(
+    practiced.map((item) => ({
+      id: item.activity.id,
+      title: item.activity.title,
+      domain: item.domain,
+      result: loadRecord(item.band, item.domain, item.level).results?.[item.activity.id],
+    })),
+  );
+  const reason = nextStepReason(sessionSummary(rows));
   return {
     title: I.S("You finished!", "¡Terminaste!"),
     html: html`<section class="session-finish panel done-page" aria-labelledby="finishTitle">
@@ -104,17 +153,9 @@ export async function render(ctx) {
         </div>
       </div>
       ${(await import("./students-assigned.js")).assignedStripHTML(I)}
-      ${await nextStepsHTML(I, ctx, session, practiced)}
+      ${changedHTML(I, rows)}
+      ${await nextStepsHTML(I, ctx, session, practiced, reason)}
       ${transferHTML(I, practiced.at(-1)?.domain, practiced.at(-1)?.activity.title)}
-      <details class="done-list">
-        <summary>${I.T("What you practiced", "Lo que practicaste")}</summary>
-        <ul>
-          ${practiced.map((item) => html`<li><span lang="en">${item.activity.title}</span> · ${I.T(DOMAIN_META[item.domain]?.name || item.domain, DOMAIN_META[item.domain]?.es || item.domain)}</li>`)}
-        </ul>
-        <p>
-          ${I.T("Try this strategy next: name the evidence, explain your choice, then use that move on a new task.", "Prueba esta estrategia: nombra la evidencia, explica tu elección y usa ese paso en una tarea nueva.")}
-        </p>
-      </details>
       <p class="fine">
         ${I.T("XP celebrates participation and learning habits. It is not a proficiency score or placement.", "Los XP celebran la participación y los hábitos de aprendizaje. No son un puntaje de dominio ni una ubicación.")}
       </p>

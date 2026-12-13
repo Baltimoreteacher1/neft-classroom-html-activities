@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "1275903727b8";
+const BUILD_HASH = "4fb49657fa78";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -1383,6 +1383,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/sequence/curriculum.js?v=4b923",
   "/access-practice-lab/src/sequence/model.js?v=8affe",
   "/access-practice-lab/src/sequence/store.js?v=abfef",
+  "/access-practice-lab/src/session-evidence.js?v=cf677",
   "/access-practice-lab/src/sim/art.js?v=c854a",
   "/access-practice-lab/src/sim/characters.js?v=acf8d",
   "/access-practice-lab/src/sim/evidence.js?v=dcfa4",
@@ -1872,7 +1873,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/sentences-repair.js?v=3cfdb",
   "/access-practice-lab/src/views/sentences-revise.js?v=f68b5",
   "/access-practice-lab/src/views/sentences.js?v=c6d63",
-  "/access-practice-lab/src/views/session-done.js?v=488f2",
+  "/access-practice-lab/src/views/session-done.js?v=9c414",
   "/access-practice-lab/src/views/set.js?v=d9bd1",
   "/access-practice-lab/src/views/shields.js?v=fd63f",
   "/access-practice-lab/src/views/simulations.js?v=ab15b",
