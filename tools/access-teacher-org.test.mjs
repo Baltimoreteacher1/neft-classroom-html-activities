@@ -96,3 +96,22 @@ test("Teacher Hub prominently links BCPSS Teachers at the top and mounts the ESO
     "All-shortcuts directory is tucked in a collapsed disclosure below the focused ESOL hub",
   );
 });
+
+test("WIDA Practice Tests and WIDA Data Studio cards follow Writing in the ESOL domain grid; Data Studio also on the Classroom page", () => {
+  const writing = ESOL_JS.indexOf('class="eh-domain-card is-tests"');
+  const data = ESOL_JS.indexOf('class="eh-domain-card is-data"');
+  assert.ok(writing > 0 && data > writing, "tests card precedes data card in the domain grid");
+  assert.ok(ESOL_JS.includes("${BASE}/test/${t.id}"), "tests card lists each practice test");
+  assert.ok(
+    ESOL_JS.includes('href: "/access-teacher/predictive/') ||
+      ESOL_JS.includes("/access-teacher/predictive/?grades="),
+  );
+  assert.match(
+    CLASSROOM_HTML,
+    /class="lc-data-card[^"]*"[\s\S]*href="\/access-teacher\/predictive\/"/,
+  );
+  assert.ok(
+    !ESOL_JS.includes('label: "WIDA Practice Tests"'),
+    "no duplicate tests entry in More ACCESS prep",
+  );
+});

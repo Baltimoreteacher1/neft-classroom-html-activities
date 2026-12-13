@@ -312,8 +312,9 @@
 }
 .eh-domain-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-3);
+  align-items: start;
 }
 @media (max-width: 960px) {
   .eh-domain-grid {
@@ -339,6 +340,8 @@
 .eh-domain-card.is-reading { border-top-color: #2b5f9e; }
 .eh-domain-card.is-speaking { border-top-color: #c0452a; }
 .eh-domain-card.is-writing { border-top-color: #a5670a; }
+.eh-domain-card.is-tests { border-top-color: #5b3f9e; }
+.eh-domain-card.is-data { border-top-color: #2f6b3c; }
 .eh-domain-head {
   display: flex;
   align-items: center;
@@ -361,6 +364,12 @@
 .eh-domain-card.is-reading .eh-domain-ico { background: #e1ecf8; color: #2b5f9e; }
 .eh-domain-card.is-speaking .eh-domain-ico { background: #fce4db; color: #c0452a; }
 .eh-domain-card.is-writing .eh-domain-ico { background: #fdf1d3; color: #a5670a; }
+.eh-domain-card.is-tests .eh-domain-ico { background: #ebe4f7; color: #5b3f9e; }
+.eh-domain-card.is-data .eh-domain-ico { background: #dcefe0; color: #2f6b3c; }
+.eh-test-list { display: grid; gap: 0.35rem; max-height: 19rem; margin: 0; padding: 0 0.25rem 0 0; overflow-y: auto; list-style: none; }
+.eh-test-list a { display: grid; gap: 0.1rem; min-height: 2.75rem; padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-2); font-size: 0.84rem; text-decoration: none; }
+.eh-test-list a strong { color: var(--ink); font-size: 0.9rem; }
+.eh-test-list a:hover { border-color: var(--ink); }
 .eh-domain-ico .ico {
   width: 1.2rem;
   height: 1.2rem;

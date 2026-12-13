@@ -8,6 +8,7 @@
 //      Sheet & Card Maker, and Today's Lesson Kit.
 // Stays in sync with the hub's grade band (`th:band`) and can jump straight to `#activities` filtered by domain.
 import { BAND_INFO, CONTENT_BANDS, isEarlyBand } from "/access-practice-lab/src/bands.js";
+import { loadIndex } from "/access-practice-lab/src/content.js";
 import { BASE, bandLabel, html, icon, toHtml } from "/access-practice-lab/src/util.js";
 import { hubBand } from "/access-teacher/command-center.js";
 
@@ -80,19 +81,23 @@ export function widaDomainLinks(band = "6-8") {
   }));
 }
 
+/** The WIDA Data Studio card, shown in the ESOL hub grid and on the Classroom Teacher page (one definition). */
+export const DATA_STUDIO_CARD = Object.freeze({
+  id: "data-studio",
+  icon: "growth",
+  label: "WIDA Data Studio",
+  blurb: "Import ACCESS scores and see class patterns, growth, and what to teach next.",
+  cta: "Open WIDA Data Studio →",
+});
+
+export const dataStudioHref = (band = "6-8") =>
+  `/access-teacher/predictive/?grades=${encodeURIComponent(CONTENT_BANDS.includes(band) ? band : "6-8")}`;
+
 export function widaEssentials(band = "6-8") {
-  const b = CONTENT_BANDS.includes(band) ? band : "6-8";
-  const early = isEarlyBand(b);
+  const early = isEarlyBand(CONTENT_BANDS.includes(band) ? band : "6-8");
   return [
     ...(!early
       ? [
-          {
-            id: "tests",
-            label: "WIDA Practice Tests",
-            note: "Full domain tests with teacher keys",
-            href: "#tests",
-            icon: "tests",
-          },
           {
             id: "weekly",
             label: "Road to ACCESS Weekly",
@@ -108,13 +113,6 @@ export function widaEssentials(band = "6-8") {
       note: "Student & teacher packets (Word / PDF)",
       href: "#printables",
       icon: "print",
-    },
-    {
-      id: "data-studio",
-      label: "WIDA Data Studio",
-      note: "Import ACCESS scores & class patterns",
-      href: `/access-teacher/predictive/?grades=${encodeURIComponent(b)}`,
-      icon: "growth",
     },
   ];
 }
@@ -261,6 +259,7 @@ export function mountEsolHub(host) {
   if (!host) return;
   let band = hubBand();
   let activePillar = "access-prep";
+  let allTests = [];
 
   // On the ESOL Teacher view (?role=esol), collapse the secondary planner fold unless a ?task= deep-link is active.
   try {
@@ -301,6 +300,7 @@ export function mountEsolHub(host) {
     const stationActivities = activities.filter((a) => a.group === "stations");
     const dataTools = dataAndClassToolLinks(band);
     const bandText = bandLabel(band);
+    const tests = isEarlyBand(band) ? [] : allTests.filter((t) => t.band === band);
     const accessPrepHubHref = `${BASE}/access-prep?grades=${encodeURIComponent(band)}`;
 
     host.innerHTML = toHtml(html`
@@ -387,6 +387,42 @@ export function mountEsolHub(host) {
               </div>
             </article>`,
           )}
+          ${
+            tests.length
+              ? html`<article class="eh-domain-card is-tests" id="ehPracticeTests">
+                  <div class="eh-domain-head">
+                    <span class="eh-domain-ico" aria-hidden="true">${icon("tests")}</span>
+                    <h3>WIDA Practice Tests</h3>
+                  </div>
+                  <ul class="eh-test-list" role="list">
+                    ${tests.map(
+                      (t) => html`<li>
+                        <a href="${BASE}/test/${t.id}"
+                          ><strong>${t.title}</strong
+                          ><span>${t.items} questions · ~${t.minutes} min</span></a
+                        >
+                      </li>`,
+                    )}
+                  </ul>
+                  <div class="eh-domain-actions">
+                    <a class="btn btn-primary small" href="${BASE}/tests?grades=${encodeURIComponent(band)}"
+                      >All practice tests →</a
+                    >
+                    <a class="eh-domain-link" href="#tests">Teacher keys &amp; links</a>
+                  </div>
+                </article>`
+              : ""
+          }
+          <article class="eh-domain-card is-data" id="ehDataStudio">
+            <div class="eh-domain-head">
+              <span class="eh-domain-ico" aria-hidden="true">${icon(DATA_STUDIO_CARD.icon)}</span>
+              <h3>${DATA_STUDIO_CARD.label}</h3>
+            </div>
+            <p class="eh-domain-blurb">${DATA_STUDIO_CARD.blurb}</p>
+            <div class="eh-domain-actions">
+              <a class="btn btn-primary small" href="${dataStudioHref(band)}">${DATA_STUDIO_CARD.cta}</a>
+            </div>
+          </article>
         </div>
 
         <details class="eh-essentials">
@@ -454,8 +490,8 @@ export function mountEsolHub(host) {
             <h2 id="ehDataTitle">WIDA Data &amp; Class Tools</h2>
             <p>Analyze ACCESS scores, run live classes, review student work, and build custom printables.</p>
           </div>
-          <a class="btn btn-primary" href="/access-teacher/predictive/?grades=${encodeURIComponent(band)}">
-            ${icon("growth")} Open WIDA Data Studio →
+          <a class="btn btn-primary" href="${dataStudioHref(band)}">
+            ${icon("growth")} ${DATA_STUDIO_CARD.cta}
           </a>
         </div>
 
@@ -526,4 +562,10 @@ export function mountEsolHub(host) {
   });
 
   render();
+  loadIndex()
+    .then((index) => {
+      allTests = index.tests || [];
+      render();
+    })
+    .catch(() => {});
 }
