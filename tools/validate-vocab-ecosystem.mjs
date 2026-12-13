@@ -30,7 +30,7 @@ const note = (message) => problems.push(message);
 
 const bank = read("vocabulary.json").items || [];
 const passages = read("passages.json").items || [];
-const programs = read("teacher-programs.json");
+const programs = read("classroom-programs.json");
 
 const ids = new Set();
 const wordSenses = new Map();

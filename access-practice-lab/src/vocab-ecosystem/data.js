@@ -42,7 +42,7 @@ export async function loadPassages() {
 }
 
 export async function loadTeacherPrograms() {
-  return json("teacher-programs.json", {
+  return json("classroom-programs.json", {
     FIVE_DAY_ROUTINE: [],
     FALSE_FRIENDS: [],
     INTERVENTION_TRACKS: [],

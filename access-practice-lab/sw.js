@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "17401e4bddf7";
+const BUILD_HASH = "02104cd4607d";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -1275,8 +1275,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
   "/access-practice-lab/src/museum/living.js?v=d07fa",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=d8eeb",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=73564",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=f7336",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=27541",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -2090,7 +2090,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/vocab-academy/wordstudy/record.js?v=d4a31",
   "/access-practice-lab/src/vocab-curriculum/view.js?v=d1c66",
   "/access-practice-lab/src/vocab-ecosystem/api.js?v=ee3e7",
-  "/access-practice-lab/src/vocab-ecosystem/data.js?v=22333",
+  "/access-practice-lab/src/vocab-ecosystem/data.js?v=cd90e",
   "/access-practice-lab/src/vocab-ecosystem/model.js?v=ed9d1",
   "/access-practice-lab/src/vocab-ecosystem/registry.js?v=e69b2",
   "/access-practice-lab/src/vocab-ecosystem/speech.js?v=dc8e7",
@@ -2931,6 +2931,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/content/vocab-academy/gK/u12.json",
   "/access-practice-lab/content/vocab-academy/index.json",
   "/access-practice-lab/content/vocab-academy/morphology.json",
+  "/access-practice-lab/content/vocab-ecosystem/classroom-programs.json",
   "/access-practice-lab/content/vocab-ecosystem/passages.json",
   "/access-practice-lab/content/vocab-ecosystem/vocabulary.json",
   "/access-practice-lab/content/warmup-early.json",

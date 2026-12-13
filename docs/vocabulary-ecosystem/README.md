@@ -94,7 +94,7 @@ Rules for a registered word:
 - `passages.json` — 5 passages: Reading Studio (pond, neighbourhood), The
   Language Museum (harbor), Math Fluency Lab (garden), Science Discourse
   (seed lab).
-- `teacher-programs.json` — the five-day routine, five false friends and three
+- `classroom-programs.json` — the five-day routine, five false friends and three
   15-minute intervention tracks.
 
 The 32 words were drafted in AI Studio and reviewed here against the examples,
