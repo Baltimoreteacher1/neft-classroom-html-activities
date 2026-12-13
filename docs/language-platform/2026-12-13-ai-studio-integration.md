@@ -1,7 +1,7 @@
 # Unified Learning Experience export — native integration record
 
-**Reviewed:** 2026-12-13  
-**Source:** `~/Downloads/the-language-page (3)` (Google AI Studio export, downloaded 14:05)  
+**Reviewed:** 2026-12-13
+**Source:** `~/Downloads/the-language-page (3)` (Google AI Studio export, downloaded 14:05)
 **Production source:** `neft-classroom-html-activities`, Cloudflare Pages through `npm run ship`
 
 ## Integration decision
