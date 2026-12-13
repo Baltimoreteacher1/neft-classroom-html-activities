@@ -229,6 +229,9 @@ function doneReader(band) {
 }
 
 export async function render(ctx, I, domain) {
+  const picture = ["Speaking", "Listening"].includes(domain)
+    ? await import("./picture-talk.js").then(m => m.pictureHTML(I, domain)).catch(() => "")
+    : "";
   const band = ctx.band;
   const minutes = getFamily(ctx.prefs).minutes || DEFAULT_LENGTH;
   const rows = await bandRows(band).catch(() => []);
@@ -266,6 +269,7 @@ export async function render(ctx, I, domain) {
         </div>
       </header>
       ${switchHTML(I, domain, band)}
+      ${picture}
       <div class="fd-top">
         ${startHTML(I, { set, minutes, band, domain })}
         <section class="fd-help" aria-labelledby="fdHelpTitle">

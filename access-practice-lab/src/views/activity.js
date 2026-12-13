@@ -21,6 +21,7 @@ import { CONTENT_BANDS } from "../bands.js";
 import { findActivity, loadDomain, loadEsGuide, loadEsStrings, loadFamilyCoach, loadLessonLearn, loadShared, ordered } from "../content.js";
 import { buildCoaching } from "../family/coach.js";
 import { copilotHTML } from "../family/copilot.js";
+import { listenPadHTML, mountListenPad, listenAttempt } from "../family/listen-pad.js";
 import { getFamily } from "../family/state.js";
 import { award, getEngagement, saveEngagement } from "../engagement.js";
 import { i18nFor, makeI18n } from "../i18n.js";
@@ -330,6 +331,7 @@ function stimulusHTML(a, ctx, glossed) {
   // only the player (play, stop, speed) and, after an answer, the plain transcript.
   const lab = listening && a.script && mode === "supported";
   return html`${listening && a.script ? listenPlayerHTML(a.id, a.script, { rate: ctx.prefs.rate }) : ""}
+  ${lab ? listenPadHTML(I, a.id, listeningPurpose(a)?.kind) : ""}
   ${lab ? listeningStrategyHTML(a.id, { purpose: listeningPurpose(a), parts: listeningSegments(a.script), played: playCount(a.id) > 0 || answeredOnce, notes: loadListenNotes(storage, a.id), open: listenLabOpen }) : ""}
   ${listening && a.script && answeredOnce ? transcriptHTML(a.id, a.script, lab ? { interactive: true, tags: listenTags.get(a.id), target: c?.diag && !c.ok ? c.diag.segment : null } : {}) : ""} ${cur.domain === "Speaking" && a.type === "constructed" ? html`${speakStageHTML(a, I)}${visualsHTML({ ...a, picture: undefined })}` : visualsHTML(a)}
   ${cur.domain === "Writing" && a.type === "constructed" ? writingSceneHTML(a, I) : ""}
@@ -1039,6 +1041,7 @@ function check(a, ctx) {
   tries.set(a.id, n);
   signal?.v.step(5);
   // Learn with help: a wrong listening answer gets a rule-based trap diagnosis when one clearly applies.
+  if (mode === "supported" && isListening(cur.domain, a)) listenAttempt(ok, n === 1, helpUsed.has(a.id));
   const diag = !ok && mode === "supported" && isListening(cur.domain, a) ? diagnoseListening(a, answer) : null;
   const sure = normalizeSure(sureNow.get(a.id));
   sureNow.delete(a.id);
@@ -1632,6 +1635,7 @@ export function onKey(e) {
 }
 
 export function mount(root, ctx) {
+  mountListenPad(root);
   if (earlyActive) return early.mount(root, ctx, i18nFor(ctx), cur);
   const owner = cur;
   applyMarks(root);

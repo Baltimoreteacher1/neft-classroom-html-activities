@@ -3,19 +3,15 @@
 import { html, raw } from "../util.js";
 
 export const SCENE_SPOTS = {
-  dinner: { plate: [34, 70], pitcher: [70, 52], window: [84, 22] },
-  walk: { tree: [18, 48], sign: [72, 58], sky: [62, 18] },
-  car: { road: [50, 82], glass: [50, 38], bag: [78, 62] },
-  chores: { sink: [28, 58], basket: [72, 62], soap: [48, 72] },
-  bedtime: { lamp: [16, 48], book: [48, 62], moon: [82, 18] },
-  waiting: { chair: [28, 62], clock: [72, 22], door: [86, 52] },
+  dinner: { plate: [27, 73], pitcher: [79, 53], window: [81, 16] },
+  walk: { tree: [19, 45], sign: [86, 21], sky: [62, 26] },
+  car: { road: [48, 49], glass: [26, 24], bag: [79, 71] },
+  chores: { sink: [21, 65], basket: [76, 63], soap: [48, 54] },
+  bedtime: { lamp: [16, 33], book: [56, 68], moon: [84, 15] },
+  waiting: { chair: [24, 64], clock: [58, 22], door: [86, 51] },
 };
 
 const pair = (I, o) => (o && typeof o === "object" ? I.T(o.en, o.es) : "");
-
-function svg(inner) {
-  return `<svg class="fam-scene-svg" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false">${inner}</svg>`;
-}
 
 // Flat-shaded rooms with layered depth. No gradients or ids: the same markup is inlined as a thumbnail and as the stage,
 // and shared ids would collide. Palette stays navy / teal / off-white / amber / coral. Each named spot (SCENE_SPOTS)
@@ -291,7 +287,14 @@ const SCENES = {
 
 export function sceneSVG(place) {
   const draw = SCENES[place] || SCENES.dinner;
-  return raw(svg(draw()));
+  const index = Math.max(0, Object.keys(SCENE_SPOTS).indexOf(place));
+  // Each cell is 600 × 400 atlas units. Trim the seams and keep the vector fallback underneath.
+  const x = (index % 2) * 600 + 3;
+  const y = Math.floor(index / 2) * 400 + 2;
+  return raw(`<svg class="fam-scene-svg" viewBox="0 0 594 396" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <g transform="scale(.825 1.1)">${draw()}</g>
+    <image href="/access-practice-lab/pictures/family-places.webp" x="-${x}" y="-${y}" width="1200" height="1200"/>
+  </svg>`);
 }
 
 export function sceneStageHTML(I, { place, spots = [], activeSpot = "", minutes = 5, label }) {

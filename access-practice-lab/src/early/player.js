@@ -13,6 +13,7 @@
 //     handwriting sheet with the picture, the sentence frame and lines.
 // It reads and writes the same practice record as the classic activity page, so Passport and the room lists count
 // audio-first work too. Results are practice evidence, never a level or score.
+import { listenPadHTML, listenAttempt } from "../family/listen-pad.js";
 import { audioFirstOn, BAND_INFO } from "../bands.js";
 import { isCorrect, missNotes } from "../grade.js";
 import { isRecording } from "../recorder.js";
@@ -235,6 +236,7 @@ function stageHTML(a, cur, I) {
   const passage = asList(a.passage);
   return html`${a.scene ? html`<figure class="early-scene">${raw(sceneSVG(a.scene, I.mode === "es" ? "es" : "en"))}</figure>` : ""}
   ${listening ? html`<p class="early-actions"><button type="button" class="btn early-big" data-early-story>${icon("listening")} ${I.T("Hear the story again", "Escuchar el cuento otra vez")}</button></p>` : ""}
+  ${listening ? listenPadHTML(I, a.id, "gist", true) : ""}
   ${listening ? storyPrintHTML(I, a) : ""}
   ${
     !listening && passage.length
@@ -402,6 +404,7 @@ export function onClick(e, ctx, I, cur, save) {
     }
     const ok = isCorrect(a, answerFor(a));
     st.tries += 1;
+    if (isListening(cur.domain, a)) listenAttempt(ok, st.tries === 1, false);
     // A wrong pick with an authored note says what that choice missed (never which choice is right).
     const note = ok ? "" : missNotes(a, answerFor(a))[0]?.note || "";
     st.checked = { ok, note };

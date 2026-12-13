@@ -172,3 +172,10 @@ export function onClick(e, ctx) {
   });
   return true;
 }
+
+export function mount(root, ctx) {
+  const panel = root.querySelector("[data-picture-talk]");
+  if (panel) import("./picture-talk.js").then(({ mountPicture }) => {
+    if (panel.isConnected) mountPicture(panel, ctx);
+  });
+}
