@@ -112,6 +112,9 @@ input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--teal-ink
 textarea{min-height:110px;resize:vertical;line-height:1.5}
 .field-note{font-size:.82rem;color:var(--ink-soft);margin:4px 0 0}
 .frame{background:var(--teal-soft);border:1px dashed rgba(31,166,162,.6);border-radius:10px;padding:10px 13px;font-size:.92rem;margin:0 0 10px}
+.figure{margin:0 0 12px;background:#FCFAF3;border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px}
+.figure svg{display:block;width:100%;max-width:250px;height:auto;margin:0 auto}
+.figure figcaption{font-size:.85rem;color:var(--ink-soft);text-align:center;margin-top:6px}
 
 /* Item actions + feedback */
 .actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0 0}
@@ -261,6 +264,22 @@ footer p{margin:.3em 0}
   }
   function m(text) { return '<span class="math">' + text + '</span>'; }
 
+  /* Cube picture for the volume problem. The drawing carries no numbers that
+     grading depends on; the caption repeats the edge length in words. */
+  function cubeFigure(side, captionEn, captionEs) {
+    return '<figure class="figure">' +
+      '<svg viewBox="0 0 320 292" role="img" aria-label="A cube with one edge labeled ' + side + '." focusable="false">' +
+      '<polygon points="50,90 190,90 190,230 50,230" fill="#DFF2EE" stroke="#17324D" stroke-width="2"></polygon>' +
+      '<polygon points="50,90 110,45 250,45 190,90" fill="#F7F4EC" stroke="#17324D" stroke-width="2"></polygon>' +
+      '<polygon points="190,90 250,45 250,185 190,230" fill="#C7E7E3" stroke="#17324D" stroke-width="2"></polygon>' +
+      '<line x1="50" y1="250" x2="190" y2="250" stroke="#24323F" stroke-width="2"></line>' +
+      '<line x1="50" y1="244" x2="50" y2="256" stroke="#24323F" stroke-width="2"></line>' +
+      '<line x1="190" y1="244" x2="190" y2="256" stroke="#24323F" stroke-width="2"></line>' +
+      '<text x="120" y="278" text-anchor="middle" font-family="Atkinson Hyperlegible, system-ui, sans-serif" font-size="17" font-weight="700" fill="#24323F">' + side + '</text>' +
+      '</svg>' +
+      '<figcaption>' + bi(captionEn, captionEs) + '</figcaption></figure>';
+  }
+
   /* ---------- bilingual helper ---------- */
   function bi(en, es) {
     return '<span class="lang-en">' + en + '</span><span class="lang-es" lang="es">' + es + '</span>';
@@ -275,138 +294,140 @@ footer p{margin:.3em 0}
       id: 'q1', group: 'powers', number: '1', type: 'text', std: '6.EE.A.1', points: 1,
       typeLabel: { en: 'Enter an expression', es: 'Escribe una expresión' },
       stem: {
-        en: 'Enter using an exponent: ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7),
-        es: 'Escribe con un exponente: ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7)
+        en: 'Enter using an exponent: ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9),
+        es: 'Escribe con un exponente: ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9)
       },
       label: { en: 'Your expression', es: 'Tu expresión' },
-      accept: ['(6/7)^4'],
-      placeholder: '(6/7)^4',
+      accept: ['(2/9)^5'],
+      placeholder: '(2/9)^5',
       note: { en: 'Type a power with the caret key: base^exponent.', es: 'Escribe una potencia con el símbolo ^: base^exponente.' },
       hints: [
-        { en: 'The base is the fraction ' + frac(6, 7) + '. Count how many times it is a factor.', es: 'La base es la fracción ' + frac(6, 7) + '. Cuenta cuántas veces es factor.' },
-        { en: 'The fraction is a factor 4 times. Write the base once, then the exponent 4.', es: 'La fracción es factor 4 veces. Escribe la base una vez y luego el exponente 4.' }
+        { en: 'The base is the fraction ' + frac(2, 9) + '. Count how many times it is a factor.', es: 'La base es la fracción ' + frac(2, 9) + '. Cuenta cuántas veces es factor.' },
+        { en: 'The fraction is a factor 5 times. Write the base once, then the exponent 5.', es: 'La fracción es factor 5 veces. Escribe la base una vez y luego el exponente 5.' }
       ],
       wrong: { en: 'Check the base and the exponent. The base is the whole fraction and the exponent counts the factors.', es: 'Revisa la base y el exponente. La base es toda la fracción y el exponente cuenta los factores.' },
       explain: {
-        en: '<span class="math">(' + frac(6, 7) + ')<sup>4</sup></span> means four factors of ' + frac(6, 7) + '. The exponent counts the factors; it does not multiply the fraction by 4.',
-        es: '<span class="math">(' + frac(6, 7) + ')<sup>4</sup></span> significa cuatro factores de ' + frac(6, 7) + '. El exponente cuenta los factores; no multiplica la fracción por 4.'
+        en: '<span class="math">(' + frac(2, 9) + ')<sup>5</sup></span> means five factors of ' + frac(2, 9) + '. The exponent counts the factors; it does not multiply the fraction by 5.',
+        es: '<span class="math">(' + frac(2, 9) + ')<sup>5</sup></span> significa cinco factores de ' + frac(2, 9) + '. El exponente cuenta los factores; no multiplica la fracción por 5.'
       }
     },
     {
       id: 'q2', group: 'powers', number: '2', type: 'multi', std: '6.EE.A.1', points: 1,
       typeLabel: { en: 'Select all that apply', es: 'Selecciona todas las que correspondan' },
       stem: {
-        en: 'Which expressions are equivalent to ' + power(7, 4) + '? Choose all that apply.',
-        es: '¿Qué expresiones son equivalentes a ' + power(7, 4) + '? Elige todas las que correspondan.'
+        en: 'Which expressions are equivalent to ' + power(4, 5) + '? Choose all that apply.',
+        es: '¿Qué expresiones son equivalentes a ' + power(4, 5) + '? Elige todas las que correspondan.'
       },
       options: {
-        en: [m('7 · 4'), m('7 · 7 · 7 · 7'), m('4 · 4 · 4 · 4 · 4 · 4 · 4'), m('28'), m('2,401'), m('16,384')],
-        es: [m('7 · 4'), m('7 · 7 · 7 · 7'), m('4 · 4 · 4 · 4 · 4 · 4 · 4'), m('28'), m('2,401'), m('16,384')]
+        en: [m('4 · 5'), m('4 · 4 · 4 · 4 · 4'), m('5 · 5 · 5 · 5'), m('20'), m('1,024'), m('625')],
+        es: [m('4 · 5'), m('4 · 4 · 4 · 4 · 4'), m('5 · 5 · 5 · 5'), m('20'), m('1,024'), m('625')]
       },
       correct: [1, 4],
       feedback: {
         en: [
-          '7 · 4 multiplies the base by the exponent. A power repeats the base.',
-          'Four factors of 7 — this is the repeated product.',
-          'Seven factors of 4. The base is 7, not 4.',
-          '28 is 7 × 4, not 7⁴.',
-          '7 × 7 × 7 × 7 = 2,401.',
-          '16,384 is 4⁷, not 7⁴.'
+          '4 · 5 multiplies the base by the exponent. A power repeats the base.',
+          'Five factors of 4 — this is the repeated product.',
+          'Four factors of 5. The base is 4, not 5.',
+          '20 is 4 × 5, not 4⁵.',
+          '4 × 4 × 4 × 4 × 4 = 1,024.',
+          '625 is 5⁴, not 4⁵.'
         ],
         es: [
-          '7 · 4 multiplica la base por el exponente. Una potencia repite la base.',
-          'Cuatro factores de 7: este es el producto repetido.',
-          'Siete factores de 4. La base es 7, no 4.',
-          '28 es 7 × 4, no 7⁴.',
-          '7 × 7 × 7 × 7 = 2,401.',
-          '16,384 es 4⁷, no 7⁴.'
+          '4 · 5 multiplica la base por el exponente. Una potencia repite la base.',
+          'Cinco factores de 4: este es el producto repetido.',
+          'Cuatro factores de 5. La base es 4, no 5.',
+          '20 es 4 × 5, no 4⁵.',
+          '4 × 4 × 4 × 4 × 4 = 1,024.',
+          '625 es 5⁴, no 4⁵.'
         ]
       },
       hints: [
-        { en: 'The exponent 4 tells how many times the base 7 is a factor.', es: 'El exponente 4 dice cuántas veces la base 7 es factor.' },
-        { en: 'Evaluate 7 × 7 × 7 × 7, then look for that number in the list.', es: 'Evalúa 7 × 7 × 7 × 7 y busca ese número en la lista.' }
+        { en: 'The exponent 5 tells how many times the base 4 is a factor.', es: 'El exponente 5 dice cuántas veces la base 4 es factor.' },
+        { en: 'Evaluate 4 × 4 × 4 × 4 × 4, then look for that number in the list.', es: 'Evalúa 4 × 4 × 4 × 4 × 4 y busca ese número en la lista.' }
       ],
       wrong: { en: 'Look again. Find the repeated product and the value of the power.', es: 'Mira de nuevo. Busca el producto repetido y el valor de la potencia.' },
       explain: {
-        en: power(7, 4) + ' = 7 · 7 · 7 · 7 = 2,401. Only those two options name the same value.',
-        es: power(7, 4) + ' = 7 · 7 · 7 · 7 = 2,401. Solo esas dos opciones nombran el mismo valor.'
+        en: power(4, 5) + ' = 4 · 4 · 4 · 4 · 4 = 1,024. Only those two options name the same value.',
+        es: power(4, 5) + ' = 4 · 4 · 4 · 4 · 4 = 1,024. Solo esas dos opciones nombran el mismo valor.'
       }
     },
     {
       id: 'q3a', group: 'powers', number: '3A', type: 'text', std: '6.EE.A.1', points: 1,
       typeLabel: { en: 'Enter an expression', es: 'Escribe una expresión' },
+      figure: cubeFigure('2.6 in', 'A cube-shaped jewelry box. Each edge is 2.6 inches long.', 'Una caja de joyería con forma de cubo. Cada arista mide 2.6 pulgadas.'),
       stem: {
-        en: 'A cube-shaped jewelry box has side lengths of 4.7 inches. The formula for the volume of a cube is ' + m('V = s³') + ', where ' + m('s') + ' is the length of one side. Write a numerical expression using an exponent to represent the volume of the jewelry box.',
-        es: 'Una caja de joyería con forma de cubo tiene lados de 4.7 pulgadas. La fórmula del volumen de un cubo es ' + m('V = s³') + ', donde ' + m('s') + ' es la longitud de un lado. Escribe una expresión numérica con un exponente que represente el volumen de la caja.'
+        en: 'A cube-shaped jewelry box has side lengths of 2.6 inches. The formula for the volume of a cube is ' + m('V = s³') + ', where ' + m('s') + ' is the length of one side. Write a numerical expression using an exponent to represent the volume of the jewelry box.',
+        es: 'Una caja de joyería con forma de cubo tiene lados de 2.6 pulgadas. La fórmula del volumen de un cubo es ' + m('V = s³') + ', donde ' + m('s') + ' es la longitud de un lado. Escribe una expresión numérica con un exponente que represente el volumen de la caja.'
       },
       label: { en: 'Volume expression', es: 'Expresión del volumen' },
-      accept: ['4.7^3'],
-      placeholder: '4.7^3',
+      accept: ['2.6^3'],
+      placeholder: '2.6^3',
       note: { en: 'Keep the expression. Do not evaluate it in this part.', es: 'Deja la expresión. No la evalúes en esta parte.' },
       hints: [
-        { en: 'Replace ' + m('s') + ' with 4.7 in ' + m('V = s³') + '.', es: 'Reemplaza ' + m('s') + ' por 4.7 en ' + m('V = s³') + '.' },
-        { en: 'The exponent 3 stays. The expression is 4.7³.', es: 'El exponente 3 se queda. La expresión es 4.7³.' }
+        { en: 'Replace ' + m('s') + ' with 2.6 in ' + m('V = s³') + '.', es: 'Reemplaza ' + m('s') + ' por 2.6 en ' + m('V = s³') + '.' },
+        { en: 'The exponent 3 stays. The expression is 2.6³.', es: 'El exponente 3 se queda. La expresión es 2.6³.' }
       ],
       wrong: { en: 'Use the formula. Substitute the side length and keep the exponent 3.', es: 'Usa la fórmula. Sustituye la longitud del lado y conserva el exponente 3.' },
       explain: {
-        en: m('V = s³') + ' with ' + m('s = 4.7') + ' gives ' + m('4.7³') + '.',
-        es: m('V = s³') + ' con ' + m('s = 4.7') + ' da ' + m('4.7³') + '.'
+        en: m('V = s³') + ' with ' + m('s = 2.6') + ' gives ' + m('2.6³') + '.',
+        es: m('V = s³') + ' con ' + m('s = 2.6') + ' da ' + m('2.6³') + '.'
       }
     },
     {
       id: 'q3b', group: 'powers', number: '3B', type: 'number', std: '6.EE.A.1', points: 1,
       typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
+      figure: cubeFigure('2.6 in', 'The same cube. The volume is s × s × s.', 'El mismo cubo. El volumen es s × s × s.'),
       stem: {
         en: 'Use a calculator to evaluate your expression. What is the volume of the jewelry box? Enter your answer in cubic inches.',
         es: 'Usa una calculadora para evaluar tu expresión. ¿Cuál es el volumen de la caja de joyería? Escribe tu respuesta en pulgadas cúbicas.'
       },
       label: { en: 'Cubic inches', es: 'Pulgadas cúbicas' },
-      accept: ['103.823'],
+      accept: ['17.576'],
       placeholder: 'cubic inches',
       hints: [
-        { en: m('4.7 × 4.7 = 22.09'), es: m('4.7 × 4.7 = 22.09') },
-        { en: m('22.09 × 4.7 = 103.823'), es: m('22.09 × 4.7 = 103.823') }
+        { en: m('2.6 × 2.6 = 6.76'), es: m('2.6 × 2.6 = 6.76') },
+        { en: m('6.76 × 2.6 = 17.576'), es: m('6.76 × 2.6 = 17.576') }
       ],
-      wrong: { en: 'Multiply 4.7 by itself three times. Check the decimal places.', es: 'Multiplica 4.7 por sí mismo tres veces. Revisa los decimales.' },
+      wrong: { en: 'Multiply 2.6 by itself three times. Check the decimal places.', es: 'Multiplica 2.6 por sí mismo tres veces. Revisa los decimales.' },
       explain: {
-        en: m('4.7³ = 4.7 × 4.7 × 4.7 = 103.823') + ' cubic inches.',
-        es: m('4.7³ = 4.7 × 4.7 × 4.7 = 103.823') + ' pulgadas cúbicas.'
+        en: m('2.6³ = 2.6 × 2.6 × 2.6 = 17.576') + ' cubic inches.',
+        es: m('2.6³ = 2.6 × 2.6 × 2.6 = 17.576') + ' pulgadas cúbicas.'
       }
     },
     {
       id: 'q4', group: 'powers', number: '4', type: 'choice', std: '6.EE.A.1', points: 1,
       typeLabel: { en: 'Choose one', es: 'Elige una' },
       stem: {
-        en: 'A student is evaluating an expression that starts with ' + power(3, 2) + '. Which statement correctly describes how the student should evaluate ' + power(3, 2) + '?',
-        es: 'Un estudiante evalúa una expresión que empieza con ' + power(3, 2) + '. ¿Qué oración describe correctamente cómo debe evaluar ' + power(3, 2) + '?'
+        en: 'A student is evaluating an expression that starts with ' + power(6, 2) + '. Which statement correctly describes how the student should evaluate ' + power(6, 2) + '?',
+        es: 'Un estudiante evalúa una expresión que empieza con ' + power(6, 2) + '. ¿Qué oración describe correctamente cómo debe evaluar ' + power(6, 2) + '?'
       },
       options: {
-        en: ['Multiply 3 by 2', 'Add 3 and 2', 'Multiply 3 by itself', 'Multiply 3 by itself three times'],
-        es: ['Multiplicar 3 por 2', 'Sumar 3 y 2', 'Multiplicar 3 por sí mismo', 'Multiplicar 3 por sí mismo tres veces']
+        en: ['Multiply 6 by 2', 'Add 6 and 2', 'Multiply 6 by itself', 'Multiply 6 by itself three times'],
+        es: ['Multiplicar 6 por 2', 'Sumar 6 y 2', 'Multiplicar 6 por sí mismo', 'Multiplicar 6 por sí mismo tres veces']
       },
       correct: [2],
       feedback: {
         en: [
-          '3 × 2 doubles the base. An exponent is not a factor.',
+          '6 × 2 doubles the base. An exponent is not a factor.',
           'An exponent tells you to multiply, not add.',
-          '3² means 3 × 3.',
-          'Three factors of 3 is 3³, not 3².'
+          '6² means 6 × 6.',
+          'Three factors of 6 is 6³, not 6².'
         ],
         es: [
-          '3 × 2 duplica la base. Un exponente no es un factor.',
+          '6 × 2 duplica la base. Un exponente no es un factor.',
           'El exponente indica multiplicar, no sumar.',
-          '3² significa 3 × 3.',
-          'Tres factores de 3 es 3³, no 3².'
+          '6² significa 6 × 6.',
+          'Tres factores de 6 es 6³, no 6².'
         ]
       },
       hints: [
         { en: 'The exponent counts how many times the base is used as a factor.', es: 'El exponente cuenta cuántas veces se usa la base como factor.' },
-        { en: '3² has two factors of 3.', es: '3² tiene dos factores de 3.' }
+        { en: '6² has two factors of 6.', es: '6² tiene dos factores de 6.' }
       ],
       wrong: { en: 'An exponent counts factors. It does not multiply the base by the exponent.', es: 'Un exponente cuenta factores. No multiplica la base por el exponente.' },
       explain: {
-        en: power(3, 2) + ' means 3 used as a factor 2 times: ' + m('3 × 3 = 9') + '.',
-        es: power(3, 2) + ' significa 3 usado como factor 2 veces: ' + m('3 × 3 = 9') + '.'
+        en: power(6, 2) + ' means 6 used as a factor 2 times: ' + m('6 × 6 = 36') + '.',
+        es: power(6, 2) + ' significa 6 usado como factor 2 veces: ' + m('6 × 6 = 36') + '.'
       }
     },
 
@@ -415,50 +436,50 @@ footer p{margin:.3em 0}
       id: 'q5', group: 'parts', number: '5', type: 'multi', std: '6.EE.A.2.b', points: 1,
       typeLabel: { en: 'Select all that apply', es: 'Selecciona todas las que correspondan' },
       stem: {
-        en: 'Which sentences about the expression ' + m('3s + ½ + 4s² + 6s + 9') + ' are true? Choose all that apply.',
-        es: '¿Qué oraciones sobre la expresión ' + m('3s + ½ + 4s² + 6s + 9') + ' son verdaderas? Elige todas las que correspondan.'
+        en: 'Which sentences about the expression ' + m('5n + ⅓ + 2n² + 4n + 7') + ' are true? Choose all that apply.',
+        es: '¿Qué oraciones sobre la expresión ' + m('5n + ⅓ + 2n² + 4n + 7') + ' son verdaderas? Elige todas las que correspondan.'
       },
       options: {
         en: [
-          '3, 4 and 6 are coefficients.',
-          '½ and 9 are constants.',
+          '5, 2 and 4 are coefficients.',
+          '⅓ and 7 are constants.',
           'There are 5 terms.',
-          '3s and 6s are like terms.',
-          '3s, 4s² and 6s are like terms.'
+          '5n and 4n are like terms.',
+          '5n, 2n² and 4n are like terms.'
         ],
         es: [
-          '3, 4 y 6 son coeficientes.',
-          '½ y 9 son constantes.',
+          '5, 2 y 4 son coeficientes.',
+          '⅓ y 7 son constantes.',
           'Hay 5 términos.',
-          '3s y 6s son términos semejantes.',
-          '3s, 4s² y 6s son términos semejantes.'
+          '5n y 4n son términos semejantes.',
+          '5n, 2n² y 4n son términos semejantes.'
         ]
       },
       correct: [0, 1, 2, 3],
       feedback: {
         en: [
-          '3 multiplies s, 4 multiplies s², and 6 multiplies s.',
-          '½ and 9 have no variable, so they are constants.',
-          'List them: 3s, ½, 4s², 6s and 9.',
-          'Same variable and same exponent (s¹), so they are like terms.',
-          'The exponents differ (s¹ and s²), so they are not like terms.'
+          '5 multiplies n, 2 multiplies n², and 4 multiplies n.',
+          '⅓ and 7 have no variable, so they are constants.',
+          'List them: 5n, ⅓, 2n², 4n and 7.',
+          'Same variable and same exponent (n¹), so they are like terms.',
+          'The exponents differ (n¹ and n²), so they are not like terms.'
         ],
         es: [
-          '3 multiplica a s, 4 multiplica a s² y 6 multiplica a s.',
-          '½ y 9 no tienen variable, así que son constantes.',
-          'Cuéntalos: 3s, ½, 4s², 6s y 9.',
-          'Misma variable y mismo exponente (s¹), así que son términos semejantes.',
-          'Los exponentes son diferentes (s¹ y s²), así que no son términos semejantes.'
+          '5 multiplica a n, 2 multiplica a n² y 4 multiplica a n.',
+          '⅓ y 7 no tienen variable, así que son constantes.',
+          'Cuéntalos: 5n, ⅓, 2n², 4n y 7.',
+          'Misma variable y mismo exponente (n¹), así que son términos semejantes.',
+          'Los exponentes son diferentes (n¹ y n²), así que no son términos semejantes.'
         ]
       },
       hints: [
-        { en: 'List the terms first: 3s, ½, 4s², 6s, 9.', es: 'Primero lista los términos: 3s, ½, 4s², 6s, 9.' },
+        { en: 'List the terms first: 5n, ⅓, 2n², 4n, 7.', es: 'Primero lista los términos: 5n, ⅓, 2n², 4n, 7.' },
         { en: 'A constant has no variable. Like terms need the same variable with the same exponent.', es: 'Una constante no tiene variable. Los términos semejantes necesitan la misma variable con el mismo exponente.' }
       ],
       wrong: { en: 'Check each sentence against the expression, one at a time.', es: 'Comprueba cada oración con la expresión, una por una.' },
       explain: {
-        en: 'The expression has 5 terms. The coefficients are 3, 4 and 6. The constants are ½ and 9. Only 3s and 6s are like terms.',
-        es: 'La expresión tiene 5 términos. Los coeficientes son 3, 4 y 6. Las constantes son ½ y 9. Solo 3s y 6s son términos semejantes.'
+        en: 'The expression has 5 terms. The coefficients are 5, 2 and 4. The constants are ⅓ and 7. Only 5n and 4n are like terms.',
+        es: 'La expresión tiene 5 términos. Los coeficientes son 5, 2 y 4. Las constantes son ⅓ y 7. Solo 5n y 4n son términos semejantes.'
       }
     },
 
@@ -467,97 +488,97 @@ footer p{margin:.3em 0}
       id: 'q6', group: 'write', number: '6', type: 'text', std: '6.EE.A.2.a', points: 1,
       typeLabel: { en: 'Enter an expression', es: 'Escribe una expresión' },
       stem: {
-        en: 'Enter an algebraic expression for this situation. Use ' + m('a') + ' as the variable. Six less than seven and one-half times the number of acres of land Joe has.',
-        es: 'Escribe una expresión algebraica para esta situación. Usa ' + m('a') + ' como variable. Seis menos que siete y medio veces el número de acres de tierra que tiene Joe.'
+        en: 'Enter an algebraic expression for this situation. Use ' + m('m') + ' as the variable. Nine less than four and three-quarters times the number of miles Rosa runs.',
+        es: 'Escribe una expresión algebraica para esta situación. Usa ' + m('m') + ' como variable. Nueve menos que cuatro y tres cuartos veces el número de millas que corre Rosa.'
       },
       label: { en: 'Algebraic expression', es: 'Expresión algebraica' },
-      accept: ['7.5a-6', '7.5*a-6'],
-      placeholder: '7.5a − 6',
-      note: { en: 'Use the variable a. Keep the coefficients as decimals.', es: 'Usa la variable a. Escribe los coeficientes como decimales.' },
+      accept: ['4.75m-9', '4.75*m-9'],
+      placeholder: '4.75m − 9',
+      note: { en: 'Use the variable m. Keep the coefficient as a decimal.', es: 'Usa la variable m. Escribe el coeficiente como decimal.' },
       hints: [
-        { en: 'Seven and one-half times ' + m('a') + ' is ' + m('7.5a') + '.', es: 'Siete y medio veces ' + m('a') + ' es ' + m('7.5a') + '.' },
-        { en: '“Six less than” means subtract 6 from that product.', es: '“Seis menos que” significa restar 6 a ese producto.' }
+        { en: 'Four and three-quarters times ' + m('m') + ' is ' + m('4.75m') + '.', es: 'Cuatro y tres cuartos veces ' + m('m') + ' es ' + m('4.75m') + '.' },
+        { en: '“Nine less than” means subtract 9 from that product.', es: '“Nueve menos que” significa restar 9 a ese producto.' }
       ],
-      wrong: { en: '“Less than” subtracts 6 from the product. It does not subtract the product from 6.', es: '“Menos que” resta 6 al producto. No resta el producto de 6.' },
+      wrong: { en: '“Less than” subtracts 9 from the product. It does not subtract the product from 9.', es: '“Menos que” resta 9 al producto. No resta el producto de 9.' },
       explain: {
-        en: m('7.5a − 6') + '. The product comes first, then 6 is taken away.',
-        es: m('7.5a − 6') + '. Primero va el producto y luego se quita 6.'
+        en: m('4.75m − 9') + '. The product comes first, then 9 is taken away.',
+        es: m('4.75m − 9') + '. Primero va el producto y luego se quita 9.'
       }
     },
     {
       id: 'q7', group: 'write', number: '7', type: 'number', std: '6.EE.A.2.c', points: 1,
       typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
       stem: {
-        en: 'A school is preparing supply bags for an event. Each bag requires ' + frac(3, 4) + ' yard of ribbon. The school prepares 16 bags and uses 3 more yards of ribbon for decorations. The expression ' + m('16a + b') + ' represents the total ribbon, where ' + m('a') + ' is the ribbon for each bag and ' + m('b') + ' is the ribbon for decorations. How many total yards of ribbon does the school use?',
-        es: 'Una escuela prepara bolsas de útiles para un evento. Cada bolsa necesita ' + frac(3, 4) + ' de yarda de listón. La escuela prepara 16 bolsas y usa 3 yardas más de listón para las decoraciones. La expresión ' + m('16a + b') + ' representa el listón total, donde ' + m('a') + ' es el listón de cada bolsa y ' + m('b') + ' es el listón de las decoraciones. ¿Cuántas yardas de listón usa la escuela en total?'
+        en: 'A school is preparing supply bags for an event. Each bag requires ' + frac(2, 3) + ' yard of ribbon. The school prepares 15 bags and uses 4 more yards of ribbon for decorations. The expression ' + m('15a + b') + ' represents the total ribbon, where ' + m('a') + ' is the ribbon for each bag and ' + m('b') + ' is the ribbon for decorations. How many total yards of ribbon does the school use?',
+        es: 'Una escuela prepara bolsas de útiles para un evento. Cada bolsa necesita ' + frac(2, 3) + ' de yarda de listón. La escuela prepara 15 bolsas y usa 4 yardas más de listón para las decoraciones. La expresión ' + m('15a + b') + ' representa el listón total, donde ' + m('a') + ' es el listón de cada bolsa y ' + m('b') + ' es el listón de las decoraciones. ¿Cuántas yardas de listón usa la escuela en total?'
       },
       label: { en: 'Total yards', es: 'Yardas en total' },
-      accept: ['15'],
+      accept: ['14'],
       placeholder: 'yards',
       hints: [
-        { en: 'Substitute ' + m('a = ¾') + ' and ' + m('b = 3') + '.', es: 'Sustituye ' + m('a = ¾') + ' y ' + m('b = 3') + '.' },
-        { en: m('16 × ¾ = 12') + '. Then add the 3 yards for decorations.', es: m('16 × ¾ = 12') + '. Luego suma las 3 yardas de las decoraciones.' }
+        { en: 'Substitute ' + m('a = ⅔') + ' and ' + m('b = 4') + '.', es: 'Sustituye ' + m('a = ⅔') + ' y ' + m('b = 4') + '.' },
+        { en: m('15 × ⅔ = 10') + '. Then add the 4 yards for decorations.', es: m('15 × ⅔ = 10') + '. Luego suma las 4 yardas de las decoraciones.' }
       ],
-      wrong: { en: 'Multiply the ribbon for one bag by 16, then add the decoration ribbon.', es: 'Multiplica el listón de una bolsa por 16 y luego suma el listón de las decoraciones.' },
+      wrong: { en: 'Multiply the ribbon for one bag by 15, then add the decoration ribbon.', es: 'Multiplica el listón de una bolsa por 15 y luego suma el listón de las decoraciones.' },
       explain: {
-        en: m('16 × ¾ + 3 = 12 + 3 = 15') + ' yards.',
-        es: m('16 × ¾ + 3 = 12 + 3 = 15') + ' yardas.'
+        en: m('15 × ⅔ + 4 = 10 + 4 = 14') + ' yards.',
+        es: m('15 × ⅔ + 4 = 10 + 4 = 14') + ' yardas.'
       }
     },
     {
       id: 'q8a', group: 'write', number: '8A', type: 'choice', std: '6.EE.A.2.c', points: 1,
       typeLabel: { en: 'Choose one', es: 'Elige una' },
       stem: {
-        en: 'Jared and Missy are buying refreshments for their class party. Jared is buying a variety case of juice for $20. Missy is buying ' + m('g') + ' cartons of grape juice for $2 each and ' + m('a') + ' cartons of apple juice for $3 each. Which algebraic expression represents the difference between what Missy paid and what Jared paid?',
-        es: 'Jared y Missy compran refrescos para la fiesta de su clase. Jared compra un paquete variado de jugos por $20. Missy compra ' + m('g') + ' cartones de jugo de uva a $2 cada uno y ' + m('a') + ' cartones de jugo de manzana a $3 cada uno. ¿Qué expresión algebraica representa la diferencia entre lo que pagó Missy y lo que pagó Jared?'
+        en: 'Jared and Missy are buying refreshments for their class party. Jared is buying a variety case of juice for $18. Missy is buying ' + m('g') + ' cartons of grape juice for $4 each and ' + m('a') + ' cartons of apple juice for $2 each. Which algebraic expression represents the difference between what Missy paid and what Jared paid?',
+        es: 'Jared y Missy compran refrescos para la fiesta de su clase. Jared compra un paquete variado de jugos por $18. Missy compra ' + m('g') + ' cartones de jugo de uva a $4 cada uno y ' + m('a') + ' cartones de jugo de manzana a $2 cada uno. ¿Qué expresión algebraica representa la diferencia entre lo que pagó Missy y lo que pagó Jared?'
       },
       options: {
-        en: [m('(2g + 3a) − 20'), m('20 − 2g + 3a'), m('20 − 2a + 3g'), m('(3g + 2a) − 20')],
-        es: [m('(2g + 3a) − 20'), m('20 − 2g + 3a'), m('20 − 2a + 3g'), m('(3g + 2a) − 20')]
+        en: [m('(4g + 2a) − 18'), m('18 − 4g + 2a'), m('18 − 4a + 2g'), m('(2g + 4a) − 18')],
+        es: [m('(4g + 2a) − 18'), m('18 − 4g + 2a'), m('18 − 4a + 2g'), m('(2g + 4a) − 18')]
       },
       correct: [0],
       feedback: {
         en: [
-          'Missy pays 2g + 3a. Subtract Jared’s 20 to show how much more she paid.',
-          '20 − 2g + 3a does not subtract all of Missy’s total from 20.',
-          '20 − 2a + 3g swaps the prices and the order of the subtraction.',
-          '(3g + 2a) − 20 swaps the prices: grape juice is $2 and apple juice is $3.'
+          'Missy pays 4g + 2a. Subtract Jared’s 18 to show how much more she paid.',
+          '18 − 4g + 2a does not subtract all of Missy’s total from 18.',
+          '18 − 4a + 2g swaps the prices and the order of the subtraction.',
+          '(2g + 4a) − 18 swaps the prices: grape juice is $4 and apple juice is $2.'
         ],
         es: [
-          'Missy paga 2g + 3a. Resta los 20 de Jared para mostrar cuánto más pagó ella.',
-          '20 − 2g + 3a no resta todo el total de Missy de 20.',
-          '20 − 2a + 3g cambia los precios y el orden de la resta.',
-          '(3g + 2a) − 20 cambia los precios: el jugo de uva cuesta $2 y el de manzana $3.'
+          'Missy paga 4g + 2a. Resta los 18 de Jared para mostrar cuánto más pagó ella.',
+          '18 − 4g + 2a no resta todo el total de Missy de 18.',
+          '18 − 4a + 2g cambia los precios y el orden de la resta.',
+          '(2g + 4a) − 18 cambia los precios: el jugo de uva cuesta $4 y el de manzana $2.'
         ]
       },
       hints: [
-        { en: 'Missy’s total is ' + m('2g + 3a') + '.', es: 'El total de Missy es ' + m('2g + 3a') + '.' },
-        { en: '“Difference” means subtract Jared’s $20 from Missy’s total.', es: '“Diferencia” significa restar los $20 de Jared al total de Missy.' }
+        { en: 'Missy’s total is ' + m('4g + 2a') + '.', es: 'El total de Missy es ' + m('4g + 2a') + '.' },
+        { en: '“Difference” means subtract Jared’s $18 from Missy’s total.', es: '“Diferencia” significa restar los $18 de Jared al total de Missy.' }
       ],
-      wrong: { en: 'Match each price with its juice: grape $2, apple $3. Then subtract 20.', es: 'Une cada precio con su jugo: uva $2, manzana $3. Luego resta 20.' },
+      wrong: { en: 'Match each price with its juice: grape $4, apple $2. Then subtract 18.', es: 'Une cada precio con su jugo: uva $4, manzana $2. Luego resta 18.' },
       explain: {
-        en: m('(2g + 3a) − 20') + '. Missy pays 2g + 3a; Jared pays 20.',
-        es: m('(2g + 3a) − 20') + '. Missy paga 2g + 3a; Jared paga 20.'
+        en: m('(4g + 2a) − 18') + '. Missy pays 4g + 2a; Jared pays 18.',
+        es: m('(4g + 2a) − 18') + '. Missy paga 4g + 2a; Jared paga 18.'
       }
     },
     {
       id: 'q8b', group: 'write', number: '8B', type: 'number', std: '6.EE.A.2.c', points: 1,
       typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
       stem: {
-        en: 'Missy buys 4 cartons of grape juice and 8 cartons of apple juice. How much more does she spend than Jared? Enter the answer in dollars.',
-        es: 'Missy compra 4 cartones de jugo de uva y 8 cartones de jugo de manzana. ¿Cuánto más gasta ella que Jared? Escribe la respuesta en dólares.'
+        en: 'Missy buys 6 cartons of grape juice and 5 cartons of apple juice. How much more does she spend than Jared? Enter the answer in dollars.',
+        es: 'Missy compra 6 cartones de jugo de uva y 5 cartones de jugo de manzana. ¿Cuánto más gasta ella que Jared? Escribe la respuesta en dólares.'
       },
       label: { en: 'Dollars more', es: 'Dólares de más' },
-      accept: ['12'],
+      accept: ['16'],
       placeholder: 'dollars',
       hints: [
-        { en: m('2 × 4 + 3 × 8'), es: m('2 × 4 + 3 × 8') },
-        { en: m('8 + 24 = 32') + '. Then subtract Jared’s $20.', es: m('8 + 24 = 32') + '. Luego resta los $20 de Jared.' }
+        { en: m('4 × 6 + 2 × 5'), es: m('4 × 6 + 2 × 5') },
+        { en: m('24 + 10 = 34') + '. Then subtract Jared’s $18.', es: m('24 + 10 = 34') + '. Luego resta los $18 de Jared.' }
       ],
-      wrong: { en: 'Find Missy’s total first, then subtract 20.', es: 'Primero halla el total de Missy y luego resta 20.' },
+      wrong: { en: 'Find Missy’s total first, then subtract 18.', es: 'Primero halla el total de Missy y luego resta 18.' },
       explain: {
-        en: m('2 × 4 + 3 × 8 = 8 + 24 = 32') + '. Missy pays $32, which is ' + m('32 − 20 = 12') + ' dollars more than Jared.',
-        es: m('2 × 4 + 3 × 8 = 8 + 24 = 32') + '. Missy paga $32, que son ' + m('32 − 20 = 12') + ' dólares más que Jared.'
+        en: m('4 × 6 + 2 × 5 = 24 + 10 = 34') + '. Missy pays $34, which is ' + m('34 − 18 = 16') + ' dollars more than Jared.',
+        es: m('4 × 6 + 2 × 5 = 24 + 10 = 34') + '. Missy paga $34, que son ' + m('34 − 18 = 16') + ' dólares más que Jared.'
       }
     },
 
@@ -566,12 +587,12 @@ footer p{margin:.3em 0}
       id: 'q9', group: 'equiv', number: '9', type: 'open', std: '6.EE.A.4', points: 2,
       typeLabel: { en: 'Explain your thinking', es: 'Explica tu razonamiento' },
       stem: {
-        en: 'Are the expressions ' + m('3(x + 2) + 2x') + ' and ' + m('2(x + 3) + 3x') + ' equivalent? Explain.',
-        es: '¿Son equivalentes las expresiones ' + m('3(x + 2) + 2x') + ' y ' + m('2(x + 3) + 3x') + '? Explica.'
+        en: 'Are the expressions ' + m('4(x + 3) + 2x') + ' and ' + m('3(x + 4) + 3x') + ' equivalent? Explain.',
+        es: '¿Son equivalentes las expresiones ' + m('4(x + 3) + 2x') + ' y ' + m('3(x + 4) + 3x') + '? Explica.'
       },
       frame: {
-        en: '3(x + 2) + 2x = ___ + ___ + ___ = ___. 2(x + 3) + 3x = ___. They are / are not equivalent because ___.',
-        es: '3(x + 2) + 2x = ___ + ___ + ___ = ___. 2(x + 3) + 3x = ___. Son / no son equivalentes porque ___.'
+        en: '4(x + 3) + 2x = ___ + ___ + ___ = ___. 3(x + 4) + 3x = ___. They are / are not equivalent because ___.',
+        es: '4(x + 3) + 2x = ___ + ___ + ___ = ___. 3(x + 4) + 3x = ___. Son / no son equivalentes porque ___.'
       },
       label: { en: 'Your explanation', es: 'Tu explicación' },
       checklist: {
@@ -580,48 +601,48 @@ footer p{margin:.3em 0}
       },
       hints: [
         { en: 'Use the distributive property on each expression.', es: 'Usa la propiedad distributiva en cada expresión.' },
-        { en: m('3x + 6 + 2x') + ' and ' + m('2x + 6 + 3x') + '. Combine like terms.', es: m('3x + 6 + 2x') + ' y ' + m('2x + 6 + 3x') + '. Combina los términos semejantes.' },
-        { en: 'Both simplify to ' + m('5x + 6') + '.', es: 'Las dos se simplifican a ' + m('5x + 6') + '.' }
+        { en: m('4x + 12 + 2x') + ' and ' + m('3x + 12 + 3x') + '. Combine like terms.', es: m('4x + 12 + 2x') + ' y ' + m('3x + 12 + 3x') + '. Combina los términos semejantes.' },
+        { en: 'Both simplify to ' + m('6x + 12') + '.', es: 'Las dos se simplifican a ' + m('6x + 12') + '.' }
       ],
       model: {
-        en: '3(x + 2) + 2x = 3x + 6 + 2x = 5x + 6. 2(x + 3) + 3x = 2x + 6 + 3x = 5x + 6. Both simplify to the same expression, so they are equivalent for every value of x.',
-        es: '3(x + 2) + 2x = 3x + 6 + 2x = 5x + 6. 2(x + 3) + 3x = 2x + 6 + 3x = 5x + 6. Las dos se simplifican a la misma expresión, así que son equivalentes para todo valor de x.'
+        en: '4(x + 3) + 2x = 4x + 12 + 2x = 6x + 12. 3(x + 4) + 3x = 3x + 12 + 3x = 6x + 12. Both simplify to the same expression, so they are equivalent for every value of x.',
+        es: '4(x + 3) + 2x = 4x + 12 + 2x = 6x + 12. 3(x + 4) + 3x = 3x + 12 + 3x = 6x + 12. Las dos se simplifican a la misma expresión, así que son equivalentes para todo valor de x.'
       }
     },
     {
       id: 'q10', group: 'equiv', number: '10', type: 'choice', std: '6.EE.A.4', points: 1,
       typeLabel: { en: 'Choose one', es: 'Elige una' },
       stem: {
-        en: 'Which expression is equivalent to ' + m('4x + 12') + '?',
-        es: '¿Qué expresión es equivalente a ' + m('4x + 12') + '?'
+        en: 'Which expression is equivalent to ' + m('8x + 20') + '?',
+        es: '¿Qué expresión es equivalente a ' + m('8x + 20') + '?'
       },
       options: {
-        en: [m('2(2x + 4) + 2'), m('2(2x + 3) + 9'), m('4(x + 2) + 4'), m('8(½x + 2) − 2')],
-        es: [m('2(2x + 4) + 2'), m('2(2x + 3) + 9'), m('4(x + 2) + 4'), m('8(½x + 2) − 2')]
+        en: [m('2(4x + 5) + 4'), m('4(2x + 4) + 2'), m('4(2x + 3) + 8'), m('2(4x + 6) + 9')],
+        es: [m('2(4x + 5) + 4'), m('4(2x + 4) + 2'), m('4(2x + 3) + 8'), m('2(4x + 6) + 9')]
       },
       correct: [2],
       feedback: {
         en: [
-          '2(2x + 4) + 2 = 4x + 8 + 2 = 4x + 10.',
-          '2(2x + 3) + 9 = 4x + 6 + 9 = 4x + 15.',
-          '4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12.',
-          '8(½x + 2) − 2 = 4x + 16 − 2 = 4x + 14.'
+          '2(4x + 5) + 4 = 8x + 10 + 4 = 8x + 14.',
+          '4(2x + 4) + 2 = 8x + 16 + 2 = 8x + 18.',
+          '4(2x + 3) + 8 = 8x + 12 + 8 = 8x + 20.',
+          '2(4x + 6) + 9 = 8x + 12 + 9 = 8x + 21.'
         ],
         es: [
-          '2(2x + 4) + 2 = 4x + 8 + 2 = 4x + 10.',
-          '2(2x + 3) + 9 = 4x + 6 + 9 = 4x + 15.',
-          '4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12.',
-          '8(½x + 2) − 2 = 4x + 16 − 2 = 4x + 14.'
+          '2(4x + 5) + 4 = 8x + 10 + 4 = 8x + 14.',
+          '4(2x + 4) + 2 = 8x + 16 + 2 = 8x + 18.',
+          '4(2x + 3) + 8 = 8x + 12 + 8 = 8x + 20.',
+          '2(4x + 6) + 9 = 8x + 12 + 9 = 8x + 21.'
         ]
       },
       hints: [
         { en: 'Distribute first, then combine like terms.', es: 'Primero distribuye y luego combina términos semejantes.' },
-        { en: 'For the correct one: ' + m('4(x + 2) + 4 = 4x + 8 + 4') + '.', es: 'Para la correcta: ' + m('4(x + 2) + 4 = 4x + 8 + 4') + '.' }
+        { en: 'For the correct one: ' + m('4(2x + 3) + 8 = 8x + 12 + 8') + '.', es: 'Para la correcta: ' + m('4(2x + 3) + 8 = 8x + 12 + 8') + '.' }
       ],
-      wrong: { en: 'Simplify each option to a two-term expression and compare with 4x + 12.', es: 'Simplifica cada opción a una expresión de dos términos y compárala con 4x + 12.' },
+      wrong: { en: 'Simplify each option to a two-term expression and compare with 8x + 20.', es: 'Simplifica cada opción a una expresión de dos términos y compárala con 8x + 20.' },
       explain: {
-        en: m('4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12') + '.',
-        es: m('4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12') + '.'
+        en: m('4(2x + 3) + 8 = 8x + 12 + 8 = 8x + 20') + '.',
+        es: m('4(2x + 3) + 8 = 8x + 12 + 8 = 8x + 20') + '.'
       }
     },
 
@@ -630,69 +651,69 @@ footer p{margin:.3em 0}
       id: 'q11', group: 'factors', number: '11', type: 'fields', std: '6.NS.B.4', points: 1,
       typeLabel: { en: 'Enter three numbers', es: 'Escribe tres números' },
       stem: {
-        en: 'A chef made 36 spring rolls and 64 baozi. She will serve them on identical plates. There will be the same number of spring rolls on each plate, and the same number of baozi on each plate. What is the greatest number of plates the chef can create? How many of each item will there be on each plate?',
-        es: 'Una chef hizo 36 rollos de primavera y 64 baozi. Los servirá en platos idénticos. Habrá la misma cantidad de rollos de primavera en cada plato y la misma cantidad de baozi en cada plato. ¿Cuál es el mayor número de platos que puede crear? ¿Cuántos de cada alimento habrá en cada plato?'
+        en: 'A chef made 45 spring rolls and 75 baozi. She will serve them on identical plates. There will be the same number of spring rolls on each plate, and the same number of baozi on each plate. What is the greatest number of plates the chef can create? How many of each item will there be on each plate?',
+        es: 'Una chef hizo 45 rollos de primavera y 75 baozi. Los servirá en platos idénticos. Habrá la misma cantidad de rollos de primavera en cada plato y la misma cantidad de baozi en cada plato. ¿Cuál es el mayor número de platos que puede crear? ¿Cuántos de cada alimento habrá en cada plato?'
       },
       fields: [
-        { label: { en: 'Plates', es: 'Platos' }, accept: ['4'], placeholder: 'plates' },
-        { label: { en: 'Spring rolls on each plate', es: 'Rollos de primavera en cada plato' }, accept: ['9'], placeholder: 'spring rolls' },
-        { label: { en: 'Baozi on each plate', es: 'Baozi en cada plato' }, accept: ['16'], placeholder: 'baozi' }
+        { label: { en: 'Plates', es: 'Platos' }, accept: ['15'], placeholder: 'plates' },
+        { label: { en: 'Spring rolls on each plate', es: 'Rollos de primavera en cada plato' }, accept: ['3'], placeholder: 'spring rolls' },
+        { label: { en: 'Baozi on each plate', es: 'Baozi en cada plato' }, accept: ['5'], placeholder: 'baozi' }
       ],
       hints: [
-        { en: 'The greatest number of plates is the GCF of 36 and 64.', es: 'El mayor número de platos es el MCD de 36 y 64.' },
-        { en: 'Factors of 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. Factors of 64: 1, 2, 4, 8, 16, 32, 64.', es: 'Factores de 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. Factores de 64: 1, 2, 4, 8, 16, 32, 64.' },
+        { en: 'The greatest number of plates is the GCF of 45 and 75.', es: 'El mayor número de platos es el MCD de 45 y 75.' },
+        { en: 'Factors of 45: 1, 3, 5, 9, 15, 45. Factors of 75: 1, 3, 5, 15, 25, 75.', es: 'Factores de 45: 1, 3, 5, 9, 15, 45. Factores de 75: 1, 3, 5, 15, 25, 75.' },
         { en: 'Divide each total by the GCF.', es: 'Divide cada total entre el MCD.' }
       ],
       wrong: { en: 'Find the GCF first. Then divide each total by that number.', es: 'Primero halla el MCD. Luego divide cada total entre ese número.' },
       explain: {
-        en: 'GCF(36, 64) = 4. So there are 4 plates, with ' + m('36 ÷ 4 = 9') + ' spring rolls and ' + m('64 ÷ 4 = 16') + ' baozi on each plate.',
-        es: 'MCD(36, 64) = 4. Así que hay 4 platos, con ' + m('36 ÷ 4 = 9') + ' rollos de primavera y ' + m('64 ÷ 4 = 16') + ' baozi en cada plato.'
+        en: 'GCF(45, 75) = 15. So there are 15 plates, with ' + m('45 ÷ 15 = 3') + ' spring rolls and ' + m('75 ÷ 15 = 5') + ' baozi on each plate.',
+        es: 'MCD(45, 75) = 15. Así que hay 15 platos, con ' + m('45 ÷ 15 = 3') + ' rollos de primavera y ' + m('75 ÷ 15 = 5') + ' baozi en cada plato.'
       }
     },
     {
       id: 'q12', group: 'factors', number: '12', type: 'number', std: '6.NS.B.4', points: 1,
       typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
       stem: {
-        en: 'Edgardo bikes a lap every 9 minutes. Roberto bikes a lap every 12 minutes. If they start at the same time, after how many minutes will they reach the starting point together for the first time?',
-        es: 'Edgardo da una vuelta en bicicleta cada 9 minutos. Roberto da una vuelta cada 12 minutos. Si empiezan al mismo tiempo, ¿después de cuántos minutos llegan juntos al punto de partida por primera vez?'
+        en: 'Edgardo bikes a lap every 8 minutes. Roberto bikes a lap every 10 minutes. If they start at the same time, after how many minutes will they reach the starting point together for the first time?',
+        es: 'Edgardo da una vuelta en bicicleta cada 8 minutos. Roberto da una vuelta cada 10 minutos. Si empiezan al mismo tiempo, ¿después de cuántos minutos llegan juntos al punto de partida por primera vez?'
       },
       label: { en: 'Minutes', es: 'Minutos' },
-      accept: ['36'],
+      accept: ['40'],
       placeholder: 'minutes',
       hints: [
-        { en: 'List multiples of 9 and multiples of 12.', es: 'Haz una lista de los múltiplos de 9 y de los múltiplos de 12.' },
-        { en: '9, 18, 27, 36 … and 12, 24, 36 …', es: '9, 18, 27, 36 … y 12, 24, 36 …' }
+        { en: 'List multiples of 8 and multiples of 10.', es: 'Haz una lista de los múltiplos de 8 y de los múltiplos de 10.' },
+        { en: '8, 16, 24, 32, 40 … and 10, 20, 30, 40 …', es: '8, 16, 24, 32, 40 … y 10, 20, 30, 40 …' }
       ],
       wrong: { en: 'They meet at the first multiple the two lists share.', es: 'Se encuentran en el primer múltiplo que comparten las dos listas.' },
       explain: {
-        en: 'The LCM of 9 and 12 is 36, so they meet at the start after 36 minutes.',
-        es: 'El MCM de 9 y 12 es 36, así que se encuentran en el punto de partida después de 36 minutos.'
+        en: 'The LCM of 8 and 10 is 40, so they meet at the start after 40 minutes.',
+        es: 'El MCM de 8 y 10 es 40, así que se encuentran en el punto de partida después de 40 minutos.'
       }
     },
     {
       id: 'q13', group: 'factors', number: '13', type: 'open', std: '6.EE.A.3', points: 2,
       typeLabel: { en: 'Explain your thinking', es: 'Explica tu razonamiento' },
       stem: {
-        en: 'Use the greatest common factor to write ' + m('28x + 42') + ' as a product of a sum. Explain.',
-        es: 'Usa el máximo común divisor para escribir ' + m('28x + 42') + ' como el producto de una suma. Explica.'
+        en: 'Use the greatest common factor to write ' + m('36x + 45') + ' as a product of a sum. Explain.',
+        es: 'Usa el máximo común divisor para escribir ' + m('36x + 45') + ' como el producto de una suma. Explica.'
       },
       frame: {
-        en: 'The GCF of 28 and 42 is ___. 28x + 42 = ___ ( ___ x + ___ ). I divided each term by the GCF, so ___.',
-        es: 'El MCD de 28 y 42 es ___. 28x + 42 = ___ ( ___ x + ___ ). Dividí cada término entre el MCD, así que ___.'
+        en: 'The GCF of 36 and 45 is ___. 36x + 45 = ___ ( ___ x + ___ ). I divided each term by the GCF, so ___.',
+        es: 'El MCD de 36 y 45 es ___. 36x + 45 = ___ ( ___ x + ___ ). Dividí cada término entre el MCD, así que ___.'
       },
       label: { en: 'Your explanation', es: 'Tu explicación' },
       checklist: {
-        en: ['I found the GCF of 28 and 42.', 'I divided both terms by the GCF.', 'I wrote a product of a sum and checked it by distributing.'],
-        es: ['Hallé el MCD de 28 y 42.', 'Dividí los dos términos entre el MCD.', 'Escribí un producto de una suma y lo comprobé distribuyendo.']
+        en: ['I found the GCF of 36 and 45.', 'I divided both terms by the GCF.', 'I wrote a product of a sum and checked it by distributing.'],
+        es: ['Hallé el MCD de 36 y 45.', 'Dividí los dos términos entre el MCD.', 'Escribí un producto de una suma y lo comprobé distribuyendo.']
       },
       hints: [
-        { en: 'Factors of 28: 1, 2, 4, 7, 14, 28. Factors of 42: 1, 2, 3, 6, 7, 14, 21, 42.', es: 'Factores de 28: 1, 2, 4, 7, 14, 28. Factores de 42: 1, 2, 3, 6, 7, 14, 21, 42.' },
-        { en: 'The GCF is 14.', es: 'El MCD es 14.' },
-        { en: m('28x ÷ 14 = 2x') + ' and ' + m('42 ÷ 14 = 3') + '.', es: m('28x ÷ 14 = 2x') + ' y ' + m('42 ÷ 14 = 3') + '.' }
+        { en: 'Factors of 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. Factors of 45: 1, 3, 5, 9, 15, 45.', es: 'Factores de 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. Factores de 45: 1, 3, 5, 9, 15, 45.' },
+        { en: 'The GCF is 9.', es: 'El MCD es 9.' },
+        { en: m('36x ÷ 9 = 4x') + ' and ' + m('45 ÷ 9 = 5') + '.', es: m('36x ÷ 9 = 4x') + ' y ' + m('45 ÷ 9 = 5') + '.' }
       ],
       model: {
-        en: 'The GCF of 28 and 42 is 14. 28x ÷ 14 = 2x and 42 ÷ 14 = 3, so 28x + 42 = 14(2x + 3). Check: 14(2x + 3) = 28x + 42.',
-        es: 'El MCD de 28 y 42 es 14. 28x ÷ 14 = 2x y 42 ÷ 14 = 3, así que 28x + 42 = 14(2x + 3). Comprobación: 14(2x + 3) = 28x + 42.'
+        en: 'The GCF of 36 and 45 is 9. 36x ÷ 9 = 4x and 45 ÷ 9 = 5, so 36x + 45 = 9(4x + 5). Check: 9(4x + 5) = 36x + 45.',
+        es: 'El MCD de 36 y 45 es 9. 36x ÷ 9 = 4x y 45 ÷ 9 = 5, así que 36x + 45 = 9(4x + 5). Comprobación: 9(4x + 5) = 36x + 45.'
       }
     }
   ];
@@ -706,7 +727,7 @@ footer p{margin:.3em 0}
   ];
 
   var TOTAL = ITEMS.length;
-  var KEY = 'ewl-u6-test-practice-v1';
+  var KEY = 'ewl-u6-test-practice-v2';
   var state = { v: 1, lang: 'en', values: {}, status: {}, hints: {} };
 
   /* ---------- storage ---------- */
@@ -847,6 +868,7 @@ footer p{margin:.3em 0}
     return '<section class="q" id="' + item.id + '" data-qid="' + item.id + '" aria-labelledby="' + item.id + '-h">' +
       '<h3 id="' + item.id + '-h" class="sr-only">' + bi('Question', 'Pregunta') + ' ' + item.number + '</h3>' +
       head +
+      (item.figure || '') +
       '<div class="stem">' + bi(item.stem.en, item.stem.es) + '</div>' +
       control +
       actionsHTML(item) +
