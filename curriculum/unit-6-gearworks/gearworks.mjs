@@ -24,11 +24,14 @@ import {
   TOTAL_CHARGES,
 } from "./gearworks-model.mjs";
 
+import { createCourse, DIRECTIONS, moveBot } from "./gearworks-course.mjs";
+
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const state = {
   started: false,
   station: 0,
+  docked: null,
   queue: [],
   current: null,
   lang: "en",
@@ -192,7 +195,7 @@ const storage = {
   },
   write() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(buildSave({ station: state.station, records: state.records })));
+      localStorage.setItem(SAVE_KEY, JSON.stringify(buildSave({ station: state.station, records: state.records, docked: state.docked })));
       if (els.saveState) els.saveState.dataset.saved = String(Date.now());
     } catch {
       /* private mode: the shift still works, it just cannot resume later */
@@ -1051,7 +1054,7 @@ function finishStation() {
   els.bannerNext.onclick = () => {
     els.banner.hidden = true;
     if (isLast) finishRun();
-    else openStation(state.station + 1);
+    else enterCourse(state.station + 1);
   };
   els.bannerNext.focus();
 }
@@ -1187,7 +1190,8 @@ function finishRun() {
     state.station = 0;
     document.body.classList.remove("is-finale");
     snapshot();
-    openStation(0);
+    state.chain = 0;
+    enterCourse(0);
   });
   actions.append(print, again, fresh);
 
@@ -1247,7 +1251,7 @@ function advanceRepair() {
 
 function describeSave(save) {
   const summary = summarize(save.records);
-  if (!summary.solved) return "";
+  if (!summary.solved) return state.lang === "es" ? "Terminal alcanzada." : "Repair terminal reached.";
   return state.lang === "es"
     ? `Progreso guardado: ${summary.charges} de ${summary.totalCharges} cargas.`
     : `Saved progress: ${summary.charges} of ${summary.totalCharges} charges.`;
@@ -1264,9 +1268,10 @@ function boot() {
   els.finale.hidden = true;
 
   const save = storage.read();
-  if (save && summarize(save.records).solved > 0) {
+  if (save && (save.docked !== null || summarize(save.records).solved > 0)) {
     state.records = save.records;
     state.station = save.station;
+    state.docked = save.docked;
     state.chain = summarize(save.records).cleanChain;
     els.start.textContent = state.lang === "es" ? "Continuar misión" : "Resume mission";
     els.resumeNote.hidden = false;
@@ -1280,6 +1285,7 @@ function boot() {
       storage.clear();
       state.records = emptyRecords();
       state.station = 0;
+      state.docked = null;
       state.chain = 0;
       els.resumeNote.hidden = true;
       fresh.remove();
@@ -1292,11 +1298,173 @@ function boot() {
   snapshot();
 }
 
+const worldView = $("#world");
+const worldCanvas = $("#world-canvas");
+const worldGrid = $("#world-grid");
+const moveButtons = [...worldView.querySelectorAll("[data-move]")];
+const worldCopy = {
+  en: {
+    intro: "Collect all three cells to unlock the terminal.",
+    blocked: "A wall blocks that way.",
+    locked: "The terminal needs all three cells.",
+    shock: "Live wire! Back at the entrance. You kept your cells.",
+    cell: "Cell collected.",
+    ready: "Terminal unlocked. Drive onto it to dock.",
+    directions: ["North", "South", "West", "East"],
+    tile: { "#": "wall", "=": "live wire", T: "terminal", C: "cell", ".": "clear" },
+  },
+  es: {
+    intro: "Recoge las tres celdas para desbloquear la terminal.",
+    blocked: "Hay una pared en esa dirección.",
+    locked: "La terminal necesita las tres celdas.",
+    shock: "¡Cable con corriente! Volviste a la entrada. Conservas tus celdas.",
+    cell: "Celda recogida.",
+    ready: "Terminal desbloqueada. Lleva el robot hasta allí.",
+    directions: ["Norte", "Sur", "Oeste", "Este"],
+    tile: { "#": "pared", "=": "cable con corriente", T: "terminal", C: "celda", ".": "libre" },
+  },
+};
+let course;
+let worldRenderer;
+
+function paintCourse() {
+  const copy = worldCopy[state.lang];
+  const es = state.lang === "es";
+  const [x, y] = course.position;
+  const collected = course.total - course.cells.size;
+  $("#world-title").textContent = t(STATIONS[state.station].name);
+  $("#world-sector").textContent = `Sector ${state.station + 1} / ${STATIONS.length}`;
+  $("#world-cells").textContent = `${collected} / ${course.total} ${es ? "celdas" : "cells"}`;
+  const nearby = Object.entries(DIRECTIONS).map(([name, [dx, dy]], index) => {
+    const tile = course.tiles[y + dy]?.[x + dx];
+    const symbol = course.cells.has(`${x + dx},${y + dy}`) ? "C" : tile === "C" || tile === "S" ? "." : tile || "#";
+    const description = copy.tile[symbol];
+    moveButtons.find((button) => button.dataset.move === name).setAttribute("aria-label", copy.directions[index]);
+    return `${copy.directions[index]}: ${description}`;
+  });
+  const goals = [];
+  for (const [row, line] of course.tiles.entries()) {
+    const col = line.indexOf("T");
+    if (col >= 0) goals.push([copy.tile.T, col, row]);
+  }
+  for (const key of course.cells) goals.push([copy.tile.C, ...key.split(",").map(Number)]);
+  const coordinate = (col, row) => es ? `fila ${row + 1}, columna ${col + 1}` : `row ${row + 1}, column ${col + 1}`;
+  $("#world-navigation").textContent = [...nearby, ...goals.map(([label, col, row]) => `${label}: ${coordinate(col, row)}`)].join(". ");
+  const message = course.event === "cell" && !course.cells.size ? copy.ready : copy[course.event] ?? (course.event ? "" : copy.intro);
+  $("#world-status").textContent = [message, coordinate(x, y)].filter(Boolean).join(" · ");
+
+  if (worldRenderer) {
+    worldRenderer.render(state.calm);
+    return;
+  }
+  for (const tile of worldGrid.children) {
+    const { col, row, kind } = tile.dataset;
+    const bot = Number(col) === x && Number(row) === y;
+    const cell = course.cells.has(`${col},${row}`);
+    const symbols = { T: course.cells.size ? "×" : "▣", "=": "⚡", "#": "▪" };
+    tile.textContent = bot ? "◆" : cell ? "⬢" : symbols[kind] ?? "";
+    tile.classList.toggle("has-bot", bot);
+    tile.classList.toggle("has-cell", cell);
+    tile.classList.toggle("is-ready", kind === "T" && !course.cells.size);
+  }
+}
+
+async function enterCourse(index) {
+  if (index >= STATIONS.length) {
+    finishRun();
+    return;
+  }
+
+  state.station = index;
+  state.docked = null;
+  state.started = true;
+  state.scene?.dispose();
+  state.scene = null;
+  document.body.classList.add("no-scene");
+  els.boot.hidden = true;
+  els.play.hidden = true;
+  els.finale.hidden = true;
+  worldView.hidden = false;
+  worldCanvas.hidden = true;
+  worldGrid.hidden = false;
+  const currentCourse = createCourse(index);
+  course = currentCourse;
+  worldGrid.replaceChildren();
+  for (const [row, line] of course.tiles.entries()) {
+    for (const [col, kind] of [...line].entries()) {
+      const square = document.createElement("span");
+      Object.assign(square.dataset, { row, col, kind });
+      worldGrid.append(square);
+    }
+  }
+  paintCourse();
+  snapshot();
+  $("#world-title").focus();
+  window.scrollTo(0, 0);
+  try {
+    const { createWorld } = await import("./gearworks-world.mjs");
+    if (course !== currentCourse) return;
+    worldRenderer = createWorld(worldCanvas, course, index);
+    worldGrid.hidden = true;
+    worldCanvas.hidden = false;
+    paintCourse();
+  } catch {
+    // The same map and controls remain playable without WebGL.
+  }
+}
+
+function steer(direction) {
+  if (!course) return;
+  moveBot(course, direction);
+  if (course.event === "cell") play("good");
+  if (course.event === "shock") play("bad");
+  if (course.event !== "dock") {
+    paintCourse();
+    return;
+  }
+  course = null;
+  state.docked = state.station;
+  storage.write();
+  worldRenderer?.dispose();
+  worldRenderer = null;
+  worldView.hidden = true;
+  openStation(state.station);
+  els.stem.setAttribute("tabindex", "-1");
+  els.stem.focus();
+}
+
+for (const button of moveButtons) button.addEventListener("click", () => steer(button.dataset.move));
+
+const movementKeys = {
+  ArrowUp: "north", w: "north",
+  ArrowDown: "south", s: "south",
+  ArrowLeft: "west", a: "west",
+  ArrowRight: "east", d: "east",
+};
+document.addEventListener("keydown", (event) => {
+  if (!course || !worldView.contains(document.activeElement) || event.altKey || event.metaKey || event.ctrlKey) return;
+  const direction = movementKeys[event.key] ?? movementKeys[event.key.toLowerCase()];
+  if (!direction) return;
+  event.preventDefault();
+  steer(direction);
+});
+
+worldCanvas.addEventListener("webglcontextlost", (event) => {
+  if (!worldRenderer || !course) return;
+  event.preventDefault();
+  worldRenderer.dispose();
+  worldRenderer = null;
+  worldCanvas.hidden = true;
+  worldGrid.hidden = false;
+  paintCourse();
+});
+
 function start() {
   const save = storage.read();
-  if (save && summarize(save.records).solved > 0 && !state.started) {
+  if (save && !state.started) {
     state.records = save.records;
     state.station = save.station;
+    state.docked = save.docked;
   }
   state.started = true;
   state.repair = null;
@@ -1305,9 +1473,11 @@ function start() {
   state.station = index;
   if (nextUnsolved < 0) {
     const later = STATIONS.findIndex((s, i) => i > index && stationProblems(s.id).some((p) => !state.records[p.id]?.solved));
-    openStation(later < 0 ? STATIONS.length : later);
-  } else {
+    enterCourse(later < 0 ? STATIONS.length : later);
+  } else if (state.docked === index) {
     openStation(index);
+  } else {
+    enterCourse(index);
   }
 }
 
@@ -1345,6 +1515,10 @@ els.next.addEventListener("click", () => next());
 $("#lang-btn").addEventListener("click", () => {
   state.lang = state.lang === "es" ? "en" : "es";
   staticCopy();
+  if (course) {
+    paintCourse();
+    return;
+  }
   if (!els.finale.hidden) {
     const summary = snapshot();
     finishRun();
@@ -1376,6 +1550,7 @@ $("#calm-btn").addEventListener("click", (event) => {
   event.currentTarget.setAttribute("aria-pressed", String(state.calm));
   document.body.classList.toggle("calm", state.calm);
   state.scene?.setCalm(state.calm);
+  if (course) paintCourse();
 });
 
 document.addEventListener("keydown", (event) => {
@@ -1393,7 +1568,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("pagehide", () => {
-  if (state.records && Object.keys(state.records).length) storage.write();
+  if (state.docked !== null || Object.keys(state.records).length) storage.write();
 });
 
 /* -------------------------------------------------------------------- startup -- */
@@ -1412,6 +1587,7 @@ boot();
   const canvas = $("#stage");
   try {
     const { createScene } = await import("./gearworks-scene.mjs");
+    if (state.started) return;
     state.scene = createScene(canvas, { calm: state.calm });
     if (!state.scene) throw new Error("no webgl");
     state.scene.setStation(state.station);

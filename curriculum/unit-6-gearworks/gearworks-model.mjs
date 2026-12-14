@@ -1118,11 +1118,12 @@ export function sanitizeSave(raw) {
     }
   }
   const station = Number.isInteger(raw.station) ? Math.min(Math.max(raw.station, 0), STATIONS.length - 1) : 0;
-  return { v: SCHEMA_VERSION, updated: Number(raw.updated) || Date.now(), station, records };
+  const docked = raw.docked === station ? station : null;
+  return { v: SCHEMA_VERSION, updated: Number(raw.updated) || Date.now(), station, records, docked };
 }
 
-export function buildSave({ station = 0, records = {} }) {
-  return { v: SCHEMA_VERSION, updated: Date.now(), station, records };
+export function buildSave({ station = 0, records = {}, docked = null }) {
+  return { v: SCHEMA_VERSION, updated: Date.now(), station, records, docked };
 }
 
 /** Every answer the game accepts, for the answer-check panel and the tests. */
