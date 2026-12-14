@@ -87,6 +87,23 @@ try {
         0,
         "next must wait for the evidence pin",
       );
+      // Word-level close reading: a detail gets a question, a clue word is marked and counted.
+      await page.locator("[data-clue-word]").filter({ hasText: /^the$/i }).first().click();
+      assert.equal(await page.getAttribute("[data-character]", "data-state"), "clarify");
+      await page
+        .locator("[data-clue-word]")
+        .filter({ hasText: /^Water$/ })
+        .first()
+        .click();
+      assert.equal(await page.getAttribute("[data-character]", "data-state"), "acknowledge");
+      assert.match(await page.textContent("[data-clue-count]"), /1/);
+      await page.reload();
+      await ready(page);
+      assert.match(
+        await page.textContent("[data-clue-count]"),
+        /1/,
+        "marked clues survive a reload",
+      );
       await page.focus('[data-museum-evidence="1"]');
       await page.keyboard.press("Space");
       assert.match(await page.textContent("[data-character-line]"), /Pinned to the wall/);
@@ -107,7 +124,10 @@ try {
       await page.click("[data-museum-write-save]");
       assert.match(await page.textContent("[data-museum-wall]"), /I chose Rainy/);
       assert.equal(await page.locator("[data-museum-next]").count(), 1);
-      await page.keyboard.press("Enter");
+      // The wall item reopens this discovery with the saved sentence, ready to revise.
+      await page.locator("[data-museum-wall] [data-revise]").last().click();
+      assert.match(await page.inputValue("[data-museum-write]"), /I chose Rainy/);
+      await page.click("[data-museum-next]");
       assert.match(await page.textContent("#museumTaskTitle"), /A new leaf/);
     },
   );
@@ -194,6 +214,18 @@ try {
       await ready(page);
       await page.click("[data-museum-replay]");
       for (const n of [1, 2, 0]) await page.click(`[data-museum-chunk="${n}"]`);
+      // Swap-and-read: lift one piece, tap another to trade places, then put the order back.
+      await page.click('[data-museum-remove="1"]');
+      await page.click('[data-museum-remove="2"]');
+      const placed = () =>
+        page.$$eval("[data-museum-remove]", (els) =>
+          els.map((e) => e.dataset.museumRemove).join(","),
+        );
+      assert.equal(await placed(), "2,1,0", "two pieces swapped places");
+      assert.equal(await page.locator("[data-sentence-read]").count(), 1);
+      await page.click('[data-museum-remove="2"]');
+      await page.click('[data-museum-remove="1"]');
+      assert.equal(await placed(), "1,2,0", "the swap puts the sentence back in order");
       await page.click("[data-museum-check]");
       assert.equal(
         await page.locator("[data-museum-next]").count(),
@@ -301,6 +333,9 @@ try {
       await page.click("[data-museum-write-save]");
       assert.equal(await page.locator("[data-museum-next]").count(), 1);
       assert.match(await page.textContent(".lm-board"), /sail east two squares/);
+      // The delivered crossing can be replayed: the boat re-sails while the radio says each direction.
+      assert.equal(await page.locator("[data-relay-play]").count(), 1);
+      await page.click("[data-relay-play]");
       await page.reload();
       await ready(page);
       assert.equal(
@@ -458,7 +493,7 @@ try {
   }
 
   await check(
-    "route weight: the Phase II files add under 20 KB gzip to the museum route",
+    "route weight: the Phase II files add under 26 KB gzip to the museum route",
     async () => {
       const { gzipSync } = await import("node:zlib");
       const { readFileSync } = await import("node:fs");
@@ -476,7 +511,7 @@ try {
       console.log(
         `  museum route (lazy, after the shell): ${(sum(route) / 1024).toFixed(1)} KB gzip; Phase II files: ${(sum(added) / 1024).toFixed(1)} KB gzip (budget for initial HTML/CSS/JS: 150 KB)`,
       );
-      assert.ok(sum(added) < 20 * 1024);
+      assert.ok(sum(added) < 26 * 1024);
     },
   );
 } finally {

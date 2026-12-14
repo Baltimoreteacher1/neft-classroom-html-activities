@@ -13,6 +13,7 @@ import {
   explainsChoice,
   explainsOrder,
   hopperOrder,
+  isClueWord,
   MAX_RELAY,
   machineOutput,
   machineValues,
@@ -25,7 +26,9 @@ import {
   relayTarget,
   runRoute,
   SENTENCE_MIN_WORDS,
+  strongClues,
   supportsAnswer,
+  textTokens,
   tierOf,
   useFrame,
   usesWord,
@@ -344,6 +347,38 @@ for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
         t.id,
       );
       assert.equal(explainsChoice("I chose it because I think so.", answer).ok, false, t.id);
+    }
+  });
+}
+test("clue hunt: notes split into words and punctuation, and only the evidence words are clues", () => {
+  const text = "A child closes a wet umbrella. Water drips from the child's coat.";
+  const tokens = textTokens(text);
+  assert.equal(tokens.filter((t) => t.word).length, 12);
+  assert.equal(
+    tokens.filter((t) => !t.word).every((t) => !/\p{L}/u.test(t.text)),
+    true,
+  );
+  assert.ok(tokens.filter((t) => !t.word).length >= 2, "spaces and stops stay plain text");
+  assert.equal(tokens.map((t) => t.text).join(""), text, "the words reassemble the note");
+  const strong = strongClues(text, [1]);
+  assert.ok(strong.has("water") && strong.has("drips") && strong.has("child"));
+  assert.equal(strong.has("umbrella"), false, "a word from another sentence is a detail");
+  const of = (w) => tokens.find((t) => t.text === w);
+  assert.equal(isClueWord(of("child's"), strong), true, "a possessive still finds its word");
+  assert.equal(isClueWord(of("umbrella"), strong), false);
+  assert.equal(isClueWord(of("."), strong), false);
+  assert.equal(isClueWord(of("Water"), strong), true, "case does not matter");
+});
+for (const band of ["K", "3-5", "6-8"]) {
+  test(`clue hunt ${band}: every clue has at least one word a student can mark`, () => {
+    for (const t of museumContent(band).clue) {
+      const strong = strongClues(t.text, CLUE_EVIDENCE[t.id]);
+      assert.ok(strong.size >= 2, `${t.id}: needs two clue words, has ${strong.size}`);
+      const tokens = textTokens(t.text);
+      assert.ok(
+        tokens.some((tok) => isClueWord(tok, strong)),
+        t.id,
+      );
     }
   });
 }

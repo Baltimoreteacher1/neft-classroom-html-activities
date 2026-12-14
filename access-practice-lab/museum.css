@@ -153,3 +153,18 @@ html[data-a11y-motion="reduce"] .lm-boat{transition:none}
 .lm-write{border-color:var(--lm-gold)}
 @media(max-width:760px){.lm-wp-slot{min-width:72px;font-size:19px}.lm-use{padding:12px}.lm-word-wall{margin:12px}}
 @media print{.lm-wp-stage,.lm-use{display:none}}
+
+/* ---- Deep interaction (Phase II): clue-word hunt, swap-and-read sentences, crossing playback, revise. ---- */
+.lm-notes{display:inline;font-size:19px;line-height:2.1}
+.lm-notes-inline{font-size:18px}
+.lm-note-word{min-height:unset!important;display:inline;padding:3px 2px;margin:0;border:0;border-bottom:2px solid rgba(23,50,77,.28);border-radius:4px;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left}
+.lm-note-word:hover,.lm-note-word:focus-visible{background:#e6f6f5;border-bottom-color:#1fa6a2}
+.lm-note-word.is-marked{background:#f2c15b;border-bottom-color:#17324d;box-shadow:inset 0 -2px 0 #17324d}
+.lm-clue-count{margin:8px 0 12px;font-weight:750;font-size:16px;color:#17324d}
+.lm-sent-piece{background:#17324d;color:#fff;border:2px solid #17324d;border-radius:10px;padding:8px 14px;font:inherit;font-size:19px;font-weight:700;min-height:44px}
+.lm-sent-piece.is-lifted{outline:3px solid #c99a2e;outline-offset:2px;background:#fff3d0;color:#17324d;border-color:#c99a2e}
+.lm-sent-piece.is-reading{background:#f2c15b;color:#17324d;border-color:#17324d}
+.lm-revise{min-height:44px!important;margin-top:6px;padding:4px 10px;border:2px solid #17324d;border-radius:999px;background:#fff;color:#17324d;font:inherit;font-size:15px;font-weight:750}
+.lm-revise:hover,.lm-revise:focus-visible{background:#f2c15b}
+.lm-board li,.lm-word-wall li,.lm-wall li{display:grid;gap:2px}
+@media(max-width:760px){.lm-notes{font-size:18px;line-height:2}.lm-sent-piece{font-size:18px}}

@@ -276,3 +276,31 @@ export function radioSentence(text) {
   const named = said.filter((w) => DIRECTION_WORDS.has(w)).length;
   return { ok: said.length >= WRITE_MIN_WORDS && named >= 1, named, words: said.length, needed: WRITE_MIN_WORDS };
 }
+
+// ---- Clue hunt (word-level close reading) ---------------------------------------------------------------------------
+/**
+ * The field notes split into words and punctuation, each with its index. The view draws a button per word, so a
+ * student taps words (or reaches them with Tab) instead of selecting text. Punctuation stays plain text.
+ */
+export function textTokens(text) {
+  const parts = String(text || "").match(/[\p{L}\p{N}'’-]+|[^\p{L}\p{N}]+/gu) || [];
+  return parts.map((text, i) => ({ i, text, word: /\p{L}/u.test(text) }));
+}
+
+/**
+ * The words that actually point to the answer: content words of the tagged evidence sentence(s). Tapping one of these
+ * is a real clue; every other word is a detail. Derived from the text and the task's own tags, so it cannot drift.
+ */
+export function strongClues(text, evidence = []) {
+  const sentences = evidenceSentences(text);
+  const set = new Set();
+  for (const n of evidence)
+    for (const w of wordsOf(sentences[n] || "")) if (w.length >= 4 && !LIGHT.has(w)) set.add(w);
+  return set;
+}
+
+/** Whether one tapped token is a clue: any word inside it is in the strong set (child's finds child). */
+export function isClueWord(token, strong) {
+  if (!token?.word || !strong) return false;
+  return (String(token.text).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).some((w) => strong.has(w));
+}

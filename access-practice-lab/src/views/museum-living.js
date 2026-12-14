@@ -13,6 +13,7 @@ import {
   SENTENCE_MIN_WORDS,
   WRITE_MIN_WORDS,
   clarity,
+  textTokens,
   evidenceSentences,
   hopperOrder,
   machineOutput,
@@ -214,6 +215,47 @@ export function supportHTML(I, exhibit, level) {
   </div>`;
 }
 
+/**
+ * Clue gallery: the field notes as tappable words. A tap hears the word and marks it when it points to the answer; the
+ * tray counts the clues found. Punctuation stays text, so the notes still read as a paragraph.
+ */
+export function notesHTML(I, task, marked = []) {
+  const markedSet = new Set(marked);
+  return html`<div
+    class="lm-notes"
+    data-clue-text
+    role="group"
+    aria-label="${I.S("Field notes. Tap a word to hear it. Tap a word that points to the answer to mark it.", "Notas de campo. Toca una palabra para escucharla. Toca una palabra que apunte a la respuesta para marcarla.")}"
+  >
+    ${textTokens(task.text).map((t) =>
+      t.word
+        ? html`<button
+            type="button"
+            class="lm-note-word ${markedSet.has(t.i) ? "is-marked" : ""}"
+            data-clue-word="${t.i}"
+            aria-pressed="${markedSet.has(t.i)}"
+            lang="en"
+            >${t.text}</button
+          >`
+        : `${t.text}`,
+    )}
+  </div>
+  <p class="lm-clue-count" data-clue-count>
+    ${I.T(`Clues marked: ${marked.length}`, `Pistas marcadas: ${marked.length}`)}
+  </p>`;
+}
+
+/** Words in a transcript or message as tappable buttons, so one word can be heard on its own. */
+export function tapWordsHTML(I, text, label) {
+  return html`<span class="lm-notes lm-notes-inline" role="group" aria-label="${label}">
+    ${textTokens(text).map((t) =>
+      t.word
+        ? html`<button type="button" class="lm-note-word" data-say-word="${t.text}" lang="en">${t.text}</button>`
+        : `${t.text}`,
+    )}
+  </span>`;
+}
+
 /** Clue gallery: pin the sentence that is your evidence. */
 export function evidenceHTML(I, task, pinned, level, pointAt = null) {
   const answer = task.options[task.answer].text;
@@ -238,7 +280,7 @@ export function wallHTML(I, tasks, explained, written = {}) {
   >
     <h3>${I.T("Gallery wall", "Pared de la galería")}</h3>
     <ul>
-      ${pins.map((t) => html`<li><strong lang="en">${t.title}</strong>${written[t.id] ? html`<span class="lm-wall-why">${written[t.id]}</span>` : ""}${Number.isInteger(explained[t.id]) ? html`<span class="lm-wall-evidence" lang="en">${evidenceSentences(t.text)[explained[t.id]] || ""}</span>` : ""}</li>`)}
+      ${pins.map((t) => html`<li><strong lang="en">${t.title}</strong>${written[t.id] ? html`<span class="lm-wall-why">${written[t.id]}</span>` : ""}${Number.isInteger(explained[t.id]) ? html`<span class="lm-wall-evidence" lang="en">${evidenceSentences(t.text)[explained[t.id]] || ""}</span>` : ""}<button type="button" class="lm-revise" data-revise="${t.id}">${I.T("Revise", "Revisar")}</button></li>`)}
     </ul>
   </section>`;
 }
@@ -314,7 +356,7 @@ export function boardHTML(I, tasks, written, titleEn, titleEs, labelEn, labelEs)
   return html`<section class="lm-word-wall lm-board" aria-label="${I.S(titleEn, titleEs)}">
     <h3>${I.T(titleEn, titleEs)}</h3>
     <ul>
-      ${made.map((t) => html`<li><strong>${I.T(labelEn, labelEs)}: <span lang="en">${t.word || t.prompt || t.title || ""}</span></strong><span>${written[t.id]}</span></li>`)}
+      ${made.map((t) => html`<li><strong>${I.T(labelEn, labelEs)}: <span lang="en">${t.word || t.prompt || t.title || ""}</span></strong><span>${written[t.id]}</span><button type="button" class="lm-revise" data-revise="${t.id}">${I.T("Revise", "Revisar")}</button></li>`)}
     </ul>
   </section>`;
 }
@@ -338,6 +380,16 @@ export function draftsHTML(I, task, drafts) {
     })}
   </ol>`;
 }
+
+/** The route a student already sailed can be replayed: the boat re-sails and the radio says each direction. */
+export const crossingHTML = (I, sent) =>
+  sent?.length
+    ? html`<div class="lm-actions">
+        <button type="button" class="btn" data-relay-play>
+          ${I.T("Play my crossing", "Reproducir mi travesía")}
+        </button>
+      </div>`
+    : "";
 
 /** Harbor radio relay: a message of directions, a chart the boat moves on, and a text log of where it went. */
 export function relayHTML(I, tier, index, route, result, reduced) {
@@ -510,7 +562,7 @@ export function wordWallHTML(I, tasks, used) {
   return html`<section class="lm-word-wall" aria-label="${I.S("Your word wall", "Tu pared de palabras")}">
     <h3>${I.T("Word wall", "Pared de palabras")}</h3>
     <ul>
-      ${built.map((t) => html`<li><strong lang="en">${t.word}</strong><span>${used[t.id]}</span></li>`)}
+      ${built.map((t) => html`<li><strong lang="en">${t.word}</strong><span>${used[t.id]}</span><button type="button" class="lm-revise" data-revise="${t.id}">${I.T("Revise", "Revisar")}</button></li>`)}
     </ul>
   </section>`;
 }
