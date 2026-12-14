@@ -28,7 +28,7 @@
     notes: note(
       "OPEN · title slide",
       "DO: Greet people. Ask them to open a laptop and take the handout.",
-      "SAY: 'No experience needed. You will make three things, and you will keep them.'",
+      "SAY: 'No experience needed. You will make three things, and you will keep them. Each time, use one loop: goal, draft, check, keep.'",
       "BRIDGE OUT: 'Here is what those three things are.'",
     ),
     html: DC.cover({
@@ -84,7 +84,8 @@
           ["A lesson", "15 minutes, planned with TEACH"],
           ["An exit ticket", "with an answer key"],
           ["An easier version", "for students who need it"],
-        ]) + `<p class="tk-stuck dc-label"><b>Fist to five:</b> how sure are you with AI today?</p>`,
+        ]) + `<p class="s1-punch"><b>Each time:</b> Goal → Draft → Check → Keep.</p>` +
+        `<p class="tk-stuck dc-label"><b>Fist to five:</b> how sure are you with AI today?</p>`,
     }),
   });
 
@@ -97,6 +98,7 @@
       "STAY SAFE · three rules",
       "DO: Click once per rule and read it.",
       "SAY: 'Names stay out. You check it. You decide.'",
+      "SAY: 'This page saves check-ins in this browser. Anything pasted into Gemini follows your district Google account rules.'",
       "BRIDGE OUT: 'Let's practice rule one. Is each of these safe to paste?'",
     ),
     html: slide({

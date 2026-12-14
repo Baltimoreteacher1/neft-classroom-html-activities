@@ -26,7 +26,7 @@
     notes: note(
       "OPEN · title slide",
       "DO: Hand out the handout. Ask people to open Gemini and sign in.",
-      "SAY: 'No experience with Gems is needed. Anyone who missed Session 1: sit with a partner who was there.'",
+      "SAY: 'No experience with Gems is needed. Anyone who missed Session 1 can use the two-minute catch-up. Each time, use one loop: goal, draft, check, keep.'",
       "BRIDGE OUT: 'Here are the two things you leave with.'",
     ),
     html: DC.cover({
@@ -53,7 +53,8 @@
         cards([
           ["1. A helper", "It remembers your rules, so you never retype them.", "sky"],
           ["2. A reteach lesson", "Ten minutes, built from class mistakes.", "cream"],
-        ]) + `<p class="s2-punch"><b>Fist to five:</b> could you tell when AI is wrong?</p>`,
+        ]) + `<p class="s2-punch"><b>Each time:</b> Goal → Draft → Check → Keep.</p>` +
+        `<p class="s2-punch"><b>Fist to five:</b> could you tell when AI is wrong?</p>`,
     }),
   });
 

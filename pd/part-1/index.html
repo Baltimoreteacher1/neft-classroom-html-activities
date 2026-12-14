@@ -42,9 +42,10 @@
           <p class="pdx-kicker">Session 1 · 70 minutes · no experience needed</p>
           <h1 tabindex="-1">Plan and Differentiate</h1>
           <p class="pdx-lede">
-            By the end of today you will have three things you can use with students this week. You
-            make all three in one Gemini chat.
+            By the end of today you will have three things you can use with students this week. Make
+            them in one Gemini chat.
           </p>
+          <p class="pdx-loop"><span>Each time:</span> <b>Goal → Draft → Check → Keep</b></p>
           <ol class="pdx-make">
             <li><b>A 15-minute lesson</b><span>planned with your TEACH rubric</span></li>
             <li><b>An exit ticket</b><span>with an answer key you checked</span></li>
@@ -55,7 +56,7 @@
             <ul class="pdx-ticks">
               <li>A laptop, signed in to your <b>school</b> Google account</li>
               <li>This page in one window and Gemini in the other</li>
-              <li>Your work saves on this device as you go. Nothing goes anywhere else.</li>
+              <li>Check-ins stay in this browser. Follow district rules for anything you paste into Gemini.</li>
             </ul>
           </div>
           <div class="pdx-card">
@@ -78,8 +79,8 @@
         </section>
 
         <!-- 2 · WARM UP -->
-        <section class="pdx-screen" data-screen="warmup" data-title="Warm up" data-mins="11" hidden>
-          <p class="pdx-kicker">Step 2 · 11 minutes · with the slides</p>
+        <section class="pdx-screen" data-screen="warmup" data-title="Warm up" data-mins="10" hidden>
+          <p class="pdx-kicker">Step 2 · 10 minutes · with the slides</p>
           <h1 tabindex="-1">Warm up: what AI is good and bad at</h1>
           <p class="pdx-lede">Gemini is a chat box. You type, it writes back. It drafts fast, it can be wrong, and it has never met your students. Two quick tries, no Gemini yet.</p>
 
@@ -195,6 +196,7 @@
             <input
               id="scan-in"
               class="pdx-input"
+              type="text"
               data-scan
               autocomplete="off"
               placeholder="Example: 6th grade math lesson on ratios"
@@ -290,12 +292,13 @@
                 <input
                   id="f-grade"
                   class="pdx-input"
+                  type="text"
                   data-field="GRADE"
                   data-save="GRADE"
                   autocomplete="off"
                   placeholder="6th grade"
                 />
-                <div class="pdx-quick" aria-label="Quick picks for grade">
+                <div class="pdx-quick" role="group" aria-label="Quick picks for grade">
                   <button type="button" data-fill="GRADE" data-value="kindergarten">K</button><button type="button" data-fill="GRADE" data-value="1st grade">1st</button><button type="button" data-fill="GRADE" data-value="2nd grade">2nd</button><button type="button" data-fill="GRADE" data-value="3rd grade">3rd</button><button type="button" data-fill="GRADE" data-value="4th grade">4th</button><button type="button" data-fill="GRADE" data-value="5th grade">5th</button><button type="button" data-fill="GRADE" data-value="6th grade">6th</button><button type="button" data-fill="GRADE" data-value="7th grade">7th</button><button type="button" data-fill="GRADE" data-value="8th grade">8th</button>
                 </div>
               </div>
@@ -304,12 +307,13 @@
                 <input
                   id="f-subject"
                   class="pdx-input"
+                  type="text"
                   data-field="SUBJECT"
                   data-save="SUBJECT"
                   autocomplete="off"
                   placeholder="math"
                 />
-                <div class="pdx-quick" aria-label="Quick picks for subject">
+                <div class="pdx-quick" role="group" aria-label="Quick picks for subject">
                   <button type="button" data-fill="SUBJECT" data-value="math">Math</button
                   ><button type="button" data-fill="SUBJECT" data-value="ELA">ELA</button
                   ><button type="button" data-fill="SUBJECT" data-value="science">Science</button
@@ -323,6 +327,7 @@
                 <input
                   id="f-topic"
                   class="pdx-input"
+                  type="text"
                   data-field="TOPIC"
                   data-save="TOPIC"
                   autocomplete="off"
@@ -656,6 +661,7 @@ Choose a way to solve. Explain how you know. Fix one mistake.</pre>
             <input
               id="s1-week"
               class="pdx-input"
+              type="text"
               data-save="week"
               placeholder="exit ticket with my 3rd period class on Thursday"
             />
@@ -679,6 +685,7 @@ Choose a way to solve. Explain how you know. Fix one mistake.</pre>
             <input
               id="s1-name"
               class="pdx-input pdx-cert-name"
+              type="text"
               data-save="name"
               autocomplete="name"
             />
@@ -742,7 +749,7 @@ Choose a way to solve. Explain how you know. Fix one mistake.</pre>
       <div class="pdx-bottom-in">
         <button type="button" class="pdx-btn pdx-btn-ghost" data-back>Back</button>
         <span class="pdx-stepno" data-stepno></span>
-        <button type="button" class="pdx-btn pdx-btn-gold" data-next></button>
+        <button type="button" class="pdx-btn pdx-btn-gold" data-next>Next</button>
       </div>
     </nav>
 
