@@ -33,36 +33,36 @@
 }
 /* ── low sun / core glow drifting slowly ───────────────────────────────────────── */
 .fl-imm--sun {
-  inset: auto auto -35% -20%;
-  width: 70%;
-  height: 90%;
+  inset: auto auto 16px 16px;
+  width: 60%;
+  height: 60%;
   background: radial-gradient(closest-side, var(--fl-glow, rgba(240, 180, 67, 0.5)), transparent 72%);
   opacity: 0.55;
   animation: fl-sun-drift 42s ease-in-out infinite alternate;
-  transform: translate3d(calc(var(--fl-px) * 6px), calc(var(--fl-py) * 4px), 0);
+  transform: translate3d(calc(var(--fl-px) * 4px), calc(var(--fl-py) * 3px), 0);
 }
 /* ── aurora bands ──────────────────────────────────────────────────────────────── */
 .fl-imm--band {
-  inset: -30% -40% auto -40%;
-  height: 85%;
+  inset: 16px;
+  height: 70%;
   border-radius: 50%;
-  filter: blur(38px);
+  filter: blur(26px);
   opacity: 0.5;
 }
 .fl-imm--band-a {
   background: radial-gradient(closest-side, var(--fl-aurora, #1fa6a2), transparent 70%);
-  transform: rotate(-9deg) translate3d(calc(var(--fl-px) * -14px), calc(var(--fl-py) * 8px), 0);
+  transform: translate3d(calc(var(--fl-px) * -6px), calc(var(--fl-py) * 4px), 0);
   animation: fl-band-a 34s ease-in-out infinite alternate;
 }
 .fl-imm--band-b {
   background: radial-gradient(closest-side, var(--fl-aurora-2, #f0b443), transparent 70%);
   opacity: 0.28;
-  transform: rotate(12deg) translate3d(calc(var(--fl-px) * 10px), calc(var(--fl-py) * -6px), 0);
+  transform: translate3d(calc(var(--fl-px) * 6px), calc(var(--fl-py) * -4px), 0);
   animation: fl-band-b 48s ease-in-out infinite alternate;
 }
 /* ── fine dot field (stars / bubbles / windows / pollen) ───────────────────────── */
 .fl-imm--dots {
-  inset: 0;
+  inset: 8px;
   background-image: var(--fl-dots, radial-gradient(2px 2px at 20% 30%, #fff8, transparent 60%));
   background-size: var(--fl-dots-size, 240px 240px);
   opacity: var(--fl-dots-opacity, 0.5);
@@ -71,14 +71,14 @@
 }
 /* ── larger motes ─────────────────────────────────────────────────────────────── */
 .fl-imm--motes {
-  inset: 0;
+  inset: 16px;
   background-image: var(--fl-motes, radial-gradient(5px 5px at 70% 60%, #fde18c55, transparent 70%));
   background-size: var(--fl-motes-size, 420px 420px);
   animation: fl-float 34s ease-in-out infinite alternate;
-  transform: translate3d(calc(var(--fl-px) * 14px), calc(var(--fl-py) * 10px), 0);
+  transform: translate3d(calc(var(--fl-px) * 6px), calc(var(--fl-py) * 4px), 0);
 }
 .fl-imm--haze {
-  inset: auto 0 -20% 0;
+  inset: auto 0 0 0;
   height: 55%;
   background: linear-gradient(0deg, var(--fl-haze, rgba(9, 26, 40, 0.7)), transparent);
 }
@@ -282,28 +282,28 @@
 /* ── keyframes ────────────────────────────────────────────────────────────────── */
 @keyframes fl-sun-drift {
   from {
-    transform: translate3d(calc(var(--fl-px) * 6px), calc(var(--fl-py) * 4px), 0) scale(1);
+    transform: translate3d(calc(var(--fl-px) * 4px), calc(var(--fl-py) * 3px), 0);
     opacity: 0.45;
   }
   to {
-    transform: translate3d(calc(var(--fl-px) * 16px + 4%), calc(var(--fl-py) * 10px - 2%), 0) scale(1.08);
+    transform: translate3d(calc(var(--fl-px) * 4px + 2px), calc(var(--fl-py) * 3px - 2px), 0);
     opacity: 0.62;
   }
 }
 @keyframes fl-band-a {
   from {
-    transform: rotate(-9deg) translate3d(calc(var(--fl-px) * -14px), 0, 0) scale(1);
+    transform: translate3d(calc(var(--fl-px) * -6px), 0, 0);
   }
   to {
-    transform: rotate(-3deg) translate3d(calc(var(--fl-px) * -14px + 6%), 3%, 0) scale(1.12);
+    transform: translate3d(calc(var(--fl-px) * -6px + 2px), 3px, 0);
   }
 }
 @keyframes fl-band-b {
   from {
-    transform: rotate(12deg) translate3d(calc(var(--fl-px) * 10px), 0, 0) scale(1.05);
+    transform: translate3d(calc(var(--fl-px) * 6px), 0, 0);
   }
   to {
-    transform: rotate(5deg) translate3d(calc(var(--fl-px) * 10px - 5%), -4%, 0) scale(1);
+    transform: translate3d(calc(var(--fl-px) * 6px - 2px), -3px, 0);
   }
 }
 @keyframes fl-drift {

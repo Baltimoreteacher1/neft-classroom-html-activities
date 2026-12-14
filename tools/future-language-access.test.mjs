@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BAND_INFO } from "../access-practice-lab/src/bands.js";
 import { ALL_MISSIONS } from "../access-practice-lab/src/future-language/catalog.js";
+import { playViewHTML } from "../access-practice-lab/src/future-language/hub-top.js";
 import { exploreViewHTML } from "../access-practice-lab/src/future-language/hub-view.js";
 import {
   hasLiveArt,
@@ -17,29 +18,30 @@ const I = makeI18n("en");
 
 const hubHtml = (band, ui = {}, state = { evidence: [], activeDrafts: {}, activeMissionId: "" }) =>
   toHtml(
-    exploreViewHTML(
-      I,
-      band,
-      state,
-      { systemFilter: "all", verbFilter: "all", showAllCards: true, ...ui },
-      "",
-      "<p>engine</p>",
-    ),
+    exploreViewHTML(I, band, state, {
+      systemFilter: "all",
+      verbFilter: "all",
+      showAllCards: true,
+      ...ui,
+    }),
   );
+const playHtml = (band) => toHtml(playViewHTML(I, BAND_INFO[band].picker));
 
-test("hub: three sections in a fixed order, and no second Start here card (the mission cover is the one offer)", () => {
+test("hub: Explore is a focused mission finder; Play keeps discovery in a disclosure", () => {
   const out = hubHtml("3-5");
-  const at = (id) => out.indexOf(`id="${id}"`);
-  assert.ok(at("flPickTitle") > 0, "Missions");
-  assert.ok(at("flPickTitle") < at("flPracticeTitle"), "Practice a skill follows Missions");
-  assert.ok(at("flPracticeTitle") < at("flPlayTitle"), "Play and explore follows Practice");
+  assert.match(out, /id="flPickTitle"/);
+  assert.doesNotMatch(out, /flPracticeTitle|flPlayTitle/);
   assert.doesNotMatch(out, /Start here/);
   assert.doesNotMatch(out, /fl-lab-card|fl-feature/);
+  const play = playHtml("3-5");
+  assert.match(play, /Explore all missions/);
+  assert.match(play, /<details class="fl-more-play">/);
+  assert.match(play, /More ways to play and practice/);
 });
 
-test("hub: every place is a direct link (WorldQuest, both museums, art, every studio), Case Files and Passport are buttons", () => {
+test("hub: every optional destination stays available under More ways to play", () => {
   for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
-    const out = hubHtml(band);
+    const out = playHtml(band);
     const picker = BAND_INFO[band].picker;
     for (const href of [
       "/future-language/worldquest/",
@@ -54,9 +56,8 @@ test("hub: every place is a direct link (WorldQuest, both museums, art, every st
       assert.ok(out.includes(`href="${page.path}"`), `${band}: studio ${page.path}`);
     }
     assert.match(out, /data-fl-casefile/);
-    assert.match(out, /data-fl-tab="passport"/);
   }
-  const out = hubHtml("3-5");
+  const out = playHtml("3-5");
   assert.equal((out.match(/class="fl-row /g) || []).length, 15, "one row per destination");
 });
 

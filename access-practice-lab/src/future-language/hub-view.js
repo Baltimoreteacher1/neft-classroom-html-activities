@@ -1,6 +1,4 @@
-// Future Language Lab: the hub (explore tab). One start offer (the mission cover), then three sections in a fixed order:
-// Missions (picked by what you want to do, with the lab as a secondary filter), Practice a skill and Play and explore
-// (hub-top.js), then progress and the guides. Takes the view's in-memory `ui` state as an argument so it stays a pure renderer.
+// Future Language Lab: the Explore tab is a focused mission directory. Extra destinations live in the Play tab's disclosure.
 
 import { BAND_INFO } from "../bands.js";
 import { html, icon, BASE, raw } from "../util.js";
@@ -10,7 +8,6 @@ import { immersionLayers } from "./immersion.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "./catalog.js";
 import { comebackCardHTML, dueWords, loadComeback } from "./comeback.js";
 import { labProgress } from "./engine-progress.js";
-import { guidesFoldHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
 import { renderWorldSVG } from "./worlds-render.js";
 import { BAND_PROFILE, GRADE_BANDS } from "./schema.js";
 
@@ -477,10 +474,9 @@ function missionCardHTML(I, m, state) {
   </li>`;
 }
 
-export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "") {
+export function exploreViewHTML(I, band, state, ui) {
   const bandMissions = missionsForBand(band);
   const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
-  const picker = BAND_INFO[band]?.picker || band;
   const scoped =
     ui.systemFilter === "all"
       ? bandMissions
@@ -624,26 +620,8 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "
     </section>
   `;
   return html`<div class="fl-explore">
-    ${navHTML}
     ${comebackCardHTML(I, dueWords(loadComeback(), { missionFor: missionById }), { done: ui.comebackDone || null })}
-    ${catalog} ${practiceSectionHTML(I)} ${playSectionHTML(I, picker)}
-    ${
-      html`<section class="fl-engine-progress-panel" aria-labelledby="flEngineProgressTitle">
-            <div>
-              <h2 id="flEngineProgressTitle">
-                ${I.T("Your lab progress", "Tu progreso en los laboratorios")}
-              </h2>
-              <p>
-                ${I.T(`You've finished ${progress.doneTotal} of ${progress.missionTotal} missions in this grade band.`, `Has terminado ${progress.doneTotal} de ${progress.missionTotal} misiones en este grupo de grados.`)}
-              </p>
-              <button type="button" class="fl-secondary-btn" data-fl-tab="passport">
-                ${I.T("Open My Language Passport", "Abrir Mi Pasaporte")}
-              </button>
-            </div>
-            ${engineHTML}
-          </section>`
-    }
-    ${guidesFoldHTML(I)}
+    ${catalog}
     <details class="fl-educator-fold">
       <summary>
         ${I.T("For teachers: goals, WIDA alignment and privacy", "Para docentes: metas, alineación WIDA y privacidad")}

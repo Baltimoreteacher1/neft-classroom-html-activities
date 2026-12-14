@@ -3318,31 +3318,31 @@ a.fl-row:focus-visible,
   min-height: 44px;
 }
 
-/* Grade band + tabs when they sit under the Start card (hub): a light bar, not part of the dark hero. */
-.fl-explore > .fl-hero-nav--bar {
+/* Grade band + Play/Explore choices stay together below the featured mission. */
+.fl-body > .fl-hero-nav--bar {
   padding: 0.75rem 1rem;
   border: 1px solid var(--fl-border);
   border-radius: 1rem;
   background: #ffffff;
 }
-.fl-explore > .fl-hero-nav--bar .fl-band-label {
+.fl-body > .fl-hero-nav--bar .fl-band-label {
   color: var(--fl-navy);
 }
-.fl-explore > .fl-hero-nav--bar .fl-band-pill {
+.fl-body > .fl-hero-nav--bar .fl-band-pill {
   border-color: var(--fl-border);
   background: #ffffff;
   color: var(--fl-navy);
 }
-.fl-explore > .fl-hero-nav--bar .fl-band-pill.is-active {
+.fl-body > .fl-hero-nav--bar .fl-band-pill.is-active {
   background: #f0b443;
   border-color: #b97f0c;
 }
-.fl-explore > .fl-hero-nav--bar .fl-tab {
+.fl-body > .fl-hero-nav--bar .fl-tab {
   background: #ffffff;
   color: var(--fl-navy);
   border-color: var(--fl-border);
 }
-.fl-explore > .fl-hero-nav--bar .fl-tab.is-active {
+.fl-body > .fl-hero-nav--bar .fl-tab.is-active {
   background: var(--fl-navy);
   color: #ffffff;
 }
@@ -3357,10 +3357,97 @@ a.fl-row:focus-visible,
 }
 
 @media (max-width: 760px) {
-  .fl-explore > .fl-hero-nav--bar {
+  .fl-body > .fl-hero-nav--bar {
     padding: 0.5rem 0.75rem;
     gap: 0.4rem;
   }
+}
+
+.fl-play-home {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--fl-border);
+  border-radius: 1.1rem;
+  background: #fff;
+}
+.fl-play-home-copy {
+  max-width: 44rem;
+}
+.fl-play-home-kicker {
+  margin: 0 0 0.25rem;
+  color: var(--fl-teal-dark, #126c68);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.fl-play-home h2 {
+  margin: 0;
+  color: var(--fl-navy);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.fl-play-home-copy > p:not(.fl-play-home-kicker) {
+  margin: 0.4rem 0 0;
+  max-width: 40rem;
+  line-height: 1.55;
+}
+.fl-play-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin-top: 0.85rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--fl-navy);
+  border-radius: 0.7rem;
+  background: var(--fl-navy);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fl-play-home-link:hover {
+  background: #234b68;
+}
+.fl-play-home-link:focus-visible,
+.fl-more-play > summary:focus-visible {
+  outline: 3px solid var(--fl-navy);
+  outline-offset: 3px;
+}
+.fl-more-play {
+  border-top: 1px solid var(--fl-border);
+}
+.fl-more-play > summary {
+  width: fit-content;
+  min-height: 48px;
+  padding: 0.8rem 0.25rem;
+  color: var(--fl-navy);
+  font-weight: 800;
+  cursor: pointer;
+}
+.fl-more-play > .fl-sec {
+  margin-block: 1rem;
+}
+.fl-explore-hero {
+  margin-block: 0 1rem;
+  padding: 1rem clamp(1rem, 3vw, 1.5rem);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--fl-ink);
+  box-shadow: none;
+}
+.fl-explore-hero .fl-eyebrow {
+  color: var(--fl-teal-dark, #126c68);
+}
+.fl-explore-hero h1 {
+  margin: 0;
+  color: var(--fl-navy);
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+.fl-explore-hero .fl-hero-copy > p:last-child {
+  margin: 0.4rem 0 0;
+  color: var(--fl-ink);
 }
 .fl-body,
 .fl-explore,

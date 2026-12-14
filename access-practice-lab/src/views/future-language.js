@@ -1097,7 +1097,7 @@ export async function render(ctx) {
     ui.systemFilter = "all";
     ui.domainFilter = "all";
     ui.verbFilter = "all";
-    // Deep-link support: /future-language/<system>/<missionId> or ?tab=passport
+    // Deep-link support: /future-language/<system>/<missionId> or ?tab=explore|passport
     if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
       ui.activeMissionId = ctx.route.missionId;
       ui.tab = "mission";

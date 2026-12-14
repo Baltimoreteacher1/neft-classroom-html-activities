@@ -59,6 +59,26 @@ export function practiceSectionHTML(I) {
   </section>`;
 }
 
+/** The default landing state keeps the recommended mission in front and makes exploration one clear next step. */
+export function playViewHTML(I, picker) {
+  return html`<section class="fl-play-home" aria-labelledby="flPlayHomeTitle">
+    <div class="fl-play-home-copy">
+      <p class="fl-play-home-kicker">${I.T("Ready when you are", "Cuando quieras, empezamos")}</p>
+      <h2 id="flPlayHomeTitle">${I.T("Start playing", "Empieza a jugar")}</h2>
+      <p>${I.T("Try the featured mission above, or explore missions by grade, skill, or the kind of thinking you want to do.", "Prueba la misión destacada o explora misiones por grado, destreza o tipo de pensamiento.")}</p>
+      <button type="button" class="fl-play-home-link" data-fl-tab="explore">
+        ${I.T("Explore all missions", "Explorar todas las misiones")} ${icon("arrow-right")}
+      </button>
+    </div>
+    <details class="fl-more-play">
+      <summary>${I.T("More ways to play and practice", "Más formas de jugar y practicar")}</summary>
+      ${practiceSectionHTML(I)}
+      ${playSectionHTML(I, picker)}
+      ${guidesFoldHTML(I)}
+    </details>
+  </section>`;
+}
+
 /**
  * Section 3: play, explore and create. `picker` is the grade-band query value the museum links carry. The Case Files row
  * is a button that opens an evidence board in place (handled in views/future-language.js), so it keeps its own section.
