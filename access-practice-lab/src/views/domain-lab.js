@@ -34,7 +34,8 @@ import {
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { i18nFor } from "../i18n.js";
 import { speak } from "../speech.js";
-import { BASE, announce, ensureStylesheet, html, icon, toHtml } from "../util.js";
+import { dioramaHTML, glyphSVG, questArtSVG } from "../domain-lab/scenes.js";
+import { BASE, announce, ensureStylesheet, html, icon, raw, toHtml } from "../util.js";
 
 const DOMAIN_ES = {
   Listening: "Escuchar",
@@ -107,9 +108,145 @@ function statusOf(band, task) {
   return s.tries || s.read || s.played || s.turn || Object.keys(s.text).length ? "started" : "new";
 }
 
+// The WIDA Key Language Use each activity practices (named on completion; never a score or a level).
+const KLU = {
+  Narrate: ["Narrate", "Narrar", "telling what happened, in order", "contar lo que pasó, en orden"],
+  Inform: ["Inform", "Informar", "giving clear facts about a topic", "dar datos claros sobre un tema"],
+  Explain: [
+    "Explain",
+    "Explicar",
+    "telling how or why something happens",
+    "decir cómo o por qué pasa algo",
+  ],
+  Argue: [
+    "Argue",
+    "Argumentar",
+    "taking a side and backing it with reasons",
+    "tomar una postura y apoyarla con razones",
+  ],
+};
+const KLU_BY_ID = {
+  "g35-talk-lunchbox": "Inform",
+  "g35-talk-plants": "Explain",
+  "g35-talk-book": "Argue",
+  "g68-talk-counselor": "Explain",
+  "g68-talk-debate": "Argue",
+  "g68-talk-lab-partner": "Explain",
+  "g68-read-erie-canal": "Narrate",
+  "g35-write-revise": "Narrate",
+  "g68-write-revise": "Inform",
+};
+const KLU_BY_KIND = {
+  "Classroom announcement": "Inform",
+  "Science demonstration": "Explain",
+  "Multistep directions": "Inform",
+  "Collaborative problem solving": "Explain",
+  "Reading:process": "Explain",
+  "Reading:sequence": "Explain",
+  "Reading:causeEffect": "Explain",
+  "Reading:structure": "Inform",
+  "Reading:vocab": "Inform",
+  "Writing:expand": "Inform",
+  "Writing:bbs": "Argue",
+  "Writing:appositive": "Inform",
+  "Writing:sequence": "Explain",
+  "Writing:spo": "Argue",
+  "Writing:claim": "Argue",
+};
+export const kluFor = (task) =>
+  task.klu ||
+  KLU_BY_ID[task.id] ||
+  KLU_BY_KIND[task.domain === "Listening" ? task.context : `${task.domain}:${task.kind}`] ||
+  "Inform";
+
+const KIND_LABEL = {
+  "Reading:process": ["Process diagram", "Diagrama de proceso"],
+  "Reading:sequence": ["Timeline", "Línea de tiempo"],
+  "Reading:causeEffect": ["Cause and effect", "Causa y efecto"],
+  "Reading:structure": ["Text structure", "Estructura del texto"],
+  "Reading:vocab": ["Word meanings", "Significado de palabras"],
+  "Writing:expand": ["Sentence expansion", "Ampliar una oración"],
+  "Writing:bbs": ["Because, but, so", "Because, but, so (porque, pero, así que)"],
+  "Writing:appositive": ["Appositive", "Aposición"],
+  "Writing:sequence": ["Time-order paragraph", "Párrafo en orden de tiempo"],
+  "Writing:spo": ["Paragraph outline", "Esquema de párrafo"],
+  "Writing:claim": ["Claim and evidence", "Afirmación y evidencia"],
+  "Writing:revise": ["Revision", "Revisión"],
+};
+const kicker = (I, t) => {
+  const k = KIND_LABEL[`${t.domain}:${t.kind}`];
+  return k ? I.T(...k) : t.context || t.setting || t.kind;
+};
+const statusText = (I, st) =>
+  st === "done"
+    ? I.T("✓ Done", "✓ Hecha")
+    : st === "started"
+      ? I.T("Started", "Empezada")
+      : I.T("New", "Nueva");
+
+/** The one obvious next step: the first started activity, else the first new one, else practice again. */
+function nextAction(band, list) {
+  const withSt = list.map((t) => ({ t, st: statusOf(band, t) }));
+  const pick =
+    withSt.find((x) => x.st === "started") ||
+    withSt.find((x) => x.st === "new") ||
+    (withSt[0] ? { ...withSt[0], again: true } : null);
+  return pick;
+}
+
+function nextHTML(I, band, list) {
+  const nx = nextAction(band, list);
+  if (!nx) return "";
+  const { t, st, again } = nx;
+  const verb = again
+    ? I.T("Practice again", "Practicar otra vez")
+    : st === "started"
+      ? I.T("Continue", "Continuar")
+      : I.T("Start", "Empezar");
+  return html`<a class="dl-next d-${t.domain.toLowerCase()}" href="${dlHref(t.domain, t.id)}">
+    <span class="dl-next-glyph">${raw(glyphSVG(t))}</span>
+    <span class="dl-next-copy"
+      ><span class="dl-next-verb">${verb}:</span> <strong>${I.T(t.title, t.titleEs)}</strong
+      ><span class="dl-next-meta"
+        >${I.T(t.domain, DOMAIN_ES[t.domain])} · ${I.T(t.goal, t.goalEs)}</span
+      ></span
+    >
+    <span class="dl-next-go" aria-hidden="true">${icon("arrow-right")}</span>
+  </a>`;
+}
+
+function questHTML(I, band) {
+  return html`<a class="dl-quest" href="${BASE}/four-domains?grades=${band}">
+    ${raw(questArtSVG())}
+    <span class="dl-quest-copy">
+      <strong>${I.T("Four-Domain Quest", "Misión de los cuatro dominios")}</strong>
+      <span
+        >${I.T("One school story, four stations: listen, speak, read, then write. What you catch at one station helps at the next.", "Una historia de la escuela, cuatro estaciones: escucha, habla, lee y luego escribe. Lo que captas en una estación te ayuda en la siguiente.")}</span
+      >
+      <span class="dl-quest-go"
+        >${I.T("Start the quest", "Empezar la misión")} ${icon("arrow-right")}</span
+      >
+    </span>
+  </a>`;
+}
+
+function cardHTML(I, band, t) {
+  const st = statusOf(band, t);
+  return html`<li>
+    <a class="dl-card dl-tile is-${st}" href="${dlHref(t.domain, t.id)}"
+      ><span class="dl-card-top"
+        ><span class="dl-glyph">${raw(glyphSVG(t))}</span
+        ><span class="dl-card-kicker">${kicker(I, t)}</span></span
+      ><strong>${I.T(t.title, t.titleEs)}</strong><span>${I.T(t.goal, t.goalEs)}</span
+      ><span class="dl-status is-${st}">${statusText(I, st)}</span></a
+    >
+  </li>`;
+}
+
 function hubHTML(ctx, I, band, only) {
   const tasks = tasksFor(band);
   const domains = only ? [only] : DL_DOMAINS;
+  const shown = tasks.filter((t) => domains.includes(t.domain));
   return html`${crumbsHTML(
       [
         [I.S("Home", "Inicio"), `${BASE}/`],
@@ -118,47 +255,67 @@ function hubHTML(ctx, I, band, only) {
       ],
       { i18n: I },
     )}
-    <header class="dl-hero">
-      <p class="eyebrow">
-        ${I.T(`Grades ${band.replace("-", "–")}`, `Grados ${band.replace("-", "–")}`)}
-      </p>
-      <h1 tabindex="-1">
-        ${only ? I.T(`${only} in context`, `${DOMAIN_ES[only]} en contexto`) : I.T("Context Lab", "Laboratorio en contexto")}
-      </h1>
-      <p class="lead">
-        ${I.T("Practice each language domain inside a real school situation. Your work saves on this device.", "Practica cada dominio del lenguaje en una situación real de la escuela. Tu trabajo se guarda en este dispositivo.")}
-      </p>
-      <p class="fine">
-        ${I.T("Change grades with the grade switch at the top of the page.", "Cambia de grado con el selector de grado arriba en la página.")}
-      </p>
+    <header class="dl-hero ${only ? `d-${only.toLowerCase()}` : "is-all"}" data-dl-parallax>
+      <div class="dl-hero-copy">
+        <p class="eyebrow">
+          ${I.T(`Grades ${band.replace("-", "–")}`, `Grados ${band.replace("-", "–")}`)}
+        </p>
+        <h1 tabindex="-1">
+          ${only ? I.T(`${only} in context`, `${DOMAIN_ES[only]} en contexto`) : I.T("Context Lab", "Laboratorio en contexto")}
+        </h1>
+        <p class="lead">
+          ${only ? I.T(...DOMAIN_LEAD[only]) : I.T("Practice each language domain inside a real school situation. Your work saves on this device.", "Practica cada dominio del lenguaje en una situación real de la escuela. Tu trabajo se guarda en este dispositivo.")}
+        </p>
+        <p class="fine">
+          ${I.T("Change grades with the grade switch at the top of the page.", "Cambia de grado con el selector de grado arriba en la página.")}
+        </p>
+      </div>
+      ${raw(dioramaHTML(only || "all"))}
     </header>
+    <div class="dl-start ${only ? "is-single" : ""}">
+      <section class="dl-start-next" aria-labelledby="dl-next-h">
+        <h2 id="dl-next-h" class="dl-start-h">${I.T("Your next step", "Tu siguiente paso")}</h2>
+        ${nextHTML(I, band, shown)}
+      </section>
+      ${only ? "" : questHTML(I, band)}
+    </div>
     ${domains.map((d) => {
       const list = tasks.filter((t) => t.domain === d);
       const done = list.filter((t) => statusOf(band, t) === "done").length;
       return html`<section class="dl-domain d-${d.toLowerCase()}" aria-labelledby="dl-h-${d}">
-        <h2 id="dl-h-${d}">
-          ${icon(DOMAIN_ICON[d])} ${I.T(d, DOMAIN_ES[d])}
-          <span class="dl-count"
-            >${I.T(`${done} of ${list.length} done`, `${done} de ${list.length} hechas`)}</span
-          >
-        </h2>
-        <p>${I.T(...DOMAIN_LEAD[d])}</p>
+        <div class="dl-domain-head">
+          <h2 id="dl-h-${d}">
+            ${only ? I.T("Activities", "Actividades") : html`<a href="${dlHref(d)}">${icon(DOMAIN_ICON[d])} ${I.T(d, DOMAIN_ES[d])}</a>`}
+            <span class="dl-count"
+              >${I.T(`${done} of ${list.length} done`, `${done} de ${list.length} hechas`)}</span
+            >
+          </h2>
+          <span class="dl-meter" aria-hidden="true"
+            ><span style="inline-size:${Math.round((done / Math.max(1, list.length)) * 100)}%"></span
+          ></span>
+        </div>
+        ${only ? "" : html`<p>${I.T(...DOMAIN_LEAD[d])}</p>`}
         <ul class="dl-cards">
-          ${list.map((t) => {
-            const st = statusOf(band, t);
-            return html`<li>
-              <a class="dl-card" href="${dlHref(d, t.id)}"
-                ><span class="dl-card-kicker">${t.context || t.kind}</span
-                ><strong>${I.T(t.title, t.titleEs)}</strong><span>${I.T(t.goal, t.goalEs)}</span
-                ><span class="dl-status is-${st}"
-                  >${st === "done" ? I.T("✓ Done", "✓ Hecha") : st === "started" ? I.T("Started", "Empezada") : I.T("New", "Nueva")}</span
-                ></a
-              >
-            </li>`;
-          })}
+          ${list.map((t) => cardHTML(I, band, t))}
         </ul>
       </section>`;
-    })}`;
+    })}
+    ${only ? html`<div class="dl-quest-line">${questHTML(I, band)}</div>` : ""}`;
+}
+
+/** Shown once an activity is finished: a short celebration and the Key Language Use practiced. No score. */
+function celebrateHTML(I, task) {
+  const [en, es, whatEn, whatEs] = KLU[kluFor(task)];
+  return html`<section class="dl-celebrate" aria-labelledby="dl-cel-h">
+    <span class="dl-burst" aria-hidden="true"
+      >${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => html`<i style="--k:${i}"></i>`)}</span
+    >
+    <h2 id="dl-cel-h">${I.T("You finished this activity", "Terminaste esta actividad")}</h2>
+    <p>
+      ${I.T("What you practiced:", "Lo que practicaste:")}
+      <strong class="dl-klu">${I.T(en, es)}</strong> — ${I.T(whatEn, whatEs)}.
+    </p>
+  </section>`;
 }
 
 function taskHTML(ctx, I, band, task) {
@@ -189,14 +346,24 @@ function taskHTML(ctx, I, band, task) {
       { i18n: I },
     )}
     <article class="dl-task d-${task.domain.toLowerCase()}" data-dl-task="${task.id}">
-      <p class="eyebrow">
-        ${I.T(`${task.domain} · ${task.context || task.setting || ""}`, `${DOMAIN_ES[task.domain]} · ${task.context || task.setting || ""}`)}
-        · ${I.T(`Activity ${i + 1} of ${list.length}`, `Actividad ${i + 1} de ${list.length}`)}
-      </p>
-      <h1 tabindex="-1">${I.T(task.title, task.titleEs)}</h1>
+      <header class="dl-task-head" data-dl-parallax>
+        <div class="dl-task-head-copy">
+          <p class="eyebrow">
+            ${I.T(task.domain, DOMAIN_ES[task.domain])} ·
+            ${task.context || task.setting ? html`${task.context || task.setting} ·` : html`${kicker(I, task)} ·`}
+            ${I.T(`Activity ${i + 1} of ${list.length}`, `Actividad ${i + 1} de ${list.length}`)}
+          </p>
+          <h1 tabindex="-1">${I.T(task.title, task.titleEs)}</h1>
+          <ol class="dl-steps" aria-label="${I.S(`Activity ${i + 1} of ${list.length}`, `Actividad ${i + 1} de ${list.length}`)}">
+            ${list.map((t, k) => html`<li class="${k === i ? "is-here" : statusOf(band, t) === "done" ? "is-done" : ""}" ${k === i ? raw('aria-current="step"') : ""}><span class="visually-hidden">${I.T(t.title, t.titleEs)}: ${k === i ? I.T("this activity", "esta actividad") : statusText(I, statusOf(band, t))}</span></li>`)}
+          </ol>
+        </div>
+        ${raw(dioramaHTML(task.domain))}
+      </header>
       <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try — check the feedback and revise your answer.", "Buen intento: revisa los comentarios y ajusta tu respuesta.") : I.S("Read the directions, listen or explore, and try your best.", "Lee las instrucciones, escucha o explora e inténtalo con calma.")}"></div>
       ${directionsCardHTML(I, { learning: I.S(task.goal, task.goalEs), doThis: I.S(task.goal, task.goalEs), how: KIND_HOW[howKey(task)], id: `dl-dir-${task.id}` })}
       ${body}
+      ${state.done ? celebrateHTML(I, task) : ""}
       <nav class="dl-nav" aria-label="${I.S("Activity navigation", "Navegación de actividades")}">
         <a class="btn btn-secondary" href="${dlHref(task.domain)}"
           >${icon("arrow-left")}
@@ -249,12 +416,69 @@ export function onListen(key) {
   // Called by the shell when a listen button plays; mark the scene as playing and count the play.
   const article = document.querySelector("[data-dl-task]");
   if (!article || !key.startsWith("dl-")) return;
-  document.querySelector(".dl-scene-wrap")?.classList.add("is-playing");
+  const wrap = document.querySelector(".dl-scene-wrap");
+  wrap?.classList.add("is-playing");
+  watchPlayer(wrap, key);
   dlCoach?.setMood("listening");
   dlCoach?.setTalking(true);
   lastCtx && bump(lastCtx);
 }
 let lastCtx = null;
+let playerWatch = null;
+/** The speaker "talks" (rings, mouth) only while the shell marks the player as playing; then it rests. */
+function watchPlayer(wrap, key) {
+  playerWatch?.disconnect();
+  const player = document.querySelector(`.listen-player[data-player="${CSS.escape(key)}"]`);
+  if (!wrap || !player || typeof MutationObserver === "undefined") return;
+  const stop = () => {
+    wrap.classList.remove("is-playing");
+    dlCoach?.setTalking(false);
+    playerWatch?.disconnect();
+    playerWatch = null;
+  };
+  playerWatch = new MutationObserver(() => {
+    if (!player.isConnected || !player.classList.contains("is-playing")) stop();
+  });
+  playerWatch.observe(player, { attributes: true, attributeFilter: ["class"] });
+}
+
+const motionOK = () =>
+  document.documentElement.dataset.a11yMotion !== "reduce" &&
+  !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Pointer depth: cards tilt toward the pointer and the header diorama layers shift (no motion when reduced). */
+function wireDepth(root) {
+  if (root.dataset.dlDepth) return;
+  root.dataset.dlDepth = "1";
+  root.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !motionOK()) return;
+    const tile = e.target.closest?.(".dl-tile, .dl-next, .dl-quest");
+    if (tile) {
+      const r = tile.getBoundingClientRect();
+      tile.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      tile.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    }
+    const scene = root.querySelector("[data-dl-parallax]");
+    if (scene) {
+      const r = scene.getBoundingClientRect();
+      if (e.clientY > r.bottom + 200) return;
+      scene.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      scene.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    }
+  });
+  root.addEventListener(
+    "pointerout",
+    (e) => {
+      const tile = e.target.closest?.(".dl-tile, .dl-next, .dl-quest");
+      if (tile && !tile.contains(e.relatedTarget)) {
+        tile.style.removeProperty("--tx");
+        tile.style.removeProperty("--ty");
+      }
+    },
+    { passive: true },
+  );
+}
+
 function bump(ctx) {
   const cur = current(ctx);
   if (!cur || cur.task.domain !== "Listening") return;
@@ -407,6 +631,7 @@ let dlCoach = null;
 export function mount(root, ctx) {
   lastCtx = ctx;
   wireHintLadders(root, i18nFor(ctx));
+  wireDepth(root);
   if (!root.dataset.dlHintWatch) {
     root.dataset.dlHintWatch = "1";
     root.addEventListener("ak:hint-used", (ev) => {
@@ -437,6 +662,8 @@ export function mount(root, ctx) {
 }
 
 export function unmount() {
+  playerWatch?.disconnect();
+  playerWatch = null;
   dlCoach?.dispose();
   dlCoach = null;
 }

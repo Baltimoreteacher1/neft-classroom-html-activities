@@ -89,7 +89,7 @@ export function listeningHTML(I, task, state, { rate = 0.9 } = {}) {
     `Scene: ${task.scene.speaker.label}. In the picture: ${task.scene.props.map((p) => p.label).join(", ")}.`,
     `Escena: ${task.scene.speaker.label}. En la imagen: ${task.scene.props.map((p) => p.label).join(", ")}.`,
   );
-  const stim = html`<div class="dl-scene-wrap">
+  const stim = html`<div class="dl-scene-wrap${outcomeVisible(state) ? " has-outcome" : ""}">
       ${raw(sceneSVG(task, { outcome: outcomeVisible(state), label: sceneName }))}
       <p class="fine dl-scene-text">
         <strong>${I.T("In the picture:", "En la imagen:")}</strong> ${task.scene.speaker.label};
@@ -256,7 +256,7 @@ export function readingHTML(I, task, state) {
     ${zoneHTML(
       I,
       "response",
-      html`<figure class="dl-figure">
+      html`<figure class="dl-figure dl-board${solved ? " is-solved" : ""}">
           ${raw(svg)}
           <figcaption class="fine">
             ${I.T("The graphic shows your choices. A ✓ or ✗ appears after you check.", "El gráfico muestra tus elecciones. Aparece ✓ o ✗ después de revisar.")}
@@ -283,6 +283,9 @@ const SUPPORT_NOTE = {
     "Este turno es tuyo: sin marcos ni lista de palabras.",
   ],
 };
+const TURN_ARCS = `<svg class="dl-arcs" viewBox="0 0 160 60" focusable="false" aria-hidden="true"><path class="dl-arc-a" d="M8 34 Q80 -6 152 34" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path class="dl-arc-b" d="M152 44 Q80 76 8 44" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path class="dl-arc-a" d="M146 26 l8 8 -11 3" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="dl-arc-b" d="M14 52 l-8 -8 11 -3" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const YOU_SVG = `<svg class="dl-you-art" viewBox="0 0 76 76" width="76" height="76" focusable="false" aria-hidden="true"><circle cx="38" cy="38" r="36" fill="#F7F4EC" stroke="#C8553D" stroke-width="3"/><path d="M14 70 C16 50 26 44 38 44 C50 44 60 50 62 70Z" fill="#C8553D"/><circle cx="38" cy="30" r="13" fill="#d9a27a"/><path d="M25 28 C25 14 51 14 51 28 C44 22 32 22 25 28Z" fill="#2a1d17"/></svg>`;
+
 export function speakingHTML(I, task, state) {
   const total = task.turns.length;
   const n = Math.min(state.turn, total - 1);
@@ -296,17 +299,31 @@ export function speakingHTML(I, task, state) {
     .map(
       (p, i) =>
         html`<li>
-          <strong>${task.partner.name}:</strong> ${p.partner}<br /><span class="fine"
-            >${I.T("You responded", "Respondiste")}
-            ${state.turns[i]?.recorded ? I.T("(recorded)", "(grabado)") : I.T("(aloud)", "(en voz alta)")}</span
-          >
+          <p class="dl-say is-partner"><strong>${task.partner.name}:</strong> ${p.partner}</p>
+          <p class="dl-say is-you">
+            ${I.T("You responded", "Respondiste")}
+            ${state.turns[i]?.recorded ? I.T("(recorded)", "(grabado)") : I.T("(aloud)", "(en voz alta)")}
+          </p>
         </li>`,
     );
-  const partner = html`<div class="dl-partner" data-dl-partner>
-    ${renderCharacterSVG(task.partner.name, mood, task.partner.accent)}
-    <div>
-      <p class="dl-partner-name"><strong>${task.partner.name}</strong>, ${task.partner.role}</p>
-      <p class="fine">${task.setting}</p>
+  const whose = state.done ? "both" : status.responded ? "you" : "partner";
+  const partner = html`<div class="dl-stage" data-turn="${whose}">
+    <div class="dl-partner" data-dl-partner>
+      ${renderCharacterSVG(task.partner.name, mood, task.partner.accent)}
+      <div>
+        <p class="dl-partner-name"><strong>${task.partner.name}</strong>, ${task.partner.role}</p>
+        <p class="fine">${task.setting}</p>
+      </div>
+    </div>
+    <div class="dl-stage-mid" aria-hidden="true">
+      ${raw(TURN_ARCS)}
+      <span class="dl-pips"
+        >${task.turns.map((_, i) => html`<i class="${i < n || state.done ? "is-done" : i === n ? "is-now" : ""}"></i>`)}</span
+      >
+    </div>
+    <div class="dl-you">
+      ${raw(YOU_SVG)}
+      <p class="dl-partner-name"><strong>${I.T("You", "Tú")}</strong></p>
     </div>
   </div>`;
   if (state.done)
@@ -420,9 +437,9 @@ export function speakingHTML(I, task, state) {
 
 // ── Writing ──────────────────────────────────────────────────────────────────
 const field = (I, id, label, value, { rows = 2, input = false, note = "" } = {}) =>
-  html`<label class="dl-field"
+  html`<label class="dl-field dl-f-${id.replace(/[^a-z0-9]/gi, "")}"
     ><span>${label}</span
-    >${note ? html`<span class="fine">${note}</span>` : ""}${input ? html`<input class="lp-control" type="text" data-dl-text="${id}" value="${value || ""}" autocomplete="off" />` : html`<textarea class="lp-control" rows="${rows}" data-dl-text="${id}">${value || ""}</textarea>`}</label
+    >${note ? html`<span class="fine">${note}</span>` : ""}${input ? html`<input class="lp-control" type="text" data-dl-text="${id}" value="${value || ""}" placeholder=" " autocomplete="off" />` : html`<textarea class="lp-control" rows="${rows}" data-dl-text="${id}" placeholder=" ">${value || ""}</textarea>`}</label
   >`;
 
 export function checklistHTML(I, task, text) {
@@ -584,7 +601,7 @@ export function writingHTML(I, task, state) {
             "Elige una línea ○ y revisa para cumplirla. La lista se actualiza mientras escribes.",
           ),
         });
-  return html`${zoneHTML(I, "response", html`${plan}${model}`, { label: I.T("Plan and write", "Planea y escribe") })}
+  return html`${zoneHTML(I, "response", html`<div class="dl-bricks dl-plan-${task.kind}">${plan}</div>${model}`, { label: I.T("Plan and write", "Planea y escribe") })}
     <section class="dl-live" aria-labelledby="dl-check-h">
       <h3 id="dl-check-h">${I.T("Checklist", "Lista")}</h3>
       <p class="fine">
