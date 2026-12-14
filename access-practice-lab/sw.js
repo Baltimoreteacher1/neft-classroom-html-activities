@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "5c1643d3d80e";
+const BUILD_HASH = "229d47191f78";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -813,7 +813,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/action-engine.js?v=b59a7",
   "/access-practice-lab/src/future-language/boost.js?v=0a0e6",
   "/access-practice-lab/src/future-language/card-art.js?v=c4185",
-  "/access-practice-lab/src/future-language/catalog.js?v=af6bb",
+  "/access-practice-lab/src/future-language/catalog.js?v=a7553",
   "/access-practice-lab/src/future-language/character-archetypes.js?v=7e0a0",
   "/access-practice-lab/src/future-language/comeback.js?v=33132",
   "/access-practice-lab/src/future-language/council-stage.js?v=7f01f",
@@ -826,10 +826,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/engine-rive.js?v=52dda",
   "/access-practice-lab/src/future-language/evidence-check.js?v=d30ca",
   "/access-practice-lab/src/future-language/evidence-plates.js?v=99903",
-  "/access-practice-lab/src/future-language/evidence-prompts.js?v=a9b87",
+  "/access-practice-lab/src/future-language/evidence-prompts.js?v=bac48",
   "/access-practice-lab/src/future-language/garden3d.js?v=1ebd5",
   "/access-practice-lab/src/future-language/hub-top.js?v=b72a7",
-  "/access-practice-lab/src/future-language/hub-view.js?v=0090b",
+  "/access-practice-lab/src/future-language/hub-view.js?v=397a8",
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
   "/access-practice-lab/src/future-language/immersion.js?v=c9b40",
   "/access-practice-lab/src/future-language/keep-lines.js?v=8938e",
@@ -838,7 +838,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/mission-kit.js?v=d1e1e",
   "/access-practice-lab/src/future-language/missions-35.js?v=438a1",
   "/access-practice-lab/src/future-language/missions-68.js?v=137f2",
-  "/access-practice-lab/src/future-language/missions-early.js?v=cc1a6",
+  "/access-practice-lab/src/future-language/missions-68b.js?v=c5f59",
+  "/access-practice-lab/src/future-language/missions-early-b.js?v=435e8",
+  "/access-practice-lab/src/future-language/missions-early.js?v=92742",
   "/access-practice-lab/src/future-language/missions-sim-35.js?v=3cb7f",
   "/access-practice-lab/src/future-language/missions-sim-35b.js?v=7ff62",
   "/access-practice-lab/src/future-language/missions-sim-68.js?v=84ff1",

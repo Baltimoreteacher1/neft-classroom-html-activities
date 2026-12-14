@@ -436,6 +436,50 @@ const CARD_INVITES = {
     "The city needs a heat-wave plan. Defend your response and explain why the alternative falls short.",
     "La ciudad necesita un plan para la ola de calor. Defiende tu propuesta y explica por qué la otra se queda corta.",
   ],
+  "ek-rainy-boots": [
+    "Frog wants sandals, but the sky is gray. What should Frog wear?",
+    "La rana quiere sandalias, pero el cielo está gris. ¿Qué debe ponerse?",
+  ],
+  "dk-bubble-day": [
+    "A big bubble floats away. Tell what happens first, next, and last.",
+    "Una burbuja grande se va flotando. Cuenta qué pasa primero, después y al final.",
+  ],
+  "ck-walk-pick": [
+    "Ducks or a big slide? Pick where our class walks and tell why.",
+    "¿Patos o un resbaladero grande? Elige adónde camina la clase y di por qué.",
+  ],
+  "e1-melting-ice": [
+    "Mia's ice cube vanished from the sunny step. Tell her where it went.",
+    "El cubito de hielo de Mia desapareció del escalón soleado. Dile adónde se fue.",
+  ],
+  "d1-sleepy-bear": [
+    "Bear slept all winter, then the sun got warm. Direct what he does next.",
+    "El oso durmió todo el invierno y luego llegó el calor. Dirige lo que hace después.",
+  ],
+  "c1-read-aloud": [
+    "Silly animals or a rocket to space? Pick the read-aloud and help everyone see.",
+    "¿Animales graciosos o un cohete al espacio? Elige el libro y ayuda a que todos vean.",
+  ],
+  "e23-recycling-sort": [
+    "Nia is about to put a plastic bottle in the paper bin. Set her straight, politely.",
+    "Nia va a poner una botella de plástico en el bote del papel. Aclárale con amabilidad.",
+  ],
+  "d23-new-friend": [
+    "Omar is new and nobody knows him yet. Direct how recess helps him find a friend.",
+    "Omar es nuevo y nadie lo conoce todavía. Dirige cómo el recreo lo ayuda a encontrar un amigo.",
+  ],
+  "c23-safe-way-school": [
+    "Walk in a group or bike with helmets? Recommend a safe way to school for every family.",
+    "¿Caminar en grupo o ir en bici con casco? Recomienda un camino seguro a la escuela para todas las familias.",
+  ],
+  "d68b-blackout-night": [
+    "The power is out and you are the narrator. Direct the moment that changes how you see the night.",
+    "Se fue la luz y tú eres el narrador. Dirige el momento que cambia cómo ves la noche.",
+  ],
+  "d68b-wrong-stop": [
+    "Dani wakes up on the wrong bus. Stay inside her thoughts as fear turns into a plan.",
+    "Dani despierta en el autobús equivocado. Quédate en sus pensamientos mientras el miedo se vuelve un plan.",
+  ],
 };
 
 function missionCardHTML(I, m, state) {

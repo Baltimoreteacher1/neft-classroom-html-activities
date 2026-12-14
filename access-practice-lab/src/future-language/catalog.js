@@ -3,7 +3,9 @@
 
 import { MISSIONS_35 } from "./missions-35.js";
 import { MISSIONS_68 } from "./missions-68.js";
+import { MISSIONS_68B } from "./missions-68b.js";
 import { MISSIONS_EARLY } from "./missions-early.js";
+import { MISSIONS_EARLY_B } from "./missions-early-b.js";
 import { MISSIONS_SIM_35 } from "./missions-sim-35.js";
 import { MISSIONS_SIM_35B } from "./missions-sim-35b.js";
 import { MISSIONS_SIM_68 } from "./missions-sim-68.js";
@@ -12,8 +14,10 @@ import { SYSTEMS, validateCatalog } from "./schema.js";
 
 const RAW_MISSIONS = [
   ...MISSIONS_EARLY,
+  ...MISSIONS_EARLY_B,
   ...MISSIONS_35,
   ...MISSIONS_68,
+  ...MISSIONS_68B,
   ...MISSIONS_SIM_35,
   ...MISSIONS_SIM_35B,
   ...MISSIONS_SIM_68,

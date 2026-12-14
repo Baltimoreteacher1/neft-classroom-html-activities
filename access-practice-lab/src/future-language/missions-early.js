@@ -2,7 +2,7 @@
 // 18 complete missions (1 per flagship system per early band) tailored for audio-first, picture-rich,
 // concrete discovery and joyful oral/early-writing production.
 
-function makeEarlyMission(spec) {
+export function makeEarlyMission(spec) {
   return {
     version: "1.0.0",
     provenance: { author: "Future Language Lab Early Curriculum Team", standardSource: "WIDA 2020 ELD Standards" },

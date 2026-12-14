@@ -38,7 +38,8 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 
 test("catalog validates 100% of missions with full coverage across all 5 grade bands and 6 flagship systems", () => {
   assert.equal(INVALID_MISSIONS.length, 0, `Invalid missions: ${JSON.stringify(INVALID_MISSIONS)}`);
-  assert.equal(ALL_MISSIONS.length, 60);
+  // 60 original missions + 9 early-band gap fills (missions-early-b.js) + 2 grade 6-8 Narrate missions (missions-68b.js).
+  assert.equal(ALL_MISSIONS.length, 71);
 
   for (const band of GRADE_BANDS) {
     const bandMissions = missionsForBand(band);
@@ -52,6 +53,20 @@ test("catalog validates 100% of missions with full coverage across all 5 grade b
       );
     }
   }
+});
+
+test("gap-fill missions give K, 1 and 2-3 two Listening/Speaking, Narrate and Argue missions, and 6-8 three Narrate missions", () => {
+  for (const band of ["K", "1", "2-3"]) {
+    for (const sys of ["encounters", "director", "council"]) {
+      assert.equal(
+        missionsForBandAndSystem(band, sys).length,
+        2,
+        `Band ${band} / ${sys} should have 2 missions`,
+      );
+    }
+  }
+  const narrate68 = missionsForBand("6-8").filter((m) => m.keyLanguageUse === "Narrate");
+  assert.equal(narrate68.length, 3);
 });
 
 test("schema validator rejects incomplete or invalid mission definitions", () => {
