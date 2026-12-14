@@ -6,13 +6,16 @@ import { bandDomains, loadDomain, ordered } from "../content.js";
 import { activityStatus } from "../practice-plan.js";
 import { loadRecord } from "../store.js";
 import { i18nFor } from "../i18n.js";
-import { BASE, DOMAIN_META, TIERS, bandLabel, html, icon, tierFor } from "../util.js";
+import { BASE, DOMAIN_META, TIERS, bandLabel, html, icon, raw, tierFor } from "../util.js";
 import { bandLabelEs, isEarlyBand } from "../bands.js";
 import { GAMES } from "../games/registry.js";
 import { activeGradeFocus, byGradeFocus, gradesLabel } from "../grade-focus.js";
 import { gradeFocusHTML } from "../grade-focus-ui.js";
 import { downloadMenuHTML, onDownloadClick } from "../download/menu.js";
 import { readAudience } from "../audience.js";
+import { CONTEXT_BANDS, compassTiles, constellation, pathToday } from "../room/studio.js";
+import { dioramaMarkup } from "../room/diorama.js";
+import { mountStudio, unmountStudio } from "../room/motion.js";
 
 // Context Lab entry per room (src/views/domain-lab.js).
 const CONTEXT_LAB_DOMAINS = ["Listening", "Speaking", "Reading", "Writing"];
@@ -77,6 +80,115 @@ export function roomHref(domain, level) {
   return `${BASE}/${domain}/${level}`;
 }
 
+const STEP_KICKER = {
+  warm: ["Warm up", "Calentamiento"],
+  main: ["Main", "Principal"],
+  stretch: ["Stretch", "Reto"],
+};
+const KEY_USES = [
+  ["Narrate", "narrar"],
+  ["Inform", "informar"],
+  ["Explain", "explicar"],
+  ["Argue", "argumentar"],
+];
+const STAR = "M0-11L3.2-3.6 11-3.4 4.9 1.6 7 9.4 0 4.9-7 9.4-4.9 1.6-11-3.4-3.2-3.6Z";
+
+/** "Your path today": Warm up, Main, Stretch. Steps come from the room's real activity list (src/room/studio.js). */
+function pathHTML({ T, steps, domain, level, meta }) {
+  const step = (s, i) => {
+    const a = s.activity;
+    const href = a ? activityHref(domain, level, a.id) : s.href;
+    const title = a ? a.title : T(`Context Lab: ${meta.name}`, `Laboratorio en contexto: ${(meta.es || meta.name).toLowerCase()}`);
+    const note =
+      s.kind === "warm"
+        ? s.review
+          ? T("Replay one you finished", "Repite una que ya terminaste")
+          : T("A quick one to get started", "Una corta para empezar")
+        : s.kind === "main"
+          ? s.done
+            ? T("Done. You can try it again.", "Hecha. Puedes intentarla otra vez.")
+            : T("Your next activity", "Tu próxima actividad")
+          : a
+            ? T("One more when you are ready", "Una más cuando quieras")
+            : T("Use this skill in a school scene", "Usa esta destreza en una escena de la escuela");
+    return html`<li class="path-step is-${s.kind}${s.done ? " is-done" : ""}">
+      <a class="path-link" href="${href}">
+        <span class="path-n" aria-hidden="true">${s.done ? icon("check") : i + 1}</span>
+        <span class="path-text"
+          ><span class="path-kicker">${T(...STEP_KICKER[s.kind])}${a?.time ? html` · <span class="path-time">${a.time}</span>` : ""}</span
+          ><span class="path-title">${title}</span><span class="path-note">${note}</span
+          >${s.done ? html`<span class="visually-hidden">${T("(done)", "(hecha)")}</span>` : ""}</span
+        >${icon("arrow-right")}
+      </a>
+    </li>`;
+  };
+  return html`<section class="room-path d-${domain.toLowerCase()}" aria-labelledby="roomPathTitle">
+    <div class="room-path-head">
+      <h2 id="roomPathTitle">${T("Your path today", "Tu camino de hoy")}</h2>
+      <p>${steps.length === 3 ? T("Three steps. Start with number 1.", "Tres pasos. Empieza con el número 1.") : T("Start with number 1.", "Empieza con el número 1.")}</p>
+    </div>
+    <ol class="path-steps">
+      ${steps.map(step)}
+    </ol>
+  </section>`;
+}
+
+/** The skill map: one star per strand, filled as its activities are finished. The sentence carries the meaning. */
+function skillMapHTML({ T, stats }) {
+  const sky = constellation(stats);
+  const n = sky.stars.length;
+  if (n < 2) return "";
+  const points = sky.stars.map((s) => `${s.x},${s.y}`).join(" ");
+  const stars = sky.stars
+    .map(
+      (s, i) =>
+        `<g class="sky-star is-${s.state}" style="--i:${i}" transform="translate(${s.x} ${s.y})"><circle class="sky-halo" r="15"/><path class="sky-shape" d="${STAR}"/></g>`,
+    )
+    .join("");
+  return html`<div class="skill-map">
+    <div class="skill-map-copy">
+      <h2 class="skill-map-title">${icon("sparkle")} ${T("Your skill map", "Tu mapa de destrezas")}</h2>
+      <p>
+        ${T("Each star is one skill path below. It fills in as you finish its activities.", "Cada estrella es un camino de destrezas de abajo. Se llena a medida que terminas sus actividades.")}
+        <strong class="skill-map-count">${T(`Lit: ${sky.lit} of ${n}`, `Encendidas: ${sky.lit} de ${n}`)}</strong>
+      </p>
+    </div>
+    ${raw(`<svg class="skill-map-sky" viewBox="0 0 ${sky.width} ${sky.height}" aria-hidden="true" focusable="false"><polyline class="sky-path" points="${points}"/>${stars}</svg>`)}
+  </div>`;
+}
+
+/** Four Studios compass: hop to the other rooms in this band; the current studio is marked, not linked. */
+function compassHTML({ T, domain, band, tiles, hrefFor }) {
+  const face = (t) => {
+    const m = DOMAIN_META[t.domain];
+    return html`<span class="compass-ico" aria-hidden="true">${icon(m.icon)}</span
+      ><strong class="compass-name">${T(m.room, ROOM_ES[t.domain])}</strong
+      ><span class="compass-why">${t.current ? T("You are here", "Estás aquí") : T(...t.why)}</span>`;
+  };
+  return html`<section class="room-compass" aria-labelledby="roomCompassTitle">
+    <div class="compass-copy">
+      <h2 id="roomCompassTitle">${T("Four studios, one world", "Cuatro estudios, un mundo")}</h2>
+      <p>
+        ${T("All four studios practice the same language uses:", "Los cuatro estudios practican los mismos usos del lenguaje:")}
+        ${KEY_USES.map(([en, es]) => html`<span class="klu">${T(en, es)}</span> `)}
+      </p>
+      ${CONTEXT_BANDS.includes(band)
+        ? html`<a class="btn compass-quest" href="${BASE}/four-domains?grades=${band}"
+            >${T("Play the Four-Domain Quest", "Juega la Misión de los cuatro dominios")}${icon("arrow-right")}</a
+          >`
+        : ""}
+    </div>
+    <ul class="compass-tiles">
+      ${tiles.map((t) =>
+        t.current
+          ? html`<li class="compass-tile d-${t.domain.toLowerCase()} is-current"><span class="compass-face" aria-current="page">${face(t)}</span></li>`
+          : html`<li class="compass-tile d-${t.domain.toLowerCase()}"><a class="compass-face" href="${hrefFor(t.domain)}">${face(t)}</a></li>`,
+      )}
+    </ul>
+    <p class="visually-hidden">${T(`You are in ${DOMAIN_META[domain].room}.`, `Estás en ${ROOM_ES[domain]}.`)}</p>
+  </section>`;
+}
+
 export async function render(ctx) {
   const { domain } = ctx.route;
   const band = ctx.band;
@@ -124,6 +236,17 @@ export async function render(ctx) {
   // K–3 bands print their writing from each activity and have their own games on the early home.
   const skillGames = isEarlyBand(band) ? [] : GAMES.filter((game) => game.skills.includes(domain)).slice(0, 3);
   const isTeacher = readAudience() === "teacher";
+  const isStudio = Boolean(STUDIO_NAME[domain]);
+  const isDone = (id) => done.has(id);
+  const stats = strands.map((c) => {
+    const ids = c.activityIds.filter((id) => byId.has(id));
+    return { done: ids.filter(isDone).length, total: ids.length };
+  });
+  const steps = isStudio
+    ? pathToday({ list, isDone, main: next, stretch: CONTEXT_BANDS.includes(band) ? `${BASE}/domain-lab/${domain}?grades=${band}` : null })
+    : [];
+  const tiles = isStudio ? compassTiles(domain, Object.keys(domains)) : [];
+  const hrefFor = (d) => `${roomHref(d, tierFor(ctx, d, domains[d].levels))}?grades=${band}`;
 
   const row = (a) => {
     const savedStatus = activityStatus(record, a.id);
@@ -149,7 +272,7 @@ export async function render(ctx) {
         [S("Students", "Estudiantes"), `${BASE}/students?grades=${band}`],
         [S(meta.room, ROOM_ES[domain]), null],
       ])}
-      <section class="room-hero d-${domain.toLowerCase()}">
+      <section class="room-hero d-${domain.toLowerCase()}${isStudio ? " is-studio" : ""}">
         <div class="room-hero-copy">
           <p class="eyebrow">${T(`${bandLabel(band)}${tier ? ` · ${tier.name} support` : ""}`, `${bandEs(band)}${tier ? ` · apoyo: ${tier.es}` : ""}`)}</p>
           ${STUDIO_NAME[domain] ? html`<p class="room-studio visually-hidden"><span class="room-studio-mark" aria-hidden="true">${icon(meta.icon)}</span>${T(...STUDIO_NAME[domain])}</p>` : ""}
@@ -160,19 +283,22 @@ export async function render(ctx) {
           </a>
         </div>
         <div class="room-hero-art">
-          ${STUDIO_NAME[domain] ? html`<div class="skill-scene" aria-hidden="true"></div>` : html`<img src="${BASE}/pictures/atlas/scene-${domain === "Model-Test" ? "reading" : domain.toLowerCase()}.svg" width="1200" height="520" alt="" decoding="async" />`}
-          <div class="room-hero-progress">
+          ${isStudio ? raw(dioramaMarkup(domain)) : html`<img src="${BASE}/pictures/atlas/scene-${domain === "Model-Test" ? "reading" : domain.toLowerCase()}.svg" width="1200" height="520" alt="" decoding="async" />`}
+          <div class="room-hero-progress" data-ring-key="${band}|${domain}|${level}|${focus || ""}" data-ring-done="${doneCount}">
             ${ringHTML(doneCount, list.length, { size: 64, label: S(`${doneCount} of ${list.length} done`, `${doneCount} de ${list.length} hechas`) })}
             <p><strong>${T(`${doneCount} of ${list.length}`, `${doneCount} de ${list.length}`)}</strong><span>${T("activities done at this level", "actividades hechas en este nivel")}</span></p>
+            <span class="ring-cheer" data-ring-cheer role="status" hidden></span>
           </div>
         </div>
       </section>
+      ${isStudio && steps.length ? pathHTML({ T, steps, domain, level, meta }) : ""}
       ${domain !== "Model-Test" ? html`<div class="room-options d-${domain.toLowerCase()}">
         <div>${tierPickerHTML(domain, level, (k) => roomHref(domain, k))}</div>
         ${band === "6-8" ? gradeFocusHTML(I, focus, { note: Boolean(focus) }) : ""}
       </div>` : ""}
       <div class="room-layout">
       <div class="room-main">
+      ${isStudio ? skillMapHTML({ T, stats }) : ""}
       <section class="strands" aria-label="${S("All activities", "Todas las actividades")}">
         ${strands.map((c, idx) => {
           const acts = c.activityIds.map((id) => byId.get(id)).filter(Boolean);
@@ -221,9 +347,19 @@ export async function render(ctx) {
         </details>
       </aside>
       </div>
+      ${isStudio && tiles.length > 1 ? compassHTML({ T, domain, band, tiles, hrefFor }) : ""}
       ${skillGames.length ? html`<section class="room-games" aria-labelledby="roomGamesTitle"><h2 id="roomGamesTitle">${T(`Games for ${domain}`, `Juegos para ${ROOM_ES[domain] || meta.room}`)}</h2><p>${T("Practice this skill with a short language game.", "Practica esta destreza con un juego breve de lenguaje.")}</p><div class="room-games-list">${skillGames.map((game) => html`<a class="btn" href="${BASE}/games/${game.id}?grades=${band}">${T(game.title[0], game.title[1])}${icon("arrow-right")}</a>`)}</div></section>` : ""}`,
   };
 }
+
+/** The studio's live layer (src/room/motion.js): pointer depth on the diorama and the ring celebration. */
+export function mount(root, ctx) {
+  const { S } = i18nFor(ctx);
+  mountStudio(root, {
+    cheerText: (n) => S(`+${n} done! Nice work.`, `¡+${n} ${n === 1 ? "hecha" : "hechas"}! Buen trabajo.`),
+  });
+}
+export const unmount = () => unmountStudio();
 
 /** Room downloads (src/download/menu.js): the zip button, its progress line and Cancel. */
 export const onClick = (e, ctx) => onDownloadClick(e, ctx);
