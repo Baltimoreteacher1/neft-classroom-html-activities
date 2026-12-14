@@ -165,6 +165,7 @@ try {
     "/access-practice-lab/science-of-reading/2?grades=2-3",
   ]) {
     await mobilePage.goto(`${base}${path}`, { waitUntil: "domcontentloaded" });
+    await mobilePage.locator(".sor-container").waitFor();
     const overflow = await mobilePage.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
