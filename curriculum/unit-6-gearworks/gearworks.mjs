@@ -358,7 +358,7 @@ function buildOptions(problem) {
 function buildPower(problem) {
   const wrap = document.createElement("div");
   wrap.className = "power-build";
-  const picked = { base: null, exponent: null };
+  const picked = { base: null, exponent: "" };
 
   const preview = document.createElement("div");
   preview.className = "power-preview";
@@ -373,12 +373,12 @@ function buildPower(problem) {
     const base = picked.base ? mathFragment(picked.base) : document.createTextNode("?");
     eq.textContent = "";
     eq.append(base);
-    if (picked.exponent) {
+    if (picked.exponent !== "") {
       const sup = document.createElement("sup");
       sup.textContent = String(picked.exponent);
       eq.append(sup);
     }
-    if (picked.base && picked.exponent) {
+    if (picked.base && picked.exponent !== "" && Number.isFinite(Number(picked.exponent))) {
       words.textContent =
         state.lang === "es"
           ? `${picked.exponent} factores de ${picked.base}`
@@ -413,7 +413,7 @@ function buildPower(problem) {
         for (const other of tiles.querySelectorAll(".tile")) other.setAttribute("aria-pressed", "false");
         button.setAttribute("aria-pressed", "true");
         draw();
-        if (activeMachine && picked.base) {
+        if (activeMachine && picked.base && picked.exponent !== "" && Number.isFinite(Number(picked.exponent))) {
           const value = picked.base.split("·").map(toNumber).reduce((product, factor) => product * factor, 1);
           worldRenderer?.previewPower(value, picked.exponent);
         }
@@ -427,13 +427,38 @@ function buildPower(problem) {
 
   wrap.append(
     makeRow(state.lang === "es" ? "Base" : "Base", problem.baseOptions, "base", true),
-    makeRow(state.lang === "es" ? "Exponente" : "Exponent", problem.exponentOptions, "exponent"),
     preview,
   );
+  const exponentRow = document.createElement("label");
+  exponentRow.className = "power-row exponent-entry";
+  const exponentLabel = document.createElement("span");
+  exponentLabel.className = "power-label";
+  exponentLabel.textContent = state.lang === "es" ? "Escribe el exponente" : "Enter the exponent";
+  const entry = document.createElement("input");
+  entry.className = "exponent-input";
+  entry.type = "text";
+  entry.inputMode = "numeric";
+  entry.pattern = "[0-9]+";
+  entry.autocomplete = "off";
+  entry.setAttribute("aria-label", exponentLabel.textContent);
+  entry.addEventListener("input", () => {
+    picked.exponent = entry.value;
+    draw();
+    const exponent = Number(picked.exponent);
+    if (activeMachine && picked.base && Number.isInteger(exponent) && exponent > 0) {
+      const value = picked.base.split("·").map(toNumber).reduce((product, factor) => product * factor, 1);
+      worldRenderer?.previewPower(value, exponent);
+    }
+  });
+  exponentRow.append(exponentLabel, entry);
+  wrap.insertBefore(exponentRow, preview);
+  const baseLabel = wrap.querySelector(".power-row .power-label");
+  if (baseLabel) baseLabel.textContent = state.lang === "es" ? "Haz clic en la base" : "Click a base";
   draw();
-  wrap.readResponse = () => ({ base: picked.base, exponent: picked.exponent });
+  wrap.readResponse = () => ({ base: picked.base, exponent: Number(picked.exponent) });
   wrap.lock = () => {
     for (const button of wrap.querySelectorAll(".tile")) button.disabled = true;
+    entry.disabled = true;
   };
   return wrap;
 }
