@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "2961f6a661b2";
+const BUILD_HASH = "5c1643d3d80e";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -257,7 +257,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/experience-builder.css",
   "/access-practice-lab/family-hub.css",
   "/access-practice-lab/family-picture.css",
-  "/access-practice-lab/talk-table.css",
   "/access-practice-lab/family-toolkit.css",
   "/access-practice-lab/family.css",
   "/access-practice-lab/four-domains.css",
@@ -307,6 +306,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/students.css",
   "/access-practice-lab/subjects.css",
   "/access-practice-lab/talk-characters.css",
+  "/access-practice-lab/talk-table.css",
   "/access-practice-lab/teach-back.css",
   "/access-practice-lab/teacher-experience.css",
   "/access-practice-lab/tests.css",
@@ -828,8 +828,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/evidence-plates.js?v=99903",
   "/access-practice-lab/src/future-language/evidence-prompts.js?v=a9b87",
   "/access-practice-lab/src/future-language/garden3d.js?v=1ebd5",
-  "/access-practice-lab/src/future-language/hub-top.js?v=3351f",
-  "/access-practice-lab/src/future-language/hub-view.js?v=7fc5a",
+  "/access-practice-lab/src/future-language/hub-top.js?v=b72a7",
+  "/access-practice-lab/src/future-language/hub-view.js?v=0090b",
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
   "/access-practice-lab/src/future-language/immersion.js?v=c9b40",
   "/access-practice-lab/src/future-language/keep-lines.js?v=8938e",
@@ -1171,6 +1171,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/lang/speaking-groups.js?v=ee517",
   "/access-practice-lab/src/lang/speech-feedback.js?v=0e4b7",
   "/access-practice-lab/src/lang/supports-report.js?v=fbdbc",
+  "/access-practice-lab/src/lang/talk-tools.js?v=05eb3",
   "/access-practice-lab/src/lang/teacher.js?v=120c2",
   "/access-practice-lab/src/lang/thermostat.js?v=2dce0",
   "/access-practice-lab/src/lang/units.js?v=69223",
@@ -1802,7 +1803,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family.js?v=71524",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
   "/access-practice-lab/src/views/four-domains.js?v=d6a25",
-  "/access-practice-lab/src/views/future-language.js?v=5b372",
+  "/access-practice-lab/src/views/future-language.js?v=38421",
   "/access-practice-lab/src/views/games.js?v=2fda5",
   "/access-practice-lab/src/views/goals.js?v=3dbce",
   "/access-practice-lab/src/views/grammar.js?v=dae82",
@@ -1931,7 +1932,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/subjects.js?v=d5dcb",
   "/access-practice-lab/src/views/supports.js?v=f6740",
   "/access-practice-lab/src/views/talk-characters.js?v=6e4a9",
-  "/access-practice-lab/src/views/talk-table.js?v=a0382",
+  "/access-practice-lab/src/views/talk-table-visuals.js?v=b286b",
+  "/access-practice-lab/src/views/talk-table.js?v=334cf",
   "/access-practice-lab/src/views/task-packs.js?v=fad86",
   "/access-practice-lab/src/views/teach-back.js?v=c5253",
   "/access-practice-lab/src/views/teacher-experience.js?v=d1dd0",
@@ -3172,6 +3174,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/language-studio/museum_greenhouse_syntax_1797162202076.jpg",
   "/access-practice-lab/pictures/language-studio/museum_harbor_clues_1797162201349.jpg",
   "/access-practice-lab/pictures/language-studio/museum_light_motion_1797162200347.jpg",
+  "/access-practice-lab/pictures/language-studio/tiles/art-museum.webp",
+  "/access-practice-lab/pictures/language-studio/tiles/language-museum.webp",
+  "/access-practice-lab/pictures/language-studio/tiles/museum-walk.webp",
+  "/access-practice-lab/pictures/language-studio/tiles/worldquest.webp",
   "/access-practice-lab/pictures/museum/clue-early-boat.svg",
   "/access-practice-lab/pictures/museum/clue-early-night.svg",
   "/access-practice-lab/pictures/museum/clue-early-sprout.svg",
