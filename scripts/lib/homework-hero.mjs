@@ -236,6 +236,13 @@ export function renderWeeklySheetCard() {
 }
 
 /**
+ * Room for the Case File explainer card (assets/casefile/boot.js mounts into it on browser idle). Lessons that
+ * have a scene get this empty, card-shaped box at the top of the Discover stop, so the card arriving later does not
+ * shift the page and it no longer sits between the hero and the stage tabs (it pushed Practice down 500px or more). Without script it hides, so no empty box is left behind.
+ */
+export const CASEFILE_SLOT = `<section class="hw-cf-slot fm-no-print" data-cf-slot></section><noscript><style>.hw-cf-slot{display:none}</style></noscript>`;
+
+/**
  * The hero. `routes` is the route-chooser markup (two route cards, Start, notes); omit it for a page
  * with no routes. `extras` are quieter rows under the hero: session banner, big idea, tonight chips.
  */

@@ -1142,7 +1142,7 @@
   }
 }
 
-/* ---- Studio 5.0 Publisher-Grade Transformation Layer (all 166 /lessons/*/homework.html) ---- */
+/* ---- Studio 5.0 Publisher-Grade Transformation Layer (all 166 /lessons/<id>/homework.html) ---- */
 @media screen {
   /* 0. Warm luminous studio canvas */
   html body {
@@ -1532,7 +1532,7 @@
 }
 
 /* Phones: wrap the family top bar to a second row so the language buttons stay on screen instead of
-   scrolling off the edge. Kept outside the Studio 5.0 block above, whose opening comment is broken. */
+   scrolling off the edge. Sits outside the Studio 5.0 block above so it applies on every screen. */
 @media (max-width: 30rem) {
   nav.family-shell {
     flex-wrap: wrap;
@@ -1540,6 +1540,29 @@
     row-gap: 0.4rem;
     padding-block: 0.4rem;
     overflow-x: visible;
+  }
+}
+
+/* Practice scrolls its problem navigator to the top (hwScrollTarget); leave room for the sticky family bar. */
+#fp_sets_nav {
+  scroll-margin-block-start: 7rem;
+}
+
+/* Room for the Case File explainer card (assets/casefile/boot.js). The card arrives on browser idle; this
+   card-shaped box is already in the HTML, sized just under the real card (480px phone, 664px from 768px), so the
+   stage tabs below do not jump. The card's own styles take over when it mounts. */
+.hw-cf-slot {
+  box-sizing: border-box;
+  min-block-size: 480px;
+  max-inline-size: 720px;
+  margin-block: 1rem;
+  border: 2px solid #18181c;
+  border-radius: 10px;
+  background: #f4f1e8;
+}
+@media (min-width: 768px) {
+  .hw-cf-slot {
+    min-block-size: 664px;
   }
 }
 

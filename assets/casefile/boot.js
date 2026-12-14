@@ -21,16 +21,19 @@ export function bootFamilyCaseFile(doc = document, path = location.pathname) {
   const id = path.split("/")[2];
   const scene = sceneForLesson(id);
   if (!scene || doc.querySelector("[data-cf-family]")) return null;
+  // The generated page reserves room for the card (a [data-cf-slot] in the hero) so it does not push the page down
+  // when it arrives; older pages without one get the card inserted as before.
+  const slot = doc.querySelector("[data-cf-slot]");
   const anchor =
     doc.querySelector(".fm-hero__more") || doc.querySelector("#hw_start_button")?.parentElement;
-  if (!anchor) return null;
-  const host = doc.createElement("section");
+  if (!slot && !anchor) return null;
+  const host = slot || doc.createElement("section");
   host.dataset.cfFamily = id;
   host.setAttribute(
     "aria-label",
     doc.documentElement.lang === "es" ? "Explicación animada" : "Animated explanation",
   );
-  anchor.after(host);
+  if (!slot) anchor.after(host);
   return mount(host, scene, { predict: true });
 }
 

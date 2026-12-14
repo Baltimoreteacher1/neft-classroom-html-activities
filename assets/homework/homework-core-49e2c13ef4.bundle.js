@@ -1475,6 +1475,25 @@ function updateStopNav(tabId) {
   }
 }
 
+/* Practice opens on the problem, not on the stage heading and the tools above it (on a phone the first
+   problem sat about 1,200px below the landing spot). Every other stop still lands on its own top. */
+function hwScrollTarget(tabId, fallback) {
+  if (tabId !== 'check') return fallback;
+  return document.getElementById('fp_sets_nav') || fallback;
+}
+
+/* The panel finishes building after the first scroll starts (the plan card and level strip arrive and push the problems down),
+   so look again once the page settles and aim at the problem if the smooth scroll stopped short. */
+function hwSettleOnProblem(tabId) {
+  if (tabId !== 'check') return;
+  setTimeout(function () {
+    var target = document.getElementById('fp_sets_nav');
+    if (!target || document.body.dataset.activeTab !== 'check') return;
+    var top = target.getBoundingClientRect().top;
+    if (top > 200 || top < 0) target.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }, 700);
+}
+
 function switchHomeworkTab(tabId) {
   const leaving = document.body.dataset.activeTab;
   const allTabs = document.querySelectorAll('.homework-tab-btn');
@@ -1530,10 +1549,11 @@ function switchHomeworkTab(tabId) {
     if (trackFill) trackFill.style.width = ((idx / parseInt(total, 10)) * 100) + '%';
   }
   if (hwTabsBooted && leaving && leaving !== tabId) {
-    const panelsHost = document.getElementById('hw_tab_panels');
+    const panelsHost = hwScrollTarget(tabId, document.getElementById('hw_tab_panels'));
     if (panelsHost && typeof panelsHost.scrollIntoView === 'function') {
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       panelsHost.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      hwSettleOnProblem(tabId);
     }
   }
 
@@ -1826,7 +1846,8 @@ function startHomework() {
   switchHomeworkTab(last);
   var panel = document.getElementById('hw_panel_' + last);
   if (!panel) return;
-  panel.scrollIntoView({ block: 'start', behavior: typeof hwReducedMotion === 'function' && hwReducedMotion() ? 'auto' : 'smooth' });
+  hwScrollTarget(last, panel).scrollIntoView({ block: 'start', behavior: typeof hwReducedMotion === 'function' && hwReducedMotion() ? 'auto' : 'smooth' });
+  hwSettleOnProblem(last);
   panel.setAttribute('tabindex', '-1');
   panel.focus({ preventScroll: true });
 }

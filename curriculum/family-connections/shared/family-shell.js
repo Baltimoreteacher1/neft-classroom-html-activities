@@ -75,7 +75,7 @@ document.addEventListener("family-math-complete", () => import("./family-state.j
 // Case File explainer (docs/casefile/README.md): one animated card for lessons that have a matching template. It idles in
 // before drawing anything and the stage itself downloads only when the card mounts; lessons without a template get nothing.
 if (isHomework) {
-  const bootCaseFile = () => import("/assets/casefile/boot.js").then((m) => m.bootFamilyCaseFile?.()).catch(() => {});
+  const bootCaseFile = () => import("/assets/casefile/boot.js").then((m) => m.bootFamilyCaseFile?.()).catch(() => document.querySelector("[data-cf-slot]")?.remove());
   "requestIdleCallback" in window ? requestIdleCallback(bootCaseFile, { timeout: 3000 }) : setTimeout(bootCaseFile, 1200);
 }
 
