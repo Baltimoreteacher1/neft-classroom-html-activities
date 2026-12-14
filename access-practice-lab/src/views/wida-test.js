@@ -54,7 +54,11 @@ export async function onClick(e, ctx) {
     window.print();
     return true;
   }
-  if (e.target.closest("[data-wr-keep]") || e.target.closest("[data-wr-unkeep]")) {
+  if (
+    e.target.closest("[data-wr-keep]") ||
+    e.target.closest("[data-wr-unkeep]") ||
+    e.target.closest("[data-wr-export]")
+  ) {
     const report = await import("../wida/report.js");
     return report.onReportClick(e, i18nFor(ctx), ctx.route?.cluster);
   }

@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "6ad4ce2de476";
+const BUILD_HASH = "1c8b90f96044";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -1284,8 +1284,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c4",
   "/access-practice-lab/src/model-student-ui.js?v=c3d5f",
   "/access-practice-lab/src/museum/living.js?v=d07fa",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=8ee18",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=e6c7e",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=5c7e3",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=65301",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -1950,7 +1950,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/voice-sounds.js?v=f0b6d",
   "/access-practice-lab/src/views/voice.js?v=2eff7",
   "/access-practice-lab/src/views/warmup.js?v=0c6c9",
-  "/access-practice-lab/src/views/wida-test.js?v=37a93",
+  "/access-practice-lab/src/views/wida-test.js?v=7d266",
   "/access-practice-lab/src/views/wida-tests.js?v=491ae",
   "/access-practice-lab/src/views/wordlab-common.js?v=c96d6",
   "/access-practice-lab/src/views/wordlab-depth.js?v=9ba54",
