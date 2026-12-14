@@ -178,8 +178,31 @@ export const LAB_SEO = {
   "/science-of-reading": {
     title: "Science of Reading Studio",
     h1: "Science of Reading Studio",
+    description: "Where phonics, speech sounds, and language comprehension come to life!",
+  },
+  "/science-of-reading/1": {
+    title: "Grade 1 Decoding & Magic-E Studio",
+    h1: "Grade 1 Decoding & Magic-E Studio",
     description:
-      "Research-informed tools for teaching word reading and language comprehension together.",
+      "Discover how digraphs team up for one sound, transform short vowels into long vowels with the glowing Magic Silent-e Arch, climb 1-sound-swap Word Chains…",
+  },
+  "/science-of-reading/2": {
+    title: "Grade 2 Vowel Teams & Syllable Bridge Studio",
+    h1: "Grade 2 Vowel Teams & Syllable Bridge Studio",
+    description:
+      "Unlock vowel teams and r-controlled patterns, test why past-tense -ed makes three different sounds, snap two-syllable CLOVER words together, and spin 3D…",
+  },
+  "/science-of-reading/k": {
+    title: "Kindergarten Phonics Wonder Studio",
+    h1: "Kindergarten Phonics Wonder Studio",
+    description:
+      "Play with speech sounds, see how your mouth shapes every letter-sound, slide continuous sounds together into real words, and spin 3D CVC blocks!",
+  },
+  "/science-of-reading/k-2": {
+    title: "K–2 Science of Reading & Phonics Hub",
+    h1: "K–2 Science of Reading & Phonics Hub",
+    description:
+      "Where foundational reading comes to life! Explore dedicated Kindergarten, Grade 1, and Grade 2 phonics studios featuring live Rive mouth-cue coaching…",
   },
   "/science-of-reading/path": {
     title: "Phonics Path",

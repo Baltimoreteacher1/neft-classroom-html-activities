@@ -41,7 +41,7 @@ test("Science of Reading data structures and contracts", () => {
       `${item.word} answer index is valid`,
     );
   }
-  for (const band of ["3-5", "6-8"]) {
+  for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
     assert.ok(sor.TEXT_CLUE_CHALLENGE[band].length >= 3, `${band} has a text-clue round`);
     for (const question of sor.TEXT_CLUE_CHALLENGE[band]) {
       assert.ok(
@@ -50,6 +50,58 @@ test("Science of Reading data structures and contracts", () => {
       );
     }
   }
+});
+
+test("Science of Reading K-2 curriculum, 3D Forge, and Rive state contracts", async () => {
+  const k2Data = await import("../access-practice-lab/src/sor/k2-data.js");
+  const forge3d = await import("../access-practice-lab/src/sor/phonics-3d.js");
+  const sorRive = await import("../access-practice-lab/src/sor/sor-rive.js");
+
+  assert.equal(k2Data.K2_GRADES.length, 3, "Covers Kindergarten, Grade 1, and Grade 2");
+  assert.equal(k2Data.K_LETTER_CARDS.length, 26, "Covers all 26 living letter-sound cards");
+  assert.ok(k2Data.K_EAR_GYM.length >= 5, "Kindergarten Ear Gym has 5+ phonemic tasks");
+  assert.ok(k2Data.K_BLENDING_WORDS.length >= 6, "Continuous blending words present");
+  assert.ok(k2Data.G1_MAGIC_E_PAIRS.length >= 5, "Grade 1 Magic-e pairs present");
+  assert.ok(k2Data.G1_WORD_CHAINS.length >= 2, "Grade 1 word chain ladders present");
+  assert.equal(k2Data.G2_ED_SORTER.length, 6, "Grade 2 -ed sorter covers /t/, /d/, /id/");
+  assert.ok(k2Data.G2_SYLLABLE_BRIDGES.length >= 5, "Grade 2 two-syllable bridges present");
+
+  for (const routeId of ["k-2", "k", "1", "2"]) {
+    const page = await sor.render({
+      band: routeId === "k" ? "K" : routeId === "2" ? "2-3" : "1",
+      route: { view: "science-of-reading", id: routeId },
+    });
+    const html = toHtml(page.html);
+    assert.ok(html.length > 1000, `${routeId} renders full studio page`);
+    assert.ok(html.includes("data-sor-forge"), `${routeId} embeds 3D Phonics Cube Forge`);
+  }
+
+  for (const band of ["K", "1", "2-3"]) {
+    const earlyMain = await sor.render({ band, route: { view: "science-of-reading", id: "" } });
+    const html = toHtml(earlyMain.html);
+    assert.ok(html.includes("Science of Reading Studio"), `${band} opens main studio directly`);
+    assert.ok(html.includes("3D Word Forge"), `${band} includes 3D Word Forge tab`);
+  }
+
+  const st = forge3d.setForgeGrade("unit-test", "1");
+  const cur = forge3d.currentForgeWord(st);
+  assert.equal(cur.word, "ship");
+  assert.deepEqual(sorRive.mouthValuesFor({ shape: "open-wide", airflow: "stop", voiced: false }), {
+    mouthShape: "open_wide",
+    airflow: "puff",
+    voiced: false,
+    speaking: false,
+  });
+  assert.deepEqual(
+    sorRive.blendingValuesFor({
+      boxesTotal: 4,
+      boxesFilled: 4,
+      blendProgress: 85,
+      magicE: true,
+      wordComplete: true,
+    }),
+    { boxesTotal: 4, boxesFilled: 4, blendProgress: 85, magicE: true, wordComplete: true },
+  );
 });
 
 test("Science of Reading render contract", async () => {

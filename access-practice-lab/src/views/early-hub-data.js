@@ -123,6 +123,27 @@ export function extrasFor(band) {
       blurbEs: "Di tu idea, constrúyela con palabras con dibujos y escríbela. Lo terminado va a tu libro de escritura.",
     },
   );
+  list.push({
+    id: "sor-k2-studio",
+    href: band === "K" ? "science-of-reading/k" : band === "1" ? "science-of-reading/1" : "science-of-reading/2",
+    icon: "sparkle",
+    tag: "3D + Mouth Coach",
+    tagEs: "3D + sonidos vivos",
+    title:
+      band === "K"
+        ? "Science of Reading: Kindergarten Studio"
+        : band === "1"
+          ? "Science of Reading: Grade 1 Studio"
+          : "Science of Reading: Grade 2 Studio",
+    es:
+      band === "K"
+        ? "Ciencia de la lectura: estudio de Kínder"
+        : band === "1"
+          ? "Ciencia de la lectura: estudio de 1.º grado"
+          : "Ciencia de la lectura: estudio de 2.º grado",
+    blurb: "See how your mouth makes each sound, slide sounds together, spin 3D word cubes, and read a story.",
+    blurbEs: "Mira cómo tu boca forma cada sonido, une sonidos, gira cubos 3D de palabras y lee un cuento.",
+  });
   if (band !== "K")
     list.push({
       id: "phonics-path",
@@ -226,7 +247,7 @@ export const HOME_GROUPS = [
       "Escucha los sonidos, forma palabras y juega con rimas.",
     ],
     lead: "phonics",
-    ids: ["phonics", "progression", "swap", "phonics-path", "words", "sight-words", "rhyme", "essentials"],
+    ids: ["phonics", "sor-k2-studio", "progression", "swap", "phonics-path", "words", "sight-words", "rhyme", "essentials"],
   },
   {
     id: "read",

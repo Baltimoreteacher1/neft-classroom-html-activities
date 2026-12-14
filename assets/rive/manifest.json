@@ -2449,6 +2449,120 @@
         "assets/math-studio/journey.mjs",
         "assets/math-studio/studio.mjs"
       ]
+    },
+    "blending-train": {
+      "file": "blending-train.riv",
+      "bytes": 4320,
+      "sha256": "bf3ea7bf1a2b761bb9fad56570b90c93eb39e1f38302b64a4a1e02ec68f66b84",
+      "sourceHash": "0c6d65e5dc15675f25b7936a4d1a2b5eb82e256fb5e36559ded1d7dba0691d98",
+      "watermarked": false,
+      "artboard": "BlendingTrain",
+      "stateMachine": "BlendingTrain",
+      "properties": {
+        "boxesTotal": {
+          "type": "number",
+          "range": [
+            2,
+            4
+          ],
+          "source": "Number of phoneme/grapheme boxes in the current word (2..4)"
+        },
+        "boxesFilled": {
+          "type": "number",
+          "range": [
+            0,
+            4
+          ],
+          "source": "Count of boxes filled or mapped so far (0..4)"
+        },
+        "blendProgress": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "Continuous blending slider percentage (0 = segmented, 100 = blended whole word)"
+        },
+        "magicE": {
+          "type": "boolean",
+          "source": "true when demonstrating a VCe silent-e pattern bridging back to the vowel"
+        },
+        "wordComplete": {
+          "type": "boolean",
+          "source": "true when the host checker confirms the word is built or blended"
+        },
+        "place": {
+          "type": "trigger",
+          "source": "fired when a sound chip or grapheme tile is placed"
+        },
+        "gentleRetry": {
+          "type": "trigger",
+          "source": "fired when a check needs another look (no progress lost)"
+        },
+        "celebrate": {
+          "type": "trigger",
+          "source": "fired when a word build or blend completes"
+        }
+      },
+      "purpose": "Continuous Sound-Box Blending Track and Magic Silent-E Arch in the Science of Reading Studio, K-2 Phonics pages, and Phonics Path Player. Sound carriages glide smoothly together as the student sweeps the blending slider, and a golden arch connects final silent-e back to the long vowel.",
+      "fallback": "Semantic HTML Elkonin sound boxes, continuous blending slider, and word readout underneath carry all meaning when Rive is off or reduced motion is active.",
+      "usedBy": [
+        "access-practice-lab/src/sor/sor-rive.js",
+        "access-practice-lab/src/views/science-of-reading.js"
+      ]
+    },
+    "phonics-mouth": {
+      "file": "phonics-mouth.riv",
+      "bytes": 5754,
+      "sha256": "4a991f129744952cf813a88552a84bf348b5b456ec00c1e57136f9f849c4550c",
+      "sourceHash": "85f3a190a0339b2ef1e5a4a9c2935f26f95f1858067c4ca2a01cc7cfa7c35e7b",
+      "watermarked": false,
+      "artboard": "PhonicsMouth",
+      "stateMachine": "PhonicsMouth",
+      "properties": {
+        "mouthShape": {
+          "type": "enum",
+          "values": [
+            "smile",
+            "open",
+            "open_wide",
+            "round",
+            "pursed",
+            "lip_teeth",
+            "closed_lips",
+            "tongue_tip"
+          ],
+          "source": "mouthValuesFor() in access-practice-lab/src/sor/sor-rive.js"
+        },
+        "airflow": {
+          "type": "enum",
+          "values": [
+            "none",
+            "puff",
+            "stream",
+            "nasal"
+          ],
+          "source": "mouthValuesFor() in access-practice-lab/src/sor/sor-rive.js"
+        },
+        "voiced": {
+          "type": "boolean",
+          "source": "true when vocal folds vibrate for the selected phoneme"
+        },
+        "speaking": {
+          "type": "boolean",
+          "source": "true while Web Speech / audio read-aloud is active"
+        },
+        "celebrate": {
+          "type": "trigger",
+          "source": "fired when the student matches a phoneme in Sound Spotlight or Ear Gym"
+        }
+      },
+      "purpose": "Speech-to-Print Articulation Coach in the Science of Reading Studio and K-2 Phonics pages. Shows mouth/lip/tongue posture, airflow type (puff, continuous stream, nasal resonance), and voiced vocal-cord vibration at the throat. Driven strictly by host phoneme data in access-practice-lab/src/sor/sor-rive.js.",
+      "fallback": "Inline SVG articulation diagram and plain-language mouth, airflow, and throat-buzz cue cards underneath, carrying full meaning when Rive is off or reduced motion is active.",
+      "usedBy": [
+        "access-practice-lab/src/sor/sor-rive.js",
+        "access-practice-lab/src/views/science-of-reading.js"
+      ]
     }
   }
 }

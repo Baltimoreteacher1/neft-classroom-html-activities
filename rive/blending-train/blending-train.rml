@@ -1,0 +1,167 @@
+<Rive version="1" kind="fragment">
+<!-- Continuous Sound-Box Blending Track & Magic Silent-E Arch (rive/blending-train/contract.json).
+     Host JS computes boxesTotal (2-4), boxesFilled (0-4), blendProgress (0-100), magicE, wordComplete,
+     and fires place, gentleRetry, or celebrate. -->
+<Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:12" styleId="0:5" width="440" height="156" name="BlendingTrain" id="0:1">
+  <LayoutComponentStyle name="BlendingTrain Style" id="0:5"/>
+
+  <!-- Celebration check badge & stars -->
+  <Node x="398" y="34" opacity="0" scaleX="0.5" scaleY="0.5" name="completeBadge" id="1:50">
+    <Shape x="0" y="0" name="checkMark"><PointsPath name="Path"><StraightVertex x="-7" y="0"/><StraightVertex x="-2" y="6"/><StraightVertex x="8" y="-6"/></PointsPath><Stroke thickness="3.5" cap="round" join="round" name="Stroke"><SolidColor colorValue="FFFFFFFF" name="Color"/></Stroke></Shape>
+    <Shape x="0" y="0" name="badgeCircle"><Ellipse originX="0.5" originY="0.5" width="32" height="32" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF167A55" name="Color"/></Fill><Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+  </Node>
+
+  <!-- Magic Silent-E Golden Arch bridging from box4 (x=305) back to vowel box2 (x=193) -->
+  <Node x="0" y="0" opacity="0" name="magicArch" id="1:45">
+    <Shape x="193" y="28" name="vowelCrown"><Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFF2C15B" name="Color"/></Fill><Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+    <Shape x="0" y="0" name="archCurve">
+      <PointsPath name="Path">
+        <StraightVertex x="305" y="42"/>
+        <StraightVertex x="278" y="16"/>
+        <StraightVertex x="220" y="16"/>
+        <StraightVertex x="193" y="34"/>
+      </PointsPath>
+      <Stroke thickness="4.5" cap="round" join="round" name="Stroke"><SolidColor colorValue="FFF2C15B" name="Color"/></Stroke>
+    </Shape>
+  </Node>
+
+  <!-- Carriages row with shake wrapper (first RML child draws on top: fill node precedes empty ring) -->
+  <Node x="220" y="76" name="shakeRow" id="1:40">
+    <!-- Box 1: Onset Consonant (Teal, 1 dot) glides from -114 to -82 as blendProgress 0->100 -->
+    <Node x="-112" y="0" name="box1"><DataBindContext sourcePathIds="2:1-2:4" propertyKey="13" converterId="3:21"/>
+      <Node x="0" y="0" opacity="0" name="fill1"><DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:11"/>
+        <Shape x="0" y="0" name="dot1"><Ellipse originX="0.5" originY="0.5" width="9" height="9" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+        <Shape x="0" y="0" name="tile1"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E7C7B" name="Color"/></Fill><Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+      </Node>
+      <Shape x="0" y="0" name="ring1"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill><Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF334E68" name="Color"/></Stroke></Shape>
+    </Node>
+
+    <!-- Box 2: Vowel Core (Warm Coral, 2 dots) glides from -38 to -27 -->
+    <Node x="-38" y="0" name="box2"><DataBindContext sourcePathIds="2:1-2:4" propertyKey="13" converterId="3:22"/>
+      <Node x="0" y="0" opacity="0" name="fill2"><DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:12"/>
+        <Shape x="-7" y="0" name="dot2a"><Ellipse originX="0.5" originY="0.5" width="9" height="9" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+        <Shape x="7" y="0" name="dot2b"><Ellipse originX="0.5" originY="0.5" width="9" height="9" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+        <Shape x="0" y="0" name="tile2"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFC2452D" name="Color"/></Fill><Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+      </Node>
+      <Shape x="0" y="0" name="ring2"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill><Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF334E68" name="Color"/></Stroke></Shape>
+    </Node>
+
+    <!-- Box 3: Coda / Rime (Teal, 3 dots, visible when boxesTotal >= 3) glides from 38 to 27 -->
+    <Node x="38" y="0" name="box3"><DataBindContext sourcePathIds="2:1-2:2" propertyKey="18" converterId="3:3"/><DataBindContext sourcePathIds="2:1-2:4" propertyKey="13" converterId="3:23"/>
+      <Node x="0" y="0" opacity="0" name="fill3"><DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:13"/>
+        <Shape x="-12" y="0" name="dot3a"><Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+        <Shape x="0" y="0" name="dot3b"><Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+        <Shape x="12" y="0" name="dot3c"><Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+        <Shape x="0" y="0" name="tile3"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E7C7B" name="Color"/></Fill><Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+      </Node>
+      <Shape x="0" y="0" name="ring3"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill><Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF334E68" name="Color"/></Stroke></Shape>
+    </Node>
+
+    <!-- Box 4: Silent-E / Team / Suffix (Gold, 4 dots, visible when boxesTotal >= 4) glides from 114 to 82 -->
+    <Node x="112" y="0" name="box4"><DataBindContext sourcePathIds="2:1-2:2" propertyKey="18" converterId="3:4"/><DataBindContext sourcePathIds="2:1-2:4" propertyKey="13" converterId="3:24"/>
+      <Node x="0" y="0" opacity="0" name="fill4"><DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:14"/>
+        <Shape x="-8" y="-7" name="dot4a"><Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF17324D" name="Color"/></Fill></Shape>
+        <Shape x="8" y="-7" name="dot4b"><Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF17324D" name="Color"/></Fill></Shape>
+        <Shape x="-8" y="7" name="dot4c"><Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF17324D" name="Color"/></Fill></Shape>
+        <Shape x="8" y="7" name="dot4d"><Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF17324D" name="Color"/></Fill></Shape>
+        <Shape x="0" y="0" name="tile4"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFF2C15B" name="Color"/></Fill><Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+      </Node>
+      <Shape x="0" y="0" name="ring4"><Rectangle originX="0.5" originY="0.5" width="54" height="58" cornerRadiusTL="12" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill><Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF334E68" name="Color"/></Stroke></Shape>
+    </Node>
+  </Node>
+
+  <!-- Continuous Blending Sweep Arrow & Track -->
+  <Node x="74" y="128" name="sweepPuck"><DataBindContext sourcePathIds="2:1-2:4" propertyKey="13" converterId="3:30"/>
+    <Shape x="0" y="0" name="puck"><Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFF2C15B" name="Color"/></Fill><Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+  </Node>
+  <Shape x="220" y="128" name="trackFill"><Rectangle originX="0.5" originY="0.5" width="300" height="10" cornerRadiusTL="5" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFECDFC2" name="Color"/></Fill><Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+
+  <!-- Backdrop -->
+  <Shape x="220" y="78" name="bg"><Rectangle originX="0.5" originY="0.5" width="436" height="152" cornerRadiusTL="18" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFF8FAF9" name="Color"/></Fill><Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke></Shape>
+
+  <StateMachine name="BlendingTrain" id="5:1">
+    <StateMachineLayer name="React" id="5:2">
+      <AnyState x="0" y="-120">
+        <StateTransition stateToId="5:11" duration="80" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:7" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:12" duration="80" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:8" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+      </AnyState>
+      <ExitState x="200" y="-120"/>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:10"/></EntryState>
+      <AnimationState x="160" y="120" animationId="4:10" id="5:10"/>
+      <AnimationState x="320" y="120" animationId="4:11" id="5:11"><StateTransition stateToId="5:10" duration="100" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/></AnimationState>
+      <AnimationState x="480" y="120" animationId="4:12" id="5:12"><StateTransition stateToId="5:10" duration="100" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/></AnimationState>
+    </StateMachineLayer>
+    <StateMachineLayer name="MagicE" id="5:3">
+      <AnyState x="0" y="-120">
+        <StateTransition stateToId="5:21" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:5" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:20" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:5" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition>
+      </AnyState>
+      <ExitState x="200" y="-120"/>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+      <AnimationState x="160" y="120" animationId="4:20" id="5:20"/>
+      <AnimationState x="320" y="120" animationId="4:21" id="5:21"/>
+    </StateMachineLayer>
+    <StateMachineLayer name="Complete" id="5:4">
+      <AnyState x="0" y="-120">
+        <StateTransition stateToId="5:31" duration="160" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:31" duration="120" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:9" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:30" duration="160" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition>
+      </AnyState>
+      <ExitState x="200" y="-120"/>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:30"/></EntryState>
+      <AnimationState x="160" y="120" animationId="4:30" id="5:30"/>
+      <AnimationState x="320" y="120" animationId="4:31" id="5:31"/>
+    </StateMachineLayer>
+  </StateMachine>
+
+  <LinearAnimation loopValue="oneShot" duration="10" name="row_idle" id="4:10"><KeyedObject objectId="1:40"><KeyedProperty property="x"><KeyFrameDouble value="220" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:40"><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:40"><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="22" name="row_place" id="4:11"><KeyedObject objectId="1:40"><KeyedProperty property="x"><KeyFrameDouble value="220" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:40"><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.05" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="22" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:40"><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.06" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="22" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="42" name="row_retry" id="4:12"><KeyedObject objectId="1:40"><KeyedProperty property="x"><KeyFrameDouble value="220" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="227" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="214" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="224" frame="28" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="220" frame="42" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:40"><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:40"><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="10" name="magic_off" id="4:20"><KeyedObject objectId="1:45"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="18" name="magic_on" id="4:21"><KeyedObject objectId="1:45"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="10" name="done_off" id="4:30"><KeyedObject objectId="1:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:50"><KeyedProperty property="scaleX"><KeyFrameDouble value="0.5" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:50"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.5" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="24" name="done_on" id="4:31"><KeyedObject objectId="1:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="12" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:50"><KeyedProperty property="scaleX"><KeyFrameDouble value="0.5" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.15" frame="14" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:50"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.5" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.15" frame="14" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject></LinearAnimation>
+</Artboard>
+
+<!-- Visibility converters for boxesTotal & boxesFilled -->
+<DataConverterRangeMapper minInput="2" maxInput="3" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="ShowBox3" id="3:3"/>
+<DataConverterRangeMapper minInput="3" maxInput="4" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="ShowBox4" id="3:4"/>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fill1" id="3:11"/>
+<DataConverterRangeMapper minInput="1" maxInput="2" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fill2" id="3:12"/>
+<DataConverterRangeMapper minInput="2" maxInput="3" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fill3" id="3:13"/>
+<DataConverterRangeMapper minInput="3" maxInput="4" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fill4" id="3:14"/>
+
+<!-- Smooth glide converters for continuous blending -->
+<DataConverterInterpolator interpolationType="cubic" duration="0.28" name="SmoothBlend" id="3:20"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterRangeMapper minInput="0" maxInput="100" minOutput="-114" maxOutput="-82" clampLower="true" clampUpper="true" name="MapX1" id="3:25"/>
+<DataConverterGroup name="GlideX1" id="3:21"><DataConverterGroupItem converterId="3:25"/><DataConverterGroupItem converterId="3:20"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="100" minOutput="-38" maxOutput="-27" clampLower="true" clampUpper="true" name="MapX2" id="3:26"/>
+<DataConverterGroup name="GlideX2" id="3:22"><DataConverterGroupItem converterId="3:26"/><DataConverterGroupItem converterId="3:20"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="100" minOutput="38" maxOutput="27" clampLower="true" clampUpper="true" name="MapX3" id="3:27"/>
+<DataConverterGroup name="GlideX3" id="3:23"><DataConverterGroupItem converterId="3:27"/><DataConverterGroupItem converterId="3:20"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="100" minOutput="114" maxOutput="82" clampLower="true" clampUpper="true" name="MapX4" id="3:28"/>
+<DataConverterGroup name="GlideX4" id="3:24"><DataConverterGroupItem converterId="3:28"/><DataConverterGroupItem converterId="3:20"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="100" minOutput="74" maxOutput="366" clampLower="true" clampUpper="true" name="MapPuck" id="3:29"/>
+<DataConverterGroup name="GlidePuck" id="3:30"><DataConverterGroupItem converterId="3:29"/><DataConverterGroupItem converterId="3:20"/></DataConverterGroup>
+
+<ViewModel defaultInstanceId="2:12" name="BlendingTrain" id="2:1">
+  <ViewModelPropertyNumber name="boxesTotal" id="2:2"/>
+  <ViewModelPropertyNumber name="boxesFilled" id="2:3"/>
+  <ViewModelPropertyNumber name="blendProgress" id="2:4"/>
+  <ViewModelPropertyBoolean name="magicE" id="2:5"/>
+  <ViewModelPropertyBoolean name="wordComplete" id="2:6"/>
+  <ViewModelPropertyTrigger name="place" id="2:7"/>
+  <ViewModelPropertyTrigger name="gentleRetry" id="2:8"/>
+  <ViewModelPropertyTrigger name="celebrate" id="2:9"/>
+  <ViewModelInstance exports="true" name="Default" id="2:12">
+    <ViewModelInstanceNumber propertyValue="3" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceNumber propertyValue="3" viewModelPropertyId="2:3"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:4"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:5"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:6"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:7"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:8"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:9"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

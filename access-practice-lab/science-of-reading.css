@@ -1352,7 +1352,7 @@
 .sor-morph-root { background:var(--brand);color:var(--surface); }
 .sor-morph-root span { font-size:.7rem;letter-spacing:.08em;font-weight:800; }
 .sor-morph-root strong { font-size:2rem; }
-.sor-morph-root em { color:var(--teal); }
+.sor-morph-root em { color:#fde68a; font-weight:700; }
 .sor-morph-word > strong { color:var(--teal); }
 .sor-morph-word h4 { margin:.5rem 0 .25rem;font-size:1.2rem;color:var(--ink); }
 .sor-morph-word p { margin:0;color:var(--text-secondary);line-height:1.45; }
@@ -1374,4 +1374,1112 @@
   background: var(--surface);
   border-color: var(--border-subtle);
   color: var(--ink);
+}
+
+
+/* ==========================================================================
+   K–2 Science of Reading Studios, 3D Phonics Cube Forge & Rive Stages (2026-12)
+   Palette strictly non-purple: Ocean Navy #17324d, Teal #0e7c7b, Coral #c2452d,
+   Sunlit Gold #f2c15b, Emerald #167a55, Warm Cream/Sand #f8faf9 / #ecdfc2.
+   ========================================================================== */
+
+.sor-container.is-board-mode {
+  max-width: 1380px;
+  font-size: 1.12rem;
+}
+.sor-container.is-board-mode .sor-scope-note,
+.sor-container.is-board-mode .sor-research-note {
+  display: none;
+}
+
+.sor-board-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 2px solid #17324d;
+  border-radius: 999px;
+  background: var(--surface);
+  color: #17324d;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.sor-board-toggle.is-on {
+  background: #17324d;
+  color: #ffffff;
+}
+
+/* K–2 Showcase Strip on Main SoR Studio */
+.sor-k2-showcase-strip {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: 1.75rem;
+  padding: 1.25rem 1.4rem;
+  border: 2px solid #0e7c7b;
+  border-radius: var(--r-xl);
+  background: linear-gradient(135deg, #e3f1ee 0%, var(--surface) 75%);
+  box-shadow: var(--shadow-card);
+}
+.sor-k2-strip-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+}
+.sor-k2-strip-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.sor-k2-mini-door {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 98px;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.sor-k2-mini-door:hover {
+  transform: translateY(-2px);
+  border-color: #17324d;
+}
+.sor-k2-mini-door.is-selected {
+  border-color: #17324d;
+  box-shadow: 0 4px 0 #17324d;
+}
+.sor-mini-badge {
+  align-self: flex-start;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: #e3f1ee;
+  color: #08595a;
+}
+.sor-k2-mini-door.is-coral .sor-mini-badge { background: #fde8e3; color: #8b2e1c; }
+.sor-k2-mini-door.is-gold .sor-mini-badge { background: #fff2dc; color: #92400e; }
+.sor-k2-mini-door.is-hub .sor-mini-badge { background: #17324d; color: #ffffff; }
+.sor-k2-mini-door small { color: var(--text-secondary); line-height: 1.35; }
+
+/* Dedicated K–2 Top Ribbon & Hero */
+.sor-k2-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.sor-grade-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  border: 2px solid #17324d;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.sor-ribbon-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  color: #17324d;
+  font-weight: 750;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.sor-ribbon-pill:hover { background: #e3f1ee; }
+.sor-ribbon-pill.active { background: #17324d; color: #ffffff; }
+.sor-k2-top-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.sor-path-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #08595a;
+  color: #ffffff;
+  font-weight: 750;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.sor-k2-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+  padding: 2rem;
+  border: 2px solid #17324d;
+  border-radius: 1.6rem;
+  background: linear-gradient(135deg, #e3f1ee 0%, #ffffff 72%);
+  box-shadow: 0 6px 0 rgb(23 50 77 / 12%);
+}
+.sor-k2-hero.is-grade-k { background: linear-gradient(135deg, #fde8e3 0%, #ffffff 72%); }
+.sor-k2-hero.is-grade-2 { background: linear-gradient(135deg, #fff4d6 0%, #ffffff 72%); }
+.sor-k2-hero-main { flex: 1 1 32rem; }
+.sor-k2-hero-main h1 {
+  margin: 0.25rem 0 0.65rem;
+  font-family: "Andika", var(--font-display), system-ui, sans-serif;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  line-height: 1.1;
+  color: #17324d;
+}
+.sor-k2-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.sor-k2-badges span, .sor-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid #17324d;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #17324d;
+}
+.sor-k2-hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 14rem;
+}
+.sor-k2-hero-actions a { text-decoration: none; justify-content: center; }
+
+/* K–2 Hub Grade Doors */
+.sor-k2-doors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+.sor-k2-door-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 2px solid #17324d;
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: 0 6px 0 rgb(23 50 77 / 12%);
+}
+.sor-k2-door-card.is-coral { border-top: 8px solid #c2452d; }
+.sor-k2-door-card.is-teal { border-top: 8px solid #0e7c7b; }
+.sor-k2-door-card.is-gold { border-top: 8px solid #d97706; }
+.sor-door-badge {
+  align-self: flex-start;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: #17324d;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+.sor-k2-door-card h2 {
+  margin: 0;
+  font-family: "Andika", var(--font-display), sans-serif;
+  font-size: 1.35rem;
+  color: #17324d;
+}
+.sor-door-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+  flex: 1;
+}
+.sor-door-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.sor-door-list .ico { color: #167a55; flex: none; margin-top: 0.15rem; }
+.sor-door-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.sor-door-actions a { text-decoration: none; }
+
+/* Interactive K–2 Benches */
+.sor-k2-bench {
+  margin-bottom: 2rem;
+  padding: 1.6rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.sor-k2-bench-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.sor-k2-bench-head h2 {
+  margin: 0.2rem 0 0.4rem;
+  font-family: "Andika", var(--font-display), sans-serif;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  color: #17324d;
+}
+.sor-k2-bench-head p { margin: 0; max-width: 64ch; color: var(--ink-2); line-height: 1.55; }
+
+.sor-forge3d-pillgroup, .sor-k2-word-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.sor-pill-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #17324d;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17324d;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.sor-pill-btn:hover { background: #e3f1ee; }
+.sor-pill-btn.active { background: #17324d; color: #ffffff; }
+
+/* 26 Living Letter-Sound Grid */
+.sor-k2-letter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 1.4rem;
+}
+.sor-k2-letter-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-height: 82px;
+  padding: 0.45rem 0.3rem;
+  border: 2px solid #17324d;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #17324d;
+  font-family: "Andika", system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgb(23 50 77 / 14%);
+}
+.sor-k2-letter-tile strong { font-size: 1.45rem; line-height: 1.05; }
+.sor-k2-letter-tile small { font-size: 0.76rem; font-weight: 700; color: inherit; }
+.sor-tile-pic { font-size: 1.2rem; line-height: 1; }
+.sor-k2-letter-tile.is-vowel { border-color: #a8321c; background: #fff8f6; }
+.sor-k2-letter-tile.is-team { border-color: #c4962f; background: #fffdf5; }
+.sor-k2-letter-tile.active {
+  background: #08595a;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #17324d;
+}
+.sor-k2-letter-tile.is-vowel.active { background: #a8321c; box-shadow: 0 5px 0 #7a2212; }
+.sor-k2-letter-tile.is-team.active { background: #f2c15b; color: #17324d; box-shadow: 0 5px 0 #c4962f; }
+
+/* Rive Mouth Coach & Spotlight Card */
+.sor-k2-letter-spotlight {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.35rem;
+  border: 2px solid #17324d;
+  border-radius: 1.35rem;
+  background: #f8faf9;
+}
+.sor-rive-mouth-host {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 320 / 220;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.sor-rive-mouth-fallback, .sor-k2-mouth-svg {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.sor-k2-big-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 16px;
+  background: #08595a;
+  color: #ffffff;
+  margin-bottom: 0.65rem;
+}
+.sor-k2-big-pair.is-vowel { background: #a8321c; }
+.sor-k2-big-pair.is-team { background: #f2c15b; color: #17324d; }
+.sor-andika-big {
+  font-family: "Andika", system-ui, sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.sor-big-pic { font-size: 2.4rem; line-height: 1; }
+.sor-k2-cue-chips, .sor-k2-word-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.7rem 0;
+}
+.sor-k2-cue-chips span {
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  font-size: 0.88rem;
+}
+.sor-k2-word-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #17324d;
+  border-radius: 12px;
+  background: #ffffff;
+  font: inherit;
+  font-family: "Andika", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sor-k2-es-tip {
+  margin: 0.6rem 0 0.9rem;
+  padding: 0.65rem 0.9rem;
+  border-left: 4px solid #0e7c7b;
+  border-radius: 8px;
+  background: #e3f1ee;
+  color: #17324d;
+  font-size: 0.92rem;
+}
+.sor-k2-btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+/* Continuous Blending Slide & Rive Blending Train */
+.sor-k2-blend-workbench, .sor-k2-magice-stage {
+  display: grid;
+  grid-template-columns: minmax(260px, 440px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.35rem;
+  border: 2px solid #17324d;
+  border-radius: 1.35rem;
+  background: #f8faf9;
+}
+.sor-rive-train-host {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 440 / 156;
+  margin: 0 auto;
+}
+.sor-k2-elkonin-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  transition: gap 0.2s ease;
+}
+.sor-k2-elkonin-row.is-joined { gap: 0.2rem; }
+.sor-k2-box {
+  display: grid;
+  place-items: center;
+  min-width: 4.5rem;
+  min-height: 5rem;
+  padding: 0.45rem 0.7rem;
+  border: 3px solid #17324d;
+  border-radius: 14px;
+  background: #08595a;
+  color: #ffffff;
+  font-family: "Andika", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #17324d;
+}
+.sor-k2-box.is-vowel { background: #a8321c; box-shadow: 0 5px 0 #7a2212; }
+.sor-k2-box.is-team { background: #f2c15b; color: #17324d; box-shadow: 0 5px 0 #c4962f; }
+.sor-k2-box.is-changing { background: #fff2dc; color: #17324d; border-style: dashed; box-shadow: none; }
+.sor-k2-box strong { font-size: 1.85rem; line-height: 1.05; }
+.sor-k2-box small { font-size: 0.78rem; font-weight: 700; }
+
+.sor-k2-slider-zone { display: grid; gap: 0.8rem; }
+.sor-k2-slider-zone label { display: grid; gap: 0.3rem; font-weight: 600; }
+.sor-k2-slider-zone label strong {
+  font-family: "Andika", sans-serif;
+  font-size: 1.4rem;
+  color: #0e7c7b;
+}
+.sor-k2-range {
+  width: 100%;
+  height: 2.5rem;
+  accent-color: #d97706;
+  cursor: pointer;
+}
+.sor-magice-callout {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: #fff4d6;
+  border: 1.5px solid #c4962f;
+  color: #17324d;
+}
+
+/* Ear Gym, Word Chains & -ed Sorter */
+.sor-k2-ear-card, .sor-k2-chain-play {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.35rem;
+  align-items: center;
+  padding: 1.3rem;
+  border-radius: 1.25rem;
+  background: #f8faf9;
+  border: 1.5px solid var(--border-strong);
+}
+.sor-k2-ear-pic {
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 1.4rem;
+  background: #ffffff;
+  border: 2px solid #17324d;
+  font-size: 3.4rem;
+}
+.sor-k2-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+.sor-k2-choice {
+  min-height: 48px;
+  min-width: 6.5rem;
+  padding: 0.6rem 1.15rem;
+  border: 2px solid #17324d;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #17324d;
+  font: inherit;
+  font-family: "Andika", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgb(23 50 77 / 14%);
+}
+.sor-k2-choice:hover { background: #e3f1ee; }
+.sor-k2-choice.is-correct { background: #e3f3ea; border-color: #167a55; color: #065f46; }
+.sor-k2-choice.is-wrong { background: #fde8e3; border-color: #c2452d; color: #8b2e1c; }
+
+.sor-k2-chain-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 1.2rem;
+}
+.sor-chain-rung {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: 12px;
+  background: #f8faf9;
+  text-align: center;
+}
+.sor-chain-rung.is-done {
+  border-style: solid;
+  border-color: #167a55;
+  background: #e3f3ea;
+}
+.sor-chain-rung.is-current {
+  border-style: solid;
+  border-color: #d97706;
+  background: #fff4d6;
+}
+
+.sor-k2-pattern-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+}
+.sor-k2-pattern-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem;
+  border: 2px solid #17324d;
+  border-radius: 16px;
+  background: #ffffff;
+}
+.sor-pattern-top { display: flex; justify-content: space-between; align-items: center; }
+.sor-pattern-grapheme {
+  padding: 0.25rem 0.75rem;
+  border-radius: 10px;
+  background: #0e7c7b;
+  color: #ffffff;
+  font-family: "Andika", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+.sor-k2-pattern-card.is-team .sor-pattern-grapheme { background: #f2c15b; color: #17324d; }
+.sor-pattern-pic { font-size: 1.9rem; }
+
+.sor-k2-ed-buckets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.1rem;
+}
+.sor-ed-bucket {
+  padding: 1rem;
+  border: 2px solid #17324d;
+  border-radius: 14px;
+  background: #f8faf9;
+}
+.sor-ed-bucket h4 { margin: 0 0 0.2rem; color: #17324d; }
+.sor-ed-bucket ul { margin: 0.65rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+.sor-ed-pile { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; }
+.sor-ed-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.95rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  background: #ffffff;
+}
+.sor-ed-word { display: inline-flex; align-items: center; gap: 0.4rem; font-family: "Andika", sans-serif; font-size: 1.15rem; }
+.sor-ed-btns { display: flex; gap: 0.35rem; }
+
+/* Connected Decodable Reader & Tappable Words */
+.sor-k2-story-card {
+  margin-bottom: 1.5rem;
+  padding: 1.6rem;
+  border: 2px solid #17324d;
+  border-radius: 1.5rem;
+  background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+  box-shadow: var(--shadow-card);
+}
+.sor-k2-story-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+.sor-done-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #e3f3ea;
+  color: #065f46;
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+.sor-heart-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin: 0.5rem 0 0; }
+.sor-heart-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 38px;
+  padding: 0.25rem 0.7rem;
+  border: 1.5px solid #c2452d;
+  border-radius: 999px;
+  background: #fff8f6;
+  color: #8b2e1c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sor-k2-story-lines {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1.15rem;
+  border: 1.5px solid #cdb98d;
+  border-radius: 14px;
+  background: #ffffff;
+  margin-bottom: 1.25rem;
+}
+.sor-k2-sentence-row { display: flex; align-items: baseline; gap: 0.65rem; }
+.sor-k2-tappable-line { margin: 0; line-height: 1.9; }
+.sor-word-tap {
+  padding: 0.12rem 0.28rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #17324d;
+  font-family: "Andika", Georgia, serif;
+  font-size: 1.28rem;
+  cursor: pointer;
+}
+.sor-word-tap:hover, .sor-word-tap:focus-visible {
+  background: #fff2dc;
+  box-shadow: inset 0 -2px 0 #d97706;
+}
+.sor-mini-speak {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid #17324d;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #17324d;
+  cursor: pointer;
+  flex: none;
+}
+.sor-k2-teacher-drawer {
+  padding: 1.1rem 1.35rem;
+  border: 2px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  background: var(--surface-2);
+}
+.sor-k2-teacher-drawer > summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.sor-k2-matcher-result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 2px solid #0e7c7b;
+  border-radius: 14px;
+  background: #e3f1ee;
+}
+.sor-k2-matcher-result a { text-decoration: none; }
+.sor-inline-reset {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   3D Phonics Cube Forge (Three.js + Accessible Orthographic Fallback)
+   ========================================================================== */
+.sor-forge3d {
+  margin-bottom: 2rem;
+  padding: 1.6rem;
+  border: 2px solid #17324d;
+  border-radius: 1.6rem;
+  background: linear-gradient(180deg, #f8faf9 0%, #ffffff 100%);
+  box-shadow: 0 6px 0 rgb(23 50 77 / 12%);
+}
+.sor-forge3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.sor-forge3d-head h3 {
+  margin: 0.2rem 0 0.4rem;
+  font-family: "Andika", var(--font-display), sans-serif;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  color: #17324d;
+}
+.sor-forge3d-head p { margin: 0; max-width: 60ch; color: var(--ink-2); }
+.sor-forge3d-modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.sor-forge3d-challenge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid #cdb98d;
+  border-radius: 1.2rem;
+  background: #fffdf5;
+}
+.sor-forge3d-challenge.is-sandbox {
+  border-color: #0e7c7b;
+  background: #e3f1ee;
+}
+.sor-forge3d-clue-pic {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 2px solid #17324d;
+  font-size: 2.5rem;
+  flex: none;
+}
+.sor-forge3d-clue-body { flex: 1 1 18rem; }
+.sor-forge3d-clue-body h4 { margin: 0.15rem 0; color: #17324d; font-size: 1.1rem; }
+.sor-forge3d-es { margin: 0.2rem 0 0; font-size: 0.88rem; color: #334e68; }
+.sor-forge3d-clue-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.sor-forge3d-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+.sor-forge3d-viewport {
+  border: 2px solid #17324d;
+  border-radius: 1.3rem;
+  background: radial-gradient(circle at 50% 32%, #ffffff 0%, #dff0ec 100%);
+  padding: 0.85rem;
+}
+.sor-forge3d-cam-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.sor-cam-btn {
+  min-height: 36px;
+  padding: 0.25rem 0.7rem;
+  border: 1.5px solid #17324d;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17324d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sor-cam-btn.active { background: #17324d; color: #ffffff; }
+
+.sor-forge3d-canvas-host {
+  position: relative;
+  min-height: 270px;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.sor-forge3d-canvas-host.has-webgl .sor-forge3d-fallback {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.sor-forge3d-webgl {
+  display: block;
+  width: 100% !important;
+  height: 270px !important;
+  cursor: pointer;
+}
+.sor-forge3d-fallback {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 1.2rem 0.6rem;
+  width: 100%;
+}
+.sor-forge3d-magic-arch {
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  background: #f2c15b;
+  border: 2px solid #17324d;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #17324d;
+}
+.sor-forge3d-cube-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  border-radius: 1rem;
+  background: #ecdfc2;
+  box-shadow: inset 0 -6px 0 #cdb98d;
+}
+.sor-forge3d-fallback.is-blended .sor-forge3d-cube-row { gap: 0.15rem; }
+.sor-forge2d-cube {
+  display: grid;
+  justify-items: center;
+  min-width: 4.6rem;
+  padding: 0.55rem 0.5rem;
+  border: 2.5px solid #17324d;
+  border-radius: 14px;
+  background: #08595a;
+  color: #ffffff;
+  font-family: "Andika", sans-serif;
+  box-shadow: 0 5px 0 #17324d;
+}
+.sor-forge2d-cube.is-vowel { background: #a8321c; box-shadow: 0 5px 0 #7a2212; }
+.sor-forge2d-cube.is-team { background: #f2c15b; color: #17324d; box-shadow: 0 5px 0 #c4962f; }
+.sor-forge2d-cube.is-empty { background: #e8eef2; color: #475569; box-shadow: none; }
+.sor-forge2d-cube strong { font-size: 1.8rem; line-height: 1.1; }
+.sor-forge2d-cube small { font-size: 0.7rem; text-align: center; }
+.sor-forge2d-dots { font-size: 0.62rem; letter-spacing: 2px; }
+.sor-forge3d-tip { margin: 0.5rem 0 0; font-size: 0.82rem; color: #334e68; text-align: center; }
+
+.sor-forge3d-controls { display: grid; gap: 0.85rem; }
+.sor-forge-spinners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.sor-cube-spinner {
+  padding: 0.65rem 0.75rem;
+  border: 2px solid #17324d;
+  border-radius: 14px;
+  background: #ffffff;
+}
+.sor-cube-spinner.is-vowel { border-color: #c2452d; background: #fff8f6; }
+.sor-cube-spinner.is-team { border-color: #c4962f; background: #fffdf5; }
+.sor-cube-spinner-top {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+.sor-cube-dot-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: #17324d;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.sor-cube-label { font-size: 0.8rem; font-weight: 750; flex: 1; }
+.sor-cube-spinner-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.sor-spin-arrow {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #17324d;
+  border-radius: 10px;
+  background: #f8faf9;
+  color: #17324d;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sor-spin-arrow:hover { background: #e3f1ee; }
+.sor-cube-readout {
+  font-family: "Andika", sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #17324d;
+}
+.sor-rive-blend-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 440 / 135;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  background: #f8faf9;
+}
+.sor-rive-blend-fallback,
+.sor-rive-train-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.sor-blend-readout-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 100%;
+  font-family: "Andika", sans-serif;
+  font-size: 1.3rem;
+}
+.sor-forge3d-action-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.sor-check-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 46px;
+  padding: 0.65rem 1.2rem;
+  border: 2px solid #17324d;
+  border-radius: 12px;
+  background: #f2c15b;
+  color: #17324d;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sor-forge3d-status {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: #f1f5f9;
+  color: #17324d;
+  font-weight: 600;
+}
+.sor-forge3d-status.is-positive { background: #e3f3ea; color: #065f46; }
+.sor-forge3d-status.is-coaching { background: #fff4d6; color: #92400e; }
+
+/* Sound Wall, Tap-to-Map & Morphology Interactive Upgrades */
+.vowel-card { cursor: pointer; }
+.vowel-card.is-active-sound {
+  border: 2.5px solid #0e7c7b;
+  box-shadow: 0 5px 0 #08595a;
+}
+.vowel-spellings { display: block; font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 0.35rem; }
+.badge-unvoiced.is-clickable, .badge-voiced.is-clickable {
+  cursor: pointer;
+  border: 1.5px solid #17324d;
+  font-family: inherit;
+  min-height: 38px;
+}
+.sor-mapping-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.workbench-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.sound-chip.is-ready {
+  background: #f2c15b;
+  color: #17324d;
+  border: 2px solid #17324d;
+  font-weight: 800;
+}
+.sound-chip.is-pushed {
+  background: #0e7c7b;
+  color: #ffffff;
+}
+.elkonin-box.is-unmapped {
+  border-style: dashed;
+  opacity: 0.75;
+}
+.sor-morph-builder {
+  margin-bottom: 1.75rem;
+  padding: 1.35rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 1.35rem;
+  background: #f8faf9;
+}
+.sor-morph-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+.sor-morph-col { display: grid; gap: 0.45rem; align-content: start; }
+.sor-morph-col h4 { margin: 0 0 0.25rem; color: #17324d; }
+.sor-morph-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #17324d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sor-morph-pick.active {
+  border: 2px solid #17324d;
+  background: #08595a;
+  color: #ffffff;
+}
+.sor-morph-pick.is-root.active { background: #17324d; }
+.sor-morph-pick.active small,
+.sor-morph-pick.active strong,
+.sor-morph-pick.active span {
+  color: #ffffff;
+}
+.sor-morph-output {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  border: 2px solid #17324d;
+  background: #ffffff;
+}
+.sor-morph-output.is-real { background: #e3f3ea; border-color: #167a55; }
+
+@media (max-width: 920px) {
+  .sor-k2-strip-cards,
+  .sor-k2-doors-grid,
+  .sor-k2-ed-buckets,
+  .sor-morph-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sor-k2-letter-spotlight,
+  .sor-k2-blend-workbench,
+  .sor-k2-magice-stage,
+  .sor-forge3d-stage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sor-k2-strip-cards,
+  .sor-k2-doors-grid,
+  .sor-k2-ed-buckets,
+  .sor-morph-columns,
+  .sor-forge-spinners,
+  .sor-k2-ear-card,
+  .sor-k2-chain-play {
+    grid-template-columns: 1fr;
+  }
+  .sor-k2-hero { padding: 1.35rem; }
+  .sor-k2-bench, .sor-forge3d, .sor-k2-story-card { padding: 1.15rem; }
+  .sor-grade-ribbon { border-radius: 16px; }
 }

@@ -4,6 +4,7 @@ import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { speak, stop as stopSpeech } from "../speech.js";
 import { BASE, html, icon, safeJson, storage } from "../util.js";
 import { kindOf } from "../early/ph-ui.js";
+import { mountBlendingTrainRive } from "./sor-rive.js";
 import { READING_LESSONS, lessonById, phasesFor } from "./sequence.js";
 
 const KEY = "accessPracticeLab:v1:sor";
@@ -183,10 +184,34 @@ export function readingLessonHTML(ctx, id) {
   const at = Math.max(0, phases.indexOf(s.phase));
   const phase = phases[at];
   const next = phases[at + 1];
+  const activeItem =
+    phase === "build"
+      ? lesson.build
+      : phase === "read"
+        ? lesson.read
+        : phase === "spell"
+          ? lesson.spell
+          : phase === "transfer"
+            ? lesson.transfer
+            : lesson.example;
+  const hasSplitVce = (activeItem?.units || []).some((u) => u.includes("_"));
+  const boxesTotal = Math.max(2, Math.min(4, (activeItem?.units?.length || 3) + (hasSplitVce ? 1 : 0)));
+  const boxesFilled =
+    phase === "build"
+      ? Math.min(boxesTotal, s.placed.length + (hasSplitVce && s.placed.length === lesson.build.units.length ? 1 : 0))
+      : phase === "complete" || phase === "model"
+        ? boxesTotal
+        : s.choice || s.spelling || s.transfer
+          ? boxesTotal
+          : Math.max(1, boxesTotal - 1);
+  const blendPct = phase === "complete" ? 100 : phase === "model" ? 75 : phase === "build" ? Math.round((boxesFilled / boxesTotal) * 80) : 60;
   return {
     title: `${lesson.title} · Phonics Path`,
     html: html`<main class="sor2-shell" data-sor-lesson="${id}">
-      <a href="${pathHref(band)}">${icon("arrow-left")} Phonics Path</a>
+      <div class="sor2-top-links">
+        <a href="${pathHref(band)}">${icon("arrow-left")} Phonics Path</a>
+        <a href="${BASE}/science-of-reading/k-2?grades=${band || "1"}">K–2 Studios &amp; 3D Cubes</a>
+      </div>
       <p class="eyebrow">
         ${lesson.levelTitle} · ${lesson.unit} · Lesson ${lesson.n} of ${READING_LESSONS.length}
       </p>
@@ -195,6 +220,20 @@ export function readingLessonHTML(ctx, id) {
       <ol class="sor2-progress" aria-label="Lesson progress">
         ${phases.slice(0, -1).map((p, i) => html`<li class="${i === at ? "is-current" : ""} ${i < at ? "is-done" : ""}" ${i === at ? "aria-current=step" : ""}>${LABELS[p]}</li>`)}
       </ol>
+      <div
+        class="sor2-rive-companion"
+        data-sor2-rive
+        data-boxes-total="${boxesTotal}"
+        data-boxes-filled="${boxesFilled}"
+        data-blend-pct="${blendPct}"
+        data-magic-e="${hasSplitVce}"
+        data-complete="${phase === "complete"}"
+      >
+        <div class="sor2-rive-fallback" data-sor-rive-fallback>
+          <span>Step ${at + 1} of ${phases.length - 1}: <strong>${LABELS[phase] || "Done"}</strong></span>
+          <span>${hasSplitVce ? "Silent-e split pattern active" : `${activeItem?.units?.length || 3} sound units`}</span>
+        </div>
+      </div>
       ${
         phase === "model"
           ? html`<section class="sor2-stage">
@@ -392,6 +431,16 @@ function answerFor(phase, lesson, s) {
 export function mountReadingLesson(root, ctx) {
   const host = root.querySelector("[data-sor-lesson]");
   if (!host) return;
+  const riveBox = host.querySelector("[data-sor2-rive]");
+  const riveCtl = riveBox
+    ? mountBlendingTrainRive(host, "[data-sor2-rive]", {
+        boxesTotal: Number(riveBox.dataset.boxesTotal || 3),
+        boxesFilled: Number(riveBox.dataset.boxesFilled || 0),
+        blendProgress: Number(riveBox.dataset.blendPct || 0),
+        magicE: riveBox.dataset.magicE === "true",
+        wordComplete: riveBox.dataset.complete === "true",
+      })
+    : null;
   const lesson = lessonById(host.dataset.sorLesson);
   const id = lesson.id;
   const phases = phasesFor(lesson);
@@ -489,6 +538,7 @@ export function mountReadingLesson(root, ctx) {
         });
       }
     } else return;
+    riveCtl?.dispose();
     ctx.rerender();
   });
 }

@@ -1,0 +1,52 @@
+{
+  "id": "phonics-mouth",
+  "artboard": "PhonicsMouth",
+  "stateMachine": "PhonicsMouth",
+  "purpose": "Speech-to-Print Articulation Coach in the Science of Reading Studio and K-2 Phonics pages. Shows mouth/lip/tongue posture, airflow type (puff, continuous stream, nasal resonance), and voiced vocal-cord vibration at the throat. Driven strictly by host phoneme data in access-practice-lab/src/sor/sor-rive.js.",
+  "fallback": "Inline SVG articulation diagram and plain-language mouth, airflow, and throat-buzz cue cards underneath, carrying full meaning when Rive is off or reduced motion is active.",
+  "usedBy": [
+    "access-practice-lab/src/sor/sor-rive.js",
+    "access-practice-lab/src/views/science-of-reading.js"
+  ],
+  "viewModel": {
+    "name": "PhonicsMouth",
+    "properties": {
+      "mouthShape": {
+        "type": "enum",
+        "values": [
+          "smile",
+          "open",
+          "open_wide",
+          "round",
+          "pursed",
+          "lip_teeth",
+          "closed_lips",
+          "tongue_tip"
+        ],
+        "source": "mouthValuesFor() in access-practice-lab/src/sor/sor-rive.js"
+      },
+      "airflow": {
+        "type": "enum",
+        "values": [
+          "none",
+          "puff",
+          "stream",
+          "nasal"
+        ],
+        "source": "mouthValuesFor() in access-practice-lab/src/sor/sor-rive.js"
+      },
+      "voiced": {
+        "type": "boolean",
+        "source": "true when vocal folds vibrate for the selected phoneme"
+      },
+      "speaking": {
+        "type": "boolean",
+        "source": "true while Web Speech / audio read-aloud is active"
+      },
+      "celebrate": {
+        "type": "trigger",
+        "source": "fired when the student matches a phoneme in Sound Spotlight or Ear Gym"
+      }
+    }
+  }
+}

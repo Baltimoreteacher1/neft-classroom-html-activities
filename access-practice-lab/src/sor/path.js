@@ -141,6 +141,18 @@ export function readingPathHTML(ctx) {
         </div>
         ${resume ? html`<a class="btn btn-primary" href="${lessonHref(resume.id, band)}">${rs.updatedAt ? "Continue" : "Start"} ${icon("arrow-right")}</a>` : ""}
       </section>
+      <section class="sor2-k2-studios" aria-label="Interactive K–2 Phonics Wonder Studios">
+        <div>
+          <p class="eyebrow">Interactive Phonics Studios · Rive + 3D Sound Cubes</p>
+          <p><strong>Bring sounds to life before or alongside your lessons:</strong> explore live mouth-articulation coaching, continuous blending slides, Magic Silent-e arches, and 3D word cubes.</p>
+        </div>
+        <div class="sor2-k2-links">
+          <a class="btn" href="${BASE}/science-of-reading/k?grades=K">Kindergarten Studio</a>
+          <a class="btn" href="${BASE}/science-of-reading/1?grades=1">Grade 1 Studio</a>
+          <a class="btn" href="${BASE}/science-of-reading/2?grades=2-3">Grade 2 Studio</a>
+          <a class="btn" href="${BASE}/science-of-reading/k-2?grades=${BAND_INFO[band]?.picker || band || "1"}">K–2 Hub &amp; 3D Cubes</a>
+        </div>
+      </section>
       <nav class="sor2-levelnav" aria-label="Jump to a level">
         ${LEVELS.map((level) => html`<a href="#level-${level.level}"><b>${level.title}</b><span>${level.grade}</span></a>`)}
       </nav>

@@ -74,6 +74,9 @@ export const EARLY_VIEWS = new Set([
   // Book Studio has a K–2 program (Little Authors, src/book/programs.js) and the Book Maker writes K–2 books with
   // picture words, one-sentence pages, read-aloud and voice recording (src/book/maker-ideas.js).
   "book-studio",
+  // Science of Reading Studio covers Kindergarten through Grade 8 with dedicated K, Grade 1, Grade 2, and K–2 Hub
+  // audio-first phonics studios, 3D word cubes, Rive articulation/blending stages, and the Phonics Path (src/sor/).
+  "science-of-reading",
 ]);
 
 /**
@@ -87,8 +90,7 @@ export const earlyCanOpen = (route) =>
   (route.view === "learn" && route.grades === "2-3") ||
   // Quick write is pictures and questions read aloud, with no checking and nothing recorded: it suits K-3. The
   // Writing Studio's source-based tasks stay a grades 3-8 room.
-  (route.view === "write" && !route.id && route.tab === "quick") ||
-  (route.view === "science-of-reading" && (route.id === "path" || route.id === "lesson"));
+  (route.view === "write" && !route.id && route.tab === "quick");
 
 /**
  * The way from the Writing Studio to Picture to Sentence (/early/picture-writing), the K-2 writing track. Shown on this
