@@ -9,6 +9,7 @@ import {
   RELAY_GRID,
   RELAY_PHRASES,
   RELAY_START,
+  SENTENCE_MIN_WORDS,
   clarity,
   evidenceSentences,
   hopperOrder,
@@ -16,6 +17,7 @@ import {
   relayRocks,
   relayTarget,
   runRoute,
+  useFrame,
   wordParts,
 } from "../museum/living.js";
 
@@ -344,6 +346,29 @@ function describeSpot([x, y], es = false) {
     : `${COLS[x]}, ${ROWS[y]} (column ${x + 1}, row ${y + 1})`;
 }
 
+/**
+ * The machine's slots as text: the fallback under the Rive word-part stage, and its accessible name. It shows which
+ * parts are in the machine, never whether the meaning question is right.
+ */
+export function slotsHTML(I, task, fed) {
+  const parts = wordParts(task);
+  const out = fed.length === parts.length ? machineOutput(task, fed) : null;
+  const read = out
+    ? out.ok
+      ? I.T(`The machine made the word ${out.word}.`, `La máquina formó la palabra ${out.word}.`)
+      : I.T("The machine made something that is not a word. Which part goes first?", "La máquina formó algo que no es una palabra. ¿Qué parte va primero?")
+    : I.T("Feed a part into the hopper and the first slot fills.", "Mete una parte en la tolva y se llena la primera casilla.");
+  return html`<div
+    class="lm-wp-fallback"
+    data-wp-fallback
+    role="group"
+    aria-label="${I.S(`Word slots: ${fed.length} of ${parts.length} filled. ${read}`, `Casillas de la palabra: ${fed.length} de ${parts.length} llenas. ${read}`)}"
+  >
+    ${parts.map((_, n) => html`<span class="lm-wp-slot ${fed[n] === undefined ? "" : "is-filled"}" data-wp-slot="${n + 1}"><span class="lm-wp-dots" aria-hidden="true">${"●".repeat(n + 1)}</span><span lang="en">${fed[n] === undefined ? "" : parts[fed[n]]}</span></span>`)}
+    <p class="lm-wp-read" data-wp-read>${read}</p>
+  </div>`;
+}
+
 /** Word machine: parts wait in the hopper; the student feeds them in, and the machine prints what it gets. */
 export function machineHTML(I, task, fed) {
   const parts = wordParts(task);
@@ -352,6 +377,7 @@ export function machineHTML(I, task, fed) {
     <p class="lm-small">
       ${I.T("Feed the parts into the hopper in the order that makes a word.", "Mete las partes en la tolva en el orden que forma una palabra.")}
     </p>
+    <div class="lm-wp-stage" data-wp-stage>${slotsHTML(I, task, fed)}</div>
     <div
       class="lm-hopper"
       role="group"
@@ -373,6 +399,42 @@ export function machineHTML(I, task, fed) {
       </button>
     </div>
   </div>`;
+}
+
+/**
+ * Word workshop: use the word the machine built in a sentence. The sentence, not the meaning question, is what adds
+ * the word to the wall, so the student leaves with language they made.
+ */
+export function useHTML(I, task, sentence, level, message) {
+  const [en, es] = useFrame(task);
+  return html`<section class="lm-use" aria-labelledby="lmUseTitle">
+    <h3 id="lmUseTitle">${I.T("Use the word in a sentence", "Usa la palabra en una oración")}</h3>
+    <p class="lm-small">
+      ${I.T("Your sentence joins the word wall. Use the word and say a complete idea.", "Tu oración se une a la pared de palabras. Usa la palabra y expresa una idea completa.")}
+    </p>
+    ${level > 0 ? html`<p class="lm-frame" lang="en">${en}</p>` : ""}
+    ${level > 0 ? html`<p class="lm-small" lang="es">${es}</p>` : ""}
+    <label class="lm-use-label" for="lmUseInput">${I.T("My sentence", "Mi oración")}</label>
+    <textarea id="lmUseInput" data-museum-use rows="3" maxlength="220" aria-describedby="lmUseHelp">${sentence || ""}</textarea>
+    <p id="lmUseHelp" class="lm-small">${I.T(`At least ${SENTENCE_MIN_WORDS} words. You can write about home, class, or a game.`, `Al menos ${SENTENCE_MIN_WORDS} palabras. Puedes escribir sobre tu casa, tu clase o un juego.`)}</p>
+    <div class="lm-actions">
+      <button type="button" class="btn btn-primary" data-museum-use-save>${I.T("Add it to the word wall", "Añadirla a la pared de palabras")}</button>
+      <button type="button" class="lm-audio" data-museum-say-self>${I.T("Hear my sentence", "Escucha mi oración")}</button>
+    </div>
+    <p class="lm-use-note" role="status" aria-live="polite" data-museum-use-feedback>${message ? I.T(message[0], message[1]) : ""}</p>
+  </section>`;
+}
+
+/** Word wall: the words the student built and the sentences they wrote with them stay in the room between visits. */
+export function wordWallHTML(I, tasks, used) {
+  const built = tasks.filter((t) => used[t.id]);
+  if (!built.length) return "";
+  return html`<section class="lm-word-wall" aria-label="${I.S("Your word wall", "Tu pared de palabras")}">
+    <h3>${I.T("Word wall", "Pared de palabras")}</h3>
+    <ul>
+      ${built.map((t) => html`<li><strong lang="en">${t.word}</strong><span>${used[t.id]}</span></li>`)}
+    </ul>
+  </section>`;
 }
 
 export const relayRun = (tier, route, start = RELAY_START) => runRoute(route, { start, rocks: relayRocks(tier) });

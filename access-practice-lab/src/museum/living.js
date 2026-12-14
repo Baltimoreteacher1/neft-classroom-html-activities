@@ -152,3 +152,48 @@ export function machineOutput(task, fed) {
   const ok = fed.length === parts.length && fed.every((n, i) => n === i);
   return { ok, word: ok ? task.word : fed.map((n) => parts[n]).join("") };
 }
+
+/**
+ * Values for rive/word-parts (the machine's slots). The machine decides: a slot is filled because a part was fed, and
+ * `wordReal` is true only when the machine itself built the word, so the picture can never give the answer away.
+ */
+export function machineValues(task, fed) {
+  const parts = wordParts(task);
+  const out = fed.length === parts.length ? machineOutput(task, fed) : null;
+  return {
+    slotsTotal: parts.length,
+    slot1Filled: fed.length > 0 ? 1 : 0,
+    slot2Filled: fed.length > 1 ? 1 : 0,
+    slot3Filled: fed.length > 2 ? 1 : 0,
+    wordReal: Boolean(out?.ok),
+  };
+}
+
+// ---- Using the word -------------------------------------------------------------------------------------------------
+/** A sentence in the word workshop needs this many words to carry an idea, not just a label. */
+export const SENTENCE_MIN_WORDS = 5;
+
+/** Whether `word` appears as a whole word (redo is not found inside redoable). Case does not matter. */
+function wholeWord(text, word) {
+  const w = String(word || "").trim();
+  if (!w) return false;
+  const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^\\p{L}\\p{N}-])${escaped}([^\\p{L}\\p{N}-]|$)`, "iu").test(String(text || ""));
+}
+
+/**
+ * The word workshop's language step: a draft must use the word the machine built and say an idea (five words).
+ * The check is on the language, not on grammar or spelling. Feedback names what is missing; it never grades.
+ */
+export function usesWord(sentence, word) {
+  const text = String(sentence || "").trim();
+  const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  const has = wholeWord(text, word);
+  return { ok: has && words >= SENTENCE_MIN_WORDS, has, words, needed: SENTENCE_MIN_WORDS };
+}
+
+/** The bilingual sentence frame for a word, built from the meaning the task already states. */
+export const useFrame = (task) => [
+  `The word ${task.word} means ${task.meaning}. For example, …`,
+  `La palabra ${task.word} significa ${task.esMeaning}. Por ejemplo, …`,
+];

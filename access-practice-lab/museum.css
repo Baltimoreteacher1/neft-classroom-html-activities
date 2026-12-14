@@ -129,3 +129,23 @@ html[data-a11y-motion="reduce"] .lm-boat{transition:none}
 @keyframes lm-mast{50%{box-shadow:0 -6px 0 6px rgba(242,193,91,.55)}}
 @media(max-width:640px){.lm-windows::before{display:none}}
 .lm-point{display:inline-block;background:var(--lm-gold);color:#17324d;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:0 6px;margin-right:6px}
+
+/* ---- Word workshop (Phase II): the Rive word-part slots, the use-it sentence, and the word wall. ---- */
+.lm-wp-stage{position:relative;margin:10px 0;border-radius:12px;background:#17324d;padding:10px 12px;min-height:96px;display:grid;align-items:center}
+.lm-wp-fallback{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#f7f4ec}
+.lm-wp-slot{display:flex;gap:8px;align-items:center;min-width:92px;min-height:52px;padding:6px 14px;border-radius:10px;border:2px dashed #f2c15b;color:#f2c15b;font-size:22px;font-weight:800}
+.lm-wp-slot.is-filled{background:#f2c15b;border-style:solid;color:#17324d}
+.lm-wp-dots{font-size:10px;letter-spacing:2px;opacity:.85}
+.lm-wp-read{flex-basis:100%;margin:0;font-size:16px;line-height:1.45;color:#d6ece0;max-width:none}
+.lm-use{margin:18px 0 0;border:2px solid var(--lm-teal);border-radius:14px;padding:14px 16px;background:#f3f7fb}
+.lm-use h3{margin:0 0 6px;font-size:22px}
+.lm-use-label{display:block;font-weight:800;margin:10px 0 4px}
+.lm-use textarea{width:100%;font:inherit;font-size:18px;line-height:1.5;min-height:96px;padding:10px 12px;border:2px solid #24323f;border-radius:10px;background:#fff;color:var(--lm-ink)}
+.lm-use-note{min-height:1.5em;margin:8px 0 0;font-weight:700}
+.lm-word-wall{margin:14px;background:#f7f4ec;color:var(--lm-ink);border-radius:14px;padding:12px 14px}
+.lm-word-wall h3{margin:0 0 8px;font-size:18px}
+.lm-word-wall ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lm-word-wall li{background:#fff;border-left:5px solid var(--lm-teal);border-radius:8px;padding:8px 10px;font-size:16px;line-height:1.45}
+.lm-word-wall li strong{display:block;color:var(--lm-navy);font-size:17px}
+@media(max-width:760px){.lm-wp-slot{min-width:72px;font-size:19px}.lm-use{padding:12px}.lm-word-wall{margin:12px}}
+@media print{.lm-wp-stage,.lm-use{display:none}}

@@ -21,6 +21,8 @@ const TYPES = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
+  // The word workshop's Rive stage streams its runtime wasm; without this MIME type the browser logs a compile error.
+  ".wasm": "application/wasm",
 };
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -270,7 +272,7 @@ try {
   });
 
   await check(
-    "word machine: wrong order jams, right order builds and opens the meaning question",
+    "word workshop: wrong order jams, right order builds, and a sentence joins the word wall",
     async () => {
       await page.goto(url("museum/words?grades=3-5"));
       await ready(page);
@@ -278,11 +280,46 @@ try {
       const parts = await page.$$eval("[data-machine-part]", (els) =>
         els.map((e) => e.dataset.machinePart),
       );
+      // The slots are the fallback the Rive stage draws over; their number comes from the machine.
+      assert.equal(await page.locator("[data-wp-slot]").count(), parts.length);
       for (const n of parts) await page.click(`[data-machine-part="${n}"]`);
       assert.equal(await page.getAttribute("[data-character]", "data-state"), "clarify");
+      assert.match(await page.getAttribute("[data-wp-fallback]", "aria-label"), /not a word/);
       await page.click("[data-machine-reset]");
       for (const n of [...parts].sort()) await page.click(`[data-machine-part="${n}"]`);
       assert.ok((await page.locator(".lm-option").count()) > 0);
+      const word = (await page.textContent(".lm-output strong")).trim();
+      assert.ok(word.length > 1);
+      assert.match(
+        await page.getAttribute("[data-wp-fallback]", "aria-label"),
+        new RegExp(`made the word ${word}`),
+      );
+      assert.equal(await page.locator(".lm-use").count(), 1);
+      // A sentence that does not use the word gets a clarification and does not open the next discovery.
+      await page.fill("[data-museum-use]", "This sentence has six words but not the target.");
+      await page.click("[data-museum-use-save]");
+      assert.match(await page.textContent("[data-museum-use-feedback]"), new RegExp(word));
+      assert.equal(await page.locator("[data-museum-next]").count(), 0);
+      await page.fill("[data-museum-use]", `This is a ${word} example for our class today.`);
+      await page.click("[data-museum-use-save]");
+      assert.match(
+        await page.textContent(".lm-word-wall"),
+        new RegExp(`This is a ${word} example`),
+      );
+      // The sentence alone does not open the next discovery; the meaning answer is still needed.
+      assert.equal(await page.locator(".lm-discovery-saved").count(), 0);
+      for (let n = 0; n < 3; n++) {
+        await page.click(`[data-museum-choice="${n}"]`);
+        if (await page.locator(".lm-discovery-saved").count()) break;
+      }
+      assert.equal(await page.locator("[data-museum-next]").count(), 1);
+      await page.reload();
+      await ready(page);
+      assert.match(
+        await page.textContent(".lm-word-wall"),
+        new RegExp(`This is a ${word} example`),
+        "the word wall remembers the sentence after reload",
+      );
     },
   );
 

@@ -13,6 +13,7 @@ import {
   hopperOrder,
   MAX_RELAY,
   machineOutput,
+  machineValues,
   RELAY_GRID,
   RELAY_START,
   relayArrived,
@@ -20,8 +21,11 @@ import {
   relayRocks,
   relayTarget,
   runRoute,
+  SENTENCE_MIN_WORDS,
   supportsAnswer,
   tierOf,
+  useFrame,
+  usesWord,
   wordParts,
 } from "../access-practice-lab/src/museum/living.js";
 import {
@@ -256,6 +260,57 @@ test("evidence sentences keep a closing quotation mark", () => {
     "Then it left.",
   ]);
 });
+test("word workshop: a sentence needs the word as a whole word and a complete idea", () => {
+  assert.equal(usesWord("redo", "redo").ok, false);
+  assert.equal(usesWord("I will redo my drawing after lunch.", "redo").ok, true);
+  assert.equal(usesWord("I will redoable my drawing after lunch.", "redo").ok, false);
+  assert.equal(usesWord("Redo it.", "redo").ok, false);
+  const short = usesWord("I redo it.", "redo");
+  assert.equal(short.ok, false);
+  assert.equal(short.has, true);
+  assert.equal(short.words, 3);
+  assert.equal(short.needed, SENTENCE_MIN_WORDS);
+  assert.equal(usesWord("", "redo").ok, false);
+});
+test("word workshop: the Rive slots follow the machine and never light a word the machine did not build", () => {
+  const task = { prefix: "re", root: "do", suffix: "", word: "redo" };
+  assert.deepEqual(machineValues(task, []), {
+    slotsTotal: 2,
+    slot1Filled: 0,
+    slot2Filled: 0,
+    slot3Filled: 0,
+    wordReal: false,
+  });
+  assert.deepEqual(machineValues(task, [1, 0]), {
+    slotsTotal: 2,
+    slot1Filled: 1,
+    slot2Filled: 1,
+    slot3Filled: 0,
+    wordReal: false,
+  });
+  assert.equal(machineValues(task, [0, 1]).wordReal, true);
+  assert.equal(machineValues(task, [0]).wordReal, false);
+  assert.equal(
+    machineValues({ prefix: "", root: "care", suffix: "less", word: "careless" }, [0, 1])
+      .slot3Filled,
+    0,
+  );
+  assert.equal(
+    machineValues({ prefix: "un", root: "help", suffix: "ful", word: "unhelpful" }, [0, 1, 2])
+      .slotsTotal,
+    3,
+  );
+});
+for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
+  test(`word workshop ${band}: every word task gives the sentence frame a meaning in both languages`, () => {
+    for (const t of museumContent(band).words) {
+      assert.ok(t.meaning && t.esMeaning, t.id);
+      const [en, es] = useFrame(t);
+      assert.ok(en.includes(t.word) && en.includes(t.meaning), t.id);
+      assert.ok(es.includes(t.word) && es.includes(t.esMeaning), t.id);
+    }
+  });
+}
 test("museum still has its four exhibits (keys and stamps depend on these ids)", () => {
   assert.deepEqual(
     MUSEUM_EXHIBITS.map((e) => e.id),
