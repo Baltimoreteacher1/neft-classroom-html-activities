@@ -6,7 +6,7 @@ import { bandDomains, loadDomain, ordered } from "../content.js";
 import { activityStatus } from "../practice-plan.js";
 import { loadRecord } from "../store.js";
 import { i18nFor } from "../i18n.js";
-import { BASE, DOMAIN_META, TIERS, bandLabel, html, icon, raw, tierFor } from "../util.js";
+import { BASE, DOMAIN_META, TIERS, bandLabel, ensureStylesheet, html, icon, raw, tierFor } from "../util.js";
 import { bandLabelEs, isEarlyBand } from "../bands.js";
 import { GAMES } from "../games/registry.js";
 import { activeGradeFocus, byGradeFocus, gradesLabel } from "../grade-focus.js";
@@ -190,6 +190,9 @@ function compassHTML({ T, domain, band, tiles, hrefFor }) {
 }
 
 export async function render(ctx) {
+  // The studio layer (diorama, path today, skill map, compass) is used only in a skill room, so it
+  // is a route stylesheet: the shell stays under its weight budget and other pages never fetch it.
+  void ensureStylesheet("room-studio.css");
   const { domain } = ctx.route;
   const band = ctx.band;
   const I = i18nFor(ctx);
