@@ -264,9 +264,28 @@
   outline: 3px solid var(--on-dark-write);
   outline-offset: 2px;
 }
-/* MSTAR link sits directly under the Documents tab as its own button, in the same rail. */
+/* MSTAR & Research links sit directly under the Documents tab as their own buttons, in the same rail. */
 .pi-body .pi-side .pi-rail-link {
   margin-top: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.pi-body .pi-hero-pill.is-research-link {
+  background: var(--listen-bright, #1fa6a2);
+  color: #0b2337;
+  border-color: transparent;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+.pi-body .pi-hero-pill.is-research-link:hover {
+  background: #33bfb9;
+  transform: translateY(-1px);
+}
+.pi-body .pi-hero-pill.is-research-link:focus-visible {
+  outline: 3px solid var(--on-dark-write);
+  outline-offset: 2px;
 }
 .pi-body .pi-side .pi-rail-link a {
   display: flex;

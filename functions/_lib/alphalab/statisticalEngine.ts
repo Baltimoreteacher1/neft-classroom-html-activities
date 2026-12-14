@@ -1073,9 +1073,21 @@ export function generateStudentForecast(
           : 'Oral sentence expansion with appositives and subordinating conjunctions prior to brief written reflections.',
       languageObjective: `Students will explain key ideas in ${weakest.name.toLowerCase()} tasks using targeted transition words and content-specific vocabulary with decreasing frame support.`,
       languagePageResource: {
-        title: weakest.name === 'Writing' ? 'ACCESS Writing Studio — Paragraph Builders' : `ACCESS Practice Lab — ${weakest.name} Pathway`,
+        title:
+          weakest.name === 'Writing'
+            ? 'Living Evidence Worlds — Text Evidence & Writing'
+            : weakest.name === 'Reading'
+              ? 'ESOL Reading & Writing Workshop'
+              : `ACCESS Practice Lab — ${weakest.name} Pathway`,
         section: 'ACCESS Practice Lab',
-        routeHint: `/access-practice-lab/${weakest.name.toLowerCase()}`,
+        routeHint:
+          weakest.name === 'Writing'
+            ? '/access-practice-lab/living-evidence/'
+            : weakest.name === 'Reading'
+              ? '/esol-reading-writing/'
+              : weakest.name === 'Speaking' || weakest.name === 'Listening'
+                ? '/access-practice-lab/audio-practice/'
+                : '/access-practice-lab/',
       },
       progressMonitoringCheck: 'Collect one 5-minute unassisted work sample every 3 weeks to verify whether sentence scaffolds can begin fading.',
       evidenceBasis: 'Covariate-Adjusted Association',
@@ -1091,9 +1103,9 @@ export function generateStudentForecast(
       writingRevolutionStrategy: 'Sentence combining and kernel-sentence expansion drawn directly from current ELA or Science units.',
       languageObjective: `Students will connect evidence from grade-level texts in ${secondWeakest.name.toLowerCase()} exchanges using complete academic sentences.`,
       languagePageResource: {
-        title: 'Curriculum Bridges — Content-Area Academic Language Scaffolds',
+        title: 'Academic Vocabulary Scrambler & Retrieval',
         section: 'Curriculum Bridges',
-        routeHint: '/curriculum-bridges/academic-vocabulary',
+        routeHint: '/esol-vocab-scrambler/',
       },
       progressMonitoringCheck: 'Track independent vocabulary usage across 2 content lessons per month.',
       evidenceBasis: 'Observational Association',
@@ -1110,9 +1122,9 @@ export function generateStudentForecast(
           : 'Maintain structured sentence and visual supports while focusing on mastery of core academic language patterns.',
       languageObjective: 'Students will self-monitor clarity and academic vocabulary during guided revision cycles.',
       languagePageResource: {
-        title: 'Teacher Hub — Small-Group Progress Monitoring & Family Summary',
+        title: "Today's Lesson Kit — Frames, Word Cards & Student Link",
         section: 'Teacher Hub',
-        routeHint: '/teacher-hub/progress-monitoring',
+        routeHint: '/access-teacher/classroom/',
       },
       progressMonitoringCheck: 'Review bi-weekly revision independence and share bilingual growth notes via Family Resources.',
       evidenceBasis: 'Instructional Framework',

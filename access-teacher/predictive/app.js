@@ -356,8 +356,8 @@ function dataAnalysisMenu() {
       "data-analysis": "research",
       on: { click: () => (location.href = "/access-teacher/predictive/research/") },
     },
-    h("strong", {}, "Advanced Research & Model Intelligence"),
-    h("span", {}, "Synthetic research sandbox: model comparison, interventions, adaptive simulation. Never replaces the validated forecasts. Separate page."),
+    h("strong", {}, "Research & Lesson Planning Lab"),
+    h("span", {}, "Explore learner growth patterns, Writing Revolution frames, lesson plans, and matched resources. Separate page."),
   );
   return h(
     "details",
@@ -398,13 +398,14 @@ function moreMenu() {
   );
 }
 
-/** MSTAR Predictions & Planning Lab: its own page, so it is a link directly under Documents in the left rail. */
+/** MSTAR & Research Labs: separate pages, so they sit as direct links under Documents in the left rail. */
 function mstarRailLink() {
   const href = ws.mode === "demo" ? "/access-teacher/predictive/mstar/?demo=1" : "/access-teacher/predictive/mstar/";
   return h(
     "div",
     { class: "pi-tabs pi-rail-link" },
     h("a", { href, id: "pi-rail-mstar", "data-analysis": "mstar" }, icon("lab"), h("span", {}, "MSTAR Predictions & Planning")),
+    h("a", { href: "/access-teacher/predictive/research/", id: "pi-rail-research", "data-analysis": "research" }, icon("growth"), h("span", {}, "Research & Lesson Planner")),
   );
 }
 

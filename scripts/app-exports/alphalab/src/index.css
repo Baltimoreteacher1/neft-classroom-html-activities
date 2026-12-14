@@ -2,15 +2,31 @@
 
 @layer base {
   :root {
-    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "Public Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Language Page Atlas Tokens */
+    --harbor-900: #17324d;
+    --harbor-800: #214568;
+    --paper: #f8f6f1;
+    --paper-card: #fffdf8;
+    --paper-border: #e2ddd2;
+
+    --listen-ink: #0f8b8d;
+    --listen-soft: #e6f6f6;
+    --read-ink: #1d4ed8;
+    --read-soft: #eff6ff;
+    --speak-ink: #b45309;
+    --speak-soft: #fef3c7;
+    --write-ink: #c2410c;
+    --write-soft: #fff1ed;
   }
 
   html {
     font-family: var(--font-body);
-    color: #0F172A;
-    background-color: #F8FAFC;
+    color: var(--harbor-900);
+    background-color: var(--paper);
     scroll-behavior: smooth;
   }
 
@@ -25,13 +41,19 @@
 
   /* WCAG 2.2 AA visible keyboard focus ring */
   :focus-visible {
-    outline: 2px solid #1D4ED8;
+    outline: 3px solid #1d4ed8;
     outline-offset: 2px;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.atlas-card {
+  background-color: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: 0 1px 2px rgba(23, 50, 77, 0.04);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -45,12 +67,12 @@
 
 @media print {
   @page {
-    margin: 0.6in;
+    margin: 0.55in;
   }
   body {
     background: #ffffff !important;
-    color: #0F172A !important;
-    font-size: 11pt;
+    color: #17324d !important;
+    font-size: 10.5pt;
   }
   .no-print {
     display: none !important;

@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import {
   AlertTriangle,
+  ArrowUpRight,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -26,6 +27,7 @@ import {
   Unlock,
   XCircle,
 } from 'lucide-react';
+import { resolveResourceHref } from '../data/languagePageResources';
 import type {
   AdaptiveSimulationSummary,
   AuditLogEntry,
@@ -1086,7 +1088,13 @@ export const ResearchWorkspace: React.FC<ResearchWorkspaceProps> = ({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
                       <div>
                         <div className="font-semibold text-slate-700">Mapped Language Page Resource</div>
-                        <p className="text-blue-800 mt-0.5">{item.languagePageResource}</p>
+                        <a
+                          href={resolveResourceHref(item.languagePageResource, item.domain)}
+                          className="inline-flex items-center gap-1 text-[#1d4ed8] font-semibold hover:underline mt-0.5"
+                        >
+                          <span>{item.languagePageResource}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </a>
                       </div>
                       <div>
                         <div className="font-semibold text-slate-700">Scaffold Fading Guidance</div>
@@ -1117,6 +1125,9 @@ export const ResearchWorkspace: React.FC<ResearchWorkspaceProps> = ({
                   <p className="text-xs text-slate-600 mt-0.5">
                     Optimizes for 14-day delayed transfer retention and grade-level cognitive demand rather than clicks or time on site. Evaluated strictly in simulation before any student-facing rollout.
                   </p>
+                  <div className="mt-3 bg-[#e6f6f6] border border-[#0f8b8d]/30 rounded-lg px-4 py-2.5 text-xs text-[#17324d]">
+                    <strong>Classroom takeaway:</strong> Pairing spaced vocabulary retrieval with gradual scaffold fading yields higher 14-day transfer than static linear practice without sacrificing grade-level rigor.
+                  </div>
                 </div>
 
                 <div className="h-72 w-full">
