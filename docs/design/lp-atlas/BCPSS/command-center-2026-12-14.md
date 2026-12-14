@@ -55,3 +55,18 @@ are `localStorage` / `sessionStorage` only.
 390 wide: rail renders, palette opens from the header button, ⌘K, `/` and the rail, results rank a
 title match above a body match ("ratio" → Ratios & Rates first), opening a unit hides the rail, the
 lesson rail filters 14 activities down to a lesson's own set, and no horizontal overflow.
+
+## Phone palette
+
+At 390 wide the palette covers the full width with a vertical margin, so the result list keeps its
+own scroll instead of the page scrolling under it. A first attempt pinned it to the top-left corner
+because `100dvh` plus `margin: 0` fought the browser's own dialog box; the shipped rule lets the
+dialog size itself and centers it with `margin: auto`.
+
+## Deploy
+
+Shipped with `ALLOW_DEPLOY=1 npm run ship -- <sha>`. The ship's own post-deploy smoke aborted with
+`ERR_MODULE_NOT_FOUND … lib/page-templates.mjs`: the script it ran was the shipped commit's newer
+`smoke-live.mjs`, but the copy step came from this worktree's older `ship.sh`, which did not copy
+that helper. `origin/main` already copies it (`scripts/ship.sh`), so no change was pushed for this.
+Running the current main smoke by hand against production gave `26/26 checks passed`.

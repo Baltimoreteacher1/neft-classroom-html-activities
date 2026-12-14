@@ -673,16 +673,17 @@
     margin-block-start: 0.25rem;
     font-size: 0.875rem;
   }
+  /* Nearly full-bleed on a phone, but still a centered sheet: margin auto keeps it off the edge
+     whatever the browser subtracts for its scrollbar, and the list keeps its own scroll. */
   .cc-palette {
-    inline-size: 100vw;
-    max-inline-size: 100vw;
-    max-block-size: 100dvh;
-    block-size: 100dvh;
-    margin: 0;
-    border-radius: 0;
+    inline-size: min(100vw, 34rem);
+    max-inline-size: none;
+    max-block-size: min(90dvh, 44rem);
+    margin: auto;
+    border-radius: 14px;
   }
   .cc-palette__panel {
-    block-size: 100%;
+    max-block-size: inherit;
   }
   .cc-palette__tips {
     padding-block-end: max(0.6rem, env(safe-area-inset-bottom));
