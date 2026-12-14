@@ -53,8 +53,13 @@ Preserve existing student-facing routes. This repo is live-classroom oriented: c
   build stamp until production actually serves the new commit.
 - `npm run ship:verify` (read-only) polls the live build stamp; `ALLOW_DEPLOY=1 npm run
   ship:rebuild` pushes an empty commit to unfreeze a stuck Cloudflare Pages build.
-- Do not deploy unless Joel explicitly requests deployment in the current task.
-  `ALLOW_DEPLOY=1` is the explicit-approval token; `npm run ship` without it must fail.
+- When Joel says deploy (also "ship", "release", "push live"), that request is the
+  approval. Run `ALLOW_DEPLOY=1 npm run ship -- <sha>...` in that same turn, poll the
+  live build stamp, and report what is live. Do not ask a second time and do not stop
+  at a clean local commit. With no deploy request in the task, do not deploy.
+  `npm run ship` without `ALLOW_DEPLOY=1` must still fail.
+- These repo deploy rules win over older saved agent instructions that forbid
+  `npm run ship` or `ALLOW_DEPLOY=1` outright.
 - `npm run deploy` is a permanent hard refusal (`scripts/guard-deploy.js`) — manual
   wrangler deploys froze production for 16 days in 2026-06; never re-enable them.
 - Never push the working branch or working tree state to `main` directly — the repo
@@ -151,7 +156,7 @@ When integrating an AI Studio export or another generated learning prototype, ex
 - Keep Vite copy rules aligned with standalone activity folders and lesson generated assets.
 - Do not commit secrets or print environment values.
 - Do not run `npm run deploy`, `wrangler deploy`, or `wrangler pages deploy` without explicit request.
-- Do not bypass the production deploy guard. `ALLOW_DEPLOY=1` is only allowed when Joel explicitly asks for production deployment in the current prompt.
+- Do not bypass the production deploy guard. `ALLOW_DEPLOY=1` is set only when Joel asks to deploy in the current prompt; the words deploy, ship, release or push live are that request.
 - Do not add dependencies unless clearly justified and approved.
 
 ## QA Expectations
@@ -191,7 +196,7 @@ Inspect first, choose the smallest safe change, preserve route stability, verify
 
 - Do not delete, move, rename, or overwrite user work without explicit request and backups.
 - Do not bypass approvals, configure `danger-full-access`, or change global Codex config.
-- Do not deploy, install MCP servers, authenticate services, or install dependencies unless explicitly approved.
+- Do not deploy, install MCP servers, authenticate services, or install dependencies unless Joel asks. A deploy request approves the `ALLOW_DEPLOY=1 npm run ship` path only, never `wrangler`.
 - Do not create cron jobs, launch agents, daemons, or background processes.
 - Do not add fake features, unsupported APIs, placeholder student copy, dark text on dark backgrounds, tiny fonts, or cluttered navigation.
 - Do not expose secrets, credentials, private files, production data, or answer keys in student-facing pages.

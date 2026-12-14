@@ -31,7 +31,7 @@ def main() -> None:
         reminders.append(
             "Policy reminder: prompt mentions "
             + ", ".join(hits)
-            + ". Inspect first; avoid destructive/global/secret/deploy/dependency actions unless explicitly requested and report approvals needed."
+            + ". Inspect first; avoid destructive/global/secret actions unless Joel asks. When Joel says deploy, deploy in that turn through the guarded ship path. Dependency changes still need approval."
         )
 
     education_terms = r"\b(activity|student|classroom|math|esol|wida|twr|lesson|curriculum|worksheet|quiz|scaffold|sentence frame|spanish|accessibility|teacher)\b"

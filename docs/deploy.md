@@ -35,8 +35,9 @@ ALLOW_DEPLOY=1 npm run ship:rebuild   # empty commit: unfreeze a stuck CF build
 
 ## Rules
 
-- **`ALLOW_DEPLOY=1` is the explicit-approval token.** Never set it unless Joel
-  asked for a production deploy in the current task.
+- **`ALLOW_DEPLOY=1` is the approval token.** Set it when Joel asks for a
+  production deploy in the current task. The words deploy, ship, release or push
+  live are that request, and they need no second confirmation.
 - **`npm run deploy` is a permanent hard refusal** (`scripts/guard-deploy.js`).
   A manual `wrangler pages deploy --branch=main` direct-upload PINS production
   and stops Git builds from promoting — it froze the site for 16 days

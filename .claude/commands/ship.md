@@ -7,9 +7,8 @@ Arguments: `$ARGUMENTS` (commit SHAs, a range `a..b`, or `HEAD`).
 
 ## Steps
 
-1. **Confirm authorization.** A production deploy requires Joel's explicit
-   request in the current conversation. If this `/ship` invocation itself is
-   that request, proceed; otherwise stop and ask.
+1. **Authorization.** Joel saying deploy or ship, or this `/ship` invocation, is
+   the authorization. Proceed now. Do not ask for a second confirmation.
 2. Identify the exact SHAs to ship (`git log --oneline` the candidates and show
    them). Never ship a branch wholesale — name the commits.
 3. Dry-run first: `npm run ship -- --dry-run <shas>` and check the assembled

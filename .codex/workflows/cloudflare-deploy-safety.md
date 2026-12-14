@@ -8,7 +8,7 @@ Required inspection steps:
 - Identify build output directory, route assumptions, KV/D1 bindings, and Worker/Page split.
 
 Implementation rules:
-- Do not deploy unless explicitly requested in the current task.
+- Deploy when Joel asks in the current task; "deploy", "ship", "release" and "push live" are that request. With no request, stay local.
 - Do not print or edit secrets.
 - Preserve existing routes and headers.
 - Run targeted checks for the changed surface before committing. The guarded ship command runs change-scoped QA (including a build when required) before the push; Cloudflare builds after the push.

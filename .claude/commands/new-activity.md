@@ -28,4 +28,4 @@ Follow the repo conventions in `AGENTS.md` and the Closed-Loop QA Protocol in
    loop on any failures, then give the Proof-Before-Handoff summary
    (files changed, commands run, pass/fail, remaining risks).
 
-Do not deploy. Do not alter Cloudflare/Pages config. Do not push unless asked.
+Do not deploy or push as part of this task. Ship only when Joel asks for a deploy. Do not alter Cloudflare/Pages config.

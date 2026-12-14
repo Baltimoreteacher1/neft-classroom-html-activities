@@ -24,4 +24,4 @@ Run the Closed-Loop QA verification for the current changes, per `CLAUDE.md` and
 5. **Proof before handoff:** report files changed, exact commands run, pass/fail
    results, and any remaining risks or skipped checks.
 
-Do not deploy. Do not push unless explicitly asked.
+Do not deploy or push as part of this check. Ship only when Joel asks for a deploy.
