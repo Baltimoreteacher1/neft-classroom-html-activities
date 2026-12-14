@@ -1,0 +1,571 @@
+/* ============================================================================
+ * Domain Studios 3D + Rive Publisher Design Layer (thelanguagepage.com)
+ *
+ * Palette strictly follows Living Language standards:
+ *   Navy #17324D · Teal #1FA6A2 · Off-White #F7F4EC · Amber #F2C15B · Coral #C85A38 · Ink #24323F
+ *   Zero purple, violet, or indigo.
+ *
+ * Solves teacher & student feedback:
+ *   1. Replaces flat, crowded walls of items with spacious, tactile 3D/2.5D studio cards & progressive focus drawers.
+ *   2. Styles the interactive Rive 2.5D + Three.js 3D Orbit Lab workbench with 44px WCAG 2.2 AA targets and 390px reflow.
+ * ========================================================================== */
+
+:root {
+  --ds3-navy: #17324d;
+  --ds3-navy-deep: #0e2236;
+  --ds3-teal: #1fa6a2;
+  --ds3-teal-dark: #0f6e6b;
+  --ds3-paper: #f7f4ec;
+  --ds3-cream: #fffdf8;
+  --ds3-amber: #f2c15b;
+  --ds3-amber-dark: #94650a;
+  --ds3-coral: #c85a38;
+  --ds3-coral-dark: #963f24;
+  --ds3-ink: #24323f;
+  --ds3-muted: #4b5c6b;
+  --ds3-line: #cfdbe4;
+  --ds3-shadow-3d:
+    0 1px 2px rgba(23, 50, 77, 0.06),
+    0 12px 28px -8px rgba(23, 50, 77, 0.12),
+    0 4px 0 rgba(23, 50, 77, 0.07);
+}
+
+.ds3-workbench {
+  --ds3-accent: var(--ds3-teal-dark);
+  --ds3-accent-soft: #e2f4f2;
+  margin: 1.25rem 0 1.6rem;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border-radius: 22px;
+  border: 1.5px solid var(--ds3-line);
+  background:
+    radial-gradient(120% 90% at 0% 0%, var(--ds3-accent-soft) 0%, rgba(255, 253, 248, 0) 58%),
+    linear-gradient(180deg, var(--ds3-cream) 0%, var(--ds3-paper) 100%);
+  box-shadow: var(--ds3-shadow-3d);
+  color: var(--ds3-ink);
+}
+
+.ds3-workbench.d-listening {
+  --ds3-accent: #0c6b68;
+  --ds3-accent-soft: #dff3f1;
+}
+.ds3-workbench.d-reading {
+  --ds3-accent: #17324d;
+  --ds3-accent-soft: #e3ecf5;
+}
+.ds3-workbench.d-speaking {
+  --ds3-accent: #9c3f23;
+  --ds3-accent-soft: #fbeae3;
+}
+.ds3-workbench.d-writing {
+  --ds3-accent: #8a5d0b;
+  --ds3-accent-soft: #fdf2d6;
+}
+
+.ds3-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(23, 50, 77, 0.1);
+}
+
+.ds3-title-group {
+  min-width: 0;
+}
+
+.ds3-eyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ds3-accent);
+  margin-bottom: 0.2rem;
+}
+
+.ds3-title {
+  margin: 0;
+  font-size: clamp(1.12rem, 1.8vw, 1.35rem);
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--ds3-navy-deep);
+}
+
+.ds3-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ds3-meter-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--ds3-navy);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ds3-mode-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(23, 50, 77, 0.07);
+  border: 1px solid rgba(23, 50, 77, 0.12);
+}
+
+.ds3-mode-btn {
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ds3-navy-deep);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ds3-mode-btn:hover {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.ds3-mode-btn.is-active {
+  background: var(--ds3-navy);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(14, 34, 54, 0.22);
+}
+
+.ds3-mode-btn:focus-visible,
+.ds3-node:focus-visible,
+.ds3-cam-btn:focus-visible,
+.ds3-three-host:focus-visible,
+.ds3-strand-chip:focus-visible,
+.ds3-focus-toggle:focus-visible {
+  outline: 3px solid var(--ds3-navy);
+  outline-offset: 2px;
+}
+
+.ds3-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.ds3-workbench.is-compact .ds3-stage-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.ds3-viewport-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ds3-rive-host {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360 / 210;
+  max-height: 250px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--ds3-cream);
+  border: 1.5px solid rgba(23, 50, 77, 0.14);
+  box-shadow: inset 0 2px 8px rgba(23, 50, 77, 0.05);
+}
+
+.ds3-rive-host[hidden],
+.ds3-three-wrap[hidden] {
+  display: none !important;
+}
+
+.ds3-rive-host .ds3-fallback-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ds3-rive-host canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.ds3-three-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ds3-three-host {
+  position: relative;
+  width: 100%;
+  height: 224px;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 32%, #ffffff 0%, var(--ds3-accent-soft) 68%, #d9e6ef 100%);
+  border: 1.5px solid rgba(23, 50, 77, 0.18);
+  cursor: grab;
+  touch-action: none;
+}
+
+.ds3-three-host:active {
+  cursor: grabbing;
+}
+
+.ds3-webgl-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.ds3-cam-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ds3-cam-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.72rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--ds3-line);
+  background: #ffffff;
+  color: var(--ds3-navy-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ds3-cam-btn.is-active {
+  background: var(--ds3-navy);
+  border-color: var(--ds3-navy);
+  color: #ffffff;
+}
+
+.ds3-inspector {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ds3-inspector-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ds3-muted);
+}
+
+.ds3-nodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.ds3-node {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 13px;
+  border: 1.5px solid var(--ds3-line);
+  background: #ffffff;
+  color: var(--ds3-navy-deep);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(23, 50, 77, 0.06);
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ds3-node:hover {
+  border-color: var(--ds3-navy);
+  transform: translateY(-1px);
+}
+
+.ds3-node.is-lit {
+  background: var(--ds3-accent-soft);
+  border-color: var(--ds3-accent);
+}
+
+.ds3-node[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--ds3-navy);
+}
+
+.ds3-node-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(23, 50, 77, 0.09);
+  color: var(--ds3-navy-deep);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.ds3-node.is-lit .ds3-node-num {
+  background: var(--ds3-navy);
+  color: var(--ds3-amber);
+}
+
+.ds3-node-label {
+  line-height: 1.2;
+}
+
+.ds3-coach-callout {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: #ffffff;
+  border-left: 4px solid var(--ds3-accent);
+  border-top: 1px solid var(--ds3-line);
+  border-right: 1px solid var(--ds3-line);
+  border-bottom: 1px solid var(--ds3-line);
+}
+
+.ds3-callout-tag {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds3-accent);
+  margin-bottom: 0.25rem;
+}
+
+.ds3-callout-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: var(--ds3-ink);
+}
+
+/* ── 2.5D Portal & Hero Emblems ─────────────────────────────────────────── */
+.ds3-emblem {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360 / 210;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--ds3-cream);
+  border: 1px solid rgba(23, 50, 77, 0.12);
+}
+
+.ds3-emblem .ds3-fallback-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ds3-emblem canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ── Uncrowded Domain Room Deck (room.js) ───────────────────────────────── */
+.ds3-room-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.15rem 0 1.35rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--ds3-cream);
+  border: 1.5px solid var(--ds3-line);
+  box-shadow: 0 6px 18px -10px rgba(23, 50, 77, 0.12);
+}
+
+.dl-domain-head-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 250px);
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.dl-domain-head-row > div:first-child {
+  min-width: 0;
+}
+
+.dl-domain-head-row .ds3-emblem {
+  max-width: 250px;
+}
+
+.ds3-strand-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ds3-strand-chip {
+  min-height: 44px;
+  padding: 0.4rem 0.88rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ds3-line);
+  background: #ffffff;
+  color: var(--ds3-navy-deep);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ds3-strand-chip:hover {
+  border-color: var(--ds3-navy);
+}
+
+.ds3-strand-chip.is-active {
+  background: var(--ds3-navy);
+  border-color: var(--ds3-navy);
+  color: #ffffff;
+}
+
+.room-hero .ds3-emblem {
+  max-width: 380px;
+  margin-bottom: 0.75rem;
+  box-shadow: var(--ds3-shadow-3d);
+}
+
+/* Give room strands & activity cards generous publisher-grade breathing room */
+.strands .strand {
+  margin-bottom: 1.35rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--ds3-line);
+  box-shadow: 0 8px 22px -12px rgba(23, 50, 77, 0.1);
+}
+
+.strands .act-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 0.75rem;
+}
+
+.strands .act-row {
+  border-radius: 14px;
+  border: 1px solid rgba(23, 50, 77, 0.13);
+  background: var(--ds3-cream);
+  padding: 0.35rem 0.5rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.strands .act-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--ds3-teal);
+  box-shadow: 0 8px 18px -8px rgba(23, 50, 77, 0.16);
+}
+
+/* ── Uncrowded Lab Activity Studio Layout (activity.js) ─────────────────── */
+.ds3-activity-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.ds3-focus-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ds3-line);
+  background: #ffffff;
+  color: var(--ds3-navy-deep);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ds3-focus-toggle[aria-pressed="true"] {
+  background: var(--ds3-navy);
+  border-color: var(--ds3-navy);
+  color: #ffffff;
+}
+
+/* Spacious elevation & breathing room inside practice items */
+.activity-stage,
+.dl-task,
+.studio-view {
+  row-gap: 1.35rem;
+}
+
+.ds3-focused-mode .ds3-secondary-drawer:not([open]) {
+  opacity: 0.92;
+}
+
+@media (max-width: 860px) {
+  .ds3-stage-grid,
+  .ds3-workbench.is-compact .ds3-stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .dl-domain-head-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dl-domain-head-row .ds3-emblem {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 480px) {
+  .ds3-workbench {
+    padding: 0.9rem;
+    border-radius: 16px;
+  }
+  .ds3-nodes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds3-mode-tabs {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .ds3-mode-btn {
+    flex: 1 1 auto;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds3-node,
+  .strands .act-row,
+  .ds3-mode-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}

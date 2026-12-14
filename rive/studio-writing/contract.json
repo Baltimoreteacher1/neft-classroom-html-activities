@@ -1,0 +1,39 @@
+{
+  "id": "studio-writing",
+  "artboard": "StudioWriting",
+  "stateMachine": "StudioWriting",
+  "purpose": "2.5D isometric Composition Architect for Writing Studio, Context Lab Writing, and Writing lab activities on thelanguagepage.com. Stacks and illuminates four interlocking 3D architectural blocks (Claim Foundation, Evidence Columns, Cohesion Connector Bridge, Polished Revision Spire) as the student plans, writes, connects ideas, and revises.",
+  "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Writing') in access-practice-lab/src/domain-studios/studio-art.js paired with live HTML word/connector/revision indicators.",
+  "usedBy": [
+    "access-practice-lab/src/domain-studios/studio-rive.js"
+  ],
+  "viewModel": {
+    "name": "StudioWriting",
+    "properties": {
+      "progress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Computed by host writing model from plan notes, word/sentence development, linking connectors, and checks (0..1)"
+      },
+      "stage": {
+        "type": "number",
+        "range": [
+          0,
+          3
+        ],
+        "source": "Host writing phase: 0 plan, 1 draft, 2 connect/revise, 3 completed/saved"
+      },
+      "drafting": {
+        "type": "boolean",
+        "source": "true while the learner is actively typing or editing in the writing workspace"
+      },
+      "build": {
+        "type": "trigger",
+        "source": "Fired by the host when a writing check, evidence insertion, or draft revision is recorded"
+      }
+    }
+  }
+}

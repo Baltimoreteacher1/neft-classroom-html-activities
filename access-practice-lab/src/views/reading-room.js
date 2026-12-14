@@ -3,7 +3,12 @@
 // Everything is saved on this device only; nothing here is a score or a proficiency level.
 import { readingLogClick, readingLogHTML } from "./reading-log.js";
 import { findActivity, loadReadingAdventures, loadReadingRoomLessons, loadReadingStrategies } from "../content.js";
-import { ART, BASE, esc, icon, raw, toHtml } from "../util.js";
+import { ART, BASE, ensureStylesheet, esc, icon, raw, toHtml } from "../util.js";
+import {
+  hydrateStudioWorkbenches,
+  studioWorkbenchString,
+  sweepStudioWorkbenches,
+} from "../domain-studios/stage-3d.js";
 import { readAudience } from "../audience.js";
 
 // WIDA and editorial-review notes are for teachers; families and students see the shelf without them.
@@ -204,6 +209,7 @@ function shelfHTML(ctx, lessons, state) {
   const genres = [...new Set(lessons.map((l) => l.genre))].sort();
   const lastProgress = last ? state.lessons[stateKey(last)] || {} : {};
   return `<section class="rr-shell d-reading"><header class="rr-hero"><div><p class="rr-eyebrow">${ic("reading")} ${T("ACCESS Practice Lab · Reading", "Laboratorio ACCESS · Lectura")}</p><h1>${T("Reading Room", "Sala de lectura")}</h1><p class="rr-lead">${T("Read closely, collect evidence, and build the language to explain what a text means.", "Lee con atención, reúne evidencia y construye el lenguaje para explicar qué significa un texto.")}</p><div class="rr-chips"><span>${T("Original classroom practice", "Práctica original para el salón")}</span><span>${T("Saved on this device", "Guardado en este dispositivo")}</span>${isTeacherView() ? `<span>${T("WIDA-informed instruction · not an official assessment", "Enseñanza basada en WIDA · no es una evaluación oficial")}</span><span>${T("Editorial review pending · teacher preview", "Revisión editorial pendiente · vista previa para docentes")}</span>` : ""}</div></div><div class="rr-hero-art" aria-hidden="true"><img src="${ART}/domain-reading.svg" alt="" width="480" height="360"></div></header>
+    ${studioWorkbenchString("Reading", { read: Boolean(state.lastRead), pins: state.words?.length || 0, answered: Object.keys(state.lessons || {}).length > 0, solved: Object.values(state.lessons || {}).some((p) => p?.completed) }, { i18n: I, compact: true, id: "ds3-rr-shelf" })}
     ${last ? `<section class="rr-continue"><span class="rr-continue-icon" aria-hidden="true">${ic("bookmark")}</span><div><p class="rr-eyebrow">${T("Pick up where you left off", "Sigue donde te quedaste")}</p><h2>${esc(last.title)}</h2><p>${lastProgress.phase ? T("Your lesson progress is saved on this device.", "Tu avance en la lección está guardado en este dispositivo.") : T("Your reading place is ready.", "Tu lugar en la lectura está listo.")}</p></div><a class="btn btn-primary btn-domain" href="${lessonUrl(last.id)}">${T("Continue reading", "Seguir leyendo")}</a></section>` : ""}
     <section class="rr-library" aria-labelledby="rr-library-title"><div class="rr-library-head"><div><p class="rr-eyebrow">${T("The reading shelf", "El estante de lectura")}</p><h2 id="rr-library-title">${T("Choose a text", "Elige un texto")}</h2></div></div>
       <div class="rr-filters"><label class="rr-search">${T("Search texts", "Buscar textos")} <input data-rr-search type="search" value="${esc(query)}" placeholder="${A("Topic, skill, or title", "Tema, destreza o título")}"></label><label class="rr-filter">${T("Genre", "Género")}<select data-rr-genre><option value="">${A("All genres", "Todos los géneros")}</option>${genres.map((g) => `<option value="${esc(g)}" ${genreFilter === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></label><label class="rr-filter">${T("Grade cluster", "Grupo de grados")}<select data-rr-grade><option value="">${A("All clusters", "Todos los grupos")}</option>${clusterOptions(grade)}<option value="3-5-local" ${grade === "3-5-local" ? "selected" : ""}>${(isTeacherView() ? A("Grades 3–5 local · WIDA cluster unspecified", "Grados 3–5 locales · grupo de WIDA sin especificar") : A("Grades 3–5", "Grados 3–5"))}</option></select></label><label class="rr-filter">${T("Reading length", "Extensión de la lectura")}<select data-rr-length><option value="">${A("Any length", "Cualquier extensión")}</option><option value="short" ${lengthFilter === "short" ? "selected" : ""}>${A("Short practice · under 180 words", "Práctica corta · menos de 180 palabras")}</option><option value="extended" ${lengthFilter === "extended" ? "selected" : ""}>${A("Extended practice · 180–349 words", "Práctica extendida · 180–349 palabras")}</option><option value="sustained" ${lengthFilter === "sustained" ? "selected" : ""}>${A("Sustained reads · 350+ words", "Lecturas sostenidas · 350+ palabras")}</option></select></label></div>
@@ -704,11 +710,13 @@ async function lessonHTML(ctx, l, state) {
   const links = `<div class="rr-actions">${relatedHref ? `<a href="${relatedHref}">${T("Related Reading practice", "Práctica de lectura relacionada")} →</a>` : ""}<a href="${BASE}/write/start?grades=${esc(ctx.band)}">${T("Choose a writing space", "Elige un espacio de escritura")} →</a><a href="${BASE}/speak?grades=${esc(ctx.band)}">${T("Speak about a text", "Habla sobre un texto")} →</a><a href="${BASE}/vocabulary?grades=${esc(ctx.band)}">${T("Practice academic words", "Practica palabras académicas")} →</a></div>`;
   return `<section class="rr-shell rr-reader d-reading"><nav class="rr-back"><a href="${BASE}/reading-room">${ic("arrow-left")} ${T("Reading shelf", "Estante de lectura")}</a><span>${gradeLabel(l)} · ${esc(l.subject)} · ${l.minutes} min</span><button type="button" class="btn small" data-rr-bookmark="${esc(l.id)}">${ic("bookmark")} ${state.bookmarks.includes(l.id) ? T("Bookmarked", "Con marcador") : T("Bookmark", "Marcador")}</button></nav>
     <header class="rr-title"><p class="rr-eyebrow">${esc(l.genre)} · ${esc(l.keyUse)} · ${esc(l.eldStandard)}</p><h1>${esc(l.title)}</h1><p class="rr-lead">${esc(l.summary)}</p><div class="rr-objectives"><div><b>${T("Content goal", "Meta de contenido")}</b><span>${esc(l.objectives.content)}</span></div><div><b>${T("Language goal", "Meta de lenguaje")}</b><span>${esc(l.objectives.language)}</span></div></div><p class="rr-alignment">${ic("info")} <span>${esc(l.alignmentStatus)} ${TH("Independent editorial review is pending for this lesson package. This is original instructional practice, not an official WIDA assessment or score prediction. ", "La revisión editorial independiente de este paquete de lección está pendiente. Esta es práctica didáctica original, no una evaluación oficial de WIDA ni una predicción de puntajes. ")}<a href="https://wida.wisc.edu/assess/access/preparing-students" target="_blank" rel="noreferrer">${T("Official WIDA test familiarization resources", "Recursos oficiales de WIDA para familiarizarse con la prueba")}</a></span></p></header>
+    ${studioWorkbenchString("Reading", { read: true, pins: Object.keys(progress.annotations || {}).length + Object.keys(progress.organizer || {}).length, answered: Object.values(progress.answers || {}).some((a) => a?.checked || a?.selfChecked), solved: Boolean(progress.completed) }, { i18n: I, compact: true, id: `ds3-rr-${l.id}` })}
     ${modeControls}${modeNoteHTML(l, progress)}
     <div class="rr-layout"><section class="rr-text" aria-label="${A("Reading passage", "Pasaje de lectura")}">${displayControls(state)}<section class="rr-before"><h2>${T("Before you read", "Antes de leer")}</h2><p><b>${T("Essential question:", "Pregunta esencial:")}</b> ${esc(l.beforeReading.essentialQuestion)}</p><p>${esc(l.beforeReading.background)} ${esc(l.beforeReading.hook)}</p><p><b>${T("Read to find out:", "Lee para descubrir:")}</b> ${esc(l.beforeReading.purpose)}</p></section>${visualBlockHTML(l)}${activeMode === "independent" ? "" : vocabularyHTML(l)}${xrayToolbarHTML()}<div class="rr-passage" style="--rr-font:${Number(state.settings.fontScale) || 1};--rr-leading:${Number(state.settings.lineSpacing) || 1.75}">${paragraphs}</div>${links}</section>${workspaceHTML(l, progress)}</div></section>`;
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("domain-studios-3d.css");
   I = i18nFor(ctx);
   setComponentsI18n(I);
   const data = await loadReadingRoomLessons();
@@ -950,4 +958,12 @@ export function onClick(e,ctx){I=i18nFor(ctx);if(readingLogClick(e,ctx,I))return
   if(b.dataset.rrModel){p.answers={...(p.answers||{}),[b.dataset.rrModel]:{...(p.answers?.[b.dataset.rrModel]||{}),showModel:true}};s.lessons[key]=p;saveReadingState(s);ctx.rerender();return true;}
   if(b.dataset.rrComplete){p.completed=true;p.phase=activePhase;s.lessons[key]=p;saveReadingState(s);ctx.rerender();return true;}
   return false;
+}
+
+export function mount(root) {
+  hydrateStudioWorkbenches(root);
+}
+
+export function unmount() {
+  sweepStudioWorkbenches();
 }

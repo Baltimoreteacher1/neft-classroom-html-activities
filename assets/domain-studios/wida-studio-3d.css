@@ -1,0 +1,185 @@
+/* ============================================================================
+ * WIDA ACCESS 4-Domain Studios — Publisher-Grade Spacious 3D + Rive Upgrade
+ * Applies to /wida-access/{listening,reading,speaking,writing}/ on both
+ * thelanguagepage.com and eduwonderlab.com.
+ *
+ * Palette: Navy #17324D · Teal #1FA6A2 · Off-White #F7F4EC · Amber #F2C15B · Coral #C85A38
+ * Zero purple, violet, or indigo.
+ * ========================================================================== */
+
+body.ws3-enhanced {
+  background:
+    radial-gradient(1100px 480px at 10% 0%, rgba(31, 166, 162, 0.08) 0%, rgba(247, 244, 236, 0) 62%),
+    linear-gradient(180deg, #fbf9f3 0%, #f7f4ec 100%) !important;
+  color: #24323f;
+}
+
+body.ws3-enhanced .page-shell {
+  max-width: 1320px !important;
+  margin: 0 auto;
+  padding: clamp(16px, 2.5vw, 32px) !important;
+}
+
+body.ws3-enhanced .hero,
+body.ws3-enhanced .compact-hero {
+  background:
+    radial-gradient(95% 120% at 100% 0%, rgba(242, 193, 91, 0.16) 0%, rgba(255, 253, 248, 0) 56%),
+    linear-gradient(180deg, #fffdf8 0%, #f7f4ec 100%) !important;
+  border: 1.5px solid #cfdbe4 !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 1px 2px rgba(23, 50, 77, 0.05),
+    0 14px 32px -12px rgba(23, 50, 77, 0.12) !important;
+  padding: clamp(18px, 2.4vw, 28px) !important;
+  margin-bottom: 1.25rem !important;
+}
+
+/* Collapse long instructional step walls inside the hero into a clean optional disclosure */
+.ws3-command-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: #fffdf8;
+  border: 1.5px solid #cfdbe4;
+  box-shadow: 0 6px 18px -10px rgba(23, 50, 77, 0.12);
+}
+
+.ws3-cmd-left,
+.ws3-cmd-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ws3-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 12px;
+  border: 1.5px solid #17324d;
+  background: #17324d;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.14s ease;
+}
+
+.ws3-drawer-btn[aria-expanded="false"] {
+  background: #ffffff;
+  color: #17324d;
+}
+
+.ws3-drawer-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ws3-step-btn {
+  min-height: 44px;
+  padding: 0.42rem 0.82rem;
+  border-radius: 11px;
+  border: 1.5px solid #cfdbe4;
+  background: #ffffff;
+  color: #17324d;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws3-step-btn:hover {
+  border-color: #17324d;
+  background: #f3f7fa;
+}
+
+.ws3-active-task-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: #e3f3f1;
+  color: #0d5855;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.ws3-drawer-btn:focus-visible,
+.ws3-step-btn:focus-visible {
+  outline: 3px solid #17324d;
+  outline-offset: 2px;
+}
+
+/* Uncrowd the 3-column squeeze: spacious full-width canvas by default when drawer is closed! */
+body.ws3-enhanced .studio-shell[data-ws3-drawer="closed"] {
+  display: block !important;
+}
+
+body.ws3-enhanced .studio-shell[data-ws3-drawer="closed"] > .sidebar-wrapper {
+  display: none !important;
+}
+
+body.ws3-enhanced .studio-shell[data-ws3-drawer="open"] {
+  display: grid !important;
+  grid-template-columns: minmax(250px, 290px) minmax(0, 1fr) !important;
+  gap: 24px !important;
+  align-items: start;
+}
+
+body.ws3-enhanced .canvas-layout,
+body.ws3-enhanced .workspace {
+  gap: clamp(20px, 2.4vw, 32px) !important;
+}
+
+body.ws3-enhanced .glass-panel,
+body.ws3-enhanced .workspace > .panel {
+  background: #ffffff !important;
+  border: 1.5px solid #cfdbe4 !important;
+  border-radius: 22px !important;
+  padding: clamp(20px, 2.4vw, 32px) !important;
+  box-shadow:
+    0 2px 4px rgba(23, 50, 77, 0.04),
+    0 14px 32px -12px rgba(23, 50, 77, 0.11),
+    0 3px 0 rgba(23, 50, 77, 0.05) !important;
+}
+
+body.ws3-enhanced .model-viewport {
+  background: linear-gradient(180deg, #fffdf9 0%, #f4f7f9 100%) !important;
+  border: 1.5px solid #cfdbe4 !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 2px 8px rgba(23, 50, 77, 0.04) !important;
+}
+
+/* Reading studio set-picker: sleek horizontal wrap with spacious cards */
+body.ws3-enhanced .set-picker {
+  gap: 12px !important;
+  margin-bottom: 1.35rem !important;
+}
+
+@media (max-width: 960px) {
+  body.ws3-enhanced .studio-shell[data-ws3-drawer="open"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body.ws3-enhanced .canvas-layout,
+  body.ws3-enhanced .workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ws3-command-bar {
+    padding: 0.65rem 0.75rem;
+  }
+  .ws3-cmd-left,
+  .ws3-cmd-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

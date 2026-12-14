@@ -1,0 +1,39 @@
+{
+  "id": "studio-reading",
+  "artboard": "StudioReading",
+  "stateMachine": "StudioReading",
+  "purpose": "2.5D isometric Reading Atelier & Evidence Prism for Reading studios, Reading Room, and Reading lab activities on thelanguagepage.com. Raises and illuminates three 3D evidence pillars under a golden keystone arch over an open folio codex as the learner reads, pins text evidence, and verifies comprehension.",
+  "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Reading') in access-practice-lab/src/domain-studios/studio-art.js alongside semantic passage/evidence controls.",
+  "usedBy": [
+    "access-practice-lab/src/domain-studios/studio-rive.js"
+  ],
+  "viewModel": {
+    "name": "StudioReading",
+    "properties": {
+      "progress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Computed by host reading model from passage completion, pinned evidence sentences, and verified questions (0..1)"
+      },
+      "stage": {
+        "type": "number",
+        "range": [
+          0,
+          3
+        ],
+        "source": "Host reading phase: 0 reading, 1 evidence pinned, 2 recheck text clue, 3 keystone idea verified"
+      },
+      "scanning": {
+        "type": "boolean",
+        "source": "true while evidence pin-mode, annotation tool, or Language X-Ray lens is active"
+      },
+      "unlock": {
+        "type": "trigger",
+        "source": "Fired by the host when an evidence slot or comprehension check is verified"
+      }
+    }
+  }
+}

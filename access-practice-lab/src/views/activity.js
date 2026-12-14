@@ -122,6 +122,12 @@ import {
   wellOnMiss,
 } from "../lesson-frame.js";
 import { fadeOffer } from "../practice-fade.js";
+import {
+  getWorkbenchInstance,
+  hydrateStudioWorkbenches,
+  studioWorkbenchString,
+  sweepStudioWorkbenches,
+} from "../domain-studios/stage-3d.js";
 
 const IGN = raw("data-nsr-ignore");
 // Transient per-visit check state: id → { ok, attempt, reveal }
@@ -811,12 +817,68 @@ function responseHeading(I, domain, type) {
 
 let I = makeI18n("en");
 
+function activityStudioState(a) {
+  if (!cur || !a) return {};
+  const c = checked.get(a.id);
+  const done = cur.record.complete.includes(a.id);
+  const ans = answerOf(cur.record, a.id);
+  const answered = done || Boolean(c) || (ans !== undefined && isAnswered(a, ans));
+  if (isListening(cur.domain, a)) {
+    const notes = loadListenNotes(storage, a.id) || {};
+    const noteCount = Object.values(notes).filter((v) => String(v || "").trim()).length;
+    const tagCount = listenTags.get(a.id)?.size || 0;
+    return {
+      plays: playCount(a.id),
+      clues: tagCount + noteCount,
+      answered,
+      checked: Boolean(c),
+      solved: done || Boolean(c?.ok),
+    };
+  }
+  if (cur.domain === "Reading") {
+    const nbCount = itemsFrom(loadNotebook(storage), a.id).length;
+    const markCount = marks.get(a.id)?.size || 0;
+    return {
+      read: answered || nbCount > 0 || markCount > 0 || done,
+      pins: nbCount + markCount,
+      answered,
+      checked: Boolean(c),
+      solved: done || Boolean(c?.ok),
+      scanning: Boolean(pinMode || markTool),
+    };
+  }
+  if (cur.domain === "Speaking") {
+    const reh = rehearsalText();
+    const takes = takesFor(a.id)?.length || 0;
+    const notesText = String(cur.record.notes?.[a.id] || "");
+    const checksDone = Object.values(cur.record.checks?.[a.id] || {}).filter(Boolean).length;
+    return {
+      planned: Boolean(reh.trim()) || Boolean(notesText.trim()),
+      rehearsed: Boolean(reh.trim()),
+      takes,
+      recorded: takes > 0 || done,
+      speaking: isRecording(a.id),
+      checks: checksDone,
+      solved: done || Boolean(c?.ok),
+    };
+  }
+  const text = String(cur.record.notes?.[a.id] || (typeof ans === "string" ? ans : "") || "");
+  return {
+    text,
+    planned: Boolean(rehearsalText().trim()) || text.trim().length >= 8,
+    checked: Boolean(c || writingChecks.get(a.id)),
+    solved: done || Boolean(c?.ok),
+  };
+}
+
+let studioFocusMode = false;
+
 export async function render(ctx) {
   closeGloss({ restoreFocus: false });
   // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
   // stylesheet loads alongside the content instead of ahead of it.
   const generation = ++renderGeneration;
-  const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css"), ensureStylesheet("speak-stage.css")]);
+  const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css"), ensureStylesheet("speak-stage.css"), ensureStylesheet("domain-studios-3d.css")]);
   I = i18nFor(ctx);
   intelCtx = ctx;
   setItemsI18n(I);
@@ -939,7 +1001,7 @@ export async function render(ctx) {
       ])}
       ${pathwayBannerHTML(ctx)}
       ${strip}
-      <article class="activity d-${cur.domain.toLowerCase()}">
+      <article class="activity d-${cur.domain.toLowerCase()}${studioFocusMode ? " ds3-focused-mode" : ""}">
         ${lf.printHead}
         <header class="act-head">
           <div class="act-bar">
@@ -953,6 +1015,7 @@ export async function render(ctx) {
           <h1 tabindex="-1">
             ${a.title}${done ? html` <span class="done-badge">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}
           </h1>
+          ${["Listening", "Reading", "Speaking", "Writing"].includes(cur.domain) && a.type !== "worksheet" ? raw(studioWorkbenchString(cur.domain, activityStudioState(a), { i18n: I, compact: true, id: `ds3-act-${a.id}` })) : ""}
           ${lf.goal}
           ${cur.domain === "Speaking" ? "" : taskCardHTML(I, a, cur.domain, cur.band, directionsBlocks(a, es))}
           ${
@@ -1624,6 +1687,8 @@ export function onInput(e) {
     for (const li of document.querySelectorAll(".wordbank li"))
       li.classList.toggle("is-used", usedWords.has(li.textContent.split("/")[0].trim().toLowerCase()));
   }
+  const wbEl = document.querySelector("[data-ds3-workbench]");
+  if (wbEl) getWorkbenchInstance(wbEl)?.update({ ...activityStudioState(a), drafting: cur.domain === "Writing" });
 }
 
 /** Sentences in read-aloud mode are role=button spans: Enter and Space must work like a click. */
@@ -1664,6 +1729,7 @@ function mountIdeaArchitect(root, ctx) {
 export function mount(root, ctx) {
   mountListenPad(root);
   if (earlyActive) return early.mount(root, ctx, i18nFor(ctx), cur);
+  hydrateStudioWorkbenches(root);
   const owner = cur;
   applyMarks(root);
   mountSpeakStage(root);
@@ -1689,4 +1755,5 @@ export function unmount() {
   coachFeedback = null;
   markTool = "";
   stopSpeech();
+  sweepStudioWorkbenches();
 }

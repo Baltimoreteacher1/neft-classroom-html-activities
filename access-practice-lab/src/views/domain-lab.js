@@ -35,6 +35,7 @@ import { speakAsCharacter, startPartnerRive } from "../future-language/partner-r
 import { i18nFor } from "../i18n.js";
 import { speak } from "../speech.js";
 import { dioramaHTML, glyphSVG, questArtSVG } from "../domain-lab/scenes.js";
+import { getWorkbenchInstance, hydrateStudioWorkbenches, studioEmblemString, studioWorkbenchString, sweepStudioWorkbenches } from "../domain-studios/stage-3d.js";
 import { BASE, announce, ensureStylesheet, html, icon, raw, toHtml } from "../util.js";
 
 const DOMAIN_ES = {
@@ -283,7 +284,7 @@ function hubHTML(ctx, I, band, only) {
       const list = tasks.filter((t) => t.domain === d);
       const done = list.filter((t) => statusOf(band, t) === "done").length;
       return html`<section class="dl-domain d-${d.toLowerCase()}" aria-labelledby="dl-h-${d}">
-        <div class="dl-domain-head">
+        <div class="dl-domain-head-row"><div class="dl-domain-head">
           <h2 id="dl-h-${d}">
             ${only ? I.T("Activities", "Actividades") : html`<a href="${dlHref(d)}">${icon(DOMAIN_ICON[d])} ${I.T(d, DOMAIN_ES[d])}</a>`}
             <span class="dl-count"
@@ -294,6 +295,7 @@ function hubHTML(ctx, I, band, only) {
             ><span style="inline-size:${Math.round((done / Math.max(1, list.length)) * 100)}%"></span
           ></span>
         </div>
+        ${raw(studioEmblemString(d, { progress: list.length ? done / list.length : 0, stage: done === list.length && list.length ? 3 : done > 0 ? 1 : 0 }))}</div>
         ${only ? "" : html`<p>${I.T(...DOMAIN_LEAD[d])}</p>`}
         <ul class="dl-cards">
           ${list.map((t) => cardHTML(I, band, t))}
@@ -316,6 +318,20 @@ function celebrateHTML(I, task) {
       <strong class="dl-klu">${I.T(en, es)}</strong> — ${I.T(whatEn, whatEs)}.
     </p>
   </section>`;
+}
+
+function dlStudioState(task, state) {
+  if (task.domain === "Listening") return { plays: state.played || 0, clues: state.hints || 0, answered: Boolean(state.pick || state.order?.length), checked: Boolean(state.checked), solved: Boolean(state.solved || state.done) };
+  if (task.domain === "Reading") {
+    const pins = Object.values(state.picks || {}).filter(Boolean).length;
+    return { read: Boolean(state.read), pins, answered: pins > 0 || Boolean(state.order?.length), checked: Boolean(state.checked), solved: Boolean(state.solved || state.done) };
+  }
+  if (task.domain === "Speaking") {
+    const turns = Object.values(state.turns || {});
+    const checks = turns.reduce((n, t) => n + Object.values(t?.checks || {}).filter(Boolean).length, 0);
+    return { planned: (state.turn || 0) > 0 || turns.length > 0, rehearsed: turns.some((t) => t?.aloud), turns: turns.filter((t) => t?.recorded || t?.aloud).length, checks, solved: Boolean(state.done) };
+  }
+  return { text: writingText(task, state), planned: Object.values(state.text || {}).some((v) => String(v || "").trim()), checked: Boolean(state.checked), solved: Boolean(state.solved || state.done) };
 }
 
 function taskHTML(ctx, I, band, task) {
@@ -360,6 +376,7 @@ function taskHTML(ctx, I, band, task) {
         </div>
         ${raw(dioramaHTML(task.domain))}
       </header>
+      ${raw(studioWorkbenchString(task.domain, dlStudioState(task, state), { i18n: I, compact: true, id: `ds3-dl-${task.id}` }))}
       <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try — check the feedback and revise your answer.", "Buen intento: revisa los comentarios y ajusta tu respuesta.") : I.S("Read the directions, listen or explore, and try your best.", "Lee las instrucciones, escucha o explora e inténtalo con calma.")}"></div>
       ${directionsCardHTML(I, { learning: I.S(task.goal, task.goalEs), doThis: I.S(task.goal, task.goalEs), how: KIND_HOW[howKey(task)], id: `dl-dir-${task.id}` })}
       ${body}
@@ -375,7 +392,7 @@ function taskHTML(ctx, I, band, task) {
 }
 
 export async function render(ctx) {
-  await ensureStylesheet("domain-lab.css");
+  await Promise.all([ensureStylesheet("domain-lab.css"), ensureStylesheet("domain-studios-3d.css")]);
   const I = i18nFor(ctx);
   const band = labBand(ctx.band);
   const domain = domainOf(ctx.route);
@@ -630,6 +647,7 @@ export async function onChange(e, ctx) {
 let dlCoach = null;
 export function mount(root, ctx) {
   lastCtx = ctx;
+  hydrateStudioWorkbenches(root);
   wireHintLadders(root, i18nFor(ctx));
   wireDepth(root);
   if (!root.dataset.dlHintWatch) {
@@ -666,5 +684,6 @@ export function unmount() {
   playerWatch = null;
   dlCoach?.dispose();
   dlCoach = null;
+  sweepStudioWorkbenches();
 }
 

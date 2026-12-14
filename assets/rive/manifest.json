@@ -2563,6 +2563,174 @@
         "access-practice-lab/src/sor/sor-rive.js",
         "access-practice-lab/src/views/science-of-reading.js"
       ]
+    },
+    "studio-listening": {
+      "file": "studio-listening.riv",
+      "bytes": 9575,
+      "sha256": "65240350f8dc81127a04eab504bb4322f0d472c00a1c96656b40693c4fa65b64",
+      "sourceHash": "fa2e53c6658cddc0cf139d53a36166528649a4862593666501b9d956407e729a",
+      "watermarked": false,
+      "artboard": "StudioListening",
+      "stateMachine": "StudioListening",
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Computed by host listening studio/activity model from audio plays, clue tags, and verified items (0..1)"
+        },
+        "stage": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "Host listening phase: 0 ready, 1 listening/clues active, 2 hint/recheck, 3 outcome unlocked"
+        },
+        "playing": {
+          "type": "boolean",
+          "source": "true only while speech/audio playback is actively running on the page"
+        },
+        "pulse": {
+          "type": "trigger",
+          "source": "Fired by the host when a signal clue is tagged or a listening check succeeds"
+        }
+      },
+      "purpose": "2.5D isometric Acoustic Resonance & Signal Stage for Listening studios and lab activities on thelanguagepage.com. Lights four isometric 3D signal beacons (Context, Signal Clue, Key Detail, Outcome) as the student plays audio, notes clues, and checks comprehension; ripples acoustic floor rings only while audio is playing.",
+      "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Listening') in access-practice-lab/src/domain-studios/studio-art.js alongside visible HTML stage status pills and keyboard controls.",
+      "usedBy": [
+        "access-practice-lab/src/domain-studios/studio-rive.js"
+      ]
+    },
+    "studio-reading": {
+      "file": "studio-reading.riv",
+      "bytes": 12903,
+      "sha256": "f43f6ae9db843c9d3c6378429fd4a2fedde9ade4fcfe17b45b9c33e6f2a5ead2",
+      "sourceHash": "d326d5c9b8ea3757e8b7df8af6b146bd94c1fda3bd5774237f87f167a1d5923c",
+      "watermarked": false,
+      "artboard": "StudioReading",
+      "stateMachine": "StudioReading",
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Computed by host reading model from passage completion, pinned evidence sentences, and verified questions (0..1)"
+        },
+        "stage": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "Host reading phase: 0 reading, 1 evidence pinned, 2 recheck text clue, 3 keystone idea verified"
+        },
+        "scanning": {
+          "type": "boolean",
+          "source": "true while evidence pin-mode, annotation tool, or Language X-Ray lens is active"
+        },
+        "unlock": {
+          "type": "trigger",
+          "source": "Fired by the host when an evidence slot or comprehension check is verified"
+        }
+      },
+      "purpose": "2.5D isometric Reading Atelier & Evidence Prism for Reading studios, Reading Room, and Reading lab activities on thelanguagepage.com. Raises and illuminates three 3D evidence pillars under a golden keystone arch over an open folio codex as the learner reads, pins text evidence, and verifies comprehension.",
+      "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Reading') in access-practice-lab/src/domain-studios/studio-art.js alongside semantic passage/evidence controls.",
+      "usedBy": [
+        "access-practice-lab/src/domain-studios/studio-rive.js"
+      ]
+    },
+    "studio-speaking": {
+      "file": "studio-speaking.riv",
+      "bytes": 9961,
+      "sha256": "f77509268cc96029068c81902961ade2437982749bdd006f5d75d750fef4df46",
+      "sourceHash": "e67086afd2ab5d3a4a2c599df994c210a444c0b677638a43f0bfa9e7ccab5342",
+      "watermarked": false,
+      "artboard": "StudioSpeaking",
+      "stateMachine": "StudioSpeaking",
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Computed by host speaking model from plan slots, word pins, takes/turns, and self-check items (0..1)"
+        },
+        "stage": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "Host speaking phase: 0 plan, 1 rehearse/words, 2 record/converse, 3 self-checked/complete"
+        },
+        "speaking": {
+          "type": "boolean",
+          "source": "true while recording microphone is open or model/partner speech is playing"
+        },
+        "energy": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Smoothed microphone loudness envelope (0..1) or active rehearsal level computed on device"
+        },
+        "celebrate": {
+          "type": "trigger",
+          "source": "Fired by the host when a speaking take, turn, or self-check completes"
+        }
+      },
+      "purpose": "2.5D isometric Expression Amphitheater for Speaking Studio, Context Lab Speaking, and Speaking lab activities on thelanguagepage.com. Lights four 3D speech beacons (Plan Idea, Key Words, Speak & Record, Self-Check) and animates harmonic vocal aura rings while the learner speaks, records, or listens to a partner.",
+      "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Speaking') in access-practice-lab/src/domain-studios/studio-art.js paired with keyboard/typed and non-microphone speaking options.",
+      "usedBy": [
+        "access-practice-lab/src/domain-studios/studio-rive.js"
+      ]
+    },
+    "studio-writing": {
+      "file": "studio-writing.riv",
+      "bytes": 12942,
+      "sha256": "7bd62ed66d6d188d12ea0fe10681825d2682a430b17ce55668a34ffad4e3eefe",
+      "sourceHash": "a0d2f7d9f107016d5afc0052d1dcfb1ca07f86ecf17ffdbad932faa837fd2239",
+      "watermarked": false,
+      "artboard": "StudioWriting",
+      "stateMachine": "StudioWriting",
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Computed by host writing model from plan notes, word/sentence development, linking connectors, and checks (0..1)"
+        },
+        "stage": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "Host writing phase: 0 plan, 1 draft, 2 connect/revise, 3 completed/saved"
+        },
+        "drafting": {
+          "type": "boolean",
+          "source": "true while the learner is actively typing or editing in the writing workspace"
+        },
+        "build": {
+          "type": "trigger",
+          "source": "Fired by the host when a writing check, evidence insertion, or draft revision is recorded"
+        }
+      },
+      "purpose": "2.5D isometric Composition Architect for Writing Studio, Context Lab Writing, and Writing lab activities on thelanguagepage.com. Stacks and illuminates four interlocking 3D architectural blocks (Claim Foundation, Evidence Columns, Cohesion Connector Bridge, Polished Revision Spire) as the student plans, writes, connects ideas, and revises.",
+      "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Writing') in access-practice-lab/src/domain-studios/studio-art.js paired with live HTML word/connector/revision indicators.",
+      "usedBy": [
+        "access-practice-lab/src/domain-studios/studio-rive.js"
+      ]
     }
   }
 }

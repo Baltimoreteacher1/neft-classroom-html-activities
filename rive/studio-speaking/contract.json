@@ -1,0 +1,47 @@
+{
+  "id": "studio-speaking",
+  "artboard": "StudioSpeaking",
+  "stateMachine": "StudioSpeaking",
+  "purpose": "2.5D isometric Expression Amphitheater for Speaking Studio, Context Lab Speaking, and Speaking lab activities on thelanguagepage.com. Lights four 3D speech beacons (Plan Idea, Key Words, Speak & Record, Self-Check) and animates harmonic vocal aura rings while the learner speaks, records, or listens to a partner.",
+  "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Speaking') in access-practice-lab/src/domain-studios/studio-art.js paired with keyboard/typed and non-microphone speaking options.",
+  "usedBy": [
+    "access-practice-lab/src/domain-studios/studio-rive.js"
+  ],
+  "viewModel": {
+    "name": "StudioSpeaking",
+    "properties": {
+      "progress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Computed by host speaking model from plan slots, word pins, takes/turns, and self-check items (0..1)"
+      },
+      "stage": {
+        "type": "number",
+        "range": [
+          0,
+          3
+        ],
+        "source": "Host speaking phase: 0 plan, 1 rehearse/words, 2 record/converse, 3 self-checked/complete"
+      },
+      "speaking": {
+        "type": "boolean",
+        "source": "true while recording microphone is open or model/partner speech is playing"
+      },
+      "energy": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Smoothed microphone loudness envelope (0..1) or active rehearsal level computed on device"
+      },
+      "celebrate": {
+        "type": "trigger",
+        "source": "Fired by the host when a speaking take, turn, or self-check completes"
+      }
+    }
+  }
+}

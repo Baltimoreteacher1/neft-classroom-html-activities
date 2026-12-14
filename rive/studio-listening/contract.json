@@ -1,0 +1,39 @@
+{
+  "id": "studio-listening",
+  "artboard": "StudioListening",
+  "stateMachine": "StudioListening",
+  "purpose": "2.5D isometric Acoustic Resonance & Signal Stage for Listening studios and lab activities on thelanguagepage.com. Lights four isometric 3D signal beacons (Context, Signal Clue, Key Detail, Outcome) as the student plays audio, notes clues, and checks comprehension; ripples acoustic floor rings only while audio is playing.",
+  "fallback": "Deterministic 2.5D isometric SVG drawn by studioFallbackSVG('Listening') in access-practice-lab/src/domain-studios/studio-art.js alongside visible HTML stage status pills and keyboard controls.",
+  "usedBy": [
+    "access-practice-lab/src/domain-studios/studio-rive.js"
+  ],
+  "viewModel": {
+    "name": "StudioListening",
+    "properties": {
+      "progress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Computed by host listening studio/activity model from audio plays, clue tags, and verified items (0..1)"
+      },
+      "stage": {
+        "type": "number",
+        "range": [
+          0,
+          3
+        ],
+        "source": "Host listening phase: 0 ready, 1 listening/clues active, 2 hint/recheck, 3 outcome unlocked"
+      },
+      "playing": {
+        "type": "boolean",
+        "source": "true only while speech/audio playback is actively running on the page"
+      },
+      "pulse": {
+        "type": "trigger",
+        "source": "Fired by the host when a signal clue is tagged or a listening check succeeds"
+      }
+    }
+  }
+}

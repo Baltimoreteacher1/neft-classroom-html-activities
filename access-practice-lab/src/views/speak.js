@@ -54,8 +54,14 @@ import {
   taskCardHTML,
   trackDisclosures,
 } from "../studio-ui.js";
-import { ART, BASE, announce, html, icon, raw, storage, wordCount } from "../util.js";
+import { ART, BASE, announce, ensureStylesheet, html, icon, raw, storage, wordCount } from "../util.js";
 import { voiceMicHTML } from "../voice-mic-stage.js";
+import {
+  getWorkbenchInstance,
+  hydrateStudioWorkbenches,
+  studioWorkbenchString,
+  sweepStudioWorkbenches,
+} from "../domain-studios/stage-3d.js";
 
 // Present only after a learner joins a class (class/link.js); the class code is never loaded for anyone else.
 const CLASS_LINK_KEY = "accessPracticeLabClass:v1:link";
@@ -144,6 +150,7 @@ async function chooserHTML(ctx, index, entries) {
           >`
         : "",
     })}
+    ${raw(studioWorkbenchString("Speaking", { progress: tasks.length ? Math.min(1, entries.filter((e) => e.domain === "Speaking").length / Math.max(1, tasks.length)) : 0, stage: entries.some((e) => e.domain === "Speaking") ? 1 : 0 }, { i18n: I, compact: true, id: "ds3-speak-hub" }))}
     ${
       tasks.length
         ? html`${jumpNavHTML(
@@ -643,6 +650,7 @@ function stepsFor(state) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("domain-studios-3d.css");
   I = i18nFor(ctx);
   speechRate = ctx.prefs?.rate || 0.9;
   setComponentsI18n(I);
@@ -712,6 +720,7 @@ export async function render(ctx) {
           <h1 tabindex="-1">${task.title}</h1>
           ${downloadMenuHTML(ctx, "speaking-task", task)}
           ${purposeBadgeHTML(S.stage, I)}
+          ${raw(studioWorkbenchString("Speaking", { planCount: Object.values(S.state.plan || {}).filter((v) => String(v || "").trim()).length, rehearsed: Boolean(S.state.rehearsed), takes: S.state.takes.length, speaking: isRecording(`studio:${task.id}`), checks: take?.analyzedAt ? 1 : 0, solved: Boolean(take?.finished) }, { i18n: I, compact: true, id: `ds3-speak-${task.id}` }))}
           <div class="task-brief">
             <div>
               <span class="brief-label">${icon("info")} ${I.T("Situation", "Situación")}</span>
@@ -1191,6 +1200,22 @@ function wireScope(root) {
   const obs = new MutationObserver(() => {
     const now = performance.now();
     const lvl = Number.parseFloat(meter.style.getPropertyValue("--lvl")) || 0;
+    const wbEl = root.querySelector("[data-ds3-workbench]");
+    if (wbEl && S?.state) {
+      const latestTake = S.state.takes.at(-1);
+      const planCount = Object.values(S.state.plan || {}).filter((v) => String(v || "").trim()).length;
+      getWorkbenchInstance(wbEl)?.update({
+        planCount,
+        planned: planCount > 0,
+        rehearsed: Boolean(S.state.rehearsed),
+        takes: S.state.takes.length,
+        recorded: S.state.takes.length > 0,
+        speaking: true,
+        checks: latestTake?.analyzedAt ? 1 : 0,
+        solved: Boolean(latestTake?.finished),
+        energy: Math.min(1, 0.25 + lvl * 1.4),
+      });
+    }
     peak = Math.max(peak, lvl);
     if (now - last >= 50) {
       last = now;
@@ -1214,6 +1239,7 @@ function wireScope(root) {
 }
 
 export function mount(root) {
+  hydrateStudioWorkbenches(root);
   trackDisclosures(root);
   for (const d of root.querySelectorAll("details[data-model]"))
     d.addEventListener("toggle", () => {
@@ -1230,4 +1256,5 @@ export function unmount() {
   stopScope?.();
   stopScope = null;
   stopSpeech();
+  sweepStudioWorkbenches();
 }

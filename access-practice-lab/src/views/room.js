@@ -16,6 +16,7 @@ import { readAudience } from "../audience.js";
 import { CONTEXT_BANDS, compassTiles, constellation, pathToday } from "../room/studio.js";
 import { dioramaMarkup } from "../room/diorama.js";
 import { mountStudio, unmountStudio } from "../room/motion.js";
+import { hydrateStudioWorkbenches, studioEmblemString, studioWorkbenchString, sweepStudioWorkbenches } from "../domain-studios/stage-3d.js";
 
 // Context Lab entry per room (src/views/domain-lab.js).
 const CONTEXT_LAB_DOMAINS = ["Listening", "Speaking", "Reading", "Writing"];
@@ -193,6 +194,7 @@ export async function render(ctx) {
   // The studio layer (diorama, path today, skill map, compass) is used only in a skill room, so it
   // is a route stylesheet: the shell stays under its weight budget and other pages never fetch it.
   void ensureStylesheet("room-studio.css");
+  void ensureStylesheet("domain-studios-3d.css");
   const { domain } = ctx.route;
   const band = ctx.band;
   const I = i18nFor(ctx);
@@ -286,7 +288,7 @@ export async function render(ctx) {
           </a>
         </div>
         <div class="room-hero-art">
-          ${isStudio ? raw(dioramaMarkup(domain)) : html`<img src="${BASE}/pictures/atlas/scene-${domain === "Model-Test" ? "reading" : domain.toLowerCase()}.svg" width="1200" height="520" alt="" decoding="async" />`}
+          ${isStudio ? raw(studioEmblemString(domain, { progress: list.length ? doneCount / list.length : 0, stage: doneCount === list.length && list.length ? 3 : doneCount > 0 ? 1 : 0 })) : raw(dioramaMarkup(domain))}
           <div class="room-hero-progress" data-ring-key="${band}|${domain}|${level}|${focus || ""}" data-ring-done="${doneCount}">
             ${ringHTML(doneCount, list.length, { size: 64, label: S(`${doneCount} of ${list.length} done`, `${doneCount} de ${list.length} hechas`) })}
             <p><strong>${T(`${doneCount} of ${list.length}`, `${doneCount} de ${list.length}`)}</strong><span>${T("activities done at this level", "actividades hechas en este nivel")}</span></p>
@@ -294,6 +296,7 @@ export async function render(ctx) {
           </div>
         </div>
       </section>
+      ${STUDIO_NAME[domain] ? raw(studioWorkbenchString(domain, { progress: list.length ? doneCount / list.length : 0, stage: doneCount === list.length && list.length ? 3 : doneCount > 0 ? 1 : 0 }, { i18n: I, compact: true, id: `ds3-room-${domain.toLowerCase()}` })) : ""}
       ${isStudio && steps.length ? pathHTML({ T, steps, domain, level, meta }) : ""}
       ${domain !== "Model-Test" ? html`<div class="room-options d-${domain.toLowerCase()}">
         <div>${tierPickerHTML(domain, level, (k) => roomHref(domain, k))}</div>
@@ -357,12 +360,13 @@ export async function render(ctx) {
 
 /** The studio's live layer (src/room/motion.js): pointer depth on the diorama and the ring celebration. */
 export function mount(root, ctx) {
+  hydrateStudioWorkbenches(root);
   const { S } = i18nFor(ctx);
   mountStudio(root, {
     cheerText: (n) => S(`+${n} done! Nice work.`, `¡+${n} ${n === 1 ? "hecha" : "hechas"}! Buen trabajo.`),
   });
 }
-export const unmount = () => unmountStudio();
+export const unmount = () => { unmountStudio(); sweepStudioWorkbenches(); };
 
 /** Room downloads (src/download/menu.js): the zip button, its progress line and Cancel. */
 export const onClick = (e, ctx) => onDownloadClick(e, ctx);
