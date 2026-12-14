@@ -456,12 +456,27 @@ say "✓ Pushed. Cloudflare Pages is building..."
 # The smoke script is extracted from the shipped commit's object (not a worktree), so a later
 # ship sweeping orphan worktrees cannot pull it out from under this one.
 SMOKE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ship-smoke-XXXXXX")" || fail "mktemp failed"
-mkdir "$SMOKE_DIR/lib"
-# Every local helper smoke-live.mjs imports must be copied too. page-templates.mjs was
-# missing here, so every ship since it was added ended in "production is DEGRADED" with
-# ERR_MODULE_NOT_FOUND before a single page was checked.
-for f in scripts/smoke-live.mjs scripts/lib/cloudflare-access.mjs scripts/lib/page-templates.mjs; do
-  git show "${NEW_SHA}:$f" >"$SMOKE_DIR/${f#scripts/}" || fail "cannot read $f from ${NEW_SHA:0:9}"
+# Copy the smoke script AND every module it imports, followed through the whole graph. The
+# hand-kept list that used to live here went stale: smoke-live.mjs pulls lib/page-templates.mjs
+# with a lazy `await import()` inside a function, not a top-level import, so the list missed it
+# and the smoke died with ERR_MODULE_NOT_FOUND before it checked a single page — a healthy
+# deploy reported as "production is DEGRADED". Reading the imports cannot go stale.
+SMOKE_SEEN=" "
+SMOKE_TODO="smoke-live.mjs"
+while [ -n "$SMOKE_TODO" ]; do
+  SMOKE_FILE="${SMOKE_TODO%% *}"
+  SMOKE_TODO="${SMOKE_TODO#"$SMOKE_FILE"}"
+  SMOKE_TODO="${SMOKE_TODO# }"
+  mkdir -p "$SMOKE_DIR/$(dirname "$SMOKE_FILE")"
+  git show "${NEW_SHA}:scripts/$SMOKE_FILE" >"$SMOKE_DIR/$SMOKE_FILE" || fail "cannot read scripts/$SMOKE_FILE from ${NEW_SHA:0:9}"
+  SMOKE_DIR_OF_FILE="$(dirname "$SMOKE_FILE")"
+  # Static `import … from "./x.mjs"` and lazy `await import("./x.mjs")` both need their file.
+  for SMOKE_IMPORT in $(sed -n 's/.*import[^"]*"\.\/\([^"]*\.mjs\)".*/\1/p' "$SMOKE_DIR/$SMOKE_FILE"); do
+    if [ "$SMOKE_DIR_OF_FILE" = "." ]; then SMOKE_NEXT="$SMOKE_IMPORT"; else SMOKE_NEXT="$SMOKE_DIR_OF_FILE/$SMOKE_IMPORT"; fi
+    case "$SMOKE_SEEN" in *" $SMOKE_NEXT "*) continue ;; esac
+    SMOKE_SEEN="$SMOKE_SEEN$SMOKE_NEXT "
+    SMOKE_TODO="${SMOKE_TODO:+$SMOKE_TODO }$SMOKE_NEXT"
+  done
 done
 release_lock
 
