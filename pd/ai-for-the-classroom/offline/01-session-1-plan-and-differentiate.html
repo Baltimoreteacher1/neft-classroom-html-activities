@@ -1340,6 +1340,18 @@ body,
 .tsk-ring .cd-h { display: none; }
 .tsk-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
 .tsk.solo .tsk-main { grid-template-columns: 1fr; }
+.tsk-main-guided { display: flex; flex-direction: column; gap: 12px; }
+.tsk-guided-banner { flex: none; margin: 0; color: var(--dc-slate); }
+.tsk-guide { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tsk-guide-card { min-width: 0; display: flex; flex-direction: column; padding: 18px 20px; border: 2px solid var(--dc-line); border-radius: 0 28px; background: #fff; }
+.tsk-guide-head { display: flex; flex: none; align-items: center; gap: 14px; margin-bottom: 12px; }
+.tsk-guide-head .dc-num { flex: none; width: 54px; height: 54px; font-size: 40px; }
+.tsk-guide-icon { display: grid; place-items: center; width: 70px; height: 62px; color: var(--dc-blue); }
+.tsk-guide-icon svg { display: block; width: 70px; height: 60px; }
+.tsk-guide-card .dc-label { color: var(--dc-blue); font-weight: 700; }
+.tsk-guide-do { margin: 0; padding-bottom: 12px; font-size: 40px; line-height: 1.2; }
+.tsk-guide-expect { display: flex; flex-direction: column; gap: 4px; margin-top: auto; padding-top: 12px; border-top: 2px solid var(--dc-sky); }
+.tsk-guide-copy { font-size: 32px; line-height: 1.13; }
 .tsk-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 26px; }
 .tsk-steps li { display: flex; gap: 22px; align-items: flex-start; font-size: 40px; line-height: 1.25; }
 .tsk-steps .dc-num { flex: none; width: 60px; height: 60px; font-size: 40px; }
@@ -5137,6 +5149,7 @@ window.BRAND={dots:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAACQCAYAAA
    (_tools/build-handouts.mjs) both read it, so edit wording here only, then rebuild both.
    Keep it simple: 3 steps, at most one box to paste, one "done" line, one "stuck" line.
    Fields: id, session, title, blue (end of the title), minutes, steps ("quoted words" show as buttons),
+   see (optional visual cue for the expected result after each step),
    path (optional: the clicks, drawn as a strip), paste ([BLANKS] become fill-ins) or table: true, done, stuck,
    teach (optional: the TEACH clause inside paste; the participant page swaps it for the moves a teacher picks),
    check (optional: the follow-up the participant page offers after the paste),
@@ -5149,8 +5162,13 @@ window.ACTIVITIES = [
     title: "Open Gemini",
     blue: "Gemini",
     minutes: 7,
-    steps: ["Go to \"gemini.google.com\".", "Sign in with your school account.", "Type \"Hello\" and press \"Enter\"."],
+    steps: ["Open gemini.google.com in a browser.", "Sign in with your school account.", "Type \"Hello\" and press \"Enter\"."],
     path: ["gemini.google.com", "Sign in", "Hello", "Enter"],
+    see: [
+      { kind: "browser", text: "Gemini opens in a browser tab." },
+      { kind: "account", text: "Your school account is signed in." },
+      { kind: "chat", text: "Gemini replies to your message." },
+    ],
     done: "Gemini wrote back to you.",
     stuck: "Can't sign in? Share a partner's screen today.",
   },
@@ -5160,7 +5178,12 @@ window.ACTIVITIES = [
     title: "Make a lesson",
     blue: "lesson",
     minutes: 15,
-    steps: ["Fill in the blanks. Paste the box into Gemini.", "Find each TEACH label. Do students do that step?", "Save it to Google Docs."],
+    steps: ["Fill in grade, subject, and topic. Click Copy; paste in Gemini and press Enter.", "Find each TEACH label. Do students do that step?", "Save it to Google Docs."],
+    see: [
+      { kind: "chat", text: "Your class details are in the prompt." },
+      { kind: "lesson", text: "T2, T3, T4 label student actions." },
+      { kind: "document", text: "Your lesson is saved in Google Docs." },
+    ],
     paste: "I teach [GRADE] [SUBJECT]. Write a 15-minute lesson on [TOPIC]. Some students are learning English. Use short numbered steps. Plan with TEACH: students choose a strategy (T2), explain how they know (T3), and fix their work (T4). Label each.",
     teach: "students choose a strategy (T2), explain how they know (T3), and fix their work (T4)",
     check: "Check this lesson against the TEACH steps. For each one, quote the step where students do it. If the teacher does it instead, rewrite that step so students do it.",
@@ -5173,8 +5196,13 @@ window.ACTIVITIES = [
     title: "Make an exit ticket",
     blue: "exit ticket",
     minutes: 12,
-    steps: ["Stay in the same chat. Paste the box.", "Answer question 1 yourself. Check the key.", "Save it to Google Docs."],
+    steps: ["Stay in the same chat. Paste the prompt and press Enter.", "Answer question 1 yourself. Compare with the key.", "Save it to Google Docs."],
     path: ["Same chat", "Paste", "Enter", "Export to Docs"],
+    see: [
+      { kind: "chat", text: "Three questions appear below your lesson." },
+      { kind: "compare", text: "Compare your answer with the answer key." },
+      { kind: "document", text: "The ticket and key are in Google Docs." },
+    ],
     paste: "Write a 3-question exit ticket for this lesson. Put the answer key at the bottom. Explain each answer.",
     done: "You checked one answer, and the ticket is saved.",
     stuck: "Wrong answer in the key? Type: \"Check question 1 again.\"",
@@ -5185,8 +5213,13 @@ window.ACTIVITIES = [
     title: "Make an easier version",
     blue: "easier version",
     minutes: 10,
-    steps: ["Stay in the same chat. Paste the box.", "Read it. Is the goal still the same?", "Save it to Google Docs."],
+    steps: ["Stay in the same chat. Paste the prompt and press Enter.", "Read it. Is the goal still the same?", "Save it to Google Docs."],
     path: ["Same chat", "Paste", "Enter", "Export to Docs"],
+    see: [
+      { kind: "chat", text: "The new version follows the same lesson." },
+      { kind: "text", text: "Short sentences, key words, sentence frame." },
+      { kind: "document", text: "Your student page is in Google Docs." },
+    ],
     paste: "Make a one-page student version of this lesson. Use short sentences, 5 key words with meanings, and a sentence starter. Keep the same goal and TEACH steps.",
     done: "You have a page a student could read today.",
     stuck: "Still too hard? Type: \"Make the sentences shorter.\"",
@@ -5209,8 +5242,13 @@ window.ACTIVITIES = [
     title: "Build your helper",
     blue: "helper",
     minutes: 14,
-    steps: ["Click \"Settings\", then \"Gems\", then \"New Gem\".", "Name it Class Helper. Paste the box in \"Instructions\".", "Test it: type \"What do you do?\" Then click \"Save\"."],
+    steps: ["Click \"Settings\" → \"Gems\" → \"New Gem\".", "Name it Class Helper. Paste the prompt in \"Instructions\".", "In Preview, type \"What do you do?\" Then click \"Save\"."],
     path: ["Settings", "Gems", "New Gem", "Save"],
+    see: [
+      { kind: "browser", text: "A blank New Gem form opens." },
+      { kind: "gem", text: "Class Helper name and rules appear in the form." },
+      { kind: "preview", text: "It describes the 10-minute reteach it can make." },
+    ],
     paste: "You are Class Helper. I will paste exit ticket results with no student names. 1. Count each kind of mistake. Show the counts in a table. 2. Name the most common mistake. 3. Write one 10-minute reteach lesson for it in plain words. 4. Label where students choose a strategy (T2), explain how they know (T3), and fix their work (T4). Never ask for student names.",
     name: "Class Helper",
     test: "What do you do?",
@@ -5224,8 +5262,13 @@ window.ACTIVITIES = [
     title: "Test your helper",
     blue: "helper",
     minutes: 18,
-    steps: ["Open \"Class Helper\". Paste the box.", "Check its counts against yours.", "Read the lesson. Save it to Google Docs."],
+    steps: ["Open \"Class Helper\". Paste the test prompt and press Enter.", "Check its counts against yours.", "Read the lesson. Save it to Google Docs."],
     path: ["Class Helper", "Paste", "Enter", "Export to Docs"],
+    see: [
+      { kind: "chat", text: "The Class Helper chat is open." },
+      { kind: "compare", text: "3 None · 2 Added · 2 Flipped · 1 Skipped Q2." },
+      { kind: "document", text: "A 10-minute lesson is saved in Docs." },
+    ],
     paste: "Right answers: Q1 = 9, Q2 = $5. Mistakes for 8 students: none, added, none, flipped, skipped Q2, added, flipped, none.",
     done: "You checked the counts and saved a reteach lesson.",
     stuck: "Counts are off? Type: \"Count again, one student at a time.\"",
@@ -5269,6 +5312,23 @@ window.TEACH_MOVES = [
   /* "quoted words" are buttons or things to type */
   const rich = (s) => h(s).replace(/"([^"]+)"/g, '<b class="key">$1</b>');
   const blanks = (s) => h(s).replace(/\[([A-Z ]+)\]/g, '<span class="blank">[$1]</span>');
+  const previewIcon = (kind) => {
+    const icons = {
+      browser: '<rect x="5" y="9" width="78" height="54" rx="7"/><path d="M5 23h78M15 16h1m8 0h1m8 0h1M18 34h52M18 44h34"/>',
+      account: '<rect x="5" y="9" width="78" height="54" rx="7"/><path d="M5 23h78"/><circle cx="30" cy="42" r="9"/><path d="M14 59c2-8 30-8 32 0m8-16h17m-17 8h12"/>',
+      chat: '<path d="M12 11h58a9 9 0 0 1 9 9v27a9 9 0 0 1-9 9H40L23 68v-12h-2a9 9 0 0 1-9-9V20a9 9 0 0 1 9-9Z"/><path d="M24 29h34M24 39h42M24 49h24"/>',
+      lesson: '<path d="M20 7h38l12 12v45H20zM58 7v13h12"/><path d="M28 31h30M28 41h24M28 51h16"/><rect x="54" y="36" width="12" height="7" rx="2"/><rect x="54" y="47" width="12" height="7" rx="2"/>',
+      answer: '<path d="M20 7h38l12 12v45H20zM58 7v13h12"/><path d="M28 31h29M28 42h13m5 0h14"/><circle cx="33" cy="54" r="5"/><path d="m31 54 2 2 4-5"/>',
+      document: '<path d="M20 7h38l12 12v45H20zM58 7v13h12"/><path d="M29 31h30M29 41h30M29 51h23"/><path d="m51 59 5 5 10-12"/>',
+      text: '<path d="M13 12h28v49H13zM55 12h18v49H55z"/><path d="M19 23h16M19 32h16M19 41h12M59 23h9M59 32h9M59 41h9"/>',
+      table: '<rect x="8" y="12" width="72" height="48" rx="3"/><path d="M8 27h72M8 43h72M32 12v48M56 12v48"/>',
+      handout: '<path d="M26 11h42v54H18V17h8"/><path d="M31 7h23v12H31zM29 31h26M29 41h26M29 51h20"/><circle cx="22" cy="31" r="2"/><circle cx="22" cy="41" r="2"/><circle cx="22" cy="51" r="2"/>',
+      gem: '<path d="M44 8 52 29l22-8-12 20 18 14-23 1-7 22-9-21-22 8 13-19-18-15 23 1z"/><circle cx="44" cy="43" r="10"/>',
+      preview: '<rect x="8" y="9" width="72" height="54" rx="7"/><path d="M8 23h72M20 34h42M20 44h31"/><circle cx="65" cy="52" r="12"/><path d="m59 52 4 4 8-9"/>',
+      compare: '<rect x="6" y="13" width="32" height="45" rx="4"/><rect x="51" y="13" width="32" height="45" rx="4"/><path d="M13 25h18M13 34h15M58 25h18M58 34h15"/><path d="m57 48 5 5 12-13"/>',
+    };
+    return `<svg viewBox="0 0 88 76" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${icons[kind] || icons.browser}</g></svg>`;
+  };
 
   /* convenience: build a beat. o: id,title,steps,notes,html,dur,dc,pages */
   PD.beat = (o) => Object.assign({ dur: 8000, steps: 0 }, o);
@@ -5306,16 +5366,20 @@ window.TEACH_MOVES = [
     if (!a) throw new Error("PD.task: no activity " + id);
     if (a.steps.length > 3) throw new Error("PD.task: " + id + " has more than 3 steps");
     if (!a.title.endsWith(a.blue)) throw new Error("PD.task: " + id + " `blue` must end its title");
+    if (a.see && a.see.length !== a.steps.length) throw new Error("PD.task: " + id + " needs one `see` cue per step");
     return a;
   };
 
-  /* The one task layout: steps on the left, the words to paste on the right, then done and stuck.
+  /* The one task layout: three illustrated action cards with an expected-result cue for each step.
      o: { n: "Task 1 of 3", right: html used instead of the paste box, say: facilitator line } */
   PD.task = (id, o) => {
     const a = find(id);
     const right =
       o.right ||
       (a.paste ? `<div class="tsk-paste"><b class="dc-pill navy">Paste this</b><p>${blanks(a.paste)}</p></div>` : "");
+    const guidedNote = a.paste
+      ? "Use the prompt on your participant page or handout. Follow each card; type the printed prompt if using paper."
+      : "Follow each card. Pause after each step and check what appears.";
     return PD.beat({
       id: a.id,
       title: a.title,
@@ -5325,16 +5389,19 @@ window.TEACH_MOVES = [
       notes:
         `${o.n.toUpperCase()} · {T}\n` +
         `SAY: '${o.say}'\n` +
-        `DO: Press T to start the ${a.minutes}-minute timer. Leave this slide up. Walk the room.\n` +
+        `DO: Point to the handout prompt. Press T to start the ${a.minutes}-minute timer. Leave this slide up. Walk the room.\n` +
         a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n") +
+        (a.see ? `\nYOU SHOULD SEE:\n${a.see.map((x, i) => `${i + 1}. ${x.text}`).join("\n")}` : "") +
         `\nDONE WHEN: ${a.done}\nIF STUCK: ${a.stuck}`,
       html:
         `<div class="dc-slide tsk${o.right ? " wide" : right ? "" : " solo"}">` +
         `<div class="tsk-top"><b class="dc-pill gold">${h(o.n)}</b><span class="dc-label">${a.minutes} minutes</span></div>` +
         `<h1 class="dc-title" data-split="words">${h(a.title.slice(0, -a.blue.length))}<em>${h(a.blue)}</em></h1>` +
         `<div class="tsk-ring"><div class="cd" data-min="${a.minutes}"></div></div>` +
-        `<div class="tsk-main"><ol class="tsk-steps">${a.steps.map((x, i) => `<li><i class="dc-num">${i + 1}</i><span>${rich(x)}</span></li>`).join("")}</ol>${right}</div>` +
-        (a.path ? `<div class="tsk-path dc-label" aria-hidden="true">${a.path.map((p) => `<b>${h(p)}</b>`).join("<i>›</i>")}</div>` : "") +
+        (a.see
+          ? `<div class="tsk-main tsk-main-guided"><p class="tsk-guided-banner dc-label">${guidedNote}</p><div class="tsk-guide" aria-label="Three illustrated steps and what you should see">${a.steps.map((step, i) => `<article class="tsk-guide-card"><div class="tsk-guide-head"><i class="dc-num">${i + 1}</i><div class="tsk-guide-icon">${previewIcon(a.see[i].kind)}</div><b class="dc-label">Step ${i + 1}</b></div><p class="tsk-guide-do">${rich(step)}</p><div class="tsk-guide-expect"><b class="dc-label">You should see</b><span class="tsk-guide-copy dc-label">${h(a.see[i].text)}</span></div></article>`).join("")}</div></div>`
+          : `<div class="tsk-main"><ol class="tsk-steps">${a.steps.map((x, i) => `<li><i class="dc-num">${i + 1}</i><span>${rich(x)}</span></li>`).join("")}</ol>${right}</div>`) +
+        (!a.see && a.path ? `<div class="tsk-path dc-label" aria-hidden="true">${a.path.map((p) => `<b>${h(p)}</b>`).join("<i>›</i>")}</div>` : "") +
         `<p class="tsk-done dc-label"><b>Done when:</b> ${rich(a.done)}</p>` +
         `<p class="tsk-stuck dc-label"><b>Stuck?</b> ${rich(a.stuck)}</p>` +
         `</div>`,
