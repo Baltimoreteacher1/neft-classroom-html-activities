@@ -40,7 +40,6 @@ const PAGES = {
   "6-8": "/practice/grades-6-8/reading/grandpa-and-the-signs/",
 };
 const SIZES = { desktop: [1440, 900], laptop: [1024, 768], tablet: [820, 1180], phone: [390, 844] };
-const tf = (page, sel) => page.$eval(sel, (n) => n.getAttribute("transform"));
 
 async function open(ctx, band, size) {
   const page = await ctx.newPage();
