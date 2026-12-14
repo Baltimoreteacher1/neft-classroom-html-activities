@@ -146,6 +146,8 @@ import {
   resetCausalBeams,
 } from "../future-language/stage-motion.js";
 import * as sfx from "../future-language/sfx.js";
+import { bindImmersion, immersionLayers } from "../future-language/immersion.js";
+import { missionDomains } from "../future-language/domains.js";
 
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
 const ui = {
@@ -153,6 +155,7 @@ const ui = {
   routeApplied: false,
   systemFilter: "all",
   verbFilter: "all", // Key Language Use chosen on the hub ("all" | "Explain" | ...)
+  domainFilter: "all", // Language domain chosen on the hub ("all" | listening | reading | speaking | writing)
   showAllCards: false,
   prevDraft: {}, // missionId -> the draft tested before the latest one (for "What you changed")
   lastDraft: {}, // missionId -> the draft tested most recently
@@ -826,6 +829,7 @@ function activeMissionViewHTML(I, mission, state) {
     aria-labelledby="flMissionTitle"
     data-fl-art="${artOn ? "on" : "off"}"
   >
+    ${raw(immersionLayers(mission, "shell"))}
     <header class="fl-mission-header">
       <div class="fl-mission-head-top">
         <div>
@@ -864,6 +868,12 @@ function activeMissionViewHTML(I, mission, state) {
         <strong>${I.T("Your mission:", "Tu misión:")}</strong>
         ${I.T(mission.purpose.en, mission.purpose.es)}
       </p>
+      <p class="fl-domain-rail" aria-label="${I.S("Language skills this mission practises", "Destrezas de lenguaje que practica esta misión")}">
+        <span class="fl-domain-rail-label">${I.T("You will practise:", "Vas a practicar:")}</span>
+        ${missionDomains(mission).map(
+          (d) => html`<span class="fl-domain-chip is-lg">${icon(d.icon)} ${I.T(d.en, d.es)}</span>`,
+        )}
+      </p>
       ${stepTrackerHTML(I, steps)}
       <nav
         class="fl-help-jump"
@@ -894,6 +904,8 @@ function activeMissionViewHTML(I, mission, state) {
       </details>
     </header>
 
+    <div class="fl-stage-row">${stageForMissionHTML(mission, I, savedDraft, evalRes)}</div>
+
     <div class="fl-mission-layout">
       <div class="fl-mission-main">
         ${liveCardHTML(mission, {
@@ -910,7 +922,6 @@ function activeMissionViewHTML(I, mission, state) {
               )
             : [],
         })}
-        ${stageForMissionHTML(mission, I, savedDraft, evalRes)}
 
         <section class="fl-response-box" id="flResponseBox" aria-labelledby="flRespTitle">
           <div class="fl-resp-head">
@@ -1060,6 +1071,7 @@ export async function render(ctx) {
       "fl-depth.css",
       "fl-mission-discovery.css",
       "fl-bench.css",
+      "fl-immersion.css",
     ].map((f) => ensureStylesheet(f)),
   );
   startPartnerRive();
@@ -1083,6 +1095,8 @@ export async function render(ctx) {
     ui.transferDraft = "";
     ui.tierLinkApplied = "";
     ui.systemFilter = "all";
+    ui.domainFilter = "all";
+    ui.verbFilter = "all";
     // Deep-link support: /future-language/<system>/<missionId> or ?tab=passport
     if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
       ui.activeMissionId = ctx.route.missionId;
@@ -1616,6 +1630,14 @@ export async function onClick(e, ctx) {
     return true;
   }
 
+  const domainBtn = e.target.closest?.("[data-fl-domain]");
+  if (domainBtn) {
+    ui.domainFilter = domainBtn.dataset.flDomain;
+    ctx.rerender();
+    document.querySelector(`[data-fl-domain="${ui.domainFilter}"]`)?.focus({ preventScroll: true });
+    return true;
+  }
+
   const verbBtn = e.target.closest?.("[data-fl-verb]");
   if (verbBtn) {
     ui.verbFilter = verbBtn.dataset.flVerb;
@@ -1635,6 +1657,7 @@ export async function onClick(e, ctx) {
 
   if (e.target.closest?.("[data-fl-reset-pick]")) {
     ui.verbFilter = "all";
+    ui.domainFilter = "all";
     ui.systemFilter = "all";
     ctx.rerender();
     return true;
@@ -2410,6 +2433,11 @@ export async function onClick(e, ctx) {
   }
 
   return false;
+}
+
+/** After the page is on screen: attach the scene parallax to the layers render() just drew. */
+export function mount() {
+  bindImmersion();
 }
 
 export function unmount() {

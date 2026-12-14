@@ -3,8 +3,10 @@
 // (hub-top.js), then progress and the guides. Takes the view's in-memory `ui` state as an argument so it stays a pure renderer.
 
 import { BAND_INFO } from "../bands.js";
-import { html, icon, BASE } from "../util.js";
+import { html, icon, BASE, raw } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
+import { DOMAINS, domainCounts, missionDomainIds, missionDomains } from "./domains.js";
+import { immersionLayers } from "./immersion.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "./catalog.js";
 import { comebackCardHTML, dueWords, loadComeback } from "./comeback.js";
 import { labProgress } from "./engine-progress.js";
@@ -162,6 +164,7 @@ export function missionCoverHTML(I, band, state, soundControl = "") {
     ? renderWorldSVG(mission.sceneId)
     : cardArtSVG(mission);
   return html`<header class="fl-mission-cover" aria-labelledby="flCoverQuestion">
+    ${raw(immersionLayers(mission, "cover"))}
     <span class="fl-cover-glow fl-amb" aria-hidden="true"
       ><span></span><span></span><span></span><span></span
     ></span>
@@ -464,6 +467,11 @@ function missionCardHTML(I, m, state) {
         </button>
       </h3>
       <p class="fl-mcard-do">${I.T(inviteEn, inviteEs)}</p>
+      <p class="fl-mcard-domains" aria-label="${I.S("Language skills", "Destrezas")}">
+        ${missionDomains(m).map(
+          (d) => html`<span class="fl-domain-chip">${icon(d.icon)} ${I.T(d.en, d.es)}</span>`,
+        )}
+      </p>
       <p class="fl-mcard-lab">${I.T(sys.en, sys.es)}</p>
     </div>
   </li>`;
@@ -479,8 +487,11 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "
       : bandMissions.filter((m) => m.system === ui.systemFilter);
   const verbs = VERB_ORDER.filter((v) => scoped.some((m) => m.keyLanguageUse === v));
   if (ui.verbFilter !== "all" && !verbs.includes(ui.verbFilter)) ui.verbFilter = "all";
+  const domainId = ui.domainFilter || "all";
+  const inDomain =
+    domainId === "all" ? scoped : scoped.filter((m) => missionDomainIds(m).includes(domainId));
   const statusRank = { started: 0, new: 1, done: 2 };
-  const shown = scoped
+  const shown = inDomain
     .filter((m) => ui.verbFilter === "all" || m.keyLanguageUse === ui.verbFilter)
     .map((m, i) => ({ m, i, r: statusRank[missionStatus(state, m)] }))
     .sort((a, b) => a.r - b.r || a.i - b.i)
@@ -534,6 +545,33 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "", engineHTML = "
             <span class="fl-verb-n">${n}</span>
           </button>`;
         })}
+      </div>
+      <div class="fl-domain-row" role="group" aria-label="${I.S("Practice a language skill", "Practica una destreza del lenguaje")}">
+        <span class="fl-domain-row-label">${icon("language")} ${I.T("Practice a skill:", "Practica una destreza:")}</span>
+        ${(() => {
+          const counts = domainCounts(scoped);
+          return [
+            html`<button
+              type="button"
+              class="fl-domain-btn${domainId === "all" ? " is-on" : ""}"
+              data-fl-domain="all"
+              aria-pressed="${domainId === "all" ? "true" : "false"}"
+            >
+              ${I.T("All skills", "Todas")} <span class="fl-verb-n">${scoped.length}</span>
+            </button>`,
+            ...DOMAINS.map((d) => {
+              const on = domainId === d.id;
+              return html`<button
+                type="button"
+                class="fl-domain-btn${on ? " is-on" : ""}"
+                data-fl-domain="${d.id}"
+                aria-pressed="${on ? "true" : "false"}"
+              >
+                ${icon(d.icon)} ${I.T(d.en, d.es)} <span class="fl-verb-n">${counts[d.id]}</span>
+              </button>`;
+            }),
+          ];
+        })()}
       </div>
       <div class="fl-browse-tools">
         <label for="flLabSelect">${I.T("Show missions from:", "Mostrar misiones de:")}</label>

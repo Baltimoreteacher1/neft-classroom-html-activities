@@ -1,0 +1,565 @@
+/* Future Language Lab — Living Scene (immersion layer)
+   Decoration only, drawn with gradients and dots (no images). Every motion stops for
+   prefers-reduced-motion. Layers sit behind real content and carry no meaning. */
+
+.fl-immersion {
+  --fl-px: 0;
+  --fl-py: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+  contain: paint;
+}
+.fl-imm {
+  position: absolute;
+  inset: -12%;
+  display: block;
+  will-change: transform, opacity;
+  animation-play-state: paused;
+}
+.fl-immersion.is-visible .fl-imm {
+  animation-play-state: running;
+}
+
+/* ── base wash: the sky of the scene ───────────────────────────────────────────── */
+.fl-imm--wash {
+  background:
+    radial-gradient(120% 90% at 50% -20%, var(--fl-sky-hi, #1e4b66) 0%, transparent 60%),
+    linear-gradient(180deg, var(--fl-sky-1, #15324a) 0%, var(--fl-sky-2, #0b2033) 100%);
+  inset: 0;
+}
+/* ── low sun / core glow drifting slowly ───────────────────────────────────────── */
+.fl-imm--sun {
+  inset: auto auto -35% -20%;
+  width: 70%;
+  height: 90%;
+  background: radial-gradient(closest-side, var(--fl-glow, rgba(240, 180, 67, 0.5)), transparent 72%);
+  opacity: 0.55;
+  animation: fl-sun-drift 42s ease-in-out infinite alternate;
+  transform: translate3d(calc(var(--fl-px) * 6px), calc(var(--fl-py) * 4px), 0);
+}
+/* ── aurora bands ──────────────────────────────────────────────────────────────── */
+.fl-imm--band {
+  inset: -30% -40% auto -40%;
+  height: 85%;
+  border-radius: 50%;
+  filter: blur(38px);
+  opacity: 0.5;
+}
+.fl-imm--band-a {
+  background: radial-gradient(closest-side, var(--fl-aurora, #1fa6a2), transparent 70%);
+  transform: rotate(-9deg) translate3d(calc(var(--fl-px) * -14px), calc(var(--fl-py) * 8px), 0);
+  animation: fl-band-a 34s ease-in-out infinite alternate;
+}
+.fl-imm--band-b {
+  background: radial-gradient(closest-side, var(--fl-aurora-2, #f0b443), transparent 70%);
+  opacity: 0.28;
+  transform: rotate(12deg) translate3d(calc(var(--fl-px) * 10px), calc(var(--fl-py) * -6px), 0);
+  animation: fl-band-b 48s ease-in-out infinite alternate;
+}
+/* ── fine dot field (stars / bubbles / windows / pollen) ───────────────────────── */
+.fl-imm--dots {
+  inset: 0;
+  background-image: var(--fl-dots, radial-gradient(2px 2px at 20% 30%, #fff8, transparent 60%));
+  background-size: var(--fl-dots-size, 240px 240px);
+  opacity: var(--fl-dots-opacity, 0.5);
+  animation: fl-drift 90s linear infinite;
+  transform: translate3d(calc(var(--fl-px) * -5px), calc(var(--fl-py) * -3px), 0);
+}
+/* ── larger motes ─────────────────────────────────────────────────────────────── */
+.fl-imm--motes {
+  inset: 0;
+  background-image: var(--fl-motes, radial-gradient(5px 5px at 70% 60%, #fde18c55, transparent 70%));
+  background-size: var(--fl-motes-size, 420px 420px);
+  animation: fl-float 34s ease-in-out infinite alternate;
+  transform: translate3d(calc(var(--fl-px) * 14px), calc(var(--fl-py) * 10px), 0);
+}
+.fl-imm--haze {
+  inset: auto 0 -20% 0;
+  height: 55%;
+  background: linear-gradient(0deg, var(--fl-haze, rgba(9, 26, 40, 0.7)), transparent);
+}
+.fl-imm--vignette {
+  inset: 0;
+  background: radial-gradient(115% 100% at 50% 45%, transparent 52%, var(--fl-vignette, rgba(6, 18, 30, 0.5)) 100%);
+}
+
+/* ── biomes ───────────────────────────────────────────────────────────────────── */
+[data-fl-biome="space"] {
+  --fl-sky-1: #0b1a2b;
+  --fl-sky-2: #050c16;
+  --fl-sky-hi: #172f4a;
+  --fl-glow: rgba(120, 190, 220, 0.32);
+  --fl-aurora: #2b6f8f;
+  --fl-aurora-2: #f0b443;
+  --fl-dots: radial-gradient(1.6px 1.6px at 18% 24%, #ffffff, transparent 60%),
+    radial-gradient(1.2px 1.2px at 62% 12%, #cdeff2, transparent 60%),
+    radial-gradient(1.8px 1.8px at 84% 68%, #ffffff, transparent 60%),
+    radial-gradient(1.2px 1.2px at 38% 78%, #d8f0ff, transparent 60%);
+  --fl-dots-size: 260px 260px;
+  --fl-dots-opacity: 0.85;
+  --fl-motes: radial-gradient(6px 6px at 70% 30%, #9fd7ee22, transparent 70%);
+  --fl-vignette: rgba(3, 10, 20, 0.62);
+}
+[data-fl-biome="water"] {
+  --fl-sky-1: #062a34;
+  --fl-sky-2: #03161f;
+  --fl-sky-hi: #0f5a63;
+  --fl-glow: rgba(85, 220, 210, 0.4);
+  --fl-aurora: #1fa6a2;
+  --fl-aurora-2: #7fe3d3;
+  --fl-dots: radial-gradient(2px 2px at 22% 40%, #b9f3ec66, transparent 65%),
+    radial-gradient(3px 3px at 68% 70%, #ffffff40, transparent 65%),
+    radial-gradient(1.5px 1.5px at 46% 18%, #ffffff55, transparent 65%);
+  --fl-dots-size: 300px 300px;
+  --fl-dots-opacity: 0.7;
+  --fl-motes: radial-gradient(9px 5px at 60% 55%, #7fe3d322, transparent 70%);
+  --fl-vignette: rgba(2, 16, 22, 0.58);
+}
+[data-fl-biome="city"] {
+  --fl-sky-1: #1b2740;
+  --fl-sky-2: #0c1220;
+  --fl-sky-hi: #3a4a6b;
+  --fl-glow: rgba(240, 180, 67, 0.42);
+  --fl-aurora: #c85a38;
+  --fl-aurora-2: #f0b443;
+  --fl-dots: radial-gradient(2px 2px at 12% 66%, #fde18c88, transparent 60%),
+    radial-gradient(2px 2px at 34% 74%, #ffd7a088, transparent 60%),
+    radial-gradient(2px 2px at 58% 62%, #fde18c66, transparent 60%),
+    radial-gradient(2px 2px at 82% 80%, #ffca9477, transparent 60%);
+  --fl-dots-size: 220px 220px;
+  --fl-dots-opacity: 0.65;
+  --fl-motes: radial-gradient(8px 8px at 30% 80%, #ffdf9e22, transparent 70%);
+  --fl-vignette: rgba(8, 12, 24, 0.55);
+}
+[data-fl-biome="garden"] {
+  --fl-sky-1: #16463a;
+  --fl-sky-2: #0a2a24;
+  --fl-sky-hi: #2f8f6a;
+  --fl-glow: rgba(253, 225, 140, 0.5);
+  --fl-aurora: #7fd4a6;
+  --fl-aurora-2: #f0b443;
+  --fl-dots: radial-gradient(2px 2px at 26% 30%, #ffe9a888, transparent 60%),
+    radial-gradient(2px 2px at 64% 44%, #ffffff55, transparent 60%);
+  --fl-dots-size: 320px 320px;
+  --fl-dots-opacity: 0.55;
+  --fl-motes: radial-gradient(7px 7px at 50% 40%, #ffe9a833, transparent 70%);
+  --fl-vignette: rgba(4, 22, 18, 0.5);
+}
+[data-fl-biome="lab"] {
+  --fl-sky-1: #11223a;
+  --fl-sky-2: #081322;
+  --fl-sky-hi: #1d4260;
+  --fl-glow: rgba(120, 210, 230, 0.32);
+  --fl-aurora: #2f9fb0;
+  --fl-aurora-2: #9ad7e6;
+  --fl-dots: radial-gradient(1.5px 1.5px at 24% 32%, #9ad7e688, transparent 60%),
+    radial-gradient(1.5px 1.5px at 62% 58%, #ffffff66, transparent 60%);
+  --fl-dots-size: 200px 200px;
+  --fl-dots-opacity: 0.6;
+  --fl-motes: radial-gradient(6px 6px at 44% 66%, #9ad7e622, transparent 70%);
+  --fl-vignette: rgba(4, 12, 22, 0.55);
+}
+[data-fl-biome="frontier"] {
+  --fl-sky-1: #123046;
+  --fl-sky-2: #08182a;
+  --fl-sky-hi: #1f5a70;
+  --fl-glow: rgba(240, 180, 67, 0.4);
+  --fl-aurora: #1fa6a2;
+  --fl-aurora-2: #f0b443;
+  --fl-dots: radial-gradient(1.6px 1.6px at 30% 26%, #ffe9a899, transparent 60%),
+    radial-gradient(1.4px 1.4px at 72% 48%, #ffffff77, transparent 60%);
+  --fl-dots-size: 260px 260px;
+  --fl-dots-opacity: 0.65;
+  --fl-motes: radial-gradient(7px 7px at 66% 34%, #ffe9a822, transparent 70%);
+  --fl-vignette: rgba(4, 14, 24, 0.55);
+}
+[data-fl-biome="studio"] {
+  --fl-sky-1: #1a2b45;
+  --fl-sky-2: #0a1422;
+  --fl-sky-hi: #2c4e6a;
+  --fl-glow: rgba(253, 225, 140, 0.34);
+  --fl-aurora: #c85a38;
+  --fl-aurora-2: #f0b443;
+  --fl-dots: radial-gradient(1.5px 1.5px at 20% 30%, #fde18c99, transparent 60%),
+    radial-gradient(1.5px 1.5px at 76% 62%, #ffffff66, transparent 60%);
+  --fl-dots-size: 240px 240px;
+  --fl-dots-opacity: 0.6;
+  --fl-motes: radial-gradient(7px 7px at 58% 44%, #fde18c22, transparent 70%);
+  --fl-vignette: rgba(6, 12, 22, 0.55);
+}
+[data-fl-biome="stage"] {
+  --fl-sky-1: #241a33;
+  --fl-sky-2: #100b1a;
+  --fl-sky-hi: #4a2c56;
+  --fl-glow: rgba(240, 180, 67, 0.45);
+  --fl-aurora-2: #c85a38;
+  --fl-aurora: #6a4a8a;
+  --fl-dots: radial-gradient(2px 2px at 30% 20%, #ffe9a877, transparent 60%),
+    radial-gradient(2px 2px at 70% 30%, #ffffff55, transparent 60%);
+  --fl-dots-size: 280px 280px;
+  --fl-dots-opacity: 0.5;
+  --fl-motes: radial-gradient(8px 8px at 50% 30%, #ffe9a822, transparent 70%);
+  --fl-vignette: rgba(10, 6, 18, 0.6);
+}
+[data-fl-biome="civic"] {
+  --fl-sky-1: #16303f;
+  --fl-sky-2: #0a1b26;
+  --fl-sky-hi: #24586a;
+  --fl-glow: rgba(240, 180, 67, 0.36);
+  --fl-aurora: #1fa6a2;
+  --fl-aurora-2: #f0b443;
+  --fl-dots: radial-gradient(1.8px 1.8px at 26% 34%, #fde18c88, transparent 60%),
+    radial-gradient(1.6px 1.6px at 68% 52%, #ffffff66, transparent 60%);
+  --fl-dots-size: 250px 250px;
+  --fl-dots-opacity: 0.6;
+  --fl-motes: radial-gradient(7px 7px at 62% 40%, #fde18c22, transparent 70%);
+  --fl-vignette: rgba(5, 16, 24, 0.55);
+}
+
+/* On a mission page the scene sits behind the whole article, so the paper below stays readable. */
+.fl-mission-shell {
+  position: relative;
+  isolation: isolate;
+}
+/* The shell is a grid, so a grid item takes z-index without changing its own position rules
+   (the next-step bar stays sticky). */
+.fl-mission-shell > * {
+  z-index: 1;
+}
+.fl-immersion--shell {
+  opacity: 0.42;
+  mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 88%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 88%);
+}
+
+/* The hub hero is a warm paper panel with navy text, so its scene is a daylight one:
+   soft teal and amber light, a few dark motes, no dark sky and no vignette. */
+.fl-mission-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+/* The cover is a block box, so its children need a position to paint above the scene. */
+.fl-mission-cover > *:not(.fl-immersion) {
+  position: relative;
+  z-index: 1;
+}
+.fl-immersion--cover {
+  inset: 0;
+}
+.fl-immersion--cover .fl-imm--wash {
+  background:
+    radial-gradient(90% 120% at 88% 6%, rgba(240, 180, 67, 0.22) 0%, transparent 62%),
+    radial-gradient(95% 130% at 4% 100%, rgba(31, 166, 162, 0.2) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(31, 166, 162, 0.07) 100%);
+}
+.fl-immersion--cover .fl-imm--sun {
+  opacity: 0.34;
+  --fl-glow: rgba(240, 180, 67, 0.5);
+}
+.fl-immersion--cover .fl-imm--band {
+  opacity: 0.16;
+}
+.fl-immersion--cover .fl-imm--dots {
+  --fl-dots: radial-gradient(2px 2px at 24% 30%, rgba(13, 122, 116, 0.3), transparent 62%),
+    radial-gradient(2px 2px at 68% 66%, rgba(21, 50, 74, 0.22), transparent 62%);
+  --fl-dots-size: 190px 190px;
+  opacity: 0.5;
+}
+.fl-immersion--cover .fl-imm--motes {
+  --fl-motes: radial-gradient(9px 9px at 62% 40%, rgba(31, 166, 162, 0.16), transparent 70%);
+  opacity: 0.8;
+}
+.fl-immersion--cover .fl-imm--haze,
+.fl-immersion--cover .fl-imm--vignette {
+  display: none;
+}
+
+/* ── keyframes ────────────────────────────────────────────────────────────────── */
+@keyframes fl-sun-drift {
+  from {
+    transform: translate3d(calc(var(--fl-px) * 6px), calc(var(--fl-py) * 4px), 0) scale(1);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate3d(calc(var(--fl-px) * 16px + 4%), calc(var(--fl-py) * 10px - 2%), 0) scale(1.08);
+    opacity: 0.62;
+  }
+}
+@keyframes fl-band-a {
+  from {
+    transform: rotate(-9deg) translate3d(calc(var(--fl-px) * -14px), 0, 0) scale(1);
+  }
+  to {
+    transform: rotate(-3deg) translate3d(calc(var(--fl-px) * -14px + 6%), 3%, 0) scale(1.12);
+  }
+}
+@keyframes fl-band-b {
+  from {
+    transform: rotate(12deg) translate3d(calc(var(--fl-px) * 10px), 0, 0) scale(1.05);
+  }
+  to {
+    transform: rotate(5deg) translate3d(calc(var(--fl-px) * 10px - 5%), -4%, 0) scale(1);
+  }
+}
+@keyframes fl-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -260px 180px;
+  }
+}
+@keyframes fl-float {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 180px -140px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-imm {
+    animation: none !important;
+  }
+}
+
+/* ── Language skills layer (four WIDA domains, visible where the learner chooses and works) ───── */
+.fl-domain-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: #e9f2f1;
+  border: 1px solid #cfe3e1;
+  color: #16453f;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.fl-domain-chip .ico {
+  width: 0.95em;
+  height: 0.95em;
+}
+.fl-domain-chip.is-lg {
+  padding: 0.28rem 0.75rem;
+  font-size: 0.9rem;
+}
+.fl-mcard-domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+}
+.fl-domain-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.15rem 0 0;
+}
+.fl-domain-rail-label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fl-muted);
+  margin-right: 0.2rem;
+}
+.fl-domain-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+.fl-domain-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--fl-muted);
+  margin-right: 0.2rem;
+}
+.fl-domain-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.34rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid #cfdcdb;
+  background: #ffffff;
+  color: var(--fl-navy);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fl-domain-btn .ico {
+  width: 1.05em;
+  height: 1.05em;
+}
+.fl-domain-btn:hover {
+  border-color: var(--fl-teal);
+  background: var(--fl-teal-soft);
+}
+.fl-domain-btn.is-on {
+  background: var(--fl-navy);
+  border-color: var(--fl-navy);
+  color: #ffffff;
+}
+.fl-domain-btn.is-on .fl-verb-n {
+  background: #ffffff;
+  color: var(--fl-navy);
+}
+
+/* The stage gets the whole width of the mission page: it is the world, not a sidebar picture. */
+.fl-stage-row {
+  display: grid;
+  min-width: 0;
+}
+.fl-stage-row > * {
+  min-width: 0;
+}
+
+/* Card art breathes on hover/focus, and each card lifts a little. */
+.fl-mcard-art {
+  overflow: hidden;
+}
+.fl-mcard-art > svg {
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.fl-mcard:hover .fl-mcard-art > svg,
+.fl-mcard:focus-within .fl-mcard-art > svg {
+  transform: scale(1.045);
+}
+.fl-mcard-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform 0.9s ease;
+  pointer-events: none;
+}
+.fl-mcard:hover .fl-mcard-art::after,
+.fl-mcard:focus-within .fl-mcard-art::after {
+  transform: translateX(120%);
+}
+.fl-mcard-art {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-mcard-art > svg,
+  .fl-mcard-art::after {
+    transition: none !important;
+  }
+}
+
+
+/* ── Living frames: the world pictures breathe (light drift + soft vignette) ──────────────────────
+   The stage artwork keeps its own colours; these layers only add a slow pass of light so the world
+   reads as a place rather than a printout. No markup change, no image, no interaction. */
+.fl-world-frame,
+.fl-stage-visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 0.95rem;
+}
+.fl-world-frame::after,
+.fl-stage-visual::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.16) 48%, transparent 58%),
+    radial-gradient(90% 80% at 50% 30%, transparent 55%, rgba(6, 18, 30, 0.28) 100%);
+  transform: translateX(-18%);
+  animation: fl-light-pass 16s ease-in-out infinite alternate;
+}
+.fl-world-frame > *,
+.fl-stage-visual > * {
+  position: relative;
+  z-index: 1;
+}
+@keyframes fl-light-pass {
+  from {
+    transform: translateX(-18%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateX(18%);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-world-frame::after,
+  .fl-stage-visual::after {
+    animation: none;
+  }
+}
+
+/* ── Cover scene: the world window reads as a place, not a thumbnail ──────────────────────────── */
+.fl-cover-picture {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 10px 24px -10px rgba(21, 50, 74, 0.4);
+}
+.fl-cover-picture > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 60%;
+  animation: fl-cover-breathe 26s ease-in-out infinite alternate;
+}
+.fl-cover-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 120%, transparent 55%, rgba(8, 20, 32, 0.32) 100%);
+}
+@keyframes fl-cover-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.035) translateY(-1.2%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-cover-picture > svg {
+    animation: none;
+  }
+}
+
+/* Mission cards: art fades into the body like a magazine plate. */
+.fl-mcard-art {
+  border-radius: 1rem 1rem 0 0;
+}
+.fl-mcard-art::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.85));
+  pointer-events: none;
+  z-index: 1;
+}
+.fl-mcard-status {
+  z-index: 2;
+}

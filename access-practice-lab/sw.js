@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "1ee46c0fc59b";
+const BUILD_HASH = "b4b879a805af";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -813,6 +813,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/depth.js?v=1c5bb",
   "/access-practice-lab/src/future-language/director-art.js?v=dfad1",
   "/access-practice-lab/src/future-language/director-stage.js?v=6420f",
+  "/access-practice-lab/src/future-language/domains.js?v=be3e9",
   "/access-practice-lab/src/future-language/encounter-stage.js?v=7e34f",
   "/access-practice-lab/src/future-language/engine-progress.js?v=8b6cf",
   "/access-practice-lab/src/future-language/engine-rive.js?v=52dda",
@@ -821,8 +822,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/evidence-prompts.js?v=a9b87",
   "/access-practice-lab/src/future-language/garden3d.js?v=1ebd5",
   "/access-practice-lab/src/future-language/hub-top.js?v=884c7",
-  "/access-practice-lab/src/future-language/hub-view.js?v=01450",
+  "/access-practice-lab/src/future-language/hub-view.js?v=30d82",
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
+  "/access-practice-lab/src/future-language/immersion.js?v=c9b40",
   "/access-practice-lab/src/future-language/keep-lines.js?v=8938e",
   "/access-practice-lab/src/future-language/listener-check.js?v=afd1f",
   "/access-practice-lab/src/future-language/live-card.js?v=7fdd2",
@@ -1789,7 +1791,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family.js?v=71524",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
   "/access-practice-lab/src/views/four-domains.js?v=d6a25",
-  "/access-practice-lab/src/views/future-language.js?v=ba445",
+  "/access-practice-lab/src/views/future-language.js?v=da1f0",
   "/access-practice-lab/src/views/games.js?v=2fda5",
   "/access-practice-lab/src/views/goals.js?v=3dbce",
   "/access-practice-lab/src/views/grammar.js?v=dae82",
