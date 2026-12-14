@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gearworks: Unit 6 Reactor Run — Expressions, Exponents, GCF and LCM Review</title>
+<meta name="description" content="A 3D Grade 6 review game for Reveal Math Unit 6: powers and exponents, parts of an expression, writing and evaluating expressions, equivalent expressions, greatest common factor and least common multiple. Hints that teach, feedback for every choice, progress saved on this device.">
+<link rel="canonical" href="https://eduwonderlab.com/curriculum/unit-6-gearworks/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0F2238">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/hub-curriculum.css">
+<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css">
+<script async src="/assets/vendor/es-module-shims-1.10.0.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/assets/vendor/three-0.160.0/build/three.module.js",
+    "three/addons/": "/assets/vendor/three-0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the question</a>
+
+<div class="stage" aria-hidden="true">
+  <canvas id="stage"></canvas>
+  <div class="stage-fallback">
+    <svg viewBox="0 0 600 420" role="presentation" focusable="false">
+      <circle class="fb-ring" cx="300" cy="210" r="150" fill="none" stroke="#1FA6A2" stroke-width="2" stroke-dasharray="14 22" opacity="0.7"/>
+      <circle class="fb-ring fb-ring--b" cx="300" cy="210" r="112" fill="none" stroke="#F2C15B" stroke-width="2" stroke-dasharray="8 18" opacity="0.6"/>
+      <circle class="fb-core" cx="300" cy="210" r="62" fill="url(#fbGlow)"/>
+      <g fill="none" stroke="#7BC7C2" stroke-width="2" opacity="0.55">
+        <path d="M300 60v34M300 326v34M150 210h34M416 210h34"/>
+      </g>
+      <defs>
+        <radialGradient id="fbGlow">
+          <stop offset="0" stop-color="#F2C15B" stop-opacity="0.9"/>
+          <stop offset="0.6" stop-color="#1FA6A2" stop-opacity="0.35"/>
+          <stop offset="1" stop-color="#1FA6A2" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  </div>
+  <div class="stage-veil"></div>
+</div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="/curriculum/">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="#1FA6A2" stroke-width="2"/>
+          <circle cx="16" cy="16" r="7" fill="none" stroke="#F2C15B" stroke-width="2.5"/>
+          <path d="M16 2v5M16 25v5M2 16h5M25 16h5" stroke="#F2C15B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="label">EduWonderLab</span>
+      </a>
+      <span class="topbar-spacer"></span>
+      <div class="hud-energy">
+        <span id="energy-label" data-en="Charges" data-es="Cargas">Charges</span>
+        <span class="energy-track"><span class="energy-fill" id="energy-fill"></span></span>
+        <span id="energy-count" aria-live="polite">0 / 27</span>
+      </div>
+      <button class="icon-btn" type="button" id="lang-btn" aria-label="Cambiar a español">
+        <span aria-hidden="true">ES</span><span class="sr-only" data-en="Switch to Spanish" data-es="Cambiar a inglés">Switch to Spanish</span>
+      </button>
+      <button class="icon-btn" type="button" id="sound-btn" aria-pressed="true">
+        <span aria-hidden="true" id="sound-icon">🔊</span><span data-en="Sound" data-es="Sonido">Sound</span>
+      </button>
+      <button class="icon-btn" type="button" id="calm-btn" aria-pressed="false">
+        <span aria-hidden="true">◐</span><span data-en="Calm" data-es="Calma">Calm</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ------------------------------------------------------------ boot ---- -->
+    <section class="boot" id="boot" aria-labelledby="boot-title">
+      <div>
+        <p class="eyebrow">Grade 6 · Unit 6 · Numerical and Algebraic Expressions</p>
+        <h1 id="boot-title">Gearworks<br><span class="lit">Reactor Run</span></h1>
+        <p class="lede" data-en="The city's reactor is cold. Three machines need power: exponents, expressions, and factors and multiples. Solve each charge, watch the core light up, and finish the shift ready for the end-of-unit test." data-es="El reactor de la ciudad está frío. Tres máquinas necesitan energía: exponentes, expresiones, y factores y múltiplos. Resuelve cada carga, mira cómo se enciende el núcleo y termina el turno listo para el examen de fin de unidad.">The city's reactor is cold. Three machines need power: exponents, expressions, and factors and multiples. Solve each charge, watch the core light up, and finish the shift ready for the end-of-unit test.</p>
+        <ul class="chips">
+          <li class="chip">6.AT.5 Exponents</li>
+          <li class="chip">6.AT.6 Expressions</li>
+          <li class="chip">6.AT.7 Equivalent expressions</li>
+          <li class="chip">6.NOS.4 GCF &amp; LCM</li>
+          <li class="chip chip--amber" id="boot-charge-chip">37 charges</li>
+        </ul>
+        <div class="cta-row">
+          <button class="btn btn-primary" type="button" id="start-btn" data-en="Start the shift" data-es="Empezar el turno">Start the shift</button>
+          <a class="btn btn-ghost" href="/curriculum/units/#unit-6" data-en="Unit 6 hub" data-es="Unidad 6">Unit 6 hub</a>
+        </div>
+        <p class="boot-note" data-en="This is practice, not a grade. Hints are free, a second try is free, and nothing leaves this device." data-es="Esto es práctica, no una calificación. Las pistas son gratis, el segundo intento es gratis y nada sale de este dispositivo.">This is practice, not a grade. Hints are free, a second try is free, and nothing leaves this device.</p>
+        <p class="resume-note" id="resume-note" hidden></p>
+      </div>
+      <aside class="brief" aria-labelledby="brief-title">
+        <h2 id="brief-title" data-en="Tonight's shift" data-es="El turno de hoy">Tonight's shift</h2>
+        <p class="brief-sub" data-en="Three turbines, then the reactor check." data-es="Tres turbinas y luego la prueba del reactor.">Three turbines, then the reactor check.</p>
+        <ol class="station-list">
+          <li><span class="num" aria-hidden="true">1</span><div><strong>Power Core</strong><span data-en="Write and evaluate powers. Cubes, fractions and volume." data-es="Escribe y evalúa potencias. Cubos, fracciones y volumen.">Write and evaluate powers. Cubes, fractions and volume.</span></div></li>
+          <li><span class="num" aria-hidden="true">2</span><div><strong>Assembly Line</strong><span data-en="Name the parts of an expression, then write and evaluate one." data-es="Nombra las partes de una expresión, luego escribe y evalúa una.">Name the parts of an expression, then write and evaluate one.</span></div></li>
+          <li><span class="num" aria-hidden="true">3</span><div><strong>Gear Vault</strong><span data-en="Greatest common factor, least common multiple, and factoring." data-es="Máximo común divisor, mínimo común múltiplo y factorización.">Greatest common factor, least common multiple, and factoring.</span></div></li>
+          <li><span class="num" aria-hidden="true">★</span><div><strong>Reactor Check</strong><span data-en="Three mixed challenges with every Unit 6 idea." data-es="Tres retos mixtos con todas las ideas de la Unidad 6.">Three mixed challenges with every Unit 6 idea.</span></div></li>
+        </ol>
+        <p class="brief-foot" data-en="Type or tap. Press Enter to check. No timer runs, so think it through." data-es="Escribe o toca. Presiona Enter para comprobar. No hay temporizador, así que piensa con calma.">Type or tap. Press Enter to check. No timer runs, so think it through.</p>
+      </aside>
+    </section>
+
+    <!-- ------------------------------------------------------------ play ---- -->
+    <section class="play" id="play" hidden aria-labelledby="work-title">
+      <form class="work" id="work" novalidate>
+        <div class="work-top">
+          <span class="station-pill"><span class="dot" aria-hidden="true"></span><span id="station-pill">Power Core</span></span>
+          <span class="problem-count" id="problem-count">Charge 1 of 8</span>
+        </div>
+        <ul class="pips" id="pips" aria-hidden="true"></ul>
+        <h2 class="sr-only" id="work-title">Question</h2>
+        <div id="stem-wrap">
+          <p class="stem" id="stem">Loading…</p>
+          <p class="stem-note" id="stem-note" hidden></p>
+        </div>
+        <div class="answer" id="answer"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="hint-btn"><span aria-hidden="true">💡</span> <span data-en="Hint" data-es="Pista">Hint</span></button>
+          <button class="btn btn-ghost btn-sm" type="button" id="show-btn"><span aria-hidden="true">📖</span> <span data-en="Show me how" data-es="Muéstrame cómo">Show me how</span></button>
+          <span class="spacer"></span>
+          <button class="btn btn-check" type="submit" id="check-btn" data-en="Check charge" data-es="Comprobar carga">Check charge</button>
+          <button class="btn btn-next" type="button" id="next-btn" hidden data-en="Next charge" data-es="Siguiente carga">Next charge</button>
+        </div>
+        <p class="save-state" id="save-state" data-en="Progress saves in this browser only." data-es="El progreso se guarda solo en este navegador.">Progress saves in this browser only.</p>
+      </form>
+
+      <aside class="side">
+        <div class="guide" aria-labelledby="guide-title">
+          <div class="guide-head">
+            <h3 id="guide-title" data-en="Live model" data-es="Modelo en vivo">Live model</h3>
+            <span data-en="Draws what you build" data-es="Dibuja lo que construyes">Draws what you build</span>
+          </div>
+
+          <div class="guide-art" id="guide-core">
+            <div class="guide-inner">
+              <svg viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+                <g fill="none" stroke="#1FA6A2" stroke-width="2">
+                  <path d="M20 130h200" stroke="#7BC7C2" opacity="0.5"/>
+                  <rect x="36" y="112" width="20" height="18" fill="#F2C15B" opacity="0.35"/>
+                  <rect x="68" y="96" width="20" height="34" fill="#F2C15B" opacity="0.5"/>
+                  <rect x="100" y="74" width="20" height="56" fill="#F2C15B" opacity="0.65"/>
+                  <rect x="132" y="46" width="20" height="84" fill="#F2C15B" opacity="0.8"/>
+                  <rect x="164" y="14" width="20" height="116" fill="#F2C15B"/>
+                </g>
+                <g fill="#F7F4EC" font-family="Nunito, system-ui, sans-serif" font-size="11" font-weight="700">
+                  <text x="36" y="146">×1</text><text x="100" y="146">×3</text><text x="164" y="146">×5</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <p class="guide-cap" id="guide-cap-core">Each bar is the next factor. The exponent counts them.</p>
+
+          <div class="guide-art" id="guide-line" hidden>
+            <div class="guide-inner">
+              <svg viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+                <g stroke="#1FA6A2" stroke-width="2" fill="#1FA6A2" fill-opacity="0.2">
+                  <rect x="30" y="38" width="120" height="34" rx="4"/>
+                  <rect x="30" y="80" width="120" height="34" rx="4"/>
+                  <rect x="164" y="38" width="46" height="34" rx="4"/>
+                </g>
+                <g fill="#F7F4EC" font-family="Nunito, system-ui, sans-serif" font-size="13" font-weight="700">
+                  <text x="44" y="60">2x</text><text x="44" y="102">2x</text><text x="176" y="60">+1</text>
+                </g>
+                <g fill="#F2C15B"><rect x="30" y="124" width="180" height="8" rx="4"/></g>
+              </svg>
+            </div>
+          </div>
+          <p class="guide-cap" id="guide-cap-line" hidden>Like tiles combine. Unlike tiles stay apart.</p>
+
+          <div class="guide-art" id="guide-gears" hidden>
+            <div class="guide-inner">
+              <svg viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+                <g fill="none" stroke="#7BC7C2" stroke-width="2">
+                  <circle cx="88" cy="75" r="42"/><circle cx="88" cy="75" r="9"/>
+                  <circle cx="152" cy="75" r="28"/><circle cx="152" cy="75" r="7"/>
+                </g>
+                <g stroke="#F2C15B" stroke-width="3" stroke-linecap="round">
+                  <path d="M88 22v10M88 118v10M35 75h10M131 75h10"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <p class="guide-cap" id="guide-cap-gears" hidden>The meshing point is where the two patterns meet.</p>
+
+          <p class="guide-note" data-en="Runs on this device. Nothing is sent, and the page works without it." data-es="Se ejecuta en este dispositivo. No se envía nada y la página funciona sin esto.">Runs on this device. Nothing is sent, and the page works without it.</p>
+        </div>
+
+        <div class="tip-card">
+          <h3 data-en="Shift rules" data-es="Reglas del turno">Shift rules</h3>
+          <p data-en="No timer. A wrong choice tells you why that choice is wrong, then you try again. Use a hint whenever you want one — it does not count against you." data-es="Sin temporizador. Una opción incorrecta te dice por qué está mal y luego intentas otra vez. Usa una pista cuando quieras: no te resta puntos.">No timer. A wrong choice tells you why that choice is wrong, then you try again. Use a hint whenever you want one — it does not count against you.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ---------------------------------------------------------- finale ---- -->
+    <section class="finale" id="finale" hidden aria-labelledby="finale-title">
+      <div class="finale-card" id="finale-card"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span data-en="Gearworks · Unit 6 Reactor Run · EduWonderLab" data-es="Gearworks · Turno del reactor de la Unidad 6 · EduWonderLab">Gearworks · Unit 6 Reactor Run · EduWonderLab</span>
+    <a href="/curriculum/units/#unit-6" data-en="Unit 6 hub" data-es="Unidad 6">Unit 6 hub</a>
+    <a href="/curriculum/unit-6-test-practice/" data-en="Test practice" data-es="Práctica del examen">Test practice</a>
+    <a href="/math/unit-6/study-guide/" data-en="Study guide" data-es="Guía de estudio">Study guide</a>
+    <span data-en="No trackers. Progress stays in this browser." data-es="Sin rastreadores. El progreso queda en este navegador.">No trackers. Progress stays in this browser.</span>
+  </footer>
+</div>
+
+<div class="banner" id="banner" hidden>
+  <div class="banner-card" role="dialog" aria-modal="true" aria-labelledby="banner-title" id="banner-card">
+    <p class="eyebrow" id="banner-kicker">Turbine online</p>
+    <h2 id="banner-title">Power Core is running</h2>
+    <p id="banner-body"></p>
+    <div class="banner-stat" id="banner-stat"></div>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="banner-next">Keep going</button>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <div style="max-width:640px;margin:32px auto;padding:20px;background:#F7F4EC;color:#24323F;border-radius:14px">
+    <h2>This game needs JavaScript.</h2>
+    <p>Use the printable review instead: <a href="/lessons/6-review/homework.html">Unit 6 test review</a>, or the <a href="/curriculum/unit-6-test-practice/">interactive test practice</a>.</p>
+  </div>
+</noscript>
+
+<script type="module" src="/curriculum/unit-6-gearworks/gearworks.mjs"></script>
+</body>
+</html>

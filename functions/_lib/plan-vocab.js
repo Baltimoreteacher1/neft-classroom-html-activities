@@ -5489,6 +5489,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/unit-6-gearworks/",
+    title: "Gearworks: Unit 6 Reactor Run — Expressions, Exponents, GCF and LCM Review",
+    category: "Hub",
+    unit: null,
+  },
+  {
     path: "/curriculum/unit-6-test-practice/",
     title: "Unit 6 Test Practice — Expressions, Exponents, GCF and LCM",
     category: "Hub",
