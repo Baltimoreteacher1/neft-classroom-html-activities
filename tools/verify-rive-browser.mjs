@@ -447,8 +447,7 @@ async function main() {
         r.values.worlds > 0 && r.values.simulations === 0 && /1 of 6 labs lit/.test(r.legend || ""),
         JSON.stringify({ worlds: r.values.worlds, legend: r.legend }),
       );
-      await page.locator(".fl-lab--council").focus();
-      await page.keyboard.press("Enter");
+      await page.locator("[data-fl-filter-select]").selectOption("council");
       await page
         .waitForFunction(
           () =>
@@ -471,7 +470,7 @@ async function main() {
       const f = await page.evaluate(() => ({
         focus: JSON.parse(document.querySelector("[data-fl-engine]")?.dataset.flEngine || "{}")
           .focus,
-        pressed: document.querySelector(".fl-lab--council")?.getAttribute("aria-pressed"),
+        pressed: String(document.querySelector("[data-fl-filter-select]")?.value === "council"),
         rive: document.querySelector("[data-fl-engine]")?.dataset.rive,
         blocks: [
           ...new Set(

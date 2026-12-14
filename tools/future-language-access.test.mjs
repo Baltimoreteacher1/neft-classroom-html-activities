@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-
+import { BAND_INFO } from "../access-practice-lab/src/bands.js";
 import { ALL_MISSIONS } from "../access-practice-lab/src/future-language/catalog.js";
-import { labProgress } from "../access-practice-lab/src/future-language/engine-progress.js";
-import { labCardsHTML, startCardHTML } from "../access-practice-lab/src/future-language/hub-top.js";
+import { exploreViewHTML } from "../access-practice-lab/src/future-language/hub-view.js";
 import {
   hasLiveArt,
   liveAnnouncement,
@@ -11,52 +10,67 @@ import {
   storyLines,
 } from "../access-practice-lab/src/future-language/live-card.js";
 import { makeI18n } from "../access-practice-lab/src/i18n.js";
+import { STUDIO_APP_PAGES } from "../access-practice-lab/src/studio-app.js";
 import { toHtml } from "../access-practice-lab/src/util.js";
 
 const I = makeI18n("en");
-const empty = { evidence: [] };
 
-test("hub: the Start here card is the first card, with the mission art and one Start button", () => {
-  const mission = ALL_MISSIONS.find((m) => m.gradeBand === "3-5");
-  const verb = { icon: "writing", en: "Tell a story", es: "Cuenta una historia" };
-  const start = startCardHTML(I, { mission, kind: "first" }, verb);
-  const out = toHtml(
-    labCardsHTML(I, labProgress(empty, "3-5", ALL_MISSIONS), "all", "3-5", "", start),
+const hubHtml = (band, ui = {}, state = { evidence: [], activeDrafts: {}, activeMissionId: "" }) =>
+  toHtml(
+    exploreViewHTML(
+      I,
+      band,
+      state,
+      { systemFilter: "all", verbFilter: "all", showAllCards: true, ...ui },
+      "",
+      "<p>engine</p>",
+    ),
   );
-  assert.ok(
-    out.indexOf("fl-start-li") < out.indexOf("fl-lab--worlds"),
-    "Start here comes before the lab cards",
-  );
-  assert.match(out, /Start here: your first mission/);
-  assert.match(out, /class="fl-feature-art" aria-hidden="true"><svg/);
-  assert.equal((out.match(new RegExp(`data-fl-open="${mission.id}"`, "g")) || []).length, 1);
-  assert.equal(startCardHTML(I, null, verb), "");
-});
 
-test("hub: every place card (museum, art museum, passport, case files) carries a picture", () => {
-  const out = toHtml(labCardsHTML(I, labProgress(empty, "3-5", ALL_MISSIONS), "all", "3-5"));
-  for (const cls of ["fl-lab--museum", "fl-lab--art", "fl-lab--passport", "fl-lab--casefile"]) {
-    const card = out.split(cls)[1].split("</li>")[0];
-    assert.match(card, /class="fl-lab-vignette/, `${cls} has no picture`);
-    assert.match(card, /aria-hidden="true"/);
-  }
-  assert.match(out, /masterworks\/thumbs\/hokusai-wave\.webp/);
-});
-
-test("hub: six lab cards are toggle buttons, Museum is a link, Passport a button, progress is text", () => {
-  const progress = labProgress(empty, "3-5", ALL_MISSIONS);
-  const out = toHtml(labCardsHTML(I, progress, "all", "3-5"));
-  assert.equal((out.match(/aria-pressed="false"/g) || []).length, 6);
-  assert.equal((out.match(/<button/g) || []).length, 8); // six labs, Passport, and the Case Files card (5a1da52b35)
-  assert.match(out, /<a[^>]*href="[^"]*\/art-museum\?grades=3-5"/);
-  assert.match(out, /<a[^>]*href="[^"]*\/museum\?grades=3-5"/);
-  assert.match(out, /Language Museum/);
-  assert.match(out, /data-fl-tab="passport"/);
+test("hub: three sections in a fixed order, and no second Start here card (the mission cover is the one offer)", () => {
+  const out = hubHtml("3-5");
+  const at = (id) => out.indexOf(`id="${id}"`);
+  assert.ok(at("flPickTitle") > 0, "Missions");
+  assert.ok(at("flPickTitle") < at("flPracticeTitle"), "Practice a skill follows Missions");
+  assert.ok(at("flPracticeTitle") < at("flPlayTitle"), "Play and explore follows Practice");
   assert.doesNotMatch(out, /Start here/);
-  assert.match(out, /0 of 4 finished/);
-  const chosen = toHtml(labCardsHTML(I, progress, "voice", "3-5"));
-  assert.equal((chosen.match(/aria-pressed="true"/g) || []).length, 1);
-  assert.match(chosen, /Showing/);
+  assert.doesNotMatch(out, /fl-lab-card|fl-feature/);
+});
+
+test("hub: every place is a direct link (WorldQuest, both museums, art, every studio), Case Files and Passport are buttons", () => {
+  for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
+    const out = hubHtml(band);
+    const picker = BAND_INFO[band].picker;
+    for (const href of [
+      "/future-language/worldquest/",
+      `/language-museum?grades=${picker}`,
+      `/museum?grades=${picker}`,
+      `/art-museum?grades=${picker}`,
+      "/studios/language",
+    ]) {
+      assert.ok(out.includes(`href="`) && out.includes(href), `${band}: ${href}`);
+    }
+    for (const page of STUDIO_APP_PAGES.filter((p) => p.label)) {
+      assert.ok(out.includes(`href="${page.path}"`), `${band}: studio ${page.path}`);
+    }
+    assert.match(out, /data-fl-casefile/);
+    assert.match(out, /data-fl-tab="passport"/);
+  }
+  const out = hubHtml("3-5");
+  assert.equal((out.match(/class="fl-row /g) || []).length, 15, "one row per destination");
+});
+
+test("hub: missions are chosen by what you want to do; the lab is a labelled select that keeps its choice", () => {
+  const out = hubHtml("3-5");
+  assert.equal(
+    (out.match(/data-fl-verb=/g) || []).length,
+    5,
+    "everything plus four plain-language choices",
+  );
+  assert.match(out, /<select id="flLabSelect"[^>]*data-fl-filter-select/);
+  assert.equal((out.match(/<option /g) || []).length, 7, "all labs plus the six");
+  const chosen = hubHtml("3-5", { systemFilter: "voice" });
+  assert.match(chosen, /<option value="voice"\s+selected>/);
   assert.match(chosen, /Show all missions/);
 });
 

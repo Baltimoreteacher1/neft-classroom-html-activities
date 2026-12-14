@@ -3088,237 +3088,139 @@ html[data-a11y-motion="reduce"] .fl-complete-stamp {
   margin: 0;
 }
 
-/* ── Hub top: option cards (six labs, Museum, Passport) ─────────────────────────────────────── */
-.fl-labs {
+/* ── Hub sections: Missions, Practice a skill, Play and explore ──────────────────────────────── */
+.fl-sec {
   display: grid;
   gap: 0.9rem;
+  margin-block: 1.6rem;
 }
-.fl-labs-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 1rem;
-}
-.fl-labs-head h2 {
+.fl-sec .fl-section-head {
   margin: 0;
-  color: var(--fl-navy);
-  font-size: 1.5rem;
-  flex: 1 1 100%;
 }
-.fl-labs-head .fl-engine-summary {
-  margin: 0;
-  color: var(--fl-muted);
-  font-size: 1rem;
-  flex: 1 1 14rem;
-}
-.fl-labs-all {
-  min-height: 48px;
-}
-.fl-lab-grid {
+.fl-row-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.fl-lab-grid > li {
+.fl-row-list > li {
   display: flex;
+  max-inline-size: none;
 }
-.fl-lab-card {
-  position: relative;
+.fl-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "ico" "name" "line" "count";
-  align-content: start;
-  gap: 0.3rem 0.6rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.85rem;
   width: 100%;
-  min-height: 7.5rem;
-  padding: 0.8rem 0.85rem;
-  border: 2px solid var(--fl-border);
-  border-top: 6px solid var(--lab);
-  border-radius: 1rem;
+  min-height: 64px;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid var(--fl-border);
+  border-left: 6px solid var(--fl-teal);
+  border-radius: 0.9rem;
   background: #ffffff;
   color: var(--fl-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--fl-shadow);
-}
-a.fl-lab-card {
-  box-sizing: border-box;
   text-decoration: none;
+  box-sizing: border-box;
 }
-.fl-lab--museum {
-  --lab: var(--fl-teal);
-}
-.fl-lab--quest {
-  --lab: var(--fl-amber);
-}
-.fl-lab--studio-museum {
-  --lab: var(--fl-teal);
-}
-/* Real export artwork inside a lab card. Decorative: the card's name carries the meaning. */
-.fl-lab-photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 0.6rem;
-  border: 1px solid var(--fl-border);
+a.fl-row:hover {
+  border-color: var(--fl-navy);
+  border-left-color: var(--fl-teal);
   background: var(--fl-teal-soft);
 }
-.fl-lab-wide .fl-lab-photo {
-  max-height: 15rem;
+a.fl-row:focus-visible,
+.fl-sec-more a:focus-visible {
+  outline: 3px solid var(--fl-navy);
+  outline-offset: 2px;
 }
-.fl-lab--art {
-  --lab: var(--fl-coral, #e8735a);
-}
-.fl-lab--passport {
-  --lab: var(--fl-amber);
-}
-.fl-lab-card:hover {
-  border-color: var(--fl-navy);
-  border-top-color: var(--lab);
-}
-.fl-lab-card.is-on {
-  border-color: var(--fl-navy);
-  border-top-color: var(--lab);
-  background: var(--fl-teal-soft);
-  box-shadow: inset 0 0 0 2px var(--fl-navy);
-}
-.fl-lab-ico {
-  grid-area: ico;
-  display: grid;
+.fl-row-ico {
+  display: inline-grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--lab) 28%, #ffffff);
-  color: var(--fl-navy);
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.8rem;
+  background: var(--fl-teal-soft);
+  color: var(--fl-teal);
 }
-.fl-lab-ico .ico {
-  width: 1.5rem;
-  height: 1.5rem;
+.fl-row-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
 }
-.fl-lab-name {
-  grid-area: name;
+.fl-row-name {
+  margin: 0;
   color: var(--fl-navy);
   font-size: 1.1rem;
-  overflow-wrap: break-word;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.25;
 }
-.fl-lab-line {
-  grid-area: line;
-  font-size: 0.95rem;
-  line-height: 1.35;
+.fl-row-line {
+  color: var(--fl-ink);
+  font-size: 0.97rem;
+  line-height: 1.4;
 }
-.fl-lab-count {
-  grid-area: count;
-  color: var(--fl-muted);
-  font-size: 0.9rem;
-  font-weight: 700;
+.fl-row-go {
+  color: var(--fl-navy);
 }
-.fl-lab-on {
-  grid-area: ico;
-  justify-self: end;
-  align-self: start;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  background: var(--fl-navy);
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 800;
+.fl-row--quest {
+  border-left-color: #c85a38;
 }
-@media (min-width: 900px) {
-  .fl-lab-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.fl-row--quest .fl-row-ico {
+  background: #fbe3da;
+  color: #c85a38;
+}
+.fl-row--case {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+@media (max-width: 599px) {
+  .fl-row--case > .fl-secondary-btn {
+    grid-column: 1 / -1;
   }
 }
-/* Language Studios: one wide card whose activities are direct links, grouped practice / play / guides. */
-.fl-lab-grid > li.fl-lab-wide {
+.fl-row--case .fl-row-board {
   grid-column: 1 / -1;
 }
-.fl-lab--studios {
-  --lab: var(--fl-teal);
-  grid-template-areas: "ico" "name" "line" "groups";
-  cursor: auto;
+.fl-row--case .fl-row-board:empty {
+  display: none;
 }
-.fl-lab--studios:hover {
-  border-color: var(--fl-border);
-}
-.fl-lab--studios .fl-lab-name {
+.fl-sec-more {
   margin: 0;
 }
-.fl-lab--studios .fl-lab-line {
-  margin: 0;
-}
-.fl-studios-home {
+.fl-sec-more a {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   min-height: 44px;
   color: var(--fl-navy);
+  font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.fl-studios-groups {
-  grid-area: groups;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-  margin-top: 0.4rem;
-}
-.fl-studios-group h4 {
-  margin: 0 0 0.4rem;
-  color: var(--fl-muted);
-  font-size: 0.9rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.fl-studios-group ul {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fl-studio-link {
-  display: grid;
-  gap: 0.1rem;
-  min-height: 44px;
-  padding: 0.5rem 0.7rem;
-  border: 2px solid var(--fl-border);
-  border-left: 5px solid var(--lab);
-  border-radius: 0.7rem;
+.fl-guides-fold {
+  margin-block: 1.2rem;
+  border: 1.5px solid var(--fl-border);
+  border-radius: 0.9rem;
   background: #ffffff;
-  color: var(--fl-ink);
-  text-decoration: none;
-  box-sizing: border-box;
 }
-.fl-studio-link:hover {
-  border-color: var(--fl-navy);
-  border-left-color: var(--lab);
-  background: var(--fl-teal-soft);
-}
-.fl-studio-link:focus-visible,
-.fl-studios-home:focus-visible {
-  outline: 3px solid var(--fl-navy);
-  outline-offset: 2px;
-}
-.fl-studio-name {
+.fl-guides-fold > summary {
+  min-height: 48px;
+  padding: 0.8rem 1rem;
   color: var(--fl-navy);
   font-weight: 800;
+  cursor: pointer;
 }
-.fl-studio-line {
-  font-size: 0.9rem;
-  line-height: 1.35;
+.fl-guides-fold > .fl-row-list {
+  padding: 0 0.8rem 0.9rem;
 }
-@media (min-width: 700px) {
-  .fl-studios-groups {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (min-width: 900px) {
+  .fl-row-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fl-row-list > li:has(.fl-row--quest),
+  .fl-row-list > li:has(.fl-row--case) {
+    grid-column: 1 / -1;
   }
 }
 

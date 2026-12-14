@@ -87,8 +87,8 @@ test("the WorldQuest build has an entry page and a hashed bundle", () => {
 
 test("the Future of Language hub links WorldQuest and the museum's native Studio Wing", () => {
   const hub = read("access-practice-lab/src/future-language/hub-top.js");
-  assert.match(hub, /href="\$\{BASE\}\/future-language\/worldquest\/"/);
-  assert.match(hub, /href="\$\{BASE\}\/language-museum\?grades=/);
+  assert.match(hub, /href: `\$\{BASE\}\/future-language\/worldquest\/`/);
+  assert.match(hub, /href: `\$\{BASE\}\/language-museum\?grades=/);
   assert.doesNotMatch(hub, /future-language\/language-museum/);
   assert.match(hub, /WorldQuest — Global Language Adventures/);
   assert.match(hub, /Language Museum & TWR Studio/);
