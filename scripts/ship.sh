@@ -457,7 +457,10 @@ say "✓ Pushed. Cloudflare Pages is building..."
 # ship sweeping orphan worktrees cannot pull it out from under this one.
 SMOKE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ship-smoke-XXXXXX")" || fail "mktemp failed"
 mkdir "$SMOKE_DIR/lib"
-for f in scripts/smoke-live.mjs scripts/lib/cloudflare-access.mjs; do
+# Every local helper smoke-live.mjs imports must be copied too. page-templates.mjs was
+# missing here, so every ship since it was added ended in "production is DEGRADED" with
+# ERR_MODULE_NOT_FOUND before a single page was checked.
+for f in scripts/smoke-live.mjs scripts/lib/cloudflare-access.mjs scripts/lib/page-templates.mjs; do
   git show "${NEW_SHA}:$f" >"$SMOKE_DIR/${f#scripts/}" || fail "cannot read $f from ${NEW_SHA:0:9}"
 done
 release_lock
@@ -476,9 +479,11 @@ say "Running post-deploy smoke test against production..."
 # out, with whatever uncommitted edits are in flight — so a fix to the verifier
 # would not take effect on the very deploy that shipped it, and a stale or dirty
 # tree silently decides whether production is judged healthy. $WT is a clean
-# checkout of origin/main and is alive here (cleanup runs on EXIT). smoke-live
-# imports only node: builtins, so it needs no node_modules.
-node "$SMOKE_DIR/smoke-live.mjs" --expect "$NEW_SHA"
+# checkout of origin/main and is alive here (cleanup runs on EXIT). The local
+# helpers it imports are copied from the same commit, so it needs no node_modules.
+# SMOKE_ROOT is used only to list page directories for template sampling — never
+# to decide whether a page is healthy.
+SMOKE_ROOT="$ROOT" node "$SMOKE_DIR/smoke-live.mjs" --expect "$NEW_SHA"
 SMOKE_RC=$?
 rm -rf "$SMOKE_DIR"
 if [ "$SMOKE_RC" -ne 0 ]; then

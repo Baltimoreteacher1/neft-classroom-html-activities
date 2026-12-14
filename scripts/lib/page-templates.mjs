@@ -17,7 +17,12 @@ import { existsSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+// Normally this file sits in a checkout (scripts/lib/), so the repo is two levels up. The
+// post-deploy smoke copies the file into a temp dir (scripts/ship.sh) to run it from the
+// shipped commit; there, SMOKE_ROOT names the checkout that lists the page directories.
+const ROOT = process.env.SMOKE_ROOT
+  ? resolve(process.env.SMOKE_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const first = (dir, predicate = () => true) => {
   const path = resolve(ROOT, dir);
