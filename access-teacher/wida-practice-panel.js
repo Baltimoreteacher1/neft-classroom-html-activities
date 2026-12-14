@@ -10,10 +10,10 @@ import { MAX_BYTES, qrSvg } from "/shared/qr/qr-code.mjs";
 
 const CLUSTERS = [
   { id: "K", label: "Kindergarten", note: "One-on-one kit. An adult reads the screen." },
-  { id: "1", label: "Grade 1", note: "Paper writing booklet." },
-  { id: "2-3", label: "Grades 2–3", note: "Paper writing booklet." },
-  { id: "4-5", label: "Grades 4–5", note: "Keyboard writing." },
-  { id: "6-8", label: "Grades 6–8", note: "Keyboard writing with picture sequence." },
+  { id: "1", label: "Grade 1", note: "Full four-domain practice." },
+  { id: "2-3", label: "Grades 2–3", note: "Full four-domain practice." },
+  { id: "4-5", label: "Grades 4–5", note: "Full four-domain practice." },
+  { id: "6-8", label: "Grades 6–8", note: "Full four-domain practice with picture sequence." },
 ];
 const DOMAINS = [
   ["listening", "Listening", 40],
