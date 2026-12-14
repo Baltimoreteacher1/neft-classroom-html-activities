@@ -678,15 +678,17 @@ function bindActivityFilters(section) {
   const groupChips = [...section.querySelectorAll("[data-act-grouping]")];
   const input = section.querySelector("[data-act-search]");
   const lessonSel = section.querySelector("[data-act-lesson]");
+  const rail = section.querySelector(".cc-lesson-rail");
   const rows = [...section.querySelectorAll(".stt-grid > li[data-domain]")];
   const status = section.querySelector("[data-act-status]");
   const empty = section.querySelector("[data-act-empty]");
   let activeDomain = "All";
   let activeGrouping = "All";
+  let activeLesson = lessonSel?.value || "";
 
   const apply = () => {
     const q = (input?.value || "").trim().toLowerCase();
-    const lessonId = lessonSel?.value || "";
+    const lessonId = activeLesson;
     let shown = 0;
     for (const row of rows) {
       const visible =
@@ -718,7 +720,32 @@ function bindActivityFilters(section) {
   wire(domainChips, "actDomain", (v) => (activeDomain = v));
   wire(groupChips, "actGrouping", (v) => (activeGrouping = v));
   input?.addEventListener("input", apply);
-  lessonSel?.addEventListener("change", apply);
+  const syncRail = () => {
+    if (!rail) return;
+    for (const chip of rail.querySelectorAll("[data-rail-lesson]")) {
+      chip.setAttribute("aria-pressed", String((chip.dataset.railLesson || "") === activeLesson));
+    }
+  };
+  lessonSel?.addEventListener("change", () => {
+    activeLesson = lessonSel.value || "";
+    syncRail();
+    apply();
+  });
+  rail?.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-rail-lesson]");
+    if (!chip) return;
+    activeLesson = chip.dataset.railLesson || "";
+    if (lessonSel) lessonSel.value = activeLesson;
+    syncRail();
+    apply();
+    const shown = rows.filter((row) => !row.hidden).length;
+    if (status) {
+      status.textContent = activeLesson
+        ? `${shown} of ${rows.length} activities connect to ${chip.dataset.railName || "this lesson"}`
+        : `Showing all ${rows.length} activities`;
+    }
+  });
+  syncRail();
   apply();
 }
 
@@ -850,11 +877,23 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   const lessonsWithActivities = lessons.filter((l) =>
     studio.activities.some((a) => (a.lessons || []).some((x) => x.id === l.id)),
   );
-  const lessonSelect = lessonsWithActivities.length
-    ? `<label class="stt-filter-lesson"><span>Lesson</span><select data-act-lesson><option value="">All lessons</option>${lessonsWithActivities
-        .map((l) => `<option value="${esc(l.id)}">Lesson ${esc(l.sequence)} · ${esc(l.title)}</option>`)
-        .join("")}</select></label>`
-    : "";
+  // The lesson picker is the rail below (one tap per lesson, with the count). One filter, one control.
+  // Lesson rail: the whole lesson set as one scannable row, so "what goes with Lesson 5?" is one tap.
+  const lessonRail =
+    lessonsWithActivities.length > 1
+      ? `<div class="cc-lesson-rail" role="group" aria-label="Filter activities by lesson">
+          <span class="cc-lesson-rail__label">By lesson</span>
+          <button type="button" class="cc-lesson-chip" data-rail-lesson="" aria-pressed="true" aria-label="Show every activity in this unit">All<span class="cc-lesson-chip__count">${studio.activities.length}</span></button>
+          ${lessonsWithActivities
+            .map((l) => {
+              const count = studio.activities.filter((a) =>
+                (a.lessons || []).some((x) => x.id === l.id),
+              ).length;
+              return `<button type="button" class="cc-lesson-chip" data-rail-lesson="${esc(l.id)}" data-rail-name="Lesson ${esc(l.sequence)}: ${esc(l.title)}" aria-pressed="false" aria-label="Lesson ${esc(l.sequence)}: ${esc(l.title)} — ${count} activit${count === 1 ? "y" : "ies"}" title="${esc(l.title)}">L${esc(l.sequence)}<span class="cc-lesson-chip__count">${count}</span></button>`;
+            })
+            .join("")}
+        </div>`
+      : "";
   const filterChips = [
     `<button type="button" class="stt-filter-chip" data-act-domain="All" aria-pressed="true">All (${studio.activities.length})</button>`,
     ...counts.map(
@@ -919,10 +958,10 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
 
       <section aria-labelledby="sttListH" data-section="activities">
         ${toolbar("sttListH", lesson ? "Unit activity library" : "Interactive activities", "activities")}
+        ${lessonRail}
         <div class="stt-filter-bar" role="region" aria-label="Filter activities">
           <div class="stt-filter-chips" role="group" aria-label="Filter by language domain">${filterChips}</div>
-          ${groupingChips ? `<div class="stt-filter-chips" role="group" aria-label="Filter by group size">${groupingChips}</div>` : ""}
-          ${lessonSelect}
+          ${groupingChips ? `          <div class="stt-filter-chips" role="group" aria-label="Filter by group size">${groupingChips}</div>` : ""}
           <label class="stt-filter-search">
             <span class="visually-hidden">Search activities</span>
             <input type="search" data-act-search placeholder="Search activities by title or skill…" autocomplete="off" />

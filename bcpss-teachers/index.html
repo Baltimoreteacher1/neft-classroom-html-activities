@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="/bcpss-teachers/atlas-edition.css" />
     <link rel="stylesheet" href="/bcpss-teachers/studio-cards.css" />
     <link rel="stylesheet" href="/bcpss-teachers/unit-nav.css" />
+    <link rel="stylesheet" href="/bcpss-teachers/command-center.css" />
     <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
   <!-- nsr-injected:end -->
@@ -54,6 +55,14 @@
             <span aria-current="page">BCPSS Teachers</span>
           </nav>
 
+          <button type="button" class="bh-btn bh-btn-search bh-btn-sm" id="commandPaletteBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.7" y2="16.7" />
+            </svg>
+            <span>Search everything</span>
+            <kbd class="bh-search-kbd" aria-hidden="true">⌘K</kbd>
+          </button>
           <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-a11y-open aria-haspopup="dialog">
             <span aria-hidden="true">Aa</span>
             <span>Display</span>
@@ -142,6 +151,9 @@
     </header>
 
     <main id="mainContent" class="bh-main no-print" tabindex="-1">
+      <!-- Command Center: the search-first entry rail, shown until a unit is open -->
+      <section id="startHere" class="cc-start-shell no-print" aria-label="Start here" hidden></section>
+
       <!-- Co-Teacher Pinned Note Banner (shown on /bcpss-teachers/plan/{id}) -->
       <section id="pinnedPlanBanner" class="bh-pinned-banner" aria-label="Shared Co-Teacher Plan" hidden></section>
 

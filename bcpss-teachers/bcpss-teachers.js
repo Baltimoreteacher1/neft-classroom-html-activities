@@ -19,6 +19,12 @@ import {
   unpinUnitOffline,
 } from "./offline-mode.js";
 import { renderStudioTab } from "./studio-tab.js";
+import {
+  hideStartHere,
+  initCommandCenter,
+  openPalette,
+  renderStartHere,
+} from "./command-center.js";
 import { renderVocabReader } from "./vocab-reader.js";
 import { renderQrSvg } from "./qr-svg.js";
 import { renderVisualVocabStudio } from "./vocab-studio.js";
@@ -494,6 +500,34 @@ function rememberLessonContext() {
   }
 }
 
+// Recently opened units, newest first. Local to this device; nothing leaves the browser.
+const RECENT_UNITS_KEY = "bcpssTeachers:v1:recentUnits";
+
+function rememberRecentUnit(u) {
+  if (!u?.id) return;
+  try {
+    const entry = {
+      unitId: u.id,
+      title: `Unit ${u.unit_number}: ${u.unit_title}`,
+      shortGrade: String(u.grade) === "K" ? "K" : `G${u.grade}`,
+      label: `${gradeLabel(u.grade)} ${u.subject} · Unit ${u.unit_number}: ${u.unit_title}`,
+    };
+    const kept = recentUnits().filter((item) => item.unitId !== entry.unitId);
+    localStorage.setItem(RECENT_UNITS_KEY, JSON.stringify([entry, ...kept].slice(0, 6)));
+  } catch {
+    // Private mode: recents simply do not persist.
+  }
+}
+
+function recentUnits() {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_UNITS_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((item) => item && item.unitId) : [];
+  } catch {
+    return [];
+  }
+}
+
 function renderLessonContext() {
   const bar = $("#lessonContextBar");
   const resume = $("#quickResume");
@@ -556,8 +590,7 @@ function renderQuickResumeVisibility() {
   }
 }
 
-function chooseLesson(lessonId) {
-  if (lessonId && !state.lessons.some((lesson) => lesson.id === lessonId)) return;
+function chooseLesson(lessonId) {  if (lessonId && !state.lessons.some((lesson) => lesson.id === lessonId)) return;
   state.lessonId = lessonId;
   if (lessonId) rememberLessonContext();
   renderWorkspace();
@@ -1089,6 +1122,33 @@ function renderResourceExportBar() {
   `;
 }
 
+/**
+ * The "Start here" rail is the page's front door: it shows only before a grade is chosen, so the
+ * picker never competes with it once the teacher has started.
+ */
+function syncStartHere() {
+  const host = $("#startHere");
+  if (!host) return;
+  if (!state.grade && !state.planMode && !state.detail?.unit) renderStartHere(host);
+  else hideStartHere(host);
+}
+
+/** Bring back the last lesson the teacher opened, from this device only. */
+async function resumeLastLesson() {
+  const last = savedLessonContext();
+  if (!last) return;
+  state.grade = last.grade;
+  state.subject = last.subject;
+  state.wida = WIDA_TIERS.some((tier) => tier.key === last.wida) ? last.wida : "3_4";
+  state.tab = VALID_TABS.includes(last.tab) ? last.tab : DEFAULT_TAB;
+  updateSubjectLabels();
+  await loadUnits(last.unitId, last.lessonId);
+  $("#workspaceSection")?.scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
 const hasSelection = () => Boolean(state.grade && state.subject);
 
 // Shown under the subject pills before a grade is chosen (the curriculum name depends on the grade).
@@ -1184,6 +1244,7 @@ function renderEmptyWorkspace() {
   if (evSub)
     evSub.innerHTML = `<div class="bh-empty">Choose a unit above to view formative evidence and next-step recommendations.</div>`;
   syncSummaryBar();
+  syncStartHere();
 }
 
 function renderWorkspace() {
@@ -1194,6 +1255,8 @@ function renderWorkspace() {
   }
   const u = detail.unit;
   syncSubjectTheme();
+  syncStartHere();
+  rememberRecentUnit(u);
   $("#workspaceTitle").textContent = `Unit ${u.unit_number}: ${u.unit_title}`;
   $("#workspaceMeta").textContent =
     `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)}${u.primary_klu ? ` · WIDA KLU: ${u.primary_klu}` : ""}`;
@@ -1827,20 +1890,10 @@ function bindEvents() {
     const index = state.lessons.findIndex((lesson) => lesson.id === state.lessonId);
     if (index >= 0 && index < state.lessons.length - 1) chooseLesson(state.lessons[index + 1].id);
   });
-  $("#quickResumeBtn")?.addEventListener("click", async () => {
-    const last = savedLessonContext();
-    if (!last) return;
-    state.grade = last.grade;
-    state.subject = last.subject;
-    state.wida = WIDA_TIERS.some((tier) => tier.key === last.wida) ? last.wida : "3_4";
-    state.tab = VALID_TABS.includes(last.tab) ? last.tab : DEFAULT_TAB;
-    updateSubjectLabels();
-    await loadUnits(last.unitId, last.lessonId);
-    $("#workspaceSection").scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start",
-    });
-  });
+  $("#quickResumeBtn")?.addEventListener("click", () => resumeLastLesson());
+
+  // Command Center: the header search button opens the same palette as ⌘K / Ctrl+K.
+  $("#commandPaletteBtn")?.addEventListener("click", () => openPalette());
 
   $("#toggleLowBandwidthBtn")?.addEventListener("click", toggleLowBandwidth);
 
@@ -2208,6 +2261,51 @@ function bindEvents() {
 async function init() {
   loadLowBandwidth();
   bindEvents();
+  initCommandCenter({
+    getContext: () => ({
+      grade: state.grade,
+      subject: state.subject,
+      wida: state.wida,
+      units: state.units,
+      lessons: state.lessons,
+      detail: state.detail,
+    }),
+    openUnit: (unitId) => openUnitById(unitId),
+    openLesson: (lessonId) => {
+      if (!lessonId) return;
+      chooseLesson(lessonId);
+      setActiveTab("studio");
+      $("#workspaceSection")?.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    },
+    openActivity: (index) => {
+      const unitId = state.detail?.unit?.id || state.unitId;
+      if (!unitId) return;
+      const params = new URLSearchParams({ unit: unitId, level: `l${state.wida}` });
+      if (Number.isFinite(index)) params.set("a", String(Number(index) + 1));
+      window.location.assign(`/bcpss-teachers/language-studio/?${params}`);
+    },
+    openTab: (tab) => setActiveTab(tab, { focusTab: true }),
+    resume: () => resumeLastLesson(),
+    getRecents: () => recentUnits(),
+    getResume: () => {
+      const last = savedLessonContext();
+      if (!last) return null;
+      return {
+        label: `${gradeLabel(last.grade)} · ${last.subject} · ${last.lessonTitle || last.lessonId}`,
+      };
+    },
+    focusPicker: () => {
+      state.selectorCollapsed = false;
+      syncSummaryBar();
+      $("#unitSelectorShell")?.scrollIntoView({ block: "start" });
+      $("#gradeRibbon [data-grade]")?.focus({ preventScroll: true });
+    },
+    announce,
+    startHereHost: () => $("#startHere"),
+  });
 
   // Check if URL is /bcpss-teachers/plan/{id}
   const planMatch = window.location.pathname.match(/^\/bcpss-teachers\/plan\/([^/]+)\/?$/);
@@ -2266,6 +2364,7 @@ async function init() {
 
   if (state.grade) await loadUnits(qUnitId, qLessonId);
   else showSelectionPrompt();
+  syncStartHere();
 }
 
 async function syncPinUnitButton(unitId) {
