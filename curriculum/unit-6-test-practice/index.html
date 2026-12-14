@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 6 Test Practice — Expressions, Exponents, GCF and LCM</title>
+<meta name="description" content="Interactive Grade 6 practice shaped like the Reveal Math Unit 6 end-of-unit test: powers and exponents, parts of an expression, writing and evaluating algebraic expressions, equivalent expressions, greatest common factor and least common multiple. Hints, feedback, and work saved on this device.">
+<link rel="canonical" href="https://eduwonderlab.com/curriculum/unit-6-test-practice/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#17324D">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/hub-curriculum.css">
+<style>
+:root{
+  --navy:#17324D; --navy-deep:#0F2238; --teal:#1FA6A2; --teal-ink:#0E6F6B; --teal-soft:#DFF2EE;
+  --amber:#F2C15B; --amber-soft:#FBEBC4; --amber-ink:#7A5200;
+  --paper:#F7F4EC; --card:#FFFFFF; --ink:#24323F; --ink-soft:#4E6070;
+  --line:#D9D2C2; --line-strong:#B9AF99;
+  --good:#1C6B57; --good-soft:#E2F1EA; --bad:#A33C22; --bad-soft:#F7E4DE;
+  --radius:14px; --shadow:0 3px 14px rgba(23,50,77,.08); --focus:3px solid #B4472B;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);background-image:radial-gradient(1100px 520px at 92% -12%,rgba(31,166,162,.16),transparent 62%),radial-gradient(900px 480px at -8% 4%,rgba(242,193,91,.22),transparent 58%);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;min-height:100vh;overflow-x:hidden}
+img,svg{max-width:100%}
+h1,h2,h3{margin:0 0 .35em;line-height:1.2;letter-spacing:-.01em;font-family:"Nunito","Atkinson Hyperlegible",system-ui,sans-serif}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900}
+h2{font-size:1.25rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:800}
+p{margin:0 0 .7em}
+a{color:var(--teal-ink)}
+a:hover{color:var(--navy)}
+:focus-visible{outline:var(--focus);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:6px;background:var(--amber);color:var(--navy);padding:10px 14px;border-radius:8px;font-weight:700;z-index:60}
+.skip:focus{left:8px}
+.lang-es{display:none}
+html[data-lang="es"] .lang-en{display:none}
+html[data-lang="es"] .lang-es{display:inline}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,244,236,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+.topbar-in{max-width:960px;margin:0 auto;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;text-decoration:none;color:var(--navy);font-size:.95rem;padding:8px 4px;display:inline-block}
+.tb-title{font-weight:800;font-size:.95rem;color:var(--ink-soft);margin-left:6px}
+.tb-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lang-toggle{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden;background:var(--card)}
+.lang-toggle button{font:inherit;font-size:.85rem;font-weight:700;border:0;background:transparent;color:var(--ink-soft);padding:9px 14px;min-height:44px;cursor:pointer}
+.lang-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;font:inherit;font-weight:800;font-size:.92rem;padding:10px 16px;min-height:44px;border-radius:999px;border:2px solid transparent;cursor:pointer;text-decoration:none}
+.btn-check{background:var(--teal-ink);color:#fff;border-color:var(--teal-ink)}
+.btn-check:hover{background:#0B5C58}
+.btn-hint{background:var(--card);color:var(--navy);border-color:var(--line-strong)}
+.btn-hint:hover{background:var(--teal-soft);border-color:var(--teal)}
+.btn-ghost{background:var(--card);color:var(--navy);border-color:var(--line-strong)}
+.btn-ghost:hover{background:#fff;border-color:var(--navy)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-sm{font-size:.82rem;padding:7px 12px;min-height:40px}
+
+/* Progress */
+.progresswrap{max-width:960px;margin:0 auto;padding:0 18px 10px}
+.track{height:8px;border-radius:999px;background:#E4DECD;overflow:hidden}
+.track span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--navy));transition:width .3s ease}
+.progressline{margin:6px 0 0;font-size:.82rem;color:var(--ink-soft);font-weight:700}
+
+/* Layout */
+main{max-width:960px;margin:0 auto;padding:22px 18px 64px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 26px;margin-bottom:22px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:800;color:var(--teal-ink);margin:0 0 .4em}
+.lede{max-width:62ch;font-size:1rem;color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 6px;padding:0;list-style:none}
+.chip{font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--teal-soft);color:var(--navy);border:1px solid rgba(31,166,162,.35)}
+.chip.pts{background:var(--amber-soft);border-color:rgba(242,193,91,.7);color:var(--amber-ink)}
+.hero-note{font-size:.88rem;color:var(--ink-soft);border-left:4px solid var(--amber);padding-left:12px;margin:14px 0 0}
+
+.group{margin:30px 0 0}
+.group-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:12px}
+.group-head h2{margin:0}
+.group-head p{margin:0;font-size:.85rem;color:var(--ink-soft);font-weight:700}
+.q{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin:0 0 16px;scroll-margin-top:120px}
+.q.is-ok{border-left-color:var(--good)}
+.q.is-retry{border-left-color:#C8871B}
+.q-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.qn{font-weight:900;font-size:.95rem;color:#fff;background:var(--navy);border-radius:8px;padding:3px 10px}
+.q-type{font-size:.78rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.q-std{font-size:.75rem;font-weight:700;color:var(--navy);background:var(--teal-soft);border-radius:999px;padding:3px 9px}
+.q-pts{font-size:.75rem;font-weight:700;color:var(--amber-ink);background:var(--amber-soft);border-radius:999px;padding:3px 9px}
+.stem{font-size:1.02rem;margin:0 0 12px}
+.stem p{margin:0 0 .5em}
+.math{font-family:"Cambria Math",Georgia,serif;font-size:1.08em;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .15em;font-family:"Cambria Math",Georgia,serif}
+.frac .num-top{border-bottom:2px solid currentColor;padding:0 .3em}
+.frac .num-bot{padding:0 .3em}
+
+/* Inputs */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:700;font-size:.9rem;margin-bottom:8px;padding:0}
+.choices{display:flex;flex-direction:column;gap:9px;margin-bottom:6px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);background:#FCFAF3;border-radius:10px;padding:11px 13px;cursor:pointer;min-height:48px}
+.opt:hover{border-color:var(--teal);background:#fff}
+.opt input{margin:3px 0 0;width:20px;height:20px;accent-color:var(--teal-ink);flex:0 0 auto}
+.opt .optlabel{font-size:1rem}
+.opt:has(input:checked){border-color:var(--teal-ink);background:var(--teal-soft);box-shadow:inset 0 0 0 1px var(--teal-ink)}
+.opt:has(input:focus-visible){outline:var(--focus);outline-offset:2px}
+.answer-field{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.answer-field label{font-weight:700;font-size:.9rem}
+.answer-row{display:flex;flex-wrap:wrap;gap:12px}
+.answer-row .answer-field{flex:1 1 160px}
+input[type="text"],textarea{font:inherit;font-size:1rem;color:var(--ink);background:#FCFAF3;border:2px solid var(--line);border-radius:10px;padding:11px 13px;min-height:48px;width:100%}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--teal-ink);background:#fff;box-shadow:0 0 0 3px rgba(31,166,162,.25)}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.field-note{font-size:.82rem;color:var(--ink-soft);margin:4px 0 0}
+.frame{background:var(--teal-soft);border:1px dashed rgba(31,166,162,.6);border-radius:10px;padding:10px 13px;font-size:.92rem;margin:0 0 10px}
+
+/* Item actions + feedback */
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0 0}
+.hintcount{font-size:.8rem;color:var(--ink-soft);font-weight:700}
+.hintbox{margin-top:12px;background:#FFF9EA;border:1px solid rgba(200,135,27,.4);border-radius:10px;padding:11px 14px;font-size:.94rem}
+.hintbox ol{margin:0;padding-left:20px}
+.hintbox li+li{margin-top:6px}
+.feedback{margin-top:12px;font-size:.95rem}
+.feedback:empty{display:none}
+.fb-card{border-radius:10px;padding:13px 15px;border:1px solid}
+.fb-ok{background:var(--good-soft);border-color:rgba(28,107,87,.4)}
+.fb-no{background:var(--bad-soft);border-color:rgba(163,60,34,.35)}
+.fb-head{font-weight:800;margin:0 0 .35em}
+.fb-ok .fb-head{color:var(--good)}
+.fb-no .fb-head{color:var(--bad)}
+.reasons{margin:.4em 0 0;padding-left:20px}
+.reasons li{margin-bottom:.35em}
+.why{margin:.55em 0 0;font-size:.93rem}
+.why b{color:var(--navy)}
+.model{background:#F2F7FB;border:1px solid #C7D8E6;border-radius:10px;padding:13px 15px;margin-top:10px}
+.model h4{margin:0 0 .35em;font-size:.95rem;font-family:inherit}
+.model p:last-child{margin-bottom:0}
+
+/* Wrap-up */
+.wrapup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-top:30px}
+.wrapup ul{margin:.2em 0 1em;padding-left:20px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:999px;border:1.5px solid var(--line-strong);background:#FCFAF3;text-decoration:none;font-weight:700;font-size:.9rem;color:var(--navy)}
+.links a:hover{border-color:var(--teal);background:var(--teal-soft)}
+footer{max-width:960px;margin:0 auto;padding:0 18px 40px;font-size:.82rem;color:var(--ink-soft)}
+footer p{margin:.3em 0}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  .topbar{position:static}
+  .topbar-in{padding:8px 12px}
+  main{padding:16px 12px 56px}
+  .hero,.q,.wrapup{padding:17px 16px}
+  .tb-title{display:none}
+  .q{scroll-margin-top:12px}
+  .btn{font-size:.86rem;padding:9px 13px}
+}
+@media (max-width:760px){
+  .topbar{position:static}
+  .q{scroll-margin-top:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  .topbar,.actions,.hintbox,.lang-toggle,#print-btn,#reset-btn,.links,.wrapup{display:none !important}
+  main{padding:0;max-width:none}
+  .hero,.q{box-shadow:none;border:1px solid #999;page-break-inside:avoid}
+  .q{margin-bottom:10px}
+  .feedback{border:1px dashed #999;padding:6px;min-height:0}
+  .lang-en,.lang-es{display:inline !important}
+  html[data-lang="es"] .lang-en{display:none !important}
+  a[href]::after{content:""}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main"><span class="lang-en">Skip to the questions</span><span class="lang-es" lang="es">Saltar a las preguntas</span></a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div>
+      <a class="brand" href="/curriculum/units/#unit-6"><span class="lang-en">← Unit 6</span><span class="lang-es" lang="es">← Unidad 6</span></a>
+      <span class="tb-title"><span class="lang-en">Unit 6 Test Practice</span><span class="lang-es" lang="es">Práctica de la Unidad 6</span></span>
+    </div>
+    <div class="tb-right">
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang-set="en" aria-pressed="true">English</button>
+        <button type="button" data-lang-set="es" aria-pressed="false" lang="es">Español</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="print-btn">🖨 <span class="lang-en">Print</span><span class="lang-es" lang="es">Imprimir</span></button>
+      <button type="button" class="btn btn-ghost" id="reset-btn"><span class="lang-en">Start over</span><span class="lang-es" lang="es">Empezar de nuevo</span></button>
+    </div>
+  </div>
+  <div class="progresswrap">
+    <div class="track" aria-hidden="true"><span id="bar"></span></div>
+    <p class="progressline" id="progress-text" role="status" aria-live="polite"></p>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <p class="eyebrow"><span class="lang-en">Grade 6 · Unit 6 · Expressions</span><span class="lang-es" lang="es">Grado 6 · Unidad 6 · Expresiones</span></p>
+    <h1><span class="lang-en">Unit 6 Test Practice</span><span class="lang-es" lang="es">Práctica para la prueba de la Unidad 6</span></h1>
+    <p class="lede">
+      <span class="lang-en">13 questions in the shape of the Unit 6 end-of-unit test. Check each answer, read why, and use a hint when you need one. Your work saves on this device.</span>
+      <span class="lang-es" lang="es">13 preguntas con la forma de la prueba de fin de la Unidad 6. Revisa cada respuesta, lee el porqué y usa una pista cuando la necesites. Tu trabajo se guarda en este dispositivo.</span>
+    </p>
+    <ul class="chips">
+      <li class="chip">6.EE.A.1</li>
+      <li class="chip">6.EE.A.2</li>
+      <li class="chip">6.EE.A.3</li>
+      <li class="chip">6.EE.A.4</li>
+      <li class="chip">6.NS.B.4</li>
+      <li class="chip pts"><span class="lang-en">13 questions · 17 points</span><span class="lang-es" lang="es">13 preguntas · 17 puntos</span></li>
+    </ul>
+    <p class="hero-note">
+      <span class="lang-en">This is practice, not the real test, and it does not report a score to anyone. A correct answer today does not prove mastery.</span>
+      <span class="lang-es" lang="es">Esto es práctica, no la prueba real, y no informa una puntuación a nadie. Una respuesta correcta hoy no prueba que ya lo dominas.</span>
+    </p>
+  </section>
+
+  <div id="questions"></div>
+
+  <section class="wrapup" aria-labelledby="next-h">
+    <h2 id="next-h"><span class="lang-en">What this practice covers</span><span class="lang-es" lang="es">Lo que cubre esta práctica</span></h2>
+    <ul>
+      <li><span class="lang-en">Powers and exponents: read a repeated product as a power, and evaluate it.</span><span class="lang-es" lang="es">Potencias y exponentes: leer un producto repetido como una potencia y evaluarla.</span></li>
+      <li><span class="lang-en">Parts of an expression: terms, coefficients, constants and like terms.</span><span class="lang-es" lang="es">Partes de una expresión: términos, coeficientes, constantes y términos semejantes.</span></li>
+      <li><span class="lang-en">Writing and evaluating algebraic expressions, including “less than” phrases.</span><span class="lang-es" lang="es">Escribir y evaluar expresiones algebraicas, incluso frases con “menos que”.</span></li>
+      <li><span class="lang-en">Equivalent expressions: distribute and combine like terms to check.</span><span class="lang-es" lang="es">Expresiones equivalentes: distribuye y combina términos semejantes para comprobar.</span></li>
+      <li><span class="lang-en">Greatest common factor and least common multiple in word problems.</span><span class="lang-es" lang="es">Máximo común divisor y mínimo común múltiplo en problemas de palabras.</span></li>
+    </ul>
+    <h3><span class="lang-en">More Unit 6 practice</span><span class="lang-es" lang="es">Más práctica de la Unidad 6</span></h3>
+    <div class="links">
+      <a href="/curriculum/unit-6-adventure-review/"><span class="lang-en">Unit 6 review adventure</span><span class="lang-es" lang="es">Aventura de repaso de la Unidad 6</span></a>
+      <a href="/lessons/6-review/homework.html"><span class="lang-en">Family review page</span><span class="lang-es" lang="es">Página de repaso para la familia</span></a>
+      <a href="/math/unit-6/study-guide/"><span class="lang-en">Unit 6 study guide</span><span class="lang-es" lang="es">Guía de estudio de la Unidad 6</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><span class="lang-en">Neft Teacher · EduWonderLab. Work stays in this browser. No accounts, no analytics.</span><span class="lang-es" lang="es">Neft Teacher · EduWonderLab. El trabajo se queda en este navegador. Sin cuentas y sin analíticas.</span></p>
+</footer>
+
+<noscript>
+  <p style="max-width:60ch;margin:0 auto;padding:20px 18px;">Turn on JavaScript to use this practice. The questions still open with JavaScript off only as text, so use the printed version from class.</p>
+</noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- small math helpers (HTML) ---------- */
+  function frac(n, d) {
+    return '<span class="frac"><span class="num-top">' + n + '</span><span class="num-bot">' + d + '</span></span>';
+  }
+  function power(base, exp) {
+    return '<span class="math">' + base + '<sup>' + exp + '</sup></span>';
+  }
+  function m(text) { return '<span class="math">' + text + '</span>'; }
+
+  /* ---------- bilingual helper ---------- */
+  function bi(en, es) {
+    return '<span class="lang-en">' + en + '</span><span class="lang-es" lang="es">' + es + '</span>';
+  }
+
+  /* ---------- items ----------
+     Each item is one check. Question numbers follow the test: 3A/3B and
+     8A/8B are the two parts of one question. */
+  var ITEMS = [
+    /* ---- Powers and exponents ---- */
+    {
+      id: 'q1', group: 'powers', number: '1', type: 'text', std: '6.EE.A.1', points: 1,
+      typeLabel: { en: 'Enter an expression', es: 'Escribe una expresión' },
+      stem: {
+        en: 'Enter using an exponent: ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7),
+        es: 'Escribe con un exponente: ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7) + ' · ' + frac(6, 7)
+      },
+      label: { en: 'Your expression', es: 'Tu expresión' },
+      accept: ['(6/7)^4'],
+      placeholder: '(6/7)^4',
+      note: { en: 'Type a power with the caret key: base^exponent.', es: 'Escribe una potencia con el símbolo ^: base^exponente.' },
+      hints: [
+        { en: 'The base is the fraction ' + frac(6, 7) + '. Count how many times it is a factor.', es: 'La base es la fracción ' + frac(6, 7) + '. Cuenta cuántas veces es factor.' },
+        { en: 'The fraction is a factor 4 times. Write the base once, then the exponent 4.', es: 'La fracción es factor 4 veces. Escribe la base una vez y luego el exponente 4.' }
+      ],
+      wrong: { en: 'Check the base and the exponent. The base is the whole fraction and the exponent counts the factors.', es: 'Revisa la base y el exponente. La base es toda la fracción y el exponente cuenta los factores.' },
+      explain: {
+        en: '<span class="math">(' + frac(6, 7) + ')<sup>4</sup></span> means four factors of ' + frac(6, 7) + '. The exponent counts the factors; it does not multiply the fraction by 4.',
+        es: '<span class="math">(' + frac(6, 7) + ')<sup>4</sup></span> significa cuatro factores de ' + frac(6, 7) + '. El exponente cuenta los factores; no multiplica la fracción por 4.'
+      }
+    },
+    {
+      id: 'q2', group: 'powers', number: '2', type: 'multi', std: '6.EE.A.1', points: 1,
+      typeLabel: { en: 'Select all that apply', es: 'Selecciona todas las que correspondan' },
+      stem: {
+        en: 'Which expressions are equivalent to ' + power(7, 4) + '? Choose all that apply.',
+        es: '¿Qué expresiones son equivalentes a ' + power(7, 4) + '? Elige todas las que correspondan.'
+      },
+      options: {
+        en: [m('7 · 4'), m('7 · 7 · 7 · 7'), m('4 · 4 · 4 · 4 · 4 · 4 · 4'), m('28'), m('2,401'), m('16,384')],
+        es: [m('7 · 4'), m('7 · 7 · 7 · 7'), m('4 · 4 · 4 · 4 · 4 · 4 · 4'), m('28'), m('2,401'), m('16,384')]
+      },
+      correct: [1, 4],
+      feedback: {
+        en: [
+          '7 · 4 multiplies the base by the exponent. A power repeats the base.',
+          'Four factors of 7 — this is the repeated product.',
+          'Seven factors of 4. The base is 7, not 4.',
+          '28 is 7 × 4, not 7⁴.',
+          '7 × 7 × 7 × 7 = 2,401.',
+          '16,384 is 4⁷, not 7⁴.'
+        ],
+        es: [
+          '7 · 4 multiplica la base por el exponente. Una potencia repite la base.',
+          'Cuatro factores de 7: este es el producto repetido.',
+          'Siete factores de 4. La base es 7, no 4.',
+          '28 es 7 × 4, no 7⁴.',
+          '7 × 7 × 7 × 7 = 2,401.',
+          '16,384 es 4⁷, no 7⁴.'
+        ]
+      },
+      hints: [
+        { en: 'The exponent 4 tells how many times the base 7 is a factor.', es: 'El exponente 4 dice cuántas veces la base 7 es factor.' },
+        { en: 'Evaluate 7 × 7 × 7 × 7, then look for that number in the list.', es: 'Evalúa 7 × 7 × 7 × 7 y busca ese número en la lista.' }
+      ],
+      wrong: { en: 'Look again. Find the repeated product and the value of the power.', es: 'Mira de nuevo. Busca el producto repetido y el valor de la potencia.' },
+      explain: {
+        en: power(7, 4) + ' = 7 · 7 · 7 · 7 = 2,401. Only those two options name the same value.',
+        es: power(7, 4) + ' = 7 · 7 · 7 · 7 = 2,401. Solo esas dos opciones nombran el mismo valor.'
+      }
+    },
+    {
+      id: 'q3a', group: 'powers', number: '3A', type: 'text', std: '6.EE.A.1', points: 1,
+      typeLabel: { en: 'Enter an expression', es: 'Escribe una expresión' },
+      stem: {
+        en: 'A cube-shaped jewelry box has side lengths of 4.7 inches. The formula for the volume of a cube is ' + m('V = s³') + ', where ' + m('s') + ' is the length of one side. Write a numerical expression using an exponent to represent the volume of the jewelry box.',
+        es: 'Una caja de joyería con forma de cubo tiene lados de 4.7 pulgadas. La fórmula del volumen de un cubo es ' + m('V = s³') + ', donde ' + m('s') + ' es la longitud de un lado. Escribe una expresión numérica con un exponente que represente el volumen de la caja.'
+      },
+      label: { en: 'Volume expression', es: 'Expresión del volumen' },
+      accept: ['4.7^3'],
+      placeholder: '4.7^3',
+      note: { en: 'Keep the expression. Do not evaluate it in this part.', es: 'Deja la expresión. No la evalúes en esta parte.' },
+      hints: [
+        { en: 'Replace ' + m('s') + ' with 4.7 in ' + m('V = s³') + '.', es: 'Reemplaza ' + m('s') + ' por 4.7 en ' + m('V = s³') + '.' },
+        { en: 'The exponent 3 stays. The expression is 4.7³.', es: 'El exponente 3 se queda. La expresión es 4.7³.' }
+      ],
+      wrong: { en: 'Use the formula. Substitute the side length and keep the exponent 3.', es: 'Usa la fórmula. Sustituye la longitud del lado y conserva el exponente 3.' },
+      explain: {
+        en: m('V = s³') + ' with ' + m('s = 4.7') + ' gives ' + m('4.7³') + '.',
+        es: m('V = s³') + ' con ' + m('s = 4.7') + ' da ' + m('4.7³') + '.'
+      }
+    },
+    {
+      id: 'q3b', group: 'powers', number: '3B', type: 'number', std: '6.EE.A.1', points: 1,
+      typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
+      stem: {
+        en: 'Use a calculator to evaluate your expression. What is the volume of the jewelry box? Enter your answer in cubic inches.',
+        es: 'Usa una calculadora para evaluar tu expresión. ¿Cuál es el volumen de la caja de joyería? Escribe tu respuesta en pulgadas cúbicas.'
+      },
+      label: { en: 'Cubic inches', es: 'Pulgadas cúbicas' },
+      accept: ['103.823'],
+      placeholder: 'cubic inches',
+      hints: [
+        { en: m('4.7 × 4.7 = 22.09'), es: m('4.7 × 4.7 = 22.09') },
+        { en: m('22.09 × 4.7 = 103.823'), es: m('22.09 × 4.7 = 103.823') }
+      ],
+      wrong: { en: 'Multiply 4.7 by itself three times. Check the decimal places.', es: 'Multiplica 4.7 por sí mismo tres veces. Revisa los decimales.' },
+      explain: {
+        en: m('4.7³ = 4.7 × 4.7 × 4.7 = 103.823') + ' cubic inches.',
+        es: m('4.7³ = 4.7 × 4.7 × 4.7 = 103.823') + ' pulgadas cúbicas.'
+      }
+    },
+    {
+      id: 'q4', group: 'powers', number: '4', type: 'choice', std: '6.EE.A.1', points: 1,
+      typeLabel: { en: 'Choose one', es: 'Elige una' },
+      stem: {
+        en: 'A student is evaluating an expression that starts with ' + power(3, 2) + '. Which statement correctly describes how the student should evaluate ' + power(3, 2) + '?',
+        es: 'Un estudiante evalúa una expresión que empieza con ' + power(3, 2) + '. ¿Qué oración describe correctamente cómo debe evaluar ' + power(3, 2) + '?'
+      },
+      options: {
+        en: ['Multiply 3 by 2', 'Add 3 and 2', 'Multiply 3 by itself', 'Multiply 3 by itself three times'],
+        es: ['Multiplicar 3 por 2', 'Sumar 3 y 2', 'Multiplicar 3 por sí mismo', 'Multiplicar 3 por sí mismo tres veces']
+      },
+      correct: [2],
+      feedback: {
+        en: [
+          '3 × 2 doubles the base. An exponent is not a factor.',
+          'An exponent tells you to multiply, not add.',
+          '3² means 3 × 3.',
+          'Three factors of 3 is 3³, not 3².'
+        ],
+        es: [
+          '3 × 2 duplica la base. Un exponente no es un factor.',
+          'El exponente indica multiplicar, no sumar.',
+          '3² significa 3 × 3.',
+          'Tres factores de 3 es 3³, no 3².'
+        ]
+      },
+      hints: [
+        { en: 'The exponent counts how many times the base is used as a factor.', es: 'El exponente cuenta cuántas veces se usa la base como factor.' },
+        { en: '3² has two factors of 3.', es: '3² tiene dos factores de 3.' }
+      ],
+      wrong: { en: 'An exponent counts factors. It does not multiply the base by the exponent.', es: 'Un exponente cuenta factores. No multiplica la base por el exponente.' },
+      explain: {
+        en: power(3, 2) + ' means 3 used as a factor 2 times: ' + m('3 × 3 = 9') + '.',
+        es: power(3, 2) + ' significa 3 usado como factor 2 veces: ' + m('3 × 3 = 9') + '.'
+      }
+    },
+
+    /* ---- Parts of an expression ---- */
+    {
+      id: 'q5', group: 'parts', number: '5', type: 'multi', std: '6.EE.A.2.b', points: 1,
+      typeLabel: { en: 'Select all that apply', es: 'Selecciona todas las que correspondan' },
+      stem: {
+        en: 'Which sentences about the expression ' + m('3s + ½ + 4s² + 6s + 9') + ' are true? Choose all that apply.',
+        es: '¿Qué oraciones sobre la expresión ' + m('3s + ½ + 4s² + 6s + 9') + ' son verdaderas? Elige todas las que correspondan.'
+      },
+      options: {
+        en: [
+          '3, 4 and 6 are coefficients.',
+          '½ and 9 are constants.',
+          'There are 5 terms.',
+          '3s and 6s are like terms.',
+          '3s, 4s² and 6s are like terms.'
+        ],
+        es: [
+          '3, 4 y 6 son coeficientes.',
+          '½ y 9 son constantes.',
+          'Hay 5 términos.',
+          '3s y 6s son términos semejantes.',
+          '3s, 4s² y 6s son términos semejantes.'
+        ]
+      },
+      correct: [0, 1, 2, 3],
+      feedback: {
+        en: [
+          '3 multiplies s, 4 multiplies s², and 6 multiplies s.',
+          '½ and 9 have no variable, so they are constants.',
+          'List them: 3s, ½, 4s², 6s and 9.',
+          'Same variable and same exponent (s¹), so they are like terms.',
+          'The exponents differ (s¹ and s²), so they are not like terms.'
+        ],
+        es: [
+          '3 multiplica a s, 4 multiplica a s² y 6 multiplica a s.',
+          '½ y 9 no tienen variable, así que son constantes.',
+          'Cuéntalos: 3s, ½, 4s², 6s y 9.',
+          'Misma variable y mismo exponente (s¹), así que son términos semejantes.',
+          'Los exponentes son diferentes (s¹ y s²), así que no son términos semejantes.'
+        ]
+      },
+      hints: [
+        { en: 'List the terms first: 3s, ½, 4s², 6s, 9.', es: 'Primero lista los términos: 3s, ½, 4s², 6s, 9.' },
+        { en: 'A constant has no variable. Like terms need the same variable with the same exponent.', es: 'Una constante no tiene variable. Los términos semejantes necesitan la misma variable con el mismo exponente.' }
+      ],
+      wrong: { en: 'Check each sentence against the expression, one at a time.', es: 'Comprueba cada oración con la expresión, una por una.' },
+      explain: {
+        en: 'The expression has 5 terms. The coefficients are 3, 4 and 6. The constants are ½ and 9. Only 3s and 6s are like terms.',
+        es: 'La expresión tiene 5 términos. Los coeficientes son 3, 4 y 6. Las constantes son ½ y 9. Solo 3s y 6s son términos semejantes.'
+      }
+    },
+
+    /* ---- Write and evaluate expressions ---- */
+    {
+      id: 'q6', group: 'write', number: '6', type: 'text', std: '6.EE.A.2.a', points: 1,
+      typeLabel: { en: 'Enter an expression', es: 'Escribe una expresión' },
+      stem: {
+        en: 'Enter an algebraic expression for this situation. Use ' + m('a') + ' as the variable. Six less than seven and one-half times the number of acres of land Joe has.',
+        es: 'Escribe una expresión algebraica para esta situación. Usa ' + m('a') + ' como variable. Seis menos que siete y medio veces el número de acres de tierra que tiene Joe.'
+      },
+      label: { en: 'Algebraic expression', es: 'Expresión algebraica' },
+      accept: ['7.5a-6', '7.5*a-6'],
+      placeholder: '7.5a − 6',
+      note: { en: 'Use the variable a. Keep the coefficients as decimals.', es: 'Usa la variable a. Escribe los coeficientes como decimales.' },
+      hints: [
+        { en: 'Seven and one-half times ' + m('a') + ' is ' + m('7.5a') + '.', es: 'Siete y medio veces ' + m('a') + ' es ' + m('7.5a') + '.' },
+        { en: '“Six less than” means subtract 6 from that product.', es: '“Seis menos que” significa restar 6 a ese producto.' }
+      ],
+      wrong: { en: '“Less than” subtracts 6 from the product. It does not subtract the product from 6.', es: '“Menos que” resta 6 al producto. No resta el producto de 6.' },
+      explain: {
+        en: m('7.5a − 6') + '. The product comes first, then 6 is taken away.',
+        es: m('7.5a − 6') + '. Primero va el producto y luego se quita 6.'
+      }
+    },
+    {
+      id: 'q7', group: 'write', number: '7', type: 'number', std: '6.EE.A.2.c', points: 1,
+      typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
+      stem: {
+        en: 'A school is preparing supply bags for an event. Each bag requires ' + frac(3, 4) + ' yard of ribbon. The school prepares 16 bags and uses 3 more yards of ribbon for decorations. The expression ' + m('16a + b') + ' represents the total ribbon, where ' + m('a') + ' is the ribbon for each bag and ' + m('b') + ' is the ribbon for decorations. How many total yards of ribbon does the school use?',
+        es: 'Una escuela prepara bolsas de útiles para un evento. Cada bolsa necesita ' + frac(3, 4) + ' de yarda de listón. La escuela prepara 16 bolsas y usa 3 yardas más de listón para las decoraciones. La expresión ' + m('16a + b') + ' representa el listón total, donde ' + m('a') + ' es el listón de cada bolsa y ' + m('b') + ' es el listón de las decoraciones. ¿Cuántas yardas de listón usa la escuela en total?'
+      },
+      label: { en: 'Total yards', es: 'Yardas en total' },
+      accept: ['15'],
+      placeholder: 'yards',
+      hints: [
+        { en: 'Substitute ' + m('a = ¾') + ' and ' + m('b = 3') + '.', es: 'Sustituye ' + m('a = ¾') + ' y ' + m('b = 3') + '.' },
+        { en: m('16 × ¾ = 12') + '. Then add the 3 yards for decorations.', es: m('16 × ¾ = 12') + '. Luego suma las 3 yardas de las decoraciones.' }
+      ],
+      wrong: { en: 'Multiply the ribbon for one bag by 16, then add the decoration ribbon.', es: 'Multiplica el listón de una bolsa por 16 y luego suma el listón de las decoraciones.' },
+      explain: {
+        en: m('16 × ¾ + 3 = 12 + 3 = 15') + ' yards.',
+        es: m('16 × ¾ + 3 = 12 + 3 = 15') + ' yardas.'
+      }
+    },
+    {
+      id: 'q8a', group: 'write', number: '8A', type: 'choice', std: '6.EE.A.2.c', points: 1,
+      typeLabel: { en: 'Choose one', es: 'Elige una' },
+      stem: {
+        en: 'Jared and Missy are buying refreshments for their class party. Jared is buying a variety case of juice for $20. Missy is buying ' + m('g') + ' cartons of grape juice for $2 each and ' + m('a') + ' cartons of apple juice for $3 each. Which algebraic expression represents the difference between what Missy paid and what Jared paid?',
+        es: 'Jared y Missy compran refrescos para la fiesta de su clase. Jared compra un paquete variado de jugos por $20. Missy compra ' + m('g') + ' cartones de jugo de uva a $2 cada uno y ' + m('a') + ' cartones de jugo de manzana a $3 cada uno. ¿Qué expresión algebraica representa la diferencia entre lo que pagó Missy y lo que pagó Jared?'
+      },
+      options: {
+        en: [m('(2g + 3a) − 20'), m('20 − 2g + 3a'), m('20 − 2a + 3g'), m('(3g + 2a) − 20')],
+        es: [m('(2g + 3a) − 20'), m('20 − 2g + 3a'), m('20 − 2a + 3g'), m('(3g + 2a) − 20')]
+      },
+      correct: [0],
+      feedback: {
+        en: [
+          'Missy pays 2g + 3a. Subtract Jared’s 20 to show how much more she paid.',
+          '20 − 2g + 3a does not subtract all of Missy’s total from 20.',
+          '20 − 2a + 3g swaps the prices and the order of the subtraction.',
+          '(3g + 2a) − 20 swaps the prices: grape juice is $2 and apple juice is $3.'
+        ],
+        es: [
+          'Missy paga 2g + 3a. Resta los 20 de Jared para mostrar cuánto más pagó ella.',
+          '20 − 2g + 3a no resta todo el total de Missy de 20.',
+          '20 − 2a + 3g cambia los precios y el orden de la resta.',
+          '(3g + 2a) − 20 cambia los precios: el jugo de uva cuesta $2 y el de manzana $3.'
+        ]
+      },
+      hints: [
+        { en: 'Missy’s total is ' + m('2g + 3a') + '.', es: 'El total de Missy es ' + m('2g + 3a') + '.' },
+        { en: '“Difference” means subtract Jared’s $20 from Missy’s total.', es: '“Diferencia” significa restar los $20 de Jared al total de Missy.' }
+      ],
+      wrong: { en: 'Match each price with its juice: grape $2, apple $3. Then subtract 20.', es: 'Une cada precio con su jugo: uva $2, manzana $3. Luego resta 20.' },
+      explain: {
+        en: m('(2g + 3a) − 20') + '. Missy pays 2g + 3a; Jared pays 20.',
+        es: m('(2g + 3a) − 20') + '. Missy paga 2g + 3a; Jared paga 20.'
+      }
+    },
+    {
+      id: 'q8b', group: 'write', number: '8B', type: 'number', std: '6.EE.A.2.c', points: 1,
+      typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
+      stem: {
+        en: 'Missy buys 4 cartons of grape juice and 8 cartons of apple juice. How much more does she spend than Jared? Enter the answer in dollars.',
+        es: 'Missy compra 4 cartones de jugo de uva y 8 cartones de jugo de manzana. ¿Cuánto más gasta ella que Jared? Escribe la respuesta en dólares.'
+      },
+      label: { en: 'Dollars more', es: 'Dólares de más' },
+      accept: ['12'],
+      placeholder: 'dollars',
+      hints: [
+        { en: m('2 × 4 + 3 × 8'), es: m('2 × 4 + 3 × 8') },
+        { en: m('8 + 24 = 32') + '. Then subtract Jared’s $20.', es: m('8 + 24 = 32') + '. Luego resta los $20 de Jared.' }
+      ],
+      wrong: { en: 'Find Missy’s total first, then subtract 20.', es: 'Primero halla el total de Missy y luego resta 20.' },
+      explain: {
+        en: m('2 × 4 + 3 × 8 = 8 + 24 = 32') + '. Missy pays $32, which is ' + m('32 − 20 = 12') + ' dollars more than Jared.',
+        es: m('2 × 4 + 3 × 8 = 8 + 24 = 32') + '. Missy paga $32, que son ' + m('32 − 20 = 12') + ' dólares más que Jared.'
+      }
+    },
+
+    /* ---- Equivalent expressions ---- */
+    {
+      id: 'q9', group: 'equiv', number: '9', type: 'open', std: '6.EE.A.4', points: 2,
+      typeLabel: { en: 'Explain your thinking', es: 'Explica tu razonamiento' },
+      stem: {
+        en: 'Are the expressions ' + m('3(x + 2) + 2x') + ' and ' + m('2(x + 3) + 3x') + ' equivalent? Explain.',
+        es: '¿Son equivalentes las expresiones ' + m('3(x + 2) + 2x') + ' y ' + m('2(x + 3) + 3x') + '? Explica.'
+      },
+      frame: {
+        en: '3(x + 2) + 2x = ___ + ___ + ___ = ___. 2(x + 3) + 3x = ___. They are / are not equivalent because ___.',
+        es: '3(x + 2) + 2x = ___ + ___ + ___ = ___. 2(x + 3) + 3x = ___. Son / no son equivalentes porque ___.'
+      },
+      label: { en: 'Your explanation', es: 'Tu explicación' },
+      checklist: {
+        en: ['I used the distributive property on both expressions.', 'I combined like terms.', 'I said whether they are equivalent and why.'],
+        es: ['Usé la propiedad distributiva en las dos expresiones.', 'Combiné los términos semejantes.', 'Dije si son equivalentes y por qué.']
+      },
+      hints: [
+        { en: 'Use the distributive property on each expression.', es: 'Usa la propiedad distributiva en cada expresión.' },
+        { en: m('3x + 6 + 2x') + ' and ' + m('2x + 6 + 3x') + '. Combine like terms.', es: m('3x + 6 + 2x') + ' y ' + m('2x + 6 + 3x') + '. Combina los términos semejantes.' },
+        { en: 'Both simplify to ' + m('5x + 6') + '.', es: 'Las dos se simplifican a ' + m('5x + 6') + '.' }
+      ],
+      model: {
+        en: '3(x + 2) + 2x = 3x + 6 + 2x = 5x + 6. 2(x + 3) + 3x = 2x + 6 + 3x = 5x + 6. Both simplify to the same expression, so they are equivalent for every value of x.',
+        es: '3(x + 2) + 2x = 3x + 6 + 2x = 5x + 6. 2(x + 3) + 3x = 2x + 6 + 3x = 5x + 6. Las dos se simplifican a la misma expresión, así que son equivalentes para todo valor de x.'
+      }
+    },
+    {
+      id: 'q10', group: 'equiv', number: '10', type: 'choice', std: '6.EE.A.4', points: 1,
+      typeLabel: { en: 'Choose one', es: 'Elige una' },
+      stem: {
+        en: 'Which expression is equivalent to ' + m('4x + 12') + '?',
+        es: '¿Qué expresión es equivalente a ' + m('4x + 12') + '?'
+      },
+      options: {
+        en: [m('2(2x + 4) + 2'), m('2(2x + 3) + 9'), m('4(x + 2) + 4'), m('8(½x + 2) − 2')],
+        es: [m('2(2x + 4) + 2'), m('2(2x + 3) + 9'), m('4(x + 2) + 4'), m('8(½x + 2) − 2')]
+      },
+      correct: [2],
+      feedback: {
+        en: [
+          '2(2x + 4) + 2 = 4x + 8 + 2 = 4x + 10.',
+          '2(2x + 3) + 9 = 4x + 6 + 9 = 4x + 15.',
+          '4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12.',
+          '8(½x + 2) − 2 = 4x + 16 − 2 = 4x + 14.'
+        ],
+        es: [
+          '2(2x + 4) + 2 = 4x + 8 + 2 = 4x + 10.',
+          '2(2x + 3) + 9 = 4x + 6 + 9 = 4x + 15.',
+          '4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12.',
+          '8(½x + 2) − 2 = 4x + 16 − 2 = 4x + 14.'
+        ]
+      },
+      hints: [
+        { en: 'Distribute first, then combine like terms.', es: 'Primero distribuye y luego combina términos semejantes.' },
+        { en: 'For the correct one: ' + m('4(x + 2) + 4 = 4x + 8 + 4') + '.', es: 'Para la correcta: ' + m('4(x + 2) + 4 = 4x + 8 + 4') + '.' }
+      ],
+      wrong: { en: 'Simplify each option to a two-term expression and compare with 4x + 12.', es: 'Simplifica cada opción a una expresión de dos términos y compárala con 4x + 12.' },
+      explain: {
+        en: m('4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12') + '.',
+        es: m('4(x + 2) + 4 = 4x + 8 + 4 = 4x + 12') + '.'
+      }
+    },
+
+    /* ---- GCF and LCM ---- */
+    {
+      id: 'q11', group: 'factors', number: '11', type: 'fields', std: '6.NS.B.4', points: 1,
+      typeLabel: { en: 'Enter three numbers', es: 'Escribe tres números' },
+      stem: {
+        en: 'A chef made 36 spring rolls and 64 baozi. She will serve them on identical plates. There will be the same number of spring rolls on each plate, and the same number of baozi on each plate. What is the greatest number of plates the chef can create? How many of each item will there be on each plate?',
+        es: 'Una chef hizo 36 rollos de primavera y 64 baozi. Los servirá en platos idénticos. Habrá la misma cantidad de rollos de primavera en cada plato y la misma cantidad de baozi en cada plato. ¿Cuál es el mayor número de platos que puede crear? ¿Cuántos de cada alimento habrá en cada plato?'
+      },
+      fields: [
+        { label: { en: 'Plates', es: 'Platos' }, accept: ['4'], placeholder: 'plates' },
+        { label: { en: 'Spring rolls on each plate', es: 'Rollos de primavera en cada plato' }, accept: ['9'], placeholder: 'spring rolls' },
+        { label: { en: 'Baozi on each plate', es: 'Baozi en cada plato' }, accept: ['16'], placeholder: 'baozi' }
+      ],
+      hints: [
+        { en: 'The greatest number of plates is the GCF of 36 and 64.', es: 'El mayor número de platos es el MCD de 36 y 64.' },
+        { en: 'Factors of 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. Factors of 64: 1, 2, 4, 8, 16, 32, 64.', es: 'Factores de 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. Factores de 64: 1, 2, 4, 8, 16, 32, 64.' },
+        { en: 'Divide each total by the GCF.', es: 'Divide cada total entre el MCD.' }
+      ],
+      wrong: { en: 'Find the GCF first. Then divide each total by that number.', es: 'Primero halla el MCD. Luego divide cada total entre ese número.' },
+      explain: {
+        en: 'GCF(36, 64) = 4. So there are 4 plates, with ' + m('36 ÷ 4 = 9') + ' spring rolls and ' + m('64 ÷ 4 = 16') + ' baozi on each plate.',
+        es: 'MCD(36, 64) = 4. Así que hay 4 platos, con ' + m('36 ÷ 4 = 9') + ' rollos de primavera y ' + m('64 ÷ 4 = 16') + ' baozi en cada plato.'
+      }
+    },
+    {
+      id: 'q12', group: 'factors', number: '12', type: 'number', std: '6.NS.B.4', points: 1,
+      typeLabel: { en: 'Enter a number', es: 'Escribe un número' },
+      stem: {
+        en: 'Edgardo bikes a lap every 9 minutes. Roberto bikes a lap every 12 minutes. If they start at the same time, after how many minutes will they reach the starting point together for the first time?',
+        es: 'Edgardo da una vuelta en bicicleta cada 9 minutos. Roberto da una vuelta cada 12 minutos. Si empiezan al mismo tiempo, ¿después de cuántos minutos llegan juntos al punto de partida por primera vez?'
+      },
+      label: { en: 'Minutes', es: 'Minutos' },
+      accept: ['36'],
+      placeholder: 'minutes',
+      hints: [
+        { en: 'List multiples of 9 and multiples of 12.', es: 'Haz una lista de los múltiplos de 9 y de los múltiplos de 12.' },
+        { en: '9, 18, 27, 36 … and 12, 24, 36 …', es: '9, 18, 27, 36 … y 12, 24, 36 …' }
+      ],
+      wrong: { en: 'They meet at the first multiple the two lists share.', es: 'Se encuentran en el primer múltiplo que comparten las dos listas.' },
+      explain: {
+        en: 'The LCM of 9 and 12 is 36, so they meet at the start after 36 minutes.',
+        es: 'El MCM de 9 y 12 es 36, así que se encuentran en el punto de partida después de 36 minutos.'
+      }
+    },
+    {
+      id: 'q13', group: 'factors', number: '13', type: 'open', std: '6.EE.A.3', points: 2,
+      typeLabel: { en: 'Explain your thinking', es: 'Explica tu razonamiento' },
+      stem: {
+        en: 'Use the greatest common factor to write ' + m('28x + 42') + ' as a product of a sum. Explain.',
+        es: 'Usa el máximo común divisor para escribir ' + m('28x + 42') + ' como el producto de una suma. Explica.'
+      },
+      frame: {
+        en: 'The GCF of 28 and 42 is ___. 28x + 42 = ___ ( ___ x + ___ ). I divided each term by the GCF, so ___.',
+        es: 'El MCD de 28 y 42 es ___. 28x + 42 = ___ ( ___ x + ___ ). Dividí cada término entre el MCD, así que ___.'
+      },
+      label: { en: 'Your explanation', es: 'Tu explicación' },
+      checklist: {
+        en: ['I found the GCF of 28 and 42.', 'I divided both terms by the GCF.', 'I wrote a product of a sum and checked it by distributing.'],
+        es: ['Hallé el MCD de 28 y 42.', 'Dividí los dos términos entre el MCD.', 'Escribí un producto de una suma y lo comprobé distribuyendo.']
+      },
+      hints: [
+        { en: 'Factors of 28: 1, 2, 4, 7, 14, 28. Factors of 42: 1, 2, 3, 6, 7, 14, 21, 42.', es: 'Factores de 28: 1, 2, 4, 7, 14, 28. Factores de 42: 1, 2, 3, 6, 7, 14, 21, 42.' },
+        { en: 'The GCF is 14.', es: 'El MCD es 14.' },
+        { en: m('28x ÷ 14 = 2x') + ' and ' + m('42 ÷ 14 = 3') + '.', es: m('28x ÷ 14 = 2x') + ' y ' + m('42 ÷ 14 = 3') + '.' }
+      ],
+      model: {
+        en: 'The GCF of 28 and 42 is 14. 28x ÷ 14 = 2x and 42 ÷ 14 = 3, so 28x + 42 = 14(2x + 3). Check: 14(2x + 3) = 28x + 42.',
+        es: 'El MCD de 28 y 42 es 14. 28x ÷ 14 = 2x y 42 ÷ 14 = 3, así que 28x + 42 = 14(2x + 3). Comprobación: 14(2x + 3) = 28x + 42.'
+      }
+    }
+  ];
+
+  var GROUPS = [
+    { id: 'powers', title: { en: 'Powers and exponents', es: 'Potencias y exponentes' }, range: { en: 'Questions 1–4', es: 'Preguntas 1–4' } },
+    { id: 'parts', title: { en: 'Parts of an expression', es: 'Partes de una expresión' }, range: { en: 'Question 5', es: 'Pregunta 5' } },
+    { id: 'write', title: { en: 'Write and evaluate algebraic expressions', es: 'Escribir y evaluar expresiones algebraicas' }, range: { en: 'Questions 6–8', es: 'Preguntas 6–8' } },
+    { id: 'equiv', title: { en: 'Equivalent expressions', es: 'Expresiones equivalentes' }, range: { en: 'Questions 9–10', es: 'Preguntas 9–10' } },
+    { id: 'factors', title: { en: 'Greatest common factor and least common multiple', es: 'Máximo común divisor y mínimo común múltiplo' }, range: { en: 'Questions 11–13', es: 'Preguntas 11–13' } }
+  ];
+
+  var TOTAL = ITEMS.length;
+  var KEY = 'ewl-u6-test-practice-v1';
+  var state = { v: 1, lang: 'en', values: {}, status: {}, hints: {} };
+
+  /* ---------- storage ---------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || saved.v !== 1) return;
+      state.lang = saved.lang === 'es' ? 'es' : 'en';
+      state.values = saved.values && typeof saved.values === 'object' ? saved.values : {};
+      state.status = saved.status && typeof saved.status === 'object' ? saved.status : {};
+      state.hints = saved.hints && typeof saved.hints === 'object' ? saved.hints : {};
+    } catch (err) { /* storage can be blocked; practice still works */ }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { /* ignore */ }
+  }
+
+  /* ---------- answer normalising ---------- */
+  var SUP = { '⁰': '^0', '¹': '^1', '²': '^2', '³': '^3', '⁴': '^4', '⁵': '^5', '⁶': '^6', '⁷': '^7', '⁸': '^8', '⁹': '^9' };
+  function norm(raw) {
+    var s = String(raw == null ? '' : raw).toLowerCase().trim();
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (ch) { return SUP[ch] || ch; });
+    s = s.replace(/\*\*/g, '^');
+    s = s.replace(/[\u2212\u2013\u2014]/g, '-');
+    s = s.replace(/[×·∙•⋅]/g, '*');
+    s = s.replace(/÷/g, '/');
+    s = s.replace(/[,$\s]/g, '');
+    return s;
+  }
+  function firstNumber(raw) {
+    var found = norm(raw).match(/-?\d*\.?\d+/);
+    return found ? Number(found[0]) : NaN;
+  }
+  function matchesAny(raw, accept) {
+    var value = norm(raw);
+    if (!value) return false;
+    for (var i = 0; i < accept.length; i += 1) {
+      if (value === norm(accept[i])) return true;
+    }
+    return false;
+  }
+
+  function isEmptyValue(v) {
+    if (v == null) return true;
+    if (Array.isArray(v)) return v.every(function (x) { return String(x == null ? '' : x).trim() === ''; });
+    return String(v).trim() === '';
+  }
+
+  /* ---------- grading ---------- */
+  function evaluate(item, value) {
+    if (item.type === 'choice') return Number(value) === item.correct[0];
+    if (item.type === 'multi') {
+      if (!Array.isArray(value) || value.length !== item.correct.length) return false;
+      var picked = value.map(Number).sort(function (a, b) { return a - b; });
+      var want = item.correct.slice().sort(function (a, b) { return a - b; });
+      return picked.every(function (n, i) { return n === want[i]; });
+    }
+    if (item.type === 'text') return matchesAny(value, item.accept);
+    if (item.type === 'number') {
+      var got = firstNumber(value);
+      var wantNum = Number(item.accept[0]);
+      return Number.isFinite(got) && Math.abs(got - wantNum) < 1e-9;
+    }
+    if (item.type === 'fields') {
+      if (!Array.isArray(value)) return false;
+      return item.fields.every(function (field, i) {
+        var gotField = firstNumber(value[i]);
+        var wantField = Number(field.accept[0]);
+        return Number.isFinite(gotField) && Math.abs(gotField - wantField) < 1e-9;
+      });
+    }
+    return false;
+  }
+
+  /* ---------- rendering ---------- */
+  function optionsHTML(item) {
+    var html = '<fieldset class="choices"><legend class="sr-only">' + bi('Choose your answer', 'Elige tu respuesta') + '</legend>';
+    item.options.en.forEach(function (_, i) {
+      var inputType = item.type === 'multi' ? 'checkbox' : 'radio';
+      html += '<label class="opt" for="' + item.id + '-' + i + '">' +
+        '<input type="' + inputType + '" id="' + item.id + '-' + i + '" name="' + item.id + '" value="' + i + '" data-item="' + item.id + '" data-index="' + i + '">' +
+        '<span class="optlabel"><span class="lang-en">' + item.options.en[i] + '</span><span class="lang-es" lang="es">' + item.options.es[i] + '</span></span>' +
+        '</label>';
+    });
+    return html + '</fieldset>';
+  }
+
+  function controlsHTML(item) {
+    var html = '';
+    if (item.type === 'text' || item.type === 'number') {
+      html += '<div class="answer-field"><label for="' + item.id + '-in">' +
+        bi(item.label.en, item.label.es) + '</label>' +
+        '<input type="text" id="' + item.id + '-in" data-item="' + item.id + '" data-field="0" inputmode="' +
+        (item.type === 'number' ? 'decimal' : 'text') + '" autocomplete="off" spellcheck="false" placeholder="' +
+        item.placeholder + '"></div>';
+      if (item.note) html += '<p class="field-note">' + bi(item.note.en, item.note.es) + '</p>';
+    } else if (item.type === 'fields') {
+      html += '<div class="answer-row">';
+      item.fields.forEach(function (field, i) {
+        html += '<div class="answer-field"><label for="' + item.id + '-in-' + i + '">' + bi(field.label.en, field.label.es) + '</label>' +
+          '<input type="text" id="' + item.id + '-in-' + i + '" data-item="' + item.id + '" data-field="' + i + '" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="' + field.placeholder + '"></div>';
+      });
+      html += '</div>';
+    } else if (item.type === 'open') {
+      html += '<p class="frame">' + bi(item.frame.en, item.frame.es) + '</p>' +
+        '<div class="answer-field"><label for="' + item.id + '-in">' + bi(item.label.en, item.label.es) + '</label>' +
+        '<textarea id="' + item.id + '-in" data-item="' + item.id + '" data-field="0" spellcheck="true"></textarea></div>' +
+        '<fieldset><legend>' + bi('Before you check, ask yourself', 'Antes de revisar, pregúntate') + '</legend><ul class="reasons">' +
+        item.checklist.en.map(function (_, i) {
+          return '<li><span class="lang-en">' + item.checklist.en[i] + '</span><span class="lang-es" lang="es">' + item.checklist.es[i] + '</span></li>';
+        }).join('') + '</ul></fieldset>';
+    }
+    return html;
+  }
+
+  function actionsHTML(item) {
+    var checkLabel = item.type === 'open'
+      ? bi('Check my thinking', 'Revisar mi razonamiento')
+      : bi('Check my answer', 'Revisar mi respuesta');
+    var html = '<div class="actions">' +
+      '<button type="button" class="btn btn-check" data-check="' + item.id + '">' + checkLabel + '</button>' +
+      '<button type="button" class="btn btn-hint" data-hint="' + item.id + '">' + bi('Show a hint', 'Mostrar una pista') + '</button>' +
+      '<span class="hintcount" data-hintcount="' + item.id + '"></span></div>' +
+      '<div class="hintbox" data-hintbox="' + item.id + '" hidden></div>';
+    return html;
+  }
+
+  function itemHTML(item) {
+    var head = '<div class="q-head">' +
+      '<span class="qn">' + bi('Question', 'Pregunta') + ' ' + item.number + '</span>' +
+      '<span class="q-type">' + bi(item.typeLabel.en, item.typeLabel.es) + '</span>' +
+      '<span class="q-std">' + item.std + '</span>' +
+      '<span class="q-pts">' + item.points + (item.points === 1 ? ' pt' : ' pts') + '</span>' +
+      '</div>';
+    var control = (item.type === 'choice' || item.type === 'multi') ? optionsHTML(item) : controlsHTML(item);
+    return '<section class="q" id="' + item.id + '" data-qid="' + item.id + '" aria-labelledby="' + item.id + '-h">' +
+      '<h3 id="' + item.id + '-h" class="sr-only">' + bi('Question', 'Pregunta') + ' ' + item.number + '</h3>' +
+      head +
+      '<div class="stem">' + bi(item.stem.en, item.stem.es) + '</div>' +
+      control +
+      actionsHTML(item) +
+      '<div class="feedback" data-fb="' + item.id + '" role="status" aria-live="polite"></div>' +
+      '</section>';
+  }
+
+  function render() {
+    var host = document.getElementById('questions');
+    var html = '';
+    GROUPS.forEach(function (group) {
+      var items = ITEMS.filter(function (item) { return item.group === group.id; });
+      if (!items.length) return;
+      html += '<section class="group" aria-labelledby="g-' + group.id + '">' +
+        '<div class="group-head"><h2 id="g-' + group.id + '">' + bi(group.title.en, group.title.es) + '</h2>' +
+        '<p>' + bi(group.range.en, group.range.es) + '</p></div>' +
+        items.map(itemHTML).join('') +
+        '</section>';
+    });
+    host.innerHTML = html;
+    applyLang();
+    syncInputs();
+    paintProgress();
+  }
+
+  /* ---------- language ---------- */
+  function applyLang() {
+    document.documentElement.setAttribute('data-lang', state.lang);
+    document.querySelectorAll('[data-lang-set]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-set') === state.lang ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- input sync ---------- */
+  function syncInputs() {
+    document.querySelectorAll('.q input[type="text"], .q textarea').forEach(function (input) {
+      var id = input.getAttribute('data-item');
+      var field = Number(input.getAttribute('data-field') || 0);
+      var value = state.values[id];
+      if (Array.isArray(value)) input.value = value[field] == null ? '' : value[field];
+      else if (typeof value === 'string') input.value = value;
+    });
+    document.querySelectorAll('.q input[type="radio"], .q input[type="checkbox"]').forEach(function (input) {
+      var id = input.getAttribute('data-item');
+      var index = Number(input.getAttribute('data-index'));
+      var value = state.values[id];
+      if (Array.isArray(value)) input.checked = value.indexOf(index) !== -1;
+      else input.checked = Number(value) === index;
+    });
+    ITEMS.forEach(function (item) {
+      renderHints(item);
+      if (state.status[item.id] && (state.status[item.id].checked || state.status[item.id].reviewed)) {
+        applyFeedback(item);
+      }
+      paintCard(item);
+    });
+  }
+
+  function setValue(id, field, raw, isChoice) {
+    var item = ITEMS.filter(function (i) { return i.id === id; })[0];
+    if (!item) return;
+    if (isChoice) {
+      if (item.type === 'multi') {
+        var list = Array.isArray(state.values[id]) ? state.values[id].slice() : [];
+        var at = list.indexOf(field);
+        if (at === -1) list.push(field); else list.splice(at, 1);
+        state.values[id] = list;
+      } else {
+        state.values[id] = field;
+      }
+    } else if (item.type === 'fields') {
+      var values = Array.isArray(state.values[id]) ? state.values[id].slice() : [];
+      while (values.length < item.fields.length) values.push('');
+      values[field] = raw;
+      state.values[id] = values;
+    } else {
+      state.values[id] = raw;
+    }
+    save();
+  }
+
+  /* ---------- hints ---------- */
+  function hintCount(id) { return Number(state.hints[id] || 0); }
+
+  function renderHints(item) {
+    var box = document.querySelector('[data-hintbox="' + item.id + '"]');
+    var countEl = document.querySelector('[data-hintcount="' + item.id + '"]');
+    var button = document.querySelector('[data-hint="' + item.id + '"]');
+    if (!box || !countEl || !button) return;
+    var shown = Math.min(hintCount(item.id), item.hints.length);
+    if (shown > 0) {
+      box.hidden = false;
+      box.innerHTML = '<p><strong>' + bi('Hints', 'Pistas') + ' ' + shown + ' / ' + item.hints.length + '</strong></p><ol>' +
+        item.hints.slice(0, shown).map(function (hint) { return '<li>' + bi(hint.en, hint.es) + '</li>'; }).join('') +
+        '</ol>';
+    } else {
+      box.hidden = true;
+      box.innerHTML = '';
+    }
+    if (shown >= item.hints.length) {
+      button.disabled = true;
+      countEl.innerHTML = bi('All hints are shown.', 'Todas las pistas están a la vista.');
+    } else {
+      button.disabled = false;
+      countEl.innerHTML = shown > 0 ? bi('Help shown: ' + shown, 'Ayuda mostrada: ' + shown) : '';
+    }
+  }
+
+  /* ---------- feedback ---------- */
+  function reasonItems(item, selected) {
+    var rows = [];
+    var correct = item.correct.map(Number);
+    if (item.type === 'choice') {
+      var picked = Number(selected);
+      if (correct.indexOf(picked) === -1) {
+        rows.push({ label: item.options.en[picked], en: item.feedback.en[picked], es: item.feedback.es[picked] });
+      }
+      return rows;
+    }
+    (Array.isArray(selected) ? selected : []).map(Number).forEach(function (i) {
+      if (correct.indexOf(i) === -1) {
+        rows.push({ label: item.options.en[i], en: item.feedback.en[i], es: item.feedback.es[i] });
+      }
+    });
+    correct.forEach(function (i) {
+      if ((Array.isArray(selected) ? selected.map(Number) : []).indexOf(i) === -1) {
+        rows.push({ label: item.options.en[i], en: item.feedback.en[i], es: item.feedback.es[i], missed: true });
+      }
+    });
+    return rows;
+  }
+
+  function applyFeedback(item) {
+    var holder = document.querySelector('[data-fb="' + item.id + '"]');
+    if (!holder) return;
+    var status = state.status[item.id] || {};
+    var value = state.values[item.id];
+
+    if (item.type === 'open') {
+      if (!status.reviewed) { holder.innerHTML = ''; return; }
+      holder.innerHTML = '<div class="fb-card fb-ok">' +
+        '<p class="fb-head">' + bi('Your answer is saved. Compare it with a strong answer.', 'Tu respuesta está guardada. Compárala con una respuesta fuerte.') + '</p>' +
+        '<div class="model"><h4>' + bi('A strong answer', 'Una respuesta fuerte') + '</h4><p>' + bi(item.model.en, item.model.es) + '</p></div>' +
+        '<p class="why"><b>' + bi('Why', 'Por qué') + ':</b> ' + bi(item.explain ? item.explain.en : '', item.explain ? item.explain.es : '') + '</p>' +
+        '</div>';
+      return;
+    }
+
+    if (!status.checked) { holder.innerHTML = ''; return; }
+
+    if (status.ok) {
+      holder.innerHTML = '<div class="fb-card fb-ok">' +
+        '<p class="fb-head">' + bi('Correct.', 'Correcto.') + '</p>' +
+        '<p class="why"><b>' + bi('Why', 'Por qué') + ':</b> ' + bi(item.explain.en, item.explain.es) + '</p>' +
+        '</div>';
+      return;
+    }
+
+    var html = '<div class="fb-card fb-no">' +
+      '<p class="fb-head">' + bi('Not yet.', 'Todavía no.') + '</p>' +
+      '<p>' + bi(item.wrong.en, item.wrong.es) + '</p>';
+    var rows = (item.type === 'choice' || item.type === 'multi') ? reasonItems(item, value) : [];
+    if (rows.length) {
+      html += '<ul class="reasons">';
+      rows.forEach(function (row) {
+        var label = '<span class="math">' + (row.missed ? bi('Not chosen: ', 'No elegida: ') : bi('Your choice: ', 'Tu elección: ')) + row.label + '</span>';
+        html += '<li>' + label + ' — ' + bi(row.en, row.es) + '</li>';
+      });
+      html += '</ul>';
+    }
+    html += '<p class="why"><b>' + bi('Why', 'Por qué') + ':</b> ' + bi(item.explain.en, item.explain.es) + '</p></div>';
+    holder.innerHTML = html;
+  }
+
+  function paintCard(item) {
+    var card = document.getElementById(item.id);
+    if (!card) return;
+    var status = state.status[item.id] || {};
+    card.classList.toggle('is-ok', !!(status.ok || status.reviewed));
+    card.classList.toggle('is-retry', !!(status.checked && !status.ok && !status.reviewed));
+  }
+
+  function paintProgress() {
+    var done = 0;
+    var firstOk = 0;
+    var helped = 0;
+    ITEMS.forEach(function (item) {
+      var status = state.status[item.id] || {};
+      if (status.checked || status.reviewed) done += 1;
+      if (status.firstOk) firstOk += 1;
+      if (hintCount(item.id) > 0) helped += 1;
+    });
+    var bar = document.getElementById('bar');
+    if (bar) bar.style.width = Math.round((done / TOTAL) * 100) + '%';
+    var line = document.getElementById('progress-text');
+    if (line) {
+      line.innerHTML = bi(
+        'Checked ' + done + ' of ' + TOTAL + ' · Correct on the first check: ' + firstOk + ' · Hints used on: ' + helped,
+        'Revisadas ' + done + ' de ' + TOTAL + ' · Correctas en la primera revisión: ' + firstOk + ' · Pistas usadas en: ' + helped
+      );
+    }
+  }
+
+  /* ---------- actions ---------- */
+  function check(item) {
+    var value = state.values[item.id];
+    if (isEmptyValue(value)) {
+      var holder = document.querySelector('[data-fb="' + item.id + '"]');
+      if (holder) {
+        holder.innerHTML = '<div class="fb-card fb-no"><p class="fb-head">' +
+          bi('Write or choose an answer first.', 'Primero escribe o elige una respuesta.') + '</p></div>';
+      }
+      return;
+    }
+
+    if (item.type === 'open') {
+      var status = state.status[item.id] || { attempts: 0 };
+      if (String(value).trim().length < 20) {
+        var box = document.querySelector('[data-fb="' + item.id + '"]');
+        if (box) {
+          box.innerHTML = '<div class="fb-card fb-no"><p class="fb-head">' +
+            bi('Write a little more so your reasoning is clear.', 'Escribe un poco más para que tu razonamiento sea claro.') + '</p></div>';
+        }
+        return;
+      }
+      status.reviewed = true;
+      state.status[item.id] = status;
+      save();
+      applyFeedback(item);
+      paintCard(item);
+      paintProgress();
+      return;
+    }
+
+    var previous = state.status[item.id] || { attempts: 0 };
+    var signature = JSON.stringify(value);
+    var repeated = previous.sig === signature;
+    var ok = evaluate(item, value);
+    if (!repeated) previous.attempts = (previous.attempts || 0) + 1;
+    previous.sig = signature;
+    previous.checked = true;
+    previous.ok = ok;
+    if (previous.attempts === 1) previous.firstOk = ok;
+    state.status[item.id] = previous;
+    save();
+    applyFeedback(item);
+    paintCard(item);
+    paintProgress();
+  }
+
+  function reset() {
+    var message = state.lang === 'es'
+      ? '¿Empezar de nuevo? Se borran las respuestas guardadas en este dispositivo.'
+      : 'Start over? The answers saved on this device will be cleared.';
+    if (!window.confirm(message)) return;
+    state.values = {};
+    state.status = {};
+    state.hints = {};
+    save();
+    render();
+    var main = document.getElementById('main');
+    if (main && typeof main.scrollIntoView === 'function') main.scrollIntoView({ block: 'start' });
+  }
+
+  /* ---------- wiring ---------- */
+  load();
+
+  document.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!input.matches || !input.matches('.q input[type="radio"], .q input[type="checkbox"]')) return;
+    setValue(input.getAttribute('data-item'), Number(input.getAttribute('data-index')), '', true);
+    paintProgress();
+  });
+
+  document.addEventListener('input', function (event) {
+    var input = event.target;
+    if (!input.matches || !input.matches('.q input[type="text"], .q textarea')) return;
+    setValue(input.getAttribute('data-item'), Number(input.getAttribute('data-field') || 0), input.value, false);
+    paintProgress();
+  });
+
+  document.addEventListener('click', function (event) {
+    var langBtn = event.target.closest('[data-lang-set]');
+    if (langBtn) {
+      state.lang = langBtn.getAttribute('data-lang-set') === 'es' ? 'es' : 'en';
+      save();
+      applyLang();
+      paintProgress();
+      return;
+    }
+    var checkBtn = event.target.closest('[data-check]');
+    if (checkBtn) {
+      var item = ITEMS.filter(function (i) { return i.id === checkBtn.getAttribute('data-check'); })[0];
+      if (item) check(item);
+      return;
+    }
+    var hintBtn = event.target.closest('[data-hint]');
+    if (hintBtn) {
+      var id = hintBtn.getAttribute('data-hint');
+      var target = ITEMS.filter(function (i) { return i.id === id; })[0];
+      if (target) {
+        state.hints[id] = Math.min(hintCount(id) + 1, target.hints.length);
+        save();
+        renderHints(target);
+        paintProgress();
+      }
+    }
+  });
+
+  var printBtn = document.getElementById('print-btn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  var resetBtn = document.getElementById('reset-btn');
+  if (resetBtn) resetBtn.addEventListener('click', reset);
+
+  render();
+})();
+</script>
+</body>
+</html>

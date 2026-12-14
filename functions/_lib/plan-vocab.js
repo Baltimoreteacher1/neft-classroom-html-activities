@@ -5489,6 +5489,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/unit-6-test-practice/",
+    title: "Unit 6 Test Practice — Expressions, Exponents, GCF and LCM",
+    category: "Hub",
+    unit: null,
+  },
+  {
     path: "/curriculum/unit-7-adventure-review/",
     title:
       "Polar Station Zero — Unit 7 Review Adventure (Rational Numbers and the Coordinate Plane)",
