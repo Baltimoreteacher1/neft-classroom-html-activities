@@ -82,6 +82,8 @@ const VIEW_LOADERS = {
   "teacher-experience": () => import("./views/teacher-experience.js"),
   "listen-for-clue": () => import("./views/listen-for-clue.js"),
   "domain-lab": () => import("./views/domain-lab.js"),
+  // Four-Domain Quest: one school situation played Listen → Speak → Read → Write (src/four-domains/).
+  "four-domains": () => import("./views/four-domains.js"),
   test: () => import("./views/test.js"),
   tests: () => import("./views/tests.js"),
   "wida-tests": () => import("./views/wida-tests.js"),
@@ -279,6 +281,8 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "listen-for-clue") return { ...r, view: a, round: Number(q.get("round") || 0) };
   // Context Lab: /domain-lab[/<Domain>[/<taskId>]] (src/views/domain-lab.js).
   if (a === "domain-lab") return { ...r, view: a, labDomain: b || "", labId: c || "" };
+  // Four-Domain Quest: /four-domains[/<questId>[/<stage>]] (src/views/four-domains.js).
+  if (a === "four-domains") return { ...r, view: a, id: b || "", stage: c || "" };
   // Access Prep skill builders: /access-prep/<skill>/<set> (src/prep/view.js); /access-prep alone is the hub.
   if (a === "access-prep") return { ...r, view: a, id: b || "", setId: c || "", tab: q.get("tab") || "" };
   // TWR: /twr, /twr/<strategy>, /twr/<strategy>/<set> (src/views/twr.js, src/twr/view.js).

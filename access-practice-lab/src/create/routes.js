@@ -438,6 +438,10 @@ export const ROUTES = Object.freeze({
     `${STUDENT_ONLY} Context Lab: listening scenes, partner talk, reading graphics and TWR planning built from its own task data.`,
     { tray: false },
   ),
+  "four-domains": excluded(
+    `${STUDENT_ONLY} Four-Domain Quest: one situation played through listening, speaking, reading and writing.`,
+    { tray: false },
+  ),
   play: excluded(STUDENT_ONLY, { tray: false }),
   "session-done": excluded(STUDENT_ONLY, { tray: false }),
   students: excluded(STUDENT_ONLY, { tray: false }),
