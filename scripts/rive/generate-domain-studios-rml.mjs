@@ -19,9 +19,9 @@ import { fileURLToPath } from "node:url";
 import {
   BEACON_SPOTS,
   DOMAIN_STUDIO_META,
+  isoBoxFaces,
   STUDIO_BOX,
   STUDIO_INK,
-  isoBoxFaces,
 } from "../../access-practice-lab/src/domain-studios/studio-art.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -76,12 +76,44 @@ const group = (id, name, ...items) =>
   `<DataConverterGroup name="${name}" id="${id}">${items.map((c) => `<DataConverterGroupItem converterId="${c}"/>`).join("")}</DataConverterGroup>`;
 
 /** Builds a 3-face isometric box as an array of 3 RML <Shape> items (left, right, top) relative to origin (ox, oy). */
-function isoBoxShapes(prefix, faces, { topFill, leftFill, rightFill, strokeHex = STUDIO_INK.navy, sw = 1.6, ox = 0, oy = 0, attrs = "", extra = "" }) {
+function isoBoxShapes(
+  prefix,
+  faces,
+  {
+    topFill,
+    leftFill,
+    rightFill,
+    strokeHex = STUDIO_INK.navy,
+    sw = 1.6,
+    ox = 0,
+    oy = 0,
+    attrs = "",
+    extra = "",
+  },
+) {
   const shift = (pts) => pts.map(([x, y]) => [x - ox, y - oy]);
   return [
-    shape(`${prefix}_left`, { attrs, extra }, polygon(shift(faces.left)), fill(leftFill), stroke(strokeHex, sw, ` join="round"`)),
-    shape(`${prefix}_right`, { attrs, extra }, polygon(shift(faces.right)), fill(rightFill), stroke(strokeHex, sw, ` join="round"`)),
-    shape(`${prefix}_top`, { attrs, extra }, polygon(shift(faces.top)), fill(topFill), stroke(strokeHex, sw, ` join="round"`)),
+    shape(
+      `${prefix}_left`,
+      { attrs, extra },
+      polygon(shift(faces.left)),
+      fill(leftFill),
+      stroke(strokeHex, sw, ` join="round"`),
+    ),
+    shape(
+      `${prefix}_right`,
+      { attrs, extra },
+      polygon(shift(faces.right)),
+      fill(rightFill),
+      stroke(strokeHex, sw, ` join="round"`),
+    ),
+    shape(
+      `${prefix}_top`,
+      { attrs, extra },
+      polygon(shift(faces.top)),
+      fill(topFill),
+      stroke(strokeHex, sw, ` join="round"`),
+    ),
   ];
 }
 
@@ -101,7 +133,13 @@ function buildBaseStage({ domain, progressProp, converters, paint }) {
 
   // Atmospheric studio card backdrop + soft horizon halo + ground shadow
   paint.push(
-    shape("cardBg", { x: w / 2, y: h / 2 }, rect(w - 2, h - 2, 18), fill(STUDIO_INK.paper), stroke(STUDIO_INK.line, 1.8)),
+    shape(
+      "cardBg",
+      { x: w / 2, y: h / 2 },
+      rect(w - 2, h - 2, 18),
+      fill(STUDIO_INK.paper),
+      stroke(STUDIO_INK.line, 1.8),
+    ),
     shape("horizonGlow", { x: 180, y: 82 }, ellipse(248, 108), fill(meta.soft)),
     shape("floorShadow", { x: 180, y: 176 }, ellipse(264, 42), fill(STUDIO_INK.track)),
   );
@@ -152,7 +190,11 @@ function buildBaseStage({ domain, progressProp, converters, paint }) {
     const rId = `3:${10 + i}`;
     const gId = `3:${15 + i}`;
     const cId = `3:${20 + i}`;
-    converters.push(range(rId, `BeaconR${i}`, lo, hi), glide(gId, `BeaconG${i}`, 0.35), group(cId, `BeaconC${i}`, rId, gId));
+    converters.push(
+      range(rId, `BeaconR${i}`, lo, hi),
+      glide(gId, `BeaconG${i}`, 0.35),
+      group(cId, `BeaconC${i}`, rId, gId),
+    );
 
     const beaconNode = node(`beacon_${i}`, { x: gx, y: gy, id: `1:${10 + i}` }, [
       ...isoBoxShapes(`bBase${i}`, basePed, {
@@ -192,14 +234,7 @@ function buildBaseStage({ domain, progressProp, converters, paint }) {
   const rays = [];
   for (let k = 0; k < 12; k++) {
     const a = (k / 12) * Math.PI * 2;
-    rays.push(
-      segment(
-        Math.cos(a) * 44,
-        Math.sin(a) * 26,
-        Math.cos(a) * 68,
-        Math.sin(a) * 40,
-      ),
-    );
+    rays.push(segment(Math.cos(a) * 44, Math.sin(a) * 26, Math.cos(a) * 68, Math.sin(a) * 40));
   }
   const finishForeground = () => {
     paint.push(...frontBeacons);
@@ -212,7 +247,16 @@ function buildBaseStage({ domain, progressProp, converters, paint }) {
   return finishForeground;
 }
 
-function buildStandardStateMachine({ name, stageProp, activeProp, triggerProp, stagePoses, activeAnim, restActiveAnim, burstTargetId = "1:50" }) {
+function buildStandardStateMachine({
+  name,
+  stageProp,
+  activeProp,
+  triggerProp,
+  stagePoses,
+  activeAnim,
+  restActiveAnim,
+  burstTargetId = "1:50",
+}) {
   const anims = [];
   // Stage poses 0..3
   for (let s = 0; s <= 3; s++) {
@@ -229,11 +273,14 @@ function buildStandardStateMachine({ name, stageProp, activeProp, triggerProp, s
   const pop = [kf(1, 0), kf(1.14, 10), kf(0.97, 20), kf(1, 32, "hold")];
   anims.push(
     `<LinearAnimation loopValue="oneShot" duration="1" name="burstRest" id="4:30">${keyed(burstTargetId, { scaleX: hold(1), scaleY: hold(1) })}${keyed("1:90", { opacity: hold(0), scaleX: hold(0.85), scaleY: hold(0.85) })}</LinearAnimation>`,
-    `<LinearAnimation loopValue="oneShot" duration="48" name="burstPop" id="4:31">${keyed(burstTargetId, { scaleX: pop, scaleY: pop })}${keyed("1:90", {
-      opacity: [kf(0, 0, "linear"), kf(1, 8, "linear"), kf(1, 24, "linear"), kf(0, 48, "hold")],
-      scaleX: [kf(0.82, 0, "linear"), kf(1.22, 48, "hold")],
-      scaleY: [kf(0.82, 0, "linear"), kf(1.22, 48, "hold")],
-    })}</LinearAnimation>`,
+    `<LinearAnimation loopValue="oneShot" duration="48" name="burstPop" id="4:31">${keyed(burstTargetId, { scaleX: pop, scaleY: pop })}${keyed(
+      "1:90",
+      {
+        opacity: [kf(0, 0, "linear"), kf(1, 8, "linear"), kf(1, 24, "linear"), kf(0, 48, "hold")],
+        scaleX: [kf(0.82, 0, "linear"), kf(1.22, 48, "hold")],
+        scaleY: [kf(0.82, 0, "linear"), kf(1.22, 48, "hold")],
+      },
+    )}</LinearAnimation>`,
   );
 
   const stageAny = [0, 1, 2, 3]
@@ -276,7 +323,12 @@ function buildListening() {
   const P = { progress: "2:2", stage: "2:3", playing: "2:4", pulse: "2:5" };
   const converters = [];
   const paint = [];
-  const finishForeground = buildBaseStage({ domain: "Listening", progressProp: P.progress, converters, paint });
+  const finishForeground = buildBaseStage({
+    domain: "Listening",
+    progressProp: P.progress,
+    converters,
+    paint,
+  });
 
   // 3 concentric isometric acoustic wave ellipses on the floor
   [0, 1, 2].forEach((i) => {
@@ -306,9 +358,21 @@ function buildListening() {
         ox: tx,
         oy: ty,
       }),
-      shape("speakerConeOuter", { x: -10, y: 24 }, ellipse(18, 22), fill(STUDIO_INK.amber), stroke(STUDIO_INK.navy, 1.8)),
+      shape(
+        "speakerConeOuter",
+        { x: -10, y: 24 },
+        ellipse(18, 22),
+        fill(STUDIO_INK.amber),
+        stroke(STUDIO_INK.navy, 1.8),
+      ),
       shape("speakerConeInner", { x: -10, y: 24 }, ellipse(8, 10), fill(STUDIO_INK.navy)),
-      shape("speakerRightCone", { x: 11, y: 24 }, ellipse(14, 18), fill(STUDIO_INK.cream), stroke(STUDIO_INK.navy, 1.6)),
+      shape(
+        "speakerRightCone",
+        { x: 11, y: 24 },
+        ellipse(14, 18),
+        fill(STUDIO_INK.cream),
+        stroke(STUDIO_INK.navy, 1.6),
+      ),
       node("apexCrown", { x: 0, y: 0, id: "1:51" }, [
         ...isoBoxShapes("crown", crown, {
           topFill: STUDIO_INK.amber,
@@ -397,12 +461,14 @@ ${converters.join("\n")}
         progress: {
           type: "number",
           range: [0, 1],
-          source: "Computed by host listening studio/activity model from audio plays, clue tags, and verified items (0..1)",
+          source:
+            "Computed by host listening studio/activity model from audio plays, clue tags, and verified items (0..1)",
         },
         stage: {
           type: "number",
           range: [0, 3],
-          source: "Host listening phase: 0 ready, 1 listening/clues active, 2 hint/recheck, 3 outcome unlocked",
+          source:
+            "Host listening phase: 0 ready, 1 listening/clues active, 2 hint/recheck, 3 outcome unlocked",
         },
         playing: {
           type: "boolean",
@@ -425,7 +491,12 @@ function buildReading() {
   const P = { progress: "2:2", stage: "2:3", scanning: "2:4", unlock: "2:5" };
   const converters = [];
   const paint = [];
-  const finishForeground = buildBaseStage({ domain: "Reading", progressProp: P.progress, converters, paint });
+  const finishForeground = buildBaseStage({
+    domain: "Reading",
+    progressProp: P.progress,
+    converters,
+    paint,
+  });
 
   // Central Reading Monument (1:50): 3 Rising Evidence Pillars (1:60..62), Keystone Arch (1:51), Open 3D Folio Codex, Gliding Lens (1:52)
   const desk = isoBoxFaces({ u: 0, v: 10, z: 16, wu: 84, wv: 58, h: 12, cy: 138 });
@@ -503,7 +574,12 @@ function buildReading() {
       shape("evHighlightL", { x: -18, y: -4 }, rect(18, 4, 2), fill(STUDIO_INK.amber)),
       shape("evHighlightR", { x: 18, y: -2 }, rect(20, 4, 2), fill(STUDIO_INK.teal)),
       node("languageLens", { x: -16, y: -14, id: "1:52" }, [
-        shape("lensHandle", {}, segment(8, 8, 17, 17), stroke(STUDIO_INK.navy, 3.2, ` cap="round"`)),
+        shape(
+          "lensHandle",
+          {},
+          segment(8, 8, 17, 17),
+          stroke(STUDIO_INK.navy, 3.2, ` cap="round"`),
+        ),
         shape("lensRim", {}, ellipse(20, 20), fill("#E6F6F5"), stroke(STUDIO_INK.tealDark, 2.6)),
       ]),
     ]),
@@ -567,12 +643,14 @@ ${converters.join("\n")}
         progress: {
           type: "number",
           range: [0, 1],
-          source: "Computed by host reading model from passage completion, pinned evidence sentences, and verified questions (0..1)",
+          source:
+            "Computed by host reading model from passage completion, pinned evidence sentences, and verified questions (0..1)",
         },
         stage: {
           type: "number",
           range: [0, 3],
-          source: "Host reading phase: 0 reading, 1 evidence pinned, 2 recheck text clue, 3 keystone idea verified",
+          source:
+            "Host reading phase: 0 reading, 1 evidence pinned, 2 recheck text clue, 3 keystone idea verified",
         },
         scanning: {
           type: "boolean",
@@ -595,7 +673,12 @@ function buildSpeaking() {
   const P = { progress: "2:2", stage: "2:3", speaking: "2:4", energy: "2:5", celebrate: "2:6" };
   const converters = [];
   const paint = [];
-  const finishForeground = buildBaseStage({ domain: "Speaking", progressProp: P.progress, converters, paint });
+  const finishForeground = buildBaseStage({
+    domain: "Speaking",
+    progressProp: P.progress,
+    converters,
+    paint,
+  });
 
   const tier1 = isoBoxFaces({ u: 0, v: 4, z: 16, wu: 92, wv: 72, h: 10, cy: 138 });
   const tier2 = isoBoxFaces({ u: 0, v: 4, z: 26, wu: 58, wv: 46, h: 12, cy: 138 });
@@ -611,7 +694,13 @@ function buildSpeaking() {
   const auraNodes = [0, 1, 2].map((i) =>
     shape(
       `aura_${i}`,
-      { x: 0, y: -14, id: `1:${70 + i}`, attrs: ` opacity="0.3"`, extra: bind(P.energy, 18, "3:62") },
+      {
+        x: 0,
+        y: -14,
+        id: `1:${70 + i}`,
+        attrs: ` opacity="0.3"`,
+        extra: bind(P.energy, 18, "3:62"),
+      },
       ellipse(34 + i * 20, 22 + i * 13),
       stroke(i === 1 ? STUDIO_INK.amber : STUDIO_INK.coral, 2.5),
     ),
@@ -643,7 +732,13 @@ function buildSpeaking() {
       ...auraNodes,
       node("micHead", { x: 0, y: -12, id: "1:51" }, [
         shape("micStem", {}, segment(0, 12, 0, 2), stroke(STUDIO_INK.navy, 3, ` cap="round"`)),
-        shape("micCapsule", { x: 0, y: -8 }, rect(15, 22, 7.5), fill(STUDIO_INK.coral), stroke(STUDIO_INK.navy, 2)),
+        shape(
+          "micCapsule",
+          { x: 0, y: -8 },
+          rect(15, 22, 7.5),
+          fill(STUDIO_INK.coral),
+          stroke(STUDIO_INK.navy, 2),
+        ),
         shape("micGrille", { x: 0, y: -11 }, rect(9, 3, 1.5), fill(STUDIO_INK.amber)),
       ]),
     ]),
@@ -715,12 +810,14 @@ ${converters.join("\n")}
         progress: {
           type: "number",
           range: [0, 1],
-          source: "Computed by host speaking model from plan slots, word pins, takes/turns, and self-check items (0..1)",
+          source:
+            "Computed by host speaking model from plan slots, word pins, takes/turns, and self-check items (0..1)",
         },
         stage: {
           type: "number",
           range: [0, 3],
-          source: "Host speaking phase: 0 plan, 1 rehearse/words, 2 record/converse, 3 self-checked/complete",
+          source:
+            "Host speaking phase: 0 plan, 1 rehearse/words, 2 record/converse, 3 self-checked/complete",
         },
         speaking: {
           type: "boolean",
@@ -729,7 +826,8 @@ ${converters.join("\n")}
         energy: {
           type: "number",
           range: [0, 1],
-          source: "Smoothed microphone loudness envelope (0..1) or active rehearsal level computed on device",
+          source:
+            "Smoothed microphone loudness envelope (0..1) or active rehearsal level computed on device",
         },
         celebrate: {
           type: "trigger",
@@ -748,7 +846,12 @@ function buildWriting() {
   const P = { progress: "2:2", stage: "2:3", drafting: "2:4", build: "2:5" };
   const converters = [];
   const paint = [];
-  const finishForeground = buildBaseStage({ domain: "Writing", progressProp: P.progress, converters, paint });
+  const finishForeground = buildBaseStage({
+    domain: "Writing",
+    progressProp: P.progress,
+    converters,
+    paint,
+  });
 
   const baseClaim = isoBoxFaces({ u: 0, v: 8, z: 16, wu: 92, wv: 64, h: 14, cy: 138 });
   const [bx, by] = baseClaim.centerTop;
@@ -765,7 +868,11 @@ function buildWriting() {
     ["3:49", "3:50", "3:51", 0.79, 0.98],
   ];
   tiers.forEach(([rId, gId, cId, lo, hi], idx) => {
-    converters.push(range(rId, `TierR${idx}`, lo, hi), glide(gId, `TierG${idx}`, 0.4), group(cId, `TierC${idx}`, rId, gId));
+    converters.push(
+      range(rId, `TierR${idx}`, lo, hi),
+      glide(gId, `TierG${idx}`, 0.4),
+      group(cId, `TierC${idx}`, rId, gId),
+    );
   });
 
   paint.push(
@@ -826,15 +933,19 @@ function buildWriting() {
         ox: bx,
         oy: by,
       }),
-      node("cohesionBridge", { x: 0, y: 0, id: "1:51", attrs: ` opacity="0"`, extra: bind(P.progress, 18, "3:48") }, [
-        ...isoBoxShapes("bridgeSpan", span, {
-          topFill: STUDIO_INK.amber,
-          leftFill: STUDIO_INK.amberDark,
-          rightFill: STUDIO_INK.navy,
-          ox: bx,
-          oy: by,
-        }),
-      ]),
+      node(
+        "cohesionBridge",
+        { x: 0, y: 0, id: "1:51", attrs: ` opacity="0"`, extra: bind(P.progress, 18, "3:48") },
+        [
+          ...isoBoxShapes("bridgeSpan", span, {
+            topFill: STUDIO_INK.amber,
+            leftFill: STUDIO_INK.amberDark,
+            rightFill: STUDIO_INK.navy,
+            ox: bx,
+            oy: by,
+          }),
+        ],
+      ),
       // Tier 4: Polished Revision Spire + Floating Nib Beacon (node 1:52)
       node("revisionSpire", { x: 0, y: 0, id: "1:52" }, [
         ...isoBoxShapes("spireGhost", spire, {
@@ -928,7 +1039,8 @@ ${converters.join("\n")}
         progress: {
           type: "number",
           range: [0, 1],
-          source: "Computed by host writing model from plan notes, word/sentence development, linking connectors, and checks (0..1)",
+          source:
+            "Computed by host writing model from plan notes, word/sentence development, linking connectors, and checks (0..1)",
         },
         stage: {
           type: "number",
@@ -941,7 +1053,8 @@ ${converters.join("\n")}
         },
         build: {
           type: "trigger",
-          source: "Fired by the host when a writing check, evidence insertion, or draft revision is recorded",
+          source:
+            "Fired by the host when a writing check, evidence insertion, or draft revision is recorded",
         },
       },
     },

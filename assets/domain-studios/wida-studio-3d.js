@@ -47,11 +47,15 @@ function wireUncrowdedShell(domain) {
   const toggleBtn = bar.querySelector("[data-ws3-toggle-drawer]");
   const pill = bar.querySelector("[data-ws3-task-pill]");
 
-  const getCards = () => [...sidebar.querySelectorAll(".concept-card, button[data-task], #sidebarNav button")];
+  const getCards = () => [
+    ...sidebar.querySelectorAll(".concept-card, button[data-task], #sidebarNav button"),
+  ];
 
   const syncTaskPill = () => {
     const cards = getCards();
-    const activeIdx = cards.findIndex((c) => c.classList.contains("active") || c.getAttribute("aria-current") === "true");
+    const activeIdx = cards.findIndex(
+      (c) => c.classList.contains("active") || c.getAttribute("aria-current") === "true",
+    );
     const heading =
       document.getElementById("currentTaskHeading")?.textContent?.trim() ||
       cards[activeIdx]?.textContent?.trim()?.replace(/\s+/g, " ")?.slice(0, 48) ||
@@ -93,7 +97,9 @@ function wireUncrowdedShell(domain) {
     if (!cards.length) return;
     const curIdx = Math.max(
       0,
-      cards.findIndex((c) => c.classList.contains("active") || c.getAttribute("aria-current") === "true"),
+      cards.findIndex(
+        (c) => c.classList.contains("active") || c.getAttribute("aria-current") === "true",
+      ),
     );
     const nextIdx = (curIdx + dir + cards.length) % cards.length;
     cards[nextIdx]?.click();
@@ -155,16 +161,29 @@ function mountStandaloneWorkbench(domain) {
       } else if (t.closest("#modelCanvas")) {
         clues += 1;
         getInst()?.update({ plays, clues, answered, solved, burst: clues === 1 });
-      } else if (t.closest(".option-btn, .choice-btn, .pm-opt, [role='radio'], input[type='radio']")) {
+      } else if (
+        t.closest(".option-btn, .choice-btn, .pm-opt, [role='radio'], input[type='radio']")
+      ) {
         answered = true;
         getInst()?.update({ plays, clues, answered, solved });
       } else if (t.closest("[id*='Check'], [id*='check'], .pm-check-btn")) {
         setTimeout(() => {
-          const fb = document.querySelector("#feedbackBox, #pmFeedback, .feedback-banner, [role='status']");
+          const fb = document.querySelector(
+            "#feedbackBox, #pmFeedback, .feedback-banner, [role='status']",
+          );
           const txt = (fb?.textContent || "").toLowerCase();
-          const ok = /correct|right|great|well done|exact/.test(txt) && !/not quite|try again|incorrect/.test(txt);
+          const ok =
+            /correct|right|great|well done|exact/.test(txt) &&
+            !/not quite|try again|incorrect/.test(txt);
           if (ok) solved = true;
-          getInst()?.update({ plays: Math.max(1, plays), clues, answered: true, checked: true, solved, burst: ok });
+          getInst()?.update({
+            plays: Math.max(1, plays),
+            clues,
+            answered: true,
+            checked: true,
+            solved,
+            burst: ok,
+          });
         }, 80);
       }
     });
@@ -235,7 +254,14 @@ function mountStandaloneWorkbench(domain) {
       } else if (t.closest("input[type='checkbox'], [id*='Model'], [onclick*='Model']")) {
         planned = true;
         if (t.matches?.("input[type='checkbox']")) checks += 1;
-        getInst()?.update({ planned, pins, takes, speaking: recording, checks, solved: takes > 0 && checks > 0 });
+        getInst()?.update({
+          planned,
+          pins,
+          takes,
+          speaking: recording,
+          checks,
+          solved: takes > 0 && checks > 0,
+        });
       }
     });
   } else if (domain === "Writing") {

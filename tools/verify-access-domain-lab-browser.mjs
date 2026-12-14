@@ -174,7 +174,7 @@ async function main() {
     await press(page, '[data-ds3-workbench="Listening"] [data-ds3-mode="calm"]');
     check(
       "studio: calm 2D mode keeps a visible SVG fallback",
-      await page.locator('[data-ds3-rive-host] .ds3-fallback-svg').isVisible(),
+      await page.locator("[data-ds3-rive-host] .ds3-fallback-svg").isVisible(),
     );
     await press(page, '[data-ds3-workbench="Listening"] [data-ds3-mode="3d"]');
     await page.waitForTimeout(400);
@@ -182,7 +182,7 @@ async function main() {
       "studio: 3D switch renders or safely falls back",
       (await page.locator("[data-ds3-three-wrap]").isVisible()) ||
         ((await page.locator('[data-ds3-mode="calm"]').getAttribute("aria-pressed")) === "true" &&
-          (await page.locator('[data-ds3-rive-host] .ds3-fallback-svg').isVisible())),
+          (await page.locator("[data-ds3-rive-host] .ds3-fallback-svg").isVisible())),
     );
     check(
       "listening: answers locked before listening",

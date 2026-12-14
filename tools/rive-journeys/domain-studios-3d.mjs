@@ -16,13 +16,18 @@ export default async function ({ browser, base, check, axeScan, sleep }) {
   const roomRive = await page
     .waitForFunction(
       () => {
-        const host = document.querySelector("[data-ds3-workbench='Listening'] [data-ds3-rive-host]");
+        const host = document.querySelector(
+          "[data-ds3-workbench='Listening'] [data-ds3-rive-host]",
+        );
         return host?.dataset.rive === "on" || Boolean(host?.querySelector("svg.ds3-fallback-svg"));
       },
       null,
       { timeout: 12000 },
     )
-    .then(() => true, () => false);
+    .then(
+      () => true,
+      () => false,
+    );
   check("domain-studios-3d: Listening Room mounts Rive 2.5D workbench", roomRive);
 
   // Milestone click updates live coaching text
@@ -50,9 +55,10 @@ export default async function ({ browser, base, check, axeScan, sleep }) {
   // 2. Standalone 4 Domain Studios (/wida-access/{listening,reading,speaking,writing}/)
   for (const slug of ["listening", "reading", "speaking", "writing"]) {
     await page.goto(`${base}/wida-access/${slug}/`, { waitUntil: "domcontentloaded" });
-    const mounted = await page
-      .waitForSelector("[data-ds3-workbench]", { timeout: 10000 })
-      .then(() => true, () => false);
+    const mounted = await page.waitForSelector("[data-ds3-workbench]", { timeout: 10000 }).then(
+      () => true,
+      () => false,
+    );
     check(`domain-studios-3d: /wida-access/${slug}/ mounts 3D + Rive studio workbench`, mounted);
 
     if (slug !== "reading") {
@@ -63,11 +69,15 @@ export default async function ({ browser, base, check, axeScan, sleep }) {
         if (!shell || !btn) return false;
         const startedClosed = shell.dataset.ws3Drawer === "closed";
         btn.click();
-        const opened = shell.dataset.ws3Drawer === "open" && btn.getAttribute("aria-expanded") === "true";
+        const opened =
+          shell.dataset.ws3Drawer === "open" && btn.getAttribute("aria-expanded") === "true";
         btn.click();
         return startedClosed && opened && shell.dataset.ws3Drawer === "closed";
       });
-      check(`domain-studios-3d: /wida-access/${slug}/ uncrowded task drawer toggles cleanly`, drawerWorks);
+      check(
+        `domain-studios-3d: /wida-access/${slug}/ uncrowded task drawer toggles cleanly`,
+        drawerWorks,
+      );
     }
     await axeScan(page, "[data-ds3-workbench]", `Standalone ${slug} studio workbench`);
   }
@@ -85,7 +95,13 @@ export default async function ({ browser, base, check, axeScan, sleep }) {
     const hasSvg = Boolean(wb?.querySelector("svg.ds3-fallback-svg"));
     const noCanvas = !wb?.querySelector("[data-ds3-rive-host] canvas");
     const fits = document.documentElement.scrollWidth <= window.innerWidth + 2;
-    return { hasSvg, noCanvas, fits, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
+    return {
+      hasSvg,
+      noCanvas,
+      fits,
+      sw: document.documentElement.scrollWidth,
+      iw: window.innerWidth,
+    };
   });
   check(
     "domain-studios-3d: 390px + reduced-motion + ?rive=off renders static SVG with zero horizontal overflow",
@@ -94,6 +110,10 @@ export default async function ({ browser, base, check, axeScan, sleep }) {
   );
   await calmCtx.close();
 
-  check("domain-studios-3d: zero uncaught page errors across all studio surfaces", pageErrors.length === 0, pageErrors.join("; "));
+  check(
+    "domain-studios-3d: zero uncaught page errors across all studio surfaces",
+    pageErrors.length === 0,
+    pageErrors.join("; "),
+  );
   await ctx.close();
 }
