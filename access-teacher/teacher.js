@@ -166,7 +166,6 @@ async function render() {
       visible.filter((r) => S.keys.has(r.id)).map(async (r) => [r.id, await keyHTML(r)]),
     ),
   );
-  const tests = index.tests.filter((t) => t.band === S.band);
   const weeks = road?.[S.band]?.weeks || [];
   const levelsOf = (d) => Object.keys(index.bands[S.band].domains[d].levels);
   const forms = S.band === "6-8" ? Object.entries(shared.officialForms || {}) : [];
@@ -290,21 +289,7 @@ async function render() {
         : ""
     }
 
-    ${early ? "" : html`<section class="th-sec" id="tests" aria-labelledby="testsTitle">
-      <header class="th-sec-head"><div><h2 id="testsTitle">Practice tests</h2></div>${TAG_STUDENT}</header>
-      <div class="th-grid">
-        ${tests.map(
-          (t) =>
-            html`<article class="th-card">
-              <h3>${t.title}</h3>
-              <p class="fine">${t.kind} · ${t.items} questions · ~${t.minutes} min</p>
-              <div class="th-card-actions">${openLink(`${BASE}/test/${t.id}`, "Open test")}${studentCopyBtn(`${BASE}/test/${t.id}`)}</div>
-            </article>`,
-        )}
-      </div>
-    </section>
-
-    <section class="th-sec" id="printables" aria-labelledby="printTitle">
+    ${early ? "" : html`<section class="th-sec" id="printables" aria-labelledby="printTitle">
       <header class="th-sec-head"><div><h2 id="printTitle">Printable packets</h2>
       <p class="fine">
         Student packets have no answers. Teacher packets add answer keys, listening scripts and
@@ -344,7 +329,7 @@ async function render() {
     </section>`}
     ${early ? html`<section class="th-sec" id="printables" aria-labelledby="printTitle">
       <header class="th-sec-head"><div><h2 id="printTitle">Printing for ${BAND_INFO[S.band].label}</h2>
-      <p class="fine">Packets are built for grades 3–5 and 6–8. Every ${BAND_INFO[S.band].label} activity prints from its own paper page: open the activity above and use its print button. There are no practice tests for this band.</p></div></header>
+      <p class="fine">Packets are built for grades 3–5 and 6–8. Every ${BAND_INFO[S.band].label} activity prints from its own paper page: open the activity above and use its print button. ${BAND_INFO[S.band].label} practice tests are in the WIDA practice tests section.</p></div></header>
     </section>` : ""}
 
     ${

@@ -24,7 +24,6 @@
   <link rel="stylesheet" href="/access-practice-lab/acc.css">
 <link rel="stylesheet" href="/access-practice-lab/acc-engine.css">
     <link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.13" />
-    <link rel="stylesheet" href="/access-teacher/esol-domains.css?v=2026.12.14" />
 <script type="module" src="/access-practice-lab/src/acc/shell.js"></script>
 </head>
   <body class="th-body" data-acc-section="teacher">
@@ -141,9 +140,9 @@
                   <li data-lib-id="printables"><a class="th-lib-card" href="#printables" data-lib-target="printables">
                     <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#print"></use></svg></span>
                     <span class="th-lib-text"><strong>Printable packets</strong><span>Student and teacher packets, Word or PDF.</span></span></a></li>
-                  <li data-lib-id="tests"><a class="th-lib-card" href="#tests" data-lib-target="tests">
+                  <li data-lib-id="tests"><a class="th-lib-card" href="#widaPractice" data-lib-target="widaPractice">
                     <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#tests"></use></svg></span>
-                    <span class="th-lib-text"><strong>Practice tests</strong><span>ACCESS-style tests for each domain.</span></span></a></li>
+                    <span class="th-lib-text"><strong>Practice tests</strong><span>Every cluster, a launch-link builder, proctor packs and a class rollup.</span></span></a></li>
                   <li data-lib-id="weekly"><a class="th-lib-card" href="#weekly" data-lib-target="weekly">
                     <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#calendar"></use></svg></span>
                     <span class="th-lib-text"><strong>Road to ACCESS weekly links</strong><span>One link a week, with a family prompt.</span></span></a></li>
@@ -273,6 +272,10 @@
             <h2 id="accContentTitle" tabindex="-1">Content library and coverage</h2>
             <div id="accContentBody"><p class="acc-hint">Loading the content library…</p></div>
           </section>
+          <section id="widaPractice" class="th-sec" aria-labelledby="widaPracticeTitle">
+            <h2 id="widaPracticeTitle" tabindex="-1">WIDA practice tests</h2>
+            <div id="widaPracticeBody"><p class="acc-hint">Loading the WIDA practice tests…</p></div>
+          </section>
         </div>
 
         <div id="view-workspace" class="th-panel" role="tabpanel" aria-labelledby="tab-workspace" tabindex="-1" hidden>
@@ -309,6 +312,7 @@
       import("/access-teacher/class-panel.js").then((m) => m.mountLiveClassPanel(document.getElementById("liveClassBody")));
       import("/access-teacher/journey-panel.js").then((m) => m.mountJourneyPanel(document.getElementById("journeyGuideBody")));
       import("/access-teacher/acc-content-panel.js").then((m) => m.mountContentPanel(document.getElementById("accContentBody")));
+      import("/access-teacher/wida-practice-panel.js").then((m) => m.mountWidaPracticePanel(document.getElementById("widaPracticeBody")));
       import("/access-practice-lab/src/create/page-entry.js");
       import("/access-teacher/activity-downloads.js").then((m) => m.mountActivityDownloads());
       import("/access-teacher/visual-vocab-keys.js").then((m) => m.mountVisualVocabKeys());

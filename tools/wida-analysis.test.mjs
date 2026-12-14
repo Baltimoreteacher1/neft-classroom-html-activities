@@ -12,7 +12,12 @@ import {
   levelBreakdown,
   nextPracticeMoves,
 } from "../access-practice-lab/src/wida/analysis.js";
-import { routeFor } from "../access-practice-lab/src/wida/engine.js";
+import {
+  levelsFor,
+  quickRouteFor,
+  routeFor,
+  standardBreakdown,
+} from "../access-practice-lab/src/wida/engine.js";
 import {
   archiveAttempt,
   clearHistory,
@@ -145,6 +150,63 @@ assert.ok(
   "off-route right answer must not count in levelBreakdown",
 );
 
+/** Answer every item on a Quick Check route (3 folders). */
+function runQuick(form, domain, right) {
+  const answers = {};
+  for (let guard = 0; guard < 10; guard += 1) {
+    const r = quickRouteFor(form, domain, answers);
+    let added = false;
+    for (const f of r.folders)
+      for (const it of f.items)
+        if (answers[it.id] == null) {
+          answers[it.id] = right(it) ? it.answer : it.options.find((o) => o.id !== it.answer).id;
+          added = true;
+        }
+    if (!added) return { answers, route: quickRouteFor(form, domain, answers) };
+  }
+  throw new Error("quick route never settled");
+}
+
+// ── 2b. A Quick Check record is read back on its own short route ─────────────
+// Quick Check is 3 folders / 9 items. The report's levels and breakdowns must read that route, not the
+// full 8–10 folder route, or a short check reports the wrong folders and a wrong level.
+const quick = runQuick(form68, "listening", () => true);
+assert.equal(quick.route.complete, true);
+assert.equal(quick.route.folders.length, 3);
+assert.equal(Object.keys(quick.answers).length, 9);
+
+const quickRec = {
+  cluster: "6-8",
+  domains: { listening: { answers: quick.answers, mode: "quick", done: true } },
+};
+const quickLevel = levelsFor(form68, quickRec).listening;
+assert.equal(typeof quickLevel, "number");
+assert.ok(
+  quickLevel > 4,
+  `all-correct Quick Check should estimate a high level, got ${quickLevel}`,
+);
+
+const quickByLevel = levelBreakdown(form68, quickRec);
+assert.equal(
+  quickByLevel.reduce((n, r) => n + r.total, 0),
+  9,
+  "a Quick Check record must count its 9 items, not the full route's",
+);
+assert.ok(quickByLevel.every((r) => r.right === r.total));
+
+const quickByStd = standardBreakdown(form68, quickRec);
+assert.equal(
+  quickByStd.reduce((n, r) => n + r.total, 0),
+  9,
+);
+
+// The same answers read as a full-test record would drop most items: the modes are not interchangeable.
+const fullRec = { cluster: "6-8", domains: { listening: { answers: quick.answers, done: true } } };
+assert.ok(
+  levelBreakdown(form68, fullRec).reduce((n, r) => n + r.total, 0) < 9,
+  "the full route must not be used to read a Quick Check record",
+);
+
 // ── 3. analyzeWriting against real Grade 6–8 tasks & anchors ─────────────────
 const seedTaskA = form68.writing.tierA.find((t) => t.id === "68-w-a3");
 const iceTaskA = form68.writing.tierA.find((t) => t.id === "68-w-a4");
@@ -260,6 +322,31 @@ assert.ok(
 const seedL3 = analyzeWriting(seedTaskA.anchors["3"], seedTaskA);
 assert.ok(seedL3.connectorsUsed.includes("first") && seedL3.connectorsUsed.includes("finally"));
 assert.ok(seedL3.connectorsUsed.includes("because"));
+
+// Numbered pictures ("1 a seed… 2 a root…", "Picture 1:") are not data: a story or life-cycle task must not
+// tell the student to cite numbers, while a task with measurements still does.
+const asksForNumbers = (r) => r.tips.some(([en]) => /numbers/.test(en));
+const plainStory =
+  "First there is a seed in the soil. Next a root and a sprout grow. Then the leaves get bigger and bigger.";
+assert.equal(analyzeWriting(plainStory, seedTaskA).numbersCited.length, 0);
+assert.ok(
+  !asksForNumbers(analyzeWriting(plainStory, seedTaskA)),
+  "seed story must not ask for numbers",
+);
+const kiteTask = readJson("access-practice-lab/content/wida/2-3/writing.json").tierA.find(
+  (t) => t.id === "23-w-a1",
+);
+assert.ok(
+  !asksForNumbers(analyzeWriting(plainStory, kiteTask)),
+  "'Picture 1:' labels are not data",
+);
+assert.ok(
+  asksForNumbers(analyzeWriting(plainStory, iceTaskA)),
+  "the ice task has real measurements to cite",
+);
+assert.ok(
+  analyzeWriting("After 30 minutes it read 9 degrees.", iceTaskA).numbersCited.includes("9"),
+);
 
 // ── 4. nextPracticeMoves ─────────────────────────────────────────────────────
 const VALID_ROUTES = [

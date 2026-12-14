@@ -104,9 +104,52 @@ export function routeFor(form, domain, answers = {}) {
   return { folders: route, complete: true, stopped: false };
 }
 
+/**
+ * Quick Check (10 min) routing: stages 1, 3 and 5 only, so 3 folders / 9 items instead of the full test.
+ * The thresholds sit lower than the full route's because three outcomes are all Quick Check has.
+ */
+export const QUICK_STAGES = [1, 3, 5];
+export const QUICK_HIGH = 3.8;
+export const QUICK_LOW = 2.0;
+
+/**
+ * The folders a student takes in a Quick Check for `domain`.
+ * `{ folders, complete, stopped }` matches the exact shape of `routeFor()`.
+ */
+export function quickRouteFor(form, domain, answers = {}) {
+  const route = [];
+  for (let i = 0; i < QUICK_STAGES.length; i += 1) {
+    const stage = QUICK_STAGES[i];
+    const here = pick(form, domain, stage);
+    if (!here.length) break;
+    if (i === 0) {
+      route.push(here.find((f) => f.level === "entry") || here[0]);
+    } else {
+      const est = estimateLevel(outcomes(route, answers));
+      const level = est >= QUICK_HIGH ? "C" : est <= QUICK_LOW ? "A" : "B";
+      route.push(here.find((f) => f.level === level) || here[0]);
+    }
+    if (!allAnswered([route.at(-1)], answers)) {
+      return { folders: route, complete: false, stopped: false };
+    }
+  }
+  return { folders: route, complete: route.length > 0, stopped: false };
+}
+
+/**
+ * The route a saved record's domain really took. Quick Check is a short test, so a Quick Check record must not be
+ * re-routed down the full 8–10 folder path when the report reads it back.
+ */
+export function routeForRecord(form, domain, rec = {}) {
+  const d = rec?.domains?.[domain] || {};
+  return d.mode === "quick"
+    ? quickRouteFor(form, domain, d.answers || {})
+    : routeFor(form, domain, d.answers || {});
+}
+
 /** Practice level for a routed domain (only items on the student's route count). */
-export function routedLevel(form, domain, answers = {}) {
-  const { folders } = routeFor(form, domain, answers);
+export function routedLevel(form, domain, answers = {}, mode = "test") {
+  const { folders } = mode === "quick" ? quickRouteFor(form, domain, answers) : routeFor(form, domain, answers);
   const answered = folders.flatMap((f) => f.items.filter((it) => isAnswered(it, answers[it.id])));
   if (!answered.length) return null;
   return estimateLevel(
@@ -163,7 +206,7 @@ export function levelsFor(form, rec = {}) {
   const d = rec.domains || {};
   const levels = {};
   for (const domain of ROUTED) {
-    const v = routedLevel(form, domain, d[domain]?.answers || {});
+    const v = routedLevel(form, domain, d[domain]?.answers || {}, d[domain]?.mode || "test");
     if (v != null && d[domain]?.done) levels[domain] = v;
   }
   const tier = tierFor(levels, rec.tierOverride);
@@ -189,7 +232,7 @@ export function standardBreakdown(form, rec = {}) {
   const rows = {};
   for (const domain of ROUTED) {
     const answers = rec.domains?.[domain]?.answers || {};
-    for (const f of routeFor(form, domain, answers).folders)
+    for (const f of routeForRecord(form, domain, rec).folders)
       for (const it of f.items) {
         if (!isAnswered(it, answers[it.id])) continue;
         const key = `${domain}:${f.standard}`;

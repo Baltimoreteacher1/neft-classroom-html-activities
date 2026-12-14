@@ -4,21 +4,22 @@
 import { BASE, html, icon, raw } from "../util.js";
 import * as audioStore from "../audio-store.js";
 import { takesFor } from "../recorder.js";
-import { KEY_USE_LABELS, analyzeWriting, keyUseBreakdown, nextPracticeMoves } from "./analysis.js";
+import { KEY_USE_LABELS, analyzeWriting, keyUseBreakdown, levelBreakdown, nextPracticeMoves } from "./analysis.js";
 import {
   DOMAINS,
   composites,
   isCorrect,
   levelName,
   levelsFor,
-  routeFor,
+  routeForRecord,
   speakingTasks,
   standardBreakdown,
   tierFor,
   writingTasks,
 } from "./engine.js";
 import { growthSummary, loadHistory } from "./history.js";
-import { loadRecord, saveRecord } from "./store.js";
+import { ensureCode, loadRecord, saveRecord } from "./store.js";
+import { summaryFor } from "./summary.js";
 
 const keptUrls = [];
 
@@ -53,7 +54,7 @@ function levelBadge(I, n) {
 
 function routedReview(I, form, rec, domain) {
   const answers = rec.domains?.[domain]?.answers || {};
-  const route = routeFor(form, domain, answers);
+  const route = routeForRecord(form, domain, rec);
   if (!Object.keys(answers).length) return "";
   return html`<details class="wr-review">
     <summary>
@@ -95,13 +96,15 @@ function routedReview(I, form, rec, domain) {
   </details>`;
 }
 
-function rateRow(I, domain, id, levels, current) {
+function rateRow(I, domain, id, levels, current, teacher = null) {
   return html`<fieldset class="wr-rate">
     <legend>
       ${I.T("Which sample is most like this answer?", "¿Qué ejemplo se parece más a esta respuesta?")}
     </legend>
     ${levels.map((l) => html`<label><input type="radio" name="rate-${id}" value="${l}" data-wr-rate="${domain}" data-task="${id}" ${raw(String(current) === String(l) ? "checked" : "")} /> ${I.T(`Level ${l}`, `Nivel ${l}`)}</label>`)}
-  </fieldset>`;
+  </fieldset>
+  ${current != null ? html`<p class="wr-rated-by">${I.T("Rated by: You", "Calificado por: Ti")}</p>` : ""}
+  ${teacher != null ? html`<p class="wr-rated-by is-teacher">${I.T(`Rated by: Teacher · Level ${teacher}`, `Calificado por: Docente · Nivel ${teacher}`)}</p>` : ""}`;
 }
 
 function speakingReview(I, form, rec, cluster) {
@@ -147,6 +150,7 @@ function speakingReview(I, form, rec, cluster) {
           task.id,
           ex.map(([lv]) => lv),
           d.ratings?.[task.id],
+          d.teacherRatings?.[task.id],
         )}
       </article>`;
     })}
@@ -205,6 +209,7 @@ function writingReview(I, form, rec) {
           t.id,
           ex.map(([lv]) => lv),
           d.ratings?.[t.id],
+          d.teacherRatings?.[t.id],
         )}
       </article>`;
     })}
@@ -213,10 +218,12 @@ function writingReview(I, form, rec) {
 
 export function reportHTML(I, form, cluster) {
   const rec = loadRecord(cluster);
+  const code = ensureCode(rec);
   const levels = levelsFor(form, rec);
   const comps = composites(levels);
   const rows = standardBreakdown(form, rec);
   const keyUses = keyUseBreakdown(form, rec);
+  const byLevel = levelBreakdown(form, rec);
   const moves = nextPracticeMoves(form, rec, cluster, BASE);
   const hist = loadHistory(cluster);
   const growth = growthSummary(hist, levels);
@@ -228,15 +235,28 @@ export function reportHTML(I, form, cluster) {
       <p class="lead">
         ${I.T("Practice levels on the ACCESS 1.0–6.0 scale, estimated from this practice form. ACCESS itself also reports scale scores; a practice form can only estimate the level, so treat these as a guide, not a score.", "Niveles de práctica en la escala de ACCESS de 1.0 a 6.0, estimados con esta prueba de práctica. ACCESS también da puntajes de escala; una prueba de práctica solo puede estimar el nivel, así que úsalos como guía, no como puntaje.")}
       </p>
+      <p class="wr-code">
+        ${I.T("Practice code:", "Código de práctica:")} <strong>${code}</strong>
+        <span class="wr-code-note">${I.T("Your teacher can use this code with your summary. It has no name.", "Tu docente puede usar este código con tu resumen. No tiene nombre.")}</span>
+      </p>
       <div class="row-actions">
         <button type="button" class="btn" data-wr-print>
           ${icon("print")} ${I.T("Print", "Imprimir")}
+        </button>
+        <button type="button" class="btn" data-wr-export>
+          ${icon("download")} ${I.T("Export practice summary (.json)", "Exportar resumen de práctica (.json)")}
         </button>
         <a class="btn" href="${BASE}/wida-tests?cluster=${cluster}"
           >${I.T("Test menu", "Menú de pruebas")}</a
         >
       </div>
     </header>
+    <section class="wr-block wr-export" aria-labelledby="wrExportTitle">
+      <h2 id="wrExportTitle">${I.T("Share with your teacher", "Comparte con tu docente")}</h2>
+      <p class="wr-note">
+        ${I.T("The summary file has this practice code, your practice levels, your answers by skill and your writing. It has no name and no audio. It stays on this device until you send it.", "El archivo de resumen tiene este código de práctica, tus niveles de práctica, tus respuestas por destreza y tu escritura. No tiene nombre ni audio. Se queda en este dispositivo hasta que lo envíes.")}
+      </p>
+    </section>
     <section class="wr-grid" aria-label="${I.S("Levels by domain", "Niveles por destreza")}">
       ${DOMAINS.map(
         (d) =>
@@ -295,6 +315,25 @@ export function reportHTML(I, form, cluster) {
                     <p>${I.T(m.reasonEn, m.reasonEs)}</p>
                   </div>
                   <a class="btn btn-small btn-primary" href="${m.href}">${I.T("Practice", "Practicar")} ${icon("arrow-right")}</a>
+                </li>`,
+              )}
+            </ul>
+          </section>`
+        : ""
+    }
+    ${
+      byLevel.length
+        ? html`<section class="wr-block">
+            <h3>${I.T("By question level", "Por nivel de pregunta")}</h3>
+            <p class="wr-note">
+              ${I.T("Each question has a level. This shows how you did as the questions got harder.", "Cada pregunta tiene un nivel. Esto muestra cómo te fue cuando las preguntas se hicieron más difíciles.")}
+            </p>
+            <ul class="wr-klu-list" role="list">
+              ${byLevel.map(
+                (k) => html`<li>
+                  <span class="wr-klu-name">${I.T(`Level ${k.level}`, `Nivel ${k.level}`)}</span>
+                  <span class="wr-klu-bar" aria-hidden="true"><span style="width:${k.pct}%"></span></span>
+                  <span class="wr-klu-num">${k.right} / ${k.total}</span>
                 </li>`,
               )}
             </ul>
@@ -381,6 +420,24 @@ export function unmountReport() {
 }
 
 export async function onReportClick(e, I, cluster) {
+  const exportBtn = e.target.closest("[data-wr-export]");
+  if (exportBtn) {
+    const { loadWidaForm } = await import("../content.js");
+    const form = await loadWidaForm(cluster);
+    const rec = loadRecord(cluster);
+    const summary = summaryFor(form, rec, cluster);
+    const blob = new Blob([JSON.stringify(summary, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `wida-practice-${cluster}-${summary.code || "summary"}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    exportBtn.textContent = I.S("Summary saved", "Resumen guardado");
+    return true;
+  }
   const keepBtn = e.target.closest("[data-wr-keep]");
   if (keepBtn) {
     const taskId = keepBtn.dataset.wrKeep;

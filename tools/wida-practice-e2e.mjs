@@ -363,6 +363,68 @@ try {
     (await page.locator(".wt-app").getAttribute("data-contrast")) === "yellow-blue",
     "Color Preferences apply",
   );
+  await page.locator("[data-wt-setting='volume']").fill("0.5");
+  const savedVolume = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("accessPracticeLab:v1:wida:settings") || "{}").volume,
+  );
+  ok(savedVolume === 0.5, `Volume slider is saved as a number (${savedVolume})`);
+  await page.locator(".wt-options [value='close']").click();
+
+  // 8b. Cross Off, Answer Masking and Pause on a real Reading question (Reading is reset to start over).
+  await page.evaluate((c) => {
+    const key = `accessPracticeLab:v1:wida:${c}`;
+    const rec = JSON.parse(localStorage.getItem(key) || "{}");
+    if (rec.domains) delete rec.domains.reading;
+    localStorage.setItem(key, JSON.stringify(rec));
+  }, CLUSTER);
+  await page.goto(`${LAB}/wida-test/${CLUSTER}/reading`);
+  await page.locator(".wt-app").waitFor();
+  for (let i = 0; i < 6 && !(await page.locator(".wt-choice").count()); i += 1) {
+    await page.waitForFunction(() => !document.querySelector("[data-wt-next]")?.disabled, null, {
+      timeout: 10000,
+    });
+    await page.locator("[data-wt-next]").click();
+    await page.waitForTimeout(300);
+  }
+  ok((await page.locator(".wt-choice").count()) > 1, "Reading reaches a question with choices");
+  await page.locator("[data-wt-tool='cross']").click();
+  await page.locator(".wt-choice").first().click();
+  await page.keyboard.press("b");
+  ok(
+    (await page.locator(".wt-choice.is-crossed").count()) === 2,
+    "Cross Off marks A (click) and B (key)",
+  );
+  ok(
+    !(await page.locator(".wt-choice input:checked").count()),
+    "Crossing off does not choose an answer",
+  );
+  await page.locator("[data-wt-tool='cross']").click();
+  await page.locator("[data-wt-tool='mask']").click();
+  await page.mouse.move(2, 2);
+  ok(
+    (await page
+      .locator(".wt-choice-text")
+      .first()
+      .evaluate((el) => getComputedStyle(el).color)) === "rgba(0, 0, 0, 0)",
+    "Answer Masking hides the choices until pointed at",
+  );
+  await page.locator("[data-wt-tool='mask']").click();
+  await page.locator("[data-wt-tool='pause']").click();
+  ok(await page.locator(".wt-pause").isVisible(), "Pause covers the test");
+  ok(
+    await page.locator(".wt-stage").evaluate((el) => Boolean(el.closest("[inert]"))),
+    "The covered test is inert while paused",
+  );
+  await page.keyboard.press("Escape");
+  ok(
+    !(await page.locator(".wt-pause").isVisible()) &&
+      !(await page.locator(".wt-stage").evaluate((el) => Boolean(el.closest("[inert]")))),
+    "Escape resumes the test",
+  );
+  ok(
+    (await page.locator(".wt-choice.is-crossed").count()) === 2,
+    "Crossed-off answers survive the pause",
+  );
 
   // 9. Phone width
   await page.setViewportSize({ width: 390, height: 844 });

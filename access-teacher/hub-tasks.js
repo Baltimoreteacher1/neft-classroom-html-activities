@@ -50,7 +50,7 @@ export function findTaskHTML(band) {
     <ul class="tc-link-list">
       ${row("Activities with answer keys", "Browse this grade band here, open answer keys and build a playlist link.", "#activities", "Browse here")}
       ${row("Content library", "Every unit and passage, with what each one covers.", "#accContent", "Open library")}
-      ${["3-5", "6-8"].includes(band) ? row("Practice tests", "Full tests in all four skills, with teacher keys.", "#tests", "See tests") : ""}
+      ${row("Practice tests", "Full ACCESS-style tests in all four skills, a launch-link builder and a local class rollup.", "#widaPractice", "See tests")}
       ${row("Printables and Word downloads", "Student packets, answer-key Word files and printable pages.", "#printables", "See printables")}
       ${row("Newcomer resource packs", "Bilingual survival vocabulary, school routines and printable speaking supports.", destHref("newcomer-packs", band), "Open packs")}
     </ul>

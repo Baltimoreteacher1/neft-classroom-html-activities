@@ -173,7 +173,7 @@ const cancelRaf = (id) =>
  * took over after it started), or "missing" (it never started: a 404, a decode error or a blocked
  * start, so the caller should use the device voice).
  */
-function playKey(key, { rate = 1, onStart, onWord, text, keepDialogue = false } = {}) {
+function playKey(key, { rate = 1, volume = 1, onStart, onWord, text, keepDialogue = false } = {}) {
   if (!keepDialogue) dialogueToken = null; // any other sound ends a dialogue waiting between turns
   stopClip();
   try {
@@ -206,6 +206,9 @@ function playKey(key, { rate = 1, onStart, onWord, text, keepDialogue = false } 
     audio.preservesPitch = true;
     const r = Number(rate);
     audio.playbackRate = Number.isFinite(r) && r > 0 ? Math.min(2, Math.max(0.5, r)) : 1;
+    // Set on every play: the element is shared, so one caller's volume must not carry over to the next.
+    const v = Number(volume);
+    audio.volume = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
     listen("error", () => c.finish("missing"));
     listen("ended", () => c.finish("ended"));
     listen("playing", () => {
@@ -242,8 +245,9 @@ function playKey(key, { rate = 1, onStart, onWord, text, keepDialogue = false } 
 /**
  * Play text as a Recorded-voice clip.
  * @param {string} text exactly what the caller would have spoken
- * @param {{ lang?: string, rate?: number, voice?: string, recorded?: boolean, onStart?: () => void,
- *   onWord?: (start: number, end: number) => void }} opts
+ * @param {{ lang?: string, rate?: number, volume?: number, voice?: string, recorded?: boolean,
+ *   onStart?: () => void, onWord?: (start: number, end: number) => void }} opts
+ *   volume    0–1, default 1 (applies to this clip only)
  *   recorded  the caller's own answer to "did the learner choose Recorded voice" (else the shared keys)
  *   onWord    character range, in `text`, of the word being spoken (needs the clip's speech marks)
  * @returns {Promise<"ended"|"stopped"|"missing">}

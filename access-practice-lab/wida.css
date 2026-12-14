@@ -670,6 +670,57 @@ mark.wt-hl {
   color: inherit;
   padding: 0 0.05em;
 }
+
+/* Cross Off Eliminator: a crossed-out answer is still a choice, just dimmed and struck through. */
+.wt-app.is-crossing .wt-choice {
+  cursor: crosshair;
+}
+.wt-choice.is-crossed {
+  opacity: 0.6;
+}
+.wt-choice.is-crossed .wt-choice-text,
+.wt-choice.is-crossed .wt-choice-pic {
+  text-decoration: line-through;
+}
+.wt-choice.is-crossed .wt-choice-mark {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+/* Answer Masking: the choices stay in place but stay unreadable until the student points at one. */
+.wt-app.is-masked .wt-choice:not(:hover):not(:focus-within) :is(.wt-choice-text, .wt-choice-pic) {
+  color: transparent;
+}
+.wt-app.is-masked .wt-choice:not(:hover):not(:focus-within) .wt-choice-pic img {
+  visibility: hidden;
+}
+
+/* Pause curtain. */
+.wt-pause {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: #17324d;
+  color: #f7f4ec;
+}
+.wt-pause[hidden] {
+  display: none;
+}
+.wt-pause-card {
+  max-width: 32rem;
+  text-align: center;
+}
+.wt-pause-card h2 {
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+.wt-pause-card p {
+  font-size: 1.05rem;
+  margin-bottom: 1rem;
+}
 .wt-app.is-highlighting .wt-stage {
   cursor: text;
 }
@@ -736,6 +787,11 @@ mark.wt-hl {
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
+}
+.wt-volume input[type="range"] {
+  flex: 1;
+  min-height: 44px;
+  accent-color: #1fa6a2;
 }
 .wt-swatches {
   display: grid;
@@ -982,11 +1038,27 @@ mark.wt-hl {
   border-color: #1d4f91;
   outline: 3px solid #bfdbfe;
 }
+.wt-space {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.wt-space-fill {
+  display: block;
+  height: 100%;
+  background: #1fa6a2;
+}
 .wt-wordcount {
   margin: 0;
   font-size: 0.95rem;
   color: #475569;
   text-align: right;
+}
+.wt-rec-kept {
+  margin: 0.25rem 0;
+  font-size: 0.95rem;
+  color: #14532d;
 }
 .wt-paper-note {
   margin: 0;
@@ -1263,6 +1335,46 @@ mark.wt-hl {
   align-items: center;
   gap: 0.35rem;
   min-height: 44px;
+}
+.wr-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.6rem;
+  margin: 0.5rem 0 0;
+  color: #24323f;
+}
+.wr-code strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  background: #f7f4ec;
+  border: 1px solid #d9d2c2;
+  border-radius: 6px;
+  padding: 0.1rem 0.45rem;
+}
+.wr-code-note {
+  color: #3b4a63;
+  font-size: 0.95rem;
+}
+.wr-export {
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  background: #f7f4ec;
+  padding: 0.9rem 1.1rem;
+}
+.wr-export h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.wr-rated-by {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #1f6f6b;
+}
+.wr-rated-by.is-teacher {
+  color: #17324d;
+  font-weight: 700;
 }
 
 /* ---------- writing booklet (print) ---------- */
@@ -1572,7 +1684,10 @@ mark.wt-hl {
 }
 
 /* A class `display:` beats the UA [hidden] rule; keep hidden things hidden. */
-.wt-app [hidden], .wk-app [hidden] { display: none !important; }
+.wt-app [hidden],
+.wk-app [hidden] {
+  display: none !important;
+}
 
 /* Site-wide floating widgets stay out of the test screen, as on test day. */
 html.wt-open #comfort-btn,

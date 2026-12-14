@@ -39,8 +39,11 @@ export function toolbarHTML(I, S) {
     ${toolBtn(I, "help", "info", "Help", "Ayuda")}
     ${toolBtn(I, "options", "settings", "Options", "Opciones", null, `aria-haspopup="dialog"`)}
     ${toolBtn(I, "highlight", "highlighter", "Highlighter", "Resaltador", S.tool === "highlight")}
+    ${toolBtn(I, "cross", "x", "Cross Off", "Tachar", S.tool === "cross")}
+    ${toolBtn(I, "mask", "lock", "Answer Masking", "Ocultar respuestas", Boolean(S.mask))}
     ${toolBtn(I, "zoom", "search", `Magnifier ${zoomLabel(z)}`, `Lupa ${zoomLabel(z)}`, z > 1)}
     ${toolBtn(I, "line", "line-guide", "Line Guide", "Guía de línea", S.lineGuide)}
+    ${toolBtn(I, "pause", "pause", "Pause", "Pausa", Boolean(S.paused))}
     ${S.domain === "writing" ? toolBtn(I, "notepad", "notepad", "Notepad", "Bloc de notas", S.notepadOpen) : ""}
   </div>`;
 }
@@ -90,6 +93,21 @@ export function optionsHTML(I, S) {
         ${I.T("Underline", "Subrayado")}</label
       >
     </fieldset>
+    <fieldset>
+      <legend>${I.T("Volume", "Volumen")}</legend>
+      <label class="wt-volume">
+        <span aria-hidden="true">${icon("volume")}</span>
+        <input
+          type="range"
+          min="0.2"
+          max="1"
+          step="0.1"
+          value="${Number(s.volume ?? 1)}"
+          data-wt-setting="volume"
+          aria-label="${I.S("Test audio volume", "Volumen del audio de la prueba")}"
+        />
+      </label>
+    </fieldset>
     <form method="dialog">
       <button class="btn btn-primary" value="close">${I.T("Done", "Listo")}</button>
     </form>
@@ -121,6 +139,24 @@ export function helpHTML(I) {
       "Resaltador",
       "Turn it on, then drag across words. Drag across a highlight again to remove it. You cannot choose an answer while the highlighter is on.",
       "Actívalo y arrastra sobre las palabras. Vuelve a arrastrar para quitarlo. No puedes elegir una respuesta mientras el resaltador está activado.",
+    ],
+    [
+      "Cross Off",
+      "Tachar",
+      "Turn it on, then click an answer to cross it out. Click it again to undo. Press A, B, C or D to cross off an answer from the keyboard. A crossed-out answer is still a choice; crossing off does not change your answer.",
+      "Actívalo y haz clic en una respuesta para tacharla. Haz clic otra vez para deshacer. Presiona A, B, C o D para tachar desde el teclado. Una respuesta tachada sigue siendo una opción; tachar no cambia tu respuesta.",
+    ],
+    [
+      "Answer Masking",
+      "Ocultar respuestas",
+      "Hides the answer choices until you point at one, so you can think before you look. Move the pointer away or press Tab to hide them again.",
+      "Oculta las respuestas hasta que señalas una, para que pienses antes de mirar. Aleja el puntero o presiona Tab para ocultarlas otra vez.",
+    ],
+    [
+      "Pause",
+      "Pausa",
+      "Covers the screen and stops the audio. Press Pause again, or Escape, to go back to the question.",
+      "Cubre la pantalla y detiene el audio. Presiona Pausa otra vez, o Escape, para volver a la pregunta.",
     ],
     [
       "Magnifier",
@@ -165,6 +201,9 @@ export function applyDisplay(root, S) {
   app.style.setProperty("--wt-zoom", String(S.settings.zoom));
   app.classList.toggle("is-zoomed", S.settings.zoom > 1);
   app.classList.toggle("is-highlighting", S.tool === "highlight");
+  app.classList.toggle("is-crossing", S.tool === "cross");
+  app.classList.toggle("is-masked", Boolean(S.mask));
+  app.classList.toggle("is-paused", Boolean(S.paused));
   const guide = app.querySelector(".wt-lineguide");
   if (guide) guide.hidden = !S.lineGuide;
   const pad = app.querySelector(".wt-notepad");
@@ -172,6 +211,9 @@ export function applyDisplay(root, S) {
   for (const b of app.querySelectorAll("[data-wt-tool]")) {
     const t = b.dataset.wtTool;
     if (t === "highlight") b.setAttribute("aria-pressed", String(S.tool === "highlight"));
+    if (t === "cross") b.setAttribute("aria-pressed", String(S.tool === "cross"));
+    if (t === "mask") b.setAttribute("aria-pressed", String(Boolean(S.mask)));
+    if (t === "pause") b.setAttribute("aria-pressed", String(Boolean(S.paused)));
     if (t === "line") b.setAttribute("aria-pressed", String(S.lineGuide));
     if (t === "notepad") b.setAttribute("aria-pressed", String(Boolean(S.notepadOpen)));
     if (t === "zoom") {
@@ -184,6 +226,38 @@ export function applyDisplay(root, S) {
   // While the highlighter is on, answers cannot be chosen (as on ACCESS Online).
   for (const input of app.querySelectorAll(".wt-choice input"))
     input.disabled = S.tool === "highlight" || input.dataset.locked === "1";
+}
+/** The highlighted phrases on screen, in reading order. */
+export function collectHighlights(scope) {
+  return [...(scope?.querySelectorAll("mark.wt-hl") || [])]
+    .map((m) => m.textContent.trim())
+    .filter(Boolean);
+}
+
+/** Re-apply saved highlight phrases to a freshly rendered passage (each phrase once, never inside a mark). */
+export function applyHighlights(scope, phrases = []) {
+  if (!scope || !phrases.length) return 0;
+  let applied = 0;
+  for (const phrase of phrases.slice(0, 30)) {
+    if (!phrase) continue;
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.parentElement?.closest("mark.wt-hl")) continue;
+      const at = node.nodeValue.indexOf(phrase);
+      if (at < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, at);
+      range.setEnd(node, at + phrase.length);
+      const mark = document.createElement("mark");
+      mark.className = "wt-hl";
+      try {
+        range.surroundContents(mark);
+        applied += 1;
+      } catch {}
+      break;
+    }
+  }
+  return applied;
 }
 
 /** Wrap the current selection in a highlight, or remove highlights it touches. */
@@ -216,6 +290,8 @@ export function onToolClick(e, root, S) {
   if (!btn) return false;
   const t = btn.dataset.wtTool;
   if (t === "highlight") S.tool = S.tool === "highlight" ? "pointer" : "highlight";
+  if (t === "cross") S.tool = S.tool === "cross" ? "pointer" : "cross";
+  if (t === "mask") S.mask = !S.mask;
   if (t === "line") {
     S.lineGuide = !S.lineGuide;
     if (S.lineGuide) requestAnimationFrame(() => root.querySelector(".wt-lineguide-grip")?.focus());
@@ -235,8 +311,9 @@ export function onSettingChange(e, root, S) {
   const el = e.target.closest("[data-wt-setting]");
   if (!el) return false;
   const key = el.dataset.wtSetting;
-  S.settings[key] = el.value;
-  saveSettings({ [key]: el.value });
+  const value = el.type === "range" ? Number(el.value) : el.value;
+  S.settings[key] = value;
+  saveSettings({ [key]: value });
   applyDisplay(root, S);
   return true;
 }

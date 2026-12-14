@@ -3,7 +3,7 @@
 // tier and the two accommodations the practice honors live here. Contract: WIDA-PRACTICE.md.
 import { BASE, ensureStylesheet, html, icon, raw } from "../util.js";
 import { i18nFor } from "../i18n.js";
-import { loadWidaForm } from "../content.js";
+import { loadWidaDomain, loadWidaForm } from "../content.js";
 import { DOMAINS } from "../wida/engine.js";
 import { archiveAttempt, clearHistory, loadHistory } from "../wida/history.js";
 import { MODE_INFO, MODES, loadMode, saveMode } from "../wida/modes.js";
@@ -20,13 +20,27 @@ const D = {
   writing: { icon: "writing", name: ["Writing", "Escritura"], line: ["2 tasks · about 60 minutes", "2 tareas · unos 60 minutos"] },
 };
 
+/** Writing task count for a cluster (Grades 6–8 write three, the lower clusters write two). */
+async function writingTaskCount(cluster) {
+  try {
+    const writing = await loadWidaDomain(cluster, "writing");
+    return Math.max((writing.tierA || []).length, (writing.tierBC || []).length) || null;
+  } catch {
+    return null;
+  }
+}
+
 function status(I, d) {
   if (d?.done) return [`is-done`, I.T("Done", "Terminado"), "check"];
   if (d?.startedAt) return [`is-progress`, I.T("In progress", "En curso"), "bookmark"];
   return [`is-new`, I.T("Not started", "Sin empezar"), null];
 }
 
-function domainCards(I, cluster, rec) {
+function domainCards(I, cluster, rec, writingCount = null) {
+  const line = (dom) =>
+    dom === "writing" && writingCount
+      ? I.T(`${writingCount} tasks · about 60 minutes`, `${writingCount} tareas · unos 60 minutos`)
+      : I.T(...D[dom].line);
   return html`<ol class="wh-domains" role="list">
     ${DOMAINS.map((dom, i) => {
       const d = rec.domains?.[dom];
@@ -36,7 +50,7 @@ function domainCards(I, cluster, rec) {
         <span class="wh-ico" aria-hidden="true">${icon(D[dom].icon)}</span>
         <div class="wh-domain-body">
           <h3>${I.T(...D[dom].name)}</h3>
-          <p>${I.T(...D[dom].line)}</p>
+          <p>${line(dom)}</p>
           <span class="status ${tone}">${ico ? icon(ico) : ""}${text}</span>
         </div>
         <div class="wh-domain-go">
@@ -140,6 +154,7 @@ export async function render(ctx) {
   const rec = loadRecord(cluster);
   const s = loadSettings();
   const mode = loadMode();
+  const writingCount = cluster === "K" ? null : await writingTaskCount(cluster);
   return {
     title: I.S("WIDA Practice Tests", "Pruebas de práctica WIDA"),
     html: html`<article class="wh-page" data-wida-cluster="${cluster}">
@@ -158,7 +173,7 @@ export async function render(ctx) {
             </div>
             ${modePickerHTML(I, mode)}
             <p class="wh-note">${I.T("Like ACCESS, do Listening and Reading first: your results choose your Speaking and Writing tier. You can take one test at a time, on different days.", "Como en ACCESS, haz primero Comprensión auditiva y Lectura: tus resultados eligen tu nivel de Expresión oral y Escritura. Puedes hacer una prueba a la vez, en días diferentes.")}</p>
-            ${domainCards(I, cluster, rec)}
+            ${domainCards(I, cluster, rec, writingCount)}
             ${historyHTML(I, cluster)}
           </section>`}
       <section class="wh-prep" aria-labelledby="whPrep">

@@ -6,7 +6,7 @@ import {
   isAnswered,
   isCorrect,
   levelsFor,
-  routeFor,
+  routeForRecord,
   standardBreakdown,
 } from "./engine.js";
 
@@ -48,7 +48,7 @@ export function keyUseBreakdown(form, rec = {}) {
   for (const domain of ROUTED) {
     if (!form[domain]?.folders) continue;
     const answers = rec?.domains?.[domain]?.answers || {};
-    for (const folder of routeFor(form, domain, answers).folders) {
+    for (const folder of routeForRecord(form, domain, rec).folders) {
       for (const item of folder.items) {
         if (!isAnswered(item, answers[item.id])) continue;
         const ku = String(item.keyUse || "").toLowerCase();
@@ -76,7 +76,7 @@ export function levelBreakdown(form, rec = {}) {
   for (const domain of ROUTED) {
     if (!form[domain]?.folders) continue;
     const answers = rec?.domains?.[domain]?.answers || {};
-    for (const folder of routeFor(form, domain, answers).folders) {
+    for (const folder of routeForRecord(form, domain, rec).folders) {
       for (const item of folder.items) {
         if (!isAnswered(item, answers[item.id])) continue;
         const lv = Number(item.targetLevel);
@@ -149,6 +149,28 @@ function extractNumbers(text) {
   return [...new Set(matches)];
 }
 
+const UNIT =
+  /^\s*(?:%|°|percent|degrees?|centimeters?|cm|millimeters?|mm|meters?|kilometers?|km|inches|inch|feet|foot|miles?|minutes?|min|hours?|seconds?|days?|weeks?|months?|years?|grams?|kilograms?|kg|pounds?|liters?|cups?|dollars?|cents?|students?|people|points?|times)\b/i;
+
+/**
+ * Numbers in a task's source that are data a student could cite. Panel and step labels ("Picture 1",
+ * "Pictures 1 and 2", "Step 3") are dropped, and a bare 1–9 counts only with a unit ("4 centimeters"),
+ * because pictures are numbered in order and those indexes are not evidence.
+ */
+function extractDataNumbers(text) {
+  const clean = String(text || "").replace(
+    /\b(?:pictures?|panels?|steps?|boxes|box|frames?)\s+\d+(?:\s*(?:and|,|-|–)\s*\d+)*/gi,
+    " ",
+  );
+  const out = new Set();
+  for (const m of clean.matchAll(/\b(\d+(?:\.\d+)?)\b/g)) {
+    const n = m[1];
+    const after = clean.slice(m.index + n.length, m.index + n.length + 14);
+    if (n.includes(".") || Number(n) >= 10 || UNIT.test(after)) out.add(n);
+  }
+  return [...out];
+}
+
 /**
  * Deterministic, zero-API linguistic X-Ray of a student's writing response.
  * Accepts plain text or HTML and works in both browser and Node.
@@ -196,8 +218,10 @@ export function analyzeWriting(rawText, task = {}) {
   const sourceText = [
     ...(Array.isArray(task?.stimulus) ? task.stimulus : task?.stimulus ? [task.stimulus] : []),
     task?.picture?.alt || "",
-  ].join(" ");
-  const sourceNumbers = new Set(extractNumbers(sourceText));
+  ]
+    .filter((line) => !/^\s*word bank\s*:/i.test(String(line || "")))
+    .join(" ");
+  const sourceNumbers = new Set(extractDataNumbers(sourceText));
   const numbersCited = extractNumbers(text).filter((n) => sourceNumbers.has(n));
 
   // Suggested level bounded to the numeric keys of task.anchors (fallback 1..6).
@@ -375,7 +399,9 @@ export function nextPracticeMoves(form, rec = {}, cluster = "", base = "/access-
   };
 
   // 1. Lowest rated/routed domain so far.
-  const scoredDomains = DOMAINS.filter((d) => levels[d] != null).sort((a, bDom) => levels[a] - levels[bDom]);
+  const scoredDomains = DOMAINS.filter((d) => levels[d] != null).sort(
+    (a, bDom) => levels[a] - levels[bDom],
+  );
   if (scoredDomains.length) {
     const weakest = scoredDomains[0];
     const info = DOMAIN_PRACTICE[weakest];
@@ -394,7 +420,10 @@ export function nextPracticeMoves(form, rec = {}, cluster = "", base = "/access-
   // 2. Weakest Key Language Use (if below 80% accuracy).
   const weakKeyUse = [...keyUses].filter((k) => k.pct < 80).sort((a, z) => a.pct - z.pct)[0];
   if (weakKeyUse) {
-    const [kuEn, kuEs] = KEY_USE_LABELS[weakKeyUse.keyUse] || [weakKeyUse.keyUse, weakKeyUse.keyUse];
+    const [kuEn, kuEs] = KEY_USE_LABELS[weakKeyUse.keyUse] || [
+      weakKeyUse.keyUse,
+      weakKeyUse.keyUse,
+    ];
     const isAnalytical = weakKeyUse.keyUse === "explain" || weakKeyUse.keyUse === "argue";
     pushMove({
       id: `keyuse-${weakKeyUse.keyUse}`,

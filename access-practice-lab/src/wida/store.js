@@ -23,13 +23,33 @@ function write(key, value) {
   }
 }
 
-export const emptyRecord = (cluster) => ({ cluster, version: 1, domains: {}, tierOverride: "" });
+export const emptyRecord = (cluster) => ({
+  cluster,
+  version: 1,
+  domains: {},
+  tierOverride: "",
+  code: "", // local practice code, so a teacher can match a summary to a student without a name
+});
 
 export function loadRecord(cluster) {
   const r = read(recKey(cluster), null);
-  return r && r.cluster === cluster ? { ...emptyRecord(cluster), ...r, domains: r.domains || {} } : emptyRecord(cluster);
+  return r && r.cluster === cluster
+    ? { ...emptyRecord(cluster), ...r, domains: r.domains || {} }
+    : emptyRecord(cluster);
 }
-export const saveRecord = (rec) => write(recKey(rec.cluster), { ...rec, savedAt: new Date().toISOString() });
+export const saveRecord = (rec) =>
+  write(recKey(rec.cluster), { ...rec, savedAt: new Date().toISOString() });
+
+/** A short local practice code (LP-XXXXXX). No name and nothing derived from the student. */
+export function ensureCode(rec) {
+  if (rec.code) return rec.code;
+  const bytes = new Uint8Array(3);
+  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  rec.code = `LP-${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  saveRecord(rec);
+  return rec.code;
+}
 export function clearDomain(cluster, domain) {
   const rec = loadRecord(cluster);
   delete rec.domains[domain];
@@ -52,6 +72,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   lineStyle: "bar", // bar | underline
   zoom: 1,
   rate: 0.9,
+  volume: 1, // 0.2–1, the Options volume slider
   repeatAudio: false, // RA
   extendedSpeaking: false, // ES
 });

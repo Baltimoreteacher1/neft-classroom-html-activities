@@ -75,6 +75,10 @@ export const loadPatterns = () => getJson("detective/patterns.json");
 export const loadGoalBank = () => getJson("goal-bank.json");
 export const loadMission = (id) => getJson(`missions/${encodeURIComponent(id)}.json`);
 export const loadTest = (id) => getJson(`tests/${encodeURIComponent(id)}.json`);
+/** One WIDA Practice Tests content file (the hub needs a task count before it opens a test), same cache rule as a form. */
+export const loadWidaDomain = (cluster, domain) =>
+  getJson(`wida/${encodeURIComponent(cluster)}/${encodeURIComponent(domain)}.json`);
+
 /** A WIDA Practice Tests form, one per ACCESS grade-level cluster (WIDA-PRACTICE.md). */
 export async function loadWidaForm(cluster) {
   const c = encodeURIComponent(cluster);

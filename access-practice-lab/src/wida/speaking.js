@@ -6,6 +6,7 @@
 // into a red octagon that fills in 2-second steps, then "Recording Finished". No re-recording.
 // Our own characters (Mr. Díaz, the test guide; Amara, the model student) stand in for the test's.
 import { BASE, html, icon } from "../util.js";
+import * as audioStore from "../audio-store.js";
 import { canRecord, start as startRec, stop as stopRec, takesFor } from "../recorder.js";
 import { speakingTasks } from "./engine.js";
 import { mountSpeakingRive, speakingMicHostHTML } from "./speaking-rive.js";
@@ -238,7 +239,15 @@ function taskScreen(n) {
       btn.querySelector("span").textContent = S.I.S("Start speaking", "Empezar a hablar");
   };
   if (S.audioDone[key]) S.onAudioDone(key);
-  S.onStageClick = (e) => {
+  S.onStageClick = async (e) => {
+    if (e.target.closest("[data-rec-delete]")) {
+      const take = takesFor(takeKey(task.id)).at(-1);
+      if (take) await audioStore.remove(take.id);
+      domainRec().kept = false;
+      persist();
+      S.root.querySelector("[data-rec-delete]")?.parentElement?.remove();
+      return;
+    }
     if (S.mode === "coach" && e.target.closest("[data-rec-retry]")) {
       delete d.recorded[task.id];
       persist();
@@ -283,20 +292,33 @@ function begin(task, n, btn) {
     });
   }
   S.recStarted = Date.now();
+  S.recording = true;
   say(S.I.S("Recording", "Grabando"));
 }
 
-function finish(task, n) {
+async function finish(task, n) {
   clearTimer();
+  S.recording = false;
   riveCtrl?.update({ phase: "done", recording: false, level: 0 });
   disposeRive();
   const d = domainRec();
-  if (!d.noMic) stopRec();
+  let kept = false;
+  if (!d.noMic) {
+    // Wait for the take, then keep it on this device so the report can play it back and a teacher can delete it.
+    await stopRec();
+    const take = takesFor(takeKey(task.id)).at(-1);
+    if (take && audioStore.available()) kept = await audioStore.keep(take, takeKey(task.id));
+  }
   d.recorded[task.id] = Math.round((Date.now() - (S.recStarted || Date.now())) / 1000);
+  d.kept = Boolean(kept);
   persist();
   const host = S.root.querySelector("[data-recorder]");
   if (host)
-    host.outerHTML = `<div class="wt-rec-done-wrap"><p class="wt-rec-finished" role="status">${S.I.S("Recording Finished", "Grabación terminada")}</p>${S.mode === "coach" ? `<button type="button" class="btn btn-small" data-rec-retry>${S.I.S("Try again", "Intentar otra vez")}</button>` : ""}</div>`;
+    host.outerHTML = `<div class="wt-rec-done-wrap"><p class="wt-rec-finished" role="status">${S.I.S("Recording Finished", "Grabación terminada")}</p>${
+      kept
+        ? `<p class="wt-rec-kept">${S.I.S("Saved on this device for your teacher. It is never sent.", "Guardado en este dispositivo para tu docente. Nunca se envía.")} <button type="button" class="btn btn-small btn-ghost" data-rec-delete>${S.I.S("Delete", "Borrar")}</button></p>`
+        : ""
+    }${S.mode === "coach" ? `<button type="button" class="btn btn-small" data-rec-retry>${S.I.S("Try again", "Intentar otra vez")}</button>` : ""}</div>`;
   say(S.I.S("Recording Finished", "Grabación terminada"));
   setNext(true);
 }
@@ -351,6 +373,7 @@ function directions() {
 
 export function speakingStep(step) {
   clearTimer();
+  S.recording = false;
   disposeRive();
   S.onUnmount = () => {
     clearTimer();

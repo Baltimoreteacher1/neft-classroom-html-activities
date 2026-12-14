@@ -2,7 +2,9 @@
 // Pure helpers for mode persistence, 3-folder Quick Check adaptive routing, and non-answer-giving
 // bilingual Coach Mode strategy tips.
 import { PREFIX } from "../store.js";
-import { estimateLevel, isAnswered, isCorrect } from "./engine.js";
+
+// Quick Check routing lives in engine.js (next to routeFor, so a saved record can be replayed with it).
+export { QUICK_HIGH, QUICK_LOW, QUICK_STAGES, quickRouteFor } from "./engine.js";
 
 export const MODES = ["test", "coach", "quick"];
 export const MODE_KEY = `${PREFIX}:wida:mode`;
@@ -31,16 +33,6 @@ export const MODE_INFO = {
     ],
   },
 };
-
-/**
- * Thresholds for Quick Check's 3-folder adaptive routing.
- * Because Quick Check routes after only 3 items (Stage 1) and 6 items (Stage 1 + Stage 3),
- * the weak prior at 3.0 in estimateLevel() compresses extreme scores toward the middle
- * (3/3 on Stage 1 [1,2,3] estimates 3.9; 2/3 estimates 2.2; 0-1/3 estimates 1.0-1.2).
- */
-export const QUICK_HIGH = 3.8;
-export const QUICK_LOW = 2.0;
-export const QUICK_STAGES = [1, 3, 5];
 
 function resolveStorage(storage) {
   if (storage) return storage;
@@ -74,45 +66,6 @@ export function saveMode(mode, storage) {
   } catch {
     return false;
   }
-}
-
-const pickStage = (form, domain, stage) =>
-  (form?.[domain]?.folders || []).filter((f) => f.stage === stage);
-
-const allAnswered = (folders, answers) =>
-  folders.every((f) => f.items.every((it) => isAnswered(it, answers[it.id])));
-
-const outcomes = (folders, answers) =>
-  folders.flatMap((f) =>
-    f.items.map((it) => ({ level: it.targetLevel, right: isCorrect(it, answers[it.id]) })),
-  );
-
-const quickNextLevel = (estimate) =>
-  estimate >= QUICK_HIGH ? "C" : estimate <= QUICK_LOW ? "A" : "B";
-
-/**
- * Pure adaptive routing for Quick Check mode (3 folders / 9 items instead of 8–10 folders):
- * Stage 1 (`entry`) -> Stage 3 (`A`/`B`/`C`) -> Stage 5 (`A`/`B`/`C`), routed by `estimateLevel`.
- * Returns `{ folders, complete, stopped: false }` matching the exact shape of `routeFor()`.
- */
-export function quickRouteFor(form, domain, answers = {}) {
-  const route = [];
-  for (let i = 0; i < QUICK_STAGES.length; i += 1) {
-    const stage = QUICK_STAGES[i];
-    const here = pickStage(form, domain, stage);
-    if (!here.length) break;
-    if (i === 0) {
-      route.push(here.find((f) => f.level === "entry") || here[0]);
-    } else {
-      const est = estimateLevel(outcomes(route, answers));
-      const level = quickNextLevel(est);
-      route.push(here.find((f) => f.level === level) || here[0]);
-    }
-    if (!allAnswered([route.at(-1)], answers)) {
-      return { folders: route, complete: false, stopped: false };
-    }
-  }
-  return { folders: route, complete: route.length > 0, stopped: false };
 }
 
 const TIPS = {

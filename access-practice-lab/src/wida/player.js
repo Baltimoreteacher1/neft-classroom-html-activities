@@ -12,11 +12,19 @@ import { stop as stopRecorder } from "../recorder.js";
 import { playLines, stopAudio } from "./audio.js";
 import { isAnswered, isCorrect, levelsFor, routeFor } from "./engine.js";
 import { archiveAttempt } from "./history.js";
-import { enhancedChoiceHTML, handleEnhancedChange, handleEnhancedClick, isEnhancedType } from "./interactions.js";
-import { MODE_INFO, coachTipFor, loadMode, quickRouteFor } from "./modes.js";
-import { loadRecord, loadSettings, saveRecord } from "./store.js";
+import {
+  enhancedChoiceHTML,
+  handleEnhancedChange,
+  handleEnhancedClick,
+  isEnhancedType,
+} from "./interactions.js";
+import { MODE_INFO, coachTipFor, loadMode, quickRouteFor, saveMode } from "./modes.js";
+import { readLaunch } from "./launch.js";
+import { loadRecord, loadSettings, saveRecord, saveSettings } from "./store.js";
 import {
   applyDisplay,
+  applyHighlights,
+  collectHighlights,
   helpHTML,
   highlightSelection,
   mountLineGuide,
@@ -61,7 +69,10 @@ export function pictureHTML(p, cls = "") {
       height="400"
       decoding="async"
     />`;
-  return html`<div class="wt-pic wt-pic-emoji ${cls}" ${raw(p.alt ? `role="img" aria-label="${esc(p.alt)}"` : `aria-hidden="true"`)}>
+  return html`<div
+    class="wt-pic wt-pic-emoji ${cls}"
+    ${raw(p.alt ? `role="img" aria-label="${esc(p.alt)}"` : `aria-hidden="true"`)}
+  >
     ${(p.emoji || []).map((e) => html`<span aria-hidden="true">${e}</span>`)}
   </div>`;
 }
@@ -96,6 +107,7 @@ export async function play(key, lines, onDone) {
       context: S.current?.context,
       fixed: S.current?.fixed,
       rate: S.settings.rate,
+      volume: Number(S.settings.volume ?? 1),
       onLine: (i, n) => {
         if (bar) bar.style.width = `${Math.round(((i + 0.5) / n) * 100)}%`;
       },
@@ -103,6 +115,13 @@ export async function play(key, lines, onDone) {
   }
   if (!S.root) return;
   wrap?.classList.remove("is-playing");
+  if (S.paused && canSpeak() && !finished) {
+    // Pause cut the audio off: give the play back so the student hears it whole after Resume.
+    S.plays[key] = Math.max(0, S.plays[key] - 1);
+    if (bar) bar.style.width = "0%";
+    if (btn) btn.disabled = false;
+    return;
+  }
   if (bar) bar.style.width = "100%";
   if (!canSpeak() || !finished) {
     // No voice on this device (or audio was cut off): show the words so the student can go on.
@@ -120,7 +139,13 @@ export async function play(key, lines, onDone) {
   }
   const limit = S.settings.repeatAudio ? 2 : 1;
   if (btn && S.plays[key] < limit) btn.disabled = false;
-  if (S.mode === "coach" && canSpeak() && finished && lines.length && !wrap?.parentElement?.querySelector(".wt-coach-transcript")) {
+  if (
+    S.mode === "coach" &&
+    canSpeak() &&
+    finished &&
+    lines.length &&
+    !wrap?.parentElement?.querySelector(".wt-coach-transcript")
+  ) {
     wrap?.insertAdjacentHTML(
       "afterend",
       toHtml(
@@ -234,6 +259,17 @@ function shellHTML() {
         aria-label="${S.I.S("Notepad", "Bloc de notas")}"
       ></textarea>
     </aside>
+    <div class="wt-pause" hidden>
+      <div class="wt-pause-card">
+        <h2>${T("Test paused", "Prueba en pausa")}</h2>
+        <p>
+          ${T("The audio stops while the test is paused. Your answers stay on this device.", "El audio se detiene mientras la prueba está en pausa. Tus respuestas se quedan en este dispositivo.")}
+        </p>
+        <button type="button" class="btn btn-primary" data-wt-resume>
+          ${T("Resume", "Continuar")}
+        </button>
+      </div>
+    </div>
     ${helpHTML(S.I)} ${optionsHTML(S.I, S)}
     <p class="visually-hidden" aria-live="polite" data-wt-live></p>
   </div>`;
@@ -247,7 +283,7 @@ export function say(msg) {
 // ---------- Listening and Reading ----------
 const routedDone = (answers) => Object.keys(answers).length;
 
-function choiceHTML(item, chosen, locked) {
+function choiceHTML(item, chosen, locked, crossed = []) {
   if (isEnhancedType(item.type)) return enhancedChoiceHTML(item, chosen, locked, S.I);
   const name = `q-${item.id}`;
   const picture = item.type === "picture";
@@ -255,7 +291,10 @@ function choiceHTML(item, chosen, locked) {
     <legend class="visually-hidden">${item.stem}</legend>
     ${item.options.map(
       (o, i) =>
-        html`<label class="wt-choice">
+        html`<label
+          class="wt-choice ${crossed.includes(o.id) ? "is-crossed" : ""}"
+          data-wt-opt="${o.id}"
+        >
           <input
             type="radio"
             name="${name}"
@@ -302,12 +341,26 @@ function routedDirections() {
   );
 }
 
+/** Grades 1 and 2–3 hear the answer choices read aloud, as ACCESS Listening does. */
+const READ_CHOICES = new Set(["1", "2-3"]);
+
+/** The narrator reads the question, and in Grades 1–3 the answer choices, after the audio. */
+function narrationLines(item) {
+  if (!item?.stem) return [];
+  const lines = [`Narrator: ${item.stem}`];
+  if (READ_CHOICES.has(S.cluster) && item.type === "mc")
+    item.options.forEach((o, i) => lines.push(`Narrator: ${"ABCD"[i]}. ${o.text}`));
+  return lines;
+}
+
 function itemScreen(item, { folder = null, practice = false, index = 0 } = {}) {
   const d = domainRec();
   const store = practice ? (d.practice ||= {}) : d.answers;
   const chosen = store[item.id];
+  const crossed = d.crossed?.[item.id] || [];
   const listening = S.domain === "listening";
-  const audioLines = practice ? item.script || [] : item.audio || [];
+  const baseAudio = practice ? item.script || [] : item.audio || [];
+  const audioLines = listening ? [...baseAudio, ...narrationLines(item)] : baseAudio;
   const needsAudio = listening && audioLines.length > 0;
   const passage = !listening && folder?.passage;
   const key = `${item.id}:item`;
@@ -339,7 +392,7 @@ function itemScreen(item, { folder = null, practice = false, index = 0 } = {}) {
               </details>`
             : ""
         }
-        ${choiceHTML(item, chosen, !audioDone)}
+        ${choiceHTML(item, chosen, !audioDone, crossed)}
         ${practice && chosen ? practiceFeedback(item, chosen) : ""}
         ${S.mode === "coach" && !practice && isAnswered(item, chosen) ? coachFeedback(item, chosen) : ""}
       </div>
@@ -360,8 +413,74 @@ function itemScreen(item, { folder = null, practice = false, index = 0 } = {}) {
       progress: practice ? [0, 1] : [routedDone(d.answers), totalItems()],
     },
   );
-  const context = folder ? [...(folder.script || []), ...folder.items.flatMap((x) => x.audio || [])] : audioLines;
+  const context = folder
+    ? [...(folder.script || []), ...folder.items.flatMap((x) => x.audio || [])]
+    : audioLines;
   S.current = { item, practice, key, audioLines, needsAudio, context };
+  if (passage && folder)
+    applyHighlights(S.root.querySelector(".wt-passage"), d.highlights?.[folder.id] || []);
+}
+
+/** Redraw the answer choices (crossed-out state survives a redraw). */
+function refreshChoices() {
+  const item = S.current?.item;
+  const wrap = S.root?.querySelector(".wt-choices");
+  if (!item || !wrap) return;
+  const d = domainRec();
+  const store = S.current.practice ? (d.practice ||= {}) : d.answers;
+  wrap.outerHTML = toHtml(choiceHTML(item, store[item.id], false, d.crossed?.[item.id] || []));
+  applyDisplay(S.root, S);
+}
+
+/** Cross Off Eliminator: mark an answer as a no, or undo it. Crossed-out answers are not scored. */
+function toggleCross(optId) {
+  const item = S.current?.item;
+  if (!item || !optId) return;
+  const d = domainRec();
+  d.crossed ||= {};
+  const list = new Set(d.crossed[item.id] || []);
+  if (list.has(optId)) list.delete(optId);
+  else list.add(optId);
+  d.crossed[item.id] = [...list];
+  persist();
+  refreshChoices();
+  say(S.I.S(`${d.crossed[item.id].length} crossed out`, `${d.crossed[item.id].length} tachadas`));
+}
+
+/** Everything behind the pause curtain is inert, so Tab cannot reach the test while it is covered. */
+function setCovered(covered) {
+  const curtain = S.root?.querySelector(".wt-pause");
+  for (const el of curtain?.parentElement?.children || []) if (el !== curtain) el.inert = covered;
+}
+
+function pauseTest() {
+  if (!S.root) return;
+  // A Speaking response is timed like the real test: it cannot be paused once recording starts.
+  if (S.recording)
+    return say(
+      S.I.S(
+        "You can pause after the recording ends.",
+        "Puedes pausar cuando termine la grabación.",
+      ),
+    );
+  S.paused = true;
+  stopAudio();
+  S.root.querySelector(".wt-pause")?.removeAttribute("hidden");
+  setCovered(true);
+  applyDisplay(S.root, S);
+  S.root.querySelector("[data-wt-resume]")?.focus();
+  say(S.I.S("Test paused", "Prueba en pausa"));
+}
+
+function resumeTest() {
+  if (!S.root) return;
+  S.paused = false;
+  S.root.querySelector(".wt-pause")?.setAttribute("hidden", "");
+  setCovered(false);
+  applyDisplay(S.root, S);
+  const stage = S.root.querySelector(".wt-stage h2, .wt-stage h3, [data-focus]");
+  stage?.focus({ preventScroll: true });
+  say(S.I.S("Test resumed", "Prueba reanudada"));
 }
 
 function practiceFeedback(item, chosen) {
@@ -373,8 +492,13 @@ function practiceFeedback(item, chosen) {
 
 function coachFeedback(item, chosen) {
   const right = isCorrect(item, chosen);
-  return html`<div class="wt-practice-fb wt-coach-fb ${right ? "is-right" : "is-wrong"}" role="status">
-    <strong>${right ? T("Correct.", "Correcto.") : T("Not quite — here is why:", "Casi — aquí tienes por qué:")}</strong>
+  return html`<div
+    class="wt-practice-fb wt-coach-fb ${right ? "is-right" : "is-wrong"}"
+    role="status"
+  >
+    <strong
+      >${right ? T("Correct.", "Correcto.") : T("Not quite — here is why:", "Casi — aquí tienes por qué:")}</strong
+    >
     <span>${item.rationale}</span>
   </div>`;
 }
@@ -396,7 +520,12 @@ function folderIntro(folder) {
       progress: [routedDone(domainRec().answers), totalItems()],
     },
   );
-  S.current = { folder, key, audioLines: folder.script, context: [...folder.script, ...folder.items.flatMap((x) => x.audio || [])] };
+  S.current = {
+    folder,
+    key,
+    audioLines: folder.script,
+    context: [...folder.script, ...folder.items.flatMap((x) => x.audio || [])],
+  };
 }
 
 /** Lock the current answer and move along the route. */
@@ -490,7 +619,11 @@ export function doneScreen() {
 export async function go(step) {
   const d = domainRec();
   d.step = step;
-  if (!d.startedAt && step !== "directions") d.startedAt = new Date().toISOString();
+  if (!d.startedAt && step !== "directions") {
+    d.startedAt = new Date().toISOString();
+    // Remember the mode this domain was taken in: a Quick Check is 3 folders, not the full test route.
+    d.mode = S.mode;
+  }
   persist();
   if (S.domain === "speaking") return (await import("./speaking.js")).speakingStep(step);
   if (S.domain === "writing") return (await import("./writing.js")).writingStep(step);
@@ -500,6 +633,9 @@ export async function go(step) {
 
 // ---------- events ----------
 function onClick(e) {
+  if (e.target.closest("[data-wt-resume]")) return resumeTest();
+  if (e.target.closest("[data-wt-tool='pause']")) return S.paused ? resumeTest() : pauseTest();
+  if (S.paused) return;
   if (onToolClick(e, S.root, S)) return;
   const next = e.target.closest("[data-wt-next]");
   if (next && !next.disabled) return S.onNext?.();
@@ -526,6 +662,14 @@ function onClick(e) {
     });
     return;
   }
+  if (S.tool === "cross") {
+    const opt = e.target.closest(".wt-choice[data-wt-opt]");
+    if (opt && S.current?.item) {
+      e.preventDefault();
+      toggleCross(opt.dataset.wtOpt);
+      return;
+    }
+  }
   if (S.current?.item && isEnhancedType(S.current.item.type)) {
     const d = domainRec();
     const store = S.current.practice ? (d.practice ||= {}) : d.answers;
@@ -533,7 +677,9 @@ function onClick(e) {
     if (res.handled) {
       store[S.current.item.id] = res.answer;
       persist();
-      const ready = (!S.current.needsAudio || S.audioDone[S.current.key]) && isAnswered(S.current.item, res.answer);
+      const ready =
+        (!S.current.needsAudio || S.audioDone[S.current.key]) &&
+        isAnswered(S.current.item, res.answer);
       setNext(ready);
       const wrap = S.root.querySelector(".wt-choices");
       if (wrap) wrap.outerHTML = toHtml(choiceHTML(S.current.item, res.answer, false));
@@ -552,7 +698,9 @@ function onChange(e) {
     if (res.handled) {
       store[S.current.item.id] = res.answer;
       persist();
-      const ready = (!S.current.needsAudio || S.audioDone[S.current.key]) && isAnswered(S.current.item, res.answer);
+      const ready =
+        (!S.current.needsAudio || S.audioDone[S.current.key]) &&
+        isAnswered(S.current.item, res.answer);
       setNext(ready);
       const wrap = S.root.querySelector(".wt-choices");
       if (wrap) wrap.outerHTML = toHtml(choiceHTML(S.current.item, res.answer, false));
@@ -593,11 +741,53 @@ function onInput(e) {
 }
 
 function onMouseUp() {
-  if (S.tool === "highlight") highlightSelection(S.root);
+  if (S.tool !== "highlight") return;
+  highlightSelection(S.root);
+  const passage = S.root?.querySelector(".wt-passage");
+  const folderId = (domainRec().step || "").split(":")[1];
+  if (!passage || !folderId) return;
+  const d = domainRec();
+  d.highlights ||= {};
+  d.highlights[folderId] = collectHighlights(passage);
+  persist();
+}
+
+function onKeyDown(e) {
+  if (S.paused) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      resumeTest();
+    }
+    return;
+  }
+  if (S.tool !== "cross" || S.domain === "writing") return;
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  const idx = "ABCD".indexOf(String(e.key || "").toUpperCase());
+  const option = idx >= 0 ? S.current?.item?.options?.[idx] : null;
+  if (!option) return;
+  e.preventDefault();
+  toggleCross(option.id);
 }
 
 /** Mount the player for `cluster`/`domain` into `root`. */
 export async function mountPlayer(root, ctx, I, cluster, domain) {
+  // A teacher-built link (?mode=&tier=&ra=1&es=1) sets the session before the player reads the device.
+  const launch = readLaunch(location.search);
+  if (launch.mode) saveMode(launch.mode);
+  if (launch.tier) {
+    const saved = loadRecord(cluster);
+    const untouched = !saved.domains?.speaking?.startedAt && !saved.domains?.writing?.startedAt;
+    if (untouched && saved.tierOverride !== launch.tier) {
+      saved.tierOverride = launch.tier;
+      saveRecord(saved);
+    }
+  }
+  if (launch.ra || launch.es)
+    saveSettings({
+      ...(launch.ra ? { repeatAudio: true } : {}),
+      ...(launch.es ? { extendedSpeaking: true } : {}),
+    });
   Object.assign(S, {
     root,
     ctx,
@@ -610,6 +800,9 @@ export async function mountPlayer(root, ctx, I, cluster, domain) {
     notepadOpen: false,
     plays: {},
     audioDone: {},
+    mask: false,
+    paused: false,
+    recording: false,
     current: null,
     onNext: null,
     onBack: null,
@@ -639,6 +832,7 @@ export async function mountPlayer(root, ctx, I, cluster, domain) {
   root.addEventListener("change", onChange);
   root.addEventListener("input", onInput);
   root.addEventListener("mouseup", onMouseUp);
+  document.addEventListener("keydown", onKeyDown);
   S.cleanups = [
     mountLineGuide(root),
     mountNotepad(root),
@@ -647,6 +841,7 @@ export async function mountPlayer(root, ctx, I, cluster, domain) {
       root.removeEventListener("change", onChange);
       root.removeEventListener("input", onInput);
       root.removeEventListener("mouseup", onMouseUp);
+      document.removeEventListener("keydown", onKeyDown);
     },
   ];
   applyDisplay(root, S);

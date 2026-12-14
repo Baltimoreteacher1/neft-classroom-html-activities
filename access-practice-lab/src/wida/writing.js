@@ -12,12 +12,15 @@ import {
   go,
   persist,
   pictureHTML,
+  playButtonHTML,
   setNext,
   showScreen,
 } from "./player.js";
 
 const tasks = () => writingTasks(S.form, domainRec().tier || "BC");
 const paper = () => S.form.writingMode === "paper";
+/** Words at which the on-screen space gauge reads full. It is a page gauge, not a limit. */
+const PAGE_WORDS = 220;
 
 /** Keep only the markup the editor makes (underline and line breaks); everything else becomes text. */
 export function cleanResponse(htmlText) {
@@ -51,12 +54,14 @@ export const plainText = (htmlText) => {
 export const wordCount = (text) => (text.match(/[\p{L}\p{N}'’-]+/gu) || []).length;
 
 function inputHTML(task) {
+  const key = `${task.id}:directions`;
   return html`<article class="wt-passage wt-writing-input">
     <p class="wt-folder-name">
       ${T(`Task ${tasks().indexOf(task) + 1} of ${tasks().length}`, `Tarea ${tasks().indexOf(task) + 1} de ${tasks().length}`)}
     </p>
     <h2 data-focus>${task.title}</h2>
     <p class="wt-directions-line">${task.directions}</p>
+    ${playButtonHTML(key, T("Hear the directions", "Escuchar las instrucciones"))}
     ${pictureHTML(task.picture)} ${task.stimulus.map((p) => html`<p>${p}</p>`)}
     ${
       task.model
@@ -91,6 +96,8 @@ function editorHTML(task) {
       <button type="button" data-edit="copy">${T("Copy", "Copiar")}</button>
       <button type="button" data-edit="paste">${T("Paste", "Pegar")}</button>
       <button type="button" data-edit="underline"><u>${T("Underline", "Subrayar")}</u></button>
+      <button type="button" data-edit="undo">${T("Undo", "Deshacer")}</button>
+      <button type="button" data-edit="redo">${T("Redo", "Rehacer")}</button>
     </div>
     ${paper() ? html`<p class="wt-paper-note">${icon("print")} ${T("In grades 1–3, you write your answer in your Writing booklet. You can also type here to practice.", "En los grados 1–3, escribes tu respuesta en tu cuadernillo de escritura. También puedes escribir aquí para practicar.")} <a href="${BASE}/wida-test/${S.cluster}/booklet" target="_blank" rel="noopener">${T("Print the booklet", "Imprimir el cuadernillo")}</a></p>` : ""}
     <div
@@ -105,6 +112,9 @@ function editorHTML(task) {
       data-wt-editor="${task.id}"
     >
       ${{ [Symbol.for("raw")]: "" }}
+    </div>
+    <div class="wt-space" aria-hidden="true">
+      <span class="wt-space-fill" data-space-fill style="width:${Math.min(100, Math.round((wordCount(plainText(saved)) / PAGE_WORDS) * 100))}%"></span>
     </div>
     <p class="wt-wordcount" data-wordcount aria-live="polite">
       ${T(`${wordCount(plainText(saved))} words`, `${wordCount(plainText(saved))} palabras`)}
@@ -130,24 +140,56 @@ function taskScreen(n) {
     },
   );
   const ed = S.root.querySelector("[data-wt-editor]");
-  ed.innerHTML = cleanResponse(domainRec().responses?.[task.id] || "");
-  S.onStageInput = (e) => {
-    if (!e.target.matches("[data-wt-editor]")) return;
+  const saved = cleanResponse(domainRec().responses?.[task.id] || "");
+  ed.innerHTML = saved;
+  // The directions and the prompt can be heard, like the rest of the Writing directions in ACCESS Online.
+  S.current = {
+    key: `${task.id}:directions`,
+    audioLines: [`Narrator: ${task.directions}`, `Narrator: ${task.prompt}`],
+  };
+  // Undo / Redo keep their own history: execCommand's undo stack is not dependable across browsers.
+  const history = [saved];
+  let pos = 0;
+  const setWords = (text) => {
+    const words = wordCount(plainText(text));
+    const wc = S.root.querySelector("[data-wordcount]");
+    if (wc) wc.textContent = S.I.S(`${words} words`, `${words} palabras`);
+    const fill = S.root.querySelector("[data-space-fill]");
+    if (fill) fill.style.width = `${Math.min(100, Math.round((words / PAGE_WORDS) * 100))}%`;
+  };
+  const save = (text) => {
     const d = domainRec();
     d.responses ||= {};
-    d.responses[task.id] = cleanResponse(e.target.innerHTML);
+    d.responses[task.id] = text;
     persist();
-    const words = wordCount(plainText(d.responses[task.id]));
-    S.root.querySelector("[data-wordcount]").textContent = S.I.S(
-      `${words} words`,
-      `${words} palabras`,
-    );
+    setWords(text);
+  };
+  const remember = (text) => {
+    if (text === history[pos]) return;
+    history.splice(pos + 1);
+    history.push(text);
+    if (history.length > 80) history.shift();
+    pos = history.length - 1;
+  };
+  S.onStageInput = (e) => {
+    if (!e.target.matches("[data-wt-editor]")) return;
+    const text = cleanResponse(e.target.innerHTML);
+    save(text);
+    remember(text);
   };
   S.onStageClick = async (e) => {
     const b = e.target.closest("[data-edit]");
     if (!b) return;
     ed.focus();
     const cmd = b.dataset.edit;
+    if (cmd === "undo" || cmd === "redo") {
+      const next = cmd === "undo" ? pos - 1 : pos + 1;
+      if (next < 0 || next >= history.length) return;
+      pos = next;
+      ed.innerHTML = history[pos];
+      save(history[pos]);
+      return;
+    }
     if (cmd === "paste") {
       try {
         const text = await navigator.clipboard.readText();
@@ -166,6 +208,13 @@ function reviewScreen() {
   showScreen(
     html`<section class="wt-directions">
       <h2 data-focus>${T("Review your writing", "Revisa tu escritura")}</h2>
+      ${
+        !paper() && tasks().every((t) => !wordCount(plainText(d.responses?.[t.id] || "")))
+          ? html`<p class="wt-alert" role="alert">
+              ${T("You have not written anything yet. Choose Go to task and write your answer.", "Todavía no has escrito nada. Elige Ir a la tarea y escribe tu respuesta.")}
+            </p>`
+          : ""
+      }
       <ul class="wt-review">
         ${tasks().map((t, i) => {
           const words = wordCount(plainText(d.responses?.[t.id] || ""));

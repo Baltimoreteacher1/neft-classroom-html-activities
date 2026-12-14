@@ -32,6 +32,7 @@ export async function playLines(lines, { rate = 0.9, volume = 1, onLine, context
       voice: line.voice,
       recorded: true,
       rate: Math.max(0.8, rate + 0.05),
+      volume,
     });
     if (mine !== generation || outcome === "stopped") return false;
     if (outcome === "missing") {

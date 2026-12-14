@@ -1,0 +1,196 @@
+/* Teacher proctor pack: a print document first, a web page second. */
+:root {
+  --pp-ink: #24323f;
+  --pp-navy: #17324d;
+  --pp-teal: #1fa6a2;
+  --pp-paper: #f7f4ec;
+  --pp-line: #c9d3de;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--pp-ink);
+  background: #fff;
+}
+a {
+  color: var(--pp-navy);
+}
+.pp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid var(--pp-navy);
+  background: var(--pp-paper);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.pp-bar a {
+  font-weight: 700;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.pp-bar label {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 700;
+}
+.pp-bar select,
+.pp-bar button {
+  min-height: 44px;
+  font: inherit;
+  border: 1px solid var(--pp-line);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  background: #fff;
+}
+.pp-bar button {
+  background: var(--pp-navy);
+  color: #fff;
+  border-color: var(--pp-navy);
+  cursor: pointer;
+}
+.pp-bar button:focus-visible,
+.pp-bar select:focus-visible,
+.pp-bar a:focus-visible {
+  outline: 3px solid var(--pp-teal);
+  outline-offset: 2px;
+}
+.pp-wrap {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+.pp-wrap h1 {
+  font-size: 1.7rem;
+  margin: 0 0 0.35rem;
+  color: var(--pp-navy);
+}
+.pp-wrap h2 {
+  font-size: 1.35rem;
+  margin: 2rem 0 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--pp-navy);
+  color: var(--pp-navy);
+}
+.pp-wrap h3 {
+  font-size: 1.1rem;
+  margin: 1.25rem 0 0.35rem;
+}
+.pp-wrap h4 {
+  font-size: 1rem;
+  margin: 0.9rem 0 0.25rem;
+}
+.pp-note {
+  background: var(--pp-paper);
+  border-left: 4px solid var(--pp-teal);
+  padding: 0.6rem 0.85rem;
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+}
+.pp-key {
+  background: #fff7e0;
+  border-left: 4px solid #b07d12;
+  padding: 0.6rem 0.85rem;
+  font-weight: 700;
+}
+.pp-folder {
+  border: 1px solid var(--pp-line);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  margin: 1rem 0;
+}
+.pp-meta {
+  font-size: 0.9rem;
+  color: #4a5a6d;
+  margin: 0 0 0.5rem;
+}
+.pp-script {
+  margin: 0.4rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--pp-paper);
+  border-radius: 8px;
+  font-size: 0.98rem;
+}
+.pp-script p {
+  margin: 0.2rem 0;
+}
+.pp-item {
+  border-top: 1px dashed var(--pp-line);
+  padding-top: 0.6rem;
+  margin-top: 0.6rem;
+}
+.pp-item:first-of-type {
+  border-top: 0;
+}
+.pp-options {
+  margin: 0.35rem 0;
+  padding-left: 1.25rem;
+}
+.pp-answer {
+  margin: 0.25rem 0;
+  font-weight: 700;
+  color: #0f5132;
+}
+.pp-why {
+  margin: 0.2rem 0;
+  color: #3b4a63;
+  font-size: 0.95rem;
+}
+.pp-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+}
+.pp-table th,
+.pp-table td {
+  border: 1px solid var(--pp-line);
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+.pp-table thead th {
+  background: var(--pp-paper);
+}
+.pp-rubric td:first-child {
+  font-weight: 700;
+  width: 12rem;
+}
+.pp-passage {
+  background: #fbfaf6;
+  border: 1px solid var(--pp-line);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  margin: 0.5rem 0;
+}
+.pp-passage p {
+  margin: 0.4rem 0;
+}
+@media print {
+  .pp-bar {
+    display: none !important;
+  }
+  .pp-wrap {
+    max-width: none;
+    padding: 0;
+  }
+  .pp-wrap h2 {
+    break-before: page;
+  }
+  .pp-wrap h2:first-of-type {
+    break-before: auto;
+  }
+  .pp-folder {
+    break-inside: avoid;
+  }
+  body {
+    font-size: 11.5pt;
+  }
+}

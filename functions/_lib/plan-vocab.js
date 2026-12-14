@@ -5682,6 +5682,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/access-teacher/wida-proctor/",
+    title: "WIDA practice — Proctor pack",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/activity-studio/",
     title: "Neft Teacher Activity Studio",
     category: "Tool",
