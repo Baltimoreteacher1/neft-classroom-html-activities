@@ -257,6 +257,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/experience-builder.css",
   "/access-practice-lab/family-hub.css",
   "/access-practice-lab/family-picture.css",
+  "/access-practice-lab/talk-table.css",
   "/access-practice-lab/family-toolkit.css",
   "/access-practice-lab/family.css",
   "/access-practice-lab/four-domains.css",

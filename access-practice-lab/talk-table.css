@@ -1,0 +1,170 @@
+/* Talk Table scene, path, sentence builder and week strip. Loaded only on the Talk Table route (boards.css holds
+   the card itself) so the lab shell stays inside its blocking-CSS budget. */
+/* ── Talk Table: scene, path, sentence builder, week strip ───── */
+.tt-scene {
+  width: min(100%, 15rem);
+  height: auto;
+  justify-self: center;
+  color: var(--cb-ink);
+}
+.tt-path {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-step button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.tt-step.is-done button {
+  border-color: var(--cb-ink);
+  background: var(--cb-soft);
+}
+.tt-step-n {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--cb-ink);
+  color: var(--surface);
+  font-weight: 800;
+}
+.tt-builder {
+  display: grid;
+  gap: var(--s-2);
+  margin-block-start: var(--s-3);
+  padding-block-start: var(--s-3);
+  border-block-start: 1px dashed var(--line);
+}
+.tt-build-line {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 2.2;
+}
+.tt-slot {
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  margin-inline: 0.15rem;
+  padding: 0 0.6rem;
+  border: 2px dashed var(--cb-ink);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tt-slot.is-filled {
+  border-style: solid;
+  background: var(--cb-soft);
+}
+.tt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-chips li {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.tt-chip,
+.tt-hear {
+  min-height: 2.75rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tt-chip {
+  padding: 0 0.8rem;
+}
+.tt-hear {
+  min-width: 2.75rem;
+}
+.tt-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tt-week {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-day {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+.tt-dot {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  color: var(--surface);
+}
+.tt-day.is-on .tt-dot {
+  border-color: var(--cb-ink);
+  background: var(--cb-ink);
+}
+.tt-day.is-today .tt-dot {
+  outline: 2px solid var(--cb-ink);
+  outline-offset: 2px;
+}
+.tt-scene,
+.tt-path,
+.tt-builder,
+.tt-week {
+  break-inside: avoid;
+}
+@media print {
+  .tt-scene,
+  .tt-path,
+  .tt-builder,
+  .tt-week {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tt-step button,
+  .tt-slot,
+  .tt-chip {
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+}
+.tt-day .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -19,13 +19,15 @@ import {
   kluFromSlug,
   talkDaysThisWeek,
 } from "../lang/boards.js";
+import { addWord, blankCount, clearBlank, cleanFill } from "../lang/talk-tools.js";
 import { printSheet } from "../print-sheet.js";
-import { BASE, announce, html, icon, safeJson, storage, todayISO } from "../util.js";
+import { builderHTML, pathHTML, sceneHTML, weekHTML } from "./talk-table-visuals.js";
+import { BASE, announce, ensureStylesheet, html, icon, safeJson, storage, todayISO } from "../util.js";
 
 // The WIDA key-language-use name is a teacher label; families and students see only the plain card name.
 const isTeacherView = () => readAudience() === "teacher";
 const KLU_ES = { Narrate: "Narrar", Inform: "Informar", Explain: "Explicar", Argue: "Argumentar" };
-const ui = { key: "", skip: 0, follow: false, pin: "" };
+const ui = { key: "", skip: 0, follow: false, pin: "", cardId: "", fill: [], steps: new Set() };
 // The card on screen: a card just marked "talked" stays pinned until "Another card", so it never swaps under a tap.
 const currentCard = (deck, talked, today) => (ui.pin && deck.find((c) => c.id === ui.pin)) || cardFor(deck, talked, today, ui.skip);
 
@@ -49,6 +51,7 @@ function chips(I, band, klu) {
 function cardHTML(I, card, talkedToday) {
   const k = KLU_KIDS[card.klu];
   return html`<article class="tt-card tone-${k.tone}" aria-labelledby="ttQ">
+    ${sceneHTML(card.klu)}
     <p class="tt-kind">
       ${icon(k.icon)} ${pairT(I, k.name)}
       ${isTeacherView() ? html`<span class="fine">· ${I.T(`WIDA: ${card.klu}`, `WIDA: ${KLU_ES[card.klu]}`)}</span>` : ""}
@@ -69,13 +72,15 @@ function cardHTML(I, card, talkedToday) {
         </button>
       </div>
     </div>
+    ${pathHTML(I, ui.steps)}
     <div class="tt-help">
       <p class="cb-label">${I.T("Start your answer", "Empieza tu respuesta")}</p>
       <p class="tt-starter" lang="en">${card.starter[0]}</p>
       <p class="tt-starter-es fine" lang="es">${card.starter[1]}</p>
-      <ul class="tt-words" aria-label="${I.S("Useful words", "Palabras útiles")}">
+      ${blankCount(card.starter[0]) ? "" : html`<ul class="tt-words" aria-label="${I.S("Useful words", "Palabras útiles")}">
         ${card.words.map((w) => html`<li><span lang="en">${w.en}</span> <span class="fine" lang="es">${w.es}</span></li>`)}
-      </ul>
+      </ul>`}
+      ${blankCount(card.starter[0]) ? builderHTML(I, card, ui.fill) : ""}
     </div>
     ${
       ui.follow
@@ -140,11 +145,13 @@ export async function render(ctx) {
   const klu = kluFromSlug(ctx.route.id);
   const key = `${band}:${klu}`;
   if (ui.key !== key) Object.assign(ui, { key, skip: 0, follow: false, pin: "" });
-  const data = await loadTalkTable();
+  const [data] = await Promise.all([loadTalkTable(), ensureStylesheet("talk-table.css")]);
   const deck = deckFor(data, band, klu);
   const { talked } = readTalk();
   const today = todayISO();
   const card = currentCard(deck, talked, today);
+  if (card && ui.cardId !== card.id)
+    Object.assign(ui, { cardId: card.id, fill: cleanFill([], card.starter[0], card.words), steps: new Set() });
   const fresh = deck.filter((c) => !talked[c.id]).length;
   const days = talkDaysThisWeek(talked, today);
   const title = I.S("Talk Table", "Mesa de conversación");
@@ -164,6 +171,7 @@ export async function render(ctx) {
         </header>
         ${chips(I, band, klu)}
         ${card ? cardHTML(I, card, Boolean(talked[card.id] === today)) : html`<p class="panel">${I.T("No cards for this grade band yet.", "Todavía no hay tarjetas para este nivel.")}</p>`}
+        ${weekHTML(I, talked, today)}
         <p class="fine tt-count" role="status">
           ${days ? I.T(`You talked on ${days} ${days === 1 ? "day" : "days"} this week.`, `Conversaron ${days} ${days === 1 ? "día" : "días"} esta semana.`) : I.T("Any night is a good night to start.", "Cualquier noche es buena para empezar.")}
           ${I.T(`${fresh} of ${deck.length} cards still new.`, `${fresh} de ${deck.length} tarjetas todavía nuevas.`)}
@@ -212,6 +220,37 @@ export async function onClick(e, ctx) {
   if (!t) return false;
   const band = ctx.band;
   const klu = kluFromSlug(ctx.route.id);
+  const card = () => {
+    const state = readTalk();
+    return loadTalkTable().then((data) => currentCard(deckFor(data, band, klu), state.talked, todayISO()));
+  };
+  const step = t.closest("[data-tt-step]");
+  if (step) {
+    const id = step.dataset.ttStep;
+    if (!ui.steps.delete(id)) ui.steps.add(id);
+    await ctx.rerender();
+    document.querySelector(`[data-tt-step="${id}"]`)?.focus();
+    return true;
+  }
+  const word = t.closest("[data-tt-word]");
+  if (word) {
+    ui.fill = addWord(ui.fill, word.dataset.ttWord);
+    await ctx.rerender();
+    return true;
+  }
+  const slot = t.closest("[data-tt-slot]");
+  if (slot) {
+    ui.fill = clearBlank(ui.fill, Number(slot.dataset.ttSlot));
+    await ctx.rerender();
+    document.querySelector(`[data-tt-slot="${slot.dataset.ttSlot}"]`)?.focus();
+    return true;
+  }
+  if (t.matches("[data-tt-clear]")) {
+    const c = await card();
+    ui.fill = cleanFill([], c?.starter[0], c?.words);
+    await ctx.rerender();
+    return true;
+  }
   if (t.matches("[data-tt-follow]")) {
     ui.follow = true;
     await ctx.rerender();
