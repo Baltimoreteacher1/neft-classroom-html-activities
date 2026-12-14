@@ -824,6 +824,19 @@ export const LESSON_MODELS = {
       ),
     },
   },
+  "6-review": {
+    /* The Unit 6 test review mixes powers and order of operations. It starts on its own guided check
+       (2³ + 3 × (4 + 1)); the presets are new numbers in the shape of the test items. */
+    ...fam("exponents", {
+      mode: "order",
+      expr: "2³ + 3 × (4 + 1)",
+      presets: ["4³ + 2 × (9 − 4)", "5² + (6 − 3) − 8 ÷ 4", "3 × (2 + 4)² − 10"],
+    }),
+    ...lead(
+      "Read the order from top to bottom. Tap the step that comes next, and watch the problem get shorter. Then try the other problems.",
+      "Lean el orden de arriba abajo. Toquen el paso que sigue y vean cómo el problema se hace más corto. Luego prueben los otros problemas.",
+    ),
+  },
   "6-4": {
     /* The same problem as Try Together (5 + 3 × 2²), so the model walks the family through it. */
     ...fam("exponents", { mode: "order", base: 2, exponent: 2, addend: 5, multiplier: 3 }),
