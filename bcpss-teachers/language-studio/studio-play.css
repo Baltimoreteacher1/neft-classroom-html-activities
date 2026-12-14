@@ -1,0 +1,162 @@
+/* Language Studio play layer (studio-play.js): the living Rive scene banner, tactile 3D tiles, the right-answer
+   glow and the finish card. Loaded after the other studio sheets. Every motion here has a reduced-motion
+   path; colour only reinforces state the activity already shows in text and icons. */
+
+/* ---------- Scene banner (Rive draws over the still; the still is what reduced motion and ?rive=off see) ---- */
+.sp-scene {
+  position: relative;
+  aspect-ratio: 1200 / 320;
+  margin: 4px 0 16px;
+  border-radius: calc(var(--st-radius) + 6px);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 14px 34px -14px rgb(23 50 77 / 0.45),
+    0 2px 6px rgb(23 50 77 / 0.12);
+}
+.sp-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sp-scene__still {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 60% 90% at 50% 115%, rgb(255 255 255 / 0.55), transparent 70%),
+    linear-gradient(180deg, var(--sp-sky-top) 0%, var(--sp-sky-mid) 58%, var(--sp-sky-low) 100%);
+}
+.sp-scene__art {
+  width: auto;
+  height: 74%;
+  filter: drop-shadow(0 8px 16px rgb(23 50 77 / 0.25));
+}
+.sp-scene[data-scene="listening"] {
+  --sp-sky-top: #12404a;
+  --sp-sky-mid: #2b8a8a;
+  --sp-sky-low: #a9e0d6;
+}
+.sp-scene[data-scene="reading"] {
+  --sp-sky-top: #1d2f5c;
+  --sp-sky-mid: #4b6fb5;
+  --sp-sky-low: #c9d8f4;
+}
+.sp-scene[data-scene="speaking"] {
+  --sp-sky-top: #3f1d2e;
+  --sp-sky-mid: #b0574a;
+  --sp-sky-low: #f4c79a;
+}
+.sp-scene[data-scene="writing"] {
+  --sp-sky-top: #2c2250;
+  --sp-sky-mid: #7a5bb8;
+  --sp-sky-low: #e2d3f5;
+}
+@media (max-width: 560px) {
+  .sp-scene {
+    margin: 2px 0 12px;
+    border-radius: var(--st-radius);
+  }
+}
+
+/* ---------- The activity board: a lit surface in the domain colour ---------- */
+.st-run .st-stage {
+  border-top: 4px solid var(--st-d, var(--st-accent));
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, var(--st-d-soft, transparent), transparent 70%),
+    var(--st-surface);
+}
+
+/* ---------- Tactile tiles: a raised face with a visible edge, rising on hover, pressing on click ---------- */
+.st-run :is(.sg-chip, .sg-card, .sg-option, .sg-step, .ss-chip) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 60%);
+  box-shadow:
+    0 4px 0 var(--st-line-strong),
+    0 8px 14px -8px rgb(23 50 77 / 0.35);
+}
+.st-run :is(.sg-bucket, .sg-blank, .ss-slot, .st-slot) {
+  box-shadow: inset 0 3px 8px rgb(23 50 77 / 0.12);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .st-run :is(.sg-chip, .sg-option):hover:not([aria-disabled="true"], .is-matched, .is-locked),
+  .st-run .sg-card:hover:not(.is-matched) {
+    transform: translateY(-2px);
+    box-shadow:
+      0 6px 0 var(--st-line-strong),
+      0 14px 20px -10px rgb(23 50 77 / 0.4);
+  }
+}
+.st-run :is(.sg-card, .sg-chip, .sg-option):active:not([aria-disabled="true"], .is-matched) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--st-line-strong);
+}
+.st-run
+  :is(.sg-card.is-matched, .sg-option.is-right, .sg-option.is-ok, .sg-chip.is-ok, .sg-step.is-ok) {
+  box-shadow:
+    0 4px 0 var(--st-ok-line, var(--st-ok)),
+    0 8px 16px -8px rgb(16 122 84 / 0.45);
+}
+
+/* ---------- Right-answer glow: one short lift on the tile the student just got right ---------- */
+.sp-win {
+  animation: sp-win 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes sp-win {
+  0% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 0 rgb(46 196 140 / 0.55);
+  }
+  35% {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 0 8px rgb(46 196 140 / 0.25);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 16px rgb(46 196 140 / 0);
+  }
+}
+
+/* ---------- Finish card: lit from behind, stars land one by one ---------- */
+.st-run .st-win {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgb(255 214 102 / 0.35), transparent 70%),
+    linear-gradient(180deg, var(--st-ok-soft), var(--st-surface));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-run .st-win .st-stars > * {
+    animation: sp-star 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  }
+  .st-run .st-win .st-stars > :nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .st-run .st-win .st-stars > :nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes sp-star {
+  from {
+    transform: scale(0.2) rotate(-40deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-win {
+    animation: none;
+    outline: 3px solid var(--st-ok, #1a7f5a);
+    outline-offset: 2px;
+  }
+}
+@media (forced-colors: active) {
+  .st-run :is(.sg-chip, .sg-card, .sg-option, .sg-step, .ss-chip) {
+    box-shadow: none;
+  }
+}

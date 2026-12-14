@@ -10,6 +10,8 @@ import { buildLookFors } from "../../shared/bcpss/look-fors.mjs";
 import { fillVocabPictures } from "../../shared/bcpss/term-pictures-fill.js";
 import { domainArt } from "../../shared/activity-art.js";
 import { mountStudioCoach } from "./studio-coach.js";
+import { watchAnswers } from "./studio-signals.js";
+import { mountPlay, sceneBanner } from "./studio-play.js";
 import {
   LEVELS,
   LEVEL_INFO,
@@ -106,6 +108,8 @@ const FAMILY_KINDS = new Set([
 ]);
 let cleanup = null;
 let coach = null;
+let signals = null;
+let play = null;
 let routeToken = 0;
 
 // ---------- URL + navigation ----------
@@ -543,6 +547,7 @@ async function showActivity(index) {
   );
   const wida = widaOf(app.level);
   const actPart = `activity-${index}`;
+  const scene = sceneBanner(domain);
   const topExport = createExportCard({
     title: "Print & Download this activity",
     subtitle: `${activity.title} · ${LEVEL_INFO[app.level].name} (${LEVEL_INFO[app.level].wida})`,
@@ -559,7 +564,15 @@ async function showActivity(index) {
     getFallbackRoot: () => main,
   });
   main.replaceChildren(
-    h("div", { class: "st-run st-view", "data-domain": domain }, topExport, head, winHost, stage),
+    h(
+      "div",
+      { class: "st-run st-view", "data-domain": domain },
+      topExport,
+      head,
+      scene,
+      winHost,
+      stage,
+    ),
   );
 
   const root = h("div", { class: "st-kind", "data-kind": activity.kind });
@@ -567,18 +580,23 @@ async function showActivity(index) {
   stage.append(root);
   coach?.dispose();
   coach = null;
+  signals?.dispose();
+  signals = watchAnswers(stage);
   try {
     coach = mountStudioCoach(coachHost, { domain });
-    coach.watch(stage);
+    coach.watch(signals);
   } catch (err) {
     console.warn("[studio] coach unavailable:", err);
     coachHost.remove();
   }
+  play?.dispose();
+  play = mountPlay(scene, { domain, signals });
   let finished = false;
   const ctx = makeCtx(index, activity, root, (result) => {
     if (finished) return;
     finished = true;
     coach?.done();
+    play?.finish();
     celebrate(index, result, winHost);
   });
   if (coach) ctx.tts = coach.tts(ctx.tts);
@@ -607,6 +625,10 @@ function route() {
   cleanup = null;
   coach?.dispose();
   coach = null;
+  play?.dispose();
+  play = null;
+  signals?.dispose();
+  signals = null;
   fx.replaceChildren();
   const index = currentIndex();
   if (index) {
@@ -713,7 +735,8 @@ async function boot() {
     history.go(-steps);
     // history.go is a no-op if entries were trimmed; still leave the studio.
     setTimeout(() => {
-      if (location.pathname.startsWith("/bcpss-teachers/language-studio")) location.assign(returnTo);
+      if (location.pathname.startsWith("/bcpss-teachers/language-studio"))
+        location.assign(returnTo);
     }, 700);
   });
   Object.assign(app, {

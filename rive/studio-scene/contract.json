@@ -1,0 +1,45 @@
+{
+  "id": "studio-scene",
+  "artboard": "StudioScene",
+  "stateMachine": "StudioScene",
+  "purpose": "The living scene at the top of every Language Studio activity on thelanguagepage.com. A river town at dusk builds itself as the student works (window lights, bridge, tree, lighthouse, birds, festival lights) while the sun rises; a sparkle marks a right answer, the tree sways on a retry, fireworks and a slow parallax camera drift mark finishing. It mirrors state the activity already showed through studio-signals.js; it never decides whether an answer is right, and shows no score, count, ranking or timer.",
+  "fallback": "The domain scene SVG from shared/activity-art.js (domainArt) that the hero always renders, plus the activity's own feedback line and aria-live announcements.",
+  "usedBy": [
+    "bcpss-teachers/language-studio/studio-play.js"
+  ],
+  "viewModel": {
+    "name": "StudioScene",
+    "properties": {
+      "built": {
+        "type": "number",
+        "range": [
+          0,
+          6
+        ],
+        "source": "studio-play.js: pieces built so far in this activity. From the activity's own progress meter when it has one (share of items done, scaled to 0-5), otherwise one per right answer up to 5; 6 when the activity calls done(). Never lowered during an activity."
+      },
+      "domain": {
+        "type": "enum",
+        "values": [
+          "listening",
+          "reading",
+          "speaking",
+          "writing"
+        ],
+        "source": "The activity's own domain label (Listening/Reading/Speaking/Writing); Vocabulary and Game use reading."
+      },
+      "right": {
+        "type": "trigger",
+        "source": "studio-signals.js emits right when the activity itself marked an answer correct"
+      },
+      "retry": {
+        "type": "trigger",
+        "source": "studio-signals.js emits retry when the activity itself marked an answer not yet right; a nudge, not a verdict"
+      },
+      "celebrate": {
+        "type": "trigger",
+        "source": "studio-app.js when the activity calls ctx.done()"
+      }
+    }
+  }
+}

@@ -1,9 +1,6 @@
 // Language Studio coach: the Rive `lp-coach` (SVG fallback underneath, via lp/assets/coach-stage.js) beside every
-// activity. It never judges an answer itself: it mirrors the state the activity already showed.
-//   - a feedback line turning .st-feedback--ok, or a choice turning .is-ok / .is-right  -> "right"
-//   - a feedback line turning .st-feedback--no, or a choice turning .is-no               -> "retry" (a nudge, not a verdict)
-//   - a hint button press (.sg-hints__btn)                                              -> "hint"
-//   - a meter (.sg-meter aria-valuenow / aria-valuemax)                                 -> progress ring
+// activity. It never judges an answer itself: it mirrors the answer signals (studio-signals.js) the activity
+// already showed: right, retry (a nudge, not a verdict), hint, and the progress ring.
 //   - read-aloud playing (ctx.tts)                                                      -> talking
 //   - the activity's own done()                                                         -> "celebrate"
 // The coach line is visual only (aria-hidden): the activity already announces its feedback to screen readers.
@@ -35,29 +32,6 @@ const LINES = {
   celebrate: ["You finished! Look at your stars."],
 };
 
-/** Coach mood after a class change on one element, or null when the change carries no answer state. */
-export function moodFromClasses(el) {
-  const c = el?.classList;
-  if (!c) return null;
-  if (
-    c.contains("st-feedback--ok") ||
-    c.contains("is-right") ||
-    (c.contains("is-ok") && !c.contains("sg-dot"))
-  )
-    return "right";
-  if (c.contains("st-feedback--no") || (c.contains("is-no") && !c.contains("sg-dot")))
-    return "retry";
-  return null;
-}
-
-/** 0..100 from an ARIA progress meter, or null. */
-export function meterPercent(el) {
-  const now = Number(el?.getAttribute?.("aria-valuenow"));
-  const max = Number(el?.getAttribute?.("aria-valuemax"));
-  if (!Number.isFinite(now) || !Number.isFinite(max) || max <= 0) return null;
-  return Math.round((Math.max(0, Math.min(now, max)) / max) * 100);
-}
-
 /**
  * Mount the coach into `host` for one activity (domain = the activity domain label).
  * Returns { watch(stage), tts(fn) -> wrapped tts, done(), dispose() }.
@@ -75,7 +49,7 @@ export function mountStudioCoach(host, { domain }) {
   msg?.removeAttribute("aria-live");
   coach.setMessage(READY[key] || READY.reading);
 
-  let observer = null;
+  let off = null;
   let settle = 0;
   let lastMood = "ready";
   const count = { right: 0, retry: 0, hint: 0 };
@@ -96,38 +70,13 @@ export function mountStudioCoach(host, { domain }) {
     }
   };
 
-  const onClick = (e) => {
-    if (e.target.closest?.(".sg-hints__btn")) say("hint");
-  };
-
   return {
-    watch(stage) {
-      observer?.disconnect();
-      stage.addEventListener("click", onClick);
-      observer = new MutationObserver((records) => {
-        let mood = null;
-        for (const r of records) {
-          if (r.type !== "attributes") continue;
-          if (r.attributeName === "aria-valuenow" && r.target.classList?.contains("sg-meter")) {
-            const p = meterPercent(r.target);
-            if (p != null) coach.setProgress(Math.max(6, p));
-            continue;
-          }
-          if (r.attributeName !== "class") continue;
-          const was = r.oldValue || "";
-          const next = moodFromClasses(r.target);
-          // Only a NEW answer state counts: re-renders that keep the same class are not events.
-          if (next === "right" && !/(st-feedback--ok|is-ok|is-right)/.test(was)) mood = "right";
-          else if (next === "retry" && !/(st-feedback--no|is-no)/.test(was) && mood !== "right")
-            mood = "retry";
-        }
-        if (mood) say(mood);
-      });
-      observer.observe(stage, {
-        subtree: true,
-        attributes: true,
-        attributeOldValue: true,
-        attributeFilter: ["class", "aria-valuenow"],
+    /** Follow the stage's shared answer signals (studio-signals.js watchAnswers). */
+    watch(signals) {
+      off?.();
+      off = signals.on((e) => {
+        if (e.type === "progress") coach.setProgress(Math.max(6, e.percent));
+        else say(e.type);
       });
     },
     /** Wrap the activity's read-aloud so the coach shows it is speaking. */
@@ -145,7 +94,7 @@ export function mountStudioCoach(host, { domain }) {
     },
     dispose() {
       window.clearTimeout(settle);
-      observer?.disconnect();
+      off?.();
       coach.dispose();
     },
   };

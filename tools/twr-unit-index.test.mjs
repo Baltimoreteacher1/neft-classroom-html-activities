@@ -93,14 +93,27 @@ test("activity art is decorative SVG for every domain and subject", () => {
 });
 
 test("studio coach maps the activity's own answer classes to moods", async () => {
-  globalThis.document ??= undefined;
-  const src = readFileSync("bcpss-teachers/language-studio/studio-coach.js", "utf8");
-  // The module imports an absolute site path, so test the two pure helpers from their source.
-  const pure = src.slice(
-    src.indexOf("/** Coach mood after"),
-    src.indexOf("/**\n * Mount the coach"),
+  // The coach and the game layer both read answers through studio-signals.js (no absolute imports).
+  const mod = await import("../bcpss-teachers/language-studio/studio-signals.js");
+  assert.match(
+    readFileSync("bcpss-teachers/language-studio/studio-coach.js", "utf8"),
+    /signals\.on\(/,
+    "the coach follows the shared answer signals",
   );
-  const mod = await import(`data:text/javascript,${encodeURIComponent(pure)}`);
+  const app = readFileSync("bcpss-teachers/language-studio/studio-app.js", "utf8");
+  const play = readFileSync("bcpss-teachers/language-studio/studio-play.js", "utf8");
+  assert.match(
+    app,
+    /mountPlay\(scene, \{ domain, signals \}\)/,
+    "the scene listens to the same answer signals",
+  );
+  assert.match(app, /play\?\.finish\(\)/, "finishing an activity completes the scene");
+  assert.match(app, /play\?\.dispose\(\)/, "the scene is torn down between activities");
+  assert.match(
+    play,
+    /mountRiveAsset\(host, "studio-scene"/,
+    "the scene mounts through the shared Rive adapter",
+  );
   const el = (...c) => ({ classList: { contains: (x) => c.includes(x) } });
   for (const e of [
     el("st-feedback", "st-feedback--ok"),
