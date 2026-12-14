@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "e074b8474630";
+const BUILD_HASH = "df090753ad7f";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -817,8 +817,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/evidence-plates.js?v=99903",
   "/access-practice-lab/src/future-language/evidence-prompts.js?v=a9b87",
   "/access-practice-lab/src/future-language/garden3d.js?v=1ebd5",
-  "/access-practice-lab/src/future-language/hub-top.js?v=2b998",
-  "/access-practice-lab/src/future-language/hub-view.js?v=ef229",
+  "/access-practice-lab/src/future-language/hub-top.js?v=884c7",
+  "/access-practice-lab/src/future-language/hub-view.js?v=01450",
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
   "/access-practice-lab/src/future-language/keep-lines.js?v=8938e",
   "/access-practice-lab/src/future-language/listener-check.js?v=afd1f",
@@ -1691,12 +1691,14 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/tour-dock.js?v=99483",
   "/access-practice-lab/src/transfer.js?v=088ee",
   "/access-practice-lab/src/trip-journal.js?v=a82fc",
+  "/access-practice-lab/src/twr/focus.js?v=0dbe0",
   "/access-practice-lab/src/twr/hub-extras.js?v=aa6f0",
   "/access-practice-lab/src/twr/items.js?v=56722",
   "/access-practice-lab/src/twr/model.js?v=6526c",
   "/access-practice-lab/src/twr/registry.js?v=c495a",
-  "/access-practice-lab/src/twr/unit-page.js?v=83630",
-  "/access-practice-lab/src/twr/view.js?v=58ffc",
+  "/access-practice-lab/src/twr/support.js?v=e1023",
+  "/access-practice-lab/src/twr/unit-page.js?v=cb08a",
+  "/access-practice-lab/src/twr/view.js?v=5185d",
   "/access-practice-lab/src/twr/write-tools.js?v=fd36d",
   "/access-practice-lab/src/twr/xray-lab.js?v=b2153",
   "/access-practice-lab/src/twr/xray-marks.js?v=6d715",
@@ -1784,7 +1786,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family.js?v=6eff5",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
   "/access-practice-lab/src/views/four-domains.js?v=d6a25",
-  "/access-practice-lab/src/views/future-language.js?v=b2c4b",
+  "/access-practice-lab/src/views/future-language.js?v=ba445",
   "/access-practice-lab/src/views/games.js?v=2fda5",
   "/access-practice-lab/src/views/goals.js?v=3dbce",
   "/access-practice-lab/src/views/grammar.js?v=dae82",
@@ -1926,7 +1928,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/time-machine.js?v=b4114",
   "/access-practice-lab/src/views/tools.js?v=529b0",
   "/access-practice-lab/src/views/twr-labs.js?v=41734",
-  "/access-practice-lab/src/views/twr.js?v=f64f5",
+  "/access-practice-lab/src/views/twr.js?v=38d0a",
   "/access-practice-lab/src/views/units-common.js?v=0cdeb",
   "/access-practice-lab/src/views/units-lesson.js?v=8beef",
   "/access-practice-lab/src/views/units-map.js?v=dd35f",
@@ -3533,6 +3535,9 @@ function route(request, url, origin) {
       path !== `${SCOPE}arcade` &&
       !path.startsWith(`${SCOPE}videos/`) &&
       path !== `${SCOPE}videos` &&
+      // Living Evidence Worlds is a standing page with its own index.html (functions/access-practice-lab/[[path]].js).
+      !path.startsWith(`${SCOPE}living-evidence/`) &&
+      path !== `${SCOPE}living-evidence` &&
       !/\.[a-z0-9]+$/i.test(path)
       ? "shell"
       : "network";

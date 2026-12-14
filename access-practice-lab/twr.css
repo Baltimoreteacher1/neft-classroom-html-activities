@@ -672,6 +672,21 @@
   border-color: #f2c15b;
   color: #17324d;
 }
+.twr-teacher-levels {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid rgba(243, 247, 251, 0.25);
+}
+.twr-teacher-level-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.twr-teacher .fine {
+  color: #dbe6f0;
+}
 .twr-teacher-status {
   grid-column: 1 / -1;
   color: #f2c15b;
@@ -1472,11 +1487,11 @@
 }
 
 /* ---------------------------------------------------------------- BCPSS unit sets (/twr/unit/<unitId>) */
-/* The unit page reuses the strategy page's flex column: heading, teacher bar, the six sets, then practice by lesson. */
+/* The unit page reuses the strategy page's flex column: heading, teacher bar, practice by lesson, then the six sets. */
 .twr-unit > .twr-teacher { order: 2; }
-.twr-unit > .twr-sets-h { order: 3; }
-.twr-unit > .twr-sets { order: 4; }
-.twr-unit > .twr-unit-lessons { order: 5; }
+.twr-unit > .twr-unit-lessons { order: 3; }
+.twr-unit > .twr-sets-h { order: 4; }
+.twr-unit > .twr-sets { order: 5; }
 .twr-unit > .dl-page { order: 6; }
 /* "From lesson": the curriculum lesson a unit set's question or writing task comes from. */
 .twr-from {
@@ -1515,7 +1530,7 @@
   font-weight: 700;
 }
 .twr-unit-lessons {
-  margin-top: var(--s-5);
+  margin-top: var(--s-3);
   padding: var(--s-4);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -1526,45 +1541,279 @@
   font-family: var(--font-display);
   color: var(--ink);
 }
-.twr-unit-lesson-list {
+
+/* ---------------------------------------------------------------- Practice by lesson (unit page) */
+.twr-lesson-cards {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: var(--s-3);
   margin: var(--s-3) 0 0;
-  padding-left: var(--s-5);
+  padding: 0;
+  list-style: none;
 }
-.twr-unit-lesson-list > li > strong {
-  display: block;
+.twr-lesson-card {
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--teal);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.twr-lesson-card h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
   color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.35;
 }
-.twr-unit-lesson-sets {
+.twr-lesson-card h3 .ico {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15em;
+  color: var(--teal);
+}
+.twr-lesson-skills {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.twr-lesson-skill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--writing-ink);
+  text-decoration: none;
+}
+.twr-lesson-skill:hover {
+  border-color: var(--teal);
+}
+.twr-lesson-skill:focus-visible,
+.twr-quick:focus-visible,
+.twr-support-opt:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.twr-lesson-skill-t {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 700;
+}
+.twr-lesson-skill-t .ico {
+  width: 1rem;
+  height: 1rem;
+}
+.twr-lesson-skill.is-done .twr-lesson-skill-t .ico {
+  color: var(--right);
+}
+.twr-lesson-skill-m {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+/* "Practice now": a second link under a set card that opens the set on its questions (?go=practice). */
+.prep-set .twr-quick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 44px;
+  margin: var(--s-1) 0 0;
+  padding: 0 var(--s-2);
+  color: var(--writing-ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.twr-quick .ico {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.twr-start-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
-  margin-top: var(--s-2);
+  margin: 0;
 }
-.twr-unit-chip {
+
+/* ---------------------------------------------------------------- the set player: content strip, supports */
+.twr-context {
+  margin: 0 0 var(--s-3);
+}
+.twr-context-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  margin: 0;
+}
+.twr-context-chip {
   display: inline-flex;
   align-items: center;
+  gap: var(--s-1);
+  padding: 2px var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.twr-context-chip.is-subject {
+  border-color: var(--writing-ink);
+  background: var(--writing-soft);
+  color: var(--writing-ink);
+}
+.twr-context-chip.is-lesson {
+  border-left: 4px solid var(--teal);
+}
+.twr-context-chip .ico {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--teal);
+}
+.twr-context-note {
+  margin: var(--s-2) 0 0;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.twr-support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: 0 0 var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.twr-support-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--writing-ink);
+  font-weight: 700;
+}
+.twr-support-label .ico {
+  width: 1rem;
+  height: 1rem;
+}
+.twr-support-opts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.twr-support-opt {
   min-height: 44px;
   padding: 0 var(--s-3);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--writing-ink);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
   font-weight: 600;
-  text-decoration: none;
+  cursor: pointer;
 }
-.twr-unit-chip:hover {
+.twr-support-opt:hover {
   border-color: var(--teal);
 }
-.twr-unit-chip:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 2px;
+.twr-support-opt.is-on {
+  border-color: var(--writing-ink);
+  background: var(--writing-ink);
+  color: var(--on-brand);
+}
+.twr-support-what {
+  flex: 1 1 16rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.twr-move-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-left: 4px solid var(--amber);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.twr-move-hint .ico {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2em;
+  color: var(--writing-ink);
+}
+.twr-move-ask {
+  margin: 0 0 var(--s-3);
+}
+.twr-starter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 2px dashed var(--teal);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.0625rem;
+}
+.twr-starter-k {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--writing-ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.twr-starter-k .ico {
+  width: 1rem;
+  height: 1rem;
+}
+.twr-stretch {
+  margin: var(--s-3) 0;
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--writing-ink);
+  border-radius: var(--radius-md);
+  background: var(--writing-soft);
+  color: var(--ink);
+}
+.twr-stretch p {
+  margin: 0;
+  line-height: 1.5;
+}
+.twr-stretch-k {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-bottom: var(--s-1) !important;
+  color: var(--writing-ink);
+  font-weight: 700;
+}
+.twr-stretch-k .ico {
+  width: 1rem;
+  height: 1rem;
 }
 @media print {
-  .twr-unit-chip {
-    min-height: 0;
-    border: 0;
-    padding: 0;
+  .twr-support,
+  .twr-quick,
+  .twr-jump,
+  .twr-move-ask {
+    display: none !important;
   }
 }

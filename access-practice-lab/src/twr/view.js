@@ -33,6 +33,26 @@ import {
 } from "./write-tools.js";
 import { xray } from "./xray.js";
 import { legendHTML, modelHTML, partsHTML } from "./xray-ui.js";
+import {
+  contextHTML,
+  focusSet,
+  goStepFromUrl,
+  lessonIndexFromUrl,
+  nextForLesson,
+  withQuery,
+} from "./focus.js";
+import {
+  FADE_NOTE,
+  levelFromUrl,
+  loadSupport,
+  moveHintHTML,
+  pickLevel,
+  recordCheck,
+  saveSupport,
+  stretchHTML,
+  supportBarHTML,
+  writeSupports,
+} from "./support.js";
 
 /** Links keep the lens the hub was opened with (?subject=, ?from=teacher). */
 export const twrHref = (slug, id, band) =>
@@ -69,6 +89,32 @@ const skillOf = (strat) => ({
 });
 const early = (band) => band === "K" || band === "1";
 
+/** A set just opened: ?support= sets the learner's level, ?go=practice|write opens that step. Practising a finished
+ *  set again starts its questions fresh (the writing stays). Both are then dropped from the address, so a reload or
+ *  Back does not apply them twice. */
+function openWith(set, st) {
+  const level = levelFromUrl();
+  if (level !== null) saveSupport(pickLevel(level));
+  const go = goStepFromUrl();
+  if (go !== null) {
+    if (go === 1 && (st.done || (st.i || 0) >= set.items.length)) {
+      st.i = 0;
+      st.checked = {};
+      st.tries = {};
+      st.hints = {};
+      st.answers = { write: st.answers?.write, lanes: st.answers?.lanes };
+    }
+    st.step = go;
+    saveState(set.id, st);
+  }
+  if ((level !== null || go !== null) && typeof history !== "undefined") {
+    const url = new URL(location.href);
+    url.searchParams.delete("go");
+    url.searchParams.delete("support");
+    history.replaceState(history.state, "", url);
+  }
+}
+
 /** Route: /twr/<strategy>/<setId>. Returns the page for one set. */
 export async function render(ctx, slug, setId, band) {
   const I = i18nFor(ctx);
@@ -78,10 +124,18 @@ export async function render(ctx, slug, setId, band) {
   const pack = inUnit?.slug === slug ? await unitPackFor(inUnit.unit) : null;
   if (pack) band = pack.unit.band;
   const sets = pack ? pack.sets : await setsFor(slug, band);
-  const set = sets.find((s) => s.id === setId);
-  if (!set) return null;
+  const whole = sets.find((s) => s.id === setId);
+  if (!whole) return null;
+  // ?lesson=<n> on a unit set plays only that lesson's questions (focus.js); ?go= and ?support= apply once, on open.
+  const focus = pack
+    ? focusSet(pack, whole, lessonIndexFromUrl())
+    : { set: whole, lesson: "", focused: false };
+  const set = focus.set;
   if (cur?.set.id !== set.id) cur = { strat, set, sets, band, st: loadState(set.id) };
+  if (goStepFromUrl() !== null || levelFromUrl() !== null) openWith(set, cur.st);
   cur.sets = sets;
+  cur.pack = pack;
+  cur.focus = focus;
   cur.unit = pack?.unit || null;
   cur.band = band;
   cur.I = I;
@@ -149,6 +203,7 @@ function practiceHTML(I, set, st, band) {
       <span class="twr-progress-text" aria-hidden="true">${n + 1} / ${set.items.length}</span>
       ${streakHTML(I, set, st, n)}
     </p>
+    ${moveHintHTML(I, set, loadSupport(), st.hints?.[itemKey(n)])}
     ${renderItem(I, set, n, st, early(band), cur.strat.slug)}`;
 }
 
@@ -248,6 +303,11 @@ function writeHTML(I, set, st, band) {
         : ""
     }
     <p class="twr-write-prompt">${I.T(w.prompt, w.promptEs)} ${hearBtn(I, w.prompt)}</p>`;
+  const sup = writeSupports(loadSupport());
+  const starter =
+    sup.starterCard && w.frame && !w.say
+      ? html`<p class="twr-starter"><span class="twr-starter-k">${icon("notepad")} ${I.T("Sentence starter", "Comienzo de oración")}</span> <span lang="en">${w.frame}</span></p>`
+      : "";
   if (w.say) {
     const ticked = new Set(st.answers?.say || []);
     return html`${head}
@@ -284,13 +344,14 @@ function writeHTML(I, set, st, band) {
       ? html`<button type="button" class="btn small" data-prep-act="lanes-off">${I.T("Type all three in one box", "Escribir las tres en un cuadro")}</button>`
       : html`<button type="button" class="btn small" data-prep-act="lanes-on">${icon("grid")} ${I.T("Use the three-lane builder", "Usar el constructor de tres carriles")}</button>`
     : "";
+  const stretch = stretchHTML(I, slug, loadSupport());
   if (laned)
     return html`${head} ${lanesHTML(I, w, st)} ${mirrorHTML(I, w, text, slug)}
       <p class="twr-write-tools">
         ${hearBtn(I, text || w.prompt, I.T("Hear my writing", "Escuchar lo que escribí"))} ${switcher}
       </p>
-      ${checklistHTML(I, w, text)} ${modelBoxHTML(I, w, st, text)}`;
-  return html`${head}
+      ${checklistHTML(I, w, text)} ${stretch} ${modelBoxHTML(I, w, st, text)}`;
+  return html`${head} ${starter}
     <label class="visually-hidden" for="twrWrite">${I.T("Your writing", "Tu escritura")}</label>
     <textarea
       id="twrWrite"
@@ -301,12 +362,12 @@ function writeHTML(I, set, st, band) {
       placeholder="${I.S("Write here…", "Escribe aquí…")}"
     >
 ${text}</textarea>
-    ${wordBankHTML(I, w)} ${mirrorHTML(I, w, text, slug)}
+    ${sup.wordBank ? wordBankHTML(I, w) : ""} ${mirrorHTML(I, w, text, slug)}
     <p class="twr-write-tools">
-      ${w.frame ? html`<button type="button" class="btn small" data-prep-act="frame">${I.T("Use the starter", "Usar el comienzo")}</button>` : ""}
+      ${w.frame && sup.starterButton ? html`<button type="button" class="btn small" data-prep-act="frame">${I.T("Use the starter", "Usar el comienzo")}</button>` : ""}
       ${hearBtn(I, text || w.prompt, I.T("Hear my writing", "Escuchar lo que escribí"))} ${switcher}
     </p>
-    ${checklistHTML(I, w, text)} ${modelBoxHTML(I, w, st, text)}`;
+    ${checklistHTML(I, w, text)} ${stretch} ${modelBoxHTML(I, w, st, text)}`;
 }
 
 /** "Show a model" (after three words), then the model to compare with. */
@@ -368,16 +429,39 @@ function cardHTML(I, set, st, band, strat, stars) {
         ${icon("print")} ${I.T("Print my card", "Imprimir mi tarjeta")}
       </button>
     </p>
-    <p class="twr-saved twr-book-note">
-      ${icon("bookmark")} ${I.T("Saved to My Sentence Book.", "Guardado en Mi libro de oraciones.")}
-      <a href="${twrHref("", "", band)}#twr-book">${I.T("See your book", "Ver tu libro")}</a>
-    </p>`;
+    ${
+      cur.unit
+        ? html`<p class="twr-saved twr-book-note">${icon("save")} ${I.T("Saved on this device.", "Guardado en este dispositivo.")}</p>`
+        : html`<p class="twr-saved twr-book-note">
+            ${icon("bookmark")} ${I.T("Saved to My Sentence Book.", "Guardado en Mi libro de oraciones.")}
+            <a href="${twrHref("", "", band)}#twr-book">${I.T("See your book", "Ver tu libro")}</a>
+          </p>`
+    }`;
+}
+
+/** After a set: the next skill for the same lesson when the set was opened for a lesson, else the next set in order. */
+function nextAfter(set, band, strat) {
+  const lessonIdx =
+    cur.pack && cur.focus?.lesson
+      ? cur.pack.lessons.findIndex((l) => l.title === cur.focus.lesson)
+      : -1;
+  if (lessonIdx >= 0) {
+    const n = nextForLesson(cur.pack, strat.slug, lessonIdx);
+    return n
+      ? {
+          href: withQuery(twrHref(n.slug, n.id, band), { lesson: lessonIdx + 1 }),
+          title: STRATEGIES[n.slug].title,
+        }
+      : null;
+  }
+  const idx = cur.sets.findIndex((s) => s.id === set.id);
+  const n = cur.sets[idx + 1];
+  return n ? { href: twrHref(n.slug || strat.slug, n.id, band), title: [n.title, n.titleEs] } : null;
 }
 
 function finishHTML(I, set, st, band, strat) {
   const stars = starsFor(st);
-  const idx = cur.sets.findIndex((s) => s.id === set.id);
-  const next = cur.sets[idx + 1];
+  const next = nextAfter(set, band, strat);
   const note = FINISH_NOTE[Math.min(3, Math.max(1, stars))];
   return html`<div class="twr-finish" role="status">
       <p class="twr-stars" role="img" aria-label="${I.S(`${stars} of 3 stars`, `${stars} de 3 estrellas`)}">
@@ -387,7 +471,7 @@ function finishHTML(I, set, st, band, strat) {
       <p class="twr-finish-note">${I.T(note[0], note[1])}</p>
       ${st.answers?.write ? cardHTML(I, set, st, band, strat, stars) : ""}
       <p class="twr-finish-actions">
-        ${next ? html`<a class="btn btn-primary" href="${twrHref(next.slug || strat.slug, next.id, band)}">${I.T("Next set:", "Siguiente conjunto:")} ${I.T(next.title, next.titleEs)} ${icon("arrow-right")}</a>` : cur.unit ? html`<a class="btn btn-primary" href="${twrHref("unit", cur.unit.id, band)}">${I.T("Back to this unit's sets", "Volver a los conjuntos de esta unidad")} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${twrHref("", "", band)}">${I.T("Back to TWR", "Volver a TWR")} ${icon("arrow-right")}</a>`}
+        ${next ? html`<a class="btn btn-primary" href="${next.href}">${cur.focus?.lesson ? I.T("Next skill for this lesson:", "Siguiente destreza de esta lección:") : I.T("Next set:", "Siguiente conjunto:")} ${I.T(next.title[0], next.title[1])} ${icon("arrow-right")}</a>` : cur.unit ? html`<a class="btn btn-primary" href="${twrHref("unit", cur.unit.id, band)}">${I.T("Back to this unit's sets", "Volver a los conjuntos de esta unidad")} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${twrHref("", "", band)}">${I.T("Back to TWR", "Volver a TWR")} ${icon("arrow-right")}</a>`}
         <button type="button" class="btn" data-prep-act="restart">
           ${icon("replay")} ${I.T("Do this set again", "Hacer este conjunto otra vez")}
         </button>
@@ -398,21 +482,33 @@ function finishHTML(I, set, st, band, strat) {
     <details class="twr-extras"><summary>${I.T("For families and teachers", "Para familias y docentes")}</summary>${familyTeacherHTML(I, set)}</details>`;
 }
 
-/** Writing is open from the start: Learn and Practice are recommended, never a gate in front of the Write step. */
-function writeNowHTML(I) {
-  return html`<p class="twr-write-tools twr-write-now">
+/** Learn and Practice are recommended, never a gate: from Learn a learner can jump straight to the questions or to
+ *  writing, and from Practice straight to writing. */
+function jumpHTML(I, step) {
+  return html`<p class="twr-write-tools twr-write-now twr-jump">
+    ${step === 0 ? html`<button type="button" class="btn btn-primary" data-prep-act="practice-now">${icon("play")} ${I.T("Jump to practice", "Ir a practicar")}</button>` : ""}
     <button type="button" class="btn" data-prep-act="write-now">
       ${icon("writing")} ${I.T("Start writing now", "Empieza a escribir ahora")}
     </button>
-    <span class="twr-write-now-note">${I.T("You can come back to the questions any time.", "Puedes volver a las preguntas cuando quieras.")}</span>
+    <span class="twr-write-now-note">${step === 0 ? I.T("Already know the move? Skip ahead. You can come back to Learn any time.", "¿Ya conoces la estrategia? Adelántate. Puedes volver a Aprende cuando quieras.") : I.T("You can come back to the questions any time.", "Puedes volver a las preguntas cuando quieras.")}</span>
   </p>`;
 }
 
+/** Above every step of a unit set: where the practice comes from (grade, subject, unit, lesson). */
+function contentStripHTML(I) {
+  if (!cur.unit) return "";
+  const whole = cur.focus?.focused
+    ? twrHref(cur.strat.slug, cur.set.id.replace(/~l\d+$/, ""), cur.band)
+    : "";
+  return contextHTML(I, cur.unit, { ...cur.focus, wholeHref: whole });
+}
+
 function body(I, set, st, step, band) {
-  if (step === 0) return html`${writeNowHTML(I)} ${learnHTML(I, set, cur.strat.slug)}`;
-  if (step === 1) return html`${writeNowHTML(I)} ${practiceHTML(I, set, st, band)}`;
-  if (step === 2) return writeHTML(I, set, st, band);
-  return finishHTML(I, set, st, band, cur.strat);
+  const top = html`${contentStripHTML(I)} ${step < 3 && !early(band) ? supportBarHTML(I, loadSupport()) : ""}`;
+  if (step === 0) return html`${top} ${jumpHTML(I, 0)} ${learnHTML(I, set, cur.strat.slug)}`;
+  if (step === 1) return html`${top} ${jumpHTML(I, 1)} ${practiceHTML(I, set, st, band)}`;
+  if (step === 2) return html`${top} ${writeHTML(I, set, st, band)}`;
+  return html`${top} ${finishHTML(I, set, st, band, cur.strat)}`;
 }
 
 function ready(set, st, step) {
@@ -478,6 +574,27 @@ export function onClick(e, ctx) {
     advance(ctx);
     return true;
   }
+  if (act === "practice-now") {
+    stopSpeech();
+    st.step = 1;
+    save();
+    settle(ctx, ".twr-progress");
+    return true;
+  }
+  if (act === "support") {
+    const level = Number(btn.dataset.level);
+    if (![0, 1, 2].includes(level)) return true;
+    saveSupport(pickLevel(level));
+    settle(ctx, `[data-prep-act="support"][data-level="${level}"]`);
+    return true;
+  }
+  if (act === "hint") {
+    st.hints ||= {};
+    st.hints[itemKey(st.i || 0)] = true;
+    save();
+    settle(ctx, ".twr-move-hint");
+    return true;
+  }
   if (act === "write-now") {
     stopSpeech();
     st.step = 2;
@@ -502,8 +619,20 @@ export function onClick(e, ctx) {
     const n = st.i || 0;
     const k = itemKey(n);
     st.checked ||= {};
+    const wasRight = st.checked[k]?.ok;
     st.checked[k] = checkItem(set.items[n], st, k);
     save();
+    // Supports fade with help-free first tries and come back after misses (support.js); a re-check of a question
+    // already answered right is not a new try. The move shown at full supports is not help the learner asked for.
+    if (!wasRight) {
+      const ok = st.checked[k].ok;
+      const change = recordCheck({
+        correct: ok,
+        firstTry: ok && !st.tries?.[k],
+        helpUsed: Boolean(st.hints?.[k]),
+      });
+      if (change) announce(I.S(...FADE_NOTE[change]), { toast: true });
+    }
     settle(ctx, ".prep-step .feedback");
     return true;
   }
@@ -655,7 +784,7 @@ export async function attachWords(root, band) {
   const step = root?.querySelector?.(".twr-skill .prep-step");
   if (!step) return;
   // Headings and small labels ("Model", "Notice:") stay plain; the sentences around them are what learners read.
-  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title, .twr-label, .twr-roadmap, .twr-hint, .twr-write-now-note, .twr-checks-head, .twr-saved, .twr-recap > strong, .xr-tag, .xr-sent-tag, .twr-xray-legend, .twr-xray-cue, .twr-xray-built figcaption, .twr-xray-mine-label, .twr-build-help, .twr-slot-empty, .twr-lane-job, .twr-sc-top, .twr-sc-h, .twr-sc-foot"))
+  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title, .twr-label, .twr-roadmap, .twr-hint, .twr-write-now-note, .twr-checks-head, .twr-saved, .twr-recap > strong, .xr-tag, .xr-sent-tag, .twr-xray-legend, .twr-xray-cue, .twr-xray-built figcaption, .twr-xray-mine-label, .twr-build-help, .twr-slot-empty, .twr-lane-job, .twr-sc-top, .twr-sc-h, .twr-sc-foot, .twr-context, .twr-support, .twr-jump, .twr-move-hint strong, .twr-move-ask, .twr-starter-k, .twr-stretch-k"))
     el.setAttribute("data-no-wordpop", "");
   const [mod, data] = await Promise.all([
     import("/shared/bcpss/word-popup.js").catch(() => null),

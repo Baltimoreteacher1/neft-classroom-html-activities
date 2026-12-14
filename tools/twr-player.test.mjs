@@ -388,7 +388,7 @@ test("a unit page lists its six sets in order and its lessons with the sets that
   const pack = unitPack("g4-math-u1");
   await go("3-5", "unit", "g4-math-u1");
   assert.equal(app.querySelector("h1").textContent.trim(), pack.unit.title);
-  const links = [...app.querySelectorAll(".twr-unit-sets .prep-set a")].map((a) =>
+  const links = [...app.querySelectorAll(".twr-unit-sets .prep-set > a:not(.twr-quick)")].map((a) =>
     a.getAttribute("href"),
   );
   assert.deepEqual(
@@ -399,11 +399,24 @@ test("a unit page lists its six sets in order and its lessons with the sets that
     links.every((h) => h.includes("grades=4-5")),
     "links carry the unit's grade band",
   );
-  const lessons = [...app.querySelectorAll(".twr-unit-lesson-list > li")];
+  const quick = [...app.querySelectorAll(".twr-unit-sets .twr-quick")].map((a) =>
+    a.getAttribute("href"),
+  );
+  assert.equal(quick.length, pack.sets.length, "every set has a Practice now link");
+  assert.ok(
+    quick.every((h) => h.includes("go=practice")),
+    "Practice now opens the questions",
+  );
+  const lessons = [...app.querySelectorAll(".twr-lesson-card")];
   assert.equal(lessons.length, pack.lessons.length);
   lessons.forEach((li, i) => {
-    assert.equal(li.querySelector("strong").textContent.trim(), pack.lessons[i].title);
-    assert.equal(li.querySelectorAll(".twr-unit-chip").length, pack.lessons[i].sets.length);
+    assert.equal(li.querySelector("h3").textContent.trim(), pack.lessons[i].title);
+    const skills = [...li.querySelectorAll(".twr-lesson-skill")];
+    assert.equal(skills.length, pack.lessons[i].sets.length);
+    for (const a of skills) {
+      assert.match(a.getAttribute("href"), new RegExp(`lesson=${i + 1}(&|$)`), "lesson link");
+      assert.match(a.getAttribute("href"), /go=practice/, "lesson link opens practice");
+    }
   });
   assert.ok(!app.querySelector(".twr-teacher"), "students see no teacher bar");
   history.replaceState(
@@ -418,6 +431,14 @@ test("a unit page lists its six sets in order and its lessons with the sets that
     copy,
     /\/twr\/unit\/g4-math-u1\?grades=4-5$/,
     "student link opens the unit page without the bar",
+  );
+  const levels = [...app.querySelectorAll(".twr-teacher-levels [data-twr-copy]")].map((b) =>
+    b.getAttribute("data-twr-copy"),
+  );
+  assert.deepEqual(
+    levels.map((h) => new URL(h, "https://x.test").searchParams.get("support")),
+    ["2", "1", "0"],
+    "one differentiated link per support level",
   );
   history.replaceState(null, "", "/access-practice-lab/twr");
   await go("3-5", "unit", "g9-math-u1");
@@ -438,4 +459,143 @@ test("finishing a unit set leads to the unit's next set, and the last one back t
     else assert.ok(next.includes("/twr/unit/gk-sci-u1?"), next);
     M.resetState(set.id);
   }
+});
+
+// ---------------------------------------------------------------- straight to practice, lesson focus, support levels
+const S = await import("../access-practice-lab/src/twr/support.js");
+const F = await import("../access-practice-lab/src/twr/focus.js");
+const at = (path) => history.replaceState(null, "", `/access-practice-lab/twr${path}`);
+
+test("Learn has Jump to practice, and ?go=practice opens a set on its questions once", async () => {
+  const id = setIdFor("3-5", "expand", 1);
+  M.resetState(id);
+  at(`/expand/${id}?grades=4-5`);
+  await go("3-5", "expand", id);
+  assert.match(stepTitle(), /Learn/);
+  await click('[data-prep-act="practice-now"]');
+  assert.match(stepTitle(), /Practice/);
+  assert.ok(app.querySelector(".twr-progress"), "the first question is on screen");
+  M.resetState(id);
+  at(`/expand/${id}?grades=4-5&go=practice`);
+  await go("3-5", "expand", id);
+  assert.match(stepTitle(), /Practice/);
+  assert.ok(!location.search.includes("go="), "?go= is dropped from the address after it is used");
+  // A finished set opened with ?go=practice starts its questions fresh.
+  M.saveState(id, {
+    ...M.loadState(id),
+    step: 3,
+    i: 99,
+    done: true,
+    checked: { i0: { ok: true } },
+  });
+  view.unmount();
+  at(`/expand/${id}?grades=4-5&go=practice`);
+  await go("3-5", "expand", id);
+  assert.match(stepTitle(), /Practice/);
+  assert.equal(M.loadState(id).i, 0);
+  M.resetState(id);
+  at("");
+});
+
+test("?lesson= plays only that lesson's questions, labelled with the lesson, then the next skill for it", async () => {
+  const pack = unitPack("g6-sci-u1");
+  for (const [i, lesson] of pack.lessons.entries()) {
+    for (const slug of lesson.sets) {
+      const set = pack.sets.find((s) => s.slug === slug);
+      const n = F.lessonItemCount(set, lesson.title);
+      const focusId = `${set.id}~l${i + 1}`;
+      M.resetState(focusId);
+      view.unmount();
+      at(`/${slug}/${set.id}?grades=6-8&lesson=${i + 1}`);
+      await go("6-8", slug, set.id);
+      assert.match(
+        app.querySelector(".twr-context .is-lesson").textContent,
+        new RegExp(lesson.title),
+      );
+      assert.match(app.querySelector(".twr-context .is-subject").textContent, /Grade 6 Science/);
+      await click('[data-prep-act="practice-now"]');
+      const dots = app.querySelectorAll(".twr-progress .twr-dot").length;
+      if (n >= F.MIN_FOCUS_ITEMS) {
+        assert.equal(dots, n, `${slug} · ${lesson.title}: only the lesson's questions`);
+        assert.ok(
+          app.querySelector("h1").textContent.includes(lesson.title),
+          "titled by the lesson",
+        );
+        assert.ok(app.querySelector(".twr-context-note a"), "a link to the whole unit set");
+      } else assert.equal(dots, set.items.length, "too few lesson questions: the whole set plays");
+      // The finish screen leads to the next skill that practises the same lesson.
+      const saveId = n >= F.MIN_FOCUS_ITEMS ? focusId : set.id;
+      M.saveState(saveId, { ...M.loadState(saveId), step: 3, done: true, answers: {} });
+      view.unmount();
+      await go("6-8", slug, set.id);
+      const next = app.querySelector(".twr-finish-actions a.btn-primary").getAttribute("href");
+      const after = lesson.sets[lesson.sets.indexOf(slug) + 1];
+      if (after) {
+        assert.ok(next.includes(`/${after}/g6-sci-u1--${after}?`), next);
+        assert.ok(next.includes(`lesson=${i + 1}`), next);
+      } else assert.ok(next.includes("/twr/unit/g6-sci-u1?"), next);
+      M.resetState(saveId);
+    }
+  }
+  view.unmount();
+  at("");
+});
+
+test("support levels change the scaffolds, fade after first tries, and a ?support= link sets the level", async () => {
+  const id = setIdFor("3-5", "expand", 1);
+  const set = content("3-5", "expand").sets.find((s) => s.id === id);
+  const toWrite = async () => {
+    M.resetState(id);
+    view.unmount();
+    await go("3-5", "expand", id);
+    await click('[data-prep-act="write-now"]');
+  };
+  S.saveSupport(S.pickLevel(0));
+  await toWrite();
+  assert.ok(!app.querySelector(".twr-bank"), "on my own: no word bank");
+  assert.ok(!app.querySelector('[data-prep-act="frame"]'), "on my own: no starter button");
+  assert.ok(app.querySelector(".twr-stretch"), "on my own: a stretch goal");
+  assert.equal(
+    app.querySelector('[data-prep-act="support"][aria-pressed="true"]').dataset.level,
+    "0",
+  );
+  S.saveSupport(S.pickLevel(2));
+  await toWrite();
+  if (set.write.frame)
+    assert.ok(app.querySelector(".twr-starter"), "full supports: starter on screen");
+  assert.ok(!app.querySelector(".twr-stretch"));
+  assert.ok(
+    app.querySelector('[data-prep-act="model"]').disabled,
+    "the model still waits for writing",
+  );
+  await click('[data-prep-act="back"]');
+  assert.ok(app.querySelector(".twr-move-hint"), "full supports: the move above the question");
+  await click('[data-prep-act="support"][data-level="1"]');
+  assert.equal(S.loadSupport().level, 1);
+  assert.ok(!app.querySelector(".twr-move-hint"), "some supports: the move waits for a tap");
+  await click('[data-prep-act="hint"]');
+  assert.ok(app.querySelector(".twr-move-hint"), "Show the move brings it back");
+  // Fading: two help-free first tries step down one level (the shared support-fade model).
+  S.saveSupport({ level: 2, streak: 0, misses: 0, restored: false });
+  M.resetState(id);
+  view.unmount();
+  await go("3-5", "expand", id);
+  await click('[data-prep-act="practice-now"]');
+  for (let n = 0; n < 2; n++) {
+    await answer(set.items[n], n);
+    await click('[data-prep-act="check-item"]');
+    await click('[data-prep-act="item-next"]');
+  }
+  assert.equal(S.loadSupport().level, 1, "supports faded after two first-try answers");
+  // A teacher's differentiated link.
+  M.resetState(id);
+  view.unmount();
+  at(`/expand/${id}?grades=4-5&support=0`);
+  await go("3-5", "expand", id);
+  assert.equal(S.loadSupport().level, 0);
+  assert.ok(!location.search.includes("support="), "?support= is dropped after it is used");
+  M.resetState(id);
+  S.saveSupport(S.pickLevel(2));
+  view.unmount();
+  at("");
 });

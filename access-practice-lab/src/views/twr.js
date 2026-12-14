@@ -25,6 +25,8 @@ import {
 } from "../twr/registry.js";
 import { BASE, ensureStylesheet, html, icon } from "../util.js";
 import { labHTML, onLabClick, onLabInput } from "../twr/xray-lab.js";
+import { withQuery } from "../twr/focus.js";
+import { levelFromUrl, pickLevel, saveSupport } from "../twr/support.js";
 import {
   hubLens,
   journeyHTML,
@@ -135,9 +137,14 @@ function startCardHTML(I, band, lanePick) {
     <p>
       ${go.set ? html`<strong>${I.T(go.set.title, go.set.titleEs)}</strong> · ` : ""}${I.T(strat.blurb[0], strat.blurb[1])}
     </p>
-    <a class="btn btn-primary" href="${href(strat.slug, id, band)}"
-      >${started ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a
-    >
+    <p class="twr-start-actions">
+      <a class="btn btn-primary" href="${href(strat.slug, id, band)}"
+        >${started ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a
+      >
+      <a class="btn" href="${withQuery(href(strat.slug, id, band), { go: "practice" })}"
+        >${icon("play")} ${I.T("Jump to practice", "Ir a practicar")}</a
+      >
+    </p>
   </section>`;
 }
 
@@ -160,6 +167,10 @@ function aboutHTML(I) {
       <li>
         <strong>${I.T("Families:", "Familias:")}</strong>
         ${I.T("every set ends with a conversation starter you can use at home in English or Spanish.", "cada conjunto termina con una idea para conversar en casa en inglés o español.")}
+      </li>
+      <li>
+        <strong>${I.T("Supports:", "Apoyos:")}</strong>
+        ${I.T("every set has three support levels. Full supports put the move above each question and a sentence starter on screen; some supports keep the starter and word bank a tap away; on my own + stretch removes them and adds a stretch goal. Supports step back after correct first tries and come back after misses, and students can change the level any time.", "cada conjunto tiene tres niveles de apoyo. Todos los apoyos muestran la estrategia sobre cada pregunta y un comienzo de oración; algunos apoyos dejan el comienzo y el banco de palabras a un toque; por mi cuenta + reto los quita y agrega un reto. Los apoyos se reducen tras aciertos al primer intento y regresan tras errores, y el estudiante puede cambiar el nivel cuando quiera.")}
       </li>
       <li>
         <strong>${I.T("Progress:", "Progreso:")}</strong>
@@ -277,6 +288,7 @@ function strategyHTML(I, band, strat, sets, lessonConnections) {
               ${done ? html`<span class="prep-set-done">${icon("check")} ${I.T("Done on this device", "Hecho en este dispositivo")}</span>` : ""}
               <span class="prep-set-go">${done ? I.T("Practice again", "Practicar otra vez") : I.T("Start", "Empezar")} ${icon("arrow-right")}</span>
             </a>
+            <a class="twr-quick" href="${withQuery(href(strat.slug, s.id, band), { go: "practice" })}">${icon("play")} ${I.T(`Practice now: ${s.title}`, `Practicar ya: ${s.titleEs || s.title}`)}</a>
           </li>`;
         })}
       </ul>
@@ -299,6 +311,14 @@ export async function render(ctx) {
     player.unmount();
     const pack = await player.unitPackFor(ctx.route.setId);
     if (pack) {
+      // A teacher's differentiated link (?support=0|1|2) sets the starting level for every set in the unit, once.
+      const level = levelFromUrl();
+      if (level !== null) {
+        saveSupport(pickLevel(level));
+        const url = new URL(location.href);
+        url.searchParams.delete("support");
+        history.replaceState(history.state, "", url);
+      }
       const { unitPageHTML } = await import("../twr/unit-page.js");
       return {
         title: `${pack.unit.title} · TWR`,

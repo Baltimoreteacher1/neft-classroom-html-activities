@@ -3,18 +3,19 @@
 // that practise each one, so a teacher can pick the set for today's lesson. Pure HTML from the pack; progress is
 // read from this device only (model.js isDone).
 import { html, icon } from "../util.js";
+import {
+  MIN_FOCUS_ITEMS,
+  SUBJECT_ES,
+  gradeName,
+  gradeNameEs,
+  lessonItemCount,
+  withQuery,
+} from "./focus.js";
 import { lensHref } from "./hub-extras.js";
 import { isDone } from "./model.js";
 import { STAGES, STRATEGIES } from "./registry.js";
+import { LEVELS } from "./support.js";
 
-const gradeName = (g) => (g === "K" ? "Kindergarten" : `Grade ${g}`);
-const gradeNameEs = (g) => (g === "K" ? "Kínder" : `Grado ${g}`);
-const SUBJECT_ES = {
-  ELA: "Lectura y escritura",
-  Math: "Matemáticas",
-  Science: "Ciencias",
-  "Social Studies": "Estudios sociales",
-};
 const stageOf = (slug) => STAGES.find((s) => s.id === STRATEGIES[slug]?.stage);
 
 function teacherHTML(I, pack, band, lens, first) {
@@ -33,35 +34,66 @@ function teacherHTML(I, pack, band, lens, first) {
         ${icon("copy")} ${I.T("Copy student link", "Copiar enlace para estudiantes")}
       </button>
     </div>
+    <div class="twr-teacher-levels">
+      <p>
+        <strong>${I.T("Differentiate:", "Diferenciar:")}</strong>
+        ${I.T("each link opens this unit with a starting support level. Students can change it, and supports step back on their own as students answer correctly on the first try.", "cada enlace abre esta unidad con un nivel de apoyo inicial. Los estudiantes pueden cambiarlo, y los apoyos se reducen solos cuando aciertan al primer intento.")}
+      </p>
+      <p class="twr-teacher-level-btns">
+        ${LEVELS.map(
+          (l) => html`<button
+            type="button"
+            class="btn small"
+            data-twr-copy="${withQuery(student, { support: l.level })}"
+          >
+            ${icon("copy")} ${I.T(l.name[0], l.name[1])}
+          </button>`,
+        )}
+      </p>
+      <p class="fine">
+        ${I.T("Full supports often fit WIDA levels 1–2, some supports levels 3–4, and on my own + stretch levels 5–6 and fluent writers. Use what you see in class, not the label.", "Todos los apoyos suelen servir para los niveles WIDA 1–2, algunos apoyos para 3–4 y por mi cuenta + reto para 5–6 y escritores con fluidez. Guíese por lo que ve en clase, no por la etiqueta.")}
+      </p>
+    </div>
     <p class="fine twr-teacher-status" role="status" aria-live="polite" data-twr-copy-status></p>
   </section>`;
 }
 
+/** Today's lesson, one tap to practice: every skill that practises it opens on its questions (?lesson=&go=practice),
+ *  showing only that lesson's questions when the set has at least MIN_FOCUS_ITEMS of them (focus.js). */
 function lessonsHTML(I, pack, band) {
   const bySlug = new Map(pack.sets.map((s) => [s.slug, s]));
   return html`<section class="twr-unit-lessons" aria-labelledby="twrUnitLessonsH">
     <h2 id="twrUnitLessonsH">${I.T("Practice by lesson", "Práctica por lección")}</h2>
     <p class="fine">
-      ${I.T("Teaching one of these lessons today? Open a set that practices it.", "¿Enseña una de estas lecciones hoy? Abra un conjunto que la practique.")}
+      ${I.T("Pick today's lesson. Each skill opens straight to the questions, using sentences from that lesson.", "Elige la lección de hoy. Cada destreza abre directo en las preguntas, con oraciones de esa lección.")}
     </p>
-    <ol class="twr-unit-lesson-list">
-      ${pack.lessons.map(
-        (l) =>
-          html`<li>
-            <strong lang="en">${l.title}</strong>
-            <span class="twr-unit-lesson-sets">
-              ${l.sets
-                .map((slug) => bySlug.get(slug))
-                .filter(Boolean)
-                .map(
-                  (s) =>
-                    html`<a class="twr-unit-chip" href="${lensHref(`/${s.slug}/${s.id}`, band)}"
-                      >${I.T(STRATEGIES[s.slug].title[0], STRATEGIES[s.slug].title[1])}</a
-                    >`,
-                )}
-            </span>
-          </li>`,
-      )}
+    <ol class="twr-lesson-cards">
+      ${pack.lessons.map((l, i) => {
+        const sets = l.sets.map((slug) => bySlug.get(slug)).filter(Boolean);
+        const link = (s) =>
+          withQuery(lensHref(`/${s.slug}/${s.id}`, band), { lesson: i + 1, go: "practice" });
+        return html`<li class="twr-lesson-card">
+          <h3>${icon("bookmark")} <span lang="en">${l.title}</span></h3>
+          <ul class="twr-lesson-skills">
+            ${sets.map((s) => {
+              const n = lessonItemCount(s, l.title);
+              const own = n >= MIN_FOCUS_ITEMS;
+              const done = isDone(own ? `${s.id}~l${i + 1}` : s.id);
+              return html`<li>
+                <a class="twr-lesson-skill ${done ? "is-done" : ""}" href="${link(s)}">
+                  <span class="twr-lesson-skill-t"
+                    >${done ? icon("check") : icon("play")}
+                    ${I.T(STRATEGIES[s.slug].title[0], STRATEGIES[s.slug].title[1])}</span
+                  >
+                  <span class="twr-lesson-skill-m"
+                    >${own ? I.T(`${n} questions from this lesson`, `${n} preguntas de esta lección`) : I.T("Whole-unit set, mixed lessons", "Conjunto de toda la unidad, lecciones mezcladas")}</span
+                  >
+                </a>
+              </li>`;
+            })}
+          </ul>
+        </li>`;
+      })}
     </ol>
   </section>`;
 }
@@ -92,9 +124,9 @@ export function unitPageHTML(I, pack, lens) {
           ${first ? html`<a class="btn btn-primary small" href="${first}">${done > 0 && done < pack.sets.length ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a>` : ""}
         </div>
       </header>
-    ${teacherHTML(I, pack, band, lens, first)}
+    ${teacherHTML(I, pack, band, lens, first)} ${lessonsHTML(I, pack, band)}
     <h2 class="twr-sets-h">
-      ${I.T("Sets for this unit", "Conjuntos de esta unidad")}
+      ${I.T("The whole unit, skill by skill", "Toda la unidad, destreza por destreza")}
       <span
         >${I.T("In learning order: sentence skills first, then a paragraph.", "En orden de aprendizaje: primero las oraciones y luego un párrafo.")}</span
       >
@@ -122,9 +154,12 @@ export function unitPageHTML(I, pack, lens) {
               ${icon("arrow-right")}</span
             >
           </a>
+          <a class="twr-quick" href="${withQuery(lensHref(`/${s.slug}/${s.id}`, band), { go: "practice" })}"
+            >${icon("play")}
+            ${I.T(`Practice now: ${STRATEGIES[s.slug].title[0]}`, `Practicar ya: ${STRATEGIES[s.slug].title[1]}`)}</a
+          >
         </li>`;
       })}
     </ul>
-    ${lessonsHTML(I, pack, band)}
     </section>`;
 }
