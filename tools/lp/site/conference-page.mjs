@@ -13,6 +13,14 @@ import {
   SCORE_SUBJECTS,
 } from "../conference-kit/scores.mjs";
 import { svg } from "./conference-art.mjs";
+import {
+  dialogs,
+  readinessBar,
+  sayButtons,
+  scansBlock,
+  scansPrint,
+  scansShowBlock,
+} from "./conference-extras-page.mjs";
 import { gradePicker } from "./family-resources.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
 import { qrSvg, siteUrl } from "./qr.mjs";
@@ -243,6 +251,7 @@ const subjectCard = (
       ${s.questions.map(
         (q) => html`<li class="fr-q-item" data-fr-q-item>
           <label class="fr-q-label"><input type="checkbox" data-fr-q="${q.id}"><span class="fr-q-text">${bi(q)}</span></label>
+          ${sayButtons(q)}
         </li>`,
       )}
     </ul>
@@ -367,6 +376,7 @@ export function conferenceGuidePage(data) {
     <p class="fr-hint">${b("Notes stay on this phone. Nothing is sent to the school from this page.", "Las notas quedan en este teléfono. Esta página no envía nada a la escuela.")}</p>
   </section>
   ${stepper()}
+  ${readinessBar()}
 
   <article class="fr-sheet" aria-labelledby="fr-sheet-title">
     <header class="fr-sheet-head">
@@ -390,6 +400,7 @@ export function conferenceGuidePage(data) {
         </div>
       </section>
       ${scoresBlock()}
+      ${scansBlock()}
       ${teachersBlock(panels)}
       <section class="fr-sheet-block" aria-labelledby="fr-about-h">
         <h3 id="fr-about-h">${b("What makes my child shine", "Lo que hace brillar a mi hijo o hija")}</h3>
@@ -437,6 +448,7 @@ export function conferenceGuidePage(data) {
         <p class="fr-hint no-print">${b("Open this during the meeting. For each question, tap a quick answer and add a few words if you like.", "Abra esto durante la reunión. En cada pregunta, toque una respuesta rápida y agregue unas palabras si quiere.")} <span class="cn-mic">${bi(MIC_TIP)}</span></p>
         <div class="cn-meet" data-cn-meet></div>
       </section>
+      ${scansShowBlock()}
       <section class="fr-sheet-block cn-score-notes" aria-labelledby="cn-score-notes-h">
         <h3 id="cn-score-notes-h">${bi(SC.title)}</h3>
         <ul class="cn-score-recall" data-cn-score-recall aria-live="polite"></ul>
@@ -490,7 +502,9 @@ export function conferenceGuidePage(data) {
       ${shareActions()}
       ${stepNav(STEPS[3], null)}
     </div>
+    ${scansPrint()}
   </article>
+  ${dialogs()}
 
   <p class="muted fr-draft-note no-print">${b("Spanish on this page is a draft awaiting review by a native speaker.", "El español de esta página es un borrador pendiente de revisión por un hablante nativo.")}</p>
   ${onPageDisclaimer()}

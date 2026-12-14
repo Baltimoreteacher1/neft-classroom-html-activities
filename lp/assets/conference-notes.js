@@ -6,6 +6,7 @@
 //     plus grade-tailored prompts per teacher (going well, working on, help at home, ...)
 //   • a plain-text summary to copy, share or text, and .ics calendar files for the meeting and the follow-up
 // Everything is stored on this device only (store -> localStorage). No network calls, no native dialogs.
+import { initConferenceExtras } from "./conference-extras.js";
 import { $, $$, store, toast } from "./lib.js";
 
 const NOTES_KEY = "family-conference-notes-v1";
@@ -108,6 +109,9 @@ function renderScores() {
     recall.hidden = !recall.children.length;
   }
 }
+
+// Scans, progress meter and the big-screen view (conference-extras.js); set once its saved photos are read.
+let extras = null;
 
 const blank = () => ({ teachers: [], custom: [], answers: {}, cues: {}, concerns: [] });
 let notes = { ...blank(), ...(store.get(NOTES_KEY, null) || {}) };
@@ -509,6 +513,8 @@ export function summaryText() {
       L(SCORES.title),
       ...scores.map((l) => (l.value ? `• ${l.label}: ${l.value}` : `• ${l.label}`)),
     );
+  const docs = extras?.summary();
+  if (docs) out.push("", L(extras.docsLabel), `• ${docs}`);
   const quick = Object.fromEntries(G().quick.map((a) => [a.id, a]));
   const picked = pickedIds();
   for (const t of meetingTeachers()) {
@@ -539,7 +545,7 @@ export function summaryText() {
     [T.other, field("meetingNotes")],
   ].filter(([, v]) => v);
   if (plan.length) out.push("", L(T.plan), ...plan.map(([k, v]) => `• ${L(k)}: ${v}`));
-  return out.length > 2 || plan.length ? out.join("\n") : "";
+  return out.length > 2 || plan.length || docs ? out.join("\n") : "";
 }
 function renderSummary() {
   renderScores();
@@ -646,8 +652,10 @@ export function refresh() {
     const badge = $("[data-cn-subj-picked]", card);
     if (badge) badge.textContent = n ? `✓ ${n}` : "";
   }
+  extras?.readiness();
 }
 export function clearNotes() {
+  extras?.clear();
   notes = blank();
   store.remove(NOTES_KEY);
   renderCustom();
@@ -675,6 +683,21 @@ export function initConferenceNotes() {
   window.addEventListener("beforeprint", () => {
     for (const d of $$(".cn-meet-card, .cn-ref", root)) d.open = true;
   });
+  initConferenceExtras({
+    root,
+    L,
+    pickedQuestions: () =>
+      pickedIds()
+        .map(questionText)
+        .filter(Boolean)
+        .map((q) => ({ en: q.en, es: q.es })),
+    onChange: () => renderSummary(),
+  })
+    .then((x) => {
+      extras = x;
+      refresh();
+    })
+    .catch(() => {});
   const share = $("[data-cn-share]", root);
   if (share && navigator.share) share.hidden = false;
 
