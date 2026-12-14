@@ -3828,3 +3828,147 @@ html[data-a11y-motion="reduce"] [data-fl-fx-host] {
   border-color: var(--fl-border);
   color: var(--fl-navy);
 }
+
+/* ── Explore page: jump bar and museum/adventure picture tiles ─────────────────────────────── */
+.fl-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.fl-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--fl-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--fl-navy);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fl-jump-btn:hover {
+  border-color: var(--fl-navy);
+  background: var(--fl-teal-soft);
+}
+.fl-jump-btn:focus-visible,
+.fl-place:focus-visible {
+  outline: 3px solid var(--fl-navy);
+  outline-offset: 2px;
+}
+.fl-place-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fl-place-grid > li {
+  display: flex;
+  max-inline-size: none;
+}
+.fl-place {
+  --place: var(--fl-teal);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: 100%;
+  overflow: hidden;
+  border: 1.5px solid var(--fl-border);
+  border-bottom: 6px solid var(--place);
+  border-radius: 1.1rem;
+  background: #ffffff;
+  box-shadow: var(--fl-shadow);
+  color: var(--fl-ink);
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.fl-place--art {
+  --place: #b8478a;
+}
+.fl-place--quest {
+  --place: var(--fl-coral);
+}
+.fl-place--lang {
+  --place: var(--fl-teal);
+}
+.fl-place--walk {
+  --place: var(--fl-amber);
+}
+.fl-place:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(21, 50, 74, 0.16);
+}
+.fl-place-pic {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--fl-teal-soft);
+}
+.fl-place-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fl-place-text {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.8rem 2.9rem 0.9rem 1rem;
+}
+.fl-place-name {
+  color: var(--fl-navy);
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.fl-place-line {
+  font-size: 0.97rem;
+  line-height: 1.4;
+}
+.fl-place-go {
+  position: absolute;
+  inset-inline-end: 0.8rem;
+  inset-block-end: 0.9rem;
+  color: var(--place);
+}
+.fl-sec--places .fl-row--case {
+  border-left-color: var(--fl-navy);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-place {
+    transition: none;
+  }
+  .fl-place:hover {
+    transform: none;
+  }
+}
+@media (max-width: 599px) {
+  .fl-jump {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scroll-snap-type: x proximity;
+  }
+  .fl-jump-btn {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .fl-place-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .fl-place-text {
+    padding: 0.6rem 0.7rem 2rem;
+  }
+  .fl-place-name {
+    font-size: 1rem;
+  }
+  .fl-place-line {
+    display: none;
+  }
+}

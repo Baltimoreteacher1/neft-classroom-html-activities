@@ -1,6 +1,7 @@
-// Future Language Lab: the Explore tab is a focused mission directory. Extra destinations live in the Play tab's disclosure.
+// Future Language Lab: the Explore tab shows every destination in the open: museums and adventures, missions, practice, play.
 
 import { BAND_INFO } from "../bands.js";
+import { guidesFoldHTML, jumpNavHTML, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
 import { html, icon, BASE, raw } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
 import { DOMAINS, domainCounts, missionDomainIds, missionDomains } from "./domains.js";
@@ -621,7 +622,12 @@ export function exploreViewHTML(I, band, state, ui) {
   `;
   return html`<div class="fl-explore">
     ${comebackCardHTML(I, dueWords(loadComeback(), { missionFor: missionById }), { done: ui.comebackDone || null })}
+    ${jumpNavHTML(I)}
+    ${placesHTML(I, BAND_INFO[band]?.picker || band)}
     ${catalog}
+    ${practiceSectionHTML(I)}
+    ${playSectionHTML(I)}
+    ${guidesFoldHTML(I)}
     <details class="fl-educator-fold">
       <summary>
         ${I.T("For teachers: goals, WIDA alignment and privacy", "Para docentes: metas, alineación WIDA y privacidad")}

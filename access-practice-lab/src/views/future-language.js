@@ -1591,6 +1591,17 @@ export async function onClick(e, ctx) {
     return true;
   }
 
+  const jump = e.target.closest?.("[data-fl-section-jump]");
+  if (jump) {
+    const target = document.getElementById(jump.dataset.flSectionJump);
+    if (target) {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      target.focus({ preventScroll: true });
+    }
+    return true;
+  }
+
   const labJump = e.target.closest?.("[data-fl-lab-jump]");
   if (labJump) {
     e.preventDefault();

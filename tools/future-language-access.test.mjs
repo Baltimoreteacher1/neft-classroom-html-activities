@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BAND_INFO } from "../access-practice-lab/src/bands.js";
 import { ALL_MISSIONS } from "../access-practice-lab/src/future-language/catalog.js";
-import { playViewHTML } from "../access-practice-lab/src/future-language/hub-top.js";
 import { exploreViewHTML } from "../access-practice-lab/src/future-language/hub-view.js";
 import {
   hasLiveArt,
@@ -12,7 +11,7 @@ import {
 } from "../access-practice-lab/src/future-language/live-card.js";
 import { makeI18n } from "../access-practice-lab/src/i18n.js";
 import { STUDIO_APP_PAGES } from "../access-practice-lab/src/studio-app.js";
-import { toHtml } from "../access-practice-lab/src/util.js";
+import { BASE, toHtml } from "../access-practice-lab/src/util.js";
 
 const I = makeI18n("en");
 
@@ -25,21 +24,22 @@ const hubHtml = (band, ui = {}, state = { evidence: [], activeDrafts: {}, active
       ...ui,
     }),
   );
-const playHtml = (band) => toHtml(playViewHTML(I, BAND_INFO[band].picker));
+const playHtml = (band) => hubHtml(band);
 
-test("hub: Explore is a focused mission finder; Play keeps discovery in a disclosure", () => {
+test("hub: Explore shows museums, missions, practice and play in the open, with a jump bar", () => {
   const out = hubHtml("3-5");
-  assert.match(out, /id="flPickTitle"/);
-  assert.doesNotMatch(out, /flPracticeTitle|flPlayTitle/);
-  assert.doesNotMatch(out, /Start here/);
-  assert.doesNotMatch(out, /fl-lab-card|fl-feature/);
-  const play = playHtml("3-5");
-  assert.match(play, /Explore all missions/);
-  assert.match(play, /<details class="fl-more-play">/);
-  assert.match(play, /More ways to play and practice/);
+  for (const id of ["flPlacesTitle", "flPickTitle", "flPracticeTitle", "flPlayTitle"]) {
+    assert.match(out, new RegExp(`id="${id}"`), id);
+    assert.match(out, new RegExp(`data-fl-section-jump="${id}"`), `jump ${id}`);
+  }
+  assert.ok(
+    out.indexOf("flPlacesTitle") < out.indexOf("flPickTitle"),
+    "museums and adventures come before the mission grid",
+  );
+  assert.doesNotMatch(out, /fl-more-play|Start here|fl-lab-card|fl-feature/);
 });
 
-test("hub: every optional destination stays available under More ways to play", () => {
+test("hub: every destination is visible on the Explore page for every grade band", () => {
   for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
     const out = playHtml(band);
     const picker = BAND_INFO[band].picker;
@@ -50,7 +50,10 @@ test("hub: every optional destination stays available under More ways to play", 
       `/art-museum?grades=${picker}`,
       "/studios/language",
     ]) {
-      assert.ok(out.includes(`href="`) && out.includes(href), `${band}: ${href}`);
+      assert.ok(
+        out.includes(`href="${BASE}${href}"`) || out.includes(`href="${href}"`),
+        `${band}: ${href}`,
+      );
     }
     for (const page of STUDIO_APP_PAGES.filter((p) => p.label)) {
       assert.ok(out.includes(`href="${page.path}"`), `${band}: studio ${page.path}`);
@@ -58,7 +61,7 @@ test("hub: every optional destination stays available under More ways to play", 
     assert.match(out, /data-fl-casefile/);
   }
   const out = playHtml("3-5");
-  assert.equal((out.match(/class="fl-row /g) || []).length, 15, "one row per destination");
+  assert.equal((out.match(/class="fl-place /g) || []).length, 4, "four picture tiles");
 });
 
 test("hub: missions are chosen by what you want to do; the lab is a labelled select that keeps its choice", () => {

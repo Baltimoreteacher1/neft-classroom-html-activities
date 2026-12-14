@@ -108,7 +108,7 @@ html[data-a11y-motion="reduce"] .fl-cover-glow span {
   grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
   align-items: center;
   gap: clamp(1rem, 3vw, 3rem);
-  padding: clamp(1.25rem, 3vw, 2.75rem);
+  padding: clamp(1rem, 2vw, 1.5rem) clamp(1.25rem, 3vw, 2.25rem);
 }
 .fl-cover-copy { min-width: 0; }
 .fl-cover-verb { margin-bottom: .5rem; color: #25665c; }
@@ -117,7 +117,7 @@ html[data-a11y-motion="reduce"] .fl-cover-glow span {
   margin: 0;
   color: var(--cover-ink);
   font-family: Georgia, Cambria, serif;
-  font-size: clamp(2.15rem, 4vw, 4rem);
+  font-size: clamp(1.9rem, 3vw, 2.8rem);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -.036em;
@@ -126,7 +126,7 @@ html[data-a11y-motion="reduce"] .fl-cover-glow span {
 .fl-mission-cover h1 .bi-es { font-size: .65em; }
 .fl-cover-brief {
   max-width: 44ch;
-  margin: .85rem 0 1.1rem;
+  margin: .6rem 0 .85rem;
   color: #2a4449;
   font-size: clamp(1rem, 1.3vw, 1.14rem);
   line-height: 1.48;
@@ -164,7 +164,7 @@ html[data-a11y-motion="reduce"] .fl-cover-glow span {
   border-radius: .35rem;
   background: #e7eeeb;
 }
-.fl-cover-picture > svg { display: block; width: 100%; max-width: none; height: auto; }
+.fl-cover-picture > svg { display: block; width: 100%; max-width: none; height: auto; max-height: 11.5rem; }
 .fl-cover-scene figcaption {
   padding: .55rem .35rem .2rem;
   font-size: 1rem;
@@ -196,4 +196,11 @@ html[data-a11y-motion="reduce"] .fl-cover-glow span {
   .fl-engine-progress-panel { grid-template-columns: minmax(0, 1fr); }
   .fl-engine-progress-panel .fl-hero-art { align-items: start; }
   .fl-engine-progress-panel .fl-engine { max-width: 20rem; }
+}
+
+/* Phone: the cover keeps its question and button; the picture waits for the mission so the museums show sooner. */
+@media (max-width: 599px) {
+  .fl-cover-scene { display: none; }
+  .fl-mission-cover h1 { font-size: 1.7rem; }
+  .fl-cover-brief { display: none; }
 }
