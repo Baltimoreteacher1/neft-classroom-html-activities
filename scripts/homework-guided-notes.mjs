@@ -9398,11 +9398,10 @@ export function renderHomeworkTabs(
   const tabBtn = (t, i) => `
             <button type="button" id="hw_tab_${t.id}" class="homework-tab-btn${i === 0 ? " is-active" : ""}"
               ${i === 0 ? 'aria-current="step"' : ""} aria-controls="hw_panel_${t.id}"
-              aria-label="${esc(t.en)} — stop ${i + 1} of ${tabCount}"
-              data-aria-en="${esc(t.en)} — stop ${i + 1} of ${tabCount}" data-aria-es="${esc(t.es)} — parada ${i + 1} de ${tabCount}"
               data-tab="${t.id}" data-stop="${i + 1}" ${act("switchHomeworkTab", t.id)}>
               <span class="tab-step" aria-hidden="true">${i + 1}</span>
               <span class="tab-label"><span class="tab-en">${t.en}</span><span class="tab-es" lang="es">${t.es}</span></span>
+              <span class="hw-sr-only tab-stop-of"><span class="tab-en"> — stop ${i + 1} of ${tabCount}</span><span class="tab-es" lang="es"> — parada ${i + 1} de ${tabCount}</span></span>
               <span class="tab-done" aria-hidden="true">✓</span>
             </button>`;
   const extraBtn = (t) => `
@@ -10103,11 +10102,11 @@ function setHomeworkRoute(mode, options) {
     visibleIndex++;
     var step = btn.querySelector('.tab-step');
     if (step) step.textContent = String(visibleIndex);
-    var labelEn = btn.querySelector('.tab-en');
-    var labelEs = btn.querySelector('.tab-es');
-    btn.dataset.ariaEn = (labelEn ? labelEn.textContent : btn.dataset.tab) + ' — stop ' + visibleIndex + ' of ' + route.tabs.length;
-    btn.dataset.ariaEs = (labelEs ? labelEs.textContent : btn.dataset.tab) + ' — parada ' + visibleIndex + ' de ' + route.tabs.length;
-    btn.setAttribute('aria-label', document.documentElement.lang === 'es' ? btn.dataset.ariaEs : btn.dataset.ariaEn);
+    // The accessible name is the visible label plus hidden "stop N of M" text, so it always contains what is shown.
+    var stopEn = btn.querySelector('.tab-stop-of .tab-en');
+    var stopEs = btn.querySelector('.tab-stop-of .tab-es');
+    if (stopEn) stopEn.textContent = ' — stop ' + visibleIndex + ' of ' + route.tabs.length;
+    if (stopEs) stopEs.textContent = ' — parada ' + visibleIndex + ' de ' + route.tabs.length;
   });
   document.querySelectorAll('.homework-tab-extra').forEach(function (btn) {
     // The photobooth is an optional tool, so keep it available on every

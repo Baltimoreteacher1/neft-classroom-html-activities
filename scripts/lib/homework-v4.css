@@ -1531,6 +1531,18 @@
   }
 }
 
+/* Phones: wrap the family top bar to a second row so the language buttons stay on screen instead of
+   scrolling off the edge. Kept outside the Studio 5.0 block above, whose opening comment is broken. */
+@media (max-width: 30rem) {
+  nav.family-shell {
+    flex-wrap: wrap;
+    block-size: auto;
+    row-gap: 0.4rem;
+    padding-block: 0.4rem;
+    overflow-x: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   nav.family-shell > a:hover,
   nav.family-shell > button:hover,

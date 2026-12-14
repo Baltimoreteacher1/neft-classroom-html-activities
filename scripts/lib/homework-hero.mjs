@@ -78,7 +78,7 @@ const LANGS = [
 export function renderLanguageSwitch({ initial = "en", names = true, handlers = true } = {}) {
   const buttons = LANGS.map(
     (l) =>
-      `<button type="button" class="lang-toggle-btn${l.mode === initial ? " active" : ""}" data-lang-mode="${l.mode}"${handlers ? ` ${act("setLanguageMode", l.mode)}` : ""} aria-pressed="${l.mode === initial}" aria-label="${names ? `${l.en} / ${l.es}` : l.en}">${l.short}</button>`,
+      `<button type="button" class="lang-toggle-btn${l.mode === initial ? " active" : ""}" data-lang-mode="${l.mode}"${handlers ? ` ${act("setLanguageMode", l.mode)}` : ""} aria-pressed="${l.mode === initial}" aria-label="${names ? `${l.short} — ${l.en} / ${l.short} — ${l.es}` : `${l.short} — ${l.en}`}">${l.short}</button>`,
   ).join("");
   return `<div class="hw-hero-controls"><div class="lang-selector-card"><div class="lang-selector-buttons fm-seg" role="group" aria-label="Language / Idioma" data-aria-en="Language" data-aria-es="Idioma">${buttons}</div></div></div>`;
 }

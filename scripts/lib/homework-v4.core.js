@@ -641,8 +641,9 @@ RENDER.buddy = function (el) {
   }).join("");
   el.innerHTML =
     '<div class="hw-v4-stage hw-v4-stage-lg" data-v4-stage role="button" tabindex="0" ' +
-    labelAttrs("Say hi to your buddy", "Saluda a tu compañero") +
-    ">" +
+    '><span class="hw-sr-only">' +
+    bi("Say hi to your buddy", "Saluda a tu compañero") +
+    "</span>" +
     buddyHTML("is-lg") +
     "</div>" +
     '<p class="hw-v4-say" data-v4-say>' +
@@ -763,8 +764,9 @@ function buildCard() {
   card.setAttribute("aria-labelledby", "hw_v4_card_t");
   card.innerHTML =
     '<div class="hw-v4-stage" data-v4-stage role="button" tabindex="0" ' +
-    labelAttrs("Say hi to your buddy", "Saluda a tu compañero") +
-    ">" +
+    '><span class="hw-sr-only">' +
+    bi("Say hi to your buddy", "Saluda a tu compañero") +
+    "</span>" +
     buddyHTML("is-card") +
     "</div>" +
     '<div class="hw-v4-card-body"><p class="hw-v4-kicker">' +
