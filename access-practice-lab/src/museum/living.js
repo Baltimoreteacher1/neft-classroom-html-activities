@@ -197,3 +197,82 @@ export const useFrame = (task) => [
   `The word ${task.word} means ${task.meaning}. For example, …`,
   `La palabra ${task.word} significa ${task.esMeaning}. Por ejemplo, …`,
 ];
+
+// ---- Written production (clue gallery, sentence workshop, harbor radio) -----------------------------------------------------------
+/** Words in a written step for the three reading and listening rooms. */
+export const WRITE_MIN_WORDS = 5;
+export const ORDER_MIN_WORDS = 6;
+
+/** Content words that carry no evidence on their own, so citing one does not count as citing the answer. */
+const LIGHT = new Set([
+  "the",
+  "that",
+  "this",
+  "with",
+  "from",
+  "because",
+  "there",
+  "what",
+  "when",
+  "were",
+  "will",
+  "they",
+  "them",
+  "then",
+  "than",
+  "have",
+  "does",
+  "your",
+  "into",
+  "over",
+  "some",
+  "just",
+  "very",
+  "most",
+  "likely",
+  "probably",
+]);
+const DIRECTION_WORDS = new Set([
+  "north",
+  "south",
+  "east",
+  "west",
+  "up",
+  "down",
+  "left",
+  "right",
+  "norte",
+  "sur",
+  "este",
+  "oeste",
+  "arriba",
+  "abajo",
+  "derecha",
+  "izquierda",
+]);
+
+const wordsOf = (text) => String(text || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+
+/**
+ * Clue gallery: an explanation counts when it has an idea and cites a content word from the answer the student chose.
+ * It judges the link to the evidence, not grammar or spelling. Feedback names what is missing.
+ */
+export function explainsChoice(text, answer) {
+  const said = wordsOf(text);
+  const cite = wordsOf(answer).filter((w) => w.length >= 4 && !LIGHT.has(w));
+  const cited = cite.some((w) => said.includes(w));
+  return { ok: said.length >= WRITE_MIN_WORDS && cited, cited, words: said.length, needed: WRITE_MIN_WORDS };
+}
+
+/** Sentence workshop: a short reason for the order the student built. The frame carries the expectation. */
+export function explainsOrder(text) {
+  const said = wordsOf(text);
+  return { ok: said.length >= ORDER_MIN_WORDS, words: said.length, needed: ORDER_MIN_WORDS };
+}
+
+/** Harbor radio: the message the student sent, written out, naming at least one direction. */
+export function radioSentence(text) {
+  const said = wordsOf(text);
+  const named = said.filter((w) => DIRECTION_WORDS.has(w)).length;
+  return { ok: said.length >= WRITE_MIN_WORDS && named >= 1, named, words: said.length, needed: WRITE_MIN_WORDS };
+}

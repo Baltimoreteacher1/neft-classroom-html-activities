@@ -5,11 +5,13 @@ import { characterHTML } from "../ui/character-state.js";
 import { SUPPORT_LABELS } from "../ui/support-fade.js";
 import { html, raw } from "../util.js";
 import {
+  ORDER_MIN_WORDS,
   RELAY_DIRECTIONS,
   RELAY_GRID,
   RELAY_PHRASES,
   RELAY_START,
   SENTENCE_MIN_WORDS,
+  WRITE_MIN_WORDS,
   clarity,
   evidenceSentences,
   hopperOrder,
@@ -226,9 +228,9 @@ export function evidenceHTML(I, task, pinned, level, pointAt = null) {
   </fieldset>`;
 }
 
-/** Gallery wall: explanations stay pinned between visits (the room remembers). */
-export function wallHTML(I, tasks, explained) {
-  const pins = tasks.filter((t) => Number.isInteger(explained[t.id]));
+/** Gallery wall: the pinned evidence and the student's own explanation stay between visits. */
+export function wallHTML(I, tasks, explained, written = {}) {
+  const pins = tasks.filter((t) => Number.isInteger(explained[t.id]) || written[t.id]);
   if (!pins.length) return "";
   return html`<section
     class="lm-wall"
@@ -236,7 +238,83 @@ export function wallHTML(I, tasks, explained) {
   >
     <h3>${I.T("Gallery wall", "Pared de la galería")}</h3>
     <ul>
-      ${pins.map((t) => html`<li><strong lang="en">${t.title}</strong><span lang="en">${evidenceSentences(t.text)[explained[t.id]] || ""}</span></li>`)}
+      ${pins.map((t) => html`<li><strong lang="en">${t.title}</strong>${written[t.id] ? html`<span class="lm-wall-why">${written[t.id]}</span>` : ""}${Number.isInteger(explained[t.id]) ? html`<span class="lm-wall-evidence" lang="en">${evidenceSentences(t.text)[explained[t.id]] || ""}</span>` : ""}</li>`)}
+    </ul>
+  </section>`;
+}
+
+const WRITE_COPY = {
+  clue: {
+    title: ["Explain your choice to Ines", "Expl\u00edcale tu elecci\u00f3n a Ines"],
+    prompt: [
+      "Write one sentence: what you chose, and why. Use the notes as your reason.",
+      "Escribe una oraci\u00f3n: qu\u00e9 elegiste y por qu\u00e9. Usa las notas como raz\u00f3n.",
+    ],
+    // The evidence step already prints "I chose … because the notes say …", so this frame adds the reasoning.
+    frame: [
+      (t) => `The notes say, \u201c\u2026\u201d That tells me ${t.options[t.answer].text.replace(/\.$/, "")}.`,
+      (t) => `Las notas dicen: \u201c\u2026\u201d Eso me dice ${t.options[t.answer].text.replace(/\.$/, "")}.`,
+    ],
+    action: ["Add it to the gallery wall", "A\u00f1adirlo a la pared de la galer\u00eda"],
+    min: WRITE_MIN_WORDS,
+  },
+  sentence: {
+    title: ["Tell Mae why this order works", "Dile a Mae por qu\u00e9 funciona este orden"],
+    prompt: [
+      "Which piece comes first, and why? Use one short sentence.",
+      "\u00bfQu\u00e9 pieza va primero y por qu\u00e9? Usa una oraci\u00f3n corta.",
+    ],
+    frame: [
+      (t) => `I put ${t.chunks[t.order[0]]} first because a sentence \u2026`,
+      (t) => `Puse ${t.chunks[t.order[0]]} primero porque una oraci\u00f3n \u2026`,
+    ],
+    action: ["Add it to the workshop board", "A\u00f1adirlo al tablero del taller"],
+    min: ORDER_MIN_WORDS,
+  },
+  listening: {
+    title: ["Write the message you sent", "Escribe el mensaje que enviaste"],
+    prompt: [
+      "Write the directions you gave the captain, in order.",
+      "Escribe las direcciones que le diste al capit\u00e1n, en orden.",
+    ],
+    frame: [() => 'I told the captain: \u201cSail \u2026, then \u2026\u201d', () => 'Le dije al capit\u00e1n: \u201cNavega \u2026, luego \u2026\u201d'],
+    action: ["Add it to the radio log", "A\u00f1adirlo al registro de radio"],
+    min: WRITE_MIN_WORDS,
+  },
+};
+
+/**
+ * The written step each room shares: the clue gallery's explanation, the workshop's reason for the order, and the
+ * radio log. A saved sentence is what adds the discovery, so the student leaves with language they made.
+ */
+export function writeHTML(I, room, task, value, message, level) {
+  const copy = WRITE_COPY[room];
+  return html`<section class="lm-use lm-write" aria-labelledby="lmWriteTitle">
+    <h3 id="lmWriteTitle">${I.T(...copy.title)}</h3>
+    <p class="lm-small">${I.T(...copy.prompt)}</p>
+    ${level > 0 ? html`<p class="lm-frame" lang="en">${copy.frame[0](task)}</p>` : ""}
+    ${level > 0 ? html`<p class="lm-small" lang="es">${copy.frame[1](task)}</p>` : ""}
+    <label class="lm-use-label" for="lmWriteInput">${I.T("My writing", "Mi texto")}</label>
+    <textarea id="lmWriteInput" data-museum-write rows="3" maxlength="240" aria-describedby="lmWriteHelp">${value || ""}</textarea>
+    <p id="lmWriteHelp" class="lm-small">
+      ${I.T(`At least ${copy.min} words. You can write in English or Spanish.`, `Al menos ${copy.min} palabras. Puedes escribir en ingl\u00e9s o en espa\u00f1ol.`)}
+    </p>
+    <div class="lm-actions">
+      <button type="button" class="btn btn-primary" data-museum-write-save>${I.T(...copy.action)}</button>
+      <button type="button" class="lm-audio" data-museum-write-say>${I.T("Hear my writing", "Escucha mi texto")}</button>
+    </div>
+    <p class="lm-use-note" role="status" aria-live="polite" data-museum-write-feedback>${message ? I.T(message[0], message[1]) : ""}</p>
+  </section>`;
+}
+
+/** Workshop board and radio log: the sentences the student wrote stay in the room between visits. */
+export function boardHTML(I, tasks, written, titleEn, titleEs, labelEn, labelEs) {
+  const made = tasks.filter((t) => written[t.id]);
+  if (!made.length) return "";
+  return html`<section class="lm-word-wall lm-board" aria-label="${I.S(titleEn, titleEs)}">
+    <h3>${I.T(titleEn, titleEs)}</h3>
+    <ul>
+      ${made.map((t) => html`<li><strong>${I.T(labelEn, labelEs)}: <span lang="en">${t.word || t.prompt || t.title || ""}</span></strong><span>${written[t.id]}</span></li>`)}
     </ul>
   </section>`;
 }

@@ -71,7 +71,7 @@ try {
   const errs = errorsOf(page);
 
   await check(
-    "clue gallery: keyboard answer, evidence pin opens the next case, guide changes state",
+    "clue gallery: keyboard answer, evidence pin, then the written explanation opens the next case",
     async () => {
       await page.goto(url("museum/clue?grades=K"));
       await ready(page);
@@ -91,10 +91,22 @@ try {
       await page.keyboard.press("Space");
       assert.match(await page.textContent("[data-character-line]"), /Pinned to the wall/);
       assert.equal(
-        await page.evaluate(() => document.activeElement?.hasAttribute("data-museum-next")),
+        await page.evaluate(() => document.activeElement?.hasAttribute("data-museum-write")),
         true,
-        "focus moves to Next",
+        "focus moves to the writing step",
       );
+      assert.equal(
+        await page.locator("[data-museum-next]").count(),
+        0,
+        "next must wait for the explanation",
+      );
+      await page.fill(
+        "[data-museum-write]",
+        "I chose Rainy because the umbrella and the coat were wet.",
+      );
+      await page.click("[data-museum-write-save]");
+      assert.match(await page.textContent("[data-museum-wall]"), /I chose Rainy/);
+      assert.equal(await page.locator("[data-museum-next]").count(), 1);
       await page.keyboard.press("Enter");
       assert.match(await page.textContent("#museumTaskTitle"), /A new leaf/);
     },
@@ -147,6 +159,16 @@ try {
       assert.equal(await page.getAttribute("[data-character]", "data-state"), "demonstrate");
       assert.equal(await page.locator('[data-museum-evidence="0"] .lm-point').count(), 1);
       await page.click('[data-museum-evidence="0"]');
+      assert.equal(
+        await page.locator("[data-museum-next]").count(),
+        0,
+        "the pin alone does not collect the stamp any more",
+      );
+      const answerText = (await page.textContent('[data-museum-choice="2"]'))
+        .replace(/^[A-D]\s*/, "")
+        .trim();
+      await page.fill("[data-museum-write]", `I chose ${answerText} because the notes say so.`);
+      await page.click("[data-museum-write-save]");
       assert.equal(await page.locator("[data-museum-next]").count(), 1);
       assert.match(await page.textContent("[data-museum-count]"), /3 of 4/);
     },
@@ -173,6 +195,16 @@ try {
       await page.click("[data-museum-replay]");
       for (const n of [1, 2, 0]) await page.click(`[data-museum-chunk="${n}"]`);
       await page.click("[data-museum-check]");
+      assert.equal(
+        await page.locator("[data-museum-next]").count(),
+        0,
+        "a clear draft waits for the reason",
+      );
+      await page.fill(
+        "[data-museum-write]",
+        "I put The first because the sentence names the thing.",
+      );
+      await page.click("[data-museum-write-save]");
       assert.equal(await page.locator("[data-museum-next]").count(), 1);
       await page.evaluate(() => localStorage.removeItem("accessPracticeLab:v1:museum:K"));
     },
@@ -214,6 +246,15 @@ try {
         "no pin carried into the replay",
       );
       await page.click('[data-museum-evidence="1"]');
+      assert.equal(await page.locator("[data-museum-next]").count(), 0);
+      const replayAnswer = (await page.textContent('[data-museum-choice="0"]'))
+        .replace(/^[A-D]\s*/, "")
+        .trim();
+      await page.fill(
+        "[data-museum-write]",
+        `I chose ${replayAnswer} because the notes give that clue.`,
+      );
+      await page.click("[data-museum-write-save]");
       assert.equal(await page.locator("[data-museum-next]").count(), 1);
       assert.match(await page.textContent("[data-museum-count]"), /4 of 4/);
       await page.reload();
@@ -248,6 +289,18 @@ try {
         await page.click(`[data-relay-add="${d}"]`);
       await page.click("[data-relay-send]");
       assert.equal(await page.locator(".lm-relay-done").count(), 1);
+      assert.equal(
+        await page.locator("[data-museum-next]").count(),
+        0,
+        "next waits for the written message",
+      );
+      await page.fill(
+        "[data-museum-write]",
+        "I told the captain to sail east two squares, then north three squares.",
+      );
+      await page.click("[data-museum-write-save]");
+      assert.equal(await page.locator("[data-museum-next]").count(), 1);
+      assert.match(await page.textContent(".lm-board"), /sail east two squares/);
       await page.reload();
       await ready(page);
       assert.equal(

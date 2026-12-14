@@ -3,13 +3,13 @@ import { CLUE_EVIDENCE, MUSEUM_EXHIBITS, museumContent } from "../content/museum
 import { i18nFor } from "../i18n.js";
 import { canSpeak, speak, stop } from "../speech.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage, toHtml } from "../util.js";
-import { clarity, evidenceSentences, supportsAnswer, machineOutput, machineValues, relayArrived, relayGap, relayTarget, tierOf, usesWord, wordParts } from "../museum/living.js";
+import { clarity, evidenceSentences, explainsChoice, explainsOrder, supportsAnswer, machineOutput, machineValues, radioSentence, relayArrived, relayGap, relayTarget, tierOf, usesWord, wordParts } from "../museum/living.js";
 import { characterMotionAllowed, createCharacter } from "../ui/character-state.js";
 import { readSupport, recordAttempt, restoreSupport } from "../ui/support-fade.js";
-import { draftsHTML, evidenceHTML, guideHTML, harborMapHTML, lineFor, machineHTML, relayHTML, relayRun, supportHTML, useHTML, wallHTML, wordWallHTML } from "./museum-living.js";
+import { boardHTML, draftsHTML, evidenceHTML, guideHTML, harborMapHTML, lineFor, machineHTML, relayHTML, relayRun, supportHTML, useHTML, wallHTML, wordWallHTML, writeHTML } from "./museum-living.js";
 import { createKeptStage } from "./rive-keep.js";
 
-const CONFIG = Object.freeze({ version: 1, key: "accessPracticeLab:v1:museum:", maxNote: 1200, maxSentence: 220 });
+const CONFIG = Object.freeze({ version: 1, key: "accessPracticeLab:v1:museum:", maxNote: 1200, maxSentence: 220, maxWrite: 240 });
 // The Word Parts stage (assets/rive/word-parts.riv): the machine's slots. It draws what the machine already shows.
 const wordStage = createKeptStage("word-parts", { slot: "[data-wp-stage]", fallback: "[data-wp-fallback]" });
 const SCENES = { clue: "harbor", sentence: "garden", listening: "observatory", words: "machine" };
@@ -41,6 +41,8 @@ function readState(band, content) {
       explained: Object.fromEntries(tasks.filter((t) => Number.isInteger(old.explained?.[t.id]) && old.explained[t.id] >= 0 && old.explained[t.id] < 8).map((t) => [t.id, old.explained[t.id]])),
       relayed: Array.isArray(old.relayed) ? old.relayed.filter((id) => tasks.some((t) => t.id === id)) : [],
       used: Object.fromEntries(tasks.map((t) => [t.id, typeof old.used?.[t.id] === "string" ? old.used[t.id].slice(0, CONFIG.maxSentence) : ""])),
+      // The written step each reading and listening room saves (clue explanation, workshop reason, radio log).
+      written: Object.fromEntries(tasks.map((t) => [t.id, typeof old.written?.[t.id] === "string" ? old.written[t.id].slice(0, CONFIG.maxWrite) : ""])),
       support: readSupport(old.support),
       // A replay re-runs every language step; saved pins, relays and stamps stay until the replay redoes them.
       replay: old.replay === true,
@@ -177,14 +179,23 @@ function specimensHTML(I, scene) {
   return html`<div class="lm-specimen-buttons" role="group" aria-label="${I.S("Explore three details in the illustration", "Explora tres detalles de la ilustración")}">${(SPECIMENS[scene] || SPECIMENS.harbor).map(([x, y, word, esWord], n) => html`<button type="button" class="lm-specimen-button" style="--spot-x:${x}%;--spot-y:${y}%" data-museum-specimen="${n}" data-museum-art="${scene}" aria-pressed="false" aria-label="${I.S(`Explore: ${word}`, `Explorar: ${esWord}`)}"><span aria-hidden="true">+</span></button>`)}</div>`;
 }
 
-/** Whether the language step that opens the next discovery is done. It is saved, so a reload never skips it. */
-function stepDone(id, task, room, ui) {
+/** The first language step of a room: pinning evidence or delivering the boat. Saved, so a reload keeps it. */
+function firstStepDone(id, task, room, ui) {
   if (ui.stepDone) return true;
-  // A replay re-runs the pin, the relay and the sentence; the sentence room checks its own draft.
   if (id === "clue") return !room.replay && Number.isInteger(room.explained[task.id]);
   if (id === "listening") return !room.replay && room.relayed.includes(task.id);
+  return true;
+}
+
+/** Whether the language step that opens the next discovery is done. It is saved, so a reload never skips it. */
+function stepDone(id, task, room, ui) {
   // The word room opens its next discovery only after the word is used in a saved sentence.
   if (id === "words") return (!room.replay && Boolean(room.used[task.id])) || ui.used;
+  // The sentence workshop needs a clear draft and the student's reason for the order.
+  if (id === "sentence") return (!room.replay && Boolean(room.written[task.id])) || ui.written;
+  // The clue gallery and the radio room need their first step, then the student's own words.
+  if (id === "clue" || id === "listening")
+    return firstStepDone(id, task, room, ui) && ((!room.replay && Boolean(room.written[task.id])) || ui.written);
   return true;
 }
 
@@ -211,19 +222,22 @@ function taskHTML(I, exhibit, task, room, content, ui) {
     <div class="lm-feedback ${ui.correct ? "is-correct" : ""}" role="status" aria-live="polite">${ui.message ? I.T(ui.message[0], ui.message[1]) : ""}</div>
     <details class="lm-hint" ${ui.hint ? raw("open") : ""}><summary>${I.T("Give me a hint", "Dame una pista")}</summary><p>${I.T(task.hint, task.esHint)}</p></details>
     ${id === "words" && built ? useHTML(I, task, ui.sentence || room.used[task.id] || "", level, ui.useMessage) : ""}
+    ${id === "sentence" && unlocked ? writeHTML(I, "sentence", task, ui.writing || room.written[task.id] || "", ui.writeMessage, level) : ""}
     ${id === "clue" && unlocked ? evidenceHTML(I, task, ui.stepDone || !room.replay ? (Number.isInteger(room.explained[task.id]) ? room.explained[task.id] : null) : null, level, ui.pointAt) : ""}
-    ${id === "listening" && unlocked && !stepDone(id, task, room, ui) ? relayHTML(I, ui.tier, room.index, ui.route, ui.relay, ui.reduced) : ""}
-    ${id === "listening" && unlocked && stepDone(id, task, room, ui) ? html`<p class="lm-relay-done"><span aria-hidden="true">⚓</span> ${I.T("Boat delivered to the buoy. Logged in the harbor radio book.", "Barco entregado en la boya. Anotado en el registro de la radio del puerto.")}</p>` : ""}
+    ${id === "clue" && unlocked && firstStepDone(id, task, room, ui) ? writeHTML(I, "clue", task, ui.writing || room.written[task.id] || "", ui.writeMessage, level) : ""}
+    ${id === "listening" && unlocked && !firstStepDone(id, task, room, ui) ? relayHTML(I, ui.tier, room.index, ui.route, ui.relay, ui.reduced) : ""}
+    ${id === "listening" && unlocked && firstStepDone(id, task, room, ui) ? html`<p class="lm-relay-done"><span aria-hidden="true">⚓</span> ${I.T("Boat delivered to the buoy. Logged in the harbor radio book.", "Barco entregado en la boya. Anotado en el registro de la radio del puerto.")}</p>` : ""}
+    ${id === "listening" && unlocked && firstStepDone(id, task, room, ui) ? writeHTML(I, "listening", task, ui.writing || room.written[task.id] || "", ui.writeMessage, level) : ""}
     ${ready ? html`<div class="lm-discovery-saved"><span aria-hidden="true">✓</span>${I.T("Discovery saved. What would you like to remember?", "Descubrimiento guardado. ¿Qué te gustaría recordar?")}</div>` : ""}
     <div class="lm-reflection"><label for="museumReflection">${I.T("A note for your field notebook (optional)", "Una nota para tu cuaderno de campo (opcional)")}</label>${level > 0 ? html`<p id="museumReflectionHelp">${I.T("Try: I noticed… I think… because… You can write in any language.", "Prueba: Observé que… Pienso que… porque… Puedes escribir en cualquier idioma.")}</p>` : html`<p id="museumReflectionHelp">${I.T("You can write in any language.", "Puedes escribir en cualquier idioma.")}</p>`}<textarea id="museumReflection" data-museum-note rows="3" maxlength="${CONFIG.maxNote}" aria-describedby="museumReflectionHelp">${room.notes[task.id] || ""}</textarea></div>
-    <div class="lm-task-footer"><a href="#museumNotebook" data-museum-notebook-link>${I.T("My field notebook", "Mi cuaderno de campo")}</a>${ready ? html`<button type="button" class="btn btn-primary" data-museum-next>${room.index === content[id].length - 1 ? I.T("Collect my room stamp", "Conseguir el sello de la sala") : I.T("Next discovery", "Siguiente descubrimiento")}</button>` : html`            <span class="lm-small">${unlocked ? (id === "clue" ? I.T("Pin your evidence to open the next case.", "Fija tu evidencia para abrir el siguiente caso.") : id === "listening" ? I.T("Guide the boat to the buoy to log this call.", "Guía el barco hasta la boya para registrar esta llamada.") : id === "words" ? I.T("Use the word in a sentence to add this discovery.", "Usa la palabra en una oración para añadir este descubrimiento.") : I.T("Finish this discovery to move on.", "Termina este descubrimiento para continuar.")) : I.T("Try an answer. You can always try again.", "Elige una respuesta. Siempre puedes volver a intentarlo.")}</span>`}</div>`;
+    <div class="lm-task-footer"><a href="#museumNotebook" data-museum-notebook-link>${I.T("My field notebook", "Mi cuaderno de campo")}</a>${ready ? html`<button type="button" class="btn btn-primary" data-museum-next>${room.index === content[id].length - 1 ? I.T("Collect my room stamp", "Conseguir el sello de la sala") : I.T("Next discovery", "Siguiente descubrimiento")}</button>` : html`            <span class="lm-small">${unlocked ? (id === "clue" ? (firstStepDone(id, task, room, ui) ? I.T("Write your explanation to open the next case.", "Escribe tu explicación para abrir el siguiente caso.") : I.T("Pin your evidence first.", "Primero fija tu evidencia.")) : id === "listening" ? (firstStepDone(id, task, room, ui) ? I.T("Write the message you sent to log this call.", "Escribe el mensaje que enviaste para registrar esta llamada.") : I.T("Guide the boat to the buoy to log this call.", "Guía el barco hasta la boya para registrar esta llamada.")) : id === "words" ? I.T("Use the word in a sentence to add this discovery.", "Usa la palabra en una oración para añadir este descubrimiento.") : id === "sentence" ? I.T("Build a clear sentence, then explain the order.", "Construye una oración clara y explica el orden.") : I.T("Finish this discovery to move on.", "Termina este descubrimiento para continuar.")) : I.T("Try an answer. You can always try again.", "Elige una respuesta. Siempre puedes volver a intentarlo.")}</span>`}</div>`;
 }
 
 /** Line names that are not activity events, mapped to the event whose state they show. */
 const SAY_EVENT = { greet: "enter", pinned: "correct", restored: "hint", faded: "correct", draft: "partial", relay: "partial", machine: "partial" };
 
 /** Per-visit interaction state for one discovery. wasDone: saved on an earlier visit, so its next step stays open. */
-const freshUi = (room, task, band) => ({ order: task ? room.orders[task.id] || [] : [], choice: null, message: null, correct: !!task && room.answered.includes(task.id), hint: false, tries: 0, hintUsed: false, drafts: [], fed: [], route: [], relay: null, wasDone: !!task && room.completed.includes(task.id) && !room.replay, scored: !!task && room.answered.includes(task.id), stepDone: false, wrongPins: 0, pointAt: null, sentence: "", used: false, useMessage: null, tier: tierOf(band), reduced: !characterMotionAllowed() });
+const freshUi = (room, task, band) => ({ order: task ? room.orders[task.id] || [] : [], choice: null, message: null, correct: !!task && room.answered.includes(task.id), hint: false, tries: 0, hintUsed: false, drafts: [], fed: [], route: [], relay: null, wasDone: !!task && room.completed.includes(task.id) && !room.replay, scored: !!task && room.answered.includes(task.id), stepDone: false, wrongPins: 0, pointAt: null, sentence: "", used: false, useMessage: null, writing: "", written: false, writeMessage: null, tier: tierOf(band), reduced: !characterMotionAllowed() });
 
 function finishedHTML(I, ex, band) {
   return html`<div class="lm-finished"><div class="lm-stamp-large" aria-hidden="true">✓</div><h2 id="museumTaskTitle" tabindex="-1">${I.T("A new room stamp for your trail.", "Un nuevo sello para tu recorrido.")}</h2><p>${I.T("You explored all four discoveries in this room. Choose another room, or return to your notes.", "Exploraste los cuatro descubrimientos de esta sala. Elige otra sala o vuelve a tus notas.")}</p><div class="lm-actions"><a href="${href("", band)}" class="btn btn-primary">${I.T("Choose another room", "Elige otra sala")}</a><button type="button" class="btn" data-museum-replay>${I.T("Explore this room again", "Explorar esta sala de nuevo")}</button></div><a href="#museumNotebook">${I.T("Open my notebook", "Abrir mi cuaderno")}</a></div>`;
@@ -249,7 +263,7 @@ export async function render(ctx) {
   return { chrome: "activity", title: I.S(ex.title, ex.esTitle), html: html`<div class="lm-museum lm-exhibit" data-exhibit="${ex.id}"><nav class="lm-breadcrumb" aria-label="${I.S("Museum", "Museo")}"><a href="${href("", ctx.band)}">${I.T("The Language Museum", "El Museo del Lenguaje")}</a><span aria-hidden="true">/</span><span>${titleOf(I, ex)}</span></nav>
     <header class="lm-room-heading"><div><p class="lm-location">${I.T("Choose your own pace", "Avanza a tu ritmo")}</p><h1>${titleOf(I, ex)}</h1></div><span class="lm-visit-count" data-museum-count>${I.T(`${room.completed.length} of ${content[ex.id].length} discoveries`, `${room.completed.length} de ${content[ex.id].length} descubrimientos`)}</span></header>
     <nav class="lm-room-nav" aria-label="${I.S("Museum rooms", "Salas del museo")}">${MUSEUM_EXHIBITS.map((item) => html`<a href="${href(item.id, ctx.band)}" ${item.id === ex.id ? raw('aria-current="page"') : ""}>${titleOf(I, item)}</a>`)}</nav>
-    <div class="lm-exhibit-layout"><aside class="lm-scene">${guideHTML(I, ex.id, task ? "greet" : "conclude", task ? lineFor("greet", ex.id) : lineFor("complete"))}<div class="lm-scene-image"><img data-museum-scene src="${ART}/${task?.scene || SCENES[ex.id]}.svg" width="960" height="640" alt=""/><div data-museum-specimens>${specimensHTML(I, task?.scene || SCENES[ex.id])}</div></div><div class="lm-specimen-note" data-museum-specimen-note role="status">${I.T("Tap a + in the scene to discover a word.", "Toca un + de la escena para descubrir una palabra.")}</div><div class="lm-scene-label"><span class="lm-location">${I.T("Look closely. Think out loud.", "Observa con atención. Piensa en voz alta.")}</span><p>${I.T(ex.description, ex.esDescription)}</p></div><div data-museum-wall>${ex.id === "clue" ? wallHTML(I, content.clue, room.explained) : ex.id === "words" ? wordWallHTML(I, content.words, room.used) : ""}</div><details class="lm-talk"><summary>${I.T("Try it with a partner", "Inténtalo en pareja")}</summary><p>${I.T("One person explains an idea. The other asks: Which detail helped you? Then switch roles.", "Una persona explica una idea. La otra pregunta: ¿Qué detalle te ayudó? Después cambien de rol.")}</p></details></aside>
+    <div class="lm-exhibit-layout"><aside class="lm-scene">${guideHTML(I, ex.id, task ? "greet" : "conclude", task ? lineFor("greet", ex.id) : lineFor("complete"))}<div class="lm-scene-image"><img data-museum-scene src="${ART}/${task?.scene || SCENES[ex.id]}.svg" width="960" height="640" alt=""/><div data-museum-specimens>${specimensHTML(I, task?.scene || SCENES[ex.id])}</div></div><div class="lm-specimen-note" data-museum-specimen-note role="status">${I.T("Tap a + in the scene to discover a word.", "Toca un + de la escena para descubrir una palabra.")}</div><div class="lm-scene-label"><span class="lm-location">${I.T("Look closely. Think out loud.", "Observa con atención. Piensa en voz alta.")}</span><p>${I.T(ex.description, ex.esDescription)}</p></div><div data-museum-wall>${ex.id === "clue" ? wallHTML(I, content.clue, room.explained, room.written) : ex.id === "words" ? wordWallHTML(I, content.words, room.used) : ex.id === "sentence" ? boardHTML(I, content.sentence, room.written, "Workshop board", "Tablero del taller", "Sentence", "Oración") : ex.id === "listening" ? boardHTML(I, content.listening, room.written, "Radio log", "Registro de radio", "Call", "Llamada") : ""}</div><details class="lm-talk"><summary>${I.T("Try it with a partner", "Inténtalo en pareja")}</summary><p>${I.T("One person explains an idea. The other asks: Which detail helped you? Then switch roles.", "Una persona explica una idea. La otra pregunta: ¿Qué detalle te ayudó? Después cambien de rol.")}</p></details></aside>
     <section class="lm-task" data-museum-player aria-label="${I.S("Interactive discovery", "Descubrimiento interactivo")}">${task ? taskHTML(I, ex, task, room, content, freshUi(room, task, ctx.band)) : finishedHTML(I, ex, ctx.band)}</section></div>
     <div data-museum-collection>${collectionHTML(I, state, content)}</div><p class="lm-storage-note" data-museum-save role="status">${I.T("Progress and notes save on this device.", "El progreso y las notas se guardan en este dispositivo.")}</p></div>` };
 }
@@ -315,8 +329,10 @@ export function mount(root, ctx) {
   const drawWall = () => {
     const w = host.querySelector("[data-museum-wall]");
     if (!w) return;
-    if (ex?.id === "clue") w.innerHTML = toHtml(wallHTML(I, content.clue, state.clue.explained));
+    if (ex?.id === "clue") w.innerHTML = toHtml(wallHTML(I, content.clue, state.clue.explained, state.clue.written));
     if (ex?.id === "words") w.innerHTML = toHtml(wordWallHTML(I, content.words, state.words.used));
+    if (ex?.id === "sentence") w.innerHTML = toHtml(boardHTML(I, content.sentence, state.sentence.written, "Workshop board", "Tablero del taller", "Sentence", "Oración"));
+    if (ex?.id === "listening") w.innerHTML = toHtml(boardHTML(I, content.listening, state.listening.written, "Radio log", "Registro de radio", "Call", "Llamada"));
   };
   let sailing = 0;
   const sail = (path) => {
@@ -368,8 +384,12 @@ export function mount(root, ctx) {
   host.addEventListener("input", (event) => {
     if (!ex) return;
     if (event.target.matches("[data-museum-use]")) {
-      // The draft lives in memory until it is saved to the wall, so a re-render never overwrites a word being typed.
+      // The draft lives in memory until it is saved, so a re-render never overwrites a word being typed.
       ui.sentence = String(event.target.value || "").slice(0, CONFIG.maxSentence);
+      return;
+    }
+    if (event.target.matches("[data-museum-write]")) {
+      ui.writing = String(event.target.value || "").slice(0, CONFIG.maxWrite);
       return;
     }
     if (!event.target.matches("[data-museum-note]")) return;
@@ -392,9 +412,12 @@ export function mount(root, ctx) {
           if (!state[item.id].notes[task.id]) continue;
           lines.push(task.title || task.prompt || task.word || task.direction, state[item.id].notes[task.id], "");
         }
-        // The word wall travels with the notebook: the student's own sentences are the work.
-        if (item.id === "words")
+        // The walls travel with the notebook: the student's own sentences are the work.
+        if (item.id === "words") {
           for (const task of content.words) if (state.words.used[task.id]) lines.push(`${task.word}: ${state.words.used[task.id]}`);
+        } else {
+          for (const task of content[item.id]) if (state[item.id].written[task.id]) lines.push(`${task.title || task.prompt || task.direction}: ${state[item.id].written[task.id]}`, "");
+        }
       }
       lines.push(I.S(`${completedCount(state)} discoveries completed. Practice only.`, `${completedCount(state)} descubrimientos completados. Solo práctica.`));
       const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
@@ -478,6 +501,53 @@ export function mount(root, ctx) {
       (host.querySelector("[data-museum-next]") || host.querySelector('[data-museum-choice="0"]'))?.focus({ preventScroll: true });
       return;
     }
+    if (button.hasAttribute("data-museum-write-say")) {
+      const draft = String(host.querySelector("[data-museum-write]")?.value || room.written[task.id] || "").trim();
+      if (canSpeak() && draft) speak(draft, { lang: "en-US", rate: 0.9 });
+      else host.querySelector("[data-museum-save]").textContent = I.S("Audio is unavailable. Read your writing aloud.", "No hay audio. Lee tu texto en voz alta.");
+      return;
+    }
+    if (button.hasAttribute("data-museum-write-save")) {
+      const value = String(host.querySelector("[data-museum-write]")?.value || ui.writing || "").trim();
+      const check =
+        ex.id === "clue"
+          ? explainsChoice(value, task.options[task.answer].text)
+          : ex.id === "sentence"
+            ? explainsOrder(value)
+            : radioSentence(value);
+      if (!check.ok) {
+        ui.writing = value;
+        ui.writeMessage =
+          ex.id === "clue" && !check.cited
+            ? [`Name what you chose, then add your reason. ${check.words} of ${check.needed} words.`, `Nombra lo que elegiste y añade tu razón. ${check.words} de ${check.needed} palabras.`]
+            : ex.id === "listening" && !check.named
+              ? ["Use a direction word: north, south, east or west.", "Usa una palabra de dirección: norte, sur, este u oeste."]
+              : [`A little more: ${check.words} of ${check.needed} words. What happened next?`, `Un poco más: ${check.words} de ${check.needed} palabras. ¿Qué pasó después?`];
+        draw();
+        sayAs("clarify", ui.writeMessage, QUIET);
+        host.querySelector("[data-museum-write]")?.focus({ preventScroll: true });
+        return;
+      }
+      room.written[task.id] = value.slice(0, CONFIG.maxWrite);
+      ui.writing = value;
+      ui.written = true;
+      ui.writeMessage = null;
+      const first = ex.id === "sentence" ? ui.correct || room.answered.includes(task.id) : firstStepDone(ex.id, task, room, ui);
+      if (first) complete(task);
+      save();
+      refreshNotes();
+      drawWall();
+      draw();
+      sayAs(
+        "acknowledge",
+        first
+          ? [`Saved: ${value}`, `Guardado: ${value}`]
+          : ["Saved. Now finish the first step to open the next discovery.", "Guardado. Ahora termina el primer paso para abrir el siguiente descubrimiento."],
+        QUIET,
+      );
+      (host.querySelector("[data-museum-next]") || host.querySelector('[data-museum-choice="0"]') || host.querySelector('[data-museum-evidence="0"]'))?.focus({ preventScroll: true });
+      return;
+    }
     if (button.hasAttribute("data-museum-evidence")) {
       const n = Number(button.dataset.museumEvidence);
       const answer = task.options[task.answer].text;
@@ -490,9 +560,9 @@ export function mount(root, ctx) {
         host.querySelector(`[data-museum-evidence="${ui.pointAt ?? n}"]`)?.focus({ preventScroll: true });
         return;
       }
-      room.explained[task.id] = n; ui.stepDone = true; ui.pointAt = null; complete(task); drawWall();
+      room.explained[task.id] = n; ui.stepDone = true; ui.pointAt = null; save(); drawWall();
       say("pinned", answer, evidenceSentences(task.text)[n] || "");
-      draw(); host.querySelector("[data-museum-next]")?.focus({ preventScroll: true });
+      draw(); host.querySelector("[data-museum-write]")?.focus({ preventScroll: true });
       return;
     }
     if (button.hasAttribute("data-relay-add")) {
@@ -506,7 +576,7 @@ export function mount(root, ctx) {
       const run = relayRun(ui.tier, ui.route, ui.relay ? ui.relay.end : undefined);
       const target = relayTarget(ui.tier, room.index);
       const arrived = relayArrived(run.end, target);
-      if (arrived) { if (!room.relayed.includes(task.id)) room.relayed.push(task.id); ui.stepDone = true; complete(task); ui.route = []; ui.relay = null; draw(); sayAs("acknowledge", lineFor("relay", ex.id, run, [], true)); host.querySelector("[data-museum-next]")?.focus({ preventScroll: true }); return; }
+      if (arrived) { if (!room.relayed.includes(task.id)) room.relayed.push(task.id); ui.stepDone = true; ui.route = []; ui.relay = null; save(); drawWall(); draw(); sayAs("acknowledge", lineFor("relay", ex.id, run, [], true)); host.querySelector("[data-museum-write]")?.focus({ preventScroll: true }); return; }
       // The boat stays where the message left it; the next message starts from there.
       ui.relay = run; ui.route = [];
       draw(); sail(run.path); sayAs(run.blocked ? "clarify" : "react", lineFor("relay", ex.id, run, relayGap(run.end, target), false));
@@ -529,7 +599,12 @@ export function mount(root, ctx) {
       ui.message = ui.correct ? [task.explanation, task.esExplanation] : ["Read your sentence aloud. Check which idea comes first and how the pieces connect. Try moving a piece.", "Lee tu oración en voz alta. Revisa qué idea va primero y cómo se conectan las piezas. Prueba a mover una pieza."];
       if (ui.order.length) ui.drafts.push([...ui.order]);
       const change = attempt(ui.correct);
-      if (ui.correct) complete(task); else save();
+      // A clear draft is the first move; the student's reason for the order is what adds the discovery.
+      if (ui.correct) {
+        if (!room.answered.includes(task.id)) room.answered.push(task.id);
+        if (room.written[task.id] || ui.written) complete(task);
+        save();
+      } else save();
       draw();
       const c = clarity(ui.order, task.order);
       sayAs(ui.correct ? "acknowledge" : c.inPlace ? "react" : "revise", change ? lineFor(change) : lineFor("draft", ex.id, actual || "…", c), QUIET);

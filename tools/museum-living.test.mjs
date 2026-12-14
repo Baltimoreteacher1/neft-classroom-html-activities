@@ -10,12 +10,15 @@ import {
 import {
   clarity,
   evidenceSentences,
+  explainsChoice,
+  explainsOrder,
   hopperOrder,
   MAX_RELAY,
   machineOutput,
   machineValues,
   RELAY_GRID,
   RELAY_START,
+  radioSentence,
   relayArrived,
   relayGap,
   relayRocks,
@@ -308,6 +311,39 @@ for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
       const [en, es] = useFrame(t);
       assert.ok(en.includes(t.word) && en.includes(t.meaning), t.id);
       assert.ok(es.includes(t.word) && es.includes(t.esMeaning), t.id);
+    }
+  });
+}
+test("written steps: the clue explanation must cite the chosen answer and carry an idea", () => {
+  assert.equal(explainsChoice("Rainy", "Rainy").ok, false);
+  assert.equal(explainsChoice("I chose Rainy because the umbrella was wet.", "Rainy").ok, true);
+  assert.equal(explainsChoice("I chose it because the umbrella was wet.", "Rainy").ok, false);
+  assert.equal(
+    explainsChoice("It was likely wet outside today.", "It was likely rainy").ok,
+    false,
+    "light words in the answer do not count as citing it",
+  );
+});
+test("written steps: the workshop reason needs a short sentence", () => {
+  assert.equal(explainsOrder("Because.").ok, false);
+  assert.equal(explainsOrder("I put The first because a sentence names the thing.").ok, true);
+});
+test("written steps: the radio message must name a direction", () => {
+  assert.equal(radioSentence("I told the captain where to go.").named, 0);
+  assert.equal(radioSentence("I told the captain where to go.").ok, false);
+  assert.equal(radioSentence("Sail east two squares, then north three squares.").ok, true);
+  assert.equal(radioSentence("Navega al este y luego al norte.").ok, true);
+});
+for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
+  test(`written steps ${band}: every clue answer has a word a student can cite`, () => {
+    for (const t of museumContent(band).clue) {
+      const answer = t.options[t.answer].text;
+      assert.equal(
+        explainsChoice(`I chose ${answer} because the notes show it.`, answer).ok,
+        true,
+        t.id,
+      );
+      assert.equal(explainsChoice("I chose it because I think so.", answer).ok, false, t.id);
     }
   });
 }
