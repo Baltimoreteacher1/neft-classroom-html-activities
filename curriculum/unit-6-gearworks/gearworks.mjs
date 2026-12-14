@@ -35,6 +35,7 @@ const state = {
   sound: true,
   calm: false,
   tries: 0,
+  chain: 0,
   attempts: {},
   repair: null,
   hintLevel: 0,
@@ -63,6 +64,12 @@ const els = {
   count: $("#problem-count"),
   energyFill: $("#energy-fill"),
   energyCount: $("#energy-count"),
+  boltCount: $("#bolt-count"),
+  chainCount: $("#chain-count"),
+  mapReadout: $("#map-readout"),
+  routeProgress: $("#route-progress"),
+  routeRunner: $("#route-runner"),
+  routeStops: [...document.querySelectorAll("[data-route-stop]")],
   chargeChip: $("#boot-charge-chip"),
   resumeNote: $("#resume-note"),
   banner: $("#banner"),
@@ -204,7 +211,26 @@ function snapshot() {
   const summary = summarize(state.records);
   els.energyFill.style.width = `${Math.round(summary.energy * 100)}%`;
   els.energyCount.textContent = `${summary.charges} / ${summary.totalCharges}`;
+  els.boltCount.textContent = String(summary.firstTry + summary.comboBolts);
+  els.chainCount.textContent = String(state.chain);
+  els.chainCount.parentElement?.classList.toggle("is-combo", state.chain > 0 && state.chain % 3 === 0);
   els.energyFill.parentElement?.setAttribute("aria-hidden", "true");
+  const routePercent = summary.total ? summary.solved / summary.total : 0;
+  els.routeProgress.style.width = `${Math.round(routePercent * 100)}%`;
+  els.routeRunner.style.left = `${12.5 + routePercent * 75}%`;
+  for (const [index, stop] of els.routeStops.entries()) {
+    const stats = stationStats(index);
+    stop.classList.toggle("is-cleared", stats.solved === stats.total);
+    stop.classList.toggle("is-current", state.started && index === state.station && stats.solved < stats.total);
+    stop.classList.toggle("is-locked", index > state.station && stats.solved < stats.total);
+  }
+  if (state.started && els.mapReadout) {
+    const station = STATIONS[state.station];
+    const stats = stationStats(state.station);
+    els.mapReadout.textContent = state.lang === "es"
+      ? `Sector ${state.station + 1} de ${STATIONS.length} · ${stats.solved} de ${stats.total} cargas · ${t(station.name)}`
+      : `Sector ${state.station + 1} of ${STATIONS.length} · ${stats.solved} of ${stats.total} charges · ${t(station.name)}`;
+  }
   return summary;
 }
 
@@ -793,6 +819,7 @@ function check() {
 
   if (grade.correct) {
     state.correct = true;
+    state.chain = firstAttempt ? state.chain + 1 : 0;
     state.records = recordAttempt(state.records, problem.id, {
       correct: true,
       hintShown: state.hintLevel > 0,
@@ -806,7 +833,18 @@ function check() {
         button.classList.add("is-right");
       }
     }
-    feedback("good", t(problem.sol));
+    const reward = firstAttempt
+      ? state.chain > 0 && state.chain % 3 === 0
+        ? state.lang === "es"
+          ? `Perno extra de racha · ${state.chain} respuestas seguidas al primer intento.`
+          : `Combo bonus bolt · ${state.chain} clean solves in a row.`
+        : state.lang === "es"
+          ? `Perno recogido · racha de ${state.chain}.`
+          : `Gear bolt collected · ${state.chain} in a row.`
+      : state.lang === "es"
+        ? "Circuito reparado. Tu progreso sigue intacto."
+        : "Circuit repaired. Your progress stays intact.";
+    feedback("good", t(problem.sol), reward);
     els.check.hidden = true;
     els.next.hidden = false;
     els.hint.disabled = true;
@@ -830,6 +868,7 @@ function check() {
 
   /* Wrong: name what went wrong, never print the answer. */
   state.tries += 1;
+  state.chain = 0;
   state.attempts[problem.id] = state.tries;
   state.records = recordAttempt(state.records, problem.id, { correct: false });
   storage.write();
@@ -1218,7 +1257,7 @@ function boot() {
   staticCopy();
   els.energyCount.textContent = `0 / ${summarize({}).totalCharges}`;
   if (els.chargeChip) {
-    els.chargeChip.textContent = state.lang === "es" ? `${TOTAL_CHARGES} cargas` : `${TOTAL_CHARGES} charges`;
+    els.chargeChip.textContent = state.lang === "es" ? `${TOTAL_CHARGES} celdas de energía` : `${TOTAL_CHARGES} energy cells`;
   }
   els.boot.hidden = false;
   els.play.hidden = true;
@@ -1228,7 +1267,8 @@ function boot() {
   if (save && summarize(save.records).solved > 0) {
     state.records = save.records;
     state.station = save.station;
-    els.start.textContent = state.lang === "es" ? "Continuar el turno" : "Continue the shift";
+    state.chain = summarize(save.records).cleanChain;
+    els.start.textContent = state.lang === "es" ? "Continuar misión" : "Resume mission";
     els.resumeNote.hidden = false;
     els.resumeNote.textContent = describeSave(save);
     const fresh = document.createElement("button");
@@ -1240,9 +1280,10 @@ function boot() {
       storage.clear();
       state.records = emptyRecords();
       state.station = 0;
+      state.chain = 0;
       els.resumeNote.hidden = true;
       fresh.remove();
-      els.start.textContent = state.lang === "es" ? "Empezar el turno" : "Start the shift";
+      els.start.textContent = state.lang === "es" ? "Lanzar misión" : "Launch mission";
       els.energyFill.style.width = "0%";
       els.energyCount.textContent = `0 / ${summarize({}).totalCharges}`;
     });

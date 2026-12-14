@@ -28,12 +28,12 @@
 <div class="stage" aria-hidden="true">
   <canvas id="stage"></canvas>
   <div class="stage-fallback">
-    <svg viewBox="0 0 600 420" role="presentation" focusable="false">
+    <svg viewBox="0 0 600 420" role="none" focusable="false">
       <circle class="fb-ring" cx="300" cy="210" r="150" fill="none" stroke="#1FA6A2" stroke-width="2" stroke-dasharray="14 22" opacity="0.7"/>
       <circle class="fb-ring fb-ring--b" cx="300" cy="210" r="112" fill="none" stroke="#F2C15B" stroke-width="2" stroke-dasharray="8 18" opacity="0.6"/>
       <circle class="fb-core" cx="300" cy="210" r="62" fill="url(#fbGlow)"/>
       <g fill="none" stroke="#7BC7C2" stroke-width="2" opacity="0.55">
-        <path d="M300 60v34M300 326v34M150 210h34M416 210h34"/>
+      <path d="M300 60v34M300 326v34M150 210h34M416 210h34"/>
       </g>
       <defs>
         <radialGradient id="fbGlow">
@@ -60,9 +60,13 @@
       </a>
       <span class="topbar-spacer"></span>
       <div class="hud-energy">
-        <span id="energy-label" data-en="Charges" data-es="Cargas">Charges</span>
+        <span id="energy-label" data-en="Core energy" data-es="Energía del núcleo">Core energy</span>
         <span class="energy-track"><span class="energy-fill" id="energy-fill"></span></span>
-        <span id="energy-count" aria-live="polite">0 / 27</span>
+        <span id="energy-count" aria-live="polite">0 / 37</span>
+      </div>
+      <div class="run-score" role="group" aria-label="Mission rewards">
+        <span><span aria-hidden="true">⚙</span> <b id="bolt-count" aria-live="polite">0</b> <span data-en="bolts" data-es="pernos">bolts</span></span>
+        <span><span aria-hidden="true">✦</span> <b id="chain-count" aria-live="polite">0</b> <span data-en="chain" data-es="racha">chain</span></span>
       </div>
       <button class="icon-btn" type="button" id="lang-btn" aria-label="Cambiar a español">
         <span aria-hidden="true">ES</span><span class="sr-only" data-en="Switch to Spanish" data-es="Cambiar a inglés">Switch to Spanish</span>
@@ -82,36 +86,57 @@
       <div>
         <p class="eyebrow">Grade 6 · Unit 6 · Numerical and Algebraic Expressions</p>
         <h1 id="boot-title">Gearworks<br><span class="lit">Reactor Run</span></h1>
-        <p class="lede" data-en="The city's reactor is cold. Three machines need power: exponents, expressions, and factors and multiples. Solve each charge, watch the core light up, and finish the shift ready for the end-of-unit test." data-es="El reactor de la ciudad está frío. Tres máquinas necesitan energía: exponentes, expresiones, y factores y múltiplos. Resuelve cada carga, mira cómo se enciende el núcleo y termina el turno listo para el examen de fin de unidad.">The city's reactor is cold. Three machines need power: exponents, expressions, and factors and multiples. Solve each charge, watch the core light up, and finish the shift ready for the end-of-unit test.</p>
+        <p class="lede" data-en="A power surge has locked the city inside the Gearworks. Pilot the repair bot through three sectors, collect gear bolts, and take on the reactor boss to bring the lights back." data-es="Una sobrecarga dejó la ciudad a oscuras y encerrada en Gearworks. Guía al robot de reparación por tres sectores, recoge pernos de engranaje y enfréntate al jefe del reactor para volver a encender las luces.">A power surge has locked the city inside the Gearworks. Pilot the repair bot through three sectors, collect gear bolts, and take on the reactor boss to bring the lights back.</p>
         <ul class="chips">
           <li class="chip">6.AT.5 Exponents</li>
           <li class="chip">6.AT.6 Expressions</li>
           <li class="chip">6.AT.7 Equivalent expressions</li>
           <li class="chip">6.NOS.4 GCF &amp; LCM</li>
-          <li class="chip chip--amber" id="boot-charge-chip">37 charges</li>
+          <li class="chip chip--amber" id="boot-charge-chip">37 energy cells</li>
         </ul>
         <div class="cta-row">
-          <button class="btn btn-primary" type="button" id="start-btn" data-en="Start the shift" data-es="Empezar el turno">Start the shift</button>
+          <button class="btn btn-primary" type="button" id="start-btn" data-en="Launch mission" data-es="Lanzar misión">Launch mission</button>
           <a class="btn btn-ghost" href="/curriculum/units/#unit-6" data-en="Unit 6 hub" data-es="Unidad 6">Unit 6 hub</a>
         </div>
-        <p class="boot-note" data-en="This is practice, not a grade. Hints are free, a second try is free, and nothing leaves this device." data-es="Esto es práctica, no una calificación. Las pistas son gratis, el segundo intento es gratis y nada sale de este dispositivo.">This is practice, not a grade. Hints are free, a second try is free, and nothing leaves this device.</p>
+        <p class="boot-note" data-en="No timer. Hints are free. Every clean first try earns a bolt, and every three in a row earns a combo bolt. Misses never take away progress." data-es="Sin temporizador. Las pistas son gratis. Cada respuesta correcta al primer intento gana un perno; tres seguidas dan un perno extra de racha. Los errores nunca te quitan progreso.">No timer. Hints are free. Every clean first try earns a bolt, and every three in a row earns a combo bolt. Misses never take away progress.</p>
         <p class="resume-note" id="resume-note" hidden></p>
       </div>
       <aside class="brief" aria-labelledby="brief-title">
-        <h2 id="brief-title" data-en="Tonight's shift" data-es="El turno de hoy">Tonight's shift</h2>
-        <p class="brief-sub" data-en="Three turbines, then the reactor check." data-es="Tres turbinas y luego la prueba del reactor.">Three turbines, then the reactor check.</p>
+        <h2 id="brief-title" data-en="Mission board" data-es="Tablero de misión">Mission board</h2>
+        <p class="brief-sub" data-en="Clear three sectors to unlock the reactor boss." data-es="Supera tres sectores para desbloquear el reactor final.">Clear three sectors to unlock the reactor boss.</p>
         <ol class="station-list">
-          <li><span class="num" aria-hidden="true">1</span><div><strong>Power Core</strong><span data-en="Write and evaluate powers. Cubes, fractions and volume." data-es="Escribe y evalúa potencias. Cubos, fracciones y volumen.">Write and evaluate powers. Cubes, fractions and volume.</span></div></li>
-          <li><span class="num" aria-hidden="true">2</span><div><strong>Assembly Line</strong><span data-en="Name the parts of an expression, then write and evaluate one." data-es="Nombra las partes de una expresión, luego escribe y evalúa una.">Name the parts of an expression, then write and evaluate one.</span></div></li>
-          <li><span class="num" aria-hidden="true">3</span><div><strong>Gear Vault</strong><span data-en="Greatest common factor, least common multiple, and factoring." data-es="Máximo común divisor, mínimo común múltiplo y factorización.">Greatest common factor, least common multiple, and factoring.</span></div></li>
-          <li><span class="num" aria-hidden="true">★</span><div><strong>Reactor Check</strong><span data-en="Three mixed challenges with every Unit 6 idea." data-es="Tres retos mixtos con todas las ideas de la Unidad 6.">Three mixed challenges with every Unit 6 idea.</span></div></li>
+          <li><span class="num" aria-hidden="true">1</span><div><strong>Power Core</strong><span data-en="Charge the core with powers and cube volume." data-es="Carga el núcleo con potencias y volumen de cubos.">Charge the core with powers and cube volume.</span></div></li>
+          <li><span class="num" aria-hidden="true">2</span><div><strong>Assembly Line</strong><span data-en="Build expressions and sort matching parts." data-es="Construye expresiones y reúne las partes semejantes.">Build expressions and sort matching parts.</span></div></li>
+          <li><span class="num" aria-hidden="true">3</span><div><strong>Gear Vault</strong><span data-en="Crack GCF and LCM locks to collect gear parts." data-es="Abre cerraduras de MCD y mcm para recoger piezas de engranaje.">Crack GCF and LCM locks to collect gear parts.</span></div></li>
+          <li><span class="num" aria-hidden="true">★</span><div><strong>Reactor Boss</strong><span data-en="Use every Unit 6 skill to restart the city." data-es="Usa todas las destrezas de la Unidad 6 para reiniciar la ciudad.">Use every Unit 6 skill to restart the city.</span></div></li>
         </ol>
-        <p class="brief-foot" data-en="Type or tap. Press Enter to check. No timer runs, so think it through." data-es="Escribe o toca. Presiona Enter para comprobar. No hay temporizador, así que piensa con calma.">Type or tap. Press Enter to check. No timer runs, so think it through.</p>
+        <p class="brief-foot" data-en="Earn a gear bolt for each clean first-try solve. Build a chain for bonus flair; misses never take away progress." data-es="Gana un perno por cada respuesta correcta al primer intento. Forma una racha para ganar brillo; los errores no quitan progreso.">Earn a gear bolt for each clean first-try solve. Build a chain for bonus flair; misses never take away progress.</p>
       </aside>
     </section>
 
     <!-- ------------------------------------------------------------ play ---- -->
     <section class="play" id="play" hidden aria-labelledby="work-title">
+      <section class="expedition" aria-labelledby="expedition-title">
+        <div class="expedition-heading">
+          <div>
+            <p class="map-kicker" data-en="MISSION MAP" data-es="MAPA DE MISIÓN">MISSION MAP</p>
+            <h2 id="expedition-title" data-en="Restore the reactor route" data-es="Repara la ruta al reactor">Restore the reactor route</h2>
+          </div>
+          <p class="map-readout" id="map-readout" aria-live="polite"></p>
+        </div>
+        <div class="route-map" aria-hidden="true">
+          <div class="route-rail"><span class="route-progress" id="route-progress"></span></div>
+          <span class="route-runner" id="route-runner">
+            <svg viewBox="0 0 40 40" focusable="false"><path d="M20 3 24 9l7-1-1 7 6 5-6 5 1 7-7-1-4 6-4-6-7 1 1-7-6-5 6-5-1-7 7 1z" fill="#F2C15B" stroke="#081521" stroke-width="2"/><circle cx="16" cy="19" r="2" fill="#081521"/><circle cx="24" cy="19" r="2" fill="#081521"/><path d="M15 25q5 5 10 0" fill="none" stroke="#081521" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <ol class="route-stops">
+            <li data-route-stop="0"><span>01</span><b data-en="Power Core" data-es="Núcleo">Power Core</b></li>
+            <li data-route-stop="1"><span>02</span><b data-en="Assembly" data-es="Ensamblaje">Assembly</b></li>
+            <li data-route-stop="2"><span>03</span><b data-en="Gear Vault" data-es="Bóveda">Gear Vault</b></li>
+            <li data-route-stop="3"><span>★</span><b data-en="Reactor Boss" data-es="Reactor final">Reactor Boss</b></li>
+          </ol>
+        </div>
+      </section>
       <form class="work" id="work" novalidate>
         <div class="work-top">
           <span class="station-pill"><span class="dot" aria-hidden="true"></span><span id="station-pill">Power Core</span></span>
@@ -135,8 +160,8 @@
         <p class="save-state" id="save-state" data-en="Progress saves in this browser only." data-es="El progreso se guarda solo en este navegador.">Progress saves in this browser only.</p>
       </form>
 
-      <aside class="side">
-        <div class="guide" aria-labelledby="guide-title">
+      <aside class="side" aria-labelledby="guide-title rules-title">
+        <div class="guide">
           <div class="guide-head">
             <h3 id="guide-title" data-en="Live model" data-es="Modelo en vivo">Live model</h3>
             <span data-en="Draws what you build" data-es="Dibuja lo que construyes">Draws what you build</span>
@@ -197,7 +222,7 @@
         </div>
 
         <div class="tip-card">
-          <h3 data-en="Shift rules" data-es="Reglas del turno">Shift rules</h3>
+          <h3 id="rules-title" data-en="Mission rules" data-es="Reglas de la misión">Mission rules</h3>
           <p data-en="No timer. A wrong choice tells you why that choice is wrong, then you try again. Use a hint whenever you want one — it does not count against you." data-es="Sin temporizador. Una opción incorrecta te dice por qué está mal y luego intentas otra vez. Usa una pista cuando quieras: no te resta puntos.">No timer. A wrong choice tells you why that choice is wrong, then you try again. Use a hint whenever you want one — it does not count against you.</p>
         </div>
       </aside>

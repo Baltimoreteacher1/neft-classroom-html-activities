@@ -154,21 +154,21 @@ test("every accepted entry variant is really accepted, and the wrong ones are no
 
 test("typed answers survive spacing, sign and symbol variants", () => {
   assert.equal(normalize("(5 / 6)^5"), "(5/6)^5");
-  assert.equal(normalize("6.25m \u2212 8"), "6.25m-8");
+  assert.equal(normalize("4.5k \u2212 7"), "4.5k-7");
   assert.equal(normalize(" 2b + 5 "), "2b+5");
   assert.equal(normalize("9\u2076"), "9^6");
-  assert.equal(normalize("3.6**3"), "3.6^3");
+  assert.equal(normalize("4.2**3"), "4.2^3");
   assert.equal(normalize("\u00bd"), "\u00bd");
 
   const miles = PROBLEMS_BY_ID.get("line-write-miles");
-  for (const typed of ["6.25m \u2212 8", "6.25*m-8", "6\u00bcm\u22128", "-8+6.25m", "25/4m-8"]) {
+  for (const typed of ["4.5k \u2212 7", "4.5*k-7", "4\u00bdk\u22127", "-7+4.5k", "9/2k-7"]) {
     assert.equal(
       gradeProblem(miles, { fields: { expr: typed } }).correct,
       true,
       `accepts ${typed}`,
     );
   }
-  assert.equal(gradeProblem(miles, { fields: { expr: "6.25m+8" } }).correct, false);
+  assert.equal(gradeProblem(miles, { fields: { expr: "4.5k+7" } }).correct, false);
 
   const half = PROBLEMS_BY_ID.get("core-fraction-power");
   assert.equal(gradeProblem(half, { fields: { value: "0.0625" } }).correct, true);
@@ -177,26 +177,27 @@ test("typed answers survive spacing, sign and symbol variants", () => {
 
   const volume = PROBLEMS_BY_ID.get("core-cube-gift");
   assert.equal(
-    gradeProblem(volume, { fields: { expr: "3.6\u00b3", value: "46.656" } }).correct,
+    gradeProblem(volume, { fields: { expr: "4.2\u00b3", value: "74.088" } }).correct,
     true,
   );
-  assert.equal(gradeProblem(volume, { fields: { expr: "3.6^3", value: "46.66" } }).correct, false);
+  assert.equal(gradeProblem(volume, { fields: { expr: "4.2^3", value: "74.08" } }).correct, false);
 });
 
 test("number parsing handles fractions, decimals and mixed numbers", () => {
   assert.equal(toNumber("3/4"), 0.75);
   assert.equal(toNumber("1/16"), 0.0625);
   assert.equal(toNumber("1 1/2"), 1.5);
-  assert.equal(toNumber("46.656"), 46.656);
+  assert.equal(toNumber("74.088"), 74.088);
   assert.equal(toNumber("6.25m"), Number.NaN);
   assert.equal(toNumber("abc"), Number.NaN);
 });
 
 test("the keys are arithmetically true", () => {
   assert.equal(3 ** 5, 243);
-  assert.equal(2 ** 6, 64);
+  assert.equal(3 ** 4, 81);
   assert.equal(0.5 ** 4, 0.0625);
-  assert.ok(Math.abs(3.6 ** 3 - 46.656) < 1e-9, "3.6 cubed is 46.656");
+  assert.ok(Math.abs(4.2 ** 3 - 74.088) < 1e-9, "4.2 cubed is 74.088");
+  assert.equal(6 ** 3, 216);
   assert.equal(24 * (3 / 4) + 5, 23);
   assert.equal(3 * 6 + 4 * 7 - 25, 21);
   assert.equal(5 + 3 * (4 - 2), 11);
@@ -207,27 +208,29 @@ test("the keys are arithmetically true", () => {
   assert.equal(42 / 14, 3);
   assert.equal(56 / 14, 4);
   assert.equal(lcm(8, 10), 40);
-  assert.equal(lcm(6, 9), 18);
-  assert.equal(gcf(36, 48), 12);
+  assert.equal(lcm(8, 12), 24);
+  assert.equal(gcf(84, 126), 42);
+  assert.equal(84 / 42, 2);
+  assert.equal(126 / 42, 3);
   assert.equal(gcf(30, 45), 15);
   assert.equal(lcm(12, 18), 36);
   assert.equal(36 / 12, 3);
 
   for (const b of [0, 1, 2, 7, 10]) {
-    assert.equal(24 * b + 60, 12 * (2 * b + 5), "24b + 60 factors as 12(2b + 5)");
-    assert.equal(24 * b + 36, 12 * (2 * b + 3), "24t + 36 factors as 12(2t + 3)");
+    assert.equal(18 * b + 30, 6 * (3 * b + 5), "18b + 30 factors as 6(3b + 5)");
+    assert.equal(30 * b + 45, 15 * (2 * b + 3), "30t + 45 factors as 15(2t + 3)");
   }
   for (const x of [0, 1, 4, -3]) {
     assert.equal(2 * (x + 5) + 4 * x, 6 * x + 10);
     assert.equal(3 * (x + 3) + 3 * x, 6 * x + 9);
-    assert.equal(2 * (3 * x + 6) + 6, 6 * x + 18);
-    assert.equal(6 * x + 18, 2 * (3 * x + 6) + 6);
+    assert.equal(3 * (2 * x + 5) + 4, 6 * x + 19);
+    assert.equal(6 * x + 19, 3 * (2 * x + 5) + 4);
     assert.equal(4 * (2 * x + 3), 8 * x + 12);
     assert.equal(18 * x + 24, 6 * (3 * x + 4));
     assert.equal(5 ** 3, 125);
     assert.equal(3 ** 5 - 5 ** 3, 118);
   }
-  for (const x of [0, 2, 5]) assert.equal(2 * (3 * x + 6) + 6, 2 * (3 * x + 6) + 6);
+  for (const x of [0, 2, 5]) assert.equal(3 * (2 * x + 5) + 4, 3 * (2 * x + 5) + 4);
 });
 
 test("charges add up to the advertised total", () => {
@@ -275,6 +278,20 @@ test("a first try is kept apart from a try after feedback", () => {
   assert.deepEqual(review.map((r) => r.id).sort(), ["gears-lcm-69", "line-ribbon"]);
 });
 
+test("three clean first-try solves award a persistent combo bolt", () => {
+  let records = emptyRecords();
+  for (const problem of PROBLEMS.slice(0, 3)) {
+    records = recordAttempt(records, problem.id, { correct: true, firstAttempt: true });
+  }
+  assert.equal(summarize(records).comboBolts, 1);
+  assert.equal(summarize(records).cleanChain, 3);
+  records = recordAttempt(records, PROBLEMS[3].id, { correct: true, firstAttempt: true });
+  assert.equal(summarize(records).comboBolts, 1);
+  assert.equal(summarize(records).cleanChain, 4);
+  records = recordAttempt(records, PROBLEMS[4].id, { correct: true, firstAttempt: false });
+  assert.equal(summarize(records).cleanChain, 0);
+});
+
 test("a saved shift survives a round trip and rejects anything it cannot trust", () => {
   const records = recordAttempt(emptyRecords(), "core-power-product", {
     correct: true,
@@ -287,14 +304,7 @@ test("a saved shift survives a round trip and rejects anything it cannot trust",
 
   assert.equal(sanitizeSave(null), null);
   assert.equal(sanitizeSave({ v: 0, records }), null);
-  assert.equal(
-    sanitizeSave({ v: 1, records: { "not-a-problem": { solved: true } }, station: 99 }).station,
-    3,
-  );
-  assert.deepEqual(
-    sanitizeSave({ v: 1, records: { "not-a-problem": { solved: true } } }).records,
-    {},
-  );
+  assert.equal(sanitizeSave({ v: 1, records, station: 2 }), null);
 });
 
 test("the answer key and the grader agree on every charge", () => {

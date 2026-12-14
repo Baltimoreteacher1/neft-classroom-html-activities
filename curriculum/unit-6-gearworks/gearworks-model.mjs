@@ -14,8 +14,8 @@
  *   - a first try is kept apart from a try after feedback, and help that was shown is not logged as help asked for.
  */
 
-export const SCHEMA_VERSION = 1;
-export const SAVE_KEY = "ewl:gearworks:unit6:v1";
+export const SCHEMA_VERSION = 2;
+export const SAVE_KEY = "ewl:gearworks:unit6:v2";
 
 /** The three shift stations plus the final reactor check. */
 export const STATIONS = [
@@ -82,27 +82,27 @@ export const PROBLEMS = [
     pts: 1,
     type: "power",
     prompt: {
-      en: "Write (5/6) · (5/6) · (5/6) · (5/6) · (5/6) using an exponent.",
-      es: "Escribe (5/6) · (5/6) · (5/6) · (5/6) · (5/6) usando un exponente.",
+      en: "The reactor needs four copies of 4/7. Write the repeated factor as a power.",
+      es: "El reactor necesita cuatro copias de 4/7. Escribe el factor repetido como una potencia.",
     },
     stem: {
       en: "The same factor repeats. Build the power.",
       es: "El mismo factor se repite. Construye la potencia.",
     },
-    baseOptions: ["5/6", "5", "6", "5 · 6"],
-    exponentOptions: [3, 4, 5, 6],
-    answer: { base: "5/6", exponent: 5 },
+    baseOptions: ["4/7", "4", "7", "4 · 7"],
+    exponentOptions: [2, 3, 4, 5],
+    answer: { base: "4/7", exponent: 4 },
     hint: {
-      en: "Count the copies of 5/6. That count is the exponent.",
-      es: "Cuenta las copias de 5/6. Ese número es el exponente.",
+      en: "Count the copies of 4/7. That count is the exponent.",
+      es: "Cuenta las copias de 4/7. Ese número es el exponente.",
     },
     hint2: {
-      en: "There are five copies, so the exponent is 5. The factor itself, 5/6, stays the base.",
-      es: "Hay cinco copias, así que el exponente es 5. El factor, 5/6, queda como base.",
+      en: "There are four copies, so the exponent is 4. The full factor 4/7 stays the base.",
+      es: "Hay cuatro copias, así que el exponente es 4. El factor completo 4/7 queda como base.",
     },
     sol: {
-      en: "(5/6) · (5/6) · (5/6) · (5/6) · (5/6) = (5/6)⁵. The base 5/6 is the repeated factor. The exponent 5 counts five factors.",
-      es: "(5/6) · (5/6) · (5/6) · (5/6) · (5/6) = (5/6)⁵. La base 5/6 es el factor repetido. El exponente 5 cuenta cinco factores.",
+      en: "(4/7) · (4/7) · (4/7) · (4/7) = (4/7)⁴. The base 4/7 is the repeated factor. The exponent 4 counts four factors.",
+      es: "(4/7) · (4/7) · (4/7) · (4/7) = (4/7)⁴. La base 4/7 es el factor repetido. El exponente 4 cuenta cuatro factores.",
     },
   },
   {
@@ -144,8 +144,8 @@ export const PROBLEMS = [
     pts: 2,
     type: "entry",
     prompt: {
-      en: "A cube-shaped gift box has side lengths of 3.6 inches. The volume of a cube is V = s³.",
-      es: "Una caja de regalo en forma de cubo tiene lados de 3.6 pulgadas. El volumen de un cubo es V = s³.",
+      en: "A cube-shaped power cell has edges 4.2 centimeters long. Its volume is V = s³.",
+      es: "Una celda de energía cúbica tiene aristas de 4.2 centímetros. Su volumen es V = s³.",
     },
     stem: {
       en: "Part A: write a numerical expression with an exponent. Part B: evaluate it.",
@@ -156,16 +156,16 @@ export const PROBLEMS = [
         key: "expr",
         label: { en: "Part A · volume expression", es: "Parte A · expresión del volumen" },
         prefix: "V =",
-        accept: ["3.6^3", "3.6*3.6*3.6"],
+        accept: ["4.2^3", "4.2*4.2*4.2"],
         width: "md",
-        placeholder: "3.6^3",
+        placeholder: "4.2^3",
       },
       {
         key: "value",
-        label: { en: "Part B · volume in cubic inches", es: "Parte B · volumen en pulgadas cúbicas" },
-        suffix: "in³",
-        accept: ["46.656"],
-        numeric: 46.656,
+        label: { en: "Part B · volume in cubic centimeters", es: "Parte B · volumen en centímetros cúbicos" },
+        suffix: "cm³",
+        accept: ["74.088"],
+        numeric: 74.088,
         width: "sm",
       },
     ],
@@ -174,12 +174,12 @@ export const PROBLEMS = [
       es: "La medida del lado es la base. El exponente 3 dice tres factores iguales.",
     },
     hint2: {
-      en: "3.6 · 3.6 = 12.96, and 12.96 · 3.6 = 46.656.",
-      es: "3.6 · 3.6 = 12.96, y 12.96 · 3.6 = 46.656.",
+      en: "4.2 · 4.2 = 17.64, and 17.64 · 4.2 = 74.088.",
+      es: "4.2 · 4.2 = 17.64, y 17.64 · 4.2 = 74.088.",
     },
     sol: {
-      en: "V = 3.6³ = 3.6 · 3.6 · 3.6 = 46.656. The box holds 46.656 cubic inches.",
-      es: "V = 3.6³ = 3.6 · 3.6 · 3.6 = 46.656. La caja contiene 46.656 pulgadas cúbicas.",
+      en: "V = 4.2³ = 4.2 · 4.2 · 4.2 = 74.088. The power cell holds 74.088 cubic centimeters.",
+      es: "V = 4.2³ = 4.2 · 4.2 · 4.2 = 74.088. La celda contiene 74.088 centímetros cúbicos.",
     },
   },
   {
@@ -219,23 +219,23 @@ export const PROBLEMS = [
     pts: 1,
     type: "entry",
     prompt: {
-      en: "Evaluate 2⁶.",
-      es: "Evalúa 2⁶.",
+      en: "The reactor display flashes 3⁴. Enter its value to restore the next circuit.",
+      es: "La pantalla del reactor muestra 3⁴. Escribe su valor para restaurar el siguiente circuito.",
     },
     fields: [
-      { key: "value", label: { en: "2⁶ =", es: "2⁶ =" }, accept: ["64"], numeric: 64, width: "sm" },
+      { key: "value", label: { en: "3⁴ =", es: "3⁴ =" }, accept: ["81"], numeric: 81, width: "sm" },
     ],
     hint: {
-      en: "Write six factors of 2, then multiply two at a time.",
-      es: "Escribe seis factores de 2 y multiplica de dos en dos.",
+      en: "Write four factors of 3, then multiply two at a time.",
+      es: "Escribe cuatro factores de 3 y multiplica de dos en dos.",
     },
     hint2: {
-      en: "The powers of 2 are 2, 4, 8, 16, 32, 64. The sixth one is the answer.",
-      es: "Las potencias de 2 son 2, 4, 8, 16, 32, 64. La sexta es la respuesta.",
+      en: "3 · 3 = 9, and 9 · 9 = 81. Four factors of 3 make 3⁴.",
+      es: "3 · 3 = 9 y 9 · 9 = 81. Cuatro factores de 3 forman 3⁴.",
     },
     sol: {
-      en: "2⁶ = 2 · 2 · 2 · 2 · 2 · 2 = 64.",
-      es: "2⁶ = 2 · 2 · 2 · 2 · 2 · 2 = 64.",
+      en: "3⁴ = 3 · 3 · 3 · 3 = 81.",
+      es: "3⁴ = 3 · 3 · 3 · 3 = 81.",
     },
   },
   {
@@ -245,14 +245,14 @@ export const PROBLEMS = [
     pts: 1,
     type: "choice",
     prompt: {
-      en: "A cube has edge lengths of 5 centimeters. What is its volume?",
-      es: "Un cubo tiene aristas de 5 centímetros. ¿Cuál es su volumen?",
+      en: "A cube-shaped beacon has 6-centimeter edges. What is its volume?",
+      es: "Una baliza con forma de cubo tiene aristas de 6 centímetros. ¿Cuál es su volumen?",
     },
     options: [
-      { id: "A", en: "15 cm³", es: "15 cm³", why: { en: "15 is 5 · 3. A volume multiplies length, width and height.", es: "15 es 5 · 3. Un volumen multiplica largo, ancho y alto." } },
-      { id: "B", en: "25 cm³", es: "25 cm³", why: { en: "25 = 5², which is one face. The cube stacks three of them.", es: "25 = 5², que es una cara. El cubo apila tres de ellas." } },
-      { id: "C", en: "125 cm³", es: "125 cm³", why: { en: "5³ = 125. Length, width and height are all 5.", es: "5³ = 125. Largo, ancho y alto son 5." } },
-      { id: "D", en: "75 cm³", es: "75 cm³", why: { en: "75 is 3 · 5², which counts three faces. The volume fills the cube.", es: "75 es 3 · 5², que cuenta tres caras. El volumen llena el cubo." } },
+      { id: "A", en: "18 cm³", es: "18 cm³", why: { en: "18 is 6 · 3. A volume multiplies length, width and height.", es: "18 es 6 · 3. El volumen multiplica largo, ancho y alto." } },
+      { id: "B", en: "36 cm³", es: "36 cm³", why: { en: "36 = 6², which is one face. The cube has three dimensions.", es: "36 = 6², que es una cara. El cubo tiene tres dimensiones." } },
+      { id: "C", en: "216 cm³", es: "216 cm³", why: { en: "6³ = 216. Length, width and height are all 6.", es: "6³ = 216. El largo, el ancho y la altura son 6." } },
+      { id: "D", en: "108 cm³", es: "108 cm³", why: { en: "108 is 3 · 6², which counts three faces. Volume fills the cube.", es: "108 es 3 · 6², que cuenta tres caras. El volumen llena el cubo." } },
     ],
     answer: "C",
     hint: {
@@ -260,12 +260,12 @@ export const PROBLEMS = [
       es: "V = s³ usa la medida del lado tres veces.",
     },
     hint2: {
-      en: "5 · 5 = 25, then 25 · 5 = 125.",
-      es: "5 · 5 = 25, luego 25 · 5 = 125.",
+      en: "6 · 6 = 36, then 36 · 6 = 216.",
+      es: "6 · 6 = 36, luego 36 · 6 = 216.",
     },
     sol: {
-      en: "V = 5³ = 125 cubic centimeters.",
-      es: "V = 5³ = 125 centímetros cúbicos.",
+      en: "V = 6³ = 216 cubic centimeters.",
+      es: "V = 6³ = 216 centímetros cúbicos.",
     },
   },
   {
@@ -360,29 +360,29 @@ export const PROBLEMS = [
     pts: 1,
     type: "entry",
     prompt: {
-      en: "Write an algebraic expression for: eight less than six and one-quarter times the number of miles Dana has biked. Use m for the number of miles.",
-      es: "Escribe una expresión algebraica para: ocho menos que seis y un cuarto por el número de millas que Dana ha recorrido. Usa m para el número de millas.",
+      en: "A rover travels k kilometers. Write an expression for four and one-half times the distance, then 7 kilometers less.",
+      es: "Un rover recorre k kilómetros. Escribe una expresión para cuatro y medio por la distancia, y luego resta 7 kilómetros.",
     },
     fields: [
       {
         key: "expr",
         label: { en: "Expression", es: "Expresión" },
-        accept: ["6.25m-8", "6.25*m-8", "6.25m+-8", "6.25*m+-8", "25/4m-8", "25/4*m-8", "(25/4)m-8", "6.25m - 8", "6.25(m)-8", "-8+6.25m", "6¼m-8", "6.25*m-8.0"],
+        accept: ["4.5k-7", "4.5*k-7", "4.5k+-7", "4.5*k+-7", "9/2k-7", "(9/2)k-7", "4.5k - 7", "4.5(k)-7", "-7+4.5k", "4½k-7", "4.5*k-7.0"],
         width: "lg",
-        placeholder: "6.25m - 8",
+        placeholder: "4.5k - 7",
       },
     ],
     hint: {
-      en: "Start with the multiplication. Then take 8 away from that.",
-      es: "Empieza por la multiplicación. Luego quita 8 de eso.",
+      en: "Start with 4.5 times k. Then subtract 7 from that product.",
+      es: "Empieza con 4.5 por k. Luego resta 7 del producto.",
     },
     hint2: {
-      en: "Six and one-quarter is 6.25. The phrase \"eight less than\" means subtract 8 after multiplying.",
-      es: "Seis y un cuarto es 6.25. La frase \"ocho menos que\" significa restar 8 después de multiplicar.",
+      en: "Four and one-half is 4.5. \"Seven less than the product\" means subtract 7 after multiplying.",
+      es: "Cuatro y medio es 4.5. \"Siete menos que el producto\" significa restar 7 después de multiplicar.",
     },
     sol: {
-      en: "6.25m − 8. The miles are multiplied by 6.25, and 8 is subtracted from the product.",
-      es: "6.25m − 8. Las millas se multiplican por 6.25 y se resta 8 del producto.",
+      en: "4.5k − 7. The distance is multiplied by 4.5, and 7 is subtracted from the product.",
+      es: "4.5k − 7. La distancia se multiplica por 4.5 y se resta 7 del producto.",
     },
   },
   {
@@ -599,25 +599,25 @@ export const PROBLEMS = [
     pts: 2,
     type: "entry",
     prompt: {
-      en: "A baker made 42 muffins and 56 cookies. She arranges them on identical trays so every tray has the same number of muffins and the same number of cookies, with none left over. What is the greatest number of trays? How many of each treat go on a tray?",
-      es: "Una panadera hizo 42 muffins y 56 galletas. Los coloca en bandejas idénticas para que cada bandeja tenga el mismo número de muffins y el mismo número de galletas, sin sobrantes. ¿Cuál es el mayor número de bandejas? ¿Cuántos de cada uno van en cada bandeja?",
+      en: "The repair crew has 36 power cells and 60 gear wheels. Pack them into identical supply crates with none left over. What is the greatest number of crates? How many cells and gears go in each crate?",
+      es: "El equipo de reparación tiene 36 celdas de energía y 60 engranajes. Empáquenlos en cajas iguales, sin que sobre ninguna pieza. ¿Cuál es el mayor número de cajas? ¿Cuántas piezas de cada tipo van en una caja?",
     },
     fields: [
-      { key: "trays", label: { en: "Trays", es: "Bandejas" }, accept: ["14"], numeric: 14, width: "xs" },
-      { key: "muffins", label: { en: "Muffins per tray", es: "Muffins por bandeja" }, accept: ["3"], numeric: 3, width: "xs" },
-      { key: "cookies", label: { en: "Cookies per tray", es: "Galletas por bandeja" }, accept: ["4"], numeric: 4, width: "xs" },
+      { key: "trays", label: { en: "Crates", es: "Cajas" }, accept: ["12"], numeric: 12, width: "xs" },
+      { key: "muffins", label: { en: "Cells per crate", es: "Celdas por caja" }, accept: ["3"], numeric: 3, width: "xs" },
+      { key: "cookies", label: { en: "Gears per crate", es: "Ruedas por caja" }, accept: ["5"], numeric: 5, width: "xs" },
     ],
     hint: {
       en: "Identical groups with none left over need a common factor. \"Greatest\" means the GCF.",
       es: "Grupos idénticos sin sobrantes necesitan un factor común. \"Mayor\" significa el MCD.",
     },
     hint2: {
-      en: "Factors of 42: 1, 2, 3, 6, 7, 14, 21, 42. Factors of 56: 1, 2, 4, 7, 8, 14, 28, 56.",
-      es: "Factores de 42: 1, 2, 3, 6, 7, 14, 21, 42. Factores de 56: 1, 2, 4, 7, 8, 14, 28, 56.",
+      en: "36 = 12 · 3 and 60 = 12 · 5. The greatest common factor is 12.",
+      es: "36 = 12 · 3 y 60 = 12 · 5. El máximo común divisor es 12.",
     },
     sol: {
-      en: "GCF(42, 56) = 14 trays. 42 ÷ 14 = 3 muffins and 56 ÷ 14 = 4 cookies on each tray. Check: 14 · 3 = 42 and 14 · 4 = 56.",
-      es: "MCD(42, 56) = 14 bandejas. 42 ÷ 14 = 3 muffins y 56 ÷ 14 = 4 galletas por bandeja. Comprobación: 14 · 3 = 42 y 14 · 4 = 56.",
+      en: "GCF(36, 60) = 12 crates. Each crate gets 36 ÷ 12 = 3 cells and 60 ÷ 12 = 5 gears. Check: 12 · 3 = 36 and 12 · 5 = 60.",
+      es: "MCD(36, 60) = 12 cajas. Cada caja recibe 36 ÷ 12 = 3 celdas y 60 ÷ 12 = 5 ruedas. Comprobación: 12 · 3 = 36 y 12 · 5 = 60.",
     },
   },
   {
@@ -653,30 +653,30 @@ export const PROBLEMS = [
     pts: 2,
     type: "entry",
     prompt: {
-      en: "Use the greatest common factor to write 24b + 60 as a product of a sum.",
-      es: "Usa el máximo común divisor para escribir 24b + 60 como el producto de una suma.",
+      en: "The gate code is 18b + 30. Factor it using the greatest common factor.",
+      es: "El código de la puerta es 18b + 30. Factorízalo usando el máximo común divisor.",
     },
     fields: [
-      { key: "outside", label: { en: "GCF outside", es: "MCD afuera" }, accept: ["12"], numeric: 12, width: "xs" },
+      { key: "outside", label: { en: "GCF outside", es: "MCD afuera" }, accept: ["6"], numeric: 6, width: "xs" },
       {
         key: "inside",
         label: { en: "Sum inside the parentheses", es: "Suma dentro del paréntesis" },
-        accept: ["2b+5", "5+2b", "2b + 5"],
+        accept: ["3b+5", "5+3b", "3b + 5"],
         width: "sm",
-        placeholder: "2b + 5",
+        placeholder: "3b + 5",
       },
     ],
     hint: {
-      en: "Find the GCF of 24 and 60, then divide both terms by it.",
-      es: "Halla el MCD de 24 y 60 y divide los dos términos entre él.",
+      en: "Find the GCF of 18 and 30, then divide both terms by it.",
+      es: "Halla el MCD de 18 y 30 y divide los dos términos entre él.",
     },
     hint2: {
-      en: "12 is the GCF. 24b ÷ 12 = 2b, and 60 ÷ 12 = 5.",
-      es: "12 es el MCD. 24b ÷ 12 = 2b, y 60 ÷ 12 = 5.",
+      en: "6 is the GCF. 18b ÷ 6 = 3b, and 30 ÷ 6 = 5.",
+      es: "6 es el MCD. 18b ÷ 6 = 3b y 30 ÷ 6 = 5.",
     },
     sol: {
-      en: "GCF(24, 60) = 12, so 24b + 60 = 12(2b + 5). Check by distributing: 12 · 2b = 24b and 12 · 5 = 60.",
-      es: "MCD(24, 60) = 12, así que 24b + 60 = 12(2b + 5). Comprueba distribuyendo: 12 · 2b = 24b y 12 · 5 = 60.",
+      en: "GCF(18, 30) = 6, so 18b + 30 = 6(3b + 5). Check by distributing: 6 · 3b = 18b and 6 · 5 = 30.",
+      es: "MCD(18, 30) = 6, así que 18b + 30 = 6(3b + 5). Comprueba distribuyendo: 6 · 3b = 18b y 6 · 5 = 30.",
     },
   },
   {
@@ -686,23 +686,23 @@ export const PROBLEMS = [
     pts: 1,
     type: "entry",
     prompt: {
-      en: "What is the least common multiple of 6 and 9?",
-      es: "¿Cuál es el mínimo común múltiplo de 6 y 9?",
+      en: "Two signal beacons flash every 8 seconds and every 12 seconds. If they flash together now, when will they flash together again?",
+      es: "Dos balizas parpadean cada 8 segundos y cada 12 segundos. Si parpadean juntas ahora, ¿cuándo volverán a coincidir?",
     },
     fields: [
-      { key: "lcm", label: { en: "LCM(6, 9) =", es: "mcm(6, 9) =" }, accept: ["18"], numeric: 18, width: "sm" },
+      { key: "lcm", label: { en: "LCM(8, 12) in seconds =", es: "mcm(8, 12) en segundos =" }, accept: ["24"], numeric: 24, width: "sm" },
     ],
     hint: {
-      en: "List the multiples of 9 and stop at the first one that is also a multiple of 6.",
-      es: "Enumera los múltiplos de 9 y detente en el primero que también sea múltiplo de 6.",
+      en: "List multiples of 8 and 12. Stop at the first number in both lists.",
+      es: "Enumera los múltiplos de 8 y 12. Detente en el primer número que aparece en ambas listas.",
     },
     hint2: {
-      en: "Multiples of 9: 9, 18, 27. Multiples of 6: 6, 12, 18.",
-      es: "Múltiplos de 9: 9, 18, 27. Múltiplos de 6: 6, 12, 18.",
+      en: "Multiples of 8: 8, 16, 24. Multiples of 12: 12, 24.",
+      es: "Múltiplos de 8: 8, 16, 24. Múltiplos de 12: 12, 24.",
     },
     sol: {
-      en: "LCM(6, 9) = 18. It is the first multiple the two lists share.",
-      es: "mcm(6, 9) = 18. Es el primer múltiplo que comparten las dos listas.",
+      en: "LCM(8, 12) = 24 seconds. It is the first multiple the two flash cycles share.",
+      es: "mcm(8, 12) = 24 segundos. Es el primer múltiplo que comparten los dos ciclos.",
     },
   },
   {
@@ -712,23 +712,23 @@ export const PROBLEMS = [
     pts: 1,
     type: "entry",
     prompt: {
-      en: "What is the greatest common factor of 36 and 48?",
-      es: "¿Cuál es el máximo común divisor de 36 y 48?",
+      en: "The engine room has 84 copper bolts and 126 steel bolts. What is the greatest common factor of 84 and 126?",
+      es: "La sala de máquinas tiene 84 pernos de cobre y 126 de acero. ¿Cuál es el máximo común divisor de 84 y 126?",
     },
     fields: [
-      { key: "gcf", label: { en: "GCF(36, 48) =", es: "MCD(36, 48) =" }, accept: ["12"], numeric: 12, width: "sm" },
+      { key: "gcf", label: { en: "GCF(84, 126) =", es: "MCD(84, 126) =" }, accept: ["42"], numeric: 42, width: "sm" },
     ],
     hint: {
-      en: "Try the largest factor of 36 that also divides 48.",
-      es: "Prueba el factor más grande de 36 que también divida 48.",
+      en: "Try the largest factor of 84 that also divides 126.",
+      es: "Prueba el factor más grande de 84 que también divida 126.",
     },
     hint2: {
-      en: "36 = 12 · 3 and 48 = 12 · 4. No larger factor works: 18 does not divide 48.",
-      es: "36 = 12 · 3 y 48 = 12 · 4. Ningún factor mayor sirve: 18 no divide 48.",
+      en: "84 = 42 · 2 and 126 = 42 · 3. No larger factor divides both numbers.",
+      es: "84 = 42 · 2 y 126 = 42 · 3. Ningún factor mayor divide los dos números.",
     },
     sol: {
-      en: "GCF(36, 48) = 12, so 36 + 48 = 12(3 + 4).",
-      es: "MCD(36, 48) = 12, así que 36 + 48 = 12(3 + 4).",
+      en: "GCF(84, 126) = 42, so 84 + 126 = 42(2 + 3).",
+      es: "MCD(84, 126) = 42, así que 84 + 126 = 42(2 + 3).",
     },
   },
   {
@@ -795,25 +795,25 @@ export const PROBLEMS = [
     pts: 2,
     type: "entry",
     prompt: {
-      en: "A pet store puts 30 fish and 45 snails into identical tanks with none left over. What is the greatest number of tanks? How many fish and how many snails go in each tank?",
-      es: "Una tienda pone 30 peces y 45 caracoles en tanques idénticos sin sobrantes. ¿Cuál es el mayor número de tanques? ¿Cuántos peces y cuántos caracoles van en cada tanque?",
+      en: "The crew has 32 power cells and 48 lenses. Pack them into identical repair kits with none left over. How many kits can they make, and how many of each part goes in one kit?",
+      es: "El equipo tiene 32 celdas de energía y 48 lentes. Empácalas en kits de reparación idénticos sin que sobren. ¿Cuántos kits pueden hacer y cuántas piezas de cada tipo van en un kit?",
     },
     fields: [
-      { key: "tanks", label: { en: "Tanks", es: "Tanques" }, accept: ["15"], numeric: 15, width: "xs" },
-      { key: "fish", label: { en: "Fish per tank", es: "Peces por tanque" }, accept: ["2"], numeric: 2, width: "xs" },
-      { key: "snails", label: { en: "Snails per tank", es: "Caracoles por tanque" }, accept: ["3"], numeric: 3, width: "xs" },
+      { key: "tanks", label: { en: "Repair kits", es: "Kits de reparación" }, accept: ["16"], numeric: 16, width: "xs" },
+      { key: "fish", label: { en: "Cells per kit", es: "Celdas por kit" }, accept: ["2"], numeric: 2, width: "xs" },
+      { key: "snails", label: { en: "Lenses per kit", es: "Lentes por kit" }, accept: ["3"], numeric: 3, width: "xs" },
     ],
     hint: {
-      en: "Identical tanks with none left over: find the GCF of 30 and 45.",
-      es: "Tanques idénticos sin sobrantes: halla el MCD de 30 y 45.",
+      en: "Identical kits with none left over: find the GCF of 32 and 48.",
+      es: "Kits idénticos sin sobrantes: halla el MCD de 32 y 48.",
     },
     hint2: {
-      en: "30 = 15 · 2 and 45 = 15 · 3.",
-      es: "30 = 15 · 2 y 45 = 15 · 3.",
+      en: "32 = 16 · 2 and 48 = 16 · 3.",
+      es: "32 = 16 · 2 y 48 = 16 · 3.",
     },
     sol: {
-      en: "GCF(30, 45) = 15 tanks. 30 ÷ 15 = 2 fish and 45 ÷ 15 = 3 snails in each tank.",
-      es: "MCD(30, 45) = 15 tanques. 30 ÷ 15 = 2 peces y 45 ÷ 15 = 3 caracoles en cada tanque.",
+      en: "GCF(32, 48) = 16 kits. Each kit gets 32 ÷ 16 = 2 cells and 48 ÷ 16 = 3 lenses.",
+      es: "MCD(32, 48) = 16 kits. Cada kit recibe 32 ÷ 16 = 2 celdas y 48 ÷ 16 = 3 lentes.",
     },
   },
 
@@ -825,23 +825,23 @@ export const PROBLEMS = [
     pts: 2,
     type: "entry",
     prompt: {
-      en: "Evaluate 2(3x + 6) + 6 when x = 4.",
-      es: "Evalúa 2(3x + 6) + 6 cuando x = 4.",
+      en: "The reactor formula is 3(2x + 5) + 4. Find its output when x = 6.",
+      es: "La fórmula del reactor es 3(2x + 5) + 4. Halla su resultado cuando x = 6.",
     },
     fields: [
-      { key: "value", label: { en: "Value", es: "Valor" }, accept: ["42"], numeric: 42, width: "sm" },
+      { key: "value", label: { en: "Output", es: "Resultado" }, accept: ["55"], numeric: 55, width: "sm" },
     ],
     hint: {
-      en: "Substitute 4 inside the parentheses first, then multiply.",
-      es: "Sustituye 4 dentro del paréntesis primero y luego multiplica.",
+      en: "Substitute 6 for x inside the parentheses, then multiply by 3.",
+      es: "Sustituye 6 por x dentro del paréntesis y luego multiplica por 3.",
     },
     hint2: {
-      en: "3(4) + 6 = 18, then 2 · 18 + 6.",
-      es: "3(4) + 6 = 18, luego 2 · 18 + 6.",
+      en: "2 · 6 + 5 = 17, then 3 · 17 + 4.",
+      es: "2 · 6 + 5 = 17, luego 3 · 17 + 4.",
     },
     sol: {
-      en: "2(3 · 4 + 6) + 6 = 2(18) + 6 = 36 + 6 = 42. The same expression equals 6x + 18.",
-      es: "2(3 · 4 + 6) + 6 = 2(18) + 6 = 36 + 6 = 42. La misma expresión equivale a 6x + 18.",
+      en: "3(2 · 6 + 5) + 4 = 3(17) + 4 = 51 + 4 = 55. The expression simplifies to 6x + 19.",
+      es: "3(2 · 6 + 5) + 4 = 3(17) + 4 = 51 + 4 = 55. La expresión se simplifica a 6x + 19.",
     },
   },
   {
@@ -851,24 +851,24 @@ export const PROBLEMS = [
     pts: 2,
     type: "entry",
     prompt: {
-      en: "Use the GCF to rewrite 24t + 36 as a product of a sum.",
-      es: "Usa el MCD para reescribir 24t + 36 como el producto de una suma.",
+      en: "The reactor's final lock shows 30t + 45. Factor it as a product of a sum.",
+      es: "La última cerradura del reactor muestra 30t + 45. Factorízala como el producto de una suma.",
     },
     fields: [
-      { key: "outside", label: { en: "GCF outside", es: "MCD afuera" }, accept: ["12"], numeric: 12, width: "xs" },
+      { key: "outside", label: { en: "GCF outside", es: "MCD afuera" }, accept: ["15"], numeric: 15, width: "xs" },
       { key: "inside", label: { en: "Sum inside", es: "Suma adentro" }, accept: ["2t+3", "3+2t"], width: "sm", placeholder: "2t + 3" },
     ],
     hint: {
-      en: "What number divides both 24 and 36? Use the largest one.",
-      es: "¿Qué número divide 24 y 36? Usa el más grande.",
+      en: "What number divides both 30 and 45? Use the largest one.",
+      es: "¿Qué número divide 30 y 45? Usa el más grande.",
     },
     hint2: {
-      en: "GCF(24, 36) = 12. 24t ÷ 12 = 2t and 36 ÷ 12 = 3.",
-      es: "MCD(24, 36) = 12. 24t ÷ 12 = 2t y 36 ÷ 12 = 3.",
+      en: "GCF(30, 45) = 15. 30t ÷ 15 = 2t and 45 ÷ 15 = 3.",
+      es: "MCD(30, 45) = 15. 30t ÷ 15 = 2t y 45 ÷ 15 = 3.",
     },
     sol: {
-      en: "24t + 36 = 12(2t + 3), because 12 · 2t = 24t and 12 · 3 = 36.",
-      es: "24t + 36 = 12(2t + 3), porque 12 · 2t = 24t y 12 · 3 = 36.",
+      en: "30t + 45 = 15(2t + 3), because 15 · 2t = 30t and 15 · 3 = 45.",
+      es: "30t + 45 = 15(2t + 3), porque 15 · 2t = 30t y 15 · 3 = 45.",
     },
   },
   {
@@ -1066,6 +1066,19 @@ export function summarize(records = {}) {
     }
   }
   const charges = PROBLEMS.reduce((n, p) => n + (records[p.id]?.solved ? p.pts : 0), 0);
+  let cleanChain = 0;
+  let comboBolts = 0;
+  for (const p of PROBLEMS) {
+    const record = records[p.id];
+    if (!record?.solved) break;
+    if (record.first) {
+      const before = Math.floor(cleanChain / 3);
+      cleanChain += 1;
+      comboBolts += Math.floor(cleanChain / 3) - before;
+    } else {
+      cleanChain = 0;
+    }
+  }
   return {
     solved,
     total: PROBLEMS.length,
@@ -1075,6 +1088,8 @@ export function summarize(records = {}) {
     charges,
     totalCharges: TOTAL_CHARGES,
     energy: TOTAL_CHARGES ? charges / TOTAL_CHARGES : 0,
+    comboBolts,
+    cleanChain,
     byStation,
   };
 }
