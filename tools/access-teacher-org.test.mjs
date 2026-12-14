@@ -20,6 +20,16 @@ const CLASSROOM_HTML = readFileSync(
 );
 const HUB_HTML = readFileSync(new URL("../access-teacher/index.html", import.meta.url), "utf8");
 const ESOL_JS = readFileSync(new URL("../access-teacher/esol-hub.js", import.meta.url), "utf8");
+const ESOL_VIEW_JS = readFileSync(
+  new URL("../access-teacher/esol-domains-view.js", import.meta.url),
+  "utf8",
+);
+/** The Four Studios panel source: the hub module plus its markup module (esol-domains-view.js). */
+const ESOL_PANEL_JS = `${ESOL_JS}\n${ESOL_VIEW_JS}`;
+const ESOL_DATA_JS = readFileSync(
+  new URL("../access-teacher/esol-domains-data.js", import.meta.url),
+  "utf8",
+);
 
 test("Classroom Unit Finder covers K-8 grades and all 4 core subjects", () => {
   assert.deepEqual(GRADES, ["K", "1", "2", "3", "4", "5", "6", "7", "8"]);
@@ -114,4 +124,88 @@ test("WIDA Practice Tests and WIDA Data Studio cards follow Writing in the ESOL 
     !ESOL_JS.includes('label: "WIDA Practice Tests"'),
     "no duplicate tests entry in More ACCESS prep",
   );
+});
+
+const DOMAINS_CSS = readFileSync(
+  new URL("../access-teacher/esol-domains.css", import.meta.url),
+  "utf8",
+);
+
+test("ACCESS Prep panel: Four-Domain Quest banner, Four Studios launcher and per-domain destinations", () => {
+  assert.match(
+    HUB_HTML,
+    /href="\/access-teacher\/esol-domains\.css/,
+    "hub loads the four-domains stylesheet",
+  );
+  assert.ok(
+    ESOL_PANEL_JS.includes("${BASE}/four-domains?grades="),
+    "Quest link keeps the grade band",
+  );
+  assert.ok(
+    ESOL_PANEL_JS.includes("${BASE}/domain-lab/${d.id}${q}"),
+    "Context Lab link per domain",
+  );
+  assert.match(ESOL_PANEL_JS, /data-eh-quest-project/, "Project for class link");
+  assert.match(ESOL_PANEL_JS, /class="eh-studio is-\$\{d\.slug\}"/, "each domain is a studio tile");
+  assert.match(
+    ESOL_PANEL_JS,
+    /class="eh-studio-go" href="\$\{d\.practiceHref\}"/,
+    "one primary Practice action",
+  );
+  assert.match(
+    ESOL_PANEL_JS,
+    /data-eh-domain-filter="\$\{esc\(m\.filter\)\}"/,
+    "activities link keeps the domain filter",
+  );
+  assert.match(
+    ESOL_PANEL_JS,
+    /contextLabHref: early \? ""[\s\S]*studioHref: early \? ""/,
+    "early bands hide Context Lab and Studio",
+  );
+  assert.match(ESOL_PANEL_JS, /isEarlyBand\(bandOf\(band\)\) \? ""/, "early bands hide the Quest");
+});
+
+test("Teach it layer uses WIDA Key Language Uses, three support levels, a teacher move and a pairing", () => {
+  for (const use of ["Narrate", "Inform", "Explain", "Argue"])
+    assert.ok(ESOL_DATA_JS.includes(`${use}:`), use);
+  assert.ok(ESOL_DATA_JS.includes('"Entering · Emerging", "Developing · Expanding", "Bridging"'));
+  for (const domain of ["Listening", "Reading", "Speaking", "Writing"]) {
+    const block = ESOL_DATA_JS.slice(ESOL_DATA_JS.indexOf(`  ${domain}: {\n    uses:`));
+    assert.match(block, /move: "[^"]+"/, `${domain} teacher move`);
+    assert.match(block, /pair: "(Listening|Reading|Speaking|Writing)"/, `${domain} pairing`);
+    assert.match(
+      block,
+      /early: \[[^\]]+\][\s\S]*"3-5": \[[\s\S]*"6-8": \[/,
+      `${domain} frames per band`,
+    );
+  }
+  assert.match(
+    ESOL_PANEL_JS,
+    /<details class="eh-teach"/,
+    "Teach it sits behind progressive disclosure",
+  );
+  for (const src of [ESOL_PANEL_JS, ESOL_DATA_JS])
+    assert.doesNotMatch(
+      src,
+      /\b(predict|proficiency score)\b/i,
+      "no score or proficiency predictions",
+    );
+});
+
+test("Four-domains stylesheet stays on palette (no purple) and holds a still pose for reduced motion", () => {
+  const hue = (hex) => {
+    const n = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join("") : hex.slice(1, 7);
+    const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(n.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const d = max - Math.min(r, g, b);
+    if (d < 0.08) return -1;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  for (const hex of DOMAINS_CSS.match(/#[0-9a-f]{3,8}\b/gi) || []) {
+    const h = hue(hex);
+    assert.ok(h < 250 || h > 330, `${hex} is not purple/violet/indigo`);
+  }
+  assert.match(DOMAINS_CSS, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(DOMAINS_CSS, /html\[data-a11y-motion="reduce"\]/);
 });

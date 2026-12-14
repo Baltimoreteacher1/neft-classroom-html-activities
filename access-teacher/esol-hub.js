@@ -11,6 +11,10 @@ import { BAND_INFO, CONTENT_BANDS, isEarlyBand } from "/access-practice-lab/src/
 import { loadIndex } from "/access-practice-lab/src/content.js";
 import { BASE, bandLabel, html, icon, toHtml } from "/access-practice-lab/src/util.js";
 import { hubBand } from "/access-teacher/command-center.js";
+import { DOMAIN_TEACHING, KEY_LANGUAGE_USES, SUPPORT_LEVELS, domainTeaching } from "/access-teacher/esol-domains-data.js";
+import { motionStill, renderQuest, renderStudio } from "/access-teacher/esol-domains-view.js";
+
+export { DOMAIN_TEACHING, KEY_LANGUAGE_USES, SUPPORT_LEVELS, domainTeaching };
 
 export const ESOL_PILLARS = Object.freeze([
   {
@@ -41,6 +45,7 @@ export const WIDA_DOMAINS = Object.freeze([
     id: "Listening",
     slug: "listening",
     icon: "listening",
+    verb: "Listen",
     blurb: "Audio tasks, spoken directions, and listening scripts.",
     studio: "/wida-access/listening/",
     studioLabel: "Listening Studio",
@@ -49,6 +54,7 @@ export const WIDA_DOMAINS = Object.freeze([
     id: "Reading",
     slug: "reading",
     icon: "reading",
+    verb: "Read",
     blurb: "Academic texts across ELA, math, science, and social studies.",
     studio: "/wida-access/reading/",
     studioLabel: "Reading Studio",
@@ -57,6 +63,7 @@ export const WIDA_DOMAINS = Object.freeze([
     id: "Speaking",
     slug: "speaking",
     icon: "speaking",
+    verb: "Speak",
     blurb: "Prompted recording tasks with three-tier sample models.",
     studio: "/wida-access/speaking/",
     studioLabel: "Speaking Studio",
@@ -65,21 +72,31 @@ export const WIDA_DOMAINS = Object.freeze([
     id: "Writing",
     slug: "writing",
     icon: "writing",
+    verb: "Write",
     blurb: "Constructed responses with scaffolds and mentor models.",
     studio: "/wida-access/writing/",
     studioLabel: "Writing Studio",
   },
 ]);
 
+const bandOf = (band) => (CONTENT_BANDS.includes(band) ? band : "6-8");
+
 export function widaDomainLinks(band = "6-8") {
-  const b = CONTENT_BANDS.includes(band) ? band : "6-8";
+  const b = bandOf(band);
   const early = isEarlyBand(b);
+  const q = `?grades=${encodeURIComponent(b)}`;
   return WIDA_DOMAINS.map((d) => ({
     ...d,
-    practiceHref: `${BASE}/${d.id}?grades=${encodeURIComponent(b)}`,
-    studioHref: early ? "" : `${d.studio}?grades=${encodeURIComponent(b)}`,
+    practiceHref: `${BASE}/${d.id}${q}`,
+    // Context Lab and the Studios exist for Grades 3-5 and 6-8 only.
+    contextLabHref: early ? "" : `${BASE}/domain-lab/${d.id}${q}`,
+    studioHref: early ? "" : `${d.studio}${q}`,
   }));
 }
+
+/** The Four-Domain Quest (Listen → Speak → Read → Write); Grades 3-5 and 6-8 only, "" for early bands. */
+export const fourDomainQuestHref = (band = "6-8") =>
+  isEarlyBand(bandOf(band)) ? "" : `${BASE}/four-domains?grades=${encodeURIComponent(bandOf(band))}`;
 
 /** The WIDA Data Studio card, shown in the ESOL hub grid and on the Classroom Teacher page (one definition). */
 export const DATA_STUDIO_CARD = Object.freeze({
@@ -255,11 +272,13 @@ function renderActivityCard(item) {
   </li>`;
 }
 
+
 export function mountEsolHub(host) {
   if (!host) return;
   let band = hubBand();
   let activePillar = "access-prep";
   let allTests = [];
+  const openTeach = new Set();
 
   // On the ESOL Teacher view (?role=esol), collapse the secondary planner fold unless a ?task= deep-link is active.
   try {
@@ -364,29 +383,26 @@ export function mountEsolHub(host) {
           </a>
         </div>
 
-        <div class="eh-domain-grid">
-          ${domains.map(
-            (d) => html`<article class="eh-domain-card is-${d.slug}">
-              <div class="eh-domain-head">
-                <span class="eh-domain-ico" aria-hidden="true">${icon(d.icon)}</span>
-                <h3>${d.id}</h3>
-              </div>
-              <p class="eh-domain-blurb">${d.blurb}</p>
-              <div class="eh-domain-actions">
-                <a class="btn btn-primary small" href="${d.practiceHref}">Practice ${d.id} →</a>
-                <div class="eh-domain-links">
-                  ${
-                    d.studioHref
-                      ? html`<a class="eh-domain-link" href="${d.studioHref}">${d.studioLabel}</a>`
-                      : ""
-                  }
-                  <a class="eh-domain-link" href="#activities" data-eh-domain-filter="${d.id}">
-                    ${d.id} activities &amp; keys
-                  </a>
-                </div>
-              </div>
-            </article>`,
-          )}
+        ${renderQuest(band, fourDomainQuestHref(band))}
+
+        <div class="eh-studios-wrap">
+          <div class="eh-studios-head">
+            <p class="eh-sub-label">Four Studios</p>
+            <p class="eh-studios-hint">
+              ${
+                isEarlyBand(band)
+                  ? "Context Lab, the Four-Domain Quest and the Studios open for Grades 3-5 and 6-8."
+                  : "Practice opens the student room. Teach it holds frames, a teacher move and a pairing."
+              }
+            </p>
+          </div>
+          <div class="eh-studios">
+            ${domains.map((d, i) => renderStudio(d, band, i, openTeach))}
+          </div>
+          <p class="visually-hidden" role="status" aria-live="polite" id="ehStudioStatus"></p>
+        </div>
+
+        <div class="eh-domain-grid eh-tools-row">
           ${
             tests.length
               ? html`<article class="eh-domain-card is-tests" id="ehPracticeTests">
@@ -525,6 +541,16 @@ export function mountEsolHub(host) {
       host.querySelector(`[data-eh-pillar="${pillarBtn.dataset.ehPillar}"]`)?.focus({ preventScroll: true });
       return;
     }
+    const pairBtn = e.target.closest("[data-eh-pair]");
+    if (pairBtn) {
+      openPartner(pairBtn.dataset.ehPair);
+      return;
+    }
+    const copyBtn = e.target.closest("[data-eh-copy]");
+    if (copyBtn) {
+      copyFrames(copyBtn.dataset.ehCopy);
+      return;
+    }
     const domLink = e.target.closest("[data-eh-domain-filter]");
     if (domLink) {
       const domain = domLink.dataset.ehDomainFilter || "";
@@ -553,6 +579,76 @@ export function mountEsolHub(host) {
     setPillar(nextId);
     host.querySelector(`[data-eh-pillar="${nextId}"]`)?.focus({ preventScroll: true });
   });
+
+  // Remember which "Teach it" folds are open so a band change or late test index load keeps them open.
+  host.addEventListener(
+    "toggle",
+    (e) => {
+      const id = e.target?.dataset?.ehTeach;
+      if (!id) return;
+      if (e.target.open) openTeach.add(id);
+      else openTeach.delete(id);
+    },
+    true,
+  );
+
+  function announce(text) {
+    const status = host.querySelector("#ehStudioStatus");
+    if (status) status.textContent = text;
+  }
+
+  function openPartner(domainId) {
+    const tile = host.querySelector(`#ehStudio-${domainId}`);
+    const fold = tile?.querySelector("details.eh-teach");
+    if (!fold) return;
+    fold.open = true;
+    openTeach.add(domainId);
+    tile.scrollIntoView({ block: "nearest", behavior: motionStill() ? "auto" : "smooth" });
+    fold.querySelector("summary")?.focus({ preventScroll: true });
+    announce(`${domainId}: Teach it is open.`);
+  }
+
+  async function copyFrames(domainId) {
+    const t = domainTeaching(domainId, band);
+    if (!t) return;
+    const text = [
+      `${domainId} sentence frames (${bandLabel(band)})`,
+      ...t.frames.map((f) => `${f.level}: ${f.frame}`),
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      announce(`${domainId} frames copied.`);
+    } catch {
+      announce("Copy is not available here. Select the frames and copy them instead.");
+    }
+  }
+
+  // Studio tilt: pointer (mouse or pen) only, never with reduced motion; keyboard focus gets a fixed pose in CSS.
+  let tiltFrame = 0;
+  host.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || motionStill()) return;
+    const tile = e.target.closest?.(".eh-studio");
+    if (!tile) return;
+    const box = tile.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width - 0.5;
+    const y = (e.clientY - box.top) / box.height - 0.5;
+    cancelAnimationFrame(tiltFrame);
+    tiltFrame = requestAnimationFrame(() => {
+      tile.style.setProperty("--tilt-x", `${(-y * 3).toFixed(2)}deg`);
+      tile.style.setProperty("--tilt-y", `${(x * 4).toFixed(2)}deg`);
+      tile.style.setProperty("--scene-x", `${(-y * 10).toFixed(2)}deg`);
+      tile.style.setProperty("--scene-y", `${(x * 16).toFixed(2)}deg`);
+    });
+  });
+  host.addEventListener(
+    "pointerleave",
+    (e) => {
+      if (!e.target.classList?.contains("eh-studio")) return;
+      cancelAnimationFrame(tiltFrame);
+      for (const v of ["--tilt-x", "--tilt-y", "--scene-x", "--scene-y"]) e.target.style.removeProperty(v);
+    },
+    true,
+  );
 
   document.addEventListener("th:band", (e) => {
     if (e.detail?.from !== "esol-hub" && CONTENT_BANDS.includes(e.detail?.band)) {
