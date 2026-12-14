@@ -28,6 +28,7 @@ import * as understand from "../family/understand.js";
 import * as today from "../family/today.js";
 import { tonightCardHTML } from "../family/tonight.js";
 import { momentsCardHTML, onFamilyMomentsClick, unmountMoments } from "../family/moments.js";
+import { onFamilyKitClick, kitPreviewAsync } from "../family/kit.js";
 
 const PAGES = {
   "": hub,
@@ -82,6 +83,7 @@ export async function render(ctx) {
       copilot: familyCoPilotHTML(ctx),
       toolkit: await familyToolkitHTML(I, ctx.band).catch(() => ""),
       tonight: await tonightCardHTML(I, ctx.band),
+      kit: await kitPreviewAsync(I, ctx.band).catch(() => ""),
       moments: await momentsCardHTML(I, ctx.band).catch(() => ""),
     };
   }
@@ -104,6 +106,7 @@ export const onClick = async (e, ctx) => {
   const I = i18nFor(ctx);
   if (current === hub && familyCornerClick(e, ctx) === true) return true;
   if (onFamilyMomentsClick(e, ctx)) return true;
+  if (onFamilyKitClick(e, ctx, I)) return true;
   if (onFamilyToolkitClick(e, ctx)) return true;
   if (await onCuriosityRecapClick(e, I)) return true;
   const { onFamilyCoPilotClick } = await import("./family-copilot.js");

@@ -3211,3 +3211,488 @@ body.printing-quickstart #labLangBanner {
   border-radius: .75rem;
 }
 .fd-partner details p { padding-bottom: .75rem; }
+
+/* ── Family audio guide (src/family/audio-guide.js) ─────────────────────────
+   A spoken walkthrough for a grown-up who reads little English or little Spanish. Every sentence is also a button,
+   so the guide is usable with the sound off. Tokens only: Harbor, brass edge, paper. */
+.fam-guide {
+  margin: var(--s-6) 0 var(--s-5);
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  box-shadow: inset 4px 0 0 var(--brand-brass, var(--brand));
+}
+.fam-guide h2 {
+  margin: var(--s-1) 0 var(--s-2);
+  font-family: var(--font-display-atlas, var(--font));
+  font-size: clamp(1.3rem, 2.4vw, 1.65rem);
+  line-height: 1.2;
+  color: var(--harbor-800);
+}
+.fam-guide-lead {
+  margin: 0 0 var(--s-3);
+  max-width: 52ch;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.fam-guide-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 var(--s-3);
+}
+.fam-guide-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background var(--dur-2, 0.2s) var(--ease-out, ease);
+}
+.fam-guide-dot[data-now] {
+  background: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+.fam-guide-dot[data-done] {
+  background: var(--harbor-800);
+}
+.fam-guide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-3);
+}
+.fam-guide-controls .btn {
+  min-height: 2.75rem;
+}
+.fam-guide-controls .btn[aria-pressed="true"] {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fam-guide-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-inline-start: auto;
+}
+.fam-guide-count {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.fam-guide-now {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: var(--s-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.fam-guide-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--harbor-800);
+  color: var(--on-dark, #fff);
+  font-weight: 800;
+}
+.fam-guide-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.35rem;
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.fam-guide-line .fam-guide-sentence {
+  display: inline;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.1rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.fam-guide-line .fam-guide-sentence:hover {
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+}
+.fam-guide-line .fam-guide-sentence:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fam-guide-words {
+  margin: var(--s-4) 0 var(--s-2);
+}
+.fam-guide-words > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  padding-block: var(--s-2);
+  font-weight: 700;
+  color: var(--harbor-800);
+  cursor: pointer;
+}
+.fam-guide-words > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.fam-guide-list {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.fam-guide-list li {
+  padding: var(--s-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.fam-guide-list li[data-active] {
+  border-color: var(--brand);
+  box-shadow: inset 4px 0 0 var(--brand);
+}
+.fam-guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.fam-guide-go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  color: var(--harbor-800);
+  font-weight: 700;
+  text-decoration: none;
+}
+.fam-guide-go:hover {
+  text-decoration: underline;
+}
+.fam-guide-go:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fam-guide-chip {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--paper-deep, var(--surface-2));
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.fam-guide-jump {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: underline;
+}
+.fam-guide-list p {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.fam-guide-list p[lang="es"] {
+  font-style: italic;
+}
+.fam-guide .fine {
+  margin: var(--s-2) 0 0;
+}
+
+/* ── Take it home: the tonight kit (src/family/kit.js) ─────────────────────── */
+.fam-kit-preview {
+  margin: var(--s-3) 0;
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.fam-kit-q {
+  margin: 0 0 var(--s-1);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--harbor-800);
+}
+.fam-kit-q-es {
+  margin: 0 0 var(--s-2);
+  font-style: italic;
+  color: var(--ink-2);
+}
+.fam-kit-audio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+}
+.fam-kit-audio .btn {
+  min-height: 2.75rem;
+}
+.fam-kit-lead {
+  margin: var(--s-3) 0 var(--s-2);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.fam-kit-words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.fam-kit-words li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-inline-end: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.fam-kit-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fam-kit-word:hover {
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+}
+.fam-kit-word:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fam-kit-words .bi-es {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  font-style: italic;
+}
+.fam-kit-activity {
+  margin: var(--s-3) 0 0;
+  color: var(--ink);
+}
+.fam-kit-activity [lang="es"] {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+/* The printed page: one Letter sheet, both languages, tick boxes, link back. */
+.family-night-kit {
+  color: #1f2a33;
+  font-size: 11.5pt;
+  line-height: 1.45;
+}
+.family-night-kit h1 {
+  margin: 0 0 4pt;
+  font-size: 20pt;
+  line-height: 1.15;
+}
+.family-night-kit .family-kit-meta {
+  margin: 0 0 10pt;
+  font-size: 10pt;
+  color: #43525f;
+}
+.family-night-kit ol.family-kit-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9pt;
+}
+.family-night-kit .family-kit-steps h2 {
+  display: flex;
+  gap: 6pt;
+  align-items: baseline;
+  margin: 0 0 3pt;
+  font-size: 12pt;
+  border-bottom: 1pt solid #cfd8de;
+  padding-bottom: 2pt;
+}
+.family-night-kit .family-kit-steps h2 span[aria-hidden="true"] {
+  display: inline-grid;
+  place-items: center;
+  width: 15pt;
+  height: 15pt;
+  border-radius: 50%;
+  background: #17324d;
+  color: #fff;
+  font-size: 9pt;
+}
+.family-night-kit p {
+  margin: 0 0 3pt;
+}
+.family-night-kit p[lang="es"] {
+  font-style: italic;
+}
+.family-night-kit .family-kit-start {
+  font-size: 10pt;
+}
+.family-night-kit .family-kit-words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2pt 12pt;
+}
+.family-night-kit .family-kit-words li span[lang="es"] {
+  font-style: italic;
+}
+.family-night-kit .family-kit-note {
+  margin: 10pt 0 2pt;
+  padding: 6pt 8pt;
+  border-left: 3pt solid #f2c15b;
+  background: #f7f4ec;
+  font-weight: 700;
+}
+.family-night-kit .family-kit-note span {
+  display: block;
+  font-weight: 400;
+  font-style: italic;
+}
+.family-night-kit .family-kit-url {
+  margin: 0;
+  font-size: 9.5pt;
+  word-break: break-word;
+}
+
+@media (max-width: 30rem) {
+  .fam-guide {
+    padding: var(--s-4);
+  }
+  .fam-guide-steps {
+    margin-inline-start: 0;
+  }
+  .fam-guide-now {
+    padding: var(--s-3);
+  }
+  .fam-guide-line {
+    font-size: 1.05rem;
+  }
+}
+
+/* Small screens and large text: the guide and the kit wrap instead of pushing the page sideways. 320px at 140% text
+   is the tightest case the family e2e checks. */
+.fam-guide,
+.fam-kit {
+  min-width: 0;
+}
+.fam-guide .btn,
+.fam-kit .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+  line-height: 1.25;
+}
+.fam-guide-lead,
+.fam-guide-line,
+.fam-guide-list p,
+.fam-kit-q,
+.fam-kit-q-es {
+  overflow-wrap: break-word;
+}
+.fam-guide-controls,
+.fam-guide-row,
+.fam-kit-audio {
+  min-width: 0;
+}
+.fam-guide-count {
+  white-space: normal;
+}
+@media (forced-colors: active) {
+  .fam-guide,
+  .fam-kit-preview,
+  .fam-guide-now {
+    border: 1px solid CanvasText;
+  }
+  .fam-guide-dot[data-now] {
+    border: 2px solid Highlight;
+  }
+}
+
+/* A phone at 140% text is the tightest case: word chips stack and long Spanish words wrap instead of widening the
+   page. The scene stage is capped so the drawing can never push the page sideways either. */
+.fam-kit-words {
+  max-width: 100%;
+}
+.fam-kit-words li {
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.fam-kit-words .bi-es {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fam-kit-word {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.fam-moment-stage,
+.fam-moment-stage svg,
+.fam-moment-stage img,
+.fam-moment-card {
+  max-width: 100%;
+}
+.fam-moment-stage svg,
+.fam-moment-stage img {
+  height: auto;
+}
+@media (max-width: 30rem) {
+  .fam-kit-words {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .fam-kit-words li {
+    width: 100%;
+  }
+}
+
+/* Narrow screens: the word is the pill, the Spanish gloss sits beside it, and neither draws a second border. */
+@media (max-width: 30rem) {
+  .fam-kit-words li {
+    border: 0;
+    background: none;
+    border-radius: 0;
+    padding-inline-end: 0;
+    gap: 0.5rem;
+  }
+  .fam-kit-words .fam-kit-word {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 999px;
+    min-height: 2.75rem;
+  }
+}

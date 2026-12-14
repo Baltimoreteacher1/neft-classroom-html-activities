@@ -59,6 +59,33 @@ short code are unchanged and still import. Restore keeps every activity already 
 missing ones. Starting a new learner (`/family/save`) requires a backup first (copy, download, or a checked
 confirmation), clears progress, and keeps language, text size and playback rate.
 
+## Audio guide and the tonight kit
+
+Two additions on the family home, both for access rather than novelty.
+
+**Audio guide** (`src/family/audio-guide.js`, `fam-guide` in `family.css`). Five spoken steps in English and Spanish,
+about two minutes, for a caregiver who reads little of either written language. `GUIDE` is the one source of the
+five steps; each `anchor` is the id of a real section on the page (`famMoments`, `famTonightTitle`, `famKitTitle`,
+`famChooseTitle`, `famMoreTitle`), so "Go there" moves to the section itself. Play reads all five steps; each
+sentence is also its own button (tap it to hear just that sentence); prev/next steps between them; dots show the
+step in play and the steps already heard. Every word is on screen, so the guide works with no voice, no sound and
+no network, and the buttons stay in the tab order. It stores nothing.
+
+**Tonight kit** (`src/family/kit.js`). One printable page for the table: tonight's talk question with its Spanish,
+the sentence start, the five words, the activity title, a tick box per word, and the page link. It is built from the
+same `pickPlan` the page uses (`tonight.js` / `today.js`), so paper and screen never disagree. The card on the page
+shows the real content first: the question can be heard in either language, and each word is a button that says it
+aloud. "Copy the plan" gives plain text a family can send through the channel they already use. Printing is the
+offline path for a home with no internet; nothing is sent from the device.
+
+| Piece | Code | Test |
+| --- | --- | --- |
+| Five spoken steps, both languages, real anchors | `src/family/audio-guide.js` (`GUIDE`, `sentences`, `guideLines`) | `node --test tools/access-family-guide-kit.test.mjs` |
+| One-page kit, preview, copy | `src/family/kit.js` (`kitModelFrom`, `kitSheetHTML`, `kitPlainText`, `kitPreviewHTML`) | same file |
+
+Bilingual audio needs a Spanish voice on the device. Without one the page still shows every line, and the Spanish
+answer is marked `needs native review` like the rest of the family Spanish.
+
 ## Help My Child (Co-Pilot)
 
 `src/family/coach.js` is pure. For each activity it reads the real goal (`skill`), title, sentence frame,

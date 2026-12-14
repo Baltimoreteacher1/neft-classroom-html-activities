@@ -18,7 +18,14 @@ import {
   testingWindowPhase,
   todayISO,
 } from "../util.js";
+import {
+  audioGuideHTML,
+  mountAudioGuide,
+  onFamilyGuideClick,
+  unmountAudioGuide,
+} from "./audio-guide.js";
 import { weeklyChallenge } from "./engage.js";
+import { kitSectionHTML } from "./kit.js";
 import { challengeHTML } from "./progress.js";
 import { sessionMinutes, sessionOptions, playlistHref, typicalMinutes } from "./plan.js";
 import { getFamily } from "./state.js";
@@ -453,8 +460,10 @@ export async function render(ctx, I, extras = {}) {
         </div>
       </section>
 
+      ${audioGuideHTML(I)}
       ${extras.moments || extras.tonight || ""}
       ${extras.moments && extras.tonight ? extras.tonight : ""}
+      ${kitSectionHTML(I, extras.kit)}
       <section class="fam-section" aria-labelledby="famChooseTitle">
         <h2 id="famChooseTitle">${I.T("Choose what to do", "Elijan qué hacer")}</h2>
         <p class="fam-section-lede">
@@ -608,6 +617,7 @@ export async function render(ctx, I, extras = {}) {
 }
 
 export function onClick(e, ctx) {
+  if (onFamilyGuideClick(e, ctx)) return true;
   const S = (en, es) =>
     ctx.prefs.lang === "es" ? es : ctx.prefs.lang === "bi" ? `${en} / ${es}` : en;
   if (e.target.closest("[data-family-quest], [data-independent-quest]")) {
@@ -680,6 +690,7 @@ export function onChange(e, ctx) {
 let hubLuma = null;
 export function mount(root, ctx) {
   wireFolds();
+  mountAudioGuide(root, ctx);
   const reminder = getEngagement(ctx.prefs).reminder;
   if (reminder.enabled && "Notification" in window && Notification.permission === "granted")
     scheduleReminder(ctx);
@@ -705,6 +716,7 @@ export function mount(root, ctx) {
 }
 
 export function unmount() {
+  unmountAudioGuide();
   import("./moments.js").then(({ unmountMoments }) => unmountMoments()).catch(() => {});
   hubLuma?.destroy();
   hubLuma = null;

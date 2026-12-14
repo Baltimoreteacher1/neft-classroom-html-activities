@@ -245,7 +245,7 @@ export default {
   ["src/writing-support/support-data.js?v=4bf821",2903,"4bf821624652108beaa6eb7de5d48c88"],
   ["src/writing-support/text-marks.js?v=fa6724",2445,"fa67248de0feb77e6e3ee9020ac35462"],
   ["src/writing-support/word-art.js?v=7920b5",2756,"7920b5037acfe79e2925164336cc2555"],
-  ["family.css",79314,"05acaad7deb424d51bf88ee8ab583bb0"],
+  ["family.css",89802,"a56f10d3f0937abb20f9cb8cd569e7e4"],
   ["offline.css",1276,"6638bb42f9d1a5f0c4da4bb469ca8c21"],
   ["speak-stage.css",2955,"4f123bf0cfab439b225858ba5f93644d"],
   ["student-chrome.css",18369,"898d3efc5a6fd599c3bb06aab554a37a"],
