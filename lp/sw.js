@@ -2,7 +2,7 @@
 // Service-Worker-Allowed: /), but it only ever answers front-layer URLs; every other request (the Practice Lab, the
 // Teacher Hub, /api/...) goes to the network untouched because this worker does not call respondWith for it.
 // Pages: network first, cached copy when offline. Assets and fonts: cached copy first, refreshed in the background.
-const CACHE = "lp-front-v32";
+const CACHE = "lp-front-v33";
 const FRONT = /^\/(?:$|practice\/|tools\/|content\/|access-guide\/|about\/|search\/|styleguide\/|family\/postcard\/)/;
 const ASSET = /^\/(?:lp\/assets\/|shared\/qr\/qr-code\.mjs$|assets\/fonts\/|assets\/rive\/rive-stage\.js$|access-practice-lab\/pictures\/atlas\/)/;
 const CATALOG = "/lp/assets/teachback/catalog.json";
@@ -42,6 +42,14 @@ const PRECACHE = [
   "/lp/assets/wordlab.css",
   "/lp/assets/pathfinder.js",
   "/lp/assets/language-lens.js",
+  // Language Worlds: the Idea Architect panel and its blueprint work offline; the 3D view needs three.js, which is
+  // fetched (and HTTP-cached) only when a world opens.
+  "/lp/assets/worlds/architect.js",
+  "/lp/assets/worlds/architect-model.js",
+  "/lp/assets/worlds/architect-text.js",
+  "/lp/assets/worlds/architect-3d.js",
+  "/lp/assets/worlds/stage3d.js",
+  "/lp/assets/worlds/worlds.css",
   "/lp/assets/search-core.js",
   "/lp/assets/palette.js",
   "/lp/assets/class-profile.js",

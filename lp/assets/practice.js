@@ -534,6 +534,7 @@ function init() {
   }
 
   /* ---------- listening: the Listening Stage (listen-stage.js) ---------- */
+  let room = null; // the Listening Room (worlds/room.js), once it loads
   const stage =
     kind === "listening"
       ? mountStage(app, data, {
@@ -545,9 +546,24 @@ function init() {
           onStop: () => {
             coach.setTalking(false);
             coach.setMood("ready");
+            room?.stop();
           },
+          onLine: (i) => room?.line(i),
         })
       : null;
+  // Listening Room: who is talking, as a small 3D room and as a list of the lines heard from each person.
+  const castList = stage && $(".listen-stage .cast", app);
+  if (castList)
+    import("./worlds/room.js")
+      .then((m) => {
+        room = m.mountRoom(castList, data, {
+          setting: $(".listen-stage > .muted", app)?.textContent || "",
+          title: $(".listen-stage h2", app)?.textContent || "",
+          play: (idx) => stage.playLines(idx),
+          lang: () => (uiLang() === "es" ? "es" : "en"),
+        });
+      })
+      .catch(() => {});
   // Read a question aloud. Listening sets use the stage voice (same speed as the recording); reading sets use the
   // device voice, so a new reader can hear the question and every choice before choosing.
   app.addEventListener("click", (e) => {
@@ -844,6 +860,18 @@ ${words ? `<div><h3>${escapeHtml(lt("word"))}</h3><ul class="lens-words">${words
   });
   document.addEventListener("lp:lang", draw);
   draw();
+  // Idea Architect (worlds/architect.js): the same draft as a structure the student can see, turn and tour. Loaded
+  // only here, once the lens is on the page; practice works the same if it cannot load.
+  import("./worlds/architect.js")
+    .then((m) =>
+      m.mountArchitect(box, area, {
+        klu: info.klu,
+        glossary: info.words?.length ? info.words : [],
+        lang: () => (uiLang() === "es" ? "es" : "en"),
+        speak: (t) => speech.speak(t, { lang: "en-US" }),
+      }),
+    )
+    .catch(() => {});
   return box;
 }
 

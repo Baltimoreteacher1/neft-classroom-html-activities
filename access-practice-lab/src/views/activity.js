@@ -1634,12 +1634,40 @@ export function onKey(e) {
   }
 }
 
+// Idea Architect (/lp/assets/worlds, shared with the Language Page practice sets): the draft as a structure the
+// student can see, turn and tour, a bridge for Argue, gears for Explain, a tower for Inform, a trail for Narrate.
+// Optional and on-device; the activity works the same without it. The path is a variable on purpose: offline packs
+// leave this enhancement out (tools/lib/offline-pack-graph.mjs follows literal imports only).
+const ARCHITECT = "/lp/assets/worlds/architect.js";
+let architect = null;
+function mountIdeaArchitect(root, ctx) {
+  architect?.dispose();
+  architect = null;
+  const a = cur.activity;
+  const area = root.querySelector("textarea[data-note]");
+  if (!area || cur.domain !== "Writing" || a?.type !== "constructed") return;
+  const I = i18nFor(ctx);
+  const owner = cur;
+  import(ARCHITECT)
+    .then((m) => {
+      if (!area.isConnected || cur !== owner || cur.activity !== a) return;
+      architect = m.mountArchitect(area.closest("label") || area, area, {
+        klu: keyUseOf(a),
+        glossary: wordBank(a).map((w) => String(w).split("/")[0].trim()),
+        lang: () => (I.spanish ? "es" : "en"),
+        speak: (t) => speak(t, { lang: "en-US" }),
+      });
+    })
+    .catch(() => {});
+}
+
 export function mount(root, ctx) {
   mountListenPad(root);
   if (earlyActive) return early.mount(root, ctx, i18nFor(ctx), cur);
   const owner = cur;
   applyMarks(root);
   mountSpeakStage(root);
+  mountIdeaArchitect(root, ctx);
   for (const details of root.querySelectorAll(".helpers, .strategy, .ladder, .transcript, .writing-starters")) {
     details.addEventListener("toggle", () => {
       if (!details.isConnected || cur !== owner) return;
@@ -1651,6 +1679,8 @@ export function mount(root, ctx) {
 }
 
 export function unmount() {
+  architect?.dispose();
+  architect = null;
   closeGloss({ restoreFocus: false });
   endSignal();
   early.unmount();

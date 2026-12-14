@@ -54,23 +54,26 @@ const JOINERS = [
   "who",
 ];
 
-const norm = (s) =>
+// Exported for the Idea Architect (worlds/architect-model.js), which reads drafts sentence by sentence with the same
+// rules, so its 3D build and this lens never disagree about what a draft contains.
+export const norm = (s) =>
   ` ${String(s)
     .toLowerCase()
     .replace(/[^a-z0-9'áéíóúñü ]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()} `;
-const has = (hay, phrase) => hay.includes(` ${phrase} `);
+export const has = (hay, phrase) => hay.includes(` ${phrase} `);
 
-/** The writing cut into sentences: text ending in . ! ? (or the end), trimmed, non-empty. */
+/** The writing cut into sentences: text ending in . ! ? (or the end), trimmed, non-empty. A point between digits is a
+ *  decimal, not an ending, so "$1.50 each" stays one sentence. */
 export function sentencesIn(text = "") {
-  return (String(text).match(/[^.!?]+[.!?]*/g) || [])
+  return (String(text).match(/(?:\d\.\d|[^.!?])+[.!?]*/g) || [])
     .map((s) => s.trim())
     .filter((s) => /[a-z]/i.test(s));
 }
 
 /** Plain stem matching, so "arrived" counts for "arrive" and "maps" for "map". */
-function usesTerm(hay, term) {
+export function usesTerm(hay, term) {
   const t = norm(term).trim();
   if (!t) return false;
   if (has(hay, t)) return true;

@@ -204,7 +204,7 @@ export default {
   ["src/ui/character-state.js?v=3a131d",8875,"3a131db200753efa1d5eb9391e032410"],
   ["src/ui/support-fade.js?v=1e46c1",2767,"1e46c11271cac793dd5b9510cf8b90bf"],
   ["src/util.js?v=04077a",11365,"04077a0019392518f7dc74c2ac85e3c3"],
-  ["src/views/activity.js?v=b97b08",90537,"b97b08faebcf8918f2375ea60d60415a"],
+  ["src/views/activity.js?v=4330b6",91850,"4330b62ae97e322adc6ebef58e2dfdb7"],
   ["src/views/es-preview.js?v=2e64ab",1973,"2e64ab191d4d82ee6cef7b99466c16ee"],
   ["src/views/interactive-sheet.js?v=d613e7",23595,"d613e75a2b47e063fb636faf7f50ddbb"],
   ["src/views/key-warmup.js?v=1020b4",1618,"1020b41d1d9752e5afcb44b535c7a1df"],

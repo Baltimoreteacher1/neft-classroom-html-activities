@@ -1,0 +1,347 @@
+/* Language Worlds: the 3D panels on practice sets (Idea Architect, Listening Room, Map Walk). Palette only (navy,
+   teal, off-white, amber; coral for one accent), themed through the front layer's tokens so the access themes and
+   dark mode recolor everything but the 3D picture itself, which sits on its own light sky. */
+
+.lw-arch,
+.lw-room {
+  margin-top: var(--s2, 16px);
+  border: 1px solid var(--line, #e2dccd);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--surface, #ffffff) 0%, var(--surface-2, #fbfaf6) 100%);
+  padding: clamp(14px, 2.4vw, 22px);
+  color: var(--text, #24323f);
+}
+/* .btn sets display, which would beat the hidden attribute: keep hidden things hidden inside the worlds. */
+.lw-arch [hidden],
+.lw-room [hidden] {
+  display: none !important;
+}
+/* The panel's own buttons, so it looks the same on Language Page sets and inside the Practice Lab. */
+.lw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 2px solid #c9c1ad;
+  background: var(--surface, #ffffff);
+  color: var(--text, #24323f);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lw-btn:hover {
+  border-color: #17324d;
+}
+.lw-btn--primary {
+  background: #17324d;
+  border-color: #17324d;
+  color: #ffffff;
+}
+.lw-btn--primary:hover {
+  background: #24496c;
+  border-color: #24496c;
+}
+.lw-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #0b6e6a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lw-btn:focus-visible {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: 2px;
+}
+.lw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.lw-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #fdf3dc;
+  color: #17324d;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lw-head {
+  margin-bottom: 12px;
+}
+.lw-eyebrow {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: var(--fs-sm, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--teal-ink, #0b6e6a);
+  text-transform: uppercase;
+}
+.lw-title {
+  margin: 4px 0 6px;
+  font-size: clamp(1.15rem, 2.3vw, 1.45rem);
+  line-height: 1.25;
+}
+.lw-lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted, #4b5a68);
+}
+
+.lw-viewport {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 240px;
+  max-height: min(540px, 72vh);
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line, #e2dccd);
+  background:
+    radial-gradient(
+      120% 80% at 50% 0%,
+      #ffffff 0%,
+      rgb(212 239 236 / 0.9) 55%,
+      rgb(247 244 236) 100%
+    ),
+    #f7f4ec;
+}
+.lw-stage {
+  position: absolute;
+  inset: 0;
+}
+.lw-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.lw-canvas:active {
+  cursor: grabbing;
+}
+.lw-canvas:focus-visible {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: -3px;
+}
+.lw-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+}
+.lw-poster[hidden] {
+  display: none;
+}
+.lw-poster-art {
+  width: min(62%, 320px);
+  height: auto;
+}
+.lw-note {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--fs-sm, 0.95rem);
+  color: #24323f;
+}
+.p-navy {
+  fill: #17324d;
+}
+.p-teal {
+  fill: #1fa6a2;
+}
+.p-teal-deep {
+  fill: #0b6e6a;
+}
+.p-teal-light {
+  fill: #8fd4cf;
+}
+.p-amber {
+  fill: #f2c15b;
+}
+.p-amber-deep {
+  fill: #b8862f;
+}
+.p-stone {
+  fill: #c9c1ad;
+}
+.p-paper {
+  fill: #ffffff;
+  stroke: #c9c1ad;
+}
+.p-coral {
+  fill: #f2765a;
+}
+.p-line {
+  fill: none;
+  stroke: #c9c1ad;
+  stroke-width: 4;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.lw-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.lw-controls[hidden],
+.lw-tour[hidden] {
+  display: none;
+}
+.lw-keys {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: var(--fs-sm, 0.95rem);
+  color: var(--muted, #4b5a68);
+}
+.lw-tour {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--amber-tint, #fdf3dc);
+  border: 1px solid var(--line, #e2dccd);
+}
+.lw-tourline {
+  margin: 0 0 8px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.lw-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--fs-sm, 0.95rem);
+}
+.lw-read input {
+  width: 20px;
+  height: 20px;
+}
+
+.lw-bp {
+  margin-top: 14px;
+}
+.lw-bp-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.lw-blueprint {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.lw-part {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  line-height: 1.45;
+}
+.lw-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 0.3em;
+  border-radius: 4px;
+  background: var(--teal, #1fa6a2);
+}
+.lw-part.is-open .lw-dot {
+  background: var(--amber, #f2c15b);
+}
+.lw-part.is-ghost {
+  color: var(--muted, #4b5a68);
+}
+.lw-part.is-ghost .lw-dot {
+  background: transparent;
+  border: 2px dashed var(--teal-ink, #0b6e6a);
+}
+.lw-part.is-current {
+  background: var(--amber-tint, #fdf3dc);
+  border-color: var(--amber, #f2c15b);
+}
+.lw-since {
+  margin: 8px 0 0;
+  min-height: 1.4em;
+  font-weight: 600;
+  color: var(--teal-ink, #0b6e6a);
+}
+.lw-tour-text {
+  margin-top: 10px;
+}
+.lw-arch.has-3d .lw-tour-text {
+  display: none;
+}
+
+/* Listening Room: who is talking, and the lines heard from each person. */
+.lw-viewport--room {
+  aspect-ratio: 16 / 10;
+}
+.lw-now {
+  margin: 10px 0 0;
+  min-height: 1.5em;
+  font-weight: 700;
+  color: var(--teal-ink, #0b6e6a);
+}
+.lw-cast {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.lw-cast-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.lw-cast-row.is-talking {
+  background: var(--amber-tint, #fdf3dc);
+  border-color: var(--amber, #f2c15b);
+}
+.lw-heard {
+  font-size: var(--fs-sm, 0.95rem);
+  color: var(--muted, #4b5a68);
+}
+.lw-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .lw-viewport {
+    aspect-ratio: 4 / 3.4;
+  }
+}
+@media print {
+  .lw-arch,
+  .lw-room {
+    display: none;
+  }
+}

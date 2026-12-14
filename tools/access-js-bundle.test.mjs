@@ -208,8 +208,9 @@ test("a computed import() path is a build error, and a template import expands t
   );
   assert.match(out, /"\.\/specs\/[\w.-]+\.js": \(\) => import\("\.\/specs\//);
   assert.ok(
-    // studio video, vendor loader, and the home flow charts' versioned /lp/assets/pathfinder.js (2026-12-06)
-    Object.keys(RUNTIME_URL_IMPORTS).length === 3,
+    // studio video, vendor loader, the home flow charts' versioned /lp/assets/pathfinder.js (2026-12-06),
+    // and the activity view's Idea Architect at /lp/assets/worlds/architect.js (2026-12-14)
+    Object.keys(RUNTIME_URL_IMPORTS).length === 4,
     "runtime-URL imports are an explicit allowlist",
   );
 });

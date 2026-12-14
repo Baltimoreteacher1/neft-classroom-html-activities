@@ -23,6 +23,8 @@ export const RUNTIME_URL_IMPORTS = {
   "src/platform/vendor-loader.js": "entry.modulePath from OSS_VENDOR_REGISTRY (/assets/vendor/...)",
   "src/views/home-pathfinder.js":
     "/lp/assets/pathfinder.js?v=<hash from /lp/assets/pathfinder-data.json>",
+  "src/views/activity.js":
+    'const ARCHITECT = "/lp/assets/worlds/architect.js" (the Idea Architect, kept a variable so offline packs leave it out)',
 };
 
 /** Walk an ESTree without descending into `parent` links. */
