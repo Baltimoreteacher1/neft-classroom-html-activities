@@ -40,7 +40,6 @@ import {
   gapReportHTML,
   methodologyHTML,
   OFFICIAL_NOTE,
-  planHTML,
   planJSON,
   toCSV,
 } from "./exports.js";
@@ -50,9 +49,16 @@ import { ACCEPTANCE, activationGate, forecastAvailability, LADDER, MODEL_REGISTR
 import { buildClassPlan, buildGroupPlan, buildPlan, crossContentBrief, CYCLE_WEEKS, standardsFor } from "./plan.js";
 import { addObservation, fadeAdvice, OBSERVATION_KINDS, progressSummary, SCORES, validateObservation } from "./progress.js";
 import { applicableAssessments, HS_COURSE_OPTIONS, isHighSchool, scoringGaps, SUBJECTS, transitionNote } from "./registry.js";
+import { contextBar, contextChip } from "./context-bar.js";
+import { emptyStart, startHere } from "./guide.js";
+import { csvFileInput } from "./csv-file.js";
+import { loadPrefs, savePrefs } from "./prefs.js";
 import { resourcesFor } from "./resources.js";
 import { attemptSummary, DISCLAIMER, runScenario, scenarioLeverage, trajectory } from "./scenario.js";
+import { installShortcuts } from "./shortcuts.js";
 import { registryProblems, SOURCE_REGISTRY } from "./sources.js";
+import { addToc } from "./toc.js";
+import { planActions, planToolbar, showUndo, slug } from "./toolbar.js";
 import {
   button,
   card,
@@ -115,13 +121,15 @@ const params = new URLSearchParams(location.search);
 const root = document.getElementById("msxApp");
 const live = document.getElementById("msxLive");
 
+const prefs = loadPrefs();
 const ws = {
   mode: params.get("demo") === "1" || read(MODE_KEY, "real") === "demo" ? "demo" : "real",
-  tab: TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : "workspace",
-  studentId: params.get("student") || null,
-  subject: SUBJECT_IDS.includes(params.get("subject")) ? params.get("subject") : "math",
-  year: YEARS.includes(params.get("year")) ? params.get("year") : "2026-27",
-  weeks: 6,
+  autoDemo: false, // true when an empty roster opened the demonstration class for the teacher
+  tab: TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : prefs.tab || "workspace",
+  studentId: params.get("student") || prefs.studentId || null,
+  subject: SUBJECT_IDS.includes(params.get("subject")) ? params.get("subject") : prefs.subject || "math",
+  year: YEARS.includes(params.get("year")) ? params.get("year") : prefs.year || "2026-27",
+  weeks: prefs.weeks || 6,
   inspectSpec: null, // optional blueprint override { grade, course } when comparing other grades
   activePlanKey: null, // allows viewing group or class plans cleanly in Plan tab
   students: [],
@@ -178,8 +186,10 @@ const setPlan = (plan, customKey = null) => {
 const observationsFor = (studentId) => Object.values(ws.observations).flat().filter((o) => o.studentId === studentId);
 
 function setMode(mode) {
-  if (ws.mode === mode) return;
+  if (ws.mode === mode && !ws.autoDemo) return;
   ws.mode = mode;
+  ws.autoDemo = false;
+  ws.autoDemoDeclined = true;
   write(MODE_KEY, mode);
   ws.bundles.clear();
   ws.groupDraft = null;
@@ -197,6 +207,12 @@ function load() {
   } else {
     ws.students = loadRealStudents();
     ws.academic = loadAcademic("real");
+    if (!ws.students.length && !ws.autoDemoDeclined) {
+      ws.mode = "demo";
+      ws.autoDemo = true;
+      ws.students = demoStudents();
+      ws.academic = demoAcademic();
+    }
   }
   ws.observations = ws.mode === "demo" ? {} : loadObservations("real");
   ws.plans = loadPlans(ws.mode);
@@ -209,76 +225,13 @@ function load() {
 
 function render() {
   const panel = renderPanel();
-  clear(root).append(topbar(), yearbar(), tabnav(), h("div", { id: "msxMain" }, panel));
+  clear(root).append(contextBar(ctl), tabnav(), h("div", { id: "msxMain" }, panel));
+  document.body.classList.toggle("msx-compact", ws.students.length > 0);
+  addToc(panel);
+  measureChrome();
+  savePrefs(ws);
   const focus = document.querySelector(`#msxTab-${ws.tab}`);
   if (focus && document.activeElement?.dataset?.msxTab === "1") focus.focus();
-}
-
-function topbar() {
-  const modeBtn = (mode, label) =>
-    button(label, () => setMode(mode), {
-      kind: `msx-mode${ws.mode === mode ? " is-on" : ""}`,
-    });
-  return h(
-    "div",
-    { class: "msx-topbar no-print" },
-    h("div", { class: "msx-modes", role: "group", "aria-label": "Which class" }, modeBtn("real", "My class"), modeBtn("demo", "Demonstration class")),
-    h(
-      "div",
-      { class: "msx-subject-pills", role: "group", "aria-label": "Active subject" },
-      SUBJECT_IDS.map((id) =>
-        h(
-          "button",
-          {
-            type: "button",
-            class: `msx-subject-pill${ws.subject === id ? " is-on" : ""}`,
-            "aria-pressed": String(ws.subject === id),
-            on: {
-              click: () => {
-                ws.subject = id;
-                ws.inspectSpec = null;
-                ws.activePlanKey = null;
-                ws.scenario = null;
-                render();
-              },
-            },
-          },
-          SUBJECTS[id].short,
-        ),
-      ),
-    ),
-    h("p", { class: "msx-privacy" }, "Browser-local · Nothing uploaded"),
-  );
-}
-
-function yearbar() {
-  return h(
-    "div",
-    { class: "msx-yearbar no-print" },
-    h(
-      "div",
-      { class: "msx-yearbar-controls" },
-      select(
-        YEARS.map((y) => ({ value: y, label: y })),
-        {
-          id: "msxYear",
-          value: ws.year,
-          label: "School year",
-          onChange: (v) => {
-            ws.year = v;
-            ws.bundles.clear();
-            ws.groupDraft = null;
-            render();
-          },
-        },
-      ),
-    ),
-    h(
-      "p",
-      { class: "msx-hint" },
-      "Phase 1 (2026-27, spring 2027): Grades 3-8 Math & ELA/L move to MSTAR. Phase 2 (2027-28): Grade 10 ELA/L, Science 5 & 8, Social Studies 8, Life Science & American Government.",
-    ),
-  );
 }
 
 function tabnav() {
@@ -319,6 +272,7 @@ function tabnav() {
         ),
       ),
     ),
+    contextChip(ctl),
   );
 }
 
@@ -326,12 +280,24 @@ function go(tab, focus = false) {
   ws.tab = tab;
   render();
   if (focus) document.getElementById(`msxTab-${tab}`)?.focus();
-  document.getElementById("msxPanel")?.focus?.();
+  const panel = document.getElementById("msxPanel");
+  panel?.focus?.({ preventScroll: true });
+  panel?.scrollIntoView?.({ block: "start" });
+}
+
+/** The site header is sticky on wide screens; keep the tab row below it, and tell the CSS how much room is taken. */
+function measureChrome() {
+  const header = document.querySelector(".lab-top");
+  const top = header && getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0;
+  const tabs = document.querySelector(".msx-tabs");
+  const style = document.documentElement.style;
+  style.setProperty("--msx-top", `${top}px`);
+  style.setProperty("--msx-stick", `${top + (tabs ? tabs.offsetHeight : 0) + 8}px`);
 }
 
 function renderPanel() {
   const inner = (() => {
-    if (!ws.students.length) return emptyClass();
+    if (!ws.students.length) return emptyStart(ctl);
     switch (ws.tab) {
       case "subject":
         return subjectView();
@@ -365,26 +331,19 @@ function renderPanel() {
 
 function banner() {
   if (ws.mode === "demo")
-    return h("div", { class: "msx-banner is-demo", role: "note" }, h("strong", {}, "Fictional demonstration. "), DEMO_BANNER);
+    return h(
+      "div",
+      { class: "msx-banner is-demo", role: "note" },
+      h("strong", {}, ws.autoDemo ? "Your roster is empty, so this is the fictional demonstration class. " : "Fictional demonstration. "),
+      DEMO_BANNER,
+      " ",
+      button("Switch to my class", () => setMode("real"), { kind: "btn-secondary" }),
+    );
   return h(
     "div",
     { class: "msx-banner", role: "note" },
     h("strong", {}, `${ws.students.length} student${ws.students.length === 1 ? "" : "s"} from your Teacher Hub roster. `),
     "WIDA results are read directly from the Data Studio store. Academic evidence and plans you create here stay on this device.",
-  );
-}
-
-function emptyClass() {
-  return section(
-    "msx-empty",
-    "Bring your class in first",
-    "This lab reads the roster and WIDA results that the Teacher Hub already holds. Nothing is typed or uploaded twice.",
-    h(
-      "div",
-      { class: "msx-actions" },
-      h("a", { class: "btn msx-btn btn-primary", href: "/access-teacher/predictive/" }, "Open the WIDA Data Studio"),
-      button("Explore the 12-student demonstration class", () => setMode("demo"), { kind: "btn-secondary" }),
-    ),
   );
 }
 
@@ -409,16 +368,77 @@ function studentSelect() {
     id: "msxStudent",
     value: ws.studentId === CLASS || ws.students.some((s) => s.id === ws.studentId) ? ws.studentId : ws.students[0]?.id,
     label: "Class or student",
-    onChange: (v) => {
-      ws.studentId = v === CLASS ? CLASS : v;
-      ws.activePlanKey = null;
-      ws.inspectSpec = null;
-      ws.scenario = null;
-      ws.editingPlan = null;
-      render();
-    },
+    onChange: selectStudent,
   });
 }
+
+function selectStudent(v) {
+  ws.studentId = v;
+  ws.activePlanKey = null;
+  ws.inspectSpec = null;
+  ws.scenario = null;
+  ws.editingPlan = null;
+  render();
+}
+
+function selectSubject(id) {
+  ws.subject = id;
+  ws.inspectSpec = null;
+  ws.activePlanKey = null;
+  ws.scenario = null;
+  render();
+}
+
+/** Previous or next student in roster order; the whole class sits after the last student. */
+function stepStudent(delta) {
+  const ids = [...ws.students.map((s) => s.id), CLASS];
+  const i = ids.indexOf(ws.studentId);
+  selectStudent(ids[(i + delta + ids.length) % ids.length]);
+  ws.announce(ws.studentId === CLASS ? "Whole class." : `${currentStudent()?.name}.`);
+}
+
+/** Builds the plan for the chosen student (or whole class) and subject, unless one exists, then opens the Plan tab. */
+function buildAndOpen() {
+  const isClass = ws.studentId === CLASS;
+  const r = currentReadiness();
+  const student = currentStudent();
+  if (!isClass && (!student || !r)) return;
+  ws.activePlanKey = planKey(ws.studentId, ws.subject);
+  if (!ws.plans[ws.activePlanKey]) {
+    const plan = isClass
+      ? buildClassPlan({ students: ws.students, bundles: Object.fromEntries(ws.students.map((st) => [st.id, bundleFor(st.id)])), weeks: ws.weeks, subject: ws.subject })
+      : buildPlan({ student, readiness: r, weeks: ws.weeks, subject: ws.subject, grade: r.grade, synthetic: ws.mode === "demo" });
+    setPlan(plan, ws.activePlanKey);
+    ws.announce("Plan created. Review and customize before printing.");
+  }
+  go("plan");
+}
+
+// What the context bar, guide and shortcuts need. Kept as one object so those modules never reach into app state directly.
+const ctl = {
+  ws,
+  CLASS,
+  tabs: TABS,
+  subjectIds: SUBJECT_IDS,
+  years: YEARS,
+  cycleWeeks: CYCLE_WEEKS,
+  go,
+  setMode,
+  studentSelect,
+  selectSubject,
+  currentStudent,
+  currentPlan,
+  currentReadiness,
+  bundleFor,
+  planActions: (plan) => planActions(plan, ws.announce),
+  step: stepStudent,
+  build: buildAndOpen,
+  setYear: (v) => ((ws.year = v), ws.bundles.clear(), (ws.groupDraft = null), render()),
+  setWeeks: (v) => ((ws.weeks = v), render()),
+  printPlan: () => ws.tab === "plan" && currentPlan() && planActions(currentPlan(), ws.announce).print(),
+};
+installShortcuts(ctl);
+window.addEventListener("resize", measureChrome);
 
 function workspaceView() {
   const isClass = ws.studentId === CLASS;
@@ -427,32 +447,9 @@ function workspaceView() {
   return section(
     "msx-workspace",
     isClass ? `Whole-class readiness — ${SUBJECTS[ws.subject].label}` : "Workspace",
-    "Choose a class or student, inspect the published MSTAR test anatomy and WIDA language priorities, then generate or update a cycle plan.",
-    h(
-      "div",
-      { class: "msx-selectors no-print" },
-      studentSelect(),
-      select(
-        SUBJECT_IDS.map((id) => ({ value: id, label: SUBJECTS[id].label })),
-        {
-          id: "msxSubject",
-          value: ws.subject,
-          label: "Subject",
-          onChange: (v) => {
-            ws.subject = v;
-            ws.inspectSpec = null;
-            ws.activePlanKey = null;
-            ws.scenario = null;
-            render();
-          },
-        },
-      ),
-      select(
-        CYCLE_WEEKS.map((w) => ({ value: w, label: `${w} weeks` })),
-        { id: "msxWeeks", value: ws.weeks, label: "Plan cycle", onChange: (v) => ((ws.weeks = Number(v)), render()) },
-      ),
-      courseSelect(r),
-    ),
+    "What this student needs, what the state test asks, and your plan.",
+    startHere(ctl),
+    courseSelect(r) ? h("div", { class: "msx-selectors no-print" }, courseSelect(r)) : null,
     glanceBand(r, isClass),
     isClass ? classWorkspace() : studentWorkspace(bundle, r),
   );
@@ -581,22 +578,7 @@ function studentWorkspace(bundle, r) {
     h(
       "div",
       { class: "msx-actions" },
-      button(ws.plans[planKey(ws.studentId, ws.subject)] ? "Review & edit instructional plan" : `Generate ${ws.weeks}-week MSTAR plan`, () => {
-        ws.activePlanKey = planKey(ws.studentId, ws.subject);
-        if (!ws.plans[ws.activePlanKey]) {
-          const plan = buildPlan({
-            student: currentStudent(),
-            readiness: r,
-            weeks: ws.weeks,
-            subject: ws.subject,
-            grade: r.grade,
-            synthetic: ws.mode === "demo",
-          });
-          setPlan(plan, ws.activePlanKey);
-          ws.announce("Plan created. Review and customize before printing.");
-        }
-        go("plan");
-      }, { kind: "btn-primary" }),
+      button(ws.plans[planKey(ws.studentId, ws.subject)] ? "Review & edit instructional plan" : `Generate ${ws.weeks}-week MSTAR plan`, buildAndOpen, { kind: "btn-primary" }),
       button("Inspect full MSTAR blueprint & diagnostics", () => go("subject"), { kind: "btn-secondary" }),
       button("Explore what-if scenario", () => go("progress"), { kind: "btn-secondary" }),
       observations.length ? note(`${observations.length} classroom observation${observations.length === 1 ? "" : "s"} recorded.`, "info") : null,
@@ -1223,26 +1205,7 @@ function planView() {
       "msx-plan-empty",
       "No instructional plan generated yet",
       isClass ? `Whole class · ${SUBJECTS[ws.subject].label}` : `${student.name} · ${SUBJECTS[ws.subject].label}`,
-      button(`Generate ${ws.weeks}-week plan`, () => {
-        if (isClass) {
-          const bundles = Object.fromEntries(ws.students.map((st) => [st.id, bundleFor(st.id)]));
-          const cp = buildClassPlan({ students: ws.students, bundles, weeks: ws.weeks, subject: ws.subject });
-          ws.activePlanKey = planKey(CLASS, ws.subject);
-          setPlan(cp, ws.activePlanKey);
-        } else {
-          const p = buildPlan({
-            student,
-            readiness: r,
-            weeks: ws.weeks,
-            subject: ws.subject,
-            grade: r.grade,
-            synthetic: ws.mode === "demo",
-          });
-          ws.activePlanKey = planKey(ws.studentId, ws.subject);
-          setPlan(p, ws.activePlanKey);
-        }
-        render();
-      }, { kind: "btn-primary" }),
+      button(`Generate ${ws.weeks}-week plan`, buildAndOpen, { kind: "btn-primary" }),
       h("p", { class: "msx-hint" }, "Built directly from the MSTAR blueprint standards, holistic rubric look-fors and WIDA demand thresholds. Every section is editable."),
     );
 
@@ -1302,6 +1265,7 @@ function planView() {
                 });
                 setPlan({ ...fresh, note: plan.note });
                 render();
+                showUndo(`Plan rebuilt for ${v} weeks. Your edits to the old plan were replaced.`, () => (setPlan(plan), render()));
               },
             },
           )
@@ -1318,11 +1282,19 @@ function planView() {
           on: { change: (e) => update({ startDate: e.target.value }) },
         }),
       ),
-      button("Print teacher packet", () => printHTML(planHTML(plan)), { kind: "btn-primary" }),
-      button("Export JSON", () => download(`mstar-plan-${slug(plan.studentName)}.json`, planJSON(plan), "application/json"), { kind: "btn-secondary" }),
-      button("Export CSV", () => download(`mstar-plan-${slug(plan.studentName)}.csv`, planCSV(plan), "text/csv"), { kind: "btn-secondary" }),
-      button("Print family summary (EN)", () => printHTML(familyHTML(familyEN)), { kind: "btn-secondary" }),
-      button("Imprimir resumen (ES)", () => printHTML(familyHTML(familyES)), { kind: "btn-secondary" }),
+      planToolbar(planActions(plan, ws.announce)),
+      h(
+        "details",
+        { class: "msx-more" },
+        h("summary", {}, "More downloads and family handouts"),
+        h(
+          "div",
+          { class: "msx-actions" },
+          button("Print family summary (EN)", () => printHTML(familyHTML(familyEN)), { kind: "btn-secondary" }),
+          button("Imprimir resumen (ES)", () => printHTML(familyHTML(familyES)), { kind: "btn-secondary" }),
+          button("Export JSON", () => download(`mstar-plan-${slug(plan.studentName)}.json`, planJSON(plan), "application/json"), { kind: "btn-secondary" }),
+        ),
+      ),
     ),
     card(
       "Cycle roadmap & review checkpoints",
@@ -1516,27 +1488,6 @@ function planView() {
     ),
     card("Limitations & teacher notes", editableBlock("Teacher note for this cycle", "msxPlanNote", plan.note || "", (v) => update({ note: v }), 3), h("ul", { class: "msx-tight" }, plan.limitations.map((l) => h("li", {}, l))), h("p", { class: "msx-hint" }, OFFICIAL_NOTE)),
   );
-}
-
-const slug = (sStr) =>
-  String(sStr || "student")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-function planCSV(plan) {
-  const rows = [
-    ["Plan", plan.studentName, plan.subjectLabel, `${plan.weeks} weeks from ${plan.startDate}`],
-    ["Evidence", plan.evidence.wida, plan.evidence.academic, plan.evidence.completeness],
-    ...plan.priorities.map((p) => ["Priority", p.label, p.className, p.why]),
-    ...plan.standards.map((sItem) => ["Standard", sItem.academic, sItem.wida, ""]),
-    ...plan.objectives.flatMap((o) => [["Objective", o.content, o.language, ""]]),
-    ...plan.successCriteria.map((c) => ["Success criterion", c, "", ""]),
-    ...plan.weeklyActions.map((a) => ["Weekly action", a, "", ""]),
-    ...plan.monitoring.measure.map((m) => ["Monitoring", m, "", ""]),
-    ["Limitation", OFFICIAL_NOTE, "", ""],
-  ];
-  return toCSV(["Section", "Text", "Text 2", "Text 3"], rows);
 }
 
 function familyHTML(summary) {
@@ -1926,6 +1877,7 @@ function evidenceView() {
         h(
           "div",
           { class: "msx-field-wrap" },
+          csvFileInput(ws.announce),
           h("label", { class: "msx-field", for: "msxCsv" }, h("span", { class: "msx-field-label" }, "CSV rows")),
           h("textarea", { id: "msxCsv", class: "msx-textarea", rows: 6, placeholder: TEMPLATE_HEADERS.join(",") }),
         ),
@@ -1953,11 +1905,17 @@ function evidenceView() {
           a.verified ? "Verified" : "Unverified",
           a.source === "import" ? "CSV import" : a.source === "demo" ? "Demonstration" : "Manual",
           button("Remove", () => {
+            const before = ws.academic;
             ws.academic = ws.academic.filter((x) => x.id !== a.id);
             saveAcademic(ws.mode, ws.academic);
             ws.bundles.clear();
             render();
-            ws.announce("Result removed.");
+            showUndo("Academic result removed.", () => {
+              ws.academic = before;
+              saveAcademic(ws.mode, ws.academic);
+              ws.bundles.clear();
+              render();
+            });
           }, { kind: "btn-quiet", ariaLabel: `Remove ${a.kind} ${a.year}` }),
         ]),
       ),

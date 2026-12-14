@@ -14,6 +14,7 @@ export const KEYS = Object.freeze({
   demo: "accessTeacher:v1:predictive:demo",
   classData: "accessTeacher:v1:predictive:classdata:real",
   classDataDemo: "accessTeacher:v1:predictive:classdata:demo",
+  sources: "accessTeacher:v1:predictive:sources", // the Data sources library: { real: [...], demo: [...] | null }
 });
 
 export const SESSION_ONLY_KEY = "accessTeacher:v1:predictive:sessiononly";
@@ -28,6 +29,7 @@ export const BACKUP_KEYS = Object.freeze([
   KEYS.demo,
   KEYS.classData,
   KEYS.classDataDemo,
+  KEYS.sources,
   // The MSTAR Predictions & Planning Lab keeps its academic evidence, plans and observations in the same
   // browser store, so the backup and the delete-everything control cover them too.
   "accessTeacher:v1:mstar:academic:real",

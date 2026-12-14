@@ -13,7 +13,6 @@ import { forecastFor, transitionsByKey, validateAll } from "./forecast.js";
 import { KEYS, loadRealStudents, loadState, read, saveState, write } from "./store.js";
 import { bindCommandShortcut, openCommandPalette } from "./command-palette.js";
 import { renderAsk } from "./view-ask.js";
-import { renderAnalysis } from "./view-analysis.js";
 import { renderClassroom } from "./view-classroom.js";
 import { renderGlance } from "./view-glance.js";
 import { renderLab } from "./view-lab.js";
@@ -31,6 +30,28 @@ import { preloadActivities } from "./practice.js";
 import { showStep, tourCard } from "./tour.js";
 
 const lazy = (file, name) => () => import(file).then((m) => m[name]);
+const styleLoads = new Map();
+const loadStylesheet = (href) => {
+  if (!styleLoads.has(href)) {
+    styleLoads.set(
+      href,
+      new Promise((resolve, reject) => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.onload = resolve;
+        link.onerror = () => {
+          styleLoads.delete(href);
+          reject(new Error(`Could not load view styles: ${href}`));
+        };
+        document.head.append(link);
+      }),
+    );
+  }
+  return styleLoads.get(href);
+};
+const styled = (file, name, css) => () =>
+  Promise.all([lazy(file, name)(), loadStylesheet(css)]).then(([renderView]) => renderView);
 // Every leaf view. `dest` is the primary destination it sits under; the old `?tab=<id>` ids all still work.
 // Views marked `load` are fetched the first time they are opened, which keeps the first paint light.
 const TABS = [
@@ -38,6 +59,7 @@ const TABS = [
   { id: "glance", dest: "overview", label: "Class at a glance", render: renderGlance },
   { id: "overview", dest: "overview", label: "Student overview", render: renderOverview },
   { id: "usage", dest: "overview", label: "Usage & practice", load: lazy("./view-usage.js", "renderUsage") },
+  { id: "sources", dest: "overview", label: "Data sources", load: styled("./view-sources.js", "renderSources", "/access-teacher/predictive/multisource.css?v=2026.12.14") },
   { id: "ask", dest: "overview", label: "Ask the data", render: renderAsk },
   { id: "students", dest: "students", label: "Student profiles", render: renderStudents },
   { id: "evidence", dest: "students", label: "Classroom evidence", load: lazy("./view-evidence.js", "renderEvidence") },
@@ -45,7 +67,9 @@ const TABS = [
   { id: "forecasts", dest: "growth", label: "Forecasts & scenarios", render: renderForecasts },
   { id: "cohorts", dest: "growth", label: "Cohort & domain lab", load: lazy("./view-cohorts.js", "renderCohorts") },
   { id: "charts", dest: "growth", label: "Charts", load: lazy("./view-charts.js", "renderCharts") },
-  { id: "analysis", dest: "growth", label: "Statistical lab", render: renderAnalysis },
+  { id: "radar", dest: "growth", label: "Reliable change radar", load: styled("./view-flagship-radar.js", "renderRadar", "/access-teacher/predictive/flagship.css?v=2026.12.14") },
+  { id: "claims", dest: "growth", label: "Claim check: can I say this?", load: styled("./view-flagship-claims.js", "renderClaims", "/access-teacher/predictive/flagship.css?v=2026.12.14") },
+  { id: "analysis", dest: "growth", label: "Statistical lab", load: styled("./view-analysis.js", "renderAnalysis", "/access-teacher/predictive/stat-tests.css?v=2026.12.14") },
   { id: "lab", dest: "growth", label: "Deeper tools", render: renderLab },
   ...CLASS_DATA_TABS,
   { id: "classroom", dest: "planning", label: "Classroom insights", render: renderClassroom },
@@ -72,7 +96,9 @@ const DESTINATIONS = [
 const leavesOf = (dest) => TABS.filter((t) => t.dest === dest && !t.hidden);
 const tabDest = (id) => TABS.find((t) => t.id === id)?.dest || "overview";
 const leafCache = new Map();
-const DEMO_TODAY = new Date("2024-05-15T12:00:00Z");
+// Keep sample reminders useful for the teacher's current planning cycle. Synthetic results are historical examples;
+// their recommendations and review dates should not age with the fixture.
+const DEMO_TODAY = new Date();
 let demoCache = null;
 
 const root = document.getElementById("piApp");

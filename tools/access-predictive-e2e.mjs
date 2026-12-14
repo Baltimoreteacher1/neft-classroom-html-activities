@@ -3,8 +3,8 @@
  * The WIDA Data Intelligence Studio (/access-teacher/predictive/), driven in a real browser: the Teacher Hub
  * card (Open Data Studio, Try with Sample Data); real mode with no data shows no forecast numbers; the import
  * wizard (sample file -> map -> validate -> review with a corrected error -> save -> analyze), manual entry,
- * undo; the scale-reset refusal; MODEL to ACCESS refuses a number; synthetic demo mode shows validated numbers
- * whose 80% interval holds the expected value; Teacher tour Part 2 walks every section; keyboard tabs; the
+ * undo; the scale-reset refusal; MODEL to ACCESS refuses a number; stale demo results never produce forecasts
+ * for school years that have already passed; Teacher tour Part 2 walks every section; keyboard tabs; the
  * Data Explorer answers a supported question and refuses an unsupported one; every section is axe-clean
  * (no serious/critical) with no horizontal overflow at 1280px and 390px in both modes. Serves the source
  * tree; a missing browser is a SKIP locally and a FAIL in CI.
@@ -119,7 +119,24 @@ async function sweep(label) {
       const over = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
-      ok(over <= 1, `${label} ${id} @${width}: no horizontal overflow (${over}px)`);
+      const offenders =
+        over > 1
+          ? await page.evaluate(() =>
+              [...document.querySelectorAll("body *")]
+                .map((el) => ({
+                  name: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${typeof el.className === "string" && el.className ? `.${el.className.trim().replace(/\s+/g, ".")}` : ""}`,
+                  right: Math.round(el.getBoundingClientRect().right),
+                }))
+                .filter((el) => el.right > innerWidth + 1)
+                .slice(0, 8)
+                .map((el) => `${el.name} right=${el.right}`)
+                .join(", "),
+            )
+          : "";
+      ok(
+        over <= 1,
+        `${label} ${id} @${width}: no horizontal overflow (${over}px)${offenders ? ` — ${offenders}` : ""}`,
+      );
       if (!AxeBuilder) continue;
       const r = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -165,6 +182,18 @@ ok(
 ok(
   (await page.locator('[data-testid="actions"] .pi-action').count()) > 0,
   "Today lists evidence-based next actions for the sample class",
+);
+const sampleReviewLabel = await page.evaluate(() => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return tomorrow.toLocaleDateString([], { month: "short", day: "numeric" });
+});
+const reviewDateText = await page.locator(".pi-grid-2 .pi-card").allTextContents();
+ok(
+  reviewDateText.some(
+    (text) => text.startsWith("Review dates you set") && text.includes(sampleReviewLabel),
+  ),
+  "sample review dates move with the current planning date",
 );
 await tab("glance");
 ok(
@@ -445,15 +474,12 @@ ok(
 await tab("forecasts");
 await sub("forecast");
 ok(
-  (await page.locator('#piOverviewTable [data-status="validated"]').count()) === 5,
-  "demo forecasts are validated for every domain and the overall",
-);
-const rows = await page.$$eval("#piOverviewTable tr[data-expected]", (els) =>
-  els.map((e) => [Number(e.dataset.expected), Number(e.dataset.lo), Number(e.dataset.hi)]),
-);
-ok(
-  rows.length === 5 && rows.every(([x, lo, hi]) => lo <= x && x <= hi),
-  "each validated 80% interval contains the expected level",
+  (await page.locator('#piOverviewTable [data-pi-number="expected"]').count()) === 0 &&
+    (await page.locator("#piOverviewTable tr[data-pi-row]").count()) === 5 &&
+    (await page.locator("#piOverviewTable").innerText()).includes(
+      "school year that has already passed",
+    ),
+  "stale demo results do not produce forecasts for past school years",
 );
 await sub("scenarios");
 ok(

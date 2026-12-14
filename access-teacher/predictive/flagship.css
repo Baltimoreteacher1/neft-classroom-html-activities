@@ -1,0 +1,55 @@
+/* Flagship tools: Reliable change radar and Claim check. Builds on ds.css tokens and predictive.css classes. */
+.fl-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: end; }
+.fl-field { display: grid; gap: 0.25rem; font-weight: 600; min-width: 12rem; }
+.fl-field select, .fl-field textarea { min-height: 44px; font: inherit; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.fl-field textarea { inline-size: 100%; min-height: 5.5rem; }
+.fl-check { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; font-weight: 600; }
+.fl-check input { inline-size: 1.4rem; block-size: 1.4rem; }
+.fl-lead { font-size: 1.15rem; font-weight: 700; margin: 0.25rem 0 0.75rem; }
+.fl-chart { max-width: 760px; }
+.fl-zero { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.fl-bar { stroke-width: 2.5; fill: none; stroke: var(--text-secondary); }
+.fl-bar.is-up { stroke: var(--status-success-text); }
+.fl-bar.is-down { stroke: var(--status-error-text); }
+.fl-mark { fill: var(--text-secondary); stroke: var(--ink); stroke-width: 1; }
+.fl-mark.is-noise { fill: var(--surface); stroke: var(--text-secondary); stroke-width: 2; }
+.fl-mark.is-up { fill: var(--status-success-text); stroke: var(--status-success-text); }
+.fl-mark.is-down { fill: var(--status-error-text); stroke: var(--status-error-text); }
+.fl-mark.is-untested { fill: var(--status-warning-bg); stroke: var(--status-warning-text); stroke-width: 2; }
+.fl-name { font-size: 12px; }
+.fl-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.9rem; }
+.fl-key { font-weight: 700; }
+.fl-key.is-up { color: var(--status-success-text); }
+.fl-key.is-down { color: var(--status-error-text); }
+.fl-key.is-untested { color: var(--status-warning-text); }
+.fl-table td { white-space: nowrap; }
+.fl-cell.is-up { background: var(--status-success-bg); }
+.fl-cell.is-down { background: var(--status-error-bg); }
+.fl-cell.is-untested, .fl-cell.is-unavailable { color: var(--text-secondary); }
+.fl-sub { display: block; font-size: 0.8rem; white-space: normal; color: var(--text-secondary); }
+.fl-link { min-height: 44px; min-width: 44px; text-align: left; }
+.fl-checks { margin: 0.25rem 0 0; }
+/* Claim check */
+.fl-templates { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.fl-templates .btn { min-height: 44px; }
+.fl-verdict { border: 2px solid var(--line); border-radius: var(--radius-md); padding: 0.9rem 1.1rem; display: grid; gap: 0.25rem; margin: 0 0 1rem; }
+.fl-verdict h3 { margin: 0; font-size: 1.5rem; }
+.fl-verdict.is-strong { background: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success-text); }
+.fl-verdict.is-careful { background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning-text); }
+.fl-verdict.is-stop { background: var(--status-error-bg); border-color: var(--status-error-border); color: var(--status-error-text); }
+.fl-gates { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.fl-gate { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.2rem 0.8rem; align-items: start; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.fl-gate-badge { font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; text-align: center; border: 1px solid var(--line); }
+.fl-gate-badge.is-pass { background: var(--status-success-bg); color: var(--status-success-text); }
+.fl-gate-badge.is-watch { background: var(--status-warning-bg); color: var(--status-warning-text); }
+.fl-gate-badge.is-stop { background: var(--status-error-bg); color: var(--status-error-text); }
+.fl-gate-body strong { display: block; }
+.fl-sentence { border-inline-start: 4px solid var(--teal); background: var(--surface-2); padding: 0.75rem 1rem; margin: 0.5rem 0; font-size: 1.05rem; }
+@media (max-width: 40rem) {
+  .fl-gate { grid-template-columns: 1fr; }
+  .fl-field { min-width: 100%; }
+}
+@media print { .fl-controls, .fl-templates, .fl-copy { display: none; } }
+.fl-root > .pi-chip { justify-self: start; inline-size: fit-content; }
+.fl-chart-wrap { overflow-x: auto; }
+.fl-chart-wrap .fl-chart { min-width: 560px; }

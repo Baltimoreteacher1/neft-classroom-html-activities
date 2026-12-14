@@ -51,6 +51,10 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+.pi-main input[type="checkbox"] {
+  min-inline-size: 24px;
+  min-block-size: 24px;
+}
 .pi-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1311,6 +1315,10 @@ body[data-view="quick"] .pi-adv {
     flex-direction: row;
     flex-wrap: nowrap;
     overflow-x: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     padding-bottom: 6px;
   }
   .pi-side .pi-tabs [role="tab"] {

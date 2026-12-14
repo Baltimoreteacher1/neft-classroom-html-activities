@@ -1080,6 +1080,7 @@ export function renderData(ws) {
     sectionHead(
       "Import and manage data",
       "Bring scores in, check what was found, then save. Everything stays on this device.",
+      h("button", { type: "button", class: "btn small", "data-open-sources": "", on: { click: () => ws.go("sources") } }, "Other data sources: MAP, unit tests, attendance"),
     ),
     wizard(ws),
     qualityPanel(ws),

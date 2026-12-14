@@ -12,7 +12,10 @@ import { emptyState, heading, kpi } from "./view-common.js";
 
 const SHOWN = 8;
 const when = (iso) => {
-  const d = new Date(iso);
+  // Date-only values are calendar dates. Parse at local noon so UTC midnight does not display as yesterday
+  // for teachers west of UTC.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+  const d = new Date(dateOnly ? `${iso}T12:00:00` : iso);
   return Number.isNaN(d.getTime())
     ? ""
     : d.toLocaleDateString([], { month: "short", day: "numeric" });

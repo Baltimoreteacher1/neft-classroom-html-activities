@@ -7,6 +7,7 @@ import { ASSESSMENTS, DOMAINS } from "./rules.js";
 import { h, table } from "./dom.js";
 import { emptyState, heading } from "./view-common.js";
 import { learningPathPanel } from "./view-learning-path.js";
+import { statTestsPanel } from "./view-stat-tests.js";
 
 const keys = [...DOMAINS, "Overall"];
 const score = (record, key) => (key === "Overall" ? record.composites.Overall.level : record.domains[key].level);
@@ -132,9 +133,10 @@ export function renderAnalysis(ws) {
   const cohorts = classSummary(ws.students).groups.filter((group) => ASSESSMENTS[group.type]?.kind === "annual");
   return h("div", { class: "pi-stack pi-analysis" },
     heading(2, "Statistical Lab"),
-    h("p", { class: "lead" }, "Explore score distributions, matched domain differences, and year-to-year change. Each result says what was measured and how much evidence supports it."),
+    h("p", { class: "lead" }, "Ask a question in plain words and the lab picks the test, shows the effect size and its uncertainty, and checks its own assumptions. Below that, explore score distributions, matched domain differences, and year-to-year change."),
     h("aside", { class: "pi-analysis-note", role: "note" }, h("strong", {}, "Data stays on this device. "), "The calculations use reported scores only. They are summaries of your selected class, not diagnoses, placement decisions, causal claims, or individual predictions."),
     learningPathPanel(ws, ws.student(), { picker: true }),
+    statTestsPanel(ws),
     distributionPanel(ws, cohorts),
     comparisonPanel(ws, cohorts),
     growthPanel(ws),

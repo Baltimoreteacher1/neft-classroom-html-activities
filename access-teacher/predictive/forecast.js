@@ -150,6 +150,7 @@ export function forecastFor({
 }) {
   const full = seriesFor(student, key);
   const targetYear = targetYearFor(full, today);
+  const currentYear = schoolYearOf(today);
   // Only the same cut-score version as the year being forecast can feed the model.
   const targetLv = levelVersionOf("ACCESS", targetYear);
   const series = full.filter((p) => p.lv === targetLv);
@@ -157,6 +158,23 @@ export function forecastFor({
   const era = eraOf(targetYear);
   const validation = validations?.[key]?.[era] || null;
   const trend = trendOf(series);
+  if (targetYear < currentYear) {
+    const reasons = [
+      `The next comparable result in this series would be for ${targetYear}, before the current school year (${currentYear}). Add a current result before asking for a forecast.`,
+    ];
+    return {
+      key,
+      status: "insufficient",
+      numbers: null,
+      reasons,
+      plain: "This forecast would be for a school year that has already passed. Add a current, comparable result to get a useful forecast.",
+      targetYear,
+      era,
+      trend,
+      model: null,
+      series: full,
+    };
+  }
   let f;
   try {
     f = forecastNext({

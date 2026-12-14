@@ -693,3 +693,15 @@ test("demo mode: synthetic pre-reset cohort validates; interval holds the expect
     assert.ok(f.numbers.probabilityAtLeastTarget >= 0 && f.numbers.probabilityAtLeastTarget <= 1);
   }
 });
+
+test("forecasts for school years that already passed stay hidden", () => {
+  const today = new Date("2026-12-14T12:00:00Z");
+  const byKey = transitionsByKey(demoTrainingCohort());
+  const validations = validateAll(byKey, { asOf: "2026-12-14" });
+  const older = demoClass().find((student) => !student.official.some((r) => r.year === "2025-26"));
+  const result = forecastFor({ student: older, key: "Writing", validations, byKey, today });
+  assert.equal(result.targetYear, "2024-25");
+  assert.equal(result.status, "insufficient");
+  assert.equal(result.numbers, null);
+  assert.match(result.plain, /school year that has already passed/);
+});

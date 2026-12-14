@@ -1754,3 +1754,382 @@ a:focus-visible {
     background: #fff;
   }
 }
+
+/* ── Usability layer: sticky context bar, Start here, toolbar, toast, help sheet, jump list ───────────── */
+body.msx-compact .msx-hero-band {
+  padding: 12px 20px;
+  border-bottom-width: 3px;
+}
+body.msx-compact .msx-kicker,
+body.msx-compact .msx-hero-lead,
+body.msx-compact .msx-steps,
+body.msx-compact .msx-hero-pills,
+body.msx-compact .msx-hero-card {
+  display: none;
+}
+body.msx-compact .msx-hero-inner {
+  grid-template-columns: 1fr;
+}
+body.msx-compact .msx-hero-copy h1 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.msx-context {
+  background: var(--msx-white);
+  border: 1px solid var(--msx-line);
+  border-radius: 12px;
+  box-shadow: var(--msx-shadow);
+  padding: 8px 12px;
+  margin-bottom: 6px;
+}
+.msx-ctx > summary {
+  display: none;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--msx-navy);
+}
+.msx-ctx-change {
+  margin-left: 8px;
+  text-decoration: underline;
+  color: var(--msx-teal-dark);
+}
+.msx-ctx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 14px;
+}
+.msx-ctx-student {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.msx-ctx-student .msx-field-wrap {
+  min-width: 220px;
+}
+.msx-step-btn {
+  min-width: 44px;
+  padding: 8px 12px;
+  font-size: 22px;
+  line-height: 1;
+}
+.msx-ctx-years {
+  margin-top: 4px;
+}
+.msx-ctx-years summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--msx-muted);
+  font-size: 14px;
+}
+.msx-context .msx-privacy {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--msx-muted);
+}
+
+.msx-start {
+  background: var(--msx-white);
+  border: 2px solid var(--msx-teal);
+  border-radius: var(--msx-radius);
+  padding: 16px 20px;
+  margin: 0 0 18px;
+}
+.msx-start h2 {
+  margin: 0 0 4px;
+}
+.msx-steps-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.msx-step h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.msx-step-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--msx-navy);
+  color: #fff;
+  font-size: 15px;
+}
+.msx-step.is-done .msx-step-n {
+  background: var(--msx-teal-dark);
+}
+.msx-step > :not(h3) {
+  margin-left: 36px;
+}
+.msx-top3 {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.msx-top3 li::before {
+  content: "• ";
+}
+.msx-linkbtn {
+  min-height: 44px;
+  min-width: 44px;
+  margin-left: 6px;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: var(--msx-teal-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.msx-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0;
+}
+.msx-more summary,
+.msx-toc summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--msx-navy);
+}
+.msx-toc {
+  background: var(--msx-paper);
+  border: 1px solid var(--msx-line);
+  border-radius: 12px;
+  padding: 2px 14px;
+  margin: 8px 0 14px;
+}
+.msx-toc ol {
+  columns: 2 260px;
+  margin: 0 0 8px;
+  padding-left: 22px;
+}
+.msx-toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 0;
+  color: var(--msx-teal-dark);
+}
+.msx-panel,
+.msx-panel h2,
+.msx-panel h3 {
+  scroll-margin-top: var(--msx-stick, 150px);
+}
+.msx-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--msx-harbor);
+  color: #fff;
+  padding: 8px 12px 8px 16px;
+  border-radius: 12px;
+  box-shadow: var(--msx-shadow);
+  max-width: calc(100vw - 24px);
+}
+.msx-toast:empty {
+  display: none;
+}
+.msx-toast-x {
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+.msx-dialog {
+  border: 2px solid var(--msx-navy);
+  border-radius: var(--msx-radius);
+  padding: 20px 24px;
+  max-width: min(560px, calc(100vw - 32px));
+}
+.msx-dialog::backdrop {
+  background: rgba(6, 22, 38, 0.55);
+}
+.msx-dialog kbd {
+  font: 700 14px var(--msx-font-mono);
+  padding: 2px 8px;
+  border: 1.5px solid var(--msx-line-strong);
+  border-radius: 6px;
+  background: var(--msx-paper);
+}
+.msx-linkbtn:focus-visible,
+.msx-toast-x:focus-visible,
+.msx-ctx summary:focus-visible,
+.msx-toc summary:focus-visible,
+.msx-toc a:focus-visible,
+.msx-more summary:focus-visible {
+  outline: 3px solid var(--msx-amber);
+  outline-offset: 2px;
+}
+
+@media (max-width: 899px) {
+  .msx-ctx > summary {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .msx-ctx-student {
+    width: 100%;
+  }
+  .msx-ctx-student .msx-field-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .msx-toc ol {
+    columns: 1;
+  }
+  .msx-start {
+    padding: 12px;
+  }
+  .msx-step > :not(h3) {
+    margin-left: 0;
+  }
+  .msx-toolbar .msx-btn {
+    flex: 1 1 140px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msx-toast {
+    transition: none;
+  }
+}
+@media print {
+  .msx-chip,
+  .msx-context,
+  .msx-toc,
+  .msx-toolbar,
+  .msx-toast,
+  .msx-start,
+  .msx-hero-band {
+    display: none !important;
+  }
+}
+.msx-ctx-controls .msx-field-label {
+  font-size: 12.5px;
+}
+.msx-ctx-controls .msx-modes {
+  align-self: flex-end;
+}
+@media (min-width: 900px) {
+  .msx-context {
+    padding: 6px 12px;
+  }
+  .msx-ctx-controls {
+    gap: 6px 10px;
+  }
+  .msx-ctx-controls .msx-subject-pill {
+    padding: 8px 10px;
+  }
+  .msx-ctx-controls .msx-mode {
+    padding: 8px 12px;
+  }
+  .msx-ctx-student .msx-field-wrap {
+    min-width: 190px;
+  }
+}
+
+.msx-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  overflow-x: visible;
+}
+.msx-tabs > .msx-tablist {
+  overflow-x: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px;
+}
+.msx-chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--msx-white);
+  border: 1px solid var(--msx-line-strong);
+  border-radius: 999px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--msx-navy);
+}
+.msx-chip-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 22px;
+  color: var(--msx-teal-dark);
+  cursor: pointer;
+}
+.msx-chip-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.msx-chip-btn:focus-visible {
+  outline: 3px solid var(--msx-amber);
+  outline-offset: -2px;
+}
+@media (max-width: 899px) {
+  .msx-tabs {
+    flex-wrap: wrap;
+  }
+  .msx-chip {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .msx-chip-text {
+    text-align: center;
+  }
+}
+
+.msx-tabs {
+  top: var(--msx-top, 0px);
+}
+@media (max-width: 899px) {
+  .msx-site-top {
+    position: static;
+  }
+}
+
+@media (min-width: 900px) {
+  .msx-tabs .msx-tab {
+    padding: 10px 12px;
+  }
+  .msx-chip-text {
+    white-space: nowrap;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.msx-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
