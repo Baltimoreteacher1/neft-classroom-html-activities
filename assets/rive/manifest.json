@@ -2376,6 +2376,79 @@
       "usedBy": [
         "bcpss-teachers/language-studio/studio-play.js"
       ]
+    },
+    "lab-journey": {
+      "file": "lab-journey.riv",
+      "bytes": 3158,
+      "sha256": "58ec30dabe7a1735f57886e8351e5005d0e3509aafe9dac2b2876704806606a7",
+      "sourceHash": "3aed132907d98cb43aa53bb76fdc6d2375622565c738311d0562554decdab054",
+      "watermarked": false,
+      "artboard": "LabJourney",
+      "stateMachine": "LabJourney",
+      "properties": {
+        "s1": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "journeyValues(): 1 when state.visited (ewl:math-studio:v1:<lesson>) includes understand, else 0 (the four core stages in order: understand, practice, apply, reflect)"
+        },
+        "s2": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "journeyValues(): the same for the second stage"
+        },
+        "s3": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "journeyValues(): the same for the third stage"
+        },
+        "s4": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "journeyValues(): the same for the fourth stage"
+        },
+        "trail": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "journeyValues(): (index of the furthest visited station) / 3, 0 when nothing is visited"
+        },
+        "current": {
+          "type": "number",
+          "range": [
+            1,
+            4
+          ],
+          "source": "journeyValues(): position of state.stage among the four core stages, 1-based (1 for a lesson's extra stage, e.g. 6-6 Properties)"
+        },
+        "arrive": {
+          "type": "trigger",
+          "source": "journey.mjs fires it when setStage() moves to a different stage than the one drawn last"
+        },
+        "complete": {
+          "type": "trigger",
+          "source": "journey.mjs fires it once per page session, on the update where the visited count first reaches 4 having been below 4 when the page loaded"
+        }
+      },
+      "purpose": "The trail across the top of every Learning Lab (Practice HTML) lesson page, /math/studio/<lesson>/. Four stations (Understand, Practice, Apply, Reflect) light in their stage colour once the student has opened that stage, the trail fills to the furthest station reached, and a ring slides to the stage on screen. A short burst plays once in a page session when the fourth stage is opened for the first time. It shows where the student has been, never a score, a grade or mastery.",
+      "fallback": "journeySVG() in assets/math-studio/journey.mjs draws the same stations, trail and ring as an inline SVG. The route buttons under it are the real controls and the count (\"2 of 4 visited\") is visible text, in English and Spanish.",
+      "usedBy": [
+        "assets/math-studio/journey.mjs",
+        "assets/math-studio/studio.mjs"
+      ]
     }
   }
 }

@@ -4,6 +4,7 @@ import { buildVocabMatcher, isConceptEntry } from "@eduwonderlab/engine/core/voc
 import { withCurriculumShell } from "../../tools/lib/curriculum-shell.mjs";
 import { backgroundData } from "./homework-background.mjs";
 import { mathStudioLabCard } from "./learning-lab-card.mjs";
+import { stageIcon, unitArt } from "./math-studio-art.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
 import { kcfFigure } from "./math-studio-kcf.mjs";
 
@@ -461,7 +462,31 @@ function apply(L) {
 }
 
 const stageHead = (i, total, key, en, es, lead, leadEs) =>
-  `<header class="ms-stagehead"><p class="ms-eyebrow">${bi(`Stage ${i} of ${total}`, `Etapa ${i} de ${total}`)}</p><h2 id="h-${key}" tabindex="-1">${bi(en, es)}</h2><p>${bi(lead, leadEs)}</p></header>`;
+  `<header class="ms-stagehead ms-stagehead--${key}"><span class="ms-stagehead__badge">${stageIcon(key)}</span><div><p class="ms-eyebrow">${bi(`Stage ${i} of ${total}`, `Etapa ${i} de ${total}`)}</p><h2 id="h-${key}" tabindex="-1">${bi(en, es)}</h2><p>${bi(lead, leadEs)}</p></div></header>`;
+
+/** Key words in the hero: the lesson's own words (the same list the underlined words use), each opening its card. */
+function heroWords(L) {
+  const all = vocabLinks(L)?.words || [];
+  // Keep each word once ("The Distributive Property" and "Distributive Property" are one word), with its index in
+  // the full list so the button opens the right card.
+  const seen = new Set();
+  const words = [];
+  all.forEach((v, i) => {
+    const k = v.term
+      .toLowerCase()
+      .replace(/^the\s+/, "")
+      .trim();
+    if (!seen.has(k)) seen.add(k), words.push({ ...v, i });
+  });
+  if (!words.length) return "";
+  return `<div class="ms-hero__words"><p class="ms-hero__words-label">${bi("Key words", "Palabras clave")}</p><ul>${words
+    .slice(0, 6)
+    .map(
+      (v) =>
+        `<li><button type="button" class="ms-hero-word" data-hero-word="${v.i}" aria-haspopup="dialog"><span>${esc(v.term)}</span>${v.termEs ? `<span class="ms-hero-word__es" lang="es">${esc(v.termEs)}</span>` : ""}</button></li>`,
+    )
+    .join("")}</ul></div>`;
+}
 
 /** Simple, visual, clear reference stage for Algebraic Expression Properties (Lesson 6-6 Stage 1). */
 function propertiesStage(total) {
@@ -577,17 +602,21 @@ export function lessonPage(L, stamp) {
 <link rel="stylesheet" href="${css}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
 </head>
 <body class="ms" data-lesson="${esc(L.id)}">
-<header class="ms-hero">
+<header class="ms-hero ms-hero--u${esc(L.unit)}">
   <div class="ms-wrap">
     <div class="ms-hero__row">
-      <div>
+      <div class="ms-hero__text">
         <p class="ms-eyebrow">Learning Lab (Practice HTML) · Unit ${esc(L.unit)} · Lesson ${esc(L.id)}${L.standard ? ` · ${esc(L.standard)}` : ""}</p>
         <h1>${esc(L.title)}</h1>
-        ${L.objective ? `<p class="ms-objective">${esc(L.objective)}</p>` : ""}
+        ${L.objective ? `<p class="ms-objective"><span class="ms-objective__tag">${bi("Today's goal", "Meta de hoy")}</span> ${esc(L.objective)}</p>` : ""}
+        ${heroWords(L)}
       </div>
-      <div class="ms-hero__tools">
-        <button type="button" class="ms-btn ms-btn--quiet" id="ms-lang" aria-pressed="false">Español</button>
-        <p class="ms-saved" id="ms-saved" role="status">${bi("Your work saves on this device.", "Tu trabajo se guarda en este dispositivo.")}</p>
+      <div class="ms-hero__side">
+        <div class="ms-hero__tools">
+          <button type="button" class="ms-btn ms-btn--quiet" id="ms-lang" aria-pressed="false"><span aria-hidden="true">🌐</span> Español</button>
+          <p class="ms-saved" id="ms-saved" role="status">${bi("Your work saves on this device.", "Tu trabajo se guarda en este dispositivo.")}</p>
+        </div>
+        <div class="ms-hero__art" aria-hidden="true">${unitArt(L.unit)}</div>
       </div>
     </div>
     <div class="ms-entry">

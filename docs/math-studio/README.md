@@ -38,6 +38,13 @@ Deterministic, no AI service: attention cue → model (only with a verified hand
 
 No existing URL changed what it answers. Practice studios, Unit 4 studios and Learning Labs keep their URLs, saves and behavior and gain the five-stage bar; the units hub row gains "Start Math Studio". To roll back without touching student progress: drop the `STUDIO_LINK` call in `scripts/generate-practice-studios.mjs`, the `stageBar` line in `practice-studio-pages.mjs`, `mathStudioBar` in `tools/generate-learning-labs.mjs`, regenerate, and (optionally) delete `math/studio/`. Saved Math Studio data lives under its own key and is untouched by the other surfaces.
 
+## Design layer v3 (2026-12-14)
+
+- Hero: the unit's emblem (`scripts/lib/math-studio-art.mjs`, decorative, mathematically correct: 3(x + 2) = 3x + 6, x + 3 = 7 on a level balance, 35 of 100 squares, mean 4 on a dot plot…), "Today's goal", and **Key words** chips (English + Spanish) that open the same word card as the underlined words.
+- Each stage has a colour and icon (Understand teal, Practice amber, Apply terracotta, Reflect sage) on its heading and in the stage bar; text stays navy/ink.
+- Route map: the journey trail (`assets/math-studio/journey.mjs`, Rive asset `lab-journey`, static SVG underneath).
+- Question cards: one surface, larger prompt, feedback with a ✓ / ↻ symbol as well as colour.
+
 ## Checks
 
 - `npm run validate:math-studio` — Node: contracts, ladder, answer checks, adapters on all 72 models, hand-off verification, registry content, state migration, evidence, generated-file freshness (in `npm test`).

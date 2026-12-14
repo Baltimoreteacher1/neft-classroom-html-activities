@@ -256,3 +256,13 @@ what the page already decided, and shows no score, streak, count or timer. The h
 domain art first. Verified: `?rive=off` and reduced motion keep that still; 390px reflows with no horizontal scroll;
 canvas `aria-hidden`. No Feather in this file: `@rive-app/canvas-lite` paints feathered fills as hard-edged shapes,
 so soft light is drawn with gradients. Open: Safari and real-device checks not run.
+
+## Learning Lab journey trail (2026-12-14)
+
+| Experience | Route | Asset | Host state drawn | Test |
+| --- | --- | --- | --- | --- |
+| The lesson route | `/math/studio/<lesson>/` (all 72 lessons), route map | `lab-journey` (new, 3.2 KB) | `journeyValues()`: `s1`-`s4` visited core stages, `trail` to the furthest station, `current` stage; `arrive` on a stage change, `complete` once per session on the first visit to the fourth stage | `tools/math-studio.test.mjs` (journeyValues), `validate:math-studio-browser` |
+
+Visits are navigation cues, never grades. Static `journeySVG()` underneath; the route buttons and "N of 4 visited" carry
+the same state in text (EN/ES). Reduced motion keeps the SVG. Verified in Chromium at 1280 and 390 px (Rive on at 1280;
+at 390 the trail mounts when scrolled near). Open: Safari and real-device checks not run.

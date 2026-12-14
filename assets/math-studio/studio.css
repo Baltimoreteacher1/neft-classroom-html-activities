@@ -1650,7 +1650,7 @@ body.ms .ms-flip:hover, body.ms .ms-flip:focus-visible { background: var(--ms-te
 
 /* A route through the lesson. Visited stages are navigation cues, not grades. */
 .ms-route-map { margin:1.4rem 0; padding:clamp(1rem,2.5vw,1.6rem); border-radius:20px; background:linear-gradient(120deg,#11364b,#17655e); color:#fff; box-shadow:0 16px 35px #143b4633; }
-.ms-route-intro { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }.ms-route-map h2 { margin:.2rem 0; color:#fff; font-size:clamp(1.35rem,2.5vw,1.8rem); }.ms-route-eyebrow { color:#c5f0e4; letter-spacing:.12em; font-size:.75rem; font-weight:900; }.ms-route-count { border:1px solid #b8e2d9; border-radius:99px; padding:.4rem .8rem; font-weight:800; }.ms-route-map p { margin:.9rem 0 0; color:#e6f5f1; }.ms-route-stops { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; }.ms-route-stops button { display:inline-flex; align-items:center; gap:.5rem; min-height:48px; padding:.4rem .75rem; border:1px solid #a8d7cb; border-radius:12px; background:#ffffff15; color:#fff; font-weight:800; }.ms-route-stops button.is-visited { background:#c8ecdb; color:#123f39; }.ms-route-stops button[aria-current=step] { outline:3px solid #ffe093; outline-offset:2px; }.ms-route-number { display:grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:50%; background:#fff; color:#12483e; }.ms-route-stops button:focus-visible { outline:3px solid #ffe093; outline-offset:3px; }
+.ms-route-intro { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }body.ms .ms-route-map h2 { margin:.2rem 0; color:#fff; font-size:clamp(1.35rem,2.5vw,1.8rem); }.ms-route-eyebrow { color:#c5f0e4; letter-spacing:.12em; font-size:.75rem; font-weight:900; }.ms-route-count { border:1px solid #b8e2d9; border-radius:99px; padding:.4rem .8rem; font-weight:800; }.ms-route-map p { margin:.9rem 0 0; color:#e6f5f1; }.ms-route-stops { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; }.ms-route-stops button { display:inline-flex; align-items:center; gap:.5rem; min-height:48px; padding:.4rem .75rem; border:1px solid #a8d7cb; border-radius:12px; background:#ffffff15; color:#fff; font-weight:800; }.ms-route-stops button.is-visited { background:#c8ecdb; color:#123f39; }.ms-route-stops button[aria-current=step] { outline:3px solid #ffe093; outline-offset:2px; }.ms-route-number { display:grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:50%; background:#fff; color:#12483e; }.ms-route-stops button:focus-visible { outline:3px solid #ffe093; outline-offset:3px; }
 @media(prefers-reduced-motion:reduce) { .ms-journey-meter span { transition:none; } }
 
 /* Matched Interactive Learning Lab companion card */
@@ -1694,3 +1694,203 @@ body.ms .ms-flip:hover, body.ms .ms-flip:focus-visible { background: var(--ms-te
 
 body.ms .ka-banner h3 { color: #fff; }
 body.ms .ms-choices input[type="radio"] { width: 24px; height: 24px; }
+
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Learning Lab design layer v3 (2026-12-14): hero with the unit's emblem and key words, a colour and icon for each
+   stage, the journey trail (rive/lab-journey over journeySVG()), and calmer, clearer question cards.
+   Stage colours are fills and borders; text stays navy/ink (AA). Pictures are aria-hidden; the words carry meaning.
+   --------------------------------------------------------------------------------------------------------------- */
+:root {
+  --ms-st-understand: #1fa6a2;
+  --ms-st-understand-soft: #e2f4f2;
+  --ms-st-practice: #d9a93a;
+  --ms-st-practice-soft: #fbf1d8;
+  --ms-st-apply: #c8673f;
+  --ms-st-apply-soft: #f8e9e1;
+  --ms-st-reflect: #6f9a6b;
+  --ms-st-reflect-soft: #ebf2e8;
+  --ms-st-properties: #2f7f7a;
+  --ms-st-properties-soft: #e3f0ee;
+}
+
+/* Hero */
+.ms-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 0 30px;
+  background:
+    radial-gradient(60rem 22rem at 85% 0%, rgb(31 166 162 / 32%), transparent 60%),
+    radial-gradient(30rem 16rem at 0% 100%, rgb(242 193 91 / 14%), transparent 70%),
+    var(--ms-navy);
+}
+.ms-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 9%) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  pointer-events: none;
+}
+.ms-hero > .ms-wrap { position: relative; }
+.ms-hero__row { align-items: stretch; }
+.ms-hero__text { min-width: 0; flex: 1 1 auto; }
+.ms-hero__side { display: grid; justify-items: end; align-content: space-between; gap: 12px; flex: 0 0 auto; }
+.ms-hero__art { width: min(340px, 30vw); }
+.ms-hero__svg { display: block; width: 100%; height: auto; }
+.ms-objective { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; }
+.ms-objective__tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ms-mustard);
+  color: var(--ms-navy);
+  font: 800 0.8rem/1.6 "Nunito", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ms-objective__tag .t-es { color: var(--ms-navy); }
+.ms-hero__words { margin-top: 16px; }
+.ms-hero__words-label {
+  margin: 0 0 6px;
+  color: #cfe6e2;
+  font: 800 0.8rem/1.4 "Nunito", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ms-hero__words ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+body.ms .ms-hero-word {
+  display: inline-grid;
+  justify-items: start;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1.5px solid rgb(255 255 255 / 40%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 9%);
+  color: #fff;
+  font: 800 1rem/1.2 "Nunito", sans-serif;
+  cursor: pointer;
+}
+body.ms .ms-hero-word:hover { background: rgb(255 255 255 / 18%); border-color: #fff; }
+.ms-hero-word__es { font-weight: 600; font-size: 0.85rem; color: #d6e2ee; }
+body.ms #ms-lang { gap: 8px; }
+@media (max-width: 860px) {
+  .ms-hero__art { display: none; }
+  .ms-hero__side { align-content: start; }
+}
+@media (max-width: 640px) {
+  .ms-hero__words ul { gap: 6px; }
+  body.ms .ms-hero-word { padding: 6px 10px; }
+}
+
+/* Stage colour and icon */
+.ms-stage { --st: var(--ms-st-understand); --st-soft: var(--ms-st-understand-soft); }
+.ms-stage[data-stage="practice"] { --st: var(--ms-st-practice); --st-soft: var(--ms-st-practice-soft); }
+.ms-stage[data-stage="apply"] { --st: var(--ms-st-apply); --st-soft: var(--ms-st-apply-soft); }
+.ms-stage[data-stage="reflect"] { --st: var(--ms-st-reflect); --st-soft: var(--ms-st-reflect-soft); }
+.ms-stage[data-stage="properties"] { --st: var(--ms-st-properties); --st-soft: var(--ms-st-properties-soft); }
+.ms-stagehead {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 8px;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--st-soft);
+}
+.ms-stagehead__badge {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--st-soft);
+  border: 2px solid var(--st);
+  box-shadow: 0 6px 16px rgb(29 53 87 / 10%);
+}
+.ms-stagehead__badge svg { width: 38px; height: 38px; }
+.ms-stagehead .ms-eyebrow { color: var(--ms-navy); }
+.ms-stagehead .ms-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--st);
+  vertical-align: 0.05em;
+}
+.ms-stagehead p:last-child { margin-bottom: 6px; }
+@media (max-width: 560px) {
+  .ms-stagehead__badge { width: 48px; height: 48px; border-radius: 14px; }
+  .ms-stagehead__badge svg { width: 30px; height: 30px; }
+}
+
+/* The stage bar takes the stage's colour on this page. */
+body.ms .ms-stagebar li a[aria-current] { color: var(--ms-navy); background: var(--ms-st-understand-soft); box-shadow: inset 0 0 0 2px var(--ms-st-understand); }
+body.ms .ms-stagebar li a[data-stage-link="practice"][aria-current] { background: var(--ms-st-practice-soft); box-shadow: inset 0 0 0 2px var(--ms-st-practice); }
+body.ms .ms-stagebar li a[data-stage-link="apply"][aria-current] { background: var(--ms-st-apply-soft); box-shadow: inset 0 0 0 2px var(--ms-st-apply); }
+body.ms .ms-stagebar li a[data-stage-link="reflect"][aria-current] { background: var(--ms-st-reflect-soft); box-shadow: inset 0 0 0 2px var(--ms-st-reflect); }
+body.ms .ms-stagebar li a[aria-current] .ms-step { background: var(--ms-navy); color: #fff; border-color: var(--ms-navy); }
+
+/* Journey trail (static SVG; the Rive canvas draws over it) */
+.ms-route-map { position: relative; overflow: hidden; }
+.ms-jr { max-width: 640px; margin: 12px auto 4px; }
+.ms-jr__svg { display: block; width: 100%; height: auto; }
+.ms-jr__halo { opacity: 0; transition: opacity 0.4s ease; }
+.ms-jr__st.is-lit .ms-jr__halo { opacity: 1; }
+.ms-jr__st--understand .ms-jr__halo { fill: #5fd3c8; }
+.ms-jr__st--practice .ms-jr__halo { fill: #f2c15b; }
+.ms-jr__st--apply .ms-jr__halo { fill: #f09a72; }
+.ms-jr__st--reflect .ms-jr__halo { fill: #b5d3ae; }
+.ms-jr__ring { transition: cx 0.5s ease; }
+.ms-route-stops { justify-content: center; }
+body.ms .ms-route-stops button { cursor: pointer; font-family: "Nunito", sans-serif; font-size: 1rem; }
+body.ms .ms-route-stops button:hover { background: #ffffff2b; }
+body.ms .ms-route-stops button.is-visited:hover { background: #e3f7ee; }
+.ms-route-map > p { text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .ms-jr__halo, .ms-jr__ring { transition: none; }
+}
+
+/* Question cards: one clear surface, a bigger prompt, roomier choices, feedback with a symbol as well as colour. */
+.ms-runner {
+  background: var(--ms-paper);
+  border: 1px solid var(--ms-line);
+  border-top: 6px solid var(--ms-st-practice);
+  border-radius: 20px;
+  box-shadow: 0 2px 4px rgb(29 53 87 / 6%), 0 14px 32px rgb(29 53 87 / 8%);
+}
+.ms-prompt { font-size: 1.22rem; line-height: 1.5; color: var(--ms-navy); }
+.ms-choice { border-radius: 14px; padding: 12px 16px; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; }
+.ms-choice:hover { transform: translateY(-1px); }
+.ms-feedback { border-radius: 14px; padding: 12px 16px 12px 52px; position: relative; }
+.ms-feedback.ms-ok::before,
+.ms-feedback.ms-no::before {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-weight: 900;
+  color: #fff;
+}
+.ms-feedback.ms-ok::before { content: "✓"; background: var(--ms-sage-ink); }
+.ms-feedback.ms-no::before { content: "↻"; background: var(--ms-terra-ink); }
+.ms-hint { border-radius: 12px; border: 1px solid #f0dca8; }
+body.ms .ms-levels button[aria-selected="true"] { box-shadow: 0 6px 16px rgb(29 53 87 / 12%); }
+@media (prefers-reduced-motion: reduce) {
+  .ms-choice, .ms-choice:hover { transition: none; transform: none; }
+}
+
+/* Apply cards pick up their stage colour. */
+#apply .ms-task { border-top-color: var(--ms-st-apply); }
+@media (max-width: 600px) {
+  /* One column per stage on this page (4, or 5 on 6-6), so "Understand" has room inside its pill. */
+  body.ms .ms-stagebar ol { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  html:is([data-comfort-size="2"], [data-comfort-size="3"]) body.ms .ms-stagebar ol { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr)); }
+}

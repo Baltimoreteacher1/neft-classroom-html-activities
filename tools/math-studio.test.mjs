@@ -29,6 +29,7 @@ import {
 } from "../assets/math-studio/core.mjs";
 import { compute as decCompute, misaligned } from "../assets/math-studio/decimal-align.mjs";
 import { mean, missingFor } from "../assets/math-studio/fair-share.mjs";
+import { journeyValues } from "../assets/math-studio/journey.mjs";
 import { evalTerms, exprText, simplify } from "../assets/math-studio/like-terms.mjs";
 import { describe, partsQuestions, partsTransfer } from "../assets/math-studio/parts.mjs";
 import { expForm, factorize } from "../assets/math-studio/prime-tree.mjs";
@@ -661,6 +662,37 @@ t("every lesson in registry has all 4 interactive Apply tasks", () => {
     );
     assert.equal(L.apply.create?.rubric?.length, 3, `${L.id} create.rubric should have 3 items`);
   }
+});
+
+// ---- Journey trail values (rive/lab-journey): visits only, never a grade ----
+t("journeyValues lights visited stations and ends the trail at the furthest one", () => {
+  const S = ["understand", "practice", "apply", "reflect"];
+  assert.deepEqual(journeyValues(S, [], "understand"), {
+    s1: 0,
+    s2: 0,
+    s3: 0,
+    s4: 0,
+    trail: 0,
+    current: 1,
+    count: 0,
+  });
+  assert.deepEqual(journeyValues(S, ["understand"], "understand"), {
+    s1: 1,
+    s2: 0,
+    s3: 0,
+    s4: 0,
+    trail: 0,
+    current: 1,
+    count: 1,
+  });
+  const skip = journeyValues(S, ["understand", "apply"], "apply");
+  assert.equal(skip.s2, 0);
+  assert.equal(skip.trail, 2 / 3);
+  assert.equal(skip.current, 3);
+  const all = journeyValues(S, ["explore", ...S], "reflect");
+  assert.equal(all.count, 4);
+  assert.equal(all.trail, 1);
+  assert.equal(journeyValues(S, ["properties"], "properties").current, 1); // 6-6's extra stage sits on station 1
 });
 
 // ---- Generated files are current ----

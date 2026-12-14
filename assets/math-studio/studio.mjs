@@ -5,6 +5,7 @@ import { bi, esc, renderItem } from './items.mjs';
 import { mountVocab, openWord } from './vocab.mjs';
 import { mountBackground } from './background.mjs';
 import { practiceTool } from './practice-tools.mjs';
+import { journeyValues, mountJourney } from './journey.mjs';
 
 const L = JSON.parse(document.getElementById('ms-data').textContent);
 const $ = (s, root = document) => root.querySelector(s);
@@ -59,18 +60,29 @@ mountBackground({
 if (new URLSearchParams(location.search).get('background') === '1') $('#ms-bg-open')?.click();
 
 
+// Key words in the hero open the same word card as the underlined words (picture, English and Spanish).
+document.querySelectorAll('[data-hero-word]').forEach((b) => b.addEventListener('click', () => {
+  const v = L.vocabLinks?.words?.[Number(b.dataset.heroWord)];
+  if (v) openWord(v, b);
+}));
+
 // A live route map reflects visited stages; it never labels a visit as mastery.
 const routeMap = document.createElement('section');
 routeMap.className = 'ms-route-map';
 routeMap.setAttribute('aria-label', 'Lesson route / Ruta de la lección');
-routeMap.innerHTML = `<div class="ms-route-intro"><div><span class="ms-route-eyebrow">${bi('YOUR LEARNING ROUTE', 'TU RUTA DE APRENDIZAJE')}</span><h2>${bi('Choose your next stop', 'Elige tu próxima parada')}</h2></div><span class="ms-route-count"></span></div><div class="ms-route-stops">${PAGE_STAGES.map((stage, i) => `<button type="button" data-goto="${stage}" data-route-stop="${stage}"><span class="ms-route-number" aria-hidden="true">${i + 1}</span><span>${bi(...STAGE_NAMES[stage])}</span></button>`).join('')}</div><p>${bi('Visit the stages in any order. Your work is saved on this device when browser storage is available.', 'Visita las etapas en el orden que quieras. Tu trabajo se guarda en este dispositivo cuando el almacenamiento del navegador está disponible.')}</p>`;
+routeMap.innerHTML = `<div class="ms-route-intro"><div><span class="ms-route-eyebrow">${bi('YOUR LEARNING ROUTE', 'TU RUTA DE APRENDIZAJE')}</span><h2>${bi('Choose your next stop', 'Elige tu próxima parada')}</h2></div><span class="ms-route-count"></span></div><div class="ms-jr" data-journey></div><div class="ms-route-stops">${PAGE_STAGES.map((stage, i) => `<button type="button" data-goto="${stage}" data-route-stop="${stage}"><span class="ms-route-number" aria-hidden="true">${i + 1}</span><span>${bi(...STAGE_NAMES[stage])}</span></button>`).join('')}</div><p>${bi('Visit the stages in any order. Your work is saved on this device when browser storage is available.', 'Visita las etapas en el orden que quieras. Tu trabajo se guarda en este dispositivo cuando el almacenamiento del navegador está disponible.')}</p>`;
 $('#ms-resume').after(routeMap);
+// The four core stages, in order, whatever extra stage a lesson adds (6-6 opens with Properties).
+const JOURNEY_STAGES = ['understand', 'practice', 'apply', 'reflect'];
+const journeyNow = () => journeyValues(JOURNEY_STAGES, state.visited, state.stage);
+const updateJourney = mountJourney(routeMap.querySelector('[data-journey]'), journeyNow());
 function updateRoute(stage) {
   routeMap.querySelector('.ms-route-count').innerHTML = bi(`${state.visited.filter((s) => PAGE_STAGES.includes(s)).length} of ${PAGE_STAGES.length} visited`, `${state.visited.filter((s) => PAGE_STAGES.includes(s)).length} de ${PAGE_STAGES.length} visitadas`);
   routeMap.querySelectorAll('[data-route-stop]').forEach((button) => {
     button.classList.toggle('is-visited', state.visited.includes(button.dataset.routeStop));
     if (button.dataset.routeStop === stage) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
   });
+  updateJourney(journeyNow());
 }
 
 // ---- Stages ----
