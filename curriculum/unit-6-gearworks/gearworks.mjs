@@ -2,7 +2,7 @@
  * Gearworks — the page layer for /curriculum/unit-6-gearworks/.
  *
  * The order of authority: gearworks-model.mjs decides what is true, this file decides what the student sees and
- * what is saved, and gearworks-scene.mjs / Rive only draw what this file computed. If either visual layer fails,
+ * what is saved, and the 3D world and Rive draw that state. If either visual layer fails,
  * every question, hint, retry and save still works.
  */
 
@@ -22,9 +22,10 @@ import {
   stationProblems,
   summarize,
   TOTAL_CHARGES,
+  toNumber,
 } from "./gearworks-model.mjs";
 
-import { createCourse, DIRECTIONS, moveBot } from "./gearworks-course.mjs";
+import { createCourse, DIRECTIONS, moveBot, nextMachine, wireIsLive } from "./gearworks-course.mjs";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -44,7 +45,6 @@ const state = {
   hintLevel: 0,
   correct: false,
   records: emptyRecords(),
-  scene: null,
   guides: {},
   guideTried: {},
 };
@@ -194,6 +194,7 @@ const storage = {
     }
   },
   write() {
+    if (state.repair) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(buildSave({ station: state.station, records: state.records, docked: state.docked })));
       if (els.saveState) els.saveState.dataset.saved = String(Date.now());
@@ -309,7 +310,7 @@ function buildOptions(problem) {
   wrap.className = "options";
   const short = problem.options.every((o) => t(o).length <= 24);
   if (short) wrap.classList.add("options--two");
-  wrap.setAttribute("role", problem.type === "multi" ? "group" : "radiogroup");
+  wrap.setAttribute("role", "group");
   wrap.setAttribute(
     "aria-label",
     problem.type === "multi"
@@ -327,7 +328,6 @@ function buildOptions(problem) {
     button.className = "opt";
     button.dataset.id = opt.id;
     button.setAttribute("aria-pressed", "false");
-    if (problem.type === "choice") button.setAttribute("role", "radio");
     const key = document.createElement("span");
     key.className = "key";
     key.textContent = opt.id;
@@ -413,6 +413,10 @@ function buildPower(problem) {
         for (const other of tiles.querySelectorAll(".tile")) other.setAttribute("aria-pressed", "false");
         button.setAttribute("aria-pressed", "true");
         draw();
+        if (activeMachine && picked.base) {
+          const value = picked.base.split("·").map(toNumber).reduce((product, factor) => product * factor, 1);
+          worldRenderer?.previewPower(value, picked.exponent);
+        }
         play("click");
       });
       tiles.append(button);
@@ -480,6 +484,34 @@ function buildFields(problem) {
       suffix.textContent = field.suffix;
       row.append(suffix);
     }
+    const packing = problem.packing?.field === field.key ? problem.packing : null;
+    if (activeMachine && (problem.machinePeriods || packing)) {
+      const readout = document.createElement("span");
+      readout.className = "signal-readout";
+      readout.setAttribute("role", "status");
+      input.addEventListener("input", () => {
+        const value = toNumber(input.value);
+        if (packing) worldRenderer?.previewCrates(packing.totals, value);
+        else worldRenderer?.previewSignals(problem.machinePeriods, value);
+        if (!Number.isInteger(value) || value < 1) {
+          readout.textContent = "";
+          return;
+        }
+        const es = state.lang === "es";
+        if (packing) {
+          const [a, b] = packing.totals;
+          readout.textContent = es
+            ? `${a} ÷ ${value}: sobran ${a % value} · ${b} ÷ ${value}: sobran ${b % value}`
+            : `${a} ÷ ${value}: ${a % value} left over · ${b} ÷ ${value}: ${b % value} left over`;
+          return;
+        }
+        readout.textContent = problem.machinePeriods.map((period) => {
+          const lit = value % period === 0;
+          return es ? `Baliza de ${period} s: ${lit ? "encendida" : "apagada"}` : `${period}s beacon: ${lit ? "on" : "off"}`;
+        }).join(" · ");
+      });
+      wrap.append(readout);
+    }
     inputs.set(field.key, { field, input, label });
     wrap.append(label);
   }
@@ -535,13 +567,14 @@ function guideCopy(problem) {
     let base = 2;
     let exponent = 5;
     if (problem?.type === "power") {
-      base = problem.answer.base.includes("/") ? 5 / 6 : Number(problem.answer.base) || 2;
+      base = toNumber(problem.answer.base);
       exponent = problem.answer.exponent;
     } else if (problem?.id === "core-cube-gift") {
-      base = 3.6;
+      base = 4.2;
       exponent = 3;
     } else if (problem?.id === "core-evaluate-2-6") {
-      exponent = 6;
+      base = 3;
+      exponent = 4;
     } else if (problem?.id === "core-nine-to-sixth") {
       base = 9;
       exponent = 6;
@@ -549,7 +582,7 @@ function guideCopy(problem) {
       base = 0.5;
       exponent = 4;
     } else if (problem?.id === "core-cube-volume") {
-      base = 5;
+      base = 6;
       exponent = 3;
     }
     const shown = Math.max(1, Math.min(5, exponent));
@@ -599,16 +632,16 @@ function guideCopy(problem) {
   }
   if (stationId === "gears") {
     const table = {
-      "gears-trays": { mode: "gcf", a: 42, b: 56, g: 14 },
-      "gears-gcf-3648": { mode: "gcf", a: 36, b: 48, g: 12 },
-      "gears-tanks": { mode: "gcf", a: 30, b: 45, g: 15 },
-      "gears-factor-24b60": { mode: "gcf", a: 24, b: 60, g: 12 },
+      "gears-trays": { mode: "gcf", a: 36, b: 60, g: 12 },
+      "gears-gcf-3648": { mode: "gcf", a: 84, b: 126, g: 42 },
+      "gears-tanks": { mode: "gcf", a: 32, b: 48, g: 16 },
+      "gears-factor-24b60": { mode: "gcf", a: 18, b: 30, g: 6 },
       "gears-skaters": { mode: "lcm", a: 8, b: 10, m: 40 },
-      "gears-lcm-69": { mode: "lcm", a: 6, b: 9, m: 18 },
+      "gears-lcm-69": { mode: "lcm", a: 8, b: 12, m: 24 },
       "gears-teeth": { mode: "lcm", a: 12, b: 18, m: 36 },
       "gears-18x24": { mode: "gcf", a: 18, b: 24, g: 6 },
     };
-    const row = table[problem?.id] || { mode: "gcf", a: 42, b: 56, g: 14 };
+    const row = table[problem?.id] || { mode: "gcf", a: 36, b: 60, g: 12 };
     const values = { mode: row.mode, status: state.correct ? "solved" : "idle" };
     if (row.mode === "lcm") {
       const span = Math.min(180, row.m);
@@ -616,9 +649,10 @@ function guideCopy(problem) {
       values.stepB = row.b / span;
       values.meet = row.m / span;
     } else {
-      values.lenA = Math.min(1, row.a / 36);
-      values.lenB = Math.min(1, row.b / 36);
-      values.blockFrac = Math.min(1, row.g / 36);
+      const span = Math.max(row.a, row.b);
+      values.lenA = row.a / span;
+      values.lenB = row.b / span;
+      values.blockFrac = row.g / span;
     }
     return {
       values,
@@ -710,10 +744,16 @@ function renderProblem() {
   const problem = current();
   if (!problem) return;
   state.correct = false;
-  state.tries = state.attempts[problem.id] || 0;
+  state.tries = state.attempts[problem.id] ?? state.records[problem.id]?.tries ?? 0;
   state.hintLevel = 0;
 
   setProblemChrome(problem);
+  if (activeMachine) labelMachine();
+  else {
+    $("#work-title").textContent = state.lang === "es" ? "Pregunta" : "Question";
+    els.check.textContent = state.lang === "es" ? "Comprobar carga" : "Check charge";
+  }
+  worldRenderer?.previewPower(null, null);
   setMath(els.stem, t(problem.prompt));
   if (problem.stem) {
     els.stemNote.hidden = false;
@@ -852,7 +892,19 @@ function check() {
     els.next.hidden = false;
     els.hint.disabled = true;
     els.show.disabled = true;
-    els.next.textContent =
+    if (activeMachine) {
+      const machineIndex = course.machines.indexOf(activeMachine);
+      const progress = machineProblems(machineIndex).filter(({ id }) => state.records[id]?.solved).length;
+      worldRenderer?.chargeMachine(activeMachine, progress);
+      if (problem.machinePeriods) {
+        course.breakerOff = true;
+        course.event = "bridge";
+        paintCourse();
+      }
+      els.next.textContent = state.queue.length === 1
+        ? state.lang === "es" ? "Encender máquina" : "Power on machine"
+        : state.lang === "es" ? "Siguiente ajuste" : "Next setting";
+    } else els.next.textContent =
       solvedInStation() >= currentProblems().length
         ? state.lang === "es"
           ? "Cerrar la turbina"
@@ -862,7 +914,6 @@ function check() {
           : "Next charge";
     els.next.focus();
     play("good");
-    state.scene?.pulse("good");
     syncGuide(problem);
     snapshot();
     updatePips();
@@ -935,7 +986,6 @@ function check() {
     if (problem.answer !== button.dataset.id) button.classList.add("is-wrong");
   }
   play("bad");
-  state.scene?.pulse("bad");
   snapshot();
 }
 
@@ -944,7 +994,7 @@ function next() {
   state.queue.shift();
   if (!state.queue.length) {
     if (state.repair) advanceRepair();
-    else finishStation();
+    else completeMachine();
     return;
   }
   state.current = state.queue[0];
@@ -973,39 +1023,10 @@ function stationStats(stationIndex) {
   return { first, repaired, solved, total: problems.length, charges, totalCharges: stationCharges(STATIONS[stationIndex].id) };
 }
 
-function openStation(index, { resume = false } = {}) {
-  if (index >= STATIONS.length) {
-    finishRun();
-    return;
-  }
-  state.station = index;
-  const id = STATIONS[index].id;
-  const problems = stationProblems(id);
-  const queue = problems.filter((p) => !state.records[p.id]?.solved).map((p) => p.id);
-  state.queue = queue;
-  state.current = queue[0] || null;
-  state.scene?.setStation(index);
-  showGuideArt();
-  snapshot();
-  if (!state.current) {
-    finishStation();
-    return;
-  }
-  state.started = true;
-  els.boot.hidden = true;
-  els.finale.hidden = true;
-  els.play.hidden = false;
-  renderProblem();
-  if (!resume) {
-    window.scrollTo({ top: 0, behavior: state.calm ? "auto" : "smooth" });
-  }
-}
-
 function finishStation() {
   const station = STATIONS[state.station];
   const stats = stationStats(state.station);
-  const summary = snapshot();
-  state.scene?.setEnergy(summary.energy);
+  snapshot();
   play("complete");
 
   const isLast = state.station >= STATIONS.length - 1;
@@ -1223,7 +1244,6 @@ function startRepairPass(ids) {
   els.finale.hidden = true;
   els.play.hidden = false;
   document.body.classList.remove("is-finale");
-  state.scene?.setStation(state.station);
   renderProblem();
   window.scrollTo({ top: 0, behavior: "auto" });
 }
@@ -1234,13 +1254,14 @@ function advanceRepair() {
   const upcoming = (state.repair || []).filter((id) => stationOf(id) > state.station);
   if (!upcoming.length) {
     state.repair = null;
+    state.station = STATIONS.length - 1;
+    state.docked = state.station;
     finishRun();
     return;
   }
   state.station = stationOf(upcoming[0]);
   state.queue = upcoming.filter((id) => stationOf(id) === state.station);
   state.current = state.queue[0];
-  state.scene?.setStation(state.station);
   showGuideArt();
   snapshot();
   renderProblem();
@@ -1304,28 +1325,97 @@ const worldGrid = $("#world-grid");
 const moveButtons = [...worldView.querySelectorAll("[data-move]")];
 const worldCopy = {
   en: {
-    intro: "Collect all three cells to unlock the terminal.",
+    intro: "Drive to the gold machine and use its controls to turn it on.",
+    pending: "This machine is waiting for power. Find the gold machine first.",
+    machine: "Connected to machine.",
     blocked: "A wall blocks that way.",
-    locked: "The terminal needs all three cells.",
-    shock: "Live wire! Back at the entrance. You kept your cells.",
-    cell: "Cell collected.",
-    ready: "Terminal unlocked. Drive onto it to dock.",
+    locked: "Bring all three machines online to unlock the exit.",
+    shock: "Live wire! Back at the entrance. Your powered machines are still on.",
+    cell: "Machine online. Head to the next gold machine.",
+    bridge: "Machine online. The red wires are now safe to cross.",
+    ready: "Exit unlocked. Drive onto the exit pad.",
     directions: ["North", "South", "West", "East"],
-    tile: { "#": "wall", "=": "live wire", T: "terminal", C: "cell", ".": "clear" },
+    tile: { "#": "wall", "=": "live wire", T: "exit", C: "machine", ".": "clear" },
   },
   es: {
-    intro: "Recoge las tres celdas para desbloquear la terminal.",
+    intro: "Llega a la máquina dorada y usa sus controles para encenderla.",
+    pending: "Esta máquina necesita energía. Busca primero la máquina dorada.",
+    machine: "Robot conectado a la máquina.",
     blocked: "Hay una pared en esa dirección.",
-    locked: "La terminal necesita las tres celdas.",
-    shock: "¡Cable con corriente! Volviste a la entrada. Conservas tus celdas.",
-    cell: "Celda recogida.",
-    ready: "Terminal desbloqueada. Lleva el robot hasta allí.",
+    locked: "Enciende las tres máquinas para abrir la salida.",
+    shock: "¡Cable con corriente! Volviste a la entrada. Las máquinas encendidas siguen funcionando.",
+    cell: "Máquina encendida. Ve a la siguiente máquina dorada.",
+    bridge: "Máquina encendida. Ya puedes cruzar los cables rojos sin peligro.",
+    ready: "Salida abierta. Lleva el robot hasta la plataforma de salida.",
     directions: ["Norte", "Sur", "Oeste", "Este"],
-    tile: { "#": "pared", "=": "cable con corriente", T: "terminal", C: "celda", ".": "libre" },
+    tile: { "#": "pared", "=": "cable con corriente", T: "salida", C: "máquina", ".": "libre" },
   },
 };
 let course;
 let worldRenderer;
+let activeMachine;
+const machineTitles = [
+  [["Power calibrator", "Calibrador de potencia"], ["Cube fabricator", "Fabricador de cubos"], ["Backup generator", "Generador de reserva"]],
+  [["Parts sorter", "Clasificador de piezas"], ["Conveyor controller", "Control de la cinta"], ["Expression press", "Prensa de expresiones"]],
+  [["Supply packer", "Empacadora de suministros"], ["Signal synchronizer", "Sincronizador de señales"], ["Gear press", "Prensa de engranajes"]],
+  [["Core regulator", "Regulador del núcleo"], ["Reactor controls", "Controles del reactor"], ["Final release", "Palanca final"]],
+];
+
+function machineProblems(index) {
+  const problems = currentProblems();
+  const start = Math.ceil(index * problems.length / course.total);
+  const end = Math.ceil((index + 1) * problems.length / course.total);
+  return problems.slice(start, end);
+}
+
+function openMachine() {
+  activeMachine = nextMachine(course);
+  const index = course.machines.indexOf(activeMachine);
+  state.queue = machineProblems(index).filter(({ id }) => !state.records[id]?.solved).map(({ id }) => id);
+  state.current = state.queue[0];
+  for (const button of moveButtons) button.disabled = true;
+  worldView.classList.add("is-operating");
+  els.play.classList.add("machine-console");
+  els.play.hidden = false;
+  renderProblem();
+  els.stem.setAttribute("tabindex", "-1");
+  els.stem.focus({ preventScroll: window.matchMedia("(min-width: 900px)").matches });
+}
+
+function completeMachine() {
+  const index = course.machines.indexOf(activeMachine);
+  course.cells.delete(activeMachine);
+  activeMachine = null;
+  state.current = null;
+  worldRenderer?.previewPower(null, null);
+  course.event = index === 1 && course.tiles.some((row) => row.includes("=")) ? "bridge" : "cell";
+  els.play.hidden = true;
+  worldView.classList.remove("is-operating");
+  els.play.classList.remove("machine-console");
+  for (const button of moveButtons) button.disabled = false;
+  paintCourse();
+  play("complete");
+  $("#world-title").focus();
+  window.scrollTo(0, 0);
+}
+
+function labelMachine() {
+  if (!activeMachine) return;
+  const i = course.machines.indexOf(activeMachine);
+  const labels = machineTitles[state.station][i];
+  const name = labels[state.lang === "es" ? 1 : 0];
+  els.stationPill.textContent = name;
+  const settings = machineProblems(i);
+  const position = settings.findIndex(({ id }) => id === state.current) + 1;
+  els.count.textContent = state.lang === "es"
+    ? `Ajuste ${position} de ${settings.length}`
+    : `Setting ${position} of ${settings.length}`;
+  $("#work-title").textContent = name;
+  els.check.textContent = state.lang === "es" ? "Aplicar ajuste" : "Apply setting";
+  const progress = machineProblems(i).filter(({ id }) => state.records[id]?.solved).length;
+  worldRenderer?.chargeMachine(activeMachine, progress);
+}
+
 
 function paintCourse() {
   const copy = worldCopy[state.lang];
@@ -1334,11 +1424,11 @@ function paintCourse() {
   const collected = course.total - course.cells.size;
   $("#world-title").textContent = t(STATIONS[state.station].name);
   $("#world-sector").textContent = `Sector ${state.station + 1} / ${STATIONS.length}`;
-  $("#world-cells").textContent = `${collected} / ${course.total} ${es ? "celdas" : "cells"}`;
+  $("#world-cells").textContent = `${collected} / ${course.total} ${es ? "máquinas" : "machines"}`;
   const nearby = Object.entries(DIRECTIONS).map(([name, [dx, dy]], index) => {
     const tile = course.tiles[y + dy]?.[x + dx];
     const symbol = course.cells.has(`${x + dx},${y + dy}`) ? "C" : tile === "C" || tile === "S" ? "." : tile || "#";
-    const description = copy.tile[symbol];
+    const description = symbol === "=" && !wireIsLive(course) ? (es ? "cable seguro" : "safe wire") : copy.tile[symbol];
     moveButtons.find((button) => button.dataset.move === name).setAttribute("aria-label", copy.directions[index]);
     return `${copy.directions[index]}: ${description}`;
   });
@@ -1347,10 +1437,14 @@ function paintCourse() {
     const col = line.indexOf("T");
     if (col >= 0) goals.push([copy.tile.T, col, row]);
   }
-  for (const key of course.cells) goals.push([copy.tile.C, ...key.split(",").map(Number)]);
+  const target = nextMachine(course);
+  if (target) goals.unshift([es ? "Máquina dorada" : "Gold machine", ...target.split(",").map(Number)]);
   const coordinate = (col, row) => es ? `fila ${row + 1}, columna ${col + 1}` : `row ${row + 1}, column ${col + 1}`;
   $("#world-navigation").textContent = [...nearby, ...goals.map(([label, col, row]) => `${label}: ${coordinate(col, row)}`)].join(". ");
-  const message = course.event === "cell" && !course.cells.size ? copy.ready : copy[course.event] ?? (course.event ? "" : copy.intro);
+  const tile = course.tiles[y][x];
+  const atExit = tile === "T";
+  const message = !course.cells.size && !atExit && ["", "cell", "move"].includes(course.event)
+    ? copy.ready : copy[course.event] ?? (course.event ? "" : copy.intro);
   $("#world-status").textContent = [message, coordinate(x, y)].filter(Boolean).join(" · ");
 
   if (worldRenderer) {
@@ -1361,10 +1455,12 @@ function paintCourse() {
     const { col, row, kind } = tile.dataset;
     const bot = Number(col) === x && Number(row) === y;
     const cell = course.cells.has(`${col},${row}`);
-    const symbols = { T: course.cells.size ? "×" : "▣", "=": "⚡", "#": "▪" };
-    tile.textContent = bot ? "◆" : cell ? "⬢" : symbols[kind] ?? "";
+    const symbols = { T: course.cells.size ? "×" : "▣", "=": wireIsLive(course) ? "⚡" : "✓", "#": "▪", C: "✓" };
+    const isTarget = `${col},${row}` === target;
+    tile.textContent = bot ? "◆" : cell ? isTarget ? "⬢" : "◌" : symbols[kind] ?? "";
+    tile.classList.toggle("safe-wire", kind === "=" && !wireIsLive(course));
     tile.classList.toggle("has-bot", bot);
-    tile.classList.toggle("has-cell", cell);
+    tile.classList.toggle("has-cell", isTarget);
     tile.classList.toggle("is-ready", kind === "T" && !course.cells.size);
   }
 }
@@ -1378,9 +1474,6 @@ async function enterCourse(index) {
   state.station = index;
   state.docked = null;
   state.started = true;
-  state.scene?.dispose();
-  state.scene = null;
-  document.body.classList.add("no-scene");
   els.boot.hidden = true;
   els.play.hidden = true;
   els.finale.hidden = true;
@@ -1389,6 +1482,11 @@ async function enterCourse(index) {
   worldGrid.hidden = false;
   const currentCourse = createCourse(index);
   course = currentCourse;
+  if (index === 2) course.breakerOff = Boolean(state.records["gears-lcm-69"]?.solved);
+  activeMachine = null;
+  for (const [machine, key] of course.machines.entries()) {
+    if (machineProblems(machine).every(({ id }) => state.records[id]?.solved)) course.cells.delete(key);
+  }
   worldGrid.replaceChildren();
   for (const [row, line] of course.tiles.entries()) {
     for (const [col, kind] of [...line].entries()) {
@@ -1405,6 +1503,10 @@ async function enterCourse(index) {
     const { createWorld } = await import("./gearworks-world.mjs");
     if (course !== currentCourse) return;
     worldRenderer = createWorld(worldCanvas, course, index);
+    for (const [machine, key] of course.machines.entries()) {
+      const progress = machineProblems(machine).filter(({ id }) => state.records[id]?.solved).length;
+      worldRenderer.chargeMachine(key, progress);
+    }
     worldGrid.hidden = true;
     worldCanvas.hidden = false;
     paintCourse();
@@ -1414,9 +1516,13 @@ async function enterCourse(index) {
 }
 
 function steer(direction) {
-  if (!course) return;
+  if (!course || activeMachine) return;
   moveBot(course, direction);
-  if (course.event === "cell") play("good");
+  if (course.event === "machine") {
+    paintCourse();
+    openMachine();
+    return;
+  }
   if (course.event === "shock") play("bad");
   if (course.event !== "dock") {
     paintCourse();
@@ -1428,9 +1534,7 @@ function steer(direction) {
   worldRenderer?.dispose();
   worldRenderer = null;
   worldView.hidden = true;
-  openStation(state.station);
-  els.stem.setAttribute("tabindex", "-1");
-  els.stem.focus();
+  finishStation();
 }
 
 for (const button of moveButtons) button.addEventListener("click", () => steer(button.dataset.move));
@@ -1442,7 +1546,7 @@ const movementKeys = {
   ArrowRight: "east", d: "east",
 };
 document.addEventListener("keydown", (event) => {
-  if (!course || !worldView.contains(document.activeElement) || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (!course || activeMachine || !worldView.contains(document.activeElement) || event.altKey || event.metaKey || event.ctrlKey) return;
   const direction = movementKeys[event.key] ?? movementKeys[event.key.toLowerCase()];
   if (!direction) return;
   event.preventDefault();
@@ -1469,16 +1573,8 @@ function start() {
   state.started = true;
   state.repair = null;
   const index = STATIONS[state.station] ? state.station : 0;
-  const nextUnsolved = stationProblems(STATIONS[index].id).findIndex((p) => !state.records[p.id]?.solved);
-  state.station = index;
-  if (nextUnsolved < 0) {
-    const later = STATIONS.findIndex((s, i) => i > index && stationProblems(s.id).some((p) => !state.records[p.id]?.solved));
-    enterCourse(later < 0 ? STATIONS.length : later);
-  } else if (state.docked === index) {
-    openStation(index);
-  } else {
-    enterCourse(index);
-  }
+  const solved = stationProblems(STATIONS[index].id).every(({ id }) => state.records[id]?.solved);
+  enterCourse(state.docked === index && solved ? index + 1 : index);
 }
 
 /* ------------------------------------------------------------------- wiring -- */
@@ -1517,6 +1613,8 @@ $("#lang-btn").addEventListener("click", () => {
   staticCopy();
   if (course) {
     paintCourse();
+    if (activeMachine && !state.correct) renderProblem();
+    else if (activeMachine) labelMachine();
     return;
   }
   if (!els.finale.hidden) {
@@ -1549,7 +1647,6 @@ $("#calm-btn").addEventListener("click", (event) => {
   state.calm = !state.calm;
   event.currentTarget.setAttribute("aria-pressed", String(state.calm));
   document.body.classList.toggle("calm", state.calm);
-  state.scene?.setCalm(state.calm);
   if (course) paintCourse();
 });
 
@@ -1582,17 +1679,3 @@ if (prefersReduced) {
 
 staticCopy();
 boot();
-
-(async () => {
-  const canvas = $("#stage");
-  try {
-    const { createScene } = await import("./gearworks-scene.mjs");
-    if (state.started) return;
-    state.scene = createScene(canvas, { calm: state.calm });
-    if (!state.scene) throw new Error("no webgl");
-    state.scene.setStation(state.station);
-    state.scene.setEnergy(0);
-  } catch {
-    document.body.classList.add("no-scene");
-  }
-})();

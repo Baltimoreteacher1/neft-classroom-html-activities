@@ -184,6 +184,7 @@ test("typed answers survive spacing, sign and symbol variants", () => {
 });
 
 test("number parsing handles fractions, decimals and mixed numbers", () => {
+  assert.equal(toNumber("48/2"), 24);
   assert.equal(toNumber("3/4"), 0.75);
   assert.equal(toNumber("1/16"), 0.0625);
   assert.equal(toNumber("1 1/2"), 1.5);

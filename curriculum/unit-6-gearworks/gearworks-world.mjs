@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { nextMachine, wireIsLive } from "./gearworks-course.mjs";
 
 const colors = [0x36deed, 0xb9ee55, 0xa884fa, 0xff9476];
 
@@ -34,7 +35,8 @@ export function createWorld(canvas, course, sector) {
   }
 
   const cellGeometry = new THREE.OctahedronGeometry(0.3);
-  const cells = new Map();
+  const machines = new Map();
+  const wires = [];
   const gates = [];
   box(scene, rim, 3, -0.38, 2.5, 7.18, 0.4, 6.18);
   for (const [z, line] of course.tiles.entries()) {
@@ -46,14 +48,18 @@ export function createWorld(canvas, course, sector) {
         box(scene, signal, x, 0.36, z + 0.46, 0.45, 0.06, 0.03);
       }
       if (tile === "=") {
-        for (const offset of [-0.29, 0, 0.29]) box(scene, hot, x + offset, 0.02, z, 0.09, 0.05, 0.91);
+        for (const offset of [-0.29, 0, 0.29]) wires.push(box(scene, hot, x + offset, 0.02, z, 0.09, 0.05, 0.91));
       }
       if (tile === "C") {
-        box(scene, rim, x, 0.04, z, 0.52, 0.08, 0.52);
-        const part = new THREE.Mesh(cellGeometry, gold);
-        part.position.set(x, 0.4, z);
-        scene.add(part);
-        cells.set(`${x},${z}`, part);
+        box(scene, wall, x, 0.18, z, 0.78, 0.36, 0.76);
+        box(scene, rim, x, 0.38, z, 0.68, 0.12, 0.64);
+        const beacon = new THREE.Mesh(cellGeometry, gold);
+        beacon.position.set(x, 0.66, z);
+        scene.add(beacon);
+        const lamps = [-0.23, 0, 0.23].map((offset) =>
+          box(scene, dark, x + offset, 0.25, z + 0.39, 0.13, 0.11, 0.045),
+        );
+        machines.set(`${x},${z}`, { beacon, lamps });
       }
       if (tile === "T") {
         box(scene, wall, x, 0.18, z, 0.84, 0.36, 0.82);
@@ -67,6 +73,23 @@ export function createWorld(canvas, course, sector) {
     }
   }
 
+  const powerPreview = new THREE.Group();
+  powerPreview.visible = false;
+  const bars = Array.from({ length: 6 }, (_, i) =>
+    box(powerPreview, signal, (i - 2.5) * 0.16, 0, 0, 0.13, 1, 0.24),
+  );
+  scene.add(powerPreview);
+  const signalPreview = new THREE.Group();
+  signalPreview.visible = false;
+  const signalLamps = [-0.24, 0.24].map((x) => box(signalPreview, rim, x, 0, 0, 0.29, 0.27, 0.31));
+  scene.add(signalPreview);
+
+  const cratePreview = new THREE.Group();
+  cratePreview.visible = false;
+  const crates = Array.from({ length: 16 }, (_, i) =>
+    box(cratePreview, rim, (i % 4 - 1.5) * 0.18, 0, (Math.floor(i / 4) - 1.5) * 0.18, 0.14, 0.18, 0.14),
+  );
+  scene.add(cratePreview);
   const bot = new THREE.Group();
   box(bot, dark, -0.24, 0.13, 0, 0.16, 0.26, 0.64);
   box(bot, dark, 0.24, 0.13, 0, 0.16, 0.26, 0.64);
@@ -109,7 +132,11 @@ export function createWorld(canvas, course, sector) {
   return {
     render(calm) {
       cancelAnimationFrame(frame);
-      for (const [key, part] of cells) part.visible = course.cells.has(key);
+      const targetMachine = nextMachine(course);
+      for (const [key, { beacon }] of machines) {
+        beacon.material = key === targetMachine ? gold : course.cells.has(key) ? wall : signal;
+      }
+      for (const wire of wires) wire.material = wireIsLive(course) ? hot : signal;
       for (const gate of gates) gate.material = course.cells.size ? hot : signal;
       const [x, z] = course.position;
       target.set(x, 0, z);
@@ -128,6 +155,51 @@ export function createWorld(canvas, course, sector) {
         draw();
       }
       animate();
+    },
+    chargeMachine(key, amount) {
+      const machine = machines.get(key);
+      if (!machine) return;
+      for (const [index, lamp] of machine.lamps.entries()) lamp.material = index < amount ? signal : dark;
+      draw();
+    },
+    previewPower(base, exponent) {
+      powerPreview.visible = Boolean(base && exponent);
+      signalPreview.visible = false;
+      cratePreview.visible = false;
+      if (powerPreview.visible) {
+        const [x, z] = course.position;
+        powerPreview.position.set(x, 0.75, z);
+        const largest = Math.max(1, base ** exponent);
+        for (const [index, bar] of bars.entries()) {
+          bar.visible = index < exponent;
+          bar.scale.y = Math.max(0.06, (base ** (index + 1) / largest) * 0.95);
+          bar.position.y = bar.scale.y / 2;
+        }
+      }
+      draw();
+    },
+    previewSignals(periods, value) {
+      const seconds = Number(value);
+      signalPreview.visible = Boolean(value) && Number.isInteger(seconds) && seconds > 0;
+      if (signalPreview.visible) {
+        const [x, z] = course.position;
+        signalPreview.position.set(x, 0.88, z);
+        for (const [i, lamp] of signalLamps.entries()) lamp.material = seconds % periods[i] === 0 ? signal : rim;
+      }
+      draw();
+    },
+    previewCrates(totals, count) {
+      cratePreview.visible = Number.isInteger(count) && count > 0 && count <= crates.length;
+      if (cratePreview.visible) {
+        const [x, z] = course.position;
+        cratePreview.position.set(x, 0.83, z);
+        const evenlyPacked = totals.every((total) => total % count === 0);
+        for (const [i, crate] of crates.entries()) {
+          crate.visible = i < count;
+          crate.material = evenlyPacked ? signal : gold;
+        }
+      }
+      draw();
     },
     dispose() {
       cancelAnimationFrame(frame);

@@ -50,7 +50,29 @@ export function createCourse(sector) {
       if (tile === "S") start = [col, row];
     }
   }
-  return { tiles, start, position: start, cells, total: cells.size, event: "" };
+  const machines = [];
+  let position = start;
+  while (cells.size > machines.length) {
+    const nearest = [...cells]
+      .filter((key) => !machines.includes(key))
+      .map((key) => {
+        const [x, y] = key.split(",").map(Number);
+        return { key, distance: Math.abs(x - position[0]) + Math.abs(y - position[1]) };
+      })
+      .sort((a, b) => a.distance - b.distance)[0];
+    machines.push(nearest.key);
+    position = nearest.key.split(",").map(Number);
+  }
+  return { tiles, start, position: start, cells, machines, total: cells.size, event: "" };
+}
+
+export function nextMachine(course) {
+  return course.machines.find((key) => course.cells.has(key));
+}
+
+export function wireIsLive(course) {
+  // The second machine cuts power to the exposed wires on this floor.
+  return !course.breakerOff && course.cells.has(course.machines[1]);
 }
 
 export function moveBot(course, direction) {
@@ -67,12 +89,15 @@ export function moveBot(course, direction) {
     course.event = "locked";
     return;
   }
-  if (tile === "=") {
+  if (tile === "=" && wireIsLive(course)) {
     course.position = course.start;
     course.event = "shock";
     return;
   }
   course.position = [x, y];
-  const collected = course.cells.delete(`${x},${y}`);
-  course.event = tile === "T" ? "dock" : collected ? "cell" : "move";
+  const key = `${x},${y}`;
+  course.event = tile === "T" ? "dock"
+    : key === nextMachine(course) ? "machine"
+    : course.cells.has(key) ? "pending"
+    : "move";
 }

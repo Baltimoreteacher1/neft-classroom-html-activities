@@ -4,6 +4,8 @@ import {
   createCourse,
   DIRECTIONS,
   moveBot,
+  nextMachine,
+  wireIsLive,
 } from "../curriculum/unit-6-gearworks/gearworks-course.mjs";
 
 function route(course, goal) {
@@ -36,9 +38,12 @@ test("each sector allows every cell to be collected and the terminal reached", (
   for (let sector = 0; sector < 4; sector += 1) {
     const course = createCourse(sector);
     assert.equal(course.total, 3);
-    for (const cell of [...course.cells]) {
-      for (const direction of route(course, cell)) moveBot(course, direction);
-      assert.equal(course.cells.has(cell), false);
+    for (const key of course.machines) {
+      assert.equal(nextMachine(course), key);
+      for (const direction of route(course, key)) moveBot(course, direction);
+      assert.equal(course.event, "machine");
+      assert.equal(course.cells.has(key), true);
+      course.cells.delete(key);
     }
     const row = course.tiles.findIndex((line) => line.includes("T"));
     const terminal = `${course.tiles[row].indexOf("T")},${row}`;
@@ -62,4 +67,11 @@ test("walls and locked terminals block movement, and wires reset position withou
   assert.equal(course.event, "shock");
   assert.deepEqual(course.position, course.start);
   assert.equal(course.cells.size, 2);
+  assert.equal(wireIsLive(course), true);
+
+  course.cells.delete(course.machines[1]);
+  course.position = [4, 0];
+  moveBot(course, "south");
+  assert.equal(course.event, "move");
+  assert.deepEqual(course.position, [4, 1]);
 });

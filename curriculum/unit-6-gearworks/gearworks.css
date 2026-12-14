@@ -1895,3 +1895,69 @@ sup {
     height: clamp(240px, 62vw, 340px);
   }
 }
+
+.world-grid .safe-wire {
+  background: #166365;
+}
+
+.world.is-operating {
+  margin-bottom: 12px;
+  border-color: #f2c15b;
+}
+
+.world.is-operating .world-screen canvas {
+  height: clamp(220px, 42vh, 380px);
+}
+
+.world.is-operating .world-pad {
+  opacity: 0.55;
+}
+
+.play.machine-console {
+  margin-top: 0;
+}
+
+.machine-console .expedition {
+  display: none;
+}
+
+.machine-console .work {
+  border-top-color: #f2c15b;
+}
+
+.machine-console .stem {
+  scroll-margin-top: 170px;
+}
+
+@media (min-width: 900px) {
+  main:has(.world.is-operating) {
+    display: grid;
+    grid-template-columns: minmax(390px, 1fr) minmax(400px, 1.1fr);
+    align-items: start;
+    gap: 18px;
+  }
+
+  .world.is-operating {
+    position: sticky;
+    top: 80px;
+    width: 100%;
+    margin: 0;
+  }
+
+  .play.machine-console {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+}
+
+.signal-readout {
+  color: #244659;
+  font-weight: 700;
+  flex-basis: 100%;
+}
+
+.machine-console .side {
+  display: none;
+}

@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts/hub-curriculum.css">
-<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css">
+<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css?v=machines">
 <script async src="/assets/vendor/es-module-shims-1.10.0.js"></script>
 <script type="importmap">
 {
@@ -22,8 +22,8 @@
 }
 </script>
 </head>
-<body>
-<a class="skip" href="#work">Skip to the question</a>
+<body class="no-scene">
+<a class="skip" href="#main" data-en="Skip to the game" data-es="Saltar al juego">Skip to the game</a>
 
 <div class="stage" aria-hidden="true">
   <canvas id="stage"></canvas>
@@ -80,13 +80,13 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- ------------------------------------------------------------ boot ---- -->
     <section class="boot" id="boot" aria-labelledby="boot-title">
       <div>
         <p class="eyebrow">Grade 6 · Unit 6 · Numerical and Algebraic Expressions</p>
         <h1 id="boot-title">Gearworks<br><span class="lit">Reactor Run</span></h1>
-        <p class="lede" data-en="A power surge has locked the city inside the Gearworks. Drive the repair bot through four factory floors. Collect power cells and repair each terminal to bring the lights back." data-es="Una sobrecarga dejó la ciudad a oscuras y encerrada en Gearworks. Guía al robot por cuatro pisos de la fábrica. Recoge celdas y repara cada terminal para volver a encender las luces.">A power surge has locked the city inside the Gearworks. Drive the repair bot through four factory floors. Collect power cells and repair each terminal to bring the lights back.</p>
+        <p class="lede" data-en="A power surge has locked the city inside the Gearworks. Drive the repair bot through four factory floors. Use math to start the machines, cut power to live wires, and open the exits." data-es="Una sobrecarga dejó la ciudad a oscuras y encerrada en Gearworks. Guía al robot por cuatro pisos de la fábrica. Usa las matemáticas para encender máquinas, cortar la corriente de los cables y abrir las salidas.">A power surge has locked the city inside the Gearworks. Drive the repair bot through four factory floors. Use math to start the machines, cut power to live wires, and open the exits.</p>
         <ul class="chips">
           <li class="chip">6.AT.5 Exponents</li>
           <li class="chip">6.AT.6 Expressions</li>
@@ -128,7 +128,7 @@
       </div>
       <div class="world-console">
         <div>
-          <p class="world-instructions" data-en="Steer with arrows, WASD, or the buttons. Pick up the gold cells and dock at the terminal. Red wires send you back to the entrance." data-es="Mueve el robot con las flechas, WASD o los botones. Recoge las celdas doradas y llega a la terminal. Los cables rojos te devuelven a la entrada.">Steer with arrows, WASD, or the buttons. Pick up the gold cells and dock at the terminal. Red wires send you back to the entrance.</p>
+          <p class="world-instructions" data-en="Steer with arrows, WASD, or the buttons. Drive to the gold machine. Solve its settings to start it and send power to the next machine." data-es="Mueve el robot con las flechas, WASD o los botones. Ve a la máquina dorada. Resuelve sus ajustes para encenderla y dar energía a la siguiente máquina.">Steer with arrows, WASD, or the buttons. Drive to the gold machine. Solve its settings to start it and send power to the next machine.</p>
           <p id="world-status" role="status"></p>
           <details class="world-nav">
             <summary data-en="Text map" data-es="Mapa en texto">Text map</summary>

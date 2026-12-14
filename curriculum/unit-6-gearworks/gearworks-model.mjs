@@ -112,8 +112,8 @@ export const PROBLEMS = [
     pts: 1,
     type: "multi",
     prompt: {
-      en: "Which expressions are equivalent to 3⁵? Choose all that apply.",
-      es: "¿Qué expresiones son equivalentes a 3⁵? Elige todas las que apliquen.",
+      en: "Wire the calibrator to every circuit whose value matches 3⁵. Choose all that apply.",
+      es: "Conecta el calibrador a cada circuito cuyo valor coincida con 3⁵. Elige todas las opciones correctas.",
     },
     options: [
       { id: "A", en: "3 · 5", es: "3 · 5", why: { en: "3 · 5 multiplies the base by the exponent one time. That is 15, not 243.", es: "3 · 5 multiplica la base por el exponente una vez. Eso es 15, no 243." } },
@@ -189,8 +189,8 @@ export const PROBLEMS = [
     pts: 1,
     type: "choice",
     prompt: {
-      en: "A student evaluates 4³ − (2½ + 5) − 18 ÷ 6. Which statement correctly describes how to evaluate 4³?",
-      es: "Un estudiante evalúa 4³ − (2½ + 5) − 18 ÷ 6. ¿Qué enunciado describe correctamente cómo evaluar 4³?",
+      en: "The fabricator runs 4³ − (2½ + 5) − 18 ÷ 6. Choose the instruction that tells it how to compute 4³.",
+      es: "El fabricador usa 4³ − (2½ + 5) − 18 ÷ 6. Elige la instrucción para calcular 4³.",
     },
     options: [
       { id: "A", en: "Multiply 4 by 3.", es: "Multiplicar 4 por 3.", why: { en: "4 · 3 = 12. The exponent is not a multiplier; it counts factors.", es: "4 · 3 = 12. El exponente no es un multiplicador; cuenta factores." } },
@@ -329,8 +329,8 @@ export const PROBLEMS = [
     pts: 1,
     type: "multi",
     prompt: {
-      en: "Which sentences about 5y + ¼ + 3w² + 8w + 2 are true? Choose all that apply.",
-      es: "¿Qué enunciados sobre 5y + ¼ + 3w² + 8w + 2 son verdaderos? Elige todos los que apliquen.",
+      en: "Program the sorter for 5y + ¼ + 3w² + 8w + 2. Select every true instruction about its parts.",
+      es: "Programa el clasificador para 5y + ¼ + 3w² + 8w + 2. Elige cada instrucción correcta sobre sus partes.",
     },
     options: [
       { id: "A", en: "5, 3 and 8 are coefficients.", es: "5, 3 y 8 son coeficientes.", why: { en: "Each number multiplies a variable, so each is a coefficient.", es: "Cada número multiplica una variable, así que cada uno es un coeficiente." } },
@@ -392,8 +392,8 @@ export const PROBLEMS = [
     pts: 1,
     type: "entry",
     prompt: {
-      en: "Each goodie bag needs ¾ yard of ribbon. The club makes 24 bags and uses 5 more yards for banners. The expression 24r + b gives the total ribbon, where r is the ribbon per bag and b is the ribbon for banners. How many total yards does the club use?",
-      es: "Cada bolsa necesita ¾ yarda de cinta. El club hace 24 bolsas y usa 5 yardas más para pancartas. La expresión 24r + b da el total de cinta, donde r es la cinta por bolsa y b la cinta para pancartas. ¿Cuántas yardas usa el club en total?",
+      en: "Set the ribbon cutter. It needs ¾ yard for each of 24 supply bags and 5 extra yards for safety banners. The program is 24r + b, where r is the ribbon per bag and b is the ribbon for banners. Enter the total yards to cut.",
+      es: "Ajusta la cortadora de cinta. Necesita ¾ de yarda para cada una de 24 bolsas de suministros y 5 yardas más para avisos de seguridad. El programa es 24r + b, donde r es la cinta por bolsa y b la cinta para los avisos. Escribe el total de yardas.",
     },
     fields: [
       { key: "value", label: { en: "Total yards", es: "Yardas en total" }, suffix: "yd", accept: ["23"], numeric: 23, width: "sm" },
@@ -540,8 +540,8 @@ export const PROBLEMS = [
     pts: 1,
     type: "entry",
     prompt: {
-      en: "Evaluate 5 + 3(n − 2) when n = 4.",
-      es: "Evalúa 5 + 3(n − 2) cuando n = 4.",
+      en: "Program the press. Its setting is 5 + 3(n − 2). Enter the output for n = 4.",
+      es: "Programa la prensa. Su ajuste es 5 + 3(n − 2). Escribe el resultado cuando n = 4.",
     },
     fields: [
       { key: "value", label: { en: "Value", es: "Valor" }, accept: ["11"], numeric: 11, width: "sm" },
@@ -594,6 +594,7 @@ export const PROBLEMS = [
   /* --------------------------------------------------------------- GEARS ---- */
   {
     id: "gears-trays",
+    packing: { field: "trays", totals: [36, 60] },
     station: "gears",
     dok: 2,
     pts: 2,
@@ -681,13 +682,14 @@ export const PROBLEMS = [
   },
   {
     id: "gears-lcm-69",
+    machinePeriods: [8, 12],
     station: "gears",
     dok: 1,
     pts: 1,
     type: "entry",
     prompt: {
-      en: "Two signal beacons flash every 8 seconds and every 12 seconds. If they flash together now, when will they flash together again?",
-      es: "Dos balizas parpadean cada 8 segundos y cada 12 segundos. Si parpadean juntas ahora, ¿cuándo volverán a coincidir?",
+      en: "The wire breaker needs both signal beacons to flash together. They flash every 8 and 12 seconds, starting together now. Set the breaker to the first second when both flash again.",
+      es: "Para cortar la corriente, las dos balizas deben parpadear a la vez. Parpadean cada 8 y 12 segundos y empiezan juntas. Ajusta el interruptor al primer segundo en que vuelvan a coincidir.",
     },
     fields: [
       { key: "lcm", label: { en: "LCM(8, 12) in seconds =", es: "mcm(8, 12) en segundos =" }, accept: ["24"], numeric: 24, width: "sm" },
@@ -790,13 +792,14 @@ export const PROBLEMS = [
   },
   {
     id: "gears-tanks",
+    packing: { field: "tanks", totals: [32, 48] },
     station: "gears",
     dok: 2,
     pts: 2,
     type: "entry",
     prompt: {
-      en: "The crew has 32 power cells and 48 lenses. Pack them into identical repair kits with none left over. How many kits can they make, and how many of each part goes in one kit?",
-      es: "El equipo tiene 32 celdas de energía y 48 lentes. Empácalas en kits de reparación idénticos sin que sobren. ¿Cuántos kits pueden hacer y cuántas piezas de cada tipo van en un kit?",
+      en: "The crew has 32 power cells and 48 lenses. Pack them into identical repair kits with none left over. What is the greatest number of kits they can make, and how many of each part goes in one kit?",
+      es: "El equipo tiene 32 celdas de energía y 48 lentes. Empácalas en kits de reparación idénticos sin que sobren. ¿Cuál es el mayor número de kits que pueden hacer y cuántas piezas de cada tipo van en cada kit?",
     },
     fields: [
       { key: "tanks", label: { en: "Repair kits", es: "Kits de reparación" }, accept: ["16"], numeric: 16, width: "xs" },
@@ -941,10 +944,12 @@ export function normalize(raw) {
 export function toNumber(raw) {
   const s = normalize(raw).replace(/,/g, "");
   if (!s) return Number.NaN;
-  const mixed = s.match(/^(-?\d+)(\d+)\/(\d+)$/);
+  const mixed = String(raw).trim().replace(/[−–—]/g, "-").match(/^([+-]?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
   if (mixed) {
     const whole = Number(mixed[1]);
-    const frac = Number(mixed[2]) / Number(mixed[3]);
+    const denominator = Number(mixed[3]);
+    if (denominator === 0) return Number.NaN;
+    const frac = Number(mixed[2]) / denominator;
     return whole < 0 ? whole - frac : whole + frac;
   }
   if (/^-?\d+(?:\.\d+)?\/-?\d+(?:\.\d+)?$/.test(s)) {
