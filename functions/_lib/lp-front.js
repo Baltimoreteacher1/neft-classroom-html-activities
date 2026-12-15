@@ -20,6 +20,8 @@ const FRONT_PREFIXES = [
   "/about",
   "/search",
   "/styleguide",
+  // Strategy Studio, the teacher workspace (tools/lp/site/strategies.mjs).
+  "/strategies",
   // The Teach-Back Postcard family view (docs/teach-back-echo.md). Only this sub-path: /family/bcpss stays a lab path.
   "/family/postcard",
 ];

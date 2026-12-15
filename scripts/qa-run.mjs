@@ -584,6 +584,12 @@ const COVERAGE = [
     /^(lp\/assets\/teachback\/.*|bcpss-teachers\/home-echo\/.*|tools\/lp\/site\/(postcards|postcard-page|review-status)\.mjs)$/,
     ["test:teachback", "validate:lp", "validate:language-framework", "validate:js-syntax", "check"],
   ],
+  // Strategy Studio (/strategies/, docs/language-page/strategy-studio/): content validator, rule/data-layer tests and
+  // the Teacher Hub widgets and Language Quest guide links that read its files.
+  [
+    /^(lp\/assets\/strategies\/.*|lp\/strategies\/.*|tools\/lp\/strategies(\/.*|\.test\.mjs)|tools\/lp\/data\/strategies\/.*|tools\/lp\/data\/i18n\/(strategies|ss-[a-z]+)\.json|tools\/lp\/site\/strategies\.mjs|functions\/strategies\/.*|access-teacher\/strategy-widgets\.js)$/,
+    ["validate:strategies", "test:strategies", "validate:lp", "validate:js-syntax", "check"],
+  ],
   // The Language Page front layer (thelanguagepage.com): generated pages in lp/, their generator, data and gates in
   // tools/lp/, and the generated route table. validate:lp is the browser-free half of check:lp (links, URL
   // preservation, no purple, content, math, privacy, disclaimer, i18n, freshness); `npm run check:lp` adds axe,

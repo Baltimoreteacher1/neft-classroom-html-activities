@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { importedStrings } from "../../lib/language-catalog.mjs";
 import { liveLanguages, loadRegistry } from "../../lib/language-registry.mjs";
+import { loadStrategyData } from "../strategies/load.mjs";
 import { pathfinderStrings } from "./pathfinder.mjs";
 import { CLUSTERS, DOMAINS } from "./util.mjs";
 import { loadTermPictures } from "./words.mjs";
@@ -105,7 +106,9 @@ export function loadData(root) {
     fs.existsSync(path.join(base, f)) ? readJson(path.join(base, f)) : fallback;
   const teachback = optional("teachback.json", { $comment: "stub", questions: {}, routine: {} });
   const spanishReview = optional("spanish-review.json", { $comment: "stub", sets: {} });
+  const strategies = loadStrategyData(root);
   return {
+    strategies,
     searchAliases,
     i18n,
     languages,

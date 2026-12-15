@@ -1,0 +1,41 @@
+# Strategy Studio: integration notes
+
+How Strategy Studio (`thelanguagepage.com/strategies/`) fits into the existing site. Read this before you change it.
+
+## Stack audit (2026-12-14)
+
+| Concern                             | What the site already had                                                                                                                                                                        | What Strategy Studio does                                                                                                                                                                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting                             | Cloudflare Pages, one repo serves eduwonderlab.com and thelanguagepage.com. Deploys go through `npm run ship` (cherry-pick to `main`).                                                           | Same. There is no new service, binding, Worker or secret.                                                                                                                                                                                                                          |
+| Pages                               | The front layer: generated static pages in `lp/` from `tools/lp/build-site.mjs` and the renderers in `tools/lp/site/`. Served by `functions/_lib/lp-front.js` for the paths in `FRONT_PREFIXES`. | Adds `/strategies` to `FRONT_PREFIXES` and a mount file, `functions/strategies/[[path]].js`. All pages come from `tools/lp/site/strategies.mjs`.                                                                                                                                   |
+| Layout, header, footer, breadcrumbs | `layout.mjs page()`, `NAV`, the footer columns, `heroBand`.                                                                                                                                      | Reused as they are. Adds a "Strategy Studio" item to `NAV`, the footer Teachers column, the home "Also here" line and the Teacher Hub site nav.                                                                                                                                    |
+| i18n                                | `tools/lp/data/i18n.json` plus fragments in `tools/lp/data/i18n/*.json`. The client reads `#lp-i18n`, and gate G-12 checks the keys.                                                             | Fragments `strategies.json` and `ss-*.json`. Keys that start with `ss.` are embedded only on `/strategies/` pages (`routes.mjs add()`), so other pages do not grow.                                                                                                                |
+| CSP                                 | Front layer: `script-src 'self'`, `style-src 'self'`, `connect-src 'self'`.                                                                                                                      | No inline scripts or styles. Fetches go only to same-origin `/lp/assets/strategies/*.json`.                                                                                                                                                                                        |
+| Sitemap, search, meta/OG            | Generated from the routes (`lp/routes.json`, `functions/_lib/lp-routes.js`), `searchIndex`, and the `page()` meta.                                                                               | Every page is a route, so the sitemap, search entries (`k: tool/guide`), canonical, OG and BreadcrumbList are automatic.                                                                                                                                                           |
+| Student data                        | Teacher Hub roster `accessTeacher:v1:roster`, official results `accessTeacher:v1:officialResults`, Practice Lab `accessPracticeLab:v1:*`, WIDA Data Studio stores. All are browser-only.         | No new student repository. My Class writes students to the Hub roster and official levels to the Hub official-results store. Strategy Studio keeps only its extra fields under `lp:strategies` (one module: `lp/assets/strategies/data.js`, with a schema version and migrations). |
+| Analytics                           | Anonymous counts (`shared/signals`) on some front-layer pages, which visitors can turn off.                                                                                                      | Strategy Studio pages set `noSignals`, so nothing is counted. Usage insights live only in `lp:strategies.events` on the device.                                                                                                                                                    |
+| Exports                             | Conference kit DOCX bundle built with vite.                                                                                                                                                      | A separate bundle, `lp/assets/strategies/export.bundle.js` (`npm run build:strategies-export`), loaded only when someone picks DOCX/PPTX.                                                                                                                                          |
+
+## Two-way links
+
+- **Strategy page → Language Quest.** Each strategy page lists missions with an overlapping grade, a shared domain and a shared Key Language Use (`missionsFor`, computed at build). Each also lists the front-layer practice pages for its grades and primary domain, plus the full Practice Lab.
+- **Mission → strategies.**
+  - The Language Mission page (`/practice/grades-6-8/missions/community-garden/`) renders "Teach it with these strategies" at build (`missionStrategiesBlock`).
+  - Language Quest's Teacher Mission Hub guide (`/access-practice-lab/quest/teacher/<id>`) reads `lp/assets/strategies/mission-links.json` and shows the same section. These links are teacher-facing, so the student mission player is unchanged.
+- **Practice Lab → My Class.** My Class reads `accessPracticeLab:v1:*` records. These are per device, not per student. The teacher picks the student and confirms, and the result is stored as a practice estimate (A≈1.5, B≈3.5, C≈5.5). It is never stored as official.
+- **Teacher Hub widgets.** `access-teacher/strategy-widgets.js` adds Saved strategies, Class snapshot and Goals due under "My class". Browser storage belongs to one site address, so on eduwonderlab.com the widgets show the empty state and link to thelanguagepage.com.
+
+## Data layer contract
+
+`lp/assets/strategies/data.js` is the only code that writes Strategy Studio state. Its rules:
+
+- **`lp:strategies` state** holds `schemaVersion`, `prefs`, `saved`, `planner`, `lessons`, `profiles` (keyed by Hub roster id), `classes`, `groups`, `goals` (with `evidence`), `modules`, `forms` and `events`.
+- **Migrations are additive.** A save from a newer schema opens read-only.
+- **Levels keep their source:** `official` (Hub official results), `teacher` (dated observation) or `estimate` (practice, a fallback only). `engine.domainLevel` picks the newest official or teacher level, and an estimate never outranks either.
+- **Backup** exports every `lp:*`, `accessPracticeLab:*` and `accessTeacher:*` key. Restore accepts only those prefixes.
+- **Demo mode** is a synthetic class held in memory. It never writes the real keys.
+
+## What did not change
+
+- Every existing URL answers as before. `validate:route-contract` passes.
+- The student-facing Language Quest player, ACCESS practice, the WIDA Data Studio and the Teacher Hub logic are unchanged. The only additions are the Hub nav link, the Hub widget script and the Quest teacher-guide section.
