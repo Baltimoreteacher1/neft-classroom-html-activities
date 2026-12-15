@@ -8,6 +8,7 @@ import { scanIdentifiers } from "../../../lp/assets/strategies/curriculum/identi
 import { looksLikeFullName } from "../../../lp/assets/strategies/engine.js";
 import { KINDS, ORIGINS, safeHref } from "../../../lp/assets/strategies/lesson/schema.js";
 import { onlyKeys } from "./core.js";
+import { VOCAB_ALLOWLIST } from "./vocab-allowlist.generated.js";
 
 export const MAX_LESSONS = 120;
 export const MAX_STEPS = 12;
@@ -28,10 +29,15 @@ const allOk = (list, max, fn) => {
   return out.every((x) => x !== null) ? out : null;
 };
 
-/** A vocabulary entry: letters, spaces, apostrophes and hyphens, up to 40 characters, and nothing person-shaped. */
+/**
+ * A vocabulary entry must be a term from the site's curated glossary (data/family-glossary.json, English or Spanish),
+ * stored lower-cased. A shape check alone let through names typed in lower case and short notes; a closed list does
+ * not. The identifier checks stay as a second line in case the glossary ever gains something person-shaped.
+ */
 export function cleanWord(v) {
   if (typeof v !== "string") return null;
-  const w = v.normalize("NFC").trim();
+  const w = v.normalize("NFC").trim().toLowerCase();
+  if (!VOCAB_ALLOWLIST.has(w)) return null;
   if (!/^\p{L}[\p{L}' -]{0,39}$/u.test(w) || /\s{2,}/.test(w)) return null;
   if (looksLikeFullName(w)) return null;
   if (scanIdentifiers({ parts: [{ n: 1, text: [w] }] }).length) return null;
@@ -54,8 +60,11 @@ function cleanRatio(ratio) {
 }
 function cleanSource(source) {
   if (!onlyKeys(source, ["kind", "ref"]) || !SOURCE_KINDS.includes(source.kind)) return null;
+  // A page is a plain path on this site: no query, fragment or escapes, which could carry a name.
   const ok =
-    source.kind === "page" ? safeHref(source.ref) === source.ref && source.ref : isRef(source.ref);
+    source.kind === "page"
+      ? safeHref(source.ref) === source.ref && /^\/[a-z0-9/_.-]{0,120}$/.test(source.ref)
+      : isRef(source.ref);
   return ok ? { kind: source.kind, ref: source.ref } : null;
 }
 

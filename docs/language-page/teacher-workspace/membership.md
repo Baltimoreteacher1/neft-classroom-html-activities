@@ -160,6 +160,10 @@ The unit is one accepted teacher request: it has passed the route's own sign-in,
 
 The table holds adult id, quota, month, route and a number. No prompt, output, passage or name.
 
+When the model gives no reply, the provider fails or the request is cancelled, the route gives the unit back (`refund()`), so an outage does not spend a teacher's allowance. A reply that arrives but is unusable still counts. A store failure is logged as the error's name and the route only.
+
+**Open decision (before any pilot):** signed-out callers, and callers who use a class passcode or the site key instead of a Connect session, are not metered here. That keeps everything free today exactly as it is, but it means a monthly allowance only binds signed-in teachers. Before entitlements are ever enforced, decide whether the metered routes should require a Connect teacher session or carry a per-IP monthly cap.
+
 ## Bundled downloads
 
 A card on the preview account page. It exists only when accounts are on (`WORKSPACE_ENABLED` and its needs, preview only, because the account page is built only for the preview) **and** `GET me` lists `bundle_exports`. Signed out, accounts off, production, or a signed-in teacher whose plan lacks it: the card is not in the page. In the free beta (entitlements off) everyone has it, and nothing on it mentions a price.
@@ -227,7 +231,7 @@ lesson = { id, steps: [ { kind: read|predict|model|claim|groups|sort|sequence|ex
            sources: [ { kind: activity|strategy|pack, ref } | { kind: page, ref: a path on this site } ] }
 ```
 
-Titles, scene text, notes, answers, class lists and pictures have no field. Each vocabulary entry is refused if it looks like a full name or if the curriculum import's identifier check (`curriculum/identifiers.js`) finds an email address, phone number, id or name in it. Limits: 120 lessons, 12 steps, 12 sources, 4 KB stored.
+Titles, scene text, notes, answers, class lists and pictures have no field. Each vocabulary entry must be a term from the curated glossary (`data/family-glossary.json`, English or Spanish; generated into `vocab-allowlist.generated.js` by `tools/lp/workspace/build-vocab-allowlist.mjs`, checked for staleness by a test) and is stored lower-cased; the identifier checks stay as a second line. A `page` source is a plain path on this site: no query, fragment or escapes. Limits: 120 lessons, 12 steps, 12 sources, 4 KB stored.
 
 Records are versioned like plans. A save over an older revision gets `409 conflict` with the current copy, which a page shows as "A newer copy is on another device" with a choice to keep either. Keeping this device's copy saves over the revision just shown, so the last write wins. `sync/remove` takes `kind: "lesson"`. Reading, export and delete work in every subscription state. Migration `0003_sync_lessons.sql` rebuilds the sync table to allow the new kind.
 
@@ -239,7 +243,7 @@ No page sends lessons to this API yet either; the lesson editor stays on-device 
 
 - Seated members share lesson outlines (the sync shape) and curriculum scopes (`{id, items: [{kind, ref, week 1-40, order}]}`) under a grade, K to 12. Up to 200 items per school.
 - An owner marks an item "approved for our team". Who (a member id, shown to them as "you" when it is theirs) and when are stored. Changing the item clears the approval, because the lead approved the earlier version.
-- The owner, or whoever added an item, may remove it. Members without a seat neither read nor add.
+- The owner, or whoever added an item, may change or remove it; a colleague gets `403 not-yours`, and the original adder is kept. Members without a seat neither read (`GET org/library` answers `403 no-seat`) nor add. The 200-item cap counts new items only, so a full library can still be edited.
 - Seats, invites and their seven-day expiry are as before. A team always keeps one owner.
 - `GET org/quote?id=&seats=` (owners only) returns every figure for the printable quote and purchase-order sheet: reference, school, dates, seats, price per seat, total. The prices are the ones on the School Quote that was live until 2026-11-23 (tag `paid-plans-last-live`): $120 per seat per year, $96 from 20 seats. The sheet says they are preview figures and not an offer.
 

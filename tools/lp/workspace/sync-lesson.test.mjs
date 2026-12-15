@@ -172,3 +172,16 @@ test("after a subscription ends: saving stops; reading, export and delete go on"
   assert.equal((await w.call("sync/clear", { who, body: { confirm: true } })).status, 200);
   assert.deepEqual((await w.call("sync/export", { who })).data.lessons, []);
 });
+
+test("review fixes: vocabulary is the curated glossary only; page refs are plain paths", async () => {
+  const { execFileSync } = await import("node:child_process");
+  execFileSync(process.execPath, ["tools/lp/workspace/build-vocab-allowlist.mjs", "--check"]);
+  for (const word of ["maria lopez", "kai", "reads below grade level", "Ms Rivera", "iep"])
+    assert.equal(cleanLessonOutline(lesson({ vocabulary: [word] })), null, word);
+  assert.deepEqual(cleanLessonOutline(lesson({ vocabulary: ["Unit Rate", "razón"] })).vocabulary, [
+    "unit rate",
+    "razón",
+  ]);
+  for (const ref of ["/strategies/lesson/?n=Maria%20Lopez", "/strategies/#kai", "/a&b=c", "/A/B"])
+    assert.equal(cleanLessonOutline(lesson({ sources: [{ kind: "page", ref }] })), null, ref);
+});

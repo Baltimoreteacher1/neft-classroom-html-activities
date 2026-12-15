@@ -5,7 +5,7 @@
 import { ROUTE_POLICY } from "../ai-guard.js";
 import { accessFor, whoIs } from "./account.js";
 import { allowance, monthOf, QUOTAS, quotaFor } from "./benefits.js";
-import { DAY, ensureAccount, get, json, privateHash, run } from "./core.js";
+import { ensureAccount, get, json, limited, run } from "./core.js";
 import { workspaceFeatures } from "./features.js";
 
 /** Requests per account per window across every metered route, apart from the monthly allowance. */
@@ -54,20 +54,6 @@ export const METER_ANSWERS = Object.freeze({
   },
 });
 
-async function accountLimited(db, env, teacherId, now) {
-  const bucket = await privateHash(env, "limit-account-meter", teacherId);
-  const window = Math.floor(now / ACCOUNT_RATE.windowMs) * ACCOUNT_RATE.windowMs;
-  const row = await get(
-    db,
-    `INSERT INTO workspace_rate(bucket, window, hits) VALUES (?,?,1)
-     ON CONFLICT(bucket, window) DO UPDATE SET hits=hits+1 RETURNING hits`,
-    bucket,
-    window,
-  );
-  if (row.hits === 1) await run(db, "DELETE FROM workspace_rate WHERE window<?", now - DAY);
-  return row.hits > ACCOUNT_RATE.max;
-}
-
 /** Monthly total for one quota across routes. */
 export async function usedThisMonth(db, teacherId, quota, now) {
   const row = await get(
@@ -84,6 +70,18 @@ export async function usedThisMonth(db, teacherId, quota, now) {
  * Add `amount` to this month's count only if the total stays within `limit`. One statement: D1 runs it alone, so two
  * requests sent together cannot both pass on the last unit. Returns true when recorded.
  */
+/** Undo one `consume` of `amount` this month on `route`. Never below zero. */
+export const giveBack = (db, { teacherId, quota, route, now, amount }) =>
+  run(
+    db,
+    `UPDATE workspace_usage SET amount=MAX(0, amount-?) WHERE teacher_id=? AND quota=? AND month=? AND route=?`,
+    amount,
+    teacherId,
+    quota,
+    monthOf(now),
+    route,
+  );
+
 export async function consume(db, { teacherId, quota, route, now, amount, limit }) {
   const month = monthOf(now);
   const fits = `(SELECT COALESCE(SUM(amount), 0) FROM workspace_usage WHERE teacher_id=? AND quota=? AND month=?) + ? <= ?`;
@@ -140,8 +138,9 @@ export async function meter({
     if (!who.teacherId) return { proceed: true, metered: false };
     const { teacherId } = who;
     const db = env.WORKSPACE_DB;
-    const ctx = { db, env, features, now };
-    if (await accountLimited(db, env, teacherId, now)) return refuse(METER_ANSWERS.rate, 429);
+    const ctx = { db, env, features, now, request };
+    const rated = limited(ctx, "account-meter", ACCOUNT_RATE.max, ACCOUNT_RATE.windowMs, teacherId);
+    if (await rated) return refuse(METER_ANSWERS.rate, 429);
     const { sources } = await accessFor(ctx, teacherId);
     const capability = QUOTAS[quota].capability;
     const used = await usedThisMonth(db, teacherId, quota, now);
@@ -156,8 +155,16 @@ export async function meter({
     const limit = quotaFor({ enforced: true, sources }, quota);
     if (!(await consume(db, { teacherId, quota, route, now, amount, limit })))
       return refuse(overAnswer, 429);
-    return { proceed: true, metered: true, teacherId, remaining: answer.remaining - amount };
-  } catch {
+    // A failure the teacher did not cause (no reply, provider down, cancelled) gives the unit back.
+    const refund = () => giveBack(db, { teacherId, quota, route, now, amount }).catch(() => {});
+    // What is left after this request, read after the write so it is right under concurrency too.
+    const remaining = Math.max(0, limit - (await usedThisMonth(db, teacherId, quota, now)));
+    return { proceed: true, metered: true, teacherId, remaining, refund };
+  } catch (error) {
+    // The error's name and the route only: never a body, id or message that could carry text.
+    console.warn(
+      JSON.stringify({ meter: "usage-unavailable", route, error: error?.name || "Error" }),
+    );
     return refuse(METER_ANSWERS.down, 503);
   }
 }

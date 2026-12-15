@@ -74,7 +74,11 @@ async function list({ db }, org) {
   }));
 }
 
-/** Seated members share; changing an item clears its approval, because the lead approved the earlier version. */
+/**
+ * Seated members share; changing an item clears its approval, because the lead approved the earlier version. Only the
+ * person who added an item, or an owner, may change it, and the original adder is kept. The cap counts new items only,
+ * so a full library can still be edited.
+ */
 async function add({ db, body, now }, org) {
   if (!org.seat) return fail("no-seat", 403);
   const kind = body.kind;
@@ -87,11 +91,13 @@ async function add({ db, body, now }, org) {
   const done = await run(
     db,
     `INSERT INTO workspace_org_item(org_id, kind, item_id, grade, data, added_by, added_at)
-     SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM workspace_org_item WHERE org_id=?) < ?
+     SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM workspace_org_item WHERE org_id=? AND kind=? AND item_id=?)
+       OR (SELECT COUNT(*) FROM workspace_org_item WHERE org_id=?) < ?
      ON CONFLICT(org_id, kind, item_id) DO UPDATE SET grade=excluded.grade, data=excluded.data,
-       added_by=excluded.added_by, added_at=excluded.added_at,
+       added_at=excluded.added_at,
        approved_by=CASE WHEN data=excluded.data AND grade=excluded.grade THEN approved_by END,
-       approved_at=CASE WHEN data=excluded.data AND grade=excluded.grade THEN approved_at END`,
+       approved_at=CASE WHEN data=excluded.data AND grade=excluded.grade THEN approved_at END
+     WHERE workspace_org_item.added_by=excluded.added_by OR ?='owner'`,
     org.id,
     kind,
     value.id,
@@ -100,9 +106,21 @@ async function add({ db, body, now }, org) {
     org.member_id,
     now,
     org.id,
+    kind,
+    value.id,
+    org.id,
     MAX_LIBRARY,
+    org.role,
   );
-  return done.meta.changes > 0 ? ok({ id: value.id }) : fail("limit", 409);
+  if (done.meta.changes > 0) return ok({ id: value.id });
+  const there = await get(
+    db,
+    "SELECT 1 AS there FROM workspace_org_item WHERE org_id=? AND kind=? AND item_id=?",
+    org.id,
+    kind,
+    value.id,
+  );
+  return there ? fail("not-yours", 403) : fail("limit", 409);
 }
 
 /** The owner, or whoever added it, may take an item out. */
@@ -147,6 +165,8 @@ async function approve({ db, body, now }, org) {
 async function quote({ db, url, now }, org) {
   if (org.role !== "owner") return fail("owner-only", 403);
   const asked = url.searchParams.get("seats");
+  // Plain digits only: "1e1", "0x10" and "2.5" are refused rather than read as numbers.
+  if (asked !== null && !/^[1-9]\d{0,2}$/.test(asked)) return fail("invalid");
   const seats = asked === null ? org.seat_limit : Number(asked);
   if (!isInt(seats, 1, SCHOOL_QUOTE.maxSeats)) return fail("invalid");
   const used = await get(db, "SELECT COUNT(*) AS n FROM workspace_org_seat WHERE org_id=?", org.id);
@@ -177,7 +197,9 @@ export const LIBRARY_POST = Object.freeze({
   "library-approve": approve,
 });
 export const LIBRARY_GET = Object.freeze({
-  library: (ctx, org) => list(ctx, org).then((items) => ok({ items })),
+  // Like the detail view: a member without a seat reads nothing.
+  library: async (ctx, org) =>
+    org.seat ? ok({ items: await list(ctx, org) }) : fail("no-seat", 403),
   quote,
 });
 /** Library items for the team detail view: seated members only, like packs. */

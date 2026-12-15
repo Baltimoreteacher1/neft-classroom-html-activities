@@ -197,3 +197,18 @@ test("student, family and answer-from-authored routes never import the meter", (
     ].sort(),
   );
 });
+
+test("a failure the teacher did not cause gives the unit back", async () => {
+  const w = await world();
+  const teacher = await w.person("teacher");
+  const first = await draft(w, teacher);
+  assert.equal(first.remaining, SIGNED_IN_BASE.quotas.ai_drafts - 1);
+  await first.refund();
+  assert.equal(
+    usage(w).reduce((s, r) => s + r.amount, 0),
+    0,
+  );
+  // Never below zero, even if called twice.
+  await first.refund();
+  assert.equal(usage(w)[0].amount, 0);
+});

@@ -94,6 +94,7 @@ export const onRequest = handler({
       allowGemini: true,
       route: "language-guide/insights",
     });
+    if (!reply) await metered.refund?.();
     const insights = reply ? readInsights(reply.text, top) : null;
     return insights ? { ...base, source: reply.source, ...insights } : base;
   },

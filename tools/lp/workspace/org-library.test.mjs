@@ -172,3 +172,37 @@ test("with the school pilot off, none of it exists", async () => {
   const t = await prod.person("teacher");
   assert.equal((await prod.call("org/quote?id=x", { who: t })).status, 404);
 });
+
+test("review fixes: unseated read, a colleague's item, and edits at the cap", async () => {
+  const w = await world();
+  const s = await school(w);
+  const t1 = await s.join(2);
+  const t2 = await s.join(3);
+  const add = (body, who) => s.post("library-add", { orgId: s.orgId, ...body }, who);
+  assert.equal((await add({ kind: "lesson", grade: "6", lesson: lesson() }, t1)).status, 200);
+  // A seated colleague cannot take over t1's item, even with identical content; the owner can edit it.
+  const taken = await add({ kind: "lesson", grade: "6", lesson: lesson() }, t2);
+  assert.deepEqual([taken.status, taken.data.error], [403, "not-yours"]);
+  assert.equal(
+    (await s.post("library-remove", { orgId: s.orgId, kind: "lesson", id: "ratio-tables" }, t2))
+      .status,
+    404,
+  );
+  assert.equal((await add({ kind: "lesson", grade: "7", lesson: lesson() }, s.owner)).status, 200);
+  assert.equal((await s.get("library", t1)).data.items[0].addedByYou, true);
+  // Unseated: GET library is refused, not just hidden in the detail view.
+  await s.post("seat", { orgId: s.orgId, memberId: t2.memberId, assigned: false });
+  const read = await s.get("library", t2);
+  assert.deepEqual([read.status, read.data.error], [403, "no-seat"]);
+  // Fill the library to its cap: a new item is refused, an existing one can still be edited.
+  const fill = w.sqlite.prepare(
+    "INSERT INTO workspace_org_item(org_id, kind, item_id, grade, data, added_by, added_at) VALUES (?,?,?,?,?,?,?)",
+  );
+  for (let i = 1; i < 200; i++) fill.run(s.orgId, "scope", `s-${i}`, "6", "{}", "x", w.now);
+  assert.equal((await add({ kind: "scope", grade: "6", scope }, t1)).status, 409);
+  assert.equal(
+    (await add({ kind: "lesson", grade: "6", lesson: lesson({ vocabulary: ["rate"] }) }, t1))
+      .status,
+    200,
+  );
+});

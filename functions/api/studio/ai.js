@@ -243,10 +243,14 @@ export const onRequest = handler({
         request.signal,
       );
     } catch (err) {
+      await metered.refund?.();
       if (err?.name === "AbortError") return json({ ok: false, error: "cancelled" }, 499);
       throw err;
     }
-    if (!reply) return json({ ok: false, error: "ai-unavailable", message: UNAVAILABLE }, 503);
+    if (!reply) {
+      await metered.refund?.();
+      return json({ ok: false, error: "ai-unavailable", message: UNAVAILABLE }, 503);
+    }
     const activity = acceptReply(firstJsonObject(reply.text), req);
     if (!activity) return json({ ok: false, error: "ai-bad-reply", message: BAD_REPLY }, 502);
     const { errors, warnings } = validateActivity(activity);

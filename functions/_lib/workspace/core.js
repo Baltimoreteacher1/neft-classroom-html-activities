@@ -86,9 +86,10 @@ export async function equalSecret(env, a, b) {
   return equalBytes(x, y);
 }
 
-export async function limited({ db, env, request, now }, route, limit, windowMs = 600_000) {
-  const ip = request.headers.get("CF-Connecting-IP") || "local";
-  const bucket = await privateHash(env, `limit-${route}`, ip);
+/** Count one hit for `key` (the caller's IP unless given) on `route`; true when over `limit` in the window. */
+export async function limited({ db, env, request, now }, route, limit, windowMs = 600_000, key) {
+  const who = key ?? (request.headers.get("CF-Connecting-IP") || "local");
+  const bucket = await privateHash(env, `limit-${route}`, who);
   const window = Math.floor(now / windowMs) * windowMs;
   const row = await get(
     db,

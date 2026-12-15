@@ -237,7 +237,7 @@ export function createQuickPanel(store, { S, ai, nav, goTo, saver, goContent, op
           status.textContent = aiNote;
           // One next step when the server names one (the account page), and only a same-site path.
           const href = res?.action?.href;
-          if (typeof href === "string" && href.startsWith("/") && !href.startsWith("//"))
+          if (typeof href === "string" && /^\/[a-z0-9][a-z0-9/_-]*\/?$/.test(href))
             status.append(" ", h("a", { href }, S("See your plan", "Ver su plan")));
           return;
         }
