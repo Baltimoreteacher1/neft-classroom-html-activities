@@ -206,10 +206,23 @@ function lcm(a, b) {
 }
 
 /**
+ * Bench settings whose readout would state the answer to a machine question. The picture stays,
+ * so students can still build and count; the result shows once that question is solved.
+ */
+const MACHINE_POWERS = [
+  ["core-evaluate-2-6", 3, 4],
+  ["core-equivalent-3-5", 3, 5],
+  ["core-cube-volume", 6, 3],
+  ["core-power-meaning", 4, 3],
+  ["reactor-compare-powers", 5, 3],
+];
+const MACHINE_TILES = [["line-distribute-four", 4, 2, 3]];
+
+/**
  * Interactive Holo-Bench manipulative mounted in the console side rail.
  * Modes: "core" (Powers), "line" (Algebra Tiles), "gears" (GCF Crates & LCM Gears).
  */
-export function createHoloBench(root, { getLang, onTinker, onPreview } = {}) {
+export function createHoloBench(root, { getLang, onTinker, onPreview, isUnsolved = () => false } = {}) {
   const bench = {
     tab: "core",
     // Power Lab state
@@ -406,7 +419,14 @@ export function createHoloBench(root, { getLang, onTinker, onPreview } = {}) {
       : same
         ? `Here ${bench.base} × ${bench.exp} also gives ${trapVal}. Try another exponent.`
         : `Not ${bench.base} × ${bench.exp} = ${trapVal}!`;
-    readout.textContent = `${bench.base}${SUP[bench.exp]} = ${chain} = ${powerVal}  (${contrast})`;
+    const onMachine = MACHINE_POWERS.some(
+      ([id, base, exp]) => base === bench.base && exp === bench.exp && isUnsolved(id),
+    );
+    readout.textContent = onMachine
+      ? es
+        ? `${bench.base}${SUP[bench.exp]} = ?  Esta está en una máquina. Resuélvela allí primero.`
+        : `${bench.base}${SUP[bench.exp]} = ?  This one is on a machine. Work it out there first.`
+      : `${bench.base}${SUP[bench.exp]} = ${chain} = ${powerVal}  (${contrast})`;
 
     stage.append(controls, svg, readout);
   }
@@ -536,9 +556,18 @@ export function createHoloBench(root, { getLang, onTinker, onPreview } = {}) {
     const readout = document.createElement("p");
     readout.className = "hb-readout";
     readout.setAttribute("aria-live", "polite");
-    readout.textContent = es
-      ? `${bench.groups}(${bench.xCoef}x + ${bench.constTerm}) = ${totalX}x + ${totalC} · Con x = ${bench.xVal} → ${evaluated}`
-      : `${bench.groups}(${bench.xCoef}x + ${bench.constTerm}) = ${totalX}x + ${totalC} · At x = ${bench.xVal} → ${evaluated}`;
+    const onMachine = MACHINE_TILES.some(
+      ([id, groups, x, c]) =>
+        groups === bench.groups && x === bench.xCoef && c === bench.constTerm && isUnsolved(id),
+    );
+    const expression = `${bench.groups}(${bench.xCoef}x + ${bench.constTerm})`;
+    readout.textContent = onMachine
+      ? es
+        ? `${expression} = ?  Esta está en una máquina. Cuenta las fichas.`
+        : `${expression} = ?  This one is on a machine. Count the tiles.`
+      : es
+        ? `${expression} = ${totalX}x + ${totalC} · Con x = ${bench.xVal} → ${evaluated}`
+        : `${expression} = ${totalX}x + ${totalC} · At x = ${bench.xVal} → ${evaluated}`;
 
     stage.append(controls, subRow, svg, readout);
   }

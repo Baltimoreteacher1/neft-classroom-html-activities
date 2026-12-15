@@ -2393,6 +2393,7 @@ if (prefersReduced) {
 
 holoBench = createHoloBench($("#holo-bench"), {
   getLang: () => state.lang,
+  isUnsolved: (id) => !state.records[id]?.solved,
   onTinker: () => {
     if (!state.tinkered) {
       state.tinkered = true;
