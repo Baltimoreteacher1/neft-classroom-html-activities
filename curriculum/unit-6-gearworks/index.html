@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts/hub-curriculum.css">
-<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css?v=machines">
+<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css?v=spark6">
 <script async src="/assets/vendor/es-module-shims-1.10.0.js"></script>
 <script type="importmap">
 {
@@ -68,6 +68,14 @@
         <span><span aria-hidden="true">⚙</span> <b id="bolt-count" aria-live="polite">0</b> <span data-en="bolts" data-es="pernos">bolts</span></span>
         <span><span aria-hidden="true">✦</span> <b id="chain-count" aria-live="polite">0</b> <span data-en="chain" data-es="racha">chain</span></span>
       </div>
+      <button class="icon-btn icon-btn--bot" type="button" id="garage-btn">
+        <span class="hud-bot-avatar" id="hud-bot-avatar" aria-hidden="true"></span>
+        <span data-en="Bot Garage" data-es="Taller robot">Bot Garage</span>
+        <b class="hud-badge-pill" id="badge-count">0/9</b>
+      </button>
+      <button class="icon-btn icon-btn--spark" type="button" id="spark-btn">
+        <span aria-hidden="true">⚡</span><span data-en="Bonus Sparks" data-es="Chispas extra">Bonus Sparks</span>
+      </button>
       <button class="icon-btn" type="button" id="lang-btn" aria-label="Cambiar a español">
         <span aria-hidden="true">ES</span><span class="sr-only" data-en="Switch to Spanish" data-es="Cambiar a inglés">Switch to Spanish</span>
       </button>
@@ -96,6 +104,7 @@
         </ul>
         <div class="cta-row">
           <button class="btn btn-primary" type="button" id="start-btn" data-en="Launch mission" data-es="Lanzar misión">Launch mission</button>
+          <button class="btn btn-teal" type="button" id="boot-garage-btn"><span aria-hidden="true">🤖</span> <span data-en="Customize Bot" data-es="Personalizar robot">Customize Bot</span></button>
           <a class="btn btn-ghost" href="/curriculum/units/#unit-6" data-en="Unit 6 hub" data-es="Unidad 6">Unit 6 hub</a>
         </div>
         <p class="boot-note" data-en="No timer. Hints are free. Every clean first try earns a bolt, and every three in a row earns a combo bolt. Misses never take away progress." data-es="Sin temporizador. Las pistas son gratis. Cada respuesta correcta al primer intento gana un perno; tres seguidas dan un perno extra de racha. Los errores nunca te quitan progreso.">No timer. Hints are free. Every clean first try earns a bolt, and every three in a row earns a combo bolt. Misses never take away progress.</p>
@@ -120,15 +129,29 @@
           <p class="eyebrow" id="world-sector"></p>
           <h2 id="world-title" tabindex="-1">Power Core</h2>
         </div>
-        <strong class="world-cells" id="world-cells"></strong>
+        <div class="world-hud-pills">
+          <strong class="world-cells" id="world-cells"></strong>
+          <span class="world-scraps" id="world-scraps"></span>
+        </div>
       </header>
+      <div class="world-toolbar" role="toolbar" aria-label="Factory floor view and bot actions">
+        <div class="cam-group" role="group" aria-label="Camera angle">
+          <button class="cam-btn" type="button" data-cam="iso" aria-pressed="true" data-en="3D Iso" data-es="3D Iso">3D Iso</button>
+          <button class="cam-btn" type="button" data-cam="top" aria-pressed="false" data-en="Top Map" data-es="Mapa alto">Top Map</button>
+          <button class="cam-btn" type="button" data-cam="bot" aria-pressed="false" data-en="Bot Cam" data-es="Cámara robot">Bot Cam</button>
+          <button class="cam-btn" type="button" data-cam="grid" aria-pressed="false" data-en="2D Grid" data-es="Cuadrícula 2D">2D Grid</button>
+        </div>
+        <button class="cam-btn cam-btn--emote" type="button" id="emote-btn">
+          <span aria-hidden="true">🤖</span> <span data-en="Bot Hop (E)" data-es="Salto robot (E)">Bot Hop (E)</span>
+        </button>
+      </div>
       <div class="world-screen" id="world-screen">
         <canvas id="world-canvas" aria-hidden="true"></canvas>
         <div class="world-grid" id="world-grid" aria-hidden="true"></div>
       </div>
       <div class="world-console">
         <div>
-          <p class="world-instructions" data-en="Steer with arrows, WASD, or the buttons. Drive to the gold machine. Solve its settings to start it and send power to the next machine." data-es="Mueve el robot con las flechas, WASD o los botones. Ve a la máquina dorada. Resuelve sus ajustes para encenderla y dar energía a la siguiente máquina.">Steer with arrows, WASD, or the buttons. Drive to the gold machine. Solve its settings to start it and send power to the next machine.</p>
+          <p class="world-instructions" data-en="Steer with arrows, WASD, the D-pad, or click/tap any safe tile to auto-drive! Find hidden golden scrap bolts and power on the gold machine." data-es="¡Mueve el robot con flechas, WASD, los botones o toca cualquier casilla segura para ir automáticamente! Busca pernos ocultos y enciende la máquina dorada.">Steer with arrows, WASD, the D-pad, or click/tap any safe tile to auto-drive! Find hidden golden scrap bolts and power on the gold machine.</p>
           <p id="world-status" role="status"></p>
           <details class="world-nav">
             <summary data-en="Text map" data-es="Mapa en texto">Text map</summary>
@@ -169,6 +192,17 @@
         </div>
       </section>
       <form class="work" id="work" novalidate>
+        <div class="spark-bar" id="spark-bar" hidden>
+          <div class="spark-topics" id="spark-topics" role="group" aria-label="Bonus Spark topic"></div>
+          <button class="btn btn-ghost btn-sm" type="button" id="spark-exit-btn" data-en="Exit Bonus Sparks" data-es="Salir de Chispas extra">Exit Bonus Sparks</button>
+        </div>
+        <div class="coach-strip" id="coach-strip">
+          <span class="coach-avatar" id="coach-avatar" aria-hidden="true"></span>
+          <div class="coach-bubble">
+            <strong class="coach-name">SPARK-6</strong>
+            <p id="coach-line" data-en="Ready to calibrate! Test ideas on the Holo-Bench anytime." data-es="¡Listo para calibrar! Prueba ideas en el Holo-Banco cuando quieras.">Ready to calibrate! Test ideas on the Holo-Bench anytime.</p>
+          </div>
+        </div>
         <div class="work-top">
           <span class="station-pill"><span class="dot" aria-hidden="true"></span><span id="station-pill">Power Core</span></span>
           <span class="problem-count" id="problem-count">Charge 1 of 8</span>
@@ -252,6 +286,14 @@
           <p class="guide-note" data-en="Runs on this device. Nothing is sent, and the page works without it." data-es="Se ejecuta en este dispositivo. No se envía nada y la página funciona sin esto.">Runs on this device. Nothing is sent, and the page works without it.</p>
         </div>
 
+        <div class="holo-card">
+          <div class="guide-head">
+            <h3 id="holo-title" data-en="Interactive Holo-Bench" data-es="Holo-Banco interactivo">Interactive Holo-Bench</h3>
+            <span data-en="Hands-on sandbox" data-es="Laboratorio práctico">Hands-on sandbox</span>
+          </div>
+          <div id="holo-bench"></div>
+        </div>
+
         <div class="tip-card">
           <h3 id="rules-title" data-en="Mission rules" data-es="Reglas de la misión">Mission rules</h3>
           <p data-en="No timer. A wrong choice tells you why that choice is wrong, then you try again. Use a hint whenever you want one — it does not count against you." data-es="Sin temporizador. Una opción incorrecta te dice por qué está mal y luego intentas otra vez. Usa una pista cuando quieras: no te resta puntos.">No timer. A wrong choice tells you why that choice is wrong, then you try again. Use a hint whenever you want one — it does not count against you.</p>
@@ -285,6 +327,30 @@
     </div>
   </div>
 </div>
+
+<div class="banner" id="garage-modal" hidden>
+  <div class="garage-card" role="dialog" aria-modal="true" aria-labelledby="garage-title">
+    <header class="garage-head">
+      <div>
+        <p class="eyebrow" data-en="SPARK-6 WORKSHOP &amp; ACHIEVEMENTS" data-es="TALLER SPARK-6 E INSIGNIAS">SPARK-6 WORKSHOP &amp; ACHIEVEMENTS</p>
+        <h2 id="garage-title" data-en="Bot Garage &amp; Badge Locker" data-es="Taller del Robot e Insignias">Bot Garage &amp; Badge Locker</h2>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="garage-close" data-en="Close" data-es="Cerrar">Close</button>
+    </header>
+    <div class="garage-hero">
+      <div class="garage-preview" id="garage-preview"></div>
+      <div class="garage-summary">
+        <p class="garage-bolts"><span aria-hidden="true">⚙</span> <b id="garage-bolt-total">0</b> <span data-en="total bolts earned (unlocks never spend your bolts!)" data-es="pernos ganados en total (¡desbloquear no gasta tus pernos!)">total bolts earned (unlocks never spend your bolts!)</span></p>
+        <p class="garage-hint" data-en="Earn bolts from clean first-try solves, 3-in-a-row chains, hidden floor scrap, and Bonus Sparks." data-es="Gana pernos por aciertos al primer intento, rachas de 3, chatarra oculta en el piso y Chispas extra.">Earn bolts from clean first-try solves, 3-in-a-row chains, hidden floor scrap, and Bonus Sparks.</p>
+      </div>
+    </div>
+    <div class="garage-sections" id="garage-cosmetics"></div>
+    <h3 class="garage-subhead" data-en="Factory Badges" data-es="Insignias de la fábrica">Factory Badges</h3>
+    <ul class="badge-grid" id="badge-grid"></ul>
+  </div>
+</div>
+
+<div class="fx-toast" id="fx-toast" hidden aria-hidden="true"></div>
 
 <noscript>
   <div style="max-width:640px;margin:32px auto;padding:20px;background:#F7F4EC;color:#24323F;border-radius:14px">

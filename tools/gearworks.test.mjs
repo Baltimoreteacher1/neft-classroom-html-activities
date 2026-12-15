@@ -11,8 +11,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   answerKey,
+  BADGES,
+  BOT_PAINTS,
+  BOT_TOPPERS,
+  BOT_TRAILS,
   buildSave,
+  computeBadges,
   emptyRecords,
+  generateBonusSpark,
   gradeProblem,
   normalize,
   PROBLEMS,
@@ -20,13 +26,16 @@ import {
   recordAttempt,
   recordHint,
   reviewList,
+  SPARK_TOPICS,
   STATIONS,
+  sanitizeCosmetics,
   sanitizeSave,
   stationCharges,
   stationProblems,
   summarize,
   TOTAL_CHARGES,
   toNumber,
+  totalBoltsEarned,
 } from "../curriculum/unit-6-gearworks/gearworks-model.mjs";
 
 const COPIES = ["prompt", "hint", "hint2", "sol"];
@@ -327,4 +336,91 @@ test("no problem promises a timer, a score or a stored student identity", () => 
     assert.doesNotMatch(text, /timer|countdown|minutesLeft/i, problem.id);
     assert.doesNotMatch(text, /studentName|email|analytics/i, problem.id);
   }
+});
+
+test("bonus spark generator produces arithmetically verified bilingual problems across all topics", () => {
+  assert.equal(SPARK_TOPICS.length, 4);
+  for (const topic of SPARK_TOPICS) {
+    for (let seed = 0; seed < 30; seed += 1) {
+      const spark = generateBonusSpark(topic.id, seed);
+      assert.equal(spark.isBonus, true);
+      for (const key of COPIES) {
+        assert.ok(spark[key]?.en?.length > 4, `${spark.id}.${key}.en`);
+        assert.ok(spark[key]?.es?.length > 4, `${spark.id}.${key}.es`);
+      }
+      assert.equal(
+        gradeProblem(spark, correctResponse(spark)).correct,
+        true,
+        `${spark.id} accepts answer`,
+      );
+      if (spark.type === "choice") {
+        const wrongId = spark.options.find((o) => o.id !== spark.answer)?.id;
+        assert.equal(gradeProblem(spark, { choice: wrongId }).correct, false);
+        for (const opt of spark.options) {
+          assert.ok(
+            opt.why?.en?.length > 8 && opt.why?.es?.length > 8,
+            `${spark.id} option feedback`,
+          );
+        }
+      } else {
+        const wrongFields = {};
+        for (const f of spark.fields) wrongFields[f.key] = "99999";
+        assert.equal(gradeProblem(spark, { fields: wrongFields }).correct, false);
+      }
+      assert.doesNotMatch(JSON.stringify(spark), /timer|countdown|minutesLeft/i);
+    }
+  }
+});
+
+test("bot cosmetics, bolt totals, badges and enriched save round-trip cleanly", () => {
+  // Palette safety: no purple hex values (#4a2580, #a884fa, etc.)
+  for (const p of BOT_PAINTS) {
+    assert.doesNotMatch(p.body, /4a2580|a884fa|8b5cf6|7c3aed/i);
+  }
+  assert.ok(BOT_PAINTS.length >= 5);
+  assert.ok(BOT_TOPPERS.length >= 4);
+  assert.ok(BOT_TRAILS.length >= 3);
+  assert.equal(BADGES.length, 9);
+
+  // Locked cosmetics fall back to starter defaults when bolts are below threshold
+  assert.deepEqual(sanitizeCosmetics({ paint: "sky", topper: "coil", trail: "rings" }, 2), {
+    paint: "teal",
+    topper: "antenna",
+    trail: "none",
+  });
+  assert.deepEqual(sanitizeCosmetics({ paint: "solar", topper: "rotor", trail: "sparks" }, 6), {
+    paint: "solar",
+    topper: "rotor",
+    trail: "sparks",
+  });
+
+  let records = emptyRecords();
+  for (const p of PROBLEMS) {
+    records = recordAttempt(records, p.id, { correct: true, firstAttempt: true });
+  }
+  const extra = { scraps: ["0:0,0", "0:6,5"], sparkBolts: 3, bestChain: 9, tinkered: true };
+  const bolts = totalBoltsEarned(records, extra);
+  assert.equal(bolts, PROBLEMS.length + Math.floor(PROBLEMS.length / 3) + 2 + 3);
+
+  const badges = computeBadges(records, extra);
+  assert.ok(
+    badges.every((b) => b.unlocked),
+    "all 9 badges unlock when criteria are met",
+  );
+
+  const saved = buildSave({
+    station: 3,
+    records,
+    docked: 3,
+    scraps: ["0:0,0", "0:6,5"],
+    sparkBolts: 3,
+    bestChain: 9,
+    tinkered: true,
+    cosmetics: { paint: "sky", topper: "coil", trail: "rings" },
+  });
+  const loaded = sanitizeSave(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(loaded.scraps, ["0:0,0", "0:6,5"]);
+  assert.equal(loaded.sparkBolts, 3);
+  assert.equal(loaded.tinkered, true);
+  assert.deepEqual(loaded.cosmetics, { paint: "sky", topper: "coil", trail: "rings" });
 });

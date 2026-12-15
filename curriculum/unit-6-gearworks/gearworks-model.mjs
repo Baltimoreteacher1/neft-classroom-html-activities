@@ -17,6 +17,134 @@
 export const SCHEMA_VERSION = 2;
 export const SAVE_KEY = "ewl:gearworks:unit6:v2";
 
+/** Unlockable repair-bot cosmetics (navy / teal / amber / emerald / coral / sky — zero purple). */
+export const BOT_PAINTS = [
+  {
+    id: "teal",
+    cost: 0,
+    body: "#1FA6A2",
+    accent: "#F2C15B",
+    visor: "#081521",
+    name: { en: "Teal Spark", es: "Chispa turquesa" },
+  },
+  {
+    id: "solar",
+    cost: 3,
+    body: "#F2C15B",
+    accent: "#1FA6A2",
+    visor: "#0F2238",
+    name: { en: "Solar Gold", es: "Oro solar" },
+  },
+  {
+    id: "emerald",
+    cost: 6,
+    body: "#22B573",
+    accent: "#FFE082",
+    visor: "#071F18",
+    name: { en: "Emerald Circuit", es: "Circuito esmeralda" },
+  },
+  {
+    id: "blaze",
+    cost: 10,
+    body: "#E76F51",
+    accent: "#F2C15B",
+    visor: "#1D1210",
+    name: { en: "Copper Blaze", es: "Llama cobriza" },
+  },
+  {
+    id: "sky",
+    cost: 15,
+    body: "#38BDF8",
+    accent: "#F2C15B",
+    visor: "#081521",
+    name: { en: "Cryo Alloy", es: "Aleación criogénica" },
+  },
+];
+
+export const BOT_TOPPERS = [
+  { id: "antenna", cost: 0, name: { en: "Signal Beacon", es: "Antena guía" } },
+  { id: "rotor", cost: 4, name: { en: "Twin Gyro Rotor", es: "Rotor doble" } },
+  { id: "crown", cost: 8, name: { en: "Solar Crown", es: "Corona solar" } },
+  { id: "coil", cost: 12, name: { en: "Tesla Arc Fin", es: "Aleta eléctrica" } },
+];
+
+export const BOT_TRAILS = [
+  { id: "none", cost: 0, name: { en: "Standard Treads", es: "Orugas estándar" } },
+  { id: "sparks", cost: 5, name: { en: "Amber Sparks", es: "Chispas ámbar" } },
+  { id: "rings", cost: 9, name: { en: "Pulse Rings", es: "Ondas de pulso" } },
+];
+
+export const DEFAULT_COSMETICS = Object.freeze({
+  paint: "teal",
+  topper: "antenna",
+  trail: "none",
+});
+
+/** Collectible mastery & exploration badges (zero timers, zero speed pressure). */
+export const BADGES = [
+  {
+    id: "first-machine",
+    icon: "⚡",
+    name: { en: "First Spark", es: "Primera chispa" },
+    desc: { en: "Power up your first factory machine.", es: "Enciende tu primera máquina de la fábrica." },
+  },
+  {
+    id: "core-clear",
+    icon: "🔋",
+    name: { en: "Power Architect", es: "Arquitecto de potencia" },
+    desc: { en: "Clear every exponent charge in Power Core.", es: "Supera todas las cargas de exponentes del Núcleo." },
+  },
+  {
+    id: "line-clear",
+    icon: "🧱",
+    name: { en: "Expression Builder", es: "Constructor de expresiones" },
+    desc: { en: "Master terms, substitution, and distribution on the Assembly Line.", es: "Domina términos, sustitución y distribución en Ensamblaje." },
+  },
+  {
+    id: "wire-breaker",
+    icon: "🛡️",
+    name: { en: "Wire Breaker", es: "Cortacorrientes" },
+    desc: { en: "Sync the LCM beacons to make live factory wires safe.", es: "Sincroniza las balizas con mcm para apagar los cables vivos." },
+  },
+  {
+    id: "gears-clear",
+    icon: "⚙️",
+    name: { en: "Vault Cracker", es: "Maestro de engranajes" },
+    desc: { en: "Crack every GCF and LCM lock in the Gear Vault.", es: "Abre todas las cerraduras de MCD y mcm en la Bóveda." },
+  },
+  {
+    id: "tinker-pro",
+    icon: "🔬",
+    name: { en: "Holo-Bench Tinker", es: "Ingeniero de laboratorio" },
+    desc: { en: "Experiment hands-on with the interactive Holo-Bench tools.", es: "Experimenta con las herramientas interactivas del Holo-Banco." },
+  },
+  {
+    id: "scrap-hunter",
+    icon: "🧲",
+    name: { en: "Scrap Scavenger", es: "Cazador de chatarra" },
+    desc: { en: "Collect 2 hidden scrap bolts on the factory floors.", es: "Recoge 2 pernos ocultos en los pisos de la fábrica." },
+  },
+  {
+    id: "combo-three",
+    icon: "✦",
+    name: { en: "Overdrive x3", es: "Racha x3" },
+    desc: { en: "Land 3 clean first-try solves in a row.", es: "Logra 3 respuestas seguidas al primer intento." },
+  },
+  {
+    id: "reactor-hero",
+    icon: "🌟",
+    name: { en: "City Restorer", es: "Salvador de la ciudad" },
+    desc: { en: "Complete all 27 charges and bring the reactor online.", es: "Completa las 27 cargas y enciende el reactor de la ciudad." },
+  },
+];
+
+export const SPARK_TOPICS = [
+  { id: "powers", name: { en: "Powers & Cubes", es: "Potencias y cubos" } },
+  { id: "expressions", name: { en: "Expressions & Distribute", es: "Expresiones y distribuir" } },
+  { id: "gcf", name: { en: "GCF & Factoring", es: "MCD y factorizar" } },
+  { id: "lcm", name: { en: "LCM Gear Sync", es: "Sincronía mcm" } },
+];
+
 /** The three shift stations plus the final reactor check. */
 export const STATIONS = [
   {
@@ -1107,6 +1235,437 @@ export function reviewList(records = {}) {
   }).map((p) => ({ id: p.id, station: p.station, title: p.prompt.en }));
 }
 
+export function sanitizeCosmetics(raw, availableBolts = Infinity) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const pick = (catalog, id, fallback) => {
+    const found = catalog.find((item) => item.id === id);
+    return found && found.cost <= availableBolts ? found.id : fallback;
+  };
+  return {
+    paint: pick(BOT_PAINTS, src.paint, DEFAULT_COSMETICS.paint),
+    topper: pick(BOT_TOPPERS, src.topper, DEFAULT_COSMETICS.topper),
+    trail: pick(BOT_TRAILS, src.trail, DEFAULT_COSMETICS.trail),
+  };
+}
+
+export function totalBoltsEarned(records = {}, extra = {}) {
+  const summary = summarize(records);
+  const scrapCount = Array.isArray(extra.scraps) ? extra.scraps.length : Math.max(0, Number(extra.scrapBolts) || 0);
+  const sparkBolts = Math.max(0, Number(extra.sparkBolts) || 0);
+  return summary.firstTry + summary.comboBolts + scrapCount + sparkBolts;
+}
+
+export function computeBadges(records = {}, extra = {}) {
+  const summary = summarize(records);
+  const scrapCount = Array.isArray(extra.scraps) ? extra.scraps.length : Math.max(0, Number(extra.scrapBolts) || 0);
+  const bestChain = Math.max(summary.cleanChain, Number(extra.bestChain) || 0);
+  const unlocked = new Set();
+  if (summary.solved >= 2 || Number(extra.machinesPowered) >= 1) unlocked.add("first-machine");
+  if (summary.byStation.core?.solved === summary.byStation.core?.total) unlocked.add("core-clear");
+  if (summary.byStation.line?.solved === summary.byStation.line?.total) unlocked.add("line-clear");
+  if (records["gears-lcm-69"]?.solved) unlocked.add("wire-breaker");
+  if (summary.byStation.gears?.solved === summary.byStation.gears?.total) unlocked.add("gears-clear");
+  if (extra.tinkered) unlocked.add("tinker-pro");
+  if (scrapCount >= 2) unlocked.add("scrap-hunter");
+  if (summary.comboBolts >= 1 || bestChain >= 3) unlocked.add("combo-three");
+  if (summary.solved === summary.total) unlocked.add("reactor-hero");
+  return BADGES.map((badge) => ({ ...badge, unlocked: unlocked.has(badge.id) }));
+}
+
+function gcdInt(a, b) {
+  let x = Math.abs(Math.trunc(a));
+  let y = Math.abs(Math.trunc(b));
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x || 1;
+}
+
+function lcmInt(a, b) {
+  return Math.abs(Math.trunc(a * b)) / gcdInt(a, b);
+}
+
+/**
+ * Generates an interactive Bonus Spark challenge for free-play practice and extra Gear Bolts.
+ * Deterministic for any integer `seed`, graded by `gradeProblem()` with full EN/ES misconception feedback.
+ */
+export function generateBonusSpark(topic = "powers", seed = 0) {
+  const n = Math.abs(Math.trunc(Number(seed) || 0));
+  const SUP = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶"];
+
+  if (topic === "powers") {
+    if (n % 2 === 0) {
+      const pairs = [
+        [2, 4],
+        [2, 5],
+        [2, 6],
+        [3, 3],
+        [3, 4],
+        [4, 3],
+        [5, 3],
+        [6, 3],
+      ];
+      const [base, exp] = pairs[Math.floor(n / 2) % pairs.length];
+      const val = base ** exp;
+      const multTrap = base * exp;
+      const addTrap = base + exp;
+      const offTrap = base ** (exp - 1);
+      const rawChoices = [
+        {
+          val,
+          correct: true,
+          why: {
+            en: `${base}${SUP[exp]} multiplies ${exp} copies of ${base} to reach ${val}.`,
+            es: `${base}${SUP[exp]} multiplica ${exp} copias de ${base} para llegar a ${val}.`,
+          },
+        },
+        {
+          val: multTrap,
+          correct: false,
+          why: {
+            en: `${multTrap} is ${base} · ${exp}. An exponent counts factors of ${base}; it does not multiply ${base} by ${exp}.`,
+            es: `${multTrap} es ${base} · ${exp}. Un exponente cuenta factores de ${base}; no multiplica ${base} por ${exp}.`,
+          },
+        },
+        {
+          val: offTrap === multTrap ? base ** (exp + 1) : offTrap,
+          correct: false,
+          why: {
+            en: `Count the factors carefully: ${base}${SUP[exp]} needs exactly ${exp} factors of ${base}.`,
+            es: `Cuenta bien los factores: ${base}${SUP[exp]} necesita exactamente ${exp} factores de ${base}.`,
+          },
+        },
+        {
+          val: addTrap,
+          correct: false,
+          why: {
+            en: `${addTrap} adds ${base} + ${exp}. Powers use repeated multiplication.`,
+            es: `${addTrap} suma ${base} + ${exp}. Las potencias usan multiplicación repetida.`,
+          },
+        },
+      ];
+      const shift = Math.floor(n / 2) % 4;
+      const rotated = rawChoices.map((_, i) => rawChoices[(i + shift) % 4]);
+      const letters = ["A", "B", "C", "D"];
+      const options = rotated.map((item, idx) => ({
+        id: letters[idx],
+        en: String(item.val),
+        es: String(item.val),
+        why: item.why,
+      }));
+      const answer = letters[rotated.findIndex((item) => item.correct)];
+      const chain = Array.from({ length: exp }, () => base).join(" · ");
+      return {
+        id: `spark-powers-${n}`,
+        isBonus: true,
+        station: "core",
+        dok: 1,
+        pts: 1,
+        type: "choice",
+        prompt: {
+          en: `Bonus Spark · Power Core: What is the value of ${base}${SUP[exp]}?`,
+          es: `Chispa extra · Núcleo: ¿Cuál es el valor de ${base}${SUP[exp]}?`,
+        },
+        options,
+        answer,
+        hint: {
+          en: `Write ${exp} copies of ${base} and multiply step by step.`,
+          es: `Escribe ${exp} copias de ${base} y multiplica paso a paso.`,
+        },
+        hint2: {
+          en: `Compute ${chain}. Watch out for ${base} · ${exp} = ${multTrap}!`,
+          es: `Calcula ${chain}. ¡Cuidado con hacer ${base} · ${exp} = ${multTrap}!`,
+        },
+        sol: {
+          en: `${base}${SUP[exp]} = ${chain} = ${val}.`,
+          es: `${base}${SUP[exp]} = ${chain} = ${val}.`,
+        },
+      };
+    }
+    const edges = [2, 3, 4, 5, 7, 8, 9, 10];
+    const s = edges[Math.floor(n / 2) % edges.length];
+    const vol = s ** 3;
+    return {
+      id: `spark-cube-${n}`,
+      isBonus: true,
+      station: "core",
+      dok: 2,
+      pts: 1,
+      type: "entry",
+      prompt: {
+        en: `Bonus Spark · Cube Cell: A cubic battery has ${s}-cm edges. Find its volume V = s³.`,
+        es: `Chispa extra · Celda cúbica: Una batería cúbica tiene aristas de ${s} cm. Halla su volumen V = s³.`,
+      },
+      fields: [
+        {
+          key: "value",
+          label: { en: "Volume", es: "Volumen" },
+          suffix: "cm³",
+          accept: [String(vol)],
+          numeric: vol,
+          width: "sm",
+        },
+      ],
+      hint: {
+        en: `Multiply length × width × height: all three edges are ${s} cm.`,
+        es: `Multiplica largo × ancho × alto: las tres aristas miden ${s} cm.`,
+      },
+      hint2: {
+        en: `${s} · ${s} = ${s * s}, then multiply ${s * s} · ${s}.`,
+        es: `${s} · ${s} = ${s * s}, y luego multiplica ${s * s} · ${s}.`,
+      },
+      sol: {
+        en: `V = ${s}³ = ${s} · ${s} · ${s} = ${vol} cm³.`,
+        es: `V = ${s}³ = ${s} · ${s} · ${s} = ${vol} cm³.`,
+      },
+    };
+  }
+
+  if (topic === "expressions") {
+    if (n % 2 === 0) {
+      const specs = [
+        [3, 2, 4],
+        [4, 3, 2],
+        [5, 2, 3],
+        [2, 4, 7],
+        [6, 2, 5],
+        [3, 5, 4],
+      ];
+      const [a, b, c] = specs[Math.floor(n / 2) % specs.length];
+      const ab = a * b;
+      const ac = a * c;
+      const rawChoices = [
+        {
+          text: `${ab}x + ${ac}`,
+          correct: true,
+          why: {
+            en: `${a} · ${b}x = ${ab}x and ${a} · ${c} = ${ac}. Both terms inside were multiplied by ${a}.`,
+            es: `${a} · ${b}x = ${ab}x y ${a} · ${c} = ${ac}. Los dos términos de adentro se multiplicaron por ${a}.`,
+          },
+        },
+        {
+          text: `${ab}x + ${c}`,
+          correct: false,
+          why: {
+            en: `Partial distribution trap! ${b}x was multiplied by ${a}, but ${c} also needs to be multiplied by ${a}.`,
+            es: `¡Trampa de distribución parcial! Se multiplicó ${b}x por ${a}, pero también hay que multiplicar ${c} por ${a}.`,
+          },
+        },
+        {
+          text: `${a + b}x + ${a + c}`,
+          correct: false,
+          why: {
+            en: `This added ${a} to each part instead of multiplying by ${a}.`,
+            es: `Esto sumó ${a} a cada término en vez de multiplicar por ${a}.`,
+          },
+        },
+        {
+          text: `${ab + ac}x`,
+          correct: false,
+          why: {
+            en: `${ab}x and ${ac} are unlike terms — one has x and one is a constant, so they stay separate.`,
+            es: `${ab}x y ${ac} no son términos semejantes: uno tiene x y el otro es constante, así que no se juntan.`,
+          },
+        },
+      ];
+      const shift = Math.floor(n / 2) % 4;
+      const rotated = rawChoices.map((_, i) => rawChoices[(i + shift) % 4]);
+      const letters = ["A", "B", "C", "D"];
+      const options = rotated.map((item, idx) => ({
+        id: letters[idx],
+        en: item.text,
+        es: item.text,
+        why: item.why,
+      }));
+      return {
+        id: `spark-dist-${n}`,
+        isBonus: true,
+        station: "line",
+        dok: 2,
+        pts: 1,
+        type: "choice",
+        prompt: {
+          en: `Bonus Spark · Assembly Line: Which expression is equivalent to ${a}(${b}x + ${c})?`,
+          es: `Chispa extra · Ensamblaje: ¿Qué expresión es equivalente a ${a}(${b}x + ${c})?`,
+        },
+        options,
+        answer: letters[rotated.findIndex((item) => item.correct)],
+        hint: {
+          en: `Distribute ${a} to EVERY term inside the parentheses.`,
+          es: `Distribuye el ${a} a CADA término dentro del paréntesis.`,
+        },
+        hint2: {
+          en: `Multiply ${a} · ${b}x first, then multiply ${a} · ${c}.`,
+          es: `Multiplica primero ${a} · ${b}x y luego ${a} · ${c}.`,
+        },
+        sol: {
+          en: `${a}(${b}x + ${c}) = ${a} · ${b}x + ${a} · ${c} = ${ab}x + ${ac}.`,
+          es: `${a}(${b}x + ${c}) = ${a} · ${b}x + ${a} · ${c} = ${ab}x + ${ac}.`,
+        },
+      };
+    }
+    const evalSpecs = [
+      [2, 3, 5, 4],
+      [3, 2, 4, 5],
+      [4, 1, 6, 3],
+      [5, 2, 3, 4],
+      [2, 5, 1, 6],
+    ];
+    const [a, b, c, xVal] = evalSpecs[Math.floor(n / 2) % evalSpecs.length];
+    const inside = xVal + b;
+    const out = a * inside + c;
+    return {
+      id: `spark-eval-${n}`,
+      isBonus: true,
+      station: "line",
+      dok: 2,
+      pts: 1,
+      type: "entry",
+      prompt: {
+        en: `Bonus Spark · Press Calibration: Evaluate ${a}(x + ${b}) + ${c} when x = ${xVal}.`,
+        es: `Chispa extra · Prensa: Evalúa ${a}(x + ${b}) + ${c} cuando x = ${xVal}.`,
+      },
+      fields: [
+        { key: "value", label: { en: "Output", es: "Resultado" }, accept: [String(out)], numeric: out, width: "sm" },
+      ],
+      hint: {
+        en: `Substitute x = ${xVal} inside the parentheses first.`,
+        es: `Sustituye primero x = ${xVal} dentro del paréntesis.`,
+      },
+      hint2: {
+        en: `${xVal} + ${b} = ${inside}. Multiply ${a} · ${inside}, then add ${c}.`,
+        es: `${xVal} + ${b} = ${inside}. Multiplica ${a} · ${inside} y luego suma ${c}.`,
+      },
+      sol: {
+        en: `${a}(${xVal} + ${b}) + ${c} = ${a}(${inside}) + ${c} = ${a * inside} + ${c} = ${out}.`,
+        es: `${a}(${xVal} + ${b}) + ${c} = ${a}(${inside}) + ${c} = ${a * inside} + ${c} = ${out}.`,
+      },
+    };
+  }
+
+  if (topic === "gcf") {
+    const specs = [
+      [6, 2, 5],
+      [8, 3, 5],
+      [9, 2, 3],
+      [12, 2, 3],
+      [7, 3, 4],
+      [10, 3, 7],
+      [15, 2, 3],
+    ];
+    const [g, p, q] = specs[n % specs.length];
+    const a = g * p;
+    const b = g * q;
+    if (n % 2 === 0) {
+      return {
+        id: `spark-gcf-pack-${n}`,
+        isBonus: true,
+        packing: { field: "kits", totals: [a, b] },
+        station: "gears",
+        dok: 2,
+        pts: 1,
+        type: "entry",
+        prompt: {
+          en: `Bonus Spark · Crate Splitter: Pack ${a} bolts and ${b} gears into identical kits with none left over. What is the greatest number of kits?`,
+          es: `Chispa extra · Cajas iguales: Empaca ${a} pernos y ${b} engranajes en kits idénticos sin que sobre nada. ¿Cuál es el mayor número de kits?`,
+        },
+        fields: [
+          { key: "kits", label: { en: "Greatest kits (GCF)", es: "Mayor n.º de kits (MCD)" }, accept: [String(g)], numeric: g, width: "sm" },
+        ],
+        hint: {
+          en: `Find the greatest common factor (GCF) that divides both ${a} and ${b} evenly.`,
+          es: `Busca el máximo común divisor (MCD) que divida a ${a} y a ${b} sin residuo.`,
+        },
+        hint2: {
+          en: `List the factors of ${Math.min(a, b)}. Test them from greatest to least until one also divides ${Math.max(a, b)}.`,
+          es: `Haz una lista de los factores de ${Math.min(a, b)}. Pruébalos de mayor a menor hasta que uno también divida a ${Math.max(a, b)}.`,
+        },
+        sol: {
+          en: `GCF(${a}, ${b}) = ${g} kits, with ${p} bolts and ${q} gears in each kit.`,
+          es: `MCD(${a}, ${b}) = ${g} kits, con ${p} pernos y ${q} engranajes en cada uno.`,
+        },
+      };
+    }
+    return {
+      id: `spark-gcf-factor-${n}`,
+      isBonus: true,
+      station: "gears",
+      dok: 3,
+      pts: 1,
+      type: "entry",
+      prompt: {
+        en: `Bonus Spark · Vault Lock: Factor ${a}x + ${b} using the greatest common factor.`,
+        es: `Chispa extra · Cerradura: Factoriza ${a}x + ${b} usando el máximo común divisor.`,
+      },
+      fields: [
+        { key: "outside", label: { en: "GCF outside", es: "MCD afuera" }, accept: [String(g)], numeric: g, width: "xs" },
+        {
+          key: "inside",
+          label: { en: "Inside parentheses", es: "Dentro del paréntesis" },
+          accept: [`${p}x+${q}`, `${q}+${p}x`],
+          width: "sm",
+          placeholder: "__x + __",
+        },
+      ],
+      hint: {
+        en: `Pull GCF(${a}, ${b}) outside, then divide both terms by that GCF.`,
+        es: `Saca el MCD(${a}, ${b}) afuera y divide ambos términos entre ese MCD.`,
+      },
+      hint2: {
+        en: `List the factors of ${a} and of ${b}. Choose the greatest one they share, then divide both terms by it.`,
+        es: `Haz una lista de los factores de ${a} y de ${b}. Elige el mayor que compartan y divide los dos términos entre él.`,
+      },
+      sol: {
+        en: `${a}x + ${b} = ${g}(${p}x + ${q}), because ${g} · ${p}x = ${a}x and ${g} · ${q} = ${b}.`,
+        es: `${a}x + ${b} = ${g}(${p}x + ${q}), porque ${g} · ${p}x = ${a}x y ${g} · ${q} = ${b}.`,
+      },
+    };
+  }
+
+  const lcmPairs = [
+    [4, 6],
+    [6, 8],
+    [6, 9],
+    [6, 10],
+    [8, 14],
+    [9, 12],
+    [10, 15],
+    [12, 16],
+  ];
+  const [a, b] = lcmPairs[n % lcmPairs.length];
+  const meet = lcmInt(a, b);
+  return {
+    id: `spark-lcm-${n}`,
+    isBonus: true,
+    machinePeriods: [a, b],
+    station: "gears",
+    dok: 2,
+    pts: 1,
+    type: "entry",
+    prompt: {
+      en: `Bonus Spark · Gear Sync: ${a === 8 ? "An" : "A"} ${a}-tooth gear meshes with ${b === 8 ? "an" : "a"} ${b}-tooth gear. Both marked teeth touch now. After how many teeth do the marked teeth touch again for the first time?`,
+      es: `Chispa extra · Engranajes: Un engranaje de ${a} dientes engrana con uno de ${b} dientes. Los dientes marcados se tocan ahora. ¿Después de cuántos dientes vuelven a tocarse por primera vez?`,
+    },
+    fields: [
+      { key: "lcm", label: { en: `LCM(${a}, ${b}) =`, es: `mcm(${a}, ${b}) =` }, accept: [String(meet)], numeric: meet, width: "sm" },
+    ],
+    hint: {
+      en: `Skip-count by ${a} and by ${b} until you find the first number on both tracks.`,
+      es: `Cuenta de ${a} en ${a} y de ${b} en ${b} hasta hallar el primer número en ambas pistas.`,
+    },
+    hint2: {
+      en: `List multiples of ${b} one at a time. Stop at the first one that ${a} divides evenly.`,
+      es: `Escribe los múltiplos de ${b} uno por uno. Detente en el primero que ${a} divida sin residuo.`,
+    },
+    sol: {
+      en: `LCM(${a}, ${b}) = ${meet}. The ${a}-tooth gear turns ${meet / a} times and the ${b}-tooth gear turns ${meet / b} times.`,
+      es: `mcm(${a}, ${b}) = ${meet}. El engranaje de ${a} da ${meet / a} vueltas y el de ${b} da ${meet / b} vueltas.`,
+    },
+  };
+}
+
 export function sanitizeSave(raw) {
   if (!raw || typeof raw !== "object") return null;
   if (raw.v !== SCHEMA_VERSION) return null;
@@ -1124,11 +1683,50 @@ export function sanitizeSave(raw) {
   }
   const station = Number.isInteger(raw.station) ? Math.min(Math.max(raw.station, 0), STATIONS.length - 1) : 0;
   const docked = raw.docked === station ? station : null;
-  return { v: SCHEMA_VERSION, updated: Number(raw.updated) || Date.now(), station, records, docked };
+  const scraps = Array.isArray(raw.scraps)
+    ? [...new Set(raw.scraps.filter((s) => typeof s === "string" && /^\d:\d,\d$/.test(s)))].slice(0, 16)
+    : [];
+  const sparkBolts = Math.max(0, Math.min(500, Math.trunc(Number(raw.sparkBolts) || 0)));
+  const bestChain = Math.max(0, Math.min(500, Math.trunc(Number(raw.bestChain) || 0)));
+  const tinkered = Boolean(raw.tinkered);
+  const bolts = totalBoltsEarned(records, { scraps, sparkBolts });
+  const cosmetics = sanitizeCosmetics(raw.cosmetics, bolts);
+  return {
+    v: SCHEMA_VERSION,
+    updated: Number(raw.updated) || Date.now(),
+    station,
+    records,
+    docked,
+    scraps,
+    sparkBolts,
+    bestChain,
+    tinkered,
+    cosmetics,
+  };
 }
 
-export function buildSave({ station = 0, records = {}, docked = null }) {
-  return { v: SCHEMA_VERSION, updated: Date.now(), station, records, docked };
+export function buildSave({
+  station = 0,
+  records = {},
+  docked = null,
+  scraps = [],
+  sparkBolts = 0,
+  bestChain = 0,
+  tinkered = false,
+  cosmetics = DEFAULT_COSMETICS,
+}) {
+  return {
+    v: SCHEMA_VERSION,
+    updated: Date.now(),
+    station,
+    records,
+    docked,
+    scraps: [...new Set(scraps)],
+    sparkBolts: Math.max(0, Math.trunc(Number(sparkBolts) || 0)),
+    bestChain: Math.max(0, Math.trunc(Number(bestChain) || 0)),
+    tinkered: Boolean(tinkered),
+    cosmetics: sanitizeCosmetics(cosmetics),
+  };
 }
 
 /** Every answer the game accepts, for the answer-check panel and the tests. */

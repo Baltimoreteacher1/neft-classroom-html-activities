@@ -7,25 +7,35 @@
  */
 
 import {
-  PROBLEMS_BY_ID,
-  SAVE_KEY,
-  STATIONS,
+  BOT_PAINTS,
+  BOT_TOPPERS,
+  BOT_TRAILS,
   buildSave,
+  computeBadges,
+  DEFAULT_COSMETICS,
   emptyRecords,
+  generateBonusSpark,
   gradeProblem,
   optionFeedback,
+  PROBLEMS_BY_ID,
   recordAttempt,
   recordHint,
   reviewList,
+  SAVE_KEY,
+  SPARK_TOPICS,
+  STATIONS,
+  sanitizeCosmetics,
   sanitizeSave,
   stationCharges,
   stationProblems,
   summarize,
   TOTAL_CHARGES,
   toNumber,
+  totalBoltsEarned,
 } from "./gearworks-model.mjs";
 
-import { createCourse, DIRECTIONS, moveBot, nextMachine, wireIsLive } from "./gearworks-course.mjs";
+import { createCourse, DIRECTIONS, findPath, moveBot, nextMachine, wireIsLive } from "./gearworks-course.mjs";
+import { buildSymbolPad, createHoloBench, renderBotAvatarSVG } from "./gearworks-bench.mjs";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -40,11 +50,24 @@ const state = {
   calm: false,
   tries: 0,
   chain: 0,
+  bestChain: 0,
   attempts: {},
   repair: null,
+  bonusMode: false,
+  bonusTopic: "powers",
+  bonusSeed: 1,
+  bonusProblem: null,
+  returnScreen: "boot",
   hintLevel: 0,
   correct: false,
   records: emptyRecords(),
+  scraps: [],
+  sparkBolts: 0,
+  tinkered: false,
+  cosmetics: { ...DEFAULT_COSMETICS },
+  coachMood: "idle",
+  camMode: "iso",
+  knownBadges: new Set(),
   guides: {},
   guideTried: {},
 };
@@ -69,6 +92,13 @@ const els = {
   energyCount: $("#energy-count"),
   boltCount: $("#bolt-count"),
   chainCount: $("#chain-count"),
+  badgeCount: $("#badge-count"),
+  hudBotAvatar: $("#hud-bot-avatar"),
+  coachAvatar: $("#coach-avatar"),
+  coachLine: $("#coach-line"),
+  sparkBar: $("#spark-bar"),
+  sparkTopics: $("#spark-topics"),
+  sparkExit: $("#spark-exit-btn"),
   mapReadout: $("#map-readout"),
   routeProgress: $("#route-progress"),
   routeRunner: $("#route-runner"),
@@ -82,9 +112,22 @@ const els = {
   bannerBody: $("#banner-body"),
   bannerStat: $("#banner-stat"),
   bannerNext: $("#banner-next"),
+  garageModal: $("#garage-modal"),
+  garageClose: $("#garage-close"),
+  garagePreview: $("#garage-preview"),
+  garageBoltTotal: $("#garage-bolt-total"),
+  garageCosmetics: $("#garage-cosmetics"),
+  badgeGrid: $("#badge-grid"),
+  fxToast: $("#fx-toast"),
   saveState: $("#save-state"),
   start: $("#start-btn"),
 };
+
+let bgScene = null;
+let holoBench = null;
+let toastTimer = 0;
+let autoWalkTimer = 0;
+let garageReturnFocus = null;
 
 /* ------------------------------------------------------------------ language -- */
 
@@ -114,7 +157,6 @@ function mathFragment(value) {
     if (match.index > last) frag.append(text.slice(last, match.index));
     const wrap = document.createElement("span");
     wrap.className = "mo";
-    // The visual fraction has no slash, so give assistive tech the words instead of "five six".
     wrap.setAttribute("role", "img");
     wrap.setAttribute("aria-label", `${match[1]} over ${match[2]}`);
     const frac = document.createElement("span");
@@ -157,6 +199,7 @@ function tone(freq, start, length, type = "sine", gain = 0.055) {
 }
 
 function play(kind) {
+  if (!state.sound) return;
   if (!audio) {
     try {
       audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -170,6 +213,21 @@ function play(kind) {
       tone(523.25, 0, 0.16, "triangle");
       tone(659.25, 0.09, 0.18, "triangle");
       tone(783.99, 0.2, 0.26, "triangle");
+    } else if (kind === "combo") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.075, 0.28, "triangle", 0.06));
+    } else if (kind === "bolt") {
+      tone(880, 0, 0.1, "sine", 0.05);
+      tone(1174.66, 0.08, 0.18, "triangle", 0.055);
+    } else if (kind === "chirp") {
+      tone(660, 0, 0.07, "sine", 0.045);
+      tone(990, 0.07, 0.09, "triangle", 0.05);
+      tone(784, 0.15, 0.1, "sine", 0.045);
+    } else if (kind === "boost") {
+      tone(330, 0, 0.09, "triangle", 0.04);
+      tone(494, 0.06, 0.12, "triangle", 0.05);
+      tone(659, 0.12, 0.15, "triangle", 0.05);
+    } else if (kind === "step") {
+      tone(260, 0, 0.04, "sine", 0.02);
     } else if (kind === "bad") {
       tone(196, 0, 0.2, "sawtooth", 0.035);
       tone(146.8, 0.12, 0.24, "sine", 0.045);
@@ -181,6 +239,64 @@ function play(kind) {
   } catch {
     /* sound is optional */
   }
+}
+
+/* ----------------------------------------------------------- FX & SPARK-6 UI -- */
+
+function showToast(message) {
+  if (!els.fxToast || !message) return;
+  clearTimeout(toastTimer);
+  els.fxToast.textContent = message;
+  els.fxToast.hidden = false;
+  toastTimer = window.setTimeout(() => {
+    els.fxToast.hidden = true;
+  }, 2800);
+}
+
+function setCoach(mood, text) {
+  state.coachMood = mood;
+  if (els.coachAvatar) {
+    els.coachAvatar.replaceChildren(renderBotAvatarSVG(state.cosmetics, mood));
+  }
+  if (els.coachLine && text) {
+    els.coachLine.textContent = text;
+  }
+}
+
+function refreshBotAvatars() {
+  if (els.hudBotAvatar) els.hudBotAvatar.replaceChildren(renderBotAvatarSVG(state.cosmetics, "idle"));
+  if (els.coachAvatar) els.coachAvatar.replaceChildren(renderBotAvatarSVG(state.cosmetics, state.coachMood));
+  if (els.garagePreview) els.garagePreview.replaceChildren(renderBotAvatarSVG(state.cosmetics, "happy"));
+  worldRenderer?.setCosmetics(state.cosmetics);
+}
+
+function extraStats() {
+  return {
+    scraps: state.scraps,
+    sparkBolts: state.sparkBolts,
+    bestChain: state.bestChain,
+    tinkered: state.tinkered,
+  };
+}
+
+function checkNewBadges(silent = false) {
+  const badges = computeBadges(state.records, extraStats());
+  const unlocked = badges.filter((b) => b.unlocked);
+  if (els.badgeCount) els.badgeCount.textContent = `${unlocked.length}/${badges.length}`;
+  let newlyEarned = null;
+  for (const b of unlocked) {
+    if (!state.knownBadges.has(b.id)) {
+      state.knownBadges.add(b.id);
+      if (!silent && !newlyEarned) newlyEarned = b;
+    }
+  }
+  if (newlyEarned) {
+    const label = state.lang === "es"
+      ? `${newlyEarned.icon} ¡Insignia desbloqueada: ${t(newlyEarned.name)}!`
+      : `${newlyEarned.icon} Badge unlocked: ${t(newlyEarned.name)}!`;
+    showToast(label);
+  }
+  return badges;
 }
 
 /* ---------------------------------------------------------------------- save -- */
@@ -196,7 +312,17 @@ const storage = {
   write() {
     if (state.repair) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(buildSave({ station: state.station, records: state.records, docked: state.docked })));
+      const payload = buildSave({
+        station: state.station,
+        records: state.records,
+        docked: state.docked,
+        scraps: state.scraps,
+        sparkBolts: state.sparkBolts,
+        bestChain: state.bestChain,
+        tinkered: state.tinkered,
+        cosmetics: state.cosmetics,
+      });
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
       if (els.saveState) els.saveState.dataset.saved = String(Date.now());
     } catch {
       /* private mode: the shift still works, it just cannot resume later */
@@ -213,11 +339,12 @@ const storage = {
 
 function snapshot() {
   const summary = summarize(state.records);
+  const bolts = totalBoltsEarned(state.records, extraStats());
   els.energyFill.style.width = `${Math.round(summary.energy * 100)}%`;
   els.energyCount.textContent = `${summary.charges} / ${summary.totalCharges}`;
-  els.boltCount.textContent = String(summary.firstTry + summary.comboBolts);
+  els.boltCount.textContent = String(bolts);
   els.chainCount.textContent = String(state.chain);
-  els.chainCount.parentElement?.classList.toggle("is-combo", state.chain > 0 && state.chain % 3 === 0);
+  els.chainCount.parentElement?.classList.toggle("is-combo", state.chain >= 3);
   els.energyFill.parentElement?.setAttribute("aria-hidden", "true");
   const routePercent = summary.total ? summary.solved / summary.total : 0;
   els.routeProgress.style.width = `${Math.round(routePercent * 100)}%`;
@@ -229,16 +356,30 @@ function snapshot() {
     stop.classList.toggle("is-locked", index > state.station && stats.solved < stats.total);
   }
   if (state.started && els.mapReadout) {
-    const station = STATIONS[state.station];
-    const stats = stationStats(state.station);
-    els.mapReadout.textContent = state.lang === "es"
-      ? `Sector ${state.station + 1} de ${STATIONS.length} · ${stats.solved} de ${stats.total} cargas · ${t(station.name)}`
-      : `Sector ${state.station + 1} of ${STATIONS.length} · ${stats.solved} of ${stats.total} charges · ${t(station.name)}`;
+    if (state.bonusMode) {
+      els.mapReadout.textContent = state.lang === "es"
+        ? `Laboratorio de Chispas extra · ${state.sparkBolts} pernos extra ganados`
+        : `Bonus Spark Lab · ${state.sparkBolts} bonus bolts earned`;
+    } else {
+      const station = STATIONS[state.station];
+      const stats = stationStats(state.station);
+      els.mapReadout.textContent = state.lang === "es"
+        ? `Sector ${state.station + 1} de ${STATIONS.length} · ${stats.solved} de ${stats.total} cargas · ${t(station.name)}`
+        : `Sector ${state.station + 1} of ${STATIONS.length} · ${stats.solved} of ${stats.total} charges · ${t(station.name)}`;
+    }
   }
+  bgScene?.setEnergy(summary.energy);
+  checkNewBadges(false);
   return summary;
 }
 
 /* -------------------------------------------------------------------- helpers -- */
+
+function activeStationId() {
+  const prob = current();
+  if (state.bonusMode && prob) return prob.station;
+  return STATIONS[state.station]?.id || "core";
+}
 
 function currentProblems() {
   return stationProblems(STATIONS[state.station].id);
@@ -249,13 +390,22 @@ function solvedInStation() {
 }
 
 function updatePips() {
-  const problems = currentProblems();
   els.pips.textContent = "";
+  if (state.bonusMode) {
+    const li = document.createElement("li");
+    li.className = state.correct ? "done" : "now";
+    els.pips.append(li);
+    els.pips.setAttribute("aria-hidden", "true");
+    return;
+  }
+  const problems = activeMachine
+    ? machineProblems(course.machines.indexOf(activeMachine))
+    : currentProblems();
   for (const p of problems) {
     const li = document.createElement("li");
     const record = state.records[p.id];
     if (record?.solved) li.className = record.first ? "done" : "repair";
-    if (p.id === state.current?.id) li.classList.add("now");
+    if (p.id === state.current) li.classList.add("now");
     els.pips.append(li);
   }
   els.pips.setAttribute("aria-hidden", "true");
@@ -295,14 +445,6 @@ function feedback(kind, text, worked, label) {
     div.append(mathFragment(worked));
     els.feedback.append(div);
   }
-}
-
-function emptyAnswerNote(message) {
-  els.answer.textContent = "";
-  const note = document.createElement("p");
-  note.className = "stem-note";
-  note.textContent = message;
-  els.answer.append(note);
 }
 
 function buildOptions(problem) {
@@ -369,6 +511,15 @@ function buildPower(problem) {
   words.className = "words";
   preview.append(eq, words);
 
+  const syncPowerVisuals = () => {
+    const exponent = Number(picked.exponent);
+    if (picked.base && Number.isInteger(exponent) && exponent > 0) {
+      const value = picked.base.split("·").map(toNumber).reduce((product, factor) => product * factor, 1);
+      if (activeMachine) worldRenderer?.previewPower(value, exponent);
+      bgScene?.setTower(Math.min(6, exponent));
+    }
+  };
+
   const draw = () => {
     const base = picked.base ? mathFragment(picked.base) : document.createTextNode("?");
     eq.textContent = "";
@@ -413,10 +564,7 @@ function buildPower(problem) {
         for (const other of tiles.querySelectorAll(".tile")) other.setAttribute("aria-pressed", "false");
         button.setAttribute("aria-pressed", "true");
         draw();
-        if (activeMachine && picked.base && picked.exponent !== "" && Number.isFinite(Number(picked.exponent))) {
-          const value = picked.base.split("·").map(toNumber).reduce((product, factor) => product * factor, 1);
-          worldRenderer?.previewPower(value, picked.exponent);
-        }
+        syncPowerVisuals();
         play("click");
       });
       tiles.append(button);
@@ -444,11 +592,7 @@ function buildPower(problem) {
   entry.addEventListener("input", () => {
     picked.exponent = entry.value;
     draw();
-    const exponent = Number(picked.exponent);
-    if (activeMachine && picked.base && Number.isInteger(exponent) && exponent > 0) {
-      const value = picked.base.split("·").map(toNumber).reduce((product, factor) => product * factor, 1);
-      worldRenderer?.previewPower(value, exponent);
-    }
+    syncPowerVisuals();
   });
   exponentRow.append(exponentLabel, entry);
   wrap.insertBefore(exponentRow, preview);
@@ -510,14 +654,16 @@ function buildFields(problem) {
       row.append(suffix);
     }
     const packing = problem.packing?.field === field.key ? problem.packing : null;
-    if (activeMachine && (problem.machinePeriods || packing)) {
+    if (problem.machinePeriods || packing) {
       const readout = document.createElement("span");
       readout.className = "signal-readout";
       readout.setAttribute("role", "status");
       input.addEventListener("input", () => {
         const value = toNumber(input.value);
-        if (packing) worldRenderer?.previewCrates(packing.totals, value);
-        else worldRenderer?.previewSignals(problem.machinePeriods, value);
+        if (activeMachine) {
+          if (packing) worldRenderer?.previewCrates(packing.totals, value);
+          else worldRenderer?.previewSignals(problem.machinePeriods, value);
+        }
         if (!Number.isInteger(value) || value < 1) {
           readout.textContent = "";
           return;
@@ -540,6 +686,10 @@ function buildFields(problem) {
     inputs.set(field.key, { field, input, label });
     wrap.append(label);
   }
+
+  const symbolPad = buildSymbolPad([...inputs.values()], () => state.lang, () => play("click"));
+  if (symbolPad) wrap.append(symbolPad);
+
   wrap.readResponse = () => {
     const fields = {};
     for (const [key, { input }] of inputs) fields[key] = input.value;
@@ -547,6 +697,7 @@ function buildFields(problem) {
   };
   wrap.lock = () => {
     for (const { input } of inputs.values()) input.disabled = true;
+    for (const btn of wrap.querySelectorAll(".sym-chip")) btn.disabled = true;
   };
   wrap.mark = (parts) => {
     for (const part of parts) {
@@ -564,12 +715,18 @@ function buildFields(problem) {
 }
 
 function guideKey() {
-  const id = STATIONS[state.station].id;
+  const id = activeStationId();
   return id === "reactor" ? "core" : id;
 }
 
-function guideCopy(problem) {
-  const stationId = STATIONS[state.station].id;
+/**
+ * Computes Rive/SVG companion state without leaking the unsolved problem's answer.
+ * Before `state.correct`, shows a neutral structural model; once solved, shows the verified values.
+ */
+function guideCopy(problem, statusOverride) {
+  const stationId = activeStationId();
+  const status = statusOverride || (state.correct ? "solved" : "idle");
+
   if (stationId === "reactor") {
     return {
       values: {
@@ -580,7 +737,7 @@ function guideCopy(problem) {
         h4: 0.8,
         h5: 1,
         productH: 0.3,
-        status: state.correct ? "solved" : "idle",
+        status,
       },
       caption:
         state.lang === "es"
@@ -589,116 +746,100 @@ function guideCopy(problem) {
     };
   }
   if (stationId === "core") {
+    // Before solve, show neutral 2^4 model so we never give away the answer in the caption.
     let base = 2;
-    let exponent = 5;
-    if (problem?.type === "power") {
-      base = toNumber(problem.answer.base);
-      exponent = problem.answer.exponent;
-    } else if (problem?.id === "core-cube-gift") {
-      base = 4.2;
-      exponent = 3;
-    } else if (problem?.id === "core-evaluate-2-6") {
-      base = 3;
-      exponent = 4;
-    } else if (problem?.id === "core-nine-to-sixth") {
-      base = 9;
-      exponent = 6;
-    } else if (problem?.id === "core-fraction-power") {
-      base = 0.5;
-      exponent = 4;
-    } else if (problem?.id === "core-cube-volume") {
-      base = 6;
-      exponent = 3;
+    let exponent = 4;
+    let baseLabel = "2";
+    if (state.correct && problem) {
+      if (problem.type === "power") {
+        base = toNumber(problem.answer.base) || 2;
+        baseLabel = problem.answer.base;
+        exponent = problem.answer.exponent;
+      } else if (problem.id === "core-cube-gift") {
+        base = 4.2;
+        baseLabel = "4.2";
+        exponent = 3;
+      } else if (problem.id === "core-evaluate-2-6") {
+        base = 3;
+        baseLabel = "3";
+        exponent = 4;
+      } else if (problem.id === "core-nine-to-sixth") {
+        base = 9;
+        baseLabel = "9";
+        exponent = 6;
+      } else if (problem.id === "core-fraction-power") {
+        base = 0.5;
+        baseLabel = "1/2";
+        exponent = 4;
+      } else if (problem.id === "core-cube-volume") {
+        base = 6;
+        baseLabel = "6";
+        exponent = 3;
+      }
     }
     const shown = Math.max(1, Math.min(5, exponent));
-    const values = { shown, status: state.correct ? "solved" : "idle" };
+    const values = { shown, status };
     for (let i = 1; i <= 5; i += 1) {
-      const value = Math.min(1, base ** i / base ** Math.min(5, exponent));
+      const value = Math.min(1, base ** i / Math.max(0.0001, base ** Math.min(5, exponent)));
       values[`h${i}`] = i <= exponent ? value : 0;
     }
-    values.productH = Math.min(1, (base * exponent) / base ** Math.min(5, exponent));
+    values.productH = Math.min(1, (base * exponent) / Math.max(0.0001, base ** Math.min(5, exponent)));
     return {
       values,
-      caption:
-        state.lang === "es"
-          ? `Base ${problem?.type === "power" ? problem.answer.base : base}, exponente ${exponent}. Cada barra es el siguiente factor.`
-          : `Base ${problem?.type === "power" ? problem.answer.base : base}, exponent ${exponent}. Each bar is the next factor.`,
+      caption: state.correct
+        ? state.lang === "es"
+          ? `Resuelto: base ${baseLabel}, exponente ${exponent}. Cada barra multiplica por la base.`
+          : `Solved: base ${baseLabel}, exponent ${exponent}. Each bar multiplies by the base.`
+        : state.lang === "es"
+          ? "Cada barra multiplica por la base. Prueba valores en el Holo-Banco de abajo."
+          : "Each bar multiplies by the base. Test powers hands-on in the Holo-Bench below.",
     };
   }
   if (stationId === "line") {
-    const terms = {
-      "line-parts": 5,
-      "line-write-miles": 2,
-      "line-ribbon": 2,
-      "line-snacks": 2,
-      "line-equivalent-or-not": 2,
-      "line-6x18": 2,
-      "line-evaluate-n": 2,
-      "line-distribute-four": 4,
-    };
-    const groups = Math.min(6, terms[problem?.id] || 2);
     const twoExpressions = problem?.id === "line-equivalent-or-not" || problem?.id === "line-6x18";
+    const groups = state.correct ? 4 : 2;
     return {
       values: {
         groups,
         xScale: 1,
         unitScale: 0.45,
         distributed: Boolean(state.correct),
-        status: state.correct ? "solved" : "grouped",
+        status: statusOverride === "miss" ? "unlike_terms" : state.correct ? "solved" : "grouped",
       },
       caption: state.lang === "es"
         ? twoExpressions
-          ? "Dos expresiones. Distribuye y compara los términos semejantes."
-          : `${groups} partes. Los términos iguales se combinan; los distintos no.`
+          ? "Distribuye a cada término del paréntesis y compara términos semejantes."
+          : "Los términos con la misma variable y potencia se combinan; los distintos no."
         : twoExpressions
-          ? "Two expressions. Distribute, then compare like terms."
-          : `${groups} parts. Like terms combine; unlike terms stay apart.`,
+          ? "Distribute to every term inside parentheses, then compare like terms."
+          : "Terms with the same variable and power combine; unlike terms stay apart.",
     };
   }
   if (stationId === "gears") {
-    const table = {
-      "gears-trays": { mode: "gcf", a: 36, b: 60, g: 12 },
-      "gears-gcf-3648": { mode: "gcf", a: 84, b: 126, g: 42 },
-      "gears-tanks": { mode: "gcf", a: 32, b: 48, g: 16 },
-      "gears-factor-24b60": { mode: "gcf", a: 18, b: 30, g: 6 },
-      "gears-skaters": { mode: "lcm", a: 8, b: 10, m: 40 },
-      "gears-lcm-69": { mode: "lcm", a: 8, b: 12, m: 24 },
-      "gears-teeth": { mode: "lcm", a: 12, b: 18, m: 36 },
-      "gears-18x24": { mode: "gcf", a: 18, b: 24, g: 6 },
-    };
-    const row = table[problem?.id] || { mode: "gcf", a: 36, b: 60, g: 12 };
-    const values = { mode: row.mode, status: state.correct ? "solved" : "idle" };
-    if (row.mode === "lcm") {
-      const span = Math.min(180, row.m);
-      values.stepA = row.a / span;
-      values.stepB = row.b / span;
-      values.meet = row.m / span;
-    } else {
-      const span = Math.max(row.a, row.b);
-      values.lenA = row.a / span;
-      values.lenB = row.b / span;
-      values.blockFrac = row.g / span;
+    const isLcm = Boolean(problem?.machinePeriods || /lcm|skaters|teeth/i.test(problem?.id || ""));
+    if (isLcm) {
+      return {
+        values: { mode: "lcm", stepA: 0.25, stepB: 0.33, meet: 1, status },
+        caption: state.lang === "es"
+          ? "El mcm es el primer punto donde las dos pistas coinciden."
+          : "The LCM is the first point where both skip-count tracks meet.",
+      };
     }
     return {
-      values,
-      caption:
-        row.mode === "lcm"
-          ? state.lang === "es"
-            ? `${row.a} y ${row.b}: primer encuentro en ${row.m}.`
-            : `${row.a} and ${row.b} first meet at ${row.m}.`
-          : state.lang === "es"
-            ? `Bloques de ${row.g} forman ${row.a} y ${row.b}.`
-            : `Blocks of ${row.g} build both ${row.a} and ${row.b}.`,
+      values: { mode: "gcf", lenA: 0.67, lenB: 1, blockFrac: 0.33, status },
+      caption: state.lang === "es"
+        ? "El MCD es el bloque igual más grande que divide ambas cantidades sin sobrar."
+        : "The GCF is the largest equal block that builds both totals with 0 left over.",
     };
   }
   return {
-    values: { mode: "gcf", stepA: 0.33, stepB: 0.55, meet: 1, status: state.correct ? "solved" : "idle" },
+    values: { mode: "gcf", stepA: 0.33, stepB: 0.55, meet: 1, status },
     caption: state.lang === "es" ? "Todas las ideas juntas." : "Every idea at once.",
   };
 }
 
-function syncGuide(problem) {
-  const copy = guideCopy(problem);
+function syncGuide(problem, statusOverride) {
+  const copy = guideCopy(problem, statusOverride);
   const caption = document.getElementById(`guide-cap-${guideKey()}`);
   if (caption) caption.textContent = copy.caption;
   const guide = state.guides[guideKey()];
@@ -734,7 +875,7 @@ async function mountGuides() {
   if (!asset) return;
   try {
     state.guides[key] = mountRiveAsset(host, asset, {
-      values: guideCopy(state.current).values,
+      values: guideCopy(current()).values,
       onFail: () => {
         host.dataset.rive = "fallback";
       },
@@ -747,17 +888,28 @@ async function mountGuides() {
 /* ------------------------------------------------------------------- problem -- */
 
 function current() {
+  if (state.bonusMode) return state.bonusProblem;
   return state.current ? PROBLEMS_BY_ID.get(state.current) : null;
 }
 
 function setProblemChrome(problem) {
-  const station = STATIONS[state.station];
-  els.stationPill.textContent = `${state.station + 1}. ${t(station.name)}`;
-  const solved = solvedInStation();
-  els.count.textContent =
-    state.lang === "es"
-      ? `Carga ${Math.min(solved + 1, currentProblems().length)} de ${currentProblems().length}`
-      : `Charge ${Math.min(solved + 1, currentProblems().length)} of ${currentProblems().length}`;
+  if (state.bonusMode) {
+    const topicObj = SPARK_TOPICS.find((item) => item.id === state.bonusTopic) || SPARK_TOPICS[0];
+    els.stationPill.textContent = `⚡ ${t(topicObj.name)}`;
+    els.count.textContent = state.lang === "es"
+      ? `Chispa #${state.bonusSeed}`
+      : `Spark #${state.bonusSeed}`;
+    $("#work-title").textContent = t(topicObj.name);
+    els.check.textContent = state.lang === "es" ? "Comprobar chispa" : "Check spark";
+  } else {
+    const station = STATIONS[state.station];
+    els.stationPill.textContent = `${state.station + 1}. ${t(station.name)}`;
+    const solved = solvedInStation();
+    els.count.textContent =
+      state.lang === "es"
+        ? `Carga ${Math.min(solved + 1, currentProblems().length)} de ${currentProblems().length}`
+        : `Charge ${Math.min(solved + 1, currentProblems().length)} of ${currentProblems().length}`;
+  }
   els.saveState.textContent =
     state.lang === "es"
       ? "El progreso se guarda en este navegador. Sin temporizador."
@@ -765,20 +917,51 @@ function setProblemChrome(problem) {
   if (problem) els.stem.setAttribute("aria-label", t(problem.prompt));
 }
 
+function defaultCoachGreeting() {
+  const es = state.lang === "es";
+  if (state.bonusMode) {
+    return es
+      ? "¡Modo Chispas extra! Cada acierto limpio al primer intento suma +1 perno ⚙ para el Taller."
+      : "Bonus Spark Lab! Every clean first-try solve earns +1 bolt ⚙ for your Bot Garage.";
+  }
+  const sid = activeStationId();
+  if (sid === "core") {
+    return es
+      ? "Recuerda: el exponente cuenta cuántas copias de la base se multiplican. ¡Pruébalo en el Holo-Banco!"
+      : "Remember: the exponent counts how many copies of the base multiply together. Test it on the Holo-Bench!";
+  }
+  if (sid === "line") {
+    return es
+      ? "Usa las teclas rápidas para escribir variables o potencias, y distribuye con fichas en el Holo-Banco."
+      : "Tap the quick symbol keys to type variables or powers, and test tiles on the Holo-Bench!";
+  }
+  if (sid === "gears") {
+    return es
+      ? "¿Grupos iguales sin sobrar? Eso es MCD. ¿Primer encuentro de dos ciclos? Eso es mcm."
+      : "Equal groups with 0 left over? That's GCF. First time two cycles meet? That's LCM!";
+  }
+  return es
+    ? "¡Jefe final del Reactor! Cambia entre Potencias, Fichas y Engranajes en el Holo-Banco."
+    : "Reactor Boss! Switch freely between Powers, Tiles, and Gears on your Holo-Bench.";
+}
+
 function renderProblem() {
   const problem = current();
   if (!problem) return;
   state.correct = false;
-  state.tries = state.attempts[problem.id] ?? state.records[problem.id]?.tries ?? 0;
+  state.tries = state.bonusMode ? 0 : (state.attempts[problem.id] ?? state.records[problem.id]?.tries ?? 0);
   state.hintLevel = 0;
 
+  els.sparkBar.hidden = !state.bonusMode;
   setProblemChrome(problem);
-  if (activeMachine) labelMachine();
-  else {
+  if (activeMachine && !state.bonusMode) labelMachine();
+  else if (!state.bonusMode) {
     $("#work-title").textContent = state.lang === "es" ? "Pregunta" : "Question";
     els.check.textContent = state.lang === "es" ? "Comprobar carga" : "Check charge";
   }
   worldRenderer?.previewPower(null, null);
+  setCoach("idle", defaultCoachGreeting());
+
   setMath(els.stem, t(problem.prompt));
   if (problem.stem) {
     els.stemNote.hidden = false;
@@ -803,6 +986,7 @@ function renderProblem() {
   els.check.disabled = false;
   els.next.hidden = true;
   updatePips();
+  holoBench?.setStationMode(activeStationId());
   syncGuide(problem);
   showGuideArt();
   void mountGuides();
@@ -813,7 +997,6 @@ function readResponse() {
   const problem = current();
   const control = els.answer._control;
   if (!problem || !control) return {};
-  if (problem.type === "power" && control.readResponse) return control.readResponse();
   return control.readResponse ? control.readResponse() : {};
 }
 
@@ -851,14 +1034,22 @@ function revealSolution() {
   const problem = current();
   if (!problem) return;
   state.hintLevel = 3;
-  state.records = recordHint(state.records, problem.id);
-  storage.write();
+  if (!state.bonusMode) {
+    state.records = recordHint(state.records, problem.id);
+    storage.write();
+  }
   els.hint.disabled = true;
   feedback(
     "tip",
     t(problem.sol),
     null,
     state.lang === "es" ? "Así se resuelve. " : "How it works. ",
+  );
+  setCoach(
+    "idle",
+    state.lang === "es"
+      ? "Lee el ejemplo paso a paso y escribe la respuesta para avanzar."
+      : "Read the step-by-step model, then enter the answer to power forward!",
   );
   if (els.answer._control?.mark) {
     const grade = gradeProblem(problem, readPicked());
@@ -882,18 +1073,26 @@ function check() {
     return;
   }
 
-  const firstAttempt = state.tries === 0 && state.hintLevel === 0 && !state.records[problem.id]?.hint;
+  const firstAttempt = state.tries === 0 && state.hintLevel === 0 && (state.bonusMode || !state.records[problem.id]?.hint);
   const grade = gradeProblem(problem, response);
 
   if (grade.correct) {
     state.correct = true;
     state.chain = firstAttempt ? state.chain + 1 : 0;
-    state.records = recordAttempt(state.records, problem.id, {
-      correct: true,
-      hintShown: state.hintLevel > 0,
-      firstAttempt,
-    });
-    storage.write();
+    if (state.chain > state.bestChain) state.bestChain = state.chain;
+
+    if (state.bonusMode) {
+      if (firstAttempt) state.sparkBolts += 1;
+      storage.write();
+    } else {
+      state.records = recordAttempt(state.records, problem.id, {
+        correct: true,
+        hintShown: state.hintLevel > 0,
+        firstAttempt,
+      });
+      storage.write();
+    }
+
     lockControl();
     els.answer._control?.mark?.(grade.parts);
     for (const button of els.answer.querySelectorAll(".opt")) {
@@ -901,23 +1100,47 @@ function check() {
         button.classList.add("is-right");
       }
     }
+
+    const hitCombo = firstAttempt && state.chain > 0 && state.chain % 3 === 0;
     const reward = firstAttempt
-      ? state.chain > 0 && state.chain % 3 === 0
+      ? hitCombo
         ? state.lang === "es"
-          ? `Perno extra de racha · ${state.chain} respuestas seguidas al primer intento.`
-          : `Combo bonus bolt · ${state.chain} clean solves in a row.`
+          ? `✦ ¡Perno extra de racha! · ${state.chain} respuestas seguidas al primer intento.`
+          : `✦ Combo bonus bolt! · ${state.chain} clean solves in a row.`
         : state.lang === "es"
-          ? `Perno recogido · racha de ${state.chain}.`
-          : `Gear bolt collected · ${state.chain} in a row.`
+          ? `⚙ Perno recogido · racha de ${state.chain}.`
+          : `⚙ Gear bolt collected · ${state.chain} in a row.`
       : state.lang === "es"
         ? "Circuito reparado. Tu progreso sigue intacto."
         : "Circuit repaired. Your progress stays intact.";
+
     feedback("good", t(problem.sol), reward);
+    setCoach(
+      "happy",
+      hitCombo
+        ? state.lang === "es"
+          ? `¡SOBRECARGA x${state.chain}! ¡Ganaste un perno extra para personalizar mi chasis!`
+          : `OVERDRIVE x${state.chain}! You earned a bonus bolt to upgrade my chassis!`
+        : firstAttempt
+          ? state.lang === "es"
+            ? "¡Bip-bup! ¡Limpio al primer intento! Perno añadido al Taller."
+            : "Beep-boop! Clean first-try solve! Bolt banked in the Garage."
+          : state.lang === "es"
+            ? "¡Eso es! Revisar el error y corregirlo es pura ingeniería."
+            : "Nailed it! Diagnosing a miss and fixing it is real engineering.",
+    );
+    if (hitCombo) {
+      showToast(state.lang === "es" ? `✦ ¡RACHA x${state.chain}! +1 Perno` : `✦ OVERDRIVE x${state.chain}! +1 Bolt`);
+    }
+
     els.check.hidden = true;
     els.next.hidden = false;
     els.hint.disabled = true;
     els.show.disabled = true;
-    if (activeMachine) {
+
+    if (state.bonusMode) {
+      els.next.textContent = state.lang === "es" ? "Siguiente chispa ⚡" : "Next Bonus Spark ⚡";
+    } else if (activeMachine) {
       const machineIndex = course.machines.indexOf(activeMachine);
       const progress = machineProblems(machineIndex).filter(({ id }) => state.records[id]?.solved).length;
       worldRenderer?.chargeMachine(activeMachine, progress);
@@ -929,17 +1152,20 @@ function check() {
       els.next.textContent = state.queue.length === 1
         ? state.lang === "es" ? "Encender máquina" : "Power on machine"
         : state.lang === "es" ? "Siguiente ajuste" : "Next setting";
-    } else els.next.textContent =
-      solvedInStation() >= currentProblems().length
-        ? state.lang === "es"
-          ? "Cerrar la turbina"
-          : "Power up the turbine"
-        : state.lang === "es"
-          ? "Siguiente carga"
-          : "Next charge";
+    } else {
+      els.next.textContent =
+        solvedInStation() >= currentProblems().length
+          ? state.lang === "es"
+            ? "Cerrar la turbina"
+            : "Power up the turbine"
+          : state.lang === "es"
+            ? "Siguiente carga"
+            : "Next charge";
+    }
     els.next.focus();
-    play("good");
-    syncGuide(problem);
+    play(hitCombo ? "combo" : "good");
+    bgScene?.pulse("good");
+    syncGuide(problem, "solved");
     snapshot();
     updatePips();
     return;
@@ -948,9 +1174,11 @@ function check() {
   /* Wrong: name what went wrong, never print the answer. */
   state.tries += 1;
   state.chain = 0;
-  state.attempts[problem.id] = state.tries;
-  state.records = recordAttempt(state.records, problem.id, { correct: false });
-  storage.write();
+  if (!state.bonusMode) {
+    state.attempts[problem.id] = state.tries;
+    state.records = recordAttempt(state.records, problem.id, { correct: false });
+    storage.write();
+  }
 
   const notes = [];
   if (problem.type === "multi") {
@@ -986,6 +1214,22 @@ function check() {
       }
     }
     els.answer._control?.mark?.(grade.parts);
+  } else if (problem.type === "power") {
+    const pickedBase = response.base;
+    const pickedExp = Number(response.exponent);
+    if (pickedBase !== problem.answer.base && pickedExp === problem.answer.exponent) {
+      notes.push(
+        state.lang === "es"
+          ? "El exponente es correcto, pero revisa qué factor completo se repite como base."
+          : "Your exponent count is right, but check which complete repeated factor is the base.",
+      );
+    } else if (pickedBase === problem.answer.base) {
+      notes.push(
+        state.lang === "es"
+          ? "La base es correcta. Cuenta otra vez cuántas copias se multiplican."
+          : "Your base is right! Count again how many copies multiply together.",
+      );
+    }
   }
 
   if (!notes.length) {
@@ -997,6 +1241,12 @@ function check() {
   }
 
   feedback("bad", notes.join(" "));
+  setCoach(
+    "zap",
+    state.lang === "es"
+      ? "¡Casi! Lee la pista de diagnóstico o pruébalo en el Holo-Banco. No pierdes progreso."
+      : "Close! Check the diagnostic note or model it on the Holo-Bench — zero progress lost.",
+  );
   if (state.tries >= 2 && state.hintLevel === 0) {
     state.hintLevel = 1;
     els.feedback.append(document.createElement("br"));
@@ -1004,18 +1254,32 @@ function check() {
     hint.className = "worked";
     hint.append(mathFragment(`${state.lang === "es" ? "Pista: " : "Hint: "}${t(problem.hint)}`));
     els.feedback.append(hint);
-    state.records = recordHint(state.records, problem.id);
-    storage.write();
+    if (!state.bonusMode) {
+      state.records = recordHint(state.records, problem.id);
+      storage.write();
+    }
   }
   for (const button of els.answer.querySelectorAll('.opt[aria-pressed="true"]')) {
-    if (problem.answer !== button.dataset.id) button.classList.add("is-wrong");
+    if (problem.answer !== button.dataset.id && !(Array.isArray(problem.answer) && problem.answer.includes(button.dataset.id))) {
+      button.classList.add("is-wrong");
+    }
   }
   play("bad");
+  bgScene?.pulse("bad");
+  syncGuide(problem, "miss");
   snapshot();
 }
 
 function next() {
   if (!state.correct) return;
+  if (state.bonusMode) {
+    state.bonusSeed += 1;
+    state.bonusProblem = generateBonusSpark(state.bonusTopic, state.bonusSeed);
+    renderProblem();
+    els.stem.setAttribute("tabindex", "-1");
+    els.stem.focus({ preventScroll: false });
+    return;
+  }
   state.queue.shift();
   if (!state.queue.length) {
     if (state.repair) advanceRepair();
@@ -1027,6 +1291,183 @@ function next() {
   els.stem.setAttribute("tabindex", "-1");
   els.stem.focus({ preventScroll: false });
   window.scrollTo({ top: 0, behavior: state.calm ? "auto" : "smooth" });
+}
+
+/* ----------------------------------------------------------- Bonus Spark Lab -- */
+
+function renderSparkTopics() {
+  if (!els.sparkTopics) return;
+  els.sparkTopics.textContent = "";
+  for (const topic of SPARK_TOPICS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "spark-topic-btn";
+    btn.setAttribute("aria-pressed", String(state.bonusTopic === topic.id));
+    btn.textContent = t(topic.name);
+    btn.addEventListener("click", () => {
+      state.bonusTopic = topic.id;
+      state.bonusSeed += 1;
+      state.bonusProblem = generateBonusSpark(state.bonusTopic, state.bonusSeed);
+      renderSparkTopics();
+      renderProblem();
+      play("click");
+    });
+    els.sparkTopics.append(btn);
+  }
+}
+
+function openBonusSparks() {
+  if (state.bonusMode) return;
+  stopAutoWalk();
+  if (!els.finale.hidden) state.returnScreen = "finale";
+  else if (!worldView.hidden && activeMachine) state.returnScreen = "machine";
+  else if (!worldView.hidden) state.returnScreen = "world";
+  else if (!els.play.hidden) state.returnScreen = "play";
+  else state.returnScreen = "boot";
+
+  state.bonusMode = true;
+  state.bonusProblem = generateBonusSpark(state.bonusTopic, state.bonusSeed);
+  els.boot.hidden = true;
+  els.finale.hidden = true;
+  worldView.hidden = true;
+  document.body.classList.remove("is-finale");
+  els.play.classList.remove("machine-console");
+  els.play.hidden = false;
+  renderSparkTopics();
+  renderProblem();
+  els.stem.setAttribute("tabindex", "-1");
+  els.stem.focus();
+  play("boost");
+}
+
+function exitBonusSparks() {
+  if (!state.bonusMode) return;
+  state.bonusMode = false;
+  state.bonusProblem = null;
+  els.sparkBar.hidden = true;
+
+  if (state.returnScreen === "finale") {
+    finishRun();
+  } else if (state.returnScreen === "machine" && course && activeMachine) {
+    worldView.hidden = false;
+    worldView.classList.add("is-operating");
+    els.play.classList.add("machine-console");
+    els.play.hidden = false;
+    renderProblem();
+  } else if (state.returnScreen === "world" && course) {
+    els.play.hidden = true;
+    worldView.hidden = false;
+    paintCourse();
+    $("#world-title").focus();
+  } else if (state.returnScreen === "play" && state.current) {
+    els.play.hidden = false;
+    renderProblem();
+  } else {
+    els.play.hidden = true;
+    boot();
+  }
+}
+
+/* ------------------------------------------------ Bot Garage & Badge Locker -- */
+
+function renderGarageModal() {
+  const es = state.lang === "es";
+  const bolts = totalBoltsEarned(state.records, extraStats());
+  els.garageBoltTotal.textContent = String(bolts);
+  refreshBotAvatars();
+
+  els.garageCosmetics.textContent = "";
+  const groups = [
+    {
+      key: "paint",
+      title: es ? "Pintura del chasis" : "Chassis Paint",
+      items: BOT_PAINTS,
+    },
+    {
+      key: "topper",
+      title: es ? "Módulo superior" : "Bot Topper",
+      items: BOT_TOPPERS,
+    },
+    {
+      key: "trail",
+      title: es ? "Estela de movimiento" : "Drive Trail",
+      items: BOT_TRAILS,
+    },
+  ];
+
+  for (const group of groups) {
+    const sec = document.createElement("div");
+    sec.className = "cosmetic-group";
+    const h3 = document.createElement("h3");
+    h3.textContent = group.title;
+    const list = document.createElement("div");
+    list.className = "cosmetic-list";
+
+    for (const item of group.items) {
+      const unlocked = item.cost <= bolts;
+      const equipped = state.cosmetics[group.key] === item.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cosmetic-chip";
+      btn.disabled = !unlocked;
+      btn.setAttribute("aria-pressed", String(equipped));
+      if (item.body) {
+        const dot = document.createElement("span");
+        dot.className = "swatch-dot";
+        dot.style.background = item.body;
+        dot.setAttribute("aria-hidden", "true");
+        btn.append(dot);
+      }
+      const txt = document.createElement("span");
+      txt.textContent = unlocked
+        ? t(item.name)
+        : `🔒 ${t(item.name)} (${item.cost} ⚙)`;
+      btn.append(txt);
+      btn.addEventListener("click", () => {
+        if (!unlocked) return;
+        state.cosmetics = sanitizeCosmetics({ ...state.cosmetics, [group.key]: item.id }, bolts);
+        storage.write();
+        play("chirp");
+        renderGarageModal();
+      });
+      list.append(btn);
+    }
+    sec.append(h3, list);
+    els.garageCosmetics.append(sec);
+  }
+
+  const badges = checkNewBadges(true);
+  els.badgeGrid.textContent = "";
+  for (const badge of badges) {
+    const li = document.createElement("li");
+    li.className = `badge-item${badge.unlocked ? " is-unlocked" : ""}`;
+    const icon = document.createElement("span");
+    icon.className = "badge-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = badge.unlocked ? badge.icon : "🔒";
+    const copy = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = t(badge.name);
+    const desc = document.createElement("span");
+    desc.textContent = t(badge.desc);
+    copy.append(strong, desc);
+    li.append(icon, copy);
+    els.badgeGrid.append(li);
+  }
+}
+
+function openGarage(triggerEl) {
+  garageReturnFocus = triggerEl || document.activeElement;
+  renderGarageModal();
+  els.garageModal.hidden = false;
+  els.garageClose.focus();
+  play("click");
+}
+
+function closeGarage() {
+  if (els.garageModal.hidden) return;
+  els.garageModal.hidden = true;
+  garageReturnFocus?.focus?.();
 }
 
 /* -------------------------------------------------------------- station flow -- */
@@ -1107,9 +1548,12 @@ function finishStation() {
 
 function finishRun() {
   const summary = snapshot();
+  const bolts = totalBoltsEarned(state.records, extraStats());
+  const badges = computeBadges(state.records, extraStats()).filter((b) => b.unlocked);
   const review = reviewList(state.records);
   els.play.hidden = true;
   els.boot.hidden = true;
+  worldView.hidden = true;
   els.finale.hidden = false;
   document.body.classList.add("is-finale");
 
@@ -1133,16 +1577,16 @@ function finishRun() {
   lede.className = "lede";
   lede.style.color = "var(--ink-soft)";
   lede.textContent = es
-    ? `Resolviste ${summary.solved} de ${summary.total} problemas y ganaste ${summary.charges} de ${summary.totalCharges} cargas.`
-    : `You solved ${summary.solved} of ${summary.total} problems and earned ${summary.charges} of ${summary.totalCharges} charges.`;
+    ? `Resolviste ${summary.solved} de ${summary.total} problemas, ganaste ${summary.charges} de ${summary.totalCharges} cargas y reuniste ${bolts} pernos.`
+    : `You solved ${summary.solved} of ${summary.total} problems, earned ${summary.charges} of ${summary.totalCharges} charges, and collected ${bolts} gear bolts.`;
 
   const grid = document.createElement("div");
   grid.className = "finale-grid";
   const cards = [
     [summary.charges, es ? "cargas ganadas" : "charges earned"],
     [summary.firstTry, es ? "a la primera" : "first try"],
-    [summary.repaired, es ? "resueltas con ayuda" : "solved with help"],
-    [`${Math.round(summary.energy * 100)}%`, es ? "del reactor" : "of the reactor"],
+    [bolts, es ? "pernos totales ⚙" : "total bolts ⚙"],
+    [`${badges.length}/9`, es ? "insignias ganadas" : "badges earned"],
   ];
   for (const [value, label] of cards) {
     const div = document.createElement("div");
@@ -1209,6 +1653,11 @@ function finishRun() {
 
   const actions = document.createElement("div");
   actions.className = "actions";
+  const garage = document.createElement("button");
+  garage.type = "button";
+  garage.className = "btn btn-ghost";
+  garage.textContent = es ? "🤖 Taller e insignias" : "🤖 Bot Garage & Badges";
+  garage.addEventListener("click", () => openGarage(garage));
   const print = document.createElement("button");
   print.type = "button";
   print.className = "btn btn-ghost";
@@ -1220,7 +1669,7 @@ function finishRun() {
   again.textContent = es ? "Repasar solo lo que me costó" : "Practise what needed help";
   again.addEventListener("click", () => {
     if (!review.length) {
-      again.blur();
+      openBonusSparks();
       return;
     }
     startRepairPass(review.map((r) => r.id));
@@ -1233,13 +1682,20 @@ function finishRun() {
     storage.clear();
     state.records = emptyRecords();
     state.attempts = {};
+    state.scraps = [];
+    state.sparkBolts = 0;
+    state.bestChain = 0;
+    state.tinkered = false;
+    state.cosmetics = { ...DEFAULT_COSMETICS };
+    state.knownBadges = new Set();
     state.station = 0;
     document.body.classList.remove("is-finale");
+    refreshBotAvatars();
     snapshot();
     state.chain = 0;
     enterCourse(0);
   });
-  actions.append(print, again, fresh);
+  actions.append(garage, print, again, fresh);
 
   const note = document.createElement("p");
   note.className = "boot-note";
@@ -1252,28 +1708,27 @@ function finishRun() {
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
-/**
- * A repair pass replays only the problems that needed help, in their original station order, with the same
- * first-try bookkeeping. It never wipes the record; the shift report still shows the first run.
- */
 function startRepairPass(ids) {
   const stationOf = (id) => STATIONS.findIndex((s) => s.id === PROBLEMS_BY_ID.get(id)?.station);
   const sorted = [...new Set(ids)].sort((a, b) => stationOf(a) - stationOf(b));
   const first = stationOf(sorted[0]);
   state.repair = sorted;
+  state.bonusMode = false;
   state.station = first < 0 ? 0 : first;
   state.queue = sorted.filter((id) => stationOf(id) === state.station);
   state.current = state.queue[0];
   state.started = true;
   els.boot.hidden = true;
   els.finale.hidden = true;
+  worldView.hidden = true;
+  els.play.classList.remove("machine-console");
   els.play.hidden = false;
   document.body.classList.remove("is-finale");
+  bgScene?.setStation(state.station);
   renderProblem();
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
-/** After the last repaired problem in a station, move to the next station that still has one. */
 function advanceRepair() {
   const stationOf = (id) => STATIONS.findIndex((s) => s.id === PROBLEMS_BY_ID.get(id)?.station);
   const upcoming = (state.repair || []).filter((id) => stationOf(id) > state.station);
@@ -1287,6 +1742,7 @@ function advanceRepair() {
   state.station = stationOf(upcoming[0]);
   state.queue = upcoming.filter((id) => stationOf(id) === state.station);
   state.current = state.queue[0];
+  bgScene?.setStation(state.station);
   showGuideArt();
   snapshot();
   renderProblem();
@@ -1303,6 +1759,18 @@ function describeSave(save) {
     : `Saved progress: ${summary.charges} of ${summary.totalCharges} charges.`;
 }
 
+function applySavedState(save) {
+  state.records = save.records;
+  state.station = save.station;
+  state.docked = save.docked;
+  state.scraps = save.scraps || [];
+  state.sparkBolts = save.sparkBolts || 0;
+  state.bestChain = save.bestChain || 0;
+  state.tinkered = Boolean(save.tinkered);
+  state.cosmetics = save.cosmetics || { ...DEFAULT_COSMETICS };
+  state.chain = summarize(save.records).cleanChain;
+}
+
 function boot() {
   staticCopy();
   els.energyCount.textContent = `0 / ${summarize({}).totalCharges}`;
@@ -1312,13 +1780,12 @@ function boot() {
   els.boot.hidden = false;
   els.play.hidden = true;
   els.finale.hidden = true;
+  worldView.hidden = true;
 
   const save = storage.read();
-  if (save && (save.docked !== null || summarize(save.records).solved > 0)) {
-    state.records = save.records;
-    state.station = save.station;
-    state.docked = save.docked;
-    state.chain = summarize(save.records).cleanChain;
+  if (save && (save.docked !== null || summarize(save.records).solved > 0 || (save.scraps?.length ?? 0) > 0 || save.sparkBolts > 0)) {
+    applySavedState(save);
+    checkNewBadges(true);
     els.start.textContent = state.lang === "es" ? "Continuar misión" : "Resume mission";
     els.resumeNote.hidden = false;
     els.resumeNote.textContent = describeSave(save);
@@ -1330,6 +1797,12 @@ function boot() {
     fresh.addEventListener("click", () => {
       storage.clear();
       state.records = emptyRecords();
+      state.scraps = [];
+      state.sparkBolts = 0;
+      state.bestChain = 0;
+      state.tinkered = false;
+      state.cosmetics = { ...DEFAULT_COSMETICS };
+      state.knownBadges = new Set();
       state.station = 0;
       state.docked = null;
       state.chain = 0;
@@ -1338,9 +1811,12 @@ function boot() {
       els.start.textContent = state.lang === "es" ? "Lanzar misión" : "Launch mission";
       els.energyFill.style.width = "0%";
       els.energyCount.textContent = `0 / ${summarize({}).totalCharges}`;
+      refreshBotAvatars();
+      snapshot();
     });
     els.resumeNote.append(fresh);
   }
+  refreshBotAvatars();
   snapshot();
 }
 
@@ -1348,30 +1824,37 @@ const worldView = $("#world");
 const worldCanvas = $("#world-canvas");
 const worldGrid = $("#world-grid");
 const moveButtons = [...worldView.querySelectorAll("[data-move]")];
+const camButtons = [...worldView.querySelectorAll("[data-cam]")];
 const worldCopy = {
   en: {
-    intro: "Drive to the gold machine and use its controls to turn it on.",
+    intro: "Drive or click/tap any safe tile to reach the gold machine and hidden scrap bolts.",
     pending: "This machine is waiting for power. Find the gold machine first.",
     machine: "Connected to machine.",
     blocked: "A wall blocks that way.",
     locked: "Bring all three machines online to unlock the exit.",
     shock: "Live wire! Back at the entrance. Your powered machines are still on.",
     cell: "Machine online. Head to the next gold machine.",
-    bridge: "Machine online. The red wires are now safe to cross.",
-    ready: "Exit unlocked. Drive onto the exit pad.",
+    bridge: "Machine online. The red wires are now safe to cross!",
+    ready: "Exit unlocked! Drive or tap onto the exit pad.",
+    scrap: "Scrap Bolt collected (+1 ⚙)! Check the Bot Garage for upgrades.",
+    boost: "Turbo pad engaged! SPARK-6 is supercharged!",
+    emote: "SPARK-6 did a victory hop!",
     directions: ["North", "South", "West", "East"],
     tile: { "#": "wall", "=": "live wire", T: "exit", C: "machine", ".": "clear" },
   },
   es: {
-    intro: "Llega a la máquina dorada y usa sus controles para encenderla.",
+    intro: "Conduce o toca cualquier casilla segura para ir a la máquina dorada y recoger pernos.",
     pending: "Esta máquina necesita energía. Busca primero la máquina dorada.",
     machine: "Robot conectado a la máquina.",
     blocked: "Hay una pared en esa dirección.",
     locked: "Enciende las tres máquinas para abrir la salida.",
     shock: "¡Cable con corriente! Volviste a la entrada. Las máquinas encendidas siguen funcionando.",
     cell: "Máquina encendida. Ve a la siguiente máquina dorada.",
-    bridge: "Máquina encendida. Ya puedes cruzar los cables rojos sin peligro.",
-    ready: "Salida abierta. Lleva el robot hasta la plataforma de salida.",
+    bridge: "Máquina encendida. ¡Ya puedes cruzar los cables rojos sin peligro!",
+    ready: "¡Salida abierta! Lleva o toca la plataforma de salida.",
+    scrap: "¡Perno oculto recogido (+1 ⚙)! Mira el Taller para mejoras.",
+    boost: "¡Plataforma turbo activada! ¡SPARK-6 cargado!",
+    emote: "¡SPARK-6 hizo un salto de celebración!",
     directions: ["Norte", "Sur", "Oeste", "Este"],
     tile: { "#": "pared", "=": "cable con corriente", T: "salida", C: "máquina", ".": "libre" },
   },
@@ -1386,6 +1869,13 @@ const machineTitles = [
   [["Core regulator", "Regulador del núcleo"], ["Reactor controls", "Controles del reactor"], ["Final release", "Palanca final"]],
 ];
 
+function stopAutoWalk() {
+  if (autoWalkTimer) {
+    clearTimeout(autoWalkTimer);
+    autoWalkTimer = 0;
+  }
+}
+
 function machineProblems(index) {
   const problems = currentProblems();
   const start = Math.ceil(index * problems.length / course.total);
@@ -1394,6 +1884,7 @@ function machineProblems(index) {
 }
 
 function openMachine() {
+  stopAutoWalk();
   activeMachine = nextMachine(course);
   const index = course.machines.indexOf(activeMachine);
   state.queue = machineProblems(index).filter(({ id }) => !state.records[id]?.solved).map(({ id }) => id);
@@ -1404,7 +1895,7 @@ function openMachine() {
   els.play.hidden = false;
   renderProblem();
   els.stem.setAttribute("tabindex", "-1");
-  els.stem.focus({ preventScroll: window.matchMedia("(min-width: 900px)").matches });
+  els.stem.focus({ preventScroll: window.matchMedia("(min-width: 1020px)").matches });
 }
 
 function completeMachine() {
@@ -1420,6 +1911,7 @@ function completeMachine() {
   for (const button of moveButtons) button.disabled = false;
   paintCourse();
   play("complete");
+  worldRenderer?.emote(state.calm);
   $("#world-title").focus();
   window.scrollTo(0, 0);
 }
@@ -1441,19 +1933,59 @@ function labelMachine() {
   worldRenderer?.chargeMachine(activeMachine, progress);
 }
 
+function updateWorldGridDOM() {
+  if (!course) return;
+  const [x, y] = course.position;
+  const target = nextMachine(course);
+  for (const tile of worldGrid.children) {
+    const { col, row, kind } = tile.dataset;
+    const key = `${col},${row}`;
+    const bot = Number(col) === x && Number(row) === y;
+    const cell = course.cells.has(key);
+    const hasScrap = Boolean(course.scraps?.has(key));
+    const hasBoost = Boolean(course.boosts?.has(key));
+    const symbols = { T: course.cells.size ? "×" : "▣", "=": wireIsLive(course) ? "⚡" : "✓", "#": "▪", C: "✓" };
+    const isTarget = key === target;
+    tile.textContent = bot
+      ? "◆"
+      : cell
+        ? isTarget
+          ? "⬢"
+          : "◌"
+        : hasScrap
+          ? "⚙"
+          : hasBoost
+            ? "»"
+            : symbols[kind] ?? "";
+    tile.classList.toggle("safe-wire", kind === "=" && !wireIsLive(course));
+    tile.classList.toggle("has-bot", bot);
+    tile.classList.toggle("has-cell", isTarget);
+    tile.classList.toggle("has-scrap", hasScrap);
+    tile.classList.toggle("has-boost", hasBoost && !bot);
+    tile.classList.toggle("is-ready", kind === "T" && !course.cells.size);
+  }
+}
 
 function paintCourse() {
+  if (!course) return;
   const copy = worldCopy[state.lang];
   const es = state.lang === "es";
   const [x, y] = course.position;
   const collected = course.total - course.cells.size;
+  const sectorScrapsCollected = state.scraps.filter((k) => k.startsWith(`${state.station}:`)).length;
   $("#world-title").textContent = t(STATIONS[state.station].name);
   $("#world-sector").textContent = `Sector ${state.station + 1} / ${STATIONS.length}`;
   $("#world-cells").textContent = `${collected} / ${course.total} ${es ? "máquinas" : "machines"}`;
+  const scrapEl = $("#world-scraps");
+  if (scrapEl) {
+    scrapEl.textContent = `🧲 ${sectorScrapsCollected} / 2 ${es ? "pernos" : "scraps"}`;
+  }
   const nearby = Object.entries(DIRECTIONS).map(([name, [dx, dy]], index) => {
+    const nKey = `${x + dx},${y + dy}`;
     const tile = course.tiles[y + dy]?.[x + dx];
-    const symbol = course.cells.has(`${x + dx},${y + dy}`) ? "C" : tile === "C" || tile === "S" ? "." : tile || "#";
-    const description = symbol === "=" && !wireIsLive(course) ? (es ? "cable seguro" : "safe wire") : copy.tile[symbol];
+    const symbol = course.cells.has(nKey) ? "C" : tile === "C" || tile === "S" ? "." : tile || "#";
+    let description = symbol === "=" && !wireIsLive(course) ? (es ? "cable seguro" : "safe wire") : copy.tile[symbol];
+    if (course.scraps?.has(nKey)) description += es ? " (perno oculto)" : " (scrap bolt)";
     moveButtons.find((button) => button.dataset.move === name).setAttribute("aria-label", copy.directions[index]);
     return `${copy.directions[index]}: ${description}`;
   });
@@ -1468,29 +2000,38 @@ function paintCourse() {
   $("#world-navigation").textContent = [...nearby, ...goals.map(([label, col, row]) => `${label}: ${coordinate(col, row)}`)].join(". ");
   const tile = course.tiles[y][x];
   const atExit = tile === "T";
-  const message = !course.cells.size && !atExit && ["", "cell", "move"].includes(course.event)
-    ? copy.ready : copy[course.event] ?? (course.event ? "" : copy.intro);
+  const pickupMsg = course.pickup === "scrap" ? copy.scrap : course.pickup === "boost" ? copy.boost : "";
+  const message = pickupMsg
+    || (!course.cells.size && !atExit && ["", "cell", "move"].includes(course.event)
+      ? copy.ready
+      : copy[course.event] ?? (course.event ? "" : copy.intro));
   $("#world-status").textContent = [message, coordinate(x, y)].filter(Boolean).join(" · ");
 
-  if (worldRenderer) {
+  updateWorldGridDOM();
+  if (worldRenderer && state.camMode !== "grid") {
     worldRenderer.render(state.calm);
-    return;
   }
-  for (const tile of worldGrid.children) {
-    const { col, row, kind } = tile.dataset;
-    const bot = Number(col) === x && Number(row) === y;
-    const cell = course.cells.has(`${col},${row}`);
-    const symbols = { T: course.cells.size ? "×" : "▣", "=": wireIsLive(course) ? "⚡" : "✓", "#": "▪", C: "✓" };
-    const isTarget = `${col},${row}` === target;
-    tile.textContent = bot ? "◆" : cell ? isTarget ? "⬢" : "◌" : symbols[kind] ?? "";
-    tile.classList.toggle("safe-wire", kind === "=" && !wireIsLive(course));
-    tile.classList.toggle("has-bot", bot);
-    tile.classList.toggle("has-cell", isTarget);
-    tile.classList.toggle("is-ready", kind === "T" && !course.cells.size);
+}
+
+function applyCameraMode(mode) {
+  state.camMode = mode;
+  for (const btn of camButtons) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.cam === mode));
+  }
+  if (!course) return;
+  if (mode === "grid" || !worldRenderer) {
+    worldCanvas.hidden = true;
+    worldGrid.hidden = false;
+    updateWorldGridDOM();
+  } else {
+    worldGrid.hidden = true;
+    worldCanvas.hidden = false;
+    worldRenderer.setCameraView(mode);
   }
 }
 
 async function enterCourse(index) {
+  stopAutoWalk();
   if (index >= STATIONS.length) {
     finishRun();
     return;
@@ -1499,13 +2040,18 @@ async function enterCourse(index) {
   state.station = index;
   state.docked = null;
   state.started = true;
+  state.bonusMode = false;
   els.boot.hidden = true;
   els.play.hidden = true;
   els.finale.hidden = true;
   worldView.hidden = false;
+  worldView.classList.remove("is-operating");
+  els.play.classList.remove("machine-console");
   worldCanvas.hidden = true;
   worldGrid.hidden = false;
-  const currentCourse = createCourse(index);
+  bgScene?.setStation(index);
+
+  const currentCourse = createCourse(index, state.scraps);
   course = currentCourse;
   if (index === 2) course.breakerOff = Boolean(state.records["gears-lcm-69"]?.solved);
   activeMachine = null;
@@ -1517,6 +2063,7 @@ async function enterCourse(index) {
     for (const [col, kind] of [...line].entries()) {
       const square = document.createElement("span");
       Object.assign(square.dataset, { row, col, kind });
+      square.addEventListener("click", () => autoDriveTo(col, row));
       worldGrid.append(square);
     }
   }
@@ -1524,35 +2071,72 @@ async function enterCourse(index) {
   snapshot();
   $("#world-title").focus();
   window.scrollTo(0, 0);
+
+  worldRenderer?.dispose();
+  worldRenderer = null;
   try {
     const { createWorld } = await import("./gearworks-world.mjs");
     if (course !== currentCourse) return;
     worldRenderer = createWorld(worldCanvas, course, index);
+    worldRenderer.setCosmetics(state.cosmetics);
     for (const [machine, key] of course.machines.entries()) {
       const progress = machineProblems(machine).filter(({ id }) => state.records[id]?.solved).length;
       worldRenderer.chargeMachine(key, progress);
     }
-    worldGrid.hidden = true;
-    worldCanvas.hidden = false;
+    if (state.camMode === "grid") {
+      worldGrid.hidden = false;
+      worldCanvas.hidden = true;
+    } else {
+      worldRenderer.setCameraView(state.camMode);
+      worldGrid.hidden = true;
+      worldCanvas.hidden = false;
+    }
     paintCourse();
   } catch {
     // The same map and controls remain playable without WebGL.
   }
 }
 
-function steer(direction) {
+function handlePickupRewards() {
+  if (!course) return;
+  if (course.pickup === "scrap") {
+    const [x, y] = course.position;
+    const scrapId = `${state.station}:${x},${y}`;
+    if (!state.scraps.includes(scrapId)) {
+      state.scraps.push(scrapId);
+      storage.write();
+    }
+    play("bolt");
+    showToast(state.lang === "es" ? "⚙ ¡+1 Perno oculto encontrado!" : "⚙ +1 Scrap Bolt found!");
+    snapshot();
+  } else if (course.pickup === "boost") {
+    play("boost");
+    worldRenderer?.emote(state.calm);
+  }
+}
+
+function steer(direction, fromAuto = false) {
   if (!course || activeMachine) return;
+  if (!fromAuto) stopAutoWalk();
   moveBot(course, direction);
+  handlePickupRewards();
   if (course.event === "machine") {
+    stopAutoWalk();
     paintCourse();
     openMachine();
     return;
   }
-  if (course.event === "shock") play("bad");
+  if (course.event === "shock") {
+    stopAutoWalk();
+    play("bad");
+  } else if (course.event === "move" && !course.pickup) {
+    play("step");
+  }
   if (course.event !== "dock") {
     paintCourse();
     return;
   }
+  stopAutoWalk();
   course = null;
   state.docked = state.station;
   storage.write();
@@ -1562,7 +2146,77 @@ function steer(direction) {
   finishStation();
 }
 
+function autoDriveTo(targetCol, targetRow) {
+  if (!course || activeMachine) return;
+  stopAutoWalk();
+  const [curX, curY] = course.position;
+  if (curX === targetCol && curY === targetRow) {
+    triggerEmote();
+    return;
+  }
+  const steps = findPath(course, targetCol, targetRow);
+  if (!steps.length) {
+    // Try direct 1-tile nudge so walls/locked gates still report their status message clearly.
+    const dx = targetCol - curX;
+    const dy = targetRow - curY;
+    if (Math.abs(dx) + Math.abs(dy) === 1) {
+      const dir = Object.entries(DIRECTIONS).find(([, [ox, oy]]) => ox === dx && oy === dy)?.[0];
+      if (dir) steer(dir);
+    }
+    return;
+  }
+  if (state.calm) {
+    for (const dir of steps) {
+      if (!course || activeMachine) break;
+      steer(dir, true);
+    }
+    return;
+  }
+  const runNextStep = () => {
+    if (!course || activeMachine || !steps.length) return;
+    const dir = steps.shift();
+    steer(dir, true);
+    if (course && !activeMachine && steps.length) {
+      autoWalkTimer = window.setTimeout(runNextStep, 105);
+    }
+  };
+  runNextStep();
+}
+
+function triggerEmote() {
+  if (!course) return;
+  course.event = "emote";
+  course.pickup = "";
+  worldRenderer?.emote(state.calm);
+  play("chirp");
+  paintCourse();
+}
+
 for (const button of moveButtons) button.addEventListener("click", () => steer(button.dataset.move));
+for (const button of camButtons) {
+  button.addEventListener("click", () => {
+    applyCameraMode(button.dataset.cam);
+    play("click");
+  });
+}
+$("#emote-btn")?.addEventListener("click", () => triggerEmote());
+
+worldCanvas.addEventListener("pointermove", (event) => {
+  if (!worldRenderer || !course || activeMachine) return;
+  const hit = worldRenderer.pickTile(event.clientX, event.clientY);
+  if (hit) worldRenderer.highlightTile(hit[0], hit[1]);
+  else worldRenderer.highlightTile(null, null);
+});
+
+worldCanvas.addEventListener("pointerleave", () => {
+  worldRenderer?.highlightTile(null, null);
+});
+
+worldCanvas.addEventListener("click", (event) => {
+  if (!worldRenderer || !course || activeMachine) return;
+  const hit = worldRenderer.pickTile(event.clientX, event.clientY);
+  if (hit) autoDriveTo(hit[0], hit[1]);
+});
 
 const movementKeys = {
   ArrowUp: "north", w: "north",
@@ -1571,7 +2225,18 @@ const movementKeys = {
   ArrowRight: "east", d: "east",
 };
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !els.garageModal.hidden) {
+    event.preventDefault();
+    closeGarage();
+    return;
+  }
+  if (!els.garageModal.hidden) return;
   if (!course || activeMachine || !worldView.contains(document.activeElement) || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.key === "e" || event.key === "E") {
+    event.preventDefault();
+    triggerEmote();
+    return;
+  }
   const direction = movementKeys[event.key] ?? movementKeys[event.key.toLowerCase()];
   if (!direction) return;
   event.preventDefault();
@@ -1591,12 +2256,11 @@ worldCanvas.addEventListener("webglcontextlost", (event) => {
 function start() {
   const save = storage.read();
   if (save && !state.started) {
-    state.records = save.records;
-    state.station = save.station;
-    state.docked = save.docked;
+    applySavedState(save);
   }
   state.started = true;
   state.repair = null;
+  state.bonusMode = false;
   const index = STATIONS[state.station] ? state.station : 0;
   const solved = stationProblems(STATIONS[index].id).every(({ id }) => state.records[id]?.solved);
   enterCourse(state.docked === index && solved ? index + 1 : index);
@@ -1605,6 +2269,15 @@ function start() {
 /* ------------------------------------------------------------------- wiring -- */
 
 $("#start-btn").addEventListener("click", () => start());
+$("#garage-btn").addEventListener("click", (e) => openGarage(e.currentTarget));
+$("#boot-garage-btn")?.addEventListener("click", (e) => openGarage(e.currentTarget));
+els.garageClose.addEventListener("click", () => closeGarage());
+els.garageModal.addEventListener("click", (e) => {
+  if (e.target === els.garageModal) closeGarage();
+});
+
+$("#spark-btn").addEventListener("click", () => openBonusSparks());
+els.sparkExit.addEventListener("click", () => exitBonusSparks());
 
 $("#work").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -1619,10 +2292,18 @@ els.hint.addEventListener("click", () => {
   const problem = current();
   if (!problem || state.correct) return;
   state.hintLevel = Math.min(2, state.hintLevel + 1);
-  state.records = recordHint(state.records, problem.id);
-  storage.write();
+  if (!state.bonusMode) {
+    state.records = recordHint(state.records, problem.id);
+    storage.write();
+  }
   const text = state.hintLevel === 1 ? t(problem.hint) : t(problem.hint2 || problem.hint);
   feedback("tip", text);
+  setCoach(
+    "idle",
+    state.lang === "es"
+      ? "¡Buena idea pedir pista! Las pistas son gratis y te guían sin quitarte progreso."
+      : "Smart move using a hint! Hints are free and narrow the path without losing progress.",
+  );
   if (state.hintLevel >= 2) els.hint.disabled = true;
   snapshot();
 });
@@ -1636,6 +2317,13 @@ els.next.addEventListener("click", () => next());
 $("#lang-btn").addEventListener("click", () => {
   state.lang = state.lang === "es" ? "en" : "es";
   staticCopy();
+  holoBench?.refresh();
+  if (!els.garageModal.hidden) renderGarageModal();
+  if (state.bonusMode) {
+    renderSparkTopics();
+    renderProblem();
+    return;
+  }
   if (course) {
     paintCourse();
     if (activeMachine && !state.correct) renderProblem();
@@ -1643,9 +2331,7 @@ $("#lang-btn").addEventListener("click", () => {
     return;
   }
   if (!els.finale.hidden) {
-    const summary = snapshot();
     finishRun();
-    void summary;
   } else if (!els.play.hidden && state.current) {
     renderProblem();
     if (state.tries > 0) {
@@ -1672,11 +2358,12 @@ $("#calm-btn").addEventListener("click", (event) => {
   state.calm = !state.calm;
   event.currentTarget.setAttribute("aria-pressed", String(state.calm));
   document.body.classList.toggle("calm", state.calm);
+  bgScene?.setCalm(state.calm);
   if (course) paintCourse();
 });
 
 document.addEventListener("keydown", (event) => {
-  if (els.play.hidden || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (els.play.hidden || !els.garageModal.hidden || event.metaKey || event.ctrlKey || event.altKey) return;
   const tag = document.activeElement?.tagName;
   const typing = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
   if (/^[1-9]$/.test(event.key) && !typing) {
@@ -1690,7 +2377,9 @@ document.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("pagehide", () => {
-  if (state.docked !== null || Object.keys(state.records).length) storage.write();
+  if (state.docked !== null || Object.keys(state.records).length || state.scraps.length || state.sparkBolts > 0) {
+    storage.write();
+  }
 });
 
 /* -------------------------------------------------------------------- startup -- */
@@ -1702,5 +2391,52 @@ if (prefersReduced) {
   $("#calm-btn").setAttribute("aria-pressed", "true");
 }
 
+holoBench = createHoloBench($("#holo-bench"), {
+  getLang: () => state.lang,
+  onTinker: () => {
+    if (!state.tinkered) {
+      state.tinkered = true;
+      storage.write();
+      checkNewBadges(false);
+    }
+    play("click");
+  },
+  onPreview: (tab, values, raw) => {
+    const guide = state.guides[tab];
+    if (guide) {
+      for (const [k, v] of Object.entries(values)) {
+        if (v !== undefined) guide.set(k, v);
+      }
+    }
+    if (tab === "core" && raw) {
+      bgScene?.setTower(Math.min(6, raw.exp));
+      if (activeMachine) worldRenderer?.previewPower(raw.base, raw.exp);
+    } else if (tab === "gears" && values.meet !== undefined) {
+      bgScene?.setGears({ meet: values.meet });
+    }
+  },
+});
+
+async function mountAmbientScene() {
+  const stageCanvas = $("#stage");
+  if (!stageCanvas) return;
+  try {
+    const { createScene } = await import("./gearworks-scene.mjs");
+    bgScene = createScene(stageCanvas, { calm: state.calm });
+    if (bgScene) {
+      document.body.classList.remove("no-scene");
+      bgScene.setStation(state.station);
+      bgScene.setEnergy(summarize(state.records).energy);
+    }
+  } catch {
+    /* SVG stage-fallback stays visible */
+  }
+}
+
 staticCopy();
 boot();
+if ("requestIdleCallback" in window) {
+  window.requestIdleCallback(() => void mountAmbientScene());
+} else {
+  window.setTimeout(() => void mountAmbientScene(), 120);
+}
