@@ -178,8 +178,11 @@ const cleanReasons = (list) =>
       ),
     }));
 
+// Left out of a share link: the class and date, the class's typical level, reasons that describe the class (newcomer
+// count, support mix) and free-text notes, which could hold a student's name.
+const CLASS_REASON = /^ss\.why\.(newcomer|tier\.)/;
 export function sharePayload(lesson) {
-  const { section, date, ...inputs } = lesson.inputs;
+  const { section, date, level, ...inputs } = lesson.inputs;
   return {
     v: 1,
     inputs,
@@ -187,8 +190,7 @@ export function sharePayload(lesson) {
       id: s.id,
       minutes: s.minutes,
       strategy: s.strategy,
-      reasons: s.reasons,
-      notes: s.notes,
+      reasons: (s.reasons || []).filter((r) => !CLASS_REASON.test(r?.key || "")),
     })),
   };
 }

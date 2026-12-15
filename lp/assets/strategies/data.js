@@ -36,11 +36,12 @@ export const emptyState = () => ({
  * Bring any saved state up to SCHEMA_VERSION. Each step is additive, so older saves keep every value.
  *   v0 (no schemaVersion): the first local shape; `savedActivities` and `plans` renamed to `saved` and `planner`.
  *   v1 -> v2: goals gain `evidence` arrays and planner entries gain ids.
- * A state from a NEWER version is returned untouched with `readOnly: true`, so an old page never downgrades it.
+ * A state from a NEWER version keeps its own fields and gets `readOnly: true`, so an old page never downgrades it;
+ * missing defaults are filled in memory only (a read-only state is never written back).
  */
 export function migrate(raw) {
-  if (!raw || typeof raw !== "object") return emptyState();
-  if (raw.schemaVersion > SCHEMA_VERSION) return { ...raw, readOnly: true };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return emptyState();
+  if (raw.schemaVersion > SCHEMA_VERSION) return { ...withDefaults(raw), readOnly: true };
   let s = { ...raw };
   if (!s.schemaVersion) {
     s = {
@@ -63,6 +64,11 @@ export function migrate(raw) {
     }));
     s.schemaVersion = 2;
   }
+  return withDefaults(s);
+}
+
+/** Fill any missing or malformed top-level field with its empty default. */
+function withDefaults(s) {
   const base = emptyState();
   const out = { ...base, ...s, prefs: { ...base.prefs, ...(s.prefs || {}) } };
   for (const k of ["saved", "planner", "lessons", "classes", "groups", "goals", "events"])
@@ -340,11 +346,16 @@ export function createStore(storage = browserStorage(), demoSeed = null) {
         )
       )
         return { ok: false, error: "keys" };
-      return { ok: true, keys, strategies: Boolean(obj.strategies) };
+      const s = obj.strategies;
+      if (!s || typeof s !== "object" || Array.isArray(s)) return { ok: false, error: "format" };
+      if ((Number(s.schemaVersion) || 0) > SCHEMA_VERSION) return { ok: false, error: "newer" };
+      if (keys.some((k) => json(obj.site[k], undefined) === undefined)) return { ok: false, error: "keys" };
+      return { ok: true, keys, strategies: true };
     },
     restore(obj) {
       const check = api.inspectBackup(obj);
       if (!check.ok) return check;
+      // All or nothing: inspectBackup has checked every part, so nothing is written from a bad file.
       for (const k of check.keys) io.set(k, obj.site[k]);
       state = migrate(obj.strategies);
       state.prefs.demo = false;
