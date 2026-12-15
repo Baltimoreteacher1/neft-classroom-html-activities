@@ -141,6 +141,12 @@ const bandNav = (current, skill = "") =>
 
 const CLUSTER_BAND = { "grades-2-3": "2-3", "grades-4-5": "4-5", "grades-6-8": "6-8" };
 
+/** The domain scene for a band. scene-<skill>.svg is drawn for a primary room (bunting, small chairs, a picture
+ *  book), so Grades 6-8 has its own four: a study table, an evidence board, a findings presentation, a revised
+ *  draft. Both are 1200x520, so a band hub and a skill page read as the same set. */
+const BAND_SCENE = { "grades-6-8": "-68" };
+const domainScene = (c, d) => `scene-${d.slug}${BAND_SCENE[c.slug] ?? ""}`;
+
 export const clusterHero = (c) => ({
   eyebrow: { t: "Practice", k: "nav.practice" },
   title: [
@@ -159,7 +165,7 @@ ${c.slug === "grades-2-3" ? html`<section class="section note"><p><strong data-i
 <ul class="at-domains" id="skills">${DOMAINS.map((d) => {
     const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
     return html`<li class="at-domain ${DOMAIN_CLASS[d.slug]}">
-  ${art(`scene-${d.slug}`, { cls: "at-domain-art" })}
+  ${art(domainScene(c, d), { cls: "at-domain-art" })}
   <div class="at-domain-body">
   <p class="at-domain-tag">${emblem(d.slug)}<span data-i18n="at.skill">Skill</span></p>
   <h2><a class="at-stretch" href="/practice/${c.slug}/${d.slug}/">${tx(dLabel(d))}</a></h2><p>${tx(dVerb(d))}</p>
@@ -180,7 +186,11 @@ export const domainHero = (c, d) => ({
     { t: "practice", em: true, k: "at.word.practice" },
   ],
   lede: `${d.verb} Each set has easier and harder parts, so everyone can start.`,
-  ...(d.slug === "speaking" ? { variant: "strip" } : { scene: `scene-${d.slug}` }),
+  // Speaking keeps the compact strip hero everywhere except Grades 6-8, which
+  // gets the matching scene from clusterPage.
+  ...(d.slug === "speaking" && !BAND_SCENE[c.slug]
+    ? { variant: "strip" }
+    : { scene: domainScene(c, d) }),
 });
 
 export function domainPage(data, c, d) {
