@@ -46,14 +46,7 @@ function route() {
   S.message = null; // a message belongs to the view that it opened with
 }
 
-async function loadJson(url) {
-  try {
-    const res = await fetch(url);
-    return res.ok ? await res.json() : null;
-  } catch {
-    return null;
-  }
-}
+const json = (asking) => asking.then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 async function start() {
   const root = mount("curriculum");
@@ -81,7 +74,7 @@ async function start() {
     });
     const [catalog, config] = await Promise.all([
       loadCatalog().catch(() => []), // the map then says that activities cannot be matched
-      loadJson("/api/workspace/config"),
+      json(fetch("/api/workspace/config")),
       import("../week-model.js").then(
         (m) => (S.week = m),
         () => null,

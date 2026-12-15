@@ -2,12 +2,11 @@
 // part of the page, so a shared link, a print of the page or a search result cannot show an answer.
 import { contentLang, esc, L, t } from "../ui.js";
 
-const ENDPOINT = "/api/workspace/pack-notes";
 const en = (s) => `<span lang="en">${esc(s)}</span>`;
 
 /** The notes for one pack, or throws with .missing = true when the server has none. */
 export async function fetchNotes(id) {
-  const r = await fetch(ENDPOINT, {
+  const r = await fetch("/api/workspace/pack-notes", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ id }),

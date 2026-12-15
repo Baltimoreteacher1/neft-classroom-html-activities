@@ -636,7 +636,7 @@ test("client code makes no third-party requests and puts nothing in storage outs
     for (const m of src.matchAll(/fetch\(\s*([^)]*)\)/g))
       assert.match(
         m[1],
-        /^["'`]\/(lp|access-practice-lab)\//,
+        /^["'`]\/(lp|access-practice-lab|api\/workspace)\//,
         `${path.basename(f)}: fetch(${m[1]})`,
       );
     assert.ok(
