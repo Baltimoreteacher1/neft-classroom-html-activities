@@ -15,6 +15,7 @@ import {
   familyChoices,
   familyPick,
   pickForBand,
+  welcomeBackCue,
 } from "../access-practice-lab/src/intro/family-start.js";
 
 const DOMAINS = ["Listening", "Reading", "Speaking", "Writing"];
@@ -137,6 +138,30 @@ test("the family FAQ is bilingual, and the FAQ never presents practice as a scor
     .join(" ");
   assert.match(meaning, /not a test score/);
   assert.doesNotMatch(FAMILY_FAQ.flatMap((f) => f.a.flat()).join(" "), /WIDA|proficien|level \d/i);
+  // The hub has no Start button: point families to the skills and the mixed session that really exist here.
+  const start = FAMILY_FAQ.find((f) => f.id === "start");
+  assert.ok(
+    start.a.some((p) => /A short mixed session/.test(p[0])),
+    "start answer names the mixed session",
+  );
+  assert.ok(
+    start.a.some((p) => /Una sesión corta y variada/.test(p[1])),
+    "start answer names it in Spanish",
+  );
+  assert.doesNotMatch(start.a.flat().join(" "), /press Start|presione Empezar/i);
+});
+
+test("welcome back appears only for a chosen grade with saved practice on this device", () => {
+  assert.equal(welcomeBackCue("", true), null, "no grade yet: no cue");
+  assert.equal(welcomeBackCue("6-8", false), null, "nothing saved: no cue");
+  for (const { id } of GRADE_PICKS) {
+    const cue = welcomeBackCue(id, true);
+    assert.equal(cue.href, `/access-practice-lab/family/progress?grades=${id}`);
+    assert.ok(
+      bilingual(cue.name) && bilingual(cue.note) && bilingual(cue.action),
+      `${id} bilingual`,
+    );
+  }
 });
 
 test("the grade is the button just pressed, else the grade the family chose before, never the header default", () => {

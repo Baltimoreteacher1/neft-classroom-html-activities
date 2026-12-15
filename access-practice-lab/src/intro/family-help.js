@@ -17,8 +17,8 @@ export const FAMILY_FAQ = Object.freeze([
     q: P("Where do we start?", "¿Por dónde empezamos?"),
     a: [
       P(
-        "Choose your child's grade at the top of this page. Then press Start for a short activity. Five minutes is a good first try.",
-        "Elija el grado de su hijo o hija arriba en esta página. Luego presione Empezar para una actividad corta. Cinco minutos es un buen comienzo.",
+        "Choose your child's grade at the top of this page. Then choose one of the four skills, or pick “A short mixed session” for 5 to 15 minutes. Five minutes is a good first try.",
+        "Elija el grado de su hijo o hija arriba en esta página. Luego elija una de las cuatro destrezas, o escoja «Una sesión corta y variada» de 5 a 15 minutos. Cinco minutos es un buen comienzo.",
       ),
       P(
         "If you want to see the whole site first, take the Family Tour. It is short and you can stop at any time.",
@@ -89,8 +89,8 @@ export const FAMILY_FAQ = Object.freeze([
     q: P("How do we choose an activity?", "¿Cómo escogemos una actividad?"),
     a: [
       P(
-        "Start with a 5-minute activity. It mixes listening, speaking, reading and writing, and it starts with work your child has not done yet.",
-        "Empiece con una actividad de 5 minutos. Mezcla escuchar, hablar, leer y escribir, y empieza con lo que su hijo o hija todavía no ha hecho.",
+        "For a quick start, pick “A short mixed session.” Choose 5, 10 or 15 minutes. It mixes listening, speaking, reading and writing, and it starts with work your child has not done yet.",
+        "Para empezar rápido, escoja «Una sesión corta y variada». Elija 5, 10 o 15 minutos. Mezcla escuchar, hablar, leer y escribir, y empieza con lo que su hijo o hija todavía no ha hecho.",
       ),
       P(
         "If the teacher asked for one skill, choose that skill. For a relaxed day, play a game, read a story or talk together.",

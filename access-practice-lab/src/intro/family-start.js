@@ -16,6 +16,7 @@ import { rememberAudience } from "../audience.js";
 import { isEarlyBand, normalizeBand } from "../bands.js";
 import { bandRows } from "../content.js";
 import { familyTourHost } from "../family-tour-host.js";
+import { hasHistory } from "../family/plan.js";
 import { familyPatch, getFamily } from "../family/state.js";
 import { GRADE_PICKS } from "../grade-bands.js";
 import { i18nFor } from "../i18n.js";
@@ -78,6 +79,23 @@ export const FAMILY_DOMAINS = Object.freeze([
     action: P("Practice writing", "Practicar escritura"),
   },
 ]);
+
+/**
+ * The "welcome back" shortcut for step 2 once this device has a saved result or completion for the chosen grade.
+ * Practice stays on this device, so the cue appears only when there is really something to return to.
+ */
+export function welcomeBackCue(pick, saved) {
+  if (!pick || !saved) return null;
+  return {
+    href: `${BASE}/family/progress?grades=${pick}`,
+    name: P("Welcome back.", "¡Hola de nuevo!"),
+    note: P(
+      "Practice on this device is saved.",
+      "La práctica en este dispositivo está guardada.",
+    ),
+    action: P("See what your child practiced", "Ver lo que practicó mi hijo o hija"),
+  };
+}
 
 /**
  * What the Family Hub offers (Joel, 2026-12-11): choose the grade, then either the parent–teacher conference or one
@@ -253,11 +271,30 @@ function domainCardHTML(I, d, pick, count) {
   </li>`;
 }
 
-function pathsHTML(I, { conference, domains }, pick, counts) {
+function welcomeHTML(I, cue) {
+  if (!cue) return "";
+  return html`<div class="fs-welcome">
+    <span class="fs-welcome-text"
+      ><strong>${I.T(cue.name[0], cue.name[1])}</strong> ${I.T(cue.note[0], cue.note[1])}</span
+    >
+    <a href="${cue.href}">${I.T(cue.action[0], cue.action[1])} ${icon("arrow-right")}</a>
+  </div>`;
+}
+
+function pathsHTML(I, { conference, domains }, pick, counts, welcome = null) {
   return html`<section class="fs-paths" aria-labelledby="fsPathsTitle">
     <h2 id="fsPathsTitle" tabindex="-1">
       <span class="fs-stepno" aria-hidden="true">2</span>${I.T("What would you like to do?", "¿Qué le gustaría hacer?")}
     </h2>
+    ${pick
+      ? ""
+      : html`<p class="fs-paths-help">
+          ${I.T(
+            "First choose your child's grade in step 1. Then pick a skill below, or open the conference kit now.",
+            "Primero elija el grado de su hijo o hija en el paso 1. Luego elija una destreza aquí abajo o abra el kit para la conferencia.",
+          )}
+        </p>`}
+    ${welcomeHTML(I, welcome)}
     <div class="fs-paths-grid">
       <div class="fs-col">
         ${conferenceHTML(I, conference)}
@@ -300,6 +337,7 @@ export async function render(ctx) {
   const pick = familyPick(ctx.route, ctx.prefs);
   const band = (pick && normalizeBand(pick)) || ctx.band;
   const choices = familyChoices(pick);
+  const welcome = welcomeBackCue(pick, pick ? hasHistory(band) : false);
   // Activity counts per skill for the chosen grade, so each card says what is behind it.
   const counts = {};
   if (pick) for (const r of await bandRows(band).catch(() => [])) counts[r.domain] = (counts[r.domain] || 0) + 1;
@@ -353,7 +391,7 @@ export async function render(ctx) {
           />
         </div>
       </header>
-      ${pathsHTML(I, choices, pick, counts)} ${moreHTML(I, choices.more, sequenceEntryHTML(I, { band: pick ? band : "", role: "family" }))}
+      ${pathsHTML(I, choices, pick, counts, welcome)} ${moreHTML(I, choices.more, sequenceEntryHTML(I, { band: pick ? band : "", role: "family" }))}
       ${school} ${familyMessagesHTML(I)} ${familyFaqHTML(I, pick)}
       ${pathfinderHostHTML(I, { kinds: ["family"] })}
     </article>`,
