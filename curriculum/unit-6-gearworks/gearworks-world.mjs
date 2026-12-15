@@ -221,6 +221,30 @@ export function createWorld(canvas, course, sector) {
   toppers.antenna.visible = true;
   scene.add(bot);
 
+  // Surge drones: a spiked orb on a glowing ring. Red when live, teal when an EMP has frozen them.
+  const droneLive = track(new THREE.MeshStandardMaterial({ color: 0xff6a4d, emissive: 0xff3623, emissiveIntensity: 0.8, metalness: 0.3, roughness: 0.35 }));
+  const droneFrozen = track(new THREE.MeshStandardMaterial({ color: 0x7bc7c2, emissive: 0x1fa6a2, emissiveIntensity: 0.5, metalness: 0.5, roughness: 0.3 }));
+  const droneGeo = track(new THREE.OctahedronGeometry(0.26, 0));
+  const droneRingGeo = track(new THREE.TorusGeometry(0.34, 0.035, 6, 20));
+  const droneMeshes = new Map();
+  let droneFrame = 0;
+  let droneSpin = 0;
+
+  function droneMesh(id) {
+    if (droneMeshes.has(id)) return droneMeshes.get(id);
+    const group = new THREE.Group();
+    const body = new THREE.Mesh(droneGeo, droneLive);
+    body.position.y = 0.5;
+    const ring = new THREE.Mesh(droneRingGeo, droneLive);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.5;
+    group.add(body, ring);
+    group.userData = { body, ring, target: new THREE.Vector3() };
+    scene.add(group);
+    droneMeshes.set(id, group);
+    return group;
+  }
+
   let frame = 0;
   let emoteTimer = 0;
   const target = new THREE.Vector3(course.position[0], 0, course.position[1]);
@@ -458,8 +482,43 @@ export function createWorld(canvas, course, sector) {
       }
       draw();
     },
+    /** Places drones. Glides them unless calm; frozen drones turn teal and stop spinning. */
+    setDrones(drones = [], { stunned = false, alarm = false, calm = false } = {}) {
+      cancelAnimationFrame(droneFrame);
+      for (const drone of drones) {
+        const group = droneMesh(drone.id);
+        group.visible = drone.offline <= 0;
+        const { body, ring, target: goal } = group.userData;
+        body.material = stunned ? droneFrozen : droneLive;
+        ring.material = body.material;
+        goal.set(drone.pos[0], 0, drone.pos[1]);
+        if (group.userData.placed !== true || calm) {
+          group.position.copy(goal);
+          group.userData.placed = true;
+        }
+        droneLive.emissiveIntensity = alarm ? 1.4 : 0.8;
+      }
+      const glide = () => {
+        let moving = false;
+        droneSpin += stunned ? 0 : alarm ? 0.16 : 0.08;
+        for (const group of droneMeshes.values()) {
+          const { body, ring, target: goal } = group.userData;
+          group.position.lerp(goal, 0.28);
+          if (group.position.distanceToSquared(goal) > 0.0004) moving = true;
+          else group.position.copy(goal);
+          body.rotation.y = droneSpin;
+          ring.rotation.z = -droneSpin * 0.6;
+          body.position.y = 0.5 + Math.sin(droneSpin * 2) * 0.05;
+        }
+        draw();
+        if (moving) droneFrame = requestAnimationFrame(glide);
+      };
+      if (calm) draw();
+      else glide();
+    },
     dispose() {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(droneFrame);
       observer.disconnect();
       for (const resource of disposables) resource.dispose();
       renderer.dispose();

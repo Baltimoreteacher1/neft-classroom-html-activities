@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts/hub-curriculum.css">
-<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css?v=fx2">
+<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css?v=battle1">
 <script async src="/assets/vendor/es-module-shims-1.10.0.js"></script>
 <script type="importmap">
 {
@@ -132,6 +132,8 @@
         <div class="world-hud-pills">
           <strong class="world-cells" id="world-cells"></strong>
           <span class="world-scraps" id="world-scraps"></span>
+          <span class="hull-pill" id="hull-pill" role="img" aria-label="Shields: 3 of 3">🛡🛡🛡</span>
+          <span class="emp-pill" id="emp-pill" hidden><span data-en="⚡ EMP" data-es="⚡ EMP">⚡ EMP</span><span class="emp-track" aria-hidden="true"><span class="emp-fill"></span></span></span>
         </div>
       </header>
       <div class="world-toolbar" role="toolbar" aria-label="Factory floor view and bot actions">
@@ -153,9 +155,12 @@
         <div>
           <p class="world-instructions" data-en="Steer with arrows, WASD, the D-pad, or click/tap any safe tile to auto-drive! Find hidden golden scrap bolts and power on the gold machine." data-es="¡Mueve el robot con flechas, WASD, los botones o toca cualquier casilla segura para ir automáticamente! Busca pernos ocultos y enciende la máquina dorada.">Steer with arrows, WASD, the D-pad, or click/tap any safe tile to auto-drive! Find hidden golden scrap bolts and power on the gold machine.</p>
           <p id="world-status" role="status"></p>
+          <h3 class="objectives-title" data-en="Mission checklist" data-es="Lista de la misión">Mission checklist</h3>
+          <ol class="objectives" id="world-objectives"></ol>
           <details class="world-nav">
             <summary data-en="Text map" data-es="Mapa en texto">Text map</summary>
             <p id="world-navigation"></p>
+            <p id="world-drones"></p>
           </details>
         </div>
         <div class="world-pad" role="group" aria-labelledby="world-controls-label">

@@ -35,6 +35,8 @@ import {
 } from "./gearworks-model.mjs";
 
 import { createCourse, DIRECTIONS, findPath, moveBot, nextMachine, wireIsLive } from "./gearworks-course.mjs";
+import { mountBattle } from "./gearworks-battle.mjs";
+import { ALARM_PACE, createDrones, dangerAhead, pathIsClear, empStrength, PACE, RESPAWN_MS, RESPAWN_TURNS, resolveContact, respawnDrone, stepDrones } from "./gearworks-drones.mjs";
 import { chainTier, createFx, mountCrates, rankFor } from "./gearworks-fx.mjs";
 import { buildSymbolPad, createHoloBench, renderBotAvatarSVG } from "./gearworks-bench.mjs";
 
@@ -136,6 +138,7 @@ let crates = null;
 let hudRank = null;
 let hudHeat = null;
 let bossBar = null;
+let battle = null;
 
 const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const quiet = () => state.calm || Boolean(reducedMotion?.matches);
@@ -158,6 +161,21 @@ function mountFx() {
   hudRank = document.createElement("span");
   hudRank.className = "rank-chip";
   $(".run-score")?.append(hudRank);
+  battle = mountBattle({
+    getLang: () => state.lang,
+    play,
+    fx,
+    isQuiet: quiet,
+    botAvatar: () => renderBotAvatarSVG(state.cosmetics, "happy"),
+    onReward: ({ firstWin }) => {
+      crates?.award(1, state.lang === "es" ? "guardián vencido" : "guardian down");
+      if (!firstWin) return state.lang === "es" ? "+1 caja." : "+1 crate.";
+      state.sparkBolts += 3;
+      storage.write();
+      snapshot();
+      return state.lang === "es" ? "+3 pernos y +1 caja por la primera victoria." : "+3 bolts and +1 crate for the first win.";
+    },
+  });
   bossBar = document.createElement("div");
   bossBar.className = "boss-bar";
   bossBar.hidden = true;
@@ -262,6 +280,8 @@ function play(kind) {
       tone(330, 0, 0.09, "triangle", 0.04);
       tone(494, 0.06, 0.12, "triangle", 0.05);
       tone(659, 0.12, 0.15, "triangle", 0.05);
+    } else if (kind === "alarm") {
+      [880, 660, 880, 660].forEach((f, i) => tone(f, i * 0.18, 0.16, "square", 0.035));
     } else if (kind === "rank") {
       [392, 523.25, 659.25, 784, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.09, 0.34, "triangle", 0.06));
     } else if (kind === "crate") {
@@ -1956,7 +1976,15 @@ const moveButtons = [...worldView.querySelectorAll("[data-move]")];
 const camButtons = [...worldView.querySelectorAll("[data-cam]")];
 const worldCopy = {
   en: {
-    intro: "Drive or click/tap any safe tile to reach the gold machine and hidden scrap bolts.",
+    intro: "Dodge the red surge drones and reach the gold machine. Powering a machine fires an EMP that freezes them.",
+    drone: "ZAPPED! Shields gone, so you are back at the entrance. Your powered machines are still on.",
+    smash: "Smashed a frozen drone! +1 bonus bolt.",
+    hit: "Drone hit! One shield gone. You blink for a moment: push past it!",
+    autopilot: "Autopilot stopped: a drone is in the way. Steer around it, or press Space to wait a turn.",
+    wait: "SPARK-6 waits a turn. The drones move.",
+    smashAgain: "Smashed a frozen drone! It will reboot soon.",
+    emp: "EMP blast! The drones are frozen. Ram them for bonus bolts!",
+    alarm: "ALARM! Every machine is on. The drones are angry. Race to the exit!",
     pending: "This machine is waiting for power. Find the gold machine first.",
     machine: "Connected to machine.",
     blocked: "A wall blocks that way.",
@@ -1972,7 +2000,15 @@ const worldCopy = {
     tile: { "#": "wall", "=": "live wire", T: "exit", C: "machine", ".": "clear" },
   },
   es: {
-    intro: "Conduce o toca cualquier casilla segura para ir a la máquina dorada y recoger pernos.",
+    intro: "Esquiva los drones rojos y llega a la máquina dorada. Al encender una máquina sale un pulso EMP que los congela.",
+    drone: "¡Un dron te electrocutó! Volviste a la entrada. Las máquinas encendidas siguen funcionando.",
+    smash: "¡Destrozaste un dron congelado! +1 perno extra.",
+    hit: "¡Golpe de dron! Pierdes un escudo. Parpadeas un momento: ¡pasa de largo!",
+    autopilot: "Piloto automático detenido: hay un dron en el camino. Rodéalo o pulsa Espacio para esperar un turno.",
+    wait: "SPARK-6 espera un turno. Los drones se mueven.",
+    smashAgain: "¡Destrozaste un dron congelado! Se reiniciará pronto.",
+    emp: "¡Pulso EMP! Los drones están congelados. ¡Chócalos para ganar pernos!",
+    alarm: "¡ALARMA! Todas las máquinas están encendidas. ¡Los drones se enfurecen! ¡Corre a la salida!",
     pending: "Esta máquina necesita energía. Busca primero la máquina dorada.",
     machine: "Robot conectado a la máquina.",
     blocked: "Hay una pared en esa dirección.",
@@ -1991,6 +2027,242 @@ const worldCopy = {
 let course;
 let worldRenderer;
 let activeMachine;
+
+/* ------------------------------------------------------------- surge drones -- */
+
+const fleet = { drones: [], turn: 0, timer: 0, nextTickAt: 0, hull: 3, invulnUntil: 0, invulnTurns: 0, stunUntil: 0, stunTurns: 0, stunMax: 1, alarm: false };
+
+/** Real time unless the student chose Calm or asked the system for reduced motion. */
+const realtimeDrones = () => !quiet();
+
+function dronesStunned() {
+  return realtimeDrones() ? Date.now() < fleet.stunUntil : fleet.stunTurns > 0;
+}
+
+/** Drones wait while a question, banner or dialog is open, or the tab is hidden. The math never runs on a clock. */
+function dronesPaused() {
+  return !course || Boolean(activeMachine) || worldView.hidden || document.hidden
+    || !els.banner.hidden || !els.garageModal.hidden || Boolean(crates?.isOpen()) || Boolean(battle?.isOpen());
+}
+
+function stopDrones() {
+  clearTimeout(fleet.timer);
+  fleet.timer = 0;
+}
+
+function startDrones(sector) {
+  stopDrones();
+  fleet.drones = createDrones(sector);
+  fleet.stunUntil = 0;
+  fleet.stunTurns = 0;
+  fleet.alarm = !course.cells.size;
+  fleet.hull = 3;
+  fleet.invulnUntil = 0;
+  fleet.invulnTurns = 0;
+  syncEmp();
+  drawDrones();
+  scheduleDrones();
+}
+
+function scheduleDrones() {
+  clearTimeout(fleet.timer);
+  if (!course || !realtimeDrones()) return;
+  const pace = PACE[course.sector] * (fleet.alarm ? ALARM_PACE : 1);
+  fleet.nextTickAt = performance.now() + pace;
+  fleet.timer = window.setTimeout(droneTick, pace);
+}
+
+function droneTick() {
+  if (!course) return;
+  if (!dronesPaused() && realtimeDrones()) {
+    const now = Date.now();
+    for (const drone of fleet.drones) {
+      if (drone.offline > 0 && now >= (drone.offlineUntil || 0)) respawnDrone(drone, course.position);
+    }
+    if (!dronesStunned()) stepDrones(fleet.drones);
+    if (fleet.stunUntil && now >= fleet.stunUntil) {
+      fleet.stunUntil = 0;
+      syncEmp();
+    }
+    checkDroneContact();
+    drawDrones();
+  }
+  scheduleDrones();
+}
+
+/**
+ * Turn-based mode: the drones step after every second bot step, so a careful route always beats
+ * them (an equal-speed drone in a one-tile corridor could never be passed).
+ */
+function droneTurn() {
+  if (!course || realtimeDrones()) return;
+  fleet.turn += 1;
+  for (const drone of fleet.drones) {
+    if (drone.offline > 0) {
+      drone.offline -= 1;
+      if (drone.offline <= 0) respawnDrone(drone, course.position);
+    }
+  }
+  if (fleet.invulnTurns > 0) fleet.invulnTurns -= 1;
+  if (fleet.stunTurns > 0) {
+    fleet.stunTurns -= 1;
+  } else if (fleet.turn % 2 === 0) {
+    stepDrones(fleet.drones);
+  }
+  syncEmp();
+  checkDroneContact();
+  drawDrones();
+}
+
+/** Returns true when the bot was zapped back to the entrance. */
+function checkDroneContact() {
+  if (!course || activeMachine) return false;
+  const contact = resolveContact(fleet.drones, course.position, dronesStunned());
+  if (!contact) return false;
+  const copy = worldCopy[state.lang];
+  if (contact.kind === "smash") {
+    const drone = contact.drone;
+    drone.offline = realtimeDrones() ? 1 : RESPAWN_TURNS;
+    drone.offlineUntil = Date.now() + RESPAWN_MS;
+    const firstSmash = !drone.smashedOnce;
+    drone.smashedOnce = true;
+    if (firstSmash) {
+      state.sparkBolts += 1;
+      storage.write();
+      fx?.floatText("+1 ⚙", worldView.querySelector(".world-screen"));
+    }
+    fx?.burst("combo", worldView.querySelector(".world-screen"), 0.8);
+    play("hit");
+    course.event = firstSmash ? "smash" : "smashAgain";
+    if (!quiet()) navigator.vibrate?.([15, 30, 15]);
+    snapshot();
+  } else {
+    // A hit costs one shield and gives a short blink of safety, so a drone in a corridor can
+    // always be pushed past. Only the last shield sends the bot back to the entrance.
+    const invulnerable = realtimeDrones() ? Date.now() < fleet.invulnUntil : fleet.invulnTurns > 0;
+    if (invulnerable) return false;
+    fleet.hull -= 1;
+    fx?.shake(worldView.querySelector(".world-screen"));
+    if (!quiet()) navigator.vibrate?.(120);
+    play("bad");
+    if (fleet.hull > 0) {
+      fleet.invulnUntil = Date.now() + 1600;
+      fleet.invulnTurns = 3;
+      course.event = "hit";
+      worldView.classList.add("is-blink");
+      window.setTimeout(() => worldView.classList.remove("is-blink"), 1600);
+      showToast(state.lang === "es" ? `🛡 ¡Golpe! Quedan ${fleet.hull} escudos` : `🛡 Hit! ${fleet.hull} shield${fleet.hull > 1 ? "s" : ""} left`);
+      syncHull();
+      paintCourse();
+      drawDrones();
+      return false;
+    }
+    stopAutoWalk();
+    fleet.hull = 3;
+    fleet.invulnUntil = Date.now() + 1600;
+    fleet.invulnTurns = 3;
+    course.position = course.start;
+    course.event = "drone";
+    showToast(state.lang === "es" ? "⚡ ¡Sin escudos! De vuelta a la entrada" : "⚡ Shields gone! Back to the entrance");
+    syncHull();
+  }
+  paintCourse();
+  drawDrones();
+  return contact.kind === "zap";
+}
+
+function syncHull() {
+  const el = $("#hull-pill");
+  if (!el) return;
+  el.textContent = "🛡".repeat(fleet.hull) + "▫".repeat(3 - fleet.hull);
+  el.setAttribute("aria-label", state.lang === "es" ? `Escudos: ${fleet.hull} de 3` : `Shields: ${fleet.hull} of 3`);
+}
+
+/** The mission checklist beside the floor: what to do now, and what comes next. */
+function syncObjectives() {
+  const list = $("#world-objectives");
+  if (!list || !course) return;
+  const es = state.lang === "es";
+  const powered = course.total - course.cells.size;
+  const scraps = state.scraps.filter((k) => k.startsWith(`${state.station}:`)).length;
+  const items = [
+    { done: powered === course.total, text: es ? `Enciende las máquinas doradas (${powered}/${course.total}). Cada una pide preguntas de matemáticas.` : `Power the gold machines (${powered}/${course.total}). Each one asks math questions.` },
+    { done: false, optional: true, text: es ? "Esquiva los drones rojos. Al encender una máquina se congelan: ¡chócalos para ganar pernos!" : "Dodge the red drones. Powering a machine freezes them: ram them for bolts!" },
+    { done: scraps >= 2, optional: true, text: es ? `Bonus: recoge los pernos dorados ocultos (${scraps}/2).` : `Bonus: grab the hidden gold scrap bolts (${scraps}/2).` },
+    { done: false, text: es ? "Llega a la salida cuando se abra (la alarma suena)." : "Reach the exit once it opens (the alarm sounds)." },
+    { done: false, text: es ? "Derrota al guardián de la salida en un combate de matemáticas." : "Beat the exit guardian in a math battle." },
+  ];
+  const current = powered < course.total ? 0 : 3;
+  list.textContent = "";
+  for (const [i, item] of items.entries()) {
+    const li = document.createElement("li");
+    li.textContent = item.text;
+    if (item.done) li.className = "is-done";
+    else if (i === current) li.className = "is-now";
+    if (item.optional) li.classList.add("is-optional");
+    if (i === current) li.setAttribute("aria-current", "step");
+    list.append(li);
+  }
+}
+
+function drawDrones() {
+  worldRenderer?.setDrones?.(fleet.drones, { stunned: dronesStunned(), alarm: fleet.alarm, calm: quiet() });
+  updateWorldGridDOM();
+  const line = $("#world-drones");
+  if (!line) return;
+  const es = state.lang === "es";
+  const spots = fleet.drones
+    .filter((d) => d.offline <= 0)
+    .map((d) => (es ? `fila ${d.pos[1] + 1}, columna ${d.pos[0] + 1}` : `row ${d.pos[1] + 1}, column ${d.pos[0] + 1}`));
+  const label = dronesStunned() ? (es ? "Drones congelados" : "Frozen drones") : "Drones";
+  line.textContent = spots.length ? `${label}: ${spots.join("; ")}.` : "";
+}
+
+/** The EMP meter drains in real time (a CSS transition) or by turns in turn-based mode. */
+function syncEmp() {
+  const pill = $("#emp-pill");
+  if (!pill) return;
+  const fill = pill.querySelector(".emp-fill");
+  const stunned = dronesStunned();
+  pill.hidden = !stunned;
+  worldView.classList.toggle("is-emp", stunned);
+  if (!stunned) return;
+  if (realtimeDrones()) {
+    const left = Math.max(0, fleet.stunUntil - Date.now());
+    fill.style.transition = "none";
+    fill.style.width = `${Math.round((left / fleet.stunMax) * 100)}%`;
+    void fill.offsetWidth;
+    fill.style.transition = `width ${left}ms linear`;
+    fill.style.width = "0%";
+  } else {
+    fill.style.transition = "none";
+    fill.style.width = `${Math.round((fleet.stunTurns / fleet.stunMax) * 100)}%`;
+  }
+}
+
+/** Fired when a machine powers on: stronger for every first-try answer at that machine. */
+function fireEmp(firstTryCount) {
+  const { ms, turns } = empStrength(firstTryCount);
+  if (realtimeDrones()) {
+    fleet.stunUntil = Date.now() + ms;
+    fleet.stunMax = ms;
+  } else {
+    fleet.stunTurns = turns;
+    fleet.stunMax = turns;
+  }
+  syncEmp();
+  drawDrones();
+  fx?.burst("mega", worldView.querySelector(".world-screen"), 0.7);
+  play("combo");
+}
+
+function soundAlarm() {
+  if (fleet.alarm) return;
+  fleet.alarm = true;
+  worldView.classList.add("is-alarm");
+  play("alarm");
+  scheduleDrones();
+}
 const machineTitles = [
   [["Power calibrator", "Calibrador de potencia"], ["Cube fabricator", "Fabricador de cubos"], ["Backup generator", "Generador de reserva"]],
   [["Parts sorter", "Clasificador de piezas"], ["Conveyor controller", "Control de la cinta"], ["Expression press", "Prensa de expresiones"]],
@@ -2038,9 +2310,21 @@ function completeMachine() {
   worldView.classList.remove("is-operating");
   els.play.classList.remove("machine-console");
   for (const button of moveButtons) button.disabled = false;
+  const firstTries = machineProblems(index).filter(({ id }) => state.records[id]?.first).length;
+  fleet.hull = Math.min(3, fleet.hull + 1);
+  fireEmp(firstTries);
+  if (!course.cells.size) {
+    soundAlarm();
+    course.event = "alarm";
+    showToast(state.lang === "es" ? "🚨 ¡ALARMA! ¡Corre a la salida!" : "🚨 ALARM! Race to the exit!");
+  } else if (course.event === "cell") {
+    course.event = "emp";
+  }
+  if (course.cells.size) showToast(state.lang === "es" ? "⚡ ¡EMP! Drones congelados" : "⚡ EMP! Drones frozen");
   paintCourse();
   play("complete");
   worldRenderer?.emote(state.calm);
+  scheduleDrones();
   $("#world-title").focus();
   window.scrollTo(0, 0);
 }
@@ -2075,7 +2359,12 @@ function updateWorldGridDOM() {
     const hasBoost = Boolean(course.boosts?.has(key));
     const symbols = { T: course.cells.size ? "×" : "▣", "=": wireIsLive(course) ? "⚡" : "✓", "#": "▪", C: "✓" };
     const isTarget = key === target;
-    tile.textContent = bot
+    const drone = fleet.drones.find((d) => d.offline <= 0 && d.pos[0] === Number(col) && d.pos[1] === Number(row));
+    tile.classList.toggle("has-drone", Boolean(drone));
+    tile.classList.toggle("is-frozen", Boolean(drone) && dronesStunned());
+    tile.textContent = drone && !bot
+      ? dronesStunned() ? "❄" : "✹"
+      : bot
       ? "◆"
       : cell
         ? isTarget
@@ -2126,7 +2415,7 @@ function paintCourse() {
   const target = nextMachine(course);
   if (target) goals.unshift([es ? "Máquina dorada" : "Gold machine", ...target.split(",").map(Number)]);
   const coordinate = (col, row) => es ? `fila ${row + 1}, columna ${col + 1}` : `row ${row + 1}, column ${col + 1}`;
-  $("#world-navigation").textContent = [...nearby, ...goals.map(([label, col, row]) => `${label}: ${coordinate(col, row)}`)].join(". ");
+$("#world-navigation").textContent = [...nearby, ...goals.map(([label, col, row]) => `${label}: ${coordinate(col, row)}`)].join(". ");
   const tile = course.tiles[y][x];
   const atExit = tile === "T";
   const pickupMsg = course.pickup === "scrap" ? copy.scrap : course.pickup === "boost" ? copy.boost : "";
@@ -2137,6 +2426,8 @@ function paintCourse() {
   $("#world-status").textContent = [message, coordinate(x, y)].filter(Boolean).join(" · ");
 
   updateWorldGridDOM();
+  syncObjectives();
+  syncHull();
   if (worldRenderer && state.camMode !== "grid") {
     worldRenderer.render(state.calm);
   }
@@ -2161,6 +2452,7 @@ function applyCameraMode(mode) {
 
 async function enterCourse(index) {
   stopAutoWalk();
+  stopDrones();
   if (index >= STATIONS.length) {
     finishRun();
     return;
@@ -2196,6 +2488,9 @@ async function enterCourse(index) {
       worldGrid.append(square);
     }
   }
+  worldView.classList.remove("is-alarm", "is-emp");
+  startDrones(index);
+  if (fleet.alarm) worldView.classList.add("is-alarm");
   paintCourse();
   snapshot();
   $("#world-title").focus();
@@ -2208,6 +2503,7 @@ async function enterCourse(index) {
     if (course !== currentCourse) return;
     worldRenderer = createWorld(worldCanvas, course, index);
     worldRenderer.setCosmetics(state.cosmetics);
+    drawDrones();
     for (const [machine, key] of course.machines.entries()) {
       const progress = machineProblems(machine).filter(({ id }) => state.records[id]?.solved).length;
       worldRenderer.chargeMachine(key, progress);
@@ -2249,6 +2545,11 @@ function steer(direction, fromAuto = false) {
   if (!fromAuto) stopAutoWalk();
   moveBot(course, direction);
   handlePickupRewards();
+  if (course.event !== "machine" && course.event !== "dock" && checkDroneContact()) return;
+  if (course.event !== "machine" && course.event !== "dock" && !["blocked", "locked"].includes(course.event)) {
+    droneTurn();
+    if (course?.event === "drone") return;
+  }
   if (course.event === "machine") {
     stopAutoWalk();
     paintCourse();
@@ -2266,6 +2567,19 @@ function steer(direction, fromAuto = false) {
     return;
   }
   stopAutoWalk();
+  paintCourse();
+  if (battle) {
+    battle.open(state.station, dockStation);
+    return;
+  }
+  dockStation();
+}
+
+/** Leaves the floor after the exit (and its guardian) is cleared. */
+function dockStation() {
+  if (!course) return;
+  stopDrones();
+  worldView.classList.remove("is-alarm", "is-emp");
   course = null;
   state.docked = state.station;
   storage.write();
@@ -2273,6 +2587,27 @@ function steer(direction, fromAuto = false) {
   worldRenderer = null;
   worldView.hidden = true;
   finishStation();
+}
+
+const AUTO_STEP_MS = 105;
+
+/**
+ * Would the autopilot meet a live drone? Real time predicts the whole remaining route; turn-based
+ * play checks the next tile. Frozen drones are fair game while the EMP lasts.
+ */
+function stepIsRisky(steps) {
+  if (!course) return false;
+  if (!realtimeDrones()) {
+    if (dronesStunned()) return false;
+    const [dx, dy] = DIRECTIONS[steps[0]];
+    return dangerAhead(fleet.drones, course.position[0] + dx, course.position[1] + dy);
+  }
+  // Look 6 tiles ahead: long enough to clear any corridor, short enough that a window opens.
+  const ahead = steps.slice(0, 6);
+  if (dronesStunned() && fleet.stunUntil - Date.now() > ahead.length * AUTO_STEP_MS + 300) return false;
+  const pace = PACE[course.sector] * (fleet.alarm ? ALARM_PACE : 1);
+  const firstTick = Math.max(0, fleet.nextTickAt - performance.now());
+  return !pathIsClear(fleet.drones, course.position, ahead, AUTO_STEP_MS, pace, firstTick);
 }
 
 function autoDriveTo(targetCol, targetRow) {
@@ -2295,18 +2630,51 @@ function autoDriveTo(targetCol, targetRow) {
     return;
   }
   if (state.calm) {
-    for (const dir of steps) {
+    for (const [i, dir] of steps.entries()) {
       if (!course || activeMachine) break;
+      if (stepIsRisky(steps.slice(i))) {
+        course.event = "autopilot";
+        paintCourse();
+        break;
+      }
       steer(dir, true);
+      if (course?.event === "drone") break;
     }
     return;
   }
+  let waits = 0;
+  let lastDir = null;
+  const opposite = { north: "south", south: "north", east: "west", west: "east" };
   const runNextStep = () => {
     if (!course || activeMachine || !steps.length) return;
+    // Real time: hold position until the drone passes (up to ~5 s), so a tap never drives into one.
+    if (stepIsRisky(steps)) {
+      // Waiting on a tile a drone is about to enter is a trap: back off the way we came, then retry.
+      const here = course.position;
+      if (lastDir && !dronesStunned() && dangerAhead(fleet.drones, here[0], here[1])) {
+        const back = opposite[lastDir];
+        const [bx, by] = DIRECTIONS[back];
+        if (!dangerAhead(fleet.drones, here[0] + bx, here[1] + by)) {
+          steer(back, true);
+          steps.unshift(lastDir);
+          lastDir = null;
+          if (course && !activeMachine && course.event !== "drone") autoWalkTimer = window.setTimeout(runNextStep, 120);
+          return;
+        }
+      }
+      waits += 1;
+      // No safe window after ~2 s: drive on and let the shields take the hit.
+      if (waits <= 16) {
+        autoWalkTimer = window.setTimeout(runNextStep, 120);
+        return;
+      }
+    }
+    waits = 0;
     const dir = steps.shift();
+    lastDir = dir;
     steer(dir, true);
-    if (course && !activeMachine && steps.length) {
-      autoWalkTimer = window.setTimeout(runNextStep, 105);
+    if (course && !activeMachine && steps.length && course.event !== "drone") {
+      autoWalkTimer = window.setTimeout(runNextStep, AUTO_STEP_MS);
     }
   };
   runNextStep();
@@ -2347,6 +2715,7 @@ worldCanvas.addEventListener("click", (event) => {
   if (hit) autoDriveTo(hit[0], hit[1]);
 });
 
+let lastKeyStep = 0;
 const movementKeys = {
   ArrowUp: "north", w: "north",
   ArrowDown: "south", s: "south",
@@ -2359,16 +2728,30 @@ document.addEventListener("keydown", (event) => {
     closeGarage();
     return;
   }
-  if (!els.garageModal.hidden || crates?.isOpen()) return;
-  if (!course || activeMachine || !worldView.contains(document.activeElement) || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (!els.garageModal.hidden || crates?.isOpen() || battle?.isOpen()) return;
+  if (!course || activeMachine || worldView.hidden || !els.banner.hidden || event.altKey || event.metaKey || event.ctrlKey) return;
+  // Arrows and WASD drive the bot from anywhere on the floor screen, except while typing in a field.
+  const focus = document.activeElement;
+  if (focus?.closest?.("input, select, textarea, [contenteditable='true']")) return;
   if (event.key === "e" || event.key === "E") {
     event.preventDefault();
     triggerEmote();
     return;
   }
+  if ((event.key === " " || event.key === ".") && !realtimeDrones() && !focus?.closest?.("button, a, summary")) {
+    event.preventDefault();
+    course.event = "wait";
+    droneTurn();
+    if (course?.event === "wait") paintCourse();
+    return;
+  }
   const direction = movementKeys[event.key] ?? movementKeys[event.key.toLowerCase()];
   if (!direction) return;
   event.preventDefault();
+  // A held key repeats at a steady, controllable pace instead of the OS repeat rate.
+  const now = performance.now();
+  if (event.repeat && now - lastKeyStep < 130) return;
+  lastKeyStep = now;
   steer(direction);
 });
 
@@ -2492,7 +2875,15 @@ $("#calm-btn").addEventListener("click", (event) => {
   event.currentTarget.setAttribute("aria-pressed", String(state.calm));
   document.body.classList.toggle("calm", state.calm);
   bgScene?.setCalm(state.calm);
-  if (course) paintCourse();
+  if (course) {
+    // Switching modes drops any running EMP so the two clocks (time vs turns) never mix.
+    fleet.stunUntil = 0;
+    fleet.stunTurns = 0;
+    syncEmp();
+    drawDrones();
+    scheduleDrones();
+    paintCourse();
+  }
 });
 
 document.addEventListener("keydown", (event) => {
