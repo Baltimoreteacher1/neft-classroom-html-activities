@@ -19,11 +19,14 @@ test("family-shell declares one homework predicate and uses it everywhere", () =
   );
   // Rive boots lazily (after the family acts, f2e99ddf39), so the import sits inside the isHomework block
   // rather than on the same line; what must hold is that the homework branch still loads the engine.
-  const block = src.slice(src.indexOf("if (isHomework) {"));
-  assert.ok(src.includes("if (isHomework) {"), "no homework branch boots Rive");
-  assert.match(
-    block.slice(0, block.indexOf("\n}\n") + 2),
-    /import\("\/assets\/rive\/rive-math-engine\.js"\)/,
+  // The Case File boots in its own isHomework block, so check every homework block, not only the first.
+  const blocks = src
+    .split("if (isHomework) {")
+    .slice(1)
+    .map((b) => b.slice(0, b.indexOf("\n}\n") + 2));
+  assert.ok(blocks.length > 0, "no homework branch boots Rive");
+  assert.ok(
+    blocks.some((b) => /import\("\/assets\/rive\/rive-math-engine\.js"\)/.test(b)),
     "the homework branch no longer loads the Rive engine",
   );
 });

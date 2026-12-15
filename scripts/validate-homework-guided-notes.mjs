@@ -229,7 +229,9 @@ export function findBilingualRuns(html) {
     if (!run || BILINGUAL_ALLOWED.has(run)) continue;
     // "Parent/Guardian", "and/or", a URL, and a fraction are not translations.
     if (/Parent\/Guardian|and\/or|https?:\/\/|\d\s?\/\s?\d|\bw\//.test(run)) continue;
-    if (BILINGUAL_RUN.test(run)) out.push(run);
+    // Strip the one-language phrases first, so a label built around one ("Tap to see definition of At least / At most") passes.
+    const rest = [...BILINGUAL_ALLOWED].reduce((r, ok) => r.split(ok).join("ok"), run);
+    if (BILINGUAL_RUN.test(rest)) out.push(run);
   }
   return [...new Set(out)];
 }
@@ -241,6 +243,12 @@ function selfTestBilingualRuns() {
     ["catches a lowercase Spanish head", "<strong>Family role / Rol de la familia:</strong>", 1],
     ["allows the language control", "<span>Language / Idioma</span><b>Bilingual / Bilingüe</b>", 0],
     ["allows a fraction", "<p>How many 1/4-cup scoops fit into 3/2 cups?</p>", 0],
+    [
+      "allows a label built around a one-language comparison phrase",
+      "<span>Tap to see definition of At least / At most</span>",
+      0,
+    ],
+    ["still catches a pair after an allowed phrase", "<p>At least / At most / Al menos</p>", 1],
     ["allows Parent/Guardian", "<span>Parent/Guardian Name:</span>", 0],
     ["allows a URL", '<a href="x">https://khanacademy.org/a/B</a>', 0],
     [

@@ -521,7 +521,7 @@ export function mount(root, model, { lang = "en", onChange, readonly = false } =
       ui.termRow = h("div", { class: "fm-row", role: "group", "aria-label": T("amount") }, ...ui.termBtns);
       controls.push(ui.opRow, ui.termRow, h("div", { class: "fm-fields" }, ui.amount.el), h("div", { class: "fm-row" }, ui.apply, ui.undo, ui.clear, button(bag, T("reset"), { onClick: () => model.reset() })));
     }
-    ui.eqSec = h("section", { class: "fm-view fm-view-equation", "aria-label": T("balance") }, ui.svg, h("div", { class: "fm-fields" }, ui.eqNow.el, ui.left.el, ui.right.el));
+    ui.eqSec = h("section", { class: "fm-view", "aria-label": T("balance") }, ui.svg, h("div", { class: "fm-fields fm-view-equation" }, ui.eqNow.el, ui.left.el, ui.right.el));
     ui.eqCtl = h("div", { class: "fm-view-equation" }, ...controls, h("h3", { class: "fm-sub" }, T("steps")), ui.log);
     ui.exprCtl = h("div", { class: "fm-view-expression fm-row" }, ui.combine, h("div", { class: "fm-fields" }, ui.value.el));
     put(root, ui.prompt, ui.eqSec, h("section", { class: "fm-view", "aria-label": T("try") }, sl.svg, h("div", { class: "fm-fields" }, ui.try.el)), ui.exprCtl, ui.eqCtl, ui.msg, ui.explain, ui.desc);
