@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts/hub-curriculum.css">
-<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css?v=nolinks1">
+<link rel="stylesheet" href="/curriculum/unit-6-gearworks/gearworks.css?v=goal1">
 <script async src="/assets/vendor/es-module-shims-1.10.0.js"></script>
 <script type="importmap">
 {
@@ -146,6 +146,7 @@
           <span aria-hidden="true">🤖</span> <span data-en="Bot Hop (E)" data-es="Salto robot (E)">Bot Hop (E)</span>
         </button>
       </div>
+      <p class="goal-banner" id="goal-banner" aria-live="polite"></p>
       <div class="world-screen" id="world-screen">
         <canvas id="world-canvas" aria-hidden="true"></canvas>
         <div class="world-grid" id="world-grid" aria-hidden="true"></div>
@@ -154,6 +155,11 @@
         <div>
           <p class="world-instructions" data-en="Steer with arrows, WASD, the D-pad, or click/tap any safe tile to auto-drive! Find hidden golden scrap bolts and power on the gold machine." data-es="¡Mueve el robot con flechas, WASD, los botones o toca cualquier casilla segura para ir automáticamente! Busca pernos ocultos y enciende la máquina dorada.">Steer with arrows, WASD, the D-pad, or click/tap any safe tile to auto-drive! Find hidden golden scrap bolts and power on the gold machine.</p>
           <p id="world-status" role="status"></p>
+          <ul class="map-legend" aria-label="Map key">
+            <li><span class="key key--goal" aria-hidden="true">◎</span> <span data-en="Gold ring: your goal" data-es="Anillo dorado: tu meta">Gold ring: your goal</span></li>
+            <li><span class="key key--coin" aria-hidden="true">●</span> <span data-en="Gold coins: bonus bolts" data-es="Monedas doradas: pernos extra">Gold coins: bonus bolts</span></li>
+            <li><span class="key key--drone" aria-hidden="true">✹</span> <span data-en="Red orbs: drones, dodge them" data-es="Esferas rojas: drones, esquívalos">Red orbs: drones, dodge them</span></li>
+          </ul>
           <h3 class="objectives-title" data-en="Mission checklist" data-es="Lista de la misión">Mission checklist</h3>
           <ol class="objectives" id="world-objectives"></ol>
           <details class="world-nav">

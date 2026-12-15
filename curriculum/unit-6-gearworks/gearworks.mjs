@@ -2152,6 +2152,32 @@ function checkDroneContact() {
   return contact.kind === "zap";
 }
 
+/** The big "where do I go" banner over the map, plus the 3D beam over the same tile. */
+function syncGoal() {
+  const banner = $("#goal-banner");
+  if (!course) return;
+  const es = state.lang === "es";
+  const target = nextMachine(course);
+  let goal;
+  let text;
+  if (target) {
+    goal = target.split(",").map(Number);
+    text = es ? "🎯 META: Ve a la máquina DORADA del anillo" : "🎯 GOAL: Drive to the GOLD machine in the ring";
+  } else {
+    const row = course.tiles.findIndex((line) => line.includes("T"));
+    goal = [course.tiles[row].indexOf("T"), row];
+    text = es ? "🎯 META: ¡Llega a la SALIDA del anillo!" : "🎯 GOAL: Reach the EXIT in the ring!";
+  }
+  const [x, y] = course.position;
+  const steps = x === goal[0] && y === goal[1] ? 0 : findPath({ ...course, breakerOff: true }, goal[0], goal[1]).length;
+  const away = steps > 0 ? (es ? ` · a ${steps} pasos` : ` · ${steps} step${steps === 1 ? "" : "s"} away`) : "";
+  if (banner) {
+    banner.textContent = text + away;
+    banner.classList.toggle("is-exit", !target);
+  }
+  worldRenderer?.setGoal?.(goal, quiet());
+}
+
 function syncHull() {
   const el = $("#hull-pill");
   if (!el) return;
@@ -2409,6 +2435,7 @@ $("#world-navigation").textContent = [...nearby, ...goals.map(([label, col, row]
   updateWorldGridDOM();
   syncObjectives();
   syncHull();
+  syncGoal();
   if (worldRenderer && state.camMode !== "grid") {
     worldRenderer.render(state.calm);
   }

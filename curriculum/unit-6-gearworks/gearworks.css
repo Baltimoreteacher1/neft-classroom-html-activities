@@ -3010,3 +3010,42 @@ body.calm .guardian-core { animation: none; }
 .objectives .is-done { color: #8fd8c2; text-decoration: line-through; }
 .objectives .is-done::marker { content: "✓  "; }
 .objectives .is-optional:not(.is-done) { color: #b5c7d8; font-style: italic; }
+
+/* ============================================================ Goal guidance */
+.goal-banner {
+  margin: 0;
+  padding: 10px 16px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: var(--navy-ink);
+  background: linear-gradient(90deg, #f2c15b, #ffd98a, #f2c15b);
+}
+.goal-banner.is-exit { background: linear-gradient(90deg, #7bc7c2, #dff2ee, #7bc7c2); }
+.world-grid .has-cell {
+  background: #f2c15b !important;
+  color: var(--navy-ink) !important;
+  font-weight: 900;
+  box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(242, 193, 91, 0.9);
+  animation: goal-pulse 1s ease-in-out infinite alternate;
+}
+.world-grid .is-ready { box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(123, 199, 194, 0.9); }
+@keyframes goal-pulse { to { transform: scale(0.9); } }
+.map-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.85rem;
+  color: #d1e0f1;
+}
+.map-legend .key { display: inline-block; width: 1.3em; text-align: center; font-weight: 900; }
+.key--goal { color: #ffd24a; }
+.key--coin { color: #f2c15b; }
+.key--drone { color: #ff6a4d; }
+body.calm .world-grid .has-cell { animation: none; }
+@media (prefers-reduced-motion: reduce) { .world-grid .has-cell { animation: none; } }
+@media (max-width: 540px) { .goal-banner { font-size: 0.95rem; padding: 8px 10px; } }

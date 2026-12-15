@@ -245,6 +245,26 @@ export function createWorld(canvas, course, sector) {
     return group;
   }
 
+  // Goal marker: a gold light beam and a bouncing arrow over wherever the bot should go next.
+  const beamMat = track(new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.4, depthWrite: false }));
+  const beamGeo = track(new THREE.CylinderGeometry(0.4, 0.48, 1.6, 16, 1, true));
+  const arrowGeo = track(new THREE.ConeGeometry(0.38, 0.6, 4));
+  const ringGeo = track(new THREE.TorusGeometry(0.58, 0.07, 8, 40));
+  const goalMarker = new THREE.Group();
+  const beam = new THREE.Mesh(beamGeo, beamMat);
+  beam.position.y = 0.8;
+  const arrow = new THREE.Mesh(arrowGeo, gold);
+  arrow.rotation.x = Math.PI;
+  arrow.position.y = 1.35;
+  const ring = new THREE.Mesh(ringGeo, gold);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.08;
+  goalMarker.add(beam, arrow, ring);
+  goalMarker.visible = false;
+  scene.add(goalMarker);
+  let goalFrame = 0;
+  let goalLast = 0;
+
   let frame = 0;
   let emoteTimer = 0;
   const target = new THREE.Vector3(course.position[0], 0, course.position[1]);
@@ -516,9 +536,38 @@ export function createWorld(canvas, course, sector) {
       if (calm) draw();
       else glide();
     },
+    /** Points the gold beam and arrow at [col, row]; null hides it. Bobs ~30 fps unless calm. */
+    setGoal(goal, calm = false) {
+      cancelAnimationFrame(goalFrame);
+      goalMarker.visible = Boolean(goal);
+      if (!goal) {
+        draw();
+        return;
+      }
+      goalMarker.position.set(goal[0], 0, goal[1]);
+      arrow.position.y = 1.35;
+      ring.scale.setScalar(1);
+      if (calm) {
+        draw();
+        return;
+      }
+      const bob = (now) => {
+        goalFrame = requestAnimationFrame(bob);
+        if (now - goalLast < 33) return;
+        goalLast = now;
+        const t = now / 1000;
+        arrow.position.y = 1.25 + Math.abs(Math.sin(t * 3)) * 0.3;
+        arrow.rotation.y = t * 1.5;
+        beamMat.opacity = 0.3 + Math.abs(Math.sin(t * 2)) * 0.2;
+        ring.scale.setScalar(0.85 + Math.abs(Math.sin(t * 3)) * 0.3);
+        draw();
+      };
+      goalFrame = requestAnimationFrame(bob);
+    },
     dispose() {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(droneFrame);
+      cancelAnimationFrame(goalFrame);
       observer.disconnect();
       for (const resource of disposables) resource.dispose();
       renderer.dispose();
