@@ -280,3 +280,57 @@
     font-size: 29px;
   }
 }
+/* The three folds under the missions (Explore, guides, educator notes) read as one family: same box, same height,
+   same gap (the site's own chevron draws the arrow). */
+.fl-explore-more,
+.fl-guides-fold,
+.fl-educator-fold {
+  margin-block: 0;
+  padding: 0;
+  border: 1.5px solid var(--fl-border, #d9d2c0);
+  border-radius: 0.9rem;
+  background: #fff;
+}
+.fl-explore-more > summary,
+.fl-guides-fold > summary,
+.fl-educator-fold > summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  min-height: 56px;
+  padding: 0.75rem 3rem 0.75rem 1.1rem;
+  color: #17324d;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+.fl-explore-more > summary::-webkit-details-marker,
+.fl-guides-fold > summary::-webkit-details-marker,
+.fl-educator-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fl-explore-name {
+  font-size: 1.05rem;
+}
+.fl-explore-line {
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.fl-explore-more[open] {
+  padding-block-end: 1rem;
+}
+.fl-explore-more[open] > :not(summary),
+.fl-educator-fold[open] > :not(summary) {
+  margin-inline: 1.1rem;
+}
+.fl-guides-fold > .fl-row-list {
+  padding: 0 1.1rem 1rem;
+}
+/* The page grid already puts 2.25rem between sections; the three folds sit closer, as one stack. */
+.fl-explore-more + .fl-guides-fold,
+.fl-guides-fold + .fl-educator-fold {
+  margin-top: -1.5rem;
+}
