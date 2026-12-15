@@ -159,13 +159,21 @@ const plain = (s) =>
     .replace(/&amp;/g, "&");
 
 test("no teacher text reaches a student page, a teacher page, the catalog, the index or the review files", async () => {
-  const review = (
-    await collectBlocks({
-      read: (f) => fs.readFileSync(path.join(ROOT, f), "utf8"),
-      list: (d) =>
-        fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join(ROOT, d)).sort() : [],
-    })
-  ).filter((b) => b.group === "packs");
+  const reviewBlocks = async () =>
+    (
+      await collectBlocks({
+        read: (f) => fs.readFileSync(path.join(ROOT, f), "utf8"),
+        list: (d) =>
+          fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join(ROOT, d)).sort() : [],
+      })
+    ).filter((b) => b.group === "packs");
+  const before = process.env.LP_PREVIEW;
+  delete process.env.LP_PREVIEW;
+  assert.equal((await reviewBlocks()).length, 0, "the public review queue lists no draft pack");
+  process.env.LP_PREVIEW = "1";
+  const review = await reviewBlocks();
+  if (before === undefined) delete process.env.LP_PREVIEW;
+  else process.env.LP_PREVIEW = before;
   assert.equal(review.length, raw.length);
   const shared = plain(
     [

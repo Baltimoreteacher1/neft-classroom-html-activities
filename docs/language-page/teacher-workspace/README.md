@@ -17,7 +17,7 @@ Free, no account, on this device. Everything a teacher types or imports stays in
 
 ## Switches, all off in production
 
-`WORKSPACE_ENABLED`, `WORKSPACE_SYNC`, `WORKSPACE_ENTITLEMENTS`, `WORKSPACE_BILLING_SANDBOX`, `WORKSPACE_ORG_PILOT`, `WORKSPACE_STAFF_GRANTS`, `WORKSPACE_SOURCE_IMPORT`. There is no `WORKSPACE_DB` binding. Billing, the school pilot and staff grants also refuse to run in production in code. See `operator-runbook.md`.
+`WORKSPACE_ENABLED`, `WORKSPACE_SYNC`, `WORKSPACE_ENTITLEMENTS`, `WORKSPACE_BILLING_SANDBOX`, `WORKSPACE_ORG_PILOT`, `WORKSPACE_STAFF_GRANTS`, `WORKSPACE_PACK_NOTES` (teacher notes and sample answers for approved packs; anyone on the site could request them, so decide before turning it on), `WORKSPACE_SOURCE_IMPORT`. There is no `WORKSPACE_DB` binding. Billing, the school pilot and staff grants also refuse to run in production in code. See `operator-runbook.md`.
 
 ## How a lesson is made
 

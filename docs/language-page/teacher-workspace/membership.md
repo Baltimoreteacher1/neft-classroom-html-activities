@@ -138,7 +138,7 @@ No page sends plans to this API yet. The account page shows the count, exports a
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET config` | | flat booleans: `account sync entitlements billing org staff sourceImport` |
+| `GET config` | | flat booleans: `account sync entitlements billing org staff packNotes sourceImport` |
 | `GET me` | | `signedIn, reference, enforced, capabilities, sources, billing?, sync?, orgs?` |
 | `GET sync`, `GET sync/export` | | `plans: [{revision, updatedAt, plan}], prefs` |
 | `POST sync/plan`, `sync/prefs` | `{plan or prefs, baseRevision}` | `{revision}` |

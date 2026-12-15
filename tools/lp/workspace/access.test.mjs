@@ -146,6 +146,8 @@ test("requests are hardened: origin, method, body type and size, unknown routes"
       assert.equal((await w.call(path, { who, body: {}, headers: { Origin } })).status, 403);
   assert.equal((await w.call("sync", { who, method: "DELETE" })).status, 405);
   assert.equal((await w.call("pack-notes")).status, 405);
+  // Sample answers stay closed until WORKSPACE_PACK_NOTES is set, whoever asks.
+  assert.equal((await w.call("pack-notes", { who, body: { id: "compost-system" } })).status, 404);
   const bad = async (options) => (await w.call("sync/clear", { who, ...options })).data.error;
   assert.equal(await bad({ raw: "[]" }), "invalid-body");
   assert.equal(await bad({ raw: "{" }), "invalid-body");

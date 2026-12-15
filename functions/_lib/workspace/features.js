@@ -46,6 +46,8 @@ export function workspaceFeatures(env, url) {
       preview &&
       env.WORKSPACE_STAFF_GRANTS === "1" &&
       env.WORKSPACE_STAFF_SECRET?.length >= 32,
+    // Sample answers for approved packs. A student could call this route, so it waits for its own decision.
+    packNotes: env.WORKSPACE_PACK_NOTES === "1",
     sourceImport: env.WORKSPACE_SOURCE_IMPORT === "1",
   };
 }

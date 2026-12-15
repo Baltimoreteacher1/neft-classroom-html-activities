@@ -12,11 +12,18 @@ import { BASE, announce, ensureStylesheet, html, icon, storage, toHtml } from ".
 const LEARNER_LP = /^lp:(?:lesson|pos|done|wl|said|writing|draft|notes|mission|luma):/;
 const FAMILY_LP = /^lp:family-(?:conference-(?:notes|draft)|talk-note)-/;
 const TEACHER = /^(?:accessTeacher:|lp:workspace$|lp:strategies$)/;
-// Teacher-owned values that live under the lab's own prefix: kept when a learner's work is erased.
-const TEACHER_IN_LAB = ["accessPracticeLabClass:v1:teacher-classes", "accessPracticeLab:v1:wida:teacher-ratings"];
+// Teacher-owned values that live under the lab's own prefix: kept when a learner's work is erased, and erased with the
+// teacher's. Class codes are the exception: the teacher dialog promises that they stay.
+const TEACHER_LAB_WORK = [
+  "accessPracticeLab:v1:wida:teacher-ratings",
+  "accessPracticeLab:v1:book-teacher",
+  "accessPracticeLab:v1:teacher-controls",
+  "accessPracticeLab:v1:language-studio:teacher-bridge",
+];
+const TEACHER_IN_LAB = ["accessPracticeLabClass:v1:teacher-classes", ...TEACHER_LAB_WORK];
 
 export const matchesScope = (scope, key) =>
-  scope === "teacher" ? TEACHER.test(key) : LEARNER_LP.test(key) || (scope === "family" && FAMILY_LP.test(key));
+  scope === "teacher" ? TEACHER.test(key) || TEACHER_LAB_WORK.includes(key) : LEARNER_LP.test(key) || (scope === "family" && FAMILY_LP.test(key));
 
 export const RESET_TEXT = Object.freeze({
   student: {

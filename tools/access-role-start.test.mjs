@@ -177,7 +177,15 @@ test("each reset erases its own role's work and keeps the others'", async () => 
       "lp:family-conference-draft-v1",
       "lp:family-talk-note-v1-a",
     ],
-    teacher: ["lp:workspace", "lp:strategies", "accessTeacher:v1:roster"],
+    teacher: [
+      "lp:workspace",
+      "lp:strategies",
+      "accessTeacher:v1:roster",
+      "accessPracticeLab:v1:wida:teacher-ratings",
+      "accessPracticeLab:v1:book-teacher",
+      "accessPracticeLab:v1:teacher-controls",
+      "accessPracticeLab:v1:language-studio:teacher-bridge",
+    ],
     nobody: [
       "lp:a11y",
       "lp:lang",

@@ -41,6 +41,7 @@ async function route(context, { now, fetcher, provider }) {
 
   if (isOpen) {
     if (read) return fail("method", 405);
+    if (area === "pack-notes" && !features.packNotes) return fail("unavailable", 404);
     const body = await jsonBody(request);
     return body ? OPEN[area]({ request, env, url, body, fetcher }) : fail("invalid-body");
   }
