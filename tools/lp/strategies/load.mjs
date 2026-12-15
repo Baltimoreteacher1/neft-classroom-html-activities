@@ -11,7 +11,10 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 export function loadMissions(root) {
   const out = [];
   const qdir = path.join(root, "access-practice-lab/content/quest/missions");
-  for (const f of fs.readdirSync(qdir).filter((x) => x.endsWith(".json")).sort()) {
+  for (const f of fs
+    .readdirSync(qdir)
+    .filter((x) => x.endsWith(".json"))
+    .sort()) {
     const m = readJson(path.join(qdir, f));
     const band = m.band === "3-5" ? { min: 3, max: 5 } : { min: 6, max: 8 };
     out.push({
@@ -54,7 +57,8 @@ export function loadStrategyData(root) {
         .sort()
         .map((f) => readJson(path.join(adir, f)))
     : [];
-  const opt = (f, fallback) => (fs.existsSync(path.join(base, f)) ? readJson(path.join(base, f)) : fallback);
+  const opt = (f, fallback) =>
+    fs.existsSync(path.join(base, f)) ? readJson(path.join(base, f)) : fallback;
   return {
     taxonomy: readJson(path.join(base, "taxonomy.json")),
     activities,
