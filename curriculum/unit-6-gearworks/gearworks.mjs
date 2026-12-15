@@ -755,25 +755,33 @@ function guideCopy(problem, statusOverride) {
         base = toNumber(problem.answer.base) || 2;
         baseLabel = problem.answer.base;
         exponent = problem.answer.exponent;
+      } else if (problem.id === "core-equivalent-3-5") {
+        base = 2;
+        baseLabel = "2";
+        exponent = 5;
+      } else if (problem.id === "core-power-meaning") {
+        base = 5;
+        baseLabel = "5";
+        exponent = 3;
       } else if (problem.id === "core-cube-gift") {
-        base = 4.2;
-        baseLabel = "4.2";
+        base = 3.5;
+        baseLabel = "3.5";
         exponent = 3;
       } else if (problem.id === "core-evaluate-2-6") {
-        base = 3;
-        baseLabel = "3";
+        base = 4;
+        baseLabel = "4";
         exponent = 4;
       } else if (problem.id === "core-nine-to-sixth") {
-        base = 9;
-        baseLabel = "9";
-        exponent = 6;
+        base = 7;
+        baseLabel = "7";
+        exponent = 5;
       } else if (problem.id === "core-fraction-power") {
-        base = 0.5;
-        baseLabel = "1/2";
-        exponent = 4;
+        base = 0.2;
+        baseLabel = "1/5";
+        exponent = 3;
       } else if (problem.id === "core-cube-volume") {
-        base = 6;
-        baseLabel = "6";
+        base = 8;
+        baseLabel = "8";
         exponent = 3;
       }
     }

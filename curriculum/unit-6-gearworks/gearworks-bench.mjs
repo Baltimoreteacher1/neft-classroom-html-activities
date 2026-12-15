@@ -210,13 +210,13 @@ function lcm(a, b) {
  * so students can still build and count; the result shows once that question is solved.
  */
 const MACHINE_POWERS = [
-  ["core-evaluate-2-6", 3, 4],
-  ["core-equivalent-3-5", 3, 5],
-  ["core-cube-volume", 6, 3],
-  ["core-power-meaning", 4, 3],
-  ["reactor-compare-powers", 5, 3],
+  ["core-evaluate-2-6", 4, 4],
+  ["core-equivalent-3-5", 2, 5],
+  ["core-power-meaning", 5, 3],
+  ["reactor-compare-powers", 4, 3],
+  ["reactor-compare-powers", 3, 4],
 ];
-const MACHINE_TILES = [["line-distribute-four", 4, 2, 3]];
+const MACHINE_TILES = [["line-distribute-four", 4, 3, 2]];
 
 /**
  * Interactive Holo-Bench manipulative mounted in the console side rail.

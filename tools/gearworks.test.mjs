@@ -170,26 +170,26 @@ test("typed answers survive spacing, sign and symbol variants", () => {
   assert.equal(normalize("\u00bd"), "\u00bd");
 
   const miles = PROBLEMS_BY_ID.get("line-write-miles");
-  for (const typed of ["4.5k \u2212 7", "4.5*k-7", "4\u00bdk\u22127", "-7+4.5k", "9/2k-7"]) {
+  for (const typed of ["3.5k \u2212 6", "3.5*k-6", "3\u00bdk\u22126", "-6+3.5k", "7/2k-6"]) {
     assert.equal(
       gradeProblem(miles, { fields: { expr: typed } }).correct,
       true,
       `accepts ${typed}`,
     );
   }
-  assert.equal(gradeProblem(miles, { fields: { expr: "4.5k+7" } }).correct, false);
+  assert.equal(gradeProblem(miles, { fields: { expr: "3.5k+6" } }).correct, false);
 
-  const half = PROBLEMS_BY_ID.get("core-fraction-power");
-  assert.equal(gradeProblem(half, { fields: { value: "0.0625" } }).correct, true);
-  assert.equal(gradeProblem(half, { fields: { value: "1/16" } }).correct, true);
-  assert.equal(gradeProblem(half, { fields: { value: "0.625" } }).correct, false);
+  const fifth = PROBLEMS_BY_ID.get("core-fraction-power");
+  assert.equal(gradeProblem(fifth, { fields: { value: "0.008" } }).correct, true);
+  assert.equal(gradeProblem(fifth, { fields: { value: "1/125" } }).correct, true);
+  assert.equal(gradeProblem(fifth, { fields: { value: "0.08" } }).correct, false);
 
   const volume = PROBLEMS_BY_ID.get("core-cube-gift");
   assert.equal(
-    gradeProblem(volume, { fields: { expr: "4.2\u00b3", value: "74.088" } }).correct,
+    gradeProblem(volume, { fields: { expr: "3.5\u00b3", value: "42.875" } }).correct,
     true,
   );
-  assert.equal(gradeProblem(volume, { fields: { expr: "4.2^3", value: "74.08" } }).correct, false);
+  assert.equal(gradeProblem(volume, { fields: { expr: "3.5^3", value: "42.87" } }).correct, false);
 });
 
 test("number parsing handles fractions, decimals and mixed numbers", () => {
@@ -203,44 +203,44 @@ test("number parsing handles fractions, decimals and mixed numbers", () => {
 });
 
 test("the keys are arithmetically true", () => {
-  assert.equal(3 ** 5, 243);
-  assert.equal(3 ** 4, 81);
-  assert.equal(0.5 ** 4, 0.0625);
-  assert.ok(Math.abs(4.2 ** 3 - 74.088) < 1e-9, "4.2 cubed is 74.088");
-  assert.equal(6 ** 3, 216);
-  assert.equal(24 * (3 / 4) + 5, 23);
-  assert.equal(3 * 6 + 4 * 7 - 25, 21);
-  assert.equal(5 + 3 * (4 - 2), 11);
+  assert.equal(2 ** 5, 32);
+  assert.equal(4 ** 4, 256);
+  assert.ok(Math.abs(0.2 ** 3 - 0.008) < 1e-12, "one fifth cubed is 0.008");
+  assert.equal(3.5 ** 3, 42.875);
+  assert.equal(8 ** 3, 512);
+  assert.equal(7 ** 5, 16807);
+  assert.equal((18 * 2) / 3 + 7, 19);
+  assert.equal(4 * 5 + 6 * 4 - 28, 16);
+  assert.equal(7 + 4 * (8 - 3), 27);
 
   const gcf = (a, b) => (b === 0 ? a : gcf(b, a % b));
   const lcm = (a, b) => (a * b) / gcf(a, b);
-  assert.equal(gcf(42, 56), 14);
+  assert.equal(gcf(42, 70), 14);
   assert.equal(42 / 14, 3);
-  assert.equal(56 / 14, 4);
-  assert.equal(lcm(8, 10), 40);
-  assert.equal(lcm(8, 12), 24);
-  assert.equal(gcf(84, 126), 42);
-  assert.equal(84 / 42, 2);
-  assert.equal(126 / 42, 3);
-  assert.equal(gcf(30, 45), 15);
-  assert.equal(lcm(12, 18), 36);
-  assert.equal(36 / 12, 3);
+  assert.equal(70 / 14, 5);
+  assert.equal(lcm(6, 14), 42);
+  assert.equal(lcm(10, 15), 30);
+  assert.equal(gcf(96, 144), 48);
+  assert.equal(gcf(45, 60), 15);
+  assert.equal(45 / 15, 3);
+  assert.equal(60 / 15, 4);
+  assert.equal(lcm(16, 24), 48);
+  assert.equal(48 / 16, 3);
 
   for (const b of [0, 1, 2, 7, 10]) {
-    assert.equal(18 * b + 30, 6 * (3 * b + 5), "18b + 30 factors as 6(3b + 5)");
-    assert.equal(30 * b + 45, 15 * (2 * b + 3), "30t + 45 factors as 15(2t + 3)");
+    assert.equal(28 * b + 42, 14 * (2 * b + 3), "28b + 42 factors as 14(2b + 3)");
+    assert.equal(36 * b + 48, 12 * (3 * b + 4), "36t + 48 factors as 12(3t + 4)");
   }
   for (const x of [0, 1, 4, -3]) {
-    assert.equal(2 * (x + 5) + 4 * x, 6 * x + 10);
-    assert.equal(3 * (x + 3) + 3 * x, 6 * x + 9);
-    assert.equal(3 * (2 * x + 5) + 4, 6 * x + 19);
-    assert.equal(6 * x + 19, 3 * (2 * x + 5) + 4);
-    assert.equal(4 * (2 * x + 3), 8 * x + 12);
-    assert.equal(18 * x + 24, 6 * (3 * x + 4));
-    assert.equal(5 ** 3, 125);
-    assert.equal(3 ** 5 - 5 ** 3, 118);
+    assert.equal(3 * (x + 4) + 2 * x, 5 * x + 12);
+    assert.equal(2 * (x + 5) + 3 * x, 5 * x + 10);
+    assert.equal(5 * (2 * x + 3) + 6, 10 * x + 21);
+    assert.equal(4 * (3 * x + 2), 12 * x + 8);
+    assert.equal(2 * (4 * x + 6) + 8, 8 * x + 20);
+    assert.equal(20 * x + 32, 4 * (5 * x + 8));
   }
-  for (const x of [0, 2, 5]) assert.equal(3 * (2 * x + 5) + 4, 3 * (2 * x + 5) + 4);
+  assert.equal(5 * (2 * 4 + 3) + 6, 61);
+  assert.equal(3 ** 4 - 4 ** 3, 17);
 });
 
 test("charges add up to the advertised total", () => {
