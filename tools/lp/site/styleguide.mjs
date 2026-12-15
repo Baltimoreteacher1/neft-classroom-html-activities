@@ -58,6 +58,15 @@ ${sectionHead({ id: "sg-colors", eyebrow: "Surfaces", title: "Harbor and paper" 
     ["--on-dark-muted", "secondary text on a dark band"],
   ].map(([t, n]) => sw(t, n))}</div>
 <p class="muted">Text on a dark band uses only the <code>--on-dark*</code> tokens (7.6:1 or better on <code>--harbor-900</code>). Success <code>#1b7a4b</code> and error <code>#b42318</code> are reserved for answer feedback and form errors.</p></section>
+<section class="at-section" aria-labelledby="sg-shape">
+${sectionHead({ id: "sg-shape", eyebrow: "Shape and depth", title: "One scale for corners, shadows and edges" })}
+<ul>
+<li>Corners: <code>--radius-xs</code> 4px, <code>--radius-sm</code> 8px, <code>--radius-md</code> 12px (the default <code>--radius</code>), <code>--radius-lg</code> 16px, <code>--radius-xl</code> 20px, <code>--radius-pill</code>. No other values.</li>
+<li>Depth: <code>--shadow</code> for a resting card, <code>--shadow-lift</code> under the pointer, <code>--paper-step</code> for a sheet. Every theme turns shadows off.</li>
+<li>Edges: <code>--line</code> and <code>--line-strong</code> divide content. Inputs, selects and pill links use <code>--border-control</code> (3.6:1 on white), so a field's edge can be seen.</li>
+<li>Focus: <code>--focus-ring</code>, a 3px ring 2px outside the element.</li>
+</ul>
+<p class="muted">Token reference: <code>docs/language-page/design/tokens.md</code>.</p></section>
 <section class="at-section" aria-labelledby="sg-type">
 ${sectionHead({ id: "sg-type", eyebrow: "Type", title: ["Three voices, one", { t: "page", em: true }] })}
 <p class="atlas-display">Display, Plus Jakarta Sans 700</p>
