@@ -6186,6 +6186,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/lp/strategies/",
+    title: "Strategy Studio · The Language Page",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/lp/styleguide/",
     title: "Style guide · The Language Page",
     category: "Tool",
