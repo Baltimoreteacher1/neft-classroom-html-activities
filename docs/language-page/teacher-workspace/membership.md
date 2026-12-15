@@ -49,16 +49,32 @@ Rows are keyed by Connect's random adult id. No name, email address or student r
 
 ## Capabilities
 
-| Plan | `adult_sync` | `expanded_packs` | `team_sharing` |
-| --- | --- | --- | --- |
-| Free beta (entitlements off) | yes | yes | yes |
-| `teacher` | yes | yes | |
-| `school` (a seat in a team) | yes | yes | yes |
-| None (entitlements on) | | | |
+| Plan | `adult_sync` | `expanded_packs` | `team_sharing` | `ai_drafting` | `team_library` | `bundle_exports` | `narration` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Free beta (entitlements off) | yes | yes | yes | yes | yes | yes | yes |
+| `teacher` | yes | yes | | yes | | yes | yes |
+| `school` (a seat in a team) | yes | yes | yes | yes | yes | yes | yes |
+| Signed in, no grant (entitlements on) | | | | yes | | | |
 
 Plans map to named capabilities. There are no ranks. A grant comes from one of three sources: a subscription, staff, or a school seat. The subscription row and the seat row are themselves the grant; only staff grants have a table of their own, so no copy can fall out of step.
 
-`expanded_packs` is reported but nothing checks it yet.
+`expanded_packs` is reported but nothing checks it yet. `team_library`, `bundle_exports` and `narration` are checked only by the features that need them, and each of those features is preview-only (see the switches).
+
+### Monthly allowances
+
+Counted per adult id per calendar month in UTC. When several grants are in force, the largest allowance applies; they never add up. All numbers are defaults chosen for the preview, not commitments.
+
+| Who | AI drafts (`ai_drafts`) | Narration characters (`narration_chars`) |
+| --- | --- | --- |
+| Free beta (entitlements off) | not metered | not metered (narration itself needs entitlements on) |
+| Signed out | not metered here; the route's per-IP caps are the limit, as before | none: narration needs an account |
+| Signed in, no grant | 25 | 0 |
+| `teacher` | 300 | 60,000 |
+| `school` | 600 | 120,000 |
+
+One AI draft is one accepted teacher request on a metered route. Narration counts the characters of text sent to the provider; a cache hit costs nothing.
+
+`allowance()` in `benefits.js` is the one answer to "may this account do X, and how much is left". It is pure: the caller passes what was used.
 
 ## Subscription rules
 

@@ -8,7 +8,8 @@ import { DAY, key, ORIGIN, START, subscribed, WEBHOOK_SECRET, world } from "./wo
 
 const state = async (w, teacher) => {
   const { billing, capabilities } = await w.access(teacher);
-  return [billing.state, capabilities.length > 0];
+  // A paid grant is what adds adult_sync; the signed-in base (AI drafting) is not one.
+  return [billing.state, capabilities.includes("adult_sync")];
 };
 const ledger = (w) =>
   w.sqlite.prepare("SELECT event_id, outcome FROM workspace_billing_event ORDER BY rowid").all();

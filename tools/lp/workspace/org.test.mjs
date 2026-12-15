@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { CAPABILITIES } from "../../../functions/_lib/workspace/benefits.js";
 import { INVITE_AGE } from "../../../functions/_lib/workspace/org.js";
 import { world } from "./world.mjs";
 
@@ -104,14 +105,16 @@ test("losing a seat or the membership ends the school's benefits at once", async
   const w = await world();
   const s = await school(w);
   const teacher = await s.join(2);
+  // Every signed-in adult keeps the base (AI drafting); the seat adds the rest.
+  const BASE = 1;
   const caps = async () => (await w.access(teacher)).capabilities.length;
-  assert.equal(await caps(), 3);
+  assert.equal(await caps(), CAPABILITIES.length);
   await s.post("seat", { orgId: s.orgId, memberId: teacher.memberId, assigned: false });
-  assert.equal(await caps(), 0);
+  assert.equal(await caps(), BASE);
   await s.post("seat", { orgId: s.orgId, memberId: teacher.memberId, assigned: true });
-  assert.equal(await caps(), 3);
+  assert.equal(await caps(), CAPABILITIES.length);
   await s.post("remove", { orgId: s.orgId, memberId: teacher.memberId });
-  assert.equal(await caps(), 0);
+  assert.equal(await caps(), BASE);
   assert.equal((await s.detail(teacher)).status, 404);
 });
 

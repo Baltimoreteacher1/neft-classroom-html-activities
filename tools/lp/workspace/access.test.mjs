@@ -160,12 +160,19 @@ test("requests are hardened: origin, method, body type and size, unknown routes"
 
 test("plans map to named capabilities; the free beta gives all of them until enforced", () => {
   assert.deepEqual(capabilitiesFor({ enforced: false }), [...CAPABILITIES]);
-  assert.deepEqual(capabilitiesFor({ enforced: true }), []);
+  // Signed in with no grant: AI drafting stays (it is free today), with the base allowance.
+  assert.deepEqual(capabilitiesFor({ enforced: true }), ["ai_drafting"]);
   const of = (plan) => capabilitiesFor({ enforced: true, sources: [{ source: "staff", plan }] });
-  assert.deepEqual(of("teacher"), ["adult_sync", "expanded_packs"]);
+  assert.deepEqual(of("teacher"), [
+    "adult_sync",
+    "expanded_packs",
+    "ai_drafting",
+    "bundle_exports",
+    "narration",
+  ]);
   assert.deepEqual(of("school"), [...CAPABILITIES]);
-  assert.deepEqual(of("platinum"), []);
-  assert.deepEqual(of("constructor"), []);
+  assert.deepEqual(of("platinum"), ["ai_drafting"]);
+  assert.deepEqual(of("constructor"), ["ai_drafting"]);
 });
 
 test("the subscription rule table", () => {
@@ -250,7 +257,7 @@ test("staff grants: secret required, recorded once, expire, revoke", async () =>
   const revoke = { grantId: made.data.id, reason: "ended" };
   assert.equal((await w.call("staff/revoke", { headers, body: revoke })).status, 200);
   assert.equal((await w.call("staff/revoke", { headers, body: revoke })).status, 404);
-  assert.deepEqual((await w.access(teacher)).capabilities, []);
+  assert.deepEqual((await w.access(teacher)).capabilities, ["ai_drafting"]);
   const { data } = await w.call(`staff/grants?teacherId=${teacher.id}`, { headers });
   assert.deepEqual(
     data.audit.map((a) => [a.action, a.reason]),
@@ -260,9 +267,9 @@ test("staff grants: secret required, recorded once, expire, revoke", async () =>
     ],
   );
   await w.call("staff/grant", { headers, body: { ...body, days: 1 } });
-  assert.equal((await w.access(teacher)).capabilities.length, 2);
+  assert.equal((await w.access(teacher)).capabilities.length, 5);
   w.advance(DAY);
-  assert.deepEqual((await w.access(teacher)).capabilities, []);
+  assert.deepEqual((await w.access(teacher)).capabilities, ["ai_drafting"]);
 });
 
 test("guessing the staff secret is rate limited", async () => {
