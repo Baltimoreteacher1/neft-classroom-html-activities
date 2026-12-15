@@ -728,3 +728,15 @@ html[data-a11y-motion="reduce"] .eh-studio:focus-within .eh-scene {
   .eh-pillar-blurb { display: none; }
   #thWidaDomains .eh-panel-head { padding-bottom: 0.5rem; }
 }
+
+/* ESOL teacher door: the six cards only (set by esol-hub.js). Everything else on the Start page, and the tab bar, stays out of the way. */
+body.th-esol-only .th-hero-bar,
+body.th-esol-only #thViews,
+body.th-esol-only #thWorkspaceStart,
+body.th-esol-only #thMorning,
+body.th-esol-only [data-teacher-pathfinder],
+body.th-esol-only #thPlannerFold,
+body.th-esol-only #thLibraryFold,
+body.th-esol-only #view-start > :not(#thEsolHub):not(script) {
+  display: none !important;
+}

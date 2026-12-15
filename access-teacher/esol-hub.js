@@ -7,6 +7,7 @@
 //   3. WIDA Data & Class Tools — WIDA Data Studio, Live Class, Review Queue, Assignment Builder,
 //      Sheet & Card Maker, and Today's Lesson Kit.
 // Stays in sync with the hub's grade band (`th:band`) and can jump straight to `#activities` filtered by domain.
+import { readTeacherRole, roleFromSearch } from "/access-practice-lab/src/audience.js";
 import { BAND_INFO, CONTENT_BANDS, isEarlyBand } from "/access-practice-lab/src/bands.js";
 import { loadIndex } from "/access-practice-lab/src/content.js";
 import { BASE, bandLabel, html, icon, toHtml } from "/access-practice-lab/src/util.js";
@@ -295,6 +296,11 @@ export function mountEsolHub(host) {
   let activePillar = "access-prep";
   let allTests = [];
   const openTeach = new Set();
+  // The ESOL teacher door shows the six cards and nothing else (Joel, 2026-12-15).
+  let esolOnly = false;
+  try {
+    esolOnly = (roleFromSearch(location.search) || readTeacherRole()) === "esol";
+  } catch {}
 
   // On the ESOL Teacher view (?role=esol), collapse the secondary planner fold unless a ?task= deep-link is active.
   try {
@@ -327,7 +333,39 @@ export function mountEsolHub(host) {
     render();
   }
 
+  /** ESOL teacher view: grade band, then the six cards in Joel's order. No tabs, search, folds or extra panels. */
+  function renderSixOnly() {
+    const by = Object.fromEntries(widaDomainLinks(band).map((d) => [d.slug, d]));
+    const bandText = bandLabel(band);
+    const tests = isEarlyBand(band) ? [] : allTests.filter((t) => t.band === band);
+    const domainCard = (slug) =>
+      renderSixCard({ id: `ehSix-${slug}`, cls: `is-${slug}`, icon: by[slug].icon, title: by[slug].id, text: DOMAIN_LINE[slug], href: by[slug].practiceHref, cta: "Practice", sr: by[slug].id });
+    host.innerHTML = toHtml(html`
+      <div class="eh-band-bar">
+        <div class="eh-band-meta">
+          <span class="eh-band-kicker">Grade band</span>
+          <strong class="eh-band-current">${bandText}</strong>
+        </div>
+        <div class="band-switch" role="group" aria-label="Grade band for WIDA materials and activities">
+          ${CONTENT_BANDS.map(
+            (b) => html`<button type="button" class="band-btn" data-eh-band="${b}" aria-pressed="${String(b === band)}" aria-label="${bandLabel(b)}">${BAND_INFO[b]?.short || b}</button>`,
+          )}
+        </div>
+        <span class="visually-hidden" role="status" aria-live="polite">Grade band: ${bandText}</span>
+      </div>
+      <section class="eh-section eh-panel" id="thWidaDomains" aria-label="ESOL teacher cards for ${bandText}">
+        <ul class="eh-six" role="list">
+          ${["reading", "writing", "speaking", "listening"].map(domainCard)}
+          ${renderSixCard({ id: "ehPracticeTests", cls: "is-tests", icon: "tests", title: "ACCESS Tests Practice", text: tests.length ? `${tests.length} ACCESS-style tests, with keys.` : "ACCESS-style tests, with keys.", href: `${BASE}/tests?grades=${encodeURIComponent(band)}`, cta: "Open", sr: "ACCESS tests practice" })}
+          ${renderSixCard({ id: "ehDataStudio", cls: "is-data", icon: DATA_STUDIO_CARD.icon, title: "Data Studio", text: "Import scores. See growth and what to teach next.", href: dataStudioHref(band), cta: "Open", sr: "Data Studio" })}
+        </ul>
+      </section>
+    `);
+  }
+
   function render() {
+    document.body.classList.toggle("th-esol-only", esolOnly);
+    if (esolOnly) return renderSixOnly();
     const domains = widaDomainLinks(band);
     const essentials = widaEssentials(band);
     const activities = justActivityLinks(band);
@@ -605,6 +643,11 @@ export function mountEsolHub(host) {
       announce("Copy is not available here. Select the frames and copy them instead.");
     }
   }
+
+  document.addEventListener("th:role", (e) => {
+    esolOnly = e.detail?.role === "esol";
+    render();
+  });
 
   document.addEventListener("th:band", (e) => {
     if (e.detail?.from !== "esol-hub" && CONTENT_BANDS.includes(e.detail?.band)) {

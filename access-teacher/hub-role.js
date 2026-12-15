@@ -41,7 +41,7 @@ export function applyRole(doc, roleId = readTeacherRole()) {
   if (heroLead) {
     heroLead.textContent =
       role.id === "esol"
-        ? "Find ACCESS practice, classroom activities, and WIDA class tools."
+        ? "Pick a skill, practice the ACCESS tests, or open the Data Studio."
         : "Choose ACCESS Prep by domain, classroom activities, or WIDA data tools.";
   }
   const section = doc.getElementById("thLibrary");
