@@ -1,6 +1,7 @@
 // Art Museum play rooms: Word Match, Treasure Hunt, Curate an Exhibit and Curator Chat. Routes /art-museum/{match,hunt,
 // exhibit,chat}. Loaded on demand by views/art-museum.js. No timers: nothing here is a race. Progress is device-only.
 import { artSVG } from "../art-museum/art.js";
+import { exhibitHref, leadFor } from "../art-museum/curator-catalog.js";
 import { FUNCTIONS } from "../art-museum/frames.js";
 import { bandContent } from "../art-museum/model.js";
 import {
@@ -112,6 +113,7 @@ function exhibitHTML(ctx, I, band, progress, hrefFor) {
   return html`<div class="am am-game">
     ${crumbs(I, band, hrefFor, "Curate an Exhibit", "Arma una exposición")}
     <h1 tabindex="-1">${I.T("Curate an Exhibit", "Arma una exposición")}</h1>
+    <p class="am-holo-link"><a href="${exhibitHref(band, leadFor(band))}">${I.T("Curator challenge: pair two works and write the label", "Reto de curaduría: une dos obras y escribe la etiqueta")} <span aria-hidden="true">→</span></a></p>
     ${rounds(I, band, hrefFor, "exhibit", THEMES, theme, done, (th) => I.T(th.en, th.es))}
     <h2>${I.T(theme.ask[0], theme.ask[1])}</h2>
     <p class="am-fine">${I.T("Tap three artworks. The order you tap is the order of your exhibit.", "Toca tres obras. El orden en que las toques es el orden de tu exposición.")}</p>

@@ -88,6 +88,15 @@ test("the schema catches duplicate ids, missing activities, missing Spanish, fal
   assert.match(errorsOf(map).join(), /not on the map/);
 });
 
+test("an approved pack brings its page code with it", () => {
+  // Until then the detail page code stays in tools/lp/packs/client/, outside the published folder.
+  if (loadPacks(ROOT).length)
+    for (const f of ["pack", "pk-export", "pk-notes", "pk-student"])
+      assert.ok(
+        fs.existsSync(path.join(ROOT, `lp/assets/strategies/pages/${f}.js`)),
+        `move tools/lp/packs/client/pages/${f}.js to lp/assets/strategies/pages/`,
+      );
+});
 test("status gate: a draft is never in production output", () => {
   // These 8 have no human review, so a production build publishes none. This changes only when a person approves one.
   for (const p of raw) if (!isApproved(p)) assert.ok(!loadPacks(ROOT).some((x) => x.id === p.id));
@@ -224,17 +233,22 @@ test("strings: both languages, no em dash, and every key the page scripts use", 
     assert.ok(v.en?.trim() && v.es?.trim(), k);
     assert.doesNotMatch(v.en + v.es, /—/, k);
   }
-  const dir = path.join(ROOT, "lp/assets/strategies/pages");
-  const files = ["packs.js", "pack.js", ...fs.readdirSync(dir).filter((f) => f.startsWith("pk-"))];
+  const files = ["lp/assets/strategies/pages", "tools/lp/packs/client/pages"].flatMap((d) =>
+    (fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join(ROOT, d)) : [])
+      .filter((f) => /^(packs?|pk-.*)\.js$/.test(f))
+      .map((f) => path.join(ROOT, d, f)),
+  );
+  assert.ok(files.length >= 6);
   for (const f of files)
-    for (const [k] of fs
-      .readFileSync(path.join(dir, f), "utf8")
-      .matchAll(/ss\.pack\.[A-Za-z0-9.-]*[A-Za-z0-9]/g))
+    for (const [k] of fs.readFileSync(f, "utf8").matchAll(/ss\.pack\.[A-Za-z0-9.-]*[A-Za-z0-9]/g))
       assert.ok(
         STRINGS[k] || Object.keys(STRINGS).some((x) => x.startsWith(`${k}.`)),
         `${f}: ${k}`,
       );
-  const student = fs.readFileSync(path.join(dir, "pk-student.js"), "utf8");
+  const student = fs.readFileSync(
+    files.find((f) => f.endsWith("pk-student.js")),
+    "utf8",
+  );
   for (const [k] of student.matchAll(/ss\.pack\.[A-Za-z0-9.]*[A-Za-z0-9]/g))
     assert.ok(isStudentKey(k) || k === "ss.pack.st", k);
 });

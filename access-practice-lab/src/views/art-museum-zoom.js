@@ -62,7 +62,7 @@ function dialogHTML(I, art) {
         aria-label="${I.S(art.alt.en, art.alt.es)}"
         aria-describedby="amZoomHow"
       >
-        <div class="am-zoom-stage" data-am-zoom-stage>${raw(artSVG(art.id))}</div>
+        <div class="am-zoom-stage" data-am-zoom-stage>${raw(art.markup || artSVG(art.id))}</div>
       </div>
       <p id="amZoomHow" class="am-zoom-how">
         ${I.T("Drag to move. Pinch, scroll or use + and − to zoom. Arrow keys move; 0 resets.", "Arrastra para mover. Pellizca, usa la rueda o + y − para ampliar. Las flechas mueven; 0 reinicia.")}
@@ -109,6 +109,7 @@ function dialogHTML(I, art) {
 
 /** Open the zoom viewer on one painting. */
 export function openZoom(I, art) {
+  // `art.markup` (optional) is a ready picture, for artworks that are photos rather than the tour's own drawings.
   const { dlg } = openDialog(dialogHTML(I, art));
   const view = dlg.querySelector("[data-am-zoom-view]");
   const stage = dlg.querySelector("[data-am-zoom-stage]");

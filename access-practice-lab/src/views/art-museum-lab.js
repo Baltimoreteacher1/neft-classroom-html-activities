@@ -9,6 +9,8 @@ import { dailyQuest, levelOf, questDoneToday, streakOf, xpOf } from "../art-muse
 import { html } from "../util.js";
 
 export const LAB_IDS = ["mystery", "barrier", "remix", "journal", "match", "hunt", "exhibit", "chat"];
+/** The curator challenge and its classroom and family pages (views/art-museum-curator.js, art-museum-teach.js). */
+export const CURATOR_IDS = ["curator", "teach", "at-home"];
 export const PLAY_ROUTES = ["match", "hunt", "exhibit", "chat"];
 const vocabOf = (band, artId, word) => artworkOf(band, artId)?.vocab.find((v) => v.en === word) || { en: word, es: word };
 
@@ -101,6 +103,7 @@ export const nudgeHTML = (I, nudge) =>
 export function journalHTML(I, band, progress, hrefFor) {
   const rooms = bandContent(band).rooms;
   const badges = badgesFor(band, progress);
+  const labels = Object.values(progress.lab.curator.works).filter((e) => e.label.done);
   const written = (room) => room.tasks.filter((t) => progress.tasks[t.id]?.text);
   return html`<div class="am am-journal">
     <nav class="am-crumbs" aria-label="${I.S("Breadcrumb", "Ruta")}">
@@ -114,6 +117,7 @@ export function journalHTML(I, band, progress, hrefFor) {
       <ul class="am-badges">${badges.map((b) => html`<li class="${b.earned ? "is-earned" : ""}"><strong>${I.T(b.en, b.es)}</strong> <span>${b.earned ? I.T("Earned ✓", "Lograda ✓") : I.T(b.note[0], b.note[1])}</span></li>`)}</ul>
     </section>
     ${rooms.map((room) => html`<section><h2>${I.TO(room.title)}</h2>${written(room).length ? written(room).map((t) => html`<article class="am-entry"><h3>${I.TO(t.question)}</h3><p lang="en">${progress.tasks[t.id].text}</p></article>`) : html`<p class="am-fine">${I.T("Nothing written yet. Visit this gallery.", "Aún no hay nada escrito. Visita esta galería.")}</p>`}</section>`)}
+    ${labels.length ? html`<section aria-labelledby="amLabels"><h2 id="amLabels">${I.T("My museum labels", "Mis etiquetas del museo")}</h2>${labels.map((e) => html`<article class="am-entry"><p class="am-label-card" lang="en">${e.label.card}</p></article>`)}</section>` : ""}
     <div class="am-actions">
       <button type="button" class="btn btn-primary" data-am-export>${I.T("Save as a text file", "Guardar como archivo de texto")}</button>
       <button type="button" class="ghost" data-am-print>${I.T("Print", "Imprimir")}</button>

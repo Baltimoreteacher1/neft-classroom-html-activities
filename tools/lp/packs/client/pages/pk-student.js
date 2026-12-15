@@ -41,7 +41,9 @@ function listenButtons() {
       if (b.dataset.on) return speech.stop();
       b.dataset.on = "1";
       b.textContent = t("ss.pack.st.stopVoice");
-      const lines = $$("[data-pk-line]", b.closest(".pk-listen")).map((p) => p.lastChild.textContent.trim());
+      const lines = $$("[data-pk-line]", b.closest(".pk-listen")).map((p) =>
+        p.lastChild.textContent.trim(),
+      );
       try {
         await speech.speakChunks(lines, { lang: "en-US" });
       } finally {
@@ -64,7 +66,10 @@ function show(i, { focus = true } = {}) {
   const bar = $("[data-pk-bar]");
   bar.querySelector("[data-pk-prev]").setAttribute("aria-disabled", String(at === 0));
   bar.querySelector("[data-pk-next]").setAttribute("aria-disabled", String(at === list.length - 1));
-  bar.querySelector("[data-pk-pos]").textContent = t("ss.pack.st.pos", { n: at + 1, total: list.length });
+  bar.querySelector("[data-pk-pos]").textContent = t("ss.pack.st.pos", {
+    n: at + 1,
+    total: list.length,
+  });
   if (focus) {
     list[at].tabIndex = -1;
     list[at].focus({ preventScroll: true });

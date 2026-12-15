@@ -2,6 +2,8 @@
 // opinion with evidence, tell the story). The learner picks a support tier; the question never changes with it.
 // Speaking (recorder) and writing both count. Progress stays on this device. Separate from the Language Museum.
 import { artSVG } from "../art-museum/art.js";
+import { artworkEntry, challengeHref, CURATOR_TITLES, exhibitHref, leadFor } from "../art-museum/curator-catalog.js";
+import { curatorWork, isStarted } from "../art-museum/curator-state.js";
 import { curatorNudge } from "../art-museum/lab-model.js";
 import {
   BAND_DEMAND,
@@ -19,7 +21,7 @@ import {
   TIERS,
 } from "../art-museum/model.js";
 import { recorderHTML } from "../components.js";
-import { doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML, PLAY_ROUTES } from "./art-museum-lab.js";
+import { CURATOR_IDS, doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML, PLAY_ROUTES } from "./art-museum-lab.js";
 import { addDay } from "../art-museum/play-model.js";
 import { holoCards, holoArtworks } from "../art-museum/holo-model.js";
 import { closeTour, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, pocketHTML, toolsHTML } from "./art-museum-studio.js";
@@ -59,6 +61,9 @@ let games = null;
 let holo = null;
 // Meet the Artists (real artworks), loaded only on its route.
 let masters = null;
+// The curator challenge and its teach and at-home pages, loaded only on their routes.
+let curator = null;
+let teach = null;
 // Stops read-along speech when the room view leaves.
 let domainsCleanup = null;
 const helpers = { load: (band) => load(band), save: (band, p) => save(band, p) };
@@ -68,7 +73,41 @@ const load = (band) => cleanProgress(band, safeJson(storage.get(STORE_PREFIX + b
 const save = (band, progress) =>
   storage.set(STORE_PREFIX + band, JSON.stringify({ ...progress, lab: { ...progress.lab, days: addDay(progress.lab.days, new Date().toLocaleDateString("en-CA")) } }));
 const bandOf = (ctx) => (GRADE_BANDS.includes(ctx.band) ? ctx.band : "6-8");
+// "Curate an Exhibit" with an artwork in the link is the last step of the curator challenge.
+const isCurator = (route) => route.id === "curator" || (route.id === "exhibit" && Boolean(artworkEntry(route.sub)));
+// A shared challenge, teach or at-home link opens without a grade; it uses the saved grade if the artwork is for it.
+const opensWithoutGrade = (route) => isCurator(route) || CURATOR_IDS.includes(route.id);
+const curatorBand = (ctx) => {
+  const band = bandOf(ctx);
+  const bands = artworkEntry(ctx.route.sub)?.bands;
+  return ctx.route.grades || !bands || bands.includes(band) ? band : bands[bands.length - 1];
+};
+const viewBand = (ctx) => (opensWithoutGrade(ctx.route) ? curatorBand(ctx) : bandOf(ctx));
 const es = (text) => html`<span lang="es">${text}</span>`;
+
+/** The landing's three doors: the curator challenge, saved work, and the galleries further down the page. */
+function curatorDoorsHTML(I, band, progress) {
+  const id = leadFor(band);
+  const last = progress.lab.curator.last;
+  const work = curatorWork(progress, last);
+  const open = last && isStarted(work) && !work.label.done;
+  return html`<div class="cu-door">
+    <h2>${I.T("The Artwork You Can't See", "La obra que no puedes ver")}</h2>
+    <p>${I.T("Imani cannot see this artwork. Choose words that let her picture it, and she will draw what you say.", "Imani no puede ver esta obra. Elige palabras para que pueda imaginarla, y ella dibujará lo que dices.")}</p>
+    <div class="am-picks">
+      ${open ? html`<a class="btn btn-primary" href="${work.step === "curate" ? exhibitHref(band, last) : challengeHref(band, last, work.step)}" data-cu-continue>${I.T("Continue", "Continuar")}<span class="visually-hidden">: ${I.T(CURATOR_TITLES[last].title.en, CURATOR_TITLES[last].title.es)}</span></a>` : ""}
+      <a class="btn ${open ? "" : "btn-primary"}" href="${challengeHref(band, id)}" data-cu-try>${I.T("Try the curator challenge", "Prueba el reto de curaduría")}</a>
+      <button type="button" class="btn" data-cu-browse>${I.T("Browse the galleries", "Recorrer las galerías")}</button>
+    </div>
+  </div>`;
+}
+const leadArtHTML = (I, band) => {
+  const id = leadFor(band);
+  const t = CURATOR_TITLES[id];
+  return t.w
+    ? html`<figure class="am-hero-art"><img src="${BASE}/masterworks/${id}.webp" alt="${I.S(`${t.title.en}, ${t.artist}`, `${t.title.es}, ${t.artist}`)}" width="${t.w}" height="${t.h}" decoding="async" fetchpriority="high" /></figure>`
+    : html`<figure class="am-hero-art">${raw(artSVG(id))}</figure>`;
+};
 
 function pickerHTML(I) {
   return html`<div class="am">
@@ -159,8 +198,9 @@ function lobbyHTML(I, band, progress) {
         <h1 tabindex="-1">${I.T("Welcome to the galleries.", "Bienvenidos a las galerías.")}</h1>
         <p>${I.TO(c.welcome)}</p>
         ${d.adultGuided ? html`<p class="am-note">${I.T("Grown-ups: read the questions aloud and let your child point and talk. Every answer counts.", "Personas adultas: lean las preguntas en voz alta y dejen que su hijo señale y hable. Toda respuesta cuenta.")}</p>` : ""}
+        ${curatorDoorsHTML(I, band, progress)}
       </div>
-      <figure class="am-hero-art">${raw(artSVG(c.rooms[0].artworks[0].id))}</figure>
+      ${leadArtHTML(I, band)}
     </section>
     ${hudHTML(I, band, progress, labHref)}
     ${passportHTML(I, band, progress, href)}
@@ -169,7 +209,7 @@ function lobbyHTML(I, band, progress) {
     ${artistsDoorHTML(I, band)}
     ${holoFeatureHTML(I, band, progress)}
     <section aria-labelledby="amRooms">
-      <h2 id="amRooms">${I.T("Choose a gallery", "Elige una galería")}</h2>
+      <h2 id="amRooms" tabindex="-1">${I.T("Choose a gallery", "Elige una galería")}</h2>
       <div class="am-rooms">
         ${c.rooms.map((room) => {
           const rp = roomProgress(band, room.id, progress);
@@ -423,9 +463,21 @@ export async function render(ctx) {
   await ensureStylesheet("art-museum.css");
   const I = i18nFor(ctx);
   const title = I.S("Art Museum Tour", "Recorrido por el museo de arte");
-  if (!ctx.route.grades) return { title, html: pickerHTML(I) };
-  const band = bandOf(ctx);
+  if (!ctx.route.grades && !opensWithoutGrade(ctx.route)) return { title, html: pickerHTML(I) };
+  const band = viewBand(ctx);
   const progress = load(band);
+  if (isCurator(ctx.route)) {
+    [curator] = await Promise.all([import("./art-museum-curator.js"), ensureStylesheet("art-museum-curator.css"), ensureStylesheet("living.css")]);
+    return curator.renderCurator(ctx, I, band, progress, labHref, tierPickerHTML(I, progress.tier));
+  }
+  curator?.unmountCurator();
+  curator = null;
+  if (CURATOR_IDS.includes(ctx.route.id)) {
+    [teach] = await Promise.all([import("./art-museum-teach.js"), ensureStylesheet("art-museum-curator.css")]);
+    return teach.renderTeach(ctx, I, band, progress, labHref);
+  }
+  teach?.unmountTeach();
+  teach = null;
   if (ctx.route.id === "holo") {
     [holo] = await Promise.all([import("./art-museum-holo.js"), ensureStylesheet("art-museum-holo.css")]);
     games = null;
@@ -465,9 +517,16 @@ export async function render(ctx) {
 
 export function mount(root, ctx) {
   const host = root.querySelector(".am");
-  if (!host || !ctx.route.grades) return;
-  const band = bandOf(ctx);
+  if (!host || (!ctx.route.grades && !opensWithoutGrade(ctx.route))) return;
+  const band = viewBand(ctx);
   mountLab(host, ctx, band, helpers);
+  curator?.mountCurator(host, ctx, i18nFor(ctx), band, helpers);
+  teach?.mountTeach(host, ctx, i18nFor(ctx), band, helpers);
+  host.querySelector("[data-cu-browse]")?.addEventListener("click", () => {
+    const heading = host.querySelector("#amRooms");
+    heading.scrollIntoView({ block: "start" });
+    heading.focus({ preventScroll: true });
+  });
   const studioRoom = ctx.route.id ? roomOf(band, ctx.route.id) : null;
   if (studioRoom && host.classList.contains("am-room")) {
     mountStudio(host, ctx, band, studioRoom, helpers);
@@ -547,6 +606,8 @@ export function mount(root, ctx) {
 /** Called by the app after a recording ends: a spoken answer counts as a finished task. */
 export function onRecorded(key, ctx) {
   if (!key.startsWith("art-museum:")) return;
+  // Saying a description aloud in the curator challenge is private rehearsal: nothing is marked or kept.
+  if (key.startsWith("art-museum:curator:")) return;
   const band = bandOf(ctx);
   if (key.startsWith("art-museum:artists:")) {
     masters?.mastersRecorded(key, band);
@@ -577,6 +638,10 @@ export function unmount() {
   holo = null;
   masters?.unmountMasters();
   masters = null;
+  curator?.unmountCurator();
+  curator = null;
+  teach?.unmountTeach();
+  teach = null;
   flash = null;
   current = null;
 }

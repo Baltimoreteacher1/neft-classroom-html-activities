@@ -72,7 +72,7 @@ const TESTS = {
   time: (r, v) => r.min != null && r.min <= Number(v),
   format: (r, v) => r.fmt.includes(v),
 };
-const KIND = { set: 3, unit: 2, lab: 1 };
+const KIND = { art: 1, set: 3, unit: 2, lab: 1 };
 /** Exact matches: every choice the teacher made is stated in the activity's own record. */
 export function matches(catalog, c) {
   const range = GRADE_RANGE[c.grade];

@@ -3003,3 +3003,41 @@
 .am-dr-stage canvas.is-stamping {
   cursor: copy;
 }
+
+/* The curator challenge door in the tour's landing, and its saved labels in the Visitor's Journal. */
+.cu-door {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 2px solid #17324d;
+}
+.am .cu-door h2 {
+  margin: 0;
+  color: #17324d;
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+}
+.am-hero:has(.cu-door) .am-hero-art {
+  max-width: 34rem;
+  width: 100%;
+}
+@media (min-width: 52rem) {
+  .am-hero:has(.cu-door) {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+}
+.am-hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.am-zoom-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.am-label-card {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

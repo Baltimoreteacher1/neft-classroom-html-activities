@@ -3,6 +3,7 @@
 import { artSVG } from "../art-museum/art.js";
 import { GAME_COLORS, BAND_GAME } from "../art-museum/frames.js";
 import { checkReason, mysteryClues, mysteryPoints, parseDescription, sceneList, scoreScene } from "../art-museum/games-model.js";
+import { gridSceneSVG } from "../art-museum/scene-surface.js";
 import { completeQuest } from "../art-museum/play-model.js";
 import { neutralRemix, REMIX, remixFilterSVG, reviewRemix } from "../art-museum/lab-model.js";
 import { bandContent, REMIX_KEYS } from "../art-museum/model.js";
@@ -62,24 +63,6 @@ function mysteryHTML(ctx, I, band, progress, hrefFor) {
 }
 
 // ── Describe-to-Draw ──────────────────────────────────────────────────────────────────────────────────────────────
-const SHAPE_PATH = {
-  circle: (s) => `<circle cx="0" cy="0" r="${s * 0.42}"/>`,
-  square: (s) => `<rect x="${-s * 0.4}" y="${-s * 0.4}" width="${s * 0.8}" height="${s * 0.8}"/>`,
-  triangle: (s) => `<polygon points="0,${-s * 0.45} ${s * 0.43},${s * 0.38} ${-s * 0.43},${s * 0.38}"/>`,
-  star: (s) => `<polygon points="${[...Array(10)].map((_, i) => { const r = (i % 2 ? 0.2 : 0.46) * s; const a = (Math.PI / 5) * i - Math.PI / 2; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(" ")}"/>`,
-};
-/** One scene as an SVG grid. `placed` objects with a null cell are listed under the grid instead (the learner never said where). */
-function sceneSVG(g, objects, label) {
-  const cell = 90;
-  const w = g.cols * cell;
-  const h = g.rows * cell;
-  const shapes = objects.filter((o) => o.r !== null && o.c !== null && GAME_COLORS[o.color] && SHAPE_PATH[o.shape]).map((o) => {
-    const s = (o.size === "small" ? 0.55 : 1) * cell * 0.86;
-    return `<g transform="translate(${o.c * cell + cell / 2},${o.r * cell + cell / 2})" fill="${GAME_COLORS[o.color]}" stroke="#212121" stroke-width="2">${SHAPE_PATH[o.shape](s)}</g>`;
-  });
-  const lines = [...Array(g.cols + 1)].map((_, i) => `<line x1="${i * cell}" y1="0" x2="${i * cell}" y2="${h}"/>`).concat([...Array(g.rows + 1)].map((_, i) => `<line x1="0" y1="${i * cell}" x2="${w}" y2="${i * cell}"/>`));
-  return raw(`<svg class="am-scene" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label.replace(/"/g, "&quot;")}"><rect width="${w}" height="${h}" fill="#fcfdff"/><g stroke="#d8cdbb" stroke-width="1.5">${lines.join("")}</g>${shapes.join("")}</svg>`);
-}
 const readBack = (I, o) => `${o.size || "big"} ${o.color || "?"} ${o.shape || "?"}`;
 
 function barrierHTML(ctx, I, band, progress, hrefFor) {
@@ -101,8 +84,8 @@ function barrierHTML(ctx, I, band, progress, hrefFor) {
     <p>${I.T("A robot artist cannot see the picture on the left. Describe it in English. The robot draws what it understands on the right. Fix your words until the pictures match.", "Un robot artista no puede ver la imagen de la izquierda. Descríbela en inglés. El robot dibuja a la derecha lo que entiende. Mejora tus palabras hasta que las imágenes coincidan.")}</p>
     ${stepNav(I, band, hrefFor, "barrier", scenes, scene, done)}
     <div class="am-barrier">
-      <figure><figcaption>${I.T("The picture to describe", "La imagen para describir")}</figcaption>${sceneSVG(g, scene.objects, sceneLabel)}</figure>
-      <figure><figcaption>${I.T("What the robot drew", "Lo que dibujó el robot")}</figcaption>${sceneSVG(g, b.parsed, I.S(`Robot drawing with ${b.parsed.filter((o) => o.r !== null && o.c !== null).length} shapes`, `Dibujo del robot con ${b.parsed.filter((o) => o.r !== null && o.c !== null).length} formas`))}</figure>
+      <figure><figcaption>${I.T("The picture to describe", "La imagen para describir")}</figcaption>${raw(gridSceneSVG(g, scene.objects, sceneLabel))}</figure>
+      <figure><figcaption>${I.T("What the robot drew", "Lo que dibujó el robot")}</figcaption>${raw(gridSceneSVG(g, b.parsed, I.S(`Robot drawing with ${b.parsed.filter((o) => o.r !== null && o.c !== null).length} shapes`, `Dibujo del robot con ${b.parsed.filter((o) => o.r !== null && o.c !== null).length} formas`)))}</figure>
     </div>
     <label for="gbText"><strong>${I.T("Your description", "Tu descripción")}</strong></label>
     ${tier >= 2 ? html`<p class="am-frame-line" lang="en">${I.TARGET(g.attrs.includes("position") ? "The ___ ___ is at the ___. There is also a ___." : "On the left there is a ___ ___. On the right there is a ___ ___.", g.attrs.includes("position") ? "El ___ ___ está en la ___. También hay un ___." : "A la izquierda hay un ___ ___. A la derecha hay un ___ ___.")}</p>` : ""}

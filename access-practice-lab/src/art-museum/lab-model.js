@@ -1,5 +1,6 @@
 // Pure logic for the Gallery Lab: Remix Studio, badges, support fading and curator nudges. No DOM, no storage.
 // Spanish is a draft for native-speaker review.
+import { labelsDone } from "./curator-state.js";
 import { BAND_DEMAND, bandContent, countWords, isDone, REMIX_KEYS, roomProgress } from "./model.js";
 
 // ── Remix Studio ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -102,7 +103,7 @@ export function badgesFor(band, progress) {
       case "remixer": return Object.values(lab.remix).some((r) => r.wrote);
       case "memory": return lab.match.done.length > 0;
       case "treasure": return lab.hunt.done.length > 0;
-      case "curator": return Object.keys(lab.exhibit.done).length > 0;
+      case "curator": return Object.keys(lab.exhibit.done).length > 0 || labelsDone(progress) > 0;
       case "talker": return lab.chat.done.length > 0;
       case "streak": return streakRun(lab.days) >= 3;
       case "climber": return lab.maxTier > 1 && tasks.some((t) => isDone(t) && t.tier < lab.maxTier);
@@ -151,6 +152,8 @@ export function journalText(band, progress, lang = "en") {
   }
   const remix = Object.entries(progress.lab.remix).filter(([, r]) => r.text);
   if (remix.length) out.push(L("== Remix notes ==", "== Notas de remix =="), ...remix.map(([id, r]) => `${id}: ${r.text}`), "");
+  const labels = Object.values(progress.lab.curator?.works || {}).filter((e) => e.label.done);
+  if (labels.length) out.push(L("== My museum labels ==", "== Mis etiquetas del museo =="), ...labels.flatMap((e) => [e.label.card, ""]));
   out.push(L("Badges: ", "Insignias: ") + badgesFor(band, progress).filter((b) => b.earned).map((b) => b[lang] || b.en).join(", "));
   return out.join("\n");
 }

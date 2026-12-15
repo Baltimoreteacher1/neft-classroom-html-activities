@@ -69,6 +69,7 @@ const PORTRAIT = {
   radio: { coat: "#1FA6A2", trim: "#17324D", prop: "headset" },
   machinist: { coat: "#24323F", trim: "#F2C15B", prop: "wrench" },
   editor: { coat: "#17324D", trim: "#F2C15B", prop: "pencil" },
+  maker: { coat: "#1FA6A2", trim: "#F2C15B", prop: "board", skin: "#A86F48", hair: '<path d="M50 14c-20 0-29 14-27 30-4 8-2 18 5 21 3-5 3-14 3-20 4-8 11-12 19-12s15 4 19 12c0 6 0 15 3 20 7-3 9-13 5-21 2-16-7-30-27-30z" fill="#24323F"/><path d="M28 34c10-7 34-7 44 0" fill="none" stroke="#F2C15B" stroke-width="4" stroke-linecap="round"/>' },
 };
 const PROPS = {
   lantern:
@@ -77,6 +78,8 @@ const PROPS = {
     '<g class="lc-prop"><path d="M27 40a23 23 0 0 1 46 0" fill="none" stroke="#17324D" stroke-width="4"/><rect x="22" y="38" width="8" height="12" rx="3" fill="#F2C15B"/><rect x="70" y="38" width="8" height="12" rx="3" fill="#F2C15B"/></g>',
   wrench:
     '<g class="lc-prop"><path d="M72 66l12 18" stroke="#F2C15B" stroke-width="5" stroke-linecap="round"/><circle cx="71" cy="64" r="5" fill="none" stroke="#F2C15B" stroke-width="3"/></g>',
+  board:
+    '<g class="lc-prop"><rect x="58" y="70" width="32" height="23" rx="3" fill="#F7F4EC" stroke="#17324D" stroke-width="2.4"/><path d="M62 89l8-11 5 6 4-4 7 9" fill="none" stroke="#17324D" stroke-width="2.4" stroke-linejoin="round"/></g>',
   pencil:
     '<g class="lc-prop"><path d="M70 86l14-20" stroke="#F2C15B" stroke-width="6" stroke-linecap="round"/><path d="M70 86l-2 4 4-1" fill="#24323F"/></g>',
 };
@@ -87,7 +90,7 @@ export function portraitSVG(kind = "docent") {
   return `<svg class="lc-portrait" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
 <circle cx="50" cy="50" r="48" fill="#F7F4EC"/>
 <path class="lc-body" d="M22 100c2-22 13-32 28-32s26 10 28 32z" fill="${p.coat}"/><path d="M44 70l6 10 6-10" fill="none" stroke="${p.trim}" stroke-width="4"/>
-<g class="lc-head"><circle cx="50" cy="42" r="20" fill="#E7C9A5"/><path d="M30 38c2-14 14-20 24-18 10 1 16 8 16 18-8-5-22-6-40 0z" fill="#24323F"/>
+<g class="lc-head"><circle cx="50" cy="42" r="20" fill="${p.skin || "#E7C9A5"}"/>${p.hair || '<path d="M30 38c2-14 14-20 24-18 10 1 16 8 16 18-8-5-22-6-40 0z" fill="#24323F"/>'}
 <g class="lc-eyes"><circle cx="43" cy="44" r="2.6" fill="#24323F"/><circle cx="57" cy="44" r="2.6" fill="#24323F"/></g>
 <path class="lc-brow" d="M39 38.5h8M53 38.5h8" stroke="#24323F" stroke-width="2" stroke-linecap="round"/>
 <path class="lc-mouth" d="M44 52q6 5 12 0" fill="none" stroke="#24323F" stroke-width="2.4" stroke-linecap="round"/></g>

@@ -11,6 +11,7 @@ import { cleanDomains, cleanFound } from "./studio-model.js";
 import { cleanPlacedWords } from "./draw-model.js";
 import { QUESTION_KINDS } from "./interview-model.js";
 import { cleanHolo } from "./holo-model.js";
+import { cleanCurator } from "./curator-state.js";
 import { FUNCTIONS, SCENES, TASK_KINDS } from "./frames.js";
 
 export const GRADE_BANDS = Object.freeze(["K", "1", "2-3", "3-5", "6-8"]);
@@ -192,6 +193,7 @@ export function cleanLab(band, raw) {
     domains: cleanDomains(src.domains, new Set(bandContent(band).rooms.map((r) => r.id))),
     warm: cleanWarm(src.warm, new Set(allTasks(band).map((t) => t.id))),
     holo: cleanHolo(src.holo, artIds),
+    curator: cleanCurator(src.curator),
     mystery: { solved: ids(mystery.solved, artIds), points: clampInt(mystery.points, 0, 999), tries: clampInt(mystery.tries, 0, 9999) },
     barrier: { done: ids(barrier.done, sceneIds), tries: clampInt(barrier.tries, 0, 9999) },
     remix,

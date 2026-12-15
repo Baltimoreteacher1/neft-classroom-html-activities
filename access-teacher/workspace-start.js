@@ -26,6 +26,7 @@
     grade6: ["Grade 6 math", "Matemáticas de 6.º grado"],
     grade23: ["Grades 2–3 science", "Ciencias de 2.º a 3.º grado"],
     week: ["See this week", "Ver esta semana"],
+    artwork: ["Teach this artwork: The Great Wave", "Enseñe esta obra: La gran ola"],
     device: ["Plans and lessons are saved only on this device.", "Los planes y las lecciones se guardan solo en este dispositivo."],
     erase: ["Erase teacher work", "Borrar el trabajo docente"],
   };
@@ -126,6 +127,7 @@
     "p",
     { className: "ws-foot" },
     el("span", {}, `${t("sample")} `, link("/practice/lesson/same-taste/", t("grade6")), " · ", link("/practice/lesson/puddle/", t("grade23"))),
+    el("span", {}, link("/access-practice-lab/art-museum/teach/hokusai-wave", t("artwork"))),
     el("span", {}, link("/strategies/start/", t("week"))),
     el("span", {}, `${t("device")} `, erase),
   );

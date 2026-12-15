@@ -49,6 +49,28 @@ Four more rooms and a progress layer, all at the same three tiers, all device-on
 - **Chat with the Curator** (`/art-museum/chat`): three questions (describe, opinion, story). A thin answer gets a gentle follow-up, not a score.
 - **XP, levels, streak, daily quest**: XP and level are derived from what was done (no stored score), the streak from visit dates, and one featured activity per day gives a bonus. Five new badges. The only new stored data are dates and the quest mark, rebuilt by `cleanLab`.
 
+## The Artwork You Can't See (curator challenge)
+
+One activity in four steps: **Notice, Describe, Revise, Curate**. Imani, a fictional and scripted visitor who is blind, makes raised-line drawings. The learner describes one part of an artwork; she draws only what the words say, asks one question that depends on them, and the learner revises and writes a museum label.
+
+| Route (`/access-practice-lab/art-museum` +) | What it is |
+| --- | --- |
+| `/curator/<artwork>?grades=<band>&step=look\|describe\|revise` | Steps 1 to 3 |
+| `/exhibit/<artwork>?grades=<band>` | Step 4, inside Curate an Exhibit |
+| `/teach/<artwork>` | Projector routine, three levels of help, one-page gallery card, student link |
+| `/at-home/<artwork>` | Five-minute family game in English and Spanish |
+
+All four open without a login or a grade. Artworks: `hokusai-wave` (Grades 2 to 8), `k-farm` (K and 1), and the unfamiliar ones for independent work, `homer-whip` and `g1-winter`.
+
+- **For lesson tools:** `src/art-museum/curator-catalog.js` exports `CURATOR_ACTIVITIES` with stable ids (`art-museum-curator:<artwork>`) and link builders.
+- **To add an artwork:** write one entry in `curator-data.js` (evidence in words, every pair's relationships, known facts, ideas, unknowns) and one in the catalog. `validateCuratorWork` in `curator-model.js` names anything missing.
+- **Rules kept by the tests:** the choices drive the drawing, the question and the replies. Typed words only fill in choices, and unclear ones are marked for the learner to check. Wording, length and accent never unlock anything. Several descriptions are accepted. There is no score.
+- **Evidence for everyone:** the numbered list carries the same facts as the picture, so a blind or low-vision learner can be the curator. No blindfolds and no simulated blindness.
+- **Saved** as `lab.curator` in the tour's per-band record. Older records read unchanged. Recordings stay in the tab.
+- **Spanish** is a draft that needs review by a native speaker.
+
+Tests: `tools/art-museum-curator.test.mjs` (in `npm test`) and `node tools/art-museum-curator-e2e.mjs` (Chromium; `SHOTS=<dir>` saves screenshots).
+
 ## Holo Tour (all four WIDA domains on one artwork)
 
 `/art-museum/holo` is the one guided path that uses listening, reading, speaking and writing on a single artwork, in that order, with one station on screen at a time. The lobby shows it as a single door above the galleries; each gallery links to it under its language strip. Logic is in `src/art-museum/holo-model.js` (unit-tested); the view is `src/views/art-museum-holo.js`, styles in `art-museum-holo.css`.

@@ -1088,9 +1088,9 @@ const COVERAGE = [
   // ART MUSEUM TOUR (access-practice-lab/src/art-museum/, src/views/art-museum.js, art-museum.css): content model, tier logic and
   // original SVG art, plus the Meet the Artists wing (masters-*, masterworks/ images). The unit tests (tools/art-museum.test.mjs,
   // tools/art-museum-masters.test.mjs) run inside `test`; the Chromium checks (`node tools/art-museum-e2e.mjs`,
-  // `node tools/art-museum-masters-e2e.mjs`) need a browser, so run them by hand before shipping a change here.
+  // `node tools/art-museum-masters-e2e.mjs`, `node tools/art-museum-curator-e2e.mjs`) need a browser, so run them by hand before shipping a change here.
   [
-    /^(access-practice-lab\/(src\/art-museum\/|src\/views\/art-museum(-lab|-games|-play|-holo|-masters|-masters-stations)?\.js$|art-museum(-holo|-masters)?\.css$|masterworks\/)|tools\/art-museum(-masters)?(-e2e)?(\.test)?\.mjs$)/,
+    /^(access-practice-lab\/(src\/art-museum\/|src\/views\/art-museum(-lab|-games|-play|-holo|-masters|-masters-stations|-curator|-curator-parts|-teach)?\.js$|art-museum(-holo|-masters|-curator)?\.css$|masterworks\/)|tools\/art-museum(-masters|-curator)?(-e2e)?(\.test)?\.mjs$)/,
     ["test", "validate:js-syntax", "validate:no-purple", "validate:css-integrity", "check"],
   ],
   // ASSESSMENT SIMULATOR PICTURE LAYER (access-practice-lab/src/acc/picture/, acc-picture.css, content/assess/pictures.json):

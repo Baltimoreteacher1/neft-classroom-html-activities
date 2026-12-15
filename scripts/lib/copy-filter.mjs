@@ -29,7 +29,7 @@ import { relative, sep } from "node:path";
 // pages: /lti-worker/wrangler.toml and /results-worker/migrations/0001_init.sql were publicly served. A nested
 // `sync-worker/` folder inside an app (focus-school, shai-school) is that app's Worker source, not a page.
 export const SKIP_COPY_RE =
-  /(^|[\\/])\.(claude|git|wrangler|ruff_cache)([\\/]|$)|(^|[\\/])(node_modules|_engine)([\\/]|$)|\.md$|(^|[\\/])\.gitkeep$|\.(test|spec)\.(m?js|cjs|ts)$|\.(toml|sql)$|(^|[\\/])sync-worker([\\/]|$)|\.ts$|^(focus-school|shai-school)[\\/]functions([\\/]|$)/i;
+  /(^|[\\/])\.(claude|git|wrangler|ruff_cache)([\\/]|$)|(^|[\\/])(node_modules|_engine)([\\/]|$)|\.md$|(^|[\\/])(\.gitkeep|\.gitignore|\.keep\.json|package\.json|tsconfig\.json|playwright\.config\.js|wrangler\.jsonc)$|\.(test|spec)\.(m?js|cjs|ts)$|\.(toml|sql)$|(^|[\\/])sync-worker([\\/]|$)|\.ts$|^(focus-school|shai-school)[\\/]functions([\\/]|$)/i;
 // Added 2026-11-10 (file-budget audit): `.ts` source (the 8 files in math-fluency-lab/src each sit
 // beside the compiled `.js` the pages load; no page loads a `.ts`), and the Pages-Function source
 // copies nested in focus-school/ and shai-school/ (live Functions deploy from the repo-root functions/).
@@ -138,7 +138,38 @@ const OMITTED_DATA_JSON = new Set([
   "test-writes-review.json",
   "toc-migration.json",
   "vocab-attribute-debt.json",
+  // 2026-12-15 file-budget audit: gate baselines and generator inputs. No page or Function names them.
+  "bcpss-curriculum-registry.json",
+  "ela-modules.json",
+  "family-readability-budget.json",
+  "language-page-baselines.json",
+  "language-page-claims-review.json",
+  "language-page-js-bundle.json",
+  "language-page-parity-baseline.json",
+  "language-page-perf-budget.json",
+  "language-page-placeholder-allow.json",
+  "language-page-tag-coverage-baseline.json",
+  "language-page-third-parties.json",
+  "language-page/materials-classification.json",
+  "language-page/materials-proposals.json",
+  "language-page/tier-baseline.json",
+  "language-page/tier-candidates.json",
+  "language-page/transfer-candidates.json",
+  "language-page/word-frequency.json",
+  "lp-review/status-snapshot.json",
+  "lp-separation-allowlist.json",
+  "luma-resource-graph.json",
+  "math-studio/apply-create.json",
+  "motion/representation-families.json",
+  "pfa-lint-budget.json",
+  "reveal-toc-2025.json",
+  "rive-coverage-sweep.json",
+  "rive-curriculum-inventory.json",
 ]);
+
+// Scripts people run by hand, and the recordings one browser test plays. No page loads them.
+const DEV_ONLY_FILE_RE =
+  /^(access-practice-lab\/tests\/fixtures\/whisper\/|blood-on-the-river\/art\/(build-prompts\.js|contact-sheet\.mjs|generate-images\.mjs)$|teacher-tools\/post-forms\/[^/]+\.(gs|mjs)$)/;
 
 /**
  * Build a cpSync filter rooted at `root`.
@@ -179,6 +210,7 @@ export function makeCopyFilter(root) {
     // tools/bundle-dist-modules.mjs reads every text file in dist/ for such paths and keeps whatever they name,
     // which broke the Fluency Lab bundle. No page loads them.
     if (DEV_ONLY_SHARED_RE.test(normalized)) return false;
+    if (DEV_ONLY_FILE_RE.test(normalized)) return false;
     if (normalized.startsWith("data/") && OMITTED_DATA_JSON.has(normalized.slice("data/".length))) {
       return false;
     }

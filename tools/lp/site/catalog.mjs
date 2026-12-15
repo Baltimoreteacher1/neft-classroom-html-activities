@@ -3,6 +3,7 @@
 //   {id, k, u, t, es?, g:[min,max], dom:[Listening|...], subj, klu, pl, min, fmt:[screen|project|print], rev, kw}
 import fs from "node:fs";
 import path from "node:path";
+import { CURATOR_ACTIVITIES } from "../../../access-practice-lab/src/art-museum/curator-catalog.js";
 
 const CAP = (s) => s[0].toUpperCase() + s.slice(1);
 const CLUSTER_GRADES = { "grades-2-3": [2, 3], "grades-4-5": [4, 5], "grades-6-8": [6, 8] };
@@ -64,6 +65,26 @@ export function buildCatalog(data, root) {
             kw: skill || "",
           });
     }
+  // The museum's curator challenge: the same stable ids the lab and the Teacher Hub use.
+  for (const a of CURATOR_ACTIVITIES) {
+    const grades = a.bands.flatMap((b) => BAND_GRADES[b]);
+    rows.push({
+      id: a.id,
+      k: "art",
+      u: a.learnerHref(""),
+      t: a.title.en,
+      es: a.title.es,
+      g: [Math.min(...grades), Math.max(...grades)],
+      dom: a.domains,
+      subj: null,
+      klu: null,
+      pl: null,
+      min: a.minutes,
+      fmt: ["screen", "project"],
+      rev: "site",
+      kw: "art museum describe an artwork curator label revise",
+    });
+  }
   for (const u of data.units)
     rows.push({
       id: `unit:${u.id}`,

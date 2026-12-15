@@ -120,8 +120,8 @@ export const WORKS_A = [
         "blue|prussian|color",
       ),
       feel: a(
-        "The people are small and the wave is huge. I want you to feel how strong nature is.",
-        "La gente es pequeña y la ola es enorme. Quiero que sientas lo fuerte que es la naturaleza.",
+        "The people are small and the wave is huge. Some visitors feel how strong nature is. What do you feel?",
+        "La gente es pequeña y la ola es enorme. Algunas personas sienten lo fuerte que es la naturaleza. ¿Qué sientes tú?",
         "strong|nature|small|huge|scared|power",
       ),
       hard: a(

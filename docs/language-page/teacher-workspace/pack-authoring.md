@@ -88,3 +88,7 @@ Six reviews are needed. One person may do more than one if they are qualified fo
 A review must be by a person. The check refuses the name of an AI model, but it cannot tell whether a person really read the pack. Never record a review for someone else. The records are kept in this repository, so use a name the reviewer agrees to share.
 
 The Spanish and subject reviews can also be read in the review queue on your own computer: run `LP_PREVIEW=1 npm run generate:lp-review` and open `/access-teacher/review/` from a local server. Run `npm run generate:lp-review` again before committing, because the public queue must not list draft packs. A decision there does not approve a pack: the record in the JSON file does.
+
+## Publishing the first pack
+
+The code for a pack's own page is in `tools/lp/packs/client/`, so it is not published while there is nothing to show. When the first pack is approved, move its `pages/*.js` files to `lp/assets/strategies/pages/`, remove the matching line in `tools/lp/server.mjs`, and rebuild. A test names the files if you forget.

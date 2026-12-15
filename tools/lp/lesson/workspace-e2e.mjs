@@ -10,7 +10,10 @@ const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf
 const engine = arg("--browser") === "webkit" ? webkit : chromium;
 const SHOTS = arg("--shots");
 const FIX = path.resolve("tools/lp/curriculum/fixtures");
-const srv = await startServer({ port: 5600 + Math.floor(Math.random() * 2000) });
+// --base https://… runs the same journeys against a deployed site after a ship.
+const srv = arg("--base")
+  ? { base: arg("--base") }
+  : await startServer({ port: 5600 + Math.floor(Math.random() * 2000) });
 const browser = await engine.launch();
 let failed = 0;
 const only = arg("--only");

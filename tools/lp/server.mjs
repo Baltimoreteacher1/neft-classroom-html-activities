@@ -30,6 +30,8 @@ const MOUNTS = [
   ["/lp/", "lp/"],
   // The membership page's own code. It is not in lp/ because production has no such page; move it there to launch it.
   ["/lp/assets/strategies/", "tools/lp/workspace/client/"],
+  // The same for the pack detail pages: production has none until a pack is approved.
+  ["/lp/assets/strategies/", "tools/lp/packs/client/"],
   ["/assets/fonts/", "public/assets/fonts/"],
   ["/assets/", "assets/"],
   ["/shared/", "shared/"],

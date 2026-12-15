@@ -27,6 +27,7 @@ import {
 } from "../art-museum/masters-model.js";
 import { canSpeak, speak, stop as stopSpeech } from "../speech.js";
 import { BASE, html, raw, safeJson, storage, toHtml } from "../util.js";
+import { artworkEntry, challengeHref, teachHref } from "../art-museum/curator-catalog.js";
 import { wireDictation } from "./art-museum-kit.js";
 import {
   STEP_META,
@@ -217,7 +218,7 @@ function quizHTML(I) {
   return toHtml(
     html`${head}
       <p class="mta-lead">
-        ${I.T("Read what an artist said. Which artwork did that artist make?", "Lee lo que dijo un artista. ¿Qué obra hizo ese artista?")}
+        ${I.T("Read what an artist says in our scenes. Which artwork did that artist make?", "Lee lo que dice un artista en nuestras escenas. ¿Qué obra hizo ese artista?")}
         <small>(${quiz.n + 1}/${QUIZ_ROUNDS})</small>
       </p>
       <blockquote class="mta-quote">
@@ -313,13 +314,16 @@ function spotsMarkup(work, entry, step) {
     .join("");
 }
 
+/** First-person lines are written for this wing. Said wherever the artist or the artwork speaks. */
+const dramaHTML = (I) =>
+  html`<p class="mta-fine mta-drama">${I.T("This is a scene we wrote, like a play. The facts come from what is known about the artwork. The exact words and feelings are imagined, and the voice is a computer voice, not a recording.", "Esta es una escena que escribimos, como una obra de teatro. Los datos vienen de lo que se sabe de la obra. Las palabras exactas y los sentimientos son imaginados, y la voz es de computadora, no una grabación.")}</p>`;
+
 function panelHTML(I, band, tier, work, entry, step) {
   ui.hrefWork = (id) => workHref(band, id);
   const at = WORKS.findIndex((w) => w.id === work.id);
   if (step === "brush") return brushHTML(I, band, tier, work, entry, ui);
-  if (step === "wake") return wakeHTML(I, band, tier, work, entry, ui);
-  if (step === "ask") return askHTML(I, band, tier, work, entry, ui);
-  if (step === "become") return becomeHTML(I, band, tier, work, entry, ui);
+  const scene = { wake: wakeHTML, ask: askHTML, become: becomeHTML }[step];
+  if (scene) return html`${scene(I, band, tier, work, entry, ui)}${dramaHTML(I)}`;
   return cardHTML(I, band, tier, work, entry, ui, WORKS[(at + 5) % WORKS.length].id);
 }
 
@@ -380,6 +384,7 @@ function workHTML(I, band, tier, work, state, step, hrefFor) {
         ${panelHTML(I, band, tier, work, entry, step)}
       </section>
     </div>
+    ${artworkEntry(work.id) ? html`<p class="mta-row"><a class="mta-ghost" href="${challengeHref(band, work.id)}">${I.T("Curator challenge: describe it to Imani", "Reto de curaduría: descríbela para Imani")}</a> <a class="mta-ghost" href="${teachHref(work.id, band)}">${I.T("Teach this artwork", "Enseña esta obra")}</a></p>` : ""}
     <nav class="mta-pager" aria-label="${I.S("Next and back", "Siguiente y atrás")}">
       ${idx > 0 ? html`<a class="mta-ghost" href="${workHref(band, work.id, STATIONS[idx - 1])}">← ${I.T(STEP_META[STATIONS[idx - 1]].en, STEP_META[STATIONS[idx - 1]].es)}</a>` : html`<a class="mta-ghost" href="${galleryHref(band)}">← ${I.T("All artworks", "Todas las obras")}</a>`}
       ${idx < STATIONS.length - 1 ? html`<a class="mta-go" href="${workHref(band, work.id, STATIONS[idx + 1])}">${I.T(STEP_META[STATIONS[idx + 1]].en, STEP_META[STATIONS[idx + 1]].es)} →</a>` : html`<a class="mta-go" href="${galleryHref(band)}">${I.T("Back to the gallery", "Volver a la galería")} →</a>`}

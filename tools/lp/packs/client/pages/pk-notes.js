@@ -13,7 +13,8 @@ export async function fetchNotes(id) {
     cache: "no-store",
   });
   const body = await r.json().catch(() => null);
-  if (!r.ok || !body?.ok) throw Object.assign(new Error(`notes ${r.status}`), { missing: r.status === 404 });
+  if (!r.ok || !body?.ok)
+    throw Object.assign(new Error(`notes ${r.status}`), { missing: r.status === 404 });
   return body.notes;
 }
 
@@ -91,8 +92,7 @@ export function notesSection(n, row) {
       h(t("ss.pack.n.look")),
       list(
         n.evidenceGuide.map(
-          (e) =>
-            `${e.cue}. ${t("ss.pack.n.may")}: ${e.mayShow}. ${t("ss.pack.n.next")}: ${e.next}`,
+          (e) => `${e.cue}. ${t("ss.pack.n.may")}: ${e.mayShow}. ${t("ss.pack.n.next")}: ${e.next}`,
         ),
       ),
       h(t("ss.pack.n.mis")),
