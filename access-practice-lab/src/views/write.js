@@ -446,6 +446,12 @@ export async function render(ctx) {
             <a class="btn btn-primary btn-big" href="${BASE}/twr?grades=${ctx.band}">${I.T("Open sentence practice", "Abrir la práctica de oraciones")} ${icon("arrow-right")}</a>
           </article>
           <article class="card">
+            <p class="eyebrow">${icon("writing")} ${I.T("Lessons by grade", "Lecciones por grado")}</p>
+            <h2>${I.T("Grammar", "Gramática")}</h2>
+            <p>${I.T("Learn one grammar skill, practice it, then use it in your own sentence.", "Aprende una destreza de gramática, practícala y úsala en tu propia oración.")}</p>
+            <a class="btn btn-primary btn-big" href="${BASE}/grammar?grades=${ctx.band}">${I.T("Open grammar", "Abrir gramática")} ${icon("arrow-right")}</a>
+          </article>
+          <article class="card">
             <p class="eyebrow">${icon("writing")} ${I.T("Plan, draft and revise", "Planea, escribe y revisa")}</p>
             <h2>${I.T("Writing Lab", "Laboratorio de escritura")}</h2>
             <p>${I.T("Use guided tasks, sources, feedback and your writing portfolio.", "Usa tareas guiadas, fuentes, comentarios y tu portafolio de escritura.")}</p>

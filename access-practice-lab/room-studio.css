@@ -80,3 +80,17 @@
 }
 @media print { .rm-start .rm-go, .rm-options, .rm-more { display: none; } .rm-skill-acts { display: block; } }
 .rm-skill-acts .act-list { max-width: none; }
+
+/* Writing room: the grammar program's own card (src/views/room.js, src/grammar/) */
+.rm-grammar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem 1.5rem; margin-block: 1.25rem; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--line-strong); border-radius: 1.2rem; background: var(--surface); box-shadow: var(--shadow); }
+.rm-grammar h2 { margin: 0 0 .25rem; font: 700 1.5rem var(--font-display-atlas, var(--font-display)); }
+.rm-grammar div p { margin: 0; max-width: 46ch; color: var(--ink-2); }
+.rm-grammar-art { display: grid; gap: .3rem; margin: 0; }
+.rm-grammar-art span { padding: .2rem .75rem; border-radius: .5rem; border-bottom: 4px solid; font-weight: 700; font-size: .9375rem; text-align: center; color: var(--ink); }
+.rm-grammar-art .is-n { background: #dff1f0; border-color: #1fa6a2; }
+.rm-grammar-art .is-v { background: #fbe6da; border-color: #c45f35; }
+.rm-grammar-art .is-a { background: #fdf0d0; border-color: #d9a02c; }
+@media (max-width: 42rem) {
+  .rm-grammar { grid-template-columns: 1fr; }
+  .rm-grammar-art { display: flex; flex-wrap: wrap; }
+}

@@ -1,0 +1,520 @@
+/* Grammar, K to 8: the Learn screen and every activity type (src/grammar/activities.js). Loaded before
+   grammar-program.css, whose size, phone, motion and contrast rules come last. */
+/* ── learn ─────────────────────────────────────────────────────────────── */
+.gp-learn {
+  display: grid;
+  gap: var(--s-5);
+}
+.gp-rule p {
+  margin: var(--s-2) 0 0;
+  max-width: 46ch;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.gp-show ul,
+.gp-flips {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.gp-show li,
+.gp-flips li {
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.gp-show li {
+  align-items: flex-start;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.gp-show p,
+.gp-flips p {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+.gp-show p {
+  line-height: 2.3;
+}
+.gp-role {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: top;
+  line-height: 1.35;
+}
+.gp-role b {
+  padding: 0.1rem 0.4rem;
+  border-bottom: 4px solid var(--link);
+  border-radius: 0.35rem 0.35rem 0 0;
+  background: var(--link-soft);
+  font-weight: 700;
+}
+.gp-role small {
+  margin-top: 0.15rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+.gp-role.is-n b,
+.gp-role.is-s b,
+.gp-role.is-r b {
+  border-color: var(--noun);
+  background: var(--noun-soft);
+}
+.gp-role.is-v b {
+  border-color: var(--verb);
+  background: var(--verb-soft);
+}
+.gp-role.is-a b,
+.gp-role.is-d b,
+.gp-role.is-x b,
+.gp-role.is-q b {
+  border-color: var(--desc);
+  background: var(--desc-soft);
+}
+.gp-role.is-c,
+.gp-role.is-m {
+  max-width: 100%;
+}
+.gp-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.gp-switch button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 1rem / 1.2 var(--font);
+  cursor: pointer;
+}
+.gp-switch button:hover {
+  border-color: var(--room-ink);
+}
+.gp-switch .is-on {
+  border-color: var(--link);
+  background: var(--link);
+  color: #fff;
+}
+.gp-switch .is-on .bi-es {
+  color: inherit;
+}
+.gp-flips mark,
+.gp-card-btn mark,
+.gp-line mark {
+  padding: 0 0.1em;
+  border-bottom: 3px solid var(--desc);
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: var(--desc-soft);
+  color: inherit;
+  font-weight: 700;
+}
+.gp-machine .gp-flips {
+  margin-top: var(--s-4);
+}
+.gp-flips p {
+  animation: gp-in 0.22s ease-out;
+}
+@keyframes gp-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+}
+.gp-oops ul {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.gp-oops li {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--s-2);
+}
+.gp-oops p {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-md);
+  font-size: 1.125rem;
+}
+.gp-oops .is-no {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+  text-decoration: line-through;
+}
+.gp-oops .is-yes {
+  background: var(--right-soft);
+  color: var(--right);
+  font-weight: 700;
+}
+.gp-oops .ico {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.gp-bridge summary,
+.gp-bridge h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gp-bridge h3 {
+  cursor: default;
+}
+.gp-bridge p {
+  max-width: var(--measure-reading);
+  margin: 0;
+}
+
+/* ── activities ────────────────────────────────────────────────────────── */
+.gp-line {
+  margin: 0 0 var(--s-4);
+  font-size: clamp(1.35rem, 3.6vw, 1.75rem);
+  line-height: 1.6;
+}
+.gp-line.is-answer {
+  font-weight: 700;
+}
+.gp-tapline,
+.gp-built,
+.gp-bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.gp-pic {
+  padding-inline: 0.25rem;
+}
+.gp-word,
+.gp-frame {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  justify-content: center;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1.25rem / 1.25 var(--font);
+  cursor: pointer;
+}
+.gp-word:hover:not([disabled]),
+.gp-frame:hover,
+.gp-option:hover:not([disabled]),
+.gp-card-btn:hover:not([disabled]) {
+  border-color: var(--room-ink);
+  background: var(--room-soft);
+}
+.gp-word.is-on {
+  border-color: var(--link);
+  background: var(--link-soft);
+}
+.gp-bank .gp-word[disabled] {
+  border-style: dashed;
+  color: transparent;
+  background: none;
+}
+.gp .is-right {
+  border-color: var(--right);
+  background: var(--right-soft);
+  color: var(--right);
+}
+.gp .is-miss {
+  border-color: var(--line-strong);
+  border-style: dashed;
+  background: var(--wrong-soft);
+  color: var(--wrong);
+  cursor: default;
+}
+.gp-word .ico,
+.gp-option > .ico {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.gp-sort-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: 6rem;
+  margin: 0 0 var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--radius-lg);
+  background: var(--link-soft);
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  text-align: center;
+}
+.gp-sort-card.is-empty {
+  background: var(--right-soft);
+  color: var(--right);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.gp-bins {
+  display: grid;
+  grid-template-columns: repeat(var(--bins), 1fr);
+  gap: var(--s-3);
+}
+.gp-bin {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.gp-bin-btn {
+  min-height: 3.5rem;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  background: var(--link);
+  color: #fff;
+  font: 700 1.125rem / 1.25 var(--font);
+  cursor: pointer;
+}
+.gp-bin-btn .bi-es {
+  color: inherit;
+}
+.gp-bin-btn:hover:not([disabled]) {
+  background: var(--brand-deep);
+  text-decoration: underline;
+}
+.gp-bin-btn[disabled] {
+  background: var(--surface-3);
+  color: var(--ink-2);
+  cursor: default;
+}
+.gp-bin-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+.gp-bin ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.35rem;
+  min-height: 4.5rem;
+  padding: var(--s-2);
+}
+.gp-bin li {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.gp-match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3) var(--s-5);
+}
+.gp-match ul {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.gp-card-btn,
+.gp-option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1.125rem / 1.4 var(--font);
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.gp-card-btn {
+  min-height: 4rem;
+  height: 100%;
+}
+.gp-card-btn.is-on {
+  border-color: var(--link);
+  background: var(--link-soft);
+  box-shadow: 0 0 0 2px var(--link);
+}
+.gp-pair {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--right);
+  color: #fff;
+  font-size: 1rem;
+}
+.gp-built {
+  min-height: 4rem;
+  padding: var(--s-2);
+  border: 2px dashed var(--line-control);
+  border-radius: var(--radius-lg);
+}
+.gp-built-empty {
+  padding-inline: var(--s-2);
+  color: var(--ink-2);
+}
+.gp-act .gp-bank {
+  margin-top: var(--s-4);
+}
+.gp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.gp-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1rem / 1.2 var(--font);
+  cursor: pointer;
+}
+.gp-tool b {
+  font-size: 1.5rem;
+}
+.gp-tool.is-on {
+  border-color: var(--link);
+  background: var(--link-soft);
+  box-shadow: 0 0 0 1px var(--link);
+}
+.gp-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-md);
+  background: var(--desc-soft);
+}
+.gp-markline {
+  line-height: 2.4;
+}
+.gp-mw {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.gp-gap {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.75rem;
+  margin-inline: 0.1rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid var(--line-control);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 800 1.75rem / 1 var(--font);
+  cursor: pointer;
+}
+.gp-gap:hover {
+  background: var(--room-soft);
+  border-color: var(--room-ink);
+}
+.gp-gap.is-on {
+  border-color: var(--link);
+  background: var(--link-soft);
+}
+.gp-slot {
+  display: inline-block;
+  min-width: 4.5rem;
+  min-height: 1.3em;
+  padding-inline: 0.4rem;
+  border-bottom: 4px solid var(--room-ink);
+  text-align: center;
+  vertical-align: baseline;
+}
+.gp-slot.is-right {
+  min-width: 0;
+  border-radius: 0.3rem 0.3rem 0 0;
+  border-color: var(--right);
+  font-weight: 700;
+}
+.gp-wrong {
+  padding-inline: 0.2rem;
+  border-radius: 0.2rem;
+  background: var(--wrong-soft);
+  color: var(--wrong);
+  text-decoration: underline wavy 2px;
+  text-underline-offset: 0.25em;
+}
+.gp-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--s-2);
+}
+.gp-options.is-whole {
+  grid-template-columns: 1fr;
+}
+.gp-option > .ico {
+  margin-inline-start: auto;
+}
+.gp-letter {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--link-soft);
+  color: var(--link);
+  font-size: 1rem;
+}
+.gp-type > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.gp-type label,
+.gp-text {
+  font-weight: 700;
+}
+.gp-type input {
+  flex: 1 1 14rem;
+  max-width: 26rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1.25rem / 1.3 var(--font);
+}
+.gp-after {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  color: var(--ink-2);
+}

@@ -67,6 +67,8 @@ export const loadReadingXray = () => getJson("reading-room/xray.json");
 export const loadReadingStrategies = () => getJson("reading-room/strategy-lessons.json");
 export const loadLadder = () => getJson("ladder/passages.json");
 export const loadGrammar = () => getJson("grammar/packs.json");
+/** One grade group of the K-8 grammar program: "k-2", "3-5" or "6-8". */
+export const loadGrammarProgram = (file) => getJson(`grammar/program/${file}.json`);
 export const loadLadderLevels = () => getJson("ladder/leveled.json").then((d) => d.passages || {});
 export const getEvidenceSentences = () => getJson("studio/evidence-sentences.json");
 export const loadPuzzles = () => getJson("puzzles/puzzles.json");

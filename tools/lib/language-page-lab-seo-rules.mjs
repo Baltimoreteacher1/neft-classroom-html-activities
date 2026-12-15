@@ -58,6 +58,12 @@ export const OVERRIDES = {
     title: "Sentence-to-paragraph writing routines",
     why: "the heading is the acronym TWR",
   },
+  "/grammar": {
+    title: "Grammar lessons for Kindergarten to Grade 8",
+    description:
+      "Eight short grammar lessons for each grade, with pictures, read-aloud, practice and writing. Directions in English and Spanish. Printable pages included.",
+    why: "the heading is one word",
+  },
   "/units": { title: "Thematic language units", why: "the heading is one word" },
   "/class": {
     title: "Join your teacher's class",

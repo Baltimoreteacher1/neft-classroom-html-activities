@@ -144,7 +144,7 @@ test("the view renders the check-in, the route and a pack in all three language 
   const view = await import("../access-practice-lab/src/views/grammar.js");
   const { toHtml } = await import("../access-practice-lab/src/util.js");
   for (const lang of ["en", "es", "bi"]) {
-    const ctx = { prefs: { lang }, route: { view: "grammar", id: "" }, band: "6-8" };
+    const ctx = { prefs: { lang }, route: { view: "grammar", id: "check-in" }, band: "6-8" };
     let out = await view.render(ctx);
     document.body.innerHTML = toHtml(out.html);
     assert.equal(document.querySelectorAll('[data-gc="7:1"]').length, 3, lang);
@@ -159,7 +159,7 @@ test("the view renders the check-in, the route and a pack in all three language 
   );
   const out = await view.render({
     prefs: { lang: "es" },
-    route: { view: "grammar", id: "" },
+    route: { view: "grammar", id: "check-in" },
     band: "6-8",
   });
   document.body.innerHTML = toHtml(out.html);

@@ -52,7 +52,7 @@ export function mountPageDownload(root, ctx, route) {
   root.querySelector(".dl-page")?.remove();
   if (!pageDownloadEligible(route)) return null;
   if (root.querySelector(".dl-menu, .dl-room, .lp-page")) return null;
-  const atEnd = STRIP_AT_END.has(route.view) ? root.querySelector(".fl-page") : null;
+  const atEnd = STRIP_AT_END.has(route.view) ? root.querySelector(".fl-page, .gp") : null;
   const anchor = atEnd || anchorFor(root);
   if (!anchor) return null;
   const I = i18nFor(ctx);

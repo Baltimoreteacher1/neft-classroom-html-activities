@@ -1113,6 +1113,19 @@ const COVERAGE = [
     /^(access-practice-lab\/(src\/talk\/|src\/views\/talk-characters\.js$|talk-characters\.css$)|tools\/talk-characters(-e2e)?(\.test)?\.mjs$)/,
     ["test:talk-characters", "validate:js-syntax", "validate:no-purple", "check"],
   ],
+  // GRAMMAR PROGRAM (access-practice-lab/src/grammar/, content/grammar/program/): 72 authored lessons and their player. The
+  // content test runs in `test:grammar-program`; the Chromium walk (`npm run e2e:grammar-program`, `-- --all` for every lesson)
+  // needs a browser, so run it by hand before shipping a change here.
+  [
+    /^(access-practice-lab\/(src\/grammar\/|src\/views\/grammar\.js$|grammar-(program|activities|visual)\.css$|content\/grammar\/program\/)|tools\/access-grammar(-program(-e2e)?)?(\.test)?\.mjs$)/,
+    [
+      "test:grammar-program",
+      "validate:js-syntax",
+      "validate:no-purple",
+      "validate:css-integrity",
+      "check",
+    ],
+  ],
   // LEVEL ENGINE, UTTERANCE BANKS, LANGUAGE REGISTRY AND SHARED UI PIECES (access-practice-lab/src/level/, src/ui/shared/): pure
   // modules plus authored JSON. Their unit tests (tools/level-engine.test.mjs, tools/shared-ui.test.mjs) run inside `test`, which
   // also proves the generated modules are fresh. Listed before the broad lab rule so a change here does not pay for the ~35 minute

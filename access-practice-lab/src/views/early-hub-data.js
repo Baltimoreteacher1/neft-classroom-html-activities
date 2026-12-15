@@ -170,6 +170,17 @@ export function extrasFor(band) {
       blurbEs: "Actividades cortas que construyen una oración fuerte, una destreza a la vez. Pepita lee cada palabra.",
     },
     {
+      id: "grammar",
+      href: "grammar",
+      icon: "writing",
+      tag: "Grammar",
+      tagEs: "Gramática",
+      title: "Grammar lessons",
+      es: "Lecciones de gramática",
+      blurb: "Eight picture lessons for your grade. See it, sort it, build it, then write it.",
+      blurbEs: "Ocho lecciones con dibujos para tu grado. Míralo, clasifícalo, ármalo y escríbelo.",
+    },
+    {
       id: "choice-boards",
       href: "choice-boards",
       icon: "grid",
@@ -271,7 +282,7 @@ export const HOME_GROUPS = [
       "Say your idea, build a sentence, then write it.",
       "Di tu idea, forma una oración y escríbela.",
     ],
-    ids: ["sentences", "picture-writing", "twr"],
+    ids: ["sentences", "picture-writing", "twr", "grammar"],
   },
   {
     id: "subjects",

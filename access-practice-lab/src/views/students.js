@@ -162,6 +162,7 @@ function domainPlaces(domain, band) {
         { id: "picture-writing", href: `${BASE}/early/picture-writing${q}`, icon: "writing", name: ["Picture to Sentence", "Del dibujo a la oración"], line: ["Say your idea, build it, then write it.", "Di tu idea, constrúyela y escríbela."] },
         { id: "sentences", href: `${BASE}/early/sentences${q}`, icon: "writing", name: ["Sentence & Story Maker", "Creador de oraciones"], line: ["Tap picture tiles to build a sentence.", "Toca fichas para formar una oración."] },
         { id: "twr", href: `${BASE}/twr${q}`, icon: "writing", name: ["TWR Sentences", "Oraciones TWR"], line: ["Build strong sentences one step at a time.", "Construye oraciones paso a paso."] },
+        { id: "grammar", href: `${BASE}/grammar${q}`, icon: "writing", name: ["Grammar", "Gramática"], line: ["Learn how sentences work with pictures.", "Aprende con dibujos cómo funcionan las oraciones."] },
         { id: "progression", href: `${BASE}/early/progression${q}`, icon: "level", name: ["Phonics Word-Builder", "Constructor de palabras"], line: ["Tap each sound and build words.", "Toca cada sonido y forma palabras."] },
       ],
     };
@@ -172,7 +173,7 @@ function domainPlaces(domain, band) {
     Listening: ["voice", "conversation", "listening"],
     Reading: ["reading-room", "content-studio", "ladder", "reading-path", "science-of-reading"],
     Speaking: ["speak", "talk-characters", "arena", "communication", "teach-back"],
-    Writing: ["write", "book-studio", "twr", "sentences", "newsroom", "evidence"],
+    Writing: ["write", "grammar", "book-studio", "twr", "sentences", "newsroom", "evidence"],
   }[domain] || [];
   return ids.map((id) => sitemapCard(id, band)).filter(Boolean);
 }

@@ -1010,15 +1010,16 @@ const ALL_DESTINATIONS = Object.freeze([
   {
     id: "grammar",
     section: "practice",
-    skill: "Words",
-    kind: "practice",
+    skill: "Writing",
+    kind: "studio",
     for: ST,
+    top: true,
     href: "grammar",
-    icon: "detective",
-    title: P("Grammar check-in and packs", "Chequeo y paquetes de gramática"),
+    icon: "writing",
+    title: P("Grammar", "Gramática"),
     text: P(
-      "A short grammar check-in, then practice packs.",
-      "Un chequeo corto de gramática y luego paquetes de práctica.",
+      "Grammar lessons for Kindergarten to Grade 8: see it, practice it, then write with it.",
+      "Lecciones de gramática de kínder a octavo grado: míralo, practícalo y escribe con ello.",
     ),
   },
   // ── Practice · All four skills ────────────────────────────────────────────────────────────

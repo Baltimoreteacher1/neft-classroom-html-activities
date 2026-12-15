@@ -1,0 +1,597 @@
+/* Grammar, K to 8 (src/views/grammar.js, src/grammar/): hub, lesson player, review, printable page.
+   Colour marks a word's job and always comes with its name. Tokens come from ds.css. */
+.gp {
+  --noun: #1fa6a2;
+  --noun-soft: #dff1f0;
+  --verb: #c45f35;
+  --verb-soft: #fbe6da;
+  --desc: #d9a02c;
+  --desc-soft: #fdf0d0;
+  --link: #17324d;
+  --link-soft: #dfe8f1;
+  display: grid;
+  gap: var(--s-5);
+  max-width: 68rem;
+  margin-inline: auto;
+}
+.gp > *,
+.gp-stage > * {
+  min-width: 0;
+}
+.gp h1,
+.gp h2,
+.gp h3 {
+  margin: 0;
+}
+.gp ul,
+.gp ol {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  list-style: none;
+}
+.gp-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 var(--s-1);
+  color: var(--room-ink);
+  font-weight: 700;
+}
+.gp-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--room-soft);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.gp-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+}
+
+/* ── hub ───────────────────────────────────────────────────────────────── */
+.gp-hero {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+.gp-hero h1 {
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  line-height: 1.05;
+}
+.gp-lede {
+  max-width: 42rem;
+  margin: var(--s-2) 0 0;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+.gp-grades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.gp-grades-label {
+  margin-inline-end: var(--s-1);
+  font-weight: 700;
+}
+.gp-grades a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.gp-grades a:hover {
+  border-color: var(--room-ink);
+  background: var(--room-soft);
+}
+.gp-grades a.is-on {
+  border-color: var(--room-ink);
+  background: var(--room-ink);
+  color: #fff;
+}
+.gp-start {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+  padding: var(--s-5);
+  border: 2px solid var(--room-ink);
+  border-radius: var(--r-xl);
+  background: var(--room-soft);
+}
+.gp-start .gp-tile {
+  width: 5rem;
+  height: 5rem;
+  background: var(--surface);
+  font-size: 2.75rem;
+}
+.gp-start h2 {
+  font-size: 1.6rem;
+}
+.gp-start div > p:last-child {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-2);
+}
+.gp-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  margin-bottom: var(--s-3);
+}
+.gp-list-head h2,
+.gp-more h2 {
+  font-size: 1.4rem;
+}
+.gp-list-head p {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--ink-2);
+}
+.gp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s-3);
+}
+.gp-card a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  height: 100%;
+  padding: var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.gp-card a:hover {
+  border-color: var(--room-ink);
+  box-shadow: 0 0 0 1px var(--room-ink);
+}
+.gp-card strong {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+.gp-card-n {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.gp-card-can {
+  color: var(--ink-2);
+}
+.gp-card-done,
+.gp-card-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+.gp-card-done {
+  color: var(--right);
+}
+.gp-card-now {
+  color: var(--room-ink);
+}
+.gp-card-done .ico {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.gp-more ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.gp-more a {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  height: 100%;
+  padding: var(--s-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.gp-more a:hover {
+  background: var(--surface-3);
+}
+.gp-more strong {
+  display: block;
+  color: var(--ink);
+}
+.gp-about ul {
+  display: grid;
+  gap: var(--s-2);
+  margin-block: var(--s-3);
+  padding-inline-start: 1.2rem;
+  list-style: disc;
+}
+.gp-about p,
+.gp-about li {
+  max-width: var(--measure-reading);
+}
+.gp-about .gp-scope {
+  margin-top: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+.gp-scope li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s-4);
+  padding-block: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+.gp-scope li > span:last-child {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.gp-about-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* ── lesson head and steps ─────────────────────────────────────────────── */
+.gp-lesson {
+  gap: var(--s-4);
+  max-width: 56rem;
+}
+.gp-lesson-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+}
+.gp-lesson-head h1 {
+  font-size: clamp(1.6rem, 4.5vw, 2.25rem);
+}
+.gp-lesson-head p {
+  margin: 0;
+}
+.gp-can {
+  color: var(--ink-2);
+}
+.gp-level {
+  grid-column: 1 / -1;
+}
+.gp-stage {
+  display: grid;
+  gap: var(--s-4);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  scroll-margin-top: calc(var(--lab-top-h, 4rem) + 0.5rem);
+}
+.gp-foot {
+  margin: 0;
+}
+.gp-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-2);
+}
+.gp-steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.4rem;
+  border: 0;
+  border-bottom: 4px solid var(--line-strong);
+  background: none;
+  color: var(--ink-2);
+  font: 700 1rem / 1.2 var(--font);
+  cursor: pointer;
+}
+.gp-steps button:hover {
+  background: var(--surface-2);
+}
+.gp-steps .is-past {
+  border-color: var(--right);
+  color: var(--right);
+}
+.gp-steps .is-now {
+  border-color: var(--room-ink);
+  color: var(--room-ink);
+}
+.gp-steps .ico {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.gp-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 2.75rem;
+}
+.gp-progress .ak-progress {
+  flex: 1;
+}
+.gp-stage h2 {
+  font-size: 1.5rem;
+}
+.gp-stage h2:focus {
+  outline: none;
+}
+.gp-stage h3 {
+  font-size: 1.1rem;
+}
+.gp-dir {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-1) 0 var(--s-4);
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+.gp-note {
+  margin: var(--s-1) 0 var(--s-2);
+  color: var(--ink-2);
+}
+.gp-hear {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--link-soft);
+  color: var(--link);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.gp-hear:hover {
+  background: var(--link);
+  color: #fff;
+}
+.gp-hear .ico {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+/* ── write and done ────────────────────────────────────────────────────── */
+.gp-frames > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-block: var(--s-2) var(--s-4);
+}
+.gp-frame {
+  font-size: 1.125rem;
+  text-align: start;
+}
+.gp-write .gp-word {
+  font-size: 1.0625rem;
+}
+.gp-write textarea {
+  display: block;
+  width: 100%;
+  margin-top: var(--s-1);
+  padding: var(--s-3);
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 1.25rem / 1.6 var(--font);
+  resize: vertical;
+}
+.gp-tolist {
+  display: grid;
+  gap: var(--s-1);
+}
+.gp-model {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.gp-model > p:first-of-type {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: 1.25rem;
+  white-space: pre-line;
+}
+.gp-model fieldset {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gp-model legend {
+  margin-bottom: var(--s-1);
+  font-weight: 700;
+}
+.gp-model label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 2.75rem;
+}
+.gp-model input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--link);
+}
+.gp-done {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.gp-done > p {
+  margin: 0;
+}
+.gp-done-art {
+  font-size: 4rem;
+  line-height: 1.1;
+}
+.gp-done .gp-can {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 1.125rem;
+}
+.gp-done-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* Kindergarten and Grade 1 read less and tap more: bigger words, bigger targets. */
+.gp-stage.is-early .gp-word,
+.gp-stage.is-early .gp-option,
+.gp-stage.is-early .gp-card-btn {
+  min-height: 3.5rem;
+  font-size: 1.4rem;
+}
+.gp-stage.is-early .gp-line,
+.gp-stage.is-early .gp-show p,
+.gp-stage.is-early .gp-flips p {
+  font-size: clamp(1.6rem, 5vw, 2rem);
+}
+.gp-stage.is-early .gp-rule p {
+  font-size: 1.5rem;
+}
+
+:is(.gp button, .gp a, .gp input, .gp textarea):focus-visible:not(.gp-bin-btn) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 44rem) {
+  .gp-hero,
+  .gp-start {
+    padding: var(--s-4);
+  }
+  .gp-start {
+    grid-template-columns: auto 1fr;
+  }
+  .gp-start .gp-tile {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 2rem;
+  }
+  .gp-start .btn {
+    grid-column: 1 / -1;
+  }
+  .gp-steps button {
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.9375rem;
+  }
+  .gp-match {
+    gap: var(--s-2);
+  }
+  .gp-card-btn {
+    padding: var(--s-2);
+    font-size: 1rem;
+  }
+  .gp-stage.is-early .gp-card-btn {
+    font-size: 1.1rem;
+  }
+  .gp-bins {
+    gap: var(--s-2);
+  }
+  .gp-bin-btn {
+    padding-inline: var(--s-1);
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-flips p {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .gp-gap,
+  .gp-slot,
+  .gp-role b,
+  .gp mark {
+    border-color: CanvasText;
+  }
+  .gp .is-on,
+  .gp .is-now {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* ── printable page (src/grammar/print.js, inside #sheetPrint) ─────────── */
+@media print {
+  .gp-print ol {
+    margin: 0.2rem 0 0.5rem;
+    padding-inline-start: 2rem;
+    list-style: decimal;
+  }
+  .gp-print li {
+    margin-block: 0.25rem;
+    break-inside: avoid;
+  }
+  .gp-print table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .gp-print th,
+  .gp-print td {
+    border: 1.5px solid #000;
+    padding: 0.25rem;
+  }
+  .gp-print td {
+    height: 1.1in;
+  }
+  .gp-print h2 {
+    break-after: avoid;
+  }
+  .gp-pbank span {
+    display: inline-block;
+    margin: 0 0.8rem 0.2rem 0;
+  }
+  .gp-pline {
+    height: 1.6rem;
+    margin: 0;
+    border-bottom: 1px solid #000;
+  }
+  .gp-pwide {
+    font-size: 13pt;
+    word-spacing: 0.5em;
+  }
+  .gp-pkey {
+    break-inside: avoid;
+  }
+}

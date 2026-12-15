@@ -996,13 +996,12 @@ export const HOME_CARDS = [
     id: "grammar",
     group: "explore",
     featured: true,
-    bands: ["3-5", "6-8"],
     href: "grammar",
     icon: "writing",
-    title: ["Grammar check-in", "Chequeo de gramática"],
+    title: ["Grammar", "Gramática"],
     text: [
-      "Find what to practice next, then use a numbered pack.",
-      "Descubre qué practicar y usa un paquete numerado.",
+      "Eight short lessons for each grade, K to 8: learn it, practice it, write it.",
+      "Ocho lecciones cortas para cada grado, de K a 8: aprende, practica y escribe.",
     ],
   },
   {

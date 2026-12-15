@@ -103,6 +103,8 @@ function help(root, strip, I, memory) {
 }
 
 export function mountLevelStrip(root, I, route) {
+  // The grammar hub lists lessons; help and tools belong on the lesson itself.
+  if (route.view === "grammar" && !route.sub && !/^(check-in|[1-7])$/.test(route.id || "")) return drop();
   const isActivity = LEVEL_VIEWS.has(route.view) && (route.id || root.querySelector(ANSWERS));
   if (!isActivity || root.querySelector("[data-my-tools]")) return drop();
   void ensureStylesheet("../shared/activity-tools/activity-tools.css");

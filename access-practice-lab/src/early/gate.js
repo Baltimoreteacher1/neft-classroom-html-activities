@@ -41,6 +41,8 @@ export const EARLY_VIEWS = new Set([
   "choice-boards",
   "talk-table",
   "twr",
+  // Grammar has its own Kindergarten to Grade 3 lessons with pictures and read-aloud (content/grammar/program/).
+  "grammar",
   "goals",
   "search",
   "portfolio",

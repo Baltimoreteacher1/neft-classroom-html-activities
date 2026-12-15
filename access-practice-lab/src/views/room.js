@@ -266,6 +266,7 @@ export async function render(ctx) {
           ${tierRowHTML({ T, domain, level })}
           ${band === "6-8" ? gradeFocusHTML(I, focus, { note: Boolean(focus) }) : ""}
         </div>` : ""}
+        ${domain === "Writing" ? grammarCardHTML(T, band) : ""}
         <section class="rm-skills" aria-labelledby="rmSkillsTitle">
           <h2 id="rmSkillsTitle">${T("All skills, in order", "Todas las destrezas, en orden")}</h2>
           <ol class="rm-skill-list">
@@ -284,6 +285,16 @@ export async function render(ctx) {
       </div>`,
   };
 }
+
+/** The K-8 grammar program (src/grammar/) has its own card in the Writing room, for every grade. */
+const grammarCardHTML = (T, band) => html`<section class="rm-grammar" aria-labelledby="rmGrammarTitle">
+  <p class="rm-grammar-art" aria-hidden="true"><span class="is-n">${T("noun", "sustantivo")}</span><span class="is-v">${T("verb", "verbo")}</span><span class="is-a">${T("adjective", "adjetivo")}</span></p>
+  <div>
+    <h2 id="rmGrammarTitle">${T("Grammar", "Gramática")}</h2>
+    <p>${T("Eight short lessons for your grade. See how a sentence works, practice it, then write your own.", "Ocho lecciones cortas para tu grado. Mira cómo funciona una oración, practícala y escribe la tuya.")}</p>
+  </div>
+  <a class="btn btn-primary" href="${BASE}/grammar?grades=${band}">${T("Open grammar", "Abrir gramática")} ${icon("arrow-right")}</a>
+</section>`;
 
 /** The ring celebration (src/room/motion.js) after progress goes up during this visit. */
 export function mount(root, ctx) {
