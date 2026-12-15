@@ -1,7 +1,8 @@
 /* Family homework, Learning Lab shell: student helper (bundled with homework-lab.runtime.js by homework-lab.mjs).
-   Like the shell, it adds no problem and no answer. It puts a "3 steps to distribute" guide on problems whose own text
-   teaches the distributive property. The guide is written with letters (a, b, c), never the problem's numbers, so it
-   shows the method and not the answer. (Typing powers and expressions is already covered by the page's math keyboard;
+   Like the shell, it adds no problem and no answer. On problems whose own text teaches the distributive property it
+   adds a helper: when the stem writes out a(b + c), the shared "draw the arrows, then multiply" tool
+   (shared/distribute-arrows/distribute-arrows.js); otherwise a written three-step guide in letters (a, b, c), never the
+   problem's numbers. Either way it shows the method and not the answer. (Typing powers and expressions is already covered by the page's math keyboard;
    the shared matcher, engine/core/answer-match.js, treats a caret and a superscript digit as one answer.)
    Plain ES5 like the rest of the page. */
 function assistBi(en, es) {
@@ -46,6 +47,11 @@ function guideHtml(withFactor) {
       : "")
   );
 }
+function stemText(section) {
+  var stem =
+    section.querySelector(".problem-stem .lang-en") || section.querySelector(".problem-stem");
+  return stem ? stem.textContent : "";
+}
 function addGuide(section) {
   if (section.querySelector(".hw-dist-guide")) return;
   if (section.getAttribute("data-topic") === "statistics") return;
@@ -54,7 +60,16 @@ function addGuide(section) {
   var guide = document.createElement("details");
   guide.className = "hw-dist-guide";
   guide.open = true;
-  guide.innerHTML = guideHtml(/factor/i.test(text));
+  /* A problem that writes out a(b + c) gets the interactive helper: draw the arrows, then multiply. Any other
+     distributive problem (factoring, explaining) keeps the written three steps. */
+  var parsed = window.EWLDistributeArrows && window.EWLDistributeArrows.parse(stemText(section));
+  if (parsed) {
+    guide.innerHTML =
+      "<summary>" +
+      assistBi("Need help? Draw the arrows", "\u00bfNecesitas ayuda? Dibuja las flechas") +
+      "</summary>";
+    window.EWLDistributeArrows.mount(guide, parsed, { bilingual: true, compact: true });
+  } else guide.innerHTML = guideHtml(/factor/i.test(text));
   var stem = section.querySelector(".problem-stem");
   if (stem && stem.parentNode) stem.parentNode.insertBefore(guide, stem.nextSibling);
   else {
