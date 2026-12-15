@@ -4,6 +4,7 @@
 // and focus restored to the word that opened it. On a phone it becomes a
 // bottom sheet. Audio is always paired with a visible label; nothing depends
 // on sound, colour or animation.
+import { termPicture } from "../term-pictures.js";
 import { BASE, esc, announce } from "../util.js";
 import { frameForBand, senseId } from "./model.js";
 import { lookupVocab, loadRegistry } from "./registry.js";
@@ -53,8 +54,9 @@ function media(item) {
   if (item.imageUrl) {
     return `<div class="vx-card-media"><img src="${safe(item.imageUrl)}" alt="${safe(item.imageAlt || `Illustration for ${item.word}`)}" loading="lazy" width="900" height="506" /></div>`;
   }
-  const letter = (item.word || "?").slice(0, 1).toUpperCase();
-  return `<div class="vx-card-art" role="img" aria-label="${safe(item.imageAlt || `Word card for ${item.word}`)}"><span aria-hidden="true">${safe(letter)}</span></div>`;
+  const pic = termPicture(item.word);
+  const letter = pic?.emoji || (item.word || "?").slice(0, 1).toUpperCase();
+  return `<div class="vx-card-art" role="img" aria-label="${safe(item.imageAlt || pic?.alt || `Word card for ${item.word}`)}"><span aria-hidden="true">${safe(letter)}</span></div>`;
 }
 
 function morphLine(item) {

@@ -478,6 +478,22 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
+@media (min-width: 561px) {
+  .strands .act-row .act-main-link {
+    grid-template-columns: 2rem 2.25rem minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .strands .act-row .act-meta {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+}
+
+.strands .act-row .act-title {
+  overflow-wrap: break-word;
+}
+
 .strands .act-row:hover {
   transform: translateY(-2px);
   border-color: var(--ds3-teal);

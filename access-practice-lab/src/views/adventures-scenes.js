@@ -6,6 +6,7 @@ import { deskHTML } from "../adventures/desk.js";
 import { ADV_ART } from "../adventures/art.js";
 import * as K from "../adventures/checks.js";
 import { ART } from "../book/art.js";
+import { termPicture } from "../term-pictures.js";
 import { esc, html, icon, raw } from "../util.js";
 
 const ART_BY_KEY = new Map([...ART, ...ADV_ART].map((a) => [a.key, a]));
@@ -102,7 +103,7 @@ function read(I, s, i, a) {
       <p class="adv-passage" lang="en">${raw(passageHTML(s))}</p>
       ${s.glossary?.length ? html`<p class="fine">${I.T("Tap an underlined word to see what it means.", "Toca una palabra subrayada para ver qué significa.")}</p>` : ""}
       <div class="adv-gloss-card" aria-live="polite">
-        ${g ? html`<p><b lang="en">${g.word}</b>: <span lang="en">${g.en}</span><br /><span class="adv-es" lang="es">${g.es}</span></p>` : ""}
+        ${g ? html`<p>${termPicture(g.word) ? html`<span class="adv-gloss-pic" role="img" aria-label="${termPicture(g.word).alt}">${termPicture(g.word).emoji}</span>` : ""}<b lang="en">${g.word}</b>: <span lang="en">${g.en}</span><br /><span class="adv-es" lang="es">${g.es}</span></p>` : ""}
       </div>
       <div class="row-actions">${listenButton(I, i)}</div>
       ${a.aloud ? html`<p class="fine">${I.T("Read-aloud is a help, so this mission is marked “with help”.", "Escuchar la lectura es una ayuda, así que esta misión queda marcada “con ayuda”.")}</p>` : ""}

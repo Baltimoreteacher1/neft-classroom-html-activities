@@ -7,6 +7,7 @@
 //  * Glossed words are plain spans, never nested buttons (sentences are already role=button). Keyboard and
 //    screen-reader users get the same help from the "Word help" list, which holds a real button per word.
 //  * First occurrence of each word only, at most MAX per text, so a passage never turns into a wall of underlines.
+import { ensureTermPictures, termSlug } from "./term-pictures.js";
 import { announce, html, icon, toHtml } from "./util.js";
 
 export const MAX_GLOSSED = 12;
@@ -96,6 +97,13 @@ export function glossListHTML(entries) {
   </details>`;
 }
 
+// ── pictures (src/term-pictures.js) ──────────────────────────────────────────
+function pictureHTML(pic) {
+  return pic
+    ? html`<figure class="gloss-pic" role="img" aria-label="${pic.alt}"><span aria-hidden="true">${pic.emoji}</span></figure>`
+    : "";
+}
+
 // ── the card ─────────────────────────────────────────────────────────────────
 let card = null;
 let opener = null;
@@ -131,6 +139,7 @@ export function openGloss(term, glossary, from) {
         </button>
         ${entry.term}
       </h2>
+      <span class="gloss-pic-slot"></span>
       <p>${entry.def}</p>
       ${
         entry.es
@@ -152,6 +161,11 @@ export function openGloss(term, glossary, from) {
   );
   document.body.append(card);
   card.querySelector("[data-gloss-close]")?.focus({ preventScroll: true });
+  const shown = card;
+  ensureTermPictures().then((map) => {
+    const slot = shown.querySelector(".gloss-pic-slot");
+    if (slot && shown.isConnected) slot.outerHTML = toHtml(pictureHTML(map[termSlug(entry.term)]));
+  });
   return entry;
 }
 
@@ -168,7 +182,7 @@ export function mountGloss() {
       // Lazy: the vocabulary store must stay off the lab shell's critical path.
       const term = save.dataset.glossSave;
       const es = card.querySelector("p[lang='es'] strong")?.textContent || "";
-      const def = card.querySelector("h2")?.nextElementSibling?.textContent || "";
+      const def = card.querySelector("h2 ~ p")?.textContent || "";
       save.disabled = true;
       save.textContent = "Saving…";
       Promise.all([import("./vocab-ecosystem/registry.js"), import("./vocab-ecosystem/store.js")])
