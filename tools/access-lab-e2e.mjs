@@ -654,6 +654,18 @@ try {
     await go(p);
     ok((await page.locator(".error-panel").count()) === 0, `${p} renders`);
   }
+  // An unknown activity id shows the friendly page and throws nothing (mount() once read cur.activity on null).
+  const errorsBefore = errors.length;
+  await go("/play?ids=zzz-nope&grades=3-5");
+  await page.waitForTimeout(500);
+  ok(
+    /We could not find that activity/.test(await page.locator("main h1, h1").first().innerText()),
+    "/play with an unknown id still says the activity was not found",
+  );
+  ok(
+    errors.length === errorsBefore,
+    `/play with an unknown id raises no page error${errors.length > errorsBefore ? `: ${errors[errorsBefore]}` : ""}`,
+  );
   await go("/");
   await page.click('[data-grade-pick="6-8"]').catch(() => {});
 

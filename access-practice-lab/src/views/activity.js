@@ -137,6 +137,7 @@ let mode = "supported";
 let validation = "";
 let renderGeneration = 0;
 let loading = false;
+let notFound = false; // the last render was the "We could not find that activity" page; there is nothing to mount on it
 let earlyActive = false; // the audio-first player owns this activity (src/early/player.js)
 let cur = null; // { band, domain, level, activity, list, index, record, playlist }
 // Evidence Notebook on a Reading passage: pin mode turns sentences into select buttons; `picked` is the
@@ -842,6 +843,7 @@ export async function render(ctx) {
   // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
   // stylesheet loads alongside the content instead of ahead of it.
   const generation = ++renderGeneration;
+  notFound = false;
   const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css"), ensureStylesheet("speak-stage.css"), ensureStylesheet("../shared/activity-tools/activity-tools.css"), ensureTermPictures()]);
   I = i18nFor(ctx);
   intelCtx = ctx;
@@ -870,7 +872,8 @@ export async function render(ctx) {
   await sheet;
   if (generation !== renderGeneration) return { title: "", html: "" };
   loading = false;
-  if (!found?.activity)
+  notFound = !found?.activity;
+  if (notFound)
     return {
       title: I.S("Not found", "No se encontró"),
       html: html`<section class="panel empty-state">
@@ -1670,6 +1673,7 @@ const toolsFor = (a) => ({
 });
 
 export function mount(root, ctx) {
+  if (notFound) return;
   mountListenPad(root);
   if (earlyActive) return early.mount(root, ctx, i18nFor(ctx), cur);
   mountMyTools(root, I, toolsFor(cur.activity));

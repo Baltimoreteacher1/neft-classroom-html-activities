@@ -210,7 +210,7 @@ export default {
   ["src/term-pictures.js?v=9f363a",944,"9f363a4194b677983096a3960c9d7ccc"],
   ["src/ui/support-fade.js?v=1e46c1",2767,"1e46c11271cac793dd5b9510cf8b90bf"],
   ["src/util.js?v=20c92d",11648,"20c92dd9a744459be1f488181935fa38"],
-  ["src/views/activity.js?v=f2ac35",92403,"f2ac354e64fa48e43542333c4b50d99d"],
+  ["src/views/activity.js?v=2d592f",92591,"2d592ff9e5a9987a1b28d29a003ac2e0"],
   ["src/views/es-preview.js?v=2e64ab",1973,"2e64ab191d4d82ee6cef7b99466c16ee"],
   ["src/views/interactive-sheet.js?v=d613e7",23595,"d613e75a2b47e063fb636faf7f50ddbb"],
   ["src/views/key-warmup.js?v=1020b4",1618,"1020b41d1d9752e5afcb44b535c7a1df"],
