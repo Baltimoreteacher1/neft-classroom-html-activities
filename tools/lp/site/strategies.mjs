@@ -455,7 +455,7 @@ function modulesBody(sd, T) {
 <ul class="grid cols-3 ss-tiles">${sd.modules.filter((m) => m.kind === "practice").map((m) => modCard(m, T))}</ul>
 <h2>${T("ss.mod.topics")}</h2>
 <ul class="grid cols-3 ss-tiles">${sd.modules.filter((m) => m.kind === "topic").map((m) => modCard(m, T))}</ul>
-<div class="ss-app" data-ss-app="modules"></div>
+<div class="ss-app ss-app-full" data-ss-app="modules"></div>
 ${privacyLine(T)}
 </div>`;
 }
@@ -475,7 +475,7 @@ function moduleBody(m, sd, T) {
 <section><h2>${T("ss.mod.reflect")}</h2>${list(m.reflection.en)}<div data-ss-reflect></div></section>
 <section class="card"><h2>${T("ss.mod.task")}</h2><p>${m.task.en}</p></section>
 <details class="accordion"><summary><span>${T("ss.obj.es")}</span></summary><div class="body" lang="es"><p><strong>${m.title.es}</strong> <span class="badge ss-review">${T("ss.review.badge")}</span></p>${m.overview.es.map((p) => html`<p>${p}</p>`)}<p>${m.scenario.es}</p><p>${m.task.es}</p></div></details>
-<div class="ss-app" data-ss-app="module"></div>
+<div class="ss-app ss-app-full" data-ss-app="module"></div>
 ${privacyLine(T)}
 </div>`;
 }
