@@ -280,14 +280,15 @@ export function mountCrates({ anchor, getLang, play, fx, onToast }) {
   }
 
   function syncButton() {
+    // The accessible name is the visible text ("Crates 2") plus a screen-reader-only tail.
+    const icon = el("span", "", "🎁");
+    icon.setAttribute("aria-hidden", "true");
+    const tail = el("span", "sr-only", es() ? " sin abrir, álbum de stickers" : " unopened, sticker book");
     button.textContent = "";
-    button.append(el("span", "", "🎁"), el("span", "", es() ? "Cajas" : "Crates"), countBadge);
+    button.append(icon, el("span", "", es() ? "Cajas" : "Crates"), countBadge, tail);
     countBadge.textContent = String(crates);
     button.classList.toggle("has-crates", crates > 0);
-    button.setAttribute(
-      "aria-label",
-      es() ? `Cajas y álbum de stickers, ${crates} sin abrir` : `Crates and sticker book, ${crates} unopened`,
-    );
+    button.removeAttribute("aria-label");
   }
 
   function open() {
