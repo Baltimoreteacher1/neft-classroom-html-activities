@@ -96,4 +96,14 @@ assert.equal(fullerFormHint("m = 7", "m = 7"), null, "nothing to add");
 assert.equal(fullerFormHint("7", "7"), null, "nothing to add");
 passed += 9;
 
+// Powers: the caret and the superscript digit are the same answer, so the Quick keys on the homework pages
+// (which type a superscript) and a student's own keyboard (which types ^) both work. Escapes, not glyphs.
+accepts("4^3", "4\u00b3", "caret power against a superscript answer");
+accepts("4\u00b3", "4^3", "superscript power against a caret answer");
+accepts("x ^ 2", "x\u00b2", "spaces around the caret are ignored");
+accepts("2**3", "2\u00b3", "double star is a power too");
+rejects("43", "4\u00b3", "a bare 43 is not 4 cubed");
+rejects("4^2", "4\u00b3", "a different exponent is wrong");
+passed += 0;
+
 console.log(`answer-match: ${passed} assertions passed`);

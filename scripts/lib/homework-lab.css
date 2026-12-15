@@ -479,3 +479,16 @@ html[data-hw-lab] .homework-tab-btn .tab-done {
 html[data-hw-lab] [data-lab-step].fm-hook[data-variant="scoreboard"] {
   background: var(--fm-inverse);
 }
+
+/* ---- Student helpers: distribute guide, correct-answer pop (homework-lab.assist.js) ---- */
+.hw-dist-guide { margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid #b7d4d1; background: #eef7f6; color: #0f2238; }
+.hw-dist-guide summary { font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.hw-dist-guide ol { margin: 8px 0 0; padding-left: 1.6em; line-height: 1.55; list-style: decimal outside; }
+.hw-dist-guide li { display: list-item; list-style: decimal outside; margin: 4px 0; }
+.hw-dist-eq { margin: 8px 0 4px; font-size: clamp(1rem, 4.6vw, 1.4rem); font-weight: 800; white-space: nowrap; }
+.hw-dist-eq .o { padding: 2px 6px; border-radius: 8px; background: #f2c15b; }
+.hw-dist-eq .t { padding: 2px 6px; border-radius: 8px; background: #fff; border: 2px solid #0e7c78; }
+.hw-dist-back { margin: 8px 0 0; font-style: italic; }
+@keyframes hw-pop { 0% { transform: scale(1); } 40% { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(242,193,91,.55); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(242,193,91,0); } }
+.custom-input.is-correct { animation: hw-pop .6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .custom-input.is-correct { animation: none; } }

@@ -23,6 +23,7 @@ const SOURCE = `(function () {
 "use strict";
 var s = document.createElement('style'); s.id = 'hw-lab-style'; s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s);
 ${read("./homework-lab.runtime.js")}
+${read("./homework-lab.assist.js")}
 })();
 `;
 const minified = minifySync("homework-lab.bundle.js", SOURCE, { compress: false, mangle: false });

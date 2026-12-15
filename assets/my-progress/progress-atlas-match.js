@@ -16,6 +16,23 @@ var NTAnswerMatch = (function () {
   // are good habits worth suggesting, but they must never turn a correct answer
   // into a red X.
 
+  // A power typed with the caret ("x^2", "4 ^ 3") and the same power typed with a superscript digit are one answer.
+  // Escapes on purpose: audit:homework reads a literal superscript as "this page shows an exponents visual".
+  const SUPERSCRIPT = /[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]/g;
+  const toCaret = (glyph) => "^" + SUPERSCRIPT_DIGIT[glyph];
+  const SUPERSCRIPT_DIGIT = {
+    "\u2070": "0",
+    "\u00b9": "1",
+    "\u00b2": "2",
+    "\u00b3": "3",
+    "\u2074": "4",
+    "\u2075": "5",
+    "\u2076": "6",
+    "\u2077": "7",
+    "\u2078": "8",
+    "\u2079": "9",
+  };
+
   const norm = (value) =>
     String(value ?? "")
       .toLowerCase()
@@ -25,8 +42,10 @@ var NTAnswerMatch = (function () {
       // "23" match it. (Powers are written out here rather than as glyphs: this
       // file is inlined into every homework page, and audit:homework reads a
       // literal superscript as "this page shows an exponents visual".)
+      .replace(SUPERSCRIPT, toCaret)
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
+      .replace(/\*\*/g, "^")
       .replace(/[×·*]/g, "x")
       // Division was the one operation whose two spellings did NOT unify: "84/21"
       // normalised to "84/21" and "84 ÷ 21" stayed "84 ÷ 21", so a student who
@@ -42,7 +61,7 @@ var NTAnswerMatch = (function () {
       .replace(/\s+/g, " ")
       .replace(/[.,;:]+$/, "")
       .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
-      .replace(/\s*([x+\-=:/(),<>≤≥])\s*/g, "$1")
+      .replace(/\s*([x+\-=:/(),<>≤≥^])\s*/g, "$1")
       .replace(/(\d)\s*r\s*(\d)/g, "$1r$2");
 
   // Strict full-string numeric parse: mixed number, fraction, or plain number
