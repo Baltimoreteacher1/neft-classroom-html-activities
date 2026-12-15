@@ -196,6 +196,7 @@ export const ROUTES = Object.freeze({
     "The Future of Language Learning exhibit has its own planning sketch, not authored source content.",
     { tray: false },
   ),
+  "future-quick": excluded(STUDENT_ONLY, { tray: false }),
   "daily-discovery": excluded(STUDENT_ONLY, { tray: false }),
   museum: excluded(STUDENT_ONLY, { tray: false }),
   "art-museum": excluded(STUDENT_ONLY, { tray: false }),

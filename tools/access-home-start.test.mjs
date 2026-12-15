@@ -410,7 +410,12 @@ test("audience doors: Student, Family, Classroom, ESOL Teacher and Language Futu
         // The Classroom Teacher door opens the lesson kit (access-teacher/classroom/); the ESOL door the Teacher Hub in its view.
         assert.equal(href("teacher"), "/access-teacher/classroom/");
         assert.equal(href("esol"), "/access-teacher/?role=esol");
-        assert.equal(href("future-language"), "/access-practice-lab/future-language");
+        // The spotlight card leads with the 90-second mission; "Explore missions" is its second link (Joel, 2026-12-15).
+        assert.equal(href("future-language"), "/access-practice-lab/future-language/quick");
+        assert.equal(
+          doc.querySelector(".is-future-language .lpa-door-second").getAttribute("href"),
+          "/access-practice-lab/future-language",
+        );
         assert.equal(doc.querySelector('[data-audience-door="esol"]').dataset.doorRole, "esol");
         // The district door is a link under the doors, not a fifth audience (award audit C6).
         assert.equal(doc.querySelector('.lpa-doors [data-audience-door="bcpss"]'), null);

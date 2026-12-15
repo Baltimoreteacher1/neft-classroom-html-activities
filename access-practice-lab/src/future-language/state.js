@@ -22,6 +22,9 @@ function emptyState() {
   };
 }
 
+/** A mission counts as finished after its transfer task, or after a listen-loop brief (`finished`, loop-engine.js). */
+export const isFinished = (entry) => Boolean(entry?.transferred || entry?.finished);
+
 export function loadFutureState(read = (k) => storage.get(k)) {
   const parsed = safeJson(read(STORAGE_KEY), null);
   if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.evidence)) {
@@ -73,10 +76,12 @@ export function recordEvidence(state, entry) {
     klu: entry.klu,
     modality: entry.modality === "spoken" ? "spoken" : "written",
     supportTier: [1, 2, 3].includes(entry.supportTier) ? entry.supportTier : 2,
-    contentScore: Number(entry.contentScore) || 0,
-    languageScore: Number(entry.languageScore) || 0,
+    // null = this mission gives no practice score (listen-loop missions); averages and support rules skip it.
+    contentScore: entry.contentScore === null ? null : Number(entry.contentScore) || 0,
+    languageScore: entry.languageScore === null ? null : Number(entry.languageScore) || 0,
     revised: Boolean(entry.revised),
     transferred: Boolean(entry.transferred),
+    ...(entry.finished ? { finished: true } : {}),
     initialDraft: String(entry.initialDraft || "").slice(0, 500),
     revisedDraft: String(entry.revisedDraft || "").slice(0, 500),
     transferResponse: String(entry.transferResponse || "").slice(0, 500),
@@ -101,8 +106,12 @@ export function buildLearnerProfile(state, band) {
     if (!items.length) {
       byKlu[klu] = { status: "unassessed", count: 0, independentCount: 0, avgContent: null, avgLanguage: null };
     } else {
-      const avgContent = Math.round(items.reduce((s, e) => s + e.contentScore, 0) / items.length);
-      const avgLanguage = Math.round(items.reduce((s, e) => s + e.languageScore, 0) / items.length);
+      const average = (key) => {
+        const scored = items.filter((e) => e[key] !== null);
+        return scored.length ? Math.round(scored.reduce((s, e) => s + e[key], 0) / scored.length) : null;
+      };
+      const avgContent = average("contentScore");
+      const avgLanguage = average("languageScore");
       const independentCount = items.filter((e) => e.supportTier >= 2 && e.transferred).length;
       const status = independentCount >= 1 && avgContent >= 75 && avgLanguage >= 70 ? "independent" : "growing";
       byKlu[klu] = { status, count: items.length, independentCount, avgContent, avgLanguage };
@@ -115,7 +124,7 @@ export function buildLearnerProfile(state, band) {
   };
 
   return {
-    completedCount: bandEvidence.filter((e) => e.transferred).length,
+    completedCount: bandEvidence.filter(isFinished).length,
     revisionCount: bandEvidence.filter((e) => e.revised).length,
     byKlu,
     modalities,
@@ -130,7 +139,7 @@ export function buildLearnerProfile(state, band) {
  *   - If previous attempt had low language score (<60) -> offer Tier 1 support without lowering content demand.
  */
 export function recommendedSupportTier(state, band, klu) {
-  const items = (state.evidence || []).filter((e) => e.band === band && e.klu === klu);
+  const items = (state.evidence || []).filter((e) => e.band === band && e.klu === klu && e.languageScore !== null);
   if (!items.length) {
     return ["K", "1", "2-3"].includes(band) ? 1 : 2;
   }
@@ -151,7 +160,7 @@ export function recommendNextMission(state, band, missions) {
   // 1. Resume in-progress mission if one exists for this band
   if (state.activeMissionId) {
     const active = bandMissions.find((m) => m.id === state.activeMissionId);
-    const completed = state.evidence.some((e) => e.missionId === state.activeMissionId && e.transferred);
+    const completed = state.evidence.some((e) => e.missionId === state.activeMissionId && isFinished(e));
     if (active && !completed && state.activeDrafts[active.id]?.draft) {
       return {
         mission: active,
@@ -161,7 +170,7 @@ export function recommendNextMission(state, band, missions) {
     }
   }
 
-  const doneIds = new Set(state.evidence.filter((e) => e.transferred).map((e) => e.missionId));
+  const doneIds = new Set(state.evidence.filter(isFinished).map((e) => e.missionId));
   const profile = buildLearnerProfile(state, band);
 
   // 2. Prioritize an unassessed Key Language Use so learners experience Explain, Inform, Narrate, and Argue

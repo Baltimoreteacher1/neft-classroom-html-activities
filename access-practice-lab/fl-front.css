@@ -1,0 +1,282 @@
+/* Future Language Lab front door, mission finder and Explore fold (front-door.js, mission-finder.js, hub-view.js).
+   The hero is the map's own paper, so the place runs into the page instead of sitting in a card. */
+.fl-front {
+  --navy: #17324d;
+  --teal: #0c6f6c;
+  --teal-lit: #1fa6a2;
+  --paper: #f7f4ec;
+  --line: #cfd6d2;
+  --amber: #f2c15b;
+  --ink: #24323f;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.6vw, 2rem);
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.fl-front :is(h1, p, ul, figure) {
+  margin: 0;
+}
+.fl-front :focus-visible {
+  outline: 3px solid #9a5b00;
+  outline-offset: 3px;
+}
+.fl-front h1:focus {
+  outline: none;
+}
+.fl-front-copy {
+  display: grid;
+  gap: 0.9rem;
+  align-content: center;
+  justify-items: start;
+  min-width: 0;
+}
+.fl-front-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  inline-size: 100%;
+}
+.fl-front-kicker {
+  color: var(--teal);
+  font-weight: 700;
+}
+.fl-front h1 {
+  color: var(--navy);
+  font-family: var(--font-display-atlas, inherit);
+  font-size: clamp(1.75rem, 3.5vw, 2.9rem);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.fl-front-lead {
+  max-width: 46ch;
+  font-size: 1.125rem;
+}
+.fl-front :is(.fl-front-start, .fl-front-open) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.7rem 1.35rem;
+  border: 2px solid var(--navy);
+  border-radius: 0.6rem;
+  background: var(--navy);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fl-front-start {
+  font-size: 1.125rem;
+}
+.fl-front .fl-front-open {
+  min-height: 46px;
+  background: transparent;
+  color: var(--navy);
+}
+.fl-front .fl-front-start:hover {
+  background: #0f2438;
+}
+.fl-front .fl-front-open:hover {
+  background: #fff;
+}
+.fl-front :is(.fl-front-start, .fl-front-open) .ico {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+.fl-front-note {
+  font-size: 0.95rem;
+}
+.fl-front-scene {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.fl-front-scene .flm {
+  border: 0;
+  border-radius: 0.8rem;
+}
+.fl-front-scene #flFrontAsk {
+  color: var(--navy);
+  font-weight: 700;
+}
+.fl-front-picks {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.fl-front .fl-front-picks a {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  block-size: 100%;
+  min-height: 48px;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.fl-front .fl-front-picks a:hover {
+  border-color: var(--teal);
+}
+.fl-front-picks .lp-glyph {
+  flex: none;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  fill: var(--teal);
+}
+.fl-front-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block-start: 1.1rem;
+  border-block-start: 2px solid var(--navy);
+}
+.fl-front-next > div {
+  flex: 1 1 18rem;
+}
+.fl-front-next-kind {
+  color: var(--teal);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.fl-front-next-title {
+  color: var(--navy);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+@media (min-width: 560px) {
+  .fl-front-picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .fl-front {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 3.5vw, 3rem);
+  }
+  .fl-front-next {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Younger grades: the picture mission leads, with one quiet link to the city mission. */
+.fl-cover-quick {
+  margin: 0.5rem 0 0;
+}
+.fl-cover-quick a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #17564c;
+  font-weight: 700;
+}
+
+/* Find a mission: four plain selects. */
+.fl-find {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem 1rem;
+}
+@media (min-width: 480px) and (max-width: 899px) {
+  .fl-find {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.fl-find-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.fl-find label {
+  color: #17324d;
+  font-weight: 700;
+}
+.fl-find select {
+  inline-size: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #7d8f99;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #24323f;
+  font: inherit;
+}
+.fl-find select:focus-visible {
+  outline: 3px solid #9a5b00;
+  outline-offset: 2px;
+}
+.fl-more-filters {
+  margin-block: 0.75rem;
+}
+.fl-more-filters > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #17324d;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fl-more-filters > .fl-verb-row {
+  margin-block: 0.5rem 1rem;
+}
+.fl-find-count {
+  margin: 0.25rem 0 0.75rem;
+  color: #24323f;
+  font-weight: 700;
+}
+/* Explore: museums, worlds and studios, one step below the missions. */
+.fl-explore-more {
+  border-block: 2px solid #17324d;
+}
+.fl-explore-more > summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  min-height: 64px;
+  padding-block: 0.9rem;
+  cursor: pointer;
+}
+.fl-explore-name {
+  color: #17324d;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.fl-explore-line {
+  color: #24323f;
+}
+.fl-explore-more[open] {
+  padding-block-end: 1.5rem;
+}
+/* Phone: the one action sits right under the heading, on the first screen in both languages. */
+@media (max-width: 559px) {
+  .fl-front-lead,
+  .fl-front-note {
+    order: 1;
+  }
+}
+@media (max-width: 559px) {
+  .fl-front .flm-label,
+  .fl-front .flm-label.is-street {
+    font-size: 29px;
+  }
+}

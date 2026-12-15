@@ -62,6 +62,7 @@ const VIEW_LOADERS = {
   // Home pulls in ~90 modules (1 MB): only the home route needs them, and the shell preloads them there (tools/sync-access-shell.mjs).
   home: () => import("./views/home.js"),
   "future-language": () => import("./views/future-language.js"),
+  "future-quick": () => import("./views/future-quick.js"),
   learn: () => import("./views/learn.js"),
   reality: () => import("./views/reality.js"),
   exhibition: () => import("./views/exhibition.js"),
@@ -331,8 +332,9 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     return { ...r, view: "vocab-academy", path: parts.slice(1), q: Object.fromEntries(q) };
   if (a === "vocabulary" && b === "mastery")
     return { ...r, view: "vocab-curriculum", id: c || "", lessonId: d || "" };
+  if (a === "future-language" && b === "quick") return { ...r, view: "future-quick", pick: q.get("pick") || "" };
   if (a === "future-language")
-    return { ...r, view: "future-language", system: b || "", id: c || "", missionId: c || "", tab: q.get("tab") || "", tier: q.get("tier") || "" };
+    return { ...r, view: "future-language", system: b || "", id: c || "", missionId: c || "", tab: q.get("tab") || "", tier: q.get("tier") || "", show: q.get("show") || "", find: { skill: q.get("skill"), time: q.get("time"), subject: q.get("subject") } };
   if (["learn", "reality", "exhibition", "tests", "family", "passport", "tools", "library", "missions", "mission", "conversation", "construction", "evidence", "growth", "speak", "task-packs", "write", "detective", "launch", "launch-studio", "teacher-launch", "lesson-builder", "classroom", "vocabulary", "lingua", "flashcards", "stories", "ladder", "puzzles", "publisher-demo", "games", "assess", "path", "scaffold", "move", "science-of-reading", "language-studios", "sor", "early", "grammar", "reader", "access-prep", "ready-plan", "explore", "language-labs", "communication", "choice-boards", "talk-table", "bridge", "architect", "simulator", "radar", "family-bridge", "skill-arcade", "dialogue-studio", "review-spanish", "independence", "puente", "say-it-right", "talk-worlds", "labs-sim", "language-galaxy", "lesson-scanner", "partner-talk", "story-bridge", "test-rehearsal", "sentence-lab", "word-hunt", "growth-story", "efficacy"].includes(a)) {
     return { ...r, view: a, id: b || "", missionId: b || "", scenarioId: b || "", tab: q.get("tab") || "" };
   }

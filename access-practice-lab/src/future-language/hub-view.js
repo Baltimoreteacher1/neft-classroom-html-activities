@@ -1,16 +1,19 @@
-// Future Language Lab: the Explore tab shows every destination in the open: museums and adventures, missions, practice, play.
+// Future Language Lab: the Explore tab leads with the front door and the mission finder; museums, practice and play sit in one Explore fold.
 
 import { BAND_INFO } from "../bands.js";
 import { guidesFoldHTML, jumpNavHTML, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
 import { html, icon, BASE, raw } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
-import { DOMAINS, domainCounts, missionDomainIds, missionDomains } from "./domains.js";
+import { missionDomains } from "./domains.js";
+import { frontDoorHTML, hasFrontDoor, QUICK_HREF } from "./front-door.js";
 import { immersionLayers } from "./immersion.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "./catalog.js";
 import { comebackCardHTML, dueWords, loadComeback } from "./comeback.js";
 import { labProgress } from "./engine-progress.js";
+import { finderHTML, matchesFinder, missionMinutes, readFinder } from "./mission-finder.js";
 import { renderWorldSVG } from "./worlds-render.js";
 import { BAND_PROFILE, GRADE_BANDS } from "./schema.js";
+import { isFinished } from "./state.js";
 
 const EXHIBITS = [
   {
@@ -95,10 +98,10 @@ export const VERBS = Object.freeze({
 });
 const VERB_ORDER = ["Explain", "Inform", "Argue", "Narrate"];
 // How many cards show before "Show all": a short first screen instead of the whole catalogue.
-const FIRST_CARDS = 6;
+const FIRST_CARDS = 4;
 
 export function missionStatus(state, mission) {
-  if (state.evidence.some((e) => e.missionId === mission.id && e.transferred)) return "done";
+  if (state.evidence.some((e) => e.missionId === mission.id && isFinished(e))) return "done";
   if (state.activeDrafts[mission.id]?.draft) return "started";
   return "new";
 }
@@ -134,11 +137,11 @@ const COVERS = {
     "Bolt ve cada lata y puede acercarse a ella. Lee los datos de sus sensores y dile a la ingeniera qué debe reparar.",
   ],
   "6-8": [
-    "w68-lunar-habitat",
-    "Where would you build a base on the Moon?",
-    "¿Dónde construirías una base en la Luna?",
-    "The crew needs sunlight for power and ice for water. Scout the crater and brief Mission Control on your choice.",
-    "La tripulación necesita luz solar para generar energía y hielo para obtener agua. Explora el cráter y explica tu decisión al centro de control.",
+    "c68-heat-action-council",
+    "Who gets cool air first?",
+    "¿Quién recibe primero un lugar fresco?",
+    "The city has $2 million for summer heat. Recommend a plan, hear what it misses, then change it or defend it.",
+    "La ciudad tiene $2 millones para el calor del verano. Recomienda un plan, escucha qué le falta y luego cámbialo o defiéndelo.",
   ],
 };
 
@@ -157,6 +160,13 @@ export function missionCoverHTML(I, band, state, soundControl = "") {
     suggested;
   if (!mission) return "";
   const useBrief = mission === suggested && !active;
+  if (hasFrontDoor(band))
+    return frontDoorHTML(I, {
+      lead: mission,
+      active: Boolean(active),
+      invite: useBrief ? [briefEn, briefEs] : CARD_INVITES[mission.id],
+      soundControl,
+    });
   const verb = VERBS[mission.keyLanguageUse];
   const art = ["garden", "ocean", "city", "lunar"].includes(mission.sceneId)
     ? renderWorldSVG(mission.sceneId)
@@ -183,6 +193,7 @@ export function missionCoverHTML(I, band, state, soundControl = "") {
           ${active ? I.T("Continue my mission", "Continuar mi misión") : I.T("Enter the mission", "Entrar en la misión")}
           ${icon("arrow-right")}
         </button>
+        <p class="fl-cover-quick"><a href="${QUICK_HREF}">${I.T("Grade 3 and up: try a 90-second mission", "Desde 3.º grado: prueba una misión de 90 segundos")}</a></p>
       </div>
       <figure class="fl-cover-scene">
         <div class="fl-cover-picture" aria-hidden="true">${art}</div>
@@ -515,6 +526,7 @@ function missionCardHTML(I, m, state) {
         )}
       </p>
       <p class="fl-mcard-lab">${I.T(sys.en, sys.es)}</p>
+      <p class="fl-mcard-lab">${I.T(`About ${missionMinutes(m)} min`, `Unos ${missionMinutes(m)} min`)}</p>
     </div>
   </li>`;
 }
@@ -522,17 +534,16 @@ function missionCardHTML(I, m, state) {
 export function exploreViewHTML(I, band, state, ui) {
   const bandMissions = missionsForBand(band);
   const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
+  const find = readFinder(ui.find);
+  const findable = bandMissions.filter((m) => matchesFinder(m, find));
   const scoped =
     ui.systemFilter === "all"
-      ? bandMissions
-      : bandMissions.filter((m) => m.system === ui.systemFilter);
+      ? findable
+      : findable.filter((m) => m.system === ui.systemFilter);
   const verbs = VERB_ORDER.filter((v) => scoped.some((m) => m.keyLanguageUse === v));
   if (ui.verbFilter !== "all" && !verbs.includes(ui.verbFilter)) ui.verbFilter = "all";
-  const domainId = ui.domainFilter || "all";
-  const inDomain =
-    domainId === "all" ? scoped : scoped.filter((m) => missionDomainIds(m).includes(domainId));
   const statusRank = { started: 0, new: 1, done: 2 };
-  const shown = inDomain
+  const shown = scoped
     .filter((m) => ui.verbFilter === "all" || m.keyLanguageUse === ui.verbFilter)
     .map((m, i) => ({ m, i, r: statusRank[missionStatus(state, m)] }))
     .sort((a, b) => a.r - b.r || a.i - b.i)
@@ -554,11 +565,11 @@ export function exploreViewHTML(I, band, state, ui) {
 
     <section class="fl-sec fl-picker" aria-labelledby="flPickTitle">
       <header class="fl-section-head">
-        <h2 id="flPickTitle" tabindex="-1">${I.T("Missions", "Misiones")}</h2>
-        <p>
-          ${I.T("What do you want to do with your words?", "¿Qué quieres hacer con tus palabras?")}
-        </p>
+        <h2 id="flPickTitle" tabindex="-1">${I.T("Find a mission", "Buscar una misión")}</h2>
       </header>
+      ${finderHTML(I, band, find)}
+      <details class="fl-more-filters" data-fl-more-filters ${ui.moreFilters || ui.verbFilter !== "all" || lab ? raw("open") : ""}>
+        <summary>${I.T("Choose by what you will do, or by lab", "Elegir por lo que harás o por laboratorio")}</summary>
       <div
         class="fl-verb-row"
         role="group"
@@ -587,33 +598,6 @@ export function exploreViewHTML(I, band, state, ui) {
           </button>`;
         })}
       </div>
-      <div class="fl-domain-row" role="group" aria-label="${I.S("Practice a language skill", "Practica una destreza del lenguaje")}">
-        <span class="fl-domain-row-label">${icon("language")} ${I.T("Practice a skill:", "Practica una destreza:")}</span>
-        ${(() => {
-          const counts = domainCounts(scoped);
-          return [
-            html`<button
-              type="button"
-              class="fl-domain-btn${domainId === "all" ? " is-on" : ""}"
-              data-fl-domain="all"
-              aria-pressed="${domainId === "all" ? "true" : "false"}"
-            >
-              ${I.T("All skills", "Todas")} <span class="fl-verb-n">${scoped.length}</span>
-            </button>`,
-            ...DOMAINS.map((d) => {
-              const on = domainId === d.id;
-              return html`<button
-                type="button"
-                class="fl-domain-btn${on ? " is-on" : ""}"
-                data-fl-domain="${d.id}"
-                aria-pressed="${on ? "true" : "false"}"
-              >
-                ${icon(d.icon)} ${I.T(d.en, d.es)} <span class="fl-verb-n">${counts[d.id]}</span>
-              </button>`;
-            }),
-          ];
-        })()}
-      </div>
       <div class="fl-browse-tools">
         <label for="flLabSelect">${I.T("Show missions from:", "Mostrar misiones de:")}</label>
         <select id="flLabSelect" class="fl-lab-select" data-fl-filter-select>
@@ -628,6 +612,7 @@ export function exploreViewHTML(I, band, state, ui) {
           })}
         </select>
       </div>
+      </details>
       ${
         lab
           ? html`<p class="fl-lab-filter-note">
@@ -638,8 +623,8 @@ export function exploreViewHTML(I, band, state, ui) {
             </p>`
           : ""
       }
-      <p class="visually-hidden" aria-live="polite">
-        ${I.S(`${shown.length} missions`, `${shown.length} misiones`)}
+      <p class="fl-find-count" aria-live="polite">
+        ${shown.length === 1 ? I.T("1 mission", "1 misión") : I.T(`${shown.length} missions`, `${shown.length} misiones`)}
       </p>
       ${
         shown.length
@@ -647,7 +632,7 @@ export function exploreViewHTML(I, band, state, ui) {
               ${cards.map((m) => missionCardHTML(I, m, state))}
             </ul>`
           : html`<p class="fl-empty-pick">
-              ${I.T("No missions match both choices.", "Ninguna misión coincide.")}
+              ${I.T("No mission fits all of these choices.", "Ninguna misión cumple todas estas opciones.")}
               <button type="button" class="fl-link-btn" data-fl-reset-pick>
                 ${I.T("Show every mission", "Ver todas")}
               </button>
@@ -666,11 +651,17 @@ export function exploreViewHTML(I, band, state, ui) {
   `;
   return html`<div class="fl-explore">
     ${comebackCardHTML(I, dueWords(loadComeback(), { missionFor: missionById }), { done: ui.comebackDone || null })}
-    ${jumpNavHTML(I)}
-    ${placesHTML(I, BAND_INFO[band]?.picker || band)}
     ${catalog}
-    ${practiceSectionHTML(I)}
-    ${playSectionHTML(I)}
+    <details class="fl-explore-more" id="flExplore" ${ui.exploreOpen ? raw("open") : ""}>
+      <summary>
+        <span class="fl-explore-name">${I.T("Explore museums, worlds and studios", "Explorar museos, mundos y estudios")}</span>
+        <span class="fl-explore-line">${I.T("Art, travel, cases, skill practice, stories and games", "Arte, viajes, casos, destrezas, cuentos y juegos")}</span>
+      </summary>
+      ${jumpNavHTML(I)}
+      ${placesHTML(I, BAND_INFO[band]?.picker || band)}
+      ${practiceSectionHTML(I)}
+      ${playSectionHTML(I)}
+    </details>
     ${guidesFoldHTML(I)}
     <details class="fl-educator-fold">
       <summary>

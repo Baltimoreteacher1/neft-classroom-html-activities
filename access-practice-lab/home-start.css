@@ -1012,6 +1012,17 @@ body:has(.lpa-bleed) {
 /* Audience doors: balanced 4-card role row on desktop (2x2 on tablet/mobile) with Language Futures as a full-width spotlight strip below. */
 .lpa-door-item.is-future-language {
   grid-column: 1 / -1;
+  flex-direction: column;
+}
+.lpa-door-second {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--s-3);
+  color: var(--ink);
+  font-weight: 700;
+  text-underline-offset: 0.25em;
 }
 @media (min-width: 860px) {
   .lpa-doors {

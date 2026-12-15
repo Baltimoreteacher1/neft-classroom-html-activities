@@ -8,7 +8,7 @@ import { passportAtlasHTML } from "./passport-atlas.js";
 import { linesHTML, loadLines } from "./keep-lines.js";
 import { timelineFrames } from "./power-tools.js";
 import { BAND_PROFILE, KEY_LANGUAGE_USES } from "./schema.js";
-import { buildLearnerProfile } from "./state.js";
+import { buildLearnerProfile, isFinished } from "./state.js";
 
 const labels = {
   first: ["My first words", "Mis primeras palabras"],
@@ -29,7 +29,7 @@ function portfolioEntry(I, entry, open) {
     <summary>
       ${mission ? html`<span class="fl-entry-art">${cardArtSVG(mission)}</span>` : ""}
       <span><strong>${I.T(entry.titleEn, entry.titleEs)}</strong>
-        <small>${entry.transferred ? I.T("Finished mission", "Misión terminada") : I.T("Work in progress", "Trabajo en curso")}</small></span>
+        <small>${isFinished(entry) ? I.T("Finished mission", "Misión terminada") : I.T("Work in progress", "Trabajo en curso")}</small></span>
     </summary>
     <div class="fl-entry-body">
       ${frames.length ? html`<dl class="fl-draft-spread">${frames.map(({ id, text }) => html`<div><dt>${I.T(...labels[id])}</dt><dd dir="auto">${text}</dd></div>`)}</dl>` : ""}
@@ -74,7 +74,7 @@ export function passportViewHTML(I, band, state) {
         ${KEY_LANGUAGE_USES.map((klu) => {
           const options = missions.filter((m) => m.keyLanguageUse === klu);
           if (!options.length) return "";
-          const next = options.find((m) => !state.evidence.some((e) => e.missionId === m.id && e.transferred)) || options[0];
+          const next = options.find((m) => !state.evidence.some((e) => e.missionId === m.id && isFinished(e))) || options[0];
           const count = prof.byKlu[klu].count;
           return html`<article class="fl-klu-card">
             <span class="fl-klu-status">${count ? I.T("In my passport", "En mi pasaporte") : I.T("New to me", "Por explorar")}</span>

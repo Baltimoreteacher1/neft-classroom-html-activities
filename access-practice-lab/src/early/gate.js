@@ -71,6 +71,7 @@ export const EARLY_VIEWS = new Set([
   "daily-discovery",
   // Future Language Lab covers K, 1, 2-3, 3-5, and 6-8 with grade-band-tailored experiences and audio-first early paths.
   "future-language",
+  "future-quick",
   // Book Studio has a K–2 program (Little Authors, src/book/programs.js) and the Book Maker writes K–2 books with
   // picture words, one-sentence pages, read-aloud and voice recording (src/book/maker-ideas.js).
   "book-studio",

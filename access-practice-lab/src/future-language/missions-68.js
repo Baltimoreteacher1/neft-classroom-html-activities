@@ -675,7 +675,7 @@ export const MISSIONS_68 = [
     languageExpectation: "Construct a nuanced policy argument weighing data, stakeholder trade-offs, counterarguments, and new evidence.",
     title: { en: "City Extreme-Heat Budget Council", es: "Consejo de Presupuesto contra Calor Extremo" },
     intro: {
-      en: "The city has $2M to protect residents before summer heat waves hit. Three strong proposals compete—each has pros and trade-offs. Defend your allocation, answer a counterargument, and revise when a new equity report arrives.",
+      en: "The city has $2M to protect residents before summer heat waves hit. Three strong proposals compete. Each one helps some people sooner than others. Defend your allocation, answer a counterargument, and revise when a new equity report arrives.",
       es: "La ciudad tiene $2M para proteger a los residentes ante olas de calor. Tres propuestas sólidas compiten con ventajas y costos. Defiende tu decisión, responde un contraargumento y ajústala ante un nuevo informe.",
     },
     purpose: {

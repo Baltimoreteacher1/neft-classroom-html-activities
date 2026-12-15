@@ -9,6 +9,7 @@
 // check marks) and as "started" once any evidence exists for it.
 
 import { SYSTEM_IDS } from "./schema.js";
+import { isFinished } from "./state.js";
 
 // The constellation's layout, shared by the static SVG (illustrations.js) and the Rive source generator
 // (scripts/rive/generate-future-engine-rml.mjs) so the two drawings cannot drift apart. Angles start at the top
@@ -40,7 +41,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
 export function labProgress(state, band, missions) {
   const bandMissions = missions.filter((m) => m.gradeBand === band);
   const evidence = Array.isArray(state?.evidence) ? state.evidence : [];
-  const done = new Set(evidence.filter((e) => e?.transferred).map((e) => e.missionId));
+  const done = new Set(evidence.filter(isFinished).map((e) => e.missionId));
   const started = new Set(evidence.map((e) => e?.missionId));
 
   const systems = SYSTEM_IDS.map((id) => {

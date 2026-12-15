@@ -92,6 +92,7 @@ import { waxSealHTML } from "../future-language/passport-atlas.js";
 import { passportViewHTML } from "../future-language/passport-view.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { engineValues, labProgress } from "../future-language/engine-progress.js";
+import { readFinder } from "../future-language/mission-finder.js";
 import {
   VERBS,
   bandPickerHTML,
@@ -135,6 +136,13 @@ import {
   updateDirectorLive,
 } from "../future-language/director-stage.js";
 import { councilStageHTML } from "../future-language/council-stage.js";
+import {
+  bindCouncilSupports,
+  councilHTML,
+  isLoopMission,
+  onCouncilEvent,
+  onCouncilInput,
+} from "../future-language/loop-council.js";
 import { cancelDictation, dictating, dictationMode, toggleDictation } from "../dictation-ui.js";
 import {
   bindAmbientPause,
@@ -155,7 +163,9 @@ const ui = {
   routeApplied: false,
   systemFilter: "all",
   verbFilter: "all", // Key Language Use chosen on the hub ("all" | "Explain" | ...)
-  domainFilter: "all", // Language domain chosen on the hub ("all" | listening | reading | speaking | writing)
+  find: null, // finder choices { skill, time, subject }; null = any (mission-finder.js)
+  exploreOpen: false, // the Explore fold (museums, studios, games)
+  moreFilters: false, // the finder's "what you will do, or by lab" fold
   showAllCards: false,
   prevDraft: {}, // missionId -> the draft tested before the latest one (for "What you changed")
   lastDraft: {}, // missionId -> the draft tested most recently
@@ -1057,7 +1067,24 @@ function engineThumbHTML(band, state) {
   </div>`;
 }
 
-export async function render(ctx) {
+/** Sheets and scene engines for the lab's own pages. A listen-loop mission needs none of them. */
+/** The hub's two folds stay as the visitor left them when a filter repaints the page. `toggle` does not bubble. */
+function keepHubFolds() {
+  if (ui.foldsBound) return;
+  ui.foldsBound = true;
+  document.addEventListener(
+    "toggle",
+    (e) => {
+      if (!e.target.isConnected) return;
+      if (e.target.id === "flExplore") ui.exploreOpen = e.target.open;
+      else if (e.target.matches?.("[data-fl-more-filters]")) ui.moreFilters = e.target.open;
+    },
+    true,
+  );
+}
+
+async function startLab() {
+  keepHubFolds();
   await Promise.all(
     [
       "future-language.css",
@@ -1072,6 +1099,8 @@ export async function render(ctx) {
       "fl-mission-discovery.css",
       "fl-bench.css",
       "fl-immersion.css",
+      "fl-loop.css",
+      "fl-front.css",
     ].map((f) => ensureStylesheet(f)),
   );
   startPartnerRive();
@@ -1079,6 +1108,10 @@ export async function render(ctx) {
   startWetlandRive();
   bindAmbientPause(composingBusy);
   bindDepth();
+}
+
+export async function render(ctx) {
+  if (!isLoopMission(missionById(ctx.route?.missionId))) await startLab();
   ui.ctx = ctx;
   bindForgeDrag();
   bindVocabZoneHover((word) => {
@@ -1095,9 +1128,12 @@ export async function render(ctx) {
     ui.transferDraft = "";
     ui.tierLinkApplied = "";
     ui.systemFilter = "all";
-    ui.domainFilter = "all";
     ui.verbFilter = "all";
-    // Deep-link support: /future-language/<system>/<missionId> or ?tab=explore|passport
+    ui.find = readFinder(ctx.route?.find);
+    ui.exploreOpen = ctx.route?.show === "explore";
+    ui.moreFilters = false;
+    // Deep-link support: /future-language/<system>/<missionId>, ?tab=explore|passport, ?show=explore, and the finder's
+    // ?skill= ?time= ?subject=
     if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
       ui.activeMissionId = ctx.route.missionId;
       ui.tab = "mission";
@@ -1126,6 +1162,16 @@ export async function render(ctx) {
 
   const bInfo = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
   const inMission = ui.tab === "mission" && Boolean(activeMission);
+  // Listen-loop missions (loop-engine.js) draw their own page in place, at the same address and in the same saved state.
+  if (inMission && isLoopMission(activeMission))
+    return {
+      title: `${I.S(activeMission.title.en, activeMission.title.es)} · Future Language Lab`,
+      html: html`${crumbsHTML([
+        [I.S("Lab", "Laboratorio"), `${BASE}/?grades=6-8`],
+        [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), `${BASE}/future-language?grades=6-8`],
+        [I.S(activeMission.title.en, activeMission.title.es), null],
+      ])}${await councilHTML(I, activeMission, ctx.route)}`,
+    };
   const heroNav = html`<div class="fl-hero-nav fl-hero-nav--bar">
     ${bandPickerHTML(I, band)}
     <div
@@ -1405,7 +1451,13 @@ function stopTour() {
   btn.textContent = I.S("Show me where to look", "Muéstrame dónde mirar");
 }
 
+const loopMission = () => {
+  const m = ui.tab === "mission" && ui.activeMissionId ? missionById(ui.activeMissionId) : null;
+  return isLoopMission(m) ? m : null;
+};
+
 export function onInput(e, ctx) {
+  if (loopMission()) return onCouncilInput(e, loopMission());
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return;
 
@@ -1513,6 +1565,24 @@ export function onInput(e, ctx) {
 }
 
 export async function onChange(e, ctx) {
+  if (loopMission() && (await onCouncilEvent(e, ctx, loopMission()))) return true;
+  const finder = e.target.closest?.("[data-fl-find]");
+  if (finder) {
+    const name = finder.dataset.flFind;
+    const url = new URL(location.href);
+    url.searchParams.set(name === "grade" ? "grades" : name, finder.value);
+    for (const key of ["skill", "time", "subject"]) if (url.searchParams.get(key) === "all") url.searchParams.delete(key);
+    if (name === "grade") await ctx.navigate(`${url.pathname}${url.search}`);
+    else {
+      ui.find = readFinder({ ...ui.find, [name]: finder.value });
+      ui.showAllCards = false;
+      history.replaceState(history.state, "", url); // the address keeps the choices, so a teacher can share them
+      await ctx.rerender();
+    }
+    document.querySelector(`[data-fl-find="${name}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+
   const labFilter = e.target.closest?.("[data-fl-filter-select]");
   if (labFilter) {
     ui.systemFilter = labFilter.value;
@@ -1563,6 +1633,7 @@ async function openGarden3D(mission, ctx, I) {
 }
 
 export async function onClick(e, ctx) {
+  if (loopMission() && (await onCouncilEvent(e, ctx, loopMission()))) return true;
   const I = i18nFor(ctx);
 
   // Case Files card (assets/casefile/): opens an evidence board in place. Practice, not an assessment; nothing is stored.
@@ -1641,14 +1712,6 @@ export async function onClick(e, ctx) {
     return true;
   }
 
-  const domainBtn = e.target.closest?.("[data-fl-domain]");
-  if (domainBtn) {
-    ui.domainFilter = domainBtn.dataset.flDomain;
-    ctx.rerender();
-    document.querySelector(`[data-fl-domain="${ui.domainFilter}"]`)?.focus({ preventScroll: true });
-    return true;
-  }
-
   const verbBtn = e.target.closest?.("[data-fl-verb]");
   if (verbBtn) {
     ui.verbFilter = verbBtn.dataset.flVerb;
@@ -1668,7 +1731,7 @@ export async function onClick(e, ctx) {
 
   if (e.target.closest?.("[data-fl-reset-pick]")) {
     ui.verbFilter = "all";
-    ui.domainFilter = "all";
+    ui.find = readFinder();
     ui.systemFilter = "all";
     ctx.rerender();
     return true;
@@ -2449,6 +2512,7 @@ export async function onClick(e, ctx) {
 /** After the page is on screen: attach the scene parallax to the layers render() just drew. */
 export function mount() {
   bindImmersion();
+  if (loopMission()) bindCouncilSupports(loopMission());
 }
 
 export function unmount() {
