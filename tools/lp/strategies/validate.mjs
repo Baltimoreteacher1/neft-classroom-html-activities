@@ -11,8 +11,8 @@ import {
   validateActivity,
   validateCatalog,
   validateForms,
-  validateLetters,
   validateHomeActivities,
+  validateLetters,
   validateModules,
   validateSupports,
 } from "./schema.mjs";
@@ -23,7 +23,9 @@ const filesArg = args.includes("--files") ? args[args.indexOf("--files") + 1] : 
 
 let errs = [];
 if (filesArg) {
-  const tax = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/lp/data/strategies/taxonomy.json"), "utf8"));
+  const tax = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "tools/lp/data/strategies/taxonomy.json"), "utf8"),
+  );
   const idx = taxonomyIndex(tax);
   for (const f of filesArg.split(",").filter(Boolean)) {
     const abs = path.resolve(ROOT, f);
@@ -52,13 +54,22 @@ const d = loadStrategyData(ROOT);
 const part = args.includes("--part") ? args[args.indexOf("--part") + 1] : null;
 if (part) {
   const planned = new Set([
-    ...JSON.parse(fs.readFileSync(path.join(ROOT, "docs/language-page/strategy-studio/assignments.json"), "utf8")).items.map((i) => i.slug),
+    ...JSON.parse(
+      fs.readFileSync(
+        path.join(ROOT, "docs/language-page/strategy-studio/assignments.json"),
+        "utf8",
+      ),
+    ).items.map((i) => i.slug),
     ...d.activities.map((a) => a.slug),
   ]);
   const run = {
     modules: () => validateModules(d.modules, d.taxonomy, planned, d.pathways),
     supports: () => validateSupports(d.supports, d.taxonomy),
-    family: () => [...validateLetters(d.letters), ...validateForms(d.forms), ...validateHomeActivities(d.homeActivities, d.taxonomy)],
+    family: () => [
+      ...validateLetters(d.letters),
+      ...validateForms(d.forms),
+      ...validateHomeActivities(d.homeActivities, d.taxonomy),
+    ],
   }[part];
   if (!run) throw new Error(`--part must be modules, supports or family`);
   errs = run();
@@ -67,7 +78,9 @@ if (part) {
   process.exit(errs.length ? 1 : 0);
 }
 errs = [
-  ...validateCatalog(d.activities, d.taxonomy, { missionIds: new Set(d.missions.map((m) => m.id)) }),
+  ...validateCatalog(d.activities, d.taxonomy, {
+    missionIds: new Set(d.missions.map((m) => m.id)),
+  }),
   ...validateModules(d.modules, d.taxonomy, new Set(d.activities.map((a) => a.slug)), d.pathways),
   ...validateSupports(d.supports, d.taxonomy),
   ...validateHomeActivities(d.homeActivities, d.taxonomy),
