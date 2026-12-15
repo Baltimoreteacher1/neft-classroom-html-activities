@@ -75,6 +75,7 @@ const externalModules = new Set(["/shared/class-platform/contract.js"]);
 // an extra round trip per level on the entry module's critical path.
 const sharedChain = new Set();
 const SHARED_PREFIX = "/shared/";
+const ASSET_PREFIX = "/assets/";
 function staticChain(entry, shared = sharedChain) {
   const seen = new Set();
   const visit = (url) => {
@@ -85,6 +86,11 @@ function staticChain(entry, shared = sharedChain) {
     else if (url.startsWith(SHARED_PREFIX) && existsSync(join(root, url.slice(1)))) {
       shared.add(url);
       source = readFileSync(join(root, url.slice(1)), "utf8");
+    } else if (url.startsWith(ASSET_PREFIX) && existsSync(join(root, url.slice(1)))) {
+      // Repo-level assets the entry imports (speech.js -> /assets/tts/clip-player.js). They are not in the import map and
+      // not announced, but a cold offline reload cannot boot without them, so they join the critical install set.
+      externalModules.add(url);
+      source = readFileSync(join(root, url.slice(1)), "utf8");
     } else return;
     seen.add(url);
     for (const [, spec] of source.matchAll(STATIC_IMPORT)) {
@@ -94,7 +100,8 @@ function staticChain(entry, shared = sharedChain) {
           ? posix.join(dirname(url), spec)
           : null;
       if (!target) continue;
-      if (target in imports || target.startsWith(SHARED_PREFIX)) visit(target);
+      if (target in imports || target.startsWith(SHARED_PREFIX) || target.startsWith(ASSET_PREFIX))
+        visit(target);
       else if (spec.startsWith("/")) externalModules.add(spec);
     }
   };

@@ -147,6 +147,9 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/views/home-hero-harbor.js?v=28766",
   "/access-practice-lab/src/hero-harbor-state.js?v=5d147",
   "/shared/class-platform/contract.js",
+  "/assets/tts/clip-player.js",
+  "/assets/tts/clip-index.js",
+  "/assets/tts/tts-key.js",
   "/shared/class-platform/assignment-lifecycle.js",
   "/shared/lp-review/labels.mjs",
   "/shared/math-language-bridge/v2.js",
@@ -3588,6 +3591,8 @@ const OUTSIDE = [
   // Cache shared Fluency modules on demand from an ACCESS client. Keep source pages and their worker outside this scope.
   /^\/math\/fluency-lab\/(?:[\w-]+\/)*[\w-]+\.js$/,
   /^\/assets\/lib\/zip-store\.js$/,
+  // The read-aloud clip player speech.js imports statically; PRECACHE_CORE saves it (tools/sync-access-shell.mjs).
+  /^\/assets\/tts\/[\w-]+\.js$/,
   /^\/assets\/mobile-access\.css$/,
   /^\/shared\/save-resume\//,
   /^\/shared\/(?:class-platform|qr|content-schema|lp-review|signals)\/[\w-]+\.m?js$/,

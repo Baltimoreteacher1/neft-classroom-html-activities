@@ -428,8 +428,48 @@ async function savesAndLinks() {
   await ctx.close();
 }
 
-// Losing the connection in the middle of the mission. A cold reload while offline is not covered: sw.js does not keep
-// /assets/tts/*.js, which speech.js imports, so no mission view boots from its cache alone.
+// A cold reload with no connection. The worker installs online, then the 90-second mission is reloaded offline: it
+// must boot from the worker's cache alone (the entry imports /assets/tts/*.js, which sync-access-shell keeps) and
+// still take a message.
+async function offlineReload() {
+  const { ctx, page } = await open({ serviceWorkers: "allow" });
+  // Driven browsers skip the worker unless the URL says ?sw=1 (registerOffline in src/main.js).
+  await page.goto(`${FL}/quick?grades=6-8&sw=1`);
+  await seen(page, "[data-lp-send]");
+  await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 20000 });
+  // The worker saves the critical set on install and the rest of the lab in the background, then writes a done marker.
+  for (
+    let i = 0;
+    i < 240 &&
+    !(await page.evaluate(async () => !!(await caches.match("/access-practice-lab/__warm-done"))));
+    i++
+  )
+    await page.waitForTimeout(500);
+  await ctx.setOffline(true);
+  await page.reload();
+  check(
+    "offline reload: the mission renders from the cache",
+    await seen(page, "[data-lp-send]").then(
+      () => true,
+      () => false,
+    ),
+  );
+  await tick(page, "lp-lever-seats");
+  await tick(page, "lp-fact-q-full");
+  await page.click("[data-lp-send]");
+  check(
+    "offline reload: a message is sent and answered",
+    await seen(page, "#lpShortReply").then(
+      () => true,
+      () => false,
+    ),
+  );
+  // Not asserted: page errors. Optional enhancements outside the lab folder (/shared/activity-tools, /lp/assets/luma,
+  // /assets/nt-chrome.js) are not in the worker's cache yet, so their dynamic imports fail offline; the mission does not need them.
+  await ctx.close();
+}
+
+// Losing the connection in the middle of the mission.
 async function offline() {
   const { ctx, page } = await open();
   await page.goto(COUNCIL);
@@ -474,6 +514,7 @@ try {
   await run("mic", micDenied);
   await run("saves", savesAndLinks);
   await run("offline", offline);
+  await run("offline reload", offlineReload);
 } finally {
   await browser.close();
   server.close();

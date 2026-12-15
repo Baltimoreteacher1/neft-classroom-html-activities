@@ -226,7 +226,13 @@ test("the critical cache contains only first-route assets and the background set
       node.getAttribute("src"),
     ),
   ];
-  const requiredExternalModules = ["/shared/class-platform/contract.js"];
+  // speech.js is on the entry chain and imports the read-aloud clip player: without these the lab cannot boot offline.
+  const requiredExternalModules = [
+    "/shared/class-platform/contract.js",
+    "/assets/tts/clip-player.js",
+    "/assets/tts/clip-index.js",
+    "/assets/tts/tts-key.js",
+  ];
   assert.ok(
     requiredExternalModules.every((url) => core.includes(url)),
     "shared modules needed during startup remain available offline",

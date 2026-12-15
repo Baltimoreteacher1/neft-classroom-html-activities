@@ -48,8 +48,11 @@ export function serveAccess({ port = 0, root } = {}) {
       res.writeHead(404);
       return res.end();
     }
+    // Pages answers the extensionless app-shell mirror as HTML (functions/access-practice-lab/[[path]].js); without it
+    // the worker would cache an octet-stream shell and a cold offline reload would download instead of render.
+    const type = p === "/access-practice-lab/app-shell" ? TYPES[".html"] : TYPES[extname(file)];
     res.writeHead(200, {
-      "content-type": TYPES[extname(file)] || "application/octet-stream",
+      "content-type": type || "application/octet-stream",
       "cache-control": "no-store",
     });
     createReadStream(file).pipe(res);
