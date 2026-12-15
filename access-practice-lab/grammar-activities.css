@@ -107,7 +107,6 @@
   color: inherit;
 }
 .gp-flips mark,
-.gp-card-btn mark,
 .gp-line mark {
   padding: 0 0.1em;
   border-bottom: 3px solid var(--desc);
@@ -217,8 +216,7 @@
 }
 .gp-word:hover:not([disabled]),
 .gp-frame:hover,
-.gp-option:hover:not([disabled]),
-.gp-card-btn:hover:not([disabled]) {
+.gp-option:hover:not([disabled]) {
   border-color: var(--room-ink);
   background: var(--room-soft);
 }
@@ -319,17 +317,6 @@
   background: var(--surface-2);
   overflow-wrap: anywhere;
 }
-.gp-match {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-3) var(--s-5);
-}
-.gp-match ul {
-  display: grid;
-  gap: var(--s-2);
-  margin-top: var(--s-2);
-}
-.gp-card-btn,
 .gp-option {
   display: flex;
   align-items: center;
@@ -345,26 +332,6 @@
   text-align: start;
   cursor: pointer;
   overflow-wrap: anywhere;
-}
-.gp-card-btn {
-  min-height: 4rem;
-  height: 100%;
-}
-.gp-card-btn.is-on {
-  border-color: var(--link);
-  background: var(--link-soft);
-  box-shadow: 0 0 0 2px var(--link);
-}
-.gp-pair {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--right);
-  color: #fff;
-  font-size: 1rem;
 }
 .gp-built {
   min-height: 4rem;
@@ -490,26 +457,8 @@
   color: var(--link);
   font-size: 1rem;
 }
-.gp-type > span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  margin-top: var(--s-1);
-}
-.gp-type label,
 .gp-text {
   font-weight: 700;
-}
-.gp-type input {
-  flex: 1 1 14rem;
-  max-width: 26rem;
-  min-height: 2.75rem;
-  padding: 0.4rem 0.8rem;
-  border: 2px solid var(--line-control);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink);
-  font: 600 1.25rem / 1.3 var(--font);
 }
 .gp-after {
   display: flex;

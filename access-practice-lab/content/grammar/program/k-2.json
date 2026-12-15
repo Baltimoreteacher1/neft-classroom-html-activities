@@ -51,6 +51,10 @@
      "I see a run.|I see a dog."
     ],
     "sort": {
+     "q": [
+      "Is it a person or a thing?",
+      "¿Es una persona o una cosa?"
+     ],
      "b": [
       [
        "person",
@@ -105,16 +109,28 @@
     },
     "scene": [
      "The girl has a ball. | o:👧⚽ = a girl and a ball = una niña y una pelota | o:👧🐶 = a girl and a dog = una niña y un perro | o:🐱⚽ = a cat and a ball = un gato y una pelota ## Girl names who. Ball names what. ## “Girl” nombra quién. “Ball” nombra qué.",
-     "The dog is at school. | s:🐶🏫 = a dog at school = un perro en la escuela | o:🐶🌳 = a dog by a tree = un perro junto a un árbol | s:🐱🏫 = a cat at school = un gato en la escuela ## Dog names who. School names where. ## “Dog” nombra quién. “School” nombra dónde."
+     "The dog is at school. | o:🐶🏫 = a dog at school = un perro en la escuela | o:🐶🌳 = a dog by a tree = un perro junto a un árbol | o:🐱🏫 = a cat at school = un gato en la escuela ## Dog names who. School names where. ## “Dog” nombra quién. “School” nombra dónde."
     ],
     "make": {
-     "s": "The dog 🐶|The girl 👧|The eat / sees|has / a ball. ⚽|a sing.",
-     "ok": "0*0 1*0"
+     "s": "The dog has|The girl has|The eat has / a ball.|a hat.|a sing.",
+     "ok": "00 01 10 11",
+     "art": {
+      "t": "r:$0$1",
+      "v": [
+       [
+        "🐶",
+        "👧",
+        null
+       ],
+       [
+        "⚽",
+        "🎩",
+        null
+       ]
+      ]
+     }
     },
-    "paint": [
-     "The {n:boy} 👦 {v:has} a {n:hat}. 🎩",
-     "The {n:cat} 🐱 {v:sees} a {n:fish}. 🐟"
-    ]
+    "fix": []
    },
    {
     "id": "action-words",
@@ -161,6 +177,10 @@
      "The dog.|The dog runs."
     ],
     "sort": {
+     "q": [
+      "Is it something you do, or a thing?",
+      "¿Es algo que haces o una cosa?"
+     ],
      "b": [
       [
        "action",
@@ -214,17 +234,28 @@
      ]
     },
     "scene": [
-     "The boy sleeps. | r:👦💤 = a boy sleeping = un niño que duerme | o:👦⚽ = a boy playing ball = un niño que juega a la pelota | r:👦🍎 = a boy eating = un niño que come ## Sleeps tells what he does. ## “Sleeps” dice qué hace.",
-     "The girl sings. | p:👧🎤🎵 = a girl singing = una niña que canta | o:👧🚲 = a girl with a bike = una niña con una bicicleta | r:👧📖 = a girl reading = una niña que lee ## Sings tells what she does. ## “Sings” dice qué hace."
+     "The boy sleeps. | r:👦💤 = a boy sleeping = un niño que duerme | o:👦⚽ = a boy playing ball = un niño que juega a la pelota | r:👦🤲🍎 = a boy eating = un niño que come ## Sleeps tells what he does. ## “Sleeps” dice qué hace.",
+     "The girl sings. | r:👧🎵 = a girl singing = una niña que canta | o:👧🚲 = a girl with a bike = una niña con una bicicleta | r:👧📖 = a girl reading = una niña que lee ## Sings tells what she does. ## “Sings” dice qué hace."
     ],
     "make": {
-     "s": "The frog 🐸|The bird 🐦 / hops. ⬆️|sings. 🎵|red.",
-     "ok": "*0 *1"
+     "s": "The frog|The bird / hops.|sings.|red.",
+     "ok": "*0 *1",
+     "art": {
+      "t": "o:$0$1",
+      "v": [
+       [
+        "🐸",
+        "🐦"
+       ],
+       [
+        "⬆️",
+        "🎵",
+        null
+       ]
+      ]
+     }
     },
-    "paint": [
-     "The {n:dog} 🐶 {v:runs}.",
-     "{n:Birds} 🐦🐦 {v:fly}."
-    ]
+    "fix": []
    },
    {
     "id": "one-or-more",
@@ -271,6 +302,10 @@
      "two cat|two cats"
     ],
     "sort": {
+     "q": [
+      "Is there one, or more than one?",
+      "¿Hay uno o más de uno?"
+     ],
      "b": [
       [
        "one",
@@ -307,8 +342,8 @@
      "🦊🦊 Two {foxes|foxs} run. ## After x, add es. ## Después de x, añade es."
     ],
     "fix": [
-     "I have two ~hat|hats~. 🎩🎩 ## Two hats: add s. ## Dos: añade s.",
-     "I see one ~suns|sun~. ☀️ ## There is one sun. ## Hay un sol."
+     "I have two ~hat|hats|hates~. 🎩🎩 ## Two hats: add s. ## Dos: añade s.",
+     "I see one ~suns|sun|sunes~. ☀️ ## There is one sun. ## Hay un sol."
     ],
     "write": {
      "p": [
@@ -332,13 +367,23 @@
      "I have one apple. | p:🍎 = one apple = una manzana | p:🍎🍎 = two apples = dos manzanas | p:🍎🍎🍎 = three apples = tres manzanas ## One apple has no s. ## “One apple” no lleva s."
     ],
     "make": {
-     "s": "I see one 🐱|I see two 🐱🐱|I see three 🐱🐱🐱 / cat.|cats.",
-     "ok": "00 11 21"
-    },
-    "paint": [
-     "Two {n:birds} 🐦🐦 {v:sing}.",
-     "The {n:cats} 🐱🐱 {v:play}."
-    ]
+     "s": "I see one|I see two|I see three / cat.|cats.",
+     "ok": "00 11 21",
+     "art": {
+      "t": "o:$0",
+      "v": [
+       [
+        "🐱",
+        "🐱🐱",
+        "🐱🐱🐱"
+       ],
+       [
+        "",
+        ""
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "question-words",
@@ -385,6 +430,10 @@
      "Who is the ball?|Where is the ball?"
     ],
     "sort": {
+     "q": [
+      "Does it answer Who? or Where?",
+      "¿Responde a Who? o a Where?"
+     ],
      "b": [
       [
        "who?",
@@ -439,17 +488,14 @@
      ]
     },
     "scene": [
-     "Where is the dog? | p:🐶❓🏠🌳 = asking for the place of the dog = pregunta por el lugar del perro | p:⏰❓ = asking for the time = pregunta por la hora | p:👤❓ = asking for a person's name = pregunta por el nombre de una persona ## Where asks for a place. ## “Where” pregunta por un lugar.",
-     "Who is it? It is Grandma. | r:👵 = a grandma = una abuela | r:🎂 = a cake = un pastel | r:🏠 = a house = una casa ## Who asks about a person. ## “Who” pregunta por una persona."
+     "Where is the cat? On the bed. | r:🐱/🛏️ = a cat on a bed = un gato en una cama | o:🐱🌳 = a cat by a tree = un gato junto a un árbol | r:🐱📦 = a cat by a box = un gato junto a una caja ## Where asks for a place. The place is the bed. ## “Where” pregunta por un lugar. El lugar es la cama.",
+     "Who is it? It is Grandma. | r:👵 = a grandma = una abuela | r:🎂 = a cake = un pastel | o:🏠 = a house = una casa ## Who asks about a person. ## “Who” pregunta por una persona."
     ],
     "make": {
      "s": "Who 🧑|Where 📍 / is my hat? 🎩|is singing? 🎤|is my bag? 🎒",
      "ok": "01 10 12"
     },
-    "paint": [
-     "Where {v:is} the {n:ball}? ⚽",
-     "Who {v:has} my {n:book}? 📕"
-    ]
+    "fix": []
    },
    {
     "id": "where-words",
@@ -499,19 +545,23 @@
      "The book is in the table.|The book is on the table."
     ],
     "sort": {
+     "q": [
+      "Which word fits the blank: in or on?",
+      "¿Qué palabra va en el espacio: in u on?"
+     ],
      "b": [
       [
        "in",
-       "adentro"
+       "in"
       ],
       [
        "on",
-       "encima"
+       "on"
       ]
      ],
      "w": [
-      "🐟 fish and water;🧦 sock and drawer;🪙 coin and pocket;🍪 cookie and jar",
-      "🎩 hat and head;🖼️ picture and wall;🍽️ plate and table;🐦 bird and roof"
+      "🐟 a fish ___ the water;🧦 a sock ___ my shoe;🪙 a coin ___ my pocket;🍪 a cookie ___ my mouth",
+      "🎩 a hat ___ my head;🖼️ a picture ___ the wall;🍽️ a plate ___ the table;🐦 a bird ___ the roof"
      ]
     },
     "tap": [
@@ -552,17 +602,32 @@
      ]
     },
     "scene": [
-     "The bird is on the house. | o:🐦/🏠 = a bird on top of a house = un pájaro encima de una casa | o:🏠🐦 = a bird next to a house = un pájaro al lado de una casa | o:🏠/🐦 = a bird below a house = un pájaro debajo de una casa ## On means on top. ## “On” significa encima.",
+     "The bird is on the house. | o:🐦/🏠 = a bird on top of a house = un pájaro encima de una casa | o:🏠🐦 = a bird next to a house = un pájaro al lado de una casa ## On means on top. ## “On” significa encima.",
      "The dog is under the umbrella. | o:☂️/🐶 = a dog below an umbrella = un perro debajo de un paraguas | o:🐶/☂️ = a dog on top of an umbrella = un perro encima de un paraguas | o:🐶🌳☂️ = a dog far from an umbrella = un perro lejos de un paraguas ## Under means below. ## “Under” significa debajo."
     ],
     "make": {
-     "s": "The cat 🐱|The ball ⚽ / is in|is on|is eat / the box. 📦|the bed. 🛏️",
-     "ok": "*0* *1*"
+     "s": "The cat|The dog / is on|is by|is eat / the box.|the bed.",
+     "ok": "*0* *1*",
+     "art": {
+      "t": "r:$0$1$2",
+      "v": [
+       [
+        "🐱",
+        "🐶"
+       ],
+       [
+        "/",
+        "",
+        null
+       ],
+       [
+        "📦",
+        "🛏️"
+       ]
+      ]
+     }
     },
-    "paint": [
-     "The {n:cat} 🐱 {v:sits} {p:on the bed}. 🛏️",
-     "A {n:bird} 🐦 {v:is} {p:in the tree}. 🌳"
-    ]
+    "fix": []
    },
    {
     "id": "describing-words",
@@ -609,6 +674,10 @@
      "a car red|a red car"
     ],
     "sort": {
+     "q": [
+      "Does the word describe a thing, or name a thing?",
+      "¿La palabra describe una cosa o nombra una cosa?"
+     ],
      "b": [
       [
        "describes",
@@ -663,16 +732,27 @@
     },
     "scene": [
      "I see a red ball. | o:🔴 = a red ball = una pelota roja | o:🔵 = a blue ball = una pelota azul | o:🟢 = a green ball = una pelota verde ## Red tells the color. ## “Red” dice el color.",
-     "The boy is sad. | r:😢 = a sad face = una cara triste | r:😀 = a happy face = una cara feliz | r:😡 = an angry face = una cara enojada ## Sad tells the feeling. ## “Sad” dice cómo se siente."
+     "The boy is sad. | r:👦😢 = a boy with a tear = un niño con una lágrima | r:👦 = a boy with a smile = un niño con una sonrisa | r:👦😡 = an angry boy = un niño enojado ## Sad tells how he feels. ## “Sad” dice cómo se siente."
     ],
     "make": {
-     "s": "I see a|I have a / big|red|run / ball. 🔴|hat. 🎩",
-     "ok": "*0* *1*"
+     "s": "I see|I have / a red ball.|a blue ball.|a jump ball.",
+     "ok": "*0 *1",
+     "art": {
+      "t": "o:👧$0$1",
+      "v": [
+       [
+        "",
+        "🤲"
+       ],
+       [
+        "🔴",
+        "🔵",
+        null
+       ]
+      ]
+     }
     },
-    "paint": [
-     "I see a {a:blue} {n:fish}. 🐟",
-     "The {a:happy} {n:dog} 🐶 plays."
-    ]
+    "fix": []
    },
    {
     "id": "whole-sentences",
@@ -719,6 +799,10 @@
      "The red ball.|The red ball rolls."
     ],
     "sort": {
+     "q": [
+      "Does it tell who and what they do, or only a piece?",
+      "¿Dice quién y qué hace, o solo un pedazo?"
+     ],
      "b": [
       [
        "whole sentence",
@@ -777,16 +861,28 @@
     },
     "scene": [
      "The cat sleeps. | r:🐱💤 = a cat sleeping = un gato que duerme | o:🐱🌳 = a cat by a tree = un gato junto a un árbol | r:🐶💤 = a dog sleeping = un perro que duerme ## Who? The cat. Does what? Sleeps. ## ¿Quién? El gato. ¿Qué hace? Duerme.",
-     "My mom reads. | r:👩📖 = a mom with a book = una mamá con un libro | r:👩🍳 = a mom cooking = una mamá que cocina | r:👦📖 = a boy with a book = un niño con un libro ## Who? My mom. Does what? Reads. ## ¿Quién? Mi mamá. ¿Qué hace? Lee."
+     "My mom reads. | r:👩📖 = a mom with a book = una mamá con un libro | r:👩🤲🥣 = a mom with a bowl = una mamá con un tazón | r:👦📖 = a boy with a book = un niño con un libro ## Who? My mom. Does what? Reads. ## ¿Quién? Mi mamá. ¿Qué hace? Lee."
     ],
     "make": {
-     "s": "The bird 🐦|My mom 👩|Sings / sings. 🎵|runs. 🏃|the ball.",
-     "ok": "00 01 10 11"
+     "s": "The bird|My mom|Sings / sings.|runs.|the ball.",
+     "ok": "00 01 10 11",
+     "art": {
+      "t": "o:$0$1",
+      "v": [
+       [
+        "🐦",
+        "👩",
+        null
+       ],
+       [
+        "🎵",
+        "💨",
+        null
+       ]
+      ]
+     }
     },
-    "paint": [
-     "{s:The dog} 🐶 {v:eats}.",
-     "{s:My friend} 🧒 {v:jumps}."
-    ]
+    "fix": []
    },
    {
     "id": "start-and-stop",
@@ -833,6 +929,10 @@
      "i am five|I am five."
     ],
     "sort": {
+     "q": [
+      "Does it tell something, or ask something?",
+      "¿Dice algo o pregunta algo?"
+     ],
      "b": [
       [
        "tells .",
@@ -897,17 +997,32 @@
      ]
     },
     "scene": [
-     "Where is the cat? | p:🐱❓ = a question about a cat = una pregunta sobre un gato | r:🐱💤 = a cat sleeping = un gato que duerme | r:🐱🍽️ = a cat eating = un gato que come ## The ? mark asks. ## El signo ? pregunta.",
-     "I see the sun. | o:☀️👀 = eyes looking at the sun in the sky = ojos que miran el sol en el cielo | n:🌙👀 = eyes looking at the moon = ojos que miran la luna | o:🌧️👀 = eyes looking at rain = ojos que miran la lluvia ## A period ends a telling sentence. ## Un punto termina una oración que cuenta algo."
+     "Where is the cat? | r:👧❔ = a girl asks something = una niña pregunta algo | r:👧❕ = a girl says something with strong feeling = una niña dice algo con emoción ## The ? mark asks. ## El signo ? pregunta.",
+     "I see the sun. | o:☀️👧 = a girl under the sun = una niña bajo el sol | n:🌙👧 = a girl under the moon = una niña bajo la luna | o:🌧️👧 = a girl in the rain = una niña bajo la lluvia ## The period shows that it tells. ## El punto muestra que dice algo."
     ],
     "make": {
-     "s": "The dog 🐶|the dog 🐶|My cat 🐱 / runs|naps / .|_",
-     "ok": "0*0 2*0"
+     "s": "The dog|the dog|My mouse / runs|naps / .|_",
+     "ok": "0*0 2*0",
+     "art": {
+      "t": "o:$0$1",
+      "v": [
+       [
+        "🐶",
+        "🐶",
+        "🐭"
+       ],
+       [
+        "💨",
+        "💤"
+       ],
+       [
+        "",
+        ""
+       ]
+      ]
+     }
     },
-    "paint": [
-     "{s:The sun} ☀️ {v:shines}.",
-     "{s:I} {v:see} a bee. 🐝"
-    ]
+    "fix": []
    }
   ],
   "g1": [
@@ -957,6 +1072,10 @@
      "I play on friday.|I play on Friday."
     ],
     "sort": {
+     "q": [
+      "Is it any name, or one special name?",
+      "¿Es un nombre común o un nombre propio?"
+     ],
      "b": [
       [
        "any name",
@@ -993,9 +1112,9 @@
      "The {cat|Cat} is asleep. 🐱 ## Cat is a common noun. ## Cat es un sustantivo común."
     ],
     "fix": [
-     "I see ~tina|Tina~. 👧 ## Tina is a special name. ## Tina es un nombre propio.",
-     "Today is ~tuesday|Tuesday~. 📅 ## Days start with a capital. ## Los días van con mayúscula en inglés.",
-     "I have a red ~Ball|ball~. 🔴 ## Ball is any ball. ## Ball es cualquier pelota."
+     "I see ~tina|Tina|TINA~. 👧 ## Tina is a special name. ## Tina es un nombre propio.",
+     "Today is ~tuesday|Tuesday|TuesDay~. 📅 ## Days start with a capital. ## Los días van con mayúscula en inglés.",
+     "I have a red ~Ball|ball|BALL~. 🔴 ## Ball is any ball. ## Ball es cualquier pelota."
     ],
     "write": {
      "p": [
@@ -1017,16 +1136,26 @@
     },
     "scene": [
      "My dog is named Max. | o:🐶/🏷️ Max = a dog with the name tag Max = un perro con la placa Max | o:🐱/🏷️ Max = a cat with the name tag Max = un gato con la placa Max | o:🐶/🏷️ Sam = a dog with the name tag Sam = un perro con la placa Sam ## Max is the dog's special name. ## “Max” es el nombre propio del perro.",
-     "A girl waves to Rosa. | o:👧👋 🏷️ Rosa = a girl waves to someone with the name tag Rosa = una niña saluda a alguien con la placa Rosa | o:👦👋 🏷️ Rosa = a boy waves to someone with the name tag Rosa = un niño saluda a alguien con la placa Rosa | o:👧👋 🏷️ Ana = a girl waves to someone with the name tag Ana = una niña saluda a alguien con la placa Ana ## Girl is any girl. Rosa is one special name. ## “Girl” es cualquier niña. “Rosa” es un nombre propio."
+     "This is my friend Marco. | o:👦Marco = a boy with the name tag Marco = un niño con la placa Marco | o:👦Sam = a boy with the name tag Sam = un niño con la placa Sam | o:👧Ana = a girl with the name tag Ana = una niña con la placa Ana ## Marco is a special name, so it starts with a capital. ## “Marco” es un nombre propio; empieza con mayúscula."
     ],
     "make": {
-     "s": "My friend is|My dog is / Marco. 👦|marco. 👦|Rosa. 👧",
-     "ok": "*0 *2"
-    },
-    "paint": [
-     "{n:Marco} 👦 {v:rides} a {n:bus}. 🚌",
-     "The {n:girl} 👧 {v:visits} {n:Texas}."
-    ]
+     "s": "My friend is|My dog is / Marco.|marco.|Rosa.",
+     "ok": "*0 *2",
+     "art": {
+      "t": "o:$0$1",
+      "v": [
+       [
+        "🧒",
+        "🐶"
+       ],
+       [
+        "Marco",
+        "marco",
+        "Rosa"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "noun-verb-match",
@@ -1074,14 +1203,18 @@
      "The cats naps.|The cats nap."
     ],
     "sort": {
+     "q": [
+      "Which word comes first: He or They?",
+      "¿Qué palabra va primero: He o They?"
+     ],
      "b": [
       [
-       "goes with He",
-       "va con He"
+       "He ___",
+       "He ___"
       ],
       [
-       "goes with They",
-       "va con They"
+       "They ___",
+       "They ___"
       ]
      ],
      "w": [
@@ -1111,9 +1244,9 @@
      "My dad {cooks|cook} soup. 🍲 ## Dad is one. ## Dad es uno."
     ],
     "fix": [
-     "He ~walk|walks~ to school. 🏫 ## He is one, so add s. ## He es uno: añade s.",
-     "The cats ~sleeps|sleep~. 🐱🐱 ## Many cats, no s. ## Muchos gatos: sin s.",
-     "The baby ~cry|cries~. 👶 ## One baby: cry changes to cries. ## Un bebé: cry cambia a cries."
+     "He ~walk|walks|walkes~ to school. 🏫 ## He is one, so add s. ## He es uno: añade s.",
+     "The cats ~sleeps|sleep|sleepes~. 🐱🐱 ## Many cats, no s. ## Muchos gatos: sin s.",
+     "The baby ~cry|cries|crys~. 👶 ## One baby: cry changes to cries. ## Un bebé: cry cambia a cries."
     ],
     "write": {
      "p": [
@@ -1121,10 +1254,10 @@
       "Di qué hace un animal. Luego di qué hacen muchos."
      ],
      "f": [
-      "One ___ ___s.",
-      "Two ___s ___."
+      "One dog ___.",
+      "Two dogs ___."
      ],
-     "w": "dog;bird;frog;run;sing;hop",
+     "w": "runs;run;digs;dig;naps;nap",
      "m": "One frog hops. Two frogs hop.",
      "c": [
       [
@@ -1142,13 +1275,26 @@
      "The birds sing. | o:🐦🐦🎵 = two birds singing = dos pájaros que cantan | o:🐦🎵 = one bird singing = un pájaro que canta ## Birds sing: many, so the verb has no s. ## “Birds sing”: son varios, el verbo no lleva s."
     ],
     "make": {
-     "s": "One frog 🐸|Two frogs 🐸🐸 / hops|hop / home. 🏠|to the pond. 💦",
-     "ok": "00* 11*"
-    },
-    "paint": [
-     "{s:The duck} 🦆 {v:swims}.",
-     "{s:The kids} 🧒🧒 {v:read}."
-    ]
+     "s": "One frog|Two frogs / hops|hop / home.|in the grass.",
+     "ok": "00* 11*",
+     "art": {
+      "t": "o:$0$1$2",
+      "v": [
+       [
+        "🐸",
+        "🐸🐸"
+       ],
+       [
+        "⬆️",
+        "⬆️"
+       ],
+       [
+        "🏠",
+        "🍃"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "pronouns",
@@ -1196,6 +1342,10 @@
      "Mia has his hat.|Mia has her hat."
     ],
     "sort": {
+     "q": [
+      "Which pronoun can take its place?",
+      "¿Qué pronombre puede ir en su lugar?"
+     ],
      "b": [
       [
        "he or she",
@@ -1238,8 +1388,8 @@
      "Give the ball to {me|I}. ⚽ ## Use me after to. ## Después de to, usa me."
     ],
     "fix": [
-     "My mom is here. ~He|She~ is happy. 👩 ## Mom is she. ## Mom es she.",
-     "The dogs ran. ~It|They~ ran fast. 🐶🐶 ## Dogs is more than one. ## Dogs es más de uno."
+     "My mom is here. ~He|She|It~ is happy. 👩 ## Mom is she. ## Mom es she.",
+     "The dogs ran. ~It|They|He~ ran fast. 🐶🐶 ## Dogs is more than one. ## Dogs es más de uno."
     ],
     "write": {
      "p": [
@@ -1264,13 +1414,24 @@
      "It is on the bed. | r:🧸/🛏️ = a toy bear on a bed = un oso de juguete en una cama | r:👦👧/🛏️ = two children on a bed = dos niños en una cama ## It stands for one thing. ## “It” reemplaza una cosa."
     ],
     "make": {
-     "s": "Ana is here. 👧|The boys are here. 👦👦|Dad is here. 👨 / She sings.|He sings.|They sing.",
-     "ok": "00 12 21"
-    },
-    "paint": [
-     "{r:She} 👧 {v:has} a {n:kite}. 🪁",
-     "{r:They} 👫 {v:eat} {n:rice}. 🍚"
-    ]
+     "s": "Ana is here.|The boys are here.|Dad is here. / She sings.|He sings.|They sing.",
+     "ok": "00 12 21",
+     "art": {
+      "t": "o:$0🎵",
+      "v": [
+       [
+        "👧",
+        "👦👦",
+        "👨"
+       ],
+       [
+        "",
+        "",
+        ""
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "yesterday-today-tomorrow",
@@ -1321,6 +1482,10 @@
      "Yesterday I play.|Yesterday I played."
     ],
     "sort": {
+     "q": [
+      "Did it happen yesterday, or will it happen tomorrow?",
+      "¿Pasó ayer o pasará mañana?"
+     ],
      "b": [
       [
        "yesterday",
@@ -1357,8 +1522,8 @@
      "Today I {play|played} with you now. ⚽ ## Now is today. ## Now es hoy."
     ],
     "fix": [
-     "Yesterday I ~help|helped~ my mom. 👩 ## Yesterday: add ed. ## Ayer: añade ed.",
-     "Tomorrow we ~walked|will walk~ to the park. 🌳 ## Tomorrow: use will. ## Mañana: usa will."
+     "Yesterday I ~help|helped|will help~ my mom. 👩 ## Yesterday: add ed. ## Ayer: añade ed.",
+     "Tomorrow we ~walked|will walk|walking~ to the park. 🌳 ## Tomorrow: use will. ## Mañana: usa will."
     ],
     "write": {
      "p": [
@@ -1366,10 +1531,10 @@
       "¿Qué hiciste ayer? ¿Qué harás mañana?"
      ],
      "f": [
-      "Yesterday I ___ed.",
+      "Yesterday I ___.",
       "Tomorrow I will ___."
      ],
-     "w": "play;help;walk;paint;cook",
+     "w": "played;helped;walked;play;help;walk",
      "m": "Yesterday I played. Tomorrow I will help my dad.",
      "c": [
       [
@@ -1383,17 +1548,30 @@
      ]
     },
     "scene": [
-     "I will plant a seed. | o:🌰👉🕳️ = a seed that is not in the ground yet = una semilla que aún no está en la tierra | o:🌳 = a big tree = un árbol grande | o:🌻 = a tall flower = una flor alta ## Will plant has not happened yet. ## “Will plant” todavía no ha pasado.",
-     "I baked a cake. | r:🎂😀 = a finished cake = un pastel terminado | r:🥚🥣 = eggs and a bowl, no cake yet = huevos y un tazón, aún sin pastel ## Baked means it is done. ## “Baked” significa que ya terminó."
+     "I will plant a seed. | o:👧🌰 = a girl with a seed and no plant yet = una niña con una semilla, aún sin planta | o:👧🌻 = a girl next to a tall flower = una niña junto a una flor alta ## Will plant has not happened yet. ## “Will plant” todavía no ha pasado.",
+     "I baked a cake. | r:👦🤲🎂 = a boy with a finished cake = un niño con un pastel terminado | r:👦🥚🥣 = a boy with an egg and a bowl, no cake yet = un niño con un huevo y un tazón, aún sin pastel ## Baked ends in ed. The cake is finished. ## “Baked” termina en ed. El pastel está terminado."
     ],
     "make": {
-     "s": "Yesterday I|Tomorrow I / walked|will walk / to school. 🏫|home. 🏠",
-     "ok": "00* 11*"
-    },
-    "paint": [
-     "Yesterday {r:we} {v:played} {n:soccer}. ⚽",
-     "Tomorrow {r:I} {v:will help} {n:Mom}. 👩"
-    ]
+     "s": "Yesterday I|Tomorrow I / walked|will walk / to school.|home.",
+     "ok": "00* 11*",
+     "art": {
+      "t": "o:🧒🚶$2",
+      "v": [
+       [
+        "",
+        ""
+       ],
+       [
+        "",
+        ""
+       ],
+       [
+        "🏫",
+        "🏠"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "adjectives",
@@ -1441,6 +1619,10 @@
      "a house blue|a blue house"
     ],
     "sort": {
+     "q": [
+      "Does it tell how a thing looks, or how it feels when you touch it?",
+      "¿Dice cómo se ve una cosa o cómo se siente al tocarla?"
+     ],
      "b": [
       [
        "how it looks",
@@ -1453,7 +1635,7 @@
      ],
      "w": [
       "🟢 green;⭕ round;✨ shiny;📏 tall",
-      "🧸 soft;🧊 cold;🪨 rough;🍯 sticky"
+      "🧸 soft;🧊 cold;🍞 warm;🍯 sticky"
      ]
     },
     "tap": [
@@ -1477,7 +1659,7 @@
      "🥁 The drum is {loud|sweet}. ## Loud tells how it sounds. ## Loud dice cómo suena."
     ],
     "fix": [
-     "I have three ~greens|green~ pencils. ✏️ ## No s on an adjective. ## El adjetivo va sin s.",
+     "I have three ~greens|green|greenes~ pencils. ✏️ ## No s on an adjective. ## El adjetivo va sin s.",
      "The ice is ~hot|cold|loud~. 🧊 ## Ice feels cold. ## El hielo está frío."
     ],
     "write": {
@@ -1486,10 +1668,10 @@
       "Describe una comida. Di cómo se ve o a qué sabe."
      ],
      "f": [
-      "I like ___ ___.",
-      "It is ___."
+      "I like ___ apples.",
+      "My bread is ___."
      ],
-     "w": "sweet;red;warm;soft;crunchy;apples;bread;rice",
+     "w": "sweet;red;warm;soft;crunchy",
      "m": "I like crunchy apples. They are sweet.",
      "c": [
       [
@@ -1503,17 +1685,13 @@
      ]
     },
     "scene": [
-     "I see a happy dog and a sad cat. | o:🐶😀/🐱😢 = a happy dog and a sad cat = un perro feliz y un gato triste | o:🐶😢/🐱😀 = a sad dog and a happy cat = un perro triste y un gato feliz ## Happy tells about the dog. Sad tells about the cat. ## “Happy” describe al perro. “Sad” describe al gato.",
-     "We have hot soup. | r:🍲♨️ = soup with steam = sopa con vapor | r:🍦❄️ = cold ice cream = helado frío | r:🍲❄️ = cold soup = sopa fría ## Hot tells how the soup feels. ## “Hot” dice cómo se siente la sopa."
+     "I see a happy dog and a sad cat. | o:🐶😊🐱😢 = a happy dog and a sad cat = un perro feliz y un gato triste | o:🐶😢🐱😊 = a sad dog and a happy cat = un perro triste y un gato feliz ## Happy tells about the dog. Sad tells about the cat. ## “Happy” describe al perro. “Sad” describe al gato.",
+     "We have hot soup. | r:♨️/🍲 = soup with steam = sopa con vapor | r:🍦 = ice cream = helado ## Hot tells how the soup feels. ## “Hot” dice cómo se siente la sopa."
     ],
     "make": {
      "s": "I have a|I see a / soft|sweep|small / kitten. 🐱|pillow. 🛏️",
      "ok": "*0* *2*"
-    },
-    "paint": [
-     "The {a:loud} {n:truck} 🚚 {v:stops}.",
-     "A {a:green} {n:frog} 🐸 {v:jumps}."
-    ]
+    }
    },
    {
     "id": "joining-words",
@@ -1560,6 +1738,10 @@
      "I ran because I was late so.|I ran because I was late."
     ],
     "sort": {
+     "q": [
+      "Does it tell why, or what happens next?",
+      "¿Dice por qué o qué pasa después?"
+     ],
      "b": [
       [
        "tells why (because)",
@@ -1620,16 +1802,30 @@
     },
     "scene": [
      "I have a cat and a dog. | r:🐱🐶 = a cat and a dog = un gato y un perro | r:🐱 = only a cat = solo un gato | r:🐶 = only a dog = solo un perro ## And adds. You need both. ## “And” suma. Necesitas los dos.",
-     "It rained, so I used an umbrella. | o:🌧️➡️☂️ = rain, then an umbrella = lluvia y después un paraguas | o:☀️➡️☂️ = sun, then an umbrella = sol y después un paraguas | o:🌧️➡️🕶️ = rain, then sunglasses = lluvia y después lentes de sol ## So tells what happened next. ## “So” dice qué pasó después."
+     "It rained, so I used an umbrella. | o:🌧️👧☂️ = a girl with an umbrella in the rain = una niña con paraguas bajo la lluvia | o:☀️👧☂️ = a girl with an umbrella in the sun = una niña con paraguas bajo el sol | o:🌧️👧💦 = a wet girl in the rain, with no umbrella = una niña mojada bajo la lluvia, sin paraguas ## So tells what happened next: she used an umbrella. ## “So” dice qué pasó después: usó un paraguas."
     ],
     "make": {
-     "s": "I smile 😀|I dance 💃 / because|or / I am happy. 🎉|my friend is here. 🧒",
-     "ok": "*0*"
+     "s": "I smile|I dance / because|or / I am happy.|my friend is here.",
+     "ok": "*0*",
+     "art": {
+      "t": "o:👧$0$2",
+      "v": [
+       [
+        "😊",
+        "🕺"
+       ],
+       [
+        "",
+        ""
+       ],
+       [
+        "",
+        "🧒"
+       ]
+      ]
+     }
     },
-    "paint": [
-     "{n:Mom} 👩 {j:and} {n:Dad} 👨 {v:cook}.",
-     "{r:I} {v:ran}, {j:so} {r:I} {v:am} tired. 😴"
-    ]
+    "fix": []
    },
    {
     "id": "a-an-the-this",
@@ -1677,6 +1873,10 @@
      "this shoes|these shoes"
     ],
     "sort": {
+     "q": [
+      "Say the word. Does it need a or an?",
+      "Di la palabra. ¿Lleva a o an?"
+     ],
      "b": [
       [
        "a",
@@ -1713,8 +1913,8 @@
      "{This|These} bag is heavy. 🎒 ## Bag is one. ## Bag es uno."
     ],
     "fix": [
-     "I ate ~a|an~ egg. 🥚 ## Egg starts with a vowel sound. ## Egg empieza con sonido de vocal.",
-     "~This|These~ shoes are red. 👟👟 ## Shoes is more than one. ## Shoes es más de uno."
+     "I ate ~a|an|these~ egg. 🥚 ## Egg starts with a vowel sound. ## Egg empieza con sonido de vocal.",
+     "~This|These|A~ shoes are red. 👟👟 ## Shoes is more than one. ## Shoes es más de uno."
     ],
     "write": {
      "p": [
@@ -1734,17 +1934,28 @@
      ]
     },
     "scene": [
-     "These apples are red. | p:👇/🍎🍎🍎 = three red apples close to you = tres manzanas rojas cerca de ti | p:👇/🍎 = one red apple close to you = una manzana roja cerca de ti | p:👇/🍏🍏🍏 = three green apples close to you = tres manzanas verdes cerca de ti ## These means many, near you. ## “These” significa varios, cerca de ti.",
+     "These apples are red. | p:👧👈🍎🍎🍎 = a girl points to three red apples = una niña señala tres manzanas rojas | p:👧👈🍎 = a girl points to one red apple = una niña señala una manzana roja | p:👧👈🍏🍏🍏 = a girl points to three green apples = una niña señala tres manzanas verdes ## These means many, near you. ## “These” significa varios, cerca de ti.",
      "I want an orange. | p:🍊 = one orange = una naranja | p:🍊🍊🍊 = three oranges = tres naranjas | p:🍌 = one banana = un plátano ## An means one. Orange starts with a vowel sound. ## “An” significa uno. “Orange” empieza con sonido de vocal."
     ],
     "make": {
-     "s": "I see a|I see an / egg. 🥚|cup. ☕|apple. 🍎|dog. 🐶",
-     "ok": "10 01 12 03"
-    },
-    "paint": [
-     "An {n:ant} 🐜 {v:eats} an {n:apple}. 🍎",
-     "These {n:shoes} 👟 {v:are} {a:new}."
-    ]
+     "s": "I see a|I see an / egg.|cup.|apple.|dog.",
+     "ok": "10 01 12 03",
+     "art": {
+      "t": "r:$1",
+      "v": [
+       [
+        "",
+        ""
+       ],
+       [
+        "🥚",
+        "☕",
+        "🍎",
+        "🐶"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "kinds-of-sentences",
@@ -1793,6 +2004,10 @@
      "You are sad?|Are you sad?"
     ],
     "sort": {
+     "q": [
+      "Does it tell something, or ask something?",
+      "¿Dice algo o pregunta algo?"
+     ],
      "b": [
       [
        "tells",
@@ -1860,17 +2075,14 @@
      ]
     },
     "scene": [
-     "Is it raining? | p:🤔🌧️❓ = someone asks about rain = alguien pregunta por la lluvia | p:😮🌧️❗ = someone shouts about rain = alguien grita por la lluvia ## The question mark shows it asks. ## El signo de pregunta muestra que pregunta.",
-     "I won! | o:🏆🤩 = a very excited winner = un ganador muy emocionado | r:😴 = a sleepy face = una cara con sueño | p:🤔❓ = a face with a question = una cara con una pregunta ## The exclamation mark shows strong feeling. ## El signo de exclamación muestra una emoción fuerte."
+     "Is it raining? | o:🌧️👦❔ = a boy in the rain asks something = un niño bajo la lluvia pregunta algo | o:🌧️👦❕ = a boy in the rain shouts something = un niño bajo la lluvia grita algo ## The question mark shows that he asks. ## El signo de pregunta muestra que pregunta.",
+     "I won! | o:👧❕🏆 = a girl with a trophy shouts something = una niña con un trofeo grita algo | o:👧❔🏆 = a girl with a trophy asks something = una niña con un trofeo pregunta algo ## The exclamation mark shows strong feeling. ## El signo de exclamación muestra una emoción fuerte."
     ],
     "make": {
      "s": "I like the ball ⚽|Can we play 🧒|Where is the ball ⚽ / .|?",
      "ok": "00 11 21"
     },
-    "paint": [
-     "{v:Do} {r:you} {v:like} {n:pizza}? 🍕",
-     "{r:We} {v:won} the {n:game}! 🏆"
-    ]
+    "fix": []
    }
   ],
   "g2": [
@@ -1919,6 +2131,10 @@
      "The team are here.|The team is here."
     ],
     "sort": {
+     "q": [
+      "Does the word name a group, or just one?",
+      "¿La palabra nombra un grupo o solo uno?"
+     ],
      "b": [
       [
        "a group",
@@ -1952,12 +2168,12 @@
      "A {flock|pencil} of geese landed. 🪿 ## Flock is a group of birds. ## Flock es un grupo de aves.",
      "We saw a {school|herd} of fish. 🐟 ## A group of fish is a school. ## Un grupo de peces es a school.",
      "My family {eats|eat} together. 🍽️ ## The family acts as one group. ## La familia actúa como un grupo.",
-     "A {pack|bunch} of wolves howled. 🐺 ## Wolves live in a pack. ## Los lobos viven en manada: pack.",
+     "A {pack|bowl} of wolves howled. 🐺 ## Wolves live in a pack. ## Los lobos viven en manada: pack.",
      "She bought a {bunch|team} of bananas. 🍌 ## Fruit comes in a bunch. ## La fruta viene en a bunch."
     ],
     "fix": [
-     "The class ~are|is~ quiet today. 🤫 ## One class, so use is. ## Una clase: usa is.",
-     "A herd of cows ~walk|walks~ by. 🐄 ## One herd, so add s. ## Una manada: añade s."
+     "The class ~are|is|be~ quiet today. 🤫 ## One class, so use is. ## Una clase: usa is.",
+     "A herd of cows ~walk|walks|walkes~ by. 🐄 ## One herd, so add s. ## Una manada: añade s."
     ],
     "write": {
      "p": [
@@ -1986,13 +2202,28 @@
      "The team cheered. | o:⛹️⛹️⛹️🎉 = a group of players celebrating = un grupo de jugadores que celebra | o:⛹️🎉 = one player celebrating = un jugador que celebra ## A team is a group. ## “Team” es un grupo."
     ],
     "make": {
-     "s": "A flock of|A team of|A herd of / birds 🐦🐦🐦|players ⛹️⛹️⛹️|cows 🐄🐄🐄 / is here.|is near us.",
-     "ok": "00* 11* 22*"
-    },
-    "paint": [
-     "The {n:class} 🧒🧒🧒 {v:sings} a {n:song}. 🎵",
-     "A {n:swarm} of {n:bees} 🐝🐝🐝 {v:buzzes}."
-    ]
+     "s": "A flock of|A team of|A pack of / birds|players|wolves / is here.|is near us.",
+     "ok": "00* 11* 22*",
+     "art": {
+      "t": "o:$1",
+      "v": [
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "🐦🐦🐦",
+        "👦⚽👧🧒",
+        "🐺🐺🐺"
+       ],
+       [
+        "",
+        ""
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "irregular-plurals",
@@ -2041,6 +2272,10 @@
      "many childrens|many children"
     ],
     "sort": {
+     "q": [
+      "Does the word mean one, or more than one?",
+      "¿La palabra significa uno o más de uno?"
+     ],
      "b": [
       [
        "one",
@@ -2078,9 +2313,9 @@
      "Some {people|persons} like tea. ☕ ## People is the everyday plural of person. ## People es el plural común de person."
     ],
     "fix": [
-     "My ~foots|feet~ hurt. 🦶 ## Foot changes to feet. ## Foot cambia a feet.",
-     "Two ~mans|men~ fixed the road. 👷 ## Man changes to men. ## Man cambia a men.",
-     "All the ~childs|children~ laughed. 🧒 ## Child changes to children. ## Child cambia a children."
+     "My ~foots|feet|feets~ hurt. 🦶 ## Foot changes to feet. ## Foot cambia a feet.",
+     "Two ~mans|men|mens~ fixed the road. 👷 ## Man changes to men. ## Man cambia a men.",
+     "All the ~childs|children|childrens~ laughed. 🧒 ## Child changes to children. ## Child cambia a children."
     ],
     "write": {
      "p": [
@@ -2109,13 +2344,27 @@
      "A mouse ran by the geese. | o:🐭💨🪿🪿 = one mouse and two geese = un ratón y dos gansos | o:🐭🐭💨🪿 = two mice and one goose = dos ratones y un ganso | o:🐭💨🪿 = one mouse and one goose = un ratón y un ganso ## Mouse is one. Geese is more than one. ## “Mouse” es uno. “Geese” es más de uno."
     ],
     "make": {
-     "s": "One|Two|Three / mouse 🐭|mice 🐭🐭 / ran away.|hid.",
-     "ok": "00* 11* 21*"
-    },
-    "paint": [
-     "My {n:feet} 🦶🦶 {v:are} {a:cold}.",
-     "Three {n:women} 👩👩👩 {v:drive} {n:trucks}. 🚚"
-    ]
+     "s": "One|Two|Three / mouse|mice / ran away.|slept.",
+     "ok": "00* 11* 21*",
+     "art": {
+      "t": "o:$0$2",
+      "v": [
+       [
+        "🐭",
+        "🐭🐭",
+        "🐭🐭🐭"
+       ],
+       [
+        "",
+        ""
+       ],
+       [
+        "💨",
+        "💤"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "reflexive-pronouns",
@@ -2165,6 +2414,10 @@
      "They did it theirselves.|They did it themselves."
     ],
     "sort": {
+     "q": [
+      "Is it about one person or thing, or more than one?",
+      "¿Habla de una persona o cosa, o de más de una?"
+     ],
      "b": [
       [
        "one (-self)",
@@ -2199,11 +2452,11 @@
      "Maya made {herself|himself} a snack. 🥨 ## Maya is she, so herself. ## Maya es she: herself.",
      "The boys dressed {themselves|himself}. 👕 ## Boys is more than one. ## Boys es más de uno.",
      "We introduced {ourselves|myself}. 👋 ## We goes with ourselves. ## We va con ourselves.",
-     "The dog scratched {itself|herself}. 🐕 ## We used it for this dog. ## Usamos it para este perro."
+     "The dog scratched {itself|themselves}. 🐕 ## We used it for this dog. ## Usamos it para este perro."
     ],
     "fix": [
-     "He cut ~hisself|himself~. ✂️ ## The word is himself. ## La palabra es himself.",
-     "They washed ~theirselves|themselves~. 🧼 ## The word is themselves. ## La palabra es themselves."
+     "He cut ~hisself|himself|herself~. ✂️ ## The word is himself. ## La palabra es himself.",
+     "They washed ~theirselves|themselves|himself~. 🧼 ## The word is themselves. ## La palabra es themselves."
     ],
     "write": {
      "p": [
@@ -2224,17 +2477,13 @@
      ]
     },
     "scene": [
-     "The cat washes itself. | r:🐱🧼🐱 = a cat washing its own fur = un gato que se lava a sí mismo | r:👧🧼🐱 = a girl washing a cat = una niña que lava un gato ## Itself means the cat does it to the cat. ## “Itself” significa que el gato se lo hace a sí mismo.",
-     "She drew herself. | s:👧🖍️/🖼️👧 = a girl drawing a girl who looks like her = una niña que se dibuja a sí misma | s:👧🖍️/🖼️🐶 = a girl drawing a dog = una niña que dibuja un perro ## Herself means she drew her own picture. ## “Herself” significa que dibujó su propia imagen."
+     "The cat washes itself. | r:🐱🧼 = a cat washing its own fur = un gato que se lava a sí mismo | r:👧🐱🧼 = a girl washing a cat = una niña que lava un gato ## Itself means the cat does it to the cat. ## “Itself” significa que el gato se lo hace a sí mismo.",
+     "She drew herself. | s:👧🪞 = a girl drawing a girl who looks like her = una niña que se dibuja a sí misma | s:👧🎴 = a girl drawing a dog = una niña que dibuja un perro ## Herself means she drew her own picture. ## “Herself” significa que dibujó su propia imagen."
     ],
     "make": {
      "s": "I 🙋|She 👧|They 👫 / hurt|taught / myself.|herself.|themselves.",
      "ok": "0*0 1*1 2*2"
-    },
-    "paint": [
-     "{s:We} 👫 {v:made} {r:ourselves} lunch. 🥪",
-     "{s:The boy} 👦 {v:dressed} {r:himself}. 👕"
-    ]
+    }
    },
    {
     "id": "irregular-past",
@@ -2283,6 +2532,10 @@
      "She telled me.|She told me."
     ],
     "sort": {
+     "q": [
+      "Is the verb about now or the past?",
+      "¿El verbo habla de ahora o del pasado?"
+     ],
      "b": [
       [
        "now",
@@ -2320,9 +2573,9 @@
      "I {hid|hided} behind the tree and nobody found me. 🌳 ## Hide changes to hid. ## Hide cambia a hid."
     ],
     "fix": [
-     "We ~goed|went~ to the park. 🌳 ## Go changes to went. ## Go cambia a went.",
-     "I ~runned|ran~ fast. 🏃 ## Run changes to ran. ## Run cambia a ran.",
-     "He ~sitted|sat~ down. 🪑 ## Sit changes to sat. ## Sit cambia a sat."
+     "We ~goed|went|wented~ to the park. 🌳 ## Go changes to went. ## Go cambia a went.",
+     "I ~runned|ran|runed~ fast. 🏃 ## Run changes to ran. ## Run cambia a ran.",
+     "He ~sitted|sat|sated~ down. 🪑 ## Sit changes to sat. ## Sit cambia a sat."
     ],
     "write": {
      "p": [
@@ -2344,16 +2597,30 @@
     },
     "scene": [
      "The egg broke. | r:🍳 = an egg out of its shell = un huevo fuera del cascarón | r:🥚 = a whole egg = un huevo entero ## Broke is the past of break. It already happened. ## “Broke” es el pasado de “break”. Ya pasó.",
-     "We ate the pizza. | r:🍽️😋 = an empty plate and a happy face = un plato vacío y una cara contenta | r:🍕🍽️ = a pizza next to a plate = una pizza junto a un plato ## Ate is the past of eat. The pizza is gone. ## “Ate” es el pasado de “eat”. Ya no hay pizza."
+     "We ate the pizza. | r:👫🍽️ = two children and an empty plate = dos niños y un plato vacío | r:👫🍕 = two children and a pizza = dos niños y una pizza ## Ate is the past of eat. The pizza is gone. ## “Ate” es el pasado de “eat”. Ya no hay pizza."
     ],
     "make": {
-     "s": "Yesterday we|Last week we / went|goed|ran / home. 🏠|to the park. 🌳",
-     "ok": "*0* *2*"
-    },
-    "paint": [
-     "{s:Nana} 👵 {v:told} {n:a story}. 📖",
-     "{s:The kids} 🧒🧒 {v:sat} {p:on the rug}."
-    ]
+     "s": "Yesterday we|Last week we / went|goed|ran / home.|to the park.",
+     "ok": "*0* *2*",
+     "art": {
+      "t": "o:👧$1👦$1$2",
+      "v": [
+       [
+        "",
+        ""
+       ],
+       [
+        "🚶",
+        "🚶",
+        "💨"
+       ],
+       [
+        "🏠",
+        "🌳"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "adjective-or-adverb",
@@ -2400,6 +2667,10 @@
      "She sings beautiful.|She sings beautifully."
     ],
     "sort": {
+     "q": [
+      "Does the word describe a noun, or tell how an action happens?",
+      "¿La palabra describe un sustantivo o dice cómo pasa una acción?"
+     ],
      "b": [
       [
        "adjective",
@@ -2437,8 +2708,8 @@
      "He runs very {fast|fastly}. 🏃 ## Fast does not change. ## Fast no cambia."
     ],
     "fix": [
-     "Please walk ~slow|slowly~ in the hall. 🚶 ## How do you walk? Slowly. ## ¿Cómo caminas? Slowly.",
-     "I like this ~softly|soft~ pillow. 🛏️ ## Soft describes the pillow. ## Soft describe la almohada."
+     "Please walk ~slow|slowly|slowness~ in the hall. 🚶 ## How do you walk? Slowly. ## ¿Cómo caminas? Slowly.",
+     "I like this ~softly|soft|softness~ pillow. 🛏️ ## Soft describes the pillow. ## Soft describe la almohada."
     ],
     "write": {
      "p": [
@@ -2446,9 +2717,9 @@
       "Escribe cómo se mueve un animal."
      ],
      "f": [
-      "The ___ ___ moves ___."
+      "The big ___ moves ___."
      ],
-     "w": "big;tiny;turtle;horse;slowly;quickly;quietly",
+     "w": "turtle;horse;snail;slowly;quickly;quietly",
      "m": "The tiny ant walks quickly.",
      "c": [
       [
@@ -2462,17 +2733,31 @@
      ]
     },
     "scene": [
-     "The quiet baby smiled. | r:👶🤫😊 = a quiet, smiling baby = un bebé callado que sonríe | r:👶📢😭 = a loud, crying baby = un bebé ruidoso que llora ## Quiet is an adjective. It describes the baby. ## “Quiet” es un adjetivo. Describe al bebé.",
-     "The boy ran quickly. | o:👦💨💨 = a boy running fast = un niño que corre rápido | o:👦🐌 = a boy moving as slowly as a snail = un niño lento como un caracol ## Quickly is an adverb. It tells how he ran. ## “Quickly” es un adverbio. Dice cómo corrió."
+     "The quiet baby smiled. | r:👶😊 = a quiet, smiling baby = un bebé callado que sonríe | r:👶😭 = a loud, crying baby = un bebé ruidoso que llora ## Quiet is an adjective. It describes the baby. ## “Quiet” es un adjetivo. Describe al bebé.",
+     "The boy ran quickly. | o:👦💨⚡ = a boy running fast = un niño que corre rápido | o:👦🚶🐌 = a boy moving as slowly as a snail = un niño lento como un caracol ## Quickly is an adverb. It tells how he ran. ## “Quickly” es un adverbio. Dice cómo corrió."
     ],
     "make": {
-     "s": "The slow|The slowly / turtle 🐢|snail 🐌 / eats quietly.|eats quiet.|sleeps deeply. 💤",
-     "ok": "0*0 0*2"
-    },
-    "paint": [
-     "The {a:brave} {n:girl} 👧 {v:spoke} {d:loudly}. 📢",
-     "{n:Snow} ❄️ {v:fell} {d:softly}."
-    ]
+     "s": "The slow|The slowly / turtle|snail / eats quietly.|eats quiet.|sleeps deeply.",
+     "ok": "0*0 0*2",
+     "art": {
+      "t": "o:$1$2",
+      "v": [
+       [
+        "",
+        ""
+       ],
+       [
+        "🐢",
+        "🐌"
+       ],
+       [
+        "🍃",
+        "🍃",
+        "💤"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "simple-and-compound",
@@ -2519,6 +2804,10 @@
      "It rained we stayed in.|It rained, so we stayed in."
     ],
     "sort": {
+     "q": [
+      "Is it one sentence, or two sentences joined?",
+      "¿Es una oración o son dos oraciones unidas?"
+     ],
      "b": [
       [
        "simple",
@@ -2559,11 +2848,11 @@
     "pick": [
      "The pan was hot, {so|or} I used a mitt. 🧤 ## Using a mitt is what happened next. ## Usar el guante es el resultado.",
      "I wanted to play, {but|so} it was raining. 🌧️ ## The rain changes the plan. ## La lluvia cambia el plan.",
-     "We can read, {or|but} we can draw. 🖍️ ## It gives a choice. ## Da a elegir.",
+     "Do you want to read, {or|so} do you want to draw? 🖍️ ## Or gives a choice. ## “Or” da a elegir.",
      "Mom drove, {and|or} I looked out the window. 🚗 ## Two things happened together. ## Pasaron dos cosas juntas."
     ],
     "fix": [
-     "I was late, ~or|so|but~ I ran. 🏃 ## Running is the result. ## Correr es el resultado.",
+     "It was cold, ~or|so|but~ I wore a coat. 🧥 ## So tells what happened because it was cold. ## “So” dice qué pasó porque hacía frío.",
      "The soup is hot, ~so|but|or~ I like it that way. 🍲 ## But shows a surprise. ## But muestra algo inesperado."
     ],
     "write": {
@@ -2589,17 +2878,30 @@
      ]
     },
     "scene": [
-     "Ben swam, and Mia ran. | o:👦🏊/👧🏃 = a boy swimming and a girl running = un niño que nada y una niña que corre | o:👦🏊/👧🏊 = a boy and a girl both swimming = un niño y una niña que nadan | o:👦🏃/👧🏃 = a boy and a girl both running = un niño y una niña que corren ## Two sentences tell two actions. ## Dos oraciones dicen dos acciones.",
-     "The sun came out, but it was cold. | o:☀️🥶 = sun and a cold face = sol y una cara con frío | o:☀️🥵 = sun and a hot face = sol y una cara con calor | o:🌧️🥶 = rain and a cold face = lluvia y una cara con frío ## But joins two ideas that do not seem to match. ## “But” une dos ideas que contrastan."
+     "Ben swam, and Mia ran. | w:👦🏊+o:👧💨 = a boy swimming and a girl running = un niño que nada y una niña que corre | w:👦🏊+w:👧🏊 = a boy and a girl both swimming = un niño y una niña que nadan | o:👦💨+o:👧💨 = a boy and a girl both running = un niño y una niña que corren ## Two sentences tell two actions. ## Dos oraciones dicen dos acciones.",
+     "The sun came out, but it was cold. | o:☀️👦🧣 = sun and a boy in a coat and scarf = sol y un niño con abrigo y bufanda | o:☀️👦 = sun and a boy in a T-shirt = sol y un niño en camiseta | o:🌧️👦🧣 = rain and a boy in a coat and scarf = lluvia y un niño con abrigo y bufanda ## But joins two ideas that do not match: sun and cold. ## “But” une dos ideas que contrastan: sol y frío."
     ],
     "make": {
-     "s": "It rained, 🌧️|It rained 🌧️ / and|so / we got wet. 💦|we stayed inside. 🏠",
-     "ok": "0**"
-    },
-    "paint": [
-     "{c:The dog barked}, 🐶 {j:so} {c:the cat hid}. 🐱",
-     "{c:I can draw}, 🖍️ {j:or} {c:I can read}. 📖"
-    ]
+     "s": "It rained,|It rained / and|so / we got wet.|we stayed inside.",
+     "ok": "0**",
+     "art": {
+      "t": "$2",
+      "v": [
+       [
+        "",
+        ""
+       ],
+       [
+        "",
+        ""
+       ],
+       [
+        "o:🌧️👧💦👦💦",
+        "r:🌧️👧👦"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "apostrophes",
@@ -2647,6 +2949,10 @@
      "I dont know.|I don't know."
     ],
     "sort": {
+     "q": [
+      "What does the apostrophe show?",
+      "¿Qué muestra el apóstrofo?"
+     ],
      "b": [
       [
        "missing letters",
@@ -2684,8 +2990,8 @@
      "The {bird's|birds} wing is hurt. 🐦 ## The wing belongs to one bird. ## El ala es de un pájaro."
     ],
     "fix": [
-     "I ~cant|can't~ reach it. 🙆 ## Can't is cannot. ## Can't es cannot.",
-     "This is ~Mias|Mia's~ book. 📕 ## The book belongs to Mia. ## El libro es de Mia."
+     "I ~cant|can't|ca'nt~ reach it. 🙆 ## Can't is cannot. ## Can't es cannot.",
+     "This is ~Mias|Mia's|Mias'~ book. 📕 ## The book belongs to Mia. ## El libro es de Mia."
     ],
     "write": {
      "p": [
@@ -2710,17 +3016,31 @@
      ]
     },
     "scene": [
-     "This is the dog's ball. | o:🐶➡️⚽ = a dog with its ball = un perro con su pelota | o:🐱➡️⚽ = a cat with its ball = un gato con su pelota | o:👧➡️⚽ = a girl with her ball = una niña con su pelota ## Dog's tells who owns the ball. ## “Dog's” dice de quién es la pelota.",
+     "This is the dog's ball. | o:🐶⚽ = a dog with its ball = un perro con su pelota | o:🐱⚽ = a cat with its ball = un gato con su pelota | o:👧⚽ = a girl with her ball = una niña con su pelota ## Dog's tells who owns the ball. ## “Dog's” dice de quién es la pelota.",
      "It isn't raining. | o:☀️ = a sunny sky = un cielo con sol | o:🌧️ = a rainy sky = un cielo con lluvia ## Isn't is short for is not. ## “Isn't” es la forma corta de “is not”."
     ],
     "make": {
-     "s": "This is|That is / Leo's|Leos|Mia's / bike. 🚲|hat. 🎩",
-     "ok": "*0* *2*"
-    },
-    "paint": [
-     "{s:She} 👧 {v:doesn't like} {n:rain}. 🌧️",
-     "{s:Mia's cat} 🐱 {v:sleeps}. 💤"
-    ]
+     "s": "This is|That is / Leo's|Leos|Mia's / bike.|hat.",
+     "ok": "*0* *2*",
+     "art": {
+      "t": "o:$1$2",
+      "v": [
+       [
+        "",
+        ""
+       ],
+       [
+        "👦Leo",
+        "👦Leo",
+        "👧Mia"
+       ],
+       [
+        "🚲",
+        "🎩"
+       ]
+      ]
+     }
+    }
    },
    {
     "id": "capitals-everywhere",
@@ -2768,6 +3088,10 @@
      "Dear Tía|Dear Tía,"
     ],
     "sort": {
+     "q": [
+      "Does this name need a capital letter?",
+      "¿Este nombre lleva mayúscula?"
+     ],
      "b": [
       [
        "needs a capital",
@@ -2812,8 +3136,8 @@
      "{Dear Ms. Diaz,|Dear Ms. Diaz.} 💌 ## A greeting ends with a comma. ## El saludo termina con coma."
     ],
     "fix": [
-     "My mom speaks ~korean|Korean~. 🗣️ ## Language names need a capital. ## Los idiomas llevan mayúscula en inglés.",
-     "We had a party on ~halloween|Halloween~. 🎃 ## Holidays need a capital. ## Los días festivos llevan mayúscula en inglés."
+     "My mom speaks ~korean|Korean|KOREAN~. 🗣️ ## Language names need a capital. ## Los idiomas llevan mayúscula en inglés.",
+     "We had a party on ~halloween|Halloween|HalloWeen~. 🎃 ## Holidays need a capital. ## Los días festivos llevan mayúscula en inglés."
     ],
     "write": {
      "p": [
@@ -2840,17 +3164,12 @@
      "letter": true
     },
     "scene": [
-     "We eat turkey on Thanksgiving. | r:🦃🍽️🍂 = a turkey dinner in fall = una cena de pavo en otoño | o:🎆🇺🇸 = fireworks and a flag = fuegos artificiales y una bandera | r:💌🌹 = a love note and a rose = una nota de amor y una rosa ## Thanksgiving is the name of one holiday, so it has a capital. ## “Thanksgiving” es el nombre de un día festivo; lleva mayúscula.",
      "Dear Grandpa, | p:✉️👴 = a letter to a grandpa = una carta para un abuelo | p:✉️👶 = a letter to a baby = una carta para un bebé | p:📱👴 = a phone call with a grandpa = una llamada con un abuelo ## A letter greeting ends with a comma. ## El saludo de una carta termina con coma."
     ],
     "make": {
      "s": "We visit|We love / Florida 🌴|florida 🌴|Texas 🤠 / in July.|in july.",
      "ok": "*00 *20"
-    },
-    "paint": [
-     "{s:We} {v:visit} {n:Ohio} {p:in June}. 🚗",
-     "{s:Ms. Diaz} 👩‍🏫 {v:loves} {n:Halloween}. 🎃"
-    ]
+    }
    }
   ]
  }

@@ -1,14 +1,12 @@
-// The grammar activities (the three picture-led ones are in visual.js). Each is a pure render plus one act() that changes
+// The grammar activities (the two picture-led ones are in visual.js). Each is a pure render plus one act() that changes
 // its small state object, so the lesson player and the mixed review run the same code. Tap or keyboard does everything;
 // dragging (drag.js) is a second way to make the same move.
 import { feedbackPanelHTML, hintLadderHTML } from "../activity-kit.js";
 import { html, icon, raw } from "../util.js";
-import { en, hearHTML, starsHTML } from "./bits.js";
+import { en, hearHTML } from "./bits.js";
 import {
   buildIsRight,
   closeDash,
-  fixIsRight,
-  flipRows,
   markIsRight,
   markSentence,
   parseBuild,
@@ -20,28 +18,25 @@ import {
   plain,
   scrambled,
   shuffled,
+  SORT_SHOWN,
   sortCards,
 } from "./model.js";
 import { VISUAL, visualAct } from "./visual.js";
 
 const TITLES = {
-  sort: ["Sort the words", "Clasifica las palabras"],
-  tap: ["Find it", "Encuéntralo"],
-  match: ["Match the pairs", "Une las parejas"],
-  build: ["Build the sentence", "Arma la oración"],
+  build: ["Put the words in order", "Pon las palabras en orden"],
   mark: ["Add the punctuation", "Añade la puntuación"],
-  pick: ["Choose the best words", "Elige las mejores palabras"],
+  pick: ["Choose what fits", "Elige lo que va"],
   fix: ["Fix the mistake", "Corrige el error"],
 };
 const HOW = {
-  sort: ["Drag the card to its group, or tap the group.", "Arrastra la tarjeta a su grupo o toca el grupo."],
-  match: ["Drag a card to its partner, or tap one and then the other.", "Arrastra una tarjeta a su pareja, o toca una y luego la otra."],
-  build: ["Drag or tap the words in order. Tap a placed word to take it back.", "Arrastra o toca las palabras en orden. Toca una palabra colocada para quitarla."],
+  tap: ["Read the sentence. Then tap.", "Lee la oración. Luego toca."],
+  sort: ["Tap the answer for each card. You can also drag the card.", "Toca la respuesta para cada tarjeta. También puedes arrastrarla."],
+  build: ["Tap the first word, then the next. The word with a capital letter often goes first.", "Toca la primera palabra y luego la siguiente. La palabra con mayúscula suele ir primero."],
   mark: ["Tap the space after a word to add the mark. Tap again to remove it.", "Toca el espacio después de una palabra para poner el signo. Toca otra vez para quitarlo."],
   pick: ["Tap the answer that completes the sentence.", "Toca la respuesta que completa la oración."],
   whole: ["Tap the sentence that is written correctly.", "Toca la oración que está bien escrita."],
   find: ["One part is wrong. Tap the wrong word.", "Una parte está mal. Toca la palabra incorrecta."],
-  type: ["Now write the correct words.", "Ahora escribe las palabras correctas."],
   choose: ["Which words fix the sentence?", "¿Qué palabras corrigen la oración?"],
 };
 
@@ -56,8 +51,7 @@ function parsed(act) {
       : act.type === "mark" ? parseMark(act.raw, act.set)
       : act.type === "pick" ? parsePick(act.raw)
       : act.type === "fix" ? parseFix(act.raw)
-      : act.type === "sort" ? { cards: sortCards(act.lesson), bins: act.raw.b }
-      : { rows: flipRows(act.lesson), labels: act.raw.l };
+      : { cards: sortCards(act.lesson), bins: act.raw.b };
     cache.set(key, { raw: act.raw, p });
   }
   return cache.get(key).p;
@@ -66,8 +60,7 @@ function parsed(act) {
 export const freshState = (seed) => ({ seed, misses: 0, hints: 0, fb: null, over: false });
 
 /** The fix activity starts with finding the mistake, except where the learner gets the most support. */
-const fixMode = (p, st, o) =>
-  o.early || o.level === "l1_2" ? "choose" : !st.found ? "find" : p.extra.length || st.misses > 1 ? "choose" : "type";
+const fixMode = (st, o) => (o.early || o.level === "l1_2" || st.found ? "choose" : "find");
 
 const why = (I, p) => I.T(p.why[0], p.why[1]);
 const rule = (I, act) => I.T(act.lesson.rule[0], act.lesson.rule[1]);
@@ -76,7 +69,7 @@ const rule = (I, act) => I.T(act.lesson.rule[0], act.lesson.rule[1]);
 function sortHTML(I, act, st) {
   const p = parsed(act);
   const cards = shuffled(p.cards, st.seed);
-  const pos = st.pos || 0;
+  const pos = st.pos ?? SORT_SHOWN;
   const card = cards[pos];
   return html`${
     card
@@ -90,7 +83,7 @@ function sortHTML(I, act, st) {
             ${I.T(b[0], b[1])}
           </button>
           <ul aria-label="${I.S("In this group", "En este grupo")}: ${I.S(b[0], b[1])}">
-            ${cards.slice(0, pos).filter((c) => c.bin === i).map((c) => html`<li lang="en">${c.t}</li>`)}
+            ${cards.slice(0, pos).filter((c) => c.bin === i).map((c) => html`<li>${c === cards[0] ? html`<b>${I.T("Example", "Ejemplo")}:</b> ` : ""}${en(c.t)}</li>`)}
           </ul>
         </div>`,
       )}
@@ -110,32 +103,11 @@ function tapHTML(I, act, st) {
   ${p.need > 1 ? html`<p class="gp-note">${I.T(`Found ${(st.got || []).length} of ${p.need}`, `Encontraste ${(st.got || []).length} de ${p.need}`)}</p>` : ""}`;
 }
 
-function matchHTML(I, act, st) {
-  const p = parsed(act);
-  const last = p.labels.length - 1;
-  const right = scrambled(p.rows.map((_, i) => i), `${st.seed}:r`);
-  const done = st.pairs || [];
-  const col = (label, order, side, text) => html`<div class="gp-match-col">
-    <h3>${I.T(label[0], label[1])}</h3>
-    <ul>
-      ${order.map((i) => {
-        const ok = done.includes(i);
-        const on = side === "l" && st.left === i && !ok;
-        return html`<li><button type="button" class="gp-card-btn ${ok ? "is-right" : on ? "is-on" : ""}" data-ga-${raw(side)}="${i}" ${side === "l" && !ok ? raw('data-drag="left"') : ""} ${side === "l" ? html`aria-pressed="${on}"` : ""} ${ok ? raw("disabled") : ""}>${ok ? html`<span class="gp-pair">${done.indexOf(i) + 1}</span>` : ""}${starsHTML(text(i))}</button></li>`;
-      })}
-    </ul>
-  </div>`;
-  return html`<div class="gp-match">
-    ${col(p.labels[0], p.rows.map((_, i) => i), "l", (i) => p.rows[i][0])}
-    ${col(p.labels[last], right, "r", (i) => p.rows[i][last])}
-  </div>`;
-}
-
 const buildOrder = (p, st) => scrambled(p.words.map((_, i) => i), st.seed);
 function buildHTML(I, act, st, o) {
   const p = parsed(act);
   const out = st.out || [];
-  return html`<ol class="gp-built ${o.train ? "is-train" : ""} ${st.over ? "is-go" : ""}" aria-label="${I.S("Your sentence", "Tu oración")}">
+  return html`<ol class="gp-built ${st.over ? "is-go" : ""}" aria-label="${I.S("Your sentence", "Tu oración")}">
       ${out.map((i, at) => html`<li><button type="button" class="gp-word is-on" data-ga-out="${at}" lang="en" aria-label="${I.S("Take back", "Quitar")}: ${p.words[i]}" ${st.over ? raw("disabled") : ""}>${p.words[i]}</button></li>`)}
       ${out.length ? "" : html`<li class="gp-built-empty">${I.T("Your sentence goes here.", "Tu oración va aquí.")}</li>`}
     </ol>
@@ -206,7 +178,7 @@ function fixHTML(I, act, st, o) {
   const p = parsed(act);
   if (st.over)
     return html`<p class="gp-line is-answer" lang="en">${p.before}<mark>${p.right}</mark>${p.after}</p>`;
-  const mode = fixMode(p, st, o);
+  const mode = fixMode(st, o);
   if (mode === "find") {
     const parts = [...trimWords(p.before).map((t) => [t, 0]), ...trimWords(p.wrong).map((t) => [t, 1]), ...trimWords(p.after).map((t) => [t, 0])];
     return html`<p class="gp-line gp-tapline" lang="en">
@@ -214,14 +186,7 @@ function fixHTML(I, act, st, o) {
     </p>`;
   }
   const line = html`<p class="gp-line" lang="en">${p.before}<span class="gp-wrong">${p.wrong}</span>${p.after}</p>`;
-  if (mode === "type")
-    return html`${line}
-      <form class="gp-type" data-ga-form>
-        <label for="gaFix">${I.T("Write the correction", "Escribe la corrección")}</label>
-        <span><input id="gaFix" type="text" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="${st.typed || ""}" />
-        <button type="submit" class="btn btn-primary" data-ga-check>${I.T("Check", "Revisar")}</button></span>
-      </form>`;
-  const opts = [p.right, p.wrong, ...p.extra];
+  const opts = [p.right, ...p.extra];
   return html`${line}
     <div class="gp-options" role="group" aria-label="${I.S("Answers", "Respuestas")}">
       ${shuffled(opts.map((_, i) => i), st.seed).map((i, n) => {
@@ -231,14 +196,14 @@ function fixHTML(I, act, st, o) {
     </div>`;
 }
 
-const DRAW = { sort: sortHTML, tap: tapHTML, match: matchHTML, build: buildHTML, mark: markHTML, pick: pickHTML, fix: fixHTML };
+const DRAW = { sort: sortHTML, tap: tapHTML, build: buildHTML, mark: markHTML, pick: pickHTML, fix: fixHTML };
 
 function directions(I, act, st, o) {
   const p = parsed(act);
   if (VISUAL[act.type]) return VISUAL[act.type].how(p);
-  if (act.type === "tap") return act.ask;
+  if (act.type === "tap") return HOW.tap;
   if (act.type === "pick") return p.whole ? HOW.whole : HOW.pick;
-  if (act.type === "fix") return HOW[fixMode(p, st, o)];
+  if (act.type === "fix") return HOW[fixMode(st, o)];
   return HOW[act.type];
 }
 function fullSentence(act) {
@@ -263,36 +228,71 @@ function hintsFor(I, act) {
   return tiers;
 }
 
-export function activityHTML(I, act, st, o) {
+const titleOf = (act) => (act.type === "tap" ? act.ask : act.type === "sort" ? act.raw.q : (VISUAL[act.type]?.title ?? TITLES[act.type]));
+
+/** An answered item, folded to its sentence. The example uses the same look, so it reads as a finished one. */
+function answeredHTML(I, act, st) {
+  const p = parsed(act);
+  const text = fullSentence(act);
+  const mark = (t) => html`<mark>${closeDash(t)}</mark>`;
+  const line =
+    act.type === "tap" ? html`${p.words.map((w) => html`${w.on ? mark(w.t) : w.t} `)}`
+    : act.type === "pick" && !p.whole ? html`${closeDash(p.before)}${mark(p.options[0])}${closeDash(p.after)}`
+    : act.type === "fix" ? html`${p.before}${mark(p.right)}${p.after}`
+    : act.type === "mark" ? html`${p.words.map((w) => html`${w.t}${w.mark ? mark(w.mark) : ""}${w.rest} `)}`
+    : closeDash(text);
+  const reason = p.why?.[0] ? why(I, p) : "";
+  return html`<li class="${st ? "is-done" : "is-example"}">
+    <span class="gp-done-mark">${st ? icon(st.fb?.status === "shown" ? "bulb" : "check") : html`<b>${I.T("Example", "Ejemplo")}</b>`}</span>
+    <div><p lang="en">${hearHTML(I, text)} <span>${line}</span></p>${reason ? html`<p class="gp-because">${reason}</p>` : ""}</div>
+  </li>`;
+}
+
+/** Which item of a round is open: the first one not finished, or the last when all are. */
+export const openItem = (round, stateOf) => round.items.find((a) => !stateOf(a.id).over) || round.items.at(-1);
+
+/** One screen: the question, the example, the finished items, the open item. `stateOf(id)` gives an item's state. */
+export function roundHTML(I, round, stateOf, o) {
+  const act = openItem(round, stateOf);
+  const st = stateOf(act.id);
+  const done = round.items.filter((a) => a !== act && stateOf(a.id).over);
   const dir = directions(I, act, st, o);
-  const p0 = parsed(act);
   const say = st.over ? fullSentence(act) : "";
   const canShow = st.fb?.status === "notyet" && st.misses > 1;
+  const n = round.items.length;
   return html`<div class="gp-act is-${act.type}" data-ga="${act.id}">
     <header class="gp-act-head">
-      <h2 id="gpStageH" tabindex="-1">${I.T(...(VISUAL[act.type]?.title || TITLES[act.type]))}</h2>
+      <h2 id="gpStageH" tabindex="-1">${I.T(...titleOf(act))}</h2>
       <p class="gp-dir">
         <span>${I.T(dir[0], dir[1])}</span>
-        ${hearHTML(I, dir[0], { cls: "is-soft" })}
+        ${hearHTML(I, `${titleOf(act)[0]} ${dir[0]}`, { cls: "is-soft" })}
       </p>
     </header>
-    ${(VISUAL[act.type] ? VISUAL[act.type].draw(I, p0, st, o) : DRAW[act.type](I, act, st, o))}
-    ${say ? html`<p class="gp-after">${hearHTML(I, say)} <span>${I.T("Hear it, then say it yourself.", "Escúchala y luego dila tú.")}</span></p>` : ""}
     ${
-      st.fb
-        ? feedbackPanelHTML(I, {
-            status: st.fb.status,
-            why: st.fb.why(I),
-            next: st.fb.next ? st.fb.next(I) : null,
-            actions: st.over
-              ? html`<button type="button" class="btn btn-primary" data-gp-next>${I.T("Next", "Siguiente")} ${icon("arrow-right")}</button>`
-              : canShow
-                ? html`<button type="button" class="btn" data-ga-show>${I.T("Show me the answer", "Muéstrame la respuesta")}</button>`
-                : null,
-          })
+      round.example || done.length
+        ? html`<ul class="gp-answered">${round.example ? answeredHTML(I, round.example, null) : ""}${done.map((a) => answeredHTML(I, a, stateOf(a.id)))}</ul>`
         : ""
     }
-    ${st.over ? "" : hintLadderHTML(I, hintsFor(I, act), { used: st.hints, id: "gpHints" })}
+    <div class="gp-open">
+      ${n > 1 ? html`<p class="gp-count">${I.T(`${round.items.indexOf(act) + 1} of ${n}`, `${round.items.indexOf(act) + 1} de ${n}`)}</p>` : ""}
+      ${VISUAL[act.type] ? VISUAL[act.type].draw(I, parsed(act), st, o) : DRAW[act.type](I, act, st, o)}
+      ${say ? html`<p class="gp-after">${hearHTML(I, say)} <span>${I.T("Hear it, then say it yourself.", "Escúchala y luego dila tú.")}</span></p>` : ""}
+      ${
+        st.fb
+          ? feedbackPanelHTML(I, {
+              status: st.fb.status,
+              why: st.fb.why(I),
+              next: st.fb.next ? st.fb.next(I) : null,
+              actions: st.over
+                ? html`<button type="button" class="btn btn-primary" data-gp-next>${I.T("Next", "Siguiente")} ${icon("arrow-right")}</button>`
+                : canShow
+                  ? html`<button type="button" class="btn" data-ga-show>${I.T("Show me the answer", "Muéstrame la respuesta")}</button>`
+                  : null,
+            })
+          : ""
+      }
+      ${st.over ? "" : hintLadderHTML(I, hintsFor(I, act), { used: st.hints, id: "gpHints" })}
+    </div>
   </div>`;
 }
 
@@ -341,19 +341,19 @@ export function act(target, activity, st, o) {
     st.fb = { status: "shown", why: itemWhy(activity) };
     if (activity.type === "sort") st.pos = p.cards.length;
     if (activity.type === "tap") st.got = p.words.flatMap((w, i) => (w.on ? [i] : []));
-    if (activity.type === "match") st.pairs = p.rows.map((_, i) => i);
     if (activity.type === "build") st.out = buildAnswer(p);
     return { verdict: "shown", over: true };
   }
   if (st.over) return null;
   if ("gaBin" in d) {
-    const card = shuffled(p.cards, st.seed)[st.pos || 0];
+    const pos = st.pos ?? SORT_SHOWN;
+    const card = shuffled(p.cards, st.seed)[pos];
     const part = String(p.cards.indexOf(card));
     if (Number(d.gaBin) !== card.bin) {
       st.wrongBins = [...(st.wrongBins || []), Number(d.gaBin)];
       return notYet(activity, st, part, (I) => I.T("Read the card again and tap another group.", "Lee la tarjeta otra vez y toca otro grupo."));
     }
-    st.pos = (st.pos || 0) + 1;
+    st.pos = pos + 1;
     st.wrongBins = [];
     if (st.pos === p.cards.length) return right(activity, st, part);
     st.fb = null;
@@ -369,21 +369,6 @@ export function act(target, activity, st, o) {
     if (st.got.length === p.need) return right(activity, st);
     st.fb = null;
     return {};
-  }
-  if ("gaL" in d) {
-    st.left = Number(d.gaL);
-    return {};
-  }
-  if ("gaR" in d) {
-    const i = Number(d.gaR);
-    if (st.left == null) return { say: ["Tap a card on the left first.", "Primero toca una tarjeta a la izquierda."] };
-    const part = String(st.left);
-    if (st.left !== i) return notYet(activity, st, part, (I) => I.T("Tap a different partner.", "Toca otra pareja."));
-    st.pairs = [...(st.pairs || []), i];
-    st.left = null;
-    if (st.pairs.length === p.rows.length) return right(activity, st, part);
-    st.fb = null;
-    return { verdict: "right", part };
   }
   if ("gaIn" in d) {
     st.out = [...(st.out || []), Number(d.gaIn)];
@@ -428,7 +413,7 @@ export function act(target, activity, st, o) {
     st.offFix = [...(st.offFix || []), i];
     return notYet(activity, st);
   }
-  if ("gaCheck" in d || "gaForm" in d) {
+  if ("gaCheck" in d) {
     if (activity.type === "build") {
       if (buildIsRight(p, st.out.map((i) => p.words[i]))) return right(activity, st);
       return notYet(activity, st, "", (I) => I.T("Tap a word to take it back, then try a new order.", "Toca una palabra para quitarla y prueba otro orden."));
@@ -436,12 +421,6 @@ export function act(target, activity, st, o) {
     if (activity.type === "mark") {
       if (markIsRight(p, st.placed || {})) return right(activity, st);
       return notYet(activity, st, "", (I) => I.T("Read it aloud. Move or add a mark.", "Léela en voz alta. Mueve o añade un signo."));
-    }
-    if (activity.type === "fix" && fixMode(p, st, o) === "type") {
-      st.typed = document.getElementById("gaFix")?.value || "";
-      if (!st.typed.trim()) return { say: ["Write the correction first.", "Primero escribe la corrección."] };
-      if (fixIsRight(p, st.typed)) return right(activity, st);
-      return notYet(activity, st, "", (I) => I.T("Check the spelling and the ending.", "Revisa la ortografía y la terminación."));
     }
   }
   return null;

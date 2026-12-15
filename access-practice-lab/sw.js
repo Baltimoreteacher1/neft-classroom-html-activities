@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "876fdd30c6e1";
+const BUILD_HASH = "9e6ece3f4d2a";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=c7c32",
   "/access-practice-lab/home.css?v=4414b",
@@ -996,16 +996,18 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/goals/options.js?v=cd4b3",
   "/access-practice-lab/src/goals/sheet.js?v=e3665",
   "/access-practice-lab/src/goals/store.js?v=04674",
-  "/access-practice-lab/src/grammar/activities.js?v=76ae6",
+  "/access-practice-lab/src/grammar/activities.js?v=be19f",
+  "/access-practice-lab/src/grammar/art-things.js?v=22794",
+  "/access-practice-lab/src/grammar/art.js?v=e7bf5",
   "/access-practice-lab/src/grammar/bits.js?v=2c238",
   "/access-practice-lab/src/grammar/checkin.js?v=fe0fb",
-  "/access-practice-lab/src/grammar/drag.js?v=41ebe",
+  "/access-practice-lab/src/grammar/drag.js?v=c02c8",
   "/access-practice-lab/src/grammar/hub.js?v=acc81",
-  "/access-practice-lab/src/grammar/lesson.js?v=a32c5",
-  "/access-practice-lab/src/grammar/model.js?v=0994c",
-  "/access-practice-lab/src/grammar/print.js?v=f0f49",
+  "/access-practice-lab/src/grammar/lesson.js?v=b3046",
+  "/access-practice-lab/src/grammar/model.js?v=687a3",
+  "/access-practice-lab/src/grammar/print.js?v=a7249",
   "/access-practice-lab/src/grammar/store.js?v=15391",
-  "/access-practice-lab/src/grammar/visual.js?v=53fe9",
+  "/access-practice-lab/src/grammar/visual.js?v=f3fda",
   "/access-practice-lab/src/intel/bank.js?v=32d51",
   "/access-practice-lab/src/intel/book-coach.js?v=27bb2",
   "/access-practice-lab/src/intel/compare.js?v=cc5e6",

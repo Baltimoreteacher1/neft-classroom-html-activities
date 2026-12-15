@@ -10,7 +10,6 @@
 //   fix   "He ~walk|walks~ home. ## why ## por qué"        wrong, right, then any extra wrong choices
 //   scene "The dog runs. | o:🐶💨 = alt = alt es | … ## why ## por qué"   the first picture is right; "/" starts a new row
 //   make  { s: "The dog|The dogs / runs.|run.", ok: "00 11" }             one digit per slot, * is any choice, _ is no word
-//   paint "The {n:dog} {v:runs}."                          the labelled parts are the answer
 //   mark  "Yes, I can. ## cue ## pista"                    the marks listed in mark.m are removed and put back
 
 export const GRADES = Object.freeze([
@@ -126,15 +125,6 @@ export function parseFix(text) {
   const [wrong, right, ...extra] = m[2].split("|").map((s) => s.trim());
   return { before: m[1], after: m[3], wrong, right, extra, why };
 }
-const plainMarks = (s) => squash(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
-/** Capitals count only when the correction is about a capital. */
-export function fixIsRight(item, typed) {
-  const a = plainMarks(typed).replace(/[.!?]+$/, "");
-  const b = plainMarks(item.right);
-  if (item.wrong.toLowerCase() === item.right.toLowerCase()) return a === b;
-  return a.toLowerCase() === b.toLowerCase();
-}
-
 /** Each word keeps any closing quote that follows its mark, so the mark goes back in the right place. */
 export function parseMark(text, set) {
   const { body, why } = withWhy(text);
@@ -158,7 +148,7 @@ export function parsePicture(code) {
   const [, bg, body] = code.match(/^([a-z]):(.*)$/s) || [];
   if (!bg) throw new Error(`picture needs a backdrop letter: ${code}`);
   const rows = body.split("/").map((row) =>
-    [...row.matchAll(/\p{L}+|[^\p{L}\s]+/gu)].flatMap(([t]) =>
+    [...row.matchAll(/[\p{L}']+|[^\p{L}\s']+/gu)].flatMap(([t]) =>
       /\p{L}/u.test(t)
         ? [{ t, tag: true }]
         : [...SEGMENTS.segment(t)].map((x) => ({ t: x.segment })).filter((x) => x.t !== "🏷️"),
@@ -180,24 +170,27 @@ export function parseScene(text) {
   };
 }
 
-export const MAKE_GOAL = 3;
+/** New sentences to make. The first right one is shown as the example and does not count. */
+export const MAKE_GOAL = 2;
 export function parseMake(raw) {
   const slots = raw.s.split(" / ").map((s) => s.split("|").map((x) => x.trim()));
   const rules = raw.ok.split(" ");
   const all = slots.reduce((acc, s) => acc.flatMap((a) => s.map((_, i) => [...a, i])), [[]]);
   const ok = all.filter((sel) => rules.some((r) => [...r].every((c, i) => c === "*" || Number(c) === sel[i])));
-  return { slots, rules, all, ok, goal: Math.min(MAKE_GOAL, ok.length) };
+  return { slots, rules, all, ok, art: raw.art, goal: Math.min(MAKE_GOAL, ok.length - 1) };
 }
 export const makeSentence = (item, sel) =>
   plain(sel.map((i, k) => item.slots[k][i]).filter((w) => w !== "_").join(" "));
-export const makePicture = (item, sel) =>
-  sel.flatMap((i, k) => (i == null ? [] : item.slots[k][i].match(EMOJI) || []));
+/**
+ * The picture code for the chosen parts, or null in a lesson without one. `art.t` is a scene with $0, $1, $2 for the
+ * rows and `art.v` has a drawing for each part. A part that names nothing to draw (null) gives a question mark.
+ */
+export const makePicture = (item, sel) => {
+  if (!item.art) return null;
+  const used = item.art.v.map((v, k) => v[sel[k]]);
+  return used.includes(null) ? "p:❓" : item.art.t.replace(/\$(\d)/g, (_, k) => used[k]);
+};
 export const makeIsRight = (item, sel) => item.ok.some((o) => o.every((x, i) => x === sel[i]));
-
-export function parsePaint(text) {
-  const parts = parseRich(text);
-  return { text, parts, roles: [...new Set(parts.map((p) => p.role).filter(Boolean))], need: parts.filter((p) => p.role).length };
-}
 
 /** A stable shuffle: the same seed always gives the same order, so a redraw never moves the answers. */
 export function shuffled(list, seed) {
@@ -229,32 +222,40 @@ export const flipRows = (lesson) => lesson.flip.r.map((r) => r.split("|").map((s
 export const sortCards = (lesson) =>
   lesson.sort.w.flatMap((group, bin) => group.split(";").map((t) => ({ t: t.trim(), bin })));
 
-const FLAT = { scene: "try", paint: "try", make: "practice", tap: "try", sort: "try", match: "try", build: "practice", mark: "practice", pick: "practice", fix: "practice" };
-/** Every activity in a lesson, in teaching order: guided first, then practice. The writing step follows. */
-export function activitiesOf(lesson) {
-  const scene = (i) => ({ type: "scene", id: `scene${i}`, raw: lesson.scene[i] });
-  const paint = (i) => ({ type: "paint", id: `paint${i}`, raw: lesson.paint[i] });
-  const list = [scene(0), { type: "sort", id: "sort", raw: lesson.sort }];
-  lesson.tap.slice(1).forEach((raw, i) => list.push({ type: "tap", id: `tap${i}`, raw, ask: lesson.tap[0] }));
-  list.push(paint(0), { type: "match", id: "match", raw: lesson.flip });
-  list.push({ type: "make", id: "make", raw: lesson.make });
-  (lesson.build || []).forEach((raw, i) => list.push({ type: "build", id: `build${i}`, raw }));
-  (lesson.mark?.s || []).forEach((raw, i) => list.push({ type: "mark", id: `mark${i}`, raw, set: lesson.mark.m }));
-  (lesson.pick || []).forEach((raw, i) => list.push({ type: "pick", id: `pick${i}`, raw }));
-  (lesson.fix || []).forEach((raw, i) => list.push({ type: "fix", id: `fix${i}`, raw }));
-  list.push({ ...scene(1), step: "practice" }, { ...paint(1), step: "practice" });
-  return list.map((a) => ({ step: FLAT[a.type], ...a, lesson }));
+/** The first sorting card is already in its group, as the example. */
+export const SORT_SHOWN = 1;
+const STEP = { scene: "try", tap: "try", sort: "try", make: "practice", build: "practice", pick: "practice", mark: "practice", fix: "practice" };
+const EXAMPLE = { tap: 3, pick: 3, mark: 3 };
+/**
+ * A lesson's activities, in teaching order. Each is one screen with a few items of the same kind. Where there are
+ * enough items, the first is shown already answered, so a learner sees what to do before doing it.
+ */
+export function roundsOf(lesson) {
+  const item = (type, raw, i, more = {}) => ({ type, id: `${type}${i}`, raw, lesson, step: STEP[type], ...more });
+  const of = (type, list = [], more) => list.map((raw, i) => item(type, raw, i, more));
+  return [
+    of("scene", lesson.scene),
+    of("tap", lesson.tap.slice(1), { ask: lesson.tap[0] }),
+    [{ ...item("sort", lesson.sort, ""), id: "sort" }],
+    [{ ...item("make", lesson.make, ""), id: "make" }],
+    of("build", lesson.build),
+    of("pick", lesson.pick),
+    of("mark", lesson.mark?.s, { set: lesson.mark?.m }),
+    of("fix", lesson.fix),
+  ]
+    .filter((items) => items.length)
+    .map((items) => {
+      const { type, step } = items[0];
+      const example = items.length >= (EXAMPLE[type] || Infinity) ? items[0] : null;
+      return { type, step, id: `r-${type}`, lesson, example, items: example ? items.slice(1) : items };
+    });
 }
-/** How many answers a learner gives in a lesson: each sorted card and matched pair counts, plus the writing. */
+/** Every item a learner answers, one by one. */
+export const activitiesOf = (lesson) => roundsOf(lesson).flatMap((r) => r.items);
+/** How many answers a learner gives in a lesson: each sorted card counts, plus the writing. */
 export const responsesIn = (lesson) =>
   activitiesOf(lesson).reduce(
-    (n, a) =>
-      n +
-      (a.type === "sort" ? sortCards(lesson).length
-      : a.type === "match" ? flipRows(lesson).length
-      : a.type === "make" ? parseMake(a.raw).goal
-      : a.type === "paint" ? parsePaint(a.raw).need
-      : 1),
+    (n, a) => n + (a.type === "sort" ? sortCards(lesson).length - SORT_SHOWN : a.type === "make" ? parseMake(a.raw).goal : 1),
     1,
   );
 
@@ -265,7 +266,7 @@ export function reviewSet(lessons, seed, missesOf = () => 0) {
     .sort((a, b) => missesOf(b) - missesOf(a))
     .map((l) =>
       shuffled(
-        activitiesOf(l).filter((a) => a.type !== "sort" && a.type !== "match"),
+        activitiesOf(l).filter((a) => a.type !== "sort"),
         `${seed}:${l.id}`,
       ),
     );

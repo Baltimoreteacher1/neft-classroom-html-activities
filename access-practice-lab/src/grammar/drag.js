@@ -1,21 +1,12 @@
 // Dragging in the grammar activities. A drop presses the same buttons a tap would, so there is one set of rules and
 // nothing here knows an answer. Mouse, pen and touch; the keyboard and tapping never need this file.
-const TARGET = { card: ".gp-bin", word: ".gp-built", left: "[data-ga-r]:not([disabled])", brush: "[data-ga-paint]:not([disabled])" };
+const TARGET = { card: ".gp-bin", word: ".gp-built" };
 const FAR = 6;
 
-/** What a drop does, in button presses. Each press may redraw the stage, so the next button is looked up again. */
-function drop(stage, kind, source, target) {
-  const press = (sel) => stage.querySelector(sel)?.click();
+/** What a drop does, in button presses. */
+function drop(kind, source, target) {
   if (kind === "card") target.querySelector("[data-ga-bin]")?.click();
   if (kind === "word") source.click();
-  if (kind === "left") {
-    press(`[data-ga-l="${source.dataset.gaL}"]`);
-    press(`[data-ga-r="${target.dataset.gaR}"]`);
-  }
-  if (kind === "brush") {
-    press(`[data-ga-brush="${source.dataset.gaBrush}"]`);
-    press(`[data-ga-paint="${target.dataset.gaPaint}"]`);
-  }
 }
 
 export function wireDrag(stage) {
@@ -47,7 +38,7 @@ export function wireDrag(stage) {
     };
     document.addEventListener("click", stop, true);
     setTimeout(() => document.removeEventListener("click", stop, true), 0);
-    if (target) drop(stage, kind, source, target);
+    if (target) drop(kind, source, target);
   };
   stage.addEventListener("pointerdown", (e) => {
     const source = e.target.closest("[data-drag]");

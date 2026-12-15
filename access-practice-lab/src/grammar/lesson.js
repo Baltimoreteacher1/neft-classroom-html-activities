@@ -5,10 +5,10 @@ import { activityProgressHTML, announceFeedback, feedbackPanelHTML, wireHintLadd
 import { crumbsHTML } from "../components.js";
 import { award } from "../engagement.js";
 import { announce, BASE, html, icon, raw, rawText, toHtml } from "../util.js";
-import { act, activityHTML, freshState } from "./activities.js";
+import { act, freshState, openItem, roundHTML } from "./activities.js";
 import { en, hearHTML, starsHTML } from "./bits.js";
 import { wireDrag } from "./drag.js";
-import { activitiesOf, flipRows, isEarlyGrade, parseRich, reviewSet, ROLES, writingChecks } from "./model.js";
+import { flipRows, isEarlyGrade, parseRich, reviewSet, ROLES, roundsOf, writingChecks } from "./model.js";
 import { printLesson } from "./print.js";
 import { finishLesson, lessonKey, loadProgram, missesIn, noteFirst, patchRecord, recordOf } from "./store.js";
 
@@ -29,12 +29,13 @@ const STEPS = [
 ];
 const screensOf = (lesson) => [
   { step: "learn", type: "learn", id: "learn" },
-  ...activitiesOf(lesson),
+  ...roundsOf(lesson),
   { step: "write", type: "write", id: "write" },
 ];
 const level = () => readLevel() || "l3_4";
-const opts = () => ({ level: level(), early: isEarlyGrade(run.grade), train: run.grade.file !== "6-8" });
+const opts = () => ({ level: level(), early: isEarlyGrade(run.grade) });
 const here = () => run.screens[run.at];
+const openNow = () => openItem(here(), stateOf);
 const stateOf = (id) => (run.states[id] ||= freshState(`${run.seed}:${id}`));
 
 function start(grade, lesson, kind) {
@@ -54,7 +55,7 @@ function newReview() {
   run.at = 0;
   run.done = false;
   run.firsts = {};
-  run.screens = reviewSet(run.lessons || run.grade.lessons, run.seed, (l) => missesIn(recordOf(state, lessonKey(run.grade, l))));
+  run.screens = reviewSet(run.lessons || run.grade.lessons, run.seed, (l) => missesIn(recordOf(state, lessonKey(run.grade, l)))).map((a) => ({ ...a, example: null, items: [a] }));
 }
 
 // ── learn ──────────────────────────────────────────────────────────────────
@@ -208,7 +209,7 @@ function bodyHTML() {
   const s = here();
   if (s.type === "learn") return learnHTML(run.lesson);
   if (s.type === "write") return writeHTML(run.lesson);
-  return activityHTML(I, s, stateOf(s.id), opts());
+  return roundHTML(I, s, stateOf, opts());
 }
 function stageHTML() {
   const acts = run.screens.filter((s) => s.type !== "learn" && s.type !== "write");
@@ -278,7 +279,7 @@ export function mountLesson(root, c) {
   wireHintLadders(stage.parentElement, I);
   wireDrag(stage);
   stage.addEventListener("ak:hint-used", (e) => {
-    stateOf(here().id).hints = e.detail.used;
+    stateOf(openNow().id).hints = e.detail.used;
   });
 }
 export function unmountLesson() {
@@ -291,11 +292,9 @@ const FOCUS = [
   ["gaGap", (d) => `[data-ga-gap="${d.gaGap}"]`],
   ["gaTool", (d) => `[data-ga-tool="${d.gaTool}"]`],
   ["gaSel", (d) => `[data-ga-sel="${d.gaSel}"]`],
-  ["gaBrush", (d) => `[data-ga-brush="${d.gaBrush}"]`],
-  ["gaL", (d) => `[data-ga-l="${d.gaL}"]`],
 ];
 function answer(target) {
-  const s = here();
+  const s = openNow();
   const st = stateOf(s.id);
   const b = target.closest("button, form");
   const res = act(target, s, st, opts());
@@ -308,6 +307,13 @@ function answer(target) {
     } else if (res.part !== "find") noteFirst(run.key, id, res.verdict === "right");
     if (st.fb) announceFeedback(I, st.fb.status, speakable(st.fb.why(I)));
     else if (!res.say) announce(I.S("Right.", "Correcto."), { toast: false });
+  }
+  // The round goes on to its next item; only its last answer brings up the Next button.
+  if (res.over && openNow() !== s) {
+    draw();
+    stage.querySelector(".gp-open")?.scrollIntoView({ block: "nearest", behavior: "auto" });
+    focusFirstOpen();
+    return true;
   }
   const keep = FOCUS.find(([k]) => k in b.dataset);
   let focus = keep ? keep[1](b.dataset) : "";
@@ -323,7 +329,7 @@ function answer(target) {
 /** After an answer the pressed button may be gone or disabled: put focus on the next thing to press. */
 function focusFirstOpen() {
   const el = stage.querySelector(
-    "#gaFix, .gp-scene:not([disabled]), .gp-paint:not([disabled]), .gp-chip, .gp-bin-btn:not([disabled]), .gp-card-btn:not([disabled]), .gp-bank .gp-word:not([disabled]), .gp-option:not([disabled]), .gp-tapline .gp-word:not([disabled]), [data-ga-check]:not([disabled])",
+    ".gp-scene:not([disabled]), .gp-chip, .gp-bin-btn:not([disabled]), .gp-bank .gp-word:not([disabled]), .gp-option:not([disabled]), .gp-tapline .gp-word:not([disabled]), .gp-gap, [data-ga-check]:not([disabled])",
   );
   el?.focus({ preventScroll: true });
 }
@@ -395,7 +401,7 @@ export function onLessonClick(e) {
     draw(`[data-gp-flip="${run.flip}"]`);
     announce([...stage.querySelectorAll(".gp-flips p")].map((p) => p.textContent).join(". "), { toast: false });
   } else if ("gpStep" in d) {
-    const to = run.screens.findIndex((s) => s.step === d.gpStep && !run.states[s.id]?.over);
+    const to = run.screens.findIndex((s) => s.step === d.gpStep && !(s.items || [s]).every((a) => run.states[a.id]?.over));
     go(to >= 0 ? to : run.screens.findIndex((s) => s.step === d.gpStep));
   } else if ("gpNext" in d) run.at + 1 < run.screens.length ? go(run.at + 1) : finish();
   else if ("gpBack" in d) go(run.at - 1);

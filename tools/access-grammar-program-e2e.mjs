@@ -59,35 +59,24 @@ const press = async (page, sel, key) => {
   await page.keyboard.press("Enter");
 };
 /** Answer whatever activity is on screen. `key` uses the keyboard only. */
-async function solve(page, lesson, id, key) {
+async function solve(page, lesson, id, key, last = true) {
   const a = m.activitiesOf(lesson).find((x) => x.id === id);
   if (a.type === "scene") await press(page, '[data-ga-scene="0"]', key);
   else if (a.type === "make") {
     const p = m.parseMake(a.raw);
-    for (const sel of p.ok.slice(0, p.goal)) {
+    for (const sel of p.ok.slice(1, p.goal + 1)) {
       for (const [k, i] of sel.entries()) await press(page, `[data-ga-sel="${k}:${i}"]`, key);
       await press(page, "[data-ga-check]", key);
     }
-  } else if (a.type === "paint") {
-    for (const [i, x] of m.parsePaint(a.raw).parts.entries())
-      if (x.role) {
-        await press(page, `[data-ga-brush="${x.role}"]`, key);
-        await press(page, `[data-ga-paint="${i}"]`, key);
-      }
   } else if (a.type === "sort") {
     const cards = m.sortCards(lesson);
-    for (let i = 0; i < cards.length; i += 1) {
+    for (let i = m.SORT_SHOWN; i < cards.length; i += 1) {
       const t = await page.textContent(".gp-sort-card strong");
       await press(page, `[data-ga-bin="${cards.find((c) => c.t === t).bin}"]`, key);
     }
   } else if (a.type === "tap") {
     for (const [i, w] of m.parseTap(a.raw).words.entries())
       if (w.on) await press(page, `[data-ga-tap="${i}"]`, key);
-  } else if (a.type === "match") {
-    for (const i of m.flipRows(lesson).keys()) {
-      await press(page, `[data-ga-l="${i}"]`, key);
-      await press(page, `[data-ga-r="${i}"]`, key);
-    }
   } else if (a.type === "build") {
     for (const i of m.parseBuild(a.raw).words.keys()) await press(page, `[data-ga-in="${i}"]`, key);
     await press(page, "[data-ga-check]", key);
@@ -103,10 +92,20 @@ async function solve(page, lesson, id, key) {
   else {
     if (await page.$('[data-ga-find][data-bad="1"]'))
       await press(page, '[data-ga-find][data-bad="1"]', key);
-    if (await page.$("#gaFix")) {
-      await page.fill("#gaFix", m.parseFix(a.raw).right);
-      await page.press("#gaFix", "Enter");
-    } else await press(page, '[data-ga-fix="0"]', key);
+    await press(page, '[data-ga-fix="0"]', key);
+  }
+  // The last item of a round ends on Next. After any other item the next one is already open, and focus is in it.
+  if (!last) {
+    assert.notEqual(
+      await page.getAttribute("[data-ga]", "data-ga"),
+      id,
+      `${lesson.id}/${id}: the right answer was refused`,
+    );
+    assert.ok(
+      await page.evaluate(() => document.activeElement?.closest(".gp-open")),
+      `${lesson.id}/${id}: focus left the activity`,
+    );
+    return;
   }
   assert.equal(
     await page.getAttribute(".ak-feedback", "data-fb-status"),
@@ -118,22 +117,22 @@ async function solve(page, lesson, id, key) {
     `${lesson.id}/${id}: focus is not on Next`,
   );
 }
+async function solveRound(page, lesson, round, key) {
+  for (const a of round.items) await solve(page, lesson, a.id, key, a === round.items.at(-1));
+}
 async function play(page, g, lesson, { key = false, check = false } = {}) {
   const at = `${g.key}/${lesson.id}`;
   if (check) await axe(page, `${at} learn`);
   for (const i of lesson.flip.l.keys()) await press(page, `[data-gp-flip="${i}"]`, key);
   await press(page, ".gp-learn [data-gp-next]", key);
-  const seen = new Set();
-  for (const a of m.activitiesOf(lesson)) {
-    assert.equal(await page.getAttribute("[data-ga]", "data-ga"), a.id, at);
-    const type = a.type;
-    if (check && !seen.has(type)) await axe(page, `${at} ${a.id}`);
-    await solve(page, lesson, a.id, key);
-    if (check && !seen.has(type)) {
-      await axe(page, `${at} ${a.id} answered`);
-      await noOverflow(page, `${at} ${a.id}`);
+  for (const r of m.roundsOf(lesson)) {
+    assert.equal(await page.getAttribute("[data-ga]", "data-ga"), r.items[0].id, at);
+    if (check) await axe(page, `${at} ${r.id}`);
+    await solveRound(page, lesson, r, key);
+    if (check) {
+      await axe(page, `${at} ${r.id} answered`);
+      await noOverflow(page, `${at} ${r.id}`);
     }
-    seen.add(type);
     await press(page, "[data-gp-next]", key);
   }
   await page.fill("#gpText", "i like cats");
@@ -198,11 +197,13 @@ try {
       const lesson = g.lessons[0];
       const page = await open(`grammar/grade-4/${lesson.id}?grades=4-5`);
       await page.click('[data-gp-step="practice"]');
-      while (!(await page.$('[data-ga^="pick"]'))) {
-        const id = await page.getAttribute("[data-ga]", "data-ga");
-        await solve(page, lesson, id);
+      const rounds = m.roundsOf(lesson);
+      for (const r of rounds.slice(rounds.findIndex((x) => x.step === "practice"))) {
+        if (r.type === "pick") break;
+        await solveRound(page, lesson, r);
         await page.click("[data-gp-next]");
       }
+      const picks = rounds.find((r) => r.type === "pick").items;
       await page.click('[data-ga-pick="1"]');
       assert.equal(
         await page.$("[data-ga-show]"),
@@ -213,7 +214,11 @@ try {
       await page.click("[data-ak-hint-next]");
       assert.equal(await page.$$eval(".ak-hint:not([hidden])", (x) => x.length), 1);
       await page.click("[data-ga-show]");
-      assert.equal(await page.getAttribute(".ak-feedback", "data-fb-status"), "shown");
+      assert.equal(
+        await page.getAttribute("[data-ga]", "data-ga"),
+        picks[1].id,
+        "a shown answer folds up and the next item opens",
+      );
       const read = () =>
         page.evaluate(
           () =>
@@ -221,7 +226,8 @@ try {
               JSON.parse(localStorage.getItem("accessPracticeLab:v1:grammar-program")).lessons,
             )[0],
         );
-      assert.equal((await read()).first.pick0, 0);
+      assert.equal((await read()).first[picks[0].id], 0);
+      for (const a of picks.slice(1)) await solve(page, lesson, a.id, false, a === picks.at(-1));
       await page.click("[data-gp-next]");
       const at = await page.getAttribute("[data-ga]", "data-ga");
       await page.reload();
@@ -256,38 +262,34 @@ try {
         await page.waitForTimeout(20);
       };
       await page.click(".gp-learn [data-gp-next]");
-      for (const a of m.activitiesOf(lesson)) {
-        if (a.type === "sort") {
-          const cards = m.sortCards(lesson);
-          const first = await page.textContent(".gp-sort-card strong");
-          await drag(".gp-sort-card", ".gp-act-head h2");
-          assert.equal(
-            await page.textContent(".gp-sort-card strong"),
-            first,
-            "a drop outside the groups is not an answer",
-          );
-          for (let i = 0; i < cards.length; i += 1) {
-            const t = await page.textContent(".gp-sort-card strong");
-            await drag(
-              ".gp-sort-card",
-              `.gp-bin:nth-child(${cards.find((c) => c.t === t).bin + 1})`,
+      for (const r of m.roundsOf(lesson)) {
+        for (const a of r.items) {
+          if (a.type === "sort") {
+            const cards = m.sortCards(lesson);
+            const first = await page.textContent(".gp-sort-card strong");
+            await drag(".gp-sort-card", ".gp-act-head h2");
+            assert.equal(
+              await page.textContent(".gp-sort-card strong"),
+              first,
+              "a drop outside the groups is not an answer",
             );
-          }
-        } else if (a.type === "match")
-          for (const i of m.flipRows(lesson).keys())
-            await drag(`[data-ga-l="${i}"]`, `[data-ga-r="${i}"]`);
-        else if (a.type === "build") {
-          for (const i of m.parseBuild(a.raw).words.keys())
-            await drag(`[data-ga-in="${i}"]`, ".gp-built");
-          await page.click("[data-ga-check]");
-        } else if (a.type === "paint") {
-          for (const [i, x] of m.parsePaint(a.raw).parts.entries())
-            if (x.role) await drag(`[data-ga-brush="${x.role}"]`, `[data-ga-paint="${i}"]`);
-        } else await solve(page, lesson, a.id);
+            for (let i = m.SORT_SHOWN; i < cards.length; i += 1) {
+              const t = await page.textContent(".gp-sort-card strong");
+              await drag(
+                ".gp-sort-card",
+                `.gp-bin:nth-child(${cards.find((c) => c.t === t).bin + 1})`,
+              );
+            }
+          } else if (a.type === "build") {
+            for (const i of m.parseBuild(a.raw).words.keys())
+              await drag(`[data-ga-in="${i}"]`, ".gp-built");
+            await page.click("[data-ga-check]");
+          } else await solve(page, lesson, a.id, false, a === r.items.at(-1));
+        }
         assert.equal(
           await page.getAttribute(".ak-feedback", "data-fb-status"),
           "right",
-          `drag ${a.id}`,
+          `drag ${r.id}`,
         );
         await page.click("[data-gp-next]");
       }

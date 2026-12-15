@@ -1,7 +1,7 @@
 // One printable page per lesson, its separate answer key, and the K to 8 scope and sequence.
 import { printSheet } from "../print-sheet.js";
 import { html } from "../util.js";
-import { GRADES, makeSentence, markSentence, parseBuild, parseFix, parseMake, parseMark, parsePaint, parsePick, parseScene, parseTap, pickSentence, plain, ROLES, scrambled, shuffled, sortCards } from "./model.js";
+import { GRADES, makeSentence, markSentence, parseBuild, parseFix, parseMake, parseMark, parsePick, parseScene, parseTap, pickSentence, plain, scrambled, shuffled, sortCards } from "./model.js";
 
 const line = html`<p class="gp-pline"></p>`;
 const head = (grade, lesson, extra) => html`<h1>${lesson.t[0]}</h1>
@@ -18,7 +18,7 @@ export function printLesson(I, grade, lesson) {
       <strong>${two(lesson.rule[0], lesson.rule[1])}</strong><br />
       ${lesson.show.map((s) => html`${plain(s)}<br />`)}
     </blockquote>
-    <h2>1. ${two("Sort the words", "Clasifica las palabras")}</h2>
+    <h2>1. ${two(lesson.sort.q[0], lesson.sort.q[1])}</h2>
     <p class="gp-pbank">${shuffled(sortCards(lesson), lesson.id).map((c) => html`<span>${c.t}</span> `)}</p>
     <table>
       <thead><tr>${lesson.sort.b.map((b) => html`<th>${two(b[0], b[1])}</th>`)}</tr></thead>
@@ -34,8 +34,6 @@ export function printLesson(I, grade, lesson) {
       <ol>${picks.map((p) => (p.whole ? html`<li>${shuffled(p.options.map((_, i) => i), p.before).map((i) => html`<br />○ ${pickSentence(p, i)}`)}</li>` : html`<li>${plain(p.before)} ( ${shuffled(p.options, p.before + p.after).join("  /  ")} ) ${plain(p.after)}</li>`))}</ol>` : ""}
     ${fixes.length ? html`<h2>${marks.length ? 6 : 5}. ${two("Find the mistake. Write the sentence correctly.", "Encuentra el error. Escribe bien la oración.")}</h2>
       <ol>${fixes.map((f) => html`<li>${plain(`${f.before}${f.wrong}${f.after}`)}${line}</li>`)}</ol>` : ""}
-    <h2>${two("Color or label the words", "Colorea o rotula las palabras")}</h2>
-    <ol>${lesson.paint.map((s) => html`<li class="gp-pwide">${plain(s)}<br />${parsePaint(s).roles.map((r) => html`○ ${two(ROLES[r][0], ROLES[r][1])} &nbsp; `)}</li>`)}</ol>
     <h2>${two("Now you write", "Ahora escribe tú")}</h2>
     <p>${two(lesson.write.p[0], lesson.write.p[1])}</p>
     <p><em>${lesson.write.f.join("   ").replace(/___/g, "________")}</em></p>
@@ -47,8 +45,7 @@ const ans = (l) => [
   ["Sort", l.sort.b.map((b, i) => `${b[0]}: ${l.sort.w[i].split(";").join(", ")}`)],
   ["Find", l.tap.slice(1).map((s) => parseTap(s).words.filter((w) => w.on).map((w) => plain(w.t)).join(", "))],
   ["Which picture", l.scene.map((s) => { const p = parseScene(s); return `${p.sentence} (${p.pics[0].alt[0]})`; })],
-  ["Color the words", l.paint.map((s) => parsePaint(s).parts.filter((x) => x.role).map((x) => `${plain(x.t)} = ${ROLES[x.role][0]}`).join(", "))],
-  ["Sentence maker (examples)", [l.make].map((r) => { const p = parseMake(r); return p.ok.slice(0, 4).map((o) => makeSentence(p, o)).join(" "); })],
+  ["Change the sentence (examples)", [l.make].map((r) => { const p = parseMake(r); return p.ok.slice(0, 4).map((o) => makeSentence(p, o)).join(" "); })],
   ["Order", (l.build || []).map((s) => parseBuild(s).answers.join(" or "))],
   ["Punctuation", (l.mark?.s || []).map((s) => markSentence(parseMark(s, l.mark.m)))],
   ["Best answer", (l.pick || []).map((s) => { const p = parsePick(s); return `${plain(pickSentence(p))} ${p.why[0]}`; })],
