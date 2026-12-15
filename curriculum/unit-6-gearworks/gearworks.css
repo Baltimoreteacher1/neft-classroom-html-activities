@@ -3138,3 +3138,38 @@ body.calm .world-grid .has-cell { animation: none; }
   line-height: 1.5;
   color: var(--ink);
 }
+
+/* Prompt layout */
+.prompt-line {
+  display: block;
+  margin: 0 0 6px;
+}
+
+.prompt-line.is-part {
+  padding-left: 10px;
+  border-left: 4px solid var(--teal-deep);
+}
+
+.prompt-line.is-part,
+.prompt-line.is-ask {
+  font-weight: 800;
+  color: var(--navy);
+}
+
+/* Correct-answer pop */
+@keyframes gw-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.015); box-shadow: 0 0 0 6px rgba(242, 193, 91, 0.55); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(242, 193, 91, 0); }
+}
+
+.machine-console.is-popping,
+.is-popping {
+  animation: gw-pop 0.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-popping {
+    animation: none;
+  }
+}

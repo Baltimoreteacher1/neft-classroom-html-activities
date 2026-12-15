@@ -236,6 +236,28 @@ function setMath(el, text) {
   el.append(mathFragment(text));
 }
 
+/**
+ * Prompt layout for students: "Part A:" / "Part B:" start their own line, and each question sentence is
+ * highlighted so the task stands out from the story around it. Text and order are unchanged.
+ */
+function setPrompt(el, text) {
+  el.textContent = "";
+  const source = String(text ?? "");
+  const pieces = source.split(/(?<=[.?!])\s+(?=[A-Z¿¡])|\s+(?=Part [A-Z]:|Parte [A-Z]:)/);
+  if (pieces.length < 2) {
+    el.append(mathFragment(source));
+    return;
+  }
+  for (const piece of pieces) {
+    const line = document.createElement("span");
+    const isPart = /^(Part|Parte) [A-Z]:/.test(piece);
+    const isAsk = /[?]\s*$/.test(piece) || /^(Find|Write|Choose|Pack|Explain|Simplify|Halla|Escribe|Elige|Explica)\b/.test(piece);
+    line.className = `prompt-line${isPart ? " is-part" : ""}${isAsk ? " is-ask" : ""}`;
+    line.append(mathFragment(piece));
+    el.append(line, " ");
+  }
+}
+
 /* --------------------------------------------------------------------- sound -- */
 
 let audio = null;
@@ -1174,7 +1196,7 @@ function renderProblem() {
   worldRenderer?.previewPower(null, null);
   setCoach("idle", defaultCoachGreeting());
 
-  setMath(els.stem, t(problem.prompt));
+  setPrompt(els.stem, t(problem.prompt));
   if (problem.stem) {
     els.stemNote.hidden = false;
     setMath(els.stemNote, t(problem.stem));
@@ -1349,6 +1371,9 @@ function check() {
     }
 
     celebrate({ firstAttempt, hitCombo, tierBefore });
+    els.play.classList.remove("is-popping");
+    void els.play.offsetWidth;
+    els.play.classList.add("is-popping");
     els.check.hidden = true;
     els.next.hidden = false;
     els.hint.disabled = true;
