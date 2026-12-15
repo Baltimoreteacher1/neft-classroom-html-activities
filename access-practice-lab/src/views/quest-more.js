@@ -57,12 +57,27 @@ function teacherHub(ctx, I, cat, qs, h) {
       })}</ul></section>`;
 }
 
+/** Strategy Studio strategies matched to a mission at build time (tools/lp/site/strategies.mjs). Strategy Studio is served on
+ *  thelanguagepage.com, so links from other hosts go there. A missing file means no section, never an error. */
+async function strategyLinks(id) {
+  try {
+    const r = await fetch("/lp/assets/strategies/mission-links.json");
+    if (!r.ok) return [];
+    const list = (await r.json())[id] || [];
+    const origin = /(^|\.)thelanguagepage\.com$/.test(location.hostname) ? "" : "https://thelanguagepage.com";
+    return list.filter((x) => /^\/strategies\/[a-z0-9-]+\/$/.test(x.href)).map((x) => ({ ...x, href: origin + x.href }));
+  } catch {
+    return [];
+  }
+}
+
 async function teacherGuide(ctx, I, cat, h, id) {
   const meta = cat.missions.find((m) => m.id === id);
   if (!meta) return null;
   const m = await loadMission(id);
   const band = m.band;
   const fu = [...new Set(m.functions.map((f) => FOLLOW[f]).filter(Boolean).map((x) => x.join("|")))].map((s) => s.split("|"));
+  const teach = await strategyLinks(id);
   return {
     title: bs(I, m.title),
     html: html`${h.crumbs(I, band, bs(I, m.title), I.S("Teacher Mission Hub", "Centro de misiones para docentes"))}
@@ -74,6 +89,7 @@ async function teacherGuide(ctx, I, cat, h, id) {
         <h2>${I.T("Support ladder", "Escalera de apoyo")}</h2><p class="fine">${I.T("Students start where you or they choose, and can open more support at any time. Opening more support is recorded as extra support. It is never hidden.", "Los estudiantes empiezan donde tú o ellos elijan y pueden abrir más apoyo en cualquier momento. Abrir más apoyo se registra como apoyo adicional y nunca se oculta.")}</p><ol>${RUNGS.map((r) => html`<li>${bs(I, RUNG_COPY[r])}</li>`)}</ol>
         <h2>${I.T("Vocabulary", "Vocabulario")}</h2><ul>${m.vocab.map((v) => html`<li><strong>${v.term}</strong>: ${v.def}</li>`)}</ul>
         <h2>${I.T("Follow-up practice in the lab", "Práctica de seguimiento en el laboratorio")}</h2><ul>${fu.map(([r, en, es]) => html`<li><a href="${BASE}/${r}?grades=${band}">${I.T(en, es)}</a></li>`)}</ul>
+        ${teach.length ? html`<h2>${I.T("Teach it with these strategies", "Enséñala con estas estrategias")}</h2><p class="fine">${I.T("Classroom strategies from Strategy Studio that build the same language as this mission.", "Estrategias de aula del Estudio de estrategias que desarrollan el mismo lenguaje que esta misión.")}</p><ul>${teach.map((x) => html`<li><a href="${x.href}">${bi(I, x.title)}</a> <span class="fine">· ${x.domain}</span></li>`)}</ul>` : ""}
         <h2>${I.T("Talk about it at home", "Conversación en casa")}</h2><p>${bi(I, m.family.talk)}</p>
         <p class="fine">${I.T("This mission asks students to produce language. The checklists look for words and structure and cannot judge ideas. They do not assign a WIDA level or an ACCESS score.", "Esta misión pide a los estudiantes producir lenguaje. Las listas buscan palabras y estructura y no pueden juzgar las ideas. No asignan un nivel WIDA ni un puntaje ACCESS.")}</p></article>`,
   };
