@@ -165,6 +165,21 @@ const OMITTED_DATA_JSON = new Set([
   "reveal-toc-2025.json",
   "rive-coverage-sweep.json",
   "rive-curriculum-inventory.json",
+  // 2026-12-15 (LP design track, file budget): generator inputs read only by tools/ and scripts/.
+  "_tagging/merged.json", // scripts/build-content-graph.mjs
+  "audit/fixed.json",
+  "bcpss/family-locales/en.json", // tools/language-page/gates-family-aggregate-schema.mjs
+  "bcpss/family-locales/es.json",
+  "bcpss/family-locales/template.json",
+  "curriculum-unit-identities.json", // tools/unit-identities.test.mjs
+  "es-translations/connect.json", // tools/apply-es-translations.mjs
+  "es-translations/explore.json",
+  "es-translations/notice-wonder.json",
+  "es-translations/reflect.json",
+  "es-translations/warmup.json",
+  "language-page-audio-manifest.json", // tools/audio-pipeline.mjs
+  "language-page-audio-recordings.json",
+  "tonight-flow/strings.json", // scripts/lib/homework-tonight.mjs inlines it into the pages
 ]);
 
 // Scripts people run by hand, and the recordings one browser test plays. No page loads them.

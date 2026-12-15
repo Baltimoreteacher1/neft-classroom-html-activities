@@ -75,6 +75,12 @@ function copyStandaloneHtml() {
     // _lib/teacher-session.js) on the public site and counted them against the 20,000-file
     // limit. Nothing references /functions/.
     "functions",
+    // 2026-12-15 (LP design track, file budget): audit/ is the BCPSS content-audit dump
+    // (scripts/audit-bcpss-content.mjs: audit.csv + 163 raw/*.json) and config/ holds the
+    // validator-only IP denylist (tools/validate-bcpss-lessons.mjs). No page, script or
+    // Function fetches either; together they were 165 public files.
+    "audit",
+    "config",
     // D1 migration schemas (/migrations/0001_student_progress.sql served 200), Neon DB
     // schemas/seed scripts (/db/*), and TypeScript declarations are developer files; no page references them.
     "migrations",
