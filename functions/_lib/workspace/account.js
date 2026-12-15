@@ -82,10 +82,15 @@ export async function me(ctx) {
   if (features.sync) {
     const row = await get(
       db,
-      "SELECT COUNT(*) AS n FROM workspace_sync WHERE teacher_id=? AND kind='plan'",
+      `SELECT SUM(kind='plan') AS plans, SUM(kind='lesson') AS lessons FROM workspace_sync
+       WHERE teacher_id=?`,
       teacherId,
     );
-    body.sync = { plans: row.n, canSave: access.capabilities.includes("adult_sync") };
+    body.sync = {
+      plans: row.plans ?? 0,
+      lessons: row.lessons ?? 0,
+      canSave: access.capabilities.includes("adult_sync"),
+    };
   }
   if (features.org)
     body.orgs = await all(

@@ -171,15 +171,33 @@ Each save names the revision it started from (`0` for new). If the stored copy h
 
 No page sends plans to this API yet. The account page shows the count, exports and deletes.
 
+### Lesson outlines
+
+`functions/_lib/workspace/sync-lesson.js`. The shape of a lesson, never its words:
+
+```
+lesson = { id, steps: [ { kind: read|predict|model|claim|groups|sort|sequence|explain|apply|activity,
+           origin: source|teacher|template|activity, support: pictures|frames|independent, order: 0-11 } ],
+           ratio: null | { look: drink|paint|counts, base: [1-1000, 1-1000] },
+           vocabulary: [ up to 24 words or short phrases, letters only, 40 characters each ],
+           sources: [ { kind: activity|strategy|pack, ref } | { kind: page, ref: a path on this site } ] }
+```
+
+Titles, scene text, notes, answers, class lists and pictures have no field. Each vocabulary entry is refused if it looks like a full name or if the curriculum import's identifier check (`curriculum/identifiers.js`) finds an email address, phone number, id or name in it. Limits: 120 lessons, 12 steps, 12 sources, 4 KB stored.
+
+Records are versioned like plans. A save over an older revision gets `409 conflict` with the current copy, which a page shows as "A newer copy is on another device" with a choice to keep either. Keeping this device's copy saves over the revision just shown, so the last write wins. `sync/remove` takes `kind: "lesson"`. Reading, export and delete work in every subscription state. Migration `0003_sync_lessons.sql` rebuilds the sync table to allow the new kind.
+
+No page sends lessons to this API yet either; the lesson editor stays on-device until that is wired and reviewed.
+
 ## Routes
 
 | Route | Body | Answer |
 | --- | --- | --- |
 | `GET config` | | flat booleans: `account sync entitlements billing org staff packNotes sourceImport` |
 | `GET me` | | `signedIn, reference, enforced, capabilities, sources, billing?, sync?, orgs?` |
-| `GET sync`, `GET sync/export` | | `plans: [{revision, updatedAt, plan}], prefs` |
-| `POST sync/plan`, `sync/prefs` | `{plan or prefs, baseRevision}` | `{revision}` |
-| `POST sync/remove` / `sync/clear` | `{id, baseRevision}` / `{confirm: true}` | |
+| `GET sync`, `GET sync/export` | | `plans: [{revision, updatedAt, plan}], lessons: [{revision, updatedAt, lesson}], prefs` |
+| `POST sync/plan`, `sync/lesson`, `sync/prefs` | `{plan, lesson or prefs, baseRevision}` | `{revision}` |
+| `POST sync/remove` / `sync/clear` | `{id, baseRevision, kind?}` / `{confirm: true}` | |
 | `POST billing/checkout` / `billing/portal` | `{plan}` / `{}` | `{testMode, url}` |
 | `POST billing/webhook` | signed by the provider | `{outcome}` |
 | `GET org/detail?id=` | | team; members and invites for owners only |

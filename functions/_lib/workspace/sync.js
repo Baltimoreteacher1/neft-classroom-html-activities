@@ -3,10 +3,19 @@
 // have no field here, and a request that carries any unlisted key is refused whole, never trimmed.
 import { accessFor } from "./account.js";
 import { all, ensureAccount, fail, get, isObject, ok, onlyKeys, run } from "./core.js";
+import { cleanLessonOutline, MAX_LESSONS } from "./sync-lesson.js";
 
 export const MAX_PLANS = 60;
 export const MAX_ITEMS = 60;
 const PREFS_ID = "prefs";
+/** How many of each kind one teacher may keep. */
+const LIMITS = { plan: MAX_PLANS, lesson: MAX_LESSONS, prefs: 1 };
+/** What each save action accepts. Lessons are outlines only: see sync-lesson.js. */
+const CLEAN = {
+  plan: (v) => cleanSyncPlan(v),
+  lesson: (v) => cleanLessonOutline(v),
+  prefs: (v) => cleanPrefs(v),
+};
 const isPlanId = (v) => typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,79}$/.test(v);
 const isRef = (v) => typeof v === "string" && /^[a-z0-9][a-z0-9:._-]{0,79}$/.test(v);
 const isInt = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max;
@@ -79,7 +88,7 @@ async function save({ db, teacherId, now }, kind, itemId, value, baseRevision) {
           now,
           teacherId,
           kind,
-          MAX_PLANS,
+          LIMITS[kind],
         )
       : await get(
           db,
@@ -114,7 +123,7 @@ async function readAll({ db, teacherId }) {
     rows
       .filter((r) => r.kind === kind)
       .map((r) => ({ revision: r.revision, updatedAt: r.updated_at, [kind]: JSON.parse(r.data) }));
-  return { plans: of("plan"), prefs: of("prefs")[0] ?? null };
+  return { plans: of("plan"), lessons: of("lesson"), prefs: of("prefs")[0] ?? null };
 }
 
 /** Reading, exporting and deleting one's own copy never depend on membership. Only saving does. */
@@ -137,27 +146,31 @@ export async function handleSync(ctx, action) {
     return ok();
   }
   if (action === "remove") {
-    if (!onlyKeys(body, ["id", "baseRevision"]) || !isPlanId(body.id)) return fail("invalid");
-    if (!isRevision(body.baseRevision)) return fail("invalid");
+    if (!onlyKeys(body, ["id", "baseRevision", "kind"]) || !isPlanId(body.id))
+      return fail("invalid");
+    const kind = body.kind ?? "plan";
+    if (!["plan", "lesson"].includes(kind) || !isRevision(body.baseRevision))
+      return fail("invalid");
     const gone = await get(
       db,
-      `DELETE FROM workspace_sync WHERE teacher_id=? AND kind='plan' AND item_id=? AND revision=?
+      `DELETE FROM workspace_sync WHERE teacher_id=? AND kind=? AND item_id=? AND revision=?
        RETURNING revision`,
       teacherId,
+      kind,
       body.id,
       body.baseRevision,
     );
     if (gone) return ok();
-    const current = await get(db, READ, teacherId, "plan", body.id);
+    const current = await get(db, READ, teacherId, kind, body.id);
     return current
       ? fail("conflict", 409, { revision: current.revision, current: JSON.parse(current.data) })
       : ok();
   }
-  if (action !== "plan" && action !== "prefs") return fail("not-found", 404);
+  if (!Object.hasOwn(CLEAN, action)) return fail("not-found", 404);
   if (!onlyKeys(body, [action, "baseRevision"]) || !isObject(body[action])) return fail("invalid");
-  const value = action === "plan" ? cleanSyncPlan(body.plan) : cleanPrefs(body.prefs);
+  const value = CLEAN[action](body[action]);
   if (!value || !isRevision(body.baseRevision)) return fail("invalid");
   if (!(await accessFor(ctx, teacherId)).capabilities.includes("adult_sync"))
     return fail("not-included", 403);
-  return save(ctx, action, action === "plan" ? value.id : PREFS_ID, value, body.baseRevision);
+  return save(ctx, action, action === "prefs" ? PREFS_ID : value.id, value, body.baseRevision);
 }
