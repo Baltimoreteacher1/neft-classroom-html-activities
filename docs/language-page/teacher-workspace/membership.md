@@ -160,7 +160,7 @@ The unit is one accepted teacher request: it has passed the route's own sign-in,
 
 The table holds adult id, quota, month, route and a number. No prompt, output, passage or name.
 
-When the model gives no reply, the provider fails or the request is cancelled, the route gives the unit back (`refund()`), so an outage does not spend a teacher's allowance. A reply that arrives but is unusable still counts. A store failure is logged as the error's name and the route only.
+Draft routes never give a unit back: a reply that the output guard blocks, that does not parse, or that the teacher cancels was still billed by the provider, and refunding it would let the allowance be bypassed. `refund()` exists only for a refusal made before any provider spend (narration's site cap or a duplicate in flight). A store failure is logged as the error's name and the route only.
 
 **Open decision (before any pilot):** signed-out callers, and callers who use a class passcode or the site key instead of a Connect session, are not metered here. That keeps everything free today exactly as it is, but it means a monthly allowance only binds signed-in teachers. Before entitlements are ever enforced, decide whether the metered routes should require a Connect teacher session or carry a per-IP monthly cap.
 

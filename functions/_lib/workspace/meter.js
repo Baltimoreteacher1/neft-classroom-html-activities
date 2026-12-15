@@ -155,7 +155,8 @@ export async function meter({
     const limit = quotaFor({ enforced: true, sources }, quota);
     if (!(await consume(db, { teacherId, quota, route, now, amount, limit })))
       return refuse(overAnswer, 429);
-    // A failure the teacher did not cause (no reply, provider down, cancelled) gives the unit back.
+    // Only for a refusal made before any provider spend (narration's site cap). Never after a provider answered:
+    // a blocked or unusable reply was still billed, and refunding it would make the allowance free to bypass.
     const refund = () => giveBack(db, { teacherId, quota, route, now, amount }).catch(() => {});
     // What is left after this request, read after the write so it is right under concurrency too.
     const remaining = Math.max(0, limit - (await usedThisMonth(db, teacherId, quota, now)));

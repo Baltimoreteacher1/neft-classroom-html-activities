@@ -8,3 +8,5 @@ CREATE TABLE workspace_narration (
   created_at INTEGER NOT NULL,
   PRIMARY KEY(teacher_id, hash)
 );
+-- Playback looks a recording up by hash first.
+CREATE INDEX workspace_narration_hash ON workspace_narration(hash);

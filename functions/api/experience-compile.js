@@ -79,10 +79,7 @@ export const onRequest = handler({
       maxTokens: 700,
       route: "experience-compile",
     });
-    if (!reply) {
-      await metered.refund?.();
-      return json({ ok: false, offline: true }, 503);
-    }
+    if (!reply) return json({ ok: false, offline: true }, 503);
     const result = acceptSuggestions(firstJsonObject(reply.text), {
       source: req.source,
       characterIds: req.characters.map((c) => c.id),

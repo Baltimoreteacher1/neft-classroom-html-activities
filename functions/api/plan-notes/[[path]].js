@@ -336,8 +336,6 @@ async function handleAnnotate(env, payload, request) {
   let result = hasClaude ? await callClaude(env, clipped, lesson) : { ok: false, status: 0 };
   if (!result.ok && hasWorkersAi) result = await callWorkersAi(env, clipped, lesson);
   if (!result.ok) {
-    // No usable draft came back: the allowance unit is returned.
-    await metered.refund?.();
     return json(
       {
         error: "upstream",

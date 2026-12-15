@@ -142,8 +142,15 @@ async function make(ctx, fetcher) {
     log("refused-meter", chars);
     return metered.response;
   }
+  // Every miss must be counted against this account: never synthesize on an unmetered answer.
+  if (!metered.metered || metered.teacherId !== teacherId) {
+    log("unmetered", chars);
+    return fail("narration-unavailable", 503, NARRATION_ANSWERS.down);
+  }
   const connect = { db: env.CONNECT_DB, env, now };
   if (!(await reserve(connect, voice.profile, key, text))) {
+    // Nothing was spent with the provider (site cap, or the same passage already being made): give it back.
+    await metered.refund();
     log("refused-site-cap", chars);
     return fail("narration-unavailable", 503, NARRATION_ANSWERS.down);
   }
@@ -158,6 +165,12 @@ async function make(ctx, fetcher) {
     return fail("no-approved-voice", 409, NARRATION_ANSWERS.noVoice);
   }
   await bucket.put(key, bytes, { httpMetadata: { contentType: "audio/mpeg" } });
+  // Checked again after the write, as Connect's own delivery does: a withdrawal during the write deletes it.
+  if (!(await approvedVoice(env, teacherId, locale))) {
+    await bucket.delete(key);
+    log("withdrawn", chars);
+    return fail("no-approved-voice", 409, NARRATION_ANSWERS.noVoice);
+  }
   await remember();
   log("made", chars);
   return ok({ hash, cached: false, remaining: metered.remaining ?? null });
@@ -194,8 +207,8 @@ export async function handleNarration(ctx, action) {
   try {
     if (await limited(ctx, "narrate", 60)) return fail("slow-down", 429);
     return read ? await play(ctx, action) : await make(ctx, ctx.fetcher);
-  } catch {
-    log("unavailable");
+  } catch (error) {
+    log(`unavailable:${error?.name || "Error"}`);
     return fail("narration-unavailable", 503, NARRATION_ANSWERS.down);
   }
 }
