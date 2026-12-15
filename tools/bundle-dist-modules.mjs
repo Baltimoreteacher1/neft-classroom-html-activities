@@ -41,7 +41,7 @@ const JS_RE = /\.m?js$/;
 const TEXT_RE = /\.(html|m?js|json|webmanifest|css|txt)$|^_(headers|redirects)$/;
 const toPosix = (p) => p.split(sep).join("/");
 
-function walk(dir) {
+export function walk(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, entry.name);

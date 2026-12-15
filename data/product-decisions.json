@@ -409,6 +409,16 @@
       "because": "Joel: \"Now that there are access practice tests, go back into the access prep activities and have them meet the same rigor and styles as the practice tests.\"",
       "pinnedBy": "tools/validate-prep-rigor.mjs",
       "pinnedCheck": "checkDomainFile"
+    },
+    {
+      "id": "dist-file-count-prune-access-src",
+      "surface": "dist/access-practice-lab/src/ (tools/bundle-access-js.mjs, tools/lib/access-js-prune.mjs): the build no longer publishes loose source modules the bundle already contains, and ?src=1 is ignored",
+      "decision": "To keep dist under Cloudflare Pages' 20,000-file limit, the build deletes every ACCESS Practice Lab source module that is inside the bundled chunks unless something outside the bundle loads it by URL. The ?src=1 switch and src-importmap.json are gone; ACCESS_JS_BUNDLE=off at build time (or defaultMode \"src\") is the rollback and keeps every source file.",
+      "decidedBy": "Joel Neft",
+      "decidedOn": "2026-12-15",
+      "because": "Joel: \"you decide which option to do and do it-- full autonomy (do any/all of them)\" and \"figure out how to reduce the overall number of files. Full permission\"",
+      "pinnedBy": "tools/access-js-bundle.test.mjs",
+      "pinnedCheck": "bundled source modules are pruned"
     }
   ]
 }

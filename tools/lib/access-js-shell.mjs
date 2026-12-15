@@ -8,65 +8,41 @@ import { fileHash, manifestModuleSource } from "./offline-pack-graph.mjs";
 
 export const BASE = "/access-practice-lab";
 export const JS_DIR = JS_URL;
-const MODES = ["bundle", "src"];
 
 const must = (ok, message) => {
   if (!ok) throw new Error(message);
 };
 
 /**
- * The query switch, in the head of the shell: ?src=1 loads the unbundled source modules (rollback), ?bundle=1 the bundle.
- * The choice is remembered for the tab (sessionStorage) so navigating inside the lab keeps it.
- * `defaultMode` is what a visit with no switch gets. When the shell carries no import map (bundle default),
- * the source mode fetches src-importmap.json synchronously before any module script is parsed.
+ * The head block of the bundled shell: a low-priority modulepreload of the entry's critical chunks (and, on an activity
+ * route, the activity chunks). The per-module import map and the ?src=1 switch are gone: the source modules are not
+ * published (tools/lib/access-js-prune.mjs), so there is no second mode to switch to. ACCESS_JS_BUNDLE=off at build time
+ * ships the source shell with every source file instead.
  */
-function modeScript({ defaultMode, hasInlineMap, mapUrl, preload, activityPreload }) {
-  const srcBranch = hasInlineMap
-    ? ""
-    : `var x=new XMLHttpRequest();x.open("GET",${JSON.stringify(mapUrl)},false);x.send();document.write('<script type="importmap">'+x.responseText+'<\\/script>');`;
-  return `<script>(function(d){var q=location.search,m=${JSON.stringify(defaultMode)},s;try{s=sessionStorage.getItem("lpJs")}catch(e){}if(s==="src"||s==="bundle")m=s;if(/[?&]src=1(?:&|$)/.test(q))m="src";else if(/[?&]bundle=1(?:&|$)/.test(q))m="bundle";try{if(/[?&](?:src|bundle)=1(?:&|$)/.test(q))sessionStorage.setItem("lpJs",m)}catch(e){}self.__lpMode=m;if(m==="src"){${srcBranch}}else if(!d.classList.contains("lab-home-first")){var P=${JSON.stringify(preload)};if(/^\\/access-practice-lab\\/(?:Listening|Speaking|Reading|Writing)\\/[A-Z]\\/[^/]+\\/?$/.test(location.pathname))P=P.concat(${JSON.stringify(activityPreload)});P.forEach(function(f){var l=document.createElement("link");l.rel="modulepreload";l.setAttribute("fetchpriority","low");l.href=f;document.head.appendChild(l)})}})(document.documentElement)</script>`;
+function preloadScript({ preload, activityPreload }) {
+  return `<script>(function(d){if(!d.classList.contains("lab-home-first")){var P=${JSON.stringify(preload)};if(/^\\/access-practice-lab\\/(?:Listening|Speaking|Reading|Writing)\\/[A-Z]\\/[^/]+\\/?$/.test(location.pathname))P=P.concat(${JSON.stringify(activityPreload)});P.forEach(function(f){var l=document.createElement("link");l.rel="modulepreload";l.setAttribute("fetchpriority","low");l.href=f;document.head.appendChild(l)})}})(document.documentElement)</script>`;
 }
 
 /** Rewrite one shell (index.html and app-shell are the same bytes). */
-export function rewriteShell(
-  html,
-  { defaultMode, entryUrl, preloadUrls, activityPreloadUrls, mapHash },
-) {
-  must(MODES.includes(defaultMode), `bad default mode ${defaultMode}`);
+export function rewriteShell(html, { entryUrl, preloadUrls, activityPreloadUrls }) {
   const mapBlock =
     /<!-- lab-modules:begin -->\s*<script type="importmap">\s*([\s\S]*?)\s*<\/script>\s*<!-- lab-modules:end -->\n?/;
   const found = mapBlock.exec(html);
   must(found, "ACCESS shell has no lab-modules import map block");
   const imports = JSON.parse(found[1]).imports;
-  const srcEntry = imports[`${BASE}/src/main.js`];
-  must(srcEntry, "import map has no entry for src/main.js");
-  const hasInlineMap = defaultMode === "src";
-  const mapUrl = `${BASE}/src-importmap.json?v=${mapHash}`;
-  const head = `<!-- lab-js-bundle:begin -->\n    ${modeScript({ defaultMode, hasInlineMap, mapUrl, preload: preloadUrls, activityPreload: activityPreloadUrls })}\n    ${hasInlineMap ? found[0].trimEnd() : ""}${hasInlineMap ? "\n    " : ""}<!-- lab-js-bundle:end -->\n`;
+  must(imports[`${BASE}/src/main.js`], "import map has no entry for src/main.js");
+  const head = `<!-- lab-js-bundle:begin -->\n    ${preloadScript({ preload: preloadUrls, activityPreload: activityPreloadUrls })}\n<!-- lab-js-bundle:end -->\n`;
   let out = html.replace(mapBlock, () => head);
 
   const early = /(<!-- lab-early-preload:begin -->)([\s\S]*?)(<!-- lab-early-preload:end -->)/;
-  const earlyMatch = early.exec(out);
-  must(earlyMatch, "ACCESS shell is missing its lab-early-preload markers");
-  const guard = 'if(d.classList.contains("lab-home-first"))return;';
-  if (hasInlineMap) {
-    must(earlyMatch[2].includes(guard), "early preload script changed shape");
-    out = out.replace(
-      early,
-      (_, a, body, b) =>
-        `${a}${body.replace(guard, 'if(d.classList.contains("lab-home-first")||self.__lpMode==="bundle")return;')}${b}`,
-    );
-  } else out = out.replace(early, (_, a, __, b) => `${a}\n    ${b}`);
+  must(early.test(out), "ACCESS shell is missing its lab-early-preload markers");
+  out = out.replace(early, (_, a, __, b) => `${a}\n    ${b}`);
 
   const entryTag =
     /<script type="module" src="\/access-practice-lab\/src\/main\.js(?:\?[^"\s]*)?"><\/script>/;
   must(entryTag.test(out), "ACCESS shell is missing its main module entry point");
-  out = out.replace(
-    entryTag,
-    () =>
-      `<script>document.write('<script type="module" src="'+(self.__lpMode==="bundle"?${JSON.stringify(entryUrl)}:${JSON.stringify(srcEntry)})+'"><\\/script>')</script>`,
-  );
-  return { html: out, imports, hasInlineMap };
+  out = out.replace(entryTag, () => `<script type="module" src="${entryUrl}"></script>`);
+  return { html: out, imports };
 }
 
 const LIST = (name) => new RegExp(`(const ${name} = \\[\\n)([\\s\\S]*?)(\\n\\];)`);

@@ -1,20 +1,19 @@
 // The ACCESS Practice Lab JavaScript bundle (tools/bundle-access-js.mjs), built into a dist-shaped fixture and
 // checked as a browser would meet it: every dynamic import resolves, no module is in two chunks, every chunk name
-// matches its bytes, the worker lists exactly the shell's critical chunks, the shell can still fall back to the source
-// modules, and the checks themselves fail when a chunk is damaged. The real-browser half is access-js-bundle-e2e.mjs.
+// matches its bytes, the worker lists exactly the shell's critical chunks, the source modules the chunks contain are
+// pruned except those something outside the bundle loads by URL, and the checks themselves fail when a chunk is damaged. The real-browser half is access-js-bundle-e2e.mjs.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test, { after, before } from "node:test";
 import { bundleAccessJs } from "./bundle-access-js.mjs";
 import { checkBundle } from "./lib/access-js-check.mjs";
-import { makeFixtureDist, patchFile } from "./lib/access-js-fixture.mjs";
+import { makeFixtureDist, patchFile, REPO } from "./lib/access-js-fixture.mjs";
 import { expandDynamicImports, RUNTIME_URL_IMPORTS } from "./lib/access-js-plugin.mjs";
 import { rewriteWorker } from "./lib/access-js-shell.mjs";
 
 const roots = [];
-const src = {};
 let bundle;
 let dist;
 let lab;
@@ -22,16 +21,21 @@ let realLab;
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 before(async () => {
-  ({ dist, root: roots[0] } = makeFixtureDist());
+  ({ dist, root: roots[0] } = makeFixtureDist({ patch: addOutsideConsumer }));
   lab = join(dist, "access-practice-lab");
   realLab = join(realpathSync(dist), "access-practice-lab");
   bundle = await bundleAccessJs({ root: roots[0], dist, defaultMode: "bundle" });
-  const second = makeFixtureDist();
-  roots[1] = second.root;
-  src.dist = second.dist;
-  src.bundle = await bundleAccessJs({ root: second.root, dist: second.dist, defaultMode: "src" });
 });
 after(() => roots.forEach((r) => rmSync(r, { recursive: true, force: true })));
+
+// A page outside the lab that imports lab modules at their own URL (access-teacher/workspace-start.js does this in prod).
+function addOutsideConsumer(d) {
+  mkdirSync(join(d, "access-teacher"), { recursive: true });
+  writeFileSync(
+    join(d, "access-teacher/consumer.js"),
+    'import { resetDevice } from "/access-practice-lab/src/start/device-reset.js";\nexport default resetDevice;\n',
+  );
+}
 
 const read = (...p) => readFileSync(join(lab, ...p), "utf8");
 
@@ -41,7 +45,8 @@ test("a bundle-default build passes its own consistency check", () => {
 });
 
 test("every dynamic-import target in main.js resolves to a chunk, and every chunk is reachable", () => {
-  const main = readFileSync(join(lab, "src/main.js"), "utf8");
+  // The entry source is pruned from dist; the repo copy is what the bundle was built from.
+  const main = readFileSync(join(REPO, "access-practice-lab/src/main.js"), "utf8");
   const targets = [...main.matchAll(/import\("(\.\/[^"]+)"\)/g)].map((m) =>
     join(realLab, "src", m[1]),
   );
@@ -112,34 +117,50 @@ test("the shipped build hash carries the source build hash, which covers content
   assert.equal(shipped("aaaaaaaaaaaa"), shipped("aaaaaaaaaaaa"));
 });
 
-test("the bundle default drops the inline import map and keeps the ?src=1 rollback", () => {
+test("the shell loads the entry chunk directly: no import map, no ?src=1 switch, no src-importmap.json", () => {
   const html = read("index.html");
   assert.equal(html, read("app-shell"));
-  assert.ok(
-    !/^\s*<script type="importmap">/m.test(html),
-    "no per-module import map in the production shell",
-  );
-  const map = JSON.parse(read("src-importmap.json")).imports;
-  assert.ok(map["/access-practice-lab/src/main.js"]);
-  assert.ok(Object.keys(map).length > 1000);
-  // The rollback switch, the preloads and the entry loader are all present and ordered before the first module.
-  assert.match(html, /\[\?&\]src=1/);
+  assert.ok(!/^\s*<script type="importmap">/m.test(html), "no per-module import map in the shell");
+  assert.ok(!/src=1|lpJs|__lpMode/.test(html), "the ?src=1 rollback switch is gone");
+  assert.ok(!existsSync(join(lab, "src-importmap.json")));
   assert.match(
     html,
-    /self\.__lpMode==="bundle"\?"\/access-practice-lab\/js\/main\.[0-9a-f]{12}\.js"/,
+    /<script type="module" src="\/access-practice-lab\/js\/main\.[0-9a-f]{12}\.js"><\/script>/,
   );
-  assert.ok(html.indexOf("lab-js-bundle:begin") < html.indexOf('self.__lpMode==="bundle"?'));
-  assert.ok(read("src/main.js").length > 0, "source modules stay in dist for the rollback");
+  assert.ok(html.indexOf("lab-js-bundle:begin") < html.indexOf("/access-practice-lab/js/main."));
 });
 
-test("the source default keeps the shell's import map and the worker's source lists", () => {
-  const html = readFileSync(join(src.dist, "access-practice-lab/index.html"), "utf8");
-  assert.ok(/^\s*<script type="importmap">/m.test(html));
-  assert.ok(html.includes('m="src"'));
-  const sw = readFileSync(join(src.dist, "access-practice-lab/sw.js"), "utf8");
-  assert.ok(/\/access-practice-lab\/src\/main\.js\?v=/.test(sw));
-  assert.ok(!/\/access-practice-lab\/js\//.test(sw.split("/* build:end */")[0]));
-  assert.deepEqual(checkBundle(src.dist), []);
+test("bundled source modules are pruned; a module an outside page imports stays with its imports", () => {
+  const p = bundle.pruned;
+  assert.ok(p.removed > 1000, `pruned ${p.removed} loose modules`);
+  assert.equal(p.removed + p.kept, p.candidates);
+  const kept = (rel) => existsSync(join(lab, rel));
+  assert.ok(kept("src/start/device-reset.js"), "the outside consumer's import is kept");
+  assert.ok(!kept("src/views/home.js"), "a view only the bundle loads is gone");
+  assert.ok(kept("src/main.js") === false, "the entry source is gone (the shell loads the chunk)");
+  assert.deepEqual(checkBundle(dist), [], "every kept module and everything it imports exists");
+  // The offline manifests and worker lists name only files that exist.
+  const missing = checkBundle(dist).filter((m) => /not in dist/.test(m));
+  assert.deepEqual(missing, []);
+});
+
+test("a kept module that needs a pruned file fails the check", () => {
+  const f = join(lab, "src/start/device-reset.js");
+  const original = readFileSync(f, "utf8");
+  writeFileSync(f, `import "./no-such-module.js";\n${original}`);
+  assert.ok(checkBundle(dist).some((m) => /no-such-module\.js, which is not in dist/.test(m)));
+  writeFileSync(f, original);
+  assert.deepEqual(checkBundle(dist), []);
+});
+
+test('defaultMode "src" skips the whole step: source shell, import map and every source file stay', async () => {
+  const fixture = makeFixtureDist();
+  roots.push(fixture.root);
+  const before = readFileSync(join(fixture.dist, "access-practice-lab/index.html"), "utf8");
+  const r = await bundleAccessJs({ root: fixture.root, dist: fixture.dist, defaultMode: "src" });
+  assert.match(r.skipped, /source shell kept/);
+  assert.equal(readFileSync(join(fixture.dist, "access-practice-lab/index.html"), "utf8"), before);
+  assert.ok(existsSync(join(fixture.dist, "access-practice-lab/src/views/home.js")));
 });
 
 test("offline pack manifests name chunks with the right size and hash", () => {
@@ -197,7 +218,7 @@ test("a computed import() path is a build error, and a template import expands t
     bundleAccessJs({ root: fixture.root, dist: fixture.dist, defaultMode: "bundle" }),
     /computed path/,
   );
-  const labDir = join(dist, "access-practice-lab");
+  const labDir = join(REPO, "access-practice-lab");
   const out = expandDynamicImports(
     "export const f = (id) => import(`./specs/${id}.js`);",
     join(labDir, "src/math-language/diagnose.js"),
@@ -209,8 +230,8 @@ test("a computed import() path is a build error, and a template import expands t
   assert.match(out, /"\.\/specs\/[\w.-]+\.js": \(\) => import\("\.\/specs\//);
   assert.ok(
     // studio video, vendor loader, the home flow charts' versioned /lp/assets/pathfinder.js (2026-12-06),
-    // and the activity view's Idea Architect at /lp/assets/worlds/architect.js (2026-12-14)
-    Object.keys(RUNTIME_URL_IMPORTS).length === 4,
+    // the three-scene vendored module, and the activity view's Idea Architect at /lp/assets/worlds/architect.js (2026-12-14)
+    Object.keys(RUNTIME_URL_IMPORTS).length === 5,
     "runtime-URL imports are an explicit allowlist",
   );
 });

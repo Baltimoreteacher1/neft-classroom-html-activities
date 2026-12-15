@@ -5,8 +5,7 @@
  * checks what a visitor would meet:
  *   1. a first visit to an activity and to the home page runs from chunks (no source module is requested) and renders;
  *      ?lang=es still works on both;
- *   2. ?src=1 loads the unbundled source modules through the import map (the rollback) and is remembered for the tab;
- *      ?bundle=1 switches back;
+ *   2. ?src=1 is ignored (the source modules are pruned from dist; ACCESS_JS_BUNDLE=off is the build-time rollback);
  *   3. the worker installs, finishes warming, and a reload of an activity and of other routes works with the network off;
  *   4. worker update: with A installed, B is deployed; the next load runs B's entry with B's chunks only (no stale mix),
  *      and a tab still running A can load a chunk it had not fetched yet from A's saved copy;
@@ -139,8 +138,6 @@ try {
       act.errors.length === 0,
       `activity: no page errors${act.errors.length ? ` (${act.errors[0]})` : ""}`,
     );
-    const mode = await act.page.evaluate(() => self.__lpMode);
-    ok(mode === "bundle", `default mode is bundle (${mode})`);
     const home = await open(ctx, `${LAB}/`);
     await home.page.waitForFunction(
       () => document.querySelector("main#app")?.innerText.length > 150,
@@ -172,24 +169,14 @@ try {
     await ctx.close();
   }
 
-  // 2. rollback switch ───────────────────────────────────────────────────────
+  // 2. ?src=1 is ignored: the source modules are not published, so the bundle always runs ──────────────
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const src = await open(ctx, `${ACTIVITY}?src=1`);
     await rendered(src.page);
-    ok(
-      sourceRequests(src.seen).length > 20,
-      `?src=1 loads the source modules (${sourceRequests(src.seen).length})`,
-    );
-    ok(chunkRequests(src.seen).length === 0, "?src=1 requests no bundle chunk");
+    ok(sourceRequests(src.seen).length === 0, "?src=1 requests no source module");
+    ok(chunkRequests(src.seen).length >= 3, "?src=1 still runs from chunks");
     ok(src.errors.length === 0, "?src=1 renders without page errors");
-    await src.page.goto(ACTIVITY, { waitUntil: "domcontentloaded" });
-    ok(
-      (await src.page.evaluate(() => self.__lpMode)) === "src",
-      "the rollback is remembered for the tab",
-    );
-    await src.page.goto(`${ACTIVITY}?bundle=1`, { waitUntil: "domcontentloaded" });
-    ok((await src.page.evaluate(() => self.__lpMode)) === "bundle", "?bundle=1 switches back");
     await ctx.close();
   }
 

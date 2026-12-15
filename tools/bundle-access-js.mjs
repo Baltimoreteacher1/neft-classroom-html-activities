@@ -1,18 +1,17 @@
 #!/usr/bin/env node
-// Post-build: bundle the ACCESS Practice Lab JavaScript in dist only. Source modules stay as they are and stay in dist
-// (they are the rollback: ?src=1 loads them through an import map, exactly as the shell did before this step).
+// Post-build: bundle the ACCESS Practice Lab JavaScript in dist only.
 //
 //   dist/access-practice-lab/js/<name>.<sha256-12>.js   minified, code-split chunks named by their final bytes
 //   dist/access-practice-lab/js/manifest-g*.js           offline unit pack manifests whose code rows name chunks
 //   dist/access-practice-lab/js/bundle.json              chunk list (name, bytes, static imports) for tests and reports
-//   dist/access-practice-lab/src-importmap.json          the per-module import map, loaded only for ?src=1
 //
-// The shell gets a small inline switch (?src=1 / ?bundle=1) and the module entry loads the bundle or the source entry.
-// data/language-page-js-bundle.json `defaultMode` says which one a visit with no switch gets. ACCESS_JS_BUNDLE=off
-// skips this step entirely (the build flag: the shell is then exactly the source shell).
+// The shell loads the entry chunk directly (no import map, no ?src=1 switch). The loose source modules the chunks
+// contain are then pruned from dist (tools/lib/access-js-prune.mjs) unless something outside the bundle still loads them
+// at their own URL; that keeps dist under Cloudflare Pages' 20,000-file limit.
+// Rollback: ACCESS_JS_BUNDLE=off at build time (or `defaultMode: "src"` in data/language-page-js-bundle.json) skips this
+// whole step, so the source shell and every source file ship exactly as before the bundle existed.
 //
 // Usage: node tools/bundle-access-js.mjs [--check] [--default=bundle|src]   (run from the repo root, after bundle-access-styles.mjs)
-import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +22,7 @@ import {
   labRelative,
   staticClosure,
 } from "./lib/access-js-chunks.mjs";
+import { pruneAccessSource } from "./lib/access-js-prune.mjs";
 import {
   BASE,
   JS_DIR,
@@ -40,12 +40,14 @@ export async function bundleAccessJs({
   root = ROOT,
   dist: distDir = join(root, "dist"),
   defaultMode,
+  prune = true,
 } = {}) {
   // Module ids are real paths (macOS temp dirs are symlinks), so work from the real path throughout.
   const dist = realpathSync(distDir);
   const labDir = join(dist, "access-practice-lab");
   const mode = defaultMode ?? JSON.parse(readFileSync(CONFIG, "utf8")).defaultMode;
   const shellPath = join(labDir, "index.html");
+  if (mode === "src") return { skipped: 'defaultMode "src": source shell kept' };
   const html = readFileSync(shellPath, "utf8");
   if (html.includes("lab-js-bundle:begin")) return { skipped: "already bundled" };
 
@@ -67,21 +69,13 @@ export async function bundleAccessJs({
   for (const f of files.values()) writeFileSync(join(labDir, "js", f.name), f.code);
 
   // Shell: index.html and app-shell stay byte-identical.
-  const mapJson = JSON.stringify({
-    imports: JSON.parse(/<script type="importmap">\s*([\s\S]*?)\s*<\/script>/.exec(html)[1])
-      .imports,
-  });
-  const mapHash = createHash("sha256").update(mapJson).digest("hex").slice(0, 12);
   const shell = rewriteShell(html, {
-    defaultMode: mode,
     entryUrl: urlOf(entry),
     preloadUrls: critical.map(urlOf),
     activityPreloadUrls: activityOnly.map(urlOf),
-    mapHash,
   });
   writeFileSync(shellPath, shell.html);
   writeFileSync(join(labDir, "app-shell"), shell.html);
-  if (!shell.hasInlineMap) writeFileSync(join(labDir, "src-importmap.json"), mapJson);
 
   // Offline unit packs name chunks, whichever mode is the default: a saved unit must open offline in both.
   const moduleChunk = new Map(
@@ -97,26 +91,32 @@ export async function bundleAccessJs({
   for (const [name, source] of Object.entries(manifests))
     writeFileSync(join(labDir, "js", name), source);
 
-  // Worker precache lists (bundle default only: the source default keeps its source-module lists unchanged).
+  // Worker precache lists: source modules the chunks replaced leave them, the chunks join.
   const swPath = join(labDir, "sw.js");
   const bundledPaths = new Set([...graph.keys()].map((id) => `/${labRelative(id, dist)}`));
   for (const band of UNIT_BANDS) bundledPaths.add(`${BASE}/src/offline/manifest-g${band}.js`);
   const worker = rewriteWorker(readFileSync(swPath, "utf8"), {
-    bundledPaths: mode === "bundle" ? bundledPaths : new Set(),
-    core: mode === "bundle" ? [...critical, ...homeOnly].map(urlOf) : [],
-    more:
-      mode === "bundle"
-        ? [
-            ...chunkUrls.filter((u) => ![...critical, ...homeOnly].map(urlOf).includes(u)),
-            ...Object.keys(manifests).map((n) => `${JS_DIR}/${n}`),
-          ]
-        : [],
+    bundledPaths,
+    core: [...critical, ...homeOnly].map(urlOf),
+    more: [
+      ...chunkUrls.filter((u) => ![...critical, ...homeOnly].map(urlOf).includes(u)),
+      ...Object.keys(manifests).map((n) => `${JS_DIR}/${n}`),
+    ],
     buildSeed: shell.html + entry,
   });
   writeFileSync(swPath, worker.sw);
 
+  const pruned = prune
+    ? pruneAccessSource({
+        dist,
+        labDir,
+        base: BASE,
+        graphIds: graph.keys(),
+        functionsDir: join(root, "functions"),
+      })
+    : null;
+
   const summary = {
-    mode,
     entry,
     critical,
     homeOnly,
@@ -126,7 +126,7 @@ export async function bundleAccessJs({
       .sort((a, b) => a.name.localeCompare(b.name)),
   };
   writeFileSync(join(labDir, "js/bundle.json"), JSON.stringify(summary));
-  return { ...summary, files, graph, moduleChunk: chunkOfModule };
+  return { ...summary, files, graph, moduleChunk: chunkOfModule, pruned };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -152,7 +152,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           throw new Error(`bundle failed its own check:\n  ${problems.join("\n  ")}`);
         const gz = r.chunks.reduce((n, c) => n + c.gzip, 0);
         console.log(
-          `bundle-access-js: ${r.chunks.length} chunks (${(gz / 1024).toFixed(0)} KB gzip each-file), default ${r.mode}, entry ${r.entry}, critical ${r.critical.length} chunks`,
+          `bundle-access-js: ${r.chunks.length} chunks (${(gz / 1024).toFixed(0)} KB gzip each-file), entry ${r.entry}, critical ${r.critical.length} chunks; source modules: ${r.pruned.candidates} bundled, ${r.pruned.removed} removed, ${r.pruned.kept} kept for outside consumers`,
         );
       }
     }

@@ -1,7 +1,7 @@
 # ACCESS Practice Lab JavaScript bundle (dist only)
 
-Status: built and tested on `feat/lp-js-bundle-20261202`, default OFF (`data/language-page-js-bundle.json`
-`defaultMode: "src"`). Not deployed: the first-visit acceptance numbers are not all met (see Results).
+Status: live, `defaultMode: "bundle"` (`data/language-page-js-bundle.json`). Since 2026-12-15 the loose source modules the
+bundle contains are pruned from dist; see "Pruned source modules and rollback". The numbers in Results predate that.
 
 ## Why
 
@@ -66,15 +66,25 @@ previous cache (test: `access-js-bundle-e2e.mjs`, section 4).
    `BUILD_HASH` is recomputed from the final shell and critical list so the worker file always changes with the bundle.
    `route()` treats a hashed chunk name as immutable.
 
-## Rollback
+## Pruned source modules and rollback (2026-12-15)
 
-- Query switch: `?src=1` loads the source modules (and is remembered for the tab, `sessionStorage.lpJs`); `?bundle=1`
-  loads the bundle. With the bundle as default the shell carries no import map; `?src=1` fetches `src-importmap.json`
-  synchronously before any module script and writes it in as the import map. Source modules stay in `dist`.
-- Build flag: `ACCESS_JS_BUNDLE=off` skips the step (the shell is the plain source shell).
-- Default flag: `data/language-page-js-bundle.json` `defaultMode`. Flip it in its own commit so a bad bundle is one
-  revert away. With `"src"` the shell keeps its import map and the worker lists keep the source modules, and
-  `?bundle=1` is an opt-in preview.
+Cloudflare Pages refuses more than 20,000 files and the lab's ~2,000 loose modules were the largest single lever, so
+the build now deletes a source module from `dist/access-practice-lab/src/` when it is inside the chunks and nothing
+outside the bundle loads it at its own URL (`tools/lib/access-js-prune.mjs`, run by `tools/bundle-access-js.mjs`).
+Kept: every `src/` file the bundle never imports (workers, page entries), every `/access-practice-lab/src/...js` path
+named by a text file in `dist/` (html, js, mjs, json, css, webmanifest, `_headers`, `_redirects`) or by `functions/`,
+every relative import from a non-bundled script, every module a bundled module spells as a URL string, and everything
+those import. A computed `import()` in a kept file or an outside file that names the lab fails the build.
+`node tools/bundle-access-js.mjs --check` fails if the worker lists, the offline manifests or any kept module name a
+file that is not in `dist`.
+
+- `?src=1`, `?bundle=1`, `sessionStorage.lpJs` and `src-importmap.json` are gone; the shell loads the entry chunk.
+- Rollback is build-time only: `ACCESS_JS_BUNDLE=off` for one build, or `defaultMode: "src"` in
+  `data/language-page-js-bundle.json` (own commit). Either skips the bundle and prune steps, so the source shell, import
+  map and every source file ship as before.
+- `ACCESS_E2E_BUILT_DIST=<dist>` makes `tools/lib/access-serve.mjs` serve only the built tree (no repository fallback);
+  `node tools/access-dist-crawl.mjs` uses it to load every route view with the worker registered and fails on any
+  404 or console error under `/access-practice-lab/`.
 
 ## Checks
 
@@ -83,7 +93,7 @@ previous cache (test: `access-js-bundle-e2e.mjs`, section 4).
   agree with the chunk list, pack manifest rows have the right size and hash.
 - `tools/access-js-bundle.test.mjs`: builds a fixture dist and asserts the above, plus negative controls (tampered,
   deleted chunk, missing worker entry, computed `import()`), determinism and idempotence.
-- `tools/access-js-bundle-e2e.mjs`: real browser: first visit, `?lang=es`, `?src=1` and stickiness, warm then offline
+- `tools/access-js-bundle-e2e.mjs`: real browser: first visit, `?lang=es`, `?src=1` ignored, warm then offline
   reload, old worker to new worker update with no stale mix, an old tab loading an unfetched chunk after the deploy,
   offline unit packs.
 

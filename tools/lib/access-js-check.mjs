@@ -98,27 +98,18 @@ export function checkBundle(dist) {
   if (!index.includes("lab-js-bundle:begin")) problems.push("shell has no lab-js-bundle block");
   if (!index.includes(`/access-practice-lab/js/${summary.entry}`))
     problems.push("shell does not load the entry chunk");
-  const hasMap = /^\s*<script type="importmap">/m.test(index);
-  if (summary.mode === "bundle") {
-    if (hasMap) problems.push("bundle-default shell still carries the inline import map");
-    const mapFile = join(labDir, "src-importmap.json");
-    if (!existsSync(mapFile))
-      problems.push("src-importmap.json (the ?src=1 rollback map) is missing");
-    else if (
-      !JSON.parse(readFileSync(mapFile, "utf8")).imports?.["/access-practice-lab/src/main.js"]
-    )
-      problems.push("src-importmap.json has no src/main.js entry");
-  } else if (!hasMap) problems.push("source-default shell lost its inline import map");
+  if (/^\s*<script type="importmap">/m.test(index))
+    problems.push("bundled shell still carries the inline import map");
+  if (/src=1|src-importmap|lpJs/.test(index))
+    problems.push("bundled shell still has the ?src=1 switch");
+  if (existsSync(join(labDir, "src-importmap.json")))
+    problems.push("src-importmap.json is published but the shell no longer reads it");
   const sw = readFileSync(join(labDir, "sw.js"), "utf8");
   const core = /const PRECACHE_CORE = \[\n([\s\S]*?)\n\];/.exec(sw)?.[1] ?? "";
-  if (summary.mode === "bundle") {
-    for (const name of summary.critical)
-      if (!core.includes(`/access-practice-lab/js/${name}`))
-        problems.push(`sw.js core lacks critical chunk ${name}`);
-    if (/\/access-practice-lab\/src\/[^"]+\.js/.test(core))
-      problems.push("sw.js core still lists source modules");
-  } else if (/\/access-practice-lab\/js\//.test(sw.split("/* build:end */")[0] ?? ""))
-    problems.push("source-default sw.js lists bundle chunks");
+  for (const name of summary.critical)
+    if (!core.includes(`/access-practice-lab/js/${name}`))
+      problems.push(`sw.js core lacks critical chunk ${name}`);
+  problems.push(...checkSourceModules(dist, labDir, sw, jsDir));
 
   // Offline pack manifests: every code row names a chunk whose size and hash are right.
   for (const file of readdirSync(jsDir).filter((f) => f.startsWith("manifest-g"))) {
@@ -134,4 +125,60 @@ export function checkBundle(dist) {
     }
   }
   return problems;
+}
+
+const labUrl = /\/access-practice-lab\/(src\/[A-Za-z0-9_./@-]+?\.m?js)(?![A-Za-z0-9_])/g;
+
+/**
+ * Every source module the build kept must exist and so must everything it imports; the worker's lists and the offline
+ * pack manifests may only name source modules that still exist (a pruned module they name would 404 offline).
+ */
+function checkSourceModules(dist, labDir, sw, jsDir) {
+  const problems = [];
+  const srcDir = join(labDir, "src");
+  const listed = new Set([...sw.matchAll(labUrl)].map((m) => m[1]));
+  for (const rel of listed)
+    if (!existsSync(join(labDir, rel))) problems.push(`sw.js lists ${rel}, which is not in dist`);
+  for (const file of readdirSync(jsDir).filter((f) => f.startsWith("manifest-g")))
+    for (const m of readFileSync(join(jsDir, file), "utf8").matchAll(/"(src\/[^"?]+\.m?js)/g))
+      if (!existsSync(join(labDir, m[1])))
+        problems.push(`${file} names ${m[1]}, which is not in dist`);
+  const stack = [srcDir];
+  while (stack.length) {
+    const dir = stack.pop();
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const f = join(dir, entry.name);
+      if (entry.isDirectory()) stack.push(f);
+      else if (/\.m?js$/.test(f)) {
+        let specs = [];
+        try {
+          specs = staticSpecifiers(readFileSync(f, "utf8"), f);
+        } catch {
+          continue;
+        }
+        for (const spec of specs) {
+          if (!/^\.\.?\/|^\/access-practice-lab\//.test(spec)) continue;
+          const target = spec.startsWith("/") ? join(dist, spec) : join(dir, spec);
+          if (!existsSync(target.split("?")[0]))
+            problems.push(`${f.slice(dist.length + 1)} imports ${spec}, which is not in dist`);
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+function staticSpecifiers(code, file) {
+  const out = [];
+  walkAst(parseAst(code, { sourceType: "module" }, file).body, (node) => {
+    if (
+      (node.type === "ImportDeclaration" ||
+        node.type === "ExportNamedDeclaration" ||
+        node.type === "ExportAllDeclaration" ||
+        (node.type === "ImportExpression" && node.source.type === "Literal")) &&
+      node.source
+    )
+      out.push(node.source.value);
+  });
+  return out;
 }

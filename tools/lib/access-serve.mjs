@@ -24,7 +24,9 @@ const TYPES = {
  *   anything it lacks falls back to the repository, so a trimmed fixture still finds pictures and shared chrome.
  */
 export function serveAccess({ port = 0, root } = {}) {
-  const roots = root ? [root, REPO_ROOT] : [REPO_ROOT];
+  // ACCESS_E2E_BUILT_DIST=<built dist> serves ONLY that tree (no repository fallback), so a file the build left out is a 404.
+  const builtDist = process.env.ACCESS_E2E_BUILT_DIST;
+  const roots = builtDist ? [builtDist] : root ? [root, REPO_ROOT] : [REPO_ROOT];
   const locate = (p) => {
     for (const base of roots) {
       const file = join(base, p.endsWith("/") ? `${p}index.html` : p);
