@@ -35,6 +35,7 @@ import {
 } from "./gearworks-model.mjs";
 
 import { createCourse, DIRECTIONS, findPath, moveBot, nextMachine, wireIsLive } from "./gearworks-course.mjs";
+import { chainTier, createFx, mountCrates, rankFor } from "./gearworks-fx.mjs";
 import { buildSymbolPad, createHoloBench, renderBotAvatarSVG } from "./gearworks-bench.mjs";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -70,6 +71,8 @@ const state = {
   knownBadges: new Set(),
   guides: {},
   guideTried: {},
+  rankIndex: null,
+  tierId: "idle",
 };
 
 const els = {
@@ -128,6 +131,39 @@ let holoBench = null;
 let toastTimer = 0;
 let autoWalkTimer = 0;
 let garageReturnFocus = null;
+let fx = null;
+let crates = null;
+let hudRank = null;
+let hudHeat = null;
+let bossBar = null;
+
+const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const quiet = () => state.calm || Boolean(reducedMotion?.matches);
+
+/** Builds the excitement layer once: particles, crates, rank and heat chips, boss bar. */
+function mountFx() {
+  if (fx) return;
+  fx = createFx({ isQuiet: quiet });
+  crates = mountCrates({
+    anchor: $("#garage-btn"),
+    getLang: () => state.lang,
+    play,
+    fx,
+    onToast: showToast,
+  });
+  hudHeat = document.createElement("span");
+  hudHeat.className = "heat-label";
+  hudHeat.setAttribute("aria-hidden", "true");
+  els.chainCount.parentElement?.append(hudHeat);
+  hudRank = document.createElement("span");
+  hudRank.className = "rank-chip";
+  $(".run-score")?.append(hudRank);
+  bossBar = document.createElement("div");
+  bossBar.className = "boss-bar";
+  bossBar.hidden = true;
+  bossBar.innerHTML = '<span class="boss-name"></span><span class="boss-track"><span class="boss-hp"></span></span><b class="boss-num"></b>';
+  els.pips.before(bossBar);
+}
 
 /* ------------------------------------------------------------------ language -- */
 
@@ -226,6 +262,17 @@ function play(kind) {
       tone(330, 0, 0.09, "triangle", 0.04);
       tone(494, 0.06, 0.12, "triangle", 0.05);
       tone(659, 0.12, 0.15, "triangle", 0.05);
+    } else if (kind === "rank") {
+      [392, 523.25, 659.25, 784, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.09, 0.34, "triangle", 0.06));
+    } else if (kind === "crate") {
+      tone(220, 0, 0.12, "square", 0.03);
+      tone(440, 0.1, 0.12, "triangle", 0.05);
+      tone(880, 0.2, 0.3, "triangle", 0.06);
+    } else if (kind === "hit") {
+      tone(110, 0, 0.14, "sawtooth", 0.05);
+      tone(660, 0.05, 0.2, "triangle", 0.05);
+    } else if (kind === "tier") {
+      [659.25, 880, 1174.66].forEach((f, i) => tone(f, i * 0.06, 0.2, "sine", 0.05));
     } else if (kind === "step") {
       tone(260, 0, 0.04, "sine", 0.02);
     } else if (kind === "bad") {
@@ -337,6 +384,49 @@ const storage = {
   },
 };
 
+function syncHeat() {
+  const tier = chainTier(state.chain);
+  const chip = els.chainCount.parentElement;
+  if (chip) chip.dataset.tier = tier.id;
+  if (hudHeat) hudHeat.textContent = state.chain > 0 ? t(tier.name) : "";
+  return tier;
+}
+
+function syncRank(bolts) {
+  const { index, rank, next } = rankFor(bolts);
+  if (hudRank) {
+    hudRank.textContent = t(rank.name);
+    hudRank.title = next
+      ? state.lang === "es"
+        ? `Próximo rango a ${next.min} pernos`
+        : `Next rank at ${next.min} bolts`
+      : "";
+  }
+  if (state.rankIndex !== null && index > state.rankIndex) {
+    showToast(state.lang === "es" ? `🏅 ¡Nuevo rango: ${t(rank.name)}!` : `🏅 New rank: ${t(rank.name)}!`);
+    play("rank");
+    fx?.burst("mega", hudRank);
+    crates?.award(1, state.lang === "es" ? "ascenso" : "rank-up");
+  }
+  state.rankIndex = index;
+}
+
+function updateBoss() {
+  if (!bossBar) return;
+  const isBoss = state.started && !state.bonusMode && !state.repair && state.station === STATIONS.length - 1;
+  bossBar.hidden = !isBoss;
+  if (!isBoss) return;
+  const total = currentProblems().length;
+  const left = Math.max(0, total - solvedInStation());
+  const hp = total ? left / total : 0;
+  bossBar.querySelector(".boss-name").textContent = state.lang === "es" ? "Núcleo del reactor" : "Reactor Core";
+  bossBar.querySelector(".boss-hp").style.width = `${Math.round(hp * 100)}%`;
+  bossBar.querySelector(".boss-num").textContent = left === 0
+    ? state.lang === "es" ? "¡Estabilizado!" : "Stabilized!"
+    : state.lang === "es" ? `${left} de ${total} sobrecargas` : `${left} of ${total} overloads`;
+  bossBar.classList.toggle("is-low", hp > 0 && hp <= 0.34);
+}
+
 function snapshot() {
   const summary = summarize(state.records);
   const bolts = totalBoltsEarned(state.records, extraStats());
@@ -345,6 +435,8 @@ function snapshot() {
   els.boltCount.textContent = String(bolts);
   els.chainCount.textContent = String(state.chain);
   els.chainCount.parentElement?.classList.toggle("is-combo", state.chain >= 3);
+  syncHeat();
+  syncRank(bolts);
   els.energyFill.parentElement?.setAttribute("aria-hidden", "true");
   const routePercent = summary.total ? summary.solved / summary.total : 0;
   els.routeProgress.style.width = `${Math.round(routePercent * 100)}%`;
@@ -391,6 +483,7 @@ function solvedInStation() {
 
 function updatePips() {
   els.pips.textContent = "";
+  updateBoss();
   if (state.bonusMode) {
     const li = document.createElement("li");
     li.className = state.correct ? "done" : "now";
@@ -1086,6 +1179,7 @@ function check() {
 
   if (grade.correct) {
     state.correct = true;
+    const tierBefore = chainTier(state.chain).id;
     state.chain = firstAttempt ? state.chain + 1 : 0;
     if (state.chain > state.bestChain) state.bestChain = state.chain;
 
@@ -1141,6 +1235,7 @@ function check() {
       showToast(state.lang === "es" ? `✦ ¡RACHA x${state.chain}! +1 Perno` : `✦ OVERDRIVE x${state.chain}! +1 Bolt`);
     }
 
+    celebrate({ firstAttempt, hitCombo, tierBefore });
     els.check.hidden = true;
     els.next.hidden = false;
     els.hint.disabled = true;
@@ -1276,6 +1371,29 @@ function check() {
   bgScene?.pulse("bad");
   syncGuide(problem, "miss");
   snapshot();
+}
+
+/** Particles, floating reward, heat-tier jump, boss hit and a crate on every third clean solve. */
+function celebrate({ firstAttempt, hitCombo, tierBefore }) {
+  if (!fx) return;
+  const anchor = els.check.hidden ? els.next : els.check;
+  const tier = chainTier(state.chain);
+  fx.burst(hitCombo ? "combo" : "spark", anchor, firstAttempt ? 1 : 0.6);
+  fx.floatText(firstAttempt ? (hitCombo ? "+2 ⚙" : "+1 ⚙") : "✓", anchor);
+  if (firstAttempt && tier.id !== tierBefore && tier.id !== "idle" && tier.id !== "warm") {
+    window.setTimeout(() => {
+      showToast(state.lang === "es" ? `🔥 Racha: ${t(tier.name)}` : `🔥 Heat: ${t(tier.name)}`);
+      play("tier");
+    }, hitCombo ? 900 : 250);
+  }
+  if (!quiet()) navigator.vibrate?.(hitCombo ? [20, 40, 20] : 12);
+  if (hitCombo) crates?.award(1, state.lang === "es" ? `racha x${state.chain}` : `chain x${state.chain}`);
+  if (bossBar && !bossBar.hidden) {
+    play("hit");
+    fx.shake(bossBar);
+    bossBar.classList.add("is-hit");
+    window.setTimeout(() => bossBar.classList.remove("is-hit"), 420);
+  }
 }
 
 function next() {
@@ -1502,6 +1620,8 @@ function finishStation() {
   const stats = stationStats(state.station);
   snapshot();
   play("complete");
+  fx?.burst("mega", { x: window.innerWidth / 2, y: window.innerHeight * 0.4 });
+  crates?.award(1, state.lang === "es" ? "sector completo" : "sector cleared");
 
   const isLast = state.station >= STATIONS.length - 1;
   els.bannerKicker.textContent = isLast
@@ -1781,6 +1901,7 @@ function applySavedState(save) {
 
 function boot() {
   staticCopy();
+  mountFx();
   els.energyCount.textContent = `0 / ${summarize({}).totalCharges}`;
   if (els.chargeChip) {
     els.chargeChip.textContent = state.lang === "es" ? `${TOTAL_CHARGES} celdas de energía` : `${TOTAL_CHARGES} energy cells`;
@@ -2238,7 +2359,7 @@ document.addEventListener("keydown", (event) => {
     closeGarage();
     return;
   }
-  if (!els.garageModal.hidden) return;
+  if (!els.garageModal.hidden || crates?.isOpen()) return;
   if (!course || activeMachine || !worldView.contains(document.activeElement) || event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.key === "e" || event.key === "E") {
     event.preventDefault();
@@ -2327,6 +2448,10 @@ $("#lang-btn").addEventListener("click", () => {
   staticCopy();
   holoBench?.refresh();
   if (!els.garageModal.hidden) renderGarageModal();
+  crates?.refresh();
+  syncHeat();
+  syncRank(totalBoltsEarned(state.records, extraStats()));
+  updateBoss();
   if (state.bonusMode) {
     renderSparkTopics();
     renderProblem();
@@ -2371,7 +2496,7 @@ $("#calm-btn").addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (els.play.hidden || !els.garageModal.hidden || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (els.play.hidden || !els.garageModal.hidden || crates?.isOpen() || event.metaKey || event.ctrlKey || event.altKey) return;
   const tag = document.activeElement?.tagName;
   const typing = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
   if (/^[1-9]$/.test(event.key) && !typing) {
