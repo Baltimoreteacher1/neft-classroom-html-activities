@@ -2,6 +2,7 @@
 // a checkout page changes nothing by itself: the page only asks the server again.
 import { esc, fail, mount, saveFile, t, today } from "../ui.js";
 import { read, send } from "./acct-api.js";
+import { bundleModel, bundles, pick, saveDocx, sheet } from "./acct-bundles.js";
 import { quoteSheet } from "./acct-quote.js";
 import * as view from "./acct-view.js";
 import { keepFocus } from "./pln-common.js";
@@ -16,6 +17,7 @@ const ui = {
   confirm: false,
   back: false,
   quote: null,
+  sheet: null,
 };
 
 const say = (key, params) => {
@@ -30,7 +32,8 @@ function html() {
   if (!me.signedIn) return view.signedOut();
   // A quote replaces the page while it is open, so printing gives the sheet alone.
   if (ui.quote) return quoteSheet(ui.quote);
-  return [view.access, view.usage, view.sync, view.billing, view.schools, view.reference]
+  if (ui.sheet) return sheet(ui.sheet);
+  return [view.access, view.usage, bundles, view.sync, view.billing, view.schools, view.reference]
     .map((section) => section(me, ui))
     .join("");
 }
@@ -66,6 +69,7 @@ async function working(run, focus) {
   say(done.ok ? done.said : ui.notice);
 }
 const ERRORS = {
+  "bundle-failed": "ss.acct.bun.failed",
   "already-subscribed": "ss.acct.err.already",
   "sign-in": "ss.acct.err.signin",
   "try-later": "ss.acct.err.later",
@@ -104,6 +108,28 @@ const ACTIONS = {
       return { ...answer, said: "ss.acct.quote.title" };
     }, "#acct-quote-h"),
   "quote-print": () => window.print(),
+  /** A bundled download, built in this browser. Word saves a file; PDF opens the print sheet. */
+  bundle: (button) =>
+    working(async () => {
+      const { kind, format } = button.dataset;
+      try {
+        const doc = await bundleModel(kind);
+        if (format === "pdf") {
+          ui.sheet = doc;
+          return { ok: true, said: "ss.acct.bun.sheetOpen" };
+        }
+        return (await saveDocx(doc))
+          ? { ok: true, said: "ss.acct.bun.saved" }
+          : { ok: false, error: "bundle-failed" };
+      } catch {
+        return { ok: false, error: "bundle-failed" };
+      }
+    }, "#acct-sheet-h"),
+  "sheet-print": () => window.print(),
+  "sheet-close"() {
+    ui.sheet = null;
+    render("#acct-bun-h");
+  },
   "quote-close"() {
     ui.quote = null;
     render("#acct-org-h");
@@ -130,6 +156,9 @@ async function start() {
   el.addEventListener("click", (e) => {
     const button = e.target.closest("[data-act]");
     ACTIONS[button?.dataset.act]?.(button);
+  });
+  el.addEventListener("change", (e) => {
+    if (e.target.dataset.pick) pick(e.target);
   });
   document.addEventListener("lp:lang", () => render());
   await load();
