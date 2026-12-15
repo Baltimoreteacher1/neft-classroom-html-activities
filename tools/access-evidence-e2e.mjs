@@ -142,6 +142,7 @@ ok(
   (await page.locator(".sure-row [data-sure]").count()) === 3,
   "three optional confidence chips sit before Check",
 );
+await page.locator(".sure-fold > summary").click();
 await page.locator('[data-sure="1"]').click();
 ok(
   (await page.locator('[data-sure="1"]').getAttribute("aria-pressed")) === "true",
@@ -178,6 +179,7 @@ await axeCheck("reading activity with confidence and retell");
 await overflowAt375("reading activity with confidence and retell");
 await page.evaluate(() => localStorage.clear());
 await go(`${BASE}/Reading/A/read-main-idea?grades=6-8&mode=independent`);
+await page.locator(".sure-fold > summary").click();
 await page.locator('[data-sure="3"]').click();
 await page.locator(".choice", { hasText: "tell a teacher when they see a leak" }).click();
 await page.click("[data-check]");

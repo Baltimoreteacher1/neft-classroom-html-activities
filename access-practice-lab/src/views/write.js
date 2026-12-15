@@ -42,12 +42,6 @@ import { levelPlan, parseLevel } from "../lang/write-level.js";
 import { levelBannerHTML, levelSheetHTML, levelsGlanceHTML, levelSupportsHTML, teacherLevelsHTML } from "./write-level-ui.js";
 import { earlyMathPage, mathEvidenceHTML, mathTask } from "./write-from-math.js";
 import { workbenchHTML, onWorkbenchInput, onWorkbenchClick, refreshWorkbench } from "./write-workbench.js";
-import {
-  getWorkbenchInstance,
-  hydrateStudioWorkbenches,
-  studioWorkbenchString,
-  sweepStudioWorkbenches,
-} from "../domain-studios/stage-3d.js";
 
 /**
  * write-studio.css loads here, on /write only, so the lab shell does not carry it on every other page. The version is
@@ -243,7 +237,6 @@ async function chooserHTML(ctx, index, entries) {
       loop: [I.T("Read", "Leer"), I.T("Plan", "Planear"), I.T("Write", "Escribir"), I.T("Feedback", "Comentarios"), I.T("Revise", "Revisar")],
       cta: html`<div class="hero-actions"><a class="btn btn-primary btn-big" href="#wrt-task-list">${icon("search")} ${I.T("Find a writing task", "Buscar una tarea de escritura")}</a><a class="btn" href="${BASE}/write?tab=portfolio&grades=${ctx.band}">${icon("bookmark")} ${I.T("My writing portfolio", "Mi portafolio de escritura")}</a></div>`,
     })}
-    ${raw(studioWorkbenchString("Writing", { progress: tasks.length ? Math.min(1, studioStats(S.studio, tasks.map((t) => t.id)).started / Math.max(1, tasks.length)) : 0, stage: anyStarted ? 1 : 0 }, { i18n: I, compact: true, id: "ds3-write-hub" }))}
     ${
       tasks.length
         ? html`${myWritingHTML(I, ctx, tasks, S.studio)}<section class="wrt-task-browser" id="wrt-task-list" aria-labelledby="wrt-task-list-title"><header class="wrt-task-browser-head"><p class="eyebrow">${icon("search")} ${I.T("Find your next piece", "Encuentra tu próximo texto")}</p><h2 id="wrt-task-list-title">${I.T("Choose a writing task", "Elige una tarea de escritura")}</h2><p>${I.T("Browse by type, or filter by subject and purpose.", "Explora por tipo o filtra por materia y propósito.")}</p></header>${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
@@ -461,7 +454,7 @@ export async function render(ctx) {
       </section>`,
     };
   }
-  await Promise.all([ensureStyles(), ensureStylesheet("conversation-writing.css"), ensureStylesheet("domain-studios-3d.css")]);
+  await Promise.all([ensureStyles(), ensureStylesheet("conversation-writing.css")]);
   if (!id && q.get("tab") === "desk") { S.task = null; return renderDesk(ctx, I, "write"); }
   if (!id && q.get("tab") === "portfolio")
     return {
@@ -614,7 +607,6 @@ export async function render(ctx) {
           <h1 tabindex="-1">${task.title}</h1>
           ${downloadMenuHTML(ctx, "writing-task", task)}
           ${purposeBadgeHTML(S.stage)}
-          ${raw(studioWorkbenchString("Writing", { text, planned: planFilled > 0, evidence: evCount, checked: Boolean(analyzed), revised: (S.state.versions || []).length >= 2, solved: Boolean(S.state.finishedAt) }, { i18n: I, compact: true, id: `ds3-write-${task.id}` }))}
           <div class="task-brief">
             <div><span class="brief-label">${icon("info")} ${I.T("Situation", "Situación")}</span>${briefText(I, task.scenario, task.scenarioEs)}</div>
             <div class="brief-task"><span class="brief-label">${icon("flag")} ${I.T("Your task", "Tu tarea")}</span>${briefText(I, task.prompt, task.promptEs, S.fx.promptAdd)}
@@ -1069,7 +1061,6 @@ function copyOut(text) {
 }
 
 export function mount(root) {
-  hydrateStudioWorkbenches(root);
   // Words typed while a redraw was being built land in S.state but not in the new box; put them back.
   const box = root.querySelector("[data-draft]");
   if (box && S?.state && typeof S.state.draft === "string" && box.value !== S.state.draft) {
@@ -1094,7 +1085,6 @@ export function mount(root) {
 export function unmount() {
   stopSpeech();
   stopDraftDictation();
-  sweepStudioWorkbenches();
 }
 
 // The optional AI second look: authored coach categories chosen by a model, shown in the lab's own words.
@@ -2424,17 +2414,6 @@ export function goalRowHTML(I, task, state, stage, text) {
 
 const goalCheered = new Set();
 function refreshGoal(I, task, state, stage, text) {
-  const wbEl = document.querySelector("[data-ds3-workbench]");
-  if (wbEl) {
-    getWorkbenchInstance(wbEl)?.update({
-      text,
-      planned: true,
-      evidence: (state.evidence || []).length,
-      revised: (state.versions || []).length >= 2,
-      solved: Boolean(state.finishedAt),
-      drafting: true,
-    });
-  }
   const row = document.querySelector("[data-goal-row]");
   if (!row) return;
   const status = row.querySelector("[data-goal-status]");

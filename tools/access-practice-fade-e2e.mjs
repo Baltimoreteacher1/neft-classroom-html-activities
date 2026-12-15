@@ -150,6 +150,7 @@ ok(
   await page.locator('input[name="practiceMode"][value="independent"]').isChecked(),
   "the offer opens the next activity in Try independently",
 );
+await page.locator(".act-help > summary").click();
 await page.locator('input[name="practiceMode"][value="supported"]').check();
 ok(
   await page.locator('input[name="practiceMode"][value="supported"]').isChecked(),

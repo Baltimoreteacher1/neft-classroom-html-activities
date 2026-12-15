@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lesson frame (header, four-step arc, skill mini-lesson, feedback, reflection, next step) on the ACCESS Practice Lab
+// Lesson frame (header, three-step flow, skill mini-lesson, feedback, reflection, next step) on the ACCESS Practice Lab
 // activity page. Pure logic, the per-skill content file, and the real activity view rendered for every
 // activity type, in Learn with help and Try independently, English / Español / both.
 import assert from "node:assert/strict";
@@ -158,30 +158,11 @@ test("familyFor honors the domain, the order and the fallback", () => {
   assert.equal(familyFor(DATA, "Writing", "Describing data in writing").id, "describe-data");
 });
 
-test("arcState: Warm up, Learn, Try, Reflect, with Learn skipped when working alone", () => {
-  const at = (flags) =>
-    frame
-      .arcState(flags)
-      .steps.map((s) => `${s.id}:${s.status}`)
-      .join(" ");
-  assert.equal(at({ mode: "supported" }), "warm:current learn:todo try:todo reflect:todo");
-  assert.equal(
-    at({ mode: "supported", learnSeen: true }),
-    "warm:done learn:done try:current reflect:todo",
-  );
-  assert.equal(at({ mode: "independent" }), "warm:current learn:skipped try:todo reflect:todo");
-  assert.equal(
-    at({ mode: "supported", learnSeen: true, attempted: true, done: true }),
-    "warm:done learn:done try:done reflect:current",
-  );
-  const full = frame.arcState({ mode: "supported", learnSeen: true, done: true, reflected: true });
-  assert.equal(full.complete, 4);
-  assert.equal(full.current, -1);
-  assert.equal(
-    frame.arcState({ mode: "independent" }).complete,
-    0,
-    "a skipped step is not progress",
-  );
+test("flowStep: Look, Do it, Check & Next", () => {
+  assert.equal(frame.flowStep(), 1);
+  assert.equal(frame.flowStep({ started: true }), 2);
+  assert.equal(frame.flowStep({ started: true, checked: true }), 3);
+  assert.equal(frame.flowStep({ checked: true }), 3);
 });
 
 test("partialCredit is specific per answer type and null where it cannot be", () => {
@@ -279,12 +260,12 @@ for (const [type, s] of Object.entries(SAMPLES)) {
     assert.ok(s, `no ${type} sample in the bank`);
     reset();
     const { doc } = await render(s);
-    assert.equal(doc.querySelectorAll(".lf-arc > li").length, 4, "four steps");
+    assert.equal(doc.querySelectorAll(".lf-arc > li").length, 3, "three steps");
     assert.equal(
       doc.querySelector('.lf-arc [aria-current="step"]')?.querySelector("[data-frame-go]").dataset
         .frameGo,
-      "warm",
-      "first visit starts at Warm up",
+      "look",
+      "first visit starts at the first step",
     );
     assert.ok(doc.querySelector(".lf-chip--skill"), "skill chip");
     assert.match(doc.querySelector(".lf-goal-text")?.textContent || "", /^I can /, "I can goal");
@@ -310,12 +291,11 @@ for (const [type, s] of Object.entries(SAMPLES)) {
   test(`Try independently keeps ${type} free of the lesson, key words and model`, async () => {
     reset();
     const { doc, html } = await render(s, { mode: "independent" });
-    assert.equal(doc.querySelectorAll(".lf-arc > li").length, 4);
+    assert.equal(doc.querySelectorAll(".lf-arc > li").length, 3);
     assert.equal(doc.querySelector(".lf-learn"), null);
     assert.equal(doc.querySelector(".lf-words"), null);
     assert.equal(doc.querySelector("[data-frame-model]"), null);
     assert.ok(!/Worked model|Three moves/.test(html));
-    assert.ok(doc.querySelector(".lf-arc-step.is-skipped"), "Learn is shown as closed");
     assert.ok(doc.querySelector(".lf-goal-text"), "the goal stays");
   });
 }
@@ -336,10 +316,10 @@ test("English, Español and both modes render the frame without dropping parts",
   for (const lang of ["es", "bi"]) {
     reset();
     const { doc, html } = await render(SAMPLES.hotText, { lang });
-    assert.equal(doc.querySelectorAll(".lf-arc > li").length, 4, lang);
+    assert.equal(doc.querySelectorAll(".lf-arc > li").length, 3, lang);
     assert.ok(doc.querySelector(".lf-learn svg.lf-dg"), lang);
     if (lang === "es") {
-      assert.match(doc.querySelector(".lf-rail-count").textContent, /Paso 1 de 4|Paso 2 de 4/);
+      assert.match(doc.querySelector(".lf-rail-count").textContent, /Paso 1 de 3|Paso 2 de 3/);
       assert.match(doc.querySelector(".lf-goal-text").textContent, /^Puedo /);
       assert.ok(!/Three moves|Worked model/.test(html), "chrome is Spanish");
     } else assert.ok(doc.querySelector(".lf-goal-text .bi-es"), "both languages show");
@@ -382,7 +362,7 @@ test("Got it saves the skill lesson as seen on this device; the next visit opens
   const { doc } = await render(s);
   assert.equal(doc.querySelector("#lf-learn-body").hasAttribute("hidden"), true);
   assert.equal(doc.querySelector(".lf-learn-toggle").getAttribute("aria-expanded"), "false");
-  assert.match(doc.querySelector(".lf-rail-count").textContent, /Step 3 of 4: Try/);
+  assert.match(doc.querySelector(".lf-rail-count").textContent, /Step 1 of 3/);
 });
 
 test("re-opening a seen lesson is help; the first showing is instruction", async () => {
@@ -451,7 +431,7 @@ test("after a right answer: reflection chips, a saved choice, and a next best st
   );
   assert.deepEqual(chips, ["words", "lesson", "again", "hint", "unsure"]);
   assert.ok(first.doc.querySelector(".lf-next h3"), "next best step");
-  assert.match(first.doc.querySelector(".lf-rail-count").textContent, /Step 4 of 4: Reflect/);
+  assert.match(first.doc.querySelector(".lf-rail-count").textContent, /Step 3 of 3: Check & Next/);
   activity.onClick(click("data-frame-helped", "again"), ctx);
   assert.equal(frameKey().reflect[s.a.id].id, "again");
   const second = await render(s);
@@ -459,7 +439,7 @@ test("after a right answer: reflection chips, a saved choice, and a next best st
     second.doc.querySelector('[data-frame-helped="again"]').getAttribute("aria-pressed"),
     "true",
   );
-  assert.match(second.doc.querySelector(".lf-rail-count").textContent, /All four steps done/);
+  assert.match(second.doc.querySelector(".lf-rail-count").textContent, /Step 3 of 3/);
   activity.onClick(click("data-frame-helped", "again"), ctx);
   assert.equal(frameKey().reflect[s.a.id], undefined, "pressing again takes it back");
   assert.ok(

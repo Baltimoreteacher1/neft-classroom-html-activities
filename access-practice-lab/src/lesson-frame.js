@@ -1,5 +1,5 @@
 // The lesson frame: what every activity page wraps around its task so it reads like one lesson.
-// Header (skill, goal, language focus, time, key words), a four-step arc (Warm up, Learn, Try, Reflect) with a
+// Header (skill, goal, language focus, time, key words), a three-step flow (Look, Do it, Check & Next) with a
 // step rail, calm three-part feedback, an end-of-activity reflection and a "next best step" card.
 // Pure markup and small derivations. The frame is derived from fields every activity already has plus the
 // per-skill data in content/lesson-learn.json; no activity was edited to use it.
@@ -9,18 +9,8 @@ import { listeningSegments } from "./learning.js";
 import { asList, html, icon, raw, toHtml } from "./util.js";
 
 export const FRAME_KEY = "accessPracticeLab:lessonFrame:v1";
-export const STEPS = [
-  [
-    "warm",
-    "Warm up",
-    "Calentamiento",
-    "Directions and key words",
-    "Instrucciones y palabras clave",
-  ],
-  ["learn", "Learn", "Aprender", "Skill lesson", "Lección de destreza"],
-  ["try", "Try", "Intentar", "Your answer", "Tu respuesta"],
-  ["reflect", "Reflect", "Reflexionar", "What helped", "Qué te ayudó"],
-];
+/** The three steps of every activity: look (listen, read or look), do it, then check and go on. */
+export const STEPS = ["look", "do", "check"];
 
 // ── saved state: skill lessons seen and what helped (one small key, no student writing) ────────────────
 export function loadFrame(store) {
@@ -59,30 +49,9 @@ export const keyWords = (a) =>
     .slice(0, 4)
     .map(([term, def, spanish]) => ({ term, def, es: spanishGloss(spanish) }));
 
-/**
- * Step statuses. `flags`: { mode, warmDone, learnSeen, attempted, done, reflected }.
- * Statuses are done | current | todo | skipped; "Learn" is skipped when the learner works on their own.
- */
-export function arcState(flags) {
-  const independent = flags.mode === "independent";
-  const finished = {
-    warm: Boolean(flags.warmDone || flags.learnSeen || flags.attempted || flags.done),
-    learn: independent || Boolean(flags.learnSeen || flags.attempted || flags.done),
-    try: Boolean(flags.done),
-    reflect: Boolean(flags.reflected),
-  };
-  let currentSet = false;
-  const steps = STEPS.map(([id]) => {
-    let status = finished[id] ? "done" : "todo";
-    if (id === "learn" && independent) status = "skipped";
-    if (status === "todo" && !currentSet) {
-      status = "current";
-      currentSet = true;
-    }
-    return { id, status };
-  });
-  const complete = steps.filter((s) => s.status === "done").length;
-  return { steps, complete, current: steps.findIndex((s) => s.status === "current") };
+/** Which of the three steps the learner is on: 1 look, 2 do it (they started), 3 check and next. */
+export function flowStep({ started = false, checked = false } = {}) {
+  return checked ? 3 : started ? 2 : 1;
 }
 
 /** Right answers out of the total for answer types that can be partly right; null for the rest. */
@@ -114,49 +83,32 @@ export function partialCredit(a, answer) {
 }
 
 // ── header ────────────────────────────────────────────────────────────────────
-export function railHTML(I, arc, { learnAvailable }) {
-  const label = (s) => STEPS.find((x) => x[0] === s.id);
-  const cur = arc.current >= 0 ? arc.steps[arc.current] : null;
-  const pct = Math.round((arc.complete / STEPS.length) * 100);
+const LOOK = {
+  Listening: ["Listen", "Escucha"],
+  Reading: ["Read", "Lee"],
+};
+export function railHTML(I, current, domain) {
+  const [lookEn, lookEs] = LOOK[domain] || ["Look", "Mira"];
+  const labels = [
+    [lookEn, lookEs],
+    ["Do it", "Hazlo"],
+    ["Check & Next", "Revisa y sigue"],
+  ];
   return html`<nav class="lf-rail" aria-label="${I.S("Lesson steps", "Pasos de la lección")}">
     <p class="lf-rail-count" role="status">
-      ${cur ? I.T(`Step ${arc.current + 1} of 4: ${label(cur)[1]}`, `Paso ${arc.current + 1} de 4: ${label(cur)[2]}`) : I.T("All four steps done", "Los cuatro pasos están hechos")}
+      ${I.T(`Step ${current} of 3: ${labels[current - 1][0]}`, `Paso ${current} de 3: ${labels[current - 1][1]}`)}
     </p>
     <ol class="lf-arc">
-      ${arc.steps.map((s, i) => {
-        const [id, en, es, subEn, subEs] = label(s);
-        const off = id === "learn" && !learnAvailable;
-        return html`<li
-          class="lf-arc-step is-${s.status}"
-          ${s.status === "current" ? raw('aria-current="step"') : ""}
-        >
-          <button
-            type="button"
-            class="lf-arc-btn"
-            data-frame-go="${id}"
-            ${off ? raw("disabled") : ""}
-          >
-            <span class="lf-arc-n" aria-hidden="true"
-              >${s.status === "done" ? icon("check") : i + 1}</span
-            >
-            <span class="lf-arc-t">${I.T(en, es)}</span>
-            <span class="lf-arc-s"
-              >${s.status === "skipped" ? I.T("Closed on my own", "Cerrado: solo o sola") : I.T(subEn, subEs)}</span
-            >
+      ${STEPS.map((id, i) => {
+        const status = i + 1 < current ? "done" : i + 1 === current ? "current" : "todo";
+        return html`<li class="lf-arc-step is-${status}" ${status === "current" ? raw('aria-current="step"') : ""}>
+          <button type="button" class="lf-arc-btn" data-frame-go="${id}">
+            <span class="lf-arc-n" aria-hidden="true">${status === "done" ? icon("check") : i + 1}</span>
+            <span class="lf-arc-t">${I.T(...labels[i])}</span>
           </button>
         </li>`;
       })}
     </ol>
-    <div
-      class="lf-arc-bar"
-      role="progressbar"
-      aria-valuemin="0"
-      aria-valuemax="4"
-      aria-valuenow="${arc.complete}"
-      aria-label="${I.S("Lesson steps finished", "Pasos de la lección terminados")}"
-    >
-      <i style="width:${pct}%"></i>
-    </div>
   </nav>`;
 }
 

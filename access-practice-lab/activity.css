@@ -130,9 +130,10 @@
 
 .activity-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
-  align-items: start;
+  max-width: 52rem;
+  margin-inline: auto;
   padding: 0;
 }
 .activity-workspace > * {
@@ -148,12 +149,7 @@
   box-shadow: var(--shadow);
 }
 .activity-workspace .stimulus {
-  position: sticky;
-  top: 5.25rem;
   scroll-margin-top: calc(var(--lab-top-h, 0px) + 1rem);
-  max-height: calc(100vh - 6.5rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 /* "Start" moves focus here; show the ring for keyboard users only. */
 .activity-workspace .stimulus:focus:not(:focus-visible) {
@@ -168,7 +164,7 @@
   align-items: center;
   gap: 0.6rem;
   margin: 0 0 var(--s-4);
-  font: 700 1.1875rem/1.2 var(--font);
+  font: 700 1.5rem/1.2 var(--font);
   letter-spacing: 0;
   color: var(--ink);
 }
@@ -176,12 +172,12 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   background: var(--room);
   color: var(--on-brand);
-  font-size: 0.975rem;
+  font-size: 1.25rem;
 }
 .prompt {
   flex-wrap: wrap;
@@ -1292,21 +1288,6 @@ details.helpers[open] > summary {
 }
 
 @media (max-width: 860px) {
-  .activity-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .activity-workspace .stimulus {
-    position: static;
-    max-height: none;
-    overflow: visible;
-  }
-  .activity-workspace .stimulus.has-passage {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    max-height: 40vh;
-    overflow-y: auto;
-  }
   .lab-top {
     position: static;
   }
@@ -1454,10 +1435,6 @@ details.helpers[open] > summary {
   align-items: center;
   gap: var(--s-2);
   margin: var(--s-3) 0;
-}
-.sure-label {
-  font-weight: 700;
-  color: var(--ink-2);
 }
 .sure-note {
   display: flex;
@@ -1957,15 +1934,6 @@ details.retell > :last-child {
     width: 4rem;
   }
 }
-/* The passage stays beside the questions, clear of the sticky header (--lab-top-h is its live height, src/shell.js).
-   Two-column layout only: on one column the passage pins at 40vh (the max-width: 860px block above). */
-@media (min-width: 861px) {
-  .activity-workspace .stimulus {
-    top: calc(var(--lab-top-h, 6.75rem) + 1rem);
-    max-height: calc(100vh - var(--lab-top-h, 6.75rem) - 2rem);
-  }
-}
-
 /* Part-level miss notes (sort cards, blanks, steps): one line per card, the card named first. */
 .fb-why-list {
   margin: 6px 0 0;
@@ -3253,49 +3221,36 @@ body:not([data-lab-audience="teacher"])
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.act-support-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 12px;
-  margin-top: 10px;
-  padding: 8px 12px;
+.act-help {
+  margin: var(--s-3) 0 0;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
-  border: 1px solid var(--line);
 }
-.act-support-strip-label {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.act-support-strip-items {
-  flex: 1 1 240px;
+.act-help > summary {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-}
-.act-support-strip-items > details.helpers {
-  margin: 0;
-  flex: 0 1 auto;
-}
-.act-support-strip-items > details.helpers[open] {
-  flex: 1 1 100%;
-  width: 100%;
-}
-.act-support-strip-items > details.helpers > summary {
-  /* The right padding keeps the label clear of the ds.css chevron (absolute, right: 1rem). */
-  padding: 6px 2.5rem 6px 12px;
+  align-items: center;
+  gap: var(--s-2);
   min-height: 44px;
-  font-size: 0.9rem;
+  padding: 0 var(--s-3);
+  font-weight: 700;
+  cursor: pointer;
+}
+.act-help-body {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0 var(--s-3) var(--s-3);
+}
+@media (max-width: 479px) {
+  .act-help-body {
+    padding-inline: 0.25rem;
+  }
+}
+.sure-fold > summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-2);
 }
 .act-reading-tools {
   display: flex;

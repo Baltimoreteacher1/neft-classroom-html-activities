@@ -1,5 +1,5 @@
 /* ACCESS Practice Lab — the lesson frame (src/lesson-frame.js, src/lesson-learn.js).
-   Lesson header, four-step arc, skill mini-lesson with worked model and diagram, passage typography and pen marks,
+   Lesson header, three-step flow, skill mini-lesson with worked model and diagram, passage typography and pen marks,
    calm feedback, reflection and next step, and the printed lesson sheet.
    Only design-system tokens (ds.css). Sizes are rem so 140% text and the Spanish/bilingual pairs reflow, never clip. */
 
@@ -72,12 +72,6 @@
   font-weight: 700;
   line-height: 1.2;
 }
-.lf-arc-s {
-  grid-area: s;
-  font-size: 0.8125rem;
-  line-height: 1.25;
-  color: var(--ink-2);
-}
 .lf-arc-step.is-current .lf-arc-btn {
   border-color: var(--room);
   background: var(--room-soft);
@@ -92,24 +86,6 @@
   border-color: var(--right);
   background: var(--right);
   color: var(--on-brand);
-}
-.lf-arc-step.is-skipped .lf-arc-btn {
-  border-style: dashed;
-  color: var(--ink-2);
-}
-.lf-arc-bar {
-  height: 0.5rem;
-  margin-top: var(--s-3);
-  border-radius: 999px;
-  background: var(--surface-3);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-.lf-arc-bar i {
-  display: block;
-  height: 100%;
-  background: var(--room);
-  transition: width var(--dur-3) var(--ease-out);
 }
 
 /* ── goal, chips ───────────────────────────────────────────────────────── */
@@ -635,13 +611,6 @@
     background: Highlight;
     color: HighlightText;
   }
-  .lf-arc-bar {
-    border: 1px solid CanvasText;
-    background: Canvas;
-  }
-  .lf-arc-bar i {
-    background: Highlight;
-  }
   .lf-mark {
     border-bottom-color: CanvasText;
     background: Canvas;
@@ -670,15 +639,9 @@
     fill: HighlightText;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .lf-arc-bar i {
-    transition: none;
-  }
-}
 
-/* ── slim step rail (2026-11-16) ───────────────────────────────────────────
-   Four big tiles (a 2 × 2 block on phones) sat between the learner and the title. The rail is now one slim row
-   of four connected steps at every width; the step count stays for screen readers, the duplicate bar goes. */
+/* ── three-step flow: Look, Do it, Check & Next ───────────────────────────
+   Three big connected steps. The current one is filled; finished ones show a check. */
 .lf-rail {
   margin: var(--s-3) 0 var(--s-2);
 }
@@ -691,37 +654,27 @@
   white-space: nowrap;
 }
 .lf-arc {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.35rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 .lf-arc-btn {
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "n t";
-  min-height: 2.75rem;
-  padding: 0.3rem 0.55rem;
-  border-width: 1px;
-  border-radius: var(--radius-sm);
+  min-height: 3.25rem;
+  padding: 0.4rem 0.75rem;
+  border-width: 2px;
   box-shadow: none;
 }
-.lf-arc-s {
-  display: none;
-}
 .lf-arc-n {
-  width: 1.5rem;
-  height: 1.5rem;
-  font-size: 0.8rem;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
 }
 .lf-arc-t {
-  font-size: 0.875rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 1.0625rem;
 }
 .lf-arc-step.is-current .lf-arc-btn {
   box-shadow: none;
-}
-.lf-arc-bar {
-  display: none;
 }
 @media (max-width: 479px) {
   .lf-arc-btn {
@@ -729,11 +682,10 @@
     grid-template-areas: "n" "t";
     justify-items: center;
     padding: 0.3rem 0.15rem;
-    border-radius: var(--radius-sm);
     text-align: center;
   }
   .lf-arc-t {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     max-width: 100%;
   }
 }

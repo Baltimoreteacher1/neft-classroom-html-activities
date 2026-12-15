@@ -110,6 +110,8 @@ async function go(page, domain, s, mode = "") {
     { waitUntil: "networkidle" },
   );
   await page.waitForSelector("article.activity .lf-rail");
+  // Extras (goal, key words, skill lesson, practice mode) live in the Help row, which opens on a click.
+  await page.locator(".act-help > summary").click();
 }
 // Horizontal overflow of the lesson itself (the shared site header has its own 140% text behavior).
 const overflow = (page) =>
@@ -158,10 +160,10 @@ for (const width of [360, 1366]) {
   const tag = `${width}px`;
   // ── a first visit, end to end ──
   const { context, page, errors } = await open(width);
-  ok((await page.locator(".lf-arc > li").count()) === 4, `${tag}: four steps in the rail`);
+  ok((await page.locator(".lf-arc > li").count()) === 3, `${tag}: three steps in the rail`);
   ok(
-    /Step 1 of 4: Warm up/.test(await counts(page)),
-    `${tag}: starts on Warm up (${await counts(page)})`,
+    /Step 1 of 3: (Listen|Read|Look)/.test(await counts(page)),
+    `${tag}: starts on the first step (${await counts(page)})`,
   );
   // The activity comes first (Joel, 2026-12-10): the skill lesson waits closed until someone opens it.
   ok(
@@ -184,14 +186,15 @@ for (const width of [360, 1366]) {
   await page.click("[data-frame-ready]");
   await page.waitForFunction(() => document.querySelector("#lf-learn-body")?.hidden === true);
   ok(
-    /Step 3 of 4: Try/.test(await counts(page)),
-    `${tag}: Got it moves to Try (${await counts(page)})`,
+    /Step 1 of 3/.test(await counts(page)),
+    `${tag}: Got it closes the lesson and keeps the step (${await counts(page)})`,
   );
   ok(
     await page.evaluate(() => document.activeElement?.closest(".answer-zone") !== null),
     `${tag}: focus lands in the answer zone`,
   );
   await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".act-help > summary").click();
   ok(
     !(await page.locator("#lf-learn-body").isVisible()),
     `${tag}: the lesson stays closed after a reload (seen on this device)`,
@@ -200,7 +203,8 @@ for (const width of [360, 1366]) {
   ok(await page.locator("#lf-learn-body").isVisible(), `${tag}: the lesson can be re-opened`);
   await page.click("[data-frame-ready]");
 
-  // pen
+  // pen (the reading tools sit in a closed toolbox until opened)
+  await page.locator(".reading-toolbox > summary").click();
   await page.click('[data-frame-mark="highlight"]');
   const sentence = page.locator("[data-reading-passage] .reading-sentence").nth(1);
   await sentence.click();
@@ -244,8 +248,8 @@ for (const width of [360, 1366]) {
   await page.click("[data-check]");
   await page.waitForSelector(".lf-after .lf-next");
   ok(
-    /Step 4 of 4: Reflect/.test(await counts(page)),
-    `${tag}: after a right answer the rail reaches Reflect`,
+    /Step 3 of 3: Check & Next/.test(await counts(page)),
+    `${tag}: after a right answer the rail reaches Check & Next`,
   );
   ok((await page.locator("[data-frame-helped]").count()) >= 4, `${tag}: reflection chips offered`);
   ok(
@@ -295,10 +299,6 @@ for (const width of [360, 1366]) {
     (await alone.page.locator(".lf-learn, .lf-words, [data-frame-model]").count()) === 0,
     `${tag}: Try independently shows no lesson, key words or model`,
   );
-  ok(
-    (await alone.page.locator(".lf-arc-step.is-skipped").count()) === 1,
-    `${tag}: Learn is shown as closed on my own`,
-  );
   ok((await overflow(alone.page)) <= 0, `${tag}: independent: no horizontal scroll`);
   await alone.context.close();
 
@@ -313,7 +313,7 @@ for (const width of [360, 1366]) {
     ok((await clipped(big.page)) === 0, `${tag} ${label} 140%: nothing clipped`);
     if (lang === "es") {
       ok(
-        /^Paso \d de 4/.test(await counts(big.page)),
+        /^Paso \d de 3/.test(await counts(big.page)),
         `${tag}: Spanish rail count (${await counts(big.page)})`,
       );
       const english = await big.page.evaluate(() => {
