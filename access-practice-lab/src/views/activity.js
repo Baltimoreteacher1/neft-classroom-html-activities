@@ -21,7 +21,9 @@ import { CONTENT_BANDS } from "../bands.js";
 import { findActivity, loadDomain, loadEsGuide, loadEsStrings, loadFamilyCoach, loadLessonLearn, loadShared, ordered } from "../content.js";
 import { buildCoaching } from "../family/coach.js";
 import { copilotHTML } from "../family/copilot.js";
-import { listenPadHTML, mountListenPad, listenAttempt } from "../family/listen-pad.js";
+import { listenAttempt, mountListenPad } from "../family/listen-pad.js";
+import { disposeMyTools, helpForLevel, mountMyTools, myLevel, saveLevel, textPicturesHTML, toolsSlot } from "../my-tools.js";
+import { ensureTermPictures } from "../term-pictures.js";
 import { getFamily } from "../family/state.js";
 import { award, getEngagement, saveEngagement } from "../engagement.js";
 import { i18nFor, makeI18n } from "../i18n.js";
@@ -327,8 +329,7 @@ const save = () => saveRecord(cur.band, cur.domain, cur.level, cur.record);
 function listenExtrasHTML(a) {
   const c = checked.get(a.id);
   const answeredOnce = Boolean(c) || cur.record.complete.includes(a.id);
-  return html`${listenPadHTML(I, a.id, listeningPurpose(a)?.kind)}
-  ${listeningStrategyHTML(a.id, { purpose: listeningPurpose(a), parts: listeningSegments(a.script), played: playCount(a.id) > 0 || answeredOnce, notes: loadListenNotes(storage, a.id), open: listenLabOpen })}`;
+  return html`${listeningStrategyHTML(a.id, { purpose: listeningPurpose(a), parts: listeningSegments(a.script), played: playCount(a.id) > 0 || answeredOnce, notes: loadListenNotes(storage, a.id), open: listenLabOpen })}`;
 }
 
 function stimulusHTML(a, ctx, glossed) {
@@ -473,7 +474,7 @@ function feedbackBody(a) {
       <button type="button" class="btn small" data-retry>${I.T("Try again", "Intentar de nuevo")}</button>
     </div>
     ${mode === "supported" && pickedNote(a) ? pickedNote(a) : ""}
-    <p class="fb-lead">${a.hint && mode === "supported" ? tx(a.hint) : I.T("Review the task, then try again. Switch to Learn with help for a clue.", "Revisa la tarea y vuelve a intentarlo. Cambia a Aprender con ayuda para ver una pista.")}</p>
+    <p class="fb-lead">${a.hint && mode === "supported" ? tx(a.hint) : I.T("Review the task, then try again. Switch to Core for a clue.", "Revisa la tarea y vuelve a intentarlo. Cambia a Intermedio para ver una pista.")}</p>
     ${moreHelp(
       I.T("More help", "Más ayuda"),
       html`${feedbackBodyHTML(I, {
@@ -509,7 +510,7 @@ function speakingHTML(a) {
     thinking: savedChecks.thinking ?? savedChecks.connected,
   };
   return html`${recorderHTML(a.id, { prompt: a.prompt, level: cur.level, recording: isRecording(a.id), models: hasTake && mode === "supported" ? a.models : null, activity: a })}
-    ${!hasTake && a.models ? html`<p class="fine">${I.T("Record or practice aloud with a partner, then hear sample answers in Learn with help mode.", "Graba o practica en voz alta con un compañero y luego escucha respuestas de ejemplo en el modo Aprender con ayuda.")}</p>` : ""}
+    ${!hasTake && a.models ? html`<p class="fine">${I.T("Record or practice aloud with a partner, then hear sample answers in Starter or Core.", "Graba o practica en voz alta con un compañero y luego escucha respuestas de ejemplo en Inicial o Intermedio.")}</p>` : ""}
     <details class="sp-after" ${hasTake ? raw("open") : ""}>
       <summary>${I.T("Plan and check yourself", "Planea y revisa tu respuesta")}</summary>
     <label class="field">
@@ -743,13 +744,6 @@ function navLinks() {
   };
 }
 
-function practiceModeHTML() {
-  return html`<fieldset class="practice-mode"><legend>${I.T("Practice mode", "Modo de práctica")}</legend>
-          <label><input type="radio" name="practiceMode" value="supported" data-mode ${mode === "supported" ? raw("checked") : ""} data-nsr-ignore /> ${I.T("Learn with help", "Aprender con ayuda")}</label>
-          <label><input type="radio" name="practiceMode" value="independent" data-mode ${mode === "independent" ? raw("checked") : ""} data-nsr-ignore /> ${I.T("Try independently", "Intentar solo o sola")}</label>
-          ${mode === "independent" ? html`<p class="fine">${I.T("Hints stay closed until you check.", "Las pistas quedan cerradas hasta que revises.")}</p>` : ""}</fieldset>`;
-}
-
 function navHTML() {
   const l = navLinks();
   const label = cur.playlist ? I.S("Playlist", "Lista de actividades") : I.S("Activities", "Actividades");
@@ -829,13 +823,26 @@ function responseHeading(I, domain, type) {
 }
 
 let I = makeI18n("en");
+let level = "l3_4";
+const LEVEL_OF_MODE = { starter: "l1_2", supported: "l3_4", independent: "l5_6" };
+const LEVEL_CHOICES = [
+  ["starter", "l1_2", "Starter", "Inicial"],
+  ["supported", "l3_4", "Core", "Intermedio"],
+  ["independent", "l5_6", "Stretch", "Avanzado"],
+];
+const levelFieldHTML = () => html`<fieldset class="practice-mode no-print"><legend>${I.T("My level", "Mi nivel")}</legend>
+          ${LEVEL_CHOICES.map(([value, id, en, es]) => html`<label><input type="radio" name="practiceMode" value="${value}" data-mode ${level === id ? raw("checked") : ""} data-nsr-ignore /> ${I.T(en, es)}</label>`)}
+          ${mode === "independent" ? html`<p class="fine">${I.T("Hints stay closed until you check.", "Las pistas quedan cerradas hasta que revises.")}</p>` : ""}</fieldset>`;
+/** Pictures for this text, unless the activity already has its own picture. Never in Stretch. */
+const picturesFor = (a) =>
+  mode === "independent" || a.picture || a.scene ? "" : textPicturesHTML(I, [...asList(a.passage), ...asList(a.script).map((s) => s?.text || s), a.prompt || ""], a.vocabulary);
 
 export async function render(ctx) {
   closeGloss({ restoreFocus: false });
   // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
   // stylesheet loads alongside the content instead of ahead of it.
   const generation = ++renderGeneration;
-  const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css"), ensureStylesheet("speak-stage.css")]);
+  const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css"), ensureStylesheet("speak-stage.css"), ensureStylesheet("../shared/activity-tools/activity-tools.css"), ensureTermPictures()]);
   I = i18nFor(ctx);
   intelCtx = ctx;
   setItemsI18n(I);
@@ -917,7 +924,11 @@ export async function render(ctx) {
     };
   }
   const es = esGuide[a.id] || {};
-  mode = requestedMode === "independent" ? "independent" : "supported";
+  // Three levels: Starter opens the help, Core leaves it one tap away, Stretch closes it until you check. A link with
+  // ?mode= decides for this activity; without one, the level saved on this device does.
+  const asked = LEVEL_OF_MODE[requestedMode];
+  level = asked || myLevel();
+  mode = level === "l5_6" ? "independent" : "supported";
   earlyActive = early.usesAudioFirst(ctx.prefs, cur.band, a, location.search);
   const downloadMenu = downloadMenuHTML(ctx, "activity", { id: a.id, band: cur.band, domain: cur.domain, level: cur.level });
   const strip = assignedStripHTML(I, a.id);
@@ -982,11 +993,12 @@ export async function render(ctx) {
               ${lf.words}
               ${lf.learn}
               ${listening && a.script && mode === "supported" ? listenExtrasHTML(a) : ""}
-              ${practiceModeHTML()}
               ${mode === "supported" ? html`${rehearsalHTML()}${cur.domain === "Writing" && a.type === "constructed" ? "" : vocabHTML(a, shared, { focused: Boolean(checked.get(a.id) || writingChecks.get(a.id)), open: helpersOpen.has(a.id), terms: !lf.hasWords })}` : ""}
             </div>
           </details>
         </header>
+        <div class="act-tools-row no-print">${levelFieldHTML()}${a.type === "worksheet" ? "" : toolsSlot()}</div>
+        ${a.type === "worksheet" ? "" : picturesFor(a)}
         <div class="activity-workspace">
         <section id="activity-source" tabindex="-1" class="stimulus ${hasPassage ? "has-passage" : ""}" aria-labelledby="sourceHeading"><h2 id="sourceHeading" class="workbook-heading"><span aria-hidden="true">1</span> ${sourceHeading(I, cur.domain, listening)}</h2>${stimulusHTML(a, ctx, glossed)}${listening ? storyPrintHTML(I, a) : ""}</section>
         <section class="response-workspace" aria-labelledby="responseHeading"><h2 id="responseHeading" class="workbook-heading"><span aria-hidden="true">2</span> ${responseHeading(I, cur.domain, a.type)}</h2>
@@ -1543,6 +1555,7 @@ export function onChange(e, ctx) {
   const a = cur.activity;
   const t = e.target;
   if (t.matches("[data-mode]")) {
+    saveLevel(LEVEL_OF_MODE[t.value]);
     const url = new URL(location.href); url.searchParams.set("mode", t.value); url.searchParams.set("grades", cur.band);
     ctx.navigate(url.pathname + url.search, { replace: true }); return;
   }
@@ -1644,9 +1657,23 @@ export function onKey(e) {
   }
 }
 
+// The help Starter opens by itself. The skill lesson and the organizer stay closed: more on screen is not more help.
+const STARTER_OPENS = ".helpers:not(.nb-organizer-wrap, .es-preview, .listen-strategy), .writing-starters, .gloss-list, .vocab-help";
+const toolsFor = (a) => ({
+  id: a.id,
+  level,
+  words: a.vocabulary || [],
+  frames: a.frames,
+  domain: isListening(cur.domain, a) ? "Listening" : cur.domain,
+  omit: cur.domain === "Speaking" ? ["say"] : [],
+  home: /^fam/.test(new URLSearchParams(location.search).get("intro") || ""),
+});
+
 export function mount(root, ctx) {
   mountListenPad(root);
   if (earlyActive) return early.mount(root, ctx, i18nFor(ctx), cur);
+  mountMyTools(root, I, toolsFor(cur.activity));
+  if (level === "l1_2") helpForLevel(root, I, cur.activity.id, { folds: STARTER_OPENS });
   const owner = cur;
   applyMarks(root);
   mountSpeakStage(root);
@@ -1670,4 +1697,5 @@ export function unmount() {
   coachFeedback = null;
   markTool = "";
   stopSpeech();
+  disposeMyTools();
 }

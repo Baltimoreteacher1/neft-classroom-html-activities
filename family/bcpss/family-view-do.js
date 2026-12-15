@@ -1,6 +1,7 @@
 // Second half of the Family Guide: try at home, play together, say it, help, language, celebrate, resources.
 
 import { C, KIND_LABELS } from "./family-copy.js";
+import { howHtml } from "./family-level.js";
 import { bi, biList, esc } from "./family-util.js";
 
 export function tryHtml(guide, done) {
@@ -23,7 +24,7 @@ export function tryHtml(guide, done) {
       </li>`;
     })
     .join("");
-  return `<p class="fb-intro">${bi(C.tryIntro)}</p><ul class="fb-tries">${cards}</ul>
+  return `<p class="fb-intro">${bi(C.tryIntro)}</p>${howHtml("try")}<ul class="fb-tries">${cards}</ul>
     <p class="fb-progress" id="fbTryProgress" role="status">${progressInner(acts.length, done.length)}</p>`;
 }
 

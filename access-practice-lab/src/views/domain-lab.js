@@ -35,7 +35,8 @@ import { speakAsCharacter, startPartnerRive } from "../future-language/partner-r
 import { i18nFor } from "../i18n.js";
 import { speak } from "../speech.js";
 import { dioramaHTML, glyphSVG, questArtSVG } from "../domain-lab/scenes.js";
-import { getWorkbenchInstance, hydrateStudioWorkbenches, studioEmblemString, studioWorkbenchString, sweepStudioWorkbenches } from "../domain-studios/stage-3d.js";
+import { studioEmblemString } from "../domain-studios/stage-3d.js";
+import { disposeMyTools, helpForLevel, levelClick, levelHTML, mountMyTools, toolsSlot } from "../my-tools.js";
 import { BASE, announce, ensureStylesheet, html, icon, raw, toHtml } from "../util.js";
 
 const DOMAIN_ES = {
@@ -374,9 +375,8 @@ function taskHTML(ctx, I, band, task) {
             ${list.map((t, k) => html`<li class="${k === i ? "is-here" : statusOf(band, t) === "done" ? "is-done" : ""}" ${k === i ? raw('aria-current="step"') : ""}><span class="visually-hidden">${I.T(t.title, t.titleEs)}: ${k === i ? I.T("this activity", "esta actividad") : statusText(I, statusOf(band, t))}</span></li>`)}
           </ol>
         </div>
-        ${raw(dioramaHTML(task.domain))}
       </header>
-      ${raw(studioWorkbenchString(task.domain, dlStudioState(task, state), { i18n: I, compact: true, id: `ds3-dl-${task.id}` }))}
+      ${levelHTML(I)}${toolsSlot()}
       <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try — check the feedback and revise your answer.", "Buen intento: revisa los comentarios y ajusta tu respuesta.") : I.S("Read the directions, listen or explore, and try your best.", "Lee las instrucciones, escucha o explora e inténtalo con calma.")}"></div>
       ${directionsCardHTML(I, { learning: I.S(task.goal, task.goalEs), doThis: I.S(task.goal, task.goalEs), how: KIND_HOW[howKey(task)], id: `dl-dir-${task.id}` })}
       ${body}
@@ -392,7 +392,7 @@ function taskHTML(ctx, I, band, task) {
 }
 
 export async function render(ctx) {
-  await Promise.all([ensureStylesheet("domain-lab.css"), ensureStylesheet("domain-studios-3d.css")]);
+  await Promise.all([ensureStylesheet("domain-lab.css"), ensureStylesheet("domain-studios-3d.css"), ensureStylesheet("../shared/activity-tools/activity-tools.css")]);
   const I = i18nFor(ctx);
   const band = labBand(ctx.band);
   const domain = domainOf(ctx.route);
@@ -532,6 +532,11 @@ export async function onClick(e, ctx) {
   const { band, task, state } = cur;
   const I = i18nFor(ctx);
   const save = () => saveTaskState(band, task.id, state);
+  const chosenLevel = levelClick(e);
+  if (chosenLevel) {
+    await rerenderTo(ctx, `[data-my-level="${chosenLevel}"]`);
+    return true;
+  }
   const pick = t.closest("[data-dl-pick]");
   if (pick) {
     state.pick = pick.dataset.dlPick;
@@ -647,7 +652,13 @@ export async function onChange(e, ctx) {
 let dlCoach = null;
 export function mount(root, ctx) {
   lastCtx = ctx;
-  hydrateStudioWorkbenches(root);
+  const now = current(ctx);
+  if (now) {
+    const { task } = now;
+    const I = i18nFor(ctx);
+    mountMyTools(root, I, { id: `dl-${task.id}`, words: task.vocabulary || [], frames: task.frames, domain: task.domain, omit: task.domain === "Speaking" ? ["say"] : [] });
+    helpForLevel(root, I, `dl-${task.id}`, { folds: ".dl-task details:not(.dl-transcript)" });
+  } else disposeMyTools();
   wireHintLadders(root, i18nFor(ctx));
   wireDepth(root);
   if (!root.dataset.dlHintWatch) {
@@ -684,6 +695,6 @@ export function unmount() {
   playerWatch = null;
   dlCoach?.dispose();
   dlCoach = null;
-  sweepStudioWorkbenches();
+  disposeMyTools();
 }
 

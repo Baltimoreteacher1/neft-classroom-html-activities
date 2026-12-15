@@ -46,6 +46,7 @@ export default function mount(root, ctx) {
     cards.forEach((c, k) => {
       c.hidden = k !== i;
     });
+    if (i === 1) jotted();
     if (!focus) return;
     const head = cards[i].querySelector("h2");
     head.focus({ preventScroll: true });
@@ -153,6 +154,12 @@ export default function mount(root, ctx) {
     "aria-label": "My notes",
     placeholder: "Jot key words and numbers here…",
   });
+  // Words caught in My tools while listening are waiting here.
+  const jotted = () => {
+    if (st.notes || !ctx.notes) return;
+    st.notes = ctx.notes();
+    notes.value = st.notes;
+  };
   notes.value = st.notes;
   notes.addEventListener("input", () => {
     st.notes = notes.value;

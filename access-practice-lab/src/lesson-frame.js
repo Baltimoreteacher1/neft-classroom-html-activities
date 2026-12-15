@@ -336,8 +336,8 @@ export function nextStepHTML(I, n) {
     // never a label. Help is one switch away on the next page. ES-REVIEW: machine-assisted Spanish, no native review.
     title = I.T("Try the next one with help closed?", "¿Probamos la siguiente con la ayuda cerrada?");
     body = I.T(
-      "You finished your last few activities here without opening help. If you like, the next one opens with help closed. You can turn help back on any time with Learn with help.",
-      "Terminaste tus últimas actividades aquí sin abrir la ayuda. Si quieres, la siguiente se abre con la ayuda cerrada. Puedes volver a activar la ayuda cuando quieras con Aprender con ayuda.",
+      "You finished your last few activities here without opening help. If you like, the next one opens with help closed. You can turn help back on any time: choose Starter or Core.",
+      "Terminaste tus últimas actividades aquí sin abrir la ayuda. Si quieres, la siguiente se abre con la ayuda cerrada. Puedes volver a activar la ayuda cuando quieras: elige Inicial o Intermedio.",
     );
     actions.push(
       html`<a class="btn btn-primary" href="${n.independentHref}"

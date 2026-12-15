@@ -376,7 +376,9 @@ await capture("speaking-feedback-desktop.png");
 
 // ── Writing Studio: guided is recorded as supported ───────────────────────────
 await go(`${BASE}/write/wrt-mulch-cer`);
+// The level chosen in Speaking ("On my own") carries over, so pick the guided one and wait for the redraw.
 await page.getByLabel("With frames and words").check();
+await page.locator(".frames").first().waitFor({ state: "attached" });
 ok(
   (await page.locator(".frames").count()) > 0 && (await page.locator(".wordbank").count()) > 0,
   "guided stage shows frames and a word bank",
@@ -1431,7 +1433,8 @@ const scriptLeaks = () =>
   }, scriptParts);
 await page.evaluate(() => {
   for (const k of Object.keys(localStorage))
-    if (/:Listening:B$/.test(k) || k.includes("listenNotes")) localStorage.removeItem(k);
+    if (/:Listening:B$/.test(k) || k.includes("listenNotes") || k === "lp:my-level")
+      localStorage.removeItem(k);
 });
 await go(LISTEN_PATH);
 ok(

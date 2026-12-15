@@ -8,10 +8,13 @@ import { lessonChips } from "./studio-lesson-links.js";
 import { lookForsCardFlag } from "./studio-kinds/_flags.js";
 import { buildLookFors } from "../../shared/bcpss/look-fors.mjs";
 import { fillVocabPictures } from "../../shared/bcpss/term-pictures-fill.js";
-import { domainArt } from "../../shared/activity-art.js";
+import { createActivityTools } from "../../shared/activity-tools/activity-tools.js";
+import { readLevel, saveLevel } from "../../shared/activity-tools/level.js";
+import { topicPictures } from "../../shared/activity-tools/topic-pictures.js";
 import { mountStudioCoach } from "./studio-coach.js";
 import { watchAnswers } from "./studio-signals.js";
-import { mountPlay, sceneBanner } from "./studio-play.js";
+import { mountPlay } from "./studio-play.js";
+import { SAYS_ALREADY, TESTS_MEANINGS, TESTS_WORDS } from "./studio-kind-sets.js";
 import {
   LEVELS,
   LEVEL_INFO,
@@ -32,26 +35,6 @@ import {
   storeSet,
   tts,
 } from "./studio-core.js";
-
-// Activities where the vocabulary word is the thing being tested: no word popups inside them.
-const TESTS_WORDS = new Set([
-  "quiz",
-  "cloze",
-  "match",
-  "word_sort",
-  "exit_check",
-  "unscramble",
-  "clue_game",
-  "error_analysis",
-  "listen_and_show",
-  "say_it_back",
-  "mission_escape",
-  "dictogloss",
-  "cognate_detective",
-  "morph_lab",
-  "point_and_say",
-  "sequence",
-]);
 
 const KINDS = new Set([
   "word_sort",
@@ -110,6 +93,7 @@ let cleanup = null;
 let coach = null;
 let signals = null;
 let play = null;
+let tools = null;
 let routeToken = 0;
 
 // ---------- URL + navigation ----------
@@ -143,6 +127,7 @@ Object.assign(app, { go, route: () => route(), hasKind: (kind) => KINDS.has(kind
 function setLevel(level) {
   if (!LEVELS.includes(level) || level === app.level) return;
   app.level = level;
+  saveLevel(level);
   app.progress = saveProgress(app.unitId, { level });
   history.replaceState(history.state, "", urlFor(currentIndex(), lessonKeep()));
   renderLevelSwitch();
@@ -191,6 +176,7 @@ function makeCtx(index, activity, root, onDone) {
     saveState: (obj) => storeSet(key, obj),
     loadState: () => storeGet(key),
     root,
+    notes: () => tools?.notes() || "",
   };
 }
 
@@ -284,6 +270,7 @@ function celebrate(index, result, winHost) {
         h("p", { class: "st-win__recap-label" }, "What you can say now"),
         h("p", null, recap),
       ),
+      tools?.work() || null,
       winExtras(app, { index, activity: acts[index - 1], stars }),
       actions,
     ),
@@ -432,8 +419,6 @@ async function showActivity(index) {
       );
     }),
   );
-  const heroArt = h("div", { class: "st-hero__art" });
-  heroArt.innerHTML = domainArt(domain, "st-hero__svg");
   const coachHost = h("div", { class: "st-hero__coach" });
   const howTo = howToBlock(activity.kind);
   const howToDrawer = howTo
@@ -499,7 +484,6 @@ async function showActivity(index) {
     h(
       "div",
       { class: "st-hero" },
-      heroArt,
       h(
         "div",
         { class: "st-hero__text" },
@@ -547,7 +531,21 @@ async function showActivity(index) {
   );
   const wida = widaOf(app.level);
   const actPart = `activity-${index}`;
-  const scene = sceneBanner(domain);
+  const pictures = TESTS_WORDS.has(activity.kind)
+    ? null
+    : topicPictures(app.studio.vocab, activity.payload);
+  tools?.dispose();
+  tools = createActivityTools({
+    key: `${activityStateKey(app.unitId, index)}:tools`,
+    words: app.studio.vocab,
+    frames: app.studio.frames?.[app.level],
+    level: app.level,
+    domain,
+    home: app.family,
+    hideMeanings: TESTS_MEANINGS.has(activity.kind),
+    omit: SAYS_ALREADY.has(activity.kind) ? ["say"] : [],
+    announce,
+  });
   const topExport = createExportCard({
     title: "Print & Download this activity",
     subtitle: `${activity.title} · ${LEVEL_INFO[app.level].name} (${LEVEL_INFO[app.level].wida})`,
@@ -569,7 +567,8 @@ async function showActivity(index) {
       { class: "st-run st-view", "data-domain": domain },
       topExport,
       head,
-      scene,
+      ...(pictures ? [pictures] : []),
+      tools.bar,
       winHost,
       stage,
     ),
@@ -590,7 +589,7 @@ async function showActivity(index) {
     coachHost.remove();
   }
   play?.dispose();
-  play = mountPlay(scene, { domain, signals });
+  play = mountPlay({ signals });
   let finished = false;
   const ctx = makeCtx(index, activity, root, (result) => {
     if (finished) return;
@@ -627,6 +626,8 @@ function route() {
   coach = null;
   play?.dispose();
   play = null;
+  tools?.dispose();
+  tools = null;
   signals?.dispose();
   signals = null;
   fx.replaceChildren();
@@ -761,9 +762,7 @@ async function boot() {
     ? wanted
     : LEVELS.includes(app.progress.level)
       ? app.progress.level
-      : app.band === "k2"
-        ? "l1_2"
-        : "l3_4";
+      : readLevel() || (app.band === "k2" ? "l1_2" : "l3_4");
   renderLevelSwitch();
   route();
   window.addEventListener("popstate", route);

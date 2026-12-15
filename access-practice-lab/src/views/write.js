@@ -42,6 +42,7 @@ import { levelPlan, parseLevel } from "../lang/write-level.js";
 import { levelBannerHTML, levelSheetHTML, levelsGlanceHTML, levelSupportsHTML, teacherLevelsHTML } from "./write-level-ui.js";
 import { earlyMathPage, mathEvidenceHTML, mathTask } from "./write-from-math.js";
 import { workbenchHTML, onWorkbenchInput, onWorkbenchClick, refreshWorkbench } from "./write-workbench.js";
+import { disposeMyTools, mountMyTools, saveStageAsLevel, stageFromLevel, toolsSlot } from "../my-tools.js";
 
 /**
  * write-studio.css loads here, on /write only, so the lab shell does not carry it on every other page. The version is
@@ -454,7 +455,7 @@ export async function render(ctx) {
       </section>`,
     };
   }
-  await Promise.all([ensureStyles(), ensureStylesheet("conversation-writing.css")]);
+  await Promise.all([ensureStyles(), ensureStylesheet("conversation-writing.css"), ensureStylesheet("../shared/activity-tools/activity-tools.css")]);
   if (!id && q.get("tab") === "desk") { S.task = null; return renderDesk(ctx, I, "write"); }
   if (!id && q.get("tab") === "portfolio")
     return {
@@ -541,7 +542,9 @@ export async function render(ctx) {
     ["guided", "supported", "independent"].includes(requestedStage)
       ? requestedStage
       : "";
-  const baseSuggestion = suggestStage(S.profile, task.keyUse);
+  const baseSuggestion = stageFromLevel()
+    ? { stage: stageFromLevel(), reason: I.S("This is your level. You can change it any time.", "Este es tu nivel. Puedes cambiarlo cuando quieras.") }
+    : suggestStage(S.profile, task.keyUse);
   const sourceId = q.get("fromWriting");
   const source = sourceId && (await loadWritingTasks()).tasks.find((t) => t.id === sourceId);
   const sourceWork = source && S.studio.writing[source.id];
@@ -607,6 +610,7 @@ export async function render(ctx) {
           <h1 tabindex="-1">${task.title}</h1>
           ${downloadMenuHTML(ctx, "writing-task", task)}
           ${purposeBadgeHTML(S.stage)}
+          ${toolsSlot()}
           <div class="task-brief">
             <div><span class="brief-label">${icon("info")} ${I.T("Situation", "Situación")}</span>${briefText(I, task.scenario, task.scenarioEs)}</div>
             <div class="brief-task"><span class="brief-label">${icon("flag")} ${I.T("Your task", "Tu tarea")}</span>${briefText(I, task.prompt, task.promptEs, S.fx.promptAdd)}
@@ -831,6 +835,7 @@ export function onChange(e, ctx) {
   }
   if (t.matches("[data-stage]")) {
     chosen.set(S.task.id, t.value);
+    saveStageAsLevel(t.value);
     S.stage = t.value;
     ctx.rerender();
   }
@@ -1061,6 +1066,14 @@ function copyOut(text) {
 }
 
 export function mount(root) {
+  if (S?.task)
+    mountMyTools(root, I, {
+      id: S.task.id,
+      words: [...(S.task.stages?.supported?.bank || [])].map((w) => ({ term: String(w).split("/")[0].trim() })),
+      frames: S.task.stages?.guided?.frames,
+      domain: "Writing",
+      omit: ["say"],
+    });
   // Words typed while a redraw was being built land in S.state but not in the new box; put them back.
   const box = root.querySelector("[data-draft]");
   if (box && S?.state && typeof S.state.draft === "string" && box.value !== S.state.draft) {
@@ -1085,6 +1098,7 @@ export function mount(root) {
 export function unmount() {
   stopSpeech();
   stopDraftDictation();
+  disposeMyTools();
 }
 
 // The optional AI second look: authored coach categories chosen by a model, shown in the lab's own words.

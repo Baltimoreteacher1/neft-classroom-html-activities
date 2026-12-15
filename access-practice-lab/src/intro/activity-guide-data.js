@@ -136,7 +136,7 @@ export const ACTIVITY_GUIDE = [
     why: "A short text with word help and paragraph marks builds the ideas and vocabulary students then speak and write about.",
     open: "Share the link. Students can also open the More menu, choose Reading Room, then find “Why Do We Have Seasons?” on the shelf.",
     steps: [
-      "Choose Learn, Practice or Independent challenge at the top.",
+      "Choose your level at the top: Starter, Core or Stretch.",
       "Read “Before you read.” Open a word under “Words to notice” if you need its meaning.",
       "Read each paragraph. “Read passage aloud” reads it to you; you can choose the speed.",
       "Use “Mark this paragraph” and write a note. “Save reading place” keeps your spot.",
@@ -149,7 +149,7 @@ export const ACTIVITY_GUIDE = [
       during: "Partners mark the paragraph that corrects the wrong idea.",
       after: "Students explain the cause with “because” and “so.”",
     },
-    stuck: [["The text is hard", "Use Read together or Practice mode and the word help."]],
+    stuck: [["The text is hard", "Choose Starter or Read together, and use the word help."]],
   },
   {
     id: "morphemes",

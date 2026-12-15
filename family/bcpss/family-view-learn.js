@@ -1,6 +1,7 @@
 // First half of the Family Guide: hero, what your child is learning, words to know, talk about it.
 
 import { C, SUBJECT_NAMES, gradeName } from "./family-copy.js";
+import { howHtml, moreWordsHtml, wordsShown } from "./family-level.js";
 import { bi, biList, esc, sayButton } from "./family-util.js";
 
 const firstSentence = (text) => String(text || "").split(/(?<=[.!?])\s+/)[0];
@@ -69,11 +70,14 @@ function wordCard(w) {
 
 export function wordsHtml(guide) {
   if (!guide.vocab.length) return "";
-  return `<p class="fb-intro">${bi(C.wordsIntro)}</p><ul class="fb-words">${guide.vocab.map(wordCard).join("")}</ul>`;
+  const n = wordsShown();
+  const rest = guide.vocab.slice(n);
+  const list = (words) => `<ul class="fb-words">${words.map(wordCard).join("")}</ul>`;
+  return `<p class="fb-intro">${bi(C.wordsIntro)}</p>${howHtml("words")}${list(guide.vocab.slice(0, n))}${rest.length ? moreWordsHtml(rest.length, list(rest)) : ""}`;
 }
 
 export function talkHtml(guide) {
   if (!guide.talk?.length) return "";
-  return `<p class="fb-intro">${bi(C.talkIntro)}</p>
+  return `<p class="fb-intro">${bi(C.talkIntro)}</p>${howHtml("talk")}
     <ul class="fb-talk">${guide.talk.map((q) => `<li>${bi(q)}</li>`).join("")}</ul>`;
 }

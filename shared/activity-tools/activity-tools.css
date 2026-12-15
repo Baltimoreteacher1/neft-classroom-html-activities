@@ -1,0 +1,388 @@
+/* My tools and My level (shared/activity-tools). Side panel on wide screens, bottom sheet on small ones; the page
+   makes room for the panel so the activity is never covered. */
+.at-bar,
+.at-drawer,
+.at-levels,
+.at-work {
+  --at-ink: #182230;
+  --at-soft: #475467;
+  --at-line: #7c8799;
+  --at-main: #075568;
+  --at-tint: #e3f1f0;
+  color: var(--at-ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: start;
+}
+.at-bar *,
+.at-drawer *,
+.at-levels * {
+  box-sizing: border-box;
+}
+.at-bar,
+.at-levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+}
+.at-bar__hint,
+.at-levels__what {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--at-soft);
+}
+.at-bar__hint b,
+.at-levels__label {
+  color: var(--at-ink);
+  font-weight: 700;
+}
+.at-line,
+.at-levels__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+.at-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--at-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--at-ink);
+  font: 600 1rem/1.25 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.at-btn:hover {
+  background: var(--at-tint);
+}
+.at-btn[aria-pressed="true"],
+.at-btn--main {
+  border-color: var(--at-main);
+  background: var(--at-main);
+  color: #fff;
+}
+.at-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.at-btn--text {
+  font-weight: 500;
+  text-align: start;
+}
+.at-btn:focus-visible,
+.at-label:focus-visible,
+.at-drawer summary:focus-visible,
+.at-drawer textarea:focus-visible {
+  outline: 3px solid #0b63ce;
+  outline-offset: 2px;
+}
+.at-drawer {
+  position: fixed;
+  z-index: 2147483001; /* above the floating Save and Display buttons */
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  height: min(54vh, 30rem);
+  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 3px solid var(--at-main);
+  background: #fff;
+  box-shadow: 0 -8px 24px rgb(24 34 48 / 14%);
+}
+.at-drawer[hidden] {
+  display: none;
+}
+body.at-open {
+  padding-bottom: min(54vh, 30rem);
+}
+.at-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.at-panel__tabs {
+  display: flex;
+  flex: 1;
+  gap: 0.3rem;
+}
+.at-panel__tabs .at-btn {
+  flex: 1 1 auto;
+  padding-inline: 0.4rem;
+}
+.at-panel__tabs .at-btn span {
+  display: none;
+}
+.at-panel__title:focus {
+  outline: none;
+}
+.at-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+}
+.at-note {
+  margin: 0;
+  color: var(--at-soft);
+  font-size: 0.95rem;
+}
+.at-note:empty {
+  display: none;
+}
+.at-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.at-sketch,
+.at-notes,
+.at-say {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+.at-canvas {
+  position: relative;
+  width: 100%;
+  max-width: 44rem;
+  aspect-ratio: 1000 / 640;
+  overflow: hidden;
+  border: 1.5px solid var(--at-line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.at-canvas.is-erasing {
+  cursor: cell;
+}
+.at-paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.at-canvas__hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: var(--at-soft);
+  pointer-events: none;
+}
+.at-canvas__hint[hidden] {
+  display: none;
+}
+.at-label {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+}
+.at-label span {
+  padding: 0.15rem 0.5rem;
+  border: 1.5px solid var(--at-ink, #182230);
+  border-radius: 6px;
+  background: #fff8dc;
+  color: #182230;
+  font: 600 0.95rem/1.3 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.at-pen {
+  padding: 0;
+}
+.at-drawer .at-pen[aria-pressed="true"] {
+  background: var(--at-tint);
+  box-shadow: 0 0 0 2px var(--at-main);
+}
+.at-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.at-thick {
+  width: 24px;
+  height: 9px;
+  border-radius: 5px;
+  background: #182230;
+}
+.at-more {
+  width: 100%;
+}
+.at-more summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.at-words {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.at-words li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e4e0d8;
+}
+.at-words__pic {
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.at-words__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.at-words__text span {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  color: var(--at-main);
+}
+.at-words__text p {
+  margin: 0;
+  color: var(--at-soft);
+}
+.at-words__do {
+  display: flex;
+  gap: 0.3rem;
+}
+.at-notes label {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+.at-drawer textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1.5px solid var(--at-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--at-ink);
+  font: 400 1.05rem/1.5 Inter, system-ui, sans-serif;
+  resize: vertical;
+}
+.at-say p {
+  margin: 0;
+}
+.at-say audio {
+  width: 100%;
+  max-width: 26rem;
+}
+.at-frame {
+  font-weight: 600;
+}
+.at-work {
+  width: 100%;
+  max-width: 32rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+}
+.at-work h3 {
+  margin: 0 0 0.5rem;
+}
+.at-canvas--still {
+  cursor: default;
+  touch-action: auto;
+}
+.at-work__notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.at-pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  background: #e3f1f0;
+  color: #182230;
+  list-style: none;
+}
+.at-pics li {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  font-weight: 600;
+}
+.at-pics span {
+  font-size: 2.25rem;
+  line-height: 1.25;
+}
+@media (min-width: 1180px) {
+  .at-drawer {
+    inset: 0 0 0 auto;
+    width: 23rem;
+    height: auto;
+    border-top: 0;
+    border-inline-start: 3px solid var(--at-main);
+    box-shadow: -8px 0 24px rgb(24 34 48 / 10%);
+  }
+  body.at-open {
+    padding-inline-end: 23rem;
+    padding-bottom: 0;
+  }
+}
+@media print {
+  .at-bar,
+  .at-drawer,
+  .at-levels {
+    display: none;
+  }
+}
+
+/* Help that Stretch keeps closed until "Show the help" (a class, because page styles set display on these blocks). */
+.at-folded { display: none !important; }
+.at-show-help { margin: 8px 0; }
+@media print { .at-folded { display: revert !important; } }
+.at-show-help { min-height: 44px; padding: 8px 14px; border: 1.5px solid #6b7c8a; border-radius: 10px; background: #fff; color: #24323f; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Wide screens: level and tools share one row above the activity, so the activity itself stays on the first screen. */
+@media (min-width: 900px) {
+  .my-level-strip { display: grid; grid-template-columns: auto auto 1fr; align-items: stretch; gap: 0 0.75rem; }
+  .my-level-strip > .at-levels, .my-level-strip > .at-bar { margin: 0.25rem 0 0.5rem; padding: 0.35rem 0.75rem; flex-wrap: nowrap; }
+  .my-level-strip > .at-levels .at-levels__what, .my-level-strip > .at-bar .at-bar__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .my-level-strip > .at-pics, .my-level-strip > .at-show-help { grid-column: 1 / -1; margin-top: 0; }
+}
+.act-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
+.act-tools-row .practice-mode { margin: 0; padding: 0; border: 0; }
+.act-tools-row .at-bar { margin: 0.25rem 0; padding: 0.35rem 0.75rem; }
+.act-tools-row .at-bar__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

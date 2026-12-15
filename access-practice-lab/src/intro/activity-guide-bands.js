@@ -444,7 +444,7 @@ export const BAND_GUIDE = [
     builtIn: [
       "Word help (“Ayuda con palabras”).",
       "A two-minute skill lesson on the main idea, with a worked model.",
-      "“Learn with help” or “Try independently.”",
+      "“Starter,” “Core” or “Stretch.”",
     ],
     moves: ["Students underline the sentence that proves the main idea."],
     teach: {

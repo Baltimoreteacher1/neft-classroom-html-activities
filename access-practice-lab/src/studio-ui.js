@@ -56,31 +56,31 @@ export function trackDisclosures(root) {
 export const STAGES = [
   {
     id: "guided",
-    label: "With frames and words",
+    label: "Starter: with frames and words",
     help: "Sentence frames, a word bank and a model are open.",
     ico: "bulb",
   },
   {
     id: "supported",
-    label: "With a word bank",
+    label: "Core: with a word bank",
     help: "Only the word bank is available.",
     ico: "words",
   },
   {
     id: "independent",
-    label: "On my own",
+    label: "Stretch: on my own",
     help: "No supports. Feedback comes after you finish.",
     ico: "user",
   },
 ];
 const STAGE_ES = {
   guided: {
-    label: "Con marcos y palabras",
+    label: "Inicial: con marcos y palabras",
     help: "Los marcos de oraciones, el banco de palabras y un modelo están abiertos.",
   },
-  supported: { label: "Con banco de palabras", help: "Solo está disponible el banco de palabras." },
+  supported: { label: "Intermedio: con banco de palabras", help: "Solo está disponible el banco de palabras." },
   independent: {
-    label: "Por mi cuenta",
+    label: "Avanzado: por mi cuenta",
     help: "Sin apoyos. Los comentarios llegan cuando termines.",
   },
 };

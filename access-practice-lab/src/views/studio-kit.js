@@ -1,6 +1,7 @@
 // Shared pieces for the three publishing studios (Word Lab /wordlab, Real-Life Scenarios /scenarios, Newsroom /newsroom):
 // saved state on this device, the A/B/C support chooser, evidence into the ledger, header and card markup, and one
 // drag-and-drop attachment helper. Every drag has a keyboard and tap alternative in the studio that uses it.
+import { readLevel } from "../../../shared/activity-tools/level.js";
 import { crumbsHTML } from "../components.js";
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { BASE, html, icon, raw, safeJson, storage } from "../util.js";
@@ -21,7 +22,9 @@ export const LEVEL_COPY = {
     "No hints or frames. Open help any time; it is marked as help.",
   ],
 };
-export const levelOf = (state) => (LEVELS.includes(state?.level) ? state.level : "B");
+// Until a learner picks here, the level they chose anywhere on the site decides (shared/activity-tools/level.js).
+const FROM_MY_LEVEL = { l1_2: "A", l3_4: "B", l5_6: "C" };
+export const levelOf = (state) => (LEVELS.includes(state?.level) ? state.level : FROM_MY_LEVEL[readLevel()] || "B");
 export const bandFor = (band) => (band === "3-5" ? "3-5" : "6-8");
 export const bandLabel = (band, I) =>
   band === "3-5" ? I.T("Grades 3–5", "Grados 3–5") : I.T("Grades 6–8", "Grados 6–8");

@@ -56,6 +56,7 @@ import {
 } from "../studio-ui.js";
 import { ART, BASE, announce, ensureStylesheet, html, icon, raw, storage, wordCount } from "../util.js";
 import { voiceMicHTML } from "../voice-mic-stage.js";
+import { disposeMyTools, mountMyTools, saveStageAsLevel, stageFromLevel, toolsSlot } from "../my-tools.js";
 
 // Present only after a learner joins a class (class/link.js); the class code is never loaded for anyone else.
 const CLASS_LINK_KEY = "accessPracticeLabClass:v1:link";
@@ -643,6 +644,7 @@ function stepsFor(state) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("../shared/activity-tools/activity-tools.css");
   I = i18nFor(ctx);
   speechRate = ctx.prefs?.rate || 0.9;
   setComponentsI18n(I);
@@ -675,7 +677,9 @@ export async function render(ctx) {
     ["guided", "supported", "independent"].includes(requestedStage)
       ? requestedStage
       : "";
-  const baseSuggestion = suggestStage(S.profile, task.keyUse);
+  const baseSuggestion = stageFromLevel()
+    ? { stage: stageFromLevel(), reason: I.T("This is your level. You can change it any time.", "Este es tu nivel. Puedes cambiarlo cuando quieras.") }
+    : suggestStage(S.profile, task.keyUse);
   const sug = missionStage
     ? {
         stage: missionStage,
@@ -712,6 +716,7 @@ export async function render(ctx) {
           <h1 tabindex="-1">${task.title}</h1>
           ${downloadMenuHTML(ctx, "speaking-task", task)}
           ${purposeBadgeHTML(S.stage, I)}
+          ${toolsSlot()}
           <div class="task-brief">
             <div>
               <span class="brief-label">${icon("info")} ${I.T("Situation", "Situación")}</span>
@@ -866,6 +871,7 @@ export function onChange(e, ctx) {
   }
   if (t.matches("[data-stage]")) {
     chosen.set(S.task.id, t.value);
+    saveStageAsLevel(t.value);
     S.stage = t.value;
     ctx.rerender();
     return;
@@ -1214,6 +1220,14 @@ function wireScope(root) {
 }
 
 export function mount(root) {
+  if (S?.task)
+    mountMyTools(root, I, {
+      id: S.task.id,
+      words: [...(S.task.stages?.supported?.bank || [])].map((w) => ({ term: String(w).split("/")[0].trim() })),
+      frames: S.task.stages?.guided?.frames,
+      domain: "Speaking",
+      omit: ["say"],
+    });
   trackDisclosures(root);
   for (const d of root.querySelectorAll("details[data-model]"))
     d.addEventListener("toggle", () => {
@@ -1230,4 +1244,5 @@ export function unmount() {
   stopScope?.();
   stopScope = null;
   stopSpeech();
+  disposeMyTools();
 }

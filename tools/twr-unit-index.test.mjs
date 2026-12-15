@@ -104,16 +104,17 @@ test("studio coach maps the activity's own answer classes to moods", async () =>
   const play = readFileSync("bcpss-teachers/language-studio/studio-play.js", "utf8");
   assert.match(
     app,
-    /mountPlay\(scene, \{ domain, signals \}\)/,
-    "the scene listens to the same answer signals",
+    /mountPlay\(\{ signals \}\)/,
+    "the right-answer glow listens to the same answer signals",
   );
-  assert.match(app, /play\?\.finish\(\)/, "finishing an activity completes the scene");
-  assert.match(app, /play\?\.dispose\(\)/, "the scene is torn down between activities");
-  assert.match(
+  assert.match(app, /play\?\.finish\(\)/, "finishing an activity stops the glow");
+  assert.match(app, /play\?\.dispose\(\)/, "the glow is torn down between activities");
+  assert.doesNotMatch(
     play,
-    /mountRiveAsset\(host, "studio-scene"/,
-    "the scene mounts through the shared Rive adapter",
+    /studio-scene|domainArt/,
+    "no generic scene above the text: pictures come from the activity's own words",
   );
+  assert.match(app, /topicPictures\(app\.studio\.vocab, activity\.payload\)/);
   const el = (...c) => ({ classList: { contains: (x) => c.includes(x) } });
   for (const e of [
     el("st-feedback", "st-feedback--ok"),

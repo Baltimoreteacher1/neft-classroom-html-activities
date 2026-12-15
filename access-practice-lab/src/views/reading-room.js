@@ -5,6 +5,7 @@ import { readingLogClick, readingLogHTML } from "./reading-log.js";
 import { termPicture } from "../term-pictures.js";
 import { findActivity, loadReadingAdventures, loadReadingRoomLessons, loadReadingStrategies } from "../content.js";
 import { ART, BASE, ensureStylesheet, esc, icon, raw, toHtml } from "../util.js";
+import { disposeMyTools, mountMyTools, myLevel, saveLevel, textPicturesHTML, toolsSlot } from "../my-tools.js";
 import { readAudience } from "../audience.js";
 
 // WIDA and editorial-review notes are for teachers; families and students see the shelf without them.
@@ -29,8 +30,12 @@ let genreFilter = "";
 let lengthFilter = "";
 let onlyBookmarks = false;
 let activePhase = "first";
-let activeMode = "practice";
+let activeMode = "";
 let openedLessonId = "";
+let openLesson = null;
+// The three levels are the first three reading modes; "Read together" is a way to read, not a level.
+const LEVEL_OF_MODE = { learn: "l1_2", practice: "l3_4", independent: "l5_6" };
+const MODE_OF_LEVEL = { l1_2: "learn", l3_4: "practice", l5_6: "independent" };
 let notice = "";
 // The shelf opens with one screen of texts; "Show more" adds a row of twelve. Any filter change starts over.
 const SHELF_STEP = 12;
@@ -613,9 +618,9 @@ function displayControls(state) {
 }
 
 const MODE_NAMES = {
-  learn: ["Learn", "Aprender"],
-  practice: ["Practice", "Practicar"],
-  independent: ["Independent challenge", "Desafío independiente"],
+  learn: ["Starter", "Inicial"],
+  practice: ["Core", "Intermedio"],
+  independent: ["Stretch", "Avanzado"],
   together: ["Read together", "Leer juntos"],
 };
 
@@ -624,7 +629,7 @@ function modeNoteHTML(l, progress = {}) {
   if (activeMode === "learn")
     return `<section class="rr-mode-note"><h2>${T("Model the reading move", "Modela el paso de lectura")}</h2><p>${esc(l.teacherGuide.miniLesson)}</p><p><b>${T("One possible response:", "Una respuesta posible:")}</b> ${esc(l.teacherGuide.modelResponse)}</p><div class="rr-notice-bar"><button type="button" class="btn small" data-rr-notice-move="lesson" aria-pressed="${String(noticed)}">${ic("check")} ${noticed ? T("Reading move noticed — ready to apply", "Paso de lectura observado — listo para aplicar") : T("Check: I spotted the evidence move in this model", "Marcar: Identifiqué el uso de evidencia en este modelo")}</button></div></section>`;
   if (activeMode === "independent")
-    return `<section class="rr-mode-note"><h2>${T("Independent challenge", "Desafío independiente")}</h2><p>${T("Use the passage and your own notes. Vocabulary previews, paragraph questions, and models are hidden. This records local practice evidence, not a proficiency score.", "Usa el pasaje y tus propias notas. Las vistas previas de vocabulario, las preguntas de los párrafos y los modelos están ocultos. Esto guarda evidencia local de práctica, no un puntaje de dominio.")}</p></section>`;
+    return `<section class="rr-mode-note"><h2>${T("Stretch: on your own", "Avanzado: por tu cuenta")}</h2><p>${T("Use the passage and your own notes. Vocabulary previews, paragraph questions, and models are hidden. This records local practice evidence, not a proficiency score.", "Usa el pasaje y tus propias notas. Las vistas previas de vocabulario, las preguntas de los párrafos y los modelos están ocultos. Esto guarda evidencia local de práctica, no un puntaje de dominio.")}</p></section>`;
   return `<section class="rr-mode-note"><h2>${T("Practice with support", "Practica con apoyo")}</h2><p>${T("Use the vocabulary, paragraph questions, and notes as you reread. Revise after feedback.", "Usa el vocabulario, las preguntas de los párrafos y las notas mientras vuelves a leer. Corrige después de ver los comentarios.")}</p></section>`;
 }
 
@@ -671,6 +676,8 @@ async function lessonHTML(ctx, l, state) {
   const requestedMode = new URLSearchParams(location.search).get("mode");
   if (["learn", "practice", "independent", "together"].includes(requestedMode))
     activeMode = requestedMode;
+  activeMode ||= MODE_OF_LEVEL[myLevel()];
+  openLesson = l;
   progress.started = true;
   progress.lastOpened = new Date().toISOString();
   progress.phase ||= "first";
@@ -687,7 +694,7 @@ async function lessonHTML(ctx, l, state) {
           ?.scrollIntoView({ block: "start" }),
       );
   }
-  const modeControls = `<div class="rr-mode-controls" role="group" aria-label="${A("Reading mode", "Modo de lectura")}">${Object.entries(
+  const modeControls = `<div class="rr-mode-controls" role="group" aria-label="${A("My level", "Mi nivel")}"><b>${T("My level", "Mi nivel")}</b>${Object.entries(
     MODE_NAMES,
   )
     .map(
@@ -705,11 +712,12 @@ async function lessonHTML(ctx, l, state) {
   const links = `<div class="rr-actions">${relatedHref ? `<a href="${relatedHref}">${T("Related Reading practice", "Práctica de lectura relacionada")} →</a>` : ""}<a href="${BASE}/write/start?grades=${esc(ctx.band)}">${T("Choose a writing space", "Elige un espacio de escritura")} →</a><a href="${BASE}/speak?grades=${esc(ctx.band)}">${T("Speak about a text", "Habla sobre un texto")} →</a><a href="${BASE}/vocabulary?grades=${esc(ctx.band)}">${T("Practice academic words", "Practica palabras académicas")} →</a></div>`;
   return `<section class="rr-shell rr-reader d-reading"><nav class="rr-back"><a href="${BASE}/reading-room">${ic("arrow-left")} ${T("Reading shelf", "Estante de lectura")}</a><span>${gradeLabel(l)} · ${esc(l.subject)} · ${l.minutes} min</span><button type="button" class="btn small" data-rr-bookmark="${esc(l.id)}">${ic("bookmark")} ${state.bookmarks.includes(l.id) ? T("Bookmarked", "Con marcador") : T("Bookmark", "Marcador")}</button></nav>
     <header class="rr-title"><p class="rr-eyebrow">${esc(l.genre)} · ${esc(l.keyUse)} · ${esc(l.eldStandard)}</p><h1>${esc(l.title)}</h1><p class="rr-lead">${esc(l.summary)}</p><div class="rr-objectives"><div><b>${T("Content goal", "Meta de contenido")}</b><span>${esc(l.objectives.content)}</span></div><div><b>${T("Language goal", "Meta de lenguaje")}</b><span>${esc(l.objectives.language)}</span></div></div><p class="rr-alignment">${ic("info")} <span>${esc(l.alignmentStatus)} ${TH("Independent editorial review is pending for this lesson package. This is original instructional practice, not an official WIDA assessment or score prediction. ", "La revisión editorial independiente de este paquete de lección está pendiente. Esta es práctica didáctica original, no una evaluación oficial de WIDA ni una predicción de puntajes. ")}<a href="https://wida.wisc.edu/assess/access/preparing-students" target="_blank" rel="noreferrer">${T("Official WIDA test familiarization resources", "Recursos oficiales de WIDA para familiarizarse con la prueba")}</a></span></p></header>
-    ${modeControls}${modeNoteHTML(l, progress)}
-    <div class="rr-layout"><section class="rr-text" aria-label="${A("Reading passage", "Pasaje de lectura")}">${displayControls(state)}<section class="rr-before"><h2>${T("Before you read", "Antes de leer")}</h2><p><b>${T("Essential question:", "Pregunta esencial:")}</b> ${esc(l.beforeReading.essentialQuestion)}</p><p>${esc(l.beforeReading.background)} ${esc(l.beforeReading.hook)}</p><p><b>${T("Read to find out:", "Lee para descubrir:")}</b> ${esc(l.beforeReading.purpose)}</p></section>${visualBlockHTML(l)}${activeMode === "independent" ? "" : vocabularyHTML(l)}${xrayToolbarHTML()}<div class="rr-passage" style="--rr-font:${Number(state.settings.fontScale) || 1};--rr-leading:${Number(state.settings.lineSpacing) || 1.75}">${paragraphs}</div>${links}</section>${workspaceHTML(l, progress)}</div></section>`;
+    ${modeControls}${modeNoteHTML(l, progress)}${toHtml(toolsSlot())}
+    <div class="rr-layout"><section class="rr-text" aria-label="${A("Reading passage", "Pasaje de lectura")}">${displayControls(state)}<section class="rr-before"><h2>${T("Before you read", "Antes de leer")}</h2><p><b>${T("Essential question:", "Pregunta esencial:")}</b> ${esc(l.beforeReading.essentialQuestion)}</p><p>${esc(l.beforeReading.background)} ${esc(l.beforeReading.hook)}</p><p><b>${T("Read to find out:", "Lee para descubrir:")}</b> ${esc(l.beforeReading.purpose)}</p></section>${visualBlockHTML(l)}${activeMode === "independent" ? "" : toHtml(textPicturesHTML(I, l.paragraphs.map((p) => p.text), l.vocabulary)) + vocabularyHTML(l)}${xrayToolbarHTML()}<div class="rr-passage" style="--rr-font:${Number(state.settings.fontScale) || 1};--rr-leading:${Number(state.settings.lineSpacing) || 1.75}">${paragraphs}</div>${links}</section>${workspaceHTML(l, progress)}</div></section>`;
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("../shared/activity-tools/activity-tools.css");
   I = i18nFor(ctx);
   setComponentsI18n(I);
   const data = await loadReadingRoomLessons();
@@ -935,7 +943,7 @@ export function onClick(e,ctx){I=i18nFor(ctx);if(readingLogClick(e,ctx,I))return
   if(b.dataset.rrPhase){activePhase=b.dataset.rrPhase;ctx.rerender();return true;}
   if(b.dataset.rrPrint){window.print();return true;}
   if(b.hasAttribute("data-rr-export")){loadReadingRoomLessons().then(data=>{const quote=v=>`"${String(v??"").replaceAll('"','""')}"`;const lines=[["lesson_id","title","completed_on_device","checked_items","independent_checks","misses_to_revisit","skills_to_revisit"]];for(const l of data.lessons){const p=s.lessons[`${l.id}@${l.revision}`]||{},answers=Object.values(p.answers||{}).filter(a=>a.checked),independent=answers.filter(a=>a.mode==="independent").length,misses=answers.filter(a=>a.correct===false);lines.push([l.id,l.title,p.completed?"yes":"no",answers.length,independent,misses.length,[...new Set(misses.map(a=>a.skill||"checked skill"))].join("; ")]);}const csv=lines.map(row=>row.map(quote).join(",")).join("\r\n"),blob=new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="reading-room-local-progress.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});return true;}
-  if(b.dataset.rrMode){activeMode=b.dataset.rrMode;ctx.rerender();return true;}
+  if(b.dataset.rrMode){activeMode=b.dataset.rrMode;if(LEVEL_OF_MODE[activeMode])saveLevel(LEVEL_OF_MODE[activeMode]);ctx.rerender();return true;}
   if(b.dataset.rrPosition){const k=Object.keys(s.lessons).find(x=>x.startsWith(`${id}@`));if(k){s.lessons[k]={...(s.lessons[k]||{}),position:b.dataset.rrPosition};saveReadingState(s);ctx.rerender();}return true;}
   if(b.dataset.rrListen === "stop"){stopSpeech();return true;}
   if(b.dataset.rrListen === "play"){loadReadingRoomLessons().then(data=>{const lesson=data.lessons.find(x=>x.id===ctx.route.id);return speak(lesson.paragraphs.map(x=>x.text),{lang:"en-US",rate:Number(loadReadingState().settings.speechRate)||0.95});});return true;}
@@ -954,7 +962,10 @@ export function onClick(e,ctx){I=i18nFor(ctx);if(readingLogClick(e,ctx,I))return
 }
 
 export function mount(root) {
+  if (!openLesson || !root.querySelector("[data-my-tools]")) return disposeMyTools();
+  mountMyTools(root, I, { id: openLesson.id, level: LEVEL_OF_MODE[activeMode] || myLevel(), words: openLesson.vocabulary, domain: "Reading" });
 }
 
 export function unmount() {
+  disposeMyTools();
 }

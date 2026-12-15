@@ -8,6 +8,8 @@ import { renderDirectory } from "./family-directory.js";
 import { guideHtml } from "./family-guide-page.js";
 import { pageFlag } from "../../shared/flags/page-flag.js";
 import { currentWeek, planKey } from "./family-plan-view.js";
+import { saveLevel } from "../../shared/activity-tools/level.js";
+import { mountFamilyTools } from "./family-level.js";
 import { progressInner } from "./family-view-do.js";
 import { VIEWS, bi, canSpeak, speak, store } from "./family-util.js";
 
@@ -71,6 +73,7 @@ function setView(view) {
   state.view = view;
   db.set(LANG_KEY, view);
   applyView();
+  if (state.guide) mountFamilyTools(root(), state.guide, view);
 }
 
 function showDirectory() {
@@ -90,6 +93,7 @@ function showGuide() {
   state.done = (db.get(doneKey(state.unitId), []) || []).filter(Number.isInteger);
   state.planDone = (db.get(planKey(state.unitId, state.week), []) || []).filter((id) => typeof id === "string");
   root().innerHTML = guideHtml(state.guide, state, unitUrl);
+  mountFamilyTools(root(), state.guide, state.view);
   stopWordPopups();
   const unitId = state.unitId;
   import("/shared/bcpss/word-popup.js")
@@ -119,6 +123,12 @@ function bindEvents() {
   });
   const r = root();
   r.addEventListener("click", async (e) => {
+    const level = e.target.closest("[data-my-level]")?.dataset.myLevel;
+    if (level) {
+      saveLevel(level);
+      keepView(root(), showGuide);
+      return root().querySelector(`[data-my-level="${level}"]`)?.focus({ preventScroll: true });
+    }
     const say = e.target.closest("[data-say]");
     if (say) return speak(say.dataset.say, say.dataset.sayLang);
     if (e.target.closest("[data-print-plan]")) {

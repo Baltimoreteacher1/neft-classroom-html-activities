@@ -239,7 +239,10 @@ try {
   // First piece by pointer drag, the rest by keyboard.
   // Measure after layout settles, and measure the slot again once the drag has started: a late font or the drag
   // starting can shift the page, and a stale box drops the piece beside the slot (about one run in three).
-  await page.locator(`[data-slot="${sa.slots[0].id}"]`).scrollIntoViewIfNeeded();
+  // Center the frame so the slot and the pieces under it are both on screen, as a learner would before dragging.
+  await page
+    .locator(`[data-slot="${sa.slots[0].id}"]`)
+    .evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.evaluate(() => document.fonts.ready);
   const from = await page.locator(`[data-tile="${sa.answer[0]}"]`).boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);

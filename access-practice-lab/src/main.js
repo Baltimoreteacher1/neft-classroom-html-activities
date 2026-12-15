@@ -681,6 +681,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   mountCreateEntry(route);
   mountPageDownload(root, route);
   view.mount?.(root, ctx);
+  void import("./my-level-strip.js").then(({ mountLevelStrip }) => token === app.rendering && mountLevelStrip(root, i18nFor(ctx), route));
   syncVoiceMics(root);
   if (
     !document.body.dataset.labChrome &&

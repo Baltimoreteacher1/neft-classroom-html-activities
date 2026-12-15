@@ -6,6 +6,8 @@ import { h } from "../core/dom.js";
 import { isMuted, setMuted, stop } from "../core/speech.js";
 import { ENGINE_LOADERS, mountActivity } from "../engines/engine-core.js";
 import { TIERS, TIER_IDS } from "../data/taxonomy.js";
+import { createActivityTools } from "../../../shared/activity-tools/activity-tools.js";
+import { levelPicker, readLevel } from "../../../shared/activity-tools/level.js";
 
 const ID = /^[a-z0-9-]+$/;
 const mainEl = document.getElementById("stp-main");
@@ -24,6 +26,12 @@ if (mainEl && !mainEl.querySelector(":scope > .bcpss-export-card")) {
 const tierHost = document.getElementById("stp-tier");
 const muteBtn = document.getElementById("stp-mute");
 const projBtn = document.getElementById("stp-projector");
+const TIER_OF_LEVEL = { l1_2: "ee", l3_4: "dev", l5_6: "br" };
+const LEVEL_OF_TIER = { ee: "l1_2", dev: "l3_4", exp: "l3_4", br: "l5_6" };
+// Engines that ask for word meanings: My tools shows the words without them.
+const TESTS_WORDS = new Set(["vocab-quest", "visual-match", "early-sort"]);
+let tools = null;
+let levelHost = null;
 let live = 0; // generation counter: a stale async mount never paints over a newer one
 
 /** Parse the hash (and ?projector=1) into validated params. Anything invalid is dropped, never interpolated. */
@@ -36,7 +44,7 @@ export function parseParams(hash = location.hash, search = location.search) {
     q.get("mode") === "projector" || s.get("projector") === "1" ? "projector" : "student";
   return {
     aid: clean(q.get("a")),
-    tier: TIER_IDS.includes(t) ? t : "dev",
+    tier: TIER_IDS.includes(t) ? t : TIER_OF_LEVEL[readLevel()] || "dev",
     lessonId: clean(q.get("l")) || undefined,
     mode,
     tierPicker: q.get("tp") === "1",
@@ -109,6 +117,44 @@ function buildTierPicker(ctx) {
   tierHost.append(group);
   ctx.onTier(paint);
   paint();
+}
+
+function clearTools() {
+  tools?.dispose();
+  tools = null;
+  levelHost?.remove();
+  levelHost = null;
+}
+
+/** My level and My tools, above the activity. Students only: a projected practice run has neither. */
+async function addTools(params, activity, ctx, gen) {
+  const lessonId = params.lessonId || activity.lessonId;
+  const bank = lessonId
+    ? await import(`../data/vocab/${lessonId}.js`).then((m) => m.default.entries || []).catch(() => [])
+    : [];
+  if (gen !== live) return;
+  const ids = activity.vocabIds;
+  const words = bank
+    .filter((v) => !ids?.length || ids.includes(v.id))
+    .slice(0, 12)
+    .map((v) => ({ term: v.word, def: v.def, es: v.es || v.spanish || "" }));
+  const build = () => {
+    tools?.dispose();
+    tools = createActivityTools({
+      key: `bcpss-teacher-studio:tools:${activity.id}`,
+      words,
+      level: LEVEL_OF_TIER[ctx.tier],
+      domain: activity.domain,
+      hideMeanings: TESTS_WORDS.has(activity.engine),
+    });
+    root.before(tools.bar);
+  };
+  if (!params.tierPicker) {
+    levelHost = levelPicker({ value: LEVEL_OF_TIER[ctx.tier], onPick: (id) => ctx.setTier(TIER_OF_LEVEL[id]) });
+    root.before(levelHost);
+  }
+  build();
+  ctx.onTier(build);
 }
 
 function finishScreen(params, activity, attempt) {
@@ -192,6 +238,7 @@ function finishScreen(params, activity, attempt) {
           { class: "stp-note" },
           "This was a practice run on the big screen, so no results were saved.",
         ),
+    tools?.work() || null,
     h("div", { class: "stp-actions" }, actions),
   );
   root.append(card);
@@ -201,6 +248,7 @@ function finishScreen(params, activity, attempt) {
 async function start() {
   const gen = ++live;
   stop();
+  clearTools();
   const params = parseParams();
   tierHost.hidden = true;
   setProjector(
@@ -248,6 +296,7 @@ async function start() {
       },
     });
     if (params.tierPicker && gen === live) buildTierPicker(ctx);
+    if (params.mode === "student" && gen === live) await addTools(params, activity, ctx, gen);
     window.__studioCtx = ctx;
   } catch (err) {
     if (gen !== live) return;

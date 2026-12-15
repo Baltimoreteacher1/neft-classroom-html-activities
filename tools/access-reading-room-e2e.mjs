@@ -111,9 +111,9 @@ try {
     .click();
   await page.getByRole("heading", { name: "Who Took the Blue Chalk?" }).waitFor();
   console.log("PASS reader open");
-  await page.getByRole("button", { name: "Learn" }).click();
+  await page.getByRole("button", { name: "Starter", exact: true }).click();
   await page.getByRole("heading", { name: "Model the reading move" }).waitFor();
-  await page.getByRole("button", { name: "Independent challenge" }).click();
+  await page.getByRole("button", { name: "Stretch", exact: true }).click();
   assert.equal(await page.locator(".rr-vocabulary").count(), 0);
   assert.equal(await page.locator(".rr-guide").count(), 0);
   assert.equal(await page.getByText("Teacher guide", { exact: true }).count(), 0);
@@ -137,7 +137,7 @@ try {
     .check();
   await page.getByRole("button", { name: "Check answer" }).first().click();
   await page.getByRole("status").filter({ hasText: "supported" }).waitFor();
-  await page.getByRole("button", { name: "Practice", exact: true }).click();
+  await page.getByRole("button", { name: "Core", exact: true }).click();
   await page.locator(".rr-vocab summary").first().click();
   await page.getByRole("button", { name: "Save to Word Notebook" }).first().click();
   await page.getByRole("button", { name: "Saved to Word Notebook" }).first().waitFor();

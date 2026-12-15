@@ -15,6 +15,7 @@
 // audio-first work too. Results are practice evidence, never a level or score.
 import { listenPadHTML, listenAttempt } from "../family/listen-pad.js";
 import { audioFirstOn, BAND_INFO } from "../bands.js";
+import { disposeMyTools, helpForLevel, levelClick, levelHTML, mountMyTools, myLevel, textPicturesHTML, toolsSlot } from "../my-tools.js";
 import { isCorrect, missNotes } from "../grade.js";
 import { isRecording } from "../recorder.js";
 import { canSpeak, speak, stop as stopSpeech } from "../speech.js";
@@ -297,6 +298,8 @@ export function render(ctx, I, cur, { nav = "" } = {}) {
             ${canSpeak() ? I.T("Hear it again", "Escuchar otra vez") : I.T("Ask a grown-up to read", "Pide a un adulto que lea")}
           </button>
         </div>
+        ${levelHTML(I)}${toolsSlot()}
+        ${myLevel() === "l1_2" ? textPicturesHTML(I, [...asList(a.passage), ...asList(a.script), a.prompt || ""], a.vocabulary) : ""}
         ${stageHTML(a, cur, I)}
         ${a.prompt && (!paper || cur.domain !== "Writing") ? html`<p class="early-prompt"><span lang="en">${a.prompt}</span></p>` : ""}
         ${
@@ -344,6 +347,11 @@ function answerFor(a) {
 
 /** Returns true when it handled the click. */
 export function onClick(e, ctx, I, cur, save) {
+  const level = levelClick(e);
+  if (level) {
+    ctx.rerender();
+    return true;
+  }
   const t = e.target;
   const a = cur.activity;
   const prefs = ctx.prefs;
@@ -468,6 +476,10 @@ export function onClick(e, ctx, I, cur, save) {
 /** Speak the directions once when an activity opens (the replay button repeats them). */
 export function mount(root, ctx, I, cur) {
   const a = cur.activity;
+  const listening = isListening(cur.domain, a);
+  // Listening already has its own drawing pad beside the story, so My tools adds only what is missing there.
+  mountMyTools(root, I, { id: a.id, words: a.vocabulary || [], frames: a.frames, domain: cur.domain, omit: [...(listening ? ["draw", "notes"] : []), ...(cur.domain === "Speaking" ? ["say"] : [])] });
+  helpForLevel(root, I, a.id, { extras: ".early-talk .early-frame, .early-model" });
   if (st.spokenFor === a.id || !canSpeak()) return;
   st.spokenFor = a.id;
   setTimeout(() => {
@@ -478,5 +490,6 @@ export function mount(root, ctx, I, cur) {
 
 export function unmount() {
   st.spokenFor = "";
+  disposeMyTools();
   stopSpeech();
 }

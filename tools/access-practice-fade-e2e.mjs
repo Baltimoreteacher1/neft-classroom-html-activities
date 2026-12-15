@@ -204,7 +204,8 @@ ok(
 
 // 5. results are the only thing stored: no fade key, no label
 const keys = await page.evaluate(() =>
-  Object.keys(localStorage).filter((k) => /fade|ready|level/i.test(k)),
+  // lp:my-level is the learner's own Starter / Core / Stretch choice. The fade itself must never store anything.
+  Object.keys(localStorage).filter((k) => k !== "lp:my-level" && /fade|ready|level/i.test(k)),
 );
 ok(keys.length === 0, `no fade or label is stored (${keys.join(", ") || "none"})`);
 ok(

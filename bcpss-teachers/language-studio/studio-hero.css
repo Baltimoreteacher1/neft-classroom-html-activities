@@ -2,19 +2,9 @@
    SVG fallback, studio-coach.js). One row on wide screens; art shrinks and the coach sits under the text on phones. */
 .st-hero {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(200px, 280px);
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
   align-items: center;
   gap: 14px 22px;
-}
-.st-hero__art {
-  width: clamp(84px, 11vw, 124px);
-  flex-shrink: 0;
-}
-.st-hero__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 6px 14px rgb(23 50 77 / 0.12));
 }
 .st-hero__text {
   min-width: 0;
@@ -63,7 +53,7 @@
 }
 @media (max-width: 860px) {
   .st-hero {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .st-hero__coach {
     grid-column: 1 / -1;
@@ -72,9 +62,6 @@
 @media (max-width: 560px) {
   .st-hero {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .st-hero__art {
-    display: none;
   }
   .st-hero__coach {
     min-height: 0;
@@ -87,8 +74,7 @@
   }
 }
 @media print {
-  .st-hero__coach,
-  .st-hero__art {
+  .st-hero__coach {
     display: none;
   }
   .st-run .st-stage {

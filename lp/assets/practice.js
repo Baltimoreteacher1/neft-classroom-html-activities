@@ -4,6 +4,7 @@
 import { analyzeWriting, LENS_TEXT, nextStep } from "./language-lens.js";
 import { mountCoach } from "./coach-stage.js";
 import { mountStage } from "./listen-stage.js";
+import { mountMyLevel } from "./my-level.js";
 import { $, $$, download, escapeHtml, readJson, speech, store, toast, tr, uiLang } from "./lib.js";
 
 const root = document.documentElement;
@@ -36,6 +37,7 @@ if (app && data) init();
 function init() {
   const kind = app.dataset.practice;
   const steps = $$(".items > li", app);
+  mountMyLevel(app, { kind, id: data.id });
   let mode = "student";
   let index = 0;
   const firstTry = new Map(); // item id -> correct on first try

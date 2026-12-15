@@ -4,6 +4,7 @@ import { speak, stop } from "../speech.js";
 import { freshSupport, recordAttempt, restoreSupport } from "../ui/support-fade.js";
 import { sceneSVG, SCENE_SPOTS } from "./family-scenes.js";
 import { places } from "./picture-rounds.js";
+import { readLevel, saveLevel } from "../../../shared/activity-tools/level.js";
 import { listenPadHTML, mountListenPad, listenAttempt } from "./listen-pad.js";
 
 export async function pictureHTML(I, domain) {
@@ -37,7 +38,9 @@ export function mountPicture(panel, ctx) {
   const listening = panel.dataset.pictureTalk === "Listening";
   const area = panel.querySelector("[data-round]");
   const picker = panel.querySelector("[data-place]");
-  let support = freshSupport();
+  const HELP = ["l5_6", "l3_4", "l1_2"]; // help 0, 1, 2
+  // Full help until a family has chosen a level somewhere on the site.
+  let support = { ...freshSupport(), level: readLevel() ? HELP.indexOf(readLevel()) : 2 };
   let playback = 0;
   function cancel() {
     playback++;
@@ -153,9 +156,9 @@ export function mountPicture(panel, ctx) {
               ? html`<div class="fp-word" lang="en">${I.TARGET(item.word, item.gloss)}</div>
                   <div class="fp-row">
                     ${[
-                      ["Example", "Ejemplo"],
-                      ["Starter", "Inicio"],
-                      ["On my own", "Sin ayuda"],
+                      ["Starter", "Inicial"],
+                      ["Core", "Intermedio"],
+                      ["Stretch", "Avanzado"],
                     ].map(
                       (pair, i) =>
                         html`<button
@@ -243,6 +246,7 @@ export function mountPicture(panel, ctx) {
 
     if (action === "ask") return audio(item.ask);
     if (action.startsWith("level")) {
+      saveLevel(HELP[n]);
       support = { ...restoreSupport(), level: n };
       return draw('[data-fp="' + action + '"]');
     }

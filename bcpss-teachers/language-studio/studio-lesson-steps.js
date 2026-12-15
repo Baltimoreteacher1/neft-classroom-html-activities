@@ -24,6 +24,9 @@ import {
   writeRecord,
 } from "./studio-lesson-data.js";
 import { icon } from "./studio-icons.js";
+import { SAYS_ALREADY, TESTS_MEANINGS, TESTS_WORDS } from "./studio-kind-sets.js";
+import { createActivityTools } from "../../shared/activity-tools/activity-tools.js";
+import { topicPictures } from "../../shared/activity-tools/topic-pictures.js";
 import { glossNode, glossPairs, placeholder, sharePanel } from "./studio-lesson-extras.js";
 
 const KIND_NAME = /^[a-z_]+$/;
@@ -47,6 +50,7 @@ export function createStepper(app, lesson, route, pageRoot) {
     all.findIndex((s) => s.id === (route.step || (student ? readRecord(lesson.id).last : ""))),
   );
   let kindCleanup = null;
+  let myTools = null;
   let token = 0;
   let disposed = false;
   const baseCount = all.filter((s) => s.key !== "ext").length;
@@ -125,6 +129,8 @@ export function createStepper(app, lesson, route, pageRoot) {
       console.warn("[lesson] cleanup failed", err);
     }
     kindCleanup = null;
+    myTools?.dispose();
+    myTools = null;
   }
 
   async function mount(step, root, onDone) {
@@ -153,6 +159,7 @@ export function createStepper(app, lesson, route, pageRoot) {
         loadState: () => storeGet(key),
         homeLanguage: prefs.es ? "es" : null,
         root,
+        notes: () => myTools?.notes() || "",
       });
       kindCleanup = typeof result === "function" ? result : null;
     } catch (err) {
@@ -181,6 +188,7 @@ export function createStepper(app, lesson, route, pageRoot) {
         ),
         heading,
         h("p", { class: "st-win__detail" }, result?.detail || "Your stars stay on this device."),
+        myTools?.work() || null,
         h(
           "div",
           { class: "st-win__actions" },
@@ -252,6 +260,20 @@ export function createStepper(app, lesson, route, pageRoot) {
     const paintGloss = () =>
       gloss.replaceChildren(prefs.es ? glossNode(glossPairs(app.studio.vocab, lesson, act)) : "");
     paintGloss();
+
+    const testsWords = TESTS_WORDS.has(act.kind);
+    myTools = createActivityTools({
+      key: `${stateKey(lesson.id, step.key)}:tools`,
+      words: app.studio.vocab,
+      frames: app.studio.frames?.[app.level],
+      level: app.level,
+      domain: act.domain,
+      home: app.family,
+      hideMeanings: TESTS_MEANINGS.has(act.kind),
+      omit: SAYS_ALREADY.has(act.kind) ? ["say"] : [],
+      announce,
+    });
+    const pictures = testsWords ? null : topicPictures(app.studio.vocab, act.payload);
 
     const tools = student
       ? h(
@@ -363,6 +385,8 @@ export function createStepper(app, lesson, route, pageRoot) {
           )
         : null,
       gloss,
+      pictures,
+      myTools.bar,
       h("section", { class: "st-stage sl-stage", "aria-label": act.title }, root),
       doneHost,
       h("div", { class: "sl-pager" }, prev, next),

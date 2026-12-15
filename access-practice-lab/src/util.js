@@ -325,6 +325,8 @@ export async function copyText(text) {
 
 /** The level a learner sees in a domain: their saved tier when it exists, else A, else the first level. */
 export function tierFor(ctx, domain, levels) {
-  const t = ctx.prefs.tiers?.[domain];
+  // The site-wide "My level" choice (shared/activity-tools/level.js owns this key). Read directly: this file is in the
+  // shell every page loads, and importing the picker would add two modules to all of them.
+  const t = ctx.prefs.tiers?.[domain] || { l1_2: "A", l3_4: "B", l5_6: "C" }[storage.get("lp:my-level", "")];
   return levels?.[t] ? t : levels?.A ? "A" : Object.keys(levels || {})[0];
 }

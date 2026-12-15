@@ -3,6 +3,7 @@
 // single obvious next action.
 
 import { C } from "./family-copy.js";
+import { levelHtml, toolsSlotHtml } from "./family-level.js";
 import { bi, esc } from "./family-util.js";
 import { PLAN, planHtml } from "./family-plan-view.js";
 import { heroHtml, learnHtml, talkHtml, wordsHtml } from "./family-view-learn.js";
@@ -39,6 +40,7 @@ export function guideHtml(guide, state, urlFor) {
     })
     .join("");
   return `${heroHtml(guide, built[0]?.id || "words")}
+    ${levelHtml()}${toolsSlotHtml()}
     ${guide.authored ? "" : `<p class="fb-note">${bi(C.fallbackNote)}</p>`}
     ${sections}
     ${navHtml(guide, urlFor)}`;

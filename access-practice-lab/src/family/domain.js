@@ -10,12 +10,15 @@ import { bandRows } from "../content.js";
 import { estimateMinutes } from "../learning.js";
 import { withReturn } from "../intro/return-bar.js";
 import { isActivityComplete, loadRecord } from "../store.js";
-import { BASE, html, icon } from "../util.js";
+import { BASE, ensureStylesheet, html, icon } from "../util.js";
 import { MINUTES, familyPatch, getFamily } from "./state.js";
 import { SKILL_GUIDE, playlistHref, sessionMinutes, sessionOptions } from "./plan.js";
+import { levelClick, levelHTML, myLevel } from "../my-tools.js";
+import { readLevel } from "../../../shared/activity-tools/level.js";
 import { SKILLS, skillIcon, skillName } from "./ui.js";
 
 const DEFAULT_LENGTH = 5;
+const STEP_OF_LEVEL = { l1_2: "A", l3_4: "B", l5_6: "C" };
 const P = (en, es) => [en, es];
 
 /** The three steps, in the order a family moves through them. Levels without activities are left out. */
@@ -232,6 +235,7 @@ export async function render(ctx, I, domain) {
   const picture = ["Speaking", "Listening"].includes(domain)
     ? await import("./picture-talk.js").then(m => m.pictureHTML(I, domain)).catch(() => "")
     : "";
+  await ensureStylesheet("../shared/activity-tools/activity-tools.css");
   const band = ctx.band;
   const minutes = getFamily(ctx.prefs).minutes || DEFAULT_LENGTH;
   const rows = await bandRows(band).catch(() => []);
@@ -241,10 +245,8 @@ export async function render(ctx, I, domain) {
     : [];
   const doneOf = doneReader(band);
   // Open the first step that still has something left; every step stays one tap away.
-  const openAt = Math.max(
-    0,
-    steps.findIndex((s) => s.rows.some((r) => !doneOf(r))),
-  );
+  const atLevel = readLevel() ? steps.findIndex((s) => s.level === STEP_OF_LEVEL[myLevel()]) : -1;
+  const openAt = atLevel >= 0 ? atLevel : Math.max(0, steps.findIndex((s) => s.rows.some((r) => !doneOf(r))));
   const name = I.pair(`hub.skill.name.${domain}`);
   const g = band.replace("-", "–");
   const grade = band === "K" ? P("Kindergarten", "Kínder") : /^\d$/.test(band) ? P(`Grade ${g}`, `${g}.º grado`) : P(`Grades ${g}`, `Grados ${g}`);
@@ -269,6 +271,7 @@ export async function render(ctx, I, domain) {
         </div>
       </header>
       ${switchHTML(I, domain, band)}
+      ${levelHTML(I)}
       ${picture}
       <div class="fd-top">
         ${startHTML(I, { set, minutes, band, domain })}
@@ -308,6 +311,13 @@ const DOMAIN_TITLE = {
 };
 
 export function onClick(e, ctx) {
+  const level = levelClick(e);
+  if (level) {
+    // The short set and the open step both follow the level; the other steps stay one tap away.
+    ctx.setPrefs({ tiers: { ...ctx.prefs.tiers, ...Object.fromEntries(SKILLS.map((d) => [d, STEP_OF_LEVEL[level]])) } });
+    ctx.rerender();
+    return true;
+  }
   const m = e.target.closest?.("[data-fd-minutes]");
   if (!m) return false;
   const minutes = Number(m.dataset.fdMinutes);

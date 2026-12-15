@@ -3,6 +3,7 @@
 // Flagship 7.0 immersive communication simulation + Creative Studios (Story Builder,
 // Collaborative Communication Missions, Student Game Authoring, and Teacher Mission Builder).
 
+import { readLevel } from "../../../shared/activity-tools/level.js";
 import { bandSwitchHTML, crumbsHTML, domainGlyph, recorderHTML } from "../components.js";
 import { ACADEMIC_BANDS } from "../bands.js";
 import { isRecording, takesFor } from "../recorder.js";
@@ -489,7 +490,7 @@ export async function render(ctx) {
     transferDone: false,
     completed: false,
   };
-  const tier = state.supportTier || "B";
+  const tier = state.supportTier || { l1_2: "A", l5_6: "C" }[readLevel()] || "B";
   const frames = mission.frames?.[tier] || mission.frames?.B || [];
   const totalCompleted = Object.values(state.progress).filter((p) => p?.completed).length;
   const earlierMission = missionPool.find((candidate) => candidate.id !== mission.id && state.progress[`${band}:${world.id}:${candidate.id}`]?.completed);
