@@ -263,6 +263,11 @@ export function createWorld(canvas, course, sector) {
   goalMarker.visible = false;
   scene.add(goalMarker);
   let goalFrame = 0;
+  // Route hint: small teal dots on each tile of the suggested path.
+  const hintGeo = track(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 12));
+  const hintMat = track(new THREE.MeshBasicMaterial({ color: 0x5fe0d6 }));
+  const hintDots = new THREE.Group();
+  scene.add(hintDots);
   let goalLast = 0;
 
   let frame = 0;
@@ -563,6 +568,16 @@ export function createWorld(canvas, course, sector) {
         draw();
       };
       goalFrame = requestAnimationFrame(bob);
+    },
+    /** Lays teal dots on every [col, row] tile of a hinted route; [] clears them. */
+    setHint(tiles) {
+      hintDots.clear();
+      for (const [x, z] of tiles) {
+        const dot = new THREE.Mesh(hintGeo, hintMat);
+        dot.position.set(x, 0.1, z);
+        hintDots.add(dot);
+      }
+      draw();
     },
     dispose() {
       cancelAnimationFrame(frame);

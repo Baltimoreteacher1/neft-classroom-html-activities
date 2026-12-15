@@ -3049,3 +3049,20 @@ body.calm .guardian-core { animation: none; }
 body.calm .world-grid .has-cell { animation: none; }
 @media (prefers-reduced-motion: reduce) { .world-grid .has-cell { animation: none; } }
 @media (max-width: 540px) { .goal-banner { font-size: 0.95rem; padding: 8px 10px; } }
+.goal-banner { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.goal-banner p { margin: 0; }
+.goal-hint {
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--navy-ink);
+  background: #fff;
+  color: var(--navy-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.goal-hint:hover, .goal-hint:focus-visible { background: var(--navy-ink); color: #fff; outline: 3px solid #fff; outline-offset: 2px; }
+.route-hint { margin: 0; padding: 0 16px; background: #0d182b; color: #8ff0e8; font-weight: 800; text-align: center; }
+.route-hint:not(:empty) { padding: 8px 16px; }
+.world-grid .is-hint { box-shadow: inset 0 0 0 3px #5fe0d6; }

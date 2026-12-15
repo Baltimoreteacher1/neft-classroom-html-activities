@@ -146,6 +146,7 @@ const quiet = () => state.calm || Boolean(reducedMotion?.matches);
 /** Builds the excitement layer once: particles, crates, rank and heat chips, boss bar. */
 function mountFx() {
   if (fx) return;
+  $("#route-hint-btn")?.addEventListener("click", showRouteHint);
   fx = createFx({ isQuiet: quiet });
   crates = mountCrates({
     anchor: $("#garage-btn"),
@@ -2142,6 +2143,7 @@ function checkDroneContact() {
     fleet.hull = 3;
     fleet.invulnUntil = Date.now() + 1600;
     fleet.invulnTurns = 3;
+    clearRouteHint();
     course.position = course.start;
     course.event = "drone";
     showToast(state.lang === "es" ? "⚡ ¡Sin escudos! De vuelta a la entrada" : "⚡ Shields gone! Back to the entrance");
@@ -2152,29 +2154,80 @@ function checkDroneContact() {
   return contact.kind === "zap";
 }
 
+let routeHintTiles = new Set();
+
+/** Where the bot should head now: the next gold machine, else the exit. */
+function goalTile() {
+  const target = nextMachine(course);
+  if (target) return target.split(",").map(Number);
+  const row = course.tiles.findIndex((line) => line.includes("T"));
+  return [course.tiles[row].indexOf("T"), row];
+}
+
+/** Hint button: shows the route to the goal as teal dots plus words ("up 2, right 3"). */
+function showRouteHint() {
+  if (!course) return;
+  const es = state.lang === "es";
+  const [gx, gy] = goalTile();
+  const steps = findPath({ ...course, breakerOff: true }, gx, gy);
+  const out = $("#route-hint");
+  if (!steps.length) {
+    if (out) out.textContent = es ? "¡Ya estás ahí! Choca con la meta." : "You're right there! Bump into the goal.";
+    return;
+  }
+  const words = es
+    ? { north: "arriba", south: "abajo", west: "izquierda", east: "derecha" }
+    : { north: "up", south: "down", west: "left", east: "right" };
+  const runs = [];
+  for (const dir of steps) {
+    const last = runs.at(-1);
+    if (last && last.dir === dir) last.n += 1;
+    else runs.push({ dir, n: 1 });
+  }
+  let [x, y] = course.position;
+  const tiles = [];
+  for (const dir of steps) {
+    x += DIRECTIONS[dir][0];
+    y += DIRECTIONS[dir][1];
+    tiles.push([x, y]);
+  }
+  routeHintTiles = new Set(tiles.map(([cx, cy]) => `${cx},${cy}`));
+  worldRenderer?.setHint?.(tiles);
+  updateWorldGridDOM();
+  const route = runs.map(({ dir, n }) => `${words[dir]} ${n}`).join(", ");
+  if (out) out.textContent = (es ? "🧭 Ruta: " : "🧭 Route: ") + route + (es ? ". Sigue los puntos turquesa." : ". Follow the teal dots.");
+  play("chirp");
+}
+
+function clearRouteHint() {
+  if (!routeHintTiles.size) return;
+  routeHintTiles = new Set();
+  worldRenderer?.setHint?.([]);
+  const out = $("#route-hint");
+  if (out) out.textContent = "";
+}
+
 /** The big "where do I go" banner over the map, plus the 3D beam over the same tile. */
 function syncGoal() {
   const banner = $("#goal-banner");
   if (!course) return;
   const es = state.lang === "es";
   const target = nextMachine(course);
-  let goal;
+  const goal = goalTile();
   let text;
   if (target) {
-    goal = target.split(",").map(Number);
     text = es ? "🎯 META: Ve a la máquina DORADA del anillo" : "🎯 GOAL: Drive to the GOLD machine in the ring";
   } else {
-    const row = course.tiles.findIndex((line) => line.includes("T"));
-    goal = [course.tiles[row].indexOf("T"), row];
     text = es ? "🎯 META: ¡Llega a la SALIDA del anillo!" : "🎯 GOAL: Reach the EXIT in the ring!";
   }
   const [x, y] = course.position;
   const steps = x === goal[0] && y === goal[1] ? 0 : findPath({ ...course, breakerOff: true }, goal[0], goal[1]).length;
   const away = steps > 0 ? (es ? ` · a ${steps} pasos` : ` · ${steps} step${steps === 1 ? "" : "s"} away`) : "";
-  if (banner) {
-    banner.textContent = text + away;
-    banner.classList.toggle("is-exit", !target);
+  const label = $("#goal-text");
+  if (label) {
+    label.textContent = text + away;
   }
+  banner?.classList.toggle("is-exit", !target);
   worldRenderer?.setGoal?.(goal, quiet());
 }
 
@@ -2385,6 +2438,7 @@ function updateWorldGridDOM() {
     tile.classList.toggle("safe-wire", kind === "=" && !wireIsLive(course));
     tile.classList.toggle("has-bot", bot);
     tile.classList.toggle("has-cell", isTarget);
+    tile.classList.toggle("is-hint", routeHintTiles.has(key));
     tile.classList.toggle("has-scrap", hasScrap);
     tile.classList.toggle("has-boost", hasBoost && !bot);
     tile.classList.toggle("is-ready", kind === "T" && !course.cells.size);
@@ -2480,6 +2534,7 @@ async function enterCourse(index) {
   worldGrid.hidden = false;
   bgScene?.setStation(index);
 
+  clearRouteHint();
   const currentCourse = createCourse(index, state.scraps);
   course = currentCourse;
   if (index === 2) course.breakerOff = Boolean(state.records["gears-lcm-69"]?.solved);
@@ -2552,6 +2607,17 @@ function steer(direction, fromAuto = false) {
   if (!course || activeMachine) return;
   if (!fromAuto) stopAutoWalk();
   moveBot(course, direction);
+  // Walking the hinted route eats its dots; stepping off it clears the hint.
+  if (routeHintTiles.size) {
+    const here = course.position.join(",");
+    if (routeHintTiles.has(here)) {
+      routeHintTiles.delete(here);
+      worldRenderer?.setHint?.([...routeHintTiles].map((k) => k.split(",").map(Number)));
+      if (!routeHintTiles.size) clearRouteHint();
+    } else if (course.event !== "blocked" && course.event !== "locked") {
+      clearRouteHint();
+    }
+  }
   handlePickupRewards();
   if (course.event !== "machine" && course.event !== "dock" && checkDroneContact()) return;
   if (course.event !== "machine" && course.event !== "dock" && !["blocked", "locked"].includes(course.event)) {
