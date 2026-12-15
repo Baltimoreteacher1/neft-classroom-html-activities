@@ -296,7 +296,7 @@ function init(host, data) {
     )
       .map(
         ([n, c]) =>
-          `<button type="button" class="viz-swatch" data-color="${c}" style="--sw:${c}" aria-label="${COLOR_NAMES[n]}" aria-pressed="${board ? board.color === c : c === COLORS.ink}"></button>`,
+          `<button type="button" class="viz-swatch" data-color="${c}" aria-label="${COLOR_NAMES[n]}" aria-pressed="${board ? board.color === c : c === COLORS.ink}"></button>`,
       )
       .join("")}</span>
     <button type="button" class="viz-small" data-size="2" aria-pressed="${sw === 2}">${escapeHtml(t("thin"))}</button>
@@ -308,6 +308,8 @@ function init(host, data) {
 
   function wire(prev) {
     const svg = $("[data-board]", host);
+    // CSP is style-src 'self': inline style attributes are blocked, so set the swatch color via the CSSOM.
+    for (const b of host.querySelectorAll(".viz-swatch")) b.style.setProperty("--sw", b.dataset.color);
     const keep = prev ? { tool: prev.tool, color: prev.color, size: prev.size } : null;
     const items = prev ? prev.items : saved.items || [];
     const undo = prev ? [prev.undoStack, prev.redoStack] : [[], []];

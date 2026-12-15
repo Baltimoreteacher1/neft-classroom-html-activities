@@ -116,3 +116,9 @@ for (const set of WIDA_SETS) {
     }
   });
 }
+
+// The site CSP is style-src 'self': a style="" attribute written through innerHTML is blocked (swatches rendered transparent).
+test("visualize.js writes no inline style attributes into rendered HTML", () => {
+  const src = fs.readFileSync(new URL("lp/assets/visualize.js", ROOT), "utf8");
+  assert.ok(!/\sstyle="/.test(src), "inline style attribute in a template string");
+});
