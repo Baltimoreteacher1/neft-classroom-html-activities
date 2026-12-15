@@ -7,7 +7,6 @@
 //  * Glossed words are plain spans, never nested buttons (sentences are already role=button). Keyboard and
 //    screen-reader users get the same help from the "Word help" list, which holds a real button per word.
 //  * First occurrence of each word only, at most MAX per text, so a passage never turns into a wall of underlines.
-import { ensureTermPictures, termSlug } from "./term-pictures.js";
 import { announce, html, icon, toHtml } from "./util.js";
 
 export const MAX_GLOSSED = 12;
@@ -162,10 +161,14 @@ export function openGloss(term, glossary, from) {
   document.body.append(card);
   card.querySelector("[data-gloss-close]")?.focus({ preventScroll: true });
   const shown = card;
-  ensureTermPictures().then((map) => {
-    const slot = shown.querySelector(".gloss-pic-slot");
-    if (slot && shown.isConnected) slot.outerHTML = toHtml(pictureHTML(map[termSlug(entry.term)]));
-  });
+  // Loaded on the first popup, not at boot: the picture map is not needed to render any page, and a static import put
+  // this module (and its fetch) on every route's preload chain.
+  import("./term-pictures.js").then(({ ensureTermPictures, termSlug }) =>
+    ensureTermPictures().then((map) => {
+      const slot = shown.querySelector(".gloss-pic-slot");
+      if (slot && shown.isConnected) slot.outerHTML = toHtml(pictureHTML(map[termSlug(entry.term)]));
+    }),
+  );
   return entry;
 }
 

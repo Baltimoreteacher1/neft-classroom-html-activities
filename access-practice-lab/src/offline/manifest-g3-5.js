@@ -89,7 +89,7 @@ export default {
   ["src/games/art.js?v=14ebec",33250,"14ebec2a156b9071682541deabad6379"],
   ["src/games/registry.js?v=940e04",26670,"940e0468bb4bf9f39406d8eaf577db4e"],
   ["src/games/state.js?v=4a8d0b",5136,"4a8d0b776159379206edbd25f1284318"],
-  ["src/glossary.js?v=8a1892",8572,"8a1892f8528e057b2af01e6f5b6b4c4e"],
+  ["src/glossary.js?v=7f713b",8776,"7f713bad8c1e62ff258a00002c6acce9"],
   ["src/grade-bands.js?v=204289",4423,"2042895c2241ba881540c86f7ca03fbf"],
   ["src/grade-focus-ui.js?v=b66ae8",2956,"b66ae8d8ce9aa345cce025a5f2c1d0be"],
   ["src/grade-focus.js?v=196386",4911,"1963862591956592154d47cf67fff092"],
