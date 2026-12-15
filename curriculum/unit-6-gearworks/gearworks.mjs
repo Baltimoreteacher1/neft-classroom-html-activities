@@ -634,60 +634,18 @@ function buildOptions(problem) {
 }
 
 /**
- * Step guide for distributive-property problems: shows the multiply-both steps on the expression in the prompt.
- * It never computes a product, so it shows the method without giving the answer.
+ * Distributive-property problems get the shared "draw the arrows, then multiply" helper
+ * (shared/distribute-arrows/distribute-arrows.js, loaded as a classic script by index.html). It never prints a product.
  */
 function buildDistributeGuide(problem) {
   const hintText = `${problem.hint?.en ?? ""} ${problem.prompt?.en ?? ""}`;
   if (!/distribut/i.test(hintText) || problem.type === "power") return null;
-  const pattern = /(\d+)\s*\(\s*([0-9a-z]+)\s*([+-])\s*([0-9a-z]+)\s*\)/i;
-  const match = pattern.exec(problem.prompt?.en ?? "");
-  if (!match) return null;
-  const [, outside, first, sign, second] = match;
-  const es = state.lang === "es";
-  const box = document.createElement("div");
-  box.className = "dist-guide";
-  box.setAttribute("role", "group");
-  box.setAttribute("aria-label", es ? "Guía para distribuir" : "How to distribute");
-  const title = document.createElement("p");
-  title.className = "dist-title";
-  title.textContent = es ? "3 pasos para distribuir" : "3 steps to distribute";
-  const row = document.createElement("div");
-  row.className = "dist-row";
-  row.setAttribute("aria-hidden", "true");
-  for (const [cls, text] of [
-    ["dist-out", outside],
-    ["dist-sym", "("],
-    ["dist-a", first],
-    ["dist-sym", sign],
-    ["dist-b", second],
-    ["dist-sym", ")"],
-  ]) {
-    const span = document.createElement("span");
-    span.className = cls;
-    span.textContent = text;
-    row.append(span);
-  }
-  const steps = document.createElement("ol");
-  steps.className = "dist-steps";
-  const lines = es
-    ? [
-        `Multiplica ${outside} por el primer término (${first}).`,
-        `Multiplica ${outside} por el segundo término (${second}).`,
-        `Une los dos resultados con ${sign}.`,
-      ]
-    : [
-        `Multiply ${outside} by the first term (${first}).`,
-        `Multiply ${outside} by the second term (${second}).`,
-        `Join the two results with ${sign}.`,
-      ];
-  for (const text of lines) {
-    const li = document.createElement("li");
-    li.textContent = text;
-    steps.append(li);
-  }
-  box.append(title, row, steps);
-  return box;
+  const tool = window.EWLDistributeArrows;
+  const parsed = tool?.parse(problem.prompt?.en ?? "");
+  if (!parsed) return null;
+  const host = document.createElement("div");
+  tool.mount(host, parsed, { es: state.lang === "es" });
+  return host;
 }
 
 function buildPower(problem) {
