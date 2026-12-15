@@ -149,6 +149,7 @@ function rubricSection() {
       Our own descriptors for the three WIDA scoring dimensions, written for classroom feedback. They are
       not the published WIDA rubric and do not give an ACCESS score.
     </p>
+    <div class="pp-scroll" role="region" aria-label="Rubric table (scrolls sideways on small screens)" tabindex="0">
     <table class="pp-table pp-rubric">
       <thead><tr><th scope="col">Criterion</th><th scope="col">1 · Entering</th><th scope="col">3 · Developing</th><th scope="col">5 · Bridging</th><th scope="col">6 · Reaching</th></tr></thead>
       <tbody>
@@ -157,6 +158,7 @@ function rubricSection() {
         )}
       </tbody>
     </table>
+    </div>
     <p>Record one number per criterion, then the mean. Write one next step for the student.</p>
   </section>`;
 }

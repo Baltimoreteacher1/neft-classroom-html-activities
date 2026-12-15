@@ -353,9 +353,9 @@ export function studioFallbackSVG(domainInput, values = {}, label = "") {
     centerArt +
     frontBeacons +
     `<g transform="translate(16, 18)">` +
-    `<rect x="0" y="0" width="84" height="22" rx="11" fill="${STUDIO_INK.navy}"/>` +
+    `<rect x="0" y="0" width="96" height="22" rx="11" fill="${STUDIO_INK.navy}"/>` +
     `<circle cx="13" cy="11" r="4.5" fill="${active ? STUDIO_INK.amber : STUDIO_INK.teal}"/>` +
-    `<text x="23" y="15" fill="${STUDIO_INK.white}" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="700">2.5D · ${pct}%</text>` +
+    `<text x="23" y="15" fill="${STUDIO_INK.white}" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12" font-weight="700">${pct}% done</text>` +
     `</g>` +
     `</svg>`;
 }

@@ -8,9 +8,9 @@ import { html, safeJson, storage } from "../util.js";
 const KEY = "accessPracticeLab:v1:thermostat";
 
 export const THERMOSTAT_LEVELS = [
-  { id: "full", label: ["Full Support", "Apoyo completo"], frames: true, cognates: true, rate: 0.8, choices: 2 }, // ES-REVIEW
-  { id: "balanced", label: ["Balanced", "Equilibrado"], frames: true, cognates: false, rate: 0.9, choices: 4 }, // ES-REVIEW
-  { id: "solo", label: ["Solo Challenge", "Reto individual"], frames: false, cognates: false, rate: 1.0, choices: 0 }, // ES-REVIEW
+  { id: "full", label: ["Most help", "Más ayuda"], frames: true, cognates: true, rate: 0.8, choices: 2 }, // ES-REVIEW
+  { id: "balanced", label: ["Some help", "Algo de ayuda"], frames: true, cognates: false, rate: 0.9, choices: 4 }, // ES-REVIEW
+  { id: "solo", label: ["On my own", "Por mi cuenta"], frames: false, cognates: false, rate: 1.0, choices: 0 }, // ES-REVIEW
 ];
 
 export function getThermostat(domain = "Reading") {
@@ -34,6 +34,13 @@ export function recordThermostatStreak(domain = "Reading", ok = true) {
   return cur;
 }
 
+/** Plain words for the audio rate, so students never have to read "0.9x". */
+function rateWords(rate) {
+  if (rate < 0.85) return ["Slower audio", "Audio más lento"];
+  if (rate < 1) return ["Audio a little slower", "Audio un poco más lento"];
+  return ["Audio at normal speed", "Audio a velocidad normal"];
+}
+
 export function thermostatHTML(ctx, domain = "Reading") {
   const I = i18nFor(ctx);
   const all = safeJson(storage.get(KEY), {}) || {};
@@ -41,10 +48,10 @@ export function thermostatHTML(ctx, domain = "Reading") {
   const st = all[domain] || {};
   const showNudge = !st.dismissed && (st.streak || 0) >= 3 && cur.id !== "solo";
 
-  return html`<section class="is-mode-bar no-print" aria-label="${I.S("Support Thermostat", "Termostato de apoyo")}">
+  return html`<section class="is-mode-bar no-print" aria-label="${I.S("How much help?", "¿Cuánta ayuda?")}">
     <div>
-      <strong>${I.T("Support Thermostat", "Termostato de apoyo")}:</strong> <!-- ES-REVIEW -->
-      <span class="fine">${I.T(`Audio ${cur.rate}x · ${cur.frames ? "Frames ON" : "Open response"}`, `Audio ${cur.rate}x · ${cur.frames ? "Marcos activos" : "Respuesta abierta"}`)}</span> <!-- ES-REVIEW -->
+      <strong>${I.T("How much help?", "¿Cuánta ayuda?")}</strong> <!-- ES-REVIEW -->
+      <span class="fine">${I.T(`${rateWords(cur.rate)[0]} · ${cur.frames ? "sentence starters shown" : "no sentence starters"}`, `${rateWords(cur.rate)[1]} · ${cur.frames ? "con inicios de oración" : "sin inicios de oración"}`)}</span> <!-- ES-REVIEW -->
     </div>
     <div class="is-mode-tabs" role="group" aria-label="${I.S("Support level", "Nivel de apoyo")}">
       ${THERMOSTAT_LEVELS.map((l) => html`<button type="button" class="btn small ${l.id === cur.id ? "btn-primary" : ""}" data-therm-domain="${domain}" data-therm-set="${l.id}" aria-pressed="${l.id === cur.id}">${I.T(...l.label)}</button>`)}

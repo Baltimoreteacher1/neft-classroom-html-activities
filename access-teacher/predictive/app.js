@@ -131,6 +131,14 @@ const ws = {
 
 const params = new URLSearchParams(location.search);
 if (params.get("demo") === "1") ws.mode = "demo";
+// The hero's three questions open their views in place (keeps sample/my-class mode) and bring the panel into view.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[data-pi-go]");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !TABS.some((t) => t.id === a.dataset.piGo)) return;
+  e.preventDefault();
+  ws.go(a.dataset.piGo);
+  document.getElementById("pi-panel")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
 let startTour = params.get("tour") === "1";
 if (TABS.some((t) => t.id === params.get("tab"))) ws.tab = params.get("tab");
 // ?tab=toolkit&tool=goals opens one Toolkit tool (the Language Page links straight to the goal-setting form).
@@ -436,7 +444,7 @@ function mstarRailLink() {
 }
 
 function destinationNav() {
-  const list = h("nav", { class: "pi-side", "aria-label": "Studio destinations" });
+  const list = h("nav", { class: "pi-side", "aria-label": "Data Studio menu" });
   const tl = h("div", { class: "pi-tabs", role: "tablist", "aria-label": "Studio destinations", "aria-orientation": "vertical" });
   const cur = tabDest(ws.tab);
   const go = (dest, focus) => {

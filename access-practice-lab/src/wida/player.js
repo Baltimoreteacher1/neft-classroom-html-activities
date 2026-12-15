@@ -212,12 +212,12 @@ function shellHTML() {
         ${icon("arrow-left")}<span>${T("Back", "Atrás")}</span>
       </button>
       <div class="wt-title">
-        <strong>${T(name[0], name[1])}</strong>
+        <h1 class="wt-title-h"><strong>${T(name[0], name[1])}</strong></h1>
         <span>${S.form.title}</span>
         ${S.mode && S.mode !== "test" ? html`<em class="wt-mode-pill">${T(...MODE_INFO[S.mode].label)}</em>` : ""}
       </div>
       ${toolbarHTML(S.I, S)}
-      <a class="wt-exit" href="${BASE}/wida-tests?cluster=${S.cluster}" data-wt-exit
+      <a class="wt-exit" href="${BASE}/wida-tests?cluster=${S.cluster}" data-wt-exit aria-label="${S.I.S("Save and exit", "Guardar y salir")}"
         >${icon("save")}<span>${T("Save and exit", "Guardar y salir")}</span></a
       >
     </header>

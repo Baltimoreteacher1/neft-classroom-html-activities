@@ -113,9 +113,9 @@ function choices(a) {
   if (a.options?.length)
     return `<ol class="options${a.options.some((o) => o.picture) ? " picture-options" : ""}" type="A">${a.options.map((o) => `<li><span>${o.visual ? `<span aria-hidden="true">${esc(o.visual)} </span>` : ""}${esc(o.text)}</span>${o.picture ? picture(o.picture, true) : ""}</li>`).join("")}</ol>`;
   if (a.type === "order")
-    return `<ol class="order-list">${(a.items || []).map((i) => `<li><span class="number-blank" aria-label="Write the order number"></span><span>${esc(i.text)}</span></li>`).join("")}</ol>`;
+    return `<ol class="order-list">${(a.items || []).map((i) => `<li><span class="number-blank" role="img" aria-label="Blank: write the order number"></span><span>${esc(i.text)}</span></li>`).join("")}</ol>`;
   if (a.type === "sort")
-    return `<p class="group-bank"><strong>Groups:</strong> ${(a.categories || []).map(esc).join(" · ")}</p><table class="data-table sort-table"><caption>Write the group for each item</caption><thead><tr><th scope="col">Item</th><th scope="col">Group</th></tr></thead><tbody>${(a.items || []).map((i) => `<tr><th scope="row">${esc(i.text)}</th><td><span class="sort-blank" aria-label="Your group"></span></td></tr>`).join("")}</tbody></table>`;
+    return `<p class="group-bank"><strong>Groups:</strong> ${(a.categories || []).map(esc).join(" · ")}</p><table class="data-table sort-table"><caption>Write the group for each item</caption><thead><tr><th scope="col">Item</th><th scope="col">Group</th></tr></thead><tbody>${(a.items || []).map((i) => `<tr><th scope="row">${esc(i.text)}</th><td><span class="sort-blank" role="img" aria-label="Blank: write the group"></span></td></tr>`).join("")}</tbody></table>`;
   if (a.type === "cloze")
     return `<p class="cloze">${(a.segments || []).map((s) => (s.blank ? `<span class="blank" aria-label="Fill in the blank">____________</span> <span class="cloze-options">(${(s.blank.options || []).map(esc).join(" / ")})</span>` : esc(s.text))).join("")}</p>`;
   if (a.type === "hotText")

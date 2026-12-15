@@ -1015,7 +1015,6 @@ export async function render(ctx) {
           <h1 tabindex="-1">
             ${a.title}${done ? html` <span class="done-badge">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}
           </h1>
-          ${["Listening", "Reading", "Speaking", "Writing"].includes(cur.domain) && a.type !== "worksheet" ? raw(studioWorkbenchString(cur.domain, activityStudioState(a), { i18n: I, compact: true, id: `ds3-act-${a.id}` })) : ""}
           ${lf.goal}
           ${cur.domain === "Speaking" ? "" : taskCardHTML(I, a, cur.domain, cur.band, directionsBlocks(a, es))}
           ${
@@ -1031,6 +1030,7 @@ export async function render(ctx) {
                 </div>`
               : ""
           }
+          ${["Listening", "Reading", "Speaking", "Writing"].includes(cur.domain) && a.type !== "worksheet" ? raw(studioWorkbenchString(cur.domain, activityStudioState(a), { i18n: I, compact: true, id: `ds3-act-${a.id}` })) : ""}
         </header>
         ${lf.learn}
         <div class="activity-workspace">

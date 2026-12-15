@@ -31,8 +31,8 @@ test("all 4 domain studio SVG fallbacks are well-formed and free of purple", () 
     );
     assert.ok(svg0.startsWith("<svg") && svg0.endsWith("</svg>"), `${domain}: balanced svg`);
     assert.ok(svg0.includes('role="img"'), `${domain}: accessible role when labeled`);
-    assert.ok(svg0.includes("2.5D · 0%"), `${domain}: 0% badge`);
-    assert.ok(svg1.includes("2.5D · 100%"), `${domain}: 100% badge`);
+    assert.ok(svg0.includes("0% done"), `${domain}: 0% badge`);
+    assert.ok(svg1.includes("100% done"), `${domain}: 100% badge`);
     assert.ok(!BANNED_PURPLE.test(svg0) && !BANNED_PURPLE.test(svg1), `${domain}: no purple hex`);
   }
 });

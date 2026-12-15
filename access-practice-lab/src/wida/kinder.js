@@ -99,7 +99,7 @@ function frame(body, { back = true, nextLabel = null, nextEnabled = true, progre
         aria-valuenow="${progress}"
         ><span style="width:${progress}%"></span
       ></span>
-      <a class="wt-exit" href="${BASE}/wida-tests?cluster=K"
+      <a class="wt-exit" href="${BASE}/wida-tests?cluster=K" aria-label="${K.I.S("Save and exit", "Guardar y salir")}"
         >${icon("save")}<span>${T("Save and exit", "Guardar y salir")}</span></a
       >
     </header>

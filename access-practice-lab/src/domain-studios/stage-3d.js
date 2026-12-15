@@ -83,9 +83,9 @@ export function studioWorkbenchString(domainInput, rawState = {}, opts = {}) {
     `<div class="ds3-head-controls">` +
     `<span class="ds3-meter-pill" data-ds3-meter>${T(`${st.litCount} / 4 milestones`, `${st.litCount} / 4 hitos`)}</span>` +
     `<div class="ds3-mode-tabs" role="group" aria-label="${T("Visual stage mode", "Modo visual del escenario")}">` +
-    `<button type="button" class="ds3-mode-btn is-active" data-ds3-mode="rive" aria-pressed="true">${T("Rive 2.5D", "Rive 2.5D")}</button>` +
-    `<button type="button" class="ds3-mode-btn" data-ds3-mode="3d" aria-pressed="false">${T("3D Lab", "Lab 3D")}</button>` +
-    `<button type="button" class="ds3-mode-btn" data-ds3-mode="calm" aria-pressed="false">${T("Calm 2D", "2D calmo")}</button>` +
+    `<button type="button" class="ds3-mode-btn is-active" data-ds3-mode="rive" aria-pressed="true">${T("Animated", "Animado")}</button>` +
+    `<button type="button" class="ds3-mode-btn" data-ds3-mode="3d" aria-pressed="false">${T("3D view", "Vista 3D")}</button>` +
+    `<button type="button" class="ds3-mode-btn" data-ds3-mode="calm" aria-pressed="false">${T("Still", "Quieto")}</button>` +
     `</div>` +
     `</div>` +
     `</header>` +
