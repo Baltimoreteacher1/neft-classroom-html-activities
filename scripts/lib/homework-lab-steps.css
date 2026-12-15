@@ -1,0 +1,521 @@
+/* Family homework, Learning Lab shell: the sticky stage bar, the step sheets, the Case File card and the folded extras.
+   Joined after homework-lab.css and before homework-lab-stages.css by scripts/lib/homework-lab.mjs. */
+/* ---- stage bar: one sticky row ----------------------------------------------------------------------------- */
+html[data-hw-lab] .homework-tabs-shell {
+  display: block;
+  margin: 0;
+}
+html[data-hw-lab] .homework-tab-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between !important;
+  gap: 8px;
+  width: auto;
+  max-height: none;
+  margin: 0 0 clamp(20px, 3vw, 32px);
+  padding: 0;
+  background: var(--lab-bg);
+  border: 0;
+  border-block: 1px solid var(--lab-rule);
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+}
+html[data-hw-lab] .homework-tab-chrome::before {
+  content: none;
+}
+html[data-hw-lab] .homework-tab-bar {
+  order: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: clamp(6px, 1.4vw, 18px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-hw-lab] .homework-tab-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: auto !important;
+  min-height: 52px;
+  padding: 3px 2px 0;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1 var(--lab-body);
+  white-space: nowrap;
+}
+html[data-hw-lab] .homework-tab-btn:hover {
+  background: transparent;
+  border-block-end-color: var(--lab-rule);
+  transform: none;
+}
+html[data-hw-lab] .homework-tab-btn .tab-label,
+html[data-hw-lab] .homework-tab-btn .tab-label * {
+  color: inherit !important;
+  font: inherit;
+}
+html[data-hw-lab] .homework-tab-btn .tab-step {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--lab-edge);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lab-muted);
+  font-size: var(--fm-fs-xs);
+}
+html[data-hw-lab] .homework-tab-btn .tab-done {
+  display: none;
+}
+html[data-hw-lab] .homework-tab-btn.is-active,
+html[data-hw-lab] .homework-tab-btn[aria-current="step"] {
+  background: transparent;
+  border-block-end-color: var(--lab-teal);
+  box-shadow: none;
+  color: var(--lab-teal);
+  font-weight: 700;
+  outline: 0;
+}
+html[data-hw-lab] .homework-tab-btn.is-active .tab-step,
+html[data-hw-lab] .homework-tab-btn[aria-current="step"] .tab-step {
+  background: var(--lab-teal);
+  border-color: var(--lab-teal);
+  color: var(--lab-on-teal);
+}
+html[data-hw-lab] .homework-tab-btn.is-done:not(.is-active) .tab-step {
+  background: var(--lab-tint);
+  border-color: var(--lab-teal);
+  color: var(--lab-teal);
+}
+html[data-hw-lab] .homework-tab-btn.is-done .tab-step::after {
+  content: none;
+}
+html[data-hw-lab] body .homework-tab-bar .homework-tab-btn:focus-visible {
+  border-radius: var(--fm-radius-xs);
+  outline: 3px solid var(--fm-focus);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+/* Stage chips change state when a stop opens. Swap their colors at once: a fade passes through colors that are not
+   in the design tokens and through contrast pairs below AA. */
+html[data-hw-lab] .homework-tab-btn,
+html[data-hw-lab] .homework-tab-btn .tab-step,
+html[data-hw-lab] .homework-tab-btn .tab-done {
+  transition: none;
+}
+html[data-hw-lab] .homework-tab-track {
+  display: none;
+}
+html[data-hw-lab] .hw-tab-meta-row {
+  order: 2;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html[data-hw-lab] .hw-utility-controls {
+  display: flex;
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+html[data-hw-lab] .hw-utility-controls > *,
+html[data-hw-lab] .hw-utility-controls button {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+html[data-hw-lab] .hw-utility-controls .hw-stuck-fab,
+html[data-hw-lab] .hw-utility-controls #nsr-launcher,
+html[data-hw-lab] .hw-utility-controls .ls-launcher {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--lab-radius-sm);
+  background: transparent;
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-sm) / 1.2 var(--lab-body);
+}
+html[data-hw-lab] .hw-utility-controls .hw-stuck-fab:hover,
+html[data-hw-lab] .hw-utility-controls #nsr-launcher:hover,
+html[data-hw-lab] .hw-utility-controls .ls-launcher:hover {
+  background: var(--lab-tint);
+}
+html[data-hw-lab] .hw-stuck-fab .hw-stuck-fab-label * {
+  font: inherit;
+  white-space: nowrap;
+}
+html[data-hw-lab] .hw-utility-controls :is(.hw-stuck-fab-icon, .nsr-launcher-ico) {
+  display: none;
+}
+
+/* ---- stage ------------------------------------------------------------------------------------------------- */
+html[data-hw-lab] .homework-tab-panels {
+  max-width: none;
+  margin: 0;
+}
+html[data-hw-lab] .tab-panel-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  scroll-margin-top: 72px;
+}
+html[data-hw-lab] .tab-panel-inner[tabindex="-1"]:focus {
+  outline: none;
+}
+html[data-hw-lab] .tab-panel-inner > * {
+  margin-block: 0;
+}
+html[data-hw-lab] .fp-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] .fp-head > * {
+  grid-column: 1;
+  margin: 0;
+}
+html[data-hw-lab] .fp-head .fp-kicker {
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-hw-lab] .fp-head .fp-kicker * {
+  font: inherit;
+}
+html[data-hw-lab] .fp-head .fp-title {
+  color: var(--lab-ink);
+  font-size: var(--fm-fs-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+html[data-hw-lab] .fp-head .fp-title * {
+  line-height: inherit;
+}
+html[data-hw-lab] .fp-head .fp-lead {
+  color: var(--lab-muted);
+  font-size: var(--fm-fs-md);
+}
+html[data-hw-lab] .fp-head > .hw-listen-bar {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  margin: 0;
+}
+html[data-hw-lab] .hw-listen-stop,
+html[data-hw-lab] .btn-listen-prob {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--lab-radius-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--lab-teal);
+  font: 600 var(--fm-fs-sm) / 1.2 var(--lab-body);
+}
+html[data-hw-lab] .hw-listen-stop:hover,
+html[data-hw-lab] .btn-listen-prob:hover {
+  background: var(--lab-tint);
+}
+
+.hw-lab-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hw-lab-progress[hidden] {
+  display: none;
+}
+.hw-lab-progress__label {
+  flex: 0 0 auto;
+  color: var(--fm-text-muted);
+  font-size: var(--fm-fs-sm);
+  font-weight: 600;
+}
+.hw-lab-progress__bar {
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: var(--fm-radius-pill);
+  background: color-mix(in srgb, var(--fm-text) 14%, transparent);
+  overflow: hidden;
+}
+.hw-lab-progress__bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--fm-accent-ink);
+  border-radius: inherit;
+  transition: width 0.3s;
+}
+
+/* One sheet per step. Cards that were drawn inside another card lose their frame and keep their spacing. */
+html[data-hw-lab] [data-lab-step] {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: var(--lab-pad);
+  background: var(--lab-sheet);
+  background-image: none;
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-radius);
+  box-shadow: none;
+  transform: none;
+}
+html[data-hw-lab] [data-lab-step] [data-lab-step],
+html[data-hw-lab] [data-lab-step] > :is(.fp-card, .wb-card, .hw-colearn-card, section, article) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+html[data-hw-lab] [data-lab-step] > :is(.fp-card, .wb-card, .hw-colearn-card, section, article) + :is(.fp-card, .wb-card, .hw-colearn-card, section, article, details) {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--lab-rule);
+}
+/* A step card paints the sheet color, which left the dark scoreboard hook with light text on a light card. */
+html[data-hw-lab] [data-lab-step].fm-hook[data-variant="scoreboard"] {
+  background: var(--fm-inverse);
+}
+@media screen {
+  html[data-hw-lab] [data-lab-off] {
+    display: none !important;
+  }
+}
+html[data-hw-lab] .tab-panel-inner > .mm-mystery:empty,
+html[data-hw-lab] .hw-stop-nav,
+html[data-hw-lab] .tab-panel-inner > .tab-flow-nav {
+  display: none !important;
+}
+.hw-lab-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hw-lab-nav [data-lab="next"] {
+  margin-inline-start: auto;
+}
+
+/* ---- Case File explainer, in the page's own type ----------------------------------------------------------- */
+html[data-hw-lab] .hw-cf-slot {
+  min-block-size: 0;
+}
+html[data-hw-lab] .cf-card {
+  max-width: none;
+  color: var(--lab-ink);
+  font-family: var(--lab-body);
+}
+html[data-hw-lab] .cf-card .cf-stage {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+html[data-hw-lab] .cf-card .cf-caption {
+  min-height: 3em;
+  margin: 16px 0;
+  font-weight: 600;
+}
+html[data-hw-lab] .cf-card .cf-fig {
+  padding: 0;
+  background: transparent;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-hw-lab] .cf-card .cf-btn {
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet);
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+html[data-hw-lab] .cf-card .cf-btn.cf-primary {
+  border-color: var(--lab-teal);
+  background: var(--lab-teal);
+  color: var(--lab-on-teal);
+}
+html[data-hw-lab] .cf-card .cf-btn[aria-pressed="true"] {
+  background: var(--lab-tint);
+  border-color: var(--lab-teal);
+}
+html[data-hw-lab] .cf-card .cf-help {
+  margin-top: 16px;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--lab-rule);
+  background: transparent;
+  color: var(--lab-muted);
+}
+
+/* ---- Extras: folded until a family wants them -------------------------------------------------------------- */
+.hw-lab-extras {
+  margin: 48px 0 0;
+  border-block: 1px solid color-mix(in srgb, var(--fm-text) 16%, transparent);
+}
+.hw-lab-extras > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  cursor: pointer;
+  list-style: none;
+}
+.hw-lab-extras > summary::-webkit-details-marker {
+  display: none;
+}
+.hw-lab-extras > summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  color: var(--fm-text-muted);
+  font: 400 var(--fm-fs-xl) / 1 var(--fm-font-text);
+}
+.hw-lab-extras[open] > summary::after {
+  content: "\2212";
+}
+.hw-lab-extras > summary:focus-visible {
+  outline: 3px solid var(--fm-highlight);
+  outline-offset: 2px;
+}
+.hw-lab-extras__title {
+  margin: 0;
+  color: var(--fm-text);
+  font: 700 var(--fm-fs-lg) / 1.3 var(--fm-font-display);
+}
+.hw-lab-extras__body {
+  display: grid;
+  gap: 24px;
+  padding: 4px 0 28px;
+}
+html[data-hw-lab] .hw-lab-extras .hw-v4-card,
+html[data-hw-lab] .hw-lab-extras .hw-weekly-sheet,
+html[data-hw-lab] .hw-lab-extras .hw-fun-zone,
+html[data-hw-lab] .hw-lab-extras .fm-print-cta {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  text-align: left;
+}
+html[data-hw-lab] .hw-lab-extras .hw-v4-card {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--lab-rule);
+}
+html[data-hw-lab] .hw-lab-extras__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+html[data-hw-lab] .hw-lab-extras .hw-fun-btn,
+html[data-hw-lab] .hw-lab-extras .fm-print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet);
+  box-shadow: none;
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+html[data-hw-lab] .hw-lab-extras .hw-fun-btn .tab-icon {
+  display: none;
+}
+html[data-hw-lab] .hw-lab-extras :is(.hw-fun-btn, .fm-print-btn) * {
+  color: inherit;
+  font: inherit;
+}
+
+@media (min-width: 23rem) and (max-width: 48rem) {
+  html[data-hw-lab] .hw-hero .fm-topbar,
+  html[data-hw-lab] .hw-hero .fm-topbar__tools {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 48rem) {
+  html[data-hw-lab] .homework-tab-btn:not(.is-active) .tab-label {
+    display: none;
+  }
+  html[data-hw-lab] .homework-tab-btn {
+    min-width: 44px;
+    justify-content: center;
+  }
+  html[data-hw-lab] .fp-head > .hw-listen-bar .lang-en,
+  html[data-hw-lab] .fp-head > .hw-listen-bar .lang-es {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-lab-progress__bar i {
+    transition: none;
+  }
+}
+@media print {
+  .hw-lab-progress,
+  .hw-lab-nav,
+  .hw-lab-start {
+    display: none !important;
+  }
+}
+
+/* The active tab's hidden "stop 1 of 5" takes the page ink; a key word in the dark story card takes the card's. */
+html[data-hw-lab] body .homework-tab-btn .tab-stop-of > :is(.tab-en, .tab-es) {
+  color: var(--lab-ink);
+}
+html[data-hw-lab] body .fm-hook__text .obj-term {
+  color: inherit;
+}
+/* One unbroken bar even on a phone: ten blocks narrow to fit instead of running off the page. */
+@media (max-width: 30rem) {
+  html[data-hw-lab] body .hw-ho-tape {
+    gap: 3px;
+  }
+  html[data-hw-lab] body .homework-tab-panels .hw-ho-tape .hw-ho-btn {
+    min-inline-size: 0;
+  }
+}

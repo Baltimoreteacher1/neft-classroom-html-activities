@@ -24,7 +24,7 @@ if (!nav.querySelector("[data-family-tab]")) {
     const button = document.createElement("button");
     button.dataset.familyLanguage = code;
     button.textContent = label;
-    button.setAttribute("aria-label", code === "es" ? "Español" : "English");
+    button.setAttribute("aria-label", code === "es" ? "ES, Español" : "EN, English");
     nav.append(button);
   }
 }
@@ -42,7 +42,7 @@ const group = nav;
 for (const [code, label, short] of [["en", "English", "EN"], ["es", "Español", "ES"]]) {
   const button = group.querySelector(`[data-family-language="${code}"]`);
   button.textContent = short;
-  button.setAttribute("aria-label", label);
+  button.setAttribute("aria-label", `${short}, ${label}`);
   button.setAttribute("aria-pressed", String(language === code));
   button.addEventListener("click", () => {
     language = code;

@@ -40,7 +40,12 @@ function tabLabel(id) {
 /* A block is a direct child of the panel with something to see. Empty mounts (filled later by another script) are
    skipped now and picked up the next time the stage is shown. */
 function hasContent(n) {
-  if (n.hidden || n.tagName === "SCRIPT" || n.tagName === "STYLE" || n.tagName === "TEMPLATE")
+  if (
+    n.hidden ||
+    /^(SCRIPT|NOSCRIPT)$/.test(n.tagName) ||
+    n.tagName === "STYLE" ||
+    n.tagName === "TEMPLATE"
+  )
     return false;
   if (SKIP.test(n.className || "")) return false;
   return Boolean(
@@ -108,7 +113,7 @@ function celebrateCard(d) {
   d.open = true;
   var t = document.createElement("h3");
   t.className = "hw-lab-celebrate-title";
-  t.innerHTML = bi("🎉 Celebrate", "🎉 Celebra");
+  t.innerHTML = bi("Celebrate", "Celebra");
   var summary = d.querySelector(":scope > summary");
   d.insertBefore(t, summary ? summary.nextSibling : d.firstChild);
 }
@@ -117,6 +122,8 @@ function render(panel, focus) {
   var id = panel.id.replace("hw_panel_", "");
   var i = S.order.indexOf(id);
   if (i < 0) return;
+  headListen(panel);
+  if (id === "check") arrangePractice(panel);
   ensureChrome(panel);
   var g = STEPPED[id] ? groups(panel) : [];
   var n = g.length;
@@ -167,6 +174,8 @@ function render(panel, focus) {
   }
   lsSet();
   if (focus) {
+    /* A step that is one folded example opens on arrival; the family already asked for it by pressing Continue. */
+    if (n && g[at].els.length === 1 && g[at].els[0].tagName === "DETAILS") g[at].els[0].open = true;
     panel.setAttribute("tabindex", "-1");
     panel.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
     panel.focus({ preventScroll: true });
@@ -208,8 +217,33 @@ function move(panel, dir) {
 }
 
 /* The Learning Lab opens on a short header and the stage bar. The story problem becomes Discover's first card, the
-   time chooser moves into Practice (where it decides how many problems show), and the Studio Buddy and weekly sheet
-   move to an Extras section under the stages. Nodes are moved, never cloned, so every id and handler stays the same. */
+   time chooser moves into Practice (where it decides how many problems show), and the Studio Buddy, weekly sheet,
+   Explore menu and print button fold into one "More for families" row under the stages. Nodes are moved, never cloned, so every id and handler stays the same. */
+/* Practice reads time, levels, problem, then the other ways to practise. Inside a problem the question and its answers
+   come first; the hint ladder joins the workspace and the answer key under the Check button. */
+function placeAfter(n, ref) {
+  if (n && ref && ref.nextElementSibling !== n) ref.parentNode.insertBefore(n, ref.nextSibling);
+  return n || ref;
+}
+function arrangePractice(panel) {
+  var child = function (sel) {
+    return panel.querySelector(":scope > " + sel);
+  };
+  placeAfter(child(".hw-levelstrip"), child(".hw-mission-start"));
+  placeAfter(child(".fma-agency-bar"), child(".fp-problem-dock"));
+  Array.prototype.forEach.call(panel.querySelectorAll(".problem-section"), function (p) {
+    var check = p.querySelector(":scope > .problem-check-row");
+    if (!check) return;
+    var hint = placeAfter(p.querySelector(":scope > .problem-hint-row"), check);
+    placeAfter(p.querySelector(":scope > .hw-workspace-toggle"), hint);
+  });
+}
+/* "Read this stop aloud" sits beside the stage title instead of on a line of its own. */
+function headListen(panel) {
+  var bar = panel.querySelector(":scope > .hw-listen-bar");
+  var head = panel.querySelector(".fp-head");
+  if (bar && head) head.appendChild(bar);
+}
 function arrange() {
   var hero = document.querySelector(".hw-hero");
   var shell = document.querySelector(".homework-tabs-shell");
@@ -226,18 +260,30 @@ function arrange() {
     var phead = practice.querySelector(":scope > .fp-head");
     practice.insertBefore(action, phead ? phead.nextSibling : practice.firstChild);
   }
-  var extras = document.createElement("section");
+  /* The animated explainer follows the story problem; it used to sit above the stage's own heading. */
+  var slot = connect && connect.querySelector(":scope > [data-cf-slot]");
+  if (slot) {
+    var before = hook || connect.querySelector(":scope > .fp-head");
+    connect.insertBefore(slot, before ? before.nextSibling : connect.firstChild);
+  }
+  var extras = document.createElement("details");
   extras.className = "hw-lab-extras";
-  extras.setAttribute("aria-labelledby", "hw_lab_extras_title");
   extras.innerHTML =
-    '<h2 class="hw-lab-extras__title" id="hw_lab_extras_title">' +
-    bi("Extras for families", "Extras para familias") +
-    "</h2>";
-  [".hw-v4-card", ".hw-weekly-sheet"].forEach(function (sel) {
-    var n = hero.querySelector(sel);
-    if (n) extras.appendChild(n);
+    '<summary><h2 class="hw-lab-extras__title" id="hw_lab_extras_title">' +
+    bi("More for families", "Más para familias") +
+    '</h2></summary><div class="hw-lab-extras__body"><div class="hw-lab-extras__row"></div></div>';
+  var body = extras.querySelector(".hw-lab-extras__body");
+  var row = extras.querySelector(".hw-lab-extras__row");
+  var buddy = hero.querySelector(".hw-v4-card");
+  if (buddy) body.insertBefore(buddy, row);
+  [
+    hero.querySelector(".hw-weekly-sheet"),
+    shell.querySelector(".hw-fun-zone"),
+    document.querySelector(".fm-print-cta"),
+  ].forEach(function (n) {
+    if (n) row.appendChild(n);
   });
-  if (extras.children.length > 1) shell.parentNode.insertBefore(extras, shell.nextSibling);
+  if (buddy || row.children.length) shell.parentNode.insertBefore(extras, shell.nextSibling);
   var copy = hero.querySelector(".fm-hero__copy");
   if (copy && !copy.querySelector(".hw-lab-start")) {
     var go = document.createElement("div");
@@ -314,7 +360,7 @@ function start() {
      when its direct children change; render() only adds nodes the first time, so this settles at once. */
   S.order.forEach(function (id) {
     var p = document.getElementById("hw_panel_" + id);
-    if (!p || !STEPPED[id]) return;
+    if (!p) return;
     var queued = false;
     new MutationObserver(function () {
       if (queued) return;
@@ -324,6 +370,18 @@ function start() {
         render(p, false);
       });
     }).observe(p, { childList: true });
+    /* A block that arrives empty and is filled in place changes only itself, so watch those until they have content. */
+    if (STEPPED[id])
+      Array.prototype.forEach.call(p.children, function (n) {
+        if (n.tagName !== "SECTION" && n.tagName !== "DIV") return;
+        if (SKIP.test(n.className || "") || hasContent(n)) return;
+        var filled = new MutationObserver(function () {
+          if (!hasContent(n)) return;
+          filled.disconnect();
+          render(p, false);
+        });
+        filled.observe(n, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+      });
   });
   S.shown = visiblePanel();
   document.documentElement.setAttribute("data-hw-lab", "on");

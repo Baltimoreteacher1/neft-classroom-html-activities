@@ -1,463 +1,50 @@
 /* Family homework, Learning Lab shell (scripts/lib/homework-lab.mjs).
    Everything is scoped under html[data-hw-lab], which the runtime sets only after it has built its controls, so a page
-   whose script fails keeps today's layout. Colors use light-dark() like assets/design/family/tokens.css. */
+   whose script fails keeps the plain layout. The look is a printed workbook: one column with one left edge, one sheet
+   per step, hairline rules, no hard shadows, and no box inside a box. Colors come from assets/design/family/tokens.css. */
 html[data-hw-lab] {
-  /* The lab reads from the family design tokens (assets/design/family/tokens.css) and adds no palette of its own. */
   --lab-bg: var(--fm-surface);
-  --lab-surface: var(--fm-raised);
-  --lab-surface-2: var(--fm-surface);
+  --lab-sheet: var(--fm-raised);
   --lab-ink: var(--fm-text);
   --lab-muted: var(--fm-text-muted);
-  --lab-navy: var(--fm-inverse);
-  --lab-on-navy: var(--fm-text-inverse);
-  --lab-on-navy-soft: var(--fm-text-inverse);
   --lab-teal: var(--fm-accent-ink);
-  --lab-teal-ink: var(--fm-accent-ink);
   --lab-on-teal: var(--fm-on-primary);
   --lab-tint: var(--fm-accent-tint);
   --lab-mustard: var(--fm-highlight);
-  --lab-good: var(--fm-success);
-  --lab-line: var(--fm-border-strong);
-  --lab-shadow: var(--fm-shadow-raised);
+  --lab-rule: color-mix(in srgb, var(--fm-text) 16%, transparent);
+  --lab-edge: var(--fm-border-strong);
   --lab-display: var(--fm-font-display);
   --lab-body: var(--fm-font-text);
+  --lab-column: 57.5rem;
+  --lab-radius: 0.75rem;
+  --lab-radius-sm: var(--fm-radius-sm);
+  --lab-pad: clamp(1rem, 3vw, 2rem);
+}
+/* Every family stylesheet draws its raised edge from these tokens, so the pages go flat in one place. */
+html[data-hw-lab]:not([data-theme="contrast"]) {
+  --fm-shadow-raised: none;
+  --fm-shadow-float: 0 12px 32px -12px var(--fm-shade-3);
+  --fm-shadow-key: none;
+  --fm-key-edge: transparent;
+  --fm-border: var(--lab-rule);
+  --fm-radius-md: 0.75rem;
+  --fm-radius-lg: 0.75rem;
+  /* The amber "sunken" fill stays in the math models (their own token below) and leaves the page furniture. */
+  --fm-sunken: var(--fm-surface);
+  --fm-m-given-tint: var(--fm-highlight-tint);
+}
+html[data-hw-lab]:not([data-theme="contrast"]) body svg {
+  --fm-sunken: var(--fm-highlight-tint);
+}
+html[data-theme="contrast"][data-hw-lab] {
+  --lab-rule: var(--fm-border);
 }
 html[data-hw-lab] body {
   background: var(--lab-bg);
   background-image: none;
   font-family: var(--lab-body);
-}
-
-/* ---- header: the Learning Lab navy band -------------------------------------------------------------------- */
-html[data-hw-lab] .hw-hero .fm-hero {
-  background: var(--lab-navy);
-  color: var(--lab-on-navy);
-  border: 0;
-  border-radius: var(--fm-radius-lg);
-  box-shadow: none;
-  grid-template-columns: 1fr;
-  padding: clamp(20px, 3vw, 34px) clamp(18px, 3vw, 36px);
-}
-html[data-hw-lab] .hw-hero .fm-hero__art {
-  display: none;
-}
-html[data-hw-lab] .hw-hero .fm-hero__copy {
-  color: var(--lab-on-navy);
-  max-width: 66ch;
-}
-html[data-hw-lab] .hw-hero .fm-eyebrow,
-html[data-hw-lab] .hw-hero .fm-eyebrow__text,
-html[data-hw-lab] .hw-hero .fm-hero__meta {
-  color: var(--lab-on-navy-soft);
-  font-family: var(--lab-body);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: var(--fm-fs-xs);
-}
-html[data-hw-lab] .hw-hero .fm-hero__title {
-  color: var(--lab-on-navy);
-  font-family: var(--lab-display);
-  font-weight: 700;
-  font-size: var(--fm-fs-3xl);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-html[data-hw-lab] .hw-hero .fm-hook {
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.22);
-  color: var(--lab-on-navy);
-  border-radius: var(--fm-radius-md);
-  box-shadow: none;
-}
-html[data-hw-lab] .hw-hero .fm-hook * {
-  color: inherit;
-}
-html[data-hw-lab] .hw-hero .fm-hook__kicker {
-  color: var(--lab-mustard);
-}
-html[data-hw-lab] .hw-hero .fm-hero__action,
-html[data-hw-lab] .hw-hero .hw-v4-card,
-html[data-hw-lab] .hw-hero .hw-weekly-sheet {
-  background: var(--lab-surface);
-  border: 1px solid var(--lab-line);
-  border-radius: var(--fm-radius-md);
-  box-shadow: var(--lab-shadow);
-}
-html[data-hw-lab] .hw-hero .fm-hero__q {
-  font-family: var(--lab-display);
-  color: var(--lab-teal-ink);
-}
-html[data-hw-lab] #hw_start_button {
-  background: var(--lab-mustard);
-  color: var(--fm-on-highlight);
-  border-color: transparent;
-  font-family: var(--lab-display);
-  font-weight: 700;
-}
-
-/* ---- stage bar: horizontal and sticky instead of the left rail -------------------------------------------- */
-html[data-hw-lab] .homework-tabs-shell {
-  display: block;
-}
-html[data-hw-lab] .homework-tab-chrome {
-  flex-direction: row !important;
-  justify-content: flex-start !important;
-  text-align: left;
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  width: auto;
-  max-height: none;
-  margin: 0 0 22px;
-  padding: 10px 14px;
-  background: var(--lab-surface);
-  border: 0;
-  border-bottom: 1px solid var(--lab-line);
-  border-radius: 0 0 var(--fm-radius-md) var(--fm-radius-md);
-  box-shadow: var(--lab-shadow);
-}
-html[data-hw-lab] .homework-tab-chrome::before {
-  content: "Learning Lab";
-  font: 700 var(--fm-fs-sm) / 1 var(--lab-display);
-  color: var(--lab-teal-ink);
-  margin-right: 4px;
-}
-html[data-hw-lab] body.lang-mode-es .homework-tab-chrome::before {
-  content: "Laboratorio";
-}
-html[data-hw-lab] .homework-tab-bar {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  order: 1;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-html[data-hw-lab] .homework-tab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  min-height: 44px;
-  padding: 6px 14px 6px 7px;
-  border: 0;
-  border-radius: var(--fm-radius-pill);
-  background: transparent;
-  color: var(--lab-teal-ink);
-  font: 700 var(--fm-fs-md) / 1 var(--lab-display);
-  white-space: nowrap;
-  box-shadow: none;
-}
-html[data-hw-lab] .homework-tab-btn .tab-step {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: var(--fm-fs-xs);
-  border: 1.5px solid var(--lab-line);
-  background: var(--lab-surface-2);
-  color: var(--lab-teal-ink);
-}
-html[data-hw-lab] .homework-tab-btn .tab-done {
-  display: none;
-}
-html[data-hw-lab] .homework-tab-btn.is-active,
-html[data-hw-lab] .homework-tab-btn[aria-current="step"] {
-  background: var(--lab-teal);
-  color: var(--lab-on-teal);
-  outline: 0;
-}
-html[data-hw-lab] .homework-tab-btn.is-active .tab-step,
-html[data-hw-lab] .homework-tab-btn[aria-current="step"] .tab-step {
-  background: var(--lab-on-teal);
-  color: var(--lab-teal);
-  border-color: transparent;
-}
-html[data-hw-lab] .homework-tab-btn.is-done:not(.is-active) .tab-step {
-  background: var(--lab-good);
-  color: var(--fm-on-success);
-  border-color: transparent;
-}
-html[data-hw-lab] .homework-tab-btn:focus-visible {
-  outline: 3px solid var(--lab-mustard);
-  outline-offset: 2px;
-}
-html[data-hw-lab] .hw-tab-meta-row {
-  order: 3;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-html[data-hw-lab] .hw-utility-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-html[data-hw-lab] .hw-utility-controls > *,
-html[data-hw-lab] .hw-fun-btn {
-  min-height: 36px;
-  border-radius: var(--fm-radius-pill);
-  font-size: var(--fm-fs-xs);
-  padding: 4px 12px;
-}
-html[data-hw-lab] .hw-fun-zone {
-  order: 2;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-html[data-hw-lab] .homework-tab-track {
-  display: none;
-}
-
-/* ---- stage and step cards ---------------------------------------------------------------------------------- */
-html[data-hw-lab] .homework-tab-panels {
-  max-width: 860px;
-  margin-inline: auto;
-}
-html[data-hw-lab] .tab-panel-inner {
-  display: grid;
-  gap: 16px;
-}
-html[data-hw-lab] .tab-panel-inner > .fp-head .fp-head__kicker,
-html[data-hw-lab] .tab-panel-inner > .fp-head [class*="kicker"] {
-  color: var(--lab-teal);
-  font: 700 var(--fm-fs-xs) / 1.2 var(--lab-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-html[data-hw-lab] .tab-panel-inner > .fp-head h2,
-html[data-hw-lab] .hw-reflect h2 {
-  font-family: var(--lab-display);
-  color: var(--lab-teal-ink);
-  font-size: var(--fm-fs-2xl);
-}
-html[data-hw-lab] [data-lab-step] {
-  background: var(--lab-surface);
-  border: 0;
-  border-top: 4px solid var(--lab-teal);
-  border-radius: var(--fm-radius-md);
-  box-shadow: var(--lab-shadow);
-  padding: clamp(16px, 2.6vw, 26px);
-  margin: 0;
-}
-html[data-hw-lab] [data-lab-step] [data-lab-step] {
-  border-top: 0;
-  box-shadow: none;
-  padding: 0;
-}
-@media screen {
-  html[data-hw-lab] [data-lab-off] {
-    display: none !important;
-  }
-}
-html[data-hw-lab] .hw-stop-nav,
-html[data-hw-lab] .tab-panel-inner > .tab-flow-nav {
-  display: none !important;
-}
-
-.hw-lab-progress {
-  display: grid;
-  gap: 6px;
-}
-.hw-lab-progress__label {
-  font-weight: 700;
-  color: var(--lab-muted);
-  font-size: var(--fm-fs-sm);
-}
-.hw-lab-progress__bar {
-  height: 8px;
-  border-radius: var(--fm-radius-pill);
-  background: var(--lab-line);
-  overflow: hidden;
-}
-.hw-lab-progress__bar i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--lab-teal);
-  border-radius: inherit;
-  transition: width 0.3s;
-}
-.hw-lab-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  margin-top: 4px;
-}
-.hw-lab-btn {
-  min-height: 46px;
-  border-radius: var(--fm-radius-sm);
-  padding: 10px 20px;
-  font: 700 var(--fm-fs-md) / 1.2 var(--lab-display);
-  cursor: pointer;
-  border: 1.5px solid var(--lab-line);
-  background: transparent;
-  color: var(--lab-teal-ink);
-}
-.hw-lab-btn--go {
-  background: var(--lab-teal);
-  border-color: var(--lab-teal);
-  color: var(--lab-on-teal);
-}
-.hw-lab-btn:focus-visible {
-  outline: 3px solid var(--lab-mustard);
-  outline-offset: 2px;
-}
-.hw-lab-celebrate-title {
-  font: 700 var(--fm-fs-2xl) / 1.2 var(--lab-display);
-  color: var(--lab-teal-ink);
-  margin: 0 0 10px;
-}
-
-@media (max-width: 720px) {
-  html[data-hw-lab] .homework-tab-chrome {
-    border-radius: 0;
-    margin-inline: calc(-1 * max(12px, env(safe-area-inset-left, 0px)));
-  }
-  html[data-hw-lab] .homework-tab-chrome::before {
-    display: none;
-  }
-  html[data-hw-lab] .homework-tab-btn .tab-label {
-    font-size: var(--fm-fs-sm);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hw-lab-progress__bar i {
-    transition: none;
-  }
-}
-@media print {
-  .hw-lab-progress,
-  .hw-lab-nav {
-    display: none !important;
-  }
-}
-
-html[data-hw-lab] .hw-utility-controls {
-  flex-direction: row !important;
-  align-items: center;
-}
-html[data-hw-lab] .hw-utility-controls > *,
-html[data-hw-lab] .hw-utility-controls button {
-  width: auto !important;
-  flex: 0 0 auto !important;
-}
-html[data-hw-lab] .hw-hero .fm-hero,
-html[data-hw-lab] .hw-hero .fm-hero__copy {
-  text-align: left;
-  justify-items: start;
-}
-html[data-hw-lab] .hw-hero .fm-hook {
-  margin-inline: 0;
-}
-html[data-hw-lab] [data-lab-celebrate] > summary {
-  display: none;
-}
-html[data-hw-lab] .tab-panel-inner[tabindex="-1"]:focus {
-  outline: none;
-}
-html[data-hw-lab] .homework-tab-btn {
-  flex-direction: row !important;
-  height: auto !important;
-}
-html[data-hw-lab] .homework-tab-btn .tab-label,
-html[data-hw-lab] .homework-tab-btn .tab-label * {
-  color: inherit !important;
-}
-
-/* ---- short header, extras under the stages ----------------------------------------------------------------- */
-html[data-hw-lab] .hw-hero .fm-hero__title,
-html[data-hw-lab] .hw-hero .fm-hero__title * {
-  font-family: var(--lab-display) !important;
-}
-html[data-hw-lab] .hw-hero .hw-hero-bigidea {
-  display: none;
-}
-.hw-lab-start {
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.hw-lab-done {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-.hw-lab-btn--start {
-  background: var(--lab-mustard);
-  border-color: var(--lab-mustard);
-  color: var(--fm-on-highlight);
-}
-html[data-hw-lab] #hw_panel_check > .hw-mission-start {
-  background: var(--lab-surface);
-  border: 0;
-  border-top: 4px solid var(--lab-mustard);
-  border-radius: var(--fm-radius-md);
-  box-shadow: var(--lab-shadow);
-  padding: clamp(14px, 2.4vw, 22px);
-  margin: 0;
-  max-width: none;
-}
-.hw-lab-extras {
-  max-width: 860px;
-  margin: 28px auto 0;
-  display: grid;
-  gap: 14px;
-  padding-top: 18px;
-  border-top: 1px solid var(--lab-line);
-}
-.hw-lab-extras__title {
-  font: 700 var(--fm-fs-xl) / 1.2 var(--lab-display);
-  color: var(--lab-teal-ink);
-  margin: 0;
-}
-.hw-lab-extras > .hw-v4-card,
-.hw-lab-extras > .hw-weekly-sheet {
-  background: var(--lab-surface);
-  border: 1px solid var(--lab-line);
-  border-radius: var(--fm-radius-md);
-  box-shadow: var(--lab-shadow);
-  margin: 0;
-}
-/* The family shell's own rule loses to an older link color, which left "This Week" and "Math Studio" dark on navy. */
-html[data-hw-lab] nav.family-shell > a:not([aria-current="page"]) {
-  color: var(--fm-text-inverse) !important;
-}
-html[data-hw-lab] .hw-hero .fm-hero::before {
-  display: none;
-}
-html[data-hw-lab] .tab-panel-inner > .fm-hook {
-  max-width: none;
-  width: auto;
-  transform: none;
-}
-
-html[data-hw-lab] .hw-hero.fm-page {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding-inline: 0;
-}
-html[data-hw-lab] .hw-hero .fm-topbar {
-  border-bottom-color: var(--lab-line);
+  /* body.css sets the page to the heading size, which made every unsized line and button oversized. */
+  font-size: var(--fm-fs-md);
 }
 html[data-hw-lab] body h1,
 html[data-hw-lab] body h2,
@@ -466,29 +53,325 @@ html[data-hw-lab] body h4 {
   font-family: var(--lab-display);
   letter-spacing: -0.005em;
 }
+html[data-hw-lab] body .container {
+  max-width: calc(var(--lab-column) + 2 * var(--fm-gutter));
+  padding-inline: var(--fm-gutter);
+  margin-inline: auto;
+}
 
-/* Stage chips change state when a stop opens. Swap their colors at once: a fade passes through colors that are not
-   in the design tokens and through contrast pairs below AA. */
-html[data-hw-lab] .homework-tab-btn,
-html[data-hw-lab] .homework-tab-btn .tab-step,
-html[data-hw-lab] .homework-tab-btn .tab-done {
+/* ---- buttons: one shape, two weights ----------------------------------------------------------------------- */
+.hw-lab-btn {
+  min-height: 46px;
+  border-radius: var(--fm-radius-sm);
+  padding: 10px 22px;
+  font: 700 var(--fm-fs-md) / 1.2 var(--fm-font-display);
+  cursor: pointer;
+  border: 1px solid var(--fm-border-strong);
+  background: transparent;
+  color: var(--fm-text);
+}
+.hw-lab-btn--start,
+.hw-lab-nav .hw-lab-btn--go {
+  background: var(--fm-accent-ink);
+  border-color: var(--fm-accent-ink);
+  color: var(--fm-on-primary);
+}
+.hw-lab-btn:hover {
+  border-color: var(--fm-accent-ink);
+  box-shadow: inset 0 0 0 1px var(--fm-accent-ink);
+}
+.hw-lab-btn:focus-visible {
+  outline: 3px solid var(--fm-highlight);
+  outline-offset: 2px;
+}
+html[data-hw-lab] .hw-lab-extras .fm-btn,
+html[data-hw-lab] .homework-tab-panels .fm-btn:not(.hw-time-choice) {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet);
+  background-image: none;
+  color: var(--lab-ink);
+  box-shadow: none;
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+  letter-spacing: 0;
+}
+html[data-hw-lab] .homework-tab-panels .btn:not(.btn-check-one) {
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: var(--lab-radius-sm);
+  box-shadow: none;
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+html[data-hw-lab] .homework-tab-panels .btn > :is(.lang-en, .lang-es) {
+  font: inherit;
+  color: inherit;
+}
+html[data-hw-lab] .hw-lab-extras .fm-btn:hover,
+html[data-hw-lab] .homework-tab-panels .fm-btn:hover {
+  border-color: var(--lab-teal);
+  transform: none;
+}
+html[data-hw-lab] :is(button, a, summary) > :is(.lang-en, .lang-es) {
+  margin: 0;
+}
+html[data-hw-lab] .fm-btn .lang-en,
+html[data-hw-lab] .fm-btn .lang-es {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* ---- family bar: the site's three doors. Language lives in the page's own picker, which also has EN + ES. ---- */
+html[data-hw-lab] body nav.family-shell {
+  position: static;
+  min-block-size: 0;
+  block-size: auto;
+  gap: clamp(0.25rem, 2vw, 1.25rem);
+  padding-block: 0;
+  padding-inline: max(var(--fm-gutter), calc((100vw - var(--lab-column)) / 2));
+  border-block-end: 0;
+  box-shadow: none;
+}
+html[data-hw-lab] body nav.family-shell > button {
+  display: none;
+}
+html[data-hw-lab] body nav.family-shell > a,
+html[data-hw-lab] body nav.family-shell > a:not([aria-current="page"]),
+html[data-hw-lab] body nav.family-shell > a[aria-current="page"] {
+  min-block-size: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fm-text-inverse) !important;
+  font-weight: 600;
+  transform: none;
   transition: none;
 }
-
-/* A step card paints --lab-surface, which left the dark scoreboard hook with light text on a light card. */
-html[data-hw-lab] [data-lab-step].fm-hook[data-variant="scoreboard"] {
-  background: var(--fm-inverse);
+html[data-hw-lab] body nav.family-shell > a:hover {
+  border-block-end-color: color-mix(in srgb, var(--fm-text-inverse) 50%, transparent);
+}
+html[data-hw-lab] body nav.family-shell > a[aria-current="page"] {
+  border-block-end-color: var(--lab-mustard);
+  font-weight: 700;
 }
 
-/* ---- Student helpers: distribute guide, correct-answer pop (homework-lab.assist.js) ---- */
-.hw-dist-guide { margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid #b7d4d1; background: #eef7f6; color: #0f2238; }
-.hw-dist-guide summary { font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
-.hw-dist-guide ol { margin: 8px 0 0; padding-left: 1.6em; line-height: 1.55; list-style: decimal outside; }
-.hw-dist-guide li { display: list-item; list-style: decimal outside; margin: 4px 0; }
-.hw-dist-eq { margin: 8px 0 4px; font-size: clamp(1rem, 4.6vw, 1.4rem); font-weight: 800; white-space: nowrap; }
-.hw-dist-eq .o { padding: 2px 6px; border-radius: 8px; background: #f2c15b; }
-.hw-dist-eq .t { padding: 2px 6px; border-radius: 8px; background: #fff; border: 2px solid #0e7c78; }
-.hw-dist-back { margin: 8px 0 0; font-style: italic; }
-@keyframes hw-pop { 0% { transform: scale(1); } 40% { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(242,193,91,.55); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(242,193,91,0); } }
-.custom-input.is-correct { animation: hw-pop .6s ease-out; }
-@media (prefers-reduced-motion: reduce) { .custom-input.is-correct { animation: none; } }
+/* ---- page header: printed straight on the page ------------------------------------------------------------- */
+html[data-hw-lab] .hw-hero.fm-page {
+  max-width: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+html[data-hw-lab] .hw-hero .fm-topbar {
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  gap: 8px;
+}
+html[data-hw-lab] .hw-hero .fm-topbar__tools {
+  gap: 2px;
+}
+html[data-hw-lab] .homework-tab-panels :is(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+html[data-hw-lab] .hw-hero .fm-topbar .fm-btn--icon {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] .hw-hero .fm-topbar .fm-btn--icon:hover {
+  background: var(--lab-tint);
+}
+html[data-hw-lab] .hw-hero .fm-seg {
+  padding: 0;
+  gap: 2px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  margin-inline-end: 6px;
+}
+html[data-hw-lab] .hw-hero .lang-toggle-btn {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-hw-lab] .hw-hero .fm-save {
+  border: 0;
+  background: transparent;
+  color: var(--lab-muted);
+  margin-inline: 6px;
+}
+html[data-hw-lab] .hw-hero .fm-hero {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(12px, 2.4vw, 24px) 0 clamp(14px, 2vw, 20px);
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lab-ink);
+  text-align: left;
+}
+html[data-hw-lab] .hw-hero .fm-hero::before,
+html[data-hw-lab] .hw-hero .fm-hero__art,
+html[data-hw-lab] .hw-hero .hw-hero-bigidea {
+  display: none;
+}
+html[data-hw-lab] .hw-hero .fm-hero__copy {
+  display: block;
+  max-width: none;
+  padding: 0;
+  color: var(--lab-ink);
+  text-align: left;
+}
+html[data-hw-lab] .hw-hero .fm-eyebrow,
+html[data-hw-lab] .hw-hero .fm-eyebrow__text,
+html[data-hw-lab] .hw-hero .fm-hero__meta {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-hw-lab] .hw-hero .fm-hero__title,
+html[data-hw-lab] .hw-hero .fm-hero__title * {
+  font-family: var(--lab-display) !important;
+}
+html[data-hw-lab] .hw-hero .fm-hero__title {
+  margin: 4px 0;
+  color: var(--lab-ink);
+  font-weight: 700;
+  font-size: var(--fm-fs-3xl);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-shadow: none;
+  text-wrap: balance;
+}
+.hw-lab-start {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.hw-lab-done {
+  flex: 1 1 100%;
+  max-width: 68ch;
+  margin: 4px 0 0;
+  color: var(--fm-text-muted);
+  font-size: var(--fm-fs-sm);
+  line-height: 1.5;
+}
+/* Sessions on the left, tonight's plan on the right, as one ruled line of text. */
+html[data-hw-lab] .hw-hero .fm-hero__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin: 0;
+  padding: 4px 0;
+  border-top: 1px solid var(--lab-rule);
+}
+html[data-hw-lab] .hw-hero .fm-hero__more > * {
+  margin: 0;
+}
+html[data-hw-lab] .hw-hero .hw-session-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0 18px;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+html[data-hw-lab] .hw-hero .hw-session-steps {
+  gap: 0 18px;
+}
+html[data-hw-lab] .hw-hero .hw-session-arrow,
+html[data-hw-lab] .hw-hero .hw-session-mark {
+  display: none;
+}
+html[data-hw-lab] .hw-hero .hw-session-chip {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lab-teal);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+html[data-hw-lab] .hw-hero .hw-session-chip * {
+  color: inherit;
+  font: inherit;
+}
+html[data-hw-lab] .hw-hero .hw-session-step.is-current .hw-session-chip {
+  color: var(--lab-ink);
+  font-weight: 700;
+}
+html[data-hw-lab] .hw-hero a.hw-session-chip {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+html[data-hw-lab] .hw-hero .hw-session-more {
+  position: relative;
+}
+html[data-hw-lab] .hw-hero .hw-session-more > summary {
+  min-height: 44px;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+html[data-hw-lab] .hw-hero .hw-session-more > summary * {
+  color: inherit;
+  font: inherit;
+}
+html[data-hw-lab] .hw-hero .hw-session-more[open] {
+  flex-basis: 100%;
+}
+html[data-hw-lab] .hw-hero .hw-session-sentence {
+  max-width: 68ch;
+  margin: 0 0 12px;
+  color: var(--lab-ink);
+  font-size: var(--fm-fs-sm);
+  text-align: left;
+}
+html[data-hw-lab] .hw-hero .hw-session-sentence * {
+  font-size: inherit;
+  line-height: 1.5;
+}
+html[data-hw-lab] .hw-hero .hw-tonight {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  justify-content: flex-start;
+}
+html[data-hw-lab] .hw-hero .hw-tonight .fm-chip {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lab-muted);
+  font-size: var(--fm-fs-sm);
+  font-weight: 600;
+}

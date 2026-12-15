@@ -709,6 +709,8 @@ async function sweepFamilyInvestigation(browser, fixture) {
     assert.ok(await studio.locator("#family-model-current table").isVisible());
     assert.ok(await studio.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
+    // The studio shows one step at a time: go on to Explain, then Replay, the way a family does.
+    await studio.locator("#step-next").press("Enter");
     const transfer = studio.locator("#family-transfer-task");
     for (const [i, value] of inputs.entries())
       await transfer.locator("input:not([type=radio])").nth(i).fill(value);
@@ -726,6 +728,7 @@ async function sweepFamilyInvestigation(browser, fixture) {
     }
 
     await studio.locator("#say").fill("PRIVATE SYNTHETIC MARKER");
+    await studio.locator("#step-next").press("Enter");
     await studio.locator("#make-replay").press("Enter");
     assert.match(await studio.locator("#replay-card").innerText(), /PRIVATE SYNTHETIC MARKER/);
     await studio.locator("#make-family-recap").press("Enter");
@@ -772,7 +775,10 @@ async function sweepFamilyInvestigation(browser, fixture) {
     assert.equal(await studio.locator("#say").inputValue(), "");
     await studio.locator("#reset").press("Enter");
     await studio.locator("#reset").press("Enter");
+    assert.ok(await studio.locator("#choose").isVisible());
+    await studio.locator('.steps a[href="#predict"]').press("Enter");
     assert.ok(await studio.locator("#result").isHidden());
+    await studio.locator('.steps a[href="#replay"]').press("Enter");
     await studio.locator("#make-family-recap").press("Enter");
     assert.match(
       await studio.locator("#family-recap").innerText(),
@@ -826,6 +832,7 @@ async function sweepFamilyInvestigationFallback(browser) {
     await page.goto(`${origin}/curriculum/family-connections/math-studio/?lesson=5-4&lang=es`);
     await page.locator('[data-world="garden"][aria-pressed="true"]').waitFor();
     assert.ok(await page.locator("#family-return").isHidden());
+    await page.locator("#step-next").press("Enter");
     await page.locator('#prediction-options input[value="more"]').press("Space");
     await page.locator("#amount").press("ArrowRight");
     await page.locator("#test").press("Enter");

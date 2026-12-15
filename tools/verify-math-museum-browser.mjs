@@ -337,7 +337,7 @@ if (!practiceOnly) {
     await walk({
       name: "family-math-studio",
       unit: 6,
-      url: "/curriculum/family-connections/math-studio/index.html?lesson=6-1",
+      url: "/curriculum/family-connections/math-studio/index.html?lesson=6-1#tools",
       es: async (page) => {
         await page.evaluate(() => document.getElementById("lang-es").click());
       },

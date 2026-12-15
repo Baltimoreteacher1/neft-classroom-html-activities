@@ -59,7 +59,9 @@ const errors = [];
 const requests = [];
 page.on("pageerror", (e) => errors.push(String(e.message)));
 page.on("request", (r) => requests.push({ method: r.method(), url: r.url() }));
-await page.goto(`${origin}/curriculum/family-connections/math-studio/`, { waitUntil: "load" });
+await page.goto(`${origin}/curriculum/family-connections/math-studio/#tools`, {
+  waitUntil: "load",
+});
 await page.waitForSelector("#counter-check");
 
 const compare = async (a, b) => {

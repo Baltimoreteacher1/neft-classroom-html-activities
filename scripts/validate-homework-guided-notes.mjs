@@ -118,8 +118,8 @@ const REQUIRED_MARKERS = [
   // The page is Family Math Studio (hero aria-label, title, wordmark); "Family Math Night" was the pre-v3 hero label.
   "Family Math Studio",
   "Estudio familiar de matemáticas",
-  "What we're learning tonight",
-  // Look & Learn: the goal and the worked example (replaced the "learning tonight" card and its word chips).
+  // Look & Learn: the goal and the worked example. They replaced the "What we're learning tonight" card; that phrase
+  // stayed on this list but matched only a comment in the shared script, so it guarded nothing.
   "Empieza con una idea",
   "Ejemplo resuelto",
   "The big idea",
@@ -499,13 +499,23 @@ for (const id of lessonIds) {
 function assertAnswerMatcherWorks(id, html) {
   // Run the matcher IIFE alone. The surrounding page script touches `window`
   // and the DOM, which this check has no business booting.
-  const start = html.indexOf("var NTAnswerMatch = (function () {");
-  const end = start === -1 ? -1 : html.indexOf("\n})();", start);
-  if (start === -1 || end === -1) {
+  // The shared bundle ships without comments and whitespace, so the copy is found by shape and its end is the first
+  // place the code parses as a whole script.
+  const start = html.search(/var NTAnswerMatch\s*=\s*\(function\s*\(\)\s*\{/);
+  let block = null;
+  for (let end = html.indexOf("})();", start); start !== -1 && end !== -1 && !block; ) {
+    const candidate = html.slice(start, end + "})();".length);
+    try {
+      new vm.Script(candidate);
+      block = candidate;
+    } catch {
+      end = html.indexOf("})();", end + 1);
+    }
+  }
+  if (!block) {
     issues.push({ id, level: "CRITICAL", msg: "Shared answer matcher is not inlined" });
     return;
   }
-  const block = html.slice(start, end + "\n})();".length);
   let isRight;
   try {
     const context = vm.createContext({});

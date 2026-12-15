@@ -1,0 +1,585 @@
+/* Family homework, Learning Lab shell: what is inside the Practice and Finish stages (scripts/lib/homework-lab.mjs reads
+   this after homework-lab.css, which holds the frame, the custom properties and the rules shared by every stage). */
+/* ---- Practice: the problem first, the choices around it quiet ---------------------------------------------- */
+html[data-hw-lab] #hw_panel_check > .hw-mission-start {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] #hw_panel_check .hw-mission-start > .fm-hero__q {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-hw-lab] .hw-mission-start .hw-tonight-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html[data-hw-lab] .hw-mission-start .hw-time-question,
+html[data-hw-lab] .hw-mission-start .hw-time-question * {
+  margin: 0;
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+}
+html[data-hw-lab] .hw-mission-start .hw-time-options {
+  flex: 0 0 auto;
+  width: auto;
+  inline-size: auto;
+  gap: 0;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  overflow: hidden;
+}
+html[data-hw-lab] .hw-mission-start .hw-time-choice {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-inline-size: 4.25rem;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--lab-sheet);
+  box-shadow: none;
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-sm) / 1.2 var(--lab-body);
+  transform: none;
+}
+html[data-hw-lab] .hw-mission-start .hw-time-choice + .hw-time-choice {
+  border-inline-start: 1px solid var(--lab-edge);
+}
+html[data-hw-lab] .hw-mission-start .hw-time-choice * {
+  color: inherit;
+  font: inherit;
+}
+html[data-hw-lab] .hw-mission-start .hw-time-choice.is-selected {
+  background: var(--lab-teal);
+  color: var(--lab-on-teal);
+}
+html[data-hw-lab] .hw-mission-start .hw-time-choice:focus-visible {
+  outline: 3px solid var(--lab-mustard);
+  outline-offset: -3px;
+}
+html[data-hw-lab] .hw-mission-start .hw-time-summary {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--lab-muted);
+  font-size: var(--fm-fs-sm);
+}
+html[data-hw-lab] .hw-mission-start .hw-path-more {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html[data-hw-lab] .hw-mission-start .hw-path-more > summary,
+html[data-hw-lab] .hw-mission-start .hw-path-more > summary * {
+  color: var(--lab-teal);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+}
+/* The problems are already on this page, so Start and the route notes belong to the folded list of other routes. */
+html[data-hw-lab] #hw_panel_check .hw-path-more:not([open]) ~ :is(#hw_start_button, .hw-route-promise) {
+  display: none;
+}
+html[data-hw-lab] #hw_panel_check .hw-path-more[open] ~ #hw_start_button {
+  width: auto;
+  margin-top: 16px;
+  padding: 10px 22px;
+  background: var(--lab-teal);
+  border-color: var(--lab-teal);
+  color: var(--lab-on-teal);
+  font: 700 var(--fm-fs-md) / 1.2 var(--lab-display);
+}
+
+/* Warm-up, Build, Apply: three thin progress lines. */
+html[data-hw-lab] .hw-levelstrip {
+  margin: 0;
+}
+html[data-hw-lab] .hw-levelstrip .hw-levels {
+  gap: clamp(12px, 2vw, 24px);
+}
+html[data-hw-lab] .hw-levelstrip .hw-level {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] .hw-levelstrip .hw-level-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+}
+html[data-hw-lab] .hw-levelstrip .hw-level-ico {
+  display: none;
+}
+html[data-hw-lab] .hw-levelstrip .hw-level-copy {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--lab-muted);
+}
+html[data-hw-lab] .hw-levelstrip .hw-level-copy strong,
+html[data-hw-lab] .hw-levelstrip .hw-level-copy strong * {
+  color: inherit;
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+/* A count, not a fraction: "0/2" on one line. */
+html[data-hw-lab] .hw-levelstrip .hw-frac,
+html[data-hw-lab] .fm-ce-stats .hw-frac {
+  display: inline;
+  font: inherit;
+}
+html[data-hw-lab] :is(.hw-levelstrip, .fm-ce-stats) .hw-frac > * {
+  position: static;
+  display: inline;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  clip: auto;
+  clip-path: none;
+  font: inherit;
+}
+html[data-hw-lab] .hw-levelstrip .hw-level.is-current .hw-level-copy {
+  color: var(--lab-ink);
+}
+html[data-hw-lab] .hw-levelstrip .hw-level-bar {
+  position: static;
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  background: color-mix(in srgb, var(--fm-text) 14%, transparent);
+}
+html[data-hw-lab] .hw-levelstrip .hw-level.is-current .hw-level-bar {
+  box-shadow: 0 0 0 1px var(--lab-teal);
+}
+
+html[data-hw-lab] #fp_sets_nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  scroll-margin-block-start: 72px;
+}
+html[data-hw-lab] #fp_sets_nav .fp-nav-arrow {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet);
+  box-shadow: none;
+}
+html[data-hw-lab] #fp_sets_nav .fp-step-indicator {
+  color: var(--lab-ink);
+  font: 700 var(--fm-fs-md) / 1.3 var(--lab-display);
+}
+html[data-hw-lab] #fp_sets_nav .fp-step-indicator * {
+  font: inherit;
+}
+/* The arrows above the problem already do this. */
+html[data-hw-lab] #fp_problem_dock {
+  display: none;
+}
+
+html[data-hw-lab] #hw_panel_check .practice-tier {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] .problem-section.card {
+  margin: 0;
+  padding: var(--lab-pad);
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-radius);
+  background: var(--lab-sheet);
+  box-shadow: none;
+}
+html[data-hw-lab] .problem-section .problem-header-row {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+html[data-hw-lab] .problem-section .problem-number-badge,
+html[data-hw-lab] .problem-section .problem-number-badge * {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+html[data-hw-lab] .problem-section .btn-listen-prob {
+  margin-inline-start: auto;
+}
+html[data-hw-lab] .problem-section .problem-stem {
+  max-width: 60ch;
+  margin: 0 0 20px;
+  color: var(--lab-ink);
+  font-size: var(--fm-fs-xl);
+  font-weight: 600;
+  line-height: 1.45;
+}
+html[data-hw-lab] .problem-section .problem-stem :is(.lang-en, .lang-es) {
+  font-size: inherit;
+  line-height: inherit;
+}
+html[data-hw-lab] .problem-section .mc-options {
+  gap: 12px;
+  margin: 20px 0;
+}
+html[data-hw-lab] .problem-section .mc-option-label {
+  min-height: 56px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet);
+  box-shadow: none;
+}
+html[data-hw-lab] .problem-section .mc-option-label:hover {
+  border-color: var(--lab-teal);
+  box-shadow: inset 0 0 0 1px var(--lab-teal);
+  transform: none;
+}
+html[data-hw-lab] .problem-section .mc-option-label:has(input:checked) {
+  border-color: var(--lab-teal);
+  background: var(--lab-tint);
+  box-shadow: inset 0 0 0 1px var(--lab-teal);
+}
+html[data-hw-lab] .problem-section .problem-check-row {
+  margin: 20px 0;
+  padding: 0;
+  border: 0;
+}
+html[data-hw-lab] .problem-section .btn-check-one {
+  min-height: 50px;
+  padding: 10px 28px;
+  border: 1px solid var(--lab-teal);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-teal);
+  background-image: none;
+  box-shadow: none;
+  color: var(--lab-on-teal);
+  font: 700 var(--fm-fs-md) / 1.2 var(--lab-display);
+}
+html[data-hw-lab] .problem-section .btn-check-one * {
+  color: inherit;
+  font: inherit;
+}
+
+html[data-hw-lab] .problem-section .fs-pic {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+html[data-hw-lab] .problem-section .fs-pic > summary {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+}
+html[data-hw-lab] .problem-section .fs-pic > summary > [aria-hidden="true"] {
+  display: none;
+}
+html[data-hw-lab] .problem-section .fs-pic > summary * {
+  color: inherit;
+  font: inherit;
+}
+html[data-hw-lab] .problem-section .fs-pic > figure {
+  max-width: 32rem;
+  margin: 0;
+}
+html[data-hw-lab] .problem-section .fs-pic figcaption {
+  max-width: 60ch;
+  margin: 8px 0 12px;
+  text-align: left;
+}
+html[data-hw-lab] .homework-tab-panels .fs-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--lab-radius-sm);
+  box-shadow: none;
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+
+/* Hint, workspace and answer: three ruled rows under the problem instead of three dashed boxes. */
+html[data-hw-lab] .problem-section .problem-hint-row {
+  margin: 0;
+}
+html[data-hw-lab] .problem-section :is(.problem-coach-ladder, .hw-workspace-toggle, .hw-answer-key) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--lab-rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] .problem-section :is(.problem-coach-ladder, .hw-workspace-toggle, .hw-answer-key) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--lab-teal);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+  text-align: left;
+}
+html[data-hw-lab] .problem-section :is(.problem-coach-ladder, .hw-workspace-toggle, .hw-answer-key) > summary * {
+  color: inherit;
+  font: inherit;
+}
+html[data-hw-lab] .problem-section :is(.problem-coach-ladder, .hw-workspace-toggle, .hw-answer-key) > summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  color: var(--lab-muted);
+  font: 400 var(--fm-fs-lg) / 1 var(--lab-body);
+}
+html[data-hw-lab] .problem-section :is(.problem-coach-ladder, .hw-workspace-toggle, .hw-answer-key)[open] > summary::after {
+  content: "\2212";
+}
+html[data-hw-lab] .problem-section :is(.problem-coach-ladder, .hw-workspace-toggle, .hw-answer-key)[open] {
+  padding-bottom: 16px;
+}
+
+/* Other ways to practise sit after the problem, as one line of plain buttons. */
+html[data-hw-lab] .fma-agency-bar {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] .fma-agency-bar .fma-agency-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+html[data-hw-lab] .fma-agency-bar .fma-agency-lead {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: var(--lab-muted);
+  font-size: var(--fm-fs-sm);
+}
+html[data-hw-lab] .fma-agency-bar .fma-agency-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-hw-lab] .fma-agency-bar .fma-agency-btns .fm-btn > [aria-hidden="true"] {
+  display: none;
+}
+html[data-hw-lab] .fp-empty {
+  margin: 0;
+  padding: var(--lab-pad);
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-radius);
+  background: var(--lab-sheet);
+  color: var(--lab-ink);
+  font-size: var(--fm-fs-md);
+}
+html[data-hw-lab] .fp-empty * {
+  font-size: inherit;
+  line-height: 1.5;
+}
+
+/* ---- Finish ------------------------------------------------------------------------------------------------ */
+html[data-hw-lab] .hw-reflect .fp-head {
+  margin-bottom: 20px;
+}
+html[data-hw-lab] #hw_celebrate {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html[data-hw-lab] #hw_celebrate .fm-ce {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+html[data-hw-lab] #hw_celebrate :is(.fm-ce-stats > *, .fm-ce-case li) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-lab] #hw_celebrate .fm-ce-hero {
+  border: 0;
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-tint);
+}
+html[data-hw-lab] #hw_celebrate .fm-ce-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 8px;
+}
+html[data-hw-lab] #hw_celebrate .fm-ce-actions > * {
+  grid-column: auto;
+  width: auto;
+  margin: 0;
+}
+html[data-hw-lab] #hw_celebrate .fm-ce-badges {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+html[data-hw-lab] #hw_celebrate .fm-ce-badges > * {
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-radius-sm);
+  background: transparent;
+}
+html[data-hw-lab] #hw_celebrate .fm-ce-badge-ico {
+  font-size: var(--fm-fs-md);
+}
+/* The photo button is already in the card above. */
+html[data-hw-lab] #hw_celebrate:not(:empty) ~ .hw-next-actions > [data-celebrate-photo] {
+  display: none;
+}
+html[data-hw-lab] .hw-reflect .fp-family {
+  margin: 24px 0;
+  padding: 20px 0;
+  border: 0;
+  border-block: 1px solid var(--lab-rule);
+  border-radius: 0;
+  background: transparent;
+}
+html[data-hw-lab] .hw-next-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 8px 12px;
+}
+html[data-hw-lab] .homework-tab-panels .hw-next-actions .fm-btn {
+  justify-content: flex-start;
+  width: auto;
+  margin: 0;
+  text-align: left;
+}
+html[data-hw-lab] .homework-tab-panels .hw-next-actions .fm-btn[data-next-lesson] {
+  border-color: var(--lab-teal);
+  background: var(--lab-teal);
+  color: var(--lab-on-teal);
+}
+html[data-hw-lab] .hw-next-actions .fm-btn > [aria-hidden="true"] {
+  display: none;
+}
+html[data-hw-lab] .hw-reflect .fp-more {
+  margin-top: 16px;
+  border: 0;
+  border-top: 1px solid var(--lab-rule);
+  border-radius: 0;
+  background: transparent;
+}
+html[data-hw-lab] [data-lab-celebrate] > :not(summary, .hw-lab-celebrate-title) {
+  padding-inline: 0;
+}
+html[data-hw-lab] [data-lab-celebrate] .fp-done-next {
+  text-align: left;
+}
+html[data-hw-lab] [data-lab-celebrate] > summary {
+  display: none;
+}
+.hw-lab-celebrate-title {
+  font: 700 var(--fm-fs-2xl) / 1.2 var(--fm-font-display);
+  color: var(--fm-text);
+  margin: 0 0 16px;
+}
+@media (max-width: 48rem) {
+  html[data-hw-lab] .problem-section .btn-check-one {
+    width: 100%;
+  }
+}
+
+/* ---- Student helpers: distribute guide, correct-answer pop (homework-lab.assist.js) ---- */
+.hw-dist-guide {
+  margin: 10px 0 14px;
+  padding: 4px 14px;
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-tint);
+  color: var(--lab-ink);
+}
+.hw-dist-guide[open] {
+  padding-bottom: 12px;
+}
+.hw-dist-guide summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hw-dist-guide ol {
+  margin: 8px 0 0;
+  padding-left: 1.6em;
+  line-height: 1.55;
+  list-style: decimal outside;
+}
+.hw-dist-guide li {
+  display: list-item;
+  margin: 4px 0;
+  list-style: decimal outside;
+}
+.hw-dist-eq {
+  margin: 8px 0 4px;
+  font-size: clamp(1rem, 4.6vw, 1.4rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.hw-dist-eq :is(.o, .t) {
+  padding: 2px 6px;
+  border-radius: var(--fm-radius-xs);
+}
+.hw-dist-eq .o {
+  background: var(--fm-highlight);
+  color: var(--fm-on-highlight);
+}
+.hw-dist-eq .t {
+  border: 2px solid var(--lab-teal);
+  background: var(--lab-sheet);
+}
+.hw-dist-back {
+  margin: 8px 0 0;
+}
+@keyframes hw-pop {
+  40% {
+    transform: scale(1.04);
+  }
+}
+.custom-input.is-correct {
+  animation: hw-pop 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .custom-input.is-correct {
+    animation: none;
+  }
+}

@@ -297,6 +297,12 @@ export function mountCaseFile(host, scene, opts = {}) {
     });
   }
 
+  // Before Watch is pressed the stage shows the opening picture, so the card is never an empty wall.
+  const poster = () => {
+    reveal(0, false);
+    step = -1;
+  };
+
   function stop() {
     clearTimeout(timer);
     playing = false;
@@ -387,10 +393,12 @@ export function mountCaseFile(host, scene, opts = {}) {
     stop();
     clear();
     label();
-    if (at >= 0) for (let i = 0; i <= at; i++) reveal(i, false);
+    if (at < 0) poster();
+    for (let i = 0; i <= at; i++) reveal(i, false);
   });
   watchLang.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   label();
+  poster();
   // The finished picture is the static alternative: the transcript above already states every step.
   return {
     play,

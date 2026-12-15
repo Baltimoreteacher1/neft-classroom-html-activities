@@ -30,6 +30,10 @@ function render() {
   $("hub-intro").textContent = es ? "Unos minutos de matemáticas en casa. Opcional. Sin calificaciones." : "A few minutes of math at home. Optional. No grades.";
   $("edition-label").textContent = es ? "Una nota semanal del Sr. Neft" : "A weekly note from Mr. Neft";
   $("family-status").textContent = "";
+  $("class-label").textContent = es ? "Tu clase" : "Your class";
+  $("display-options-label").textContent = es ? "Opciones de vista" : "Display options";
+  $("text-size-toggle").textContent = es ? "Texto más grande" : "Larger text";
+  $("contrast-toggle").textContent = es ? "Contraste" : "Contrast";
   $("teacher-access").textContent = es ? "Acceso docente" : "Teacher sign in";
   const visible = snapshot.sections.filter((item) => item.visible !== false);
   const needsClass = !sectionChosen && visible.some((item) => !item.isDefault);

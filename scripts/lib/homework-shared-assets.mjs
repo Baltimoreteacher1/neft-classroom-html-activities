@@ -13,6 +13,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { minifySync } from "rolldown/utils";
 import { DESIGN_CSS_LINKS } from "./homework-design-links.mjs";
 
 export const SHARED_DIR = "assets/homework";
@@ -22,6 +23,22 @@ const DESIGN_URL = new URL("../../assets/design/family/", import.meta.url);
 const FONT_URL = "/assets/design/family/fonts/";
 /** Fonts the hero paints with. Preloaded so the heading never shows in a fallback face. */
 export const HERO_FONTS = ["baloo2-var.woff2", "nunito-var.woff2"];
+/** Comments and whitespace only: names stay as written, because page markup calls these functions by name (data-act). */
+const compacted = new Map();
+function compactJs(source) {
+  if (!compacted.has(source)) {
+    const { code, errors } = minifySync("homework-core.bundle.js", source, {
+      module: false,
+      compress: false,
+      mangle: false,
+      codegen: { removeWhitespace: true },
+    });
+    if (errors?.length)
+      throw new Error(`homework-core: ${errors.map((e) => e.message).join("; ")}`);
+    compacted.set(source, code.trim());
+  }
+  return compacted.get(source);
+}
 /** The head marker the generator writes where the design system's links belong. */
 export const DESIGN_HEAD_MARK = "<!--fm-design-head-->";
 
@@ -100,7 +117,7 @@ export function externalizeSharedCode(html, sharedVocab) {
   const scriptOpen = out.lastIndexOf("<script>", js);
   const scriptClose = out.indexOf("</script>", js);
   const data = out.slice(scriptOpen + "<script>".length, js).trim();
-  const shared = out.slice(js + MARK.jsShared.length, scriptClose).trim();
+  const shared = compactJs(out.slice(js + MARK.jsShared.length, scriptClose));
   // `.bundle.js`: a concatenation of the generator's script modules, excluded
   // from Biome like every other bundle (it was never linted while inline).
   const nameJs = `homework-core-${hash(shared)}.bundle.js`;
