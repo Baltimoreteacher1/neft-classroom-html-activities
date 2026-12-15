@@ -1,6 +1,6 @@
-// Future Language Lab: the "go somewhere" half of the Explore page, inside one Explore fold under the mission finder
-// (hub-view.js; ?show=explore opens it). Order: a jump bar, Museums and adventures (picture tiles), Practice a skill,
-// Make and play. The teacher and family guides have their own fold. Every destination is a direct link or button that says what
+// Future Language Lab: the "go somewhere" half of the Explore page. Everything is visible, nothing hides in a disclosure.
+// Order on the page: a jump bar, Museums and adventures (picture tiles), Missions (hub-view.js), Practice a skill,
+// Make and play, then the teacher and family guides. Every destination is a direct link or button that says what
 // it is in one short line; icons and pictures are decoration. The Language Studios rows come from studio-app.js, the one
 // list of that app's pages, so they cannot drift from the site map.
 
@@ -16,6 +16,7 @@ const TILE_IMG = `${BASE}/pictures/language-studio/tiles`;
 
 const JUMP_STOPS = [
   ["flPlacesTitle", "sparkle", "Museums and adventures", "Museos y aventuras"],
+  ["flPickTitle", "worlds", "Missions", "Misiones"],
   ["flPracticeTitle", "language", "Practice a skill", "Practica una destreza"],
   ["flPlayTitle", "writing", "Make and play", "Crea y juega"],
 ];

@@ -92,7 +92,6 @@ import { waxSealHTML } from "../future-language/passport-atlas.js";
 import { passportViewHTML } from "../future-language/passport-view.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { engineValues, labProgress } from "../future-language/engine-progress.js";
-import { readFinder } from "../future-language/mission-finder.js";
 import {
   VERBS,
   bandPickerHTML,
@@ -163,9 +162,7 @@ const ui = {
   routeApplied: false,
   systemFilter: "all",
   verbFilter: "all", // Key Language Use chosen on the hub ("all" | "Explain" | ...)
-  find: null, // finder choices { skill, time, subject }; null = any (mission-finder.js)
-  exploreOpen: false, // the Explore fold (museums, studios, games)
-  moreFilters: false, // the finder's "what you will do, or by lab" fold
+  domainFilter: "all", // Language domain chosen on the hub ("all" | listening | reading | speaking | writing)
   showAllCards: false,
   prevDraft: {}, // missionId -> the draft tested before the latest one (for "What you changed")
   lastDraft: {}, // missionId -> the draft tested most recently
@@ -1068,23 +1065,7 @@ function engineThumbHTML(band, state) {
 }
 
 /** Sheets and scene engines for the lab's own pages. A listen-loop mission needs none of them. */
-/** The hub's two folds stay as the visitor left them when a filter repaints the page. `toggle` does not bubble. */
-function keepHubFolds() {
-  if (ui.foldsBound) return;
-  ui.foldsBound = true;
-  document.addEventListener(
-    "toggle",
-    (e) => {
-      if (!e.target.isConnected) return;
-      if (e.target.id === "flExplore") ui.exploreOpen = e.target.open;
-      else if (e.target.matches?.("[data-fl-more-filters]")) ui.moreFilters = e.target.open;
-    },
-    true,
-  );
-}
-
 async function startLab() {
-  keepHubFolds();
   await Promise.all(
     [
       "future-language.css",
@@ -1128,12 +1109,9 @@ export async function render(ctx) {
     ui.transferDraft = "";
     ui.tierLinkApplied = "";
     ui.systemFilter = "all";
+    ui.domainFilter = "all";
     ui.verbFilter = "all";
-    ui.find = readFinder(ctx.route?.find);
-    ui.exploreOpen = ctx.route?.show === "explore";
-    ui.moreFilters = false;
-    // Deep-link support: /future-language/<system>/<missionId>, ?tab=explore|passport, ?show=explore, and the finder's
-    // ?skill= ?time= ?subject=
+    // Deep-link support: /future-language/<system>/<missionId> or ?tab=explore|passport
     if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
       ui.activeMissionId = ctx.route.missionId;
       ui.tab = "mission";
@@ -1566,23 +1544,6 @@ export function onInput(e, ctx) {
 
 export async function onChange(e, ctx) {
   if (loopMission() && (await onCouncilEvent(e, ctx, loopMission()))) return true;
-  const finder = e.target.closest?.("[data-fl-find]");
-  if (finder) {
-    const name = finder.dataset.flFind;
-    const url = new URL(location.href);
-    url.searchParams.set(name === "grade" ? "grades" : name, finder.value);
-    for (const key of ["skill", "time", "subject"]) if (url.searchParams.get(key) === "all") url.searchParams.delete(key);
-    if (name === "grade") await ctx.navigate(`${url.pathname}${url.search}`);
-    else {
-      ui.find = readFinder({ ...ui.find, [name]: finder.value });
-      ui.showAllCards = false;
-      history.replaceState(history.state, "", url); // the address keeps the choices, so a teacher can share them
-      await ctx.rerender();
-    }
-    document.querySelector(`[data-fl-find="${name}"]`)?.focus({ preventScroll: true });
-    return;
-  }
-
   const labFilter = e.target.closest?.("[data-fl-filter-select]");
   if (labFilter) {
     ui.systemFilter = labFilter.value;
@@ -1712,6 +1673,14 @@ export async function onClick(e, ctx) {
     return true;
   }
 
+  const domainBtn = e.target.closest?.("[data-fl-domain]");
+  if (domainBtn) {
+    ui.domainFilter = domainBtn.dataset.flDomain;
+    ctx.rerender();
+    document.querySelector(`[data-fl-domain="${ui.domainFilter}"]`)?.focus({ preventScroll: true });
+    return true;
+  }
+
   const verbBtn = e.target.closest?.("[data-fl-verb]");
   if (verbBtn) {
     ui.verbFilter = verbBtn.dataset.flVerb;
@@ -1731,7 +1700,7 @@ export async function onClick(e, ctx) {
 
   if (e.target.closest?.("[data-fl-reset-pick]")) {
     ui.verbFilter = "all";
-    ui.find = readFinder();
+    ui.domainFilter = "all";
     ui.systemFilter = "all";
     ctx.rerender();
     return true;

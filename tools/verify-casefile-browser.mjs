@@ -225,8 +225,7 @@ for (const lesson of ["1-1", "10-1", "6-1"]) {
     await page.goto(`${base}/access-practice-lab/future-language`, {
       waitUntil: "domcontentloaded",
     });
-    await page.waitForSelector("#flExplore", { timeout: 20000 });
-    await page.click("#flExplore > summary");
+    await page.waitForSelector("[data-fl-casefile]", { timeout: 20000 });
     await page.click("[data-fl-casefile]");
     await page.waitForSelector(".cb-clue", { timeout: 10000 });
     await page.click('[data-clue="soil"]');

@@ -1,4 +1,4 @@
-/* Future Language Lab front door, mission finder and Explore fold (front-door.js, mission-finder.js, hub-view.js).
+/* Future Language Lab front door (front-door.js, hub-view.js).
    The hero is the map's own paper, so the place runs into the page instead of sitting in a card. */
 .fl-front {
   --navy: #17324d;
@@ -190,83 +190,6 @@
   font-weight: 700;
 }
 
-/* Find a mission: four plain selects. */
-.fl-find {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.75rem 1rem;
-}
-@media (min-width: 480px) and (max-width: 899px) {
-  .fl-find {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.fl-find-field {
-  display: grid;
-  gap: 0.25rem;
-  min-width: 0;
-}
-.fl-find label {
-  color: #17324d;
-  font-weight: 700;
-}
-.fl-find select {
-  inline-size: 100%;
-  min-height: 48px;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid #7d8f99;
-  border-radius: 0.6rem;
-  background: #fff;
-  color: #24323f;
-  font: inherit;
-}
-.fl-find select:focus-visible {
-  outline: 3px solid #9a5b00;
-  outline-offset: 2px;
-}
-.fl-more-filters {
-  margin-block: 0.75rem;
-}
-.fl-more-filters > summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: #17324d;
-  font-weight: 700;
-  cursor: pointer;
-}
-.fl-more-filters > .fl-verb-row {
-  margin-block: 0.5rem 1rem;
-}
-.fl-find-count {
-  margin: 0.25rem 0 0.75rem;
-  color: #24323f;
-  font-weight: 700;
-}
-/* Explore: museums, worlds and studios, one step below the missions. */
-.fl-explore-more {
-  border-block: 2px solid #17324d;
-}
-.fl-explore-more > summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  min-height: 64px;
-  padding-block: 0.9rem;
-  cursor: pointer;
-}
-.fl-explore-name {
-  color: #17324d;
-  font-size: 1.3rem;
-  font-weight: 700;
-}
-.fl-explore-line {
-  color: #24323f;
-}
-.fl-explore-more[open] {
-  padding-block-end: 1.5rem;
-}
 /* Phone: the one action sits right under the heading, on the first screen in both languages. */
 @media (max-width: 559px) {
   .fl-front-lead,
@@ -279,58 +202,4 @@
   .fl-front .flm-label.is-street {
     font-size: 29px;
   }
-}
-/* The three folds under the missions (Explore, guides, educator notes) read as one family: same box, same height,
-   same gap (the site's own chevron draws the arrow). */
-.fl-explore-more,
-.fl-guides-fold,
-.fl-educator-fold {
-  margin-block: 0;
-  padding: 0;
-  border: 1.5px solid var(--fl-border, #d9d2c0);
-  border-radius: 0.9rem;
-  background: #fff;
-}
-.fl-explore-more > summary,
-.fl-guides-fold > summary,
-.fl-educator-fold > summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.15rem 1rem;
-  min-height: 56px;
-  padding: 0.75rem 3rem 0.75rem 1.1rem;
-  color: #17324d;
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1.3;
-  cursor: pointer;
-  list-style: none;
-}
-.fl-explore-more > summary::-webkit-details-marker,
-.fl-guides-fold > summary::-webkit-details-marker,
-.fl-educator-fold > summary::-webkit-details-marker {
-  display: none;
-}
-.fl-explore-name {
-  font-size: 1.05rem;
-}
-.fl-explore-line {
-  font-size: 0.95rem;
-  font-weight: 400;
-}
-.fl-explore-more[open] {
-  padding-block-end: 1rem;
-}
-.fl-explore-more[open] > :not(summary),
-.fl-educator-fold[open] > :not(summary) {
-  margin-inline: 1.1rem;
-}
-.fl-guides-fold > .fl-row-list {
-  padding: 0 1.1rem 1rem;
-}
-/* The page grid already puts 2.25rem between sections; the three folds sit closer, as one stack. */
-.fl-explore-more + .fl-guides-fold,
-.fl-guides-fold + .fl-educator-fold {
-  margin-top: -1.5rem;
 }

@@ -12,12 +12,6 @@ import {
   liveCardHTML,
   storyLines,
 } from "../access-practice-lab/src/future-language/live-card.js";
-import {
-  missionMinutes,
-  missionSubject,
-  readFinder,
-  SUBJECTS,
-} from "../access-practice-lab/src/future-language/mission-finder.js";
 import { makeI18n } from "../access-practice-lab/src/i18n.js";
 import { STUDIO_APP_PAGES } from "../access-practice-lab/src/studio-app.js";
 import { BASE, toHtml } from "../access-practice-lab/src/util.js";
@@ -35,30 +29,15 @@ const hubHtml = (band, ui = {}, state = { evidence: [], activeDrafts: {}, active
   );
 const playHtml = (band) => hubHtml(band);
 
-// Joel's brief of 2026-12-15 puts Start, Continue and Find a mission first and the rest behind Explore.
-test("hub: the mission finder leads; museums, practice and play sit in one Explore fold with a jump bar", () => {
+test("hub: Explore shows museums, missions, practice and play in the open, with a jump bar", () => {
   const out = hubHtml("3-5");
-  for (const id of ["flPlacesTitle", "flPracticeTitle", "flPlayTitle"]) {
+  for (const id of ["flPlacesTitle", "flPickTitle", "flPracticeTitle", "flPlayTitle"]) {
     assert.match(out, new RegExp(`id="${id}"`), id);
     assert.match(out, new RegExp(`data-fl-section-jump="${id}"`), `jump ${id}`);
   }
-  const order = [
-    "flPickTitle",
-    'id="flExplore"',
-    "flPlacesTitle",
-    "flPracticeTitle",
-    "flPlayTitle",
-  ];
-  const at = order.map((s) => out.indexOf(s));
   assert.ok(
-    at.every((n, i) => n > (at[i - 1] ?? -1)),
-    `${order} in order: ${at}`,
-  );
-  assert.doesNotMatch(out, /id="flExplore" open/, "Explore starts closed");
-  assert.match(
-    hubHtml("3-5", { exploreOpen: true }),
-    /id="flExplore"\s+open/,
-    "?show=explore opens it",
+    out.indexOf("flPlacesTitle") < out.indexOf("flPickTitle"),
+    "museums and adventures come before the mission grid",
   );
   assert.doesNotMatch(out, /fl-more-play|Start here|fl-lab-card|fl-feature/);
 });
@@ -83,30 +62,6 @@ test("hub: the front door starts the 90-second mission in one action, and Contin
   assert.match(cover("6-8", fresh), /data-fl-open="c68-heat-action-council"/);
   for (const band of ["K", "1", "2-3"])
     assert.match(cover(band, fresh), /fl-mission-cover[\s\S]*\/quick"/, band);
-});
-
-test("hub: missions are found by grade, skill, class time and subject, and every mission can be found", () => {
-  const out = hubHtml("6-8");
-  for (const name of ["grade", "skill", "time", "subject"])
-    assert.match(out, new RegExp(`data-fl-find="${name}"`));
-  const ids = (html) =>
-    [...html.matchAll(/fl-mcard-open" data-fl-open="([^"]+)"/g)].map((m) => m[1]);
-  const math = ids(hubHtml("6-8", { find: { subject: "MA" } }));
-  assert.ok(math.length > 0);
-  for (const id of math)
-    assert.match(ALL_MISSIONS.find((m) => m.id === id).widaStandard, /^ELD-MA/);
-  for (const id of ids(hubHtml("6-8", { find: { time: "15" } })))
-    assert.ok(missionMinutes(ALL_MISSIONS.find((m) => m.id === id)) <= 15, id);
-  for (const m of ALL_MISSIONS)
-    assert.ok(
-      SUBJECTS.some((s) => s.id === missionSubject(m)),
-      m.id,
-    );
-  assert.deepEqual(readFinder({ skill: "x", time: "7", subject: "<b>" }), {
-    skill: "all",
-    time: "all",
-    subject: "all",
-  });
 });
 
 test("hub: every destination is visible on the Explore page for every grade band", () => {
@@ -142,8 +97,7 @@ test("hub: missions are chosen by what you want to do; the lab is a labelled sel
     "everything plus four plain-language choices",
   );
   assert.match(out, /<select id="flLabSelect"[^>]*data-fl-filter-select/);
-  const labSelect = out.slice(out.indexOf('id="flLabSelect"')).split("</select>")[0];
-  assert.equal((labSelect.match(/<option /g) || []).length, 7, "all labs plus the six");
+  assert.equal((out.match(/<option /g) || []).length, 7, "all labs plus the six");
   const chosen = hubHtml("3-5", { systemFilter: "voice" });
   assert.match(chosen, /<option value="voice"\s+selected>/);
   assert.match(chosen, /Show all missions/);

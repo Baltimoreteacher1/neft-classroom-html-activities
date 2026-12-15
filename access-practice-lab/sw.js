@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "6352a44ebfa6";
+const BUILD_HASH = "825c91776ef4";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=c7c32",
   "/access-practice-lab/home.css?v=4414b",
@@ -840,8 +840,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/evidence-prompts.js?v=bac48",
   "/access-practice-lab/src/future-language/front-door.js?v=685f7",
   "/access-practice-lab/src/future-language/garden3d.js?v=1ebd5",
-  "/access-practice-lab/src/future-language/hub-top.js?v=e8318",
-  "/access-practice-lab/src/future-language/hub-view.js?v=1e089",
+  "/access-practice-lab/src/future-language/hub-top.js?v=b72a7",
+  "/access-practice-lab/src/future-language/hub-view.js?v=64f2e",
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
   "/access-practice-lab/src/future-language/immersion.js?v=c9b40",
   "/access-practice-lab/src/future-language/keep-lines.js?v=8938e",
@@ -858,8 +858,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/loop-parts.js?v=da077",
   "/access-practice-lab/src/future-language/loop-quick.js?v=48847",
   "/access-practice-lab/src/future-language/loop-short.js?v=acbba",
-  "/access-practice-lab/src/future-language/mission-finder.js?v=57607",
   "/access-practice-lab/src/future-language/mission-kit.js?v=d1e1e",
+  "/access-practice-lab/src/future-language/mission-time.js?v=8a243",
   "/access-practice-lab/src/future-language/missions-35.js?v=438a1",
   "/access-practice-lab/src/future-language/missions-68.js?v=b0e61",
   "/access-practice-lab/src/future-language/missions-68b.js?v=c5f59",
@@ -1838,7 +1838,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family.js?v=71524",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
   "/access-practice-lab/src/views/four-domains.js?v=d6a25",
-  "/access-practice-lab/src/views/future-language.js?v=d5986",
+  "/access-practice-lab/src/views/future-language.js?v=3e6d9",
   "/access-practice-lab/src/views/future-quick.js?v=4833b",
   "/access-practice-lab/src/views/games.js?v=2fda5",
   "/access-practice-lab/src/views/goals.js?v=3dbce",
