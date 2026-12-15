@@ -611,6 +611,63 @@ function buildOptions(problem) {
   return wrap;
 }
 
+/**
+ * Step guide for distributive-property problems: shows the multiply-both steps on the expression in the prompt.
+ * It never computes a product, so it shows the method without giving the answer.
+ */
+function buildDistributeGuide(problem) {
+  const hintText = `${problem.hint?.en ?? ""} ${problem.prompt?.en ?? ""}`;
+  if (!/distribut/i.test(hintText) || problem.type === "power") return null;
+  const pattern = /(\d+)\s*\(\s*([0-9a-z]+)\s*([+-])\s*([0-9a-z]+)\s*\)/i;
+  const match = pattern.exec(problem.prompt?.en ?? "");
+  if (!match) return null;
+  const [, outside, first, sign, second] = match;
+  const es = state.lang === "es";
+  const box = document.createElement("div");
+  box.className = "dist-guide";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", es ? "Guía para distribuir" : "How to distribute");
+  const title = document.createElement("p");
+  title.className = "dist-title";
+  title.textContent = es ? "3 pasos para distribuir" : "3 steps to distribute";
+  const row = document.createElement("div");
+  row.className = "dist-row";
+  row.setAttribute("aria-hidden", "true");
+  for (const [cls, text] of [
+    ["dist-out", outside],
+    ["dist-sym", "("],
+    ["dist-a", first],
+    ["dist-sym", sign],
+    ["dist-b", second],
+    ["dist-sym", ")"],
+  ]) {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = text;
+    row.append(span);
+  }
+  const steps = document.createElement("ol");
+  steps.className = "dist-steps";
+  const lines = es
+    ? [
+        `Multiplica ${outside} por el primer término (${first}).`,
+        `Multiplica ${outside} por el segundo término (${second}).`,
+        `Une los dos resultados con ${sign}.`,
+      ]
+    : [
+        `Multiply ${outside} by the first term (${first}).`,
+        `Multiply ${outside} by the second term (${second}).`,
+        `Join the two results with ${sign}.`,
+      ];
+  for (const text of lines) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    steps.append(li);
+  }
+  box.append(title, row, steps);
+  return box;
+}
+
 function buildPower(problem) {
   const wrap = document.createElement("div");
   wrap.className = "power-build";
@@ -708,14 +765,47 @@ function buildPower(problem) {
     draw();
     syncPowerVisuals();
   });
-  exponentRow.append(exponentLabel, entry);
+  const stepper = document.createElement("span");
+  stepper.className = "exponent-stepper";
+  const nudge = (delta) => {
+    if (state.correct || entry.disabled) return;
+    const next = Math.min(12, Math.max(1, (Number.parseInt(entry.value, 10) || 0) + delta));
+    entry.value = String(next);
+    entry.dispatchEvent(new Event("input", { bubbles: true }));
+    play("click");
+  };
+  const stepButton = (symbol, delta, en, es) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "step-btn";
+    button.textContent = symbol;
+    button.setAttribute("aria-label", state.lang === "es" ? es : en);
+    button.addEventListener("click", () => nudge(delta));
+    return button;
+  };
+  entry.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      nudge(1);
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      nudge(-1);
+    }
+  });
+  stepper.append(
+    stepButton("−", -1, "Make the exponent smaller", "Bajar el exponente"),
+    entry,
+    stepButton("+", 1, "Make the exponent bigger", "Subir el exponente"),
+  );
+  exponentRow.append(exponentLabel, stepper);
   wrap.insertBefore(exponentRow, preview);
   const baseLabel = wrap.querySelector(".power-row .power-label");
   if (baseLabel) baseLabel.textContent = state.lang === "es" ? "Haz clic en la base" : "Click a base";
   draw();
   wrap.readResponse = () => ({ base: picked.base, exponent: Number(picked.exponent) });
   wrap.lock = () => {
-    for (const button of wrap.querySelectorAll(".tile")) button.disabled = true;
+    for (const button of wrap.querySelectorAll(".tile, .step-btn")) button.disabled = true;
     entry.disabled = true;
   };
   return wrap;
@@ -730,7 +820,7 @@ function buildFields(problem) {
     label.className = `field w-${field.width || "md"}`;
     const caption = document.createElement("span");
     caption.className = "field-label";
-    caption.textContent = t(field.label);
+    caption.textContent = (problem.fields.length > 1 ? `${inputs.size + 1}. ` : "") + t(field.label);
     const row = document.createElement("span");
     row.className = "field-row";
     if (field.prefix) {
@@ -1098,6 +1188,8 @@ function renderProblem() {
   if (problem.type === "choice" || problem.type === "multi") control = buildOptions(problem);
   else if (problem.type === "power") control = buildPower(problem);
   else control = buildFields(problem);
+  const guide = buildDistributeGuide(problem);
+  if (guide) els.answer.append(guide);
   els.answer.append(control);
   els.answer._control = control;
 

@@ -149,14 +149,16 @@ export function buildSymbolPad(inputs, getLang, onTap) {
     { label: "k", insert: "k" },
     { label: "b", insert: "b" },
     { label: "t", insert: "t" },
-    { label: "^", insert: "^" },
-    { label: "²", insert: "²" },
-    { label: "³", insert: "³" },
+    { label: "²", insert: "²", en: "Square (exponent 2)", es: "Al cuadrado (exponente 2)" },
+    { label: "³", insert: "³", en: "Cube (exponent 3)", es: "Al cubo (exponente 3)" },
+    { label: "^", insert: "^", en: "Exponent sign", es: "Signo de exponente" },
+    { label: "·", insert: "·", en: "Times", es: "Por" },
     { label: "+", insert: "+" },
     { label: "−", insert: "-" },
     { label: "(", insert: "(" },
     { label: ")", insert: ")" },
     { label: "½", insert: "1/2" },
+    { label: "⌫", insert: "", back: true, en: "Delete one character", es: "Borrar un carácter" },
   ];
 
   for (const tok of tokens) {
@@ -166,15 +168,16 @@ export function buildSymbolPad(inputs, getLang, onTap) {
     btn.textContent = tok.label;
     btn.setAttribute(
       "aria-label",
-      getLang() === "es" ? `Insertar ${tok.label}` : `Insert ${tok.label}`,
+      tok.en ? (getLang() === "es" ? tok.es : tok.en) : getLang() === "es" ? `Insertar ${tok.label}` : `Insert ${tok.label}`,
     );
     btn.addEventListener("click", () => {
       if (!activeInput || activeInput.disabled) return;
       const start = activeInput.selectionStart ?? activeInput.value.length;
       const end = activeInput.selectionEnd ?? activeInput.value.length;
       const val = activeInput.value;
-      activeInput.value = val.slice(0, start) + tok.insert + val.slice(end);
-      const caret = start + tok.insert.length;
+      const from = tok.back && start === end ? Math.max(0, start - 1) : start;
+      activeInput.value = val.slice(0, from) + tok.insert + val.slice(end);
+      const caret = from + tok.insert.length;
       activeInput.focus();
       try {
         activeInput.setSelectionRange(caret, caret);
