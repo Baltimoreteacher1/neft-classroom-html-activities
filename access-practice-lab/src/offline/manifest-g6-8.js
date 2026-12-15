@@ -198,7 +198,7 @@ export default {
   ["src/stt.js?v=2ac7de",4090,"2ac7de58914c29800b51703a13e19da6"],
   ["src/studio-app.js?v=d58efa",8005,"d58efa268e34549549beb833dd385381"],
   ["src/studio-ui.js?v=d1d38b",26132,"d1d38b2902eaa5e7aab626ca9fe4866a"],
-  ["src/studio-video-mount.js?v=fd8e76",4071,"fd8e769851c56923665bec0fe2dbc9fa"],
+  ["src/studio-video-mount.js?v=84d15b",4390,"84d15b2d2a158a218a11c706d7aa285f"],
   ["src/studio-video-routes.js?v=bdd08b",7624,"bdd08b0c56766e27dc65358e64e15ee1"],
   ["src/sync.js?v=b3e398",1573,"b3e398476cee3a25debd83232981515a"],
   ["src/task-steps.js?v=2ce330",6739,"2ce3301fbe1cecb34e64b24784106281"],

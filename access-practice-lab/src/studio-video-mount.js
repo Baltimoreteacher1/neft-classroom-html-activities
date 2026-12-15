@@ -78,6 +78,9 @@ export async function mountStudioVideo(root, pathname, isCurrent = () => true) {
     document.head.append(link);
   }
   placeCard(root, entry.html, entry);
+  // The videos are narrated and captioned in English whatever language the interface is in, so a screen reader must
+  // read the card's title, description and fallback link as English (and the Español-mode leak scan skips it).
+  root.querySelector(`studio-video[data-id="${entry.id}"]`)?.setAttribute("lang", "en");
   try {
     await import(PLAYER);
     if (!isCurrent()) root.querySelector(`studio-video[data-id="${entry.id}"]`)?.remove();

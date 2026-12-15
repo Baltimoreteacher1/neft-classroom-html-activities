@@ -126,8 +126,9 @@ const ROUTES = [
 // Unicode letter boundaries avoid reading Spanish words such as "Noté" as
 // the English function word "not" (JavaScript's \b treats accented letters
 // as non-word characters without the Unicode property check).
+// "has" is not listed: it is Spanish too ("todavía no has hecho"), so it flagged correct Spanish sentences.
 const ENGLISH =
-  /(?<!\p{L})(the|your|you|and|with|for|this|that|from|are|is|will|can|not|have|has|an|of|to|in|on|or|each|then|next|back|start|choose|open|save|close|continue|practice|listen|read|write|speak|try|check|answer)(?!\p{L})/iu;
+  /(?<!\p{L})(the|your|you|and|with|for|this|that|from|are|is|will|can|not|have|an|of|to|in|on|or|each|then|next|back|start|choose|open|save|close|continue|practice|listen|read|write|speak|try|check|answer)(?!\p{L})/iu;
 const STRONG =
   /(?<!\p{L})(the|your|you|and|with|this|that|from|are|will|can|have|each|then)(?!\p{L})/iu;
 
