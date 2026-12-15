@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "6c6324848b52";
+const BUILD_HASH = "042d57ec1052";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=df1e7",
   "/access-practice-lab/home.css?v=4414b",
@@ -33,7 +33,8 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/audio-session.js?v=eaeee",
   "/access-practice-lab/src/waveform.js?v=8805b",
   "/access-practice-lab/src/speech.js?v=21d04",
-  "/access-practice-lab/src/glossary.js?v=dfc6e",
+  "/access-practice-lab/src/glossary.js?v=8a189",
+  "/access-practice-lab/src/term-pictures.js?v=9f363",
   "/access-practice-lab/src/evidence-ui.js?v=3b557",
   "/access-practice-lab/src/lang/evidence-notebook.js?v=28c0a",
   "/access-practice-lab/src/lang/analyze.js?v=8ce4f",
@@ -154,7 +155,7 @@ const PRECACHE_CORE = [
 ];
 const PRECACHE_MORE = [
   "/access-practice-lab/library.css?v=99001",
-  "/access-practice-lab/studio.css?v=9eb80",
+  "/access-practice-lab/studio.css?v=88f67",
   "/access-practice-lab/launch-studio.css?v=031a9",
   "/access-practice-lab/sim.css?v=9a3c7",
   "/access-practice-lab/intel.css?v=3558c",
@@ -206,7 +207,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/games-n.css?v=db27a",
   "/access-practice-lab/games-o.css?v=baa1f",
   "/access-practice-lab/games-p.css?v=cb078",
-  "/access-practice-lab/labs.css?v=e08a0",
+  "/access-practice-lab/labs.css?v=3bef1",
   "/access-practice-lab/acc-engine.css?v=fb525",
   "/access-practice-lab/scaffold.css?v=ba7c9",
   "/access-practice-lab/studio-labs.css?v=9a10c",
@@ -223,7 +224,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/goals.css?v=e727e",
   "/access-practice-lab/reading-path.css?v=460d1",
   "/access-practice-lab/boards.css?v=1c12e",
-  "/access-practice-lab/adventures.css?v=dcd92",
+  "/access-practice-lab/adventures.css?v=1d1fa",
   "/access-practice-lab/language-games.css?v=2625e",
   "/access-practice-lab/book-collab.css?v=ed2f2",
   "/access-practice-lab/wayfinding.css?v=391c2",
@@ -990,10 +991,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/intro/explore.js?v=4e978",
   "/access-practice-lab/src/intro/family-data.js?v=62655",
   "/access-practice-lab/src/intro/family-guide-data.js?v=f67d3",
-  "/access-practice-lab/src/intro/family-help.js?v=7ce81",
+  "/access-practice-lab/src/intro/family-help.js?v=b1a89",
   "/access-practice-lab/src/intro/family-k2-data.js?v=a5fe2",
   "/access-practice-lab/src/intro/family-messages.js?v=9a72c",
-  "/access-practice-lab/src/intro/family-start.js?v=59e36",
+  "/access-practice-lab/src/intro/family-start.js?v=cb898",
   "/access-practice-lab/src/intro/family.js?v=870ce",
   "/access-practice-lab/src/intro/guide-art.js?v=310c6",
   "/access-practice-lab/src/intro/guide-knowledge.js?v=063ee",
@@ -1735,7 +1736,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/accessibility.js?v=512c6",
   "/access-practice-lab/src/views/activity-studio.js?v=f25a9",
   "/access-practice-lab/src/views/activity.js?v=34f1e",
-  "/access-practice-lab/src/views/adventures-scenes.js?v=8899b",
+  "/access-practice-lab/src/views/adventures-scenes.js?v=c1306",
   "/access-practice-lab/src/views/adventures.js?v=e66b5",
   "/access-practice-lab/src/views/arena.js?v=3c53f",
   "/access-practice-lab/src/views/art-museum-domains.js?v=0d529",
@@ -1877,7 +1878,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/reader.js?v=03b0c",
   "/access-practice-lab/src/views/reading-log.js?v=23036",
   "/access-practice-lab/src/views/reading-room-support.js?v=31bdf",
-  "/access-practice-lab/src/views/reading-room.js?v=c8a82",
+  "/access-practice-lab/src/views/reading-room.js?v=61fc5",
   "/access-practice-lab/src/views/reading-xray-styles.js?v=fbd31",
   "/access-practice-lab/src/views/reading-xray.js?v=17075",
   "/access-practice-lab/src/views/ready-plan.js?v=65abb",
@@ -2130,7 +2131,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/vocab-ecosystem/registry.js?v=e69b2",
   "/access-practice-lab/src/vocab-ecosystem/speech.js?v=dc8e7",
   "/access-practice-lab/src/vocab-ecosystem/store.js?v=0e709",
-  "/access-practice-lab/src/vocab-ecosystem/ui.js?v=60a65",
+  "/access-practice-lab/src/vocab-ecosystem/ui.js?v=ce0af",
   "/access-practice-lab/src/vocab-ecosystem/views/reading-studio.js?v=89292",
   "/access-practice-lab/src/vocab-ecosystem/views/vocab-classroom.js?v=8b8dd",
   "/access-practice-lab/src/vocab-ecosystem/views/vocab-esol.js?v=9c6f6",
@@ -2409,6 +2410,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/content/subjects-index.json",
   "/access-practice-lab/content/talk/scenes.json",
   "/access-practice-lab/content/talk-table.json",
+  "/access-practice-lab/content/term-pictures.json",
   "/access-practice-lab/content/tests/g35-form-a.json",
   "/access-practice-lab/content/tests/g35-form-b.json",
   "/access-practice-lab/content/tests/g35-listening-mini.json",
