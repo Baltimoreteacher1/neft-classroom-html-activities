@@ -1321,3 +1321,12 @@ Promise.all([
   if (idx) T.studio = idx;
   draw();
 });
+
+// Another tab (Strategy Studio, another Hub tab) changed the shared roster or official results:
+// reload them so this tab's next persist() does not write back a stale copy.
+addEventListener("storage", (e) => {
+  if (e.key === KEY) T.students = read(KEY, []).map(upgradeStudent);
+  else if (e.key === OFFICIAL_KEY) T.official = read(OFFICIAL_KEY, {});
+  else return;
+  draw();
+});
