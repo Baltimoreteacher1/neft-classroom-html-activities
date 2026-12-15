@@ -32,6 +32,7 @@ const preload = (f) => `<link rel="preload" href="${f}" as="font" type="font/wof
 // sections (Practice, Teacher Tools, Content + Language, ACCESS Guide, About) are in the footer.
 export const NAV = [
   { key: "teachers", href: "/access-teacher/", i18n: "nav.teachers", label: "Teachers" },
+  { key: "strategies", href: "/strategies/", i18n: "nav.strategies", label: "Strategy Studio" },
   {
     key: "students",
     href: "/access-practice-lab/students",
@@ -50,6 +51,7 @@ export const NAV = [
 
 /** Which header link a front-layer page belongs under: its audience, from its section and path. */
 export function audienceFor(navKey, path = "") {
+  if (path.startsWith("/strategies/")) return "strategies";
   if (path.startsWith("/access-guide/families")) return "families";
   if (navKey === "connect") return "connect";
   if (navKey === "practice") return "students";
@@ -163,6 +165,7 @@ function footer(noSignals) {
         ["/tools/", "Teacher Tools", "nav.tools"],
         ["/content/", "Content + Language", "nav.content"],
         ["/access-teacher/", "Teacher Hub", "footer.hub"],
+        ["/strategies/", "Strategy Studio", "footer.strategies"],
         ["/bcpss-teachers", "BCPSS curriculum bridges", "footer.bcpss"],
         [
           "/math/fluency-lab/lab.html?view=teacher",

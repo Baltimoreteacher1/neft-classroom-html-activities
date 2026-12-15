@@ -19,6 +19,7 @@ import { loadData } from "./site/data.mjs";
 import { spriteSvg } from "./site/icons.mjs";
 import { pathfinderTrees } from "./site/pathfinder.mjs";
 import { postcardCatalog } from "./site/postcards.mjs";
+import { strategyFiles } from "./site/strategies.mjs";
 import { hashFile } from "./site/util.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -56,6 +57,8 @@ const files = new Map(); // relative path under lp/ -> content
 const { pages, searchIndex, routes, unitsForTools } = renderAll(data, assets);
 for (const p of pages) files.set(path.join(p.path.replace(/^\//, ""), "index.html"), p.html);
 files.set("assets/icons.svg", spriteSvg());
+// Strategy Studio: the catalog index, one data file per strategy, mission links and reference data (pages/*.js read them).
+for (const [rel, content] of strategyFiles(data.strategies)) files.set(rel, content);
 files.set("assets/search-index.json", `${JSON.stringify(searchIndex)}\n`);
 // The page needs the concepts and suggestions; "surfaces" is already folded into the index entries.
 const { _about, surfaces, ...searchAliases } = data.searchAliases;

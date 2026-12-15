@@ -112,6 +112,13 @@ function resolvesLocally(u) {
     return true;
   if (inventoryOk.has(p) || inventoryOk.has(p.replace(/\/$/, "")) || inventoryOk.has(`${p}/`))
     return true;
+  // Language Quest missions are routes inside the Practice Lab app (_redirects sends /access-practice-lab/* to its
+  // index.html). A mission link resolves only when that mission's content file exists.
+  const quest = /^\/access-practice-lab\/quest\/(?:mission|teacher)\/([a-z0-9-]+)$/.exec(p);
+  if (quest)
+    return fs.existsSync(
+      path.join(ROOT, "access-practice-lab/content/quest/missions", `${quest[1]}.json`),
+    );
   return false;
 }
 function linkGate(list) {

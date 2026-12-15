@@ -76,6 +76,7 @@ import {
 import { retellCss, retellData } from "./retell.mjs";
 import { completeSearchIndex } from "./search-index.mjs";
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
+import { missionStrategiesBlock, strategyPages, stringsForPage } from "./strategies.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, raw, SITE } from "./util.mjs";
@@ -141,7 +142,7 @@ ${door("plan", "aud-esol-educator", "door.plan", "I'm planning a lesson", "door.
 ${tryItSection()}
 ${pathfinderSection(data, assets)}
 <section class="section at-early-callout" aria-labelledby="early-start"><h2 id="early-start" data-i18n="early.homeTitle">Starting in Kindergarten, Grade 1, or Grades 2–3?</h2><p data-i18n="early.homeText">Open the early-grade paths for picture-rich stories, sound and word play, short writing, and six guided Grades 2–3 lessons.</p><p><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.homeCta">Explore K–3 practice</a></p></section>
-<p class="below-doors"><span data-i18n="home.also">Also here:</span> <a href="/access-guide/families/" data-i18n="home.families">Families: practice at home</a> · <a href="/access-guide/families/resources/" data-i18n="home.familyResources">Family Resources</a> · <a href="/bcpss-teachers" data-i18n="home.bcpss">Baltimore City teachers: curriculum bridges</a> · <a href="/access-practice-lab/" data-i18n="home.lab">The full ACCESS Practice Lab</a></p>
+<p class="below-doors"><span data-i18n="home.also">Also here:</span> <a href="/access-guide/families/" data-i18n="home.families">Families: practice at home</a> · <a href="/access-guide/families/resources/" data-i18n="home.familyResources">Family Resources</a> · <a href="/bcpss-teachers" data-i18n="home.bcpss">Baltimore City teachers: curriculum bridges</a> · <a href="/access-practice-lab/" data-i18n="home.lab">The full ACCESS Practice Lab</a> · <a href="/strategies/" data-i18n="home.strategies">Teachers: Strategy Studio</a></p>
 <section class="strip" aria-labelledby="new-title"><h2 id="new-title"><span data-i18n="home.new">New this month</span> · ${data.updates.month}</h2>
 <ul>${data.updates.items.slice(0, 4).map((u) => html`<li><a href="${u.href}">${u.label}</a></li>`)}</ul></section>
 </div>`;
@@ -208,8 +209,11 @@ export function renderAll(data, assets) {
   const pages = [];
   const routes = [];
   const searchIndex = [];
+  // Strategy Studio strings (ss.*) ship only on /strategies/ pages, so every other page keeps its i18n block size.
+  const i18nOther = Object.fromEntries(Object.entries(i18n).filter(([k]) => !k.startsWith("ss.")));
   const add = (p) => {
-    const htmlText = page({ ...p, assets, i18n, languages });
+    const strings = p.i18nScript ? stringsForPage(i18n, p.i18nScript) : i18nOther;
+    const htmlText = page({ ...p, assets, i18n: strings, languages });
     pages.push({ path: p.path, html: htmlText });
     routes.push({ path: p.path, title: p.title, noindex: !!p.noindex, mic: !!p.mic });
   };
@@ -335,7 +339,7 @@ export function renderAll(data, assets) {
           { label: m.title.en, href: missionPath(m) },
         ],
         hero: missionHero(m),
-        body: missionPage(m),
+        body: `${missionPage(m)}${missionStrategiesBlock(m.id, data.strategies, i18n)}`,
         scripts: [mAssets.script],
         styles: [mAssets.style],
         data: { "mission-data": missionClientData(m, c), "sets-index": data.setsIndex },
@@ -881,6 +885,8 @@ export function renderAll(data, assets) {
     scripts: ["/lp/assets/styleguide.js"],
     noindex: true,
   });
+
+  strategyPages(data.strategies, i18n, { add, push: (e) => searchIndex.push(e) });
 
   return {
     pages,
