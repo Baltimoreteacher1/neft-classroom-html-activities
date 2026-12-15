@@ -1,7 +1,7 @@
 // Student Hub navigation pieces (src/views/students.js): the inline grade switcher, the grade chooser and the
 // secondary doors into the rest of the lab. Every choice is a URL so browser Back always works.
 import { isEarlyBand } from "../bands.js";
-import { GRADE_PICKS } from "../grade-bands.js";
+import { GRADE_PICKS, pickLabel } from "../grade-bands.js";
 import { ACCESS_LAB_FLAGS } from "../lang/feature-flags.js";
 import { DEST_BY_ID, SECTION_BY_ID } from "../sitemap.js";
 import { BASE, html, icon } from "../util.js";
@@ -86,7 +86,7 @@ export function gradeSwitcherHTML(I, activePick, skill = "") {
             href="${hubUrl(p.id, b, extra)}"
             data-student-grade-pill="${p.id}"
             aria-current="${p.id === activePick ? "true" : "false"}"
-            aria-label="${I.S(p.name[0], p.name[1])}"
+            aria-label="${I.S(...pickLabel(p))}"
             title="${I.S(p.name[0], p.name[1])}"
             >${I.T(label[0], label[1])}</a
           >
@@ -108,7 +108,7 @@ const GRADE_ART = {
 export function gradePickerHTML(I, chosen) {
   return html`<section class="stu-step stu-grade" aria-labelledby="stuGradeLabel">
     <h2 class="stu-step-title" id="stuGradeLabel">
-      ${I.T("Tap your grade to start.", "Toca tu grado para empezar.")}
+      ${I.T("Tap your grade to start. You do not need a name or an account.", "Toca tu grado para empezar. No necesitas nombre ni cuenta.")}
     </h2>
     <ul class="stu-grade-btns" role="list">
       ${GRADE_PICKS.map((p) => {

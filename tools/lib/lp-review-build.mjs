@@ -27,6 +27,32 @@ const withoutReview = (json) => {
   return rest;
 };
 
+// Instructional packs (tools/lp/data/packs). The review files are served as they are, so a pack's block lists only the student side;
+// the teacher side (sample responses, answer key) is in the block's digest, so changing it still makes a review stale.
+const LESSON_PACKS = "tools/lp/data/packs";
+const PACK_DISCIPLINE = { "social-studies": "social studies" };
+async function lessonPackBlock(read, name) {
+  const file = `${LESSON_PACKS}/${name}`;
+  // Approval records are about the text, not part of it.
+  const { status: _status, reviews: _reviews, ...content } = JSON.parse(read(file));
+  const { teacher: _teacher, ...open } = content;
+  const pairs = collectPairs(open);
+  if (pairs.length !== countSpanishSlots(open))
+    throw new Error(
+      `${file}: ${pairs.length} items found for ${countSpanishSlots(open)} Spanish strings`,
+    );
+  return {
+    id: `lp:packs:${content.id}`,
+    group: "packs",
+    title: `Lesson pack: ${content.title.en}`,
+    subject: PACK_DISCIPLINE[content.subject] ?? content.subject,
+    targets: lessonTargets(content.subject),
+    surfaces: ["tools/lp/site/packs.mjs"],
+    sources: [{ file, digest: await contentHash(content) }],
+    pairs,
+  };
+}
+
 async function fileDigest(read, file, whole) {
   return whole ? contentHash(withoutReview(JSON.parse(read(file)))) : null;
 }
@@ -216,6 +242,10 @@ export async function collectBlocks({ read, list }) {
     targets: SPANISH,
     surfaces: FOOTER,
   });
+  // Draft packs stay off the public queue; LP_PREVIEW=1 lists them for a local review.
+  if (process.env.LP_PREVIEW)
+    for (const name of jsonIn(list, LESSON_PACKS).filter((n) => !n.startsWith("_")))
+      blocks.push(await lessonPackBlock(read, name));
   blocks.push(...(await bucketed({ read, list })));
   return blocks;
 }

@@ -1,7 +1,7 @@
 // Resource Finder filters: which facets exist, how the URL carries them, and how results are filtered and counted.
 // Pure (no DOM): the /search view and Node tests share it.
 //
-//   URL  /access-practice-lab/search?q=&for=&grades=&all=1&skill=&kind=&format=&time=
+//   URL  /access-practice-lab/search?q=&for=&grades=&all=1&skill=&kind=&format=&time=&rl=
 //   state = readState(searchParams, band)  ->  url = writeState(state, searchParams)
 //
 // A value is offered only when the documents carry it (counts come from the current results, and a value with zero
@@ -84,6 +84,13 @@ const valid = (list, v) => (list.some(([id]) => id === v) ? v : "");
 // Before the finder, ?kind= named a search kind (page, practice, studio, word); those still mean something here.
 const LEGACY_KIND = { page: "" };
 
+// The language facet's own parameter. It used to be `lang`, the site-wide interface language, so ?lang=en turned on the
+// "English" filter and choosing "Bilingual" wrote a language the site does not have. `lang=bilingual` in an old link
+// still means the filter; every other `lang` belongs to the interface and is left alone.
+const LANG_PARAM = "rl";
+const readLanguage = (params) =>
+  params.get(LANG_PARAM) || (params.get("lang") === "bilingual" ? "bilingual" : "");
+
 /** Finder state from URL parameters. `band` is the band the lab is showing (ctx.band). */
 export function readState(params, band) {
   const get = (k) => params.get(k) || "";
@@ -100,7 +107,7 @@ export function readState(params, band) {
     type: valid(TYPE_VALUES, get("type")),
     fn: /^[\p{L}-]{2,32}$/u.test(get("fn")) ? get("fn").toLocaleLowerCase() : "",
     stage: valid(STAGE_VALUES, get("stage")),
-    lang: valid(LANGUAGE_VALUES, get("lang")),
+    lang: valid(LANGUAGE_VALUES, readLanguage(params)),
     tech: valid(TECH_VALUES, get("tech")),
     edit: valid(EDIT_VALUES, get("edit")),
   };
@@ -118,13 +125,15 @@ export function writeState(state, params = new URLSearchParams()) {
   set("kind", state.kind);
   set("format", state.format);
   set("time", state.time);
-  for (const key of ["type", "fn", "stage", "lang", "tech", "edit"]) set(key, state[key]);
+  for (const key of ["type", "fn", "stage", "tech", "edit"]) set(key, state[key]);
+  set(LANG_PARAM, state.lang);
+  if (out.get("lang") === "bilingual") out.delete("lang");
   return out;
 }
 
+const FACETS = ["for", "skill", "kind", "format", "time", "type", "fn", "stage", "lang", "tech", "edit"];
 /** How many filters are on (the grade band is not counted: a band is always chosen). */
-export const activeCount = (s) =>
-  ["for", "skill", "kind", "format", "time", "type", "fn", "stage", "lang", "tech", "edit"].filter((k) => s[k]).length;
+export const activeCount = (s) => FACETS.filter((k) => s[k]).length;
 
 const inBands = (d, bands) => !bands || !d.bands || d.bands.some((b) => bands.includes(b));
 const TESTS = {
@@ -155,6 +164,33 @@ export function applyFilters(docs, state, intentBands, skip = "") {
       if (k !== skip && state[k] && !TESTS[k](d, state[k])) return false;
     return true;
   });
+}
+
+const TAG = { kind: (d) => d.rk, time: (d) => (Number.isFinite(d.minutes) ? "yes" : "") };
+const tagged = (d, k) => Boolean((TAG[k]?.(d) ?? d[k])?.length);
+
+/**
+ * Documents no chosen filter rules out, but that carry no tag for at least one of them: [{ doc, missing: [facet] }].
+ * The page lists them apart as "Not tagged", so a missing tag neither hides a resource nor passes for a match.
+ */
+export function untaggedFor(docs, state, intentBands) {
+  const on = FACETS.filter((k) => state[k]);
+  const bands = bandsFor(state, intentBands);
+  if (!on.length) return [];
+  return docs
+    .filter((d) => inBands(d, bands) && on.every((k) => !tagged(d, k) || TESTS[k](d, state[k])))
+    .map((doc) => ({ doc, missing: on.filter((k) => !tagged(doc, k)) }))
+    .filter((x) => x.missing.length);
+}
+
+/** Which one filter (or the grade) to turn off when nothing is left, most results first: [{ facet, count }]. */
+export function relaxations(docs, state, intentBands) {
+  const list = FACETS.filter((k) => state[k]);
+  if (!intentBands && !state.all && state.band) list.push("band");
+  return list
+    .map((facet) => ({ facet, count: applyFilters(docs, state, intentBands, facet).length }))
+    .filter((r) => r.count > 0)
+    .sort((a, b) => b.count - a.count);
 }
 
 /** { facet: { value: count } } for the values each facet offers, counted with every OTHER filter applied. */

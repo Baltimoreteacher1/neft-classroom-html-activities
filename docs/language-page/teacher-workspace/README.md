@@ -1,0 +1,45 @@
+# Teacher workspace
+
+Free, no account, on this device. Everything a teacher types or imports stays in the browser unless they copy a link or download a file.
+
+## Pages
+
+| Page | What a teacher does | Script |
+| --- | --- | --- |
+| `/strategies/start/` | Picks up the week: create, find, or continue | `pages/week.js` |
+| `/strategies/find/` | Answers two or three questions, or opens the whole map (`#all`, printable) | `pages/find.js`, rules in `flow.js` |
+| `/strategies/lesson/` | Turns slides, a document, a PDF, a curriculum row or an activity into a lesson; edits, previews, teaches, shares | `pages/lesson.js`, `lesson/` |
+| `/strategies/week/` | Plans five days, copies student links, notes how it went, carries work into next week | `pages/week.js`, `week-model.js` |
+| `/strategies/curriculum/` | Imports a scope, checks it, maps its language, updates it later | `pages/curriculum.js`, `curriculum/` |
+| `/strategies/packs/` | Weekly packs. Empty in production until a person approves one | `pages/packs.js` |
+| `/practice/lesson/` and two sample lessons | What students play, with no sign-in | `pages/lesson-play.js`, `lesson/player.js` |
+| `/strategies/account/` | Membership. Local preview only; no route in production | `pages/account.js` |
+
+## Switches, all off in production
+
+`WORKSPACE_ENABLED`, `WORKSPACE_SYNC`, `WORKSPACE_ENTITLEMENTS`, `WORKSPACE_BILLING_SANDBOX`, `WORKSPACE_ORG_PILOT`, `WORKSPACE_STAFF_GRANTS`, `WORKSPACE_SOURCE_IMPORT`. There is no `WORKSPACE_DB` binding. Billing, the school pilot and staff grants also refuse to run in production in code. See `operator-runbook.md`.
+
+## How a lesson is made
+
+1. The file is read in a worker in the browser. Macros, encrypted files, oversized files and scans are refused with a way forward. Lines that look like student information must be taken out first.
+2. Rules in `lesson/facts.js` and `lesson/build.js` look for a ratio, goals, words, a common mistake and questions. Nothing is sent to an AI service.
+3. Each step keeps a pointer to the slide, page or row it came from. A step with no pointer says it came from a template.
+4. A person ticks what they checked. Only then do the link, file, paper and family note open.
+5. `compile()` builds the student copy from an allowed list of fields. Notes, sources, approvals and plain answers are not in it.
+
+A changed curriculum row names the steps that used the old words. The lesson and any link already shared stay as they were.
+
+## Checks
+
+`npm run test:workspace`, `npm run validate:lesson-player`, `npm run verify:workspace-browser` (add `-- --browser webkit`), `node tools/lp/curriculum/curriculum-e2e.mjs`, `node tools/lp/workspace/account-e2e.mjs`.
+
+## Rollback
+
+The pages are additive. Revert the feature commits and rebuild with `npm run build:lp`. Saved plans stay in `lp:workspace` in the browser and nothing else reads that key.
+
+## Known limits
+
+- Pictures from slides are not copied into lessons. The editor lists them so the teacher can describe them.
+- The ratio model is the only mathematical model. Other topics use sorting, ordering, explaining and activities.
+- A student link holds the whole lesson, so a long lesson makes a long link. The editor warns and offers the file.
+- Answers are kept off the page, not secured.

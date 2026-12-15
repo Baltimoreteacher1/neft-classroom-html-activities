@@ -1,0 +1,490 @@
+/* Instructional packs: catalog, teacher page, student pages, projector view and print. Colors come from site.css. */
+
+/* one language at a time on teacher pages; site.js sets data-ui-lang */
+.pk-l-es {
+  display: none;
+}
+:root[data-ui-lang="es"] .pk-l-es {
+  display: inline;
+}
+:root[data-ui-lang="es"] .pk-l-en {
+  display: none;
+}
+
+.pk section {
+  margin-bottom: var(--s4);
+}
+.pk .card > h2,
+.pk .card > h3 {
+  margin-top: 0;
+}
+.pk-draft {
+  margin-bottom: var(--s3);
+}
+.pk-center {
+  justify-content: center;
+}
+.pk-filters[hidden],
+.pk-card[hidden],
+.pk [hidden] {
+  display: none;
+}
+.pk-favonly {
+  flex: 0 0 auto;
+}
+.pk-card-tools {
+  position: relative;
+  z-index: 1; /* above the card's stretched link */
+  margin-top: var(--s2);
+}
+.pk-actions {
+  margin-bottom: var(--s2);
+}
+.pk-status {
+  min-height: 1.5em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pk [aria-pressed="true"] {
+  background: var(--teal-tint);
+  border-color: var(--teal-ink);
+}
+.pk-srows {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.pk-srow {
+  padding: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  scroll-margin-top: 6rem;
+}
+.pk-srow h3 {
+  margin-top: 0;
+}
+.pk-words dt {
+  font-weight: 700;
+}
+.pk-words dd {
+  margin: 0 0 var(--s1);
+}
+.pk-notes:focus {
+  outline: none;
+}
+.pk-sample {
+  padding-inline-start: var(--s2);
+  border-inline-start: 4px solid var(--teal);
+}
+
+/* student text: English first, Spanish under it */
+.pk-student .pk-es,
+.pk-sample .pk-es {
+  color: var(--muted);
+}
+.pk-do .pk-es,
+.pk-sup li .pk-es,
+.pk-q .pk-es,
+.pk-check .pk-es,
+.pk-cards .pk-es,
+.pk-key .pk-es,
+.pk-student h2 .pk-es {
+  display: block;
+}
+.pk-student h2 .pk-es {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.pk-student li {
+  margin-bottom: var(--s1);
+}
+.pk-day {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--teal-ink);
+}
+.pk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  margin-bottom: var(--s3);
+}
+.pk-jump ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+}
+.pk-jump a {
+  display: inline-block;
+  padding-block: 10px; /* 44px target; a flex box here would drop the spaces between the words */
+}
+.pk-choose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  margin: 0 0 var(--s2);
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.pk-choose legend {
+  font-weight: 700;
+}
+.pk-sup {
+  padding: var(--s2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.pk-sup h3 {
+  margin-top: 0;
+}
+.pk-cards {
+  list-style: none;
+  padding: 0;
+}
+.pk-cards li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0 var(--s1);
+  padding-top: var(--s1);
+  border-top: 1px solid var(--line);
+}
+.pk-cards svg {
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  color: var(--teal-ink);
+}
+.pk-cards p {
+  grid-column: 2;
+  margin: 0;
+}
+.pk-session {
+  padding-top: var(--s4);
+  border-top: 3px solid var(--teal);
+  scroll-margin-top: 5rem;
+}
+.pk-block {
+  margin-bottom: var(--s3);
+}
+.pk-passage {
+  max-width: 42rem;
+  padding: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.pk-passage h4,
+.pk-listen h4 {
+  margin-top: 0;
+}
+.pk-passage p:last-child {
+  margin-bottom: 0;
+}
+.pk-listen {
+  padding: var(--s2) var(--s3);
+  background: var(--teal-tint);
+  border-radius: var(--radius);
+}
+.pk summary {
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pk-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.pk-listen .pk-note {
+  color: var(--text);
+}
+.pk-frames {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s1);
+}
+.pk-frames li {
+  margin: 0;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.pk-blank {
+  display: inline-block;
+  width: 5em;
+  max-width: 40%;
+  border-bottom: 2px solid currentColor;
+}
+.pk-check {
+  list-style: none;
+  padding: 0;
+}
+.pk-check li {
+  position: relative;
+  padding-inline-start: 2rem;
+}
+.pk-check li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.2em;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--text);
+  border-radius: 3px;
+}
+.pk-lines span {
+  display: block;
+  height: 2.4rem;
+  border-bottom: 1px solid var(--muted);
+}
+.pk-scroll {
+  position: relative; /* keeps screen-reader-only text inside the scrolling box */
+  overflow-x: auto;
+}
+.pk-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+.pk-table caption {
+  text-align: start;
+  font-weight: 700;
+  padding-block: var(--s1);
+}
+.pk-table th,
+.pk-table td {
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--line-strong);
+  text-align: start;
+  vertical-align: top;
+}
+/* site.css takes the line off the last row of every table; a chart students write in needs it */
+.pk-table tr:last-child td {
+  border-bottom: 1px solid var(--line-strong);
+}
+.pk-table thead th {
+  background: var(--teal-tint);
+}
+.pk-table thead .pk-es {
+  display: block;
+  font-weight: 400;
+}
+.pk-org tbody th,
+.pk-org td {
+  height: 4rem;
+}
+.pk-fam2 {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+/* drawings */
+.pk-fig {
+  margin: 0;
+}
+.pk-fig figcaption {
+  font-weight: 700;
+  margin-bottom: var(--s1);
+}
+.pk-svg {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+}
+.pk-svg text {
+  fill: var(--text);
+  font-size: 13px;
+}
+.pk-svg .pk-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.pk-on {
+  fill: var(--teal-tint);
+  stroke: var(--teal-ink);
+  stroke-width: 2;
+}
+.pk-off {
+  fill: var(--surface);
+  stroke: var(--teal-ink);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.pk-box {
+  fill: var(--teal-tint);
+  stroke: var(--navy);
+  stroke-width: 2;
+}
+.pk-svg .pk-boxt {
+  font-weight: 700;
+}
+.pk-arrow {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.pk-head {
+  fill: var(--text);
+}
+.pk-num {
+  fill: var(--surface);
+  stroke: var(--text);
+}
+.pk-svg .pk-numt,
+.pk-svg .pk-place-t {
+  font-weight: 700;
+}
+.pk-sq {
+  fill: none;
+  stroke: var(--line-strong);
+}
+.pk-zone {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.pk-zone-0,
+.pk-zone-2 {
+  fill: var(--amber-tint);
+}
+.pk-zone-1,
+.pk-zone-3 {
+  fill: var(--teal-tint);
+}
+.pk-svg .pk-zone-t {
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+}
+.pk-stream {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pk-place {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.pk-north {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.pk-path {
+  font-weight: 700;
+}
+.pk-key-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+}
+.pk-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+/* projector view: one part at a time, large type, site chrome out of the way */
+.pk-projecting .site-header,
+.pk-projecting .site-footer,
+.pk-projecting main > :not(.pk-student),
+.pk-projecting .pk-jump,
+.pk-projecting .pk-more,
+.pk-projecting [data-pk-slide]:not(.pk-now),
+.pk-projecting .pk-lines {
+  display: none;
+}
+.pk-projecting .pk-student {
+  max-width: 78rem;
+  padding-block: var(--s2);
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+}
+.pk-projecting .pk-student :is(h3, h4, p, li, td, th, caption, figcaption, .pk-note) {
+  font-size: inherit;
+}
+.pk-projecting .pk-student h2 {
+  font-size: 1.5em;
+}
+.pk-projecting .pk-session {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.pk-projecting .pk-passage {
+  max-width: none;
+}
+.pk-projecting .pk-svg {
+  max-width: min(100%, 60vh);
+}
+.pk-projecting .pk-now:focus {
+  outline: none;
+}
+.pk-projecting .pk-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: var(--s1);
+  background: var(--bg);
+}
+
+@media print {
+  .pk-session {
+    break-before: page;
+    border: 0;
+    padding: 0;
+  }
+  .pk-block,
+  .pk-table tr,
+  .pk-cards li,
+  .pk-fig {
+    break-inside: avoid;
+  }
+  .pk-passage,
+  .pk-listen,
+  .pk-sup {
+    background: none;
+  }
+  .pk-text,
+  .pk-student .pk-script {
+    display: none;
+  }
+  .pk-student .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pk-scroll {
+    overflow: visible;
+  }
+}
+
+/* the notes sit inside a card, whose headings have no space above them */
+.pk-notes h3 {
+  margin-block: var(--s3) var(--s1);
+}
+.pk-notes h4 {
+  margin-block: var(--s2) 0;
+}

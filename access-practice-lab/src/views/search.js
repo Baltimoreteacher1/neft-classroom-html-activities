@@ -8,6 +8,7 @@
 //   /access-practice-lab/search?q=&for=teacher|student|family&grades=&all=1&skill=&kind=&format=&time=
 import { crumbsHTML } from "../components.js";
 import { resultCard } from "../finder/card.js";
+import { finderFootHTML, relaxHTML, untaggedHTML } from "../finder/help.js";
 import { mathBridge } from "../finder/math-bridge.js";
 import {
   AUDIENCE_VALUES,
@@ -99,6 +100,7 @@ function compute() {
     mode,
     intent,
     words,
+    pool: mode === "home" ? [] : pool,
     results: mode === "home" ? [] : pool.filter((r) => keep.has(r.doc)),
     counts: facetCounts(poolDocs, state, intent.bands),
   };
@@ -184,9 +186,9 @@ function filtersHTML(I, r) {
     </details>`;
 }
 
-/** Pills for the filters that are on, each one removable, plus "Clear all". */
-function activeHTML(I) {
-  const lists = {
+/** Every facet's values with their labels. */
+function facetLists() {
+  return {
     for: AUDIENCE_VALUES,
     skill: SKILL_VALUES,
     kind: KIND_VALUES,
@@ -199,7 +201,16 @@ function activeHTML(I) {
     edit: EDIT_VALUES,
     fn: Object.keys(data?.docs ? Object.fromEntries(data.docs.flatMap((d) => (d.fn || []).map((v) => [v, true]))) : {}).map((v) => [v, { en: v[0]?.toUpperCase() + v.slice(1), es: v[0]?.toUpperCase() + v.slice(1) }]),
   };
-  const on = Object.entries(lists).filter(([k]) => state[k]);
+}
+const labelOf = (facet) => {
+  const list = facet === "band" ? BAND_VALUES : facetLists()[facet];
+  const lbl = list.find(([v]) => v === state[facet])?.[1];
+  return lbl ? [lbl.en, lbl.es] : [state[facet], state[facet]];
+};
+
+/** Pills for the filters that are on, each one removable, plus "Clear all". */
+function activeHTML(I) {
+  const on = Object.entries(facetLists()).filter(([k]) => state[k]);
   if (!on.length) return "";
   return html`<div
     class="fx-active"
@@ -285,12 +296,13 @@ function homeHTML(I, band) {
     </section>`;
 }
 
-function emptyHTML(I, band) {
+function emptyHTML(I, band, r) {
   const q = state.q.trim();
   return html`<section class="panel empty-state" role="status">
     <h2>
       ${q ? I.T(`No results for "${q}"`, `No hay resultados para "${q}"`) : I.T("Nothing matches these filters", "Nada coincide con estos filtros")}
     </h2>
+    ${relaxHTML(I, r.pool.map((x) => x.doc), state, r.intent.bands, labelOf)}
     <p>
       ${I.T("Check the spelling, use fewer words, remove a filter or try one of these:", "Revisa la ortografía, usa menos palabras, quita un filtro o prueba una de estas:")}
     </p>
@@ -331,11 +343,13 @@ const shareContext = () => ({ origin: location.origin, teacher: readAudience() =
 
 function resultsHTML(I, r, band) {
   if (r.mode === "home") return homeHTML(I, band);
-  if (!r.results.length) return html`${savedMiniHTML(I)}${activeHTML(I)}${mathBridgeHTML(I)}${emptyHTML(I, band)}`;
   const qw = r.words;
   const list = r.results.slice(0, shown);
-  byId = new Map(list.map((x) => [x.doc.id, x.doc]));
   const saved = new Set(readSaved().map((s) => s.id));
+  const untagged = untaggedHTML(I, r.pool, state, r.intent.bands, { band, words: qw, saved, share: shareContext(), from: list.length });
+  byId = new Map([...list.map((x) => x.doc), ...untagged.docs].map((d) => [d.id, d]));
+  if (!r.results.length)
+    return html`${savedMiniHTML(I)}${activeHTML(I)}${mathBridgeHTML(I)}${emptyHTML(I, band, r)}${untagged.html}${finderFootHTML(I, state)}`;
   return html`${savedMiniHTML(I)}${activeHTML(I)}${mathBridgeHTML(I)}
     <ul class="fx-cards">
       ${list.map((x, n) => resultCard(I, x, n, band, qw, saved, shareContext()))}
@@ -348,7 +362,7 @@ function resultsHTML(I, r, band) {
             </button>
           </p>`
         : ""
-    }`;
+    }${untagged.html}${finderFootHTML(I, state)}`;
 }
 
 const countText = (I, r) => {
@@ -546,6 +560,15 @@ export function onClick(e, ctx) {
   const f = e.target.closest("[data-fx-f]");
   if (f) {
     setFilter(ctx, f.dataset.fxF, f.dataset.fxV);
+    return true;
+  }
+  const relax = e.target.closest("[data-fx-relax]");
+  if (relax) {
+    const facet = relax.dataset.fxRelax;
+    if (facet === "band") state.all = true;
+    else state[facet] = "";
+    shown = PAGE;
+    refresh(ctx, { focusFilter: ["", ""] });
     return true;
   }
   if (e.target.closest("[data-fx-clear]")) {

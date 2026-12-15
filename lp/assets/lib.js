@@ -165,9 +165,28 @@ const unb64url = (str) => {
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
   return out;
 };
+const SHARE_MAX = 4e6; // a link is read from anywhere, and a few bytes can unpack to gigabytes
 async function pipe(bytes, stream) {
-  const res = new Response(new Blob([bytes]).stream().pipeThrough(stream));
-  return new Uint8Array(await res.arrayBuffer());
+  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > SHARE_MAX) {
+      await reader.cancel().catch(() => {});
+      throw new RangeError("share too large");
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n);
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
 }
 export async function encodeShare(obj) {
   const bytes = new TextEncoder().encode(JSON.stringify(obj));

@@ -51,6 +51,7 @@ const PRECACHE = [
   "/lp/assets/worlds/stage3d.js",
   "/lp/assets/worlds/worlds.css",
   "/lp/assets/search-core.js",
+  "/lp/assets/search-filters.js",
   "/lp/assets/palette.js",
   "/lp/assets/class-profile.js",
   "/lp/assets/icons.svg",

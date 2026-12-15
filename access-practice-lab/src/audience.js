@@ -45,6 +45,22 @@ export function rememberAudience(audience, write = (key, value) => storage.set(k
   );
 }
 
+/**
+ * Forget the role on this device (the home's "Forget my choice"). Only the role record goes: saved work, class link
+ * and settings are separate keys and stay.
+ */
+export function forgetAudience(remove = (key) => storage.remove(key)) {
+  remove(AUDIENCE_KEY);
+}
+
+/** Where "Continue as …" leads: the hub itself, or the one the teacher's remembered role uses (the home's own doors). */
+export function roleHome(record = audienceRecord(storage.get(AUDIENCE_KEY))) {
+  const hub = HUBS[record.audience];
+  if (!hub) return "";
+  if (record.audience !== "teacher" || !record.role) return hub.path;
+  return record.role === "classroom" ? `${hub.path}classroom/` : `${hub.path}?role=${record.role}`;
+}
+
 // Header links (data-audience-link) and home doors (data-audience-door) remember their audience on click, so a hub
 // outside the lab app (the Teacher Hub) is remembered even before it loads.
 const LINK_AUDIENCE = Object.freeze({

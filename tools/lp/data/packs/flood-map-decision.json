@@ -1,0 +1,151 @@
+{
+ "id": "flood-map-decision",
+ "revision": 1,
+ "status": "candidate",
+ "progression": { "id": "rain-in-the-city", "week": 4 },
+ "grades": { "min": 6, "max": 8 },
+ "cluster": "grades-6-8",
+ "subject": "social-studies",
+ "title": { "en": "Who gets the rain garden?", "es": "¿A quién le toca el jardín de lluvia?" },
+ "topic": { "en": "Reading a map, a table and residents' comments to choose one site", "es": "Leer un mapa, una tabla y los comentarios de los residentes para elegir un sitio" },
+ "contentObjective": { "en": "Students use a map, data and residents' comments to recommend a fair site for a public project.", "es": "Los estudiantes usan un mapa, datos y comentarios de residentes para recomendar un sitio justo para un proyecto público." },
+ "languageObjective": { "en": "Students argue for a site after reading and listening, using compared with for data and what is missing for limits.", "es": "Los estudiantes defienden un sitio después de leer y escuchar, con compared with para los datos y what is missing para los límites." },
+ "klu": "Argue",
+ "domains": ["Listening", "Reading", "Speaking"],
+ "minutes": 95,
+ "prerequisites": {
+  "en": ["Use a map key and a compass rose", "Find a number per 100"],
+  "es": ["Usar la leyenda y la rosa de los vientos de un mapa", "Hallar una cantidad por cada 100"]
+ },
+ "materials": {
+  "en": ["Student pages, one set for each student", "Calculators, if your class uses them", "A timer for one-minute talks"],
+  "es": ["Páginas del estudiante, un juego para cada estudiante", "Calculadoras, si su clase las usa", "Un cronómetro para charlas de un minuto"]
+ },
+ "alignment": [
+  { "framework": "C3 Framework", "code": "D2.Geo.2.6-8", "claim": "Students use a map and data to explain how places and their environment are related.", "status": "unverified", "source": "https://www.socialstudies.org/standards/c3" }
+ ],
+ "sessions": [
+  {
+   "id": "s1", "day": 1, "minutes": 13, "kind": "start",
+   "title": { "en": "Read the map", "es": "Lee el mapa" },
+   "purpose": { "en": "Students use the map and height data to say which way water flows.", "es": "Los estudiantes usan el mapa y los datos de altura para decir hacia dónde corre el agua." },
+   "student": {
+    "directions": {
+     "en": ["Find the four areas and the stream on the map.", "Read the heights in the key. Which way does the water flow?", "Tell a partner which area you think floods the most, and why.", "Write one question that the map cannot answer."],
+     "es": ["Busca las cuatro zonas y el arroyo en el mapa.", "Lee las alturas en la leyenda. ¿Hacia dónde corre el agua?", "Dile a tu pareja qué zona crees que se inunda más y por qué.", "Escribe una pregunta que el mapa no puede contestar."]
+    },
+    "blocks": [
+     { "kind": "diagram", "type": "map", "title": { "en": "Four areas and a stream", "es": "Cuatro zonas y un arroyo" }, "alt": { "en": "A grid map with columns A to F and rows 1 to 4. North is at the top. A stream starts in the northwest and ends in the southeast. The list below the map gives each area, its squares and its height.", "es": "Un mapa de cuadrícula con columnas de la A a la F y filas del 1 al 4. El norte está arriba. Un arroyo empieza en el noroeste y termina en el sureste. La lista debajo del mapa da cada zona, sus cuadros y su altura." }, "data": { "cols": 6, "rows": 4, "scale": { "en": "The side of one square is about 200 meters.", "es": "El lado de un cuadro mide unos 200 metros." }, "zones": [{ "label": "Hill Street", "from": "A1", "to": "B2" }, { "label": "Mill Row", "from": "C1", "to": "D2" }, { "label": "Market Square", "from": "C3", "to": "D4" }, { "label": "Harbor Edge", "from": "E3", "to": "F4" }], "stream": [[0.3, 0.6], [1.6, 1.3], [2.6, 1.6], [3.3, 2.5], [4.4, 2.8], [6, 3.6]], "places": [{ "mark": "1", "at": "D2", "name": { "en": "Site 1, Mill Row", "es": "Sitio 1, Mill Row" } }, { "mark": "2", "at": "C4", "name": { "en": "Site 2, Market Square", "es": "Sitio 2, Market Square" } }, { "mark": "3", "at": "E4", "name": { "en": "Site 3, Harbor Edge", "es": "Sitio 3, Harbor Edge" } }], "notes": { "en": ["Hill Street: about 60 meters above the harbor", "Mill Row: about 25 meters above the harbor", "Market Square: about 18 meters above the harbor", "Harbor Edge: about 4 meters above the harbor"], "es": ["Hill Street: unos 60 metros sobre el puerto", "Mill Row: unos 25 metros sobre el puerto", "Market Square: unos 18 metros sobre el puerto", "Harbor Edge: unos 4 metros sobre el puerto"] } } },
+     { "kind": "frames", "items": ["Water flows from ___ to ___ because ___.", "I think ___ floods the most because ___."] }
+    ]
+   },
+   "refs": ["grades-6-8-reading-2"]
+  },
+  {
+   "id": "s2", "day": 2, "minutes": 35, "kind": "talk",
+   "title": { "en": "Count or rate?", "es": "¿Conteo o tasa?" },
+   "purpose": { "en": "Students compare areas by count and by rate, then use residents' comments to question the data.", "es": "Los estudiantes comparan zonas por conteo y por tasa, y luego usan los comentarios de los residentes para cuestionar los datos." },
+   "student": {
+    "directions": {
+     "en": ["Read the table. Find the reports for every 100 homes in each area.", "Which area is first by number of reports? Which is first for every 100 homes?", "Listen to the residents. Write one thing that each person adds to the data.", "Discuss with your group: What do the reports measure? What is missing?"],
+     "es": ["Lee la tabla. Halla los reportes por cada 100 viviendas en cada zona.", "¿Qué zona va primero por número de reportes? ¿Cuál va primero por cada 100 viviendas?", "Escucha a los residentes. Escribe una cosa que cada persona agrega a los datos.", "Comenta con tu grupo: ¿Qué miden los reportes? ¿Qué falta?"]
+    },
+    "blocks": [
+     { "kind": "table", "caption": { "en": "Flood reports last year", "es": "Reportes de inundación del año pasado" }, "columns": ["Area", "Homes", "Flood reports", "Ground covered by pavement"], "rows": [["Hill Street", "420", "3", "35%"], ["Mill Row", "350", "14", "70%"], ["Market Square", "180", "9", "85%"], ["Harbor Edge", "240", "12", "60%"]], "note": { "en": "Sample numbers made for this lesson. A report is one call or message to the city.", "es": "Números de ejemplo creados para esta lección. Un reporte es una llamada o un mensaje a la ciudad." } },
+     { "kind": "organizer", "title": { "en": "Compare the areas", "es": "Compara las zonas" }, "columns": { "en": ["Area", "Reports", "Reports for every 100 homes"], "es": ["Zona", "Reportes", "Reportes por cada 100 viviendas"] }, "labels": ["Hill Street", "Mill Row", "Market Square", "Harbor Edge"] },
+     { "kind": "listen", "title": "Residents speak at a meeting", "lines": [{ "speaker": "Mr. Adeyemi, Mill Row", "text": "I called the city five times about the same corner. Please do not think that five houses were flooded. It was one corner, but it was bad every time." }, { "speaker": "Ms. Torres, Harbor Edge", "text": "Many people in my building rent their homes. They did not know that they could report a flood. I think our number is too low." }, { "speaker": "Mr. Park, Market Square", "text": "I have a small shop. We have few homes here, but hundreds of people come to buy food. When the street floods, all of them have a problem." }] },
+     { "kind": "frames", "items": ["Compared with ___, ___ has ___ reports for every 100 homes.", "The number of reports shows ___, but it does not show ___.", "What is missing is ___."] }
+    ]
+   },
+   "refs": ["68p-l-c-courtyard-hearing"]
+  },
+  {
+   "id": "s3", "day": 3, "minutes": 35, "kind": "transfer",
+   "title": { "en": "One minute at the meeting", "es": "Un minuto en la reunión" },
+   "purpose": { "en": "Students recommend a site aloud with data, the map and a limit, then answer a question.", "es": "Los estudiantes recomiendan un sitio en voz alta con datos, el mapa y un límite, y luego contestan una pregunta." },
+   "student": {
+    "directions": {
+     "en": ["The city can build one rain garden. Choose Site 1, 2 or 3.", "Plan a talk of one minute. Use one number, one fact from the map and one comment from a resident.", "Say who does not get help first. Tell what the city could do for them.", "Give your talk. Answer one question from the group."],
+     "es": ["La ciudad puede hacer un solo jardín de lluvia. Elige el Sitio 1, 2 o 3.", "Prepara una charla de un minuto. Usa un número, un dato del mapa y un comentario de un residente.", "Di quién no recibe ayuda primero. Di qué podría hacer la ciudad por esas personas.", "Da tu charla. Contesta una pregunta del grupo."]
+    },
+    "blocks": [
+     { "kind": "organizer", "title": { "en": "Plan my talk", "es": "Planifico mi charla" }, "columns": { "en": ["Part", "My notes"], "es": ["Parte", "Mis notas"] }, "labels": ["My site", "A number", "A fact from the map", "A comment from a resident", "Who waits, and what could help them"] },
+     { "kind": "frames", "items": ["The city should build at Site ___ because ___.", "Compared with ___, this area ___.", "This choice does not help ___ first. The city could ___."] },
+     { "kind": "checklist", "items": { "en": ["I name one site.", "I say what my number measures.", "I use the map.", "I say who waits and what could help them."], "es": ["Nombro un sitio.", "Digo qué mide mi número.", "Uso el mapa.", "Digo quién espera y qué podría ayudarle."] } }
+    ]
+   },
+   "refs": ["grades-6-8-speaking-2"]
+  },
+  {
+   "id": "s4", "day": 4, "minutes": 12, "kind": "check",
+   "title": { "en": "Answer the planner", "es": "Contesta al planificador" },
+   "purpose": { "en": "Students use the map to test a claim that looks true in the table.", "es": "Los estudiantes usan el mapa para probar una afirmación que parece cierta en la tabla." },
+   "student": {
+    "directions": {
+     "en": ["Read what the planner says.", "Do you agree? Use the map and one number.", "Write or say three sentences to the planner."],
+     "es": ["Lee lo que dice la persona que planifica.", "¿Estás de acuerdo? Usa el mapa y un número.", "Escribe o di tres oraciones para esa persona."]
+    },
+    "blocks": [
+     { "kind": "passage", "title": "The planner says", "paras": ["“Hill Street has only 3 flood reports. So what people build on Hill Street does not matter for floods.”"] },
+     { "kind": "frames", "items": ["The number of reports is ___. However, the map shows ___.", "If Hill Street ___, then ___."] },
+     { "kind": "lines", "prompt": { "en": "My answer to the planner", "es": "Mi respuesta" }, "lines": 5 }
+    ]
+   },
+   "refs": []
+  }
+ ],
+ "supports": {
+  "demand": { "en": "Everyone uses the map, a rate and a resident's comment to defend a site and says who must wait.", "es": "Todos usan el mapa, una tasa y el comentario de un residente para defender un sitio y dicen quién debe esperar." },
+  "pictures": { "en": ["Trace the stream with your finger and say each area in order.", "Draw a bar for each rate before you compare.", "Hold up the map and point while you speak."], "es": ["Traza el arroyo con el dedo y di cada zona en orden.", "Dibuja una barra para cada tasa antes de comparar.", "Muestra el mapa y señala mientras hablas."] },
+  "frames": { "en": ["Use Compared with and two areas.", "Say what the number measures after you say the number.", "Practice the sentence about who waits."], "es": ["Usa Compared with y dos zonas.", "Di qué mide el número después de decir el número.", "Practica la oración sobre quién espera."] },
+  "independent": { "en": ["Speak from notes, not full sentences.", "Explain why count and rate give different answers.", "Tell the city what data it should collect next year."], "es": ["Habla con notas, no con oraciones completas.", "Explica por qué el conteo y la tasa dan respuestas distintas.", "Dile a la ciudad qué datos debería reunir el próximo año."] }
+ },
+ "vocabulary": [
+  { "term": "resident", "definition": "a person who lives in a place", "es": "residente", "definitionEs": "una persona que vive en un lugar", "icon": "people" },
+  { "term": "site", "definition": "a place chosen for something to be built", "es": "sitio", "definitionEs": "un lugar elegido para construir algo", "icon": "map" },
+  { "term": "report", "definition": "here, a call or message that tells the city about a problem", "es": "reporte", "definitionEs": "aquí, una llamada o un mensaje que avisa a la ciudad de un problema", "icon": "speaker" },
+  { "term": "fair", "definition": "treating people in a way that can be defended with good reasons", "es": "justo", "definitionEs": "que trata a las personas de una manera que se puede defender con buenas razones", "icon": "scale" }
+ ],
+ "family": {
+  "directions": { "en": "Talk about a public place near you, such as a park, a bus stop or a library. Use any language.", "es": "Hablen de un lugar público cercano, como un parque, una parada de autobús o una biblioteca. Usen cualquier idioma." },
+  "steps": { "en": ["Say who uses it and who has trouble getting there.", "Your child names one change and who it would help first.", "Decide together who the city should ask before it builds."], "es": ["Digan quién lo usa y a quién le cuesta llegar.", "Su hijo o hija nombra un cambio y a quién ayudaría primero.", "Decidan juntos a quién debería preguntar la ciudad antes de construir."] }
+ },
+ "preview": {
+  "sample": { "en": "The notes have sample talks at three language levels. They defend different sites and all say who must wait.", "es": "Las notas tienen charlas de ejemplo en tres niveles de lenguaje. Defienden sitios distintos y todas dicen quién debe esperar." },
+  "evidence": { "en": "Listen for what a number measures. Look for a choice that uses the map and a person's comment, not the table alone.", "es": "Escuche si dicen qué mide un número. Busque una elección que use el mapa y el comentario de una persona, no solo la tabla." }
+ },
+ "reviews": {},
+ "rights": { "statement": "Map, data, comments and tasks made for this site. The city and the people are made up. The map is drawn by code in this repository.", "assets": [] },
+ "teacher": {
+  "facilitation": {
+   "s1": ["Students may expect the lowest area to flood most. Let them hold that idea until they see the table.", "Good questions for the last step ask about people, homes, drains or past floods."],
+   "s2": ["Ask each group to name the first area by count and the first by rate before they listen.", "Read the comments aloud, or use the device voice on the page. There is no recording.", "Do not rule out the data because it has limits. Ask how to use it with care."],
+   "s3": ["All three sites can be defended. Ask what would change the speaker's mind.", "Small groups give more students time to speak than one line at the front."],
+   "s4": ["Students work alone and may speak or write.", "Session 3 of the science pack in week 3 helps with this question, but it is not required."]
+  },
+  "sampleResponses": [
+   { "level": "Levels 1–2", "en": "Site 3. Harbor Edge has 5 reports for every 100 homes. Mill Row has 4. Harbor Edge is low, 4 meters. Ms. Torres says the number is too low. Mill Row waits. The city can clean the drains there.", "es": "Sitio 3. Harbor Edge tiene 5 reportes por cada 100 viviendas. Mill Row tiene 4. Harbor Edge está bajo, a 4 metros. La Sra. Torres dice que el número es muy bajo. Mill Row espera. La ciudad puede limpiar los desagües allí." },
+   { "level": "Level 3", "en": "The city should build at Site 2 because Market Square has 5 reports for every 100 homes, compared with 4 in Mill Row. The table shows that 85% of the ground is pavement, so water cannot soak in. Mr. Park says that hundreds of people shop there. Mill Row does not get help first, so the city could check the bad corner.", "es": "La ciudad debe construir en el Sitio 2 porque Market Square tiene 5 reportes por cada 100 viviendas, comparado con 4 en Mill Row. La tabla muestra que el 85% del suelo es pavimento, así que el agua no puede penetrar. El Sr. Park dice que cientos de personas compran allí. Mill Row no recibe ayuda primero, así que la ciudad podría revisar la esquina con problemas." },
+   { "level": "Levels 4+", "en": "I recommend Site 1. Mill Row is third by rate, with 4 reports for every 100 homes, so this may sound strange. However, the map shows that the stream passes Mill Row before it reaches Market Square and Harbor Edge, so water held there may help the areas below it too. We should be careful with the reports, because one person called five times and some renters did not know how to call. Harbor Edge would have to wait, so the city should tell every renter how to report a flood.", "es": "Recomiendo el Sitio 1. Mill Row es la tercera zona por tasa, con 4 reportes por cada 100 viviendas, así que puede sonar raro. Sin embargo, el mapa muestra que el arroyo pasa por Mill Row antes de llegar a Market Square y Harbor Edge, así que el agua retenida allí también podría ayudar a las zonas de abajo. Debemos tener cuidado con los reportes, porque una persona llamó cinco veces y algunos inquilinos no sabían cómo llamar. Harbor Edge tendría que esperar, así que la ciudad debería explicar a cada inquilino cómo reportar una inundación." }
+  ],
+  "answerKey": [
+   { "session": "s1", "q": "Direction of flow", "a": "From Hill Street in the northwest, through Mill Row and Market Square, to Harbor Edge in the southeast. Water flows from high ground to low ground." },
+   { "session": "s2", "q": "Rate for each area", "a": "Hill Street: about 0.7. Mill Row: 4. Market Square: 5. Harbor Edge: 5." },
+   { "session": "s2", "q": "First by count, first by rate", "a": "Mill Row is first by count (14). Market Square and Harbor Edge are tied for first by rate (5)." },
+   { "session": "s2", "q": "What is missing", "a": "Reports count calls, not floods. One person can call many times, and some people do not know how to call. The table also leaves out visitors and shops." },
+   { "session": "s4", "q": "The planner's claim", "a": "It does not follow. Hill Street is highest and upstream. More pavement there would send more runoff to the areas below, even if Hill Street has few reports itself." }
+  ],
+  "misconceptions": [
+   { "see": "The student uses the count only.", "tryThis": "Ask: Is it fair to compare 350 homes with 180 homes?" },
+   { "see": "The student says the data are useless after the comments.", "tryThis": "Ask what the number can still tell us and what it cannot." },
+   { "see": "The student thinks south means downhill.", "tryThis": "Have the student read the heights, not the compass, to find the flow." }
+  ],
+  "evidenceGuide": [
+   { "cue": "Chooses a site with a number but does not say what it measures", "mayShow": "Can read the table and needs to interpret it", "next": "Ask: 5 what, for how many homes?" },
+   { "cue": "Uses a resident's comment as the only reason", "mayShow": "Values people's experience and needs to join it to data", "next": "Ask for a number or a map fact that agrees or disagrees." },
+   { "cue": "Explains that upstream choices affect downstream places", "mayShow": "Reasons about places as connected", "next": "Ask who should have a voice when Hill Street builds." }
+  ],
+  "tellAgain": { "en": "After the question, the student gives the talk again to a new group and adds what the data do not show.", "es": "Después de la pregunta, el estudiante vuelve a dar la charla a otro grupo y agrega lo que los datos no muestran." },
+  "checks": ["3 / 420 * 100 < 1", "14 / 350 * 100 = 4", "9 / 180 * 100 = 5", "12 / 240 * 100 = 5", "14 > 12", "12 > 9", "60 > 25", "25 > 18", "18 > 4"]
+ }
+}

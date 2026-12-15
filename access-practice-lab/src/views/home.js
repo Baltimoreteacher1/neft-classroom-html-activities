@@ -50,6 +50,7 @@ export { nextActivity, tierFor };
 import { cardHref, chooseGradeHTML, continueTarget, pickBand, recentRoom, skillPickHTML, startHTML } from "./home-start.js";
 import { loadJourneyData } from "../journey/ui/pages-shared.js";
 import { latestModuleResume } from "../home-resume.js";
+import { readAudience } from "../audience.js";
 import { audienceHTML, continueShortcuts } from "./home-audience.js";
 import { sectionTilesHTML } from "../sitemap-ui.js";
 import { onLanguagePage } from "../brand.js";
@@ -83,13 +84,13 @@ function reviewHTML(I, due, plan, band, ctx) {
           html`<li>
             <span
               ><a href="${reviewHref(item, plan, band, ctx)}"
-                >${item.kind === "pattern" ? I.T(`Pattern: ${item.name}`, `Patrón: ${item.name}`) : item.name}</a
+                >${item.kind === "pattern" ? I.T(`Pattern: ${item.name}`, `Patrón: ${item.name}`) : html`<span lang="en">${item.name}</span>`}</a
               >
               · ${domT(I, item.domain)}</span
             >
             <span class="fine"
               ><strong>${I.T("Why this is recommended:", "Por qué se recomienda:")}</strong>
-              ${item.reason}</span
+              <span lang="en">${item.reason}</span></span
             >
           </li>`,
       )}
@@ -112,7 +113,7 @@ export async function render(ctx) {
     // Returning visitors without a grade in the URL: continue an open session, or the newest saved module work.
     const open = getEngagement(ctx.prefs).activeSession;
     const practiceHref = open ? sessionHref(open) : latestModuleResume({ band, studio: loadStudio() })?.href || "";
-    const shortcuts = continueShortcuts({ band, practiceHref });
+    const shortcuts = continueShortcuts({ band, practiceHref, audience: "" });
     const [{ subjectBandHTML }] = await Promise.all([import("../subjects/cards.js"), ensureStylesheet("subjects.css")]);
     return {
       title: "",
@@ -201,7 +202,7 @@ export async function render(ctx) {
     if (rec)
       next = {
         href: `${BASE}/${rec.task.taskType ? "speak" : "write"}/${rec.task.id}?grades=${band}`,
-        title: rec.task.title,
+        title: html`<span lang="en">${rec.task.title}</span>`,
         why: html`${domT(I, rec.task.taskType ? "Speaking" : "Writing")} · ${I.T(...rec.why)}`,
       };
   }
@@ -296,7 +297,7 @@ export async function render(ctx) {
     title: "",
     html: html`${audienceHTML(I, {
       grades: band,
-      shortcuts: continueShortcuts({ band, practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
+      shortcuts: continueShortcuts({ band, audience: "", practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
     })}${sequenceEntryHTML(I, { band })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length, nextStep })}
       ${museumEntryHTML(I, band)}
       ${languageMoveHTML(I, band)}
@@ -348,7 +349,7 @@ export async function render(ctx) {
           : ""
       }
       ${due.length ? reviewPanel : ""}
-      ${resourceHubStripHTML(band, ctx.prefs.tlpPillar || "All")}
+      <div lang="en">${resourceHubStripHTML(band, ctx.prefs.tlpPillar || "All")}</div>
       <details class="lph-more-ways" id="more-ways">
         <summary>
           <span>${I.T("More ways to practice", "Más formas de practicar")}</span>
@@ -419,7 +420,7 @@ export async function render(ctx) {
                 html`<li class="d-${r.domain.toLowerCase()}">
                   <span class="plan-dot">${icon(DOMAIN_META[r.domain]?.icon || "star")}</span
                   ><span
-                    ><a href="${BASE}/${r.domain}/${r.level}/${r.id}?grades=${band}">${r.title}</a
+                    ><a href="${BASE}/${r.domain}/${r.level}/${r.id}?grades=${band}" lang="en">${r.title}</a
                     ><span class="fine">${domT(I, r.domain)} · ${reasonT(I, r.reason)}</span></span
                   >
                 </li>`,
@@ -573,8 +574,8 @@ export async function render(ctx) {
                   <p class="ll-kicker">
                     ${I.T(`Road to ACCESS · Week ${week.n} of 12`, `Camino a ACCESS · Semana ${week.n} de 12`)}
                   </p>
-                  <h3 id="roadStripTitle">${week.taskType}: ${week.theme}</h3>
-                  <p class="fine">${week.focus}</p>
+                  <h3 id="roadStripTitle" lang="en">${week.taskType}: ${week.theme}</h3>
+                  <p class="fine" lang="en">${week.focus}</p>
                 </div>
                 <a class="btn" href="${BASE}/ready-plan?grades=${band}"
                   >${icon("sparkle")} ${I.T("Make this my plan", "Crear mi plan")}</a
@@ -662,15 +663,19 @@ export async function render(ctx) {
 // Class-first save (class/join-prompt.js): loaded after render so the home page never waits on it.
 let joinPrompt = null;
 let nextStepUi = null;
+let roleReturn = null;
 export function mount(root, ctx) {
   mountLanguageMove(root, i18nFor(ctx), ctx.band);
   mountHeroHarbor(root);
   if (root.querySelector("#lphNextHost") && storage.get("accessPracticeLabClass:v1:link")) import("../class/next-step-ui.js").then((m) => { nextStepUi = m; m.mountNextStep(root, ctx); }).catch(() => {});
+  // A returning visitor gets "Continue as …" in the hero. Loaded after first paint; a first visit loads nothing.
+  if (readAudience()) import("../start/role-return.js").then((m) => { roleReturn = m; return m.mountRoleReturn(root, i18nFor(ctx)); }).catch(() => {});
   const host = root.querySelector("#labJoinPrompt");
   if (host) import("../class/join-prompt.js").then((m) => { joinPrompt = m; m.mountJoinPrompt(host, ctx); }).catch(() => {});
 }
 export const unmount = () => {
   unmountHeroHarbor();
+  roleReturn?.unmountRoleReturn();
   joinPrompt?.unmountJoinPrompt();
   nextStepUi?.unmountNextStep();
 };

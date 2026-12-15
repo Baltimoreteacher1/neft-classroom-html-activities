@@ -1,0 +1,813 @@
+/* The lesson player. Self-contained: the same sheet goes into a downloaded lesson, so it reads the site's tokens when
+   they exist and carries its own values when they do not. The student's sentence is the largest thing on the page. */
+.lx {
+  --lx-ink: var(--text, #24323f);
+  --lx-navy: var(--primary, #17324d);
+  --lx-on-navy: var(--on-primary, #fff);
+  --lx-teal: var(--teal, #1fa6a2);
+  --lx-teal-deep: var(--teal-ink, #0b6e6a);
+  --lx-a: #b94a27;
+  --lx-a-soft: #fbe3d6;
+  --lx-b: var(--teal-ink, #0b6e6a);
+  --lx-b-soft: #d8efee;
+  --lx-paper: var(--surface, #fff);
+  --lx-sheet: var(--surface-2, #f7f4ec);
+  --lx-line: var(--line-strong, #c9c1ad);
+  --lx-quiet: var(--muted, #52616d);
+  --lx-voice: "Source Serif 4", Georgia, serif;
+  color: var(--lx-ink);
+  max-inline-size: 62rem;
+  margin-inline: auto;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+[data-a11y-theme="dark"] .lx {
+  --lx-a: #f4a284;
+  --lx-b: #7fd3cf;
+  --lx-b-soft: #17423f;
+}
+.lx *,
+.lx *::before {
+  box-sizing: border-box;
+}
+.lx [hidden] {
+  display: none !important;
+}
+.lx h2,
+.lx h3,
+.lx p,
+.lx ul,
+.lx ol,
+.lx dl,
+.lx dd,
+.lx figure,
+.lx blockquote,
+.lx fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.lx ul,
+.lx ol {
+  list-style: none;
+}
+.lx :focus-visible {
+  outline: 3px solid var(--lx-navy);
+  outline-offset: 2px;
+}
+.lx-title:focus-visible,
+.lx h3:focus-visible {
+  outline: none;
+}
+.lx .visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lx-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.5rem;
+}
+.lx-name {
+  font-weight: 600;
+  color: var(--lx-navy);
+}
+/* The path is one thread with a bead for each step. */
+.lx-beads {
+  display: flex;
+  position: relative;
+}
+.lx-beads::before {
+  content: "";
+  position: absolute;
+  inset-inline: 22px;
+  inset-block-start: 21px;
+  block-size: 2px;
+  background: var(--lx-line);
+}
+.lx-bead {
+  position: relative;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lx-bead::before {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--lx-quiet);
+  background: var(--lx-paper);
+}
+.lx-bead[data-was]::before {
+  background: var(--lx-teal);
+  border-color: var(--lx-teal-deep);
+}
+.lx-bead[aria-current]::before {
+  inset: 10px;
+  border: 6px solid var(--lx-navy);
+  background: var(--lx-paper);
+}
+.lx-bead:disabled {
+  cursor: default;
+}
+.lx-stage {
+  position: relative;
+  background: var(--lx-paper);
+  border: 1px solid var(--lx-line);
+  border-radius: 6px;
+  padding: clamp(1rem, 3.5vw, 2.5rem);
+  display: grid;
+  gap: 1.1rem;
+}
+.lx-stage > *,
+.lx-scene > * {
+  min-inline-size: 0;
+}
+.lx-goal,
+.lx-notice {
+  padding-block-end: 0.6rem;
+}
+.lx-notice {
+  border-inline-start: 4px solid #f2c15b;
+  padding: 0.5rem 0.8rem;
+}
+.lx-title {
+  color: var(--lx-navy);
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  line-height: 1.2;
+}
+.lx-title .lx-es {
+  display: block;
+  font-size: 0.65em;
+  font-weight: 500;
+}
+.lx-prompt {
+  font-size: 1.15rem;
+  max-inline-size: 42rem;
+}
+.lx-es {
+  color: var(--lx-quiet);
+  font-size: 0.95em;
+}
+.lx-scene {
+  display: grid;
+  gap: 1.1rem;
+}
+.lx-say,
+.lx-quote,
+.lx-write {
+  font-family: var(--lx-voice);
+}
+.lx-say {
+  font-size: clamp(1.45rem, 4.2vw, 2.3rem);
+  line-height: 1.75;
+  color: var(--lx-navy);
+  text-wrap: balance;
+}
+.lx-quote {
+  font-size: clamp(1.35rem, 3.6vw, 2rem);
+  line-height: 1.3;
+  color: var(--lx-navy);
+  border-inline-start: 5px solid #f2c15b;
+  padding-inline-start: 1rem;
+}
+.lx-num {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.lx-figure {
+  min-inline-size: 1.7em;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-block-end: 3px solid currentColor;
+  line-height: 1.2;
+}
+.lx-figure-a {
+  color: var(--lx-a);
+}
+.lx-figure-b {
+  color: var(--lx-b);
+}
+.lx-step,
+.lx-btn,
+.lx-chip {
+  font: inherit;
+  font-family: Inter, system-ui, sans-serif;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  border: 1.5px solid var(--lx-navy);
+  border-radius: 5px;
+  background: var(--lx-paper);
+  color: var(--lx-navy);
+  cursor: pointer;
+}
+.lx-step {
+  font-size: 1.3rem;
+  line-height: 1;
+  margin-inline: 0.25rem;
+}
+.lx-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.lx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lx-primary,
+.lx-go {
+  background: var(--lx-navy);
+  color: var(--lx-on-navy);
+}
+.lx-quiet {
+  border-color: transparent;
+  background: none;
+  padding-inline: 0.35rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lx-row,
+.lx-tools,
+.lx-chips,
+.lx-buildrow,
+.lx-answer,
+.lx-stepsrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.lx-chip {
+  padding: 0.35rem 0.85rem;
+  font-size: 1rem;
+  text-align: start;
+}
+.lx-chip[aria-pressed="true"] {
+  background: var(--lx-navy);
+  color: var(--lx-on-navy);
+}
+.lx-chip-still {
+  cursor: default;
+  border-style: dashed;
+}
+.lx-framelist {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.lx-help,
+.lx-hint:not(:empty),
+.lx-builder {
+  background: var(--lx-sheet);
+  color: var(--lx-ink);
+  padding: 0.9rem 1rem;
+  border-radius: 5px;
+}
+.lx-help {
+  display: grid;
+  gap: 0.6rem;
+}
+.lx-label,
+.lx-answer label {
+  font-weight: 600;
+}
+.lx-muted {
+  color: var(--lx-quiet);
+  font-size: 0.95rem;
+}
+.lx-hint:empty,
+.lx-note:empty {
+  display: none;
+}
+
+/* the model */
+.lx-bench {
+  display: grid;
+  gap: 0.75rem;
+}
+.lx-bench-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 2rem;
+  align-items: end;
+}
+.lx-packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-content: flex-end;
+  min-block-size: 84px;
+}
+.lx-pack {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: flex-end;
+  padding: 6px;
+  border: 1.5px solid var(--lx-navy);
+  border-radius: 5px;
+  max-inline-size: 100%;
+}
+.lx-pack-left {
+  border-style: dashed;
+  border-color: var(--lx-a);
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgb(201 83 47 / 0.1) 7px 9px);
+}
+.lx-unit {
+  inline-size: 17px;
+  block-size: 25px;
+  border-radius: 2px 2px 6px 6px;
+}
+.lx-unit-a {
+  background: var(--lx-a);
+}
+.lx-unit-b {
+  background: var(--lx-b-soft);
+  border: 2px solid var(--lx-b);
+}
+.lx-barunit {
+  display: block;
+  min-inline-size: 2.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.lx-barunit.lx-unit-a {
+  color: #fff;
+}
+.lx-barunit.lx-unit-b {
+  color: #0d3f3d;
+}
+.lx-packtext {
+  margin-block-start: 0.4rem !important;
+  font-size: 0.95rem;
+}
+.lx-glasses {
+  display: flex;
+  gap: 1rem;
+}
+.lx-glass {
+  text-align: center;
+  font-size: 0.875rem;
+}
+.lx-vessel {
+  display: flex;
+  align-items: flex-end;
+  inline-size: 62px;
+  block-size: 92px;
+  margin-inline: auto;
+  border: 3px solid var(--lx-navy);
+  border-block-start: 0;
+  border-radius: 3px 3px 12px 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.lx-glass-paint .lx-vessel {
+  border-radius: 2px;
+  inline-size: 76px;
+  block-size: 70px;
+}
+.lx-liquid {
+  display: block;
+  inline-size: 100%;
+  transition:
+    background-color 450ms,
+    block-size 450ms;
+}
+.lx-linewrap {
+  container-type: inline-size;
+  position: relative;
+  padding-block: 1.5rem;
+}
+.lx-lines {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.lx-lines text {
+  font:
+    600 13px Inter,
+    system-ui,
+    sans-serif;
+  fill: var(--lx-ink);
+}
+.lx-rail {
+  stroke-width: 4;
+}
+.lx-rail-a,
+.lx-dot-a {
+  stroke: var(--lx-a);
+}
+.lx-rail-b,
+.lx-dot-b {
+  stroke: var(--lx-b);
+}
+.lx-tick {
+  stroke: var(--lx-ink);
+  stroke-width: 2;
+}
+.lx-dot {
+  fill: #fff;
+  stroke-width: 5;
+}
+.lx-thread {
+  stroke: var(--lx-a);
+  stroke-width: 3.5;
+  stroke-dasharray: 7 6;
+}
+.lx-bench[data-same="true"] .lx-thread {
+  stroke: var(--lx-navy);
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+.lx-railname {
+  position: absolute;
+  inset-inline-start: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.lx-railname-a {
+  inset-block-start: 0;
+  color: var(--lx-a);
+}
+.lx-railname-b {
+  inset-block-end: 0;
+  color: var(--lx-b);
+}
+/* Native sliders laid over the rails: the drawn markers are the picture, these are the controls. */
+.lx-range {
+  position: absolute;
+  inset-inline: 5.2%;
+  inline-size: 89.6%;
+  block-size: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.lx-range:focus-visible {
+  opacity: 0.55;
+}
+.lx-range-a {
+  inset-block-start: calc(1.5rem + (100% - 3rem) * 0.275 - 22px);
+}
+.lx-range-b {
+  inset-block-start: calc(1.5rem + (100% - 3rem) * 0.725 - 22px);
+}
+.lx-plainrange {
+  inline-size: min(18rem, 60vw);
+  block-size: 44px;
+  accent-color: var(--lx-navy);
+}
+.lx-verdict {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--lx-navy);
+}
+.lx-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+}
+
+/* words */
+.lx-write,
+.lx-value {
+  inline-size: 100%;
+  font-size: 1.35rem;
+  line-height: 1.45;
+  color: var(--lx-ink);
+  background: var(--lx-paper);
+  border: 2px solid var(--lx-navy);
+  border-radius: 5px;
+  padding: 0.6rem 0.8rem;
+}
+textarea.lx-write {
+  min-block-size: 0;
+  resize: vertical;
+}
+.lx-value {
+  inline-size: 7rem;
+  min-block-size: 48px;
+}
+.lx-saysee,
+.lx-later,
+.lx-explain {
+  display: grid;
+  gap: 0.8rem;
+}
+.lx-later:empty {
+  display: none;
+}
+.lx-builder summary,
+.lx-transcript summary {
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lx-buildrow {
+  font-family: var(--lx-voice);
+  font-size: 1.25rem;
+}
+.lx-did,
+.lx-ask,
+.lx-agree,
+.lx-disagree {
+  font-size: 1.1rem;
+}
+.lx-disagree,
+.lx-ask {
+  border-inline-start: 4px solid #f2c15b;
+  padding-inline-start: 0.75rem !important;
+}
+.lx-added mark {
+  background: var(--lx-b-soft);
+  color: #0d3f3d;
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+  margin-inline-end: 0.35em;
+}
+.lx-passage {
+  font-family: var(--lx-voice);
+  font-size: 1.25rem;
+  line-height: 1.65;
+  max-inline-size: 38rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.lx-photo {
+  max-inline-size: 100%;
+  max-block-size: 24rem;
+  border-radius: 5px;
+}
+
+/* choices, cards, story strip */
+.lx-choices {
+  display: grid;
+  gap: 0.6rem;
+}
+.lx-choice,
+.lx-check,
+.lx-bin {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  min-block-size: 48px;
+  cursor: pointer;
+}
+.lx-choice {
+  border: 1.5px solid var(--lx-line);
+  border-radius: 5px;
+  padding: 0.5rem 0.9rem;
+  font-size: 1.1rem;
+}
+.lx-choice:has(:checked) {
+  border-color: var(--lx-navy);
+  box-shadow: inset 5px 0 0 var(--lx-navy);
+}
+.lx input[type="radio"],
+.lx input[type="checkbox"] {
+  inline-size: 22px;
+  block-size: 22px;
+  flex: none;
+  accent-color: var(--lx-navy);
+}
+.lx-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+.lx-card {
+  border-block-end: 1px solid var(--lx-line);
+  padding-block-end: 0.75rem !important;
+  display: grid;
+  gap: 0.4rem;
+}
+.lx-binpick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.lx-cardmark {
+  font-weight: 700;
+}
+.lx-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  counter-reset: f;
+}
+.lx-frame {
+  counter-increment: f;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  grid-template-rows: auto 1fr auto;
+}
+.lx-frame::before {
+  content: counter(f);
+  font-weight: 700;
+  color: var(--lx-navy);
+}
+.lx-strip-art .lx-frame {
+  grid-template-rows: auto auto 1fr auto;
+}
+.lx-pic {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 4px;
+  display: block;
+}
+.lx-film {
+  background: #17324d;
+  color: #fff;
+  padding: 1rem;
+  border-radius: 6px;
+  text-align: center;
+}
+.lx-film .lx-pic {
+  max-inline-size: 30rem;
+  margin-inline: auto;
+}
+.lx-film .lx-say {
+  color: #fff;
+}
+.lx-caption {
+  font-family: var(--lx-voice);
+  font-size: 1.3rem;
+  padding-block-start: 0.6rem !important;
+}
+.lx-film .lx-say + .lx-caption {
+  display: none;
+}
+.lx-table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+}
+.lx-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding-block-end: 0.3rem;
+}
+.lx-table th,
+.lx-table td {
+  border-block-end: 1px solid var(--lx-line);
+  padding: 0.45rem 0.6rem;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.lx-row-same td {
+  font-weight: 600;
+}
+
+/* end page and bar */
+.lx-trace-row {
+  padding-block: 0.7rem;
+  border-block-end: 1px solid var(--lx-line);
+}
+.lx-trace dt {
+  color: var(--lx-quiet);
+}
+.lx-trace dd {
+  font-family: var(--lx-voice);
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--lx-navy);
+}
+.lx-code {
+  display: grid;
+  gap: 0.5rem;
+}
+.lx-codetext {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.lx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding-block: 0.9rem;
+}
+.lx-go {
+  margin-inline-start: auto;
+  min-inline-size: 8rem;
+}
+.lx-override {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.95rem;
+}
+.lx-override select {
+  min-block-size: 44px;
+  max-inline-size: 16rem;
+  font: inherit;
+}
+.lx-votes {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 1.3rem;
+}
+.lx-votes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lx-votes li > :first-child {
+  flex: 1 1 12rem;
+}
+.lx-votecount {
+  min-inline-size: 2ch;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.lx-ink {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.lx-project {
+  max-inline-size: 80rem;
+  font-size: 1.4rem;
+}
+.lx-project .lx-prompt {
+  font-size: 1.6rem;
+  max-inline-size: none;
+}
+.lx-project .lx-title {
+  font-size: 2.4rem;
+}
+@container (max-width: 31rem) {
+  .lx-lines text {
+    font-size: 21px;
+  }
+}
+@media (max-width: 34rem) {
+  .lx-bench-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lx-beads {
+    flex-wrap: wrap;
+  }
+  .lx-beads::before {
+    display: none;
+  }
+  .lx-go {
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-liquid {
+    transition: none;
+  }
+}
+[data-a11y-motion] .lx-liquid {
+  transition: none;
+}
+@media print {
+  .lx-bar,
+  .lx-tools,
+  .lx-top nav,
+  .lx-saved,
+  .lx-code button {
+    display: none !important;
+  }
+  .lx-stage {
+    border: 0;
+    padding: 0;
+  }
+}
+/* A Spanish line always starts under the English one, also inside a choice. */
+.lx-choice .lx-es,
+.lx-bin .lx-es,
+.lx-check .lx-es {
+  display: block;
+}

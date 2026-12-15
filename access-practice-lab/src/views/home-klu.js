@@ -129,13 +129,13 @@ export function kluHTML(I, ctx, band, rows, idx) {
     <p class="eyebrow">${I.T("Practice by Key Language Use", "Practica por Uso clave del lenguaje")}</p>
     <h2 id="kluTitle">${I.T("What do you want your language to do?", "¿Qué quieres que haga tu lenguaje?")}</h2>
     <div class="sort-cats" role="group" aria-label="${I.S("Key Language Use", "Uso clave del lenguaje")}">
-      ${KEY_LANGUAGE_USES.map((k) => html`<button type="button" class="cat-chip" id="klu-${k}" data-klu="${k}" aria-pressed="${k === klu ? "true" : "false"}">${k}</button>`)}
+      ${KEY_LANGUAGE_USES.map((k) => html`<button type="button" class="cat-chip" lang="en" id="klu-${k}" data-klu="${k}" aria-pressed="${k === klu ? "true" : "false"}">${k}</button>`)}
     </div>
-    ${ref ? html`<p>${ref.purpose}</p>
+    ${ref ? html`<p lang="en">${ref.purpose}</p>
       <div class="domain-grid">
-        <div class="card"><h3>${I.T("How it is organized", "Cómo se organiza")}</h3><ol>${ref.moves.map((m) => html`<li>${m}</li>`)}</ol></div>
-        <div class="card"><h3>${I.T("Language functions", "Funciones del lenguaje")}</h3><ul>${ref.functions.map((m) => html`<li>${m}</li>`)}</ul></div>
-        <div class="card"><h3>${I.T("Signal words", "Palabras señal")}</h3><p>${ref.signals.join(" · ")}</p></div>
+        <div class="card"><h3>${I.T("How it is organized", "Cómo se organiza")}</h3><ol lang="en">${ref.moves.map((m) => html`<li>${m}</li>`)}</ol></div>
+        <div class="card"><h3>${I.T("Language functions", "Funciones del lenguaje")}</h3><ul lang="en">${ref.functions.map((m) => html`<li>${m}</li>`)}</ul></div>
+        <div class="card"><h3>${I.T("Signal words", "Palabras señal")}</h3><p lang="en">${ref.signals.join(" · ")}</p></div>
       </div>
       ${kluTry ? html`<div class="card klu-interactive" data-content>
         <h3>${icon("bulb")} ${I.T(...kluTry.prompt)}</h3>
@@ -147,10 +147,10 @@ export function kluHTML(I, ctx, band, rows, idx) {
       <div class="domain-grid">
         ${KLU_DOMAINS.map((d) => {
           const links = practice(d);
-          return html`<div class="card"><h3>${domT(I, d)}</h3><p class="fine">${ref.domains[d]}</p>${links.length ? html`<ul>${links.map(([href, title]) => html`<li><a href="${href}">${title}</a></li>`)}</ul>` : html`<p class="fine">${I.T(`No ${klu} activity at your ${d} support right now.`, `No hay actividades de ${klu} para ${DOMAIN_META[d]?.es?.toLowerCase() ?? d} con tu apoyo actual.`)} <a href="${BASE}/library?grades=${band}">${I.T("Find one in the library", "Busca una en la biblioteca")}</a>.</p>`}</div>`;
+          return html`<div class="card"><h3>${domT(I, d)}</h3><p class="fine" lang="en">${ref.domains[d]}</p>${links.length ? html`<ul lang="en">${links.map(([href, title]) => html`<li><a href="${href}">${title}</a></li>`)}</ul>` : html`<p class="fine">${I.T(`No ${klu} activity at your ${d} support right now.`, `No hay actividades de ${klu} para ${DOMAIN_META[d]?.es?.toLowerCase() ?? d} con tu apoyo actual.`)} <a href="${BASE}/library?grades=${band}">${I.T("Find one in the library", "Busca una en la biblioteca")}</a>.</p>`}</div>`;
         })}
       </div>
-      ${missions.length ? html`<p class="fine">${I.T(`Missions that use ${klu}:`, `Misiones que usan ${klu}:`)} ${missions.map((m, i) => html`${i ? " · " : ""}<a href="${BASE}/missions/${m.id}?grades=${band}">${m.title}</a>`)}</p>` : ""}
+      ${missions.length ? html`<p class="fine">${I.T(`Missions that use ${klu}:`, `Misiones que usan ${klu}:`)} ${missions.map((m, i) => html`${i ? " · " : ""}<a lang="en" href="${BASE}/missions/${m.id}?grades=${band}">${m.title}</a>`)}</p>` : ""}
       <p class="fine">${I.T(`Reference for grades ${ref.band.replace("-", "–")}, in the lab's own words. Choose the same button again to close it.`, `Referencia para los grados ${ref.band.replace("-", "–")}, con las palabras del laboratorio. Elige el mismo botón otra vez para cerrarla.`)}</p>`
     : html`<p class="fine">${I.T("Choose Narrate, Inform, Explain or Argue to see how that kind of language is organized, its signal words, and practice in listening, reading, speaking and writing.", "Elige Narrate, Inform, Explain o Argue para ver cómo se organiza ese tipo de lenguaje, sus palabras señal y práctica de escuchar, leer, hablar y escribir.")}</p>`}
   </section>`;

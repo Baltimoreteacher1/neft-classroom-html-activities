@@ -1,0 +1,149 @@
+{
+ "id": "where-rain-goes",
+ "revision": 1,
+ "status": "candidate",
+ "progression": { "id": "rain-in-the-city", "week": 3 },
+ "grades": { "min": 6, "max": 8 },
+ "cluster": "grades-6-8",
+ "subject": "science",
+ "title": { "en": "Where does the rain go?", "es": "¿Adónde va la lluvia?" },
+ "topic": { "en": "How water moves through a city, and what pavement changes", "es": "Cómo se mueve el agua por una ciudad y qué cambia el pavimento" },
+ "contentObjective": { "en": "Students use a model and test data to explain how pavement changes the path of water.", "es": "Los estudiantes usan un modelo y datos de una prueba para explicar cómo el pavimento cambia el camino del agua." },
+ "languageObjective": { "en": "Students explain a system after listening, in speaking and writing, using as a result and instead of to link causes and effects.", "es": "Los estudiantes explican un sistema después de escuchar, al hablar y al escribir, con as a result e instead of para unir causas y efectos." },
+ "klu": "Explain",
+ "domains": ["Listening", "Speaking", "Writing"],
+ "minutes": 92,
+ "prerequisites": {
+  "en": ["Know that water can be a liquid or a gas", "Find a percent of 1,000"],
+  "es": ["Saber que el agua puede ser líquida o gas", "Hallar un porcentaje de 1,000"]
+ },
+ "materials": {
+  "en": ["Student pages, one set for each student", "Two colors of pencil for each student", "If you want to run the test: three trays, a measuring cup, grass or soil, and a tile"],
+  "es": ["Páginas del estudiante, un juego para cada estudiante", "Dos colores de lápiz para cada estudiante", "Si quiere hacer la prueba: tres bandejas, una taza de medir, pasto o tierra y una baldosa"]
+ },
+ "alignment": [
+  { "framework": "NGSS", "code": "MS-ESS2-4", "claim": "Students use a model to describe how water cycles through Earth's systems, driven by energy from the sun and by gravity.", "status": "unverified", "source": "https://www.nextgenscience.org/pe/ms-ess2-4-earths-systems" }
+ ],
+ "sessions": [
+  {
+   "id": "s1", "day": 1, "minutes": 12, "kind": "start",
+   "title": { "en": "Same rain, three trays", "es": "La misma lluvia, tres bandejas" },
+   "purpose": { "en": "Students read test data and make a first claim about the ground and the water.", "es": "Los estudiantes leen los datos de una prueba y hacen una primera afirmación sobre el suelo y el agua." },
+   "student": {
+    "directions": {
+     "en": ["A class poured 1,000 mL of water on each tray. The trays were tilted the same way.", "Read the table. How much water did not run off each tray?", "Tell a partner one pattern. Use two numbers.", "Say what you think happened to the water that did not run off."],
+     "es": ["Una clase echó 1,000 mL de agua en cada bandeja. Todas tenían la misma inclinación.", "Lee la tabla. ¿Cuánta agua no escurrió de cada bandeja?", "Dile a tu pareja un patrón. Usa dos números.", "Di qué crees que pasó con el agua que no escurrió."]
+    },
+    "blocks": [
+     { "kind": "table", "caption": { "en": "Water that ran off in 10 minutes", "es": "Agua que escurrió en 10 minutos" }, "columns": ["Tray", "Water poured (mL)", "Water that ran off (mL)"], "rows": [["Grass and soil", "1,000", "220"], ["Bare soil", "1,000", "480"], ["Pavement tile", "1,000", "940"]], "note": { "en": "Sample numbers made for this lesson.", "es": "Números de ejemplo creados para esta lección." } },
+     { "kind": "frames", "items": ["More water ran off the ___ than the ___.", "I think the rest of the water ___."] }
+    ]
+   },
+   "refs": ["68c-s-erosion-cause-effect"]
+  },
+  {
+   "id": "s2", "day": 2, "minutes": 32, "kind": "talk",
+   "title": { "en": "Follow one drop", "es": "Sigue una gota" },
+   "purpose": { "en": "Students listen to an explanation and trace two paths through the model in talk.", "es": "Los estudiantes escuchan una explicación y, al hablar, trazan dos caminos por el modelo." },
+   "student": {
+    "directions": {
+     "en": ["Listen once for the main idea.", "Listen again. Trace each path on the model with a different color.", "Tell your partner the path of one drop that falls on grass.", "Your partner tells the path of one drop that falls on a street. Compare the paths."],
+     "es": ["Escucha una vez para entender la idea principal.", "Escucha otra vez. Traza cada camino en el modelo con un color distinto.", "Dile a tu pareja el camino de una gota que cae sobre el pasto.", "Tu pareja dice el camino de una gota que cae en la calle. Comparen los caminos."]
+    },
+    "blocks": [
+     { "kind": "listen", "title": "An engineer talks about rain", "lines": [{ "speaker": "Dr. Lin", "text": "When rain falls on a field, a lot of it soaks into the ground. Gravity pulls it down between bits of soil. Some of it moves slowly under the ground to a stream or the harbor. That can take days or even years." }, { "speaker": "Dr. Lin", "text": "Plant roots take up some of the water too. Later the water leaves the leaves as a gas and goes back into the air. Scientists call that transpiration." }, { "speaker": "Dr. Lin", "text": "Now put a street on that field. The rain cannot soak into most pavement. Instead, it runs along the surface and into a storm drain. It can reach the harbor in minutes, and it carries oil and trash with it." }, { "speaker": "Dr. Lin", "text": "The sun gives energy to the whole system. It warms the water in the harbor, and some of it evaporates. Then it can fall as rain again." }] },
+     { "kind": "diagram", "type": "loop", "title": { "en": "Water moves through the city", "es": "El agua se mueve por la ciudad" }, "alt": { "en": "A model with five boxes: air and clouds, plants, land surface, ground and harbor. Numbered arrows show how water moves between the boxes. The list below the model names each arrow.", "es": "Un modelo con cinco cuadros: aire y nubes, plantas, superficie, subsuelo y puerto. Las flechas numeradas muestran cómo se mueve el agua entre los cuadros. La lista debajo del modelo nombra cada flecha." }, "data": { "nodes": [{ "id": "air", "label": "Air, clouds", "x": 180, "y": 40 }, { "id": "plants", "label": "Plants", "x": 54, "y": 170 }, { "id": "land", "label": "Surface", "x": 165, "y": 180 }, { "id": "ground", "label": "Ground", "x": 54, "y": 320 }, { "id": "harbor", "label": "Harbor", "x": 306, "y": 320 }], "arrows": [{ "from": "air", "to": "land", "label": { "en": "Rain falls. Gravity pulls it down.", "es": "Cae la lluvia. La gravedad la atrae hacia abajo." } }, { "from": "land", "to": "ground", "label": { "en": "Water soaks into the ground.", "es": "El agua penetra en el suelo." } }, { "from": "land", "to": "harbor", "label": { "en": "Water runs off the surface.", "es": "El agua escurre por la superficie." } }, { "from": "ground", "to": "harbor", "label": { "en": "Water moves slowly under the ground.", "es": "El agua se mueve despacio bajo tierra." } }, { "from": "ground", "to": "plants", "label": { "en": "Roots take up water.", "es": "Las raíces absorben agua." } }, { "from": "plants", "to": "air", "label": { "en": "Water leaves the leaves as a gas.", "es": "El agua sale de las hojas como gas." } }, { "from": "harbor", "to": "air", "label": { "en": "The sun warms water and it evaporates.", "es": "El sol calienta el agua y esta se evapora." } }] } },
+     { "kind": "frames", "items": ["First the drop ___. Then ___.", "Instead of soaking in, the drop ___.", "As a result, ___."] },
+     { "kind": "questions", "items": [{ "en": "Which arrows would be smaller after a field becomes a street? Which would be larger?", "es": "¿Qué flechas serían más pequeñas si un campo se vuelve una calle? ¿Cuáles serían más grandes?" }, { "en": "What moves the water down? What gives energy to move it back up into the air?", "es": "¿Qué mueve el agua hacia abajo? ¿Qué da energía para que vuelva al aire?" }] }
+    ]
+   },
+   "refs": ["68c-r-wetland-water-filter"]
+  },
+  {
+   "id": "s3", "day": 3, "minutes": 36, "kind": "write",
+   "title": { "en": "Explain the change", "es": "Explica el cambio" },
+   "purpose": { "en": "Students write a cause and effect explanation that uses both the data and the model.", "es": "Los estudiantes escriben una explicación de causa y efecto que usa los datos y el modelo." },
+   "student": {
+    "directions": {
+     "en": ["A city wants to turn a field into a parking lot.", "Draw the model two times: before and after. Make arrows thicker or thinner to show the change.", "Write to explain what will change and why.", "Use data from two trays and at least three arrows.", "Use the list to check your writing."],
+     "es": ["Una ciudad quiere convertir un campo en un estacionamiento.", "Dibuja el modelo dos veces: antes y después. Haz las flechas más gruesas o más delgadas para mostrar el cambio.", "Escribe para explicar qué va a cambiar y por qué.", "Usa datos de dos bandejas y al menos tres flechas.", "Usa la lista para revisar tu escrito."]
+    },
+    "blocks": [
+     { "kind": "frames", "items": ["On grass, ___ percent of the water ran off. On pavement, ___ percent ran off.", "Because pavement ___, less water ___.", "As a result, ___ changes too."] },
+     { "kind": "lines", "prompt": { "en": "What will change and why", "es": "Qué va a cambiar y por qué" }, "lines": 12 },
+     { "kind": "checklist", "items": { "en": ["I compare two trays with numbers.", "I follow the water to at least three places.", "I explain why each change happens.", "I say what happens to a part that is far from the parking lot."], "es": ["Comparo dos bandejas con números.", "Sigo el agua hasta al menos tres lugares.", "Explico por qué ocurre cada cambio.", "Digo qué pasa en una parte que está lejos del estacionamiento."] } }
+    ]
+   },
+   "refs": ["68c-w-water-cycle-process"]
+  },
+  {
+   "id": "s4", "day": 4, "minutes": 12, "kind": "check",
+   "title": { "en": "Add a strip of garden", "es": "Agrega una franja de jardín" },
+   "purpose": { "en": "Students use the model to explain a new result that they have not discussed.", "es": "Los estudiantes usan el modelo para explicar un resultado nuevo que no han comentado." },
+   "student": {
+    "directions": {
+     "en": ["The class put a strip of soil and plants at the low end of the pavement tray. They poured 1,000 mL again. This time 610 mL ran off.", "How much less water ran off than before?", "Which arrow in the model got larger? Explain why.", "Say one thing this test does not show about a real street."],
+     "es": ["La clase puso una franja de tierra y plantas en la parte baja de la bandeja de pavimento. Echó 1,000 mL otra vez. Esta vez escurrieron 610 mL.", "¿Cuánta agua menos escurrió que antes?", "¿Qué flecha del modelo se hizo más grande? Explica por qué.", "Di una cosa que esta prueba no muestra sobre una calle real."]
+    },
+    "blocks": [
+     { "kind": "lines", "prompt": { "en": "My explanation", "es": "Mi explicación" }, "lines": 6 }
+    ]
+   },
+   "refs": []
+  }
+ ],
+ "supports": {
+  "demand": { "en": "Everyone uses data and the model to explain a change in the system.", "es": "Todos usan datos y el modelo para explicar un cambio en el sistema." },
+  "pictures": { "en": ["Trace the path with your finger as you speak.", "Label your before and after drawings first. Write from the labels.", "Use the number of each arrow to keep the order."], "es": ["Traza el camino con el dedo mientras hablas.", "Primero ponles nombre a las partes de tus dibujos de antes y después. Escribe a partir de esos nombres.", "Usa el número de cada flecha para mantener el orden."] },
+  "frames": { "en": ["Use one frame for the data and one for the cause.", "Finish As a result with a part of the model.", "Join two short sentences with because."], "es": ["Usa un marco para los datos y otro para la causa.", "Completa As a result con una parte del modelo.", "Une dos oraciones cortas con because."] },
+  "independent": { "en": ["Explain the chain of changes without frames.", "Say how sure you are and what else you would test.", "Explain what happens to plants and air, not only to the street."], "es": ["Explica la cadena de cambios sin marcos.", "Di qué tan seguro estás y qué más probarías.", "Explica qué pasa con las plantas y el aire, no solo con la calle."] }
+ },
+ "vocabulary": [
+  { "term": "runoff", "definition": "water that flows over the surface and does not soak in", "es": "escorrentía", "definitionEs": "agua que corre por la superficie y no penetra en el suelo", "icon": "water" },
+  { "term": "evaporate", "definition": "to change from a liquid to a gas", "es": "evaporarse", "definitionEs": "pasar de líquido a gas", "icon": "sun" },
+  { "term": "pavement", "definition": "a hard cover on the ground, such as a street or a parking lot", "es": "pavimento", "definitionEs": "una cubierta dura sobre el suelo, como una calle o un estacionamiento", "icon": "bus" },
+  { "term": "system", "definition": "parts that work together, so a change in one part can change another", "es": "sistema", "definitionEs": "partes que funcionan juntas, de modo que un cambio en una puede cambiar otra", "icon": "layers" }
+ ],
+ "family": {
+  "directions": { "en": "Look out of a window or walk near your home after rain. Use any language.", "es": "Miren por la ventana o caminen cerca de casa después de la lluvia. Usen cualquier idioma." },
+  "steps": { "en": ["Find one place where water soaks in and one place where it runs off.", "Your child tells why the two places are different.", "Guess where the water goes next."], "es": ["Busquen un lugar donde el agua penetra y otro donde escurre.", "Su hijo o hija dice por qué los dos lugares son distintos.", "Adivinen adónde va el agua después."] }
+ },
+ "preview": {
+  "sample": { "en": "The notes have sample explanations at three language levels. Each one links the tray data to the arrows in the model.", "es": "Las notas tienen explicaciones de ejemplo en tres niveles de lenguaje. Cada una une los datos de las bandejas con las flechas del modelo." },
+  "evidence": { "en": "Look for a chain of causes that reaches more than one part of the system. Check that numbers come with a meaning.", "es": "Busque una cadena de causas que llegue a más de una parte del sistema. Compruebe que los números tengan un significado." }
+ },
+ "reviews": {},
+ "rights": { "statement": "Talk, data, model and tasks made for this site. The tray data are sample numbers. Dr. Lin is made up.", "assets": [] },
+ "teacher": {
+  "facilitation": {
+   "s1": ["Let students subtract before they explain. The table gives only the water that ran off.", "If you run the test yourself, use your own numbers and keep the same questions."],
+   "s2": ["Read the talk aloud, or use the device voice on the page. There is no recording.", "Ask each pair to say both paths before they compare them."],
+   "s3": ["Ask what happens to plants and to the air if less water soaks in. Many students stop at the street.", "Students can explain their two drawings aloud before they write."],
+   "s4": ["Students work alone. The last direction has many good answers.", "Accept the arrow number or the arrow name."]
+  },
+  "sampleResponses": [
+   { "level": "Levels 1–2", "en": "Grass: 22 percent runs off. Pavement: 94 percent runs off. Water cannot go into the ground. More water goes to the harbor fast. Plants get less water.", "es": "Pasto: escurre el 22 por ciento. Pavimento: escurre el 94 por ciento. El agua no puede entrar en el suelo. Más agua va rápido al puerto. Las plantas reciben menos agua." },
+   { "level": "Level 3", "en": "On grass, 22 percent of the water ran off, but on pavement 94 percent ran off. Because pavement blocks the water, less water soaks into the ground. As a result, plants get less water and more water runs to the harbor.", "es": "En el pasto escurrió el 22 por ciento del agua, pero en el pavimento escurrió el 94 por ciento. Como el pavimento bloquea el agua, penetra menos agua en el suelo. Como resultado, las plantas reciben menos agua y más agua corre hacia el puerto." },
+   { "level": "Levels 4+", "en": "The parking lot would change the whole system, not only one field. In the test, runoff rose from 220 mL on grass to 940 mL on pavement, so much less water would soak in. With less water in the ground, roots take up less, and less water returns to the air through leaves. Instead of moving slowly under the ground, most of the rain would reach the harbor quickly and carry oil and trash with it.", "es": "El estacionamiento cambiaría todo el sistema, no solo un campo. En la prueba, la escorrentía subió de 220 mL en el pasto a 940 mL en el pavimento, así que penetraría mucha menos agua. Con menos agua en el suelo, las raíces absorben menos y vuelve menos agua al aire por las hojas. En lugar de moverse despacio bajo tierra, la mayor parte de la lluvia llegaría rápido al puerto y llevaría aceite y basura." }
+  ],
+  "answerKey": [
+   { "session": "s1", "q": "Water that did not run off", "a": "Grass and soil: 780 mL. Bare soil: 520 mL. Pavement tile: 60 mL." },
+   { "session": "s2", "q": "Arrows after a field becomes a street", "a": "Smaller: soaking in, slow flow under the ground, roots taking up water, water leaving leaves. Larger: water running off the surface." },
+   { "session": "s2", "q": "What moves the water", "a": "Gravity pulls water down. Energy from the sun makes water evaporate and drives transpiration." },
+   { "session": "s3", "q": "Percent that ran off", "a": "Grass 22 percent, bare soil 48 percent, pavement 94 percent." },
+   { "session": "s4", "q": "Strip of garden", "a": "330 mL less ran off. The arrow for water soaking into the ground got larger, because the soil and roots let water in. Limits: a real street is larger, storms differ, and soil can fill up with water." }
+  ],
+  "misconceptions": [
+   { "see": "The student says water that soaks in is gone.", "tryThis": "Ask for the two arrows that leave the ground box." },
+   { "see": "The student says pavement makes more rain.", "tryThis": "Point out that every tray got 1,000 mL. Ask what changed." },
+   { "see": "The student says the water that did not run off all reached deep ground.", "tryThis": "Ask where else it could be: in the soil, on leaves, in small puddles." }
+  ],
+  "evidenceGuide": [
+   { "cue": "Gives numbers with no cause", "mayShow": "Reads data and needs to connect it to the model", "next": "Ask which arrow each number belongs to." },
+   { "cue": "Explains one change only", "mayShow": "Sees a cause and effect pair but not yet a system", "next": "Ask: And then what changes?" },
+   { "cue": "Names a limit of the tray test", "mayShow": "Treats a test as evidence, not proof", "next": "Ask for a test that would answer that limit." }
+  ],
+  "tellAgain": { "en": "After feedback, the student explains the before and after drawings again to a new partner and adds one part of the system that was missing.", "es": "Después de los comentarios, el estudiante vuelve a explicar los dibujos de antes y después a otra pareja y agrega una parte del sistema que faltaba." },
+  "checks": ["1000 - 220 = 780", "1000 - 480 = 520", "1000 - 940 = 60", "220 / 1000 * 100 = 22", "480 / 1000 * 100 = 48", "940 / 1000 * 100 = 94", "940 - 610 = 330"]
+ }
+}

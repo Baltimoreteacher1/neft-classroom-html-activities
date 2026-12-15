@@ -113,29 +113,31 @@ const coverFor = (path) => {
 const codeHTML = (I) =>
   html`<section class="stu-teacher is-code" aria-labelledby="stuTeacherTitle">
     <div>
-      <h2 id="stuTeacherTitle">${I.T("From your teacher", "De tu maestro o maestra")}</h2>
-      <p>
-        ${I.T("Type your class code to see your work.", "Escribe tu código de clase para ver tu trabajo.")}
+      <h2 id="stuTeacherTitle">${I.T("Open my assignment", "Abrir mi tarea")}</h2>
+      <p id="stuOpenHelp">
+        ${I.T("Your teacher gives you a class code or a link. Type the code or paste the link.", "Tu maestro o maestra te da un código de clase o un enlace. Escribe el código o pega el enlace.")}
       </p>
     </div>
-    <form action="${BASE}/class" method="get" class="stu-code-form">
+    <form action="${BASE}/class" method="get" class="stu-code-form" data-open-assignment>
       <label class="visually-hidden" for="stuClassCode"
-        >${I.S("Class code", "Código de clase")}</label
+        >${I.S("Class code or link", "Código de clase o enlace")}</label
       >
       <input
         id="stuClassCode"
         name="join"
-        maxlength="12"
+        maxlength="2000"
         autocomplete="off"
-        autocapitalize="characters"
+        autocapitalize="off"
+        aria-describedby="stuOpenHelp"
         spellcheck="false"
         required
-        placeholder="${I.S("Class code", "Código de clase")}"
+        placeholder="${I.S("Code or link", "Código o enlace")}"
       />
       <button type="submit" class="btn btn-primary">
         ${I.T("Go", "Ir")} ${icon("arrow-right")}
       </button>
     </form>
+    <p class="rs-open-error" id="stuOpenError" data-open-error hidden></p>
   </section>`;
 
 async function listHTML(I, m) {

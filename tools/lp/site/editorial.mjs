@@ -56,6 +56,7 @@ export function editorial(data) {
 <li><strong>Listening audio.</strong> Listening passages are read aloud by the device's voice. No human recording has been made.</li>
 <li><strong>Screen readers.</strong> The pages are checked with automated accessibility tools and by keyboard. A formal screen-reader pass has not been done. See <a href="/about/accessibility/">Accessibility</a>.</li>
 <li><strong>Effect on learning.</strong> Nobody has measured whether this practice improves anything, and the site makes no claim that it does.</li>
+<li><strong>Interactive lessons.</strong> The two sample lessons and any lesson a teacher builds are put together by fixed rules. No teacher has reviewed the samples yet.</li>
 <li><strong>Teach-Back Postcards and Home Echo.</strong> Home Echo answers are what families report about themselves. It is a pilot, not district-wide evidence. See <a href="/about/privacy/#teach-back">what the postcard and Echo send</a>, which is nothing unless a teacher presses the share button.</li>
 </ul>
 <h3 id="spanish-review">Spanish review status</h3>

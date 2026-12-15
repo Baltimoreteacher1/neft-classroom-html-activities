@@ -1,0 +1,161 @@
+# Teacher Workspace membership
+
+Status: **off in production**. The Teacher Workspace is a free beta that works without an account. This document covers the optional server part, `/api/workspace/*`: adult accounts, a small sync of plan outlines, a billing sandbox and a school pilot.
+
+Public practice, family pages, printed resources and the on-device workspace never ask this API for permission. If it is down or off, they work as before.
+
+## Code map
+
+| Part | File |
+| --- | --- |
+| Routes and request checks | `functions/api/workspace/[[path]].js` |
+| Switches | `functions/_lib/workspace/features.js` |
+| Plans, capabilities, subscription rules | `functions/_lib/workspace/benefits.js` |
+| Identity and `me` | `functions/_lib/workspace/account.js` |
+| Plan-outline sync | `functions/_lib/workspace/sync.js` |
+| Checkout, portal, webhook | `functions/_lib/workspace/billing.js`, `webhook-signature.js`, `provider-stripe.js` |
+| School pilot, staff grants | `functions/_lib/workspace/org.js`, `staff.js` |
+| Tables | `tools/lp/workspace/migrations/` (binding `WORKSPACE_DB`, separate from Connect) |
+| Account page | `tools/lp/site/account-page.mjs`, `lp/assets/strategies/pages/account.js`, `acct-*.js` |
+| Tests, pretend provider, preview API | `tools/lp/workspace/` |
+
+The existing `functions/api/entitlements/status.js` placeholder and the Practice Lab's all-free `entitlements.js` are separate. This feature neither reads nor changes them.
+
+## Switches
+
+Each switch is on only when its value is exactly `1`. With nothing set, `GET /api/workspace/config` answers 200 with every value `false`.
+
+| Variable | Turns on | Also needs |
+| --- | --- | --- |
+| `WORKSPACE_ENABLED` | Accounts (`me`) | `WORKSPACE_ORIGIN` equal to the site's origin, `WORKSPACE_DB`, `WORKSPACE_PRIVACY_KEY` (32+ characters), Connect's teacher sign-in |
+| `WORKSPACE_SYNC` | Plan-outline sync | accounts |
+| `WORKSPACE_ENTITLEMENTS` | Enforcing capabilities | accounts |
+| `WORKSPACE_BILLING_SANDBOX` | Test checkout, portal, webhook | accounts, preview, the test-mode values below |
+| `WORKSPACE_ORG_PILOT` | School teams | accounts, preview |
+| `WORKSPACE_STAFF_GRANTS` | Staff grants | accounts, preview, `WORKSPACE_STAFF_SECRET` (32+ characters) |
+| `WORKSPACE_SOURCE_IMPORT` | Reading a public page (`source`) | nothing here; see the curriculum import work |
+
+"Preview" means `WORKSPACE_ENV` is `local` or `staging`. Any other value, or none, is production. Billing, school teams and staff grants do not exist in production whatever the other variables say.
+
+`WORKSPACE_ENTITLEMENTS` has no effect in production. Nobody could hold a grant there, so it would only take the free beta's extras away.
+
+Billing needs all three of `WORKSPACE_STRIPE_SECRET_KEY` (`sk_test_` or `rk_test_`), `WORKSPACE_STRIPE_WEBHOOK_SECRET` (`whsec_`) and `WORKSPACE_STRIPE_PRICE_TEACHER` (`price_`). A live key, or a missing value, leaves billing off and no request is sent. The adapter also refuses any object the provider marks as live mode. **Going live is a later, reviewed code change**, not a setting.
+
+## Who may use it
+
+Identity is Connect's adult teacher session. There is no other sign-in. Student and family sessions get `403 adults-only` on `me`, `sync`, `billing`, `org` and `staff`. `config`, `pack-notes` and `source` need no sign-in and do not read the session at all.
+
+Rows are keyed by Connect's random adult id. No name, email address or student record is stored in `WORKSPACE_DB`.
+
+## Capabilities
+
+| Plan | `adult_sync` | `expanded_packs` | `team_sharing` |
+| --- | --- | --- | --- |
+| Free beta (entitlements off) | yes | yes | yes |
+| `teacher` | yes | yes | |
+| `school` (a seat in a team) | yes | yes | yes |
+| None (entitlements on) | | | |
+
+Plans map to named capabilities. There are no ranks. A grant comes from one of three sources: a subscription, staff, or a school seat. The subscription row and the seat row are themselves the grant; only staff grants have a table of their own, so no copy can fall out of step.
+
+`expanded_packs` is reported but nothing checks it yet.
+
+## Subscription rules
+
+`subscriptionAccess()` in `benefits.js` is the one place these live.
+
+| Situation | Access | Shown as |
+| --- | --- | --- |
+| `trialing` | yes | trial, with its end date |
+| `active` | yes; three days past the period end while a renewal notice may be late, then no | active, then unconfirmed |
+| `past_due` | yes for 7 days from the start of the unpaid period, then no | past due |
+| `unpaid`, `paused`, `incomplete`, `incomplete_expired` | no | the same words |
+| Cancellation scheduled | yes until that date, then no, even if no event arrives | ending, then ended |
+| `canceled` | no | ended |
+| Full refund | no for the period that charge paid for | refunded |
+| Partial refund | no change | unchanged |
+| Reinstatement | a new paid period or a new subscription counts again; staff can also grant | active |
+| A status or price we do not know | no | unknown |
+
+Reading, exporting and deleting one's own saved outlines is allowed in every row. Only saving needs `adult_sync`.
+
+## Billing sandbox
+
+- The browser sends a plan id and nothing else. Price, customer and return addresses come from the server.
+- Checkout and the portal are the provider's own pages. There is no card form on this site.
+- Before opening a checkout the server asks the provider whether a subscription already exists, and refuses a second one.
+- Repeated clicks within ten minutes use the same idempotency key and get the same checkout.
+- Coming back from checkout changes nothing. Access changes when the server has read the subscription from the provider.
+
+The webhook, in order: size limit (256 KB), signature over the raw body, event shape and test mode, event type. An unsupported type gets 200 and is not recorded. A supported event is written to the ledger as `received`, the current subscription is **fetched from the provider** and stored, and only then is the event marked finished. This gives:
+
+- duplicates: a finished event id is skipped;
+- out-of-order delivery: the payload's state is never used, and an answer to an older question cannot replace a newer one;
+- a crash or provider failure part-way: the answer is 503, the row stays `received`, and the provider's retry repeats the work.
+
+The ledger holds event id, type, times and outcome. No payload, amount or personal detail.
+
+### What was checked against Stripe's documentation (2026-12-15)
+
+| Fact | Source |
+| --- | --- |
+| Newest stable API version `2026-11-18.endive`, pinned as `Stripe-Version` | `docs.stripe.com/changelog` and the request examples in the API reference |
+| `POST /v1/checkout/sessions` with `mode=subscription`, `line_items[0][price]`, `line_items[0][quantity]`, `success_url` | `docs.stripe.com/metadata/use-cases`, `/payments/checkout/migration` |
+| `POST /v1/billing_portal/sessions` with `customer`, `return_url`; response `url` | `docs.stripe.com/api/customer_portal/sessions/create` |
+| `current_period_start` and `current_period_end` are on `items.data[]`, not the subscription, since `2025-03-31.basil` | that version's changelog entry |
+| Under flexible billing the portal sets `cancel_at` and leaves `cancel_at_period_end` false, so both are read | `docs.stripe.com/billing/subscriptions/billing-mode/compare` |
+| Subscription status values, including `paused` | `docs.stripe.com/api/subscriptions/object` |
+| `charge.refunded` is true only for a full refund | `docs.stripe.com/api/charges/object` |
+| Idempotency keys: up to 255 characters, kept at least 24 hours | `docs.stripe.com/api/idempotent_requests` |
+| Signature header: `t`, one or more `v1`, unsigned extra entries to ignore; only `v1` authenticates | `docs.stripe.com/events/manage-webhook-endpoints` |
+| Signed text is `<t>.<raw body>`, HMAC-SHA256, default tolerance 300 seconds | `stripe-node` `src/Webhooks.ts`; the current guide no longer describes the manual steps |
+
+**Not verified:** no request has been made to Stripe. The adapter was tested against fixtures shaped like the documentation. Stripe now recommends "thin" events for new integrations. Snapshot events are used here because the code reads only an id from them and fetches the rest.
+
+### Known limits
+
+- A refund is matched to a subscription by customer and charge date, because a charge no longer names its invoice or subscription.
+- Two checkout pages opened more than ten minutes apart could both be completed. The site would use the newest open subscription, and staff would have to cancel the other.
+- Disputes (chargebacks) are not handled.
+
+## Plan-outline sync
+
+Accepted, and nothing else:
+
+```
+plan  = { id, weekOf: "YYYY-MM-DD", items: [ { kind: activity|strategy|pack, ref, rev (packs only), day: 0-4,
+          support: pictures|frames|independent, order } ] }
+prefs = { language: en|es, support: pictures|frames|independent, density: comfortable|compact }
+```
+
+A request with any other key is refused whole. Titles, notes, drafts, curricula, rosters, writing, scores and voice have no field. The check is on shape: a teacher could still type something into an id, which is why ids must come from the app and never from a text box.
+
+Each save names the revision it started from (`0` for new). If the stored copy has moved on, the answer is `409 conflict` with the current copy. Limits: 60 plans, 60 items each.
+
+No page sends plans to this API yet. The account page shows the count, exports and deletes.
+
+## Routes
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `GET config` | | flat booleans: `account sync entitlements billing org staff sourceImport` |
+| `GET me` | | `signedIn, reference, enforced, capabilities, sources, billing?, sync?, orgs?` |
+| `GET sync`, `GET sync/export` | | `plans: [{revision, updatedAt, plan}], prefs` |
+| `POST sync/plan`, `sync/prefs` | `{plan or prefs, baseRevision}` | `{revision}` |
+| `POST sync/remove` / `sync/clear` | `{id, baseRevision}` / `{confirm: true}` | |
+| `POST billing/checkout` / `billing/portal` | `{plan}` / `{}` | `{testMode, url}` |
+| `POST billing/webhook` | signed by the provider | `{outcome}` |
+| `GET org/detail?id=` | | team; members and invites for owners only |
+| `POST org/create`, `org/accept` | `{name}`, `{code}` | `{id}` |
+| `POST org/invite`, `invite-revoke`, `seat`, `role`, `remove`, `pack`, `pack-remove`, `delete` | `{orgId, ...}` | |
+| `POST staff/grant`, `staff/revoke`, `GET staff/grants?teacherId=` | header `X-Workspace-Staff` | |
+| `POST pack-notes`, `POST source` | owned by the packs and curriculum work | |
+
+Every answer is `private, no-store`, `nosniff` and `noindex`. Every POST except the webhook must carry the site's own `Origin`.
+
+## Tests
+
+```
+node --test tools/lp/workspace/*.test.mjs      # no network, no secrets
+node tools/lp/workspace/account-e2e.mjs        # the account page in Chromium, with axe
+```

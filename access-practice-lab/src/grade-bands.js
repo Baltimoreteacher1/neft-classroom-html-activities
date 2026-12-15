@@ -46,6 +46,16 @@ export const bandName = (band) => {
   return /–/.test(g) ? [`Grades ${g}`, `Grados ${g}`] : [`Grade ${g}`, `Grado ${g}`];
 };
 
+/**
+ * The spoken name of a grade button whose visible text is the short label. It always contains that label, so someone
+ * using voice control can say what they see (WCAG 2.5.3): "2–3" is named "Grades 2–3" in English and
+ * "2–3: 2.º a 3.º grado" in Spanish, where the full name spells the range differently.
+ */
+export const pickLabel = (pick) =>
+  pick.name.map((name, i) =>
+    new RegExp(`(^|[^\\p{L}\\p{N}])${pick.short[i]}($|[^\\p{L}\\p{N}])`, "u").test(name) ? name : `${pick.short[i]}: ${name}`,
+  );
+
 const pickById = (id) => GRADE_PICKS.find((p) => p.id === id) || null;
 
 /** The content band that serves a pick: its own band when shipped, otherwise the closest shipped band. */

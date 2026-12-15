@@ -1,6 +1,6 @@
 import { sequenceEntryHTML } from "../sequence/entry.js";
 // Student Hub (/students): the one screen a K–8 student needs, in this order:
-//   1. Work from the teacher (or one box for the class code), see students-assigned.js.
+//   1. Work from the teacher (or one box for a class code or link), see students-assigned.js, and anything left open.
 //   2. Five big choices: Listening, Reading, Speaking, Writing, Games. Picture cards open right below.
 //   3. Everything else, folded under "More".
 // Every state lives in the URL (?pick=&grades=&skill=&support=), so browser Back always works.
@@ -479,7 +479,12 @@ function pickerStageHTML(I, { pick, band, skill, support, shelf, quick }) {
 
 export async function render(ctx) {
   const I = i18nFor(ctx);
-  await ensureStylesheet("students.css");
+  const [{ deviceNoteHTML }, { openSampleRun, sampleHref, samplesFor }] = await Promise.all([
+    import("../start/device-reset.js"),
+    import("../start/lesson-runs.js"),
+    ensureStylesheet("students.css"),
+    ensureStylesheet("role-start.css"),
+  ]);
   rememberAudience("student");
   const route = ctx.route || {};
   const asked = route.pick === "choose";
@@ -499,13 +504,36 @@ export async function render(ctx) {
     "Students: what do you want to do today?",
     "Estudiantes: ¿qué quieres hacer hoy?",
   );
+  // What is already open on this device comes first, whatever grade it was started in.
+  const active = getEngagement(ctx.prefs).activeSession;
+  const resume = await resumeTarget(I, ctx, band || active?.band || ctx.band);
+  const run = resume ? null : openSampleRun();
+  const open = resume || (run && { href: sampleHref(run.id), title: I.T(...run.name) });
+  const continueBar = open
+    ? html`<section class="stu-now" aria-label="${I.S("Continue", "Continuar")}">
+        <a class="stu-now-main" href="${open.href}" data-student-door="continue">
+          <span class="stu-now-text"><strong>${I.T("Continue my activity", "Continuar mi actividad")}</strong><span>${open.title}</span></span>
+          <span class="stu-now-go" aria-hidden="true">${icon("arrow-right")}</span>
+        </a>
+      </section>`
+    : "";
+  const samples = samplesFor(pick);
+  const samplesRow = samples.length
+    ? html`<section class="rs-samples" aria-labelledby="stuSamplesTitle">
+        <h2 id="stuSamplesTitle">${I.T("Try an interactive lesson", "Prueba una lección interactiva")}</h2>
+        <ul role="list">${samples.map((l) => html`<li><a class="btn" href="${sampleHref(l.id)}" data-sample-lesson="${l.id}">${icon("play")} ${I.T(`${l.name[0]} · ${l.grade[0]}`, `${l.name[1]} · ${l.grade[1]}`)}</a></li>`)}</ul>
+      </section>`
+    : "";
+  const foot = html`${samplesRow}${deviceNoteHTML(I, "student")}`;
   if (!band)
     return {
       title,
       html: html`<article class="stu-page" aria-labelledby="stuTitle">
         <header class="stu-head">${head}</header>
+        ${continueBar}
         ${gradePickerHTML(I, pick)}
         ${assigned}
+        ${foot}
       </article>`,
     };
 
@@ -514,7 +542,6 @@ export async function render(ctx) {
   const pool = await practicePool({ band, prefs: ctx.prefs }, { level: route.support });
   const support = pool.levels.includes(route.support) ? route.support : "";
   const quick = pickSet(pool.atLevel, pool.isDone);
-  const resume = await resumeTarget(I, ctx, band);
   const last = getEngagement(ctx.prefs).lastSession;
   const lastItems = last?.band === band
     ? (await Promise.all((last.ids || []).map((id) => findActivity(id).catch(() => null)))).filter(Boolean)
@@ -525,15 +552,6 @@ export async function render(ctx) {
   });
   const shelf = await shelfHTML(I, { pick, band, skill, support, pool });
   await weekStyles;
-
-  const continueBar = resume
-    ? html`<section class="stu-now" aria-label="${I.S("Continue", "Continuar")}">
-        <a class="stu-now-main" href="${resume.href}" data-student-door="continue">
-          <span class="stu-now-text"><strong>${I.T("Continue where I left off", "Seguir donde lo dejé")}</strong><span>${resume.title}</span></span>
-          <span class="stu-now-go" aria-hidden="true">${icon("arrow-right")}</span>
-        </a>
-      </section>`
-    : "";
 
   return {
     title,
@@ -566,6 +584,7 @@ export async function render(ctx) {
           <ul class="stu-more-links" role="list">${MORE_PLACES.map((place) => html`<li><a href="${place.href}" data-student-place="${place.id}"><strong>${I.T(...place.name)}</strong><span>${I.T(...place.line)}</span></a></li>`)}</ul>
         </div>
       </details>
+      ${foot}
     </article>`,
   };
 }
@@ -574,10 +593,17 @@ export async function render(ctx) {
 export function mount(root, ctx) {
   const host = root.querySelector("[data-student-assigned]");
   import("./students-assigned.js").then((m) => m.mountAssigned(host, ctx)).catch(() => {});
+  import("../start/open-assignment.js").then((m) => m.mountOpenAssignment(host, i18nFor(ctx))).catch(() => {});
   const r = ctx.route || {};
   if (!r.skill) return;
   const shelf = root.querySelector("#stuShelf");
   if (shelf) keepInView(shelf);
+}
+
+export function onClick(e, ctx) {
+  if (!e.target.closest?.("[data-device-reset]")) return false;
+  void import("../start/device-reset.js").then((m) => m.openDeviceReset("student", { I: i18nFor(ctx), after: `${BASE}/students` }));
+  return true;
 }
 
 /** The weekly goal is the learner's own: changing it here is the same setting as on the band home. */

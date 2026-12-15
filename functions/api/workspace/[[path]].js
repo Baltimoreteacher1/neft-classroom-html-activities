@@ -1,0 +1,73 @@
+// /api/workspace/*: optional extras for signed-in adult teachers, plus two sign-in-free helpers (teacher notes for a
+// pack, reading a public page). Every account part is off until its own variable is set; see _lib/workspace/features.js.
+import { me, whoIs } from "../../_lib/workspace/account.js";
+import { handleBilling, handleWebhook } from "../../_lib/workspace/billing.js";
+import { fail, json, jsonBody } from "../../_lib/workspace/core.js";
+import { billingConfig, workspaceFeatures } from "../../_lib/workspace/features.js";
+import { handleOrg } from "../../_lib/workspace/org.js";
+import { handlePackNotes } from "../../_lib/workspace/pack-notes.js";
+import { stripeProvider } from "../../_lib/workspace/provider-stripe.js";
+import { handleSourceImport } from "../../_lib/workspace/source-import.js";
+import { handleStaff } from "../../_lib/workspace/staff.js";
+import { handleSync } from "../../_lib/workspace/sync.js";
+
+// First path segment, which is also the name of the feature that must be on, and the code that answers.
+const ROUTES = { sync: handleSync, billing: handleBilling, org: handleOrg, staff: handleStaff };
+const OPEN = { "pack-notes": handlePackNotes, source: handleSourceImport };
+
+async function route(context, { now, fetcher, provider }) {
+  const { request, env, params } = context;
+  const url = new URL(request.url);
+  const path = [].concat(params.path || []);
+  const [area, action = ""] = path;
+  const features = workspaceFeatures(env, url);
+  const read = request.method === "GET";
+  if (path.length === 1 && area === "config" && read) return { status: 200, body: features };
+  if (path.length > 2) return fail("not-found", 404);
+  if (!["GET", "POST"].includes(request.method)) return fail("method", 405);
+
+  const isOpen = path.length === 1 && Object.hasOwn(OPEN, area);
+  const isMe = path.length === 1 && area === "me";
+  if (!isOpen && !isMe && !Object.hasOwn(ROUTES, area)) return fail("not-found", 404);
+  if (!isOpen && !features[isMe ? "account" : area]) return fail("unavailable", 404);
+
+  const ctx = { env, db: env.WORKSPACE_DB, request, url, now, features, fetcher };
+  if (features.billing) {
+    ctx.provider = provider ?? stripeProvider({ config: billingConfig(env), fetcher });
+    // The provider has no session and sends no Origin header: its signature over the raw body is checked instead.
+    if (area === "billing" && action === "webhook") return handleWebhook(ctx);
+  }
+  if (!read && request.headers.get("Origin") !== url.origin) return fail("forbidden", 403);
+
+  if (isOpen) {
+    if (read) return fail("method", 405);
+    const body = await jsonBody(request);
+    return body ? OPEN[area]({ request, env, url, body, fetcher }) : fail("invalid-body");
+  }
+  const who = await whoIs(ctx);
+  if (who.forbidden) return fail("adults-only", 403);
+  ctx.teacherId = who.teacherId;
+  if (isMe) return read ? me(ctx) : fail("method", 405);
+  if (area !== "staff" && !ctx.teacherId) return fail("sign-in", 401);
+  if (!read) {
+    ctx.body = await jsonBody(request);
+    if (!ctx.body) return fail("invalid-body");
+  }
+  return ROUTES[area](ctx, action);
+}
+
+/** `provider` is injected by tests and the local preview only; a deployed request always builds the real adapter. */
+export async function dispatchWorkspace(
+  context,
+  { now = Date.now(), fetcher = fetch, provider } = {},
+) {
+  try {
+    const { status, body } = await route(context, { now, fetcher, provider });
+    return json(body, status);
+  } catch {
+    // Storage or provider trouble. Nothing about the request, the person or the provider's answer is logged.
+    return json({ ok: false, error: "temporarily-unavailable" }, 503);
+  }
+}
+
+export const onRequest = (context) => dispatchWorkspace(context);

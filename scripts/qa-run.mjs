@@ -592,7 +592,23 @@ const COVERAGE = [
       "validate:strategies",
       "validate:strategies-export",
       "test:strategies",
+      "test:workspace",
+      "validate:lesson-player",
       "validate:lp",
+      "validate:js-syntax",
+      "check",
+    ],
+  ],
+  // Teacher workspace (docs/language-page/teacher-workspace/): lessons, curriculum import, packs, plans and the optional
+  // adult account. `npm run verify:workspace-browser` (plus the curriculum and account e2e scripts) runs before a ship.
+  [
+    /^(tools\/lp\/(lesson|curriculum|packs|workspace)\/.*|tools\/lp\/data\/packs\/.*|tools\/lp\/site\/(lessons|packs|catalog|curriculum-page|account-page)\.mjs|functions\/(_lib|api)\/workspace\/.*|docs\/language-page\/teacher-workspace\/.*)$/,
+    [
+      "test:workspace",
+      "validate:lesson-player",
+      "validate:lp",
+      "validate:strategies",
+      "validate:auth-contract",
       "validate:js-syntax",
       "check",
     ],

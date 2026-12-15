@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadPacks } from "./packs/load.mjs";
 import {
   buildGraph,
   GRAPH_FILE,
@@ -15,8 +16,10 @@ import {
   practiceIndex,
   validateGraph,
 } from "./resource-graph.mjs";
+import { buildCatalog } from "./site/catalog.mjs";
 import { loadData } from "./site/data.mjs";
 import { spriteSvg } from "./site/icons.mjs";
+import { packIndex, packNotesModule } from "./site/packs.mjs";
 import { pathfinderTrees } from "./site/pathfinder.mjs";
 import { postcardCatalog } from "./site/postcards.mjs";
 import { strategyFiles } from "./site/strategies.mjs";
@@ -41,6 +44,7 @@ const write = (abs, content) => {
 };
 // The practice index is a Luma module, so it is written before routes.mjs hashes the Luma files into page URLs.
 write(path.join(ROOT, INDEX_FILE), indexText(practiceIndex(data)));
+const { packsForBuild } = await import("./site/strategies.mjs");
 const { renderAll } = await import("./site/routes.mjs");
 const assetPath = (f) => path.join(OUT, "assets", f);
 const assets = {
@@ -59,6 +63,8 @@ for (const p of pages) files.set(path.join(p.path.replace(/^\//, ""), "index.htm
 files.set("assets/icons.svg", spriteSvg());
 // Strategy Studio: the catalog index, one data file per strategy, mission links and reference data (pages/*.js read them).
 for (const [rel, content] of strategyFiles(data.strategies)) files.set(rel, content);
+files.set("assets/strategies/catalog.json", `${JSON.stringify(buildCatalog(data, ROOT))}\n`);
+files.set("assets/strategies/packs.json", `${JSON.stringify(packIndex(packsForBuild()))}\n`);
 files.set("assets/search-index.json", `${JSON.stringify(searchIndex)}\n`);
 // The page needs the concepts and suggestions; "surfaces" is already folded into the index entries.
 const { _about, surfaces, ...searchAliases } = data.searchAliases;
@@ -108,6 +114,11 @@ const fnPath = path.join(ROOT, "functions/_lib/lp-routes.js");
 
 for (const [rel, content] of files) write(path.join(OUT, rel), content);
 write(fnPath, fnModule);
+// Pack teacher notes live in a server module only, and only for approved packs even in a preview build.
+write(
+  path.join(ROOT, "functions/_lib/workspace/pack-notes.generated.js"),
+  packNotesModule(loadPacks(ROOT)),
+);
 
 // The Cloudflare Pages build parser accepts JavaScript modules. Generate from
 // the same catalog entry embedded in the public mission so validation stays aligned.

@@ -62,6 +62,8 @@ const LAB_PREFIXES = [
   // must answer on the lab's own origin, because lab progress lives in that origin's storage.
   "/api/class/",
   "/api/connect/",
+  // The teacher workspace's optional helpers (functions/api/workspace). Every account part is off until configured.
+  "/api/workspace/",
   // Human review of the lab's Spanish and lesson checks: the public "pending review / reviewed" status the lab pages
   // read, and the reviewer queue (teacher key). Only this sub-path; the rest of /api/review still answers on the main site.
   "/api/review/lp/",

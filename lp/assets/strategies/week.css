@@ -1,0 +1,213 @@
+/* Find an activity, This week and My week. Type and rules do the grouping; only the things a teacher can press look pressable. */
+.find-plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.find-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  border-block-end: 1px solid var(--line-strong);
+}
+.find-views a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 48px;
+  color: var(--text);
+  text-decoration: none;
+  border-block-end: 4px solid transparent;
+  margin-block-end: -1px;
+}
+.find-views a[aria-current] {
+  font-weight: 700;
+  border-color: var(--teal);
+}
+.find-trail {
+  min-block-size: 1rem;
+  margin-block: 1rem;
+}
+.find-trail ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.25rem;
+}
+.find-trail li + li {
+  position: relative;
+}
+.find-trail li + li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -2.25rem;
+  inset-block-start: 50%;
+  inline-size: 2.25rem;
+  border-block-start: 3px solid var(--teal);
+}
+.find-crumb,
+.find-option {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  min-block-size: 44px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  text-align: start;
+}
+.find-crumb {
+  border: 3px solid var(--teal);
+  font-weight: 700;
+}
+.find-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.find-option {
+  inline-size: 100%;
+  min-block-size: 4.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.find-option:hover,
+.find-crumb:hover {
+  border-color: var(--teal-ink);
+  background: var(--surface-2);
+}
+.find-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  border: 0;
+  padding: 0;
+  margin-block: 1rem;
+}
+.find-filters .field {
+  flex: 1 1 11rem;
+}
+.find-filters select {
+  inline-size: 100%;
+}
+.find-results > li {
+  border-block-start: 1px solid var(--line-strong);
+  padding-block: 1rem;
+}
+.find-results h3 {
+  margin: 0;
+}
+.find-results p {
+  margin-block: 0.35rem;
+}
+.find-map {
+  border-collapse: collapse;
+  inline-size: 100%;
+  min-inline-size: 42rem;
+}
+.find-map :is(th, td) {
+  border: 1px solid var(--line-strong);
+  padding: 0.4rem 0.6rem;
+  text-align: start;
+}
+.find-map td {
+  padding: 0;
+  background: var(--surface);
+}
+.find-map td a {
+  display: grid;
+  place-content: center;
+  min-block-size: 56px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.find-map td a[data-n="0"] {
+  color: var(--muted);
+  font-weight: 400;
+}
+.week-doors {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin-block-end: 2rem;
+}
+.week-doors a {
+  display: block;
+  block-size: 100%;
+  padding: 1.25rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.week-doors a:hover strong {
+  text-decoration: underline;
+}
+.week-doors strong {
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.week section {
+  margin-block: 2.5rem;
+}
+.week-days {
+  list-style: none;
+  padding: 0;
+  margin-block: 1.5rem;
+}
+.week-day {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 0.25rem 2rem;
+  border-block-start: 1px solid var(--line-strong);
+  padding-block: 1.25rem;
+}
+.week-day[data-today] {
+  border-block-start: 5px solid var(--teal);
+}
+.week-day h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.week-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.week-item :is(h3, h4) {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.week-item p {
+  margin-block: 0.35rem;
+}
+.week-item[data-done] {
+  border-inline-start: 6px solid var(--teal);
+}
+.week summary {
+  min-block-size: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.week :is(input, textarea, select) {
+  max-inline-size: 100%;
+}
+@media (max-width: 40rem) {
+  .week-day {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .find-map {
+    min-inline-size: 0;
+    font-size: 10pt;
+  }
+  .week-day,
+  .week-item {
+    break-inside: avoid;
+  }
+}

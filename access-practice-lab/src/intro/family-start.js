@@ -18,7 +18,7 @@ import { bandRows } from "../content.js";
 import { familyTourHost } from "../family-tour-host.js";
 import { hasHistory } from "../family/plan.js";
 import { familyPatch, getFamily } from "../family/state.js";
-import { GRADE_PICKS } from "../grade-bands.js";
+import { GRADE_PICKS, pickLabel } from "../grade-bands.js";
 import { i18nFor } from "../i18n.js";
 import { BASE, ensureStylesheet, html, icon } from "../util.js";
 import { voices } from "../family/ui.js";
@@ -217,7 +217,7 @@ function pickerHTML(I, pick) {
             class="tb-pick"
             href="${BASE}/family-start?pick=${p.id}&grades=${p.id}"
             aria-current="${p.id === pick ? "true" : "false"}"
-            aria-label="${I.S(p.name[0], p.name[1])}"
+            aria-label="${I.S(...pickLabel(p))}"
             ><span class="tb-pick-short" aria-hidden="true">${p.short[0]}</span></a
           >`,
       )}
@@ -340,9 +340,13 @@ export async function render(ctx) {
   const welcome = welcomeBackCue(pick, pick ? hasHistory(band) : false);
   // Activity counts per skill for the chosen grade, so each card says what is behind it.
   const counts = {};
-  if (pick) for (const r of await bandRows(band).catch(() => [])) counts[r.domain] = (counts[r.domain] || 0) + 1;
-  const [{ subjectCardsHTML }] = await Promise.all([
+  const rows = pick ? await bandRows(band).catch(() => []) : [];
+  for (const r of rows) counts[r.domain] = (counts[r.domain] || 0) + 1;
+  const [{ subjectCardsHTML }, { togetherHTML }, { deviceNoteHTML }] = await Promise.all([
     import("../subjects/cards.js"),
+    import("../start/together.js"),
+    import("../start/device-reset.js"),
+    ensureStylesheet("role-start.css"),
     ensureStylesheet("subjects.css"),
     ensureStylesheet("family-hub.css"),
   ]);
@@ -391,8 +395,10 @@ export async function render(ctx) {
           />
         </div>
       </header>
-      ${pathsHTML(I, choices, pick, counts, welcome)} ${moreHTML(I, choices.more, sequenceEntryHTML(I, { band: pick ? band : "", role: "family" }))}
+      ${pathsHTML(I, choices, pick, counts, welcome)} ${togetherHTML(I, { pick, band, rows, guideHref: guideHref("resources", pick) })}
+      ${moreHTML(I, choices.more, sequenceEntryHTML(I, { band: pick ? band : "", role: "family" }))}
       ${school} ${familyMessagesHTML(I)} ${familyFaqHTML(I, pick)}
+      ${deviceNoteHTML(I, "family")}
       ${pathfinderHostHTML(I, { kinds: ["family"] })}
     </article>`,
   };
@@ -430,6 +436,10 @@ export const onInput = (e) => onMessagesInput(e);
 
 export function onClick(e, ctx) {
   if (onMessagesClick(e, i18nFor(ctx))) return true;
+  if (e.target.closest?.("[data-device-reset]")) {
+    void import("../start/device-reset.js").then((m) => m.openDeviceReset("family", { I: i18nFor(ctx), after: `${BASE}/family-start` }));
+    return true;
+  }
   const toPick = e.target.closest?.("[data-fs-to-pick]");
   if (toPick) {
     e.preventDefault();

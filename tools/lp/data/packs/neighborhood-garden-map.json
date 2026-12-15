@@ -1,0 +1,151 @@
+{
+ "id": "neighborhood-garden-map",
+ "revision": 1,
+ "status": "candidate",
+ "progression": { "id": "growing-a-garden", "week": 4 },
+ "grades": { "min": 4, "max": 5 },
+ "cluster": "grades-4-5",
+ "subject": "social-studies",
+ "title": { "en": "Where should the next garden go?", "es": "¿Dónde debe ir el próximo huerto?" },
+ "topic": { "en": "Reading a neighborhood map to compare three empty lots", "es": "Leer un mapa del barrio para comparar tres terrenos vacíos" },
+ "contentObjective": { "en": "Students use a map, a key and a scale to compare places and recommend a lot for a community garden.", "es": "Los estudiantes usan un mapa, una leyenda y una escala para comparar lugares y recomendar un terreno para un huerto comunitario." },
+ "languageObjective": { "en": "Students inform others about locations in listening, speaking and reading, using direction words and distances.", "es": "Los estudiantes informan sobre ubicaciones al escuchar, hablar y leer, con palabras de dirección y distancias." },
+ "klu": "Inform",
+ "domains": ["Listening", "Reading", "Speaking"],
+ "minutes": 77,
+ "prerequisites": {
+  "en": ["Know north, south, east and west", "Count squares on a grid"],
+  "es": ["Conocer norte, sur, este y oeste", "Contar cuadros en una cuadrícula"]
+ },
+ "materials": {
+  "en": ["Student pages, one set for each student", "One small counter or coin for each pair", "Pencils"],
+  "es": ["Páginas del estudiante, un juego para cada estudiante", "Una ficha o moneda pequeña para cada pareja", "Lápices"]
+ },
+ "alignment": [
+  { "framework": "C3 Framework", "code": "D2.Geo.2.3-5", "claim": "Students use a map to explain how the locations of places are related.", "status": "unverified", "source": "https://www.socialstudies.org/standards/c3" }
+ ],
+ "sessions": [
+  {
+   "id": "s1", "day": 1, "minutes": 12, "kind": "start",
+   "title": { "en": "Find it on the map", "es": "Búscalo en el mapa" },
+   "purpose": { "en": "Students use the key and the compass to say where places are.", "es": "Los estudiantes usan la leyenda y la brújula para decir dónde están los lugares." },
+   "student": {
+    "directions": {
+     "en": ["Read the map key.", "Put a counter on the school.", "Choose a secret place. Tell your partner which way to go from the school.", "Your partner finds the place. Then trade."],
+     "es": ["Lee la leyenda del mapa.", "Pon una ficha en la escuela.", "Elige un lugar secreto. Dile a tu pareja hacia dónde ir desde la escuela.", "Tu pareja busca el lugar. Luego cambien."]
+    },
+    "blocks": [
+     { "kind": "diagram", "type": "map", "title": { "en": "Map of the neighborhood", "es": "Mapa del barrio" }, "alt": { "en": "A grid map with columns A to F and rows 1 to 5. North is at the top. The list below the map gives the square of each place.", "es": "Un mapa de cuadrícula con columnas de la A a la F y filas del 1 al 5. El norte está arriba. La lista debajo del mapa da el cuadro de cada lugar." }, "data": { "cols": 6, "rows": 5, "scale": { "en": "The side of one square is one block, about 100 meters.", "es": "El lado de un cuadro es una cuadra, unos 100 metros." }, "places": [{ "mark": "S", "at": "B2", "name": { "en": "School", "es": "Escuela" } }, { "mark": "L", "at": "E1", "name": { "en": "Library", "es": "Biblioteca" } }, { "mark": "H", "at": "C4", "name": { "en": "Homes", "es": "Viviendas" } }, { "mark": "W", "at": "E4", "name": { "en": "Water tap", "es": "Llave de agua" } }, { "mark": "1", "at": "A4", "name": { "en": "Lot 1", "es": "Terreno 1" } }, { "mark": "2", "at": "D2", "name": { "en": "Lot 2", "es": "Terreno 2" } }, { "mark": "3", "at": "F5", "name": { "en": "Lot 3", "es": "Terreno 3" } }] } },
+     { "kind": "frames", "items": ["Start at the school. Go ___ blocks ___.", "The ___ is ___ of the ___."] }
+    ]
+   },
+   "refs": ["g35-s-b-map-directions"]
+  },
+  {
+   "id": "s2", "day": 2, "minutes": 30, "kind": "talk",
+   "title": { "en": "Listen, measure, compare", "es": "Escucha, mide, compara" },
+   "purpose": { "en": "Students follow spoken directions, then measure walking distances to each lot.", "es": "Los estudiantes siguen direcciones habladas y luego miden las distancias a pie hasta cada terreno." },
+   "student": {
+    "directions": {
+     "en": ["Listen to the directions. Move your counter. Where do you stop?", "Count blocks to each lot. Go along the squares, not across corners.", "Fill in the chart.", "Tell your partner two facts about each lot."],
+     "es": ["Escucha las direcciones. Mueve tu ficha. ¿Dónde te detienes?", "Cuenta las cuadras hasta cada terreno. Ve por los cuadros, no en diagonal.", "Completa la tabla.", "Dile a tu pareja dos datos sobre cada terreno."]
+    },
+    "blocks": [
+     { "kind": "listen", "title": "A walk from the school", "lines": [{ "speaker": "Mr. Bell", "text": "Start at the school. Go three blocks east. Then go one block north. What place are you at?" }, { "speaker": "Mr. Bell", "text": "Now stay there. Go three blocks south. You are at a place that every garden needs. What is it?" }] },
+     { "kind": "organizer", "title": { "en": "How many blocks?", "es": "¿Cuántas cuadras?" }, "columns": { "en": ["Lot", "From the school", "From the homes", "From the water tap"], "es": ["Terreno", "Desde la escuela", "Desde las viviendas", "Desde la llave de agua"] }, "labels": ["Lot 1", "Lot 2", "Lot 3"] },
+     { "kind": "frames", "items": ["Lot ___ is ___ blocks from ___.", "Lot ___ is closer to ___ than Lot ___.", "It is about ___ meters to ___."] },
+     { "kind": "questions", "items": [{ "en": "Which lot is closest to the school? Which is closest to the homes? Which is closest to water?", "es": "¿Qué terreno está más cerca de la escuela? ¿Cuál está más cerca de las viviendas? ¿Cuál está más cerca del agua?" }] }
+    ]
+   },
+   "refs": ["g35-l2-b-map-directions"]
+  },
+  {
+   "id": "s3", "day": 3, "minutes": 25, "kind": "transfer",
+   "title": { "en": "Report to the neighbors", "es": "Informe para los vecinos" },
+   "purpose": { "en": "Students read what neighbors need and present the lot that fits best.", "es": "Los estudiantes leen lo que necesitan los vecinos y presentan el terreno que mejor les sirve." },
+   "student": {
+    "directions": {
+     "en": ["Read what the neighbors say.", "Choose the lot that fits the most needs.", "Plan a report of one minute. Show the map while you speak.", "Listen to another report. Ask one question about the map."],
+     "es": ["Lee lo que dicen los vecinos.", "Elige el terreno que cumple más necesidades.", "Prepara un informe de un minuto. Muestra el mapa mientras hablas.", "Escucha otro informe. Haz una pregunta sobre el mapa."]
+    },
+    "blocks": [
+     { "kind": "passage", "title": "What the neighbors say", "paras": ["Mrs. Osei lives in the homes at C4. She says, “I walk slowly. I would like a garden that is no more than 2 blocks from my door.”", "Diego carries the water. He says, “A full can is heavy. Please do not make me walk more than 3 blocks from the tap.”", "Ms. Chen teaches at the school. She says, “My class has 20 minutes for a garden visit. We need a lot that is 3 blocks away or less.”"] },
+     { "kind": "organizer", "title": { "en": "Who can use each lot?", "es": "¿Quién puede usar cada terreno?" }, "columns": { "en": ["Lot", "Mrs. Osei", "Diego", "Ms. Chen"], "es": ["Terreno", "Sra. Osei", "Diego", "Sra. Chen"] }, "labels": ["Lot 1", "Lot 2", "Lot 3"] },
+     { "kind": "frames", "items": ["We recommend Lot ___. It is ___ blocks from ___.", "This lot works for ___ and ___. It does not work for ___.", "To help ___, the city could ___."] },
+     { "kind": "checklist", "items": { "en": ["I name the lot and its square.", "I give two distances from the map.", "I say who it does not help and one way to fix that."], "es": ["Nombro el terreno y su cuadro.", "Doy dos distancias del mapa.", "Digo a quién no ayuda y una manera de arreglarlo."] } }
+    ]
+   },
+   "refs": ["grades-4-5-speaking-1"]
+  },
+  {
+   "id": "s4", "day": 4, "minutes": 10, "kind": "check",
+   "title": { "en": "Move one thing", "es": "Mueve una cosa" },
+   "purpose": { "en": "Students reread the map after one change and say what it means for people.", "es": "Los estudiantes vuelven a leer el mapa después de un cambio y dicen qué significa para las personas." },
+   "student": {
+    "directions": {
+     "en": ["The city can add one new water tap. It can go in square B4 or square F4.", "Choose a square. Which lot does it help? How many blocks away is it now?", "Tell or write who will be happy with your choice and why."],
+     "es": ["La ciudad puede poner una llave de agua nueva. Puede ir en el cuadro B4 o en el cuadro F4.", "Elige un cuadro. ¿A qué terreno ayuda? ¿A cuántas cuadras está ahora?", "Di o escribe quién estará contento con tu elección y por qué."]
+    },
+    "blocks": [
+     { "kind": "frames", "items": ["I would put the tap in ___. Now Lot ___ is ___ blocks from water.", "This helps ___ because ___."] },
+     { "kind": "lines", "prompt": { "en": "My answer", "es": "Mi respuesta" }, "lines": 4 }
+    ]
+   },
+   "refs": ["g35-r2-c-maps-key"]
+  }
+ ],
+ "supports": {
+  "demand": { "en": "Everyone measures on the map, compares lots and reports a choice that fits people's needs.", "es": "Todos miden en el mapa, comparan terrenos e informan una elección que cumple las necesidades de las personas." },
+  "pictures": { "en": ["Move a counter and say the direction as you move.", "Point to the map key before you say a place name.", "Draw the path on the map and write the number of blocks."], "es": ["Mueve una ficha y di la dirección mientras la mueves.", "Señala la leyenda antes de decir el nombre de un lugar.", "Dibuja el camino en el mapa y escribe el número de cuadras."] },
+  "frames": { "en": ["Use a frame with a number and a direction word.", "Use closer to when you compare.", "Practice your report one time with the frames."], "es": ["Usa un marco con un número y una palabra de dirección.", "Usa closer to cuando compares.", "Practica tu informe una vez con los marcos."] },
+  "independent": { "en": ["Report without frames.", "Compare all three lots before you name your choice.", "Answer a question from a neighbor who wanted another lot."], "es": ["Informa sin marcos.", "Compara los tres terrenos antes de nombrar tu elección.", "Contesta la pregunta de un vecino que quería otro terreno."] }
+ },
+ "vocabulary": [
+  { "term": "map key", "definition": "a list that tells what the marks on a map mean", "es": "leyenda", "definitionEs": "una lista que dice qué significan las marcas de un mapa", "icon": "map" },
+  { "term": "scale", "definition": "what tells you how far a distance on the map is in real life", "es": "escala", "definitionEs": "lo que indica cuánto mide en la vida real una distancia del mapa", "icon": "ruler" },
+  { "term": "lot", "definition": "a piece of land", "es": "terreno", "definitionEs": "un pedazo de tierra", "icon": "park" },
+  { "term": "compass rose", "definition": "the drawing on a map that shows north, south, east and west", "es": "rosa de los vientos", "definitionEs": "el dibujo de un mapa que muestra norte, sur, este y oeste", "icon": "compass" }
+ ],
+ "family": {
+  "directions": { "en": "Draw a small map of your street or building. Use any language.", "es": "Dibujen un mapa pequeño de su calle o edificio. Usen cualquier idioma." },
+  "steps": { "en": ["Mark your home and two places you go.", "Your child tells how to walk to one place.", "Talk about one new thing your street needs and where it should go."], "es": ["Marquen su casa y dos lugares adonde van.", "Su hijo o hija dice cómo caminar a un lugar.", "Hablen de una cosa nueva que necesita su calle y dónde debería ir."] }
+ },
+ "preview": {
+  "sample": { "en": "The notes have sample reports at three language levels. Each one uses distances from the map and says who the choice leaves out.", "es": "Las notas tienen informes de ejemplo en tres niveles de lenguaje. Cada uno usa distancias del mapa y dice a quién deja fuera la elección." },
+  "evidence": { "en": "Listen for a direction and a distance together. Look for a choice that answers people's needs.", "es": "Escuche si dicen una dirección y una distancia juntas. Busque una elección que responda a las necesidades de las personas." }
+ },
+ "reviews": {},
+ "rights": { "statement": "Map, talk and text made for this site. The neighborhood and the people are made up. The map is drawn by code in this repository.", "assets": [] },
+ "teacher": {
+  "facilitation": {
+   "s1": ["Show one example first: from the school to the homes is 1 block east and 2 blocks south.", "Row 1 is the north edge, so going south makes the row number larger."],
+   "s2": ["Read the directions aloud, or use the device voice on the page. There is no recording.", "Students may count in any order, such as east first or south first. The number of blocks is the same."],
+   "s3": ["No lot meets all three needs, so students must weigh them. Ask who is left out.", "Take reports in pairs or small groups, not only in front of the class."],
+   "s4": ["Both squares can be defended. Look for a correct distance and a person who gains."]
+  },
+  "sampleResponses": [
+   { "level": "Levels 1–2", "en": "Lot 2. D2. School, 2 blocks. Water, 3 blocks. Good for Ms. Chen and Diego. Not good for Mrs. Osei. She needs a bench.", "es": "Terreno 2. D2. Escuela, 2 cuadras. Agua, 3 cuadras. Bueno para la Sra. Chen y Diego. No es bueno para la Sra. Osei. Ella necesita un banco." },
+   { "level": "Level 3", "en": "We recommend Lot 2. It is 2 blocks from the school and 3 blocks from the water tap. It works for Ms. Chen and Diego. It does not work for Mrs. Osei because it is 3 blocks from her home.", "es": "Recomendamos el Terreno 2. Está a 2 cuadras de la escuela y a 3 de la llave de agua. Sirve para la Sra. Chen y para Diego. No sirve para la Sra. Osei porque está a 3 cuadras de su casa." },
+   { "level": "Levels 4+", "en": "We recommend Lot 1, at A4, even though it is 4 blocks from the tap. It is 2 blocks from the homes and 3 blocks from the school, so Mrs. Osei and Ms. Chen can both use it. A rain barrel at the lot would mean that Diego does not have to carry water so far.", "es": "Recomendamos el Terreno 1, en A4, aunque está a 4 cuadras de la llave. Está a 2 cuadras de las viviendas y a 3 de la escuela, así que la Sra. Osei y la Sra. Chen pueden usarlo. Con un barril de lluvia en el terreno, Diego no tendría que cargar agua tan lejos." }
+  ],
+  "answerKey": [
+   { "session": "s2", "q": "Mr. Bell's directions", "a": "First stop: the library at E1. Second stop: the water tap at E4." },
+   { "session": "s2", "q": "Blocks from school, homes, water", "a": "Lot 1: 3, 2, 4. Lot 2: 2, 3, 3. Lot 3: 7, 4, 2." },
+   { "session": "s2", "q": "Closest lots", "a": "Lot 2 is closest to the school, Lot 1 to the homes and Lot 3 to the water tap." },
+   { "session": "s3", "q": "Who can use each lot", "a": "Lot 1: Mrs. Osei and Ms. Chen. Lot 2: Diego and Ms. Chen. Lot 3: Diego only." },
+   { "session": "s4", "q": "New tap", "a": "A tap at B4 is 1 block from Lot 1, so Lot 1 meets every need. A tap at F4 is 1 block from Lot 3, but Lot 3 is still far from the school and the homes." }
+  ],
+  "misconceptions": [
+   { "see": "The student counts the starting square as block 1.", "tryThis": "Have the student say zero on the start square and count each move." },
+   { "see": "The student measures across a corner.", "tryThis": "Say that people walk on streets. Trace the path along the squares." },
+   { "see": "The student picks the lot that is closest to one place and stops.", "tryThis": "Ask which neighbor has not been heard yet." }
+  ],
+  "evidenceGuide": [
+   { "cue": "Names places but no direction or distance", "mayShow": "Reads the key but does not yet use the scale", "next": "Move the counter together and say one block at a time." },
+   { "cue": "Gives correct distances but no choice", "mayShow": "Reads the map well and needs a purpose", "next": "Give the student one neighbor to speak for." },
+   { "cue": "Explains who gains and who does not", "mayShow": "Uses location to reason about people's needs", "next": "Ask for one change to the map that would help the person left out." }
+  ],
+  "tellAgain": { "en": "After a question from a listener, the student gives the report again and adds the distance or place that was missing.", "es": "Después de una pregunta, el estudiante vuelve a dar el informe y agrega la distancia o el lugar que faltaba." },
+  "checks": ["1 + 2 = 3", "2 + 0 = 2", "3 + 1 = 4", "4 + 3 = 7"]
+ }
+}

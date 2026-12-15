@@ -1,0 +1,421 @@
+/* Lesson editor (/strategies/lesson/) and the frame around a student's lesson. */
+.lsn-plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.lsn-play {
+  padding-block: 0.5rem 2rem;
+}
+.lsn p {
+  max-inline-size: 70ch;
+}
+
+/* ---------- start ---------- */
+.lsn-start {
+  display: grid;
+  gap: 2.5rem;
+}
+.lsn-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  border-block: 1px solid var(--line-strong);
+}
+.lsn-way {
+  padding: 1.5rem;
+  min-inline-size: 0;
+}
+.lsn-way + .lsn-way {
+  border-inline-start: 1px solid var(--line);
+}
+.lsn-way h2 {
+  margin-block-start: 0;
+}
+.lsn-drop {
+  border: 2px dashed var(--line-strong);
+  border-radius: 8px;
+  padding: 1.25rem 1rem;
+  margin-block: 1rem;
+  background: var(--surface);
+}
+.lsn-drop[data-over] {
+  border-color: var(--teal-ink);
+  background: var(--surface-2);
+}
+.lsn-droplabel {
+  display: block;
+  font-weight: 700;
+  margin-block-end: 0.5rem;
+}
+.lsn-drop input {
+  max-inline-size: 100%;
+  min-block-size: 44px;
+}
+.lsn-range,
+.lsn-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0 1rem;
+}
+.lsn-field :is(input, textarea, select) {
+  inline-size: 100%;
+}
+.lsn-hits li {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+  border-block-start: 1px solid var(--line);
+}
+.lsn-hit-name {
+  font-weight: 700;
+}
+.lsn-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--line);
+}
+.lsn-check {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding-block: 0.6rem;
+  min-block-size: 44px;
+}
+.lsn-check input {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
+}
+.lsn-check .muted {
+  display: block;
+}
+
+/* ---------- editor frame ---------- */
+.lsn-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+}
+.lsn-state {
+  font-weight: 700;
+}
+.lsn-state[data-state="ready"] {
+  color: var(--teal-ink);
+}
+.lsn-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  border-block-end: 1px solid var(--line-strong);
+}
+.lsn-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 48px;
+  text-decoration: none;
+  color: var(--text);
+  border-block-end: 4px solid transparent;
+  margin-block-end: -1px;
+}
+.lsn-tabs a:hover {
+  text-decoration: underline;
+}
+.lsn-tabs a[aria-current] {
+  font-weight: 700;
+  border-color: var(--teal);
+}
+.lsn-msg {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-block-size: 3.25rem;
+}
+.lsn-about {
+  margin-block: 0.5rem 1.5rem;
+}
+
+/* ---------- source, threads, scenes ---------- */
+.lsn-board {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+}
+.lsn-threads {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.lsn-threads path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.lsn-threads path[data-on] {
+  stroke: var(--teal-ink);
+  stroke-width: 4;
+}
+.lsn-parts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.lsn-part {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+}
+.lsn-part[data-on] {
+  border-color: var(--teal-ink);
+  outline: 1px solid var(--teal-ink);
+}
+.lsn-part p {
+  margin-block: 0.25rem;
+}
+.lsn-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+.lsn-part [data-quoted] {
+  background: color-mix(in srgb, var(--teal) 22%, transparent);
+}
+.lsn-skip {
+  color: var(--muted);
+  font-style: italic;
+}
+.lsn-link {
+  font: inherit;
+  color: var(--teal-ink);
+  background: none;
+  border: 0;
+  padding: 0.35rem 0;
+  min-block-size: 24px;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lsn-scene {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0.5rem 1rem 0.75rem;
+  min-inline-size: 0;
+}
+.lsn-scene[data-side] {
+  margin-inline-start: clamp(0.75rem, 4vw, 3rem);
+  border-style: dashed;
+}
+.lsn-scene[data-on] {
+  border-color: var(--teal-ink);
+  outline: 1px solid var(--teal-ink);
+}
+.lsn-scene h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.lsn-scene-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  inline-size: 100%;
+  min-block-size: 52px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+}
+.lsn-num {
+  font-size: 1.4rem;
+  min-inline-size: 1.4rem;
+  color: var(--teal-ink);
+}
+.lsn-scene-name {
+  flex: 1;
+  min-inline-size: 0;
+}
+.lsn-scene-name .muted {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.lsn-flag {
+  background: #f2c15b;
+  color: #24323f;
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.9rem;
+}
+.lsn-from,
+.lsn-wires {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.lsn-wire {
+  display: block;
+}
+.lsn-form {
+  margin-block-start: 0.75rem;
+  border-block-start: 1px solid var(--line);
+}
+.lsn-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  margin-block: 1rem;
+  min-inline-size: 0;
+}
+.lsn-form summary,
+.lsn-about summary {
+  min-block-size: 44px;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lsn-scene-tools {
+  margin-block-start: 1rem;
+}
+
+/* ---------- sample students ---------- */
+.lsn-learners {
+  margin-block-start: 3rem;
+}
+.lsn-learner {
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+.lsn-learner h3 {
+  margin: 0 0 0.5rem;
+}
+.lsn-walk {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1rem 1.5rem;
+}
+.lsn-walk li {
+  border-block-start: 4px solid var(--teal);
+  padding-block-start: 0.25rem;
+}
+.lsn-walk li[data-side] {
+  border-block-start-color: #cf5a34;
+}
+.lsn-walk .lsn-link {
+  display: block;
+  color: var(--text);
+  font-weight: 700;
+}
+.lsn-said {
+  display: block;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 1.02rem;
+  line-height: 1.4;
+}
+.lsn-walk .muted {
+  font-size: 0.9rem;
+}
+
+/* ---------- share ---------- */
+.lsn-share {
+  display: grid;
+  gap: 2.5rem;
+}
+.lsn-checks > div {
+  border-block-start: 1px solid var(--line);
+  padding-block: 0.5rem;
+}
+.lsn-checks ul {
+  margin-inline-start: 2.25rem;
+}
+.lsn-handlist {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0 2.5rem;
+}
+.lsn-handlist li {
+  border-block-start: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.lsn-handlist h3 {
+  margin: 0;
+}
+.lsn-evidence {
+  border-collapse: collapse;
+  min-inline-size: 34rem;
+}
+.lsn-evidence :is(th, td) {
+  border-block-end: 1px solid var(--line);
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  vertical-align: top;
+}
+.lsn-player-tools {
+  justify-content: space-between;
+  align-items: center;
+}
+.lsn-player:fullscreen {
+  background: var(--bg);
+  overflow: auto;
+  padding: 2vmin;
+}
+.lsn-print {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .lsn-board {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 5rem;
+  }
+}
+@media (max-width: 61.99rem) {
+  .lsn-threads {
+    display: none;
+  }
+  .lsn-scenes {
+    order: -1;
+  }
+  .lsn-way + .lsn-way {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+}
+@media print {
+  .lsn-print {
+    display: block;
+  }
+}
+/* While a lesson is open its own title leads, so the page banner shrinks to a screen-reader heading. */
+.lsn-working .at-hero {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  min-block-size: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lsn > div > :is(section, .lsn-share > section),
+.lsn-share > section {
+  padding-block: 0;
+  margin-block: 0;
+}
+.lsn summary,
+.lsn .lsn-link {
+  min-block-size: 44px;
+}
+.lsn summary {
+  align-content: center;
+}

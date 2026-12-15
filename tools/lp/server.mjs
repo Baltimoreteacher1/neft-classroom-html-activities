@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import zlib from "node:zlib";
 import { frontHeaders, frontRoute, isFrontPath } from "../../functions/_lib/lp-front.js";
+import { workspaceFeatures } from "../../functions/_lib/workspace/features.js";
 import { onRequest as audioRoute } from "../../functions/audio/[name].js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -88,6 +89,11 @@ export function startServer({ port = 4810, audioDir = "", extraRoute, tls } = {}
   const handle = async (req, res) => {
     const url = new URL(req.url, `${protocol}://localhost:${server.address().port}`);
     if (extraRoute && (await extraRoute(req, res, url))) return;
+    // What a deployed site answers while every optional workspace part is off.
+    if (url.pathname === "/api/workspace/config") {
+      res.writeHead(200, { "content-type": TYPES[".json"], "cache-control": "no-store" });
+      return res.end(JSON.stringify(workspaceFeatures({}, url)));
+    }
     if (audioDir && url.pathname.startsWith("/audio/")) {
       const out = await audioRoute({
         request: new Request(url, { method: req.method, headers: req.headers }),

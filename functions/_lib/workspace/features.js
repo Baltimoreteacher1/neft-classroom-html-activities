@@ -1,0 +1,51 @@
+// Which parts of /api/workspace/* exist for this request. Every switch is off unless its variable is exactly "1".
+// Billing, plan limits, the school pilot and staff grants also refuse to exist in production, whatever the variables say: going
+// live is a reviewed code change here, not a setting. See docs/language-page/teacher-workspace/membership.md.
+import { connectFeatures } from "../../api/connect/[[path]].js";
+import { PLANS } from "./benefits.js";
+
+/** "local" or "staging"; anything else, and nothing at all, is production. */
+export const runtimeOf = (env) =>
+  ["local", "staging"].includes(env.WORKSPACE_ENV) ? env.WORKSPACE_ENV : "production";
+
+/** The server's own plan list: plan id -> price id. Null unless every value is a test-mode one. */
+export function billingConfig(env) {
+  if (runtimeOf(env) === "production") return null;
+  const secretKey = env.WORKSPACE_STRIPE_SECRET_KEY;
+  const webhookSecret = env.WORKSPACE_STRIPE_WEBHOOK_SECRET;
+  if (!/^(sk|rk)_test_[A-Za-z0-9_]+$/.test(secretKey || "")) return null;
+  if (!/^whsec_[A-Za-z0-9+/=_-]{16,}$/.test(webhookSecret || "")) return null;
+  const prices = {};
+  for (const [plan, { priceEnv }] of Object.entries(PLANS)) {
+    if (!priceEnv) continue;
+    if (!/^price_[A-Za-z0-9_]+$/.test(env[priceEnv] || "")) return null;
+    prices[plan] = env[priceEnv];
+  }
+  return { secretKey, webhookSecret, prices };
+}
+
+export function workspaceFeatures(env, url) {
+  const enabled = Boolean(
+    env.WORKSPACE_ENABLED === "1" &&
+      env.WORKSPACE_ORIGIN === url.origin &&
+      env.WORKSPACE_DB &&
+      env.WORKSPACE_PRIVACY_KEY?.length >= 32,
+  );
+  // Connect's adult teacher session is the only sign-in. Without it there is no account to speak of.
+  const account = enabled && Boolean(connectFeatures(env, url).teacher);
+  const preview = enabled && runtimeOf(env) !== "production";
+  return {
+    account,
+    sync: account && env.WORKSPACE_SYNC === "1",
+    entitlements: account && preview && env.WORKSPACE_ENTITLEMENTS === "1",
+    billing:
+      account && preview && env.WORKSPACE_BILLING_SANDBOX === "1" && Boolean(billingConfig(env)),
+    org: account && preview && env.WORKSPACE_ORG_PILOT === "1",
+    staff:
+      account &&
+      preview &&
+      env.WORKSPACE_STAFF_GRANTS === "1" &&
+      env.WORKSPACE_STAFF_SECRET?.length >= 32,
+    sourceImport: env.WORKSPACE_SOURCE_IMPORT === "1",
+  };
+}

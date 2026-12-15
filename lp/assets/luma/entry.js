@@ -45,6 +45,8 @@ export function topicForPath(path) {
     for (const [topic, routes] of Object.entries(labGroups)) if (routes.test(view)) return topic;
     return null;
   }
+  // An assigned lesson or pack is one task: nothing on it points away from the work.
+  if (area === "practice" && ["lesson", "packs"].includes(section)) return null;
   if (area === "practice" && parts.length <= 3) {
     if (/model-test|assessment/.test(parts.at(-1))) return null;
     return practiceTopics.get(parts.at(-1).toLowerCase()) || "start";

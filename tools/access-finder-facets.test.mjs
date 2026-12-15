@@ -55,7 +55,7 @@ const docs = [
 
 test("T1 finder facets read, write, count and filter all metadata facets", () => {
   const params = new URLSearchParams(
-    "q=explain&grades=3-5&type=worksheet&fn=explain&stage=B&lang=en&tech=none&edit=yes&keep=1",
+    "q=explain&grades=3-5&type=worksheet&fn=explain&stage=B&rl=en&tech=none&edit=yes&keep=1",
   );
   const state = readState(params, "3-5");
   assert.equal(activeCount(state), 6);
@@ -72,8 +72,8 @@ test("T1 finder facets read, write, count and filter all metadata facets", () =>
   assert.equal(counts.edit.yes, 1);
   const out = writeState(state, params);
   assert.equal(out.get("keep"), "1");
-  for (const key of ["type", "fn", "stage", "lang", "tech", "edit"])
-    assert.equal(out.get(key), state[key]);
+  for (const key of ["type", "fn", "stage", "tech", "edit"]) assert.equal(out.get(key), state[key]);
+  assert.equal(out.get("rl"), "en");
 });
 
 test("T1 stage accepts only A/B/C and stays explicitly distinct from proficiency labels", () => {

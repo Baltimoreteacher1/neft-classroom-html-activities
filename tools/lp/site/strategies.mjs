@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { organizerHtml } from "../../../lp/assets/strategies/organizer.js";
+import { loadPacks } from "../packs/load.mjs";
+import { packErrors } from "../packs/validate.mjs";
 import {
   validateCatalog,
   validateForms,
@@ -13,11 +15,31 @@ import {
   validateModules,
   validateSupports,
 } from "../strategies/schema.mjs";
+import { accountBody } from "./account-page.mjs";
+import { curriculumBody } from "./curriculum-page.mjs";
+import { lessonPages, sampleData } from "./lessons.mjs";
+import {
+  isStudentKey,
+  packCatalogBody,
+  packStudentBody,
+  packTeacherBody,
+  studentPath,
+  teacherPath,
+} from "./packs.mjs";
 import { esc, hashFile, html, raw } from "./util.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const ASSET_DIR = path.join(ROOT, "lp/assets/strategies");
 export const BASE = "/strategies/";
+/** Local review build: adds draft packs and the membership page, both marked. Never set for a committed build. */
+export const PREVIEW = process.env.LP_PREVIEW === "1";
+/** The packs this build may publish: only those with a person's approval of the exact text, unless previewing. */
+export function packsForBuild() {
+  const errors = packErrors(ROOT);
+  if (errors.length)
+    throw new Error(`Packs invalid (${errors.length}):\n  ${errors.slice(0, 20).join("\n  ")}`);
+  return loadPacks(ROOT, { preview: PREVIEW });
+}
 const ver = (f) => {
   try {
     return hashFile(path.join(ASSET_DIR, f));
@@ -79,7 +101,7 @@ export function assertStrategyData(sd) {
 
 // Page scripts keep their strings in one fragment per area (tools/lp/data/i18n/ss-<area>.json). A page embeds only the
 // shared Strategy Studio strings plus its own area's, so no page carries the other areas' text.
-const AREAS = ["ws", "cls", "pln", "fam", "act"];
+const AREAS = ["ws", "cls", "pln", "fam", "act", "lsn", "find", "week", "pack", "cur", "acct"];
 const AREA_KEYS = Object.fromEntries(
   AREAS.map((a) => {
     const f = path.join(ROOT, "tools/lp/data/i18n", `ss-${a}.json`);
@@ -107,9 +129,40 @@ const PAGE_AREA = {
   module: "fam",
   families: "fam",
   activity: "act",
+  lesson: "lsn",
+  "lesson-play": "lsn-play",
+  find: "find",
+  start: "week",
+  week: "week",
+  packs: "pack",
+  pack: "pack",
+  curriculum: "cur",
+  account: "acct",
 };
+const PLAY_KEYS = new Set(
+  [
+    "more",
+    "grade",
+    "allPractice",
+    "noscript",
+    "sampleNote",
+    "home",
+    "homeNote",
+    "playTitle",
+    "playDesc",
+  ].map((k) => `ss.lsn.${k}`),
+);
 /** The i18n strings a Strategy Studio page embeds: everything outside other areas' fragments. */
 export function stringsForPage(all, script) {
+  // A student's lesson page carries only the handful of lesson strings its own markup uses, and no teacher text.
+  if (script === "lesson-play")
+    return Object.fromEntries(
+      Object.entries(all).filter(([k]) => !k.startsWith("ss.") || PLAY_KEYS.has(k)),
+    );
+  if (script === "pk-student")
+    return Object.fromEntries(
+      Object.entries(all).filter(([k]) => !k.startsWith("ss.") || isStudentKey(k)),
+    );
   const own = PAGE_AREA[script];
   const drop = AREAS.filter((a) => a !== own).map((a) => AREA_KEYS[a]);
   return Object.fromEntries(Object.entries(all).filter(([k]) => !drop.some((set) => set.has(k))));
@@ -553,29 +606,41 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   const { T, en } = makeT(strings);
   const styles = [STUDIO_CSS()];
   const home = { label: "Strategy Studio", href: BASE, i18n: "ss.name" };
-  const crumbs = (k, href) => [
-    home,
-    ...(k ? [{ label: en(`${k}.title`), href, i18n: `${k}.title` }] : []),
-  ];
-  const tool = (seg, k, script, { body, extra, crumbsOver, desc } = {}) => {
+  const tool = (
+    seg,
+    k,
+    script,
+    { body, extra, crumbsOver, desc, css = [], data, heading, area, noindex } = {},
+  ) => {
     const href = `${BASE}${seg}`;
-    add({
+    const [titleKey, ledeKey] = heading || [`${k}.title`, `${k}.lede`];
+    addPage({
+      i18nScript: area || script || "none",
       path: href,
-      title: en(`${k}.title`),
-      description: desc || en(`${k}.lede`),
+      title: en(titleKey),
+      description: desc || en(ledeKey),
       navKey: "tools",
-      crumbs: crumbsOver || crumbs(k, href),
-      hero: hero(T, en, k),
+      crumbs: crumbsOver || [home, { label: en(titleKey), href, i18n: titleKey }],
+      hero: heading
+        ? {
+            ...hero(T, en, k),
+            title: [{ t: en(titleKey), k: titleKey }],
+            lede: { t: en(ledeKey), k: ledeKey },
+          }
+        : hero(T, en, k),
       body: body || appShell(T, script, null, extra),
       scripts: script ? pageScripts(script) : [],
-      styles,
+      styles: [...styles, ...css.map(js)],
+      ...(data ? { data } : {}),
+      ...(noindex ? { noindex } : {}),
       noSignals: true,
     });
+    if (noindex) return;
     push({
       k: "tool",
-      t: `${en(`${k}.title`)} · Strategy Studio`,
+      t: `${en(titleKey)} · Strategy Studio`,
       u: href,
-      d: desc || en(`${k}.lede`),
+      d: desc || en(ledeKey),
     });
   };
 
@@ -605,6 +670,72 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   });
   push({ k: "tool", t: "Strategy Studio", u: BASE, d: en("ss.ws.lede") });
 
+  tool("lesson/", "ss.lsn", "lesson", {
+    css: ["lesson/player.css", "lesson/paper.css", "lesson/editor.css"],
+    data: { "lesson-samples": sampleData() },
+  });
+  // "This week" and "My week" are one script over the same saved plans; data-page picks the view.
+  const week = (view) => ({
+    css: ["week.css"],
+    body: appShell(T, "week")
+      .toString()
+      .replace('class="wrap ss-wrap"', `class="wrap ss-wrap" data-page="${view}"`),
+  });
+  tool("start/", "ss.week", "week", {
+    ...week("start"),
+    heading: ["ss.week.startTitle", "ss.week.startLede"],
+  });
+  tool("find/", "ss.find", "find", { css: ["week.css"] });
+  tool("week/", "ss.week", "week", week("week"));
+  tool("curriculum/", "ss.cur", "curriculum", { css: ["cur.css"], body: curriculumBody(T) });
+  if (PREVIEW)
+    tool("account/", "ss.acct", "account", {
+      css: ["acct.css"],
+      body: accountBody(T),
+      noindex: true,
+    });
+  const packs = packsForBuild();
+  tool("packs/", "ss.pack", packs.length ? "packs" : null, {
+    css: ["pack.css"],
+    body: packCatalogBody(packs, T, en),
+    area: "packs",
+  });
+  for (const p of packs) {
+    const href = teacherPath(p.id);
+    const draft = p.status !== "reviewed";
+    add({
+      path: href,
+      title: p.title.en,
+      description: p.contentObjective.en.slice(0, 155),
+      navKey: "tools",
+      crumbs: [
+        home,
+        { label: en("ss.pack.title"), href: `${BASE}packs/`, i18n: "ss.pack.title" },
+        { label: p.title.en, href },
+      ],
+      hero: {
+        tone: "harbor",
+        mini: true,
+        noPrint: true,
+        eyebrow: { t: en("ss.pack.title"), k: "ss.pack.title" },
+        title: [p.title.en],
+        size: "md",
+        lede: p.contentObjective.en,
+      },
+      body: packTeacherBody(p, T, en),
+      scripts: pageScripts("pack"),
+      styles: [...styles, js("pack.css")],
+      noSignals: true,
+      noindex: draft,
+    });
+    if (!draft)
+      push({
+        k: "tool",
+        t: `${p.title.en} · weekly pack`,
+        u: href,
+        d: p.contentObjective.en.slice(0, 140),
+      });
+  }
   tool("library/", "ss.lib", "library", { body: libraryBody(sd, T, en) });
   tool("compare/", "ss.cmp", "compare");
   tool("planner/", "ss.plan", "planner");
@@ -689,6 +820,53 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
       noSignals: true,
     });
     push({ k: "tool", t: `${a.title.en} · strategy`, u: href, d: a.objective.en.slice(0, 140) });
+  }
+}
+
+/** Student lesson pages live under /practice/ but share this module's hashing, strings and i18n block. */
+export function practiceLessonPages(strings, { add, push }) {
+  const { T, en } = makeT(strings);
+  lessonPages({
+    add: (p) => add({ ...p, i18nScript: "lesson-play" }),
+    push,
+    T,
+    en,
+    scripts: pageScripts("lesson-play"),
+    styles: [js("lesson/player.css"), js("lesson/paper.css"), js("lesson/editor.css")],
+  });
+}
+
+/** Student pages of the published packs: /practice/packs/<id>/. They carry no teacher text and no teacher strings. */
+export function practicePackPages(strings, { add, push }) {
+  const { T } = makeT(strings);
+  for (const p of packsForBuild()) {
+    const draft = p.status !== "reviewed";
+    const path = studentPath(p.id);
+    add({
+      path,
+      title: p.title.en,
+      description: p.contentObjective.en.slice(0, 155),
+      navKey: "practice",
+      crumbs: [
+        { label: "Practice", href: "/practice/", i18n: "nav.practice" },
+        { label: p.title.en, href: path },
+      ],
+      hero: {
+        tone: "harbor",
+        mini: true,
+        title: [p.title.en],
+        size: "md",
+        lede: p.contentObjective.en,
+      },
+      body: packStudentBody(p, T),
+      scripts: pageScripts("pk-student"),
+      styles: [STUDIO_CSS(), js("pack.css")],
+      i18nScript: "pk-student",
+      noSignals: true,
+      noindex: draft,
+    });
+    if (!draft)
+      push({ k: "practice", t: p.title.en, u: path, d: p.contentObjective.en.slice(0, 140) });
   }
 }
 

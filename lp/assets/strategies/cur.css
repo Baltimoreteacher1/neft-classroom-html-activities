@@ -1,0 +1,175 @@
+/* Bring my curriculum (/strategies/curriculum/). Colors and spacing come from site.css and studio.css. */
+.cur-app {
+  overflow-wrap: anywhere;
+}
+.cur-app h2:focus,
+.cur-app h4:focus,
+.cur-app [tabindex="-1"]:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.cur-status {
+  min-height: 1.5em;
+  margin: 0 0 0.5rem;
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+.cur-ways,
+.cur-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.cur-app .panel {
+  margin-block: 0 1rem;
+  min-width: 0;
+}
+.cur-ways .panel {
+  margin: 0;
+}
+.cur-app fieldset {
+  min-width: 0;
+}
+.cur-app input[type="file"] {
+  max-width: 100%;
+  min-height: 44px;
+}
+.cur-app textarea,
+.cur-app input:not([type="checkbox"]),
+.cur-app select {
+  width: 100%;
+  min-width: 0;
+}
+.cur-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.cur-list > li {
+  min-width: 0;
+}
+.cur-app .cur-lesson,
+.cur-app .cur-saved {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 1rem;
+}
+.cur-lesson > .btn-row {
+  margin-block: 0.5rem;
+}
+.cur-list h3,
+.cur-list h4 {
+  margin-top: 0;
+}
+.cur-app .btn {
+  min-height: 44px;
+  white-space: normal;
+}
+.cur-app summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+  cursor: pointer;
+}
+.cur-app .check {
+  min-height: 44px;
+  align-items: center;
+}
+.cur-app .cur-pick {
+  width: 28px;
+  height: 28px;
+  margin: 8px;
+}
+.cur-lesson-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.cur-lesson-head h4 {
+  margin: 0;
+}
+.cur-flag,
+.cur-app mark {
+  border-radius: 6px;
+  background: var(--amber-tint);
+  color: var(--navy);
+}
+.cur-flag {
+  border: 1px solid var(--amber);
+  padding: 0.1rem 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.cur-from {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+.cur-app .cur-gone {
+  border-style: dashed;
+}
+.cur-finding {
+  border-left: 4px solid var(--amber);
+  padding-left: 0.75rem;
+}
+.cur-read {
+  max-height: 24rem;
+  overflow: auto;
+}
+.cur-read table {
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+.cur-read td {
+  min-width: 6rem;
+  border: 1px solid var(--line-strong);
+  padding: 0.3rem 0.5rem;
+  vertical-align: top;
+}
+.cur-next {
+  margin-block: 1.25rem;
+}
+.cur-dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+}
+.cur-dl dt {
+  color: var(--navy);
+  font-weight: 700;
+}
+.cur-dl dd {
+  margin: 0;
+}
+.cur-activity {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+.cur-activity h5 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.cur-progress progress {
+  width: 100%;
+  height: 1rem;
+  accent-color: var(--teal-ink);
+}
+.cur-build {
+  margin-block: 1rem;
+}
+.cur-cov {
+  overflow-wrap: normal;
+}
+@media (max-width: 34rem) {
+  .cur-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+  .cur-dl dd {
+    margin-bottom: 0.6rem;
+  }
+}

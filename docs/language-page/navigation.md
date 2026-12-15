@@ -13,7 +13,7 @@ answering exactly as before: this change moves links and emphasis, never routes.
 | I'm a Classroom Teacher | `/access-teacher/classroom/` | **Today's lesson kit**: one form (grade, topic, key words, what students do with language) and, on the same page, teaching moves, a sentence-frame card at three support levels, word cards and a student practice link |
 | I'm an ESOL Teacher | `/access-teacher/?role=esol` | Teacher Hub, "Your ESOL toolkit": WIDA Data Studio, practice tests, class code, Road to ACCESS links |
 
-Under the doors: **I know what I need** (search) and the district door, **Baltimore City teacher? BCPSS curriculum
+Under the doors: **Find resources** (search) and the district door, **Baltimore City teacher? BCPSS curriculum
 language bridges** (`/bcpss-teachers`). BCPSS was a fifth audience card; it serves one district's teachers, so it is a
 link beside search (audit C6). It is also the first card for the Classroom Teacher role in the Hub.
 

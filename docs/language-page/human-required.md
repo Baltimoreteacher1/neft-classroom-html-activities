@@ -43,6 +43,10 @@ Things a person must do. Each has a drop-in point so the pipeline continues with
 | 37 | H-37 | Luma: a qualified native-speaking educator reviews the Spanish sheet (safety wording and claims first), then import the decisions with `node scripts/spanish-review-sheet.mjs --set luma --import FILE.csv` | Bilingual educator | Machine-assisted and unreviewed; 0 strings approved | `data/luma-spanish-review.json`; sheet from `--set luma --out FILE.html --csv FILE.csv` |
 | 38 | H-38 | Gemini stays in use for Luma and Mr. Neft (Joel, 2026-12-07) although its terms bar services likely used by under-18s: have counsel confirm; check which Gemini project and tier the key uses, and the Anthropic Console retention and data-sharing settings | Joel / counsel | Terms and account settings need an owner | `ai-model-cards.md`, "Provider terms and account check" |
 | 39 | H-39 | Authorize and run the Luma family pilot after district and consent checks | Joel / district | Needs real participants and consent; not conducted | `luma-pilot-protocol.md` |
+| 40 | H-40 | Teacher workspace Spanish: a qualified reader reviews `tools/lp/data/i18n/ss-{lsn,find,week,cur,pack,acct}.json` and the Spanish in the two sample lessons | Bilingual educator | Machine-assisted drafts; 0 strings approved | `tools/lp/lesson/samples.mjs` |
+| 41 | H-41 | A Grade 6 math teacher and a Grade 2 to 3 science teacher teach or read the two sample lessons and record what to change | Classroom teachers | The pages say no teacher has reviewed them | `/practice/lesson/same-taste/`, `/practice/lesson/puddle/` |
+| 42 | H-42 | Review the eight weekly packs (six checks each) so they can be published | Joel and reviewers | All are drafts; production lists none | `docs/language-page/teacher-workspace/pack-authoring.md` |
+| 43 | H-43 | Decide on adult accounts, sync and any paid plan, with counsel for terms, tax and privacy text | Joel / counsel | Built and tested with invented data; off in production | `docs/language-page/teacher-workspace/operator-runbook.md` |
 
 
 ## Recording the reviews (added 2026-12-02)

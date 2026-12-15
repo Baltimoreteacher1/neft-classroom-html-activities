@@ -1,5 +1,5 @@
-// The top of the lab home: four audience doors (Student, Family, Classroom Teacher, ESOL Teacher), a compact "I know
-// what I need" search door beside the one district door, and at most one row of "pick up where you left off" shortcuts drawn from state that already exists on this
+// The top of the lab home: four audience doors (Student, Family, Classroom Teacher, ESOL Teacher), a compact "Find
+// resources" search door beside the one district door, and at most one row of "pick up where you left off" shortcuts drawn from state that already exists on this
 // device. No names, no identity: every shortcut is a place, not a person.
 // A role door never opens a tour: the Teacher Hub and the family start page each offer the tour among other choices.
 import { readAudience } from "../audience.js";
@@ -24,11 +24,13 @@ const ATLAS = `${BASE}/pictures/atlas`;
  * Teacher Hub; `?role=` tells it which tasks and resources to put first (src/audience.js TEACHER_ROLES), and a click
  * remembers that role on this device. The district door (BCPSS) sits under the doors as a plain link, beside search:
  * it serves one district's teachers, not a fifth audience (award audit C6).
+ * `path` is the plain name of what the door is for (Teach, Practice, Practice at home), shown above the title.
  * `art` is existing lab illustration (pictures/), decorative: the card text carries the meaning.
  */
 export const AUDIENCE_DOORS = Object.freeze([
   {
     id: "student",
+    path: ["Practice", "Practicar"],
     title: ["I’m a Student", "Soy estudiante"],
     text: [
       "Choose a grade. Start short practice, use hints, and return to saved work.",
@@ -39,6 +41,7 @@ export const AUDIENCE_DOORS = Object.freeze([
   },
   {
     id: "family",
+    path: ["Practice at home", "Practicar en casa"],
     title: ["I’m a Family Member", "Soy de la familia"],
     text: [
       "Find simple ways to practice at home. No account is needed; activities are in English and Spanish.",
@@ -49,6 +52,7 @@ export const AUDIENCE_DOORS = Object.freeze([
   },
   {
     id: "teacher",
+    path: ["Teach", "Enseñar"],
     role: "classroom",
     title: ["I’m a Classroom Teacher", "Soy docente de aula"],
     text: [
@@ -60,6 +64,7 @@ export const AUDIENCE_DOORS = Object.freeze([
   },
   {
     id: "esol",
+    path: ["Teach", "Enseñar"],
     role: "esol",
     title: ["I’m an ESOL Teacher", "Soy docente de ESOL"],
     text: [
@@ -200,7 +205,7 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
   const q = grades ? `?grades=${grades}` : "";
   return html`<section class="lpa" aria-labelledby="homeTitle">
     ${audienceHeadHTML(I)}
-    <ul class="lpa-doors" role="list">
+    <ul class="lpa-doors" id="homeDoors" role="list">
       ${AUDIENCE_DOORS.map(
         (d, i) =>
           html`<li class="lpa-door-item is-${d.id} ${DOOR_TONE[d.id]}" style="--i:${i + 1}">
@@ -215,6 +220,7 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
                   loading="${i === 0 ? "eager" : "lazy"}"
               /></span>
               <span class="lpa-door-text">
+                ${d.path ? html`<span>${I.T(d.path[0], d.path[1])}</span>` : ""}
                 <strong>${I.T(d.title[0], d.title[1])}</strong>
                 <span>${I.T(d.text[0], d.text[1])}</span>
               </span>
@@ -228,7 +234,7 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
     <div class="lpa-ways">
       <a class="lpa-search" data-audience-door="search" href="${BASE}/search${q}"
         >${icon("search")}<span
-          ><strong>${I.T("I know what I need", "Sé lo que necesito")}</strong>
+          ><strong>${I.T("Find resources", "Buscar recursos")}</strong>
           <span>${I.T("Search all resources", "Buscar en todos los recursos")}</span></span
         >${icon("arrow-right", "lpa-search-go")}</a
       >

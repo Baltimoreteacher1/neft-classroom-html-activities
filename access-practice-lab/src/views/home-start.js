@@ -2,7 +2,7 @@
 //   The audience doors and the page's h1 sit above it (home-audience.js); this is the student part: one primary
 //   action (Continue unfinished work, or Start today's mission) and the grade ruler. The language choice lives once, in the header. The four skills and everything else
 //   sit below in "More ways to practice" (home.js); cards outside these panels come from home-registry.js.
-import { GRADE_PICKS, bandName, pickerState, resolvePick } from "../grade-bands.js";
+import { GRADE_PICKS, bandName, pickLabel, pickerState, resolvePick } from "../grade-bands.js";
 import { activeGradeFocus, inGradeFocus } from "../grade-focus.js";
 import { gradeFocusHTML } from "../grade-focus-ui.js";
 import { MISSIONS, stepInfo } from "../journey/curriculum.js";
@@ -175,7 +175,7 @@ function rulerHTML(I, ctx, band, available, focusCounts, { unchosen = false } = 
             style="--span:${p.span}"
             data-grade-pick="${p.id}"
             aria-pressed="${p.chosen}"
-            aria-label="${I.S(p.name[0], p.name[1])}${p.ready ? "" : I.S(" (coming soon)", " (próximamente)")}"
+            aria-label="${I.S(...pickLabel(p))}${p.ready ? "" : I.S(" (coming soon)", " (próximamente)")}"
           >
             <span class="lph-step-n" aria-hidden="true">${p.short[0]}</span
             >${p.ready ? "" : html`<span class="lph-step-soon" aria-hidden="true">${I.T("soon", "pronto")}</span>`}

@@ -121,7 +121,7 @@ export function portalHTML(I, ctx, band, d, levels) {
           ? html`<a class="btn btn-room" href="${href}"
                 >${done ? I.T(`Continue ${meta.name.toLowerCase()}`, `Seguir con ${meta.es.toLowerCase()}`) : I.T(`Start ${meta.name.toLowerCase()}`, `Empezar a ${meta.es.toLowerCase()}`)}${icon("arrow-right")}</a
               >
-              <p class="room-next fine">${I.T("Next:", "Siguiente:")} ${next[1]}</p>`
+              <p class="room-next fine">${I.T("Next:", "Siguiente:")} <span lang="en">${next[1]}</span></p>`
           : html`<a class="btn btn-room" href="${roomHref}"
               >${I.T("Level complete — choose another", "Nivel completo: elige otro")}${icon("arrow-right")}</a
             >`
@@ -172,7 +172,7 @@ export function planOptionsHTML(I, { plan, focus, level, count, option, band, sh
             <span class="session-domain"
               >${domT(I, r.domain)} · ${I.T(TIERS[r.level].name, TIERS[r.level].es)}</span
             >
-            <a href="${BASE}/${r.domain}/${r.level}/${r.id}?grades=${band}">${r.title}</a>
+            <a href="${BASE}/${r.domain}/${r.level}/${r.id}?grades=${band}" lang="en">${r.title}</a>
             <span class="fine"
               >${reasonT(I, r.reason)} ·
               ${I.T(`about ${estimateMinutes([r])} minutes`, `unos ${estimateMinutes([r])} minutos`)}</span

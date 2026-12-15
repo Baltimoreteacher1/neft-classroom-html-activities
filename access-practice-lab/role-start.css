@@ -1,0 +1,53 @@
+/* The role start pages' own pieces (src/start/): the returning visitor's bar on the home, "Open my assignment",
+   the family "Practice together today" section, the teacher start cards and the device reset. Loaded on demand. */
+.rs-return-slot { display: flow-root; margin-top: var(--s-1, 0.25rem); }
+.rs-return { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.rs-return-go,
+.rs-return-alt {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; padding: 0.3rem 0.85rem; border-radius: 999px;
+  font: 700 1rem/1.2 var(--font-ui, inherit); text-decoration: none; cursor: pointer;
+}
+.rs-return-go { background: var(--write-bright); color: var(--harbor-950); border: 2px solid transparent; }
+.rs-return-alt { background: transparent; color: var(--on-dark); border: 1px solid var(--on-dark-muted); }
+.rs-return-go:hover { text-decoration: underline; }
+.rs-return-alt:hover { border-color: var(--on-dark); text-decoration: underline; }
+.rs-return :focus-visible { outline: 3px solid var(--on-dark); outline-offset: 3px; }
+.rs-return .ico { inline-size: 1.1rem; block-size: 1.1rem; }
+
+.rs-device { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; margin: var(--s-5) 0 0; color: var(--ink-2); }
+.rs-device .ico { inline-size: 1.15rem; block-size: 1.15rem; }
+.rs-link {
+  min-height: 2.75rem; padding: 0.3rem 0.4rem; border: 0; background: none; cursor: pointer;
+  color: var(--harbor-800); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em;
+}
+.rs-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+.rs-dialog {
+  max-width: min(34rem, calc(100vw - 2rem)); padding: 1.4rem 1.6rem; border: 2px solid var(--harbor-800);
+  border-radius: var(--radius-md); background: var(--bg-surface); color: var(--ink);
+}
+.rs-dialog::backdrop { background: rgb(6 22 38 / 0.7); }
+.rs-dialog h2 { margin: 0 0 var(--s-3); font-size: 1.35rem; }
+.rs-dialog ul { margin: 0 0 var(--s-3); padding-inline-start: 1.25rem; }
+.rs-dialog-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.rs-open-error { margin: 0.4rem 0 0; color: var(--fail, #9b2c1f); font-weight: 700; }
+.rs-samples { margin-top: var(--s-5); }
+.rs-samples h2 { margin: 0 0 var(--s-2); font-size: 1.2rem; }
+.rs-samples ul { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+
+.rs-together {
+  margin-top: var(--s-5); padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--line);
+  border-top: 4px solid var(--harbor-800); border-radius: 18px; background: var(--bg-surface);
+}
+.rs-together h2 { margin: 0 0 var(--s-3); }
+.rs-together h3 { margin: 0 0 var(--s-1, 0.25rem); font-size: 1.1rem; }
+.rs-together p { margin: 0 0 var(--s-2); }
+.rs-together-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.rs-together-name { font-weight: 700; }
+.rs-together-say { font-size: 1.15rem; font-weight: 600; }
+.rs-together-audio { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rs-together a:not(.btn) { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+.rs-together a .ico { inline-size: 1.15rem; block-size: 1.15rem; }
+@media print { .rs-return-slot, .rs-samples { display: none; } }

@@ -76,7 +76,13 @@ import {
 import { retellCss, retellData } from "./retell.mjs";
 import { completeSearchIndex } from "./search-index.mjs";
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
-import { missionStrategiesBlock, strategyPages, stringsForPage } from "./strategies.mjs";
+import {
+  missionStrategiesBlock,
+  practiceLessonPages,
+  practicePackPages,
+  strategyPages,
+  stringsForPage,
+} from "./strategies.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, raw, SITE } from "./util.mjs";
@@ -157,47 +163,72 @@ const searchHero = () => ({
 });
 
 function searchPage() {
-  const sel = (id, label, options) =>
-    html`<div class="field"><label for="${id}">${label}</label><select id="${id}"><option value="">All</option>${options.map(([v, l]) => html`<option value="${v}">${l}</option>`)}</select></div>`;
+  // Every label and option carries its i18n key, so the filters read in the visitor's language (tools/lp/data/i18n/search-page.json).
+  const sel = (id, [key, label], options) =>
+    html`<div class="field"><label for="${id}" data-i18n="${key}">${label}</label><select id="${id}"><option value="" data-i18n="search.all">All</option>${options.map(([v, l, k]) => html`<option value="${v}" data-i18n="${k}">${l}</option>`)}</select></div>`;
   return html`<div class="wrap at-main">
 <form class="filter-bar" role="search" data-search-form>
   <div class="field"><label for="q" data-i18n="search.label">Search the site</label><input type="search" id="q" name="q" placeholder="Try: reading grades 6-8, sentence frames, ratios" data-i18n-placeholder="search.placeholder" autocomplete="off"></div>
-  ${sel("f-kind", "Type", [
-    ["practice", "Practice"],
-    ["tool", "Teacher tool"],
-    ["content", "Content + Language"],
-    ["guide", "ACCESS Guide"],
-    ["lab", "Practice Lab"],
-  ])}
-  ${sel("f-cluster", "Grades", [
-    ["kindergarten-grade-3", "Kindergarten–Grade 3"],
-    ...CLUSTERS.map((c) => [c.slug, c.label]),
-  ])}
+  ${sel(
+    "f-kind",
+    ["search.f.type", "Type"],
+    [
+      ["practice", "Practice", "search.k.practice"],
+      ["tool", "Teacher tool", "search.k.tool"],
+      ["content", "Content + Language", "search.k.content"],
+      ["guide", "ACCESS Guide", "search.k.guide"],
+      ["lab", "Practice Lab", "search.k.lab"],
+    ],
+  )}
+  ${sel(
+    "f-cluster",
+    ["search.f.grades", "Grades"],
+    [
+      ["kindergarten-grade-3", "Kindergarten–Grade 3", "search.g.kindergarten-grade-3"],
+      ...CLUSTERS.map((c) => [c.slug, c.label, `search.g.${c.slug}`]),
+    ],
+  )}
   ${sel(
     "f-domain",
-    "Skill",
-    DOMAINS.map((d) => [d.slug, d.label]),
+    ["at.skill", "Skill"],
+    DOMAINS.map((d) => [d.slug, d.label, `at.d.${d.slug}`]),
   )}
-  ${sel("f-area", "Content area", [...AREAS.map((a) => [a.label, a.label]), ["School life", "School life"]])}
-  ${sel("f-level", "Proficiency level", [
-    ["1-2", "Levels 1–2"],
-    ["3-4", "Levels 3–4"],
-    ["5", "Level 5"],
-  ])}
+  ${sel(
+    "f-area",
+    ["class.area", "Content area"],
+    [
+      ...AREAS.map((a) => [a.label, a.label, `search.a.${a.slug}`]),
+      ["School life", "School life", "search.a.school-life"],
+    ],
+  )}
+  ${sel(
+    "f-level",
+    ["search.f.level", "Proficiency level"],
+    [
+      ["1-2", "Levels 1–2", "search.l.1-2"],
+      ["3-4", "Levels 3–4", "search.l.3-4"],
+      ["5", "Level 5", "search.l.5"],
+    ],
+  )}
   ${sel(
     "f-klu",
-    "Key Language Use",
-    ["Narrate", "Inform", "Explain", "Argue"].map((k) => [k, k]),
+    ["class.klu", "Key Language Use"],
+    ["Narrate", "Inform", "Explain", "Argue"].map((k) => [k, k, `search.u.${k.toLowerCase()}`]),
   )}
 </form>
+<p class="muted" data-search-grade-note data-i18n="search.gradeNote" hidden>This page uses Grades 4–5. The Practice Lab keeps the same practice under Grades 3–5.</p>
+<p data-search-clear hidden><button type="button" class="btn secondary" data-i18n="search.clear">Clear filters</button></p>
 <p class="muted" data-search-count role="status" aria-live="polite" aria-atomic="true"></p>
 <ul class="search-results" data-search-results></ul>
 <section class="search-empty" data-search-empty hidden aria-labelledby="search-empty-h">
   <h2 id="search-empty-h" data-i18n="search.emptyTitle">No matches yet</h2>
+  <div data-search-relax hidden></div>
   <p class="muted" data-i18n="search.emptyHelp">Check the spelling, use fewer words, or try one of these. Spanish works too.</p>
   <p class="muted" data-search-narrow hidden></p>
   <ul class="search-suggest" data-search-suggest></ul>
 </section>
+<details class="at-section" data-search-untagged hidden><summary></summary><ul class="search-results"></ul></details>
+<p><a data-search-lab href="/access-practice-lab/search" data-i18n="search.lab">Search the Practice Lab for this: games, activities and pages to print</a></p>
 <noscript><p>Search needs JavaScript. Browse from the menu above instead.</p></noscript>
 </div>`;
 }
@@ -887,6 +918,8 @@ export function renderAll(data, assets) {
   });
 
   strategyPages(data.strategies, i18n, { add, push: (e) => searchIndex.push(e) });
+  practiceLessonPages(i18n, { add, push: (e) => searchIndex.push(e) });
+  practicePackPages(i18n, { add, push: (e) => searchIndex.push(e) });
 
   return {
     pages,
