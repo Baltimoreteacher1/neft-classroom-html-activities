@@ -47,7 +47,7 @@ value changes.
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Space (8px grid) | `--s1` 8, `--s2` 16, `--s3` 24, `--s4` 32, `--s5` 48, `--s6` 64px; `--wrap` 72rem                                                                                     |
 | Corners          | `--radius-xs` 4, `--radius-sm` 8, `--radius-md` 12 (`--radius`), `--radius-lg` 16, `--radius-xl` 20px, `--radius-pill`                                                |
-| Depth            | `--shadow` (resting), `--shadow-lift` (hover), `--paper-step` and `--paper-ring` (sheets); none in themes                                                             |
+| Depth            | `--shadow` (resting), `--shadow-lift` (hover), `--paper-step` and `--paper-ring` (sheets); `--shadow` and `--shadow-lift` off in every theme, `--paper-step` off in contrast                                                             |
 | Focus            | `--focus-ring`: 3px solid `--focus`, offset 2px                                                                                                                       |
 | Motion           | `--dur-1` 120ms, `--dur-2` 220ms, `--dur-3` 420ms; `--ease-out` for movement, `--ease-spring` for small confirmations; all off under `prefers-reduced-motion: reduce` |
 
