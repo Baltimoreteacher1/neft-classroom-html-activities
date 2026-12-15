@@ -65,7 +65,7 @@ async function open({ mode, width = 1280, lang = "en", api }) {
   const tab = await context.newPage();
   tab.on("pageerror", (e) => problems.push(`${mode} ${lang}: ${e.message}`));
   tab.on("console", (m) => {
-    if (m.type() === "error" && !/status of 503/.test(m.text()))
+    if (m.type() === "error" && !/status of (503|422)/.test(m.text()))
       problems.push(`${mode}: ${m.text()}`);
   });
   await tab.goto(`${base}${PATH}?lang=${lang}`);
@@ -120,8 +120,8 @@ async function bundleChecks(p, width) {
   );
   // The choice survives the redraw after the download.
   assert.equal(await tab.getByRole("checkbox", { name: "Grades 2–3" }).isChecked(), true);
-  await tab.getByLabel("Language").selectOption("es");
   const letters = tab.getByRole("group", { name: "Family letter set" });
+  await letters.getByLabel("Language").selectOption("es");
   await letters.getByRole("button", { name: "PDF (print)" }).click();
   await tab.getByRole("heading", { name: /Family letters/ }).waitFor();
   assert.equal(await tab.evaluate(() => document.activeElement.id), "acct-sheet-h");
@@ -130,6 +130,41 @@ async function bundleChecks(p, width) {
   assert.doesNotMatch(sheet, /Test mode|Bundled downloads/);
   await tab.getByRole("button", { name: "Close" }).click();
   await tab.getByRole("heading", { name: "Bundled downloads" }).waitFor();
+}
+
+/** Narration: student-looking text is refused in words; a passage gives private audio; the browser voice is free. */
+async function narrationChecks(p, width) {
+  const { tab } = p;
+  await tab.getByRole("heading", { name: "Narrate your text" }).waitFor();
+  const box = tab.getByRole("textbox", { name: "Passage" });
+  await box.fill("Student: Maria Gomez read it.");
+  await tab.getByRole("button", { name: "Make audio" }).click();
+  await tab
+    .getByText(/looks like it names or identifies a student/)
+    .first()
+    .waitFor();
+  assert.equal(await tab.locator("audio").count(), 0);
+  await box.fill("The garden opened in June. Volunteers planted six rows of beans.");
+  await tab.getByRole("button", { name: "Make audio" }).click();
+  await tab.locator("audio").waitFor();
+  const src = await tab.locator("audio").getAttribute("src");
+  const played = await tab.evaluate(async (u) => {
+    const r = await fetch(u);
+    return [r.status, r.headers.get("Content-Type")];
+  }, src);
+  assert.deepEqual(played, [200, "audio/mpeg"]);
+  // The passage survived the redraw, and the page says the audio is private.
+  assert.match(await box.inputValue(), /six rows of beans/);
+  await p.check(`narration ${width}`);
+  let calls = 0;
+  const count = (r) => {
+    if (r.url().includes("/api/workspace/narrate")) calls += 1;
+  };
+  tab.on("request", count);
+  await tab.getByRole("button", { name: "Use your browser's voice instead" }).click();
+  await tab.waitForTimeout(200);
+  tab.off("request", count);
+  assert.equal(calls, 0, "the browser voice never calls the server");
 }
 
 try {
@@ -153,7 +188,7 @@ try {
     const before = await p.check(`fake ${width}`);
     assert.match(before, /Test mode[\s\S]*No test subscription/);
     // No plan yet, so no bundle_exports: the bundled downloads are not on the page at all.
-    assert.doesNotMatch(before, /Bundled downloads/);
+    assert.doesNotMatch(before, /Bundled downloads|Narrate your text/);
     await tab.getByRole("button", { name: "Start a test checkout" }).click();
     await tab.getByRole("link", { name: "Cancel" }).click();
     await tab.getByText("No test subscription.").waitFor();
@@ -163,6 +198,7 @@ try {
     assert.equal(await tab.getByRole("button", { name: "Start a test checkout" }).count(), 0);
     await p.check(`paid ${width}`);
     await bundleChecks(p, width);
+    await narrationChecks(p, width);
 
     const saved = await tab.evaluate(async () => {
       const plan = { id: "plan-1", weekOf: "2026-12-14", items: [] };

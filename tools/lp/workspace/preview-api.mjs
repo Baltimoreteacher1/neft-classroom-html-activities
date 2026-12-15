@@ -1,7 +1,8 @@
 // /api/workspace/* for the local preview server (tools/lp/server.mjs, `extraRoute`). Everything is synthetic, held in
 // memory and gone when the process ends. Loopback only.
 //   off      nothing configured, as in production today
-//   fake     a synthetic signed-in teacher, every feature on, and a pretend payment page served from here
+//   fake     a synthetic signed-in teacher, every feature on, a pretend payment page served from here and a pretend
+//            voice provider for narration
 //   sandbox  the same, with the real Stripe test-mode adapter and WORKSPACE_STRIPE_* from this process's environment
 import { sessionInsert } from "../../../functions/_lib/connect/core.js";
 import { billingConfig } from "../../../functions/_lib/workspace/features.js";
@@ -27,6 +28,53 @@ const pretendPage = (session) => `<!doctype html><html lang="en"><meta charset="
 <form method="post" action="${FAKE_PAGE}?session=${session}"><button>Finish the pretend checkout</button></form>
 <p><a href="/strategies/account/?checkout=cancel">Cancel</a></p></main></html>`;
 
+const VOICE_ID = "v0000000000000000001";
+/** fake mode: a pretend voice provider that answers only the two calls narration makes. Never the network. */
+function fakeVoice() {
+  const records = new Map();
+  const bucket = {
+    get: async (key) => (records.has(key) ? { body: records.get(key) } : null),
+    put: async (key, value) => records.set(key, value),
+    list: async ({ prefix }) => ({
+      objects: [...records.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })),
+      truncated: false,
+    }),
+    delete: async (keys) => [].concat(keys).forEach((k) => records.delete(k)),
+  };
+  async function fetcher(url) {
+    const { hostname, pathname } = new URL(url);
+    if (hostname !== "api.elevenlabs.io") throw new Error("preview: no network");
+    if (pathname === `/v1/voices/${VOICE_ID}`)
+      return Response.json({
+        voice_id: VOICE_ID,
+        category: "professional",
+        is_owner: false,
+        is_mixed: false,
+        sharing: {
+          status: "enabled",
+          is_verified: true,
+          enabled_in_library: false,
+          original_voice_id: "v0000000000000000002",
+          whitelisted_emails: ["workspace@example.test"],
+        },
+        verified_languages: [{ model_id: "eleven_multilingual_v2", language: "en" }],
+      });
+    return new Response(new Uint8Array(64), { headers: { "Content-Type": "audio/mpeg" } });
+  }
+  return {
+    fetcher,
+    env: {
+      WORKSPACE_NARRATION: "1",
+      CONNECT_VOICE: "1",
+      ELEVENLABS_API_KEY: "synthetic-preview-key",
+      CONNECT_VOICE_MONTHLY_CHAR_LIMIT: "100000",
+      CONNECT_VOICE_TEACHER_CHAR_LIMIT: "100000",
+      CONNECT_VOICE_PROVIDER_BINDINGS: JSON.stringify({ [TEACHER]: VOICE_ID }),
+      CONNECT_VOICE_BUCKET: bucket,
+    },
+  };
+}
+
 export function workspaceApi({ mode = "off" } = {}) {
   if (!["off", "fake", "sandbox"].includes(mode))
     throw new Error(`workspaceApi: unknown mode ${mode}`);
@@ -41,6 +89,7 @@ export function workspaceApi({ mode = "off" } = {}) {
     console.warn(
       "workspace preview: test-mode billing values are missing or refused; billing is off",
     );
+  const voice = mode === "fake" ? fakeVoice() : null;
   let signedIn;
   const signIn = () => {
     signedIn ??= (async () => {
@@ -51,6 +100,14 @@ export function workspaceApi({ mode = "off" } = {}) {
         )
         .bind(TEACHER, "teacher", "1", "synthetic", now)
         .run();
+      if (voice)
+        await connect.db
+          .prepare(
+            `INSERT INTO connect_voice_profile(teacher_id, profile_id, provider_id, consent_at, consent_version,
+             state, languages, updated_at) VALUES (?,?,?,?,1,'active','["en"]',?)`,
+          )
+          .bind(TEACHER, "previewprofile00000000001", VOICE_ID, now, now)
+          .run();
       const session = await sessionInsert(connect.db, "teacher", TEACHER, now);
       await session.statement.run();
       return session.cookie.split(";")[0];
@@ -76,11 +133,12 @@ export function workspaceApi({ mode = "off" } = {}) {
     WORKSPACE_BILLING_SANDBOX: "1",
     WORKSPACE_ORG_PILOT: "1",
     ...billing,
+    ...voice?.env,
   });
   const dispatch = (request, url, env) =>
     dispatchWorkspace(
       { env, request, params: { path: url.pathname.slice(API.length).split("/") } },
-      { provider },
+      { provider, ...(voice ? { fetcher: voice.fetcher } : {}) },
     );
 
   /** The adult pressed the button on the pretend page: start the subscription and send the signed event for it. */

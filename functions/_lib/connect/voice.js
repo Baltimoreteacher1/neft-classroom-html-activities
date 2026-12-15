@@ -33,7 +33,7 @@ export function voiceAvailable(env) {
   );
 }
 
-function audio(body) {
+export function audio(body) {
   return new Response(body, {
     headers: {
       "Content-Type": "audio/mpeg",
@@ -50,7 +50,7 @@ function profileOf(ctx, teacherId) {
   return get(ctx.db, `${PROFILE} WHERE teacher_id=?`, teacherId);
 }
 
-function providerId(env, teacherId) {
+export function providerId(env, teacherId) {
   const bindings = providerBindings(env);
   return bindings && Object.hasOwn(bindings, teacherId) ? bindings[teacherId] : null;
 }
@@ -173,7 +173,8 @@ async function authorizedProfile(ctx, classroomId, learnerId, locale) {
   );
 }
 
-async function reserve(ctx, profile, key, text) {
+/** Also used by workspace narration, so one site-wide and per-teacher character budget covers every synthesis. */
+export async function reserve(ctx, profile, key, text) {
   const month = new Date(ctx.now).toISOString().slice(0, 7);
   const characters = [...text].length;
   const result = await run(

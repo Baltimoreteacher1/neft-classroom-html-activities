@@ -17,6 +17,7 @@ Public practice, family pages, printed resources and the on-device workspace nev
 | School pilot, staff grants | `functions/_lib/workspace/org.js`, `staff.js` |
 | Tables | `tools/lp/workspace/migrations/` (binding `WORKSPACE_DB`, separate from Connect) |
 | Metering (AI drafts, narration) | `functions/_lib/workspace/meter.js` |
+| Narrate my text | `functions/_lib/workspace/narration.js`, `tools/lp/workspace/client/pages/acct-narrate.js`, table `workspace_narration` (migration `0005_narration.sql`) |
 | Bundled downloads | `tools/lp/workspace/client/pages/acct-bundle-model.js`, `acct-bundles.js`, `client/conference-set.json` (generated) |
 | Account page | `tools/lp/site/account-page.mjs`, `lp/assets/strategies/pages/account.js`, `acct-*.js` |
 | Tests, pretend provider, preview API | `tools/lp/workspace/` |
@@ -35,9 +36,10 @@ Each switch is on only when its value is exactly `1`. With nothing set, `GET /ap
 | `WORKSPACE_BILLING_SANDBOX` | Test checkout, portal, webhook | accounts, preview, the test-mode values below |
 | `WORKSPACE_ORG_PILOT` | School teams | accounts, preview |
 | `WORKSPACE_STAFF_GRANTS` | Staff grants | accounts, preview, `WORKSPACE_STAFF_SECRET` (32+ characters) |
+| `WORKSPACE_NARRATION` | Narrate my text | accounts, preview, `WORKSPACE_ENTITLEMENTS`, Connect voice configured (`CONNECT_VOICE`, `ELEVENLABS_API_KEY`, `CONNECT_VOICE_BUCKET`, `CONNECT_VOICE_PROVIDER_BINDINGS`, both `CONNECT_VOICE_*_CHAR_LIMIT`) |
 | `WORKSPACE_SOURCE_IMPORT` | Reading a public page (`source`) | nothing here; see the curriculum import work |
 
-"Preview" means `WORKSPACE_ENV` is `local` or `staging`. Any other value, or none, is production. Billing, school teams and staff grants do not exist in production whatever the other variables say.
+"Preview" means `WORKSPACE_ENV` is `local` or `staging`. Any other value, or none, is production. Billing, school teams, staff grants and narration do not exist in production whatever the other variables say.
 
 `WORKSPACE_ENTITLEMENTS` has no effect in production. Nobody could hold a grant there, so it would only take the free beta's extras away.
 
@@ -140,6 +142,8 @@ The ledger holds event id, type, times and outcome. No payload, amount or person
 
 `functions/_lib/workspace/meter.js`, table `workspace_usage` (migration `0002_usage.sql`).
 
+Narration is metered by character (`narration_chars`) through the same `meter()`, only on a cache miss; see "Narrate my text".
+
 Metered routes: the AI guard's routes with task kind `teacher-draft`, audience `teacher` and no recorded exception: `studio/ai`, `experience-compile`, `plan-notes/annotate`, `language-guide/insights`. Routes that read student work (grading, screener) carry an exception and are not metered, so nothing about a student is keyed to an account. Student, family and answer-from-authored routes never import the meter; a test checks every importer.
 
 The unit is one accepted teacher request: it has passed the route's own sign-in, input checks and per-IP caps, and is about to call the model. A model failure after that still counts.
@@ -170,6 +174,30 @@ A card on the preview account page. It exists only when accounts are on (`WORKSP
 - `conference-set.json` comes from `tools/lp/conference-kit/model.mjs`, the model the printed guides use: `node tools/lp/workspace/build-bundle-data.mjs` writes it, `--check` and `bundles.test.mjs` fail when it is stale.
 - Every single-item export is unchanged: the week page's print, the letters page, the conference kit's own Word and PDF files, and Strategy Studio's Word and PowerPoint downloads. Nothing under `lp/` or `functions/` names a bundle (a test checks).
 - Known limit: the Word files carry no document language (the shared `makeDocx` does not set one), and a browser-printed PDF is tagged only if the browser tags it.
+
+## Narrate my text
+
+`functions/_lib/workspace/narration.js`. Cost estimate, limits and open questions: `docs/language-page/paid-readiness/narration-cost.md`.
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST narrate` | `{text, locale: en or es}`, nothing else | `{hash, cached, remaining?}` |
+| `GET narrate/<hash>` | | `audio/mpeg`, `private, no-store` |
+
+| Situation | Answer |
+| --- | --- |
+| Signed out / student or family session | `401 sign-in` / `403 adults-only` |
+| Body not exactly `{text, locale}`, empty, over 400 characters, control characters | `400 invalid-body` |
+| Text looks like it names or identifies a student | `422 looks-personal` with one sentence |
+| Plan without `narration` | `403 not-included` |
+| No active, approved Connect voice for that language | `409 no-approved-voice`, with a link to Connect |
+| Cache hit | `200`: no provider call, nothing counted |
+| Miss: provider voice check fails | `503 narration-unavailable`: nothing counted |
+| Miss: allowance used, rate limit, usage store down | the meter's `429 quota`, `429 slow-down`, `503 usage-unavailable` |
+| Miss: Connect's site or teacher character cap reached, or synthesis fails | `503 narration-unavailable` (the characters were counted) |
+| Playback by anyone other than the maker or a member of a school team the maker is in, or after the maker's voice is paused or withdrawn | `404` |
+
+The voice is always the teacher's own Connect voice; a request cannot name one. Audio is stored in Connect's private voice bucket under the voice profile's prefix, so Connect's withdraw-and-delete removes it. `workspace_narration` holds the adult id, a keyed hash, the language, a character count and a time; never the text. The account page offers the browser's own voice beside it: no server call, no allowance.
 
 ## Plan-outline sync
 
@@ -221,7 +249,7 @@ Every query runs after the caller's own membership row is found, so another scho
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET config` | | flat booleans: `account sync entitlements billing org staff packNotes sourceImport` |
+| `GET config` | | flat booleans: `account sync entitlements billing org staff narration packNotes sourceImport` |
 | `GET me` | | `signedIn, reference, enforced, capabilities, sources, usage?, billing?, sync?, orgs?` |
 | `GET sync`, `GET sync/export` | | `plans: [{revision, updatedAt, plan}], lessons: [{revision, updatedAt, lesson}], prefs` |
 | `POST sync/plan`, `sync/lesson`, `sync/prefs` | `{plan, lesson or prefs, baseRevision}` | `{revision}` |
@@ -234,6 +262,7 @@ Every query runs after the caller's own membership row is found, so another scho
 | `POST org/create`, `org/accept` | `{name}`, `{code}` | `{id}` |
 | `POST org/invite`, `invite-revoke`, `seat`, `role`, `remove`, `pack`, `pack-remove`, `delete` | `{orgId, ...}` | |
 | `POST staff/grant`, `staff/revoke`, `GET staff/grants?teacherId=` | header `X-Workspace-Staff` | |
+| `POST narrate`, `GET narrate/<hash>` | `{text, locale}` | `{hash, cached}`; audio |
 | `POST pack-notes`, `POST source` | owned by the packs and curriculum work | |
 
 Every answer is `private, no-store`, `nosniff` and `noindex`. Every POST except the webhook must carry the site's own `Origin`.

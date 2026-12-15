@@ -3,6 +3,7 @@
 import { esc, fail, mount, saveFile, t, today } from "../ui.js";
 import { read, send } from "./acct-api.js";
 import { bundleModel, bundles, pick, saveDocx, sheet } from "./acct-bundles.js";
+import { makeAudio, narration, speakHere, typed } from "./acct-narrate.js";
 import { quoteSheet } from "./acct-quote.js";
 import * as view from "./acct-view.js";
 import { keepFocus } from "./pln-common.js";
@@ -18,6 +19,7 @@ const ui = {
   back: false,
   quote: null,
   sheet: null,
+  config: null,
 };
 
 const say = (key, params) => {
@@ -33,7 +35,16 @@ function html() {
   // A quote replaces the page while it is open, so printing gives the sheet alone.
   if (ui.quote) return quoteSheet(ui.quote);
   if (ui.sheet) return sheet(ui.sheet);
-  return [view.access, view.usage, bundles, view.sync, view.billing, view.schools, view.reference]
+  return [
+    view.access,
+    view.usage,
+    narration,
+    bundles,
+    view.sync,
+    view.billing,
+    view.schools,
+    view.reference,
+  ]
     .map((section) => section(me, ui))
     .join("");
 }
@@ -47,6 +58,7 @@ function render(focus) {
 
 async function load() {
   const config = await read("config");
+  ui.config = config;
   // Without the server, or with accounts off, the page is the free statement that is already in its HTML.
   if (!config.ok) ui.phase = config.error === "unreachable" ? "off" : "error";
   else if (!config.account) ui.phase = "off";
@@ -70,6 +82,15 @@ async function working(run, focus) {
 }
 const ERRORS = {
   "bundle-failed": "ss.acct.bun.failed",
+  "looks-personal": "ss.acct.nar.err.personal",
+  "no-approved-voice": "ss.acct.nar.err.voice",
+  "narration-unavailable": "ss.acct.nar.err.down",
+  "usage-unavailable": "ss.acct.nar.err.down",
+  "narration-empty": "ss.acct.nar.err.empty",
+  "no-browser-voice": "ss.acct.nar.err.browser",
+  quota: "ss.acct.nar.err.quota",
+  "not-included": "ss.acct.nar.err.included",
+  "slow-down": "ss.acct.err.later",
   "already-subscribed": "ss.acct.err.already",
   "sign-in": "ss.acct.err.signin",
   "try-later": "ss.acct.err.later",
@@ -125,6 +146,8 @@ const ACTIONS = {
         return { ok: false, error: "bundle-failed" };
       }
     }, "#acct-sheet-h"),
+  narrate: () => working(makeAudio),
+  speak: () => working(async () => speakHere()),
   "sheet-print": () => window.print(),
   "sheet-close"() {
     ui.sheet = null;
@@ -159,6 +182,10 @@ async function start() {
   });
   el.addEventListener("change", (e) => {
     if (e.target.dataset.pick) pick(e.target);
+    if (e.target.dataset.narr) typed(e.target);
+  });
+  el.addEventListener("input", (e) => {
+    if (e.target.dataset.narr) typed(e.target);
   });
   document.addEventListener("lp:lang", () => render());
   await load();

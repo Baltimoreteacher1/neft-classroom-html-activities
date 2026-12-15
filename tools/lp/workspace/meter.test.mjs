@@ -181,13 +181,19 @@ test("student, family and answer-from-authored routes never import the meter", (
   };
   walk(root);
   const callers = files
-    .filter((f) => /workspace\/meter\.js/.test(readFileSync(f, "utf8")))
+    // From elsewhere the path names workspace/meter.js; inside _lib/workspace it is ./meter.js.
+    .filter((f) => /["'](?:[^"']*\/workspace\/|\.\/)meter\.js["']/.test(readFileSync(f, "utf8")))
+    .filter((f) => !f.endsWith("_lib/workspace/meter.js"))
     .map((f) => f.slice(root.length))
     .sort();
-  assert.deepEqual(callers, [
-    "api/experience-compile.js",
-    "api/language-guide/insights.js",
-    "api/plan-notes/[[path]].js",
-    "api/studio/ai.js",
-  ]);
+  assert.deepEqual(
+    callers,
+    [
+      "api/experience-compile.js",
+      "api/language-guide/insights.js",
+      "api/plan-notes/[[path]].js",
+      "api/studio/ai.js",
+      "_lib/workspace/narration.js",
+    ].sort(),
+  );
 });

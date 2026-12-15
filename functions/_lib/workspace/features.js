@@ -2,6 +2,7 @@
 // Billing, plan limits, the school pilot and staff grants also refuse to exist in production, whatever the variables say: going
 // live is a reviewed code change here, not a setting. See docs/language-page/teacher-workspace/membership.md.
 import { connectFeatures } from "../../api/connect/[[path]].js";
+import { voiceAvailable } from "../connect/voice.js";
 import { PLANS } from "./benefits.js";
 
 /** "local" or "staging"; anything else, and nothing at all, is production. */
@@ -46,6 +47,14 @@ export function workspaceFeatures(env, url) {
       preview &&
       env.WORKSPACE_STAFF_GRANTS === "1" &&
       env.WORKSPACE_STAFF_SECRET?.length >= 32,
+    // Narrate my text: a paid provider call per character. Preview only, and only where allowances are enforced, so a
+    // production deploy can never reach the provider from here whatever is set. Needs Connect's voice path configured.
+    narration:
+      account &&
+      preview &&
+      env.WORKSPACE_ENTITLEMENTS === "1" &&
+      env.WORKSPACE_NARRATION === "1" &&
+      voiceAvailable(env),
     // Sample answers for approved packs. A student could call this route, so it waits for its own decision.
     packNotes: env.WORKSPACE_PACK_NOTES === "1",
     sourceImport: env.WORKSPACE_SOURCE_IMPORT === "1",
