@@ -1,35 +1,6 @@
-// Markup for the ESOL Teacher Hub's Four Studios panel (access-teacher/esol-hub.js): the Four-Domain Quest banner,
-// the 3D studio tiles and the "Teach it" fold. Pure string builders; esol-hub.js mounts and wires them.
+// Markup for the ESOL Teacher Hub's studio tiles (access-teacher/esol-hub.js) and the "Teach it" fold. Pure string builders; esol-hub.js mounts and wires them.
 import { bandLabel, esc, html, icon, raw } from "/access-practice-lab/src/util.js";
-import { QUEST_STEPS, domainTeaching, motifScene } from "/access-teacher/esol-domains-data.js";
-
-export function renderQuest(band, href) {
-  if (!href) return "";
-  return html`<section class="eh-quest" aria-labelledby="ehQuestTitle">
-    <div class="eh-quest-copy">
-      <p class="eh-quest-kicker">${icon("sparkle")} New for ${bandLabel(band)}</p>
-      <h3 id="ehQuestTitle">Four-Domain Quest</h3>
-      <p class="eh-quest-lead">
-        Students work through one school situation in four stations: words they catch in Listening carry into
-        Speaking, and evidence they pin in Reading feeds their Writing.
-      </p>
-      <div class="eh-quest-actions">
-        <a class="eh-quest-start" href="${href}" id="ehQuestStart">Start the Quest ${icon("arrow-right")}</a>
-        <a class="eh-quest-project" href="${href}" target="_blank" rel="noopener" data-eh-quest-project="">
-          ${icon("external")} Project for class<span class="visually-hidden"> (opens in a new tab)</span>
-        </a>
-      </div>
-    </div>
-    <ol class="eh-quest-steps" aria-label="Quest order">
-      ${QUEST_STEPS.map(
-        (s, i) => html`<li class="eh-quest-step is-${s.slug}">
-          <span class="eh-quest-block" aria-hidden="true">${icon(s.icon)}</span>
-          <span class="eh-quest-label"><strong>${i + 1}. ${s.verb}</strong><span>${s.note}</span></span>
-        </li>`,
-      )}
-    </ol>
-  </section>`;
-}
+import { domainTeaching } from "/access-teacher/esol-domains-data.js";
 
 export function renderTeach(d, band, open = false) {
   const t = domainTeaching(d.id, band);
@@ -76,10 +47,6 @@ export function renderStudio(d, band, index, openTeach) {
     { href: "#activities", icon: "grid", label: "Activities & keys", note: "Printables and answer keys", filter: d.id },
   ].filter(Boolean);
   return html`<article class="eh-studio is-${d.slug}" id="ehStudio-${d.id}" aria-labelledby="ehStudioTitle-${d.id}">
-    <div class="eh-studio-art" aria-hidden="true">
-      ${motifScene(d.slug)}
-      <span class="eh-studio-num">Studio ${index + 1}</span>
-    </div>
     <div class="eh-studio-body">
       <div class="eh-studio-head">
         <span class="eh-studio-ico" aria-hidden="true">${icon(d.icon)}</span>
@@ -105,8 +72,3 @@ export function renderStudio(d, band, index, openTeach) {
     </div>
   </article>`;
 }
-
-export const motionStill = () =>
-  document.documentElement.dataset.a11yMotion === "reduce" ||
-  Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-

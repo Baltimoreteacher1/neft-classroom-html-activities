@@ -108,10 +108,13 @@ test("Teacher Hub prominently links BCPSS Teachers at the top and mounts the ESO
 });
 
 test("WIDA Practice Tests and WIDA Data Studio cards follow Writing in the ESOL domain grid; Data Studio also on the Classroom page", () => {
-  const writing = ESOL_JS.indexOf('class="eh-domain-card is-tests"');
-  const data = ESOL_JS.indexOf('class="eh-domain-card is-data"');
-  assert.ok(writing > 0 && data > writing, "tests card precedes data card in the domain grid");
-  assert.ok(ESOL_JS.includes("${BASE}/test/${t.id}"), "tests card lists each practice test");
+  const writing = ESOL_JS.indexOf('id: "ehPracticeTests"');
+  const data = ESOL_JS.indexOf('id: "ehDataStudio"');
+  assert.ok(writing > 0 && data > writing, "tests card precedes data card in the six-card grid");
+  assert.ok(
+    ESOL_JS.includes("${BASE}/tests?grades="),
+    "tests card opens the full practice-tests list",
+  );
   assert.ok(
     ESOL_JS.includes('href: "/access-teacher/predictive/') ||
       ESOL_JS.includes("/access-teacher/predictive/?grades="),
@@ -131,7 +134,7 @@ const DOMAINS_CSS = readFileSync(
   "utf8",
 );
 
-test("ACCESS Prep panel: Four-Domain Quest banner, Four Studios launcher and per-domain destinations", () => {
+test("ACCESS Prep panel: six cards (4 domains, practice tests, Data Studio), Quest link and per-domain destinations", () => {
   assert.match(
     HUB_HTML,
     /href="\/access-teacher\/esol-domains\.css/,
@@ -145,7 +148,14 @@ test("ACCESS Prep panel: Four-Domain Quest banner, Four Studios launcher and per
     ESOL_PANEL_JS.includes("${BASE}/domain-lab/${d.id}${q}"),
     "Context Lab link per domain",
   );
-  assert.match(ESOL_PANEL_JS, /data-eh-quest-project/, "Project for class link");
+  assert.match(ESOL_PANEL_JS, /id="ehQuestStart"/, "one-line Quest link");
+  assert.match(ESOL_PANEL_JS, /class="eh-six"/, "six-card launcher");
+  assert.ok(
+    ESOL_PANEL_JS.includes('id: "ehDataStudio"') &&
+      ESOL_PANEL_JS.includes("href: dataStudioHref(band)"),
+    "Data Studio card goes straight to the Data Studio",
+  );
+  assert.ok(ESOL_PANEL_JS.includes('id: "ehPracticeTests"'), "Practice Tests card");
   assert.match(ESOL_PANEL_JS, /class="eh-studio is-\$\{d\.slug\}"/, "each domain is a studio tile");
   assert.match(
     ESOL_PANEL_JS,

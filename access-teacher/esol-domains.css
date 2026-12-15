@@ -37,189 +37,6 @@
   min-height: 2.75rem;
 }
 
-/* ── Four-Domain Quest banner ──────────────────────────────────────────── */
-.eh-quest {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 1.25rem 2rem;
-  padding: clamp(1.1rem, 2.4vw, 1.75rem);
-  border-radius: 18px;
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgb(31 166 162 / 0.34), transparent 55%),
-    radial-gradient(90% 120% at 0% 100%, rgb(242 193 91 / 0.16), transparent 60%),
-    linear-gradient(135deg, #17324d, #10263b);
-  color: var(--fd-paper);
-  overflow: hidden;
-  box-shadow: 0 18px 36px -22px rgb(23 50 77 / 0.75);
-}
-.eh-quest::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgb(247 244 236 / 0.08) 1px, transparent 1.2px);
-  background-size: 18px 18px;
-  pointer-events: none;
-}
-.eh-quest > * {
-  position: relative;
-  z-index: 1;
-}
-.eh-quest-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 0.35rem;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: rgb(242 193 91 / 0.18);
-  color: var(--fd-amber);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.eh-quest-kicker .ico {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-.eh-quest h3 {
-  margin: 0;
-  font: 600 clamp(1.45rem, 1.2rem + 1vw, 2rem) / 1.1 var(--font-display, inherit);
-  letter-spacing: -0.01em;
-  color: #fff;
-}
-.eh-quest-lead {
-  margin: 0.55rem 0 0;
-  max-width: 34rem;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: #e7e3d8;
-}
-.eh-quest-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1rem;
-  margin-top: 1rem;
-}
-.eh-quest-start,
-.eh-quest-project {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: 999px;
-  font-weight: 800;
-  text-decoration: none;
-  transition:
-    transform 180ms var(--fd-ease),
-    box-shadow 180ms var(--fd-ease),
-    background-color 180ms ease;
-}
-.eh-quest-start {
-  background: var(--fd-amber);
-  color: var(--fd-navy);
-  box-shadow: 0 4px 0 #b9862a;
-}
-.eh-quest-start:hover {
-  background: #f6cf78;
-}
-.eh-quest-project {
-  border: 2px solid rgb(247 244 236 / 0.55);
-  color: var(--fd-paper);
-}
-.eh-quest-project:hover {
-  border-color: var(--fd-paper);
-  background: rgb(247 244 236 / 0.08);
-}
-.eh-quest-start .ico,
-.eh-quest-project .ico {
-  width: 1.05rem;
-  height: 1.05rem;
-}
-.eh-quest-start:focus-visible,
-.eh-quest-project:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
-
-/* Quest order: four raised blocks on a tilted board, joined by a carry line. */
-.eh-quest-steps {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.7rem;
-  margin: 0;
-  padding: 1rem 0.5rem 0.4rem;
-  list-style: none;
-  transform: perspective(900px) rotateX(16deg) rotateZ(-2deg);
-  transform-origin: 50% 80%;
-}
-.eh-quest-steps::before {
-  content: "";
-  position: absolute;
-  top: calc(1rem + 1.9rem);
-  left: 12%;
-  right: 12%;
-  border-top: 3px dashed rgb(242 193 91 / 0.7);
-}
-.eh-quest-step {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.55rem;
-  text-align: center;
-}
-.eh-quest-block {
-  --c: var(--fd-teal);
-  --c-side: var(--fd-teal-ink);
-  display: grid;
-  place-items: center;
-  width: 3.8rem;
-  height: 3.8rem;
-  border-radius: 14px;
-  background: var(--c);
-  color: #fff;
-  box-shadow:
-    0 2px 0 var(--c-side),
-    0 4px 0 var(--c-side),
-    0 6px 0 var(--c-side),
-    0 16px 18px -6px rgb(0 0 0 / 0.45);
-}
-.eh-quest-block .ico {
-  width: 1.6rem;
-  height: 1.6rem;
-}
-.eh-quest-step.is-reading .eh-quest-block {
-  --c: #3b6fa3;
-  --c-side: #1f466c;
-}
-.eh-quest-step.is-speaking .eh-quest-block {
-  --c: var(--fd-coral);
-  --c-side: #7d3a1d;
-}
-.eh-quest-step.is-writing .eh-quest-block {
-  --c: var(--fd-amber);
-  --c-side: #a4741c;
-  color: var(--fd-navy);
-}
-.eh-quest-label {
-  display: grid;
-  gap: 0.1rem;
-}
-.eh-quest-label strong {
-  font-size: 0.98rem;
-  color: #fff;
-}
-.eh-quest-label span {
-  font-size: 0.82rem;
-  line-height: 1.25;
-  color: #d9d4c7;
-}
-
 /* ── Four Studios launcher ─────────────────────────────────────────────── */
 .eh-studios-wrap {
   display: grid;
@@ -313,143 +130,6 @@
 .eh-studio:has(.eh-teach[open]) {
   --tilt-x: 0deg !important;
   --tilt-y: 0deg !important;
-}
-
-/* The diorama: a tinted stage with three SVG planes at different depths. */
-.eh-studio-art {
-  position: relative;
-  display: block;
-  height: clamp(118px, 15vw, 150px);
-  border-radius: 17px 17px 0 0;
-  background: radial-gradient(90% 120% at 30% 100%, #fff 0%, transparent 60%), var(--d-tint);
-  overflow: hidden;
-  perspective: 520px;
-}
-.eh-scene {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(12deg + var(--scene-x))) rotateY(calc(-14deg + var(--scene-y)));
-  transition: transform 420ms var(--fd-ease);
-}
-.eh-plane {
-  position: absolute;
-  inset: 10% 12%;
-  display: block;
-  transition: transform 420ms var(--fd-ease);
-}
-.eh-plane svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.eh-plane.is-wall {
-  inset: -10% -6%;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--d-main) 16%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--d-main) 16%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
-  transform: translateZ(-60px);
-  opacity: 0.8;
-}
-.eh-plane.is-back {
-  transform: translateZ(-28px);
-}
-.eh-plane.is-mid {
-  transform: translateZ(8px);
-}
-.eh-plane.is-front {
-  transform: translateZ(40px);
-  filter: drop-shadow(0 10px 8px rgb(23 50 77 / 0.18));
-}
-.eh-studio:hover .eh-plane.is-front,
-.eh-studio:focus-within .eh-plane.is-front {
-  transform: translateZ(58px);
-}
-.eh-studio:hover .eh-plane.is-back,
-.eh-studio:focus-within .eh-plane.is-back {
-  transform: translateZ(-40px);
-}
-.eh-studio:focus-within .eh-scene {
-  --scene-x: 4deg;
-  --scene-y: 10deg;
-}
-/* Motif paint (classes on the SVG shapes). */
-.eh-plane .fm {
-  fill: var(--d-main);
-}
-.eh-plane .fd {
-  fill: var(--d-deep);
-}
-.eh-plane .fl {
-  fill: var(--d-light);
-}
-.eh-plane .fw {
-  fill: #fff;
-}
-.eh-plane .fa {
-  fill: var(--fd-amber);
-}
-.eh-plane .sm {
-  stroke: var(--d-main);
-  stroke-width: 2;
-}
-.eh-plane .ms {
-  fill: none;
-  stroke: var(--d-light);
-  stroke-width: 3;
-}
-.eh-plane .mw {
-  fill: none;
-  stroke: var(--d-main);
-  stroke-width: 6;
-  stroke-linecap: round;
-}
-.eh-plane .ml {
-  fill: none;
-  stroke: var(--d-light);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.eh-plane .mwh {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.eh-plane .md {
-  fill: none;
-  stroke: var(--d-main);
-  stroke-width: 3;
-  stroke-dasharray: 6 7;
-  stroke-linecap: round;
-}
-.eh-plane .mi {
-  fill: none;
-  stroke: var(--d-deep);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.eh-plane .is-faint {
-  opacity: 0.55;
-}
-.eh-studio.is-writing .eh-plane .ms {
-  stroke: #eedcb0;
-}
-
-.eh-studio-num {
-  position: absolute;
-  top: 0.65rem;
-  left: 0.75rem;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.9);
-  color: var(--fd-navy);
-  font-size: 0.8125rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .eh-studio-body {
@@ -928,4 +608,123 @@ html[data-a11y-motion="reduce"] .eh-studio:focus-within .eh-scene {
   .eh-quest-steps {
     transform: none;
   }
+}
+
+/* ── Six-card launcher: 4 domains + practice tests + Data Studio, all above the fold ─── */
+#thWidaDomains .eh-six {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 860px) {
+  #thWidaDomains .eh-six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  #thWidaDomains .eh-six { grid-template-columns: minmax(0, 1fr); }
+}
+#thWidaDomains .eh-six-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "ico title" "ico text" "go go";
+  gap: 0.1rem 0.75rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border: 1px solid var(--fd-line);
+  border-top: 4px solid var(--card, var(--fd-navy));
+  border-radius: 14px;
+  color: var(--fd-text);
+}
+#thWidaDomains .eh-six-card:focus-within,
+#thWidaDomains .eh-six-card:hover {
+  box-shadow: 0 6px 18px rgb(23 50 77 / 0.14);
+}
+#thWidaDomains .eh-six-ico {
+  grid-area: ico;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  background: var(--card, var(--fd-navy));
+  color: #fff;
+}
+#thWidaDomains .eh-six-ico .ico { width: 1.5rem; height: 1.5rem; }
+#thWidaDomains .eh-six-card h3 {
+  grid-area: title;
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--fd-navy);
+}
+#thWidaDomains .eh-six-card p {
+  grid-area: text;
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--fd-muted);
+}
+#thWidaDomains .eh-six-go {
+  grid-area: go;
+  margin-top: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  border-radius: 10px;
+  background: var(--card, var(--fd-navy));
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+/* The whole card is the click target. */
+#thWidaDomains .eh-six-go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+#thWidaDomains .eh-six-go:focus-visible {
+  outline: 3px solid var(--fd-navy);
+  outline-offset: 3px;
+}
+#thWidaDomains .eh-six-card.is-listening { --card: #0e6f6c; }
+#thWidaDomains .eh-six-card.is-reading { --card: #2b5f9e; }
+#thWidaDomains .eh-six-card.is-speaking { --card: #a84a2a; }
+#thWidaDomains .eh-six-card.is-writing { --card: #8a5a0a; }
+#thWidaDomains .eh-six-card.is-tests { --card: #3d4a57; }
+#thWidaDomains .eh-six-card.is-data { --card: #2f6b3c; }
+#thWidaDomains .eh-order {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  font-size: 0.95rem;
+  color: var(--fd-muted);
+}
+#thWidaDomains .eh-order a { font-weight: 700; color: var(--fd-navy); }
+#thWidaDomains .eh-fold-body { display: grid; gap: 1rem; padding-top: 0.75rem; }
+
+/* Wide screens: all six cards sit in one row so none needs scrolling. */
+@media (min-width: 1100px) {
+  #thWidaDomains .eh-six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; }
+  #thWidaDomains .eh-six-card {
+    grid-template-columns: 1fr;
+    grid-template-areas: "ico" "title" "text" "go";
+    justify-items: start;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.25rem;
+    padding: 0.75rem;
+  }
+  #thWidaDomains .eh-six-card h3 { font-size: 1.05rem; }
+  #thWidaDomains .eh-six-card p { font-size: 0.85rem; min-height: 2.4em; }
+  #thWidaDomains .eh-six-go { width: 100%; font-size: 0.9rem; }
+}
+@media (min-width: 1100px) {
+  .eh-pillar-blurb { display: none; }
+  #thWidaDomains .eh-panel-head { padding-bottom: 0.5rem; }
 }

@@ -12,7 +12,7 @@ import { loadIndex } from "/access-practice-lab/src/content.js";
 import { BASE, bandLabel, html, icon, toHtml } from "/access-practice-lab/src/util.js";
 import { hubBand } from "/access-teacher/command-center.js";
 import { DOMAIN_TEACHING, KEY_LANGUAGE_USES, SUPPORT_LEVELS, domainTeaching } from "/access-teacher/esol-domains-data.js";
-import { motionStill, renderQuest, renderStudio } from "/access-teacher/esol-domains-view.js";
+import { renderStudio } from "/access-teacher/esol-domains-view.js";
 
 export { DOMAIN_TEACHING, KEY_LANGUAGE_USES, SUPPORT_LEVELS, domainTeaching };
 
@@ -273,6 +273,22 @@ function renderActivityCard(item) {
 }
 
 
+const DOMAIN_LINE = Object.freeze({
+  listening: "Hear it. Choose the answer.",
+  reading: "Read a text. Find the evidence.",
+  speaking: "Say it. Record yourself.",
+  writing: "Plan it. Write it.",
+});
+
+function renderSixCard(c) {
+  return html`<li class="eh-six-card ${c.cls}" id="${c.id}">
+    <span class="eh-six-ico" aria-hidden="true">${icon(c.icon)}</span>
+    <h3>${c.title}</h3>
+    <p>${c.text}</p>
+    <a class="eh-six-go" href="${c.href}">${c.cta}<span class="visually-hidden"> ${c.sr}</span> ${icon("arrow-right")}</a>
+  </li>`;
+}
+
 export function mountEsolHub(host) {
   if (!host) return;
   let band = hubBand();
@@ -383,63 +399,28 @@ export function mountEsolHub(host) {
           </a>
         </div>
 
-        ${renderQuest(band, fourDomainQuestHref(band))}
+        <ul class="eh-six" role="list" aria-label="Pick a domain, the practice tests or the Data Studio">
+          ${domains.map((d) => renderSixCard({ id: `ehSix-${d.slug}`, cls: `is-${d.slug}`, icon: d.icon, title: d.id, text: DOMAIN_LINE[d.slug], href: d.practiceHref, cta: "Practice", sr: d.id }))}
+          ${renderSixCard({ id: "ehPracticeTests", cls: "is-tests", icon: "tests", title: "Practice Tests", text: tests.length ? `${tests.length} ACCESS-style tests, with keys.` : "ACCESS-style tests, with keys.", href: `${BASE}/tests?grades=${encodeURIComponent(band)}`, cta: "Open", sr: "practice tests" })}
+          ${renderSixCard({ id: "ehDataStudio", cls: "is-data", icon: DATA_STUDIO_CARD.icon, title: DATA_STUDIO_CARD.label, text: "Import scores. See growth and what to teach next.", href: dataStudioHref(band), cta: "Open", sr: "WIDA Data Studio" })}
+        </ul>
+        <p class="eh-order">
+          <strong>Best order:</strong> Listening, Speaking, Reading, Writing.
+          ${fourDomainQuestHref(band) ? html`<a href="${fourDomainQuestHref(band)}" id="ehQuestStart">Do all four as a Quest →</a>` : ""}
+        </p>
 
-        <div class="eh-studios-wrap">
-          <div class="eh-studios-head">
-            <p class="eh-sub-label">Four Studios</p>
-            <p class="eh-studios-hint">
-              ${
-                isEarlyBand(band)
-                  ? "Context Lab, the Four-Domain Quest and the Studios open for Grades 3-5 and 6-8."
-                  : "Practice opens the student room. Teach it holds frames, a teacher move and a pairing."
-              }
-            </p>
-          </div>
-          <div class="eh-studios">
-            ${domains.map((d, i) => renderStudio(d, band, i, openTeach))}
-          </div>
-          <p class="visually-hidden" role="status" aria-live="polite" id="ehStudioStatus"></p>
-        </div>
-
-        <div class="eh-domain-grid eh-tools-row">
-          ${
-            tests.length
-              ? html`<article class="eh-domain-card is-tests" id="ehPracticeTests">
-                  <div class="eh-domain-head">
-                    <span class="eh-domain-ico" aria-hidden="true">${icon("tests")}</span>
-                    <h3>WIDA Practice Tests</h3>
-                  </div>
-                  <ul class="eh-test-list" role="list">
-                    ${tests.map(
-                      (t) => html`<li>
-                        <a href="${BASE}/test/${t.id}"
-                          ><strong>${t.title}</strong
-                          ><span>${t.items} questions · ~${t.minutes} min</span></a
-                        >
-                      </li>`,
-                    )}
-                  </ul>
-                  <div class="eh-domain-actions">
-                    <a class="btn btn-primary small" href="${BASE}/tests?grades=${encodeURIComponent(band)}"
-                      >All practice tests →</a
-                    >
-                    <a class="eh-domain-link" href="#tests">Teacher keys &amp; links</a>
-                  </div>
-                </article>`
-              : ""
-          }
-          <article class="eh-domain-card is-data" id="ehDataStudio">
-            <div class="eh-domain-head">
-              <span class="eh-domain-ico" aria-hidden="true">${icon(DATA_STUDIO_CARD.icon)}</span>
-              <h3>${DATA_STUDIO_CARD.label}</h3>
+        <details class="eh-essentials" id="ehStudios">
+          <summary>
+            <strong>Teach it, Context Labs &amp; studios</strong>
+            <span>Sentence frames, a teacher move and a pairing for each domain</span>
+          </summary>
+          <div class="eh-fold-body">
+            <div class="eh-studios">
+              ${domains.map((d, i) => renderStudio(d, band, i, openTeach))}
             </div>
-            <p class="eh-domain-blurb">${DATA_STUDIO_CARD.blurb}</p>
-            <div class="eh-domain-actions">
-              <a class="btn btn-primary small" href="${dataStudioHref(band)}">${DATA_STUDIO_CARD.cta}</a>
-            </div>
-          </article>
-        </div>
+            <p class="visually-hidden" role="status" aria-live="polite" id="ehStudioStatus"></p>
+          </div>
+        </details>
 
         <details class="eh-essentials">
           <summary>
@@ -598,12 +579,14 @@ export function mountEsolHub(host) {
   }
 
   function openPartner(domainId) {
+    const studios = host.querySelector("#ehStudios");
+    if (studios) studios.open = true;
     const tile = host.querySelector(`#ehStudio-${domainId}`);
     const fold = tile?.querySelector("details.eh-teach");
     if (!fold) return;
     fold.open = true;
     openTeach.add(domainId);
-    tile.scrollIntoView({ block: "nearest", behavior: motionStill() ? "auto" : "smooth" });
+    tile.scrollIntoView({ block: "nearest", behavior: "auto" });
     fold.querySelector("summary")?.focus({ preventScroll: true });
     announce(`${domainId}: Teach it is open.`);
   }
@@ -622,33 +605,6 @@ export function mountEsolHub(host) {
       announce("Copy is not available here. Select the frames and copy them instead.");
     }
   }
-
-  // Studio tilt: pointer (mouse or pen) only, never with reduced motion; keyboard focus gets a fixed pose in CSS.
-  let tiltFrame = 0;
-  host.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch" || motionStill()) return;
-    const tile = e.target.closest?.(".eh-studio");
-    if (!tile) return;
-    const box = tile.getBoundingClientRect();
-    const x = (e.clientX - box.left) / box.width - 0.5;
-    const y = (e.clientY - box.top) / box.height - 0.5;
-    cancelAnimationFrame(tiltFrame);
-    tiltFrame = requestAnimationFrame(() => {
-      tile.style.setProperty("--tilt-x", `${(-y * 3).toFixed(2)}deg`);
-      tile.style.setProperty("--tilt-y", `${(x * 4).toFixed(2)}deg`);
-      tile.style.setProperty("--scene-x", `${(-y * 10).toFixed(2)}deg`);
-      tile.style.setProperty("--scene-y", `${(x * 16).toFixed(2)}deg`);
-    });
-  });
-  host.addEventListener(
-    "pointerleave",
-    (e) => {
-      if (!e.target.classList?.contains("eh-studio")) return;
-      cancelAnimationFrame(tiltFrame);
-      for (const v of ["--tilt-x", "--tilt-y", "--scene-x", "--scene-y"]) e.target.style.removeProperty(v);
-    },
-    true,
-  );
 
   document.addEventListener("th:band", (e) => {
     if (e.detail?.from !== "esol-hub" && CONTENT_BANDS.includes(e.detail?.band)) {
