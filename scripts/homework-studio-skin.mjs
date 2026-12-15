@@ -26,7 +26,8 @@ function scrollStudioTo(el) {
   var det = node.closest('details');
   if (det && !det.open) det.open = true;
   var rect = node.getBoundingClientRect();
-  var targetY = window.pageYOffset + rect.top - 24;
+  // The panel's own scroll margin clears the sticky stage bar (homework-lab-steps.css).
+  var targetY = window.pageYOffset + rect.top - (parseFloat(window.getComputedStyle(node).scrollMarginTop) || 24);
   window.scrollTo({
     top: Math.max(0, targetY),
     behavior: 'smooth'
