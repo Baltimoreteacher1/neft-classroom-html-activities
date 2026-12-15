@@ -302,27 +302,36 @@ const LH_PATHS = [
   "/content/math/grade-6/ratios/",
   "/tools/playlist-maker/",
 ];
-export function budgetCheck(results) {
+// In production "/" on thelanguagepage.com is the ACCESS lab app (Joel, 2026-12-02: functions/_lib/language-page.js), not the
+// static front-layer home these budgets were written for (11-27: 76 KB, Perf 100). The local server (tools/lp/server.mjs) still
+// serves the front-layer home at "/", so only --live runs meet the lab. There it gets its own budget, set just above what
+// production measures (mobile Perf 72-84, ~1,030 KB), so it still fails if the lab home gets heavier or slower.
+// Every other page keeps the strict budget; Accessibility, Best Practices and SEO are strict everywhere.
+const LAB_HOME = { path: "/", minPerf: 65, maxKb: 1200 };
+export function budgetCheck(results, { live = false } = {}) {
   const errs = [];
   for (const r of results) {
     if (r.error) {
       errs.push(`${r.path} ${r.form}: ${r.error}`);
       continue;
     }
-    if (r.performance < 95) errs.push(`${r.path} ${r.form}: Performance ${r.performance} < 95`);
+    const lab = live && r.path === LAB_HOME.path;
+    const minPerf = lab ? LAB_HOME.minPerf : 95;
+    if (r.performance < minPerf)
+      errs.push(`${r.path} ${r.form}: Performance ${r.performance} < ${minPerf}`);
     if (r.accessibility < 100)
       errs.push(`${r.path} ${r.form}: Accessibility ${r.accessibility} < 100`);
     if (r.bestPractices < 95)
       errs.push(`${r.path} ${r.form}: Best Practices ${r.bestPractices} < 95`);
     if (r.seo < 100) errs.push(`${r.path} ${r.form}: SEO ${r.seo} < 100`);
-    if (r.path === "/" && r.bytes > 500 * 1024)
-      errs.push(`home page weighs ${Math.round(r.bytes / 1024)} KB (budget 500 KB)`);
+    if (lab && r.bytes > LAB_HOME.maxKb * 1024)
+      errs.push(`lab home weighs ${Math.round(r.bytes / 1024)} KB (budget ${LAB_HOME.maxKb} KB)`);
   }
   return errs;
 }
 gate(
   "G-04",
-  "Lighthouse budgets (mobile): Perf >= 95, A11y 100, BP >= 95, SEO 100, home < 500 KB",
+  'Lighthouse budgets (mobile): Perf >= 95, A11y 100, BP >= 95, SEO 100 (live lab home "/": Perf >= 65, < 1200 KB)',
   async () => {
     const b = await getBase();
     const out = await runLighthouse({ base: b, paths: LH_PATHS, forms: ["mobile", "desktop"] });
@@ -333,7 +342,7 @@ gate(
     );
     // Local http cannot earn the HTTPS/HSTS-dependent points; SEO and BP are judged against production in --live.
     return {
-      errs: budgetCheck(out.results),
+      errs: budgetCheck(out.results, { live: LIVE }),
       count: out.results.length,
       notes: out.results
         .map(

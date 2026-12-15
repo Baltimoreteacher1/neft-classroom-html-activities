@@ -7,6 +7,7 @@ import http from "node:http";
 import https from "node:https";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import zlib from "node:zlib";
 import { frontHeaders, frontRoute, isFrontPath } from "../../functions/_lib/lp-front.js";
 import { onRequest as audioRoute } from "../../functions/audio/[name].js";
 
@@ -48,6 +49,25 @@ function resolveFile(urlPath) {
     if (fs.existsSync(abs) && fs.statSync(abs).isFile()) return abs;
   }
   return null;
+}
+
+// Production (Cloudflare) sends text assets as Brotli/gzip; without it byte weights and Lighthouse mobile scores read far worse
+// locally than live. Compressed bodies are cached per file, encoding and mtime.
+const COMPRESSIBLE = /^(text\/|application\/json|image\/svg\+xml|application\/wasm)/;
+const packed = new Map();
+function compress(req, filePath, type, body) {
+  const accept = String(req.headers["accept-encoding"] || "");
+  const enc = /\bbr\b/.test(accept) ? "br" : /\bgzip\b/.test(accept) ? "gzip" : "";
+  if (!enc || !COMPRESSIBLE.test(type) || body.length < 1024) return { body };
+  const key = `${filePath}|${enc}|${fs.statSync(filePath).mtimeMs}|${body.length}`;
+  if (!packed.has(key))
+    packed.set(
+      key,
+      enc === "br"
+        ? zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+        : zlib.gzipSync(body),
+    );
+  return { body: packed.get(key), enc };
 }
 
 /** An R2-like bucket over a directory of rendered clips, so /audio/ runs the real Pages Function locally. */
@@ -102,16 +122,21 @@ export function startServer({ port = 4810, audioDir = "", extraRoute, tls } = {}
         "content-security-policy",
         final.get("content-security-policy").replace("; upgrade-insecure-requests", ""),
       );
+    let body = fs.readFileSync(filePath);
+    if (url.pathname === "/assets/nt-web-vitals.js")
+      body = Buffer.from(
+        String(body).replace(
+          /from "web-vitals"/,
+          'from "/__node_modules/web-vitals/dist/web-vitals.js"',
+        ),
+      );
+    const packedBody = compress(req, filePath, final.get("content-type") || "", body);
+    if (packedBody.enc) final.set("content-encoding", packedBody.enc);
+    final.set("vary", "Accept-Encoding");
     const out = {};
     for (const [k, v] of final) out[k] = v;
     res.writeHead(200, out);
-    let body = fs.readFileSync(filePath);
-    if (url.pathname === "/assets/nt-web-vitals.js")
-      body = String(body).replace(
-        /from "web-vitals"/,
-        'from "/__node_modules/web-vitals/dist/web-vitals.js"',
-      );
-    res.end(req.method === "HEAD" ? undefined : body);
+    res.end(req.method === "HEAD" ? undefined : packedBody.body);
   };
   const server = tls ? https.createServer(tls, handle) : http.createServer(handle);
   return new Promise((resolve) =>
