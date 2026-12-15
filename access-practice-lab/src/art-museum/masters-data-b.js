@@ -991,8 +991,8 @@ export const WORKS_B = [
     title: p("Snap the Whip", "Latigazo"),
     medium: p("Oil paint on canvas", "Óleo sobre lienzo"),
     alt: p(
-      "Barefoot boys hold hands in a long line and run across a sunny green field. The boys at the end have let go and fallen in the grass. A small red schoolhouse stands behind them.",
-      "Niños descalzos se toman de las manos en una larga fila y corren por un campo verde y soleado. Los niños del final se soltaron y cayeron en el pasto. Detrás hay una pequeña escuela roja.",
+      "Barefoot boys hold hands in a long line and run across a sunny green field. At the end, one boy has let go and fallen in the grass. A small red schoolhouse stands behind them.",
+      "Niños descalzos se toman de las manos en una larga fila y corren por un campo verde y soleado. Al final, un niño se soltó y cayó en el pasto. Detrás hay una pequeña escuela roja.",
     ),
     regions: [
       [
