@@ -29,6 +29,7 @@
 import { handler } from "../../_lib/http.js";
 import { validateNote } from "../../_lib/plan-notes-validate.js";
 import { ACTIVITIES, LESSONS, MISCONCEPTIONS, STANDARDS } from "../../_lib/plan-vocab.js";
+import { meter } from "../../_lib/workspace/meter.js";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json",
@@ -301,7 +302,7 @@ function harvestNotes(parsed, anchorKey, planText) {
 
 /* ── Route handlers ────────────────────────────────────────────────────────── */
 
-async function handleAnnotate(env, payload) {
+async function handleAnnotate(env, payload, request) {
   const hasClaude = !!env.ANTHROPIC_API_KEY;
   const hasWorkersAi = !!env.AI;
   if (!hasClaude && !hasWorkersAi) {
@@ -324,6 +325,9 @@ async function handleAnnotate(env, payload) {
     );
   }
   if (!anchorKey) return json({ error: "bad-request", message: "anchorKey is required." }, 400);
+  // Monthly drafting allowance: a no-op unless workspace entitlements are on (never in production).
+  const metered = await meter({ env, request, route: "plan-notes/annotate" });
+  if (!metered.proceed) return metered.response;
 
   const lessonId = typeof payload?.lessonId === "string" ? payload.lessonId.trim() : "";
   const lesson = LESSONS.find((l) => l.id === lessonId) || null;
@@ -626,7 +630,7 @@ export const onRequest = handler({
 
     if (route === "annotate") {
       if (method !== "POST") return json({ error: "method-not-allowed" }, 405);
-      return handleAnnotate(env, body);
+      return handleAnnotate(env, body, request);
     }
 
     if (!env.DB) {

@@ -31,6 +31,7 @@ import { bucketHit, bucketOver } from "../../_lib/class-platform/activities.js";
 import { ensureSchema, liveClass, teacherRole } from "../../_lib/class-platform/store.js";
 import { handler, json, unauthorized } from "../../_lib/http.js";
 import { callModel, firstJsonObject, modelAvailable } from "../../_lib/model-call.js";
+import { meter } from "../../_lib/workspace/meter.js";
 import { limitedResponse, overCap } from "../language-guide/guard.js";
 
 export const STUDIO_AI_LIMITS = Object.freeze({
@@ -231,6 +232,9 @@ export const onRequest = handler({
         return limitedResponse();
       await bucketHit(env.DB, bucket, now);
     }
+    // Monthly drafting allowance: a no-op unless workspace entitlements are on (never in production).
+    const metered = await meter({ env, request, route: "studio/ai" });
+    if (!metered.proceed) return metered.response;
 
     let reply = null;
     try {

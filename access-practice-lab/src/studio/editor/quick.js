@@ -37,6 +37,23 @@ const AI_ERRORS = {
     "Suggestions are not available right now.",
     "Las sugerencias no están disponibles ahora.",
   ],
+  // Monthly allowance answers (preview only). Spanish strings are drafts pending review.
+  quota: [
+    "You have used this month's suggestion allowance. Your activity is unchanged.",
+    "Ya usó las sugerencias de este mes. Su actividad no cambió.",
+  ],
+  "not-included": [
+    "Suggestions are not part of your plan. Your activity is unchanged.",
+    "Las sugerencias no forman parte de su plan. Su actividad no cambió.",
+  ],
+  "slow-down": [
+    "That was a lot of requests in a few minutes. Try again shortly.",
+    "Fueron muchas solicitudes en pocos minutos. Inténtelo de nuevo en un momento.",
+  ],
+  "usage-unavailable": [
+    "Suggestions are paused for a few minutes. Your activity is unchanged.",
+    "Las sugerencias están en pausa unos minutos. Su actividad no cambió.",
+  ],
 };
 
 const asLabel = (v, S, fallback) =>
@@ -218,6 +235,10 @@ export function createQuickPanel(store, { S, ai, nav, goTo, saver, goContent, op
             ]),
           );
           status.textContent = aiNote;
+          // One next step when the server names one (the account page), and only a same-site path.
+          const href = res?.action?.href;
+          if (typeof href === "string" && href.startsWith("/") && !href.startsWith("//"))
+            status.append(" ", h("a", { href }, S("See your plan", "Ver su plan")));
           return;
         }
         aiNote = "";

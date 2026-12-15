@@ -16,6 +16,7 @@ Public practice, family pages, printed resources and the on-device workspace nev
 | Checkout, portal, webhook | `functions/_lib/workspace/billing.js`, `webhook-signature.js`, `provider-stripe.js` |
 | School pilot, staff grants | `functions/_lib/workspace/org.js`, `staff.js` |
 | Tables | `tools/lp/workspace/migrations/` (binding `WORKSPACE_DB`, separate from Connect) |
+| Metering (AI drafts, narration) | `functions/_lib/workspace/meter.js` |
 | Account page | `tools/lp/site/account-page.mjs`, `lp/assets/strategies/pages/account.js`, `acct-*.js` |
 | Tests, pretend provider, preview API | `tools/lp/workspace/` |
 
@@ -133,6 +134,26 @@ The ledger holds event id, type, times and outcome. No payload, amount or person
 - A refund is matched to a subscription by customer and charge date, because a charge no longer names its invoice or subscription.
 - Two checkout pages opened more than ten minutes apart could both be completed. The site would use the newest open subscription, and staff would have to cancel the other.
 - Disputes (chargebacks) are not handled.
+
+## Metered teacher AI
+
+`functions/_lib/workspace/meter.js`, table `workspace_usage` (migration `0002_usage.sql`).
+
+Metered routes: the AI guard's routes with task kind `teacher-draft`, audience `teacher` and no recorded exception: `studio/ai`, `experience-compile`, `plan-notes/annotate`, `language-guide/insights`. Routes that read student work (grading, screener) carry an exception and are not metered, so nothing about a student is keyed to an account. Student, family and answer-from-authored routes never import the meter; a test checks every importer.
+
+The unit is one accepted teacher request: it has passed the route's own sign-in, input checks and per-IP caps, and is about to call the model. A model failure after that still counts.
+
+| Situation | What happens |
+| --- | --- |
+| Entitlements off (always in production) | Unmetered. The usage store is not read or written. |
+| Signed out, or a non-teacher session | Unmetered here. The route's own sign-in and per-IP caps apply, as before. |
+| Signed in, within the allowance | Recorded and allowed, in one statement, so requests sent together cannot overspend. |
+| Over the allowance | `429 {error: "quota", message, action: {label, href}}`: one sentence and one button to the account page. |
+| More than 20 requests in 10 minutes from one account | `429 {error: "slow-down"}`, apart from the monthly allowance. |
+| Plan does not include the capability | `403 {error: "not-included"}` |
+| Usage store down | `503 {error: "usage-unavailable"}`: these adult routes fail closed. No student route calls the meter. |
+
+The table holds adult id, quota, month, route and a number. No prompt, output, passage or name.
 
 ## Plan-outline sync
 

@@ -13,6 +13,7 @@
  * ============================================================================= */
 import { handler, json, unauthorized } from "../../_lib/http.js";
 import { callModel, firstJsonObject } from "../../_lib/model-call.js";
+import { meter } from "../../_lib/workspace/meter.js";
 import { sameKey, summarizeQuestions } from "./guard.js";
 
 const MIN_QUESTIONS = 5;
@@ -82,6 +83,9 @@ export const onRequest = handler({
     const base = { ok: true, days, total, source: null, themes: [], gaps: [], top };
     if (top.length < MIN_QUESTIONS) return base;
 
+    // Monthly drafting allowance: a no-op unless workspace entitlements are on (never in production).
+    const metered = await meter({ env, request, route: "language-guide/insights" });
+    if (!metered.proceed) return metered.response;
     const list = top.map((q, i) => `${i + 1}. (${q.count}x) ${q.question}`).join("\n");
     const reply = await callModel(env, {
       system: SYSTEM,

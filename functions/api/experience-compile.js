@@ -31,6 +31,7 @@ import { isClassCode, normalizeCode } from "../../shared/class-platform/contract
 import { liveClass, teacherRole } from "../_lib/class-platform/store.js";
 import { badRequest, handler, json, unauthorized } from "../_lib/http.js";
 import { callModel, firstJsonObject, modelAvailable } from "../_lib/model-call.js";
+import { meter } from "../_lib/workspace/meter.js";
 import { limitedResponse, overCap } from "./language-guide/guard.js";
 
 /** One instructor revising a draft presses this a handful of times; a school shares one address. */
@@ -70,6 +71,9 @@ export const onRequest = handler({
       })
     )
       return limitedResponse();
+    // Monthly drafting allowance: a no-op unless workspace entitlements are on (never in production).
+    const metered = await meter({ env, request, route: "experience-compile" });
+    if (!metered.proceed) return metered.response;
     const reply = await callModel(env, {
       ...suggestPrompt(req),
       maxTokens: 700,
