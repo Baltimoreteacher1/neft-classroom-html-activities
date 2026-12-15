@@ -63,18 +63,18 @@ test("walls and locked terminals block movement, and wires reset position withou
   assert.equal(course.event, "blocked");
   assert.deepEqual(course.position, [5, 0]);
   course.cells.delete([...course.cells][0]);
-  course.position = [4, 0];
-  moveBot(course, "south");
+  course.position = [2, 2];
+  moveBot(course, "east");
   assert.equal(course.event, "shock");
   assert.deepEqual(course.position, course.start);
   assert.equal(course.cells.size, 2);
   assert.equal(wireIsLive(course), true);
 
   course.cells.delete(course.machines[1]);
-  course.position = [4, 0];
-  moveBot(course, "south");
+  course.position = [2, 2];
+  moveBot(course, "east");
   assert.equal(course.event, "move");
-  assert.deepEqual(course.position, [4, 1]);
+  assert.deepEqual(course.position, [3, 2]);
 });
 
 test("findPath navigates safely to machines and scraps without crossing live wires or locked exits", () => {
@@ -96,7 +96,7 @@ test("findPath navigates safely to machines and scraps without crossing live wir
   // Locked exit and live wire are rejected by findPath
   const sector1 = createCourse(1);
   assert.deepEqual(findPath(sector1, 6, 0), [], "cannot path onto locked exit");
-  assert.deepEqual(findPath(sector1, 4, 1), [], "cannot path onto live wire");
+  assert.deepEqual(findPath(sector1, 3, 2), [], "cannot path onto live wire");
 
   // Collecting a scrap removes it and sets pickup = scrap; reload omits already-collected scraps
   const sector0 = createCourse(0);

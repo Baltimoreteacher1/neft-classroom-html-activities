@@ -21,8 +21,8 @@ export const PATROLS = [
     [[4, 4], [5, 4], [5, 3], [6, 3], [6, 2], [6, 1], [5, 1], [5, 0]],
   ],
   [
+    [[2, 2], [2, 3], [2, 4]],
     [[2, 5], [3, 5], [4, 5]],
-    [[2, 3], [3, 3], [4, 3], [4, 2], [5, 2]],
     [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]],
   ],
   [
@@ -39,7 +39,12 @@ export const PATROLS = [
 ];
 
 /** Milliseconds per drone step, by sector. The alarm multiplies these by ALARM_PACE. */
-export const PACE = [900, 780, 680, 600];
+export const PACE = [1500, 1300, 680, 520];
+/**
+ * How many of a floor's patrols actually run. Floor 1 has none and floor 2 has a single slow drone, so students
+ * learn to steer and to find the gold machine before the floor becomes a maze of surge drones from floor 3.
+ */
+export const ACTIVE_DRONES = [0, 1, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
 export const ALARM_PACE = 0.7;
 /** How long a smashed drone stays offline before it rolls back onto its route. */
 export const RESPAWN_MS = 7000;

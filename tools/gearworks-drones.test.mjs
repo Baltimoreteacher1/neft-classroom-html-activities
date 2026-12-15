@@ -171,3 +171,12 @@ test("route prediction refuses a corridor a drone will sweep, and allows a clear
   // Along the bottom row (no patrol there on floor 1) the route is clear.
   assert.equal(pathIsClear(drones, [0, 5], ["east", "east"], 105, 900), true);
 });
+
+test("the first two floors are gentle: no drones on floor 1, one slow drone on floor 2, full patrols from floor 3", async () => {
+  const { ACTIVE_DRONES } = await import("../curriculum/unit-6-gearworks/gearworks-drones.mjs");
+  assert.equal(ACTIVE_DRONES[0], 0);
+  assert.equal(ACTIVE_DRONES[1], 1);
+  assert.ok(ACTIVE_DRONES[2] >= PATROLS[2].length && ACTIVE_DRONES[3] >= PATROLS[3].length);
+  assert.ok(PACE[1] >= 1000, "floor 2 drone is slow");
+  assert.ok(PACE[2] <= 700, "floor 3 is where it speeds up");
+});

@@ -36,7 +36,7 @@ import {
 
 import { createCourse, DIRECTIONS, findPath, moveBot, nextMachine, wireIsLive } from "./gearworks-course.mjs";
 import { mountBattle } from "./gearworks-battle.mjs";
-import { ALARM_PACE, createDrones, dangerAhead, pathIsClear, empStrength, PACE, RESPAWN_MS, RESPAWN_TURNS, resolveContact, respawnDrone, stepDrones } from "./gearworks-drones.mjs";
+import { ACTIVE_DRONES, ALARM_PACE, createDrones, dangerAhead, pathIsClear, empStrength, PACE, RESPAWN_MS, RESPAWN_TURNS, resolveContact, respawnDrone, stepDrones } from "./gearworks-drones.mjs";
 import { chainTier, createFx, mountCrates, rankFor } from "./gearworks-fx.mjs";
 import { buildSymbolPad, createHoloBench, renderBotAvatarSVG } from "./gearworks-bench.mjs";
 
@@ -2076,6 +2076,10 @@ const camButtons = [...worldView.querySelectorAll("[data-cam]")];
 const worldCopy = {
   en: {
     intro: "Dodge the red surge drones and reach the gold machine. Powering a machine fires an EMP that freezes them.",
+    intro0: "Welcome! Tap any floor tile or use the arrows to drive SPARK-6 to the glowing gold machine. This floor is wide open: no drones, no hazards.",
+    intro1: "Nice driving! Reach the gold machines again. One slow drone patrols this floor, and it only moves when you do in Calm mode. Walk around it.",
+    empCalm: "Machine online. Head to the next gold machine.",
+    alarmCalm: "Every machine is on! Drive to the exit.",
     drone: "ZAPPED! Shields gone, so you are back at the entrance. Your powered machines are still on.",
     smash: "Smashed a frozen drone! +1 bonus bolt.",
     hit: "Drone hit! One shield gone. You blink for a moment: push past it!",
@@ -2100,6 +2104,10 @@ const worldCopy = {
   },
   es: {
     intro: "Esquiva los drones rojos y llega a la máquina dorada. Al encender una máquina sale un pulso EMP que los congela.",
+    intro0: "¡Bienvenido! Toca cualquier casilla o usa las flechas para llevar a SPARK-6 hasta la máquina dorada brillante. Este piso está despejado: sin drones ni peligros.",
+    intro1: "¡Buen manejo! Llega otra vez a las máquinas doradas. Un dron lento patrulla este piso y, en modo Calma, solo se mueve cuando tú te mueves. Rodéalo.",
+    empCalm: "Máquina encendida. Ve a la siguiente máquina dorada.",
+    alarmCalm: "¡Todas las máquinas están encendidas! Ve a la salida.",
     drone: "¡Un dron te electrocutó! Volviste a la entrada. Las máquinas encendidas siguen funcionando.",
     smash: "¡Destrozaste un dron congelado! +1 perno extra.",
     hit: "¡Golpe de dron! Pierdes un escudo. Parpadeas un momento: ¡pasa de largo!",
@@ -2151,7 +2159,7 @@ function stopDrones() {
 
 function startDrones(sector) {
   stopDrones();
-  fleet.drones = createDrones(sector);
+  fleet.drones = createDrones(sector).slice(0, ACTIVE_DRONES[sector] ?? Number.POSITIVE_INFINITY);
   fleet.stunUntil = 0;
   fleet.stunTurns = 0;
   fleet.alarm = !course.cells.size;
@@ -2364,14 +2372,15 @@ function syncObjectives() {
   const scraps = state.scraps.filter((k) => k.startsWith(`${state.station}:`)).length;
   const items = [
     { done: powered === course.total, text: es ? `Enciende las máquinas doradas (${powered}/${course.total}). Cada una pide preguntas de matemáticas.` : `Power the gold machines (${powered}/${course.total}). Each one asks math questions.` },
-    { done: false, optional: true, text: es ? "Esquiva los drones rojos. Al encender una máquina se congelan: ¡chócalos para ganar pernos!" : "Dodge the red drones. Powering a machine freezes them: ram them for bolts!" },
+    !fleet.drones.length ? null : { done: false, optional: true, text: es ? "Esquiva los drones rojos. Al encender una máquina se congelan: ¡chócalos para ganar pernos!" : "Dodge the red drones. Powering a machine freezes them: ram them for bolts!" },
     { done: scraps >= 2, optional: true, text: es ? `Bonus: recoge los pernos dorados ocultos (${scraps}/2).` : `Bonus: grab the hidden gold scrap bolts (${scraps}/2).` },
     { done: false, text: es ? "Llega a la salida cuando se abra (la alarma suena)." : "Reach the exit once it opens (the alarm sounds)." },
     { done: false, text: es ? "Derrota al guardián de la salida en un combate de matemáticas." : "Beat the exit guardian in a math battle." },
   ];
-  const current = powered < course.total ? 0 : 3;
+  const shown = items.filter(Boolean);
+  const current = powered < course.total ? 0 : shown.length - 2;
   list.textContent = "";
-  for (const [i, item] of items.entries()) {
+  for (const [i, item] of shown.entries()) {
     const li = document.createElement("li");
     li.textContent = item.text;
     if (item.done) li.className = "is-done";
@@ -2497,7 +2506,8 @@ function completeMachine() {
   } else if (course.event === "cell") {
     course.event = "emp";
   }
-  if (course.cells.size) showToast(state.lang === "es" ? "⚡ ¡EMP! Drones congelados" : "⚡ EMP! Drones frozen");
+  if (course.cells.size && fleet.drones.length) showToast(state.lang === "es" ? "⚡ ¡EMP! Drones congelados" : "⚡ EMP! Drones frozen");
+  else if (course.cells.size) showToast(state.lang === "es" ? "⚡ ¡Máquina encendida!" : "⚡ Machine online!");
   paintCourse();
   play("complete");
   worldRenderer?.emote(state.calm);
@@ -2600,7 +2610,7 @@ $("#world-navigation").textContent = [...nearby, ...goals.map(([label, col, row]
   const message = pickupMsg
     || (!course.cells.size && !atExit && ["", "cell", "move"].includes(course.event)
       ? copy.ready
-      : copy[course.event] ?? (course.event ? "" : copy.intro));
+      : (fleet.drones.length ? null : copy[`${course.event}Calm`]) ?? copy[course.event] ?? (course.event ? "" : copy[`intro${course.sector}`] ?? copy.intro));
   $("#world-status").textContent = [message, coordinate(x, y)].filter(Boolean).join(" · ");
 
   updateWorldGridDOM();

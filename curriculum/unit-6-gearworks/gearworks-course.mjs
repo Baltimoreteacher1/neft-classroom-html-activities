@@ -1,18 +1,20 @@
+// Floors 1 and 2 are open and forgiving so every student can find the gold machine on the first try.
+// Floors 3 and 4 are the real mazes. The drones and pace ramp up on the same schedule (gearworks-drones.mjs).
 const maps = [
   [
-    "..#...T",
-    ".C#.#..",
-    "..#.#C.",
-    "....#..",
-    ".##...#",
-    "S..C...",
+    "......T",
+    "..C....",
+    ".#.....",
+    ".......",
+    ".......",
+    "S..C.C.",
   ],
   [
     "C.....T",
-    ".###=##",
-    "...#..C",
-    ".#...#.",
-    ".#=###.",
+    ".#.#.#.",
+    "...=..C",
+    ".#.#.#.",
+    "...#...",
     "S....C.",
   ],
   [
