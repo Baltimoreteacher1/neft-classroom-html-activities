@@ -68,7 +68,7 @@ export function sync({ sync: s }, { confirm }) {
   return card(
     "acct-sync-h",
     "ss.acct.sync.title",
-    `${p(t("ss.acct.sync.what"))}${p(t("ss.acct.sync.count", { n: s.plans }))}${s.canSave ? "" : p(t("ss.acct.sync.closed"))}${actions}`,
+    `${p(t("ss.acct.sync.what"))}${p(t("ss.acct.sync.count", { n: s.plans }))}${p(t("ss.acct.sync.lessons", { n: s.lessons ?? 0 }))}${s.canSave ? "" : p(t("ss.acct.sync.closed"))}${actions}`,
   );
 }
 
@@ -77,7 +77,7 @@ export function schools({ orgs }) {
   const rows = orgs
     .map(
       (o) =>
-        `<li><strong>${esc(o.name)}</strong>: ${esc(t(`ss.acct.org.${o.role}`))}. ${esc(t(o.seat ? "ss.acct.org.seat" : "ss.acct.org.noSeat"))}</li>`,
+        `<li><strong>${esc(o.name)}</strong>: ${esc(t(`ss.acct.org.${o.role}`))}. ${esc(t(o.seat ? "ss.acct.org.seat" : "ss.acct.org.noSeat"))}${o.role === "owner" ? ` <button type="button" class="btn secondary small" data-act="quote" data-org="${esc(o.id)}">${esc(t("ss.acct.org.quote"))}</button>` : ""}</li>`,
     )
     .join("");
   return card("acct-org-h", "ss.acct.org.title", `${p(t("ss.acct.org.body"))}<ul>${rows}</ul>`);
@@ -89,3 +89,17 @@ export const reference = (me) =>
     "ss.acct.ref.title",
     `${p(t("ss.acct.ref.body"))}<p><code class="acct-ref">${esc(me.reference)}</code></p>`,
   );
+
+/** This month's metered use. Shown only when an allowance applies; one line per allowance, no meter graphics. */
+export function usage({ usage: u }) {
+  if (!u) return "";
+  const lines = Object.entries(u)
+    .filter(([, v]) => v.limit > 0)
+    .map(([q, v]) =>
+      p(t(`ss.acct.use.${q}`, { used: v.used.toLocaleString(), limit: v.limit.toLocaleString() })),
+    )
+    .join("");
+  return lines
+    ? card("acct-use-h", "ss.acct.use.title", `${lines}${p(t("ss.acct.use.reset"))}`)
+    : "";
+}

@@ -18,6 +18,7 @@ import {
   run,
   stmt,
 } from "./core.js";
+import { LIBRARY_GET, LIBRARY_POST, libraryFor } from "./org-library.js";
 
 export const SEAT_LIMIT = 10;
 export const INVITE_AGE = 7 * DAY;
@@ -139,12 +140,14 @@ async function detail({ db, now }, org) {
     org.id,
   );
   const body = { id: org.id, name: org.name, role: org.role, seat: Boolean(org.seat) };
-  if (org.seat)
+  if (org.seat) {
     body.packs = await all(
       db,
       "SELECT pack_id AS packId, revision FROM workspace_org_pack WHERE org_id=? ORDER BY pack_id",
       org.id,
     );
+    body.library = await libraryFor({ db }, org);
+  }
   if (org.role !== "owner") return ok(body);
   return ok({
     ...body,
@@ -319,7 +322,9 @@ export async function handleOrg(ctx, action) {
   if (!read && action === "create") return create(ctx);
   if (!read && action === "accept") return accept(ctx);
   const orgId = read ? url.searchParams.get("id") : body.orgId;
-  const known = read ? action === "detail" : action === "remove" || Object.hasOwn(OWNER, action);
+  const known = read
+    ? action === "detail" || Object.hasOwn(LIBRARY_GET, action)
+    : action === "remove" || Object.hasOwn(OWNER, action) || Object.hasOwn(LIBRARY_POST, action);
   if (!known) return fail("not-found", 404);
   const org =
     isId(orgId) &&
@@ -333,8 +338,9 @@ export async function handleOrg(ctx, action) {
       teacherId,
     ));
   if (!org) return fail("not-found", 404);
-  if (read) return detail(ctx, org);
+  if (read) return action === "detail" ? detail(ctx, org) : LIBRARY_GET[action](ctx, org);
   if (action === "remove") return remove(ctx, org);
+  if (Object.hasOwn(LIBRARY_POST, action)) return LIBRARY_POST[action](ctx, org);
   if (org.role !== "owner") return fail("owner-only", 403);
   return OWNER[action](ctx, org);
 }

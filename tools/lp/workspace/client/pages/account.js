@@ -2,12 +2,21 @@
 // a checkout page changes nothing by itself: the page only asks the server again.
 import { esc, fail, mount, saveFile, t, today } from "../ui.js";
 import { read, send } from "./acct-api.js";
+import { quoteSheet } from "./acct-quote.js";
 import * as view from "./acct-view.js";
 import { keepFocus } from "./pln-common.js";
 
 const el = mount("account");
 const status = document.querySelector("[data-acct-status]");
-const ui = { phase: "loading", me: null, notice: "", busy: false, confirm: false, back: false };
+const ui = {
+  phase: "loading",
+  me: null,
+  notice: "",
+  busy: false,
+  confirm: false,
+  back: false,
+  quote: null,
+};
 
 const say = (key, params) => {
   status.textContent = t(key, params);
@@ -19,7 +28,9 @@ function html() {
   if (ui.phase === "error") return view.unavailable();
   if (ui.phase === "adults") return view.notAdult();
   if (!me.signedIn) return view.signedOut();
-  return [view.access, view.sync, view.billing, view.schools, view.reference]
+  // A quote replaces the page while it is open, so printing gives the sheet alone.
+  if (ui.quote) return quoteSheet(ui.quote);
+  return [view.access, view.usage, view.sync, view.billing, view.schools, view.reference]
     .map((section) => section(me, ui))
     .join("");
 }
@@ -86,6 +97,17 @@ const ACTIONS = {
       );
       return { ok, said: "ss.acct.sync.exported" };
     }),
+  quote: (button) =>
+    working(async () => {
+      const answer = await read(`org/quote?id=${encodeURIComponent(button.dataset.org)}`);
+      if (answer.ok) ui.quote = answer;
+      return { ...answer, said: "ss.acct.quote.title" };
+    }, "#acct-quote-h"),
+  "quote-print": () => window.print(),
+  "quote-close"() {
+    ui.quote = null;
+    render("#acct-org-h");
+  },
   clear() {
     ui.confirm = true;
     render('[data-act="clear-no"]');
@@ -105,7 +127,10 @@ const ACTIONS = {
 
 async function start() {
   ui.back = new URLSearchParams(location.search).get("checkout") === "return";
-  el.addEventListener("click", (e) => ACTIONS[e.target.closest("[data-act]")?.dataset.act]?.());
+  el.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-act]");
+    ACTIONS[button?.dataset.act]?.(button);
+  });
   document.addEventListener("lp:lang", () => render());
   await load();
   render();

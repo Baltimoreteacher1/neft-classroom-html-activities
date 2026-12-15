@@ -1,6 +1,14 @@
 // Who is asking and what they have. Identity is Connect's adult teacher session; there is no other sign-in here.
 import { readSession } from "../connect/core.js";
-import { capabilitiesFor, holdsSubscription, PLANS, subscriptionAccess } from "./benefits.js";
+import {
+  capabilitiesFor,
+  holdsSubscription,
+  monthOf,
+  PLANS,
+  QUOTAS,
+  quotaFor,
+  subscriptionAccess,
+} from "./benefits.js";
 import { all, get, ok } from "./core.js";
 import { runtimeOf } from "./features.js";
 
@@ -70,6 +78,24 @@ export async function me(ctx) {
     capabilities: access.capabilities,
     sources: access.sources,
   };
+  // This month's metered use, only where an allowance applies at all.
+  if (features.entitlements) {
+    const rows = await all(
+      db,
+      "SELECT quota, SUM(amount) AS used FROM workspace_usage WHERE teacher_id=? AND month=? GROUP BY quota",
+      teacherId,
+      monthOf(now),
+    );
+    body.usage = Object.fromEntries(
+      Object.keys(QUOTAS).map((q) => [
+        q,
+        {
+          used: rows.find((r) => r.quota === q)?.used ?? 0,
+          limit: quotaFor({ enforced: true, sources: access.sources }, q),
+        },
+      ]),
+    );
+  }
   if (features.billing)
     body.billing = {
       testMode: true,

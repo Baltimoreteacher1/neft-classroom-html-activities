@@ -189,18 +189,32 @@ Records are versioned like plans. A save over an older revision gets `409 confli
 
 No page sends lessons to this API yet either; the lesson editor stays on-device until that is wired and reviewed.
 
+## School team library and quote
+
+`functions/_lib/workspace/org-library.js`, table `workspace_org_item` (migration `0004_team_library.sql`). Preview only, with the school pilot.
+
+- Seated members share lesson outlines (the sync shape) and curriculum scopes (`{id, items: [{kind, ref, week 1-40, order}]}`) under a grade, K to 12. Up to 200 items per school.
+- An owner marks an item "approved for our team". Who (a member id, shown to them as "you" when it is theirs) and when are stored. Changing the item clears the approval, because the lead approved the earlier version.
+- The owner, or whoever added an item, may remove it. Members without a seat neither read nor add.
+- Seats, invites and their seven-day expiry are as before. A team always keeps one owner.
+- `GET org/quote?id=&seats=` (owners only) returns every figure for the printable quote and purchase-order sheet: reference, school, dates, seats, price per seat, total. The prices are the ones on the School Quote that was live until 2026-11-23 (tag `paid-plans-last-live`): $120 per seat per year, $96 from 20 seats. The sheet says they are preview figures and not an offer.
+
+Every query runs after the caller's own membership row is found, so another school's items answer 404, like items that never existed.
+
 ## Routes
 
 | Route | Body | Answer |
 | --- | --- | --- |
 | `GET config` | | flat booleans: `account sync entitlements billing org staff packNotes sourceImport` |
-| `GET me` | | `signedIn, reference, enforced, capabilities, sources, billing?, sync?, orgs?` |
+| `GET me` | | `signedIn, reference, enforced, capabilities, sources, usage?, billing?, sync?, orgs?` |
 | `GET sync`, `GET sync/export` | | `plans: [{revision, updatedAt, plan}], lessons: [{revision, updatedAt, lesson}], prefs` |
 | `POST sync/plan`, `sync/lesson`, `sync/prefs` | `{plan, lesson or prefs, baseRevision}` | `{revision}` |
 | `POST sync/remove` / `sync/clear` | `{id, baseRevision, kind?}` / `{confirm: true}` | |
 | `POST billing/checkout` / `billing/portal` | `{plan}` / `{}` | `{testMode, url}` |
 | `POST billing/webhook` | signed by the provider | `{outcome}` |
-| `GET org/detail?id=` | | team; members and invites for owners only |
+| `GET org/detail?id=` | | team; members and invites for owners only; library for seated members |
+| `GET org/library?id=`, `GET org/quote?id=&seats=` | | `items`; quote figures (owners) |
+| `POST org/library-add`, `library-remove`, `library-approve` | `{orgId, kind, grade, lesson or scope}`, `{orgId, kind, id}`, `{orgId, kind, id, approved}` | |
 | `POST org/create`, `org/accept` | `{name}`, `{code}` | `{id}` |
 | `POST org/invite`, `invite-revoke`, `seat`, `role`, `remove`, `pack`, `pack-remove`, `delete` | `{orgId, ...}` | |
 | `POST staff/grant`, `staff/revoke`, `GET staff/grants?teacherId=` | header `X-Workspace-Staff` | |
