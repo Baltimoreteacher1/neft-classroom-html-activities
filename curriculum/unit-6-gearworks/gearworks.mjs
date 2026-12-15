@@ -1780,25 +1780,6 @@ function finishRun() {
     reviewListEl.append(li);
   }
 
-  const h3 = document.createElement("h2");
-  h3.textContent = es ? "Qué sigue" : "What next";
-  const steps = document.createElement("div");
-  steps.className = "next-steps";
-  const links = [
-    ["/curriculum/unit-6-test-practice/", es ? "Práctica del examen" : "Test practice", es ? "13 preguntas como el examen de la unidad" : "13 questions shaped like the unit test"],
-    ["/math/unit-6/study-guide/", es ? "Guía de estudio" : "Study guide", es ? "Ideas, ejemplos y vocabulario" : "Ideas, examples and vocabulary"],
-    ["/lessons/6-review/homework.html", es ? "Repaso para la familia" : "Family review", es ? "Práctica en inglés y español" : "Practice in English and Spanish"],
-  ];
-  for (const [href, label, sub] of links) {
-    const a = document.createElement("a");
-    a.href = href;
-    a.textContent = label;
-    const span = document.createElement("span");
-    span.textContent = sub;
-    a.append(span);
-    steps.append(a);
-  }
-
   const actions = document.createElement("div");
   actions.className = "actions";
   const garage = document.createElement("button");
@@ -1852,7 +1833,7 @@ function finishRun() {
     ? "Abrir un turno nuevo borra el progreso guardado en este navegador."
     : "A fresh shift clears the progress saved in this browser.";
 
-  els.finaleCard.append(eyebrow, h1, lede, grid, h2, list, reviewTitle, reviewListEl, h3, steps, actions, note);
+  els.finaleCard.append(eyebrow, h1, lede, grid, h2, list, reviewTitle, reviewListEl, actions, note);
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
