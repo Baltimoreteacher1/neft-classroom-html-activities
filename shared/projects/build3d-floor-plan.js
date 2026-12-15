@@ -27,25 +27,36 @@
       return Math.max(a, Math.min(b, v | 0 || a));
     }
 
+    /* A project can name the parts in its own story (data.labels.<key> = { en, es }) and swap the bed for a safe
+       (data.prop = "safe"), so the picture matches the reading. Without data.labels the room is the Unit 5 bedroom. */
+    var T = data.labels || {};
+    function lab(key, fallback) {
+      var v = T[key];
+      return v ? (isEs ? v.es : v.en) || v.en : fallback;
+    }
+
     var CO = {
       len: isEs ? "Largo" : "Length",
       wid: isEs ? "Ancho" : "Width",
-      nb: isEs ? "Base del rincón" : "Nook base",
-      nh: isEs ? "Altura del rincón" : "Nook height",
-      rect: isEs ? "Área del cuarto" : "Room area",
-      tri: isEs ? "Área del rincón" : "Nook area",
+      nb: lab("nb", isEs ? "Base del rincón" : "Nook base"),
+      nh: lab("nh", isEs ? "Altura del rincón" : "Nook height"),
+      rect: lab("rect", isEs ? "Área del cuarto" : "Room area"),
+      tri: lab("tri", isEs ? "Área del rincón" : "Nook area"),
       total: isEs ? "Área total" : "Total area",
       sq: isEs ? "unidades²" : "sq " + unit,
-      hint: isEs
-        ? "El piso azul es tu cuarto (largo × ancho); el triángulo verde es el rincón de lectura (½ · base · altura)."
-        : "The blue floor is your room (length × width); the green triangle is the reading nook (½ · base · height).",
+      hint: lab(
+        "hint",
+        isEs
+          ? "El piso azul es tu cuarto (largo × ancho); el triángulo verde es el rincón de lectura (½ · base · altura)."
+          : "The blue floor is your room (length × width); the green triangle is the reading nook (½ · base · height).",
+      ),
     };
 
     var wrap = P3D.el("div", "p3d-wrap");
     var stageBox = P3D.el("div", "p3d-stage");
     var holder = P3D.el("div", "p3d-canvas-holder");
     var hero = P3D.el("img", "p3d-hero");
-    hero.alt = isEs ? "Tu cuarto en 3D" : "Your room in 3D";
+    hero.alt = lab("alt", isEs ? "Tu cuarto en 3D" : "Your room in 3D");
     stageBox.appendChild(holder);
     stageBox.appendChild(hero);
 
@@ -157,10 +168,30 @@
       tri.position.set(-L / 2 + 0.16, 0.24, -W / 2 + 0.16 + Math.min(NH, W - 0.4));
       group.add(tri);
 
-      // A bed (delight) sized to the room, capped so it always fits
+      // A prop sized to the room, capped so it always fits: a bed (bedroom) or a locked safe (escape room)
       var bedL = Math.min(6, L - 1.5),
         bedW = Math.min(4, W - 1.5);
-      if (bedL > 1 && bedW > 1) {
+      if (data.prop === "safe") {
+        var safeS = Math.min(2, L - 1.5, W - 1.5);
+        if (safeS > 0.8) {
+          var safe = edged(
+            new THREE.Mesh(
+              new THREE.BoxGeometry(safeS, safeS, safeS),
+              new THREE.MeshStandardMaterial({ color: 0x4a5a6a, roughness: 0.5, metalness: 0.4 }),
+            ),
+            0x1f2a36,
+          );
+          safe.position.set(L / 2 - safeS / 2 - 0.5, safeS / 2 + 0.1, W / 2 - safeS / 2 - 0.5);
+          group.add(safe);
+          var dial = new THREE.Mesh(
+            new THREE.CylinderGeometry(safeS * 0.16, safeS * 0.16, 0.12, 20),
+            new THREE.MeshStandardMaterial({ color: 0xf2c15b, roughness: 0.3, metalness: 0.6 }),
+          );
+          dial.rotation.x = Math.PI / 2;
+          dial.position.set(safe.position.x, safe.position.y, safe.position.z - safeS / 2 - 0.06);
+          group.add(dial);
+        }
+      } else if (bedL > 1 && bedW > 1) {
         var bed = edged(
           new THREE.Mesh(
             new THREE.BoxGeometry(bedL, 1, bedW),

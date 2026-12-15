@@ -19,20 +19,34 @@
     var B = (data.b || [3, -2]).slice();
     var axis = "x"; // reflect A across this axis
 
+    /* A project can name its points in its own story (data.labels.<key> = { en, es }) and hide the parts of the model
+       its reading never uses (data.reflect = false, data.distance = false), so the picture matches the reading. Without
+       data.labels it is the Unit 7 theme park map. */
+    var T = data.labels || {};
+    function lab(key, fallback) {
+      var v = T[key];
+      return v ? (isEs ? v.es : v.en) || v.en : fallback;
+    }
+    var showRefl = data.reflect !== false;
+    var showDist = data.distance !== false;
+
     var CO = {
       ax: "A · x",
       ay: "A · y",
       bx: "B · x",
       by: "B · y",
-      coords: isEs ? "Atracciones" : "Attractions",
-      dist: isEs ? "Distancia" : "Distance",
+      coords: lab("coords", isEs ? "Atracciones" : "Attractions"),
+      dist: lab("dist", isEs ? "Distancia" : "Distance"),
       refl: isEs ? "Reflejo de A" : "Reflection of A",
       across: isEs ? "Reflejar A sobre eje" : "Reflect A across",
       units: isEs ? "unidades" : "units",
       diag: isEs ? "(cuenta por la cuadrícula)" : "(count along the grid)",
-      hint: isEs
-        ? "Mueve A (rojo) y B (azul). El marcador hueco es el reflejo de A. Mismos x o y → distancia directa."
-        : "Move A (red) and B (blue). The hollow marker is A's reflection. Same x or same y → straight distance.",
+      hint: lab(
+        "hint",
+        isEs
+          ? "Mueve A (rojo) y B (azul). El marcador hueco es el reflejo de A. Mismos x o y → distancia directa."
+          : "Move A (red) and B (blue). The hollow marker is A's reflection. Same x or same y → straight distance.",
+      ),
     };
 
     var wrap = P3D.el("div", "p3d-wrap");
@@ -86,7 +100,7 @@
       reflBtn.textContent = CO.across + ": " + axis;
       rebuild();
     });
-    actions.appendChild(reflBtn);
+    if (showRefl) actions.appendChild(reflBtn);
     side.appendChild(actions);
     side.appendChild(P3D.el("p", "p3d-hint", CO.hint));
 
@@ -165,7 +179,7 @@
       group.add(marker(B[0], B[1], 0x2f6fe0, false));
       // reflection of A
       var rA = axis === "x" ? [A[0], -A[1]] : [-A[0], A[1]];
-      group.add(marker(rA[0], rA[1], 0xe0555f, true));
+      if (showRefl) group.add(marker(rA[0], rA[1], 0xe0555f, true));
       // connector A—B along the grid (dashed feel via straight line)
       group.add(line(toWorld(A[0], A[1]).setY(0.03), toWorld(B[0], B[1]).setY(0.03), 0x18324f));
 
@@ -183,8 +197,10 @@
       if (A[0] === B[0]) d = dy + " " + CO.units;
       else if (A[1] === B[1]) d = dx + " " + CO.units;
       else d = dx + " + " + dy + " = " + (dx + dy) + " " + CO.units + " " + CO.diag;
-      distOut.textContent = CO.dist + ": " + d;
-      reflOut.textContent = CO.refl + " (" + axis + "): (" + rA[0] + ", " + rA[1] + ")";
+      distOut.textContent = showDist ? CO.dist + ": " + d : "";
+      reflOut.textContent = showRefl
+        ? CO.refl + " (" + axis + "): (" + rA[0] + ", " + rA[1] + ")"
+        : "";
       coordOut.setAttribute("aria-live", "polite");
     }
 
