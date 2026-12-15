@@ -28,8 +28,7 @@ export function access(me) {
   const gives = `<ul>${me.capabilities.map((c) => `<li>${esc(t(`ss.acct.cap.${c}`))}</li>`).join("")}</ul>`;
   if (!me.enforced)
     return card("acct-acc-h", "ss.acct.acc.title", p(t("ss.acct.acc.beta")) + gives);
-  if (!me.sources.length)
-    return card("acct-acc-h", "ss.acct.acc.title", p(t("ss.acct.acc.none")));
+  if (!me.sources.length) return card("acct-acc-h", "ss.acct.acc.title", p(t("ss.acct.acc.none")));
   const from = me.sources
     .map((s) => {
       const name = t(`ss.acct.src.${s.source}`);

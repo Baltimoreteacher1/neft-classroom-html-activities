@@ -28,6 +28,8 @@ const TYPES = {
 // Where a URL prefix lives in the source tree (public/ is copied to the dist root by Vite).
 const MOUNTS = [
   ["/lp/", "lp/"],
+  // The membership page's own code. It is not in lp/ because production has no such page; move it there to launch it.
+  ["/lp/assets/strategies/", "tools/lp/workspace/client/"],
   ["/assets/fonts/", "public/assets/fonts/"],
   ["/assets/", "assets/"],
   ["/shared/", "shared/"],

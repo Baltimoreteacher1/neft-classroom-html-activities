@@ -9,7 +9,7 @@ import { contentLang, fail, L, loadIndex, mount, t, today } from "../ui.js";
 import { addDays, copyWeek, createPlan, currentPlan, editPlan, lastPlan, planById, teachingWeek } from "../week-model.js";
 import { SUPPORTS } from "../workspace-store.js";
 import { loadCatalog, ws } from "../ws.js";
-import { nextMove, OUTCOMES } from "../week-review.js";
+import { nextMove, OUTCOMES } from "../week-model.js";
 
 const T = (k, p) => t(`ss.week.${k}`, p);
 const root = mount("week");

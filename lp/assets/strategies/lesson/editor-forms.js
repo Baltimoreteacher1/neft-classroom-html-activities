@@ -2,7 +2,7 @@
 // teacher's own. Nothing here runs lesson text as markup: values go into fields and text nodes only.
 import { el } from "./dom.js";
 import { mainLine } from "./engine.js";
-import { solve } from "./key.js";
+import { solve } from "./paper.js";
 import { check, field, lines, pairField, select, T } from "./ui-kit.js";
 
 const listField = (label, items, save, help) => field(label, items.map((x) => x.en).join("\n"), (v) => {

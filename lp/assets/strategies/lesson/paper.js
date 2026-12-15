@@ -1,7 +1,16 @@
 // The paper version of a lesson: the same steps and words for students with no device, and a separate teacher key.
 // Pure strings with everything escaped, so the page, the downloaded file and the site build can all use it.
-import { fmtNum, solve } from "./key.js";
+import { parseNumber, round } from "./ratio.js";
 import { speaker } from "./strings.js";
+
+// Worked answers, for the teacher's own page and for tests. Never imported by the player.
+export const fmtNum = (n) => String(round(n));
+/** The correct amount for a transfer problem. */
+export function solve(scene) {
+  const give = parseNumber(scene.give);
+  const [p, q] = scene.world.base;
+  return give ? round(scene.ask === "b" ? (give * q) / p : (give * p) / q) : null;
+}
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const tx = (t, lang, tag = "p") => `<${tag} lang="en">${esc(t?.en)}</${tag}>${lang === "es" && t?.es ? `<${tag} lang="es" class="lx-es">${esc(t.es)}</${tag}>` : ""}`;

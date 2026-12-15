@@ -13,7 +13,7 @@ Free, no account, on this device. Everything a teacher types or imports stays in
 | `/strategies/curriculum/` | Imports a scope, checks it, maps its language, updates it later | `pages/curriculum.js`, `curriculum/` |
 | `/strategies/packs/` | Weekly packs. Empty in production until a person approves one | `pages/packs.js` |
 | `/practice/lesson/` and two sample lessons | What students play, with no sign-in | `pages/lesson-play.js`, `lesson/player.js` |
-| `/strategies/account/` | Membership. Local preview only; no route in production | `pages/account.js` |
+| `/strategies/account/` | Membership. Local preview only; no route in production | `tools/lp/workspace/client/` (moved out of the published folder; move it back to launch) |
 
 ## Switches, all off in production
 

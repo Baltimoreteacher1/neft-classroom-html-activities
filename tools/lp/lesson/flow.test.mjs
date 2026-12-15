@@ -15,7 +15,7 @@ import {
   stepBack,
   writeChoices,
 } from "../../../lp/assets/strategies/flow.js";
-import { nextMove } from "../../../lp/assets/strategies/week-review.js";
+import { nextMove } from "../../../lp/assets/strategies/week-model.js";
 
 const catalog = JSON.parse(fs.readFileSync("lp/assets/strategies/catalog.json", "utf8"));
 const unitIds = new Set(catalog.map((r) => r.id));

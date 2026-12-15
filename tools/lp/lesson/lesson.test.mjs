@@ -22,9 +22,8 @@ import {
 } from "../../../lp/assets/strategies/lesson/engine.js";
 import { readCodes, suggest } from "../../../lp/assets/strategies/lesson/evidence.js";
 import { lessonFromActivity, reteachLesson } from "../../../lp/assets/strategies/lesson/from.js";
-import { solve } from "../../../lp/assets/strategies/lesson/key.js";
 import { LEARNERS, unreached, walk } from "../../../lp/assets/strategies/lesson/learners.js";
-import { studentPaper, teacherPaper } from "../../../lp/assets/strategies/lesson/paper.js";
+import { solve, studentPaper, teacherPaper } from "../../../lp/assets/strategies/lesson/paper.js";
 import { act, same } from "../../../lp/assets/strategies/lesson/ratio.js";
 import { readClaim } from "../../../lp/assets/strategies/lesson/say.js";
 import {
