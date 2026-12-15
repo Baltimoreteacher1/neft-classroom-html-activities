@@ -671,3 +671,90 @@ test("routes: /strategies is a front-layer prefix with a mount file", async () =
   ])
     assert.ok(routes.includes(p), p);
 });
+
+/* ---------- regressions from the independent review (2026-12-14) ---------- */
+test("practice estimates never make an overall level or a newcomer", () => {
+  const s = {
+    id: "x",
+    alias: "x",
+    official: [],
+    profile: { yearsUs: 0, estimates: { Speaking: { value: 1.5 }, Writing: { value: 1.5 } } },
+  };
+  assert.equal(E.overallLevel(s), null);
+  assert.equal(E.isNewcomer(s, TODAY), false);
+  s.profile.teacherLevels = { Speaking: { value: 1.5, date: TODAY } };
+  assert.equal(E.overallLevel(s)?.value, 1.5, "a teacher-observed level still counts");
+});
+
+test("recently exited uses calendar years, leap days included", () => {
+  assert.equal(E.isRecentlyExited({ exitDate: "2024-02-28" }, "2026-02-28"), true);
+  assert.equal(E.isRecentlyExited({ exitDate: "2024-02-29" }, "2026-03-01"), false);
+});
+
+test("CSV export guards formulas behind tabs, returns and spaces", () => {
+  for (const v of ["\t=1+1", "\r=1", " =SUM(A1)", "\tplain"])
+    assert.match(E.toCsv(["a"], [[v]]).split("\n")[1], /^"?'/);
+});
+
+test("a newer saved schema opens read-only with defaults instead of crashing", () => {
+  const ls = memStorage({
+    [STATE_KEY]: JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, saved: "not-a-list" }),
+  });
+  const s = createStore(ls);
+  assert.equal(s.readOnly, true);
+  assert.deepEqual(s.state.saved, []);
+  assert.equal(typeof s.state.prefs, "object");
+  assert.doesNotThrow(() => s.sections());
+});
+
+test("restore is all or nothing", () => {
+  const before = {
+    [ROSTER_KEY]: JSON.stringify([{ id: "a|Ari|6-8", alias: "Ari", section: "a", band: "6-8" }]),
+    [STATE_KEY]: JSON.stringify({ schemaVersion: 2, saved: ["think-pair-share"] }),
+  };
+  for (const bad of [
+    { format: BACKUP_FORMAT, version: 1, site: { [ROSTER_KEY]: "[]" } },
+    {
+      format: BACKUP_FORMAT,
+      version: 1,
+      strategies: { schemaVersion: SCHEMA_VERSION + 1 },
+      site: { [ROSTER_KEY]: "[]" },
+    },
+    {
+      format: BACKUP_FORMAT,
+      version: 1,
+      strategies: { schemaVersion: 2 },
+      site: { [ROSTER_KEY]: "{broken" },
+    },
+  ]) {
+    const ls = memStorage(before);
+    const s = createStore(ls);
+    assert.equal(s.restore(bad).ok, false);
+    assert.equal(ls.getItem(ROSTER_KEY), before[ROSTER_KEY], "roster untouched");
+    assert.deepEqual(s.state.saved, ["think-pair-share"], "studio data untouched");
+  }
+});
+
+test("share links carry no class data or notes", async () => {
+  const { sharePayload } = await import("../../lp/assets/strategies/pages/pln-lesson.js");
+  const p = sharePayload({
+    inputs: { section: "P2", date: TODAY, level: 2, topic: "Ecosystems" },
+    steps: [
+      {
+        id: "s1",
+        minutes: 5,
+        strategy: "think-pair-share",
+        notes: "Ari needs help",
+        reasons: [
+          { key: "ss.why.newcomer", params: { n: 3 } },
+          { key: "ss.why.tier.high", params: {} },
+          { key: "ss.why.phase", params: { phase: "x" } },
+        ],
+      },
+    ],
+  });
+  const text = JSON.stringify(p);
+  for (const bad of ["P2", TODAY, "Ari", "newcomer", "tier", '"level"'])
+    assert.ok(!text.includes(bad), bad);
+  assert.equal(p.steps[0].reasons.length, 1);
+});

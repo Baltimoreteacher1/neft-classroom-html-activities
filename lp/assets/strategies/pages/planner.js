@@ -83,7 +83,8 @@ const currentLesson = () => ({
 async function readHash() {
   const h = location.hash.slice(1);
   if (h.startsWith("plan=")) {
-    const obj = await decodeShare(h.slice(5));
+    // A share link is a few kilobytes at most; anything longer is not one of ours.
+    const obj = h.length <= 12000 ? await decodeShare(h.slice(5)) : null;
     const shared = readShared(obj, index, ref.supports.sequence);
     ui.share = shared || { bad: true };
     ui.view = "build";
@@ -93,7 +94,11 @@ async function readHash() {
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) ui.weekStart = d;
   } else if (h === "lessons") ui.view = "lessons";
   else if (h.startsWith("lesson=")) {
-    openLesson(decodeURIComponent(h.slice(7)));
+    let id = "";
+    try {
+      id = decodeURIComponent(h.slice(7));
+    } catch {}
+    openLesson(id);
   } else ui.view = "build";
 }
 function openLesson(id) {

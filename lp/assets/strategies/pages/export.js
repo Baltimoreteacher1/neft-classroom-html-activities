@@ -93,7 +93,7 @@ ${store.demo ? `<p class="note">${esc(t("ss.fam.exp.backupDemo"))}</p>` : ""}
 function restoreHtml() {
   if (!pending) return "";
   if (!pending.check.ok)
-    return `<p class="ss-errors">${esc(t({ keys: "ss.fam.exp.badKeys", size: "ss.fam.exp.tooBig" }[pending.check.error] || "ss.fam.exp.badFile"))}</p>`;
+    return `<p class="ss-errors">${esc(t({ keys: "ss.fam.exp.badKeys", size: "ss.fam.exp.tooBig", newer: "ss.fam.exp.newer" }[pending.check.error] || "ss.fam.exp.badFile"))}</p>`;
   const groups = { "lp:": 0, "accessPracticeLab:": 0, "accessTeacher:": 0 };
   for (const k of pending.check.keys)
     for (const p of Object.keys(groups)) if (k.startsWith(p)) groups[p]++;

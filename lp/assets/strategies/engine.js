@@ -62,15 +62,18 @@ export function domainLevel(student, domain) {
   return null;
 }
 
-/** Overall level: the official overall, else the teacher's overall, else the mean of the domain levels in use. */
+/**
+ * Overall level: the official overall, else the teacher's overall, else the mean of the official and teacher-observed
+ * domain levels. Practice estimates never count toward an overall level (or the newcomer flag built on it).
+ */
 export function overallLevel(student) {
   const latest = [...(student.official || [])].sort((a, b) => a.year.localeCompare(b.year)).at(-1);
   if (typeof latest?.overall === "number") return { value: latest.overall, source: "official" };
   const t = student.profile?.overall;
   if (typeof t === "number") return { value: t, source: "teacher" };
-  const vals = DOMAINS.map((d) => domainLevel(student, d)?.value).filter(
-    (v) => typeof v === "number",
-  );
+  const vals = DOMAINS.map((d) => domainLevel(student, d))
+    .filter((l) => l && l.source !== "estimate" && typeof l.value === "number")
+    .map((l) => l.value);
   if (!vals.length) return null;
   return {
     value: Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10,
@@ -87,11 +90,10 @@ const daysBetween = (fromIso, toIso) => Math.round((Date.parse(toIso) - Date.par
 export function isExited(p, today) {
   return Boolean(p?.exitDate && p.exitDate <= today);
 }
-/** Recently exited and in monitoring: exit date within the last two years (730 days). */
+/** Recently exited and in monitoring: exit date on or after the same calendar date two years ago. */
 export function isRecentlyExited(p, today) {
   if (!isExited(p, today)) return false;
-  const d = daysBetween(p.exitDate, today);
-  return d >= 0 && d <= 730;
+  return p.exitDate >= `${Number(today.slice(0, 4)) - 2}${today.slice(4)}`;
 }
 /** Approaching long-term: 4 or 5 years in ESOL. Long-term: 6 or more. Exited students are neither. */
 export function isApproachingLongTerm(p, today) {
@@ -341,7 +343,7 @@ export function toCsv(header, rows) {
   const cell = (v) => {
     const s = v === null || v === undefined ? "" : String(v);
     // A leading = + - @ would be read as a formula by a spreadsheet: prefix it so it stays text.
-    const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
+    const safe = /^[\t\r ]*[=+\-@]|^[\t\r]/.test(s) ? `'${s}` : s;
     return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   return `${[header, ...rows].map((r) => r.map(cell).join(",")).join("\n")}\n`;
