@@ -41,6 +41,8 @@ const W = {
   deadline: { en: "Deadline", es: "Fecha límite" },
   listen: { en: "Listen", es: "Escuchar" },
   calendar: { en: "Add to calendar", es: "Agregar al calendario" },
+  calendarCheck: { en: "Check this date against the letter before saving:", es: "Revise esta fecha en la carta antes de guardarla:" },
+  calendarManual: { en: "Check the date in the letter and add it to your calendar yourself.", es: "Revise la fecha en la carta y agréguela a su calendario." },
   done: { en: "Done", es: "Hecho" },
   private: {
     en: "Luma does not send or save this letter. Clear it when you finish.",
@@ -88,10 +90,8 @@ const marked = (text, marks) =>
     ),
   );
 
-function saveIcs(item) {
-  const date = resolveDate(item.date);
-  if (!date) return;
-  const title = `${pick(item.action, "en")}: ${item.sentence}`;
+function saveIcs(item, date, lang) {
+  const title = pick(item.action, lang);
   const url = URL.createObjectURL(new Blob([toIcs(date, title)], { type: "text/calendar" }));
   const a = el("a.luma-sr", {
     href: url,
@@ -218,8 +218,10 @@ export function openLetter(ctx, st = { text: "" }) {
     st.text = box.value;
     const r = readLetter(box.value);
     if (r.empty) return put(out);
-    const todo = r.todo.map((item) =>
-      el(
+    const formatDate = new Intl.DateTimeFormat(["en-US", "es-US"][Number(l === "es")], { dateStyle: "long" });
+    const todo = r.todo.map((item) => {
+      const date = item.date && resolveDate(item.date);
+      return el(
         "li.luma-todo",
         { "data-action": item.action.id },
         el(
@@ -252,19 +254,22 @@ export function openLetter(ctx, st = { text: "" }) {
             item.deadline ? el("span.luma-pill.is-deadline", { text: w("deadline", l) }) : null,
           ),
           marked(item.sentence, item.marks),
+          date
+            ? el("p.luma-note", { text: `${w("calendarCheck", l)} ${formatDate.format(date)}` })
+            : item.deadline || item.marks.some((m) => m.kind === "date")
+              ? el("p.luma-note", { text: w("calendarManual", l) })
+              : null,
           el(
             "div.luma-turn-tools",
             {},
             ctx.canSpeakEn
               ? tool("listen", w("listen", l), () => ctx.speakEn(item.sentence))
               : null,
-            item.date && resolveDate(item.date)
-              ? tool("calendar", w("calendar", l), () => saveIcs(item))
-              : null,
+            date ? tool("calendar", w("calendar", l), () => saveIcs(item, date, l)) : null,
           ),
         ),
-      ),
-    );
+      );
+    });
     const chips = r.marks.map((m) =>
       el(
         "li",

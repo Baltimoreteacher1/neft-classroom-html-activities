@@ -100,6 +100,25 @@ export const ACTIONS = [
 ];
 const DEADLINE = /\bby\b|\bdue\b|\bno later than\b|\bdeadline\b|\bbefore\b/i;
 
+// Only export a date directly attached to the deadline wording. Other dates still remain highlighted.
+const DEADLINE_DATE_PREFIX =
+  /\b(?:no later than|by|due(?:\s+(?:on|by))?|deadline(?:\s+is)?)\s*:?\s*$/i;
+const NO_PAYMENT =
+  /\b(?:do not (?:need to |have to )?pay|don['’]t (?:need to |have to )?pay|no (?:fee|payment)(?:\s+is)?\s+(?:due|required|needed)|(?:fee|payment)\s+(?:is\s+)?not\s+(?:due|required|needed))\b/i;
+
+function calendarDate(sentence, marks, deadline) {
+  const dates = marks.filter((mark) => mark.kind === "date");
+  if (!deadline) return dates.length === 1 ? dates.at(0)?.date : undefined;
+  const linked = dates.filter((mark) => DEADLINE_DATE_PREFIX.test(sentence.slice(0, mark.start)));
+  if (linked.length !== 1) return undefined;
+  const match = linked[0];
+  const next = dates[dates.indexOf(match) + 1];
+  if (next && /^\s*(?:,\s*)?(?:or|to|through)\s*$/i.test(sentence.slice(match.end, next.start))) {
+    return undefined;
+  }
+  return match.date;
+}
+
 /** Ranges of dates, times and money in the text: [{start, end, kind, text, date?}], sorted, never overlapping. */
 export function findMarks(text) {
   const found = [];
@@ -160,14 +179,15 @@ export function readLetter(raw = "") {
   const todo = [];
   for (const sentence of sentencesOf(text)) {
     const action = ACTIONS.find((a) => a.re.test(sentence));
-    if (!action) continue;
+    if (!action || (action.id === "pay" && NO_PAYMENT.test(sentence))) continue;
     const marks = findMarks(sentence);
-    const date = marks.find((m) => m.date)?.date;
+    const deadline = DEADLINE.test(sentence) && marks.some((m) => m.kind === "date");
+    const date = calendarDate(sentence, marks, deadline);
     todo.push({
       action,
       sentence,
       marks,
-      deadline: DEADLINE.test(sentence) && marks.some((m) => m.kind === "date"),
+      deadline,
       ...(date ? { date } : {}),
     });
   }

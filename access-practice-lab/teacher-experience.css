@@ -93,10 +93,10 @@
 @media (prefers-reduced-motion: reduce) { .tx-option { transition: none; } .tx-option:hover { transform: none; } }
 @page { margin: .55in; }
 @media print {
-  body:has(.tx-output) * { visibility: hidden !important; }
+  body:where(:has(.tx-output)) * { visibility: hidden !important; }
   .tx-output,.tx-output * { visibility: visible !important; }
   .tx-output { position: absolute; inset: 0 auto auto 0; width: 100%; color: #111; }
-  .tx-output-head button,.tx-source a,.tx-score button { display: none !important; }
+  .tx-output-head button,.tx-source a,.tx-score button,.tx-listening-screen { display: none !important; }
   .tx-output-head { margin-top: 0; }
   .tx-card,.tx-source { border: 0; box-shadow: none; padding: .4rem 0; }
   .tx-columns { display: block; }
