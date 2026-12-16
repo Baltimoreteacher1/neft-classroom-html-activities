@@ -78,6 +78,7 @@ Counts say what happened, not why.
 - Your practice: answers, finished activities, drafts, missions, your Passport and your learning record.
 - The browser keeps these under names that start with “accessPracticeLab”, plus an on-device database for practice tests (ACCESS_Lab_DB).
 - When you write about a math problem, the link to the writing page carries only the skill, the problem number and your short answer. The problem is rebuilt on this device, and your writing is saved here like any other draft.
+- If you sign in with a student account, your saved work also goes to that account so it opens on another computer. Signing out clears it from the computer. The site’s privacy page lists what an account keeps. Recordings are never sent to an account.
 - On a shared device, export your work from Passport before someone else uses the lab.
 
 ### Your voice and recordings
@@ -154,6 +155,7 @@ Counts say what happened, not why.
 - Tu práctica: respuestas, actividades terminadas, borradores, misiones, tu Pasaporte y tu registro de aprendizaje.
 - El navegador los guarda con nombres que empiezan con “accessPracticeLab”, además de una base de datos en el dispositivo para las pruebas de práctica (ACCESS_Lab_DB).
 - Cuando escribes sobre un problema de matemáticas, el enlace a la página de escritura lleva solo la destreza, el número del problema y tu respuesta corta. El problema se vuelve a crear en este dispositivo y tu escritura se guarda aquí como cualquier otro borrador.
+- Si entras con una cuenta de estudiante, tu trabajo guardado también va a esa cuenta para abrirse en otra computadora. Al cerrar la sesión se borra de la computadora. La página de privacidad del sitio dice qué guarda una cuenta. Las grabaciones nunca se envían a una cuenta.
 - En un dispositivo compartido, exporta tu trabajo desde el Pasaporte antes de que otra persona use el laboratorio.
 
 ### Tu voz y tus grabaciones

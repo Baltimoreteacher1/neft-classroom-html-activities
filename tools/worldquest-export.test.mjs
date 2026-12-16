@@ -155,11 +155,12 @@ test("the AI guide proxy validates input, caps calls and never carries a key to 
   const guide = read("functions/api/worldquest/guide.js");
   assert.match(guide, /MODES\.has/);
   assert.match(guide, /rateLimit: \{ max: 8/);
-  assert.match(guide, /allowGemini: true/);
+  assert.doesNotMatch(guide, /allowGemini/, "student text never goes to Gemini (18+ terms)");
   assert.match(guide, /route: "worldquest\/guide"/);
   assert.doesNotMatch(guide, /GEMINI_API_KEY\s*[,;)]/);
   const status = read("functions/api/worldquest/status.js");
   assert.doesNotMatch(status, /GEMINI_API_KEY:\s*env/);
+  assert.doesNotMatch(status, /GEMINI/);
   assert.match(status, /aiAvailable/);
 });
 

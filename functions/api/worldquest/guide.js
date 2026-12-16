@@ -12,6 +12,9 @@
  * client then shows its authored offline scaffold — the same scaffold it uses when no
  * model is configured at all.
  *
+ * Provider: Claude, else Cloudflare Workers AI. Never Gemini: the text is a student's, and Gemini's terms require users
+ * to be 18 or older (docs/language-page/ai-model-cards.md, "Provider terms").
+ *
  * Cost: one small call per request, output capped at 260 tokens, 8 requests per minute
  * per IP (per isolate) and a site-wide 300-a-day cap kept in the Workers Cache API.
  * No key is ever returned or logged.
@@ -110,7 +113,6 @@ export const onRequest = handler({
       system,
       user: request,
       maxTokens: 260,
-      allowGemini: true,
       route: "worldquest/guide",
       lang: homeLanguage === "es" ? "es" : "en",
     });

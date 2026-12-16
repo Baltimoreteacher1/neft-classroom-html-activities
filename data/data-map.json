@@ -2974,7 +2974,7 @@
         "free text"
       ],
       "leavesDevice": true,
-      "processor": "Gemini, else Claude, else Cloudflare Workers AI (the first that answers)",
+      "processor": "Claude, else Cloudflare Workers AI (the first that answers)",
       "destination": "POST /api/worldquest/guide",
       "retention": {
         "summary": "Not stored by this site."
@@ -2993,6 +2993,271 @@
         "/api/worldquest/guide"
       ],
       "caveat": "No sign-in; 8 requests a minute per IP and a 300-a-day site cap. Voice recordings never leave the browser."
+    },
+    {
+      "id": "language-page-accounts",
+      "title": "Student, family and teacher accounts (The Language Page)",
+      "channel": "server",
+      "summary": "For a student: the first name, nickname or initials an adult typed, a login name the site makes, a scrambled PIN, class membership, saved practice, work turned in and teacher feedback. For a teacher or guardian: the Google account reference and the name they typed.",
+      "audience": [
+        "student",
+        "family",
+        "teacher"
+      ],
+      "dataClasses": [
+        "name",
+        "account id",
+        "student work"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1 (tlp-connect database)",
+      "destination": "POST /api/connect",
+      "retention": {
+        "summary": "Accounts not used for an organization's retention time (400 days unless the owner changes it) are deleted by a clean-up that runs when a teacher signs in or the owner starts it."
+      },
+      "deletion": {
+        "summary": "A teacher can remove a student, the owner can delete a class or answer a written request, and deleting a student deletes their saved work, submissions and feedback."
+      },
+      "consent": "An approved teacher or a guardian sets the account up. A student cannot make one alone. Practice without an account sends nothing here.",
+      "sources": [
+        "functions/_lib/connect/access.js",
+        "functions/_lib/connect/admin.js",
+        "functions/_lib/connect/assignments.js",
+        "functions/_lib/connect/classroom.js",
+        "functions/_lib/connect/core.js",
+        "functions/_lib/connect/credentials.js",
+        "functions/_lib/connect/guardians.js",
+        "functions/_lib/connect/home.js",
+        "functions/_lib/connect/oauth.js",
+        "functions/_lib/connect/progress.js",
+        "functions/_lib/connect/purge.js",
+        "functions/_lib/connect/roster.js",
+        "functions/_lib/connect/work.js",
+        "functions/api/connect/[[path]].js"
+      ],
+      "covers": [
+        "d1-write",
+        "host"
+      ],
+      "routes": [
+        "/api/connect"
+      ],
+      "tables": [
+        "connect_adult",
+        "connect_learner",
+        "connect_credential",
+        "connect_classroom",
+        "connect_membership",
+        "connect_work",
+        "connect_evidence",
+        "connect_submission",
+        "connect_feedback",
+        "connect_consent",
+        "connect_session",
+        "connect_audit",
+        "connect_family_link",
+        "connect_oauth",
+        "connect_invite",
+        "connect_rate",
+        "connect_assignment",
+        "connect_progress",
+        "connect_progress_receipt",
+        "connect_org",
+        "connect_teacher_access",
+        "connect_owner_session",
+        "connect_co_teacher",
+        "connect_pin_guard",
+        "connect_class_code",
+        "connect_join_request",
+        "connect_group",
+        "connect_group_member",
+        "connect_assignment_recipient",
+        "connect_flag"
+      ],
+      "hosts": [
+        "accounts.google.com",
+        "oauth2.googleapis.com"
+      ],
+      "caveat": "Trial: only made-up students can be added until the real-student setting is turned on. Adults sign in with Google, so Google sees that sign-in. Database backups can hold a deleted record until the backup is replaced."
+    },
+    {
+      "id": "language-page-voice",
+      "title": "Teacher's approved voice (off)",
+      "channel": "server",
+      "summary": "The text of a comment a teacher chooses to have read aloud, sent to ElevenLabs with the reference of that teacher's own verified voice. The finished audio and a record of its use are kept.",
+      "audience": [
+        "teacher",
+        "student"
+      ],
+      "dataClasses": [
+        "free text",
+        "audio"
+      ],
+      "leavesDevice": true,
+      "processor": "ElevenLabs (voice), Cloudflare R2 and D1 (storage)",
+      "destination": "POST /api/connect",
+      "retention": {
+        "summary": "Nothing is being collected while the feature is off."
+      },
+      "deletion": {
+        "summary": "Nothing is being collected while the feature is off."
+      },
+      "consent": "A teacher must connect and approve their own voice, then choose a comment.",
+      "sources": [
+        "functions/_lib/connect/voice.js",
+        "functions/_lib/connect/voice-provider.js"
+      ],
+      "covers": [
+        "d1-write",
+        "r2-write",
+        "host"
+      ],
+      "routes": [
+        "/api/connect"
+      ],
+      "tables": [
+        "connect_voice_profile",
+        "connect_voice_preview",
+        "connect_voice_event",
+        "connect_voice_budget"
+      ],
+      "hosts": [
+        "api.elevenlabs.io"
+      ],
+      "caveat": "The code is present and the switch is off in production."
+    },
+    {
+      "id": "teacher-workspace",
+      "title": "Teacher workspace: saved weeks and teams",
+      "channel": "server",
+      "summary": "Week plans, lessons and notes a signed-in teacher chooses to save or share, the teams they belong to, and an account reference.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "account id",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1 (tlp-workspace database)",
+      "destination": "POST /api/workspace",
+      "retention": {
+        "summary": "Kept until the teacher deletes the account."
+      },
+      "deletion": {
+        "summary": "The teacher can delete the account on the account page. Plans already shared with a team stay with that team under a random id that leads to nobody."
+      },
+      "consent": "A teacher signs in and turns on saving or joins a team. Without that, plans stay in the browser.",
+      "sources": [
+        "functions/_lib/workspace/account.js",
+        "functions/_lib/workspace/core.js",
+        "functions/_lib/workspace/meter.js",
+        "functions/_lib/workspace/org-library.js",
+        "functions/_lib/workspace/org.js",
+        "functions/_lib/workspace/sync.js",
+        "functions/api/workspace/[[path]].js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "routes": [
+        "/api/workspace"
+      ],
+      "tables": [
+        "workspace_account",
+        "workspace_sync",
+        "workspace_org",
+        "workspace_org_member",
+        "workspace_org_item",
+        "workspace_org_invite",
+        "workspace_audit",
+        "workspace_rate",
+        "workspace_sync_next",
+        "workspace_org_pack"
+      ],
+      "caveat": "Teachers are asked to leave student names out of plans, notes and file names. Database backups can hold a deleted record until the backup is replaced."
+    },
+    {
+      "id": "teacher-workspace-preview",
+      "title": "Workspace billing and narration (not available)",
+      "channel": "server",
+      "summary": "Test payments through Stripe, staff grants, and lesson text read aloud in a teacher voice. The code refuses to run these on the live site.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "account id",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Stripe in test mode, ElevenLabs, Cloudflare D1 and R2, in test copies only",
+      "destination": "POST /api/workspace",
+      "retention": {
+        "summary": "Nothing is collected on the live site."
+      },
+      "deletion": {
+        "summary": "Nothing is collected on the live site."
+      },
+      "consent": "Not offered on the live site. All teacher features there are free.",
+      "sources": [
+        "functions/_lib/workspace/billing.js",
+        "functions/_lib/workspace/narration.js",
+        "functions/_lib/workspace/provider-stripe.js",
+        "functions/_lib/workspace/staff.js"
+      ],
+      "covers": [
+        "d1-write",
+        "r2-write",
+        "host"
+      ],
+      "routes": [
+        "/api/workspace"
+      ],
+      "tables": [
+        "workspace_subscription",
+        "workspace_billing_event",
+        "workspace_narration",
+        "workspace_grant",
+        "workspace_refund",
+        "workspace_org_seat",
+        "workspace_usage"
+      ],
+      "hosts": [
+        "api.stripe.com",
+        "checkout.stripe.com",
+        "billing.stripe.com"
+      ]
+    },
+    {
+      "id": "alphalab-research",
+      "title": "AlphaLab research sandbox",
+      "channel": "server",
+      "summary": "Settings and results of experiments on 240 generated learners with made-up ids. It reads no student records.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "settings"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare KV (PLAN_DOCS)",
+      "destination": "POST /api/alphalab",
+      "retention": {
+        "summary": "One saved copy, replaced each time. No expiry in the code."
+      },
+      "deletion": {
+        "summary": "The site operator can delete the saved copy."
+      },
+      "consent": "A person with the researcher passcode changes an experiment.",
+      "sources": [
+        "functions/api/alphalab/[[path]].js"
+      ],
+      "covers": [
+        "kv-write"
+      ],
+      "routes": [
+        "/api/alphalab"
+      ]
     }
   ]
 }

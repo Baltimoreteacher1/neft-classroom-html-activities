@@ -84,6 +84,20 @@ export const OVERRIDES = {
       "Visual manipulatives for academic discourse, sentence and clause transformation, and word parts across languages, for multilingual learners.",
     why: "the lead is one long list that clips mid-phrase; this keeps three of its named topics",
   },
+  "/science-of-reading/1": {
+    description:
+      "Grade 1 phonics practice: digraphs, long vowels with silent e, and word chains that change one sound at a time.",
+    why: "the lead clips mid-list; this keeps the first three parts of it in plain words",
+  },
+  "/science-of-reading/2": {
+    description:
+      "Grade 2 phonics practice: vowel teams, r-controlled vowels, the three sounds of -ed, and two-syllable words.",
+    why: "the lead clips mid-list; this keeps the first four parts of it in plain words",
+  },
+  "/science-of-reading/k-2": {
+    description: "Phonics studios for Kindergarten, Grade 1 and Grade 2, with sounds, words and reading practice.",
+    why: "the lead clips mid-phrase",
+  },
   "/science-of-reading/path": {
     description:
       "Three levels of explicit, systematic phonics. Every lesson teaches one pattern with a clear model, sound boxes, word reading, a word sort and spelling.",

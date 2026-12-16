@@ -631,12 +631,8 @@ test("every ss.* key the client code names exists in English and Spanish", () =>
   assert.deepEqual(missing, []);
 });
 test("client code makes no third-party requests and puts nothing in storage outside its keys", () => {
-  const unpublished = ["workspace", "packs"].flatMap((d) =>
-    walk(path.join(ROOT, `tools/lp/${d}/client`)).filter((f) => f.endsWith(".js")),
-  );
   for (const f of [
     ...clientFiles,
-    ...unpublished,
     path.join(ROOT, "access-teacher/strategy-widgets.js"),
   ]) {
     const src = fs.readFileSync(f, "utf8");

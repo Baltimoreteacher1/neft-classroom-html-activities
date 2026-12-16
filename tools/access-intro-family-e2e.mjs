@@ -151,7 +151,7 @@ try {
       .waitFor({ state: "visible", timeout: 8000 })
       .catch(() => {});
     ok(
-      /microphone is unavailable/i.test(
+      /microphone is not working/i.test(
         (await msg
           .first()
           .textContent()

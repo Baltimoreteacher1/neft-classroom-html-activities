@@ -34,10 +34,16 @@ Cloudflare Workers AI. Google Gemini is tried first only when a route opts in wi
 | `/api/teach-machine` | `functions/api/teach-machine.js` | no |
 | `/api/tutor/` | `functions/api/tutor/[[path]].js` | no |
 | `/api/ai/daily-update` | `functions/api/ai/daily-update.js` | no |
+| `/api/worldquest/guide` | `functions/api/worldquest/guide.js` | no |
+| `/api/worldquest/status` | `functions/api/worldquest/status.js` | no |
 
 The routes marked **no** belong to the wider EduWonderLab site (math tutoring, grading, lesson generation, planning notes).
 On thelanguagepage.com their paths redirect to eduwonderlab.com; they are listed so no AI route goes unrecorded. They are not
 covered by a card here.
+
+`/api/worldquest/guide` handles a student's own sentence, so it uses Claude, else Workers AI, and never Gemini (opt-in removed
+2026-12-16). `/api/worldquest/status` calls no model; it only reports whether one is configured. WorldQuest on
+thelanguagepage.com uses its built-in scaffolds, because the live guide is not served there.
 
 ---
 

@@ -14,7 +14,13 @@ export const SERVER_DIRS = ["functions", "workers", "results-worker/src", "lti-w
 // Other apps that carry their own Pages Functions folder or their own Worker (live rooms, planner sync).
 export const SERVER_APP_RE =
   /^(?:[a-z0-9-]+\/functions\/|(?:focus|shai)-school\/sync-worker\/src\/|games-live\/|workbench-live\/)/;
-export const MIGRATION_DIRS = ["migrations", "results-worker/migrations", "lti-worker/migrations"];
+export const MIGRATION_DIRS = [
+  "migrations",
+  "results-worker/migrations",
+  "lti-worker/migrations",
+  "migrations-connect",
+  "tools/lp/workspace/migrations",
+];
 
 export const GENERATED_PAGE = "about/data-map/index.html";
 const isTest = (f) => /\.test\.(m?js|cjs)$/.test(f);
