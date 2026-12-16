@@ -139,14 +139,22 @@ test("navigation: six audience places on top, every former top-row door in More,
     new JSDOM(`<nav>${toHtml(navHTML({ band, route }, I))}</nav>`).window.document;
   const doc = render("6-8", { view: "wordlab" });
   const top = [...doc.querySelectorAll("nav > a")].map((a) => a.textContent.trim());
-  assert.deepEqual(top, ["Teachers", "Students", "Families", "Find Resources", "Help"]);
+  assert.deepEqual(top, [
+    "ESOL Teachers",
+    "Classroom Teachers",
+    "Students",
+    "Families",
+    "Find Resources",
+    "Help",
+  ]);
   assert.equal(doc.querySelectorAll('nav > a[aria-current="page"]').length, 1);
   assert.match(doc.querySelector('nav > a[aria-current="page"]').textContent, /Students/);
   const hrefOf = (label) =>
     [...doc.querySelectorAll("nav > a")]
       .find((a) => a.textContent.trim() === label)
       .getAttribute("href");
-  assert.equal(hrefOf("Teachers"), "/access-teacher/");
+  assert.equal(hrefOf("ESOL Teachers"), "/access-teacher/?role=esol");
+  assert.equal(hrefOf("Classroom Teachers"), "/access-teacher/?role=classroom");
   assert.equal(hrefOf("Students"), "/access-practice-lab/students?grades=6-8");
   assert.equal(hrefOf("Families"), "/access-practice-lab/family-start?pick=6-8&grades=6-8");
   assert.equal(hrefOf("Find Resources"), "/access-practice-lab/search?grades=6-8");

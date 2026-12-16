@@ -13,6 +13,7 @@ export const QUESTION_KINDS = Object.freeze([
   "detail",
   "feeling",
   "about",
+  "title",
 ]);
 /** Asking about this many different things finishes an interview. */
 export const INTERVIEW_GOAL = 3;
@@ -86,10 +87,15 @@ export function exampleQuestions(band, art) {
   return [`Where is the ${detail}?`, "What colors did you use?", "How did you make it?"];
 }
 
+/** Lower-case, no punctuation, contractions opened up ("what's" -> "what is", "didn't" -> "did not"). */
 const lower = (s) =>
   ` ${String(s || "")
     .toLowerCase()
-    .replace(/[^a-z' ]+/g, " ")
+    .replace(/[\u2018\u2019`]/g, "'")
+    .replace(/\b(what|who|where|when|why|how|that|there|here|it)'s\b/g, "$1 is")
+    .replace(/\b(\w+)n't\b/g, "$1 not")
+    .replace(/\b(\w+)'(re|ve|ll|d|m)\b/g, "$1")
+    .replace(/[^a-z ]+/g, " ")
     .replace(/\s+/g, " ")} `;
 
 /** Which detail of this painting a question names, if any (plurals count). */
@@ -117,21 +123,28 @@ export function analyzeQuestion(text, art) {
   const startsRight = QWORDS.includes(first) || l.trim().startsWith("to what extent");
   const form = !startsRight ? "statement" : /\?\s*$/.test(raw) ? "ok" : "no-mark";
   const word = detailIn(raw, art);
-  let kind = "describe";
-  if (/ colou?rs? /.test(l)) kind = "colors";
-  else if (word) kind = "detail";
-  else if (/ (feel|feels|feeling|feelings|mood|happy|sad|emotion|emotions) /.test(l))
-    kind = "feeling";
-  else if (
-    / (style|technique|kind of art|type of art|brush|brushes|tools|paint like|make it|made it|make this|made this|create|created) /.test(
-      l,
-    ) ||
-    / why /.test(l) ||
-    / how /.test(l)
-  )
-    kind = "style";
-  else if (/^ (who|where|when) /.test(l)) kind = "about";
-  return { form, kind, word };
+  return { form, kind: kindOf(l, word), word, text: raw };
+}
+
+const has = (l, words) => words.some((w) => l.includes(` ${w} `));
+const colorWordsIn = (l) => Object.keys(COLORS).filter((c) => l.includes(` ${c} `));
+const FACTS_NOT_ON_CARD = ["old", "age", "born", "live", "lived", "school", "famous", "die", "died", "money", "cost", "price", "sell", "sold", "family", "children", "kids", "pet", "pets", "hobby", "hobbies", "job", "country", "city", "year", "years", "ago", "long", "when"];
+const FEELING = ["feel", "feels", "feeling", "feelings", "mood", "happy", "sad", "emotion", "emotions", "like", "love", "favorite", "favourite", "proud", "calm", "scared", "angry", "excited", "think"];
+const MAKING = ["style", "technique", "kind of art", "type of art", "brush", "brushes", "tools", "tool", "paint like", "make it", "made it", "make this", "made this", "create", "created", "material", "materials", "paper", "canvas", "why", "how", "movement", "inspire", "inspired", "idea"];
+
+/** What a question is about. "unknown" means the museum card does not say, so the artist says so honestly. */
+function kindOf(l, word) {
+  if (has(l, ["title", "called", "name of this", "name of the", "name of your"])) return "title";
+  if (has(l, ["your name", "who are you", "who made", "who painted", "who drew", "who created", "who is the artist", "are you the artist", "are you real", "are you famous"]))
+    return "about";
+  if (/^ where /.test(l) && word) return "detail";
+  if (has(l, FACTS_NOT_ON_CARD) || /^ (where|who) /.test(l)) return word ? "detail" : "unknown";
+  if (has(l, ["color", "colors", "colour", "colours"]) || colorWordsIn(l).length) return "colors";
+  if (word) return "detail";
+  if (has(l, FEELING)) return "feeling";
+  if (has(l, MAKING)) return "style";
+  if (/^ (what|which) /.test(l)) return "describe";
+  return "unknown";
 }
 
 /** A model question for a statement, so the coaching shows how the same idea becomes a question. */
@@ -183,6 +196,22 @@ const cardLines = (text) =>
     .split(/(?<=[.!?])\s+/)
     .filter((s) => s && !/for our museum|para nuestro museo/i.test(s));
 
+/** Where a detail sits in the 400x300 drawing, in words ("at the top left"), from the Look Closer hotspots. */
+export function placeOf(art, word) {
+  const spot = (HOTSPOTS[art.id] || []).find(([, , w]) => w === word);
+  if (!spot) return null;
+  const [x, y] = spot;
+  const h = x < 150 ? "left" : x > 250 ? "right" : "";
+  const v = y < 100 ? "top" : y > 200 ? "bottom" : "";
+  if (!h && !v) return { en: "in the middle", es: "en el centro" };
+  const V = { top: ["at the top", "arriba"], bottom: ["at the bottom", "abajo"] }[v];
+  const H = { left: ["on the left", "a la izquierda"], right: ["on the right", "a la derecha"] }[h];
+  return {
+    en: [V?.[0], H?.[0]].filter(Boolean).join(" "),
+    es: [V?.[1], H?.[1]].filter(Boolean).join(" "),
+  };
+}
+
 /**
  * The artist's answer, built from the painting's own data. Returns { en, es, kind, word, mood } where mood is the
  * partner character's mood for the Rive portrait (contract rive/partner/contract.json).
@@ -213,17 +242,31 @@ export function artistAnswer(band, art, q) {
   if (q.kind === "describe") {
     en = `Here is what I painted. ${art.alt.en}`;
     es = `Esto es lo que pinté. ${art.alt.es}`;
+  } else if (q.kind === "title") {
+    en = `This painting is called "${art.title.en}". I made it in the style of ${style.en}.`;
+    es = `Esta pintura se llama "${art.title.es}". La hice con el estilo ${style.es}.`;
+  } else if (q.kind === "unknown") {
+    const hint = (HOTSPOTS[art.id] || [])[0]?.[2];
+    en = `Good question! I am a pretend artist, so I only know what the museum says about this painting. Try asking about its colors, how I made it${hint ? `, or the ${hint}` : ""}.`;
+    es = `¡Buena pregunta! Soy un artista imaginario, así que solo sé lo que dice el museo sobre esta pintura. Prueba preguntar por sus colores, cómo la hice${hint ? `, o ${hint}` : ""}.`;
   } else if (q.kind === "colors") {
     const c = colorsOf(art);
-    en = c.length
-      ? `My main colors are ${list(c, "and")}. Which color do you see first?`
-      : "Look closely. Which color do you see first?";
-    es = c.length
-      ? `Mis colores principales son ${list(
-          c.map((w) => COLORS[w]),
-          "y",
-        )}. ¿Qué color ves primero?`
-      : "Mira de cerca. ¿Qué color ves primero?";
+    const asked = q.text ? colorWordsIn(lower(q.text)) : [];
+    const mine = list(c, "and");
+    const mineEs = list(c.map((w) => COLORS[w]), "y");
+    if (asked.length && c.length) {
+      const yes = asked.filter((w) => c.includes(w));
+      const no = asked.filter((w) => !c.includes(w));
+      en = `${yes.length ? `Yes, I used ${list(yes, "and")}. ` : ""}${no.length ? `I do not see ${list(no, "or")} in my main colors. ` : ""}My main colors are ${mine}.`;
+      es = `${yes.length ? `Sí, usé ${list(yes.map((w) => COLORS[w]), "y")}. ` : ""}${no.length ? `No veo ${list(no.map((w) => COLORS[w]), "ni")} en mis colores principales. ` : ""}Mis colores principales son ${mineEs}.`;
+    } else {
+      en = c.length
+        ? `My main colors are ${mine}. Which color do you see first?`
+        : "Look closely. Which color do you see first?";
+      es = c.length
+        ? `Mis colores principales son ${mineEs}. ¿Qué color ves primero?`
+        : "Mira de cerca. ¿Qué color ves primero?";
+    }
   } else if (q.kind === "style") {
     const n = early ? 1 : 2;
     en = `I painted it in the style of ${style.en}. ${card.en.slice(0, n).join(" ")}`;
@@ -231,8 +274,9 @@ export function artistAnswer(band, art, q) {
   } else if (q.kind === "detail") {
     const v = art.vocab?.find((x) => x.en === q.word) || { en: q.word, es: q.word };
     const t = Object.values(TERMS).find((x) => x.en.toLowerCase() === String(q.word).toLowerCase());
-    en = `Good eye! Find "${v.en}" in my painting. ${t ? `"${v.en}" means: ${lcFirst(t.def)} ` : ""}I put it there so you would look closely.`;
-    es = `¡Buen ojo! Encuentra "${v.es}" en mi pintura. ${t ? `"${v.es}" significa: ${lcFirst(t.defEs)} ` : ""}Lo puse ahí para que miraras de cerca.`;
+    const at = placeOf(art, q.word);
+    en = `Good eye! Find "${v.en}" in my painting${at ? `: look ${at.en}` : ""}. ${t ? `"${v.en}" means: ${lcFirst(t.def)} ` : ""}I put it there so you would look closely.`;
+    es = `¡Buen ojo! Encuentra "${v.es}" en mi pintura${at ? `: mira ${at.es}` : ""}. ${t ? `"${v.es}" significa: ${lcFirst(t.defEs)} ` : ""}Lo puse ahí para que miraras de cerca.`;
   } else if (q.kind === "feeling") {
     en = "I hope my painting makes you feel something. How does it make you feel?";
     es = "Espero que mi pintura te haga sentir algo. ¿Cómo te hace sentir?";
@@ -240,7 +284,8 @@ export function artistAnswer(band, art, q) {
     en = `I am the artist of this painting. I made it for your museum in the style of ${style.en}.`;
     es = `Soy quien pintó esta obra. La hice para tu museo con el estilo ${style.es}.`;
   }
-  return { en, es, kind: q.kind, word: q.word, mood: q.form === "ok" ? "encouraging" : "thinking" };
+  const counts = QUESTION_KINDS.includes(q.kind);
+  return { en, es, kind: counts ? q.kind : null, word: q.word, mood: counts && q.form === "ok" ? "encouraging" : "thinking" };
 }
 
 /** Add a kind to what an interview has covered. Returns { kinds, fresh, done }. */

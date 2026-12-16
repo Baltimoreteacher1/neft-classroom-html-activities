@@ -176,9 +176,14 @@ try {
     // The audience navigation (2026-11-17) keeps the same six places in every language.
     const topLinks = await page.locator("nav.lab-tools a.top-aud").allInnerTexts();
     ok(
-      ["Docentes", "Estudiantes", "Familias", "Buscar recursos", "Ayuda"].every((label, index) =>
-        topLinks[index]?.includes(label),
-      ),
+      [
+        "Docentes de ESOL",
+        "Docentes de aula",
+        "Estudiantes",
+        "Familias",
+        "Buscar recursos",
+        "Ayuda",
+      ].every((label, index) => topLinks[index]?.includes(label)),
       `L: header nav is Spanish (${topLinks.map((t) => t.trim()).join(" | ")})`,
     );
     ok(((await page.prefs()) || {}).lang === "es", "L: choice persisted to prefs");

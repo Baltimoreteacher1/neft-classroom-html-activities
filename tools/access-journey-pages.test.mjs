@@ -416,7 +416,7 @@ test("navigation: the journey and adult tools stay in the menu; the journey coun
   const links = primaryLinks("6-8", T);
   assert.deepEqual(
     links.map((link) => link.id),
-    ["teachers", "students", "families", "find", "help"],
+    ["esol", "classroom", "students", "families", "find", "help"],
   );
   assert.equal(links[0].icon, "teacher");
   assert.equal(
