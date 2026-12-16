@@ -10,10 +10,10 @@ Text lives in its existing files (interface in `tools/lp/data/i18n.json`, direct
 
 | Corpus | Strings | Translated | Coverage | Stale | State |
 | --- | ---: | ---: | ---: | ---: | --- |
-| ui | 589 | 589 | 100% | 0 | draft-unreviewed: 589 |
+| ui | 619 | 619 | 100% | 0 | draft-unreviewed: 619 |
 | directions | 2120 | 2120 | 100% | 0 | draft-unreviewed: 2120 |
 | feedback | 6158 | 6158 | 100% | 0 | draft-unreviewed: 6158 |
-| glossary | 1005 | 992 | 98.7% | 0 | draft-unreviewed: 992 |
+| glossary | 1006 | 993 | 98.7% | 0 | draft-unreviewed: 993 |
 
 Directions by band, against the pin in `data/language-page-parity-baseline.json`:
 

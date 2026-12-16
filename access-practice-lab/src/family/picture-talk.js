@@ -33,7 +33,8 @@ export async function pictureHTML(I, domain) {
   </section>`;
 }
 
-export function mountPicture(panel, ctx) {
+/** `pad: false` leaves out the sketch pad, for a quick game on the Family Hub. */
+export function mountPicture(panel, ctx, { pad = true } = {}) {
   const I = i18nFor(ctx);
   const listening = panel.dataset.pictureTalk === "Listening";
   const area = panel.querySelector("[data-round]");
@@ -137,8 +138,8 @@ export function mountPicture(panel, ctx) {
                   )
                 : listening
                   ? I.T(
-                      "Listen in English. Sketch or write what you notice, then pick a picture word.",
-                      "Escucha en inglés. Dibuja o escribe lo que notes y elige una palabra de la imagen.",
+                      "Listen in English. Then pick a picture word.",
+                      "Escucha en inglés. Luego elige una palabra de la imagen.",
                     )
                   : revealed
                     ? I.T(
@@ -192,7 +193,7 @@ export function mountPicture(panel, ctx) {
               : ""
           }
           <p role="status" tabindex="-1">${message}</p>
-          ${listening ? listenPadHTML(I, "picture-" + p.id + "-" + item.key) : ""}
+          ${listening && pad ? listenPadHTML(I, "picture-" + p.id + "-" + item.key, "gist", true) : ""}
           ${
             done
               ? html`<p class="fp-example" lang="en">
@@ -208,7 +209,7 @@ export function mountPicture(panel, ctx) {
         </div>
       </div>`,
     );
-    if (listening) mountListenPad(area);
+    if (listening && pad) mountListenPad(area);
     area.querySelector(".fp-text")?.addEventListener("toggle", (e) => {
       if (e.target.open) helped = true;
     });

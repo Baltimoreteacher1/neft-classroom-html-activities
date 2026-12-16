@@ -401,6 +401,7 @@ test("setup answers are versioned, sanitized and never hold identity", () => {
     skipped: false,
     trip: null,
     tripWeeks: [],
+    shelf: [],
   });
   assert.equal(
     getFamily({ family: { grade: "9-12", who: "x", minutes: 7, name: "Ana", email: "a@b.c" } })
@@ -411,6 +412,7 @@ test("setup answers are versioned, sanitized and never hold identity", () => {
     "done",
     "grade",
     "minutes",
+    "shelf",
     "skipped",
     "trip",
     "tripWeeks",

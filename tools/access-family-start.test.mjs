@@ -2,7 +2,12 @@
 // Every link is a family page. The Family Tour is ONE link among them, never the only door. The FAQ is bilingual.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { JSDOM } from "jsdom";
 import { domainFrom, STEPS, stepsFor, taskKind } from "../access-practice-lab/src/family/domain.js";
+import * as decks from "../access-practice-lab/src/family/play/decks.js";
+import { DRAW_WORDS, letterHint } from "../access-practice-lab/src/family/play/draw-words.js";
+import { GAMES, mountPlay, playHTML } from "../access-practice-lab/src/family/play/table.js";
+import { getFamily } from "../access-practice-lab/src/family/state.js";
 import { GRADE_PICKS } from "../access-practice-lab/src/grade-bands.js";
 import { FAMILY_FAQ } from "../access-practice-lab/src/intro/family-help.js";
 import {
@@ -18,6 +23,8 @@ import {
   welcomeBackCue,
 } from "../access-practice-lab/src/intro/family-start.js";
 
+const { makeI18n } = await import("../access-practice-lab/src/i18n.js");
+const { rawText } = await import("../access-practice-lab/src/util.js");
 const DOMAINS = ["Listening", "Reading", "Speaking", "Writing"];
 const bilingual = (pair) => Array.isArray(pair) && pair[0] && pair[1] && pair[0] !== pair[1];
 // Pages a family may be sent to from the Family Hub: family pages, family guides, and the few shared rooms built
@@ -215,4 +222,142 @@ test("notes to the teacher: bilingual, a name fills every slot, and no name stil
     "Hi bx/b",
     "markup characters are dropped",
   );
+});
+
+test("family games: every card is bilingual with a picture, boards have nine, decks differ by grade", () => {
+  assert.equal(GAMES.length, 6);
+  for (const g of GAMES) assert.ok(bilingual(g.name) && bilingual(g.line), g.id);
+  for (const b of decks.BOARDS) {
+    assert.equal(b.cards.length, 9, b.id);
+    assert.equal(new Set(b.cards.map((c) => c.pic)).size, 9, `${b.id} pictures differ`);
+    for (const q of b.ask)
+      assert.ok(bilingual(q) && q[0].endsWith("?") && q[1].startsWith("¿"), q[0]);
+  }
+  const cards = [
+    ...decks.BOARDS.flatMap((b) => b.cards),
+    ...Object.values(decks.ACTIONS).flat(),
+    ...Object.values(decks.CHOICES).flat(2),
+    ...Object.values(decks.STORY).flat(),
+  ];
+  for (const c of cards) assert.ok(c.pic && c.en && c.es, c.en);
+  for (const c of Object.values(decks.ACTIONS).flat()) assert.ok(bilingual(c.more), c.en);
+  for (const deck of ["young", "older"]) assert.equal(decks.STORY_LINES[deck].length, 4);
+  assert.deepEqual(["", "K", "1", "2-3", "3-5", "6-8"].map(decks.deckFor), [
+    "young",
+    "young",
+    "young",
+    "young",
+    "older",
+    "older",
+  ]);
+});
+
+test("family games: secrets stay hidden, players trade places, and a found picture stays on the shelf", () => {
+  const prefs = { lang: "en" };
+  const ctx = {
+    prefs,
+    setPrefs: (patch) => {
+      ctx.prefs = { ...ctx.prefs, ...patch };
+    },
+  };
+  const { window } = new JSDOM(rawText(playHTML(makeI18n("en", "en"), prefs)));
+  const root = window.document.querySelector("[data-family-play]");
+  const $ = (s) => root.querySelector(s);
+  const tap = (a) => $(`[data-fpl="${a}"]`).click();
+  mountPlay(root, ctx);
+
+  $('[data-fpl-open="guess"]').click();
+  tap("tile4");
+  assert.equal($(".fpl-tile"), null, "the board is gone while the device changes hands");
+  tap("ready");
+  assert.equal($(".is-won"), null);
+  tap("tile0");
+  assert.equal(root.querySelectorAll(".is-out").length, 1);
+  tap("guess");
+  tap("tile1");
+  assert.match($(".fpl-status").textContent, /one more question/);
+  tap("guess");
+  tap("tile4");
+  assert.ok($(".is-won"));
+  assert.equal(getFamily(ctx.prefs).shelf.length, 1);
+  tap("again");
+  assert.ok($(".fpl-who.is-grown"), "the grown-up leads the second round");
+
+  $('[data-fpl-open="pick"]').click();
+  tap("two0");
+  assert.equal($(".fpl-choice"), null);
+  tap("ready");
+  assert.equal($(".is-mine"), null, "the first pick is not shown to the guesser");
+  tap("two1");
+  assert.match($("h3").textContent, /Surprise/);
+  assert.equal(getFamily(ctx.prefs).shelf.length, 2);
+});
+
+test("the family shelf keeps pictures only: no words, no markup, no repeats", () => {
+  const shelf = getFamily({ family: { shelf: ["🐘", "🐘", "Ana", "<b>", 7, "🍎"] } }).shelf;
+  assert.deepEqual(shelf, ["🐘", "🍎"]);
+});
+
+test("draw and guess: words carry a picture, a kind and three steps; no clue gives the word away", () => {
+  for (const list of Object.values(DRAW_WORDS)) {
+    assert.equal(list.length, 12);
+    assert.equal(new Set(list.map((x) => x.pic)).size, 12);
+    for (const x of list) {
+      const bare = x.en.replace(/^(an?|the) /, "");
+      assert.ok(x.en !== bare && x.es && bilingual(x.kind), x.en);
+      assert.equal(x.steps.length, 3, x.en);
+      assert.ok(x.steps.every(bilingual), x.en);
+      assert.ok(
+        !x.kind[0].includes(bare) && !x.steps.some((p) => p[0].toLowerCase().includes(bare)),
+        x.en,
+      );
+      assert.equal(letterHint(x.en).replace(/[^a-z]/gi, "").length, 1, `${x.en}: one letter only`);
+    }
+  }
+  assert.equal(letterHint("a spider web"), "s _ _ _ _ _   _ _ _");
+});
+
+test("draw and guess: the word hides while drawing, clues open one at a time, four pictures can end the round", () => {
+  const ctx = {
+    prefs: { lang: "en" },
+    setPrefs: (patch) => {
+      ctx.prefs = { ...ctx.prefs, ...patch };
+    },
+  };
+  const { window } = new JSDOM(rawText(playHTML(makeI18n("en", "en"), ctx.prefs)));
+  const root = window.document.querySelector("[data-family-play]");
+  const $ = (s) => root.querySelector(s);
+  const tap = (a) => $(`[data-fpl="${a}"]`).click();
+  mountPlay(root, ctx, { grade: "6-8" });
+  $('[data-fpl-open="draw"]').click();
+  assert.equal(
+    $('[data-fpl="hard"]').getAttribute("aria-pressed"),
+    "true",
+    "grade 6-8 starts with challenge words",
+  );
+  tap("easy");
+  tap("see");
+  const secret = $(".fpl-card strong").textContent;
+  assert.ok(DRAW_WORDS.easy.some((x) => x.en === secret));
+  tap("go");
+  assert.ok($("[data-fpl-canvas]") && !$("[data-fpl-stage]").textContent.includes(secret));
+  tap("clue");
+  tap("clue");
+  assert.ok($(".fpl-letters"));
+  assert.equal($(".fpl-four"), null);
+  tap("clue");
+  const tiles = () => [...root.querySelectorAll(".fpl-four button")];
+  const isIt = (b) => b.lastElementChild.textContent === secret;
+  tiles()
+    .find((b) => !isIt(b))
+    .click();
+  assert.equal(tiles().filter((b) => b.disabled).length, 1);
+  tiles().find(isIt).click();
+  assert.ok($(".is-won"));
+  assert.equal(getFamily(ctx.prefs).shelf.length, 1);
+  tap("again");
+  assert.ok($(".fpl-who.is-grown"));
+  tap("see");
+  tap("paper");
+  assert.equal($("[data-fpl-canvas]"), null, "paper needs no screen drawing");
 });

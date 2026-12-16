@@ -190,40 +190,9 @@
 .fs-head .atlas-lede {
   margin: 0 0 1.25rem;
 }
-.fs-head-art {
-  position: relative;
-  aspect-ratio: 12 / 7;
-  overflow: hidden;
-  border-radius: 1.1rem;
-  background: var(--paper);
-  box-shadow: var(--paper-step), var(--paper-ring);
-}
-.fs-head-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgb(23 50 77 / 12%);
-  border-radius: inherit;
-  pointer-events: none;
-}
-.fs-head-art img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
 @media (prefers-reduced-motion: no-preference) {
   .fs-head-copy {
     animation: atlas-rise 650ms var(--ease-out) backwards;
-  }
-  .fs-head-art {
-    animation: atlas-scene-enter 780ms var(--ease-out) 100ms backwards;
-  }
-  .fs-head-art img {
-    transition: transform 650ms var(--ease-out);
-  }
-  .fs-head:hover .fs-head-art img {
-    transform: scale(1.035);
   }
   .fs-page .tb-pick:focus-visible {
     transform: translateY(-2px);
@@ -232,10 +201,6 @@
 @media (max-width: 899px) {
   .fs-head {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .fs-head-art {
-    order: -1;
-    aspect-ratio: 16 / 7;
   }
 }
 @media (max-width: 599px) {
@@ -420,9 +385,6 @@
 .fs-task .tb-pick { min-width: 3.25rem; min-height: 44px; padding: 0.35rem 0.6rem; }
 .fs-task .tb-pick-name { display: none; }
 .fs-task .fs-len { margin-top: var(--s-2); }
-@media (max-width: 40rem) {
-  .fs-page .fs-head-art { display: none; }
-}
 
 /* Family Hub 2026-12-09: the one grade picker lives in the header; one tap to the other language; notes to the teacher. */
 .fs-head .atlas-lede { margin-bottom: var(--s-3); }
@@ -564,7 +526,6 @@
 .fs-col > .fs-conf { flex: 1; }
 .fs-col-title { margin: 0 0 var(--s-2); font-size: 1.1rem; }
 .fs-domain-grid { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fs-domain-grid > li { display: flex; }
 .fs-domain { flex: 1; border-top: 5px solid var(--dom, #17324d); }
 .fs-domain .fs-path-ic { background: var(--dom-soft, rgba(23, 50, 77, 0.07)); color: var(--dom, #17324d); }
 .fs-domain .fs-path-go { color: var(--dom, #17324d); }
@@ -573,7 +534,6 @@
 .fs-domain.d-speaking { --dom: var(--speaking, #8a3a5c); --dom-soft: var(--speaking-soft, #f7e6ed); }
 .fs-domain.d-writing { --dom: var(--writing, #9a4a26); --dom-soft: var(--writing-soft, #fbead9); }
 .fs-domain:hover { border-color: var(--dom); border-top-color: var(--dom); }
-.fs-domain[data-fs-to-pick] .fs-path-go { color: var(--muted, #4f5b66); }
 @media (max-width: 860px) {
   .fs-paths-grid { grid-template-columns: 1fr; }
 }
@@ -624,7 +584,6 @@
   .fs-head .fs-picker { padding: 0; border: none; box-shadow: none; background: transparent; }
   .fs-head .tb-pick { box-shadow: none; }
   .fs-head .tb-pick-short { font-size: 1.22rem; }
-  .fs-head-art { aspect-ratio: 2 / 1; box-shadow: 0 8px 20px rgb(23 50 77 / 12%); }
   .fs-paths .fs-conf {
     background: radial-gradient(ellipse at top right, #086864, #143751 70%);
     justify-content: center;
@@ -638,10 +597,31 @@
 }
 @media screen and (min-width: 641px) and (max-width: 899px) {
   .fs-head { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .fs-head-art { order: 0; aspect-ratio: 1.35; }
 }
 @media screen and (max-width: 40rem) {
   .fs-head .tb-picker-btns { grid-template-columns: repeat(auto-fit, minmax(2.9rem, 1fr)); gap: .25rem; }
   .fs-head .tb-pick { padding-inline: .1rem; }
   .fs-head .fs-picker { width: 100%; }
+}
+
+/* 2026-12-16: each skill card starts a short set itself; a second link lists everything. */
+.fs-paths > h2:focus-visible { outline: none; }
+.fs-domain-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem var(--s-3); width: 100%; margin-top: auto; }
+.fs-domain-go.btn { min-height: 48px; border-color: var(--dom); background: var(--dom); color: #fff; font-weight: 750; }
+.fs-domain-go.btn:hover { filter: brightness(1.12); }
+.fs-domain-all { display: inline-flex; align-items: center; min-height: 44px; color: var(--dom); font-weight: 700; }
+.fs-domain-acts a:focus-visible, .fs-more-fold > summary:focus-visible { outline: 3px solid var(--focus, #bd7322); outline-offset: 3px; border-radius: 8px; }
+.fs-more-fold { margin-top: var(--s-3); }
+.fs-more-fold > summary { min-height: 44px; padding: var(--s-2) 0; cursor: pointer; font-weight: 700; }
+.fs-more-fold > .panel { margin-top: var(--s-3); }
+.fs-domain-go[data-fs-to-pick].btn { background: transparent; color: var(--dom); }
+@media (max-width: 40rem) {
+  .fs-page .fs-domain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .fs-domain-grid .fs-domain { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: var(--s-2); padding: 0.75rem; }
+  .fs-domain-grid .fs-domain > p { display: none; }
+  .fs-domain-go.btn { width: 100%; padding-inline: 0.4rem; }
+  .fs-domain-grid .fs-domain .fs-path-ic { inline-size: 2.25rem; block-size: 2.25rem; }
+  .fs-domain-grid .fs-domain h3 { grid-column: 2; font-size: 1.15rem; }
+  .fs-domain-grid .fs-domain > .fs-domain-acts { grid-column: 1 / -1; flex-direction: column; align-items: stretch; }
+  .fs-conf .fs-path-ic { display: none; }
 }

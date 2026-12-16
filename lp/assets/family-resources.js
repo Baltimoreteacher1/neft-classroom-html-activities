@@ -195,26 +195,83 @@ if (root) {
 
   function openFold(id) {
     const fold = id && document.getElementById(id);
-    if (fold?.matches("details.fr-fold")) fold.open = true;
+    if (fold?.matches?.("details.fr-fold")) fold.open = true;
   }
 
-  function setStep(step) {
-    const s = ["1", "2", "3", "4", "5"].includes(String(step)) ? String(step) : "1";
+  const STEP_IDS = ["1", "2", "3", "4", "5"];
+  const stepFromHash = () => /^#step-([1-5])$/.exec(location.hash)?.[1] || "";
+
+  /** Show one step. `push` adds a history entry, so the browser's Back button returns to the step before. */
+  function setStep(step, { push = true, move = true } = {}) {
+    const s = STEP_IDS.includes(String(step)) ? String(step) : "1";
+    const changed = root.dataset.frStep !== s;
     root.dataset.frStep = s;
     showStepOf(s);
     if (s === "4" || s === "5") refreshNotes();
     for (const btn of $$(".fr-stepper [data-fr-step-btn]", root)) {
       btn.setAttribute("aria-current", btn.dataset.frStepBtn === s ? "step" : "false");
     }
-    const sheet = $(".fr-sheet", root);
-    if (sheet) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (draft && draft.step !== s) {
+      draft.step = s;
+      saveDraft();
+    }
+    if (push && changed) {
+      try {
+        history.pushState(null, "", `${location.pathname}${location.search}#step-${s}`);
+      } catch {
+        // ignore restricted history
+      }
+    }
+    if (!move) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $(".fr-stepper", root)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    $("#fr-sheet-title", root)?.focus({ preventScroll: true });
+  }
+
+  const stepName = (s) =>
+    visibleText($(`.fr-stepper [data-fr-step-btn="${s}"] .fr-stepper-label`, root))
+      .replace(/\s*\(\d+\)$/, "")
+      .replace(/^\d+\.\s*/, "");
+
+  /** The bar at the bottom: Back, "Step 2 of 5", how many questions are chosen, and the next step by name. */
+  function updateBar() {
+    const bar = $("[data-cn-bar]", root);
+    if (!bar) return;
+    const s = Number(root.dataset.frStep || 1);
+    const es = root.dataset.frView === "es";
+    const count = Number($("[data-fr-checked-count]", root)?.textContent || 0);
+    $("[data-cn-bar-back]", bar).hidden = s === 1;
+    $("[data-cn-bar-step]", bar).textContent = es ? `Paso ${s} de 5` : `Step ${s} of 5`;
+    $("[data-cn-bar-count]", bar).textContent = count
+      ? es
+        ? `${count} ${count === 1 ? "pregunta elegida" : "preguntas elegidas"}`
+        : `${count} ${count === 1 ? "question" : "questions"} chosen`
+      : "";
+    const next = $("[data-cn-bar-next]", bar);
+    next.hidden = s === 5;
+    if (s < 5) next.textContent = `${es ? "Siguiente" : "Next"}: ${stepName(s + 1)} →`;
+    const ready = $("[data-cn-ready-qs]", root);
+    if (ready) ready.hidden = !$('[data-cn-concern][aria-pressed="true"]', root) || !count;
+  }
+
+  /** A fold in step 1 that holds saved answers says so, and opens once when the family comes back. */
+  function markFolds(open = false) {
+    for (const d of $$("[data-cn-opt]", root)) {
+      const filled =
+        $$("[data-fr-field]", d).some((f) => f.value.trim()) ||
+        Boolean($("input[type='checkbox']:checked, .cn-teacher, .cx-scan", d));
+      const tag = $("[data-cn-opt-added]", d);
+      if (tag) tag.hidden = !filled;
+      if (open && filled) d.open = true;
+    }
   }
 
   function showStepOf(s) {
     const out = $("[data-fr-step-of]", root);
     if (!out) return;
-    const label = visibleText($(`.fr-stepper [data-fr-step-btn="${s}"] .fr-stepper-label`, root)).replace(/\s*\(\d+\)$/, "").replace(/^\d+\.\s*/, "");
+    const label = stepName(s);
     out.textContent = root.dataset.frView === "es" ? `Paso ${s} de 5 · ${label}` : `Step ${s} of 5 · ${label}`;
+    updateBar();
   }
 
   function updateCheckedState() {
@@ -246,6 +303,7 @@ if (root) {
     for (const card of $$(".fr-talk-card", root)) {
       card.classList.toggle("is-done", Boolean($("input[data-fr-talk]", card)?.checked));
     }
+    updateBar();
   }
 
   function updateMessageTemplates() {
@@ -477,6 +535,10 @@ if (root) {
       setStep(stepBtn.dataset.frStepBtn);
       return;
     }
+    if (isConference && e.target.closest("[data-cn-bar-next], [data-cn-bar-back]")) {
+      setStep(Number(root.dataset.frStep || 1) + (e.target.closest("[data-cn-bar-next]") ? 1 : -1));
+      return;
+    }
     const onlineBtn = e.target.closest("[data-fr-open-online]");
     if (onlineBtn && isConference) {
       e.preventDefault();
@@ -560,6 +622,7 @@ if (root) {
       updateCheckedState();
       updateSaveStatus();
       clearNotes();
+      setStep("1");
       toast(tr("fr.cleared", "Form cleared on this device."));
     }
   });
@@ -680,11 +743,20 @@ if (root) {
   setMode(initialMode, false);
   if (location.hash) openFold(location.hash.slice(1));
   window.addEventListener("hashchange", () => openFold(location.hash.slice(1)));
+  if (isConference) {
+    window.addEventListener("popstate", () => {
+      // Other in-page links (skip to content) also change the hash; only a step link or a plain URL moves the step.
+      if (stepFromHash() || !location.hash) setStep(stepFromHash() || "1", { push: false });
+    });
+    for (const type of ["input", "change", "click"]) root.addEventListener(type, () => setTimeout(markFolds, 60));
+  }
   if (isConference) initConferenceNotes();
   restoreConferenceForm();
   if (isConference) {
     refreshNotes();
-    showStepOf(root.dataset.frStep || "1");
+    // Come back to the step a link names (#step-3), else the step this family was on.
+    setStep(stepFromHash() || draft?.step || "1", { push: false, move: false });
     updateSaveStatus();
+    markFolds(true);
   }
 }

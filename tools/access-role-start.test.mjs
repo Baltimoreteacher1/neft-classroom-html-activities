@@ -24,7 +24,6 @@ const A = await import(`${lab}/audience.js`);
 const { roleReturnHTML } = await import(`${lab}/start/role-return.js`);
 const { mountOpenAssignment, openAssignment } = await import(`${lab}/start/open-assignment.js`);
 const R = await import(`${lab}/start/lesson-runs.js`);
-const { STARTERS, pickTogether, togetherHTML } = await import(`${lab}/start/together.js`);
 const { RESET_TEXT, deviceNoteHTML, eraseScope, matchesScope } = await import(
   `${lab}/start/device-reset.js`
 );
@@ -134,39 +133,6 @@ test("a sample lesson is offered to continue only when it was started and not fi
   );
   assert.equal(R.samplesFor("", true).length, 2);
   assert.equal(R.samplesFor("", false).length, 0);
-});
-
-test("Practice together: one unfinished, most supported, short activity, with a goal, minutes and a starter to say", () => {
-  const row = (id, domain, level, minutes, type = "multipleChoice") => ({
-    id,
-    title: id,
-    domain,
-    level,
-    minutes,
-    type,
-  });
-  const rows = [
-    row("w", "Writing", "A", 4),
-    row("long", "Speaking", "A", 12),
-    row("short", "Speaking", "A", 4),
-    row("b", "Speaking", "B", 4),
-  ];
-  assert.equal(pickTogether(rows, () => false).id, "short");
-  assert.equal(pickTogether(rows, (r) => r.domain === "Speaking" && r.level === "A").id, "w");
-  assert.equal(
-    pickTogether(rows, () => true),
-    null,
-  );
-  const args = { pick: "2-3", band: "2-3", rows, guideHref: "/guides", isDone: () => false };
-  const el = page(togetherHTML(es, args));
-  assert.match(el.textContent, /Unos \d+ minutos/);
-  assert.ok(el.querySelector("[data-say]") && el.querySelector("[data-say-es]"));
-  assert.match(
-    el.querySelector('[data-family-start="together"]').getAttribute("href"),
-    /\/Speaking\/A\/short\?grades=2-3/,
-  );
-  assert.equal(togetherHTML(en, { ...args, pick: "" }), "", "nothing before the grade is chosen");
-  assert.deepEqual(Object.keys(STARTERS).sort(), GRADE_PICKS.map((p) => p.id).sort());
 });
 
 test("each reset erases its own role's work and keeps the others'", async () => {

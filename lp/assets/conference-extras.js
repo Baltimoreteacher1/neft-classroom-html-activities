@@ -1,6 +1,6 @@
 // Conference Kit extras, loaded by conference-notes.js:
 //   • document scans: a family photographs a report card, test or note, labels it, and shows it at the meeting
-//   • a "Your progress" meter that turns on as the family finishes each part of the kit
+//   • check marks on the step buttons as the family finishes each part of the kit
 //   • the big-screen "Show my questions" view for the table
 // Photos are shrunk in the browser and kept in this browser's IndexedDB only. Nothing is uploaded. If storage is off
 // (private mode) the photos still work for this visit and the page says so.
@@ -42,8 +42,6 @@ const T = {
     en: "Pick questions in step 2. They show up here.",
     es: "Elija preguntas en el paso 2. Aparecen aquí.",
   },
-  start: { en: "Tap one thing to start.", es: "Toque una cosa para empezar." },
-  more: { en: "done. Keep going!", es: "listos. ¡Siga adelante!" },
   ready: {
     en: "You are ready for the meeting! 🎉",
     es: "¡Está listo(a) para la reunión! 🎉",
@@ -381,7 +379,7 @@ export async function initConferenceExtras(ctx) {
     if (e.target.closest("[data-cx-big-close]") || e.target === big) close(big);
   });
 
-  // ---------- progress meter ----------
+  // ---------- step check marks ----------
   const READY = ["topic", "questions", "child", "notes", "plan"];
   let wasComplete = false;
   function readiness() {
@@ -397,22 +395,8 @@ export async function initConferenceExtras(ctx) {
     for (const id of READY) {
       const on = done[id];
       if (on) n++;
-      $(`[data-cx-ready="${id}"]`, root)?.classList.toggle("is-done", on);
+      $(`[data-cx-ready="${id}"]`, root)?.classList.toggle("is-ready", on);
     }
-    const bar = $("[data-cx-ready-bar]", root);
-    bar?.setAttribute("aria-valuenow", String(n));
-    $("[data-cx-ready-fill]", root)?.style.setProperty("--cx-pct", `${(n / READY.length) * 100}%`);
-    const msg = $("[data-cx-ready-msg]", root);
-    if (msg) {
-      msg.replaceChildren(
-        n === READY.length
-          ? biEl(T.ready)
-          : n === 0
-            ? biEl(T.start)
-            : el("span", {}, `${n}/${READY.length} `, biEl(T.more)),
-      );
-    }
-    root.querySelector(".cx-ready")?.classList.toggle("is-complete", n === READY.length);
     if (n === READY.length && !wasComplete) toast(ctx.L(T.ready));
     wasComplete = n === READY.length;
   }

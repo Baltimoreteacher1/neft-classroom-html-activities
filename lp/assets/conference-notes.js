@@ -26,14 +26,14 @@ const T = {
     es: "Aún no agregó maestros. Las notas de abajo son para el maestro principal.",
   },
   mine: { en: "My question", es: "Mi pregunta" },
-  added: { en: "questions checked for you", es: "preguntas marcadas para usted" },
+  readyQs: { en: "Questions ready: {n}", es: "Preguntas listas: {n}" },
   copied: {
     en: "Copied. Paste it in a text, note or email.",
     es: "Copiado. Péguelo en un mensaje, nota o correo.",
   },
   needDate: {
-    en: "Add the date first (step 1 for the meeting, step 5 for the follow-up).",
-    es: "Primero agregue la fecha (paso 1 para la reunión, paso 5 para el seguimiento).",
+    en: "Add the date first (step 1, Conference details, for the meeting; step 5 for the follow-up).",
+    es: "Primero agregue la fecha (paso 1, Datos de la conferencia, para la reunión; paso 5 para el seguimiento).",
   },
   plan: { en: "Our plan", es: "Nuestro plan" },
   school: { en: "School will", es: "La escuela hará" },
@@ -239,6 +239,13 @@ function addCustom(key) {
 }
 
 // ---------- topics ----------
+/** "Questions ready: 6", under the topics, so one tap shows its result without leaving step 1. */
+function renderReady() {
+  const status = $("[data-cn-topic-status]", root);
+  const n = pickedIds().length;
+  const text = n ? L(T.readyQs).replaceAll("{n}", String(n)) : "";
+  if (status && status.textContent !== text) status.textContent = text;
+}
 function syncConcerns() {
   for (const btn of $$("[data-cn-concern]", root)) {
     btn.setAttribute("aria-pressed", String(notes.concerns.includes(btn.dataset.cnConcern)));
@@ -256,14 +263,12 @@ function toggleConcern(btn) {
       .map((c) => $(`[data-cn-concern="${c}"]`, root)?.dataset.cnQs.split(" ") || [])
       .flat(),
   );
-  let n = 0;
   let last = null;
   for (const q of btn.dataset.cnQs.split(" ")) {
     const cb = panel && $(`[data-fr-q="${q}"]`, panel);
     if (!cb) continue;
     if (on && !cb.checked) {
       cb.checked = true;
-      n++;
       last = cb;
     } else if (!on && cb.checked && !keep.has(q)) {
       cb.checked = false;
@@ -274,8 +279,6 @@ function toggleConcern(btn) {
       $("[data-fr-subj-toggle]", card)?.click();
   }
   if (last) change(last);
-  const status = $("[data-cn-topic-status]", root);
-  if (status) status.textContent = on && n ? `+${n} ${L(T.added)}` : "";
   refresh();
 }
 
@@ -681,7 +684,7 @@ export function initConferenceNotes() {
   renderCustom();
   // Closed cards do not print their contents; open them all for the printed sheet.
   window.addEventListener("beforeprint", () => {
-    for (const d of $$(".cn-meet-card, .cn-ref", root)) d.open = true;
+    for (const d of $$(".cn-meet-card, .cn-ref, .cn-opt", root)) d.open = true;
   });
   initConferenceExtras({
     root,
@@ -794,6 +797,7 @@ export function initConferenceNotes() {
   });
 }
 function refreshBadges() {
+  renderReady();
   for (const card of $$("[data-fr-subject]", root)) {
     const badge = $("[data-cn-subj-picked]", card);
     const n = $$("[data-fr-q]:checked", card).length;

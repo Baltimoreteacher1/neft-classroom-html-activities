@@ -6,7 +6,9 @@ import { sequenceEntryHTML } from "../sequence/entry.js";
 // follow, easy to access"). Step 1 is the ONE grade picker in the header (it reloads this page with ?pick= and is
 // remembered as the Family Setup grade). Step 2 is the parent–teacher conference card beside the four skill cards
 // (Listening, Reading, Speaking, Writing); each skill opens /family/practice?skill=<Domain>, that skill's activities
-// in three steps (src/family/domain.js). Below: one "More ways to help at home" list, questions about the school
+// in three steps (src/family/domain.js), and has its own Start button for a five-minute set. "Play together"
+// (src/family/play, 2026-12-16) is six talking games played right on this page, opened by the button in the header.
+// Below: one "More ways to help at home" list, questions about the school
 // day, notes to the teacher, the FAQ. Every link goes to a page written for families, never a student catalog or a
 // teacher tool (Joel, 2026-12-08: "clicks around to wrong pages, the family conference part is hard to find").
 // The grade comes from ?pick=, else the grade this family chose before (prefs.family.grade). The lab adds ?grades=
@@ -17,10 +19,13 @@ import { isEarlyBand, normalizeBand } from "../bands.js";
 import { bandRows } from "../content.js";
 import { familyTourHost } from "../family-tour-host.js";
 import { hasHistory } from "../family/plan.js";
+import { mountPlay, playHTML } from "../family/play/table.js";
+import { playlistHref, sessionMinutes, sessionOptions } from "../family/plan.js";
 import { familyPatch, getFamily } from "../family/state.js";
 import { GRADE_PICKS, pickLabel } from "../grade-bands.js";
 import { i18nFor } from "../i18n.js";
 import { BASE, ensureStylesheet, html, icon } from "../util.js";
+import { withReturn } from "./return-bar.js";
 import { voices } from "../family/ui.js";
 import { familyFaqHTML } from "./family-help.js";
 import { familyMessagesHTML, onMessagesClick, onMessagesInput } from "./family-messages.js";
@@ -251,23 +256,27 @@ function conferenceHTML(I, c) {
   </a>`;
 }
 
-function domainCardHTML(I, d, pick, count) {
+/** One skill: Start opens a short set picked for this device; the second link lists every activity in the skill. */
+function domainCardHTML(I, d, pick, { count = 0, set = [], band = "" } = {}) {
   const ready = Boolean(pick);
-  return html`<li>
-    <a
-      class="fs-path fs-domain d-${d.id.toLowerCase()}"
-      href="${ready ? d.href : "#fsPick"}"
-      data-family-start="${d.id.toLowerCase()}"
-      ${ready ? "" : html`data-fs-to-pick`}
-    >
-      <span class="fs-path-ic" aria-hidden="true">${icon(d.icon)}</span>
-      <h3>${I.T(d.name[0], d.name[1])}</h3>
-      <p>${I.T(d.detail[0], d.detail[1])}</p>
-      ${ready && count ? html`<span class="fs-path-meta">${I.T(`${count} activities in 3 steps`, `${count} actividades en 3 pasos`)}</span>` : ""}
-      <span class="fs-path-go"
-        >${ready ? I.T(d.action[0], d.action[1]) : I.T("Choose the grade first", "Primero elija el grado")} ${icon("arrow-right")}</span
-      >
-    </a>
+  const href = set.length ? withReturn(playlistHref(set, I.S(...d.name), band), `fam${d.id}`) : d.href;
+  return html`<li class="fs-path fs-domain d-${d.id.toLowerCase()}">
+    <span class="fs-path-ic" aria-hidden="true">${icon(d.icon)}</span>
+    <h3>${I.T(d.name[0], d.name[1])}</h3>
+    <p>${I.T(d.detail[0], d.detail[1])}</p>
+    <div class="fs-domain-acts">
+      ${
+        ready
+          ? html`<a class="btn fs-domain-go" href="${href}" data-family-start="start-${d.id.toLowerCase()}"
+                >${icon("play")} ${set.length ? I.T(`Start · ${sessionMinutes(set)} min`, `Empezar · ${sessionMinutes(set)} min`) : I.T("Start", "Empezar")}<span class="visually-hidden"> ${I.S(...d.name)}</span></a
+              ><a class="fs-domain-all" href="${d.href}" data-family-start="${d.id.toLowerCase()}"
+                >${count ? I.T(`See all ${count}`, `Ver las ${count}`) : I.T("See all", "Ver todas")}<span class="visually-hidden"> ${I.S(...d.action)}</span></a
+              >`
+          : html`<a class="btn fs-domain-go" href="#fsPick" data-family-start="${d.id.toLowerCase()}" data-fs-to-pick
+              >${I.T("Choose the grade first", "Primero elija el grado")}<span class="visually-hidden"> ${I.S(...d.name)}</span></a
+            >`
+      }
+    </div>
   </li>`;
 }
 
@@ -281,7 +290,7 @@ function welcomeHTML(I, cue) {
   </div>`;
 }
 
-function pathsHTML(I, { conference, domains }, pick, counts, welcome = null) {
+function pathsHTML(I, { conference, domains }, pick, skills, welcome = null) {
   return html`<section class="fs-paths" aria-labelledby="fsPathsTitle">
     <h2 id="fsPathsTitle" tabindex="-1">
       <span class="fs-stepno" aria-hidden="true">2</span>${I.T("What would you like to do?", "¿Qué le gustaría hacer?")}
@@ -304,30 +313,36 @@ function pathsHTML(I, { conference, domains }, pick, counts, welcome = null) {
           ${I.T("Choose a skill to practice", "Elija una destreza para practicar")}
         </h3>
         <ul class="fs-domain-grid">
-          ${domains.map((d) => domainCardHTML(I, d, pick, counts[d.id] || 0))}
+          ${domains.map((d) => domainCardHTML(I, d, pick, skills[d.id]))}
         </ul>
       </div>
     </div>
   </section>`;
 }
 
+const moreLinkHTML = (I, c) => html`<li>
+  <a href="${c.href}" data-family-start="${c.id}"
+    ><span class="fs-more-ic" aria-hidden="true">${icon(c.icon)}</span
+    ><span
+      ><strong>${I.T(c.name[0], c.name[1])}</strong
+      ><span>${I.T(c.detail[0], c.detail[1])}</span></span
+    ></a
+  >
+</li>`;
+
+// Shown first, in this order; the other pages wait in one fold.
+const MORE_FIRST = ["read", "talk-table", "today", "progress", "resources", "quick"];
+
 function moreHTML(I, more, extra = "") {
+  const first = MORE_FIRST.map((id) => more.find((c) => c.id === id)).filter(Boolean);
+  const rest = more.filter((c) => !first.includes(c));
   return html`<section class="fs-more-list" aria-labelledby="fsMoreTitle">
     <h2 id="fsMoreTitle">${I.T("More ways to help at home", "Más maneras de ayudar en casa")}</h2>
-    <ul class="fs-more-links">
-      ${more.map(
-        (c) =>
-          html`<li>
-            <a href="${c.href}" data-family-start="${c.id}"
-              ><span class="fs-more-ic" aria-hidden="true">${icon(c.icon)}</span
-              ><span
-                ><strong>${I.T(c.name[0], c.name[1])}</strong
-                ><span>${I.T(c.detail[0], c.detail[1])}</span></span
-              ></a
-            >
-          </li>`,
-      )}
-    </ul>
+    <ul class="fs-more-links">${first.map((c) => moreLinkHTML(I, c))}</ul>
+    <details class="fs-more-fold">
+      <summary>${I.T("Tour, museum and help", "Recorrido, museo y ayuda")}</summary>
+      <ul class="fs-more-links">${rest.map((c) => moreLinkHTML(I, c))}</ul>
+    </details>
     ${extra}
   </section>`;
 }
@@ -338,17 +353,21 @@ export async function render(ctx) {
   const band = (pick && normalizeBand(pick)) || ctx.band;
   const choices = familyChoices(pick);
   const welcome = welcomeBackCue(pick, pick ? hasHistory(band) : false);
-  // Activity counts per skill for the chosen grade, so each card says what is behind it.
-  const counts = {};
+  // Per skill for the chosen grade: how many activities there are, and a five-minute set this device has not finished.
+  const skills = {};
   const rows = pick ? await bandRows(band).catch(() => []) : [];
-  for (const r of rows) counts[r.domain] = (counts[r.domain] || 0) + 1;
-  const [{ subjectCardsHTML }, { togetherHTML }, { deviceNoteHTML }] = await Promise.all([
+  if (rows.length) {
+    const sets = sessionOptions({ rows, band, minutes: 5, tiers: ctx.prefs.tiers }).oneSkill;
+    for (const d of FAMILY_DOMAINS)
+      skills[d.id] = { band, set: sets[d.id] || [], count: rows.filter((r) => r.domain === d.id).length };
+  }
+  const [{ subjectCardsHTML }, { deviceNoteHTML }] = await Promise.all([
     import("../subjects/cards.js"),
-    import("../start/together.js"),
     import("../start/device-reset.js"),
     ensureStylesheet("role-start.css"),
     ensureStylesheet("subjects.css"),
     ensureStylesheet("family-hub.css"),
+    ensureStylesheet("family-play.css"),
   ]);
   const school = html`<section
     class="sub-family"
@@ -385,7 +404,7 @@ export async function render(ctx) {
           </p>
           ${pickerHTML(I, pick)}
         </div>
-        <div class="fs-head-art" aria-hidden="true">
+        <button type="button" class="fs-play-now" data-fs-play aria-describedby="fsPlayNote">
           <img
             src="${BASE}/pictures/atlas/scene-families.svg"
             alt=""
@@ -393,9 +412,13 @@ export async function render(ctx) {
             height="520"
             decoding="async"
           />
-        </div>
+          <span class="fs-play-text">
+            <strong>${icon("play")} ${I.T("Play a game now", "Jugar ahora")}</strong>
+            <span id="fsPlayNote">${I.T("5 minutes, with pictures", "5 minutos, con imágenes")}</span>
+          </span>
+        </button>
       </header>
-      ${pathsHTML(I, choices, pick, counts, welcome)} ${togetherHTML(I, { pick, band, rows, guideHref: guideHref("resources", pick) })}
+      ${pathsHTML(I, choices, pick, skills, welcome)} ${playHTML(I, ctx.prefs)}
       ${moreHTML(I, choices.more, sequenceEntryHTML(I, { band: pick ? band : "", role: "family" }))}
       ${school} ${familyMessagesHTML(I)} ${familyFaqHTML(I, pick)}
       ${deviceNoteHTML(I, "family")}
@@ -420,6 +443,11 @@ export function mount(root, ctx) {
       next?.scrollIntoView({ block: "start" });
       next?.focus({ preventScroll: true });
     });
+  }
+  const table = root.querySelector("[data-family-play]");
+  if (table) {
+    const { open } = mountPlay(table, ctx, { grade: getFamily(ctx.prefs).grade });
+    root.querySelector("[data-fs-play]")?.addEventListener("click", () => open("any"));
   }
   void mountPathfinders(root, ctx);
   // Luma, the family guide (lp/assets/luma), greets families here. Loaded only by this view, so it never reaches a

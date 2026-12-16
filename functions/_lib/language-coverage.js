@@ -9,7 +9,7 @@ export const LANGUAGE_COVERAGE = Object.freeze([
     direction: "ltr",
     legacyHome: true,
     corpora: {
-      ui: { total: 589, translated: 589, pct: 100, stale: 0, states: { "draft-unreviewed": 589 } },
+      ui: { total: 619, translated: 619, pct: 100, stale: 0, states: { "draft-unreviewed": 619 } },
       directions: {
         total: 2120,
         translated: 2120,
@@ -25,11 +25,11 @@ export const LANGUAGE_COVERAGE = Object.freeze([
         states: { "draft-unreviewed": 6158 },
       },
       glossary: {
-        total: 1005,
-        translated: 992,
+        total: 1006,
+        translated: 993,
         pct: 98.7,
         stale: 0,
-        states: { "draft-unreviewed": 992 },
+        states: { "draft-unreviewed": 993 },
       },
     },
     directionsByBand: {

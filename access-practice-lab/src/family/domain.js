@@ -254,12 +254,6 @@ export async function render(ctx, I, domain) {
   return {
     title: I.S(`${DOMAIN_TITLE[domain][0]} · Families`, `${DOMAIN_TITLE[domain][1]} · Familias`),
     html: html`<article class="fd-page d-${domain.toLowerCase()}" aria-labelledby="fdTitle">
-      <p class="fd-back no-print">
-        <a href="${BASE}/family-start"
-          >${icon("arrow-left")}
-          ${I.T("Back to the family page", "Volver a la página para familias")}</a
-        >
-      </p>
       <header class="fd-head">
         <span class="fd-head-ic" aria-hidden="true">${skillIcon(domain)}</span>
         <div>
@@ -272,7 +266,6 @@ export async function render(ctx, I, domain) {
       </header>
       ${switchHTML(I, domain, band)}
       ${levelHTML(I)}
-      ${picture}
       <div class="fd-top">
         ${startHTML(I, { set, minutes, band, domain })}
         <section class="fd-help" aria-labelledby="fdHelpTitle">
@@ -281,6 +274,7 @@ export async function render(ctx, I, domain) {
           ${partnerHTML(I, domain)}
         </section>
       </div>
+      ${picture}
       <section class="fd-steps" aria-labelledby="fdAllTitle">
         <h2 id="fdAllTitle">
           ${I.T(`All ${name.en.toLowerCase()} activities`, `Todas las actividades para ${name.es.toLowerCase()}`)}

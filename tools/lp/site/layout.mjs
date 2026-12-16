@@ -294,7 +294,7 @@ ${p.hero ? "" : breadcrumbs(p.crumbs)}
 <main id="main" tabindex="-1"${p.hero ? raw(' class="has-hero"') : ""}>
 ${p.hero ? heroBand(p.hero, breadcrumbs(p.crumbs)) : ""}
 ${raw(String(p.body))}
-${entry ? html`<p class="section"><a class="btn" href="${entry.href}" data-luma-handoff data-i18n="luma.entry">${entry.en}</a></p>` : ""}
+${entry ? html`<p class="section wrap"><a class="btn" href="${entry.href}" data-luma-handoff data-i18n="luma.entry">${entry.en}</a></p>` : ""}
 </main>
 ${footer(p.noSignals)}
 <div class="toast" role="status" aria-live="polite" hidden data-toast></div>

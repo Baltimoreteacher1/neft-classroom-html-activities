@@ -1,4 +1,4 @@
-// Conference Kit extras (markup only): document scans, readiness meter, listen buttons and the big-screen
+// Conference Kit extras (markup only): document scans, listen buttons and the big-screen
 // "Show my teacher" view. Behaviour lives in lp/assets/conference-extras.js. Photos stay on the device (IndexedDB).
 import { html } from "./util.mjs";
 
@@ -6,41 +6,20 @@ const bi = (o) =>
   html`<span class="fr-bi"><span class="fr-en" lang="en">${o.en}</span><span class="fr-es" lang="es">${o.es}</span></span>`;
 const b = (en, es) => bi({ en, es });
 
-// The five things that make a family "ready". The script counts these from the saved draft.
-export const READY_STEPS = [
-  { id: "topic", en: "Pick what is on your mind", es: "Elija qué le preocupa" },
-  { id: "questions", en: "Choose your questions", es: "Elija sus preguntas" },
-  { id: "child", en: "Talk with your child", es: "Hable con su hijo(a)" },
-  { id: "notes", en: "Take notes at the meeting", es: "Tome notas en la reunión" },
-  { id: "plan", en: "Make a plan together", es: "Hagan un plan juntos" },
-];
-
-export const readinessBar =
-  () => html`<section class="cx-ready no-print" aria-labelledby="cx-ready-h">
-  <h3 id="cx-ready-h" class="cx-ready-h">${b("Your progress", "Su progreso")}</h3>
-  <ol class="cx-ready-list">
-    ${READY_STEPS.map((s) => html`<li class="cx-ready-item" data-cx-ready="${s.id}"><span class="cx-ready-dot" aria-hidden="true"></span><span class="cx-ready-text">${bi(s)}</span></li>`)}
-  </ol>
-  <div class="cx-ready-bar" role="progressbar" aria-labelledby="cx-ready-h" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" data-cx-ready-bar><span class="cx-ready-fill" data-cx-ready-fill></span></div>
-  <p class="cx-ready-msg" role="status" aria-live="polite" data-cx-ready-msg></p>
-</section>`;
-
 const scanTools = () => html`<div class="cx-scan-actions no-print">
   <label class="btn btn-primary cx-scan-btn">${b("Scan with camera", "Escanear con la cámara")}<input type="file" accept="image/*" capture="environment" class="cx-file" data-cx-file multiple></label>
   <label class="btn secondary cx-scan-btn">${b("Choose a photo", "Elegir una foto")}<input type="file" accept="image/*" class="cx-file" data-cx-file multiple></label>
 </div>`;
 
 // Step 1: add and manage documents.
-export const scansBlock =
-  () => html`<section class="fr-sheet-block cx-scans" aria-labelledby="cx-scans-h" data-cx-scans="manage">
-  <h3 id="cx-scans-h">${b("My documents", "Mis documentos")}</h3>
+export const scansBlock = () => html`<div data-cx-scans="manage">
   <p class="fr-hint no-print">${b("Take a photo of a report card, a test, or a note from school. Hold the paper flat in good light. Tap what it is.", "Tome una foto de una boleta de calificaciones, un examen o una nota de la escuela. Sostenga el papel plano y con buena luz. Toque qué es.")}</p>
   ${scanTools()}
   <p class="cx-scan-status fr-hint" role="status" aria-live="polite" data-cx-scan-status></p>
   <ul class="cx-scan-list" data-cx-scan-list></ul>
   <p class="cx-scan-empty fr-hint" data-cx-scan-empty>${b("No documents yet. This is optional.", "Todavía no hay documentos. Esto es opcional.")}</p>
   <p class="fr-hint no-print cx-private">${b("Photos stay on this phone. They are not uploaded or sent to the school. “Start over” erases them.", "Las fotos se quedan en este teléfono. No se suben ni se envían a la escuela. “Empezar de nuevo” las borra.")}</p>
-</section>`;
+</div>`;
 
 // Step 4: the same documents, ready to show the teacher; plus the big-screen button.
 export const scansShowBlock =

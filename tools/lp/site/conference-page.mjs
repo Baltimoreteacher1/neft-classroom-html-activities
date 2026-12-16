@@ -15,7 +15,6 @@ import {
 import { svg } from "./conference-art.mjs";
 import {
   dialogs,
-  readinessBar,
   sayButtons,
   scansBlock,
   scansPrint,
@@ -48,7 +47,7 @@ export const conferenceGuideHero = () => ({
     { t: "Kit.", k: "fr.conf.h1c" },
   ],
   lede: {
-    t: "Pick your child's grade. Choose what you want to ask, take notes with each teacher, and leave with a plan. Your notes stay on your device.",
+    t: "Tap what is on your mind. Get good questions to ask. Take notes and leave with a plan.",
     k: "fr.conf.lede",
   },
   mini: true,
@@ -103,12 +102,28 @@ const STEPS = [
   },
   { n: 5, icon: "plan", label: { en: "Plan & share", es: "Plan y compartir" } },
 ];
+// What turns on each step's check mark (counted from the saved draft by lp/assets/conference-extras.js).
+const READY_OF_STEP = { 1: "topic", 2: "questions", 3: "child", 4: "notes", 5: "plan" };
+
+// Everything in step 1 except the topics is optional, so it stays folded until the family wants it. The script opens
+// a fold that already holds saved answers and opens them all for print.
+const fold = (
+  id,
+  icon,
+  title,
+  hint,
+  body,
+  cls = "",
+) => html`<details class="fr-sheet-block cn-opt ${cls}" data-cn-opt>
+  <summary>${ico(icon, "fr-ico cn-opt-ico")}<span class="cn-opt-text"><span class="cn-opt-title" role="heading" aria-level="3" id="${id}">${title}</span><span class="cn-opt-hint no-print">${hint}</span></span><span class="cn-opt-added no-print" data-cn-opt-added hidden>${b("Added", "Agregado")}</span></summary>
+  <div class="cn-opt-body">${body}</div>
+</details>`;
 
 const stepper = () => html`<nav class="fr-stepper no-print" aria-label="Conference kit steps">
   ${STEPS.map(
     (
       s,
-    ) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
+    ) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" data-cx-ready="${READY_OF_STEP[s.n]}" aria-current="${s.n === 1 ? "step" : "false"}">
       <span class="fr-stepper-ico" aria-hidden="true">${ico(s.icon, "fr-ico")}</span>
       <span class="fr-stepper-num" aria-hidden="true">${s.n}</span>
       <span class="fr-stepper-label"><span class="fr-stepper-n">${s.n}. </span>${bi(s.label)}${s.counter ? html` <span class="fr-count">(<span ${raw(s.counter)}>0</span>)</span>` : ""}</span>
@@ -128,9 +143,12 @@ const field = (
   ${area ? html`<textarea id="${id}" rows="${rows}" data-fr-field="${key}"></textarea>` : html`<input type="${type}" id="${id}" data-fr-field="${key}" autocomplete="off">`}
 </div>`;
 
-const stepNav = (back, next) => html`<div class="fr-step-nav no-print">
-  ${back ? html`<button type="button" class="btn secondary" data-fr-step-btn="${back.n}">← ${bi(back.label)}</button>` : html`<span></span>`}
-  ${next ? html`<button type="button" class="btn btn-primary" data-fr-step-btn="${next.n}">${bi(next.label)} →</button>` : ""}
+// One bar that stays at the bottom of the screen: back, where you are, and the next step by name.
+const actionBar =
+  () => html`<div class="cn-bar no-print" role="group" aria-label="Move between steps · Pasar de un paso a otro" data-cn-bar>
+  <button type="button" class="btn secondary cn-bar-back" data-cn-bar-back hidden>← ${b("Back", "Atrás")}</button>
+  <p class="cn-bar-status"><strong data-cn-bar-step></strong><span data-cn-bar-count></span></p>
+  <button type="button" class="btn btn-primary cn-bar-next" data-cn-bar-next>${b("Next", "Siguiente")} →</button>
 </div>`;
 
 const MIC_TIP = {
@@ -152,7 +170,13 @@ const concernsBlock = (
       )}
     </div>`,
   )}
-  <p class="cn-topic-status fr-hint" role="status" aria-live="polite" data-cn-topic-status></p>
+  <div class="cn-ready-qs" data-cn-ready-qs hidden>
+    <p role="status" aria-live="polite" data-cn-topic-status></p>
+    <div class="cn-ready-acts">
+      <button type="button" class="btn btn-primary" data-fr-step-btn="2">${b("See my questions", "Ver mis preguntas")} →</button>
+      <button type="button" class="btn secondary" data-cx-show-open>${b("Show the teacher now", "Mostrar al maestro ahora")}</button>
+    </div>
+  </div>
 </section>`;
 
 // What the summary, the step-4 recap and the Word export need to name scores in the reading language.
@@ -174,10 +198,13 @@ export const conferenceScoresData = () => ({
 
 // Step 1 — i-Ready placements and the class grade, what the placements mean, and questions to ask about them.
 // Fields use data-fr-field (saved with the draft, read by the summary and the Word export).
-const scoresBlock =
-  () => html`<section class="fr-sheet-block cn-scores" aria-labelledby="cn-scores-h">
-  <h3 id="cn-scores-h">${bi(SC.title)}</h3>
-  <p class="fr-hint no-print">${bi(SC.hint)}</p>
+const scoresBlock = () =>
+  fold(
+    "cn-scores-h",
+    "plan",
+    bi(SC.title),
+    b("i-Ready and class grades", "i-Ready y calificaciones"),
+    html`<p class="fr-hint no-print">${bi(SC.hint)}</p>
   <div class="cn-score-grid">
     ${SCORE_SUBJECTS.map((s) => {
       const pid = `cn-${SCORE_FIELDS.placement(s)}`;
@@ -213,13 +240,17 @@ const scoresBlock =
       ${SC.questions.map((q) => html`<li class="fr-q-item"><label class="fr-q-label"><input type="checkbox" data-fr-score-q="${q.id}"><span class="fr-q-text">${bi(q)}</span></label></li>`)}
     </ul>
   </div>
-</section>`;
+`,
+    "cn-scores",
+  );
 
-const teachersBlock = (
-  panels,
-) => html`<section class="fr-sheet-block cn-teachers" aria-labelledby="cn-teachers-h">
-  <h3 id="cn-teachers-h">${b("Who will you meet?", "¿Con quién se reunirá?")}</h3>
-  <p class="fr-hint no-print">${b("Add each teacher. Each one gets their own notes page in step 4.", "Agregue a cada maestro. Cada uno tendrá su propia página de notas en el paso 4.")}</p>
+const teachersBlock = (panels) =>
+  fold(
+    "cn-teachers-h",
+    "faces",
+    b("Who will you meet?", "¿Con quién se reunirá?"),
+    b("Each teacher gets a notes page", "Cada maestro tiene su página de notas"),
+    html`<p class="fr-hint no-print">${b("Add each teacher. Each one gets their own notes page in step 4.", "Agregue a cada maestro. Cada uno tendrá su propia página de notas en el paso 4.")}</p>
   <ul class="cn-teacher-list" data-cn-teacher-list aria-live="polite"></ul>
   <div class="cn-add-teacher no-print" role="group" aria-labelledby="cn-add-h">
     <h4 id="cn-add-h" class="cn-add-h">${b("Add a teacher", "Agregar un maestro")}</h4>
@@ -238,7 +269,9 @@ const teachersBlock = (
     </div>
     <button type="button" class="btn btn-primary" data-cn-add-teacher>${b("+ Add this teacher", "+ Agregar este maestro")}</button>
   </div>
-</section>`;
+`,
+    "cn-teachers",
+  );
 
 const subjectCard = (
   g,
@@ -363,20 +396,10 @@ export function conferenceGuidePage(data) {
     );
 
   return html`<div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="en" data-fr-active-grade="k-1" data-fr-step="1">
-  <div class="fr-grade-dock no-print">${gradePicker(data.familyResources.grades, "conf")}</div>
-  <p class="cn-save-ribbon no-print" role="status" aria-live="polite" data-fr-save-status>${b("Saved on this phone. Nothing is sent to the school.", "Guardado en este teléfono. No se envía nada a la escuela.")}</p>
-  <section class="cn-start-coach no-print" aria-labelledby="cn-start-h">
-    <h3 id="cn-start-h">${b("Start in two minutes", "Empiece en dos minutos")}</h3>
-    <ol class="cn-start-steps">
-      <li><span class="cn-start-n" aria-hidden="true">1</span><span>${b("Pick your child’s grade above.", "Elija el grado de su hijo o hija arriba.")}</span></li>
-      <li><span class="cn-start-n" aria-hidden="true">2</span><span>${b("Tap what is on your mind. One tap is enough.", "Toque qué le preocupa. Un toque basta.")}</span></li>
-      <li><span class="cn-start-n" aria-hidden="true">3</span><span>${b("Add who you will meet, then go to Questions.", "Agregue con quién se reunirá y pase a Preguntas.")}</span></li>
-    </ol>
-    <p class="cn-start-cta"><button type="button" class="btn btn-primary" data-fr-step-btn="2">${b("Skip to questions", "Ir a las preguntas")}</button></p>
-    <p class="fr-hint">${b("Notes stay on this phone. Nothing is sent to the school from this page.", "Las notas quedan en este teléfono. Esta página no envía nada a la escuela.")}</p>
-  </section>
+  <div class="fr-grade-dock no-print">${gradePicker(data.familyResources.grades, "conf")}
+    <p class="cn-save-ribbon" role="status" aria-live="polite" data-fr-save-status>${b("Saved on this phone. Nothing is sent to the school.", "Guardado en este teléfono. No se envía nada a la escuela.")}</p>
+  </div>
   ${stepper()}
-  ${readinessBar()}
 
   <article class="fr-sheet" aria-labelledby="fr-sheet-title">
     <header class="fr-sheet-head">
@@ -391,29 +414,35 @@ export function conferenceGuidePage(data) {
 
     <div class="fr-step-pane" data-fr-step-pane="1">
       ${concernsBlock(panels)}
-      <section class="fr-sheet-block" aria-labelledby="fr-meta-h">
-        <h3 id="fr-meta-h">${b("Conference details", "Datos de la conferencia")}</h3>
-        <div class="fr-form-grid">
+      <p class="cn-opt-lead no-print">${b("Want to add more? Everything below is optional.", "¿Quiere agregar más? Todo lo de abajo es opcional.")}</p>
+      ${fold(
+        "fr-meta-h",
+        "ready",
+        b("Conference details", "Datos de la conferencia"),
+        b("Date, name, free interpreter", "Fecha, nombre, intérprete gratis"),
+        html`<div class="fr-form-grid">
           ${field("fr-child", "child", "Child's first name or nickname (optional)", "Nombre o apodo de su hijo o hija (opcional)")}
           ${field("fr-date", "date", "Date and time of the meeting", "Fecha y hora de la reunión", { type: "datetime-local" })}
           ${field("fr-interpreter", "interpreter", "Do you need a free interpreter? Which language?", "¿Necesita un intérprete gratis? ¿En qué idioma?", { hint: { en: "You have the right to one. Ask the school before the meeting.", es: "Usted tiene derecho a uno. Pídalo a la escuela antes de la reunión." } })}
-        </div>
-      </section>
-      ${scoresBlock()}
-      ${scansBlock()}
+        </div>`,
+      )}
       ${teachersBlock(panels)}
-      <section class="fr-sheet-block" aria-labelledby="fr-about-h">
-        <h3 id="fr-about-h">${b("What makes my child shine", "Lo que hace brillar a mi hijo o hija")}</h3>
-        <p class="fr-hint no-print">${b("Tap what fits. Teachers love to hear this first.", "Toque lo que corresponda. A los maestros les gusta escuchar esto primero.")}</p>
+      ${fold("cx-scans-h", "share", b("My documents", "Mis documentos"), b("Photos of a report card, test or note", "Fotos de una boleta, un examen o una nota"), scansBlock(), "cx-scans")}
+      ${scoresBlock()}
+      ${fold(
+        "fr-about-h",
+        "star",
+        b("What makes my child shine", "Lo que hace brillar a mi hijo o hija"),
+        b("Strengths, interests, your goal", "Fortalezas, intereses, su meta"),
+        html`<p class="fr-hint no-print">${b("Tap what fits. Teachers love to hear this first.", "Toque lo que corresponda. A los maestros les gusta escuchar esto primero.")}</p>
         <div class="fr-chip-grid" role="group" aria-label="Child strengths">
           ${first.strengths.map((c) => html`<label class="fr-check-chip"><input type="checkbox" data-fr-strength="${c.id}"><span>${bi(c)}</span></label>`)}
         </div>
         <div class="fr-form-grid">
           ${field("fr-home-works", "homeWorks", "What works well at home / interests", "Qué funciona bien en casa / intereses", { area: true })}
           ${field("fr-top-goal", "topGoal", "My most important goal or question today", "Mi meta o pregunta más importante de hoy", { area: true })}
-        </div>
-      </section>
-      ${stepNav(null, STEPS[1])}
+        </div>`,
+      )}
     </div>
 
     <div class="fr-step-pane" data-fr-step-pane="2">
@@ -422,7 +451,6 @@ export function conferenceGuidePage(data) {
         <p class="fr-hint no-print">${b("Tap a subject to see questions for this grade. Check the 3 to 5 that matter most. You can add your own.", "Toque una materia para ver preguntas de este grado. Marque las 3 a 5 que más le importan. Puede agregar las suyas.")}</p>
         ${panels((m) => html`<div class="fr-subj-list">${m.subjects.map((s) => subjectCard(m.grade.id, s))}</div>`)}
       </section>
-      ${stepNav(STEPS[0], STEPS[2])}
     </div>
 
     <div class="fr-step-pane" data-fr-step-pane="3">
@@ -439,7 +467,6 @@ export function conferenceGuidePage(data) {
           ${childPage(m)}`,
         )}
       </section>
-      ${stepNav(STEPS[1], STEPS[3])}
     </div>
 
     <div class="fr-step-pane" data-fr-step-pane="4">
@@ -481,7 +508,6 @@ export function conferenceGuidePage(data) {
           <p class="fr-hint no-print"><a href="/access-guide/families/resources/">${b("Read all of your rights", "Lea todos sus derechos")}</a></p>
         </details>
       </section>
-      ${stepNav(STEPS[2], STEPS[4])}
     </div>
 
     <div class="fr-step-pane" data-fr-step-pane="5">
@@ -500,10 +526,10 @@ export function conferenceGuidePage(data) {
         <pre class="cn-summary" data-cn-summary tabindex="0"></pre>
       </section>
       ${shareActions()}
-      ${stepNav(STEPS[3], null)}
     </div>
     ${scansPrint()}
   </article>
+  ${actionBar()}
   ${dialogs()}
 
   <p class="muted fr-draft-note no-print">${b("Spanish on this page is a draft awaiting review by a native speaker.", "El español de esta página es un borrador pendiente de revisión por un hablante nativo.")}</p>
