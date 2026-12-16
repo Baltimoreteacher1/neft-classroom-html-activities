@@ -1,0 +1,267 @@
+/* Family homework, Learning Lab shell: problem trail, "How sure are you?", folded help and the unit's own color
+   (behavior in homework-lab.practice.js). The unit accent is decoration only; text and controls keep the ink colors. */
+
+/* ---- the unit's color and picture ---- */
+html[data-hw-practice] .problem-section.card {
+  background: var(--lab-sheet) linear-gradient(var(--unit-accent), var(--unit-accent)) no-repeat var(--lab-pad) 0 / 4rem 4px;
+}
+html[data-hw-practice] .hw-hero .hw-hero-kicker .fm-motif {
+  inline-size: 2.25rem;
+}
+html[data-hw-practice] .homework-tab-panels .fp-head h2::after {
+  content: "";
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 4px;
+  margin-block-start: 6px;
+  border-radius: 2px;
+  background: var(--unit-accent);
+}
+
+/* ---- problem trail: replaces the three level bars ---- */
+html[data-hw-practice] .hw-levelstrip .hw-levels {
+  display: none;
+}
+html[data-hw-practice] .hw-levelstrip:not(:has(.hw-levelup)) {
+  display: none;
+}
+html[data-hw-practice] #fp_sets_nav {
+  align-items: flex-end;
+  gap: 12px;
+}
+html[data-hw-practice] #fp_sets_nav .fp-nav-arrow {
+  flex: 0 0 44px;
+  margin-block-end: 1.9rem;
+}
+.hw-trail {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+.hw-trail__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+}
+.hw-trail__group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.hw-trail__name,
+.hw-trail__name * {
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.3 var(--lab-body);
+}
+.hw-trail__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.hw-trail__dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.hw-trail__dot i {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--lab-edge);
+  border-radius: 50%;
+  background: var(--lab-sheet);
+  color: var(--lab-ink);
+  font: 700 var(--fm-fs-sm) / 1 var(--lab-body);
+  transition:
+    transform 0.2s ease-out,
+    background-color 0.2s ease-out;
+}
+.hw-trail__dot:hover i {
+  border-color: var(--lab-teal);
+}
+.hw-trail__dot[data-state="open"] i {
+  border-style: dashed;
+}
+.hw-trail__dot:is([data-state="done"], [data-state="fixed"]) i {
+  border-color: var(--lab-teal);
+  background: var(--lab-teal);
+  color: var(--lab-on-teal);
+}
+.hw-trail__dot[aria-current] i {
+  border-color: var(--lab-ink);
+  box-shadow:
+    0 0 0 2px var(--lab-bg),
+    0 0 0 4px var(--lab-teal);
+  transform: scale(1.08);
+}
+.hw-trail__dot:focus-visible {
+  outline: 3px solid var(--fm-focus, currentColor);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+.hw-trail__status {
+  max-width: none;
+  margin: 4px 0 0;
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+}
+html[data-hw-practice] #fp_sets_nav .hw-trail__status .fp-step-indicator {
+  color: inherit;
+  font: inherit;
+}
+
+/* ---- how sure are you? ---- */
+html[data-hw-practice] .problem-section > .problem-check-row:has(> .hw-sure) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px 24px;
+}
+html[data-hw-practice] .problem-section > .problem-check-row > :not(.btn-check-one, .hw-sure) {
+  flex-basis: 100%;
+}
+html[data-hw-practice] .problem-section:is(.correct, .reviewed) > .problem-check-row:has(> .hw-sure) {
+  display: none;
+}
+.hw-sure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hw-sure__q,
+.hw-sure__q * {
+  color: var(--lab-muted);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+}
+.hw-sure button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--lab-edge);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-sm) / 1.2 var(--lab-body);
+  cursor: pointer;
+}
+.hw-sure button:hover {
+  border-color: var(--lab-teal);
+}
+.hw-sure button[aria-pressed="true"] {
+  border-color: var(--lab-teal);
+  background: var(--lab-tint);
+  box-shadow: inset 0 0 0 1px var(--lab-teal);
+}
+.hw-sure button:focus-visible,
+.hw-fold:focus-visible {
+  outline: 3px solid var(--fm-focus, currentColor);
+  outline-offset: 2px;
+}
+.hw-sure-reply {
+  max-width: 60ch;
+  margin: 12px 0 16px;
+  padding-inline-start: 12px;
+  border-inline-start: 4px solid var(--unit-accent);
+  color: var(--lab-ink);
+  font: 600 var(--fm-fs-md) / 1.5 var(--lab-body);
+}
+.hw-sure-reply:empty {
+  display: none;
+}
+
+/* ---- calmer mistakes: feedback takes the full row, extra help waits until it is opened ---- */
+html[data-hw-practice] .problem-section .mc-options > :not(.mc-option-label) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+html[data-hw-practice] .problem-section [data-lab-fold] {
+  width: auto;
+  max-width: none;
+  margin-block: 0;
+}
+html[data-hw-practice] .problem-section [data-lab-fold="closed"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hw-practice] .problem-section [data-lab-fold="closed"] > :not(.hw-fold) {
+  display: none;
+}
+html[data-hw-practice] .problem-section:is(.correct, .reviewed) [data-lab-fold="closed"] {
+  display: none;
+}
+.hw-fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-block-start: 1px solid var(--lab-rule);
+  background: transparent;
+  color: var(--lab-teal);
+  font: 600 var(--fm-fs-sm) / 1.4 var(--lab-body);
+  text-align: start;
+  cursor: pointer;
+}
+.hw-fold::after {
+  content: "+";
+  margin-inline-start: auto;
+  color: var(--lab-ink);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.hw-fold[aria-expanded="true"]::after {
+  content: "\2212";
+}
+/* When the tutor is only guessing at the cause it asks first, so it must not also name a mistake. */
+html[data-hw-practice] .fmr-header:has(+ .fmr-diag) .fmr-title {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  html[data-hw-practice] #fp_sets_nav {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+  }
+  .hw-trail {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  html[data-hw-practice] #fp_sets_nav .fp-nav-arrow {
+    grid-row: 2;
+    margin: 0;
+  }
+  html[data-hw-practice] #fp_sets_nav .fp-nav-arrow:last-child {
+    grid-column: 3;
+  }
+  .hw-trail__row {
+    gap: 8px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-trail__dot i {
+    transition: none;
+  }
+}
+@media print {
+  .hw-trail,
+  .hw-sure,
+  .hw-sure-reply,
+  .hw-fold {
+    display: none !important;
+  }
+}
