@@ -280,7 +280,12 @@ export function mount(root, ctx) {
   if (!ctx.route.grades) {
     // Returning learners go straight to their last room unless they came here to change grade (?doors=1).
     const last = readLast();
-    if (last && !/[?&]doors=1/.test(location.search)) { location.replace(href(last.room || "", last.band)); return; }
+    if (last && !/[?&]doors=1/.test(location.search)) {
+      // Resume in place: swap this entry for the room (no page reload, no extra history entry) and let the router draw it.
+      history.replaceState(history.state, "", href(last.room || "", last.band));
+      window.dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+      return;
+    }
     const art = host.querySelector("[data-museum-parallax]");
     if (art && !reduced) {
       const layer = art.querySelector("[data-museum-layer]");
