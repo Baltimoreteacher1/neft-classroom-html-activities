@@ -427,9 +427,12 @@ function nextStepBarHTML(I, steps, missionId) {
   </div>`;
 }
 
-/** The picture is shown unless the student hid it or calm motion is on and they have not chosen. */
+/**
+ * The picture is shown unless the student hid it. Calm motion quiets the animation (stage-motion.js and the CSS), it does not
+ * remove the scene: the Look step's clues sit on that picture, and hiding it left an empty box with invisible buttons.
+ */
 function artIsHidden() {
-  return ui.artHidden === null ? reducedMotion() : ui.artHidden;
+  return ui.artHidden === true;
 }
 
 const lowerFirst = (t) => String(t || "").replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase());

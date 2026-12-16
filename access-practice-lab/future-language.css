@@ -3334,7 +3334,8 @@ a.fl-row:focus-visible,
   content: "✓";
   font-weight: 800;
 }
-.fl-mission-shell[data-fl-art="off"] .fl-stage-visual,
+/* The world scene carries the clue buttons, so "pictures off" never removes it. */
+.fl-mission-shell[data-fl-art="off"] .fl-stage-visual:not(.fl-world-frame > .fl-stage-visual),
 .fl-mission-shell[data-fl-art="off"] .fl-char {
   display: none;
 }
