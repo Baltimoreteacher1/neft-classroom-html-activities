@@ -101,7 +101,7 @@ export function hubHTML(I, grade, state) {
       <section aria-labelledby="gpListH">
         <div class="gp-list-head">
           <h2 id="gpListH">${I.T(`${grade.name[0]} lessons`, `Lecciones de ${grade.name[1]}`)}</h2>
-          <p>${ringHTML(done, total, { size: 40, label: I.S(`${done} of ${total} lessons finished`, `${done} de ${total} lecciones terminadas`) })}
+          <p>${ringHTML(done, total, { size: 64, label: I.S(`${done} of ${total} lessons finished`, `${done} de ${total} lecciones terminadas`) })}
             <span>${I.T(`${done} of ${total} finished. More than ${answers} practice answers.`, `${done} de ${total} terminadas. Más de ${answers} respuestas de práctica.`)}</span></p>
         </div>
         <ol class="gp-cards">

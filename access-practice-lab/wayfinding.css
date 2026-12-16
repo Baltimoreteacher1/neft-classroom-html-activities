@@ -858,3 +858,56 @@
   align-items: center;
   min-height: 2.75rem;
 }
+
+/* The page you are on sits on the same line as the links before it. */
+.crumbs ol [aria-current="page"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+/* Longer words (Spanish, larger text) move to a second line instead of pushing the menu button off the screen. */
+@media (min-width: 1101px) {
+  html body .lab-top {
+    flex-wrap: wrap;
+  }
+}
+/* Laptop widths: the top row drops the word beside the grade picker (the picker says "Choose") and tightens its links, so
+   the menu button stays on the same line. */
+@media (min-width: 1250px) and (max-width: 1919px) {
+  .lab-top .lab-tools > .grade-select > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1250px) and (max-width: 1500px) {
+  html body .lab-top .lab-tools > .top-link.top-aud {
+    padding-inline: 0.25rem !important;
+    font-size: 1rem !important;
+  }
+  html body .lab-top .lab-tools > .grade-select {
+    gap: 0;
+    padding-inline: 0.2rem;
+  }
+  html body .lab-top .lab-tools > .grade-select select {
+    inline-size: 6.9rem;
+    padding-inline: 0.4rem 1.2rem;
+  }
+  html body .lab-top .lab-tools > :is(.lab-search-btn, .lab-read-btn, .lab-comfort-btn) {
+    padding-inline: 0.35rem !important;
+  }
+  html body .lab-top .lab-tools > .lang-switch .lang-btn {
+    padding-inline: 0.35rem;
+  }
+}
+/* The first-visit language strip wraps on a phone instead of running past the edge. */
+@media (max-width: 480px) {
+  .lang-banner,
+  .lang-banner > * {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+}

@@ -509,7 +509,7 @@ export const backLinkHTML = (href, L = I) =>
 // `back: false` for a bar that draws its own back link (the Future Language Lab bar).
 export const crumbsHTML = (items, { i18n = null, back = true } = {}) => {
   const trail = items.map(([label, href], i) => (i === 0 && href && LAB_HOME.test(href) ? [(i18n || I).S("Home", "Inicio"), `${BASE}/`] : [label, href]));
-  const hub = hubBackHTML(i18n || I);
+  const hub = back ? hubBackHTML(i18n || I) : "";
   const parent = back && !hub && trail.length > 1 ? trail.slice(0, -1).reverse().find(([, href]) => href)?.[1] : "";
   return html`<nav class="crumbs" aria-label="${(i18n || I).S("Breadcrumb", "Ruta de navegación")}">
     ${parent ? backLinkHTML(parent, i18n || I) : ""}<ol>
