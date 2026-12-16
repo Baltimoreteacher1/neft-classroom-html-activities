@@ -6,14 +6,18 @@ import assert from "node:assert/strict";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BAND_PICKS } from "../access-practice-lab/src/art-museum/masters-bands.js";
 import {
+  bandsOf,
   becomeChoices,
   brushHint,
   brushMatches,
   checkBecome,
   checkCard,
   cleanMasters,
+  GENRES,
   INTENTS,
+  isPickFor,
   questionShape,
   routeQuestion,
   stationsDone,
@@ -23,7 +27,9 @@ import {
   voiceRound,
   WORKS,
   workOf,
+  worksFor,
 } from "../access-practice-lab/src/art-museum/masters-model.js";
+import { GRADE_BANDS } from "../access-practice-lab/src/art-museum/model.js";
 
 const LAB = join(fileURLToPath(new URL("..", import.meta.url)), "access-practice-lab");
 let n = 0;
@@ -33,19 +39,44 @@ const t = (name, fn) => {
   console.log(`  ok  ${name}`);
 };
 
-t("24 artworks with unique ids, images, thumbnails and licence records", () => {
-  assert.equal(WORKS.length, 24);
-  assert.equal(new Set(WORKS.map((w) => w.id)).size, 24);
+t("48 artworks with unique ids, images, thumbnails and licence records", () => {
+  assert.equal(WORKS.length, 48);
+  assert.equal(new Set(WORKS.map((w) => w.id)).size, 48);
   for (const w of WORKS) {
     for (const f of [`masterworks/${w.id}.webp`, `masterworks/thumbs/${w.id}.webp`]) {
       assert.ok(existsSync(join(LAB, f)), `${f} missing`);
       assert.ok(statSync(join(LAB, f)).size < 320_000, `${f} is too heavy for a Chromebook`);
     }
-    assert.match(w.credit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, w.id);
+    assert.match(
+      w.credit.source,
+      /^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|www\.artic\.edu\/artworks\/\d+$)/,
+      w.id,
+    );
+    if (w.credit.source.includes("artic.edu")) assert.equal(w.credit.license, "CC0", w.id);
     assert.ok(["Public domain", "CC0"].includes(w.credit.license), w.id);
     assert.ok(w.w > 0 && w.h > 0, w.id);
   }
 });
+
+t(
+  "every artwork is picked for at least one grade band, and every band has a full wall of picks",
+  () => {
+    for (const w of WORKS) {
+      assert.ok(bandsOf(w).length > 0, `${w.id} has no grade band`);
+      for (const b of bandsOf(w)) assert.ok(GRADE_BANDS.includes(b), `${w.id}: unknown band ${b}`);
+      assert.ok(w.tags.length && w.tags.every((g) => GENRES.includes(g)), `${w.id} tags`);
+    }
+    for (const id of Object.keys(BAND_PICKS))
+      assert.ok(workOf(id), `BAND_PICKS names a missing artwork: ${id}`);
+    for (const b of GRADE_BANDS) {
+      const picks = WORKS.filter((w) => isPickFor(w, b));
+      assert.ok(picks.length >= 10, `band ${b} has only ${picks.length} picks`);
+      const order = worksFor(b);
+      assert.equal(order.length, WORKS.length, `worksFor(${b}) keeps every artwork`);
+      assert.deepEqual(order.slice(0, picks.length), picks, `worksFor(${b}) shows picks first`);
+    }
+  },
+);
 
 t("every artwork has bilingual text, five regions, voices and all nine answers with facts", () => {
   for (const w of WORKS) {

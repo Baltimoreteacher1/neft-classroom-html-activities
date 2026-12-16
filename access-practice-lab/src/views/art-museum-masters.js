@@ -23,8 +23,11 @@ import {
   studioCards,
   voiceRound,
   withEntry,
+  isPickFor,
   workOf,
+  worksFor,
 } from "../art-museum/masters-model.js";
+import { BAND_DEMAND } from "../art-museum/model.js";
 import { canSpeak, speak, stop as stopSpeech } from "../speech.js";
 import { BASE, html, raw, safeJson, storage, toHtml } from "../util.js";
 import { artworkEntry, challengeHref, teachHref } from "../art-museum/curator-catalog.js";
@@ -94,7 +97,10 @@ const freshUi = (id) => ({
 // ── gallery ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 function galleryHTML(I, band, state, hrefFor) {
   const cards = studioCards(state);
-  const pick = WORKS[(new Date().getDate() * 7) % WORKS.length];
+  const picks = WORKS.filter((w) => isPickFor(w, band));
+  const pool = picks.length ? picks : WORKS;
+  const pick = pool[(new Date().getDate() * 7) % pool.length];
+  const level = BAND_DEMAND[band] || BAND_DEMAND["6-8"];
   const hero = [
     "hokusai-wave",
     "vangogh-starry",
@@ -112,7 +118,7 @@ function galleryHTML(I, band, state, hrefFor) {
     <section class="mta-hero">
       <div class="mta-hero-copy">
         <p class="mta-kicker">
-          ${I.T("New wing · 24 real masterpieces", "Nueva sala · 24 obras maestras reales")}
+          ${I.T(`New wing · ${WORKS.length} real masterpieces`, `Nueva sala · ${WORKS.length} obras maestras reales`)}
         </p>
         <h1>${I.T("Meet the Artists", "Conoce a los artistas")}</h1>
         <p>
@@ -148,12 +154,20 @@ function galleryHTML(I, band, state, hrefFor) {
         <button type="button" class="mta-chip is-on" data-mta-filter="" aria-pressed="true">
           ${I.T("All", "Todas")}
         </button>
+        ${
+          picks.length
+            ? html`<button type="button" class="mta-chip" data-mta-filter="pick" aria-pressed="false">
+                <span aria-hidden="true">⭐</span> ${I.T(`Picked for ${level.labelEn}`, `Elegidas para ${level.labelEs}`)}
+              </button>`
+            : ""
+        }
         ${GENRES.map((g) => html`<button type="button" class="mta-chip" data-mta-filter="${g}" aria-pressed="false">${I.T(GENRE_LABEL[g][0], GENRE_LABEL[g][1])}</button>`)}
       </div>
       <ul class="mta-grid">
-        ${WORKS.map((w) => {
+        ${worksFor(band).map((w) => {
           const n = doneCount(w, entryOf(state, w.id));
-          return html`<li data-mta-tags="${w.tags.join(" ")}">
+          const picked = isPickFor(w, band);
+          return html`<li data-mta-tags="${[...w.tags, ...(picked ? ["pick"] : [])].join(" ")}">
             <a class="mta-tile" href="${workHref(band, w.id)}">
               <span class="mta-tile-img"
                 ><img
@@ -164,6 +178,7 @@ function galleryHTML(I, band, state, hrefFor) {
                   loading="lazy"
                   decoding="async"
               /></span>
+              ${picked ? html`<span class="mta-pick"><span aria-hidden="true">⭐</span> ${I.T(`Picked for ${level.labelEn}`, `Elegida para ${level.labelEs}`)}</span>` : ""}
               <span class="mta-tile-title">${I.T(w.title.en, w.title.es)}</span>
               <span class="mta-tile-meta">${w.artist} · ${I.T(w.year.en, w.year.es)}</span>
               <span class="mta-tile-meta"

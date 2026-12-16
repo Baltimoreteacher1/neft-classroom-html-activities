@@ -1,6 +1,7 @@
 // Where each Meet the Artists image comes from. Generated once from the Wikimedia Commons file pages (licence
-// metadata checked at download, 2026-12-10). Every image is public domain or CC0; the files in /masterworks/ are
-// resized WebP copies.
+// metadata checked at download, 2026-12-10) and, for the second collection (2026-12-16), from the Commons file pages
+// and the Art Institute of Chicago API (is_public_domain checked; the museum releases those images as CC0). Every
+// image is public domain or CC0; the files in /masterworks/ are resized WebP copies.
 export const CREDITS = Object.freeze({
   "afklint-7": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Hilma_af_Klint_-_The_Ten_Largest_No._7_-_Adulthood_-_1907.jpg" },
   "bayeux-comet": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_scene32_Halley_comet.jpg" },
@@ -26,4 +27,29 @@ export const CREDITS = Object.freeze({
   "vangogh-starry": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:VanGogh-starry_night_ballance1.jpg" },
   "velasco-valley": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mar%C3%ADa_Velasco_-_Valle_de_M%C3%A9xico_-_1877_-_Museo_Nacional_de_Arte_-_MUNAL.jpg" },
   "vermeer-milkmaid": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg" },
+  // Second collection, 2026-12-16
+  "acoma-parrot": { license: "CC0", source: "https://www.artic.edu/artworks/189293" },
+  "aztec-stone": { license: "CC0", source: "https://www.artic.edu/artworks/75644" },
+  "benin-plaque": { license: "CC0", source: "https://www.artic.edu/artworks/15457" },
+  "bonheur-lion": { license: "CC0", source: "https://www.artic.edu/artworks/70989" },
+  "caillebotte-rain": { license: "CC0", source: "https://www.artic.edu/artworks/20684" },
+  "egypt-cat": { license: "CC0", source: "https://www.artic.edu/artworks/5522" },
+  "havell-duck": { license: "CC0", source: "https://www.artic.edu/artworks/183041" },
+  "hiroshige-shower": { license: "CC0", source: "https://www.artic.edu/artworks/64447" },
+  "ilkhanid-mihrab": { license: "CC0", source: "https://www.artic.edu/artworks/72855" },
+  "marc-bull": { license: "CC0", source: "https://www.artic.edu/artworks/61204" },
+  "moche-portrait": { license: "CC0", source: "https://www.artic.edu/artworks/91620" },
+  "seurat-jatte": { license: "CC0", source: "https://www.artic.edu/artworks/27992" },
+  "tlingit-blanket": { license: "CC0", source: "https://www.artic.edu/artworks/86812" },
+  "arcimboldo-vertumnus": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo_-_Rudolf_II_of_Habsburg_as_Vertumnus_-_Google_Art_Project.jpg" },
+  "cassatt-armchair": { license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Mary_Cassatt,_Little_Girl_in_a_Blue_Armchair,_1878,_NGA_61368.jpg" },
+  "durer-hare": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Hare,_1502_-_Google_Art_Project.jpg" },
+  "fan-travelers": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Fan_Kuan_-_Travelers_Among_Mountains_and_Streams_-_Google_Art_Project.jpg" },
+  "hicks-kingdom": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Edward_Hicks_-_Peaceable_Kingdom_-_Google_Art_Project.jpg" },
+  "jakuchu-rooster": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:It%C5%8D_Jakuch%C5%AB_-_Rooster_and_Hen_with_Hydrangeas_(Colorful_Realm_of_Living_Beings).jpg" },
+  "kim-ssireum": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Danwon-Ssireum.jpg" },
+  "kuniyoshi-skeleton": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Takiyasha_the_Witch_and_the_Skeleton_Spectre,_by_Utagawa_Kuniyoshi.jpg" },
+  "lewis-arrowmaker": { license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Edmonia_Lewis,_%22The_Old_Arrow_Maker%22_2008_15v1.jpg" },
+  "powers-quilt": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Harriet_Powers_-_Pictorial_quilt_-_Google_Art_Project.jpg" },
+  "varma-musicians": { license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma,_Galaxy_of_Musicians.jpg" },
 });

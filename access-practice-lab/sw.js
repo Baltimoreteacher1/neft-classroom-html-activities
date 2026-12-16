@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "df2d70669943";
+const BUILD_HASH = "3a20e1927538";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=c7c32",
   "/access-practice-lab/home.css?v=4414b",
@@ -433,10 +433,14 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/art-museum/hotspots.js?v=d1398",
   "/access-practice-lab/src/art-museum/interview-model.js?v=641d0",
   "/access-practice-lab/src/art-museum/lab-model.js?v=92278",
-  "/access-practice-lab/src/art-museum/masters-credits.js?v=0d795",
+  "/access-practice-lab/src/art-museum/masters-bands.js?v=6247a",
+  "/access-practice-lab/src/art-museum/masters-credits.js?v=e1022",
   "/access-practice-lab/src/art-museum/masters-data-a.js?v=786ec",
   "/access-practice-lab/src/art-museum/masters-data-b.js?v=d517c",
-  "/access-practice-lab/src/art-museum/masters-model.js?v=d07f6",
+  "/access-practice-lab/src/art-museum/masters-data-c.js?v=add4e",
+  "/access-practice-lab/src/art-museum/masters-data-d.js?v=bc343",
+  "/access-practice-lab/src/art-museum/masters-data-e.js?v=12bea",
+  "/access-practice-lab/src/art-museum/masters-model.js?v=4da6a",
   "/access-practice-lab/src/art-museum/model.js?v=9f320",
   "/access-practice-lab/src/art-museum/play-model.js?v=da8cd",
   "/access-practice-lab/src/art-museum/raised-drawing.js?v=4d4c2",
@@ -1810,13 +1814,13 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/art-museum-kit.js?v=47ff6",
   "/access-practice-lab/src/views/art-museum-lab.js?v=52819",
   "/access-practice-lab/src/views/art-museum-masters-stations.js?v=183aa",
-  "/access-practice-lab/src/views/art-museum-masters.js?v=7fe94",
+  "/access-practice-lab/src/views/art-museum-masters.js?v=693d0",
   "/access-practice-lab/src/views/art-museum-play.js?v=12f5d",
   "/access-practice-lab/src/views/art-museum-studio.js?v=22bd0",
   "/access-practice-lab/src/views/art-museum-teach.js?v=a1958",
   "/access-practice-lab/src/views/art-museum-terms.js?v=dc544",
   "/access-practice-lab/src/views/art-museum-zoom.js?v=c81fa",
-  "/access-practice-lab/src/views/art-museum.js?v=1a2bf",
+  "/access-practice-lab/src/views/art-museum.js?v=87257",
   "/access-practice-lab/src/views/assess.js?v=7010f",
   "/access-practice-lab/src/views/avatar-panel.js?v=87a27",
   "/access-practice-lab/src/views/benchmark-panel.js?v=8bfd0",

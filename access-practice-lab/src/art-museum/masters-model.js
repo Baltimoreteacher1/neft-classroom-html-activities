@@ -11,6 +11,10 @@ import { BAND_DEMAND } from "./model.js";
 import { CREDITS } from "./masters-credits.js";
 import { WORKS_A } from "./masters-data-a.js";
 import { WORKS_B } from "./masters-data-b.js";
+import { WORKS_C } from "./masters-data-c.js";
+import { WORKS_D } from "./masters-data-d.js";
+import { WORKS_E } from "./masters-data-e.js";
+import { BAND_PICKS } from "./masters-bands.js";
 
 export const STATIONS = Object.freeze(["brush", "wake", "ask", "become", "card"]);
 export const INTENTS = Object.freeze([
@@ -60,10 +64,20 @@ function normalizeWork(w) {
   });
 }
 
-export const WORKS = Object.freeze([...WORKS_A, ...WORKS_B].map(normalizeWork));
+export const WORKS = Object.freeze(
+  [...WORKS_A, ...WORKS_B, ...WORKS_C, ...WORKS_D, ...WORKS_E].map(normalizeWork),
+);
 export const workOf = (id) => WORKS.find((w) => w.id === id) || null;
 export const worksIn = (genre) =>
   GENRES.includes(genre) ? WORKS.filter((w) => w.tags.includes(genre)) : WORKS;
+/** Grade bands a work is picked for (it stays open to every band; this only decides what is shown first). */
+export const bandsOf = (work) => BAND_PICKS[work.id] || [];
+export const isPickFor = (work, band) => bandsOf(work).includes(band);
+/** The whole collection with this band's picks first, each group in collection order. */
+export const worksFor = (band) => [
+  ...WORKS.filter((w) => isPickFor(w, band)),
+  ...WORKS.filter((w) => !isPickFor(w, band)),
+];
 export const imageOf = (work, size = "full") =>
   `masterworks/${size === "thumb" ? "thumbs/" : ""}${work.id}.webp`;
 

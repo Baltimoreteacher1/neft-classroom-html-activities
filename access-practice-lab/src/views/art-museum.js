@@ -31,6 +31,7 @@ import { domainStripHTML, markDomain } from "./art-museum-kit.js";
 import { meterHTML, mountDomains, passportHTML, pathHTML, refreshPathFor, warmupHTML } from "./art-museum-domains.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
+import { labBackHTML } from "../future-language/lab-bar.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage } from "../util.js";
 
 const BAND_PICKS = [
@@ -178,7 +179,7 @@ function artistsDoorHTML(I, band) {
   return html`<a class="am-artists-door" href="${labHref(band, "artists")}">
     <span class="am-artists-door-wall" aria-hidden="true">${ARTIST_DOOR_THUMBS.map((id) => html`<img src="${BASE}/masterworks/thumbs/${id}.webp" alt="" width="96" height="72" loading="lazy" decoding="async" />`)}</span>
     <span class="am-artists-door-copy">
-      <small>${I.T("New wing · 24 real masterpieces", "Nueva sala · 24 obras maestras reales")}</small>
+      <small>${I.T("New wing · 48 real masterpieces", "Nueva sala · 48 obras maestras reales")}</small>
       <strong>${I.T("Meet the Artists", "Conoce a los artistas")}</strong>
       <span>${I.T("Paint famous artworks back with your words, talk to what's inside them, interview the artist, then become the artist.", "Devuelve el color a obras famosas con tus palabras, habla con lo que hay dentro, entrevista al artista y conviértete en el artista.")}</span>
     </span>
@@ -190,6 +191,7 @@ function lobbyHTML(I, band, progress) {
   const c = bandContent(band);
   const d = BAND_DEMAND[band];
   return html`<div class="am">
+    ${labBackHTML(I, band)}
     <section class="am-hero">
       <div>
         <p class="am-kicker">
@@ -460,7 +462,7 @@ function roomHTML(I, band, room, index, progress) {
 }
 
 export async function render(ctx) {
-  await ensureStylesheet("art-museum.css");
+  await Promise.all([ensureStylesheet("art-museum.css"), ensureStylesheet("fl-bar.css")]);
   const I = i18nFor(ctx);
   const title = I.S("Art Museum Tour", "Recorrido por el museo de arte");
   if (!ctx.route.grades && !opensWithoutGrade(ctx.route)) return { title, html: pickerHTML(I) };

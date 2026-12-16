@@ -113,7 +113,7 @@ try {
     );
     await page.click(".am-artists-door");
     await settle(page, ".mta-gallery");
-    check((await page.locator(".mta-tile").count()) === 24, "gallery: 24 artworks");
+    check((await page.locator(".mta-tile").count()) === 48, "gallery: 48 artworks");
     await page.click('[data-mta-filter="photo"]');
     check(
       (await page.locator("[data-mta-tags]:visible").count()) === 1,
