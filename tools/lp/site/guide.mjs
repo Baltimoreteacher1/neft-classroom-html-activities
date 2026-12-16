@@ -122,17 +122,19 @@ export const FAMILY_PAGES = [
 function allFamilyPages() {
   const s = (k) => HUB_STRINGS[k];
   const groups = ["read", "school", "practice"];
-  return html`<section class="section note fh-all" aria-labelledby="fh-all-title" data-suggest-es="family-hub">
+  return html`<section class="section fh-all" aria-labelledby="fh-all-title" data-suggest-es="family-hub">
 <h2 id="fh-all-title">${s("fh.all.title").en} · <span lang="es">${s("fh.all.title").es}</span></h2>
 <p>${s("fh.all.lede").en} <span lang="es">${s("fh.all.lede").es}</span></p>
-${groups.map(
-  (g) => html`<h3>${s(`fh.group.${g}`).en} · <span lang="es">${s(`fh.group.${g}`).es}</span></h3>
+<div class="fh-all-groups">${groups.map(
+    (
+      g,
+    ) => html`<div class="fh-all-group"><h3>${s(`fh.group.${g}`).en} · <span lang="es">${s(`fh.group.${g}`).es}</span></h3>
 <ul class="fh-all-list">${FAMILY_PAGES.filter(([group]) => group === g).map(([, id, href]) => {
-    const t = s(`fh.p.${id}.t`);
-    const d = s(`fh.p.${id}.d`);
-    return html`<li><a href="${href}"><strong>${t.en}</strong> · <span lang="es">${t.es}</span></a><br>${d.en} <span lang="es">${d.es}</span></li>`;
-  })}</ul>`,
-)}
+      const t = s(`fh.p.${id}.t`);
+      const d = s(`fh.p.${id}.d`);
+      return html`<li><a href="${href}"><strong>${t.en}</strong> <span lang="es">${t.es}</span></a><p>${d.en} <span lang="es">${d.es}</span></p></li>`;
+    })}</ul></div>`,
+  )}</div>
 </section>`;
 }
 

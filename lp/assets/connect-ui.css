@@ -4,22 +4,27 @@
 .connect-wrap {
   max-inline-size: 62rem;
 }
+/* The hero is the shared atlas band (site.css); this only sets its height for a page with no picture. */
 .connect-hero {
-  background: linear-gradient(105deg, var(--teal-tint), var(--surface-2) 75%);
-  border-block-end: 1px solid var(--line);
-  padding-block: clamp(var(--s3), 5vw, var(--s5));
+  padding-block: clamp(var(--s4), 6vw, var(--s6)) 0;
 }
 .connect-hero h1 {
   margin: 0 0 0.25em;
-  font-size: clamp(2rem, 5vw, 3.5rem);
 }
-.connect-hero p {
-  margin: 0;
-  color: var(--muted);
+.connect-hero .at-lede {
+  margin: 0 0 var(--s4);
   max-inline-size: 52ch;
 }
 .connect-body {
-  padding-block: var(--s3) var(--s6);
+  padding-block: var(--s4) var(--s6);
+}
+#connect-status:not(:empty) {
+  margin-block: 0 var(--s3);
+  padding: var(--s2) var(--s3);
+  border-inline-start: 4px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--teal-tint);
+  color: var(--text);
 }
 .connect-body h2,
 .connect-body h3 {

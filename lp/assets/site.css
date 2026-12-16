@@ -9234,3 +9234,85 @@ a:hover .at-tool-art .at-art {
     display: none;
   }
 }
+
+/* ---- Family hub: every family page, as a grouped directory of small linked cards ---- */
+.fh-all {
+  padding-block-start: var(--s3);
+  border-block-start: 4px solid var(--teal);
+}
+.fh-all > p {
+  max-inline-size: 68ch;
+  color: var(--muted);
+}
+.fh-all-groups {
+  display: grid;
+  gap: var(--s4);
+  margin-block-start: var(--s3);
+}
+.fh-all-group h3 {
+  margin: 0 0 var(--s2);
+  font-size: var(--fs-lg);
+}
+.fh-all-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fh-all-list li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+.fh-all-list li:has(a:hover) {
+  border-color: var(--line-strong);
+}
+.fh-all-list li:has(a:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.fh-all-list a {
+  color: var(--text);
+  text-decoration: none;
+}
+.fh-all-list a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.fh-all-list a:focus-visible {
+  outline: none;
+}
+.fh-all-list a strong {
+  display: block;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fh-all-list a span[lang="es"] {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.fh-all-list p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+@media print {
+  .fh-all-list li {
+    break-inside: avoid;
+  }
+  .fh-all-list a::after {
+    content: none;
+  }
+}
