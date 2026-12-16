@@ -248,14 +248,15 @@ ok(
 );
 await page.locator('[data-explore-focus="writing"]').click();
 await page.getByRole("link", { name: /^Next: Try one activity/ }).click();
-await page.waitForSelector(".in-explore");
+// .in-explore is already on screen for step 1; wait for step 2's own activity card.
+await page.waitForSelector(".in-explore .in-act");
 const names = await page.locator(".in-act h3").allInnerTexts();
 ok(
   names.length === 1 && names[0].includes("Language Upgrade Lab"),
   "only the Grades 6–8 Writing activity shows",
 );
 await page.locator('[data-explore-switch="speaking"]').click();
-await page.waitForSelector(".in-explore");
+await page.locator(".in-act h3", { hasText: "Busy Hallway" }).waitFor();
 ok(
   (await page.locator(".in-act h3").first().innerText()).includes("Busy Hallway"),
   "easy switch to Speaking",
