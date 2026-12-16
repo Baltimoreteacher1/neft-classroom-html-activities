@@ -24,7 +24,9 @@ const STRIP_AT_END = new Set(["future-language"]);
 export const pageDownloadEligible = (route) =>
   Boolean(route?.view) &&
   !NOT_PAGES.has(route.view) &&
-  !(route.view === "write" && route.id === "start");
+  !(route.view === "write" && route.id === "start") &&
+  // The lab's front page and its four picture menus are navigation; a mission is a page to take to paper.
+  !(route.view === "future-language" && !route.id);
 
 /** The block after which the strip goes: the hero/header holding the h1, else the h1's first crowded ancestor. */
 function anchorFor(root) {

@@ -130,11 +130,18 @@ async function resolveMissions() {
   const { ALL_MISSIONS, missionById } = await import(
     join(ROOT, "access-practice-lab/src/future-language/catalog.js")
   );
+  // Listen-loop and step missions draw their own page (future-language-loop-e2e, -seq-e2e); this run covers the stage ones.
+  const FL = join(ROOT, "access-practice-lab/src/future-language");
+  const { isLoopMission } = await import(join(FL, "loop-council.js"));
+  const { isSeqMission } = await import(join(FL, "loop-seq.js"));
+  const onStage = (x) => Boolean(x) && !isLoopMission(x) && !isSeqMission(x);
   const pick = ([sys, id, band, kind]) => {
+    const named = missionById(id);
     const m =
-      missionById(id) ||
+      (onStage(named) ? named : null) ||
       ALL_MISSIONS.find(
         (x) =>
+          onStage(x) &&
           x.system === sys &&
           x.gradeBand === band &&
           Boolean(x.interaction) === Boolean(kind) &&
@@ -193,6 +200,12 @@ async function noOverflow(page, label) {
 }
 
 async function testDraft(page, text) {
+  // One step is on the screen at a time: the answer box is on Write (or on Make it stronger after a test).
+  if (!(await page.locator("#flResponseBox").isVisible())) {
+    await page.focus('.fl-step-btn[data-fl-step="1"]');
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#flResponseBox", { state: "visible", timeout: 5000 });
+  }
   if (
     !(await page.locator("[data-fl-draft]").isVisible()) &&
     (await page.locator('[data-fl-mode="write"]').count())
@@ -287,7 +300,7 @@ async function main() {
           await page.keyboard.press("Space");
         }
         await testDraft(page, composedDraft(m.mission));
-        await page.waitForTimeout(1400); // let the 1.2 s evaluation sequence settle before measuring
+        await page.waitForTimeout(2600); // let the 1.2 s evaluation sequence and its celebration settle before measuring
         const meters = await page.locator(".fl-fb-meters .fl-meter-val").allTextContents();
         check(
           `${label}: feedback and meters`,
@@ -326,6 +339,8 @@ async function main() {
       const focused = await page.evaluate(() => document.activeElement?.dataset?.flClue || "");
       check("keyboard: focus stays on the pin after it opens", focused === clueId, focused);
       const sfxBtn = page.locator("[data-fl-sfx]").first();
+      // The sound switch lives in "Level and tools", which is closed until the student opens it.
+      if (!(await sfxBtn.isVisible())) await page.click("[data-fl-tools]");
       const before = await sfxBtn.getAttribute("aria-pressed");
       await sfxBtn.focus();
       await page.keyboard.press("Space");
@@ -338,6 +353,7 @@ async function main() {
       );
       const tilesMission = labs.find((l) => l.sys === "council") || labs[0];
       await openMission(page, base, tilesMission);
+      await page.click('.fl-step-btn[data-fl-step="1"]');
       const tile = page.locator("[data-fl-tile]").first();
       if (await tile.count()) {
         await tile.focus();

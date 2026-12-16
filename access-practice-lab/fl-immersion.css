@@ -429,7 +429,7 @@
   transform: translateX(-18%);
   animation: fl-light-pass 16s ease-in-out infinite alternate;
 }
-.fl-world-frame > *,
+.fl-world-frame > *:not(.fl-world-spot, .fl-pins),
 .fl-stage-visual > * {
   position: relative;
   z-index: 1;
@@ -468,4 +468,82 @@
 }
 .fl-mcard-status {
   z-index: 2;
+}
+
+.fl-world-frame > :is(.fl-world-spot, .fl-pins) {
+  z-index: 2;
+}
+
+/* One step on the screen at a time (data-fl-view on the mission). Print still gets every part. */
+@media screen {
+  .fl-mission-shell:not([data-fl-view="look"])
+    :is(.fl-mission-intro, .fl-recall, .fl-domain-rail, .fl-teacher-meta, .fl-mission-head-top .fl-kicker),
+  .fl-mission-shell:not([data-fl-view="look"], [data-fl-view="test"]) .fl-stage-row,
+  .fl-mission-shell[data-fl-view="look"] :is(.fl-mission-layout, .fl-help-jump),
+  .fl-mission-shell:not([data-fl-view="test"]) :is(.fl-live, .fl-more-try, .fl-calibration),
+  .fl-mission-shell:is([data-fl-view="test"], [data-fl-view="transfer"])
+    :is(.fl-response-box, .fl-side, .fl-help-jump),
+  .fl-mission-shell[data-fl-view="write"] .fl-feedback,
+  .fl-mission-shell[data-fl-view="test"] .fl-bench,
+  .fl-mission-shell[data-fl-view="test"] :is(.fl-transfer-box, .fl-complete, .fl-stretch, .fl-sense),
+  .fl-mission-shell[data-fl-view="revise"]
+    :is(.fl-transfer-box, .fl-complete, .fl-fb-effects, .fl-fb-strengths, .fl-fb-diff, .fl-fb-meters),
+  .fl-mission-shell[data-fl-view="transfer"]
+    .fl-feedback
+    > :not(.fl-transfer-box, .fl-complete) {
+    display: none;
+  }
+  .fl-mission-shell:is([data-fl-view="test"], [data-fl-view="transfer"]) .fl-mission-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* What to change comes before the words to change. */
+  .fl-mission-shell[data-fl-view="revise"] .fl-feedback {
+    order: -1;
+  }
+}
+.fl-more-try > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--fl-navy);
+  font-weight: 700;
+  cursor: pointer;
+}
+.fl-more-try[open] {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Phones: the step bar is one short row, and the two ways to answer are readable buttons. */
+@media (max-width: 560px) {
+  .fl-mission-shell .fl-nextstep {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    text-align: start;
+  }
+  .fl-mission-shell .fl-nextstep-go {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    padding-inline: 0.8rem;
+  }
+  .fl-mission-shell .fl-nextstep-back {
+    padding-inline: 0.8rem;
+  }
+  .fl-mission-shell .fl-nextstep-label {
+    flex: 1 1 0;
+    justify-content: flex-start;
+  }
+  .fl-mission-shell:not([data-fl-view="write"], [data-fl-view="revise"], [data-fl-view="transfer"]) .fl-nextstep-label strong {
+    display: none;
+  }
+  .fl-mission-shell .fl-mode-switch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 1rem;
+  }
+  .fl-mission-shell .fl-mode-btn {
+    border-radius: 0.8rem;
+  }
 }

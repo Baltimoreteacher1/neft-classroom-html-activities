@@ -24,16 +24,41 @@ const STEPS = [
   { id: "write", icon: "✏️", en: "Write", es: "Escribe", anchor: "amWrite" },
 ];
 
+// One step of a task is on the screen at a time. The step changes only when the learner moves.
+const openStep = new Map(); // task id -> "listen" | "read" | "speak" | "write"
+
+/** The step to show: the one the learner chose, else the first one still to do. */
+export function taskStep(progress, taskId) {
+  if (!openStep.has(taskId)) {
+    const st = pathState(progress, taskId);
+    const fromLink = STEPS.find((s) => globalThis.location?.hash === `#${s.anchor}`);
+    openStep.set(taskId, (fromLink || STEPS.find((s) => !st[s.id]) || STEPS[3]).id);
+  }
+  return openStep.get(taskId);
+}
+
+/** Back and Next between the four steps of one task. */
+export function stepNavHTML(I, progress, task) {
+  const at = STEPS.findIndex((s) => s.id === taskStep(progress, task.id));
+  const prev = STEPS[at - 1];
+  const next = STEPS[at + 1];
+  return html`<div class="am-stepnav" data-am-stepnav>
+    ${prev ? html`<button type="button" class="btn" data-am-jump="${prev.anchor}">← ${I.T("Back", "Atrás")}</button>` : html`<span></span>`}
+    ${next ? html`<button type="button" class="btn btn-primary" data-am-jump="${next.anchor}">${I.T(`Next: ${next.en}`, `Siguiente: ${next.es}`)} →</button>` : ""}
+  </div>`;
+}
+
 /** The four-step path at the top of a task, with its WIDA Key Language Use. */
 export function pathHTML(I, progress, task) {
   const st = pathState(progress, task.id);
   const n = Object.values(st).filter(Boolean).length;
   const use = keyUseOf(task);
+  const now = taskStep(progress, task.id);
   return html`<nav class="am-path" data-am-path aria-label="${I.S("Language path for this task", "Ruta de lenguaje de esta tarea")}">
     <ol>
       ${STEPS.map(
-        (s, i) => html`<li class="am-path-step d-${s.id}${st[s.id] ? " is-done" : ""}">
-          <a href="#${s.anchor}" data-am-jump="${s.anchor}"
+        (s, i) => html`<li class="am-path-step d-${s.id}${st[s.id] ? " is-done" : ""}${s.id === now ? " is-now" : ""}">
+          <a href="#${s.anchor}" data-am-jump="${s.anchor}" ${s.id === now ? raw('aria-current="step"') : ""}
             ><span class="am-path-dot" aria-hidden="true">${st[s.id] ? "✓" : s.icon}</span
             ><span class="am-path-label"><small>${i + 1}</small> ${I.T(s.en, s.es)}</span
             >${st[s.id] ? html`<span class="visually-hidden">${I.S(" (done)", " (hecho)")}</span>` : ""}</a
@@ -190,6 +215,8 @@ export function mountDomains(host, ctx, band, room, h, I) {
   const refreshPath = (task) => {
     const nav = host.querySelector("[data-am-path]");
     if (nav) nav.outerHTML = toHtml(pathHTML(I, h.load(band), task));
+    const steps = host.querySelector("[data-am-stepnav]");
+    if (steps) steps.outerHTML = toHtml(stepNavHTML(I, h.load(band), task));
   };
   const record = (task, domain) => {
     const p = h.load(band);
@@ -222,8 +249,15 @@ export function mountDomains(host, ctx, band, room, h, I) {
     const jump = event.target.closest("[data-am-jump]");
     if (jump) {
       const target = host.querySelector(`#${jump.dataset.amJump}`);
-      if (target) {
+      const box = host.querySelector(".am-task[data-am-step]");
+      if (target && box) {
         event.preventDefault();
+        stopSpeech();
+        const step = STEPS.find((s) => s.anchor === jump.dataset.amJump).id;
+        const task = room.tasks.find((t) => t.id === box.dataset.amTask);
+        openStep.set(task.id, step);
+        box.dataset.amStep = step;
+        refreshPath(task);
         target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
         target.setAttribute("tabindex", "-1");
         target.focus({ preventScroll: true });

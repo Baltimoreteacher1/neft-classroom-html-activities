@@ -1,12 +1,12 @@
 /* Art Museum Tour (src/views/art-museum.js). Gallery walls, framed art, quiet supports. Scoped to .am. */
 .am {
-  --am-wall: #f4efe6;
+  --am-wall: #eaf2f8;
   --am-ink: #1f2430;
   --am-muted: #4b5262;
   --am-frame: #6b4a2a;
   --am-accent: #8a2f1c;
   --am-teal: #145c5c;
-  --am-line: #d8cdbb;
+  --am-line: #c3d1dc;
   --am-card: #fcfdff;
   color: var(--am-ink);
   display: grid;
@@ -2483,7 +2483,7 @@
   --am-navy: #17324d;
   --am-teal2: #1fa6a2;
   --am-amber: #f2c15b;
-  --am-paper: #f7f4ec;
+  --am-paper: #eef5fa;
   --am-body: #24323f;
   --am-coral: #e0725a;
 }
@@ -3093,4 +3093,67 @@
   display: grid;
   gap: 1rem;
   padding-bottom: 1rem;
+}
+
+/* Gallery rooms: one skill on the screen at a time. Print keeps every step. */
+.am-path-step.is-now a {
+  outline: 3px solid var(--am-ink);
+  outline-offset: 1px;
+}
+.am-stepnav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+@media screen {
+  .am-task:not([data-am-step="listen"]) #amListen,
+  .am-task:not([data-am-step="read"]) #amRead,
+  .am-task:is([data-am-step="speak"], [data-am-step="write"]) .am-warm,
+  .am-task:is([data-am-step="listen"], [data-am-step="read"]) :is(.am-support, .am-respond),
+  .am-task[data-am-step="speak"] .am-write,
+  .am-task[data-am-step="write"] .am-say,
+  .am-task:is([data-am-step="listen"], [data-am-step="read"]) .am-next {
+    display: none;
+  }
+  .am-task .am-warm,
+  .am-task .am-respond {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phones: the two artworks sit side by side and slide, so the task is close. */
+@media (max-width: 47.99rem) {
+  .am-wall {
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .am-wall > * {
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 56rem) {
+  .am-task .am-pick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 47.99rem) {
+  .am-steps ol {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+  .am-steps a {
+    white-space: nowrap;
+  }
+  .am-path .am-use {
+    display: none;
+  }
+}
+/* The sliding rows scroll inside themselves; they never widen the page. */
+.am > *,
+.am-steps ol {
+  min-width: 0;
+  max-width: 100%;
 }

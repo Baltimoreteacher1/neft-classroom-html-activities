@@ -340,7 +340,7 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
                           type="button"
                           aria-label="Remove assignment"
                           onClick={() => onRemoveAssignment(item.id)}
-                          className="text-slate-400 hover:text-rose-700"
+                          className="text-slate-400 hover:text-red-700"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

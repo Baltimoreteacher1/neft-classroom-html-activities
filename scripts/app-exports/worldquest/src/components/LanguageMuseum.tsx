@@ -797,7 +797,7 @@ function GreenhouseSyntaxLab({
                   key={tile.id}
                   type="button"
                   onClick={() => handleRemoveTile(tile.id)}
-                  className="text-left px-3.5 py-2 rounded-lg bg-white border border-sky-300 text-slate-900 shadow-xs hover:border-rose-300 transition-colors"
+                  className="text-left px-3.5 py-2 rounded-lg bg-white border border-sky-300 text-slate-900 shadow-xs hover:border-red-300 transition-colors"
                 >
                   <span className="block text-[11px] font-mono text-sky-700">
                     {index + 1}. {tile.role}
@@ -1119,13 +1119,13 @@ function SoundSignalLab({
             <button
               type="button"
               onClick={handleStopRecording}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-rose-700 text-white text-sm font-semibold hover:bg-rose-800 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors whitespace-nowrap"
             >
               <Square className="w-4 h-4" />
               Stop Recording
             </button>
           )}
-          {isRecording && <span className="text-xs font-semibold text-rose-700">Recording aloud...</span>}
+          {isRecording && <span className="text-xs font-semibold text-red-700">Recording aloud...</span>}
         </div>
 
         {micError && (

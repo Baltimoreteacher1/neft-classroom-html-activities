@@ -213,6 +213,17 @@ try {
         `${label}: frames + picture words + EN/ES bridge + read-aloud`,
       );
     await common(page, label);
+    check(
+      (await page.locator("#amListen").isVisible()) &&
+        !(await page.locator("[data-am-text]").isVisible()),
+      `${label}: one skill on the screen at a time, Listen first`,
+    );
+    await page.locator('[data-am-path] [data-am-jump="amWrite"]').press("Enter");
+    check(
+      await page.locator("[data-am-text]").isVisible(),
+      `${label}: the Write step opens the answer box`,
+    );
+    await page.locator("[data-am-help] > summary").press("Enter");
 
     // Keyboard path: Tab from the top of the page until the Check button, noting what was reached.
     await page.locator("body").focus();
@@ -383,6 +394,7 @@ try {
         `${label}: found words come back as chips in the task`,
       );
       const firstWord = await page.locator(".am-chip-found").first().textContent();
+      await page.locator('[data-am-path] [data-am-jump="amWrite"]').click();
       await page.locator("[data-am-text]").fill(`I can see the ${firstWord.trim()} here.`);
       check(
         (await n(".am-glow-dot.is-lit")) >= 1,

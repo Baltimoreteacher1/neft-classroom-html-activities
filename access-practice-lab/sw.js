@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "d51b5fd23847";
+const BUILD_HASH = "951efeb38cc7";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=c8d9f",
   "/access-practice-lab/acc.css?v=7869e",
   "/access-practice-lab/studios.css?v=438a7",
-  "/access-practice-lab/src/main.js?v=8fbee",
+  "/access-practice-lab/src/main.js?v=b4c6d",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=65731",
   "/access-practice-lab/src/util.js?v=20c92",
@@ -728,7 +728,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/download/labels.js?v=7f406",
   "/access-practice-lab/src/download/menu.js?v=00cec",
   "/access-practice-lab/src/download/model.js?v=1bd1a",
-  "/access-practice-lab/src/download/mount.js?v=8138d",
+  "/access-practice-lab/src/download/mount.js?v=3d33b",
   "/access-practice-lab/src/download/page.js?v=693c1",
   "/access-practice-lab/src/download/pdf.js?v=47014",
   "/access-practice-lab/src/download/print.js?v=16aed",
@@ -905,7 +905,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/sim-models-b.js?v=86289",
   "/access-practice-lab/src/future-language/sim-registry.js?v=99917",
   "/access-practice-lab/src/future-language/site-lab-model.js?v=2bba1",
-  "/access-practice-lab/src/future-language/site-lab.js?v=03a1d",
+  "/access-practice-lab/src/future-language/site-lab.js?v=021ec",
   "/access-practice-lab/src/future-language/site-lab3d.js?v=1acb0",
   "/access-practice-lab/src/future-language/stage-live.js?v=8ff31",
   "/access-practice-lab/src/future-language/stage-motion.js?v=39450",
@@ -1807,7 +1807,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/arena.js?v=10243",
   "/access-practice-lab/src/views/art-museum-curator-parts.js?v=7bce4",
   "/access-practice-lab/src/views/art-museum-curator.js?v=48c6a",
-  "/access-practice-lab/src/views/art-museum-domains.js?v=401ea",
+  "/access-practice-lab/src/views/art-museum-domains.js?v=ad6d6",
   "/access-practice-lab/src/views/art-museum-draw.js?v=f47ba",
   "/access-practice-lab/src/views/art-museum-games.js?v=932c7",
   "/access-practice-lab/src/views/art-museum-holo.js?v=ecb45",
@@ -1815,13 +1815,13 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/art-museum-kit.js?v=47ff6",
   "/access-practice-lab/src/views/art-museum-lab.js?v=4a802",
   "/access-practice-lab/src/views/art-museum-masters-stations.js?v=2b7d4",
-  "/access-practice-lab/src/views/art-museum-masters.js?v=a3d8c",
+  "/access-practice-lab/src/views/art-museum-masters.js?v=d9a88",
   "/access-practice-lab/src/views/art-museum-play.js?v=6ef63",
   "/access-practice-lab/src/views/art-museum-studio.js?v=f4719",
   "/access-practice-lab/src/views/art-museum-teach.js?v=a1958",
   "/access-practice-lab/src/views/art-museum-terms.js?v=dc544",
   "/access-practice-lab/src/views/art-museum-zoom.js?v=2923a",
-  "/access-practice-lab/src/views/art-museum.js?v=2d88d",
+  "/access-practice-lab/src/views/art-museum.js?v=6cf8b",
   "/access-practice-lab/src/views/assess.js?v=7010f",
   "/access-practice-lab/src/views/avatar-panel.js?v=cd4e4",
   "/access-practice-lab/src/views/benchmark-panel.js?v=8bfd0",
@@ -1875,7 +1875,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family.js?v=71524",
   "/access-practice-lab/src/views/flashcards.js?v=c7f1f",
   "/access-practice-lab/src/views/four-domains.js?v=b1438",
-  "/access-practice-lab/src/views/future-language.js?v=e1016",
+  "/access-practice-lab/src/views/future-language.js?v=4f1c8",
   "/access-practice-lab/src/views/future-quick.js?v=4833b",
   "/access-practice-lab/src/views/games.js?v=8c2db",
   "/access-practice-lab/src/views/goals.js?v=e8373",
@@ -3689,6 +3689,10 @@ function route(request, url, origin) {
       // Living Evidence Worlds is a standing page with its own index.html (functions/access-practice-lab/[[path]].js).
       !path.startsWith(`${SCOPE}living-evidence/`) &&
       path !== `${SCOPE}living-evidence` &&
+      // WorldQuest is its own page too; saving its HTML as the lab shell would break every other activity.
+      !path.startsWith(`${SCOPE}future-language/worldquest`) &&
+      !path.startsWith(`${SCOPE}audio-practice/`) &&
+      !path.startsWith(`${SCOPE}prototypes/`) &&
       !/\.[a-z0-9]+$/i.test(path)
       ? "shell"
       : "network";

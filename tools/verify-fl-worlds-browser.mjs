@@ -83,6 +83,12 @@ async function axeScan(page, include, label) {
 
 /** Type into the draft and press Test with the keyboard only. */
 async function submit(page, text) {
+  // One step is on the screen at a time: the answer box is on Write (or on Make it stronger after a test).
+  if (!(await page.locator("#flResponseBox").isVisible())) {
+    await page.focus('.fl-step-btn[data-fl-step="1"]');
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#flResponseBox", { state: "visible", timeout: 5000 });
+  }
   // Word Tiles is the default way in; a free explanation starts from "Write my own way" (keyboard, like the rest).
   if (
     !(await page.locator("[data-fl-draft]").isVisible()) &&
@@ -104,6 +110,8 @@ async function submit(page, text) {
 }
 
 async function choose(page, id) {
+  if (!(await page.locator(".fl-stage-row").isVisible()))
+    await page.click('.fl-step-btn[data-fl-step="0"]');
   await page.focus(`[data-fl-ws-choice="${id}"]`);
   await page.keyboard.press("Space");
   await page.waitForSelector(`[data-fl-ws-choice="${id}"][aria-pressed="true"]`, { timeout: 5000 });
@@ -336,7 +344,7 @@ async function main() {
       const jam = await page.locator(".fl-ws-run li.is-jam").count();
       check(
         "3-5 messages: steps out of order jam the process in the student's order",
-        s1.outcome === "blocked" && jam === 1 && /jammed/.test(s1.status),
+        s1.outcome === "blocked" && jam === 1 && /got stuck/.test(s1.status),
         JSON.stringify(s1),
       );
       await submit(
@@ -346,7 +354,7 @@ async function main() {
       const s2 = await state(page);
       check(
         "3-5 messages: reordered, the process completes",
-        s2.outcome === "success" && /complete/.test(s2.status),
+        s2.outcome === "success" && /in order/.test(s2.status),
         JSON.stringify(s2),
       );
       await axeScan(page, ".fl-mission-shell", "3-5 message center");

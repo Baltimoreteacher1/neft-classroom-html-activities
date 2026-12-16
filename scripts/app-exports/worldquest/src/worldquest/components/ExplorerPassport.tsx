@@ -292,7 +292,7 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
               { label: 'Speaking', count: domainCounts.speaking, color: 'bg-emerald-600' },
               { label: 'Reading', count: domainCounts.reading, color: 'bg-teal-600' },
               { label: 'Writing', count: domainCounts.writing, color: 'bg-amber-600' },
-              { label: 'Maps and math', count: domainCounts.geography, color: 'bg-rose-600' },
+              { label: 'Maps and math', count: domainCounts.geography, color: 'bg-red-600' },
             ].map((item) => (
               <div key={item.label}>
                 <div className="flex justify-between text-xs font-medium text-slate-700">
@@ -385,21 +385,21 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-rose-700"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-700"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Erase my progress
             </button>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-rose-700">Clear all local stamps & drafts?</span>
+              <span className="text-xs font-semibold text-red-700">Clear all local stamps & drafts?</span>
               <button
                 type="button"
                 onClick={() => {
                   onResetProgress();
                   setConfirmReset(false);
                 }}
-                className="rounded-md bg-rose-700 px-2.5 py-1 text-xs font-semibold text-white"
+                className="rounded-md bg-red-700 px-2.5 py-1 text-xs font-semibold text-white"
               >
                 Confirm Reset
               </button>

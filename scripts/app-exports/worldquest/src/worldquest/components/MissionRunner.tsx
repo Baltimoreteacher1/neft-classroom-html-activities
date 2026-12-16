@@ -381,18 +381,14 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
         Your clues ({found} of 3)
       </h2>
       <ul>
-        {clues.map((c) => (
-          <li key={c.name} className={c.text ? 'is-found' : ''}>
-            <strong>{c.name}</strong>
-            {c.text ? (
+        {clues
+          .filter((c) => c.text)
+          .map((c) => (
+            <li key={c.name} className="is-found">
+              <strong>{c.name}</strong>
               <span>{c.text}</span>
-            ) : (
-              <button type="button" className="wq-link" onClick={() => setStage(c.step)}>
-                Go back and find it
-              </button>
-            )}
-          </li>
-        ))}
+            </li>
+          ))}
         {selectedDecision && (
           <li className="is-found">
             <strong>Your choice</strong>
@@ -400,6 +396,18 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
           </li>
         )}
       </ul>
+      {found < clues.length && (
+        <p className="wq-missing">
+          Still to find:
+          {clues
+            .filter((c) => !c.text)
+            .map((c) => (
+              <button key={c.name} type="button" className="wq-link" onClick={() => setStage(c.step)}>
+                {c.name}
+              </button>
+            ))}
+        </p>
+      )}
     </section>
   );
 
@@ -489,7 +497,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
       )}
 
       {stage === 1 && (
-        <>
+        <div className="wq-two">
           <RouteMap mission={mission} onSpeak={voice.speak} />
           <QuestionCard
             question={{ ...mission.geoMathChallenge.question }}
@@ -512,11 +520,11 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
               </div>
             }
           />
-        </>
+        </div>
       )}
 
       {stage === 2 && (
-        <>
+        <div className="wq-two">
           <section className="wq-card wq-witness">
             <PlacePhoto mission={mission} decorative className="wq-strip" />
             <h2 className="wq-h2">A message from {mission.listeningClue.speakerName}</h2>
@@ -554,11 +562,11 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
             {showTranscript && <blockquote className="wq-read">“{mission.listeningClue.audioScript}”</blockquote>}
           </section>
           <QuestionCard question={mission.listeningClue.question} seed={`${mission.id}:listen`} chosen={listenChoice} onChoose={setListenChoice} onSpeak={voice.speak} />
-        </>
+        </div>
       )}
 
       {stage === 3 && (
-        <>
+        <div className="wq-two">
           <article className="wq-card wq-source">
             <p className="wq-note">{mission.readingSource.sourceType}</p>
             <h2 className="wq-h2">{mission.readingSource.sourceTitle}</h2>
@@ -566,7 +574,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
             {listenButton(mission.readingSource.excerpt)}
           </article>
           <QuestionCard question={mission.readingSource.question} seed={`${mission.id}:read`} chosen={readChoice} onChoose={setReadChoice} onSpeak={voice.speak} />
-        </>
+        </div>
       )}
 
       {stage === 4 && (
@@ -764,6 +772,8 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
               My report
             </label>
             <textarea id="wq-report" rows={7} value={writingDraft} onChange={(e) => setWritingDraft(e.target.value)} placeholder="Write here…" />
+            {hasWriting && (
+              <>
             <ul className="wq-notes" aria-label="Checks for your writing">
               {notes.map((n) => (
                 <li key={n.text} className={n.ok ? 'is-ok' : ''}>
@@ -784,6 +794,8 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
               {(aiWritingFeedback || aiStatusNote) && <p className="wq-fact">{aiWritingFeedback || aiStatusNote}</p>}
             </div>
             {showExemplar && <p className="wq-fact">{mission.twrTask.mentorExemplar}</p>}
+              </>
+            )}
             <p className="wq-note">Spanish words are a computer draft and need a check by a Spanish speaker. This is practice, not a WIDA score.</p>
           </section>
         </>

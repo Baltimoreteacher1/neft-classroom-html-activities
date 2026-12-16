@@ -198,6 +198,7 @@ const ui = {
   modality: {}, // missionId -> "written" | "spoken"
   recordingMission: "",
   supportTierOverride: {}, // missionId -> 1 | 2 | 3
+  moreTry: {}, // missionId -> the student opened "More things to try"
   stepAt: {}, // missionId -> index of the step the student last jumped to
   tierLinkApplied: "", // "<missionId>:<tier>" of the ?tier= link already applied
   copyStatus: "",
@@ -361,19 +362,19 @@ function stepState(mission, savedDraft, evalRes) {
 const STEP_TARGET = Object.freeze({
   look: "flWorldStage",
   write: "flResponseBox",
-  test: "flTestBtn",
-  revise: "flFeedback",
+  test: "flFeedback",
+  revise: "flResponseBox",
   transfer: "flTransferInput",
 });
 
-function stepTrackerHTML(I, steps) {
+function stepTrackerHTML(I, steps, at) {
   return html`<ol class="fl-steps" aria-label="${I.S("Mission steps", "Pasos de la misión")}">
     ${STEPS.map(([id, en, es], i) => {
       const isDone = steps.done[id];
-      const isNow = steps.current === id;
+      const isNow = at === i;
       return html`<li
         class="fl-step${isDone ? " is-done" : ""}${isNow ? " is-now" : ""}"
-        ${isNow ? 'aria-current="step"' : ""}
+        ${isNow ? raw('aria-current="step"') : ""}
       >
         <button type="button" class="fl-step-btn" data-fl-jump="${STEP_TARGET[id]}" data-fl-step="${i}">
           <span class="fl-step-dot" aria-hidden="true">${isDone ? "✓" : i + 1}</span>
@@ -385,31 +386,48 @@ function stepTrackerHTML(I, steps) {
   </ol>`;
 }
 
-// A thin bar that always names where the student is and gives Back and Next, so nobody has to hunt down a five-screen page.
-// `at` is the step the student last jumped to; until they jump, it is the first step still to do.
+// One step fills the screen at a time. The step changes only when the student moves (a step button, Back, Next or
+// Test), never because a click on the picture finished a step: the page must not swap under them.
 function stepAtFor(missionId, steps) {
   const current = STEPS.findIndex(([sid]) => sid === steps.current);
-  const jumped = ui.stepAt[missionId];
-  const started = jumped !== undefined && current >= 0 && jumped >= current;
-  return { current, started, at: started ? jumped : current };
+  if (ui.stepAt[missionId] === undefined) ui.stepAt[missionId] = current < 0 ? STEPS.length - 1 : current;
+  // Steps 3 to 5 need a tested answer, and the new challenge opens when the answer is ready for it.
+  const last = !steps.done.test ? 1 : steps.done.revise || steps.done.transfer ? 4 : 3;
+  return Math.min(ui.stepAt[missionId], last);
+}
+
+/** Show one step of the open mission in place: no re-render, so typed words, sound and focus are safe. */
+function showStep(I, mission, at) {
+  ui.stepAt[mission.id] = at;
+  const draft = loadFutureState().activeDrafts[mission.id] || {};
+  const steps = stepState(mission, draft, ui.lastEval[mission.id] || null);
+  const now = stepAtFor(mission.id, steps);
+  document.querySelector(".fl-mission-shell")?.setAttribute("data-fl-view", STEPS[now][0]);
+  const bar = document.getElementById("flNextBar");
+  if (bar) bar.outerHTML = toHtml(nextStepBarHTML(I, steps, mission.id));
+  const rail = document.querySelector(".fl-mission-shell .fl-steps");
+  if (rail) rail.outerHTML = toHtml(stepTrackerHTML(I, steps, now));
+  return now;
+}
+
+/** The answer box is on two steps; from anywhere else, go to the one that fits. */
+function showAnswerStep(I, mission) {
+  const view = document.querySelector(".fl-mission-shell")?.dataset.flView;
+  if (view !== "write" && view !== "revise") showStep(I, mission, ui.lastEval[mission.id] ? 3 : 1);
 }
 
 function nextStepBarHTML(I, steps, missionId) {
-  const { current, started, at } = stepAtFor(missionId, steps);
-  if (current < 0)
-    return html`<div class="fl-nextstep no-print" id="flNextBar">
-      <p class="fl-nextstep-label">
-        <span class="fl-nextstep-count">${I.T("All steps done", "Todos los pasos hechos")}</span>
-        <strong>${I.T("Look back at your work", "Mira tu trabajo")}</strong>
-      </p>
-      <button type="button" class="fl-primary-btn fl-nextstep-go" data-fl-jump="${STEP_TARGET.look}" data-fl-step="0">
-        ${I.T("Back to the top of the mission", "Volver al inicio de la misión")}
-      </button>
-    </div>`;
-  const [, en, es] = STEPS[at];
+  const at = stepAtFor(missionId, steps);
+  const [id, en, es] = STEPS[at];
   const prev = at > 0 ? STEPS[at - 1] : null;
-  const nextIdx = started ? at + 1 : at;
-  const next = STEPS[nextIdx] || null;
+  const open = at === 0 || (at >= 2 && at < (steps.done.revise ? 4 : 3));
+  const next = open ? STEPS[at + 1] : null;
+  const todo =
+    id === "write"
+      ? I.T("Write your idea. Then press Test my idea.", "Escribe tu idea. Luego presiona Probar mi idea.")
+      : id === "revise" && !steps.done.revise
+        ? I.T("Change your words. Then test them again.", "Cambia tus palabras. Luego pruébalas otra vez.")
+        : "";
   return html`<div class="fl-nextstep no-print" id="flNextBar">
     ${
       prev
@@ -420,12 +438,12 @@ function nextStepBarHTML(I, steps, missionId) {
     }
     <p class="fl-nextstep-label">
       <span class="fl-nextstep-count">${I.T(`Step ${at + 1} of ${STEPS.length}`, `Paso ${at + 1} de ${STEPS.length}`)}</span>
-      <strong>${I.T(en, es)}</strong>
+      <strong>${todo || I.T(en, es)}</strong>
     </p>
     ${
       next
-        ? html`<button type="button" class="fl-primary-btn fl-nextstep-go" data-fl-jump="${STEP_TARGET[next[0]]}" data-fl-step="${nextIdx}">
-            ${started ? I.T(`Next: ${next[1]}`, `Siguiente: ${next[2]}`) : I.T("Take me there", "Llévame")} ${icon("arrow-right")}
+        ? html`<button type="button" class="fl-primary-btn fl-nextstep-go" data-fl-jump="${STEP_TARGET[next[0]]}" data-fl-step="${at + 1}">
+            ${I.T(`Next: ${next[1]}`, `Siguiente: ${next[2]}`)} ${icon("arrow-right")}
           </button>`
         : ""
     }
@@ -637,6 +655,7 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
           ? I.T("Write your first idea to begin.", "Escribe tu primera idea para empezar.")
           : I.T("Good start. Make it stronger.", "Buen comienzo. Hazlo más fuerte.");
   return html`<section
+    id="flFeedback"
     class="fl-feedback fl-fb--${evalRes.status}"
     aria-live="polite"
     aria-labelledby="flFbTitle"
@@ -722,11 +741,14 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
         : ""
     }
     ${calibrationHTML(I, ui.confAtTest[mission.id], evalRes)}
+    <details class="fl-more-try" ${ui.moreTry[mission.id] ? raw("open") : ""}>
+      <summary data-fl-more-try>${I.T("More things to try", "Más cosas para probar")}</summary>
     ${evalRes.status !== "empty" ? curveballHTML(I, mission, ui.curve[mission.id], curDraft) : ""}
     ${evalRes.status !== "empty" ? gardenHTML(I, mission, loadGarden(), ui.gardenGrown[mission.id] || []) : ""}
-    ${evalRes.status !== "empty" && !ui.lastTiles[mission.id] && !ui.transferResult[mission.id]?.passed ? stretchHTML(I, mission, curDraft) : ""}
     ${evalRes.status !== "empty" && !ui.transferResult[mission.id]?.passed ? listenerCheckHTML(I, mission) : ""}
     ${echoHTML(I, mission, ui.echo[mission.id])}
+    </details>
+    ${evalRes.status !== "empty" && !ui.lastTiles[mission.id] && !ui.transferResult[mission.id]?.passed ? stretchHTML(I, mission, curDraft) : ""}
     ${
       ui.transferResult[mission.id]?.passed
         ? completeCardHTML(I, mission, state)
@@ -857,6 +879,7 @@ function activeMissionViewHTML(I, mission, state) {
   const recKey = `fl-${mission.id}`;
   const takes = rec.takesFor(recKey);
   const steps = stepState(mission, savedDraft, evalRes);
+  const stepAt = stepAtFor(mission.id, steps);
   const tilesOK =
     mission.system !== "director" && (mission.scaffolds?.tier1?.en || "").includes("__");
   const mode = tilesOK ? inputModeFor(mission, savedDraft, supportTier) : "write";
@@ -880,6 +903,7 @@ function activeMissionViewHTML(I, mission, state) {
     class="fl-mission-shell"
     aria-labelledby="flMissionTitle"
     data-fl-art="${artOn ? "on" : "off"}"
+    data-fl-view="${STEPS[stepAt][0]}"
   >
     ${raw(immersionLayers(mission, "shell"))}
     <header class="fl-mission-header">
@@ -926,16 +950,13 @@ function activeMissionViewHTML(I, mission, state) {
           (d) => html`<span class="fl-domain-chip is-lg">${icon(d.icon)} ${I.T(d.en, d.es)}</span>`,
         )}
       </p>
-      ${stepTrackerHTML(I, steps)}
+      ${stepTrackerHTML(I, steps, stepAt)}
       <nav
         class="fl-help-jump"
         aria-label="${I.S("Help for this mission", "Ayuda para esta misión")}"
       >
         <button type="button" class="fl-mini-btn" data-fl-jump="flWorkspace">
           ${icon("language")} ${I.T("Help with sentences and words", "Ayuda con oraciones y palabras")}
-        </button>
-        <button type="button" class="fl-mini-btn" data-fl-jump="flMainInput">
-          ${icon("writing")} ${I.T("Go to my answer", "Ir a mi respuesta")}
         </button>
       </nav>
       <details class="fl-teacher-meta">
@@ -1930,6 +1951,7 @@ export async function onClick(e, ctx) {
 
   const stretchBtn = e.target.closest?.("[data-fl-stretch]");
   if (stretchBtn) {
+    showAnswerStep(I, mission);
     const ta = document.querySelector("[data-fl-draft]");
     if (ta) {
       ta.hidden = false;
@@ -2048,19 +2070,18 @@ export async function onClick(e, ctx) {
 
   const jumpBtn = e.target.closest?.("[data-fl-jump]");
   if (jumpBtn) {
-    const target = document.getElementById(jumpBtn.dataset.flJump);
-    if (target) {
-      if (jumpBtn.dataset.flStep !== undefined && ui.activeMissionId) {
-        ui.stepAt[ui.activeMissionId] = Number(jumpBtn.dataset.flStep);
-        const m = missionById(ui.activeMissionId);
-        const bar = document.getElementById("flNextBar");
-        if (m && bar) {
-          const st = loadFutureState();
-          const steps = stepState(m, st.activeDrafts[m.id] || {}, ui.lastEval[m.id] || null);
-          bar.outerHTML = toHtml(nextStepBarHTML(i18nFor(ctx), steps, m.id));
-          document.querySelector("#flNextBar .fl-nextstep-go")?.focus({ preventScroll: true });
-        }
+    const m = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
+    let targetId = jumpBtn.dataset.flJump;
+    if (m && jumpBtn.dataset.flStep !== undefined) {
+      const asked = Number(jumpBtn.dataset.flStep);
+      const now = showStep(I, m, asked);
+      if (now !== asked) {
+        targetId = STEP_TARGET[STEPS[now][0]];
+        announce(I.S("Test your idea first. Then this step opens.", "Prueba tu idea primero. Luego se abre este paso."));
       }
+    } else if (m) showAnswerStep(I, m);
+    const target = document.getElementById(targetId) || document.querySelector(".fl-stage-row");
+    if (target) {
       if (!target.matches("textarea, input, button")) target.setAttribute("tabindex", "-1");
       // A panel taller than the screen starts at its top; a short one is centred.
       const tall = target.getBoundingClientRect().height > window.innerHeight * 0.8;
@@ -2071,6 +2092,12 @@ export async function onClick(e, ctx) {
       target.focus({ preventScroll: true });
     }
     return true;
+  }
+
+  if (e.target.closest?.("[data-fl-more-try]")) {
+    const id = ui.activeMissionId;
+    ui.moreTry[id] = !e.target.closest("details").open; // the browser flips it right after this click
+    return false;
   }
 
   const snapBtn = e.target.closest?.("[data-fl-sim-snapshot]");
@@ -2090,11 +2117,13 @@ export async function onClick(e, ctx) {
   const clueNote = e.target.closest?.("[data-fl-clue-note]");
   if (clueNote) {
     // Looking turns into writing: the clue goes into the student's own notes, not into their answer.
+    showAnswerStep(I, mission);
     const box = document.querySelector("[data-fl-brainstorm]");
     if (box) {
       const line = String(clueNote.dataset.flClueNote || "").trim();
       box.value = box.value.trim() ? `${box.value.trimEnd()} ${line}` : line;
       box.dispatchEvent(new Event("input", { bubbles: true }));
+      box.closest("details")?.setAttribute("open", "");
       box.focus();
       announce(I.S("Clue added to your notes.", "Pista agregada a tus notas."));
     }
@@ -2320,6 +2349,7 @@ export async function onClick(e, ctx) {
   }
 
   if (e.target.closest?.("[data-fl-focus-draft]")) {
+    showAnswerStep(I, mission);
     const blank = document.querySelector("[data-fl-forge-blank]");
     if (blank && document.querySelector("[data-fl-draft]")?.hidden) {
       blank.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
@@ -2342,6 +2372,7 @@ export async function onClick(e, ctx) {
     ui.forgeFocus[mission.id] = 0;
     delete ui.transferBank[mission.id];
     delete ui.lastEval[mission.id];
+    ui.stepAt[mission.id] = 1;
     delete ui.prevEval[mission.id];
     delete ui.goalHits[mission.id];
     resetCausalBeams();
@@ -2434,6 +2465,7 @@ export async function onClick(e, ctx) {
     saveFutureState(state);
     // The mission's words join the comeback queue: each returns after a short gap, then a day, three days and a week.
     saveComeback(seedComeback(loadComeback(), mission));
+    ui.stepAt[mission.id] = 2; // the Test step: the picture, what changed and the feedback
     await ctx.rerender();
     if (ui.garden3d[mission.id]) await openGarden3D(mission, ctx, I);
     // Scan, world, partner and meters: 1.2 s, interruptible, presentation only (the result is already on the page).
@@ -2456,11 +2488,12 @@ export async function onClick(e, ctx) {
     // The picture changed: say so in words (the region is replaced on re-render, so announce it explicitly).
     announce(
       `${liveAnnouncement(mission, result, I, {})} ${I.S(`Ideas ${result.contentScore} percent, language ${result.languageScore} percent.`, `Ideas ${result.contentScore} por ciento, lenguaje ${result.languageScore} por ciento.`)}`,
+      { toast: false }, // the same words are on the Test step, so nothing pops up over the picture
     );
     // Bring the result into view so the student sees what their words did.
     document
-      .querySelector(".fl-feedback")
-      ?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
+      .querySelector(".fl-stage-row")
+      ?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
     return true;
   }
 
@@ -2470,6 +2503,7 @@ export async function onClick(e, ctx) {
     ui.transferDraft = text;
     const tr = evaluateTransfer(text, mission);
     ui.transferResult[mission.id] = tr;
+    ui.stepAt[mission.id] = 4;
     if (tr.passed) {
       let state = loadFutureState();
       const existing = state.activeDrafts[mission.id] || {};

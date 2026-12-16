@@ -94,7 +94,7 @@ export function TeacherBridge({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200 no-print">
         <div className="max-w-2xl">
-          <p className="text-xs font-medium text-indigo-800 tracking-wide mb-2">
+          <p className="text-xs font-medium text-sky-800 tracking-wide mb-2">
             Content-Teacher ESOL Integration · Curriculum &amp; Language Bridge
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight text-balance">
@@ -229,7 +229,7 @@ export function TeacherBridge({
                 className="mt-1 w-full font-display text-2xl font-semibold text-slate-900 bg-transparent focus:bg-slate-50 rounded px-1 -ml-1 focus:outline-none"
               />
             </div>
-            <Layers className="w-5 h-5 text-indigo-700 shrink-0 no-print" aria-hidden="true" />
+            <Layers className="w-5 h-5 text-sky-700 shrink-0 no-print" aria-hidden="true" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -247,7 +247,7 @@ export function TeacherBridge({
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="lang-obj" className="text-xs font-semibold text-indigo-900">
+              <label htmlFor="lang-obj" className="text-xs font-semibold text-sky-900">
                 Paired Language Objective ({keyUse} Function + Support)
               </label>
               <textarea
@@ -255,7 +255,7 @@ export function TeacherBridge({
                 rows={3}
                 value={languageObj}
                 onChange={(e) => setLanguageObj(e.target.value)}
-                className="w-full rounded-lg border border-indigo-200 bg-indigo-50/40 px-3.5 py-2.5 text-sm text-slate-900 leading-relaxed focus:bg-white focus:border-indigo-600 focus:outline-none"
+                className="w-full rounded-lg border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm text-slate-900 leading-relaxed focus:bg-white focus:border-sky-600 focus:outline-none"
               />
             </div>
           </div>
@@ -405,7 +405,7 @@ export function TeacherBridge({
                     type="button"
                     onClick={() => onDeleteKit(kit.id)}
                     aria-label="Remove saved kit"
-                    className="text-slate-400 hover:text-rose-700 p-1"
+                    className="text-slate-400 hover:text-red-700 p-1"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

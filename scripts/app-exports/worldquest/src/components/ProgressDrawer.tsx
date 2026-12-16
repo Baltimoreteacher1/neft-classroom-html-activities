@@ -185,7 +185,7 @@ export function ProgressDrawer({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-rose-700"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-red-700"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset Local Progress

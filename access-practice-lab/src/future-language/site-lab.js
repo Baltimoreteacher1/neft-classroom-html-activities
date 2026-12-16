@@ -356,15 +356,15 @@ export function benchHTML(mission, I) {
       lunar
         ? S(
             I,
-            "Now explain it: in Your turn below, tell Commander Vance which site you chose and use your test results as evidence. Compare it with a site that failed.",
+            "Now explain it: in Your turn, tell Commander Vance which site you chose and use your test results as evidence. Compare it with a site that failed.",
             "Ahora explícalo: en Tu turno, dile al Comandante Vance qué lugar elegiste y usa tus resultados como evidencia. Compáralo con un lugar que falló.",
           )
         : S(
             I,
-            "Now explain it: in Your turn below, recommend a plan and compare two of your trials as evidence.",
+            "Now explain it: in Your turn, recommend a plan and compare two of your trials as evidence.",
             "Ahora explícalo: en Tu turno, recomienda un plan y compara dos de tus pruebas como evidencia.",
           )
-    } <a href="#flRespTitle" class="fl-bench-jump">${S(I, "Go to Your turn", "Ir a Tu turno")}</a></p>
+    } <a href="#flRespTitle" class="fl-bench-jump" data-fl-focus-draft>${S(I, "Go to Your turn", "Ir a Tu turno")}</a></p>
     <p class="fl-bench-note">${
       lunar
         ? S(

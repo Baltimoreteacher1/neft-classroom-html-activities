@@ -419,7 +419,28 @@ export function parseRoute(pathname = location.pathname, search = location.searc
 }
 
 // Pages under the lab that are real files, not app routes: a click on a link to one is a normal navigation.
-const isStaticPage = (pathname) => pathname.startsWith(`${BASE}/printables/`) || pathname.startsWith(`${BASE}/videos/`) || pathname.startsWith(`${BASE}/family-tour`) || pathname.startsWith(`${BASE}/audio-practice/`) || pathname.startsWith(`${BASE}/arcade`);
+// Keep this list in step with functions/access-practice-lab/[[path]].js and the shell rule in sw.js.
+const STATIC_PAGES = ["printables/", "videos/", "family-tour", "audio-practice/", "arcade", "future-language/worldquest", "living-evidence", "prototypes/"];
+export const isStaticPage = (pathname) => STATIC_PAGES.some((p) => pathname.startsWith(`${BASE}/${p}`));
+
+/**
+ * A deploy renames the lab's code files, so a tab opened before it asks for files that are gone and the next activity
+ * cannot open. Loading the address again brings the current version. At most once a minute, so a real outage still
+ * shows the error page instead of reloading forever.
+ */
+function reloadForNewBuild(error) {
+  if (navigator.onLine === false) return false;
+  if (!/dynamically imported module|importing a module script failed|error loading dynamically/i.test(String(error?.message))) return false;
+  const key = "lab:new-build-reload";
+  try {
+    if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 60000) return false;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return false;
+  }
+  location.reload();
+  return true;
+}
 
 const app = {
   route: null,
@@ -646,6 +667,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     app.view = view;
     out = await view.render(ctx);
   } catch (error) {
+    if (token === app.rendering && reloadForNewBuild(error)) return;
     console.error("[access-lab]", error);
     view = (await loadView("home").catch(() => null)) || {};
     app.view = view;
@@ -1124,7 +1146,7 @@ function registerOffline() {
  * network; skipWaiting + clients.claim make it take this page over), then load the URL again. At most once per tab.
  */
 async function leaveStaleShell() {
-  const own = [`${BASE}/family-tour`, `${BASE}/videos`].some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
+  const own = [`${BASE}/family-tour`, `${BASE}/videos`, `${BASE}/future-language/worldquest`].some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
   if (!own || !navigator.serviceWorker?.controller) return false;
   const key = "lab:stale-shell-reload";
   try {

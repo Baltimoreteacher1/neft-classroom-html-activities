@@ -71,6 +71,6 @@ export const AVATAR_COLORS = [
   { id: 'cerulean', label: 'Ocean Cerulean', hex: '#0369A1' },
   { id: 'viridian', label: 'Rainforest Viridian', hex: '#047857' },
   { id: 'ochre', label: 'Savanna Ochre', hex: '#B45309' },
-  { id: 'indigo', label: 'Polar Indigo', hex: '#3730A3' },
+  { id: 'indigo', label: 'Polar Navy', hex: '#17324D' },
   { id: 'crimson', label: 'Atlas Crimson', hex: '#9F1239' },
 ];

@@ -82,6 +82,7 @@ try {
     await page.goto(
       `${base}/access-practice-lab/future-language/encounters/e35-library-helper?band=3-5&rive=off`,
     );
+    await page.click('.fl-step-btn[data-fl-step="1"]');
     await page.waitForSelector("[data-fl-evaluate]");
     // Write mode so the plain textarea is the answer.
     const write = page.locator('[data-fl-mode="write"]');
@@ -111,11 +112,13 @@ try {
       (await page.locator('[data-fl-sure][aria-pressed="true"]').count()) === 0,
     );
     check(`${label}: garden shows flowers`, (await page.locator(".fl-bloom").count()) >= 3);
+    await page.click("[data-fl-more-try]");
     await page.click("[data-fl-curve-roll]");
     check(
       `${label}: curveball twist appears`,
       (await page.locator(".fl-curve-twist").count()) === 1,
     );
+    await page.click('.fl-step-btn[data-fl-step="3"]');
     await page.locator("[data-fl-stretch]").first().click();
     const value = await page.inputValue("[data-fl-draft]");
     check(
@@ -210,12 +213,14 @@ try {
   await bp.goto(
     `${base}/access-practice-lab/future-language/encounters/e35-library-helper?band=3-5&rive=off`,
   );
+  await bp.click('.fl-step-btn[data-fl-step="1"]');
   await bp.waitForSelector("[data-fl-evaluate]");
   if (await bp.locator('[data-fl-mode="write"]').count())
     await bp.locator('[data-fl-mode="write"]').click();
   await bp.fill("[data-fl-draft]", DRAFT);
   await bp.click("[data-fl-evaluate]");
   await bp.waitForSelector(".fl-feedback");
+  await bp.click("[data-fl-more-try]");
   await bp.click("[data-fl-garden-3d]");
   await bp.waitForFunction(() =>
     /not available/.test(document.querySelector("[data-fl-garden3d]")?.textContent || ""),

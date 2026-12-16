@@ -62,6 +62,7 @@ const PERSONA = {
   narrator: { pitch: 1 },
 };
 const QUIZ_ROUNDS = 5;
+const FIRST_WORKS = 8; // the wall opens with a few artworks picked for the grade; one button shows the rest
 
 const load = (band) => cleanMasters(safeJson(storage.get(STORE_PREFIX + band), {}));
 const save = (band, state) => storage.set(STORE_PREFIX + band, JSON.stringify(state));
@@ -123,8 +124,8 @@ function galleryHTML(I, band, state, hrefFor) {
         <h1>${I.T("Meet the Artists", "Conoce a los artistas")}</h1>
         <p>
           ${I.T(
-            "Go inside famous artworks from around the world, made over 3,000 years. Bring back the colors with your words. Talk to things in the art. Interview the artist. Then be the artist.",
-            "Entra en obras famosas de todo el mundo, hechas a lo largo de 3,000 años. Devuelve los colores con tus palabras. Habla con las cosas de la obra. Entrevista al artista. Luego sé el artista.",
+            "Pick a famous artwork. Look at it, talk to the people in it and ask the artist a question.",
+            "Elige una obra famosa. Mírala, habla con las personas del cuadro y hazle una pregunta al artista.",
           )}
         </p>
         <div class="mta-row">
@@ -151,7 +152,7 @@ function galleryHTML(I, band, state, hrefFor) {
     <section aria-labelledby="mta-collection-h">
       <h2 id="mta-collection-h">${I.T("Choose an artwork", "Elige una obra")}</h2>
       <div class="mta-filters" role="group" aria-label="${I.S("Show only", "Mostrar solo")}">
-        <button type="button" class="mta-chip is-on" data-mta-filter="" aria-pressed="true">
+        <button type="button" class="mta-chip" data-mta-filter="" aria-pressed="false">
           ${I.T("All", "Todas")}
         </button>
         ${
@@ -161,13 +162,18 @@ function galleryHTML(I, band, state, hrefFor) {
               </button>`
             : ""
         }
-        ${GENRES.map((g) => html`<button type="button" class="mta-chip" data-mta-filter="${g}" aria-pressed="false">${I.T(GENRE_LABEL[g][0], GENRE_LABEL[g][1])}</button>`)}
       </div>
+      <details class="mta-kinds">
+        <summary>${I.T("Find a kind of art", "Busca un tipo de arte")}</summary>
+        <div class="mta-filters" role="group" aria-label="${I.S("Kinds of art", "Tipos de arte")}">
+        ${GENRES.map((g) => html`<button type="button" class="mta-chip" data-mta-filter="${g}" aria-pressed="false">${I.T(GENRE_LABEL[g][0], GENRE_LABEL[g][1])}</button>`)}
+        </div>
+      </details>
       <ul class="mta-grid">
-        ${worksFor(band).map((w) => {
+        ${worksFor(band).map((w, i) => {
           const n = doneCount(w, entryOf(state, w.id));
           const picked = isPickFor(w, band);
-          return html`<li data-mta-tags="${[...w.tags, ...(picked ? ["pick"] : [])].join(" ")}">
+          return html`<li data-mta-tags="${[...w.tags, ...(picked ? ["pick"] : [])].join(" ")}" ${i >= FIRST_WORKS ? raw("hidden") : ""}>
             <a class="mta-tile" href="${workHref(band, w.id)}">
               <span class="mta-tile-img"
                 ><img
@@ -178,13 +184,8 @@ function galleryHTML(I, band, state, hrefFor) {
                   loading="lazy"
                   decoding="async"
               /></span>
-              ${picked ? html`<span class="mta-pick"><span aria-hidden="true">⭐</span> ${I.T(`Picked for ${level.labelEn}`, `Elegida para ${level.labelEs}`)}</span>` : ""}
               <span class="mta-tile-title">${I.T(w.title.en, w.title.es)}</span>
-              <span class="mta-tile-meta">${w.artist} · ${I.T(w.year.en, w.year.es)}</span>
-              <span class="mta-tile-meta"
-                >${I.T(w.place.en, w.place.es)} ·
-                ${I.T(GENRE_LABEL[w.tags[0]][0], GENRE_LABEL[w.tags[0]][1])}</span
-              >
+              <span class="mta-tile-meta">${w.artist}</span>
               <span
                 class="mta-dots"
                 aria-label="${I.S(`${n} of 5 stations done`, `${n} de 5 estaciones hechas`)}"
@@ -194,6 +195,7 @@ function galleryHTML(I, band, state, hrefFor) {
           </li>`;
         })}
       </ul>
+      <button type="button" class="mta-ghost mta-all" data-mta-all>${I.T(`Show all ${WORKS.length} artworks`, `Mostrar las ${WORKS.length} obras`)}</button>
     </section>
 
     <section class="mta-quiz" aria-labelledby="mta-quiz-h" data-mta-quiz>${raw(quizHTML(I))}</section>
@@ -482,8 +484,15 @@ export function mountMasters(host, ctx, I, band, progress) {
 }
 
 function galleryClick(event, host, I, band) {
+  if (event.target.closest("[data-mta-all]")) {
+    const first = host.querySelector("[data-mta-tags][hidden] a");
+    host.querySelector('[data-mta-filter=""]').click();
+    first?.focus();
+    return;
+  }
   const filter = event.target.closest("[data-mta-filter]");
   if (filter) {
+    host.querySelector("[data-mta-all]")?.remove();
     const g = filter.dataset.mtaFilter;
     for (const b of host.querySelectorAll("[data-mta-filter]")) {
       b.classList.toggle("is-on", b === filter);

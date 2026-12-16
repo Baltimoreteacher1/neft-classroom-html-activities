@@ -87,6 +87,10 @@ test("routing: what the worker serves, and what it never touches", () => {
   assert.equal(kind(sw, nav(`${S}/living-evidence/`)), "network");
   assert.equal(kind(sw, nav(`${S}/living-evidence`)), "network");
   assert.equal(kind(sw, nav(`${S}/living-evidence/index.html`)), "network");
+  // WorldQuest is its own page: answered as the shell, its HTML would be saved over the lab's (2026-12-16).
+  assert.equal(kind(sw, nav(`${S}/future-language/worldquest/`)), "network");
+  assert.equal(kind(sw, nav(`${S}/future-language/worldquest/?mission=x`)), "network");
+  assert.equal(kind(sw, nav(`${S}/future-language`)), "shell");
   assert.equal(kind(sw, nav("/lessons/1-1/")), "network");
   assert.equal(kind(sw, req(`${S}/src/main.js?v=abc123abc123`)), "immutable");
   assert.equal(kind(sw, req(`${S}/styles.css?v=abc123abc123`)), "immutable");

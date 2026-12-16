@@ -28,7 +28,7 @@ import { closeTour, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, p
 import { drawingThumbHTML } from "./art-museum-draw.js";
 import { zoomButtonHTML } from "./art-museum-zoom.js";
 import { domainStripHTML, markDomain } from "./art-museum-kit.js";
-import { meterHTML, mountDomains, passportHTML, pathHTML, refreshPathFor, warmupHTML } from "./art-museum-domains.js";
+import { meterHTML, mountDomains, passportHTML, pathHTML, refreshPathFor, stepNavHTML, taskStep, warmupHTML } from "./art-museum-domains.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { labBackHTML } from "../future-language/lab-bar.js";
@@ -358,7 +358,7 @@ function taskHTML(I, band, room, task, index, progress) {
   const key = recKey(task.id);
   const fb = flash?.taskId === task.id ? flash.result : null;
   const next = room.tasks[index + 1];
-  return html`<section class="am-task" aria-labelledby="amTaskTitle">
+  return html`<section class="am-task" data-am-task="${task.id}" data-am-step="${taskStep(progress, task.id)}" aria-labelledby="amTaskTitle">
     <p class="am-kicker">
       ${I.T(`Task ${index + 1} of ${room.tasks.length}`, `Tarea ${index + 1} de ${room.tasks.length}`)}
       · ${I.T(s.functionName.en, s.functionName.es)}
@@ -368,7 +368,6 @@ function taskHTML(I, band, room, task, index, progress) {
     ${s.readAloud ? html`<button type="button" class="btn" data-say="${task.question.en}">${I.T("Hear the question", "Escuchar la pregunta")}</button>` : ""}
     ${pathHTML(I, progress, task)}
     ${warmupHTML(I, band, task, progress)}
-    <p class="am-warm-then">${I.T("Now answer the question. Steps 3 and 4: say it, then write it.", "Ahora responde la pregunta. Pasos 3 y 4: dilo y luego escríbelo.")}</p>
     <div class="am-support am-tier-${progress.tier}">${supportsHTML(I, s, task)}${foundChipsHTML(I, band, room, progress.lab.found, task.id)}</div>
     <div class="am-respond">
       <section class="am-say" aria-labelledby="amSay">
@@ -403,12 +402,16 @@ ${entry?.text || ""}</textarea>
         ${entry?.wrote && !fb ? html`<p class="am-done-note">✓ ${I.T("Written answer saved.", "Respuesta escrita guardada.")}</p>` : ""}
       </section>
     </div>
+    ${stepNavHTML(I, progress, task)}
     <div class="am-next">
       ${isDone(entry) ? html`<span class="am-done-note">✓ ${I.T("Task done", "Tarea hecha")}</span>` : html`<span class="am-fine">${I.T("Say it or write it to finish this task.", "Dilo o escríbelo para terminar esta tarea.")}</span>`}
       ${next ? html`<a class="btn ${isDone(entry) ? "btn-primary" : ""}" href="${href(band, room.id, index + 2)}">${I.T("Next task", "Siguiente tarea")} →</a>` : html`<a class="btn ${isDone(entry) ? "btn-primary" : ""}" href="${href(band)}">${I.T("Back to the galleries", "Volver a las galerías")}</a>`}
     </div>
   </section>`;
 }
+
+// The help picker re-renders the page; it stays open while the learner is choosing.
+let helpOpen = false;
 
 function roomHTML(I, band, room, index, progress) {
   const rp = roomProgress(band, room.id, progress);
@@ -434,9 +437,6 @@ function roomHTML(I, band, room, index, progress) {
     >
       ${room.artworks.map((a, i) => artworkHTML(I, band, a, i + 1, progress.lab, rp.done === rp.total))}
     </section>
-    ${domainStripHTML(I, band, room.id, progress.lab.domains?.[room.id] || [])}
-    <p class="am-holo-link"><a href="${labHref(band, "holo", holoArtworks(band).findIndex((a) => a.roomId === room.id) + 1)}">${I.T("Use all four on one artwork in the Holo Tour →", "Usa los cuatro en una obra en el Holo Tour →")}</a></p>
-    ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
     <nav class="am-steps" aria-label="${I.S("Tasks in this gallery", "Tareas en esta galería")}">
       <ol>
@@ -454,7 +454,16 @@ function roomHTML(I, band, room, index, progress) {
         })}
       </ol>
     </nav>
+    <details class="am-more" data-am-help ${helpOpen ? raw("open") : ""}>
+      <summary>${I.T("Change my help:", "Cambiar mi ayuda:")} ${I.T(TIERS[progress.tier].shortEn, TIERS[progress.tier].shortEs)}</summary>
+      ${tierPickerHTML(I, progress.tier)}
+    </details>
     ${taskHTML(I, band, room, task, index, progress)}
+    <details class="am-more">
+      <summary>${I.T("My skills in this gallery", "Mis destrezas en esta galería")}</summary>
+    ${domainStripHTML(I, band, room.id, progress.lab.domains?.[room.id] || [])}
+    <p class="am-holo-link"><a href="${labHref(band, "holo", holoArtworks(band).findIndex((a) => a.roomId === room.id) + 1)}">${I.T("Use all four on one artwork in the Holo Tour →", "Usa los cuatro en una obra en el Holo Tour →")}</a></p>
+    </details>
     ${
       rp.done === rp.total
         ? html`<section class="am-complete">
@@ -545,6 +554,9 @@ export function mount(root, ctx) {
   games?.mountGame(host, ctx, band, helpers);
   if (ctx.route.id === "holo") holo?.mountHolo(host, ctx, band, helpers);
   if (ctx.route.id === "artists") masters?.mountMasters(host, ctx, i18nFor(ctx), band, load(band));
+  host.querySelector("[data-am-help]")?.addEventListener("toggle", (event) => {
+    helpOpen = event.target.open;
+  });
   host.addEventListener("change", (event) => {
     const radio = event.target.closest("[data-am-tier]");
     if (!radio) return;

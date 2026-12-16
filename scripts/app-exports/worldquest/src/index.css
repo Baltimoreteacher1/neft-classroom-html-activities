@@ -104,8 +104,8 @@
   --teal: #0c6f6c;
   --teal-soft: #e0f1ef;
   --amber: #f2c15b;
-  --amber-soft: #fdf1d7;
-  --paper: #f7f4ec;
+  --amber-soft: #fff8d9;
+  --paper: #eef5fa;
   --line: #cfd6d2;
 }
 .wq-home,
@@ -1097,5 +1097,42 @@ blockquote.wq-read {
   .wq-next .is-big {
     padding-inline: 1rem;
     font-size: 1.1875rem;
+  }
+}
+
+/* In a mission the only bar is the mission's own: All places, the title, Words. */
+.wq-app:has(.wq-mission) > header {
+  display: none;
+}
+.wq-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+.wq-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+/* Laptops: what you look at or read is on the left, the question is on the right, with no scrolling between them. */
+@media (min-width: 1000px) {
+  .wq-two {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+/* Phones: places sit two in a row, so ten places are not ten screens. */
+@media (max-width: 639px) {
+  .wq-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .wq-place-text {
+    padding: 0.6rem;
+    font-size: 1rem;
+  }
+  .wq-place-text b {
+    font-size: 1.0625rem;
   }
 }

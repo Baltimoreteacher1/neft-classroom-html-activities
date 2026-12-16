@@ -324,20 +324,6 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
           </section>
 
           <details className="wq-fold">
-            <summary>Meet your guides</summary>
-            <ul className="wq-guides">
-              {Object.values(WORLDQUEST_GUIDES).map((g) => (
-                <li key={g.id}>
-                  <img src={WORLDQUEST_ASSETS[g.portraitAsset].src} alt="" loading="lazy" />
-                  <div>
-                    <h3 className="wq-h3">{g.name}</h3>
-                    <p>{g.bio}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </details>
-          <details className="wq-fold">
           <summary>
             My settings
           </summary>
@@ -398,7 +384,22 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
           </div>
           </div>
         </details>
-          <AllCredits missions={allMissions} />
+          <details className="wq-fold">
+            <summary>About WorldQuest</summary>
+            <h2 className="wq-h3">Meet your guides</h2>
+            <ul className="wq-guides">
+              {Object.values(WORLDQUEST_GUIDES).map((g) => (
+                <li key={g.id}>
+                  <img src={WORLDQUEST_ASSETS[g.portraitAsset].src} alt="" loading="lazy" />
+                  <div>
+                    <h3 className="wq-h3">{g.name}</h3>
+                    <p>{g.bio}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <AllCredits missions={allMissions} />
+          </details>
         </div>
       )}
 

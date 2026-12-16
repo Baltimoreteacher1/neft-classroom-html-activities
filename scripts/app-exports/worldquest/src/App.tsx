@@ -6,8 +6,12 @@ const NAV_ITEMS: { id: WorldQuestView; label: string }[] = [
   { id: 'explore', label: 'Map' },
   { id: 'missions', label: 'All places' },
   { id: 'passport', label: 'Passport' },
-  { id: 'teachers', label: 'Teachers' },
-  { id: 'families', label: 'Families' },
+];
+
+/** For adults: in the footer, so a student's menu holds only student places. */
+const ADULT_ITEMS: { id: WorldQuestView; label: string }[] = [
+  { id: 'teachers', label: 'For teachers' },
+  { id: 'families', label: 'For families' },
 ];
 
 const VIEW_IDS: WorldQuestView[] = ['explore', 'missions', 'passport', 'teachers', 'families'];
@@ -28,7 +32,7 @@ export function App() {
   const [activeView, setActiveView] = useState<WorldQuestView>(link.view);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-slate-900">
+    <div className="wq-app min-h-screen bg-[#f2f7fb] text-slate-900">
       <a
         href="#worldquest-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -104,6 +108,22 @@ export function App() {
       <footer className="no-print mt-12 border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-slate-600 sm:px-6">
           <p>WorldQuest is practice. It is not an official WIDA or ACCESS score.</p>
+          <nav aria-label="For adults" className="flex gap-4">
+            {ADULT_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={activeView === item.id ? 'page' : undefined}
+                onClick={() => {
+                  setActiveView(item.id);
+                  window.scrollTo(0, 0);
+                }}
+                className="min-h-11 font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
           <a
             href="/access-practice-lab/future-language"
             className="inline-flex items-center gap-1.5 font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950"

@@ -114,6 +114,11 @@ try {
     await page.click(".am-artists-door");
     await settle(page, ".mta-gallery");
     check((await page.locator(".mta-tile").count()) === 48, "gallery: 48 artworks");
+    check(
+      (await page.locator("[data-mta-tags]:visible").count()) === 8,
+      "gallery: opens with eight artworks, not all 48",
+    );
+    await page.click(".mta-kinds > summary");
     await page.click('[data-mta-filter="photo"]');
     check(
       (await page.locator("[data-mta-tags]:visible").count()) === 1,

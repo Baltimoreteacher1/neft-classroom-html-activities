@@ -182,7 +182,7 @@ export function FamilyCorner({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between gap-6">
             <div className="space-y-4">
-              <p className="text-xs font-medium text-rose-800">
+              <p className="text-xs font-medium text-red-800">
                 Family Corner &amp; Talk Table · {langMeta.nativeName}
               </p>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight text-balance">
@@ -193,7 +193,7 @@ export function FamilyCorner({
 
             <div className="p-5 bg-white border border-slate-200 rounded-xl space-y-1.5">
               <p className="text-xs font-semibold text-slate-900 flex items-center gap-2">
-                <HeartHandshake className="w-4 h-4 text-rose-700 shrink-0" aria-hidden="true" />
+                <HeartHandshake className="w-4 h-4 text-red-700 shrink-0" aria-hidden="true" />
                 {ui.assetPromiseTitle}
               </p>
               <p className="text-sm text-slate-600 leading-relaxed">{ui.assetPromiseBody}</p>

@@ -178,7 +178,9 @@ for (const width of [1100, 390])
       (await page.locator(".wq-pin.is-done").count()) === 1,
     );
     for (const tab of ["All places", "Passport", "Teachers", "Families"]) {
-      await page.locator("header nav:visible button", { hasText: tab }).click();
+      const adult = { Teachers: "For teachers", Families: "For families" }[tab];
+      if (adult) await page.locator("footer nav button", { hasText: adult }).click();
+      else await page.locator("header nav:visible button", { hasText: tab }).click();
       await inspect(tab.toLowerCase().replace(" ", "-"));
       if (tab === "Passport")
         check(
@@ -221,6 +223,43 @@ for (const width of [1100, 390])
     check(`${label}: nothing is asked of another site`, !outside.size, [...outside].join(" "));
     await ctx.close();
   }
+// From the lab's Museums menu the card must leave the lab app and open WorldQuest (the app once swallowed the click),
+// and a code file that a deploy removed must bring the new version, not "We could not load this page".
+{
+  const page = await browser.newPage({ serviceWorkers: "block" });
+  await page.goto(`${base}/access-practice-lab/future-language?door=museums&grades=3-5`);
+  await page.locator("a[href*='/future-language/worldquest']").first().click();
+  check(
+    "the Museums menu opens WorldQuest",
+    await page.waitForSelector(".wq-pin", { timeout: 15000 }).then(
+      () => true,
+      () => false,
+    ),
+  );
+  await page.goto(`${base}/access-practice-lab/future-language?door=museums&grades=3-5`);
+  await page.waitForSelector("a[href*='/art-museum']");
+  let gone = true;
+  await page.route(/views\/art-museum\.js/, (r) =>
+    gone ? r.fulfill({ status: 404, body: "" }) : r.continue(),
+  );
+  page.on("framenavigated", () => {
+    gone = false;
+  });
+  await page.evaluate(() => {
+    window.beforeReload = true;
+  });
+  gone = true;
+  await page.locator("a[href*='/art-museum']").first().click();
+  await page
+    .waitForFunction(() => !window.beforeReload && document.querySelector(".am"), null, {
+      timeout: 15000,
+    })
+    .catch(() => {});
+  check(
+    "a tab from before a deploy reloads and opens the activity",
+    (await page.locator(".am").count()) === 1,
+  );
+}
 await browser.close();
 local?.server.close();
 console.log(`worldquest-e2e: ${failed ? "FAIL" : "PASS"} (${passed} ok, ${failed} failed)`);
