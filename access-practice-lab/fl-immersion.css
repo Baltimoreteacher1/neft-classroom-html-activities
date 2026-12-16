@@ -238,16 +238,7 @@
 
 /* The hub hero is a warm paper panel with navy text, so its scene is a daylight one:
    soft teal and amber light, a few dark motes, no dark sky and no vignette. */
-.fl-mission-cover {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
 /* The cover is a block box, so its children need a position to paint above the scene. */
-.fl-mission-cover > *:not(.fl-immersion) {
-  position: relative;
-  z-index: 1;
-}
 .fl-immersion--cover {
   inset: 0;
 }
@@ -461,42 +452,6 @@
 }
 
 /* ── Cover scene: the world window reads as a place, not a thumbnail ──────────────────────────── */
-.fl-cover-picture {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 1rem;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 10px 24px -10px rgba(21, 50, 74, 0.4);
-}
-.fl-cover-picture > svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  transform-origin: 50% 60%;
-  animation: fl-cover-breathe 26s ease-in-out infinite alternate;
-}
-.fl-cover-picture::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 120%, transparent 55%, rgba(8, 20, 32, 0.32) 100%);
-}
-@keyframes fl-cover-breathe {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.035) translateY(-1.2%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fl-cover-picture > svg {
-    animation: none;
-  }
-}
 
 /* Mission cards: art fades into the body like a magazine plate. */
 .fl-mcard-art {

@@ -16,16 +16,16 @@ const LEVEL = [
     pct: 14,
     color: "#c85a38",
     mood: "thinking",
-    en: "Waiting for evidence",
-    es: "Esperando evidencia",
+    en: "Wants a fact",
+    es: "Quiere un dato",
   },
   {
     cls: "is-considering",
     pct: 58,
     color: "#f0b443",
     mood: "clarifying",
-    en: "Considering — new evidence",
-    es: "Considerando — nueva evidencia",
+    en: "Thinking about the new fact",
+    es: "Pensando en el dato nuevo",
   },
   {
     cls: "is-persuaded",
@@ -139,13 +139,13 @@ export function councilStageHTML(mission, { I, choice = "", twistOpen = false, d
     data-fl-twist-open="${twistOpen ? "1" : "0"}"
   >
     <p class="fl-stage-hint">
-      ${I.T("Multiple defensible solutions exist. Weigh the options and stakeholders, defend your choice, then adapt when new evidence arrives:", "Existen varias soluciones válidas. Evalúa las opciones, defiende tu postura y ajústala ante nuevos datos:")}
+      ${I.T("There is more than one good answer. Read each plan. Pick one and tell why. Then see the new fact.", "Hay más de una buena respuesta. Lee cada plan. Elige uno y di por qué. Luego mira el dato nuevo.")}
     </p>
     ${
       twistOpen
         ? html`<div class="fl-twist-alert fl-bulletin" role="status">
             <strong class="fl-bulletin-head"
-              >${I.T("Breaking news: new evidence", "Última hora: nueva evidencia")}</strong
+              >${I.T("Breaking news: a new fact", "Última hora: un dato nuevo")}</strong
             >
             <span>${I.T(mission.twistEvidence?.en || "", mission.twistEvidence?.es || "")}</span>
           </div>`
@@ -159,7 +159,7 @@ export function councilStageHTML(mission, { I, choice = "", twistOpen = false, d
     <div
       class="fl-council-options"
       role="radiogroup"
-      aria-label="${I.S("Council proposals", "Propuestas del consejo")}"
+      aria-label="${I.S("Plans to choose from", "Planes para elegir")}"
     >
       ${opts.map(
         (opt) =>
@@ -178,7 +178,7 @@ export function councilStageHTML(mission, { I, choice = "", twistOpen = false, d
     </div>
     <div
       class="fl-stakeholders"
-      data-fl-addressed="${I.S("Concern addressed!", "¡Preocupación atendida!")}"
+      data-fl-addressed="${I.S("You answered my worry!", "¡Respondiste a mi preocupación!")}"
     >
       ${(mission.stakeholders || []).map((st, i) => {
         const L = LEVEL[levels[i]];
@@ -198,7 +198,7 @@ export function councilStageHTML(mission, { I, choice = "", twistOpen = false, d
         </div>`;
       })}
     </div>
-    ${twistOpen ? "" : html`<div class="fl-twist-box"><button type="button" class="fl-secondary-btn" data-fl-show-twist>${I.T("Reveal New Evidence Twist & Revise Plan", "Revelar nueva evidencia y revisar plan")}</button></div>`}
+    ${twistOpen ? "" : html`<div class="fl-twist-box"><button type="button" class="fl-secondary-btn" data-fl-show-twist>${I.T("Show the new fact", "Mostrar el dato nuevo")}</button></div>`}
   </div>`;
 }
 
@@ -240,7 +240,7 @@ export function updateCouncilLive(rootEl, mission, draft = "") {
       b.className = "fl-st-bubble";
       b.setAttribute("role", "status");
       b.textContent =
-        stage.querySelector("[data-fl-addressed]")?.dataset.flAddressed || "Concern addressed!";
+        stage.querySelector("[data-fl-addressed]")?.dataset.flAddressed || "You answered my worry!";
       card.append(b);
       setTimeout(() => b.remove(), 2600);
     }

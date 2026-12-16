@@ -97,8 +97,8 @@ function simulateRoute(text, ia) {
           `${who.es} llegó a ${name(stop.from, "es")}, pero no hay un camino directo de allí a ${name(stop.to, "es")}.`,
         ),
         t(
-          "Which place does the traveler pass in between? Add it to your directions, in order.",
-          "¿Por qué lugar pasa el viajero en medio? Agrégalo a tus indicaciones, en orden.",
+          "What place comes in between? Add it to your directions.",
+          "¿Qué lugar está en medio? Agrégalo a tus indicaciones.",
         ),
       ),
     };
@@ -165,12 +165,12 @@ function simulateSequence(text, ia, mission) {
         "sequence-order",
         t("Steps are out of order", "Los pasos están en desorden"),
         t(
-          `The process ran in your order: "${late.en}" came before "${early.en}", and it jammed.`,
-          `El proceso siguió tu orden: "${late.es}" vino antes de "${early.es}", y se trabó.`,
+          `You put "${late.en}" before "${early.en}", and it got stuck.`,
+          `Pusiste "${late.es}" antes de "${early.es}", y se trabó.`,
         ),
         t(
-          "Which of those two steps has to happen first? Reorder your explanation.",
-          "¿Cuál de esos dos pasos tiene que ocurrir primero? Cambia el orden de tu explicación.",
+          "Which step must come first? Change the order.",
+          "¿Qué paso va primero? Cambia el orden.",
         ),
       ),
     };
@@ -181,8 +181,8 @@ function simulateSequence(text, ia, mission) {
       outcome: "partial",
       progress: placed.length / order.length,
       pending: t(
-        "The process stopped at a gap. Which step is missing?",
-        "El proceso se detuvo en un hueco. ¿Qué paso falta?",
+        "It stopped. Which step is missing?",
+        "Se detuvo. ¿Qué paso falta?",
       ),
     };
   }
@@ -205,8 +205,8 @@ function simulateChoice(norm, ia, choice) {
       outcome: "partial",
       progress: 0.25,
       pending: t(
-        "Choose one option above, then explain why it fits the evidence.",
-        "Elige una opción arriba y explica por qué encaja con la evidencia.",
+        "Pick one answer above. Then tell which clue supports it.",
+        "Elige una respuesta arriba. Luego di qué pista la apoya.",
       ),
     };
   }
@@ -220,8 +220,8 @@ function simulateChoice(norm, ia, choice) {
         t("The choice does not match the evidence", "La opción no coincide con la evidencia"),
         t(opt.failEn, opt.failEs),
         t(
-          "Look at the evidence again. Which option explains what you see?",
-          "Mira la evidencia otra vez. ¿Qué opción explica lo que ves?",
+          "Look at the clues again. Which answer fits what you see?",
+          "Mira las pistas otra vez. ¿Qué respuesta va con lo que ves?",
         ),
       ),
     };
@@ -271,8 +271,8 @@ function simulateEvidence(norm, ia, choice) {
       outcome: "partial",
       progress: 0.2,
       pending: t(
-        "Choose the claim you will defend, then give your evidence.",
-        "Elige la postura que vas a defender y da tu evidencia.",
+        "Pick your side. Then give a fact from a card.",
+        "Elige tu lado. Luego da un dato de una tarjeta.",
       ),
     };
   }
@@ -285,12 +285,12 @@ function simulateEvidence(norm, ia, choice) {
         "evidence-mismatch",
         t("Evidence does not support the claim", "La evidencia no apoya la postura"),
         t(
-          "The evidence you named landed on the other side of the balance. It does not support your claim.",
-          "La evidencia que nombraste cayó del otro lado de la balanza. No apoya tu postura.",
+          "That fact helps the other side. It does not support your side.",
+          "Ese dato ayuda al otro lado. No apoya tu lado.",
         ),
         t(
-          "Which evidence card supports your claim? Use that one, or change your claim.",
-          "¿Qué tarjeta de evidencia apoya tu postura? Usa esa o cambia tu postura.",
+          "Which card supports your side? Use that card, or change your side.",
+          "¿Qué tarjeta apoya tu lado? Usa esa tarjeta o cambia de lado.",
         ),
       ),
     };
@@ -303,12 +303,12 @@ function simulateEvidence(norm, ia, choice) {
       pending:
         needSupport > 1
           ? t(
-              `Give ${needSupport} pieces of evidence that support your claim.`,
-              `Da ${needSupport} evidencias que apoyen tu postura.`,
+              `Give ${needSupport} facts that support your side.`,
+              `Da ${needSupport} datos que apoyen tu lado.`,
             )
           : t(
-              "Name one piece of evidence that supports your claim.",
-              "Nombra una evidencia que apoye tu postura.",
+              "Give one fact that supports your side.",
+              "Da un dato que apoye tu lado.",
             ),
     };
   }
@@ -318,8 +318,8 @@ function simulateEvidence(norm, ia, choice) {
       outcome: "partial",
       progress: 0.75,
       pending: t(
-        "Competing evidence appeared. Name one card on the other side and answer it (However, ... / Although ...).",
-        "Apareció evidencia en contra. Nombra una tarjeta del otro lado y respóndela (However, ... / Although ...).",
+        "Now the other side has a card. Name that card and answer it (However, ... / Although ...).",
+        "Ahora el otro lado tiene una tarjeta. Nómbrala y respóndela (However, ... / Although ...).",
       ),
     };
   }

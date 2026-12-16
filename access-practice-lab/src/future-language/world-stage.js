@@ -39,20 +39,20 @@ export function worldStatusText(mission, sim, I) {
     const n = ia.order.length;
     if (sim.outcome === "success")
       return I.S(
-        `Process complete: ${n} of ${n} steps ran in order`,
-        `Proceso completo: ${n} de ${n} pasos en orden`,
+        `It worked! All ${n} steps are in order`,
+        `¡Funcionó! Los ${n} pasos están en orden`,
       );
     if (sim.outcome === "blocked")
       return I.S(
-        `Process jammed at step ${sim.jamAt + 1}`,
-        `El proceso se trabó en el paso ${sim.jamAt + 1}`,
+        `It got stuck at step ${sim.jamAt + 1}`,
+        `Se trabó en el paso ${sim.jamAt + 1}`,
       );
     if (sim.outcome === "partial")
       return I.S(
-        `Process stopped: ${sim.placed.length} of ${n} steps`,
-        `Proceso detenido: ${sim.placed.length} de ${n} pasos`,
+        `It stopped: ${sim.placed.length} of ${n} steps`,
+        `Se detuvo: ${sim.placed.length} de ${n} pasos`,
       );
-    return I.S("No steps recognized yet", "Aún no se reconocen pasos");
+    return I.S("No steps yet. Write the first step.", "Aún no hay pasos. Escribe el primer paso.");
   }
   if (ia.type === "steps") {
     const n = ia.order.length;
@@ -78,12 +78,12 @@ export function worldStatusText(mission, sim, I) {
   const cardsEs = mine === 1 ? "1 tarjeta" : `${mine} tarjetas`;
   if (sim.outcome === "success")
     return I.S(
-      `Balance tips your way: ${cardsEn}, competing evidence answered`,
-      `La balanza se inclina a tu favor: ${cardsEs}, evidencia contraria respondida`,
+      `Your side wins: ${cardsEn}, and you answered the other side`,
+      `Tu lado gana: ${cardsEs}, y respondiste al otro lado`,
     );
   return I.S(
-    `Your side: ${cardsEn} · Unanswered competing cards: ${Math.max(0, open)}`,
-    `Tu lado: ${cardsEs} · Tarjetas contrarias sin responder: ${Math.max(0, open)}`,
+    `Your side: ${cardsEn} · Cards you still need to answer: ${Math.max(0, open)}`,
+    `Tu lado: ${cardsEs} · Tarjetas que faltan por responder: ${Math.max(0, open)}`,
   );
 }
 
@@ -184,8 +184,8 @@ function evidenceCards(ia, sim, I) {
   };
   const tag = {
     mine: I.S("On your side", "De tu lado"),
-    competing: I.S("Competing evidence: answer it", "Evidencia contraria: respóndela"),
-    answered: I.S("Competing evidence: answered", "Evidencia contraria: respondida"),
+    competing: I.S("On the other side: answer it", "Del otro lado: respóndela"),
+    answered: I.S("On the other side: answered", "Del otro lado: respondida"),
   };
   return html`<ul
     class="fl-ws-cards"
@@ -206,9 +206,9 @@ function processAsRun(mission, sim, I) {
   if (!sim?.placed?.length) return "";
   return html`<ol
     class="fl-ws-list fl-ws-run"
-    aria-label="${I.S("The process as it ran", "El proceso como se ejecutó")}"
+    aria-label="${I.S("Your steps, in order", "Tus pasos, en orden")}"
   >
-    ${sim.placed.map((id, i) => html`<li class="${sim.jamAt === i ? "is-jam" : ""}">${conceptLabel(mission, id, I)}${sim.jamAt === i ? I.T(" — jammed here", " — se trabó aquí") : ""}</li>`)}
+    ${sim.placed.map((id, i) => html`<li class="${sim.jamAt === i ? "is-jam" : ""}">${conceptLabel(mission, id, I)}${sim.jamAt === i ? I.T(" (it got stuck here)", " (se trabó aquí)") : ""}</li>`)}
     ${(sim.missing || []).map(() => html`<li class="is-gap">?</li>`)}
   </ol>`;
 }
@@ -264,7 +264,7 @@ export function simStageHTML(mission, { I, evalRes, choice, animate, discovered 
       ia.type === "choice"
         ? html`<p class="fl-stage-hint">
               <strong>${I.T(ia.promptEn, ia.promptEs)}</strong>
-              ${I.T("Choose one, then explain it below. The world tries it when you press Test.", "Elige una y explícala abajo. El mundo la prueba cuando presionas Probar.")}
+              ${I.T("Pick one. Tell why. Then press Test my idea.", "Elige una. Di por qué. Luego presiona Probar mi idea.")}
             </p>
             ${optionButtons(ia.options, choice, "data-fl-ws-choice", I, I.S(ia.promptEn, ia.promptEs))}`
         : ""
@@ -273,10 +273,10 @@ export function simStageHTML(mission, { I, evalRes, choice, animate, discovered 
       ia.type === "evidence"
         ? html`<p class="fl-stage-hint">
               <strong
-                >${I.T("Choose the claim you will defend:", "Elige la postura que vas a defender:")}</strong
+                >${I.T("Pick your side:", "Elige tu lado:")}</strong
               >
             </p>
-            ${optionButtons(ia.claims, choice, "data-fl-ws-choice", I, I.S("Claims", "Posturas"))}
+            ${optionButtons(ia.claims, choice, "data-fl-ws-choice", I, I.S("Sides", "Lados"))}
             ${evidenceCards(ia, sim, I)}`
         : ""
     }

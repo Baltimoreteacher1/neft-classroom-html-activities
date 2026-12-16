@@ -16,12 +16,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Construct multi-causal scientific explanations connecting urban infrastructure trade-offs to environmental outcomes.",
     title: { en: "Sustainable City Heat-Island Lab", es: "Laboratorio Urbano de Isla de Calor" },
     intro: {
-      en: "Downtown surface temperatures spike 9°F higher than nearby suburbs during heat waves. Inspect the urban thermal clues, propose a two-part redesign, and watch the city district respond.",
-      es: "Las temperaturas del centro suben 9°F más que en zonas cercanas durante olas de calor. Inspecciona las pistas, propón un rediseño de dos partes y observa la respuesta de la ciudad.",
+      en: "On very hot days, downtown is 9°F hotter than the suburbs nearby. Read the clues. Plan two changes and watch the city respond.",
+      es: "En los días de mucho calor, el centro está 9°F más caliente que los suburbios cercanos. Lee las pistas. Planea dos cambios y mira cómo responde la ciudad.",
     },
     purpose: {
-      en: "Explain how urban canopy and permeable/reflective infrastructure reduce heat and stormwater runoff.",
-      es: "Explica cómo la arborización y las superficies permeables reducen el calor y las inundaciones.",
+      en: "Explain how trees and better ground surfaces can cool the city and stop floods.",
+      es: "Explica cómo los árboles y mejores superficies pueden enfriar la ciudad y evitar inundaciones.",
     },
     contentObjective: {
       en: "Analyze urban heat-island mechanisms and multi-benefit infrastructure solutions.",
@@ -34,9 +34,9 @@ export const MISSIONS_68 = [
     sceneId: "city",
     character: { name: "Engineer Priya", roleEn: "Urban Climate Architect", roleEs: "Arquitecta climática urbana", accent: "#0d7a74" },
     hotspots: [
-      { id: "asphalt", labelEn: "Dark Asphalt Corridor", labelEs: "Corredor de asfalto oscuro", clueEn: "Absorbs 85% of solar radiation and radiates stored heat past midnight.", clueEs: "Absorbe el 85% de la radiación solar y libera calor hasta la medianoche." },
-      { id: "canopy", labelEn: "Tree-Canopy Deficit", labelEs: "Déficit de árboles", clueEn: "Blocks with fewer than 15% trees measure 7–9°F hotter and lack shade for transit riders.", clueEs: "Las cuadras con menos de 15% de árboles son 7–9°F más calientes." },
-      { id: "storm", labelEn: "Stormwater Drain", labelEs: "Desagüe pluvial", clueEn: "Permeable bioswales cool the air through evapotranspiration AND prevent street flooding.", clueEs: "Los jardines pluviales enfrían el aire y evitan inundaciones." },
+      { id: "asphalt", labelEn: "Dark Asphalt Corridor", labelEs: "Corredor de asfalto oscuro", clueEn: "This dark road takes in 85% of the sun's heat. It gives off that heat until after midnight.", clueEs: "Esta calle oscura absorbe el 85% del calor del sol. Suelta ese calor hasta después de la medianoche." },
+      { id: "canopy", labelEn: "Tree-Canopy Deficit", labelEs: "Déficit de árboles", clueEn: "On some blocks, trees cover less than 15%. Those blocks are 7–9°F hotter, and bus riders have no shade.", clueEs: "En algunas cuadras, los árboles cubren menos del 15%. Esas cuadras están 7–9°F más calientes y no hay sombra para quienes esperan el autobús." },
+      { id: "storm", labelEn: "Stormwater Drain", labelEs: "Desagüe pluvial", clueEn: "Bioswales are planted ditches that soak up rain. They cool the air AND stop street floods.", clueEs: "Los bioswales son zanjas con plantas que absorben la lluvia. Enfrían el aire Y evitan inundaciones en la calle." },
     ],
     vocabulary: [
       { word: "mitigate", aliases: ["reduce", "lower", "cool", "decrease"], def: { en: "To make a severe problem like extreme heat less harmful.", es: "Hacer menos grave un problema como el calor extremo." }, example: { en: "Expanding tree canopy mitigates afternoon heat spikes.", es: "Ampliar la sombra de árboles mitiga los picos de calor." }, cognate: "mitigar" },
@@ -45,25 +45,25 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "Because dark asphalt absorbs ___, the district should install ___ to mitigate heat. In addition, ___ will address stormwater because ___.", es: "Debido a que el asfalto oscuro absorbe ___, el distrito debe instalar ___ para mitigar el calor. Además, ___." },
-      tier2: { en: "Address both mechanisms: (1) heat absorption/canopy cooling and (2) permeable stormwater drainage, using subordinating connectors.", es: "Aborda ambos mecanismos: (1) calor/árboles y (2) drenaje permeable." },
-      tier3: { en: "Construct a multi-causal explanation for Engineer Priya detailing how your redesign lowers heat and manages runoff.", es: "Construye una explicación multicausal para la ingeniera Priya." },
+      tier2: { en: "Explain both parts: (1) how trees or light surfaces cool the street and (2) how the ground soaks up rain. Use joining words.", es: "Explica las dos partes: (1) cómo los árboles o las superficies claras enfrían la calle y (2) cómo el suelo absorbe la lluvia. Usa palabras para unir ideas." },
+      tier3: { en: "Explain your plan to Engineer Priya. Tell how it lowers heat and handles rainwater. Give more than one cause.", es: "Explica tu plan a la ingeniera Priya. Di cómo baja el calor y controla el agua de lluvia. Da más de una causa." },
     },
     rubric: {
       contentConcepts: [
-        { id: "cooling", label: { en: "Heat-island cooling mechanism", es: "Mecanismo de enfriamiento urbano" }, keywords: ["tree", "canopy", "shade", "reflect", "reflective", "roof", "mitigate", "asphalt", "cool"], concernPrompt: { en: "Priya asks: How does your plan directly reduce the 85% solar heat absorption on the corridor?", es: "Priya pregunta: ¿Cómo reduce tu plan el 85% de calor absorbido?" }, hint: { en: "Combine tree canopy or reflective surfaces to reduce solar heat.", es: "Combina árboles o superficies reflectantes." } },
-        { id: "runoff", label: { en: "Stormwater / co-benefit", es: "Drenaje pluvial o cobeneficio" }, keywords: ["permeable", "bioswale", "flood", "rain", "stormwater", "drain", "water", "soak"], concernPrompt: { en: "Priya notes: Heat dropped, but heavy storms still flood this avenue. Revise your explanation to address stormwater too.", es: "Priya señala: El calor bajó, pero las tormentas aún inundan la avenida. Revisa tu explicación." }, hint: { en: "Check the Stormwater Drain clue about permeable bioswales.", es: "Revisa la pista del desagüe pluvial." } },
+        { id: "cooling", label: { en: "How the street gets cooler", es: "Cómo se enfría la calle" }, keywords: ["tree", "canopy", "shade", "reflect", "reflective", "roof", "mitigate", "asphalt", "cool"], concernPrompt: { en: "Priya asks: The dark road takes in 85% of the sun's heat. How will your plan lower that?", es: "Priya pregunta: La calle oscura absorbe el 85% del calor del sol. ¿Cómo lo bajará tu plan?" }, hint: { en: "Use trees or light-colored surfaces to cut the sun's heat.", es: "Usa árboles o superficies claras para reducir el calor del sol." } },
+        { id: "runoff", label: { en: "How the plan stops floods", es: "Cómo el plan evita inundaciones" }, keywords: ["permeable", "bioswale", "flood", "rain", "stormwater", "drain", "water", "soak"], concernPrompt: { en: "Priya asks: It is cooler now, but big storms still flood this street. What can you add to stop the floods?", es: "Priya pregunta: Ya está más fresco, pero las tormentas todavía inundan esta calle. ¿Qué puedes agregar para evitarlo?" }, hint: { en: "Read the Stormwater Drain clue about bioswales.", es: "Lee la pista del drenaje sobre los bioswales." } },
       ],
       misconceptions: [
-        { id: "more-asphalt", label: { en: "Adding dark pavement cools cities", es: "Más asfalto enfría" }, triggers: ["more asphalt cools", "remove trees for cooling"], modelCounterEvidence: { en: "Dark asphalt absorbs 85% of solar radiation, increasing urban heat rather than lowering it.", es: "El asfalto oscuro absorbe 85% de la radiación solar, aumentando el calor." }, repairPrompt: { en: "Use the canopy and reflective surface clues to revise your causal explanation.", es: "Usa las pistas de árboles y superficies claras para revisar." } },
+        { id: "more-asphalt", label: { en: "Adding dark pavement cools cities", es: "Más asfalto enfría" }, triggers: ["more asphalt cools", "remove trees for cooling"], modelCounterEvidence: { en: "Dark asphalt takes in 85% of the sun's heat. It makes the city hotter.", es: "El asfalto oscuro absorbe el 85% del calor del sol. Hace la ciudad más caliente." }, repairPrompt: { en: "Read the clues about trees and light surfaces again. Then change your explanation.", es: "Lee otra vez las pistas sobre árboles y superficies claras. Luego cambia tu explicación." } },
       ],
       languageFeatures: [
-        { id: "academic-causal", label: { en: "Academic causal/subordinating clauses", es: "Cláusulas causales académicas" }, markers: ["because", "whereas", "consequently", "therefore", "although", "in addition", "mitigate", "reduces"], modelCue: { en: "Connect causes and co-benefits using 'whereas', 'therefore', or 'in addition'.", es: "Conecta causas y beneficios con 'whereas', 'therefore' o 'in addition'." } },
+        { id: "academic-causal", label: { en: "Joining words for causes and results", es: "Palabras para unir causas y resultados" }, markers: ["because", "whereas", "consequently", "therefore", "although", "in addition", "mitigate", "reduces"], modelCue: { en: "Show how one thing leads to another. Use 'whereas', 'therefore' or 'in addition'.", es: "Muestra cómo una cosa lleva a otra. Usa 'whereas', 'therefore' o 'in addition'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A coastal town faces both rising summer heat and salt-water street flooding. Explain one nature-based infrastructure change that addresses both risks.",
-        es: "Nuevo escenario: Un pueblo costero enfrenta calor extremo e inundaciones. Explica un cambio de infraestructura basado en la naturaleza que atienda ambos riesgos.",
+        en: "New place: A town by the sea has hot summers, and salt water floods its streets. Name one change that uses nature and helps with both problems. Explain how.",
+        es: "Nuevo lugar: Un pueblo junto al mar tiene veranos calientes y el agua salada inunda sus calles. Nombra un cambio que use la naturaleza y ayude con los dos problemas. Explica cómo.",
       },
       expectedKeywords: ["wetland", "trees", "permeable", "absorb", "cool", "flood", "because", "therefore"],
     },
@@ -81,12 +81,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Synthesize technical evidence from multiple sources to inform mission-critical engineering decisions.",
     title: { en: "Lunar South Pole Research Habitat", es: "Hábitat de Investigación Lunar" },
     intro: {
-      en: "Mission Control needs a technical brief on where to anchor the Lunar South Pole base. Investigate sunlight craters, ice deposits, and radiation shielding so the habitat activates.",
-      es: "Control de Misión necesita un informe técnico sobre dónde ubicar la base lunar. Investiga cráteres con luz, hielo y escudo contra radiación.",
+      en: "Mission Control must choose a place for a base at the Moon's South Pole. Read the clues about sunlight, ice and radiation. Then write a report that tells where to build.",
+      es: "El Control de Misión debe elegir un lugar para una base en el Polo Sur de la Luna. Lee las pistas sobre luz solar, hielo y radiación. Luego escribe un informe que diga dónde construir.",
     },
     purpose: {
-      en: "Inform Mission Control how site selection balances solar power, water ice, and radiation safety.",
-      es: "Informa a Control de Misión cómo equilibrar energía solar, hielo de agua y protección contra radiación.",
+      en: "Tell Mission Control how your place gives the base power, water and safety from radiation.",
+      es: "Di al Control de Misión cómo tu lugar da energía, agua y protección contra la radiación.",
     },
     contentObjective: {
       en: "Synthesize multiple engineering constraints for an off-world habitat.",
@@ -99,9 +99,9 @@ export const MISSIONS_68 = [
     sceneId: "lunar",
     character: { name: "Commander Vance", roleEn: "Mission Systems Lead", roleEs: "Jefe de sistemas", accent: "#17324d" },
     hotspots: [
-      { id: "rim", labelEn: "Crater Rim", labelEs: "Borde del cráter", clueEn: "Receives near-continuous sunlight (86% of the lunar year) for solar arrays.", clueEs: "Recibe luz solar casi continua (86% del año lunar) para paneles solares." },
-      { id: "ice", labelEn: "Shadowed Basin", labelEs: "Cuenca en sombra", clueEn: "Contains frozen water ice that can be converted into drinking water and oxygen.", clueEs: "Contiene hielo de agua convertible en agua potable y oxígeno." },
-      { id: "regolith", labelEn: "Regolith Layer", labelEs: "Capa de regolito", clueEn: "Covering the dome with 2 meters of lunar soil (regolith) shields astronauts from solar radiation.", clueEs: "Cubrir el domo con 2 metros de regolito protege contra la radiación solar." },
+      { id: "rim", labelEn: "Crater Rim", labelEs: "Borde del cráter", clueEn: "This spot has sunlight for 86% of the lunar year. Solar panels can make power here.", clueEs: "Este lugar tiene luz solar el 86% del año lunar. Los paneles solares pueden producir energía aquí." },
+      { id: "ice", labelEn: "Shadowed Basin", labelEs: "Cuenca en sombra", clueEn: "There is frozen water here. It can be made into drinking water and oxygen.", clueEs: "Aquí hay agua congelada. Se puede convertir en agua para beber y oxígeno." },
+      { id: "regolith", labelEn: "Regolith Layer", labelEs: "Capa de regolito", clueEn: "Regolith is Moon soil. A cover 2 meters thick protects astronauts from the sun's radiation.", clueEs: "El regolito es el suelo de la Luna. Una capa de 2 metros protege a los astronautas de la radiación del sol." },
     ],
     vocabulary: [
       { word: "constraint", aliases: ["limit", "challenge", "factor"], def: { en: "A strict requirement or limit an engineering design must satisfy.", es: "Un requisito o límite estricto que un diseño debe cumplir." }, example: { en: "Radiation exposure is a critical safety constraint.", es: "La radiación es una restricción crítica de seguridad." }, cognate: "restricción" },
@@ -110,23 +110,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "Based on the site data, the habitat should anchor near the ___ because ___. Furthermore, the crew must shield the base with ___ to ___.", es: "Según los datos, el hábitat debe ubicarse cerca de ___ porque ___. Además, la tripulación debe proteger la base con ___." },
-      tier2: { en: "Synthesize at least two mission constraints (solar rim + water ice OR regolith radiation shielding) with technical connectors.", es: "Sintetiza al menos dos restricciones de la misión con conectores técnicos." },
-      tier3: { en: "Deliver a concise technical brief for Commander Vance synthesizing site power, water, and radiation protection.", es: "Entrega un informe técnico conciso para el Comandante Vance." },
+      tier2: { en: "Put two needs together: sunlight and water ice, or safety from radiation. Join them with words like 'furthermore'.", es: "Junta dos necesidades: luz solar y hielo de agua, o protección contra la radiación. Únelas con palabras como 'furthermore'." },
+      tier3: { en: "Write a short report for Commander Vance. Put together power, water and safety from radiation.", es: "Escribe un informe corto para el Comandante Vance. Junta energía, agua y protección contra la radiación." },
     },
     rubric: {
       contentConcepts: [
-        { id: "power-water", label: { en: "Solar rim & water-ice access", es: "Energía solar y acceso a hielo" }, keywords: ["rim", "solar", "sunlight", "86%", "ice", "water", "oxygen", "crater"], concernPrompt: { en: "Commander Vance asks: How will the habitat generate reliable power and access water ice?", es: "Vance pregunta: ¿Cómo generará energía y accederá al hielo?" }, hint: { en: "Connect the Crater Rim sunlight (86%) with the nearby Shadowed Basin ice.", es: "Conecta la luz del borde con el hielo cercano." } },
-        { id: "shielding", label: { en: "Regolith radiation shielding", es: "Escudo de regolito contra radiación" }, keywords: ["regolith", "radiation", "shield", "soil", "protect", "dome", "2 meters"], concernPrompt: { en: "Commander Vance asks: Power and water look solid, but how will astronauts stay safe from solar radiation?", es: "Vance pregunta: ¿Cómo protegeremos a los astronautas de la radiación?" }, hint: { en: "Check the Regolith Layer clue.", es: "Revisa la pista de la capa de regolito." } },
+        { id: "power-water", label: { en: "Power and water", es: "Energía y agua" }, keywords: ["rim", "solar", "sunlight", "86%", "ice", "water", "oxygen", "crater"], concernPrompt: { en: "Commander Vance asks: How will the base get power and water?", es: "Comandante Vance pregunta: ¿Cómo tendrá la base energía y agua?" }, hint: { en: "Use two clues: the sunlight on the Crater Rim (86%) and the ice in the Shadowed Basin nearby.", es: "Usa dos pistas: la luz solar en el borde del cráter (86%) y el hielo en la cuenca con sombra cercana." } },
+        { id: "shielding", label: { en: "Safety from radiation", es: "Protección contra la radiación" }, keywords: ["regolith", "radiation", "shield", "soil", "protect", "dome", "2 meters"], concernPrompt: { en: "Commander Vance asks: Power and water look good. How will astronauts stay safe from the sun's radiation?", es: "Comandante Vance pregunta: La energía y el agua están bien. ¿Cómo se protegerán los astronautas de la radiación del sol?" }, hint: { en: "Read the Regolith Layer clue.", es: "Lee la pista de la capa de regolito." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "cohesion", label: { en: "Technical cohesion (based on / furthermore / consequently)", es: "Cohesión técnica" }, markers: ["based on", "furthermore", "consequently", "in addition", "because", "therefore", "however"], modelCue: { en: "Link your engineering points using 'Based on...', 'Furthermore', or 'Consequently'.", es: "Conecta tus puntos técnicos usando 'Based on...', 'Furthermore' o 'Consequently'." } },
+        { id: "cohesion", label: { en: "Joining words (based on / furthermore / consequently)", es: "Palabras para unir ideas (based on / furthermore / consequently)" }, markers: ["based on", "furthermore", "consequently", "in addition", "because", "therefore", "however"], modelCue: { en: "Join your points. Use 'Based on...', 'Furthermore' or 'Consequently'.", es: "Une tus puntos. Usa 'Based on...', 'Furthermore' o 'Consequently'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Scientists are placing a remote weather station in Antarctica. Briefly inform them of two critical environmental constraints they must plan for.",
-        es: "Nuevo escenario: Científicos instalarán una estación meteorológica en la Antártida. Infórmales dos restricciones críticas que deben prever.",
+        en: "New place: Scientists will put a weather station in Antarctica. Tell them two things about the place that they must plan for.",
+        es: "Nuevo lugar: Unos científicos pondrán una estación del clima en la Antártida. Diles dos cosas del lugar para las que deben prepararse.",
       },
       expectedKeywords: ["cold", "power", "wind", "battery", "insulation", "because", "furthermore"],
     },
@@ -145,12 +145,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Explain complex cause-and-effect relationships in an ecological system using quantitative evidence.",
     title: { en: "Chesapeake Wetland Trophic Simulator", es: "Simulador de Ecosistema de Humedal" },
     intro: {
-      en: "Agricultural runoff is dropping dissolved oxygen in the bay, threatening the fish population. Manipulate wetland marsh restoration and runoff controls, examine the data, and explain the ecological cascade.",
-      es: "La escorrentía agrícola reduce el oxígeno disuelto en la bahía y amenaza a los peces. Ajusta la restauración del humedal y el control de escorrentía, analiza los datos y explica la cascada ecológica.",
+      en: "Water from farms carries nutrients into the bay. The water is losing oxygen, and the fish are in danger. Change the wetlands and the runoff. Read the data. Then explain what happened.",
+      es: "El agua de las granjas lleva nutrientes a la bahía. El agua pierde oxígeno y los peces están en peligro. Cambia los humedales y la escorrentía. Lee los datos. Luego explica qué pasó.",
     },
     purpose: {
-      en: "Stabilize oxygen (≥65%) and fish population (≥110) and explain the underlying ecological relationship.",
-      es: "Estabiliza el oxígeno (≥65%) y la población de peces (≥110) y explica la relación ecológica.",
+      en: "Get oxygen to 65% or more and fish to 110 or more. Then explain how one change leads to the next.",
+      es: "Sube el oxígeno a 65% o más y los peces a 110 o más. Luego explica cómo un cambio lleva al otro.",
     },
     contentObjective: {
       en: "Explain how marsh filtration and runoff reduction interact to restore dissolved oxygen and trophic stability.",
@@ -165,7 +165,7 @@ export const MISSIONS_68 = [
       { id: "wetland", labelEn: "Restored Marsh Wetlands (%)", labelEs: "Humedales restaurados (%)", min: 0, max: 100, step: 5, defaultVal: 25 },
       { id: "runoff", labelEn: "Nutrient Runoff Level (%)", labelEs: "Nivel de escorrentía (%)", min: 0, max: 100, step: 5, defaultVal: 75 },
     ],
-    predictionPrompt: { en: "Predict what happens to dissolved oxygen if wetland marshes increase while runoff stays high (75%).", es: "Predice qué pasa con el oxígeno disuelto si aumentan los humedales pero la escorrentía sigue alta (75%)." },
+    predictionPrompt: { en: "Make a guess: The wetlands grow, but runoff stays high (75%). What happens to the oxygen in the water?", es: "Haz una predicción: Los humedales crecen, pero la escorrentía sigue alta (75%). ¿Qué pasa con el oxígeno del agua?" },
     vocabulary: [
       { word: "runoff", aliases: ["pollution", "nutrients", "fertilizer"], def: { en: "Rainwater carrying fertilizer or pollutants from land into waterways.", es: "Agua de lluvia que arrastra fertilizantes o contaminantes hacia el agua." }, example: { en: "Reducing runoff prevents oxygen depletion.", es: "Reducir la escorrentía evita la pérdida de oxígeno." }, cognate: "escorrentía" },
       { word: "dissolved oxygen", aliases: ["oxygen", "o2"], def: { en: "Oxygen gas mixed into water that fish and aquatic organisms need to breathe.", es: "Oxígeno en el agua que los peces necesitan para respirar." }, example: { en: "As dissolved oxygen rose above 70%, fish populations recovered.", es: "Al subir el oxígeno sobre 70%, los peces se recuperaron." }, cognate: "oxígeno disuelto" },
@@ -173,25 +173,25 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "As restored wetlands increased to ___% and runoff decreased to ___%, dissolved oxygen rose to ___%. Consequently, the fish population reached ___ because ___.", es: "Al aumentar los humedales a ___% y bajar la escorrentía a ___%, el oxígeno subió a ___%. En consecuencia, ___." },
-      tier2: { en: "Cite specific numbers from your model run, explain the inverse effect of runoff, and link oxygen to fish stability.", es: "Cita números de tu prueba, explica el efecto inverso de la escorrentía y vincula oxígeno con peces." },
-      tier3: { en: "Explain the causal ecological cascade demonstrated by your simulation data.", es: "Explica la cascada ecológica demostrada por los datos de tu simulación." },
+      tier2: { en: "Use numbers from your test. Tell what happens to oxygen when runoff goes up. Then tell how oxygen affects the fish.", es: "Usa números de tu prueba. Di qué pasa con el oxígeno cuando sube la escorrentía. Luego di cómo el oxígeno afecta a los peces." },
+      tier3: { en: "Explain the chain of causes: runoff, wetlands, oxygen, fish. Use your data.", es: "Explica la cadena de causas: escorrentía, humedales, oxígeno, peces. Usa tus datos." },
     },
     rubric: {
       contentConcepts: [
-        { id: "runoff-wetland", label: { en: "Interaction of wetlands & runoff", es: "Interacción entre humedales y escorrentía" }, keywords: ["wetland", "marsh", "runoff", "filter", "pollution", "reduce", "restore"], hint: { en: "Explain how changing wetlands and runoff altered water quality.", es: "Explica cómo los humedales y la escorrentía cambiaron el agua." } },
-        { id: "oxygen-fish", label: { en: "Oxygen-to-fish causal link", es: "Vínculo entre oxígeno y peces" }, keywords: ["oxygen", "fish", "population", "stable", "survive", "breathe", "food web", "65"], hint: { en: "Connect the dissolved oxygen percentage directly to the fish population.", es: "Conecta el porcentaje de oxígeno disuelto con la población de peces." } },
+        { id: "runoff-wetland", label: { en: "What wetlands and runoff do", es: "Qué hacen los humedales y la escorrentía" }, keywords: ["wetland", "marsh", "runoff", "filter", "pollution", "reduce", "restore"], hint: { en: "Tell how the water changed when you changed the wetlands and the runoff.", es: "Di cómo cambió el agua cuando cambiaste los humedales y la escorrentía." } },
+        { id: "oxygen-fish", label: { en: "How oxygen affects fish", es: "Cómo el oxígeno afecta a los peces" }, keywords: ["oxygen", "fish", "population", "stable", "survive", "breathe", "food web", "65"], hint: { en: "Tell how the oxygen level changed the number of fish.", es: "Di cómo el nivel de oxígeno cambió el número de peces." } },
       ],
       misconceptions: [
-        { id: "more-runoff-good", label: { en: "Higher runoff increases oxygen", es: "Más escorrentía aumenta oxígeno" }, triggers: ["more runoff increases oxygen", "higher runoff helps fish"], modelCounterEvidence: { en: "Check the live model: raising runoff drops dissolved oxygen sharply and crashes the fish index.", es: "Revisa el modelo: subir la escorrentía desploma el oxígeno y los peces." }, repairPrompt: { en: "Lower runoff below 30% in the simulator and revise your explanation.", es: "Baja la escorrentía por debajo de 30% y revisa tu explicación." } },
+        { id: "more-runoff-good", label: { en: "Higher runoff increases oxygen", es: "Más escorrentía aumenta oxígeno" }, triggers: ["more runoff increases oxygen", "higher runoff helps fish"], modelCounterEvidence: { en: "Look at the test. When runoff goes up, oxygen drops fast and the number of fish falls.", es: "Mira la prueba. Cuando sube la escorrentía, el oxígeno baja rápido y hay menos peces." }, repairPrompt: { en: "Set runoff below 30%. Look at the oxygen. Then change your explanation.", es: "Baja la escorrentía a menos de 30%. Mira el oxígeno. Luego cambia tu explicación." } },
       ],
       languageFeatures: [
-        { id: "quant-causal", label: { en: "Quantitative causal phrasing", es: "Fraseo causal cuantitativo" }, markers: ["as ", "consequently", "therefore", "because", "increased", "decreased", "%", "resulted"], modelCue: { en: "Use 'As... increased/decreased' or 'Consequently' with specific numbers.", es: "Usa 'As... increased/decreased' o 'Consequently' con datos específicos." } },
+        { id: "quant-causal", label: { en: "Cause words with numbers", es: "Palabras de causa con números" }, markers: ["as ", "consequently", "therefore", "because", "increased", "decreased", "%", "resulted"], modelCue: { en: "Use 'As... increased/decreased' or 'Consequently'. Add numbers from your test.", es: "Usa 'As... increased/decreased' o 'Consequently'. Agrega números de tu prueba." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A river downstream from a factory warms up by 6°C, which reduces how much oxygen water can hold. Explain the likely effect on native trout populations.",
-        es: "Nuevo escenario: Un río cerca de una fábrica se calienta 6°C, reduciendo el oxígeno del agua. Explica el efecto probable en las truchas nativas.",
+        en: "New place: Water from a factory makes a river 6°C warmer. Warm water holds less oxygen. What will probably happen to the trout? Explain why.",
+        es: "Nuevo lugar: El agua de una fábrica calienta un río 6°C. El agua caliente tiene menos oxígeno. ¿Qué pasará probablemente con las truchas? Explica por qué.",
       },
       expectedKeywords: ["oxygen", "decrease", "trout", "population", "consequently", "because", "warmer"],
     },
@@ -209,12 +209,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Explain mathematical and engineering trade-offs involving ratios, budgets, and system reliability.",
     title: { en: "Clean Energy Grid Trade-Off Model", es: "Modelo de Compensaciones de Energía Limpia" },
     intro: {
-      en: "Your city has a strict $95M budget to cut emissions by at least 45% while keeping grid reliability at 85% or higher. Test solar and battery storage trade-offs, then explain why your ratio works.",
-      es: "Tu ciudad tiene un presupuesto máximo de $95M para reducir emisiones al menos 45% manteniendo 85% de confiabilidad. Prueba energía solar y baterías, y explica tu proporción.",
+      en: "Your city has $95M to spend. It must cut emissions by 45% or more and keep the power working at 85% or more. Test solar power and batteries. Then explain why your mix works.",
+      es: "Tu ciudad tiene $95M para gastar. Debe bajar las emisiones 45% o más y mantener la electricidad al 85% o más. Prueba energía solar y baterías. Luego explica por qué funciona tu mezcla.",
     },
     purpose: {
-      en: "Optimize solar vs. battery storage within budget and explain the engineering trade-off.",
-      es: "Optimiza energía solar y baterías dentro del presupuesto y explica la compensación.",
+      en: "Find the best mix of solar power and batteries for the money. Explain what you gain and what you give up.",
+      es: "Encuentra la mejor mezcla de energía solar y baterías para el presupuesto. Explica qué ganas y qué pierdes.",
     },
     contentObjective: {
       en: "Analyze multi-variable constraints (cost, emissions, reliability) using ratios and quantitative evidence.",
@@ -229,7 +229,7 @@ export const MISSIONS_68 = [
       { id: "solar", labelEn: "Solar Generation Share (%)", labelEs: "Participación solar (%)", min: 10, max: 100, step: 5, defaultVal: 30 },
       { id: "storage", labelEn: "Battery Storage Capacity (%)", labelEs: "Almacenamiento en baterías (%)", min: 10, max: 100, step: 5, defaultVal: 20 },
     ],
-    predictionPrompt: { en: "Why might setting Solar to 100% and Storage to 10% fail the reliability target?", es: "¿Por qué poner Solar en 100% y Baterías en 10% podría fallar en confiabilidad?" },
+    predictionPrompt: { en: "Make a guess: You set solar to 100% and batteries to 10%. Why might the power not be reliable?", es: "Haz una predicción: Pones la energía solar al 100% y las baterías al 10%. ¿Por qué podría fallar la electricidad?" },
     vocabulary: [
       { word: "trade-off", aliases: ["balance", "constraint", "budget"], def: { en: "Giving up some of one benefit in order to gain another within a limit.", es: "Ceder parte de un beneficio para lograr otro dentro de un límite." }, example: { en: "The key trade-off is balancing solar panels with battery storage.", es: "La compensación clave es equilibrar paneles y baterías." }, cognate: "compensación" },
       { word: "reliability", aliases: ["reliable", "night", "steady", "85%"], def: { en: "How consistently the power grid delivers electricity day and night.", es: "Qué tan constante entrega electricidad la red día y noche." }, example: { en: "Battery storage protects reliability after sunset.", es: "Las baterías protegen la confiabilidad de noche." }, cognate: "confiabilidad" },
@@ -237,23 +237,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "Although high solar cuts emissions, the grid also requires ___% battery storage to keep reliability at ___%. At $___M, this ratio stays under budget because ___.", es: "Aunque mucha energía solar reduce emisiones, la red también requiere ___% de baterías para mantener ___% de confiabilidad." },
-      tier2: { en: "Explain the trade-off across all three metrics: emissions cut (≥45%), reliability (≥85%), and cost (≤$95M).", es: "Explica la compensación entre las tres métricas: emisiones, confiabilidad y costo." },
-      tier3: { en: "Justify your optimal solar-to-storage ratio with quantitative evidence and contrastive reasoning.", es: "Justifica tu proporción óptima de energía solar y baterías con datos." },
+      tier2: { en: "Tell about all three numbers: emissions cut (45% or more), reliability (85% or more) and cost ($95M or less).", es: "Habla de los tres números: reducción de emisiones (45% o más), confiabilidad (85% o más) y costo ($95M o menos)." },
+      tier3: { en: "Explain why your mix of solar and batteries is best. Use numbers, and compare it with another mix.", es: "Explica por qué tu mezcla de energía solar y baterías es la mejor. Usa números y compárala con otra mezcla." },
     },
     rubric: {
       contentConcepts: [
-        { id: "solar-storage", label: { en: "Solar & battery storage interaction", es: "Relación solar y baterías" }, keywords: ["solar", "battery", "storage", "night", "reliability", "85"], hint: { en: "Explain why solar needs battery storage to keep reliability ≥85%.", es: "Explica por qué la energía solar necesita baterías para la confiabilidad." } },
-        { id: "budget-emissions", label: { en: "Budget & emissions constraint", es: "Límite de presupuesto y emisiones" }, keywords: ["budget", "cost", "95", "emissions", "45", "trade-off", "balance", "million", "$"], hint: { en: "Cite the budget limit ($95M) or emissions reduction target (45%).", es: "Cita el límite de presupuesto ($95M) o la meta de emisiones (45%)." } },
+        { id: "solar-storage", label: { en: "How solar and batteries work together", es: "Cómo trabajan juntas la energía solar y las baterías" }, keywords: ["solar", "battery", "storage", "night", "reliability", "85"], hint: { en: "Tell why solar power needs batteries to keep the power at 85% or more.", es: "Di por qué la energía solar necesita baterías para mantener la electricidad al 85% o más." } },
+        { id: "budget-emissions", label: { en: "The money limit or the emissions goal", es: "El límite de dinero o la meta de emisiones" }, keywords: ["budget", "cost", "95", "emissions", "45", "trade-off", "balance", "million", "$"], hint: { en: "Use one number: the budget ($95M) or the emissions goal (45%).", es: "Usa un número: el presupuesto ($95M) o la meta de emisiones (45%)." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "contrastive", label: { en: "Contrastive trade-off connectors (although / whereas / while)", es: "Conectores de contraste" }, markers: ["although", "whereas", "while", "however", "but", "even though", "trade-off"], modelCue: { en: "Highlight the trade-off using 'Although...', 'Whereas...', or 'However'.", es: "Destaca la compensación usando 'Although...', 'Whereas...' o 'However'." } },
+        { id: "contrastive", label: { en: "Words that compare (although / whereas / while)", es: "Palabras que comparan (although / whereas / while)" }, markers: ["although", "whereas", "while", "however", "but", "even though", "trade-off"], modelCue: { en: "Show what you gain and what you give up. Use 'Although...', 'Whereas...' or 'However'.", es: "Muestra qué ganas y qué pierdes. Usa 'Although...', 'Whereas...' o 'However'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A school district has a fixed tech budget and must choose between faster Wi-Fi routers and more replacement batteries. Explain how to balance that trade-off using 'although' or 'whereas'.",
-        es: "Nuevo escenario: Un distrito escolar debe equilibrar su presupuesto entre mejor Wi-Fi y más baterías de repuesto. Explica la compensación usando 'although' o 'whereas'.",
+        en: "New choice: A school district can buy faster Wi-Fi or new batteries. It cannot pay for all of both. How should it use the money? Use 'although' or 'whereas'.",
+        es: "Nueva elección: Un distrito escolar puede comprar Wi-Fi más rápido o baterías nuevas. No puede pagar todo. ¿Cómo debe usar el dinero? Usa 'although' o 'whereas'.",
       },
       expectedKeywords: ["although", "whereas", "budget", "balance", "both", "reliable", "trade-off"],
     },
@@ -272,12 +272,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Challenge unsupported claims politely, cite counter-evidence, and negotiate a revision in dialogue.",
     title: { en: "Newsroom Editorial Fact-Check", es: "Verificación Editorial en la Redacción" },
     intro: {
-      en: "Student editor Jordan drafted a headline claiming 'New Bike Lanes Caused Local Shop Sales to Drop' based on just one rainy Tuesday! Challenge the claim with evidence so Jordan revises the headline.",
-      es: "El editor Jordan redactó un titular afirmando que las ciclovías bajaron las ventas basándose solo en un martes lluvioso. Cuestiona la afirmación con evidencia para que Jordan la corrija.",
+      en: "Jordan edits the school news. Jordan wrote this headline: 'New Bike Lanes Caused Local Shop Sales to Drop'. But the only evidence is one rainy Tuesday! Use evidence to get Jordan to change the headline.",
+      es: "Jordan edita las noticias de la escuela. Escribió este titular: 'New Bike Lanes Caused Local Shop Sales to Drop'. ¡Pero la única evidencia es un martes lluvioso! Usa evidencia para que Jordan cambie el titular.",
     },
     purpose: {
-      en: "Identify flawed evidence (sample size/confounding weather) and persuade Jordan to revise the headline.",
-      es: "Identifica evidencia débil (muestra pequeña y lluvia) y convence a Jordan de corregir el titular.",
+      en: "Tell Jordan why the evidence is weak. Ask Jordan to change the headline.",
+      es: "Di a Jordan por qué la evidencia es débil. Pídele que cambie el titular.",
     },
     contentObjective: {
       en: "Distinguish correlation from causation and evaluate sample-size validity.",
@@ -306,23 +306,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "While I understand why you interviewed that owner, one rainy day is not enough evidence because ___. Before publishing, we should verify ___.", es: "Aunque entiendo por qué entrevistaste al dueño, un día lluvioso no es suficiente evidencia porque ___. Antes de publicar, debemos verificar ___." },
-      tier2: { en: "Challenge the small sample / weather factor respectfully, then recommend what broader evidence Jordan should collect.", es: "Cuestiona la muestra pequeña y el clima con respeto, y recomienda qué evidencia reunir." },
-      tier3: { en: "Negotiate a headline revision with Jordan by critiquing the evidence quality and proposing a fairer reporting plan.", es: "Negocia con Jordan un cambio de titular criticando la evidencia." },
+      tier2: { en: "Be polite. Tell Jordan why one rainy day is not enough. Then tell what other evidence to collect.", es: "Sé amable. Di a Jordan por qué un día lluvioso no es suficiente. Luego di qué otra evidencia debe reunir." },
+      tier3: { en: "Work with Jordan on a fair headline. Explain what is weak about the evidence, and give a better plan for the story.", es: "Trabaja con Jordan en un titular justo. Explica qué es débil en la evidencia y da un mejor plan para el artículo." },
     },
     rubric: {
       contentConcepts: [
-        { id: "flaw", label: { en: "Identifies weak evidence / confounding factor", es: "Identifica evidencia débil o factor externo" }, keywords: ["one day", "one shop", "rain", "weather", "sample", "small", "enough", "prove", "correlation"], concernPrompt: { en: "Jordan asks: Why isn't one shop owner's Tuesday report strong enough to prove the bike lane caused the drop?", es: "Jordan pregunta: ¿Por qué el reporte de un martes no basta para probar la causa?" }, hint: { en: "Point out that one shop on one rainy day is too small a sample and weather could explain the drop.", es: "Señala que un solo día lluvioso es una muestra muy pequeña." } },
-        { id: "better-data", label: { en: "Proposes stronger verification", es: "Propone mejor verificación" }, keywords: ["more shops", "week", "month", "survey", "compare", "verify", "data", "multiple", "revise", "wait"], concernPrompt: { en: "Jordan asks: Okay, I'll hold the article—what specific evidence should we gather instead?", es: "Jordan pregunta: Bien, detendré el artículo; ¿qué evidencia deberíamos reunir?" }, hint: { en: "Suggest interviewing multiple shops over several weeks or comparing weather.", es: "Sugiere encuestar varias tiendas durante semanas." } },
+        { id: "flaw", label: { en: "Why the evidence is weak", es: "Por qué la evidencia es débil" }, keywords: ["one day", "one shop", "rain", "weather", "sample", "small", "enough", "prove", "correlation"], concernPrompt: { en: "Jordan asks: One shop owner told me about Tuesday. Why is that not enough to prove the bike lane caused the drop?", es: "Jordan pregunta: El dueño de una tienda me contó del martes. ¿Por qué no basta para probar que el carril causó la baja?" }, hint: { en: "Tell Jordan that one shop on one day is too small a sample. The rain could be the reason.", es: "Di a Jordan que una tienda en un día es una muestra muy pequeña. La lluvia podría ser la razón." } },
+        { id: "better-data", label: { en: "What evidence to get next", es: "Qué evidencia buscar después" }, keywords: ["more shops", "week", "month", "survey", "compare", "verify", "data", "multiple", "revise", "wait"], concernPrompt: { en: "Jordan asks: Okay, I will wait. What evidence should we collect?", es: "Jordan pregunta: Está bien, voy a esperar. ¿Qué evidencia debemos reunir?" }, hint: { en: "Talk to many shops over several weeks, or compare rainy days with dry days.", es: "Hablen con muchas tiendas durante varias semanas o comparen días lluviosos con días secos." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "academic-disagree", label: { en: "Respectful academic counter-move", es: "Desacuerdo académico respetuoso" }, markers: ["while", "however", "although", "before", "instead", "point", "evidence", "actually"], modelCue: { en: "Frame your critique diplomatically with 'While...', 'However...', or 'Before publishing...'.", es: "Usa un tono académico con 'While...', 'However...' o 'Before publishing...'." } },
+        { id: "academic-disagree", label: { en: "Polite words for disagreeing", es: "Palabras amables para no estar de acuerdo" }, markers: ["while", "however", "although", "before", "instead", "point", "evidence", "actually"], modelCue: { en: "Disagree politely. Use 'While...', 'However...' or 'Before publishing...'.", es: "No estés de acuerdo, pero con amabilidad. Usa 'While...', 'However...' o 'Before publishing...'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A social media post claims a new energy drink improves test scores because two students who drank it got A's. Write a two-sentence critique of the evidence.",
-        es: "Nuevo escenario: Una publicación afirma que una bebida mejora las notas porque dos estudiantes sacaron A. Escribe una crítica de dos oraciones sobre esa evidencia.",
+        en: "New claim: A post says an energy drink gives you better test scores. The proof is two students who drank it and got A's. What is weak about this evidence? Write two sentences.",
+        es: "Nueva afirmación: Una publicación dice que una bebida energética mejora las notas. La prueba son dos estudiantes que la bebieron y sacaron A. ¿Qué es débil en esta evidencia? Escribe dos oraciones.",
       },
       expectedKeywords: ["two", "sample", "small", "prove", "study", "however", "because"],
     },
@@ -340,12 +340,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Compare multiple historical perspectives and clarify bias in primary sources.",
     title: { en: "Archive Curator Source Debate", es: "Debate de Fuentes en el Archivo" },
     intro: {
-      en: "Museum archivist Elena wants to display only a factory owner's 1905 pamphlet to explain early industrial working conditions. Negotiate with her to include workers' diaries for a balanced exhibit.",
-      es: "La archivista Elena quiere mostrar solo el folleto de un dueño de fábrica de 1905 sobre el trabajo industrial. Negocia con ella para incluir diarios de trabajadores y lograr equilibrio.",
+      en: "Elena works at a museum. She wants to show what factory work was like in 1905. She has only one source: a pamphlet by the factory owner. Talk with her. Ask her to add the workers' diaries too.",
+      es: "Elena trabaja en un museo. Quiere mostrar cómo era el trabajo en las fábricas en 1905. Solo tiene una fuente: un folleto del dueño de la fábrica. Habla con ella. Pídele que agregue también los diarios de los trabajadores.",
     },
     purpose: {
-      en: "Explain primary-source perspective/bias and persuade Elena to pair contrasting accounts.",
-      es: "Explica la perspectiva de las fuentes primarias y convence a Elena de mostrar ambas voces.",
+      en: "Explain why one source shows only one side. Ask Elena to show two different accounts together.",
+      es: "Explica por qué una fuente muestra un solo lado. Pide a Elena que muestre juntos dos relatos distintos.",
     },
     contentObjective: {
       en: "Evaluate primary-source reliability, purpose, and missing perspectives.",
@@ -374,23 +374,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "Although the pamphlet is a real primary source, it only shows the owner's perspective because ___. On the other hand, adding ___ allows visitors to ___.", es: "Aunque el folleto es una fuente primaria, solo muestra la perspectiva del dueño porque ___. Por otro lado, agregar ___ permite ___." },
-      tier2: { en: "Explain why the pamphlet alone is one-sided (bias/purpose) and propose a second primary source to compare.", es: "Explica por qué el folleto es parcial y propón una segunda fuente para comparar." },
-      tier3: { en: "Persuade Elena to balance the exhibit by analyzing source purpose and proposing corroborating sources.", es: "Convence a Elena de equilibrar la exhibición analizando el propósito de las fuentes." },
+      tier2: { en: "Tell why the pamphlet shows only one side. Then name a second source from that time to compare.", es: "Di por qué el folleto muestra un solo lado. Luego nombra una segunda fuente de esa época para comparar." },
+      tier3: { en: "Ask Elena to make the display fair. Explain why the owner wrote the pamphlet, and name sources to check it against.", es: "Pide a Elena que la exhibición sea justa. Explica por qué el dueño escribió el folleto y nombra fuentes para compararlo." },
     },
     rubric: {
       contentConcepts: [
-        { id: "bias", label: { en: "Identifies source bias/purpose", es: "Identifica sesgo o propósito" }, keywords: ["bias", "one-sided", "owner", "perspective", "investor", "promote", "incomplete", "only one"], concernPrompt: { en: "Elena asks: The pamphlet is from 1905—why wouldn't it be enough by itself?", es: "Elena pregunta: El folleto es de 1905, ¿por qué no basta por sí solo?" }, hint: { en: "Explain that the owner had a reason to make the factory look good.", es: "Explica que el dueño quería mostrar una buena imagen." } },
-        { id: "second-source", label: { en: "Proposes corroborating source", es: "Propone fuente complementaria" }, keywords: ["worker", "diary", "diaries", "letter", "inspector", "compare", "both", "corroborate", "multiple"], concernPrompt: { en: "Elena asks: What other source should we place beside the pamphlet?", es: "Elena pregunta: ¿Qué otra fuente deberíamos colocar al lado?" }, hint: { en: "Suggest workers' diaries, letters, or inspection records.", es: "Sugiere diarios de trabajadores, cartas o registros." } },
+        { id: "bias", label: { en: "Why the source shows one side", es: "Por qué la fuente muestra un solo lado" }, keywords: ["bias", "one-sided", "owner", "perspective", "investor", "promote", "incomplete", "only one"], concernPrompt: { en: "Elena asks: The pamphlet is from 1905. Why is it not enough by itself?", es: "Elena pregunta: El folleto es de 1905. ¿Por qué no basta por sí solo?" }, hint: { en: "Tell Elena that the owner wanted the factory to look good.", es: "Di a Elena que el dueño quería que la fábrica se viera bien." } },
+        { id: "second-source", label: { en: "A second source to check", es: "Una segunda fuente para comparar" }, keywords: ["worker", "diary", "diaries", "letter", "inspector", "compare", "both", "corroborate", "multiple"], concernPrompt: { en: "Elena asks: What other source should we put next to the pamphlet?", es: "Elena pregunta: ¿Qué otra fuente debemos poner junto al folleto?" }, hint: { en: "Suggest workers' diaries, letters, or inspection records.", es: "Sugiere diarios de trabajadores, cartas o registros." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "compare-persp", label: { en: "Perspective-comparison connectors", es: "Conectores de comparación" }, markers: ["although", "on the other hand", "whereas", "however", "side by side", "compare", "perspective"], modelCue: { en: "Use 'Although...', 'Whereas...', or 'On the other hand' to contrast the two sources.", es: "Usa 'Although...', 'Whereas...' u 'On the other hand'." } },
+        { id: "compare-persp", label: { en: "Words that compare two sides", es: "Palabras que comparan dos lados" }, markers: ["although", "on the other hand", "whereas", "however", "side by side", "compare", "perspective"], modelCue: { en: "Compare the two sources. Use 'Although...', 'Whereas...' or 'On the other hand'.", es: "Compara las dos fuentes. Usa 'Although...', 'Whereas...' o 'On the other hand'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: You are researching a school dress-code change and only have the principal's memo. Name one other perspective you should gather and explain why.",
-        es: "Nuevo escenario: Investiga un cambio de código de vestimenta y solo tienes el memorando del director. Nombra otra perspectiva que debes incluir y explica por qué.",
+        en: "New topic: Your school changed its dress code. You have only the principal's memo. Who else should you ask? Explain why.",
+        es: "Nuevo tema: Tu escuela cambió el código de vestimenta. Solo tienes la nota del director. ¿A quién más debes preguntar? Explica por qué.",
       },
       expectedKeywords: ["student", "family", "perspective", "compare", "whereas", "because"],
     },
@@ -409,12 +409,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Deliver a concise oral argument with claim, evidence, counterargument acknowledgment, and clear conclusion.",
     title: { en: "Youth Council 60-Second Pitch", es: "Propuesta Oral de 60 Segundos" },
     intro: {
-      en: "Listen to two distinct middle-school policy pitches. Rehearse privately, record your own 60-second pitch for a school or neighborhood improvement, and revise to address a possible objection.",
-      es: "Escucha dos propuestas orales distintas. Ensaya en privado, graba tu propuesta de 60 segundos para mejorar tu escuela o comunidad y revísala para responder a una objeción.",
+      en: "Listen to two student pitches. Practice by yourself. Then record a 60-second pitch for one change at your school or in your neighborhood. Listen again, and answer one worry people may have.",
+      es: "Escucha dos propuestas de estudiantes. Practica a solas. Luego graba una propuesta de 60 segundos para un cambio en tu escuela o vecindario. Escúchala otra vez y responde a una preocupación que la gente pueda tener.",
     },
     purpose: {
-      en: "Speak persuasively with a claim, specific evidence, and a respectful response to a counterargument.",
-      es: "Habla con persuasión usando afirmación, evidencia específica y respuesta a un contraargumento.",
+      en: "Get people to agree with your idea. Give facts, and answer a worry with respect.",
+      es: "Haz que la gente apoye tu idea. Da datos y responde a una preocupación con respeto.",
     },
     contentObjective: {
       en: "Structure a persuasive public speech that anticipates an opposing concern.",
@@ -443,23 +443,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "I propose ___ because ___. Evidence shows ___. Although some may worry about ___, however ___.", es: "Propongo ___ porque ___. La evidencia muestra ___. Aunque algunos se preocupen por ___, sin embargo ___." },
-      tier2: { en: "Include: (1) clear proposal, (2) concrete evidence, (3) one counterargument + response.", es: "Incluye: (1) propuesta clara, (2) evidencia concreta, (3) contraargumento y respuesta." },
-      tier3: { en: "Deliver your 60-second pitch with clear transitions, evidence, and a balanced counterargument.", es: "Presenta tu propuesta de 60 segundos con evidencia y contraargumento." },
+      tier2: { en: "Say three things: (1) your idea, (2) a fact and (3) one worry people may have and your answer.", es: "Di tres cosas: (1) tu idea, (2) un dato y (3) una preocupación que la gente pueda tener y tu respuesta." },
+      tier3: { en: "Give your 60-second pitch. Join your ideas, use evidence and answer the other side fairly.", es: "Da tu propuesta de 60 segundos. Une tus ideas, usa evidencia y responde al otro lado de forma justa." },
     },
     rubric: {
       contentConcepts: [
-        { id: "claim-ev", label: { en: "Clear proposal + supporting evidence", es: "Propuesta clara con evidencia" }, keywords: ["propose", "recommend", "need", "should", "evidence", "survey", "students", "because", "data", "shows"], hint: { en: "State your specific proposal and one concrete piece of evidence.", es: "Presenta tu propuesta y una evidencia concreta." } },
-        { id: "counter", label: { en: "Addresses a counterargument", es: "Responde a un contraargumento" }, keywords: ["although", "however", "some may", "some might", "cost", "concern", "worry", "while", "even though"], hint: { en: "Acknowledge one possible concern (like cost or time) and answer it.", es: "Reconoce una posible preocupación (costo o tiempo) y respóndela." } },
+        { id: "claim-ev", label: { en: "Your idea and a fact", es: "Tu idea y un dato" }, keywords: ["propose", "recommend", "need", "should", "evidence", "survey", "students", "because", "data", "shows"], hint: { en: "Tell your idea. Give one fact that supports it.", es: "Di tu idea. Da un dato que la apoye." } },
+        { id: "counter", label: { en: "Answers the other side", es: "Responde al otro lado" }, keywords: ["although", "however", "some may", "some might", "cost", "concern", "worry", "while", "even though"], hint: { en: "Name one worry people may have, like cost or time. Then answer it.", es: "Nombra una preocupación que la gente pueda tener, como el costo o el tiempo. Luego respóndela." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "signposts", label: { en: "Oral discourse signposts", es: "Marcadores del discurso oral" }, markers: ["propose", "according", "although", "however", "therefore", "finally", "because"], modelCue: { en: "Use signposts like 'Although... however...' so listeners follow your logic.", es: "Usa marcadores como 'Although... however...' para guiar al oyente." } },
+        { id: "signposts", label: { en: "Words that guide your listener", es: "Palabras que guían a quien escucha" }, markers: ["propose", "according", "although", "however", "therefore", "finally", "because"], modelCue: { en: "Help your listener follow you. Use 'Although... however...'.", es: "Ayuda a quien te escucha. Usa 'Although... however...'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Deliver a two-sentence oral or written response answering this objection to longer recess: 'Won't longer recess take away instructional time?'",
-        es: "Nuevo escenario: Responde en dos oraciones a esta objeción sobre un recreo más largo: '¿No quitará tiempo de clase?'",
+        en: "New question: You want a longer recess. Someone asks, 'Won't longer recess take away instructional time?' Answer in two sentences.",
+        es: "Nueva pregunta: Quieres un recreo más largo. Alguien pregunta: 'Won't longer recess take away instructional time?' Responde en dos oraciones.",
       },
       expectedKeywords: ["although", "however", "focus", "learn", "attention", "break", "because"],
     },
@@ -477,12 +477,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Present a clear spoken scientific explanation translating complex processes for a general audience.",
     title: { en: "Podcast Science Explainer", es: "Explicador Científico de Podcast" },
     intro: {
-      en: "You are hosting a 1-minute science podcast explaining why cities feel hotter at night than forests. Listen to two models, record your explanation, and revise to clarify the mechanism.",
-      es: "Conduces un podcast científico de 1 minuto explicando por qué las ciudades son más calientes de noche que los bosques. Escucha dos modelos, graba tu explicación y mejórala.",
+      en: "You have a 1-minute science podcast. Today's question: Why are cities hotter than forests at night? Listen to two examples. Record your answer. Then make it clearer.",
+      es: "Tienes un pódcast de ciencias de 1 minuto. La pregunta de hoy: ¿Por qué las ciudades son más calientes que los bosques de noche? Escucha dos ejemplos. Graba tu respuesta. Luego hazla más clara.",
     },
     purpose: {
-      en: "Explain thermal energy storage and release clearly for everyday listeners.",
-      es: "Explica el almacenamiento y liberación de calor con claridad para el público.",
+      en: "Explain how things take in heat and let it go. Make it clear for any listener.",
+      es: "Explica cómo las cosas absorben el calor y lo sueltan. Que sea claro para cualquier persona.",
     },
     contentObjective: {
       en: "Explain why concrete/asphalt retains and re-radiates heat compared to vegetated soil.",
@@ -511,23 +511,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "Cities stay warm at night because ___ absorbs ___ during the day and releases it ___. In contrast, forests ___.", es: "Las ciudades siguen calientes de noche porque ___ absorbe ___ de día y lo libera ___. En contraste, los bosques ___." },
-      tier2: { en: "Explain both halves: (1) how city materials store/release heat and (2) how forests behave differently.", es: "Explica ambas partes: cómo retiene calor la ciudad y cómo se enfría el bosque." },
-      tier3: { en: "Record a clear, engaging 1-minute science explanation contrasting urban and forest nighttime cooling.", es: "Graba una explicación científica clara contrastando ciudades y bosques." },
+      tier2: { en: "Explain two parts: (1) how streets and buildings hold heat and let it go and (2) what is different in a forest.", es: "Explica dos partes: (1) cómo las calles y los edificios guardan y sueltan calor y (2) qué es diferente en un bosque." },
+      tier3: { en: "Record a clear 1-minute answer. Compare how a city and a forest cool down at night.", es: "Graba una respuesta clara de 1 minuto. Compara cómo se enfrían de noche una ciudad y un bosque." },
     },
     rubric: {
       contentConcepts: [
-        { id: "urban-store", label: { en: "Urban heat storage & release", es: "Almacenamiento y liberación urbana" }, keywords: ["asphalt", "concrete", "building", "road", "absorb", "store", "trap", "release", "radiate", "heat"], hint: { en: "Explain what concrete/asphalt does with daytime heat after sunset.", es: "Explica qué hace el concreto o asfalto con el calor." } },
-        { id: "forest-contrast", label: { en: "Forest cooling contrast", es: "Contraste de enfriamiento del bosque" }, keywords: ["forest", "tree", "shade", "cool", "evaporat", "soil", "woods", "plant"], hint: { en: "Contrast the city with how trees and soil cool down in a forest.", es: "Contrasta la ciudad con cómo se enfrían los árboles." } },
+        { id: "urban-store", label: { en: "How the city holds heat", es: "Cómo la ciudad guarda el calor" }, keywords: ["asphalt", "concrete", "building", "road", "absorb", "store", "trap", "release", "radiate", "heat"], hint: { en: "Concrete and asphalt get hot in the day. Tell what happens to that heat after sunset.", es: "El concreto y el asfalto se calientan de día. Di qué pasa con ese calor después de la puesta del sol." } },
+        { id: "forest-contrast", label: { en: "How the forest cools down", es: "Cómo se enfría el bosque" }, keywords: ["forest", "tree", "shade", "cool", "evaporat", "soil", "woods", "plant"], hint: { en: "Tell how trees and soil cool down. How is that different from the city?", es: "Di cómo se enfrían los árboles y la tierra. ¿En qué es diferente de la ciudad?" } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "contrast-link", label: { en: "Contrast & causal connectors", es: "Conectores de contraste y causa" }, markers: ["in contrast", "whereas", "unlike", "consequently", "as a result", "because"], modelCue: { en: "Use 'In contrast' or 'Whereas' to compare cities and forests.", es: "Usa 'In contrast' o 'Whereas' para comparar." } },
+        { id: "contrast-link", label: { en: "Words that compare and tell why", es: "Palabras que comparan y dicen por qué" }, markers: ["in contrast", "whereas", "unlike", "consequently", "as a result", "because"], modelCue: { en: "Compare the city and the forest. Use 'In contrast' or 'Whereas'.", es: "Compara la ciudad y el bosque. Usa 'In contrast' o 'Whereas'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Explain to a younger sibling why sand at the beach feels burning hot at noon while ocean water feels cool.",
-        es: "Nuevo escenario: Explica a un hermano menor por qué la arena de la playa quema al mediodía mientras el agua del mar está fresca.",
+        en: "New question: At noon, beach sand is burning hot, but the ocean feels cool. Why? Explain it to a younger child.",
+        es: "Nueva pregunta: Al mediodía, la arena de la playa quema, pero el mar se siente fresco. ¿Por qué? Explícalo a un niño menor.",
       },
       expectedKeywords: ["sand", "water", "heat", "faster", "contrast", "whereas", "because"],
     },
@@ -546,12 +546,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Craft a multi-perspective narrative using appositives, subordinating conjunctions, and implied characterization.",
     title: { en: "The Midnight Mural: Two Perspectives", es: "El Mural de Medianoche: Dos Perspectivas" },
     intro: {
-      en: "A mysterious mural appears on the old train bridge overnight. Direct three scenes that reveal characterization through action and dialogue—and craft an appositive and subordinating clause inside your script.",
-      es: "Un mural misterioso aparece en el viejo puente del tren. Dirige tres escenas revelando personajes mediante acciones y diálogo, usando aposiciones y cláusulas subordinadas.",
+      en: "A mural appears on the old train bridge overnight. Nobody knows who painted it. Write three scenes. Use action and dialogue to show what two characters think about it.",
+      es: "Un mural aparece de noche en el viejo puente del tren. Nadie sabe quién lo pintó. Escribe tres escenas. Usa acción y diálogo para mostrar qué piensan dos personajes.",
     },
     purpose: {
-      en: "Direct a nuanced narrative contrasting two characters' interpretations of the same event.",
-      es: "Dirige una narrativa que contraste las interpretaciones de dos personajes sobre el mismo hecho.",
+      en: "Tell one event in three scenes. Show how two characters see it in different ways.",
+      es: "Cuenta un evento en tres escenas. Muestra cómo dos personajes lo ven de forma distinta.",
     },
     contentObjective: {
       en: "Use perspective, implied meaning, and characterization to develop narrative tension.",
@@ -563,7 +563,7 @@ export const MISSIONS_68 = [
     },
     settings: ["Old Train Bridge", "Harbor Overpass", "Brick Alleyway"],
     moods: ["sunset", "stormy", "bright"],
-    twrFocus: { en: "TWR Strategy: Include an APPOSITIVE (e.g., 'Elena, a retired rail worker,') and a SUBORDINATING CLAUSE (Although / While / Before).", es: "Estrategia TWR: Incluye una APOSICIÓN (ej. 'Elena, a retired rail worker,') y una CLÁUSULA SUBORDINADA." },
+    twrFocus: { en: "Try this: After a name, add words that tell who the person is ('Elena, a retired rail worker,'). This is an APPOSITIVE. Then start one sentence with Although, While or Before.", es: "Prueba esto: Después de un nombre, agrega palabras que digan quién es ('Elena, a retired rail worker,'). Esto es una APOSICIÓN. Luego empieza una oración con Although, While o Before." },
     starterBeats: [
       "Although the morning fog still hung low, Elena, a retired rail worker, stopped beneath the bridge.",
       "Across the street, Marcus noticed the painted details and argued that...",
@@ -576,23 +576,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "Although ___, [Name], a ___, noticed ___. While [Second Character] saw ___, finally they realized ___.", es: "Aunque ___, [Nombre], un ___, notó ___. Mientras [Segundo personaje] veía ___, finalmente comprendieron ___." },
-      tier2: { en: "Include: two contrasting viewpoints, one appositive phrase set off by commas, and one subordinating clause.", es: "Incluye: dos puntos de vista contrastantes, una aposición y una cláusula subordinada." },
-      tier3: { en: "Direct and revise all three beats with purposeful characterization, perspective shift, and TWR sentence craft.", es: "Dirige y revisa las tres escenas con caracterización y cambio de perspectiva." },
+      tier2: { en: "Write three things: what each character thinks, one appositive between commas and one sentence with Although, While or Before.", es: "Escribe tres cosas: qué piensa cada personaje, una aposición entre comas y una oración con Although, While o Before." },
+      tier3: { en: "Write all three scenes. Then make them better. Show what each character is like and how their ideas change.", es: "Escribe las tres escenas. Luego mejóralas. Muestra cómo es cada personaje y cómo cambian sus ideas." },
     },
     rubric: {
       contentConcepts: [
-        { id: "two-views", label: { en: "Contrasting character perspectives", es: "Perspectivas contrastantes" }, keywords: ["elena", "marcus", "thought", "argued", "saw", "believed", "perspective", "different", "noticed"], hint: { en: "Show how the two characters interpret the mural differently.", es: "Muestra cómo los dos personajes interpretan el mural de forma distinta." } },
-        { id: "shift", label: { en: "Insight or resolution", es: "Revelación o resolución" }, keywords: ["realized", "understood", "together", "artist", "history", "community", "protect", "saved", "agreed"], hint: { en: "Show what shifts between the characters in Beat 3.", es: "Muestra qué cambia entre los personajes en la escena 3." } },
+        { id: "two-views", label: { en: "Two characters see it differently", es: "Dos personajes lo ven de forma distinta" }, keywords: ["elena", "marcus", "thought", "argued", "saw", "believed", "perspective", "different", "noticed"], hint: { en: "Show what each character thinks about the mural.", es: "Muestra qué piensa cada personaje del mural." } },
+        { id: "shift", label: { en: "What changes at the end", es: "Qué cambia al final" }, keywords: ["realized", "understood", "together", "artist", "history", "community", "protect", "saved", "agreed"], hint: { en: "In Scene 3, show what changes between the characters.", es: "En la escena 3, muestra qué cambia entre los personajes." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "twr-sub-app", label: { en: "Subordinating clause / TWR craft", es: "Cláusula subordinada / estructura TWR" }, markers: ["although", "while", "before", "because", "even though", "whereas", ","], modelCue: { en: "Start one sentence with 'Although' or 'While' and include an appositive phrase between commas.", es: "Empieza una oración con 'Although' o 'While' e incluye una aposición entre comas." } },
+        { id: "twr-sub-app", label: { en: "A sentence with although, while or before", es: "Una oración con although, while o before" }, markers: ["although", "while", "before", "because", "even though", "whereas", ","], modelCue: { en: "Start one sentence with 'Although' or 'While'. After a name, add words between commas that tell who the person is.", es: "Empieza una oración con 'Although' o 'While'. Después de un nombre, agrega palabras entre comas que digan quién es." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Rewrite this plain sentence using an appositive and 'although': 'Sam opened the gate. It was raining.'",
-        es: "Nuevo escenario: Reescribe esta oración usando una aposición y 'although': 'Sam opened the gate. It was raining.'",
+        en: "New sentence: Join and improve these two sentences: 'Sam opened the gate. It was raining.' Use 'although', and add words that tell who Sam is.",
+        es: "Nueva oración: Une y mejora estas dos oraciones: 'Sam opened the gate. It was raining.' Usa 'although' y agrega palabras que digan quién es Sam.",
       },
       expectedKeywords: ["although", "sam", "rain", "gate"],
     },
@@ -610,12 +610,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Outline and narrate a cohesive mini-documentary script connecting cause, evidence, and audience takeaway.",
     title: { en: "Mini-Documentary Director's Cut", es: "Guion de Mini-Documental" },
     intro: {
-      en: "Direct a three-scene mini-documentary about a language or cultural tradition in your community. Structure the hook, evidence scene, and closing reflection for a school film festival.",
-      es: "Dirige un mini-documental de tres escenas sobre una tradición cultural o lingüística de tu comunidad. Estructura el gancho, la evidencia y la reflexión final.",
+      en: "Make a short film about a language or a tradition in your community. Write three scenes: a strong beginning, real details and an ending that tells why it matters.",
+      es: "Haz una película corta sobre un idioma o una tradición de tu comunidad. Escribe tres escenas: un comienzo fuerte, detalles reales y un final que diga por qué importa.",
     },
     purpose: {
-      en: "Craft a cohesive documentary script with purposeful audience tone and combined clauses.",
-      es: "Crea un guion de documental cohesivo con tono claro para la audiencia.",
+      en: "Write the words for your film. Think about who will watch it, and join your ideas.",
+      es: "Escribe las palabras de tu película. Piensa en quién la verá y une tus ideas.",
     },
     contentObjective: {
       en: "Organize an informative multimedia script from hook to evidence to broader significance.",
@@ -627,7 +627,7 @@ export const MISSIONS_68 = [
     },
     settings: ["Neighborhood Kitchen", "Community Plaza", "School Auditorium"],
     moods: ["bright", "sunset", "stormy"],
-    twrFocus: { en: "TWR Strategy: Combine your hook and significance using SINCE, WHILE, or ALTHOUGH.", es: "Estrategia TWR: Combina tu gancho y significado usando SINCE, WHILE o ALTHOUGH." },
+    twrFocus: { en: "Try this: Join your beginning and why it matters in one sentence. Use SINCE, WHILE or ALTHOUGH.", es: "Prueba esto: Une tu comienzo y por qué importa en una oración. Usa SINCE, WHILE o ALTHOUGH." },
     starterBeats: [
       "Every weekend, music and two languages fill our neighborhood plaza.",
       "When elders share stories with younger neighbors, ...",
@@ -640,23 +640,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "Every ___, our community ___. When ___, people learn ___. Although ___, this tradition matters because ___.", es: "Cada ___, nuestra comunidad ___. Cuando ___, la gente aprende ___. Aunque ___, esta tradición importa porque ___." },
-      tier2: { en: "Direct all three beats: sensory opening, specific cultural detail/voice, and why it matters today.", es: "Dirige las tres escenas: apertura sensorial, detalle cultural y por qué importa hoy." },
-      tier3: { en: "Write and revise your mini-documentary narration with strong cohesion and audience impact.", es: "Escribe y revisa tu narración de documental con cohesión." },
+      tier2: { en: "Write all three scenes: what we see or hear first, one real detail or voice and why it matters today.", es: "Escribe las tres escenas: qué vemos u oímos primero, un detalle o una voz real y por qué importa hoy." },
+      tier3: { en: "Write the words for your film. Then make them better. Help each idea lead to the next one.", es: "Escribe las palabras de tu película. Luego mejóralas. Haz que cada idea lleve a la siguiente." },
     },
     rubric: {
       contentConcepts: [
-        { id: "scene-detail", label: { en: "Specific cultural/community detail", es: "Detalle cultural específico" }, keywords: ["language", "music", "food", "story", "stories", "plaza", "family", "elders", "tradition", "heritage"], hint: { en: "Include a concrete sensory detail or community voice in Beat 1–2.", es: "Incluye un detalle sensorial concreto en las escenas 1–2." } },
-        { id: "takeaway", label: { en: "Broader significance", es: "Importancia profunda" }, keywords: ["matters", "connects", "identity", "remember", "preserve", "future", "community", "generation", "because"], hint: { en: "Explain why this tradition matters to the audience in Beat 3.", es: "Explica por qué importa esta tradición en la escena 3." } },
+        { id: "scene-detail", label: { en: "A real detail about the tradition", es: "Un detalle real de la tradición" }, keywords: ["language", "music", "food", "story", "stories", "plaza", "family", "elders", "tradition", "heritage"], hint: { en: "In Scene 1 or 2, add something people see, hear, smell or say.", es: "En la escena 1 o 2, agrega algo que la gente ve, oye, huele o dice." } },
+        { id: "takeaway", label: { en: "Why it matters", es: "Por qué importa" }, keywords: ["matters", "connects", "identity", "remember", "preserve", "future", "community", "generation", "because"], hint: { en: "In Scene 3, tell why this tradition matters.", es: "En la escena 3, di por qué importa esta tradición." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "doc-combine", label: { en: "Subordinating cohesion (when / although / since / because)", es: "Cohesión subordinada" }, markers: ["when", "although", "since", "while", "because", "therefore"], modelCue: { en: "Connect scenes using 'When...', 'Although...', or 'Since...'.", es: "Conecta escenas usando 'When...', 'Although...' o 'Since...'." } },
+        { id: "doc-combine", label: { en: "Joining words (when / although / since / because)", es: "Palabras para unir ideas (when / although / since / because)" }, markers: ["when", "although", "since", "while", "because", "therefore"], modelCue: { en: "Join your scenes. Use 'When...', 'Although...' or 'Since...'.", es: "Une tus escenas. Usa 'When...', 'Although...' o 'Since...'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Write a two-sentence closing voice-over for a documentary about a community garden, using 'although' and 'because'.",
-        es: "Nuevo escenario: Escribe un cierre de dos oraciones para un documental sobre un jardín comunitario usando 'although' y 'because'.",
+        en: "New film: Your film is about a community garden. Write the last two sentences. Use 'although' and 'because'.",
+        es: "Nueva película: Tu película trata de un jardín comunitario. Escribe las dos últimas oraciones. Usa 'although' y 'because'.",
       },
       expectedKeywords: ["although", "because", "garden", "community", "grow", "together"],
     },
@@ -675,12 +675,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Construct a nuanced policy argument weighing data, stakeholder trade-offs, counterarguments, and new evidence.",
     title: { en: "City Extreme-Heat Budget Council", es: "Consejo de Presupuesto contra Calor Extremo" },
     intro: {
-      en: "The city has $2M to protect residents before summer heat waves hit. Three strong proposals compete. Each one helps some people sooner than others. Defend your allocation, answer a counterargument, and revise when a new equity report arrives.",
-      es: "La ciudad tiene $2M para proteger a los residentes ante olas de calor. Tres propuestas sólidas compiten con ventajas y costos. Defiende tu decisión, responde un contraargumento y ajústala ante un nuevo informe.",
+      en: "The city has $2M to keep people safe in the summer heat. There are three good plans. Some help people sooner than others. Pick a plan and tell why. Answer someone who disagrees. Then a new report will come.",
+      es: "La ciudad tiene $2M para proteger a la gente del calor del verano. Hay tres buenos planes. Algunos ayudan antes que otros. Elige un plan y di por qué. Responde a alguien que no está de acuerdo. Luego llegará un informe nuevo.",
     },
     purpose: {
-      en: "Construct and revise a defensible, evidence-based budget recommendation under real constraints.",
-      es: "Construye y revisa una recomendación presupuestaria con evidencia y límites reales.",
+      en: "Decide how to spend the money. Use evidence. Change your plan if new facts come.",
+      es: "Decide cómo gastar el dinero. Usa evidencia. Cambia tu plan si llegan datos nuevos.",
     },
     contentObjective: {
       en: "Evaluate competing public-policy trade-offs (short-term relief vs. long-term cooling and equity).",
@@ -691,17 +691,17 @@ export const MISSIONS_68 = [
       es: "Argumentar con afirmación, datos, contraargumento y revisión.",
     },
     options: [
-      { id: "trees", labelEn: "Urban Tree Corridors ($2M)", labelEs: "Corredores de árboles ($2M)", detailEn: "Plants 1,500 trees; lowers heat 8°F in 5 years, slower relief this summer.", detailEs: "Planta 1,500 árboles; baja 8°F en 5 años, alivio más lento este verano." },
-      { id: "centers", labelEn: "24/7 Cooling Centers & Transit ($2M)", labelEs: "Centros de enfriamiento 24/7 ($2M)", detailEn: "Immediate life-saving relief this summer, but requires yearly operating funds.", detailEs: "Alivio inmediato este verano, pero requiere fondos anuales." },
-      { id: "hybrid", labelEn: "Split Hybrid Plan ($1M Cooling + $1M Cool Roofs/Trees)", labelEs: "Plan Híbrido ($1M Centros + $1M Techos/Árboles)", detailEn: "Combines immediate cooling stations with targeted cool roofs in hottest blocks.", detailEs: "Combina centros inmediatos con techos frescos en las cuadras más calientes." },
+      { id: "trees", labelEn: "Urban Tree Corridors ($2M)", labelEs: "Corredores de árboles ($2M)", detailEn: "Plants 1,500 trees. They lower the heat by 8°F in 5 years. They help less this summer.", detailEs: "Planta 1,500 árboles. Bajan el calor 8°F en 5 años. Ayudan menos este verano." },
+      { id: "centers", labelEn: "24/7 Cooling Centers & Transit ($2M)", labelEs: "Centros de enfriamiento 24/7 ($2M)", detailEn: "Can save lives this summer. The city must pay to run them every year.", detailEs: "Puede salvar vidas este verano. La ciudad debe pagar cada año para mantenerlos." },
+      { id: "hybrid", labelEn: "Split Hybrid Plan ($1M Cooling + $1M Cool Roofs/Trees)", labelEs: "Plan Híbrido ($1M Centros + $1M Techos/Árboles)", detailEn: "Opens cooling centers now and adds cool roofs on the hottest blocks.", detailEs: "Abre centros frescos ahora y pone techos frescos en las cuadras más calientes." },
     ],
     stakeholders: [
-      { name: "Dr. Patel (Public Health)", concernEn: "Seniors without AC need immediate relief during July heat waves.", concernEs: "Los adultos mayores sin aire acondicionado necesitan alivio inmediato en julio.", keywords: ["immediate", "senior", "cooling", "center", "health", "july", "summer", "hybrid", "safe"] },
-      { name: "Youth Climate Coalition", concernEn: "Wants permanent heat reduction so future summers aren't just as dangerous.", concernEs: "Quiere reducción permanente del calor para futuros veranos.", keywords: ["trees", "roof", "long-term", "permanent", "future", "hybrid", "shade", "canopy", "years"] },
+      { name: "Dr. Patel (Public Health)", concernEn: "Older people with no air conditioner need help right away in July.", concernEs: "Las personas mayores sin aire acondicionado necesitan ayuda de inmediato en julio.", keywords: ["immediate", "senior", "cooling", "center", "health", "july", "summer", "hybrid", "safe"] },
+      { name: "Youth Climate Coalition", concernEn: "Wants the city to be cooler for many summers.", concernEs: "Quiere que la ciudad sea más fresca por muchos veranos.", keywords: ["trees", "roof", "long-term", "permanent", "future", "hybrid", "shade", "canopy", "years"] },
     ],
     twistEvidence: {
-      en: "NEW EVIDENCE ARRIVED: An equity map shows three low-income blocks are 11°F hotter than the city average and have the fewest bus stops! Revise your recommendation to prioritize those highest-risk blocks.",
-      es: "NUEVA EVIDENCIA: Un mapa de equidad muestra tres zonas 11°F más calientes y con menos transporte. Revisa tu plan para priorizar esas zonas de mayor riesgo.",
+      en: "NEW FACT: A new map shows three low-income blocks. They are 11°F hotter than the city average and have the fewest bus stops! Change your plan to help those blocks first.",
+      es: "NUEVO DATO: Un mapa nuevo muestra tres cuadras de bajos ingresos. Están 11°F más calientes que el promedio de la ciudad y tienen menos paradas de autobús. Cambia tu plan para ayudar primero a esas cuadras.",
     },
     twistKeywords: ["priority", "prioritize", "highest", "11", "low-income", "equity", "bus", "transit", "blocks", "hottest"],
     vocabulary: [
@@ -711,23 +711,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "I recommend the ___ plan because ___. Although critics may point out ___, however ___. Based on the new equity map, we must prioritize ___.", es: "Recomiendo el plan ___ porque ___. Aunque algunos señalen ___, sin embargo ___. Según el mapa de equidad, debemos priorizar ___." },
-      tier2: { en: "Defend your allocation with data, address one stakeholder trade-off, and incorporate the 11°F equity map.", es: "Defiende tu plan con datos, responde una compensación e integra el mapa de equidad." },
-      tier3: { en: "Write a nuanced council argument weighing short-term relief, long-term cooling, counterarguments, and equity.", es: "Escribe un argumento matizado integrando alivio inmediato, futuro, contraargumento y equidad." },
+      tier2: { en: "Tell how you will spend the money and why. Say who has to wait. Use the new map (11°F hotter).", es: "Di cómo gastarás el dinero y por qué. Di quién tiene que esperar. Usa el mapa nuevo (11°F más)." },
+      tier3: { en: "Write to the council. Compare help this summer with cooling that lasts. Answer the other side, and tell how your plan is fair to the hottest blocks.", es: "Escribe al consejo. Compara la ayuda de este verano con el enfriamiento que dura. Responde al otro lado y di cómo tu plan es justo con las cuadras más calientes." },
     },
     rubric: {
       contentConcepts: [
-        { id: "allocation", label: { en: "Defensible budget recommendation", es: "Recomendación presupuestaria defendible" }, keywords: ["tree", "center", "cooling", "hybrid", "split", "roof", "recommend", "allocate", "plan"], hint: { en: "State clearly how you recommend allocating the $2M budget.", es: "Di claramente cómo asignas los $2M." } },
-        { id: "equity-tradeoff", label: { en: "Weighs trade-offs or equity data", es: "Evalúa compensaciones o equidad" }, keywords: ["immediate", "long-term", "senior", "future", "equity", "11", "hottest", "prioritize", "bus", "blocks", "trade-off"], hint: { en: "Address the short-term vs. long-term trade-off or the 11°F equity map.", es: "Aborda la compensación inmediato vs. largo plazo o el mapa de 11°F." } },
+        { id: "allocation", label: { en: "A clear plan for the money", es: "Un plan claro para el dinero" }, keywords: ["tree", "center", "cooling", "hybrid", "split", "roof", "recommend", "allocate", "plan"], hint: { en: "Tell how you will spend the $2M.", es: "Di cómo gastarás los $2M." } },
+        { id: "equity-tradeoff", label: { en: "What you give up, or the new map", es: "Lo que pierdes, o el mapa nuevo" }, keywords: ["immediate", "long-term", "senior", "future", "equity", "11", "hottest", "prioritize", "bus", "blocks", "trade-off"], hint: { en: "Compare help now with help later, or use the new map (11°F hotter).", es: "Compara la ayuda de ahora con la de después, o usa el mapa nuevo (11°F más)." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "counter-arg", label: { en: "Counterargument & evidence connectors", es: "Conectores de contraargumento y evidencia" }, markers: ["although", "however", "while", "whereas", "evidence", "according", "therefore", "prioritize"], modelCue: { en: "Strengthen your argument with 'Although... however...' and cite the equity map.", es: "Fortalece tu argumento con 'Although... however...'." } },
+        { id: "counter-arg", label: { en: "Words that answer the other side", es: "Palabras que responden al otro lado" }, markers: ["although", "however", "while", "whereas", "evidence", "according", "therefore", "prioritize"], modelCue: { en: "Answer the other side. Use 'Although... however...' and a fact from the map.", es: "Responde al otro lado. Usa 'Although... however...' y un dato del mapa." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A library has limited funding for either 50 new laptops or extending evening hours. Argue for one choice (or a split) and acknowledge the main trade-off.",
-        es: "Nuevo escenario: Una biblioteca tiene fondos para 50 laptops o abrir más horas por la tarde. Argumenta una opción (o una mezcla) reconociendo la compensación.",
+        en: "New choice: A library can buy 50 new laptops or stay open in the evening. It cannot pay for all of both. Pick one, or split the money. Tell what you give up.",
+        es: "Nueva elección: Una biblioteca puede comprar 50 computadoras o abrir por la noche. No puede pagar todo. Elige una o divide el dinero. Di qué pierdes.",
       },
       expectedKeywords: ["although", "however", "laptop", "hours", "recommend", "trade-off", "because"],
     },
@@ -745,12 +745,12 @@ export const MISSIONS_68 = [
     languageExpectation: "Justify resource-distribution ratios using mathematical evidence and respond to changing constraints.",
     title: { en: "Expedition Resource Allocation Council", es: "Consejo de Distribución de Recursos" },
     intro: {
-      en: "A marine research vessel can carry only 1,200 kg of gear for a 10-day voyage. Three science teams need cargo space. Propose a fair allocation ratio, defend it with math, and adapt when a storm cuts capacity!",
-      es: "Un barco de investigación solo puede llevar 1,200 kg de equipo por 10 días. Tres equipos científicos necesitan espacio. Propón una distribución justa con matemáticas y ajústala ante una tormenta.",
+      en: "A science ship can carry only 1,200 kg for a 10-day trip. Three teams need space. Make a fair plan and use math to explain it. Then a storm will change the limit!",
+      es: "Un barco de ciencias solo puede llevar 1,200 kg en un viaje de 10 días. Tres equipos necesitan espacio. Haz un plan justo y explícalo con matemáticas. ¡Luego una tormenta cambiará el límite!",
     },
     purpose: {
-      en: "Justify a proportional resource split and revise when payload capacity drops by 20%.",
-      es: "Justifica una distribución proporcional y ajústala cuando la capacidad baja 20%.",
+      en: "Share the space between the teams and tell why it is fair. Change your plan when the ship can carry 20% less.",
+      es: "Reparte el espacio entre los equipos y di por qué es justo. Cambia tu plan cuando el barco pueda llevar 20% menos.",
     },
     contentObjective: {
       en: "Use ratios, percentages, and priority criteria to solve a resource-allocation problem.",
@@ -761,17 +761,17 @@ export const MISSIONS_68 = [
       es: "Justificar razonamiento cuantitativo usando proporciones y conectores lógicos.",
     },
     options: [
-      { id: "equal", labelEn: "Equal 3-Way Split (400 kg each)", labelEs: "División igual (400 kg c/u)", detailEn: "Every team gets 33% of cargo space regardless of equipment weight.", detailEs: "Cada equipo recibe 33% sin importar el peso de su equipo." },
-      { id: "weighted", labelEn: "Mission-Weighted Ratio (50% Water / 30% Coral / 20% Drone)", labelEs: "Proporción ponderada (50% / 30% / 20%)", detailEn: "Prioritizes heavy core water-testing equipment while keeping all three teams active.", detailEs: "Prioriza el equipo pesado de agua manteniendo activos a los tres equipos." },
-      { id: "shared", labelEn: "Shared Modular Gear + Safety Reserve", labelEs: "Equipo compartido + reserva de seguridad", detailEn: "Teams share power packs to save 180 kg and keep a safety margin.", detailEs: "Los equipos comparten baterías para ahorrar 180 kg." },
+      { id: "equal", labelEn: "Equal 3-Way Split (400 kg each)", labelEs: "División igual (400 kg c/u)", detailEn: "Every team gets about 33% of the space. It does not matter how heavy their gear is.", detailEs: "Cada equipo recibe alrededor del 33% del espacio. No importa cuánto pese su equipo." },
+      { id: "weighted", labelEn: "Mission-Weighted Ratio (50% Water / 30% Coral / 20% Drone)", labelEs: "Proporción ponderada (50% / 30% / 20%)", detailEn: "The heavy water-testing gear gets the most space. All three teams can still work.", detailEs: "El equipo pesado para probar el agua recibe más espacio. Los tres equipos pueden trabajar." },
+      { id: "shared", labelEn: "Shared Modular Gear + Safety Reserve", labelEs: "Equipo compartido + reserva de seguridad", detailEn: "Teams share power packs. This saves 180 kg, so there is extra room to stay safe.", detailEs: "Los equipos comparten baterías. Esto ahorra 180 kg y deja espacio extra para estar seguros." },
     ],
     stakeholders: [
-      { name: "Water Chemistry Team", concernEn: "Needs at least 450 kg for core deep-water samplers or the mission fails.", concernEs: "Necesita al menos 450 kg para muestreadores profundos.", keywords: ["water", "450", "50%", "600", "core", "weighted", "priority", "shared"] },
-      { name: "Ship Safety Officer", concernEn: "Insists on keeping weight under the safe limit and preserving emergency gear.", concernEs: "Exige respetar el límite de peso y mantener equipo de emergencia.", keywords: ["safety", "limit", "weight", "reserve", "margin", "960", "storm", "reduce", "20%"] },
+      { name: "Water Chemistry Team", concernEn: "Needs at least 450 kg for the deep-water tools. With less, the mission fails.", concernEs: "Necesita al menos 450 kg para las herramientas de agua profunda. Con menos, la misión falla.", keywords: ["water", "450", "50%", "600", "core", "weighted", "priority", "shared"] },
+      { name: "Ship Safety Officer", concernEn: "Wants the ship to stay under the safe weight and keep the emergency gear.", concernEs: "Quiere que el barco no pase el peso seguro y que lleve el equipo de emergencia.", keywords: ["safety", "limit", "weight", "reserve", "margin", "960", "storm", "reduce", "20%"] },
     ],
     twistEvidence: {
-      en: "NEW EVIDENCE ARRIVED: Rough seas reduce safe cargo capacity by 20% (from 1,200 kg down to 960 kg)! Revise your plan to show how the teams stay within 960 kg without cancelling core science.",
-      es: "NUEVA EVIDENCIA: El oleaje reduce la capacidad segura un 20% (de 1,200 kg a 960 kg). Revisa tu plan para mantenerse en 960 kg sin cancelar la investigación clave.",
+      en: "NEW FACT: The sea is rough. The ship can carry 20% less (from 1,200 kg down to 960 kg)! Change your plan. Show how the teams stay under 960 kg and still do the most important science.",
+      es: "NUEVO DATO: El mar está agitado. El barco puede llevar 20% menos (de 1,200 kg a 960 kg). Cambia tu plan. Muestra cómo los equipos no pasan de 960 kg y aún hacen la ciencia más importante.",
     },
     twistKeywords: ["960", "20%", "reduce", "cut", "share", "shared", "storm", "safety", "kg"],
     vocabulary: [
@@ -781,23 +781,23 @@ export const MISSIONS_68 = [
     ],
     scaffolds: {
       tier1: { en: "I recommend ___ because ___. Even after the 20% storm cut to 960 kg, this ratio works because ___. Whereas an equal split ___, our plan ___.", es: "Recomiendo ___ porque ___. Incluso tras el recorte del 20% a 960 kg, esta proporción funciona porque ___." },
-      tier2: { en: "Defend your allocation with numbers (kg or %), compare against another option, and adapt to the 960 kg limit.", es: "Defiende tu asignación con números (kg o %), compara opciones y adapta al límite de 960 kg." },
-      tier3: { en: "Present a mathematically justified allocation that satisfies both science priorities and the 960 kg storm limit.", es: "Presenta una asignación justificada matemáticamente para el límite de 960 kg." },
+      tier2: { en: "Use numbers (kg or %) to explain your plan. Compare it with another plan. Then make it fit the 960 kg limit.", es: "Usa números (kg o %) para explicar tu plan. Compáralo con otro plan. Luego ajústalo al límite de 960 kg." },
+      tier3: { en: "Use math to show that your plan is fair. It must help the science teams and stay under 960 kg.", es: "Usa matemáticas para mostrar que tu plan es justo. Debe ayudar a los equipos y no pasar de 960 kg." },
     },
     rubric: {
       contentConcepts: [
-        { id: "ratio-plan", label: { en: "Clear resource ratio or sharing plan", es: "Proporción o plan claro" }, keywords: ["weighted", "shared", "equal", "ratio", "50%", "proportion", "kg", "recommend", "split"], hint: { en: "Name your allocation strategy and include a ratio or weight.", es: "Nombra tu estrategia e incluye una proporción o peso." } },
-        { id: "constraint-adapt", label: { en: "Satisfies core science & 960 kg safety limit", es: "Cumple ciencia clave y límite de 960 kg" }, keywords: ["450", "960", "safety", "water", "storm", "20%", "share", "limit", "core"], hint: { en: "Show how your plan protects the 450 kg water requirement or stays under 960 kg.", es: "Muestra cómo cumple los 450 kg de agua o el límite de 960 kg." } },
+        { id: "ratio-plan", label: { en: "A clear plan to share the space", es: "Un plan claro para repartir el espacio" }, keywords: ["weighted", "shared", "equal", "ratio", "50%", "proportion", "kg", "recommend", "split"], hint: { en: "Tell how you will share the space. Use a ratio or a weight.", es: "Di cómo repartirás el espacio. Usa una razón o un peso." } },
+        { id: "constraint-adapt", label: { en: "Enough for the science, and under 960 kg", es: "Suficiente para la ciencia y menos de 960 kg" }, keywords: ["450", "960", "safety", "water", "storm", "20%", "share", "limit", "core"], hint: { en: "Show that the water team gets 450 kg, or that the total is under 960 kg.", es: "Muestra que el equipo del agua recibe 450 kg o que el total es menos de 960 kg." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "math-justify", label: { en: "Quantitative justification connectors", es: "Conectores de justificación cuantitativa" }, markers: ["because", "whereas", "therefore", "although", "ratio", "%", "kg", "however"], modelCue: { en: "Use 'Whereas...' or 'Therefore...' alongside specific kg or % figures.", es: "Usa 'Whereas...' o 'Therefore...' con cifras en kg o %." } },
+        { id: "math-justify", label: { en: "Reason words with numbers", es: "Palabras de razón con números" }, markers: ["because", "whereas", "therefore", "although", "ratio", "%", "kg", "however"], modelCue: { en: "Use 'Whereas...' or 'Therefore...'. Add numbers in kg or %.", es: "Usa 'Whereas...' o 'Therefore...'. Agrega números en kg o %." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A school club has 60 minutes for a meeting and 3 agenda topics, but one topic needs half the time. Propose a time split and explain why it is fair.",
-        es: "Nuevo escenario: Un club escolar tiene 60 minutos y 3 temas, pero un tema necesita la mitad del tiempo. Propón cómo dividir los minutos y explica por qué.",
+        en: "New plan: A school club meets for 60 minutes and has 3 topics. One topic needs half the time. How will you share the time? Tell why it is fair.",
+        es: "Nuevo plan: Un club se reúne 60 minutos y tiene 3 temas. Un tema necesita la mitad del tiempo. ¿Cómo repartirás el tiempo? Di por qué es justo.",
       },
       expectedKeywords: ["30", "15", "half", "minutes", "because", "fair", "ratio"],
     },

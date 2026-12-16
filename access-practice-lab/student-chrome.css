@@ -1,10 +1,107 @@
 /* Student pages (body[data-lab-student], src/register.js studentChrome): only what a student needs to work.
    Everything hidden here stays one tap away under More, and teacher or family devices never get this sheet applied. */
 
-/* Header: Home, My class, language, read aloud, text size, More. The long selector outranks registers.css. */
-body[data-lab-student] .lab-top .lab-tools > .top-link.top-aud:is(.top-aud-teachers, .top-aud-families, .top-aud-find, .top-aud-help),
+/* Header: the student's places (src/nav.js studentPlaces), language, read aloud, text size, More. */
+body[data-lab-student] .lab-top .lab-tools > .top-link.top-aud,
 body[data-lab-student] .lab-top :is(.grade-select, .lab-search-btn) {
   display: none !important;
+}
+/* Logo and controls on the first row; the eight places fill the second row (two rows of four on a phone). */
+.top-places {
+  order: 9;
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, auto));
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.top-place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.7rem;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+}
+.top-place .ico {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.top-place:hover {
+  background: var(--surface-2);
+}
+.top-place[aria-current="page"] {
+  background: #17324d;
+  color: #fff;
+}
+.top-place:focus-visible {
+  outline: 3px solid #9a5b00;
+  outline-offset: 1px;
+}
+body[data-lab-student] .lab-top .lab-tools > .lang-switch {
+  margin-inline-start: auto;
+}
+@media (max-width: 900px) {
+  .top-places {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .top-place {
+    flex-direction: column;
+    gap: 0.1rem;
+    min-height: 56px;
+    padding: 0.25rem 0.1rem;
+    font-size: 1rem;
+  }
+  html body[data-lab-student] .lab-top .lab-tools > .lang-switch {
+    order: 0;
+  }
+}
+/* The one-line desktop header (acc.css) has no room for the places row, so a student's header always wraps. */
+html body[data-lab-student] .lab-top {
+  flex-wrap: wrap;
+}
+@media (max-width: 360px) {
+  .top-places {
+    gap: 0.1rem;
+  }
+  .top-place {
+    padding-inline: 0;
+    letter-spacing: -0.02em;
+  }
+}
+/* More: large rows a student can read and tap. */
+body[data-lab-student] .lab-utilities-body .menu-group h2 {
+  color: var(--ink);
+  font-size: 1.125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body[data-lab-student] .lab-utilities-body .menu-group :is(a, .menu-item) {
+  min-height: 48px;
+  font-size: 1.125rem;
+}
+.menu-adults {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--line);
+}
+.menu-adults a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
 }
 /* Footer: the Spanish review status, the disclaimer, help links and build line. The site blurb and audience columns
    are for the front pages. */

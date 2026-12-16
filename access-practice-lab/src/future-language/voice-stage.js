@@ -105,10 +105,10 @@ function takesCompareHTML(I, takes) {
           `${label.es}: ${s.seconds} segundos, ${s.pauses} ${s.pauses === 1 ? "pausa" : "pausas"}.`,
         )
       : I.S(`${label.en}: ${s.seconds} seconds.`, `${label.es}: ${s.seconds} segundos.`);
-  const l1 = { en: "Take 1", es: "Toma 1" };
-  const ln = { en: `Take ${n}`, es: `Toma ${n}` };
+  const l1 = { en: "Recording 1", es: "Grabación 1" };
+  const ln = { en: `Recording ${n}`, es: `Grabación ${n}` };
   return html`<details class="fl-take-compare">
-    <summary>${I.T(`Compare Take 1 and Take ${n}`, `Comparar la toma 1 y la toma ${n}`)}</summary>
+    <summary>${I.T(`Compare recording 1 and recording ${n}`, `Comparar la grabación 1 y la grabación ${n}`)}</summary>
     <div class="fl-take-row">
       <span class="fl-take-label">${I.T(l1.en, l1.es)}</span>${stripSVG(first)}
     </div>
@@ -134,7 +134,7 @@ export function voiceStageHTML(mission, { I, triggered = [], takes = [] } = {}) 
   return html`<div class="fl-stage-card fl-voice-stage">
     <div class="fl-voice-models">
       <p class="fl-stage-hint">
-        ${I.T("Step 1 — Listen to two different strong models (there is no single 'perfect' answer):", "Paso 1 — Escucha dos modelos distintos:")}
+        ${I.T("First, listen to two good examples. There is more than one good answer.", "Primero, escucha dos buenos ejemplos. Hay más de una buena respuesta.")}
       </p>
       <div class="fl-model-grid">
         ${(mission.models || []).map(
@@ -156,7 +156,7 @@ export function voiceStageHTML(mission, { I, triggered = [], takes = [] } = {}) 
     </div>
     <div class="fl-meaning-radar fl-constellation-wrap">
       <strong
-        >${I.T("Meaning Coverage Meter (clarity & completeness — accents are never penalized):", "Medidor de significado (claridad y precisión — nunca se penalizan acentos):")}</strong
+        >${I.T("Ideas you said so far. Every accent is welcome.", "Ideas que ya dijiste. Todos los acentos son bienvenidos.")}</strong
       >
       <div class="fl-constellation-row">
         ${constellationSVG(concepts, triggered)}

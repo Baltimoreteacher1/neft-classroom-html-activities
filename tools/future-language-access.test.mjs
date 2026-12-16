@@ -43,6 +43,7 @@ test("hub: the front page is four doors and one quiet row, and each door opens o
         `${band}: ${id}`,
       );
     assert.equal((front.match(/class="fl-door /g) || []).length, 4, "four doors");
+    assert.equal((front.match(/class="fl-door-pic"/g) || []).length, 4, "every door has a picture");
     assert.match(front, /tab=passport/);
     assert.doesNotMatch(front, /fl-mcard|fl-place|fl-teacher-table/, "no list on the front page");
   }
@@ -97,7 +98,11 @@ test("hub: every destination is behind a door for every grade band", () => {
     assert.match(out, /data-fl-casefile/);
   }
   const out = playHtml("3-5");
-  assert.equal((out.match(/class="fl-place /g) || []).length, 4, "four picture tiles");
+  assert.equal(
+    (out.match(/class="fl-place /g) || []).length,
+    12,
+    "a picture tile for 4 places, 5 skills and 3 things to make or play",
+  );
 });
 
 test("hub: missions are chosen by what you want to do; the lab is a labelled select that keeps its choice", () => {

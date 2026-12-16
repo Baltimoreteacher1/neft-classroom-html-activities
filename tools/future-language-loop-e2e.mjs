@@ -273,8 +273,8 @@ async function landing(width, lang) {
   );
   for (const [door, item] of [
     ["museums", ".fl-place"],
-    ["practice", ".fl-row"],
-    ["play", ".fl-row"],
+    ["practice", ".fl-place"],
+    ["play", ".fl-place"],
     ["guides", ".fl-row"],
     ["missions", ".fl-mcard"],
   ]) {

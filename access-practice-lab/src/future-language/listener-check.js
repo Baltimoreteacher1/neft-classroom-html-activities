@@ -143,7 +143,7 @@ export function listenerCheckHTML(I, mission) {
   if (!s) return "";
   const usefulFirst = [...mission.id].reduce((total, letter) => total + letter.charCodeAt(0), 0) % 2 === 0;
   return html`<details class="fl-listener">
-    <summary>${icon("conversation")}${I.T("Try a listener check", "Prueba con otra persona")}</summary>
+    <summary>${icon("conversation")}${I.T("Help a listener", "Ayuda a quien escucha")}</summary>
     <div class="fl-listener-body">
       <p class="fl-listener-invite">${I.T("Try a new scene. Which message answers the listener’s question?", "Prueba con otra escena. ¿Qué mensaje responde a la pregunta?")}</p>
       <blockquote>${I.T(...s.request)}</blockquote>

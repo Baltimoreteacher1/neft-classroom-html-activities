@@ -1,7 +1,7 @@
 // Future Language Lab: the front page (one mission to start, four doors) and the missions list behind the first door.
 
 import { BAND_INFO } from "../bands.js";
-import { doorById, doorHeadHTML, doorsHTML, guideRowsHTML, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
+import { doorById, doorHeadHTML, doorsHTML, guideRowsHTML, photoCreditsHTML, PHOTOS, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
 import { html, icon, BASE, raw } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
 import { DOMAINS, domainCounts, missionDomainIds, missionDomains } from "./domains.js";
@@ -163,38 +163,27 @@ export function missionCoverHTML(I, band, state) {
   if (!mission) return "";
   const useBrief = mission === suggested && !active;
   const verb = VERBS[mission.keyLanguageUse];
-  const art = ["garden", "ocean", "city", "lunar"].includes(mission.sceneId)
-    ? renderWorldSVG(mission.sceneId)
-    : cardArtSVG(mission);
-  return html`<header class="fl-mission-cover" aria-labelledby="flCoverQuestion">
-    ${raw(immersionLayers(mission, "cover"))}
-    <span class="fl-cover-glow fl-amb" aria-hidden="true"
-      ><span></span><span></span><span></span><span></span
-    ></span>
-    <div class="fl-cover-top">
-      <p>${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio de Lenguaje del Futuro")}</p>
-    </div>
-    <div class="fl-cover-body">
-      <div class="fl-cover-copy">
-        <p class="fl-cover-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</p>
-        <h1 id="flCoverQuestion" tabindex="-1">
-          ${useBrief ? I.T(questionEn, questionEs) : I.T(mission.title.en, mission.title.es)}
-        </h1>
-        <p class="fl-cover-brief">
-          ${useBrief ? I.T(briefEn, briefEs) : I.T(mission.intro.en, mission.intro.es)}
-        </p>
-        <button class="fl-cover-launch" type="button" data-fl-open="${mission.id}">
-          ${active ? I.T("Continue my mission", "Continuar mi misión") : I.T("Start your mission", "Empieza tu misión")}
-          ${icon("arrow-right")}
-        </button>
-        <p class="fl-cover-quick"><a href="${QUICK_HREF}" data-fl-quick>${band === "3-5" || band === "6-8" ? I.T("Short on time? Try a 90-second mission", "¿Poco tiempo? Prueba una misión de 90 segundos") : I.T("Grade 3 and up: try a 90-second mission", "Desde 3.º grado: prueba una misión de 90 segundos")}</a></p>
-      </div>
-      <figure class="fl-cover-scene">
-        <div class="fl-cover-picture" aria-hidden="true">${art}</div>
-        <figcaption>
-          ${icon(systemMeta(mission.system).icon)} ${I.T(mission.title.en, mission.title.es)}
-        </figcaption>
-      </figure>
+  // The suggested mission opens on a real photo of its subject; any other mission shows its own drawn scene.
+  const art = useBrief
+    ? html`<img src="${PHOTOS}/band-${band}.webp" width="1200" height="675" alt="" fetchpriority="high" decoding="async" />`
+    : ["garden", "ocean", "city", "lunar"].includes(mission.sceneId)
+      ? renderWorldSVG(mission.sceneId)
+      : cardArtSVG(mission);
+  return html`<header class="fl-cover" aria-labelledby="flCoverQuestion">
+    <div class="fl-cover-art" aria-hidden="true">${art}</div>
+    <div class="fl-cover-panel">
+      <p class="fl-cover-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</p>
+      <h1 id="flCoverQuestion" tabindex="-1">
+        ${useBrief ? I.T(questionEn, questionEs) : I.T(mission.title.en, mission.title.es)}
+      </h1>
+      <p class="fl-cover-brief">
+        ${useBrief ? I.T(briefEn, briefEs) : I.T(mission.intro.en, mission.intro.es)}
+      </p>
+      <button class="fl-cover-launch" type="button" data-fl-open="${mission.id}">
+        ${active ? I.T("Continue my mission", "Continuar mi misión") : I.T("Start your mission", "Empieza tu misión")}
+        ${icon("arrow-right")}
+      </button>
+      <p class="fl-cover-quick"><a href="${QUICK_HREF}" data-fl-quick>${band === "3-5" || band === "6-8" ? I.T("Short on time? Try a 90-second mission", "¿Poco tiempo? Prueba una misión de 90 segundos") : I.T("Grade 3 and up: try a 90-second mission", "Desde 3.º grado: prueba una misión de 90 segundos")}</a></p>
     </div>
   </header>`;
 }
@@ -519,7 +508,6 @@ function missionCardHTML(I, m, state) {
           (d) => html`<span class="fl-domain-chip">${icon(d.icon)} ${I.T(d.en, d.es)}</span>`,
         )}
       </p>
-      <p class="fl-mcard-lab">${I.T(sys.en, sys.es)}</p>
       <p class="fl-mcard-lab">${I.T(`About ${missionMinutes(m)} min`, `Unos ${missionMinutes(m)} min`)}</p>
     </div>
   </li>`;
@@ -731,6 +719,7 @@ function guidesHTML(I, band) {
         )}
       </p>
     </details>
+    ${photoCreditsHTML(I)}
   </section>`;
 }
 

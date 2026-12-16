@@ -14,14 +14,14 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
   const selectedWord = mission.vocabulary.find((v) => v.word === activeVocab) || mission.vocabulary[0];
   const used = new Set(usedVocab.map((w) => String(w).toLowerCase()));
 
-  return html`<aside class="fl-workspace" id="flWorkspace" tabindex="-1" aria-label="${I.S("Language Construction Workspace", "Espacio de construcción del lenguaje")}">
+  return html`<aside class="fl-workspace" id="flWorkspace" tabindex="-1" aria-label="${I.S("Help with words and sentences", "Ayuda con palabras y oraciones")}">
     <div class="fl-ws-head">
-      <h3>${icon("language")} ${I.T("Language Workspace", "Espacio de Lenguaje")}</h3>
-      <div class="fl-tier-switch" role="group" aria-label="${I.S("Support level", "Nivel de apoyo")}">
+      <h3>${icon("language")} ${I.T("Word and sentence help", "Ayuda con palabras y oraciones")}</h3>
+      <div class="fl-tier-switch" role="group" aria-label="${I.S("How much help do you want?", "¿Cuánta ayuda quieres?")}">
         ${[
-          [1, I.S("Full frame", "Marco completo")],
-          [2, I.S("Cues", "Pistas")],
-          [3, I.S("Independent", "Independiente")],
+          [1, I.S("Fill in the blanks", "Completar espacios")],
+          [2, I.S("Some hints", "Algunas pistas")],
+          [3, I.S("On my own", "Por mi cuenta")],
         ].map(
           ([n, lbl]) =>
             html`<button type="button" class="fl-tier-btn${supportTier === n ? " is-active" : ""}" data-fl-tier="${n}" aria-pressed="${supportTier === n ? "true" : "false"}">${lbl}</button>`,
@@ -32,15 +32,15 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
     ${evidenceCheckHTML(mission, I)}
     <div class="fl-frame-box">
       <div class="fl-frame-top">
-        <span class="fl-frame-tag">${I.T(supportTier === 1 ? "Sentence Frame (Tier 1)" : supportTier === 2 ? "Language Cues (Tier 2)" : "Independent Organizer (Tier 3)", supportTier === 1 ? "Marco de oración (Nivel 1)" : supportTier === 2 ? "Pistas de lenguaje (Nivel 2)" : "Organizador independiente (Nivel 3)")}</span>
+        <span class="fl-frame-tag">${I.T(supportTier === 1 ? "Fill in the blanks" : supportTier === 2 ? "What to put in your answer" : "Write it your own way", supportTier === 1 ? "Completa los espacios" : supportTier === 2 ? "Qué poner en tu respuesta" : "Escríbelo a tu manera")}</span>
         <button type="button" class="fl-mini-btn" data-fl-speak="${frame.en}">${icon("volume")} ${I.T("Listen", "Escuchar")}</button>
-        ${supportTier === 1 ? html`<button type="button" class="fl-mini-btn" data-fl-insert-frame="${frame.en}">${I.T("Use starter", "Usar inicio")}</button>` : ""}
+        ${supportTier === 1 ? html`<button type="button" class="fl-mini-btn" data-fl-insert-frame="${frame.en}">${I.T("Use this sentence", "Usar esta oración")}</button>` : ""}
       </div>
       <p class="fl-frame-text">${I.T(frame.en, frame.es)}</p>
     </div>
 
     <div class="fl-vocab-strip">
-      <p class="fl-ws-label">${I.T("Tap a word to hear it, see a bridge, or add it:", "Toca una palabra para escucharla o agregarla:")}</p>
+      <p class="fl-ws-label">${I.T("Tap a word. You can hear it, see what it means or add it.", "Toca una palabra. Puedes oírla, ver qué significa o agregarla.")}</p>
       <div class="fl-vocab-pills">
         ${mission.vocabulary.map(
           (v) =>
@@ -66,24 +66,24 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
     </div>
 
     <details class="fl-home-lang">
-      <summary>${I.T("Plan in your home language first (optional, private)", "Planea primero en tu idioma del hogar (opcional, privado)")}</summary>
-      <label class="fl-ws-label" for="flBrainstorm">${I.T("Jot ideas in any language—then express them in English below:", "Anota ideas en cualquier idioma y luego exprésalas en inglés abajo:")}</label>
-      <textarea id="flBrainstorm" class="fl-brainstorm" rows="2" data-fl-brainstorm placeholder="${I.S("Brainstorm in Spanish, Arabic, French, or any language...", "Escribe tus ideas en cualquier idioma...")}">${brainstorm}</textarea>
+      <summary>${I.T("Plan in your home language first. You can skip this. Only you see it.", "Planea primero en tu idioma del hogar. Puedes saltarlo. Solo tú lo ves.")}</summary>
+      <label class="fl-ws-label" for="flBrainstorm">${I.T("Write your ideas in any language. Then say them in English.", "Escribe tus ideas en cualquier idioma. Luego dilas en inglés.")}</label>
+      <textarea id="flBrainstorm" class="fl-brainstorm" rows="2" data-fl-brainstorm placeholder="${I.S("Write in Spanish, Arabic, French or any language...", "Escribe en español, árabe, francés o cualquier idioma...")}">${brainstorm}</textarea>
     </details>
 
     <details class="fl-modality-bar"${isRecording || takes.length ? " open" : ""}>
       <summary>${icon("speaking")} ${I.T("Record my voice (optional)", "Grabar mi voz (opcional)")}</summary>
-      <span class="fl-modality-badge">${I.T(`Evidence modality: ${modality === "spoken" ? "Spoken (recorded)" : "Written"}`, `Modalidad: ${modality === "spoken" ? "Oral (grabado)" : "Escrito"}`)}</span>
+      <span class="fl-modality-badge">${I.T(`Your answer is ${modality === "spoken" ? "spoken (recorded)" : "written"}.`, `Tu respuesta es ${modality === "spoken" ? "oral (grabada)" : "escrita"}.`)}</span>
       ${
         canRecord
           ? html`<div class="fl-rec-controls">
               <button type="button" class="fl-rec-btn${isRecording ? " is-live" : ""}" data-fl-record>
-                ${icon("speaking")} ${isRecording ? I.T("Stop recording", "Detener grabación") : I.T("Record voice (local only)", "Grabar voz (solo local)")}
+                ${icon("speaking")} ${isRecording ? I.T("Stop recording", "Detener grabación") : I.T("Record my voice (it stays on this device)", "Grabar mi voz (se queda en este dispositivo)")}
               </button>
-              ${takes.length ? html`<button type="button" class="fl-mini-btn" data-fl-play-take="${takes.length - 1}">${icon("volume")} ${I.T(`Play Take ${takes.length} (${takes[takes.length - 1].seconds}s)`, `Oír toma ${takes.length} (${takes[takes.length - 1].seconds}s)`)}</button>` : ""}
-              ${takes.length >= 2 ? html`<button type="button" class="fl-mini-btn" data-fl-play-take="0">${icon("volume")} ${I.T("Compare Take 1", "Comparar Toma 1")}</button>` : ""}
+              ${takes.length ? html`<button type="button" class="fl-mini-btn" data-fl-play-take="${takes.length - 1}">${icon("volume")} ${I.T(`Play recording ${takes.length} (${takes[takes.length - 1].seconds}s)`, `Oír grabación ${takes.length} (${takes[takes.length - 1].seconds}s)`)}</button>` : ""}
+              ${takes.length >= 2 ? html`<button type="button" class="fl-mini-btn" data-fl-play-take="0">${icon("volume")} ${I.T("Play my first recording", "Oír mi primera grabación")}</button>` : ""}
             </div>`
-          : html`<span class="fl-rec-note">${I.T("Microphone unavailable on this browser — type or dictate below. Recordings stay on your device.", "Micrófono no disponible aquí; escribe abajo.")}</span>`
+          : html`<span class="fl-rec-note">${I.T("The microphone does not work here. Type your answer.", "El micrófono no funciona aquí. Escribe tu respuesta.")}</span>`
       }
     </details>
   </aside>`;

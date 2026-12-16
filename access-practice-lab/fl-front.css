@@ -24,83 +24,84 @@
 }
 .fl-door {
   --door: #0c6f6c;
-  --door-soft: #e0f1ef;
   display: grid;
-  align-content: start;
-  gap: 0.35rem;
+  grid-template-rows: auto auto 1fr;
   box-sizing: border-box;
   width: 100%;
-  min-height: 9rem;
-  padding: 1rem;
-  border: 2px solid #cfd6d2;
-  border-radius: 1rem;
-  background: #fff;
-  color: #24323f;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--door);
+  box-shadow: 0 6px 18px rgb(23 50 77 / 18%);
+  color: #fff;
   text-decoration: none;
+  transition: transform 0.15s ease;
 }
 .fl-door--museums {
-  --door: #a84324;
-  --door-soft: #fbe6dd;
+  --door: #a03d1f;
 }
 .fl-door--practice {
   --door: #17324d;
-  --door-soft: #e2eaf1;
 }
 .fl-door--play {
-  --door: #7c4d00;
-  --door-soft: #fdf1d7;
+  --door: #7a4a00;
 }
 .fl-door:hover {
-  border-color: var(--door);
-  background: var(--door-soft);
+  transform: translateY(-4px);
 }
 .fl-door:focus-visible,
 .fl-foot a:focus-visible,
 .fl-filter > summary:focus-visible {
-  outline: 3px solid #9a5b00;
-  outline-offset: 2px;
+  outline: 4px solid #9a5b00;
+  outline-offset: 3px;
 }
-.fl-door-ico {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.8rem;
-  background: var(--door-soft);
-  color: var(--door);
+.fl-door-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.fl-door-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem 0.25rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.15;
 }
 .fl-door-ico .ico {
+  display: block;
   width: 1.6rem;
   height: 1.6rem;
 }
-.fl-door-name {
-  color: #17324d;
-  font-size: 1.2rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
 .fl-door-line {
-  font-size: 1rem;
+  padding: 0 1rem 1.1rem;
+  font-size: 1.125rem;
   line-height: 1.4;
 }
-/* Phone: name and icon only, so all four doors sit on the first screen with the mission. */
-@media (max-width: 599px) {
+@media (prefers-reduced-motion: reduce) {
   .fl-door {
-    min-height: 6.5rem;
-    padding: 0.75rem;
+    transition: none;
   }
-  .fl-door-ico {
-    width: 2.4rem;
-    height: 2.4rem;
+  .fl-door:hover {
+    transform: none;
+  }
+}
+/* Phone: picture and name, so all four doors stay close to the mission. */
+@media (max-width: 599px) {
+  .fl-door-pic {
+    aspect-ratio: 16 / 9;
   }
   .fl-door-name {
-    font-size: 1.1rem;
+    gap: 0.4rem;
+    padding: 0.6rem 0.7rem 0.7rem;
+    font-size: 1.15rem;
   }
+  .fl-door-ico,
   .fl-door-line {
     display: none;
-  }
-  .fl-cover-launch {
-    margin-block-start: 0.8rem;
   }
 }
 @media (min-width: 900px) {
@@ -108,6 +109,113 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* The opening mission: its photo fills the card and the words sit on a solid panel, so they always read clearly. */
+.fl-cover {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: 1.3rem;
+  background: #17324d;
+}
+.fl-cover-art {
+  min-width: 0;
+}
+.fl-cover-art > :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+.fl-cover-panel {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.8rem;
+  padding: 1.25rem;
+  background: #17324d;
+  color: #fff;
+}
+.fl-cover-panel > * {
+  margin: 0;
+}
+.fl-cover .fl-cover-verb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: #f2c15b;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.fl-cover h1 {
+  color: #fff;
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.fl-cover .fl-cover-brief {
+  display: block;
+  margin: 0;
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.fl-cover .fl-cover-launch {
+  min-height: 60px;
+  margin: 0;
+  padding: 0.8rem 1.5rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: #f2c15b;
+  color: #17324d;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.fl-cover .fl-cover-launch:hover {
+  background: #ffd885;
+}
+.fl-cover .fl-cover-launch:focus-visible,
+.fl-cover a:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+.fl-cover .fl-cover-quick {
+  margin: 0;
+}
+.fl-cover .fl-cover-quick a {
+  color: #fff;
+}
+@media (min-width: 800px) {
+  .fl-cover {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    min-height: 26rem;
+  }
+  .fl-cover-art {
+    position: relative;
+  }
+  .fl-cover-art > :is(img, svg) {
+    position: absolute;
+    inset: 0;
+  }
+  .fl-cover-panel {
+    padding: 2rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+}
+@media (max-width: 799px) {
+  .fl-cover-art {
+    aspect-ratio: 2 / 1;
+  }
+}
+@media (max-width: 599px) {
+  .fl-cover .fl-cover-brief {
+    display: none;
+  }
+}
+
 .fl-foot {
   display: flex;
   flex-wrap: wrap;

@@ -36,7 +36,7 @@ import { mountReturnBar } from "./intro/return-bar.js";
 import { mountStudioVideo } from "./studio-video-mount.js";
 import { installPresentMode, syncPresent } from "./present-mode.js";
 import { applyFolds } from "./fold.js";
-import { $, ART, BASE, announce, bandOfId, copyText, storage, toHtml } from "./util.js";
+import { $, announce, ART, bandOfId, BASE, copyText, raw, storage, toHtml } from "./util.js";
 import { registerFor } from "./register.js";
 import { mayTeach } from "./create/gate.js";
 import { familyTourHost } from "./family-tour-host.js";
@@ -651,7 +651,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     app.view = view;
     out = {
       title: "Something went wrong",
-      html: `<section class="panel error-panel empty-state"><img src="${ART}/empty.svg" width="480" height="300" alt="" /><h1>We could not load this page.</h1><p>Check your internet connection, then try again.</p>${navigator.onLine === false ? `<p>You are offline, and this page is not saved on this device. / Estás sin internet y esta página no está guardada en este dispositivo.</p><p><a class="btn btn-primary" href="${BASE}/offline">My offline packs / Mis paquetes sin internet</a></p>` : ""}<p><a class="btn btn-primary" href="${BASE}/">Go to the lab home</a></p></section>`,
+      html: raw(`<section class="panel error-panel empty-state"><img src="${ART}/empty.svg" width="480" height="300" alt="" /><h1>We could not load this page.</h1><p>Check your internet connection, then try again.</p>${navigator.onLine === false ? `<p>You are offline, and this page is not saved on this device. / Estás sin internet y esta página no está guardada en este dispositivo.</p><p><a class="btn btn-primary" href="${BASE}/offline">My offline packs / Mis paquetes sin internet</a></p>` : ""}<p><a class="btn btn-primary" href="${BASE}/">Go to the lab home</a></p></section>`),
     };
   }
   if (token !== app.rendering) return;

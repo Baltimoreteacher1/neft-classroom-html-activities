@@ -480,13 +480,13 @@ export const MISSIONS_EARLY = [
     ],
     scaffolds: {
       tier1: { en: "First, Mia flew ___. Next, ___ but ___. Finally, ___ so ___.", es: "Primero Mia voló ___. Luego ___ pero ___. Finalmente ___ así que ___." },
-      tier2: { en: "Tell what happened in all 3 beats using 'but' and 'so'.", es: "Cuenta las 3 escenas usando 'but' y 'so'." },
+      tier2: { en: "Tell all 3 scenes. Use 'but' and 'so'.", es: "Cuenta las 3 escenas usando 'but' y 'so'." },
       tier3: { en: "Direct your complete kite adventure!", es: "¡Dirige tu aventura completa!" },
     },
     rubric: {
       contentConcepts: [
-        { id: "problem", label: { en: "Windy problem", es: "Problema con el viento" }, keywords: ["wind", "blew", "stuck", "tree", "fell", "lost", "string", "kite"], hint: { en: "Show what went wrong with the kite in Beat 2.", es: "Muestra qué pasó con la cometa en la escena 2." } },
-        { id: "ending", label: { en: "Helpful ending", es: "Final feliz" }, keywords: ["help", "helped", "caught", "found", "safe", "flew", "happy", "again", "friend"], hint: { en: "Show how they solved it in Beat 3.", es: "Muestra cómo lo resolvieron en la escena 3." } },
+        { id: "problem", label: { en: "Windy problem", es: "Problema con el viento" }, keywords: ["wind", "blew", "stuck", "tree", "fell", "lost", "string", "kite"], hint: { en: "Show what went wrong with the kite in Scene 2.", es: "Muestra qué pasó con la cometa en la escena 2." } },
+        { id: "ending", label: { en: "Helpful ending", es: "Final feliz" }, keywords: ["help", "helped", "caught", "found", "safe", "flew", "happy", "again", "friend"], hint: { en: "Show how they fixed it in Scene 3.", es: "Muestra cómo lo resolvieron en la escena 3." } },
       ],
       misconceptions: [],
       languageFeatures: [{ id: "g1-bbs", label: { en: "But / So connector", es: "Conector But / So" }, markers: ["but", "so", "because", "finally"], modelCue: { en: "Use 'but' or 'so' to connect your scenes.", es: "Usa 'but' o 'so'." } }],
@@ -732,7 +732,7 @@ export const MISSIONS_EARLY = [
     languageExpectation: "Direct a 3-scene mystery story using Because, But, and So.",
     title: { en: "The Case of the Missing Strawberries", es: "El Caso de las Fresas Perdidas" },
     intro: { en: "Someone nibbled the class garden strawberries! Direct three scenes and use Because / But / So to solve the mystery.", es: "¡Alguien mordisqueó las fresas del jardín! Dirige tres escenas usando Because / But / So." },
-    purpose: { en: "Tell a 3-beat mystery with a clue and a friendly ending.", es: "Cuenta un misterio en 3 escenas con pista y final amigable." },
+    purpose: { en: "Tell a mystery in 3 scenes with a clue and a friendly ending.", es: "Cuenta un misterio en 3 escenas con pista y final amigable." },
     contentObjective: { en: "Connect clues to a logical story resolution.", es: "Conectar pistas con la resolución del cuento." },
     languageObjective: { en: "Expand story beats using Because, But, and So.", es: "Ampliar escenas usando Because, But y So." },
     settings: ["School Garden", "Backyard Fence", "Sunny Greenhouse"],
@@ -747,7 +747,7 @@ export const MISSIONS_EARLY = [
     scaffolds: {
       tier1: { en: "First, we saw ___. Next, we searched, but ___. Finally, we found ___ so we ___.", es: "Primero vimos ___. Luego buscamos, pero ___. Finalmente encontramos ___ así que ___." },
       tier2: { en: "Include the clue, the surprise visitor, and how the class solved it with because/but/so.", es: "Incluye la pista, el visitante y cómo lo resolvieron." },
-      tier3: { en: "Direct your complete 3-beat garden mystery!", es: "¡Dirige tu misterio completo de 3 escenas!" },
+      tier3: { en: "Tell your whole garden mystery in 3 scenes!", es: "¡Dirige tu misterio completo de 3 escenas!" },
     },
     rubric: {
       contentConcepts: [

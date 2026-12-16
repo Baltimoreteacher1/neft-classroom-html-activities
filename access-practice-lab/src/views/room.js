@@ -77,7 +77,7 @@ const STEP_KICKER = {
 };
 
 /** The three steps for today, plain and numbered. The first one not done carries the "Start here" badge. */
-function pathHTML({ T, steps, now, domain, level, meta }) {
+function pathHTML({ T, S, steps, now, domain, level, meta }) {
   const item = (s, i) => {
     const a = s.activity;
     const href = a ? activityHref(domain, level, a.id) : s.href;
@@ -99,12 +99,12 @@ function pathHTML({ T, steps, now, domain, level, meta }) {
       </a>
     </li>`;
   };
-  return html`<ol class="rm-steps" aria-label="${T("Your three steps", "Tus tres pasos")}">${steps.map(item)}</ol>`;
+  return html`<ol class="rm-steps" aria-label="${S("Your three steps", "Tus tres pasos")}">${steps.map(item)}</ol>`;
 }
 
 /** The compact support-level picker: three big links, no explainer. */
-function tierRowHTML({ T, domain, level }) {
-  return html`<nav class="rm-tiers" aria-label="${T("Choose your practice support", "Elige tu apoyo de práctica")}">
+function tierRowHTML({ T, S, domain, level }) {
+  return html`<nav class="rm-tiers" aria-label="${S("Choose your practice support", "Elige tu apoyo de práctica")}">
     <span class="rm-opt-label" aria-hidden="true">${T("Support", "Apoyo")}</span>
     ${Object.keys(TIERS).map(
       (k) => html`<a class="rm-tier${k === level ? " is-current" : ""}" href="${roomHref(domain, k)}"${k === level ? raw(' aria-current="page"') : ""}>${T(TIERS[k].name, TIERS[k].es)}</a>`,
@@ -260,10 +260,10 @@ export async function render(ctx) {
           <a class="btn btn-primary btn-big btn-next rm-go" href="${startHref}">
             <span class="btn-kicker">${doneCount ? T("Keep going", "Sigue adelante") : T("Start here", "Empieza aquí")}</span><span class="next-title">${startTitle}</span>${icon("arrow-right")}
           </a>
-          ${steps.length ? pathHTML({ T, steps, now, domain, level, meta }) : ""}
+          ${steps.length ? pathHTML({ T, S, steps, now, domain, level, meta }) : ""}
         </section>
         ${domain !== "Model-Test" ? html`<div class="rm-options">
-          ${tierRowHTML({ T, domain, level })}
+          ${tierRowHTML({ T, S, domain, level })}
           ${band === "6-8" ? gradeFocusHTML(I, focus, { note: Boolean(focus) }) : ""}
         </div>` : ""}
         ${domain === "Writing" ? grammarCardHTML(T, band) : ""}

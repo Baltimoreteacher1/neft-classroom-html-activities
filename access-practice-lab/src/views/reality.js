@@ -202,7 +202,7 @@ function renderStoryBuilder(state, band, I) {
 }
 
 function renderCollabStudio(state, band, I) {
-  const { T } = I;
+  const { T, S } = I;
   const col = {
     partnerClaim:
       "Partner A (Mateo's Dispatch): Our solar water pump stopped at noon, even though the battery meter showed 90% charge.",
@@ -226,7 +226,7 @@ function renderCollabStudio(state, band, I) {
         )}</p>
       </div>
     </div>
-    <div class="learn-chip-row" role="group" aria-label="${T("Choose the current partner's view", "Elige la vista de la pareja actual")}">
+    <div class="learn-chip-row" role="group" aria-label="${S("Choose the current partner's view", "Elige la vista de la pareja actual")}">
       <button type="button" class="cat-chip ${role === "a" ? "is-active" : ""}" data-collab-role="a" aria-pressed="${String(role === "a")}">${T("Partner A", "Pareja A")}</button>
       <button type="button" class="cat-chip ${role === "b" ? "is-active" : ""}" data-collab-role="b" aria-pressed="${String(role === "b")}">${T("Partner B", "Pareja B")}</button>
       <button type="button" class="cat-chip ${role === "share" ? "is-active" : ""}" data-collab-role="share" aria-pressed="${String(role === "share")}">${T("Discuss together", "Conversar juntos")}</button>

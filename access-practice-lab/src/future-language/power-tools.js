@@ -160,7 +160,7 @@ export function voiceBtnHTML(I, id, { label } = {}) {
       <span class="fl-voice-orb" aria-hidden="true"></span>
       ${on ? I.T("Stop listening", "Dejar de escuchar") : label || I.T("Say it", "Dilo")}
     </button>
-    <span class="fl-voice-note" role="status">${on ? I.T(...note) : I.T("Uses your browser's speech tool.", "Usa la herramienta de voz de tu navegador.")}</span>
+    <span class="fl-voice-note" role="status">${on ? I.T(...note) : I.T("Press it. Then talk.", "Presiona y luego habla.")}</span>
   </span>`;
 }
 
@@ -395,7 +395,7 @@ export function scanHTML(I, mission, scan = {}) {
     : null;
   return html`<details class="fl-scan" ${scan.open ? "open" : ""} data-fl-scan>
     <summary>
-      ${icon("sparkle")} ${I.T("Warm-up: Word Scan", "Calentamiento: Escáner de palabras")}
+      ${icon("sparkle")} ${I.T("Warm-up: match words and meanings", "Calentamiento: une palabras y significados")}
       <span class="fl-scan-pips" aria-hidden="true"
         >${rounds.map((_, i) => html`<span class="fl-scan-pip${i < round ? " is-on" : ""}"></span>`)}</span
       >
@@ -405,7 +405,7 @@ export function scanHTML(I, mission, scan = {}) {
         finished
           ? html`<p class="fl-scan-done">
               ${icon("medal")}
-              ${I.T(`All ${rounds.length} words scanned. Use them in your idea!`, `¡Escaneaste las ${rounds.length} palabras! Úsalas en tu idea.`)}
+              ${I.T(`You matched all ${rounds.length} words. Use them in your idea!`, `¡Uniste las ${rounds.length} palabras! Úsalas en tu idea.`)}
               <button type="button" class="fl-mini-btn" data-fl-scan-restart>
                 ${I.T("Again", "Otra vez")}
               </button>
@@ -438,11 +438,11 @@ export function echoHTML(I, mission, echo = {}) {
   return html`<details class="fl-echo" ${echo.open ? "open" : ""} data-fl-echo>
     <summary>
       ${icon("speaking")}
-      ${I.T("Echo Lab: say a strong sentence out loud", "Laboratorio de eco: di una oración fuerte en voz alta")}
+      ${I.T("Say it out loud: listen and repeat", "Dilo en voz alta: escucha y repite")}
     </summary>
     <div class="fl-echo-body">
       <p class="fl-echo-steps">
-        ${I.T("1. Listen. 2. Say it back. 3. See which words came through.", "1. Escucha. 2. Repítela. 3. Mira qué palabras se oyeron.")}
+        ${I.T("1. Listen. 2. Say it. 3. See which words we heard.", "1. Escucha. 2. Dila. 3. Mira qué palabras oímos.")}
       </p>
       <p class="fl-echo-target${m ? " fl-echo-cascade" : ""}" aria-live="polite">
         ${(m ? m.words : String(target).split(/\s+/).filter(Boolean).map((shown) => ({ shown, hit: null }))).map((w, i) => {
@@ -573,7 +573,7 @@ export function timeMachineHTML(I, frames, at = frames.length - 1, { mission = n
   return html`<div class="fl-timemachine" data-fl-timemachine>
     <label class="fl-tm-label" for="flTimeSlider"
       >${icon("growth")}
-      ${I.T("Time Machine: slide to see how your words grew", "Máquina del tiempo: desliza para ver cómo crecieron tus palabras")}</label
+      ${I.T("Move the slider. See how your writing grew.", "Mueve el control. Mira cómo creció tu escrito.")}</label
     >
     <input
       id="flTimeSlider"

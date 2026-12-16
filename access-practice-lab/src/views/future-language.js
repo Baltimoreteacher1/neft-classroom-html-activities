@@ -630,8 +630,8 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
       ? I.T("Your words worked!", "¡Tus palabras funcionaron!")
       : evalRes.status === "needs-content-repair"
         ? I.T(
-            "The world pushed back. Check one idea.",
-            "El mundo no está de acuerdo. Revisa una idea.",
+            "Almost. Check one idea.",
+            "Casi. Revisa una idea.",
           )
         : evalRes.status === "empty"
           ? I.T("Write your first idea to begin.", "Escribe tu primera idea para empezar.")
@@ -699,7 +699,7 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
           </div>`
         : html`<p class="fl-fb-ready">
             <strong
-              >${I.T("Strong communication! One last step: use the same skill in a brand-new situation.", "¡Excelente comunicación! Último paso: usa la misma destreza en una situación nueva.")}</strong
+              >${I.T("Great work! One last step: use the same skill in a new place.", "¡Buen trabajo! Último paso: usa la misma destreza en un lugar nuevo.")}</strong
             >
           </p>`
     }
@@ -932,7 +932,7 @@ function activeMissionViewHTML(I, mission, state) {
         aria-label="${I.S("Help for this mission", "Ayuda para esta misión")}"
       >
         <button type="button" class="fl-mini-btn" data-fl-jump="flWorkspace">
-          ${icon("language")} ${I.T("Sentence frames and words", "Marcos de oración y palabras")}
+          ${icon("language")} ${I.T("Help with sentences and words", "Ayuda con oraciones y palabras")}
         </button>
         <button type="button" class="fl-mini-btn" data-fl-jump="flMainInput">
           ${icon("writing")} ${I.T("Go to my answer", "Ir a mi respuesta")}
@@ -980,7 +980,7 @@ function activeMissionViewHTML(I, mission, state) {
             <h3 id="flRespTitle">
               ${
                 mission.system === "director"
-                  ? I.T("Your story script", "Tu guion de historia")
+                  ? I.T("Your story", "Tu historia")
                   : I.T("Your turn: write or say your idea", "Tu turno: escribe o di tu idea")
               }
             </h3>
@@ -1031,7 +1031,7 @@ function activeMissionViewHTML(I, mission, state) {
               : ""
           }
           <label class="visually-hidden" for="flMainInput"
-            >${I.S("Write or revise your response", "Escribe o revisa tu respuesta")}</label
+            >${I.S("Write your answer here", "Escribe tu respuesta aquí")}</label
           >
           <textarea
             id="flMainInput"
@@ -1352,7 +1352,7 @@ function paintStage(mission, I, previewText) {
   if (vis) patchSimWorld(vis, mission, sim, { pick: I.S, statusText: status });
   const line = root.querySelector(".fl-ws-status");
   if (line)
-    line.innerHTML = `<strong>${I.S(preview ? "Preview:" : "World:", preview ? "Vista previa:" : "Mundo:")}</strong> ${status}${preview ? ` <span class="fl-ws-preview-tag">${I.S("Press Test my idea to run it for real.", "Presiona Probar mi idea para correrlo de verdad.")}</span>` : ""}`;
+    line.innerHTML = `<strong>${I.S(preview ? "Preview:" : "World:", preview ? "Vista previa:" : "Mundo:")}</strong> ${status}${preview ? ` <span class="fl-ws-preview-tag">${I.S("Press Test my idea to see what happens.", "Presiona Probar mi idea para ver qué pasa.")}</span>` : ""}`;
   root.dataset.outcome = sim?.outcome || "idle";
   root.classList.toggle("is-preview", preview);
 }
@@ -1921,8 +1921,8 @@ export async function onClick(e, ctx) {
       ?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
     announce(
       I.S(
-        "A curveball! Change your answer to meet it.",
-        "¡Un giro inesperado! Cambia tu respuesta para enfrentarlo.",
+        "A surprise! Change your answer to fit it.",
+        "¡Una sorpresa! Cambia tu respuesta para que vaya con ella.",
       ),
     );
     return true;
@@ -2288,8 +2288,8 @@ export async function onClick(e, ctx) {
       } catch {
         announce(
           I.S(
-            "Microphone permission was denied. You can continue typing your response.",
-            "Permiso de micrófono denegado.",
+            "The microphone is off. You can type your answer.",
+            "El micrófono está apagado. Puedes escribir tu respuesta.",
           ),
         );
       }

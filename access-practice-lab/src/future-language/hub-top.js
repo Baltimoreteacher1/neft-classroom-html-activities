@@ -5,6 +5,7 @@
 import { html, icon, BASE } from "../util.js";
 import { STUDIO_APP_PAGES } from "../studio-app.js";
 import { labHref } from "./lab-bar.js";
+import { PHOTO_CREDITS } from "./photo-credits.js";
 
 const STUDIO_HOME = STUDIO_APP_PAGES.find((page) => page.id === "studio-app");
 const studioPages = (section) =>
@@ -12,13 +13,25 @@ const studioPages = (section) =>
 // First sentence only: each row shows one line.
 const firstSentence = (text) => text.split(/(?<=\.) /)[0];
 const TILE_IMG = `${BASE}/pictures/language-studio/tiles`;
+export const PHOTOS = `${BASE}/pictures/future-language`;
+// Each studio page's photo. The picture says what the page is before a student reads a word.
+const STUDIO_PHOTO = {
+  "studio-app-speaking": "speaking",
+  "studio-app-writing": "writing",
+  "studio-app-words": "words",
+  "studio-app-reading": "reading",
+  "studio-app-foundations": "foundations",
+  "studio-app-games": "games",
+  "studio-app-stories": "stories",
+  "studio-app-worlds": "worlds",
+};
 
 /** The four doors, then the adults' page (a footer link, not a door). `id` is the ?door= value. */
 export const DOORS = [
-  { id: "missions", icon: "worlds", name: ["Missions", "Misiones"], line: ["Use your words to change what happens.", "Usa tus palabras para cambiar lo que pasa."] },
-  { id: "museums", icon: "sparkle", name: ["Museums and art", "Museos y arte"], line: ["Walk into a museum, travel the world, or solve a case.", "Entra a un museo, viaja por el mundo o resuelve un caso."] },
-  { id: "practice", icon: "language", name: ["Practice a skill", "Practica una destreza"], line: ["Pick a skill. Plan, try, listen back and get better.", "Elige una destreza. Planifica, prueba, escucha y mejora."] },
-  { id: "play", icon: "writing", name: ["Make and play", "Crea y juega"], line: ["Make a story, a game or a show.", "Crea un cuento, un juego o un espectáculo."] },
+  { id: "missions", photo: `${PHOTOS}/missions.webp`, icon: "worlds", name: ["Missions", "Misiones"], line: ["Use your words to change what happens.", "Usa tus palabras para cambiar lo que pasa."] },
+  { id: "museums", photo: `${TILE_IMG}/art-museum.webp`, icon: "sparkle", name: ["Museums and art", "Museos y arte"], line: ["Walk into a museum, travel the world, or solve a case.", "Entra a un museo, viaja por el mundo o resuelve un caso."] },
+  { id: "practice", photo: `${PHOTOS}/reading.webp`, icon: "language", name: ["Practice a skill", "Practica una destreza"], line: ["Pick a skill. Plan, try, listen back and get better.", "Elige una destreza. Planifica, prueba, escucha y mejora."] },
+  { id: "play", photo: `${PHOTOS}/play.webp`, icon: "writing", name: ["Make and play", "Crea y juega"], line: ["Make a story, a game or a show.", "Crea un cuento, un juego o un espectáculo."] },
 ];
 export const GUIDES = { id: "guides", name: ["Guides for teachers and families", "Guías para docentes y familias"], line: ["Notes for adults: goals, WIDA alignment and privacy.", "Notas para adultos: metas, alineación WIDA y privacidad."] };
 export const doorById = (id) => [...DOORS, GUIDES].find((d) => d.id === id) || null;
@@ -30,8 +43,8 @@ export function doorsHTML(I, band) {
         ${DOORS.map(
           (d) => html`<li>
             <a class="fl-door fl-door--${d.id}" href="${labHref(band, d.id)}" data-fl-door="${d.id}">
-              <span class="fl-door-ico" aria-hidden="true">${icon(d.icon)}</span>
-              <span class="fl-door-name">${I.T(...d.name)}</span>
+              <img class="fl-door-pic" src="${d.photo}" width="800" height="450" alt="" decoding="async" />
+              <span class="fl-door-name"><span class="fl-door-ico" aria-hidden="true">${icon(d.icon)}</span> ${I.T(...d.name)}</span>
               <span class="fl-door-line">${I.T(...d.line)}</span>
             </a>
           </li>`,
@@ -52,12 +65,12 @@ export const doorHeadHTML = (I, door) =>
   </header>`;
 
 /** One picture tile: a link with a picture, a name and one plain line. */
-function tileHTML({ href, img, name, line, tone }) {
+function tileHTML({ href, img, src = `${TILE_IMG}/${img}.webp`, name, line, tone }) {
   return html`<li>
     <a class="fl-place fl-place--${tone}" href="${href}">
       <span class="fl-place-pic" aria-hidden="true"
         ><img
-          src="${TILE_IMG}/${img}.webp"
+          src="${src}"
           width="640"
           height="360"
           alt=""
@@ -168,12 +181,34 @@ const studioRows = (I, pages) =>
       </li>`,
   );
 
+/** The studios as picture tiles. */
+const studioTiles = (I, pages) =>
+  pages.map((page) =>
+    tileHTML({
+      tone: page.section === "play" ? "quest" : "lang",
+      href: page.path,
+      src: `${PHOTOS}/${STUDIO_PHOTO[page.id] || "reading"}.webp`,
+      name: I.T(page.label[0], page.label[1]),
+      line: I.T(firstSentence(page.text[0]), firstSentence(page.text[1])),
+    }),
+  );
+
+/** Who took the photos, for the adults' page. */
+export const photoCreditsHTML = (I) =>
+  html`<details class="fl-educator-fold">
+    <summary>${I.T("Photo credits", "Créditos de las fotos")}</summary>
+    <ul>
+      ${Object.entries(PHOTO_CREDITS).map(([id, c]) => html`<li>${id}: <a href="${c.source}">${c.credit}</a>, ${c.licenseUrl ? html`<a href="${c.licenseUrl}" rel="license">${c.license}</a>` : c.license}</li>`)}
+    </ul>
+    <p>${I.T("Photos are cropped and resized.", "Las fotos están recortadas y reducidas.")}</p>
+  </details>`;
+
 /** Practice a skill: the skills, each a direct link into the Language Studios, plus the studios home. */
 export function practiceSectionHTML(I) {
   return html`<section class="fl-sec fl-sec--practice" aria-labelledby="flDoorTitle">
     ${doorHeadHTML(I, doorById("practice"))}
-    <ul class="fl-row-list" role="list">
-      ${studioRows(I, studioPages("practice"))}
+    <ul class="fl-place-grid" role="list">
+      ${studioTiles(I, studioPages("practice"))}
     </ul>
     <p class="fl-sec-more">
       <a href="${STUDIO_HOME.path}"
@@ -188,8 +223,8 @@ export function practiceSectionHTML(I) {
 export function playSectionHTML(I) {
   return html`<section class="fl-sec fl-sec--play" aria-labelledby="flDoorTitle">
     ${doorHeadHTML(I, doorById("play"))}
-    <ul class="fl-row-list" role="list">
-      ${studioRows(I, studioPages("play"))}
+    <ul class="fl-place-grid" role="list">
+      ${studioTiles(I, studioPages("play"))}
     </ul>
   </section>`;
 }

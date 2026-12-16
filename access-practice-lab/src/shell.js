@@ -25,26 +25,6 @@ function text(selector, value) {
   const node = document.querySelector(selector);
   if (node && node.textContent !== value) node.textContent = value;
 }
-/**
- * A student's header is two places: home (their hub) and their class. The other audience links are hidden by
- * student-chrome.css and stay one tap away under More.
- */
-function studentHeader(nav) {
-  const home = nav.querySelector(".top-aud-students");
-  if (!home) return;
-  const label = (en, es) => toHtml(I.T(en, es));
-  home.querySelector("span").innerHTML = label("Home", "Inicio");
-  const mine = home.cloneNode(true);
-  mine.className = "top-link top-aud top-aud-myclass";
-  mine.removeAttribute("data-audience-link");
-  mine.setAttribute("href", `${BASE}/class`);
-  mine.querySelector("span").innerHTML = label("My class", "Mi clase");
-  if (/\/class\/?$/.test(location.pathname)) {
-    mine.setAttribute("aria-current", "page");
-    home.removeAttribute("aria-current");
-  } else mine.removeAttribute("aria-current");
-  home.after(mine);
-}
 /** The site-wide Save / Resume launcher is built by the shared engine in English; relabel it for the chosen language. */
 function updateLauncher() {
   const launcher = document.getElementById("nsr-launcher");
@@ -234,9 +214,8 @@ export function mountShell(ctx) {
   lastLocation = currentLocation;
   if (nav) {
     nav.setAttribute("aria-label", T("Lab navigation", "Navegación del laboratorio"));
-    nav.innerHTML = toHtml(navHTML(ctx, I));
+    nav.innerHTML = toHtml(navHTML(ctx, I, { student }));
     nav.querySelector("details").open = Boolean(wasOpen);
-    if (student) studentHeader(nav);
     // Site search: a header button (palette) and a search box at the top of the More menu (results page).
     nav.querySelector(".lab-utilities")?.insertAdjacentHTML("beforebegin", toHtml(searchButtonHTML(I)));
     nav.querySelector(".lab-utilities")?.insertAdjacentHTML("beforebegin", toHtml(readPageButtonHTML(I)));

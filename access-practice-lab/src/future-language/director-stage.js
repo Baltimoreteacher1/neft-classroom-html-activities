@@ -32,7 +32,7 @@ function clapperSVG(act) {
 }
 
 const label = (I, setting, mood, beats) =>
-  `${setting}, ${mood}. ${beats.map((b, i) => `${I.S(`Act ${i + 1}`, `Acto ${i + 1}`)}: ${String(b || "").trim() || "…"}`).join(" ")}`;
+  `${setting}, ${mood}. ${beats.map((b, i) => `${I.S(`Scene ${i + 1}`, `Escena ${i + 1}`)}: ${String(b || "").trim() || "…"}`).join(" ")}`;
 
 function theaterHTML(I, setting, mood, beats, act) {
   const bd = backdropFor(setting);
@@ -65,7 +65,7 @@ function filmstripHTML(I, setting, beats, act) {
   return html`<div
     class="fl-filmstrip"
     role="group"
-    aria-label="${I.S("Film acts", "Actos de la película")}"
+    aria-label="${I.S("Scenes in my film", "Escenas de mi película")}"
   >
     ${beats.map(
       (b, i) =>
@@ -76,7 +76,7 @@ function filmstripHTML(I, setting, beats, act) {
           aria-pressed="${i === act ? "true" : "false"}"
         >
           ${raw(`<svg viewBox="0 0 320 180" aria-hidden="true" focusable="false">${BACKDROPS[bd]}${slotsSVG(b, i)}</svg>`)}
-          <span>${I.T(`Act ${i + 1}`, `Acto ${i + 1}`)}</span>
+          <span>${I.T(`Scene ${i + 1}`, `Escena ${i + 1}`)}</span>
         </button>`,
     )}
   </div>`;
@@ -130,14 +130,14 @@ export function directorStageHTML(
         (b, idx) =>
           html`<div class="fl-beat-row">
             <div class="fl-beat-head">
-              <strong>${I.T(`Beat ${idx + 1}`, `Escena ${idx + 1}`)}</strong>
+              <strong>${I.T(`Scene ${idx + 1}`, `Escena ${idx + 1}`)}</strong>
               <div class="fl-beat-move">
                 <button
                   type="button"
                   class="fl-mini-btn"
                   data-fl-beat-move="${idx}:-1"
                   ${idx === 0 ? "disabled" : ""}
-                  aria-label="${I.S(`Move beat ${idx + 1} up`, `Subir escena ${idx + 1}`)}"
+                  aria-label="${I.S(`Move scene ${idx + 1} up`, `Subir escena ${idx + 1}`)}"
                 >
                   ↑
                 </button>
@@ -146,7 +146,7 @@ export function directorStageHTML(
                   class="fl-mini-btn"
                   data-fl-beat-move="${idx}:1"
                   ${idx === 2 ? "disabled" : ""}
-                  aria-label="${I.S(`Move beat ${idx + 1} down`, `Bajar escena ${idx + 1}`)}"
+                  aria-label="${I.S(`Move scene ${idx + 1} down`, `Bajar escena ${idx + 1}`)}"
                 >
                   ↓
                 </button>
@@ -156,7 +156,7 @@ export function directorStageHTML(
               class="fl-beat-input"
               rows="2"
               data-fl-beat="${idx}"
-              aria-label="${I.S(`Story beat ${idx + 1}`, `Escena ${idx + 1}`)}"
+              aria-label="${I.S(`Write scene ${idx + 1}`, `Escena ${idx + 1}`)}"
             >
 ${b}</textarea>
           </div>`,

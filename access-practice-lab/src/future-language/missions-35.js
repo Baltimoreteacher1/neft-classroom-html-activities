@@ -14,12 +14,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Construct scientific explanations that describe observations and causal relationships for a design choice.",
     title: { en: "Future Neighborhood Garden", es: "Jardín del Vecindario del Futuro" },
     intro: {
-      en: "Neighbors want to build a new community garden, but they disagree about where it should go. Inspect the clues, then explain your plan so the neighborhood transforms.",
-      es: "Los vecinos quieren construir un jardín comunitario, pero no coinciden en dónde ponerlo. Explora las pistas y explica tu plan para que el vecindario cambie.",
+      en: "Neighbors want a new garden. They do not agree on where to put it. Find the clues. Then write your plan and watch the neighborhood change.",
+      es: "Los vecinos quieren un jardín nuevo. No están de acuerdo sobre dónde ponerlo. Busca las pistas. Luego escribe tu plan y mira cómo cambia el vecindario.",
     },
     purpose: {
-      en: "Explain where to place the garden and how everyone can reach it safely.",
-      es: "Explica dónde colocar el jardín y cómo todos pueden llegar con seguridad.",
+      en: "Tell where to put the garden. Tell how everyone can get there safely.",
+      es: "Di dónde poner el jardín. Di cómo todos pueden llegar de forma segura.",
     },
     contentObjective: {
       en: "Use sunlight and accessibility evidence to justify a garden location.",
@@ -32,9 +32,9 @@ export const MISSIONS_35 = [
     sceneId: "garden",
     character: { name: "Mateo", roleEn: "Neighborhood Planner", roleEs: "Planificador comunitario", accent: "#0d7a74" },
     hotspots: [
-      { id: "sun", labelEn: "South Clearing", labelEs: "Claro del sur", clueEn: "Gets 7 hours of direct sunlight every day—ideal for vegetables.", clueEs: "Recibe 7 horas de sol directo al día, ideal para vegetales." },
-      { id: "wall", labelEn: "North Wall", labelEs: "Muro norte", clueEn: "Blocked by a tall brick building; only 2 hours of sun.", clueEs: "Bloqueado por un edificio alto; solo 2 horas de sol." },
-      { id: "curb", labelEn: "Sidewalk Curb", labelEs: "Borde de la acera", clueEn: "Ms. Rivera uses a wheelchair. A wide ramp or smooth path is needed to reach the south clearing.", clueEs: "La Sra. Rivera usa silla de ruedas. Se necesita una rampa o camino ancho." },
+      { id: "sun", labelEn: "South Clearing", labelEs: "Claro del sur", clueEn: "This spot gets 7 hours of sun every day. That is great for vegetables.", clueEs: "Este lugar recibe 7 horas de sol al día. Es muy bueno para las verduras." },
+      { id: "wall", labelEn: "North Wall", labelEs: "Muro norte", clueEn: "A tall brick building blocks the sun. This spot gets only 2 hours of sun.", clueEs: "Un edificio alto de ladrillo tapa el sol. Este lugar recibe solo 2 horas de sol." },
+      { id: "curb", labelEn: "Sidewalk Curb", labelEs: "Borde de la acera", clueEn: "Ms. Rivera uses a wheelchair. She needs a wide ramp or a smooth path to get to the south clearing.", clueEs: "La Sra. Rivera usa silla de ruedas. Necesita una rampa ancha o un camino liso para llegar al claro del sur." },
     ],
     vocabulary: [
       { word: "sunlight", aliases: ["sun", "sunny"], def: { en: "Light from the sun that helps plants make food.", es: "Luz del sol que ayuda a las plantas a producir alimento." }, example: { en: "The south side receives seven hours of sunlight.", es: "El lado sur recibe siete horas de luz solar." }, cognate: "luz solar" },
@@ -43,8 +43,8 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "We should place the garden in the ___ because ___. To make it accessible for everyone, we need ___ so that ___.", es: "Debemos poner el jardín en ___ porque ___. Para que sea accesible, necesitamos ___." },
-      tier2: { en: "Key parts to include: best location + sunlight reason (because) + how wheelchairs reach it (ramp/path).", es: "Partes clave: mejor ubicación + razón del sol (because) + cómo llegan las sillas de ruedas." },
-      tier3: { en: "Explain your garden location and accessibility plan clearly using evidence from the clues.", es: "Explica tu ubicación y plan de accesibilidad usando evidencia de las pistas." },
+      tier2: { en: "Tell three things: the best place, why (because of the sun) and how a wheelchair gets there (ramp or path).", es: "Di tres cosas: el mejor lugar, por qué (por el sol) y cómo llega una silla de ruedas (rampa o camino)." },
+      tier3: { en: "Explain where the garden goes and how everyone gets there. Use the clues.", es: "Explica dónde va el jardín y cómo llegan todos. Usa las pistas." },
     },
     rubric: {
       contentConcepts: [
@@ -54,15 +54,15 @@ export const MISSIONS_35 = [
           keywords: ["sun", "sunny", "sunlight", "south", "clearing", "7 hours", "seven hours"],
           worldEffect: { en: "Garden beds sprout in the sunny south clearing!", es: "¡Las camas del jardín brotan en el claro soleado!" },
           concernPrompt: { en: "Where should the garden go so the plants get enough sunlight?", es: "¿Dónde debe ir el jardín para que las plantas reciban suficiente sol?" },
-          hint: { en: "Check the sunlight clue on the South Clearing vs. North Wall.", es: "Revisa la pista del sol entre el claro sur y el muro norte." },
+          hint: { en: "Look at two clues: South Clearing and North Wall. Which one gets more sun?", es: "Mira dos pistas: Claro del sur y Muro norte. ¿Cuál recibe más sol?" },
         },
         {
           id: "accessibility",
           label: { en: "Accessible path or ramp", es: "Camino o rampa accesible" },
           keywords: ["ramp", "path", "wheelchair", "accessible", "wide", "smooth", "everyone"],
           worldEffect: { en: "A wide accessible ramp connects the sidewalk to the garden!", es: "¡Una rampa ancha conecta la acera con el jardín!" },
-          concernPrompt: { en: "Mateo asks: The plants have sun, but how will Ms. Rivera's wheelchair reach the beds? Revise your plan to add access.", es: "Mateo pregunta: Las plantas tienen sol, pero ¿cómo llegará la silla de ruedas de la Sra. Rivera? Revisa tu plan." },
-          hint: { en: "Explain how to fix the steep curb so everyone can enter.", es: "Explica cómo resolver el borde alto para que todos puedan entrar." },
+          concernPrompt: { en: "Mateo asks: The plants have sun. How will Ms. Rivera get there in her wheelchair? Add that to your plan.", es: "Mateo pregunta: Las plantas tienen sol. ¿Cómo llegará la Sra. Rivera en su silla de ruedas? Agrégalo a tu plan." },
+          hint: { en: "The curb is too high. Tell how to fix it so everyone can get in.", es: "El borde de la acera es muy alto. Di cómo arreglarlo para que todos puedan entrar." },
         },
       ],
       misconceptions: [
@@ -70,23 +70,23 @@ export const MISSIONS_35 = [
           id: "shaded-wall",
           label: { en: "Placing garden in deep shade", es: "Poner el jardín en sombra" },
           triggers: ["north wall", "put it in the shade", "shaded wall is best"],
-          modelCounterEvidence: { en: "The North Wall only gets 2 hours of sun, so vegetable plants cannot grow well there.", es: "El muro norte solo recibe 2 horas de sol, así que las plantas no crecerán bien allí." },
-          repairPrompt: { en: "Compare the North Wall and South Clearing clues and revise where the garden should go.", es: "Compara las pistas del muro norte y el claro sur y revisa dónde debe ir." },
+          modelCounterEvidence: { en: "The North Wall gets only 2 hours of sun. Vegetables cannot grow well there.", es: "El muro norte recibe solo 2 horas de sol. Las verduras no crecen bien allí." },
+          repairPrompt: { en: "Read the North Wall and South Clearing clues again. Then change where the garden goes.", es: "Lee otra vez las pistas del muro norte y del claro del sur. Luego cambia el lugar del jardín." },
         },
       ],
       languageFeatures: [
         {
           id: "causal",
-          label: { en: "Causal connectors (because / so)", es: "Conectores de causa (because / so)" },
+          label: { en: "Joining words (because / so)", es: "Palabras para unir ideas (because / so)" },
           markers: ["because", "so", "since", "therefore", "helps", "allows"],
-          modelCue: { en: "Connect your choice to your reason using 'because' or 'so that'.", es: "Conecta tu elección con tu razón usando 'because' o 'so that'." },
+          modelCue: { en: "Give your reason. Use 'because' or 'so that'.", es: "Da tu razón. Usa 'because' o 'so that'." },
         },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Your school wants to add a reading bench outside. One corner is noisy by the bus lane, and another is quiet under a tree with a paved path. Explain where to put the bench and why.",
-        es: "Nuevo escenario: Tu escuela quiere poner un banco de lectura afuera. Una esquina es ruidosa junto a los autobuses y otra es tranquila bajo un árbol con camino pavimentado. Explica dónde ponerlo y por qué.",
+        en: "New place: Your school wants a reading bench outside. One corner is noisy because of the buses. The other corner is quiet, under a tree, with a paved path. Where should the bench go? Tell why.",
+        es: "Nuevo lugar: Tu escuela quiere un banco de lectura afuera. Una esquina es ruidosa por los autobuses. La otra es tranquila, bajo un árbol, con un camino pavimentado. ¿Dónde debe ir el banco? Di por qué.",
       },
       expectedKeywords: ["quiet", "tree", "paved", "path", "because", "so"],
     },
@@ -104,12 +104,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Construct informational reports describing how tools and actions protect living habitats.",
     title: { en: "Ocean Discovery Station", es: "Estación de Descubrimiento Oceánico" },
     intro: {
-      en: "Coral colors are fading near the research station. Explore the reef clues and send clear instructions to deploy the sensor and protect the coral.",
-      es: "Los colores del coral se están apagando cerca de la estación. Explora las pistas y envía instrucciones claras para activar el sensor y proteger el coral.",
+      en: "The coral is losing its color. Read the reef clues. Then tell the crew how to use the sensor and keep the coral safe.",
+      es: "El coral está perdiendo su color. Lee las pistas del arrecife. Luego dile a la tripulación cómo usar el sensor y proteger el coral.",
     },
     purpose: {
-      en: "Inform the crew which tool to deploy and how to protect the warming reef.",
-      es: "Informa a la tripulación qué herramienta usar y cómo proteger el arrecife.",
+      en: "Tell the crew which tool to use and how to protect the warm reef.",
+      es: "Di a la tripulación qué herramienta usar y cómo proteger el arrecife caliente.",
     },
     contentObjective: {
       en: "Connect ocean temperature monitoring to coral habitat protection.",
@@ -122,9 +122,9 @@ export const MISSIONS_35 = [
     sceneId: "ocean",
     character: { name: "Dr. Lin", roleEn: "Marine Biologist", roleEs: "Bióloga marina", accent: "#0d7a74" },
     hotspots: [
-      { id: "reef", labelEn: "Pale Coral", labelEs: "Coral pálido", clueEn: "Warm water stresses coral and makes it lose its color.", clueEs: "El agua caliente estresa al coral y hace que pierda su color." },
-      { id: "buoy", labelEn: "Sensor Buoy", labelEs: "Boya con sensor", clueEn: "A temperature sensor tracks sudden heat spikes underwater.", clueEs: "Un sensor de temperatura detecta aumentos rápidos de calor." },
-      { id: "boats", labelEn: "Boat Zone", labelEs: "Zona de barcos", clueEn: "A protected no-anchor zone stops boats from damaging recovering coral.", clueEs: "Una zona protegida sin anclas evita que los barcos dañen el coral." },
+      { id: "reef", labelEn: "Pale Coral", labelEs: "Coral pálido", clueEn: "Warm water hurts coral. The coral loses its color.", clueEs: "El agua caliente le hace daño al coral. El coral pierde su color." },
+      { id: "buoy", labelEn: "Sensor Buoy", labelEs: "Boya con sensor", clueEn: "A temperature sensor shows when the water gets hot fast.", clueEs: "Un sensor de temperatura muestra cuándo el agua se calienta rápido." },
+      { id: "boats", labelEn: "Boat Zone", labelEs: "Zona de barcos", clueEn: "Boats cannot drop anchors in this zone. That keeps the coral safe while it gets better.", clueEs: "Los barcos no pueden echar anclas en esta zona. Así el coral está a salvo mientras se recupera." },
     ],
     vocabulary: [
       { word: "sensor", aliases: ["buoy", "measure"], def: { en: "A tool that measures changes like heat or light.", es: "Una herramienta que mide cambios como calor o luz." }, example: { en: "First, deploy the temperature sensor near the reef.", es: "Primero, coloca el sensor de temperatura." }, cognate: "sensor" },
@@ -133,8 +133,8 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "First, the crew should deploy a ___ to measure ___. Next, we must protect the coral by ___.", es: "Primero, la tripulación debe colocar un ___ para medir ___. Luego, debemos proteger el coral ___." },
-      tier2: { en: "Include: (1) what the sensor measures and (2) how the protected zone keeps coral safe.", es: "Incluye: (1) qué mide el sensor y (2) cómo protege la zona al coral." },
-      tier3: { en: "Write a clear two-step report for Dr. Lin explaining how to monitor and protect the reef.", es: "Escribe un informe claro de dos pasos para la Dra. Lin." },
+      tier2: { en: "Tell two things: (1) what the sensor measures and (2) how the safe zone helps the coral.", es: "Di dos cosas: (1) qué mide el sensor y (2) cómo ayuda al coral la zona protegida." },
+      tier3: { en: "Write a report for Dr. Lin with two steps. Tell how to check the water and how to protect the reef.", es: "Escribe un informe de dos pasos para la Dra. Lin. Di cómo revisar el agua y cómo proteger el arrecife." },
     },
     rubric: {
       contentConcepts: [
@@ -143,7 +143,7 @@ export const MISSIONS_35 = [
           label: { en: "Temperature sensor monitoring", es: "Monitoreo con sensor de temperatura" },
           keywords: ["sensor", "temperature", "measure", "track", "warm", "heat", "buoy"],
           worldEffect: { en: "The underwater temperature sensor drops into place and begins streaming readings!", es: "¡El sensor submarino se activa y mide la temperatura!" },
-          concernPrompt: { en: "Dr. Lin asks: How will our crew know when the water gets too warm?", es: "La Dra. Lin pregunta: ¿Cómo sabremos cuándo sube demasiado la temperatura del agua?" },
+          concernPrompt: { en: "Dr. Lin asks: How will we know when the water is too warm?", es: "Dra. Lin pregunta: ¿Cómo sabremos cuándo el agua está demasiado caliente?" },
           hint: { en: "Name the tool that measures water temperature.", es: "Nombra la herramienta que mide la temperatura del agua." },
         },
         {
@@ -151,24 +151,24 @@ export const MISSIONS_35 = [
           label: { en: "Coral protection action", es: "Acción para proteger el coral" },
           keywords: ["protect", "zone", "anchor", "boat", "safe", "shield", "damage"],
           worldEffect: { en: "The protected reef zone activates and coral colors begin recovering!", es: "¡La zona protegida se activa y el coral empieza a recuperarse!" },
-          concernPrompt: { en: "Dr. Lin asks: Now we can measure the heat, but how do we stop boats from damaging the reef?", es: "La Dra. Lin pregunta: Ya medimos el calor, pero ¿cómo evitamos que los barcos dañen el coral?" },
-          hint: { en: "Check the Boat Zone clue for how to keep recovering coral safe.", es: "Revisa la pista de la zona de barcos." },
+          concernPrompt: { en: "Dr. Lin asks: Now we can measure the heat. How do we stop boats from hurting the reef?", es: "Dra. Lin pregunta: Ya podemos medir el calor. ¿Cómo evitamos que los barcos dañen el arrecife?" },
+          hint: { en: "Read the Boat Zone clue. How does it keep the coral safe?", es: "Lee la pista de la zona de barcos. ¿Cómo protege el coral?" },
         },
       ],
       misconceptions: [],
       languageFeatures: [
         {
           id: "sequence",
-          label: { en: "Sequence transitions (first, next, then)", es: "Conectores de secuencia (first, next, then)" },
+          label: { en: "Order words (first, next, then)", es: "Palabras de orden (first, next, then)" },
           markers: ["first", "next", "then", "also", "finally", "second"],
-          modelCue: { en: "Organize your two steps using sequence words like 'First' and 'Next'.", es: "Organiza tus dos pasos usando palabras como 'First' y 'Next'." },
+          modelCue: { en: "Put your two steps in order. Use 'First' and 'Next'.", es: "Pon tus dos pasos en orden. Usa 'First' y 'Next'." },
         },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A local pond has too much trash and muddy water. Inform a park ranger of two steps: one tool to test the water and one way to protect the pond.",
-        es: "Nuevo escenario: Un estanque local tiene basura y agua turbia. Informa al guardaparques dos pasos: cómo analizar el agua y cómo proteger el estanque.",
+        en: "New place: A pond has trash and muddy water. Tell a park ranger two steps: one tool to test the water and one way to protect the pond.",
+        es: "Nuevo lugar: Un estanque tiene basura y agua con lodo. Di a un guardaparque dos pasos: una herramienta para probar el agua y una forma de proteger el estanque.",
       },
       expectedKeywords: ["test", "water", "clean", "protect", "trash", "first", "next"],
     },
@@ -187,12 +187,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Explain how changing variables causes observable effects in a living system.",
     title: { en: "Greenhouse Plant Growth Lab", es: "Laboratorio de Crecimiento de Plantas" },
     intro: {
-      en: "Adjust water and sunlight in the greenhouse, watch the plant respond, then explain what caused the healthiest growth.",
-      es: "Ajusta el agua y la luz solar en el invernadero, observa la planta y explica qué causó el mejor crecimiento.",
+      en: "Change the water and the sunlight. Watch the plant. Then tell what helped it grow best.",
+      es: "Cambia el agua y la luz del sol. Mira la planta. Luego di qué la ayudó a crecer mejor.",
     },
     purpose: {
-      en: "Test water and sunlight levels and explain the cause-and-effect relationship.",
-      es: "Prueba niveles de agua y sol y explica la relación de causa y efecto.",
+      en: "Test the water and the sunlight. Tell what happened and why.",
+      es: "Prueba el agua y la luz del sol. Di qué pasó y por qué.",
     },
     contentObjective: {
       en: "Identify how balanced water and sunlight support plant growth while extremes harm it.",
@@ -215,22 +215,22 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "When I changed water to ___% and sunlight to ___%, the plant grew to ___ cm because ___.", es: "Cuando cambié el agua a ___% y la luz a ___%, la planta creció a ___ cm porque ___." },
-      tier2: { en: "State what happened to plant height, name both variables (water + sunlight), and explain why.", es: "Di qué pasó con la altura, nombra ambas variables (agua + luz) y explica por qué." },
-      tier3: { en: "Explain the causal relationship between water, sunlight, and plant height using numbers from your test.", es: "Explica la relación entre agua, luz y altura usando datos de tu experimento." },
+      tier2: { en: "Tell how the plant's height changed. Name the water and the sunlight. Then tell why.", es: "Di cómo cambió la altura de la planta. Nombra el agua y la luz del sol. Luego di por qué." },
+      tier3: { en: "Explain how water and sunlight changed the plant's height. Use numbers from your test.", es: "Explica cómo el agua y la luz del sol cambiaron la altura de la planta. Usa números de tu prueba." },
     },
     rubric: {
       contentConcepts: [
         {
           id: "water-effect",
-          label: { en: "Role of water", es: "Efecto del agua" },
+          label: { en: "What water did", es: "Qué hizo el agua" },
           keywords: ["water", "roots", "moisture", "overwater", "dry"],
-          hint: { en: "Explain what happened when you changed the water slider.", es: "Explica qué pasó cuando cambiaste el agua." },
+          hint: { en: "Tell what happened when you moved the water slider.", es: "Di qué pasó cuando moviste el control del agua." },
         },
         {
           id: "sun-effect",
-          label: { en: "Role of sunlight", es: "Efecto de la luz solar" },
+          label: { en: "What sunlight did", es: "Qué hizo la luz del sol" },
           keywords: ["sun", "sunlight", "light", "energy", "leaves"],
-          hint: { en: "Explain how sunlight affected the plant's height.", es: "Explica cómo la luz solar afectó la altura de la planta." },
+          hint: { en: "Tell how sunlight changed the plant's height.", es: "Di cómo la luz del sol cambió la altura de la planta." },
         },
       ],
       misconceptions: [
@@ -238,23 +238,23 @@ export const MISSIONS_35 = [
           id: "no-sun",
           label: { en: "Plants grow better without sunlight", es: "Las plantas crecen mejor sin sol" },
           triggers: ["no sunlight helps", "less sun makes it taller", "zero water grows"],
-          modelCounterEvidence: { en: "Check the model: lowering sunlight toward 0% drops plant height below 10 cm.", es: "Revisa el modelo: bajar la luz hacia 0% reduce la altura por debajo de 10 cm." },
-          repairPrompt: { en: "Test higher sunlight (70–80%) and revise your explanation.", es: "Prueba más luz solar (70–80%) y revisa tu explicación." },
+          modelCounterEvidence: { en: "Look at the plant. When sunlight goes near 0%, the plant is shorter than 10 cm.", es: "Mira la planta. Cuando la luz del sol baja casi a 0%, la planta mide menos de 10 cm." },
+          repairPrompt: { en: "Test more sunlight (70–80%). Then change your answer.", es: "Prueba más luz del sol (70–80%). Luego cambia tu respuesta." },
         },
       ],
       languageFeatures: [
         {
           id: "causal-sim",
-          label: { en: "Cause-and-effect wording (when / because / so)", es: "Causa y efecto (when / because / so)" },
+          label: { en: "Words that tell why (when / because / so)", es: "Palabras que dicen por qué (when / because / so)" },
           markers: ["because", "when", "if", "causes", "so", "therefore"],
-          modelCue: { en: "Use 'when' or 'because' to connect the sliders to the plant height.", es: "Usa 'when' o 'because' para conectar los controles con la altura." },
+          modelCue: { en: "Tell how the sliders changed the plant. Use 'when' or 'because'.", es: "Di cómo los controles cambiaron la planta. Usa 'when' o 'because'." },
         },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A classroom fern is sitting in a dark closet with soggy soil. Explain to a classmate why it is wilting and two changes to help it recover.",
-        es: "Nuevo escenario: Un helecho está en un armario oscuro con tierra empapada. Explica a un compañero por qué se marchita y dos cambios para ayudarlo.",
+        en: "New plant: A fern is in a dark closet. Its soil is too wet. Tell a classmate why it is drooping. Then give two changes that can help it.",
+        es: "Nueva planta: Un helecho está en un armario oscuro. Su tierra está demasiado mojada. Di a un compañero por qué está caído. Luego da dos cambios que pueden ayudarlo.",
       },
       expectedKeywords: ["light", "sun", "water", "less", "because", "grow"],
     },
@@ -272,12 +272,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Explain how design variables reduce surface heat using quantitative evidence.",
     title: { en: "Cooler Playground Thermal Lab", es: "Laboratorio de Patio Más Fresco" },
     intro: {
-      en: "The blacktop reaches 110°F at recess! Test shade canopies and light-colored reflective surfaces until the surface is safe (88°F or cooler), then explain your results.",
-      es: "¡El patio alcanza 110°F en el recreo! Prueba techos de sombra y superficies claras hasta bajar a 88°F o menos, y explica tus resultados.",
+      en: "The playground gets to 110°F at recess! Test shade and light-colored ground until it is safe (88°F or cooler). Then tell what worked.",
+      es: "¡El patio llega a 110°F en el recreo! Prueba sombra y suelo de color claro hasta que sea seguro (88°F o menos). Luego di qué funcionó.",
     },
     purpose: {
-      en: "Lower playground temperature safely and explain which design changes worked best.",
-      es: "Baja la temperatura del patio y explica qué cambios funcionaron mejor.",
+      en: "Make the playground cooler. Tell which changes worked best.",
+      es: "Enfría el patio. Di qué cambios funcionaron mejor.",
     },
     contentObjective: {
       en: "Compare how shade and surface reflectivity reduce heat absorption.",
@@ -292,7 +292,7 @@ export const MISSIONS_35 = [
       { id: "shade", labelEn: "Tree & Canopy Shade (%)", labelEs: "Sombra de árboles y techos (%)", min: 0, max: 100, step: 10, defaultVal: 10 },
       { id: "reflect", labelEn: "Light Reflective Surface (%)", labelEs: "Superficie clara reflectante (%)", min: 0, max: 100, step: 10, defaultVal: 10 },
     ],
-    predictionPrompt: { en: "Which change do you predict will drop the temperature more: adding shade or painting the surface lighter?", es: "¿Qué cambio predices que bajará más la temperatura: agregar sombra o aclarar la superficie?" },
+    predictionPrompt: { en: "Which do you think will cool the playground more: more shade or lighter ground?", es: "¿Qué crees que enfriará más el patio: más sombra o un suelo más claro?" },
     vocabulary: [
       { word: "shade", aliases: ["canopy", "trees", "cover"], def: { en: "A cooler area where direct sunlight is blocked.", es: "Un área más fresca donde se bloquea el sol directo." }, example: { en: "Adding 70% shade lowered the playground heat.", es: "Agregar 70% de sombra bajó el calor." }, cognate: "sombra" },
       { word: "reflect", aliases: ["reflective", "light color", "lighter", "paint"], def: { en: "To bounce sunlight away instead of soaking up heat.", es: "Rebotar la luz del sol en lugar de absorber calor." }, example: { en: "Light surfaces reflect sunlight away.", es: "Las superficies claras reflejan el sol." }, cognate: "reflejar" },
@@ -300,31 +300,31 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "Adding ___% shade and ___% light surface lowered the temperature to ___°F because ___.", es: "Agregar ___% de sombra y ___% de superficie clara bajó la temperatura a ___°F porque ___." },
-      tier2: { en: "Include: both variables (shade + reflective surface), the new temperature, and why heat dropped.", es: "Incluye: ambas variables (sombra + superficie clara), la temperatura nueva y por qué bajó." },
-      tier3: { en: "Explain how your simulation settings cooled the playground below 88°F using data.", es: "Explica cómo tus ajustes enfriaron el patio por debajo de 88°F usando datos." },
+      tier2: { en: "Tell three things: what you changed (shade and light ground), the new temperature and why it got cooler.", es: "Di tres cosas: qué cambiaste (sombra y suelo claro), la nueva temperatura y por qué se enfrió." },
+      tier3: { en: "Explain how your choices cooled the playground below 88°F. Use numbers.", es: "Explica cómo tus decisiones enfriaron el patio a menos de 88°F. Usa números." },
     },
     rubric: {
       contentConcepts: [
-        { id: "shade", label: { en: "Shade blocks sun", es: "La sombra bloquea el sol" }, keywords: ["shade", "canopy", "tree", "block", "cover"], hint: { en: "Explain how shade changed the temperature.", es: "Explica cómo la sombra cambió la temperatura." } },
-        { id: "surface", label: { en: "Light surface reflects heat", es: "La superficie clara refleja calor" }, keywords: ["reflect", "light", "surface", "paint", "lighter", "cooler", "degrees", "88"], hint: { en: "Explain how the reflective surface or temperature number changed.", es: "Explica cómo cambió la superficie clara o la temperatura." } },
+        { id: "shade", label: { en: "Shade blocks sun", es: "La sombra bloquea el sol" }, keywords: ["shade", "canopy", "tree", "block", "cover"], hint: { en: "Tell how shade changed the temperature.", es: "Di cómo la sombra cambió la temperatura." } },
+        { id: "surface", label: { en: "Light surface reflects heat", es: "La superficie clara refleja calor" }, keywords: ["reflect", "light", "surface", "paint", "lighter", "cooler", "degrees", "88"], hint: { en: "Tell what the light-colored ground did to the temperature.", es: "Di qué le hizo el suelo claro a la temperatura." } },
       ],
       misconceptions: [
         {
           id: "dark-cools",
           label: { en: "Dark pavement cools surfaces", es: "El pavimento oscuro enfría" },
           triggers: ["dark asphalt is cooler", "black pavement reflects"],
-          modelCounterEvidence: { en: "In the simulation, dark asphalt absorbs heat and stays above 105°F.", es: "En la simulación, el asfalto oscuro absorbe calor y supera los 105°F." },
-          repairPrompt: { en: "Slide Light Reflective Surface up to 60% and revise your explanation.", es: "Sube la superficie reflectante a 60% y revisa tu explicación." },
+          modelCounterEvidence: { en: "Look at the test. Dark ground takes in heat and stays above 105°F.", es: "Mira la prueba. El suelo oscuro absorbe el calor y se queda a más de 105°F." },
+          repairPrompt: { en: "Move Light Reflective Surface up to 60%. Then change your answer.", es: "Sube la superficie clara reflectante a 60%. Luego cambia tu respuesta." },
         },
       ],
       languageFeatures: [
-        { id: "compare", label: { en: "Comparative & causal language", es: "Lenguaje comparativo y causal" }, markers: ["cooler", "lower", "reduces", "because", "less", "drops", "dropped"], modelCue: { en: "Use a comparative or causal word like 'cooler', 'lowered', or 'because'.", es: "Usa una palabra comparativa o causal como 'cooler', 'lowered' o 'because'." } },
+        { id: "compare", label: { en: "Words that compare or tell why", es: "Palabras que comparan o dicen por qué" }, markers: ["cooler", "lower", "reduces", "because", "less", "drops", "dropped"], modelCue: { en: "Use a word like 'cooler', 'lowered' or 'because'.", es: "Usa una palabra como 'cooler', 'lowered' o 'because'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A city bus stop has a dark metal bench in direct sun. Recommend two improvements to make waiting safer on hot afternoons.",
-        es: "Nuevo escenario: Una parada de autobús tiene un banco metálico oscuro al sol. Recomienda dos mejoras para hacerlo más fresco.",
+        en: "New place: A bus stop has a dark metal bench in the hot sun. Tell two ways to make it safer on hot days.",
+        es: "Nuevo lugar: Una parada de autobús tiene un banco de metal oscuro al sol. Di dos formas de hacerla más segura en días de calor.",
       },
       expectedKeywords: ["shade", "roof", "tree", "light", "cool", "because"],
     },
@@ -343,12 +343,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Clarify misunderstandings, provide missing details, and confirm shared understanding in dialogue.",
     title: { en: "Clarify the Bridge Blueprint", es: "Aclarar el Plano del Puente" },
     intro: {
-      en: "Your partner Sam misheard your paper-bridge design and is about to build it with flat unfolded paper! Clarify your design so Sam changes the build.",
-      es: "Tu compañero Sam entendió mal tu diseño del puente de papel y va a usar papel plano. ¡Aclara tu diseño para que Sam cambie la construcción!",
+      en: "Sam did not hear your bridge plan right. Sam is about to build it with flat paper! Tell Sam what you meant so the bridge will work.",
+      es: "Sam no oyó bien tu plan del puente. ¡Va a construirlo con papel plano! Dile lo que quisiste decir para que el puente funcione.",
     },
     purpose: {
-      en: "Repair a partner's misunderstanding and explain why folded triangles hold more weight.",
-      es: "Corrige el malentendido de un compañero y explica por qué los dobleces triangulares sostienen más peso.",
+      en: "Help Sam understand. Tell why folded paper holds more weight.",
+      es: "Ayuda a Sam a entender. Di por qué el papel doblado sostiene más peso.",
     },
     contentObjective: {
       en: "Explain how folding paper into accordion/triangle shapes increases bridge strength.",
@@ -377,23 +377,23 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "Actually, I meant we should ___ the paper instead of leaving it flat, because ___.", es: "En realidad, quise decir que debemos ___ el papel en vez de dejarlo plano, porque ___." },
-      tier2: { en: "Politely correct Sam's flat-paper idea, say how to fold it, and explain how it holds weight.", es: "Corrige con amabilidad a Sam, di cómo doblarlo y explica cómo sostiene el peso." },
-      tier3: { en: "Clarify your bridge design for Sam and explain the engineering reason behind it.", es: "Aclara tu diseño de puente para Sam y explica la razón de ingeniería." },
+      tier2: { en: "Be polite. Tell Sam not to use flat paper, how to fold it and why folds hold more weight.", es: "Sé amable. Dile a Sam que no use papel plano, cómo doblarlo y por qué los dobleces sostienen más peso." },
+      tier3: { en: "Make your bridge plan clear for Sam. Explain why it works.", es: "Haz que tu plan sea claro para Sam. Explica por qué funciona." },
     },
     rubric: {
       contentConcepts: [
-        { id: "fold", label: { en: "Folded/triangle structure", es: "Estructura doblada o en triángulos" }, keywords: ["fold", "folded", "accordion", "triangle", "ridge", "bend", "zig"], concernPrompt: { en: "Sam is still holding flat paper! Tell Sam specifically how to shape the paper.", es: "¡Sam sigue sosteniendo papel plano! Dile exactamente cómo doblarlo." }, hint: { en: "Tell Sam to fold the paper into an accordion or triangles.", es: "Dile a Sam que doble el papel en acordeón o triángulos." } },
-        { id: "strength", label: { en: "Holds more weight", es: "Sostiene más peso" }, keywords: ["weight", "strong", "stronger", "hold", "support", "coins", "bend", "spread"], concernPrompt: { en: "Sam asks: Why will folding help the bridge work better than flat paper?", es: "Sam pregunta: ¿Por qué doblarlo ayudará más que el papel plano?" }, hint: { en: "Explain that folds make the bridge stronger and support more weight.", es: "Explica que los dobleces sostienen más peso." } },
+        { id: "fold", label: { en: "Folded/triangle structure", es: "Estructura doblada o en triángulos" }, keywords: ["fold", "folded", "accordion", "triangle", "ridge", "bend", "zig"], concernPrompt: { en: "Sam is still holding flat paper! Tell Sam what shape to make.", es: "¡Sam todavía tiene papel plano! Dile qué forma debe hacer." }, hint: { en: "Tell Sam to fold the paper into an accordion or triangles.", es: "Dile a Sam que doble el papel en acordeón o triángulos." } },
+        { id: "strength", label: { en: "Holds more weight", es: "Sostiene más peso" }, keywords: ["weight", "strong", "stronger", "hold", "support", "coins", "bend", "spread"], concernPrompt: { en: "Sam asks: Why is folded paper better than flat paper?", es: "Sam pregunta: ¿Por qué el papel doblado es mejor que el papel plano?" }, hint: { en: "Tell Sam that folds make the bridge stronger, so it holds more weight.", es: "Dile a Sam que los dobleces hacen el puente más fuerte y sostiene más peso." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "repair", label: { en: "Clarification phrase", es: "Frase de aclaración" }, markers: ["actually", "meant", "clarify", "instead", "not flat", "wait", "mean"], modelCue: { en: "Start with a polite repair phrase like 'Actually, I meant...' or 'Let me clarify...'.", es: "Empieza con una frase amable como 'Actually, I meant...' o 'Let me clarify...'." } },
+        { id: "repair", label: { en: "Polite words that make your idea clear", es: "Palabras amables para aclarar tu idea" }, markers: ["actually", "meant", "clarify", "instead", "not flat", "wait", "mean"], modelCue: { en: "Start with polite words like 'Actually, I meant...' or 'Let me clarify...'.", es: "Empieza con palabras amables como 'Actually, I meant...' o 'Let me clarify...'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Your friend thinks your art poster should use light yellow letters on white paper. Politely clarify what colors to use so everyone can read it from across the room.",
-        es: "Nuevo escenario: Tu amigo quiere usar letras amarillo claro sobre papel blanco. Aclara con amabilidad qué colores usar para que todos puedan leerlo.",
+        en: "New problem: Your friend wants to write light yellow letters on white paper. Nobody across the room can read that. Politely tell your friend which colors to use and why.",
+        es: "Nuevo problema: Tu amigo quiere escribir letras amarillas claras en papel blanco. Nadie las puede leer desde lejos. Dile con amabilidad qué colores usar y por qué.",
       },
       expectedKeywords: ["actually", "clarify", "dark", "contrast", "read", "because"],
     },
@@ -411,12 +411,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Ask for and give specific details to solve a real-world information gap.",
     title: { en: "The Missing Exhibit Label", es: "La Etiqueta Perdida del Museo" },
     intro: {
-      en: "Curator Maya lost the description card for a butterfly migration display. Give her the missing facts so she can print the right label for visitors.",
-      es: "La curadora Maya perdió la ficha de la exhibición sobre la migración de mariposas. Dale los datos que faltan para imprimir la etiqueta correcta.",
+      en: "Maya works at the museum. She lost the card for the butterfly display. Give her the facts so she can print a new one.",
+      es: "Maya trabaja en el museo. Perdió la tarjeta de la exhibición de mariposas. Dale los datos para que imprima una nueva.",
     },
     purpose: {
-      en: "Communicate accurate details about monarch migration (where they travel and why).",
-      es: "Comunicar detalles precisos sobre la migración de la mariposa monarca (adónde viajan y por qué).",
+      en: "Tell Maya where monarch butterflies travel and why.",
+      es: "Di a Maya adónde viajan las mariposas monarca y por qué.",
     },
     contentObjective: {
       en: "Describe seasonal animal migration using habitat and weather evidence.",
@@ -445,23 +445,23 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "In autumn, monarch butterflies migrate ___ to ___ because ___.", es: "En otoño, las mariposas monarca migran ___ hacia ___ porque ___." },
-      tier2: { en: "Give Maya two facts: (1) where they fly (south / Mexico) and (2) why (escape cold winter / survive).", es: "Dale a Maya dos datos: (1) adónde vuelan y (2) por qué." },
-      tier3: { en: "Explain the monarch migration details Maya needs for the museum label.", es: "Explica los detalles de la migración para la etiqueta de Maya." },
+      tier2: { en: "Give Maya two facts: (1) where they fly (south, to Mexico) and (2) why (to live through the cold winter).", es: "Da a Maya dos datos: (1) adónde vuelan (al sur, a México) y (2) por qué (para sobrevivir al invierno frío)." },
+      tier3: { en: "Explain where the monarchs go and why. Maya will put your words on the museum card.", es: "Explica adónde van las monarcas y por qué. Maya pondrá tus palabras en la tarjeta del museo." },
     },
     rubric: {
       contentConcepts: [
-        { id: "destination", label: { en: "Migration direction/place", es: "Dirección o destino" }, keywords: ["south", "mexico", "migrate", "warmer", "forest"], concernPrompt: { en: "Maya asks: Which direction or country should I put on the map?", es: "Maya pregunta: ¿Qué dirección o país debo poner en el mapa?" }, hint: { en: "Tell Maya they travel south to warmer forests in Mexico.", es: "Dile que viajan al sur hacia México." } },
-        { id: "reason", label: { en: "Survival/temperature reason", es: "Razón de temperatura o supervivencia" }, keywords: ["cold", "winter", "warm", "survive", "freeze", "food"], concernPrompt: { en: "Maya asks: Why can't the butterflies stay where they spent the summer?", es: "Maya pregunta: ¿Por qué no pueden quedarse donde pasaron el verano?" }, hint: { en: "Explain that cold winter weather would keep them from surviving.", es: "Explica que el invierno frío no las dejaría sobrevivir." } },
+        { id: "destination", label: { en: "Where they fly", es: "Adónde vuelan" }, keywords: ["south", "mexico", "migrate", "warmer", "forest"], concernPrompt: { en: "Maya asks: Where do the butterflies go? Which country should I put on the map?", es: "Maya pregunta: ¿Adónde van las mariposas? ¿Qué país pongo en el mapa?" }, hint: { en: "Tell Maya they travel south to warmer forests in Mexico.", es: "Dile que viajan al sur hacia México." } },
+        { id: "reason", label: { en: "Why they fly there", es: "Por qué vuelan allí" }, keywords: ["cold", "winter", "warm", "survive", "freeze", "food"], concernPrompt: { en: "Maya asks: Why do the butterflies leave their summer home?", es: "Maya pregunta: ¿Por qué las mariposas dejan su hogar de verano?" }, hint: { en: "Tell Maya the butterflies cannot live through the cold winter.", es: "Di a Maya que las mariposas no pueden sobrevivir al invierno frío." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "detail-connector", label: { en: "Informative connector", es: "Conector informativo" }, markers: ["because", "in autumn", "during", "so", "to survive", "in order"], modelCue: { en: "Connect where they fly and why using 'because' or 'in order to'.", es: "Conecta adónde vuelan y por qué usando 'because' o 'in order to'." } },
+        { id: "detail-connector", label: { en: "Joining words (because / in order to)", es: "Palabras para unir ideas (because / in order to)" }, markers: ["because", "in autumn", "during", "so", "to survive", "in order"], modelCue: { en: "Tell where they fly and why. Use 'because' or 'in order to'.", es: "Di adónde vuelan y por qué. Usa 'because' o 'in order to'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Write a two-sentence museum label explaining why some bears hibernate in winter.",
-        es: "Nuevo escenario: Escribe una etiqueta de dos oraciones explicando por qué algunos osos hibernan en invierno.",
+        en: "New card: Write two sentences for a museum card. Tell why some bears sleep (hibernate) in winter.",
+        es: "Nueva tarjeta: Escribe dos oraciones para una tarjeta del museo. Di por qué algunos osos duermen (hibernan) en invierno.",
       },
       expectedKeywords: ["winter", "cold", "food", "sleep", "energy", "because"],
     },
@@ -480,12 +480,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Deliver a clear spoken description with a main idea, two details, and a helpful closing.",
     title: { en: "Neighborhood Audio Guide", es: "Guía de Audio del Vecindario" },
     intro: {
-      en: "Listen to two different student audio guides. Rehearse privately, record your own guide to a favorite place at school or in your neighborhood, and revise to add a missing detail.",
-      es: "Escucha dos guías de audio diferentes. Ensaya en privado, graba tu propia guía de un lugar favorito y revísala para agregar un detalle.",
+      en: "Listen to two student guides. Practice by yourself. Then record your own guide to a place you like. Listen again and add one more detail.",
+      es: "Escucha dos guías de estudiantes. Practica a solas. Luego graba tu propia guía de un lugar que te guste. Escúchala otra vez y agrega un detalle más.",
     },
     purpose: {
-      en: "Speak clearly so a visitor understands what the place is, what happens there, and why it matters.",
-      es: "Habla con claridad para que un visitante entienda qué lugar es, qué pasa allí y por qué importa.",
+      en: "Help a visitor understand. Tell what the place is, what happens there and why it matters.",
+      es: "Ayuda a un visitante a entender. Di qué es el lugar, qué pasa allí y por qué importa.",
     },
     contentObjective: {
       en: "Organize an oral informational guide with topic, two concrete details, and closing.",
@@ -514,8 +514,8 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "Welcome to ___. First, you can see ___. Also, people come here to ___. I recommend it because ___.", es: "Bienvenidos a ___. Primero, puedes ver ___. También, la gente viene a ___. Lo recomiendo porque ___." },
-      tier2: { en: "Include: (1) name of place, (2) two specific details, (3) why a visitor should come.", es: "Incluye: (1) nombre del lugar, (2) dos detalles específicos, (3) por qué visitarlo." },
-      tier3: { en: "Record or write your spoken audio guide with a clear opening, concrete details, and closing.", es: "Graba o escribe tu guía oral con inicio claro, detalles concretos y cierre." },
+      tier2: { en: "Tell three things: (1) the name of the place, (2) two details and (3) why people should come.", es: "Di tres cosas: (1) el nombre del lugar, (2) dos detalles y (3) por qué la gente debe venir." },
+      tier3: { en: "Say or write your guide. Give it a clear beginning, real details and an ending.", es: "Di o escribe tu guía. Ponle un comienzo claro, detalles reales y un final." },
     },
     rubric: {
       contentConcepts: [
@@ -524,13 +524,13 @@ export const MISSIONS_35 = [
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "transitions", label: { en: "Listener-friendly transitions", es: "Transiciones claras" }, markers: ["first", "second", "also", "next", "welcome", "finally", "because"], modelCue: { en: "Use a signpost word like 'Welcome', 'First', or 'Also' to guide your listener.", es: "Usa palabras guía como 'Welcome', 'First' o 'Also'." } },
+        { id: "transitions", label: { en: "Words that guide your listener", es: "Palabras que guían a quien escucha" }, markers: ["first", "second", "also", "next", "welcome", "finally", "because"], modelCue: { en: "Help your listener follow you. Use a word like 'Welcome', 'First' or 'Also'.", es: "Ayuda a quien te escucha. Usa una palabra como 'Welcome', 'First' o 'Also'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: A new student just joined your class! Share a short spoken or written welcome explaining one important place in your school and how to use it.",
-        es: "Nuevo escenario: ¡Un estudiante nuevo llegó a tu clase! Comparte una bienvenida breve explicando un lugar importante de tu escuela.",
+        en: "New listener: A new student is in your class! Say or write a short welcome. Name one important place in your school and tell how to use it.",
+        es: "Nueva persona: ¡Hay un estudiante nuevo en tu clase! Di o escribe una bienvenida corta. Nombra un lugar importante de tu escuela y di cómo usarlo.",
       },
       expectedKeywords: ["welcome", "school", "can", "because", "help", "first"],
     },
@@ -548,12 +548,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Present a clear weather advisory connecting forecast data to practical advice.",
     title: { en: "Junior Weather Broadcaster", es: "Presentador del Clima" },
     intro: {
-      en: "Heavy rain and gusty wind are moving in before dismissal! Listen to the model forecasts, record your advisory, and revise for clarity.",
-      es: "¡Se acerca lluvia fuerte y viento antes de la salida! Escucha los modelos, graba tu aviso y revísalo para mayor claridad.",
+      en: "Rain and strong wind are coming before school ends! Listen to the two reports. Record your own. Then make it clearer.",
+      es: "¡Vienen lluvia y viento fuerte antes de que termine la escuela! Escucha los dos informes. Graba el tuyo. Luego hazlo más claro.",
     },
     purpose: {
-      en: "Report the weather conditions and advise families how to stay prepared.",
-      es: "Informa las condiciones del clima y aconseja a las familias cómo prepararse.",
+      en: "Tell families what the weather will be and how to get ready.",
+      es: "Di a las familias cómo estará el clima y cómo prepararse.",
     },
     contentObjective: {
       en: "Connect weather observations (rain, wind, temperature) to safety preparation.",
@@ -582,23 +582,23 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "Today's forecast shows ___. Because ___, students and families should ___.", es: "El pronóstico de hoy muestra ___. Porque ___, los estudiantes y familias deben ___." },
-      tier2: { en: "Include: (1) weather condition (rain/wind) and (2) clear safety advice (should/bring/wear).", es: "Incluye: (1) condición del clima y (2) consejo de seguridad." },
-      tier3: { en: "Deliver a clear weather report linking the forecast to practical preparation.", es: "Presenta un informe claro conectando el pronóstico con la preparación." },
+      tier2: { en: "Tell two things: (1) the weather (rain or wind) and (2) how to stay safe (should, bring, wear).", es: "Di dos cosas: (1) el clima (lluvia o viento) y (2) cómo estar seguros (should, bring, wear)." },
+      tier3: { en: "Give a clear weather report. Tell what is coming and what people should do to get ready.", es: "Da un informe claro del clima. Di qué viene y qué debe hacer la gente para prepararse." },
     },
     rubric: {
       contentConcepts: [
-        { id: "condition", label: { en: "Weather condition named", es: "Condición del clima" }, keywords: ["rain", "wind", "storm", "cloud", "wet", "forecast", "cold"], hint: { en: "Name the weather that is arriving (rain, wind).", es: "Nombra el clima que llega (lluvia, viento)." } },
-        { id: "advice", label: { en: "Actionable preparation advice", es: "Consejo práctico" }, keywords: ["should", "bring", "wear", "umbrella", "coat", "jacket", "careful", "safe", "prepare"], hint: { en: "Tell listeners what to bring or do to stay safe.", es: "Di a los oyentes qué traer o hacer para estar seguros." } },
+        { id: "condition", label: { en: "Names the weather", es: "Nombra el clima" }, keywords: ["rain", "wind", "storm", "cloud", "wet", "forecast", "cold"], hint: { en: "Name the weather that is arriving (rain, wind).", es: "Nombra el clima que llega (lluvia, viento)." } },
+        { id: "advice", label: { en: "Tells people what to do", es: "Dice qué debe hacer la gente" }, keywords: ["should", "bring", "wear", "umbrella", "coat", "jacket", "careful", "safe", "prepare"], hint: { en: "Tell listeners what to bring or do to stay safe.", es: "Di a los oyentes qué traer o hacer para estar seguros." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "advisory-link", label: { en: "Cause-effect advisory connector", es: "Conector de causa y efecto" }, markers: ["because", "so", "therefore", "since", "should"], modelCue: { en: "Link the weather to your advice with 'because' or 'so'.", es: "Conecta el clima con tu consejo usando 'because' o 'so'." } },
+        { id: "advisory-link", label: { en: "Joining words (because / so)", es: "Palabras para unir ideas (because / so)" }, markers: ["because", "so", "therefore", "since", "should"], modelCue: { en: "Tell people what to do and why. Use 'because' or 'so'.", es: "Di a la gente qué hacer y por qué. Usa 'because' o 'so'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Tomorrow will be 95°F and sunny during Field Day. Give a quick safety announcement with two tips.",
-        es: "Nuevo escenario: Mañana hará 95°F y mucho sol en el Día de Campo. Da un aviso breve con dos consejos.",
+        en: "New weather: Tomorrow is Field Day. It will be 95°F and sunny. Give two safety tips.",
+        es: "Nuevo clima: Mañana es el Día de Campo. Hará 95°F y mucho sol. Da dos consejos de seguridad.",
       },
       expectedKeywords: ["hot", "sun", "water", "shade", "should", "drink"],
     },
@@ -617,12 +617,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Develop an original narrative sequence using cause-and-effect expansions (because, but, so) and vivid description.",
     title: { en: "The Mystery of the Broken Compass", es: "El Misterio de la Brújula Rota" },
     intro: {
-      en: "Direct a three-beat adventure story! Choose the setting and mood, sequence the scenes, and use Because / But / So to bring the story to life on stage.",
-      es: "¡Dirige una historia de aventura en tres escenas! Elige el escenario y el ambiente, ordena las escenas y usa Because / But / So para darle vida.",
+      en: "Make an adventure story with three scenes! Pick the place and the mood. Put the scenes in order. Use because, but and so.",
+      es: "¡Haz una historia de aventuras con tres escenas! Elige el lugar y el ambiente. Pon las escenas en orden. Usa because, but y so.",
     },
     purpose: {
-      en: "Direct a complete 3-beat story with a clear turning point and resolution.",
-      es: "Dirige una historia completa de 3 escenas con giro y resolución.",
+      en: "Tell a whole story in 3 scenes. Show a problem and how it ends.",
+      es: "Cuenta una historia completa en 3 escenas. Muestra un problema y cómo termina.",
     },
     contentObjective: {
       en: "Structure a coherent narrative with opening, problem/turning point, and resolution.",
@@ -634,7 +634,7 @@ export const MISSIONS_35 = [
     },
     settings: ["Misty Pine Trail", "Harbor Lighthouse", "Rooftop Observatory"],
     moods: ["bright", "sunset", "stormy"],
-    twrFocus: { en: "TWR Strategy: Expand your turning point with BECAUSE, BUT, or SO.", es: "Estrategia TWR: Amplía el giro usando BECAUSE, BUT o SO." },
+    twrFocus: { en: "Try this: Make the problem scene longer. Use BECAUSE, BUT or SO.", es: "Prueba esto: Haz más larga la escena del problema. Usa BECAUSE, BUT o SO." },
     starterBeats: [
       "First, Leo and Ava followed the trail toward the lighthouse.",
       "Suddenly, the compass needle spun wildly, but...",
@@ -647,23 +647,23 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "First, ___. Suddenly, ___ because ___, but ___. Finally, ___ so ___.", es: "Primero, ___. De repente, ___ porque ___, pero ___. Finalmente, ___ así que ___." },
-      tier2: { en: "Include all 3 beats (opening, problem, ending) and use at least two of: because, but, so.", es: "Incluye las 3 escenas y usa al menos dos de: because, but, so." },
-      tier3: { en: "Direct and revise your three-beat story with vivid verbs and cause-effect transitions.", es: "Dirige y revisa tu historia de tres escenas con verbos vívidos." },
+      tier2: { en: "Write all 3 scenes: the beginning, the problem and the ending. Use two of these words: because, but, so.", es: "Escribe las 3 escenas: el comienzo, el problema y el final. Usa dos de estas palabras: because, but, so." },
+      tier3: { en: "Write your three scenes. Then make them better. Use strong action words and show what caused each thing.", es: "Escribe tus tres escenas. Luego mejóralas. Usa verbos fuertes y muestra qué causó cada cosa." },
     },
     rubric: {
       contentConcepts: [
-        { id: "problem", label: { en: "Clear problem or turning point", es: "Problema o giro claro" }, keywords: ["compass", "lost", "fog", "spun", "broke", "problem", "storm", "dark", "stuck", "noticed"], hint: { en: "Make sure Beat 2 clearly shows the problem the characters face.", es: "Asegúrate de que la escena 2 muestre el problema." } },
-        { id: "resolution", label: { en: "Clear story resolution", es: "Resolución clara" }, keywords: ["found", "solved", "safe", "home", "back", "light", "helped", "finally", "reached"], hint: { en: "Show how the characters solved the problem in Beat 3.", es: "Muestra cómo resolvieron el problema en la escena 3." } },
+        { id: "problem", label: { en: "A clear problem", es: "Un problema claro" }, keywords: ["compass", "lost", "fog", "spun", "broke", "problem", "storm", "dark", "stuck", "noticed"], hint: { en: "Look at Scene 2. Does it show the problem?", es: "Mira la escena 2. ¿Muestra el problema?" } },
+        { id: "resolution", label: { en: "A clear ending", es: "Un final claro" }, keywords: ["found", "solved", "safe", "home", "back", "light", "helped", "finally", "reached"], hint: { en: "In Scene 3, show how the characters fixed the problem.", es: "En la escena 3, muestra cómo los personajes resolvieron el problema." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "twr-bbs", label: { en: "TWR Because / But / So expansion", es: "Expansión Because / But / So" }, markers: ["because", "but", "so"], modelCue: { en: "Expand one beat using 'because', 'but', or 'so' to connect cause and effect.", es: "Amplía una escena usando 'because', 'but' o 'so'." } },
+        { id: "twr-bbs", label: { en: "Joining words (because / but / so)", es: "Palabras para unir ideas (because / but / so)" }, markers: ["because", "but", "so"], modelCue: { en: "Make one scene longer. Use 'because', 'but' or 'so' to tell why.", es: "Haz más larga una escena. Usa 'because', 'but' o 'so' para decir por qué." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Write a quick two-sentence mini-story about a robot that forgets a recipe, using 'but' and 'so'.",
-        es: "Nuevo escenario: Escribe una mini historia de dos oraciones sobre un robot que olvida una receta, usando 'but' y 'so'.",
+        en: "New story: A robot forgets a recipe. Write two sentences. Use 'but' and 'so'.",
+        es: "Nueva historia: Un robot olvida una receta. Escribe dos oraciones. Usa 'but' y 'so'.",
       },
       expectedKeywords: ["but", "so", "robot", "recipe", "made", "helped"],
     },
@@ -681,12 +681,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Combine related ideas and add sensory description to narrate a discovery.",
     title: { en: "The Schoolyard Time Capsule", es: "La Cápsula del Tiempo Escolar" },
     intro: {
-      en: "Students digging a new flowerbed uncover a metal box from 1995! Direct the three scenes and combine ideas to show how the discovery connects past and present.",
-      es: "¡Estudiantes descubren una caja de metal de 1995 en el patio! Dirige las tres escenas y combina ideas para conectar el pasado y el presente.",
+      en: "Students are digging a flower bed. They find a metal box from 1995! Tell the story in three scenes. Show how the past and today connect.",
+      es: "Unos estudiantes cavan para plantar flores. ¡Encuentran una caja de metal de 1995! Cuenta la historia en tres escenas. Muestra cómo se conectan el pasado y el presente.",
     },
     purpose: {
-      en: "Narrate the discovery with vivid details and combined sentences.",
-      es: "Narra el descubrimiento con detalles vívidos y oraciones combinadas.",
+      en: "Tell how they found the box. Use details, and join short sentences.",
+      es: "Cuenta cómo encontraron la caja. Usa detalles y une oraciones cortas.",
     },
     contentObjective: {
       en: "Connect a historical artifact to the people who left it behind.",
@@ -698,7 +698,7 @@ export const MISSIONS_35 = [
     },
     settings: ["School Garden", "Old Gymnasium", "Community Library"],
     moods: ["bright", "sunset", "stormy"],
-    twrFocus: { en: "TWR Strategy: Combine two short ideas using WHEN, WHILE, or BECAUSE.", es: "Estrategia TWR: Combina dos ideas cortas usando WHEN, WHILE o BECAUSE." },
+    twrFocus: { en: "Try this: Join two short ideas. Use WHEN, WHILE or BECAUSE.", es: "Prueba esto: Une dos ideas cortas. Usa WHEN, WHILE o BECAUSE." },
     starterBeats: [
       "While digging near the oak tree, Maya's shovel hit something metal.",
       "Inside the rusty box, they found...",
@@ -711,23 +711,23 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "While ___, the students found ___. Inside, they saw ___ because ___. Finally, they ___.", es: "Mientras ___, encontraron ___. Adentro vieron ___ porque ___. Finalmente, ___." },
-      tier2: { en: "Show what was inside the capsule, how students felt, and what they added for the future.", es: "Muestra qué había adentro, cómo se sintieron y qué agregaron para el futuro." },
-      tier3: { en: "Direct all three beats with combined sentences and clear sensory details.", es: "Dirige las tres escenas con oraciones combinadas y detalles claros." },
+      tier2: { en: "Tell what was in the box, how the students felt and what they added for the future.", es: "Di qué había en la caja, cómo se sintieron los estudiantes y qué agregaron para el futuro." },
+      tier3: { en: "Write all three scenes. Join short ideas. Tell what people see, hear or feel.", es: "Escribe las tres escenas. Une ideas cortas. Di qué ven, oyen o sienten las personas." },
     },
     rubric: {
       contentConcepts: [
-        { id: "discovery", label: { en: "Artifact inside capsule", es: "Objeto dentro de la cápsula" }, keywords: ["letter", "photo", "map", "note", "artifact", "box", "found", "1995", "capsule"], hint: { en: "Describe what the students discovered inside the time capsule.", es: "Describe qué descubrieron dentro de la cápsula." } },
-        { id: "future-action", label: { en: "Class response or ending", es: "Respuesta de la clase o cierre" }, keywords: ["shared", "museum", "display", "future", "new", "added", "wrote", "buried", "decided"], hint: { en: "Show what the class decided to do with the discovery.", es: "Muestra qué decidió hacer la clase." } },
+        { id: "discovery", label: { en: "What is in the box", es: "Qué hay en la caja" }, keywords: ["letter", "photo", "map", "note", "artifact", "box", "found", "1995", "capsule"], hint: { en: "Tell what the students found in the time capsule.", es: "Di qué encontraron los estudiantes en la cápsula del tiempo." } },
+        { id: "future-action", label: { en: "What the class does", es: "Qué hace la clase" }, keywords: ["shared", "museum", "display", "future", "new", "added", "wrote", "buried", "decided"], hint: { en: "Tell what the class did with the box.", es: "Di qué hizo la clase con la caja." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "subordinate", label: { en: "Combined ideas (while / when / because)", es: "Ideas combinadas (while / when / because)" }, markers: ["while", "when", "because", "although", "so", "after"], modelCue: { en: "Combine two ideas using 'while', 'when', or 'because'.", es: "Combina dos ideas usando 'while', 'when' o 'because'." } },
+        { id: "subordinate", label: { en: "Joining words (while / when / because)", es: "Palabras para unir ideas (while / when / because)" }, markers: ["while", "when", "because", "although", "so", "after"], modelCue: { en: "Join two ideas. Use 'while', 'when' or 'because'.", es: "Une dos ideas. Usa 'while', 'when' o 'because'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: If your class made a time capsule today, write two sentences using 'when' or 'because' describing one item you would include.",
-        es: "Nuevo escenario: Si tu clase hiciera una cápsula del tiempo hoy, escribe dos oraciones usando 'when' o 'because' sobre un objeto que incluirías.",
+        en: "New box: Your class makes a time capsule today. What will you put in it? Write two sentences. Use 'when' or 'because'.",
+        es: "Nueva caja: Tu clase hace una cápsula del tiempo hoy. ¿Qué pondrás en ella? Escribe dos oraciones. Usa 'when' o 'because'.",
       },
       expectedKeywords: ["when", "because", "future", "remember", "item", "photo", "letter", "school"],
     },
@@ -746,12 +746,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Construct a supported recommendation weighing community evidence and revising after new information.",
     title: { en: "The Vacant Lot Decision Council", es: "Consejo del Terreno Vacío" },
     intro: {
-      en: "Your neighborhood has one open corner lot. Three neighbors have different ideas—all of them are reasonable! Weigh the evidence, make your recommendation, then revise when a new fact arrives.",
-      es: "Tu vecindario tiene un terreno vacío. Tres vecinos tienen ideas distintas y todas son válidas. Evalúa la evidencia, haz tu recomendación y ajústala cuando llegue un nuevo dato.",
+      en: "Your neighborhood has one empty lot. Three neighbors have different ideas, and all of them are good! Read the facts. Pick a plan and tell why. Then a new fact will come.",
+      es: "Tu vecindario tiene un terreno vacío. Tres vecinos tienen ideas distintas, ¡y todas son buenas! Lee los datos. Elige un plan y di por qué. Luego llegará un dato nuevo.",
     },
     purpose: {
-      en: "Defend a community design choice with evidence and adapt when new information appears.",
-      es: "Defiende una propuesta comunitaria con evidencia y ajústala ante nuevos datos.",
+      en: "Pick a plan for the lot. Give facts to support it. Change it when you learn something new.",
+      es: "Elige un plan para el terreno. Da datos para apoyarlo. Cámbialo cuando aprendas algo nuevo.",
     },
     contentObjective: {
       en: "Evaluate competing community needs using evidence and compromise.",
@@ -771,8 +771,8 @@ export const MISSIONS_35 = [
       { name: "Coach Devon", concernEn: "Wants a safe, welcoming space where kids can gather after school.", concernEs: "Quiere un espacio seguro para los niños después de la escuela.", keywords: ["kids", "safe", "play", "families", "gather", "community", "books", "garden"] },
     ],
     twistEvidence: {
-      en: "NEW EVIDENCE ARRIVED: The city engineer reports that heavy rain puddles in the center of the lot! Revise your plan to include drainage, rain gardens, or raised paths so your chosen design still works.",
-      es: "NUEVA EVIDENCIA: ¡La ingeniera informa que la lluvia forma charcos en el centro del terreno! Revisa tu plan para incluir drenaje, jardines de lluvia o caminos elevados.",
+      en: "NEW FACT: When it rains hard, water fills the middle of the lot! Change your plan. Add drains, a rain garden or high paths so your idea still works.",
+      es: "NUEVO DATO: ¡Cuando llueve mucho, el agua llena el centro del terreno! Cambia tu plan. Agrega drenajes, un jardín de lluvia o caminos elevados para que tu idea funcione.",
     },
     twistKeywords: ["rain", "drain", "puddle", "raised", "water", "flood", "garden", "path"],
     vocabulary: [
@@ -782,23 +782,23 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "I recommend the ___ because ___. This helps neighbors like ___ by ___. To handle the rain puddles, we can add ___.", es: "Recomiendo ___ porque ___. Esto ayuda a vecinos como ___ al ___. Para la lluvia, podemos agregar ___." },
-      tier2: { en: "State your choice, support it with evidence for at least one neighbor, and adapt for the rain twist.", es: "Di tu elección, apóyala con evidencia para un vecino y adapta el plan para la lluvia." },
-      tier3: { en: "Write a persuasive council recommendation that addresses community needs and the drainage update.", es: "Escribe una recomendación persuasiva que responda a los vecinos y al drenaje." },
+      tier2: { en: "Tell your choice. Give a fact that helps one neighbor. Then tell what you will do about the rain.", es: "Di tu elección. Da un dato que ayude a un vecino. Luego di qué harás con la lluvia." },
+      tier3: { en: "Write to the council. Tell what people need, why your plan is best and how it handles the rain.", es: "Escribe al consejo. Di qué necesita la gente, por qué tu plan es el mejor y cómo resuelve el problema de la lluvia." },
     },
     rubric: {
       contentConcepts: [
-        { id: "claim", label: { en: "Clear recommendation", es: "Recomendación clara" }, keywords: ["park", "garden", "market", "stand", "recommend", "choose", "best", "plan"], hint: { en: "State which option (or combination) you recommend.", es: "Di qué opción recomiendas." } },
-        { id: "stakeholder", label: { en: "Addresses neighbor needs/evidence", es: "Responde a necesidades de vecinos" }, keywords: ["shade", "bench", "kids", "safe", "families", "fresh", "books", "trees", "rain", "drain", "raised", "community"], hint: { en: "Connect your choice to a neighbor's need or the new rain evidence.", es: "Conecta tu elección con la necesidad de un vecino o la lluvia." } },
+        { id: "claim", label: { en: "A clear choice", es: "Una elección clara" }, keywords: ["park", "garden", "market", "stand", "recommend", "choose", "best", "plan"], hint: { en: "Tell which plan you pick. You can mix two plans.", es: "Di qué plan eliges. Puedes combinar dos planes." } },
+        { id: "stakeholder", label: { en: "What a neighbor needs, or a fact", es: "Lo que necesita un vecino, o un dato" }, keywords: ["shade", "bench", "kids", "safe", "families", "fresh", "books", "trees", "rain", "drain", "raised", "community"], hint: { en: "Tell how your plan helps a neighbor, or what you will do about the rain.", es: "Di cómo tu plan ayuda a un vecino, o qué harás con la lluvia." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "claim-evidence", label: { en: "Argumentative evidence markers", es: "Marcadores de argumento" }, markers: ["recommend", "because", "evidence", "for example", "helps", "shows", "however", "also"], modelCue: { en: "Support your claim with 'because' or 'for example'.", es: "Apoya tu afirmación con 'because' o 'for example'." } },
+        { id: "claim-evidence", label: { en: "Words that give a reason (because / for example)", es: "Palabras que dan una razón (because / for example)" }, markers: ["recommend", "because", "evidence", "for example", "helps", "shows", "however", "also"], modelCue: { en: "Give a reason or a fact. Use 'because' or 'for example'.", es: "Da una razón o un dato. Usa 'because' o 'for example'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Your class won $100 for either new board games or classroom plants. Make a recommendation with one piece of evidence and one way to include everyone.",
-        es: "Nuevo escenario: Tu clase ganó $100 para juegos de mesa o plantas. Haz una recomendación con una evidencia y una idea para incluir a todos.",
+        en: "New choice: Your class won $100. You can buy board games or plants. Which one? Give one fact and one way to include everyone.",
+        es: "Nueva elección: Tu clase ganó $100. Pueden comprar juegos de mesa o plantas. ¿Cuál eliges? Da un dato y una forma de incluir a todos.",
       },
       expectedKeywords: ["recommend", "because", "games", "plants", "class", "everyone"],
     },
@@ -816,12 +816,12 @@ export const MISSIONS_35 = [
     languageExpectation: "Defend a practical school improvement using evidence and revising for resource limits.",
     title: { en: "Zero-Waste Cafeteria Council", es: "Consejo de Cafetería Cero Desperdicio" },
     intro: {
-      en: "Too much untouched food and plastic ends up in the cafeteria trash. Review the options, persuade the school council, and adjust when a new schedule fact arrives.",
-      es: "Demasiada comida y plástico termina en la basura de la cafetería. Revisa las opciones, convence al consejo y ajusta tu plan ante un nuevo dato.",
+      en: "Too much good food and plastic goes in the cafeteria trash. Look at the plans. Pick one and tell the school council why. Then a new fact will come.",
+      es: "Demasiada comida buena y plástico van a la basura de la cafetería. Mira los planes. Elige uno y di al consejo escolar por qué. Luego llegará un dato nuevo.",
     },
     purpose: {
-      en: "Recommend a waste-reduction plan backed by evidence.",
-      es: "Recomienda un plan para reducir residuos apoyado en evidencia.",
+      en: "Pick a plan to make less trash. Use facts to support it.",
+      es: "Elige un plan para hacer menos basura. Usa datos para apoyarlo.",
     },
     contentObjective: {
       en: "Compare practical sustainability solutions under school constraints.",
@@ -841,8 +841,8 @@ export const MISSIONS_35 = [
       { name: "Green Club", concernEn: "Wants to cut daily landfill trash by at least half.", concernEs: "Quiere reducir la basura diaria al menos a la mitad.", keywords: ["trash", "waste", "garden", "soil", "trays", "plastic", "foam", "less", "food"] },
     ],
     twistEvidence: {
-      en: "NEW EVIDENCE ARRIVED: Lunch periods are only 22 minutes long! Revise your recommendation to explain how students can sort or share quickly without causing a long line.",
-      es: "NUEVA EVIDENCIA: ¡El almuerzo dura solo 22 minutos! Revisa tu plan para explicar cómo ordenar o compartir rápido sin hacer filas largas.",
+      en: "NEW FACT: Lunch is only 22 minutes long! Change your plan. Tell how students can sort or share fast without a long line.",
+      es: "NUEVO DATO: ¡El almuerzo dura solo 22 minutos! Cambia tu plan. Di cómo los estudiantes pueden separar o compartir rápido sin una fila larga.",
     },
     twistKeywords: ["quick", "fast", "sign", "helper", "line", "minute", "label", "color", "easy"],
     vocabulary: [
@@ -852,23 +852,23 @@ export const MISSIONS_35 = [
     ],
     scaffolds: {
       tier1: { en: "I propose ___ because it reduces ___. To keep the 22-minute lunch fast, we can ___.", es: "Propongo ___ porque reduce ___. Para mantener rápido el almuerzo de 22 minutos, podemos ___." },
-      tier2: { en: "Include: your chosen plan, how it cuts waste, and how it stays fast during lunch.", es: "Incluye: tu plan, cómo reduce basura y cómo funciona rápido." },
-      tier3: { en: "Persuade the council with evidence addressing both waste reduction and lunch speed.", es: "Convence al consejo con evidencia sobre residuos y rapidez." },
+      tier2: { en: "Tell three things: your plan, how it makes less trash and how it stays fast at lunch.", es: "Di tres cosas: tu plan, cómo hace menos basura y cómo es rápido en el almuerzo." },
+      tier3: { en: "Write to the council. Use facts to show that your plan makes less trash and keeps lunch fast.", es: "Escribe al consejo. Usa datos para mostrar que tu plan hace menos basura y es rápido." },
     },
     rubric: {
       contentConcepts: [
-        { id: "solution", label: { en: "Clear waste-reduction plan", es: "Plan claro contra desperdicio" }, keywords: ["share", "compost", "reusable", "tray", "bins", "table", "propose", "recommend"], hint: { en: "Name which cafeteria plan you propose.", es: "Nombra qué plan de cafetería propones." } },
-        { id: "impact", label: { en: "Waste or speed evidence", es: "Evidencia de basura o rapidez" }, keywords: ["waste", "trash", "food", "garden", "400", "fast", "quick", "clean", "sign", "line", "helper"], hint: { en: "Explain how your plan cuts waste or keeps the lunch line moving.", es: "Explica cómo reduce la basura o agiliza la fila." } },
+        { id: "solution", label: { en: "A clear plan", es: "Un plan claro" }, keywords: ["share", "compost", "reusable", "tray", "bins", "table", "propose", "recommend"], hint: { en: "Tell which plan you pick.", es: "Di qué plan eliges." } },
+        { id: "impact", label: { en: "A fact about trash or time", es: "Un dato sobre la basura o el tiempo" }, keywords: ["waste", "trash", "food", "garden", "400", "fast", "quick", "clean", "sign", "line", "helper"], hint: { en: "Tell how your plan makes less trash or keeps the line moving.", es: "Di cómo tu plan hace menos basura o mantiene la fila en movimiento." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "persuade", label: { en: "Persuasive claim + reason", es: "Afirmación y razón persuasiva" }, markers: ["propose", "recommend", "because", "reduces", "one reason", "for example"], modelCue: { en: "Use 'I propose...' or 'because' to connect your plan to its benefit.", es: "Usa 'I propose...' o 'because'." } },
+        { id: "persuade", label: { en: "Words that give your idea and a reason", es: "Palabras que dan tu idea y una razón" }, markers: ["propose", "recommend", "because", "reduces", "one reason", "for example"], modelCue: { en: "Tell your plan and why it helps. Use 'I propose...' or 'because'.", es: "Di tu plan y por qué ayuda. Usa 'I propose...' o 'because'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Your classroom goes through too much scrap paper. Propose one easy routine to reuse paper and explain why it works.",
-        es: "Nuevo escenario: Tu salón gasta demasiado papel. Propón una rutina sencilla para reutilizarlo y explica por qué funciona.",
+        en: "New problem: Your class throws away too much paper. Give one easy way to use paper again. Tell why it works.",
+        es: "Nuevo problema: Tu clase tira demasiado papel. Da una forma fácil de usar el papel otra vez. Di por qué funciona.",
       },
       expectedKeywords: ["propose", "reuse", "bin", "paper", "because", "easy"],
     },

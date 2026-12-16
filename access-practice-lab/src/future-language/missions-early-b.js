@@ -216,7 +216,7 @@ export const MISSIONS_EARLY_B = [
     ],
     scaffolds: {
       tier1: { en: "First, Bear ___. Next, ___ but ___. Finally, Bear was ___ so ___.", es: "Primero el oso ___. Luego ___ pero ___. Finalmente el oso tenía ___ así que ___." },
-      tier2: { en: "Tell what happened in all 3 beats using 'but' and 'so'.", es: "Cuenta las 3 escenas usando 'but' y 'so'." },
+      tier2: { en: "Tell all 3 scenes. Use 'but' and 'so'.", es: "Cuenta las 3 escenas usando 'but' y 'so'." },
       tier3: { en: "Direct your complete Bear story!", es: "¡Dirige tu historia completa del oso!" },
     },
     rubric: {
@@ -339,7 +339,7 @@ export const MISSIONS_EARLY_B = [
     languageExpectation: "Direct a 3-scene story about a new student using Because, But, and So.",
     title: { en: "The New Kid at Recess", es: "El Niño Nuevo en el Recreo" },
     intro: { en: "Omar is new at school and does not know anyone. Direct three scenes and use Because / But / So to show how he finds a friend.", es: "Omar es nuevo en la escuela y no conoce a nadie. Dirige tres escenas y usa Because / But / So para mostrar cómo encuentra un amigo." },
-    purpose: { en: "Tell a 3-beat story with a feeling, a problem, and a kind ending.", es: "Cuenta una historia de 3 escenas con un sentimiento, un problema y un final amable." },
+    purpose: { en: "Tell a story in 3 scenes with a feeling, a problem, and a kind ending.", es: "Cuenta una historia de 3 escenas con un sentimiento, un problema y un final amable." },
     contentObjective: { en: "Show how a character's feelings change when someone is kind.", es: "Mostrar cómo cambian los sentimientos de un personaje cuando alguien es amable." },
     languageObjective: { en: "Expand story beats using Because, But, and So.", es: "Ampliar escenas usando Because, But y So." },
     settings: ["Playground", "Lunchroom", "Classroom Door"],
@@ -354,7 +354,7 @@ export const MISSIONS_EARLY_B = [
     scaffolds: {
       tier1: { en: "First, Omar ___ because ___. Next, he wanted ___, but ___. Finally, a friend ___ so ___.", es: "Primero Omar ___ porque ___. Luego quería ___, pero ___. Finalmente un amigo ___ así que ___." },
       tier2: { en: "Include how Omar feels, what stops him, and how a classmate helps with because/but/so.", es: "Incluye cómo se siente Omar, qué se lo impide y cómo lo ayuda un compañero." },
-      tier3: { en: "Direct your complete 3-beat recess story!", es: "¡Dirige tu historia completa de 3 escenas!" },
+      tier3: { en: "Tell your whole recess story in 3 scenes!", es: "¡Dirige tu historia completa de 3 escenas!" },
     },
     rubric: {
       contentConcepts: [

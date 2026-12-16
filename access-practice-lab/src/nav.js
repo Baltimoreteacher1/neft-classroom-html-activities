@@ -183,7 +183,61 @@ function menuGroups(band, T) {
   return groups;
 }
 
-export function navHTML(ctx, I) {
+/**
+ * A student's places, the same on every student page: one tap from any activity to any skill. Plain verbs, one icon
+ * each. `on` marks where the student is now, from the site map.
+ */
+export function studentPlaces(ctx, T) {
+  const route = ctx.route || {};
+  const q = ctx.band ? `?grades=${ctx.band}` : "";
+  const here = locate(route);
+  const view = route.view || "home";
+  const skill = here?.section === "practice" ? here.skill : "";
+  const words = view === "wordlab" || view === "vocabulary" || /^(Words|Language|Vocabulary)/.test(skill || "");
+  const on =
+    view === "students" || view === "early" ? "home"
+    : view === "class" ? "class"
+    : here?.section === "play" || (view === "explore" && route.id === "play") ? "games"
+    : words ? "words"
+    : ["Listening", "Reading", "Speaking", "Writing"].includes(route.domain || skill) ? (route.domain || skill).toLowerCase()
+    : "";
+  const place = (id, name, en, es, path) => ({ id, icon: name, label: T(en, es), href: `${BASE}/${path}${q}`, on: id === on });
+  return [
+    place("home", "home", "Home", "Inicio", "students"),
+    place("listening", "listening", "Listen", "Escuchar", "Listening"),
+    place("reading", "reading", "Read", "Leer", "Reading"),
+    place("speaking", "speaking", "Speak", "Hablar", "Speaking"),
+    place("writing", "writing", "Write", "Escribir", "Writing"),
+    place("words", "words", "Words", "Palabras", isEarlyBand(ctx.band) ? "library" : "wordlab"),
+    place("games", "sparkle", "Games", "Juegos", "explore/play"),
+    place("class", "classroom", "My class", "Mi clase", "class"),
+  ];
+}
+
+/** The student's More menu: their own things, a few favourite places, then one link for adults. */
+function studentMenuHTML(ctx, I, deviceGroup) {
+  const { T } = I;
+  const q = `?grades=${ctx.band}`;
+  const row = (name, en, es, href) => html`<a href="${href}">${icon(name)}${T(en, es)}</a>`;
+  return html`<div class="menu-group">
+      <h2>${T("My work", "Mi trabajo")}</h2>
+      ${row("growth", "My progress", "Mi progreso", `${BASE}/explore/progress${q}`)}
+      ${row("road", "My journey map", "Mi mapa de recorrido", `${BASE}/journey/map${q}`)}
+      ${row("passport", "My Passport", "Mi Pasaporte", `${BASE}/passport${q}`)}
+      ${row("tests", "Get ready for ACCESS", "Prepárate para ACCESS", `${BASE}/access-prep${q}`)}
+    </div>
+    <div class="menu-group">
+      <h2>${T("More to do", "Más para hacer")}</h2>
+      ${row("worlds", "Future Language Lab", "Laboratorio de Lenguaje del Futuro", `${BASE}/future-language${q}`)}
+      ${row("writing", "Make a book", "Crear un libro", `${BASE}/book-studio${q}`)}
+      ${row("grid", "See all activities", "Ver todas las actividades", `${BASE}/explore${q}`)}
+      ${row("help", "Help", "Ayuda", `${BASE}/site-guide${q}`)}
+    </div>
+    ${deviceGroup}
+    <p class="menu-adults"><a href="${BASE}/?choose=1">${T("For teachers and families", "Para docentes y familias")} <span aria-hidden="true">→</span></a></p>`;
+}
+
+export function navHTML(ctx, I, { student = false } = {}) {
   const { T, S } = I;
   const band = ctx.band;
   const view = ctx.route?.view || "home";
@@ -204,19 +258,7 @@ export function navHTML(ctx, I) {
       ${g.items.map((i) => html`<a href="${i.href}">${icon(i.icon)}${i.label}</a>`)}
       ${g.all ? html`<a class="menu-all" href="${g.all.href}">${g.all.label} →</a>` : ""}
     </div>`;
-  return html`${primaryLinks(band, T).map(topLink)}
-    ${focused ? html`<span class="mode-flag">${icon("tests")}<span>${T("Focused practice mode", "Modo de práctica enfocada")}</span></span>` : ""}
-    ${focused ? "" : gradeSelectHTML(ctx, I)}
-    ${langSwitchHTML(I.mode)}
-    <details class="lab-utilities">
-      <summary>${icon("menu")}<span>${T("More", "Más")}</span></summary>
-      <div class="lab-utilities-body">
-        <div class="menu-group menu-compact menu-go">
-          <h2>${T("Go to", "Ir a")}</h2>
-          ${formerTopLinks(band, T).map((l) => html`<a ${l.featured ? raw('class="menu-featured"') : ""} data-menu-link="${l.id}" href="${l.href}">${icon(l.icon)}${l.label}</a>`)}
-        </div>
-        ${primaryMenuGroups(band, T).map(renderGroup)}
-        <div class="menu-group">
+  const deviceGroup = html`<div class="menu-group">
           <h2>${T("This device", "Este dispositivo")}</h2>
           <button type="button" class="menu-item" data-lab-save>
             ${icon("save")}${T("Save and resume", "Guardar y continuar")}
@@ -238,7 +280,21 @@ export function navHTML(ctx, I) {
               A+
             </button></span
           >
+        </div>`;
+  const plain = student && !focused;
+  return html`${plain ? html`<div class="top-places">${studentPlaces(ctx, T).map((p) => html`<a class="top-place" data-student-place="${p.id}" href="${p.href}" ${p.on ? raw('aria-current="page"') : ""}>${icon(p.icon)}<span>${p.label}</span></a>`)}</div>` : primaryLinks(band, T).map(topLink)}
+    ${focused ? html`<span class="mode-flag">${icon("tests")}<span>${T("Focused practice mode", "Modo de práctica enfocada")}</span></span>` : ""}
+    ${focused ? "" : gradeSelectHTML(ctx, I)}
+    ${langSwitchHTML(I.mode)}
+    <details class="lab-utilities">
+      <summary>${icon("menu")}<span>${T("More", "Más")}</span></summary>
+      <div class="lab-utilities-body">
+        ${plain ? studentMenuHTML(ctx, I, deviceGroup) : html`<div class="menu-group menu-compact menu-go">
+          <h2>${T("Go to", "Ir a")}</h2>
+          ${formerTopLinks(band, T).map((l) => html`<a ${l.featured ? raw('class="menu-featured"') : ""} data-menu-link="${l.id}" href="${l.href}">${icon(l.icon)}${l.label}</a>`)}
         </div>
+        ${primaryMenuGroups(band, T).map(renderGroup)}
+        ${deviceGroup}
         <div class="menu-explore-row">
           <a class="menu-all menu-explore-all" href="${BASE}/explore${q}"
             >${icon("grid")}<span>${T("Everything on the site", "Todo el sitio")}</span><span aria-hidden="true"> →</span></a
@@ -249,7 +305,7 @@ export function navHTML(ctx, I) {
           : html`<details class="menu-more-all">
               <summary>${T("More destinations", "Más destinos")}</summary>
               <div class="menu-more-grid">${menuGroups(band, T).map(renderGroup)}</div>
-            </details>`}
+            </details>`}`}
         <p class="fine menu-note" data-save-unavailable hidden>
           ${T("Site saving is unavailable. Use Passport to export your lab work.", "El guardado del sitio no está disponible. Usa Pasaporte para exportar tu trabajo.")}
         </p>

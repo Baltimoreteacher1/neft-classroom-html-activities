@@ -108,10 +108,10 @@ export function curveballHTML(I, mission, state, draft) {
   if (!state) {
     return html`<div class="fl-curve">
       <button type="button" class="fl-curve-roll" data-fl-curve-roll>
-        <span aria-hidden="true">🎲</span> ${I.T("Roll a curveball", "Lanza un giro inesperado")}
+        <span aria-hidden="true">🎲</span> ${I.T("Give me a surprise", "Dame una sorpresa")}
       </button>
       <p class="fl-curve-hint">
-        ${I.T("Optional. The story throws a twist. Can your answer handle it?", "Opcional. La historia da un giro. ¿Puede tu respuesta superarlo?")}
+        ${I.T("You can skip this. Something new happens. Can you add to your answer?", "Puedes saltarlo. Pasa algo nuevo. ¿Puedes agregar algo a tu respuesta?")}
       </p>
     </div>`;
   }
@@ -120,7 +120,7 @@ export function curveballHTML(I, mission, state, draft) {
   return html`<div
     class="fl-curve is-open"
     role="group"
-    aria-label="${I.S("Curveball", "Giro inesperado")}"
+    aria-label="${I.S("A surprise", "Una sorpresa")}"
   >
     <p class="fl-curve-twist">
       <span aria-hidden="true">🎲</span> <strong>${I.T(c.twist.en, c.twist.es)}</strong>
@@ -136,7 +136,7 @@ export function curveballHTML(I, mission, state, draft) {
       result
         ? result.passed
           ? html`<p class="fl-curve-result is-pass" role="status">
-              <strong>${I.T("You handled the curveball!", "¡Superaste el giro inesperado!")}</strong>
+              <strong>${I.T("You did it! Your answer fits the surprise.", "¡Lo lograste! Tu respuesta va con la sorpresa.")}</strong>
               ${I.T(`You added ${result.added} words and used “${result.fresh[0]}”.`, `Añadiste ${result.added} palabras y usaste «${result.fresh[0]}».`)}
             </p>`
           : html`<p class="fl-curve-result" role="status">

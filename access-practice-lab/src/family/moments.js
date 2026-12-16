@@ -135,7 +135,7 @@ export function momentCardHTML(I, catalog, band, date = new Date()) {
       <div
         class="fam-moment-spot-chips"
         role="group"
-        aria-label="${I.T("Objects to talk about", "Objetos para conversar")}"
+        aria-label="${I.S("Objects to talk about", "Objetos para conversar")}"
       >
         ${spots.map(
           (s) =>

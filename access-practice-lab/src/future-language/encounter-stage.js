@@ -111,9 +111,9 @@ export function wordsHTML(text) {
 }
 
 const COMPASS = [
-  ["Original plan", "Plan original"],
-  ["Listening closely", "Escuchando con atención"],
-  ["Decision changed!", "¡Decisión cambiada!"],
+  ["Old plan", "Plan anterior"],
+  ["Listening to you", "Te escucha"],
+  ["The plan changed!", "¡El plan cambió!"],
 ];
 const stepFor = (state) =>
   state === "resolved" ? 2 : state === "partial" || state === "misconception" ? 1 : 0;
@@ -174,7 +174,7 @@ function compassHTML(I, step, fill) {
     </svg>
     <ol
       class="fl-compass-steps"
-      aria-label="${I.S("Understanding compass", "Brújula de comprensión")}"
+      aria-label="${I.S("How well your partner understands you", "Qué tan bien te entiende tu compañero")}"
     >
       ${COMPASS.map(
         ([en, es], i) =>

@@ -144,10 +144,10 @@ for (const width of [1100, 390])
     await page.getByRole("button", { name: /30 minutes/ }).click();
     await inspect("2-map");
     await next();
-    await page.locator(".wq-option", { hasText: "Copacabana Pavilion" }).click();
+    await page.locator(".wq-option", { hasText: "A luggage tag that says to go 11 k" }).click();
     await inspect("3-listen");
     await next();
-    await page.locator(".wq-option", { hasText: "authorized for engraving" }).click();
+    await page.locator(".wq-option", { hasText: "Nobody stole it. It went to Copaca" }).click();
     await inspect("4-read");
     await next();
     check(

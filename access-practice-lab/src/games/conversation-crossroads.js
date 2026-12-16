@@ -52,7 +52,7 @@ function choicesHTML(c, r, phase, env) {
     <p class="cc-step">${phase === "meaning" ? I.T("Move 1 · Understand", "Paso 1 · Comprender") : I.T("Move 2 · Respond", "Paso 2 · Responder")}</p>
     <h3 id="cc-prompt" tabindex="-1" data-cc-focus>${say(I, choice.ask)}</h3>
     ${phase === "reply" ? html`<p class="cc-understood">${icon("check")}${say(I, c.meaning[0].why)}</p>` : ""}
-    <div class="cc-choices" role="group" aria-label="${I.T("Choose a conversation move", "Elige una respuesta de conversación")}">
+    <div class="cc-choices" role="group" aria-label="${I.S("Choose a conversation move", "Elige una respuesta de conversación")}">
       ${choice.order.map((index, shown) => html`<button type="button" class="cc-choice" data-g-choice="${shown}" ${settled(choice.rs) || choice.rs.picks.includes(shown) ? "disabled" : ""}><span class="cc-choice-num">${shown + 1}</span><span>${say(I, choice.rows[index])}</span></button>`)}
     </div>
     ${!settled(choice.rs) ? hintHTML(choice.rs, [hint], env) : ""}
@@ -94,7 +94,7 @@ function composeHTML(c, r, s, env) {
     <label class="cc-draft-label" for="cc-draft-${r.id}">${I.T("My reply", "Mi respuesta")}</label>
     <textarea id="cc-draft-${r.id}" class="cc-draft" data-cc-draft rows="4" maxlength="400" spellcheck="true">${r.draft}</textarea>
     <p class="fine">${I.T(`Aim for at least ${minWords(env)} words. Your writing saves on this device; the game does not grade it.`, `Escribe al menos ${minWords(env)} palabras. Tu texto se guarda en este dispositivo; el juego no lo califica.`)}</p>
-    <div class="cc-selfcheck" role="group" aria-label="${I.T("Check your reply", "Revisa tu respuesta")}">
+    <div class="cc-selfcheck" role="group" aria-label="${I.S("Check your reply", "Revisa tu respuesta")}">
       <p><strong>${I.T("Check your moves", "Revisa tus pasos")}</strong></p>
       ${checks.map((check, i) => html`<button type="button" class="cc-check" data-g-check="${i}" aria-pressed="${r.checks.includes(i)}">${icon(r.checks.includes(i) ? "check" : "help")}${I.T(...check)}</button>`)}
     </div>
@@ -141,7 +141,7 @@ export default {
         ${s.rounds.map((row, n) => html`<span class="cc-stop ${n < s.i ? "is-done" : n === s.i ? "is-current" : ""}"><span aria-hidden="true">${n < s.i ? "✓" : n + 1}</span><small>${say(I, caseOf(env, row.id).place)}</small></span>`)}
       </div>
       <div class="cc-turn-stage" data-ct-stage>
-        <div class="cc-turn" data-ct-fallback role="group" aria-label="${I.T("Whose turn", "De quién es el turno")}"><p>${turnText(talkValues(r).phase, I)}</p></div>
+        <div class="cc-turn" data-ct-fallback role="group" aria-label="${I.S("Whose turn", "De quién es el turno")}"><p>${turnText(talkValues(r).phase, I)}</p></div>
       </div>
       <article class="cc-scene">
         <p class="cc-eyebrow">${icon("speaking")}${I.T(`Stop ${s.i + 1}: ${c.place.en}`, `Parada ${s.i + 1}: ${c.place.es}`)}</p>

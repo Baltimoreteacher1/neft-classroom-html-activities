@@ -804,7 +804,7 @@ export async function render(ctx) {
                 id="prepSearchInput"
                 class="lp-control prep-search"
                 aria-label="${I.S("Search skills or titles", "Buscar destrezas o títulos")}"
-                placeholder="${I.T("Search skills or titles…", "Buscar destrezas o títulos…")}"
+                placeholder="${I.S("Search skills or titles…", "Buscar destrezas o títulos…")}"
                 value="${searchQuery}"
               />
             </div>

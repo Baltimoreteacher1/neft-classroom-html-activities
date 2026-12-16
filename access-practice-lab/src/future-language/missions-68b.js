@@ -13,12 +13,12 @@ export const MISSIONS_68B = [
     languageExpectation: "Narrate a first-person story with sensory detail and a clear turning point, using time clauses to show the shift.",
     title: { en: "The Night the Power Went Out", es: "La Noche en que Se Fue la Luz" },
     intro: {
-      en: "A storm knocks out the power in your building. Direct three scenes told in the first person: set the mood with what you hear and feel, then build to one moment that changes how the narrator sees the night.",
-      es: "Una tormenta deja sin luz tu edificio. Dirige tres escenas contadas en primera persona: crea el ambiente con lo que oyes y sientes, y llega a un momento que cambia cómo el narrador ve la noche.",
+      en: "A storm turns off the power in your building. Tell the story with 'I' in three scenes. Start with what you hear and feel. Then show one moment that changes how you see the night.",
+      es: "Una tormenta deja tu edificio sin luz. Cuenta la historia con 'I' en tres escenas. Empieza con lo que oyes y sientes. Luego muestra un momento que cambia cómo ves la noche.",
     },
     purpose: {
-      en: "Direct a first-person story whose turning point changes what the narrator believes or decides.",
-      es: "Dirige un cuento en primera persona cuyo punto de giro cambia lo que el narrador cree o decide.",
+      en: "Tell a story with 'I'. Show one moment that changes what the person telling the story thinks or does.",
+      es: "Cuenta una historia con 'I'. Muestra un momento que cambia lo que piensa o hace quien la cuenta.",
     },
     contentObjective: {
       en: "Show a turning point: the moment a character's understanding or choice changes the direction of the story.",
@@ -31,8 +31,8 @@ export const MISSIONS_68B = [
     settings: ["Apartment Stairwell", "Rooftop at Night", "Corner Store"],
     moods: ["stormy", "sunset", "bright"],
     twrFocus: {
-      en: "TWR Strategy: Tell it in FIRST PERSON ('I') and mark the TURNING POINT with a time clause: When / Until / After.",
-      es: "Estrategia TWR: Cuéntalo en PRIMERA PERSONA ('I') y marca el PUNTO DE GIRO con una cláusula de tiempo: When / Until / After.",
+      en: "Try this: Tell the story with 'I'. Show the moment things change. Start that sentence with When, Until or After.",
+      es: "Prueba esto: Cuenta la historia con 'I'. Muestra el momento en que algo cambia. Empieza esa oración con When, Until o After.",
     },
     starterBeats: [
       "When the lights cut out, I stood frozen on the stairs and listened to...",
@@ -46,23 +46,23 @@ export const MISSIONS_68B = [
     ],
     scaffolds: {
       tier1: { en: "When ___, I felt ___. Until ___, I had thought ___. After ___, I ___.", es: "Cuando ___, sentí ___. Hasta que ___, yo había pensado ___. Después de ___, yo ___." },
-      tier2: { en: "Include: two sensory details, one time clause, and a turning point that changes what 'I' believe or do.", es: "Incluye: dos detalles sensoriales, una cláusula de tiempo y un punto de giro que cambie lo que 'yo' creo o hago." },
-      tier3: { en: "Direct and revise all three beats so the turning point is clear and the narrator's voice stays consistent.", es: "Dirige y revisa las tres escenas para que el punto de giro sea claro y la voz del narrador sea constante." },
+      tier2: { en: "Write three things: two details you hear, smell or feel, one sentence with When, Until or After and the moment that changes what 'I' think or do.", es: "Escribe tres cosas: dos detalles que oyes, hueles o sientes, una oración con When, Until o After y el momento que cambia lo que 'I' piensa o hace." },
+      tier3: { en: "Write all three scenes. Then make them better. Keep using 'I', and make the big change clear.", es: "Escribe las tres escenas. Luego mejóralas. Sigue usando 'I' y haz claro el gran cambio." },
     },
     rubric: {
       contentConcepts: [
-        { id: "voice-detail", label: { en: "First-person voice with sensory detail", es: "Voz en primera persona con detalles sensoriales" }, keywords: ["heard", "smell", "smelled", "felt", "dark", "silence", "flashlight", "candle", "stairs", "stairwell", "thunder"], hint: { en: "Add what the narrator hears, smells, or feels in the dark.", es: "Agrega lo que el narrador oye, huele o siente en la oscuridad." } },
-        { id: "turning-point", label: { en: "A turning point that changes the narrator", es: "Un punto de giro que cambia al narrador" }, keywords: ["knocked", "suddenly", "realized", "understood", "until", "decided", "changed", "neighbor", "door", "opened"], hint: { en: "Show the moment in Beat 2 or 3 that changes what the narrator thinks or does.", es: "Muestra el momento de la escena 2 o 3 que cambia lo que el narrador piensa o hace." } },
+        { id: "voice-detail", label: { en: "Told with 'I', with details you hear or feel", es: "Contada con 'I', con detalles que oyes o sientes" }, keywords: ["heard", "smell", "smelled", "felt", "dark", "silence", "flashlight", "candle", "stairs", "stairwell", "thunder"], hint: { en: "Tell what 'I' hear, smell or feel in the dark.", es: "Di qué oye, huele o siente 'I' en la oscuridad." } },
+        { id: "turning-point", label: { en: "The moment things change", es: "El momento en que algo cambia" }, keywords: ["knocked", "suddenly", "realized", "understood", "until", "decided", "changed", "neighbor", "door", "opened"], hint: { en: "In Scene 2 or 3, show the moment that changes what 'I' think or do.", es: "En la escena 2 o 3, muestra el momento que cambia lo que 'I' piensa o hace." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "time-clauses", label: { en: "Time clauses to mark the shift", es: "Cláusulas de tiempo para marcar el cambio" }, markers: ["when", "until", "after", "before", "as soon as", "while"], modelCue: { en: "Start one sentence with 'When', 'Until', or 'After' to show the moment things change.", es: "Empieza una oración con 'When', 'Until' o 'After' para mostrar el momento del cambio." } },
+        { id: "time-clauses", label: { en: "Time words (when / until / after)", es: "Palabras de tiempo (when / until / after)" }, markers: ["when", "until", "after", "before", "as soon as", "while"], modelCue: { en: "Show the moment things change. Start one sentence with 'When', 'Until' or 'After'.", es: "Muestra el momento en que algo cambia. Empieza una oración con 'When', 'Until' o 'After'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Rewrite in first person and add a time clause to show a turning point: 'The girl waited alone. Then her brother called.'",
-        es: "Nuevo escenario: Reescribe en primera persona y agrega una cláusula de tiempo para mostrar un punto de giro: 'The girl waited alone. Then her brother called.'",
+        en: "New sentence: Tell this with 'I': 'The girl waited alone. Then her brother called.' Use When, Until or After to show the moment things change.",
+        es: "Nueva oración: Cuenta esto con 'I': 'The girl waited alone. Then her brother called.' Usa When, Until o After para mostrar el momento en que algo cambia.",
       },
       expectedKeywords: ["when", "until", "waited", "called", "brother", "my"],
     },
@@ -80,12 +80,12 @@ export const MISSIONS_68B = [
     languageExpectation: "Narrate a third-person limited story that reveals one character's inner thoughts and uses a concession clause at the turning point.",
     title: { en: "The Wrong Stop", es: "La Parada Equivocada" },
     intro: {
-      en: "Dani falls asleep on the city bus and wakes up far from home. Direct three scenes that stay inside Dani's thoughts, and use a concession clause to show the moment fear turns into a plan.",
-      es: "Dani se duerme en el autobús y despierta lejos de casa. Dirige tres escenas que se quedan dentro de los pensamientos de Dani y usa una cláusula de concesión para mostrar el momento en que el miedo se convierte en un plan.",
+      en: "Dani falls asleep on the city bus and wakes up far from home. Write three scenes. Tell only what Dani thinks. Show the moment when she is afraid but makes a plan.",
+      es: "Dani se duerme en el autobús y despierta lejos de casa. Escribe tres escenas. Cuenta solo lo que piensa Dani. Muestra el momento en que tiene miedo pero hace un plan.",
     },
     purpose: {
-      en: "Direct a story told close to one character's thoughts, with a turning point where she chooses to act.",
-      es: "Dirige un cuento narrado muy cerca de los pensamientos de un solo personaje, con un punto de giro donde ella decide actuar.",
+      en: "Tell the story through one character's thoughts. Show the moment when she chooses what to do.",
+      es: "Cuenta la historia con los pensamientos de un personaje. Muestra el momento en que ella elige qué hacer.",
     },
     contentObjective: {
       en: "Use a limited point of view to show what one character thinks and feels, and build to a decision at the turning point.",
@@ -98,8 +98,8 @@ export const MISSIONS_68B = [
     settings: ["City Bus", "Unfamiliar Bus Stop", "Night Market"],
     moods: ["sunset", "stormy", "bright"],
     twrFocus: {
-      en: "TWR Strategy: Stay close to ONE character's thoughts, and use ALTHOUGH or EVEN THOUGH to show fear and courage in the same sentence.",
-      es: "Estrategia TWR: Mantente cerca de los pensamientos de UN personaje y usa ALTHOUGH o EVEN THOUGH para mostrar miedo y valentía en la misma oración.",
+      en: "Try this: Tell only what ONE character thinks. Use ALTHOUGH or EVEN THOUGH to show that she is afraid and brave in the same sentence.",
+      es: "Prueba esto: Cuenta solo lo que piensa UN personaje. Usa ALTHOUGH o EVEN THOUGH para mostrar que tiene miedo y es valiente en la misma oración.",
     },
     starterBeats: [
       "Dani checked her phone twice, but the bus kept passing streets she did not know.",
@@ -113,23 +113,23 @@ export const MISSIONS_68B = [
     ],
     scaffolds: {
       tier1: { en: "Dani wondered ___. Although she felt ___, she decided to ___. By the end, she knew ___.", es: "Dani se preguntó ___. Aunque sentía ___, decidió ___. Al final, supo ___." },
-      tier2: { en: "Include: one inner thought, one 'although' or 'even though' clause, and the action that solves her problem.", es: "Incluye: un pensamiento interno, una cláusula con 'although' o 'even though' y la acción que resuelve su problema." },
-      tier3: { en: "Direct and revise all three beats so we only know Dani's thoughts and the turning point is a choice she makes.", es: "Dirige y revisa las tres escenas para que solo conozcamos los pensamientos de Dani y el punto de giro sea una decisión suya." },
+      tier2: { en: "Write three things: one thought Dani has, one sentence with 'although' or 'even though' and what she does to fix the problem.", es: "Escribe tres cosas: un pensamiento de Dani, una oración con 'although' o 'even though' y qué hace para resolver el problema." },
+      tier3: { en: "Write all three scenes. Then make them better. Tell only Dani's thoughts, and make the big change a choice she makes.", es: "Escribe las tres escenas. Luego mejóralas. Cuenta solo los pensamientos de Dani y haz que el gran cambio sea una decisión suya." },
     },
     rubric: {
       contentConcepts: [
-        { id: "inner-thought", label: { en: "Dani's inner thoughts", es: "Los pensamientos internos de Dani" }, keywords: ["thought", "wondered", "worried", "afraid", "nervous", "panic", "doubt", "unsure", "hesitated", "scared"], hint: { en: "Show what Dani thinks or fears, not what other people think.", es: "Muestra lo que Dani piensa o teme, no lo que piensan los demás." } },
-        { id: "turning-choice", label: { en: "A turning point where she acts", es: "Un punto de giro donde ella actúa" }, keywords: ["decided", "asked", "realized", "courage", "brave", "helped", "driver", "map", "call", "calm", "plan"], hint: { en: "Show the choice Dani makes in Beat 2 or 3 that starts to fix the problem.", es: "Muestra la decisión que toma Dani en la escena 2 o 3 y que empieza a resolver el problema." } },
+        { id: "inner-thought", label: { en: "What Dani thinks", es: "Lo que piensa Dani" }, keywords: ["thought", "wondered", "worried", "afraid", "nervous", "panic", "doubt", "unsure", "hesitated", "scared"], hint: { en: "Tell what Dani thinks or fears. Leave out what other people think.", es: "Di qué piensa o teme Dani. No cuentes lo que piensan otras personas." } },
+        { id: "turning-choice", label: { en: "The moment Dani chooses to act", es: "El momento en que Dani decide actuar" }, keywords: ["decided", "asked", "realized", "courage", "brave", "helped", "driver", "map", "call", "calm", "plan"], hint: { en: "In Scene 2 or 3, show the choice Dani makes to start fixing the problem.", es: "En la escena 2 o 3, muestra la decisión de Dani para empezar a resolver el problema." } },
       ],
       misconceptions: [],
       languageFeatures: [
-        { id: "concession", label: { en: "Concession clause (although / even though)", es: "Cláusula de concesión (although / even though)" }, markers: ["although", "even though", "while", "though", "despite", "yet"], modelCue: { en: "Use 'Although' or 'Even though' to put fear and action in one sentence.", es: "Usa 'Although' o 'Even though' para poner el miedo y la acción en una oración." } },
+        { id: "concession", label: { en: "A sentence with although or even though", es: "Una oración con although o even though" }, markers: ["although", "even though", "while", "though", "despite", "yet"], modelCue: { en: "Put fear and action in one sentence. Use 'Although' or 'Even though'.", es: "Pon el miedo y la acción en una oración. Usa 'Although' o 'Even though'." } },
       ],
     },
     transferTask: {
       prompt: {
-        en: "New Scenario: Add one inner thought using 'although' to this plain sentence: 'Dani stood at the stop. A stranger walked up to her.'",
-        es: "Nuevo escenario: Agrega un pensamiento interno usando 'although' a esta oración: 'Dani stood at the stop. A stranger walked up to her.'",
+        en: "New sentence: Read this: 'Dani stood at the stop. A stranger walked up to her.' Add one thought Dani has. Use 'although'.",
+        es: "Nueva oración: Lee esto: 'Dani stood at the stop. A stranger walked up to her.' Agrega un pensamiento de Dani. Usa 'although'.",
       },
       expectedKeywords: ["although", "dani", "thought", "wondered", "stranger", "nervous", "safe"],
     },

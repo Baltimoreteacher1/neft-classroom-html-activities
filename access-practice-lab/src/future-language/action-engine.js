@@ -154,8 +154,8 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
       nextMoves: [
         {
           kind: "incomplete",
-          en: "Share your first idea using the words or starter frame below so the world can respond.",
-          es: "Comparte tu primera idea usando las palabras o el inicio de oración de abajo para que el mundo responda.",
+          en: "Write your first idea. Use the words or the sentence below to help you.",
+          es: "Escribe tu primera idea. Usa las palabras o la oración de abajo como ayuda.",
         },
       ],
       improvedFromPrevious: false,
@@ -206,22 +206,22 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
     const namesEn = actions.triggeredActions.map((a) => a.label.en).join(", ");
     const namesEs = actions.triggeredActions.map((a) => a.label.es).join(", ");
     strengths.push({
-      en: `The world responded to your idea about: ${namesEn}.`,
-      es: `El mundo respondió a tu idea sobre: ${namesEs}.`,
+      en: `These ideas worked: ${namesEn}.`,
+      es: `Estas ideas funcionaron: ${namesEs}.`,
     });
   }
   if (actions.matchedFeatures.length > 0) {
     const fEn = actions.matchedFeatures.map((f) => f.label.en).join(", ");
     const fEs = actions.matchedFeatures.map((f) => f.label.es).join(", ");
     strengths.push({
-      en: `You used clear language moves: ${fEn}.`,
-      es: `Usaste recursos claros del lenguaje: ${fEs}.`,
+      en: `You used: ${fEn}.`,
+      es: `Usaste: ${fEs}.`,
     });
   }
   if (actions.usedVocab.length > 0) {
     strengths.push({
-      en: `You used target vocabulary in context: ${actions.usedVocab.join(", ")}.`,
-      es: `Usaste vocabulario clave en contexto: ${actions.usedVocab.join(", ")}.`,
+      en: `You used these mission words: ${actions.usedVocab.join(", ")}.`,
+      es: `Usaste estas palabras de la misión: ${actions.usedVocab.join(", ")}.`,
     });
   }
 
@@ -257,8 +257,8 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
   } else if (nextMoves.length < 2 && actions.wordCount < profile.minWords) {
     nextMoves.push({
       kind: "completeness",
-      en: `Add one more detail so a partner can follow your full thinking (aim for at least ${profile.minWords} words).`,
-      es: `Agrega un detalle más para que otra persona siga tu idea completa (al menos ${profile.minWords} palabras).`,
+      en: `Add one more detail. Write at least ${profile.minWords} words.`,
+      es: `Agrega un detalle más. Escribe al menos ${profile.minWords} palabras.`,
     });
   }
 
@@ -272,8 +272,8 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
 
   if (improvedFromPrevious) {
     strengths.unshift({
-      en: "Your revision strengthened your communication and updated the result.",
-      es: "Tu revisión fortaleció tu comunicación y actualizó el resultado.",
+      en: "Your new version is stronger. Look at what changed.",
+      es: "Tu nueva versión es más fuerte. Mira lo que cambió.",
     });
   }
 
@@ -322,8 +322,8 @@ export function evaluateTransfer(text, mission) {
       passed: false,
       hits: [],
       feedback: {
-        en: "Apply what you learned to this new situation before finishing.",
-        es: "Aplica lo que aprendiste a esta situación nueva antes de terminar.",
+        en: "Write an answer to the new challenge. Then finish.",
+        es: "Escribe una respuesta al nuevo reto. Luego termina.",
       },
     };
   }
@@ -335,12 +335,12 @@ export function evaluateTransfer(text, mission) {
     usedLanguageMove: featHits.length > 0,
     feedback: passed
       ? {
-          en: `You transferred your reasoning to a new scenario${featHits.length ? " using strong academic connectors" : ""}. Saved to your Language Passport.`,
-          es: `Transferiste tu razonamiento a una situación nueva${featHits.length ? " usando conectores claros" : ""}. Guardado en tu Pasaporte del Lenguaje.`,
+          en: `You used the same skill in a new place${featHits.length ? " and joined your ideas well" : ""}. It is saved in your Passport.`,
+          es: `Usaste la misma destreza en un lugar nuevo${featHits.length ? " y uniste bien tus ideas" : ""}. Está guardado en tu Pasaporte.`,
         }
       : {
-          en: `Connect your idea directly to the new scenario (try mentioning: ${mission.transferTask.expectedKeywords.slice(0, 2).join(" or ")}).`,
-          es: `Conecta tu idea con la nueva situación (intenta mencionar: ${mission.transferTask.expectedKeywords.slice(0, 2).join(" o ")}).`,
+          en: `Read the new challenge again. Then write about it. Try using ${mission.transferTask.expectedKeywords.slice(0, 2).join(" or ")}.`,
+          es: `Lee otra vez el nuevo reto. Luego escribe sobre él. Intenta usar ${mission.transferTask.expectedKeywords.slice(0, 2).join(" o ")}.`,
         },
   };
 }
@@ -363,7 +363,7 @@ export function runSimulationModel(modelId, vars = {}) {
         heightCm,
         health,
         leaves: Math.max(2, Math.round(heightCm / 3.5)),
-        readoutEn: `Plant height: ${heightCm} cm (${health === "thriving" ? "Thriving" : health === "growing" ? "Growing slowly" : water > 85 ? "Overwatered roots" : "Needs more water or light"})`,
+        readoutEn: `Plant height: ${heightCm} cm (${health === "thriving" ? "Very healthy" : health === "growing" ? "Growing slowly" : water > 85 ? "Too much water" : "Needs more water or light"})`,
         readoutEs: `Altura de la planta: ${heightCm} cm (${health === "thriving" ? "Muy saludable" : health === "growing" ? "Creciendo lento" : water > 85 ? "Demasiada agua en las raíces" : "Necesita más agua o luz"})`,
       };
     }
@@ -378,8 +378,8 @@ export function runSimulationModel(modelId, vars = {}) {
         tempF,
         safe,
         coolingF: 114 - tempF,
-        readoutEn: `Surface temperature: ${tempF}°F (${safe ? "Safe & comfortable for recess" : "Too hot — increase shade or reflective surface"})`,
-        readoutEs: `Temperatura de la superficie: ${tempF}°F (${safe ? "Segura y cómoda para el recreo" : "Demasiado caliente — aumenta sombra o superficie reflectante"})`,
+        readoutEn: `Surface temperature: ${tempF}°F (${safe ? "Safe for recess" : "Too hot. Add shade or light-colored ground"})`,
+        readoutEs: `Temperatura de la superficie: ${tempF}°F (${safe ? "Segura para el recreo" : "Demasiado caliente. Agrega sombra o suelo claro"})`,
       };
     }
     case "ecosystem-balance": {
@@ -393,8 +393,8 @@ export function runSimulationModel(modelId, vars = {}) {
         oxygen,
         fishPop,
         stable,
-        readoutEn: `Dissolved oxygen: ${oxygen}% · Fish population: ${fishPop} (${stable ? "Balanced food web" : "Ecosystem stressed by low oxygen"})`,
-        readoutEs: `Oxígeno disuelto: ${oxygen}% · Población de peces: ${fishPop} (${stable ? "Red alimentaria equilibrada" : "Ecosistema afectado por bajo oxígeno"})`,
+        readoutEn: `Oxygen in the water: ${oxygen}% · Number of fish: ${fishPop} (${stable ? "The bay is healthy" : "Not enough oxygen for a healthy bay"})`,
+        readoutEs: `Oxígeno en el agua: ${oxygen}% · Número de peces: ${fishPop} (${stable ? "La bahía está sana" : "Falta oxígeno para una bahía sana"})`,
       };
     }
     case "urban-energy": {
@@ -410,8 +410,8 @@ export function runSimulationModel(modelId, vars = {}) {
         reliability,
         emissionsDrop,
         balanced,
-        readoutEn: `Emissions cut: -${emissionsDrop}% · Grid reliability: ${reliability}% · Cost: $${costM}M (${balanced ? "Sustainable & reliable" : costM > 95 ? "Over $95M budget" : "Needs higher storage for night reliability"})`,
-        readoutEs: `Reducción de emisiones: -${emissionsDrop}% · Confiabilidad: ${reliability}% · Costo: $${costM}M (${balanced ? "Sostenible y confiable" : costM > 95 ? "Supera el presupuesto de $95M" : "Necesita más almacenamiento nocturno"})`,
+        readoutEn: `Emissions cut: -${emissionsDrop}% · Power reliability: ${reliability}% · Cost: $${costM}M (${balanced ? "This mix works" : costM > 95 ? "Costs more than $95M" : "Needs more batteries for power at night"})`,
+        readoutEs: `Reducción de emisiones: -${emissionsDrop}% · Confiabilidad: ${reliability}% · Costo: $${costM}M (${balanced ? "Esta mezcla funciona" : costM > 95 ? "Cuesta más de $95M" : "Necesita más baterías para la noche"})`,
       };
     }
     default: {
@@ -420,8 +420,8 @@ export function runSimulationModel(modelId, vars = {}) {
       const score = Math.round((a + b) / 2);
       return {
         score,
-        readoutEn: `Model output: ${score}%`,
-        readoutEs: `Resultado del modelo: ${score}%`,
+        readoutEn: `Result: ${score}%`,
+        readoutEs: `Resultado: ${score}%`,
       };
     }
   }

@@ -16,26 +16,26 @@ export const LEVEL_BANDS = Object.freeze([
   {
     tier: 1,
     key: "l12",
-    en: "Levels 1–2 · Entering & Emerging",
-    es: "Niveles 1–2 · Inicial y Emergente",
+    en: "Levels 1–2 · Lots of help",
+    es: "Niveles 1–2 · Mucha ayuda",
     framesEn: "Fill in the blanks",
     framesEs: "Completa los espacios",
   },
   {
     tier: 2,
     key: "l34",
-    en: "Levels 3–4 · Developing & Expanding",
-    es: "Niveles 3–4 · En desarrollo y En expansión",
+    en: "Levels 3–4 · Some help",
+    es: "Niveles 3–4 · Algo de ayuda",
     framesEn: "Sentence starters",
     framesEs: "Inicios de oración",
   },
   {
     tier: 3,
     key: "l56",
-    en: "Levels 5–6 · Bridging & Reaching",
-    es: "Niveles 5–6 · Transición y Dominio",
-    framesEn: "Academic connectors",
-    framesEs: "Conectores académicos",
+    en: "Levels 5–6 · A little help",
+    es: "Niveles 5–6 · Un poco de ayuda",
+    framesEn: "Joining words",
+    framesEs: "Palabras para unir ideas",
   },
 ]);
 
@@ -267,7 +267,7 @@ export function levelHelpHTML(I, mission, tier, { canInsert = true, pickLevel = 
   >
     <summary>
       ${icon("language")}
-      ${I.T("Need help? Show frames for my level", "¿Necesitas ayuda? Ver marcos para mi nivel")}
+      ${I.T("Need help? Show sentences for my level", "¿Necesitas ayuda? Ver oraciones para mi nivel")}
     </summary>
     <div class="fl-level-body">
       ${
@@ -345,20 +345,20 @@ export function levelHelpHTML(I, mission, tier, { canInsert = true, pickLevel = 
         sup.model
           ? html`<details class="fl-level-model"${modelOpen ? " open" : ""}>
               <summary>
-                ${I.T("Show a model answer for my level", "Ver una respuesta modelo para mi nivel")}
+                ${I.T("Show me an example answer", "Muéstrame una respuesta de ejemplo")}
               </summary>
               <p dir="auto">${I.T(sup.model.en, sup.model.es)}</p>
               <button type="button" class="fl-mini-btn" data-fl-speak="${sup.model.en}">
                 ${icon("volume")} ${I.T("Listen", "Escuchar")}
               </button>
               <p class="fl-level-note">
-                ${I.T("Use it as a guide. Then say your own idea in your own words.", "Úsala como guía. Luego di tu propia idea con tus palabras.")}
+                ${I.T("Read the example. Then write your own idea.", "Lee el ejemplo. Luego escribe tu propia idea.")}
               </p>
             </details>`
           : ""
       }
       <p class="fl-level-note">
-        ${I.T("Spanish help is machine-assisted and still needs native review. These are practice supports, not WIDA scores.", "La ayuda en español es asistida por máquina y necesita revisión nativa. Son apoyos de práctica, no puntajes WIDA.")}
+        ${I.T("This is practice. It does not give a test score. The Spanish is a draft. A native speaker has not checked it yet.", "Esto es práctica. No da un puntaje de examen. El español es un borrador. Un hablante nativo aún no lo ha revisado.")}
       </p>
     </div>
   </details>`;

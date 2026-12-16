@@ -15,42 +15,42 @@ export const GRADE_BAND_PROFILES: Record<GradeBand, GradeBandProfile> = {
   'K-2': {
     id: 'K-2',
     name: 'Little Explorers',
-    tagline: 'Audio-first discovery, illustrated scenes, picture clues & short oral stories',
+    tagline: 'Listen, look at pictures and tell short stories.',
     cognitiveFocus: 'Foundational observation, matching, sorting, and oral storytelling',
     defaultLightweightMap: true, // COPPA-friendly illustrated explorer default
     audioFirst: true,
     readingComplexity: 'Short rhythmic sentences with read-aloud narration',
-    targetWritingLength: '1–2 guided sentences or oral recording',
+    targetWritingLength: '1 or 2 sentences. You can write or say them.',
   },
   '3-5': {
     id: '3-5',
     name: 'Junior World Investigators',
-    tagline: 'Interactive mysteries, map scavenger hunts, evidence logs & structured writing',
+    tagline: 'Solve mysteries, read maps, collect clues and write sentences.',
     cognitiveFocus: 'Evidence gathering, informational reading, and TWR sentence expansion',
     defaultLightweightMap: false,
     audioFirst: false,
     readingComplexity: 'Clear informational texts with embedded Tier 2 vocabulary',
-    targetWritingLength: '3–4 connected sentences or Because/But/So trio',
+    targetWritingLength: '3 or 4 sentences that go together. Try because, but and so.',
   },
   '6-8': {
     id: '6-8',
     name: 'Global Adventure Agents',
-    tagline: 'Multi-stage investigations, source comparison, math scale & branching choices',
+    tagline: 'Follow clues, compare sources, use map math and make choices.',
     cognitiveFocus: 'Corroborating clues, spatial math, appositives & explanatory paragraphs',
     defaultLightweightMap: false,
     audioFirst: false,
     readingComplexity: 'Multi-perspective field logs, tables, and primary excerpts',
-    targetWritingLength: 'Complete Single-Paragraph Outline (SPO) + drafted paragraph',
+    targetWritingLength: 'A short outline, then one paragraph.',
   },
   '9-12': {
     id: '9-12',
     name: 'Global Intelligence & Research',
-    tagline: 'International policy challenges, geospatial data, credibility & argumentation',
+    tagline: 'Study world problems, check sources and argue with evidence.',
     cognitiveFocus: 'Source credibility, systems modeling, counter-arguments & policy briefs',
     defaultLightweightMap: false,
     audioFirst: false,
     readingComplexity: 'Authentic research briefs, quantitative datasets, and policy dilemmas',
-    targetWritingLength: 'Extended evidence-based policy argument with counter-claim',
+    targetWritingLength: 'An argument with evidence. Answer one view that disagrees with yours.',
   },
 };
 
@@ -72,7 +72,7 @@ export const WIDA_LEVEL_PROFILES: Record<WidaLevel, WidaScaffoldProfile> = {
     showWordBank: true,
     showCognatesByDefault: true,
     frameDetail: 'full',
-    independenceNote: 'Full visual & bilingual glossary support with structured starter frames.',
+    independenceNote: 'You get pictures, words in two languages and sentences to fill in.',
   },
   2: {
     level: 2,
@@ -81,7 +81,7 @@ export const WIDA_LEVEL_PROFILES: Record<WidaLevel, WidaScaffoldProfile> = {
     showWordBank: true,
     showCognatesByDefault: true,
     frameDetail: 'full',
-    independenceNote: 'Guided starter frames, high-frequency connectors, and audio read-aloud.',
+    independenceNote: 'You get sentences to fill in, easy joining words and audio.',
   },
   3: {
     level: 3,
@@ -90,7 +90,7 @@ export const WIDA_LEVEL_PROFILES: Record<WidaLevel, WidaScaffoldProfile> = {
     showWordBank: true,
     showCognatesByDefault: false,
     frameDetail: 'guided',
-    independenceNote: 'Flexible academic sentence stems and optional multilingual cognate drawer.',
+    independenceNote: 'You get sentence starters. You can open words in other languages.',
   },
   4: {
     level: 4,
@@ -99,7 +99,7 @@ export const WIDA_LEVEL_PROFILES: Record<WidaLevel, WidaScaffoldProfile> = {
     showWordBank: true,
     showCognatesByDefault: false,
     frameDetail: 'guided',
-    independenceNote: 'Complex clause connectors (Although, Whereas, Consequently) with peer-ready precision.',
+    independenceNote: 'You get sentence starters and stronger joining words, like although.',
   },
   5: {
     level: 5,
@@ -108,7 +108,7 @@ export const WIDA_LEVEL_PROFILES: Record<WidaLevel, WidaScaffoldProfile> = {
     showWordBank: false,
     showCognatesByDefault: false,
     frameDetail: 'minimal',
-    independenceNote: 'Light transition prompts encouraging independent academic syntax.',
+    independenceNote: 'You get a few joining words. You write your own sentences.',
   },
   6: {
     level: 6,
@@ -117,7 +117,7 @@ export const WIDA_LEVEL_PROFILES: Record<WidaLevel, WidaScaffoldProfile> = {
     showWordBank: false,
     showCognatesByDefault: false,
     frameDetail: 'minimal',
-    independenceNote: 'Full independence — focus on rhetorical nuance, counter-evidence, and style.',
+    independenceNote: 'You write on your own. Choose strong words and answer other views.',
   },
 };
 
@@ -138,6 +138,14 @@ export const LEVEL_56_CONNECTORS: Record<WidaKeyUse, string[]> = {
   Inform: ['For instance,', 'In addition,', 'Specifically,', 'Similarly,'],
   Explain: ['Consequently,', 'Due to', 'As a result,', 'This happens because'],
   Argue: ['Although', 'However,', 'Therefore,', 'The evidence shows'],
+};
+
+/** The sentence step for Levels 5–6, in words a student can follow. */
+const STRATEGY_STEP: Record<TwrStrategy, string> = {
+  'Because / But / So': 'Use because, but and so.',
+  'Sentence Expansion': 'Add where, when or why to your sentence.',
+  'Appositives & Combining': 'After a name, add a few words that tell what it is.',
+  'Single-Paragraph Outline': 'Start with a topic sentence and end with a closing sentence.',
 };
 
 const trimStem = (stem: string) => stem.trim().replace(/[.!?]+$/, '');
@@ -198,7 +206,7 @@ export function getAdaptiveFrames(
   // Levels 5–6: academic connectors, plus a reminder of the TWR move
   return [
     `Use one connector: ${LEVEL_56_CONNECTORS[keyUse].join(' · ')}`,
-    `Write on your own: use two mission words and the ${strategy} move.`,
+    `Write on your own. Use two mission words. ${STRATEGY_STEP[strategy]}`,
   ];
 }
 
@@ -252,7 +260,7 @@ export function getLevelSupport(
         : band === '3-4'
           ? 'Levels 3–4 · Developing & Expanding'
           : 'Levels 5–6 · Bridging & Reaching',
-    frameKind: band === '1-2' ? 'Fill in the blanks' : band === '3-4' ? 'Sentence starters' : 'Academic connectors',
+    frameKind: band === '1-2' ? 'Fill in the blanks' : band === '3-4' ? 'Sentence starters' : 'Joining words',
     frames: getAdaptiveFrames(mission.widaKeyUse, level, mission.twrTask.strategy, mission.city, mission.twrTask.stem),
     wordBank,
     model:
@@ -273,4 +281,4 @@ export const HOME_LANGUAGES: { code: HomeLanguage; label: string; native: string
 ];
 
 export const WIDA_DISCLAIMER =
-  'Practice indicators track mission completion and formative language growth inside WorldQuest. They are not official WIDA or ACCESS for ELLs scores.';
+  'WorldQuest shows the missions you finish and the language you practice. It does not give official WIDA or ACCESS for ELLs scores.';

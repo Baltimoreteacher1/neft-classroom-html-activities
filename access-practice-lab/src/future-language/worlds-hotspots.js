@@ -104,8 +104,8 @@ export function worldStageHTML(
               ${icon("worlds")} ${I.T("Show me where to look", "Muéstrame dónde mirar")}
             </button>
             <span id="flTourHint" class="visually-hidden">${I.S(
-              "Highlights each clue marker in the picture, one at a time. Nothing is marked as found.",
-              "Resalta cada marcador de pista en el dibujo, uno por uno. No marca ninguna como encontrada.",
+              "This shows each clue in the picture, one at a time. You still need to tap each clue.",
+              "Muestra cada pista en el dibujo, una por una. Todavía debes tocar cada pista.",
             )}</span>`
           : ""
       }
@@ -129,7 +129,7 @@ export function worldStageHTML(
               </div>
             </article>`
           : html`<p class="fl-field-note-hint">
-              ${I.T("Tap a glowing marker in the picture to inspect a clue.", "Toca un marcador brillante del dibujo para ver una pista.")}
+              ${I.T("Tap a bright dot in the picture. Read the clue.", "Toca un punto brillante en el dibujo. Lee la pista.")}
             </p>`
       }
     </div>
