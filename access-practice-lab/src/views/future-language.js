@@ -6,6 +6,7 @@
 // Centerpiece: Language-to-Action Engine — student words visibly transform worlds, test models,
 // shift character decisions, direct storyboards, and persuade stakeholders.
 
+import { syncCompanionBand } from "../future-language/companion-band.js";
 import { BAND_INFO, normalizeBand } from "../bands.js";
 import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
@@ -1110,6 +1111,7 @@ export async function render(ctx) {
   const I = i18nFor(ctx);
   bindBench(I, missionById);
   const band = currentBand(ctx);
+  syncCompanionBand(band);
   const state = loadFutureState();
 
   if (!ui.routeApplied) {
@@ -1202,7 +1204,13 @@ export async function render(ctx) {
     ),
     html: html`${crumbsHTML([
         [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`],
-        [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), null],
+        inMission
+          ? [
+              I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"),
+              `${BASE}/future-language?grades=${BAND_INFO[band]?.picker || band}`,
+            ]
+          : [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), null],
+        ...(inMission ? [[I.S(activeMission.title.en, activeMission.title.es), null]] : []),
       ])}
       <div class="fl-page${inMission ? " is-mission" : ""}" data-fl-root data-fl-band="${band}">
         ${
