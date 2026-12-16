@@ -1,0 +1,322 @@
+/* Step-based listen-loop missions (src/future-language/loop-seq*.js): Robot Repair Lab and the garden mission.
+   Loads after fl-loop.css and reuses its tokens. Navy, teal, off-white and amber; coral only marks a stop. */
+.lp-page {
+  --coral: #b4492f;
+}
+.lp-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.lp-scene {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  block-size: auto;
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+}
+.lp-two .lp-scene {
+  max-inline-size: 100%;
+}
+.is-seq .lp-side figure {
+  display: grid;
+  gap: 0.4rem;
+}
+.is-seq figcaption {
+  font-weight: 600;
+  color: var(--navy);
+}
+.lp-flip {
+  transform: rotate(180deg);
+}
+
+/* Readouts */
+.lp-readouts {
+  display: grid;
+  gap: 1rem;
+}
+.lp-readout,
+.lp-run {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+.lp-readout th,
+.lp-readout td,
+.lp-run th,
+.lp-run td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.lp-readout tr.is-changed td,
+.lp-readout tr.is-changed th {
+  background: var(--amber-soft);
+}
+.lp-readout em {
+  display: inline-block;
+  margin-inline-start: 0.3rem;
+  padding: 0 0.4rem;
+  border: 2px solid var(--navy);
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--navy);
+}
+.lp-run caption {
+  padding-block: 0.4rem;
+  text-align: start;
+  font-weight: 700;
+  color: var(--navy);
+}
+.lp-run thead th {
+  background: var(--navy);
+  color: #fff;
+}
+.lp-newevidence {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.lp-newevidence li {
+  padding: 0.6rem 0.8rem;
+  border-inline-start: 6px solid var(--amber);
+  background: #fff;
+}
+
+/* Ordered steps: tap to build */
+.lp-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+.lp-steplist {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.lp-steplist li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.7rem;
+  border: 2px solid var(--teal);
+  border-radius: 0.6rem;
+  background: var(--mist);
+}
+.lp-steplist li.is-vague {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+.lp-stepname {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.lp-stepname b {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+}
+.lp-stepbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.lp-stepbtns button,
+.lp-stepbtns select,
+.lp-chip,
+.lp-sayone {
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  border: 2px solid var(--navy);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+}
+.lp-stepbtns button[aria-disabled="true"],
+.lp-chip[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lp-stepbtns .ico {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+.lp-palette {
+  border: 0;
+  padding: 0;
+}
+.lp-palette legend {
+  font-weight: 700;
+  color: var(--navy);
+}
+.lp-palette .lp-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.lp-chip {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.7rem;
+  text-align: start;
+}
+.lp-chip small {
+  color: #465766;
+}
+.lp-chip:hover,
+.lp-stepbtns button:hover {
+  border-color: var(--teal-lit);
+  background: var(--mist);
+}
+.lp-page :is(button, select, textarea, a, summary):focus-visible {
+  outline: 3px solid #9a5b00;
+  outline-offset: 2px;
+}
+.lp-wordslabel {
+  display: block;
+  margin-block-start: 0.6rem;
+  font-weight: 600;
+}
+.lp-send textarea {
+  inline-size: 100%;
+  padding: 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+/* Garden: pictures and words */
+.lp-pics .lp-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+.lp-pics .lp-option.lp-picopt {
+  position: relative;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  min-block-size: 8rem;
+  padding: 0.7rem 0.5rem 3.4rem;
+}
+.lp-pics .lp-picopt input {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+}
+.lp-pic {
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+.lp-sayone {
+  position: absolute;
+  inset-block-end: 0.4rem;
+  inset-inline: 50% auto;
+  transform: translateX(-50%);
+  padding: 0 0.7rem;
+}
+.lp-sayone .ico,
+.lp-hear .ico {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+.lp-saying {
+  font-size: 1.2rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px dashed var(--teal);
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.is-garden .lp-grid {
+  align-items: start;
+}
+.is-garden .lp-voice {
+  margin-block-end: 0.8rem;
+}
+
+/* Motion is a reveal of a state that is already drawn; the still frame says the same thing. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-animated .lp-lift,
+  .is-animated .lp-fall,
+  .is-animated .lp-grow {
+    animation: lp-seq-in 0.7s ease-out both;
+  }
+  .is-animated .lp-fall {
+    animation-name: lp-seq-fall;
+  }
+}
+html[data-a11y-motion="reduce"] .is-animated * {
+  animation: none !important;
+}
+@keyframes lp-seq-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(14px);
+  }
+}
+@keyframes lp-seq-fall {
+  from {
+    opacity: 0.3;
+    transform: translateY(-26px);
+  }
+}
+@media (min-width: 720px) {
+  .lp-readouts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 559px) {
+  .lp-run {
+    display: block;
+  }
+  .lp-run caption {
+    display: block;
+  }
+  .lp-run tbody {
+    display: block;
+  }
+  .lp-run thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .lp-run tr,
+  .lp-run th,
+  .lp-run td {
+    display: block;
+  }
+  .lp-run tr {
+    border-bottom: 3px solid var(--navy);
+  }
+  .lp-run td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 700;
+    color: var(--navy);
+  }
+}
+@media print {
+  .lp-scene {
+    max-inline-size: 18rem;
+  }
+}
+.lp-swap select {
+  max-inline-size: 11rem;
+}

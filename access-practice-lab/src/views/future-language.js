@@ -142,6 +142,13 @@ import {
   onCouncilEvent,
   onCouncilInput,
 } from "../future-language/loop-council.js";
+import {
+  bindSeqSupports,
+  isSeqMission,
+  onSeqEvent,
+  onSeqInput,
+  seqHTML,
+} from "../future-language/loop-seq.js";
 import { cancelDictation, dictating, dictationMode, toggleDictation } from "../dictation-ui.js";
 import {
   bindAmbientPause,
@@ -1092,7 +1099,8 @@ async function startLab() {
 }
 
 export async function render(ctx) {
-  if (!isLoopMission(missionById(ctx.route?.missionId))) await startLab();
+  const routed = missionById(ctx.route?.missionId);
+  if (!isLoopMission(routed) && !isSeqMission(routed)) await startLab();
   ui.ctx = ctx;
   bindForgeDrag();
   bindVocabZoneHover((word) => {
@@ -1149,6 +1157,16 @@ export async function render(ctx) {
         [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), `${BASE}/future-language?grades=6-8`],
         [I.S(activeMission.title.en, activeMission.title.es), null],
       ])}${await councilHTML(I, activeMission, ctx.route)}`,
+    };
+  // Step-based listen-loop missions (loop-seq.js) draw their own page the same way.
+  if (inMission && isSeqMission(activeMission))
+    return {
+      title: `${I.S(activeMission.title.en, activeMission.title.es)} · Future Language Lab`,
+      html: html`${crumbsHTML([
+        [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`],
+        [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), `${BASE}/future-language?grades=${BAND_INFO[band]?.picker || band}`],
+        [I.S(activeMission.title.en, activeMission.title.es), null],
+      ])}${await seqHTML(I, activeMission, ctx.route)}`,
     };
   const heroNav = html`<div class="fl-hero-nav fl-hero-nav--bar">
     ${bandPickerHTML(I, band)}
@@ -1434,7 +1452,13 @@ const loopMission = () => {
   return isLoopMission(m) ? m : null;
 };
 
+const seqMission = () => {
+  const m = ui.tab === "mission" && ui.activeMissionId ? missionById(ui.activeMissionId) : null;
+  return isSeqMission(m) ? m : null;
+};
+
 export function onInput(e, ctx) {
+  if (seqMission()) return onSeqInput(e, seqMission());
   if (loopMission()) return onCouncilInput(e, loopMission());
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return;
@@ -1543,6 +1567,7 @@ export function onInput(e, ctx) {
 }
 
 export async function onChange(e, ctx) {
+  if (seqMission() && (await onSeqEvent(e, ctx, seqMission()))) return true;
   if (loopMission() && (await onCouncilEvent(e, ctx, loopMission()))) return true;
   const labFilter = e.target.closest?.("[data-fl-filter-select]");
   if (labFilter) {
@@ -1594,6 +1619,7 @@ async function openGarden3D(mission, ctx, I) {
 }
 
 export async function onClick(e, ctx) {
+  if (seqMission() && (await onSeqEvent(e, ctx, seqMission()))) return true;
   if (loopMission() && (await onCouncilEvent(e, ctx, loopMission()))) return true;
   const I = i18nFor(ctx);
 
@@ -2482,6 +2508,7 @@ export async function onClick(e, ctx) {
 export function mount() {
   bindImmersion();
   if (loopMission()) bindCouncilSupports(loopMission());
+  if (seqMission()) bindSeqSupports(seqMission());
 }
 
 export function unmount() {

@@ -252,6 +252,7 @@ export function compareHTML(I, spec, first, second, { equity = false, later = fa
 export const PART_NAME = {
   plan: ["place every unit", "colocar todas las unidades"],
   fact: ["choose your evidence", "elegir tu dato"],
+  steps: ["choose your steps", "elegir tus pasos"],
   claim: ["choose your point", "elegir tu idea"],
   reason: ["choose a reason", "elegir una razón"],
   decision: ["revise or defend", "revisar o defender"],
