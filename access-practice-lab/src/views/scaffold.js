@@ -105,7 +105,7 @@ function chooserHTML(I, band) {
     <header class="pa-head">
       <h1 tabindex="-1">${I.T("Language builders", "Constructores de lenguaje")}</h1>
       <p class="lead">
-        ${I.T("Three tools for building academic language. Your help level starts where your path suggests, and you can always choose to work on your own.", "Tres herramientas para construir lenguaje académico. Tu nivel de ayuda empieza donde sugiere tu camino y siempre puedes elegir trabajar por tu cuenta.")}
+        ${I.T("Three tools to help you build sentences. We pick how much help you start with. You can always work on your own.", "Tres herramientas para ayudarte a construir oraciones. Elegimos con cuánta ayuda empiezas. Siempre puedes trabajar por tu cuenta.")}
       </p>
     </header>
     <div class="pa-tool-grid">
@@ -134,7 +134,7 @@ function startHTML(I) {
       ${independent ? "" : html`<button type="button" class="btn btn-big" data-sc-start="independent">${icon("star")} ${I.T("On my own", "Por mi cuenta")}</button>`}
     </div>
     <p class="fine">
-      ${I.T("On my own means no frame, word bank, model or hint. Opening any help later marks this try as supported.", "Por mi cuenta significa sin marco, banco de palabras, modelo ni pista. Si abres alguna ayuda después, este intento cuenta como apoyado.")}
+      ${I.T("“On my own” means no sentence starter, word bank, example or hint. If you open help, we note that you used it.", "“Por mi cuenta” significa sin inicio de oración, banco de palabras, ejemplo ni pista. Si abres ayuda, anotamos que la usaste.")}
     </p>
   </section>`;
 }

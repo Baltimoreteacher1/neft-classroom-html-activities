@@ -118,7 +118,7 @@ function evidenceHTML(q, sentences, original) {
       <div data-ld-pair hidden>
         <p><strong>${I.T("My answer", "Mi respuesta")}</strong> <span data-ld-answer lang="en"></span></p>
         <blockquote lang="en"></blockquote>
-        <p>${I.T("Say “This supports my answer because…” If the clue doesn’t fit, change your answer or try another sentence.", "Di «Esta pista apoya mi respuesta porque…». Si la pista no encaja, cambia tu respuesta o prueba con otra oración.")}</p>
+        <p>${I.T("Say “This supports my answer because…” If it does not fit, change your answer or try another sentence.", "Di “This supports my answer because…” Si no encaja, cambia tu respuesta o prueba otra oración.")}</p>
       </div>
     </div>
   </details>`;
@@ -164,16 +164,16 @@ function resultHTML(state, passage, band) {
   const move = stepMove(row.step, row.correct, row.total);
   const message = {
     up: I.T(
-      `You answered all ${row.total} questions correctly, so the next passage is one step up.`,
-      `Respondiste bien las ${row.total} preguntas, así que el próximo texto sube un peldaño.`,
+      `You got all ${row.total} right! The next text is one step up.`,
+      `¡Acertaste las ${row.total}! El próximo texto está un escalón más arriba.`,
     ),
     hold: I.T(
-      "One miss. The next passage stays on this step so you can build on it.",
-      "Una respuesta no correcta. El próximo texto se queda en este peldaño para que sigas practicando.",
+      "You missed one. The next text is on the same step.",
+      "Fallaste una. El próximo texto está en el mismo escalón.",
     ),
     down: I.T(
-      "A few misses. The next passage moves one step down so you can read it with more confidence.",
-      "Varias respuestas no correctas. El próximo texto baja un peldaño para que lo leas con más seguridad.",
+      "You missed a few. The next text is one step down, so it is easier to read.",
+      "Fallaste algunas. El próximo texto está un escalón más abajo, así que es más fácil de leer.",
     ),
   }[move];
   const top = move === "up" && state.step === row.step;
@@ -187,7 +187,7 @@ function resultHTML(state, passage, band) {
       ${I.T(`${row.correct} of ${row.total} correct`, `${row.correct} de ${row.total} correctas`)}
     </p>
     <p>
-      ${top ? I.T("You are on the top step. Keep reading at this step to stay strong.", "Estás en el peldaño más alto. Sigue leyendo aquí para mantenerte fuerte.") : message}
+      ${top ? I.T("You are on the top step! Keep reading here.", "¡Estás en el escalón más alto! Sigue leyendo aquí.") : message}
       ${I.T(`Next: step ${state.step} of ${LADDER_STEPS}.`, `Siguiente: peldaño ${state.step} de ${LADDER_STEPS}.`)}
     </p>
     <div class="gm-actions">
@@ -266,10 +266,10 @@ export async function render(ctx) {
             </p>
             <h1 tabindex="-1">${I.T("Reading Ladder", "Escalera de lectura")}</h1>
             <p class="lead">
-              ${I.T("Read a short text and answer three questions. Do well and the next text is a step harder. Miss a few and it steps back so you can build up again.", "Lee un texto corto y responde tres preguntas. Si te va bien, el próximo texto es un peldaño más difícil. Si fallas varias, baja un peldaño para que vuelvas a subir.")}
+              ${I.T("Read a short text. Answer three questions. If you do well, the next text is harder. If you miss a few, the next text is easier.", "Lee un texto corto. Responde tres preguntas. Si te va bien, el próximo texto es más difícil. Si fallas algunas, el próximo texto es más fácil.")}
             </p>
             <p class="fine">
-              ${I.T("Steps are this lab’s own practice steps, from shorter and simpler texts to longer and more complex ones. They are not a reading level, a Lexile measure or a WIDA level.", "Los peldaños son los pasos de práctica de este laboratorio, de textos más cortos y sencillos a textos más largos y complejos. No son un nivel de lectura, una medida Lexile ni un nivel de WIDA.")}
+              ${I.T("The steps go from short, easy texts to long, harder texts. They are only for practice here. They are not a reading level, a Lexile measure or a WIDA level.", "Los escalones van de textos cortos y fáciles a textos largos y más difíciles. Son solo para practicar aquí. No son un nivel de lectura, una medida Lexile ni un nivel de WIDA.")}
             </p>
           </div>
           <div class="gm-step-card">
@@ -317,7 +317,7 @@ export async function render(ctx) {
           ${placing ? "" : placementIntroHTML(I)}
         </div>
         <p class="gm-note">
-          ${I.T("Your rounds are saved on this device only. Nothing here is a score, a proficiency level or a prediction of any test result.", "Tus rondas se guardan solo en este dispositivo. Nada aquí es una calificación, un nivel de dominio ni una predicción del resultado de una prueba.")}
+          ${I.T("Your work is saved only on this device. It is not a score or a language level. It cannot tell how you will do on a test.", "Tu trabajo se guarda solo en este dispositivo. No es un puntaje ni un nivel de lenguaje. No puede decir cómo te irá en una prueba.")}
         </p>
       </div>`,
   };

@@ -65,21 +65,21 @@ export function retellPanel(set, data) {
 <div class="retell-head">
   <p class="atlas-eyebrow" data-i18n="retell.eyebrow">After the questions</p>
   <h2 class="atlas-display-md" id="${id}-h" data-i18n="retell.title">Tell it back</h2>
-  <p class="at-lede" data-i18n="retell.lede">Say the big idea in your own words. Use words from this set. There is no score, and nothing you write leaves this device.</p>
+  <p class="at-lede" data-i18n="retell.lede">Say the big idea in your own words. Use words from this set. There is no score. Your writing stays on this device.</p>
 </div>
 <div class="retell-card">
   <div class="retell-support" data-support-box hidden>
-    <p class="label" id="${id}-support" data-i18n="retell.support">Sentence frames</p>
+    <p class="label" id="${id}-support" data-i18n="retell.support">Choose your help</p>
     <div class="seg retell-seg" role="group" aria-labelledby="${id}-support">
-      <button type="button" data-support="full" aria-pressed="true" data-i18n="retell.supportFull">Full frames</button>
-      <button type="button" data-support="light" aria-pressed="false" data-i18n="retell.supportLight">Light frames</button>
+      <button type="button" data-support="full" aria-pressed="true" data-i18n="retell.supportFull">More help</button>
+      <button type="button" data-support="light" aria-pressed="false" data-i18n="retell.supportLight">A little help</button>
       <button type="button" data-support="none" aria-pressed="false" data-i18n="retell.supportNone">On my own</button>
     </div>
   </div>
   <ol class="retell-prompts">
     <li><span class="retell-n" aria-hidden="true">1</span><div><h3 data-i18n="retell.p1">What is it mostly about?</h3>${frame("topic", "retell.frame.topic", "This is about ___.")}</div></li>
     <li><span class="retell-n" aria-hidden="true">2</span><div><h3 data-i18n="${DETAIL[kl][0]}">${DETAIL[kl][1]}</h3>${frame("detail", DETAIL_FRAME[kl][0], DETAIL_FRAME[kl][1])}</div></li>
-    <li><span class="retell-n" aria-hidden="true">3</span><div><h3 data-i18n="retell.p3">Which word from this set will you use?</h3><p class="muted" data-i18n="retell.p3text">Tap a word to hear it. Then use it in your retell.</p>${frame("word", "retell.frame.word", "I used the word ___.")}</div></li>
+    <li><span class="retell-n" aria-hidden="true">3</span><div><h3 data-i18n="retell.p3">Which word from this set will you use?</h3><p class="muted" data-i18n="retell.p3text">Tap a word to hear it. Then use it in your answer.</p>${frame("word", "retell.frame.word", "I used the word ___.")}</div></li>
   </ol>
 ${
   words.length
@@ -93,13 +93,13 @@ ${
     : ""
 }
   <div class="field">
-    <label for="${id}-text" data-i18n="retell.write">My retell</label>
+    <label for="${id}-text" data-i18n="retell.write">My answer</label>
     <textarea id="${id}-text" data-retell-text rows="6" spellcheck="true" placeholder="Start with one sentence. You can add more." data-i18n-placeholder="retell.placeholder"></textarea>
     <p class="retell-count" data-count aria-live="off"></p>
   </div>
   <div class="btn-row retell-actions">
     <button type="button" class="btn secondary" data-talk hidden><span data-talk-label data-i18n="retell.talk">Say it out loud: 30 seconds</span><span class="retell-left" data-talk-left aria-hidden="true"></span></button>
-    <button type="button" class="btn ghost" data-hear hidden disabled>${raw(icon("speaker"))}<span data-i18n="retell.hear">Hear my retell</span></button>
+    <button type="button" class="btn ghost" data-hear hidden disabled>${raw(icon("speaker"))}<span data-i18n="retell.hear">Hear my answer</span></button>
   </div>
   <fieldset class="retell-checks"><legend data-i18n="retell.check">Check yourself</legend>
     <label class="check"><input type="checkbox" data-rc="0"><span data-i18n="retell.check1">I said what it is about.</span></label>

@@ -77,7 +77,7 @@ a{color:#1d4ed8;text-underline-offset:3px}
 a:focus-visible{outline:3px solid #111827;outline-offset:2px}
 .teacher{border:2px solid #b91c1c}
 .teacher h2{color:#b91c1c}
-.note{font-size:.92rem;color:#374151;margin:.4rem 0 0}
+.note{font-size:1.0625rem;color:#374151;margin:.4rem 0 0}
 .terms{display:flex;flex-wrap:wrap;gap:.4rem .6rem;list-style:none;padding:0}
 .terms li{background:#fff;border:1px solid #9ca3af;border-radius:999px;padding:.1rem .7rem;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -106,7 +106,7 @@ export function printableCardHtml(frame) {
     border-bottom: 3px solid var(--accent);
     font: 700 22px/1.25 "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   }
-  .who { display: flex; gap: 1.6em; margin: 0 0 1.4em; font-size: 13px; color: var(--muted); }
+  .who { display: flex; gap: 1.6em; margin: 0 0 1.4em; font-size: 1rem; color: var(--muted); }
   .who span { display: block; min-width: 10em; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
   .frame-box {
     margin: 0 0 1.1em;

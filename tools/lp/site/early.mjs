@@ -27,11 +27,11 @@ const pathways = [
   {
     grade: "Grades 2–3",
     gradeEs: "Grados 2–3",
-    note: "Try six guided lessons in listening, speaking, reading, writing, vocabulary, and language purposes.",
+    note: "Try six short lessons. You will listen, speak, read, write, learn new words and see how we use language.",
     noteEs:
       "Prueba seis lecciones guiadas de escuchar, hablar, leer, escribir, vocabulario y propósitos del lenguaje.",
     href: "/access-practice-lab/learn?grades=2-3",
-    start: "Open the Grades 2–3 Learn Hub",
+    start: "Open Grades 2–3 lessons",
     startEs: "Abrir el centro de aprendizaje de 2.º–3.º",
   },
 ];
@@ -39,32 +39,32 @@ const pathways = [
 const activities = [
   [
     "Story Time",
-    "Hear a short story, follow along, and tell what happened first, next, and last.",
+    "Listen to a short story and follow along. Then tell what happened first, next and last.",
     "/access-practice-lab/early/story?grades=K",
   ],
   [
     "Letters & Sounds",
-    "Explore letter sounds and a step-by-step phonics path with audio support.",
+    "Learn letter sounds one step at a time. You can listen as you learn.",
     "/access-practice-lab/early/phonics?grades=K",
   ],
   [
     "Rhyme & Word Play",
-    "Listen for rhymes, notice word parts, and grow a useful school-word collection.",
+    "Listen for rhymes. Find word parts. Learn useful words for school.",
     "/access-practice-lab/early/rhyme?grades=1",
   ],
   [
     "Picture to Sentence",
-    "Draw, say an idea, build a sentence, and write it when ready.",
+    "Draw a picture. Say your idea. Build a sentence. Then write it.",
     "/access-practice-lab/early/picture-writing?grades=1",
   ],
   [
     "Words for School",
-    "Hear and practice high-use words with short examples and friendly review.",
+    "Listen to words you use a lot at school. Then practice them with short examples.",
     "/access-practice-lab/early/words?grades=1",
   ],
   [
     "Wonder Worlds",
-    "Explore science, math, community, and the arts through short language missions.",
+    "Do short missions about science, math, community and the arts.",
     "/access-practice-lab/early/discover?grades=2-3",
   ],
 ];
@@ -76,7 +76,7 @@ export const earlyHero = () => ({
     { t: "with words", em: true, k: "early.h1b" },
   ],
   lede: {
-    t: "Picture-rich, listen-first practice for Kindergarten through Grade 3. Choose a grade, try one short activity, and come back whenever you are ready. No login; progress stays on this device.",
+    t: "Practice English with pictures, sounds and stories. Choose a grade. Then try one short activity. You do not need to log in. Your progress stays on this device.",
     k: "early.lede",
   },
   actions: [
@@ -93,11 +93,11 @@ export const earlyHero = () => ({
 export function earlyPage() {
   return html`<div class="wrap at-main">
 <section class="at-section" aria-labelledby="choose-grade">
-${sectionHead({ id: "choose-grade", eyebrow: { t: "Start here", k: "early.start" }, title: { t: "Pick the grade that fits today", k: "early.pick" }, lede: { t: "These are practice paths, not placement tests. A teacher or family member can help a child choose.", k: "early.pickLede" } })}
+${sectionHead({ id: "choose-grade", eyebrow: { t: "Start here", k: "early.start" }, title: { t: "Pick the grade that fits today", k: "early.pick" }, lede: { t: "This is practice. It does not place you in a level. A teacher or family member can help you choose.", k: "early.pickLede" } })}
 <div class="grid cols-3 early-grade-grid">${pathways.map((p, i) => html`<article class="card"><p class="eyebrow">${i === 0 ? "K" : i === 1 ? "1" : "2–3"} · <span lang="es">${p.gradeEs}</span></p><h3 class="h3">${p.grade}</h3><p data-i18n="early.grade.${i}.note">${p.note}</p><a class="btn btn-primary" href="${p.href}" data-i18n="early.grade.${i}.start">${p.start}</a></article>`)}</div>
 </section>
 <section class="at-section" aria-labelledby="ways-to-practice">
-${sectionHead({ id: "ways-to-practice", eyebrow: { t: "Short, repeatable practice", k: "early.routines" }, title: { t: "Choose how you want to learn", k: "early.ways" }, lede: { t: "Children build language by listening, talking, reading, and writing about meaningful ideas. Start with one small step; each activity offers a next move.", k: "early.waysLede" } })}
+${sectionHead({ id: "ways-to-practice", eyebrow: { t: "Short practice you can do again", k: "early.routines" }, title: { t: "Choose how you want to learn", k: "early.ways" }, lede: { t: "Listen, talk, read and write about big ideas. Start with one small step. Each activity shows you what to do next.", k: "early.waysLede" } })}
 <div class="grid cols-2">${activities.map(([en, desc, href], i) => html`<article class="card"><p class="eyebrow">${String(i + 1).padStart(2, "0")} · <span data-i18n="early.activityLabel">Practice path</span></p><h3 class="h3"><a class="card-link" href="${href}" data-i18n="early.activity.${i}.title">${en}</a></h3><p data-i18n="early.activity.${i}.desc">${desc}</p><a class="btn small" href="${href}" data-i18n="early.open">Open activity</a></article>`)}</div>
 </section>
 <section class="at-section" aria-labelledby="one-good-routine">

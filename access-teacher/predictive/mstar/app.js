@@ -1492,7 +1492,7 @@ function planView() {
 
 function familyHTML(summary) {
   return `<!doctype html><html lang="${summary.lang}"><head><meta charset="utf-8"><title>${escapeText(summary.title)}</title>
-<style>body{font:17px/1.6 system-ui,sans-serif;color:#24323f;padding:28px;max-width:680px}h1{font-size:23px;color:#17324d}li{margin:10px 0}.note{margin-top:22px;padding:12px 14px;background:#f7f4ec;border-left:4px solid #f2c15b;font-size:14px}</style></head>
+<style>body{font:17px/1.6 system-ui,sans-serif;color:#24323f;padding:28px;max-width:680px}h1{font-size:23px;color:#17324d}li{margin:10px 0}.note{margin-top:22px;padding:12px 14px;background:#f7f4ec;border-left:4px solid #f2c15b;font-size:1.0625rem}</style></head>
 <body><h1>${escapeText(summary.title)}</h1><ul>${summary.lines.map((l) => `<li>${escapeText(l)}</li>`).join("")}</ul>
 <p class="note">${escapeText(summary.note)} ${escapeText(OFFICIAL_NOTE)}</p></body></html>`;
 }
@@ -1596,7 +1596,7 @@ function groupsView() {
 
 function groupsHTML(g) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Group plans</title>
-<style>body{font:16px/1.55 system-ui,sans-serif;color:#24323f;padding:26px}h1{color:#17324d;font-size:22px}h2{color:#17324d;font-size:18px;margin-top:24px}li{margin:4px 0}.small{color:#4a5a68;font-size:13px}</style></head>
+<style>body{font:16px/1.55 system-ui,sans-serif;color:#24323f;padding:26px}h1{color:#17324d;font-size:22px}h2{color:#17324d;font-size:18px;margin-top:24px}li{margin:4px 0}.small{color:#4a5a68;font-size:1rem}</style></head>
 <body><h1>Group plans — ${escapeText(SUBJECTS[g.subject].label)}</h1><p class="small">${escapeText(g.rule)} ${escapeText(g.caveat)}</p>
 ${g.groups.map((group) => `<section><h2>${escapeText(group.name)}</h2><p>${escapeText(group.rationale)}</p><ul>${group.members.map((m) => `<li>${escapeText(m.name)}</li>`).join("")}</ul><p><strong>Activities:</strong></p><ol>${group.activities.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ol><p><strong>Formative:</strong> ${escapeText(group.formative)}</p><p class="small">Regroup when: ${escapeText(group.regroupWhen)}</p></section>`).join("")}
 <p class="small">${escapeText(OFFICIAL_NOTE)}</p></body></html>`;

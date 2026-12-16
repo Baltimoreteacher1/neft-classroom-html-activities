@@ -175,8 +175,8 @@ try {
     "continue says nothing is saved yet",
   );
   ok(
-    /Not enough evidence yet/.test(await page.locator(".pa-goal").innerText()),
-    "goal says not enough evidence yet",
+    /Nothing here yet/.test(await page.locator(".pa-goal").innerText()),
+    "goal says there is nothing yet",
   );
   ok(
     (await page.locator(".pa-node.is-not-started").count()) === 11,

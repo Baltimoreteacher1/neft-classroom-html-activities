@@ -63,7 +63,7 @@ export function helpRailHTML(I, step, spec, open, extras = {}) {
   return html`<aside class="ex-help" aria-labelledby="exHelpTitle">
     <h2 id="exHelpTitle">${icon("bulb")} ${I.T("Help for this step", "Ayuda para este paso")}</h2>
     <p class="fine">
-      ${I.T("Open only what you need. Closing help never erases your work. Help you open is noted as supported practice.", "Abre solo lo que necesites. Cerrar la ayuda nunca borra tu trabajo. La ayuda que abras se anota como práctica con apoyo.")}
+      ${I.T("Open only the help you need. When you close help, your work stays. We note the help you open.", "Abre solo la ayuda que necesitas. Cuando cierras la ayuda, tu trabajo se queda. Anotamos la ayuda que abres.")}
     </p>
     <ul class="ex-help-list">
       ${HELP[step].map(([id, enLabel, esLabel]) => {
@@ -125,7 +125,7 @@ export function listenHTML(I, ctx, scenario, band, open) {
       <div class="ex-sound-head">
         <p class="ex-kicker">${I.T("The announcement", "El anuncio")}</p>
         <p>
-          ${I.T("Listen to the whole announcement first. Then answer. You can listen as many times as you need.", "Escucha primero todo el anuncio. Luego responde. Puedes escucharlo las veces que necesites.")}
+          ${I.T("Listen to all of it first. Then answer. You can listen as many times as you need.", "Primero escucha todo. Luego responde. Puedes escuchar todas las veces que necesites.")}
         </p>
       </div>
       ${listenPlayerHTML(key, spec.script, { rate: ctx.prefs.rate || 0.9, i18n: I })}
@@ -201,7 +201,7 @@ export function readHTML(I, ctx, scenario, band, open) {
       ${spec.diagram.map((d) => html`<li>${d}</li>`)}
     </ol>`,
     "evidence-tip": html`<p>
-      ${I.T("Evidence is a sentence that proves an answer. Look for results you can see or measure: colors, numbers, times, changes.", "La evidencia es una oración que prueba una respuesta. Busca resultados que puedes ver o medir: colores, números, tiempos, cambios.")}
+      ${I.T("Evidence is a sentence that proves an answer. Look for things you can see or measure: colors, numbers, times and changes.", "La evidencia es una oración que prueba una respuesta. Busca cosas que puedes ver o medir: colores, números, tiempos y cambios.")}
     </p>`,
     aloud: canSpeak()
       ? html`<button type="button" class="btn small" data-say="${spec.sentences.join(" ")}">
@@ -234,7 +234,7 @@ export function speakHTML(I, ctx, scenario, band, open) {
     <section class="ex-say" aria-labelledby="exSayTitle">
       <h2 id="exSayTitle">${I.T("2 · Say it", "2 · Dilo")}</h2>
       <p class="fine">
-        ${I.T("Recording is optional and stays in this tab. The lab does not judge pronunciation, accent or fluency.", "Grabar es opcional y queda en esta pestaña. El laboratorio no juzga la pronunciación, el acento ni la fluidez.")}
+        ${I.T("You do not have to record. A recording stays in this tab. The computer does not judge how you say words, your accent or your speed.", "No tienes que grabar. Una grabación se queda en esta pestaña. La computadora no juzga tu pronunciación, tu acento ni tu velocidad.")}
       </p>
       ${recorderHTML(key, { prompt: spec.prompt, recording: isRecording(key), i18n: I })}
       <button
@@ -284,13 +284,13 @@ export function speakHTML(I, ctx, scenario, band, open) {
       ${(spec.frames[band.support] || spec.frames.A).map((f) => html`<li>${f}</li>`)}
     </ul>`,
     strategy: html`<p>
-      ${I.T("Point to each part of the plan as you speak. Pause between parts. Say your evidence last so the listener remembers it.", "Señala cada parte del plan mientras hablas. Haz una pausa entre partes. Di tu evidencia al final para que quien escucha la recuerde.")}
+      ${I.T("Point to each part of your plan as you talk. Stop a little between parts. Say your evidence last.", "Señala cada parte de tu plan mientras hablas. Para un poco entre las partes. Di tu evidencia al final.")}
     </p>`,
     model: tried
       ? html`<p class="ex-model" lang="en">${spec.model}</p>
           ${canSpeak() ? html`<button type="button" class="btn small" data-say="${spec.model}">${icon("volume")} ${I.T("Hear it", "Escucharlo")}</button>` : ""}`
       : html`<p class="fine">
-          ${I.T("The model opens after your first try, so your first answer is your own.", "El ejemplo se abre después de tu primer intento, para que tu primera respuesta sea tuya.")}
+          ${I.T("Try first. Then you can see the example.", "Primero inténtalo. Luego puedes ver el ejemplo.")}
         </p>`,
   });
   return { main, rail };
@@ -325,7 +325,7 @@ export function writeHTML(I, ctx, scenario, band, open, attempt, sources) {
         >
       </div>
       <label class="visually-hidden" for="exDraft"
-        >${I.T("Write your response", "Escribe tu respuesta")}</label
+        >${I.T("Write your answer", "Escribe tu respuesta")}</label
       >
       <textarea id="exDraft" class="ex-paper" lang="en" rows="9" spellcheck="true" data-ex-draft>
 ${text}</textarea>
@@ -352,7 +352,7 @@ ${text}</textarea>
               ${I.T("Feedback on your latest draft", "Comentarios sobre tu último borrador")}
             </h2>
             <p class="fine">
-              ${I.T("These notes come from simple rules about your own sentences. They are not a score, and they cannot judge whether your ideas are right.", "Estas notas vienen de reglas simples sobre tus propias oraciones. No son una calificación y no pueden juzgar si tus ideas son correctas.")}
+              ${I.T("The computer looks at your sentences with simple rules. This is not a score. It cannot tell if your ideas are right.", "La computadora mira tus oraciones con reglas simples. Esto no es un puntaje. No puede decir si tus ideas son correctas.")}
             </p>
             ${change && (change.added.length || change.lost.length) ? html`<p class="ex-change" role="status">${icon("growth")} ${change.added.length ? I.T(`Since your last draft you added: ${change.added.map(label).join(", ")}.`, `Desde tu último borrador agregaste: ${change.added.map(label).join(", ")}.`) : ""} ${change.lost.length ? I.T(`Check again: ${change.lost.map(label).join(", ")}.`, `Revisa otra vez: ${change.lost.map(label).join(", ")}.`) : ""}</p>` : ""}
             <div class="ex-notes-grid">
@@ -370,7 +370,7 @@ ${text}</textarea>
               </div>
               <div class="ex-next">
                 <h3>${I.T("One next move", "Un siguiente paso")}</h3>
-                ${result.next ? html`<p lang="en">${result.next.next}</p>` : html`<p>${I.T("Every move in this task shows in your writing. Read it once more for clarity, or start a new attempt on your own.", "Todos los pasos de esta tarea aparecen en tu escritura. Léela otra vez para que sea clara, o empieza un nuevo intento por tu cuenta.")}</p>`}
+                ${result.next ? html`<p lang="en">${result.next.next}</p>` : html`<p>${I.T("Your writing has every part! Read it one more time. Or try again on your own.", "¡Tu texto tiene todas las partes! Léelo una vez más. O inténtalo otra vez por tu cuenta.")}</p>`}
                 <p class="fine">
                   ${I.T(`${result.sentences} sentences · ${result.words} words`, `${result.sentences} oraciones · ${result.words} palabras`)}
                 </p>
@@ -395,7 +395,7 @@ ${text}</textarea>
         ${sources.picked.map((s) => html`<li>${s}</li>`)}
       </ul>`
     : html`<p class="fine">
-        ${I.T("Evidence you select in the Reading step appears here.", "La evidencia que selecciones en el paso de lectura aparece aquí.")}
+        ${I.T("Pick evidence in the Reading step. It will show up here.", "Elige evidencia en el paso de lectura. Aparecerá aquí.")}
       </p>`;
   const rail = helpRailHTML(I, "write", spec, open, {
     organizer: html`<div class="ex-organizer">

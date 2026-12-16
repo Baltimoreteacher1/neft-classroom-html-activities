@@ -129,8 +129,8 @@ header{border-bottom:3px solid var(--teal);padding-bottom:10px;margin-bottom:18p
 h1{font-size:24px;color:var(--navy);margin:0 0 4px}
 h2{font-size:18px;color:var(--navy);margin:22px 0 6px;break-after:avoid}
 h3{font-size:16px;margin:10px 0 4px}
-.meta{color:#4a5a68;font-size:14px}
-.small{color:#4a5a68;font-size:13px}
+.meta{color:#4a5a68;font-size:1.0625rem}
+.small{color:#4a5a68;font-size:1rem}
 ul,ol{margin:6px 0 6px 20px;padding:0}
 li{margin:3px 0}
 a{color:#0e6f6b}
@@ -231,7 +231,7 @@ export const CLASS_SUMMARY_HEADERS = [
 /** Evidence-gap report as printable HTML, with the order of work and what each item would resolve. */
 export function gapReportHTML({ studentName, gaps, synthetic = false }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Evidence gaps — ${escapeHTML(studentName)}</title>
-<style>body{font:16px/1.55 system-ui,sans-serif;color:#24323f;padding:24px;max-width:760px}h1{font-size:22px;color:#17324d}li{margin:8px 0}.small{color:#4a5a68;font-size:13px}</style></head>
+<style>body{font:16px/1.55 system-ui,sans-serif;color:#24323f;padding:24px;max-width:760px}h1{font-size:22px;color:#17324d}li{margin:8px 0}.small{color:#4a5a68;font-size:1rem}</style></head>
 <body><h1>Evidence gaps: ${escapeHTML(studentName)}</h1>
 <p class="small">${escapeHTML(synthetic ? "Fictional demonstration data." : "Teacher working document.")} ${escapeHTML(OFFICIAL_NOTE)}</p>
 <ol>${gaps.map((g) => `<li><strong>${escapeHTML(g.what)}</strong> — ${escapeHTML(g.why)}<br><span class="small">How: ${escapeHTML(g.how)} (${escapeHTML(g.effort)})</span></li>`).join("")}</ol>
@@ -241,7 +241,7 @@ export function gapReportHTML({ studentName, gaps, synthetic = false }) {
 /** Methodology and model-card report, so a reader can audit the lab without opening the code. */
 export function methodologyHTML({ ladder, models, acceptance, sources }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Methodology — MSTAR Predictions & Planning Lab</title>
-<style>body{font:16px/1.55 system-ui,sans-serif;color:#24323f;padding:24px;max-width:900px}h1{font-size:23px;color:#17324d}h2{font-size:18px;color:#17324d;margin-top:26px}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #cfd8e0;padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}.small{color:#4a5a68;font-size:13px}</style></head>
+<style>body{font:16px/1.55 system-ui,sans-serif;color:#24323f;padding:24px;max-width:900px}h1{font-size:23px;color:#17324d}h2{font-size:18px;color:#17324d;margin-top:26px}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #cfd8e0;padding:6px 8px;text-align:left;vertical-align:top;font-size:1.0625rem}.small{color:#4a5a68;font-size:1rem}</style></head>
 <body><h1>Methodology and model cards</h1>
 <p class="small">${escapeHTML(OFFICIAL_NOTE)}</p>
 <h2>Capability ladder</h2><table><thead><tr><th>Level</th><th>Capability</th><th>Status</th><th>Produces</th><th>Gate</th></tr></thead><tbody>

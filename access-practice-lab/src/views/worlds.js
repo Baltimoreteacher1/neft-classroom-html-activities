@@ -162,9 +162,9 @@ function hubHTML(ctx, index, progress) {
       <div class="wd-hero-copy">
         <p class="eyebrow">${icon("worlds")} ${I.T(`Explore · Grades ${band.replace("-", "–")}`, `Explorar · Grados ${band.replace("-", "–")}`)}</p>
         <h1 tabindex="-1">${I.T("Explore language worlds. Follow your growth.", "Explora mundos de lenguaje. Sigue tu crecimiento.")}</h1>
-        <p class="lead">${I.T("Start a connected mission in a place where language matters. Explore, listen, read, build, communicate, revise, and apply what you learned.", "Comienza una misión conectada en un lugar donde importa el lenguaje. Explora, escucha, lee, construye, comunica, revisa y aplica lo aprendido.")}</p>
+        <p class="lead">${I.T("Pick a place and start a mission. Look around, listen, read, talk and write. Then use what you learned.", "Elige un lugar y empieza una misión. Mira, escucha, lee, habla y escribe. Luego usa lo que aprendiste.")}</p>
         <p class="wd-hero-count">${I.T(`${done} of ${total} missions completed on this device`, `${done} de ${total} misiones completadas en este dispositivo`)}</p>
-        <p class="wd-note">${icon("lock")} ${I.T("Private to this browser. These original learning simulations develop academic language; they do not calculate or predict official WIDA scores.", "Privado en este navegador. Estas simulaciones de aprendizaje originales desarrollan el lenguaje académico; no calculan ni predicen puntajes oficiales de WIDA.")}</p>
+        <p class="wd-note">${icon("lock")} ${I.T("Your work stays in this browser. These are practice missions. They do not give or guess a WIDA score.", "Tu trabajo se queda en este navegador. Son misiones de práctica. No dan ni adivinan un puntaje de WIDA.")}</p>
       </div>
       <aside class="wd-how" aria-labelledby="wd-how-title">
         <h2 id="wd-how-title">${I.T("How a mission works", "Cómo funciona una misión")}</h2>
@@ -172,12 +172,12 @@ function hubHTML(ctx, index, progress) {
       </aside>
     </section>
     ${connectedWorldsHTML(I, band)}
-    <section class="cw-classic" data-fold aria-labelledby="cw-classic-title"><h2 id="cw-classic-title">${I.T("More domain worlds", "Más mundos por destreza")}</h2><p>${I.T("Try focused listening, reading, speaking, and writing scenarios.", "Prueba situaciones enfocadas de comprensión auditiva, lectura, expresión oral y escritura.")}</p>
-    <nav class="world-grid" aria-label="${I.S("Choose a domain world", "Elige un mundo por destreza")}">${WORLDS.map((w) => tile(w, band, progress))}</nav></section>
+    <section class="cw-classic" data-fold aria-labelledby="cw-classic-title"><h2 id="cw-classic-title">${I.T("More worlds", "Más mundos")}</h2><p>${I.T("Try focused listening, reading, speaking, and writing scenarios.", "Prueba situaciones enfocadas de comprensión auditiva, lectura, expresión oral y escritura.")}</p>
+    <nav class="world-grid" aria-label="${I.S("Pick a world", "Elige un mundo")}">${WORLDS.map((w) => tile(w, band, progress))}</nav></section>
     ${scienceLabCardHTML(I, band)}
     <section class="panel world-bridge" data-fold>
       <h2>${I.T("Connected language missions", "Misiones de lenguaje conectadas")}</h2>
-      <p>${I.T("Listen, read, collect evidence, discuss, and write through a complete investigation.", "Escucha, lee, reúne evidencia, conversa y escribe en una investigación completa.")}</p>
+      <p>${I.T("Listen, read, find proof, talk and write about one big question.", "Escucha, lee, busca pruebas, habla y escribe sobre una gran pregunta.")}</p>
       <div class="task-grid world-bridge-grid">${bridge.map((m) => connectedCard(m, band, null))}</div>
     </section>`;
 }
@@ -192,7 +192,7 @@ function stimulusHTML(world, mission, def) {
           ${missionSession.showTranscript ? I.T("Hide text", "Ocultar el texto") : I.T("Show text preview", "Ver vista previa del texto")}
         </button>
       </div>
-      <p class="fine">${I.T("Listen first, then decide. A built-in computer voice reads this original script; replay as often as you like.", "Primero escucha y luego decide. Una voz de computadora integrada lee este guion original; repítelo las veces que quieras.")}</p>
+      <p class="fine">${I.T("Listen first. Then choose. A computer voice reads this. Play it as many times as you want.", "Primero escucha. Luego elige. Una voz de computadora lee esto. Ponla todas las veces que quieras.")}</p>
       ${missionSession.showTranscript ? html`<blockquote class="ms-quote">${mission.stimulus}</blockquote>` : ""}
     </div>`;
   const label = def.mechanic === "dialogue" ? I.T("Message", "Mensaje") : def.mechanic === "publishing" ? I.T("Writing brief", "Instrucciones de escritura") : I.T("Source file", "Archivo de la fuente");
@@ -220,7 +220,7 @@ function choicesHTML(mission, def, isCorrect) {
       missionSession.checked
         ? html`<div class="feedback ${isCorrect ? "is-right" : "is-hint"}" role="status">
             <p class="fb-title">${icon(isCorrect ? "check" : "bulb")} ${isCorrect ? I.T("Coherent and supported by the source.", "Coherente y respaldada por la fuente.") : I.T("Consider the evidence again.", "Piensa otra vez en la evidencia.")}</p>
-            <p>${isCorrect ? missionText(mission, "feedback") : I.T("Check the exact relationships in the source message before deciding.", "Revisa las relaciones exactas en el mensaje de la fuente antes de decidir.")}</p>
+            <p>${isCorrect ? missionText(mission, "feedback") : I.T("Read the message again. Look at the words that connect ideas. Then choose.", "Lee el mensaje otra vez. Mira las palabras que conectan ideas. Luego elige.")}</p>
             ${isCorrect && mission.frame ? frameHTML(I.T("Language frame for explaining your decision", "Estructura de oración para explicar tu decisión"), missionText(mission, "frame")) : ""}
             ${isCorrect ? "" : html`<button type="button" class="btn btn-primary" data-world-retry>${icon("retry")} ${I.T("Try again", "Intentar de nuevo")}</button>`}
           </div>`
@@ -233,11 +233,11 @@ const frameHTML = (label, frame) =>
 
 function draftHTML(mission) {
   return html`<div class="ms-draft">
-    <div class="ms-criteria"><strong>${icon("check")} ${I.T("Success criteria", "Criterios de éxito")}</strong><p>${mission.successCriteria}</p></div>
+    <div class="ms-criteria"><strong>${icon("check")} ${I.T("A good answer has", "Una buena respuesta tiene")}</strong><p>${mission.successCriteria}</p></div>
     <div class="ms-actions"><button type="button" class="btn" data-world-insert-frame="${text(mission.frame)}">${I.T("Insert sentence frame", "Insertar estructura de oración")}</button></div>
-    <label for="missionDraft" class="visually-hidden">${I.T("Draft your response", "Escribe tu respuesta")}</label>
+    <label for="missionDraft" class="visually-hidden">${I.T("Write your answer", "Escribe tu respuesta")}</label>
     <textarea id="missionDraft" rows="6" placeholder="${I.S("Draft your recommendation or explanation here...", "Escribe aquí tu recomendación o explicación...")}" data-world-draft>${missionSession.draftText}</textarea>
-    <div class="ms-actions"><button type="button" class="btn btn-primary btn-domain btn-big" data-world-check-writing ${missionSession.checked ? "disabled" : ""}>${I.T("Review draft with success criteria", "Revisar el borrador con los criterios de éxito")}</button></div>
+    <div class="ms-actions"><button type="button" class="btn btn-primary btn-domain btn-big" data-world-check-writing ${missionSession.checked ? "disabled" : ""}>${I.T("Check my writing", "Revisar mi texto")}</button></div>
     ${
       missionSession.emptyDraft && !missionSession.checked
         ? html`<p class="feedback is-hint" role="alert">${icon("bulb")} ${I.T("Write at least one sentence first, then review your draft.", "Primero escribe al menos una oración y luego revisa tu borrador.")}</p>`
@@ -247,8 +247,8 @@ function draftHTML(mission) {
       missionSession.checked
         ? html`<div class="feedback is-right" role="status">
             <p class="fb-title">${icon("check")} ${I.T("Draft review", "Revisión del borrador")}</p>
-            <p>${mission.feedback || I.T("Reread your draft against the success criteria above, revise one sentence, then compare with the target language pattern.", "Vuelve a leer tu borrador con los criterios de éxito de arriba, revisa una oración y compárala con el patrón de lenguaje meta.")}</p>
-            ${frameHTML(I.T("Target language pattern", "Patrón de lenguaje meta"), mission.frame)}
+            <p>${mission.feedback || I.T("Read your writing again. Look at the list above. Fix one sentence. Then compare with the example.", "Lee tu texto otra vez. Mira la lista de arriba. Corrige una oración. Luego compara con el ejemplo.")}</p>
+            ${frameHTML(I.T("Example", "Ejemplo"), mission.frame)}
           </div>`
         : ""
     }
@@ -259,12 +259,12 @@ function repairHTML(mission) {
   const repair = mission.repair;
   if (!repair) return "";
   return html`<section class="ms-repair panel" aria-labelledby="msRepairTitle">
-    <p class="eyebrow">${icon("conversation")} ${I.T("Misunderstanding simulator · open response", "Simulador de malentendidos · respuesta abierta")}</p>
+    <p class="eyebrow">${icon("conversation")} ${I.T("Fix a mix-up · write your answer", "Aclara una confusión · escribe tu respuesta")}</p>
     <h2 id="msRepairTitle">${I.T("Help your partner rethink the idea", "Ayuda a tu compañero a reconsiderar la idea")}</h2>
     <blockquote class="ms-quote">${missionText(repair, "peer")}</blockquote>
     <p>${missionText(repair, "prompt")}</p>
     <label class="ms-plan-label" for="msRepairPlan">${I.T("Plan in any language (optional)", "Planifica en cualquier idioma (opcional)")}</label>
-    <textarea id="msRepairPlan" rows="2" maxlength="500" data-world-repair-plan placeholder="${I.S("Write a few key words here, or sketch on paper. You do not need to translate your idea.", "Escribe algunas palabras clave aquí o haz un dibujo en papel. No tienes que traducir tu idea.")}">${missionSession.repairPlan}</textarea>
+    <textarea id="msRepairPlan" rows="2" maxlength="500" data-world-repair-plan placeholder="${I.S("Write a few key words here, or draw on paper. You do not need to put your idea in English yet.", "Escribe aquí unas palabras clave o dibuja en papel. Todavía no necesitas poner tu idea en inglés.")}">${missionSession.repairPlan}</textarea>
     <label class="ms-plan-label" for="msRepairResponse">${I.T("What would you say? Use your own words.", "¿Qué dirías? Usa tus propias palabras.")}</label>
     <textarea id="msRepairResponse" rows="3" maxlength="1200" data-world-repair placeholder="${I.S("Write a reply you could say to your partner...", "Escribe una respuesta que podrías decirle a tu compañero...")}">${missionSession.repairDraft}</textarea>
     ${missionSession.emptyRepair ? html`<p role="alert" class="feedback is-hint">${I.T("Add a sentence or a few key words before moving on.", "Añade una oración o algunas palabras clave antes de continuar.")}</p>` : ""}
@@ -273,34 +273,34 @@ function repairHTML(mission) {
       <button type="button" class="btn" data-world-repair-model aria-expanded="${missionSession.repairModelOpen}">${missionSession.repairModelOpen ? I.T("Hide one possible explanation", "Ocultar una explicación posible") : I.T("See one possible explanation", "Ver una explicación posible")}</button>
       <button type="button" class="btn btn-primary btn-domain" data-world-repair-submit>${I.T("Continue to a new example", "Continuar a un ejemplo nuevo")} ${icon("arrow-right")}</button>
     </div>
-    <p class="fine">${I.T("Your notes are saved in this browser. No translation is required, and your words are not machine-scored.", "Tus notas se guardan en este navegador. No tienes que traducir, y tus palabras no reciben una puntuación automática.")}</p>
+    <p class="fine">${I.T("Your notes are saved in this browser. You do not need to translate them. The computer does not score your words.", "Tus notas se guardan en este navegador. No necesitas traducirlas. La computadora no da puntaje a tus palabras.")}</p>
   </section>`;
 }
 
 function transferHTML(world, band, mission, list, idx, completed) {
   const next = list[idx + 1];
-  return html`<section class="ms-transfer" aria-label="${I.S("Independent transfer", "Transferencia independiente")}">
-    <p class="eyebrow">${icon("flag")} ${I.T("New context · show what transfers", "Contexto nuevo · demuestra lo que transfieres")}</p>
+  return html`<section class="ms-transfer" aria-label="${I.S("Try it on your own", "Prueba por tu cuenta")}">
+    <p class="eyebrow">${icon("flag")} ${I.T("A new topic · show what you can do", "Un tema nuevo · muestra lo que puedes hacer")}</p>
     <h2>${I.T("Carry the skill to a new situation", "Lleva la destreza a una situación nueva")}</h2>
     <p>${missionText(mission, "independent")}</p>
     ${
       missionSession.transferDone
-        ? html`<p class="ms-recorded" role="status">${icon("check")} ${I.T("Response saved on this device.", "Respuesta guardada en este dispositivo.")}</p>
+        ? html`<p class="ms-recorded" role="status">${icon("check")} ${I.T("Your answer is saved on this device.", "Tu respuesta está guardada en este dispositivo.")}</p>
             <blockquote class="ms-transfer-answer">${missionSession.transferDraft}</blockquote>
             ${missionSession.transferPlan ? html`<details class="ms-saved-plan"><summary>${I.T("View my planning notes", "Ver mis notas para planificar")}</summary><p>${missionSession.transferPlan}</p></details>` : ""}
             <p class="fine">${missionSession.transferPlan ? I.T("Evidence recorded as supported because you used your plan.", "La evidencia se registró como trabajo con apoyo porque usaste tu plan.") : I.T("Evidence recorded as an independent attempt.", "La evidencia se registró como un intento independiente.")}</p>
-            <p class="ms-actions"><button type="button" class="btn" data-world-new-attempt>${icon("retry")} ${I.T("Try the new-context task again", "Reintentar la tarea del contexto nuevo")}</button><button type="button" class="btn" data-world-book="${world.id}:${mission.baseId}">${icon("bookmark")} ${I.T("Add this work to Book Studio", "Añadir este trabajo a Book Studio")}</button></p>`
+            <p class="ms-actions"><button type="button" class="btn" data-world-new-attempt>${icon("retry")} ${I.T("Try the new topic again", "Prueba el tema nuevo otra vez")}</button><button type="button" class="btn" data-world-book="${world.id}:${mission.baseId}">${icon("bookmark")} ${I.T("Add this work to Book Studio", "Añadir este trabajo a Book Studio")}</button></p>`
         : html`<label class="ms-plan-label" for="msTransferPlan">${I.T("Plan in any language (optional)", "Planifica en cualquier idioma (opcional)")}</label>
-            <textarea id="msTransferPlan" rows="2" maxlength="500" data-world-transfer-plan placeholder="${I.S("Write a few key words here, or sketch on paper. You do not need to translate your idea.", "Escribe algunas palabras clave aquí o haz un dibujo en papel. No tienes que traducir tu idea.")}">${missionSession.transferPlan}</textarea>
+            <textarea id="msTransferPlan" rows="2" maxlength="500" data-world-transfer-plan placeholder="${I.S("Write a few key words here, or draw on paper. You do not need to put your idea in English yet.", "Escribe aquí unas palabras clave o dibuja en papel. Todavía no necesitas poner tu idea en inglés.")}">${missionSession.transferPlan}</textarea>
             <label class="ms-plan-label" for="msTransferResponse">${I.T("Explain your thinking in your own words", "Explica tu razonamiento con tus propias palabras")}</label>
-            <textarea id="msTransferResponse" rows="4" maxlength="1600" data-world-transfer placeholder="${I.S("Type your response or use voice typing...", "Escribe tu respuesta o usa el dictado por voz...")}">${missionSession.transferDraft}</textarea>
+            <textarea id="msTransferResponse" rows="4" maxlength="1600" data-world-transfer placeholder="${I.S("Type your answer, or say it with voice typing...", "Escribe tu respuesta o dila con el dictado...")}">${missionSession.transferDraft}</textarea>
             <fieldset class="ms-reflection"><legend>${I.T("Check your own communication (optional)", "Revisa tu comunicación (opcional)")}</legend>
-              <label><input type="checkbox" data-world-reflection="meaning" ${missionSession.reflection?.meaning ? "checked" : ""} /> ${I.T("I named the relationship or evidence.", "Nombré la relación o la evidencia.")}</label>
+              <label><input type="checkbox" data-world-reflection="meaning" ${missionSession.reflection?.meaning ? "checked" : ""} /> ${I.T("I told how the ideas connect, or I gave proof.", "Dije cómo se conectan las ideas o di una prueba.")}</label>
               <label><input type="checkbox" data-world-reflection="why" ${missionSession.reflection?.why ? "checked" : ""} /> ${I.T("I explained why it supports my idea.", "Expliqué por qué respalda mi idea.")}</label>
             </fieldset>
             ${missionSession.emptyTransfer ? html`<p role="alert" class="feedback is-hint">${I.T("Add a sentence or a few key words before saving this attempt.", "Añade una oración o algunas palabras clave antes de guardar este intento.")}</p>` : ""}
-            <div class="ms-actions"><button type="button" class="btn btn-primary btn-domain" data-world-complete="${world.id}:${mission.baseId}">${icon("check")} ${completed ? I.T("Save another transfer attempt", "Guardar otro intento de transferencia") : I.T("Save my transfer response", "Guardar mi respuesta de transferencia")}</button></div>
-            <p class="fine">${I.T("Your response and notes are saved in this browser. The growth record stores only word count and which support you used.", "Tu respuesta y tus notas se guardan en este navegador. El registro de crecimiento guarda solo el conteo de palabras y el apoyo que usaste.")}</p>`
+            <div class="ms-actions"><button type="button" class="btn btn-primary btn-domain" data-world-complete="${world.id}:${mission.baseId}">${icon("check")} ${completed ? I.T("Save another try", "Guardar otro intento") : I.T("Save my answer", "Guardar mi respuesta")}</button></div>
+            <p class="fine">${I.T("Your answer and notes are saved in this browser. Your growth record saves only how many words you wrote and which help you used.", "Tu respuesta y tus notas se guardan en este navegador. Tu registro de crecimiento guarda solo cuántas palabras escribiste y qué ayuda usaste.")}</p>`
     }
     <div class="ms-actions">
       ${next && (completed || missionSession.transferDone) ? html`<a class="btn btn-primary" href="${BASE}/worlds/${world.id}/${next.baseId}?grades=${band}">${I.T(`Next mission: ${next.title}`, `Siguiente misión: ${next.title}`)} ${icon("arrow-right")}</a>` : ""}
@@ -342,7 +342,7 @@ function missionHTML(ctx, world, mission, progress) {
           ${stimulusHTML(world, mission, def)}
           <img class="ms-art" src="${BASE}/pictures/worlds/${world.art}" alt="" width="640" height="360" loading="lazy" />
         </section>
-        <section class="ms-panel ms-work-panel" aria-label="${I.S("Mission investigation", "Investigación de la misión")}">
+        <section class="ms-panel ms-work-panel" aria-label="${I.S("Your mission", "Tu misión")}">
           <h2 class="workbook-heading"><span aria-hidden="true">2</span> ${isStoryWorks ? I.T("Draft and review", "Escribir y revisar") : I.T("Decide", "Decidir")}</h2>
           <p class="ms-prompt">${missionText(mission, "prompt")}</p>
           ${isStoryWorks ? draftHTML(mission) : choicesHTML(mission, def, isCorrect)}
@@ -380,7 +380,7 @@ function missionGroupsHTML(list, world, band, progress, nextIdx) {
     {
       key: "bcpss",
       label: I.T("Baltimore City · Grade 6 Math Talk", "Baltimore City · conversación matemática de 6.º grado"),
-      note: I.T("Ten missions link language practice to the district's Grade 6 math sequence. Each includes a peer misconception and a new-context transfer.", "Diez misiones conectan la práctica del lenguaje con la secuencia distrital de matemáticas de 6.º grado. Cada una incluye una idea equivocada de un compañero y una transferencia a un contexto nuevo."),
+      note: I.T("Ten missions about Grade 6 math. In each one, help a classmate fix a mistake. Then try a new problem.", "Diez misiones sobre matemáticas de 6.º grado. En cada una, ayuda a un compañero a corregir un error. Luego prueba un problema nuevo."),
       items: list.map((m, i) => ({ m, i })).filter(({ m }) => Boolean(m.curriculum)),
     },
   ];
@@ -401,8 +401,8 @@ async function worldHTML(ctx, world, index, studio, progress) {
   const missions = index.missions.filter((m) => (m.band === band || m.band === "Both") && missionPattern.test(`${m.title} ${m.summary}`));
   const fallback = missions.length ? missions : index.missions.filter((m) => m.band === band || m.band === "Both");
   const stations = [
-    ["01", I.T("Domain studio", "Estudio de la destreza"), I.T(`Open ${world.domain} activities`, `Abrir actividades de ${domEs(world.domain)}`), `${BASE}/${world.domain}?grades=${band}`],
-    ["02", I.T("Connected mission", "Misión conectada"), I.T("Investigate across domains", "Investiga entre destrezas"), fallback[0] ? `${BASE}/missions/${fallback[0].id}?grades=${band}` : `${BASE}/missions?grades=${band}`],
+    ["01", I.T("Skill studio", "Estudio de destrezas"), I.T(`Open ${world.domain} activities`, `Abrir actividades de ${domEs(world.domain)}`), `${BASE}/${world.domain}?grades=${band}`],
+    ["02", I.T("Connected mission", "Misión conectada"), I.T("Use every skill", "Usa todas las destrezas"), fallback[0] ? `${BASE}/missions/${fallback[0].id}?grades=${band}` : `${BASE}/missions?grades=${band}`],
     ["03", I.T("Growth map", "Mapa de crecimiento"), I.T("Review evidence & progress", "Revisa la evidencia y el progreso"), `${BASE}/growth?grades=${band}`],
   ];
   return html`${crumbsHTML([[crumbLab(), `${BASE}/?grades=${band}`], [crumbWorlds(), `${BASE}/worlds?grades=${band}`], [world.name, null]], { i18n: I })}
@@ -427,7 +427,7 @@ async function worldHTML(ctx, world, index, studio, progress) {
         <div>
           <p class="eyebrow">${I.T(`${list.length} original scenarios`, `${list.length} escenarios originales`)}</p>
           <h2>${I.T(`${world.name} Mission Board`, `Tablero de misiones de ${world.name}`)}</h2>
-          <p>${I.T("Every mission presents a real situation with observable evidence, focused language moves, and independent transfer.", "Cada misión presenta una situación real con evidencia observable, movimientos de lenguaje enfocados y transferencia independiente.")}</p>
+          <p>${I.T("Every mission is about a real problem. Look for proof. Practice what to say. Then try one on your own.", "Cada misión trata de un problema real. Busca pruebas. Practica qué decir. Luego prueba una por tu cuenta.")}</p>
         </div>
         <span class="lx-pill">${I.T(`${done} of ${list.length} completed`, `${done} de ${list.length} completadas`)}</span>
       </div>
@@ -438,7 +438,7 @@ async function worldHTML(ctx, world, index, studio, progress) {
       <div>
         <p class="eyebrow">${I.T("Language learning path", "Ruta de aprendizaje del lenguaje")}</p>
         <h2>${I.T("Practice across the lab", "Practica en todo el laboratorio")}</h2>
-        <p>${I.T("Carry skills between interactive game worlds, focused domain studios, and connected missions.", "Lleva tus destrezas entre mundos de juego interactivos, estudios de destreza y misiones conectadas.")}</p>
+        <p>${I.T("Use your skills in games, studios and missions.", "Usa tus destrezas en juegos, estudios y misiones.")}</p>
       </div>
       <ol class="world-stations">
         ${stations.map(([n, title, sub, to]) => html`<li><a href="${to}"><span class="ws-num">${n}</span><strong>${title}</strong><span>${sub}</span></a></li>`)}
@@ -450,7 +450,7 @@ async function worldHTML(ctx, world, index, studio, progress) {
         <div>
           <p class="eyebrow">${I.T(`${world.domain} tasks`, `Tareas de ${domEs(world.domain)}`)}</p>
           <h2>${I.T("Field practice activities", "Actividades de práctica de campo")}</h2>
-          <p>${I.T("Try standard practice tasks or explore the complete curriculum room.", "Prueba tareas de práctica estándar o explora toda la sala del currículo.")}</p>
+          <p>${I.T("Try short practice activities, or see everything in the room.", "Prueba actividades cortas o mira todo lo que hay en la sala.")}</p>
         </div>
         <a class="btn" href="${BASE}/${world.domain}?grades=${band}">${I.T("Open studio", "Abrir estudio")} ${icon("arrow-right")}</a>
       </div>
@@ -468,12 +468,12 @@ async function worldHTML(ctx, world, index, studio, progress) {
       fallback.length
         ? html`<section class="panel">
             <h2>${I.T("Go deeper together", "Profundiza más")}</h2>
-            <p>${I.T("These connected missions carry evidence between activities and change what you explore next.", "Estas misiones conectadas llevan evidencia entre actividades y cambian lo que exploras después.")}</p>
+            <p>${I.T("What you find in one activity helps you in the next one.", "Lo que encuentras en una actividad te ayuda en la siguiente.")}</p>
             <div class="task-grid">${fallback.slice(0, 4).map((m) => connectedCard(m, band, studio.missions[m.id]))}</div>
           </section>`
         : ""
     }
-    <p class="disclaimer">${I.T("Learning activities provide scaffolds and feedback. Independent responses are tracked separately. Practice evidence is not an official proficiency score.", "Las actividades de aprendizaje ofrecen apoyos y comentarios. Las respuestas independientes se registran por separado. La evidencia de práctica no es un puntaje oficial de dominio.")}</p>
+    <p class="disclaimer">${I.T("Activities give you help and feedback. We keep your work without help in a different list. This is practice. It is not an official language score.", "Las actividades te dan ayuda y comentarios. Guardamos en otra lista tu trabajo sin ayuda. Esto es práctica. No es un puntaje oficial de lenguaje.")}</p>
     </div>`;
 }
 
@@ -672,8 +672,8 @@ async function onWorldClick(e, ctx) {
     const pages = [{ heading: I.S("The mission", "La misión"), text: [mission.title, mission.contentArea].filter(Boolean).join(" · "), art: "obj-map" }];
     if (missionSession.draftText?.trim()) pages.push({ heading: I.S("What I concluded and why", "Qué concluí y por qué"), text: missionSession.draftText.trim() });
     if (missionSession.repairDraft?.trim()) pages.push({ heading: I.S("How I repaired the misunderstanding", "Cómo aclaré el malentendido"), text: [missionSession.repairPlan, missionSession.repairDraft].filter(Boolean).join("\n\n") });
-    if (missionSession.transferDraft?.trim()) pages.push({ heading: I.S("My new-context response", "Mi respuesta en un contexto nuevo"), text: [missionSession.transferPlan, missionSession.transferDraft].filter(Boolean).join("\n\n") });
-    if (mission.independent) pages.push({ heading: I.S("Carrying it further", "Llevarlo más lejos"), text: "", prompt: { en: `Transfer challenge: ${mission.independent}`, es: `Reto de transferencia: ${mission.independentEs || mission.independent}` } });
+    if (missionSession.transferDraft?.trim()) pages.push({ heading: I.S("My answer for the new topic", "Mi respuesta para el tema nuevo"), text: [missionSession.transferPlan, missionSession.transferDraft].filter(Boolean).join("\n\n") });
+    if (mission.independent) pages.push({ heading: I.S("Carrying it further", "Llevarlo más lejos"), text: "", prompt: { en: `Try a new one: ${mission.independent}`, es: `Prueba uno nuevo: ${mission.independentEs || mission.independent}` } });
     import("../book/handoff.js")
       .then(({ openInBookStudio }) => openInBookStudio({ source: { kind: "world", id: `${worldId}:${baseId}`, label: mission.title }, title: `${I.S("Mission report", "Informe de misión")}: ${mission.title}`.slice(0, 80), templateId: "mission-report", band: ctx.band, pages }, (url) => ctx.navigate(url)))
       .catch(() => {

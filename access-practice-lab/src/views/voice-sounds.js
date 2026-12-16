@@ -47,7 +47,7 @@ function lastHTML(set, game, I) {
     </p>`;
   return html`<div class="feedback is-wrong sb-contrast" role="status">
     <p>
-      ${I.T(`Close! That word was “${words[last.target].word}”, not “${words[last.choice].word}”. This pair comes back later. Listen to both:`, `¡Casi! Esa palabra era “${words[last.target].word}”, no “${words[last.choice].word}”. Este par vuelve más tarde. Escucha las dos:`)}
+      ${I.T(`Close! That word was “${words[last.target].word}”, not “${words[last.choice].word}”. You will hear these two words again later. Listen to both:`, `¡Casi! Esa palabra era “${words[last.target].word}”, no “${words[last.choice].word}”. Oirás estas dos palabras otra vez más tarde. Escucha las dos:`)}
     </p>
     <div class="row-actions">
       ${words.map((w) => html`<button type="button" class="btn small" data-sb-hear="${w.word}">${icon("volume")} <span lang="en">${w.word}</span></button>`)}
@@ -74,7 +74,7 @@ export function soundsHTML(ctx, I, id) {
           </p>
           <h1 tabindex="-1">${title}</h1>
           <p class="lead">
-            ${I.T("Lay every plank to cross the river. Hear a word, then step on the word you heard. Take your time: there is no clock, and a miss never removes a plank.", "Coloca todas las tablas para cruzar el río. Escucha una palabra y pisa la palabra que oíste. Tómate tu tiempo: no hay reloj y un error nunca quita una tabla.")}
+            ${I.T("Hear a word. Then step on the word you heard. Lay every plank to cross the river. Take your time. If you miss, you do not lose a plank.", "Escucha una palabra. Luego pisa la palabra que oíste. Pon todas las tablas para cruzar el río. Tómate tu tiempo. Si fallas, no pierdes una tabla.")}
           </p>
           ${wins ? html`<p class="fine">${icon("check")} ${I.T(`Bridges finished with this set: ${wins}`, `Puentes terminados con este grupo: ${wins}`)}</p>` : ""}
         </header>
@@ -105,7 +105,7 @@ export function soundsHTML(ctx, I, id) {
                         ${icon("volume")} ${I.T("Hear the word", "Escuchar la palabra")}
                       </button>`
                     : html`<p class="note-todo">
-                        ${I.T("Read-aloud is not available in this browser. Ask a partner to say one of the two words.", "La lectura en voz alta no está disponible en este navegador. Pide a un compañero que diga una de las dos palabras.")}
+                        ${I.T("This browser cannot read aloud. Ask a partner to say one of the two words.", "Este navegador no puede leer en voz alta. Pide a un compañero que diga una de las dos palabras.")}
                       </p>`
                 }
                 <div

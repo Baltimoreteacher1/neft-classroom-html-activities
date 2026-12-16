@@ -114,7 +114,7 @@ function stimHTML(I, building, step) {
         ? html`<p class="scn-say">${s.en}</p>
             ${ui.es ? html`<p class="scn-say-es" lang="es">${s.es}</p>` : ""}`
         : html`<p class="fine">
-            ${I.T("Listen first. The words stay hidden until you ask for them; that counts as help.", "Primero escucha. Las palabras siguen ocultas hasta que las pidas; eso cuenta como ayuda.")}
+            ${I.T("Listen first. The words are hidden. If you open the words, that counts as help.", "Primero escucha. Las palabras están ocultas. Si abres las palabras, eso cuenta como ayuda.")}
           </p>`
     }
   </div>`;
@@ -228,7 +228,7 @@ function feedbackHTML(I, att, step) {
           ${res.ok ? I.T(`Your words show: ${en.toLowerCase()}.`, `Tus palabras muestran: ${es.toLowerCase()}.`) : I.T(`Not yet: ${en.toLowerCase()}.`, `Todavía no: ${es.toLowerCase()}.`)}</b
         >
       </p>
-      ${res.ok ? "" : html`<p>${res.hint || TAGS[step.target][2]}</p>`}${res.ok ? "" : html`<p class="fine">${I.T("Change your words and check again, or go on when you are ready.", "Cambia tus palabras y revisa otra vez, o sigue cuando estés listo.")}</p>`}
+      ${res.ok ? "" : html`<p>${res.hint || TAGS[step.target][2]}</p>`}${res.ok ? "" : html`<p class="fine">${I.T("Change your words and check again. Or go on.", "Cambia tus palabras y revisa otra vez. O sigue adelante.")}</p>`}
     </div>`;
   }
   const fb = ui.fb;
@@ -294,7 +294,7 @@ function summaryHTML(ctx, I, st, building, mission, att, next) {
       ${independent ? I.T("Finished on my own", "Terminada por mi cuenta") : I.T("Finished with support", "Terminada con apoyo")}
     </p>
     <p>
-      ${independent ? I.T("This run is saved on this device as independent practice. Nothing here is a score or a level.", "Esta vuelta se guarda en este dispositivo como práctica independiente. Nada aquí es un puntaje ni un nivel.") : I.T("You used help, so this run is saved as supported practice. When you are ready, play again on your own.", "Usaste ayuda, así que esta vuelta se guarda como práctica con apoyo. Cuando estés listo, juégala otra vez por tu cuenta.")}
+      ${independent ? I.T("You did this on your own! It is saved on this device. It is not a score or a level.", "¡Lo hiciste por tu cuenta! Está guardado en este dispositivo. No es un puntaje ni un nivel.") : I.T("You used help this time, and we saved that. Play again on your own when you are ready.", "Esta vez usaste ayuda, y lo guardamos. Juega otra vez por tu cuenta cuando quieras.")}
     </p>
     <ol class="city-recap">
       ${mission.steps.map((s) => html`<li><b>${roleLabel(I, s.role)}</b>: ${att.first[s.id] ? I.T("right on the first try", "bien al primer intento") : I.T("needed another try", "necesitó otro intento")}</li>`)}

@@ -863,7 +863,7 @@ export function practiceLessonPages(strings, { add, push }) {
 
 /** Student pages of the published packs: /practice/packs/<id>/. They carry no teacher text and no teacher strings. */
 export function practicePackPages(strings, { add, push }) {
-  const { T } = makeT(strings);
+  const { T, en } = makeT(strings);
   for (const p of packsForBuild()) {
     const draft = isDraft(p);
     const path = studentPath(p.id);
@@ -881,7 +881,7 @@ export function practicePackPages(strings, { add, push }) {
         mini: true,
         title: [p.title.en],
         size: "md",
-        lede: p.contentObjective.en,
+        lede: { t: en("ss.pack.st.lede"), k: "ss.pack.st.lede" },
       },
       body: packStudentBody(p, T),
       scripts: pageScripts("pk-student"),

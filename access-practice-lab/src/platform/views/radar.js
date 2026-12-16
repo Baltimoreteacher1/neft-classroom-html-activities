@@ -92,7 +92,7 @@ export async function render(ctx) {
         <div class="tlp-grid-3" style="margin-bottom:1.25rem">
           <div class="tlp-card">
             <span class="tlp-eyebrow">Learners in this view</span>
-            <p class="tlp-tabular" style="font-size:1.75rem;font-weight:700;margin:0">${analyzed.length} <small class="tlp-muted" style="font-size:0.85rem">(${readyCount} at or above the practice reference)</small></p>
+            <p class="tlp-tabular" style="font-size:1.75rem;font-weight:700;margin:0">${analyzed.length} <small class="tlp-muted" style="font-size:1rem">(${readyCount} at or above the practice reference)</small></p>
           </div>
           <div class="tlp-card">
             <span class="tlp-eyebrow">Within 0.5 of the 4.5 practice reference</span>
@@ -124,7 +124,7 @@ export async function render(ctx) {
                 </button>`,
               )}
             </div>
-            <span class="tlp-muted" style="font-size:0.82rem">Showing ${visible.length} of ${analyzed.length}</span>
+            <span class="tlp-muted" style="font-size:1rem">Showing ${visible.length} of ${analyzed.length}</span>
           </div>
 
           <div class="tlp-table-wrap">
@@ -163,7 +163,7 @@ export async function render(ctx) {
                       </td>
                       <td><strong>${s.bottleneck.label}</strong> (${s.bottleneck.score})</td>
                       <td class="no-print">
-                        <button type="button" class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.3rem 0.75rem;font-size:0.8rem" data-sprint-id="${s.id}">
+                        <button type="button" class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.3rem 0.75rem;font-size:1rem" data-sprint-id="${s.id}">
                           Open 4-week plan
                         </button>
                       </td>
@@ -256,7 +256,7 @@ export async function render(ctx) {
                 (w) => `<div class="tlp-pride-element">
                   <strong>Week ${w.week}: ${esc(w.focus)}</strong>
                   <div style="margin-top:0.5rem">
-                    <a class="tlp-btn tlp-btn-ghost" style="min-height:34px;padding:0.3rem 0.85rem;font-size:0.82rem" href="${BASE}/${w.route}">${esc(w.cta)} →</a>
+                    <a class="tlp-btn tlp-btn-ghost" style="min-height:34px;padding:0.3rem 0.85rem;font-size:1rem" href="${BASE}/${w.route}">${esc(w.cta)} →</a>
                   </div>
                 </div>`,
               )

@@ -253,7 +253,7 @@ function spotBody(I, task, level) {
     <p class="cs-spot" lang="en">
       ${words.map((w, i) => html`<button type="button" class="cs-word ${solved && task.at.includes(i) ? "is-err" : ""} ${ui.pick === i && !solved ? "is-wrong" : ""}" data-sl-spot="${i}" ${solved ? raw("disabled") : ""}>${w}</button> `)}
     </p>
-    ${ui.wrong ? html`<p class="cs-next" role="status">${icon("arrow-right")} ${I.T("That part is fine. Read the sentence aloud and listen for what sounds off.", "Esa parte está bien. Lee la oración en voz alta y escucha qué suena raro.")}</p>` : ""}`;
+    ${ui.wrong ? html`<p class="cs-next" role="status">${icon("arrow-right")} ${I.T("That part is okay. Read the sentence out loud. Which part sounds wrong?", "Esa parte está bien. Lee la oración en voz alta. ¿Qué parte suena mal?")}</p>` : ""}`;
 }
 
 function fixBody(I, task, level) {
@@ -336,8 +336,8 @@ function hubHTML(ctx, I) {
         ),
         title: I.T("Sentence Lab", "Laboratorio de oraciones"),
         lead: I.T(
-          "Build sentences from tiles, join ideas, add details, and fix mistakes. A sentence machine shows how each part works. Nothing is timed.",
-          "Construye oraciones con fichas, une ideas, agrega detalles y corrige errores. Una máquina de oraciones muestra cómo funciona cada parte. Nada tiene tiempo límite.",
+          "Build sentences. Join ideas. Add details. Fix mistakes. There is no timer.",
+          "Construye oraciones. Une ideas. Añade detalles. Corrige errores. No hay reloj.",
         ),
         art: ART.sentences(
           I.S(

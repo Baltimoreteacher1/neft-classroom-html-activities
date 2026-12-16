@@ -113,7 +113,7 @@ export function stagePickerHTML(stage, suggestion, name = "stage", i18n = I) {
         : ""
     }
     <p class="fine">
-      ${T('Working "on my own" shows what you can do independently. Your teacher sees which kind of help you used.', "Trabajar «por mi cuenta» muestra lo que puedes hacer sin ayuda. Tu docente ve qué tipo de ayuda usaste.")}
+      ${T("\"On my own\" shows what you can do by yourself. Your teacher can see the help you used.", "\"Por mi cuenta\" muestra lo que puedes hacer sin ayuda. Tu docente puede ver la ayuda que usaste.")}
     </p>
   </fieldset>`;
 }
@@ -133,13 +133,13 @@ export function purposeBadgeHTML(stage, i18n = I) {
     ? html`<p class="purpose-badge is-independent">
         <span class="mode-pill">${icon("user")} ${T("Independent practice", "Práctica independiente")}</span>
         <span class="fine"
-          >${T("No supports open. Feedback comes after you submit. Classroom practice — not an ACCESS score.", "Sin apoyos abiertos. Los comentarios llegan después de que envíes. Práctica de clase, no un puntaje de ACCESS.")}</span
+          >${T("No help is open. You get feedback after you turn in your work. This is class practice. It is not an ACCESS score.", "No hay ayuda abierta. Recibes comentarios después de entregar tu trabajo. Es práctica de clase. No es un puntaje de ACCESS.")}</span
         >
       </p>`
     : html`<p class="purpose-badge">
-        <span class="mode-pill">${icon("bulb")} ${T("Instructional practice", "Práctica guiada")}</span>
+        <span class="mode-pill">${icon("bulb")} ${T("Practice with help", "Práctica con ayuda")}</span>
         <span class="fine"
-          >${T("Supports are open and recorded as supports. Classroom practice — not an ACCESS score.", "Los apoyos están abiertos y se anotan como apoyos. Práctica de clase, no un puntaje de ACCESS.")}</span
+          >${T("Help is open. We note the help you use. This is class practice. It is not an ACCESS score.", "La ayuda está abierta. Anotamos la ayuda que usas. Es práctica de clase. No es un puntaje de ACCESS.")}</span
         >
       </p>`;
 }
@@ -167,8 +167,8 @@ export function feedbackHTML(analysis, text, { patternHref = null, i18n = I } = 
     <div class="coach-head">
       <span class="coach-ico">${icon("sparkle")}</span>
       <div>
-        <h3>${T(`What your ${analysis.words}-word response shows`, `Lo que muestra tu respuesta de ${analysis.words} palabras`)}</h3>
-        <p class="fine">${T("Language Coach notes from the words on the page, made on this device.", "Notas del Language Coach sobre las palabras de la página, hechas en este dispositivo.")}</p>
+        <h3>${T(`What your ${analysis.words} words show`, `Lo que muestran tus ${analysis.words} palabras`)}</h3>
+        <p class="fine">${T("The Language Coach is a computer tool. It looks only at the words on this page. Nothing leaves this device.", "El Language Coach es una herramienta de computadora. Solo mira las palabras de esta página. Nada sale de este dispositivo.")}</p>
       </div>
     </div>
     <div class="coach-block is-strengths">
@@ -178,9 +178,9 @@ export function feedbackHTML(analysis, text, { patternHref = null, i18n = I } = 
           ? html`<ul class="coach-strengths">
               ${analysis.strengths.map((s) => html`<li><span class="dim-chip">${s.dimension}</span> ${s.text}</li>`)}
             </ul>`
-          : html`<p>${T("Write a little more and we can show you what you are doing well.", "Escribe un poco más y te mostraremos lo que haces bien.")}</p>`
+          : html`<p>${T("Write a little more. Then we can show you what you do well.", "Escribe un poco más. Luego podemos mostrarte lo que haces bien.")}</p>`
       }
-      ${text ? html`<p class="evidence-text" aria-label="${S("Your response with evidence marked", "Tu respuesta con la evidencia marcada")}">${highlightHTML(text, spansFor(analysis.strengths))}</p>` : ""}
+      ${text ? html`<p class="evidence-text" aria-label="${S("Your answer, with marks", "Tu respuesta, con marcas")}">${highlightHTML(text, spansFor(analysis.strengths))}</p>` : ""}
     </div>
     <div class="coach-block">
       <h4>${icon("flag")} ${T("Your next moves", "Tus próximos pasos")}</h4>
@@ -200,12 +200,12 @@ export function feedbackHTML(analysis, text, { patternHref = null, i18n = I } = 
               )}
             </ol>`
           : html`<p>
-              ${T("Nothing stands out as a next move. Reread your response aloud and keep the best parts.", "Nada destaca como próximo paso. Vuelve a leer tu respuesta en voz alta y conserva las mejores partes.")}
+              ${T("We have no tip right now. Read your answer out loud. Keep the best parts.", "No tenemos un consejo ahora. Lee tu respuesta en voz alta. Deja las mejores partes.")}
             </p>`
       }
     </div>
     <p class="fine coach-note">
-      ${T("These notes describe what is on the page. They do not judge whether your ideas are correct, and they are not a score.", "Estas notas describen lo que hay en la página. No juzgan si tus ideas son correctas y no son un puntaje.")}
+      ${T("These notes tell what is on the page. They cannot tell if your ideas are correct. They are not a score.", "Estas notas dicen lo que hay en la página. No pueden decir si tus ideas son correctas. No son un puntaje.")}
     </p>
   </div>`;
 }
@@ -342,7 +342,7 @@ export function bridgeContent(task, i18n = I) {
   }
   ${
     warnings.length
-      ? html`<h4>${T("Careful — false friends", "Cuidado: falsos amigos")}</h4>
+      ? html`<h4>${T("Be careful: these words look alike but mean different things", "Cuidado: estas palabras se parecen, pero significan cosas distintas")}</h4>
           <ul class="bridge-list">
             ${warnings.map((f) => html`<li><strong>${f.en}</strong> ≠ <span lang="es">${f.esFalse}</span><span class="fine">${f.warning}</span></li>`)}
           </ul>`

@@ -108,7 +108,7 @@ test("every retell renders its source mode, a planner and both ways to speak", a
       );
     } else assert.ok(root.querySelector(".source-text"));
     assert.doesNotMatch(text, COUNTDOWN);
-    assert.match(text, /Ensayo como el día de la prueba/);
+    assert.match(text, /Practica como el día de la prueba/);
   }
 });
 
@@ -222,7 +222,7 @@ test("oral reading shows only words read for students, and accuracy only in the 
     route: { view: "voice", id: "read", sub: id, tab: "teacher" },
   });
   assert.match(teacher.text, /40 of 60 words recognized; 5 skipped; 89%/);
-  assert.match(teacher.text, /records no reading rate/);
+  assert.match(teacher.text, /do not save how fast you read/);
   const hub = await renderText(ctxFor("en"));
   assert.ok(hub.root.querySelector(`a[href*="/voice/read/${id}"]`));
 });

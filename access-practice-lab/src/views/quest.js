@@ -83,7 +83,7 @@ function hubHTML(ctx, I, cat, qs) {
     <header class="sk-hero q-hero"><div class="sk-hero-copy">
       <p class="eyebrow">${icon("worlds")} ${I.T(`Grades ${band.replace("-", "–")} · speak, write, listen, read`, `Grados ${band.replace("-", "–")} · hablar, escribir, escuchar, leer`)}</p>
       <h1 tabindex="-1">${I.T("Language Quest", "Misión del lenguaje")}</h1>
-      <p class="lead">${I.T("Your words change what happens. Investigate, explain, tell stories and make arguments in nine worlds. No clock. Every mission asks you to produce real language, and to revise it.", "Tus palabras cambian lo que pasa. Investiga, explica, cuenta historias y argumenta en nueve mundos. Sin reloj. Cada misión te pide producir lenguaje de verdad y revisarlo.")}</p></div>
+      <p class="lead">${I.T("Your words change what happens. Pick one of nine worlds. Solve a problem, tell a story or share your idea. No clock. Say it or write it. Then make it better.", "Tus palabras cambian lo que pasa. Elige uno de nueve mundos. Resuelve un problema, cuenta una historia o comparte tu idea. Sin reloj. Dilo o escríbelo. Luego mejóralo.")}</p></div>
       <div class="sk-hero-art" aria-hidden="true">${raw(thumbSVG("lab") + thumbSVG("forge") + thumbSVG("map"))}</div></header>
     <section class="q-doors" aria-label="${I.S("Three ways to start", "Tres formas de empezar")}">
       <a class="card q-door" href="${questHref("quick", band)}" data-focus-first>${icon("clock")}<strong>${I.T("Quick Practice", "Práctica rápida")}</strong><span>${I.T("A focused 5 minutes. Pick a skill and go.", "5 minutos enfocados. Elige una destreza y empieza.")}</span></a>
@@ -139,7 +139,7 @@ function worldHTML(ctx, I, cat, qs, world) {
       <div class="q-world-copy"><h1 tabindex="-1">${bi(I, world.name)}</h1><p class="lead">${bi(I, world.tagline)}</p>
         <div class="q-coach-inline">${raw(portraitSVG(ch, "happy", { w: 72 }))}<p><strong>${ch.name}</strong> <span class="fine">${bi(I, ch.role)}</span><br />${bi(I, ch.lines.intro)}</p></div></div></header>
     <section class="panel"><h2>${I.T(`Missions for grades ${band.replace("-", "–")}`, `Misiones para los grados ${band.replace("-", "–")}`)}</h2>
-      ${mine.length ? html`<div class="q-grid">${mine.map((m) => missionCard(I, qs, cat, m, band))}</div>` : html`<p>${I.T("No mission here for this grade band yet. The other band's missions are below.", "Todavía no hay misión para este nivel. Abajo están las del otro nivel.")}</p>`}
+      ${mine.length ? html`<div class="q-grid">${mine.map((m) => missionCard(I, qs, cat, m, band))}</div>` : html`<p>${I.T("There is no mission here for your grades yet. You can try the missions below.", "Todavía no hay una misión aquí para tus grados. Puedes probar las misiones de abajo.")}</p>`}
       ${other.length ? html`<h3>${I.T(`Missions for grades ${other[0].band.replace("-", "–")}`, `Misiones para los grados ${other[0].band.replace("-", "–")}`)}</h3><div class="q-grid">${other.map((m) => missionCard(I, qs, cat, m, other[0].band))}</div>` : ""}</section>
     <p class="panel"><a class="btn" href="${world.link}">${icon("external")} ${I.T("Open the original adventure for this world", "Abrir la aventura original de este mundo")}</a></p>`;
 }
@@ -159,12 +159,12 @@ function introHTML(ctx, I, mission, cat, qs, character) {
       <p class="lead">${mission.narrative}</p><button type="button" class="btn small" data-say="${mission.narrative}">${icon("volume")} ${I.T("Hear the story", "Escuchar la historia")}</button></div></header>
     <section class="panel"><h2>${I.T("Your language goal", "Tu meta de lenguaje")}</h2><p>${bi(I, mission.objective)}</p>
       <h3>${I.T("I can…", "Puedo…")}</h3><ul class="q-success">${mission.success.map((s) => html`<li>${bi(I, s)}</li>`)}</ul>
-      <p class="fine">${I.T("Skills:", "Destrezas:")} ${mission.domains.map((d) => I.S(d, { Listening: "Comprensión auditiva", Reading: "Lectura", Speaking: "Expresión oral", Writing: "Escritura" }[d])).join(", ")}. ${I.T("Language functions:", "Funciones del lenguaje:")} ${mission.functions.join(", ")}.</p></section>
+      <p class="fine">${I.T("Skills:", "Destrezas:")} ${mission.domains.map((d) => I.S(d, { Listening: "Comprensión auditiva", Reading: "Lectura", Speaking: "Expresión oral", Writing: "Escritura" }[d])).join(", ")}. ${I.T("You will practice:", "Vas a practicar:")} ${mission.functions.join(", ")}.</p></section>
     <section class="panel"><h2>${I.T("How much support do you want to start with?", "¿Con cuánto apoyo quieres empezar?")}</h2>
       <p class="fine">${bi(I, sug.why)} ${I.T("This is only a starting point. You can change it any time.", "Es solo un punto de partida. Puedes cambiarlo cuando quieras.")}</p>
       <div class="q-rungs" role="radiogroup" aria-label="${I.S("Starting support", "Apoyo inicial")}">${RUNGS.map((r, i) => html`<button type="button" class="q-rung ${ui.pick.startRung === r ? "is-on" : ""}" role="radio" aria-checked="${String(ui.pick.startRung === r)}" data-q-act="pick-start" data-rung="${r}"><span class="q-rung-n" aria-hidden="true">${i + 1}</span>${bi(I, RUNG_COPY[r])}</button>`)}</div>
       <p><button type="button" class="btn btn-primary" data-q-act="start" data-focus-first>${I.T("Start the mission", "Empezar la misión")}</button></p>
-      ${qs.runs[mission.id]?.completed ? html`<p class="fine">${I.T("You have finished this mission before. Starting again keeps your earlier work in your portfolio.", "Ya terminaste esta misión. Si empiezas otra vez, tu trabajo anterior queda en tu portafolio.")}</p>` : ""}</section>
+      ${qs.runs[mission.id]?.completed ? html`<p class="fine">${I.T("You did this mission before. You can do it again. Your old work stays in your portfolio.", "Ya hiciste esta misión. Puedes hacerla otra vez. Tu trabajo anterior se queda en tu portafolio.")}</p>` : ""}</section>
     <aside class="panel">${coachHTML({ I, character })}</aside>`;
 }
 
@@ -182,7 +182,7 @@ function playerHTML(ctx, I, mission, cat, qs, run, character, demo) {
   let si = Math.min(run.stage || 0, mission.stages.length - 1);
   if (!stageAccessible(mission, run, si, demo)) si = 0;
   const stage = mission.stages[si];
-  const STAGE_NAME = { discover: ["Discover", "Descubre"], investigate: ["Investigate", "Investiga"], communicate: ["Communicate", "Comunica"], revise: ["Revise", "Revisa"], apply: ["Apply", "Aplica"] };
+  const STAGE_NAME = { discover: ["Discover", "Descubre"], investigate: ["Find out", "Descubre"], communicate: ["Communicate", "Comunica"], revise: ["Revise", "Revisa"], apply: ["Apply", "Aplica"] };
   const ending = run.completed ? mission.endings.find((e) => e.id === run.ending) || pickEnding(mission, run) : null;
   return html`${crumbs(I, band, bs(I, mission.title), bs(I, w.name))}
     ${demo ? html`<p class="q-demo" role="note">${icon("info")} ${I.T("Demo mode: nothing you do here is saved. Stages are open.", "Modo demostración: nada de lo que hagas aquí se guarda. Las etapas están abiertas.")}</p>` : ""}

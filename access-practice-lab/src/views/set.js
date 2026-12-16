@@ -66,7 +66,7 @@ export async function render(ctx) {
         <h1 id="set-h" tabindex="-1">${heading}</h1>
         <p class="lead">${I.T(`${set.ids.length} ${set.ids.length === 1 ? "activity" : "activities"}. No account and no name needed.`, `${set.ids.length} ${set.ids.length === 1 ? "actividad" : "actividades"}. No necesita cuenta ni nombre.`)}</p>
         <ol class="set-list">${set.ids.map((id) => html`<li>${titleOf(id)}</li>`)}</ol>
-        <p class="set-note">${I.T("Your answers stay on this device. At the end you get a short code to give your teacher. The code has no name in it.", "Sus respuestas se quedan en este dispositivo. Al final recibe un código corto para dárselo a su docente. El código no tiene su nombre.")}</p>
+        <p class="set-note">${I.T("Your answers stay on this device. At the end, you get a short code. Give it to your teacher. Your name is not in the code.", "Tus respuestas se quedan en este dispositivo. Al final recibes un código corto. Dáselo a tu docente. Tu nombre no está en el código.")}</p>
         <div class="set-actions">
           <button type="button" class="btn btn-primary" data-set-start>${started ? I.T("Continue the set", "Continuar el conjunto") : I.T("Start the set", "Empezar el conjunto")}</button>
           ${started ? html`<button type="button" class="btn" data-set-restart>${I.T("Start over", "Empezar de nuevo")}</button>` : ""}
@@ -98,7 +98,7 @@ export async function render(ctx) {
       <h1 id="set-h" tabindex="-1">${I.T("Your code", "Su código")}</h1>
       <p class="lead">${I.T(`You finished ${finished} of ${set.ids.length} activities.`, `Terminó ${finished} de ${set.ids.length} actividades.`)}</p>
       <ol class="set-list">${set.ids.map((id, i) => html`<li>${titleOf(id)} <span class="set-state">· ${I.T(RESULT_LABEL[values[i]].en, RESULT_LABEL[values[i]].es)}</span></li>`)}</ol>
-      ${finished === 0 ? html`<p role="status">${I.T("Do at least one activity first. A code with nothing finished is not useful to your teacher.", "Haga al menos una actividad primero. Un código sin nada terminado no le sirve a su docente.")}</p>` : ""}
+      ${finished === 0 ? html`<p role="status">${I.T("Do one activity first. Then you can get a code for your teacher.", "Primero haz una actividad. Luego puedes obtener un código para tu docente.")}</p>` : ""}
       <div class="set-tag">
         <label for="set-tag">${I.T("Number or letters from your teacher (optional)", "Número o letras de su docente (opcional)")}</label><br />
         <input id="set-tag" type="text" maxlength="${MAX_TAG}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="set-tag-note" />
@@ -110,7 +110,7 @@ export async function render(ctx) {
         <button type="button" class="btn btn-primary" data-set-copy>${I.T("Copy my code", "Copiar mi código")}</button>
         ${firstOpen >= 0 ? html`<a class="btn" href="${playHref(set, registry, firstOpen)}">${I.T("Finish the rest", "Terminar el resto")}</a>` : ""}
       </div>
-      <p class="set-note">${I.T("This code is a receipt that checks for typing mistakes. It is not a secret and it cannot prove who did the work. It holds no name and no answers, only which activities you finished and a rough result for each. Nothing was sent anywhere.", "Este código es un recibo que detecta errores al escribir. No es un secreto y no puede probar quién hizo el trabajo. No tiene nombre ni respuestas, solo qué actividades terminó y un resultado aproximado de cada una. No se envió nada a ningún lugar.")}</p>
+      <p class="set-note">${I.T("Give this code to your teacher. It shows which activities you finished and about how you did. It does not have your name or your answers. It cannot prove who did the work. Nothing was sent anywhere.", "Da este código a tu docente. Muestra qué actividades terminaste y más o menos cómo te fue. No tiene tu nombre ni tus respuestas. No puede probar quién hizo el trabajo. No se envió nada a ninguna parte.")}</p>
     </section>`,
   };
 }

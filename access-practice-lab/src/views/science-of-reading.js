@@ -995,7 +995,7 @@ export async function render(ctx = {}) {
 
             <div class="sor-section-banner" style="border:none;margin-bottom:1rem;padding:0">
               <h4 style="font-family:'Fraunces',Georgia,serif;font-size:1.25rem;color:var(--brand);margin:0 0 0.5rem">The Vowel Valley (Front Smile to Low Open to Back Round)</h4>
-              <p style="font-size:0.9375rem;color:var(--ink-2)">The mouth drawings and word examples are approximations. Vowel sounds vary across English dialects; use the pronunciation your students hear in their community and compare patterns without calling one accent incorrect.</p>
+              <p style="font-size:1.0625rem;color:var(--ink-2)">The mouth drawings and word examples are approximations. Vowel sounds vary across English dialects; use the pronunciation your students hear in their community and compare patterns without calling one accent incorrect.</p>
             </div>
 
             <div class="sor-vowel-valley-grid">
@@ -1015,7 +1015,7 @@ export async function render(ctx = {}) {
 
             <div class="sor-section-banner" style="border:none;margin:2rem 0 1rem;padding:0">
               <h4 style="font-family:'Fraunces',Georgia,serif;font-size:1.25rem;color:var(--brand);margin:0 0 0.5rem">Consonant sounds: manner, voicing, and mouth position</h4>
-              <p style="font-size:0.9375rem;color:var(--ink-2)">Tap any voiced or unvoiced badge to test it in the Mouth Coach above and compare throat vibration!</p>
+              <p style="font-size:1.0625rem;color:var(--ink-2)">Tap any voiced or unvoiced badge to test it in the Mouth Coach above and compare throat vibration!</p>
             </div>
 
             <div class="sor-consonants-grid">
@@ -1030,7 +1030,7 @@ export async function render(ctx = {}) {
                       return `
                         <div class="consonant-row">
                           <button type="button" class="badge-unvoiced is-clickable" data-inspect-cons="${esc(uSym)}|${esc(uWord)}|${esc(p.place)}|${esc(p.shape || cat.shape)}|${esc(cat.airflow)}|false">${esc(p.unvoiced)}</button>
-                          <span style="color:#64748b;font-size:0.75rem;font-weight:700">vs</span>
+                          <span style="color:#64748b;font-size:1rem;font-weight:700">vs</span>
                           <button type="button" class="badge-voiced is-clickable" data-inspect-cons="${esc(vSym)}|${esc(vWord)}|${esc(p.place)}|${esc(p.shape || cat.shape)}|${esc(cat.airflow)}|true">${esc(p.voiced)}</button>
                           <small>${esc(p.place)}</small>
                         </div>
@@ -1092,7 +1092,7 @@ export async function render(ctx = {}) {
             </div>
 
             <div class="sor-mapping-controls">
-              <span style="font-weight:700;font-size:0.9375rem;color:var(--ink)">Choose a word to map:</span>
+              <span style="font-weight:700;font-size:1.0625rem;color:var(--ink)">Choose a word to map:</span>
               ${filteredMappingKeys.map((k) => `
                 <button type="button" class="word-picker-btn ${k === state.mappedWord ? "active" : ""} ${MAPPING_WORDS[k].hearts.length ? "is-heart" : ""}" data-sor-map-word="${k}" aria-pressed="${k === state.mappedWord}">
                   ${esc(k)} <small>(Gr ${esc(MAPPING_WORDS[k].grade)})</small> ${MAPPING_WORDS[k].hearts.length ? `${icon("star")}` : ""}
@@ -1179,7 +1179,7 @@ export async function render(ctx = {}) {
 
             <div class="sor-chopper-box">
               <h4>Syllable Division Chopper Workbench</h4>
-              <p style="margin:0 0 1rem;font-size:0.9375rem;color:#78350f">
+              <p style="margin:0 0 1rem;font-size:1.0625rem;color:#78350f">
                 Study the vowels and consonants, choose a possible split, then say the word parts. Use the pattern to test a reading, not as a rule that fits every word:
               </p>
 

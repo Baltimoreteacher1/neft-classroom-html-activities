@@ -204,7 +204,7 @@ export function predictHTML(I, t, rec) {
       ${I.T("Put them in order: what do you predict?", "Ordénalos: ¿qué predices?")}
     </h2>
     <p class="slx-steps">
-      ${I.T(`Number 1 is the one you think will have the most ${unit.en}. Use the arrows to move them.`, `El número 1 es el que crees que tendrá más ${unit.es}. Usa las flechas para moverlos.`)}
+      ${I.T(`Put them in order. Number 1 is the one you think will have the most ${unit.en}. Use the arrows to move them.`, `Ponlos en orden. El número 1 es el que crees que tendrá más ${unit.es}. Usa las flechas para moverlos.`)}
     </p>
     ${orderListHTML(I, cd, predictionOrder(cd, rec), { controls: true })}
     <p class="fine">

@@ -16,12 +16,12 @@ const STYLE = `
 .st-fit-goal:focus-within{outline:3px solid var(--focus,#1a56db);outline-offset:2px}
 .st-fit-goal input{margin-top:.2rem;width:1.25rem;height:1.25rem;flex:none}
 .st-fit-goal b{display:block}
-.st-fit-goal span span{display:block;color:var(--ink-3);font-size:.9375rem}
+.st-fit-goal span span{display:block;color:var(--ink-3);font-size:1.0625rem}
 .st-fit-pages{display:flex;gap:1rem;flex-wrap:wrap;margin:0;padding:0;list-style:none}
 .st-fit-page{display:grid;gap:.25rem;justify-items:start;max-width:11rem}
 .st-fit-clip{position:relative;overflow:hidden;border:1.5px solid var(--line-control);background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .st-fit-clip iframe{position:absolute;left:0;top:0;width:816px;height:1056px;border:0;transform-origin:0 0;pointer-events:none}
-.st-fit-page small{color:var(--ink-3);font-size:.875rem}
+.st-fit-page small{color:var(--ink-3);font-size:1.0625rem}
 .st-fit-notes{margin:0;padding-left:1.25rem;display:grid;gap:.25rem}
 .st-fit-alt[hidden]{display:none}
 .st-fit-alt{border:1.5px solid var(--line);border-radius:var(--radius,8px);padding:.75rem 1rem;display:grid;gap:.5rem}

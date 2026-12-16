@@ -115,8 +115,8 @@ async function hubHTML(ctx, I, st) {
       ),
       title: I.T("Newsroom", "Sala de redacción"),
       lead: I.T(
-        `Be the reporter. Pick one of ${promptsFor(band).length} story prompts, plan it, write it, read it aloud, and publish your own front page. Everything stays on this device.`,
-        `Sé el reportero. Elige uno de ${promptsFor(band).length} temas, planéalo, escríbelo, léelo en voz alta y publica tu propia portada. Todo se queda en este dispositivo.`,
+        `You are the reporter! Pick one of ${promptsFor(band).length} stories. Plan it, write it and read it out loud. Then make your own front page. Everything stays on this device.`,
+        `¡Tú eres el reportero! Elige una de ${promptsFor(band).length} historias. Planéala, escríbela y léela en voz alta. Luego haz tu propia portada. Todo se queda en este dispositivo.`,
       ),
       art: raw(heroArt("newsroom")),
     })}
@@ -206,7 +206,7 @@ function notesHTML(I, p, open = true) {
   if (!p.notes?.length) return "";
   return html`<details class="wl-details nr-notes" ${open ? raw("open") : ""}>
     <summary>${icon("list")} ${I.T("Reporter's notes", "Notas del reportero")}</summary>
-    <p class="fine">${I.T("These are your facts. Use at least three, and say them in your own words. The people in this packet are made up for practice.", "Estos son tus datos. Usa al menos tres y dilos con tus propias palabras. Las personas de este paquete son inventadas para practicar.")}</p>
+    <p class="fine">${I.T("These are your facts. Use three or more. Say them in your own words. The people here are made up.", "Estos son tus datos. Usa tres o más. Dilos con tus propias palabras. Las personas aquí son inventadas.")}</p>
     <ul lang="en">
       ${p.notes.map((n) => html`<li>${n}</li>`)}
     </ul>
@@ -340,7 +340,7 @@ async function readHTML(ctx, I, st, p, s, level) {
           </p>`
     }
     <p>
-      ${I.T("Read it like a reporter: clear voice, short pauses at commas and periods. Record, listen, and record again if you want a better take. Nothing is timed.", "Léela como un reportero: voz clara y pausas cortas en comas y puntos. Graba, escucha y vuelve a grabar si quieres una mejor toma. Nada tiene tiempo.")}
+      ${I.T("Read it like a reporter. Use a clear voice. Stop a little at commas and periods. Record it. Listen. Record again if you want.", "Léelo como un reportero. Usa una voz clara. Para un poco en las comas y los puntos. Grábalo. Escucha. Graba otra vez si quieres.")}
     </p>
     ${recorderHTML(key, { recording: isRecording(key), i18n: I })}
     ${

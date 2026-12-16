@@ -68,7 +68,7 @@ try {
     await level.selectOption({ index: Number(value) === 1 ? 0 : Number(value) - 1 });
   const response = page.locator(".mlw-panel textarea");
   await response.fill("I used percent because the part is out of the whole.");
-  await page.getByRole("button", { name: "Copy my response" }).click();
+  await page.getByRole("button", { name: "Copy my answer" }).click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
     "I used percent because the part is out of the whole.",

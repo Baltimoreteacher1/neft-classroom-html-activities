@@ -27,12 +27,12 @@ const MOVE_ES = {
 
 const PACE_NONE = {
   "no-recording": [
-    "There is no recording for this take, so there is nothing to say about pace.",
-    "No hay grabación de este intento, así que no hay nada que decir sobre el ritmo.",
+    "There is no recording, so we cannot show your speed.",
+    "No hay grabación, así que no podemos mostrar tu velocidad.",
   ],
   mismatch: [
-    "The words and the recording do not seem to match, so pace is not shown. Check the words above.",
-    "Las palabras y la grabación no parecen coincidir, así que no se muestra el ritmo. Revisa las palabras de arriba.",
+    "The words and the recording do not match. Check the words above. We cannot show your speed yet.",
+    "Las palabras y la grabación no coinciden. Revisa las palabras de arriba. Todavía no podemos mostrar tu velocidad.",
   ],
   "too-short": [
     "The take is too short to describe pace.",
@@ -54,8 +54,8 @@ function transcriptHTML(fb, I) {
 function paceHTML(pace, I) {
   if (pace.wpm)
     return I.T(
-      `About ${pace.wpm} words a minute; longest stretch without a pause ${pace.longestRun} seconds. This is information about this take, not a score — there is no right speed.`,
-      `Unas ${pace.wpm} palabras por minuto; el tramo más largo sin pausa fue de ${pace.longestRun} segundos. Es información sobre este intento, no un puntaje: no hay una velocidad correcta.`,
+      `About ${pace.wpm} words a minute. Your longest part without a stop was ${pace.longestRun} seconds. This is not a score. There is no right speed.`,
+      `Unas ${pace.wpm} palabras por minuto. Tu parte más larga sin parar fue de ${pace.longestRun} segundos. Esto no es un puntaje. No hay una velocidad correcta.`,
     );
   const t = PACE_NONE[pace.reason] || [
     "Pace could not be measured for this take.",
@@ -88,7 +88,7 @@ export function whatISaidHTML({ transcript, task, audio, stage, typed, sttAvaila
   const none = I.T("none yet", "ninguna todavía");
   return html`<section class="panel sf-panel" id="spk-said" aria-labelledby="sfTitle">
     <h3 id="sfTitle">${icon("speaking")} ${I.T("What I said", "Lo que dije")}</h3>
-    ${typed ? html`<p class="fine">${icon("info")} ${sttAvailable ? I.T("These are the words you typed.", "Estas son las palabras que escribiste.") : I.T("Speech recognition is not available in this browser, so this uses the words you typed.", "El reconocimiento de voz no está disponible en este navegador, así que se usan las palabras que escribiste.")}</p>` : ""}
+    ${typed ? html`<p class="fine">${icon("info")} ${sttAvailable ? I.T("These are the words you typed.", "Estas son las palabras que escribiste.") : I.T("This browser cannot turn speech into words. We used the words you typed.", "Este navegador no puede convertir la voz en palabras. Usamos las palabras que escribiste.")}</p>` : ""}
     ${transcriptHTML(fb, I)}
     <p class="fine sf-key">
       <mark class="sf-bank">${I.T("word bank", "banco de palabras")}</mark>

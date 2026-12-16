@@ -35,13 +35,13 @@ export function readHTML(ctx, I, id) {
         <header class="act-head">
           <p class="act-context">${icon("reading")} ${I.T("Oral reading", "Lectura en voz alta")}</p>
           <h1 tabindex="-1">${title}</h1>
-          <p class="lead">${I.T("Read the passage out loud. The words light up as you read them. Read at your own pace: nothing is timed.", "Lee el texto en voz alta. Las palabras se iluminan mientras las lees. Lee a tu ritmo: nada tiene tiempo límite.")}</p>
+          <p class="lead">${I.T("Read the text out loud. The words light up as you read. Go as slow as you want.", "Lee el texto en voz alta. Las palabras se iluminan mientras lees. Ve tan despacio como quieras.")}</p>
         </header>
         ${
           teacher
             ? html`<section class="panel teacher-review"><h2>${I.T("Teacher view", "Vista del docente")}</h2>
                 ${saved ? html`<p>${I.T(`Last reading on this device (${saved.at}): ${saved.matched} of ${saved.total} words recognized; ${saved.skipped} skipped${acc === null ? "" : `; ${acc}% of the words reached were read`}.`, `Última lectura en este dispositivo (${saved.at}): ${saved.matched} de ${saved.total} palabras reconocidas; ${saved.skipped} omitidas${acc === null ? "" : `; se leyó el ${acc}% de las palabras alcanzadas`}.`)}</p>
-                  <p class="fine">${I.T("Recognition can mishear accents and names. This is a practice signal, not a fluency score, and the lab records no reading rate.", "El reconocimiento puede oír mal los acentos y los nombres. Es una señal de práctica, no una puntuación de fluidez, y el laboratorio no registra una velocidad de lectura.")}</p>` : html`<p class="fine">${I.T("No reading has been saved on this device yet.", "Todavía no se ha guardado ninguna lectura en este dispositivo.")}</p>`}
+                  <p class="fine">${I.T("The computer can mishear accents and names. This is only practice. It is not a reading score. We do not save how fast you read.", "La computadora puede oír mal los acentos y los nombres. Esto es solo práctica. No es un puntaje de lectura. No guardamos qué tan rápido lees.")}</p>` : html`<p class="fine">${I.T("No reading has been saved on this device yet.", "Todavía no se ha guardado ninguna lectura en este dispositivo.")}</p>`}
               </section>`
             : ""
         }

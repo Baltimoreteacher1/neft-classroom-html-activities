@@ -38,7 +38,7 @@ export function inspectorHTML(I, ui, level) {
   const spot = spotOf(ui.spot);
   if (!spot)
     return html`<p class="fine mk-inspect-empty">
-      ${I.T("Choose a glowing spot in the picture to look closer. Each one adds a word to your basket.", "Elige un punto brillante en el dibujo para mirar de cerca. Cada uno agrega una palabra a tu canasta.")}
+      ${I.T("Tap a glowing spot in the picture. Each spot adds a word to your basket.", "Toca un punto brillante en la imagen. Cada punto añade una palabra a tu canasta.")}
     </p>`;
   const w = spot.word;
   return html`<section class="mk-inspect" aria-labelledby="mk-inspect-h">
@@ -163,7 +163,7 @@ const bankHTML = (I, list) =>
 function lookHTML(I, st, level) {
   const need = SPOTS_NEEDED[level];
   return html`<p>
-      ${level === "A" ? I.T("Tap the glowing spots in the picture. Hear each word and see its picture.", "Toca los puntos brillantes del dibujo. Escucha cada palabra y mira su dibujo.") : level === "B" ? I.T("Read the signs and look at the food. Each spot adds a word to your basket.", "Lee los letreros y mira la comida. Cada punto agrega una palabra a tu canasta.") : I.T("Read every sign closely. You will need the prices, the hours and the offer to make decisions later.", "Lee cada letrero con atención. Necesitarás los precios, el horario y la oferta para decidir después.")}
+      ${level === "A" ? I.T("Tap the glowing spots in the picture. Hear each word and see its picture.", "Toca los puntos brillantes del dibujo. Escucha cada palabra y mira su dibujo.") : level === "B" ? I.T("Read the signs and look at the food. Each spot adds a word to your basket.", "Lee los letreros y mira la comida. Cada punto agrega una palabra a tu canasta.") : I.T("Read every sign. Look for the prices, the hours and the offer. You will use them later.", "Lee cada letrero. Busca los precios, el horario y la oferta. Los usarás después.")}
     </p>
     <p class="mk-count">
       <b>${Math.min(st.seen.length, need)} / ${need}</b>
@@ -216,7 +216,7 @@ function compareHTML(I, st, ui, level) {
   const target = level === "A" ? "hours" : level === "B" ? "bakery-sign" : "bakery-sign";
   const also = level === "C" ? "recipe" : null;
   return html`<p>
-      ${level === "C" ? I.T("Compare the offer on the bakery board with what the recipe needs. Then decide.", "Compara la oferta de la pizarra de la panadería con lo que necesita la receta. Luego decide.") : I.T("Read the sign in the picture, then answer.", "Lee el letrero del dibujo y luego responde.")}
+      ${level === "C" ? I.T("Read the offer on the bakery board. Read what the recipe needs. Then decide.", "Lee la oferta en el tablero de la panadería. Lee lo que necesita la receta. Luego decide.") : I.T("Read the sign in the picture, then answer.", "Lee el letrero del dibujo y luego responde.")}
     </p>
     <div class="wl-actions">
       <button type="button" class="btn small" data-mk-open="${target}">
@@ -234,7 +234,7 @@ function shopHTML(I, st, ui, level) {
   const stalls = STALLS.filter((s) => s.id !== "all");
   const needMet = (id) => !r.missing.includes(id);
   return html`<p>
-      ${level === "C" ? I.T("Buy everything the recipe needs and stay inside $10.00. Compare before you choose: you will explain your choices later.", "Compra todo lo que necesita la receta sin pasar de $10.00. Compara antes de elegir: después explicarás tus decisiones.") : I.T("Buy what the recipe needs. Spend $10.00 or less.", "Compra lo que necesita la receta. Gasta $10.00 o menos.")}
+      ${level === "C" ? I.T("Buy everything the recipe needs. Spend $10.00 or less. Look at the prices before you choose. You will tell why later.", "Compra todo lo que necesita la receta. Gasta $10.00 o menos. Mira los precios antes de elegir. Después dirás por qué.") : I.T("Buy what the recipe needs. Spend $10.00 or less.", "Compra lo que necesita la receta. Gasta $10.00 o menos.")}
     </p>
     <div class="mk-shop">
       <div class="city-box mk-recipe">
@@ -314,8 +314,8 @@ function cartFeedbackHTML(I, r) {
   if (r.over)
     notes.push(
       I.T(
-        `The basket is ${money(r.over)} over the budget. Compare the prices and find a cheaper choice.`,
-        `La canasta se pasa del presupuesto por ${money(r.over)}. Compara los precios y busca una opción más barata.`,
+        `You are ${money(r.over)} over $10.00. Look at the prices. Find something that costs less.`,
+        `Te pasaste ${money(r.over)} de $10.00. Mira los precios. Busca algo que cueste menos.`,
       ),
     );
   if (r.extras.length && r.over)
@@ -344,7 +344,7 @@ function speakHTML(I, st, ui, level) {
     </div>
     ${ui.model ? html`<p class="mk-model">${tgt(ui, s.model)}</p>` : ""}
     <p>
-      ${I.T("Say your question aloud, to yourself, a partner or your teacher. Say it two times: the second time, add one more detail.", "Di tu pregunta en voz alta, para ti, para un compañero o para tu docente. Dila dos veces: la segunda vez, agrega un detalle más.")}
+      ${I.T("Say your question out loud two times. The second time, add one more detail.", "Di tu pregunta en voz alta dos veces. La segunda vez, añade un detalle más.")}
     </p>
     ${recorderHTML(SPEAK_KEY, { i18n: I, recording: isRecording(SPEAK_KEY) })}
     <div class="wl-actions">

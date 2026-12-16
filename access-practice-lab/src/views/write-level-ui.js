@@ -21,7 +21,7 @@ export function levelBannerHTML(I, plan, { changedStage = false } = {}) {
     <div>
       <p><strong>${I.T("Your teacher set this task for", "Tu docente preparó esta tarea para")} ${levelTitle(I, plan)}.</strong></p>
       <ul class="level-changes">${plan.changes.map(([en, es]) => html`<li>${I.T(en, es)}</li>`)}</ul>
-      ${changedStage ? html`<p class="fine">${I.T("You chose a different help setting, so the usual supports for that setting are shown instead.", "Elegiste otra opción de ayuda, así que se muestran los apoyos habituales de esa opción.")}</p>` : ""}
+      ${changedStage ? html`<p class="fine">${I.T("You picked a different help setting. You will see the help for that setting.", "Elegiste otra opción de ayuda. Verás la ayuda de esa opción.")}</p>` : ""}
       <p class="fine">${I.T(LEVEL_NOTE[0], LEVEL_NOTE[1])}</p>
     </div>
   </aside>`;
@@ -35,7 +35,7 @@ export function levelSupportsHTML(I, task, plan) {
       disclosure(
         "lvl-frames",
         I.T("Sentence frames", "Marcos de oraciones"),
-        html`<p class="fine">${I.T(`Write these ${plan.frames.length} sentences. Tap a frame to add it, then fill the blanks.`, `Escribe estas ${plan.frames.length} oraciones. Toca un marco para agregarlo y llena los espacios.`)}</p><ul class="frames inline">${plan.frames.map((f) => chip(f, true))}</ul>`,
+        html`<p class="fine">${I.T(`Write these ${plan.frames.length} sentences. Tap a sentence starter to add it. Then fill in the blanks.`, `Escribe estas ${plan.frames.length} oraciones. Toca un inicio de oración para añadirlo. Luego llena los espacios.`)}</p><ul class="frames inline">${plan.frames.map((f) => chip(f, true))}</ul>`,
         { open: true },
       ),
     );
@@ -44,7 +44,7 @@ export function levelSupportsHTML(I, task, plan) {
       disclosure(
         "lvl-starters",
         I.T("Sentence starters", "Inicios de oraciones"),
-        html`<p class="fine">${I.T("Start each sentence with one of these, then finish it in your own words.", "Empieza cada oración con uno de estos y termínala con tus propias palabras.")}</p><ul class="frames inline">${plan.starters.map((f) => chip(f.replace(/\s…$/, ""), true))}</ul>`,
+        html`<p class="fine">${I.T("Start each sentence with one of these. Then finish it in your own words.", "Empieza cada oración con una de estas frases. Luego termínala con tus propias palabras.")}</p><ul class="frames inline">${plan.starters.map((f) => chip(f.replace(/\s…$/, ""), true))}</ul>`,
         { open: true },
       ),
     );
@@ -76,18 +76,18 @@ export function levelSupportsHTML(I, task, plan) {
       disclosure(
         "lvl-home",
         html`${icon("language")} ${I.T("Directions in Spanish", "Instrucciones en español")}`,
-        html`${task.scenarioEs ? html`<p lang="es">${task.scenarioEs}</p>` : ""}${task.promptEs ? html`<p lang="es"><strong>${task.promptEs}</strong></p>` : ""}<p class="fine">${I.T("You can plan in any language you know. Your final writing is in English.", "Puedes planear en cualquier idioma que sepas. Tu escritura final es en inglés.")}</p>`,
+        html`${task.scenarioEs ? html`<p lang="es">${task.scenarioEs}</p>` : ""}${task.promptEs ? html`<p lang="es"><strong>${task.promptEs}</strong></p>` : ""}<p class="fine">${I.T("You can plan in any language. Write your final copy in English.", "Puedes planear en cualquier idioma. Escribe tu copia final en inglés.")}</p>`,
         { open: plan.homeLanguage === "open" },
       ),
     );
   }
   if (plan.sayFirst) {
-    parts.push(html`<p class="own-note level-say">${icon("volume")}<span>${I.T(`Say ${plan.sayFirst} out loud before you write it. Then write what you said.`, `Di ${plan.sayFirst === "each sentence" ? "cada oración" : "tu afirmación"} en voz alta antes de escribirla. Luego escribe lo que dijiste.`)}</span></p>`);
+    parts.push(html`<p class="own-note level-say">${icon("volume")}<span>${I.T(`Say ${plan.sayFirst} out loud first. Then write what you said.`, `Di ${plan.sayFirst === "each sentence" ? "cada oración" : "tu afirmación"} en voz alta antes de escribirla. Luego escribe lo que dijiste.`)}</span></p>`);
   }
   if (plan.model === "available") {
     parts.push(
       html`<details class="studio-disc" data-model data-d="model">
-        <summary>${icon("star")} ${I.T("See a model response", "Ver una respuesta modelo")}</summary>
+        <summary>${icon("star")} ${I.T("See an example answer", "Ver una respuesta de ejemplo")}</summary>
         <div class="disc-body"><p class="fine">${I.T("Opening the model is saved as extra support.", "Abrir el modelo se guarda como apoyo extra.")}</p><p class="portfolio-response">${task.stages.guided.model}</p></div>
       </details>`,
     );
@@ -107,7 +107,7 @@ export function levelSupportsHTML(I, task, plan) {
   const title = I.S(`Supports for level ${plan.level}`, `Apoyos para el nivel ${plan.level}`);
   return html`<section class="panel supports-panel level-supports" aria-label="${title}">
     <h3>${icon("bulb")} ${I.T("Supports for this level", "Apoyos para este nivel")} <span class="tag">${levelTitle(I, plan)}</span></h3>
-    ${plan.level >= 5 && !plan.bank.words.length ? html`<p class="own-note">${icon("user")}<span>${I.T("This level has no frames or word bank. Your sources, your notes and the checklist are here.", "Este nivel no tiene marcos ni banco de palabras. Aquí están tus fuentes, tus notas y la lista de metas.")}</span></p>` : ""}
+    ${plan.level >= 5 && !plan.bank.words.length ? html`<p class="own-note">${icon("user")}<span>${I.T("There are no sentence starters or word bank here. Use your sources, your notes and the checklist.", "Aquí no hay inicios de oración ni banco de palabras. Usa tus fuentes, tus notas y la lista.")}</span></p>` : ""}
     ${parts}
   </section>`;
 }

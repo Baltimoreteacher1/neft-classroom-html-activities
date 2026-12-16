@@ -199,7 +199,7 @@
   border-radius: var(--radius);
   background: var(--status-warning-bg);
   color: var(--ink);
-  font-size: 0.975rem;
+  font-size: 1.0625rem;
 }
 .window-card .ico {
   color: var(--writing);
@@ -269,7 +269,7 @@
 }
 .session-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: var(--s-3);
 }
 .session-list {
@@ -285,7 +285,7 @@
   border-top: 1px solid var(--line);
 }
 .session-domain {
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--ink-3);
 }
@@ -469,9 +469,7 @@
 }
 .room-next {
   margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  display: block;
   overflow: hidden;
 }
 
@@ -530,7 +528,7 @@
 }
 .studio-card > span > span {
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   line-height: 1.4;
 }
 .klu-practice {
@@ -547,7 +545,7 @@
 }
 .domain-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--s-3);
   margin: var(--s-3) 0;
 }
@@ -694,7 +692,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  font-size: 0.92rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--ink);
 }
@@ -752,7 +750,7 @@
   line-height: 1.25;
 }
 .learn-tab-text small {
-  font-size: 0.82rem;
+  font-size: 1rem;
   color: var(--ink-2);
 }
 .learn-tab-check {
@@ -784,7 +782,7 @@
 .cycle-pill {
   padding: 0.3rem 0.7rem;
   border-radius: var(--radius-sm);
-  font-size: 0.84rem;
+  font-size: 1rem;
   font-weight: 700;
   background: var(--surface-2);
   color: var(--ink-2);
@@ -1014,7 +1012,7 @@
   gap: 0.55rem;
   margin: 0 0 var(--s-2);
   color: var(--room-ink, var(--ink-2));
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -1139,7 +1137,7 @@
 .ll-hero .session-summary {
   margin: var(--s-4) 0 0;
   color: var(--on-brand);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   max-width: 42ch;
 }
 
@@ -1245,7 +1243,7 @@
   margin: 0 0 var(--s-3);
   color: var(--room-ink);
   font-weight: 700;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .ll-preview .listen-player {
   margin: 0 0 var(--s-2);
@@ -1306,7 +1304,7 @@
   gap: 0.5rem;
   align-items: flex-start;
   margin: var(--s-3) 0 var(--s-2);
-  font-size: 0.975rem;
+  font-size: 1.0625rem;
 }
 .ll-preview-feedback.is-right {
   color: var(--right);
@@ -1316,7 +1314,7 @@
 }
 .ll-alt {
   margin: var(--s-2) 0 0;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .ll-alt p {
   margin: var(--s-2) 0 0;
@@ -1418,7 +1416,7 @@
 .ll-portal-studio {
   margin: 0;
   font-weight: 700;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   color: var(--room-ink);
 }
 .ll-portal .room-name {
@@ -1591,7 +1589,7 @@
   border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
   background: var(--surface);
   color: var(--speaking-ink);
-  font: italic 500 0.95rem var(--font-display);
+  font: italic 500 1.0625rem var(--font-display);
   white-space: nowrap;
   box-shadow: var(--shadow-card);
 }
@@ -1727,7 +1725,7 @@
   border-top-color: var(--ocean-200);
 }
 .ll-world .ll-world-more {
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .ll-world a:not(.btn) {
   color: var(--ivory);
@@ -1959,7 +1957,7 @@ body[data-lab-band="3-5"] .ll-portal .room-name {
   font-size: clamp(1.7rem, 1.35rem + 1vw, 2.2rem);
 }
 body[data-lab-band="6-8"] .ll-portal .room-blurb {
-  font-size: 0.975rem;
+  font-size: 1.0625rem;
 }
 
 /* ── responsive: deliberate collapses, never just a stack ────────────────── */
@@ -2059,7 +2057,7 @@ body[data-lab-band="6-8"] .ll-portal .room-blurb {
   align-items: baseline;
   padding: 0.35rem 0;
   color: var(--on-brand);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .ll-legend li::before {
   content: "";

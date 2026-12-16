@@ -180,8 +180,8 @@ function badges(stats, streak, days, extra) {
       icon: "retry",
       name: I.T("Thoughtful Reviser", "Revisión reflexiva"),
       how: I.T(
-        "Read specific feedback and revise your response.",
-        "Lee comentarios específicos y revisa tu respuesta.",
+        "Read your feedback. Then make your answer better.",
+        "Lee tus comentarios. Luego mejora tu respuesta.",
       ),
     },
     {
@@ -189,8 +189,8 @@ function badges(stats, streak, days, extra) {
       icon: "flag",
       name: I.T("On my own", "Por mi cuenta"),
       how: I.T(
-        "Write or speak a first attempt with no frames, word bank or model.",
-        "Escribe o habla en un primer intento sin estructuras, banco de palabras ni modelo.",
+        "Write or speak a first try with no sentence starters, word bank or example.",
+        "Escribe o habla un primer intento sin inicios de oración, banco de palabras ni ejemplo.",
       ),
     },
     {
@@ -198,8 +198,8 @@ function badges(stats, streak, days, extra) {
       icon: "bookmark",
       name: I.T("Evidence Finder", "Buscador de evidencia"),
       how: I.T(
-        "Use details from a source to support your response.",
-        "Usa detalles de una fuente para apoyar tu respuesta.",
+        "Use details from a source in your answer.",
+        "Usa detalles de una fuente en tu respuesta.",
       ),
     },
     {
@@ -216,8 +216,8 @@ function badges(stats, streak, days, extra) {
       icon: "mission",
       name: I.T("Mission complete", "Misión cumplida"),
       how: I.T(
-        "Finish all phases of an academic mission.",
-        "Termina todas las fases de una misión académica.",
+        "Finish every part of a mission.",
+        "Termina todas las partes de una misión.",
       ),
     },
     {
@@ -282,8 +282,8 @@ function stopMilestones(routes, familyStreak) {
       icon: "calendar",
       name: ["Three-week streak", "Tres semanas seguidas"],
       how: [
-        "Finish at least one Family Trip stop in each of three consecutive weeks.",
-        "Termina al menos una parada del viaje familiar en cada una de tres semanas consecutivas.",
+        "Do one Family Trip stop or more each week, three weeks in a row.",
+        "Haz una parada o más del viaje familiar cada semana, tres semanas seguidas.",
       ],
     },
     {
@@ -320,7 +320,7 @@ function portfolioHTML(band, saved) {
       </p>
       <h1 tabindex="-1">${I.T("My practice portfolio", "Mi portafolio de práctica")}</h1>
       <p class="lead">
-        ${I.T("Compare your drafts and describe what you changed. This is a record of practice, not a proficiency score. Audio is not included. Keep your printed work private.", "Compara tus borradores y describe lo que cambiaste. Este es un registro de práctica, no un puntaje de dominio. El audio no se incluye. Mantén tu trabajo impreso en privado.")}
+        ${I.T("Look at your drafts. Tell what you changed. This shows practice. It is not a language score. Audio is not here. Keep your printed work private.", "Mira tus borradores. Di qué cambiaste. Esto muestra práctica. No es un puntaje de lenguaje. Aquí no hay audio. Mantén privado tu trabajo impreso.")}
       </p>
     </header>
     ${
@@ -381,7 +381,7 @@ function portfolioHTML(band, saved) {
             <img src="${ART}/empty.svg" alt="" width="320" height="240" />
             <h2>${I.T("No saved work yet", "Aún no hay trabajo guardado")}</h2>
             <p>
-              ${I.T("Your saved practice will appear here. Start an activity, then return to print your work.", "Tu práctica guardada aparecerá aquí. Empieza una actividad y vuelve para imprimir tu trabajo.")}
+              ${I.T("Nothing here yet. Do an activity. Then come back to print your work.", "Todavía no hay nada aquí. Haz una actividad. Luego vuelve para imprimir tu trabajo.")}
             </p>
             <a class="btn btn-primary" href="${BASE}/?grades=${band}"
               >${I.T("Choose an activity", "Elige una actividad")} ${icon("arrow-right")}</a
@@ -555,7 +555,7 @@ function recentHTML(evidence, band) {
         : ""
     }
     <p class="fine">
-      ${I.T(`Showing ${shown.length} most recent practice records. Open an activity to review your work.`, `Se muestran los ${shown.length} registros de práctica más recientes. Abre una actividad para revisar tu trabajo.`)}
+      ${I.T(`Here are your last ${shown.length} activities. Open one to see your work.`, `Aquí están tus últimas ${shown.length} actividades. Abre una para ver tu trabajo.`)}
     </p>`;
 }
 
@@ -567,8 +567,8 @@ const nextStep = (domain) =>
       )
     : domain === "Reading"
       ? I.T(
-          "Point to a sentence, table value, or chart detail that supports your answer.",
-          "Señala una oración, un valor de la tabla o un detalle del gráfico que apoye tu respuesta.",
+          "Point to a sentence, a number or a part of a chart that backs up your answer.",
+          "Señala una oración, un número o una parte de una gráfica que apoya tu respuesta.",
         )
       : domain === "Speaking"
         ? I.T(
@@ -681,7 +681,7 @@ export async function render(ctx) {
               ${name ? I.T(`${name}'s Passport`, `Pasaporte de ${name}`) : I.T("My Passport", "Pasaporte")}
             </h1>
             <p class="lead">
-              ${I.T("Your finished practice, saved on this device. Stamps show how much you practiced. They are not an ACCESS score or a language level.", "Tu práctica terminada, guardada en este dispositivo. Los sellos muestran cuánto practicaste. No son un puntaje de ACCESS ni un nivel de lenguaje.")}
+              ${I.T("Here is the practice you finished. It is saved on this device. Stamps show how much you practiced. They are not an ACCESS score or a language level.", "Aquí está la práctica que terminaste. Está guardada en este dispositivo. Los sellos muestran cuánto practicaste. No son un puntaje de ACCESS ni un nivel de lenguaje.")}
             </p>
             ${paperPassportMenu(I)}
             <label class="field pass-name"
@@ -752,7 +752,7 @@ export async function render(ctx) {
             <article class="pass-journey-card">
               <h3>${icon("retry")} ${I.T("My Improvements", "Mis mejoras")}</h3>
               <p>
-                ${revisions ? I.T(`You revised ${revisions} time${revisions === 1 ? "" : "s"} after feedback. Compare your drafts side by side.`, `Revisaste ${revisions} ${revisions === 1 ? "vez" : "veces"} después de recibir comentarios. Compara tus borradores lado a lado.`) : I.T("When you revise a draft or adventure response, you can compare before and after here.", "Cuando revises un borrador o respuesta de aventura, podrás comparar antes y después aquí.")}
+                ${revisions ? I.T(`You revised ${revisions} time${revisions === 1 ? "" : "s"} after feedback. Compare your drafts side by side.`, `Revisaste ${revisions} ${revisions === 1 ? "vez" : "veces"} después de recibir comentarios. Compara tus borradores lado a lado.`) : I.T("Change a draft or an adventure answer. Then you can see your old one and your new one here.", "Cambia un borrador o una respuesta de una aventura. Luego puedes ver aquí la anterior y la nueva.")}
               </p>
               <a class="btn small" href="${BASE}/time-machine?grades=${band}"
                 >${I.T("Open Time Machine", "Abrir Máquina del Tiempo")}</a
@@ -823,7 +823,7 @@ export async function render(ctx) {
               ${I.T("Strongest practice evidence:", "Evidencia de práctica más sólida:")}
               <strong
                 >${strongest ? html`${room(strongest.domain)} · ${tr(ES_BAND, strongest.scoreBand)}` : I.T("Not enough scored practice yet", "Aún no hay suficiente práctica con puntaje")}</strong
-              >. ${I.T("Suggested next domain:", "Destreza sugerida a continuación:")}
+              >. ${I.T("Try this skill next:", "Prueba esta destreza ahora:")}
               <strong
                 >${nextDomain ? room(nextDomain.domain) : I.T("Choose a new task", "Elige una tarea nueva")}</strong
               >.
@@ -897,7 +897,7 @@ export async function render(ctx) {
                 ${icon("sparkle")} ${I.T("Language games", "Juegos de lenguaje")}
               </h2>
               <p>
-                ${gameHistory.length ? I.T(`${gameHistory.length} game sessions saved on this device.`, `${gameHistory.length} sesiones de juego guardadas en este dispositivo.`) : I.T("Your game sessions will appear here after you play.", "Tus sesiones de juego aparecerán aquí después de jugar.")}
+                ${gameHistory.length ? I.T(`You have ${gameHistory.length} saved games on this device.`, `Tienes ${gameHistory.length} juegos guardados en este dispositivo.`) : I.T("No games here yet. Play a game and it will show up here.", "Todavía no hay juegos aquí. Juega uno y aparecerá aquí.")}
               </p>
               ${
                 gameHistory.length
@@ -1019,7 +1019,7 @@ export async function render(ctx) {
           </p>
           <label class="field"
             ><span
-              >${I.T("My alias for my teacher (initials or a class nickname, not my full name)", "Mi alias para mi docente (iniciales o un apodo de clase, no mi nombre completo)")}</span
+              >${I.T("A short name for my teacher (first letters or a nickname, not my full name)", "Un nombre corto para mi docente (iniciales o un apodo, no mi nombre completo)")}</span
             ><input
               type="text"
               data-share-alias
@@ -1087,7 +1087,7 @@ export async function render(ctx) {
                     ${I.T("Delete all recordings", "Eliminar todas las grabaciones")}
                   </button>`
               : html`<p class="fine">
-                  ${I.T("None. Recordings are only kept if you press “Keep for my teacher” in the Speaking Studio. You can always download a recording instead.", "Ninguna. Las grabaciones solo se guardan si presionas “Guardar para mi docente” en el Estudio de expresión oral. Siempre puedes descargar una grabación en su lugar.")}
+                  ${I.T("None. To save one, press “Keep for my teacher” in the Speaking Studio. You can also download a recording.", "Ninguna. Para guardar una, presiona “Guardar para mi docente” en el Estudio de expresión oral. También puedes descargar una grabación.")}
                 </p>`
           }
         </section>
@@ -1132,7 +1132,7 @@ export async function render(ctx) {
           </ol>
           <div class="pass-danger">
             <p class="fine">
-              ${I.T("Starting over on a shared device? This removes saved progress from this browser and cannot be undone.", "¿Empiezas de nuevo en un dispositivo compartido? Esto elimina el progreso guardado de este navegador y no se puede deshacer.")}
+              ${I.T("Do you share this device? This button deletes all saved work in this browser. You cannot get it back.", "¿Compartes este dispositivo? Este botón borra todo el trabajo guardado en este navegador. No puedes recuperarlo.")}
             </p>
             <button type="button" class="ghost danger" data-clear>
               ${I.T("Clear My Practice Data", "Borrar mis datos de práctica")}
@@ -1293,8 +1293,8 @@ export async function onClick(e, ctx) {
     if (
       !window.confirm(
         I.S(
-          "Clear all ACCESS Practice Lab progress on this device? This cannot be undone.",
-          "¿Borrar todo el progreso del Laboratorio de práctica ACCESS en este dispositivo? No se puede deshacer.",
+          "Delete all your ACCESS Practice Lab work on this device? You cannot get it back.",
+          "¿Borrar todo tu trabajo de ACCESS Practice Lab en este dispositivo? No puedes recuperarlo.",
         ),
       )
     )

@@ -112,11 +112,11 @@ function renderDashboard(data) {
         <h2>Highest-Demand WIDA KLUs &amp; Tiers</h2>
         <div style="display:grid;gap:1.1rem">
           <div>
-            <h3 style="margin:0 0 0.5rem;font-size:0.86rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-3)">Key Language Uses</h3>
+            <h3 style="margin:0 0 0.5rem;font-size:1rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-3)">Key Language Uses</h3>
             ${renderBars(topKlus, { colorClass: "is-rose" })}
           </div>
           <div>
-            <h3 style="margin:0 0 0.5rem;font-size:0.86rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-3)">WIDA Proficiency Tiers</h3>
+            <h3 style="margin:0 0 0.5rem;font-size:1rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-3)">WIDA Proficiency Tiers</h3>
             ${renderBars(topTiers, { colorClass: "is-copper" })}
           </div>
         </div>

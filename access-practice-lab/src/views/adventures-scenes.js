@@ -247,7 +247,7 @@ function choice(I, s, i, a) {
         </button>`;
       })}
     </div>
-    ${a.feedback ? fb(I, !!a.ok, I.T(a.feedback.en, a.feedback.es), a.reveal != null && !a.ok ? html`<p>${I.T("The highlighted answer is the one the evidence supports. Read it, then choose it.", "La respuesta resaltada es la que apoya la evidencia. Léela y elígela.")}</p>` : "") : ""}
+    ${a.feedback ? fb(I, !!a.ok, I.T(a.feedback.en, a.feedback.es), a.reveal != null && !a.ok ? html`<p>${I.T("The marked answer is the right one. Read it. Then choose it.", "La respuesta marcada es la correcta. Léela. Luego elígela.")}</p>` : "") : ""}
   </section>`;
 }
 
@@ -407,7 +407,7 @@ ${a.text || ""}</textarea>
             </summary>
             <p lang="en">${s.model.en}</p>
             <p class="fine">
-              ${I.T("Use it to check your own ideas. Write your answer in your own words.", "Úsala para revisar tus ideas. Escribe tu respuesta con tus propias palabras.")}
+              ${I.T("Use it to check your ideas. Then write your own words.", "Úsalo para revisar tus ideas. Luego escribe tus propias palabras.")}
             </p>
           </details>`
         : ""

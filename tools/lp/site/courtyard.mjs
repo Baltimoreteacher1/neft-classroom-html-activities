@@ -80,14 +80,14 @@ export function courtyardPage() {
 <div class="cy-desk">
 <p class="cy-tag" id="cy-progress"></p>
 <section><h2>Where could we read on hot days?</h2><p>The courtyard belongs to everyone. By lunch, the benches are too hot. We have six tokens to spend.</p><p>Look across the path. What might make the cooler spot hard to use?</p>
-<details><summary>How to take part</summary><p>Listen or read, pin two facts, then test a plan. You can point, speak, write or ask a partner to write for you. Leave out names. Work stays on this tab unless you save it on this device.</p></details></section>
-<section><h2>Who uses this space?</h2><p>Listen to both neighbors or read their words. These are fictional voices. Which need will you put first?</p>
+<details><summary>How to take part</summary><p>First, listen or read. Next, pin two facts. Then try a plan. You can point, speak, write or ask a partner to write for you. Do not use real names. Your work stays in this tab unless you save it on this device.</p></details></section>
+<section><h2>Who uses this space?</h2><p>Listen to both neighbors or read their words. These people are made up. Whose need will you put first?</p>
 ${speaker(0)}${speaker(1)}
 ${options("need", { reader: ["Readers", "Stay near the library."], cart: ["Custodian", "Keep the path clear."] })}</section>
 <section><h2>Pin two facts</h2><p>Check the map as you choose. To swap a fact, uncheck one first.</p>${options("pin", pins)}</section>
 <section><h2>Try a first plan</h2><p>Choose either plan to see it on the map. Switch as often as you like.</p>${options("first", plans)}<a class="cy-look" href="#cy-map">Check my map</a>
 <label>Tell a partner what you gain and give up. Say it aloud or jot a note in any language.<textarea name="draft" rows="2" maxlength="180" dir="auto"></textarea></label>${support}
-<details><summary>Rehearse with a partner</summary><p>Point to a pin. Ask “How does that fact support your idea?” Switch roles and ask what the plan leaves out.</p></details></section>
+<details><summary>Practice with a partner</summary><p>Point to a pin. Ask “How does that fact support your idea?” Then trade jobs. Ask “What does the plan leave out?”</p></details></section>
 <section><h2>Keep it or change it?</h2><div id="cy-q">${speaker(2)}${speaker(3)}</div>
 <p>Check the rain note against your plan. Water collects under the tree until noon. The bricks drain quickly.</p>
 ${options("final", plans)}<a class="cy-look" href="#cy-map">Check my map</a>

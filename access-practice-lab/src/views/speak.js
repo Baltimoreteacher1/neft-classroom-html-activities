@@ -132,7 +132,7 @@ async function chooserHTML(ctx, index, entries) {
       domain: "d-speaking",
       eyebrow: I.T(`Grades ${band.replace("-", "–")} · ${tasks.length} speaking tasks`, `Grados ${band.replace("-", "–")} · ${tasks.length} tareas de expresión oral`),
       title: I.T("Speaking Studio", "Estudio de expresión oral"),
-      lead: I.T("Plan what you will say, say it out loud, listen back, and say it better. You show your speaking by speaking.", "Planea lo que vas a decir, dilo en voz alta, escúchate y dilo mejor. Demuestras tu expresión oral hablando."),
+      lead: I.T("Plan your answer. Say it out loud. Listen to it. Then say it better.", "Planea tu respuesta. Dila en voz alta. Escúchala. Luego dila mejor."),
       art: `${ART}/domain-speaking.svg`,
       loop: ["Plan", "Say it", "Listen back", "Check", "Review"].map(stepT),
       i18n: I,
@@ -175,7 +175,7 @@ async function chooserHTML(ctx, index, entries) {
         : html`<section class="panel empty-state">
             <img src="${ART}/empty.svg" alt="" width="480" height="300" />
             <h2>${I.T("No speaking tasks for this grade band yet", "Todavía no hay tareas de expresión oral para este grupo de grados")}</h2>
-            <p>${I.T("Switch grade band from the menu, or open the quick Speaking practice room.", "Cambia el grupo de grados desde el menú o abre la sala rápida de práctica de hablar.")}</p>
+            <p>${I.T("Change your grade in the menu, or open the Speaking practice room.", "Cambia tu grado en el menú o abre la sala de práctica de hablar.")}</p>
             <a class="btn" href="${BASE}/Speaking/A?grades=${band}">${I.T("Speaking practice room", "Sala de práctica de hablar")}</a>
           </section>`
     }
@@ -189,7 +189,7 @@ async function chooserHTML(ctx, index, entries) {
       >
     </p>
     <p class="disclaimer">
-      ${I.T("Classroom speaking practice. The Language Coach reads the transcript you type and measures time and pauses on this device. It does not judge pronunciation, and it is not a WIDA score.", "Práctica de expresión oral en el aula. El Language Coach lee la transcripción que escribes y mide el tiempo y las pausas en este dispositivo. No juzga la pronunciación y no es un puntaje de WIDA.")}
+      ${I.T("This is class speaking practice. The Language Coach reads the words you type. It measures time and pauses on this device. It does not judge how you say words. It is not a WIDA score.", "Esta es práctica de hablar para la clase. El Language Coach lee las palabras que escribes. Mide el tiempo y las pausas en este dispositivo. No juzga tu pronunciación. No es un puntaje de WIDA.")}
     </p>`;
 }
 
@@ -235,7 +235,7 @@ function supportsHTML(task) {
   if (S.stage === "independent")
     return html`<p class="own-note">
       ${icon("user")}<span
-        >${I.T("You chose to work on your own: no frames, words or model. Your plan and your voice are enough.", "Elegiste trabajar por tu cuenta: sin marcos, palabras ni modelo. Tu plan y tu voz son suficientes.")}</span
+        >${I.T("You chose to work on your own. Sentence starters, words and the example are closed. Use your plan and your voice.", "Elegiste trabajar por tu cuenta. Los inicios de oración, las palabras y el ejemplo están cerrados. Usa tu plan y tu voz.")}</span
       >
     </p>`;
   return supportsPanelHTML(task, S.stage, {
@@ -257,7 +257,7 @@ function timingHTML(task) {
     "spk-timing",
     html`${icon("clock")} ${I.T("Optional timing", "Tiempo opcional")}`,
     html`<p class="fine">
-        ${I.T("Off by default. Use these to practice speaking on a clock; nothing changes in your results.", "Desactivado de forma predeterminada. Úsalo para practicar hablar con reloj; nada cambia en tus resultados.")}
+        ${I.T("These are off. Turn them on to practice with a clock. They do not change your results.", "Están apagados. Enciéndelos para practicar con un reloj. No cambian tus resultados.")}
       </p>
       <div class="timing-grid">
         <label class="field"
@@ -313,7 +313,7 @@ function compareHTML(takes, state) {
   return html`<section class="compare" aria-label="${I.S("Compare your tries", "Compara tus intentos")}">
     <h4>${I.T("Compare your tries", "Compara tus intentos")}</h4>
     <p class="fine">
-      ${I.T("Listen to both. Notice what changed, such as a reason added or a clearer ending. Length alone does not make an answer better.", "Escucha los dos. Fíjate en lo que cambió, como una razón agregada o un final más claro. Que una respuesta sea más larga no la hace mejor.")}
+      ${I.T("Listen to both. What changed? Maybe you added a reason or a clearer ending. A longer answer is not always a better answer.", "Escucha las dos. ¿Qué cambió? Quizás añadiste una razón o un final más claro. Una respuesta más larga no siempre es mejor.")}
     </p>
     <div class="compare-grid">
       ${cell("Oldest saved try", "Intento guardado más antiguo", "Play oldest saved try", "Reproducir el intento guardado más antiguo", takes[0], 1)}${cell("Latest try", "Último intento", "Play latest try", "Reproducir el último intento", takes.at(-1), takes.length)}
@@ -323,7 +323,7 @@ function compareHTML(takes, state) {
 
 const FALLBACK_FOCI = {
   retell: [["Make the order clear with a time word.", "Aclara el orden con una palabra de tiempo."], ["Add one detail that helps the listener picture the event.", "Agrega un detalle que ayude a imaginar el suceso."]],
-  describe: [["Add a precise detail about what you notice.", "Agrega un detalle preciso sobre lo que observas."], ["Organize details so a listener can follow.", "Ordena los detalles para que quien escucha pueda seguirlos."]],
+  describe: [["Add one clear detail about what you see.", "Añade un detalle claro sobre lo que ves."], ["Organize details so a listener can follow.", "Ordena los detalles para que quien escucha pueda seguirlos."]],
   compare: [["Name one specific similarity or difference.", "Nombra una semejanza o diferencia específica."], ["Connect both items in the same explanation.", "Conecta ambos elementos en la misma explicación."]],
   explain: [["Connect a detail to your explanation.", "Conecta un detalle con tu explicación."], ["Add a reason that answers how or why.", "Agrega una razón que responda cómo o por qué."]],
   argue: [["Connect evidence to your position.", "Conecta la evidencia con tu postura."], ["Explain why your reason supports your position.", "Explica por qué tu razón apoya tu postura."]],
@@ -389,7 +389,7 @@ function recorderBlock(task, state) {
       <h3><span class="step-badge">2</span> ${I.T("Say it", "Dilo")}</h3>
       <p class="rec-state is-off">
         ${icon("alert")}<span
-          ><strong>${I.T("This browser cannot record.", "Este navegador no puede grabar.")}</strong> ${I.T("Say your answer to a partner or your teacher out loud. Then press the button and type what you said.", "Di tu respuesta en voz alta a un compañero o a tu docente. Luego presiona el botón y escribe lo que dijiste.")}</span
+          ><strong>${I.T("This browser cannot record.", "Este navegador no puede grabar.")}</strong> ${I.T("Say your answer out loud to a partner or your teacher. Then press the button. Type what you said.", "Di tu respuesta en voz alta a un compañero o a tu docente. Luego presiona el botón. Escribe lo que dijiste.")}</span
         >
       </p>
       <div class="rec-main">
@@ -406,7 +406,7 @@ function recorderBlock(task, state) {
   >
     <h3><span class="step-badge">2</span> ${I.T("Say it", "Dilo")}</h3>
     <p class="fine">
-      ${I.T(`Aim for ${lo}–${hi} seconds. Speak in a quiet place. Recordings stay on this device unless you keep one for your teacher.`, `Intenta hablar de ${lo} a ${hi} segundos. Habla en un lugar tranquilo. Las grabaciones se quedan en este dispositivo a menos que guardes una para tu docente.`)}
+      ${I.T(`Talk for ${lo}–${hi} seconds. Find a quiet place. Your recording stays on this device. You can keep one for your teacher.`, `Habla de ${lo} a ${hi} segundos. Busca un lugar tranquilo. Tu grabación se queda en este dispositivo. Puedes guardar una para tu docente.`)}
     </p>
     <p class="rec-state ${rec ? "is-live" : ""}" role="status">
       ${rec ? html`<span class="rec-pulse" aria-hidden="true"></span><span><strong>${I.T("Recording.", "Grabando.")}</strong> ${I.T("The microphone is on. Press Stop when you are done.", "El micrófono está encendido. Presiona Detener cuando termines.")}</span>` : html`${icon("record")}<span>${takes.length ? I.T(`${takes.length} ${takes.length === 1 ? "try" : "tries"} saved on this device. The microphone is off.`, `${takes.length} ${takes.length === 1 ? "intento guardado" : "intentos guardados"} en este dispositivo. El micrófono está apagado.`) : I.T("Ready. The microphone is off until you press Record.", "Listo. El micrófono está apagado hasta que presiones Grabar.")}</span>`}
@@ -462,7 +462,7 @@ function transcriptCheck(take) {
   if (fit === "high")
     return html`<p class="note-todo">
       ${icon("alert")}<span
-        >${I.T(`You typed ${words} words for ${seconds} seconds of speaking. That is more than most people say that fast — check that you typed only what you said.`, `Escribiste ${words} palabras para ${seconds} segundos de habla. Es más de lo que la mayoría de las personas dice tan rápido — revisa que escribiste solo lo que dijiste.`)}</span
+        >${I.T(`You typed ${words} words, but you spoke for ${seconds} seconds. That is very fast. Check that you typed only what you said.`, `Escribiste ${words} palabras, pero hablaste ${seconds} segundos. Eso es muy rápido. Revisa que escribiste solo lo que dijiste.`)}</span
       >
     </p>`;
   if (fit === "low")
@@ -479,10 +479,10 @@ function analysisHTML(task, state, take) {
   const sum = take.audio;
   return html`<section class="panel transcript-panel" id="spk-type">
     <h3><span class="step-badge">3</span> ${canDictate() ? I.T("Listen back, then check your words", "Escúchate y revisa tus palabras") : I.T("Listen back, then type what you said", "Escúchate y luego escribe lo que dijiste")}</h3>
-    ${take.transcriptSource?.startsWith("speech") ? html`<p class="fine">${icon("info")} ${I.T("These words came from speech recognition. Fix any word it heard wrong, but keep your own mistakes: the Language Coach needs your real words.", "Estas palabras vienen del reconocimiento de voz. Corrige las palabras que oyó mal, pero deja tus propios errores: el Language Coach necesita tus palabras reales.")}</p>` : ""}
+    ${take.transcriptSource?.startsWith("speech") ? html`<p class="fine">${icon("info")} ${I.T("The computer wrote these words. Fix any word it heard wrong. Keep your own mistakes. The Language Coach needs your real words.", "La computadora escribió estas palabras. Corrige las que oyó mal. Deja tus propios errores. El Language Coach necesita tus palabras reales.")}</p>` : ""}
     ${dictationControlsHTML(`spk:${task.id}`, I, { label: I.T("Say it again: the words appear here", "Dilo otra vez: las palabras aparecen aquí") })}
     <p class="fine">
-      ${I.T(`${take.manual ? "Type what you said." : "Listen to your take. Then type what you said."} Type it exactly as you said it, including mistakes — the Language Coach can only look at the words you type, so a "cleaned-up" version would hide what to work on. It cannot hear your voice.`, `${take.manual ? "Escribe lo que dijiste." : "Escucha tu grabación. Luego escribe lo que dijiste."} Escríbelo exactamente como lo dijiste, con los errores incluidos — el Language Coach solo puede ver las palabras que escribes, así que una versión «arreglada» ocultaría lo que hay que trabajar. No puede oír tu voz.`)}
+      ${I.T(`${take.manual ? "Type what you said." : "Listen to your take. Then type what you said."} Type the same words you said, even mistakes. The Language Coach cannot hear your voice. It can only read what you type.`, `${take.manual ? "Escribe lo que dijiste." : "Escucha tu grabación. Luego escribe lo que dijiste."} Escribe las mismas palabras que dijiste, también los errores. El Language Coach no puede oír tu voz. Solo puede leer lo que escribes.`)}
     </p>
     ${
       sum
@@ -578,7 +578,7 @@ function teacherHTML(task, state) {
       ${I.T("Listen to the learner's take, then record practice bands. Saved on this device with the learner's work.", "Escuche la grabación del estudiante y luego registre las bandas de práctica. Se guarda en este dispositivo junto con el trabajo del estudiante.")}
     </p>
     <p><strong>${I.T("Task:", "Tarea:")}</strong> ${task.title}</p>
-    ${takesFor(task.id).at(-1) ? html`<audio controls src="${takesFor(task.id).at(-1).url}" aria-label="${I.S("Learner recording", "Grabación del estudiante")}"></audio>` : html`<p class="fine">${kept.get(take.id) ? "" : I.T("Recording is not in memory. Open it from a kept recording in Passport.", "La grabación no está en la memoria. Ábrala desde una grabación guardada en Pasaporte.")}</p>`}
+    ${takesFor(task.id).at(-1) ? html`<audio controls src="${takesFor(task.id).at(-1).url}" aria-label="${I.S("Learner recording", "Grabación del estudiante")}"></audio>` : html`<p class="fine">${kept.get(take.id) ? "" : I.T("We cannot find this recording. Open it from your saved recordings in Passport.", "No encontramos esta grabación. Ábrela desde tus grabaciones guardadas en el Pasaporte.")}</p>`}
     ${kept.get(take.id) ? html`<audio controls src="${kept.get(take.id)}" aria-label="${I.S("Kept recording", "Grabación guardada")}"></audio>` : ""}
     ${
       take.transcript
@@ -684,8 +684,8 @@ export async function render(ctx) {
     ? {
         stage: missionStage,
         reason: I.T(
-          "Your mission suggested this starting support from your earlier practice. You can choose a different setting.",
-          "Tu misión sugirió este apoyo inicial según tu práctica anterior. Puedes elegir otra opción.",
+          "We picked this help from your earlier practice. You can change it.",
+          "Elegimos esta ayuda según tu práctica anterior. Puedes cambiarla.",
         ),
       }
     : baseSuggestion;
@@ -778,7 +778,7 @@ export async function render(ctx) {
       </article>
       ${mission ? html`<p><a class="btn" href="${missionHref(mission, ctx.band)}">${icon("arrow-left")} ${I.T("Back to the mission", "Volver a la misión")}</a></p>` : ""}
       <p class="save-explainer">
-        ${I.T("Plans, transcripts and reviews save on this browser. Recordings do not unless you keep one.", "Los planes, las transcripciones y las revisiones se guardan en este navegador. Las grabaciones no, a menos que guardes una.")}
+        ${I.T("Your plans and words are saved in this browser. Your recordings are not saved unless you keep one.", "Tus planes y palabras se guardan en este navegador. Tus grabaciones no se guardan, a menos que guardes una.")}
         <a href="${BASE}/passport?grades=${ctx.band}">${I.T("Saved work and teacher options", "Trabajo guardado y opciones para docentes")}</a>
       </p>`,
   };
@@ -1004,7 +1004,7 @@ export async function onClick(e, ctx) {
             templateId: "conversation-book",
             band: ctx.band,
             keepTemplatePages: false,
-            pages: [{ heading: task.title, text: take.transcript, transcript: take.transcript, audio: audio?.blob, audioSeconds: audio?.seconds || 0, audioLabel: I.S("Hear me say it", "Escúchame decirlo"), prompt: { en: "These are your words and your voice from the Speaking Studio. Add a picture, and revise the words if you want.", es: "Estas son tus palabras y tu voz del Estudio de habla. Agrega una imagen y revisa las palabras si quieres." } }],
+            pages: [{ heading: task.title, text: take.transcript, transcript: take.transcript, audio: audio?.blob, audioSeconds: audio?.seconds || 0, audioLabel: I.S("Hear me say it", "Escúchame decirlo"), prompt: { en: "These are your words and your voice from the Speaking Studio. Add a picture. You can change the words.", es: "Estas son tus palabras y tu voz del Estudio de expresión oral. Añade una imagen. Puedes cambiar las palabras." } }],
           },
           (url) => ctx.navigate(url),
         ),
@@ -1104,7 +1104,7 @@ export async function onClick(e, ctx) {
       .then(async (voice) => {
         const link = (await import("../class/link.js")).loadLink();
         const res = take && link ? await voice.sendTake(link, { blob: take.blob, type: take.blob.type, label: S.task.title }) : { ok: false };
-        announce(res.ok ? I.S("Sent to your teacher. Look in My class for their voice note.", "Enviada a tu docente. Busca su nota de voz en Mi clase.") : I.S("Could not send the recording. It is still on this device. Try again later.", "No se pudo enviar la grabación. Sigue en este dispositivo. Inténtalo de nuevo más tarde."));
+        announce(res.ok ? I.S("Sent to your teacher. Look in My class for their voice note.", "Enviada a tu docente. Busca su nota de voz en Mi clase.") : I.S("We could not send the recording. It is still on this device. Try again later.", "No pudimos enviar la grabación. Sigue en este dispositivo. Inténtalo más tarde."));
       })
       .catch(() => announce(I.S("Could not send the recording.", "No se pudo enviar la grabación.")))
       .finally(() => {
@@ -1120,7 +1120,7 @@ export async function onClick(e, ctx) {
       if (ok && meta) {
         meta.keptAudio = true;
         save();
-        announce(I.S("Kept on this device for your teacher. You can delete it in Passport.", "Guardada en este dispositivo para tu docente. Puedes borrarla en Pasaporte."));
+        announce(I.S("Saved on this device for your teacher. You can delete it in Passport.", "Guardado en este dispositivo para tu docente. Puedes borrarlo en el Pasaporte."));
       } else announce(I.S("This browser could not keep the recording. Use Download instead.", "Este navegador no pudo guardar la grabación. Usa Descargar."));
       ctx.rerender();
     });
@@ -1209,8 +1209,8 @@ function wireScope(root) {
       quiet.hidden = !silent;
       if (silent)
         quiet.textContent = I.S(
-          "We cannot hear you yet. Check that your microphone is on, and speak closer to it.",
-          "Todavía no te oímos. Revisa que tu micrófono esté encendido y habla más cerca.",
+          "We cannot hear you yet. Is your microphone on? Move closer and speak again.",
+          "Todavía no te oímos. ¿Está encendido tu micrófono? Acércate y habla otra vez.",
         );
     }
   });

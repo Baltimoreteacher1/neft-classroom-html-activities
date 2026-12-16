@@ -84,7 +84,7 @@ function makeEnv(ctx) {
 
 const sayAloud = (I, text) => {
   if (!canSpeak()) {
-    announce(I.S("Audio is not available on this device. Read the sentence out loud instead.", "El audio no está disponible en este dispositivo. Lee la oración en voz alta."));
+    announce(I.S("There is no sound on this device. Read the sentence out loud.", "No hay sonido en este dispositivo. Lee la oración en voz alta."));
     return;
   }
   speak(text, { lang: "en-US" });
@@ -143,7 +143,7 @@ export async function render(ctx) {
         </header>
         ${welcome}
         ${stepperHTML(I, lab, step, ls, band, { keysOpen: ui.keys, labKeys: m.keys(step) })}${body}${nextLink(I, lab, step, band)}
-        ${step === 5 && ls.transfer.ok ? html`<p class="ll-done">${icon("medal")} ${I.T("Lab complete. Try another lab, or come back and write about a new topic.", "Laboratorio completo. Prueba otro laboratorio o vuelve a escribir sobre un tema nuevo.")} <a href="${BASE}/language-labs?grades=${band}">${I.T("All labs", "Todos los laboratorios")}</a></p>` : ""}
+        ${step === 5 && ls.transfer.ok ? html`<p class="ll-done">${icon("medal")} ${I.T("You finished! Try another one, or come back later and write about a new topic.", "¡Terminaste! Prueba otro o vuelve más tarde y escribe sobre un tema nuevo.")} <a href="${BASE}/language-labs?grades=${band}">${I.T("All labs", "Todos los laboratorios")}</a></p>` : ""}
       </article>`,
   };
 }
@@ -306,7 +306,7 @@ export function onClick(e, ctx) {
   if (toBook) {
     const text = (document.querySelector("[data-ll-transfer]")?.value || ls.transfer.text || "").trim();
     if (!text) {
-      announce(I.S("Write your response first so we can put it on your book page.", "Escribe primero tu respuesta para ponerla en la página de tu libro."));
+      announce(I.S("Write your answer first. Then we can put it on your book page.", "Primero escribe tu respuesta. Luego podemos ponerla en la página de tu libro."));
       return true;
     }
     const def = C.LABS.find((l) => l.id === lab) || C.LABS[0];

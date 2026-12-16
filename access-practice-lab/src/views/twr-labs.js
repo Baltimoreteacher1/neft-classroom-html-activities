@@ -91,7 +91,7 @@ function bbs() {
         ${d.checked ? checklistHTML("Because sentence self-check", checks) : ""}
       </div>
       <aside class="lsx-mentor">
-        <p class="lsx-frame-label">${icon("sparkle")} Mentor sentences — open after you try</p>
+        <p class="lsx-frame-label">${icon("sparkle")} Example sentences: open these after you try</p>
         <details><summary>Because</summary><p>${prompt.mentorBecause}</p></details>
         <details><summary>But</summary><p>${prompt.mentorBut}</p></details>
         <details><summary>So</summary><p>${prompt.mentorSo}</p></details>
@@ -113,7 +113,7 @@ function expansion() {
       ], d.expanded)
     : [];
   return html`
-    <p class="lsx-lead">Start with a bare kernel sentence. Add a note for each question, then join the notes into one smooth sentence.</p>
+    <p class="lsx-lead">Start with a very short sentence. Write a note for each question. Then join your notes to make one longer sentence.</p>
     <div class="lsx-pair">
       <div class="lsx-work before-pair">
         <p class="lsx-frame-label">Kernel</p><p class="lsx-statin">${prompt.kernel}</p>
@@ -139,7 +139,7 @@ function combining() {
   const prompt = items[0] || TWR_COMBINING_PROMPTS[0];
   const d = draft(prompt.id);
   return html`
-    <p class="lsx-lead">Two short sentences feel choppy. Join them into one sentence that keeps both ideas.</p>
+    <p class="lsx-lead">Read the two short sentences. Join them to make one sentence. Keep both ideas.</p>
     <div class="lsx-pair">
       <div class="lsx-work">
         <p class="lsx-frame-label">Technique</p><p class="lsx-statin">${prompt.technique}</p>
@@ -165,12 +165,12 @@ function spo() {
   const details = d.details || prompt.sampleDetails.map(() => "");
   const ready = Boolean(d.ts && d.cs && details.some((x) => String(x).trim()));
   return html`
-    <p class="lsx-lead">Plan before you draft. A strong paragraph has a topic sentence, supporting details, and a concluding sentence.</p>
+    <p class="lsx-lead">Plan first. Then write. A paragraph needs a topic sentence, details, and a last sentence.</p>
     <div class="lsx-spo">
       <p class="lsx-spo-prompt"><strong>Prompt:</strong> ${prompt.promptTitle}</p>
       <label class="lsx-field">T.S. — Topic Sentence
         <textarea rows="2" data-lsxs-spo="${prompt.id}:ts" placeholder="${prompt.sampleTs}">${d.ts || ""}</textarea></label>
-      <p class="lsx-frame-label">Supporting details (TWR shorthand: abbreviations and arrows are fine)</p>
+      <p class="lsx-frame-label">Details (write short notes; arrows are okay)</p>
       <ol class="lsx-details">${details.map((v, i) => html`<li><label>Detail ${i + 1}
         <textarea rows="1" data-lsxs-spo="${prompt.id}:detail:${i}" placeholder="${prompt.sampleDetails[i] || ""}">${v || ""}</textarea></label></li>`)}</ol>
       <label class="lsx-field">C.S. — Concluding Sentence
@@ -179,7 +179,7 @@ function spo() {
         <button type="button" class="btn btn-primary" data-lsxs-spo-save="${prompt.id}">${icon("save")} Save outline</button>
         <button type="button" class="btn" data-print>${icon("print")} Print outline</button>
       </div>
-      ${d.savedAt && ready ? html`<p class="lsx-fb is-right">${icon("check")} Outline saved on this device. Draft your paragraph from it, then open the Writing Studio to revise.</p>` : ""}
+      ${d.savedAt && ready ? html`<p class="lsx-fb is-right">${icon("check")} Your plan is saved on this device. Use it to write your paragraph. Then open the Writing Studio to make it better.</p>` : ""}
       <details class="lsx-mentor"><summary>Show a sample outline</summary>
         <p><strong>T.S.</strong> ${prompt.sampleTs}</p>
         <ul>${prompt.sampleDetails.map((x) => html`<li>${x}</li>`)}</ul>
@@ -203,7 +203,7 @@ export async function render(ctx) {
         <div class="lsx-hero-copy">
           <p class="lsx-eyebrow">Writing · The Writing Revolution method</p>
           <h1>TWR Writing Studio</h1>
-          <p>Four sentence-and-paragraph routines that travel across every subject. Choose a lab, write on the page, then check your work against the mentor.</p>
+          <p>Four ways to build sentences and paragraphs. Pick one. Write on the page. Then look at the example and check your work.</p>
           ${bandChips()}
         </div>
       </section>
@@ -214,7 +214,7 @@ export async function render(ctx) {
         <header class="lsx-panel-head"><h2 id="lxTwrTitle">${lab.title}</h2><p>${lab.blurb}</p></header>
         ${BODY[S.lab]()}
       </section>
-      <p class="lsx-tip">${icon("info")} The checklist names what is on the page. It is not a grade. A teacher decides how the writing meets the standard.</p>`,
+      <p class="lsx-tip">${icon("info")} The checklist shows what is on your page. It is not a grade. Your teacher decides how well you did.</p>`,
   };
 }
 

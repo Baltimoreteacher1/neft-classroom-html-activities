@@ -180,7 +180,7 @@ function optionHTML(opt, oIdx, chosen) {
         ? html`<div class="feedback ${strong ? "is-right" : "is-hint"}" role="status">
             <p class="fb-title">${icon(strong ? "check" : "bulb")} ${quality(opt.academicQuality)}</p>
             <p>${opt.feedback}</p>
-            <p class="fine">${I.T("Feedback on this sample response. It is practice language, not a score.", "Comentarios sobre esta respuesta de ejemplo. Es lenguaje de práctica, no un puntaje.")}</p>
+            <p class="fine">${I.T("What this answer does well or could do better. This is practice. It is not a score.", "Lo que esta respuesta hace bien o podría mejorar. Esto es práctica. No es un puntaje.")}</p>
           </div>`
         : ""
     }
@@ -192,13 +192,13 @@ function summaryHTML(scenario, saved, band) {
   return html`<section class="cv-done panel" aria-labelledby="cvDoneTitle">
     <p class="eyebrow">${icon("check")} ${I.T("Discussion finished", "Conversación terminada")}</p>
     <h2 id="cvDoneTitle" tabindex="-1">${I.T(`You rehearsed ${scenario.turns.length} turns of this conversation`, `Ensayaste ${scenario.turns.length} turnos de esta conversación`)}</h2>
-    <p class="lead">${I.T("Review the responses you rehearsed. Say your favourite one aloud to a partner, then try the scenario again with a different choice.", "Repasa las respuestas que ensayaste. Di en voz alta tu favorita a un compañero y luego prueba la situación otra vez con otra opción.")}</p>
+    <p class="lead">${I.T("Read the answers you practiced. Say your favorite one to a partner. Then try again and pick a different answer.", "Lee las respuestas que practicaste. Di tu favorita a un compañero. Luego inténtalo otra vez y elige una respuesta diferente.")}</p>
     <ol class="cv-recap">
       ${scenario.turns.map((turn, i) => {
         const opt = turn.options[saved[scenario.id]?.choices?.[i]];
         return html`<li>
           <p class="cv-recap-q"><strong>${turn.speaker}:</strong> ${turn.speech}</p>
-          ${opt ? html`<p class="cv-recap-a"><span class="lx-pill">${quality(opt.academicQuality)}</span> ${opt.text}</p>` : html`<p class="fine">${I.T("No response chosen for this turn.", "No elegiste ninguna respuesta en este turno.")}</p>`}
+          ${opt ? html`<p class="cv-recap-a"><span class="lx-pill">${quality(opt.academicQuality)}</span> ${opt.text}</p>` : html`<p class="fine">${I.T("You did not pick an answer for this turn.", "No elegiste una respuesta para este turno.")}</p>`}
         </li>`;
       })}
     </ol>
@@ -234,12 +234,12 @@ function turnHTML(scenario, turn, turnIdx, chosen) {
       <section class="cv-reply panel" aria-labelledby="cvGoal">
         <p class="eyebrow">${I.T("Your speaking and argument goal", "Tu meta para hablar y argumentar")}</p>
         <h2 id="cvGoal">${turn.studentGoal}</h2>
-        <p class="fine">${I.T("Choose a response to rehearse. Each one shows feedback after you pick it.", "Elige una respuesta para ensayar. Cada una muestra comentarios después de elegirla.")}</p>
+        <p class="fine">${I.T("Pick an answer to practice. Then read the feedback.", "Elige una respuesta para practicar. Luego lee los comentarios.")}</p>
         <div class="choices cv-options">${turn.options.map((opt, i) => optionHTML(opt, i, chosen))}</div>
 
         <div class="card cv-record">
           <h3>${icon("record")} ${I.T("Optional oral rehearsal", "Ensayo oral opcional")}</h3>
-          <p class="fine">${I.T("Record yourself speaking your response aloud before moving to the next conversation turn.", "Grábate diciendo tu respuesta en voz alta antes de pasar al siguiente turno de la conversación.")}</p>
+          <p class="fine">${I.T("Say your answer out loud and record it. Then go to the next turn.", "Di tu respuesta en voz alta y grábala. Luego ve al siguiente turno.")}</p>
           ${recorderHTML(key, { recording: isRecording(key) })}
         </div>
 
@@ -263,14 +263,14 @@ export async function render(ctx) {
   const done = finished.has(scenario.id);
 
   return {
-    title: I.S("Academic Conversation Simulator", "Simulador de conversación académica"),
+    title: I.S("Practice a Class Conversation", "Practica una conversación de clase"),
     html: html`${crumbsHTML([[I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`], [I.S("Conversation Simulator", "Simulador de conversación"), null]])}
       <div class="cv d-speaking">
         <section class="lx-hero">
           <div>
-            <p class="eyebrow">${icon("conversation")} ${I.T("Dialogue rehearsal · WIDA Key Language Uses", "Ensayo de diálogo · Usos clave del lenguaje de WIDA")}</p>
+            <p class="eyebrow">${icon("conversation")} ${I.T("Practice what to say", "Practica qué decir")}</p>
             <h1 tabindex="-1">${scenario.title}</h1>
-            <p class="lead">${I.T("Practice realistic academic discussions with peers and teachers. Rehearse claims, clarification, and argumentation.", "Practica conversaciones académicas realistas con compañeros y maestros. Ensaya afirmaciones, aclaraciones y argumentos.")}</p>
+            <p class="lead">${I.T("Practice talking with classmates and teachers. Share an idea, ask a question, and give a reason.", "Practica cómo hablar con compañeros y docentes. Comparte una idea, haz una pregunta y da una razón.")}</p>
           </div>
           <div class="lx-hero-art"><img src="${ART}/domain-speaking.svg" alt="" width="480" height="360" /></div>
         </section>
@@ -295,7 +295,7 @@ export function onConversationEvent(t, ctx) {
       playback = null;
       if (stage?.isConnected) stage.dataset.state = "ready";
       if (status?.isConnected) status.textContent = completed
-        ? L.S("Your turn · rehearse a response", "Tu turno · ensaya una respuesta")
+        ? L.S("Your turn · practice an answer", "Tu turno · practica una respuesta")
         : L.S("Audio unavailable or stopped · read the transcript below", "Audio no disponible o detenido · lee la transcripción abajo");
     });
     return false; // No rerender: preserve the active audio and status nodes.
@@ -314,7 +314,7 @@ export function onConversationEvent(t, ctx) {
     stopSpeech();
     saved[sId].choices[saved[sId].turn || 0] = Number(select.dataset.convSelect);
     save();
-    announce(L.S("Response selected.", "Respuesta elegida."));
+    announce(L.S("You picked an answer.", "Elegiste una respuesta."));
     return true;
   }
 

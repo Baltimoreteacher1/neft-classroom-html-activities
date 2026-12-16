@@ -137,7 +137,7 @@ function dialogHTML(I, band, art, found) {
         </button>
       </header>
       <p class="am-dark-how">
-        ${I.T("Move the light over the painting. Five details are hiding. Use a mouse, a finger, or the arrow keys.", "Mueve la luz sobre la pintura. Hay cinco detalles escondidos. Usa el ratón, el dedo o las flechas.")}
+        ${I.T("Move the light over the picture. Find five hidden things. Use a mouse, a finger or the arrow keys.", "Mueve la luz sobre la imagen. Busca cinco cosas escondidas. Usa el ratón, un dedo o las flechas.")}
       </p>
       <div
         class="am-dark-stage"

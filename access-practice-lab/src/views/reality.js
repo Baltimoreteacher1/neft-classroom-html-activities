@@ -71,7 +71,7 @@ let builderDraft = {
   keywords: "green roof, 32, 70, because, cooling",
   languageRule: "evidence",
   consequenceFull:
-    "CONSEQUENCE UNLOCKED: The City Council approves the Library Green Roof! Cooling costs drop by 28% and students gain a rooftop botany lab.",
+    "What happens next: The City Council approves the Library Green Roof! Cooling costs drop by 28% and students gain a rooftop botany lab.",
 };
 let builderFeedback = null;
 
@@ -88,33 +88,33 @@ function aiCoachInsight(mission, mProg, tier, I) {
   const draft = (mProg.responseDraft || "").trim();
   if (!mProg.heardAudio && !mProg.pinnedClues?.length) {
     return T(
-      `Step 1 Coach: Start by listening to ${mission.audioCharacter}'s briefing or pinning a relevant clue from ${mission.readingTitle[0]}. Notice the signal words before planning your response.`,
-      `Entrenador Paso 1: Empieza escuchando el informe de ${mission.audioCharacter} o fijando una pista relevante de ${mission.readingTitle[1]}. Observa las palabras señal antes de planificar tu respuesta.`,
+      `Step 1: Listen to ${mission.audioCharacter}. Or pin a clue from ${mission.readingTitle[0]}. Then plan what you will say.`,
+      `Paso 1: Escucha a ${mission.audioCharacter}. O fija una pista de ${mission.readingTitle[1]}. Luego planea lo que vas a decir.`,
     );
   }
   if (!mProg.clarifyUnlocked) {
     return T(
-      `Step 2 Coach: Ask ${mission.audioCharacter} a clarification question using a question word (who, where, why, how) and a key noun from the clue to unlock hidden details.`,
-      `Entrenador Paso 2: Hazle a ${mission.audioCharacter} una pregunta de aclaración usando una palabra interrogativa (quién, dónde, por qué, cómo) y un sustantivo clave para desbloquear detalles.`,
+      `Step 2: Ask ${mission.audioCharacter} a question. Start with who, where, why or how. Use a word from the clue.`,
+      `Paso 2: Hazle una pregunta a ${mission.audioCharacter}. Empieza con quién, dónde, por qué o cómo. Usa una palabra de la pista.`,
     );
   }
   if (!draft) {
     return T(
-      `Step 3 Coach (${TIERS[tier]?.name || tier} Support): Choose a sentence frame or word bank chip below to connect your claim, source evidence, and reasoning.`,
-      `Entrenador Paso 3 (Apoyo ${TIERS[tier]?.es || tier}): Elige un marco de oración o palabra del banco abajo para conectar tu idea, la evidencia y el razonamiento.`,
+      `Step 3 (${TIERS[tier]?.name || tier}): Pick a sentence starter or a word below. Tell your idea, your proof, and why.`,
+      `Paso 3 (${TIERS[tier]?.es || tier}): Elige abajo un inicio de oración o una palabra. Di tu idea, tu prueba y por qué.`,
     );
   }
   const ev = evaluateCommunication(draft, mission);
   const missing = ev.concepts.filter((c) => !c.met);
   if (missing.length > 0) {
     return T(
-      `Coach Observation (${ev.words} words): You included ${ev.metCount} of ${ev.total} communicative moves. To unlock the full consequence, add ${missing[0].label[0]}.`,
-      `Observación del entrenador (${ev.words} palabras): Incluiste ${ev.metCount} de ${ev.total} recursos comunicativos. Para desbloquear la consecuencia completa, agrega ${missing[0].label[1]}.`,
+      `You wrote ${ev.words} words. You have ${ev.metCount} of ${ev.total} parts. Next, add ${missing[0].label[0]}.`,
+      `Escribiste ${ev.words} palabras. Tienes ${ev.metCount} de ${ev.total} partes. Ahora añade ${missing[0].label[1]}.`,
     );
   }
   return T(
-    `Coach Observation (${ev.words} words): Your communication includes all required evidence and connectors! Submit it to see how the world responds, or try the Fresh Apply step.`,
-    `Observación del entrenador (${ev.words} palabras): ¡Tu comunicación incluye toda la evidencia y los conectores necesarios! Envíala para ver cómo responde el mundo.`,
+    `You wrote ${ev.words} words. You have all the parts! Send your answer to see what happens next.`,
+    `Escribiste ${ev.words} palabras. ¡Tienes todas las partes! Envía tu respuesta para ver qué pasa.`,
   );
 }
 
@@ -125,11 +125,11 @@ function renderStoryBuilder(state, band, I) {
   return html`<section class="panel reality-substudio" aria-labelledby="storyBuilderTitle" data-story-builder data-content>
     <div class="learn-wb-head">
       <div>
-        <p class="eyebrow">${icon("writing")} ${T("Innovation 11 · WIDA Key Language Use: Narrate", "Innovación 11 · Uso clave del lenguaje WIDA: Narrar")}</p>
+        <p class="eyebrow">${icon("writing")} ${T("Tell a story", "Cuenta una historia")}</p>
         <h2 id="storyBuilderTitle">${T("Interactive Visual Story Builder", "Constructor interactivo de historias visuales")}</h2>
         <p class="fine">${T(
-          "Select a setting, sequence events, and make a choice that changes what happens. Your work stays on this device.",
-          "Elige un escenario, ordena los eventos y crea una decisión que cambie lo que sucede. Tu trabajo queda en este dispositivo.",
+          "Pick a place. Put the events in order. Then make a choice that changes the story. Your work stays on this device.",
+          "Elige un lugar. Pon los hechos en orden. Luego toma una decisión que cambia la historia. Tu trabajo se queda en este dispositivo.",
         )}</p>
       </div>
     </div>
@@ -163,7 +163,7 @@ function renderStoryBuilder(state, band, I) {
         </label>
       </div>
       <div class="learn-step-card">
-        <h3>${icon("list")} ${T("2. Sequence Events & Transitions", "2. Ordena eventos y transiciones")}</h3>
+        <h3>${icon("list")} ${T("2. Put the Events in Order", "2. Pon los hechos en orden")}</h3>
         <label class="field">
           <span>${T("Beginning (At first / Initially)", "Inicio (At first / Initially)")}</span>
           <input type="text" data-sb-field="sequence1" value="${sb.sequence1}" ${IGN} />
@@ -179,7 +179,7 @@ function renderStoryBuilder(state, band, I) {
       </div>
     </div>
     <details class="learn-stimulus-box"><summary>${T("Add a branching choice", "Agrega una decisión con dos caminos")}</summary>
-      <p>${T("Write two choices and a scene for each one. A reader can try both paths before the shared ending.", "Escribe dos decisiones y una escena para cada una. Un lector puede probar ambos caminos antes del final compartido.")}</p>
+      <p>${T("Write two choices. Write what happens for each one. A reader can try both before the ending.", "Escribe dos opciones. Escribe qué pasa en cada una. Un lector puede probar las dos antes del final.")}</p>
       ${[["A", "First", "Primera"], ["B", "Second", "Segunda"]].map(([key, en, es]) => html`<div class="learn-step-card"><h3>${T(`${en} path`, `${es} opción`)}</h3><label class="field"><span>${T("Reader's choice", "Decisión del lector")}</span><input data-sb-field="choice${key}" maxlength="120" value="${sb[`choice${key}`]}" ${IGN}></label><label class="field"><span>${T("Scene title (optional)", "Título de la escena (opcional)")}</span><input data-sb-field="sceneTitle${key}" maxlength="80" value="${sb[`sceneTitle${key}`]}" ${IGN}></label><label class="field"><span>${T("Where does this scene happen? (optional)", "¿Dónde ocurre esta escena? (opcional)")}</span><input data-sb-field="scenePlace${key}" maxlength="120" value="${sb[`scenePlace${key}`]}" ${IGN}></label><label class="field"><span>${T("A useful object in the scene (optional)", "Un objeto útil en la escena (opcional)")}</span><input data-sb-field="sceneObject${key}" maxlength="120" value="${sb[`sceneObject${key}`]}" ${IGN}></label><label class="field"><span>${T("What happens next?", "¿Qué sucede después?")}</span><textarea data-sb-field="outcome${key}" maxlength="300" rows="2" ${IGN}>${sb[`outcome${key}`]}</textarea></label></div>`)}
     </details>
     <div class="learn-stimulus-box">
@@ -196,7 +196,7 @@ function renderStoryBuilder(state, band, I) {
           ${icon("check")} ${T("Save this story", "Guardar esta historia")}
         </button>
       </div>
-      ${sb.published ? html`<p class="feedback is-ok" role="status" data-sb-saved>${icon("check")} ${storage.isVolatile ? T("Your story is in this tab; this device could not save it for later.", "Tu historia está en esta pestaña; el dispositivo no pudo guardarla para después.") : T("Story saved on this device.", "Historia guardada en este dispositivo.")}</p>` : ""}
+      ${sb.published ? html`<p class="feedback is-ok" role="status" data-sb-saved>${icon("check")} ${storage.isVolatile ? T("Your story is in this tab. We could not save it on this device.", "Tu historia está en esta pestaña. No pudimos guardarla en este dispositivo.") : T("Story saved on this device.", "Historia guardada en este dispositivo.")}</p>` : ""}
     </div>
   </section>`;
 }
@@ -218,11 +218,11 @@ function renderCollabStudio(state, band, I) {
   return html`<section class="panel reality-substudio" aria-labelledby="collabTitle" data-content>
     <div class="learn-wb-head">
       <div>
-        <p class="eyebrow">${icon("families")} ${T("Innovation 12 · Asynchronous Collaborative Communication", "Innovación 12 · Comunicación colaborativa asíncrona")}</p>
+        <p class="eyebrow">${icon("families")} ${T("Work with a partner", "Trabaja con un compañero")}</p>
         <h2 id="collabTitle">${T("Information-Gap Partner Mission", "Misión en pareja de brecha de información")}</h2>
         <p class="fine">${T(
-          "Combine your partner's audio/text dispatch with your exclusive diagram clue to co-construct a complete explanation. Works asynchronously without requiring a live network connection.",
-          "Combina el mensaje de tu compañero con tu pista exclusiva del diagrama para construir juntos una explicación completa.",
+          "Listen to or read your partner's clue. Look at your own picture clue. Put both together to explain what happened. You do not need the internet.",
+          "Escucha o lee la pista de tu compañero. Mira tu propia pista con dibujo. Une las dos para explicar lo que pasó. No necesitas internet.",
         )}</p>
       </div>
     </div>
@@ -231,7 +231,7 @@ function renderCollabStudio(state, band, I) {
       <button type="button" class="cat-chip ${role === "b" ? "is-active" : ""}" data-collab-role="b" aria-pressed="${String(role === "b")}">${T("Partner B", "Pareja B")}</button>
       <button type="button" class="cat-chip ${role === "share" ? "is-active" : ""}" data-collab-role="share" aria-pressed="${String(role === "share")}">${T("Discuss together", "Conversar juntos")}</button>
     </div>
-    <p class="fine">${T("Pass the device after each partner reads their clue. Tell your partner what you learned before opening the shared view.", "Pasa el dispositivo después de que cada persona lea su pista. Cuéntale a tu pareja lo que aprendiste antes de abrir la vista compartida.")}</p>
+    <p class="fine">${T("Read your clue. Pass the device. Tell your partner what you learned. Then open the shared page.", "Lee tu pista. Pasa el dispositivo. Di a tu compañero lo que aprendiste. Luego abran la página compartida.")}</p>
     <div class="learn-steps-grid">
       ${role !== "b" ? html`
       <div class="learn-step-card">
@@ -247,7 +247,7 @@ function renderCollabStudio(state, band, I) {
     </div>
     <details class="strategy">
       <summary>${T("Conversation roles and useful moves", "Roles de conversación y recursos útiles")}</summary>
-      <p>${T("Take turns. One partner explains the observation; the other explains the filter clue. Then switch roles and check what you both understand.", "Tomen turnos. Una persona explica la observación y la otra explica la pista del filtro. Después cambien de roles y comprueben lo que ambos entienden.")}</p>
+      <p>${T("Take turns. One partner tells what they see. The other tells about the filter clue. Then switch.", "Tomen turnos. Uno dice lo que ve. El otro habla de la pista del filtro. Luego cambien.")}</p>
       <ul class="checks">
         <li>${T("Ask: What evidence supports that idea?", "Pregunta: ¿Qué evidencia apoya esa idea?")}</li>
         <li>${T("Clarify: Do you mean the battery or the filter?", "Aclara: ¿Te refieres a la batería o al filtro?")}</li>
@@ -255,10 +255,10 @@ function renderCollabStudio(state, band, I) {
       </ul>
     </details>
     ${role === "share" ? html`<div class="learn-step-card">
-      <h3>${icon("writing")} ${T("Joint Collaborative Explanation", "Explicación colaborativa conjunta")}</h3>
+      <h3>${icon("writing")} ${T("Explain It Together", "Explíquenlo juntos")}</h3>
       <p class="fine">${T(
-        "Combine both clues: explain why the pump stopped despite having 90% battery and what the team should clean.",
-        "Combina ambas pistas: explica por qué se detuvo la bomba a pesar de tener 90% de batería y qué debe limpiar el equipo.",
+        "Use both clues. Why did the pump stop when the battery was at 90%? What should the team clean?",
+        "Usen las dos pistas. ¿Por qué se paró la bomba si la batería estaba al 90%? ¿Qué debe limpiar el equipo?",
       )}</p>
       <div class="learn-chip-row">
         <button type="button" class="cat-chip" data-collab-insert="Although the battery had 90% charge, the pump stopped because the intake filter was clogged with leaves.">
@@ -266,12 +266,12 @@ function renderCollabStudio(state, band, I) {
         </button>
       </div>
       <label class="field">
-        <span class="visually-hidden">${T("Collaborative synthesis", "Síntesis colaborativa")}</span>
+        <span class="visually-hidden">${T("Your answer together", "Su respuesta juntos")}</span>
         <textarea id="collabInput" rows="3" data-collab-draft ${IGN}>${col.jointSynthesis}</textarea>
       </label>
       <details class="strategy">
         <summary>${T("Test the pump model", "Probar el modelo de la bomba")}</summary>
-        <p>${T("Change one condition at a time. The model follows the battery and filter clues.", "Cambia una condición a la vez. El modelo sigue las pistas de la batería y el filtro.")}</p>
+        <p>${T("Change one thing. See what happens. Then change another.", "Cambia una cosa. Mira lo que pasa. Luego cambia otra.")}</p>
         <label class="field"><span>${T("Battery", "Batería")}</span><select data-collab-model="batteryCharged" ${IGN}>
           <option value="yes" ${col.batteryCharged !== false ? raw("selected") : ""}>${T("Charged", "Cargada")}</option>
           <option value="no" ${col.batteryCharged === false ? raw("selected") : ""}>${T("Empty", "Vacía")}</option>
@@ -284,7 +284,7 @@ function renderCollabStudio(state, band, I) {
       </details>
       <div class="row-actions">
         <button type="button" class="btn btn-primary" data-collab-submit>
-          ${icon("check")} ${T("Verify Partner Synthesis", "Verificar síntesis en pareja")}
+          ${icon("check")} ${T("Check Our Answer", "Revisar nuestra respuesta")}
         </button>
       </div>
       ${col.completed ? html`<p class="feedback is-ok" role="status">${icon("check")} ${T("You connected the charged battery, clogged filter, and stopped water flow.", "Conectaste la batería cargada, el filtro obstruido y el flujo de agua detenido.")}</p>` : col.jointSynthesis ? html`<p class="feedback is-hint" role="status">${T("Check your explanation:", "Revisa tu explicación:")} ${!synthesis.hasBattery ? T("Include the battery clue. ", "Incluye la pista de la batería. ") : ""}${!synthesis.hasFilter ? T("Include the filter clue. ", "Incluye la pista del filtro. ") : ""}${!synthesis.hasConnection ? T("Connect the ideas with because or although.", "Conecta las ideas con because o although.") : ""}</p>` : ""}
@@ -308,8 +308,8 @@ function renderStudentGameMaker(state, band, I) {
         <p class="eyebrow">${icon("sparkle")} ${T("Innovation 13 · Student-Created Language Games", "Innovación 13 · Juegos de lenguaje creados por estudiantes")}</p>
         <h2 id="gameMakerTitle">${T("Student Game Authoring Studio", "Estudio de creación de juegos para estudiantes")}</h2>
         <p class="fine">${T(
-          "Design your own vocabulary or clue mystery card, validate that it is solvable, and play-test it right on screen.",
-          "Diseña tu propio desafío de vocabulario o pistas, valida que tenga solución y pruébalo en pantalla.",
+          "Make a mystery card. Check that a friend can solve it. Then play it.",
+          "Haz una tarjeta de misterio. Revisa que un amigo pueda resolverla. Luego juégala.",
         )}</p>
       </div>
     </div>
@@ -321,11 +321,11 @@ function renderStudentGameMaker(state, band, I) {
           <input type="text" data-gm-field="title" value="${gm.title}" ${IGN} />
         </label>
         <label class="field">
-          <span>${T("Target Academic Word", "Palabra académica meta")}</span>
+          <span>${T("The Secret Word", "La palabra secreta")}</span>
           <input type="text" data-gm-field="targetWord" value="${gm.targetWord}" ${IGN} />
         </label>
         <label class="field">
-          <span>${T("Correct Context Clue / Definition", "Pista de contexto o definición correcta")}</span>
+          <span>${T("The Right Clue or Meaning", "La pista o el significado correcto")}</span>
           <input type="text" data-gm-field="clue" value="${gm.clue}" ${IGN} />
         </label>
         <label class="field">
@@ -346,7 +346,7 @@ function renderStudentGameMaker(state, band, I) {
             <span lang="en">${gm.distractor}</span>
           </button>
         </div>
-        ${gm.tested ? html`<p class="feedback ${gm.pickedCorrect ? "is-ok" : "is-hint"}" role="status">${gm.pickedCorrect ? T("Play-test passed! Your student-created game card is validated and saved on this device.", "¡Prueba superada! Tu tarjeta de juego creada por el estudiante está validada y guardada.") : T("Distractor tested! Click the correct clue above to verify the win state.", "¡Distractor probado! Haz clic en la pista correcta arriba para verificar la victoria.")}</p>` : ""}
+        ${gm.tested ? html`<p class="feedback ${gm.pickedCorrect ? "is-ok" : "is-hint"}" role="status">${gm.pickedCorrect ? T("Your card works! It is saved on this device.", "¡Tu tarjeta funciona! Está guardada en este dispositivo.") : T("Distractor tested! Click the correct clue above to verify the win state.", "¡Distractor probado! Haz clic en la pista correcta arriba para verificar la victoria.")}</p>` : ""}
       </div>
     </div>
   </section>`;
@@ -365,7 +365,7 @@ function renderTeacherMissionBuilder(state, band, I) {
           "Configura una misión alineada con WIDA con audio original, evidencia de lectura, palabras clave y consecuencias comunicativas.",
         )}</p>
         <p class="fine"><a href="${BASE}/experience-builder">${T("Create and assign a complete investigation from your own text", "Crear y asignar una investigación completa a partir de tu propio texto")}</a></p>
-        <p class="fine"><a href="${BASE}/reality?grades=${band}&studio=collab">${T("Open the same-device partner investigation", "Abrir la investigación en pareja en el mismo dispositivo")}</a></p>
+        <p class="fine"><a href="${BASE}/reality?grades=${band}&studio=collab">${T("Play with a partner on this device", "Juega con un compañero en este dispositivo")}</a></p>
       </div>
     </div>
     <div class="learn-steps-grid">
@@ -511,8 +511,8 @@ export async function render(ctx) {
           )}</p>
           <h1 tabindex="-1">${T("Live the Story. Use the Language.", "Vive la historia. Usa el lenguaje.")}</h1>
           <p class="lead">${T(
-            "Enter living worlds where what you listen to, read, say, and write changes what characters do next. Ask clarification questions, cite evidence, and unlock real consequences.",
-            "Entra en mundos vivos donde lo que escuchas, lees, dices y escribes cambia lo que hacen los personajes. Haz preguntas de aclaración, cita evidencia y desbloquea consecuencias reales.",
+            "Pick a world. Listen, read, speak and write. Your words change what the characters do next.",
+            "Elige un mundo. Escucha, lee, habla y escribe. Tus palabras cambian lo que hacen los personajes.",
           )}</p>
           <div class="learn-hero-bar">
             ${bandSwitchHTML(band, ACADEMIC_BANDS.filter((b) => ctx.bands.includes(b)), { i18n: I })}
@@ -533,7 +533,7 @@ export async function render(ctx) {
         ${[
           ["worlds", "worlds", T("3 Flagship Worlds", "3 Mundos Principales")],
           ["story-builder", "writing", T("Interactive Story Builder", "Constructor de Historias")],
-          ["collab", "families", T("Collaborative Partner Mission", "Misión Colaborativa")],
+          ["collab", "families", T("Partner Mission", "Misión en pareja")],
           ["game-maker", "sparkle", T("Student Game Creator", "Creador de Juegos")],
           ["teacher-builder", "teacher", T("Teacher Mission Builder", "Constructor Docente")],
         ].map(
@@ -639,14 +639,14 @@ export async function render(ctx) {
           <span class="cycle-pill ${mProg.heardAudio ? "is-done" : "is-now"}">1 · ${T("Listen", "Escuchar")}</span>
           <span class="cycle-pill ${(mProg.pinnedClues?.length || 0) > 0 ? "is-done" : "is-now"}">2 · ${T("Read & Pin Evidence", "Leer y fijar evidencia")}</span>
           <span class="cycle-pill ${mProg.clarifyUnlocked ? "is-done" : "is-now"}">3 · ${T("Ask Clarification", "Pedir aclaración")}</span>
-          <span class="cycle-pill ${mProg.evaluated?.ok ? "is-done" : "is-now"}">4 · ${T("Communicate & Consequence", "Comunicar y consecuencia")}</span>
+          <span class="cycle-pill ${mProg.evaluated?.ok ? "is-done" : "is-now"}">4 · ${T("Say it and see what happens", "Dilo y mira qué pasa")}</span>
           <span class="cycle-pill ${mProg.completed ? "is-done" : ""}">5 · ${T("Apply & Save", "Aplicar y guardar")}</span>
         </div>
 
         <aside class="learn-stimulus-box reality-coach-banner" aria-label="${S("Task Language Coach", "Entrenador de lenguaje de la tarea")}">
           <div class="learn-stimulus-head">
             <strong>${icon("bulb")} ${T("Task Language Coach", "Entrenador de lenguaje de la tarea")}</strong>
-            <div class="learn-chip-row" role="group" aria-label="${S("Instructional support choice", "Elección de apoyo")}">
+            <div class="learn-chip-row" role="group" aria-label="${S("Choose your help", "Elige tu ayuda")}">
               ${["A", "B", "C"].map(
                 (tKey) => html`<button
                   type="button"
@@ -733,18 +733,18 @@ export async function render(ctx) {
         </section>
 
         <section class="learn-step-card ${mProg.evaluated?.ok ? "is-complete" : ""}" aria-labelledby="realityCommunicateTitle">
-          <h3 id="realityCommunicateTitle">${icon("writing")} ${T("4. Communicate & Experience Consequences", "4. Comunica y experimenta las consecuencias")}</h3>
+          <h3 id="realityCommunicateTitle">${icon("writing")} ${T("4. Say It and See What Happens", "4. Dilo y mira qué pasa")}</h3>
           <p>${T(...mission.communicatePrompt)}</p>
           <details class="strategy">
             <summary>${T("Think across languages", "Pensar entre idiomas")}</summary>
             <p>${T(...MEANING_LENS[world.id])}</p>
-            <p>${T("You may plan privately in any language, then explain your idea in English.", "Puedes planear en privado en cualquier idioma y después explicar tu idea en inglés.")}</p>
+            <p>${T("You can plan in any language. Then tell your idea in English.", "Puedes planear en cualquier idioma. Luego di tu idea en inglés.")}</p>
           </details>
 
           ${
             tier !== "C"
               ? html`<div class="learn-frames-bar">
-                  <span class="fine"><strong>${T(`Support Scaffolds (${TIERS[tier]?.name || tier}): Click to insert into your response`, `Apoyos (${TIERS[tier]?.es || tier}): Haz clic para insertar`)}</strong></span>
+                  <span class="fine"><strong>${T(`Help (${TIERS[tier]?.name || tier}): Tap one to add it to your answer`, `Ayuda (${TIERS[tier]?.es || tier}): Toca una para añadirla a tu respuesta`)}</strong></span>
                   <div class="learn-chip-row">
                     ${frames.map(
                       (f) => html`<button type="button" class="cat-chip" data-reality-insert="${f.replace(/___/g, "")}">
@@ -760,7 +760,7 @@ export async function render(ctx) {
                     )}
                   </div>
                 </div>`
-              : html`<p class="fine">${T("Expanding Support (C): Build your response independently, or switch to Starting/Growing above if you want sentence frames.", "Apoyo Ampliando (C): Construye tu respuesta de forma independiente o cambia a Comenzando/Creciendo arriba si deseas marcos de oración.")}</p>`
+              : html`<p class="fine">${T("Expanding: Write your answer by yourself. Do you want sentence starters? Pick Starting or Growing above.", "Ampliando: Escribe tu respuesta por tu cuenta. ¿Quieres inicios de oración? Elige Comenzando o Creciendo arriba.")}</p>`
           }
 
           <details class="strategy" ${isRecording(`reality-${mission.id}`) || takesFor(`reality-${mission.id}`).length ? raw("open") : ""}>
@@ -804,16 +804,16 @@ export async function render(ctx) {
                       </li>`,
                     )}
                   </ul>
-                  <p class="fine">${T("This practice check finds key ideas in your response. Recheck the source to decide whether your explanation makes sense.", "Este chequeo de práctica encuentra ideas clave en tu respuesta. Vuelve a revisar la fuente para decidir si tu explicación tiene sentido.")}</p>
+                  <p class="fine">${T("The computer looks for key ideas in your answer. Read the source again. Does your answer make sense?", "La computadora busca ideas clave en tu respuesta. Lee la fuente otra vez. ¿Tiene sentido tu respuesta?")}</p>
                 </div>`
               : ""
           }
           ${mProg.attempts?.length > 1 ? html`<details class="strategy">
             <summary>${T("See how your revision changed the world", "Mira cómo tu revisión cambió el mundo")}</summary>
-            <p>${T("Earlier response", "Respuesta anterior")}: ${mProg.attempts.at(-2).text}</p>
-            <p>${T("Earlier consequence", "Consecuencia anterior")}: ${T(...mProg.attempts.at(-2).consequenceText)}</p>
-            <p>${T("Revised response", "Respuesta revisada")}: ${mProg.attempts.at(-1).text}</p>
-            <p>${T("New consequence", "Nueva consecuencia")}: ${T(...mProg.attempts.at(-1).consequenceText)}</p>
+            <p>${T("Your first answer", "Tu primera respuesta")}: ${mProg.attempts.at(-2).text}</p>
+            <p>${T("What happened first", "Lo que pasó primero")}: ${T(...mProg.attempts.at(-2).consequenceText)}</p>
+            <p>${T("Your new answer", "Tu respuesta nueva")}: ${mProg.attempts.at(-1).text}</p>
+            <p>${T("What happens now", "Lo que pasa ahora")}: ${T(...mProg.attempts.at(-1).consequenceText)}</p>
           </details>` : ""}
         </section>
 
@@ -821,12 +821,12 @@ export async function render(ctx) {
           <h3 id="realityTransferTitle">${icon("launch")} ${T("5. Apply & Save to Passport Portfolio", "5. Aplica y guarda en el portafolio del Pasaporte")}</h3>
           <p>${T(...mission.transferPrompt)}</p>
           <label class="field">
-            <span class="visually-hidden">${T("Independent transfer response", "Respuesta de aplicación independiente")}</span>
+            <span class="visually-hidden">${T("Your answer to the new question", "Tu respuesta a la pregunta nueva")}</span>
             <textarea
               id="realityTransferInput"
               rows="2"
               data-reality-transfer-draft
-              placeholder="${S("Write your fresh transfer sentence here...", "Escribe tu oración de aplicación nueva aquí...")}"
+              placeholder="${S("Write your new sentence here...", "Escribe tu oración nueva aquí...")}"
               ${IGN}
             >${mProg.transferDraft || ""}</textarea>
           </label>
@@ -843,8 +843,8 @@ export async function render(ctx) {
             mProg.completed
               ? html`<p class="feedback is-ok" role="status">
                   ${icon("check")} ${T(
-                    "Mission complete! Your communication evidence has been recorded in your Language Growth Map and Passport.",
-                    "¡Misión completada! Tu evidencia de comunicación se guardó en tu Mapa de Crecimiento y Pasaporte.",
+                    "Mission complete! Your work is saved in your Growth Map and Passport.",
+                    "¡Misión terminada! Tu trabajo está guardado en tu Mapa de crecimiento y en tu Pasaporte.",
                   )}
                 </p>`
               : ""

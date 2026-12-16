@@ -31,8 +31,8 @@ export function ensureI18n(ctx) {
 /** The "microphone unavailable" message shown in `data-rec-error` and announced. Plain string. */
 export const micDeniedMessage = (i18n = I) =>
   i18n.S(
-    "The microphone is unavailable. Check browser permission and your microphone, or practice aloud with a partner. You can continue without recording.",
-    "El micrófono no está disponible. Revisa el permiso del navegador y tu micrófono, o practica en voz alta con un compañero. Puedes continuar sin grabar.",
+    "The microphone is not working. Say your answer to a partner. You can go on without a recording.",
+    "El micrófono no funciona. Di tu respuesta a un compañero. Puedes seguir sin grabación.",
   );
 const TIER_RANGE_ES = { A: "Más apoyo", B: "Algo de apoyo", C: "Más independencia" };
 const tierName = (L, k) => L.T(TIERS[k].name, TIERS[k].es);
@@ -205,7 +205,7 @@ export function transcriptHTML(
 export function listeningStrategyHTML(key, { purpose = null, parts = [], played = false, notes = {}, open = false, canReplay = canSpeak(), i18n = null } = {}) {
   const L = i18n || I;
   return html`<details class="helpers listen-strategy" data-listen-strategy="${key}" ${open ? raw("open") : ""}>
-    <summary>${icon("listening")} ${L.T("Listening strategy lab", "Laboratorio de estrategias para escuchar")}</summary>
+    <summary>${icon("listening")} ${L.T("Listening help", "Ayuda para escuchar")}</summary>
     <div class="helper-body">
       ${
         purpose
@@ -225,14 +225,14 @@ export function listeningStrategyHTML(key, { purpose = null, parts = [], played 
                   ? html`<div class="speed" role="group" aria-labelledby="ls-replay-${key}">
                       ${parts.map((seg) => html`<button type="button" class="speed-btn" data-replay-seg="bar:${seg.index}">${icon("play")} ${seg.kind === "turn" ? L.T("Turn", "Turno") : L.T("Part", "Parte")} ${seg.index + 1}</button>`)}
                     </div>`
-                  : html`<p class="fine">${L.T("Listen to the whole recording once. Then you can replay one part at a time.", "Escucha toda la grabación una vez. Después podrás repetir una parte a la vez.")}</p>`
+                  : html`<p class="fine">${L.T("Listen to the whole recording one time. Then you can play one part again.", "Escucha toda la grabación una vez. Después puedes volver a oír una parte.")}</p>`
               }
             </section>`
           : ""
       }
       <section aria-labelledby="ls-notes-${key}">
         <h3 class="helper-title" id="ls-notes-${key}">${L.T("My listening notes", "Mis notas de escucha")}</h3>
-        <p class="fine">${L.T("Saved only in this browser, for this activity. They are never sent anywhere or added to a progress code.", "Se guardan solo en este navegador, para esta actividad. Nunca se envían a ningún lugar ni se agregan a un código de progreso.")}</p>
+        <p class="fine">${L.T("Your notes are saved only in this browser, for this activity. They are never sent to anyone. They are not in your progress code.", "Tus notas se guardan solo en este navegador, para esta actividad. Nunca se envían a nadie. No están en tu código de progreso.")}</p>
         ${LISTEN_NOTE_FIELDS.map(
           ([field, label]) => html`<label class="field"><span>${L.T(label, NOTE_FIELD_ES[field])}</span><textarea rows="2" data-listen-note="${field}" ${IGN}>${notes[field] || ""}</textarea></label>`,
         )}
@@ -247,7 +247,7 @@ export function listeningTrapHTML(diag, { held = false, hint = "", canReplay = c
   const L = i18n || I;
   const part = diag.segment + 1;
   return html`<div class="feedback is-hint listen-trap" role="status">
-    <p class="fb-title">${held ? L.T("Before you see the answer, replay one part", "Antes de ver la respuesta, repite una parte") : L.T("Not yet — check this listening trap", "Todavía no — revisa esta trampa de escucha")}</p>
+    <p class="fb-title">${held ? L.T("Before you see the answer, replay one part", "Antes de ver la respuesta, repite una parte") : L.T("Not yet. Read this listening tip.", "Todavía no. Lee este consejo para escuchar.")}</p>
     <p>${diag.message}</p>
     ${
       canReplay
@@ -272,7 +272,7 @@ export function recorderHTML(
     return html`<div class="recorder is-unavailable">
       <p>
         <strong>${L.T("This browser cannot record.", "Este navegador no puede grabar.")}</strong>
-        ${L.T("Say your answer aloud to a partner or your teacher, then use the checklist.", "Di tu respuesta en voz alta a un compañero o a tu docente y luego usa la lista de control.")}
+        ${L.T("Say your answer to a partner or your teacher. Then use the checklist.", "Di tu respuesta a un compañero o a tu docente. Luego usa la lista.")}
       </p>
       ${models ? modelLadderHTML(models, level, activity, L) : ""}
     </div>`;
@@ -308,12 +308,12 @@ export function recorderHTML(
     ${takes.length > 1 ? compareTakesHTML(takes, L) : ""}
     <p class="rec-countdown" data-rec-countdown="${key}" role="status"></p>
     <p class="rec-error" data-rec-error="${key}" role="status"></p>
-    ${takes.length ? html`<p class="fine">${L.T("Listen to your answer. Choose one detail to add, then record again if you want.", "Escucha tu respuesta. Elige un detalle para agregar y, si quieres, graba otra vez.")}</p>` : ""}
-    <p class="fine rec-privacy">${L.T("Recordings stay in this tab and are never uploaded. Download one to keep it.", "Las grabaciones se quedan en esta pestaña y nunca se suben. Descarga una para conservarla.")}</p>
+    ${takes.length ? html`<p class="fine">${L.T("Listen to your answer. Choose one detail to add. Then you can record again.", "Escucha tu respuesta. Elige un detalle para añadir. Luego puedes grabar otra vez.")}</p>` : ""}
+    <p class="fine rec-privacy">${L.T("Recordings stay in this tab. They are never uploaded. Download one to keep it.", "Las grabaciones se quedan en esta pestaña. Nunca se suben. Descarga una para guardarla.")}</p>
     <details class="rec-about">
       <summary>${L.T("Recording tips", "Consejos para grabar")}</summary>
-      <p class="fine">${L.T("Use a quiet place and check your headphones. Microphone permission is optional: you can practice aloud with a partner instead.", "Usa un lugar tranquilo y revisa tus audífonos. El permiso del micrófono es opcional: puedes practicar en voz alta con un compañero.")}</p>
-      <p class="fine">${L.T("A recording disappears when you close or reload this tab. A progress code does not include audio.", "Una grabación desaparece cuando cierras o recargas esta pestaña. Un código de progreso no incluye audio.")}</p>
+      <p class="fine">${L.T("Find a quiet place. Check your headphones. You do not need a microphone. You can say your answer to a partner.", "Busca un lugar tranquilo. Revisa tus audífonos. No necesitas un micrófono. Puedes decir tu respuesta a un compañero.")}</p>
+      <p class="fine">${L.T("Your recording goes away when you close or reload this tab. Your progress code does not save audio.", "Tu grabación se borra cuando cierras o recargas esta pestaña. Tu código de progreso no guarda audio.")}</p>
     </details>
     ${models ? modelLadderHTML(models, level, activity, L) : ""}
   </section>`;
@@ -332,7 +332,7 @@ function compareTakesHTML(takes, L = I) {
     </figure>`;
   return html`<section class="compare" aria-label="${L.S("Compare your tries", "Compara tus intentos")}">
     <h4>${L.T("Compare your tries", "Compara tus intentos")}</h4>
-    <p class="fine">${L.T("Listen to both. Notice what changed, such as a reason added or a clearer ending. Length alone does not make an answer better.", "Escucha los dos. Fíjate en lo que cambió, como una razón agregada o un final más claro. Que una respuesta sea más larga no la hace mejor.")}</p>
+    <p class="fine">${L.T("Listen to both. What changed? Maybe you added a reason or a clearer ending. A longer answer is not always a better answer.", "Escucha las dos. ¿Qué cambió? Quizás añadiste una razón o un final más claro. Una respuesta más larga no siempre es mejor.")}</p>
     <div class="compare-grid">
       ${cell("Oldest saved try", "Intento guardado más antiguo", "Play oldest saved try", "Reproducir el intento guardado más antiguo", first, 1)}
       ${cell("Latest try", "Último intento", "Play latest try", "Reproducir el último intento", latest, takes.length)}
@@ -347,7 +347,7 @@ export function modelLadderHTML(models, level, activity = {}, i18n = null) {
   return html`<details class="ladder">
     <summary>${icon("growth")} ${L.T("Hear answers that grow", "Escucha respuestas que crecen")}</summary>
     <p class="fine">
-      ${L.T("Notice how each response communicates an idea. A short, specific answer can be strong. Borrow a useful technique, then explain your own idea. These examples are not WIDA scores.", "Fíjate en cómo cada respuesta comunica una idea. Una respuesta corta y específica puede ser sólida. Toma prestada una técnica útil y luego explica tu propia idea. Estos ejemplos no son puntajes de WIDA.")}
+      ${L.T("Read how each answer shares an idea. A short, clear answer can be strong. Pick one thing to try. Then tell your own idea. These examples are not WIDA scores.", "Lee cómo cada respuesta comparte una idea. Una respuesta corta y clara puede ser buena. Elige una cosa para probar. Luego cuenta tu propia idea. Estos ejemplos no son puntajes de WIDA.")}
     </p>
     <ol>
       ${rows.map(
@@ -360,14 +360,14 @@ export function modelLadderHTML(models, level, activity = {}, i18n = null) {
           </li>`,
       )}
     </ol>
-    <div class="model-borrow" role="group" aria-label="${L.S("Which technique will you borrow?", "¿Qué técnica vas a tomar prestada?")}">
-      <span class="fine"><strong>${L.T("Which technique will you borrow?", "¿Qué técnica vas a tomar prestada?")}</strong></span>
+    <div class="model-borrow" role="group" aria-label="${L.S("What will you try in your answer?", "¿Qué vas a probar en tu respuesta?")}">
+      <span class="fine"><strong>${L.T("What will you try in your answer?", "¿Qué vas a probar en tu respuesta?")}</strong></span>
       <div class="learn-chip-row">
         <button type="button" class="cat-chip" data-model-borrow="main" aria-pressed="false">${icon("bulb")} ${L.T("Clear main idea starter", "Inicio claro de la idea principal")}</button>
         <button type="button" class="cat-chip" data-model-borrow="detail" aria-pressed="false">${icon("search")} ${L.T("Specific detail from the task", "Detalle específico de la tarea")}</button>
         <button type="button" class="cat-chip" data-model-borrow="connect" aria-pressed="false">${icon("writing")} ${L.T("Connecting word (because / so)", "Palabra conectora (because / so)")}</button>
       </div>
-      <p class="fine model-borrow-status" role="status" hidden>${icon("check")} ${L.T("Technique chosen! Now use that move in your own words.", "¡Técnica elegida! Ahora usa ese recurso con tus propias palabras.")}</p>
+      <p class="fine model-borrow-status" role="status" hidden>${icon("check")} ${L.T("Good choice! Now try it in your own words.", "¡Buena elección! Ahora pruébalo con tus propias palabras.")}</p>
     </div>
   </details>`;
 }
@@ -416,7 +416,7 @@ export function vocabHTML(activity, shared, { focused = true, open = focused, te
       ${
         terms.length
           ? html`<section>
-              <h2 class="helper-title">${L.T("Academic words", "Palabras académicas")}</h2>
+              <h2 class="helper-title">${L.T("School words", "Palabras de la escuela")}</h2>
               <dl class="vocab">
                 ${terms.map(([en, def, spanish]) => {
                   return html`<div>
@@ -467,7 +467,7 @@ export function tierPickerHTML(domain, level, hrefFor, { i18n = null } = {}) {
           <strong>${tierName(L, k)}</strong><span>${L.T(TIERS[k].range, TIER_RANGE_ES[k])}</span>
         </a>`,
     )}
-  </nav><details class="tier-guide"><summary>${L.T("Which support should I choose?", "¿Qué apoyo elijo?")}</summary><p class="fine">${L.T("Support choice changes the task set: Starting uses words and short sentences; Growing connects ideas; Expanding develops details and explanations. Each set still offers optional help. These are not WIDA scores or placement levels.", "La opción de apoyo cambia el conjunto de tareas: Comenzando usa palabras y oraciones cortas; Creciendo conecta ideas; Ampliando desarrolla detalles y explicaciones. Cada conjunto sigue ofreciendo ayuda opcional. Estos no son puntajes ni niveles de ubicación de WIDA.")}</p></details>`;
+  </nav><details class="tier-guide"><summary>${L.T("Which support should I choose?", "¿Qué apoyo elijo?")}</summary><p class="fine">${L.T("Pick how much to do. Starting: words and short sentences. Growing: connect ideas. Expanding: give details and explain. You can open help in every set. These are not WIDA scores or placement levels.", "Elige cuánto hacer. Comenzando: palabras y oraciones cortas. Creciendo: conecta ideas. Ampliando: da detalles y explica. Puedes abrir ayuda en cada grupo. No son puntajes de WIDA ni niveles de ubicación.")}</p></details>`;
 }
 
 export function bandSwitchHTML(band, bands, { i18n = null } = {}) {

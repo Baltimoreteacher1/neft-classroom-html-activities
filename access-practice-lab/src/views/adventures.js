@@ -92,7 +92,7 @@ function hubHTML(I, band, progress) {
       </p>
       <h1 tabindex="-1">${I.T("Adventure Worlds", "Mundos de aventura")}</h1>
       <p class="lead">
-        ${I.T("Each world is a story you play in missions. Collect clues, make decisions and use English to solve real problems. Your work is saved on this device.", "Cada mundo es una historia que juegas en misiones. Reúne pistas, toma decisiones y usa el inglés para resolver problemas reales. Tu trabajo se guarda en este dispositivo.")}
+        ${I.T("Pick a world and play its missions. Find clues, make choices and use English to solve problems. Your work is saved on this device.", "Elige un mundo y juega sus misiones. Busca pistas, toma decisiones y usa inglés para resolver problemas. Tu trabajo se guarda en este dispositivo.")}
       </p>
     </header>
     <ul class="adv-cards">
@@ -118,9 +118,9 @@ function hubHTML(I, band, progress) {
           <span class="adv-card-body"
             ><strong class="adv-card-title">${I.T("Simulations", "Simulaciones")}</strong
             ><span
-              >${I.T("The City That Stopped Talking: walk the city, question people, weigh the evidence and decide.", "La ciudad que dejó de hablar: recorre la ciudad, pregunta a la gente, pesa la evidencia y decide.")}</span
+              >${I.T("The City That Stopped Talking: walk in the city, talk to people, look at the clues and decide.", "La ciudad que dejó de hablar: camina por la ciudad, habla con la gente, mira las pistas y decide.")}</span
             ><span class="adv-card-cta"
-              >${I.T("Open the simulation", "Abrir la simulación")} ${icon("arrow-right")}</span
+              >${I.T("Play", "Jugar")} ${icon("arrow-right")}</span
             ></span
           >
         </a>
@@ -143,7 +143,7 @@ function missionNode(I, w, m, i, state, band, entry) {
     >
     <span class="adv-node-body">
       <span class="adv-node-kicker"
-        >${m.final ? I.T("Final demonstration", "Demostración final") : I.T(`Mission ${i + 1}`, `Misión ${i + 1}`)}
+        >${m.final ? I.T("Last mission", "Última misión") : I.T(`Mission ${i + 1}`, `Misión ${i + 1}`)}
         · ${I.T(STATE_LABEL[st][0], STATE_LABEL[st][1])}</span
       >
       <strong>${pick(I, m.title)}</strong>
@@ -237,7 +237,7 @@ function startHTML(I, w, m, band) {
         <button type="button" class="adv-mode-btn" data-adv-mode="own">
           <strong>${icon("flag")} ${I.T("On my own", "Por mi cuenta")}</strong>
           <span
-            >${I.T("No frames or word bank at the start. You can still ask for help, and the mission will say you used it.", "Sin marcos ni banco de palabras al inicio. Puedes pedir ayuda y la misión dirá que la usaste.")}</span
+            >${I.T("Sentence starters and the word bank are closed at first. You can open help. The mission will say you used it.", "Los inicios de oración y el banco de palabras están cerrados al principio. Puedes abrir ayuda. La misión dirá que la usaste.")}</span
           >
         </button>
         <button type="button" class="adv-mode-btn" data-adv-mode="help">
@@ -296,8 +296,8 @@ function doneHTML(I, w, m, band, entry, progress) {
       <h3 id="advCuriosityNextH">${I.T("Continue in the Curiosity Practice Loop", "Continúa en la Práctica por curiosidad")}</h3>
       <p class="fine">
         ${I.T(
-          "Pick a new real-world question to investigate, build evidence, revise your explanation, and try a fresh context.",
-          "Elige una nueva pregunta del mundo real para investigar, armar evidencia, revisar tu explicación y probar un nuevo contexto.",
+          "Pick a new question. Find proof. Explain your answer and make it better. Then try it with a new topic.",
+          "Elige una pregunta nueva. Busca pruebas. Explica tu respuesta y mejórala. Luego pruébala con un tema nuevo.",
         )}
       </p>
       <a class="btn btn-primary" data-adv-curiosity-next href="${BASE}/curiosity?grades=${band}">
@@ -336,7 +336,7 @@ function runnerHTML(I, w, m, band, entry, scenes, view, progress) {
     <header class="adv-run-head">
       <p class="eyebrow">
         ${pick(I, w.title)} ·
-        ${m.final ? I.T("Final demonstration", "Demostración final") : I.T(`Mission ${w.missions.indexOf(m) + 1}`, `Misión ${w.missions.indexOf(m) + 1}`)}
+        ${m.final ? I.T("Last mission", "Última misión") : I.T(`Mission ${w.missions.indexOf(m) + 1}`, `Misión ${w.missions.indexOf(m) + 1}`)}
       </p>
       <h1 id="advMissionH" tabindex="-1">${pick(I, m.title)}</h1>
       <div class="adv-progress">
@@ -421,7 +421,7 @@ export async function render(ctx) {
         <section class="panel adv-locked" style="${themeStyle(w)}">
           <h1 tabindex="-1">${icon("lock")} ${mTitle}</h1>
           <p>
-            ${m.final ? I.T("The final demonstration opens when every other mission in this world is done.", "La demostración final se abre cuando terminas todas las demás misiones de este mundo.") : I.T("This mission opens when you finish the one before it.", "Esta misión se abre cuando terminas la anterior.")}
+            ${m.final ? I.T("Finish all the other missions in this world first. Then this one opens.", "Primero termina todas las otras misiones de este mundo. Luego se abre esta.") : I.T("This mission opens when you finish the one before it.", "Esta misión se abre cuando terminas la anterior.")}
           </p>
           <a class="btn btn-primary" href="${urlOf(band, w.id)}"
             >${icon("worlds")} ${I.T("Back to the world map", "Volver al mapa del mundo")}</a

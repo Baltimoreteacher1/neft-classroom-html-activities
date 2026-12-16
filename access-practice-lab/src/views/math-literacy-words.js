@@ -51,7 +51,7 @@ export async function render(ctx, I, skillId, h) {
         <p class="eyebrow">${I.T("Word Problem Lab", "Laboratorio de problemas")}</p>
         <h1 tabindex="-1">${skill.title}</h1>
         <p class="lead">
-          ${I.T("Read three times, mark the problem, plan, solve and check. Writing is optional.", "Lee tres veces, marca el problema, planea, resuelve y comprueba. Escribir es opcional.")}
+          ${I.T("Read the problem three times. Mark it, plan, solve and check. You can write about it too.", "Lee el problema tres veces. Márcalo, planea, resuelve y revisa. También puedes escribir sobre él.")}
         </p>
       </header>
       <div data-mlw-stage>
@@ -375,8 +375,8 @@ async function build(stage, ctx, cfg0, signal) {
       role: "group",
       lang: L.textLang === "es" ? "es" : null,
       "aria-label": s(
-        "Problem text. Use the arrow keys to move between words and Enter to mark the word.",
-        "Texto del problema. Usa las flechas para moverte entre palabras y Enter para marcar la palabra.",
+        "The problem. Use the arrow keys to move to a word. Press Enter to mark it.",
+        "El problema. Usa las flechas para ir a una palabra. Presiona Intro para marcarla.",
       ),
     });
     for (const [k, b] of wordEls.entries()) {

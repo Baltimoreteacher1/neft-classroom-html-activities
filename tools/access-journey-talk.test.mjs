@@ -685,7 +685,7 @@ domTest(
       t.q("[data-jt-rec-start]").click();
       await new Promise((r) => setTimeout(r, 30));
       assert.equal(t.q("[data-jt-rec-start]"), null, "recording hidden after the denial");
-      assert.match(t.root.textContent, /microphone is unavailable/i);
+      assert.match(t.root.textContent, /microphone is not working/i);
       assert.ok(t.q("#jt-input"), "typing still works");
       assert.ok(t.calls.announce.some((m) => /microphone/i.test(m)));
     });

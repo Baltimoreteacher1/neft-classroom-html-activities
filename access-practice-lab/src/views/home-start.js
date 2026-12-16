@@ -54,8 +54,8 @@ export function continueTarget(I, { band, resume, openMission, journey, recent, 
       kind: "session",
       title: I.T("Today’s mission is waiting", "La misión de hoy te espera"),
       why: I.T(
-        "You started a practice session. Your place is saved.",
-        "Empezaste una sesión de práctica. Tu lugar está guardado.",
+        "You started a practice. Your place is saved.",
+        "Empezaste una práctica. Tu lugar está guardado.",
       ),
       cta: I.T("Resume today’s mission", "Retomar la misión de hoy"),
       href: sessionHref(resume),
@@ -133,8 +133,8 @@ export function continueTarget(I, { band, resume, openMission, journey, recent, 
       kind: "start",
       title: headline(I, rec),
       why: I.T(
-        "Twelve short missions. You choose your help, and nothing here is a score.",
-        "Doce misiones cortas. Tú eliges tu ayuda y nada aquí es un puntaje.",
+        "Do 12 short missions. You choose your help. There are no scores.",
+        "Haz 12 misiones cortas. Tú eliges tu ayuda. No hay puntajes.",
       ),
       cta: ctaLabel(I, rec),
       href: stepHref(band, rec.mission, rec.step),
@@ -211,7 +211,7 @@ export function skillPickHTML(I, band, domains, tierFor) {
 /** The 5 / 10 / 15-minute mission buttons. `primary` makes the 10-minute one the page's main action. */
 function missionButtonsHTML(I, missions, { primary, resume }) {
   const label = resume
-    ? I.T("Start a new session", "Empezar una sesión nueva")
+    ? I.T("Start a new practice", "Empezar una práctica nueva")
     : I.T("Start today’s mission", "Empezar la misión de hoy");
   const btn = (m) => {
     const main = primary && m.minutes === 10;
@@ -232,7 +232,7 @@ function missionButtonsHTML(I, missions, { primary, resume }) {
   return html`${main ? btn(main) : ""}
     <div class="lph-chips" role="group" aria-labelledby="lphChipsLabel">
       <span class="lph-chips-label" id="lphChipsLabel"
-        >${primary ? I.T("Or choose a length:", "O elige la duración:") : resume ? I.T("Or start a new session:", "O empieza una sesión nueva:") : I.T("Or start today’s mission:", "O empieza la misión de hoy:")}</span
+        >${primary ? I.T("Or choose a length:", "O elige la duración:") : resume ? I.T("Or start a new practice:", "O empieza una práctica nueva:") : I.T("Or start today’s mission:", "O empieza la misión de hoy:")}</span
       >${chips.map(btn)}
     </div>`;
 }
@@ -252,7 +252,7 @@ export function frontDoorHTML(I, { target, missions = [], resume = null, dueCoun
     </p>
     <h2 id="lphContinueTitle">${mission ? I.T("Today’s mission", "La misión de hoy") : target.title}</h2>
     <p class="lph-why">
-      ${mission ? (dueCount ? I.T("Short practice picked for you. Review that is due comes first. No timer.", "Práctica corta elegida para ti. Primero va el repaso pendiente. Sin cronómetro.") : I.T("Short practice picked for you. Unfinished work comes first. No timer.", "Práctica corta elegida para ti. Primero va lo que no has terminado. Sin cronómetro.")) : target.why}
+      ${mission ? (dueCount ? I.T("A short practice picked for you. Things to review come first. No timer.", "Una práctica corta elegida para ti. Primero va lo que debes repasar. Sin reloj.") : I.T("Short practice picked for you. Unfinished work comes first. No timer.", "Práctica corta elegida para ti. Primero va lo que no has terminado. Sin cronómetro.")) : target.why}
     </p>
     <div class="session-heading lph-actions">
       ${mission ? "" : html`<a class="btn btn-primary btn-big lph-go" data-continue href="${target.href}">${target.cta}${icon("arrow-right")}</a>`}

@@ -57,8 +57,8 @@ const DOMAIN_LEAD = {
     "Mira una escena, escucha el mensaje y responde. La imagen nunca da la respuesta.",
   ],
   Speaking: [
-    "Talk with a partner, one turn at a time. Frames help at first, then fade.",
-    "Habla con un compañero, un turno a la vez. Los marcos ayudan al principio y luego desaparecen.",
+    "Talk with a partner. Take turns. Sentence starters help you at first.",
+    "Habla con un compañero. Tomen turnos. Los inicios de oración te ayudan al principio.",
   ],
   Reading: [
     "Read the text first, then build a graphic from it.",
@@ -165,7 +165,7 @@ const KIND_LABEL = {
   "Reading:process": ["Process diagram", "Diagrama de proceso"],
   "Reading:sequence": ["Timeline", "Línea de tiempo"],
   "Reading:causeEffect": ["Cause and effect", "Causa y efecto"],
-  "Reading:structure": ["Text structure", "Estructura del texto"],
+  "Reading:structure": ["How the text is built", "Cómo está hecho el texto"],
   "Reading:vocab": ["Word meanings", "Significado de palabras"],
   "Writing:expand": ["Sentence expansion", "Ampliar una oración"],
   "Writing:bbs": ["Because, but, so", "Because, but, so (porque, pero, así que)"],
@@ -221,9 +221,9 @@ function questHTML(I, band) {
   return html`<a class="dl-quest" href="${BASE}/four-domains?grades=${band}">
     ${raw(questArtSVG())}
     <span class="dl-quest-copy">
-      <strong>${I.T("Four-Domain Quest", "Misión de los cuatro dominios")}</strong>
+      <strong>${I.T("Listen, Speak, Read, Write Quest", "Misión: escuchar, hablar, leer y escribir")}</strong>
       <span
-        >${I.T("One school story, four stations: listen, speak, read, then write. What you catch at one station helps at the next.", "Una historia de la escuela, cuatro estaciones: escucha, habla, lee y luego escribe. Lo que captas en una estación te ayuda en la siguiente.")}</span
+        >${I.T("One school story, four steps: listen, speak, read, then write. What you hear helps you in the next step.", "Una historia de la escuela, cuatro pasos: escucha, habla, lee y luego escribe. Lo que oyes te ayuda en el próximo paso.")}</span
       >
       <span class="dl-quest-go"
         >${I.T("Start the quest", "Empezar la misión")} ${icon("arrow-right")}</span
@@ -266,7 +266,7 @@ function hubHTML(ctx, I, band, only) {
           ${only ? I.T(`${only} in context`, `${DOMAIN_ES[only]} en contexto`) : I.T("Context Lab", "Laboratorio en contexto")}
         </h1>
         <p class="lead">
-          ${only ? I.T(...DOMAIN_LEAD[only]) : I.T("Practice each language domain inside a real school situation. Your work saves on this device.", "Practica cada dominio del lenguaje en una situación real de la escuela. Tu trabajo se guarda en este dispositivo.")}
+          ${only ? I.T(...DOMAIN_LEAD[only]) : I.T("Practice listening, speaking, reading and writing at school. Your work is saved on this device.", "Practica escuchar, hablar, leer y escribir en la escuela. Tu trabajo se guarda en este dispositivo.")}
         </p>
         <p class="fine">
           ${I.T("Change grades with the grade switch at the top of the page.", "Cambia de grado con el selector de grado arriba en la página.")}
@@ -377,7 +377,7 @@ function taskHTML(ctx, I, band, task) {
         </div>
       </header>
       ${levelHTML(I)}${toolsSlot()}
-      <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try — check the feedback and revise your answer.", "Buen intento: revisa los comentarios y ajusta tu respuesta.") : I.S("Read the directions, listen or explore, and try your best.", "Lee las instrucciones, escucha o explora e inténtalo con calma.")}"></div>
+      <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try! Read the feedback. Then fix your answer.", "¡Buen intento! Lee los comentarios. Luego corrige tu respuesta.") : I.S("Read the directions, listen or explore, and try your best.", "Lee las instrucciones, escucha o explora e inténtalo con calma.")}"></div>
       ${directionsCardHTML(I, { learning: I.S(task.goal, task.goalEs), doThis: I.S(task.goal, task.goalEs), how: KIND_HOW[howKey(task)], id: `dl-dir-${task.id}` })}
       ${body}
       ${state.done ? celebrateHTML(I, task) : ""}

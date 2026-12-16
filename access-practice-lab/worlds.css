@@ -45,7 +45,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .wd-note .ico {
   margin-top: 0.1rem;
@@ -88,11 +88,11 @@
   border: 2px solid var(--ink);
   border-radius: 50%;
   background: var(--surface);
-  font: 700 0.95rem var(--font);
+  font: 700 1.0625rem var(--font);
 }
 .wd-how li span {
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   line-height: 1.45;
 }
 
@@ -157,7 +157,7 @@
 .world-progress small,
 .wd-progress {
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .world-open {
   display: flex;
@@ -219,7 +219,7 @@
 .wd-facts dt {
   color: var(--ink-2);
   font-weight: 700;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .wd-facts dd {
   margin: 0;
@@ -263,7 +263,7 @@
 }
 .world-mission-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
   gap: var(--s-3);
 }
 .world-mission-card {
@@ -296,7 +296,7 @@
   align-items: center;
   gap: 0.35rem;
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 .wm-num {
@@ -309,7 +309,7 @@
 }
 .wm-context {
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 .wm-go {
@@ -319,7 +319,7 @@
   margin-top: var(--s-2);
   color: var(--room-ink);
   font-weight: 700;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .world-mission-card.is-next {
   border: 2px solid var(--room);
@@ -387,7 +387,7 @@
 }
 .world-stations a span:last-child {
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
 }
 .ws-num {
   display: grid;
@@ -398,12 +398,12 @@
   border-radius: 50%;
   background: var(--room);
   color: var(--on-brand);
-  font: 700 0.875rem var(--font);
+  font: 700 1.0625rem var(--font);
 }
 
 .world-task-grid,
 .world-bridge-grid {
-  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
 }
 .world-task-grid .task-card,
 .world-bridge-grid .task-card {
@@ -428,7 +428,7 @@
   align-items: center;
   gap: 0.35rem;
   color: var(--ink-2);
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 .wt-status.is-done {
@@ -463,7 +463,7 @@
   align-items: center;
   gap: 0.75rem;
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 .ms-pips {
@@ -677,12 +677,10 @@
   }
 }
 .tc-summary {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
+  display: block;
   overflow: hidden;
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 .ms-transfer .ms-actions + .fine {
@@ -719,7 +717,7 @@
 .cw-steps a { display: flex; align-items: center; gap: 1rem; min-height: 64px; padding: .6rem .85rem; border: 1px solid var(--teal-soft); border-radius: .8rem; background: var(--surface); color: var(--ink); text-decoration: none; }
 .cw-steps a:hover { background: var(--teal-soft); }
 .cw-steps a span:nth-child(2) { flex: 1; display: grid; gap: .15rem; }
-.cw-steps small { font-size: .9rem; color: var(--ink); }
+.cw-steps small { font-size: 1.0625rem; color: var(--ink); }
 .cw-step-num { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; flex: none; border-radius: 50%; background: var(--teal-soft); font-weight: 800; }
 .cw-step-status { color: var(--listening-ink); font-weight: 800; }
 @media (max-width: 760px) { .cw-detail-grid { grid-template-columns: 1fr; } .cw-detail-art { order: -1; } }
@@ -730,7 +728,7 @@
 .wm-group-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .wm-group-head h3 { margin: 0 0 .35rem; font-size: clamp(1.15rem, 2vw, 1.45rem); }
 .wm-group-head p { max-width: 62ch; margin: 0; color: var(--ink-2); line-height: 1.55; }
-.wm-alignment, .ms-alignment { display: block; color: var(--listening-ink); font-size: .9rem; font-weight: 700; line-height: 1.45; }
+.wm-alignment, .ms-alignment { display: block; color: var(--listening-ink); font-size: 1.0625rem; font-weight: 700; line-height: 1.45; }
 .ms-alignment { margin: -.35rem 0 .75rem; padding: .65rem .8rem; border-left: 4px solid var(--teal); background: var(--teal-soft); }
 .wm-alignment { margin: .3rem 0; }
 .ms-repair { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--teal); border-radius: var(--radius-md); background: var(--surface, #fcfdff); }

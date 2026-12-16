@@ -26,8 +26,8 @@ function init() {
   const showEs = () => uiLang() === "es" || store.get("spanishHelp") === true;
 
   mount.innerHTML = `<h2 class="atlas-display-md">${escapeHtml(tr("wl.title", "Word Lab"))}</h2>
-<p class="muted">${escapeHtml(tr("wl.sub", "Three quick word games. No timer. Every try builds your English."))} <span class="wl-stars" data-wl-stars aria-live="polite"></span></p>
-<div class="wl-locked" data-wl-locked hidden><p>${escapeHtml(tr("wl.locked", "Finish the questions to unlock the Word Lab."))}</p></div>
+<p class="muted">${escapeHtml(tr("wl.sub", "Play three short word games. There is no timer."))} <span class="wl-stars" data-wl-stars aria-live="polite"></span></p>
+<div class="wl-locked" data-wl-locked hidden><p>${escapeHtml(tr("wl.locked", "Finish the questions first. Then the Word Lab will open."))}</p></div>
 <div class="wl-body" data-wl-body>
   <div class="seg wl-tabs" role="tablist" aria-label="${escapeHtml(tr("wl.title", "Word Lab"))}">${GAMES.map((g) => `<button type="button" role="tab" id="wl-tab-${g}" data-wl-tab="${g}" aria-controls="wl-panel" aria-selected="false">${escapeHtml(label[g])}<span class="wl-check" aria-hidden="true"></span></button>`).join("")}</div>
   <div class="wl-panel" id="wl-panel" role="tabpanel" tabindex="-1"></div>
@@ -139,7 +139,7 @@ function init() {
         } else {
           d.classList.add("is-miss");
           setTimeout(() => d.classList.remove("is-miss"), 500);
-          say(tr("wl.miss", "Not that one. Read the meaning and try another."), "wrong");
+          say(tr("wl.miss", "That is not the meaning. Read each meaning and try again."), "wrong");
         }
       }
     }
@@ -182,7 +182,7 @@ function init() {
         } else {
           g.classList.add("is-miss");
           setTimeout(() => g.classList.remove("is-miss"), 500);
-          say(tr("wl.missGap", "Not there. Read the sentence and try another gap or word."), "wrong");
+          say(tr("wl.missGap", "That word does not go there. Read the sentence. Try another gap or word."), "wrong");
         }
       }
     }

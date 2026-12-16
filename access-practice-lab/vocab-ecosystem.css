@@ -29,7 +29,7 @@
   border-radius: 999px;
   background: #e8f3f1;
   color: #0b4f47;
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 .vx-hero {
@@ -50,7 +50,7 @@
   object-fit: cover;
 }
 .vx-hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
-.vx-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.vx-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .vx-card {
   border: 1px solid #dbe4ea;
   border-radius: 1rem;
@@ -97,14 +97,14 @@
   padding: 0.4rem 0.85rem;
   min-height: 2.5rem;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   color: #0f172a;
   cursor: pointer;
 }
 .vx-chip[aria-pressed="true"], .vx-chip.is-on { background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 700; }
 .vx-chip:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
 .vx-field { display: grid; gap: 0.3rem; margin: 0 0 0.9rem; }
-.vx-field > span, .vx-field > label { font-weight: 650; font-size: 0.95rem; }
+.vx-field > span, .vx-field > label { font-weight: 650; font-size: 1.0625rem; }
 .vx-field :is(input, select, textarea) {
   width: 100%;
   min-height: 2.75rem;
@@ -118,7 +118,7 @@
 .vx-field textarea { min-height: 5rem; resize: vertical; }
 .vx-row { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: end; }
 .vx-row > .vx-field { flex: 1 1 10rem; margin-bottom: 0; }
-.vx-note { color: #475569; font-size: 0.9rem; }
+.vx-note { color: #475569; font-size: 1.0625rem; }
 .vx-empty { padding: 1.4rem; border: 1px dashed #94a3b8; border-radius: 1rem; background: #f8fafc; }
 
 /* sections */
@@ -140,7 +140,7 @@
 .vx-tab:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
 
 /* word grid */
-.vx-words { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
+.vx-words { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); }
 .vx-word {
   display: grid;
   gap: 0.35rem;
@@ -153,8 +153,8 @@
 .vx-word .vx-word-top { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
 .vx-word strong { font-size: 1.15rem; }
 .vx-word small { color: #475569; }
-.vx-word .vx-tier { font-size: 0.78rem; font-weight: 700; color: #0b4f47; background: #e8f3f1; border-radius: 999px; padding: 0.1rem 0.55rem; }
-.vx-word .vx-def { color: #334155; font-size: 0.98rem; margin: 0; }
+.vx-word .vx-tier { font-size: 1rem; font-weight: 700; color: #0b4f47; background: #e8f3f1; border-radius: 999px; padding: 0.1rem 0.55rem; }
+.vx-word .vx-def { color: #334155; font-size: 1.0625rem; margin: 0; }
 .vx-word a, .vx-word button.link { color: #0b5c54; font-weight: 650; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
 
 /* entry list (wordbook) */
@@ -163,7 +163,7 @@
 .vx-entry summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: baseline; }
 .vx-entry summary::marker { color: #0f766e; }
 .vx-entry .vx-entry-word { font-size: 1.1rem; font-weight: 750; }
-.vx-entry .vx-badge { font-size: 0.78rem; border-radius: 999px; padding: 0.1rem 0.55rem; background: #eef2f7; color: #334155; font-weight: 700; }
+.vx-entry .vx-badge { font-size: 1rem; border-radius: 999px; padding: 0.1rem 0.55rem; background: #eef2f7; color: #334155; font-weight: 700; }
 .vx-entry .vx-badge.new { background: #e0f2fe; color: #075985; }
 .vx-entry .vx-badge.practicing { background: #fef3c7; color: #92400e; }
 .vx-entry .vx-badge.mastered { background: #dcfce7; color: #166534; }
@@ -233,13 +233,13 @@
 .vx-card-body { display: grid; gap: 0.7rem; padding: 1rem 1.1rem 1.2rem; }
 .vx-card-head { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: space-between; align-items: start; }
 .vx-card-head h2 { margin: 0; font-size: 1.75rem; }
-.vx-meta { color: #475569; font-size: 0.85rem; }
+.vx-meta { color: #475569; font-size: 1rem; }
 .vx-audio { display: flex; gap: 0.4rem; }
 .vx-def-main { font-size: 1.05rem; font-weight: 650; margin: 0; }
 .vx-quote { margin: 0; color: #334155; font-style: italic; }
-.vx-bridge { display: flex; gap: 0.45rem; border-top: 1px solid #eef2f7; padding-top: 0.7rem; font-size: 0.95rem; color: #334155; }
-.vx-morph { font-size: 0.86rem; color: #475569; }
-.vx-frame { border-left: 3px solid #0f766e; padding-left: 0.7rem; font-size: 0.95rem; }
+.vx-bridge { display: flex; gap: 0.45rem; border-top: 1px solid #eef2f7; padding-top: 0.7rem; font-size: 1.0625rem; color: #334155; }
+.vx-morph { font-size: 1rem; color: #475569; }
+.vx-frame { border-left: 3px solid #0f766e; padding-left: 0.7rem; font-size: 1.0625rem; }
 .vx-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid #eef2f7; padding-top: 0.8rem; }
 .vx-card-actions .vx-btn { flex: 1 1 11rem; }
 
@@ -267,7 +267,7 @@
 .gloss-save { margin-top: 0.6rem; }
 
 /* teacher program */
-.vx-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.vx-table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; }
 .vx-table th, .vx-table td { border: 1px solid #dbe4ea; padding: 0.55rem 0.65rem; text-align: left; vertical-align: top; }
 .vx-table th { background: #f1f5f9; }
 .vx-routine { display: grid; gap: 0.7rem; }

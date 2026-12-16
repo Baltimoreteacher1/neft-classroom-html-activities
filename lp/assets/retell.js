@@ -57,8 +57,8 @@ function init() {
     if (announce) {
       status.textContent =
         mode === "none"
-          ? tr("retell.lessHelp", "Frames are closed. Try it on your own.")
-          : tr("retell.helpOn", "Frames are on.");
+          ? tr("retell.lessHelp", "The sentence starters are closed. Try it on your own.")
+          : tr("retell.helpOn", "The sentence starters are open.");
       saveSoon();
     }
   }
@@ -142,7 +142,7 @@ function init() {
     let left = 30;
     talk.setAttribute("aria-pressed", "true");
     talkLeft.textContent = "0:30";
-    status.textContent = tr("retell.talkStart", "You have 30 seconds. Say your retell out loud.");
+    status.textContent = tr("retell.talkStart", "You have 30 seconds. Say your answer out loud.");
     timer = setInterval(() => {
       left -= 1;
       const m = Math.floor(Math.max(0, left) / 60);
@@ -178,7 +178,7 @@ function init() {
       "retell.done",
       "Saved on this device. Your teacher can read it here, or print this page.",
     );
-    toast(tr("retell.toast", "Your retell is saved on this device."));
+    toast(tr("retell.toast", "Your answer is saved on this device."));
     window.dispatchEvent(new CustomEvent("lp:retell-done", { detail: { id: data.id } }));
   });
 

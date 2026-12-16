@@ -23,7 +23,7 @@ const crumbs = (I, quest, stage) =>
   crumbsHTML(
     [
       [I.S("Home", "Inicio"), `${BASE}/`],
-      [I.S("Four-Domain Quest", "Misión de los cuatro dominios"), quest ? fdHref() : null],
+      [I.S("Listen, Speak, Read, Write Quest", "Misión: escuchar, hablar, leer y escribir"), quest ? fdHref() : null],
       ...(quest ? [[I.S(quest.title, quest.titleEs), stage ? fdHref(quest.id) : null]] : []),
       ...(stage ? [[I.S(STAGE_NAMES[stage][2], STAGE_NAMES[stage][3]), null]] : []),
     ],
@@ -44,9 +44,9 @@ function hubHTML(ctx, I, band) {
         <p class="eyebrow">
           ${I.T(`Grades ${band.replace("-", "–")}`, `Grados ${band.replace("-", "–")}`)}
         </p>
-        <h1 tabindex="-1">${I.T("Four-Domain Quest", "Misión de los cuatro dominios")}</h1>
+        <h1 tabindex="-1">${I.T("Listen, Speak, Read, Write Quest", "Misión: escuchar, hablar, leer y escribir")}</h1>
         <p class="lead">
-          ${I.T("One school situation, four studios. What you catch when you listen, you use when you speak. What you pin when you read, you use when you write.", "Una situación de la escuela, cuatro estudios. Lo que atrapas al escuchar lo usas al hablar. Lo que fijas al leer lo usas al escribir.")}
+          ${I.T("One school story, four steps. Use what you hear when you speak. Use what you read when you write.", "Una historia de la escuela, cuatro pasos. Usa lo que oyes cuando hablas. Usa lo que lees cuando escribes.")}
         </p>
         <p class="fine">
           ${I.T("Your work saves on this device. Change grades with the grade switch at the top of the page.", "Tu trabajo se guarda en este dispositivo. Cambia de grado con el selector de grado arriba en la página.")}
@@ -119,7 +119,7 @@ function overviewHTML(I, band, quest, state) {
         ? html`<details class="fd-reset">
             <summary>${I.T("Start this quest over", "Empezar esta misión de nuevo")}</summary>
             <p>
-              ${I.T("This erases your satchel, pins and paragraph for this quest on this device.", "Esto borra tu bolsa, tus evidencias y tu párrafo de esta misión en este dispositivo.")}
+              ${I.T("This deletes your words, your pins and your paragraph for this quest on this device.", "Esto borra tus palabras, tus marcas y tu párrafo de esta misión en este dispositivo.")}
             </p>
             <button type="button" class="btn btn-secondary" data-fd-reset>
               ${I.T("Yes, start over", "Sí, empezar de nuevo")}
@@ -135,7 +135,7 @@ function stationHTML(ctx, I, band, quest, state, stage) {
     return html`${crumbs(I, quest, stage)}${stageHeadHTML(I, quest, stage)}${pathNavHTML(I, quest, state, stage)}
       <section class="fd-panel">
         <p>
-          ${I.T(`This studio opens after the ${STAGE_NAMES[cur][2]}. Your words and evidence carry forward from there.`, `Este estudio se abre después del ${STAGE_NAMES[cur][3]}. Tus palabras y evidencias pasan desde ahí.`)}
+          ${I.T(`Finish the ${STAGE_NAMES[cur][2]} first. Then this one opens. You will use your words and evidence here.`, `Primero termina el ${STAGE_NAMES[cur][3]}. Luego se abre este. Aquí usarás tus palabras y tu evidencia.`)}
         </p>
         <p>
           <a class="btn btn-primary" href="${fdHref(quest.id, cur)}"
@@ -160,13 +160,13 @@ export async function render(ctx) {
   const band = questBand(ctx.band);
   if (!band)
     return {
-      title: I.S("Four-Domain Quest", "Misión de los cuatro dominios"),
+      title: I.S("Listen, Speak, Read, Write Quest", "Misión: escuchar, hablar, leer y escribir"),
       html: html`<section class="panel fd-panel">
         <h1 tabindex="-1">
-          ${I.T("Four-Domain Quest is for grades 3–8", "La Misión de los cuatro dominios es para los grados 3 a 8")}
+          ${I.T("This quest is for grades 3–8", "Esta misión es para los grados 3–8")}
         </h1>
         <p>
-          ${I.T("These quests were written for older students. Your grade has its own games and stories made just for you.", "Estas misiones se escribieron para estudiantes mayores. Tu grado tiene sus propios juegos y cuentos hechos para ti.")}
+          ${I.T("This quest is for older students. Your grade has its own games and stories.", "Esta misión es para estudiantes mayores. Tu grado tiene sus propios juegos y cuentos.")}
         </p>
         <p>
           <a class="btn btn-primary" href="${BASE}/"
@@ -192,7 +192,7 @@ export async function render(ctx) {
     };
   if (!quest)
     return {
-      title: I.S("Four-Domain Quest", "Misión de los cuatro dominios"),
+      title: I.S("Listen, Speak, Read, Write Quest", "Misión: escuchar, hablar, leer y escribir"),
       html: hubHTML(ctx, I, band),
     };
   const state = questState(band, quest.id, seedLevel(ctx));
@@ -441,8 +441,8 @@ export async function onClick(e, ctx) {
     const fail = () =>
       announce(
         I.S(
-          "Copy did not work here. Select the poster text and copy it.",
-          "No se pudo copiar aquí. Selecciona el texto del póster y cópialo.",
+          "We could not copy it. Mark the poster words and copy them yourself.",
+          "No pudimos copiarlo. Marca las palabras del cartel y cópialas tú.",
         ),
       );
     navigator.clipboard?.writeText

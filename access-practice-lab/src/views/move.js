@@ -41,8 +41,8 @@ function sendBlock(I, peer) {
     <h2 id="mv-send">${I.T("Send my progress", "Enviar mi progreso")}</h2>
     <p>
       ${I.T(
-        "Open the other site and send the work saved on this device. You choose what happens next on that side.",
-        "Abre el otro sitio y envía el trabajo guardado en este dispositivo. Tú decides qué pasa después en ese lado.",
+        "Open the other site. Send the work saved on this device. Then choose what to do there.",
+        "Abre el otro sitio. Envía el trabajo guardado en este dispositivo. Luego elige qué hacer allí.",
       )}
     </p>
     <p class="actions">
@@ -70,8 +70,8 @@ function receiveBlock(I, peer) {
         ? html`<p role="status">
             ${I.T("Waiting for", "Esperando a")} ${host(peer)}…
             ${I.T(
-              "If nothing arrives, go back to that site and press the send button there.",
-              "Si no llega nada, vuelve a ese sitio y pulsa el botón de enviar allí.",
+              "Nothing here yet? Go back to the other site. Press the send button.",
+              "¿Todavía no hay nada aquí? Vuelve al otro sitio. Presiona el botón de enviar.",
             )}
           </p>`
         : html`<p>
@@ -151,8 +151,8 @@ export async function render(ctx) {
         <h1>${I.T("Move my progress", "Mover mi progreso")}</h1>
         <p>
           ${I.T(
-            `Your work is saved on this device for ${location.hostname} only. To use it on the other address, move it across. Nothing is deleted, and nothing goes to a server.`,
-            `Tu trabajo se guarda en este dispositivo solo para ${location.hostname}. Para usarlo en la otra dirección, muévelo. No se borra nada y no se envía a ningún servidor.`,
+            `Your work is saved on this device for ${location.hostname} only. Do you want it on the other site? Move it there. We do not delete anything. Nothing goes to a server.`,
+            `Tu trabajo está guardado en este dispositivo solo para ${location.hostname}. ¿Lo quieres en el otro sitio? Muévelo allí. No borramos nada. Nada va a un servidor.`,
           )}
         </p>
         ${S.error ? html`<p class="saved-note" role="alert">${S.error}</p>` : ""}

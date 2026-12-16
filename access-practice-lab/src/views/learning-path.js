@@ -45,7 +45,7 @@ function overviewHTML(I, o, state) {
   const current = next && unitById(next.unit);
   return html`<section class="sq-next" aria-labelledby="sqNextTitle">
     <p class="eyebrow">${I.T("Your next lesson", "Tu próxima lección")}</p><h2 id="sqNextTitle">${current ? I.T(...current.title) : I.T("Look back at your growth", "Mira cuánto has aprendido")}</h2>
-    <p>${current ? I.T(...current.weeks[next.week - 1].focus) : I.T("You practiced every lesson. Choose a unit to revisit and try its transfer task with less help.", "Practicaste todas las lecciones. Elige una unidad para volver a intentar su tarea con menos ayuda.")}</p>
+    <p>${current ? I.T(...current.weeks[next.week - 1].focus) : I.T("You did every lesson! Pick a unit to do again. This time, try the new topic with less help.", "¡Hiciste todas las lecciones! Elige una unidad para hacerla otra vez. Esta vez prueba el tema nuevo con menos ayuda.")}</p>
     ${current ? html`<a class="btn btn-primary sq-primary" href="${link(o, { unit: next.unit, week: next.week })}">${I.T("Continue my path", "Continuar mi ruta")} · ${I.T(`Lesson ${next.week} of 4`, `Lección ${next.week} de 4`)}</a>` : ""}
     <p class="sq-small">${I.T(`${count} of 32 lessons practiced and self-checked on this device.`, `${count} de 32 lecciones practicadas y revisadas en este dispositivo.`)}</p>
     <progress value="${count}" max="32" aria-label="${I.S("Lessons practiced and self-checked", "Lecciones practicadas y revisadas")}"></progress>
@@ -63,8 +63,8 @@ function overviewHTML(I, o, state) {
 
 function supportHTML(I, o, c, r) {
   return html`<aside class="sq-help"><details><summary>${I.T("Help: words, a sentence frame and an example", "Ayuda: palabras, un marco de oración y un ejemplo")}</summary>
-    <p>${I.T("Use any language to plan your idea. Then try the English words you are learning.", "Usa cualquier idioma para planear tu idea. Después intenta usar las palabras en inglés que estás aprendiendo.")}</p>
-    <details data-sequence-help ${o.support === "scaffold" ? raw("open") : ""}><summary>${I.T("Word bank and example", "Banco de palabras y ejemplo")}</summary><div lang="en"><p><strong>${c.vocabulary.join(" · ")}</strong></p><p>${c.model}</p></div>${o.week === 4 ? html`<p>${I.T("This model comes from the earlier source. Try the same language move with today’s new passage.", "Este modelo viene del texto anterior. Intenta usar el mismo recurso de lenguaje con el texto nuevo de hoy.")}</p>` : ""}<p>${I.T("This is an example. Use your own ideas in your response.", "Este es un ejemplo. Usa tus propias ideas en tu respuesta.")}</p></details>
+    <p>${I.T("Plan your idea in any language. Then try the English words you are learning.", "Planea tu idea en cualquier idioma. Luego prueba las palabras en inglés que estás aprendiendo.")}</p>
+    <details data-sequence-help ${o.support === "scaffold" ? raw("open") : ""}><summary>${I.T("Word bank and example", "Banco de palabras y ejemplo")}</summary><div lang="en"><p><strong>${c.vocabulary.join(" · ")}</strong></p><p>${c.model}</p></div>${o.week === 4 ? html`<p>${I.T("This example is about the earlier text. Do the same thing with today’s new text.", "Este ejemplo es sobre el texto anterior. Haz lo mismo con el texto nuevo de hoy.")}</p>` : ""}<p>${I.T("This is an example. Use your own ideas in your answer.", "Este es un ejemplo. Usa tus propias ideas en tu respuesta.")}</p></details>
     <details data-sequence-help ${o.support !== "independent" ? raw("open") : ""}><summary>${I.T("A sentence to get started", "Una oración para empezar")}</summary><p lang="en">${c.frame}</p></details>
     ${r.helpUsed || o.support !== "independent" ? html`<p class="sq-small">${I.T("Support is part of learning. Your review will say you used help.", "El apoyo es parte del aprendizaje. Tu revisión indicará que usaste ayuda.")}</p>` : ""}
   </details></aside>`;
@@ -74,12 +74,12 @@ function checkHTML(I, domain, q, r) {
   const saved = r.checks[domain];
   return html`<fieldset class="sq-question"><legend lang="en">${q.prompt}</legend>${q.choices.map((choice, n) => html`<label class="sq-choice" for="sq-${domain}-${n}"><input id="sq-${domain}-${n}" name="sq-${domain}" type="radio" value="${n}" data-sequence-choice="${domain}" ${checked(saved?.choice === n)} /><span lang="en">${choice}</span></label>`)}
     <button class="btn" type="button" data-sequence-check="${domain}">${I.T("Check my answer", "Revisar mi respuesta")}</button>
-    <p class="sq-feedback" id="sq-${domain}-feedback" role="status">${saved?.attempted ? saved.correct ? html`${I.T("That fits the text. Explain why before you move on.", "Eso coincide con el texto. Explica por qué antes de seguir.")} <span lang="en">${q.feedback}</span>` : I.T("Try again. Replay or reread and look for the detail that answers this question.", "Intenta otra vez. Vuelve a escuchar o leer y busca el detalle que responde a esta pregunta.") : ""}</p>
+    <p class="sq-feedback" id="sq-${domain}-feedback" role="status">${saved?.attempted ? saved.correct ? html`${I.T("That fits the text. Explain why before you move on.", "Eso coincide con el texto. Explica por qué antes de seguir.")} <span lang="en">${q.feedback}</span>` : I.T("Try again. Listen or read one more time. Look for the detail that answers this question.", "Inténtalo otra vez. Escucha o lee una vez más. Busca el detalle que responde esta pregunta.") : ""}</p>
   </fieldset>`;
 }
 
 function extensionsHTML(I, extensions) {
-  return extensions.length ? html`<details class="sq-extensions"><summary>${I.T("Keep practicing with a site activity", "Sigue practicando con una actividad del sitio")}</summary><p>${I.T("These activities use this unit's language move. Your lesson draft stays saved here.", "Estas actividades usan el recurso de lenguaje de esta unidad. Tu borrador queda guardado aquí.")}</p><ul>${extensions.map((e) => html`<li><a href="${e.href}"><span lang="en">${e.title}</span> · ${I.T(...DOMAIN_NAMES[e.domain])}</a></li>`)}</ul></details>` : "";
+  return extensions.length ? html`<details class="sq-extensions"><summary>${I.T("Keep practicing with a site activity", "Sigue practicando con una actividad del sitio")}</summary><p>${I.T("These activities practice the same skill. Your writing from this lesson stays saved here.", "Estas actividades practican la misma destreza. Tu texto de esta lección se queda guardado aquí.")}</p><ul>${extensions.map((e) => html`<li><a href="${e.href}"><span lang="en">${e.title}</span> · ${I.T(...DOMAIN_NAMES[e.domain])}</a></li>`)}</ul></details>` : "";
 }
 
 function lessonHTML(I, o, unit, c, r) {
@@ -89,32 +89,32 @@ function lessonHTML(I, o, unit, c, r) {
     <p class="eyebrow">${I.T(`Unit ${UNITS.indexOf(unit) + 1} · Lesson ${o.week} of 4`, `Unidad ${UNITS.indexOf(unit) + 1} · Lección ${o.week} de 4`)}</p>
     <h2>${I.T(...unit.title)}: ${I.T(...unit.weeks[w].title)}</h2><p class="sq-lead">${I.T(...unit.weeks[w].focus)}</p>
     ${o.focus ? html`<p class="sq-focus">${I.T("Extra attention today:", "Más atención hoy:")} ${I.T(...DOMAIN_NAMES[o.focus])}. ${I.T("Keep practicing all four skills.", "Sigue practicando las cuatro destrezas.")}</p>` : ""}
-    <p>${I.T("Use 10–15 minutes at a time. Come back to finish; there is no timer.", "Practica de 10 a 15 minutos a la vez. Vuelve para terminar; no hay cronómetro.")}</p>
+    <p>${I.T("Work for 10–15 minutes. You can stop and finish later. There is no timer.", "Trabaja de 10 a 15 minutos. Puedes parar y terminar después. No hay reloj.")}</p>
     <nav class="sq-week-nav no-print" aria-label="${I.S("Lessons in this unit", "Lecciones de esta unidad")}">${unit.weeks.map((week, n) => html`<a href="${link(o, { week: n + 1 })}" ${o.week === n + 1 ? raw('aria-current="step"') : ""}>${I.T(`Lesson ${n + 1}`, `Lección ${n + 1}`)}</a>`)}</nav>
-    <details><summary>${I.T("Connect to earlier learning", "Conectar con lo que ya aprendiste")}</summary><p>${I.T(...unit.prerequisite)}</p><p>${I.T("Say what you remember before opening the example. If it feels new, practice with help first.", "Di lo que recuerdas antes de abrir el ejemplo. Si es nuevo para ti, practica primero con ayuda.")}</p></details>
+    <details><summary>${I.T("Connect to earlier learning", "Conectar con lo que ya aprendiste")}</summary><p>${I.T(...unit.prerequisite)}</p><p>${I.T("Say what you remember first. Then open the example. Is it new to you? Practice with help first.", "Primero di lo que recuerdas. Luego abre el ejemplo. ¿Es nuevo para ti? Practica primero con ayuda.")}</p></details>
   </section>
   <nav class="sq-stages no-print" aria-label="${I.S("Steps in this lesson", "Pasos de esta lección")}">${DOMAINS.map((d, n) => html`<button class="btn" type="button" data-sequence-stage="${n + 1}" ${r.step === n + 1 ? raw('aria-current="step"') : ""}>${n + 1}. ${I.T(...DOMAIN_NAMES[d])}</button>`)}</nav>
-  <p class="sq-small">${I.T("One step at a time. Each step saves here; you can return or change steps whenever you need.", "Un paso a la vez. Cada paso se guarda aquí; puedes volver o cambiar de paso cuando lo necesites.")}</p>
+  <p class="sq-small">${I.T("Do one step at a time. Each step is saved here. You can go back any time.", "Haz un paso a la vez. Cada paso se guarda aquí. Puedes volver en cualquier momento.")}</p>
   <section data-sequence-panel="1" class="sq-step ${o.focus === "Listening" ? "sq-emphasis" : ""}" aria-labelledby="sqListen"><p class="eyebrow">${I.T("Step 1 · Listen", "Paso 1 · Escucha")}</p><h2 id="sqListen">${I.T("Listen for meaning", "Escucha para comprender")}</h2>
-    <p>${I.T("Listen to the passage, then answer. An adult can read it aloud. The transcript is always available.", "Escucha el texto y responde. Un adulto puede leerlo en voz alta. La transcripción siempre está disponible.")}</p>
+    <p>${I.T("Listen to the text. Then answer. A grown-up can read it to you. You can always open the words.", "Escucha el texto. Luego responde. Un adulto puede leértelo. Siempre puedes abrir las palabras.")}</p>
     <div class="sq-actions no-print"><button class="btn" type="button" data-sequence-listen>${I.T("Listen to the passage", "Escuchar el texto")}</button><button class="btn" type="button" data-sequence-stop>${I.T("Stop reading", "Detener lectura")}</button></div>
     <p class="sq-small">${I.T("Device voice, when available. Read aloud together if audio is unavailable.", "Voz del dispositivo, cuando esté disponible. Lean juntos en voz alta si no hay audio.")}</p>
     <details><summary>${I.T("Read the transcript", "Leer la transcripción")}</summary><p lang="en" class="sq-passage">${passage}</p></details>
     ${checkHTML(I, "listening", c.listeningQuestion[w], r)}<button class="btn" type="button" data-sequence-stage="2">${I.T("Next: Read", "Siguiente: Leer")}</button>
   </section>
-  <section data-sequence-panel="2" class="sq-step ${o.focus === "Reading" ? "sq-emphasis" : ""}" aria-labelledby="sqRead"><p class="eyebrow">${I.T("Step 2 · Read", "Paso 2 · Lee")}</p><h2 id="sqRead">${I.T("Read and find a clue", "Lee y busca una pista")}</h2><p>${I.T("Read, or listen to an adult read. Point to the words that helped you decide.", "Lee o escucha a un adulto leer. Señala las palabras que te ayudaron a decidir.")}</p>
+  <section data-sequence-panel="2" class="sq-step ${o.focus === "Reading" ? "sq-emphasis" : ""}" aria-labelledby="sqRead"><p class="eyebrow">${I.T("Step 2 · Read", "Paso 2 · Lee")}</p><h2 id="sqRead">${I.T("Read and find a clue", "Lee y busca una pista")}</h2><p>${I.T("Read the text, or listen to a grown-up read it. Point to the words that helped you.", "Lee el texto o escucha a un adulto leerlo. Señala las palabras que te ayudaron.")}</p>
     <p class="sq-passage" lang="en">${passage}</p>${checkHTML(I, "reading", c.readingQuestion[w], r)}<button class="btn" type="button" data-sequence-stage="3">${I.T("Next: Speak", "Siguiente: Hablar")}</button>
   </section>
   <section data-sequence-panel="3" class="sq-step ${o.focus === "Speaking" ? "sq-emphasis" : ""}" aria-labelledby="sqSpeak"><p class="eyebrow">${I.T("Step 3 · Speak", "Paso 3 · Habla")}</p><h2 id="sqSpeak">${I.T("Say your idea", "Expresa tu idea")}</h2><p lang="en">${c.speaking[w]}</p>
-    <p>${I.T("Rehearse with a partner, an adult, or on your own. Use your communication device or a written response if speaking aloud is not accessible. No microphone is needed.", "Practica con un compañero, un adulto o por tu cuenta. Usa tu dispositivo de comunicación o responde por escrito si hablar en voz alta no es accesible. No necesitas micrófono.")}</p>
+    <p>${I.T("Practice what you will say. Say it to a partner, a grown-up or yourself. You can use a talking device or write it. You do not need a microphone.", "Practica lo que vas a decir. Dilo a un compañero, a un adulto o a ti mismo. Puedes usar un dispositivo de comunicación o escribirlo. No necesitas un micrófono.")}</p>
     <label class="sq-choice" for="sqSpoken"><input id="sqSpoken" type="checkbox" data-sequence-spoken ${checked(r.spoken)} /><span>${I.T("I practiced communicating my idea.", "Practiqué cómo comunicar mi idea.")}</span></label><button class="btn" type="button" data-sequence-stage="4">${I.T("Next: Write and revise", "Siguiente: Escribir y revisar")}</button>
   </section>
   <section data-sequence-panel="4" class="sq-step ${o.focus === "Writing" ? "sq-emphasis" : ""}" aria-labelledby="sqWrite"><p class="eyebrow">${I.T("Step 4 · Write and revise", "Paso 4 · Escribe y revisa")}</p><h2 id="sqWrite">${I.T("Make your meaning clear", "Expresa tu idea con claridad")}</h2><p id="sqPrompt" lang="en">${c.writing[w]}</p>
     <p id="sqDraftHelp">${I.T(o.band === "K" ? "Draw or tell your idea. An adult can type the words you say here. A label or dictated idea counts as a response." : "Write your own idea, then reread it. You can use speech-to-text or ask an adult to type your exact words.", o.band === "K" ? "Dibuja o cuenta tu idea. Un adulto puede escribir aquí las palabras que digas. Una etiqueta o una idea dictada cuenta como respuesta." : "Escribe tu idea y vuelve a leerla. Puedes usar dictado por voz o pedir a un adulto que escriba tus palabras exactas.")}</p>
-    <label for="sqDraft">${I.T("My response", "Mi respuesta")}</label><textarea id="sqDraft" rows="6" maxlength="12000" aria-describedby="sqPrompt sqDraftHelp" data-sequence-draft data-nsr-ignore>${r.draft}</textarea>
-    <p class="sq-save" id="sqSave" role="status">${storage.isVolatile ? I.T("Storage is unavailable. Keep this page open and export your work before leaving.", "No hay almacenamiento. Mantén esta página abierta y exporta tu trabajo antes de salir.") : I.T("Your draft saves on this device as you type.", "Tu borrador se guarda en este dispositivo mientras escribes.")}</p>
+    <label for="sqDraft">${I.T("My answer", "Mi respuesta")}</label><textarea id="sqDraft" rows="6" maxlength="12000" aria-describedby="sqPrompt sqDraftHelp" data-sequence-draft data-nsr-ignore>${r.draft}</textarea>
+    <p class="sq-save" id="sqSave" role="status">${storage.isVolatile ? I.T("We cannot save here. Keep this page open. Download your work before you leave.", "No podemos guardar aquí. Deja esta página abierta. Descarga tu trabajo antes de salir.") : I.T("Your draft saves on this device as you type.", "Tu borrador se guarda en este dispositivo mientras escribes.")}</p>
     <fieldset class="sq-review"><legend>${I.T("Reread and improve one thing", "Vuelve a leer y mejora algo")}</legend>${c.criteria.map((criterion, n) => html`<label class="sq-choice" for="sqReview${n}"><input id="sqReview${n}" type="checkbox" data-sequence-review="${n}" ${checked(r.reviewed.includes(n))} /><span>${I.T(...criterion)}</span></label>`)}</fieldset>
-    <p>${I.T("These checks are your reflection. Your teacher can review the work with you; this page does not grade your speaking or writing.", "Estas marcas son tu reflexión. Tu docente puede revisar el trabajo contigo; esta página no califica tu expresión oral ni escrita.")}</p>
+    <p>${I.T("You check your own work here. Your teacher can look at it with you. This page does not grade your speaking or writing.", "Aquí revisas tu propio trabajo. Tu docente puede mirarlo contigo. Esta página no califica lo que dices ni lo que escribes.")}</p>
     <button class="btn btn-primary" type="button" data-sequence-finish>${I.T("Save my lesson review", "Guardar la revisión de mi lección")}</button><p id="sqFinish" class="sq-feedback" role="status">${isFinished(r) ? I.T("Lesson practiced and self-checked. You can revise or continue.", "Lección practicada y revisada. Puedes mejorarla o continuar.") : ""}</p>
     <div class="sq-actions no-print"><button class="btn" data-sequence-export type="button">${I.T("Download my work", "Descargar mi trabajo")}</button>${isFinished(r) ? nextLinkHTML(I, o, unit) : ""}</div>
   </section>
@@ -166,7 +166,7 @@ export async function render(ctx) {
     : o.role === "family" ? familyHTML(I, o, unit, c, r)
     : o.role === "teacher" ? html`<a class="btn" href="${link(o, { unit: "" })}">${I.T("All units", "Todas las unidades")}</a><h2>${I.T(...unit.title)} · ${I.T(...unit.weeks[o.week - 1].title)}</h2>${teacherHTML(I, o, unit, c)}<section class="sq-step"><h2>${I.T("Family connection", "Conexión familiar")}</h2><p>${I.T(...c.family[o.week - 1])}</p></section>`
     : lessonHTML(I, o, unit, c, r);
-  return { title: I.S("Learning path and scope and sequence", "Ruta y plan de aprendizaje"), html: html`<article class="sq-page" data-sequence-role="${o.role}">${headerHTML(I, o)}${content}<footer class="sq-foot"><p>${I.T("Your practice belongs to you. Work saves in this browser. On a shared device, download your work or use Passport to move your progress before another learner starts.", "Tu práctica te pertenece. El trabajo se guarda en este navegador. En un dispositivo compartido, descarga tu trabajo o usa Pasaporte para llevar tu progreso antes de que empiece otra persona.")}</p><a class="btn no-print" href="${BASE}/passport?grades=${o.band || "6-8"}">${I.T("Save or move my progress", "Guardar o llevar mi progreso")}</a><p>${I.T("Practice and self-reflection, not an official WIDA score or proficiency level.", "Práctica y reflexión personal; no es un puntaje oficial ni un nivel de dominio de WIDA.")}</p></footer></article>` };
+  return { title: I.S("Learning path and scope and sequence", "Ruta y plan de aprendizaje"), html: html`<article class="sq-page" data-sequence-role="${o.role}">${headerHTML(I, o)}${content}<footer class="sq-foot"><p>${I.T("Your work is saved in this browser. Do you share this device? Download your work, or use Passport to move it, before another student starts.", "Tu trabajo se guarda en este navegador. ¿Compartes este dispositivo? Descarga tu trabajo o usa el Pasaporte para moverlo antes de que empiece otro estudiante.")}</p><a class="btn no-print" href="${BASE}/passport?grades=${o.band || "6-8"}">${I.T("Save or move my progress", "Guardar o llevar mi progreso")}</a><p>${I.T("Practice and self-reflection, not an official WIDA score or proficiency level.", "Práctica y reflexión personal; no es un puntaje oficial ni un nivel de dominio de WIDA.")}</p></footer></article>` };
 }
 
 function save(patch) {
@@ -223,7 +223,7 @@ export function onInput(e, ctx) {
   document.querySelectorAll("[data-sequence-review]").forEach((el) => { el.checked = false; });
   const I = i18nFor(ctx);
   status("sqSave", I.S(storage.isVolatile ? "Storage unavailable: keep this page open and download your work." : "Draft saved on this device.", storage.isVolatile ? "Sin almacenamiento: mantén esta página abierta y descarga tu trabajo." : "Borrador guardado en este dispositivo."));
-  status("sqFinish", I.S("Review your revised response when you are ready.", "Revisa tu respuesta mejorada cuando estés listo."));
+  status("sqFinish", I.S("Read your new answer one more time when you are ready.", "Lee tu respuesta nueva una vez más cuando quieras."));
 }
 export function onChange(e, ctx) {
   if (!active?.r) return;
@@ -256,7 +256,7 @@ export async function onClick(e, ctx) {
   }
   if (t.hasAttribute("data-sequence-stop")) { stopSpeech(); return true; }
   if (t.hasAttribute("data-sequence-listen")) {
-    if (!("speechSynthesis" in window)) announce(I.S("Audio is unavailable. Open the transcript and ask someone to read it aloud.", "No hay audio. Abra la transcripción y pida a alguien que la lea en voz alta."));
+    if (!("speechSynthesis" in window)) announce(I.S("The sound is not working. Open the words. Ask someone to read them to you.", "El sonido no funciona. Abre las palabras. Pide a alguien que te las lea."));
     else speak(o.week === 4 && c.transferPassage ? c.transferPassage : c.passage, { lang: "en-US" });
     return true;
   }
@@ -275,7 +275,7 @@ export async function onClick(e, ctx) {
   }
   if (t.hasAttribute("data-sequence-finish")) {
     if (!readyToFinish(active.r)) {
-      status("sqFinish", I.S("Before finishing: check both questions, practice communicating your idea, add your response, and review all three criteria. You can leave and return; your draft is saved.", "Antes de terminar: revisa ambas preguntas, practica comunicar tu idea, agrega tu respuesta y revisa los tres criterios. Puedes salir y volver; tu borrador queda guardado."));
+      status("sqFinish", I.S("Before you finish: check both questions, practice saying your idea, write your answer, and mark all three checks. You can leave and come back. Your writing is saved.", "Antes de terminar: revisa las dos preguntas, practica cómo decir tu idea, escribe tu respuesta y marca las tres casillas. Puedes salir y volver. Tu texto está guardado."));
       return true;
     }
     save({ completedAt: new Date().toISOString(), helpUsed: active.r.helpUsed || o.support !== "independent" });

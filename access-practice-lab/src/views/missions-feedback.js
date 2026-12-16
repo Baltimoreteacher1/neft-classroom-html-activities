@@ -5,28 +5,28 @@
 // Coaching after a first miss, keyed by the distractor type authored on each wrong option: [English, Español].
 export const COACH = {
   unsupported: [
-    "That idea is not stated in the source. Find the sentence that supports an answer.",
-    "Esa idea no aparece en la fuente. Busca la oración que apoya una respuesta.",
+    "The text does not say that. Find the sentence that proves an answer.",
+    "El texto no dice eso. Busca la oración que prueba una respuesta.",
   ],
   opposite: [
-    "That is the opposite of what the source says. Reread for the direction of the change.",
-    "Eso es lo contrario de lo que dice la fuente. Vuelve a leer para ver en qué dirección cambia.",
+    "The text says the opposite. Read it again. Does it go up or down, more or less?",
+    "El texto dice lo contrario. Léelo otra vez. ¿Sube o baja, es más o menos?",
   ],
   "true-not-asked": [
-    "That might be true, but it does not answer this question. Check the question word again.",
-    "Eso podría ser cierto, pero no responde esta pregunta. Revisa otra vez la palabra de la pregunta.",
+    "That may be true, but it does not answer this question. Read the question word again.",
+    "Eso puede ser cierto, pero no responde esta pregunta. Lee otra vez la palabra de la pregunta.",
   ],
   overgeneralized: [
-    "That goes further than the source. Watch for words like all, always, never.",
-    "Eso va más allá de la fuente. Ten cuidado con palabras como todo, siempre, nunca.",
+    "The text does not say that much. Look out for words like all, always and never.",
+    "El texto no dice tanto. Cuidado con palabras como all, always y never.",
   ],
   "detail-trap": [
-    "That detail is in the source, but it is not what the question asks about.",
-    "Ese detalle está en la fuente, pero no es sobre lo que se pregunta.",
+    "That is in the text, but the question asks about something else.",
+    "Eso está en el texto, pero la pregunta pide otra cosa.",
   ],
   partial: [
-    "That is only part of the answer. What else does the source say?",
-    "Eso es solo una parte de la respuesta. ¿Qué más dice la fuente?",
+    "That is only part of the answer. What else does the text say?",
+    "Eso es solo una parte de la respuesta. ¿Qué más dice el texto?",
   ],
 };
 
@@ -67,8 +67,8 @@ export function questionFeedback(task, pickId, tries, I) {
       (coach
         ? I.S(...coach)
         : I.S(
-            "That does not match the source. Reread it and look for the sentence that answers the question.",
-            "Eso no coincide con la fuente. Vuelve a leerla y busca la oración que responde la pregunta.",
+            "That does not match the text. Read it again. Look for the sentence that answers the question.",
+            "Eso no coincide con el texto. Léelo otra vez. Busca la oración que responde la pregunta.",
           )),
   };
 }
@@ -126,8 +126,8 @@ export function evidenceFeedback(task, picks, tries, I) {
   if (tries === EVIDENCE_REVEAL_AT - 1)
     parts.push(
       I.S(
-        "Check once more. If you are still unsure, the supporting statements will be shown.",
-        "Comprueba una vez más. Si aún tienes dudas, se mostrarán las afirmaciones de apoyo.",
+        "Check one more time. If you are still not sure, we will show you the right sentences.",
+        "Revisa una vez más. Si todavía tienes dudas, te mostraremos las oraciones correctas.",
       ),
     );
   return { ok: false, done: false, revealed: false, msg: parts.join(" ") };

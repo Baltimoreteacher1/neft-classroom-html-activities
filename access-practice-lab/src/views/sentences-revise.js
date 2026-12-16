@@ -35,8 +35,8 @@ const PAGES = {
     en: "Repair run-ons and fragments",
     es: "Reparar oraciones pegadas y fragmentos",
     goal: [
-      "Fix sentences that run together or stop too soon. There is more than one right way.",
-      "Corrige oraciones que se pegan o que terminan antes de tiempo. Hay más de una forma correcta.",
+      "Some sentences run together or stop too soon. Fix them. There is more than one right way.",
+      "Algunas oraciones van pegadas o terminan muy pronto. Corrígelas. Hay más de una manera correcta.",
     ],
     ico: "construction",
   },
@@ -44,8 +44,8 @@ const PAGES = {
     en: "Compare revisions",
     es: "Comparar revisiones",
     goal: [
-      "Read two versions of one idea. Say what changed and why it matters.",
-      "Lee dos versiones de una idea. Di qué cambió y por qué importa.",
+      "Read two ways to say one idea. What changed? Why does it matter?",
+      "Lee dos maneras de decir una idea. ¿Qué cambió? ¿Por qué importa?",
     ],
     ico: "search",
   },
@@ -200,7 +200,7 @@ function compareBody(I, task) {
     </fieldset>
     <p class="fine">
       ${icon("info")}
-      ${I.T("This check compares your choices with the changes the authors tagged. It does not grade your writing.", "Esta revisión compara tus elecciones con los cambios que marcaron los autores. No califica tu escritura.")}
+      ${I.T("The computer checks if you found the same changes the authors marked. It does not grade your writing.", "La computadora revisa si encontraste los mismos cambios que marcaron los autores. No califica tu texto.")}
     </p>
     <p class="row-actions no-print">
       <button type="button" class="btn btn-primary" data-rv-check ${dis}>
@@ -240,7 +240,7 @@ function preciseBody(I, task) {
   );
   return html`<p class="cs-prompt">
       <strong
-        >${I.T("The marked word is vague. Choose a more exact word that fits this sentence.", "La palabra marcada es vaga. Elige una palabra más exacta que encaje en esta oración.")}</strong
+        >${I.T("The marked word is not clear. Pick a better word for this sentence.", "La palabra marcada no es clara. Elige una palabra mejor para esta oración.")}</strong
       >
     </p>
     <p class="cs-spot" lang="en">
@@ -292,7 +292,7 @@ export function reviseHubHTML(I, band, state) {
         ${icon("construction")} ${I.T("Revise and repair", "Revisar y reparar")}
       </h2>
       <p class="fine">
-        ${I.T("Fix run-ons, compare versions, choose exact words, and see how joining words work.", "Corrige oraciones pegadas, compara versiones, elige palabras exactas y mira cómo funcionan las palabras que unen.")}
+        ${I.T("Fix sentences, pick better words, and learn how joining words work.", "Corrige oraciones, elige palabras mejores y aprende cómo funcionan las palabras que unen.")}
       </p>
     </header>
     <div class="task-grid">

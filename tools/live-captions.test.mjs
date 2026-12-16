@@ -680,7 +680,7 @@ test("student page: paused, ended, closed and reopened rooms; offline; wrong cla
 
   f.room.open = false;
   await wait();
-  assert.match(doc.querySelector("#capStatus").textContent, /No captions are running/);
+  assert.match(doc.querySelector("#capStatus").textContent, /No captions yet/);
 
   // a room recreated after it expired (6 hours) counts from 1 again; the student still sees the new lines
   f.room.open = true;

@@ -91,7 +91,7 @@ export function studentHTML(ctx, I, prefs, link) {
           aria-label="${I.S("Words from your teacher", "Palabras de su docente")}"
         ></aside>
         <p class="fine">
-          ${I.T("Captions are text only. They are not recorded and they disappear in about two minutes. They can have mistakes. Not an official WIDA test, score or placement.", "Los subtítulos son solo texto. No se graban y desaparecen en unos dos minutos. Pueden tener errores. No es una prueba, puntuación ni ubicación oficial de WIDA.")}
+          ${I.T("You see words only. We do not record them. They go away in about two minutes. They can have mistakes. This is not an official WIDA test, score or placement.", "Solo ves palabras. No las grabamos. Desaparecen en unos dos minutos. Pueden tener errores. Esto no es una prueba, un puntaje ni una ubicación oficial de WIDA.")}
         </p>`
     : html`<p>
           ${I.T("Join your class first so your teacher's captions can reach you.", "Primero únase a su clase para que lleguen los subtítulos de su docente.")}
@@ -326,8 +326,8 @@ export function mountStudent(
       st.since = 0;
       status(
         S(
-          "No captions are running right now. This page will show them when your teacher starts.",
-          "No hay subtítulos en este momento. Esta página los mostrará cuando su docente empiece.",
+          "No captions yet. They will show up here when your teacher starts.",
+          "Todavía no hay subtítulos. Aparecerán aquí cuando tu docente empiece.",
         ),
       );
       paint();

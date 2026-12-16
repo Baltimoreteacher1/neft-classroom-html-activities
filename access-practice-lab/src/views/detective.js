@@ -94,7 +94,7 @@ function hubHTML(ctx, data) {
       domain: "d-detective",
       eyebrow: I.T(`${pats.length} case files · Grades ${ctx.band.replace("-", "–")}`, `${pats.length} casos · Grados ${ctx.band.replace("-", "–")}`),
       title: I.T("Language Error Detective", "Detective de errores de lenguaje"),
-      lead: I.T("Find a pattern in your own writing, learn the rule, fix your sentence, try new ones, then use it in new writing.", "Encuentra un patrón en tu propia escritura, aprende la regla, corrige tu oración, prueba otras nuevas y luego úsalo en una escritura nueva."),
+      lead: I.T("Find a mistake that comes back in your writing. Learn the rule. Fix your sentence. Then use the rule in new writing.", "Busca un error que se repite en tu texto. Aprende la regla. Corrige tu oración. Luego usa la regla en un texto nuevo."),
       art: `${ART}/studio-detective.svg`,
       i18n: I,
       loop: stepLabels(),
@@ -104,7 +104,7 @@ function hubHTML(ctx, data) {
       ${
         mine.length
           ? html`<div class="task-grid">${mine.slice(0, 4).map((m) => card(m.id, data.patterns[m.id], I.T(`Found ${m.n} time${m.n === 1 ? "" : "s"} in your recent writing or speaking`, `Se encontró ${m.n} ${m.n === 1 ? "vez" : "veces"} en lo que escribiste o dijiste hace poco`)))}</div>`
-          : html`<p class="case-empty">${icon("info")}<span>${I.T("No pattern errors found in your saved work yet. Write or speak in the studios, then come back — or pick any case file below.", "Todavía no hay errores de patrones en tu trabajo guardado. Escribe o habla en los estudios y vuelve, o elige cualquier caso de abajo.")}</span></p>`
+          : html`<p class="case-empty">${icon("info")}<span>${I.T("We found no mistakes in your saved work yet. Write or speak in a studio and come back. Or pick a case below.", "Todavía no encontramos errores en tu trabajo guardado. Escribe o habla en un estudio y vuelve. O elige un caso de abajo.")}</span></p>`
       }
       ${profile.detective ? html`<p class="fine">${I.T(`${profile.detective} detective attempts saved on this device.`, `${profile.detective} intentos de detective guardados en este dispositivo.`)}</p>` : ""}
     </section>
@@ -162,7 +162,7 @@ function caseHTML(ctx, p, id) {
       <header class="act-head">
         <div class="act-bar"><p class="act-context">${icon("detective")} ${I.T(`Case file · ${catEn(p.category)}`, `Caso · ${catEs(p.category)}`)}</p></div>
         <h1 tabindex="-1">${p.name}</h1>
-        <p class="fine case-sub">${I.T("Five short steps: notice the pattern, learn the rule, fix a sentence, try new ones, then use it in your own writing.", "Cinco pasos cortos: observa el patrón, aprende la regla, corrige una oración, prueba otras nuevas y luego úsalo en tu propia escritura.")}</p>
+        <p class="fine case-sub">${I.T("Five short steps: find the mistake, learn the rule, fix a sentence, try new ones, then write your own.", "Cinco pasos cortos: busca el error, aprende la regla, corrige una oración, prueba otras y luego escribe la tuya.")}</p>
       </header>
       ${stepperHTML(steps, { label: I.S("Steps", "Pasos"), current: at, i18n: I })}
       ${
@@ -176,7 +176,7 @@ function caseHTML(ctx, p, id) {
                   : html`<p>${I.T("An example of this pattern:", "Un ejemplo de este patrón:")}</p>
                       <p class="evidence-text specimen"><del>${lesson.wrong}</del></p>`
               }
-              <p class="move-ask">${I.T("Read it aloud. Where does it sound different from how a fluent writer would say it?", "Léela en voz alta. ¿Dónde suena diferente de como la diría un buen escritor?")}</p>
+              <p class="move-ask">${I.T("Read it out loud. Which part sounds wrong?", "Léela en voz alta. ¿Qué parte suena mal?")}</p>
               <button type="button" class="btn btn-primary" data-next>${I.T("Show me the rule", "Muéstrame la regla")}${icon("arrow-right")}</button>
             </section>`
           : ""
@@ -186,7 +186,7 @@ function caseHTML(ctx, p, id) {
       ${
         cur
           ? html`<section class="panel fix-panel">
-              <h3>${phase === "revise" ? html`${icon("writing")} ${I.T("Fix this sentence", "Corrige esta oración")}` : html`${icon("writing")} ${I.T(`Fresh sentence ${idx + 1} of ${FRESH} — no rule on screen`, `Oración nueva ${idx + 1} de ${FRESH}: sin la regla en pantalla`)}`}</h3>
+              <h3>${phase === "revise" ? html`${icon("writing")} ${I.T("Fix this sentence", "Corrige esta oración")}` : html`${icon("writing")} ${I.T(`New sentence ${idx + 1} of ${FRESH}. The rule is hidden.`, `Oración nueva ${idx + 1} de ${FRESH}. La regla está oculta.`)}`}</h3>
               ${
                 phase === "fresh"
                   ? html`<p class="fine">${I.T("Opening the rule again counts as help.", "Volver a abrir la regla cuenta como ayuda.")} <button type="button" class="ghost small" data-peek>${I.T("Show the rule", "Mostrar la regla")}</button></p>
@@ -228,8 +228,8 @@ function transferHTML(p) {
     <label class="field paper"><span class="paper-head">${I.T("Your writing", "Tu escritura")}</span><textarea id="det-transfer" rows="5" data-transfer ${IGN}>${D.answer ?? ""}</textarea></label>
     <ol class="fine det-selfcheck">
       <li>${I.T(`Write at least ${t.minWords} words.`, `Escribe al menos ${t.minWords} palabras.`)}</li>
-      <li>${I.T(`Find one place where you used the rule. Point to it and say why it is correct: ${p.lesson.check}`, `Encuentra un lugar donde usaste la regla. Señálalo y di por qué es correcto: ${p.lesson.check}`)}</li>
-      <li>${I.T(`The check looks for "${p.name}" mistakes only. It cannot see your ideas or tell if you used the rule where it was needed, so step 2 is yours to do.`, `La revisión busca solo errores de "${p.name}". No puede ver tus ideas ni saber si usaste la regla donde hacía falta, así que el paso 2 es tuyo.`)}</li>
+      <li>${I.T(`Find one place where you used the rule. Point to it. Tell why it is correct: ${p.lesson.check}`, `Busca un lugar donde usaste la regla. Señálalo. Di por qué es correcto: ${p.lesson.check}`)}</li>
+      <li>${I.T(`The computer looks only for "${p.name}" mistakes. It cannot read your ideas. You do step 2 yourself.`, `La computadora solo busca errores de "${p.name}". No puede leer tus ideas. El paso 2 lo haces tú.`)}</li>
     </ol>
     <button type="button" class="btn btn-primary" data-check-transfer>${icon("check")} ${I.T("Check my writing", "Revisar mi escritura")}</button>
     ${
@@ -242,7 +242,7 @@ function transferHTML(p) {
     }
     ${
       D.result?.ok
-        ? html`<p class="saved-note">${icon("check")} ${I.T("Case closed. Your teacher will see this transfer.", "Caso cerrado. Tu docente verá este trabajo.")}</p>
+        ? html`<p class="saved-note">${icon("check")} ${I.T("Case closed! Your teacher will see that you used the rule in new writing.", "¡Caso cerrado! Tu docente verá que usaste la regla en un texto nuevo.")}</p>
             <a class="btn" href="${BASE}/detective?grades=${D.band}">${I.T("Back to case files", "Volver a los casos")}</a>`
         : ""
     }
@@ -372,17 +372,17 @@ export function onClick(e, ctx) {
     else if (!r.fixed)
       msg =
         (D.misses || 0) === 0
-          ? M("That pattern is still in your sentence. Read it aloud once, slowly, and listen for the spot.", "Ese patrón sigue en tu oración. Léela en voz alta una vez, despacio, y escucha dónde está.")
+          ? M("The mistake is still there. Read the sentence out loud slowly. Listen for the spot.", "El error sigue ahí. Lee la oración en voz alta y despacio. Escucha dónde está.")
           : M(`That pattern is still in your sentence: “${r.remaining[0].text}”. ${D.pattern.lesson.check}`, `Ese patrón sigue en tu oración: “${r.remaining[0].text}”. ${D.pattern.lesson.check}`);
     else if (r.introduced.length)
       msg = M(
-        `You fixed it, but a new pattern appeared: ${r.introduced[0].name} (“${r.introduced[0].text}”). Reread and adjust.`,
-        `Lo corregiste, pero apareció un patrón nuevo: ${r.introduced[0].name} (“${r.introduced[0].text}”). Vuelve a leer y ajusta.`,
+        `You fixed it! But there is a new mistake: ${r.introduced[0].name} (“${r.introduced[0].text}”). Read it again and fix it.`,
+        `¡Lo corregiste! Pero hay un error nuevo: ${r.introduced[0].name} (“${r.introduced[0].text}”). Léela otra vez y corrígelo.`,
       );
     else if (!r.sameMessage)
       msg = M(
-        "The pattern is gone, but your sentence no longer says the same thing. Keep the meaning and change only what the rule needs.",
-        "El patrón ya no está, pero tu oración ya no dice lo mismo. Mantén el significado y cambia solo lo que pide la regla.",
+        "The mistake is gone, but now your sentence means something else. Keep the same meaning. Change only what the rule tells you.",
+        "El error ya no está, pero ahora tu oración significa otra cosa. Deja el mismo significado. Cambia solo lo que dice la regla.",
       );
     const ok = !msg;
     D.result = { ok, msg: ok ? M("The pattern is fixed and your meaning is the same.", "El patrón está corregido y tu significado es el mismo.") : msg };
@@ -415,16 +415,16 @@ export function onClick(e, ctx) {
     let ok = false;
     if (wordCount(text) < D.transfer.minWords)
       msg = M(
-        `Write at least ${D.transfer.minWords} words so the pattern has room to appear (you have ${wordCount(text)}).`,
-        `Escribe al menos ${D.transfer.minWords} palabras para que el patrón tenga espacio para aparecer (tienes ${wordCount(text)}).`,
+        `Write ${D.transfer.minWords} words or more. You have ${wordCount(text)}.`,
+        `Escribe ${D.transfer.minWords} palabras o más. Tienes ${wordCount(text)}.`,
       );
     else if (has.length)
       msg = M(`“${has[0].text}” still shows the pattern. ${D.pattern.lesson.check}`, `“${has[0].text}” todavía muestra el patrón. ${D.pattern.lesson.check}`);
     else {
       ok = true;
       msg = M(
-        `No “${D.pattern.name}” mistakes found in your ${a.words} words. Now do your own check: find one place where you used the rule and read it aloud.`,
-        `No se encontraron errores de “${D.pattern.name}” en tus ${a.words} palabras. Ahora haz tu propia revisión: encuentra un lugar donde usaste la regla y léelo en voz alta.`,
+        `We found no “${D.pattern.name}” mistakes in your ${a.words} words. Now you check. Find one place where you used the rule. Read it out loud.`,
+        `No encontramos errores de “${D.pattern.name}” en tus ${a.words} palabras. Ahora revisa tú. Busca un lugar donde usaste la regla. Léelo en voz alta.`,
       );
     }
     D.result = { ok, msg };

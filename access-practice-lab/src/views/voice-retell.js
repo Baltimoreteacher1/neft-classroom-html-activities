@@ -60,7 +60,7 @@ function vocabHTML(task, I) {
   return html`<section class="panel lc-vocab">
     <h2><span class="step-badge">1</span> ${I.T("Get ready: key words", "Prepárate: palabras clave")}</h2>
     <p class="fine">
-      ${I.T("Say each word out loud once. You will want these words when you speak.", "Di cada palabra en voz alta una vez. Las vas a necesitar al hablar.")}
+      ${I.T("Say each word out loud one time. You will use these words when you speak.", "Di cada palabra en voz alta una vez. Usarás estas palabras cuando hables.")}
     </p>
     <dl class="lc-words" lang="en">
       ${task.vocab.map(
@@ -128,7 +128,7 @@ function reviewHTML(task, I, key) {
   return html`<section class="panel lc-review" id="retell-review">
     <h2><span class="step-badge">4</span> ${I.T("Review: listen to yourself", "Revisa: escúchate")}</h2>
     <p class="fine">
-      ${I.T("Play your recording, then tick what you did. Only you can judge this: the lab does not listen to or score your voice.", "Reproduce tu grabación y marca lo que hiciste. Solo tú puedes juzgarlo: el laboratorio no escucha ni califica tu voz.")}
+      ${I.T("Play your recording. Check off what you did. You decide. The computer does not listen to your voice or score it.", "Escucha tu grabación. Marca lo que hiciste. Tú decides. La computadora no escucha tu voz ni le da puntaje.")}
     </p>
     <fieldset class="lc-criteria">
       <legend>${I.T("In my retell, I...", "En mi relato...")}</legend>
@@ -143,7 +143,7 @@ function reviewHTML(task, I, key) {
 function focusHTML(focus, I) {
   return focus
     ? html`<b>${I.T("Improve: for your next recording, work on this one thing:", "Mejora: en tu próxima grabación, trabaja solo en esto:")}</b> <span lang="en">${focus}</span>`
-    : html`<b>${I.T("You ticked everything.", "Marcaste todo.")}</b> ${I.T("Try the same retell again without the frames, or compare with the model.", "Prueba el mismo relato sin los marcos o compáralo con el modelo.")}`;
+    : html`<b>${I.T("You ticked everything.", "Marcaste todo.")}</b> ${I.T("Try again without the sentence starters. Or listen to the example and compare.", "Inténtalo otra vez sin los inicios de oración. O escucha el ejemplo y compara.")}`;
 }
 
 function speakHTML(task, ctx, I) {
@@ -176,7 +176,7 @@ function speakHTML(task, ctx, I) {
             data-retell-mode
             ${mode === "rehearsal" ? raw("checked") : ""}
           />
-          ${I.T(`Test-day rehearsal: ${lim.prepSeconds} seconds to plan, up to ${lim.recordSeconds} seconds to speak, two tries`, `Ensayo como el día de la prueba: ${lim.prepSeconds} segundos para planear, hasta ${lim.recordSeconds} segundos para hablar, dos intentos`)}</label
+          ${I.T(`Practice like test day: ${lim.prepSeconds} seconds to plan, up to ${lim.recordSeconds} seconds to speak, two tries`, `Practica como el día de la prueba: ${lim.prepSeconds} segundos para planear, hasta ${lim.recordSeconds} segundos para hablar, dos intentos`)}</label
         >
       </fieldset>
       ${
@@ -200,7 +200,7 @@ function speakHTML(task, ctx, I) {
                 ${I.T("Compare with a model retell", "Compara con un modelo")}
               </h2>
               <p class="fine">
-                ${I.T("Listen for the order words the model uses. Your retell does not have to match it word for word.", "Escucha las palabras de orden que usa el modelo. Tu relato no tiene que ser igual palabra por palabra.")}
+                ${I.T("Listen for the order words (first, next, last). You do not need to say the same words.", "Escucha las palabras de orden (first, next, last). No necesitas decir las mismas palabras.")}
               </p>
               ${modelStudentHTML(key, task.model, I)}
               ${latestMeterHTML(key, task.model, I, ctx.prefs?.rate || 0.9)}

@@ -46,7 +46,7 @@ function emptyHTML(I, band) {
   return html`<div class="panel ln-empty">
     <h2>${I.T("No words yet", "Todavía no hay palabras")}</h2>
     <p>
-      ${I.T("As you practice, the words you meet show up here: the ones you saw, chose, said and wrote. Try an activity and come back.", "Mientras practicas, aquí aparecen las palabras que conoces: las que viste, elegiste, dijiste y escribiste. Prueba una actividad y vuelve.")}
+      ${I.T("Words you see, pick, say and write show up here. Do an activity. Then come back.", "Las palabras que ves, eliges, dices y escribes aparecen aquí. Haz una actividad. Luego vuelve.")}
     </p>
     <div class="row-actions">
       <a class="btn btn-primary" href="${link("wordlab", band)}"
@@ -78,7 +78,7 @@ function nextHTML(I, sum, band) {
     ? html`<section class="panel ln-next" aria-labelledby="ln-try">
         <h2 id="ln-try">${I.T("Try using these", "Prueba a usar estas")}</h2>
         <p>
-          ${I.T("You have met these words a few times but have not said or written them yet. Pick one and use it in a sentence.", "Has conocido estas palabras varias veces, pero todavía no las has dicho ni escrito. Elige una y úsala en una oración.")}
+          ${I.T("You saw these words a few times. You did not say or write them yet. Pick one. Use it in a sentence.", "Viste estas palabras algunas veces. Todavía no las dijiste ni las escribiste. Elige una. Úsala en una oración.")}
         </p>
         ${chips(sum.tryUsing.slice(0, 12))}
         <div class="row-actions">
@@ -95,7 +95,7 @@ function nextHTML(I, sum, band) {
     ? html`<section class="panel ln-next" aria-labelledby="ln-due">
         <h2 id="ln-due">${I.T("Time to look at these again", "Hora de volver a estas")}</h2>
         <p>
-          ${I.T("A short break helps a word stick. These are ready for another try.", "Una pausa corta ayuda a recordar una palabra. Estas están listas para otro intento.")}
+          ${I.T("These words are ready to try again.", "Estas palabras están listas para probar otra vez.")}
         </p>
         <ul class="ln-due">
           ${sum.due.map((d) => html`<li><span lang="en">${d.w}</span> <span class="fine">${d.daysSince === 1 ? I.T("last tried yesterday", "último intento: ayer") : I.T(`last tried ${d.daysSince} days ago`, `último intento: hace ${d.daysSince} días`)}</span></li>`)}
@@ -130,7 +130,7 @@ export async function render(ctx) {
           <h2 id="ln-all">${I.T("All my words", "Todas mis palabras")}</h2>
           ${group(I, "wrote", I.T("Written", "Escritas"), sum.wrote, I.T("Words you used in your own writing.", "Palabras que usaste en tu propia escritura."))}
           ${group(I, "said", I.T("Said out loud", "Dichas en voz alta"), sum.said, I.T("Words you used when you spoke.", "Palabras que usaste al hablar."))}
-          ${group(I, "tried", I.T("Chosen in a task", "Elegidas en una tarea"), sum.tried, I.T("Words you picked in a game or exercise but have not yet said or written.", "Palabras que elegiste en un juego o ejercicio, pero que todavía no has dicho ni escrito."))}
+          ${group(I, "tried", I.T("Chosen in a task", "Elegidas en una tarea"), sum.tried, I.T("You picked these words in an activity. You did not say or write them yet.", "Elegiste estas palabras en una actividad. Todavía no las dijiste ni las escribiste."))}
           ${group(I, "met", I.T("Seen or heard", "Vistas u oídas"), sum.met, I.T("Words you have met so far.", "Palabras que conoces hasta ahora."))}
         </section>
         ${sourcesHTML(I, sum)}`
@@ -145,7 +145,7 @@ export async function render(ctx) {
         <header class="ln-head">
           <h1 tabindex="-1">${I.T("My Words", "Mis palabras")}</h1>
           <p class="lead">
-            ${I.T("The words you have met across the lab, and what you did with each one. It is a record, not a score. Only the words are kept, on this device.", "Las palabras que has conocido en el laboratorio y lo que hiciste con cada una. Es un registro, no una calificación. Solo se guardan las palabras, en este dispositivo.")}
+            ${I.T("Here are the words you met and what you did with them. This is not a score. We save only the words, on this device.", "Aquí están las palabras que conociste y lo que hiciste con ellas. Esto no es un puntaje. Guardamos solo las palabras, en este dispositivo.")}
           </p>
         </header>
         ${body}

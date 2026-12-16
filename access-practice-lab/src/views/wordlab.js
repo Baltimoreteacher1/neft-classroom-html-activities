@@ -139,13 +139,13 @@ function hubHTML(ctx, I, st) {
       ico: "words",
       cls: "d-reading",
       kicker: I.T(
-        `Grades ${band.replace("-", "–")} · academic words`,
-        `Grados ${band.replace("-", "–")} · palabras académicas`,
+        `Grades ${band.replace("-", "–")} · school words`,
+        `Grados ${band.replace("-", "–")} · palabras de la escuela`,
       ),
       title: I.T("Word Lab", "Laboratorio de palabras"),
       lead: I.T(
-        `${words.length} words for reading, math, science and social studies. Build words from parts, find Spanish twins, catch false friends, and grow the words you collect. Nothing is timed and nothing is a score.`,
-        `${words.length} palabras para lectura, matemáticas, ciencias y estudios sociales. Construye palabras con partes, encuentra gemelas en español, atrapa falsos amigos y haz crecer las palabras que coleccionas. Nada tiene tiempo y nada es un puntaje.`,
+        `Learn ${words.length} words for reading, math, science and social studies. Build words from parts. Find Spanish words that look the same. Save words and practice them. No timer. No score.`,
+        `Aprende ${words.length} palabras para lectura, matemáticas, ciencias y estudios sociales. Construye palabras con partes. Busca palabras en español que se parecen. Guarda palabras y practícalas. Sin reloj. Sin puntaje.`,
       ),
       art: raw(heroArt("wordlab")),
     })}
@@ -157,7 +157,7 @@ function hubHTML(ctx, I, st) {
     <section class="panel wl-garden-peek" aria-labelledby="wl-gp-h">
       <h2 id="wl-gp-h">${icon("growth")} ${I.T("My Word Garden", "Mi jardín de palabras")}</h2>
       <p>
-        ${planted ? I.T(`${planted} ${planted === 1 ? "word is" : "words are"} growing. ${due} ${due === 1 ? "is" : "are"} ready to water today.`, `${planted} ${planted === 1 ? "palabra está creciendo" : "palabras están creciendo"}. ${due} ${due === 1 ? "está lista" : "están listas"} para regar hoy.`) : I.T("Plant a word from any card and it will wait here for you.", "Planta una palabra de cualquier tarjeta y te esperará aquí.")}
+        ${planted ? I.T(`${planted} ${planted === 1 ? "word is" : "words are"} growing. ${due} ${due === 1 ? "is" : "are"} ready to water today.`, `${planted} ${planted === 1 ? "palabra está creciendo" : "palabras están creciendo"}. ${due} ${due === 1 ? "está lista" : "están listas"} para regar hoy.`) : I.T("Press Plant on a word card. The word will wait here for you.", "Presiona Plantar en una tarjeta de palabra. La palabra te esperará aquí.")}
       </p>
       <a class="btn btn-primary" href="${wlHref("garden", band)}"
         >${I.T("Visit my garden", "Visitar mi jardín")} ${icon("arrow-right")}</a
@@ -290,7 +290,7 @@ function gardenHTML(ctx, I, st) {
     <section class="panel" aria-labelledby="wl-g-h">
       <h2 id="wl-g-h">${I.T("My Word Garden", "Mi jardín de palabras")}</h2>
       <p>
-        ${ids.length ? I.T(`Words grow when you remember them on your own, on days that are spaced out: tomorrow, then after 3, 7 and 14 days. Help is fine, but a word grows only after a review without help. ${due.length} ${due.length === 1 ? "word is" : "words are"} ready.`, `Las palabras crecen cuando las recuerdas por tu cuenta, en días espaciados: mañana y luego a los 3, 7 y 14 días. La ayuda está bien, pero una palabra crece solo después de un repaso sin ayuda. ${due.length} ${due.length === 1 ? "palabra está lista" : "palabras están listas"}.`) : I.T("Your garden is empty. Plant words from Explore Words, the Builder, or any word card.", "Tu jardín está vacío. Planta palabras desde Explorar palabras, el Constructor o cualquier tarjeta.")}
+        ${ids.length ? I.T(`Remember a word without help and it grows. Try again tomorrow, then after 3, 7 and 14 days. You can use help, but then the word does not grow. ${due.length} ${due.length === 1 ? "word is" : "words are"} ready.`, `Recuerda una palabra sin ayuda y crece. Inténtalo otra vez mañana y luego a los 3, 7 y 14 días. Puedes usar ayuda, pero entonces la palabra no crece. ${due.length} ${due.length === 1 ? "palabra está lista" : "palabras están listas"}.`) : I.T("Your garden is empty. Plant a word from any word card.", "Tu jardín está vacío. Planta una palabra desde cualquier tarjeta.")}
       </p>
       ${ids.length ? html`<p><button type="button" class="btn" data-wl-book>${icon("bookmark")} ${I.T("Make a picture dictionary of my words", "Hacer un diccionario ilustrado con mis palabras")}</button></p>` : ""}
       ${due.length && !ui.rev ? html`<button type="button" class="btn btn-primary" data-wl-rstart>${icon("growth")} ${I.T(`Water ${due.length} ${due.length === 1 ? "word" : "words"}`, `Regar ${due.length} ${due.length === 1 ? "palabra" : "palabras"}`)}</button>` : ""}
@@ -376,7 +376,7 @@ export function onClick(e, ctx) {
     const pages = words.map((w) => ({
       heading: w.w,
       text: `${w.pos ? `(${w.pos}) ` : ""}${w.d}`,
-      prompt: { en: `Write your OWN sentence with “${w.w}”, add a picture or drawing that shows it, and record yourself saying the word. Optional: show a non-example.`, es: `Escribe TU PROPIA oración con «${w.w}», agrega una imagen o dibujo que lo muestre y grábate diciendo la palabra. Opcional: muestra un no ejemplo.` },
+      prompt: { en: `Write your own sentence with “${w.w}”. Add a picture. Record the word. You can also show what it is not.`, es: `Escribe tu propia oración con “${w.w}”. Añade una imagen. Graba la palabra. También puedes mostrar lo que no es.` },
       audioLabel: I.S("Say it", "Pronúncialo"),
     }));
     import("../book/handoff.js")

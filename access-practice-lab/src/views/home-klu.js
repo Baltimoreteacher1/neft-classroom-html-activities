@@ -16,8 +16,8 @@ const KLU_TRY_DATA = {
         text: "At first the kayak drifted sideways, but suddenly we paddled together and reached the dock.",
         ok: true,
         why: [
-          "Yes! 'At first' and 'suddenly' sequence the events and show what changed.",
-          "¡Sí! 'At first' y 'suddenly' ordenan los eventos y muestran qué cambió.",
+          "Yes! 'At first' and 'suddenly' tell the order and show what changed.",
+          "¡Sí! 'At first' y 'suddenly' dicen el orden y muestran qué cambió.",
         ],
       },
       {
@@ -25,8 +25,8 @@ const KLU_TRY_DATA = {
         text: "Wetlands contain three main layers of aquatic plants and soil.",
         ok: false,
         why: [
-          "That sentence classifies parts of a topic (Inform). Look for time-order words like 'at first' and 'suddenly'.",
-          "Esa oración clasifica partes de un tema (Inform). Busca palabras de orden temporal como 'at first' y 'suddenly'.",
+          "That sentence tells the parts of a topic (Inform). Look for time words like 'at first' and 'suddenly'.",
+          "Esa oración dice las partes de un tema (informar). Busca palabras de tiempo como 'at first' y 'suddenly'.",
         ],
       },
     ],
@@ -42,8 +42,8 @@ const KLU_TRY_DATA = {
         text: "Pollinators include bees, butterflies, and hummingbirds that transfer pollen between flowers.",
         ok: true,
         why: [
-          "Yes! 'Include' and 'that transfer pollen' classify and define the group clearly.",
-          "¡Sí! 'Include' y 'that transfer pollen' clasifican y definen el grupo con claridad.",
+          "Yes! 'Include' and 'that transfer pollen' tell what belongs in the group.",
+          "¡Sí! 'Include' y 'that transfer pollen' dicen qué hay en el grupo.",
         ],
       },
       {
@@ -51,8 +51,8 @@ const KLU_TRY_DATA = {
         text: "Yesterday I walked home in the rain after soccer practice.",
         ok: false,
         why: [
-          "That sentence tells a personal story (Narrate). Look for the sentence that classifies and defines a topic.",
-          "Esa oración cuenta una historia personal (Narrate). Busca la oración que clasifica y define un tema.",
+          "That sentence tells a story (Narrate). Look for the sentence that tells what something is.",
+          "Esa oración cuenta una historia (narrar). Busca la oración que dice qué es algo.",
         ],
       },
     ],
@@ -68,8 +68,8 @@ const KLU_TRY_DATA = {
         text: "Because tree roots hold the soil in place, heavy rain causes less erosion on the hillside.",
         ok: true,
         why: [
-          "Yes! 'Because' and 'causes' link the mechanism (roots holding soil) to the outcome (less erosion).",
-          "¡Sí! 'Because' y 'causes' conectan el mecanismo (raíces que sujetan el suelo) con el resultado (menos erosión).",
+          "Yes! 'Because' and 'causes' join the cause (roots hold the soil) to the effect (less erosion).",
+          "¡Sí! 'Because' y 'causes' unen la causa (las raíces sujetan el suelo) con el efecto (menos erosión).",
         ],
       },
       {
@@ -77,8 +77,8 @@ const KLU_TRY_DATA = {
         text: "Our school should open the library before first period.",
         ok: false,
         why: [
-          "That states a claim without explaining how a process works (Argue). Choose the sentence with 'because' and 'causes'.",
-          "Eso plantea una afirmación sin explicar cómo funciona un proceso (Argue). Elige la oración con 'because' y 'causes'.",
+          "That sentence makes a claim (Argue). It does not tell how something works. Look for 'because' and 'causes'.",
+          "Esa oración hace una afirmación (argumentar). No dice cómo funciona algo. Busca 'because' y 'causes'.",
         ],
       },
     ],
@@ -94,8 +94,8 @@ const KLU_TRY_DATA = {
         text: "Although plastic trays are cheap, the cafeteria should use washable trays because the audit showed 400 fewer trash bags per month.",
         ok: true,
         why: [
-          "Yes! 'Although' addresses a counterpoint, 'should' states the claim, and 'because the audit showed...' supplies evidence.",
-          "¡Sí! 'Although' aborda un contrapunto, 'should' expresa la afirmación y 'because the audit showed...' aporta evidencia.",
+          "Yes! 'Although' answers another view. 'Should' makes the claim. 'Because the audit showed...' gives the evidence.",
+          "¡Sí! 'Although' responde a otra opinión. 'Should' hace la afirmación. 'Because the audit showed...' da la evidencia.",
         ],
       },
       {
@@ -103,8 +103,8 @@ const KLU_TRY_DATA = {
         text: "First, rinse the tray with warm water and place it on the rack.",
         ok: false,
         why: [
-          "That gives procedural steps. Look for the sentence with a claim ('should'), evidence, and 'although'.",
-          "Eso da pasos de un procedimiento. Busca la oración con una afirmación ('should'), evidencia y 'although'.",
+          "That sentence gives steps. Look for the sentence with a claim ('should'), evidence, and 'although'.",
+          "Esa oración da pasos. Busca la oración con una afirmación ('should'), evidencia y 'although'.",
         ],
       },
     ],
@@ -134,7 +134,7 @@ export function kluHTML(I, ctx, band, rows, idx) {
     ${ref ? html`<p lang="en">${ref.purpose}</p>
       <div class="domain-grid">
         <div class="card"><h3>${I.T("How it is organized", "Cómo se organiza")}</h3><ol lang="en">${ref.moves.map((m) => html`<li>${m}</li>`)}</ol></div>
-        <div class="card"><h3>${I.T("Language functions", "Funciones del lenguaje")}</h3><ul lang="en">${ref.functions.map((m) => html`<li>${m}</li>`)}</ul></div>
+        <div class="card"><h3>${I.T("What language can do", "Lo que puede hacer el lenguaje")}</h3><ul lang="en">${ref.functions.map((m) => html`<li>${m}</li>`)}</ul></div>
         <div class="card"><h3>${I.T("Signal words", "Palabras señal")}</h3><p lang="en">${ref.signals.join(" · ")}</p></div>
       </div>
       ${kluTry ? html`<div class="card klu-interactive" data-content>
@@ -152,7 +152,7 @@ export function kluHTML(I, ctx, band, rows, idx) {
       </div>
       ${missions.length ? html`<p class="fine">${I.T(`Missions that use ${klu}:`, `Misiones que usan ${klu}:`)} ${missions.map((m, i) => html`${i ? " · " : ""}<a lang="en" href="${BASE}/missions/${m.id}?grades=${band}">${m.title}</a>`)}</p>` : ""}
       <p class="fine">${I.T(`Reference for grades ${ref.band.replace("-", "–")}, in the lab's own words. Choose the same button again to close it.`, `Referencia para los grados ${ref.band.replace("-", "–")}, con las palabras del laboratorio. Elige el mismo botón otra vez para cerrarla.`)}</p>`
-    : html`<p class="fine">${I.T("Choose Narrate, Inform, Explain or Argue to see how that kind of language is organized, its signal words, and practice in listening, reading, speaking and writing.", "Elige Narrate, Inform, Explain o Argue para ver cómo se organiza ese tipo de lenguaje, sus palabras señal y práctica de escuchar, leer, hablar y escribir.")}</p>`}
+    : html`<p class="fine">${I.T("Pick Narrate, Inform, Explain or Argue. See how it works and learn its words. Then practice.", "Elige Narrate, Inform, Explain o Argue. Mira cómo funciona y aprende sus palabras. Luego practica.")}</p>`}
   </section>`;
 }
 

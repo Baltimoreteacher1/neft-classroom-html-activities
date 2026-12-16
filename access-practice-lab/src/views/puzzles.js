@@ -184,8 +184,8 @@ function checkResult(ctx, p, state, a) {
               "No es esa. Busca la regla que comparten tres de las palabras.",
             ))
           : I.S(
-              "Not yet. Read your sentence aloud. Does it sound right? Move the tiles and try again.",
-              "Todavía no. Lee tu oración en voz alta. ¿Suena bien? Mueve las fichas e inténtalo otra vez.",
+              "Not yet. Read your sentence out loud. Does it sound right? Move a tile and try again.",
+              "Todavía no. Lee tu oración en voz alta. ¿Suena bien? Mueve una ficha e inténtalo otra vez.",
             );
   announce(missText);
   // An unfinished grid is not a wrong answer, so it costs no star.

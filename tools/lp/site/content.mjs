@@ -157,10 +157,10 @@ export const contentHero = () => ({
   title: [
     { t: "Lessons where the", k: "at.content.h1a" },
     { t: "language", em: true, k: "at.content.h1b" },
-    { t: "is already mapped.", k: "at.content.h1c" },
+    { t: "is planned for you.", k: "at.content.h1c" },
   ],
   lede: {
-    t: "The content standard, the matching WIDA ELD Standard and Key Language Use, the language demands at three levels, frames for three proficiency bands, key vocabulary and a ready-to-use activity.",
+    t: "Choose a subject. Then choose a grade. Each unit has key words, sentence frames at three levels and an activity you can use right away.",
     k: "at.content.lede",
   },
   scene: "aud-educator",
@@ -169,7 +169,7 @@ export const contentHero = () => ({
 const PANEL_TONE = ["sky", "warm", "blush", "deep"];
 const STEPS = [
   ["Standards", "the content standard and its WIDA ELD Standard and Key Language Use."],
-  ["Language demands", "at the discourse, sentence and word/phrase levels."],
+  ["Language demands", "the English you need for whole texts, sentences and words."],
   ["Objectives", "one content objective and one language objective."],
   ["Frames", "for levels 1–2, 3–4 and 5–6."],
   ["Vocabulary", "with tiers, Spanish, cognates and word parts."],
@@ -181,8 +181,8 @@ export function contentHome(data) {
   const span = Array.from({ length: grades.at(-1) - grades[0] + 1 }, (_, i) => grades[0] + i);
   return html`<div class="wrap at-main">
 <section class="section note" aria-labelledby="early-language-content">
-${sectionHead({ id: "early-language-content", eyebrow: { t: "Kindergarten through Grade 3", k: "early.contentEyebrow" }, title: { t: "Build language across the early grades", k: "early.contentTitle" }, lede: { t: "Begin with the child's grade and connect sounds, stories, useful words, classroom talk, and short writing to science, math, ELA, and community topics.", k: "early.contentText" } })}
-<div class="grid cols-3"><article class="card"><h3 class="h3" data-i18n="early.contentK">Kindergarten</h3><p data-i18n="early.contentKText">Listen, notice, name, and tell. Adults can read the directions and story aloud.</p><a class="btn small" href="/access-practice-lab/early?grades=K" data-i18n="early.contentStart">Choose activities</a></article><article class="card"><h3 class="h3" data-i18n="early.content1">Grade 1</h3><p data-i18n="early.content1Text">Grow from a word or picture into a phrase, a sentence, and a short explanation.</p><a class="btn small" href="/access-practice-lab/early?grades=1" data-i18n="early.contentStart">Choose activities</a></article><article class="card"><h3 class="h3" data-i18n="early.content23">Grades 2–3</h3><p data-i18n="early.content23Text">Practice with six guided lessons and the four language domains. Grade 3 sets are clearly marked in the ACCESS cluster pages.</p><a class="btn small" href="/access-practice-lab/learn?grades=2-3" data-i18n="early.learnCta">Open the Learn Hub</a></article></div>
+${sectionHead({ id: "early-language-content", eyebrow: { t: "Kindergarten through Grade 3", k: "early.contentEyebrow" }, title: { t: "Kindergarten to Grade 3: start here", k: "early.contentTitle" }, lede: { t: "Choose your grade. Use sounds, stories, talk and short writing to learn about science, math, reading and your community.", k: "early.contentText" } })}
+<div class="grid cols-3"><article class="card"><h3 class="h3" data-i18n="early.contentK">Kindergarten</h3><p data-i18n="early.contentKText">Listen, look, name and tell. An adult can read the directions and the story aloud.</p><a class="btn small" href="/access-practice-lab/early?grades=K" data-i18n="early.contentStart">Choose activities</a></article><article class="card"><h3 class="h3" data-i18n="early.content1">Grade 1</h3><p data-i18n="early.content1Text">Start with a word or a picture. Then say a phrase, a sentence and a short explanation.</p><a class="btn small" href="/access-practice-lab/early?grades=1" data-i18n="early.contentStart">Choose activities</a></article><article class="card"><h3 class="h3" data-i18n="early.content23">Grades 2–3</h3><p data-i18n="early.content23Text">Try six short lessons. Practice listening, speaking, reading and writing.</p><a class="btn small" href="/access-practice-lab/learn?grades=2-3" data-i18n="early.learnCta">Open the Grades 2–3 lessons</a></article></div>
 </section>
 <section class="at-section" aria-labelledby="subjects">
 ${sectionHead({ id: "subjects", eyebrow: { t: "Four subjects", k: "at.content.subjects" }, title: { t: "Choose a subject", k: "at.content.pick" } })}
@@ -196,7 +196,7 @@ ${sectionHead({ id: "subjects", eyebrow: { t: "Four subjects", k: "at.content.su
 </li>`;
   })}</ul></section>
 <section class="at-section" aria-labelledby="scope">
-${sectionHead({ id: "scope", eyebrow: { t: "Scope", k: "at.content.scope" }, title: { t: "Where the units are, grade by grade", k: "at.content.scopeTitle" }, lede: { t: "Each circle is a grade. A number is how many units that grade has; open it to see them.", k: "at.content.scopeLede" } })}
+${sectionHead({ id: "scope", eyebrow: { t: "By grade", k: "at.content.scope" }, title: { t: "Find units for your grade", k: "at.content.scopeTitle" }, lede: { t: "Each circle is a grade. The number shows how many units it has. Choose a circle to see them.", k: "at.content.scopeLede" } })}
 <ol class="at-scope">${AREAS.map((a) => {
     const units = data.units.filter((u) => u.area === a.slug);
     return html`<li class="at-lane"><h3 class="at-lane-name">${a.label}</h3>
@@ -208,7 +208,7 @@ ${sectionHead({ id: "scope", eyebrow: { t: "Scope", k: "at.content.scope" }, tit
   })}</ol></li>`;
   })}</ol></section>
 <section class="at-section" aria-labelledby="organized">
-${sectionHead({ id: "organized", eyebrow: { t: "Inside a unit", k: "at.content.inside" }, title: { t: "How a unit page is organized", k: "at.content.how" } })}
+${sectionHead({ id: "organized", eyebrow: { t: "Inside a unit", k: "at.content.inside" }, title: { t: "What you will find in each unit", k: "at.content.how" } })}
 <ol class="at-steps">${STEPS.map(([h, text]) => html`<li><strong>${h}</strong> <span>${text}</span></li>`)}</ol></section>
 </div>`;
 }
@@ -221,9 +221,9 @@ function fluencyLabBlock() {
     .filter(([k]) => !k.startsWith("$"))
     .map(([, v]) => v);
   return html`<section class="section note"><h2>Practice the math</h2>
-<p>The <a href="/math/fluency-lab/">Math Fluency Lab</a> is a K-8 math practice site: see the idea, try it with a model, then practice one problem at a time with help that explains. The units below give Grade 6 its own language-and-math pages; the Lab gives every grade K-8 math practice now.</p>
+<p>The <a href="/math/fluency-lab/">Math Fluency Lab</a> has math for K–8. See the idea. Try it with a model. Then solve one problem at a time.</p>
 <div class="grid cols-2">${bands.map((b) => html`<article class="card"><h3 class="h4"><a class="card-link" href="${b.deepLink}">${b.label}</a></h3></article>`)}</div>
-<p class="muted">Practice in the Lab, then come back to a Grade 6 unit page below to explain your answer with these sentence frames. Progress stays on your device unless you choose to export it.</p>
+<p class="muted">Practice in the Lab first. Then come back and open a unit below. Use its sentence frames to explain your answer. Your progress stays on your device unless you choose to export it.</p>
 </section>`;
 }
 
@@ -231,7 +231,7 @@ export const areaHero = (a) => ({
   eyebrow: { t: "Content + Language", k: "nav.content" },
   title: [{ t: a.label }],
   size: "lg",
-  lede: `${ELD[a.eld]} (${a.eld}). Choose a grade.`,
+  lede: `Choose a grade. Each unit helps you learn ${a.label === "Math" || a.label === "Science" || a.label === "Social Studies" ? a.label.toLowerCase() : "reading and writing"} and the English words you need.`,
   scene: SUBJECT_ART[a.slug],
   variant: "subject",
 });
@@ -249,7 +249,7 @@ export const gradeHero = (a, grade, count) => ({
   eyebrow: a.label,
   title: [`Grade ${grade} ${a.label.toLowerCase() === "math" ? "math" : a.label}`],
   size: "lg",
-  lede: `${count} units with language demands mapped to ${a.eld}.`,
+  lede: `${count} ${count === 1 ? "unit" : "units"}. Open a unit to find key words, sentence frames and an activity.`,
   scene: SUBJECT_ART[a.slug],
   variant: "subject",
 });

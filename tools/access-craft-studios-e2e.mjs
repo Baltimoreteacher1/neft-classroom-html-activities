@@ -231,7 +231,7 @@ async function run(width) {
   await page.waitForSelector(".takes audio");
   ok((await page.locator(".takes audio").count()) >= 1, `${tag} a take can be replayed`);
   ok(
-    /seconds of speaking/.test(await page.locator("#app").innerText()),
+    /talked for about \d+ seconds/.test(await page.locator("#app").innerText()),
     `${tag} the take shows a plain length note`,
   );
   await axe("arena speak");

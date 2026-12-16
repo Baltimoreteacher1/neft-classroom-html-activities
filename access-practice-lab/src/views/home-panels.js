@@ -160,10 +160,10 @@ export function planOptionsHTML(I, { plan, focus, level, count, option, band, sh
       >
     </div>
     <p class="fine">
-      ${I.T("Starting: name and describe with words or short sentences. Growing: connect ideas. Expanding: explain with details. These choices change tasks and scaffolds; they are not WIDA scores. Change support any time.", "Comenzando: nombra y describe con palabras u oraciones cortas. Creciendo: conecta ideas. Ampliando: explica con detalles. Estas opciones cambian las tareas y los apoyos; no son puntajes de WIDA. Puedes cambiar el apoyo cuando quieras.")}
+      ${I.T("Starting: words or short sentences. Growing: connect ideas. Expanding: explain with details. You can change this any time. These are not WIDA scores.", "Comenzando: palabras u oraciones cortas. Creciendo: conecta ideas. Ampliando: explica con detalles. Puedes cambiarlo en cualquier momento. No son puntajes de WIDA.")}
     </p>
     <p class="fine">
-      ${I.T("This browser’s saved practice puts unfinished work first, then retries, then new activities. On a shared device, check that the saved work is yours.", "La práctica guardada en este navegador pone primero lo que no has terminado, luego los reintentos y después las actividades nuevas. En un dispositivo compartido, verifica que el trabajo guardado sea tuyo.")}
+      ${I.T("Work you did not finish comes first. Then things to try again. Then new activities. Do you share this device? Check that this is your work.", "Primero va el trabajo que no terminaste. Luego lo que debes intentar otra vez. Después, actividades nuevas. ¿Compartes este dispositivo? Revisa que este sea tu trabajo.")}
     </p>
     <ol class="session-list">
       ${plan.map(

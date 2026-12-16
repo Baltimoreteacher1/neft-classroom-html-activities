@@ -43,7 +43,7 @@ try {
   await page.locator("#sqDraft").waitFor();
   await page.getByRole("button", { name: "Save my lesson review", exact: true }).click();
   await page.waitForFunction(() =>
-    document.querySelector("#sqFinish")?.textContent.includes("Before finishing"),
+    document.querySelector("#sqFinish")?.textContent.includes("Before you finish"),
   );
   const c = unitContent("belong", "6-8");
   // Wrong answer -> useful retry -> correct, with persisted checks.

@@ -295,9 +295,9 @@ export async function mountPhaserBridgeGame(container, options = {}) {
         ${mission.slots
           .map(
             (slot, sIdx) => `
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.9rem;font-weight:600;color:${LP_PALETTE.navy};">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:1.0625rem;font-weight:600;color:${LP_PALETTE.navy};">
             <span>${slot.label}</span>
-            <select data-bridge-slot="${sIdx}" style="padding:8px;border-radius:8px;border:1px solid ${LP_PALETTE.border};background:#fff;color:${LP_PALETTE.ink};font-size:0.9rem;">
+            <select data-bridge-slot="${sIdx}" style="padding:8px;border-radius:8px;border:1px solid ${LP_PALETTE.border};background:#fff;color:${LP_PALETTE.ink};font-size:1.0625rem;">
               <option value="">Choose...</option>
               ${slot.choices.map((ch, cIdx) => `<option value="${cIdx}">${ch}</option>`).join("")}
             </select>
@@ -309,7 +309,7 @@ export async function mountPhaserBridgeGame(container, options = {}) {
         <button type="button" data-bridge-check style="background:${LP_PALETTE.tealDark};color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;">Test Bridge Explanation</button>
         <button type="button" data-bridge-hint style="background:#fff;color:${LP_PALETTE.navy};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer;">Show Hint</button>
         ${missions.length > 1 ? `<button type="button" data-bridge-next style="background:#fff;color:${LP_PALETTE.navy};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer;">Next Mission (${missionIdx + 1}/${missions.length})</button>` : ""}
-        <span style="margin-left:auto;font-size:0.86rem;color:${LP_PALETTE.slate};font-weight:600;">Completed: ${completed.size}/${missions.length}</span>
+        <span style="margin-left:auto;font-size:1rem;color:${LP_PALETTE.slate};font-weight:600;">Completed: ${completed.size}/${missions.length}</span>
       </div>
       <div data-bridge-feedback role="status" aria-live="polite" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff;border-left:4px solid ${LP_PALETTE.navy};display:none;"></div>
     `;

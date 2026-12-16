@@ -18,9 +18,9 @@ import { mountCelebration, unmountCelebration } from "../room/motion.js";
 // Context Lab entry per room (src/views/domain-lab.js).
 const CONTEXT_LAB_DOMAINS = ["Listening", "Speaking", "Reading", "Writing"];
 const CONTEXT_LAB_COPY = {
-  Listening: ["Watch a school scene and listen: announcements, science demos, directions and group talk.", "Mira una escena de la escuela y escucha: anuncios, demostraciones, instrucciones y trabajo en grupo."],
-  Speaking: ["Talk with a partner, turn by turn, and record yourself on this device.", "Habla con un compañero, turno por turno, y grábate en este dispositivo."],
-  Reading: ["Read a text, then build a process diagram, timeline or cause-and-effect chain from it.", "Lee un texto y construye con él un diagrama de proceso, una línea de tiempo o una cadena de causa y efecto."],
+  Listening: ["Watch a school scene. Listen to what people say.", "Mira una escena de la escuela. Escucha lo que dicen las personas."],
+  Speaking: ["Talk with a partner. Take turns. Record yourself on this device.", "Habla con un compañero. Tomen turnos. Grábate en este dispositivo."],
+  Reading: ["Read a text. Then make a picture of the steps, the timeline, or the cause and effect.", "Lee un texto. Luego haz un dibujo de los pasos, la línea de tiempo o la causa y el efecto."],
   Writing: ["Plan with Writing Revolution moves, then write your own sentences and paragraphs.", "Planea con estrategias de Writing Revolution y escribe tus propias oraciones y párrafos."],
 };
 
@@ -220,7 +220,7 @@ export async function render(ctx) {
     <summary>${T(`More for ${meta.name}`, `Más para ${(meta.es || meta.name).toLowerCase()}`)}</summary>
     <div class="rm-more-body">
       ${CONTEXT_LAB_DOMAINS.includes(domain) ? html`<section class="aside-card context-lab-entry"><h2>${T("Practice in context", "Practica en contexto")}</h2><p>${T(CONTEXT_LAB_COPY[domain][0], CONTEXT_LAB_COPY[domain][1])}</p><a class="btn" href="${BASE}/domain-lab/${domain}">${T("Open the Context Lab", "Abrir el Laboratorio en contexto")}</a></section>` : ""}
-      ${domain === "Listening" ? html`<section class="aside-card listening-clue-entry"><h2>${T("Listen for the Clue", "Escucha la pista")}</h2><p>${T("Hear a short passage, answer a question, and find the words that support your answer.", "Escucha un pasaje breve, responde una pregunta y encuentra las palabras que apoyan tu respuesta.")}</p><a class="btn" href="${BASE}/listen-for-clue">${T("Start clue rounds", "Empezar las rondas de pistas")}</a></section>` : ""}
+      ${domain === "Listening" ? html`<section class="aside-card listening-clue-entry"><h2>${T("Listen for the Clue", "Escucha la pista")}</h2><p>${T("Listen to a short text. Answer a question. Then find the words that helped you.", "Escucha un texto corto. Responde una pregunta. Luego busca las palabras que te ayudaron.")}</p><a class="btn" href="${BASE}/listen-for-clue">${T("Start clue rounds", "Empezar las rondas de pistas")}</a></section>` : ""}
       ${skillGames.length ? html`<section class="aside-card room-games" aria-labelledby="roomGamesTitle"><h2 id="roomGamesTitle">${T(`Games for ${domain}`, `Juegos para ${ROOM_ES[domain] || meta.room}`)}</h2><p>${T("Practice this skill with a short language game.", "Practica esta destreza con un juego breve de lenguaje.")}</p><div class="room-games-list">${skillGames.map((game) => html`<a class="btn" href="${BASE}/games/${game.id}?grades=${band}">${T(game.title[0], game.title[1])}${icon("arrow-right")}</a>`)}</div></section>` : ""}
       <section class="aside-card">
         <h2>${icon("library")} ${T("Build a practice set", "Crea un conjunto de práctica")}</h2>
@@ -291,7 +291,7 @@ const grammarCardHTML = (T, band) => html`<section class="rm-grammar" aria-label
   <p class="rm-grammar-art" aria-hidden="true"><span class="is-n">${T("noun", "sustantivo")}</span><span class="is-v">${T("verb", "verbo")}</span><span class="is-a">${T("adjective", "adjetivo")}</span></p>
   <div>
     <h2 id="rmGrammarTitle">${T("Grammar", "Gramática")}</h2>
-    <p>${T("Eight short lessons for your grade. See how a sentence works, practice it, then write your own.", "Ocho lecciones cortas para tu grado. Mira cómo funciona una oración, practícala y escribe la tuya.")}</p>
+    <p>${T("Eight short lessons for your grade. See how a sentence works. Practice it. Then write your own.", "Ocho lecciones cortas para tu grado. Mira cómo funciona una oración. Practícala. Luego escribe la tuya.")}</p>
   </div>
   <a class="btn btn-primary" href="${BASE}/grammar?grades=${band}">${T("Open grammar", "Abrir gramática")} ${icon("arrow-right")}</a>
 </section>`;

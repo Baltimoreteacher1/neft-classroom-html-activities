@@ -107,7 +107,7 @@ function buildDialogueStudio(ctx) {
       const row = document.createElement("div");
       row.className = `tlp-dialogue-turn${t.speaker === "B" ? " is-b" : ""}`;
       const txt = document.createElement("div");
-      txt.innerHTML = `<strong style="font-size:0.84rem">${t.name}:</strong> `;
+      txt.innerHTML = `<strong style="font-size:1rem">${t.name}:</strong> `;
       txt.appendChild(document.createTextNode(t.text));
       const listenBtn = document.createElement("button");
       listenBtn.type = "button";
@@ -447,10 +447,10 @@ function buildDialogueStudio(ctx) {
         <div>
           <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.45rem">
             <span class="tlp-badge tlp-badge-accent">${wu.focus}</span>
-            <span class="tlp-muted" style="font-size:0.8rem">${wu.grade}</span>
+            <span class="tlp-muted" style="font-size:1rem">${wu.grade}</span>
           </div>
           <h3 style="margin:0 0 0.35rem">${wu.title}</h3>
-          <p class="tlp-muted" style="margin:0;font-size:0.88rem">${wu.prompt}</p>
+          <p class="tlp-muted" style="margin:0;font-size:1.0625rem">${wu.prompt}</p>
         </div>
         <div class="tlp-actions-row">
           <button type="button" class="tlp-btn tlp-btn-primary" data-wu-proj="${wu.id}">Project Prompt</button>

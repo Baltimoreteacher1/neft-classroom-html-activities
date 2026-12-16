@@ -49,7 +49,7 @@ import { disposeMyTools, mountMyTools, saveStageAsLevel, stageFromLevel, toolsSl
  * the first 12 hex of the file's sha256 (tools/access-writing-plus.test.mjs fails when it is stale), so a returning
  * learner never gets new markup with an old cached sheet.
  */
-export const WRITE_STYLES_VERSION = "410b9f1a73ba";
+export const WRITE_STYLES_VERSION = "5b478e955633";
 let sheet = null;
 function ensureStyles() {
   if (typeof document === "undefined") return Promise.resolve();
@@ -233,14 +233,14 @@ async function chooserHTML(ctx, index, entries) {
       domain: "d-writing",
       eyebrow: I.T(`Grades ${ctx.band.replace("-", "–")} · ${tasks.length} writing tasks`, `${bandEs(ctx.band)} · ${tasks.length} tareas de escritura`),
       title: I.T("Writing Lab", "Laboratorio de escritura"),
-      lead: I.T("Choose a topic, use sources if they help, then draft and revise at your own pace.", "Elige un tema, consulta las fuentes que te sirvan y escribe y revisa a tu ritmo."),
+      lead: I.T("Pick a topic. Read the sources if they help you. Write. Then make your writing better. Take your time.", "Elige un tema. Lee las fuentes si te ayudan. Escribe. Luego mejora tu texto. Tómate tu tiempo."),
       art: `${ART}/domain-writing.svg`,
       loop: [I.T("Read", "Leer"), I.T("Plan", "Planear"), I.T("Write", "Escribir"), I.T("Feedback", "Comentarios"), I.T("Revise", "Revisar")],
       cta: html`<div class="hero-actions"><a class="btn btn-primary btn-big" href="#wrt-task-list">${icon("search")} ${I.T("Find a writing task", "Buscar una tarea de escritura")}</a><a class="btn" href="${BASE}/write?tab=portfolio&grades=${ctx.band}">${icon("bookmark")} ${I.T("My writing portfolio", "Mi portafolio de escritura")}</a></div>`,
     })}
     ${
       tasks.length
-        ? html`${myWritingHTML(I, ctx, tasks, S.studio)}<section class="wrt-task-browser" id="wrt-task-list" aria-labelledby="wrt-task-list-title"><header class="wrt-task-browser-head"><p class="eyebrow">${icon("search")} ${I.T("Find your next piece", "Encuentra tu próximo texto")}</p><h2 id="wrt-task-list-title">${I.T("Choose a writing task", "Elige una tarea de escritura")}</h2><p>${I.T("Browse by type, or filter by subject and purpose.", "Explora por tipo o filtra por materia y propósito.")}</p></header>${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
+        ? html`${myWritingHTML(I, ctx, tasks, S.studio)}<section class="wrt-task-browser" id="wrt-task-list" aria-labelledby="wrt-task-list-title"><header class="wrt-task-browser-head"><p class="eyebrow">${icon("search")} ${I.T("Find your next piece", "Encuentra tu próximo texto")}</p><h2 id="wrt-task-list-title">${I.T("Choose a writing task", "Elige una tarea de escritura")}</h2><p>${I.T("Pick a kind of writing. Or sort by subject.", "Elige un tipo de texto. O busca por materia.")}</p></header>${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
           ${
             recs.length
               ? html`<section class="task-group is-next" aria-labelledby="wrt-next-h">
@@ -255,13 +255,13 @@ async function chooserHTML(ctx, index, entries) {
                 <header><h2 id="wrt-${f}-h">${icon(formIcon(f))} ${formName(f)}</h2><p class="fine">${FORM_META[f] ? I.T(FORM_META[f][1], FORM_META[f][2]) : ""}</p></header>
                 <div class="task-grid">${tasks.filter((t) => t.form === f).map((t) => card(t))}</div>
               </section>`,
-          )}</section>${extrasRowHTML(I, ctx, tasks, S.studio)}${!isEarlyBand(ctx.band) && reviseTask ? html`<section class="wrt-revision-invite panel"><div><p class="eyebrow">${I.T("Try a writer’s move", "Prueba una estrategia de escritor")}</p><h2>${I.T("Make one sentence clearer", "Haz más clara una oración")}</h2><p>${I.T("Choose a sentence from your draft. Add a detail, explain why, connect ideas or choose precise words. Compare your versions before you apply the change.", "Elige una oración de tu borrador. Añade un detalle, explica por qué, conecta ideas o elige palabras precisas. Compara tus versiones antes de aplicar el cambio.")}</p></div><a class="btn btn-primary" href="${BASE}/write/${reviseTask.id}?grades=${ctx.band}#wrt-workbench">${I.T("Open the sentence workbench", "Abrir el taller de oraciones")}${icon("arrow-right")}</a></section>` : ""}${!isEarlyBand(ctx.band) ? deskInviteHTML(I, ctx, "write") : ""}${teacherChooserHTML(I, ctx, tasks)}${badgesHTML(I, S.studio, [...full.values()])}`
-        : html`<section class="panel empty-state"><img src="${ART}/empty.svg" alt="" width="480" height="300" /><h2>${I.T("No writing tasks for this grade band yet", "Aún no hay tareas de escritura para este grupo de grados")}</h2><p>${I.T("Switch grade band from the menu, or open the quick Writing practice room.", "Cambia el grupo de grados desde el menú, o abre la sala rápida de práctica de escribir.")}</p><a class="btn" href="${BASE}/Writing/A?grades=${ctx.band}">${I.T("Writing practice room", "Sala de práctica de escribir")}</a></section>`
+          )}</section>${extrasRowHTML(I, ctx, tasks, S.studio)}${!isEarlyBand(ctx.band) && reviseTask ? html`<section class="wrt-revision-invite panel"><div><p class="eyebrow">${I.T("Try a writer’s move", "Prueba una estrategia de escritor")}</p><h2>${I.T("Make one sentence clearer", "Haz más clara una oración")}</h2><p>${I.T("Pick one sentence from your writing. Add a detail, tell why, join ideas, or use a better word. Look at both sentences. Then keep the one you like.", "Elige una oración de tu texto. Añade un detalle, di por qué, une ideas o usa una palabra mejor. Mira las dos oraciones. Luego deja la que más te guste.")}</p></div><a class="btn btn-primary" href="${BASE}/write/${reviseTask.id}?grades=${ctx.band}#wrt-workbench">${I.T("Open the sentence workbench", "Abrir el taller de oraciones")}${icon("arrow-right")}</a></section>` : ""}${!isEarlyBand(ctx.band) ? deskInviteHTML(I, ctx, "write") : ""}${teacherChooserHTML(I, ctx, tasks)}${badgesHTML(I, S.studio, [...full.values()])}`
+        : html`<section class="panel empty-state"><img src="${ART}/empty.svg" alt="" width="480" height="300" /><h2>${I.T("No writing tasks for this grade band yet", "Aún no hay tareas de escritura para este grupo de grados")}</h2><p>${I.T("Change your grade in the menu, or open the Writing practice room.", "Cambia tu grado en el menú o abre la sala de práctica de escribir.")}</p><a class="btn" href="${BASE}/Writing/A?grades=${ctx.band}">${I.T("Writing practice room", "Sala de práctica de escribir")}</a></section>`
     }
     <p class="no-print"><a class="btn" href="${BASE}/printables/studio-writing" target="_blank" rel="noopener">${icon("print")} ${I.T("Print writing task cards", "Imprimir tarjetas de tareas de escritura")}</a></p>
     </div>
     <p class="disclaimer">
-      ${I.T("Classroom writing practice. The Language Coach describes what is on the page — it does not judge whether ideas are correct, and it is not a WIDA score.", "Práctica de escritura en el aula. El Entrenador de lenguaje describe lo que hay en la página; no juzga si las ideas son correctas y no es una puntuación de WIDA.")}
+      ${I.T("This is class writing practice. The Language Coach tells what is on the page. It does not judge if your ideas are correct. It is not a WIDA score.", "Esta es práctica de escribir para la clase. El Language Coach dice lo que hay en la página. No juzga si tus ideas son correctas. No es un puntaje de WIDA.")}
     </p>`;
 }
 
@@ -283,7 +283,7 @@ function portfolioHTML(ctx, tasks) {
         <div>
           <p class="eyebrow">${icon("bookmark")} ${I.T("Writing Studio", "Estudio de escritura")}</p>
           <h1 tabindex="-1">${I.T("My writing portfolio", "Mi portafolio de escritura")}</h1>
-          <p class="lead">${I.T("Practice work and how it changed. This is a record of practice, not a proficiency score. Audio is not included.", "Trabajo de práctica y cómo cambió. Esto es un registro de práctica, no una puntuación de dominio. No incluye audio.")}</p>
+          <p class="lead">${I.T("See your practice work and how it changed. This is not a language score. Audio is not here.", "Mira tu trabajo de práctica y cómo cambió. Esto no es un puntaje de lenguaje. Aquí no hay audio.")}</p>
         </div>
         <div class="row-actions no-print"><button type="button" class="btn btn-primary" data-print>${icon("print")} ${I.T("Print my portfolio", "Imprimir mi portafolio")}</button><a class="btn" href="${BASE}/write?grades=${ctx.band}">${icon("writing")} ${I.T("Write something new", "Escribir algo nuevo")}</a></div>
       </header>
@@ -320,7 +320,7 @@ function portfolioHTML(ctx, tasks) {
                 ${w.reflection ? html`<section class="entry-reflection"><h3>${I.T("What I improved and why", "Qué mejoré y por qué")}</h3><p class="portfolio-response">${w.reflection}</p></section>` : ""}
               </article>`;
             })
-          : html`<section class="panel empty-state"><img src="${ART}/empty.svg" alt="" width="480" height="300" /><h2>${I.T("Nothing in your portfolio yet", "Aún no hay nada en tu portafolio")}</h2><p>${I.T("Your writing will appear here after you save a draft in the Writing Studio.", "Tu escritura aparecerá aquí después de que guardes un borrador en el Estudio de escritura.")}</p><a class="btn btn-primary" href="${BASE}/write?grades=${ctx.band}">${I.T("Choose a writing task", "Elige una tarea de escritura")}</a></section>`
+          : html`<section class="panel empty-state"><img src="${ART}/empty.svg" alt="" width="480" height="300" /><h2>${I.T("Nothing in your portfolio yet", "Aún no hay nada en tu portafolio")}</h2><p>${I.T("No writing here yet. Save your writing in the Writing Studio first.", "Todavía no hay textos aquí. Primero guarda tu texto en el Estudio de escritura.")}</p><a class="btn btn-primary" href="${BASE}/write?grades=${ctx.band}">${I.T("Choose a writing task", "Elige una tarea de escritura")}</a></section>`
       }
     </section>`;
 }
@@ -340,7 +340,7 @@ function sourcesHTML(task, state) {
           </section>`
         : html`${sourceHTML(src, { id: String(i) })}${src.table ? tablePictureHTML(I, src.table) : ""}`,
     )}
-    <p class="fine tip">${icon("pin")}<span>${I.T("Press Enter or tap a sentence to add it to your evidence notebook.", "Presiona Enter o toca una oración para agregarla a tu cuaderno de evidencia.")}</span></p>
+    <p class="fine tip">${icon("pin")}<span>${I.T("Tap a sentence to save it in your evidence notebook. You can press Enter too.", "Toca una oración para guardarla en tu cuaderno de evidencia. También puedes presionar Intro.")}</span></p>
     ${
       ev.length
         ? html`<div class="evidence-notebook"><h4>${icon("evidence")} ${I.T("My evidence notebook", "Mi cuaderno de evidencia")}</h4>
@@ -352,11 +352,11 @@ function sourcesHTML(task, state) {
 
 function supportsHTML(task) {
   if (S.stage === "independent")
-    return html`<p class="own-note">${icon("user")}<span>${I.T("You chose to write on your own. Sources and your notes are available; frames, word bank and model are closed.", "Elegiste escribir por tu cuenta. Las fuentes y tus notas están disponibles; los marcos de oraciones, el banco de palabras y el modelo están cerrados.")}</span></p>`;
+    return html`<p class="own-note">${icon("user")}<span>${I.T("You chose to write on your own. You can use the sources and your notes. Sentence starters, the word bank and the example are closed.", "Elegiste escribir por tu cuenta. Puedes usar las fuentes y tus notas. Los inicios de oración, el banco de palabras y el ejemplo están cerrados.")}</span></p>`;
   return supportsPanelHTML(task, S.stage, {
     title: I.S("Writing starters", "Para empezar a escribir"),
     insert: true,
-    modelBody: { summary: I.S("See a model response", "Ver una respuesta modelo"), body: html`<p class="portfolio-response">${task.stages.guided.model}</p>` },
+    modelBody: { summary: I.S("See an example answer", "Ver una respuesta de ejemplo"), body: html`<p class="portfolio-response">${task.stages.guided.model}</p>` },
   });
 }
 
@@ -389,8 +389,8 @@ async function exemplarsHTML(task) {
   const order = ["early", "building", "strong"];
   return disclosure(
     "wrt-exemplars",
-    html`${icon("library")} ${I.T("Compare with sample responses (practice anchors)", "Comparar con respuestas de ejemplo (referencias de práctica)")}`,
-    html`<p class="fine">${I.T("Three sample responses written for practice. They are not WIDA levels. Notice what each one does; then reread your own.", "Tres respuestas de ejemplo escritas para practicar. No son niveles de WIDA. Fíjate en lo que hace cada una; luego vuelve a leer la tuya.")}</p>
+    html`${icon("library")} ${I.T("Look at sample answers (for practice)", "Mira respuestas de ejemplo (para practicar)")}`,
+    html`<p class="fine">${I.T("Read three sample answers. They are not WIDA levels. What does each one do well? Then read your own again.", "Lee tres respuestas de ejemplo. No son niveles de WIDA. ¿Qué hace bien cada una? Luego lee la tuya otra vez.")}</p>
       <div class="exemplar-grid">${order
         .map((b) => all.find((x) => x.practiceBand === b))
         .filter(Boolean)
@@ -442,13 +442,13 @@ export async function render(ctx) {
           <article class="card">
             <p class="eyebrow">${icon("writing")} ${I.T("Sentence practice", "Práctica de oraciones")}</p>
             <h2>The Writing Revolution</h2>
-            <p>${I.T("Practice one clear sentence strategy at a time.", "Practica una estrategia para escribir oraciones claras, paso a paso.")}</p>
+            <p>${I.T("Practice one way to make a clear sentence.", "Practica una forma de hacer una oración clara.")}</p>
             <a class="btn btn-primary btn-big" href="${BASE}/twr?grades=${ctx.band}">${I.T("Open sentence practice", "Abrir la práctica de oraciones")} ${icon("arrow-right")}</a>
           </article>
           <article class="card">
             <p class="eyebrow">${icon("writing")} ${I.T("Lessons by grade", "Lecciones por grado")}</p>
             <h2>${I.T("Grammar", "Gramática")}</h2>
-            <p>${I.T("Learn one grammar skill, practice it, then use it in your own sentence.", "Aprende una destreza de gramática, practícala y úsala en tu propia oración.")}</p>
+            <p>${I.T("Learn one grammar skill. Practice it. Then use it in your own sentence.", "Aprende una destreza de gramática. Practícala. Luego úsala en tu propia oración.")}</p>
             <a class="btn btn-primary btn-big" href="${BASE}/grammar?grades=${ctx.band}">${I.T("Open grammar", "Abrir gramática")} ${icon("arrow-right")}</a>
           </article>
           <article class="card">
@@ -575,16 +575,16 @@ export async function render(ctx) {
     ? {
         stage: missionStage,
         reason: I.S(
-          "Your mission suggested this starting support from your earlier practice. You can choose a different setting.",
-          "Tu misión sugirió este apoyo inicial a partir de tu práctica anterior. Puedes elegir otra opción.",
+          "We picked this help from your earlier practice. You can change it.",
+          "Elegimos esta ayuda según tu práctica anterior. Puedes cambiarla.",
         ),
       }
     : transferStage
       ? {
           stage: "independent",
           reason: I.S(
-            "This is a fresh context to show what you can do on your own. You can still choose more help.",
-            "Este es un contexto nuevo para mostrar lo que puedes hacer por tu cuenta. Aún puedes elegir más ayuda.",
+            "This is a new topic. Show what you can do by yourself. You can still open more help.",
+            "Este es un tema nuevo. Muestra lo que puedes hacer por tu cuenta. Todavía puedes abrir más ayuda.",
           ),
         }
       : baseSuggestion;
@@ -642,7 +642,7 @@ export async function render(ctx) {
               <div class="wrt-ref-panel" id="wrt-ref-plan" role="tabpanel" aria-labelledby="wrt-tab-plan" ${activeRef === "plan" ? "" : raw("hidden")}>
                 <section class="panel organizer" id="wrt-plan">
                   <h3><span class="step-badge">2</span> ${I.T("Plan", "Planear")}</h3>
-                  <p class="step-how">${I.T("Write short notes in each box. They do not need to be full sentences. You can plan in any language you know.", "Escribe notas cortas en cada casilla. No tienen que ser oraciones completas. Puedes planear en cualquier idioma que sepas.")}</p>
+                  <p class="step-how">${I.T("Write short notes in each box. You do not need full sentences. You can plan in any language.", "Escribe notas cortas en cada cuadro. No necesitas oraciones completas. Puedes planear en cualquier idioma.")}</p>
                   ${planMapHTML(I, task, S.state)}
                   <div class="slot-grid">
                     ${task.organizer.map((slot, i) => html`<label class="field slot"><span><b class="slot-n">${i + 1}</b>${slot.label}</span><textarea rows="2" data-org="${slot.id}" ${S.stage === "independent" ? "" : html`placeholder="${S.fx.hints[slot.id] || slot.hint}"`} ${IGN}>${S.state.organizer[slot.id] || ""}</textarea></label>`)}
@@ -675,7 +675,7 @@ ${text}</textarea></label>
             ${disclosure(
               "wrt-tools",
               html`${icon("tools")} ${I.T("More language tools", "Más herramientas de lenguaje")}`,
-              html`<p class="fine">${I.T("Extra practice for everyday and academic words, and for linking sentences. Open them when you want them.", "Práctica extra con palabras cotidianas y académicas, y para enlazar oraciones. Ábrelas cuando quieras.")}</p>
+              html`<p class="fine">${I.T("More practice with words and with joining sentences. Open it when you want it.", "Más práctica con palabras y para unir oraciones. Ábrela cuando la quieras.")}</p>
                 ${(await import("../lang/register-dial.js")).registerDialHTML(ctx)}
                 ${(await import("../lang/cohesion-xray.js")).cohesionXrayHTML(ctx)}
                 ${(await import("../lang/echo-self.js")).echoSelfHTML(ctx, task.id)}`,
@@ -687,8 +687,8 @@ ${text}</textarea></label>
           a
             ? html`<section class="panel" id="wrt-feedback">
                   <h3><span class="step-badge">4</span> ${I.T("What your writing shows", "Lo que muestra tu escritura")}</h3>
-                  ${feedbackHTML(a, text, { patternHref: (pid) => `${BASE}/detective/${pid}?grades=${ctx.band}` })}<div class="second-look" data-second-look-box><button type="button" class="btn small" data-second-look>${icon("sparkle")} ${I.T("Ask for a second look", "Pedir una segunda revisión")}</button><p class="fine">${I.T("Optional. An AI helper sorts your writing into the same coach categories. It only picks from the coach's own notes and does not write for you. Your draft is sent to it only when you press the button.", "Opcional. Un asistente de IA clasifica tu escritura en las mismas categorías del coach. Solo elige entre las notas del propio coach y no escribe por ti. Tu borrador solo se le envía cuando presionas el botón.")}</p><div data-second-look-out aria-live="polite"></div></div>${revisionPromptsHTML(task, a)}${S.fx.revise.length ? html`<div class="revise-prompts"><h4>${icon("mission")} ${I.T("From your mission choice", "De tu elección en la misión")}</h4><ul>${S.fx.revise.map((q) => html`<li>${q}</li>`)}</ul></div>` : ""}${versionsHTML(S.state)}
-                  <p class="fine revise-line">${icon("retry")}<span>${I.mode === "en" ? html`Now revise: change your draft, then press <strong>Get feedback</strong> again to see what changed.` : I.T("Now revise: change your draft, then press Get feedback again to see what changed.", "Ahora revisa: cambia tu borrador y luego presiona Obtener comentarios otra vez para ver qué cambió.")}</span><button type="button" class="btn small" data-revise>${I.T("Back to my draft", "Volver a mi borrador")}</button></p>
+                  ${feedbackHTML(a, text, { patternHref: (pid) => `${BASE}/detective/${pid}?grades=${ctx.band}` })}<div class="second-look" data-second-look-box><button type="button" class="btn small" data-second-look>${icon("sparkle")} ${I.T("Ask for a second look", "Pedir una segunda revisión")}</button><p class="fine">${I.T("You can skip this. An AI helper reads your writing and picks from the coach's notes. It does not write for you. We send your writing only when you press the button.", "Puedes saltar esto. Un ayudante de IA lee tu texto y elige entre las notas del coach. No escribe por ti. Enviamos tu texto solo cuando presionas el botón.")}</p><div data-second-look-out aria-live="polite"></div></div>${revisionPromptsHTML(task, a)}${S.fx.revise.length ? html`<div class="revise-prompts"><h4>${icon("mission")} ${I.T("From your mission choice", "De tu elección en la misión")}</h4><ul>${S.fx.revise.map((q) => html`<li>${q}</li>`)}</ul></div>` : ""}${versionsHTML(S.state)}
+                  <p class="fine revise-line">${icon("retry")}<span>${I.mode === "en" ? html`Now revise: change your draft, then press <strong>Get feedback</strong> again to see what changed.` : I.T("Now change your writing. Then press Get feedback again to see what changed.", "Ahora cambia tu texto. Luego pide comentarios otra vez para ver qué cambió.")}</span><button type="button" class="btn small" data-revise>${I.T("Back to my draft", "Volver a mi borrador")}</button></p>
                   ${coachLoopHTML(ctx)}
                 </section>
                 <section class="panel" id="wrt-finish">
@@ -699,10 +699,10 @@ ${text}</textarea></label>
                   <div class="row-actions"><button type="button" class="btn btn-primary" data-finish ${wordCount(S.state.reflection) >= 5 ? "" : raw("disabled")}>${icon("bookmark")} ${I.T("Save to my portfolio", "Guardar en mi portafolio")}</button></div>
                   ${S.state.finishedAt ? html`<p class="saved-note">${icon("check")} <span>${I.T("Saved to your portfolio.", "Guardado en tu portafolio.")} <a href="${BASE}/write?tab=portfolio&grades=${ctx.band}">${I.T("See my portfolio", "Ver mi portafolio")}</a></span></p>` : ""}
                   ${S.state.finishedAt ? journeyHTML(I, S.state, task.id, ctx.band) : ""}
-                  ${S.state.finishedAt ? html`<p class="row-actions"><button type="button" class="btn small" data-add-to-book>${icon("bookmark")} ${I.T("Add to my book", "Agregar a mi libro")}</button> <span class="fine">${I.T("Opens Book Studio with your writing on a page, ready for pictures and your voice.", "Abre Book Studio con tu escritura en una página, lista para imágenes y tu voz.")}</span></p>` : ""}
+                  ${S.state.finishedAt ? html`<p class="row-actions"><button type="button" class="btn small" data-add-to-book>${icon("bookmark")} ${I.T("Add to my book", "Agregar a mi libro")}</button> <span class="fine">${I.T("Open Book Studio. Your writing is on a page. Add pictures and your voice.", "Abre Book Studio. Tu texto está en una página. Añade imágenes y tu voz.")}</span></p>` : ""}
                   ${S.state.finishedAt && storage.get(CLASS_LINK_KEY) ? html`<p><button type="button" class="btn small" data-send-writing>${I.T("Send to my teacher", "Enviar a mi docente")}</button></p>` : ""}
-                  ${S.state.finishedAt && S.state.versions.length < 2 ? html`<p class="fine">${I.T("Next, change one part of your draft and request feedback again. Compare your versions before trying a new topic.", "Después, cambia una parte de tu borrador y pide comentarios otra vez. Compara tus versiones antes de probar un tema nuevo.")}</p>` : ""}
-                  ${nextTransfer ? html`<div class="next-application"><h4>${I.T("Apply it in a new context", "Aplícalo en un nuevo contexto")}</h4><p>${I.T("Use the same language move with new sources. Your first response there will be recorded as a transfer attempt, with your chosen supports noted separately.", "Usa la misma estrategia de lenguaje con nuevas fuentes. Tu primera respuesta allí se guardará como un intento de transferencia, con los apoyos elegidos registrados por separado.")}</p><a class="btn btn-primary" href="${BASE}/write/${nextTransfer.id}?grades=${ctx.band}&transfer=1&fromWriting=${task.id}">${I.T(`Try: ${nextTransfer.title}`, `Prueba: ${nextTransfer.title}`)} ${icon("arrow-right")}</a></div>` : ""}
+                  ${S.state.finishedAt && S.state.versions.length < 2 ? html`<p class="fine">${I.T("Next, change one part of your writing. Get feedback again. See what changed before you try a new topic.", "Ahora cambia una parte de tu texto. Pide comentarios otra vez. Mira qué cambió antes de probar un tema nuevo.")}</p>` : ""}
+                  ${nextTransfer ? html`<div class="next-application"><h4>${I.T("Try it with a new topic", "Pruébalo con un tema nuevo")}</h4><p>${I.T("Write about a new topic with new sources. Use what you just learned. We will note the help you use.", "Escribe sobre un tema nuevo con fuentes nuevas. Usa lo que acabas de aprender. Anotaremos la ayuda que uses.")}</p><a class="btn btn-primary" href="${BASE}/write/${nextTransfer.id}?grades=${ctx.band}&transfer=1&fromWriting=${task.id}">${I.T(`Try: ${nextTransfer.title}`, `Prueba: ${nextTransfer.title}`)} ${icon("arrow-right")}</a></div>` : ""}
                 </section>
                 ${S.state.finishedAt ? await exemplarsHTML(task) : ""}`
             : ""
@@ -726,7 +726,7 @@ function lockStage() {
 function feedback(ctx) {
   const text = S.state.draft ?? S.state.versions.at(-1)?.text ?? "";
   if (S.state.analyzedText === text && text) {
-    announce(I.S("Nothing has changed since your last feedback. Revise your writing, then ask again.", "No ha cambiado nada desde tus últimos comentarios. Revisa tu escritura y vuelve a pedirlos."));
+    announce(I.S("Your writing is the same as last time. Change something. Then ask again.", "Tu texto es igual que la última vez. Cambia algo. Luego pregunta otra vez."));
     return;
   }
   const badgesBefore = badgeFacts(S.studio, S.allTasks || []);
@@ -988,7 +988,7 @@ export async function onClick(e, ctx) {
             title: S.task.title,
             templateId: template,
             band: ctx.band,
-            pages: [{ heading: S.task.title, text: last.text, prompt: { en: "This is your writing from the Writing Studio. Add a picture, record yourself reading it, and keep revising.", es: "Esta es tu escritura del Estudio de escritura. Agrega una imagen, grábate leyéndola y sigue revisando." } }],
+            pages: [{ heading: S.task.title, text: last.text, prompt: { en: "This is your writing from the Writing Studio. Add a picture. Read it aloud and record. Keep making it better.", es: "Este es tu texto del Estudio de escritura. Añade una imagen. Léelo en voz alta y grábate. Sigue mejorándolo." } }],
           },
           (url) => ctx.navigate(url),
         ),
@@ -1007,7 +1007,7 @@ export async function onClick(e, ctx) {
       .then(async ({ api, loadLink }) => {
         const link = loadLink();
         const res = link && text ? await api.reviewShare(link, { label: S.task.title, text }) : { ok: false };
-        announce(res.ok ? I.S("Sent to your teacher. Look in My class for their feedback.", "Enviado a tu docente. Busca sus comentarios en Mi clase.") : I.S("Could not send your writing. It is still on this device. Try again later.", "No se pudo enviar tu escritura. Sigue en este dispositivo. Inténtalo de nuevo más tarde."));
+        announce(res.ok ? I.S("Sent to your teacher. Look in My class for their feedback.", "Enviado a tu docente. Busca sus comentarios en Mi clase.") : I.S("We could not send your writing. It is still on this device. Try again later.", "No pudimos enviar tu texto. Sigue en este dispositivo. Inténtalo más tarde."));
       })
       .catch(() => announce(I.S("Could not send your writing.", "No se pudo enviar tu escritura.")))
       .finally(() => {
@@ -1068,7 +1068,7 @@ function copyOut(text) {
   navigator.clipboard
     ?.writeText(text)
     .then(() => announce(I.S("Copied. Paste it where you need it.", "Copiado. Pégalo donde lo necesites.")))
-    .catch(() => announce(I.S("Could not copy. Select your writing and copy it.", "No se pudo copiar. Selecciona tu escritura y cópiala.")));
+    .catch(() => announce(I.S("We could not copy it. Mark your writing and copy it yourself.", "No pudimos copiarlo. Marca tu texto y cópialo tú.")));
 }
 
 export function mount(root) {
@@ -1119,7 +1119,7 @@ async function secondLook(ctx, box) {
   button.disabled = false;
   if (!res.ok) {
     out.textContent = res.offline
-      ? I.S("The AI helper is not available right now. The coach notes above are still your feedback.", "El asistente de IA no está disponible ahora. Las notas del coach de arriba siguen siendo tu comentario.")
+      ? I.S("The AI helper is not working now. Use the coach notes above.", "El ayudante de IA no funciona ahora. Usa las notas del coach de arriba.")
       : I.S("Write a little more, then try again.", "Escribe un poco más y vuelve a intentarlo.");
     return;
   }
@@ -1672,11 +1672,11 @@ export function helpToolsHTML(I, task, state, stage, text, analyzed) {
     <div class="help-panel" id="wrt-help-stuck" hidden>
       <p class="help-title">${I.T("Try one of these:", "Prueba una de estas ideas:")}</p>
       ${Object.entries(STUCK).map(([step, tips]) => html`<ul data-stuck="${step}" ${step === now ? "" : raw("hidden")}>${tips.map(([en, es]) => html`<li>${I.T(en, es)}</li>`)}</ul>`)}
-      <p class="fine">${I.T("Still stuck? Ask a partner or your teacher. Asking is what good writers do.", "¿Sigues atascado? Pregunta a un compañero o a tu docente. Preguntar es lo que hacen los buenos escritores.")}</p>
+      <p class="fine">${I.T("Still stuck? Ask a partner or your teacher. Good writers ask for help.", "¿Todavía tienes dudas? Pregunta a un compañero o a tu docente. Los buenos escritores piden ayuda.")}</p>
     </div>
     <div class="help-panel" id="wrt-help-plan" hidden>
       <p class="help-title">${I.T("Start from your plan", "Empieza desde tu plan")}</p>
-      <p>${I.T("This puts your plan notes into your writing. Then turn each note into a full sentence.", "Esto pone las notas de tu plan en tu escritura. Después convierte cada nota en una oración completa.")}</p>
+      <p>${I.T("Put your plan notes into your writing. Then make each note a full sentence.", "Pon las notas de tu plan en tu texto. Luego convierte cada nota en una oración completa.")}</p>
       <button type="button" class="btn btn-primary small" data-use-plan>${icon("arrow-right")} ${I.T("Put my plan in my writing", "Poner mi plan en mi escritura")}</button>
     </div>
     ${
@@ -1692,7 +1692,7 @@ export function helpToolsHTML(I, task, state, stage, text, analyzed) {
         ? ""
         : html`<div class="help-panel" id="wrt-help-say" hidden>
             <p class="help-title">${I.T("Say your sentence out loud", "Di tu oración en voz alta")}</p>
-            <p>${I.T("Your words appear here. When you stop, they go into your writing so you can check and fix them.", "Tus palabras aparecen aquí. Cuando te detienes, pasan a tu escritura para que las revises y corrijas.")}</p>
+            <p>${I.T("Your words show up here. When you stop, they go into your writing. Then you can check and fix them.", "Tus palabras aparecen aquí. Cuando paras, pasan a tu texto. Luego puedes revisarlas y corregirlas.")}</p>
             <div data-say-controls>${dictationControlsHTML(DICT_ID, I, { label: I.T("Start talking", "Empezar a hablar") })}</div>
             <p class="listen-sentence" data-say-preview aria-live="polite"></p>
           </div>`
@@ -1891,7 +1891,7 @@ export function teacherTaskHTML(I, ctx, task, extra = "") {
         <div>
           <h4>${I.T("Language focus", "Enfoque de lenguaje")}</h4>
           <p class="entry-meta"><span class="tag">${task.keyUse}</span>${(task.dimensions || []).map((d) => html`<span class="tag">${d}</span>`)}${(task.standards || []).map((s) => html`<span class="tag">${s}</span>`)}</p>
-          <h4>${I.T("What a complete response includes", "Qué incluye una respuesta completa")}</h4>
+          <h4>${I.T("What a full answer has", "Lo que tiene una respuesta completa")}</h4>
           <ul>${(task.organizer || []).map((o) => html`<li><strong>${o.label}.</strong> ${o.hint}</li>`)}</ul>
           ${e.minWords ? html`<p class="fine">${I.T(`Usual length: ${e.minWords}–${e.maxWords} words, ${e.paragraphs || 1} paragraph${(e.paragraphs || 1) === 1 ? "" : "s"}.`, `Extensión habitual: ${e.minWords}–${e.maxWords} palabras, ${e.paragraphs || 1} ${(e.paragraphs || 1) === 1 ? "párrafo" : "párrafos"}.`)}</p>` : ""}
           <p class="row-actions"><button type="button" class="btn small" data-copy-link="${studentLink(ctx, task.id)}">${icon("copy")} ${I.T("Copy the student link", "Copiar el enlace para estudiantes")}</button></p>
@@ -1906,7 +1906,7 @@ export function teacherTaskHTML(I, ctx, task, extra = "") {
                   <ul>${task.revisionPrompts.map((p) => html`<li><em>${FOCUS[p.focus] ? I.T(FOCUS[p.focus][0], FOCUS[p.focus][1]) : p.focus}:</em> ${p.prompt}</li>`)}</ul>`
               : ""
           }
-          ${g.model ? html`<h4>${I.T("Model response", "Respuesta modelo")}</h4><p class="portfolio-response">${g.model}</p>` : ""}
+          ${g.model ? html`<h4>${I.T("Example answer", "Respuesta de ejemplo")}</h4><p class="portfolio-response">${g.model}</p>` : ""}
         </div>
       </div>`,
     { cls: "panel teacher-notes no-print" },
@@ -2009,7 +2009,7 @@ export function quickChooserHTML(I, ctx, studio) {
     <header class="quick-head">
       <p class="eyebrow">${icon("sparkle")} ${I.T("Writing Studio", "Estudio de escritura")}</p>
       <h1 tabindex="-1">${I.T("Quick write", "Escritura rápida")}</h1>
-      <p class="lead">${I.T("Pick a picture or a question. Write what you think. There is no wrong answer here, and nobody checks it.", "Elige una imagen o una pregunta. Escribe lo que piensas. Aquí no hay respuesta incorrecta y nadie lo revisa.")}</p>
+      <p class="lead">${I.T("Pick a picture or a question. Write what you think. There is no wrong answer. Nobody checks it.", "Elige una imagen o una pregunta. Escribe lo que piensas. No hay respuesta incorrecta. Nadie la revisa.")}</p>
     </header>
     <ul class="quick-grid">
       ${QUICK.map((p) => html`<li><a class="card quick-card ${p.pic ? "" : "is-text"}" href="${BASE}/write?tab=quick&p=${p.id}&grades=${ctx.band}">
@@ -2108,7 +2108,7 @@ export function badgesHTML(I, studio, tasks) {
   const n = BADGES.filter(([id]) => facts[id]).length;
   return html`<section class="panel writer-badges" aria-labelledby="wrt-badges-h" id="wrt-badges">
     <header><h2 id="wrt-badges-h">${icon("medal")} ${I.T("My writer badges", "Mis insignias de escritor")}</h2>
-      <p class="fine">${I.T(`${n} of ${BADGES.length} collected. Badges show what you have tried. They are not a score.`, `${n} de ${BADGES.length} conseguidas. Las insignias muestran lo que has probado. No son una puntuación.`)}</p></header>
+      <p class="fine">${I.T(`You have ${n} of ${BADGES.length}. Badges show what you tried. They are not a score.`, `Tienes ${n} de ${BADGES.length}. Las insignias muestran lo que probaste. No son un puntaje.`)}</p></header>
     <ul class="badge-grid">
       ${BADGES.map(([id, ico, en, es, how, howEs]) => html`<li class="${facts[id] ? "is-earned" : ""}"><span class="badge-ico">${icon(facts[id] ? ico : "lock")}</span><strong>${I.T(en, es)}</strong><span class="fine">${facts[id] ? html`<span class="visually-hidden">${I.T("Collected.", "Conseguida.")} </span>` : html`<span class="visually-hidden">${I.T("Not yet.", "Todavía no.")} </span>`}${I.T(how, howEs)}</span></li>`)}
     </ul>
@@ -2181,7 +2181,7 @@ export function compareLessonHTML(I, ctx, task, exemplars) {
   const a = pick("early");
   const b = pick("strong");
   if (!a || !b)
-    return html`<article class="compare-lesson d-writing" data-no-studio-video>${back}<h1 tabindex="-1">${task.title}</h1><p>${I.T("This task has no sample responses yet.", "Esta tarea aún no tiene respuestas de ejemplo.")}</p></article>`;
+    return html`<article class="compare-lesson d-writing" data-no-studio-video>${back}<h1 tabindex="-1">${task.title}</h1><p>${I.T("This activity has no sample answers yet.", "Esta actividad todavía no tiene respuestas de ejemplo.")}</p></article>`;
   const sample = (label, x) => html`<section class="compare-sample"><h2>${label}</h2><p class="portfolio-response">${x.response}</p>
     <details class="studio-disc"><summary>${icon("search")} ${I.T("Show what this writer did", "Mostrar lo que hizo este escritor")}</summary><div class="disc-body"><ul>${x.annotations.map((n) => html`<li>“${n.quote}” — <em>${n.dimension}</em>: ${n.note}</li>`)}</ul><p class="fine"><strong>${I.T("Next step:", "Próximo paso:")}</strong> ${x.nextStep}</p></div></details></section>`;
   return html`<article class="compare-lesson d-writing" data-no-studio-video>
@@ -2539,7 +2539,7 @@ export function publishHTML(I, ctx, task, w) {
   const back = html`<p class="row-actions no-print"><a class="btn" href="${BASE}/write/${task.id}?grades=${ctx.band}">${icon("arrow-left")} ${I.T("Back to my writing", "Volver a mi escritura")}</a>${w?.versions?.length ? html`<button type="button" class="btn btn-primary" data-print>${icon("print")} ${I.T("Print my clean copy", "Imprimir mi copia limpia")}</button>` : ""}</p>`;
   const last = w?.versions?.at(-1)?.text?.trim();
   if (!last)
-    return html`<article class="publish-page d-writing" data-no-studio-video>${back}<h1 tabindex="-1">${task.title}</h1><p>${I.T("Write and save a draft first. Then come back to print a clean copy.", "Primero escribe y guarda un borrador. Después vuelve para imprimir una copia limpia.")}</p></article>`;
+    return html`<article class="publish-page d-writing" data-no-studio-video>${back}<h1 tabindex="-1">${task.title}</h1><p>${I.T("Write and save first. Then come back here to print a clean copy.", "Primero escribe y guarda. Luego vuelve aquí para imprimir una copia limpia.")}</p></article>`;
   const paras = last.split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean);
   return html`<article class="publish-page d-writing" data-no-studio-video>
     ${back}
@@ -2551,7 +2551,7 @@ export function publishHTML(I, ctx, task, w) {
       ${String(w.reflection || "").trim() ? html`<section class="publish-note"><h2>${I.T("What I improved", "Lo que mejoré")}</h2><p>${w.reflection}</p></section>` : ""}
       <section class="publish-draw"><h2>${I.T("A picture for my writing", "Un dibujo para mi escritura")}</h2><div class="draw-box" aria-hidden="true"></div></section>
     </div>
-    ${w.finishedAt ? "" : html`<p class="fine no-print">${I.T("This is your latest saved version. Finish it in the Writing Studio when you are ready.", "Esta es tu última versión guardada. Termínala en el Estudio de escritura cuando estés listo.")}</p>`}
+    ${w.finishedAt ? "" : html`<p class="fine no-print">${I.T("This is the last version you saved. You can finish it in the Writing Studio.", "Esta es la última versión que guardaste. Puedes terminarla en el Estudio de escritura.")}</p>`}
   </article>`;
 }
 

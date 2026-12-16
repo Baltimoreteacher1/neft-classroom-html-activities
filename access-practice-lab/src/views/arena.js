@@ -102,8 +102,8 @@ function hubHTML(ctx, I) {
         ),
         title: I.T("Argument Arena", "Arena de argumentos"),
         lead: I.T(
-          "Pick a topic, read the evidence, and build an argument you can say out loud. Practice a claim, evidence and reasoning, then answer someone who disagrees. Nothing is timed.",
-          "Elige un tema, lee la evidencia y construye un argumento que puedas decir en voz alta. Practica la afirmación, la evidencia y el razonamiento, y luego responde a alguien que no está de acuerdo. Nada tiene tiempo límite.",
+          "Pick a topic. Read the facts. Say what you think and why. Then answer someone who does not agree. There is no timer.",
+          "Elige un tema. Lee los datos. Di lo que piensas y por qué. Luego responde a alguien que no está de acuerdo. No hay reloj.",
         ),
         art: ART.arena(
           I.S(
@@ -182,7 +182,7 @@ function readStep(I, topic) {
   return html`<section class="panel" aria-labelledby="ar-read">
     <h2 id="ar-read">${I.T("Read the evidence", "Lee la evidencia")}</h2>
     <p class="fine">
-      ${I.T("These cards were written for practice. Some use sample numbers from imagined schools. Read all six. Each one helps a different side.", "Estas tarjetas se escribieron para practicar. Algunas usan números de ejemplo de escuelas imaginadas. Lee las seis. Cada una ayuda a un lado distinto.")}
+      ${I.T("Read all six cards. Each card helps a different side. We wrote these cards for practice. Some use made-up numbers and schools.", "Lee las seis tarjetas. Cada una ayuda a un lado diferente. Escribimos estas tarjetas para practicar. Algunas usan números y escuelas inventados.")}
     </p>
     <div class="cs-cards">
       ${topic.cards.map(
@@ -298,7 +298,7 @@ function buildStep(I, topic, t, level, showChecks) {
           ? html`<ul class="cs-checks">
                 ${res.items.map((it) => html`<li class="${it.ok ? "is-ok" : "is-next"}">${icon(it.ok ? "check" : "arrow-right")} <span>${I.TO(it.say)}</span></li>`)}
               </ul>
-              ${res.ready ? html`<p class="cs-win">${I.T("Your argument has a claim, two pieces of evidence and reasoning. Next, rehearse saying it.", "Tu argumento tiene afirmación, dos pruebas y razonamiento. Ahora ensaya decirlo.")} <button type="button" class="btn btn-primary no-print" data-ar-step="speak">${I.T("Rehearse", "Ensayar")} ${icon("arrow-right")}</button></p>` : ""}`
+              ${res.ready ? html`<p class="cs-win">${I.T("You have a claim, two pieces of evidence and your reasoning. Next, practice saying it.", "Tienes una afirmación, dos evidencias y tu razonamiento. Ahora practica cómo decirlo.")} <button type="button" class="btn btn-primary no-print" data-ar-step="speak">${I.T("Rehearse", "Ensayar")} ${icon("arrow-right")}</button></p>` : ""}`
           : ""
       }
     </div>
@@ -324,7 +324,7 @@ function speakStep(I, topic, t, ctx) {
   return html`<section class="panel" aria-labelledby="ar-speak">
     <h2 id="ar-speak">${I.T("Rehearse your turn", "Ensaya tu turno")}</h2>
     <p class="fine">
-      ${I.T("Use the cue card as notes, not a script. Record, listen back, and record again if you want. Nothing is timed.", "Usa la tarjeta como notas, no como guion. Graba, escucha y vuelve a grabar si quieres. Nada tiene tiempo límite.")}
+      ${I.T("Look at the card for help, but use your own words. Record. Listen. Record again if you want. There is no timer.", "Mira la tarjeta si necesitas ayuda, pero usa tus propias palabras. Graba. Escucha. Graba otra vez si quieres. No hay reloj.")}
     </p>
     <dl class="cs-cue">
       ${cues.map(
@@ -334,7 +334,7 @@ function speakStep(I, topic, t, ctx) {
       )}
     </dl>
     ${recorderHTML(key, { recording: isRecording(key), i18n: I })}
-    ${last ? html`<p class="cs-win" role="status">${icon("record")} ${I.T(`Your latest take: about ${secs} seconds of speaking. Length is not quality. Listen for a clear claim and a because.`, `Tu último intento: unos ${secs} segundos hablando. La duración no es calidad. Escucha si hay una afirmación clara y un because.`)}</p>` : ""}
+    ${last ? html`<p class="cs-win" role="status">${icon("record")} ${I.T(`You talked for about ${secs} seconds. Longer is not always better. Listen for a clear claim and the word because.`, `Hablaste unos ${secs} segundos. Más largo no siempre es mejor. Escucha si hay una afirmación clara y la palabra because.`)}</p>` : ""}
     <fieldset class="cs-self">
       <legend>${I.T("Check yourself", "Revísate")}</legend>
       ${checks.map((c, i) => html`<label class="cs-check"><input type="checkbox" data-ar-check="${i}" ${t.checks[i] ? raw("checked") : ""} /> <span>${c}</span></label>`)}
@@ -367,10 +367,10 @@ function counterStep(I, topic, t, level, showCheck) {
     </div>
     ${
       t.counterType
-        ? html`${frameHTML(I, level, t.counterType, "counter")}${field("counter", t.counter, I.S("My response", "Mi respuesta"), 3)}
+        ? html`${frameHTML(I, level, t.counterType, "counter")}${field("counter", t.counter, I.S("My answer", "Mi respuesta"), 3)}
             <p class="row-actions no-print">
               <button type="button" class="btn btn-primary" data-ar-check-counter>
-                ${icon("check")} ${I.T("Check my response", "Revisar mi respuesta")}
+                ${icon("check")} ${I.T("Check my answer", "Revisar mi respuesta")}
               </button>
             </p>`
         : ""
@@ -391,7 +391,7 @@ function counterStep(I, topic, t, level, showCheck) {
 function rubricHTML(I, who, values) {
   return html`<table class="cs-rubric">
     <caption>
-      ${who === "self" ? I.T("My rubric (practice descriptors, not a score)", "Mi rúbrica (descriptores de práctica, no un puntaje)") : I.T("Partner rubric (a partner can tap these)", "Rúbrica del compañero (un compañero puede tocar esto)")}
+      ${who === "self" ? I.T("My checklist (for practice, not a score)", "Mi lista (para practicar, no es un puntaje)") : I.T("Partner checklist (your partner can tap these)", "Lista del compañero (tu compañero puede tocar estas)")}
     </caption>
     <tbody>
       ${RUBRIC.map(

@@ -154,7 +154,7 @@ export class SpeakingSparringPartner {
         <!-- 3-Beat Pacing Ribbon & Controls Column -->
         <div class="pacing-ribbon-container">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-weight:700; font-size:14px; text-transform:uppercase; color:#94a3b8;">The 3-Beat Pacing Ribbon</span>
+            <span style="font-weight:700; font-size:1.0625rem; text-transform:uppercase; color:#94a3b8;">The 3-Beat Pacing Ribbon</span>
             <span style="font-family:monospace; font-size:16px; color:#38bdf8;" id="timer-display">00:00 / 00:45</span>
           </div>
 
@@ -213,7 +213,7 @@ export class SpeakingSparringPartner {
             ` : ''}
 
             <!-- Live Acoustic Indicators -->
-            <div id="live-speech-transcription" style="font-size:13px; color:#cbd5e1; min-height:24px; font-style:italic;" aria-live="polite">
+            <div id="live-speech-transcription" style="font-size:1rem; color:#cbd5e1; min-height:24px; font-style:italic;" aria-live="polite">
               Discourse targets: "According to the diagram", "Furthermore", "In contrast", "Although"
             </div>
           </div>
@@ -230,9 +230,9 @@ export class SpeakingSparringPartner {
             </svg>
 
             <div>
-              <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:#94a3b8;">Detected Discourse Milestones:</span>
+              <span style="font-size:1rem; font-weight:700; text-transform:uppercase; color:#94a3b8;">Detected Discourse Milestones:</span>
               <div class="detected-markers-list" id="detected-tokens-list">
-                <span style="font-size:12px; color:#64748b;">No milestones vocalized yet.</span>
+                <span style="font-size:1rem; color:#64748b;">No milestones vocalized yet.</span>
               </div>
             </div>
           </div>
@@ -502,7 +502,7 @@ export class SpeakingSparringPartner {
     const listEl = this.container.querySelector("#detected-tokens-list");
     if (listEl) {
       if (this.state.detectedTokens.length === 0) {
-        listEl.innerHTML = '<span style="font-size:12px; color:#64748b;">No milestones vocalized yet.</span>';
+        listEl.innerHTML = '<span style="font-size:1rem; color:#64748b;">No milestones vocalized yet.</span>';
       } else {
         listEl.innerHTML = this.state.detectedTokens.map(tok => `
           <span class="marker-pill">"${tok}"</span>

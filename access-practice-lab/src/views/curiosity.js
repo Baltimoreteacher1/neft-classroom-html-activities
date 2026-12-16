@@ -65,32 +65,32 @@ const MODE_META = {
     eyebrow: ["Kindergarten · Picture Discovery", "Kínder · Descubrimiento con imágenes"],
     heading: ["Tap a Picture to Explore & Talk!", "¡Toca una imagen para explorar y hablar!"],
     lead: [
-      "Listen to the short story, tap objects in the scene, and share what you notice. No typing or microphone needed.",
-      "Escucha la historia corta, toca objetos en la escena y comparte lo que notas. No necesitas escribir ni usar micrófono.",
+      "Listen to a short story. Tap things in the picture. Say what you see. You do not need to type or use a microphone.",
+      "Escucha un cuento corto. Toca cosas en la imagen. Di lo que ves. No necesitas escribir ni usar un micrófono.",
     ],
   },
   "discovery-adventure": {
     eyebrow: ["Grades 1–2 · Discovery Adventures", "Grados 1–2 · Aventuras de descubrimiento"],
     heading: ["Pick an Adventure to Solve & Share", "Elige una aventura para resolver y compartir"],
     lead: [
-      "Explore an illustrated story, build ideas with picture and word supports, and explain what you discovered.",
-      "Explora una historia ilustrada, construye ideas con apoyos visuales y de palabras, y explica lo que descubriste.",
+      "Look at a story with pictures. Use the pictures and words to help you. Then tell what you found.",
+      "Mira un cuento con imágenes. Usa las imágenes y las palabras como ayuda. Luego di lo que encontraste.",
     ],
   },
   "investigation-studio": {
-    eyebrow: ["Grades 3–5 · Investigation Studio", "Grados 3–5 · Estudio de investigación"],
-    heading: ["Choose an Investigation to Evidence & Explain", "Elige una investigación para probar y explicar"],
+    eyebrow: ["Grades 3–5 · Find Out Why", "Grados 3–5 · Descubre por qué"],
+    heading: ["Pick a mystery to solve", "Elige un misterio para resolver"],
     lead: [
-      "Inspect sources, diagrams, and data, build an evidence board, revise your reasoning, and test it in a new context.",
-      "Inspecciona fuentes, diagramas y datos, arma un tablero de evidencia, revisa tu razonamiento y pruébalo en un nuevo contexto.",
+      "Look at the clues. Put your proof on the board. Explain your answer. Then try a new one.",
+      "Mira las pistas. Pon tus pruebas en el tablero. Explica tu respuesta. Luego prueba uno nuevo.",
     ],
   },
   "curiosity-loop": {
     eyebrow: ["Grades 6–8 · Curiosity Practice Loop", "Grados 6–8 · Práctica por curiosidad"],
-    heading: ["Start with a Question You Want to Investigate", "Empieza con una pregunta que quieras investigar"],
+    heading: ["What Do You Want to Find Out?", "¿Qué quieres descubrir?"],
     lead: [
-      "Pick a topic or curiosity question below, or continue without setting preferences. Your topic choice is local and optional — it never changes your evidence.",
-      "Elige un tema o una pregunta de curiosidad abajo, o continúa sin elegir preferencias. Tu elección es local y opcional: nunca cambia tu evidencia.",
+      "Pick a topic or a question below. You can skip this too. Your choice stays on this device.",
+      "Elige un tema o una pregunta abajo. También puedes saltar esto. Tu elección se queda en este dispositivo.",
     ],
   },
 };
@@ -158,8 +158,8 @@ function storageNoticeHTML(I) {
   return html`<div class="cur-banner is-warn" role="status" data-cur-storage-notice>
     <strong>${I.T("Local storage is unavailable right now.", "El almacenamiento local no está disponible ahora.")}</strong>
     ${I.T(
-      "You can finish this full session without saving, and nothing is sent to a server.",
-      "Puedes terminar toda esta sesión sin guardar, y nada se envía a un servidor.",
+      "You can finish without saving. Nothing is sent to anyone.",
+      "Puedes terminar sin guardar. No se envía nada a nadie.",
     )}
   </div>`;
 }
@@ -189,7 +189,7 @@ function skillBuildsOnHTML(I, mission, band) {
       ${
         prog.next
           ? html`<div class="cur-prog-step" role="listitem">
-              <p class="fine"><strong>${I.T("Next use (Transfer)", "Siguiente uso (Transferencia)")}</strong></p>
+              <p class="fine"><strong>${I.T("Use it again", "Úsalo otra vez")}</strong></p>
               <p lang="en"><strong>${prog.next.name}</strong> (${prog.next.domain})</p>
               ${mission.activityLinks?.next ? html`<a href="${BASE}/${mission.activityLinks.next.href}?grades=${encodeURIComponent(band)}">${I.T(...mission.activityLinks.next.label)}</a>` : ""}
             </div>`
@@ -332,7 +332,7 @@ function coachPanelHTML(I, stepSpec, stepState, stepKey) {
   if (!stepState.tries && !stepState.coachLevel) return "";
   if (stepState.ok) {
     return html`<div class="cur-coach is-ok" role="status" data-cur-feedback="${stepKey}">
-      <strong>${I.T("Checked — your evidence fits!", "¡Verificado: tu evidencia encaja!")}</strong>
+      <strong>${I.T("Yes! Your proof fits.", "¡Sí! Tu prueba encaja.")}</strong>
     </div>`;
   }
   const lvl = stepState.coachLevel || 1;
@@ -341,17 +341,17 @@ function coachPanelHTML(I, stepSpec, stepState, stepKey) {
       ? stepSpec.checkRule?.misconceptions?.[stepState.choice]?.thinking || null
       : null;
   return html`<div class="cur-coach" role="status" data-cur-feedback="${stepKey}" data-coach-level="${lvl}">
-    <p><strong>${I.T("Not yet — let's check the clues together.", "Todavía no: revisemos las pistas juntos.")}</strong></p>
+    <p><strong>${I.T("Not yet. Look at the clues again.", "Todavía no. Mira las pistas otra vez.")}</strong></p>
     ${mis ? html`<p data-cur-misconception>${I.T(...mis)}</p>` : ""}
     <p data-cur-notice><strong>${I.T("What did you notice?", "¿Qué notaste?")}</strong> ${I.T(...stepSpec.coach.noticePrompt)}</p>
     ${lvl >= 2 ? html`<p data-cur-hint><strong>${I.T("Next-step hint:", "Pista:")}</strong> ${I.T(...stepSpec.coach.hint)}</p>` : ""}
-    ${lvl >= 3 ? html`<p data-cur-scaffold><strong>${I.T("Stronger scaffold:", "Apoyo más fuerte:")}</strong> ${I.T(...stepSpec.coach.scaffold)}</p>` : ""}
+    ${lvl >= 3 ? html`<p data-cur-scaffold><strong>${I.T("More help:", "Más ayuda:")}</strong> ${I.T(...stepSpec.coach.scaffold)}</p>` : ""}
     ${lvl >= 4 ? html`<p data-cur-contrast><strong>${I.T("Worked contrast:", "Contraste guiado:")}</strong> ${I.T(...stepSpec.coach.workedContrast)}</p>` : ""}
     <div class="cur-actions">
       ${
         lvl < 4
           ? html`<button type="button" class="btn" data-cur-more-coach="${stepKey}">
-              ${lvl < 2 ? I.T("Show a hint", "Ver una pista") : lvl === 2 ? I.T("Open stronger scaffold", "Abrir apoyo más fuerte") : I.T("See worked contrast", "Ver contraste guiado")}
+              ${lvl < 2 ? I.T("Show a hint", "Ver una pista") : lvl === 2 ? I.T("Get more help", "Ver más ayuda") : I.T("See worked contrast", "Ver contraste guiado")}
             </button>`
           : ""
       }
@@ -587,7 +587,7 @@ function explainStepHTML(I, mission, session, mode) {
     ${
       showSupports
         ? html`<div class="cur-scaffolds" data-cur-scaffolds-box>
-            <h3>${I.T("Optional Supports (English target + Spanish directions)", "Apoyos opcionales (Meta en inglés + guía en español)")}</h3>
+            <h3>${I.T("Extra Help (English words + Spanish directions)", "Ayuda extra (palabras en inglés + instrucciones en español)")}</h3>
             <ul>
               ${ex.scaffolds.frames.map(
                 (f, idx) => html`<li>
@@ -621,9 +621,9 @@ function explainStepHTML(I, mission, session, mode) {
             <span class="fine" role="status" data-cur-mic-status>
               ${
                 session.explain.micStatus === "denied"
-                  ? I.T("Microphone was denied. Use the choices or text box below — full credit for practice.", "El micrófono fue denegado. Usa las opciones o el cuadro de texto abajo.")
+                  ? I.T("The microphone is off. Use the choices or the text box below. That counts too.", "El micrófono está apagado. Usa las opciones o el cuadro de texto de abajo. Eso también cuenta.")
                   : session.explain.micStatus === "unsupported"
-                    ? I.T("Microphone recording is unavailable in this browser. Use the choices or text box below.", "La grabación no está disponible en este navegador. Usa las opciones o el cuadro de texto abajo.")
+                    ? I.T("This browser cannot record. Use the choices or the text box below.", "Este navegador no puede grabar. Usa las opciones o el cuadro de texto de abajo.")
                     : session.explain.micStatus === "declined"
                       ? I.T("Using text and self-check mode (no microphone needed).", "Usando modo de texto y autoevaluación (no se necesita micrófono).")
                       : takes.length
@@ -673,7 +673,7 @@ function explainStepHTML(I, mission, session, mode) {
     <div class="cur-actions">
       <button type="button" class="btn" data-cur-go="build">${icon("arrow-left")} ${I.T("Back", "Atrás")}</button>
       <button type="button" class="btn btn-primary" data-cur-explain-submit>
-        ${I.T("Check criteria & save draft", "Revisar criterios y guardar borrador")}
+        ${I.T("Check and save my writing", "Revisar y guardar mi texto")}
       </button>
       ${
         session.explain.firstSubmitted
@@ -706,7 +706,7 @@ function reviseStepHTML(I, mission, session) {
     <textarea id="curReviseText" class="cur-textarea" data-cur-revise-text>${session.revise.text || session.explain.text}</textarea>
     ${
       session.revise.revised
-        ? html`<p class="cur-coach is-ok" role="status">${I.T("Revision saved! Your updated explanation is carried into your session artifact.", "¡Revisión guardada! Tu explicación actualizada pasa a tu artefacto de sesión.")}</p>`
+        ? html`<p class="cur-coach is-ok" role="status">${I.T("Saved! Your new explanation is in your work for today.", "¡Guardado! Tu explicación nueva está en tu trabajo de hoy.")}</p>`
         : ""
     }
     <div class="cur-actions">
@@ -724,11 +724,11 @@ function reviseStepHTML(I, mission, session) {
 function transferStepHTML(I, mission, session) {
   const tr = mission.transfer;
   return html`<section class="cur-panel" aria-labelledby="curStepH">
-    <p class="eyebrow">${I.T("Independent New-Context Check", "Verificación independiente en nuevo contexto")}</p>
+    <p class="eyebrow">${I.T("Try a New One on Your Own", "Prueba uno nuevo por tu cuenta")}</p>
     <h2 id="curStepH">${I.T(...tr.title)}</h2>
     <div class="cur-passage" lang="en"><p>${tr.passage}</p></div>
     <p>${I.T(...tr.prompt)}</p>
-    <div class="cur-options" role="group" aria-label="${I.S("New-context choices", "Opciones en nuevo contexto")}">
+    <div class="cur-options" role="group" aria-label="${I.S("Answers for the new one", "Respuestas para el nuevo")}">
       ${tr.options.map(
         (o) => html`<button
           type="button"
@@ -745,7 +745,7 @@ function transferStepHTML(I, mission, session) {
     <div class="cur-actions">
       <button type="button" class="btn" data-cur-go="revise">${icon("arrow-left")} ${I.T("Back", "Atrás")}</button>
       <button type="button" class="btn btn-primary" data-cur-transfer-check ${session.transfer.choice ? "" : raw("disabled")}>
-        ${I.T("Check new-context answer", "Verificar respuesta")}
+        ${I.T("Check my answer", "Revisar mi respuesta")}
       </button>
       ${
         session.transfer.ok || session.transfer.skipped
@@ -775,12 +775,12 @@ function finishStepHTML(ctx, I, mission, session, state, recMove) {
     <h2 id="curFinishH">${I.T(...mission.title)}</h2>
     <p>
       ${I.T(
-        "Your in-session artifact is shown below for your own review. It stays on this device and is never included in the Family Recap export.",
-        "Tu artefacto de sesión aparece abajo para tu propia revisión. Queda en este dispositivo y nunca se incluye en la exportación del Resumen familiar.",
+        "Here is your work from today. Only you see it on this device. It is never in the Family Recap.",
+        "Aquí está tu trabajo de hoy. Solo tú lo ves en este dispositivo. Nunca está en el resumen familiar.",
       )}
     </p>
     <article class="cur-passage" data-cur-artifact>
-      <h3>${I.T("Your In-Session Artifact", "Tu artefacto de sesión")}</h3>
+      <h3>${I.T("Your Work Today", "Tu trabajo de hoy")}</h3>
       <p class="fine">
         ${session.supported ? I.T("Mode: With supports", "Modo: Con apoyos") : I.T("Mode: On my own", "Modo: Por mi cuenta")}
         · ${session.revise.revised ? I.T("Revised", "Revisado") : I.T("First draft", "Primer borrador")}
@@ -795,7 +795,7 @@ function finishStepHTML(ctx, I, mission, session, state, recMove) {
       reviewPool.length
         ? html`<section class="cur-panel" aria-labelledby="curReviewH" data-cur-review-pool>
             <h3 id="curReviewH">${I.T(`Optional Quick Review (${reviewPool.length} of up to 3)`, `Repaso rápido opcional (${reviewPool.length} de hasta 3)`)}</h3>
-            <p class="fine">${I.T("From your spaced review schedule. You can check these or finish without review.", "De tu calendario de repaso. Puedes verlos o terminar sin repaso.")}</p>
+            <p class="fine">${I.T("Here are some things to review. You can check them, or finish now.", "Aquí hay cosas para repasar. Puedes revisarlas o terminar ahora.")}</p>
             <ul>
               ${reviewPool.map(
                 (r) => html`<li>

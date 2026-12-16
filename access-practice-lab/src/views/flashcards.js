@@ -61,7 +61,7 @@ export async function render(ctx) {
       <section class="fc-page">
         <header class="fc-head">
           <h1>${I.T("Word cards", "Tarjetas de palabras")}</h1>
-          <p>${I.T("Flip a card, say the word aloud, then tell yourself if you know it. Cards you miss come back tomorrow.", "Voltea una tarjeta, di la palabra en voz alta y decide si la sabes. Las tarjetas que fallas vuelven mañana.")}</p>
+          <p>${I.T("Look at the card. Say the word. Turn it over. Did you know it? Cards you miss come back tomorrow.", "Mira la tarjeta. Di la palabra. Dale la vuelta. ¿La sabías? Las que fallas vuelven mañana.")}</p>
         </header>
         <nav class="fc-pick" aria-label="${I.S("Choose a deck", "Elige un mazo")}">
           <div class="row-actions">${SKILLS.map((d) => chip(d, hrefFor({ ...s, cat: "" }, { domain: d, level: "A" }), d === s.domain))}</div>
@@ -97,7 +97,7 @@ export async function render(ctx) {
           talk
             ? html`<section class="fc-pair" aria-labelledby="fcPair">
                 <h2 id="fcPair">${icon("conversation")} ${I.T("Partner talk (5 minutes)", "Conversación en pareja (5 minutos)")}</h2>
-                <p class="fine">${I.T("Work with a classmate, a family member or a friend. Any language is welcome first; then say it in English.", "Trabaja con un compañero, un familiar o un amigo. Primero puedes usar cualquier idioma; luego dilo en inglés.")}</p>
+                <p class="fine">${I.T("Work with a classmate, a friend or someone at home. Talk in any language first. Then say it in English.", "Trabaja con un compañero, un amigo o alguien de tu casa. Primero hablen en cualquier idioma. Luego dilo en inglés.")}</p>
                 <p class="fc-word" lang="en">${talk.word}</p>
                 <dl class="fc-roles">
                   <div><dt>${I.T(talk.swap ? "Partner B" : "Partner A", talk.swap ? "Persona B" : "Persona A")}</dt><dd>${I.T(talk.speaker.en, talk.speaker.es)}</dd></div>
@@ -107,7 +107,7 @@ export async function render(ctx) {
               </section>`
             : ""
         }
-        <p class="fine fc-note">${I.T("Word cards are practice. They are not a test and do not estimate an ACCESS result.", "Las tarjetas son práctica. No son una prueba ni estiman un resultado de ACCESS.")}</p>
+        <p class="fine fc-note">${I.T("These cards are for practice. They are not a test. They do not show how you will do on ACCESS.", "Estas tarjetas son para practicar. No son una prueba. No muestran cómo te irá en ACCESS.")}</p>
       </section>`,
   };
 }

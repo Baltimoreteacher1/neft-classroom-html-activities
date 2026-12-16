@@ -117,7 +117,7 @@ function situationStep(I, sc) {
     <h3>${I.T("What shapes this message", "Lo que da forma a este mensaje")}</h3>
     ${cardHTML(I, sc)}
     <p class="fine">
-      ${I.T("Keep these six things in mind. In the next step, you will compare messages and decide which one fits.", "Ten en cuenta estas seis cosas. En el siguiente paso compararás mensajes y decidirás cuál encaja.")}
+      ${I.T("Read these six things. In the next step, you will look at messages and pick the best one.", "Lee estas seis cosas. En el próximo paso mirarás mensajes y elegirás el mejor.")}
     </p>
   </section>`;
 }
@@ -130,7 +130,7 @@ function compareStep(I, sc, ss) {
       ${I.T("Which message fits this situation?", "¿Qué mensaje encaja en esta situación?")}
     </h2>
     <p class="fine">
-      ${I.T("Every message here could fit somewhere. Choose the one that fits this audience, purpose and medium best.", "Cada mensaje de aquí podría encajar en algún lugar. Elige el que mejor encaja con esta audiencia, este propósito y este medio.")}
+      ${I.T("Each message could work somewhere. Who will read it? Why? How will you send it? Pick the best one for that.", "Cada mensaje puede servir en algún lugar. ¿Quién lo leerá? ¿Para qué? ¿Cómo lo enviarás? Elige el mejor para eso.")}
     </p>
     <ul class="cm-versions">
       ${sc.versions.map((v, i) => {
@@ -172,7 +172,7 @@ function shiftStep(I, sc, ss) {
     <h2 id="cmShiftH">${I.T("What would change if…", "Qué cambiaría si…")}</h2>
     <p class="cm-shift-change">🔄 ${I.T(...sc.shift.change)}</p>
     <p class="fine">
-      ${I.T("For each part of the message, decide: would it most likely change, or stay the same?", "Para cada parte del mensaje, decide: ¿lo más probable es que cambie o que se quede igual?")}
+      ${I.T("Look at each part of the message. Will it change, or will it stay the same?", "Mira cada parte del mensaje. ¿Va a cambiar o va a quedar igual?")}
     </p>
     <ol class="cm-shift-items">
       ${sc.shift.items.map((it, i) => {
@@ -208,7 +208,7 @@ function shiftStep(I, sc, ss) {
       ${I.T("Check my thinking", "Revisar mi razonamiento")}
     </button>
     ${r && !r.complete ? html`<p class="feedback is-hint" role="status">${I.T("Choose an answer for every part first.", "Primero elige una respuesta para cada parte.")}</p>` : ""}
-    ${r?.complete ? html`<p class="feedback ${r.right === r.results.length ? "is-right" : "is-hint"}" role="status">${I.T(`You matched ${r.right} of ${r.results.length}. Read each reason: a different answer can make sense if you explain it.`, `Coincidiste en ${r.right} de ${r.results.length}. Lee cada razón: otra respuesta puede tener sentido si la explicas.`)}</p>` : ""}
+    ${r?.complete ? html`<p class="feedback ${r.right === r.results.length ? "is-right" : "is-hint"}" role="status">${I.T(`You matched ${r.right} of ${r.results.length}. Read each reason. A different answer can be okay if you can explain it.`, `Coincidiste en ${r.right} de ${r.results.length}. Lee cada razón. Una respuesta diferente puede estar bien si puedes explicarla.`)}</p>` : ""}
   </section>`;
 }
 
@@ -225,7 +225,7 @@ function reflectStep(I, sc, ss) {
       ><textarea rows="6" data-cm-reflect data-nsr-ignore>${ss.reflect}</textarea>
     </label>
     <p class="fine">
-      ${I.T("Your reflection is not checked or scored. It is saved only on this device. You can share it with a partner or your teacher if you want.", "Tu reflexión no se revisa ni se califica. Se guarda solo en este dispositivo. Puedes compartirla con un compañero o con tu maestro si quieres.")}
+      ${I.T("Nobody checks or scores this. It is saved only on this device. You can share it with a partner or your teacher.", "Nadie revisa esto ni le da puntaje. Se guarda solo en este dispositivo. Puedes compartirlo con un compañero o tu docente.")}
     </p>
   </section>`;
 }
@@ -271,7 +271,7 @@ function resultHTML(I, res) {
       </li>
     </ul>
     <p class="fine">
-      ${I.T("This check only looks for the features listed. It does not grade your English or judge how your family talks. Ask a partner how your message sounds.", "Esta revisión solo busca lo que aparece en la lista. No califica tu inglés ni juzga cómo habla tu familia. Pregúntale a un compañero cómo suena tu mensaje.")}
+      ${I.T("The computer looks only for the things on this list. It does not grade your English or how your family talks. Ask a partner how your message sounds.", "La computadora busca solo las cosas de esta lista. No califica tu inglés ni cómo habla tu familia. Pregunta a un compañero cómo suena tu mensaje.")}
     </p>
   </div>`;
 }
@@ -291,7 +291,7 @@ function writeStep(I, sc, ss) {
           ${I.T("Sentence frames and word bank", "Marcos de oración y banco de palabras")}
         </summary>
         <p class="fine">
-          ${I.T("Press a frame or a word to add it to your message where your cursor is.", "Presiona un marco o una palabra para agregarlo a tu mensaje donde está el cursor.")}
+          ${I.T("Tap a sentence starter or a word to add it to your message.", "Toca un inicio de oración o una palabra para añadirlo a tu mensaje.")}
         </p>
         <h3>${I.T("Sentence frames", "Marcos de oración")}</h3>
         <div
@@ -311,7 +311,7 @@ function writeStep(I, sc, ss) {
         ><textarea rows="8" data-cm-write data-nsr-ignore lang="en">${w.text}</textarea>
       </label>
       <p class="fine">
-        ${I.T("Planning in another language first is a smart move. The check reads English.", "Planear primero en otro idioma es una buena idea. La revisión lee inglés.")}
+        ${I.T("You can plan in another language first. That is a smart idea. The computer checks only English.", "Puedes planear primero en otro idioma. Es una buena idea. La computadora solo revisa el inglés.")}
       </p>
       <div class="row-actions">
         <button type="button" class="btn btn-primary" data-cm-check>
@@ -337,7 +337,7 @@ function writeStep(I, sc, ss) {
     <section class="panel cm-rehearse" aria-labelledby="cmRecH">
       <h2 id="cmRecH">🎙️ ${I.T("Optional: say it aloud", "Opcional: dilo en voz alta")}</h2>
       <p class="fine">
-        ${I.T("Rehearse your message the way you would really say it. Listen back: does your voice fit this audience too?", "Ensaya tu mensaje como lo dirías de verdad. Escúchalo: ¿tu voz también encaja con esta audiencia?")}
+        ${I.T("Say your message the way you would really say it. Then listen. Is your voice right for this person?", "Di tu mensaje como lo dirías de verdad. Luego escucha. ¿Es tu voz buena para esta persona?")}
       </p>
       ${recorderHTML(recKey(sc.id), { recording: isRecording(recKey(sc.id)), i18n: I })}
     </section>`;
@@ -354,7 +354,7 @@ function hubHTML(I, st, band) {
         ${I.T("Culture & Communication Explorer", "Explorador de cultura y comunicación")}
       </h1>
       <p class="lead">
-        ${I.T("Investigate how people change a message for different listeners, places and purposes. Compare messages, imagine what would change, connect it to the languages you know, and write your own.", "Investiga cómo la gente cambia un mensaje para distintos oyentes, lugares y propósitos. Compara mensajes, imagina qué cambiaría, conéctalo con los idiomas que conoces y escribe el tuyo.")}
+        ${I.T("We talk in different ways to different people. Look at some messages. Pick the best one for each person. Then write your own.", "Hablamos de maneras diferentes con personas diferentes. Mira unos mensajes. Elige el mejor para cada persona. Luego escribe el tuyo.")}
       </p>
     </header>
     <ul class="cm-principles">

@@ -16,7 +16,7 @@ const STYLE = `
 .cb-list{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
 .cb-item{border:1.5px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:.75rem 1rem;display:grid;gap:.5rem}
 .cb-item h4,.cb-item h3{margin:0;font-size:1rem}
-.cb-why{margin:0;color:var(--ink-2);font-size:.9rem}
+.cb-why{margin:0;color:var(--ink-2);font-size:1.0625rem}
 .cb-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .cb-detail{border-top:1px solid var(--line);padding-top:.5rem}
 .cb-detail>summary{cursor:pointer;min-height:var(--target);display:flex;align-items:center;font-weight:600}

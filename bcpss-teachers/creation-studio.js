@@ -269,13 +269,13 @@ export function buildStandaloneHtml(res) {
   body { margin:0; padding:1.5rem; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,sans-serif; }
   main { max-width:52rem; margin:0 auto; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:1.75rem; }
   h1 { margin:0 0 0.35rem; color:var(--brand); font-size:1.65rem; }
-  .meta { color:var(--ink2); margin:0 0 0.75rem; font-size:0.95rem; }
+  .meta { color:var(--ink2); margin:0 0 0.75rem; font-size:1.0625rem; }
   .chip { display:inline-block; padding:0.15rem 0.5rem; margin:0 0.3rem 0.3rem 0; background:#f2efe9; border:1px solid var(--line); border-radius:4px; font:600 0.8rem ui-monospace,monospace; }
   .directions { padding:0.85rem 1rem; background:#f2efe9; border-left:4px solid var(--brand); border-radius:0 6px 6px 0; margin:1rem 0; }
   .visual { margin:1rem 0; border:1px solid var(--line); border-radius:6px; padding:0.5rem; background:#fff; }
   .item { border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1rem; }
   .item h2 { margin:0 0 0.4rem; font-size:1.05rem; color:var(--brand); }
-  .support { font-size:0.9rem; color:var(--accent); }
+  .support { font-size:1.0625rem; color:var(--accent); }
   textarea { width:100%; min-height:4.5rem; padding:0.6rem; border:1px solid #7c8799; border-radius:6px; font:inherit; margin-top:0.35rem; }
   .teacher-key { margin-top:2rem; padding:1.25rem; background:#e1f2ef; border:1px solid var(--accent); border-radius:8px; page-break-before:always; }
   .no-print-bar { display:flex; gap:0.5rem; margin-bottom:1rem; }
@@ -467,7 +467,7 @@ export function renderCreationStudio(
           </div>
 
           <div class="cs-action-bar">
-            <label style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.9rem;font-weight:600;cursor:pointer">
+            <label style="display:inline-flex;align-items:center;gap:0.45rem;font-size:1.0625rem;font-weight:600;cursor:pointer">
               <input type="checkbox" id="csVisualToggle" ${st.includeVisuals ? "checked" : ""} />
               Include a concept diagram (only when one fits this unit)
             </label>
@@ -497,12 +497,12 @@ export function renderCreationStudio(
                     </div>
                     <label for="csItemPrompt-${idx}" class="visually-hidden">Edit prompt for item ${idx + 1}</label>
                     <textarea id="csItemPrompt-${idx}" class="bh-seq-input" rows="2" data-cs-item-prompt="${idx}">${escHtml(item.prompt)}</textarea>
-                    <p class="bh-muted" style="margin:0;font-size:0.86rem"><strong>WIDA Support:</strong> ${escHtml(item.support)}</p>
+                    <p class="bh-muted" style="margin:0;font-size:1rem"><strong>WIDA Support:</strong> ${escHtml(item.support)}</p>
                     ${
                       st.viewMode === "teacher"
                         ? `<div class="cs-answer-key">
-                            <p style="margin:0;font-size:0.88rem"><strong>Answer Key:</strong> ${escHtml(item.answer)}</p>
-                            <p style="margin:0;font-size:0.86rem"><strong>Look-For:</strong> ${escHtml(item.lookFor)}</p>
+                            <p style="margin:0;font-size:1.0625rem"><strong>Answer Key:</strong> ${escHtml(item.answer)}</p>
+                            <p style="margin:0;font-size:1rem"><strong>Look-For:</strong> ${escHtml(item.lookFor)}</p>
                           </div>`
                         : ""
                     }
@@ -535,7 +535,7 @@ export function renderCreationStudio(
                         <div class="cs-saved-row">
                           <div>
                             <strong>${escHtml(item.title)}</strong>
-                            <div class="bh-muted" style="font-size:0.82rem">${escHtml(item.typeTitle)} · ${escHtml(item.format)} · WIDA ${escHtml(item.wida).replace("_", "–")}</div>
+                            <div class="bh-muted" style="font-size:1rem">${escHtml(item.typeTitle)} · ${escHtml(item.format)} · WIDA ${escHtml(item.wida).replace("_", "–")}</div>
                           </div>
                           <div class="cs-action-bar">
                             <button type="button" class="bh-btn bh-btn-secondary bh-btn-sm" data-cs-load-saved="${idx}">Load</button>
@@ -663,7 +663,7 @@ export function renderCreationStudio(
                   <article class="cs-item-card" style="margin-bottom:0.75rem">
                     <strong>Item ${idx + 1}</strong>
                     <p style="margin:0">${escHtml(item.prompt)}</p>
-                    <p class="bh-muted" style="margin:0;font-size:0.86rem"><strong>Support:</strong> ${escHtml(item.support)}</p>
+                    <p class="bh-muted" style="margin:0;font-size:1rem"><strong>Support:</strong> ${escHtml(item.support)}</p>
                     <div style="min-height:3rem;border:1px dashed var(--border-control);border-radius:6px;background:#fff"></div>
                   </article>
                 `,
@@ -688,7 +688,7 @@ export function renderCreationStudio(
                   (item, idx) => `
                     <div style="margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid #cbd5e1">
                       <p><strong>${idx + 1}.</strong> ${escHtml(item.prompt)}</p>
-                      <p style="font-size:0.9rem;color:#475467"><em>Support:</em> ${escHtml(item.support)}</p>
+                      <p style="font-size:1.0625rem;color:#475467"><em>Support:</em> ${escHtml(item.support)}</p>
                       <div style="height:4.5rem;border:1px solid #cbd5e1;margin-top:0.5rem"></div>
                     </div>
                   `,

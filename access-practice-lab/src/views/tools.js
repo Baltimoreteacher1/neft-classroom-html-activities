@@ -129,7 +129,7 @@ export async function render(ctx) {
       <header class="tl-step-head"><span class="tl-n">${n}</span><h2>${title}</h2></header>
       <div class="tl-step-body">${body}</div>
     </li>`;
-  const READY = I.T("I'm ready — go to practice tests", "Estoy listo o lista — ir a las pruebas de práctica");
+  const READY = I.T("I'm ready. Go to practice tests", "Estoy listo. Ir a las pruebas de práctica");
   const group = (label, text, href, linkText) =>
     html`<li><strong>${label}</strong> ${text} <a href="${href}">${linkText}</a></li>`;
   return {
@@ -143,7 +143,7 @@ export async function render(ctx) {
           <p class="eyebrow">${icon("tools")} ${I.T("Before you practice", "Antes de practicar")}</p>
           <h1 tabindex="-1">${I.T("Lab tools and device check", "Herramientas del laboratorio y revisión del dispositivo")}</h1>
           <p class="lead">
-            ${I.T("Try the lab controls and check your headphones before practicing. These are lab practice tools, not an official test simulation.", "Prueba los controles del laboratorio y revisa tus audífonos antes de practicar. Son herramientas de práctica del laboratorio, no una simulación de la prueba oficial.")}
+            ${I.T("Try the buttons and check your headphones before you practice. This is not an official test.", "Prueba los botones y revisa tus audífonos antes de practicar. Esto no es una prueba oficial.")}
           </p>
           <a class="btn btn-primary" href="${BASE}/tests">${READY} ${icon("arrow-right")}</a>
         </div>
@@ -154,7 +154,7 @@ export async function render(ctx) {
           1,
           I.T("Headphones and playback check", "Revisión de audífonos y reproducción"),
           html`<p>
-              ${I.T("Connect your headphones and set a comfortable volume. Press Listen, then Stop audio. Replay and try slower speech. If you hear nothing, check the volume and audio output, then ask your teacher.", "Conecta tus audífonos y pon un volumen cómodo. Presiona Escuchar y luego Detener audio. Repite y prueba el habla más lenta. Si no oyes nada, revisa el volumen y la salida de audio, y pregunta a tu docente.")}
+              ${I.T("Connect your headphones. Press Listen. Then press Stop audio. Try it again with slower speech. No sound? Check the volume. Then ask your teacher.", "Conecta tus audífonos. Presiona Escuchar. Luego presiona Detener audio. Pruébalo otra vez con voz más lenta. ¿No hay sonido? Revisa el volumen. Luego pregunta a tu docente.")}
             </p>
             ${listenPlayerHTML("tools-listen", ["Point to the book on the table. Then choose the book."], { rate: ctx.prefs.rate })}`,
         )}
@@ -181,10 +181,10 @@ export async function render(ctx) {
           4,
           I.T("Record your voice", "Graba tu voz"),
           html`<p>
-              ${I.T("Optional microphone check: press Record, say “The book is on the table,” then press Stop and play it back. Do not say your name or other personal information.", "Revisión opcional del micrófono: presiona Grabar, di “The book is on the table,” luego presiona Detener y escúchate. No digas tu nombre ni otra información personal.")}
+              ${I.T("Check your microphone if you want to. Press Record. Say “The book is on the table.” Press Stop. Then listen. Do not say your name.", "Revisa tu micrófono si quieres. Presiona Grabar. Di “The book is on the table.” Presiona Detener. Luego escucha. No digas tu nombre.")}
             </p>
             ${recorderHTML("tools-rec", { recording: isRecording("tools-rec") })}
-            <p>${I.T("No microphone, permission denied, or no playback? Practice the sentence aloud with a partner or teacher. You can continue without recording. Recordings disappear when this page closes or reloads; resume codes do not contain audio.", "¿No hay micrófono, se negó el permiso o no hay reproducción? Practica la oración en voz alta con un compañero o con tu docente. Puedes continuar sin grabar. Las grabaciones desaparecen cuando esta página se cierra o se recarga; los códigos para continuar no contienen audio.")}</p>`,
+            <p>${I.T("Is the microphone not working? Say the sentence to a partner or your teacher. You can go on without recording. A recording goes away when you close this page. Your progress code does not save audio.", "¿No funciona el micrófono? Di la oración a un compañero o a tu docente. Puedes seguir sin grabar. Una grabación desaparece cuando cierras esta página. Tu código de progreso no guarda audio.")}</p>`,
         )}
         ${step(
           5,
@@ -207,7 +207,7 @@ ${state.typed}</textarea>`,
               ${I.T("Practice tests have two modes.", "Las pruebas de práctica tienen dos modos.")} <strong>${I.T("Guided Practice", "Práctica guiada")}</strong> ${I.T("is untimed and gives hints, answer explanations and retries.", "no tiene tiempo y ofrece pistas, explicaciones de las respuestas y nuevos intentos.")}
               <strong>${I.T("Independent Rehearsal", "Ensayo independiente")}</strong> ${I.T("is like test day: each recording plays once, there are no sentence frames or word banks, and you review each section before you submit.", "es como el día de la prueba: cada grabación se reproduce una vez, no hay estructuras de oraciones ni bancos de palabras, y revisas cada sección antes de enviar.")}
             </p>
-            <p>${I.T("Turn these on to try them. Your choices are saved on this device and also apply in practice tests.", "Actívalos para probarlos. Tus elecciones se guardan en este dispositivo y también se aplican en las pruebas de práctica.")}</p>
+            <p>${I.T("Turn these on to try them. Your choices are saved on this device. They work in practice tests too.", "Enciéndelos para probarlos. Tus opciones se guardan en este dispositivo. También funcionan en las pruebas de práctica.")}</p>
             ${rehearsalToolbarHTML({ I })}
             <ul class="fine">
               ${REHEARSAL_TOOLS.map((t) => html`<li><strong>${I.T(t.label, t.labelEs)}:</strong> ${I.T(t.help, t.helpEs)}</li>`)}

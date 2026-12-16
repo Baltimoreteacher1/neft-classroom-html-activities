@@ -240,12 +240,12 @@ test("what each level shows on the student page", () => {
   const sup = (n) => text(levelSupportsHTML(I, t, levelPlan(t, n)));
   assert.match(sup(1), /Sentence frames/);
   assert.match(sup(1), /lang="es"/, "Spanish glosses beside the words");
-  assert.match(sup(1), /model response/i);
+  assert.match(sup(1), /example answer/i);
   assert.match(sup(1), /Directions in Spanish/);
   assert.match(sup(3), /Sentence starters/);
-  assert.ok(!/model response/i.test(sup(3)));
+  assert.ok(!/example answer/i.test(sup(3)));
   assert.match(sup(4), /plan outline/i);
-  assert.match(sup(5), /no frames or word bank/i);
+  assert.match(sup(5), /no sentence starters or word bank/i);
   assert.ok(!/Sentence (frames|starters)/.test(sup(5)));
   assert.ok(!/Directions in Spanish/.test(sup(6)));
 });

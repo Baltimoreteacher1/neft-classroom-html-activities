@@ -87,13 +87,13 @@ export async function render(ctx) {
   const quotedEs = item.parts.map((part) => `“${part}” significa ${item.meanings[part]}`).join("; ");
 
   return {
-    title: I.S("Word Builder · Vocabulary & Morphology", "Constructor de palabras · Vocabulario y morfología"),
-    html: html`${crumbsHTML([[I.S("Lab", "Laboratorio"), `${BASE}/?grades=${band}`], [I.S("Vocabulary & Morphology", "Vocabulario y morfología"), null]])}
+    title: I.S("Word Builder · Words & Word Parts", "Constructor de palabras · Palabras y sus partes"),
+    html: html`${crumbsHTML([[I.S("Lab", "Laboratorio"), `${BASE}/?grades=${band}`], [I.S("Words & Word Parts", "Palabras y sus partes"), null]])}
       <div class="vm-studio d-reading">
         <header class="vm-hero">
           <div class="vm-hero-copy"><p class="vm-kicker">${icon("words")} ${I.T(`Word study · ${band === "3-5" ? "Grades 3–5" : "Grades 6–8"}`, `Estudio de palabras · ${band === "3-5" ? "Grados 3–5" : "Grados 6–8"}`)}</p>
             <h1 tabindex="-1">${I.T("Word Builder", "Constructor de palabras")}</h1>
-            <p>${I.T("Investigate how meaningful word parts work together. Build an attested academic word, use its context, and return to it later for retrieval practice.", "Investiga cómo trabajan juntas las partes de las palabras con significado. Forma una palabra académica real, usa su contexto y vuelve a ella más tarde para practicar recordarla.")}</p>
+            <p>${I.T("Put word parts together to build a real word. Read it in a sentence. Come back later and try to remember it.", "Une partes de palabras para formar una palabra real. Léela en una oración. Vuelve más tarde e intenta recordarla.")}</p>
             <div class="vm-hero-meta"><span>${icon("calendar")} ${I.T("Today:", "Hoy:")} <b>${I.T(`${dueCount} ${dueCount === 1 ? "word" : "words"} ready to review`, `${dueCount} ${dueCount === 1 ? "palabra lista" : "palabras listas"} para repasar`)}</b></span><span>${icon("save")} ${I.T("Saved on this device", "Guardado en este dispositivo")}</span></div>
           </div>
           <div class="vm-word-art" aria-hidden="true"><span class="vm-tile">${I.S("prefix", "prefijo")}</span><span class="vm-word-plus">+</span><span class="vm-tile tile-b">${I.S("root", "raíz")}</span><span class="vm-word-plus">+</span><span class="vm-tile tile-c">${I.S("suffix", "sufijo")}</span><span class="vm-art-caption">${I.S("parts → meaning → use", "partes → significado → uso")}</span></div>
@@ -108,17 +108,17 @@ export async function render(ctx) {
         ${goalBlock(weekly)}
 
         <section class="vm-workbench d-${item.domain.toLowerCase()}" aria-labelledby="vm-title">
-          <div class="vm-progress-row"><span class="lx-pill">${icon(item.domain.toLowerCase())} ${I.T("Word investigation", "Investigación de palabras")}</span><span class="vm-step-detail">${item.focus} · ${item.keyUse} · ${I.T(item.domain, domEs)}</span></div>
+          <div class="vm-progress-row"><span class="lx-pill">${icon(item.domain.toLowerCase())} ${I.T("Your word", "Tu palabra")}</span><span class="vm-step-detail">${item.focus} · ${item.keyUse} · ${I.T(item.domain, domEs)}</span></div>
           <h2 id="vm-title">${item.prompt}</h2>
           <div class="vm-grid">
             <div class="vm-left">
-              <p class="vm-label">${I.T("In context", "En contexto")}</p>
+              <p class="vm-label">${I.T("In a sentence", "En una oración")}</p>
               <p class="vm-context">${contextLine}</p>
               <div class="vm-hint-wrap"><button class="btn vm-hint" type="button" data-vm-hint aria-expanded="false">${icon("bulb")} ${I.T("Show word-part clues", "Mostrar pistas de las partes")}</button>
-                <div class="vm-hint-panel" data-vm-hint-panel hidden><b>${I.T("Look closely at the context.", "Observa bien el contexto.")}</b> ${item.parts.map((part) => html`<span class="vm-hint-chip">${part}: ${item.meanings[part]}</span>`)}</div></div>
+                <div class="vm-hint-panel" data-vm-hint-panel hidden><b>${I.T("Read the sentence.", "Lee la oración.")}</b> ${item.parts.map((part) => html`<span class="vm-hint-chip">${part}: ${item.meanings[part]}</span>`)}</div></div>
             </div>
             <div class="vm-right">
-              <div class="vm-build-area"><div class="vm-build-label">${I.T("Your word", "Tu palabra")}</div><div class="vm-build-slots" aria-live="polite">${selectedParts.length ? selectedParts : html`<span class="vm-empty">${I.T("Choose the parts that build the target word.", "Elige las partes que forman la palabra meta.")}</span>`}</div>
+              <div class="vm-build-area"><div class="vm-build-label">${I.T("Your word", "Tu palabra")}</div><div class="vm-build-slots" aria-live="polite">${selectedParts.length ? selectedParts : html`<span class="vm-empty">${I.T("Pick the parts that build the word.", "Elige las partes que forman la palabra.")}</span>`}</div>
                 <div class="vm-target">${I.T("Meaning goal", "Meta de significado")} <span>${item.word.replace(/[a-z]/g, "•")}</span></div>
               </div>
               <fieldset class="vm-parts-field" ${checked ? "disabled" : ""}><legend>${I.T("Choose and arrange the word parts", "Elige y ordena las partes de la palabra")}</legend><div class="vm-parts-grid">${lettered}</div></fieldset>
@@ -134,9 +134,9 @@ export async function render(ctx) {
           }
         </section>
 
-        <section class="vm-bottom-grid" aria-label="${I.S("Vocabulary connections", "Conexiones de vocabulario")}"><article class="vm-card"><span class="vm-card-icon">${icon("retry")}</span><h2>${I.T("Remember and reuse", "Recuerda y reutiliza")}</h2><p>${I.T("Words you miss return soon. Words you build correctly return after a longer interval. Your review history stays on this device.", "Las palabras que fallas vuelven pronto. Las palabras que formas bien vuelven después de más tiempo. Tu historial de repaso se queda en este dispositivo.")}</p>${reviewTrack(record, day())}</article>
-          <article class="vm-card vm-link-card"><span class="vm-card-icon">${icon(item.domain.toLowerCase())}</span><h2>${I.T("Use the word in a domain", "Usa la palabra en un área")}</h2><p>${I.T("Move from word parts to communication. Practice the domain connected to this example.", "Pasa de las partes de la palabra a la comunicación. Practica el área relacionada con este ejemplo.")}</p><a class="btn vm-domain-link" href="${BASE}/${domainPath(item.domain)}?grades=${band}">${I.T(`Open ${item.domain} practice`, `Abrir práctica de ${DOM_NOUN[item.domain]}`)} ${icon("arrow-right")}</a></article></section>
-        <p class="vm-note">${I.T("This activity gives feedback on a specific word-building task. It does not estimate an ACCESS result or a WIDA proficiency level.", "Esta actividad da comentarios sobre una tarea específica de formar palabras. No estima un resultado de ACCESS ni un nivel de dominio de WIDA.")}</p>
+        <section class="vm-bottom-grid" aria-label="${I.S("Vocabulary connections", "Conexiones de vocabulario")}"><article class="vm-card"><span class="vm-card-icon">${icon("retry")}</span><h2>${I.T("Remember and reuse", "Recuerda y reutiliza")}</h2><p>${I.T("Words you miss come back soon. Words you get right come back later. Your work stays on this device.", "Las palabras que fallas vuelven pronto. Las que aciertas vuelven más tarde. Tu trabajo se queda en este dispositivo.")}</p>${reviewTrack(record, day())}</article>
+          <article class="vm-card vm-link-card"><span class="vm-card-icon">${icon(item.domain.toLowerCase())}</span><h2>${I.T("Use the word", "Usa la palabra")}</h2><p>${I.T("Now use the word. Listen, speak, read or write with it.", "Ahora usa la palabra. Escucha, habla, lee o escribe con ella.")}</p><a class="btn vm-domain-link" href="${BASE}/${domainPath(item.domain)}?grades=${band}">${I.T(`Open ${item.domain} practice`, `Abrir práctica de ${DOM_NOUN[item.domain]}`)} ${icon("arrow-right")}</a></article></section>
+        <p class="vm-note">${I.T("This feedback is only about building this word. It is not an ACCESS score or a WIDA level.", "Estos comentarios son solo sobre formar esta palabra. No son un puntaje de ACCESS ni un nivel de WIDA.")}</p>
       </div>`
   };
 }
@@ -152,15 +152,15 @@ function roundBlock(round) {
   if (status === "done") {
     return html`<section class="vm-sprint is-over" role="status" aria-labelledby="vm-sprint-title">
       <h2 id="vm-sprint-title">${I.T("Round finished", "Ronda terminada")}</h2>
-      <p>${I.T(`You built ${round.correct} of ${round.answered} words correctly. Words you missed come back tomorrow.`, `Formaste correctamente ${round.correct} de ${round.answered} palabras. Las palabras que fallaste vuelven mañana.`)}</p>
-      <p class="fine">${I.T("Results stay on this device and are only practice. There is no score to beat.", "Los resultados se quedan en este dispositivo y son solo práctica. No hay puntaje que superar.")}</p>
+      <p>${I.T(`You got ${round.correct} of ${round.answered} words right. Words you missed come back tomorrow.`, `Acertaste ${round.correct} de ${round.answered} palabras. Las que fallaste vuelven mañana.`)}</p>
+      <p class="fine">${I.T("Your results stay on this device. This is only practice.", "Tus resultados se quedan en este dispositivo. Esto es solo práctica.")}</p>
       <div class="vm-actions"><button class="btn btn-primary btn-domain" type="button" data-vm-round-start>${I.T("Another round", "Otra ronda")} ${icon("arrow-right")}</button><button class="btn" type="button" data-vm-round-finish>${I.T("Back to the workbench", "Volver al banco de trabajo")}</button></div>
     </section>`;
   }
   return html`<section class="vm-sprint" aria-labelledby="vm-sprint-title">
     <div>
       <h2 id="vm-sprint-title">${I.T("Word Round", "Ronda de palabras")}</h2>
-      <p>${I.T("Build six words in a row, one try each, with feedback after every word. A miss returns tomorrow. There is no clock and no score to beat.", "Forma seis palabras seguidas, un intento por palabra, con comentarios después de cada una. Una palabra fallada vuelve mañana. No hay reloj ni puntaje que superar.")}</p>
+      <p>${I.T("Build six words. You get one try for each. Read the feedback after each word. Words you miss come back tomorrow. There is no clock.", "Forma seis palabras. Tienes un intento para cada una. Lee los comentarios después de cada palabra. Las que fallas vuelven mañana. No hay reloj.")}</p>
     </div>
     <button class="btn btn-primary btn-domain" type="button" data-vm-round-start>${I.T("Start a Word Round", "Empezar una ronda")} ${icon("arrow-right")}</button>
   </section>`;
@@ -170,7 +170,7 @@ function goalBlock(weekly) {
   if (weekly.goal == null) {
     return html`<section class="vm-goal" aria-labelledby="vm-goal-title">
       <h2 id="vm-goal-title">${I.T("This week's word goal", "Meta de palabras de esta semana")}</h2>
-      <p>${I.T("Pick how many words you want to build correctly this week. Your progress stays on this device.", "Elige cuántas palabras quieres formar correctamente esta semana. Tu progreso se queda en este dispositivo.")}</p>
+      <p>${I.T("How many words do you want to get right this week? Pick a number. It stays on this device.", "¿Cuántas palabras quieres acertar esta semana? Elige un número. Se queda en este dispositivo.")}</p>
       <div class="vm-goal-choices">${GOAL_CHOICES.map((n) => html`<button class="btn" type="button" data-vm-goal="${n}">${n} ${I.T("words", "palabras")}</button>`)}</div>
     </section>`;
   }
@@ -193,10 +193,10 @@ function sprintMissFeedback(item, quotedEn, quotedEs) {
 function transferPrompt(item) {
   const w = item.word;
   const prompts = {
-    Listening: I.T(`Listen for the word “${w}” in directions or an explanation. What does it help you understand?`, `Escucha la palabra “${w}” en instrucciones o en una explicación. ¿Qué te ayuda a entender?`),
-    Reading: I.T(`Find or imagine another sentence with “${w}.” What context clue would help a reader infer its meaning?`, `Busca o imagina otra oración con “${w}.” ¿Qué pista del contexto ayudaría a un lector a deducir su significado?`),
+    Listening: I.T(`Listen for the word “${w}” in class. What does it help you understand?`, `Escucha la palabra “${w}” en clase. ¿Qué te ayuda a entender?`),
+    Reading: I.T(`Find or make another sentence with “${w}.” Which words near it give a clue about what it means?`, `Busca o inventa otra oración con “${w}.” ¿Qué palabras cercanas dan una pista de lo que significa?`),
     Speaking: I.T(`Say a sentence with “${w}” that explains or supports an idea.`, `Di una oración con “${w}” que explique o apoye una idea.`),
-    Writing: I.T(`Write one sentence with “${w}” that explains the context above.`, `Escribe una oración con “${w}” que explique el contexto de arriba.`)
+    Writing: I.T(`Write one sentence with “${w}” about the sentence you read above.`, `Escribe una oración con “${w}” sobre la oración que leíste arriba.`)
   };
   return prompts[item.domain];
 }

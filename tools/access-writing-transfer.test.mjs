@@ -64,12 +64,12 @@ try {
   assert.equal(await link.count(), 1);
   await link.click();
   await page
-    .getByText(/fresh context to show what you can do on your own/i)
+    .getByText(/This is a new topic. Show what you can do by yourself/i)
     .first()
     .waitFor();
   assert.match(
     await page.locator("body").innerText(),
-    /fresh context to show what you can do on your own/i,
+    /This is a new topic. Show what you can do by yourself/i,
   );
   await page
     .locator("[data-draft]")

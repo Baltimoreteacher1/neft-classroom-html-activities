@@ -72,8 +72,8 @@ function hubHTML(I, band, data) {
       </h1>
       <p class="lead">
         ${I.T(
-          "Math, science, social studies and reading all have their own words and their own ways of talking. Pick a class to practice its language, use its sentence starters, and take a question home.",
-          "Matemáticas, ciencias, estudios sociales y lectura tienen sus propias palabras y formas de hablar. Elige una clase para practicar su lenguaje, usar sus inicios de oración y llevar una pregunta a casa.",
+          "Every class has its own words: math, science, social studies and reading. Pick a class. Practice its words. Use its sentence starters.",
+          "Cada clase tiene sus propias palabras: matemáticas, ciencias, estudios sociales y lectura. Elige una clase. Practica sus palabras. Usa sus inicios de oración.",
         )}
       </p>
       ${gradesHTML(I, band, (b) => `${BASE}/subjects?grades=${encodeURIComponent(b)}`)}
@@ -205,8 +205,8 @@ function skillsHTML(I, skills) {
     </h2>
     <p class="fine">
       ${I.T(
-        "Read a word problem, build a model, and explain it. Each skill also has a family page in English and Spanish.",
-        "Lee un problema, construye un modelo y explícalo. Cada destreza también tiene una página para la familia en inglés y español.",
+        "Read a word problem. Draw or build it. Then explain it. Each skill has a family page in English and Spanish.",
+        "Lee un problema. Dibújalo o constrúyelo. Luego explícalo. Cada destreza tiene una página familiar en inglés y español.",
       )}
     </p>
     ${grades.map((g) => {

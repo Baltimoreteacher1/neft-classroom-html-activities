@@ -8,7 +8,7 @@
 .sor2-path-card { display: flex; flex-direction: column; align-items: start; }
 .sor2-path-card p.fine { margin-top: auto; }
 .sor2-progress { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; list-style: none; margin: 1.2rem 0; }
-.sor2-progress li { padding: .4rem .7rem; border-radius: var(--radius-md); background: var(--bg-subtle); font-size: .9rem; font-weight: 700; }
+.sor2-progress li { padding: .4rem .7rem; border-radius: var(--radius-md); background: var(--bg-subtle); font-size: 1.0625rem; font-weight: 700; }
 .sor2-progress .is-current { background: var(--teal); color: var(--surface); }
 .sor2-progress .is-done { background: var(--teal-soft); }
 .sor2-stage { max-width: 52rem; }
@@ -16,7 +16,7 @@
 .sor2-model { padding: 1rem; border-radius: .7rem; background: var(--teal-soft); font-weight: 600; }
 .sor2-boxes { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1rem 0; }
 .sor2-box { display: grid; place-items: center; min-width: 4.2rem; min-height: 4.2rem; padding: .4rem; border: 2px solid var(--teal); border-radius: .65rem; background: var(--surface); font-size: 1.35rem; }
-.sor2-box small { font-size: .85rem; }
+.sor2-box small { font-size: 1rem; }
 .sor2-tiles { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0; }
 .sor2-tiles button { min-width: 3.3rem; min-height: 3.3rem; border: 2px solid var(--teal); border-radius: .5rem; background: var(--bg-subtle); color: var(--ink); font-size: 1.15rem; font-weight: 800; cursor: pointer; }
 .sor2-tiles button[aria-pressed="true"] { background: var(--teal); color: var(--surface); }
@@ -35,18 +35,18 @@
 .sor2-levelnav { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: .6rem; padding: .6rem 0; margin-bottom: 1rem; background: color-mix(in srgb, var(--surface) 93%, transparent); }
 .sor2-levelnav a { display: grid; padding: .55rem 1.1rem; border: 2px solid var(--teal); border-radius: var(--radius-sm); background: var(--surface); text-decoration: none; line-height: 1.2; }
 .sor2-levelnav a:hover, .sor2-levelnav a:focus-visible { background: var(--teal); color: var(--surface) !important; }
-.sor2-levelnav span { font-size: .85rem; }
+.sor2-levelnav span { font-size: 1rem; }
 .sor2-level { margin-top: 2.5rem; scroll-margin-top: 4.5rem; }
 .sor2-level > h2 { margin-bottom: .2rem; padding-bottom: .4rem; border-bottom: 4px solid var(--teal); font-size: clamp(1.7rem, 3vw, 2.2rem); }
-.sor2-level > h2 small { font-size: .5em; font-weight: 700; color: var(--text-secondary); }
+.sor2-level > h2 small { font-size: max(1rem, .5em); font-weight: 700; color: var(--text-secondary); }
 .sor2-unit { margin: 1.8rem 0; scroll-margin-top: 4.5rem; }
 .sor2-unit h3 { margin: 0 0 .3rem; font-size: 1.4rem; }
 .sor2-skills { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: .6rem 0; list-style: none; }
-.sor2-skills li { padding: .25rem .7rem; border-radius: var(--radius-md); background: var(--teal-soft); color: var(--ink); font-size: .85rem; font-weight: 700; }
+.sor2-skills li { padding: .25rem .7rem; border-radius: var(--radius-md); background: var(--teal-soft); color: var(--ink); font-size: 1rem; font-weight: 700; }
 .sor2-path-card.is-done { border-color: var(--teal); background: var(--bg-canvas); }
 .sor2-scope { margin: 2.5rem 0 1rem; padding: 1rem 1.2rem; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); }
 .sor2-scope summary { cursor: pointer; font-weight: 800; }
-.sor2-scope table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .92rem; }
+.sor2-scope table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: 1.0625rem; }
 .sor2-scope caption { position: absolute; left: -9999px; }
 .sor2-scope th, .sor2-scope td { padding: .6rem; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
 /* Lesson stages */
@@ -62,7 +62,7 @@
 .sor2-hear { display: inline-flex; align-items: center; gap: .4rem; margin-left: .3rem; vertical-align: middle; }
 .sor2-trick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .sor2-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem; border: 2px solid var(--teal); border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--ink); font-size: 1.05rem; font-weight: 800; cursor: pointer; }
-.sor2-buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.sor2-buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin: 1rem 0; }
 .sor2-bucket { min-height: 8rem; padding: .9rem 1rem; border: 3px dashed var(--teal); border-radius: var(--radius-md); background: var(--bg-canvas); }
 .sor2-bucket h3 { margin: 0; font-size: 1.25rem; }
 .sor2-bucket ul { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: .6rem 0 0; list-style: none; }

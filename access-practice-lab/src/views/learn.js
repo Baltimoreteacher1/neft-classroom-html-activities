@@ -73,7 +73,7 @@ const TRACKS = [
           "First, set the clear rain tube upright near the garden bed. However, do not place it under the oak tree because leaves block the rain. Finally, read the millimeter line at eye level.",
         noticePrompt: [
           "1. Notice: Listen or read the audio clue. Which signal word warns you about a mistake to avoid?",
-          "1. Observar: Escucha o lee la pista de audio. ¿Qué palabra señal te advierte sobre un error que debes evitar?",
+          "1. Observa: Escucha o lee la pista de audio. ¿Qué palabra señal te advierte sobre un error que debes evitar?",
         ],
         noticeOptions: [
           {
@@ -105,8 +105,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: What happens if a student puts the rain tube under the oak tree?",
-          "2. Predecir e interactuar: ¿Qué pasa si un estudiante pone el tubo de lluvia debajo del roble?",
+          "2. Predict: What happens if a student puts the rain tube under the oak tree?",
+          "2. Predice: ¿Qué pasa si un estudiante pone el tubo de lluvia debajo del roble?",
         ],
         predictOptions: [
           {
@@ -114,8 +114,8 @@ const TRACKS = [
             label: ["Tree leaves block the rain, so the measurement is too low.", "Las hojas bloquean la lluvia, por lo que la medición es demasiado baja."],
             ok: true,
             why: [
-              "Spot on! You connected the cause ('leaves block the rain') to the measurement effect.",
-              "¡Exacto! Conectaste la causa ('leaves block the rain') con el efecto en la medición.",
+              "Yes! Leaves block the rain, so less water gets in. You found the cause and the effect.",
+              "¡Sí! Las hojas tapan la lluvia, así que entra menos agua. Encontraste la causa y el efecto.",
             ],
           },
           {
@@ -129,8 +129,8 @@ const TRACKS = [
           },
         ],
         respondPrompt: [
-          "3. Respond & Revise: Explain in 1–2 sentences where to put the rain tube and why. Use a signal word like 'first', 'however', or 'because'.",
-          "3. Responder y revisar: Explica en 1 o 2 oraciones dónde colocar el tubo de lluvia y por qué. Usa una palabra señal como 'first', 'however' o 'because'.",
+          "3. Respond: Explain in 1–2 sentences where to put the rain tube and why. Use a signal word like 'first', 'however', or 'because'.",
+          "3. Responde: Explica en 1 o 2 oraciones dónde colocar el tubo de lluvia y por qué. Usa una palabra señal como 'first', 'however' o 'because'.",
         ],
         frames: [
           "First, place the rain tube ___ because ___.",
@@ -144,7 +144,7 @@ const TRACKS = [
           "Initially, both trays received 500 milliliters of water. Whereas the bare-soil tray lost 68 percent of its water as muddy runoff, the clover-covered tray retained most of the moisture because root networks slowed the flow.",
         noticePrompt: [
           "1. Notice: Which academic connector signals a direct comparison between the two experimental trays?",
-          "1. Observar: ¿Qué conector académico señala una comparación directa entre las dos bandejas experimentales?",
+          "1. Observa: ¿Qué conector académico señala una comparación directa entre las dos bandejas experimentales?",
         ],
         noticeOptions: [
           {
@@ -161,8 +161,8 @@ const TRACKS = [
             label: ["initially — contrasts two experimental conditions", "initially — contrasta dos condiciones experimentales"],
             ok: false,
             why: [
-              "'Initially' marks the starting condition for both trays. Look for the word that contrasts them.",
-              "'Initially' marca la condición inicial de ambas bandejas. Busca la palabra que las contrasta.",
+              "'Initially' tells how both trays started. Look for the word that shows how they are different.",
+              "'Initially' dice cómo empezaron las dos bandejas. Busca la palabra que muestra cómo son diferentes.",
             ],
           },
           {
@@ -170,14 +170,14 @@ const TRACKS = [
             label: ["both — contrasts two experimental conditions", "both — contrasta dos condiciones experimentales"],
             ok: false,
             why: [
-              "'Both' shows what was kept constant. Find the connector that contrasts the two outcomes.",
-              "'Both' muestra lo que se mantuvo constante. Encuentra el conector que contrasta los dos resultados.",
+              "'Both' shows what was the same. Look for the word that shows how the two results are different.",
+              "'Both' muestra lo que fue igual. Busca la palabra que muestra cómo los dos resultados son diferentes.",
             ],
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: Based on the briefing, why did the clover tray retain more moisture?",
-          "2. Predecir e interactuar: Según el informe, ¿por qué retuvo más humedad la bandeja con trébol?",
+          "2. Predict: Based on the briefing, why did the clover tray retain more moisture?",
+          "2. Predice: Según el informe, ¿por qué retuvo más humedad la bandeja con trébol?",
         ],
         predictOptions: [
           {
@@ -185,8 +185,8 @@ const TRACKS = [
             label: ["Root networks slowed the water flow, reducing runoff.", "Las redes de raíces frenaron el flujo de agua, reduciendo la escorrentía."],
             ok: true,
             why: [
-              "Strong listening! You caught the causal mechanism ('because root networks slowed the flow').",
-              "¡Excelente escucha! Captaste el mecanismo causal ('because root networks slowed the flow').",
+              "Good listening! You found the cause ('because root networks slowed the flow').",
+              "¡Buena escucha! Encontraste la causa ('because root networks slowed the flow').",
             ],
           },
           {
@@ -200,8 +200,8 @@ const TRACKS = [
           },
         ],
         respondPrompt: [
-          "3. Respond & Revise: Summarize the lab finding using 'whereas' or 'because' and cite the runoff evidence.",
-          "3. Responder y revisar: Resume el hallazgo del laboratorio usando 'whereas' o 'because' y cita la evidencia de escorrentía.",
+          "3. Respond: Summarize the lab finding using 'whereas' or 'because' and cite the runoff evidence.",
+          "3. Responde: Resume el hallazgo del laboratorio usando 'whereas' o 'because' y cita la evidencia de escorrentía.",
         ],
         frames: [
           "Whereas the bare-soil tray ___, the clover tray ___ because ___.",
@@ -234,7 +234,7 @@ const TRACKS = [
         ],
         predictPrompt: ["2. Predict: Which response would help the partners make a plan together?", "2. Predice: ¿Qué respuesta ayudaría a los compañeros a hacer un plan juntos?"],
         predictOptions: [
-          { id: "build", label: ["I agree because the plant gets sun. We can make a watering chart.", "Estoy de acuerdo porque la planta recibe sol. Podemos hacer un calendario para regarla."], ok: true, why: ["This response connects to the partner’s idea and adds a helpful next step.", "Esta respuesta se conecta con la idea del compañero y agrega un paso útil."] },
+          { id: "build", label: ["I agree because the plant gets sun. We can make a watering chart.", "Estoy de acuerdo porque la planta recibe sol. Podemos hacer un calendario para regarla."], ok: true, why: ["This answer connects to the partner’s idea and adds a next step.", "Esta respuesta conecta con la idea del compañero y añade el siguiente paso."] },
           { id: "dismiss", label: ["That is a silly idea.", "Esa idea es tonta."], ok: false, why: ["A helpful partner shares an idea with respect and gives a reason.", "Un buen compañero comparte una idea con respeto y da una razón."] },
         ],
         respondPrompt: ["3. Respond: Say or write one idea and one reason for caring for the plant.", "3. Responde: Di o escribe una idea y una razón para cuidar la planta."],
@@ -246,7 +246,7 @@ const TRACKS = [
           "Partner A says: I think our class should visit the science museum. Partner B adds: I agree with your idea because the museum has a hands-on weather station where we can test wind speed.",
         noticePrompt: [
           "1. Notice: What makes Partner B's spoken response strong in a classroom discussion?",
-          "1. Observar: ¿Qué hace que la respuesta oral del Compañero B sea sólida en una conversación de clase?",
+          "1. Observa: ¿Qué hace que la respuesta oral del Compañero B sea sólida en una conversación de clase?",
         ],
         noticeOptions: [
           {
@@ -254,8 +254,8 @@ const TRACKS = [
             label: ["It builds on Partner A's idea and gives a specific reason with 'because'.", "Amplía la idea del Compañero A y da una razón específica con 'because'."],
             ok: true,
             why: [
-              "Yes! Strong speakers connect to their partner's idea and name a concrete detail ('hands-on weather station').",
-              "¡Sí! Los buenos hablantes conectan con la idea de su compañero y nombran un detalle concreto ('hands-on weather station').",
+              "Yes! Strong speakers connect to their partner's idea and give a clear detail ('hands-on weather station').",
+              "¡Sí! Los buenos hablantes conectan con la idea de su compañero y dan un detalle claro ('hands-on weather station').",
             ],
           },
           {
@@ -263,14 +263,14 @@ const TRACKS = [
             label: ["It repeats the exact same words Partner A used.", "Repite exactamente las mismas palabras que usó el Compañero A."],
             ok: false,
             why: [
-              "Repeating isn't enough—Partner B added a specific reason why the museum helps the class learn.",
-              "Repetir no basta: el Compañero B agregó una razón específica de por qué el museo ayuda a la clase.",
+              "Partner B did more than repeat. Partner B gave a reason why the museum helps the class learn.",
+              "El compañero B hizo más que repetir. Dio una razón de por qué el museo ayuda a la clase a aprender.",
             ],
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: Which sentence starter best helps you respectfully disagree and offer another option?",
-          "2. Predecir e interactuar: ¿Qué comienzo de oración te ayuda mejor a expresar desacuerdo con respeto y ofrecer otra opción?",
+          "2. Predict: Which sentence starter best helps you respectfully disagree and offer another option?",
+          "2. Predice: ¿Qué comienzo de oración te ayuda mejor a expresar desacuerdo con respeto y ofrecer otra opción?",
         ],
         predictOptions: [
           {
@@ -278,8 +278,8 @@ const TRACKS = [
             label: ["I see your point, but I prefer the botanical garden because...", "Entiendo tu punto, pero prefiero el jardín botánico porque..."],
             ok: true,
             why: [
-              "Great choice! 'I see your point, but...' acknowledges your classmate before giving your reason.",
-              "¡Gran elección! 'I see your point, but...' reconoce a tu compañero antes de dar tu razón.",
+              "Yes! 'I see your point, but...' shows you listened. Then you give your reason.",
+              "¡Sí! 'I see your point, but...' muestra que escuchaste. Luego das tu razón.",
             ],
           },
           {
@@ -287,14 +287,14 @@ const TRACKS = [
             label: ["No, that trip is boring.", "No, esa excursión es aburrida."],
             ok: false,
             why: [
-              "In academic discussion, we respect our partner's idea and explain our own reason with evidence.",
-              "En la discusión académica, respetamos la idea del compañero y explicamos nuestra razón con evidencia.",
+              "First show respect for your partner's idea. Then give your own reason with evidence.",
+              "Primero muestra respeto por la idea de tu compañero. Luego da tu propia razón con evidencia.",
             ],
           },
         ],
         respondPrompt: [
-          "3. Respond & Rehearse: Write or say your own 2-sentence turn for the field trip discussion, then click 'Speak my response aloud' to hear and rehearse it!",
-          "3. Responder y ensayar: Escribe o di tu propio turno de 2 oraciones para la conversación sobre la excursión y luego haz clic en 'Escuchar mi respuesta' para ensayarla.",
+          "3. Respond: Write or say your own 2-sentence turn for the field trip discussion, then click 'Speak my response aloud' to hear and rehearse it!",
+          "3. Responde: Escribe o di tu propio turno de 2 oraciones para la conversación sobre la excursión y luego haz clic en 'Escuchar mi respuesta' para ensayarla.",
         ],
         frames: [
           "I think our class should visit ___ because ___.",
@@ -308,7 +308,7 @@ const TRACKS = [
           "Speaker 1: Shifting middle school start times to 8:30 a.m. improves student alertness. Specifically, the district pilot data showed a 22 percent drop in first-period tardies and higher participation.",
         noticePrompt: [
           "1. Notice: How does Speaker 1 strengthen the claim after the first sentence?",
-          "1. Observar: ¿Cómo fortalece el Hablante 1 la afirmación después de la primera oración?",
+          "1. Observa: ¿Cómo fortalece el Hablante 1 la afirmación después de la primera oración?",
         ],
         noticeOptions: [
           {
@@ -316,8 +316,8 @@ const TRACKS = [
             label: ["Uses 'Specifically' to introduce quantitative evidence from the pilot study.", "Usa 'Specifically' para presentar evidencia cuantitativa del estudio piloto."],
             ok: true,
             why: [
-              "Exactly. Moving from a general claim to specific evidence ('Specifically, the district pilot data...') makes oral arguments persuasive.",
-              "Exactamente. Pasar de una afirmación general a evidencia específica ('Specifically, the district pilot data...') hace persuasivo el argumento oral.",
+              "Yes. Speaker 1 starts with a big idea. Then the speaker gives proof ('Specifically, the district pilot data...'). Proof helps people agree.",
+              "Sí. El hablante 1 empieza con una idea grande. Luego da pruebas ('Specifically, the district pilot data...'). Las pruebas ayudan a que la gente esté de acuerdo.",
             ],
           },
           {
@@ -331,8 +331,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: If a classmate raises a concern about bus schedules, which response move keeps the seminar rigorous?",
-          "2. Predecir e interactuar: Si un compañero plantea una duda sobre los autobuses, ¿qué respuesta mantiene el rigor del seminario?",
+          "2. Predict: If a classmate raises a concern about bus schedules, which response move keeps the seminar rigorous?",
+          "2. Predice: Si un compañero plantea una duda sobre los autobuses, ¿qué respuesta mantiene el rigor del seminario?",
         ],
         predictOptions: [
           {
@@ -340,8 +340,8 @@ const TRACKS = [
             label: ["While bus scheduling is a valid constraint, the data show that staggered routes solved this in neighboring districts.", "Si bien el horario de autobuses es una limitación válida, los datos muestran que las rutas escalonadas lo resolvieron."],
             ok: true,
             why: [
-              "Strong academic move! 'While... is a valid constraint' acknowledges the counterargument before answering with evidence.",
-              "¡Excelente recurso académico! 'While... is a valid constraint' reconoce el contraargumento antes de responder con evidencia.",
+              "Yes! 'While... is a valid constraint' shows you heard the other idea. Then you answer it with evidence.",
+              "¡Sí! 'While... is a valid constraint' muestra que oíste la otra idea. Luego respondes con evidencia.",
             ],
           },
           {
@@ -349,14 +349,14 @@ const TRACKS = [
             label: ["Buses do not matter at all.", "Los autobuses no importan para nada."],
             ok: false,
             why: [
-              "Dismissing a concern weakens your argument. Acknowledge the trade-off with 'While...' or 'Although...'.",
-              "Descartar una preocupación debilita tu argumento. Reconoce la compensación con 'While...' o 'Although...'.",
+              "If you ignore a worry, your argument gets weaker. Start with 'While...' or 'Although...' to show you heard it.",
+              "Si ignoras una preocupación, tu argumento es más débil. Empieza con 'While...' o 'Although...' para mostrar que la oíste.",
             ],
           },
         ],
         respondPrompt: [
-          "3. Respond & Rehearse: Draft your seminar turn using 'Specifically' or 'While', then play it back to rehearse your pacing!",
-          "3. Responder y ensayar: Redacta tu turno de seminario usando 'Specifically' o 'While' y luego reprodúcelo para ensayar tu ritmo.",
+          "3. Respond: Draft your seminar turn using 'Specifically' or 'While', then play it back to rehearse your pacing!",
+          "3. Responde: Redacta tu turno de seminario usando 'Specifically' o 'While' y luego reprodúcelo para ensayar tu ritmo.",
         ],
         frames: [
           "Specifically, the evidence shows that ___ because ___.",
@@ -402,7 +402,7 @@ const TRACKS = [
           "[1] Desert rain falls only a few days each year. [2] Because water is scarce, the saguaro cactus spreads shallow roots wide under the sand to catch rain quickly. [3] Its pleated green stem expands like an accordion to store water for dry months.",
         noticePrompt: [
           "1. Notice: Read the 3 numbered sentences. Which sentence explains HOW the cactus stem changes shape to hold water?",
-          "1. Observar: Lee las 3 oraciones numeradas. ¿Qué oración explica CÓMO cambia de forma el tallo del cactus para guardar agua?",
+          "1. Observa: Lee las 3 oraciones numeradas. ¿Qué oración explica CÓMO cambia de forma el tallo del cactus para guardar agua?",
         ],
         noticeOptions: [
           {
@@ -410,8 +410,8 @@ const TRACKS = [
             label: ["Sentence [3]: 'Its pleated green stem expands like an accordion to store water...'", "Oración [3]: 'Its pleated green stem expands like an accordion to store water...'"],
             ok: true,
             why: [
-              "Direct hit! Sentence [3] names the part ('pleated green stem') and how it changes ('expands like an accordion').",
-              "¡Acierto directo! La oración [3] nombra la parte ('pleated green stem') y cómo cambia ('expands like an accordion').",
+              "Yes! Sentence [3] names the part ('pleated green stem') and tells how it changes ('expands like an accordion').",
+              "¡Sí! La oración [3] nombra la parte ('pleated green stem') y dice cómo cambia ('expands like an accordion').",
             ],
           },
           {
@@ -425,8 +425,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: Why are the cactus roots shallow and wide instead of only deep?",
-          "2. Predecir e interactuar: ¿Por qué las raíces del cactus son poco profundas y anchas en lugar de solo profundas?",
+          "2. Predict: Why are the cactus roots shallow and wide instead of only deep?",
+          "2. Predice: ¿Por qué las raíces del cactus son poco profundas y anchas en lugar de solo profundas?",
         ],
         predictOptions: [
           {
@@ -443,14 +443,14 @@ const TRACKS = [
             label: ["Because desert sand has no rocks.", "Porque la arena del desierto no tiene rocas."],
             ok: false,
             why: [
-              "The passage doesn't mention rocks. Look at the purpose stated at the end of Sentence [2].",
-              "El texto no menciona rocas. Mira el propósito al final de la oración [2].",
+              "The text does not talk about rocks. Read the end of Sentence [2] again. It tells why.",
+              "El texto no habla de rocas. Lee otra vez el final de la oración [2]. Dice por qué.",
             ],
           },
         ],
         respondPrompt: [
-          "3. Respond & Revise: Cite one detail from Sentence [2] or [3] to explain how a saguaro survives dry months.",
-          "3. Responder y revisar: Cita un detalle de la oración [2] o [3] para explicar cómo sobrevive un saguaro en los meses secos.",
+          "3. Respond: Cite one detail from Sentence [2] or [3] to explain how a saguaro survives dry months.",
+          "3. Responde: Cita un detalle de la oración [2] o [3] para explicar cómo sobrevive un saguaro en los meses secos.",
         ],
         frames: [
           "According to the passage, the saguaro survives because ___.",
@@ -464,7 +464,7 @@ const TRACKS = [
           "[1] In a July sensor study across three city neighborhoods, blocks with less than 10 percent tree canopy reached 96°F by late afternoon. [2] By contrast, blocks with at least 40 percent canopy averaged 87°F. [3] Researchers concluded that leaves both block direct solar radiation and release cooling water vapor through transpiration.",
         noticePrompt: [
           "1. Notice: Which sentence provides the scientific mechanism (the 'why') behind the temperature difference?",
-          "1. Observar: ¿Qué oración aporta el mecanismo científico (el 'por qué') detrás de la diferencia de temperatura?",
+          "1. Observa: ¿Qué oración aporta el mecanismo científico (el 'por qué') detrás de la diferencia de temperatura?",
         ],
         noticeOptions: [
           {
@@ -481,14 +481,14 @@ const TRACKS = [
             label: ["Sentence [1]: reports 96°F on low-canopy blocks.", "Oración [1]: informa 96°F en cuadras con pocos árboles."],
             ok: false,
             why: [
-              "Sentence [1] gives a data measurement, not the biological mechanism. Check Sentence [3].",
-              "La oración [1] da una medición de datos, no el mecanismo biológico. Revisa la oración [3].",
+              "Sentence [1] gives a measurement. It does not tell why. Check Sentence [3].",
+              "La oración [1] da una medida. No dice por qué. Revisa la oración [3].",
             ],
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: How many degrees cooler were the high-canopy blocks compared to low-canopy blocks?",
-          "2. Predecir e interactuar: ¿Cuántos grados más frescas estuvieron las cuadras con muchos árboles comparadas con las de pocos árboles?",
+          "2. Predict: How many degrees cooler were the high-canopy blocks compared to low-canopy blocks?",
+          "2. Predice: ¿Cuántos grados más frescas estuvieron las cuadras con muchos árboles comparadas con las de pocos árboles?",
         ],
         predictOptions: [
           {
@@ -496,8 +496,8 @@ const TRACKS = [
             label: ["9°F cooler (87°F vs. 96°F), supported by Sentences [1] and [2].", "9°F más frescas (87°F frente a 96°F), respaldado por las oraciones [1] y [2]."],
             ok: true,
             why: [
-              "Precise synthesis! You combined quantitative evidence across Sentences [1] and [2].",
-              "¡Síntesis precisa! Combinaste evidencia cuantitativa de las oraciones [1] y [2].",
+              "Yes! You used the numbers in Sentences [1] and [2] together.",
+              "¡Sí! Usaste juntos los números de las oraciones [1] y [2].",
             ],
           },
           {
@@ -505,14 +505,14 @@ const TRACKS = [
             label: ["40°F cooler.", "40°F más frescas."],
             ok: false,
             why: [
-              "Careful: 40 percent is the tree canopy coverage, not the temperature difference (96°F - 87°F = 9°F).",
-              "Cuidado: 40 por ciento es la cobertura de árboles, no la diferencia de temperatura (96°F - 87°F = 9°F).",
+              "Be careful: 40 percent tells how much tree canopy there is. Subtract to find the temperature difference (96°F - 87°F = 9°F).",
+              "Cuidado: el 40 por ciento dice cuánta copa de árboles hay. Resta para hallar la diferencia de temperatura (96°F - 87°F = 9°F).",
             ],
           },
         ],
         respondPrompt: [
-          "3. Respond & Revise: Write an evidence-based explanation connecting the 9°F difference to how trees cool the street.",
-          "3. Responder y revisar: Escribe una explicación basada en evidencia que conecte la diferencia de 9°F con cómo los árboles enfrían la calle.",
+          "3. Respond: Write an evidence-based explanation connecting the 9°F difference to how trees cool the street.",
+          "3. Responde: Escribe una explicación basada en evidencia que conecte la diferencia de 9°F con cómo los árboles enfrían la calle.",
         ],
         frames: [
           "The sensor data show that high-canopy blocks were ___ cooler because ___.",
@@ -558,7 +558,7 @@ const TRACKS = [
           "Draft 1: The students planted seeds. -> Revised Draft 2: On Tuesday morning, the third-grade students carefully planted bean seeds in the sunny school garden so the sprouts could grow.",
         noticePrompt: [
           "1. Notice: Compare Draft 1 and Revised Draft 2. What did the writer add to make Draft 2 much clearer?",
-          "1. Observar: Compara el Borrador 1 y el Borrador 2 revisado. ¿Qué agregó el escritor para que el Borrador 2 fuera mucho más claro?",
+          "1. Observa: Compara el Borrador 1 y el Borrador 2 revisado. ¿Qué agregó el escritor para que el Borrador 2 fuera mucho más claro?",
         ],
         noticeOptions: [
           {
@@ -566,8 +566,8 @@ const TRACKS = [
             label: ["Added WHEN ('On Tuesday morning'), WHERE ('in the sunny school garden'), and WHY ('so the sprouts could grow').", "Agregó CUÁNDO ('On Tuesday morning'), DÓNDE ('in the sunny school garden') y POR QUÉ ('so the sprouts could grow')."],
             ok: true,
             why: [
-              "Exactly! Adding time, place, and purpose turns a 4-word kernel into a vivid academic sentence.",
-              "¡Exacto! Agregar tiempo, lugar y propósito convierte una oración de 4 palabras en una oración académica vívida.",
+              "Yes! The writer added when, where and why. Now the 4-word sentence is clear and full of detail.",
+              "¡Sí! El escritor añadió cuándo, dónde y por qué. Ahora la oración de 4 palabras es clara y tiene muchos detalles.",
             ],
           },
           {
@@ -581,8 +581,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: Which connector best joins these two ideas? 'The soil was dry. ___ we watered the garden bed.'",
-          "2. Predecir e interactuar: ¿Qué conector une mejor estas dos ideas? 'The soil was dry. ___ we watered the garden bed.'",
+          "2. Predict: Which connector best joins these two ideas? 'The soil was dry. ___ we watered the garden bed.'",
+          "2. Predice: ¿Qué conector une mejor estas dos ideas? 'The soil was dry. ___ we watered the garden bed.'",
         ],
         predictOptions: [
           {
@@ -605,8 +605,8 @@ const TRACKS = [
           },
         ],
         respondPrompt: [
-          "3. Respond & Revise: Expand this kernel sentence by adding WHERE and WHY: 'The class recycled paper.'",
-          "3. Responder y revisar: Amplía esta oración base agregando DÓNDE y POR QUÉ: 'The class recycled paper.'",
+          "3. Respond: Expand this kernel sentence by adding WHERE and WHY: 'The class recycled paper.'",
+          "3. Responde: Amplía esta oración base agregando DÓNDE y POR QUÉ: 'The class recycled paper.'",
         ],
         frames: [
           "Every Friday, our class recycled paper in ___ so that ___.",
@@ -620,7 +620,7 @@ const TRACKS = [
           "Weak Draft: Composting in the cafeteria is good. It helps a lot. -> Revised CER: The school should add cafeteria compost bins because audit data show 42 percent of lunch waste is compostable food scraps. Consequently, diverting these scraps would cut landfill trash nearly in half while producing rich soil for the science garden.",
         noticePrompt: [
           "1. Notice: In the Revised CER, what role does the sentence starting with 'Consequently' play?",
-          "1. Observar: En el texto CER revisado, ¿qué función cumple la oración que empieza con 'Consequently'?",
+          "1. Observa: En el texto CER revisado, ¿qué función cumple la oración que empieza con 'Consequently'?",
         ],
         noticeOptions: [
           {
@@ -637,14 +637,14 @@ const TRACKS = [
             label: ["It introduces a brand-new unrelated topic.", "Presenta un tema nuevo sin relación."],
             ok: false,
             why: [
-              "Look closely: 'diverting these scraps' refers directly back to the 42% food scraps in the first sentence.",
-              "Mira con atención: 'diverting these scraps' se refiere directamente al 42% de restos de comida de la primera oración.",
+              "Look again: 'diverting these scraps' goes back to the 42% food scraps in the first sentence.",
+              "Mira otra vez: 'diverting these scraps' se refiere al 42% de restos de comida de la primera oración.",
             ],
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: If you want to revise a vague phrase like 'It helps a lot', what is the strongest academic replacement?",
-          "2. Predecir e interactuar: Si quieres revisar una frase vaga como 'It helps a lot', ¿cuál es el reemplazo académico más sólido?",
+          "2. Predict: If you want to revise a vague phrase like 'It helps a lot', what is the strongest academic replacement?",
+          "2. Predice: Si quieres revisar una frase vaga como 'It helps a lot', ¿cuál es el reemplazo académico más sólido?",
         ],
         predictOptions: [
           {
@@ -652,8 +652,8 @@ const TRACKS = [
             label: ["Name the measurable effect: 'reduces cafeteria landfill volume by 42 percent.'", "Nombrar el efecto medible: 'reduces cafeteria landfill volume by 42 percent.'"],
             ok: true,
             why: [
-              "Yes! Replacing vague verbs ('helps a lot') with precise verbs and quantities makes academic writing authoritative.",
-              "¡Sí! Reemplazar verbos vagos ('helps a lot') con verbos precisos y cantidades hace que la escritura académica sea sólida.",
+              "Yes! 'Helps a lot' is not clear. Exact verbs and numbers make your writing strong.",
+              "¡Sí! 'Helps a lot' no es claro. Los verbos exactos y los números hacen que tu texto sea fuerte.",
             ],
           },
           {
@@ -661,14 +661,14 @@ const TRACKS = [
             label: ["Add more intensifiers: 'It really, truly helps a whole lot!'", "Agregar más intensificadores: 'It really, truly helps a whole lot!'"],
             ok: false,
             why: [
-              "Intensifiers ('really, truly') still leave the reader asking HOW it helps. Use specific evidence instead.",
-              "Los intensificadores ('really, truly') dejan al lector preguntándose CÓMO ayuda. Usa evidencia específica.",
+              "'Really' and 'truly' do not tell HOW it helps. Use evidence.",
+              "'Really' y 'truly' no dicen CÓMO ayuda. Usa evidencia.",
             ],
           },
         ],
         respondPrompt: [
-          "3. Respond & Revise: Revise a claim about school recycling or composting using 'because' (evidence) and 'consequently' or 'therefore' (reasoning).",
-          "3. Responder y revisar: Revisa una afirmación sobre reciclaje o compostaje escolar usando 'because' (evidencia) y 'consequently' o 'therefore' (razonamiento).",
+          "3. Respond: Revise a claim about school recycling or composting using 'because' (evidence) and 'consequently' or 'therefore' (reasoning).",
+          "3. Responde: Revisa una afirmación sobre reciclaje o compostaje escolar usando 'because' (evidencia) y 'consequently' o 'therefore' (razonamiento).",
         ],
         frames: [
           "Our school should ___ because audit data show ___. Consequently, ___.",
@@ -683,7 +683,7 @@ const TRACKS = [
     icon: "words",
     domain: "Reading",
     colorClass: "d-reading",
-    title: ["Academic Vocabulary & Word Builder", "Vocabulario académico y constructor de palabras"],
+    title: ["School Words & Word Builder", "Palabras de la escuela y constructor de palabras"],
     klu: "Explain",
     eld: "ELD-SI & ELD-SC · Morphology & Cognates",
     studioHref: (band) => `${BASE}/vocabulary?grades=${band}`,
@@ -714,7 +714,7 @@ const TRACKS = [
           "Word family clue: predict (pre = before, dict = say) · observe / observar (Spanish cognate) · rebuild (re = again, build = make).",
         noticePrompt: [
           "1. Notice: In the science sentence 'We will retest the paper bridge after we strengthen the legs,' what does the prefix 're-' tell you?",
-          "1. Observar: En la oración 'We will retest the paper bridge after we strengthen the legs', ¿qué te indica el prefijo 're-'?",
+          "1. Observa: En la oración 'We will retest the paper bridge after we strengthen the legs', ¿qué te indica el prefijo 're-'?",
         ],
         noticeOptions: [
           {
@@ -722,8 +722,8 @@ const TRACKS = [
             label: ["'re-' means 'again' — the class will test the bridge a second time.", "'re-' significa 'otra vez': la clase probará el puente por segunda vez."],
             ok: true,
             why: [
-              "Spot on! Knowing 're-' = 'again' unlocks hundreds of academic words (retest, reread, rebuild, revise).",
-              "¡Exacto! Saber que 're-' = 'otra vez' desbloquea cientos de palabras académicas (retest, reread, rebuild, revise).",
+              "Yes! 're-' means 'again.' You can see it in many school words (retest, reread, rebuild, revise).",
+              "¡Sí! 're-' significa 'otra vez'. Lo ves en muchas palabras de la escuela (retest, reread, rebuild, revise).",
             ],
           },
           {
@@ -737,8 +737,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: Which English academic word is a true cognate with Spanish 'observar' and means 'to watch carefully'?",
-          "2. Predecir e interactuar: ¿Qué palabra académica en inglés es un cognado verdadero del español 'observar' y significa 'mirar con atención'?",
+          "2. Predict: Which English academic word is a true cognate with Spanish 'observar' and means 'to watch carefully'?",
+          "2. Predice: ¿Qué palabra académica en inglés es un cognado verdadero del español 'observar' y significa 'mirar con atención'?",
         ],
         predictOptions: [
           {
@@ -746,8 +746,8 @@ const TRACKS = [
             label: ["observe (observation) — shares the same root as Spanish observar", "observe (observation) — comparte la misma raíz que el español observar"],
             ok: true,
             why: [
-              "Yes! Your Spanish knowledge is a superpower: observar <-> observe, observación <-> observation.",
-              "¡Sí! Tu conocimiento del español es un superpoder: observar <-> observe, observación <-> observation.",
+              "Yes! Your Spanish helps you here: observar <-> observe, observación <-> observation.",
+              "¡Sí! Tu español te ayuda aquí: observar <-> observe, observación <-> observation.",
             ],
           },
           {
@@ -755,14 +755,14 @@ const TRACKS = [
             label: ["forget", "forget"],
             ok: false,
             why: [
-              "Look for the word that looks and sounds almost identical to 'observar': observe!",
-              "Busca la palabra que se ve y suena casi igual a 'observar': ¡observe!",
+              "Look for the word that looks and sounds like 'observar': observe!",
+              "Busca la palabra que se ve y suena como 'observar': ¡observe!",
             ],
           },
         ],
         respondPrompt: [
-          "3. Respond & Apply: Write one sentence about a science experiment using 'observe', 'predict', or 'retest'.",
-          "3. Responder y aplicar: Escribe una oración sobre un experimento de ciencias usando 'observe', 'predict' o 'retest'.",
+          "3. Respond: Write one sentence about a science experiment using 'observe', 'predict', or 'retest'.",
+          "3. Responde: Escribe una oración sobre un experimento de ciencias usando 'observe', 'predict' o 'retest'.",
         ],
         frames: [
           "Before we retest the ___, we predict that ___.",
@@ -771,12 +771,12 @@ const TRACKS = [
         targetWords: ["observe", "predict", "retest", "rebuild", "because", "experiment"],
       },
       "6-8": {
-        topic: ["Academic Morphology & Nominalization (-tion, -ity, inter-, trans-)", "Morfología académica y nominalización"],
+        topic: ["Word Parts in School Words (-tion, -ity, inter-, trans-)", "Partes de palabras de la escuela (-tion, -ity, inter-, trans-)"],
         audioScript:
           "Morphology clue: evaporate (verb) -> evaporation (noun: the process of evaporating) · investigate -> investigation · Biodiversity (bio = life, diverse + -ity = state of variety).",
         noticePrompt: [
           "1. Notice: How does adding the suffix '-tion' change a verb like 'evaporate' or 'investigate'?",
-          "1. Observar: ¿Cómo cambia un verbo como 'evaporate' o 'investigate' al agregar el sufijo '-tion'?",
+          "1. Observa: ¿Cómo cambia un verbo como 'evaporate' o 'investigate' al agregar el sufijo '-tion'?",
         ],
         noticeOptions: [
           {
@@ -799,8 +799,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: Rewrite 'Because the city conserved water, the reservoir stayed full' using the noun form 'conservation'.",
-          "2. Predecir e interactuar: Reescribe 'Because the city conserved water, the reservoir stayed full' usando el sustantivo 'conservation'.",
+          "2. Predict: Rewrite 'Because the city conserved water, the reservoir stayed full' using the noun form 'conservation'.",
+          "2. Predice: Reescribe 'Because the city conserved water, the reservoir stayed full' usando el sustantivo 'conservation'.",
         ],
         predictOptions: [
           {
@@ -823,8 +823,8 @@ const TRACKS = [
           },
         ],
         respondPrompt: [
-          "3. Respond & Apply: Write an academic sentence using a '-tion' or '-ity' noun (such as evaporation, conservation, investigation, or biodiversity).",
-          "3. Responder y aplicar: Escribe una oración académica usando un sustantivo con '-tion' o '-ity' (como evaporation, conservation, investigation o biodiversity).",
+          "3. Respond: Write an academic sentence using a '-tion' or '-ity' noun (such as evaporation, conservation, investigation, or biodiversity).",
+          "3. Responde: Escribe una oración académica usando un sustantivo con '-tion' o '-ity' (como evaporation, conservation, investigation o biodiversity).",
         ],
         frames: [
           "Our investigation showed that water conservation ___.",
@@ -839,7 +839,7 @@ const TRACKS = [
     icon: "compass",
     domain: "Writing",
     colorClass: "d-writing",
-    title: ["WIDA Key Language Uses Lab", "Laboratorio de Usos Clave del Lenguaje WIDA"],
+    title: ["Inform, Explain, Argue, Narrate", "Informar, explicar, argumentar, narrar"],
     klu: "Narrate · Inform · Explain · Argue",
     eld: "All 5 WIDA 2020 ELD Standards",
     studioHref: (band) => `${BASE}/missions?grades=${band}`,
@@ -858,9 +858,9 @@ const TRACKS = [
         predictPrompt: ["2. Predict: Which language purpose fits ‘Tell what happened when the seed began to grow’?", "2. Predice: ¿Qué propósito del lenguaje va con ‘Cuenta lo que pasó cuando comenzó a crecer la semilla’?"],
         predictOptions: [
           { id: "narrate", label: ["Narrate: tell events in order", "Narrar: contar los hechos en orden"], ok: true, why: ["A story about what happened uses events and time words.", "Un relato de lo que pasó usa hechos y palabras de tiempo."] },
-          { id: "inform", label: ["Inform: name facts about a topic", "Informar: nombrar datos sobre un tema"], ok: false, why: ["Informing shares facts. The prompt asks what happened over time.", "Informar comparte datos. La pregunta pide contar lo que pasó con el tiempo."] },
-          { id: "explain", label: ["Explain: tell how or why something happens", "Explicar: decir cómo o por qué ocurre algo"], ok: false, why: ["Explaining tells how or why. This prompt asks for events in a story.", "Explicar dice cómo o por qué. Esta pregunta pide contar hechos de un relato."] },
-          { id: "argue", label: ["Argue: share a claim and a reason", "Argumentar: compartir una afirmación y una razón"], ok: false, why: ["Arguing gives an idea and a reason. This prompt asks for a story.", "Argumentar da una idea y una razón. Esta pregunta pide un relato."] },
+          { id: "inform", label: ["Inform: name facts about a topic", "Informar: nombrar datos sobre un tema"], ok: false, why: ["Informing gives facts. This question asks what happened over time.", "Informar da datos. Esta pregunta pide lo que pasó con el tiempo."] },
+          { id: "explain", label: ["Explain: tell how or why something happens", "Explicar: decir cómo o por qué ocurre algo"], ok: false, why: ["Explaining tells how or why. This question asks for events in a story.", "Explicar dice cómo o por qué. Esta pregunta pide los sucesos de un cuento."] },
+          { id: "argue", label: ["Argue: share a claim and a reason", "Argumentar: compartir una afirmación y una razón"], ok: false, why: ["Arguing gives an idea and a reason. This question asks for a story.", "Argumentar da una idea y una razón. Esta pregunta pide un cuento."] },
         ],
         respondPrompt: ["3. Respond: Pick a classroom topic. Tell a fact, explain a why, or share an idea with a reason.", "3. Responde: Elige un tema del salón. Di un dato, explica por qué o comparte una idea con una razón."],
         frames: ["I learned that ___.", "___ happens because ___.", "I think ___ because ___."], targetWords: ["tell", "fact", "explain", "because", "first", "idea"],
@@ -871,7 +871,7 @@ const TRACKS = [
           "WIDA Key Language Uses: Narrate tells a story in time order (First, next, suddenly). Inform describes facts and categories (For example, consists of). Explain shows how or why (Because, as a result). Argue makes a claim with evidence (Should, the data show).",
         noticePrompt: [
           "1. Notice: Read this student sentence: 'Our school playground needs a shade sail because the metal slide gets too hot in May.' Which Key Language Use is the student using?",
-          "1. Observar: Lee esta oración: 'Our school playground needs a shade sail because the metal slide gets too hot in May.' ¿Qué Uso Clave del Lenguaje está usando el estudiante?",
+          "1. Observa: Lee esta oración: 'Our school playground needs a shade sail because the metal slide gets too hot in May.' ¿Qué Uso Clave del Lenguaje está usando el estudiante?",
         ],
         noticeOptions: [
           {
@@ -894,8 +894,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: If your science teacher asks 'How does a shadow change from morning to noon?', which Key Language Use and signal word fit best?",
-          "2. Predecir e interactuar: Si tu maestro de ciencias pregunta '¿Cómo cambia una sombra de la mañana al mediodía?', ¿qué Uso Clave y palabra señal encajan mejor?",
+          "2. Predict: If your science teacher asks 'How does a shadow change from morning to noon?', which Key Language Use and signal word fit best?",
+          "2. Predice: Si tu maestro de ciencias pregunta '¿Cómo cambia una sombra de la mañana al mediodía?', ¿qué Uso Clave y palabra señal encajan mejor?",
         ],
         predictOptions: [
           {
@@ -918,8 +918,8 @@ const TRACKS = [
           },
         ],
         respondPrompt: [
-          "3. Respond & Apply: Pick either EXPLAIN (how something works) or ARGUE (what your school should do) and write 1–2 sentences using its signal words!",
-          "3. Responder y aplicar: Elige EXPLAIN (cómo funciona algo) o ARGUE (qué debería hacer tu escuela) y escribe 1 o 2 oraciones usando sus palabras señal.",
+          "3. Respond: Pick either EXPLAIN (how something works) or ARGUE (what your school should do) and write 1–2 sentences using its signal words!",
+          "3. Responde: Elige EXPLAIN (cómo funciona algo) o ARGUE (qué debería hacer tu escuela) y escribe 1 o 2 oraciones usando sus palabras señal.",
         ],
         frames: [
           "[Explain] As the sun moves higher, ___ because ___.",
@@ -933,7 +933,7 @@ const TRACKS = [
           "In WIDA 2020: INFORM defines and classifies ('Wetlands consist of marshes and swamps'). EXPLAIN traces causal mechanisms ('Wetlands prevent flooding because peat soil absorbs storm surge'). ARGUE evaluates competing claims with evidence ('The city council should protect the marsh rather than pave it because...').",
         noticePrompt: [
           "1. Notice: What shifts when a writer moves from EXPLAIN to ARGUE on the same wetland topic?",
-          "1. Observar: ¿Qué cambia cuando un escritor pasa de EXPLAIN (Explicar) a ARGUE (Argumentar) sobre el mismo tema de los humedales?",
+          "1. Observa: ¿Qué cambia cuando un escritor pasa de EXPLAIN (Explicar) a ARGUE (Argumentar) sobre el mismo tema de los humedales?",
         ],
         noticeOptions: [
           {
@@ -956,8 +956,8 @@ const TRACKS = [
           },
         ],
         predictPrompt: [
-          "2. Predict & Interact: Match this social studies prompt to its primary Key Language Use: 'Trace how the Erie Canal lowered shipping costs and accelerated western trade.'",
-          "2. Predecir e interactuar: Une esta consigna de estudios sociales con su Uso Clave principal: 'Trace how the Erie Canal lowered shipping costs and accelerated western trade.'",
+          "2. Predict: Match this social studies prompt to its primary Key Language Use: 'Trace how the Erie Canal lowered shipping costs and accelerated western trade.'",
+          "2. Predice: Une esta consigna de estudios sociales con su Uso Clave principal: 'Trace how the Erie Canal lowered shipping costs and accelerated western trade.'",
         ],
         predictOptions: [
           {
@@ -980,8 +980,8 @@ const TRACKS = [
           },
         ],
         respondPrompt: [
-          "3. Respond & Apply: Write one EXPLAIN sentence (how/why) or one ARGUE sentence (should + evidence) about wetlands or historical trade.",
-          "3. Responder y aplicar: Escribe una oración de EXPLAIN (cómo/por qué) o una de ARGUE (should + evidencia) sobre los humedales o el comercio histórico.",
+          "3. Respond: Write one EXPLAIN sentence (how/why) or one ARGUE sentence (should + evidence) about wetlands or historical trade.",
+          "3. Responde: Escribe una oración de EXPLAIN (cómo/por qué) o una de ARGUE (should + evidencia) sobre los humedales o el comercio histórico.",
         ],
         frames: [
           "Wetlands reduce flood damage because ___; consequently, ___.",
@@ -1007,8 +1007,8 @@ function evaluateDraft(text, lesson, I) {
       matched,
       hasConnector,
       msg: I.T(
-        "Keep going! Write at least one complete sentence (5 or more words) so we can check your language moves.",
-        "¡Sigue adelante! Escribe al menos una oración completa (5 palabras o más) para revisar tus recursos del lenguaje.",
+        "Keep going! Write one full sentence (5 or more words). Then we can check it.",
+        "¡Sigue! Escribe una oración completa (5 o más palabras). Luego podemos revisarla.",
       ),
     };
   }
@@ -1019,8 +1019,8 @@ function evaluateDraft(text, lesson, I) {
       matched,
       hasConnector,
       msg: I.T(
-        `Good start (${words} words)! Revise by adding a signal connector (such as 'because', 'however', or 'therefore') or one key word from the lesson (${lesson.targetWords.slice(0, 3).join(", ")}).`,
-        `¡Buen comienzo (${words} palabras)! Revisa agregando un conector señal (como 'because', 'however' o 'therefore') o una palabra clave de la lección (${lesson.targetWords.slice(0, 3).join(", ")}).`,
+        `Good start (${words} words)! Now add a joining word (such as 'because', 'however', or 'therefore') or a word from the lesson (${lesson.targetWords.slice(0, 3).join(", ")}).`,
+        `¡Buen comienzo (${words} palabras)! Ahora añade una palabra que une ideas (como 'because', 'however' o 'therefore') o una palabra de la lección (${lesson.targetWords.slice(0, 3).join(", ")}).`,
       ),
     };
   }
@@ -1030,8 +1030,8 @@ function evaluateDraft(text, lesson, I) {
     matched,
     hasConnector,
     msg: I.T(
-      `Strong academic response (${words} words)! You used ${matched.length ? `key language (${matched.join(", ")})` : "a clear connector"} to explain your thinking. Ready to apply this skill in full practice!`,
-      `¡Respuesta académica sólida (${words} palabras)! Usaste ${matched.length ? `lenguaje clave (${matched.join(", ")})` : "un conector claro"} para explicar tu razonamiento. ¡Listo para aplicar esta destreza en la práctica completa!`,
+      `Great answer (${words} words)! You used ${matched.length ? `lesson words (${matched.join(", ")})` : "a clear joining word"}. Now try a full activity.`,
+      `¡Muy buena respuesta (${words} palabras)! Usaste ${matched.length ? `palabras de la lección (${matched.join(", ")})` : "una palabra clara que une ideas"}. Ahora prueba una actividad completa.`,
     ),
   };
 }
@@ -1070,12 +1070,12 @@ export async function render(ctx) {
               ? T("Grades 2–3 · Language in Action", "Grados 2–3 · Lenguaje en acción")
               : band === "3-5"
               ? T("Grades 3–5 · Visual Language Discovery", "Grados 3–5 · Descubrimiento visual del lenguaje")
-              : T("Grades 6–8 · Academic Language Studio", "Grados 6–8 · Estudio de lenguaje académico")
+              : T("Grades 6–8 · School Language Studio", "Grados 6–8 · Estudio de lenguaje escolar")
           }</p>
           <h1 tabindex="-1">${T("Interactive Language Learning Engine", "Motor interactivo de aprendizaje del lenguaje")}</h1>
           <p class="lead">${T(
-            "Every explanation is active: Notice a language move, Predict what works, Respond in your own words, get instant coaching, and Apply it in a real activity.",
-            "Cada explicación es activa: Observa un recurso del lenguaje, Predice qué funciona, Responde con tus propias palabras, recibe comentarios al instante y Aplícalo en una actividad real.",
+            "Look at how the language works. Guess an answer. Then write or say your own. You get feedback right away.",
+            "Mira cómo funciona el lenguaje. Adivina una respuesta. Luego escribe o di la tuya. Recibes comentarios enseguida.",
           )}</p>
           <div class="learn-hero-bar">
             ${bandSwitchHTML(band, LEARN_BANDS.filter((b) => ctx.bands.includes(b)), { i18n: I })}
@@ -1126,7 +1126,7 @@ export async function render(ctx) {
           </div>
         </header>
 
-        <section class="learn-stimulus-box" aria-label="${S("Model language stimulus", "Estímulo modelo de lenguaje")}">
+        <section class="learn-stimulus-box" aria-label="${S("Read or listen to this first", "Primero lee o escucha esto")}">
           <div class="learn-stimulus-head">
             <strong>${icon("volume")} ${T("Model Text & Audio Clue", "Texto modelo y pista de audio")}</strong>
             ${
@@ -1210,7 +1210,7 @@ export async function render(ctx) {
             </div>
           </div>
           <label class="field">
-            <span class="visually-hidden">${T("Your practice response", "Tu respuesta de práctica")}</span>
+            <span class="visually-hidden">${T("Your answer", "Tu respuesta")}</span>
             <textarea
               id="learnResponseInput"
               rows="3"
@@ -1221,12 +1221,12 @@ export async function render(ctx) {
           </label>
           <div class="row-actions">
             <button type="button" class="btn btn-primary" data-learn-check>
-              ${icon("check")} ${T("Check & Coach My Response", "Revisar y entrenar mi respuesta")}
+              ${icon("check")} ${T("Check my answer", "Revisar mi respuesta")}
             </button>
             ${
               canSpeak()
                 ? html`<button type="button" class="btn" data-learn-speak-draft>
-                    ${icon("volume")} ${T("Speak my response aloud", "Escuchar mi respuesta")}
+                    ${icon("volume")} ${T("Hear my answer", "Escuchar mi respuesta")}
                   </button>`
                 : ""
             }
@@ -1247,8 +1247,8 @@ export async function render(ctx) {
           <div>
             <h3>${icon("launch")} ${T("4. Apply What You Learned", "4. Aplica lo que aprendiste")}</h3>
             <p class="fine">${T(
-              "Now transfer this move into a full studio task, domain room, or interactive world.",
-              "Ahora transfiere este recurso a una tarea completa de estudio, sala de destrezas o mundo interactivo.",
+              "Now use this skill in a full activity.",
+              "Ahora usa esta destreza en una actividad completa.",
             )}</p>
           </div>
           <div class="row-actions">
@@ -1305,7 +1305,7 @@ export function onClick(e, ctx) {
   if (speakDraftBtn) {
     const text = (document.getElementById("learnResponseInput")?.value || current.draft || "").trim();
     if (!text) {
-      announce(I.S("Write a few words first, then listen to your response.", "Escribe algunas palabras primero y luego escucha tu respuesta."));
+      announce(I.S("Write a few words first. Then listen to your answer.", "Primero escribe unas palabras. Luego escucha tu respuesta."));
       return true;
     }
     speak(text, { rate: 0.92 });

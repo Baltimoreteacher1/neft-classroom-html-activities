@@ -73,7 +73,7 @@ export function wordCardHTML(I, word, glossary, known) {
         ? html`<p lang="en">${entry.def}</p>
             ${entry.es ? html`<p lang="es"><button type="button" class="say-word" data-say-es="${entry.es}" aria-label="Escuchar ${entry.es}">${icon("volume")}</button> <strong>${entry.es}</strong>${entry.esDef ? html`: ${entry.esDef}` : ""}</p>` : ""}`
         : html`<p class="fine">
-            ${I.T("This word is not in our word list yet. Ask a partner or look at the words around it.", "Esta palabra todavía no está en nuestra lista. Pregunta a un compañero o mira las palabras de alrededor.")}
+            ${I.T("We do not have this word yet. Ask a partner, or look at the words near it.", "Todavía no tenemos esta palabra. Pregunta a un compañero o mira las palabras cercanas.")}
           </p>`
     }
     <button
@@ -118,8 +118,8 @@ export function placementIntroHTML(I) {
     <h2 id="ldPlace">${I.T("Find my starting step", "Encontrar mi peldaño inicial")}</h2>
     <p class="fine">
       ${I.T(
-        "Read up to five short texts on your own. The steps move up or down after each one, and you finish on your practice step. Do it alone: help from someone else makes the starting step wrong.",
-        "Lee hasta cinco textos cortos por tu cuenta. Los peldaños suben o bajan después de cada uno y terminas en tu peldaño de práctica. Hazlo solo o sola: la ayuda de otra persona hace que el peldaño inicial no sea el correcto.",
+        "Read up to five short texts. After each one, the next may be easier or harder. At the end, you get your starting step. Do this part alone, so the step fits you.",
+        "Lee hasta cinco textos cortos. Después de cada uno, el próximo puede ser más fácil o más difícil. Al final recibes tu escalón de inicio. Haz esta parte solo, para que el escalón sea el correcto para ti.",
       )}
     </p>
     <button type="button" class="btn" data-ld-place-start>${I.T("Start", "Empezar")}</button>
@@ -140,7 +140,7 @@ export function placementResultHTML(I, placement, band) {
       ${I.T(`Your practice step: ${placement.result} of ${LADDER_STEPS}`, `Tu peldaño de práctica: ${placement.result} de ${LADDER_STEPS}`)}
     </p>
     <p>
-      ${I.T("The ladder now starts here. This is a practice step on this device, not a reading level, a Lexile measure or a WIDA level.", "La escalera ahora empieza aquí. Es un peldaño de práctica en este dispositivo, no un nivel de lectura, una medida Lexile ni un nivel de WIDA.")}
+      ${I.T("You start here now. This is a practice step on this device. It is not a reading level, a Lexile measure or a WIDA level.", "Ahora empiezas aquí. Es un escalón de práctica en este dispositivo. No es un nivel de lectura, una medida Lexile ni un nivel de WIDA.")}
     </p>
     <div class="gm-actions">
       <button class="btn btn-primary" type="button" data-ld-next>

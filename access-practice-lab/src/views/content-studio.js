@@ -45,9 +45,9 @@ const LEVELS = [
 
 const LENSES = [
   { id: "off", en: "Lens Off", es: "Sin lente" },
-  { id: "discourse", en: "Discourse Connectors", es: "Conectores del discurso" },
+  { id: "discourse", en: "Joining Words", es: "Palabras que unen" },
   { id: "sentence", en: "Sentence Moves", es: "Movimientos de oración" },
-  { id: "words", en: "Academic Words", es: "Palabras académicas" },
+  { id: "words", en: "School Words", es: "Palabras de la escuela" },
 ];
 
 const KLU_VERB_ES = {
@@ -245,7 +245,7 @@ function selfCheckHTML(unit, draft) {
     </div>
     <div class="cs-check-groups">
       <div class="cs-check-group">
-        <p class="cs-check-label">${I.T("Target Connectors", "Conectores objetivo")}</p>
+        <p class="cs-check-label">${I.T("Joining Words", "Palabras que unen")}</p>
         <div class="cs-check-pills">
           ${connectors.map((c) => {
             const hit = phraseUsedInDraft(draft, c);
@@ -253,7 +253,7 @@ function selfCheckHTML(unit, draft) {
               type="button"
               class="cs-chip cs-chip-conn ${hit ? "is-used" : ""}"
               data-cs-insert="${c} "
-              title="${I.S(`Insert "${c}" into your response`, `Insertar "${c}" en tu respuesta`)}"
+              title="${I.S(`Add "${c}" to your answer`, `Añadir "${c}" a tu respuesta`)}"
             >
               ${hit ? icon("check") : raw('<span class="cs-chip-plus" aria-hidden="true">+</span>')}
               <span lang="en">${c}</span>
@@ -262,7 +262,7 @@ function selfCheckHTML(unit, draft) {
         </div>
       </div>
       <div class="cs-check-group">
-        <p class="cs-check-label">${I.T("Academic Words", "Palabras académicas")}</p>
+        <p class="cs-check-label">${I.T("School Words", "Palabras de la escuela")}</p>
         <div class="cs-check-pills">
           ${words.map((w) => {
             const hit = phraseUsedInDraft(draft, w);
@@ -270,7 +270,7 @@ function selfCheckHTML(unit, draft) {
               type="button"
               class="cs-chip cs-chip-word ${hit ? "is-used" : ""}"
               data-cs-insert="${w} "
-              title="${I.S(`Insert "${w}" into your response`, `Insertar "${w}" en tu respuesta`)}"
+              title="${I.S(`Add "${w}" to your answer`, `Añadir "${w}" a tu respuesta`)}"
             >
               ${hit ? icon("check") : raw('<span class="cs-chip-plus" aria-hidden="true">+</span>')}
               <span lang="en">${w}</span>
@@ -369,14 +369,14 @@ function hubHTML(units, state) {
         <h1 tabindex="-1">${I.T("Leveled Reading & Language Studio", "Estudio de lectura nivelada y lenguaje")}</h1>
         <p class="cs-lead">
           ${I.T(
-            "Explore 18 cross-curricular units in Science, Social Studies, ELA, and Math. Switch live between Support, Steady, and Stretch texts, turn on the WIDA Language Lens, tap academic vocabulary, and build your own response.",
-            "Explora 18 unidades transversales de Ciencias, Estudios Sociales, Artes del Lenguaje y Matemáticas. Cambia en vivo entre textos de Apoyo, Firme y Desafío, activa el Lente de Lenguaje WIDA, toca el vocabulario académico y construye tu propia respuesta.",
+            "Pick a topic from Science, Social Studies, Reading or Math. Choose an easier or harder text. Tap a word to learn it. Then write your own answer.",
+            "Elige un tema de Ciencias, Estudios Sociales, Lectura o Matemáticas. Escoge un texto más fácil o más difícil. Toca una palabra para aprenderla. Luego escribe tu propia respuesta.",
           )}
         </p>
         <p class="cs-fine">
           ${I.T(
-            "Untimed practice on this device. Support, Steady, and Stretch are reading choices—not grades, test labels, or placements.",
-            "Práctica sin reloj en este dispositivo. Apoyo, Firme y Desafío son opciones de lectura, no calificaciones ni ubicaciones.",
+            "There is no timer. Support, Steady and Stretch are kinds of text you can pick. They are not grades or test levels.",
+            "No hay reloj. Apoyo, Firme y Desafío son tipos de texto que puedes elegir. No son notas ni niveles de prueba.",
           )}
         </p>
       </div>
@@ -550,13 +550,13 @@ function unitHTML(unit, prog, state, units) {
           </p>
           <div class="cs-objective-lists">
             <div>
-              <span class="cs-objective-sub">${I.T("Target Connectors:", "Conectores objetivo:")}</span>
+              <span class="cs-objective-sub">${I.T("Joining words:", "Palabras que unen:")}</span>
               <span class="cs-objective-chips">
                 ${connectors.map((c) => html`<span class="cs-mark-chip cs-mark-discourse" lang="en">${c}</span>`)}
               </span>
             </div>
             <div>
-              <span class="cs-objective-sub">${I.T("Academic Words:", "Palabras académicas:")}</span>
+              <span class="cs-objective-sub">${I.T("School words:", "Palabras de la escuela:")}</span>
               <span class="cs-objective-chips">
                 ${targetWords.map((w) => html`<span class="cs-mark-chip cs-mark-words" lang="en">${w}</span>`)}
               </span>
@@ -674,8 +674,8 @@ function unitHTML(unit, prog, state, units) {
           ? html`<p class="cs-linefocus-hint" role="status">
               ${icon("volume")}
               ${I.T(
-                "Line Focus is on: tap any sentence below to highlight and hear that sentence aloud.",
-                "Enfoque por oración activado: toca cualquier oración abajo para resaltarla y escucharla.",
+                "Tap a sentence below. It lights up and you can hear it.",
+                "Toca una oración abajo. Se ilumina y puedes oírla.",
               )}
             </p>`
           : ""
@@ -713,7 +713,7 @@ function unitHTML(unit, prog, state, units) {
 
     <!-- Bespoke Visual Diagram -->
     <section class="cs-panel" aria-labelledby="csDiagramHeading">
-      <h2 id="csDiagramHeading">${icon("worlds")} ${I.T("Visual Concept Diagram", "Diagrama visual del concepto")}</h2>
+      <h2 id="csDiagramHeading">${icon("worlds")} ${I.T("Picture of the Idea", "Dibujo de la idea")}</h2>
       <figure class="cs-diagram-frame">
         ${raw(renderDiagramSVG(unit.diagram, I.mode))}
         <figcaption class="cs-diagram-cap">${I.TO(unit.summary)}</figcaption>
@@ -723,7 +723,7 @@ function unitHTML(unit, prog, state, units) {
     <!-- Interactive Tap-to-Gloss Academic Vocabulary -->
     <section class="cs-panel" aria-labelledby="csVocabHeading">
       <div class="cs-panel-head">
-        <h2 id="csVocabHeading">${icon("words")} ${I.T("Academic Vocabulary", "Vocabulario académico")}</h2>
+        <h2 id="csVocabHeading">${icon("words")} ${I.T("School Words", "Palabras de la escuela")}</h2>
         <span class="cs-fine">${I.T("Tap a word to hear it and open its meaning.", "Toca una palabra para escucharla y ver su significado.")}</span>
       </div>
       <div class="cs-vocab-grid">
@@ -762,7 +762,7 @@ function unitHTML(unit, prog, state, units) {
               </div>
               <p class="cs-vocab-def">${I.TO(activeVocabObj.def)}</p>
               <p class="cs-vocab-ex">
-                <em>${I.T("In context:", "En contexto:")}</em> <span lang="en">“${activeVocabObj.example}”</span>
+                <em>${I.T("In a sentence:", "En una oración:")}</em> <span lang="en">“${activeVocabObj.example}”</span>
               </p>
             </div>`
           : ""
@@ -771,7 +771,7 @@ function unitHTML(unit, prog, state, units) {
       <table class="cs-print-vocab-table">
         <thead>
           <tr>
-            <th>${I.T("Academic Word", "Palabra académica")}</th>
+            <th>${I.T("School Word", "Palabra de la escuela")}</th>
             <th>Español</th>
             <th>${I.T("Meaning", "Significado")}</th>
           </tr>
@@ -791,7 +791,7 @@ function unitHTML(unit, prog, state, units) {
     <!-- 3-Question Comprehension & Evidence Check -->
     <section class="cs-panel" aria-labelledby="csQuizHeading">
       <div class="cs-panel-head">
-        <h2 id="csQuizHeading">${icon("evidence")} ${I.T("Comprehension & Evidence Check", "Comprobación de comprensión y evidencia")}</h2>
+        <h2 id="csQuizHeading">${icon("evidence")} ${I.T("Check What You Understand", "Revisa lo que entiendes")}</h2>
         <span class="cs-quiz-tally" role="status">
           ${I.T(`${rightCount} of ${unit.questions.length} verified`, `${rightCount} de ${unit.questions.length} verificadas`)}
         </span>
@@ -837,8 +837,8 @@ function unitHTML(unit, prog, state, units) {
               ${icon("star")}
               <span>
                 ${I.T(
-                  "All three evidence checks verified! Now put these language moves into your own words below.",
-                  "¡Las tres comprobaciones de evidencia están verificadas! Ahora usa estos movimientos del lenguaje en tus propias palabras abajo.",
+                  "You got all three right! Now say it in your own words below.",
+                  "¡Acertaste las tres! Ahora dilo abajo con tus propias palabras.",
                 )}
               </span>
             </div>`
@@ -849,7 +849,7 @@ function unitHTML(unit, prog, state, units) {
     <!-- Speaking & Writing Transfer Studio -->
     <section class="cs-panel" aria-labelledby="csTransferHeading">
       <div class="cs-panel-head">
-        <h2 id="csTransferHeading">${icon("writing")} ${I.T("Speaking & Writing Transfer Studio", "Estudio de transferencia oral y escrita")}</h2>
+        <h2 id="csTransferHeading">${icon("writing")} ${I.T("Say It or Write It", "Dilo o escríbelo")}</h2>
         <span class="cs-badge cs-badge-band">
           ${I.T(levelMeta.en, levelMeta.es)}
         </span>
@@ -858,7 +858,7 @@ function unitHTML(unit, prog, state, units) {
 
       <div class="cs-frames-block">
         <p class="cs-control-label">
-          ${I.T("Sentence Frames (tap to add to your response):", "Marcos de oración (toca para agregar a tu respuesta):")}
+          ${I.T("Sentence starters (tap one to add it to your answer):", "Inicios de oración (toca uno para añadirlo a tu respuesta):")}
         </p>
         <div class="cs-frame-list">
           ${frames.map(
@@ -901,13 +901,13 @@ function unitHTML(unit, prog, state, units) {
       }
 
       <label class="cs-textarea-wrap">
-        <span class="cs-control-label">${I.T("Your Response (write or rehearse aloud)", "Tu respuesta (escribe o practica en voz alta)")}</span>
+        <span class="cs-control-label">${I.T("Your Answer (write it or say it out loud)", "Tu respuesta (escríbela o dila en voz alta)")}</span>
         <textarea
           class="cs-textarea"
           rows="5"
           lang="en"
           data-cs-draft
-          placeholder="${I.S("Write your response here, or tap a frame or word chip to start...", "Escribe tu respuesta aquí, o toca un marco o ficha de palabra para empezar...")}"
+          placeholder="${I.S("Write your answer here. Or tap a sentence starter or a word to begin...", "Escribe tu respuesta aquí. O toca un inicio de oración o una palabra para empezar...")}"
         >${prog.draft}</textarea>
       </label>
 
@@ -923,7 +923,7 @@ function unitHTML(unit, prog, state, units) {
 
       <div class="cs-transfer-actions">
         <button type="button" class="cs-btn cs-btn-primary" data-cs-speak-draft>
-          ${icon("speaking")} ${I.T("Hear my response aloud", "Escuchar mi respuesta en voz alta")}
+          ${icon("speaking")} ${I.T("Hear my answer", "Escuchar mi respuesta")}
         </button>
         <button type="button" class="cs-btn cs-btn-ghost" data-cs-clear-draft>
           ${I.T("Clear draft", "Borrar borrador")}

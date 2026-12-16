@@ -585,7 +585,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   }
   // Restore/import/clear actions may replace preferences outside this module.
   app.prefs = getPrefs();
-  document.documentElement.style.setProperty("--lab-scale", "1");
+  document.documentElement.style.removeProperty("--lab-scale"); // back to the size set in ds.css
   // ?lang= and ?support= make any link a complete starting point; they are remembered like ?grades= is, so a
   // refresh (or a link without them) keeps the learner's choice. Game support is read again in views/games.js.
   {
@@ -1137,7 +1137,7 @@ async function leaveStaleShell() {
 async function boot() {
   if (await leaveStaleShell()) return;
   initStartFresh();
-  document.documentElement.style.setProperty("--lab-scale", "1");
+  document.documentElement.style.removeProperty("--lab-scale"); // back to the size set in ds.css
   try {
     await loadIndex();
     app.bands = await availableBands();

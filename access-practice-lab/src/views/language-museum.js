@@ -76,7 +76,7 @@ function flashlight() {
   const active = S.visited.length ? S.visited[S.visited.length - 1] : null;
   const spot = FLASHLIGHT_HOTSPOTS.find((h) => h.id === active) || null;
   return html`
-    <p class="lsx-lead">Move the flashlight across the painting. Every glowing point names something in the harbor. Open all five to finish the tour.</p>
+    <p class="lsx-lead">Move the flashlight over the painting. Tap each glowing point to learn a word. Open all five to finish.</p>
     <div class="lsx-tour">
       <div class="lsx-canvas">
         <img src="${IMG}/museum_light_motion_1797162200347.jpg" width="1376" height="768" alt="Luminist painting of a harbor at golden dusk with a lighthouse beam, sailboats, pier lanterns and seabirds" />
@@ -96,10 +96,10 @@ function flashlight() {
             ${frameBlock("Mentor example", spot.mentorExample, "is-mentor")}
             <div class="lsx-meta"><span>${S.visited.length} of ${FLASHLIGHT_HOTSPOTS.length} points found</span></div>
           </article>`
-        : html`<aside class="lsx-hint">${icon("info")} <p>Choose a glowing point on the painting to reveal a word, its cognates, and a sentence frame.</p></aside>`}
+        : html`<aside class="lsx-hint">${icon("info")} <p>Tap a glowing point on the painting. You will see a word and a sentence starter.</p></aside>`}
     </div>
     ${S.visited.length === FLASHLIGHT_HOTSPOTS.length
-      ? html`<p class="lsx-done">${icon("check")} Tour complete. Write one sentence of your own in your notebook using a word you found.</p>`
+      ? html`<p class="lsx-done">${icon("check")} You finished! Pick a word you found. Write your own sentence with it in your notebook.</p>`
       : ""}`;
 }
 
@@ -107,7 +107,7 @@ function flashlight() {
 function harbor() {
   const state = S.harbor;
   return html`
-    <p class="lsx-lead">Five clues are hidden in the harbor research station. Read each station, then answer the inference question.</p>
+    <p class="lsx-lead">There are five clues here. Read each one. Then answer the question.</p>
     <div class="lsx-harbor">
       <div class="lsx-canvas">
         <img src="${IMG}/museum_harbor_clues_1797162201349.jpg" width="1200" height="896" alt="Watercolor harbor research station with numbered crates, a weather vane, a tidepool, a research vessel and an approaching ferry" />
@@ -154,7 +154,7 @@ function greenhouse() {
   const complete = chosen.length === puzzle.orderedTiles.length;
   const byId = Object.fromEntries(chosen.map((id) => [id, true]));
   return html`
-    <p class="lsx-lead">Grow a complete sentence. Choose the parts in the right order: who or what, then the action, then more detail.</p>
+    <p class="lsx-lead">Build a full sentence. Pick the parts in order: who or what, the action, then more detail.</p>
     <article class="lsx-gh">
       <div class="lsx-gh-art"><img src="${IMG}/museum_greenhouse_syntax_1797162202076.jpg" width="1200" height="896" alt="Editorial botanical illustration of a glass conservatory with citrus trees, ferns and terracotta pots" /></div>
       <div class="lsx-gh-body">
@@ -175,7 +175,7 @@ function greenhouse() {
         ${S.gh?.checked && S.gh.id === puzzle.id
           ? html`<p class="lsx-fb${S.gh.right ? " is-right" : " is-wrong"}">${S.gh.right
               ? html`${icon("check")} Exactly. ${puzzle.grammarTip}`
-              : html`Not yet. Compare the order of your parts. A sentence names who or what first, then tells what happens. Try once more.`}</p>`
+              : html`Not yet. Look at the order. First say who or what. Then say what happens. Try again.`}</p>`
           : ""}
         <p class="lsx-tip">${icon("info")} ${puzzle.grammarTip}</p>
       </div>
@@ -187,7 +187,7 @@ function sound() {
   const track = SOUND_SIGNAL_TRACKS.find((t) => t.gradeBand === S.band) || SOUND_SIGNAL_TRACKS[0];
   const st = S.sound[track.id] || {};
   return html`
-    <p class="lsx-lead">Listen to the curator, answer one question, then say the idea in your own words.</p>
+    <p class="lsx-lead">Listen to the museum guide. Answer one question. Then say the idea in your own words.</p>
     <article class="lsx-sound">
       <header class="lsx-sound-head">
         <p class="lsx-eyebrow">${track.domain} · ${track.speakerRole}</p>
@@ -220,7 +220,7 @@ function sound() {
           <button type="button" class="btn btn-primary" data-lsx-sound-save="${track.id}">${icon("check")} Save my answer</button>
           <button type="button" class="btn" data-lsx-say="${track.speakingFrame}">${icon("speaking")} Hear the frame</button>
         </div>
-        ${st.saved ? html`<p class="lsx-fb is-right">${icon("check")} Saved on this device. Try the same question again tomorrow without the frame.</p>` : ""}
+        ${st.saved ? html`<p class="lsx-fb is-right">${icon("check")} Saved on this device. Tomorrow, try this question again without the sentence starter.</p>` : ""}
       </div>
     </article>`;
 }
@@ -231,7 +231,7 @@ function wordmachine() {
   const opt = (list) => list.map((x) => html`<option value="${x.id}" ${m[list === PREFIXES ? "prefix" : list === ROOTS ? "root" : "suffix"] === x.id ? "selected" : ""}>${x.part}${x.meaning && x.meaning !== "Base form" && x.meaning !== "Base root only" ? ` — ${x.meaning}` : ""}</option>`);
   const match = MORPHOLOGY_DICTIONARY.find((d) => d.prefixId === m.prefix && d.rootId === m.root && d.suffixId === m.suffix);
   return html`
-    <p class="lsx-lead">Choose a prefix, a root and a suffix. The machine shows you the academic word you built — and its cousins in other languages.</p>
+    <p class="lsx-lead">Pick a beginning (prefix), a middle (root) and an ending (suffix). See the word you built. See words like it in other languages.</p>
     <div class="lsx-machine">
       <div class="lsx-slots">
         <label>Prefix<select data-lsx-morph="prefix">${opt(PREFIXES)}</select></label>

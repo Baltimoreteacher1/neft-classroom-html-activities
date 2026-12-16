@@ -79,7 +79,7 @@ export function rhythmHTML(I, state, practice = practiceDays()) {
       ${n ? I.T(`You showed up on ${n} ${n === 1 ? "day" : "days"} this week.`, `Practicaste ${n} ${n === 1 ? "día" : "días"} esta semana.`) : I.T("A new week starts fresh. Begin whenever you like.", "Una semana nueva empieza desde cero. Empieza cuando quieras.")}
     </p>
     <p class="fine">
-      ${weeks > 1 ? I.T(`${weeks} weeks in a row with some practice. `, `${weeks} semanas seguidas con algo de práctica. `) : ""}${I.T("Any number of days is a good number. Rest days count too, and a week off never takes anything away.", "Cualquier cantidad de días está bien. Los días de descanso también cuentan y una semana sin practicar nunca quita nada.")}
+      ${weeks > 1 ? I.T(`${weeks} weeks in a row with some practice. `, `${weeks} semanas seguidas con algo de práctica. `) : ""}${I.T("Practice on any days you want. Days off are okay. You never lose anything.", "Practica los días que quieras. Los días de descanso están bien. Nunca pierdes nada.")}
     </p>
   </section>`;
 }
@@ -141,7 +141,7 @@ function listenStep(ctx, I, w, day, done) {
   >
     ${stepHead(I, "listen", done, 2)}
     <p>
-      ${I.T("Play the clip as many times as you like. Then answer one question.", "Escucha el audio las veces que quieras. Luego responde una pregunta.")}
+      ${I.T("Play the clip as many times as you want. Then answer one question.", "Pon el audio todas las veces que quieras. Luego responde una pregunta.")}
     </p>
     <div class="row-actions">
       <button type="button" class="btn btn-primary" data-say="${e.clip}">
@@ -180,7 +180,7 @@ function listenStep(ctx, I, w, day, done) {
       <p lang="en">${e.clip}</p>
       <p lang="es" class="fine">${e.clipEs}</p>
       <p class="fine">
-        ${I.T("Using the words counts as support. It stays in your record as supported practice.", "Usar las palabras cuenta como apoyo. Queda en tu registro como práctica con apoyo.")}
+        ${I.T("If you open the words, we note that you used help.", "Si abres las palabras, anotamos que usaste ayuda.")}
       </p>
     </details>
   </section>`;
@@ -219,7 +219,7 @@ ${text}</textarea>
       </button>
       ${saved ? html`<span class="wu-saved" role="status">${icon("check")} ${I.T("Saved on this device", "Guardada en este dispositivo")}</span>` : ""}
     </div>
-    ${saved ? html`<p class="fine" role="status">${used ? I.T(`You used the word "${w.entry.w}". Read your sentence aloud in the next step.`, `Usaste la palabra "${w.entry.w}". Lee tu oración en voz alta en el siguiente paso.`) : I.T(`Try to use "${w.entry.w}" in your sentence. You can change it and save again.`, `Intenta usar "${w.entry.w}" en tu oración. Puedes cambiarla y guardar otra vez.`)}</p>` : ""}
+    ${saved ? html`<p class="fine" role="status">${used ? I.T(`You used the word "${w.entry.w}". Read your sentence aloud in the next step.`, `Usaste la palabra "${w.entry.w}". Lee tu oración en voz alta en el siguiente paso.`) : I.T(`Try to use the word "${w.entry.w}" in your sentence. You can change it and save again.`, `Intenta usar la palabra "${w.entry.w}" en tu oración. Puedes cambiarla y guardar otra vez.`)}</p>` : ""}
   </section>`;
 }
 
@@ -259,7 +259,7 @@ function finishPanel(ctx, I, band) {
       ${icon("sparkle")} ${I.T("Your warm-up is complete.", "Tu calentamiento está completo.")}
     </h2>
     <p>
-      ${I.T("Nice work. A new warm-up is ready tomorrow, and the days you skip never count against you.", "Buen trabajo. Mañana hay un calentamiento nuevo y los días que no practiques nunca cuentan en tu contra.")}
+      ${I.T("Good work! Come back tomorrow for a new warm-up. It is okay to skip a day.", "¡Buen trabajo! Vuelve mañana para un calentamiento nuevo. Está bien saltarse un día.")}
     </p>
     <div class="row-actions">
       <a class="btn btn-primary" href="${BASE}/library${q}"
@@ -321,7 +321,7 @@ export async function render(ctx) {
             ${I.T("Daily Language Warm-Up", "Calentamiento diario de lenguaje")}
           </h1>
           <p class="lead">
-            ${I.T("A new word, a short listen, one sentence and one rehearsal. Work in any order, and stop whenever you need to.", "Una palabra nueva, una escucha corta, una oración y un ensayo. Trabaja en cualquier orden y para cuando lo necesites.")}
+            ${I.T("Learn one word. Listen to a short clip. Write one sentence. Say it out loud. You can do these in any order.", "Aprende una palabra. Escucha un audio corto. Escribe una oración. Dila en voz alta. Puedes hacerlo en cualquier orden.")}
           </p>
           <p class="fine" aria-live="polite">
             ${formatDate(iso, { weekday: "long", month: "long", day: "numeric" })} ·
@@ -343,7 +343,7 @@ export async function render(ctx) {
         </ol>
         ${complete ? finishPanel(ctx, I, band) : ""}
         <p class="fine wu-note">
-          ${I.T("The warm-up is practice. It is not a test, and it does not estimate an ACCESS result. Your sentences stay on this device.", "El calentamiento es práctica. No es una prueba ni estima un resultado de ACCESS. Tus oraciones se quedan en este dispositivo.")}
+          ${I.T("This is practice. It is not a test. It does not guess your ACCESS score. Your sentences stay on this device.", "Esto es práctica. No es una prueba. No adivina tu puntaje de ACCESS. Tus oraciones se quedan en este dispositivo.")}
         </p>
       </article>`,
   };
@@ -404,8 +404,8 @@ export async function onClick(e, ctx) {
       finishIfComplete(ctx, r.day, iso, I);
     } else {
       ui.feedback = I.S(
-        "Not yet. Play the clip again and listen for the detail in the question.",
-        "Todavía no. Escucha el audio otra vez y busca el detalle de la pregunta.",
+        "Not yet. Play the clip again. Listen for what the question asks.",
+        "Todavía no. Pon el audio otra vez. Escucha lo que pide la pregunta.",
       );
       announce(ui.feedback);
     }

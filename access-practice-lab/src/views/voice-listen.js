@@ -122,12 +122,12 @@ function transcriptHTML(I, key, parts, audio) {
       ${
         audio
           ? I.T(
-              "Reading is a different skill from listening. Try the audio first. If you read, play the audio again while you follow the words.",
-              "Leer es una destreza distinta de escuchar. Prueba primero el audio. Si lees, vuelve a reproducir el audio mientras sigues las palabras.",
+              "Listen first. You can read the words if you need to. Then play it again and follow the words.",
+              "Primero escucha. Puedes leer las palabras si lo necesitas. Luego ponlo otra vez y sigue las palabras.",
             )
           : I.T(
-              "This browser cannot play read-aloud, so you can read what was said. Ask your teacher or a partner to read it aloud if you can.",
-              "Este navegador no puede leer en voz alta, así que puedes leer lo que se dijo. Pide a tu docente o a un compañero que lo lea en voz alta si puedes.",
+              "This browser cannot read aloud. Read the words here, or ask your teacher or a partner to read them to you.",
+              "Este navegador no puede leer en voz alta. Lee las palabras aquí o pide a tu docente o a un compañero que te las lea.",
             )
       }
     </p>
@@ -207,7 +207,7 @@ export function listenCardHTML(
               </div>
             </div>
             <p class="fine lc-status" id="lc-status-${key}" data-lc-status role="status">
-              ${n ? I.T(`Played ${n} time${n === 1 ? "" : "s"}. Listen as many times as you need.`, `Reproducido ${n} ${n === 1 ? "vez" : "veces"}. Escucha todas las veces que necesites.`) : I.T("Press Listen. You can replay it, slow it down, or replay one part.", "Presiona Escuchar. Puedes repetirlo, hacerlo más lento o repetir una parte.")}
+              ${n ? I.T(`Played ${n} time${n === 1 ? "" : "s"}. Listen as many times as you need.`, `Reproducido ${n} ${n === 1 ? "vez" : "veces"}. Escucha todas las veces que necesites.`) : I.T("Press Listen. You can play it again, make it slower, or play one part.", "Presiona Escuchar. Puedes ponerlo otra vez, hacerlo más lento o poner una parte.")}
             </p>
             ${
               parts.length > 1
@@ -246,7 +246,7 @@ export function listenCardHTML(
         ? html`<div class="lc-check">
             <h3 class="lc-check-title">${I.T("Did you catch it?", "¿Lo entendiste?")}</h3>
             <p class="fine">
-              ${I.T("Answer before you plan. A wrong answer shows you where to listen again.", "Responde antes de planear. Una respuesta incorrecta te muestra dónde escuchar otra vez.")}
+              ${I.T("Answer these questions first. If you miss one, listen to that part again. Then plan.", "Primero responde estas preguntas. Si fallas una, escucha esa parte otra vez. Luego planea.")}
             </p>
             ${checks.map((q, i) => questionHTML(I, key, q, i, parts))}
           </div>`

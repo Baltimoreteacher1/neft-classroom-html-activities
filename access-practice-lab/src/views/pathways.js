@@ -289,8 +289,8 @@ async function startBook(ctx, I, stageId) {
     );
   } catch {
     ui.bookNote = I.S(
-      "This device could not save a book right now. Try again, or ask your teacher.",
-      "Este dispositivo no pudo guardar un libro ahora. Intenta de nuevo o pregunta a tu docente.",
+      "We could not save a book now. Try again, or ask your teacher.",
+      "No pudimos guardar un libro ahora. Inténtalo otra vez o pregunta a tu docente.",
     );
     ctx.rerender();
   }
@@ -305,16 +305,16 @@ async function share(ctx, I) {
     runs.runs[pathway.runKey].sharedAt = new Date().toISOString();
     saveRuns(runs);
     ui.shareNote = I.S(
-      "Sent. Your teacher can read the whole pathway in the class review queue.",
-      "Enviado. Tu docente puede leer toda la ruta en la cola de revisión de la clase.",
+      "Sent! Your teacher can read all your work from this path.",
+      "¡Enviado! Tu docente puede leer todo tu trabajo de esta ruta.",
     );
   } else
     ui.shareNote =
       res.reason === "no-class"
         ? I.S("Join your class first, then share.", "Primero únete a tu clase y luego comparte.")
         : I.S(
-            "It did not send (no connection to the class). Your work is still saved on this device. Try again later.",
-            "No se envió (sin conexión con la clase). Tu trabajo sigue guardado en este dispositivo. Intenta más tarde.",
+            "It did not send. Your work is still saved on this device. Try again later.",
+            "No se envió. Tu trabajo sigue guardado en este dispositivo. Inténtalo más tarde.",
           );
   ctx.rerender();
 }

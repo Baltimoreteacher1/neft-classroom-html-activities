@@ -382,8 +382,8 @@ function printCards(words) {
       h1{font-size:1.4rem}
       .card{border:1px solid #94a3b8;border-radius:10px;padding:12px;margin:0 0 12px;break-inside:avoid}
       h2{margin:0 0 4px;font-size:1.3rem}
-      .meta{color:#475569;font-size:.85rem;margin:0 0 6px}
-      .frame{font-size:.85rem;color:#334155}
+      .meta{color:#475569;font-size:1rem;margin:0 0 6px}
+      .frame{font-size:1rem;color:#334155}
     </style></head><body><h1>Vocabulary cards</h1>${words
       .map(
         (item) => `<article class="card"><h2>${safe(item.word)}</h2>

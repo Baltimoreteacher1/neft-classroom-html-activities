@@ -23,10 +23,10 @@ export function render(ctx) {
       <section class="cls-page" aria-labelledby="clsTitle">
         <header class="cls-head">
           <h1 id="clsTitle" tabindex="-1">${I.T("My class", "Mi clase")}</h1>
-          <p>${I.T("Join your teacher's class to keep your practice on every device, see what your teacher assigned, and hear voice notes about your speaking. It is optional: the lab works without it.", "Únete a la clase de tu maestro o maestra para tener tu práctica en todos tus dispositivos, ver las tareas asignadas y escuchar notas de voz sobre tu expresión oral. Es opcional: el laboratorio funciona sin esto.")}</p>
+          <p>${I.T("Join your teacher's class. Then you can see your work on any device. You can see what your teacher gave you and hear voice notes. You do not have to join to use the lab.", "Únete a la clase de tu docente. Así puedes ver tu trabajo en cualquier dispositivo. Puedes ver lo que tu docente te dio y oír notas de voz. No tienes que unirte para usar el laboratorio.")}</p>
         </header>
         <div id="clsRoot" data-nsr-ignore></div>
-        <p class="fine">${I.T("Practice is practice. It is not a test and does not estimate an ACCESS result. Your teacher sees counts of what you practiced, never your recordings unless you send one.", "La práctica es práctica. No es una prueba ni estima un resultado de ACCESS. Tu maestro o maestra ve cuántas cosas practicaste, y nunca tus grabaciones a menos que tú envíes una.")}</p>
+        <p class="fine">${I.T("This is practice. It is not a test. It does not guess your ACCESS score. Your teacher sees how much you practiced. Your teacher hears a recording only if you send it.", "Esto es práctica. No es una prueba. No adivina tu puntaje de ACCESS. Tu docente ve cuánto practicaste. Tu docente oye una grabación solo si la envías.")}</p>
       </section>`,
   };
 }
@@ -92,7 +92,7 @@ export function mount(root, ctx) {
       "form",
       { class: `cls-card ${withKey ? "cls-signin" : "cls-join"}`, novalidate: true },
       el("h2", {}, withKey ? S("Sign back in", "Volver a entrar") : S("Join your class", "Unirse a tu clase")),
-      withKey ? el("p", { class: "fine" }, S("Joined before on another computer? Use the same class code, nickname and student key to get your own work back.", "¿Ya te uniste en otra computadora? Usa el mismo código de clase, apodo y clave de estudiante para recuperar tu trabajo.")) : null,
+      withKey ? el("p", { class: "fine" }, S("Did you join before on another computer? Type the same class code, nickname and student key. You will get your work back.", "¿Te uniste antes en otra computadora? Escribe el mismo código de clase, apodo y clave. Recuperarás tu trabajo.")) : null,
       el("label", { for: fid("Code") }, S("Class code (6 letters and numbers)", "Código de clase (6 letras y números)")),
       code,
       el("label", { for: fid("Alias") }, S("Your nickname (not your full name)", "Tu apodo (no tu nombre completo)")),
@@ -222,7 +222,7 @@ export function mount(root, ctx) {
       if (pending) {
         confirmPanel(
           S("Some work has not reached your class yet", "Parte de tu trabajo aún no llegó a tu clase"),
-          [S("This computer is offline or the class did not answer. If you sign out now, your newest work on this computer will be lost.", "Esta computadora no tiene conexión o la clase no respondió. Si sales ahora, se perderá tu trabajo más reciente en esta computadora.")],
+          [S("This computer cannot reach your class right now. If you sign out now, you will lose your newest work on this computer.", "Esta computadora no puede conectarse con tu clase ahora. Si sales ahora, perderás tu trabajo más nuevo en esta computadora.")],
           [[S("Try again", "Intentar de nuevo"), () => signOut(false), true], [S("Sign out anyway", "Salir de todos modos"), () => signOut(true)]],
         );
         return;
@@ -239,8 +239,8 @@ export function mount(root, ctx) {
     confirmPanel(
       S("Sign out on this computer?", "¿Salir en esta computadora?"),
       [
-        S("Your work is saved to your class. Signing out removes your class sign-in and your practice from this computer, so the next student starts fresh.", "Tu trabajo está guardado en tu clase. Al salir se quitan tu ingreso a la clase y tu práctica de esta computadora, para que el siguiente estudiante empiece de cero."),
-        S(`To sign back in on any computer you need: class code ${link.code}, nickname ${link.alias}, and your student key. Lost the key? Your teacher can reset it.`, `Para volver a entrar en cualquier computadora necesitas: el código de clase ${link.code}, el apodo ${link.alias} y tu clave de estudiante. ¿Perdiste la clave? Tu maestro o maestra puede restablecerla.`),
+        S("Your work is saved to your class. Sign out to clear your work from this computer. Then the next student can start.", "Tu trabajo está guardado en tu clase. Sal para borrar tu trabajo de esta computadora. Luego el próximo estudiante puede empezar."),
+        S(`To sign in again, you need your class code ${link.code}, your nickname ${link.alias}, and your student key. Lost your key? Your teacher can give you a new one.`, `Para entrar otra vez necesitas tu código de clase ${link.code}, tu apodo ${link.alias} y tu clave. ¿Perdiste tu clave? Tu docente puede darte una nueva.`),
       ],
       [[S("Sign out and clear this computer", "Salir y borrar esta computadora"), () => signOut(false), true]],
     );
@@ -249,7 +249,7 @@ export function mount(root, ctx) {
   function askLeave() {
     confirmPanel(
       S("Leave this class on this device?", "¿Salir de esta clase en este dispositivo?"),
-      [S("Your practice stays here and the class keeps its copy. Your work stops saving to the class.", "Tu práctica se queda aquí y la clase guarda su copia. Tu trabajo deja de guardarse en la clase.")],
+      [S("Your work stays here. Your class keeps its copy. New work will not go to your class.", "Tu trabajo se queda aquí. Tu clase guarda su copia. El trabajo nuevo no irá a tu clase.")],
       [[S("Leave class", "Salir de la clase"), (close) => { leaveClass(); setInfo(null); close(); draw(); }, true]],
     );
   }
@@ -271,7 +271,7 @@ export function mount(root, ctx) {
     }
     if (shownKey)
       host.append(
-        el("section", { class: "cls-card cls-key", role: "alert" }, el("h2", {}, S("Write down your student key", "Anota tu clave de estudiante")), el("p", { class: "cls-keybig" }, shownKey), el("p", {}, S("You will not see it again. You need it to rejoin from another device. Your teacher can reset it.", "No la volverás a ver. La necesitas para volver a entrar desde otro dispositivo. Tu maestro o maestra puede restablecerla.")), el("button", { type: "button", class: "btn", onclick: () => { shownKey = ""; draw(); } }, S("I wrote it down", "Ya la anoté"))),
+        el("section", { class: "cls-card cls-key", role: "alert" }, el("h2", {}, S("Write down your student key", "Anota tu clave de estudiante")), el("p", { class: "cls-keybig" }, shownKey), el("p", {}, S("Write this key down. You will not see it again. You need it to join on another device. Your teacher can give you a new one.", "Anota esta clave. No la verás otra vez. La necesitas para unirte en otro dispositivo. Tu docente puede darte una nueva.")), el("button", { type: "button", class: "btn", onclick: () => { shownKey = ""; draw(); } }, S("I wrote it down", "Ya la anoté"))),
       );
     host.append(
       assignmentCards(),

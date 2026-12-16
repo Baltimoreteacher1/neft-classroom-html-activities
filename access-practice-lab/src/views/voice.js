@@ -71,8 +71,8 @@ function hubHTML(ctx, I) {
           ? I.T("Listen, then retell", "Escucha y vuelve a contar")
           : I.T("Read, then retell", "Lee y vuelve a contar"),
       desc: I.T(
-        "Take in a short source, plan, then say it in your own words.",
-        "Escucha o lee una fuente corta, planea y dilo con tus propias palabras.",
+        "Listen or read. Make a plan. Then say it in your own words.",
+        "Escucha o lee. Haz un plan. Luego dilo con tus propias palabras.",
       ),
       done: v.retell?.[r.id] ? I.S("Done", "Hecho") : "",
     }),
@@ -126,7 +126,7 @@ function hubHTML(ctx, I) {
           </p>
           <h1 tabindex="-1">${I.T("Voice Lab", "Laboratorio de voz")}</h1>
           <p class="lead">
-            ${I.T("Short workouts for your speaking voice and your listening ear. Hear a model, say it yourself, and compare. Nothing is timed, and nothing here is a score.", "Ejercicios cortos para tu voz y tu oído. Escucha un modelo, dilo tú y compara. Nada tiene tiempo límite y nada aquí es un puntaje.")}
+            ${I.T("Listen to someone speak. Say it yourself. Then compare. There is no timer and no score.", "Escucha a alguien hablar. Dilo tú. Luego compara. No hay reloj ni puntaje.")}
           </p>
         </div>
         <div class="room-hero-art">

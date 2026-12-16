@@ -911,7 +911,7 @@ try {
   );
   await page.click('[data-bridge-transfer-explain] button[type="submit"]');
   ok(
-    await page.getByRole("heading", { name: "Investigation complete" }).isVisible(),
+    await page.getByRole("heading", { name: "You finished" }).isVisible(),
     "complete math-language revision and transfer journey",
   );
 

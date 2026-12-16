@@ -25,20 +25,20 @@ const DOMAIN_ICONS = {
 
 const DOMAIN_DESCRIPTIONS = {
   Listening: [
-    "Follow spoken academic instructions, identify key details, and comprehend oral narratives and science reports.",
-    "Sigue instrucciones orales académicas, identifica detalles clave y comprende narraciones y reportes de ciencias.",
+    "Listen to directions, stories and science reports. Find the important details.",
+    "Escucha instrucciones, cuentos e informes de ciencias. Busca los detalles importantes.",
   ],
   Reading: [
-    "Read informational and narrative texts across science, social studies, math, and language arts with instant evidence checks.",
-    "Lee textos informativos y narrativos de ciencias, estudios sociales, matemáticas y lengua con comprobación de evidencia.",
+    "Read stories and facts about science, social studies, math and reading. Check your answers right away.",
+    "Lee cuentos y datos de ciencias, estudios sociales, matemáticas y lectura. Revisa tus respuestas enseguida.",
   ],
   Speaking: [
-    "Listen to student audio models, structure responses with academic frames, and record spoken answers.",
-    "Escucha modelos de audio de estudiantes, estructura respuestas con marcos académicos y graba tus intervenciones.",
+    "Listen to a student's answer. Use sentence starters to plan yours. Then record it.",
+    "Escucha la respuesta de un estudiante. Usa inicios de oración para planear la tuya. Luego grábala.",
   ],
   Writing: [
-    "Construct sentences, paragraphs, and multi-paragraph reports with vocabulary banks, sentence frames, and rubrics.",
-    "Construye oraciones, párrafos e informes con bancos de palabras, estructuras de oraciones y rúbricas.",
+    "Write sentences and paragraphs. Use the word bank, sentence starters and checklists.",
+    "Escribe oraciones y párrafos. Usa el banco de palabras, los inicios de oración y las listas.",
   ],
   "Model-Test": [
     "Simulate full standardized testing sessions with authentic multi-part item formats and timing.",
@@ -49,7 +49,7 @@ const DOMAIN_DESCRIPTIONS = {
 const EARLY_DOMAIN_DESCRIPTIONS = {
   Listening: ["Hear a short story or directions, then choose the picture or detail that fits.", "Escucha un cuento breve o instrucciones y elige la imagen o el detalle correcto."],
   Reading: ["Use pictures and short texts to find words, details, and ideas.", "Usa imágenes y textos breves para encontrar palabras, detalles e ideas."],
-  Speaking: ["Look, listen, and say what you notice. Record or speak to a grown-up.", "Observa, escucha y cuenta lo que notas. Graba tu voz o habla con una persona adulta."],
+  Speaking: ["Look and listen. Say what you see. Record it, or tell a grown-up.", "Mira y escucha. Di lo que ves. Grábalo o díselo a un adulto."],
   Writing: ["Draw, label, and write words or sentences. Print a page when you want to use a pencil.", "Dibuja, escribe etiquetas y forma palabras u oraciones. Imprime una página si quieres usar lápiz."],
 };
 
@@ -57,7 +57,7 @@ const TYPE_LABELS = {
   multipleChoice: ["Choose", "Elige"],
   multiSelect: ["Choose all", "Elige todas"],
   sort: ["Sort", "Clasifica"],
-  order: ["Sequence", "Ordena"],
+  order: ["Put in Order", "Poner en orden"],
   cloze: ["Fill in", "Completa"],
   hotText: ["Evidence", "Evidencia"],
   constructed: ["Constructed Response", "Respuesta escrita"],
@@ -363,13 +363,13 @@ function liveWorkbenchHTML(I, band, duoSets = [], extSets = []) {
                 </div>
                 <span class="duo-step-pill">${duoSet.area} · ${duoSet.kind}</span>
               </div>
-              <p class="fine"><strong>${I.T("Quick Challenge — Upgrade this everyday sentence:", "Reto rápido — Mejora esta oración cotidiana:")}</strong></p>
+              <p class="fine"><strong>${I.T("Make this sentence stronger:", "Haz más fuerte esta oración:")}</strong></p>
               <blockquote class="prep-prompt">
                 <p lang="en">${duoSet.forge.starter}</p>
                 ${hearPairHTML(I, duoSet.forge.starter)}
               </blockquote>
               <div class="duo-lined-tray">
-                <span class="duo-tray-label">${I.T("Tap 3 clauses in order to forge the academic sentence:", "Toca 3 cláusulas en orden para forjar la oración académica:")}</span>
+                <span class="duo-tray-label">${I.T("Tap 3 parts in order to build a longer sentence:", "Toca 3 partes en orden para construir una oración más larga:")}</span>
                 <div class="duo-placed-row">
                   ${inlineDuoPlaced.length
                     ? inlineDuoPlaced.map(
@@ -414,7 +414,7 @@ function liveWorkbenchHTML(I, band, duoSets = [], extSets = []) {
                   ? html`<div class="feedback ${inlineDuoChecked ? "is-right" : "is-hint"}" role="status" style="margin-top:0.75rem;">
                       <p class="fb-title">
                         ${icon(inlineDuoChecked ? "check" : "retry")}
-                        ${inlineDuoChecked ? I.T("Nicely done! Academic sentence forged.", "¡Muy bien! Oración académica forjada.") : I.T("Almost! Pick the three strongest academic clauses in order.", "¡Casi! Elige las tres cláusulas académicas más sólidas en orden.")}
+                        ${inlineDuoChecked ? I.T("You built a longer sentence!", "¡Construiste una oración más larga!") : I.T("Almost! Pick three parts. Tap them in order.", "¡Casi! Elige tres partes. Tócalas en orden.")}
                       </p>
                       <p class="prep-model" lang="en">${duoSet.forge.model} ${hearPairHTML(I, duoSet.forge.model)}</p>
                     </div>`
@@ -428,13 +428,13 @@ function liveWorkbenchHTML(I, band, duoSets = [], extSets = []) {
                 <div class="ext-monitor-head">
                   <span class="ext-avatar-chip">${icon("teacher")}</span>
                   <div>
-                    <strong class="ext-monitor-title">${I.T("Instructor Prompt", "Consigna docente")} · ${extSet.title}</strong>
+                    <strong class="ext-monitor-title">${I.T("Question", "Pregunta")} · ${extSet.title}</strong>
                     <span class="fine">${extSet.area} · ${extSet.kind}</span>
                   </div>
                 </div>
                 <p class="ext-prompt-script" lang="en">${extSet.scene.teacherPrompt}</p>
                 <div class="ext-monitor-controls">
-                  ${hearPairHTML(I, extSet.scene.teacherPrompt, I.T("Play Prompt", "Escuchar consigna"))}
+                  ${hearPairHTML(I, extSet.scene.teacherPrompt, I.T("Hear the Question", "Escuchar la pregunta"))}
                 </div>
               </div>
               <div class="ext-exemplar-box">
@@ -453,7 +453,7 @@ function liveWorkbenchHTML(I, band, duoSets = [], extSets = []) {
               <div class="ext-radar-panel">
                 <p class="ext-radar-title">
                   ${icon("sparkle")}
-                  <strong>${I.T("Live WIDA Language Radar (tap any word or connector to add it):", "Radar de lenguaje WIDA en vivo (toca para agregar):")}</strong>
+                  <strong>${I.T("Tap a word to add it to your answer:", "Toca una palabra para añadirla a tu respuesta:")}</strong>
                 </p>
                 <div class="ext-radar-group">
                   ${extSet.turn3.words.map((w) => {
@@ -472,13 +472,13 @@ function liveWorkbenchHTML(I, band, duoSets = [], extSets = []) {
               </div>
               ${recorderHTML(`wb-ext-${extSet.id}`, { recording: isRecording(`wb-ext-${extSet.id}`) })}
               <label class="prep-write" for="wbExtInput">
-                <strong>${I.T("Type or dictate your spoken response:", "Escribe o dicta tu respuesta oral:")}</strong>
+                <strong>${I.T("Say or type your answer:", "Di o escribe tu respuesta:")}</strong>
               </label>
               <textarea
                 id="wbExtInput"
                 class="prep-textarea"
                 rows="3"
-                placeholder="${I.S("Speak or type here to test the live WIDA radar…", "Habla o escribe aquí para probar el radar WIDA en vivo…")}"
+                placeholder="${I.S("Say or type your answer here…", "Di o escribe tu respuesta aquí…")}"
               >${inlineExtText}</textarea>
               <div class="row-actions" style="margin-top:0.75rem;">
                 <a class="btn btn-primary" href="${BASE}/access-prep/extempore-speak/${extSet.id}?grades=${band}">
@@ -560,7 +560,7 @@ function domainChoicesHTML(I, band, defaultPicker, activitiesByDomain, domainCou
         <a class="prep-domain-card is-wida" href="${BASE}/wida-tests${clusterForBand(band) ? `?cluster=${clusterForBand(band)}` : ""}" data-domain="wida-tests">
           <span class="prep-domain-card-ico">${icon("tests")}</span>
           <span class="prep-domain-card-name">${I.T("WIDA ACCESS Practice Tests", "Pruebas de práctica WIDA ACCESS")}</span>
-          <span class="prep-domain-card-blurb">${I.T("Take a full practice test in the ACCESS order: Listening, Reading, Speaking, then Writing.", "Haz una prueba de práctica completa en el orden de ACCESS: comprensión auditiva, lectura, expresión oral y escritura.")}</span>
+          <span class="prep-domain-card-blurb">${I.T("Take a full practice test in this order: Listening, Reading, Speaking, Writing.", "Haz una prueba de práctica completa en este orden: escuchar, leer, hablar y escribir.")}</span>
           <span class="prep-domain-card-go">${I.T("Start a practice test", "Empezar una prueba de práctica")} ${icon("arrow-right")}</span>
         </a>
       </li>
@@ -591,7 +591,7 @@ function moreToolsHTML(I, band, defaultPicker, duoSets = [], extSets = []) {
       <div class="lp-disclosure-body">
         <div class="prep-more-group">
           <h3>${I.T("Simulated Testing", "Pruebas simuladas")}</h3>
-          <p class="prep-section-lede">${I.T("Full-length simulated test sittings with timing.", "Sesiones completas de examen con temporizador.")}</p>
+          <p class="prep-section-lede">${I.T("Full practice tests with a timer.", "Pruebas de práctica completas con reloj.")}</p>
           <p class="row-actions">
             <a class="btn small" href="${BASE}/tests?grades=${defaultPicker}">${I.T("Practice Tests", "Pruebas de práctica")}</a>
             <a class="btn small" href="${BASE}/assess?grades=${defaultPicker}">${I.T("Assessment Simulator", "Simulador de evaluación")}</a>
@@ -600,7 +600,7 @@ function moreToolsHTML(I, band, defaultPicker, duoSets = [], extSets = []) {
         </div>
         <div class="prep-more-group prep-builders">
           <h3 id="prepBuildersH">${I.T("Skill builders & interactive labs", "Constructores de destrezas y laboratorios interactivos")}</h3>
-          <p class="prep-builders-lede">${I.T("Short, guided practice for the moves ACCESS tasks reward — including our Micro-Drills and Speaking Lab. Untimed, with help at every step.", "Práctica corta y guiada para las destrezas que premian las tareas de ACCESS, incluyendo nuestros Microejercicios y el Laboratorio oral. Sin tiempo y con ayuda en cada paso.")}</p>
+          <p class="prep-builders-lede">${I.T("Short practice for skills you use on ACCESS. No timer. You can open help at every step.", "Práctica corta de destrezas que usas en ACCESS. Sin reloj. Puedes abrir ayuda en cada paso.")}</p>
           <ul class="prep-builder-cards">${PREP_SKILL_LIST.map((s) => cardHTML(s))}</ul>
         </div>
         <div class="prep-more-group">
@@ -724,8 +724,8 @@ export async function render(ctx) {
           <p class="prep-hero-lede">
             ${early
               ? I.T(
-                  `Practice for ${activeMeta.label} in Listening, Reading, Speaking, and Writing. Pictures, read-aloud directions, and short tasks help you begin. This is original practice, not an official test.`,
-                  `Práctica para ${activeMeta.labelEs} en comprensión auditiva, lectura, expresión oral y escritura. Las imágenes, las instrucciones leídas en voz alta y las tareas breves te ayudan a empezar. Es práctica original, no una prueba oficial.`,
+                  `Practice for ${activeMeta.label} in Listening, Reading, Speaking and Writing. Pictures and read-aloud directions help you. We made this practice. It is not an official test.`,
+                  `Práctica para ${activeMeta.labelEs} para escuchar, leer, hablar y escribir. Las imágenes y las instrucciones en voz alta te ayudan. Nosotros hicimos esta práctica. No es una prueba oficial.`,
                 )
               : I.T(
                   `Practice for ${activeMeta.label}. Work in every domain with ACCESS-style prompt formats, tiered scaffolds, and classroom studios. This is original practice, not an official test.`,
@@ -770,9 +770,9 @@ export async function render(ctx) {
         <section class="prep-all-activities" aria-labelledby="prepAllH">
           <h2 id="prepAllH">${I.T(`All activities (${totalActivitiesInBand})`, `Todas las actividades (${totalActivitiesInBand})`)}</h2>
           <div class="prep-filter-bar">
-            <div class="prep-domain-filters lp-tabs" role="tablist" aria-label="${I.S("Filter by language domain", "Filtrar por dominio lingüístico")}">
+            <div class="prep-domain-filters lp-tabs" role="tablist" aria-label="${I.S("Pick a skill", "Elige una destreza")}">
               <button type="button" role="tab" aria-selected="${String(currentDomainFilter === "all")}" data-prep-domain="all">
-                ${I.T("All Domains", "Todos")} (${totalActivitiesInBand})
+                ${I.T("All Skills", "Todas las destrezas")} (${totalActivitiesInBand})
               </button>
               ${availableDomains.map(
                 (d) => html`<button type="button" role="tab" aria-selected="${String(currentDomainFilter === d)}" data-prep-domain="${d}">

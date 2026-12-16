@@ -159,7 +159,7 @@ export async function render(ctx) {
               (k) => html`<button
                 type="button"
                 class="tlp-btn ${k.id === kernelItem.id ? "tlp-btn-primary" : "tlp-btn-ghost"}"
-                style="min-height:34px;padding:0.35rem 0.85rem;font-size:0.82rem"
+                style="min-height:34px;padding:0.35rem 0.85rem;font-size:1rem"
                 data-kernel-id="${k.id}"
               >
                 ${k.subject} · ${k.klu}
@@ -202,9 +202,9 @@ export async function render(ctx) {
                 <div class="tlp-slot" data-slot-key="${s.key}" tabindex="0" role="button" aria-label="${s.label}">
                   <div class="tlp-actions-row" style="justify-content:space-between">
                     <span class="tlp-eyebrow" style="margin:0">${s.label}</span>
-                    <button type="button" class="tlp-icon-btn" style="min-height:24px;padding:0 0.45rem;font-size:0.75rem" data-slot-clear="${s.key}" hidden aria-label="Remove ${s.label}">✕</button>
+                    <button type="button" class="tlp-icon-btn" style="min-height:24px;padding:0 0.45rem;font-size:1rem" data-slot-clear="${s.key}" hidden aria-label="Remove ${s.label}">✕</button>
                   </div>
-                  <span data-slot-val class="tlp-muted" style="font-size:0.86rem">Choose a phrase card</span>
+                  <span data-slot-val class="tlp-muted" style="font-size:1rem">Choose a phrase card</span>
                 </div>
               `,
             )}

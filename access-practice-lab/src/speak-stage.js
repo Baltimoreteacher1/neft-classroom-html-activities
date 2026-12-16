@@ -99,13 +99,13 @@ export function speakStageHTML(a, I) {
         ? html`<div class="ss-tray no-print">
             <p class="ss-lead">
               <span class="ss-badge" aria-hidden="true">+</span
-              >${I.T("Say it, see it. Tap a word as you say it. It lands on the picture.", "Dilo y velo. Toca una palabra mientras la dices. Cae en la imagen.")}
+              >${I.T("Say a word. Tap it. The word lands on the picture.", "Di una palabra. Tócala. La palabra cae en la imagen.")}
             </p>
             <ul class="ss-words" aria-label="${I.S("Words to say", "Palabras para decir")}">
               ${words.map((w) => html`<li><button type="button" class="ss-word" data-ss-word="${w}" data-say="${w}">${w}</button></li>`)}
             </ul>
             <p class="ss-help fine" data-ss-help>
-              ${I.T("Drag a word, or use the arrow keys to move it. Delete takes it off.", "Arrastra una palabra o usa las flechas para moverla. Suprimir la quita.")}
+              ${I.T("Drag a word to move it, or use the arrow keys. Press Delete to take it off.", "Arrastra una palabra para moverla o usa las flechas. Presiona Suprimir para quitarla.")}
               <button type="button" class="ss-clear ghost small" data-ss-clear>
                 ${I.T("Clear the picture", "Limpiar la imagen")}
               </button>

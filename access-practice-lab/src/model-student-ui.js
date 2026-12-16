@@ -55,12 +55,12 @@ export function modelStudentHTML(key, model, I) {
                 ${done ? I.T(`Hear ${name} again`, `Escuchar a ${name} otra vez`) : I.T(`Hear ${name} first`, `Escucha primero a ${name}`)}
               </button>`
             : html`<span class="fine"
-                >${I.T("Read-aloud is not available here. Read the model line, or ask your teacher to say it.", "La lectura en voz alta no está disponible aquí. Lee la frase modelo o pide a tu docente que la diga.")}</span
+                >${I.T("The computer cannot read this aloud here. Read it yourself, or ask your teacher to say it.", "La computadora no puede leer esto en voz alta aquí. Léelo tú o pide a tu docente que lo diga.")}</span
               >`
         }
       </div>
       <p class="ms-turn" role="status">
-        ${done ? I.T(`Now it is your turn. Use your own words, and speak about as long as ${name} — or longer.`, `Ahora te toca a ti. Usa tus propias palabras y habla más o menos lo mismo que ${name}, o más.`) : ""}
+        ${done ? I.T(`Now it is your turn. Use your own words. Talk as long as ${name}, or longer.`, `Ahora es tu turno. Usa tus propias palabras. Habla tanto como ${name}, o más.`) : ""}
       </p>
     </div>
   </section>`;
@@ -142,8 +142,8 @@ export function lengthMeterHTML(key, model, youSeconds, I, { rate = 1 } = {}) {
     </div>
     <p class="len-advice">${I.T(advice[0], advice[1])}</p>
     <p class="fine">
-      ${estimated ? I.T("The model's time is estimated from its words. Press its play button to measure it on this device.", "El tiempo del modelo se calcula a partir de sus palabras. Presiona su botón para medirlo en este dispositivo.") : ""}
-      ${I.T("This compares length only. It is not a speed goal or a score.", "Esto solo compara la duración. No es una meta de velocidad ni un puntaje.")}
+      ${estimated ? I.T("This time is a guess from the number of words. Press play to get the real time.", "Este tiempo es un cálculo según el número de palabras. Presiona reproducir para ver el tiempo real.") : ""}
+      ${I.T("This shows only how long you talked. It is not a speed goal or a score.", "Esto solo muestra cuánto hablaste. No es una meta de velocidad ni un puntaje.")}
     </p>
   </figure>`;
 }

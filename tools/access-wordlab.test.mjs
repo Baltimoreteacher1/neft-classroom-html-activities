@@ -229,7 +229,7 @@ test("builder works from the keyboard: tiles add to slots, slots remove, check g
   if (target.p.join("") !== [...target.p].reverse().join("")) {
     click(wl, ctx, m.root, "[data-wl-check-build]");
     m = await mount(wl, ctx);
-    assert.match(m.root.querySelector(".wl-feedback").textContent, /Those parts|spell/);
+    assert.match(m.root.querySelector(".wl-feedback").textContent, /You made/);
   }
   click(wl, ctx, m.root, "[data-wl-bclear]");
   m = await mount(wl, ctx);
@@ -296,7 +296,10 @@ test("detective case: wrong chunk gets a hint without the answer; right chunks u
   m = await mount(wl, ctx);
   click(wl, ctx, m.root, "[data-wl-clue-check]");
   m = await mount(wl, ctx);
-  assert.match(m.root.querySelector(".wl-feedback").textContent, /clue|part|Look again/i);
+  assert.match(
+    m.root.querySelector(".wl-feedback").textContent,
+    /clue|part|Those words do not tell/i,
+  );
   assert.equal(m.root.querySelector("[data-wl-detans]"), null);
   click(wl, ctx, m.root, `[data-wl-chunk="${wrongIdx}"]`);
   m = await mount(wl, ctx);

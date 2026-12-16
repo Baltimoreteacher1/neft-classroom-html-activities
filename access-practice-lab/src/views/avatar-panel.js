@@ -12,8 +12,8 @@ export function avatarPanelHTML(I, studio, look) {
     <h2 id="avatarTitle">${icon("star")} ${I.T("My explorer", "Mi explorador")}</h2>
     <p class="fine">
       ${I.T(
-        "Finish a mission to unlock a piece for your explorer. More finished missions open world scenes. Everything stays on this device, and every lesson stays open either way.",
-        "Termina una misión para desbloquear una pieza para tu explorador. Más misiones terminadas abren escenas de los mundos. Todo se queda en este dispositivo y todas las lecciones siguen abiertas.",
+        "Finish a mission to get a new piece for your explorer. Finish more missions to open new scenes. Every lesson is always open. Your work stays on this device.",
+        "Termina una misión para recibir una pieza nueva para tu explorador. Termina más misiones para abrir escenas nuevas. Todas las lecciones están siempre abiertas. Tu trabajo se queda en este dispositivo.",
       )}
     </p>
     <div

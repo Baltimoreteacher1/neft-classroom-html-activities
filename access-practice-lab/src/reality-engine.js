@@ -98,21 +98,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["notebook", "art rack", "because", "wet paint", "instead", "dry", "Shelf B"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: Mr. Ortiz walks straight to Shelf B in the Art Room, retrieves the dry terrarium notebook, and invites you to lead the afternoon frog observation!",
-              "CONSECUENCIA DESBLOQUEADA: ¡El Sr. Ortiz va directo al Estante B en el salón de arte, recupera el cuaderno seco del terrario y te invita a dirigir la observación de ranas!",
+              "What happens next: Mr. Ortiz walks straight to Shelf B in the Art Room, retrieves the dry terrarium notebook, and invites you to lead the afternoon frog observation!",
+              "Lo que pasa ahora: ¡El Sr. Ortiz va directo al Estante B en el salón de arte, recupera el cuaderno seco del terrario y te invita a dirigir la observación de ranas!",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: Mr. Ortiz says, 'You gave me a good start, but I still need both WHERE the notebook is and WHY it was taken there so I check the right place.'",
-              "SEGUIMIENTO DEL PERSONAJE: El Sr. Ortiz dice: 'Me diste un buen comienzo, pero aún necesito saber DÓNDE está el cuaderno y POR QUÉ lo llevaron allí para buscar en el lugar correcto.'",
+              "Mr. Ortiz says, 'You gave me a good start, but I still need both WHERE the notebook is and WHY it was taken there so I check the right place.'",
+              "El Sr. Ortiz dice: 'Me diste un buen comienzo, pero aún necesito saber DÓNDE está el cuaderno y POR QUÉ lo llevaron allí para buscar en el lugar correcto.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: Mr. Ortiz asks, 'Could you clarify which room has the notebook and what clue proves it?'",
-              "EL PERSONAJE PIDE ACLARACIÓN: El Sr. Ortiz pregunta: '¿Podrías aclarar qué salón tiene el cuaderno y qué pista lo demuestra?'",
+              "Mr. Ortiz asks, 'Could you clarify which room has the notebook and what clue proves it?'",
+              "El Sr. Ortiz pregunta: '¿Podrías aclarar qué salón tiene el cuaderno y qué pista lo demuestra?'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: A student leaves a microscope slide by the window. Write or say one sentence explaining what might happen and why.",
-            "Paso de aplicación nueva: Un estudiante deja un portaobjetos junto a la ventana. Escribe o di una oración explicando qué podría pasar y por qué.",
+            "Try a new one: A student leaves a microscope slide by the window. Write or say one sentence explaining what might happen and why.",
+            "Prueba uno nuevo: Un estudiante deja un portaobjetos junto a la ventana. Escribe o di una oración explicando qué podría pasar y por qué.",
           ],
         },
         {
@@ -171,21 +171,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["switch", "because", "assembly", "microphone", "hallway", "flip", "daily"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: Mr. Ortiz flips Switch 3 to Daily Mode—the chime rings clearly through Hallway C and your morning broadcast goes live!",
-              "CONSECUENCIA DESBLOQUEADA: ¡El Sr. Ortiz cambia el Interruptor 3 al Modo Diario, el timbre suena con claridad en el Pasillo C y tu transmisión sale al aire!",
+              "What happens next: Mr. Ortiz flips Switch 3 to Daily Mode—the chime rings clearly through Hallway C and your morning broadcast goes live!",
+              "Lo que pasa ahora: ¡El Sr. Ortiz cambia el Interruptor 3 al Modo Diario, el timbre suena con claridad en el Pasillo C y tu transmisión sale al aire!",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: Mr. Ortiz asks, 'I see part of the issue, but tell me both WHY it was muted and WHICH switch we need to change.'",
-              "SEGUIMIENTO DEL PERSONAJE: El Sr. Ortiz pregunta: 'Veo parte del problema, pero dime POR QUÉ estaba en silencio y QUÉ interruptor debemos cambiar.'",
+              "Mr. Ortiz asks, 'I see part of the issue, but tell me both WHY it was muted and WHICH switch we need to change.'",
+              "El Sr. Ortiz pregunta: 'Veo parte del problema, pero dime POR QUÉ estaba en silencio y QUÉ interruptor debemos cambiar.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: Mr. Ortiz says, 'Should I replace the microphone batteries or check the control panel switch? Explain using the clue.'",
-              "EL PERSONAJE PIDE ACLARACIÓN: El Sr. Ortiz dice: '¿Debo cambiar las baterías del micrófono o revisar el interruptor del panel? Explica usando la pista.'",
+              "Mr. Ortiz says, 'Should I replace the microphone batteries or check the control panel switch? Explain using the clue.'",
+              "El Sr. Ortiz dice: '¿Debo cambiar las baterías del micrófono o revisar el interruptor del panel? Explica usando la pista.'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: Explain why checking a checklist step-by-step helps a team solve problems faster.",
-            "Paso de aplicación nueva: Explica por qué revisar una lista paso a paso ayuda a un equipo a resolver problemas más rápido.",
+            "Try a new one: Explain why checking a checklist step-by-step helps a team solve problems faster.",
+            "Prueba uno nuevo: Explica por qué revisar una lista paso a paso ayuda a un equipo a resolver problemas más rápido.",
           ],
         },
       ],
@@ -257,21 +257,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["whereas", "although", "condensation", "chiller pipe", "window sill", "because", "evidence"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: Mr. Ortiz closes the overhead chiller valve and relocates the rare maps from Table 4 before any historical documents are lost!",
-              "CONSECUENCIA DESBLOQUEADA: ¡El Sr. Ortiz cierra la válvula superior y reubica los mapas históricos de la Mesa 4 antes de que se dañen los documentos!",
+              "What happens next: Mr. Ortiz closes the overhead chiller valve and relocates the rare maps from Table 4 before any historical documents are lost!",
+              "Lo que pasa ahora: ¡El Sr. Ortiz cierra la válvula superior y reubica los mapas históricos de la Mesa 4 antes de que se dañen los documentos!",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: Mr. Ortiz says, 'You named the pipe, but the facilities director still thinks the window leaked. Add evidence showing why the window theory is wrong.'",
-              "SEGUIMIENTO DEL PERSONAJE: El Sr. Ortiz dice: 'Mencionaste la tubería, pero el director aún cree que fue la ventana. Agrega evidencia que demuestre por qué no fue la ventana.'",
+              "Mr. Ortiz says, 'You named the pipe, but the facilities director still thinks the window leaked. Add evidence showing why the window theory is wrong.'",
+              "El Sr. Ortiz dice: 'Mencionaste la tubería, pero el director aún cree que fue la ventana. Agrega evidencia que demuestre por qué no fue la ventana.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: Mr. Ortiz asks, 'Which specific sensor evidence proves where the water came from?'",
-              "EL PERSONAJE PIDE ACLARACIÓN: El Sr. Ortiz pregunta: '¿Qué evidencia específica del sensor demuestra de dónde vino el agua?'",
+              "Mr. Ortiz asks, 'Which specific sensor evidence proves where the water came from?'",
+              "El Sr. Ortiz pregunta: '¿Qué evidencia específica del sensor demuestra de dónde vino el agua?'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: Why is it important for investigators to explain both why their claim is supported AND why an alternative explanation fails?",
-            "Paso de aplicación nueva: ¿Por qué es importante que los investigadores expliquen tanto la evidencia a favor de su afirmación como por qué falla una explicación alternativa?",
+            "Try a new one: Why is it important for investigators to explain both why their claim is supported AND why an alternative explanation fails?",
+            "Prueba uno nuevo: ¿Por qué es importante que los investigadores expliquen tanto la evidencia a favor de su afirmación como por qué falla una explicación alternativa?",
           ],
         },
         {
@@ -330,21 +330,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["although", "because", "banner", "sunlight", "voltage", "circuit", "therefore"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: The stage crew shifts the banner two meters east—Team Atlas's solar tracker climbs back to 5.8 volts and the judges award a Fair Inquiry commendation!",
-              "CONSECUENCIA DESBLOQUEADA: ¡El equipo mueve el cartel dos metros al este, el panel sube a 5.8 voltios y los jueces otorgan un reconocimiento de Investigación Justa!",
+              "What happens next: The stage crew shifts the banner two meters east—Team Atlas's solar tracker climbs back to 5.8 volts and the judges award a Fair Inquiry commendation!",
+              "Lo que pasa ahora: ¡El equipo mueve el cartel dos metros al este, el panel sube a 5.8 voltios y los jueces otorgan un reconocimiento de Investigación Justa!",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: The head judge asks, 'You mentioned one detail, but please explain both what blocked the light and how we know the circuit wasn't broken.'",
-              "SEGUIMIENTO DEL PERSONAJE: El juez principal pregunta: 'Mencionaste un detalle, pero explica qué bloqueó la luz y cómo sabemos que el circuito no estaba roto.'",
+              "The head judge asks, 'You mentioned one detail, but please explain both what blocked the light and how we know the circuit wasn't broken.'",
+              "El juez principal pregunta: 'Mencionaste un detalle, pero explica qué bloqueó la luz y cómo sabemos que el circuito no estaba roto.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: The judge asks, 'Did the solar panel break, or did something in the room change at 1:45 PM?'",
-              "EL PERSONAJE PIDE ACLARACIÓN: El juez pregunta: '¿Se rompió el panel solar o cambió algo en el salón a la 1:45 PM?'",
+              "The judge asks, 'Did the solar panel break, or did something in the room change at 1:45 PM?'",
+              "El juez pregunta: '¿Se rompió el panel solar o cambió algo en el salón a la 1:45 PM?'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: In any science experiment, why must you check environmental variables before assuming equipment is broken?",
-            "Paso de aplicación nueva: En cualquier experimento científico, ¿por qué debes revisar las variables del entorno antes de suponer que el equipo está roto?",
+            "Try a new one: In any science experiment, why must you check environmental variables before assuming equipment is broken?",
+            "Prueba uno nuevo: En cualquier experimento científico, ¿por qué debes revisar las variables del entorno antes de suponer que el equipo está roto?",
           ],
         },
       ],
@@ -424,21 +424,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["should", "shade trees", "because", "14 degrees", "budget", "bus riders", "therefore"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: The City Council votes 5–0 to fund Option A! Crews plant eight canopy trees and install a cool water station at the Oak Street bus stop.",
-              "CONSECUENCIA DESBLOQUEADA: ¡El Concejo Municipal vota 5–0 para financiar la Opción A! Se plantan ocho árboles de sombra y un bebedero en la parada de autobús.",
+              "What happens next: The City Council votes 5–0 to fund Option A! Crews plant eight canopy trees and install a cool water station at the Oak Street bus stop.",
+              "Lo que pasa ahora: ¡El Concejo Municipal vota 5–0 para financiar la Opción A! Se plantan ocho árboles de sombra y un bebedero en la parada de autobús.",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: Councilor Chen says, 'I hear your choice, but the council needs specific evidence from the table (like the temperature change or budget cost) before voting.'",
-              "SEGUIMIENTO DEL PERSONAJE: La Concejala Chen dice: 'Escucho tu elección, pero el concejo necesita evidencia específica de la tabla (como el cambio de temperatura o el costo) antes de votar.'",
+              "Councilor Chen says, 'I hear your choice, but the council needs specific evidence from the table (like the temperature change or budget cost) before voting.'",
+              "La Concejala Chen dice: 'Escucho tu elección, pero el concejo necesita evidencia específica de la tabla (como el cambio de temperatura o el costo) antes de votar.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: Councilor Chen asks, 'Which option are you recommending for Oak Street Plaza, and how does it help bus riders?'",
-              "EL PERSONAJE PIDE ACLARACIÓN: La Concejala Chen pregunta: '¿Qué opción recomiendas para la Plaza Oak Street y cómo ayuda a los pasajeros?'",
+              "Councilor Chen asks, 'Which option are you recommending for Oak Street Plaza, and how does it help bus riders?'",
+              "La Concejala Chen pregunta: '¿Qué opción recomiendas para la Plaza Oak Street y cómo ayuda a los pasajeros?'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: Why does including numbers from a chart make a community proposal more convincing?",
-            "Paso de aplicación nueva: ¿Por qué incluir números de una tabla hace que una propuesta comunitaria sea más convincente?",
+            "Try a new one: Why does including numbers from a chart make a community proposal more convincing?",
+            "Prueba uno nuevo: ¿Por qué incluir números de una tabla hace que una propuesta comunitaria sea más convincente?",
           ],
         },
       ],
@@ -499,21 +499,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["although", "whereas", "bioswales", "permeable", "78%", "runoff", "consequently", "therefore"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: The City Council adopts your Permeable Transit & Bioswale Ordinance! During the next storm, Riverfront Avenue drains cleanly and Route 12 arrives on time.",
-              "CONSECUENCIA DESBLOQUEADA: ¡El Concejo Municipal aprueba tu ordenanza de biozanjas! En la siguiente tormenta, la Avenida Riverfront drena sin problemas y la Ruta 12 llega a tiempo.",
+              "What happens next: The City Council adopts your Permeable Transit & Bioswale Ordinance! During the next storm, Riverfront Avenue drains cleanly and Route 12 arrives on time.",
+              "Lo que pasa ahora: ¡El Concejo Municipal aprueba tu ordenanza de biozanjas! En la siguiente tormenta, la Avenida Riverfront drena sin problemas y la Ruta 12 llega a tiempo.",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: Councilor Chen responds, 'You named a plan, but skeptical council members need the specific runoff percentage (78%) and an explanation of why Plan B fails during storms.'",
-              "SEGUIMIENTO DEL PERSONAJE: La Concejala Chen responde: 'Nombraste un plan, pero los concejales necesitan el porcentaje específico (78%) y por qué falla el Plan B en tormentas.'",
+              "Councilor Chen responds, 'You named a plan, but skeptical council members need the specific runoff percentage (78%) and an explanation of why Plan B fails during storms.'",
+              "La Concejala Chen responde: 'Nombraste un plan, pero los concejales necesitan el porcentaje específico (78%) y por qué falla el Plan B en tormentas.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: Councilor Chen asks, 'Which engineering plan solves the 25-minute bus delay, and what evidence proves it?'",
-              "EL PERSONAJE PIDE ACLARACIÓN: La Concejala Chen pregunta: '¿Qué plan de ingeniería resuelve el retraso de 25 minutos y qué evidencia lo prueba?'",
+              "Councilor Chen asks, 'Which engineering plan solves the 25-minute bus delay, and what evidence proves it?'",
+              "La Concejala Chen pregunta: '¿Qué plan de ingeniería resuelve el retraso de 25 minutos y qué evidencia lo prueba?'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: Explain how addressing a counterargument (such as upfront cost) strengthens an engineering recommendation.",
-            "Paso de aplicación nueva: Explica cómo responder a un contraargumento (como el costo inicial) fortalece una recomendación de ingeniería.",
+            "Try a new one: Explain how addressing a counterargument (such as upfront cost) strengthens an engineering recommendation.",
+            "Prueba uno nuevo: Explica cómo responder a un contraargumento (como el costo inicial) fortalece una recomendación de ingeniería.",
           ],
         },
       ],
@@ -593,21 +593,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["milkweed", "because", "however", "Plot A", "Plot B", "blooming", "restore"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: Kofi posts 'Pollinator Habitat Zone — Do Not Mow' signs around Plot B! Within three weeks, milkweed sprouts and monarch butterflies return to both plots.",
-              "CONSECUENCIA DESBLOQUEADA: ¡Kofi coloca letreros de 'Zona de Hábitat de Polinizadores' en la Parcela B! En tres semanas brota el algodoncillo y regresan las monarcas.",
+              "What happens next: Kofi posts 'Pollinator Habitat Zone — Do Not Mow' signs around Plot B! Within three weeks, milkweed sprouts and monarch butterflies return to both plots.",
+              "Lo que pasa ahora: ¡Kofi coloca letreros de 'Zona de Hábitat de Polinizadores' en la Parcela B! En tres semanas brota el algodoncillo y regresan las monarcas.",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: Dr. Patel says, 'You noticed part of the pattern, but remember to connect the milkweed flowers to why the butterflies stayed in Plot A.'",
-              "SEGUIMIENTO DEL PERSONAJE: La Dra. Patel dice: 'Notaste parte del patrón, pero recuerda conectar las flores de algodoncillo con por qué las mariposas se quedaron en la Parcela A.'",
+              "Dr. Patel says, 'You noticed part of the pattern, but remember to connect the milkweed flowers to why the butterflies stayed in Plot A.'",
+              "La Dra. Patel dice: 'Notaste parte del patrón, pero recuerda conectar las flores de algodoncillo con por qué las mariposas se quedaron en la Parcela A.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: Dr. Patel asks, 'What plant difference between Plot A and Plot B explains the butterfly counts?'",
-              "EL PERSONAJE PIDE ACLARACIÓN: La Dra. Patel pregunta: '¿Qué diferencia de plantas entre la Parcela A y la Parcela B explica el conteo de mariposas?'",
+              "Dr. Patel asks, 'What plant difference between Plot A and Plot B explains the butterfly counts?'",
+              "La Dra. Patel pregunta: '¿Qué diferencia de plantas entre la Parcela A y la Parcela B explica el conteo de mariposas?'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: If a school plants native flowers near the vegetable garden, how might that affect tomato and bean plants? Explain with 'because'.",
-            "Paso de aplicación nueva: Si una escuela planta flores nativas cerca del huerto, ¿cómo podría afectar eso a las plantas de tomate y frijol? Explica con 'because'.",
+            "Try a new one: If a school plants native flowers near the vegetable garden, how might that affect tomato and bean plants? Explain with 'because'.",
+            "Prueba uno nuevo: Si una escuela planta flores nativas cerca del huerto, ¿cómo podría afectar eso a las plantas de tomate y frijol? Explica con 'because'.",
           ],
         },
       ],
@@ -668,21 +668,21 @@ export const FLAGSHIP_WORLDS = [
           wordBank: ["consequently", "whereas", "fertilizer", "nitrogen", "algae", "bacteria", "dissolved oxygen"],
           consequences: {
             full: [
-              "CONSEQUENCE UNLOCKED: Your causal chain is verified! Dr. Patel transmits the Station 3 report to the Watershed Restoration Team, unlocking the wetland buffer experiment!",
-              "CONSECUENCIA DESBLOQUEADA: ¡Tu cadena causal está verificada! La Dra. Patel transmite el informe de la Estación 3 al Equipo de Restauración de Cuencas.",
+              "What happens next: Your causal chain is verified! Dr. Patel transmits the Station 3 report to the Watershed Restoration Team, unlocking the wetland buffer experiment!",
+              "Lo que pasa ahora: ¡Tu cadena causal está verificada! La Dra. Patel transmite el informe de la Estación 3 al Equipo de Restauración de Cuencas.",
             ],
             partial: [
-              "CHARACTER FOLLOW-UP: Dr. Patel notes, 'You identified part of the data, but a complete scientific explanation must link the fertilizer runoff to the algae bloom AND explain why oxygen dropped.'",
-              "SEGUIMIENTO DEL PERSONAJE: La Dra. Patel señala: 'Identificaste parte de los datos, pero una explicación completa debe conectar el fertilizante con las algas Y explicar por qué bajó el oxígeno.'",
+              "Dr. Patel notes, 'You identified part of the data, but a complete scientific explanation must link the fertilizer runoff to the algae bloom AND explain why oxygen dropped.'",
+              "La Dra. Patel señala: 'Identificaste parte de los datos, pero una explicación completa debe conectar el fertilizante con las algas Y explicar por qué bajó el oxígeno.'",
             ],
             unclear: [
-              "CHARACTER REQUESTS CLARIFICATION: Dr. Patel asks, 'How did the rain and fertilizer at Station 3 lead to lower dissolved oxygen?'",
-              "EL PERSONAJE PIDE ACLARACIÓN: La Dra. Patel pregunta: '¿Cómo provocaron la lluvia y el fertilizante en la Estación 3 una caída del oxígeno disuelto?'",
+              "Dr. Patel asks, 'How did the rain and fertilizer at Station 3 lead to lower dissolved oxygen?'",
+              "La Dra. Patel pregunta: '¿Cómo provocaron la lluvia y el fertilizante en la Estación 3 una caída del oxígeno disuelto?'",
             ],
           },
           transferPrompt: [
-            "Fresh Apply Step: Based on Station 1's data (8.1 mg/L oxygen with a forested buffer), how would planting native shrubs along Creek Station 3 change future storm results?",
-            "Paso de aplicación nueva: Según los datos de la Estación 1 (8.1 mg/L con bosque protector), ¿cómo cambiaría los resultados futuros plantar arbustos nativos junto a la Estación 3?",
+            "Try a new one: Based on Station 1's data (8.1 mg/L oxygen with a forested buffer), how would planting native shrubs along Creek Station 3 change future storm results?",
+            "Prueba uno nuevo: Según los datos de la Estación 1 (8.1 mg/L con bosque protector), ¿cómo cambiaría los resultados futuros plantar arbustos nativos junto a la Estación 3?",
           ],
         },
       ],
@@ -921,8 +921,8 @@ export function validateCustomMission(rawMission = {}) {
       ],
     },
     transferPrompt: [
-      "Fresh Apply Step: Explain in one sentence how your communication solved the problem.",
-      "Paso de aplicación nueva: Explica en una oración cómo tu comunicación resolvió el problema.",
+      "Try a new one: Explain in one sentence how your communication solved the problem.",
+      "Prueba uno nuevo: Explica en una oración cómo tu comunicación resolvió el problema.",
     ],
   };
 

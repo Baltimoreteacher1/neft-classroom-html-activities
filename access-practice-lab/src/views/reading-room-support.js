@@ -105,7 +105,7 @@ export function responseSupportHTML({ a, ans = {}, lesson, progress, T, A }) {
         `<li><q>${esc(x.s)}</q> <span class="rr-fine">${T(`paragraph ${paraNo(x.p)}`, `párrafo ${paraNo(x.p)}`)}</span> <button type="button" class="btn small" data-rr-quote="${esc(a.id)}" data-key="${esc(x.key)}">${T("Add to my answer", "Agregar a mi respuesta")}</button></li>`,
     )
     .join("");
-  const picker = `<details class="rr-find-evidence" data-rr-find-box="${esc(a.id)}" ${ans.findOpen ? "open" : ""}><summary>${T("Find evidence in the text", "Busca evidencia en el texto")}</summary><p class="rr-fine">${T("Choose the sentences that support your answer. They are highlighted in the passage.", "Elige las oraciones que apoyan tu respuesta. Se resaltan en el pasaje.")}</p>${sentences
+  const picker = `<details class="rr-find-evidence" data-rr-find-box="${esc(a.id)}" ${ans.findOpen ? "open" : ""}><summary>${T("Find evidence in the text", "Busca evidencia en el texto")}</summary><p class="rr-fine">${T("Tap the sentences that back up your answer. They light up in the text.", "Toca las oraciones que apoyan tu respuesta. Se iluminan en el texto.")}</p>${sentences
     .map(
       (list, i) =>
         `<fieldset><legend>${T(`Paragraph ${i + 1}`, `Párrafo ${i + 1}`)}</legend>${list.map((x) => `<label class="rr-option"><input type="checkbox" data-rr-find="${esc(a.id)}" value="${esc(x.key)}" ${picked.has(x.key) ? "checked" : ""}><span class="rr-option-text">${esc(x.s)}</span></label>`).join("")}</fieldset>`,
@@ -115,12 +115,12 @@ export function responseSupportHTML({ a, ans = {}, lesson, progress, T, A }) {
     )}</details>${chips ? `<ul class="rr-evidence-chips" aria-label="${A("Evidence you chose", "Evidencia que elegiste")}">${chips}</ul>` : ""}`;
 
   const criteria = a.lookFor || a.rubric || [];
-  let check = `<button type="button" class="btn small" data-rr-selfcheck="${esc(a.id)}">${T("Check my response", "Revisar mi respuesta")}</button>`;
+  let check = `<button type="button" class="btn small" data-rr-selfcheck="${esc(a.id)}">${T("Check my answer", "Revisar mi respuesta")}</button>`;
   if (ans.selfChecked) {
     const r = responseEvidence(lesson, a.prompt, ans.text);
     const words = r.used.length
       ? T(
-          `Words from the text in your response: ${esc(r.used.slice(0, 6).join(", "))}.`,
+          `Words from the text in your answer: ${esc(r.used.slice(0, 6).join(", "))}.`,
           `Palabras del texto en tu respuesta: ${esc(r.used.slice(0, 6).join(", "))}.`,
         )
       : T(
@@ -129,14 +129,14 @@ export function responseSupportHTML({ a, ans = {}, lesson, progress, T, A }) {
         );
     const revised =
       ans.firstDraft != null && ans.firstDraft.trim() !== String(ans.text || "").trim();
-    check += `<div role="status" class="feedback is-hint rr-selfcheck"><p class="fb-title">${T("Check against the criteria", "Revisa con los criterios")}</p><p>${words} ${T(`${r.wordCount} words.`, `${r.wordCount} palabras.`)}</p><fieldset><legend>${T("My response…", "Mi respuesta…")}</legend>${criteria
+    check += `<div role="status" class="feedback is-hint rr-selfcheck"><p class="fb-title">${T("What a good answer has", "Lo que tiene una buena respuesta")}</p><p>${words} ${T(`${r.wordCount} words.`, `${r.wordCount} palabras.`)}</p><fieldset><legend>${T("My answer…", "Mi respuesta…")}</legend>${criteria
       .map(
         (c, i) =>
           `<label class="rr-option"><input type="checkbox" data-rr-criterion="${esc(a.id)}" value="${i}" ${ans.criteria?.[i] ? "checked" : ""}><span class="rr-option-text">${esc(c)}</span></label>`,
       )
       .join(
         "",
-      )}</fieldset><p class="rr-fine">${T("This check looks for words from the passage and lists what a strong answer includes. It does not score your writing.", "Esta revisión busca palabras del pasaje y enumera lo que incluye una buena respuesta. No califica tu escritura.")}</p><p><b>${T("Next:", "Siguiente:")}</b> ${T("Change one thing, then check again.", "Cambia una cosa y revisa otra vez.")}</p>${revised ? `<details><summary>${T("Your first draft", "Tu primer borrador")}</summary><p class="rr-first-draft">${esc(ans.firstDraft)}</p></details><p class="rr-revised">${T("You revised your response.", "Revisaste tu respuesta.")}</p>` : ""}</div>`;
+      )}</fieldset><p class="rr-fine">${T("The computer looks for words from the text. It shows what a good answer has. It does not score your writing.", "La computadora busca palabras del texto. Muestra lo que tiene una buena respuesta. No le da puntaje a tu texto.")}</p><p><b>${T("Next:", "Siguiente:")}</b> ${T("Change one thing, then check again.", "Cambia una cosa y revisa otra vez.")}</p>${revised ? `<details><summary>${T("Your first draft", "Tu primer borrador")}</summary><p class="rr-first-draft">${esc(ans.firstDraft)}</p></details><p class="rr-revised">${T("You changed your answer.", "Cambiaste tu respuesta.")}</p>` : ""}</div>`;
   }
   return `<div class="rr-response-support">${picker}${check}</div>`;
 }

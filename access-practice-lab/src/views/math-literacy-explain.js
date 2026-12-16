@@ -454,7 +454,7 @@ function hubHTML(I, h) {
       </p>
       <h1 tabindex="-1">${I.T("Represent & Explain", "Representa y explica")}</h1>
       <p class="lead">
-        ${I.T("Change a math model with buttons. Check it. Then explain it in your own words.", "Cambia un modelo de matemáticas con botones. Revísalo. Después explícalo con tus propias palabras.")}
+        ${I.T("Change the math model with the buttons. Check it. Then explain it in your own words.", "Cambia el modelo con los botones. Revísalo. Luego explícalo con tus propias palabras.")}
       </p>
       <p class="fine">
         ${I.T("No timer and no score. Your work stays on this device.", "Sin reloj y sin puntaje. Tu trabajo se queda en este dispositivo.")}
@@ -497,8 +497,8 @@ function taskHTML(I, task, h) {
         I.T("Write your explanation and check it.", "Escribe tu explicación y revísala."),
       ],
       success: I.T(
-        "Your model matches the problem and your writing uses numbers, math words and a connecting word.",
-        "Tu modelo coincide con el problema y tu texto usa números, palabras de matemáticas y una palabra para conectar.",
+        "Your model matches the problem! You used numbers, math words and a joining word.",
+        "¡Tu modelo coincide con el problema! Usaste números, palabras de matemáticas y una palabra que une.",
       ),
       say: I.S(task.job.en, task.job.es),
     })}

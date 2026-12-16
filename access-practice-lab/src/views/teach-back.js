@@ -94,7 +94,7 @@ export async function render(ctx) {
         <header class="cb-hero">
           <p class="eyebrow">${icon("speaking")} ${I.T("Show what you understand", "Muestra lo que entiendes")}</p>
           <h1 tabindex="-1">${I.T("Teach It Back", "Enséñalo de vuelta")}</h1>
-          ${inSteps ? "" : html`<p class="lead">${I.T("Pick an idea, learn it, then teach it to someone else by typing or by recording yourself. You get feedback on your own words, and then try a different idea on your own. Nothing you write or record leaves this device.", "Elige una idea, apréndela y luego enséñasela a otra persona escribiendo o grabándote. Recibes comentarios sobre tus propias palabras y luego pruebas una idea distinta por tu cuenta. Nada de lo que escribes o grabas sale de este dispositivo.")}</p>`}
+          ${inSteps ? "" : html`<p class="lead">${I.T("Pick an idea. Learn it. Then teach it to someone: type it or record it. You get feedback on your words. Then try a new idea on your own. Nothing leaves this device.", "Elige una idea. Apréndela. Luego enséñala a alguien: escríbela o grábala. Recibes comentarios sobre tus palabras. Luego prueba una idea nueva por tu cuenta. Nada sale de este dispositivo.")}</p>`}
         </header>
         ${body}
       </div>`,

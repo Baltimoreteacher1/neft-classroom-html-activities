@@ -32,12 +32,12 @@ const LENS_HOW = {
     "Las palabras señal unen dos ideas: causa y efecto, contraste, orden en el tiempo o un ejemplo. Usa Tab hasta una palabra señal y presiona Enter para ver las dos ideas. Esc cierra.",
   ],
   evidence: [
-    "After you answer a question, you can see the sentences that support the answer. Questions you have not tried stay closed.",
-    "Después de responder una pregunta, puedes ver las oraciones que apoyan la respuesta. Las preguntas que no has intentado siguen cerradas.",
+    "Answer a question first. Then you can see the sentences that prove the answer.",
+    "Primero responde una pregunta. Luego puedes ver las oraciones que prueban la respuesta.",
   ],
   structure: [
-    "Each paragraph has a job in the text. The outline shows the job of every paragraph.",
-    "Cada párrafo tiene una función en el texto. El esquema muestra la función de cada párrafo.",
+    "Each paragraph has a job. Here is what each one does.",
+    "Cada párrafo tiene un trabajo. Aquí está lo que hace cada uno.",
   ],
 };
 
@@ -82,7 +82,7 @@ export function xrayToolbarHTML() {
   const panel = lens
     ? `<div class="rx-panel"><p class="rx-how">${T(...LENS_HOW[lens])}</p><p id="rxDetail" class="rx-detail" role="status" aria-live="polite"></p>${listHTML()}</div>`
     : "";
-  return `<section class="rx${lens ? " is-on" : ""}" aria-labelledby="rxTitle"><div class="rx-bar"><h2 id="rxTitle" class="rx-title">${T("Reading X-Ray", "Rayos X de lectura")}</h2><p class="rx-sub">${T("Turn on one lens to see how this text is built. Lenses stay off until you choose one.", "Activa una lente para ver cómo está construido este texto. Las lentes están apagadas hasta que elijas una.")}</p><div class="rx-lenses" role="group" aria-label="${esc(view.I.S("Reading X-Ray lenses", "Lentes de rayos X de lectura"))}">${buttons}</div></div>${panel}<span id="rxHint" class="visually-hidden">${T("Press Enter to show the link.", "Presiona Enter para mostrar la conexión.")}</span></section>`;
+  return `<section class="rx${lens ? " is-on" : ""}" aria-labelledby="rxTitle"><div class="rx-bar"><h2 id="rxTitle" class="rx-title">${T("Reading X-Ray", "Rayos X de lectura")}</h2><p class="rx-sub">${T("Pick one button to see how this text is built.", "Elige un botón para ver cómo está hecho este texto.")}</p><div class="rx-lenses" role="group" aria-label="${esc(view.I.S("Reading X-Ray lenses", "Lentes de rayos X de lectura"))}">${buttons}</div></div>${panel}<span id="rxHint" class="visually-hidden">${T("Press Enter to show the link.", "Presiona Enter para mostrar la conexión.")}</span></section>`;
 }
 
 function listHTML() {

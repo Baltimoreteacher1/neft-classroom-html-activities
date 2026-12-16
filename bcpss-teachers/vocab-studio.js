@@ -385,9 +385,9 @@ export function renderVisualVocabStudio(
                     ${provChip()}
                   </div>
                   ${visual ? `<div class="vs-svg-frame">${visual}</div>` : v.cue ? `<p class="vs-cue">Picture it: ${esc(v.cue)}</p>` : ""}
-                  ${v.example ? `<p style="margin:0;font-size:0.86rem"><em>${esc(v.example)}</em></p>` : ""}
-                  <p style="margin:0;font-size:0.9rem">${esc(v.definition || "")}</p>
-                  ${v.cognate ? `<p style="margin:0;font-size:0.84rem;color:var(--cognate-ink)"><strong>${esc(v.cognate)}</strong></p>` : ""}
+                  ${v.example ? `<p style="margin:0;font-size:1rem"><em>${esc(v.example)}</em></p>` : ""}
+                  <p style="margin:0;font-size:1.0625rem">${esc(v.definition || "")}</p>
+                  ${v.cognate ? `<p style="margin:0;font-size:1rem;color:var(--cognate-ink)"><strong>${esc(v.cognate)}</strong></p>` : ""}
                 </article>
               `;
             })

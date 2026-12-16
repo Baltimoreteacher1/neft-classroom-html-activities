@@ -184,7 +184,7 @@ function buildCanDoSummary(bandMeta, allBandItems, checks) {
     header,
     disclaimer,
     `${I.S("Grade band", "Grupo de grados")}: ${bandTitle}`,
-    `${I.S("Domain progress", "Progreso por destreza")}: ${domainCounts}`,
+    `${I.S("How you are doing in each skill", "Cómo vas en cada destreza")}: ${domainCounts}`,
     "",
     `${I.S("Can Do with Confidence", "Puedo hacerlo con confianza")} (${confident.length}/${allBandItems.length}):`,
   ];
@@ -196,7 +196,7 @@ function buildCanDoSummary(bandMeta, allBandItems, checks) {
     }
   } else {
     lines.push(
-      `- ${I.S("None marked yet — check off strengths as you reflect together.", "Ninguna marcada todavía: marca tus fortalezas al reflexionar juntos.")}`,
+      `- ${I.S("Nothing here yet. Check the things you can do.", "Todavía no hay nada aquí. Marca las cosas que puedes hacer.")}`,
     );
   }
   lines.push("");
@@ -209,7 +209,7 @@ function buildCanDoSummary(bandMeta, allBandItems, checks) {
     }
   } else {
     lines.push(
-      `- ${I.S("None marked yet — choose 1–3 focus goals for upcoming practice.", "Ninguna marcada todavía: elige de 1 a 3 metas para tu próxima práctica.")}`,
+      `- ${I.S("Nothing here yet. Pick 1–3 things to practice next.", "Todavía no hay nada aquí. Elige de 1 a 3 cosas para practicar después.")}`,
     );
   }
   return lines.join("\n");
@@ -309,8 +309,8 @@ function compassHTML(data, state, activeBand) {
         ? html`<div class="cd-reset-confirm" role="region" aria-label="${I.S("Confirm reset", "Confirmar reinicio")}">
             <p class="cd-reset-msg">
               ${I.T(
-                `Clear saved checks for ${bandMeta.label.en}? Other grade bands and word review stay saved.`,
-                `¿Borrar las marcas guardadas de ${bandMeta.label.es}? Los demás grados y el repaso de palabras siguen guardados.`,
+                `Clear your checks for ${bandMeta.label.en}? Other grades and your words stay saved.`,
+                `¿Borrar tus marcas de ${bandMeta.label.es}? Los otros grados y tus palabras siguen guardados.`,
               )}
             </p>
             <div class="cd-reset-btns">
@@ -326,7 +326,7 @@ function compassHTML(data, state, activeBand) {
       <p class="cd-tool-status" role="status" aria-live="polite">${uiState.toolFeedback}</p>
     </section>
 
-    <section class="cd-domain-strip" aria-label="${I.S("Confident milestones by language domain", "Metas con confianza por destreza de lenguaje")}">
+    <section class="cd-domain-strip" aria-label="${I.S("Things I can do, by skill", "Cosas que puedo hacer, por destreza")}">
       ${domainStats.map(
         (ds) => html`<div class="cd-domain-card">
           <div class="cd-domain-head">
@@ -456,8 +456,8 @@ function compassHTML(data, state, activeBand) {
         : html`<div class="cd-empty">
             <p>
               ${I.T(
-                "No milestones match this skill + Key Language Use combination in this band. Try switching a filter back to All.",
-                "Ninguna meta coincide con esta combinación de destreza y uso clave del lenguaje en este grupo. Prueba volver un filtro a Todos.",
+                "Nothing matches here. Change one of the choices above back to All.",
+                "Nada coincide aquí. Cambia una de las opciones de arriba a Todas.",
               )}
             </p>
           </div>`}
@@ -494,7 +494,7 @@ function reviewHTML(data, state) {
     <div class="cd-section-head">
       <div>
         <p class="eyebrow">${I.T("Calm Spaced Review · Untimed", "Repaso espaciado tranquilo · Sin reloj")}</p>
-        <h2 id="cdReviewTitle">${I.T("Academic Word Review Deck", "Mazo de repaso de palabras académicas")}</h2>
+        <h2 id="cdReviewTitle">${I.T("School Words to Review", "Palabras de la escuela para repasar")}</h2>
       </div>
       <p class="fine">
         ${I.T(
@@ -517,7 +517,7 @@ function reviewHTML(data, state) {
       )}
     </div>
 
-    <div class="cd-mastery-box" aria-label="${I.S("Mastery boxes overview", "Resumen de cajas de dominio")}">
+    <div class="cd-mastery-box" aria-label="${I.S("How well you know your words", "Qué tan bien sabes tus palabras")}">
       <div class="cd-mastery-bar" role="img" aria-label="${I.S(
         `Box 1 Learning: ${box1Count}, Box 2 Growing: ${box2Count}, Box 3 Strong: ${box3Count}`,
         `Caja 1 Aprendiendo: ${box1Count}, Caja 2 Creciendo: ${box2Count}, Caja 3 Fuerte: ${box3Count}`,
@@ -643,8 +643,8 @@ export async function render(ctx) {
         <h1 id="cdTitle" tabindex="-1">${I.T("My Can Do Compass & Spaced Review", "Mi Brújula Can Do y Repaso Espaciado")}</h1>
         <p class="cd-lede">
           ${I.T(
-            "Celebrate what you can already do in Listening, Speaking, Reading, and Writing, build a custom practice queue, and review key academic words at your own calm pace.",
-            "Celebra lo que ya puedes hacer al Escuchar, Hablar, Leer y Escribir, arma tu lista de práctica personalizada y repasa palabras académicas clave a tu propio ritmo tranquilo.",
+            "See what you can do now in Listening, Speaking, Reading, and Writing. Pick what to practice next. Review your words. Take your time.",
+            "Mira lo que ya puedes hacer en escuchar, hablar, leer y escribir. Elige qué practicar después. Repasa tus palabras. Tómate tu tiempo.",
           )}
         </p>
         <div class="cd-tabs" role="tablist" aria-label="${I.S("Compass sections", "Secciones de la brújula")}">
@@ -673,8 +673,8 @@ export async function render(ctx) {
 
       <p class="fine cd-disclaimer">
         ${I.T(
-          "Saved only on this device. This checklist guides practice and never produces an official WIDA score or placement.",
-          "Guardado solo en este dispositivo. Esta lista guía la práctica y nunca genera un puntaje ni una ubicación oficial de WIDA.",
+          "This is saved only on this device. The list helps you choose practice. It never gives an official WIDA score or placement.",
+          "Esto se guarda solo en este dispositivo. La lista te ayuda a elegir práctica. Nunca da un puntaje ni una ubicación oficial de WIDA.",
         )}
       </p>`,
   };
@@ -728,8 +728,8 @@ export function onClick(e, ctx) {
             "Se copió tu resumen Can Do al portapapeles.",
           )
         : I.S(
-            "Clipboard was unavailable—use Print My Can Do Snapshot to save a copy.",
-            "El portapapeles no está disponible: usa Imprimir mi resumen Can Do para guardar una copia.",
+            "We could not copy it. Press Print My Can Do Snapshot to keep a copy.",
+            "No pudimos copiarlo. Presiona el botón de imprimir para guardar una copia.",
           );
       announce(uiState.toolFeedback, { tone: ok ? "success" : "info", toast: false });
       ctx.rerender();
@@ -821,8 +821,8 @@ export function onClick(e, ctx) {
       uiState.revealed = true;
       uiState.clozeSolved = true;
       uiState.clozeFeedback = I.S(
-        `Nice work! "${card.word}" completes the sentence. Check the meaning and Spanish bridge below.`,
-        `¡Buen trabajo! "${card.word}" completa la oración. Revisa el significado y el puente en español abajo.`,
+        `Yes! "${card.word}" completes the sentence. Read the meaning and the Spanish word below.`,
+        `¡Sí! "${card.word}" completa la oración. Lee abajo el significado y la palabra en español.`,
       );
       announce(uiState.clozeFeedback, { tone: "success", toast: false });
     } else {
@@ -831,8 +831,8 @@ export function onClick(e, ctx) {
       }
       uiState.clozeSolved = false;
       uiState.clozeFeedback = I.S(
-        "Not that one yet—check the clue in the sentence and try again.",
-        "Todavía no es esa: revisa la pista en la oración e inténtalo de nuevo.",
+        "Not that one yet. Look at the clue in the sentence. Try again.",
+        "Esa todavía no. Mira la pista de la oración. Inténtalo otra vez.",
       );
       announce(uiState.clozeFeedback, { tone: "info", toast: false });
     }
@@ -869,8 +869,8 @@ export function onClick(e, ctx) {
             `¡Guardado! Pasó a la Caja ${nextBox} (próximo repaso en ${BOX_DAYS[nextBox]} días).`,
           )
         : I.S(
-            "No rush—this word will return tomorrow for another calm check.",
-            "Sin prisa: esta palabra volverá mañana para otro repaso tranquilo.",
+            "That is okay. You will see this word again tomorrow.",
+            "Está bien. Verás esta palabra otra vez mañana.",
           );
     ctx.rerender();
     return true;

@@ -101,10 +101,10 @@ export async function render(ctx) {
             ${name ? I.T(`${name}'s trip journal`, `Diario del viaje de ${name}`) : I.T("My trip journal", "Mi diario del viaje")}
           </h1>
           <p class="lead">
-            ${I.T("Every finished stop gets a page here. Write one thing you learned. Culture cards open as you travel.", "Cada parada terminada tiene su página aquí. Escribe una cosa que aprendiste. Las tarjetas de cultura se abren mientras viajas.")}
+            ${I.T("You get a page for every stop you finish. Write one thing you learned. New culture cards open as you travel.", "Recibes una página por cada parada que terminas. Escribe una cosa que aprendiste. Se abren nuevas tarjetas de cultura mientras viajas.")}
           </p>
           <p class="fine">
-            ${I.T("Saved on this device. Your Passport progress code carries it. This is practice, not a score.", "Se guarda en este dispositivo. Tu código de progreso del Pasaporte lo incluye. Es práctica, no un puntaje.")}
+            ${I.T("Saved on this device. It is also in your Passport progress code. This is practice. It is not a score.", "Guardado en este dispositivo. También está en el código de progreso de tu Pasaporte. Esto es práctica. No es un puntaje.")}
           </p>
           <div class="row-actions no-print">
             <button type="button" class="btn btn-primary" data-tj-print>
@@ -120,7 +120,7 @@ export async function render(ctx) {
             ? groups.map((g) => countryHTML(I, g))
             : html`<section class="panel">
                 <p>
-                  ${I.T("Finish your first stop on My journey and its page will appear here.", "Termina tu primera parada en Mi viaje y su página aparecerá aquí.")}
+                  ${I.T("Nothing here yet. Finish your first stop on My journey. Then your page will show up here.", "Todavía no hay nada aquí. Termina tu primera parada en Mi viaje. Luego tu página aparecerá aquí.")}
                 </p>
                 <a class="btn btn-primary" href="${BASE}/passport?grades=${band}#journeyTitle"
                   >${I.T("Go to My journey", "Ir a Mi viaje")} ${icon("arrow-right")}</a

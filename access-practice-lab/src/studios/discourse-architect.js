@@ -189,7 +189,7 @@ export class DiscourseArchitect {
             <span class="metric-value" id="metric-vocab">${this.state.vocabRegister}%</span>
           </div>
         </div>
-        <div id="wida-live-feedback" aria-live="polite" style="font-size: 13px; color: #94a3b8; font-style: italic;">
+        <div id="wida-live-feedback" aria-live="polite" style="font-size: 1rem; color: #94a3b8; font-style: italic;">
           Current benchmark: ${WIDA_LEVELS[this.state.widaScore - 1].desc}
         </div>
       </section>

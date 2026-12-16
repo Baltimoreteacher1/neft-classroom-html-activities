@@ -29,16 +29,16 @@ const WORD = {
 const DIM_NAME = { Discourse: "Discurso", Sentence: "Oración", "Word/Phrase": "Palabra/frase" };
 const DIM_BLURB = {
   Discourse: [
-    "Organizing a whole response: moves of the genre, linking ideas, evidence from sources.",
-    "Organizar una respuesta completa: los pasos del género, conectar ideas, evidencia de las fuentes.",
+    "The whole answer: put ideas in order, join them, and use proof from sources.",
+    "Toda la respuesta: pon las ideas en orden, únelas y usa pruebas de las fuentes.",
   ],
   Sentence: [
-    "Building sentences: more than one idea in a sentence, and control of patterns.",
-    "Construir oraciones: más de una idea en una oración y control de los patrones.",
+    "Sentences: put more than one idea in a sentence. Fix mistakes that come back.",
+    "Oraciones: pon más de una idea en una oración. Corrige los errores que se repiten.",
   ],
   "Word/Phrase": [
-    "Choosing words: precise subject words and academic vocabulary.",
-    "Elegir palabras: palabras precisas del tema y vocabulario académico.",
+    "Words: use exact words and school words.",
+    "Palabras: usa palabras exactas y palabras de la escuela.",
   ],
 };
 const COMP_SKILL = {
@@ -47,8 +47,8 @@ const COMP_SKILL = {
   inference: ["Inference", "Inferencia"],
   evidence: ["Evidence", "Evidencia"],
   vocabulary: ["Vocabulary", "Vocabulario"],
-  purpose: ["Purpose", "Propósito"],
-  synthesis: ["Synthesis", "Síntesis"],
+  purpose: ["Why you write", "Para qué escribes"],
+  synthesis: ["Putting sources together", "Unir fuentes"],
 };
 const SUPPORT_ES = {
   A: { label: "Comenzando", detail: "se abren los marcos de oraciones, el banco de palabras y un modelo" },
@@ -60,8 +60,8 @@ const SUPPORT_ES = {
 const DIM_ICON = { Discourse: "list", Sentence: "writing", "Word/Phrase": "words" };
 const SKILL_STATUS = {
   insufficient: [["Collecting evidence", "Reuniendo evidencia"], "clock", "is-none"],
-  demonstrated: [["Demonstrated independently", "Demostrado de forma independiente"], "check", "is-ind"],
-  supported: [["Demonstrated with support", "Demostrado con apoyo"], "bulb", "is-sup"],
+  demonstrated: [["You did it on your own", "Lo hiciste por tu cuenta"], "check", "is-ind"],
+  supported: [["You did it with help", "Lo hiciste con ayuda"], "bulb", "is-sup"],
   developing: [["Currently developing", "En desarrollo"], "growth", "is-dev"],
 };
 const skillStatus = (status) => SKILL_STATUS[status] || SKILL_STATUS.developing;
@@ -101,9 +101,9 @@ function featureCard(I, key, f, entries) {
     ${series.length ? spark(series, f.label) : ""}
     ${t.status === "ok" ? "" : html`<div class="bar mini" aria-hidden="true"><i style="width:${Math.min(100, Math.round((t.n / MIN_POINTS) * 100))}%"></i></div>`}
     <p class="fine">
-      ${t.status === "ok" ? (I.mode === "en" ? html`Across your first attempts this is <strong>${T(...WORD[t.direction])}</strong> (${series.length} attempts).` : T(`Across your first attempts this is ${WORD[t.direction][0]} (${series.length} attempts).`, `En tus primeros intentos esto está ${WORD[t.direction][1]} (${series.length} intentos).`)) : T(`Not enough evidence yet — ${t.n} of ${MIN_POINTS} first attempts.`, `Aún no hay suficiente evidencia: ${t.n} de ${MIN_POINTS} primeros intentos.`)}
+      ${t.status === "ok" ? (I.mode === "en" ? html`Across your first attempts this is <strong>${T(...WORD[t.direction])}</strong> (${series.length} attempts).` : T(`Across your first attempts this is ${WORD[t.direction][0]} (${series.length} attempts).`, `En tus primeros intentos esto está ${WORD[t.direction][1]} (${series.length} intentos).`)) : T(`We need more of your work first: ${t.n} of ${MIN_POINTS} first tries.`, `Primero necesitamos más de tu trabajo: ${t.n} de ${MIN_POINTS} primeros intentos.`)}
     </p>
-    ${dep.status === "ok" ? html`<p class="grow-dep ${dep.dependent ? "is-low" : "is-ok"}">${icon(dep.dependent ? "flag" : "check")} ${dep.dependent ? T("Lower when you work without supports — keep practicing it on your own.", "Más bajo cuando trabajas sin apoyos: sigue practicándolo por tu cuenta.") : T("Similar with and without supports.", "Similar con apoyos y sin ellos.")}</p>` : html`<p class="fine">${T(`Support check needs ${MIN_POINTS}+ attempts with and without help.`, `La revisión de apoyos necesita ${MIN_POINTS}+ intentos con ayuda y sin ella.`)}</p>`}
+    ${dep.status === "ok" ? html`<p class="grow-dep ${dep.dependent ? "is-low" : "is-ok"}">${icon(dep.dependent ? "flag" : "check")} ${dep.dependent ? T("This goes down when you work without help. Keep practicing it on your own.", "Esto baja cuando trabajas sin ayuda. Sigue practicándolo por tu cuenta.") : T("Similar with and without supports.", "Similar con apoyos y sin ellos.")}</p>` : html`<p class="fine">${T(`Support check needs ${MIN_POINTS}+ attempts with and without help.`, `La revisión de apoyos necesita ${MIN_POINTS}+ intentos con ayuda y sin ella.`)}</p>`}
   </div>`;
 }
 
@@ -117,7 +117,7 @@ function supportChoiceHTML(ctx, I) {
   ];
   return html`<section class="panel grow-support" aria-labelledby="supportChoiceTitle">
     <h2 id="supportChoiceTitle">${T("How much support do you want?", "¿Cuánto apoyo quieres?")}</h2>
-    <p class="fine">${T("The lab suggests support from your own work. You can choose instead with one click; it is saved on this device and changes the help missions suggest first.", "El laboratorio sugiere apoyo según tu propio trabajo. Puedes elegir tú con un clic; se guarda en este dispositivo y cambia la ayuda que las misiones sugieren primero.")}</p>
+    <p class="fine">${T("We pick how much help you start with. We look at your own work. You can change it any time. Your choice is saved on this device.", "Elegimos con cuánta ayuda empiezas. Miramos tu propio trabajo. Puedes cambiarlo en cualquier momento. Tu elección se guarda en este dispositivo.")}</p>
     <div class="grow-choices" role="group" aria-label="${S("Support choice", "Elección de apoyo")}">
       ${choices.map(([id, label]) => html`<button type="button" class="cat-chip" id="support-${id || "evidence"}" data-support-choice="${id}" aria-pressed="${id === current ? "true" : "false"}">${id === current ? icon("check") : ""}${label}</button>`)}
     </div>
@@ -128,8 +128,8 @@ function supportChoiceHTML(ctx, I) {
 function skillGraphHTML(skillGraph, I) {
   const { T } = I;
   return html`<section class="panel" aria-labelledby="skillGraphHeading">
-    <h2 id="skillGraphHeading">${T("Academic-language skills", "Destrezas de lenguaje académico")}</h2>
-    <p class="fine">${T("Practice profile from your saved work. A skill is shown as demonstrated only after repeated evidence on different tasks. This is not an ACCESS score or proficiency level.", "Perfil de práctica a partir de tu trabajo guardado. Una destreza se muestra como demostrada solo después de evidencia repetida en tareas diferentes. Esto no es una puntuación de ACCESS ni un nivel de dominio.")}</p>
+    <h2 id="skillGraphHeading">${T("School language skills", "Destrezas del lenguaje escolar")}</h2>
+    <p class="fine">${T("This comes from your saved work. You need to show a skill more than one time, in different activities. This is not an ACCESS score or a language level.", "Esto viene de tu trabajo guardado. Necesitas mostrar una destreza más de una vez, en actividades diferentes. Esto no es un puntaje de ACCESS ni un nivel de lenguaje.")}</p>
     <div class="grow-skills">
     ${["Listening", "Reading", "Speaking", "Writing"].map((domain) => {
       const skills = skillGraph.filter((s) => s.domain === domain);
@@ -195,7 +195,7 @@ export async function render(ctx) {
           <p class="eyebrow">${icon("growth")} ${T("Evidence from your own work", "Evidencia de tu propio trabajo")}</p>
           <h1 tabindex="-1">${T("Language Growth Map", "Mapa de crecimiento del lenguaje")}</h1>
           <p class="lead">
-            ${T("What your writing, speaking and missions show — and which kind of help you used. No scores: only evidence and next steps.", "Lo que muestran tu escritura, tu expresión oral y tus misiones, y qué tipo de ayuda usaste. Sin puntuaciones: solo evidencia y próximos pasos.")}
+            ${T("See what your writing, speaking and missions show. See the help you used. There are no scores here.", "Mira lo que muestran tu escritura, tu habla y tus misiones. Mira la ayuda que usaste. Aquí no hay puntajes.")}
           </p>
           <div class="row-actions grow-hub-links">
             <a class="btn btn-primary" href="${BASE}/passport?grades=${band}">${icon("passport")} ${T("My Passport & Accomplishments", "Mi Pasaporte y logros")}</a>
@@ -215,7 +215,7 @@ export async function render(ctx) {
           <li><span class="pass-stat-ico">${icon("retry")}</span><span class="pass-stat-label">${T("Revisions", "Revisiones")}</span><strong class="pass-stat-value">${p.revisions}</strong></li>
           <li><span class="pass-stat-ico">${icon("detective")}</span><span class="pass-stat-label">${T("Detective tries", "Intentos de detective")}</span><strong class="pass-stat-value">${p.detective}</strong></li>
         </ul>
-        ${p.firstAttempts === 0 ? html`<div class="empty-state grow-empty"><img src="${ART}/empty.svg" alt="" width="320" height="240" /><h3>${T("Your growth map is waiting for work", "Tu mapa de crecimiento espera tu trabajo")}</h3><p>${T("No studio work yet. Try the Writing Studio, Speaking Studio or a mission and your growth map will start to fill in.", "Aún no hay trabajo en los estudios. Prueba el Estudio de escritura, el Estudio de expresión oral o una misión y tu mapa de crecimiento empezará a llenarse.")}</p><div class="row-actions">${studioLinks}</div></div>` : html`<p class="fine">${T(`A trend appears after ${MIN_POINTS} first attempts. “On your own” means no frames, word bank or model were open.`, `Una tendencia aparece después de ${MIN_POINTS} primeros intentos. “Por tu cuenta” significa que no estaban abiertos los marcos de oraciones, el banco de palabras ni el modelo.`)}</p>`}
+        ${p.firstAttempts === 0 ? html`<div class="empty-state grow-empty"><img src="${ART}/empty.svg" alt="" width="320" height="240" /><h3>${T("Your growth map is waiting for work", "Tu mapa de crecimiento espera tu trabajo")}</h3><p>${T("Nothing here yet. Try the Writing Studio, the Speaking Studio or a mission. Then your map will start to grow.", "Todavía no hay nada aquí. Prueba el Estudio de escritura, el Estudio de expresión oral o una misión. Luego tu mapa empezará a crecer.")}</p><div class="row-actions">${studioLinks}</div></div>` : html`<p class="fine">${T(`You will see a line after ${MIN_POINTS} first tries. “On your own” means sentence starters, the word bank and the example were closed.`, `Verás una línea después de ${MIN_POINTS} primeros intentos. “Por tu cuenta” significa que los inicios de oración, el banco de palabras y el ejemplo estaban cerrados.`)}</p>`}
       </section>
       ${supportChoiceHTML(ctx, I)}
       ${widaCalculatorHTML(I, band)}
@@ -261,7 +261,7 @@ export async function render(ctx) {
               <ul class="grow-rows">
                 ${Object.entries(p.comprehension.bySkill).map(([k, v]) => html`<li><span>${COMP_SKILL[k] ? T(...COMP_SKILL[k]) : k}<span class="bar mini" aria-hidden="true"><i style="width:${Math.round((v.ok / v.n) * 100)}%"></i></span></span><span>${T(`${v.ok} of ${v.n} right on the first try${v.independentN ? ` · ${v.independentOk} of ${v.independentN} without help` : ""}`, `${v.ok} de ${v.n} bien al primer intento${v.independentN ? ` · ${v.independentOk} de ${v.independentN} sin ayuda` : ""}`)}</span></li>`)}
               </ul>
-              ${p.comprehension.topTrap ? html`<p class="fine">${T(`Wrong answers you chose most: the “${p.comprehension.topTrap.type}” kind (${p.comprehension.topTrap.count}). Reread the question, then find the sentence that proves your answer.`, `Las respuestas incorrectas que más elegiste: del tipo “${p.comprehension.topTrap.type}” (${p.comprehension.topTrap.count}). Vuelve a leer la pregunta y luego busca la oración que prueba tu respuesta.`)}</p>` : ""}
+              ${p.comprehension.topTrap ? html`<p class="fine">${T(`The wrong answer you pick most: “${p.comprehension.topTrap.type}” (${p.comprehension.topTrap.count}). Read the question again. Then find the sentence that proves your answer.`, `La respuesta incorrecta que más eliges: “${p.comprehension.topTrap.type}” (${p.comprehension.topTrap.count}). Lee la pregunta otra vez. Luego busca la oración que prueba tu respuesta.`)}</p>` : ""}
             </section>`
           : ""
       }
@@ -284,7 +284,7 @@ export async function render(ctx) {
       <section class="panel" aria-labelledby="growVolume">
         <h2 id="growVolume">${T("Practice volume", "Cantidad de práctica")}</h2>
         <p class="fine">
-          ${T("Activities finished in each skill room. This shows how much you practiced, not how well.", "Actividades terminadas en cada sala de destrezas. Esto muestra cuánto practicaste, no qué tan bien.")}
+          ${T("This shows how many activities you finished in each skill. It does not show how well you did.", "Esto muestra cuántas actividades terminaste en cada destreza. No muestra qué tan bien te fue.")}
         </p>
         <div class="grow-volume">
           ${CORE_DOMAINS.map(
@@ -299,7 +299,7 @@ export async function render(ctx) {
         </div>
       </section>
       <p class="disclaimer">
-        ${T("Classroom practice evidence. It is not a WIDA proficiency level or an ACCESS score, and it only describes what these tasks showed.", "Evidencia de práctica en el aula. No es un nivel de dominio de WIDA ni una puntuación de ACCESS, y solo describe lo que mostraron estas tareas.")}
+        ${T("This is class practice. It is not a WIDA level or an ACCESS score. It shows only what you did in these activities.", "Esto es práctica de clase. No es un nivel de WIDA ni un puntaje de ACCESS. Muestra solo lo que hiciste en estas actividades.")}
       </p>`,
   };
 }

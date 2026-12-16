@@ -97,7 +97,7 @@ function missionHTML(I, d, band) {
     <details class="pa-why">
       <summary>${I.T("Why this mission?", "¿Por qué esta misión?")}</summary>
       <p>
-        ${I.T("The lab chooses the domain with the least practice evidence so far, and avoids sending you to the same domain twice in a row. Pieces of work in each domain:", "El laboratorio elige el área con menos evidencia de práctica hasta ahora y evita enviarte dos veces seguidas a la misma área. Trabajos en cada área:")}
+        ${I.T("We pick the skill you practiced least. We do not pick the same skill two times in a row. Your work in each skill:", "Elegimos la destreza que menos practicaste. No elegimos la misma destreza dos veces seguidas. Tu trabajo en cada destreza:")}
       </p>
       <ul>
         ${m.decision.considered.map((c) => html`<li>${domT(I, c.domain)}: ${c.evidence}</li>`)}
@@ -135,14 +135,14 @@ function dnaHTML(I, d, band) {
       ${I.T("Four ways I use language", "Cuatro maneras en que uso el lenguaje")}
     </h2>
     <p class="fine">
-      ${I.T("Each petal fills in as you save more work in that domain. It counts your practice; it is not a level or a score.", "Cada pétalo se llena a medida que guardas más trabajo en esa área. Cuenta tu práctica; no es un nivel ni un puntaje.")}
+      ${I.T("Each petal fills in when you save work in that skill. It shows how much you practiced. It is not a level or a score.", "Cada pétalo se llena cuando guardas trabajo en esa destreza. Muestra cuánto practicaste. No es un nivel ni un puntaje.")}
     </p>
     <div class="pa-dna-grid">
       ${dnaSvg(I, d.dna, sel)}
       <div
         class="pa-dna-buttons"
         role="group"
-        aria-label="${I.S("Choose a domain", "Elige un área")}"
+        aria-label="${I.S("Pick a skill", "Elige una destreza")}"
       >
         ${OFFICIAL_DOMAINS.map((dom) => html`<button type="button" class="pa-dna-btn d-${dom.toLowerCase()}" id="pa-dna-${dom}" data-dna-domain="${dom}" aria-pressed="${dom === sel ? "true" : "false"}">${icon(DOMAIN_META[dom]?.icon || "star")}<span>${domT(I, dom)}</span></button>`)}
       </div>
@@ -179,7 +179,7 @@ function dnaHTML(I, d, band) {
           : ""
       }
     </div>
-    ${d.dna.hasOfficial ? "" : html`<p class="fine pa-note">${icon("info")} ${I.T("Your teacher can add your official ACCESS results in the Teacher Hub. This page never works out a level or a score from practice.", "Tu maestro o maestra puede agregar tus resultados oficiales de ACCESS en el Centro docente. Esta página nunca calcula un nivel ni un puntaje a partir de la práctica.")}</p>`}
+    ${d.dna.hasOfficial ? "" : html`<p class="fine pa-note">${icon("info")} ${I.T("Your teacher can add your official ACCESS results in the Teacher Hub. This page never guesses a level or a score from your practice.", "Tu docente puede añadir tus resultados oficiales de ACCESS en el Centro docente. Esta página nunca adivina un nivel ni un puntaje a partir de tu práctica.")}</p>`}
   </section>`;
 }
 
@@ -230,7 +230,7 @@ function constellationHTML(I, d, band) {
       ${I.T("How my language skills connect", "Cómo se conectan mis destrezas de lenguaje")}
     </h2>
     <p class="fine">
-      ${I.T("A star fills in only from work you saved: some evidence, building, shown with support, shown on my own. Lines show which skills help the next ones.", "Una estrella se llena solo con el trabajo que guardaste: algo de evidencia, en construcción, con apoyo, por mi cuenta. Las líneas muestran qué destrezas ayudan a las siguientes.")}
+      ${I.T("A star fills in when you save work. It fills more when you do the skill with help, and then on your own. Lines show which skills help the next ones.", "Una estrella se llena cuando guardas trabajo. Se llena más cuando haces la destreza con ayuda y luego por tu cuenta. Las líneas muestran qué destrezas ayudan a las siguientes.")}
     </p>
     <div
       class="pa-graph"
@@ -284,10 +284,10 @@ function goalHTML(I, d, band) {
             )}
           </ol>`
         : html`<p class="pa-empty">
-            ${I.T("Not enough evidence yet. Finish your mission and your next goal will appear here.", "Todavía no hay suficiente evidencia. Termina tu misión y aquí aparecerá tu próxima meta.")}
+            ${I.T("Nothing here yet. Finish your mission. Then your next goal will show up here.", "Todavía no hay nada aquí. Termina tu misión. Luego tu próxima meta aparecerá aquí.")}
           </p>`
     }
-    ${d.readiness.insufficient.length ? html`<p class="fine">${I.T(`${d.readiness.insufficient.length} of ${d.readiness.competencies} skills have no evidence yet, so nothing is guessed about them.`, `${d.readiness.insufficient.length} de ${d.readiness.competencies} destrezas todavía no tienen evidencia, así que no se adivina nada sobre ellas.`)}</p>` : ""}
+    ${d.readiness.insufficient.length ? html`<p class="fine">${I.T(`You have not tried ${d.readiness.insufficient.length} of ${d.readiness.competencies} skills yet. We do not guess about them.`, `Todavía no has probado ${d.readiness.insufficient.length} de ${d.readiness.competencies} destrezas. No adivinamos sobre ellas.`)}</p>` : ""}
   </section>`;
 }
 
@@ -341,8 +341,8 @@ function curiosityProgressionHTML(I, band) {
     <h2 id="paCurProgH">${I.T("Curiosity Missions & Skill Connections", "Misiones por curiosidad y conexiones de destrezas")}</h2>
     <p class="fine">
       ${I.T(
-        "Each mission connects a prior skill, a current language move, and a next transfer — available as an accessible list with no graph view required.",
-        "Cada misión conecta una destreza previa, un movimiento de lenguaje actual y una transferencia siguiente, en lista accesible sin necesidad de gráfico.",
+        "Each mission uses a skill you know, teaches a new one, and gets you ready for the next.",
+        "Cada misión usa una destreza que conoces, enseña una nueva y te prepara para la siguiente.",
       )}
     </p>
     <ul class="cur-topic-grid" style="margin-top:.75rem;">
@@ -352,7 +352,7 @@ function curiosityProgressionHTML(I, band) {
           <div>
             <h3>${I.T(...m.topicTitle)}</h3>
             <p class="fine">${I.T(...m.skillRationale)}</p>
-            <dl class="cur-recap-list" style="font-size:.92rem;">
+            <dl class="cur-recap-list" style="font-size:1.0625rem;">
               ${prog?.prior ? html`<div><dt>${I.T("Builds on", "Se apoya en")}</dt><dd lang="en">${prog.prior.name}</dd></div>` : ""}
               ${prog?.current ? html`<div><dt>${I.T("Current skill", "Destreza actual")}</dt><dd lang="en">${prog.current.name}</dd></div>` : ""}
               ${prog?.next ? html`<div><dt>${I.T("Next use", "Siguiente uso")}</dt><dd lang="en">${prog.next.name}</dd></div>` : ""}
@@ -388,7 +388,7 @@ export async function render(ctx) {
         </p>
         <h1 tabindex="-1">${I.T("My Language Path", "Mi camino del lenguaje")}</h1>
         <p class="lead">
-          ${I.T("What to do next, how your language is growing, and where you left off. It comes from your own saved work.", "Qué hacer después, cómo crece tu lenguaje y dónde te quedaste. Sale de tu propio trabajo guardado.")}
+          ${I.T("See what to do next, how your English is growing, and where you stopped. This comes from your own saved work.", "Mira qué hacer ahora, cómo crece tu inglés y dónde paraste. Esto viene de tu propio trabajo guardado.")}
         </p>
       </header>
       ${sequenceEntryHTML(I, { band })}
@@ -397,7 +397,7 @@ export async function render(ctx) {
       ${dnaHTML(I, d, band)} ${constellationHTML(I, d, band)} ${goalHTML(I, d, band)}
       ${toolsHTML(I, band)}
       <p class="fine pa-disclaimer">
-        ${I.T("Practice evidence on this device only. It is not a WIDA or ACCESS score, level or prediction.", "Evidencia de práctica solo en este dispositivo. No es un puntaje, nivel ni predicción de WIDA o ACCESS.")}
+        ${I.T("This shows practice on this device only. It is not a WIDA or ACCESS score or level. It does not guess one.", "Esto muestra solo la práctica en este dispositivo. No es un puntaje ni un nivel de WIDA o ACCESS. No adivina ninguno.")}
       </p>`,
   };
 }

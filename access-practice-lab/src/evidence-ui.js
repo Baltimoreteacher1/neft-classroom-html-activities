@@ -59,7 +59,7 @@ export function tagBarHTML(picked, { i18n = I } = {}) {
   const { T, S } = i18n;
   if (!picked)
     return html`<p class="fine nb-howto">
-      ${T("Select a sentence or a data point, then tag it as a Claim, Evidence, or an Example. Pins are saved only in this browser.", "Elige una oración o un dato y márcalo como Afirmación, Evidencia o Ejemplo. Lo que fijes se guarda solo en este navegador.")}
+      ${T("Tap a sentence or a number. Then mark it: Claim, Evidence, or Example. Your marks stay in this browser.", "Toca una oración o un dato. Luego márcalo: afirmación, evidencia o ejemplo. Tus marcas se quedan en este navegador.")}
     </p>`;
   return html`<div class="nb-tagbar card" role="group" aria-labelledby="nbTagLabel">
     <p id="nbTagLabel"><strong>${T("Tag this:", "Marca esto:")}</strong> “${picked.text}”</p>
@@ -139,10 +139,10 @@ export function organizerHTML(items, { i18n = I } = {}) {
 /** Synthesis matrix: each cell lists the pins placed in it. */
 export function matrixHTML(items, { textTitle, dataTitle, i18n = I }) {
   const { T } = i18n;
-  return html`<div class="lab-table-wrap" tabindex="0" role="region" aria-label="${i18n.S("Synthesis matrix", "Matriz de síntesis")}">
+  return html`<div class="lab-table-wrap" tabindex="0" role="region" aria-label="${i18n.S("Idea chart", "Tabla de ideas")}">
     <table class="lab-table nb-matrix">
       <caption>
-        ${T("Synthesis matrix:", "Matriz de síntesis:")} ${textTitle} + ${dataTitle}
+        ${T("Idea chart:", "Tabla de ideas:")} ${textTitle} + ${dataTitle}
       </caption>
       <thead>
         <tr>

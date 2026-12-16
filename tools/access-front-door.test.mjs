@@ -71,7 +71,7 @@ test("front door: unfinished work means Continue; the mission lengths become sec
   assert.equal(d.querySelectorAll(".lph-chip").length, 3, "5, 10 and 15 stay available");
   const resume = { kind: "session", title: "t", why: "w", cta: "Resume", href: "/s" };
   const r = doc(start.frontDoorHTML(EN, { target: resume, missions, resume: { id: "s1" } }));
-  assert.match(r.querySelector(".lph-chip").textContent, /Start a new session/);
+  assert.match(r.querySelector(".lph-chip").textContent, /Start a new practice/);
   // Nothing to build a mission from: the Continue target is the action.
   const none = doc(
     start.frontDoorHTML(EN, { target: { ...fresh, href: "#skills" }, missions: [] }),

@@ -148,7 +148,7 @@ export function mountPlatformControls(ctx) {
     </div>
     <div class="tlp-control-right">
       <label style="display:inline-flex;align-items:center;gap:0.35rem">
-        <span class="tlp-muted" style="font-size:0.78rem">L1:</span>
+        <span class="tlp-muted" style="font-size:1rem">L1:</span>
         <select id="tlpGlobalL1" class="tlp-select-compact" aria-label="Home Language (L1)">
           ${HOME_LANGUAGES.map(
             (lang) => html`<option value="${lang.code}" ${lang.code === l1 ? "selected" : ""}>${lang.label}</option>`,

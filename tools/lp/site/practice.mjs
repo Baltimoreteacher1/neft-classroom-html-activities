@@ -21,7 +21,7 @@ const FLUENCY_BANDS = JSON.parse(
   fs.readFileSync(new URL("../../../docs/fluency-lab-crosswalk.json", import.meta.url), "utf8"),
 ).gradeBandLinks;
 const fluencyNote = (band) =>
-  html`<section class="section note"><p><strong>Math practice:</strong> the <a href="${FLUENCY_BANDS[band].deepLink}">Math Fluency Lab</a> has K-8 math practice for ${FLUENCY_BANDS[band].label.toLowerCase()} — see the idea, try it with a model, then practice one problem at a time with help that explains.</p></section>`;
+  html`<section class="section note"><p><strong>Math practice:</strong> the <a href="${FLUENCY_BANDS[band].deepLink}">Math Fluency Lab</a> has math for ${FLUENCY_BANDS[band].label.toLowerCase()}. See the idea. Try it with a model. Then solve one problem at a time. Help is there when you need it.</p></section>`;
 
 const LAB_DOMAIN = {
   listening: "/wida-access/listening/",
@@ -42,7 +42,16 @@ export const onPageDisclaimer = () =>
   html`<p class="disclaimer on-page" data-disclaimer><span data-i18n="disclaimer">${DISCLAIMER}</span></p>`;
 
 const chips = (s) =>
-  html`<span class="chip">${cluster(s.cluster).label}</span><span class="chip teal">${domain(s.domain).label}</span><span class="chip" title="${ELD[s.eld]}">${s.eld}</span><span class="chip amber">${s.klu}</span><span class="chip">${s.minutes} min</span>`;
+  html`<span class="chip">${cluster(s.cluster).label}</span><span class="chip teal">${domain(s.domain).label}</span><span class="chip">${s.contentArea}</span><span class="chip">${s.minutes} min</span>`;
+
+/** The standard, the Key Language Use and the teaching summary: shown in the teacher view only (practice.js). */
+const teacherMeta = (s) =>
+  html`<div class="no-print" data-teacher data-no-wordpop hidden><p class="meta"><span class="chip" title="${ELD[s.eld]}">${s.eld}</span><span class="chip amber">${s.klu}</span></p><p class="muted">${s.summary}</p></div>`;
+/** Level and language-use labels on a question or a task: also teacher view only. */
+const teacherChips = (...labels) =>
+  html`<span data-teacher hidden>${labels.map((l) => html` · <span class="chip">${l}</span>`)}</span>`;
+/** The three writing dimensions, named the way a student would say them. */
+const CHECK_LABEL = { Discourse: "Whole piece", Sentence: "Sentences", "Word/Phrase": "Words" };
 
 // A set as a ledger row: the heading is one level below the heading it sits under (h2 straight after the page h1,
 // h3 under a section h2). The whole row is one link target; data-set-card/.meta are read by site.js (Done chip).
@@ -54,7 +63,7 @@ function setCard(s, level = 3, n = 0) {
   <span class="at-row-n" aria-hidden="true">${n ? String(n).padStart(2, "0") : emblem(d.slug)}</span>
   <div class="at-row-main">
   ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${setPath(s)}">${s.title}</a>${raw(`</${h}>`)}
-  <p>${s.summary}</p>
+  <p>${s.studentSummary}</p>
   <div class="meta">${chips(s)}</div>
   </div>
   <span class="at-row-go" aria-hidden="true"><span data-i18n="practice.start">Start</span> →</span>
@@ -88,7 +97,7 @@ export const practiceHero = () => ({
     { t: "at a time.", k: "at.practice.h1c" },
   ],
   lede: {
-    t: "Start with a grade path. Kindergarten through Grade 1 activities use pictures and read-aloud support; Grades 2–3 add six guided lessons and grade 3 practice sets. No login; progress stays on this device.",
+    t: "Choose your grade. Then choose a skill and start. You do not need to log in. Your progress stays on this device.",
     k: "at.practice.lede",
   },
   actions: [
@@ -101,8 +110,8 @@ export const practiceHero = () => ({
 export function practiceHome(data) {
   const count = (pred) => data.practice.filter(pred).length;
   return html`<div class="wrap at-main">
-<section class="section note" aria-labelledby="early-practice"><div class="at-sec-head"><p class="atlas-eyebrow" data-i18n="early.start">Start here</p><h2 class="atlas-display-md" id="early-practice" data-i18n="early.practiceTitle">A picture-rich path for early grades</h2></div><p data-i18n="early.practiceText">Kindergarten and Grade 1 learners can begin with stories, letter sounds, word play, speaking, and picture-to-sentence writing. Grades 2–3 learners can try the six-step interactive Learn Hub.</p><div class="btn-row"><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.practiceCta">Explore K–3 practice</a><a class="btn" href="/access-practice-lab/learn?grades=2-3" data-i18n="early.learnCta">Open the Grades 2–3 Learn Hub</a></div></section>
-<section class="section note"><p class="atlas-eyebrow">School council · 12 minutes</p><h2 class="atlas-display-md">Our Place, Our Voice</h2><p>Can you find a cooler spot to read? Hear two neighbors, test a plan on the courtyard map and make your case.</p><a class="btn btn-primary" href="/practice/our-place/">Explore the courtyard</a></section>
+<section class="section note" aria-labelledby="early-practice"><div class="at-sec-head"><p class="atlas-eyebrow" data-i18n="early.start">Start here</p><h2 class="atlas-display-md" id="early-practice" data-i18n="early.practiceTitle">Kindergarten to Grade 3: start with pictures</h2></div><p data-i18n="early.practiceText">Kindergarten and Grade 1: hear stories, play with sounds and words, and write about pictures. Grades 2–3: try six short lessons.</p><div class="btn-row"><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.practiceCta">Start K–3 practice</a><a class="btn" href="/access-practice-lab/learn?grades=2-3" data-i18n="early.learnCta">Open the Grades 2–3 lessons</a></div></section>
+<section class="section note"><p class="atlas-eyebrow">School council · 12 minutes</p><h2 class="atlas-display-md">Our Place, Our Voice</h2><p>Find a cooler place to read. Listen to two neighbors. Try a plan on the map. Then say why you chose it.</p><a class="btn btn-primary" href="/practice/our-place/">Explore the courtyard</a></section>
 <section class="at-section" aria-labelledby="grades">
 ${sectionHead({ id: "grades", eyebrow: { t: "Step 1", k: "at.step1" }, title: { t: "Choose your grade", k: "at.practice.pickGrade" } })}
 <ol class="at-ribbon">${CLUSTERS.map((c, i) => {
@@ -113,7 +122,7 @@ ${sectionHead({ id: "grades", eyebrow: { t: "Step 1", k: "at.step1" }, title: { 
 </li>`;
   })}</ol></section>
 <section class="at-section" aria-labelledby="skills">
-${sectionHead({ id: "skills", eyebrow: { t: "Step 2", k: "at.step2" }, title: { t: "Then choose a skill", k: "at.practice.pickSkill" }, lede: { t: "Each grade has all four. Color, symbol and word always go together.", k: "at.practice.skillsLede" } })}
+${sectionHead({ id: "skills", eyebrow: { t: "Step 2", k: "at.step2" }, title: { t: "Then choose a skill", k: "at.practice.pickSkill" }, lede: { t: "Every grade has all four skills: listening, reading, speaking and writing.", k: "at.practice.skillsLede" } })}
 <ul class="at-skills">${DOMAINS.map((d) => {
     const n = count((s) => s.domain === d.slug);
     return html`<li class="at-skill ${DOMAIN_CLASS[d.slug]}">${emblem(d.slug)}<h3>${tx(dLabel(d))}</h3><p>${tx(dVerb(d))}</p><p class="at-skill-n"><span>${n}</span> <span data-i18n="at.sets">practice sets</span></p></li>`;
@@ -124,9 +133,9 @@ ${sectionHead({ id: "skills", eyebrow: { t: "Step 2", k: "at.step2" }, title: { 
 <li><a class="at-shelf-row" href="/tools/playlist-maker/"><span><strong data-i18n="at.practice.playlist">Teachers: make a playlist</strong><span data-i18n="at.practice.playlistText">Choose sets in the order you want and share one link or QR code. No student accounts.</span></span><span aria-hidden="true">→</span></a></li>
 </ul>
 </section>
-<section class="section note"><p><strong data-i18n="wl.shelfTitle">New: Word Lab on every set</strong> <span data-i18n="wl.shelfText">Each set ends with three quick word games made from its own words: Match it, Fill the gap and Build it. Stars are saved on this device.</span></p><p><strong data-i18n="retell.shelfTitle">New: Tell it back</strong> <span data-i18n="retell.shelfText">Reading and listening sets now end with one short step: say the idea in your own words, with the set's words and sentence frames that fade. No score.</span></p></section>
-<section class="section note"><p><strong>More practice:</strong> the full <a href="/access-practice-lab/">ACCESS Practice Lab</a> has hundreds more activities, practice tests and a 12-week Road to ACCESS plan.</p></section>
-<section class="section note"><p><strong>Math practice:</strong> the <a href="/math/fluency-lab/">Math Fluency Lab</a> has K-8 math practice — see the idea, try it with a model, then practice one problem at a time with help that explains. Choose a grade band below or in the Lab itself.</p></section>
+<section class="section note"><p><strong data-i18n="wl.shelfTitle">New: Word Lab on every set</strong> <span data-i18n="wl.shelfText">After each set, play three short word games: Match it, Fill the gap and Build it. Your stars are saved on this device.</span></p><p><strong data-i18n="retell.shelfTitle">New: Tell it back</strong> <span data-i18n="retell.shelfText">After you read or listen, say the big idea in your own words. Sentence starters can help you. There is no score.</span></p></section>
+<section class="section note"><p><strong>More practice:</strong> the full <a href="/access-practice-lab/">ACCESS Practice Lab</a> has many more activities and practice tests. It also has a 12-week plan.</p></section>
+<section class="section note"><p><strong>Math practice:</strong> the <a href="/math/fluency-lab/">Math Fluency Lab</a> has math for K–8. Choose your grade there. See the idea. Try it with a model. Then solve one problem at a time.</p></section>
 ${onPageDisclaimer()}
 </div>`;
 }
@@ -161,7 +170,7 @@ export function clusterPage(data, c, nextStep = "") {
   return html`<div class="wrap at-main">
 ${bandNav(c.slug)}
 ${nextStep}
-${c.slug === "grades-2-3" ? html`<section class="section note"><p><strong data-i18n="early.grade3Note">These four-skill practice sets are written for Grade 3. Grade 2 learners can start with the short, picture-supported activities in the Early Language Path.</strong></p><p><a href="/practice/early-primary/" data-i18n="early.grade2Cta">Choose a Grade 2 starting point</a></p></section>` : ""}
+${c.slug === "grades-2-3" ? html`<section class="section note"><p><strong data-i18n="early.grade3Note">These sets are for Grade 3. Are you in Grade 2? Start with short activities that use pictures.</strong></p><p><a href="/practice/early-primary/" data-i18n="early.grade2Cta">Start Grade 2 practice</a></p></section>` : ""}
 <ul class="at-domains" id="skills">${DOMAINS.map((d) => {
     const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
     return html`<li class="at-domain ${DOMAIN_CLASS[d.slug]}">
@@ -185,7 +194,7 @@ export const domainHero = (c, d) => ({
     { t: d.label, k: DOMAIN_KEY(d.slug) },
     { t: "practice", em: true, k: "at.word.practice" },
   ],
-  lede: `${d.verb} Each set has easier and harder parts, so everyone can start.`,
+  lede: `${d.verb} Choose a set. Each one has easy parts and harder parts.`,
   // Speaking keeps the compact strip hero everywhere except Grades 6-8, which
   // gets the matching scene from clusterPage.
   ...(d.slug === "speaking" && !BAND_SCENE[c.slug]
@@ -213,7 +222,7 @@ function vocabPanel(set, data) {
   if (!entries.length) return "";
   return html`<section class="lp-vocab" aria-labelledby="vocab-${set.id}" data-no-wordpop>
 <h2 class="lp-vocab-title" id="vocab-${set.id}" data-i18n="vocab.title">Words to know</h2>
-<p class="lp-vocab-lede" data-i18n="vocab.lede">Look at the picture, listen, then say each word. These words come back in this set.</p>
+<p class="lp-vocab-lede" data-i18n="vocab.lede">Look at the picture. Listen to the word. Then say the word. You will see these words again in this set.</p>
 <ul class="lp-vocab-list">${entries.map(
     (w) => html`<li class="lp-vocab-card">
   <span class="lp-vocab-pic" role="img" aria-label="${w.alt}">${w.emoji}</span>
@@ -255,11 +264,11 @@ const CONNECTORS =
   /\b(because|so that|however|although|even though|first|second|next|then|finally|also|for example|for instance|in addition|as a result|therefore|instead|on the other hand|in conclusion|overall|this shows|which means|compared to|but|so)\b/gi;
 const markConnectors = (text) =>
   raw(esc(text).replace(CONNECTORS, '<mark class="lang-conn">$1</mark>'));
-const connLegend = html`<p class="muted conn-legend"><mark class="lang-conn" data-i18n="stage.connWord">connecting words</mark> <span data-i18n="stage.connLegend">join ideas. Higher levels use more of them.</span></p>`;
+const connLegend = html`<p class="muted conn-legend"><mark class="lang-conn" data-i18n="stage.connWord">connecting words</mark> <span data-i18n="stage.connLegend">join ideas. Stronger answers use more of them.</span></p>`;
 
 function itemCard(item, n, total, kind = "") {
   return html`<li class="q-card" data-item="${item.id}" id="${item.id}">
-  <p class="muted"><span>Question ${n} of ${total}</span> · <span class="chip">${PL_LABEL[item.pl]}</span></p>
+  <p class="muted"><span>Question ${n} of ${total}</span>${teacherChips(PL_LABEL[item.pl])}</p>
   ${picture(item)}
   <p class="q-stem">${item.stem}</p>
   ${kind === "listening" || kind === "reading" ? html`<p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-hear-q>${raw(icon("speaker"))}<span data-i18n="stage.hearQ">Hear the question</span></button></p>` : ""}
@@ -366,7 +375,7 @@ function listeningSet(set) {
   )}</ul>
   <ol class="listen-plan no-print" aria-label="How to listen" data-i18n-label="stage.planLabel">
     <li data-pass="1"><span class="pass-n" aria-hidden="true">1</span><span><strong data-i18n="stage.pass1">First listen: the big idea.</strong> <span data-i18n="stage.pass1Text">Who is talking? What are they talking about?</span></span></li>
-    <li data-pass="2"><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="stage.pass2">Second listen: the details.</strong> <span data-i18n="stage.pass2Text">Catch names, numbers and reasons. Write key words.</span></span></li>
+    <li data-pass="2"><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="stage.pass2">Second listen: the details.</strong> <span data-i18n="stage.pass2Text">Listen for names, numbers and reasons. Write key words.</span></span></li>
   </ol>
   <div class="stage-controls no-print" data-audio>
     <div class="btn-row">
@@ -396,7 +405,7 @@ function listeningSet(set) {
     )}</ol>
     <p class="now-speaking" data-now aria-live="polite"></p>
   </div>
-  <p class="muted no-print" data-no-speech hidden>This browser cannot read aloud. Read the words below, or ask a teacher to read them.</p>
+  <p class="muted no-print" data-no-speech hidden>This browser cannot read aloud. Read the words below. You can also ask a teacher to read them to you.</p>
   <details class="accordion no-print listen-notes"><summary><span data-i18n="stage.notes">My notes</span></summary><div class="body"><label class="visually-hidden" for="notes-${set.id}" data-i18n="stage.notes">My notes</label><textarea id="notes-${set.id}" data-notes rows="4" placeholder="Key words, names, numbers…"></textarea></div></details>
   <details class="accordion transcript" data-transcript><summary><span data-i18n="practice.transcript">Show the words</span></summary><div class="body reading tap-hear">
   ${s.lines.map((l, i) => html`<p class="t-line ${tone(l.speaker)}" data-line="${i}"><strong>${l.speaker}:</strong> <span class="line">${l.text}</span></p>`)}
@@ -410,10 +419,10 @@ function listeningSet(set) {
 /** How to answer a speaking task: the same numbered-plan shape the reading and listening sets give. */
 const speakPlan =
   () => html`<ol class="listen-plan speak-plan no-print" aria-label="How to answer a speaking task" data-i18n-label="speakplan.label">
-<li><span class="pass-n" aria-hidden="true">1</span><span><strong data-i18n="speakplan.1">Look and listen.</strong> <span data-i18n="speakplan.1text">Study the picture. Tap Listen to hear the task.</span></span></li>
-<li><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="speakplan.2">Think.</strong> <span data-i18n="speakplan.2text">Plan your answer, one reason and one detail.</span></span></li>
+<li><span class="pass-n" aria-hidden="true">1</span><span><strong data-i18n="speakplan.1">Look and listen.</strong> <span data-i18n="speakplan.1text">Look at the picture. Tap Listen to hear the task.</span></span></li>
+<li><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="speakplan.2">Think.</strong> <span data-i18n="speakplan.2text">Plan your answer. Think of one reason and one detail.</span></span></li>
 <li><span class="pass-n" aria-hidden="true">3</span><span><strong data-i18n="speakplan.3">Speak.</strong> <span data-i18n="speakplan.3text">Tap Start. Use the words and sentence starters.</span></span></li>
-<li><span class="pass-n" aria-hidden="true">4</span><span><strong data-i18n="speakplan.4">Listen back.</strong> <span data-i18n="speakplan.4text">Play your try, check the list, then try again.</span></span></li>
+<li><span class="pass-n" aria-hidden="true">4</span><span><strong data-i18n="speakplan.4">Listen back.</strong> <span data-i18n="speakplan.4text">Play your answer. Check the list. Then try again.</span></span></li>
 </ol>`;
 
 /** A speaking task's support line, drawn as what it is. "Words: a, b." and "Use: a, b." become word chips a student
@@ -472,9 +481,9 @@ function writingSet(set) {
     (task, i) => {
       const paras = (s) => s.split(/\n\n+/).map((p) => html`<p>${markConnectors(p)}</p>`);
       return html`<li class="q-card task" data-task="${task.id}" id="${task.id}" data-min="${task.wordTarget[0]}" data-max="${task.wordTarget[1]}">
-  <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span> · <span class="chip">${task.wordTarget[0]}–${task.wordTarget[1]} words</span></p>
+  <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${task.wordTarget[0]}–${task.wordTarget[1]} words</span>${teacherChips(PL_LABEL[task.pl], task.klu)}</p>
   <p class="q-stem">${task.prompt}</p>
-  <p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-say="${task.prompt}">${raw(icon("speaker"))}<span data-i18n="stage.hearPrompt">Hear the prompt</span></button></p>
+  <p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-say="${task.prompt}">${raw(icon("speaker"))}<span data-i18n="stage.hearPrompt">Hear the task</span></button></p>
   <details class="accordion" open><summary><span data-i18n="practice.plan">Plan</span></summary><div class="body organizer" data-organizer="${task.organizer.type}">
   ${task.organizer.fields.map((f, j) => html`<div class="field"><label for="${task.id}-o${j}">${f}</label><input type="text" id="${task.id}-o${j}" data-org="${j}"><span class="print-only write-lines"></span></div>`)}
   </div></details>
@@ -482,7 +491,7 @@ function writingSet(set) {
   <div class="field"><label for="${task.id}-text" data-i18n="practice.write">Write</label><textarea id="${task.id}-text" data-text rows="9" spellcheck="true"></textarea>
   <span class="print-only write-lines"></span><span class="print-only write-lines"></span>
   <p class="word-count no-print" aria-live="polite" data-count>0 <span data-i18n="practice.words">words</span> (goal: ${task.wordTarget[0]}–${task.wordTarget[1]})</p></div>
-  <fieldset><legend data-i18n="practice.selfCheck">Check yourself</legend>${task.checklist.map((c, j) => html`<label class="check"><input type="checkbox" data-check="${task.id}-${j}"><span><strong>${c.dimension}:</strong> ${c.text}</span></label>`)}</fieldset>
+  <fieldset><legend data-i18n="practice.selfCheck">Check yourself</legend>${task.checklist.map((c, j) => html`<label class="check"><input type="checkbox" data-check="${task.id}-${j}"><span><strong>${CHECK_LABEL[c.dimension] || c.dimension}:</strong> ${c.text}</span></label>`)}</fieldset>
   <details class="accordion"><summary><span data-i18n="practice.exemplars">Sample answers</span></summary><div class="body">${connLegend}
   ${task.models.map((m) => html`<div class="model"><p class="lvl">Level ${m.level} sample (${words(m.text)} words)</p><div class="reading">${paras(m.text)}</div><ul class="muted">${m.annotations.map((a) => html`<li>${a}</li>`)}</ul></div>`)}
   </div></details>
@@ -512,6 +521,7 @@ ${printHeader(set)}
 ${modeBar()}
 ${vocabPanel(set, data)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">
+${teacherMeta(set)}
 ${body}
 ${set.items ? answerKey(set) : ""}
 ${retellPrint}
@@ -575,7 +585,7 @@ export function setHero(set) {
     eyebrow: `${c.label} · ${d.label}`,
     title: [set.title],
     size: "md",
-    lede: set.summary,
+    lede: set.studentSummary,
     extra: chips(set),
     scene: `scene-${d.slug}`,
   };

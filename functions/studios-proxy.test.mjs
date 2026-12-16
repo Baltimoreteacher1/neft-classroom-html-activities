@@ -10,7 +10,7 @@
  */
 import assert from "node:assert/strict";
 import { languagePageRoute } from "./_lib/language-page.js";
-import { STUDIOS_UPSTREAM, isStudiosRequest, proxyStudios, studioPageTitle, studioTitleGuard } from "./_lib/studios-proxy.js";
+import { STUDIOS_UPSTREAM, isStudiosRequest, proxyStudios, readableStudioCss, studioPageTitle, studioTitleGuard } from "./_lib/studios-proxy.js";
 import { STUDIO_APP_PAGES } from "../access-practice-lab/src/studio-app.js";
 import { onRequest } from "./_middleware.js";
 
@@ -50,6 +50,19 @@ await t("the lab host serves /studios instead of redirecting it to eduwonderlab.
   for (const p of ["/studios", "/studios/language", "/studios/_next/static/a.js"])
     assert.equal(languagePageRoute(u(`https://thelanguagepage.com${p}`)).kind, "serve", p);
   assert.equal(languagePageRoute(u("https://thelanguagepage.com/studios-evil/")).kind, "redirect");
+});
+
+await t("the studios' small text is raised on the way through; drawings and large text are not", async () => {
+  assert.equal(
+    readableStudioCss(".a{font-size:.58rem;color:red}.b{font-size:15px}.c{font-size:1.3rem}.d{fill:#000;font-size:9px}:root{--text-xs:.75rem}.e{font-size:.8em}"),
+    ".a{font-size:1rem;color:red}.b{font-size:1.0625rem}.c{font-size:1.3rem}.d{fill:#000;font-size:9px}:root{--text-xs:1rem}.e{font-size:max(1rem,.8em)}" +
+      "\nsmall{font-size:max(1rem,.85em)}",
+  );
+  const up = upstream(new Response(".a{font-size:.6rem}", { headers: { "content-type": "text/css", etag: '"x"' } }));
+  const url = u("https://thelanguagepage.com/studios/_next/static/chunks/a.css");
+  const res = await proxyStudios(new Request(url), url, up.fn);
+  assert.match(await res.text(), /^\.a\{font-size:1rem\}/);
+  assert.equal(res.headers.get("etag"), null);
 });
 
 await t("a GET goes to the fixed upstream with the same path and query", async () => {

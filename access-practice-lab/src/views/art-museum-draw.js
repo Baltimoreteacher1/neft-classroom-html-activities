@@ -201,8 +201,8 @@ function dialogHTML(I, band, art, prev) {
         <h3 id="amDrWords">${I.T("Art words", "Palabras de arte")}</h3>
         <p class="am-fine">
           ${I.T(
-            "Tap a word, then tap your picture to put it there. The speaker says it out loud.",
-            "Toca una palabra y luego toca tu dibujo para ponerla ahí. La bocina la dice en voz alta.",
+            "Tap a word. Then tap your picture to put it there. Tap the speaker to hear the word.",
+            "Toca una palabra. Luego toca tu dibujo para ponerla allí. Toca el altavoz para oír la palabra.",
           )}
         </p>
         <ul class="am-dr-bank">

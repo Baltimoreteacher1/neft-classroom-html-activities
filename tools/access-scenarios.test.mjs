@@ -292,5 +292,5 @@ test("the typed fallback exists when the browser cannot record", async () => {
     m.root.querySelectorAll("textarea[data-sc-text]").length >= 3,
     "typed box for every line",
   );
-  assert.match(m.text, /never your accent/);
+  assert.match(m.text, /does not check your accent or speed/);
 });

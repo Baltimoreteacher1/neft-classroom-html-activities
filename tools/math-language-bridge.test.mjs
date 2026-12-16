@@ -540,7 +540,7 @@ root
   .querySelector("[data-bridge-transfer-explain]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, ctx));
-assert.match(root.textContent, /Investigation complete/);
+assert.match(root.textContent, /You finished/);
 assert.match(root.textContent, /not an official WIDA score/);
 
 ctx.route.mathBridge = percentBridge;
@@ -586,7 +586,7 @@ root
   .querySelector("[data-pct-transfer]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, ctx));
-assert.match(root.textContent, /That whole is correct/);
+assert.match(root.textContent, /that whole is correct/i);
 root.querySelector("#mlb-pct-transfer-explain").value =
   "18 is 30 percent of 60 because 18 divided by 0.30 equals the whole.";
 root
@@ -624,13 +624,13 @@ root
   .querySelector("[data-frac-transfer]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, ctx));
-assert.doesNotMatch(root.textContent, /That whole is correct/);
+assert.doesNotMatch(root.textContent, /that whole is correct/i);
 root.querySelector("#mlb-frac-transfer").value = "24";
 root
   .querySelector("[data-frac-transfer]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, ctx));
-assert.match(root.textContent, /That whole is correct/);
+assert.match(root.textContent, /that whole is correct/i);
 root.querySelector("#mlb-frac-transfer-explain").value =
   "18 is three fourths of 24 because each fourth is 6 and three groups make 18.";
 root
@@ -766,7 +766,7 @@ root
   .querySelector("[data-bridge-transfer]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, ctx));
-assert.match(root.textContent, /Not yet\. Find the three face areas/);
+assert.match(root.textContent, /Not yet\. Find the area of three different faces/);
 root.querySelector("#mlb-transfer").value = "94";
 root
   .querySelector("[data-bridge-transfer]")
@@ -779,7 +779,7 @@ root
   .querySelector("[data-bridge-transfer-explain]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, ctx));
-assert.match(root.textContent, /Investigation complete/);
+assert.match(root.textContent, /You finished/);
 assert.match(root.textContent, /52 in²/);
 
 ctx.route.mathBridge = pyramidBridge;
@@ -1055,7 +1055,7 @@ root
   .querySelector("[data-bridge-transfer-explain]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, volumeCtx));
-assert.match(root.textContent, /Investigation complete/);
+assert.match(root.textContent, /You finished/);
 assert.match(root.textContent, /not an official WIDA score/);
 
 const divisionSkill = getSkill(6, "divide-fractions");
@@ -1249,7 +1249,7 @@ root
   .querySelector("[data-bridge-transfer-explain]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, divisionCtx));
-assert.match(root.textContent, /Investigation complete/);
+assert.match(root.textContent, /You finished/);
 assert.match(root.textContent, /not an official WIDA score/);
 
 const equationUrl = new URL(
@@ -1271,10 +1271,10 @@ root
   .querySelector("[data-bridge-draft]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, equationCtx));
-assert.match(root.textContent, /Use an inverse operation on both sides/);
+assert.match(root.textContent, /Do an inverse operation on both sides/);
 root.querySelector('[data-equation-action="one-side"]').click();
 ({ root } = await mount(languageStudios, equationCtx));
-assert.match(root.textContent, /breaks the equality/);
+assert.match(root.textContent, /changed only one side/);
 root.querySelector('[data-equation-action="correct"]').click();
 ({ root } = await mount(languageStudios, equationCtx));
 assert.match(root.textContent, /x = 12/);
@@ -1404,7 +1404,7 @@ root
   .querySelector("[data-bridge-transfer-explain]")
   .dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
 ({ root } = await mount(languageStudios, fnCtx));
-assert.match(root.textContent, /Investigation complete/);
+assert.match(root.textContent, /You finished/);
 
 console.log(
   "math-language-bridge: versioned task context, equation balance, function comparison, 3D net, separate evidence, supports, and transfer passed.",

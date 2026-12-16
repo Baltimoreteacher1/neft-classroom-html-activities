@@ -19,7 +19,7 @@ export const statusText = (I, status) =>
 
 export const stageTitle = (I, stage) =>
   stage === TRANSFER_STAGE
-    ? I.T("On your own: a new investigation", "Por tu cuenta: una investigación nueva")
+    ? I.T("On your own: a new experiment", "Por tu cuenta: un experimento nuevo")
     : I.TO(STAGE_META[stage].title);
 
 export function crumbs(I, t, last) {
@@ -59,7 +59,7 @@ export function helpLevelHTML(I, level) {
       )}
     </span>
     <span class="fine sl-helpctl-line"
-      >${I.T("How much help is open when a step starts. Change it any time.", "Cuánta ayuda está abierta al empezar un paso. Cámbiala cuando quieras.")}</span
+      >${I.T("Pick how much help is open when a step starts. You can change it any time.", "Elige cuánta ayuda está abierta cuando empieza un paso. Puedes cambiarlo en cualquier momento.")}</span
     >
   </div>`;
 }
@@ -164,7 +164,7 @@ export function helpRailHTML(I, t, stage, open) {
   return html`<aside class="ex-help sl-help" aria-labelledby="slHelpTitle">
     <h2 id="slHelpTitle">${icon("bulb")} ${I.T("Help for this step", "Ayuda para este paso")}</h2>
     <p class="fine">
-      ${I.T("Open only what you need. Closing help never erases your work. Help you open is noted.", "Abre solo lo que necesites. Cerrar la ayuda nunca borra tu trabajo. La ayuda que abras queda anotada.")}
+      ${I.T("Open only the help you need. When you close help, your work stays. We note the help you open.", "Abre solo la ayuda que necesitas. Cuando cierras la ayuda, tu trabajo se queda. Anotamos la ayuda que abres.")}
     </p>
     <ul class="ex-help-list">
       ${items.map((item) => {
@@ -200,7 +200,7 @@ export const closedRailHTML = (I) =>
   html`<aside class="ex-help sl-help" aria-labelledby="slHelpTitle">
     <h2 id="slHelpTitle">${icon("flag")} ${I.T("On your own", "Por tu cuenta")}</h2>
     <p>
-      ${I.T("Help is closed for this step so you can show what you can do alone. Take your time. You can use what you have learned.", "La ayuda está cerrada en este paso para que muestres lo que puedes hacer solo. Tómate tu tiempo. Puedes usar lo que has aprendido.")}
+      ${I.T("Help is closed for this step. Show what you can do alone. Take your time.", "La ayuda está cerrada en este paso. Muestra lo que puedes hacer solo. Tómate tu tiempo.")}
     </p>
   </aside>`;
 
@@ -212,7 +212,7 @@ export function feedbackHTML(I, notes, { stale = false, extra = "" } = {}) {
       ${I.T("Questions to think about", "Preguntas para pensar")}
     </h2>
     <p class="fine">
-      ${I.T("These come from simple rules about your own words. They ask; they do not tell you what to write.", "Vienen de reglas simples sobre tus propias palabras. Preguntan; no te dicen qué escribir.")}
+      ${I.T("The computer looks at your words with simple rules. It asks questions. You decide what to write.", "La computadora mira tus palabras con reglas simples. Hace preguntas. Tú decides qué escribir.")}
     </p>
     ${stale ? html`<p class="ex-change">${icon("retry")} ${I.T("You changed your words after this. Check again to see new questions.", "Cambiaste tus palabras después de esto. Revisa otra vez para ver preguntas nuevas.")}</p>` : ""}
     ${
@@ -227,7 +227,7 @@ export function feedbackHTML(I, notes, { stale = false, extra = "" } = {}) {
             )}
           </ul>`
         : html`<p>
-            ${I.T("No new questions this time. Read your words aloud once more. Does each part say what you mean?", "No hay preguntas nuevas esta vez. Lee tus palabras en voz alta otra vez. ¿Cada parte dice lo que quieres decir?")}
+            ${I.T("No new questions now. Read your words out loud one more time. Does each part say what you mean?", "No hay preguntas nuevas ahora. Lee tus palabras en voz alta una vez más. ¿Cada parte dice lo que quieres decir?")}
           </p>`
     }
     ${extra}
@@ -320,8 +320,8 @@ export function doneButtonHTML(I, stage) {
             `Listo. Siguiente: ${STAGE_META[next].title.es}`,
           )
         : I.T(
-            "Done. Next: a new investigation on my own",
-            "Listo. Siguiente: una investigación nueva por mi cuenta",
+            "Done. Next: a new experiment on my own",
+            "Listo. Ahora: un experimento nuevo por mi cuenta",
           );
   return html`<button type="button" class="btn btn-primary" data-sl-done="${stage}">
     ${label} ${icon("arrow-right")}

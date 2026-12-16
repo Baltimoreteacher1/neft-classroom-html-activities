@@ -140,8 +140,8 @@ function hubHTML(ctx, I, st) {
       ),
       title: I.T("Language City", "Ciudad del lenguaje"),
       lead: I.T(
-        `Walk into a building, meet someone who works there and finish a mission. You read a sign, listen, answer, ask a question and fix a misunderstanding. ${MISSIONS.length} missions in ${BUILDINGS.length} places. No clock and no score.`,
-        `Entra a un edificio, conoce a alguien que trabaja allí y termina una misión. Lees un letrero, escuchas, respondes, haces una pregunta y arreglas una confusión. ${MISSIONS.length} misiones en ${BUILDINGS.length} lugares. Sin reloj y sin puntaje.`,
+        `Go into a building. Meet someone who works there. Read a sign, listen, answer and ask a question. There are ${MISSIONS.length} missions in ${BUILDINGS.length} places. No clock and no score.`,
+        `Entra en un edificio. Conoce a alguien que trabaja allí. Lee un letrero, escucha, responde y haz una pregunta. Hay ${MISSIONS.length} misiones en ${BUILDINGS.length} lugares. Sin reloj y sin puntaje.`,
       ),
       art: raw(["cafe", "library", "clinic"].map(facadeThumbSVG).join("")),
     })}
@@ -158,14 +158,14 @@ function hubHTML(ctx, I, st) {
     <section class="panel" aria-labelledby="ct-map-h">
       <h2 id="ct-map-h">${I.T("City map", "Mapa de la ciudad")}</h2>
       <p class="fine">
-        ${I.T("Choose a building. The dots show your missions there: a filled dot is finished on your own, a ring is finished with support.", "Elige un edificio. Los puntos muestran tus misiones allí: un punto lleno es una misión terminada por tu cuenta y un anillo es terminada con apoyo.")}
+        ${I.T("Pick a building. The dots are your missions. A full dot means you did it on your own. A ring means you did it with help.", "Elige un edificio. Los puntos son tus misiones. Un punto lleno significa que la hiciste por tu cuenta. Un anillo significa que la hiciste con ayuda.")}
       </p>
       ${mapHTML(ctx, I, st)}
     </section>
     <section class="panel city-next" aria-labelledby="ct-next-h">
       <h2 id="ct-next-h">${I.T("Where to next", "A dónde ir ahora")}</h2>
       <p>
-        ${I.T(`${t.independent} of ${t.total} missions finished on my own · ${t.supported} finished with support · ${t.left} not started.`, `${t.independent} de ${t.total} misiones terminadas por mi cuenta · ${t.supported} terminadas con apoyo · ${t.left} sin empezar.`)}
+        ${I.T(`You finished ${t.independent} of ${t.total} missions on your own and ${t.supported} with help. ${t.left} left to start.`, `Terminaste ${t.independent} de ${t.total} misiones por tu cuenta y ${t.supported} con ayuda. Te faltan ${t.left} por empezar.`)}
       </p>
       <div class="wl-actions">
         ${next ? html`<a class="btn btn-primary" href="${cityHref(`${next.place}/${next.id}`, band)}">${icon("flag")} ${I.T(`Go to ${nextB.name.en}: ${next.title.en}`, `Ir a ${nextB.name.es}: ${next.title.es}`)}</a>` : html`<span class="fine">${I.T("Every mission is finished on your own. Play any of them again.", "Todas las misiones están terminadas por tu cuenta. Juega cualquiera otra vez.")}</span>`}
@@ -293,7 +293,7 @@ function progressHTML(ctx, I, st) {
     <header class="act-head">
       <h1 tabindex="-1">${I.T("My city progress", "Mi progreso en la ciudad")}</h1>
       <p class="lead">
-        ${I.T("Missions finished on your own and missions finished with support are counted apart, so you can see when you are ready to try one without help.", "Las misiones terminadas por tu cuenta y las terminadas con apoyo se cuentan aparte, para que veas cuándo estás listo para intentar una sin ayuda.")}
+        ${I.T("We count missions you did on your own and missions you did with help in two lists. Try one again without help when you are ready.", "Contamos en dos listas las misiones que hiciste por tu cuenta y las que hiciste con ayuda. Prueba una otra vez sin ayuda cuando quieras.")}
       </p>
     </header>
     <section class="panel" aria-labelledby="ct-pt-h">

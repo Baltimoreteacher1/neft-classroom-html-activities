@@ -26,11 +26,11 @@ const COPY = {
 
 const CSS = `
 .tour-dock{position:fixed;z-index:35;display:flex;flex-direction:column;background:#fff;color:var(--ink,#163247);
-  border:1px solid var(--line,#c2d2df);border-top:4px solid var(--td-accent,#234cda);font-size:.95rem;line-height:1.45}
+  border:1px solid var(--line,#c2d2df);border-top:4px solid var(--td-accent,#234cda);font-size:1.0625rem;line-height:1.45}
 .tour-dock .es{display:block;color:var(--ink-2,#496477);font-size:.92em}
 .tour-dock h2,.tour-dock p,.tour-dock ol{margin:0}
 .td-head{display:flex;align-items:center;gap:.4rem;padding:.55rem .75rem;border-bottom:1px solid var(--line,#c2d2df)}
-.td-kick{flex:1;min-width:0;font-weight:700;font-size:.85rem;color:var(--td-accent,#234cda)}
+.td-kick{flex:1;min-width:0;font-weight:700;font-size:1rem;color:var(--td-accent,#234cda)}
 .td-kick small{display:block;font-weight:600;color:var(--ink-2,#496477)}
 .td-body{overflow:auto;padding:.75rem;display:grid;gap:.75rem}
 .td-body h2{font-size:1.15rem;line-height:1.25}
@@ -40,7 +40,7 @@ const CSS = `
 .td-stops button{width:100%;text-align:left;min-height:2.5rem;padding:.35rem .6rem;border:1.5px solid var(--line,#c2d2df);
   border-radius:.6rem;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer;display:flex;gap:.5rem;align-items:center}
 .td-stops button[aria-current="step"]{border-color:var(--td-accent,#234cda);background:var(--td-tint,#e9efff)}
-.td-stops .td-n{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;font-size:.8rem;
+.td-stops .td-n{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;font-size:1rem;
   background:var(--line,#c2d2df);color:var(--ink,#163247)}
 .td-stops .is-done .td-n{background:var(--td-accent,#234cda);color:#fff}
 .td-actions{display:grid;gap:.4rem;padding:.6rem .75rem;border-top:1px solid var(--line,#c2d2df)}
@@ -63,7 +63,7 @@ const CSS = `
 @media (max-width:1099.98px){
   .tour-dock{left:0;right:0;bottom:0;max-height:72vh;border-radius:1rem 1rem 0 0;box-shadow:0 -6px 20px rgb(0 0 0/14%)}
   .td-actions{grid-template-columns:1fr 1fr}
-  .td-toggle-label{display:inline;font-size:.85rem}
+  .td-toggle-label{display:inline;font-size:1rem}
   .tour-dock[data-open="false"] .td-actions{grid-template-columns:1fr}
 }
 body:has(.test-view.is-running) .tour-dock{display:none}

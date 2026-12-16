@@ -104,7 +104,7 @@ export async function render(ctx) {
           <div class="tlp-pride-element">
             <strong>2. ${labels.pride}</strong>
             <p style="margin:0.35rem 0 0;font-style:italic" dir="ltr" lang="en">“${prideSentence}”</p>
-            <button type="button" class="tlp-btn tlp-btn-ghost no-print" id="tlpPrideSpeakBtn" style="margin-top:0.6rem;min-height:34px;padding:0.3rem 0.85rem;font-size:0.82rem">
+            <button type="button" class="tlp-btn tlp-btn-ghost no-print" id="tlpPrideSpeakBtn" style="margin-top:0.6rem;min-height:34px;padding:0.3rem 0.85rem;font-size:1rem">
               🔊 Listen
             </button>
           </div>
@@ -119,13 +119,13 @@ export async function render(ctx) {
               <figcaption>${langCode === "es" ? "Seleccionen para ampliar. Miren la imagen y conversen juntos." : "Select to enlarge. Look at the picture and talk together."}</figcaption>
             </figure>
             <p style="margin:0.35rem 0 0">${dinnerItem.prompts[langCode] || dinnerItem.prompts.en}</p>
-            <button type="button" class="tlp-btn tlp-btn-ghost no-print" id="tlpDinnerSpeakBtn" style="margin-top:0.6rem;min-height:34px;padding:0.3rem 0.85rem;font-size:0.82rem">
+            <button type="button" class="tlp-btn tlp-btn-ghost no-print" id="tlpDinnerSpeakBtn" style="margin-top:0.6rem;min-height:34px;padding:0.3rem 0.85rem;font-size:1rem">
               🔊 Listen (${langMeta.label})
             </button>
           </div>
 
           <div class="tlp-pride-footer">
-            <p class="tlp-muted" style="font-size:0.78rem;margin:0;max-width:38ch">${labels.privacy}</p>
+            <p class="tlp-muted" style="font-size:1rem;margin:0;max-width:38ch">${labels.privacy}</p>
             <div>${qrSvg(shareUrl, 92)}</div>
           </div>
 

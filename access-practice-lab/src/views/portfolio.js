@@ -104,8 +104,8 @@ function gardenHTML(I, garden, family) {
     return empty(
       I,
       I.T(
-        "Words you meet in the daily warm-up, the reading room and word cards grow here.",
-        "Las palabras que conoces en el calentamiento diario, la sala de lectura y las tarjetas crecen aquí.",
+        "Words from the warm-up, the reading room and word cards grow here.",
+        "Aquí crecen las palabras del calentamiento, la sala de lectura y las tarjetas.",
       ),
       `${BASE}/warmup`,
       I.T("Start today's warm-up", "Empezar el calentamiento de hoy"),
@@ -121,7 +121,7 @@ function gardenHTML(I, garden, family) {
           </li>`,
       )}
     </ul>
-    ${family ? "" : html`<p class="fine">${I.T("A seed is a word I met. A sprout is a word I have used more than once. A bloom is a word I have worked with four or more times. Words only grow; they never shrink.", "Una semilla es una palabra que conocí. Un brote es una palabra que usé más de una vez. Una flor es una palabra con la que trabajé cuatro veces o más. Las palabras solo crecen; nunca se encogen.")}</p>`}`;
+    ${family ? "" : html`<p class="fine">${I.T("A seed is a word you met. A sprout is a word you used more than one time. A bloom is a word you used four times or more. Words only grow. They never get smaller.", "Una semilla es una palabra que conociste. Un brote es una palabra que usaste más de una vez. Una flor es una palabra que usaste cuatro veces o más. Las palabras solo crecen. Nunca se hacen pequeñas.")}</p>`}`;
 }
 
 function timelineHTML(I, tl) {
@@ -154,8 +154,8 @@ function recordingsHTML(I, list) {
     return empty(
       I,
       I.T(
-        "Speaking takes from the studios show up here. Recordings stay on this device and you choose what to keep.",
-        "Las tomas de hablar de los estudios aparecen aquí. Las grabaciones se quedan en este dispositivo y tú eliges qué guardar.",
+        "Your speaking recordings show up here. They stay on this device. You choose which ones to keep.",
+        "Tus grabaciones de habla aparecen aquí. Se quedan en este dispositivo. Tú eliges cuáles guardar.",
       ),
       `${BASE}/speak`,
       I.T("Open the Speaking Studio", "Abrir el Estudio de expresión oral"),
@@ -164,7 +164,7 @@ function recordingsHTML(I, list) {
       ${list.slice(0, 12).map((r) => html`<li><strong lang="en">${r.title}</strong> · ${day(r.t)}${r.seconds ? html` · ${I.T(`${r.seconds} seconds`, `${r.seconds} segundos`)}` : ""} · ${r.kept ? I.T("kept on this device", "guardada en este dispositivo") : I.T("not kept", "no guardada")}</li>`)}
     </ul>
     <p class="fine">
-      ${I.T("Only the details are listed here. To listen to a kept recording or delete it, open Passport.", "Aquí solo se listan los datos. Para escuchar una grabación guardada o borrarla, abre el Pasaporte.")}
+      ${I.T("This is only a list. To hear a recording or delete it, open Passport.", "Esto es solo una lista. Para oír una grabación o borrarla, abre el Pasaporte.")}
     </p>`;
 }
 
@@ -173,8 +173,8 @@ function reflectionsHTML(I, list) {
     return empty(
       I,
       I.T(
-        "Add what you read to your reading log, with a note in your own words.",
-        "Añade lo que lees a tu registro de lectura, con una nota con tus propias palabras.",
+        "Add what you read to your reading list. Write a note in your own words.",
+        "Añade lo que lees a tu lista de lectura. Escribe una nota con tus propias palabras.",
       ),
       `${BASE}/reading-room`,
       I.T("Open the Reading Room", "Abrir la Sala de lectura"),

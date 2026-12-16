@@ -163,7 +163,7 @@ try {
   await page
     .locator("[data-rr-organizer=claim]")
     .fill("A helpful act can make a shared place welcoming.");
-  await page.getByText("Vocabulary Concept Map", { exact: true }).click();
+  await page.getByText("Word Map", { exact: true }).click();
   await page.locator("[data-rr-organizer=conceptWord]").fill("welcoming");
   await page.reload();
   await page.getByLabel("Your note for paragraph 1").waitFor();
@@ -270,7 +270,7 @@ try {
     `http://localhost:${server.address().port}/access-practice-lab/reading-room/rr-existing-68c-r-street-trees-evidence`,
   );
   await page.getByRole("table").waitFor();
-  await page.getByRole("tab", { name: /2 · Investigate/ }).click();
+  await page.getByRole("tab", { name: /2 · Look closer/ }).click();
   await page.locator('[data-rr-multi="source-item"]').first().waitFor();
   await page.locator('[data-rr-multi="source-item"][value="s2"]').check();
   await page.getByRole("button", { name: "Check selection" }).click();
@@ -278,7 +278,7 @@ try {
   await page.goto(
     `http://localhost:${server.address().port}/access-practice-lab/reading-room/rr-existing-68c-r-tardigrade-cloze`,
   );
-  await page.getByRole("tab", { name: /2 · Investigate/ }).click();
+  await page.getByRole("tab", { name: /2 · Look closer/ }).click();
   for (const [blank, word] of Object.entries({
     b1: "withstand",
     b2: "extreme",
@@ -288,7 +288,7 @@ try {
   }))
     await page.locator(`[data-rr-cloze="source-item"][data-blank="${blank}"]`).selectOption(word);
   await page.getByRole("button", { name: "Check words" }).click();
-  await page.getByRole("status").filter({ hasText: "fit the context" }).waitFor();
+  await page.getByRole("status").filter({ hasText: "words fit here" }).waitFor();
   await page.goto(
     `http://localhost:${server.address().port}/access-practice-lab/reading-room/rr68-heat-island`,
   );
@@ -298,7 +298,7 @@ try {
     .locator('[data-rr-cloze="vocabulary-context"][data-blank="word-1"]')
     .selectOption("shade");
   await page.getByRole("button", { name: "Check words" }).click();
-  await page.getByRole("status").filter({ hasText: "fit the context" }).waitFor();
+  await page.getByRole("status").filter({ hasText: "words fit here" }).waitFor();
   await page.goto(
     `http://localhost:${server.address().port}/access-practice-lab/reading-room/rr912-data-privacy`,
   );
@@ -384,9 +384,9 @@ try {
   await page.goto(
     `http://localhost:${server.address().port}/access-practice-lab/reading-room/strategies`,
   );
-  await page.getByRole("heading", { name: "Reading Strategy Academy" }).waitFor();
+  await page.getByRole("heading", { name: "Reading Skills School" }).waitFor();
   assert.equal(await page.locator(".rr-strategy-card").count(), 26);
-  await page.getByLabel("Strategy strand").selectOption("predict-connect");
+  await page.getByLabel("Kind of skill").selectOption("predict-connect");
   await page.waitForFunction(() => document.querySelectorAll(".rr-strategy-card").length === 6);
   await page.goto(
     `http://localhost:${server.address().port}/access-practice-lab/reading-room/strategy-predict-weather-station`,
@@ -415,9 +415,9 @@ try {
     .locator('[data-strategy-explanation="independent"]')
     .fill("The guide points west because it is clear there.");
   await page.locator('[data-strategy-check="independent"]').click();
-  await page.getByRole("heading", { name: "Independent transfer complete" }).waitFor();
+  await page.getByRole("heading", { name: "You did it on your own" }).waitFor();
   await page.reload();
-  await page.getByRole("heading", { name: "Independent transfer complete" }).waitFor();
+  await page.getByRole("heading", { name: "You did it on your own" }).waitFor();
   const strategyLedger = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("accessPracticeLab:v1:ledger") || "{}"),
   );

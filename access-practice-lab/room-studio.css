@@ -13,11 +13,11 @@
 .rm-go { min-height: 5rem; text-align: left; background: var(--room-ink); border-color: var(--room-ink); color: #fff; }
 .rm-go:hover { background: #12243c; border-color: #12243c; }
 .rm-go :is(.btn-kicker, .next-title, .ico) { color: inherit; }
-.rm-go .btn-kicker { font-size: .95rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.rm-go .btn-kicker { font-size: 1.0625rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .rm-go .next-title { font-size: 1.35rem; }
 
 /* three numbered steps */
-.rm-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.rm-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
 .rm-step-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; min-height: 4rem; padding: .7rem .9rem; border: 2px solid color-mix(in srgb, var(--room) 35%, #fff); border-radius: .9rem; background: #fff; color: var(--ink); text-decoration: none; }
 .rm-step.is-now .rm-step-link { border-color: var(--room-ink); box-shadow: 0 0 0 3px #F2C15B; }
 .rm-step.is-done .rm-step-link { background: #eef6f0; }
@@ -27,10 +27,10 @@
 .rm-step.is-done .rm-n, .rm-skill.is-done .rm-n { background: #1f7a4d; }
 .rm-n .ico { inline-size: 1.2rem; block-size: 1.2rem; }
 .rm-step-text { display: grid; gap: .1rem; min-width: 0; }
-.rm-kicker { font-size: .875rem; font-weight: 700; color: var(--room-ink); }
+.rm-kicker { font-size: 1.0625rem; font-weight: 700; color: var(--room-ink); }
 .rm-kicker strong { color: #12243c; }
 .rm-step-title { font-weight: 800; overflow-wrap: anywhere; }
-.rm-step-note { font-size: .875rem; color: var(--ink-2); }
+.rm-step-note { font-size: 1.0625rem; color: var(--ink-2); }
 .rm-step-link > .ico { inline-size: 1.25rem; block-size: 1.25rem; color: var(--room-ink); }
 
 /* support level + grade focus, one compact row */
@@ -47,7 +47,7 @@
 .rm-skill { max-width: none; border: 1px solid color-mix(in srgb, var(--room) 28%, var(--border-subtle)); border-radius: 1rem; background: #fff; overflow: hidden; }
 .rm-skill-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .75rem .9rem; }
 .rm-skill-name { margin: 0; font: 700 1.05rem/1.25 var(--font); overflow-wrap: anywhere; }
-.rm-skill-count { margin: .1rem 0 0; font-size: .9375rem; color: var(--ink-2); }
+.rm-skill-count { margin: .1rem 0 0; font-size: 1.0625rem; color: var(--ink-2); }
 .rm-skill-go { min-height: 2.75rem; min-width: 6.5rem; justify-content: center; }
 .rm-skill.is-new .rm-skill-go { background: var(--room-ink); border-color: var(--room-ink); color: #fff; }
 .rm-skill-acts > summary, .rm-more > summary, .rm-goals > summary { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .9rem; cursor: pointer; font-weight: 700; color: var(--room-ink); }
@@ -56,7 +56,7 @@
 
 /* folded extras */
 .rm-more, .rm-goals { border: 1px solid color-mix(in srgb, var(--room) 28%, var(--border-subtle)); border-radius: 1rem; background: #fff; }
-.rm-more-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; padding: .25rem .9rem 1rem; }
+.rm-more-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; padding: .25rem .9rem 1rem; }
 .rm-goals ul { margin: 0; padding: .25rem 1rem 1rem 2.2rem; }
 .rm-goals li { margin: .3rem 0; }
 
@@ -64,8 +64,8 @@
 .room-hero-progress { display: flex; align-items: center; gap: .75rem; padding: .35rem 1rem .35rem .4rem; border: 1px solid color-mix(in srgb, var(--room) 28%, var(--border-subtle)); border-radius: 999px; background: #fff; color: var(--room-ink); }
 .room-hero-progress p { display: grid; margin: 0; line-height: 1.2; }
 .room-hero-progress strong { color: var(--ink); }
-.room-hero-progress span { color: var(--ink-2); font-size: .8125rem; }
-.room-hero-progress .ring-cheer { padding: .2rem .6rem; border-radius: 999px; background: #F2C15B; color: #17324D; font-weight: 800; font-size: .9375rem; }
+.room-hero-progress span { color: var(--ink-2); font-size: 1rem; }
+.room-hero-progress .ring-cheer { padding: .2rem .6rem; border-radius: 999px; background: #F2C15B; color: #17324D; font-weight: 800; font-size: 1.0625rem; }
 .room-hero-progress .ring-cheer[hidden] { display: none; }
 .room-hero-progress.is-celebrating { box-shadow: 0 0 0 4px #F2C15B; }
 @media (prefers-reduced-motion: no-preference) {
@@ -86,7 +86,7 @@
 .rm-grammar h2 { margin: 0 0 .25rem; font: 700 1.5rem var(--font-display-atlas, var(--font-display)); }
 .rm-grammar div p { margin: 0; max-width: 46ch; color: var(--ink-2); }
 .rm-grammar-art { display: grid; gap: .3rem; margin: 0; }
-.rm-grammar-art span { padding: .2rem .75rem; border-radius: .5rem; border-bottom: 4px solid; font-weight: 700; font-size: .9375rem; text-align: center; color: var(--ink); }
+.rm-grammar-art span { padding: .2rem .75rem; border-radius: .5rem; border-bottom: 4px solid; font-weight: 700; font-size: 1.0625rem; text-align: center; color: var(--ink); }
 .rm-grammar-art .is-n { background: #dff1f0; border-color: #1fa6a2; }
 .rm-grammar-art .is-v { background: #fbe6da; border-color: #c45f35; }
 .rm-grammar-art .is-a { background: #fdf0d0; border-color: #d9a02c; }
@@ -94,3 +94,8 @@
   .rm-grammar { grid-template-columns: 1fr; }
   .rm-grammar-art { display: flex; flex-wrap: wrap; }
 }
+
+/* Long single words break instead of pushing the first steps past a small screen. */
+.rm-start { grid-template-columns: minmax(0, 1fr); }
+.rm-start > * { min-width: 0; max-width: 100%; }
+.rm-start .next-title, .rm-kicker { overflow-wrap: anywhere; }

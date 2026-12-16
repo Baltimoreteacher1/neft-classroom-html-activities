@@ -112,7 +112,7 @@ export async function jumpInHTML(ctx, I, { heading = true, extraTiles = "" } = {
             <h2 id="jumpInTitle">
               ${early ? I.T("Let's practice!", "¡A practicar!") : I.T("Jump in: 5 quick activities", "Empieza ya: 5 actividades rápidas")}
             </h2>
-            ${early ? "" : html`<p>${I.T("Pick a skill. Your set starts with work you have not done yet.", "Elige una destreza. Tu grupo empieza con lo que todavía no has hecho.")}</p>`}
+            ${early ? "" : html`<p>${I.T("Pick a skill. You start with work you have not done yet.", "Elige una destreza. Empiezas con trabajo que todavía no has hecho.")}</p>`}
           </div>`
         : html`<h2 id="jumpInTitle" class="visually-hidden">${I.T("Jump in", "Empieza ya")}</h2>`
     }

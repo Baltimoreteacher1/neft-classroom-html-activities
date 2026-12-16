@@ -332,7 +332,7 @@ test("/evidence renders the synthesis matrix for each band and pins by keyboard-
   for (const band of ["3-5", "6-8"]) {
     reset();
     const out = toHtml((await evidence.render({ band, route: {}, prefs: {} })).html);
-    assert.match(out, /Synthesis matrix/);
+    assert.match(out, /Idea chart/);
     assert.match(out, /Source 1 · Text/);
     assert.match(out, /Source 2 · Data/);
     assert.match(out, /<button[^>]*data-nb-pick="syn-[\w-]+:text\|0"/);
@@ -373,7 +373,7 @@ test("/evidence renders the synthesis matrix for each band and pins by keyboard-
   evidence.onEvidenceEvent(at("data-syn-check", pair.id), ctx);
   await new Promise((r) => setTimeout(r, 20));
   const page = toHtml((await evidence.render({ band: "3-5", route: {}, prefs: {} })).html);
-  assert.match(page, /What your synthesis shows/);
+  assert.match(page, /What your writing shows/);
   assert.match(page, /<q>21<\/q>/);
   assert.match(page, /Not yet: uses evidence from both sources/);
   assert.equal(evidence.onEvidenceEvent(at("data-nb-remove", item.id), ctx), true);

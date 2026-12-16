@@ -168,7 +168,7 @@ export class TranslanguagingBridge {
           ${filteredConcepts.map(c => `
             <button type="button" class="concept-node-btn ${c.id === this.state.activeConceptId ? 'active' : ''}" data-concept-id="${c.id}" role="tab" aria-selected="${c.id === this.state.activeConceptId}">
               <span>${c.term}</span>
-              <small style="color:#64748b; font-size:11px;">${c.tier}</small>
+              <small style="color:#64748b; font-size:1rem;">${c.tier}</small>
             </button>
           `).join("")}
         </div>
@@ -233,7 +233,7 @@ export class TranslanguagingBridge {
             placeholder="Express your raw thinking freely in your home language or code-switch here (e.g. Las plantas necesitan la luz solar para crear glucosa y energía...)"
             aria-label="Home Language thought brainstorming pad"
           >${this.state.l1Draft}</textarea>
-          <div style="font-size:12px; color:#64748b;">
+          <div style="font-size:1rem; color:#64748b;">
             Your original voice is preserved. Use code-switching, cognates, or bullet ideas.
           </div>
         </div>
@@ -242,7 +242,7 @@ export class TranslanguagingBridge {
         <div class="track-column">
           <div class="track-header">
             <span class="track-title">Track 2: Formal Academic Blueprint</span>
-            <span style="font-size:11px; color:#38bdf8; font-weight:600;">WIDA Expanding/Bridging</span>
+            <span style="font-size:1rem; color:#38bdf8; font-weight:600;">WIDA Expanding/Bridging</span>
           </div>
           <div class="blueprint-stems-list" role="list" aria-label="Target Academic Sentence Stems">
             ${concept.stems.map((stem, i) => `
@@ -264,7 +264,7 @@ export class TranslanguagingBridge {
         <button type="button" class="btn-secondary" id="bridge-copy-btn">
           Copy Academic Response
         </button>
-        <span id="bridge-toast" style="font-size:13px; color:#34d399; display:none;" aria-live="polite">Copied to clipboard!</span>
+        <span id="bridge-toast" style="font-size:1rem; color:#34d399; display:none;" aria-live="polite">Copied to clipboard!</span>
       </div>
     `;
   }
@@ -330,7 +330,7 @@ export class TranslanguagingBridge {
           tree.innerHTML = filtered.map(c => `
             <button type="button" class="concept-node-btn ${c.id === this.state.activeConceptId ? 'active' : ''}" data-concept-id="${c.id}" role="tab" aria-selected="${c.id === this.state.activeConceptId}">
               <span>${c.term}</span>
-              <small style="color:#64748b; font-size:11px;">${c.tier}</small>
+              <small style="color:#64748b; font-size:1rem;">${c.tier}</small>
             </button>
           `).join("");
         }

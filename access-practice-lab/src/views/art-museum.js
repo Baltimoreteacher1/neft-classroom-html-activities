@@ -94,7 +94,7 @@ function curatorDoorsHTML(I, band, progress) {
   const open = last && isStarted(work) && !work.label.done;
   return html`<div class="cu-door">
     <h2>${I.T("The Artwork You Can't See", "La obra que no puedes ver")}</h2>
-    <p>${I.T("Imani cannot see this artwork. Choose words that let her picture it, and she will draw what you say.", "Imani no puede ver esta obra. Elige palabras para que pueda imaginarla, y ella dibujará lo que dices.")}</p>
+    <p>${I.T("Imani cannot see this picture. Pick words that tell about it. She will draw what you say.", "Imani no puede ver esta imagen. Elige palabras que la describen. Ella dibujará lo que digas.")}</p>
     <div class="am-picks">
       ${open ? html`<a class="btn btn-primary" href="${work.step === "curate" ? exhibitHref(band, last) : challengeHref(band, last, work.step)}" data-cu-continue>${I.T("Continue", "Continuar")}<span class="visually-hidden">: ${I.T(CURATOR_TITLES[last].title.en, CURATOR_TITLES[last].title.es)}</span></a>` : ""}
       <a class="btn ${open ? "" : "btn-primary"}" href="${challengeHref(band, id)}" data-cu-try>${I.T("Try the curator challenge", "Prueba el reto de curaduría")}</a>
@@ -119,7 +119,7 @@ function pickerHTML(I) {
           ${I.T("Walk the galleries. Talk about art in English.", "Recorre las galerías. Habla de arte en inglés.")}
         </h1>
         <p>
-          ${I.T("Choose your grade. Each grade has its own art, its own words and its own challenges.", "Elige tu grado. Cada grado tiene su propio arte, sus propias palabras y sus propios retos.")}
+          ${I.T("Pick your grade. Each grade has its own art, words and activities.", "Elige tu grado. Cada grado tiene su propio arte, sus palabras y sus actividades.")}
         </p>
         <div class="am-picks">
           ${BAND_PICKS.map(([b, en, esLabel]) => html`<a class="btn btn-primary" href="${href(b)}">${I.T(en, esLabel)}</a>`)}
@@ -153,7 +153,7 @@ function tierPickerHTML(I, tier) {
       )}
     </div>
     <p class="am-fine">
-      ${I.T("The question stays the same at every tier. Only the help changes. Change it any time.", "La pregunta es la misma en cada nivel. Solo cambia la ayuda. Cámbialo cuando quieras.")}
+      ${I.T("Pick how much help you want. The question stays the same. You can change your help any time.", "Elige cuánta ayuda quieres. La pregunta es la misma. Puedes cambiar tu ayuda en cualquier momento.")}
     </p>
   </fieldset>`;
 }
@@ -181,7 +181,7 @@ function artistsDoorHTML(I, band) {
     <span class="am-artists-door-copy">
       <small>${I.T("New wing · 48 real masterpieces", "Nueva sala · 48 obras maestras reales")}</small>
       <strong>${I.T("Meet the Artists", "Conoce a los artistas")}</strong>
-      <span>${I.T("Paint famous artworks back with your words, talk to what's inside them, interview the artist, then become the artist.", "Devuelve el color a obras famosas con tus palabras, habla con lo que hay dentro, entrevista al artista y conviértete en el artista.")}</span>
+      <span>${I.T("Look at famous art. Tell about it in English. Talk to the people in it. Then make your own.", "Mira arte famoso. Habla de él en inglés. Habla con las personas del cuadro. Luego haz el tuyo.")}</span>
     </span>
     <span class="am-holo-feature-go" aria-hidden="true">→</span>
   </a>`;
@@ -230,7 +230,7 @@ function lobbyHTML(I, band, progress) {
     </section>
     ${doorsHTML(I, band, progress, labHref)}
     <p class="am-fine">
-      ${I.T("Practice only, not a test. Your answers and progress stay on this device. Recordings are never uploaded.", "Solo práctica, no es un examen. Tus respuestas y tu progreso se quedan en este dispositivo. Las grabaciones nunca se suben.")}
+      ${I.T("This is practice. It is not a test. Your work stays on this device. Recordings are never uploaded.", "Esto es práctica. No es una prueba. Tu trabajo se queda en este dispositivo. Las grabaciones nunca se suben.")}
       ${I.T("The gallery artworks are original art made for this tour in the style of each art movement. Meet the Artists shows real artworks that are in the public domain.", "Las obras de las galerías son arte original hecho para este recorrido con el estilo de cada movimiento artístico. Conoce a los artistas muestra obras reales de dominio público.")}
     </p>
   </div>`;
@@ -330,7 +330,7 @@ function supportsHTML(I, s, task) {
 function feedbackHTML(I, result, nudge) {
   if (!result) return "";
   if (result.ok)
-    return html`<span class="am-stamp" aria-hidden="true">✓ ${I.T("Stamped", "Sellado")}</span>${I.T(`Saved: ${result.words} words, and your answer does the thinking this task asks for.`, `Guardado: ${result.words} palabras, y tu respuesta hace lo que pide esta tarea.`)}${nudgeHTML(I, nudge)}`;
+    return html`<span class="am-stamp" aria-hidden="true">✓ ${I.T("Stamped", "Sellado")}</span>${I.T(`Saved! You wrote ${result.words} words, and you answered the question.`, `¡Guardado! Escribiste ${result.words} palabras y respondiste la pregunta.`)}${nudgeHTML(I, nudge)}`;
   const tips = result.missing.map((m) =>
     m === "words"
       ? I.T(

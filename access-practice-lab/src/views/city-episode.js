@@ -156,7 +156,7 @@ function stageHTML(I, st) {
       </div>
     </div>
     <p class="fine mk-stage-note">
-      ${I.T("Choose a stall to move closer. On a small screen, the spots appear when you are at a stall.", "Elige un puesto para acercarte. En una pantalla pequeña, los puntos aparecen cuando estás en un puesto.")}
+      ${I.T("Pick a stall to go closer. On a small screen, the spots show up when you are at a stall.", "Elige un puesto para acercarte. En una pantalla pequeña, los puntos aparecen cuando estás en un puesto.")}
     </p>
   </section>`;
 }
@@ -191,7 +191,7 @@ function summaryHTML(ctx, I, st, level) {
       ${icon("check")} ${I.T("Market visit finished", "Visita al mercado terminada")}
     </h2>
     <p>
-      ${I.T(`You practiced all four domains at support level ${level}. This is practice on this device: nothing here is a score, a level or a test result.`, `Practicaste los cuatro dominios con el nivel de apoyo ${level}. Es práctica en este dispositivo: nada aquí es un puntaje, un nivel ni un resultado de examen.`)}
+      ${I.T(`You listened, read, spoke and wrote at help level ${level}. This is practice on this device. It is not a score, a level or a test result.`, `Escuchaste, leíste, hablaste y escribiste en el nivel de ayuda ${level}. Esto es práctica en este dispositivo. No es un puntaje, un nivel ni un resultado de prueba.`)}
     </p>
     <ul class="mk-recap">
       <li>
@@ -211,7 +211,7 @@ function summaryHTML(ctx, I, st, level) {
         ${I.T(`a message of ${wordCount(st.message)} words${connectorsUsed(st.message).length ? `, connected with ${connectorsUsed(st.message).join(", ")}` : ""}.`, `un mensaje de ${wordCount(st.message)} palabras${connectorsUsed(st.message).length ? `, conectado con ${connectorsUsed(st.message).join(", ")}` : ""}.`)}
       </li>
     </ul>
-    ${level !== "C" ? html`<p>${I.T("Ready for more? Visit again at the next support level: the market stays the same, and the language asks a little more.", "¿Listo para más? Visita otra vez con el siguiente nivel de apoyo: el mercado es el mismo y el lenguaje pide un poco más.")}</p>` : ""}
+    ${level !== "C" ? html`<p>${I.T("Do you want more? Visit the market again at the next help level. The words get a little harder.", "¿Quieres más? Visita el mercado otra vez en el próximo nivel de ayuda. Las palabras son un poco más difíciles.")}</p>` : ""}
     <div class="wl-actions">
       <button type="button" class="btn btn-primary" data-mk-replay>
         ${icon("retry")} ${I.T("Visit again", "Visitar otra vez")}
@@ -254,7 +254,7 @@ export function episodePage(ctx, I) {
         ${basketHTML(I, st, level)}
       </div>
       <p class="disclaimer">
-        ${I.T("Practice on this device. Supports are a classroom choice, not a proficiency level. Nothing here is an official WIDA or ACCESS item, score or level.", "Práctica en este dispositivo. Los apoyos son una decisión de la clase, no un nivel de dominio. Nada aquí es una pregunta, un puntaje ni un nivel oficial de WIDA o ACCESS.")}
+        ${I.T("This is practice on this device. You pick how much help you want. It is not a language level. Nothing here is an official WIDA or ACCESS item, score or level.", "Esto es práctica en este dispositivo. Tú eliges cuánta ayuda quieres. No es un nivel de lenguaje. Nada aquí es una pregunta, un puntaje ni un nivel oficial de WIDA o ACCESS.")}
       </p>
     </article>`;
 }

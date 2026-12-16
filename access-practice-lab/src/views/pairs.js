@@ -44,12 +44,12 @@ export function render(ctx) {
         <header class="cls-head">
           <h1 id="prTitle" tabindex="-1">${I.T("Listening partners", "Parejas para escuchar")}</h1>
           <p>
-            ${I.T("Record a short answer to a speaking task and share it with your partner. Your partner listens, answers one question about it and sends a kind reaction. Then you see if your message was clear.", "Graba una respuesta corta a una tarea de hablar y compártela con tu pareja. Tu pareja escucha, responde una pregunta y te envía una reacción amable. Luego ves si tu mensaje fue claro.")}
+            ${I.T("Record a short answer. Share it with your partner. Your partner listens and answers one question about it. Then you see if your partner understood you.", "Graba una respuesta corta. Compártela con tu compañero. Tu compañero escucha y responde una pregunta. Luego ves si te entendió.")}
           </p>
         </header>
         <div id="prRoot" data-nsr-ignore></div>
         <p class="fine">
-          ${I.T("Only your partner and your teacher can hear what you share. Recordings are deleted after 14 days. This is practice, not a test and not a score.", "Solo tu pareja y tu maestro o maestra pueden escuchar lo que compartes. Las grabaciones se borran después de 14 días. Es práctica, no es una prueba ni un puntaje.")}
+          ${I.T("Only your partner and your teacher can hear your recording. It is deleted after 14 days. This is practice. It is not a test or a score.", "Solo tu compañero y tu docente pueden oír tu grabación. Se borra después de 14 días. Esto es práctica. No es una prueba ni un puntaje.")}
         </p>
       </section>`,
   };
@@ -77,8 +77,8 @@ export function mount(root, ctx) {
           "p",
           {},
           S(
-            "Listening partners are for learners in a class. Join your teacher's class first.",
-            "Las parejas para escuchar son para estudiantes de una clase. Primero únete a la clase de tu maestro o maestra.",
+            "You need to be in a class to do this. Join your teacher's class first.",
+            "Necesitas estar en una clase para hacer esto. Primero únete a la clase de tu docente.",
           ),
         ),
         el(

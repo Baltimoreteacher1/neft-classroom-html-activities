@@ -80,7 +80,7 @@ export async function render(ctx) {
           </p>
           <h1 id="cbTitle" tabindex="-1">${I.T("My collection book", "Mi libro de colección")}</h1>
           <p class="lead">
-            ${I.T("Each badge is something I did: showing up, trying new ways to learn, making my work better. Take your time. Every badge stays in my book.", "Cada insignia es algo que hice: presentarme, probar formas nuevas de aprender, mejorar mi trabajo. Sin prisa. Cada insignia se queda en mi libro.")}
+            ${I.T("You get a badge when you practice, try something new, or make your work better. Take your time. You keep every badge.", "Recibes una insignia cuando practicas, pruebas algo nuevo o mejoras tu trabajo. Tómate tu tiempo. Guardas todas las insignias.")}
           </p>
           <p role="status">
             <strong
@@ -111,7 +111,7 @@ export async function render(ctx) {
         <section class="panel cb-group" aria-labelledby="cb-keepsakes">
           <h2 id="cb-keepsakes">${I.T("Mission keepsakes", "Recuerdos de misiones")}</h2>
           <p class="fine">
-            ${I.T("Finish an academic mission to add its keepsake. You can wear one in Passport.", "Termina una misión académica para añadir su recuerdo. Puedes usar uno en el Pasaporte.")}
+            ${I.T("Finish a mission to get its prize. You can wear one in Passport.", "Termina una misión para recibir su premio. Puedes ponerte uno en el Pasaporte.")}
           </p>
           <ul class="cb-grid">
             ${AVATAR_ITEMS.map((k) => {
@@ -130,7 +130,7 @@ export async function render(ctx) {
         </section>
         ${shieldsHTML(I, x.ledger.entries, x.records)}
         <p class="fine">
-          ${I.T("This book is practice you can see. It is not a test result, and it does not estimate an ACCESS score. It stays on this device.", "Este libro es práctica que puedes ver. No es un resultado de prueba ni estima una puntuación de ACCESS. Se queda en este dispositivo.")}
+          ${I.T("This book shows your practice. It is not a test result. It does not guess your ACCESS score. It stays on this device.", "Este libro muestra tu práctica. No es un resultado de prueba. No adivina tu puntaje de ACCESS. Se queda en este dispositivo.")}
         </p>
       </article>`,
   };

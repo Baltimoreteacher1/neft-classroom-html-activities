@@ -304,7 +304,7 @@ function emptyHTML(I, band, r) {
     </h2>
     ${relaxHTML(I, r.pool.map((x) => x.doc), state, r.intent.bands, labelOf)}
     <p>
-      ${I.T("Check the spelling, use fewer words, remove a filter or try one of these:", "Revisa la ortografía, usa menos palabras, quita un filtro o prueba una de estas:")}
+      ${I.T("Check the spelling. Use fewer words. Take off a filter. Or try one of these:", "Revisa la ortografía. Usa menos palabras. Quita un filtro. O prueba una de estas:")}
     </p>
     <p class="row-actions">
       ${TRY.map(([en, es]) => html`<a class="chip" href="${finderHref(`q=${encodeURIComponent(I.spanish ? es : en)}`, band)}">${I.spanish ? es : en}</a>`)}
@@ -416,7 +416,7 @@ export async function render(ctx) {
             ${I.T("What are you looking for?", "¿Qué buscas?")}
           </h1>
           <p class="lead">
-            ${I.T("Activities, games, printables, guides and words for every grade. Type in English or Spanish.", "Actividades, juegos, hojas para imprimir, guías y palabras para todos los grados. Escribe en inglés o en español.")}
+            ${I.T("Find activities, games, printables and words for every grade. Type in English or Spanish.", "Busca actividades, juegos, hojas para imprimir y palabras para cada grado. Escribe en inglés o español.")}
           </p>
           <form class="sx-form" role="search" data-sx-page-form>
             <label class="visually-hidden" for="sxPageInput"

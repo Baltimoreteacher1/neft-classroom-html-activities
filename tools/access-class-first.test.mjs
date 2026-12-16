@@ -204,7 +204,7 @@ test("shared device: sign out pushes work first, confirms in the page, clears th
   click("[data-cls-signout]");
   assert.match(
     document.querySelector(".cls-confirm").textContent,
-    new RegExp(`class code ${code}, nickname Orbit`),
+    new RegExp(`class code ${code}, your nickname Orbit`),
   );
   const before = uploads.length;
   click(".cls-confirm .btn-primary");

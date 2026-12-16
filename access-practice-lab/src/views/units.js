@@ -73,7 +73,7 @@ function hubHTML(I, session) {
           </p>
           <h1 tabindex="-1">${I.T("Units", "Unidades")}</h1>
           <p class="lead">
-            ${I.T("Each unit is a big theme with five lessons that bring listening, speaking, reading and writing together, then a project you share with a real audience.", "Cada unidad es un gran tema con cinco lecciones que unen escuchar, hablar, leer y escribir, y luego un proyecto que compartes con un público real.")}
+            ${I.T("Pick a big topic. Do five lessons: listen, speak, read and write. Then make a project to share.", "Elige un tema grande. Haz cinco lecciones: escucha, habla, lee y escribe. Luego haz un proyecto para compartir.")}
           </p>
           ${bp.finished ? html`<p class="fine">${I.T(`${bp.finished} of ${bp.stops} stops finished across all units.`, `${bp.finished} de ${bp.stops} paradas terminadas en todas las unidades.`)}</p>` : ""}
         </div>

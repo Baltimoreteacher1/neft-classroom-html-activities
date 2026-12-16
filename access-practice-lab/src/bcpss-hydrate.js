@@ -100,7 +100,7 @@ function ensureStyles() {
       border-radius: 6px;
       background: #eaf5f3;
       color: var(--ink, #161614);
-      font-size: 0.95rem;
+      font-size: 1.0625rem;
     }
     .bcpss-align-banner strong {
       color: var(--ocean-900, #075568);
@@ -163,7 +163,7 @@ function ensureStyles() {
     }
     .bcpss-lab-more > summary::after {
       content: "Expand";
-      font-size: 0.82rem;
+      font-size: 1rem;
       padding: 0.15rem 0.55rem;
       border: 1px solid var(--ocean-900, #075568);
       border-radius: 999px;
@@ -203,7 +203,7 @@ function ensureStyles() {
       border-radius: 999px;
       background: var(--ocean-900, #075568);
       color: #ffffff;
-      font-size: 0.8rem;
+      font-size: 1rem;
       font-weight: 700;
     }
     .bcpss-prompt-box {
@@ -219,7 +219,7 @@ function ensureStyles() {
     }
     .bcpss-chips-label {
       margin: 0;
-      font-size: 0.82rem;
+      font-size: 1rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -258,7 +258,7 @@ function ensureStyles() {
     }
     .bcpss-cognate-hint {
       font-weight: 400;
-      font-size: 0.82rem;
+      font-size: 1rem;
       color: var(--ink-2, #3a3a36);
     }
     .bcpss-response-box {
@@ -299,7 +299,7 @@ function ensureStyles() {
       border: 1px solid var(--sage-900, #264e48);
       background: #edf7ef;
       color: var(--sage-900, #264e48);
-      font-size: 0.94rem;
+      font-size: 1.0625rem;
       font-weight: 700;
     }
     .bcpss-hydrate-wrap :focus-visible {

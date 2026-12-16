@@ -165,7 +165,7 @@ function listHTML(I, ctx) {
   return html`<section class="panel vs-panel" aria-labelledby="vsHead">
       <h1 id="vsHead">${T("Vocabulary sets", "Conjuntos de vocabulario")}</h1>
       <p>
-        ${T("Make your own word lists, practice them in four ways, share them with a link, and print cards.", "Crea tus propias listas de palabras, practícalas de cuatro maneras, compártelas con un enlace e imprime tarjetas.")}
+        ${T("Make your own word list. Practice it in four ways. You can share it or print cards.", "Haz tu propia lista de palabras. Practícala de cuatro maneras. Puedes compartirla o imprimir tarjetas.")}
       </p>
       <div class="vs-row">
         <a class="btn" href="${hrefFor(ctx, "new")}">${T("New set", "Nuevo conjunto")}</a>
@@ -322,7 +322,7 @@ const missing = (I, ctx) =>
   html`<section class="panel vs-panel">
     <h1>${I.S("We could not find that set", "No encontramos ese conjunto")}</h1>
     <p>
-      ${I.S("It may be on a different device, or the link may be cut off.", "Puede estar en otro dispositivo, o el enlace puede estar incompleto.")}
+      ${I.S("We cannot find this list. It may be on another device, or the link may be cut off.", "No encontramos esta lista. Puede estar en otro dispositivo o el enlace puede estar cortado.")}
     </p>
     <a class="btn" href="${hrefFor(ctx, "")}"
       >${I.S("Back to vocabulary sets", "Volver a conjuntos de vocabulario")}</a

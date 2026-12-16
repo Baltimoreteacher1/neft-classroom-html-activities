@@ -152,7 +152,7 @@ function evidenceCards(I, h, facts) {
     ]);
   if (facts.investigation)
     cards.push([
-      I.T("The investigation", "La investigación"),
+      I.T("The problem", "El problema"),
       html`<p>${facts.investigation.hook[0]}</p>
         <p>${facts.investigation.predict[0]}</p>`,
       "I predicted ___ because ___.",
@@ -171,7 +171,7 @@ export async function mathEvidenceHTML(I, task, stage) {
         ${I.T("Start from a math problem", "Empieza con un problema de matemáticas")}
       </h3>
       <p>
-        ${I.T("This writing task starts from a problem you solved. Open it from “Write about the math” in the Math Literacy Studio or the Fluency Lab, and the problem will appear here. Your writing on this page is still saved.", "Esta tarea de escritura empieza con un problema que resolviste. Ábrela desde “Escribir sobre las matemáticas” en el Math Literacy Studio o el Fluency Lab, y el problema aparecerá aquí. Tu escritura en esta página sigue guardada.")}
+        ${I.T("First solve a problem in the Math Literacy Studio or the Fluency Lab. Then press “Write about the math”. The problem will show up here. Your writing on this page is still saved.", "Primero resuelve un problema en el Math Literacy Studio o en el Fluency Lab. Luego presiona “Write about the math”. El problema aparecerá aquí. Tu texto en esta página sigue guardado.")}
       </p>
       <p>
         <a class="btn" href="${BASE}/math-literacy"
@@ -199,7 +199,7 @@ export async function mathEvidenceHTML(I, task, stage) {
       >
     </div>
     <p class="step-how">
-      ${I.T("These cards come from the problem you worked on, so you do not need to copy it. Tap a card's button to add a sentence starter to your writing, then finish it in your own words.", "Estas tarjetas vienen del problema que trabajaste, así que no necesitas copiarlo. Toca el botón de una tarjeta para agregar un inicio de oración a tu escritura y termínala con tus propias palabras.")}
+      ${I.T("These cards are about the problem you solved. Tap a button to add a sentence starter. Then finish it in your own words.", "Estas tarjetas son sobre el problema que resolviste. Toca un botón para añadir un inicio de oración. Luego termínalo con tus propias palabras.")}
     </p>
     ${pic ? html`<figure class="math-evidence-pic">${raw(pic)}</figure>` : ""}
     <ul class="math-cards">
@@ -216,7 +216,7 @@ export async function mathEvidenceHTML(I, task, stage) {
       own
         ? html`<p class="own-note fine">
             ${icon("user")}
-            ${I.T("You chose to write on your own, so the language routines are closed. The cards above are your evidence.", "Elegiste escribir por tu cuenta, así que las rutinas de lenguaje están cerradas. Las tarjetas de arriba son tu evidencia.")}
+            ${I.T("You chose to write on your own, so the extra help is closed. Use the cards above as your evidence.", "Elegiste escribir por tu cuenta, así que la ayuda extra está cerrada. Usa las tarjetas de arriba como evidencia.")}
           </p>`
         : html`<h4>
               ${icon("bulb")} ${I.T("Math language routines", "Rutinas de lenguaje matemático")}

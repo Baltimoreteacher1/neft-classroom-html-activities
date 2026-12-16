@@ -161,12 +161,12 @@ export const LINES = {
   notEvidence: (answer) => [`That sentence is in the notes, but does it show why you chose "${answer.replace(/\.$/, "")}"? Find the detail that points to your answer.`, `Esa oración está en las notas, pero ¿muestra por qué elegiste "${answer.replace(/\.$/, "")}"? Busca el detalle que apunta a tu respuesta.`],
   pointEvidence: () => ["Let me show you where I would look. Read the sentence I am pointing to, then pin it if it fits.", "Te muestro dónde miraría yo. Lee la oración que señalo y fíjala si encaja."],
   complete: () => [
-    "This room is complete. Everything you did here stays on the walls for your next visit.",
-    "Esta sala está completa. Todo lo que hiciste aquí queda en las paredes para tu próxima visita.",
+    "You finished this room! Your work stays on the walls. You can come back to see it.",
+    "¡Terminaste esta sala! Tu trabajo se queda en las paredes. Puedes volver a verlo.",
   ],
   faded: () => [
-    "You are doing this on your own now, so I put the model away. Bring it back any time.",
-    "Ahora lo haces por tu cuenta, así que guardé el modelo. Puedes recuperarlo cuando quieras.",
+    "You can do this by yourself now, so I put the example away. You can open it again any time.",
+    "Ya puedes hacer esto por tu cuenta, así que guardé el ejemplo. Puedes abrirlo otra vez cuando quieras.",
   ],
   restored: () => [
     "Supports are back. Use them as long as they help.",
@@ -225,7 +225,7 @@ export function notesHTML(I, task, marked = []) {
     class="lm-notes"
     data-clue-text
     role="group"
-    aria-label="${I.S("Field notes. Tap a word to hear it. Tap a word that points to the answer to mark it.", "Notas de campo. Toca una palabra para escucharla. Toca una palabra que apunte a la respuesta para marcarla.")}"
+    aria-label="${I.S("Notes. Tap a word to hear it. Mark the words that help you find the answer.", "Notas. Toca una palabra para oírla. Marca las palabras que te ayudan a hallar la respuesta.")}"
   >
     ${textTokens(task.text).map((t) =>
       t.word
@@ -289,8 +289,8 @@ const WRITE_COPY = {
   clue: {
     title: ["Explain your choice to Ines", "Expl\u00edcale tu elecci\u00f3n a Ines"],
     prompt: [
-      "Write one sentence: what you chose, and why. Use the notes as your reason.",
-      "Escribe una oraci\u00f3n: qu\u00e9 elegiste y por qu\u00e9. Usa las notas como raz\u00f3n.",
+      "Write one sentence. Tell what you chose and why. Use the notes.",
+      "Escribe una oración. Di qué elegiste y por qué. Usa las notas.",
     ],
     // The evidence step already prints "I chose … because the notes say …", so this frame adds the reasoning.
     frame: [
@@ -421,7 +421,7 @@ export function relayHTML(I, tier, index, route, result, reduced) {
       ${I.T("Radio the boat to the buoy", "Guía el barco por radio hasta la boya")}
     </h3>
     <p class="lm-small">
-      ${I.T("Build a message one direction at a time, then send it. The boat does exactly what your message says.", "Arma un mensaje una dirección a la vez y envíalo. El barco hace exactamente lo que dice tu mensaje.")}
+      ${I.T("Pick one direction at a time. Then send your message. The boat does just what you say.", "Elige una dirección a la vez. Luego envía tu mensaje. El barco hace justo lo que dices.")}
     </p>
     <div
       class="lm-chart ${reduced ? "is-still" : ""}"
@@ -486,7 +486,7 @@ export function slotsHTML(I, task, fed) {
   const read = out
     ? out.ok
       ? I.T(`The machine made the word ${out.word}.`, `La máquina formó la palabra ${out.word}.`)
-      : I.T("The machine made something that is not a word. Which part goes first?", "La máquina formó algo que no es una palabra. ¿Qué parte va primero?")
+      : I.T("The machine made something that is not a word. Which part goes first? Try again.", "La máquina hizo algo que no es una palabra. ¿Qué parte va primero? Inténtalo otra vez.")
     : I.T("Feed a part into the hopper and the first slot fills.", "Mete una parte en la tolva y se llena la primera casilla.");
   return html`<div
     class="lm-wp-fallback"
@@ -505,7 +505,7 @@ export function machineHTML(I, task, fed) {
   const out = fed.length === parts.length ? machineOutput(task, fed) : null;
   return html`<div class="lm-machine ${out ? (out.ok ? "is-built" : "is-jammed") : ""}">
     <p class="lm-small">
-      ${I.T("Feed the parts into the hopper in the order that makes a word.", "Mete las partes en la tolva en el orden que forma una palabra.")}
+      ${I.T("Put the parts in order to make a word.", "Pon las partes en orden para formar una palabra.")}
     </p>
     <div class="lm-wp-stage" data-wp-stage>${slotsHTML(I, task, fed)}</div>
     <div
@@ -540,13 +540,13 @@ export function useHTML(I, task, sentence, level, message) {
   return html`<section class="lm-use" aria-labelledby="lmUseTitle">
     <h3 id="lmUseTitle">${I.T("Use the word in a sentence", "Usa la palabra en una oración")}</h3>
     <p class="lm-small">
-      ${I.T("Your sentence joins the word wall. Use the word and say a complete idea.", "Tu oración se une a la pared de palabras. Usa la palabra y expresa una idea completa.")}
+      ${I.T("Write a full sentence with the word. It goes on the word wall.", "Escribe una oración completa con la palabra. Va al muro de palabras.")}
     </p>
     ${level > 0 ? html`<p class="lm-frame" lang="en">${en}</p>` : ""}
     ${level > 0 ? html`<p class="lm-small" lang="es">${es}</p>` : ""}
     <label class="lm-use-label" for="lmUseInput">${I.T("My sentence", "Mi oración")}</label>
     <textarea id="lmUseInput" data-museum-use rows="3" maxlength="220" aria-describedby="lmUseHelp">${sentence || ""}</textarea>
-    <p id="lmUseHelp" class="lm-small">${I.T(`At least ${SENTENCE_MIN_WORDS} words. You can write about home, class, or a game.`, `Al menos ${SENTENCE_MIN_WORDS} palabras. Puedes escribir sobre tu casa, tu clase o un juego.`)}</p>
+    <p id="lmUseHelp" class="lm-small">${I.T(`Write ${SENTENCE_MIN_WORDS} words or more. You can write about home, class, or a game.`, `Escribe ${SENTENCE_MIN_WORDS} palabras o más. Puedes escribir sobre tu casa, la clase o un juego.`)}</p>
     <div class="lm-actions">
       <button type="button" class="btn btn-primary" data-museum-use-save>${I.T("Add it to the word wall", "Añadirla a la pared de palabras")}</button>
       <button type="button" class="lm-audio" data-museum-say-self>${I.T("Hear my sentence", "Escucha mi oración")}</button>
@@ -577,7 +577,7 @@ export function harborMapHTML(I, exhibits, state, content, hrefFor) {
       ${I.T("The museum harbor remembers your visit", "El puerto del museo recuerda tu visita")}
     </h2>
     <p>
-      ${I.T("Each window lights up for a discovery you saved. Choose a building to go inside.", "Cada ventana se ilumina por un descubrimiento guardado. Elige un edificio para entrar.")}
+      ${I.T("Pick a building to go inside. A window lights up for each thing you saved.", "Elige un edificio para entrar. Una ventana se enciende por cada cosa que guardaste.")}
     </p>
     <div class="lm-map">
       ${raw('<svg class="lm-map-art" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="60" fill="#17324D"/><path d="M0 44q25-6 50 0t50 0V60H0z" fill="#1FA6A2" opacity=".55"/><path d="M0 50q25-5 50 0t50 0V60H0z" fill="#1FA6A2"/><circle cx="88" cy="10" r="4" fill="#F2C15B" opacity=".9"/></svg>')}

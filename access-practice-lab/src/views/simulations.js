@@ -194,7 +194,7 @@ function hubHTML(I, band) {
       </p>
       <h1 tabindex="-1">${I.T("Simulations", "Simulaciones")}</h1>
       <p class="lead">
-        ${I.T("Step into a place with a real problem. Walk around, talk to people, collect evidence and decide what to do. What happens next depends on your evidence. Your work is saved on this device.", "Entra a un lugar con un problema real. Recorre, habla con la gente, reúne evidencia y decide qué hacer. Lo que pasa después depende de tu evidencia. Tu trabajo se guarda en este dispositivo.")}
+        ${I.T("Go to a place with a problem. Walk around. Talk to people. Find clues. Then decide what to do. Your choice changes what happens next. Your work is saved on this device.", "Ve a un lugar con un problema. Camina. Habla con la gente. Busca pistas. Luego decide qué hacer. Tu decisión cambia lo que pasa después. Tu trabajo se guarda en este dispositivo.")}
       </p>
     </header>
     <ul class="sim-cards">
@@ -212,8 +212,8 @@ const consequenceCard = (I, band) => html`<li>
     <span class="sim-card-art">${raw(sceneSVG("comms"))}</span>
     <span class="sim-card-body">
       <span class="sim-tag">${I.T("Short scenarios", "Situaciones cortas")}</span>
-      <strong class="sim-card-title">${I.T("Communication Consequence Lab", "Laboratorio de consecuencias de la comunicación")}</strong>
-      <span>${I.T("Your words change what happens: a robot follows your directions literally, a scientist asks for a clearer cause, a council member asks for evidence. Revise and try again.", "Tus palabras cambian lo que pasa: un robot sigue tus instrucciones al pie de la letra, una científica pide una causa más clara, un miembro del concejo pide evidencia. Revisa e intenta otra vez.")}</span>
+      <strong class="sim-card-title">${I.T("Your Words Change What Happens", "Tus palabras cambian lo que pasa")}</strong>
+      <span>${I.T("Give a robot directions. Tell a scientist why. Give a council member your proof. See what happens. Then change your words and try again.", "Da instrucciones a un robot. Di por qué a una científica. Da tu prueba a un miembro del concejo. Mira lo que pasa. Luego cambia tus palabras e inténtalo otra vez.")}</span>
       <span class="sim-card-cta">${I.T("Open the lab", "Abrir el laboratorio")}</span>
     </span>
   </a>
@@ -222,16 +222,16 @@ const consequenceCard = (I, band) => html`<li>
 // ── a mission ────────────────────────────────────────────────────────────────
 const PROBLEMS = {
   missing: [
-    "We could not find that simulation. Check the link, or choose one from the list.",
-    "No encontramos esa simulación. Revisa el enlace o elige una de la lista.",
+    "We could not find that one. Check the link, or pick one from the list.",
+    "No encontramos esa. Revisa el enlace o elige una de la lista.",
   ],
   offline: [
-    "That simulation could not be loaded. Check your internet connection and try again.",
-    "No se pudo cargar esa simulación. Revisa tu conexión a internet e inténtalo otra vez.",
+    "It did not load. Check your internet. Then try again.",
+    "No cargó. Revisa tu internet. Luego inténtalo otra vez.",
   ],
   invalid: [
-    "That simulation cannot be played yet, because it is not complete. Tell your teacher.",
-    "Esa simulación todavía no se puede jugar porque no está completa. Avísale a tu docente.",
+    "This one is not ready yet. Tell your teacher.",
+    "Esta todavía no está lista. Dile a tu docente.",
   ],
 };
 
@@ -266,7 +266,7 @@ function reportHTML(I, r) {
     <p class="eyebrow">${I.T("Mission evidence report", "Informe de evidencia de la misión")}</p>
     <h1 tabindex="-1">${T(I, def.title)}</h1>
     <p class="sim-note">
-      ${I.T("This is what your teacher receives if you share it. It lists what you did and your own words. It is not a grade or a language level.", "Esto es lo que recibe tu docente si lo compartes. Enumera lo que hiciste y tus propias palabras. No es una calificación ni un nivel de idioma.")}
+      ${I.T("Your teacher gets this if you share it. It shows what you did and your own words. It is not a grade or a language level.", "Tu docente recibe esto si lo compartes. Muestra lo que hiciste y tus propias palabras. No es una nota ni un nivel de lenguaje.")}
     </p>
     <pre class="sim-report" lang="en" tabindex="0">${missionReport(def, session.state)}</pre>
     <div class="sim-row">
@@ -299,8 +299,8 @@ function reportHTML(I, r) {
                     "Enviado a la lista de revisión de tu docente.",
                   )
                 : I.T(
-                    "It could not be sent right now. Your work is still saved on this device.",
-                    "No se pudo enviar ahora. Tu trabajo sigue guardado en este dispositivo.",
+                    "We could not send it now. Your work is still saved on this device.",
+                    "No pudimos enviarlo ahora. Tu trabajo sigue guardado en este dispositivo.",
                   )
             }
           </p>`
@@ -315,7 +315,7 @@ const restartHTML = (I, session) =>
         ${
           view.restart
             ? html`<p role="group" aria-label="${I.S("Start over", "Empezar de nuevo")}">
-                ${I.T("Start this mission again from the beginning? Your notebook for it is cleared. Work you already sent stays in your records.", "¿Empezar esta misión otra vez desde el principio? Se borra tu cuaderno de esta misión. El trabajo que ya enviaste se queda en tus registros.")}
+                ${I.T("Start this mission again? Your notebook for this mission will be empty. Work you already sent stays saved.", "¿Empezar esta misión otra vez? Tu cuaderno de esta misión quedará vacío. El trabajo que ya enviaste sigue guardado.")}
                 <button type="button" class="btn small" data-simv-restart="yes">
                   ${I.T("Yes, start over", "Sí, empezar de nuevo")}
                 </button>

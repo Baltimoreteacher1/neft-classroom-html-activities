@@ -151,7 +151,7 @@ export async function mount(root, ctx) {
   } catch (error) {
     console.error("[book-studio]", error);
     box.removeAttribute("aria-busy");
-    box.innerHTML = `<section class="panel empty-state"><h1>${esc(I.S("Book Studio could not open", "Book Studio no se pudo abrir"))}</h1><p>${esc(error?.message === "no-indexeddb" ? I.S("This browser is blocking site storage (private browsing can do this), so books cannot be saved here. Open Book Studio in a regular window.", "Este navegador bloquea el almacenamiento del sitio (la navegación privada puede hacerlo), así que los libros no se pueden guardar aquí. Abre Book Studio en una ventana normal.") : I.S("Something went wrong while opening this page. Your books are still saved on this device.", "Algo salió mal al abrir esta página. Tus libros siguen guardados en este dispositivo."))}</p><p><a class="btn btn-primary" href="${BASE}/book-studio">${esc(I.S("Back to my books", "Volver a mis libros"))}</a></p></section>`;
+    box.innerHTML = `<section class="panel empty-state"><h1>${esc(I.S("Book Studio could not open", "Book Studio no se pudo abrir"))}</h1><p>${esc(error?.message === "no-indexeddb" ? I.S("This browser is blocking site storage (private browsing can do this), so books cannot be saved here. Open Book Studio in a regular window.", "Este navegador bloquea el almacenamiento del sitio (la navegación privada puede hacerlo), así que los libros no se pueden guardar aquí. Abre Book Studio en una ventana normal.") : I.S("Something went wrong. Your books are still saved on this device.", "Algo salió mal. Tus libros siguen guardados en este dispositivo."))}</p><p><a class="btn btn-primary" href="${BASE}/book-studio">${esc(I.S("Back to my books", "Volver a mis libros"))}</a></p></section>`;
   }
 }
 
@@ -308,7 +308,7 @@ async function openShared(box, ctx, I) {
 
 function notFound(box, I) {
   box.removeAttribute("aria-busy");
-  box.innerHTML = `<section class="panel empty-state"><h1>${esc(I.S("We could not find that book on this device", "No encontramos ese libro en este dispositivo"))}</h1><p>${esc(I.S("Books are saved in the browser where they were made. If you made it somewhere else, open its book file here.", "Los libros se guardan en el navegador donde se hicieron. Si lo hiciste en otro lugar, abre aquí su archivo."))}</p><p><a class="btn btn-primary" href="${BASE}/book-studio">${esc(I.S("Go to my books", "Ir a mis libros"))}</a></p></section>`;
+  box.innerHTML = `<section class="panel empty-state"><h1>${esc(I.S("We could not find that book on this device", "No encontramos ese libro en este dispositivo"))}</h1><p>${esc(I.S("A book is saved in the browser where you made it. Did you make it on another computer? Open its book file here.", "Un libro se guarda en el navegador donde lo hiciste. ¿Lo hiciste en otra computadora? Abre aquí el archivo del libro."))}</p><p><a class="btn btn-primary" href="${BASE}/book-studio">${esc(I.S("Go to my books", "Ir a mis libros"))}</a></p></section>`;
 }
 
 // ── bookshelf ────────────────────────────────────────────────────────────────
@@ -490,7 +490,7 @@ async function renderHome(box, ctx, I) {
         </div>
       </div>
       <ul class="bk-cards" data-shelf-list></ul>
-      <p class="fine bk-storage-note">${esc(I.S("Your books are saved in this browser on this device, not in an online account. To keep a backup or move a book to another device, download its book file.", "Tus libros se guardan en este navegador en este dispositivo, no en una cuenta en línea. Para tener una copia o pasar un libro a otro dispositivo, descarga su archivo."))} ${persisted ? esc(I.S("This browser has agreed to keep them.", "Este navegador aceptó conservarlos.")) : ""}</p>
+      <p class="fine bk-storage-note">${esc(I.S("Your books are saved in this browser on this device. To keep a copy or move a book, download its book file.", "Tus libros se guardan en este navegador de este dispositivo. Para guardar una copia o mover un libro, descarga su archivo."))} ${persisted ? esc(I.S("This browser has agreed to keep them.", "Este navegador aceptó conservarlos.")) : ""}</p>
     </section>
 
     <section class="bk-shelf bk-collab-shelf" aria-labelledby="bkCollabH" data-bk-collab-shelf hidden></section>
@@ -505,7 +505,7 @@ async function renderHome(box, ctx, I) {
     <section class="bk-from" aria-labelledby="bkFromH">
       <h2 id="bkFromH">${esc(I.S("Turn your practice into a book", "Convierte tu práctica en un libro"))}</h2>
       <ul class="bk-from-grid">
-        <li><a href="${BASE}/write/start?grades=${ctx.band}">${bkIcon("text")}<strong>${esc(I.S("Choose a writing space", "Elige un espacio de escritura"))}</strong><span>${esc(I.S("Choose TWR or the Writing Lab, then finish a piece and press “Add to my book”.", "Elige TWR o el Laboratorio de escritura, termina un texto y presiona “Agregar a mi libro”."))}</span></a></li>
+        <li><a href="${BASE}/write/start?grades=${ctx.band}">${bkIcon("text")}<strong>${esc(I.S("Choose a writing space", "Elige un espacio de escritura"))}</strong><span>${esc(I.S("Pick TWR or the Writing Lab. Finish your writing. Then press “Add to my book”.", "Elige TWR o el Laboratorio de escritura. Termina tu texto. Luego presiona “Añadir a mi libro”."))}</span></a></li>
         <li><a href="${BASE}/scenarios?grades=${ctx.band}">${bkIcon("bubble")}<strong>${esc(I.S("Conversations", "Conversaciones"))}</strong><span>${esc(I.S("Finish a scene and turn the dialogue into a comic.", "Termina una escena y convierte el diálogo en un cómic."))}</span></a></li>
         <li><a href="${BASE}/book-studio/new?template=vocabulary-picture-book">${bkIcon("sticker")}<strong>${esc(I.S("My words", "Mis palabras"))}</strong><span>${esc(I.S("Make a picture dictionary of words you are learning.", "Haz un diccionario ilustrado con palabras que estás aprendiendo."))}</span></a></li>
         <li><a href="${BASE}/worlds?grades=${ctx.band}">${bkIcon("book")}<strong>${esc(I.S("Language Worlds", "Mundos del lenguaje"))}</strong><span>${esc(I.S("Complete a mission and write the mission report.", "Completa una misión y escribe el informe."))}</span></a></li>

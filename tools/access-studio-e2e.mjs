@@ -182,7 +182,7 @@ await page.locator("[data-diagnostic-next]").click();
 await page.locator('input[name="diagnosticAnswer"][value="1"]').check();
 await page.locator("[data-diagnostic-answer]").click();
 ok(
-  /strategy to try/i.test(await bodyText()),
+  /something to try/i.test(await bodyText()),
   "listening check-in responds to a misinterpretation with a strategy",
 );
 await page.locator("[data-diagnostic-next]").click();
@@ -221,7 +221,7 @@ await page
   .fill("A garden helps students because they observe plants.");
 await page.locator('[data-diagnostic-complete="Writing"]').click();
 ok(
-  /does not retain your spoken or written response/i.test(await bodyText()),
+  /do not save what you said or wrote/i.test(await bodyText()),
   "writing check-in is honest that its draft is temporary",
 );
 
@@ -292,7 +292,7 @@ await page
 await page.locator("[data-analyze]").click();
 await page.waitForSelector(".coach-card");
 ok(
-  /What your \d+-word response shows/.test(await page.locator(".coach-card").innerText()),
+  /What your \d+ words show/.test(await page.locator(".coach-card").innerText()),
   "language coach reports on the transcript",
 );
 let ledger = await store(LEDGER);
@@ -825,7 +825,7 @@ await go(`${BASE}/missions/watershed-mystery?phase=p4`);
 await page.locator('a[href*="speak/watershed-mystery-council-brief"]').click();
 ok(
   (await page.locator('.stage-picker input[value="supported"]').isChecked()) &&
-    (await page.locator(".stage-why").innerText()).includes("mission suggested"),
+    (await page.locator(".stage-why").innerText()).includes("picked this help"),
   "mission support recommendation reaches speaking's real stage picker",
 );
 await page.locator('.stage-picker input[value="guided"]').check();
@@ -837,7 +837,7 @@ await go(`${BASE}/missions/watershed-mystery?phase=p5`);
 await page.locator('a[href*="write/watershed-mystery-recommendation"]').click();
 ok(
   (await page.locator('.stage-picker input[value="supported"]').isChecked()) &&
-    (await page.locator(".stage-why").innerText()).includes("mission suggested"),
+    (await page.locator(".stage-why").innerText()).includes("picked this help"),
   "mission support recommendation reaches writing's real stage picker",
 );
 
@@ -1070,7 +1070,7 @@ ok(
 await page.locator('a[href*="write/garden-transfer-shade-trial"]').click();
 ok(
   (await page.locator('.stage-picker input[value="independent"]').isChecked()) &&
-    (await page.locator(".stage-why").innerText()).includes("fresh context"),
+    (await page.locator(".stage-why").innerText()).includes("This is a new topic"),
   "transfer writing opens at independent support while preserving the learner override",
 );
 await page.getByLabel("With frames and words").check();
@@ -1104,7 +1104,7 @@ ok(
 await go(`${BASE}/missions/saving-the-school-garden?grades=3-5`);
 ok(
   (await page.locator(".case-file").count()) === 1 &&
-    (await page.locator(".transfer-growth").innerText()).includes("independently") &&
+    (await page.locator(".transfer-growth").innerText()).includes("on your own") &&
     (await page.locator(".transfer-growth").innerText()).includes("136 mL"),
   "mission debrief preserves the new-context response and distinguishes independent transfer evidence",
 );

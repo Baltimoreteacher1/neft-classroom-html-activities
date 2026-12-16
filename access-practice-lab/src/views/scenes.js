@@ -45,12 +45,12 @@ export function render(ctx) {
         <header class="cls-head">
           <h1 id="scnTitle" tabindex="-1">${I.T("Class scenes", "Escenas de la clase")}</h1>
           <p>
-            ${I.T("Play real-life conversations your classmates wrote, or write your own. Your teacher reads every scene before the class can play it.", "Juega conversaciones de la vida real que escribieron tus compañeros, o escribe la tuya. Tu maestro o maestra lee cada escena antes de que la clase pueda jugarla.")}
+            ${I.T("Act out a talk that a classmate wrote. Or write your own. Your teacher reads every scene first.", "Actúa una conversación que escribió un compañero. O escribe la tuya. Tu docente lee primero cada escena.")}
           </p>
         </header>
         <div id="scnRoot" data-nsr-ignore></div>
         <p class="fine">
-          ${I.T("Do not write your full name, an email, a phone number or a link. This is practice, not a test and not a score.", "No escribas tu nombre completo, un correo, un número de teléfono ni un enlace. Es práctica, no es una prueba ni un puntaje.")}
+          ${I.T("Do not write your full name, an email, a phone number or a link. This is practice. It is not a test or a score.", "No escribas tu nombre completo, un correo, un teléfono ni un enlace. Esto es práctica. No es una prueba ni un puntaje.")}
         </p>
       </section>`,
   };
@@ -86,8 +86,8 @@ export function mount(root, ctx) {
           "p",
           {},
           S(
-            "Class scenes are for learners in a class. Join your teacher's class first.",
-            "Las escenas de la clase son para estudiantes de una clase. Primero únete a la clase de tu maestro o maestra.",
+            "You need to be in a class to do this. Join your teacher's class first.",
+            "Necesitas estar en una clase para hacer esto. Primero únete a la clase de tu docente.",
           ),
         ),
         el(
@@ -393,8 +393,8 @@ export function mount(root, ctx) {
       if (!res.ok) return fail(res.error, res.field);
       say(
         S(
-          "Sent to your teacher. You will see it in the class library when it is approved.",
-          "Enviada a tu maestro o maestra. La verás en la biblioteca de la clase cuando la aprueben.",
+          "We sent it to your teacher. When your teacher says yes, you will see it in the class library.",
+          "Lo enviamos a tu docente. Cuando tu docente diga que sí, lo verás en la biblioteca de la clase.",
         ),
       );
       editing = null;

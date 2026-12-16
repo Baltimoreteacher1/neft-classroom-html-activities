@@ -51,14 +51,14 @@ export async function mountClassVoices(body, data, hooks = {}) {
       if (c?.blob) have.set(i, c);
     }
   } catch {
-    body.innerHTML = `<p class="note">${escapeHtml(tr("stage.classNoStore", "This browser cannot save class voices (private mode or storage is off)."))}</p>`;
+    body.innerHTML = `<p class="note">${escapeHtml(tr("stage.classNoStore", "This browser cannot save class voices. Private mode may be on, or storage may be off."))}</p>`;
     return null;
   }
   const canRecord = typeof MediaRecorder === "function" && navigator.mediaDevices?.getUserMedia;
   let audio = null;
   let rec = null;
 
-  body.innerHTML = `<p>${escapeHtml(tr("stage.classIntro", "Choose a reader for each part, then record each line. Classmates, a teacher or family members can read. Press Play at the top with “Class voices” on to hear the whole story."))}</p>
+  body.innerHTML = `<p>${escapeHtml(tr("stage.classIntro", "Choose a reader for each part. Then record each line. Classmates, a teacher or family members can read. To hear the whole story, choose “Class voices” at the top and press Play."))}</p>
 <p class="muted">${escapeHtml(tr("stage.classPrivacy", "Recordings stay in this browser. They are never uploaded. Ask before you share anyone's voice."))}</p>
 <ol class="cv-list">${lines
     .map(
@@ -137,7 +137,7 @@ ${canRecord ? "" : `<p class="note">${escapeHtml(tr("stage.noMic", "Recording is
         have.set(i, clip);
         state.textContent = tr("stage.saved", "Saved");
       } catch {
-        state.textContent = tr("stage.classNoStore", "This browser cannot save class voices (private mode or storage is off).");
+        state.textContent = tr("stage.classNoStore", "This browser cannot save class voices. Private mode may be on, or storage may be off.");
       }
       draw();
       $("[data-cv-play]", row).focus();

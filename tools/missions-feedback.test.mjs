@@ -58,7 +58,7 @@ test("an option with no distractor type still gets a specific retry prompt, neve
     options: question.options.map((o) => ({ ...o, distractor: undefined })),
   };
   const fb = questionFeedback(q, "b", 1, I);
-  assert.match(fb.msg, /You chose .+ Reread it/);
+  assert.match(fb.msg, /You chose .+ Read it again/);
 });
 
 const ev = {
@@ -86,12 +86,12 @@ test("evidence: a wrong pick is named, a missing one is counted, and nothing is 
   assert.ok(fb.msg.includes("“Monday and Thursday”"));
   assert.match(fb.msg, /missing 1 supporting statement\./);
   assert.ok(!fb.msg.includes("sunny bed"), "must not reveal the statement the learner left out");
-  assert.ok(!/Check once more/.test(fb.msg));
+  assert.ok(!/Check one more time/.test(fb.msg));
 });
 
 test("evidence: the last retry says what happens next, then the supporting statements are shown", () => {
   const warn = evidenceFeedback(ev, ["n1", "n2"], EVIDENCE_REVEAL_AT - 1, I);
-  assert.match(warn.msg, /Check once more/);
+  assert.match(warn.msg, /Check one more time/);
   assert.match(warn.msg, /and 1 more/);
   const shown = evidenceFeedback(ev, ["n1", "n2"], EVIDENCE_REVEAL_AT, I);
   assert.deepEqual([shown.done, shown.revealed], [true, true]);

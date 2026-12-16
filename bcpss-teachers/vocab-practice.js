@@ -380,7 +380,7 @@ const PRACTICE_CSS = `
   color: #1e293b;
   padding: 0.4rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.86rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -396,7 +396,7 @@ const PRACTICE_CSS = `
   color: #ffffff;
   padding: 0.42rem 0.85rem;
   border-radius: 8px;
-  font-size: 0.86rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -448,7 +448,7 @@ const PRACTICE_CSS = `
   border-radius: 999px;
   background: #e0f2fe;
   color: #0369a1;
-  font-size: 0.84rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .vp-parts-badge {
@@ -458,7 +458,7 @@ const PRACTICE_CSS = `
   background: #f0fdfa;
   border: 1px solid #99f6e4;
   color: #115e59;
-  font-size: 0.84rem;
+  font-size: 1rem;
 }
 .vp-notice {
   margin: 0.5rem 0 0;
@@ -467,7 +467,7 @@ const PRACTICE_CSS = `
   background: #fef3c7;
   border: 1px solid #fde68a;
   color: #92400e;
-  font-size: 0.84rem;
+  font-size: 1rem;
 }
 `;
 

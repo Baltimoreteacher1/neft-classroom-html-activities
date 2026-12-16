@@ -87,7 +87,7 @@ export async function mountAccessibleChart(container, config) {
     "display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap;";
 
   const caption = document.createElement("figcaption");
-  caption.style.cssText = `font-weight:700;color:${LP_PALETTE.navy};font-size:0.98rem;`;
+  caption.style.cssText = `font-weight:700;color:${LP_PALETTE.navy};font-size:1.0625rem;`;
   caption.textContent = title;
   header.appendChild(caption);
 
@@ -95,7 +95,7 @@ export async function mountAccessibleChart(container, config) {
   toggleBtn.type = "button";
   toggleBtn.className = "lp-echarts-table-toggle";
   toggleBtn.setAttribute("aria-expanded", "false");
-  toggleBtn.style.cssText = `border:1px solid ${LP_PALETTE.border};background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border-radius:8px;padding:4px 10px;font-size:0.82rem;font-weight:600;cursor:pointer;`;
+  toggleBtn.style.cssText = `border:1px solid ${LP_PALETTE.border};background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border-radius:8px;padding:4px 10px;font-size:1rem;font-weight:600;cursor:pointer;`;
   toggleBtn.textContent = toggleLabel;
   header.appendChild(toggleBtn);
   figure.appendChild(header);

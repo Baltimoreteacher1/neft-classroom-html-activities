@@ -101,7 +101,7 @@ export async function render(ctx) {
         <div class="rd-summary" role="group" aria-label="${S("Plan progress", "Progreso del plan")}">
           <p class="rd-summary-n">${I.mode === "en" ? html`<strong>${weeksDone}</strong> of ${plan.weeks.length} weeks finished` : T(`${weeksDone} of ${plan.weeks.length} weeks finished`, `${weeksDone} de ${plan.weeks.length} semanas terminadas`)}</p>
           <div class="bar" aria-hidden="true"><i style="width:${Math.round((weeksDone / plan.weeks.length) * 100)}%"></i></div>
-          <p class="fine">${T("A week is finished when all of its activities are done on this device. This counts practice, not language level.", "Una semana está terminada cuando todas sus actividades están hechas en este dispositivo. Esto cuenta la práctica, no el nivel de idioma.")}</p>
+          <p class="fine">${T("Finish all the activities to finish the week. This shows practice. It is not a language level.", "Termina todas las actividades para terminar la semana. Esto muestra práctica. No es un nivel de lenguaje.")}</p>
           ${now ? html`<a class="btn btn-primary" href="${BASE}/road/${now.n}?grades=${band}">${T(`Go to this week (Week ${now.n})`, `Ir a esta semana (Semana ${now.n})`)} ${icon("arrow-right")}</a>` : ""}
         </div>
       </section>
@@ -118,7 +118,7 @@ export async function render(ctx) {
           </p>
           <h2 id="weekTitle">${focus.taskType}: ${focus.theme}</h2>
           <p>${focus.focus}</p>
-          <p class="fine">${T(`About ${minutes} minutes for ${acts.length} activities, plus family conversation. Take breaks as needed.`, `Unos ${minutes} minutos para ${acts.length} actividades, más una conversación en familia. Haz pausas cuando las necesites.`)}</p>
+          <p class="fine">${T(`About ${minutes} minutes for ${acts.length} activities, and time to talk at home. Take breaks when you need them.`, `Unos ${minutes} minutos para ${acts.length} actividades, y tiempo para hablar en casa. Descansa cuando lo necesites.`)}</p>
           <ol class="rd-acts">
             ${acts.map(
               (a) =>

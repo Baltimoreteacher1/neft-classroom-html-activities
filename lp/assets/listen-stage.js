@@ -91,7 +91,7 @@ export function mountStage(app, data, hooks = {}) {
         if (!quiet && !n) cv.open = true;
       });
     } else if (s === "studio") {
-      note.textContent = quiet ? "" : tr("stage.studioNote", "Studio voices play when this story has been recorded. If not, the device voices read it.");
+      note.textContent = quiet ? "" : tr("stage.studioNote", "If this story has recorded voices, you will hear them. If it does not, this device will read it.");
     } else note.textContent = "";
   };
   for (const b of $$("[data-voice-src]", stage)) b.addEventListener("click", () => setSource(b.dataset.voiceSrc));
@@ -221,7 +221,7 @@ export function mountStage(app, data, hooks = {}) {
           onTurn: (i) => mark(i),
         });
         if (outcome !== "missing") return t === token && finish();
-        note.textContent = tr("stage.studioMissing", "Studio voices are not recorded for this story yet, so this device is reading it.");
+        note.textContent = tr("stage.studioMissing", "This story has no recorded voices yet. This device is reading it.");
       }
     }
     for (const i of indices) {

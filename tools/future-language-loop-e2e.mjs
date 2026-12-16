@@ -112,6 +112,8 @@ async function inspect(page, label) {
   check(`${label}: no name under a button`, !m.covered.length, m.covered.join(" | "));
   check(`${label}: no table cut off`, !m.cut.length, m.cut.join(" | "));
   check(`${label}: 44px controls`, !m.small.length, m.small.join(" | "));
+  // From the top of the page: mid-scroll, axe reports whatever happens to sit under the sticky header as covered.
+  await page.evaluate(() => scrollTo(0, 0));
   const axe = await new AxeBuilder({ page })
     .include(".lp-page")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -119,7 +121,9 @@ async function inspect(page, label) {
   check(
     `${label}: axe`,
     !axe.violations.length,
-    axe.violations.map((v) => `${v.id} ${v.nodes[0].target}`).join(" | "),
+    axe.violations
+      .map((v) => `${v.id} ${v.nodes[0].target} ${v.nodes[0].any.map((a) => a.message).join("; ")}`)
+      .join(" | "),
   );
   if (shotDir)
     await page.screenshot({

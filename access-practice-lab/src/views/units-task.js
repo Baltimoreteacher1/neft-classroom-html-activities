@@ -119,7 +119,7 @@ function rubricHTML(I, unit, rec) {
   return html`<fieldset class="un-rubric">
     <legend>${I.T("Where is my work now?", "¿En qué punto está mi trabajo?")}</legend>
     <p class="fine">
-      ${I.T("Read each row. Pick the sentence that describes your work today. This is your own reflection, not a grade.", "Lee cada fila. Elige la oración que describe tu trabajo hoy. Es tu propia reflexión, no una nota.")}
+      ${I.T("Read each row. Pick the sentence that tells about your work today. This is not a grade.", "Lee cada fila. Elige la oración que describe tu trabajo de hoy. Esto no es una nota.")}
     </p>
     ${unit.task.rubric.map(
       (r, c) =>
@@ -192,12 +192,12 @@ export function taskPageHTML(I, session, unit) {
         ${speakBlock(I, session, unit, rec, T.speak)}
       </section>
       <section class="panel un-step" aria-labelledby="tRubric">
-        <h2 id="tRubric">${I.T("4. Check it against the rubric", "4. Revísalo con la rúbrica")}</h2>
+        <h2 id="tRubric">${I.T("4. Check your work", "4. Revisa tu trabajo")}</h2>
         ${rubricHTML(I, unit, rec)}
       </section>
       <section class="panel un-finish" aria-labelledby="tFinish">
         <h2 id="tFinish">${I.T("5. Share and finish", "5. Comparte y termina")}</h2>
-        ${rec.task.done ? html`<p class="un-done">${icon("check")} ${I.T("Project finished. Well done.", "Proyecto terminado. Bien hecho.")}</p>` : html`<p>${ready ? I.T("Ready? Share your project with your audience, then press the button.", "¿Listo? Comparte tu proyecto con tu público y luego pulsa el botón.") : I.T("Tick every plan step and pick a sentence in every rubric row to finish.", "Marca cada paso del plan y elige una oración en cada fila de la rúbrica para terminar.")}</p>`}
+        ${rec.task.done ? html`<p class="un-done">${icon("check")} ${I.T("Project finished. Well done.", "Proyecto terminado. Bien hecho.")}</p>` : html`<p>${ready ? I.T("Ready? Share your project with your audience, then press the button.", "¿Listo? Comparte tu proyecto con tu público y luego pulsa el botón.") : I.T("To finish, check every step of your plan. Then pick one sentence in every row.", "Para terminar, marca todos los pasos de tu plan. Luego elige una oración en cada fila.")}</p>`}
         <p class="row-actions">
           ${rec.task.done ? html`<button type="button" class="btn" data-u-finish="undo">${I.T("Reopen the project", "Reabrir el proyecto")}</button>` : html`<button type="button" class="btn btn-primary" data-u-finish="done" ${ready ? "" : "disabled"}>${icon("check")} ${I.T("I shared my project", "Compartí mi proyecto")}</button>`}
           ${p.complete ? html`<button type="button" class="btn btn-primary" data-u-claim>${icon("medal")} ${I.T(rec.cert ? "See my certificate" : "Get my certificate", rec.cert ? "Ver mi certificado" : "Recibir mi certificado")}</button>` : ""}

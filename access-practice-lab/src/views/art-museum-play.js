@@ -45,7 +45,7 @@ function matchHTML(ctx, I, band, progress, hrefFor) {
   return html`<div class="am am-game">
     ${crumbs(I, band, hrefFor, "Word Match", "Word Match")}
     <h1 tabindex="-1">${I.T("Word Match", "Word Match")}</h1>
-    <p>${I.T("Turn over two cards. Match each picture with its English word. There is no clock.", "Voltea dos cartas. Une cada imagen con su palabra en inglés. No hay reloj.")}</p>
+    <p>${I.T("Turn over two cards. Match the picture and the word. There is no clock.", "Voltea dos tarjetas. Une la imagen y la palabra. No hay reloj.")}</p>
     ${rounds(I, band, hrefFor, "match", list, cur, progress.lab.match.done, (_x, i) => I.T(`Round ${i + 1}`, `Ronda ${i + 1}`))}
     <div class="am-cards" data-gx-grid role="group" aria-label="${I.S("Cards", "Cartas")}">
       ${m.cards.map((c, i) => html`<button type="button" class="am-card-btn" data-gx-card="${i}" aria-label="${I.S(`Card ${i + 1}, face down`, `Carta ${i + 1}, boca abajo`)}"><span aria-hidden="true">?</span></button>`)}
@@ -85,7 +85,7 @@ function huntHTML(ctx, I, band, progress, hrefFor) {
   return html`<div class="am am-game">
     ${crumbs(I, band, hrefFor, "Treasure Hunt", "Búsqueda del tesoro")}
     <h1 tabindex="-1">${I.T("Treasure Hunt", "Búsqueda del tesoro")}</h1>
-    <p>${I.T("Read or listen to the word. Tap the matching spot in the artwork.", "Lee o escucha la palabra. Toca el punto que le corresponde en la obra.")}</p>
+    <p>${I.T("Read or listen to the word. Find it in the picture. Tap it.", "Lee o escucha la palabra. Búscala en la imagen. Tócala.")}</p>
     ${rounds(I, band, hrefFor, "hunt", arts, art, progress.lab.hunt.done, (a) => html`${I.TARGET(a.title.en, a.title.es)}`)}
     <div class="am-hunt-prompt" role="status" aria-live="polite" data-gh-prompt>
       <strong>${all ? I.T("You found every word!", "¡Encontraste todas las palabras!") : I.T("Find:", "Encuentra:")} <span lang="en" data-gh-word>${all ? "" : t.word}</span></strong>
@@ -116,7 +116,7 @@ function exhibitHTML(ctx, I, band, progress, hrefFor) {
     <p class="am-holo-link"><a href="${exhibitHref(band, leadFor(band))}">${I.T("Curator challenge: pair two works and write the label", "Reto de curaduría: une dos obras y escribe la etiqueta")} <span aria-hidden="true">→</span></a></p>
     ${rounds(I, band, hrefFor, "exhibit", THEMES, theme, done, (th) => I.T(th.en, th.es))}
     <h2>${I.T(theme.ask[0], theme.ask[1])}</h2>
-    <p class="am-fine">${I.T("Tap three artworks. The order you tap is the order of your exhibit.", "Toca tres obras. El orden en que las toques es el orden de tu exposición.")}</p>
+    <p class="am-fine">${I.T("Tap three pictures. Tap them in the order you want for your show.", "Toca tres imágenes. Tócalas en el orden que quieres para tu exposición.")}</p>
     <div class="am-guesses" data-gx-picks role="group" aria-label="${I.S("Artworks to choose", "Obras para elegir")}">
       ${arts.map((a) => html`<button type="button" class="am-guess" data-gx-pick="${a.id}" aria-pressed="false"><span class="am-pick-n" data-gx-n aria-hidden="true"></span><span class="am-guess-art">${raw(artSVG(a.id))}</span><strong>${I.TARGET(a.title.en, a.title.es)}</strong></button>`)}
     </div>

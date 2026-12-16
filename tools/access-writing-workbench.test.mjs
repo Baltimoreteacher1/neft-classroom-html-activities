@@ -69,7 +69,7 @@ test("pending revision survives draft changes and applying is disabled until rel
   assert.equal(state.workbench.revision, "Heavy rain fell.");
   assert.equal(state.workbench.snapshot, "Rain fell. Soil moved.");
   assert.match(output, /data-workbench-apply disabled/);
-  assert.match(output, /Your draft changed/);
+  assert.match(output, /Your writing changed/);
 });
 
 test("an unchanged trial follows main draft edits, while saved first versions stay intact", () => {
@@ -88,7 +88,7 @@ test("Spanish and bilingual controls include revision guidance and a truthful ex
   const spanish = toHtml(workbenchHTML(makeI18n("es"), state, "supported", false));
   const bilingual = toHtml(workbenchHTML(makeI18n("bi"), state, "supported", false));
   assert.match(spanish, /Taller de oraciones/);
-  assert.match(spanish, /respaldados por tu fuente/);
+  assert.match(spanish, /ciertos en tu fuente/);
   assert.match(bilingual, /Sentence workbench/);
   assert.match(bilingual, /Taller de oraciones/);
   assert.match(bilingual, /After the rain, puddles covered/);

@@ -197,7 +197,7 @@ function vocabBody(I, unit, rec, step) {
                   ${step.terms.map((j) => html`<button type="button" class="un-choice ${a?.ok && a.pick === j ? "is-right" : a?.miss.includes(j) ? "is-missed" : ""}" data-u-vocab="${i}|${j}" ${a?.ok || a?.miss.includes(j) ? "disabled" : ""}>${unit.vocab[j].term}</button>`)}
                 </div>
                 <p class="un-fb" role="status">
-                  ${a?.ok ? html`<strong>${icon("check")} ${I.T("Yes, that word fits.", "Sí, esa palabra encaja.")}</strong>` : a ? I.T("Not that one. Read the sentence again and think about what it needs.", "Esa no. Vuelve a leer la oración y piensa qué necesita.") : ""}
+                  ${a?.ok ? html`<strong>${icon("check")} ${I.T("Yes, that word fits.", "Sí, esa palabra encaja.")}</strong>` : a ? I.T("Not that one. Read the sentence again. What is missing?", "Esa no. Lee la oración otra vez. ¿Qué falta?") : ""}
                 </p>`
             : html`<p class="fine" lang="en">${v.ex.en}</p>`
         }
@@ -253,7 +253,7 @@ function stepBody(I, session, unit, rec, lesson, i) {
     const show = answered || revealed.has(`${unit.id}:${s.text}`);
     return html`${s.why ? html`<p class="un-why">${I.TO(s.why)}</p>` : ""}${textBody(I, unit, rec, s.text, { hide: !show })}
       <p class="fine">
-        ${I.T("Listen first. Play it as many times as you need, then answer. The words appear when you are ready.", "Escucha primero. Reprodúcelo las veces que necesites y luego responde. Las palabras aparecen cuando estés listo.")}
+        ${I.T("Listen first. Play it as many times as you need. Then answer. You can open the words after that.", "Primero escucha. Ponlo todas las veces que necesites. Luego responde. Después puedes abrir las palabras.")}
       </p>
       ${show ? "" : html`<p><button type="button" class="ghost" data-u-show="${s.text}">${I.T("Show the words", "Mostrar las palabras")}</button></p>`}${questionsHTML(I, unit, rec, s.text)}`;
   }

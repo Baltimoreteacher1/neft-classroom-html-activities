@@ -84,7 +84,7 @@ export async function render(ctx) {
                 </button>`,
               )}
             </div>
-            <span class="tlp-muted" style="font-size:0.82rem">${filteredPrompts.length} prompts</span>
+            <span class="tlp-muted" style="font-size:1rem">${filteredPrompts.length} prompts</span>
           </div>
 
           <div class="tlp-tabs" role="tablist" aria-label="Select speaking prompt">
@@ -103,7 +103,7 @@ export async function render(ctx) {
           <h2 id="tlpSimTitle" style="margin:0 0 0.4rem;font-size:1.25rem">${promptItem.title}</h2>
           <p id="tlpSimPrompt" class="tlp-measure" style="margin:0 0 0.65rem">${promptItem.prompt}</p>
           <p style="margin:0 0 1rem">
-            <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpSimReadPromptBtn" style="min-height:34px;padding:0.3rem 0.85rem;font-size:0.82rem">
+            <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpSimReadPromptBtn" style="min-height:34px;padding:0.3rem 0.85rem;font-size:1rem">
               🔊 Hear Prompt Read Aloud
             </button>
           </p>
@@ -143,7 +143,7 @@ export async function render(ctx) {
           ? html`<div class="tlp-card">
               <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.5rem">
                 <p class="tlp-eyebrow" style="margin:0">Saved Pride Clips (${speakingStore.clips.length})</p>
-                <a class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.25rem 0.75rem;font-size:0.8rem" href="${BASE}/family-bridge">Share on Family Bridge →</a>
+                <a class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.25rem 0.75rem;font-size:1rem" href="${BASE}/family-bridge">Share on Family Bridge →</a>
               </div>
               <ul style="padding-left:1.1rem;margin:0">
                 ${speakingStore.clips

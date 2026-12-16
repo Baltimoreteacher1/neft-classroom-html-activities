@@ -45,7 +45,7 @@ export function pathHTML(I, progress, task) {
       <span class="am-use" title="${I.S("WIDA Key Language Use", "Uso clave del lenguaje de WIDA")}"
         >${I.T("Language use:", "Uso del lenguaje:")} <strong>${I.T(use.en, use.es)}</strong></span
       >
-      <span class="am-path-count" aria-live="polite">${I.T(`${n} of 4 domains`, `${n} de 4 dominios`)}${n === 4 ? " ⭐" : ""}</span>
+      <span class="am-path-count" aria-live="polite">${I.T(`${n} of 4 skills`, `${n} de 4 destrezas`)}${n === 4 ? " ⭐" : ""}</span>
     </p>
   </nav>`;
 }
@@ -86,7 +86,7 @@ function listenCardHTML(I, band, task, done) {
       <button type="button" class="ghost small" data-am-transcript aria-expanded="${done || !canSpeak() ? "true" : "false"}">${I.T("Show the words", "Mostrar las palabras")}</button>
     </div>
     <p class="am-transcript" lang="en" data-am-script ${done || !canSpeak() ? "" : raw("hidden")}>${raw(karaoke(it.script.en))}</p>
-    <p class="am-fine">${I.T("Listen for colors, shapes and things you can see. Then tap the artwork.", "Escucha los colores, las formas y las cosas que se ven. Luego toca la obra.")}</p>
+    <p class="am-fine">${I.T("Listen for colors, shapes and things. Then tap the picture.", "Escucha colores, formas y cosas. Luego toca la imagen.")}</p>
     <div class="am-pick-grid" role="group" aria-label="${I.S("Artworks", "Obras")}">
       ${it.choices.map((c) => artButton(I, c, `data-am-pick-listen="${c.id}"`, done && c.id === it.targetId))}
     </div>
@@ -142,7 +142,7 @@ export function meterHTML(I, band, task, tier, text) {
     </div>
     <p class="am-meter-copy">
       <strong>${I.T(`${m.words} words`, `${m.words} palabras`)}</strong>
-      <span>${m.words >= m.targetWords ? I.T("Target reached!", "¡Meta alcanzada!") : m.words >= m.minWords ? I.T(`Enough to check. Goal: ${m.targetWords}.`, `Suficiente para revisar. Meta: ${m.targetWords}.`) : I.T(`${m.minWords - m.words} more to check`, `${m.minWords - m.words} más para revisar`)}</span>
+      <span>${m.words >= m.targetWords ? I.T("You did it!", "¡Lo lograste!") : m.words >= m.minWords ? I.T(`Enough to check. Goal: ${m.targetWords}.`, `Suficiente para revisar. Meta: ${m.targetWords}.`) : I.T(`${m.minWords - m.words} more to check`, `${m.minWords - m.words} más para revisar`)}</span>
     </p>
     ${m.vocab.length ? html`<ul class="am-meter-words" aria-label="${I.S(`Art words used: ${m.used.length} of ${m.vocab.length}`, `Palabras de arte usadas: ${m.used.length} de ${m.vocab.length}`)}">
       ${m.vocab.map((v) => html`<li class="${m.used.includes(v) ? "is-used" : ""}" lang="en">${m.used.includes(v) ? "✓ " : ""}${v}</li>`)}
@@ -164,7 +164,7 @@ export function passportHTML(I, band, progress, hrefFor) {
       </div>
       ${next && room
         ? html`<a class="btn btn-primary am-passport-next" href="${hrefFor(band, room.id, t[t.next].first.index + 1)}#${next.anchor}">${next.icon} ${I.T(`Next: ${next.en} in ${room.title.en}`, `Siguiente: ${next.es} en ${room.title.es}`)}</a>`
-        : html`<span class="am-status">${I.T("All four domains, every task ⭐", "Los cuatro dominios en cada tarea ⭐")}</span>`}
+        : html`<span class="am-status">${I.T("All four skills, every task ⭐", "Las cuatro destrezas, todas las tareas ⭐")}</span>`}
     </div>
     <ul class="am-passport-grid">
       ${STEPS.map((s) => {

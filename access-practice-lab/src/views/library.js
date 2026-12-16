@@ -115,7 +115,7 @@ function resultHTML() {
     ${
       matches.length
         ? html`<ul class="library-results lib-results">${slice.items.map(itemHTML)}</ul>`
-        : html`<div class="empty-state lib-empty"><img src="${ART}/empty.svg" alt="" width="320" height="240" /><h2>${I.T("No matching activities", "No hay actividades que coincidan")}</h2><p>${I.T("Try a shorter search or choose a different skill, support, or progress filter.", "Prueba una búsqueda más corta o elige otro filtro de destreza, apoyo o progreso.")}</p><button type="button" class="btn" data-clear-filters>${I.T("Clear filters", "Borrar filtros")}</button></div>`
+        : html`<div class="empty-state lib-empty"><img src="${ART}/empty.svg" alt="" width="320" height="240" /><h2>${I.T("No matching activities", "No hay actividades que coincidan")}</h2><p>${I.T("Nothing found. Use fewer words, or change a choice above.", "No encontramos nada. Usa menos palabras o cambia una opción de arriba.")}</p><button type="button" class="btn" data-clear-filters>${I.T("Clear filters", "Borrar filtros")}</button></div>`
     }
     ${slice.pages > 1 ? html`<nav class="library-pagination" aria-label="${I.S("Activity result pages", "Páginas de resultados de actividades")}"><button type="button" class="btn" data-page="${page - 1}" ${page === 1 ? raw("disabled") : ""}>${icon("arrow-left")} ${I.T("Previous", "Anterior")}</button><span>${I.T(`Page ${page} of ${slice.pages}`, `Página ${page} de ${slice.pages}`)}</span><button type="button" class="btn" data-page="${page + 1}" ${page === slice.pages ? raw("disabled") : ""}>${I.T("Next", "Siguiente")} ${icon("arrow-right")}</button></nav>` : ""}`;
 }
@@ -141,7 +141,7 @@ const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 function studiosHTML() {
   return html`<section class="lib-studios" id="studios" data-fold aria-labelledby="studiosTitle">
     <h2 id="studiosTitle">${icon("sparkle")} ${I.T("Practice studios", "Estudios de práctica")}</h2>
-    <p class="fine">${I.T("Longer, test-style practice for each skill. Each studio opens as its own page and saves your work on this device.", "Práctica más larga, al estilo de la prueba, para cada destreza. Cada estudio se abre en su propia página, en inglés, y guarda tu trabajo en este dispositivo.")}</p>
+    <p class="fine">${I.T("Longer practice for each skill, like on a test. Each one opens on its own page. Your work is saved on this device.", "Práctica más larga para cada destreza, como en una prueba. Cada una se abre en su propia página. Tu trabajo se guarda en este dispositivo.")}</p>
     <ul class="lib-studio-grid">${STUDIOS.map(
       (st) => html`<li class="lib-studio d-${st.skill}">
         <span class="prog-tile">${domainGlyph(cap(st.skill))}</span>
@@ -169,10 +169,10 @@ function voiceLabHTML(band) {
 
 function setHTML() {
   const picked = selected.map((id) => rows.find((r) => r.id === id)).filter(Boolean);
-  if (!picked.length) return html`<div class="library-set-empty"><h2 id="practiceSetTitle">${icon("list")} ${I.T("Build a practice set", "Crea un conjunto de práctica")}</h2><p class="fine">${I.T(`Use “Add” on any activity to combine up to ${LIMIT} into a shareable session.`, `Usa “Agregar” en cualquier actividad para combinar hasta ${LIMIT} en una sesión que se puede compartir.`)}</p></div>`;
+  if (!picked.length) return html`<div class="library-set-empty"><h2 id="practiceSetTitle">${icon("list")} ${I.T("Build a practice set", "Crea un conjunto de práctica")}</h2><p class="fine">${I.T(`Press “Add” on an activity. You can put up to ${LIMIT} together and share them.`, `Presiona “Añadir” en una actividad. Puedes juntar hasta ${LIMIT} y compartirlas.`)}</p></div>`;
   return html`<h2 id="practiceSetTitle">${icon("list")} ${I.T("Your practice set", "Tu conjunto de práctica")}</h2>
     <p class="lib-set-count"><strong>${picked.length}/${LIMIT}</strong> ${I.T(`activities · about ${estimateMinutes(picked)} minutes`, `actividades · unos ${estimateMinutes(picked)} minutos`)}</p>
-    <p class="fine">${I.T("Add activities in the order you want to practice. A shared link includes only the activities, not your answers or progress.", "Agrega las actividades en el orden en que quieres practicar. Un enlace compartido incluye solo las actividades, no tus respuestas ni tu progreso.")}</p>
+    <p class="fine">${I.T("Add activities in the order you want. If you share the link, people see the activities. They do not see your answers.", "Añade actividades en el orden que quieras. Si compartes el enlace, la gente ve las actividades. No ve tus respuestas.")}</p>
     <ol class="library-picked lib-picked">${picked.map((r) => html`<li class="d-${r.domain.toLowerCase()}"><span class="lib-picked-title">${r.title}</span><button type="button" class="ghost small" data-remove-pick="${r.id}" aria-label="${I.S(`Remove ${r.title}`, `Quitar ${r.title}`)}">${icon("x")} ${I.T("Remove", "Quitar")}</button></li>`)}</ol>
     <div class="row-actions"><a class="btn btn-primary" href="${playlistURL(selected, band)}">${I.T("Start this set", "Empezar este conjunto")} ${icon("arrow-right")}</a><button type="button" class="btn" data-copy-set>${icon("copy")} ${I.T("Copy assignment link", "Copiar enlace de la tarea")}</button><button type="button" class="ghost" data-clear-set>${I.T("Clear set", "Borrar conjunto")}</button></div>
     <label class="field"><span>${I.T("Assignment link — copy or share", "Enlace de la tarea: copia o comparte")}</span><input id="assignmentLink" type="text" readonly value="${new URL(playlistURL(selected, band), location.origin).href}" data-nsr-ignore /></label>`;
@@ -220,7 +220,7 @@ export async function render(ctx) {
       [I.S("Activity library", "Biblioteca de actividades"), null],
     ])}
     <div class="lib-page">
-    <header class="prog-hero lib-hero"><div class="prog-hero-copy"><p class="eyebrow">${icon("library")} ${I.T("Find a task · Build a practice set", "Encuentra una tarea · Crea un conjunto de práctica")}</p><h1 tabindex="-1">${I.T("Activity library", "Biblioteca de actividades")}</h1><p class="lead">${I.T("Search by topic or skill. Pick a task to open it, or combine up to 12 into one shareable session.", "Busca por tema o destreza. Elige una tarea para abrirla o combina hasta 12 en una sesión que se puede compartir.")}</p>${bandSwitchHTML(band, ctx.bands)}</div></header>
+    <header class="prog-hero lib-hero"><div class="prog-hero-copy"><p class="eyebrow">${icon("library")} ${I.T("Find a task · Build a practice set", "Encuentra una tarea · Crea un conjunto de práctica")}</p><h1 tabindex="-1">${I.T("Activity library", "Biblioteca de actividades")}</h1><p class="lead">${I.T("Type a topic or a skill. Pick an activity to open it. You can also put up to 12 together and share them.", "Escribe un tema o una destreza. Elige una actividad para abrirla. También puedes juntar hasta 12 y compartirlas.")}</p>${bandSwitchHTML(band, ctx.bands)}</div></header>
     <div class="lib-layout">
     <aside class="library-set lib-set" aria-labelledby="practiceSetTitle" id="practiceSet">${setHTML()}</aside>
     <section class="lib-main" aria-label="${I.S("Find activities", "Buscar actividades")}">${band === "6-8" ? gradeFocusHTML(I, gradeFocus, { labelId: "libGradeFocus", counts: focusCounts }) : ""}<div class="library-filters lib-filters">
@@ -228,7 +228,7 @@ export async function render(ctx) {
       <label class="field"><span>${I.T("Skill", "Destreza")}</span><select id="libraryDomain" data-library-filter="domain" data-nsr-ignore>${options([["", I.S("All four skills", "Las cuatro destrezas")], ...CORE_DOMAINS.map((d) => [d, I.S(d, DOMAIN_META[d]?.es)])], filters.domain)}</select></label>
       <label class="field"><span>${I.T("Support", "Apoyo")}</span><select id="libraryLevel" data-library-filter="level" data-nsr-ignore>${options([["", I.S("All support choices", "Todas las opciones de apoyo")], ...Object.entries(TIERS).map(([k, t]) => [k, I.S(t.name, t.es)])], filters.level)}</select></label>
       <label class="field"><span>${I.T("My progress", "Mi progreso")}</span><select id="libraryStatus" data-library-filter="status" data-nsr-ignore>${options([["", I.S("Any progress", "Cualquier progreso")], ...Object.entries(STATUS).map(([k, v]) => [k, I.S(v, STATUS_ES[k])])], filters.status)}</select></label>
-    </div><p class="fine">${bandLabel(band)} · ${I.T("Progress is for this browser. Support changes tasks and scaffolds: Starting uses words and short sentences; Growing connects ideas; Expanding adds details and explanations. These are not WIDA scores.", "El progreso es solo para este navegador. El apoyo cambia las tareas y los andamios: Comenzando usa palabras y oraciones cortas; Creciendo conecta ideas; Ampliando agrega detalles y explicaciones. No son puntajes de WIDA.")}</p>
+    </div><p class="fine">${bandLabel(band)} · ${I.T("We save your work in this browser. Starting: words and short sentences. Growing: connect ideas. Expanding: add details and explain. These are not WIDA scores.", "Guardamos tu trabajo en este navegador. Comenzando: palabras y oraciones cortas. Creciendo: conecta ideas. Ampliando: añade detalles y explica. No son puntajes de WIDA.")}</p>
     <div class="library-quick lib-quick" aria-label="${I.S("Quick activity searches", "Búsquedas rápidas de actividades")}"><span>${I.T("Start with:", "Empieza con:")}</span>${["garden", "evidence", "compare", "sequence"].map((topic) => html`<button type="button" class="cat-chip" data-quick-topic="${topic}">${icon("search")} ${topic}</button>`)}</div>
     <div class="library-quick lib-quick" role="group" aria-label="${I.S("Standards Crosswalk", "Correspondencia de estándares")}"><span>${I.T("Standards:", "Estándares:")}</span><button type="button" class="cat-chip" data-std-filter="" aria-pressed="${!filters.std}">${I.T("All", "Todos")}</button>${STANDARDS_FRAMEWORKS.map((fw) => html`<button type="button" class="cat-chip" data-std-filter="${fw.id}" aria-pressed="${filters.std === fw.id}">${I.T(fw.label, fw.labelEs)}</button>`)}</div> <!-- ES-REVIEW -->
     ${learningAreasHTML()}
@@ -304,7 +304,7 @@ export function onClick(e, ctx) {
     if (at >= 0) selected.splice(at, 1);
     else if (selected.length < LIMIT && rows.some((r) => r.id === id)) selected.push(id);
     else {
-      announce(I.S(`A practice set holds up to ${LIMIT} activities. Remove one before adding another.`, `Un conjunto de práctica admite hasta ${LIMIT} actividades. Quita una antes de agregar otra.`));
+      announce(I.S(`You can have up to ${LIMIT} activities. Take one out before you add another.`, `Puedes tener hasta ${LIMIT} actividades. Quita una antes de añadir otra.`));
       return true;
     }
     document.getElementById("practiceSet").innerHTML = toHtml(setHTML());

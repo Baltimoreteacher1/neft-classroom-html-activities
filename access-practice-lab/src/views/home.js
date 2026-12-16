@@ -76,7 +76,7 @@ function reviewHTML(I, due, plan, band, ctx) {
   return html`<section class="panel review-due" aria-labelledby="reviewTitle">
     <h2 id="reviewTitle">${I.T("Keep it strong", "Mantenlo fuerte")}</h2>
     <p class="fine">
-      ${I.T("Quick checks spaced 1, 3, 7 and 14 days apart help you keep what you practiced. Each reason comes from your saved work on this device.", "Repasos rápidos a 1, 3, 7 y 14 días de distancia te ayudan a recordar lo que practicaste. Cada motivo viene de tu trabajo guardado en este dispositivo.")}
+      ${I.T("Practice again after 1, 3, 7 and 14 days. It helps you remember. We pick these from your work on this device.", "Practica otra vez a los 1, 3, 7 y 14 días. Te ayuda a recordar. Elegimos esto de tu trabajo en este dispositivo.")}
     </p>
     <ul class="evidence-list">
       ${due.map(
@@ -276,7 +276,7 @@ export async function render(ctx) {
     : html`<section class="panel review-due">
         <h2>${I.T("Keep it strong", "Mantenlo fuerte")}</h2>
         <p class="fine">
-          ${I.T("Words and language patterns you practiced come back when they are ready for another look.", "Las palabras y los patrones que practicaste vuelven cuando es buen momento para repasarlos.")}
+          ${I.T("Words and sentences you practiced come back here when it is time to try again.", "Las palabras y oraciones que practicaste vuelven aquí cuando es hora de intentarlo otra vez.")}
         </p>
         <a class="btn" href="${BASE}/growth?grades=${band}"
           >${I.T("Open review and growth", "Abrir repaso y progreso")}${icon("arrow-right")}</a
@@ -354,7 +354,7 @@ export async function render(ctx) {
         <summary>
           <span>${I.T("More ways to practice", "Más formas de practicar")}</span>
           <strong>${I.T("Skills, studios, your plan and review", "Destrezas, estudios, tu plan y el repaso")}</strong>
-          <span class="fine">${I.T("Pick a skill or a studio, change today’s plan, or find your way around the site.", "Elige una destreza o un estudio, cambia el plan de hoy o encuentra tu camino en el sitio.")}</span>
+          <span class="fine">${I.T("Pick a skill or a studio. You can change today’s plan too.", "Elige una destreza o un estudio. También puedes cambiar el plan de hoy.")}</span>
         </summary>
         <div class="lph-dashboard-content">
       ${skillPickHTML(I, band, domains, (d, levels) => tierFor(ctx, d, levels))}
@@ -371,7 +371,7 @@ export async function render(ctx) {
             ${band === "3-5" ? I.T("Explore a world where your words matter.", "Explora un mundo donde tus palabras importan.") : I.T("Step into a world built for your language.", "Entra a un mundo creado para tu lenguaje.")}
           </h2>
           <p class="lead">
-            ${band === "3-5" ? I.T("Listen, read, speak and write at the Seed Science Fair and beyond. Choose your help. Try again any time.", "Escucha, lee, habla y escribe en la Feria de Ciencias y más. Elige tu ayuda. Intenta otra vez cuando quieras.") : I.T("Four studios and one living exhibition for listening, reading, speaking and writing. You choose the support; every try is saved on this device.", "Cuatro estudios y una exposición viva para escuchar, leer, hablar y escribir. Tú eliges el apoyo; cada intento se guarda en este dispositivo.")}
+            ${band === "3-5" ? I.T("Listen, read, speak and write at a science fair and more. Pick your help. Try again any time.", "Escucha, lee, habla y escribe en una feria de ciencias y más. Elige tu ayuda. Inténtalo otra vez cuando quieras.") : I.T("Four studios and one living exhibition for listening, reading, speaking and writing. You choose the support; every try is saved on this device.", "Cuatro estudios y una exposición viva para escuchar, leer, hablar y escribir. Tú eliges el apoyo; cada intento se guarda en este dispositivo.")}
           </p>
           <ul class="ll-legend" aria-label="${I.S("The four stations", "Las cuatro estaciones")}">
             <li class="d-listening">
@@ -448,7 +448,7 @@ export async function render(ctx) {
           <p class="ll-kicker">${I.T("Four language studios", "Cuatro estudios de lenguaje")}</p>
           <h2 id="roomsTitle">${I.T("Choose a studio", "Elige un estudio")}</h2>
           <p class="fine">
-            ${I.T("Each studio has three support choices: Starting, Growing and Expanding. They change the help you get, not a score.", "Cada estudio tiene tres opciones de apoyo: Comenzando, Creciendo y Ampliando. Cambian la ayuda que recibes, no un puntaje.")}
+            ${I.T("Pick how much help you want: Starting, Growing or Expanding. This changes your help. It is not a score.", "Elige cuánta ayuda quieres: Comenzando, Creciendo o Ampliando. Esto cambia tu ayuda. No es un puntaje.")}
           </p>
         </div>
         <div class="room-grid ll-portals">${tiles}</div>
@@ -474,7 +474,7 @@ export async function render(ctx) {
             ${I.T("Explore all activities", "Explora todas las actividades")}
           </h2>
           <p class="fine">
-            ${I.T("Choose a studio, a world or a game. Everything saves on this device.", "Elige un estudio, un mundo o un juego. Todo se guarda en este dispositivo.")}
+            ${I.T("Pick a studio, a world or a game. Your work is saved on this device.", "Elige un estudio, un mundo o un juego. Tu trabajo se guarda en este dispositivo.")}
           </p>
         </div>
         <div class="studio-grid">${featured.map(card)}</div>
@@ -543,7 +543,7 @@ export async function render(ctx) {
               >${stamps ? I.T(`${stamps} saved ${stamps === 1 ? "activity" : "activities"}`, `${stamps} ${stamps === 1 ? "actividad guardada" : "actividades guardadas"}`) : I.T("Ready for its first stamp", "Listo para su primer sello")}</strong
             >
             <span class="fine"
-              >${I.T(`Language World: ${exProgress.done} of 4 steps. Drafts, revisions and backups live in your Passport.`, `Mundo del lenguaje: ${exProgress.done} de 4 pasos. Borradores, revisiones y copias de seguridad están en tu Pasaporte.`)}</span
+              >${I.T(`Language World: you did ${exProgress.done} of 4 steps. Your writing is in your Passport.`, `Mundo lingüístico: hiciste ${exProgress.done} de 4 pasos. Tu texto está en tu Pasaporte.`)}</span
             >
             <span class="ll-door-go"
               >${I.T("Open my Passport", "Abrir mi Pasaporte")}${icon("arrow-right")}</span

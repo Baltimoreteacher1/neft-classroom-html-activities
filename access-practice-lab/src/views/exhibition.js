@@ -43,12 +43,12 @@ const SUPPORT_TEXT = {
     "Las imágenes, la ayuda con palabras y los inicios de oración están abiertos. Puedes cerrar cualquiera.",
   ],
   B: [
-    "Some help is open, such as a visual example and starters. More help is one tap away.",
-    "Hay algo de ayuda abierta, como un ejemplo visual y los inicios. Más ayuda está a un toque.",
+    "Some help is open: a picture and sentence starters. Tap to open more.",
+    "Hay algo de ayuda abierta: una imagen e inicios de oración. Toca para abrir más.",
   ],
   C: [
-    "Help starts closed so you can work on your own. You can still open any help you need.",
-    "La ayuda empieza cerrada para que trabajes por tu cuenta. Aún puedes abrir la ayuda que necesites.",
+    "Help is closed at first, so you can work on your own. You can open it any time.",
+    "La ayuda está cerrada al principio para que trabajes por tu cuenta. Puedes abrirla en cualquier momento.",
   ],
 };
 
@@ -91,7 +91,7 @@ export function supportControlHTML(I, level) {
     </div>
     <p class="fine" role="status">
       ${I.T(...SUPPORT_TEXT[level])}
-      ${I.T("This is a help setting, not a WIDA level or score.", "Es un ajuste de ayuda, no un nivel ni un puntaje de WIDA.")}
+      ${I.T("This sets how much help you get. It is not a WIDA level or score.", "Esto cambia cuánta ayuda recibes. No es un nivel ni un puntaje de WIDA.")}
     </p>
   </fieldset>`;
 }
@@ -183,9 +183,9 @@ function hubHTML(I, ctx, scenario, band) {
       </section>
       <div class="ex-hub-side">
         ${supportControlHTML(I, band.support)}
-        ${tip ? html`<p class="ex-tip">${icon("flag")} ${tip.reason === "transfer" ? I.T("Next: try the writing task once more on your own. Your earlier drafts stay saved.", "Siguiente: intenta la escritura otra vez por tu cuenta. Tus borradores anteriores siguen guardados.") : I.T(`Next: ${STEP_META[tip.step].en}. It is the first step you have not finished.`, `Siguiente: ${STEP_META[tip.step].es}. Es el primer paso que no has terminado.`)}</p>` : html`<p class="ex-tip">${icon("check")} ${I.T("You finished every step, including a new attempt on your own. See it in your Passport.", "Terminaste todos los pasos, incluido un nuevo intento por tu cuenta. Míralo en tu Pasaporte.")}</p>`}
+        ${tip ? html`<p class="ex-tip">${icon("flag")} ${tip.reason === "transfer" ? I.T("Next: do the writing one more time on your own. Your old writing stays saved.", "Ahora: haz el texto una vez más por tu cuenta. Tus textos anteriores siguen guardados.") : I.T(`Next: ${STEP_META[tip.step].en}. It is the first step you have not finished.`, `Siguiente: ${STEP_META[tip.step].es}. Es el primer paso que no has terminado.`)}</p>` : html`<p class="ex-tip">${icon("check")} ${I.T("You finished every step! You did the last try on your own. See it in your Passport.", "¡Terminaste todos los pasos! Hiciste el último intento por tu cuenta. Míralo en tu Pasaporte.")}</p>`}
         <p class="fine">
-          ${I.T("Your work is saved in this browser and is included when you export your Passport. Recordings are never saved.", "Tu trabajo se guarda en este navegador y se incluye cuando exportas tu Pasaporte. Las grabaciones nunca se guardan.")}
+          ${I.T("Your work is saved in this browser. It goes with your Passport when you move it. Recordings are never saved.", "Tu trabajo se guarda en este navegador. Va con tu Pasaporte cuando lo mueves. Las grabaciones nunca se guardan.")}
         </p>
       </div>
     </div>`;

@@ -87,7 +87,7 @@ export function unitMapHTML(I, unit, progress, band) {
   return html`<figure class="un-map">
     ${drawing("wide", unit, stops, band, I)}${drawing("tall", unit, stops, band, I)}
     <figcaption class="fine">
-      ${I.T("Your path through the unit. Every stop opens its page; you can start anywhere.", "Tu camino por la unidad. Cada parada abre su página; puedes empezar donde quieras.")}
+      ${I.T("Here are the steps in this unit. Tap one to open it. You can start anywhere.", "Estos son los pasos de la unidad. Toca uno para abrirlo. Puedes empezar donde quieras.")}
     </figcaption>
   </figure>`;
 }
@@ -100,7 +100,7 @@ export function certificateHTML(I, unit, rec, band, { earned, name }) {
         ${I.T("Finish the unit to get your certificate", "Termina la unidad para recibir tu certificado")}
       </h1>
       <p>
-        ${I.T("Your certificate shows up when all five lessons and the project are finished.", "Tu certificado aparece cuando terminas las cinco lecciones y el proyecto.")}
+        ${I.T("Finish all five lessons and the project. Then you get your certificate here.", "Termina las cinco lecciones y el proyecto. Luego recibes tu certificado aquí.")}
       </p>
       <p>
         <a class="btn btn-primary" href="${unitsHref(band, unit.id)}"

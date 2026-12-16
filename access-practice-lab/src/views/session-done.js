@@ -46,10 +46,10 @@ function changedHTML(I, rows) {
       )}
     </ul>
     <p class="fine">
-      ${I.T("This describes what you did and how much help you used. It is not a score, a level, or a test result.", "Esto describe lo que hiciste y cuánta ayuda usaste. No es un puntaje, un nivel ni un resultado de examen.")}
+      ${I.T("This shows what you did and how much help you used. It is not a score, a level, or a test result.", "Esto muestra lo que hiciste y cuánta ayuda usaste. No es un puntaje, un nivel ni un resultado de prueba.")}
     </p>
     <p>
-      ${I.T("Try this strategy next: name the evidence, explain your choice, then use that move on a new task.", "Prueba esta estrategia: nombra la evidencia, explica tu elección y usa ese paso en una tarea nueva.")}
+      ${I.T("Try this next: find the proof. Tell why you chose it. Then do the same in a new activity.", "Prueba esto ahora: busca la prueba. Di por qué la elegiste. Luego haz lo mismo en una actividad nueva.")}
     </p>
   </section>`;
 }
@@ -93,7 +93,7 @@ export async function render(ctx) {
       title: I.S("Practice", "Práctica"),
       html: html`<section class="session-finish panel done-page">
         <h1 tabindex="-1">
-          ${I.T("This practice session is closed", "Esta sesión de práctica está cerrada")}
+          ${I.T("This practice is over", "Esta práctica terminó")}
         </h1>
         <p>
           <a class="btn btn-primary" href="${studentHubHref(ctx.band)}"
@@ -117,7 +117,7 @@ export async function render(ctx) {
       html: html`<section class="session-finish panel done-page">
         <h1 tabindex="-1">${I.T("Ready when you are", "Cuando estés listo")}</h1>
         <p>
-          ${I.T("Try at least one activity in this session before finishing. Your place is saved.", "Haz al menos una actividad de esta sesión antes de terminar. Tu lugar está guardado.")}
+          ${I.T("Do one or more activities before you finish. Your place is saved.", "Haz una o más actividades antes de terminar. Tu lugar está guardado.")}
         </p>
         <a class="btn btn-primary" href="${sessionHref(session)}"
           >${I.T("Resume this mission", "Retomar esta misión")}${icon("arrow-right")}</a
@@ -149,7 +149,7 @@ export async function render(ctx) {
             ${I.T(`You practiced ${practiced.length} ${practiced.length === 1 ? "activity" : "activities"}: `, `Practicaste ${practiced.length} ${practiced.length === 1 ? "actividad" : "actividades"}: `)}${domainNames.map((n, i) => html`${i ? ", " : ""}<strong>${n}</strong>`)}.
             ${I.T("There was no timer.", "No hubo cronómetro.")}
           </p>
-          ${earned ? html`<p class="reward-chip" role="status">+${earned} ${I.T("Passport XP for completing this session", "XP del pasaporte por terminar esta sesión")}</p>` : html`<p class="fine" role="status">${I.T("Today’s session reward was already earned. Your practice is saved.", "Ya ganaste el premio de hoy. Tu práctica está guardada.")}</p>`}
+          ${earned ? html`<p class="reward-chip" role="status">+${earned} ${I.T("Passport points (XP) for finishing this practice", "Puntos del Pasaporte (XP) por terminar esta práctica")}</p>` : html`<p class="fine" role="status">${I.T("You already got today’s points. Your practice is saved.", "Ya recibiste los puntos de hoy. Tu práctica está guardada.")}</p>`}
         </div>
       </div>
       ${(await import("./students-assigned.js")).assignedStripHTML(I)}
@@ -157,7 +157,7 @@ export async function render(ctx) {
       ${await nextStepsHTML(I, ctx, session, practiced, reason)}
       ${transferHTML(I, practiced.at(-1)?.domain, practiced.at(-1)?.activity.title)}
       <p class="fine">
-        ${I.T("XP celebrates participation and learning habits. It is not a proficiency score or placement.", "Los XP celebran la participación y los hábitos de aprendizaje. No son un puntaje de dominio ni una ubicación.")}
+        ${I.T("You get XP for trying and for practicing often. XP is not a language score or a level.", "Recibes XP por intentarlo y por practicar a menudo. El XP no es un puntaje de lenguaje ni un nivel.")}
       </p>
     </section>`,
   };

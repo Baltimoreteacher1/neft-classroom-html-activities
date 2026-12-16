@@ -55,7 +55,7 @@ function hubHTML(I, data, band, all) {
       <p class="eyebrow">${icon("grid")} ${I.S(bandLabel(band), bandLabelEs(band))}</p>
       <h1 tabindex="-1">${I.T("Language Choice Boards", "Tableros de opciones de lenguaje")}</h1>
       <p class="lead">
-        ${I.T("Pick a board. Do any three squares in a row: across, down or corner to corner. Each square takes 3 to 10 minutes.", "Elige un tablero. Haz tres casillas en línea: horizontal, vertical o en diagonal. Cada casilla toma de 3 a 10 minutos.")}
+        ${I.T("Pick a board. Do three squares in a row: across, down or corner to corner. Each square takes 3 to 10 minutes.", "Elige un tablero. Haz tres cuadros en línea: horizontal, vertical o en diagonal. Cada cuadro toma de 3 a 10 minutos.")}
       </p>
     </header>
     <ul class="cb-tiles">

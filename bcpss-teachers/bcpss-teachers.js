@@ -1804,7 +1804,7 @@ function renderDeconstructResults(data) {
     </div>
 
     <div>
-      <h4 style="margin:0 0 0.65rem;font-size:0.9rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ocean-900)">
+      <h4 style="margin:0 0 0.65rem;font-size:1.0625rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ocean-900)">
         Differentiated Sentence Frames
       </h4>
       <div class="bh-tier-frames-grid">

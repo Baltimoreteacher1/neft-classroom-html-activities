@@ -70,13 +70,13 @@ export function resourceHubStripHTML(band = "6-8", activePillar = "All") {
               <div>
                 <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.45rem">
                   <span class="tlp-badge ${item.isNew ? "tlp-badge-accent" : ""}">${item.domain}</span>
-                  <span class="tlp-muted" style="font-size:0.78rem">${item.grade}</span>
+                  <span class="tlp-muted" style="font-size:1rem">${item.grade}</span>
                 </div>
                 <h3 style="margin:0 0 0.3rem;font-size:1.02rem">${item.title}</h3>
-                <p class="tlp-muted" style="margin:0;font-size:0.86rem">${item.outcome}</p>
+                <p class="tlp-muted" style="margin:0;font-size:1rem">${item.outcome}</p>
               </div>
               <div>
-                <a class="tlp-btn tlp-btn-ghost" style="min-height:36px;padding:0.4rem 0.9rem;font-size:0.84rem" href="${BASE}/${item.route}${q}">
+                <a class="tlp-btn tlp-btn-ghost" style="min-height:36px;padding:0.4rem 0.9rem;font-size:1rem" href="${BASE}/${item.route}${q}">
                   Launch →
                 </a>
               </div>

@@ -254,8 +254,8 @@ function renderDictationSummary(I, result) {
       <div class="dictation-stats">
         <strong>${icon("check")} ${I.T(`You read aloud ${result.read} of ${result.total} words (${pct}%)`, `Leíste en voz alta ${result.read} de ${result.total} palabras (${pct}%)`)}</strong>
         <p class="dictation-hint">${I.T(
-          "Great effort! Tap any highlighted word below to hear it spoken and rehearse.",
-          "¡Gran esfuerzo! Toca cualquier palabra resaltada abajo para escucharla y ensayar."
+          "Good work! Tap a marked word below. Listen to it. Then say it.",
+          "¡Buen trabajo! Toca una palabra marcada abajo. Escúchala. Luego dila."
         )}</p>
       </div>
       ${result.practice.length > 0 ? html`
@@ -322,8 +322,8 @@ function renderBankTab(I, ctx, due) {
       <section class="wordbank-empty panel">
         <h2>${I.T("Your Word Bank is empty", "Tu banco de palabras está vacío")}</h2>
         <p>${I.T(
-          "When reading any text in the Reader tab, click any word to see its meaning and save it here.",
-          "Al leer cualquier texto en la pestaña Lectura, toca cualquier palabra para ver su significado y guardarla aquí."
+          "Nothing here yet. In the Reader tab, tap a word to see what it means. Then save it here.",
+          "Todavía no hay nada aquí. En la pestaña Lector, toca una palabra para ver qué significa. Luego guárdala aquí."
         )}</p>
         <button type="button" class="btn primary" data-reader-tab="read">${I.T("Return to Reader", "Volver al Lector")}</button>
       </section>
@@ -338,8 +338,8 @@ function renderBankTab(I, ctx, due) {
         <div>
           <h2>${I.T("My Saved Words", "Mis palabras guardadas")}</h2>
           <p class="lead">${I.T(
-            `${allWords.length} words saved. ${due.length} ready for review today on your 1-3-7-14 day ladder.`,
-            `${allWords.length} palabras guardadas. ${due.length} listas para repasar hoy en tu escalera de 1-3-7-14 días.`
+            `You saved ${allWords.length} words. ${due.length} are ready to review today. Words come back after 1, 3, 7 and 14 days.`,
+            `Guardaste ${allWords.length} palabras. ${due.length} están listas para repasar hoy. Las palabras vuelven a los 1, 3, 7 y 14 días.`
           )}</p>
         </div>
       </div>
@@ -413,8 +413,8 @@ function renderInsightsTab(I, ctx, facts) {
     <section class="reader-insights-section">
       <h2>${I.T("Text Insights & Vocabulary", "Análisis del texto y vocabulario")}</h2>
       <p class="lead">${I.T(
-        "A clear look at length, sentence structures, and academic terms in this text.",
-        "Una vista clara de longitud, estructuras de oraciones y términos académicos en este texto."
+        "See how long the text is, how the sentences are built, and which school words it has.",
+        "Mira qué tan largo es el texto, cómo son las oraciones y qué palabras de la escuela tiene."
       )}</p>
 
       <div class="insights-grid">
@@ -438,7 +438,7 @@ function renderInsightsTab(I, ctx, facts) {
 
       ${uniqueAcademic.length > 0 ? html`
         <div class="insights-academic-card panel">
-          <h3>${I.T("Key Academic Vocabulary Found in Text", "Vocabulario académico clave encontrado en el texto")}</h3>
+          <h3>${I.T("School Words in This Text", "Palabras de la escuela en este texto")}</h3>
           <p class="fine">${I.T("Tap any word to inspect meaning, cognates, and add to your bank:", "Toca cualquier palabra para ver significado, cognados y añadirla a tu banco:")}</p>
           <div class="academic-tag-cloud">
             ${uniqueAcademic.map((w) => html`

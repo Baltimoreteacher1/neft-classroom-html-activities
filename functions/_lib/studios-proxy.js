@@ -106,6 +106,30 @@ export function studioPageTitle(html, pathname, hostname) {
   );
 }
 
+/**
+ * The studios' stylesheets ask for text as small as 8.6px, and their source is a separate app. Joel, 2026-12-16: "text
+ * inside of activities is too small ... do this for all pages". So each stylesheet's small sizes are raised as it passes
+ * through: the same floor as tools/readable-type.mjs (16px for labels, 17px for text that was 14px and up). Text drawn
+ * in pictures is left alone, because its rules also set fill.
+ */
+export function readableStudioCss(css) {
+  const raised = css.replace(/\{([^{}]*)\}/g, (block, body) =>
+    /(^|;)\s*fill\s*:/.test(body)
+      ? block
+      : block.replace(
+          /(font-size|--text-(?:xs|sm)):\s*(\d*\.?\d+)(rem|px|em)(?![\w.])/g,
+          (rule, prop, n, unit) => {
+            if (unit === "em") return Number(n) < 1 ? `${prop}:max(1rem,${n}em)` : rule;
+            const px = Number(n) * (unit === "rem" ? 16 : 1);
+            return px > 0 && px < 16 ? `${prop}:${px >= 14 ? "1.0625rem" : "1rem"}` : rule;
+          },
+        ),
+  );
+  if (raised === css) return css;
+  // <small> shrinks by the browser's own rule, which no stylesheet here names.
+  return `${raised}\nsmall{font-size:max(1rem,.85em)}`;
+}
+
 export async function proxyStudios(request, url, upstreamFetch = fetch) {
   if (!METHODS.has(request.method))
     return text(405, "Method not allowed.", { Allow: "GET, HEAD, POST" });
@@ -164,6 +188,15 @@ export async function proxyStudios(request, url, upstreamFetch = fetch) {
       statusText: upstream.statusText,
       headers: out,
     });
+  }
+  if (
+    (out.get("content-type") || "").includes("text/css") &&
+    request.method === "GET" &&
+    upstream.status === 200
+  ) {
+    out.delete("etag"); // the app's tag names the file before its sizes were raised
+    out.delete("last-modified");
+    return new Response(readableStudioCss(await upstream.text()), { status: 200, headers: out });
   }
   return new Response(upstream.body, {
     status: upstream.status,

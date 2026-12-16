@@ -226,7 +226,7 @@ export function annotateBarHTML(I, { tool = "", count = 0 }) {
       ${I.T("Clear marks", "Borrar marcas")}
     </button>
     <p class="fine lf-annotate-hint" ${tool ? "" : raw("hidden")}>
-      ${I.T("Tap a sentence to mark it. Tap again to remove the mark. Turn the pen off to hear sentences read aloud.", "Toca una oración para marcarla. Tócala otra vez para quitar la marca. Apaga el lápiz para escuchar las oraciones.")}
+      ${I.T("Tap a sentence to mark it. Tap again to take the mark off. Turn off the pen to hear a sentence.", "Toca una oración para marcarla. Toca otra vez para quitar la marca. Apaga el lápiz para oír una oración.")}
     </p>
   </div>`;
 }
@@ -262,12 +262,12 @@ export function feedbackBodyHTML(I, { well, next, canModel }) {
 export function wellOnMiss(I, partial) {
   if (partial && partial.right > 0)
     return I.T(
-      `You have ${partial.right} of ${partial.total} right. Keep those and look again at the rest.`,
-      `Tienes ${partial.right} de ${partial.total} bien. Conserva esas y vuelve a mirar las demás.`,
+      `You have ${partial.right} of ${partial.total} right. Keep those. Look at the others again.`,
+      `Tienes ${partial.right} de ${partial.total} bien. Deja esas. Mira las otras otra vez.`,
     );
   return I.T(
-    "You chose an answer and checked it. That is how you find the one thing to fix.",
-    "Elegiste una respuesta y la revisaste. Así se encuentra lo único que hay que corregir.",
+    "You chose an answer and checked it. Now you can find one thing to fix.",
+    "Elegiste una respuesta y la revisaste. Ahora puedes encontrar una cosa para corregir.",
   );
 }
 
@@ -307,8 +307,8 @@ export function nextStepHTML(I, n) {
   if (!n.ok) {
     title = I.T("Look at the skill, then go again", "Mira la destreza y vuelve a intentarlo");
     body = I.T(
-      "Read the skill lesson once more, then try this one again or move on to another activity.",
-      "Lee otra vez la lección de la destreza y luego intenta esta de nuevo o pasa a otra actividad.",
+      "Read the lesson one more time. Then try again, or go to another activity.",
+      "Lee la lección una vez más. Luego inténtalo otra vez o ve a otra actividad.",
     );
     if (n.hasLearn)
       actions.push(
@@ -320,8 +320,8 @@ export function nextStepHTML(I, n) {
   } else if (n.mode === "supported" && n.supportUsed && n.independentHref) {
     title = I.T("Try one on your own", "Intenta una tú solo o sola");
     body = I.T(
-      "You used help on this one. The next activity opens with the help closed, so you can show what you can do by yourself.",
-      "Usaste ayuda en esta. La siguiente actividad abre con la ayuda cerrada, para que muestres lo que puedes hacer por tu cuenta.",
+      "You used help this time. In the next activity, help starts closed. Try it by yourself first.",
+      "Esta vez usaste ayuda. En la próxima actividad, la ayuda empieza cerrada. Primero inténtalo por tu cuenta.",
     );
     actions.push(
       html`<a class="btn btn-primary" href="${n.independentHref}"
@@ -336,8 +336,8 @@ export function nextStepHTML(I, n) {
     // never a label. Help is one switch away on the next page. ES-REVIEW: machine-assisted Spanish, no native review.
     title = I.T("Try the next one with help closed?", "¿Probamos la siguiente con la ayuda cerrada?");
     body = I.T(
-      "You finished your last few activities here without opening help. If you like, the next one opens with help closed. You can turn help back on any time: choose Starter or Core.",
-      "Terminaste tus últimas actividades aquí sin abrir la ayuda. Si quieres, la siguiente se abre con la ayuda cerrada. Puedes volver a activar la ayuda cuando quieras: elige Inicial o Intermedio.",
+      "You did your last few activities without help. Do you want help closed in the next one? You can turn it on again any time. Choose Starter or Core.",
+      "Hiciste tus últimas actividades sin ayuda. ¿Quieres la ayuda cerrada en la próxima? Puedes volver a abrirla en cualquier momento. Elige Inicial o Intermedio.",
     );
     actions.push(
       html`<a class="btn btn-primary" href="${n.independentHref}"

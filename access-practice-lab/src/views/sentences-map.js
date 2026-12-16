@@ -16,8 +16,8 @@ export const MAP = {
     s: "The bus was late because the road was icy.",
     order: "yx",
     text: bi(
-      "Because introduces the reason. The other clause is the result that the reason explains.",
-      "Because introduce la razón. La otra cláusula es el resultado que la razón explica.",
+      "Because gives the reason. The other part tells what happens.",
+      "Because da la razón. La otra parte dice qué pasa.",
     ),
   },
   so: {
@@ -42,8 +42,8 @@ export const MAP = {
     s: "The test was long, but it was not hard.",
     order: "yx",
     text: bi(
-      "But joins two ideas that pull in different directions. Both clauses are complete.",
-      "But une dos ideas que van en direcciones distintas. Las dos cláusulas están completas.",
+      "But joins two ideas that are different. Each part is a full sentence.",
+      "But une dos ideas que son diferentes. Cada parte es una oración completa.",
     ),
   },
   although: {
@@ -55,8 +55,8 @@ export const MAP = {
     s: "Although it was raining, the game went on.",
     order: "xy",
     text: bi(
-      "Although introduces a fact that makes the main idea surprising. The main idea happens anyway.",
-      "Although introduce un hecho que hace sorprendente la idea principal. La idea principal pasa de todos modos.",
+      "Although gives a fact that makes the main idea a surprise. The main idea still happens.",
+      "Although da un dato que hace que la idea principal sea una sorpresa. La idea principal pasa igual.",
     ),
   },
   if: {
@@ -68,8 +68,8 @@ export const MAP = {
     s: "If you heat ice, then it melts.",
     order: "xy",
     text: bi(
-      "If introduces a condition. When the condition is true, then the result follows.",
-      "If introduce una condición. Cuando la condición es verdad, entonces sigue el resultado.",
+      "If tells what must be true first. Then the other part happens.",
+      "If dice qué debe ser cierto primero. Luego pasa la otra parte.",
     ),
   },
   unless: {
@@ -107,8 +107,8 @@ export const MAP = {
     s: "Some animals hibernate; for example, bears sleep all winter.",
     order: "yx",
     text: bi(
-      "For example introduces a case that shows the idea before it. It follows a period or a semicolon.",
-      "For example introduce un caso que muestra la idea de antes. Va después de un punto o de un punto y coma.",
+      "For example gives an example of the idea before it. It comes after a period or a semicolon.",
+      "For example da un ejemplo de la idea anterior. Va después de un punto o de un punto y coma.",
     ),
   },
 };

@@ -36,7 +36,7 @@
 /* Class-first save: home join card + chip, in-page confirms, teacher join cards (class/join-prompt.js, join-cards.js). */
 .cls-prompt-host:empty { display: none; }
 .cls-prompt { max-width: 52rem; }
-.cls-prompt-fields { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.cls-prompt-fields { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .cls-prompt-fields label { display: grid; gap: var(--s-1); }
 .cls-chip { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-weight: 700; text-decoration: none; }
 .cls-chip.is-saved::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; }
@@ -44,7 +44,7 @@
 .cls-chip:focus-visible, .cls-confirm h2:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .cls-scan video { width: 100%; max-width: 22rem; border-radius: var(--radius-sm); background: var(--ink); }
 .cls-confirm { border-color: var(--brand); }
-.cls-slips { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.cls-slips { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
 .cls-slip, .cls-joincard { padding: var(--s-3); border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 .cls-slip p, .cls-joincard p { margin: var(--s-1) 0; }
 .cls-joincard h5 { margin: 0; font-size: 1.2rem; }

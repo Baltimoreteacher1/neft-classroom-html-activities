@@ -60,7 +60,7 @@ function writingHTML(I, scenario, band) {
   const attempts = (band.tasks.write.attempts || []).filter((a) => a.drafts?.length);
   if (!attempts.length)
     return html`<p class="fine">
-      ${I.T("Your Language World writing appears here after you ask for feedback on a draft.", "Tu escritura del Mundo del lenguaje aparece aquí después de pedir comentarios sobre un borrador.")}
+      ${I.T("Nothing here yet. Write in a Language World and ask for feedback. Your writing will show up here.", "Todavía no hay nada aquí. Escribe en un Mundo lingüístico y pide comentarios. Tu texto aparecerá aquí.")}
     </p>`;
   const label = (id) => spec.feedback.find((r) => r.id === id)?.label || id;
   return attempts.map((a, n) => {
@@ -113,7 +113,7 @@ export function livingPortfolioHTML(I, band) {
       <p class="eyebrow">${I.T("Living Language Portfolio", "Portafolio de lenguaje vivo")}</p>
       <h2 id="lpTitle">${I.T("Evidence from my own work", "Evidencia de mi propio trabajo")}</h2>
       <p class="fine">
-        ${I.T("Everything here comes from work saved on this device: counts, dates and your own words. Nothing here is a score, a level or a prediction.", "Todo aquí viene del trabajo guardado en este dispositivo: conteos, fechas y tus propias palabras. Nada aquí es un puntaje, un nivel ni una predicción.")}
+        ${I.T("This shows work saved on this device: numbers, dates and your own words. It is not a score or a level.", "Esto muestra el trabajo guardado en este dispositivo: números, fechas y tus propias palabras. No es un puntaje ni un nivel.")}
       </p>
     </div>
     <div class="lp-grid">
@@ -141,7 +141,7 @@ export function livingPortfolioHTML(I, band) {
     </div>
     <div class="lp-next">
       <h3>${icon("flag")} ${I.T("Suggested next", "Siguiente sugerido")}</h3>
-      ${tip ? html`<p><a href="${BASE}/exhibition/${tip.step}?grades=${band}">${I.T(`Language World · ${STEP[tip.step][0]}`, `Mundo del lenguaje · ${STEP[tip.step][1]}`)}</a> — ${tip.reason === "transfer" ? I.T("you revised with support; a new attempt on your own shows what you can do now.", "revisaste con apoyo; un nuevo intento por tu cuenta muestra lo que puedes hacer ahora.") : I.T(`it is the first of the four steps you have not finished (${p.done} of 4 done).`, `es el primero de los cuatro pasos que no has terminado (${p.done} de 4 hechos).`)}</p>` : html`<p>${I.T("You finished all four Language World steps, including a new attempt on your own.", "Terminaste los cuatro pasos del Mundo del lenguaje, incluido un nuevo intento por tu cuenta.")}</p>`}
+      ${tip ? html`<p><a href="${BASE}/exhibition/${tip.step}?grades=${band}">${I.T(`Language World · ${STEP[tip.step][0]}`, `Mundo del lenguaje · ${STEP[tip.step][1]}`)}</a> — ${tip.reason === "transfer" ? I.T("you used help to make it better. Now try again on your own.", "usaste ayuda para mejorarlo. Ahora inténtalo otra vez por tu cuenta.") : I.T(`this is your next step. You have done ${p.done} of 4.`, `este es tu próximo paso. Has hecho ${p.done} de 4.`)}</p>` : html`<p>${I.T("You finished all four Language World steps. You tried the last one on your own.", "Terminaste los cuatro pasos del Mundo lingüístico. Hiciste el último por tu cuenta.")}</p>`}
       <p class="fine">
         <a href="${BASE}/portfolio?grades=${band}">${I.T("Open my portfolio and showcase", "Abrir mi portafolio y muestra")}</a>
         ·
@@ -152,7 +152,7 @@ export function livingPortfolioHTML(I, band) {
           >${I.T("Back up or move your work", "Respaldar o mover tu trabajo")}</a
         >
         ·
-        ${I.T("Your Language World work is included in the export code. Recordings are never included.", "Tu trabajo del Mundo del lenguaje se incluye en el código de exportación. Las grabaciones nunca se incluyen.")}
+        ${I.T("Your Language World writing is in your code. Your recordings are never in it.", "Tu texto del Mundo lingüístico está en tu código. Tus grabaciones nunca están en él.")}
       </p>
     </div>
   </section>`;

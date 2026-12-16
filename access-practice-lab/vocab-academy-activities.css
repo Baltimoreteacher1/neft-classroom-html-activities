@@ -21,8 +21,8 @@
 .vaa-blank { display: inline-block; min-width: 4.5em; border-bottom: 3px solid var(--va-ink); margin-inline: 0.15em; vertical-align: baseline; }
 .vaa-gloss { margin: 0 0 0.75rem; color: var(--va-ink-2); }
 .vaa-item-pic { margin-block-end: 0.75rem; }
-.vaa-lead { display: block; margin: 0.75rem 0 0.35rem; font-weight: 700; color: var(--va-ink-2); font-size: 0.95em; }
-.vaa-note { margin: 0.5rem 0; color: var(--va-ink-2); font-size: 0.95em; }
+.vaa-lead { display: block; margin: 0.75rem 0 0.35rem; font-weight: 700; color: var(--va-ink-2); font-size: max(1rem, 0.95em); }
+.vaa-note { margin: 0.5rem 0; color: var(--va-ink-2); font-size: max(1rem, 0.95em); }
 .vaa-passage { border: 1px solid var(--va-line); border-radius: var(--va-radius-sm); padding: 0.5rem 0.75rem; margin-block-end: 0.75rem; background: var(--va-paper); }
 .vaa-passage summary, .vaa-passage-title { font-weight: 700; cursor: pointer; margin: 0 0 0.35rem; min-height: var(--va-target); display: flex; align-items: center; }
 .vaa-passage-body p, .vaa-listen-text p { margin: 0 0 0.6rem; }
@@ -34,13 +34,13 @@
 .vaa-choice:hover { border-color: var(--va-brand); }
 .vaa-choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .vaa-choice:has(input:focus-visible), .vaa-pill:has(input:focus-visible) { outline: 2px solid var(--va-focus); outline-offset: 2px; }
-.vaa-letter { flex: none; display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; border: 1px solid var(--border-control); font-weight: 700; font-size: 0.9em; background: var(--va-card); }
+.vaa-letter { flex: none; display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; border: 1px solid var(--border-control); font-weight: 700; font-size: max(1rem, 0.9em); background: var(--va-card); }
 .vaa-choice-body { flex: 1 1 8rem; white-space: pre-line; }
 .vaa-sel { border-color: var(--va-brand); background: var(--va-brand-soft); }
 .vaa-sel .vaa-letter { background: var(--va-brand); color: var(--on-brand); border-color: var(--va-brand); }
 .vaa-right { border-color: var(--va-ok) !important; background: var(--va-ok-soft) !important; }
 .vaa-wrong { border-color: var(--va-miss) !important; background: var(--va-miss-soft) !important; }
-.vaa-mark { font-weight: 700; font-size: 0.9em; display: inline-flex; gap: 0.3em; align-items: center; }
+.vaa-mark { font-weight: 700; font-size: max(1rem, 0.9em); display: inline-flex; gap: 0.3em; align-items: center; }
 .vaa-mark-ok { color: var(--va-ok); }
 .vaa-mark-no { color: var(--va-miss); }
 .vaa-choices-early { gap: 0.85rem; }
@@ -93,7 +93,7 @@
 /* typing and writing */
 .vaa-input, .vaa-textarea { width: 100%; font: inherit; padding: 0.6rem 0.8rem; border: 1px solid var(--border-control); border-radius: var(--va-radius-sm); background: var(--va-card); color: var(--va-ink); min-height: var(--va-target); }
 .vaa-textarea { resize: vertical; }
-.vaa-count { margin: 0.25rem 0 0; color: var(--va-ink-2); font-size: 0.9em; }
+.vaa-count { margin: 0.25rem 0 0; color: var(--va-ink-2); font-size: max(1rem, 0.9em); }
 .vaa-directions { margin: 0 0 0.6rem; padding-inline-start: 1.3rem; color: var(--va-ink-2); }
 .vaa-support { margin-block: 0.6rem; padding: 0.5rem 0.75rem; background: var(--va-paper); border-radius: var(--va-radius-sm); border: 1px solid var(--va-line); }
 .vaa-support .vaa-lead { margin-block-start: 0; }
@@ -104,7 +104,7 @@
 
 /* speaking */
 .vaa-rec { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-block: 0.5rem; }
-.vaa-recstate { color: var(--va-ink-2); font-size: 0.95em; flex-basis: 100%; }
+.vaa-recstate { color: var(--va-ink-2); font-size: max(1rem, 0.95em); flex-basis: 100%; }
 .vaa-takes { display: grid; gap: 0.4rem; flex-basis: 100%; }
 .vaa-take { margin: 0; } .vaa-take audio { width: 100%; max-width: 24rem; }
 .vaa-checklist { border: 0; padding: 0; margin: 0.6rem 0 0; }
@@ -135,14 +135,14 @@
 .vaa-g1 .vaa-glyph-1 { font-size: 1.25em; }
 .vaa-g2 .vaa-glyph-2 { transform: translateY(0.15em) scale(0.85); }
 .vaa-g3 { } .vaa-g3 .vaa-glyph-2 { transform: translateY(-0.2em) scale(1.1); } .vaa-g3 .vaa-glyph-3 { transform: translateY(0.15em) scale(0.8); }
-.vaa-pic figcaption { margin-block-start: 0.35rem; font-size: 0.8rem; color: var(--va-ink-2); text-align: center; }
-.vaa-pic-none { background: var(--va-paper); text-align: center; color: var(--va-ink-2); font-size: 0.9rem; }
+.vaa-pic figcaption { margin-block-start: 0.35rem; font-size: 1rem; color: var(--va-ink-2); text-align: center; }
+.vaa-pic-none { background: var(--va-paper); text-align: center; color: var(--va-ink-2); font-size: 1.0625rem; }
 .vaa-pic-none-hw { margin: 0; font-weight: 700; font-size: 1.1rem; color: var(--va-ink); }
 .vaa-pic-none p:last-child { margin: 0.25rem 0 0; }
 .vaa-pic-diagram { padding: 0.25rem; background: var(--va-card); }
 .vaa-pic-diagram.vaa-pic-sm { width: 10rem; } .vaa-pic-diagram.vaa-pic-md { width: min(100%, 21rem); } .vaa-pic-diagram.vaa-pic-lg { width: min(100%, 26rem); }
 .vaa-diagram-svg { width: 100%; height: auto; }
-.vaa-d-text { font: 600 12.5px var(--font, system-ui); fill: var(--va-ink); } .vaa-d-strong { font-weight: 800; font-size: 13.5px; } .vaa-d-small { font-size: 11px; fill: var(--va-ink-2); font-weight: 600; } .vaa-d-mark { font-size: 16px; font-weight: 800; }
+.vaa-d-text { font: 600 12.5px var(--font, system-ui); fill: var(--va-ink); } .vaa-d-strong { font-weight: 800; font-size: 1rem; } .vaa-d-small { font-size: 11px; fill: var(--va-ink-2); font-weight: 600; } .vaa-d-mark { font-size: 16px; font-weight: 800; }
 .vaa-d-node, .vaa-d-panel { fill: var(--va-card); stroke: var(--va-ink-2); stroke-width: 1.5; } .vaa-d-hot { fill: var(--va-brand-soft); stroke: var(--va-brand); stroke-width: 2.5; }
 .vaa-d-alt { fill: var(--va-warn-soft); stroke: var(--va-warn); }
 .vaa-d-line { stroke: var(--va-ink-2); stroke-width: 1.8; fill: none; } .vaa-d-arrow { fill: var(--va-ink-2); }

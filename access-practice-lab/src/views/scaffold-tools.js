@@ -104,7 +104,7 @@ export function sentenceHTML(I, S, item) {
         </p>
       </div>
       <p class="sc-how">
-        ${I.T("Tap a piece, then tap a place. You can also drag. Tap a full place to take the piece back.", "Toca una pieza y luego un lugar. También puedes arrastrar. Toca un lugar lleno para quitar la pieza.")}
+        ${I.T("Tap a piece. Then tap where it goes. You can drag it too. Tap a piece again to take it back.", "Toca una pieza. Luego toca dónde va. También puedes arrastrarla. Toca una pieza otra vez para quitarla.")}
       </p>
       <ol
         class="sc-slots${frame ? " has-frame" : ""}"

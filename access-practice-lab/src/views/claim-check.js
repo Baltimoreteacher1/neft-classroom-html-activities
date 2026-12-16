@@ -17,7 +17,7 @@ const currentId = (ctx) => ctx.route?.id || "";
 
 function unsupportedHTML(I) {
   return html`<div class="panel cc-hero">
-    <p class="lead">${I.T("Misconception Detective is for grades 3–8. Pick a band to start: it uses reading, evidence and explaining across math, science, social studies, ELA and health.", "El Detective de ideas equivocadas es para los grados 3 a 8. Elige un grupo de grados para empezar: usa lectura, evidencia y explicación en matemáticas, ciencias, estudios sociales, ELA y salud.")}</p>
+    <p class="lead">${I.T("This activity is for grades 3–8. Pick your grades to start.", "Esta actividad es para los grados 3 a 8. Elige tus grados para empezar.")}</p>
     <div class="row-actions">
       <a class="btn btn-primary" href="${listHref("3-5")}">${I.T("Grades 3–5", "Grados 3–5")}</a>
       <a class="btn" href="${listHref("6-8")}">${I.T("Grades 6–8", "Grados 6–8")}</a>
@@ -66,7 +66,7 @@ export async function render(ctx) {
       <div class="cc">
         <header class="cc-head">
           <h1 tabindex="-1">${I.T("Misconception Detective", "Detective de ideas equivocadas")}</h1>
-          <p class="lead">${I.T("A classmate explains an idea, but one part is wrong. Find it, sort the evidence, fix it and explain why. Everything you type stays on this device.", "Un compañero explica una idea, pero una parte está mal. Encuéntrala, clasifica la evidencia, corrígela y explica por qué. Todo lo que escribes se queda en este dispositivo.")}</p>
+          <p class="lead">${I.T("A classmate explains an idea, but one part is wrong. Find it. Look at the proof. Fix it. Tell why. What you type stays on this device.", "Un compañero explica una idea, pero una parte está mal. Encuéntrala. Mira las pruebas. Corrígela. Di por qué. Lo que escribes se queda en este dispositivo.")}</p>
         </header>
         ${inner}
       </div>`,
@@ -182,7 +182,7 @@ export async function onClick(e, ctx) {
     if (box && !box.value.trim()) {
       box.value = FRAME;
       edit(ctx, (s) => ({ ...s, sentence: FRAME, checked: false }));
-    } else announce(I.S("The frame is for an empty box. Clear your sentence to use it.", "La estructura es para una caja vacía. Borra tu oración para usarla."), { toast: false });
+    } else announce(I.S("The sentence starter goes in an empty box. Clear your sentence first.", "El inicio de oración va en un cuadro vacío. Primero borra tu oración."), { toast: false });
     box?.focus();
     box?.setSelectionRange(0, 0);
     return true;

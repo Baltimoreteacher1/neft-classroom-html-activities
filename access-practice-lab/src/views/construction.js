@@ -108,7 +108,7 @@ export const REGISTER_TRANSFORMS = [
 
 const tabs = () => [
   ["expansion", I.T("Sentence Expansion", "Expansión de oraciones")],
-  ["register", I.T("Academic Register Transformer", "Transformador de registro académico")],
+  ["register", I.T("From Everyday Words to School Words", "De palabras de todos los días a palabras de la escuela")],
 ];
 
 function stageTrack(challenge, stageIdx) {
@@ -144,7 +144,7 @@ function expansionHTML(saved) {
               ${stage.options.map(
                 (opt, oIdx) => html`<div class="cs-option">
                   <p class="cs-option-text">${opt.text}</p>
-                  <p class="cs-option-note"><span>${I.T("Register note", "Nota de registro")}</span> ${opt.note}</p>
+                  <p class="cs-option-note"><span>${I.T("When to use it", "Cuándo usarlo")}</span> ${opt.note}</p>
                   <button type="button" class="btn btn-secondary small" data-const-add="${oIdx}">${icon("arrow-right")} ${I.T("Insert and expand", "Insertar y expandir")}</button>
                 </div>`,
               )}
@@ -152,7 +152,7 @@ function expansionHTML(saved) {
           </div>`
         : html`<div class="completion-banner" role="status">
             <p class="fb-title">${icon("check")} ${I.T("Sentence complete", "Oración completa")}</p>
-            <p>${I.T("You expanded a short kernel into a complex academic sentence with cause, place and consequence clauses. Read it aloud, then try another challenge.", "Expandiste una oración corta en una oración académica compleja con cláusulas de causa, lugar y consecuencia. Léela en voz alta y luego prueba otro reto.")}</p>
+            <p>${I.T("You made a short sentence longer. You added a cause, a place and a result. Read it out loud. Then try another one.", "Hiciste más larga una oración corta. Añadiste una causa, un lugar y un resultado. Léela en voz alta. Luego prueba otra.")}</p>
             <button type="button" class="btn btn-primary btn-domain" data-const-reset>${I.T("Try another expansion challenge", "Probar otro reto de expansión")} ${icon("arrow-right")}</button>
           </div>`
     }
@@ -161,14 +161,14 @@ function expansionHTML(saved) {
 
 function registerHTML(saved) {
   return html`<article class="panel cs-card">
-    <p class="eyebrow">${I.T("Academic elevation", "Elevación académica")}</p>
-    <h2>${I.T("Academic Register Transformer", "Transformador de registro académico")}</h2>
-    <p class="cs-intro">${I.T("Evaluate conversational expressions and choose the formal, academic equivalent.", "Evalúa expresiones de conversación y elige el equivalente formal y académico.")}</p>
+    <p class="eyebrow">${I.T("School words", "Palabras de la escuela")}</p>
+    <h2>${I.T("From Everyday Words to School Words", "De palabras de todos los días a palabras de la escuela")}</h2>
+    <p class="cs-intro">${I.T("Read what a friend might say. Then pick the same idea in school words.", "Lee lo que diría un amigo. Luego elige la misma idea con palabras de la escuela.")}</p>
     ${REGISTER_TRANSFORMS.map(
       (rt, idx) => html`<section class="cs-register" aria-labelledby="regq-${idx}">
         <p class="cs-label">${icon("conversation")} ${I.T("Informal, conversational phrasing", "Forma informal, de conversación")}</p>
         <blockquote class="informal-speech" id="regq-${idx}">${rt.informal}</blockquote>
-        <h3>${I.T("Select the formal academic construction", "Elige la construcción formal y académica")}</h3>
+        <h3>${I.T("Pick the sentence with school words", "Elige la oración con palabras de la escuela")}</h3>
         <div class="choices options-group">
           ${rt.options.map((opt, oIdx) => {
             const chosen = saved.transforms?.[idx] === oIdx;
@@ -181,7 +181,7 @@ function registerHTML(saved) {
               ${
                 chosen
                   ? html`<div class="feedback ${opt.correct ? "is-right" : "is-hint"}" role="status">
-                      <p class="fb-title">${icon(opt.correct ? "check" : "bulb")} ${opt.correct ? I.T("Formal academic wording", "Redacción formal y académica") : I.T("Needs refinement", "Necesita mejorarse")}</p>
+                      <p class="fb-title">${icon(opt.correct ? "check" : "bulb")} ${opt.correct ? I.T("How to say it in school words", "Cómo decirlo con palabras de la escuela") : I.T("Needs refinement", "Necesita mejorarse")}</p>
                       <p>${opt.reason}</p>
                     </div>`
                   : ""
@@ -205,9 +205,9 @@ export async function render(ctx) {
       <div class="cs d-writing">
         <section class="lx-hero">
           <div>
-            <p class="eyebrow">${icon("construction")} ${I.T("Grammar-in-context and cohesion workbench", "Taller de gramática en contexto y cohesión")}</p>
+            <p class="eyebrow">${icon("construction")} ${I.T("Build better sentences", "Construye mejores oraciones")}</p>
             <h1 tabindex="-1">${I.T("Language Construction Lab", "Laboratorio de construcción del lenguaje")}</h1>
-            <p class="lead">${I.T("Manipulate, expand, and elevate sentences. Build complex syntax, academic cohesion, and formal register.", "Manipula, expande y mejora oraciones. Construye sintaxis compleja, cohesión académica y registro formal.")}</p>
+            <p class="lead">${I.T("Move parts of a sentence. Make it longer. Then say it in school words.", "Mueve partes de una oración. Hazla más larga. Luego dila con palabras de la escuela.")}</p>
           </div>
           <div class="lx-hero-art"><img src="${ART}/domain-writing.svg" alt="" width="480" height="360" /></div>
         </section>

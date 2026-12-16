@@ -281,7 +281,7 @@ async function viewClass(state) {
           "span",
           { class: "wd-unit__foot" },
           u.klu ? h("span", { class: "wd-chip" }, `Language: ${u.klu}`) : h("span"),
-          h("span", { class: "wd-row", style: "gap:8px;font-size:.84rem;color:var(--muted)" }, `${p.done}/${p.total}`, dots(u)),
+          h("span", { class: "wd-row", style: "gap:8px;font-size:1rem;color:var(--muted)" }, `${p.done}/${p.total}`, dots(u)),
         ),
       ),
     );

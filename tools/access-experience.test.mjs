@@ -508,7 +508,7 @@ test("warm-up clicks save a step, check an answer without giving it away, and fi
   assert.equal(W.isComplete(W.getWarmup(ctx.prefs).days["6-8|2026-11-06"]), true);
   const done = page(await warmup.render(ctx));
   assert.ok(done.querySelector(".wu-finish"));
-  assert.match(done.querySelector(".wu-finish").textContent, /never count against you/);
+  assert.match(done.querySelector(".wu-finish").textContent, /okay to skip a day/);
   assert.ok(
     ctx.prefs.engagement.events.some((e) => e.key === "warmup:6-8:2026-11-06"),
     "idempotent practice credit",

@@ -214,7 +214,7 @@ function rehearsalHTML() {
   return html`<details class="strategy rehearsal" data-help ${rehearsing ? raw("open") : ""}>
     <summary>${icon("bulb")} ${I.T(...prompts[0])}</summary>
     <div class="rehearsal-body">
-      <p>${I.T("Try two ideas in English. Listen, then revise. These notes stay here until you leave this activity.", "Prueba dos ideas en inglés. Escucha y revisa. Estas notas se quedan aquí hasta que salgas de la actividad.")}</p>
+      <p>${I.T("Say or write two ideas in English. Listen. Then make one better. Your notes stay here until you leave.", "Di o escribe dos ideas en inglés. Escucha. Luego mejora una. Tus notas se quedan aquí hasta que salgas.")}</p>
       ${rehearsal.map((value, i) => html`<label>${I.T(...prompts[i + 1])}
         <input data-rehearse="${i}" lang="en" maxlength="180" value="${value}" autocomplete="off" ${IGN} />
       </label>`)}
@@ -511,7 +511,7 @@ function speakingHTML(a) {
     thinking: savedChecks.thinking ?? savedChecks.connected,
   };
   return html`${recorderHTML(a.id, { prompt: a.prompt, level: cur.level, recording: isRecording(a.id), models: hasTake && mode === "supported" ? a.models : null, activity: a })}
-    ${!hasTake && a.models ? html`<p class="fine">${I.T("Record or practice aloud with a partner, then hear sample answers in Starter or Core.", "Graba o practica en voz alta con un compañero y luego escucha respuestas de ejemplo en Inicial o Intermedio.")}</p>` : ""}
+    ${!hasTake && a.models ? html`<p class="fine">${I.T("Record your answer, or say it to a partner. Then choose Starter or Core to hear sample answers.", "Graba tu respuesta o dila a un compañero. Luego elige Inicial o Intermedio para oír ejemplos.")}</p>` : ""}
     <details class="sp-after" ${hasTake ? raw("open") : ""}>
       <summary>${I.T("Plan and check yourself", "Planea y revisa tu respuesta")}</summary>
     <label class="field">
@@ -539,11 +539,11 @@ ${notes}</textarea>
     <button type="button" class="btn btn-primary" data-save-speaking>
       ${I.T("Save my speaking practice", "Guardar mi práctica de habla")}
     </button>
-    ${cur.record.complete.includes(a.id) ? html`<p class="saved-note">${icon("check")} ${I.T("Practice evidence saved. The audio itself is not saved. Try again to add a useful detail.", "Evidencia de práctica guardada. El audio no se guarda. Inténtalo otra vez para agregar un detalle útil.")}</p>` : ""}
+    ${cur.record.complete.includes(a.id) ? html`<p class="saved-note">${icon("check")} ${I.T("Your practice is saved. Your voice recording is not saved. Try again and add one detail.", "Tu práctica está guardada. La grabación de tu voz no se guarda. Inténtalo otra vez y añade un detalle.")}</p>` : ""}
     ${cur.record.results[a.id]?.total && cur.record.results[a.id]?.meaningful !== false ? html`<section class="practice-score" role="status" aria-label="${I.S("Speaking practice score", "Puntos de práctica de habla")}">
       <p class="eyebrow">${I.T(`Practice score · ${cur.record.results[a.id].score} of ${cur.record.results[a.id].total}`, `Puntos de práctica · ${cur.record.results[a.id].score} de ${cur.record.results[a.id].total}`)}</p>
       <h3>${practiceCopy(cur.record.results[a.id].band, I)}</h3>
-      <p>${I.T("Use your self-check and teacher feedback to reflect. This is not an official ACCESS score.", "Usa tu autoevaluación y los comentarios de tu docente para reflexionar. Esta no es una puntuación oficial de ACCESS.")}</p>
+      <p>${I.T("Use your checklist and your teacher's notes. What can you make better? This is not an official ACCESS score.", "Usa tu lista y las notas de tu docente. ¿Qué puedes mejorar? Esto no es un puntaje oficial de ACCESS.")}</p>
     </section>` : ""}`;
 }
 
@@ -607,7 +607,7 @@ function writingHTML(a) {
       >
 ${text}</textarea>
     </label>
-    <p class="fine">${I.T("Answer the question first. The word target is optional; useful details matter more than length.", "Primero responde la pregunta. La meta de palabras es opcional; los detalles útiles importan más que la longitud.")}</p>
+    <p class="fine">${I.T("Answer the question first. You do not have to reach the word goal. Good details matter more than length.", "Primero responde la pregunta. No tienes que llegar a la meta de palabras. Los buenos detalles importan más que el largo.")}</p>
     <p class="meter">
       <span class="meter-bar"
         ><span
@@ -630,7 +630,7 @@ ${text}</textarea>
     ${savedScore ? html`<section class="practice-score" aria-label="${I.S("Writing practice score", "Puntos de práctica de escritura")}" role="status">
       <p class="eyebrow">${I.T(`Practice score · ${savedScore.score} of ${savedScore.total}`, `Puntos de práctica · ${savedScore.score} de ${savedScore.total}`)}</p>
       <h3>${practiceCopy(savedScore.band, I)}</h3>
-      <p>${I.T("These checks notice visible writing signals. They do not judge meaning or language proficiency.", "Estas revisiones notan señales visibles de la escritura. No juzgan el significado ni el dominio del idioma.")}</p>
+      <p>${I.T("The computer only looks for things it can see in your writing. It does not know what you mean. It is not a language score.", "La computadora solo busca cosas que puede ver en tu texto. No sabe lo que quieres decir. No es un puntaje de lenguaje.")}</p>
       <ul>${savedScore.checks.map((check) => html`<li class="${check.ok ? "is-met" : "is-next"}"><span aria-hidden="true">${icon(check.ok ? "check" : "x")}</span>${practiceCopy(check.label, I)}</li>`)}</ul>
       <p><strong>${I.T("Next step:", "Siguiente paso:")}</strong> ${practiceCopy(savedScore.nextStep, I)}</p>
     </section>` : ""}
@@ -644,7 +644,7 @@ ${text}</textarea>
               <ul class="checks">${result.strengths.slice(0, 4).map((x) => html`<li class="ok">${icon("check")} ${x.text}</li>`)}</ul></details>` : ""}
               ${mode === "supported" && result.word.bankUsed.length ? html`<p class="fine">${I.T("Word-bank words you used:", "Palabras del banco que usaste:")} ${result.word.bankUsed.join(", ")}</p>` : ""}
               <p class="fine">
-                ${I.T("These checks notice surface features, not meaning or a score. Did you answer every part and include a specific detail? Ask your teacher for feedback.", "Estas revisiones notan rasgos de la superficie, no el significado ni un puntaje. ¿Respondiste cada parte e incluiste un detalle específico? Pide comentarios a tu docente.")}
+                ${I.T("The computer cannot check your meaning or give a score. Did you answer every part? Did you add a detail? Ask your teacher for feedback.", "La computadora no puede revisar el significado ni dar un puntaje. ¿Respondiste cada parte? ¿Añadiste un detalle? Pide comentarios a tu docente.")}
               </p>
             </div>
             <label class="field"><span>${I.T("What did you improve, or what did you check?", "¿Qué mejoraste o qué revisaste?")}</span><textarea data-reflection rows="2" data-nsr-ignore>${cur.record.reflections[a.id] || ""}</textarea></label>
@@ -1021,7 +1021,7 @@ export async function render(ctx) {
         <p class="save-explainer">${I.T("Writing and checklists save on this browser. Audio does not.", "La escritura y las listas se guardan en este navegador. El audio no.")} <a href="${BASE}/family/save">${I.T("Save & continue later", "Guardar y continuar después")}</a></p>
       </article>
       ${lf.printFoot}
-      ${cur.record.results[a.id] ? html`<p class="practice-evidence"><strong>${I.T("Practice evidence:", "Evidencia de práctica:")}</strong> ${learnCopy(evidenceLabel(cur.record.results[a.id]))}. ${I.T("This is not a proficiency score.", "Esto no es una calificación del dominio del inglés.")}</p>` : ""}
+      ${cur.record.results[a.id] ? html`<p class="practice-evidence"><strong>${I.T("Practice evidence:", "Evidencia de práctica:")}</strong> ${learnCopy(evidenceLabel(cur.record.results[a.id]))}. ${I.T("This is not a language score.", "Esto no es un puntaje de lenguaje.")}</p>` : ""}
       ${thermostatHTML(ctx, cur.domain)}
       ${familyOf(ctx).who === "independent" ? "" : copilotHTML(I, buildCoaching(a, cur.domain, coachData, es))}
         <nav class="act-return" aria-label="${I.S("Return to practice", "Volver a la práctica")}">
@@ -1330,7 +1330,7 @@ export function onClick(e, ctx) {
   if (t.closest("[data-nb-pin-mode]")) {
     pinMode = !pinMode;
     picked = null;
-    announce(pinMode ? I.S("Pin evidence on. Select a sentence or data point to tag it.", "Fijar evidencia activado. Elige una oración o un dato para etiquetarlo.") : I.S("Pin evidence off.", "Fijar evidencia desactivado."));
+    announce(pinMode ? I.S("Marking is on. Tap a sentence or a number to mark it.", "Las marcas están activas. Toca una oración o un dato para marcarlo.") : I.S("Pin evidence off.", "Fijar evidencia desactivado."));
     ctx.rerender({ keepFocus: true });
     return true;
   }
@@ -1379,7 +1379,7 @@ export function onClick(e, ctx) {
   if (t.closest("[data-ask-coach]")) {
     const text = cur.record.notes[a.id] || "";
     if (!wordCount(text)) {
-      validation = I.S("Write your answer or a complete draft first before asking the Language Coach.", "Primero escribe tu respuesta o un borrador completo antes de pedir ayuda al Entrenador de lenguaje.");
+      validation = I.S("Write your answer first. Then ask the Language Coach.", "Primero escribe tu respuesta. Luego pregunta al Language Coach.");
       ctx.rerender();
       return true;
     }
@@ -1506,7 +1506,7 @@ export function onClick(e, ctx) {
     const checks = cur.record.selfChecks[a.id] || {};
     const n = SPEAKING_CHECKS.filter((c) => checks[c.id]).length;
     const practiced = takesFor(a.id).length > 0 || cur.record.practiced[a.id];
-    if (!practiced) { validation = I.S("Record your answer or practice aloud with a partner first.", "Primero graba tu respuesta o practica en voz alta con un compañero."); ctx.rerender(); return; }
+    if (!practiced) { validation = I.S("Record your answer first, or say it to a partner.", "Primero graba tu respuesta o dila a un compañero."); ctx.rerender(); return; }
     validation = "";
     markLearnSeen();
     cur.record.results[a.id] = {
@@ -1530,7 +1530,7 @@ export function onClick(e, ctx) {
       announce(
         practiced
           ? I.S("Check at least two boxes on the checklist.", "Marca al menos dos casillas de la lista.")
-          : I.S("Record your answer (or practice aloud) first.", "Primero graba tu respuesta (o practica en voz alta)."),
+          : I.S("Record your answer first, or say it out loud.", "Primero graba tu respuesta o dila en voz alta."),
       );
     save();
     ctx.rerender();
@@ -1619,7 +1619,7 @@ export function onInput(e) {
       invalidateActivity(cur.record, cur.activity.id);
       document.querySelector(".done-badge")?.remove();
       const evidence = document.querySelector(".practice-evidence");
-      if (evidence) evidence.textContent = I.S("Reflection changed — review this version before marking it complete.", "La reflexión cambió — revisa esta versión antes de marcarla como completa.");
+      if (evidence) evidence.textContent = I.S("You changed your notes. Check them again before you finish.", "Cambiaste tus notas. Revísalas otra vez antes de terminar.");
     }
     cur.record.reflections[cur.activity.id] = e.target.value; save(); return;
   }
@@ -1630,7 +1630,7 @@ export function onInput(e) {
     document.querySelector(".done-badge")?.remove();
     writingChecks.delete(a.id);
     const evidence = document.querySelector(".practice-evidence");
-    if (evidence) evidence.textContent = I.S("Draft changed — review this version before marking it complete.", "El borrador cambió — revisa esta versión antes de marcarlo como completo.");
+    if (evidence) evidence.textContent = I.S("You changed your writing. Check it again before you finish.", "Cambiaste tu texto. Revísalo otra vez antes de terminar.");
     const feedback = document.querySelector(".feedback");
     if (feedback) feedback.hidden = true;
   }

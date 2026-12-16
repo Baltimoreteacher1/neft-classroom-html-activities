@@ -72,12 +72,21 @@ html body[data-lab-student] .lab-top {
   flex-wrap: wrap;
 }
 @media (max-width: 360px) {
+  /* The menu's three lines say "more" on their own here; the word stays for screen readers. */
+  body[data-lab-student] .lab-top .lab-utilities > summary > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .top-places {
     gap: 0.1rem;
   }
   .top-place {
+    min-width: 0;
     padding-inline: 0;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
   }
 }
 /* More: large rows a student can read and tap. */
@@ -153,7 +162,7 @@ body[data-lab-student] .activity .task-steps {
 }
 body[data-lab-student] .activity .task-steps li {
   padding-block: 0.3rem;
-  font-size: 0.9rem;
+  font-size: 1.0625rem;
 }
 body[data-lab-student] .activity .task-card-foot {
   display: none;
@@ -327,7 +336,7 @@ body[data-lab-student] .activity .act-head .task-card {
 body[data-lab-student] .activity .task-card-title {
   margin: 0 0 0.35rem;
   color: var(--stu-ink);
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -404,7 +413,7 @@ body[data-lab-student] .activity .practice-mode {
 }
 body[data-lab-student] .activity .practice-mode legend {
   color: var(--ink-2);
-  font-size: 0.9rem;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 body[data-lab-student] .activity .sure-row :is(button, .cat-chip) {
@@ -430,7 +439,7 @@ body[data-lab-student] .activity .answer-zone .choice-letter {
 }
 body[data-lab-student] .activity .hint-line {
   color: var(--ink-2);
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
 }
 body[data-lab-student] .activity .btn-check {
   width: 100%;

@@ -482,8 +482,8 @@ async function onRecord(ctx) {
   } catch {
     S.ui.msg = {
       tone: "notyet",
-      en: "The microphone is not available. Say your answer out loud, then tap I said it.",
-      es: "El micrófono no está disponible. Di tu respuesta en voz alta y luego toca Ya lo dije.",
+      en: "The microphone is not working. Say your answer out loud. Then tap I said it.",
+      es: "El micrófono no funciona. Di tu respuesta en voz alta. Luego toca Ya lo dije.",
     };
     paint(ctx, "[data-es-said]");
   }

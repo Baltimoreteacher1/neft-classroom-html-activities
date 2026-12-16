@@ -430,8 +430,8 @@ function solve(L) {
       "p",
       { class: "mlw-tip" },
       tr(
-        "Your answer is checked by what it equals. Hints come one at a time, and the answer is never shown.",
-        "Tu respuesta se revisa por su valor. Las pistas llegan una a la vez y nunca se muestra la respuesta.",
+        "We check if your answer is equal to the right one. You get one hint at a time. We do not show the answer.",
+        "Revisamos si tu respuesta es igual a la correcta. Recibes una pista a la vez. No mostramos la respuesta.",
       ),
     ),
     form,
@@ -476,8 +476,8 @@ function check(L) {
     [
       "sense",
       tr(
-        "My answer is close to my estimate, or I can say why not.",
-        "Mi respuesta se acerca a mi estimación, o puedo decir por qué no.",
+        "My answer is close to my estimate. Or I can tell why it is not.",
+        "Mi respuesta está cerca de mi estimación. O puedo decir por qué no.",
       ),
     ],
     [
@@ -610,7 +610,7 @@ function write(L) {
     el("p", {}, el("label", { for: "mlw-level" }, tr("Support level", "Nivel de apoyo")), levelSel),
     el("p", { class: "fine" }, pr(g.bandLabel), " · ", pr(g.what)),
     el("p", { class: "fine" }, pr(g.note)),
-    el("p", { class: "mlw-prompt" }, el("strong", {}, tr("Prompt: ", "Tarea: ")), pr(g.prompt)),
+    el("p", { class: "mlw-prompt" }, el("strong", {}, tr("Question:", "Pregunta:")), pr(g.prompt)),
     g.picture ? el("p", {}, el("strong", {}, tr("Picture: ", "Imagen: ")), pr(g.picture)) : null,
     g.paragraph.length
       ? el(
@@ -623,7 +623,7 @@ function write(L) {
       ? el(
           "div",
           {},
-          el("h4", {}, tr("Success criteria", "Criterios de éxito")),
+          el("h4", {}, tr("A good answer has", "Una buena respuesta tiene")),
           el(
             "ul",
             {},
@@ -637,7 +637,7 @@ function write(L) {
       g.paragraph.length ? g.paragraph.map((x) => x.frame) : g.frames,
       s("Sentence starters (tap to add)", "Inicios de oración (toca para agregar)"),
     ),
-    el("label", { for: "mlw-response", class: "mlw-label" }, tr("My response", "Mi respuesta")),
+    el("label", { for: "mlw-response", class: "mlw-label" }, tr("My answer", "Mi respuesta")),
     ta,
     el(
       "p",
@@ -667,7 +667,7 @@ function write(L) {
             );
           }
         },
-        tr("Copy my response", "Copiar mi respuesta"),
+        tr("Copy my answer", "Copiar mi respuesta"),
       ),
       ctrl(() => printResponse(L, ta.value), tr("Print", "Imprimir")),
     ),
@@ -723,8 +723,7 @@ export function printAnnotationSheet(L) {
     html`<section class="mlw-sheet">
       <h1>${skill.title}: Word Problem Lab${es ? " / Laboratorio de problemas" : ""}</h1>
       <p>
-        Read each problem three times. Mark it with the tools. Then plan, solve and
-        check.${es ? " Lee cada problema tres veces. Márcalo con las herramientas. Luego planea, resuelve y comprueba." : ""}
+        Read each problem three times. Mark it. Make a plan. Solve it. Then check.${es ? " Lee cada problema tres veces. Márcalo con las herramientas. Luego planea, resuelve y comprueba." : ""}
       </p>
       <ul class="mlw-legend">
         ${TOOLS.map((t) => html`<li><span class="mlw-sample ${SHAPE[t.shape]}">${t.en}</span> ${es ? `(${t.es})` : ""}</li>`)}

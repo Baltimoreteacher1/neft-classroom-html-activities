@@ -218,8 +218,8 @@ const renderLevelChipHTMLRaw = (I, level) =>
 function notice(I) {
   return html`<p class="panel tc-notice">
     ${I.T(
-      "Practice only. This is not an official WIDA test, score or placement. No computer is listening: the characters say only what a teacher wrote, and what you type or record never leaves this device.",
-      "Solo práctica. No es una prueba, puntaje ni ubicación oficial de WIDA. Ninguna computadora te escucha: los personajes solo dicen lo que escribió un docente, y lo que escribes o grabas nunca sale de este dispositivo.",
+      "This is practice. It is not an official WIDA test, score or placement. No computer is listening. A teacher wrote all the words the characters say. What you type or record never leaves this device.",
+      "Esto es práctica. No es una prueba, un puntaje ni una ubicación oficial de WIDA. Ninguna computadora escucha. Un docente escribió todo lo que dicen los personajes. Lo que escribes o grabas nunca sale de este dispositivo.",
     )}
   </p>`;
 }
@@ -237,7 +237,7 @@ export async function render(ctx) {
         <div class="cb tc">
           <h1 tabindex="-1">${I.T("Talk with a character", "Habla con un personaje")}</h1>
           <p class="panel">
-            ${I.T("This activity is switched off right now. Everything else in the lab still works.", "Esta actividad está apagada por ahora. Todo lo demás del laboratorio sigue funcionando.")}
+            ${I.T("This activity is off right now. You can do any other activity.", "Esta actividad está apagada ahora. Puedes hacer cualquier otra actividad.")}
           </p>
         </div>`,
     };
@@ -267,7 +267,7 @@ export async function render(ctx) {
             </p>
             <h1 tabindex="-1">${I.T("Talk with a character", "Habla con un personaje")}</h1>
             <p class="lead">
-              ${I.T("Short, friendly scenes from school. Pick what to say, type your own answer, or say it out loud.", "Escenas cortas y amables de la escuela. Elige qué decir, escribe tu propia respuesta o dilo en voz alta.")}
+              ${I.T("Talk with someone at school. Pick what to say, type it, or say it out loud.", "Habla con alguien de la escuela. Elige qué decir, escríbelo o dilo en voz alta.")}
             </p>
           </header>
           ${notice(I)}${draftNote(I)}
@@ -387,7 +387,7 @@ async function hear(ctx, lang) {
     if (lang === "es") {
       // speakSpanish says "no-voice" when the device has no Spanish voice; say so rather than staying silent.
       if ((await speakSpanish(lines.join(" "))) === "no-voice")
-        announce(i18nFor(ctx).S("This device has no Spanish voice. Read the Spanish text on the screen.", "Este dispositivo no tiene voz en español. Lee el texto en español en la pantalla."), { tone: "warn" });
+        announce(i18nFor(ctx).S("This device cannot read Spanish aloud. Read the Spanish words on the screen.", "Este dispositivo no puede leer español en voz alta. Lee las palabras en español en la pantalla."), { tone: "warn" });
     } else await speak(lines, { lang: "en-US", persona: "guide" });
   } finally {
     figure?.classList.remove("is-speaking");

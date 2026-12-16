@@ -120,7 +120,7 @@ test("with read-aloud: play, per-part replay, slower speed, transcript closed bu
   assert.equal((out.match(/data-lc-part-btn=/g) || []).length, 6);
   assert.match(out, /data-lc-speed="slow"/);
   assert.match(out, /<details\s+class="lc-transcript"\s+data-lc-transcript="t"\s*>/);
-  assert.match(out, /Reading is a different skill from listening/);
+  assert.match(out, /Listen first/);
   assert.equal(
     (out.match(/data-lc-pick=/g) || []).length,
     src.check.reduce((n, q) => n + q.options.length, 0),

@@ -307,8 +307,8 @@ export async function render(ctx) {
   const lead = sec
     ? sec.bandLead?.[band] || sec.lead
     : [
-        "Every studio, game, story world, test-prep tool and guide, in one place. Filter by who you are, a skill or the kind of place.",
-        "Todos los estudios, juegos, mundos, herramientas de preparación y guías en un lugar. Filtra por quién eres, una destreza o el tipo de lugar.",
+        "Find every studio, game, story and guide here. Pick who you are, a skill, or a kind of place.",
+        "Encuentra aquí todos los estudios, juegos, cuentos y guías. Elige quién eres, una destreza o un tipo de lugar.",
       ];
   const trail = [[I.S("Home", "Inicio"), `${BASE}/?grades=${band}`]];
   if (sec) trail.push([I.S("Explore", "Explorar"), `${BASE}/explore?grades=${band}`], [title]);

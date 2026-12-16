@@ -123,8 +123,8 @@ export async function render(ctx, i18n, sub, h) {
         <p class="lead">${q.objective}</p>
         <p class="mlq-how">
           ${T(
-            "Four short stations. Each one uses the same math in a different way: listen, read, speak and write. No timer.",
-            "Cuatro estaciones cortas. Cada una usa las mismas matemáticas de otra forma: escuchar, leer, hablar y escribir. Sin reloj.",
+            "Four short steps about the same math: listen, read, speak and write. No timer.",
+            "Cuatro pasos cortos sobre las mismas matemáticas: escucha, lee, habla y escribe. Sin reloj.",
           )}
         </p>
       </header>
@@ -163,8 +163,8 @@ async function pickerHTML(h) {
         <h1 tabindex="-1">${T("Language Quest", "Misión de lenguaje")}</h1>
         <p class="lead">
           ${T(
-            "Pick a math skill. Then listen, read, speak and write about it, one short station at a time.",
-            "Elige una destreza de matemáticas. Luego escucha, lee, habla y escribe sobre ella, una estación corta a la vez.",
+            "Pick a math skill. Then listen, read, speak and write about it. Do one step at a time.",
+            "Elige una destreza de matemáticas. Luego escucha, lee, habla y escribe sobre ella. Haz un paso a la vez.",
           )}
         </p>
       </div>
@@ -540,7 +540,7 @@ function ownHTML(W) {
     </p>
     <section class="mlq-own" aria-labelledby="mlq-own-h">
       <h3 id="mlq-own-h">${T("Now write your own", "Ahora escribe la tuya")}</h3>
-      <p>${T("Try your own explanation. The check looks for connecting words and lesson vocabulary; a person can help check whether your math makes sense.", "Escribe tu propia explicación. La revisión busca palabras de conexión y vocabulario de la lección; una persona puede ayudarte a revisar si las matemáticas tienen sentido.")}</p>
+      <p>${T("Explain it in your own words. The computer looks for joining words and lesson words. Ask a person if your math makes sense.", "Explícalo con tus propias palabras. La computadora busca palabras que unen y palabras de la lección. Pregunta a una persona si tus matemáticas tienen sentido.")}</p>
       ${W.frame ? html`<p>${T("Sentence starter:", "Inicio de oración:")} <em>${W.frame}</em></p>` : ""}
       ${
         W.wordBank.length
@@ -566,8 +566,8 @@ function ownHTML(W) {
               why:
                 res.status === "right"
                   ? S(
-                      "Your sentence includes a connecting word and a lesson word. Read it again: does your reason explain the math?",
-                      "Tu oración incluye una palabra de conexión y una palabra de la lección. Léela de nuevo: ¿tu razón explica las matemáticas?",
+                      "You used a joining word and a lesson word. Read it again. Does your reason explain the math?",
+                      "Usaste una palabra que une y una palabra de la lección. Léelo otra vez. ¿Tu razón explica las matemáticas?",
                     )
                   : !res.reason
                     ? S("Add a reason with because or so.", "Agrega una razón con because o so.")
@@ -579,7 +579,7 @@ function ownHTML(W) {
           : ""
       }
     </section>
-    ${doneHTML("write", T("You built the model sentence. Your own explanation is optional and saves on this device.", "Construiste la oración modelo. Tu explicación es opcional y se guarda en este dispositivo."))}`;
+    ${doneHTML("write", T("You built the example sentence! You can write your own too. It is saved on this device.", "¡Construiste la oración de ejemplo! También puedes escribir la tuya. Se guarda en este dispositivo."))}`;
 }
 
 function finishHTML() {
@@ -592,7 +592,7 @@ function finishHTML() {
       ${Q.STATION_ORDER.map((s) => html`<li class="is-${s}"><strong>${nm(s)}</strong> ${q.stations[s].skill}</li>`)}
     </ul>
     <p>${q.languageObjective}</p>
-    <p>${T("You answered the listening, reading and sentence questions and built a model sentence. Speaking aloud and writing your own explanation are optional.", "Respondiste las preguntas de escuchar, leer y completar oraciones, y construiste una oración modelo. Hablar en voz alta y escribir tu propia explicación son opcionales.")}</p>
+    <p>${T("You answered the questions and built a sentence! You can also say it out loud and write your own.", "¡Respondiste las preguntas y construiste una oración! También puedes decirla en voz alta y escribir la tuya.")}</p>
     ${st.progress.own?.trim() ? html`<section class="mlq-own"><h3>${T("Your explanation", "Tu explicación")}</h3><p>${st.progress.own}</p></section>` : ""}
     <p class="mlq-finish-links">
       <a class="btn primary" href="${mh(`play/${q.id}/auto`)}"
@@ -843,8 +843,8 @@ export function onClick(e, ctx) {
     announce(
       st.progress.ownStatus === "right"
         ? S(
-            "Your sentence includes a connecting word and a lesson word. Check whether your reason explains the math.",
-            "Tu oración incluye una palabra de conexión y una palabra de la lección. Revisa si tu razón explica las matemáticas.",
+            "You used a joining word and a lesson word. Read it again. Does your reason explain the math?",
+            "Usaste una palabra que une y una palabra de la lección. Léelo otra vez. ¿Tu razón explica las matemáticas?",
           )
         : S(
             "Look at the feedback under your sentence.",

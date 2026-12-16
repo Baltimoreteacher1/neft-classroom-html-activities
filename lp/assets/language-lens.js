@@ -138,8 +138,8 @@ export function analyzeWriting(text = "", { klu = "Inform", glossary = [] } = {}
 export const LENS_TEXT = {
   title: { en: "Language Lens", es: "Lupa del lenguaje" },
   intro: {
-    en: "What your writing does so far. It changes as you write. No score, just your next step.",
-    es: "Lo que su escritura hace hasta ahora. Cambia mientras escribe. Sin nota, solo su próximo paso.",
+    en: "See what your writing does so far. It changes as you write. There is no score.",
+    es: "Vea lo que su escritura hace hasta ahora. Cambia mientras escribe. No hay nota.",
   },
   discourse: { en: "Ideas that connect", es: "Ideas que se conectan" },
   sentence: { en: "Sentences", es: "Oraciones" },
@@ -179,8 +179,8 @@ export const NEXT = {
     es: "Conecte sus ideas. Pruebe una de estas: {try}.",
   },
   marks: {
-    en: "Check that each sentence starts with a capital letter and ends with a period.",
-    es: "Revise que cada oración empiece con mayúscula y termine con punto.",
+    en: "Check each sentence. Start with a capital letter. End with a period.",
+    es: "Revise cada oración. Empiece con mayúscula. Termine con punto.",
   },
   openers: {
     en: "Many sentences start with “{opener}”. Start one in a new way: {try}.",
@@ -196,8 +196,8 @@ export const NEXT = {
     es: "Use una palabra de esta tarea, como {try}.",
   },
   keep: {
-    en: "Your writing connects ideas and uses task words. Read it aloud and check it sounds right.",
-    es: "Su escritura conecta ideas y usa palabras de la tarea. Léala en voz alta y revise que suene bien.",
+    en: "You connected ideas and used words from this task. Now read your writing aloud. Does it sound right?",
+    es: "Conectó ideas y usó palabras de esta tarea. Ahora lea su texto en voz alta. ¿Suena bien?",
   },
 };
 

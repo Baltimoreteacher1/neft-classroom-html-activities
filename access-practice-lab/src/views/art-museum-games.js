@@ -41,7 +41,7 @@ function mysteryHTML(ctx, I, band, progress, hrefFor) {
   return html`<div class="am am-game">
     ${crumbs(I, band, hrefFor, "Mystery Artwork", "Obra misteriosa")}
     <h1 tabindex="-1">${I.T("Mystery Artwork", "Obra misteriosa")}</h1>
-    <p>${I.T("Read the clues. Pick the artwork. Fewer clues means more points. Then say why.", "Lee las pistas. Elige la obra. Menos pistas, más puntos. Luego explica por qué.")}</p>
+    <p>${I.T("Read the clues. Pick the picture. You get more points if you use fewer clues. Then tell why.", "Lee las pistas. Elige la imagen. Recibes más puntos si usas menos pistas. Luego di por qué.")}</p>
     ${stepNav(I, band, hrefFor, "mystery", arts, art, solved)}
     <ol class="am-clues" aria-label="${I.S("Clues", "Pistas")}">
       ${shown.map((c, i) => html`<li><span lang="en">${I.TARGET(c.en, c.es)}</span>${tier === 3 ? html` <button type="button" class="ghost small" data-say="${c.en}" aria-label="${I.S(`Hear clue ${i + 1}`, `Escuchar pista ${i + 1}`)}">🔊</button>` : ""}</li>`)}
@@ -81,7 +81,7 @@ function barrierHTML(ctx, I, band, progress, hrefFor) {
   return html`<div class="am am-game">
     ${crumbs(I, band, hrefFor, "Describe-to-Draw", "Describe y dibuja")}
     <h1 tabindex="-1">${I.T("Describe-to-Draw", "Describe y dibuja")}</h1>
-    <p>${I.T("A robot artist cannot see the picture on the left. Describe it in English. The robot draws what it understands on the right. Fix your words until the pictures match.", "Un robot artista no puede ver la imagen de la izquierda. Descríbela en inglés. El robot dibuja a la derecha lo que entiende. Mejora tus palabras hasta que las imágenes coincidan.")}</p>
+    <p>${I.T("A robot cannot see the picture on the left. Tell the robot about it in English. The robot draws on the right. Change your words until the two pictures match.", "Un robot no puede ver la imagen de la izquierda. Descríbesela en inglés. El robot dibuja a la derecha. Cambia tus palabras hasta que las dos imágenes sean iguales.")}</p>
     ${stepNav(I, band, hrefFor, "barrier", scenes, scene, done)}
     <div class="am-barrier">
       <figure><figcaption>${I.T("The picture to describe", "La imagen para describir")}</figcaption>${raw(gridSceneSVG(g, scene.objects, sceneLabel))}</figure>
@@ -116,7 +116,7 @@ function remixHTML(ctx, I, band, progress, hrefFor) {
   return html`<div class="am am-game">
     ${crumbs(I, band, hrefFor, "Remix Studio", "Estudio de remix")}
     <h1 tabindex="-1">${I.T("Remix Studio", "Estudio de remix")}</h1>
-    <p>${I.T("Change the artwork with the sliders. Slide the wipe to compare before and after. Then explain what changed and why.", "Cambia la obra con los controles. Desliza la cortina para comparar antes y después. Luego explica qué cambió y por qué.")}</p>
+    <p>${I.T("Move the sliders to change the picture. Move the line to see before and after. Then tell what changed and why.", "Mueve los controles para cambiar la imagen. Mueve la línea para ver antes y después. Luego di qué cambió y por qué.")}</p>
     ${stepNav(I, band, hrefFor, "remix", arts, art, done)}
     <div class="am-remix-stage" data-gr-stage>
       <div class="am-remix-base">${raw(artSVG(art.id, { label }))}</div>

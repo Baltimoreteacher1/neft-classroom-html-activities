@@ -15,22 +15,22 @@ const lt = (k) => LENS_TEXT[k][uiLang() === "es" ? "es" : "en"];
 // One strategy per kind of mistake (tools/lp/site/listen-cast.mjs strategyFor names the code for each wrong choice).
 // Literal tr() keys, so gate G-12 checks every one has English and Spanish.
 const STRATEGY = {
-  notsaid: () => tr("strat.notsaid", "Find the words. If the passage or the speakers never say it, it is not the answer, even if it sounds true."),
-  reverse: () => tr("strat.reverse", "Your choice says the opposite. Look again for small words that flip meaning: not, more, less, before, after, warmer, cooler."),
-  wrongpart: () => tr("strat.wrongpart", "That detail is real, but it is about a different person, place or part. Find the part the question names, then check again."),
-  precise: () => tr("strat.precise", "Two ideas are close. Read the question word by word and find the exact detail it asks for."),
-  order: () => tr("strat.order", "Track the order. Listen or look for time words: first, next, then, after that, finally."),
-  narrow: () => tr("strat.narrow", "A main idea covers the whole thing. Check: does your choice fit every part, not just one detail?"),
-  overgen: () => tr("strat.overgen", "Your choice says more than the text. Does it really say all, always or every? Choose the answer that stays with what was said."),
-  proof: () => tr("strat.proof", "That is true, but it does not prove this point. Ask: does this detail show why the claim is right?"),
-  answer: () => tr("strat.answer", "That was said, but it answers a different question. Read the question again: who, what, where, when, why or how many?"),
-  math: () => tr("strat.math", "Check the numbers. Find each number again, then match the math to the question: how many more means subtract, each means divide."),
-  figurative: () => tr("strat.figurative", "These words have a special meaning here. Read the whole sentence around them and picture what it describes."),
-  purpose: () => tr("strat.purpose", "Ask why: why did the writer or speaker include this? What does it help them do?"),
-  story: () => tr("strat.story", "Think about the whole story: the problem, what changed and what the character learned."),
-  science: () => tr("strat.science", "Think like a scientist: what changed, what stayed the same and what the result showed."),
-  cause: () => tr("strat.cause", "A cause happens first and makes the effect happen. Look for because and so."),
-  general: () => tr("strat.general", "Go back to the passage or the recording and find the words that match the question."),
+  notsaid: () => tr("strat.notsaid", "Look for the words. If the passage or the speakers do not say it, it is not the answer, even if it sounds true."),
+  reverse: () => tr("strat.reverse", "Your choice says the opposite. Look for small words that change the meaning: not, more, less, before, after, warmer, cooler."),
+  wrongpart: () => tr("strat.wrongpart", "That detail is true, but it is about a different person, place or part. Find the part the question asks about. Then try again."),
+  precise: () => tr("strat.precise", "Two choices are close. Read each word in the question. Then find the exact detail it asks for."),
+  order: () => tr("strat.order", "Think about the order. Listen or look for time words: first, next, then, after that, finally."),
+  narrow: () => tr("strat.narrow", "A main idea fits all the parts. Does your choice fit every part, or only one detail?"),
+  overgen: () => tr("strat.overgen", "Your choice says too much. Did you see or hear all, always or every? Choose the answer that matches what was said."),
+  proof: () => tr("strat.proof", "That is true, but it does not prove this idea. Ask: does this detail show why the idea is right?"),
+  answer: () => tr("strat.answer", "That was said, but it answers a different question. Read the question again. Does it ask who, what, where, when, why or how many?"),
+  math: () => tr("strat.math", "Check the numbers. Find each number again. Then look at the question: how many more means subtract, and each means divide."),
+  figurative: () => tr("strat.figurative", "These words have a special meaning here. Read the whole sentence. What picture do you see in your mind?"),
+  purpose: () => tr("strat.purpose", "Ask why. Why did the writer or speaker say this? How does it help them?"),
+  story: () => tr("strat.story", "Think about the whole story. What was the problem? What changed? What did the character learn?"),
+  science: () => tr("strat.science", "Think like a scientist. What changed? What stayed the same? What did the result show?"),
+  cause: () => tr("strat.cause", "A cause happens first. It makes the effect happen. Look for because and so."),
+  general: () => tr("strat.general", "Go back to the passage or the recording. Find the words that match the question."),
 };
 if (app && data) init();
 
@@ -74,8 +74,8 @@ function init() {
   });
   const coachSay = (en, es) => coach.setMessage(uiLang() === "es" ? es : en);
   coachSay(
-    "Take your time. Every try builds stronger academic English.",
-    "Tómate tu tiempo. Cada intento fortalece tu inglés escolar.",
+    "Take your time. You can try again.",
+    "Tómate tu tiempo. Puedes intentar otra vez.",
   );
   const done = document.createElement("div");
   done.className = "q-card done-card";
@@ -120,8 +120,8 @@ function init() {
     list.hidden = false;
     coach.setMood("ready");
     coachSay(
-      `Question ${index + 1} of ${steps.length} — read carefully and check your clues.`,
-      `Pregunta ${index + 1} de ${steps.length}: lee con calma y revisa las pistas.`,
+      `${data.items ? "Question" : "Task"} ${index + 1} of ${steps.length}. Read it carefully. Then look for clues.`,
+      `${data.items ? "Pregunta" : "Tarea"} ${index + 1} de ${steps.length}. Lee con calma. Luego busca pistas.`,
     );
     render();
     const target = steps[index];
@@ -141,16 +141,16 @@ function init() {
     const growthLine =
       revised > 0
         ? uiLang() === "es"
-          ? `Revisaste y mejoraste ${revised} ${revised === 1 ? "pregunta" : "preguntas"} — ¡eso es aprender de verdad!`
-          : `You revised and stuck with ${revised} ${revised === 1 ? "question" : "questions"} — that is real language growth!`
+          ? `Intentaste otra vez ${revised} ${revised === 1 ? "pregunta" : "preguntas"}. ¡Seguiste adelante!`
+          : `You tried ${revised} ${revised === 1 ? "question" : "questions"} again. You kept going!`
         : uiLang() === "es"
-          ? "Completaste toda la práctica con calma y precisión."
-          : "You finished the whole set with calm focus and precision.";
+          ? "Llegaste al final. ¡Buen trabajo!"
+          : "You got to the end. Good work!";
     done.innerHTML =
       art +
       (data.items
-        ? `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="stat">${right} / ${total}</p><p class="lp-done-growth">${escapeHtml(growthLine)}</p><p>${escapeHtml(tr("practice.firstTry", "Right on the first try. Every question you tried again counts as practice too."))}</p>${languageReport()}`
-        : `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="lp-done-growth">${escapeHtml(growthLine)}</p><p>${escapeHtml(tr("practice.checkNext", "Look back at your checklist. Which part will you practice next time?"))}</p>`);
+        ? `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="stat">${right} / ${total}</p><p class="lp-done-growth">${escapeHtml(growthLine)}</p><p>${escapeHtml(tr("practice.firstTry", "You got this many right on the first try. Trying again is good practice too."))}</p>${languageReport()}`
+        : `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="lp-done-growth">${escapeHtml(growthLine)}</p><p>${escapeHtml(tr("practice.checkNext", "Look at your checklist again. Which part will you practice next time?"))}</p>`);
     // CSP allows no inline style attributes: meter widths are set through the CSSOM.
     for (const m of $$(".lr-meter [data-pct]", done)) m.style.width = `${m.dataset.pct}%`;
     const doneCoach = mountCoach($("[data-done-coach]", done), { domain: kind, progress: 100, mood: "celebrate" });
@@ -220,9 +220,9 @@ function init() {
   /** What went well and what to practice next, from this visit only (nothing is sent). */
   function languageReport() {
     const bandName = {
-      "1-2": tr("report.b12", "Levels 1–2 questions"),
-      "3-4": tr("report.b34", "Levels 3–4 questions"),
-      5: tr("report.b5", "Level 5 questions"),
+      "1-2": tr("report.b12", "Easier questions"),
+      "3-4": tr("report.b34", "Harder questions"),
+      5: tr("report.b5", "Hardest questions"),
     };
     const bands = ["1-2", "3-4", "5"]
       .map((b) => {
@@ -240,12 +240,12 @@ function init() {
     if (kind === "reading" && report.proofTotal)
       facts.push(`${escapeHtml(tr("report.proofFound", "Sentences you found as proof"))}: <strong>${report.proofFound} / ${report.proofTotal}</strong>`);
     if (stage) facts.push(`${escapeHtml(tr("report.replays", "Lines you replayed"))}: <strong>${stage.stats.replays}</strong>`);
-    if (report.hints) facts.push(`${escapeHtml(tr("report.hints", "Strategies you opened"))}: <strong>${report.hints}</strong>`);
+    if (report.hints) facts.push(`${escapeHtml(tr("report.hints", "Tips you opened"))}: <strong>${report.hints}</strong>`);
     const weakest = bands.filter((x) => x.right < x.n).sort((a, b) => a.right / a.n - b.right / b.n)[0];
     const topTip = [...report.tips.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
     const next = weakest
-      ? `${escapeHtml(tr("report.nextBand", "Next time, spend extra time on these:"))} <strong>${escapeHtml(bandName[weakest.b])}</strong>.${topTip ? ` ${escapeHtml(tr("report.nextTip", "A strategy to practice:"))} ${escapeHtml((STRATEGY[topTip] || STRATEGY.general)())}` : ""}`
-      : escapeHtml(tr("report.allRight", "Every question right on the first try. Try a set from the next grade band, or answer out loud in full sentences."));
+      ? `${escapeHtml(tr("report.nextBand", "Next time, practice these more:"))} <strong>${escapeHtml(bandName[weakest.b])}</strong>.${topTip ? ` ${escapeHtml(tr("report.nextTip", "Try this tip:"))} ${escapeHtml((STRATEGY[topTip] || STRATEGY.general)())}` : ""}`
+      : escapeHtml(tr("report.allRight", "You got every question right on the first try. Next, try a set for a higher grade, or say your answers out loud in full sentences."));
     return `<section class="lang-report" aria-labelledby="lr-${data.id}"><h3 id="lr-${data.id}">${escapeHtml(tr("report.title", "Your language report"))}</h3><ul class="lr-bands">${rows}</ul>${facts.length ? `<ul class="lr-facts">${facts.map((f) => `<li>${f}</li>`).join("")}</ul>` : ""}<p class="lr-next">${next}</p><p class="no-print"><button type="button" class="btn small secondary" data-print>${escapeHtml(tr("report.print", "Print my report"))}</button></p></section>`;
   }
   function restart() {
@@ -364,7 +364,7 @@ function init() {
       showEvidence(item);
       msg.textContent = tr("stage.proofYes", "Yes! Those words prove the answer.");
       coach.setMood("right");
-      coachSay("You found the proof. That is how strong readers answer.", "Encontraste la prueba. Así responden los buenos lectores.");
+      coachSay("You found the proof. Good readers do that.", "Encontraste la prueba. Los buenos lectores hacen eso.");
       endProving();
       $(".prove-actions", fb)?.remove();
       if (!inView(card)) setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 700);
@@ -388,7 +388,7 @@ function init() {
     const box = document.createElement("div");
     box.className = "prove no-print";
     if (kind === "listening") {
-      box.innerHTML = `<p><strong>${escapeHtml(tr("stage.proveIt", "Prove it."))}</strong> ${escapeHtml(tr("stage.proveListen", "Hear the line where the answer was said."))}</p><div class="btn-row"><button type="button" class="btn small secondary" data-proof-hear>${escapeHtml(tr("stage.hearProof", "Hear the proof"))}</button><button type="button" class="btn small ghost" data-proof-read>${escapeHtml(tr("stage.readProof", "Read the proof"))}</button></div>`;
+      box.innerHTML = `<p><strong>${escapeHtml(tr("stage.proveIt", "Prove it."))}</strong> ${escapeHtml(tr("stage.proveListen", "Listen to the line that has the answer."))}</p><div class="btn-row"><button type="button" class="btn small secondary" data-proof-hear>${escapeHtml(tr("stage.hearProof", "Hear the proof"))}</button><button type="button" class="btn small ghost" data-proof-read>${escapeHtml(tr("stage.readProof", "Read the proof"))}</button></div>`;
       fb.append(box);
       $("[data-proof-hear]", box).addEventListener("click", () => {
         report.proofShown++;
@@ -444,7 +444,7 @@ function init() {
         fb.innerHTML = `<strong>${escapeHtml(tr("practice.yes", "Yes."))}</strong> ${escapeHtml(choice.why)}`;
         if (item.evidence?.length) offerProof(item, card, fb);
         coach.setMood("right");
-        coachSay("Nice work! You used the evidence to find it.", "¡Buen trabajo! Usaste la evidencia para encontrarla.");
+        coachSay("Nice work! You found the answer.", "¡Buen trabajo! Encontraste la respuesta.");
       } else {
         btn.classList.add("wrong");
         btn.disabled = true;
@@ -454,14 +454,14 @@ function init() {
           kind === "listening"
             ? `<button type="button" class="btn small ghost" data-replay-hint>${escapeHtml(tr("stage.replaySlow", "Play it again slowly"))}</button>`
             : "";
-        fb.innerHTML = `<strong>${escapeHtml(tr("practice.notQuite", "Not quite."))}</strong> ${escapeHtml(choice.why)} <span>${escapeHtml(tr("practice.tryAgain", "Try again"))}.</span><details class="lp-strategy-hint"><summary>${escapeHtml(tr("stage.strategyQ", "Need a strategy?"))}</summary><p>${escapeHtml(tip)}</p>${replay}</details>`;
+        fb.innerHTML = `<strong>${escapeHtml(tr("practice.notQuite", "Not quite."))}</strong> ${escapeHtml(choice.why)} <span>${escapeHtml(tr("practice.tryAgain", "Try again"))}.</span><details class="lp-strategy-hint"><summary>${escapeHtml(tr("stage.strategyQ", "Need a tip?"))}</summary><p>${escapeHtml(tip)}</p>${replay}</details>`;
         report.tips.set(choice.tip || "general", (report.tips.get(choice.tip || "general") || 0) + 1);
         fb.querySelector("[data-replay-hint]")?.addEventListener("click", () => {
           $("[data-speed=\"0.75\"]", app)?.click();
           stage?.playLines(data.script.map((_, i) => i));
         });
         coach.setMood("retry");
-        coachSay("Not yet — read the clue and try another choice!", "Todavía no: lee la pista e intenta otra opción.");
+        coachSay("Not yet. Read the hint. Then try another choice.", "Todavía no. Lee la pista. Luego intenta otra opción.");
         fb.querySelector(".lp-strategy-hint")?.addEventListener("toggle", (ev) => {
           if (ev.target.open) {
             report.hints++;
@@ -508,7 +508,7 @@ function init() {
       reading = true;
       coach.setMood("listening");
       coach.setTalking(true);
-      coachSay("Listening to the passage — follow the highlighted sentence.", "Escuchando el texto: sigue la oración resaltada.");
+      coachSay("Listen to the passage. Follow the highlighted sentence.", "Escucha el texto. Sigue la oración resaltada.");
       label.textContent = tr("practice.stop", "Stop");
       const parts = $$(".passage h2, .passage .sentence", app).map((el) => ({ el, text: el.textContent }));
       speech.speakChunks(parts, {
@@ -543,7 +543,7 @@ function init() {
           onStart: () => {
             coach.setMood("listening");
             coach.setTalking(true);
-            coachSay("Listen closely — you can replay any line.", "Escucha con atención: puedes repetir cualquier línea.");
+            coachSay("Listen closely. You can play any line again.", "Escucha con atención. Puedes repetir cualquier línea.");
           },
           onStop: () => {
             coach.setTalking(false);
@@ -598,7 +598,7 @@ function init() {
   const saved = Number(store.get(`pos:${data.id}`, 0)) || 0;
   if (saved > 0 && saved < steps.length) {
     index = saved;
-    toast(`${tr("practice.resumed", "Picked up where you left off")}: ${saved + 1} / ${steps.length}`);
+    toast(`${tr("practice.resumed", "You are back where you stopped")}: ${saved + 1} / ${steps.length}`);
   }
   render();
 }
@@ -680,7 +680,7 @@ function recorder(box) {
   function startThink() {
     clear();
     let left = think;
-    stage.innerHTML = `<div class="rec-timer"><div class="ring" data-ring aria-hidden="true"><span class="countdown" data-left>${left}</span></div><div><p class="label">${escapeHtml(tr("practice.think", "Think time"))}</p><p class="muted">${escapeHtml(tr("stage.thinkTip", "Plan it in your head: your answer, one reason, one detail."))}</p><button type="button" class="btn small secondary" data-ready>${escapeHtml(tr("practice.skipThink", "I'm ready"))}</button></div></div>`;
+    stage.innerHTML = `<div class="rec-timer"><div class="ring" data-ring aria-hidden="true"><span class="countdown" data-left>${left}</span></div><div><p class="label">${escapeHtml(tr("practice.think", "Think time"))}</p><p class="muted">${escapeHtml(tr("stage.thinkTip", "Plan in your head. Think of your answer, one reason and one detail."))}</p><button type="button" class="btn small secondary" data-ready>${escapeHtml(tr("practice.skipThink", "I'm ready"))}</button></div></div>`;
     $("[data-ready]", stage).addEventListener("click", startRecording);
     const ring = $("[data-ring]", stage);
     ring.style.setProperty("--p", "100");
@@ -702,7 +702,7 @@ function recorder(box) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      stage.innerHTML = `<div class="rec-note" role="status"><p class="rec-note-title">${escapeHtml(tr("rec.micOff", "The microphone is off."))}</p><p>${escapeHtml(tr("rec.micOffNext", "Click the lock icon next to the web address and allow the microphone. Then try again. You can also say your answer out loud, then open the sample answers."))}</p><button type="button" class="btn small" data-retry>${ico("mic")}<span>${escapeHtml(tr("practice.tryAgain", "Try again"))}</span></button></div>`;
+      stage.innerHTML = `<div class="rec-note" role="status"><p class="rec-note-title">${escapeHtml(tr("rec.micOff", "The microphone is off."))}</p><p>${escapeHtml(tr("rec.micOffNext", "Click the lock icon next to the web address. Allow the microphone. Then try again. You can also say your answer out loud and then open the sample answers."))}</p><button type="button" class="btn small" data-retry>${ico("mic")}<span>${escapeHtml(tr("practice.tryAgain", "Try again"))}</span></button></div>`;
       $("[data-retry]", stage).addEventListener("click", startThink);
       return;
     }
@@ -719,7 +719,7 @@ function recorder(box) {
     };
     rec.start();
     let elapsed = 0;
-    stage.innerHTML = `<div class="rec-timer is-rec"><div class="ring" data-ring aria-hidden="true"><span class="countdown" data-elapsed>0</span></div><div><p><span class="rec-dot" aria-hidden="true"></span> ${escapeHtml(tr("stage.recordingNow", "Recording"))} · <span data-elapsed-text>0</span> / ${respond}s</p><div class="mic-level" aria-hidden="true"><span data-level></span></div><p class="muted" data-mic-hint>${escapeHtml(tr("stage.micHint", "Speak up: the bar moves when the microphone hears you."))}</p><button type="button" class="btn small" data-stop>${ico("stop")}<span>${escapeHtml(tr("practice.stop", "Stop"))}</span></button></div></div>`;
+    stage.innerHTML = `<div class="rec-timer is-rec"><div class="ring" data-ring aria-hidden="true"><span class="countdown" data-elapsed>0</span></div><div><p><span class="rec-dot" aria-hidden="true"></span> ${escapeHtml(tr("stage.recordingNow", "Recording"))} · <span data-elapsed-text>0</span> / ${respond}s</p><div class="mic-level" aria-hidden="true"><span data-level></span></div><p class="muted" data-mic-hint>${escapeHtml(tr("stage.micHint", "Speak clearly. The bar moves when the microphone hears you."))}</p><button type="button" class="btn small" data-stop>${ico("stop")}<span>${escapeHtml(tr("practice.stop", "Stop"))}</span></button></div></div>`;
     $("[data-stop]", stage).addEventListener("click", stop);
     $("[data-stop]", stage).focus();
     const ring = $("[data-ring]", stage);
@@ -796,7 +796,7 @@ function recorder(box) {
         .join("")}</fieldset>`;
     const compare =
       takes.length > 1
-        ? `<p class="note take-compare">${escapeHtml(tr("practice.compareTries", "Play your first try and your newest try. What sounds better now? One more word, a detail, a because?"))}</p>`
+        ? `<p class="note take-compare">${escapeHtml(tr("practice.compareTries", "Play your first try. Then play your newest try. What sounds better now? Did you add a word, a detail or because?"))}</p>`
         : "";
     stage.innerHTML = `<ol class="takes">${rows}</ol>${compare}${list}<p class="take-progress" aria-live="polite"></p><div class="btn-row"><button type="button" class="btn small" data-again>${ico("mic")}<span>${escapeHtml(tr("practice.tryAgain", "Try again"))}</span></button><a class="btn small secondary" href="${latest.url}" download="my-answer-${card.dataset.task}-try${tryNo}.${latest.ext}">${escapeHtml(tr("practice.download", "Download my recording"))}</a></div><p class="muted">${escapeHtml(tr("practice.recordingPrivate", "Your recording stays on this device. It is never uploaded."))}</p>`;
     const progress = $(".take-progress", stage);
@@ -897,8 +897,8 @@ function writing(task) {
       n < min
         ? tr("practice.keepGoing", "Keep going.")
         : n > max
-          ? tr("practice.tooLong", "That is more than the goal. Check that every sentence helps.")
-          : tr("practice.inRange", "Right in the goal range.");
+          ? tr("practice.tooLong", "You wrote more words than the goal. Read each sentence. Does it help?")
+          : tr("practice.inRange", "Good length. You met the word goal.");
     count.textContent = `${n} ${tr("practice.words", "words")} (goal: ${min}–${max}). ${status}`;
   };
   area.addEventListener("input", () => {
@@ -920,7 +920,7 @@ function writing(task) {
     build.addEventListener("click", () => {
       const notes = orgFields.map((f) => f.value.trim()).filter(Boolean);
       if (!notes.length) {
-        msg.textContent = tr("stage.planFirst", "Write a few words in the plan first.");
+        msg.textContent = tr("stage.planFirst", "First, write a few words in the plan.");
         orgFields[0].focus();
         return;
       }
@@ -933,7 +933,7 @@ function writing(task) {
       update();
       save();
       area.focus();
-      msg.textContent = tr("stage.draftMade", "Your plan is now a first draft. Join the ideas with connecting words like because, for example and however.");
+      msg.textContent = tr("stage.draftMade", "Your plan is now a first draft. Next, join your ideas with words like because, for example and however.");
     });
     org.append(build, msg);
   }
@@ -956,7 +956,7 @@ function writing(task) {
   const connWrap = document.createElement("div");
   connWrap.className = "lp-connectors no-print";
   const connectors = ["First,", "Next,", "Because", "For example,", "In addition,", "However,", "Finally,"];
-  connWrap.innerHTML = `<span class="lp-connectors-label">${escapeHtml(uiLang() === "es" ? "Conectores académicos (toca para agregar):" : "Power connectors (tap to add):")}</span>${connectors.map((c) => `<button type="button" class="lp-conn-chip" data-conn="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}`;
+  connWrap.innerHTML = `<span class="lp-connectors-label">${escapeHtml(uiLang() === "es" ? "Palabras de enlace (toca una para agregarla):" : "Connecting words (tap one to add it):")}</span>${connectors.map((c) => `<button type="button" class="lp-conn-chip" data-conn="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}`;
   for (const cb of $$("[data-conn]", connWrap)) {
     cb.addEventListener("click", () => {
       const word = cb.dataset.conn;

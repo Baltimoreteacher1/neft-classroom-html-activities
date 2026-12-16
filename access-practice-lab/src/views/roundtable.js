@@ -20,7 +20,7 @@ export function roundtableHTML(ctx) {
   const canUnlock = paraphraseA.trim().length >= 3 && paraphraseB.trim().length >= 3;
 
   return html`<section class="panel" style="margin:1.25rem 0;border:2px solid #17324d;" aria-labelledby="rtTitle">
-    <p class="eyebrow">${I.T("3-Seat Roundtable · Academic Synthesis", "Mesa redonda de 3 asientos · Síntesis académica")}</p> <!-- ES-REVIEW -->
+    <p class="eyebrow">${I.T("Three Seats · Put the Ideas Together", "Tres asientos · Unan las ideas")}</p> <!-- ES-REVIEW -->
     <h2 id="rtTitle" style="margin:0 0 .5rem;">${I.T("Listen, Paraphrase, Then Take Your Seat", "Escucha, parafrasea y toma tu asiento")}</h2> <!-- ES-REVIEW -->
 
     <div style="text-align:center;margin:.75rem 0;">
@@ -58,7 +58,7 @@ export function roundtableHTML(ctx) {
 
     ${unlocked ? html`<div class="panel" style="margin-top:1rem;background:#eaf4f4;border:1.5px solid #1fa6a2;">
       <h3 style="margin-top:0;">${I.T("Stage 2: Your Seat at the Table", "Etapa 2: Tu asiento en la mesa")}</h3> <!-- ES-REVIEW -->
-      <label for="rtClaim">${I.T("State and defend your synthesis claim:", "Expresa y defiende tu afirmación:")}</label>
+      <label for="rtClaim">${I.T("Tell what your group thinks and why:", "Digan lo que piensa su grupo y por qué:")}</label>
       <textarea id="rtClaim" class="is-fib-input" style="width:100%;min-height:74px;margin:.5rem 0;" data-rt-claim>${studentClaim}</textarea>
       <div class="is-actions">
         <button type="button" class="btn small" data-rt-say-claim>${icon("volume")} ${I.T("Hear My Claim", "Escuchar mi afirmación")}</button>

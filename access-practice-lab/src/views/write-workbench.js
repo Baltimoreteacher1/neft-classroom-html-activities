@@ -61,11 +61,11 @@ export function workbenchHTML(I, state, stage, analyzed) {
   return html`<details class="wrt-workbench no-print" id="wrt-workbench" data-workbench>
     <summary>${I.T("Sentence workbench", "Taller de oraciones")}</summary>
     <div class="wrt-workbench-body">
-      <p>${I.T("Choose one sentence from your draft. Try a change, compare both versions, then decide what to keep.", "Elige una oración de tu borrador. Prueba un cambio, compara las dos versiones y decide qué conservar.")}</p>
+      <p>${I.T("Pick one sentence from your writing. Try a change. Look at both sentences. Then pick the one you like.", "Elige una oración de tu texto. Prueba un cambio. Mira las dos oraciones. Luego elige la que más te guste.")}</p>
       <details class="wrt-workbench-example"><summary>${I.T("See a revision example", "Ver un ejemplo de revisión")}</summary>
         <p lang="en"><b>${I.T("Before", "Antes")}:</b> The path was wet.</p>
         <p lang="en"><b>${I.T("After", "Después")}:</b> After the rain, puddles covered the path beside the garden.</p>
-        <p>${I.T("The added details help a reader picture when and where. Add only details supported by your source or story.", "Los detalles añadidos ayudan al lector a imaginar cuándo y dónde. Añade solo detalles respaldados por tu fuente o tu historia.")}</p>
+        <p>${I.T("The new details tell when and where. Add only details that are true in your source or story.", "Los detalles nuevos dicen cuándo y dónde. Añade solo detalles que son ciertos en tu fuente o historia.")}</p>
       </details>
       <label class="field"><span>${I.T("1. Choose your sentence", "1. Elige tu oración")}</span>
         <select data-workbench-pick data-nsr-ignore ${disabled(!spans.length)}>
@@ -88,7 +88,7 @@ export function workbenchHTML(I, state, stage, analyzed) {
         <button type="button" class="btn" data-workbench-reset>${I.T("Reload sentences", "Volver a cargar las oraciones")}</button>
         ${w.undo ? html`<button type="button" class="btn" data-workbench-undo>${I.T("Undo last change", "Deshacer el último cambio")}</button>` : ""}
       </div>
-      <p class="fine" id="wrt-workbench-status" data-workbench-status role="status">${stale ? I.T("Your draft changed. Reload the sentences before applying this revision. Your trial wording stays here until you reload.", "Tu borrador cambió. Vuelve a cargar las oraciones antes de aplicar esta revisión. Tu prueba se queda aquí hasta que las vuelvas a cargar.") : I.T("Only the sentence you choose will change. Saved draft versions stay in your history.", "Solo cambiará la oración que elijas. Las versiones guardadas del borrador permanecen en el historial.")}</p>
+      <p class="fine" id="wrt-workbench-status" data-workbench-status role="status">${stale ? I.T("Your writing changed. Load the sentences again first. Then use this change. Your new words stay here.", "Tu texto cambió. Primero carga las oraciones otra vez. Luego usa este cambio. Tus palabras nuevas se quedan aquí.") : I.T("Only this sentence will change. Your old versions stay saved.", "Solo cambiará esta oración. Tus versiones anteriores siguen guardadas.")}</p>
     </div>
   </details>`;
 }

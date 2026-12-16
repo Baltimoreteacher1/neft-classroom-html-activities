@@ -167,7 +167,7 @@ export const build = {
         <div
           class="wl-tray"
           role="group"
-          aria-label="${I.S("Word parts. Press one to add it, or drag it to a slot.", "Partes de palabras. Pulsa una para agregarla o arrástrala a un espacio.")}"
+          aria-label="${I.S("Word parts. Press a part to add it. You can drag it too.", "Partes de palabras. Presiona una parte para añadirla. También puedes arrastrarla.")}"
         >
           ${left.map((f) => html`<button type="button" class="wl-tile" data-wl-tile="${f}" data-drag="${f}" draggable="true"><b>${f}</b>${level === "A" || b.hint ? html`<small>${morphemeOf(f).m}</small>` : ""}</button>`)}
         </div>
@@ -202,12 +202,12 @@ export const build = {
                   false,
                   res.other
                     ? I.T(
-                        `Those parts spell ${res.text}, a real word, but it means something else. Read the meaning again.`,
-                        `Esas partes forman ${res.text}, una palabra real, pero significa otra cosa. Lee otra vez el significado.`,
+                        `You made ${res.text}. It is a real word, but it means something else. Read the meaning again.`,
+                        `Formaste ${res.text}. Es una palabra real, pero significa otra cosa. Lee el significado otra vez.`,
                       )
                     : I.T(
-                        `Those parts spell “${res.text}”. That is not a word we know. Try a different order or different parts.`,
-                        `Esas partes forman «${res.text}». No es una palabra conocida. Prueba otro orden u otras partes.`,
+                        `You made “${res.text}”. We do not know that word. Try a new order or new parts.`,
+                        `Formaste “${res.text}”. No conocemos esa palabra. Prueba otro orden u otras partes.`,
                       ),
                 )
             : ""
@@ -537,7 +537,7 @@ export const detective = {
       </p>
       ${level === "A" ? html`<p class="fine">${icon("bulb")} ${I.T(`Look for a ${tEn.toLowerCase()}: ${tHow}`, `Busca una ${tEs.toLowerCase()}: la lectura te dirá el significado.`)}</p>` : ""}
       <p class="fine" id="wl-d-help">
-        ${I.T("Press the parts of the passage that hold the clue. Press again to take one back.", "Pulsa las partes del texto que tienen la pista. Púlsala otra vez para quitarla.")}
+        ${I.T("Press the words that give a clue. Press again to take one back.", "Presiona las palabras que dan una pista. Presiona otra vez para quitar una.")}
       </p>
       <div class="wl-chunks" role="group" aria-describedby="wl-d-help">
         ${c.chunks.map((ch, i) => html`<button type="button" class="wl-chunk ${d.picked.includes(i) ? "is-picked" : ""} ${d.clue ? (c.clue.includes(i) ? "is-clue" : "") : ""}" data-wl-chunk="${i}" aria-pressed="${String(d.picked.includes(i))}" ${d.clue?.ok ? "disabled" : ""}>${ch}</button>`)}
@@ -556,7 +556,7 @@ export const detective = {
             </div>`
           : ""
       }
-      ${d.clue && !clueOk ? feedback(false, d.clue.extra.length && !d.clue.hit.length ? I.T("Those parts do not tell you what the word means. Look again for words that explain it.", "Esas partes no dicen qué significa la palabra. Busca otra vez palabras que la expliquen.") : I.T("You found part of it. Check for more, or for a part you do not need.", "Encontraste una parte. Busca más o quita una parte que no hace falta.")) : ""}
+      ${d.clue && !clueOk ? feedback(false, d.clue.extra.length && !d.clue.hit.length ? I.T("Those words do not tell what it means. Look for words that explain it.", "Esas palabras no dicen lo que significa. Busca palabras que lo expliquen.") : I.T("You found part of it. Is there more? Did you pick too much?", "Encontraste una parte. ¿Hay más? ¿Elegiste demasiado?")) : ""}
       ${
         clueOk
           ? html`${feedback(true, html`${I.T(tEn, tEs)}: ${I.T(tHow, "El texto da la información para entender la palabra.")}`)}
@@ -650,7 +650,7 @@ export const frayer = {
           ${I.T("Pick a word for your Frayer card", "Elige una palabra para tu tarjeta Frayer")}
         </h2>
         <p>
-          ${I.T("A Frayer card shows what you know about a word in four boxes. Pick a word from your garden, or choose one in Explore.", "Una tarjeta Frayer muestra lo que sabes de una palabra en cuatro cuadros. Elige una palabra de tu jardín o escoge una en Explorar.")}
+          ${I.T("Show what you know about a word in four boxes. Pick a word from your garden, or find one in Explore.", "Muestra lo que sabes de una palabra en cuatro cuadros. Elige una palabra de tu jardín o busca una en Explorar.")}
         </p>
         <div class="wl-chips">
           ${sugg.map((x) => html`<a class="wl-chip-link" href="${wlHref(`frayer/${x.id}`, ctx.band)}">${x.w}${st.frayer[x.id] && frayerStatus(st.frayer[x.id], x).done ? html` ${icon("check")}` : ""}</a>`)}
@@ -671,7 +671,7 @@ export const frayer = {
         ${I.T("Frayer card:", "Tarjeta Frayer:")} <b>${w.w}</b> ${speakBtn(I, w.w)}
       </h2>
       <p class="wl-def fine">
-        ${I.T("Say it in your own words. Do not use the word itself in your definition.", "Dilo con tus palabras. No uses la palabra misma en tu definición.")}
+        ${I.T("Tell what it means in your own words. Do not use the word itself.", "Di lo que significa con tus propias palabras. No uses la misma palabra.")}
       </p>
       <div class="wl-frayer-grid">
         ${BOXES.map(
@@ -696,7 +696,7 @@ ${rec[k] || ""}</textarea>
         status.done && depthOf(w).no
           ? html`<p class="wl-ex">
               <b>${I.T("Compare your non-example:", "Compara tu no ejemplo:")}</b> ${depthOf(w).no}${showEs(I, level) && depthOf(w).noe ? html` <span class="wl-es" lang="es">${depthOf(w).noe}</span>` : ""}
-              ${I.T("Is yours a near miss like this, or too different to teach anything?", "¿El tuyo se parece a este, o es tan distinto que no enseña nada?")}
+              ${I.T("Is yours almost right, like this one? Or is it too different to help?", "¿La tuya es casi correcta, como esta? ¿O es demasiado diferente para ayudar?")}
             </p>`
           : ""
       }

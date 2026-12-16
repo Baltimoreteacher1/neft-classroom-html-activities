@@ -264,10 +264,10 @@ export function recapHTML(I, t, cs) {
   ];
   return html`<section class="panel slx-recap" aria-labelledby="slxRecapTitle">
     <h2 id="slxRecapTitle">
-      ${I.T("Your investigation, step by step", "Tu investigación, paso a paso")}
+      ${I.T("Your experiment, step by step", "Tu experimento, paso a paso")}
     </h2>
     <p class="fine">
-      ${I.T("Everything here is your own work. Look at it before you answer the questions below.", "Todo esto es tu propio trabajo. Míralo antes de responder las preguntas de abajo.")}
+      ${I.T("This is all your own work. Read it first. Then answer the questions below.", "Todo esto es tu propio trabajo. Primero léelo. Luego responde las preguntas de abajo.")}
     </p>
     <ol class="slx-recap-strip">
       ${items}

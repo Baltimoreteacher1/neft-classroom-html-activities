@@ -28,7 +28,7 @@ function sideBySideHTML(key, I) {
           ${I.T("Model: when each word was said", "Modelo: cuándo se dijo cada palabra")}
         </figcaption>
         ${rhythm ? raw(waveformSVG(rhythm.env)) : html`<p class="fine">${I.T("Play the model line to see its rhythm here.", "Reproduce la frase modelo para ver su ritmo aquí.")}</p>`}
-        ${rhythm && !rhythm.fromVoice ? html`<p class="fine">${I.T("This voice did not report word times, so the rhythm is spread by word length.", "Esta voz no informó los tiempos de las palabras, así que el ritmo se reparte según la longitud de las palabras.")}</p>` : ""}
+        ${rhythm && !rhythm.fromVoice ? html`<p class="fine">${I.T("This voice did not give word times. The picture is a guess from how long each word is.", "Esta voz no dio los tiempos de las palabras. El dibujo es un cálculo según el largo de cada palabra.")}</p>` : ""}
       </figure>
       <figure class="compare-cell">
         <figcaption>${I.T("You", "Tú")} · ${take.seconds}s</figcaption>
@@ -36,7 +36,7 @@ function sideBySideHTML(key, I) {
       </figure>
     </div>
     <p class="fine">
-      ${I.T("Look for the same groups of words and the same pauses. Matching the rhythm matters more than matching the speed.", "Busca los mismos grupos de palabras y las mismas pausas. Seguir el ritmo importa más que la velocidad.")}
+      ${I.T("Look for the same groups of words and the same stops. Your speed does not matter much.", "Busca los mismos grupos de palabras y las mismas pausas. Tu velocidad no importa mucho.")}
     </p>`;
 }
 
@@ -57,7 +57,7 @@ export function shadowHTML(ctx, I, id) {
           </p>
           <h1 tabindex="-1">${title}</h1>
           <p class="lead">
-            ${I.T("Hear the line, then say it the same way: the same word groups, the same pauses. Record, then look at the two shapes side by side.", "Escucha la frase y dila de la misma manera: los mismos grupos de palabras y las mismas pausas. Graba y mira las dos formas una al lado de la otra.")}
+            ${I.T("Listen to the line. Say it the same way. Stop where the voice stops. Record. Then look at the two shapes.", "Escucha la línea. Dila de la misma manera. Para donde para la voz. Graba. Luego mira las dos formas.")}
           </p>
           <p class="fine">
             ${I.T(`${done.length} of ${set.lines.length} lines shadowed on this device.`, `${done.length} de ${set.lines.length} frases imitadas en este dispositivo.`)}

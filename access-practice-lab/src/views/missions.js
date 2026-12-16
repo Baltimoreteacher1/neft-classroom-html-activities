@@ -47,7 +47,7 @@ function hubHTML(ctx, index, studio) {
       domain: "d-missions",
       eyebrow: I.T(`Grades ${ctx.band.replace("-", "–")} · ${list.length} missions`, `Grados ${ctx.band.replace("-", "–")} · ${list.length} misiones`),
       title: I.T("Academic Missions", "Misiones académicas"),
-      lead: I.T("Investigations that use all four skills. You listen, read, make a decision that changes what you learn, speak, and write — with your evidence in hand.", "Investigaciones que usan las cuatro destrezas. Escuchas, lees, tomas una decisión que cambia lo que aprendes, hablas y escribes, con tu evidencia en mano."),
+      lead: I.T("In a mission, you listen, read, speak and write. You find proof. Then you make a choice that changes what you learn.", "En una misión escuchas, lees, hablas y escribes. Buscas pruebas. Luego tomas una decisión que cambia lo que aprendes."),
       art: `${ART}/studio-mission.svg`,
       loop: [I.T("Listen", "Escuchar"), I.T("Read", "Leer"), I.T("Decide", "Decidir"), I.T("Speak", "Hablar"), I.T("Write", "Escribir")],
       i18n: I,
@@ -64,11 +64,11 @@ function hubHTML(ctx, index, studio) {
               <span class="mc-skills" aria-label="${I.S("Uses listening, reading, a decision, speaking and writing", "Usa escuchar, leer, una decisión, hablar y escribir")}">${["Listening", "Reading", "Decision", "Speaking", "Writing"].map(skillIcon)}</span></span>
             </a>`)}
           </div></section>`
-        : html`<section class="panel empty-state"><img src="${ART}/empty.svg" alt="" width="480" height="300" /><h2>${I.T("No missions for this grade band yet", "Todavía no hay misiones para este grupo de grados")}</h2><p>${I.T("Switch grade band from the menu to see the missions that are ready.", "Cambia el grupo de grados en el menú para ver las misiones que están listas.")}</p></section>`
+        : html`<section class="panel empty-state"><img src="${ART}/empty.svg" alt="" width="480" height="300" /><h2>${I.T("No missions for this grade band yet", "Todavía no hay misiones para este grupo de grados")}</h2><p>${I.T("Change your grade in the menu to see the missions that are ready.", "Cambia tu grado en el menú para ver las misiones que están listas.")}</p></section>`
     }
     ${avatarPanelHTML(I, studio, getEngagement(ctx.prefs).look)}
     <p class="disclaimer">
-      ${I.T("Missions are classroom practice, not WIDA assessment simulations. What you do alone and what you do with help are recorded separately.", "Las misiones son práctica de clase, no simulaciones de evaluaciones de WIDA. Lo que haces por tu cuenta y lo que haces con ayuda se registra por separado.")}
+      ${I.T("Missions are class practice. They are not WIDA tests. We keep the work you do alone and the work you do with help in two lists.", "Las misiones son práctica de clase. No son pruebas de WIDA. Guardamos en dos listas el trabajo que haces solo y el que haces con ayuda.")}
     </p>`;
 }
 
@@ -114,7 +114,7 @@ function evidenceHTML(t, ms) {
   const picked = new Set(a.picks || []);
   return html`<fieldset class="mission-q">
     <legend><span class="q-n">${I.T("Collect evidence", "Reúne evidencia")}</span><span class="q-text">${t.q}</span></legend>
-    <p class="fine">${I.T("Choose every statement that supports the idea. Statements you choose correctly go on your evidence board.", "Elige todas las afirmaciones que apoyan la idea. Las que elijas correctamente van a tu tablero de evidencia.")}</p>
+    <p class="fine">${I.T("Pick every sentence that backs up the idea. The ones you get right go on your board.", "Elige todas las oraciones que apoyan la idea. Las que aciertas van a tu tablero.")}</p>
     <div class="choices">${t.pool.map((e) => html`<label class="choice choice-card is-check ${a.done && e.supports ? "is-right" : picked.has(e.id) ? "is-on" : ""}"><input type="checkbox" value="${e.id}" data-ev="${t.id}" ${picked.has(e.id) ? raw("checked") : ""} ${a.done ? raw("disabled") : ""} ${IGN} /><span class="choice-letter" aria-hidden="true">${icon("check")}</span><span>${e.text}</span></label>`)}</div>
     ${!a.done ? html`<button type="button" class="btn btn-primary btn-check" data-check-ev="${t.id}" ${picked.size ? "" : raw("disabled")}>${I.T("Check my evidence", "Comprobar mi evidencia")}</button>` : ""}
     ${feedbackBox(a.revealed ? "shown" : a.done ? "right" : "hint", a.msg, a.revealed ? I.T("Here are the supporting statements", "Aquí están las afirmaciones de apoyo") : a.done ? I.T("On your evidence board", "En tu tablero de evidencia") : I.T("Not yet", "Todavía no"))}
@@ -134,11 +134,11 @@ function studioTaskHTML(t, ms, mission, band, suggestedStage = "") {
   return html`<div class="studio-task card">
     <span class="st-ico">${icon(route === "speak" ? "speaking" : "writing")}</span>
     <div class="st-body">
-      <p class="eyebrow">${transfer ? I.T("Independent transfer · new context", "Transferencia independiente · contexto nuevo") : t.kind === "speak" ? I.T("Speaking Studio task", "Tarea del Estudio de expresión oral") : I.T("Writing Studio task", "Tarea del Estudio de escritura")}${done ? html` <span class="mode-pill is-done">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}</p>
+      <p class="eyebrow">${transfer ? I.T("Try it on your own · a new topic", "Prueba por tu cuenta · un tema nuevo") : t.kind === "speak" ? I.T("Speaking Studio task", "Tarea del Estudio de expresión oral") : I.T("Writing Studio task", "Tarea del Estudio de escritura")}${done ? html` <span class="mode-pill is-done">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}</p>
       <h3>${task.title}</h3>
       <p>${task.scenario}</p>
       <p class="st-prompt">${task.prompt}</p>
-      <a class="btn ${done ? "" : "btn-primary"}" href="${BASE}/${route}/${task.id}?from=mission:${mission.id}&grades=${band}${stageParam}${transferParam}">${done ? I.T("Open again", "Abrir otra vez") : transfer ? I.T("Try the new context", "Prueba el nuevo contexto") : t.kind === "speak" ? I.T("Start speaking", "Empezar a hablar") : I.T("Start writing", "Empezar a escribir")}${icon("arrow-right")}</a>
+      <a class="btn ${done ? "" : "btn-primary"}" href="${BASE}/${route}/${task.id}?from=mission:${mission.id}&grades=${band}${stageParam}${transferParam}">${done ? I.T("Open again", "Abrir otra vez") : transfer ? I.T("Try the new topic", "Prueba el tema nuevo") : t.kind === "speak" ? I.T("Start speaking", "Empezar a hablar") : I.T("Start writing", "Empezar a escribir")}${icon("arrow-right")}</a>
     </div>
   </div>`;
 }
@@ -149,7 +149,7 @@ function decisionHTML(phase, ms) {
   return html`<fieldset class="mission-q is-decision">
     <legend><span class="q-n">${I.T("Your decision", "Tu decisión")}</span><span class="q-text">${d.q}</span></legend>
     <div class="choices">${d.options.map((o, i) => html`<label class="choice choice-card ${chosen === o.id ? "is-right" : ""}"><input type="radio" name="d-${phase.id}" value="${o.id}" data-decision="${phase.id}" ${chosen === o.id ? raw("checked") : ""} ${chosen ? raw("disabled") : ""} ${IGN} /><span class="choice-letter" aria-hidden="true">${LETTERS[i]}</span><span>${o.text}</span></label>`)}</div>
-    ${chosen ? html`<div class="feedback is-shown" role="status"><p class="fb-title">${icon("flag")} ${I.T("What happens", "Qué pasa")}</p><p>${d.options.find((o) => o.id === chosen).consequence}</p></div>` : html`<p class="fine">${I.T("You can only choose once. The choice changes what you read, say and write next.", "Solo puedes elegir una vez. Tu elección cambia lo que lees, dices y escribes después.")}</p>`}
+    ${chosen ? html`<div class="feedback is-shown" role="status"><p class="fb-title">${icon("flag")} ${I.T("What happens", "Qué pasa")}</p><p>${d.options.find((o) => o.id === chosen).consequence}</p></div>` : html`<p class="fine">${I.T("You can choose only one time. Your choice changes what you read, say and write next.", "Puedes elegir solo una vez. Tu decisión cambia lo que lees, dices y escribes después.")}</p>`}
   </fieldset>`;
 }
 
@@ -234,16 +234,16 @@ function debriefHTML(mission, ms, ledger, band, studio) {
           ? html`<section class="case-growth"><h3>${I.T("Your writing", "Tu escritura")}</h3><p class="portfolio-response">${finalDraft?.text || ""}</p></section>`
           : ""
     }
-    ${transferDraft ? html`<section class="case-growth transfer-growth"><h3>${icon("arrow-right")} ${I.T("New-context transfer", "Transferencia a un contexto nuevo")}</h3>
+    ${transferDraft ? html`<section class="case-growth transfer-growth"><h3>${icon("arrow-right")} ${I.T("A new topic", "Un tema nuevo")}</h3>
       <p class="fine">${transfer.task.title}: ${transfer.task.prompt}</p>
       <p class="portfolio-response">${transferDraft.text}</p>
-      <p class="fine">${transferEntry?.stage === "independent" ? I.T("You completed this new-context attempt independently.", "Completaste este intento en un contexto nuevo de manera independiente.") : I.T("You completed this new-context attempt with support. It is recorded separately from independent evidence.", "Completaste este intento en un contexto nuevo con apoyo. Se registra por separado de la evidencia independiente.")}</p>
+      <p class="fine">${transferEntry?.stage === "independent" ? I.T("You did the new topic on your own.", "Hiciste el tema nuevo por tu cuenta.") : I.T("You did the new topic with help. We keep it in a different list from the work you do alone.", "Hiciste el tema nuevo con ayuda. Lo guardamos en otra lista, separado del trabajo que haces solo.")}</p>
     </section>` : ""}
     <section><h3>${icon("conversation")} ${I.T("Talk about it", "Habla sobre esto")}</h3>
       <ul>${(mission.debrief?.teacherQuestions || []).map((q) => html`<li>${q}</li>`)}</ul></section>
     <details class="fine">
       <summary>${I.T("Questions", "Preguntas")}</summary>
-      <p>${I.T(`${first} of ${qs.length} questions were right on the first try. This is practice information, not a score.`, `${first} de ${qs.length} preguntas fueron correctas al primer intento. Esto es información de práctica, no una calificación.`)}</p>
+      <p>${I.T(`You got ${first} of ${qs.length} right on the first try. This is practice. It is not a score.`, `Acertaste ${first} de ${qs.length} en el primer intento. Esto es práctica. No es un puntaje.`)}</p>
     </details>
     <div class="row-actions no-print">
       <button type="button" class="btn" data-print>${icon("print")} ${I.T("Print my case file", "Imprimir mi expediente")}</button>
@@ -301,8 +301,8 @@ export async function render(ctx) {
     ? {
         stage: "independent",
         reason: I.S(
-          "A new context checks whether you can use the language move without relying on the earlier model. You can choose more help.",
-          "Un contexto nuevo comprueba si puedes usar este recurso lingüístico sin depender del modelo anterior. Puedes elegir más ayuda.",
+          "This is a new topic. Use what you learned. The example is closed, but you can open more help.",
+          "Este es un tema nuevo. Usa lo que aprendiste. El ejemplo está cerrado, pero puedes abrir más ayuda.",
         ),
       }
     : phase && ["Speaking", "Writing"].includes(phase.skill)
@@ -333,7 +333,7 @@ export async function render(ctx) {
       </section>
       <nav class="mission-steps" aria-label="${I.S("Mission phases", "Fases de la misión")}">
         <ol>
-          ${phases.map((p, i) => html`<li class="${i === current ? "is-current" : isDone(ms, p, ledger.entries) ? "is-done" : ""}"><a ${i === current ? raw('aria-current="step"') : ""} href="${BASE}/missions/${mission.id}?phase=${p.id}&grades=${ctx.band}"><span class="step-n">${isDone(ms, p, ledger.entries) && i !== current ? icon("check") : skillIcon(p.skill)}</span><span class="step-l">${p.transfer ? I.T("Transfer", "Transferencia") : skillT(p.skill)}${isDone(ms, p, ledger.entries) && i !== current ? html`<span class="visually-hidden"> ${I.T("(done)", "(hecha)")}</span>` : ""}</span></a></li>`)}
+          ${phases.map((p, i) => html`<li class="${i === current ? "is-current" : isDone(ms, p, ledger.entries) ? "is-done" : ""}"><a ${i === current ? raw('aria-current="step"') : ""} href="${BASE}/missions/${mission.id}?phase=${p.id}&grades=${ctx.band}"><span class="step-n">${isDone(ms, p, ledger.entries) && i !== current ? icon("check") : skillIcon(p.skill)}</span><span class="step-l">${p.transfer ? I.T("New topic", "Tema nuevo") : skillT(p.skill)}${isDone(ms, p, ledger.entries) && i !== current ? html`<span class="visually-hidden"> ${I.T("(done)", "(hecha)")}</span>` : ""}</span></a></li>`)}
         </ol>
       </nav>
       ${
@@ -341,7 +341,7 @@ export async function render(ctx) {
           ? html`<div class="mission-layout ${ms.board.length ? "has-board" : ""}">
               <article class="activity mission-phase">
                 <header class="act-head">
-                  <p class="eyebrow">${skillIcon(phase.skill)} ${phase.transfer ? I.T(`Phase ${current + 1} of ${phases.length} · Independent transfer`, `Fase ${current + 1} de ${phases.length} · Transferencia independiente`) : I.T(`Phase ${current + 1} of ${phases.length} · ${phase.skill}`, `Fase ${current + 1} de ${phases.length} · ${SKILL_ES[phase.skill] || phase.skill}`)}</p>
+                  <p class="eyebrow">${skillIcon(phase.skill)} ${phase.transfer ? I.T(`Part ${current + 1} of ${phases.length} · Try it on your own`, `Parte ${current + 1} de ${phases.length} · Prueba por tu cuenta`) : I.T(`Phase ${current + 1} of ${phases.length} · ${phase.skill}`, `Fase ${current + 1} de ${phases.length} · ${SKILL_ES[phase.skill] || phase.skill}`)}</p>
                   <h2 tabindex="-1">${phase.title}</h2>
                   <p class="phase-instr">${phase.instructions}</p>
                   ${sug ? html`<p class="fine sug">${icon("info")}<span>${I.T("Suggested help for this phase:", "Ayuda sugerida para esta fase:")} <strong>${stageName(sug.stage, I)}</strong> — ${sug.reason}</span></p>` : ""}

@@ -121,7 +121,7 @@ export async function render(ctx) {
                 </button>`,
               )}
             </div>
-            <span class="tlp-muted" style="font-size:0.82rem">${filteredSamples.length} ready-to-teach texts</span>
+            <span class="tlp-muted" style="font-size:1rem">${filteredSamples.length} ready-to-teach texts</span>
           </div>
 
           <div class="tlp-actions-row" style="margin-bottom:0.9rem">
@@ -129,7 +129,7 @@ export async function render(ctx) {
               (s) => html`<button
                 type="button"
                 class="tlp-btn ${s.text === currentText ? "tlp-btn-primary" : "tlp-btn-ghost"}"
-                style="min-height:34px;padding:0.35rem 0.85rem;font-size:0.82rem"
+                style="min-height:34px;padding:0.35rem 0.85rem;font-size:1rem"
                 data-bridge-sample="${s.id}"
               >
                 ${s.grade} · ${s.subject}: ${s.title}
@@ -144,15 +144,15 @@ export async function render(ctx) {
 
           <div class="tlp-actions-row" style="justify-content:space-between">
             <div class="tlp-actions-row">
-              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.86rem;font-weight:600">
+              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:1rem;font-weight:600">
                 <input type="checkbox" data-layer="polysemous" ${machine.context.layers.polysemous ? "checked" : ""} />
                 Words with more than one meaning (${scan.polysemousHits.length})
               </label>
-              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.86rem;font-weight:600">
+              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:1rem;font-weight:600">
                 <input type="checkbox" data-layer="connectors" ${machine.context.layers.connectors ? "checked" : ""} />
                 Linking words (${scan.connectorHits.length})
               </label>
-              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.86rem;font-weight:600">
+              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:1rem;font-weight:600">
                 <input type="checkbox" data-layer="syntax" ${machine.context.layers.syntax ? "checked" : ""} />
                 Sentence patterns to review (${scan.syntaxHits.length})
               </label>
@@ -166,7 +166,7 @@ export async function render(ctx) {
         <div class="tlp-card">
           <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.6rem">
             <p class="tlp-eyebrow" style="margin:0">Explore the highlighted words</p>
-            <div class="tlp-actions-row" style="font-size:0.78rem">
+            <div class="tlp-actions-row" style="font-size:1rem">
               <span class="tlp-mark-poly">More than one meaning</span>
               <span class="tlp-mark-conn">Linking word</span>
               <span class="tlp-mark-cog">Similar word in ${l1Meta.english}</span>
@@ -210,7 +210,7 @@ export async function render(ctx) {
                   <ul style="padding-left:1.1rem;margin:0.5rem 0">
                     ${tier.frames.map((f) => html`<li>${f}</li>`)}
                   </ul>
-                  <p class="tlp-muted" style="font-size:0.82rem;margin:0">
+                  <p class="tlp-muted" style="font-size:1rem;margin:0">
                     <strong>Word Bank:</strong> ${tier.wordBank.join(" · ")}
                   </p>
                 </div>`,
@@ -322,7 +322,7 @@ export async function render(ctx) {
           inspector.innerHTML = `
             <div class="tlp-actions-row" style="justify-content:space-between">
               <strong style="font-size:1.05rem">"${esc(btn.textContent)}" <span class="tlp-badge tlp-badge-accent">${kind === "poly" ? "More than one meaning" : kind === "conn" ? "Linking word" : "Similar word"}</span></strong>
-              <button type="button" class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.25rem 0.75rem;font-size:0.8rem" id="tlpInspectSpeak">🔊 Hear Word</button>
+              <button type="button" class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.25rem 0.75rem;font-size:1rem" id="tlpInspectSpeak">🔊 Hear Word</button>
             </div>
             ${details}
           `;

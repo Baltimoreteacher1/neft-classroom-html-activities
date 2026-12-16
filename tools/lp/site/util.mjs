@@ -67,10 +67,15 @@ export const CLUSTERS = [
     slug: "grades-2-3",
     label: "Grades 2–3",
     short: "2–3",
-    note: "Written for grade 3. Grade 3 is in the WIDA ACCESS 2–3 cluster.",
+    note: "Practice for Grade 3. Grade 2 can start with picture activities.",
   },
-  { slug: "grades-4-5", label: "Grades 4–5", short: "4–5", note: "The WIDA ACCESS 4–5 cluster." },
-  { slug: "grades-6-8", label: "Grades 6–8", short: "6–8", note: "The WIDA ACCESS 6–8 cluster." },
+  { slug: "grades-4-5", label: "Grades 4–5", short: "4–5", note: "Practice for Grades 4 and 5." },
+  {
+    slug: "grades-6-8",
+    label: "Grades 6–8",
+    short: "6–8",
+    note: "Practice for Grades 6, 7 and 8.",
+  },
 ];
 export const DOMAINS = [
   {

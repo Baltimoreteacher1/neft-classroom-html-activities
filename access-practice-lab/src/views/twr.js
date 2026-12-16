@@ -124,7 +124,7 @@ function startCardHTML(I, band, lanePick) {
     return html`<section class="twr-start is-all-done" aria-labelledby="twrStartH">
       <h2 id="twrStartH">
         ${icon("medal")}
-        ${I.T("You finished every TWR set for this grade band!", "¡Terminaste todos los conjuntos de TWR de esta banda!")}
+        ${I.T("You finished every set for your grades!", "¡Terminaste todos los grupos para tus grados!")}
       </h2>
       <p>
         ${I.T("Pick any skill below to practice it again.", "Elige cualquier destreza para practicarla otra vez.")}
@@ -222,7 +222,7 @@ function hubHTML(I, band, lens, picks) {
         </p>
         <h1 id="twrH" tabindex="-1">TWR</h1>
         <p class="twr-lede">
-          ${I.T("Strong writing starts with strong sentences. Pick a skill, practice for a few minutes, then write something of your own.", "Una buena escritura empieza con buenas oraciones. Elige una destreza, practica unos minutos y escribe algo tuyo.")}
+          ${I.T("Build strong sentences. Pick a skill. Practice for a few minutes. Then write your own.", "Construye oraciones fuertes. Elige una destreza. Practica unos minutos. Luego escribe la tuya.")}
         </p>
         ${bandRowHTML(I, band)} ${subjectRowHTML(I, band, lens)} ${journeyHTML(I, band)}
       </header>

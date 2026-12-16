@@ -111,7 +111,7 @@ async function loadPair(pair) {
 
 function feedbackCardHTML(result) {
   return html`<div class="feedback is-hint" role="status">
-    <p class="fb-title">${icon("bulb")} ${I.T("What your synthesis shows", "Lo que muestra tu síntesis")}</p>
+    <p class="fb-title">${icon("bulb")} ${I.T("What your writing shows", "Lo que muestra tu texto")}</p>
     <ul class="checks">
       ${result.criteria.map((c) =>
         c.met
@@ -124,7 +124,7 @@ function feedbackCardHTML(result) {
       )}
     </ul>
     <p class="fine">
-      ${I.T("These checks look for features in your own words: pinned evidence, source names, linking words and numbers. They do not judge meaning and they are not a score or a level. Revise, then check again.", "Estas revisiones buscan rasgos en tus propias palabras: evidencia fijada, nombres de las fuentes, palabras de enlace y números. No juzgan el significado y no son un puntaje ni un nivel. Revisa y vuelve a comprobar.")}
+      ${I.T("The computer looks for marked sentences, source names, joining words and numbers. It does not check your meaning. This is not a score or a level. Make your writing better. Then check again.", "La computadora busca oraciones marcadas, nombres de fuentes, palabras que unen y números. No revisa el significado. Esto no es un puntaje ni un nivel. Mejora tu texto. Luego revisa otra vez.")}
     </p>
   </div>`;
 }
@@ -139,8 +139,8 @@ function synthesisHTML(pair, src, nb, pairs) {
   const draft = nb.synth[pair.id] || "";
   return html`<article class="panel evidence-panel" aria-labelledby="synHeading">
     <header>
-      <p class="eyebrow">${I.T("Multi-source synthesis · two sources, one topic", "Síntesis de varias fuentes · dos fuentes, un tema")}</p>
-      <h2 id="synHeading">${I.T("Synthesis matrix:", "Matriz de síntesis:")} ${src.textTitle}</h2>
+      <p class="eyebrow">${I.T("Two sources, one topic", "Dos fuentes, un tema")}</p>
+      <h2 id="synHeading">${I.T("Idea chart:", "Tabla de ideas:")} ${src.textTitle}</h2>
       ${
         pairs.length > 1
           ? html`<div class="speed" role="group" aria-label="${I.S("Choose a source pair", "Elige un par de fuentes")}">
@@ -162,13 +162,13 @@ function synthesisHTML(pair, src, nb, pairs) {
       <ol class="ev-steps">
         <li>
           <strong>${I.T("Pin", "Fija")}</strong>
-          ${I.T("Select sentences in the text and data points in the chart. Tag each one as a Claim, Evidence, or an Example.", "Elige oraciones del texto y datos de la gráfica. Marca cada uno como Afirmación, Evidencia o Ejemplo.")}
+          ${I.T("Tap a sentence in the text or a number in the chart. Mark it: Claim, Evidence, or Example.", "Toca una oración del texto o un dato de la gráfica. Márcalo: afirmación, evidencia o ejemplo.")}
         </li>
         <li>
           <strong>${I.T("Compare", "Compara")}</strong>
-          ${I.T("Place each pin in the matrix: where do the sources agree, and what does each one add?", "Coloca cada elemento fijado en la matriz: ¿en qué coinciden las fuentes y qué añade cada una?")}
+          ${I.T("Put each one in the idea chart. Where do the sources agree? What new idea does each one add?", "Pon cada uno en la tabla de ideas. ¿En qué están de acuerdo las fuentes? ¿Qué idea nueva añade cada una?")}
         </li>
-        <li><strong>${I.T("Write", "Escribe")}</strong> ${I.T("Write a short synthesis that uses your pins and names both sources.", "Escribe una síntesis breve que use lo que fijaste y nombre las dos fuentes.")}</li>
+        <li><strong>${I.T("Write", "Escribe")}</strong> ${I.T("Write a few sentences. Use what you marked. Name both sources.", "Escribe unas oraciones. Usa lo que marcaste. Nombra las dos fuentes.")}</li>
       </ol>
     </header>
     ${tagBarHTML(picked && (picked.sourceId === src.ids.text || picked.sourceId === src.ids.data) ? picked : null, { i18n: I })}
@@ -213,22 +213,22 @@ function synthesisHTML(pair, src, nb, pairs) {
                   </li>`,
               )}
             </ul>`
-          : html`<p class="fine">${I.T("No pins yet. Select a sentence or data point above.", "Todavía no has fijado nada. Elige una oración o un dato arriba.")}</p>`
+          : html`<p class="fine">${I.T("Nothing here yet. Tap a sentence or a number above.", "Todavía no hay nada aquí. Toca una oración o un dato arriba.")}</p>`
       }
       ${matrixHTML(all, { textTitle: src.textTitle, dataTitle: src.dataTitle, i18n: I })}
     </section>
     <section aria-labelledby="synWrite">
-      <h3 id="synWrite">${I.T("Write your synthesis", "Escribe tu síntesis")}</h3>
+      <h3 id="synWrite">${I.T("Put the two sources together", "Une las dos fuentes")}</h3>
       <label class="field">
         <span>${I.T("In 2–4 sentences, answer the question using evidence from both sources.", "En 2 a 4 oraciones, responde la pregunta con evidencia de las dos fuentes.")}</span>
         <textarea rows="5" data-syn-text="${pair.id}" spellcheck="false" data-nsr-ignore>
 ${draft}</textarea>
       </label>
       <p class="fine">
-        ${I.T("Your synthesis and pins stay in this browser. They are never sent anywhere or added to a progress code.", "Tu síntesis y lo que fijaste se quedan en este navegador. Nunca se envían a ningún lugar ni se agregan a un código de progreso.")}
+        ${I.T("Your writing and your marks stay in this browser. They are never sent to anyone. They are not in your progress code.", "Tu texto y tus marcas se quedan en este navegador. Nunca se envían a nadie. No están en tu código de progreso.")}
       </p>
       <div class="row-actions"><button type="button" class="btn btn-primary btn-domain" data-syn-check="${pair.id}">
-        ${I.T("Check my synthesis", "Revisar mi síntesis")}
+        ${I.T("Check my writing", "Revisar mi texto")}
       </button></div>
       ${feedback?.pairId === pair.id && feedback.text === draft ? feedbackCardHTML(feedback.result) : ""}
     </section>
@@ -239,9 +239,9 @@ function notebookHTML(nb) {
   return html`<article class="panel" id="notebook" aria-labelledby="nbHeading">
     <h2 id="nbHeading">${icon("bookmark")} ${I.T("My Evidence Notebook", "Mi cuaderno de evidencias")}</h2>
     <p class="fine">
-      ${I.T("Pins from Reading activities and this studio. Saved only in this browser; clearing site data removes them.", "Lo que fijaste en actividades de Lectura y en este estudio. Se guarda solo en este navegador; si borras los datos del sitio, desaparece.")}
+      ${I.T("Here is what you marked in Reading activities and here. It is saved only in this browser. If you clear your browser data, it goes away.", "Aquí está lo que marcaste en las actividades de lectura y aquí. Se guarda solo en este navegador. Si borras los datos del navegador, desaparece.")}
     </p>
-    ${notebookListHTML(nb.items, { empty: I.T("Nothing pinned yet. In a Reading activity, turn on “Pin evidence”, or pin sentences above.", "Todavía no has fijado nada. En una actividad de Lectura, activa «Fijar evidencia» o fija oraciones arriba."), i18n: I })}
+    ${notebookListHTML(nb.items, { empty: I.T("Nothing here yet. Mark sentences above. Or open a Reading activity and turn on “Pin evidence”.", "Todavía no hay nada aquí. Marca oraciones arriba. O abre una actividad de lectura y activa “Marcar evidencia”."), i18n: I })}
     ${
       nb.items.length
         ? confirmClear
@@ -279,23 +279,23 @@ export async function render(ctx) {
       <div class="ev d-reading">
       <section class="lx-hero">
         <div>
-          <p class="eyebrow">${icon("evidence")} ${I.T("Data-to-Language Scaffold", "Apoyo de datos a lenguaje")}</p>
+          <p class="eyebrow">${icon("evidence")} ${I.T("Turn Numbers into Words", "Convierte números en palabras")}</p>
           <h1 tabindex="-1">${I.T("Evidence-to-Language Studio", "Estudio de evidencia a lenguaje")}</h1>
           <p class="lead">
-            ${I.T("Pin evidence from a text and a chart, compare the two sources, and write an evidence-based synthesis.", "Fija evidencia de un texto y de una gráfica, compara las dos fuentes y escribe una síntesis basada en evidencia.")}
+            ${I.T("Mark facts in a text and in a chart. Compare them. Then write about both.", "Marca datos en un texto y en una gráfica. Compáralos. Luego escribe sobre los dos.")}
           </p>
         </div>
         <div class="lx-hero-art"><img src="${ART}/domain-reading.svg" alt="" width="480" height="360" /></div>
       </section>
 
-      ${src ? synthesisHTML(pair, src, nb, pairs) : pair ? html`<p class="panel" role="status">${I.T("The sources for this synthesis could not load. Check your connection and try again.", "No se pudieron cargar las fuentes de esta síntesis. Revisa tu conexión e inténtalo de nuevo.")}</p>` : ""}
+      ${src ? synthesisHTML(pair, src, nb, pairs) : pair ? html`<p class="panel" role="status">${I.T("The sources did not load. Check your internet. Then try again.", "Las fuentes no cargaron. Revisa tu internet. Luego inténtalo otra vez.")}</p>` : ""}
       ${notebookHTML(nb)}
 
       <article class="panel evidence-panel" aria-labelledby="evSetHeading">
         <header>
           <p class="eyebrow">${evSet.domain} · ${evSet.type}</p>
           <h2 id="evSetHeading">${evSet.title}</h2>
-          <p>${I.T("Select data points below to pin them as evidence in your Evidence Notebook.", "Elige los datos de abajo para fijarlos como evidencia en tu cuaderno de evidencias.")}</p>
+          <p>${I.T("Tap numbers below to save them in your Evidence Notebook.", "Toca los datos de abajo para guardarlos en tu cuaderno de evidencia.")}</p>
         </header>
 
         <div class="evidence-grid">
@@ -316,9 +316,9 @@ export async function render(ctx) {
         </div>
 
         <section class="notebook-section card">
-          <h3>${icon("writing")} ${I.T("Academic Explanation Construction", "Construcción de explicaciones académicas")}</h3>
+          <h3>${icon("writing")} ${I.T("Build Your Explanation", "Construye tu explicación")}</h3>
           <p class="fine">
-            ${I.T("Follow the 3-step scientific discourse model: Observation → Interpretation → Causal Explanation.", "Sigue el modelo de discurso científico en 3 pasos: Observación → Interpretación → Explicación causal.")}
+            ${I.T("Do three steps: say what you see, say what it means, then tell why it happens.", "Haz tres pasos: di lo que ves, di lo que significa y luego di por qué pasa.")}
           </p>
 
           <div class="step-card">
@@ -347,7 +347,7 @@ export async function render(ctx) {
 
           <div class="row-actions">
             <button type="button" class="btn btn-secondary" data-evidence-next>
-              ${I.T("Next evidence investigation", "Siguiente investigación de evidencia")} ${icon("arrow-right")}
+              ${I.T("Go to the next one", "Ir a la siguiente")} ${icon("arrow-right")}
             </button>
           </div>
         </section>
@@ -485,7 +485,7 @@ export function onEvidenceEvent(t, ctx) {
     const nb = loadNotebook(storage);
     const text = nb.synth[pairId] || "";
     if (!pair || !text.trim()) {
-      announce(L.S("Write your synthesis first, then check it.", "Primero escribe tu síntesis y luego revísala."));
+      announce(L.S("Write first. Then check your writing.", "Primero escribe. Luego revisa tu texto."));
       return false;
     }
     loadPair(pair).then((src) => {
@@ -498,7 +498,7 @@ export function onEvidenceEvent(t, ctx) {
       });
       feedback = { pairId, text, result };
       pendingFocus = ".feedback";
-      announce(L.S("Synthesis checked. Read the feedback below your writing.", "Síntesis revisada. Lee los comentarios debajo de tu texto."));
+      announce(L.S("We checked your writing. Read the feedback below it.", "Revisamos tu texto. Lee los comentarios debajo."));
       ctx.rerender();
     });
     return false;

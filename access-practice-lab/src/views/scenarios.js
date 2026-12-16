@@ -264,11 +264,11 @@ function renderInkReaderBody() {
   const paragraphsHtml = latestParagraphs
     .map((p, idx) => {
       const spk = p.tags?.speaker
-        ? `<div style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:${LP_PALETTE.tealDark};margin-bottom:3px;">${escInk(p.tags.speaker)}</div>`
+        ? `<div style="font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:${LP_PALETTE.tealDark};margin-bottom:3px;">${escInk(p.tags.speaker)}</div>`
         : "";
       const esLine =
         inkUi.showEs && p.tags?.es
-          ? `<p lang="es" style="margin:6px 0 0;font-size:0.9rem;color:${LP_PALETTE.slate};font-style:italic;">${escInk(p.tags.es)}</p>`
+          ? `<p lang="es" style="margin:6px 0 0;font-size:1.0625rem;color:${LP_PALETTE.slate};font-style:italic;">${escInk(p.tags.es)}</p>`
           : "";
       const isLast = idx === latestParagraphs.length - 1;
       const borderCol = isLast ? LP_PALETTE.teal : LP_PALETTE.border;
@@ -282,7 +282,7 @@ function renderInkReaderBody() {
 
   const activeSentenceHtml =
     inkUi.speakingIdx >= 0 && spokenSentences[inkUi.speakingIdx]
-      ? `<div role="status" aria-live="polite" style="background:#FFF8E6;border:1px solid ${LP_PALETTE.amber};border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.92rem;color:${LP_PALETTE.navy};">
+      ? `<div role="status" aria-live="polite" style="background:#FFF8E6;border:1px solid ${LP_PALETTE.amber};border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:1.0625rem;color:${LP_PALETTE.navy};">
           <strong>Reading sentence ${inkUi.speakingIdx + 1} of ${spokenSentences.length}:</strong>
           <mark style="background:#F7DF9C;color:${LP_PALETTE.navy};padding:1px 4px;border-radius:4px;">${escInk(spokenSentences[inkUi.speakingIdx])}</mark>
         </div>`
@@ -290,25 +290,25 @@ function renderInkReaderBody() {
 
   const vocabHtml = allVocab.length
     ? `<div style="margin:12px 0;padding:10px 12px;background:${LP_PALETTE.white};border:1px solid ${LP_PALETTE.border};border-radius:10px;">
-        <div style="font-size:0.84rem;font-weight:700;color:${LP_PALETTE.navy};margin-bottom:6px;">Key Vocabulary (tap a word for its meaning)</div>
+        <div style="font-size:1rem;font-weight:700;color:${LP_PALETTE.navy};margin-bottom:6px;">Key Vocabulary (tap a word for its meaning)</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           ${allVocab
             .map((v) => {
               const active = inkUi.activeVocab?.term === v.term;
-              return `<button type="button" data-ink-vocab="${escInk(v.term)}" aria-pressed="${String(active)}" style="background:${active ? LP_PALETTE.navy : LP_PALETTE.paper};color:${active ? LP_PALETTE.white : LP_PALETTE.navy};border:1px solid ${LP_PALETTE.navy};border-radius:999px;padding:4px 10px;font-size:0.85rem;font-weight:600;cursor:pointer;">${escInk(v.term)}</button>`;
+              return `<button type="button" data-ink-vocab="${escInk(v.term)}" aria-pressed="${String(active)}" style="background:${active ? LP_PALETTE.navy : LP_PALETTE.paper};color:${active ? LP_PALETTE.white : LP_PALETTE.navy};border:1px solid ${LP_PALETTE.navy};border-radius:999px;padding:4px 10px;font-size:1rem;font-weight:600;cursor:pointer;">${escInk(v.term)}</button>`;
             })
             .join("")}
         </div>
         ${
           inkUi.activeVocab
-            ? `<p role="status" style="margin:8px 0 0;font-size:0.92rem;color:${LP_PALETTE.ink};"><strong>${escInk(inkUi.activeVocab.term)}:</strong> ${escInk(inkUi.activeVocab.def)}</p>`
+            ? `<p role="status" style="margin:8px 0 0;font-size:1.0625rem;color:${LP_PALETTE.ink};"><strong>${escInk(inkUi.activeVocab.term)}:</strong> ${escInk(inkUi.activeVocab.def)}</p>`
             : ""
         }
       </div>`
     : "";
 
   const checkpointHtml = latestCheckpoint
-    ? `<div style="margin:10px 0;padding:10px 12px;background:#EBF7F6;border-left:4px solid ${LP_PALETTE.tealDark};border-radius:8px;color:${LP_PALETTE.navy};font-size:0.92rem;">
+    ? `<div style="margin:10px 0;padding:10px 12px;background:#EBF7F6;border-left:4px solid ${LP_PALETTE.tealDark};border-radius:8px;color:${LP_PALETTE.navy};font-size:1.0625rem;">
         <strong>Checkpoint:</strong> ${escInk(latestCheckpoint)}
       </div>`
     : "";
@@ -320,7 +320,7 @@ function renderInkReaderBody() {
     : `<div role="group" aria-label="Story choices" style="display:grid;gap:8px;margin:12px 0;">
         ${inkUi.choices
           .map(
-            (c) => `<button type="button" data-ink-choose="${c.index}" style="text-align:left;background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border:2px solid ${LP_PALETTE.navy};border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:0.95rem;">→ ${escInk(c.text)}</button>`,
+            (c) => `<button type="button" data-ink-choose="${c.index}" style="text-align:left;background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border:2px solid ${LP_PALETTE.navy};border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:1.0625rem;">→ ${escInk(c.text)}</button>`,
           )
           .join("")}
       </div>`;
@@ -328,7 +328,7 @@ function renderInkReaderBody() {
   const res = inkUi.reflectResult;
   const reflectionFeedbackHtml = res
     ? `<div role="status" aria-live="polite" style="margin-top:10px;padding:12px 14px;background:${LP_PALETTE.white};border:1px solid ${LP_PALETTE.border};border-left:4px solid ${LP_PALETTE.tealDark};border-radius:10px;">
-        <p style="margin:0 0 6px;font-size:0.88rem;color:${LP_PALETTE.slate};"><strong>Words:</strong> ${res.wordCount} · <strong>Sentences:</strong> ${res.sentenceCount} · <strong>Connectors used:</strong> ${res.usedConnectors.length ? escInk(res.usedConnectors.join(", ")) : "none yet"}</p>
+        <p style="margin:0 0 6px;font-size:1.0625rem;color:${LP_PALETTE.slate};"><strong>Words:</strong> ${res.wordCount} · <strong>Sentences:</strong> ${res.sentenceCount} · <strong>Connectors used:</strong> ${res.usedConnectors.length ? escInk(res.usedConnectors.join(", ")) : "none yet"}</p>
         ${
           res.strengths.length
             ? `<div style="margin-bottom:6px;"><strong style="color:${LP_PALETTE.tealDark};">Strengths:</strong><ul style="margin:4px 0 0 18px;padding:0;">${res.strengths.map((s) => `<li>${escInk(s)}</li>`).join("")}</ul></div>`
@@ -339,7 +339,7 @@ function renderInkReaderBody() {
             ? `<div style="margin-bottom:8px;"><strong style="color:${LP_PALETTE.navy};">Next steps:</strong><ul style="margin:4px 0 0 18px;padding:0;">${res.nextSteps.map((s) => `<li>${escInk(s)}</li>`).join("")}</ul></div>`
             : ""
         }
-        <p style="margin:0;padding:8px 10px;background:${LP_PALETTE.paper};border-radius:8px;font-size:0.84rem;color:${LP_PALETTE.slate};"><strong>Fairness note:</strong> ${escInk(res.fairnessNote)}</p>
+        <p style="margin:0;padding:8px 10px;background:${LP_PALETTE.paper};border-radius:8px;font-size:1rem;color:${LP_PALETTE.slate};"><strong>Fairness note:</strong> ${escInk(res.fairnessNote)}</p>
       </div>`
     : "";
 
@@ -348,22 +348,22 @@ function renderInkReaderBody() {
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
         <div>
           <strong style="color:${LP_PALETTE.navy};font-size:1.05rem;">${escInk(story.title)}</strong>
-          <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:${LP_PALETTE.navy};color:${LP_PALETTE.white};font-size:0.78rem;font-weight:700;">Grades ${escInk(story.band.replace("-", "–"))}</span>
-          ${inkUi.resumed ? `<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#EBF7F6;color:${LP_PALETTE.tealDark};font-size:0.78rem;font-weight:700;">Resumed saved progress</span>` : ""}
+          <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:${LP_PALETTE.navy};color:${LP_PALETTE.white};font-size:1rem;font-weight:700;">Grades ${escInk(story.band.replace("-", "–"))}</span>
+          ${inkUi.resumed ? `<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#EBF7F6;color:${LP_PALETTE.tealDark};font-size:1rem;font-weight:700;">Resumed saved progress</span>` : ""}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-          <button type="button" data-ink-focus aria-pressed="${String(inkUi.focusMode)}" style="background:${inkUi.focusMode ? LP_PALETTE.navy : LP_PALETTE.white};color:${inkUi.focusMode ? LP_PALETTE.white : LP_PALETTE.navy};border:1px solid ${LP_PALETTE.navy};border-radius:8px;padding:5px 10px;font-size:0.84rem;font-weight:600;cursor:pointer;">${inkUi.focusMode ? "Exit Focus Mode" : "Reading Focus Mode"}</button>
-          <button type="button" data-ink-es aria-pressed="${String(inkUi.showEs)}" style="background:${inkUi.showEs ? LP_PALETTE.tealDark : LP_PALETTE.white};color:${inkUi.showEs ? LP_PALETTE.white : LP_PALETTE.navy};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:5px 10px;font-size:0.84rem;font-weight:600;cursor:pointer;">${inkUi.showEs ? "Hide Spanish" : "Spanish gloss"}</button>
-          <button type="button" data-ink-reset style="background:${LP_PALETTE.white};color:${LP_PALETTE.coral};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:5px 10px;font-size:0.84rem;font-weight:600;cursor:pointer;">Restart story</button>
+          <button type="button" data-ink-focus aria-pressed="${String(inkUi.focusMode)}" style="background:${inkUi.focusMode ? LP_PALETTE.navy : LP_PALETTE.white};color:${inkUi.focusMode ? LP_PALETTE.white : LP_PALETTE.navy};border:1px solid ${LP_PALETTE.navy};border-radius:8px;padding:5px 10px;font-size:1rem;font-weight:600;cursor:pointer;">${inkUi.focusMode ? "Exit Focus Mode" : "Reading Focus Mode"}</button>
+          <button type="button" data-ink-es aria-pressed="${String(inkUi.showEs)}" style="background:${inkUi.showEs ? LP_PALETTE.tealDark : LP_PALETTE.white};color:${inkUi.showEs ? LP_PALETTE.white : LP_PALETTE.navy};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:5px 10px;font-size:1rem;font-weight:600;cursor:pointer;">${inkUi.showEs ? "Hide Spanish" : "Spanish gloss"}</button>
+          <button type="button" data-ink-reset style="background:${LP_PALETTE.white};color:${LP_PALETTE.coral};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:5px 10px;font-size:1rem;font-weight:600;cursor:pointer;">Restart story</button>
         </div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:8px 10px;background:${LP_PALETTE.white};border:1px solid ${LP_PALETTE.border};border-radius:10px;">
-        <button type="button" data-ink-play style="background:${LP_PALETTE.tealDark};color:${LP_PALETTE.white};border:0;border-radius:8px;padding:6px 12px;font-size:0.85rem;font-weight:700;cursor:pointer;">▶ Read aloud</button>
-        <button type="button" data-ink-stop style="background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:6px 10px;font-size:0.85rem;font-weight:600;cursor:pointer;">Stop</button>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.85rem;color:${LP_PALETTE.navy};font-weight:600;margin-left:auto;">
+        <button type="button" data-ink-play style="background:${LP_PALETTE.tealDark};color:${LP_PALETTE.white};border:0;border-radius:8px;padding:6px 12px;font-size:1rem;font-weight:700;cursor:pointer;">▶ Read aloud</button>
+        <button type="button" data-ink-stop style="background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border:1px solid ${LP_PALETTE.border};border-radius:8px;padding:6px 10px;font-size:1rem;font-weight:600;cursor:pointer;">Stop</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:1rem;color:${LP_PALETTE.navy};font-weight:600;margin-left:auto;">
           <span>Speed</span>
-          <select data-ink-speed aria-label="Read-aloud speed" style="padding:4px 8px;border-radius:6px;border:1px solid ${LP_PALETTE.border};background:${LP_PALETTE.white};color:${LP_PALETTE.ink};font-size:0.85rem;">
+          <select data-ink-speed aria-label="Read-aloud speed" style="padding:4px 8px;border-radius:6px;border:1px solid ${LP_PALETTE.border};background:${LP_PALETTE.white};color:${LP_PALETTE.ink};font-size:1rem;">
             <option value="0.8" ${inkUi.speed === 0.8 ? "selected" : ""}>0.8x</option>
             <option value="1" ${inkUi.speed === 1 ? "selected" : ""}>1.0x</option>
             <option value="1.15" ${inkUi.speed === 1.15 ? "selected" : ""}>1.15x</option>
@@ -378,18 +378,18 @@ function renderInkReaderBody() {
       ${choicesHtml}
 
       <div style="margin-top:16px;padding:14px;background:${LP_PALETTE.white};border:1px solid ${LP_PALETTE.border};border-radius:10px;">
-        <h3 style="margin:0 0 6px;font-size:0.98rem;color:${LP_PALETTE.navy};">Speaking &amp; Writing Reflection Check</h3>
-        <p style="margin:0 0 8px;font-size:0.9rem;color:${LP_PALETTE.ink};">${escInk(story.reflectionPrompt)}</p>
-        <p style="margin:0 0 8px;font-size:0.82rem;color:${LP_PALETTE.slate};">Target words: ${story.targetVocab.map((w) => `<strong>${escInk(w)}</strong>`).join(", ")}</p>
+        <h3 style="margin:0 0 6px;font-size:1.0625rem;color:${LP_PALETTE.navy};">Speaking &amp; Writing Reflection Check</h3>
+        <p style="margin:0 0 8px;font-size:1.0625rem;color:${LP_PALETTE.ink};">${escInk(story.reflectionPrompt)}</p>
+        <p style="margin:0 0 8px;font-size:1rem;color:${LP_PALETTE.slate};">Target words: ${story.targetVocab.map((w) => `<strong>${escInk(w)}</strong>`).join(", ")}</p>
         <label style="display:block;margin-bottom:8px;">
-          <span style="display:block;font-size:0.84rem;font-weight:600;color:${LP_PALETTE.navy};margin-bottom:4px;">Your response (speak or type)</span>
-          <textarea data-ink-reflect-input rows="3" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid ${LP_PALETTE.border};border-radius:8px;font-family:inherit;font-size:0.95rem;color:${LP_PALETTE.ink};">${escInk(inkUi.reflectText)}</textarea>
+          <span style="display:block;font-size:1rem;font-weight:600;color:${LP_PALETTE.navy};margin-bottom:4px;">Your response (speak or type)</span>
+          <textarea data-ink-reflect-input rows="3" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid ${LP_PALETTE.border};border-radius:8px;font-family:inherit;font-size:1.0625rem;color:${LP_PALETTE.ink};">${escInk(inkUi.reflectText)}</textarea>
         </label>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <button type="button" data-ink-reflect-check style="background:${LP_PALETTE.navy};color:${LP_PALETTE.white};border:0;border-radius:8px;padding:7px 14px;font-size:0.88rem;font-weight:700;cursor:pointer;">Check my reflection</button>
+          <button type="button" data-ink-reflect-check style="background:${LP_PALETTE.navy};color:${LP_PALETTE.white};border:0;border-radius:8px;padding:7px 14px;font-size:1.0625rem;font-weight:700;cursor:pointer;">Check my reflection</button>
           ${
             canDictate()
-              ? `<button type="button" data-ink-reflect-dict aria-pressed="${String(Boolean(inkUi.reflectDict))}" style="background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border:1px solid ${LP_PALETTE.navy};border-radius:8px;padding:7px 12px;font-size:0.88rem;font-weight:600;cursor:pointer;">${inkUi.reflectDict ? "Stop dictation" : "Speak my reflection"}</button>`
+              ? `<button type="button" data-ink-reflect-dict aria-pressed="${String(Boolean(inkUi.reflectDict))}" style="background:${LP_PALETTE.white};color:${LP_PALETTE.navy};border:1px solid ${LP_PALETTE.navy};border-radius:8px;padding:7px 12px;font-size:1.0625rem;font-weight:600;cursor:pointer;">${inkUi.reflectDict ? "Stop dictation" : "Speak my reflection"}</button>`
               : ""
           }
         </div>
@@ -489,8 +489,8 @@ function hubHTML(ctx, I, st) {
       ),
       title: I.T("Real-Life Scenarios", "Escenas de la vida real"),
       lead: I.T(
-        `${scenes.length} short conversations: the school office, the doctor, the bus, the store and more. Choose what to say, hear how it lands, try again, then practice saying it. No clock and no score.`,
-        `${scenes.length} conversaciones cortas: la oficina de la escuela, el doctor, el autobús, la tienda y más. Elige qué decir, escucha cómo cae, inténtalo otra vez y luego practica decirlo. Sin reloj y sin puntaje.`,
+        `${scenes.length} short talks at the school office, the doctor, the bus, the store and more. Choose what to say. See what happens. Then practice saying it. No clock and no score.`,
+        `${scenes.length} conversaciones cortas en la oficina de la escuela, el médico, el autobús, la tienda y más. Elige qué decir. Mira qué pasa. Luego practica cómo decirlo. Sin reloj y sin puntaje.`,
       ),
       art: raw(heroArt("scenarios")),
     })}
@@ -609,7 +609,7 @@ function sayHTML(ctx, I, st, scene, turns) {
   return html`<section class="panel scn-say-it" aria-labelledby="sc-say-h">
     <h2 id="sc-say-h">${icon("speaking")} ${I.T("Say it", "Dilo")}</h2>
     <p>
-      ${I.T("Practice the lines you chose. Hear the model, then say it out loud and record it, or speak and see your words, or type it. The check looks at your words only, never your accent or speed.", "Practica las frases que elegiste. Escucha el modelo, luego dilo en voz alta y grábalo, o habla y mira tus palabras, o escríbelo. La revisión mira solo tus palabras, nunca tu acento ni tu velocidad.")}
+      ${I.T("Practice the lines you chose. Listen first. Then say each line out loud, or type it. The computer checks your words only. It does not check your accent or speed.", "Practica las líneas que elegiste. Primero escucha. Luego di cada línea en voz alta o escríbela. La computadora revisa solo tus palabras. No revisa tu acento ni tu velocidad.")}
     </p>
     <ol class="scn-say-list">
       ${turns.map((t, i) => {
@@ -621,7 +621,7 @@ function sayHTML(ctx, I, st, scene, turns) {
           <div class="wl-actions">
             ${speakBtn(I, t.ch.say)}${canDictate() ? html`<button type="button" class="btn small" data-sc-dict="${i}" aria-pressed="${String(ui.dict?.i === i)}">${icon("record")} ${ui.dict?.i === i ? I.T("Stop and show my words", "Detener y mostrar mis palabras") : I.T("Speak and see my words", "Hablar y ver mis palabras")}</button>` : ""}
           </div>
-          ${canRecord() ? recorderHTML(key, { recording: isRecording(key), i18n: I }) : html`<p class="fine">${I.T("This browser cannot record. Say the line aloud to a partner, then type it below.", "Este navegador no puede grabar. Di la frase en voz alta a un compañero y luego escríbela abajo.")}</p>`}
+          ${canRecord() ? recorderHTML(key, { recording: isRecording(key), i18n: I }) : html`<p class="fine">${I.T("This browser cannot record. Say the line to a partner. Then type it below.", "Este navegador no puede grabar. Di la línea a un compañero. Luego escríbela abajo.")}</p>`}
           <label class="wl-q"
             ><span>${I.T("Type or check your words", "Escribe o revisa tus palabras")}</span
             ><textarea rows="2" data-sc-text="${i}">${s.text || ""}</textarea>

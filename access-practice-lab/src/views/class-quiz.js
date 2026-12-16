@@ -22,7 +22,7 @@ export function render(ctx) {
       <section class="cls-page" aria-labelledby="clqTitle">
         <header class="cls-head">
           <h1 id="clqTitle" tabindex="-1">${I.T("Live class quiz", "Cuestionario de clase en vivo")}</h1>
-          <p>${I.T("Answer each question when you are ready. There is no timer. Your first answer counts, and your teacher moves the class to the next question.", "Responde cada pregunta cuando estés listo. No hay cronómetro. Cuenta tu primera respuesta y tu maestro o maestra pasa a la clase a la siguiente pregunta.")}</p>
+          <p>${I.T("Answer when you are ready. There is no timer. Only your first answer counts. Your teacher starts the next question.", "Responde cuando quieras. No hay reloj. Solo cuenta tu primera respuesta. Tu docente empieza la siguiente pregunta.")}</p>
         </header>
         <div id="clqRoot" data-nsr-ignore></div>
       </section>`,
@@ -125,7 +125,7 @@ export function mount(root, ctx) {
     const state = await api.roomState(link, roomId);
     if (!state.ok) return;
     if (state.status === "lobby") return say(el("p", { role: "status" }, S("You are in. Wait for your teacher to start.", "Ya estás dentro. Espera a que tu maestro o maestra empiece.")));
-    if (state.status === "ended") return say(el("p", { role: "status" }, S(`The quiz is over. You got ${right} right on this device. Practice is practice, not a test result.`, `El cuestionario terminó. Acertaste ${right} en este dispositivo. La práctica es práctica, no un resultado de examen.`)));
+    if (state.status === "ended") return say(el("p", { role: "status" }, S(`The quiz is over! You got ${right} right. This is practice. It is not a test score.`, `¡El juego terminó! Acertaste ${right}. Esto es práctica. No es un puntaje de prueba.`)));
     const sig = `${state.roomId}:${state.item}${state.reveal ? ":r" : ""}`;
     if (shown !== sig) await drawItem(state);
     else {

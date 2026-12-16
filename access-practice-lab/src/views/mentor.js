@@ -74,8 +74,8 @@ function hubHTML(ctx, I) {
         ),
         title: I.T("Mentor Text Explorer", "Explorador de textos modelo"),
         lead: I.T(
-          "Read short texts the way authors do. Tap a highlighted move, see why it works, keep it in your Writer's Toolbox, and then try it in your own sentence.",
-          "Lee textos cortos como lo hacen los autores. Toca un recurso resaltado, mira por qué funciona, guárdalo en tu caja de herramientas del escritor y luego pruébalo en tu propia oración.",
+          "Read a short text. Tap the words that are marked. See what the author did. Then try it in your own sentence.",
+          "Lee un texto corto. Toca las palabras marcadas. Mira lo que hizo el autor. Luego pruébalo en tu propia oración.",
         ),
         art: ART.mentor(
           I.S(
@@ -235,7 +235,7 @@ function quizHTML(I, text, seg, sentMode) {
     <div class="cs-genres">
       ${ids.map((id) => html`<button type="button" class="cat-chip mv-${id}" data-mt-answer="${id}">${moveName(I, id)}</button>`)}
     </div>
-    ${ui.wrong ? html`<p class="cs-next" role="status">${icon("arrow-right")} ${I.T("Not that one. Look at what the words do for the reader, then try again.", "Esa no. Fíjate en lo que hacen las palabras por el lector y vuelve a intentar.")}</p>` : ""}
+    ${ui.wrong ? html`<p class="cs-next" role="status">${icon("arrow-right")} ${I.T("Not that one. How do these words help the reader? Try again.", "Esa no. ¿Cómo ayudan estas palabras al lector? Inténtalo otra vez.")}</p>` : ""}
   </div>`;
 }
 
@@ -324,7 +324,7 @@ function toolboxHTML(ctx, I) {
           ${icon("tools")} ${I.T("My Writer's Toolbox", "Mi caja de herramientas del escritor")}
         </h1>
         <p class="lead">
-          ${I.T("Every move you collect is here with the author's words. Try a move in your own sentence, or print this page.", "Cada recurso que guardas está aquí con las palabras del autor. Prueba un recurso en tu propia oración o imprime esta página.")}
+          ${I.T("Here is everything you saved, with the author's words. Pick one and try it in your own sentence. You can print this page.", "Aquí está todo lo que guardaste, con las palabras del autor. Elige uno y pruébalo en tu propia oración. Puedes imprimir esta página.")}
         </p>
       </header>
       <div class="cs-moves">
@@ -408,7 +408,7 @@ function tryHTML(ctx, I, move) {
             ${MOVE_CRITERIA[move.id].map(([en, es]) => html`<li>${I.T(en, es)}</li>`)}
           </ul>
         </div>
-        ${task.base ? html`<p class="fine">${I.T("The sentence is already in the box. Change it; do not retype it.", "La oración ya está en el cuadro. Cámbiala; no la vuelvas a escribir.")}</p>` : ""}
+        ${task.base ? html`<p class="fine">${I.T("Your sentence is in the box. Change it there. You do not need to type it again.", "Tu oración está en el cuadro. Cámbiala allí. No necesitas escribirla otra vez.")}</p>` : ""}
         ${level === "B" && task.start ? html`<p class="fine">${I.T("Starter (optional)", "Inicio (opcional)")}: <span lang="en">${task.start}</span></p>` : ""}
         <label class="cs-field"
           ><span>${I.S("My sentence", "Mi oración")}</span
@@ -423,12 +423,12 @@ ${draftText}</textarea>
         </p>
         <div role="status" aria-live="polite" class="cs-feedback">
           ${res ? html`<p class="${res.ok ? "cs-win" : "cs-next"}">${icon(res.ok ? "check" : "arrow-right")} ${I.TO(res.ok ? res.got : res.tip)}</p>` : ""}
-          ${res && !res.ok ? html`<p class="fine">${I.T("Revise your sentence in the box and check again. Your draft is saved on this device.", "Revisa tu oración en el cuadro y vuelve a revisar. Tu borrador se guarda en este dispositivo.")}${level !== "C" && (saved.checks || 0) >= 2 && ui.model !== task.id ? ` ${I.S("Still stuck? Use Show a model.", "¿Sigues atascado? Usa Mostrar un modelo.")}` : ""}</p>` : ""}
-          ${res?.ok ? html`<p class="fine">${I.T("Read it aloud. Does it do the job for the reader named above? That part is your call.", "Léela en voz alta. ¿Cumple su función para el lector indicado arriba? Eso lo decides tú.")}</p>` : ""}
+          ${res && !res.ok ? html`<p class="fine">${I.T("Change your sentence in the box. Then check again. Your work is saved on this device.", "Cambia tu oración en el cuadro. Luego revisa otra vez. Tu trabajo se guarda en este dispositivo.")}${level !== "C" && (saved.checks || 0) >= 2 && ui.model !== task.id ? ` ${I.S("Still stuck? Use Show a model.", "¿Sigues atascado? Usa Mostrar un modelo.")}` : ""}</p>` : ""}
+          ${res?.ok ? html`<p class="fine">${I.T("Read your sentence out loud. Does it help the reader named above? You decide.", "Lee tu oración en voz alta. ¿Ayuda al lector que se nombra arriba? Tú decides.")}</p>` : ""}
           ${ui.model === task.id ? html`<p class="cs-model" lang="en"><strong>${I.T("A model", "Un modelo")}:</strong> ${task.model}</p>` : ""}
         </div>
         <p class="fine">
-          ${I.T("This check looks for words and patterns on your device. It cannot tell whether your sentence is good, so read it aloud or share it with a partner.", "Esta revisión busca palabras y patrones en tu dispositivo. No puede saber si tu oración es buena, así que léela en voz alta o compártela con un compañero.")}
+          ${I.T("The computer only looks for words and patterns. It cannot tell if your sentence is good. Read it out loud or share it with a partner.", "La computadora solo busca palabras y patrones. No puede decir si tu oración es buena. Léela en voz alta o compártela con un compañero.")}
         </p>
         <p class="row-actions no-print">
           ${idx > 0 ? html`<button type="button" class="ghost" data-mt-try-nav="${idx - 1}">${icon("arrow-left")} ${I.T("Previous", "Anterior")}</button>` : ""}

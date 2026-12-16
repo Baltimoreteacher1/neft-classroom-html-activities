@@ -122,7 +122,7 @@ test("the panel copy never scores or judges pace, and is bilingual", () => {
     "utf8",
   );
   assert.match(src, /not a score/);
-  assert.match(src, /no hay una velocidad correcta/);
+  assert.match(src, /No hay una velocidad correcta/);
   assert.doesNotMatch(
     src,
     /too (fast|slow)|good pace|speak faster|speak slower|demasiado (rápido|lento)/i,

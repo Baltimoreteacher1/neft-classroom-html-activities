@@ -126,7 +126,7 @@ test("next best step: the offer appears only after supported help-free success, 
   assert.match(offer, /Try the next one with help closed/);
   assert.match(offer, /href="\/n\?mode=independent"[^>]*>\s*Next: help closed/);
   assert.match(offer, /href="\/n">Next with help/);
-  assert.match(offer, /turn help back on any time/);
+  assert.match(offer, /turn it on again any time/);
   assert.match(t({ ...base, fade: true }, ES), /ayuda cerrada/);
   assert.doesNotMatch(offer, /\b(level \d|score|proficien|great job|smart)\b/i);
   // no offer without the signal, after a miss, in independent mode, with help used, or with nowhere to go

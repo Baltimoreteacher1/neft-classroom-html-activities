@@ -5,7 +5,7 @@ const CSS = `
 .rx{display:grid;gap:var(--s-3,.75rem);margin:var(--s-4,1rem) 0;padding:var(--s-3,.75rem) var(--s-4,1rem);border:1px solid var(--line-strong);border-left:4px solid var(--reading);border-radius:var(--radius-md,10px);background:var(--surface);min-width:0}
 .rx-bar{display:grid;gap:.4rem}
 .rx-title{margin:0;font-size:1.0625rem;color:var(--reading-ink)}
-.rx-sub,.rx-how{margin:0;color:var(--ink-2);font-size:.9375rem;line-height:1.5}
+.rx-sub,.rx-how{margin:0;color:var(--ink-2);font-size:1.0625rem;line-height:1.5}
 .rx-lenses{display:flex;flex-wrap:wrap;gap:.5rem}
 .rx-lens{min-height:44px;padding:.45rem .85rem;border:1px solid var(--line-control);border-radius:var(--radius-sm,6px);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .rx-lens[aria-pressed="true"]{background:var(--reading);border-color:var(--reading);color:#fff}
@@ -16,10 +16,10 @@ const CSS = `
 .rx-list{margin:0;padding-left:1.25rem;display:grid;gap:.35rem}
 .rx-item{min-height:44px;width:100%;text-align:left;padding:.45rem .6rem;border:1px solid var(--line);border-radius:var(--radius-sm,6px);background:var(--surface-2,var(--surface));color:var(--ink);font:inherit;line-height:1.45;cursor:pointer;overflow-wrap:anywhere}
 .rx-item.is-on{border-color:var(--reading);box-shadow:inset 3px 0 0 var(--reading)}
-.rx-kind{font-size:.8125rem;font-weight:700;color:var(--reading-ink);text-transform:uppercase;letter-spacing:.02em}
-.rx-where{display:inline-block;font-size:.8125rem;color:var(--ink-2)}
+.rx-kind{font-size:1rem;font-weight:700;color:var(--reading-ink);text-transform:uppercase;letter-spacing:.02em}
+.rx-where{display:inline-block;font-size:1rem;color:var(--ink-2)}
 .rx-locked{color:var(--ink-2);padding:.35rem 0}
-.rx-all-title{margin:0;font-size:.9375rem;font-weight:700;color:var(--reading-ink)}
+.rx-all-title{margin:0;font-size:1.0625rem;font-weight:700;color:var(--reading-ink)}
 .rx :focus-visible,.rr-passage .rx-anchor:focus-visible,.rx-role:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .rr-passage{position:relative}
 .rr-passage .rx-anchor{display:inline;min-height:0;margin:0;padding:0 .1em;border:0;border-bottom:2px dotted var(--reading);border-radius:2px;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
