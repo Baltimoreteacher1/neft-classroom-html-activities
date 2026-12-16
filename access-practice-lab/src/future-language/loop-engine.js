@@ -20,6 +20,11 @@
 //   listeners               [{ id, name, role }]
 //   holds                   { claim, fact, reason, budget, why, same, open }: what a listener says when a check stops
 //   branches                [{ id, round: 1 | 2, listener?, when, heard, ask, because, feature, replies? }]
+//   secondListener         optional. The id of the listener who hears the second message (a new person with a different need)
+//   sequence                optional. { min, max, start, options: [{ id, label, detail?, vague?, effects }] }: the message also carries
+//                           an ordered list of approved steps (`steps`), and a deterministic run (runSteps) says what a robot or
+//                           character DOES with them. The run's end state is readable as end_<key>, a step's place as at_<id>
+//                           (0 = not used) and its presence as has_<id>. effects: [{ when?, set?, say }], first match wins.
 // A condition is ["lever", ">=", 2], { all: [...] }, { any: [...] } or { not: condition }. "@name" on the right reads
 // another value: ["rides", ">", "@first.rides"].
 
@@ -53,12 +58,43 @@ export const planTotal = (plan) => Object.values(plan || {}).reduce((sum, n) => 
 export const unitsLeft = (spec, plan) => spec.budget.units - planTotal(plan);
 export const emptyPlan = (spec) => Object.fromEntries(spec.budget.levers.map((l) => [l.id, 0]));
 const samePlan = (spec, a, b) => spec.budget.levers.every((l) => (a?.[l.id] || 0) === (b?.[l.id] || 0));
+const sameSteps = (spec, a, b) => !spec.sequence || (a?.steps || []).join() === (b?.steps || []).join();
 export const sameDecision = (spec, a, b) =>
-  samePlan(spec, a.plan, b.plan) && (a.target || "") === (b.target || "");
+  samePlan(spec, a.plan, b.plan) && (a.target || "") === (b.target || "") && sameSteps(spec, a, b);
+
+// ── Sequences: the same steps always give the same run ──────────────────────────────────────────────────────
+/** What happens when these steps run in order: { rows: [{ n, id, label, say, state }], end }. Pure and deterministic. */
+const runs = new WeakMap();
+export function runSteps(spec, steps = []) {
+  const seen = runs.get(spec) || runs.set(spec, new Map()).get(spec);
+  const key = steps.join();
+  if (!seen.has(key)) seen.set(key, playSteps(spec, steps));
+  return seen.get(key);
+}
+function playSteps(spec, steps) {
+  const seq = spec.sequence;
+  let state = { ...seq.start };
+  const rows = [];
+  for (const id of steps) {
+    const option = byId(seq.options, id);
+    if (!option) continue;
+    const fx = option.effects.find((e) => holds(e.when, state)) || option.effects.at(-1);
+    state = { ...state, ...(fx.set || {}) };
+    rows.push({ n: rows.length + 1, id, label: option.label, say: fx.say, state });
+  }
+  return { rows, end: state };
+}
+const seqEnv = (spec, steps = []) => {
+  const env = { n_steps: steps.length };
+  for (const o of spec.sequence.options) env[`has_${o.id}`] = steps.includes(o.id);
+  for (const o of spec.sequence.options) env[`at_${o.id}`] = steps.indexOf(o.id) + 1;
+  for (const [k, v] of Object.entries(runSteps(spec, steps).end)) env[`end_${k}`] = v;
+  return env;
+};
 
 /** Every value a rule or a text can read, for one message. `first` adds the first attempt as first.<name>. */
 export function readValues(spec, msg, first = null) {
-  const env = { ...emptyPlan(spec), ...msg.plan };
+  const env = { ...emptyPlan(spec), ...msg.plan, ...(spec.sequence ? seqEnv(spec, msg.steps) : {}) };
   for (const key of ["claim", "fact", "reason", "target", "decision", "why", "listener"]) env[key] = msg[key] || "";
   for (const n of spec.numbers || []) {
     if (n.sum) {
@@ -113,6 +149,7 @@ export const claimsFor = (spec, round) => (spec.claims || []).filter((c) => (c.r
 export function missingParts(spec, msg, round = 1) {
   const out = [];
   if (unitsLeft(spec, msg.plan) !== 0) out.push("plan");
+  if (spec.sequence && (msg.steps || []).length < spec.sequence.min) out.push("steps");
   if (!byId(factsFor(spec, round), msg.fact)) out.push("fact");
   if (spec.claims && !byId(claimsFor(spec, round), msg.claim)) out.push("claim");
   if (spec.reasons && !byId(spec.reasons, msg.reason)) out.push("reason");
@@ -187,6 +224,7 @@ const newMessage = (spec) => ({
   ...Object.fromEntries(KEYS.map((k) => [k, ""])),
   listener: spec.listeners[0].id,
   words: "",
+  ...(spec.sequence ? { steps: [] } : {}),
 });
 
 export const newPlay = (spec) => ({
@@ -223,6 +261,11 @@ function readMessage(spec, raw) {
   if (unitsLeft(spec, msg.plan) < 0) msg.plan = emptyPlan(spec);
   for (const k of KEYS) if (byId(known[k], raw[k])) msg[k] = raw[k];
   msg.words = String(raw.words || "").slice(0, 2000);
+  if (spec.sequence) {
+    const ids = spec.sequence.options.map((o) => o.id);
+    const seen = (Array.isArray(raw.steps) ? raw.steps : []).filter((id, i, all) => ids.includes(id) && all.indexOf(id) === i);
+    msg.steps = seen.slice(0, spec.sequence.max);
+  }
   return msg;
 }
 
@@ -278,8 +321,31 @@ export function act(spec, play, move) {
       if (!KEYS.includes(move.part)) return play;
       // Defending means the plan stays as it was sent, so the first plan comes back.
       if (move.part === "decision" && move.id === "defend" && play.first)
-        return edit({ decision: "defend", why: "", plan: play.first.plan, target: play.first.target });
+        return edit({
+          decision: "defend",
+          why: "",
+          plan: play.first.plan,
+          target: play.first.target,
+          ...(spec.sequence ? { steps: play.first.steps } : {}),
+        });
       return edit({ [move.part]: move.id, ...(move.part === "decision" ? { why: "" } : {}) });
+    }
+    case "step": {
+      // Tap-to-build: add an approved step at the end, take one out, move one up or down, or swap one for another.
+      const seq = spec.sequence;
+      const steps = play.now.steps;
+      if (!seq) return play;
+      const at = Number.isInteger(move.at) ? move.at : -1;
+      let next = null;
+      if (move.op === "add" && byId(seq.options, move.id) && !steps.includes(move.id) && steps.length < seq.max) next = [...steps, move.id];
+      if (move.op === "remove" && steps[at]) next = steps.filter((_, i) => i !== at);
+      if (move.op === "move" && steps[at] && steps[at + move.by]) {
+        next = [...steps];
+        [next[at], next[at + move.by]] = [next[at + move.by], next[at]];
+      }
+      if (move.op === "swap" && steps[at] && byId(seq.options, move.id) && (move.id === steps[at] || !steps.includes(move.id)))
+        next = steps.map((id, i) => (i === at ? move.id : id));
+      return next ? edit({ steps: next }) : play;
     }
     case "words":
       return { ...play, now: { ...play.now, words: String(move.text || "").slice(0, 2000) } };
@@ -302,7 +368,14 @@ export function act(spec, play, move) {
       return {
         ...play,
         stage: "update",
-        now: play.now.decision ? play.now : { ...play.first, fact: spec.newFacts ? "" : play.first.fact, why: "" },
+        now: play.now.decision
+          ? play.now
+          : {
+              ...play.first,
+              fact: spec.newFacts ? "" : play.first.fact,
+              why: "",
+              ...(spec.secondListener ? { listener: spec.secondListener } : {}),
+            },
       };
     case "undo": // take back the second message; the first attempt and the undone one both stay
       return play.second
@@ -331,6 +404,7 @@ export function messageParts(spec, msg, round = 1) {
     source: byId(spec.sources, fact?.source),
     reason: byId(spec.reasons, msg.reason),
     why,
+    steps: (msg.steps || []).map((id) => byId(spec.sequence?.options, id)).filter(Boolean),
   };
 }
 
@@ -344,6 +418,7 @@ export function messageText(spec, msg, lang = "en", round = 1) {
     .join(", ");
   return [
     money && `${lang === "es" ? "Recomiendo" : "I recommend"}: ${money}.`,
+    p.steps.length && `${lang === "es" ? "Pasos" : "Steps"}: ${p.steps.map((o, i) => `${i + 1}. ${o.label[lang]}`).join(" ")}`,
     p.target?.label[lang] && `${p.target.label[lang]}.`,
     p.claim?.text[lang],
     p.fact && `${p.source ? `${p.source.name[lang]}: ` : ""}${p.fact.text[lang]}`,
