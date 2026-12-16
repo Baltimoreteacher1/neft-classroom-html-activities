@@ -117,6 +117,7 @@ import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
 import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
+import { vocabHolds } from "./lib/homework-vocab-hold.mjs";
 import { popFiles, popTag } from "./lib/homework-vocab-pop.mjs";
 import { VOICE_JS } from "./lib/homework-voice.mjs";
 import { workedExampleFor } from "./lib/homework-worked-example.mjs";
@@ -389,9 +390,8 @@ function buildVocabEntries(vocab, lessonId = "") {
   const asText = (text) => String(text || "");
   const entries = list.map((v) => {
     const term = String((v && v.term) || "").trim();
-    // A glossary example can turn the picture off ("image": "") when the shared picture would
-    // answer a practice question: lesson 6-3 asks for the base of 5⁴ and its picture says "base = 5".
-    const noImage = v && v.plainExample && v.plainExample.image === "";
+    // A glossary example can turn the picture off ("image": "") when the shared picture shows different numbers.
+    const noImage = v?.plainExample?.image === "";
     const img = noImage
       ? ""
       : hasRealVocabImage(term, v && v.image)
@@ -469,7 +469,7 @@ function buildVocabGlossary(vocab, lessonId = "") {
     restIdx.forEach((si, j) => {
       if (JSON.stringify(shared[si]) !== JSON.stringify(all[k + j])) patch[si] = all[k + j];
     });
-    return { head, skip, patch, match: built.match };
+    return { head, skip, patch, match: built.match, entries: all };
   }
   throw new Error("homework glossary: the lesson list is not head + shared entries");
 }
@@ -1505,7 +1505,7 @@ function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
     title,
   );
 
-  return `<!doctype html>
+  const page = `<!doctype html>
 <html lang="en" data-unit="${unitNum}">
 <head>
 <meta charset="utf-8" />
@@ -1670,6 +1670,7 @@ window.__HW_VOCAB__ = ${vocabGlossary ? jsonForScript(vocabGlossary.head) : "[]"
 window.__HW_VOCAB_SKIP__ = ${vocabGlossary ? jsonForScript(vocabGlossary.skip) : "[]"};
 window.__HW_VOCAB_PATCH__ = ${vocabGlossary ? jsonForScript(vocabGlossary.patch) : "{}"};
 window.__HW_VOCAB_MATCH__ = ${vocabGlossary ? jsonForScript(vocabGlossary.match) : "null"};
+window.__HW_VOCAB_HOLD__ = {};
 window.__HW_WORKED__ = ${jsonForScript(workedExampleFor(config, coreSelected))};
 ${radarPageScript(lessonId)}
 /*hw-shared-js:begin*/
@@ -4580,6 +4581,11 @@ ${labTag()}
 </body>
 </html>
 `;
+  return page.replace(
+    "window.__HW_VOCAB_HOLD__ = {};",
+    () =>
+      `window.__HW_VOCAB_HOLD__ = ${jsonForScript(vocabHolds(page, vocabGlossary?.entries ?? []))};`,
+  );
 }
 
 // Split an inline-bilingual label ("🔵 English / Español") into language spans so

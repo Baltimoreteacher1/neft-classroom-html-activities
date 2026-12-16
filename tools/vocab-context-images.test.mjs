@@ -146,7 +146,12 @@ assert.deepEqual(
 
 // ── 5. Concept cards draw their own lesson's example, verbatim. ───────────
 let conceptCards = 0;
-for (const [id, config] of configs) {
+// The family page has its own word list per lesson; 11 of its cards once showed another lesson's numbers.
+const notesDir = new URL("../data/family-homework-notes/", import.meta.url);
+const familyLists = readdirSync(notesDir)
+  .filter((name) => name.endsWith(".json"))
+  .map((name) => [`family ${name}`, JSON.parse(readFileSync(new URL(name, notesDir), "utf8"))]);
+for (const [id, config] of [...configs, ...familyLists]) {
   for (const entry of config.vocabulary ?? []) {
     if (typeof entry.image !== "string" || !entry.image.includes("/concept-")) continue;
     conceptCards += 1;

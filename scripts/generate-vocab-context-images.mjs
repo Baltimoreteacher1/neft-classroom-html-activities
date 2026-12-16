@@ -442,6 +442,7 @@ export const CARDS = [
 // and the picture stops matching.
 // ─────────────────────────────────────────────────────────────────────────
 const LESSONS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "lessons");
+const FAMILY_NOTES_DIR = join(LESSONS_DIR, "..", "data", "family-homework-notes");
 
 // Terms deliberately handled by a hand-authored card above, which can highlight
 // the specific number the definition is about.
@@ -484,6 +485,29 @@ export function conceptCards() {
         throw new Error(
           `${id}: "${term}" has a different example than another lesson using the same term:\n` +
             `  ${byTerm.get(slug).paragraph}\n  ${entry.visual}`,
+        );
+      }
+    }
+  }
+  // The family page keeps its own word list. It draws only the cards it names.
+  for (const name of readdirSync(FAMILY_NOTES_DIR).sort()) {
+    if (!name.endsWith(".json")) continue;
+    for (const entry of JSON.parse(readFileSync(join(FAMILY_NOTES_DIR, name), "utf8")).vocabulary ??
+      []) {
+      const slug = /\/(concept-[a-z0-9-]+)\.svg$/.exec(entry?.image ?? "")?.[1];
+      if (!slug || !entry.visual || CARDS.some((card) => card.slug === slug)) continue;
+      const drawn = byTerm.get(slug);
+      if (!drawn) {
+        byTerm.set(slug, {
+          slug,
+          term: entry.term,
+          title: `${entry.term}: ${entry.visual}`,
+          paragraph: entry.visual,
+        });
+      } else if (drawn.paragraph !== entry.visual) {
+        throw new Error(
+          `${name}: "${entry.term}" names ${slug}, which draws a different example. Name its own card.\n` +
+            `  ${drawn.paragraph}\n  ${entry.visual}`,
         );
       }
     }

@@ -11355,8 +11355,16 @@ function initHomeworkVocabPopups() {
     }
     return backdrop;
   }
-  function openPopup(entry) {
+  // __HW_VOCAB_HOLD__ lists, per problem, the entries whose example (1) or picture (2) contains its answer.
+  // They wait until the problem is solved; the definition always shows.
+  function heldFor(btn, idx) {
+    var problem = btn.closest('.problem-section');
+    if (!problem || problem.classList.contains('correct') || problem.classList.contains('reviewed')) return 0;
+    return ((window.__HW_VOCAB_HOLD__ || {})[problem.id] || {})[idx] || 0;
+  }
+  function openPopup(entry, held) {
     if (!entry) return;
+    if (held) entry = Object.assign({}, entry, held & 1 ? { example: '', exampleEs: '' } : {}, held & 2 ? { img: '' } : {});
     var bd = getPopup();
     bd.querySelector('.obj-popup-term').textContent = entry.term ? String(entry.term) : '';
     var trRow = bd.querySelector('.obj-popup-translation');
@@ -11369,9 +11377,10 @@ function initHomeworkVocabPopups() {
     var ex = bd.querySelector('.obj-popup-example');
     var exEs = entry.exampleEs && document.body.classList.contains('lang-mode-es');
     ex.textContent = exEs ? String(entry.exampleEs) : entry.example ? String(entry.example) : '';
-    ex.hidden = !entry.example;
+    if ((held & 1) && !entry.img) ex.textContent = document.body.classList.contains('lang-mode-es') ? 'Verán un ejemplo después de resolver este problema.' : 'You will see an example after you solve this problem.';
+    ex.hidden = !ex.textContent;
     var fig = bd.querySelector('.obj-popup-visual');
-    if (fig) fig.hidden = !entry.img && !entry.example;
+    if (fig) fig.hidden = !entry.img && !ex.textContent;
     bd.querySelector('.obj-popup-def').textContent = entry.def ? String(entry.def) : '';
     var esEl = bd.querySelector('.obj-popup-def-es');
     if (entry.defEs) { esEl.textContent = String(entry.defEs); esEl.hidden = false; }
@@ -11412,7 +11421,7 @@ function initHomeworkVocabPopups() {
     if (!btn || !container.contains(btn)) return;
     e.preventDefault();
     var idx = Number(btn.getAttribute('data-term-idx'));
-    if (Number.isInteger(idx)) openPopup(list[idx]);
+    if (Number.isInteger(idx)) openPopup(list[idx], heldFor(btn, idx));
   };
   container.addEventListener('click', container.__hwTermClick);
 }

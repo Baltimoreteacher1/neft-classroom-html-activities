@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { vocabHolds } from "../scripts/lib/homework-vocab-hold.mjs";
 
 // Run against the code a family's browser gets: a lost backslash in the template literal once shipped
 // `replace(/s+/g, " ")`, so no vocabulary word containing an "s" ("base", "expression") was ever linked.
@@ -21,4 +22,21 @@ test("lesson 6-3 defines base as part of a power, and its example does not answe
   const entry = page.match(/\{"term":"Base".*?\}/)[0];
   assert.match(entry, /power/);
   assert.match(entry, /"example":"In 2/);
+});
+
+test("a popup never shows the answer to the problem it was opened from", () => {
+  const section = (choice) =>
+    `<section class="problem-section card" id="problem_0"><p class="problem-stem">What is the median of 3, 5, 9?</p>` +
+    `<div class="mc-options" data-correct="1"><label><input value="1"><span class="choice-text">${choice}</span></label></div></section>`;
+  const entries = [{ term: "Median", example: "3, 5, 9: the median is 5", img: "" }];
+  assert.deepEqual(vocabHolds(section("5"), entries), { problem_0: { 0: 1 } });
+  assert.deepEqual(vocabHolds(section("5 units"), entries), { problem_0: { 0: 1 } });
+  assert.deepEqual(vocabHolds(section("15"), entries), {}, "15 is not 5");
+  assert.deepEqual(vocabHolds(section("5.5"), entries), {}, "5.5 is not 5");
+});
+
+test("the shipped median lesson holds its example back", () => {
+  const html = readFileSync(new URL("../lessons/2-3/homework.html", import.meta.url), "utf8");
+  const holds = JSON.parse(html.match(/__HW_VOCAB_HOLD__ = (\{.*?\});\n/)[1]);
+  assert.ok(Object.keys(holds).length > 0);
 });
