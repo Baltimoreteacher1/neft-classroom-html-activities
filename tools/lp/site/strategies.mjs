@@ -472,7 +472,6 @@ function workspaceBody(_sd, T, en) {
   <span class="ss-make-label">${T("ss.ws.make")}</span>
   <a href="/strategies/start/">${T("ss.ws.make.start")}</a>
   <a href="/strategies/lesson/">${T("ss.ws.make.lesson")}</a>
-  <a href="/strategies/week/">${T("ss.ws.weekplan")}</a>
   <a href="/strategies/curriculum/">${T("ss.ws.make.curriculum")}</a>
 </nav>
 <section class="ss-five card" aria-labelledby="ws-five">

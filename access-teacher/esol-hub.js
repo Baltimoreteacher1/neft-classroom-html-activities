@@ -343,9 +343,7 @@ export function mountEsolHub(host) {
       <a href="/strategies/start/">My week</a>
       <a href="/strategies/lesson/">Make an interactive lesson</a>
       <a href="/strategies/curriculum/">Bring my curriculum</a>
-      <a href="/strategies/">Strategy Studio</a>
       <a href="/tools/">Teacher tools</a>
-      <a href="/bcpss-teachers/">BCPSS Teacher Studio</a>
     </nav>`;
   }
 
