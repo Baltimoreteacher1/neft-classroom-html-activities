@@ -180,6 +180,15 @@ const OMITTED_DATA_JSON = new Set([
   "language-page-audio-manifest.json", // tools/audio-pipeline.mjs
   "language-page-audio-recordings.json",
   "tonight-flow/strings.json", // scripts/lib/homework-tonight.mjs inlines it into the pages
+  // 2026-12-16 (file budget): read only by generators and gates from the source tree. Only the cockpit fetches
+  // from data/practice-studio/ at runtime, and only <lesson id>.json for ids listed in data/ewl/check-yourself.json.
+  "curriculum-resource-taxonomy.json", // tools/validate-curriculum-top1.mjs; curriculum-top1.js no longer fetches it
+  "practice-studio/skill-graph.json", // scripts/generate-practice-studios.mjs, scripts/lib/curiosity-content.mjs
+  "practice-studio/generator-traps.json", // compiled into assets/studio-gen/traps.js
+  "practice-studio/misconceptions.json", // compiled into traps.js and injected into the studio pages
+  "practice-studio/language-layer.json", // scripts/lib/practice-studio-language.mjs
+  "practice-studio/pedagogy-layer.json", // scripts/lib/practice-studio-pedagogy.mjs
+  "practice-studio/worlds.json", // compiled into assets/studio-worlds.css
 ]);
 
 // Scripts people run by hand, and the recordings one browser test plays. No page loads them.
@@ -197,8 +206,13 @@ const DEV_ONLY_FILE_RE =
 // (tools/lib/small-group-build.mjs). No page, engine module or Function fetches them: the engine
 // files that name these folders do so only in comments. 240 files (2026-11-27 file-budget audit).
 // data/small-group-*.json at the top level (not in these folders) is unaffected.
+// 2026-12-16: more generator inputs whose output is written into pages or other published files, never fetched:
+// family-background (inlined as #ms-data by scripts/lib/homework-background.mjs and math-studio-page.mjs),
+// word-problems (published as /math/word-problems/unit-<n>.json by scripts/generate-studio-word-problems.mjs),
+// practice-studio-u4 (scripts/inject-u4-lab-bench.mjs), pfa-glossary (scripts/pfa/glossary.mjs),
+// math-studio (scripts/lib/math-studio-registry.mjs), family-/student-word-problems (scripts/generate-word-problems.mjs).
 export const BUILD_ONLY_DATA_DIR_RE =
-  /^data\/(small-group-build|small-group-practice|small-group-investigations)\//;
+  /^data\/(small-group-build|small-group-practice|small-group-investigations|family-background|word-problems|practice-studio-u4|pfa-glossary|math-studio|family-word-problems|student-word-problems)(\/|$)/;
 
 const DEV_ONLY_SHARED_RE =
   /^shared\/(privacy\/(inventory[^/]*|inventory-annotations\/.*|fixtures\/.*)|fixtures\/.*|flags\/negative\/.*)$/;

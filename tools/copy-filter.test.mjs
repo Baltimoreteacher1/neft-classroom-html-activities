@@ -77,6 +77,11 @@ for (const rel of [
   "data/small-group-practice/2-1.json",
   "data/small-group-investigations/2-1.json",
   "blood-on-the-river/art/botr/ch01-scene-01.jpg",
+  "data/family-background/2-1.json",
+  "data/word-problems/unit-2.json",
+  "data/practice-studio/skill-graph.json",
+  "data/math-studio/registry.json",
+  "data/curriculum-resource-taxonomy.json",
 ]) {
   assert.equal(plain(`/Users/x/repo/${rel}`), false, `${rel} is build-only or a duplicate asset`);
 }
@@ -86,6 +91,9 @@ for (const rel of [
   // Fetched at runtime by assets/family-studio/index.mjs and the practice studios.
   "data/family-homework-notes/2-1.json",
   "data/practice-studio/2-1.json",
+  "data/practice-studio/curiosity.json", // curriculum/family-connections/math-studio/lesson-investigation.js
+  "data/invent-first/4-3.json", // engine/components/invent-scene.js
+  "math/word-problems/unit-2.json", // the published copy of data/word-problems/unit-2.json
   "blood-on-the-river/art/botr/ch01-scene-01.webp",
   "blood-on-the-river/images/chapter-1/scene-01.png",
 ]) {
