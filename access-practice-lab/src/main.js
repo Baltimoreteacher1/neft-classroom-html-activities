@@ -33,6 +33,7 @@ import { registerSaveResume } from "./sync.js";
 import { readMathLanguageBridge } from "../../shared/math-language-bridge/v2.js";
 import { initStartFresh } from "./reset.js";
 import { mountReturnBar } from "./intro/return-bar.js";
+import { mountBackFallback } from "./back-bar.js";
 import { mountStudioVideo } from "./studio-video-mount.js";
 import { installPresentMode, syncPresent } from "./present-mode.js";
 import { applyFolds } from "./fold.js";
@@ -683,6 +684,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   mountShell(ctx);
   refinePlatformBar(route);
   mountReturnBar(ctx);
+  mountBackFallback(root, route, i18nFor(ctx));
   mountCreateEntry(route);
   mountPageDownload(root, route);
   view.mount?.(root, ctx);
@@ -1023,6 +1025,13 @@ function interceptLink(e) {
 }
 
 document.addEventListener("click", async (e) => {
+  // The shared Back control: the page the learner came from when there is one, else the link's own parent page.
+  const back = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey ? e.target.closest?.("[data-nav-back]") : null;
+  if (back && history.state?.from) {
+    e.preventDefault();
+    history.back();
+    return;
+  }
   if (interceptLink(e)) return;
   // Views run first and synchronously, so they can preventDefault (answer cards).
   if (await app.view?.onClick?.(e, ctx) === true) return;

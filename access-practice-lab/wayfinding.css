@@ -820,3 +820,41 @@
   border-color: var(--brand);
   color: var(--brand-deep);
 }
+
+/* ── Back: one large control in the breadcrumb row and on pages without a trail (src/components.js, src/wayfinding.js, src/back-bar.js) ── */
+.crumbs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.2rem 0.95rem;
+  margin-inline-end: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--brand-deep);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.crumbs-back:hover,
+.crumbs-back:focus-visible {
+  border-color: var(--brand);
+  color: var(--brand-deep);
+}
+.crumbs:has(.crumbs-back) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+.back-bar {
+  margin: 0 0 var(--s-3);
+}
+/* Trail links are tap targets too: 44px tall, whatever the font size. */
+.crumbs ol a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}

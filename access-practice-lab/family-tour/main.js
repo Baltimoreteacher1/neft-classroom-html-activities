@@ -223,6 +223,30 @@ function closeMedia() {
   ui.recorders = {};
 }
 
+// Each tour step is its own history entry (?step=), so the browser Back and Forward buttons move between steps
+// instead of leaving the tour. The saved stage stays the source of truth; the URL only mirrors it.
+const stageUrl = (stage) => {
+  const url = new URL(location.href);
+  url.searchParams.set("step", stage);
+  return url.pathname + url.search + url.hash;
+};
+const markStage = (stage, prev = "", push = true) => {
+  try {
+    history[push ? "pushState" : "replaceState"]({ tourStage: stage, tourPrev: prev }, "", stageUrl(stage));
+  } catch {}
+};
+
+window.addEventListener("popstate", (e) => {
+  const stage = e.state?.tourStage;
+  if (!STAGES.includes(stage) || !flow.picks) return;
+  closeMedia();
+  flow.kitView = stage === "kit";
+  flow.resume = false;
+  flow.exited = false;
+  save({ stage, mode: stage === "kit" ? "home" : "tour" });
+  render({ stageChanged: true });
+});
+
 function go(stage) {
   closeMedia();
   const state = load();
@@ -238,6 +262,7 @@ function go(stage) {
     if (recs.length && !recs.some((p) => p.id === state.pick)) patch.pick = recs[0].id;
   }
   save(patch);
+  markStage(stage, state.stage);
   render({ stageChanged: true });
 }
 
@@ -306,7 +331,12 @@ const ACTIONS = {
     }
     go(STAGES[i + 1]);
   },
-  back: () => go(STAGES[Math.max(0, STAGES.indexOf(load().stage) - 1)]),
+  back: () => {
+    const prev = STAGES[Math.max(0, STAGES.indexOf(load().stage) - 1)];
+    // The step before is usually the entry just behind this one: step back through history, not forward onto a copy.
+    if (history.state?.tourPrev === prev) history.back();
+    else go(prev);
+  },
   support: ({ id, k }) => {
     const st = demoState(id);
     st.open[k] = !st.open[k];
@@ -391,7 +421,9 @@ const ACTIONS = {
   retake: () => {
     closeMedia();
     flow.kitView = false;
+    const from = load().stage;
     save({ mode: "tour", stage: "welcome", done: [] });
+    markStage("welcome", from);
     home.view.open = "";
     render({ stageChanged: true });
   },
@@ -472,6 +504,7 @@ async function init(retry = false) {
   if (!retry && BANDS.includes(g === "4-5" ? "3-5" : g) && !load().band)
     save({ band: g === "4-5" ? "3-5" : g });
   flow.loadError = false;
+  if (!retry) markStage(load().stage, "", false);
   render({ stageChanged: !retry });
   if (!load().lang) return;
   try {

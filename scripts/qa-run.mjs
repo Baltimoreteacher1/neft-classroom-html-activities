@@ -644,7 +644,7 @@ const COVERAGE = [
   ],
   // The workspace-role default and the share card: both live in the lab, and the role test drives the lab in a browser.
   [
-    /^(tools\/(access-role-default(?:-e2e|\.test)|generate-og-card)\.mjs|access-practice-lab\/pictures\/og-the-language-page\.png)$/,
+    /^(tools\/(access-role-default(?:-e2e|\.test)|access-back-nav-e2e|generate-og-card)\.mjs|access-practice-lab\/pictures\/og-the-language-page\.png)$/,
     ["validate:access-lab", "test", "check"],
   ],
   // THE LANGUAGE PAGE PROGRAM, TRANCHE 3: the tag-coverage ratchet and its vocabulary, the listening-audio manifest and recording

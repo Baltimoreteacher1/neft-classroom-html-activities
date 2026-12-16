@@ -502,11 +502,19 @@ const hubBackHTML = (L) => {
       >`
     : "";
 };
-export const crumbsHTML = (items, { i18n = null } = {}) =>
-  html`<nav class="crumbs" aria-label="${(i18n || I).S("Breadcrumb", "Ruta de navegación")}">
-    <ol>
-      ${items.map(([label, href], i) => (i === 0 && href && LAB_HOME.test(href) ? [(i18n || I).S("Home", "Inicio"), `${BASE}/`] : [label, href])).map(([label, href]) => html`<li>${href ? html`<a href="${href}">${label}</a>` : html`<span aria-current="page">${label}</span>`}</li>`)}
+// One large Back control on every page that has a trail. It goes to the page the learner just came from (the click
+// handler in main.js steps back through history); with no history, or without JavaScript, it opens the parent page.
+export const backLinkHTML = (href, L = I) =>
+  html`<a class="crumbs-back" data-nav-back href="${href}"><span aria-hidden="true">←</span> ${L.T("Back", "Atrás")}</a>`;
+export const crumbsHTML = (items, { i18n = null } = {}) => {
+  const trail = items.map(([label, href], i) => (i === 0 && href && LAB_HOME.test(href) ? [(i18n || I).S("Home", "Inicio"), `${BASE}/`] : [label, href]));
+  const hub = hubBackHTML(i18n || I);
+  const parent = !hub && trail.length > 1 ? trail.slice(0, -1).reverse().find(([, href]) => href)?.[1] : "";
+  return html`<nav class="crumbs" aria-label="${(i18n || I).S("Breadcrumb", "Ruta de navegación")}">
+    ${parent ? backLinkHTML(parent, i18n || I) : ""}<ol>
+      ${trail.map(([label, href]) => html`<li>${href ? html`<a href="${href}">${label}</a>` : html`<span aria-current="page">${label}</span>`}</li>`)}
     </ol>
-    ${hubBackHTML(i18n || I)}${presentButtonHTML(i18n || I)}
+    ${hub}${presentButtonHTML(i18n || I)}
   </nav>`;
+};
 export { BASE };

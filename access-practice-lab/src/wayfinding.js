@@ -6,6 +6,7 @@
 import { BAND_INFO, isEarlyBand } from "./bands.js";
 import { GRADE_PICKS } from "./grade-bands.js";
 import { SECTION_BY_ID, SKILLS, locate, siblings } from "./sitemap.js";
+import { backLinkHTML } from "./components.js";
 import { BASE, html, icon, raw } from "./util.js";
 
 const HIDDEN_VIEWS = new Set([
@@ -113,7 +114,7 @@ export function sectionBarHTML(ctx, I) {
   const allHref = `${BASE}/explore/${section.id}?grades=${band}${skill ? `&skill=${skill.id}` : ""}`;
   const items = siblings(here, band);
   return html`<div class="sb-inner">
-    <p class="sb-where">
+    ${backLinkHTML(`${BASE}/explore/${section.id}?grades=${band}`, I)}<p class="sb-where">
       <a class="sb-section" href="${BASE}/explore/${section.id}?grades=${band}"
         >${icon(section.icon)}<span>${I.T(...section.title)}</span></a
       >
