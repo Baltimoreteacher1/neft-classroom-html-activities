@@ -536,6 +536,8 @@ for (const id of ["groups", "together", "unusual", "speed", "project"]) {
   await page.click(".pi-lab-top .btn");
 }
 await tab("analysis");
+// The analysis view is a lazy chunk (87d0a83c2b): the tab turns selected before its panels render.
+await page.waitForSelector("#piAnalysisCompare");
 ok(
   (await page.locator("#piAnalysisDistribution").count()) === 1 &&
     (await page.locator("#piAnalysisCompare").count()) === 1,
