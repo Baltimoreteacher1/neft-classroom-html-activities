@@ -324,7 +324,7 @@ function mountHome(host) {
     put(
       words,
       el("p.luma-home-badge", {
-        text: l === "es" ? "Guía interactiva bilingüe · Sin cuentas" : "Interactive bilingual guide · No accounts",
+        text: l === "es" ? "Guía interactiva bilingüe · No necesita cuenta" : "Interactive bilingual guide · No account needed",
       }),
       el("h2.luma-home-title", {
         id: "luma-home-title",

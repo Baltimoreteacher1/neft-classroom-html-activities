@@ -126,7 +126,7 @@ function files() {
   } } });
   const others = ws.state.plans;
   const sure = el("div");
-  return el("details", { class: "no-print week-files" }, el("summary", { text: T("files") }), el("p", { text: T("filesHelp") }), others.length ? el("ul", { class: "find-plain" }, others.map((p) => el("li", {}, el("a", { href: `#plan=${p.id}`, text: weekName(p) }), el("span", { class: "muted", text: ` ${T("items", { n: p.items.length })}` })))) : null,
+  return el("details", { class: "no-print week-files" }, el("summary", { text: T("files") }), el("p", { text: T("filesHelp") }), el("p", {}, el("a", { href: "/strategies/account/", text: T("account") })), others.length ? el("ul", { class: "find-plain" }, others.map((p) => el("li", {}, el("a", { href: `#plan=${p.id}`, text: weekName(p) }), el("span", { class: "muted", text: ` ${T("items", { n: p.items.length })}` })))) : null,
     el("div", { class: "btn-row" }, button(T("export"), () => download("my-teaching-plans.json", JSON.stringify(ws.exportFile(), null, 1), "application/json"))), el("div", { class: "field" }, el("label", { for: "wk-file", text: T("import") }), input), out,
     button(T("clear"), () => { const yes = button(T("clearYes"), () => { ws.clear(); say(T("cleared")); location.hash = ""; draw(); }, "btn"); sure.replaceChildren(el("div", { class: "note amber", role: "alert" }, el("p", { text: T("clearAsk") }), el("div", { class: "btn-row" }, button(T("keep"), () => sure.replaceChildren()), yes))); sure.querySelector("button").focus(); }), sure);
 }

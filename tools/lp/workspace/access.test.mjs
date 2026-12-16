@@ -33,7 +33,7 @@ test("switches are independent and accept only the exact value 1", async () => {
     WORKSPACE_SYNC: "sync",
     WORKSPACE_ENTITLEMENTS: "entitlements",
     WORKSPACE_BILLING_SANDBOX: "billing",
-    WORKSPACE_ORG_PILOT: "org",
+    WORKSPACE_TEAMS: "org",
     WORKSPACE_STAFF_GRANTS: "staff",
   };
   for (const [flag, feature] of Object.entries(flags))
@@ -58,18 +58,24 @@ test("switches are independent and accept only the exact value 1", async () => {
   }
 });
 
-test("production refuses billing, the school pilot and staff grants whatever is set", async () => {
+test("production refuses billing and staff grants whatever is set; teams are free there", async () => {
   for (const WORKSPACE_ENV of [undefined, "", "production", "prod", "Staging", "preview"]) {
     const w = await world({ WORKSPACE_ENV });
     const teacher = await w.person("teacher");
     const { data } = await w.call("config");
-    assert.deepEqual([data.billing, data.org, data.staff], [false, false, false]);
+    assert.deepEqual([data.billing, data.org, data.staff], [false, true, false]);
+    assert.equal(data.entitlements, false);
     assert.equal(
       (await w.call("billing/checkout", { who: teacher, body: { plan: "teacher" } })).status,
       404,
     );
     assert.equal((await w.deliver(w.event("invoice.paid", { customer: "cus_x" }))).status, 404);
-    assert.equal((await w.call("org/create", { who: teacher, body: { name: "A" } })).status, 404);
+    const team = await w.call("org/create", { who: teacher, body: { name: "A" } });
+    assert.equal(team.status, 200);
+    // No quote, no plan and no price anywhere a teacher's browser can ask.
+    assert.equal((await w.call(`org/quote?id=${team.data.id}`, { who: teacher })).status, 404);
+    const mine = (await w.call("me", { who: teacher })).data;
+    assert.deepEqual([mine.billing, mine.usage, mine.enforced], [undefined, undefined, false]);
     const headers = { "X-Workspace-Staff": STAFF_SECRET };
     assert.equal((await w.call("staff/grant", { headers, body: {} })).status, 404);
     assert.deepEqual(w.provider.calls, []);

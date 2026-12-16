@@ -26,8 +26,21 @@ export function googleReady(env) {
 }
 
 export function teacherSignupReady(env) {
-  return Boolean(env.CONNECT_TEACHER_EMAILS?.trim() || env.CONNECT_TEACHER_DOMAINS?.trim());
+  return Boolean(
+    openSignup(env) || env.CONNECT_TEACHER_EMAILS?.trim() || env.CONNECT_TEACHER_DOMAINS?.trim(),
+  );
 }
+/** Any Google account may sign in as a teacher. Only for a site where a teacher account opens nothing about students. */
+export const openSignup = (env) => env.CONNECT_TEACHER_OPEN === "1" && !holdsStudents(env);
+/** Connect's classroom parts: the ones that keep anything about a student or a family. */
+const holdsStudents = (env) =>
+  [
+    "CONNECT_STUDENT",
+    "CONNECT_FAMILY",
+    "CONNECT_PROGRESS",
+    "CONNECT_ASSIGNMENTS",
+    "CONNECT_VOICE",
+  ].some((name) => env[name] === "1");
 
 const list = (value) =>
   (value || "")
@@ -35,19 +48,21 @@ const list = (value) =>
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
-export function profileFromGoogle(profile) {
+/** `anyDomain`: the address is not used to decide anything, so one Google does not host is fine (identity is `sub`). */
+export function profileFromGoogle(profile, { anyDomain = false } = {}) {
   if (typeof profile?.sub !== "string" || !/^[0-9]{1,64}$/.test(profile.sub)) return null;
   if (profile.email_verified !== true || typeof profile.email !== "string") return null;
   const email = profile.email.toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) return null;
   const domain = email.split("@")[1];
   const hosted = typeof profile.hd === "string" ? profile.hd.toLowerCase() : "";
-  if (domain !== "gmail.com" && hosted !== domain) return null;
+  if (!anyDomain && domain !== "gmail.com" && hosted !== domain) return null;
   return { sub: profile.sub, email, hosted };
 }
 
 function permittedTeacher(env, profile) {
   return (
+    openSignup(env) ||
     list(env.CONNECT_TEACHER_EMAILS).includes(profile.email) ||
     Boolean(profile.hosted && list(env.CONNECT_TEACHER_DOMAINS).includes(profile.hosted))
   );
@@ -65,7 +80,9 @@ function redirect(location, cookies = []) {
 
 const callbackUrl = (url) => new URL(CALLBACK, url.origin).href;
 const clearState = () => cookie(OAUTH_COOKIE, "", 0);
-const failedCallback = () => redirect("/connect/?auth=failed", [clearState()]);
+/** Where a teacher lands: the workspace account page, unless this site also runs classrooms. */
+const home = (env) => (holdsStudents(env) ? "/connect/" : "/strategies/account/");
+const failedCallback = (env) => redirect(`${home(env)}?auth=failed`, [clearState()]);
 
 function decodeSegment(segment) {
   return JSON.parse(
@@ -77,7 +94,7 @@ function decodeSegment(segment) {
   );
 }
 
-function validateIdToken(token, clientId, nonce, now) {
+function validateIdToken(token, clientId, nonce, now, options) {
   if (
     typeof token !== "string" ||
     token.length > 10000 ||
@@ -100,12 +117,12 @@ function validateIdToken(token, clientId, nonce, now) {
     claims.iat < seconds - 600
   )
     return null;
-  return profileFromGoogle(claims);
+  return profileFromGoogle(claims, options);
 }
 
 const exchangeNonce = (verifier) => hash(`connect-oidc-nonce:${verifier}`);
 
-async function providerProfile(ctx, code, verifier, fetcher) {
+async function providerProfile(ctx, code, { verifier, role }, fetcher) {
   const tokenResponse = await fetcher(TOKEN_URL, {
     method: "POST",
     body: new URLSearchParams({
@@ -127,13 +144,16 @@ async function providerProfile(ctx, code, verifier, fetcher) {
     ctx.env.CONNECT_GOOGLE_CLIENT_ID,
     await exchangeNonce(verifier),
     ctx.now,
+    { anyDomain: role === "teacher" && openSignup(ctx.env) },
   );
 }
 
 export async function handleOauth(ctx, action, fetcher = fetch) {
   const { request, url, db, env, now, features, session } = ctx;
   if (request.method !== "GET" || !googleReady(env)) return error("unavailable", 404);
-  if (await limited(ctx, "oauth", 80)) return error("try-later", 429);
+  // High enough for a whole school signing in from one address. A browser came here by a link, so it gets a page back.
+  if (await limited(ctx, `oauth-${action === "start" ? "start" : "callback"}`, 400))
+    return failedCallback(env);
   if (action === "start") {
     const role = url.searchParams.get("role");
     if (!(role === "teacher" || role === "family") || !features[role]) {
@@ -169,7 +189,8 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
   const state = url.searchParams.get("state");
   const browser = requestCookie(request, OAUTH_COOKIE);
   const code = url.searchParams.get("code");
-  if (!isToken(state) || !isToken(browser) || !code || code.length > 2048) return failedCallback();
+  if (!isToken(state) || !isToken(browser) || !code || code.length > 2048)
+    return failedCallback(env);
   const flow = await get(
     db,
     "DELETE FROM connect_oauth WHERE state_hash=? AND browser_hash=? AND expires_at>? RETURNING role, verifier",
@@ -177,15 +198,15 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
     await hash(browser),
     now,
   );
-  if (!flow || !features[flow.role]) return failedCallback();
+  if (!flow || !features[flow.role]) return failedCallback(env);
   let profile;
   try {
-    profile = await providerProfile(ctx, code, flow.verifier, fetcher);
+    profile = await providerProfile(ctx, code, flow, fetcher);
   } catch {
-    return failedCallback();
+    return failedCallback(env);
   }
   if (!profile || (flow.role === "teacher" && !permittedTeacher(env, profile)))
-    return failedCallback();
+    return failedCallback(env);
   const emailHash = await privateHash(env, "connect-email", profile.email);
   const adult = await get(
     db,
@@ -203,5 +224,5 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
       ? [stmt(db, "DELETE FROM connect_session WHERE id=?", session.sessionId), next.statement]
       : [next.statement],
   );
-  return redirect("/connect/", [clearState(), next.cookie]);
+  return redirect(home(env), [clearState(), next.cookie]);
 }

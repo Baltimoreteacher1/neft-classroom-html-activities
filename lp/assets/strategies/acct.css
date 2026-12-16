@@ -1,0 +1,64 @@
+/* /strategies/account/. Tokens and components come from site.css and studio.css. */
+.acct .card {
+  max-width: 46rem;
+  margin-top: var(--s3);
+}
+.acct :is(h2, h3):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.acct .card h2 {
+  margin-top: 0;
+  scroll-margin-top: 6rem; /* a heading that takes focus must clear the sticky site header */
+}
+.acct .ss-app > .note {
+  max-width: 46rem;
+  margin-top: var(--s3);
+}
+.acct-team {
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.acct-team h3 {
+  margin: 0;
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
+}
+.acct-team h4 {
+  margin: var(--s3) 0 var(--s1);
+}
+.acct-list,
+.acct-members {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.acct-shared {
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.acct-shared p {
+  margin: 0 0 var(--s1);
+}
+.acct-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: end;
+  margin-block: var(--s2);
+}
+.acct-form .field {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+}
+.acct-card .field :is(input, select) {
+  width: 100%;
+}
+.acct-card details {
+  margin-top: var(--s3);
+}

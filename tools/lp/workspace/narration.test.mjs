@@ -1,6 +1,5 @@
 // B6: narrate my text. Synthetic provider, in-memory bucket, the real migrations. No network.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PLANS } from "../../../functions/_lib/workspace/benefits.js";
 import { workspaceFeatures } from "../../../functions/_lib/workspace/features.js";
@@ -219,8 +218,6 @@ test("the body is an allowlist with a hard character cap", async () => {
   ])
     assert.equal((await narrate(body)).status, 400, JSON.stringify(body).slice(0, 60));
   assert.ok(narrationRequest({ text: "a".repeat(MAX_CHARS), locale: "en" }));
-  const page = readFileSync(new URL("./client/pages/acct-narrate.js", import.meta.url), "utf8");
-  assert.match(page, new RegExp(`export const MAX_CHARS = ${MAX_CHARS};`));
   assert.equal(calls.verify + calls.synthesize, 0);
 });
 

@@ -5,9 +5,10 @@
 import { download } from "../../lib.js";
 import { conferenceSet, docHtml, LETTER_LANGS, letterSet, weekPacket } from "../bundle-model.js";
 import { mergeLetter } from "../engine.js";
-import { esc, fail, L, loadIndex, loadReference, mount, store, t, today, uiLang } from "../ui.js";
+import { loadTitles } from "../plan-titles.js";
+import { esc, fail, L, loadReference, mount, store, t, today, uiLang } from "../ui.js";
 import { addDays } from "../week-model.js";
-import { loadCatalog, ws } from "../ws.js";
+import { ws } from "../ws.js";
 import { keepFocus } from "./pln-common.js";
 
 
@@ -95,20 +96,7 @@ function pick(target) {
 async function weekModel() {
   const plan = ws.state.plans.find((p) => p.id === picks.week);
   if (!plan) throw new Error("no plan");
-  const [cat, strat, packs] = await Promise.allSettled([
-    loadCatalog(),
-    loadIndex(),
-    fetch("/lp/assets/strategies/packs.json").then((r) => (r.ok ? r.json() : [])),
-  ]);
-  const rows = new Map();
-  for (const r of cat.value || []) rows.set(r.id, { t: r.t, u: r.u, min: r.min });
-  for (const r of strat.value || [])
-    rows.set(`strategy:${r.slug}`, {
-      t: r.title?.en || r.t?.en || r.slug,
-      u: `/strategies/${r.slug}/`,
-    });
-  for (const r of packs.value || [])
-    rows.set(`pack:${r.id}`, { t: L(r.t || r.title), u: `/strategies/packs/${r.id}/` });
+  const find = await loadTitles();
   const about = (i) => {
     if (i.kind === "lesson") {
       const l = ws.state.lessons.find((x) => x.id === i.ref);
@@ -118,7 +106,7 @@ async function weekModel() {
       const d = ws.state.drafts.find((x) => x.id === i.ref);
       return d && { t: L(d.title), u: "/strategies/curriculum/" };
     }
-    return rows.get(i.kind === "pack" ? `pack:${i.ref}` : i.ref) || rows.get(`strategy:${i.ref}`);
+    return find(i.kind, i.ref);
   };
   const lang = locale();
   const days = [0, 1, 2, 3, 4].map((d) => ({

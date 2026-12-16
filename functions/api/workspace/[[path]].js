@@ -1,8 +1,8 @@
 // /api/workspace/*: optional extras for signed-in adult teachers, plus two sign-in-free helpers (teacher notes for a
 // pack, reading a public page). Every account part is off until its own variable is set; see _lib/workspace/features.js.
-import { me, whoIs } from "../../_lib/workspace/account.js";
+import { handleAccount, me, whoIs } from "../../_lib/workspace/account.js";
 import { handleBilling, handleWebhook } from "../../_lib/workspace/billing.js";
-import { fail, json, jsonBody } from "../../_lib/workspace/core.js";
+import { fail, json, jsonBody, limited } from "../../_lib/workspace/core.js";
 import { billingConfig, workspaceFeatures } from "../../_lib/workspace/features.js";
 import { handleNarration } from "../../_lib/workspace/narration.js";
 import { handleOrg } from "../../_lib/workspace/org.js";
@@ -14,6 +14,7 @@ import { handleSync } from "../../_lib/workspace/sync.js";
 
 // First path segment, which is also the name of the feature that must be on, and the code that answers.
 const ROUTES = {
+  account: handleAccount,
   sync: handleSync,
   billing: handleBilling,
   org: handleOrg,
@@ -23,6 +24,9 @@ const ROUTES = {
 /** A route whose feature has another name. */
 const FEATURE = { narrate: "narration" };
 const OPEN = { "pack-notes": handlePackNotes, source: handleSourceImport };
+
+/** Enough for a full sync (60 weeks) several times over. */
+const WRITES = 300;
 
 async function route(context, { now, fetcher, provider }) {
   const { request, env, params } = context;
@@ -63,6 +67,9 @@ async function route(context, { now, fetcher, provider }) {
   if (!read) {
     ctx.body = await jsonBody(request);
     if (!ctx.body) return fail("invalid-body");
+    // Anyone can make an account, so what one account may write in ten minutes is bounded.
+    if (ctx.teacherId && (await limited(ctx, "account-write", WRITES, undefined, ctx.teacherId)))
+      return fail("slow-down", 429);
   }
   return ROUTES[area](ctx, action);
 }

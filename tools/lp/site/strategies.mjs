@@ -507,7 +507,7 @@ function workspaceBody(_sd, T, en) {
 <div data-ss-app="workspace" class="ss-app" aria-live="polite"></div>
 ${block("classes", [tile(`${BASE}class/`, "class"), tile(`${BASE}class/snapshot/`, "snapshot"), tile(`${BASE}groups/`, "groups")])}
 ${block("strategies", [tile(`${BASE}library/`, "library"), tile(`${BASE}compare/`, "compare"), tile(`${BASE}writing/`, "writing")])}
-${block("plan", [tile("/strategies/packs/", "packs"), tile("/strategies/lesson/", "lesson"), tile("/strategies/week/", "weekplan"), tile("/strategies/curriculum/", "curriculum"), tile("/strategies/downloads/", "downloads"), tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
+${block("plan", [tile("/strategies/packs/", "packs"), tile("/strategies/lesson/", "lesson"), tile("/strategies/week/", "weekplan"), tile("/strategies/curriculum/", "curriculum"), tile("/strategies/downloads/", "downloads"), tile("/strategies/account/", "account"), tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
 ${block("monitor", [tile(`${BASE}goals/`, "goals"), tile(`${BASE}insights/`, "insights"), tile(`${BASE}export/`, "export")])}
 ${block("learn", [tile(`${BASE}modules/`, "modules"), tile(`${BASE}evidence/`, "evidence")])}
 ${block("family", [tile(`${BASE}letters/`, "letters"), tile(`${BASE}forms/`, "forms"), tile(`${BASE}families/`, "families")])}
@@ -718,12 +718,7 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
 <noscript><p class="note">${T("ss.bun.noscript")}</p></noscript>
 </div>`,
   });
-  if (PREVIEW)
-    tool("account/", "ss.acct", "account", {
-      css: ["acct.css"],
-      body: accountBody(T),
-      noindex: true,
-    });
+  tool("account/", "ss.acct", "account", { css: ["acct.css"], body: accountBody(T) });
   const packs = packsForBuild();
   tool("packs/", "ss.pack", packs.length ? "packs" : null, {
     css: ["pack.css"],

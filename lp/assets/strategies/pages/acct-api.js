@@ -17,3 +17,16 @@ export const send = (path, body = {}) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+/** Ends the session on the server. Plans on this device stay. */
+export async function signOut() {
+  try {
+    const response = await fetch("/api/connect/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    return { ok: response.ok };
+  } catch {
+    return { ok: false, error: "unreachable" };
+  }
+}

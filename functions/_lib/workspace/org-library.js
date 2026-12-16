@@ -21,6 +21,8 @@ export const GRADES = Object.freeze([
 ]);
 export const MAX_LIBRARY = 200;
 export const MAX_SCOPE_ITEMS = 60;
+/** The table's own limit on one shared item (migration 0004). */
+const MAX_ITEM_CHARS = 8192;
 /**
  * Quote figures. Taken from the School Quote that was live until 2026-11-23 (tag paid-plans-last-live) so the sheet
  * matches what schools were shown then. Preview figures, not an offer: a quote is printed only outside production.
@@ -43,11 +45,12 @@ export function cleanScope(scope) {
   if (!onlyKeys(scope, ["id", "items"]) || !isId(scope.id)) return null;
   if (!Array.isArray(scope.items) || scope.items.length > MAX_SCOPE_ITEMS) return null;
   const items = scope.items.map((item) => {
-    if (!onlyKeys(item, ["kind", "ref", "week", "order"])) return null;
-    const { kind, ref, week, order } = item;
+    if (!onlyKeys(item, ["kind", "ref", "week", "order", "day"])) return null;
+    const { kind, ref, week, order, day } = item;
     if (!["activity", "strategy", "pack"].includes(kind) || !isRef(ref)) return null;
+    if (day !== undefined && !isInt(day, 0, 4)) return null;
     return isInt(week, 1, 40) && isInt(order, 0, MAX_SCOPE_ITEMS - 1)
-      ? { kind, ref, week, order }
+      ? { kind, ref, week, order, ...(day === undefined ? {} : { day }) }
       : null;
   });
   return items.every(Boolean) ? { id: scope.id, items } : null;
@@ -88,6 +91,7 @@ async function add({ db, body, now }, org) {
   const value = CLEAN[kind](body[kind]);
   if (!value) return fail("invalid");
   const data = JSON.stringify(value);
+  if (data.length > MAX_ITEM_CHARS) return fail("limit", 409);
   const done = await run(
     db,
     `INSERT INTO workspace_org_item(org_id, kind, item_id, grade, data, added_by, added_at)

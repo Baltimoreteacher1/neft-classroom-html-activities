@@ -181,6 +181,51 @@ test("OAuth rejects unapproved teachers, unverified profiles and an unbound call
   assert.equal(w.sqlite.prepare("SELECT COUNT(*) n FROM connect_adult").get().n, 0);
 });
 
+test("open teacher sign-in: any verified Google account, and only where nothing about students is kept", async () => {
+  const open = {
+    CONNECT_TEACHER_OPEN: "1",
+    CONNECT_TEACHER_EMAILS: "",
+    CONNECT_TEACHER_DOMAINS: "",
+  };
+  const only = { CONNECT_STUDENT: "0", CONNECT_FAMILY: "0", CONNECT_ASSIGNMENTS: "0" };
+  const w = world();
+  Object.assign(w.env, open, only);
+  const { features } = (await w.call("config")).data;
+  assert.equal(features.teacher, true);
+  for (const [email, sub] of [
+    ["someone@gmail.com", "501"],
+    ["someone@outlook.example", "502"], // a Google account with another provider's address
+  ])
+    assert.equal((await w.adult("teacher", email, sub)).location, "/strategies/account/", email);
+  // Still refused: an unverified address, another app's token, and a family sign-in.
+  for (const extra of [{ email_verified: false }, { aud: "another-client" }, { nonce: "x" }])
+    assert.equal(
+      (await w.adult("teacher", "a@gmail.com", "503", extra)).location,
+      "/strategies/account/?auth=failed",
+    );
+  assert.equal((await w.call("auth/start", { query: "?role=family" })).status, 404);
+  assert.equal(w.sqlite.prepare("SELECT COUNT(*) n FROM connect_adult").get().n, 2);
+  // No classroom can be read or made through a teacher-only sign-in.
+  const teacher = await w.adult("teacher", "someone@gmail.com", "501");
+  const made = await w.call("classrooms", {
+    cookie: teacher.cookie,
+    body: { name: "Room", gradeBand: "6-8" },
+  });
+  assert.equal(made.status, 404);
+  // Turning on any student or family part closes open sign-in again.
+  for (const part of [
+    "CONNECT_STUDENT",
+    "CONNECT_FAMILY",
+    "CONNECT_PROGRESS",
+    "CONNECT_ASSIGNMENTS",
+    "CONNECT_VOICE",
+  ]) {
+    const guarded = world();
+    Object.assign(guarded.env, open, only, { [part]: "1" });
+    assert.equal((await guarded.call("config")).data.features.teacher, false, part);
+  }
+});
+
 test("classrooms enforce teacher ownership, CSRF and role boundaries", async () => {
   const w = world();
   const { teacher, other, classroomId } = await setup(w);

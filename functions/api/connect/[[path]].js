@@ -95,6 +95,9 @@ export async function dispatchConnect(
     if (path.startsWith("voice/")) {
       if (!features.voice) return error("unavailable", 404);
       result = await handleVoice(ctx, path.slice(6), fetcher);
+    } else if (!(features.student || features.family || features.assignments)) {
+      // Teacher sign-in alone is for the workspace account: there are no classrooms to read or make.
+      return error("unavailable", 404);
     } else {
       result = await handleClassroom(ctx, path);
     }

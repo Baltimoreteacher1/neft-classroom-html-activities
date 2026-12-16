@@ -14,13 +14,15 @@ Free, no account, on this device. Everything a teacher types or imports stays in
 | `/strategies/downloads/` | Saves a week packet, conference kit set or family letter set as one Word file or PDF | `pages/downloads.js`, `bundle-model.js` |
 | `/strategies/packs/` | Eight weekly packs, released by the site owner on 2026-12-16 and not yet reviewed by a person | `pages/packs.js` |
 | `/practice/lesson/` and two sample lessons | What students play, with no sign-in | `pages/lesson-play.js`, `lesson/player.js` |
-| `/strategies/account/` | Membership. Local preview only; no route in production | `tools/lp/workspace/client/` (moved out of the published folder; move it back to launch) |
+| `/strategies/account/` | Optional Google sign-in: syncs week outlines, teams, sign out, delete account | `pages/account.js`, `pages/acct-team.js`, `account-sync.js` |
 
 ## Switches
 
-All off in production except `WORKSPACE_PACK_NOTES`, on since 2026-12-16 (`wrangler.toml`).
+On in production since 2026-12-16 (`wrangler.toml`): `WORKSPACE_PACK_NOTES`, `WORKSPACE_ENABLED`, `WORKSPACE_SYNC`, `WORKSPACE_TEAMS`, with Connect's `CONNECT_ENABLED`, `CONNECT_TEACHER` and `CONNECT_TEACHER_OPEN`. Everything is free and nothing is metered. Billing, plan limits, staff grants and narration stay off, and the first three cannot exist in production.
 
-`WORKSPACE_ENABLED`, `WORKSPACE_SYNC`, `WORKSPACE_ENTITLEMENTS`, `WORKSPACE_BILLING_SANDBOX`, `WORKSPACE_ORG_PILOT`, `WORKSPACE_STAFF_GRANTS`, `WORKSPACE_PACK_NOTES` (teacher notes and sample answers for approved packs; anyone on the site could request them, so decide before turning it on), `WORKSPACE_SOURCE_IMPORT`. There is no `WORKSPACE_DB` binding. Billing, the school pilot and staff grants also refuse to run in production in code. See `operator-runbook.md`.
+All switches:
+
+`WORKSPACE_ENABLED`, `WORKSPACE_SYNC`, `WORKSPACE_ENTITLEMENTS`, `WORKSPACE_BILLING_SANDBOX`, `WORKSPACE_TEAMS`, `WORKSPACE_STAFF_GRANTS`, `WORKSPACE_PACK_NOTES` (teacher notes and sample answers for approved packs; anyone on the site could request them, so decide before turning it on), `WORKSPACE_SOURCE_IMPORT`. Billing, the school pilot and staff grants also refuse to run in production in code. See `operator-runbook.md`.
 
 ## How a lesson is made
 
@@ -34,7 +36,7 @@ A changed curriculum row names the steps that used the old words. The lesson and
 
 ## Checks
 
-`npm run test:workspace`, `npm run validate:lesson-player`, `npm run verify:workspace-browser` (add `-- --browser webkit`), `node tools/lp/curriculum/curriculum-e2e.mjs`, `node tools/lp/workspace/account-e2e.mjs`.
+`npm run test:workspace`, `npm run validate:lesson-player`, `npm run verify:workspace-browser` (add `-- --browser webkit`), `node tools/lp/curriculum/curriculum-e2e.mjs`, `node tools/lp/workspace/account-e2e.mjs`, `node tools/lp/workspace/downloads-e2e.mjs`, `node tools/lp/packs/packs-e2e.mjs`.
 
 ## Rollback
 

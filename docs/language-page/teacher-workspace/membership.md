@@ -1,5 +1,7 @@
 # Teacher Workspace membership
 
+> Decided 2026-12-16: everything a teacher can use is free, and no page mentions billing. The plans, quotas and billing code below are kept but cannot run in production.
+
 Status: **off in production**. The Teacher Workspace is a free beta that works without an account. This document covers the optional server part, `/api/workspace/*`: adult accounts, a small sync of plan outlines, a billing sandbox and a school pilot.
 
 Public practice, family pages, printed resources and the on-device workspace never ask this API for permission. If it is down or off, they work as before.
@@ -17,9 +19,9 @@ Public practice, family pages, printed resources and the on-device workspace nev
 | School pilot, staff grants | `functions/_lib/workspace/org.js`, `staff.js` |
 | Tables | `tools/lp/workspace/migrations/` (binding `WORKSPACE_DB`, separate from Connect) |
 | Metering (AI drafts, narration) | `functions/_lib/workspace/meter.js` |
-| Narrate my text | `functions/_lib/workspace/narration.js`, `tools/lp/workspace/client/pages/acct-narrate.js`, table `workspace_narration` (migration `0005_narration.sql`) |
+| Narrate my text | `functions/_lib/workspace/narration.js`, no page yet, table `workspace_narration` (migration `0005_narration.sql`) |
 | Bundled downloads | Free public page `/strategies/downloads/`, not a paid extra: `lp/assets/strategies/bundle-model.js`, `pages/downloads.js`, `conference-set.json` (generated) |
-| Account page | `tools/lp/site/account-page.mjs`, `lp/assets/strategies/pages/account.js`, `acct-*.js` |
+| Account page | `tools/lp/site/account-page.mjs`, `lp/assets/strategies/pages/account.js`, `acct-team.js`, `acct-api.js`, `account-sync.js`. Nothing about money |
 | Tests, pretend provider, preview API | `tools/lp/workspace/` |
 
 The existing `functions/api/entitlements/status.js` placeholder and the Practice Lab's all-free `entitlements.js` are separate. This feature neither reads nor changes them.
@@ -34,7 +36,7 @@ Each switch is on only when its value is exactly `1`. With nothing set, `GET /ap
 | `WORKSPACE_SYNC` | Plan-outline sync | accounts |
 | `WORKSPACE_ENTITLEMENTS` | Enforcing capabilities | accounts |
 | `WORKSPACE_BILLING_SANDBOX` | Test checkout, portal, webhook | accounts, preview, the test-mode values below |
-| `WORKSPACE_ORG_PILOT` | School teams | accounts, preview |
+| `WORKSPACE_TEAMS` | Teams | accounts. On in production |
 | `WORKSPACE_STAFF_GRANTS` | Staff grants | accounts, preview, `WORKSPACE_STAFF_SECRET` (32+ characters) |
 | `WORKSPACE_NARRATION` | Narrate my text | accounts, preview, `WORKSPACE_ENTITLEMENTS`, Connect voice configured (`CONNECT_VOICE`, `ELEVENLABS_API_KEY`, `CONNECT_VOICE_BUCKET`, `CONNECT_VOICE_PROVIDER_BINDINGS`, both `CONNECT_VOICE_*_CHAR_LIMIT`) |
 | `WORKSPACE_SOURCE_IMPORT` | Reading a public page (`source`) | nothing here; see the curriculum import work |

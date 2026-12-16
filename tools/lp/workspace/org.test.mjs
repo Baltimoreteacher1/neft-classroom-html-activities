@@ -18,10 +18,12 @@ async function school(w, n = 1, seats = 10) {
     detail: async (who = owner) => w.call(`org/detail?id=${orgId}`, { who }),
     async join(m, role) {
       const who = await w.person("teacher", m);
-      const r = await post("accept", { code: await this.invite(role) }, who);
+      const r = await post("accept", { code: await this.invite() }, who);
       assert.equal(r.status, 200);
       const { members } = (await this.detail()).data;
-      return { ...who, memberId: members.at(-1).id };
+      const memberId = members.at(-1).id;
+      if (role === "owner") await post("role", { orgId, memberId, role });
+      return { ...who, memberId };
     },
   };
 }
@@ -132,6 +134,41 @@ test("the last owner cannot leave or step down, even when two owners try at once
     s.post("remove", { orgId: s.orgId }, second),
   ]);
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+});
+
+test("a lead who is removed, steps down or deletes their account cannot come back on an old invitation", async () => {
+  for (const how of ["removed", "demoted", "left", "erased"]) {
+    const w = await world();
+    const s = await school(w);
+    const second = await s.join(2, "owner");
+    const { data } = await s.post("invite", { orgId: s.orgId, role: "teacher" }, second);
+    const one = { orgId: s.orgId, memberId: second.memberId };
+    if (how === "removed") await s.post("remove", one);
+    if (how === "demoted") await s.post("role", { ...one, role: "teacher" });
+    if (how === "left") await s.post("remove", { orgId: s.orgId }, second);
+    if (how === "erased")
+      assert.equal(
+        (await w.call("account/delete", { who: second, body: { confirm: true } })).status,
+        200,
+      );
+    const again = await w.person("teacher", 9);
+    assert.equal((await s.post("accept", { code: data.code }, again)).data.error, "invite", how);
+  }
+  // A teacher leaving does not cancel the lead's invitations, and nobody can be invited straight in as a lead.
+  const w = await world();
+  const s = await school(w);
+  const code = await s.invite();
+  const teacher = await s.join(2);
+  await s.post("remove", { orgId: s.orgId }, teacher);
+  assert.equal((await s.post("accept", { code }, await w.person("teacher", 3))).status, 200);
+  assert.equal((await s.post("invite", { orgId: s.orgId, role: "owner" })).data.error, "invalid");
+});
+
+test("a whole team can join from one building", async () => {
+  const w = await world();
+  const s = await school(w, 1, 40);
+  for (let n = 2; n <= 30; n++) await s.join(n);
+  assert.equal((await s.detail()).data.members.length, 30);
 });
 
 test("teachers cannot do an owner's work, but can leave", async () => {

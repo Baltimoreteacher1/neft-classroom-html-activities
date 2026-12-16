@@ -320,11 +320,11 @@ const sec = (title, inner, id) =>
 export function about() {
   return html`<div class="wrap at-main at-article">
 <ul class="at-facts">
-<li><strong data-i18n="at.about.f1">Free and private</strong><span data-i18n="at.about.f1t">No accounts. Only anonymous activity counts.</span></li>
+<li><strong data-i18n="at.about.f1">Free and private</strong><span data-i18n="at.about.f1t">No account needed. Only anonymous activity counts.</span></li>
 <li><strong data-i18n="at.about.f2">Original</strong><span data-i18n="at.about.f2t">Every practice item, frame and activity is written for this site.</span></li>
 <li><strong data-i18n="at.about.f3">Independent</strong><span data-i18n="at.about.f3t">Not an official WIDA product.</span></li>
 </ul>
-${sec("Mission", html`<blockquote class="at-pull"><p data-i18n="at.about.mission">Every student who is learning English deserves practice that is free, calm and respectful, and every teacher deserves tools that save time instead of adding work.</p></blockquote><p data-i18n="at.about.missionRest">The Language Page offers both, from Kindergarten through Grade 8, with no accounts and no personal data.</p>`)}
+${sec("Mission", html`<blockquote class="at-pull"><p data-i18n="at.about.mission">Every student who is learning English deserves practice that is free, calm and respectful, and every teacher deserves tools that save time instead of adding work.</p></blockquote><p data-i18n="at.about.missionRest">The Language Page offers both, from Kindergarten through Grade 8, with no account needed and no student data.</p>`)}
 ${sec("What it is not", html`<p>The Language Page is not an official WIDA product and does not use WIDA test items. Practice here is modeled on the general style of the test, so students know what to expect, and aligned to the WIDA ELD Standards Framework, 2020 Edition.</p>`)}
 ${sec("Sources", html`<p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents on 2026-11-27. Anything not confirmed word for word is marked <span class="approx">approximate</span>, and standard codes not yet checked against the official source are marked <span class="approx">[VERIFY]</span>.</p>`, "sources")}
 ${sec("Also on this site", html`<ul class="link-cards"><li><a href="/access-practice-lab/"><strong>The ACCESS Practice Lab</strong></a><p>Hundreds more activities and practice tests.</p></li><li><a href="/access-teacher/"><strong>Teacher Hub</strong></a><p>Class codes, WIDA data and practice tests.</p></li><li><a href="/about/how-we-make-this/"><strong>How we make this</strong></a><p>Methodology, review status and AI use.</p></li><li><a href="/access-practice-lab/method"><strong>How the Practice Lab works</strong></a></li></ul>`)}
@@ -336,12 +336,12 @@ export const privacyHero = () => ({
   eyebrow: "About",
   title: ["Privacy"],
   size: "lg",
-  lede: "Short version: no accounts, and nothing that names a student or a teacher. The site adds up anonymous counts of how practice is used. Apart from questions you send to the two guides, what you type, choose or record stays on your device.",
+  lede: "Short version: nobody needs an account, students never have one, and nothing here names a student. A teacher may choose to sign in to keep their weeks. The site adds up anonymous counts of how practice is used. Apart from questions you send to the two guides, and the weeks a signed-in teacher chooses to save or share, what you type, choose or record stays on your device.",
   mini: true,
 });
 export function privacy() {
   return html`<div class="wrap at-main at-article">
-${sec("What we collect", html`<p><strong>No accounts and no names.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers that we added. Cloudflare, our host, counts visits. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide do not send what you type, choose or record to any server, with three exceptions: a question you send to the Mr. Neft guide, which is kept for 90 days with names, emails and phone numbers replaced; a question the Luma family guide cannot answer on its own (see Questions to Luma below); and the teacher key you type into the Activity Signals tool. Luma's settings stay on your device, and it never records your voice. Apart from that, the site counts how activities are used, as anonymous totals. See Activity counts below.</p>`)}
+${sec("What we collect", html`<p><strong>No account needed and no names.</strong> Students and families have no accounts. Teachers may sign in if they want to (see Teacher accounts below). There is no advertising and there are no third-party trackers that we added. Cloudflare, our host, counts visits. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide do not send what you type, choose or record to any server, with four exceptions: what a signed-in teacher chooses to save or share (see Teacher accounts below); a question you send to the Mr. Neft guide, which is kept for 90 days with names, emails and phone numbers replaced; a question the Luma family guide cannot answer on its own (see Questions to Luma below); and the teacher key you type into the Activity Signals tool. Luma's settings stay on your device, and it never records your voice. Apart from that, the site counts how activities are used, as anonymous totals. See Activity counts below.</p>`)}
 ${sec(
   "Questions to Luma",
   html`<p>Luma, the family guide, answers many questions itself, on your device. When it cannot, your question and up to three earlier questions from the same visit are sent to an outside AI service: Google Gemini first, then Anthropic Claude or Cloudflare Workers AI if the one before is not available. Before sending, the site removes emails, long numbers, street addresses and names it recognizes. This is automatic and can miss things, so leave names and personal details out. Luma also tries to catch questions about danger, immigration, legal matters, disability, health or one child's own record, and answers those itself without sending them. That check is automatic and will not catch every wording.</p>
@@ -369,6 +369,16 @@ ${sec(
   "workspace",
 )}
 ${sec(
+  "Teacher accounts",
+  html`<p>Sign-in is optional, free and for teachers and other adults only, not for students. It uses Google. Google tells us an account number, an email address and, for a school account, the school's web domain. We keep the account number, so we know you next time, and a scrambled form of the email that we cannot read back. We do not keep your name, your email address, your school's domain or your picture, and we do not get your password.</p>
+<p><strong>What your account can hold.</strong> If you press Sync my weeks: the dates of your weeks, which activities, strategies and packs are on which day, and the kind of help you chose. Your notes, week names, files, lessons you made, class lists and anything about a student are never sent.</p>
+<p><strong>Teams.</strong> A team has the name its first member typed. Members see the weeks that teammates chose to share. A team lead also sees how many members there are and when each one joined. Nobody sees names or email addresses. If you leave, or delete your account, weeks you shared stay with the team until a team lead removes them, with nothing that points to you.</p>
+<p><strong>Cookies and limits.</strong> Signing in sets one cookie for ten minutes while you are at Google, and one that keeps you signed in for 30 days or until you sign out. To stop misuse we count requests by a scrambled form of your internet address and of your account, and remove old counts after about a day, when the next requests come in.</p>
+<p><strong>Where it is and how to remove it.</strong> This is stored with Cloudflare, our host. You can download it or delete your account at any time on <a href="/strategies/account/">My account</a>. Deleting removes it from our database at once. Backups keep it a little longer: Cloudflare's automatic ones for up to 30 days, and the site owner's own weekly copies, kept privately in Google Drive and on the owner's computer, for up to about two months.</p>
+<p lang="es">Cuentas para docentes (borrador en español): iniciar sesión es opcional, gratis y solo para docentes y otras personas adultas. Se usa Google, que nos da un número de cuenta y un correo. Guardamos el número y una forma cifrada del correo que no podemos leer; no guardamos su nombre, su correo ni su foto. Su cuenta puede guardar las fechas de sus semanas, las actividades de cada día y el tipo de ayuda; nunca sus notas, sus archivos ni nada sobre un estudiante. Puede descargar o borrar todo en Mi cuenta. Las copias de seguridad lo conservan hasta unos dos meses más.</p>`,
+  "account",
+)}
+${sec(
   "Teach-Back Postcards and Home Echo",
   html`<p><strong>Postcards.</strong> A Teach-Back Postcard is a link a teacher makes and sends home. Everything on the card is written in the part of the link after the # sign. Browsers do not send that part to any server, so our server never sees which words or sentence a card shows. The QR code is made on the teacher's device. A card can be printed, and it is shared only when the teacher or family chooses to share it.</p>
 <p><strong>Home Echo.</strong> After the routine, a family can tap a few answers and show a short Echo code to the teacher. The code holds only the activity, the week, whether you did it, the language you used, one of four reflections and, if you choose, a grade band. It has no names, no typed words and no device id. A random four-character part keeps two families' codes apart; it does not identify anyone. The family's taps are not stored on the family's device.</p>
@@ -377,7 +387,7 @@ ${sec(
   "teach-back",
 )}
 ${sec("Scores", html`<p>The Score Interpreter works entirely in your browser. Nothing you enter is transmitted. Use initials or IDs, never full names.</p>`)}
-${sec("Children's privacy", html`<p>These pages collect no personal information, so students can use them without an account and without sharing anything about themselves. The only counts the site keeps are anonymous totals per activity.</p>`)}
+${sec("Children's privacy", html`<p>Students have no accounts here, and these pages collect no personal information from them, so they can practice without sharing anything about themselves. The only counts the site keeps are anonymous totals per activity.</p>`)}
 ${sec("The rest of the site", html`<p>Some other areas, such as the Teacher Hub's class features, have their own privacy notes. See the <a href="/access-practice-lab/privacy">Practice Lab privacy page</a> for those.</p>`)}
 ${onPageDisclaimer()}
 </div>`;

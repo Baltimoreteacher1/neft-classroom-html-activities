@@ -858,7 +858,7 @@ export function renderAll(data, assets) {
     path: "/about/privacy/",
     title: "Privacy",
     description:
-      "No accounts. The Language Page keeps anonymous counts of how activities are used, which you can turn off. Apart from questions to the guides, what you type stays on your device.",
+      "No account needed. Teachers may sign in to keep their weeks. The Language Page keeps anonymous counts of how activities are used, which you can turn off. Apart from questions to the guides, what you type stays on your device.",
     navKey: "about",
     crumbs: [crumb("About", "/about/"), crumb("Privacy", "/about/privacy/")],
     hero: privacyHero(),
@@ -884,7 +884,7 @@ export function renderAll(data, assets) {
       k: "guide",
       t: "Privacy",
       u: "/about/privacy/",
-      d: "No accounts. Anonymous activity counts you can turn off. Apart from questions to the guides, what you type stays on your device.",
+      d: "No account needed; teacher sign-in is optional. Anonymous activity counts you can turn off. Apart from questions to the guides, what you type stays on your device.",
     },
     {
       k: "guide",

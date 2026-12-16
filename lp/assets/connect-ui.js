@@ -106,7 +106,14 @@ function codeField(kind) {
     incoming?.kind === kind ? incoming.code : "");
 }
 
+/** Teacher sign-in without classrooms: the account page is where it is used. */
+const accountOnly = () => features.teacher && !features.student && !features.family && !features.assignments;
+const accountEntry = () => panel(localized("For teachers", "Para docentes"),
+  `<p>${localized("Open your weeks on another computer and share them with your team. Sign-in is optional and free.", "Abra sus semanas en otra computadora y compártalas con su equipo. El acceso es opcional y gratis.")}</p>` +
+  link(localized("My account and teams", "Mi cuenta y mis equipos"), "/strategies/account/"), 2);
+
 function publicEntry() {
+  if (accountOnly()) return `<div class="connect-cards">${accountEntry()}</div>`;
   const teacher = features.teacher ? panel(localized("Teacher sign in", "Acceso para docentes"),
     `<p>${localized("Create a class, assign practice, and make access cards.", "Crea una clase, asigna actividades y prepara tarjetas de acceso.")}</p>` +
     link(localized("Sign in with Google", "Iniciar sesión con Google"), "/api/connect/auth/start?role=teacher"), 2) : "";
@@ -186,6 +193,7 @@ function teacherLearner(profile) {
 }
 
 function teacherDashboard() {
+  if (accountOnly()) return accountEntry();
   const classroom = me.classrooms?.find((item) => item.id === selection.classroom);
   const picker = me.classrooms?.length ?
     menu(localized("Classroom", "Clase"), "classroom", me.classrooms.map((item) => [item.id, item.name]), selection.classroom) : "";

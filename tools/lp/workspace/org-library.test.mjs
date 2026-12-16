@@ -1,6 +1,8 @@
 // B4: the school team library, the lead's approval, seats, and the server-made quote.
+
 import assert from "node:assert/strict";
 import test from "node:test";
+import { SEAT_LIMIT } from "../../../functions/_lib/workspace/org.js";
 import { SCHOOL_QUOTE } from "../../../functions/_lib/workspace/org-library.js";
 import { world } from "./world.mjs";
 
@@ -141,10 +143,10 @@ test("the quote: every number from the server, owner only, seats bounded", async
   assert.equal((await s.get("quote", t)).status, 403);
   const q = (await s.get("quote")).data;
   assert.equal(q.preview, true);
-  assert.equal(q.seats, 10);
+  assert.equal(q.seats, SEAT_LIMIT);
   assert.equal(q.seatsInUse, 2);
-  assert.equal(q.unitPrice, SCHOOL_QUOTE.seatPrice);
-  assert.equal(q.total, 10 * SCHOOL_QUOTE.seatPrice);
+  assert.equal(q.unitPrice, SCHOOL_QUOTE.volumePrice);
+  assert.equal(q.total, SEAT_LIMIT * SCHOOL_QUOTE.volumePrice);
   assert.equal(q.school, "Synthetic School 1");
   const volume = (await s.get(`quote?seats=${SCHOOL_QUOTE.volumeFrom}`)).data;
   assert.equal(volume.unitPrice, SCHOOL_QUOTE.volumePrice);
@@ -163,8 +165,8 @@ test("a team always keeps one owner, with the library in place", async () => {
   assert.equal(r.data.error, "last-owner");
 });
 
-test("with the school pilot off, none of it exists", async () => {
-  const w = await world({ WORKSPACE_ORG_PILOT: "0" });
+test("with teams off, none of it exists", async () => {
+  const w = await world({ WORKSPACE_TEAMS: "0" });
   const who = await w.person("teacher");
   assert.equal((await w.call("org/library?id=x", { who })).status, 404);
   assert.equal((await w.call("org/library-add", { who, body: { orgId: "x" } })).status, 404);
@@ -205,4 +207,23 @@ test("review fixes: unseated read, a colleague's item, and edits at the cap", as
       .status,
     200,
   );
+});
+
+test("a shared week too large for the table is refused in words, not as an outage", async () => {
+  const w = await world();
+  const s = await school(w);
+  const items = Array.from({ length: 60 }, (_, order) => ({
+    kind: "activity",
+    ref: `a${String(order).padStart(2, "0")}${"x".repeat(77)}`,
+    week: 1,
+    order,
+    day: order % 5,
+  }));
+  const r = await s.post("library-add", {
+    orgId: s.orgId,
+    kind: "scope",
+    grade: "4",
+    scope: { id: "big", items },
+  });
+  assert.deepEqual([r.status, r.data.error], [409, "limit"]);
 });

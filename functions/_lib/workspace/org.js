@@ -1,4 +1,4 @@
-// The school pilot: adult teachers in a synthetic school, with a fixed number of seats. Preview only. Every query is
+// Teams: adult teachers who share plans. Free; the seat limit only keeps a team a team. Every query is
 // scoped by the caller's own membership, so a school the caller is not in answers exactly like one that never existed.
 // Limits and the last-owner rule sit inside single statements, where two requests at once cannot both pass.
 import {
@@ -20,7 +20,7 @@ import {
 } from "./core.js";
 import { LIBRARY_GET, LIBRARY_POST, libraryFor } from "./org-library.js";
 
-export const SEAT_LIMIT = 10;
+export const SEAT_LIMIT = 40;
 export const INVITE_AGE = 7 * DAY;
 const MAX_OWNED = 3;
 const MAX_OPEN_INVITES = 30;
@@ -31,6 +31,29 @@ const isName = (v) => typeof v === "string" && /^[\p{L}\p{N}][\p{L}\p{N} .,'-]{0
 const isPackId = (v) => typeof v === "string" && /^[a-z0-9][a-z0-9._-]{0,79}$/.test(v);
 const changed = (result) => result.meta.changes > 0;
 const isFull = `(SELECT COUNT(*) FROM workspace_org_seat WHERE org_id=o.id) >= o.seat_limit`;
+
+/**
+ * Close a team's open invitations in the same batch as a lead losing that role, but only if `gone` (a condition on the
+ * team's rows) holds afterwards. Otherwise a removed lead could come back with an invitation they made earlier.
+ */
+const closeInvites = (db, orgId, now, gone, ...args) =>
+  stmt(
+    db,
+    `UPDATE workspace_org_invite SET revoked_at=?
+     WHERE org_id=? AND used_at IS NULL AND revoked_at IS NULL AND ${gone}`,
+    now,
+    orgId,
+    ...args,
+  );
+const roleOf = async (db, orgId, memberId) =>
+  (
+    await get(
+      db,
+      "SELECT role FROM workspace_org_member WHERE org_id=? AND member_id=?",
+      orgId,
+      memberId,
+    )
+  )?.role;
 
 const codeHash = (env, code) => privateHash(env, "org-invite", code);
 
@@ -71,7 +94,8 @@ async function create({ db, body, teacherId, now }) {
 
 async function accept(ctx) {
   const { db, env, body, teacherId, now } = ctx;
-  if (await limited(ctx, "org-accept", 20)) return fail("try-later", 429);
+  // Counted per teacher, not per address: a whole school can join from one building. Codes are too long to guess.
+  if (await limited(ctx, "org-accept", 20, undefined, teacherId)) return fail("try-later", 429);
   if (!onlyKeys(body, ["code"]) || !isToken(body.code)) return fail("invite");
   await ensureAccount(db, teacherId, now);
   const hash = await codeHash(env, body.code);
@@ -166,7 +190,8 @@ async function detail({ db, now }, org) {
 /** Owner-only changes. Each takes the school from the caller's membership row, never from the body alone. */
 const OWNER = {
   async invite({ db, env, body, now }, org) {
-    if (!onlyKeys(body, ["orgId", "role"]) || !ROLES.includes(body.role)) return fail("invalid");
+    // Everyone joins as a teacher. Becoming a lead is a separate step, on a member who is already there.
+    if (!onlyKeys(body, ["orgId", "role"]) || body.role !== "teacher") return fail("invalid");
     const code = randomToken();
     const made = await run(
       db,
@@ -232,19 +257,34 @@ const OWNER = {
     );
     return changed(done) ? ok() : fail("seats-full", 409);
   },
-  async role({ db, body }, org) {
+  async role({ db, body, now }, org) {
     if (!onlyKeys(body, ["orgId", "memberId", "role"]) || !isId(body.memberId))
       return fail("invalid");
     if (!ROLES.includes(body.role)) return fail("invalid");
-    const done = await run(
-      db,
-      `UPDATE workspace_org_member AS m SET role=? WHERE m.org_id=? AND m.member_id=?
-       AND (?='owner' OR m.role<>'owner' OR ${otherOwners})`,
-      body.role,
-      org.id,
-      body.memberId,
-      body.role,
-    );
+    const was = await roleOf(db, org.id, body.memberId);
+    const steps = [
+      stmt(
+        db,
+        `UPDATE workspace_org_member AS m SET role=? WHERE m.org_id=? AND m.member_id=?
+         AND (?='owner' OR m.role<>'owner' OR ${otherOwners})`,
+        body.role,
+        org.id,
+        body.memberId,
+        body.role,
+      ),
+    ];
+    if (was === "owner" && body.role !== "owner")
+      steps.push(
+        closeInvites(
+          db,
+          org.id,
+          now,
+          "EXISTS (SELECT 1 FROM workspace_org_member WHERE org_id=? AND member_id=? AND role<>'owner')",
+          org.id,
+          body.memberId,
+        ),
+      );
+    const [done] = await db.batch(steps);
     return changed(done) ? ok() : refusedOwner(db, org, body.memberId);
   },
   async pack({ db, body, now }, org) {
@@ -297,22 +337,37 @@ async function refusedOwner(db, org, memberId) {
 }
 
 /** An owner removes anyone; a teacher removes only themselves. The seat goes with the membership. */
-async function remove({ db, body, teacherId }, org) {
+async function remove({ db, body, teacherId, now }, org) {
   if (!onlyKeys(body, ["orgId", "memberId"])) return fail("invalid");
   const self = body.memberId === undefined || body.memberId === org.member_id;
   if (!self && !isId(body.memberId)) return fail("invalid");
   if (!self && org.role !== "owner") return fail("owner-only", 403);
   const memberId = self ? org.member_id : body.memberId;
-  const done = await run(
-    db,
-    `DELETE FROM workspace_org_member AS m WHERE m.org_id=? AND m.member_id=?
-     AND (m.role<>'owner' OR ${otherOwners})
-     AND EXISTS (SELECT 1 FROM workspace_org_member c
-       WHERE c.org_id=m.org_id AND c.teacher_id=? AND (c.role='owner' OR c.member_id=m.member_id))`,
-    org.id,
-    memberId,
-    teacherId,
-  );
+  const was = await roleOf(db, org.id, memberId);
+  const steps = [
+    stmt(
+      db,
+      `DELETE FROM workspace_org_member AS m WHERE m.org_id=? AND m.member_id=?
+       AND (m.role<>'owner' OR ${otherOwners})
+       AND EXISTS (SELECT 1 FROM workspace_org_member c
+         WHERE c.org_id=m.org_id AND c.teacher_id=? AND (c.role='owner' OR c.member_id=m.member_id))`,
+      org.id,
+      memberId,
+      teacherId,
+    ),
+  ];
+  if (was === "owner")
+    steps.push(
+      closeInvites(
+        db,
+        org.id,
+        now,
+        "NOT EXISTS (SELECT 1 FROM workspace_org_member WHERE org_id=? AND member_id=?)",
+        org.id,
+        memberId,
+      ),
+    );
+  const [done] = await db.batch(steps);
   return changed(done) ? ok() : refusedOwner(db, org, memberId);
 }
 
@@ -338,7 +393,11 @@ export async function handleOrg(ctx, action) {
       teacherId,
     ));
   if (!org) return fail("not-found", 404);
-  if (read) return action === "detail" ? detail(ctx, org) : LIBRARY_GET[action](ctx, org);
+  if (read) {
+    // A quote belongs with billing: where that does not exist, neither does this.
+    if (action === "quote" && !ctx.features.billing) return fail("not-found", 404);
+    return action === "detail" ? detail(ctx, org) : LIBRARY_GET[action](ctx, org);
+  }
   if (action === "remove") return remove(ctx, org);
   if (Object.hasOwn(LIBRARY_POST, action)) return LIBRARY_POST[action](ctx, org);
   if (org.role !== "owner") return fail("owner-only", 403);

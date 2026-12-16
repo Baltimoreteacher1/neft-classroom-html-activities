@@ -1,6 +1,6 @@
 // Which parts of /api/workspace/* exist for this request. Every switch is off unless its variable is exactly "1".
-// Billing, plan limits, the school pilot and staff grants also refuse to exist in production, whatever the variables say: going
-// live is a reviewed code change here, not a setting. See docs/language-page/teacher-workspace/membership.md.
+// Billing, plan limits and staff grants also refuse to exist in production, whatever the variables say. Accounts, saved weeks
+// and teams are free for every teacher there (decided 2026-12-16), so entitlements stay off and nothing is metered. See docs/language-page/teacher-workspace/membership.md.
 import { connectFeatures } from "../../api/connect/[[path]].js";
 import { voiceAvailable } from "../connect/voice.js";
 import { PLANS } from "./benefits.js";
@@ -41,7 +41,7 @@ export function workspaceFeatures(env, url) {
     entitlements: account && preview && env.WORKSPACE_ENTITLEMENTS === "1",
     billing:
       account && preview && env.WORKSPACE_BILLING_SANDBOX === "1" && Boolean(billingConfig(env)),
-    org: account && preview && env.WORKSPACE_ORG_PILOT === "1",
+    org: account && env.WORKSPACE_TEAMS === "1",
     staff:
       account &&
       preview &&

@@ -1,16 +1,24 @@
 # Teacher Workspace: operator runbook
 
-For whoever runs the preview. Nothing here is set up in production today. Read `membership.md` first.
+For whoever runs the preview. Read `membership.md` first.
+
+## What is live
+
+Since 2026-12-16 any teacher with a Google account can sign in at `/strategies/account/`, sync week outlines and use teams. It is free. Two D1 databases hold it: `tlp-connect` (accounts, sessions) and `tlp-workspace` (outlines, teams). Switches are in `wrangler.toml`; the four secrets are on the Pages project and are never in the repository.
+
+- **Turn it all off:** set `CONNECT_ENABLED = "0"` and ship. The page says sign-in is not available, and plans on devices keep working. Saved data stays until it is turned on again or deleted.
+- **Turn off teams or sync alone:** `WORKSPACE_TEAMS` or `WORKSPACE_SYNC`.
+- **Do not change** `CONNECT_PRIVACY_KEY` or `WORKSPACE_PRIVACY_KEY`. Changing the second makes open invitations stop working.
+- **Open sign-in is for teacher accounts only.** If a student, family, progress or assignment switch is turned on, `CONNECT_TEACHER_OPEN` stops working and a reviewed list of teacher emails or domains is needed. Before turning one on, also end every open session: `DELETE FROM connect_session WHERE role='teacher'` in `tlp-connect`. An account made while sign-in was open would otherwise keep working.
+- **Backups:** the weekly backup job exports every D1 database, these two included. The privacy page says so; if the job changes, change that text.
+- **Deleting an account** is a button on the page. To do it for someone, ask them to use the button; the site does not know who an account belongs to.
+- **New tables:** apply each new file in `migrations-connect/` or `tools/lp/workspace/migrations/` by hand with `wrangler d1 execute <database> --remote --file <file>` before shipping code that needs it.
 
 ## Try it locally
 
-`workspaceApi({ mode })` in `tools/lp/workspace/preview-api.mjs` returns an `extraRoute` for `startServer()` in `tools/lp/server.mjs`. Everything is in memory and answers only on this computer.
+`node tools/lp/workspace/account-e2e.mjs` runs two teachers against an in-memory copy (`staging.mjs`). Google is never contacted.
 
-| Mode | What you get |
-| --- | --- |
-| `off` | what production answers today |
-| `fake` | a made-up signed-in teacher and a pretend payment page |
-| `sandbox` | the same teacher with Stripe test mode, using `WORKSPACE_STRIPE_*` from your shell |
+The sections below are about billing, which is not offered and has no page.
 
 ## Stripe test mode
 
@@ -18,7 +26,7 @@ For whoever runs the preview. Nothing here is set up in production today. Read `
 2. Create a restricted test key (`rk_test_`) that can write Customers, Checkout Sessions and Customer Portal sessions, and read Subscriptions and Charges.
 3. Save a Customer Portal configuration in the sandbox. Allow cancellation at period end.
 4. Forward events: `stripe listen --forward-to http://localhost:<port>/api/workspace/billing/webhook`. Copy the `whsec_` value it prints. For a hosted staging endpoint, choose snapshot events, API version `2026-11-18.endive`, and only the types in `EVENT_TYPES` (`billing.js`).
-5. Set `WORKSPACE_STRIPE_SECRET_KEY`, `WORKSPACE_STRIPE_WEBHOOK_SECRET` and `WORKSPACE_STRIPE_PRICE_TEACHER` in your shell, never in a file in this repository. Start the preview in `sandbox` mode.
+5. Set `WORKSPACE_STRIPE_SECRET_KEY`, `WORKSPACE_STRIPE_WEBHOOK_SECRET` and `WORKSPACE_STRIPE_PRICE_TEACHER` in your shell, never in a file in this repository. There is no preview page for it now; git history before 2026-12-16 has one.
 6. Go through: checkout with a test card, cancel in the portal, undo the cancellation, a declined renewal (use a test clock), a full refund. Compare each with the rule table in `membership.md`.
 
 These steps have not been run yet.
