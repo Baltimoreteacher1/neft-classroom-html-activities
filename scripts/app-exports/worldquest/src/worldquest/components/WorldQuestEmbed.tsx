@@ -7,7 +7,6 @@ import {
   Globe2,
   Play,
   Sliders,
-  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -122,6 +121,11 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
     if (controlledView !== undefined && lastView.current !== controlledView) {
       lastView.current = controlledView;
       setActiveMissionId(null);
+      if (typeof window !== 'undefined' && new URL(window.location.href).searchParams.has('mission')) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('mission');
+        window.history.replaceState(null, '', url);
+      }
     }
   }, [controlledView]);
 
@@ -161,10 +165,35 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
 
   const completedSet = useMemo(() => new Set(state.completedMissionIds), [state.completedMissionIds]);
 
+  // Each mission has its own address (?mission=<id>), so Back, refresh and a shared link all land on the right activity.
+  const writeMissionUrl = (missionId: string | null) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (missionId) url.searchParams.set('mission', missionId);
+    else url.searchParams.delete('mission');
+    if (url.href !== window.location.href) window.history.pushState({ wqMission: missionId }, '', url);
+  };
+
   const launchMission = (mission: WorldQuestMission) => {
     setSelectedGlobeMissionId(mission.id);
     setActiveMissionId(mission.id);
+    writeMissionUrl(mission.id);
   };
+
+  const closeMission = () => {
+    setActiveMissionId(null);
+    writeMissionUrl(null);
+  };
+
+  // The browser's Back and Forward buttons open or close the mission the address names.
+  useEffect(() => {
+    const onPop = () => {
+      const id = new URLSearchParams(window.location.search).get('mission');
+      setActiveMissionId(id && WORLDQUEST_MISSIONS.some((m) => m.id === id) ? id : null);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const containerClasses = [
     'worldquest-embed space-y-6',
@@ -210,7 +239,11 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
 
       {/* Accessibility & Workspace Utility Strip (lives cleanly inside workspace, never cluttering the top nav) */}
       {!activeMission && (
-        <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs">
+        <details className="no-print rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs">
+          <summary className="cursor-pointer font-semibold text-slate-700">
+            My settings: {state.profile.codename} · Grades {state.profile.gradeBand} · {state.collectedStamps.length} stamps
+          </summary>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-slate-600">
             <span className="font-semibold text-slate-900">{state.profile.codename}</span>
             <span>·</span>
@@ -265,7 +298,8 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
               Soundscape
             </button>
           </div>
-        </div>
+          </div>
+        </details>
       )}
 
       {/* Quick 3-Step Onboarding Overlay/Section */}
@@ -286,13 +320,15 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
       {/* ACTIVE PLAYABLE MISSION RUNNER */}
       {activeMission && (
         <MissionRunner
+          key={activeMission.id}
           mission={activeMission}
           allMissions={allMissions}
           completedIds={state.completedMissionIds}
           profile={state.profile}
           aiAdapter={aiAdapter}
           onToggleLightweight={(next) => updateProfile({ lightweightMapMode: next })}
-          onExit={() => setActiveMissionId(null)}
+          onExit={closeMission}
+          onOpenMission={launchMission}
           onComplete={completeMission}
         />
       )}
@@ -312,9 +348,8 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
                     WorldQuest: The Global Language Adventure
                   </h1>
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
-                    Investigate mysteries across real cities, ecosystems, and historical landmarks.
-                    Speak with local specialists, analyze maps and primary sources, and craft
-                    evidence-based writing reports adapted to Grades K–12 and WIDA Levels 1–6.
+                    Pick a mission. Each one takes about 15 minutes: listen, read, decide, speak, then
+                    write your report and earn a passport stamp.
                   </p>
                 </div>
 
@@ -328,15 +363,14 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
                     className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300"
                   >
                     <Play className="h-4 w-4" />
-                    Start Recommended Mission
+                    Start: {(recommended[0]?.mission ?? allMissions[0])?.title}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowOnboarding(true)}
+                    onClick={() => setView('missions')}
                     className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/70 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800"
                   >
-                    <Sparkles className="h-4 w-4 text-sky-300" />
-                    Personalize (3 Steps)
+                    Choose a different mission
                   </button>
                   {showExportBundleButton && (
                     <a
@@ -362,7 +396,70 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
             </div>
           </section>
 
+          {/* Personalized Recommendations */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-slate-900">
+                  Recommended For Your Expedition
+                </h2>
+                <p className="text-xs text-slate-600">
+                  Matched to Grades {state.profile.gradeBand}, WIDA Level {state.profile.widaLevel},
+                  and your chosen interests.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setView('missions')}
+                className="text-xs font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950"
+              >
+                Browse all {allMissions.length} missions →
+              </button>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {recommended.slice(0, 6).map(({ mission, reasons }) => (
+                <article
+                  key={mission.id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-sky-300 hover:shadow-xs"
+                >
+                  <div>
+                    <p className="font-mono text-xs text-slate-500">
+                      {mission.code} · {mission.city}, {mission.country} · Grades {mission.gradeBand}
+                    </p>
+                    <h3 className="mt-1.5 font-display text-lg font-semibold text-slate-900">
+                      {mission.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                      {mission.subtitle}
+                    </p>
+                    <p className="mt-3 text-xs text-sky-800">
+                      {reasons.slice(0, 2).join(' · ') || `${mission.widaKeyUse} · ${mission.twrTask.strategy}`}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                    <span className="text-xs text-slate-500">
+                      {completedSet.has(mission.id) ? 'Stamp Earned' : `~${mission.estimatedMinutes} min`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => launchMission(mission)}
+                      className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                    >
+                      Start this mission
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
           {/* Interactive World Globe + Selected Mission Launch Card */}
+          <section aria-labelledby="wq-map-title" className="space-y-3">
+            <h2 id="wq-map-title" className="font-display text-2xl font-semibold text-slate-900">
+              Or pick a place on the map
+            </h2>
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <WorldGlobeMap
@@ -416,71 +513,13 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
               </aside>
             )}
           </div>
-
-          {/* Personalized Recommendations */}
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <h2 className="font-display text-2xl font-semibold text-slate-900">
-                  Recommended For Your Expedition
-                </h2>
-                <p className="text-xs text-slate-600">
-                  Matched to Grades {state.profile.gradeBand}, WIDA Level {state.profile.widaLevel},
-                  and your chosen interests.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setView('missions')}
-                className="text-xs font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950"
-              >
-                Browse all {allMissions.length} missions →
-              </button>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {recommended.slice(0, 6).map(({ mission, reasons }) => (
-                <article
-                  key={mission.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-sky-300 hover:shadow-xs"
-                >
-                  <div>
-                    <p className="font-mono text-xs text-slate-500">
-                      {mission.code} · {mission.city}, {mission.country} · Grades {mission.gradeBand}
-                    </p>
-                    <h3 className="mt-1.5 font-display text-lg font-semibold text-slate-900">
-                      {mission.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                      {mission.subtitle}
-                    </p>
-                    <p className="mt-3 text-xs text-sky-800">
-                      {reasons.slice(0, 2).join(' · ') || `${mission.widaKeyUse} · ${mission.twrTask.strategy}`}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                    <span className="text-xs text-slate-500">
-                      {completedSet.has(mission.id) ? 'Stamp Earned' : `~${mission.estimatedMinutes} min`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => launchMission(mission)}
-                      className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-                    >
-                      Launch
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
           </section>
 
           {/* Meet the 3 Original Expedition Guides */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="font-display text-xl font-semibold text-slate-900">
-              Meet Your WorldQuest Expedition Guides
-            </h2>
+          <details className="rounded-2xl border border-slate-200 bg-white p-6">
+            <summary className="cursor-pointer font-display text-xl font-semibold text-slate-900">
+              Meet your expedition guides
+            </summary>
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               {Object.values(WORLDQUEST_GUIDES).map((g) => (
                 <div key={g.id} className="flex gap-3.5 rounded-xl border border-slate-100 bg-stone-50 p-4">
@@ -498,7 +537,7 @@ export const WorldQuestEmbed: React.FC<WorldQuestEmbedProps> = ({
                 </div>
               ))}
             </div>
-          </section>
+          </details>
         </div>
       )}
 

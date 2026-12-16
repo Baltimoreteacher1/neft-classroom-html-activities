@@ -37,6 +37,8 @@ export interface MissionRunnerProps {
   aiAdapter: WorldQuestAiAdapter;
   onToggleLightweight: (next: boolean) => void;
   onExit: () => void;
+  /** Open another mission straight from the finish screen. */
+  onOpenMission: (mission: WorldQuestMission) => void;
   onComplete: (result: {
     mission: WorldQuestMission;
     decisionChosen: string;
@@ -120,9 +122,27 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   aiAdapter,
   onToggleLightweight,
   onExit,
+  onOpenMission,
   onComplete,
 }) => {
   const [stage, setStage] = useState<MissionStage>(0);
+  // The next mission to offer: not yet stamped, same grade band first, in list order after this one.
+  const nextMission = useMemo(() => {
+    const at = allMissions.findIndex((m) => m.id === mission.id);
+    const ordered = [...allMissions.slice(at + 1), ...allMissions.slice(0, Math.max(at, 0))];
+    const open = ordered.filter((m) => m.id !== mission.id && !completedIds.includes(m.id));
+    return open.find((m) => m.gradeBand === mission.gradeBand) ?? open[0] ?? null;
+  }, [allMissions, completedIds, mission.id, mission.gradeBand]);
+  const topRef = useRef<HTMLDivElement | null>(null);
+  const firstStage = useRef(true);
+  // Every Back/Next/step click starts the new stage at its top, so nobody lands halfway down a long page.
+  useEffect(() => {
+    if (firstStage.current) {
+      firstStage.current = false;
+      return;
+    }
+    topRef.current?.scrollIntoView({ block: 'start' });
+  }, [stage]);
   const guide = WORLDQUEST_GUIDES[mission.guideId];
   const guidePortrait = WORLDQUEST_ASSETS[guide.portraitAsset];
   const gradeInfo = GRADE_BAND_PROFILES[profile.gradeBand];
@@ -348,7 +368,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" ref={topRef} style={{ scrollMarginTop: 72 }}>
       {/* Top Expedition Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex items-center gap-3">
@@ -358,12 +378,14 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            All Missions
+            All missions
           </button>
           <div>
-            <p className="font-mono text-xs text-slate-500">
-              {mission.code} · {mission.continent} · Grades {mission.gradeBand} · WIDA{' '}
-              {mission.widaKeyUse}
+            <p className="text-xs font-semibold text-sky-800">
+              {stage < 6 ? `Step ${stage + 1} of 6 · ${STAGE_LABELS[stage].replace(/^\d+\.\s*/, '')}` : 'Mission complete'}
+              <span className="ml-2 font-normal text-slate-500">
+                {mission.city}, {mission.country}
+              </span>
             </p>
             <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">
               {mission.title}
@@ -393,7 +415,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
 
       {/* Stage Stepper */}
       {stage < 6 && (
-        <nav aria-label="Mission stages" className="grid grid-cols-2 gap-2 sm:grid-cols-6">
+        <nav aria-label="Mission steps" className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           {STAGE_LABELS.map((label, idx) => {
             const active = stage === idx;
             const past = stage > idx;
@@ -401,6 +423,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
               <button
                 key={label}
                 type="button"
+                aria-current={active ? 'step' : undefined}
                 onClick={() => setStage(idx as MissionStage)}
                 className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
                   active
@@ -1078,37 +1101,48 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
               onClick={onExit}
               className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
             >
-              Return to World Map
+              Choose another mission
             </button>
+            {nextMission && (
+              <button
+                type="button"
+                onClick={() => onOpenMission(nextMission)}
+                className="rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300"
+              >
+                Next: {nextMission.title} →
+              </button>
+            )}
           </div>
         </div>
       )}
 
-      {/* Bottom Stage Navigation */}
+      {/* Bottom Step Navigation: stays on screen, names where Back and Next go */}
       {stage < 6 && (
-        <div className="flex items-center justify-between pt-2">
+        <div className="no-print sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-white/95 p-3 shadow-lg backdrop-blur-xs">
           <button
             type="button"
             disabled={stage === 0}
             onClick={() => setStage((s) => Math.max(0, s - 1) as MissionStage)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Previous Stage
+            <ArrowLeft className="h-4 w-4" />
+            Back{stage > 0 ? `: ${STAGE_LABELS[stage - 1].replace(/^\d+\.\s*/, '')}` : ''}
           </button>
-
+          <span className="hidden text-xs font-semibold text-slate-500 sm:inline">
+            Step {stage + 1} of 6
+          </span>
           {stage < 5 ? (
             <button
               type="button"
               onClick={() => setStage((s) => Math.min(5, s + 1) as MissionStage)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
             >
-              Next Stage
-              <ArrowRight className="h-3.5 w-3.5" />
+              Next: {STAGE_LABELS[stage + 1].replace(/^\d+\.\s*/, '')}
+              <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
-            <span className="text-xs text-slate-500">
-              Final stage — stamp your passport above when ready.
+            <span className="text-right text-xs text-slate-600">
+              Last step. Finish your writing, then stamp your passport above.
             </span>
           )}
         </div>

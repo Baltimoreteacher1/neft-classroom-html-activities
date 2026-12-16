@@ -21,7 +21,7 @@ export default {
   ["../shared/flags/evaluate.js",8895,"9abe394b60b067f51ea3db0dc80c1123"],
   ["../shared/flags/index.js",1097,"3c7905cdb9065c6f17f19f3aa547ed5f"],
   ["../shared/flags/page-flag.js",690,"7c752d313985fb4b5d8d2c93d939f1db"],
-  ["../shared/flags/registry.js",43796,"70bf121a829c2fe2dd7b93d378203bf2"],
+  ["../shared/flags/registry.js",43106,"37cc1d180473c5f4b759215021dbb299"],
   ["../shared/lp-review/labels.mjs",2951,"edda79bd4e0dad3cb3fccd47bbdfafbe"],
   ["../shared/math-language-bridge/v1.js",1951,"192582ae5cb67629e0436dc0c2f1ac1c"],
   ["../shared/math-language-bridge/v2.js",24278,"79160b0e20251637b99803a665eb583f"],
