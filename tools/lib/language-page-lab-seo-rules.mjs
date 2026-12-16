@@ -84,6 +84,11 @@ export const OVERRIDES = {
       "Visual manipulatives for academic discourse, sentence and clause transformation, and word parts across languages, for multilingual learners.",
     why: "the lead is one long list that clips mid-phrase; this keeps three of its named topics",
   },
+  "/reading-room": {
+    description:
+      "Read the text. Find the proof. Then tell what it means. Short texts for grades 3 to 8 that can be read aloud.",
+    why: "the lead alone is too short to describe the page in a search result",
+  },
   "/science-of-reading/1": {
     description:
       "Grade 1 phonics practice: digraphs, long vowels with silent e, and word chains that change one sound at a time.",
