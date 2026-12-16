@@ -129,7 +129,7 @@ function allFamilyPages() {
     (
       g,
     ) => html`<div class="fh-all-group"><h3>${s(`fh.group.${g}`).en} · <span lang="es">${s(`fh.group.${g}`).es}</span></h3>
-<ul class="fh-all-list">${FAMILY_PAGES.filter(([group]) => group === g).map(([, id, href]) => {
+<ul class="link-cards">${FAMILY_PAGES.filter(([group]) => group === g).map(([, id, href]) => {
       const t = s(`fh.p.${id}.t`);
       const d = s(`fh.p.${id}.d`);
       return html`<li><a href="${href}"><strong>${t.en}</strong> <span lang="es">${t.es}</span></a><p>${d.en} <span lang="es">${d.es}</span></p></li>`;
@@ -327,7 +327,7 @@ export function about() {
 ${sec("Mission", html`<blockquote class="at-pull"><p data-i18n="at.about.mission">Every student who is learning English deserves practice that is free, calm and respectful, and every teacher deserves tools that save time instead of adding work.</p></blockquote><p data-i18n="at.about.missionRest">The Language Page offers both, from Kindergarten through Grade 8, with no accounts and no personal data.</p>`)}
 ${sec("What it is not", html`<p>The Language Page is not an official WIDA product and does not use WIDA test items. Practice here is modeled on the general style of the test, so students know what to expect, and aligned to the WIDA ELD Standards Framework, 2020 Edition.</p>`)}
 ${sec("Sources", html`<p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents on 2026-11-27. Anything not confirmed word for word is marked <span class="approx">approximate</span>, and standard codes not yet checked against the official source are marked <span class="approx">[VERIFY]</span>.</p>`, "sources")}
-${sec("Also on this site", html`<ul><li><a href="/access-practice-lab/">The ACCESS Practice Lab</a>: hundreds more activities and practice tests.</li><li><a href="/access-teacher/">Teacher Hub</a>: class codes, WIDA data and practice tests.</li><li><a href="/about/how-we-make-this/">How we make this</a>: methodology, review status and AI use.</li><li><a href="/access-practice-lab/method">How the Practice Lab works</a>.</li></ul>`)}
+${sec("Also on this site", html`<ul class="link-cards"><li><a href="/access-practice-lab/"><strong>The ACCESS Practice Lab</strong></a><p>Hundreds more activities and practice tests.</p></li><li><a href="/access-teacher/"><strong>Teacher Hub</strong></a><p>Class codes, WIDA data and practice tests.</p></li><li><a href="/about/how-we-make-this/"><strong>How we make this</strong></a><p>Methodology, review status and AI use.</p></li><li><a href="/access-practice-lab/method"><strong>How the Practice Lab works</strong></a></li></ul>`)}
 ${onPageDisclaimer()}
 </div>`;
 }

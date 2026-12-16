@@ -207,12 +207,14 @@
   --bg-surface: var(--surface);
   --border-subtle: var(--line);
   --fs-base: 18px;
-  --fs-sm: 0.889rem; /* 16px */
-  --fs-xs: 0.778rem; /* 14px — labels only, never body */
-  --fs-md: 1.111rem; /* 20px */
-  --fs-lg: 1.333rem; /* 24px */
-  --fs-xl: 1.778rem; /* 32px */
-  --fs-2xl: 2.333rem; /* 42px */
+  /* Modular scale: ratio 1.125 (major second) on an 18px base; each size is 1.125^step rem.
+     Values are precomputed because pow() is missing on older managed Chromebooks. */
+  --fs-sm: 0.889rem; /* step -1, 16px */
+  --fs-xs: 0.79rem; /* step -2, 14.2px — labels only, never body */
+  --fs-md: 1.125rem; /* step 1, 20.3px */
+  --fs-lg: 1.424rem; /* step 3, 25.6px */
+  --fs-xl: 1.802rem; /* step 5, 32.4px */
+  --fs-2xl: 2.281rem; /* step 7, 41.1px */
   --lh: 1.6;
   /* 8px grid */
   --s1: 0.444rem; /* 8px */
@@ -9240,7 +9242,7 @@ a:hover .at-tool-art .at-art {
   }
 }
 
-/* ---- Family hub: every family page, as a grouped directory of small linked cards ---- */
+/* ---- Linked cards: a directory of small cards, each one link with a line of description (family hub, about) ---- */
 .fh-all {
   padding-block-start: var(--s3);
   border-block-start: 4px solid var(--teal);
@@ -9258,7 +9260,7 @@ a:hover .at-tool-art .at-art {
   margin: 0 0 var(--s2);
   font-size: var(--fs-lg);
 }
-.fh-all-list {
+.link-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--s2);
@@ -9266,7 +9268,7 @@ a:hover .at-tool-art .at-art {
   padding: 0;
   list-style: none;
 }
-.fh-all-list li {
+.link-cards li {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -9277,47 +9279,47 @@ a:hover .at-tool-art .at-art {
   background: var(--surface);
   transition: border-color var(--dur-1) var(--ease-out);
 }
-.fh-all-list li:has(a:hover) {
+.link-cards li:has(a:hover) {
   border-color: var(--line-strong);
 }
-.fh-all-list li:has(a:focus-visible) {
+.link-cards li:has(a:focus-visible) {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
-.fh-all-list a {
+.link-cards a {
   color: var(--text);
   text-decoration: none;
 }
-.fh-all-list a::after {
+.link-cards a::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
 }
-.fh-all-list a:focus-visible {
+.link-cards a:focus-visible {
   outline: none;
 }
-.fh-all-list a strong {
+.link-cards a strong {
   display: block;
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.fh-all-list a span[lang="es"] {
+.link-cards a span[lang="es"] {
   display: block;
   font-size: var(--fs-sm);
   color: var(--muted);
 }
-.fh-all-list p {
+.link-cards p {
   margin: 0;
   font-size: var(--fs-sm);
   color: var(--muted);
 }
 @media print {
-  .fh-all-list li {
+  .link-cards li {
     break-inside: avoid;
   }
-  .fh-all-list a::after {
+  .link-cards a::after {
     content: none;
   }
 }

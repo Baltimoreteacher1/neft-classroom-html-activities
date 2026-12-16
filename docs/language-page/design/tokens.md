@@ -36,7 +36,7 @@ value changes.
 | `--font-ui`                                    | Inter                               | interface and body                       |
 | `--font-display-atlas`                         | Plus Jakarta Sans                   | `h1`, `h2`, band titles                  |
 | `--font-voice` / `--font-read`                 | Source Serif 4                      | passages and long reading                |
-| `--fs-xs` to `--fs-2xl`                        | 14, 16, 18 (base), 20, 24, 32, 42px | interface steps; 14px is for labels only |
+| `--fs-xs` to `--fs-2xl`                        | 1.125 scale, steps -2, -1, 0, 1, 3, 5, 7: 14.2, 16, 18 (base), 20.3, 25.6, 32.4, 41.1px | interface steps; 14px is for labels only |
 | `--display-md`, `--display-lg`, `--display-xl` | fluid `clamp()`                     | headings that scale with the viewport    |
 | `--lh`                                         | 1.6 (roomy 1.85, airy 2.05)         | body line height                         |
 | `--measure`                                    | 68ch                                | longest text line                        |
