@@ -1,7 +1,18 @@
 /* /strategies/account/. Tokens and components come from site.css and studio.css. */
+.acct .ss-app {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--s3);
+  align-items: start;
+}
+.acct .ss-app > .note {
+  grid-column: 1 / -1;
+}
 .acct .card {
-  max-width: 46rem;
-  margin-top: var(--s3);
+  margin: 0;
+}
+.acct .ss-app-full {
+  min-height: 0;
 }
 .acct :is(h2, h3):focus-visible {
   outline: 3px solid var(--focus);
@@ -10,10 +21,6 @@
 .acct .card h2 {
   margin-top: 0;
   scroll-margin-top: 6rem; /* a heading that takes focus must clear the sticky site header */
-}
-.acct .ss-app > .note {
-  max-width: 46rem;
-  margin-top: var(--s3);
 }
 .acct-team {
   margin-top: var(--s3);

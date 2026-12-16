@@ -1,6 +1,66 @@
 /* /strategies/downloads/. Tokens and components come from site.css and studio.css. */
+.bun-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s3);
+  align-items: start;
+  margin-top: var(--s3);
+}
 .bun-card {
-  max-width: 46rem;
+  margin: 0;
+}
+.bun .ss-app-full {
+  min-height: 0; /* the cards fill the page; no tall empty reserve once they are drawn */
+}
+.bun-ready {
+  margin-top: var(--s5, 2.5rem);
+}
+.bun-ready h2 {
+  margin-bottom: var(--s1);
+  scroll-margin-top: 6rem;
+}
+.bun-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: var(--s3);
+  margin: var(--s3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bun-file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card, #fff);
+}
+.bun-file img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+.bun-file h3 {
+  margin: var(--s1) 0 0;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.bun-file p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.bun-file .btn-row {
+  margin-top: auto;
+  padding-top: var(--s1);
+}
+.bun-file .btn {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.bun .ss-app > .note {
   margin-top: var(--s3);
 }
 .bun-card h2 {
@@ -43,6 +103,9 @@
   list-style: "\2610  ";
 }
 @media print {
+  .bun-ready .btn-row {
+    display: none;
+  }
   body > :not(main),
   main > :not(.bun),
   .bun > noscript,

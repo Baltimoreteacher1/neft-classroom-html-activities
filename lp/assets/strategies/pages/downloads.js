@@ -48,7 +48,7 @@ const option = (value, label, chosen) =>
 function weekPart() {
   const list = plans();
   if (!list.length)
-    return `<p>${esc(t("ss.bun.week.none"))} <a href="/strategies/week/">${esc(t("ss.bun.week.go"))}</a></p>`;
+    return `<p>${esc(t("ss.bun.week.none"))} <a href="/strategies/week/">${esc(t("ss.bun.week.go"))}</a></p><div class="note"><p><strong>${esc(t("ss.bun.sample.title"))}</strong></p><p>${esc(t("ss.bun.sample.lead"))}</p>${buttons("sample")}</div>`;
   if (!list.some((p) => p.id === picks.week)) picks.week = list[0].id;
   return `<div class="field"><label for="bun-week">${esc(t("ss.bun.week.pick"))}</label><select id="bun-week" data-pick="week">${list
     .map((p) => option(p.id, weekName(p), picks.week))
@@ -79,7 +79,21 @@ function lettersPart() {
 function cards() {
   const part = (id, title, body) =>
     `<section class="card bun-card" aria-labelledby="${id}"><h2 id="${id}" tabindex="-1">${esc(t(title))}</h2>${body}</section>`;
-  return `${part("bun-week-h", "ss.bun.week.title", weekPart())}${part("bun-conf-h", "ss.bun.conf.title", conferencePart())}${part("bun-let-h", "ss.bun.letters.title", lettersPart())}`;
+  return `<div class="bun-grid">${part("bun-week-h", "ss.bun.week.title", weekPart())}${part("bun-conf-h", "ss.bun.conf.title", conferencePart())}${part("bun-let-h", "ss.bun.letters.title", lettersPart())}</div>${readyPart()}`;
+}
+
+/** The files already made and shipped: the real first page of each, page count, size, languages, both formats. */
+function readyPart() {
+  if (!ready) return "";
+  if (ready === "failed") return `<p class="note">${esc(t("ss.bun.ready.fail"))}</p>`;
+  const item = (f) => {
+    const title = t(`ss.bun.file.${f.kind}`);
+    const band = f.band ? t("ss.bun.ready.grades", { band: f.band.toUpperCase().replace("-", "–") }) : "";
+    const link = (ext, kb) =>
+      `<a class="btn small ${ext === "pdf" ? "secondary" : ""}" href="/lp/assets/downloads/${f.id}.${ext}" download aria-label="${esc(t("ss.bun.ready.open", { title: `${title} ${band}`.trim(), fmt: ext.toUpperCase(), kb }))}">${ext.toUpperCase()}</a>`;
+    return `<li class="bun-file"><img src="/lp/assets/downloads/previews/${f.id}.webp" width="360" height="466" loading="lazy" decoding="async" alt="${esc(t("ss.bun.ready.alt", { title: `${title} ${band}`.trim() }))}"><h3>${esc(title)}</h3><p class="muted">${esc([band, t("ss.bun.ready.pages", { n: f.pages }), t("ss.bun.ready.langs")].filter(Boolean).join(" · "))}</p><div class="btn-row">${link("docx", f.docxKB)}${link("pdf", f.pdfKB)}</div></li>`;
+  };
+  return `<section class="bun-ready" aria-labelledby="bun-ready-h"><h2 id="bun-ready-h" tabindex="-1">${esc(t("ss.bun.ready.title"))}</h2><p class="muted">${esc(t("ss.bun.ready.lede"))}</p><ul class="bun-files">${ready.map(item).join("")}</ul></section>`;
 }
 
 /** A form control in the card changed: remember the choice. */
@@ -152,9 +166,29 @@ async function lettersModel() {
   );
 }
 
+/** A week with placeholder activities, so an empty browser still shows what a week packet looks like. */
+function sampleModel() {
+  const lang = locale();
+  const monday = new Date();
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const days = [0, 1, 2, 3, 4].map((d) => {
+    const day = new Date(monday);
+    day.setDate(monday.getDate() + d);
+    return {
+      label: day.toLocaleDateString(lang, { weekday: "long", month: "short", day: "numeric" }),
+      items: [{ title: t(`ss.bun.sample.d${d + 1}`), support: "", minutes: 15, href: "", note: "" }],
+    };
+  });
+  return weekPacket(
+    { name: t("ss.bun.sample.name"), weekOf: today(), note: t("ss.bun.sample.note"), days },
+    t,
+  );
+}
+
 /** The document model for one bundle. Throws when it cannot be built; the page says so in words. */
 async function bundleModel(kind) {
   if (kind === "week") return weekModel();
+  if (kind === "sample") return sampleModel();
   if (kind === "letters") return lettersModel();
   if (kind === "conf") return conferenceSet(await loadConference(), picks.bands, t);
   throw new Error(`unknown bundle ${kind}`);
@@ -177,6 +211,8 @@ const sheet = (doc) => `<section class="bun-sheet" aria-labelledby="bun-sheet-h"
 ${docHtml(doc)}
 </section>`;
 
+/** The manifest of shipped files: an array when loaded, "failed" when not, null until asked. */
+let ready = null;
 const el = mount("downloads");
 const status = document.querySelector("[data-bun-status]");
 const ui = { sheet: null, opener: "", busy: false, failed: false };
@@ -232,6 +268,11 @@ try {
   });
   document.addEventListener("lp:lang", () => render());
   render();
+  fetch("/lp/assets/downloads/previews/manifest.json")
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((m) => (ready = m.files))
+    .catch(() => (ready = "failed"))
+    .finally(() => !ui.sheet && render());
 } catch (err) {
   fail(el, err);
 }
