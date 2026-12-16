@@ -378,8 +378,8 @@ const COVERAGE = [
   ],
   // FUTURE LANGUAGE listen-loop missions (90-second mission, heat council), the front door and the mission finder
   [
-    /^tools\/future-language-loop(\.test|-e2e)\.mjs$/,
-    ["test", "verify:fl-loop-browser", "validate:js-syntax", "check"],
+    /^tools\/future-language-(loop(\.test|-e2e)|seq-e2e)\.mjs$/,
+    ["test", "verify:fl-loop-browser", "verify:fl-loop-seq-browser", "validate:js-syntax", "check"],
   ],
   // EXPRESSION LENS on the expressions Practice Studios (assets/studio/expression-lens*): the model, the widget and its
   // Chromium journey. The studio rules still run their own checks for the same paths.
