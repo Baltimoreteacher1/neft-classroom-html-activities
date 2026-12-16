@@ -110,6 +110,10 @@ legend{font-weight:700;font-size:.9rem;margin-bottom:8px;padding:0}
 input[type="text"],textarea{font:inherit;font-size:1rem;color:var(--ink);background:#FCFAF3;border:2px solid var(--line);border-radius:10px;padding:11px 13px;min-height:48px;width:100%}
 input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--teal-ink);background:#fff;box-shadow:0 0 0 3px rgba(31,166,162,.25)}
 textarea{min-height:110px;resize:vertical;line-height:1.5}
+.power-legend{font-weight:700;font-size:.9rem}
+.power-input{display:flex;align-items:flex-start;gap:4px}
+.power-input .power-base{width:min(220px,60%);font-size:1.25rem;padding-top:14px}
+.power-input .power-exp{width:64px;min-height:36px;font-size:1rem;padding:4px 8px;margin-top:-6px;text-align:center;border-radius:8px}
 .field-note{font-size:.82rem;color:var(--ink-soft);margin:4px 0 0}
 .frame{background:var(--teal-soft);border:1px dashed rgba(31,166,162,.6);border-radius:10px;padding:10px 13px;font-size:.92rem;margin:0 0 10px}
 .figure{margin:0 0 12px;background:#FCFAF3;border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px}
@@ -291,16 +295,18 @@ footer p{margin:.3em 0}
   var ITEMS = [
     /* ---- Powers and exponents ---- */
     {
-      id: 'q1', group: 'powers', number: '1', type: 'text', std: '6.EE.A.1', points: 1,
+      id: 'q1', group: 'powers', number: '1', type: 'power', std: '6.EE.A.1', points: 1,
       typeLabel: { en: 'Enter an expression', es: 'Escribe una expresión' },
       stem: {
         en: 'Enter using an exponent: ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9),
         es: 'Escribe con un exponente: ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9) + ' · ' + frac(2, 9)
       },
       label: { en: 'Your expression', es: 'Tu expresión' },
-      accept: ['(2/9)^5'],
-      placeholder: '(2/9)^5',
-      note: { en: 'Type a power with the caret key: base^exponent.', es: 'Escribe una potencia con el símbolo ^: base^exponente.' },
+      baseLabel: { en: 'Base', es: 'Base' },
+      expLabel: { en: 'Exponent', es: 'Exponente' },
+      accept: { base: ['2/9'], exp: 5 },
+      placeholder: '2/9',
+      note: { en: 'Type the base in the big box. Type the exponent in the small raised box.', es: 'Escribe la base en el cuadro grande. Escribe el exponente en el cuadro pequeño elevado.' },
       hints: [
         { en: 'The base is the fraction ' + frac(2, 9) + '. Count how many times it is a factor.', es: 'La base es la fracción ' + frac(2, 9) + '. Cuenta cuántas veces es factor.' },
         { en: 'The fraction is a factor 5 times. Write the base once, then the exponent 5.', es: 'La fracción es factor 5 veces. Escribe la base una vez y luego el exponente 5.' }
@@ -759,6 +765,11 @@ footer p{margin:.3em 0}
     s = s.replace(/[,$\s]/g, '');
     return s;
   }
+  /* Base box: ignore one pair of wrapping parentheses so (2/9) and 2/9 both count. */
+  function stripParens(raw) {
+    var s = norm(raw);
+    return /^\([^()]*\)$/.test(s) ? s.slice(1, -1) : s;
+  }
   function firstNumber(raw) {
     var found = norm(raw).match(/-?\d*\.?\d+/);
     return found ? Number(found[0]) : NaN;
@@ -793,6 +804,12 @@ footer p{margin:.3em 0}
       var wantNum = Number(item.accept[0]);
       return Number.isFinite(got) && Math.abs(got - wantNum) < 1e-9;
     }
+    if (item.type === 'power') {
+      if (!Array.isArray(value)) return false;
+      var baseOk = item.accept.base.some(function (b) { return stripParens(value[0]) === norm(b); });
+      var expGot = firstNumber(value[1]);
+      return baseOk && Number.isFinite(expGot) && expGot === item.accept.exp && /^\s*\d+\s*$/.test(String(value[1]));
+    }
     if (item.type === 'fields') {
       if (!Array.isArray(value)) return false;
       return item.fields.every(function (field, i) {
@@ -825,6 +842,15 @@ footer p{margin:.3em 0}
         '<input type="text" id="' + item.id + '-in" data-item="' + item.id + '" data-field="0" inputmode="' +
         (item.type === 'number' ? 'decimal' : 'text') + '" autocomplete="off" spellcheck="false" placeholder="' +
         item.placeholder + '"></div>';
+      if (item.note) html += '<p class="field-note">' + bi(item.note.en, item.note.es) + '</p>';
+    } else if (item.type === 'power') {
+      html += '<div class="answer-field"><span class="power-legend" id="' + item.id + '-pl">' + bi(item.label.en, item.label.es) + '</span>' +
+        '<div class="power-input" role="group" aria-labelledby="' + item.id + '-pl">' +
+        '<label class="sr-only" for="' + item.id + '-base">' + bi(item.baseLabel.en, item.baseLabel.es) + '</label>' +
+        '<input type="text" class="power-base" id="' + item.id + '-base" data-item="' + item.id + '" data-field="0" inputmode="text" autocomplete="off" spellcheck="false" placeholder="' + item.placeholder + '">' +
+        '<label class="sr-only" for="' + item.id + '-exp">' + bi(item.expLabel.en, item.expLabel.es) + '</label>' +
+        '<input type="text" class="power-exp" id="' + item.id + '-exp" data-item="' + item.id + '" data-field="1" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="n">' +
+        '</div></div>';
       if (item.note) html += '<p class="field-note">' + bi(item.note.en, item.note.es) + '</p>';
     } else if (item.type === 'fields') {
       html += '<div class="answer-row">';
@@ -939,9 +965,10 @@ footer p{margin:.3em 0}
       } else {
         state.values[id] = field;
       }
-    } else if (item.type === 'fields') {
+    } else if (item.type === 'fields' || item.type === 'power') {
+      var slots = item.type === 'power' ? 2 : item.fields.length;
       var values = Array.isArray(state.values[id]) ? state.values[id].slice() : [];
-      while (values.length < item.fields.length) values.push('');
+      while (values.length < slots) values.push('');
       values[field] = raw;
       state.values[id] = values;
     } else {
