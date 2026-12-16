@@ -1,5 +1,6 @@
 // /api/workspace/*: optional extras for signed-in adult teachers, plus two sign-in-free helpers (teacher notes for a
 // pack, reading a public page). Every account part is off until its own variable is set; see _lib/workspace/features.js.
+import { handler } from "../../_lib/http.js";
 import { handleAccount, me, whoIs } from "../../_lib/workspace/account.js";
 import { handleBilling, handleWebhook } from "../../_lib/workspace/billing.js";
 import { fail, json, jsonBody, limited } from "../../_lib/workspace/core.js";
@@ -89,4 +90,11 @@ export async function dispatchWorkspace(
   }
 }
 
-export const onRequest = (context) => dispatchWorkspace(context);
+// Session-cookie route: no CORS. The body stays unread here because the billing webhook verifies a signature over the
+// raw bytes; every other area reads it through jsonBody(), which has its own cap.
+export const onRequest = handler({
+  methods: ["GET", "POST"],
+  cors: false,
+  parseBody: false,
+  handle: (context) => dispatchWorkspace(context),
+});

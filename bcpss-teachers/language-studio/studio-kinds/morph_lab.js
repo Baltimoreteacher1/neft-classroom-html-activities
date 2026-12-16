@@ -197,7 +197,7 @@ export default function mount(root, ctx) {
         class: "sl-caption",
         text: `${it.word} (${it.parts.join(" + ")}): ${it.meaning}.`,
       });
-      stage.replaceChildren(
+      stage.replaceChildren(...[
         h("p", { class: "sl-count", text: `Word ${pos + 1} of ${items.length}` }),
         h("h3", {
           class: "sl-prompt",
@@ -225,7 +225,7 @@ export default function mount(root, ctx) {
           : null,
         fb.el,
         actions,
-      );
+      ].filter(Boolean));
     });
   }
 

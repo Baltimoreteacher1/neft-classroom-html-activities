@@ -53,7 +53,7 @@ export function supportsSection(p, { tier, shell }) {
   const paintPanel = () => {
     const s = p.supports?.[current] || {};
     const fb = p.peerFeedback?.frames?.[current] || [];
-    panel.replaceChildren(
+    panel.replaceChildren(...[
       s.directions ? h("p", { class: "st-pj-text" }, s.directions) : null,
       label("Sentence frames"),
       s.frames?.length
@@ -65,7 +65,7 @@ export function supportsSection(p, { tier, shell }) {
       chips(s.wordBank) || para("No word bank at this level."),
       s.oral ? [label("Say it first"), para(s.oral)] : null,
       fb.length ? [label("Peer feedback frames"), ul(fb, "st-pj-frames")] : null,
-    );
+    ].filter(Boolean));
   };
   const paintPills = () => {
     pills.replaceChildren(

@@ -46,12 +46,12 @@ export function mountArts(host, { entry: e }) {
   }
   const copy = h("button", { class: "st-v-btn", type: "button", onclick: async () => announce((await copyText(areas.map((a) => `${a.title}: ${a.el.value}`).join("\n"))) ? "Your notes were copied." : "Could not copy.") }, "Copy my notes");
   const examples = deriveExamples(e);
-  host.replaceChildren(
+  host.replaceChildren(...[
     panel("Look closely", "Zoom in and look for details.", e.visual ? h("div", {}, art, h("label", { for: zoomId, class: "st-v-label" }, "Zoom"), zoom, altToggle(e.visual)) : h("p", {}, e.noVisualReason || "")),
     panel("See, think, wonder", `Describe it. Try to use the word "${e.word}".`, ...areas.map((a) => h("div", { class: "st-v-stw" }, h("label", { for: a.id, class: "st-v-label" }, h("strong", {}, a.title), ` ${a.q}`), a.el)), status, h("p", {}, copy)),
     examples.length ? panel(`Does it fit ${e.word}?`, "Decide whether each example fits the word.", exampleSort({ word: e.word, items: examples })) : null,
     panel("Use the word", "", useWord(e)),
-  );
+  ].filter(Boolean));
 }
 
 export function mountMovement(host, { entry: e }) {
@@ -73,10 +73,10 @@ export function mountMovement(host, { entry: e }) {
     },
   });
   const examples = deriveExamples(e);
-  host.replaceChildren(
+  host.replaceChildren(...[
     panel("Practice the cues", `Say each cue, then do the movement or the action for ${e.word}.`, h("div", { class: "st-v-split" }, e.visual ? h("div", { class: "st-v-fig-art st-v-fig-large", html: visualSvg(e.visual), role: "img", "aria-label": e.visual.alt }) : null, h("div", {}, view, progress))),
     panel("Give your partner feedback", "Use these frames with a partner.", h("ul", { class: "st-v-frames" }, h("li", {}, `I noticed you used ${e.word} when...`), h("li", {}, "One thing to try next time is..."))),
     examples.length ? panel(`Does it fit ${e.word}?`, "Decide whether each example fits the word.", exampleSort({ word: e.word, items: examples })) : null,
     panel("Use the word", "", useWord(e)),
-  );
+  ].filter(Boolean));
 }

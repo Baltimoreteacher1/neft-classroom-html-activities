@@ -142,7 +142,7 @@ export default {
 
     const status = h("p", { class: "st-cb-readout", role: "status" });
     const tableWrap = h("div", { class: "st-cb-scroll" });
-    host.replaceChildren(h("div", { class: "st-cb-gl-wrap" }, root), status, model.showTable === false ? null : tableWrap);
+    host.replaceChildren(...[h("div", { class: "st-cb-gl-wrap" }, root), status, model.showTable === false ? null : tableWrap].filter(Boolean));
 
     const nodes = [];
     const idxFrom = (ev) => {

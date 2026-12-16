@@ -300,7 +300,7 @@ export function renderCollection({ root, params, shell, collection: c, data }) {
     framesHost.replaceChildren(framesPanel({ klu, tier, shell }));
   };
 
-  root.append(
+  root.append(...[
     h("p", {}, h("a", { href: "#/wida" }, "All WIDA practice")),
     h("h1", {}, c.title),
     h(
@@ -361,7 +361,7 @@ export function renderCollection({ root, params, shell, collection: c, data }) {
     evidenceSection({ shell, domainOf: data.index.domainOf }),
     c.curriculum?.note ? h("p", { class: "st-hint" }, c.curriculum.note) : null,
     h("p", { class: "st-wida-disclaimer" }, c.scoring?.note || ""),
-  );
+  ].filter(Boolean));
   paintTier();
   paintBody();
   return () => {

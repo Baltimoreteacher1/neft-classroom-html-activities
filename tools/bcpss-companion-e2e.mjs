@@ -664,7 +664,11 @@ async function run(width, label) {
           .filter(
             (e) =>
               e.offsetParent &&
-              (e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5),
+              // A vocabulary word inside a sentence is an inline target (WCAG 2.5.8 exempts it): 24px tall is enough.
+              (e.matches(".wp-word--inline")
+                ? e.getBoundingClientRect().height < 23.5
+                : e.getBoundingClientRect().height < 43.5 ||
+                  e.getBoundingClientRect().width < 43.5),
           )
           .map((e) => `${e.className}:${Math.round(e.getBoundingClientRect().height)}`),
     );

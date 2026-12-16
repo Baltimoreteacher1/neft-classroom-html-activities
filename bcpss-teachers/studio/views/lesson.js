@@ -478,7 +478,7 @@ export async function render({ root, params = {}, shell }) {
       PANES[state.pane](ctx),
       step,
     );
-    wrap.replaceChildren(
+    wrap.replaceChildren(...[
       header(ctx),
       bar,
       h(
@@ -514,7 +514,7 @@ export async function render({ root, params = {}, shell }) {
       actionButtons,
       h("div", { class: "st-ll-body" }, state.projector ? null : rail(), pane),
       state.projector ? null : resourcesDrawer(ctx, go),
-    );
+    ].filter(Boolean));
   };
   paint();
   root.replaceChildren(wrap);

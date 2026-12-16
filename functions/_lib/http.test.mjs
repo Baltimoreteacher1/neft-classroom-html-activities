@@ -267,4 +267,59 @@ await test("requireObjectBody rejects arrays, primitives and null", async () => 
   assert.equal((await h({ request: req("POST", "") })).status, 400, "an empty body is not an object");
 });
 
+await test("cors: false sends no Access-Control header on any answer, and no preflight", async () => {
+  const h = handler({
+    methods: ["POST"],
+    cors: false,
+    handle: () => {
+      throw new Error("x");
+    },
+  });
+  for (const method of ["OPTIONS", "GET", "POST"]) {
+    const r = await h({ request: req(method, method === "POST" ? "{}" : undefined) });
+    assert.equal(r.status, method === "POST" ? 500 : 405, method);
+    assert.deepEqual([...r.headers.keys()].filter((k) => k.startsWith("access-control-")), [], method);
+  }
+});
+
+await test("parseBody: false hands the raw body on untouched", async () => {
+  const h = handler({
+    methods: ["POST"],
+    parseBody: false,
+    handle: async ({ request, body }) => ({ body, raw: await request.text() }),
+  });
+  const r = await h({ request: req("POST", "not json {") });
+  assert.deepEqual(await r.json(), { body: null, raw: "not json {" });
+});
+
+await test("a redirect keeps every Set-Cookie through the wrapper", async () => {
+  const headers = new Headers({ Location: "https://example.test/next" });
+  headers.append("Set-Cookie", "__Host-a=1; Secure; HttpOnly; Path=/");
+  headers.append("Set-Cookie", "__Host-b=2; Secure; HttpOnly; Path=/");
+  const h = handler({ cors: false, handle: () => new Response(null, { status: 302, headers }) });
+  const r = await h({ request: req("GET") });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.getSetCookie().length, 2);
+});
+
+for (const area of ["connect", "workspace"]) {
+  await test(`/api/${area} is wired for same-origin use only`, async () => {
+    const { onRequest } = await import(`../api/${area}/[[path]].js`);
+    const call = (method) =>
+      onRequest({
+        request: new Request(`https://example.test/api/${area}/config`, {
+          method,
+          headers: { Origin: "https://other.test" },
+        }),
+        env: {},
+        params: { path: ["config"] },
+      });
+    for (const [method, status] of [["OPTIONS", 405], ["PUT", 405], ["GET", 200]]) {
+      const r = await call(method);
+      assert.equal(r.status, status, method);
+      assert.deepEqual([...r.headers.keys()].filter((k) => k.startsWith("access-control-")), [], method);
+    }
+  });
+}
+
 console.log(`   ${passed} passed`);

@@ -7,7 +7,7 @@
 //   - no console or page errors (the source-tree-only `web-vitals` specifier and hashed font 404s are ignored)
 //   - the activity stage rendered (kind mounted, no placeholder card)
 //   - no horizontal overflow
-//   - no visible control smaller than 44 x 44 CSS px (WCAG 2.2 target size, taken literally)
+//   - no visible control smaller than 44 x 44 CSS px; a vocabulary word inside a sentence: 24px tall
 //   - no visible text under 14px
 //   - a language goal ("Language goal" function + "I can" line) is present
 //   - a student-controlled hint ladder (kit.hints / hintLadder) and the How to play steps are on the screen
@@ -141,6 +141,12 @@ function inspect({ minTarget, minText, lessons }) {
   for (const el of document.querySelectorAll(controls)) {
     if (el.disabled || !shown(el)) continue;
     const r = el.getBoundingClientRect();
+    // A vocabulary word inside a sentence is an inline target: WCAG 2.5.5 and 2.5.8 exempt it, because a 44px box
+    // would push the lines of text apart. It still has to be 24px tall.
+    if (el.matches(".wp-word--inline")) {
+      if (r.height < 23.5) small.add(`target: ${name(el)} is only ${Math.round(r.height)}px tall`);
+      continue;
+    }
     if (r.width < minTarget - 0.5 || r.height < minTarget - 0.5)
       small.add(`target: ${name(el)} is ${Math.round(r.width)}x${Math.round(r.height)}px`);
   }
@@ -241,7 +247,17 @@ async function tryScreen(st, origin, unitId, level, a, n, load) {
       [a.kind, a.title],
       { timeout: 8000 },
     );
-    await st.page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => ok())));
+    // Measure the settled screen: a card mid-flip is a few pixels tall for one frame.
+    await st.page.evaluate(async () => {
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const ending = document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+      await Promise.race([
+        Promise.allSettled(ending.map((a) => a.finished)),
+        new Promise((ok) => setTimeout(ok, 1000)),
+      ]);
+    });
   } catch (err) {
     return {
       stage: `stage: ${a.kind} did not render for "${a.title}" (${err.message.split("\n")[0].slice(0, 90)})`,

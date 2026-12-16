@@ -274,7 +274,7 @@ export const oralDescribe = {
         });
         const rec = recorder(ctx, item, fb);
         const cleanup = () => rec?.stop();
-        env.host.append(
+        env.host.append(...[
           h(
             "p",
             { class: "st-es-prompt" },
@@ -292,7 +292,7 @@ export const oralDescribe = {
           h("div", { class: "st-row st-es-actions" }, said),
           fb.el,
           grownUpBox(item.grownUp, round.grownUp),
-        );
+        ].filter(Boolean));
         paintSupport();
         ctx.speak(item.say);
       },

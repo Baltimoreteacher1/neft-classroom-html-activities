@@ -175,7 +175,7 @@ export function reflectionStep(ctx, { cta = "Finish", oral = false, write = true
   if (oral) {
     const { prompt } = ctx.activity.reflection || {};
     const frames = (ctx.activity.reflection?.frames || {})[ctx.tier] || [];
-    el.append(
+    el.append(...[
       h("h3", {}, "Tell someone"),
       h("p", { class: "st-prompt" }, prompt || "Tell a grown-up one thing you did."),
       speakBtn(ctx, prompt || "Tell a grown-up one thing you did.", { label: "Hear it" }),
@@ -186,7 +186,7 @@ export function reflectionStep(ctx, { cta = "Finish", oral = false, write = true
             frames.map((f) => h("li", {}, f)),
           )
         : null,
-    );
+    ].filter(Boolean));
     if (write) el.append(block.el);
   } else el.append(block.el);
   el.append(h("div", { class: "st-row" }, done));

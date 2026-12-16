@@ -51,7 +51,7 @@ export function render({ root, params, shell, collection, student }) {
     tmpl.replaceChildren(chip(TEMPLATE_LABEL[template]), chip(`${collection.entries.indexOf(current) + 1} of ${collection.entries.length}`));
     const d = disclosure({ label: "Show the definition", openLabel: "Hide the definition", panelId: "st-v-xdef" });
     d.panel.append(h("p", { class: "st-v-def" }, current.def));
-    heading.replaceChildren(h("h2", { class: "st-v-word" }, current.word, current.pos ? h("span", { class: "st-v-pos" }, ` ${current.pos}`) : null, " ", speakButton(current.word, { label: `Hear ${current.word}` })), current.pron ? h("p", { class: "st-v-pron-guide" }, current.pron) : null, d.button, d.panel);
+    heading.replaceChildren(...[h("h2", { class: "st-v-word" }, current.word, current.pos ? h("span", { class: "st-v-pos" }, ` ${current.pos}`) : null, " ", speakButton(current.word, { label: `Hear ${current.word}` })), current.pron ? h("p", { class: "st-v-pron-guide" }, current.pron) : null, d.button, d.panel].filter(Boolean));
     try {
       MOUNT[template](host, { collection, entry: current, student });
     } catch (err) {

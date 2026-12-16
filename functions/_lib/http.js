@@ -149,12 +149,18 @@ function anonToken(request) {
  * X-Anon-Token, ignored when malformed). `ipMax` additionally caps the IP as a whole so
  * rotating tokens does not escape the limit. Without a token the key is the IP alone.
  * `requireObjectBody` rejects a body that parses to anything but a JSON object (400).
+ * `cors: false` is for routes that use a session cookie: no response carries an
+ * Access-Control-* header and there is no preflight, so other sites cannot read them.
+ * `parseBody: false` leaves the request body unread, for a route that checks a signature over
+ * the raw bytes or sets its own cap. That route must then cap and parse the body itself.
  */
 export function handler({
   methods = ["GET", "POST"],
   rateLimit = null,
   maxBodyBytes = DEFAULT_MAX_BODY_BYTES,
   requireObjectBody = false,
+  cors = true,
+  parseBody = true,
   handle,
 }) {
   const allowed = new Set(methods.map((m) => m.toUpperCase()));
@@ -162,13 +168,13 @@ export function handler({
   const ipLimiter = rateLimit?.ipMax
     ? createRateLimiter({ max: rateLimit.ipMax, windowMs: rateLimit.windowMs })
     : null;
-  const allowHeader = [...allowed, "OPTIONS"].join(", ");
+  const allowHeader = (cors ? [...allowed, "OPTIONS"] : [...allowed]).join(", ");
 
   async function respond(context, requestId) {
     const { request } = context;
     const method = request.method.toUpperCase();
 
-    if (method === "OPTIONS") {
+    if (cors && method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: { ...JSON_HEADERS, "Access-Control-Allow-Methods": allowHeader },
@@ -186,7 +192,7 @@ export function handler({
     }
 
     let body = null;
-    if (method !== "GET" && method !== "HEAD") {
+    if (parseBody && method !== "GET" && method !== "HEAD") {
       const read = await readBodyCapped(request, maxBodyBytes);
       if (read.response) return read.response;
       if (read.raw) {
@@ -222,6 +228,10 @@ export function handler({
       // Immutable headers (a proxied fetch Response): rebuild with the id attached.
       response = new Response(response.body, response);
       response.headers.set("X-Request-Id", requestId);
+    }
+    if (!cors) {
+      for (const name of [...response.headers.keys()])
+        if (name.startsWith("access-control-")) response.headers.delete(name);
     }
     logRequest({
       request: context.request,

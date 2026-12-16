@@ -118,7 +118,7 @@ export function hubView() {
       if (key !== "level") load();
     };
     const mine = started();
-    root.replaceChildren(
+    root.replaceChildren(...[
       h(
         "section",
         { class: "wl-hero" },
@@ -183,7 +183,7 @@ export function hubView() {
         status,
         list,
       ),
-    );
+    ].filter(Boolean));
   }
   draw();
   load();

@@ -1,9 +1,9 @@
 import { handleClassroom, me, studentSignin } from "../../_lib/connect/classroom.js";
 import { error, grantExpired, json, logout, readSession } from "../../_lib/connect/core.js";
 import { googleReady, handleOauth, teacherSignupReady } from "../../_lib/connect/oauth.js";
-
 import { handleProgress } from "../../_lib/connect/progress.js";
 import { handleVoice, voiceAvailable } from "../../_lib/connect/voice.js";
+import { handler } from "../../_lib/http.js";
 
 const MAX_REQUEST_BYTES = 65536;
 
@@ -108,4 +108,10 @@ export async function dispatchConnect(
   }
 }
 
-export const onRequest = (context) => dispatchConnect(context);
+// Session-cookie route: no CORS, and bodyFrom() above keeps its own 64 KB cap.
+export const onRequest = handler({
+  methods: ["GET", "POST"],
+  cors: false,
+  parseBody: false,
+  handle: (context) => dispatchConnect(context),
+});

@@ -413,7 +413,27 @@ export const ROUTES = Object.freeze({
     "Vocabulary Sets is a word-list builder with its own practice, print and share.",
   ),
 
+  "vocabulary-classroom": workspace(
+    "The classroom vocabulary program has its own set builder, with printable cards and a board view.",
+  ),
+  "content-bridge": workspace(
+    "The Content Bridge is its own lesson planner: the teacher fills it in and prints the planning sheet.",
+  ),
+
   // ── excluded: student-only, family-facing or no adapter ──────────────────
+  "vocabulary-esol": excluded(ADAPTER_GAP),
+  wordbook: excluded(`${STUDENT_ONLY} The student's own word list, kept on their device.`, {
+    tray: false,
+  }),
+  "reading-studio": excluded(`${STUDENT_ONLY} Short passages with linked vocabulary.`, {
+    tray: false,
+  }),
+  "language-museum": excluded(`${STUDENT_ONLY} Five language exhibits with saved progress.`, {
+    tray: false,
+  }),
+  "twr-labs": excluded(`${STUDENT_ONLY} Four sentence-writing labs with saved drafts.`, {
+    tray: false,
+  }),
   subjects: excluded(
     "Student and family subject pages (Learn English in every class) list existing activities; each activity page keeps its own Create disposition.",
     { tray: false },

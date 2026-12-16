@@ -25,7 +25,7 @@ test("?role= names a known role or nothing", () => {
 
 test("every role orders every hub card, and hides none", () => {
   const all = cardIds(dom.window.document);
-  assert.equal(all.length, 10, "the hub has ten Go straight to cards, each with a data-lib-id");
+  assert.equal(all.length, 12, "the hub has twelve Go straight to cards, each with a data-lib-id");
   assert.equal(new Set(all).size, all.length);
   for (const role of TEACHER_ROLES) {
     assert.deepEqual(
@@ -48,7 +48,7 @@ test("the ESOL role puts WIDA data and practice tests first; the classroom role 
   assert.equal(doc.getElementById("thLibraryTitle").textContent, "Your ESOL toolkit");
   assert.equal(applyRole(doc, "classroom")[0], "bcpss");
   assert.equal(doc.getElementById("thLibraryTitle").textContent, "For your classroom");
-  assert.equal(cardIds(doc).length, 10, "reordering never drops a card");
+  assert.equal(cardIds(doc).length, 12, "reordering never drops a card");
 });
 
 test("unknown cards keep their place at the end", () => {

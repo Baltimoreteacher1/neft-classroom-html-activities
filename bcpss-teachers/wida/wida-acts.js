@@ -628,13 +628,13 @@ function mentorSpeak(host, act, ctx) {
         step = 1;
         show();
       });
-      body.replaceChildren(
+      body.replaceChildren(...[
         h("p", { class: "wd-q" }, "Listen to how an expert says it."),
         listenPanel({ title: "Play the expert sentence", sub: "Listen for the reason word.", getText: () => act.text, level: ctx.level }),
         h("div", { class: "wd-transcript" }, act.text),
         act.gist ? h("p", { class: "wd-sub", style: "margin-top:10px" }, act.gist) : null,
         h("div", { class: "wd-row wd-row--end wd-actions" }, go),
-      );
+      ].filter(Boolean));
     } else if (step === 1) {
       const chunks = act.chunks.length ? act.chunks : [{ text: act.text, role: "Sentence" }];
       const buttons = chunks.map((c) =>
@@ -654,13 +654,13 @@ function mentorSpeak(host, act, ctx) {
         step = 0;
         show();
       });
-      body.replaceChildren(
+      body.replaceChildren(...[
         h("p", { class: "wd-q" }, "Tap each piece to hear it. Say it after you hear it. Then say the whole sentence."),
         h("div", { class: "wd-chunks" }, buttons),
         rec.el,
         ask.childNodes.length ? h("div", { class: "wd-side", style: "margin-top:14px" }, h("h3", {}, "Talk about it with a partner"), ask) : null,
         h("div", { class: "wd-row wd-row--between wd-actions" }, back, nextBtn("Next", () => { step = 2; show(); })),
-      );
+      ].filter(Boolean));
     } else {
       const ta = h("textarea", { rows: 3, id: "wdMine", placeholder: "Plan your sentence here (optional)…" });
       const back = h("button", { type: "button", class: "wd-btn wd-btn--ghost" }, icon("arrowL"), h("span", {}, "Back"));
