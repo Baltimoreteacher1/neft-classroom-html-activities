@@ -186,6 +186,10 @@ test("no file the student Practice Lab loads is behind the teacher gate", () => 
     "access-practice-lab/src/captions/teacher.js",
     "access-practice-lab/src/views/teacher-experience.js",
     "access-practice-lab/teacher-experience.css",
+    // The Rain Garden teacher guide and its stylesheet: password protected on purpose (tools/living-evidence/READINESS.md).
+    // The student investigation in the same folder loads neither (pinned below).
+    "access-practice-lab/living-evidence/teacher.css",
+    "access-practice-lab/living-evidence/teacher.html",
     // Learning Cycle teacher plans hold expected student answers. Only the teacher view fetches them (checked below).
     ...[
       "m6-equivalent-expressions",
@@ -227,6 +231,19 @@ test("no file the student Practice Lab loads is behind the teacher gate", () => 
   assert.deepEqual(importersOf('"teacher-experience.css"'), [
     "access-practice-lab/src/views/teacher-experience.js",
   ]);
+  // A link a teacher clicks ("For teachers (password needed)") is fine; loading either file is not.
+  const rainGarden = walk("access-practice-lab/living-evidence").filter(
+    (f) =>
+      !f.endsWith("/teacher.html") &&
+      /teacher\.(css|html)/.test(
+        readFileSync(f, "utf8").replace(/<a [^>]*href="\.\/teacher\.html"/g, ""),
+      ),
+  );
+  assert.deepEqual(
+    rainGarden,
+    [],
+    "the student investigation never loads the teacher guide's files",
+  );
   const gated = walk("access-practice-lab")
     .filter((f) => !/\.(md|test\.mjs)$/.test(f) && isTeacherSurface(`/${f}`))
     .filter((f) => !allowed.has(f));
