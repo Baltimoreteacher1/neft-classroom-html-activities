@@ -5,7 +5,7 @@
 import { h } from "../dom.js";
 import { escapeHTML, familySummary } from "./exports.js";
 import { recommendGroups } from "./grouping.js";
-import { classReadinessByPart, readinessByPart } from "./parts.js";
+import { bandFor, PARTS_NOTE, classReadinessByPart, readinessByPart, takeaway } from "./parts.js";
 import { buildClassPlan, buildPlan } from "./plan.js";
 import { SUBJECTS } from "./registry.js";
 import { planToolbar } from "./toolbar.js";
@@ -169,35 +169,39 @@ function familyButtons(plan) {
 }
 
 /** Readiness by test part as plain bars with the number printed, so colour is never the only signal. */
-function partsView(ctl, r) {
-  const { ws } = ctl;
-  const parts =
-    ws.studentId === ctl.CLASS
-      ? classReadinessByPart(ws.students.map((s) => ctl.bundleFor(s.id)?.readinessBySubject?.[ws.subject]).filter(Boolean))
-      : readinessByPart(r);
-  if (!parts.length) return null;
+const partsFor = (ctl, r) =>
+  ctl.ws.studentId === ctl.CLASS
+    ? classReadinessByPart(ctl.ws.students.map((s) => ctl.bundleFor(s.id)?.readinessBySubject?.[ctl.ws.subject]).filter(Boolean))
+    : readinessByPart(r);
+
+function partsView(parts) {
+  if (!parts.length) return h("p", { class: "msx-hint" }, "No test parts to show for this subject.");
+  const said = takeaway(parts);
   return [
-    h("ul", { class: "msx-easy-parts" }, parts.map((p) =>
+    said ? h("p", { class: "msx-easy-takeaway", role: "status" }, said) : null,
+    h("ul", { class: "msx-easy-parts", "aria-label": "Language readiness by test part" }, parts.map((p) =>
       h("li", {},
         h("span", { class: "msx-part-name" }, p.label),
-        h("span", { class: "msx-bar-track", role: "img", "aria-label": p.pct == null ? `${p.label}: no WIDA level on file` : `${p.label}: ${p.pct} percent of the language this part usually needs` },
-          h("span", { class: "msx-bar-fill", style: `width:${p.pct ?? 0}%` })),
+        h("span", { class: "msx-bar-track", "aria-hidden": "true" }, h("span", { class: "msx-bar-fill", style: `width:${p.pct ?? 0}%` })),
         h("strong", { class: "msx-part-pct" }, p.pct == null ? "No data" : `${p.pct}%`),
-        p.detail?.length ? h("details", { class: "msx-more" }, h("summary", {}, "How is this worked out?"),
+        h("span", { class: "msx-part-band" }, bandFor(p.pct)),
+        p.detail?.length ? h("details", { class: "msx-more" }, h("summary", {}, `How is ${p.label} worked out?`),
           h("ul", { class: "msx-easy-list" }, p.detail.map((d) => h("li", {}, `${d.label}: lowest WIDA level ${d.low.toFixed(1)} of the ${d.need.toFixed(1)} it usually needs = ${d.pct}%.`)))) : null,
       ))),
-    h("p", { class: "msx-hint" }, "Language readiness is how much of the language each part usually needs that WIDA levels already cover. It tells you where to teach language. It is not a chance of passing or a score: Maryland has not published MSTAR cut scores, and no MSTAR results exist yet."),
+    h("p", { class: "msx-hint" }, PARTS_NOTE),
   ];
 }
 
 export function easyView(ctl) {
   const { ws } = ctl;
   const isClass = ws.studentId === ctl.CLASS;
-  const plan = easyPlan(ctl);
+  const base = easyPlan(ctl);
   const r = isClass ? null : ctl.currentReadiness();
   const who = isClass
     ? `the whole class (${ws.students.length})`
     : ctl.currentStudent()?.name || "this student";
+  const parts = partsFor(ctl, r);
+  const plan = base ? { ...base, readinessParts: parts } : null;
   return h(
     "section",
     { class: "msx-easy", "aria-labelledby": "msxEasyTitle" },
@@ -216,7 +220,7 @@ export function easyView(ctl) {
         )
       : [
           step(2, `Teach this first for ${who}`, teachFirst(plan, r)),
-          step(3, "How ready is the language for each part of the test?", partsView(ctl, r)),
+          step(3, "How ready is the language for each part of the test?", partsView(parts)),
           step(4, `Your ${plan.weeks}-week plan`, weeks(plan), words(plan)),
           step(
             5,

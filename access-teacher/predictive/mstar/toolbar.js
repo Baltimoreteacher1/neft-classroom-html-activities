@@ -1,6 +1,7 @@
 // One consistent plan toolbar (print, CSV, copy) plus a small "Undo" toast used after destructive edits.
 import { h } from "../dom.js";
 import { planHTML, OFFICIAL_NOTE, toCSV } from "./exports.js";
+import { partLines } from "./parts.js";
 import { button, download, printHTML } from "./ui.js";
 
 export const slug = (s) =>
@@ -13,6 +14,7 @@ export function planCSV(plan) {
   const rows = [
     ["Plan", plan.studentName, plan.subjectLabel, `${plan.weeks} weeks from ${plan.startDate}`],
     ["Evidence", plan.evidence.wida, plan.evidence.academic, plan.evidence.completeness],
+    ...partLines(plan.readinessParts).map((l) => ["Language readiness", l, "", ""]),
     ...plan.priorities.map((p) => ["Priority", p.label, p.className, p.why]),
     ...plan.standards.map((s) => ["Standard", s.academic, s.wida, ""]),
     ...plan.objectives.flatMap((o) => [["Objective", o.content, o.language, ""]]),
@@ -45,6 +47,7 @@ export function planSummaryText(plan) {
   const lines = [
     `${plan.studentName} - ${plan.subjectLabel} (${plan.weeks}-week plan, starts ${plan.startDate})`,
     "",
+    ...(plan.readinessParts?.length ? ["Language readiness by test part:", ...partLines(plan.readinessParts).map((l) => `- ${l}`), ""] : []),
     "Focus first:",
     ...plan.priorities.slice(0, 3).map((p) => `- ${p.label}: ${p.why}`),
     "",

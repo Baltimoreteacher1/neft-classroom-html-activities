@@ -1,3 +1,4 @@
+import { PARTS_NOTE, partLines } from "./parts.js";
 // Exports for the MSTAR lab: CSV, JSON, print-ready HTML, and reviewed family summaries in English and Spanish.
 //
 // Rules that hold everywhere in this file:
@@ -57,6 +58,12 @@ const planSections = (plan) => [
     heading: "Priority content and language needs",
     body: `<ul>${plan.priorities.map((p) => `<li><strong>${escapeHTML(p.label)}</strong> (${escapeHTML(p.className)}) — ${escapeHTML(p.why)}</li>`).join("")}</ul>`,
   },
+  plan.readinessParts?.length
+    ? {
+        heading: "Language readiness by test part",
+        body: `<ul>${li(partLines(plan.readinessParts))}</ul><p class="small">${escapeHTML(PARTS_NOTE)}</p>`,
+      }
+    : null,
   {
     heading: "Standards",
     body: `<ul>${plan.standards.map((s) => `<li>${escapeHTML(s.academic)}<br><span class="small">${escapeHTML(s.wida)}</span></li>`).join("")}</ul>`,

@@ -7,7 +7,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "../access-teacher/predictive/mstar");
 const load = (f) => import(pathToFileURL(join(DIR, f)).href);
-const { readinessByPart, classReadinessByPart, demandCoverage } = await load("parts.js");
+const {
+  readinessByPart,
+  classReadinessByPart,
+  demandCoverage,
+  bandFor,
+  takeaway,
+  partLines,
+  PARTS_NOTE,
+} = await load("parts.js");
 const demo = await load("demo.js");
 const evidence = await load("evidence.js");
 
@@ -63,12 +71,69 @@ test("the demo class gives a percentage between 0 and 100 for every math and ELA
   }
 });
 
-test("the screen says this is not a chance of passing or a score, and no module names a cut score value", () => {
-  const simple = readFileSync(join(DIR, "simple.js"), "utf8");
-  assert.match(simple, /not a chance of passing or a score/);
+test("bands are plain words with fixed edges", () => {
+  assert.equal(bandFor(85), "Language ready");
+  assert.equal(bandFor(84), "Some support");
+  assert.equal(bandFor(65), "Some support");
+  assert.equal(bandFor(64), "Needs language support");
+  assert.equal(bandFor(null), "No WIDA data");
+});
+
+test("the takeaway names the lowest part, and says ready when all are 85% or more", () => {
+  assert.match(
+    takeaway([
+      { label: "Content", pct: 90 },
+      { label: "Writing", pct: 61 },
+    ]),
+    /Writing \(61%\)/,
+  );
+  assert.match(takeaway([{ label: "Content", pct: 90 }]), /ready for every part/);
+  assert.equal(takeaway([{ label: "Content", pct: null }]), null);
+});
+
+test("print, copy and CSV lines carry the part, the percentage and the band", () => {
+  assert.deepEqual(
+    partLines([
+      { label: "Reasoning", pct: 78 },
+      { label: "Modeling", pct: null },
+    ]),
+    ["Reasoning: 78% (Some support)", "Modeling: no WIDA data"],
+  );
+});
+
+test("the note says this is not a chance of passing or a score, and no module names a cut score value", () => {
+  assert.match(PARTS_NOTE, /not a chance of passing or a score/);
+  assert.match(PARTS_NOTE, /no MSTAR results exist yet/);
   assert.ok(
     !/will pass|pass probability|likelihood of passing|predicted score/i.test(
-      readFileSync(join(DIR, "parts.js"), "utf8").replace(/\/\/.*$/gm, ""),
+      readFileSync(join(DIR, "parts.js"), "utf8")
+        .replace(/\/\/.*$/gm, "")
+        .replace(PARTS_NOTE, ""),
     ),
   );
+});
+
+test("the printed plan and the copied summary include the parts when present", async () => {
+  const { planHTML } = await load("exports.js");
+  const { planSummaryText, planCSV } = await load("toolbar.js");
+  const b = evidence.studentBundle({
+    student: demo.demoStudents()[0],
+    schoolYear: demo.DEMO_YEAR,
+    academic: demo.demoAcademic(),
+  });
+  const { buildPlan } = await load("plan.js");
+  const r = b.readinessBySubject.math;
+  const plan = {
+    ...buildPlan({
+      student: demo.demoStudents()[0],
+      readiness: r,
+      subject: "math",
+      grade: r.grade,
+      synthetic: true,
+    }),
+    readinessParts: readinessByPart(r),
+  };
+  assert.match(planHTML(plan), /Language readiness by test part/);
+  assert.match(planSummaryText(plan), /Reasoning: \d+%/);
+  assert.match(planCSV(plan), /Language readiness/);
 });

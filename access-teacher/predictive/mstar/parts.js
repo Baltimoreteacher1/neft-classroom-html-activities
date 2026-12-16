@@ -57,3 +57,23 @@ export function classReadinessByPart(readinessList) {
     };
   });
 }
+
+/** Plain-word band so the meaning never depends on colour or on reading a bar. A simple guide, not a standard. */
+export const bandFor = (pct) =>
+  pct == null ? "No WIDA data" : pct >= 85 ? "Language ready" : pct >= 65 ? "Some support" : "Needs language support";
+
+/** One sentence naming the part that needs the most language support, or null when no part has a percentage. */
+export function takeaway(parts) {
+  const known = parts.filter((p) => p.pct != null);
+  if (!known.length) return null;
+  const low = known.reduce((a, b) => (b.pct < a.pct ? b : a));
+  return low.pct >= 85
+    ? "Language looks ready for every part. Keep grade-level work and check a transfer task."
+    : `Most language support is needed in ${low.label} (${low.pct}%).`;
+}
+
+/** Plain lines for print, copy and CSV: "Reasoning: 78% (Some support)". */
+export const partLines = (parts) => (parts || []).map((p) => `${p.label}: ${p.pct == null ? "no WIDA data" : `${p.pct}% (${bandFor(p.pct)})`}`);
+
+export const PARTS_NOTE =
+  "Language readiness is how much of the language each part usually needs that WIDA levels already cover. Bands: 85% and up language ready, 65 to 84% some support, below 65% needs language support (a simple guide, not a standard). It is not a chance of passing or a score: Maryland has not published MSTAR cut scores and no MSTAR results exist yet.";
