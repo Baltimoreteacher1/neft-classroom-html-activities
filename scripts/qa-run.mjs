@@ -1159,7 +1159,7 @@ const COVERAGE = [
   // access-*-e2e files) it is run by hand before shipping a change: `node tools/<name>-e2e.mjs` (vocab-sets, assign-status,
   // book-editions, present-mode).
   [
-    /^(engine\/components\/living\/[a-z0-9-]+\.(?:js|test\.mjs)|tools\/(living-scene-configs|access-city-(?:market|episodes)|vocab-academy-word-architect)\.test\.mjs|scripts\/lib\/homework-living(?:-print)?\.mjs|reports\/family-spanish-review\.csv)$/,
+    /^(engine\/components\/living\/[a-z0-9-]+\.(?:js|test\.mjs)|tools\/(living-scene-configs|access-city-(?:market|episodes)|vocab-academy-word-architect)\.test\.mjs|scripts\/lib\/homework-living-print\.mjs|reports\/family-spanish-review\.csv)$/,
     ["validate:js-syntax", "validate:no-purple", "validate:engine-imports", "typecheck"],
   ],
   // CREATE (Project Studio): the coverage sweep, browser e2e and export lab need a server, Chromium or LibreOffice, so they

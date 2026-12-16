@@ -1,7 +1,7 @@
 import { familyGuidance, householdMission } from "./homework-family-guidance.mjs";
 import { renderExplainStudio } from "./lib/homework-explain-studio.mjs";
 import { renderLearningReplayShell } from "./lib/homework-learning-replay.mjs";
-import { renderLivingPrintBlock, renderLivingScene } from "./lib/homework-living.mjs";
+import { renderLivingPrintBlock } from "./lib/homework-living-print.mjs";
 import { radarButtonAttrs } from "./lib/homework-radar.mjs";
 /**
  * Guided family notes content + HTML sections for interactive homework.
@@ -8451,7 +8451,7 @@ export function renderLearnTab(
   /* STEP 1: Look & Learn. The goal, one worked example, the picture; notice/wonder and the prerequisite
      check are optional folds, not part of the path. */
   const hasModel = Boolean(missionModelFor(config));
-  const conceptVisualHtml = `${renderPrimaryConceptVisual(config)}${renderLivingScene(config)}`;
+  const conceptVisualHtml = renderPrimaryConceptVisual(config);
   const connect = `
     <div ${tabPanelAttrs("connect")}>
       ${sceneForLesson(config.lessonId || "") ? CASEFILE_SLOT : ""}
