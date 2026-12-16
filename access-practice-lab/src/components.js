@@ -506,10 +506,11 @@ const hubBackHTML = (L) => {
 // handler in main.js steps back through history); with no history, or without JavaScript, it opens the parent page.
 export const backLinkHTML = (href, L = I) =>
   html`<a class="crumbs-back" data-nav-back href="${href}"><span aria-hidden="true">←</span> ${L.T("Back", "Atrás")}</a>`;
-export const crumbsHTML = (items, { i18n = null } = {}) => {
+// `back: false` for a bar that draws its own back link (the Future Language Lab bar).
+export const crumbsHTML = (items, { i18n = null, back = true } = {}) => {
   const trail = items.map(([label, href], i) => (i === 0 && href && LAB_HOME.test(href) ? [(i18n || I).S("Home", "Inicio"), `${BASE}/`] : [label, href]));
   const hub = hubBackHTML(i18n || I);
-  const parent = !hub && trail.length > 1 ? trail.slice(0, -1).reverse().find(([, href]) => href)?.[1] : "";
+  const parent = back && !hub && trail.length > 1 ? trail.slice(0, -1).reverse().find(([, href]) => href)?.[1] : "";
   return html`<nav class="crumbs" aria-label="${(i18n || I).S("Breadcrumb", "Ruta de navegación")}">
     ${parent ? backLinkHTML(parent, i18n || I) : ""}<ol>
       ${trail.map(([label, href]) => html`<li>${href ? html`<a href="${href}">${label}</a>` : html`<span aria-current="page">${label}</span>`}</li>`)}

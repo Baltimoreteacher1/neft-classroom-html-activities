@@ -24,7 +24,7 @@ export function labBarHTML(I, { back, trail, tools }) {
   const open = toolsOpen();
   return html`<header class="fl-bar no-print">
     <a class="fl-bar-back" href="${back.href}" data-fl-bar-back>${icon("arrow-left")} ${I.T(back.en, back.es)}</a>
-    ${crumbsHTML(trail)}
+    ${crumbsHTML(trail, { back: false })}
     ${
       tools === undefined
         ? ""

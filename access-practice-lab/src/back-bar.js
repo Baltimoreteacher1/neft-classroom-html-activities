@@ -4,7 +4,7 @@ import { backLinkHTML } from "./components.js";
 import { BASE, toHtml } from "./util.js";
 
 const NO_BACK_VIEWS = new Set(["home", "students", "early", "session-done", "test", "assess"]);
-const OWN_BACK = ".crumbs, .acc-crumbs, .am-crumbs, [data-nav-back], [data-hub-back]";
+const OWN_BACK = ".crumbs, .acc-crumbs, .am-crumbs, [data-nav-back], [data-hub-back], [data-fl-bar-back], [data-fl-labback]";
 const inChrome = () => document.querySelector("#labSectionBar [data-nav-back]");
 
 export function mountBackFallback(root, route, I) {
