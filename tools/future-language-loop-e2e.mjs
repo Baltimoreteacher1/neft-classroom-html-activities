@@ -446,6 +446,10 @@ async function offlineReload() {
   )
     await page.waitForTimeout(500);
   await ctx.setOffline(true);
+  // Only uncaught errors from here on. Failed requests are fine (telemetry, fonts, the Luma handoff all need the network),
+  // but a module the lab needs that is missing from the cache throws "Failed to fetch dynamically imported module".
+  const uncaught = [];
+  page.on("pageerror", (e) => uncaught.push(e.message));
   await page.reload();
   check(
     "offline reload: the mission renders from the cache",
@@ -464,8 +468,9 @@ async function offlineReload() {
       () => false,
     ),
   );
-  // Not asserted: page errors. Optional enhancements outside the lab folder (/shared/activity-tools, /lp/assets/luma,
-  // /assets/nt-chrome.js) are not in the worker's cache yet, so their dynamic imports fail offline; the mission does not need them.
+  // Let the lazy modules (my-level-strip and its /shared/activity-tools imports) settle before counting.
+  await page.waitForTimeout(1500);
+  check("offline reload: no uncaught page errors", !uncaught.length, uncaught.join(" | "));
   await ctx.close();
 }
 

@@ -286,6 +286,57 @@ const routeSheets = [
     ),
   ),
 ].sort();
+// Shared code that the lab's every-route lazy modules import. main.js loads src/my-level-strip.js after first paint on
+// every route, and it imports /shared/activity-tools/*. The production bundle inlines these, but an unbundled lab
+// (source, previews) fetches them one by one, so the worker keeps them too. They are background files: not on the
+// install path, saved by use and by the background warm. Route-only modules' shared code is saved by use, as before.
+const lazyExternals = new Set();
+const OUTSIDE_LISTED = new Set(
+  [
+    ...readFileSync(swPath, "utf8")
+      .match(/const OUTSIDE_MODULES = \[([\s\S]*?)\];/)[1]
+      .matchAll(/"(\/[^"]+)"/g),
+  ].map((m) => m[1]),
+);
+const LAZY_SPEC = /(?:^|\n)\s*(?:import|export)\s+(?:[^'"()]*?\s+from\s+)?["']([^"']+)["']/g;
+const resolveSpec = (from, spec) =>
+  spec.startsWith("/") ? spec : spec.startsWith(".") ? posix.join(dirname(from), spec) : null;
+function visitExternal(url) {
+  if (lazyExternals.has(url) || externalModules.has(url) || OUTSIDE_LISTED.has(url)) return;
+  if (
+    !(url.startsWith(SHARED_PREFIX) || url.startsWith(ASSET_PREFIX)) ||
+    !existsSync(join(root, url.slice(1)))
+  )
+    return;
+  lazyExternals.add(url);
+  const source = readFileSync(join(root, url.slice(1)), "utf8");
+  for (const [, spec] of source.matchAll(LAZY_SPEC)) {
+    const target = resolveSpec(url, spec);
+    if (target) visitExternal(target);
+  }
+}
+const everyRouteSeen = new Set();
+function visitEveryRoute(url) {
+  if (everyRouteSeen.has(url) || !(url in imports)) return;
+  everyRouteSeen.add(url);
+  const source = readFileSync(join(dir, "src", url.slice(`${BASE}/src/`.length)), "utf8");
+  for (const [, spec] of source.matchAll(LAZY_SPEC)) {
+    const target = resolveSpec(url, spec);
+    if (!target) continue;
+    if (target in imports) visitEveryRoute(target);
+    else visitExternal(target);
+  }
+}
+for (const [, spec] of readFileSync(join(dir, "src/main.js"), "utf8").matchAll(
+  /\bimport\(\s*["'](\.\/[^"']+)["']\s*\)/g,
+)) {
+  const target = resolveSpec(entryUrl, spec);
+  if (!staticUrlSet.has(target)) visitEveryRoute(target);
+}
+// Plain scripts the shell loads from /assets (the site chrome). A failed load is silent, but the footer and Find pill
+// they draw are part of the page online, so they stay offline too.
+for (const [, src] of original.matchAll(/<script\b[^>]*\bsrc="(\/assets\/[\w.-]+\.js)"/g))
+  visitExternal(src);
 const staticModules = new Set(staticUrls.map((url) => imports[url]));
 const criticalStyles = new Set(criticalSheets);
 const homeModules = new Set(homeUrls.map((url) => imports[url]));
@@ -294,13 +345,17 @@ const more = [
   ...sheets.filter((url) => !criticalStyles.has(url)),
   ...routeSheets,
   ...Object.values(imports).filter((url) => !staticModules.has(url) && !homeModules.has(url)),
+  ...[...lazyExternals].sort(),
   ...content,
   ...pictures,
 ];
 // Every warmed file without its own version token is hashed here: the worker saves a build's files once, so a change
 // the hash does not see would leave the offline copy old.
+// The shared files' names count too, so a build that starts keeping one is warmed on devices that finished an older warm-up
+// (their bytes are revalidated by use, like OUTSIDE_MODULES).
 const buildHash = sha(
   index,
+  [...lazyExternals].sort().join("\n"),
   ...[...routeSheets, ...content, ...pictures].map((u) =>
     readFileSync(join(dir, u.slice(`${BASE}/`.length))),
   ),

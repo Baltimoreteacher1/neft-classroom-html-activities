@@ -113,7 +113,12 @@ test("routing: what the worker serves, and what it never touches", () => {
   assert.equal(kind(sw, req(`${S}/content/index.json`)), "fresh");
   assert.equal(kind(sw, req(`${S}/pictures/x.svg`)), "fresh");
   assert.equal(kind(sw, req("/assets/mobile-access.css")), "fresh");
-  assert.equal(kind(sw, req("/assets/nt-chrome.js")), "network");
+  // The shell's own <script src="/assets/nt-chrome.js"> (footer and Find pill): kept offline by the generator. The usage
+  // beacon it loads next stays on the network, and so does anything the generator does not list.
+  assert.equal(kind(sw, req("/assets/nt-chrome.js")), "fresh");
+  assert.equal(kind(sw, req("/assets/nt-usage.js")), "network");
+  assert.equal(kind(sw, req("/shared/activity-tools/level.js")), "fresh");
+  assert.equal(kind(sw, req("/lp/assets/luma/entry.js")), "network");
   // Shared modules the lab imports from outside its folder are kept for offline use: without them an activity page
   // renders its error panel once the browser's 4-hour copy has lapsed (measured: Listening imports class-platform/client.js).
   for (const url of [

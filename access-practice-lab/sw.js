@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "ba35f2328892";
+const BUILD_HASH = "e6b9023801f6";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=c7c32",
   "/access-practice-lab/home.css?v=4414b",
@@ -2227,6 +2227,29 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/writing-support/support-data.js?v=4bf82",
   "/access-practice-lab/src/writing-support/text-marks.js?v=fa672",
   "/access-practice-lab/src/writing-support/word-art.js?v=7920b",
+  "/assets/nt-chrome.js",
+  "/shared/activity-tools/activity-tools.js",
+  "/shared/activity-tools/dom.js",
+  "/shared/activity-tools/level.js",
+  "/shared/activity-tools/recorder.js",
+  "/shared/activity-tools/sketch-pad.js",
+  "/shared/activity-tools/topic-pictures.js",
+  "/shared/assign-receipt/code.js",
+  "/shared/assign-receipt/results.js",
+  "/shared/assign-receipt/set.js",
+  "/shared/class-platform/bcpss-assignments.js",
+  "/shared/class-platform/teacher-classes.js",
+  "/shared/class-platform/week-brief.js",
+  "/shared/flags/evaluate.js",
+  "/shared/flags/index.js",
+  "/shared/flags/page-flag.js",
+  "/shared/flags/registry.js",
+  "/shared/live-captions/client.js",
+  "/shared/live-captions/contract.js",
+  "/shared/lp-review/targets.mjs",
+  "/shared/math/equation-balance.js",
+  "/shared/signals/client.js",
+  "/shared/signals/vocab.js",
   "/access-practice-lab/content/alignment-index.json",
   "/access-practice-lab/content/assess/pictures.json",
   "/access-practice-lab/content/assess/sets.json",
@@ -3602,6 +3625,12 @@ const OUTSIDE = [
   /^\/lp\/assets\/a11y-[a-z]+\.(?:js|css)$/,
 ];
 
+// Files outside the lab folder that the build keeps offline (sync-access-shell: /shared and /assets modules the lab's lazy
+// modules import, and the site chrome script). Listed by the generator, so a file is routed exactly when it is kept.
+const OUTSIDE_KEPT = new Set(
+  [...PRECACHE_CORE, ...PRECACHE_MORE].filter((u) => /^\/(?:shared|assets)\/[^?]+$/.test(u)),
+);
+
 // Bundled chunks (tools/bundle-access-js.mjs) are named <name>.<first 12 hex of SHA-256 of their bytes>.js: the name is
 // the content address, so a saved copy can never be stale and needs no ?v token.
 const BUNDLE_CHUNK = /^\/access-practice-lab\/js\/[\w-]+\.[0-9a-f]{12}\.js$/;
@@ -3633,7 +3662,7 @@ function route(request, url, origin) {
     return (url.searchParams.has("v") && /\.(js|css)$/.test(path)) || BUNDLE_CHUNK.test(path)
       ? "immutable"
       : "fresh";
-  return OUTSIDE.some((re) => re.test(path)) ? "fresh" : "network";
+  return OUTSIDE.some((re) => re.test(path)) || OUTSIDE_KEPT.has(path) ? "fresh" : "network";
 }
 
 const isHtml = (response) => /text\/html/i.test(response.headers.get("content-type") || "");
