@@ -9,7 +9,7 @@ import {
   quotaFor,
   subscriptionAccess,
 } from "./benefits.js";
-import { all, fail, get, ok, onlyKeys, run, stmt } from "./core.js";
+import { all, fail, get, ok, onlyKeys, stmt } from "./core.js";
 import { runtimeOf } from "./features.js";
 
 /** {teacherId} for a teacher, {forbidden: true} for a student or family session, {} when nobody is signed in. */
@@ -137,7 +137,7 @@ const LEADS_OTHERS = `EXISTS (SELECT 1 FROM workspace_org_member m WHERE m.teach
     WHERE o.org_id=m.org_id AND o.teacher_id<>m.teacher_id AND o.role='owner'))`;
 
 /**
- * POST account/delete {confirm: true}: everything kept about this teacher, in both databases. Refused while they are the
+ * POST account/delete {confirm: true, reference}: everything kept about this teacher, in both databases. Refused while they are the
  * only lead of a team with other members, so a team is never left without one. Plans they shared stay with that team,
  * under a random id that no longer leads anywhere.
  */
@@ -145,35 +145,38 @@ export async function handleAccount(ctx, action) {
   const { db, env, teacherId, body, request, now } = ctx;
   if (action !== "delete") return fail("not-found", 404);
   if (request.method !== "POST") return fail("method", 405);
-  if (!onlyKeys(body, ["confirm"]) || body.confirm !== true) return fail("confirm");
+  if (!onlyKeys(body, ["confirm", "reference"]) || body.confirm !== true) return fail("confirm");
+  // The page names the account it showed, so a tab left open by one teacher cannot delete the next one's.
+  if (body.reference !== teacherId) return fail("other-account", 409);
   // The rule sits inside every statement, so a teacher who joins at this moment cannot slip between them.
-  const eraseAccount = stmt(
-    db,
-    `DELETE FROM workspace_account WHERE teacher_id=? AND NOT ${LEADS_OTHERS}`,
-    teacherId,
-    teacherId,
-  );
-  await db.batch([
-    stmt(
-      db,
-      `DELETE FROM workspace_org WHERE NOT ${LEADS_OTHERS} AND id IN
-         (SELECT org_id FROM workspace_org_member WHERE teacher_id=?)
-       AND NOT EXISTS (SELECT 1 FROM workspace_org_member o WHERE o.org_id=workspace_org.id AND o.teacher_id<>?)`,
-      teacherId,
-      teacherId,
-      teacherId,
-    ),
-    // A lead who goes takes their open invitations along, as when they are removed (org.js closeInvites).
-    stmt(
-      db,
-      `UPDATE workspace_org_invite SET revoked_at=? WHERE used_at IS NULL AND revoked_at IS NULL AND NOT ${LEADS_OTHERS}
-       AND org_id IN (SELECT org_id FROM workspace_org_member WHERE teacher_id=? AND role='owner')`,
-      now,
-      teacherId,
-      teacherId,
-    ),
-    eraseAccount,
-  ]);
+  const erase = () =>
+    db.batch([
+      stmt(
+        db,
+        `DELETE FROM workspace_org WHERE NOT ${LEADS_OTHERS} AND id IN
+           (SELECT org_id FROM workspace_org_member WHERE teacher_id=?)
+         AND NOT EXISTS (SELECT 1 FROM workspace_org_member o WHERE o.org_id=workspace_org.id AND o.teacher_id<>?)`,
+        teacherId,
+        teacherId,
+        teacherId,
+      ),
+      // A lead who goes takes their open invitations along, as when they are removed (org.js closeInvites).
+      stmt(
+        db,
+        `UPDATE workspace_org_invite SET revoked_at=? WHERE used_at IS NULL AND revoked_at IS NULL AND NOT ${LEADS_OTHERS}
+         AND org_id IN (SELECT org_id FROM workspace_org_member WHERE teacher_id=? AND role='owner')`,
+        now,
+        teacherId,
+        teacherId,
+      ),
+      stmt(
+        db,
+        `DELETE FROM workspace_account WHERE teacher_id=? AND NOT ${LEADS_OTHERS}`,
+        teacherId,
+        teacherId,
+      ),
+    ]);
+  await erase();
   if (await get(db, "SELECT 1 AS kept FROM workspace_account WHERE teacher_id=?", teacherId))
     return fail("last-owner", 409);
   await env.CONNECT_DB.batch([
@@ -184,7 +187,8 @@ export async function handleAccount(ctx, action) {
     ),
     stmt(env.CONNECT_DB, "DELETE FROM connect_adult WHERE role='teacher' AND id=?", teacherId),
   ]);
-  // A save that was already under way could have made the row again. With the session gone, nothing can now.
-  await run(db, "DELETE FROM workspace_account WHERE teacher_id=?", teacherId);
+  // Again, for a request that was already under way. One that is slower still can leave a row under a random id that
+  // leads to nobody; the runbook has the clean-up for those.
+  await erase();
   return ok();
 }

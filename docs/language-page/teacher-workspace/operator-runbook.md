@@ -12,6 +12,7 @@ Since 2026-12-16 any teacher with a Google account can sign in at `/strategies/a
 - **Open sign-in is for teacher accounts only.** If a student, family, progress or assignment switch is turned on, `CONNECT_TEACHER_OPEN` stops working and a reviewed list of teacher emails or domains is needed. Before turning one on, also end every open session: `DELETE FROM connect_session WHERE role='teacher'` in `tlp-connect`. An account made while sign-in was open would otherwise keep working.
 - **Backups:** the weekly backup job exports every D1 database, these two included. The privacy page says so; if the job changes, change that text.
 - **Deleting an account** is a button on the page. To do it for someone, ask them to use the button; the site does not know who an account belongs to.
+- **Clean-up after deletions, now and then:** a save that was under way while an account was deleted can leave rows that lead to nobody. List `SELECT id FROM connect_adult` in `tlp-connect`, delete any `workspace_account` row whose `teacher_id` is not in it, then `DELETE FROM workspace_org WHERE id NOT IN (SELECT org_id FROM workspace_org_member)` in `tlp-workspace`.
 - **New tables:** apply each new file in `migrations-connect/` or `tools/lp/workspace/migrations/` by hand with `wrangler d1 execute <database> --remote --file <file>` before shipping code that needs it.
 
 ## Try it locally

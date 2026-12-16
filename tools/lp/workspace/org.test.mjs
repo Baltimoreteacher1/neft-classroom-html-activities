@@ -148,7 +148,12 @@ test("a lead who is removed, steps down or deletes their account cannot come bac
     if (how === "left") await s.post("remove", { orgId: s.orgId }, second);
     if (how === "erased")
       assert.equal(
-        (await w.call("account/delete", { who: second, body: { confirm: true } })).status,
+        (
+          await w.call("account/delete", {
+            who: second,
+            body: { confirm: true, reference: second.id },
+          })
+        ).status,
         200,
       );
     const again = await w.person("teacher", 9);

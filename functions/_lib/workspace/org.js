@@ -189,16 +189,18 @@ async function detail({ db, now }, org) {
 
 /** Owner-only changes. Each takes the school from the caller's membership row, never from the body alone. */
 const OWNER = {
-  async invite({ db, env, body, now }, org) {
+  async invite({ db, env, body, now, teacherId }, org) {
     // Everyone joins as a teacher. Becoming a lead is a separate step, on a member who is already there.
     if (!onlyKeys(body, ["orgId", "role"]) || body.role !== "teacher") return fail("invalid");
     const code = randomToken();
+    const inviteId = id();
     const made = await run(
       db,
       `INSERT INTO workspace_org_invite(id, code_hash, org_id, role, created_at, expires_at)
        SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM workspace_org_invite
-         WHERE org_id=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?) < ?`,
-      id(),
+         WHERE org_id=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?) < ?
+       AND EXISTS (SELECT 1 FROM workspace_org_member WHERE org_id=? AND teacher_id=? AND role='owner')`,
+      inviteId,
       await codeHash(env, code),
       org.id,
       body.role,
@@ -207,9 +209,14 @@ const OWNER = {
       org.id,
       now,
       MAX_OPEN_INVITES,
+      // Asked again here: a lead removed a moment ago must not get a fresh invitation out.
+      org.id,
+      teacherId,
     );
     // The code is shown this once; only its keyed hash is kept.
-    return changed(made) ? ok({ code, expiresAt: now + INVITE_AGE }) : fail("limit", 409);
+    return changed(made)
+      ? ok({ id: inviteId, code, expiresAt: now + INVITE_AGE })
+      : fail("limit", 409);
   },
   async "invite-revoke"({ db, body, now }, org) {
     if (!onlyKeys(body, ["orgId", "inviteId"]) || !isId(body.inviteId)) return fail("invalid");

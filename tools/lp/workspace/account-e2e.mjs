@@ -206,6 +206,20 @@ try {
     await b.getByText("were last synced with a different account").waitFor();
     await press(b, "Cancel");
 
+    // Two tabs, one computer: the older tab shows a teacher who has since been replaced.
+    const stale = await b.context().newPage();
+    await stale.goto(`${PAGE}?lang=en`);
+    await stale.getByRole("heading", { name: "My teams" }).waitFor();
+    await press(b, "Sign out");
+    await said(b, "You are signed out.");
+    await b.context().setExtraHTTPHeaders({ "X-Test-Account": `4${width}` });
+    await signIn(b);
+    await press(stale, "Delete my account");
+    await press(stale, "Yes, delete my account");
+    await said(stale, "The signed-in account changed in another tab");
+    await b.reload();
+    await b.getByRole("heading", { name: "My teams" }).waitFor();
+
     // Connect sends teachers here, and offers no classroom.
     await c.goto(`${base}/connect/`);
     await c.getByRole("link", { name: "My account and teams" }).waitFor();

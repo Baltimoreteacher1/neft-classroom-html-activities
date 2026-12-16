@@ -94,7 +94,8 @@ test("what comes back is a valid plan on the device", () => {
 test("deleting an account removes everything about it, and never leaves a team without a lead", async () => {
   const w = await world({ WORKSPACE_ENV: "production" });
   const [a, b] = [await w.person("teacher", 1), await w.person("teacher", 2)];
-  const erase = (who, body = { confirm: true }) => w.call("account/delete", { who, body });
+  const erase = (who, body = { confirm: true, reference: who.id }) =>
+    w.call("account/delete", { who, body });
   await w.call("sync/plan", { who: a, body: { plan: outlineOf(plan()), baseRevision: 0 } });
   const team = (await w.call("org/create", { who: a, body: { name: "Grade 4" } })).data.id;
   const alone = (await w.call("org/create", { who: a, body: { name: "Just me" } })).data.id;
@@ -136,6 +137,9 @@ test("deleting an account removes everything about it, and never leaves a team w
   const still = (await w.call(`org/detail?id=${team}`, { who: b })).data;
   assert.equal(still.library.length, 1);
   assert.equal(still.members.length, 1);
+  // A tab that still shows someone else cannot delete this account.
+  assert.equal((await erase(b, { confirm: true, reference: a.id })).data.error, "other-account");
+  assert.equal((await w.call("me", { who: b })).data.signedIn, true);
   // Someone who never saved anything can delete too.
   const c = await w.person("teacher", 3);
   assert.equal((await erase(c)).status, 200);

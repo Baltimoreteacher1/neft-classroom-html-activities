@@ -122,6 +122,9 @@ function render(focus) {
 async function loadTeams(orgs) {
   const all = await Promise.all(orgs.map((o) => read(`org/detail?id=${encodeURIComponent(o.id)}`)));
   ui.teams = all.filter((x) => x.ok);
+  // A link on show goes when its invitation is used, canceled or closed.
+  const team = ui.teams.find((x) => x.id === ui.invite?.team);
+  if (!team?.invites?.some((i) => i.id === ui.invite.id)) ui.invite = null;
   if (ui.teams.some((x) => x.library?.length)) ui.titles ||= await loadTitles();
 }
 async function load() {
@@ -155,6 +158,7 @@ const ERRORS = {
   conflict: "ss.acct.err.conflict",
   "not-saved": "ss.acct.err.device",
   "sign-in": "ss.acct.err.signin",
+  "other-account": "ss.acct.err.other-account",
   "slow-down": "ss.acct.err.later",
   "try-later": "ss.acct.err.later",
 };
@@ -164,7 +168,10 @@ async function working(run) {
   ui.busy = true;
   ui.notice = null;
   ui.confirm = null;
-  const done = await run();
+  // On a shared computer another tab may have signed someone else in. Never act for a person this page does not show.
+  const me = ui.phase === "in" ? await read("me") : null;
+  const changed = me?.ok && me.reference !== ui.reference;
+  const done = changed ? { ok: false, error: "other-account" } : await run();
   // A refusal often means the page is out of date (someone joined, or this session ended), so read again then too.
   if (done.ok || !["unreachable", "slow-down"].includes(done.error)) await load();
   ui.busy = false;
@@ -197,6 +204,8 @@ async function syncWeeks() {
   const saved = await read("sync");
   if (!saved.ok) return saved;
   const todo = planSync(ws.state.plans, saved.plans);
+  // Marked before anything moves, so a sync that stops halfway still leaves the next teacher their question.
+  syncedAs(ui.reference);
   // Bring first: a full account must never stop a teacher from getting their weeks.
   if (todo.bring.length) {
     const ids = new Set(todo.bring.map((x) => x.id));
@@ -213,7 +222,6 @@ async function syncWeeks() {
     else if (answer.error === "limit") full += 1;
     else return answer;
   }
-  syncedAs(ui.reference);
   return {
     ok: true,
     said: full ? "ss.acct.sync.full" : "ss.acct.sync.done",
@@ -259,7 +267,6 @@ const ACTIONS = {
   uninvite: (d) =>
     working(async () => {
       const answer = await send("org/invite-revoke", { orgId: d.team, inviteId: d.invite });
-      if (answer.ok) ui.invite = null;
       return then(answer, "ss.acct.team.uninvited", `#team-${CSS.escape(d.team)}`);
     }),
   export: () =>
@@ -277,7 +284,7 @@ const ACTIONS = {
     working(async () => then(await signOut(), "ss.acct.me.signedOut", "#acct-in-h")),
   erase: () =>
     ask({ ask: "ss.acct.me.sure", yes: "ss.acct.me.yes" }, async () =>
-      then(await send("account/delete", { confirm: true }), "ss.acct.me.deleted", "#acct-in-h"),
+      then(await send("account/delete", { confirm: true, reference: ui.reference }), "ss.acct.me.deleted", "#acct-in-h"),
     ),
   use: (d) => working(async () => useShared(d)),
   unshare: (d) =>
@@ -294,6 +301,7 @@ const ACTIONS = {
       if (!made.ok) return made;
       ui.invite = {
         team: d.team,
+        id: made.id,
         expiresAt: made.expiresAt,
         url: `${location.origin}/strategies/account/#join=${made.code}`,
       };
@@ -343,6 +351,8 @@ const FORMS = {
   async join(data) {
     const code = codeIn(data.get("code"));
     if (!code) return { ok: false, error: "invite" };
+    ui.code = code;
+    tab.set(code);
     const answer = await send("org/accept", { code });
     // Kept after a busy server or a lost connection, so the teacher can simply press again.
     if (answer.ok || ["invite", "already-member"].includes(answer.error)) {
