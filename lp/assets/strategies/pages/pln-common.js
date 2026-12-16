@@ -134,7 +134,7 @@ export async function docxOrPrint(doc, printEl) {
     return false;
   }
   try {
-    const out = await mod.makeDocx({ title: doc.title, sections: doc.sections });
+    const out = await mod.makeDocx({ title: doc.title, sections: doc.sections, cover: doc.cover, footer: doc.footer });
     const blob =
       out instanceof Blob
         ? out

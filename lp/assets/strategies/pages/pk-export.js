@@ -100,8 +100,18 @@ export function packDoc(data, notes) {
     ],
   });
   if (data.scripts?.length) sections.push(...data.scripts);
-  if (notes) sections.push(notes);
-  return { title, filename: `${fileSlug(data.row.t.en)}.docx`, sections };
+  if (notes) sections.push({ ...notes, part: t("ss.pack.docx.keyPart"), pageBreakBefore: false });
+  const cover = {
+    eyebrow: t("ss.pack.title"),
+    title,
+    subtitle: L(data.objectives.content),
+    facts: [
+      { label: t("ss.pack.grades"), value: `${data.row.g[0]}${data.row.g[1] !== data.row.g[0] ? `–${data.row.g[1]}` : ""}` },
+      { label: t("ss.pack.time"), value: `${data.row.min} min, ${data.row.sessions.length} ${t("ss.pack.sessionsWord")}` },
+      ...data.row.sessions.map((s) => ({ label: `${t("ss.pack.day")} ${s.day}`, value: `${L(s.t)} (${s.min} min)` })),
+    ],
+  };
+  return { title, filename: `${fileSlug(data.row.t.en)}.docx`, cover, footer: `${title} · thelanguagepage.com`, sections };
 }
 
 /** Read-aloud scripts as their own page, so the student pages never show the words first. */

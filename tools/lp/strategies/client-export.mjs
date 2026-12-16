@@ -3,12 +3,17 @@
 // Input is plain text in a small block model (no HTML), so nothing a teacher types can become markup.
 // No network: no images, no fonts, no remote templates.
 import {
+  AlignmentType,
   BorderStyle,
   Document,
+  Footer,
+  Header,
   HeadingLevel,
   HeightRule,
   Packer,
+  PageNumber,
   Paragraph,
+  ShadingType,
   Table,
   TableCell,
   TableRow,
@@ -132,29 +137,154 @@ function block(b) {
   }
 }
 
+const INK = "17324D";
+const TEAL = "0B6E6A";
+const small = (text, o = {}) => new TextRun({ text: str(text), size: 18, color: "555555", ...o });
+
+/** Trade-style cover block: eyebrow, large title, subtitle, a rule and a short list of facts. */
+function coverBlock(c) {
+  const rule = { bottom: { style: BorderStyle.SINGLE, size: 18, color: TEAL, space: 8 } };
+  return [
+    new Paragraph({ spacing: { before: 2400 } }),
+    new Paragraph({
+      children: [
+        new TextRun({
+          text: str(c.eyebrow).toUpperCase(),
+          bold: true,
+          size: 22,
+          color: TEAL,
+          characterSpacing: 40,
+        }),
+      ],
+      spacing: { after: 160 },
+    }),
+    new Paragraph({
+      children: [new TextRun({ text: str(c.title), bold: true, size: 68, color: INK })],
+      spacing: { after: 160, line: 240 },
+    }),
+    ...(c.subtitle
+      ? [
+          new Paragraph({
+            children: [new TextRun({ text: str(c.subtitle), size: 30, color: "3A4A58" })],
+            border: rule,
+            spacing: { after: 320 },
+          }),
+        ]
+      : []),
+    ...(c.facts || []).map(
+      (f) =>
+        new Paragraph({
+          children: [
+            new TextRun({ text: `${str(f.label)}  `, bold: true, size: 22, color: TEAL }),
+            new TextRun({ text: str(f.value), size: 22 }),
+          ],
+          spacing: { after: 80 },
+        }),
+    ),
+    ...(c.note
+      ? [new Paragraph({ children: [small(c.note, { italics: true })], spacing: { before: 480 } })]
+      : []),
+  ];
+}
+
+const footerFor = (text) =>
+  new Footer({
+    children: [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        border: { top: { style: BorderStyle.SINGLE, size: 4, color: "BBBBBB", space: 6 } },
+        children: [
+          small(`${text}  |  `),
+          new TextRun({ children: [PageNumber.CURRENT], size: 18, color: "555555" }),
+          small(" / "),
+          new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 18, color: "555555" }),
+        ],
+      }),
+    ],
+  });
+const headerFor = (text, tone) =>
+  new Header({
+    children: [
+      new Paragraph({
+        alignment: AlignmentType.RIGHT,
+        children: [new TextRun({ text: str(text), bold: true, size: 18, color: tone || TEAL })],
+      }),
+    ],
+  });
+
 /**
- * A Word document. sections: [{heading, blocks, pageBreakBefore, meta: [string]}]. Returns a Blob.
+ * A Word document. sections: [{heading, blocks, pageBreakBefore, meta: [string], part}]. Returns a Blob.
  * The teacher-notes section is passed with pageBreakBefore so it never shares a page with the student page.
+ * Optional: cover {eyebrow, title, subtitle, facts: [{label, value}], note} adds a cover page without a footer;
+ * footer is the running footer text (page numbers are always added); a section with `part` starts a new
+ * Word section whose running header is that text (used for the answer-key break).
  */
-export async function makeDocx({ title, sections }) {
-  const children = [];
+export async function makeDocx({ title, sections, cover, footer }) {
+  const groups = [{ part: "", children: [] }];
   for (const s of sections) {
+    if (s.part) groups.push({ part: s.part, children: [] });
+    const children = groups[groups.length - 1].children;
     if (s.heading)
       children.push(
         new Paragraph({
           text: str(s.heading),
           heading: HeadingLevel.HEADING_1,
-          pageBreakBefore: Boolean(s.pageBreakBefore && children.length),
+          pageBreakBefore: Boolean(s.pageBreakBefore && !s.part && children.length),
+          keepNext: true,
         }),
       );
-    for (const m of s.meta || []) children.push(para(m));
+    for (const m of s.meta || [])
+      children.push(para(m, { run: { color: TEAL, bold: true, size: 20 } }));
     for (const b of s.blocks || []) children.push(...block(b));
   }
+  const text = footer || str(title);
+  const body = groups
+    .filter((g) => g.children.length)
+    .map((g, i) => ({
+      properties: i === 0 && !cover ? {} : { type: "nextPage" },
+      headers: { default: headerFor(g.part || title, g.part ? "B42318" : undefined) },
+      footers: { default: footerFor(text) },
+      children: g.children,
+    }));
+  const heading = (size, color, before, after) => ({
+    run: { font: "Arial", bold: true, size, color },
+    paragraph: { spacing: { before, after }, keepNext: true },
+  });
   const doc = new Document({
     creator: "The Language Page",
     title: str(title),
-    styles: { default: { document: { run: { font: "Arial", size: 24 } } } },
-    sections: [{ properties: {}, children }],
+    styles: {
+      default: {
+        document: { run: { font: "Arial", size: 24 }, paragraph: { spacing: { line: 300 } } },
+      },
+      paragraphStyles: [
+        {
+          id: "Heading1",
+          name: "Heading 1",
+          basedOn: "Normal",
+          next: "Normal",
+          quickFormat: true,
+          ...heading(40, INK, 0, 200),
+        },
+        {
+          id: "Heading2",
+          name: "Heading 2",
+          basedOn: "Normal",
+          next: "Normal",
+          quickFormat: true,
+          ...heading(28, TEAL, 280, 120),
+        },
+        {
+          id: "Heading3",
+          name: "Heading 3",
+          basedOn: "Normal",
+          next: "Normal",
+          quickFormat: true,
+          ...heading(24, INK, 200, 80),
+        },
+      ],
+    },
+    sections: [...(cover ? [{ properties: {}, children: coverBlock(cover) }] : []), ...body],
   });
   return Packer.toBlob(doc);
 }

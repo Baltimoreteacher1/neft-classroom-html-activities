@@ -721,7 +721,7 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   tool("account/", "ss.acct", "account", { css: ["acct.css"], body: accountBody(T) });
   const packs = packsForBuild();
   tool("packs/", "ss.pack", packs.length ? "packs" : null, {
-    css: ["pack.css"],
+    css: ["pack.css", "pack-premium.css"],
     body: packCatalogBody(packs, T, en),
     area: "packs",
   });
@@ -749,7 +749,7 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
       },
       body: packTeacherBody(p, T, en),
       scripts: pageScripts("pack"),
-      styles: [...styles, js("pack.css")],
+      styles: [...styles, js("pack.css"), js("pack-premium.css")],
       noSignals: true,
       noindex: draft,
     });
@@ -885,7 +885,7 @@ export function practicePackPages(strings, { add, push }) {
       },
       body: packStudentBody(p, T),
       scripts: pageScripts("pk-student"),
-      styles: [STUDIO_CSS(), js("pack.css")],
+      styles: [STUDIO_CSS(), js("pack.css"), js("pack-premium.css")],
       i18nScript: "pk-student",
       noSignals: true,
       noindex: draft,

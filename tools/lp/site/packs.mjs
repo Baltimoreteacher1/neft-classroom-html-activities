@@ -3,6 +3,7 @@
 // Teacher material (sample responses, answer key, facilitation) leaves this file only through packNotesModule().
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { coverArt, pageThumb, supportGlyph, timeline, weekTrack } from "../packs/art.mjs";
 import { biList, renderBlock, scriptLines, sw, swList } from "../packs/blocks.mjs";
 import { loadProgressions } from "../packs/load.mjs";
 import { DOMAINS, isPublished, KLUS, reviewRows, SUBJECTS, SUPPORT_IDS } from "../packs/schema.mjs";
@@ -67,6 +68,7 @@ const draftBanner = (p, T) =>
 
 function packCard(p, T) {
   return html`<li class="card ss-card pk-card" data-pack="${p.id}" data-grades="${p.grades.min}-${p.grades.max}" data-subject="${p.subject}" data-domains="${p.domains.join(" ")}" data-klu="${p.klu}">
+<div class="pk-card-art">${coverArt(p.id)}<span class="pk-card-wk">${T("ss.pack.week")} ${p.progression.week}</span></div>
 <h3><a class="card-link" href="${teacherPath(p.id)}">${sw(p.title)}</a></h3>
 <p>${sw(p.topic)}</p>
 <p class="meta">${isDraft(p) ? html`<span class="chip amber">${T("ss.pack.draft")}</span> ` : ""}<span class="chip teal">${T(`ss.pack.subj.${p.subject}`)}</span> <span class="chip">${T("ss.pack.week")} ${p.progression.week}</span> <span class="chip">${T(`ss.pack.klu.${p.klu}`)}</span> <span class="chip">${p.minutes} min</span></p>
@@ -122,8 +124,12 @@ ${packs.some(isDraft) ? html`<div class="note amber pk-draft"><p><strong>${T("ss
 ${filterForm(packs, T, en)}
 ${groups.map(
   ({ g, own }) => html`<section class="pk-prog" data-pk-group aria-labelledby="pg-${g.id}">
-<h2 id="pg-${g.id}">${sw(g.title)} <span class="muted">· ${T("ss.pack.grades")} ${gradesText(g.grades)}</span></h2>
-<p class="muted">${T("ss.pack.prog.d")}</p>
+<header class="pk-series">
+<div class="pk-series-main"><p class="pk-eyebrow">${T("ss.pack.grades")} ${gradesText(g.grades)}</p>
+<h2 id="pg-${g.id}">${sw(g.title)}</h2>
+<p>${T("ss.pack.prog.d")}</p></div>
+<ol class="pk-series-weeks">${[...own].sort((a, b) => a.progression.week - b.progression.week).map((p) => html`<li><span class="pk-wk">${weekTrack(own.length, p.progression.week)}<span class="pk-wk-n">${T("ss.pack.week")} ${p.progression.week}</span></span> <a href="${teacherPath(p.id)}">${sw(p.title)}</a> <span class="muted">${p.minutes} min</span></li>`)}</ol>
+</header>
 <ul class="ss-cards">${own.map((p) => packCard(p, T))}</ul>
 </section>`,
 )}
@@ -150,13 +156,16 @@ export function reviewMark(p, T) {
 
 function sessionRow(s, p, T) {
   const scripts = s.student.blocks.filter((b) => b.kind === "listen");
-  return html`<li class="pk-srow" id="${s.id}">
+  return html`<li class="pk-srow pk-kind-${s.kind}" id="${s.id}">
+<a class="pk-thumb-link no-print" href="${studentPath(p.id)}#${s.id}" tabindex="-1" aria-hidden="true">${pageThumb(s)}</a>
+<div class="pk-srow-body">
 <h3>${T("ss.pack.day")} ${s.day}: ${sw(s.title)}</h3>
 <p class="meta"><span class="chip teal">${T(`ss.pack.kind.${s.kind}`)}</span> <span class="chip">${s.minutes} min</span></p>
 <p>${sw(s.purpose)}</p>
 <p class="btn-row no-print"><a class="btn small secondary" href="${studentPath(p.id)}#${s.id}">${T("ss.pack.openSession")}</a> <a class="btn small ghost" href="${studentPath(p.id)}?view=project#${s.id}">${T("ss.pack.project")}</a></p>
 ${scripts.map((b) => html`<details class="pk-script"><summary>${T("ss.pack.scriptFor")}</summary><div lang="en"><p><strong>${b.title}</strong></p>${scriptLines(b)}<p class="pk-note">${T("ss.pack.st.noRecording")}</p></div></details>`)}
 ${s.refs.length ? html`<p>${T("ss.pack.more")} ${s.refs.filter((r) => p.links[r]).map((r, i) => html`${i ? ", " : ""}<a href="${p.links[r].href}" lang="en">${p.links[r].title}</a>`)}</p>` : ""}
+</div>
 </li>`;
 }
 
@@ -175,6 +184,10 @@ ${draftBanner(p, T)}
 <button type="button" class="btn secondary" data-pk-docx hidden>${T("ss.pack.docx")}</button>
 </div>
 <p class="pk-status" role="status" aria-live="polite" data-pk-status></p>
+<div class="pk-cover"><div class="pk-cover-art">${coverArt(p.id, "pk-art pk-art-lg")}</div>
+<div class="pk-cover-info"><p class="pk-eyebrow">${T("ss.pack.week")} ${p.progression.week} · ${T(`ss.pack.subj.${p.subject}`)}</p>
+<h2 class="pk-cover-title">${sw(p.title)}</h2><p>${sw(p.topic)}</p>
+${timeline(p, T)}</div></div>
 <dl class="ss-facts">
 <div><dt>${T("ss.pack.grades")}</dt><dd>${gradesText(p.grades)}</dd></div>
 <div><dt>${T("ss.pack.f.subject")}</dt><dd>${T(`ss.pack.subj.${p.subject}`)}</dd></div>
@@ -190,7 +203,7 @@ ${draftBanner(p, T)}
 <ol class="pk-srows">${p.sessions.map((s) => sessionRow(s, p, T))}</ol></section>
 <section aria-labelledby="pk-sup"><h2 id="pk-sup">${T("ss.pack.supports")}</h2>
 <p><strong>${T("ss.pack.demand")}</strong> ${sw(p.supports.demand)}</p>
-<div class="grid cols-3">${SUPPORT_IDS.map((k) => html`<section class="card"><h3>${T(`ss.pack.sup.${k}`)}</h3><p class="muted">${T(`ss.pack.sup.${k}.d`)}</p>${swList(p.supports[k])}</section>`)}</div></section>
+<div class="grid cols-3">${SUPPORT_IDS.map((k) => html`<section class="card pk-supcard pk-supcard-${k}">${supportGlyph(k)}<h3>${T(`ss.pack.sup.${k}`)}</h3><p class="muted">${T(`ss.pack.sup.${k}.d`)}</p>${swList(p.supports[k])}</section>`)}</div></section>
 <div class="grid cols-2">
 <section aria-labelledby="pk-mat"><h2 id="pk-mat">${T("ss.pack.materials")}</h2>${swList(p.materials)}<h3>${T("ss.pack.before")}</h3>${swList(p.prerequisites)}</section>
 <section aria-labelledby="pk-words"><h2 id="pk-words">${T("ss.pack.words")}</h2><dl class="pk-words">${p.vocabulary.map((v) => html`<div><dt><span lang="en">${v.term}</span> · <span lang="es">${v.es}</span></dt><dd>${sw({ en: v.definition, es: v.definitionEs })}</dd></div>`)}</dl></section>
@@ -221,7 +234,7 @@ const SHARED_KEYS = ["draft", "draft.d", "day", "print", "project"].map((k) => `
 export const isStudentKey = (k) => k.startsWith("ss.pack.st.") || SHARED_KEYS.includes(k);
 
 const supportPanel = (p, k, T) =>
-  html`<section class="pk-sup" data-pk-support="${k}"><h3>${T(`ss.pack.st.sup.${k}`)}</h3>${biList(p.supports[k])}${k === "pictures" ? wordCards(p) : ""}</section>`;
+  html`<section class="pk-sup pk-supcard-${k}" data-pk-support="${k}">${supportGlyph(k)}<h3>${T(`ss.pack.st.sup.${k}`)}</h3>${biList(p.supports[k])}${k === "pictures" ? wordCards(p) : ""}</section>`;
 const wordCards = (p) =>
   html`<ul class="pk-cards">${p.vocabulary.map((v) => html`<li>${v.icon ? raw(icon(v.icon)) : ""}<p><strong lang="en">${v.term}</strong> <span class="pk-es" lang="es">${v.es}</span></p><p>${biDef(v)}</p></li>`)}</ul>`;
 const biDef = (v) =>
