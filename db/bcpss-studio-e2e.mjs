@@ -455,6 +455,17 @@ async function main() {
     assert.doesNotMatch(page.url(), /[?&]unit=/, "Back returns to the unit list");
     console.log("  PASS [Picker, one panel per tab, Back returns to the list]");
 
+    // Search finds a teacher tool by name, and Esc closes it even with text typed
+    for (const path of ["/bcpss-teachers/", "/bcpss-teachers/?unit=g6-math-u2"]) {
+      await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+      await page.locator("#commandPaletteBtn").click();
+      await page.keyboard.type("year map");
+      await page.locator(".cc-row", { hasText: "Year map" }).waitFor({ timeout: 5000 });
+      await page.keyboard.press("Escape");
+      await page.locator(".cc-palette").waitFor({ state: "hidden", timeout: 5000 });
+    }
+    console.log("  PASS [Search finds tools by name; Esc closes]");
+
     // Printables: the title is readable, never under its buttons
     await page.goto(`${baseUrl}/bcpss-teachers/?unit=g6-math-u2&tab=print`, { waitUntil: "load" });
     await page.locator(".stt-res").first().waitFor();

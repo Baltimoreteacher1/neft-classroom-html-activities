@@ -177,18 +177,16 @@ function buildResults(query, scope) {
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, toolLimit);
-  if (scope === "tools" || !q) {
-    for (const { tool } of tools) {
-      out.push({
-        type: "tool",
-        kicker: "Teacher tool",
-        title: tool.label,
-        meta: tool.note,
-        href: tool.href,
-      });
-    }
-    if (scope === "tools") return out;
+  for (const { tool } of tools) {
+    out.push({
+      type: "tool",
+      kicker: "Teacher tool",
+      title: tool.label,
+      meta: tool.note,
+      href: tool.href,
+    });
   }
+  if (scope === "tools") return out;
 
   // Units: the whole district index when it is ready, the loaded list before that.
   let unitRows = [];
