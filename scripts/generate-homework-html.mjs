@@ -386,34 +386,39 @@ function buildVocabEntries(vocab, lessonId = "") {
   const matcher = buildVocabMatcher(list);
   if (!matcher) return null;
 
-  const cube = (text) => String(text || "").replace(/2³/g, "2^3");
+  const asText = (text) => String(text || "");
   const entries = list.map((v) => {
     const term = String((v && v.term) || "").trim();
-    const img = hasRealVocabImage(term, v && v.image)
-      ? resolveVocabImage(term, v && v.image)
-      : v && v.image
-        ? String(v.image)
-        : "";
-    const def = cube(v && v.definition);
-    const defEs = cube(v && v.definitionEs);
+    // A glossary example can turn the picture off ("image": "") when the shared picture would
+    // answer a practice question: lesson 6-3 asks for the base of 5⁴ and its picture says "base = 5".
+    const noImage = v && v.plainExample && v.plainExample.image === "";
+    const img = noImage
+      ? ""
+      : hasRealVocabImage(term, v && v.image)
+        ? resolveVocabImage(term, v && v.image)
+        : v && v.image
+          ? String(v.image)
+          : "";
+    const def = asText(v && v.definition);
+    const defEs = asText(v && v.definitionEs);
     const plainExample = v && v.plainExample;
     const entry = {
       term,
       termEs: v && v.termEs ? String(v.termEs) : "",
       def,
       defEs,
-      example: cube(plainExample ? plainExample.en : v && v.visual),
+      example: asText(plainExample ? plainExample.en : v && v.visual),
       img,
       imgAlt: img ? vocabImageAlt(term, def) : "",
       // Acronym entries ("MAD", "SA") answer only to their exact written form,
       // so the browser can tell them apart from the ordinary English word.
       cs: !!(v && v.caseSensitive),
     };
-    if (v && v.formal) entry.formal = cube(v.formal);
-    if (v && v.formalEs) entry.formalEs = cube(v.formalEs);
+    if (v && v.formal) entry.formal = asText(v.formal);
+    if (v && v.formalEs) entry.formalEs = asText(v.formalEs);
     if (plainExample) {
-      entry.exampleEs = cube(plainExample.es);
-      if (v.visual) entry.exampleFormal = cube(v.visual);
+      entry.exampleEs = asText(plainExample.es);
+      if (v.visual) entry.exampleFormal = asText(v.visual);
     }
     return entry;
   });

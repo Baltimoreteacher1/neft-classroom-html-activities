@@ -11193,7 +11193,7 @@ function initHomeworkVocabPopups() {
   // lookup keys: lowercase, collapse spaces, and undo the plural — including the
   // "-y" head that takes "-ies" ("identity properties" -> "identity property").
   function norm(s) {
-    var t = String(s || '').toLowerCase().trim().replace(/\s+/g, ' ');
+    var t = String(s || '').toLowerCase().trim().replace(/\\s+/g, ' ');
     if (/[^aeiou]ies$/.test(t)) return t.replace(/ies$/, 'y');
     return t.replace(/s$/, '');
   }
@@ -11235,9 +11235,26 @@ function initHomeworkVocabPopups() {
   // technical, and the second offer of the same definition helps nobody. The
   // first sighting in each panel keeps the link; the rest stay plain text.
   var seenInPanel = Object.create(null);
+  var stemLinks = Object.create(null);
+  // Practice shows one problem at a time, so there the scope is the problem: a word linked in
+  // problem 1 would otherwise be plain text in problem 5. English and Spanish are separate
+  // readings of the same sentence, so each keeps its own first sighting.
+  function scopeOf(el) {
+    var problem = el && el.closest('.problem-section');
+    var panel = el && el.closest('[data-tab-panel]');
+    var id = (problem && problem.id) || (panel && panel.dataset.tabPanel) || '_';
+    return el && el.closest('.lang-es') ? id + '|es' : id;
+  }
+  // This runs more than once on a page; links from an earlier pass still count.
+  container.querySelectorAll('.obj-term').forEach(function(btn) {
+    var id = scopeOf(btn);
+    seenInPanel[id + '|' + norm(btn.textContent)] = true;
+    if (btn.closest('.problem-stem')) stemLinks[id] = (stemLinks[id] || 0) + 1;
+  });
   nodes.forEach(function(textNode) {
-    var panel = textNode.parentElement && textNode.parentElement.closest('[data-tab-panel]');
-    var panelId = (panel && panel.dataset.tabPanel) || '_';
+    var panelId = scopeOf(textNode.parentElement);
+    // A question is for reading first: at most three linked words in it.
+    var inStem = textNode.parentElement && textNode.parentElement.closest('.problem-stem');
     var text = textNode.textContent;
     var frag = document.createDocumentFragment();
     var cursor = 0, changed = false, m;
@@ -11258,6 +11275,8 @@ function initHomeworkVocabPopups() {
       if ((before && /\\p{L}/u.test(before)) || (after && /\\p{L}/u.test(after))) continue;
       var seenKey = panelId + '|' + key;
       if (seenInPanel[seenKey]) continue;
+      if (inStem && (stemLinks[panelId] || 0) >= 3) continue;
+      if (inStem) stemLinks[panelId] = (stemLinks[panelId] || 0) + 1;
       seenInPanel[seenKey] = true;
       frag.appendChild(document.createTextNode(text.slice(cursor, m.index)));
       var btn = document.createElement('button');
@@ -11348,7 +11367,8 @@ function initHomeworkVocabPopups() {
     if (entry.img) { img.src = entry.img; img.alt = entry.imgAlt || ''; img.hidden = false; }
     else { img.removeAttribute('src'); img.alt = ''; img.hidden = true; }
     var ex = bd.querySelector('.obj-popup-example');
-    ex.textContent = entry.example ? String(entry.example) : '';
+    var exEs = entry.exampleEs && document.body.classList.contains('lang-mode-es');
+    ex.textContent = exEs ? String(entry.exampleEs) : entry.example ? String(entry.example) : '';
     ex.hidden = !entry.example;
     var fig = bd.querySelector('.obj-popup-visual');
     if (fig) fig.hidden = !entry.img && !entry.example;
