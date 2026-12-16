@@ -2559,6 +2559,24 @@ details.retell > :last-child {
   border-inline-start: 8px solid var(--room);
   border-radius: 6px var(--act-radius) var(--act-radius) 6px;
 }
+/* wide screens: the text stays on the left, the questions on the right, so nobody scrolls back and forth */
+@media (min-width: 64rem) {
+  .activity.d-reading .activity-workspace {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    max-width: 80rem;
+  }
+  .activity.d-reading .activity-workspace > .stimulus {
+    position: sticky;
+    top: calc(var(--lab-top-h, 0px) + 1rem);
+    max-height: calc(100vh - var(--lab-top-h, 0px) - 2rem);
+    overflow: auto;
+  }
+  .activity.d-reading .stimulus .passage.lf-passage {
+    max-inline-size: none;
+    margin-inline: 0;
+  }
+}
 
 /* ── SPEAKING: a bubble prompt and a designed record control ─────── */
 .activity.d-speaking .stimulus .prompt {
