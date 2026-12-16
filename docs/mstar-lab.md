@@ -3,6 +3,10 @@
 Route: `/access-teacher/predictive/mstar/` (`?demo=1` loads the 12-student fictional demonstration class).
 Entry point from WIDA Data Studio: **Data analysis → MSTAR Predictions & Planning**.
 
+## Easy plan (default view)
+
+The lab opens on **Easy plan** (`?tab=easy`, `simple.js`): pick a student or the whole class and a subject, and one screen shows what to teach first, the week-by-week plan, sentence frames, a check, and (for a class) small groups, with Print, CSV, Copy and EN/ES family notes. Year and plan length sit under "Change"; the other tabs are listed under "More tools" and every one has a "Back to Easy plan" button. `nav.js` gives each tab change a browser history entry and keeps the view in the address, so Back and Forward work. No score or probability is shown; the forecast gate in `models.js` stays closed.
+
 ## Purpose
 
 Connects a teacher's existing WIDA ACCESS and MODEL score reports directly to Maryland's state assessment transition from **MCAP** to **MSTAR** (*Maryland System of Testing Academic Readiness*), combining:

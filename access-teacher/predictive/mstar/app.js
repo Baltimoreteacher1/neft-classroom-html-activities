@@ -55,6 +55,8 @@ import { csvFileInput } from "./csv-file.js";
 import { loadPrefs, savePrefs } from "./prefs.js";
 import { resourcesFor } from "./resources.js";
 import { attemptSummary, DISCLAIMER, runScenario, scenarioLeverage, trajectory } from "./scenario.js";
+import { installNav, pushNav, syncNav } from "./nav.js";
+import { backToEasy, easyView } from "./simple.js";
 import { installShortcuts } from "./shortcuts.js";
 import { registryProblems, SOURCE_REGISTRY } from "./sources.js";
 import { addToc } from "./toc.js";
@@ -107,6 +109,7 @@ const YEARS = ["2026-27", "2027-28", "2025-26"];
 const SUBJECT_IDS = ["math", "ela", "science", "social"];
 const MODE_KEY = "accessTeacher:v1:mstar:mode";
 const TABS = [
+  { id: "easy", label: "Easy plan" },
   { id: "workspace", label: "Workspace" },
   { id: "subject", label: "Blueprint & Demands" },
   { id: "plan", label: "Plan" },
@@ -125,7 +128,7 @@ const prefs = loadPrefs();
 const ws = {
   mode: params.get("demo") === "1" || read(MODE_KEY, "real") === "demo" ? "demo" : "real",
   autoDemo: false, // true when an empty roster opened the demonstration class for the teacher
-  tab: TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : prefs.tab || "workspace",
+  tab: TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : prefs.tab || "easy",
   studentId: params.get("student") || prefs.studentId || null,
   subject: SUBJECT_IDS.includes(params.get("subject")) ? params.get("subject") : prefs.subject || "math",
   year: YEARS.includes(params.get("year")) ? params.get("year") : prefs.year || "2026-27",
@@ -225,9 +228,10 @@ function load() {
 
 function render() {
   const panel = renderPanel();
-  clear(root).append(contextBar(ctl), tabnav(), h("div", { id: "msxMain" }, panel));
+  clear(root).append(ws.tab === "easy" ? "" : contextBar(ctl), tabnav(), h("div", { id: "msxMain" }, panel));
+  syncNav(ws);
   document.body.classList.toggle("msx-compact", ws.students.length > 0);
-  addToc(panel);
+  if (ws.tab !== "easy") addToc(panel);
   measureChrome();
   savePrefs(ws);
   const focus = document.querySelector(`#msxTab-${ws.tab}`);
@@ -278,6 +282,7 @@ function tabnav() {
 
 function go(tab, focus = false) {
   ws.tab = tab;
+  pushNav(ws);
   render();
   if (focus) document.getElementById(`msxTab-${tab}`)?.focus();
   const panel = document.getElementById("msxPanel");
@@ -299,6 +304,8 @@ function renderPanel() {
   const inner = (() => {
     if (!ws.students.length) return emptyStart(ctl);
     switch (ws.tab) {
+      case "easy":
+        return easyView(ctl);
       case "subject":
         return subjectView();
       case "plan":
@@ -324,6 +331,7 @@ function renderPanel() {
       tabindex: "-1",
       class: "msx-panel",
     },
+    ws.tab === "easy" ? null : backToEasy(ctl),
     banner(),
     inner,
   );
@@ -423,6 +431,7 @@ const ctl = {
   years: YEARS,
   cycleWeeks: CYCLE_WEEKS,
   go,
+  render,
   setMode,
   studentSelect,
   selectSubject,
@@ -438,6 +447,7 @@ const ctl = {
   printPlan: () => ws.tab === "plan" && currentPlan() && planActions(currentPlan(), ws.announce).print(),
 };
 installShortcuts(ctl);
+installNav(ctl);
 window.addEventListener("resize", measureChrome);
 
 function workspaceView() {

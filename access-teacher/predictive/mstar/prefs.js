@@ -3,7 +3,7 @@
 import { read, write } from "../store.js";
 
 const KEY = "accessTeacher:v1:mstar:prefs";
-const TABS = ["workspace", "subject", "plan", "groups", "progress", "evidence", "methods"];
+const TABS = ["easy", "workspace", "subject", "plan", "groups", "progress", "evidence", "methods"];
 const SUBJECTS = ["math", "ela", "science", "social"];
 const YEARS = ["2026-27", "2027-28", "2025-26"];
 const WEEKS = [4, 6, 8];
@@ -12,7 +12,7 @@ const WEEKS = [4, 6, 8];
 export function loadPrefs() {
   const p = read(KEY, {}) || {};
   const out = {};
-  if (TABS.includes(p.tab)) out.tab = p.tab;
+  if (TABS.includes(p.tab) && p.tab !== "workspace") out.tab = p.tab; // the old default now opens the Easy plan
   if (SUBJECTS.includes(p.subject)) out.subject = p.subject;
   if (YEARS.includes(p.year)) out.year = p.year;
   if (WEEKS.includes(p.weeks)) out.weeks = p.weeks;
