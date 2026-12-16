@@ -41,7 +41,8 @@ const box = (color = LINE, size = 4, left = size) => ({
 });
 const margins = (t = 100, b = 100, l = 150, r = 150) => ({ top: t, bottom: b, left: l, right: r });
 const run = (text, o = {}) => new TextRun({ text, font: "Calibri", color: INK, size: 19, ...o });
-const gap = (n = 100) => new Paragraph({ spacing: { before: n, after: 0 }, children: [] });
+const gap = (n = 100, keepNext = false) =>
+  new Paragraph({ spacing: { before: n, after: 0 }, keepNext, children: [] });
 const full = { size: 100, type: WidthType.PERCENTAGE };
 
 function cell(children, fill, m = margins()) {
@@ -111,6 +112,7 @@ function docxBlock(b) {
         oneCell(
           [
             new Paragraph({
+              keepNext: true,
               children: [
                 run(b.en.toUpperCase(), { bold: true, color: WHITE, size: 20 }),
                 run(`   ·   ${b.es}`, { color: "D4E8E7", size: 18 }),
@@ -119,7 +121,7 @@ function docxBlock(b) {
           ],
           { fill: NAVY },
         ),
-        gap(70),
+        gap(70, true),
       ];
     case "p":
       return [...para(b.en, b.es), gap(40)];
@@ -339,17 +341,20 @@ function htmlBlock(b) {
     case "letter":
       return `<section class="card letter"><p class="tag">${esc(b.tag.en)}</p><h3>${esc(b.title.en)} <span>· ${esc(b.title.es)}</span></h3><p class="en">${lines(b.en)}</p><p class="es">${lines(b.es)}</p></section>`;
     case "pagebreak":
-      return '<div class="pb"></div>';
+      return "";
     default:
       return "";
   }
 }
 
+/** Print footer for the PDF: source line and "Page n of N" on every page. Chromium draws it in the bottom margin. */
+export const PDF_FOOTER = `<div style="width:100%;font-size:8px;color:#4f5b66;text-align:center;padding-bottom:0.3in;font-family:-apple-system,Helvetica,Arial,sans-serif">Free, original family resource from thelanguagepage.com · Not affiliated with, endorsed by, or sponsored by WIDA · Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>`;
+
 export function renderHtml(kit) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(kit.title)}</title><style>
-@page{size:letter;margin:.5in .55in}
+@page{size:letter;margin:.5in .55in .75in}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2d3a;font-size:9.6pt;line-height:1.4}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2d3a;font-size:10pt;line-height:1.42}
 .mast{background:#17324d;color:#fff;padding:15px 18px;border-radius:10px;display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:10px}
 .kick{margin:0 0 3px;font-size:7.8pt;letter-spacing:.08em;text-transform:uppercase;color:#9ce0dd;font-weight:700}
 .mast h1{margin:0;font-size:19pt;line-height:1.12}
@@ -358,14 +363,14 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Hel
 .badge{background:#f2c15b;color:#17324d;font-weight:800;font-size:11pt;padding:8px 14px;border-radius:8px;white-space:nowrap}
 .bar{background:#17324d;color:#fff;padding:5px 12px;border-radius:6px;font-size:9pt;font-weight:700;letter-spacing:.03em;margin:12px 0 8px;break-after:avoid;text-transform:uppercase}
 .bar span{color:#b7e6e4;font-weight:500;text-transform:none;margin-left:8px}
-.pp{margin:0 0 1px;font-size:9.6pt}.pe{margin:0 0 8px;color:#4f5b66;font-size:8.8pt}
+.pp{margin:0 0 1px}.pe{margin:0 0 8px;color:#4f5b66;font-size:9pt}
 .en{color:#1f2d3a}.es{color:#4f5b66;font-size:.9em}
 .list{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:5px}
 .list li{display:flex;gap:8px;align-items:flex-start;break-inside:avoid}
 .mk{color:#0b6e6a;font-weight:800;width:11px;flex-shrink:0}
 .checks .mk{border:1.5px solid #0b6e6a;border-radius:2.5px;height:11px;margin-top:2px;background:#fff}
 .lead{color:#17324d}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.grid.one{grid-template-columns:1fr}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.grid.one{display:block}.grid.one>.card{margin-bottom:8px}
 .card{border:1px solid #d6cfc0;border-left:4px solid #0b6e6a;border-radius:7px;padding:8px 11px;break-inside:avoid;background:#fff}
 .card h3{margin:0 0 3px;font-size:10.4pt;color:#17324d}.card h3 span{color:#0b6e6a;font-size:8.8pt;font-weight:600}
 .card p{margin:0 0 3px}.tag{color:#0b6e6a;font-size:7pt!important;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
@@ -375,6 +380,5 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Hel
 .teal{background:#e6f4f3;border:1.2px solid #0b6e6a}.amber{background:#fdf5e2;border:1.2px solid #d99b26}
 .notes{margin:6px 0 8px;break-inside:avoid}.nl{font-size:8pt;font-weight:700;color:#17324d}.ln{border-bottom:1px solid #c9c1ad;height:19px}
 .pb{break-after:page}
-.foot{margin-top:12px;text-align:center;font-size:7.5pt;color:#4f5b66}
-</style></head><body>${kit.blocks.map(htmlBlock).join("")}<p class="foot">Free, original family resource from <strong>thelanguagepage.com</strong> · Powered by EduWonderLab · Not affiliated with, endorsed by, or sponsored by WIDA.</p></body></html>`;
+</style></head><body>${kit.blocks.map(htmlBlock).join("")}</body></html>`;
 }

@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConferenceKits } from "./conference-kit/build.mjs";
-import { renderDocx, renderHtml } from "./family-kit-render.mjs";
+import { PDF_FOOTER, renderDocx, renderHtml } from "./family-kit-render.mjs";
 import { buildKits } from "./family-kits.mjs";
 
 const require = createRequire(import.meta.url);
@@ -41,6 +41,9 @@ async function main() {
         format: "Letter",
         printBackground: true,
         preferCSSPageSize: true,
+        displayHeaderFooter: true,
+        headerTemplate: "<span></span>",
+        footerTemplate: PDF_FOOTER,
         tagged: true,
       });
     }

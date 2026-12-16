@@ -196,7 +196,6 @@ export function buildKits(fr, tk) {
           t: "cards",
           items: tk.weeklyPlan.map((d) => ({ tag: d.day.en, title: d.theme, en: d.en, es: d.es })),
         },
-        { t: "pagebreak" },
         { t: "h", en: "Dinner-table questions", es: "Preguntas para la mesa" },
         {
           t: "bullets",
