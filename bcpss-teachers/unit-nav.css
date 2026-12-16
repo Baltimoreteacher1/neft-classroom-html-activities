@@ -1,36 +1,218 @@
-/* BCPSS Teacher Studio: wayfinding. Loaded after atlas-edition.css. Presentation only.
-   - grade overview (every content area for one grade)
-   - breadcrumb and previous/next unit in the active-unit bar
-   - compact masthead and one-row resource pack once a unit is open, so the tabs sit above the fold
-   - sticky tab bar plus a section bar that sticks under it instead of on top of it */
+/* BCPSS Teachers: page layout and wayfinding. Loaded after atlas-edition.css; presentation only.
+   Two screens share this file: the picker (grade, subject, unit) and one open unit (title, settings, tabs). */
 
 :root {
-  --bh-tabs-h: 3.35rem;
+  --bh-tabs-h: 3.4rem;
 }
 
-/* ── Nothing selected: show the picker only ───────────────────────────────────────────────── */
-.bh-workspace.is-idle {
+/* ── Header: one slim bar, plus a short welcome on the picker screen ──────────────────────── */
+.bh-header.atlas-band {
+  padding-block-end: clamp(1.2rem, 2vw, 1.8rem);
+}
+.bh-top-bar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.bh-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bh-header .bh-top-actions .bh-btn {
+  min-block-size: 2.75rem;
+}
+.bh-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-block-start: 0.9rem;
+}
+.bh-title-block h1 {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.9rem);
+  white-space: nowrap;
+}
+.bh-header .bh-subtitle {
+  max-inline-size: 40rem;
+  margin-block-start: 0.5rem;
+}
+.bh-hero-scene {
+  flex: 0 1 19rem;
+  inline-size: 19rem;
+  block-size: auto;
+  margin: 0;
+}
+@media (max-width: 55rem) {
+  .bh-hero-scene {
+    display: none;
+  }
+  .bh-title-block h1 {
+    white-space: normal;
+  }
+}
+/* The page title stays for screen readers; the unit's own title takes its place on screen. */
+body.bh-unit-open .bh-header-row {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+body.bh-unit-open .bh-header.atlas-band {
+  padding-block-end: 1.1rem;
+}
+body.bh-unit-open .bh-main {
+  padding-block-start: 0.5rem;
+}
+
+/* ── Picker ───────────────────────────────────────────────────────────────────────────────── */
+.bh-selector-shell[hidden],
+.bh-workspace.is-idle,
+.bh-unit-filter-bar[hidden],
+.bh-recent-shell[hidden] {
   display: none;
 }
+.bh-recent-shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-block-end: 1.5rem;
+}
+.bh-recent-label {
+  margin: 0;
+  font: 700 1.0625rem var(--font);
+  color: var(--ink-2);
+}
+.bh-recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.bh-recent {
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--harbor-800);
+  font: 600 1.0625rem/1.3 var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+.bh-recent:hover {
+  border-color: var(--harbor-800);
+}
+.bh-recent.is-lesson {
+  background: var(--paper-sky);
+}
+.bh-controls-card {
+  padding-block: 0;
+  border-block-end: 0;
+}
+.bh-controls-stack {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+h2.bh-control-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font: 700 1.35rem/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+h2.bh-control-label::before {
+  content: none;
+}
+h2.bh-control-label .bh-step-tag {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font: 700 1.0625rem/1 var(--font-display);
+}
+.bh-grade-ribbon {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block-start: 0.7rem;
+}
+.bh-grade-pill {
+  min-block-size: 3.25rem;
+  font-size: 1.3rem;
+}
+.bh-subject-pills {
+  gap: 0.6rem;
+  margin-block-start: 0.7rem;
+}
+.bh-subject-pill {
+  justify-items: start;
+  justify-content: start;
+  min-block-size: 3.75rem;
+}
+.bh-subject-pill-name {
+  font-size: 1.15rem;
+}
+.bh-units-section {
+  margin-block-start: 1.75rem;
+}
+.bh-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem 1rem;
+}
+.bh-section-head .bh-muted {
+  margin-inline-start: auto;
+}
+.bh-unit-filter-bar {
+  margin-block-start: 0.75rem;
+}
+.bh-grade-pill:focus-visible,
+.bh-subject-pill:focus-visible,
+.bh-recent:focus-visible,
+.bh-unit-card:focus-visible,
+.bh-crumb:focus-visible,
+.bh-tab:focus-visible,
+.bh-view:focus-visible,
+.bh-about > summary:focus-visible,
+.bh-tools a:focus-visible,
+.bh-lesson-context select:focus-visible,
+.bh-unit-step .bh-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 
-/* ── Grade overview ───────────────────────────────────────────────────────────────────────── */
+.bh-unit-strip > .bh-empty,
+.bh-unit-strip > .bh-loading {
+  padding: 0.75rem 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+/* One grade, every subject */
 .bh-unit-strip.is-grade-overview {
   display: block;
   border-block-start: 0;
 }
-.bh-go-lead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 1.5rem;
-  margin-block: 0.75rem 1.25rem;
-}
-.bh-go-lead p {
-  margin: 0;
-  color: var(--ink-2);
-}
 .bh-go-map {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  margin-block-end: 0.5rem;
   font: 700 1.0625rem var(--font);
   color: var(--harbor-800);
   text-underline-offset: 0.2em;
@@ -39,7 +221,7 @@
   margin: 0 0 1rem;
   padding: 0.6rem 0.85rem;
   border: 1px solid var(--hairline);
-  border-inline-start: 4px solid var(--write-fill, #b8490f);
+  border-inline-start: 4px solid var(--write-fill);
   border-radius: 8px;
   background: #fffdf8;
 }
@@ -72,11 +254,9 @@
   align-items: baseline;
   gap: 0.2rem 1rem;
   margin: 0 0 0.35rem;
-  padding: 0.3rem 0 0.3rem 0.85rem;
-  border-inline-start: 0.5rem solid var(--subj);
 }
 .bh-go-name {
-  font: 700 clamp(1.3rem, 1.1rem + 0.6vw, 1.7rem) / 1.2 var(--font-display);
+  font: 700 1.35rem/1.2 var(--font-display);
   color: var(--subj-ink);
 }
 .bh-go-meta {
@@ -95,16 +275,27 @@
   }
 }
 
-/* ── Breadcrumb and previous/next unit ────────────────────────────────────────────────────── */
+/* ── An open unit: where you are, what it is, how you want it ─────────────────────────────── */
+.bh-unit-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.bh-unit-path[hidden] {
+  display: none;
+}
 .bh-crumbs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.1rem 0.4rem;
+  gap: 0 0.4rem;
   min-inline-size: 0;
+  margin-inline-start: -0.25rem;
 }
 .bh-crumb {
-  min-block-size: 2.5rem;
+  min-block-size: 2.75rem;
   padding: 0 0.25rem;
   border: 0;
   background: none;
@@ -114,30 +305,23 @@
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
-.bh-crumb:focus-visible,
-.bh-unit-step .bh-btn:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 .bh-crumb-sep {
   color: var(--ink-2);
-}
-.bh-crumbs strong {
-  font: 700 1.0625rem var(--font-display);
-  color: var(--ink);
 }
 .bh-unit-step {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.3rem;
 }
-.bh-unit-step .bh-btn {
-  min-inline-size: 2.5rem;
-  min-block-size: 2.5rem;
+.bh-unit-step .bh-btn,
+.bh-lesson-context__row .bh-btn {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
   font-size: 1.25rem;
   line-height: 1;
 }
-.bh-unit-step .bh-btn:disabled {
+.bh-unit-step .bh-btn:disabled,
+.bh-lesson-context__row .bh-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -148,119 +332,268 @@
   color: var(--ink-2);
   white-space: nowrap;
 }
-
-/* ── A unit is open: shrink the masthead and fold the pack bar into one row ───────────────── */
-body.bh-unit-open .bh-hero-scene,
-body.bh-unit-open .bh-header .bh-subtitle {
+.bh-workspace .bh-workspace-head {
+  display: block;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.bh-workspace .bh-workspace-head::before,
+.bh-workspace .bh-workspace-head::after {
+  content: none;
+}
+.bh-workspace .bh-workspace-head h2 {
+  margin: 0;
+  max-inline-size: none;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+  line-height: 1.15;
+}
+.bh-workspace .bh-workspace-head h2:focus {
+  outline: none;
+}
+.bh-workspace .bh-workspace-summary {
+  max-inline-size: 60rem;
+  margin: 0.45rem 0 0;
+  font: 400 1.0625rem/1.5 var(--font);
+}
+.bh-about > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font: 600 1.0625rem var(--font);
+  color: var(--harbor-800);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.bh-about[open] {
+  margin-block-end: 1rem;
+}
+.bh-about > :not(summary) {
+  margin-block: 0 0.75rem;
+}
+.bh-unit-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1.5rem;
+  margin-block-start: 0.6rem;
+}
+.bh-setting {
+  display: grid;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+.bh-setting[hidden] {
   display: none;
 }
-body.bh-unit-open .bh-title-block h1 {
-  font-size: clamp(1.6rem, 1.25rem + 1vw, 2.2rem);
+.bh-setting-label {
+  font: 600 1rem var(--font);
+  color: var(--ink-2);
+}
+.bh-unit-settings .bh-wida-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 0;
+}
+.bh-unit-settings .bh-wida-btn {
+  min-block-size: 2.75rem;
+}
+.bh-lesson-context {
+  flex: 1 1 17rem;
+  max-inline-size: 30rem;
+}
+.bh-lesson-context__row {
+  display: flex;
+  gap: 0.3rem;
+}
+.bh-lesson-context select {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border-control);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--ink);
+  font: 600 1.0625rem var(--font);
+}
+.bh-unit-settings .bh-workspace-actions {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0;
+}
+.bh-unit-settings .bh-workspace-actions[hidden] {
+  display: none;
+}
+.bh-unit-settings .bh-workspace-actions .bh-btn {
+  min-block-size: 2.75rem;
+}
+.bh-lesson-note {
+  margin: 0.4rem 0 0;
+  font: 400 1rem/1.45 var(--font);
+  color: var(--ink-2);
+}
+
+/* ── Tabs, and the short row of views under a tab that has more than one ──────────────────── */
+.bh-workspace .bh-tabs {
+  margin-block: 1.1rem 1rem;
+  scroll-padding-inline: 1rem;
+}
+.bh-tab {
+  padding-inline: clamp(0.7rem, 1.4vw, 1.15rem);
+  font-size: 1.125rem;
+}
+.bh-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-end: 1.1rem;
+}
+.bh-views[hidden],
+.resource-export-bar[hidden],
+.bh-note-row[hidden] {
+  display: none;
+}
+.bh-view {
+  min-block-size: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--harbor-800);
+  font: 600 1.0625rem var(--font);
+  cursor: pointer;
+}
+.bh-view:hover {
+  border-color: var(--harbor-800);
+}
+.bh-view[aria-pressed="true"] {
+  border-color: var(--listen-ink);
+  background: var(--listen-soft);
+  color: var(--listen-ink);
+}
+.bh-note-row {
+  margin: 0 0 1rem;
 }
 @media (min-width: 62rem) {
-  body.bh-unit-open .bh-header-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title actions";
-    align-items: center;
-  }
-  /* Unit facts on the left, lesson picker on the right: one screen instead of two. */
-  body.bh-unit-open .bh-workspace-head {
-    display: block;
-  }
-  body.bh-unit-open .bh-workspace-actions {
-    position: absolute;
-    inset-block-start: 1rem;
-    inset-inline-end: 1.25rem;
-    z-index: 1;
-  }
-  body.bh-unit-open .bh-workspace-head .bh-eyebrow,
-  body.bh-unit-open .resource-export-badges {
-    display: none;
-  }
-  body.bh-unit-open .bh-workspace-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 1fr);
-    column-gap: 2rem;
-    align-content: start;
-  }
-  body.bh-unit-open .bh-workspace-intro > * {
-    grid-column: 1;
-  }
-  body.bh-unit-open .bh-workspace-intro > .bh-lesson-context,
-  body.bh-unit-open .bh-workspace-intro > .bh-quick-resume {
-    grid-column: 2;
-  }
-  body.bh-unit-open .bh-workspace-intro > .bh-lesson-context {
-    grid-row: 1 / span 7;
-    align-self: start;
-    margin-block-start: 3.2rem;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  body.bh-unit-open .bh-workspace-head h2 {
-    font-size: clamp(1.7rem, 1.2rem + 1.5vw, 2.4rem);
-  }
-  body.bh-unit-open .resource-export-bar {
+  .resource-export-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem 1.25rem;
   }
-  body.bh-unit-open .resource-export-head {
-    flex: 0 0 auto;
-  }
-  body.bh-unit-open .resource-export-copy {
+  .resource-export-copy {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
   }
-  body.bh-unit-open .resource-export-actions {
-    flex: 1 1 auto;
-    justify-content: flex-end;
-  }
 }
 
-/* ── Tabs: always reachable, and all seven readable without a hidden scroll ───────────────── */
-.bh-tabs {
-  margin-block: 1.1rem 1.25rem;
-  scroll-padding-inline: 1rem;
+/* ── More tools ───────────────────────────────────────────────────────────────────────────── */
+.bh-tools {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--hairline);
+  scroll-margin-block-start: 1rem;
 }
-.bh-tab {
-  padding-inline: 0.8rem;
-  font-size: 1.0625rem;
+.bh-tools:focus {
+  outline: none;
 }
-
-/* ── Language Studio section bar: sticks under the tabs, never over them ──────────────────── */
-.stt-nav {
-  inset-block-start: var(--bh-tabs-h);
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  background: var(--paper);
+.bh-tools h2 {
+  margin: 0 0 1rem;
+  font: 700 1.35rem/1.2 var(--font-display);
 }
-.stt-nav__btn {
-  flex: 0 0 auto;
-  white-space: nowrap;
+.bh-tools-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1.5rem 2.5rem;
 }
-.stt-nav__sep {
-  flex: 0 0 1px;
-  align-self: stretch;
-  margin-block: 0.3rem;
-  background: var(--hairline);
-}
-
-/* ── Activity rows: lesson links start folded so the list scans in one pass ───────────────── */
-.stt-activity-links {
-  margin-block-start: 0.35rem;
-}
-.stt-activity-links > summary {
-  min-block-size: 2rem;
-  display: flex;
-  align-items: center;
-  font: 600 1rem var(--font);
+.bh-tools h3 {
+  margin: 0 0 0.35rem;
+  font: 700 1.0625rem var(--font);
   color: var(--ink-2);
-  cursor: pointer;
 }
-.stt-activity-links > summary:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+.bh-tools ul + h3 {
+  margin-block-start: 1.25rem;
+}
+.bh-tools ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bh-tools li {
+  display: grid;
+  padding-block: 0.4rem;
+}
+.bh-tools a {
+  justify-self: start;
+  padding-block: 0.15rem;
+  font: 700 1.0625rem var(--font);
+  color: var(--harbor-800);
+  text-underline-offset: 0.2em;
+}
+.bh-tools li span {
+  font: 400 1rem/1.4 var(--font);
+  color: var(--ink-2);
+}
+.bh-tools-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+}
+
+/* ── Phones: nothing hides off the side, and the settings stay on as few lines as possible ── */
+@media (max-width: 40rem) {
+  .bh-grade-ribbon {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .bh-unit-card .bh-klu-pill {
+    justify-self: start;
+  }
+  .bh-setting,
+  .bh-lesson-context {
+    flex: 1 1 100%;
+    max-inline-size: none;
+  }
+  .bh-unit-settings .bh-wida-toggle {
+    flex-wrap: nowrap;
+    inline-size: 100%;
+  }
+  .bh-unit-settings .bh-wida-btn {
+    flex: 1 1 auto;
+    padding-inline: 0.35rem;
+  }
+  .bh-unit-settings .bh-workspace-actions {
+    margin-inline-start: 0;
+  }
+  .bh-unit-settings .bh-workspace-actions .bh-btn {
+    padding-inline: 0.7rem;
+  }
+  .bh-workspace .bh-tabs {
+    position: static;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .bh-workspace .bh-tab {
+    flex: 0 0 auto;
+    padding-inline: 0.8rem;
+  }
+  .stt-row--pick .stt-play,
+  .stt-row--pick .stt-print,
+  .stt-row--pick .stt-assign,
+  .stt-row--pick .stt-more summary {
+    padding-inline: 0.7rem;
+  }
 }

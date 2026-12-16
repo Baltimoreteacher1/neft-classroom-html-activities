@@ -55,27 +55,20 @@
             <span aria-current="page">BCPSS Teachers</span>
           </nav>
 
-          <button type="button" class="bh-btn bh-btn-search bh-btn-sm" id="commandPaletteBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.7" y2="16.7" />
-            </svg>
-            <span>Search everything</span>
-            <kbd class="bh-search-kbd" aria-hidden="true">⌘K</kbd>
-          </button>
-          <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-a11y-open aria-haspopup="dialog">
-            <span aria-hidden="true">Aa</span>
-            <span>Display</span>
-          </button>
-          <button
-            type="button"
-            class="bh-btn bh-btn-ghost bh-btn-sm"
-            id="toggleLowBandwidthBtn"
-            data-comfort="lowBandwidth"
-            aria-pressed="false"
-          >
-            <span>Low-Bandwidth</span>
-          </button>
+          <div class="bh-top-actions">
+            <button type="button" class="bh-btn bh-btn-search bh-btn-sm" id="commandPaletteBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.7" y2="16.7" />
+              </svg>
+              <span>Search</span>
+            </button>
+            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="#teacherTools">All tools</a>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-a11y-open aria-haspopup="dialog">
+              <span aria-hidden="true">Aa</span>
+              <span>Display</span>
+            </button>
+          </div>
         </div>
 
         <div id="bhOfflineBanner" class="bh-offline-banner no-print" role="status" hidden>
@@ -84,129 +77,29 @@
 
         <div class="bh-header-row">
           <div class="bh-title-block">
-            <p class="bh-hero-eyebrow"><span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Teacher edition · Grades K–8</p>
-            <h1>BCPSS Teacher <em>Studio</em></h1>
+            <h1>BCPSS Teachers</h1>
             <p class="bh-subtitle">
-              K–8 Curriculum &amp; Language Bridge for Wit &amp; Wisdom, Reveal Math, SABES, IQWST, and Social Studies.
+              Pick your grade, subject and unit. You get activities, lessons, word cards and printables that match what you are teaching.
             </p>
           </div>
           <img class="bh-hero-scene" src="/access-practice-lab/pictures/atlas/scene-educators.svg" alt="" width="600" height="260" decoding="async" />
-          <div class="bh-header-actions" role="group" aria-label="Workspace actions">
-            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/bcpss-teachers/pathways" id="yearPathwaysLink">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
-                <line x1="9" y1="3" x2="9" y2="18" />
-                <line x1="15" y1="6" x2="15" y2="21" />
-              </svg>
-              <span>Year Pathways</span>
-            </a>
-            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/access-practice-lab/living-evidence/teacher.html" id="livingEvidenceGuideLink">
-              <span>Rain Garden Pilot</span>
-            </a>
-            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/bcpss-teachers/writing-lab/" id="writingLabLink">
-              <span>Writing Lab</span>
-            </a>
-            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/bcpss-teachers/wida/" id="widaPracticeLink" data-wida-link>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                <path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z" />
-              </svg>
-              <span>WIDA Practice</span>
-            </a>
-            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/family/bcpss" id="familyGuidesLink">
-              <span>Family Guides</span>
-            </a>
-            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/bcpss-teachers/home-echo/" id="homeEchoLink">
-              <span>Home Echo</span>
-            </a>
-            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/bcpss-teachers/insights" id="districtTrendsLink">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="20" x2="18" y2="10" />
-                <line x1="12" y1="20" x2="12" y2="4" />
-                <line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
-              <span>Beta usage</span>
-            </a>
-            <button type="button" class="bh-btn bh-btn-secondary bh-btn-sm" id="printKitBtn" disabled>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 6 2 18 2 18 9" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect x="6" y="14" width="12" height="8" />
-              </svg>
-              <span>Quick Print Kit</span>
-            </button>
-            <button type="button" class="bh-btn bh-btn-primary bh-btn-sm" id="sharePlanBtn" disabled>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="6" cy="12" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-              </svg>
-              <span>Share Plan</span>
-            </button>
-          </div>
         </div>
       </div>
     </header>
 
     <main id="mainContent" class="bh-main no-print" tabindex="-1">
-      <!-- Command Center: the search-first entry rail, shown until a unit is open -->
-      <section id="startHere" class="cc-start-shell no-print" aria-label="Start here" hidden></section>
-
       <!-- Co-Teacher Pinned Note Banner (shown on /bcpss-teachers/plan/{id}) -->
       <section id="pinnedPlanBanner" class="bh-pinned-banner" aria-label="Shared Co-Teacher Plan" hidden></section>
 
-      <!-- Compact Selected Unit Summary Bar (visible when a unit is loaded so Studio is above the fold) -->
-      <section
-        id="selectedUnitSummaryBar"
-        class="bh-unit-summary-bar"
-        aria-label="Current unit selection"
-        hidden
-      >
-        <div class="bh-unit-summary-copy">
-          <span class="bh-unit-summary-kicker">Active Unit</span>
-          <nav id="selectedUnitSummaryText" class="bh-crumbs" aria-label="Where you are"></nav>
-          <div class="bh-unit-step" role="group" aria-label="Move between units">
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="-1" aria-label="Previous unit">‹</button>
-            <span id="unitStepLabel" class="bh-unit-step-label" aria-live="polite"></span>
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="1" aria-label="Next unit">›</button>
-          </div>
-        </div>
-        <div class="bh-unit-summary-actions">
-          <div class="bh-wida-toggle bh-wida-toggle-compact" role="group" aria-label="Quick WIDA support level">
-            <button type="button" class="bh-wida-btn" data-quick-wida="1_2" aria-pressed="false">L1–2</button>
-            <button type="button" class="bh-wida-btn" data-quick-wida="3_4" aria-pressed="true">L3–4</button>
-            <button type="button" class="bh-wida-btn" data-quick-wida="5_6" aria-pressed="false">L5–6</button>
-          </div>
-          <button
-            type="button"
-            class="bh-btn bh-btn-secondary bh-btn-sm"
-            id="changeUnitToggleBtn"
-            aria-expanded="false"
-            aria-controls="unitSelectorShell"
-          >
-            Change Unit
-          </button>
-          <a class="bh-btn bh-btn-secondary bh-btn-sm" id="customizeActivityLink" href="/access-practice-lab/activity-studio/customize">
-            Create from this unit
-          </a>
-          <a class="bh-btn bh-btn-primary bh-btn-sm" id="widaUnitLink" href="/bcpss-teachers/wida/" data-wida-link>WIDA practice for this unit</a>
-        </div>
-      </section>
-
-      <!-- Collapsible Grade -> Subject -> Unit Picker -->
+      <!-- Pick a grade, a subject, then a unit. Hidden while a unit is open. -->
       <div id="unitSelectorShell" class="bh-selector-shell">
-        <!-- Step 1 & 2 Control Bar: 1-Click Grade Ribbon & Subject Pill Tabs -->
-        <section class="bh-controls-card" aria-label="Step 1 and Step 2: Choose grade and content area">
+        <!-- Last lesson and recent units from this device; stays empty on a first visit. -->
+        <section id="startHere" class="bh-recent-shell no-print" aria-label="Pick up where you left off" hidden></section>
+
+        <section class="bh-controls-card" aria-label="Choose a grade and subject">
           <div class="bh-controls-stack">
             <div class="bh-control-row">
-              <div class="bh-control-head">
-                <span class="bh-control-label" id="gradeRibbonLabel">
-                  <span class="bh-step-tag">Step 1</span> Grade Level
-                </span>
-                <span id="curriculumBadge" class="bh-curriculum-badge" aria-live="polite">Choose a grade and content area</span>
-              </div>
+              <h2 class="bh-control-label" id="gradeRibbonLabel"><span class="bh-step-tag" aria-hidden="true">1</span> Grade</h2>
               <div id="gradeRibbon" class="bh-grade-ribbon" role="group" aria-labelledby="gradeRibbonLabel">
                 <button type="button" class="bh-grade-pill" data-grade="K" aria-pressed="false" aria-label="Kindergarten">K</button>
                 <button type="button" class="bh-grade-pill" data-grade="1" aria-pressed="false" aria-label="Grade 1">1</button>
@@ -219,11 +112,8 @@
                 <button type="button" class="bh-grade-pill" data-grade="8" aria-pressed="false" aria-label="Grade 8">8</button>
               </div>
             </div>
-
             <div class="bh-control-row">
-              <span class="bh-control-label" id="subjectPillsLabel">
-                <span class="bh-step-tag">Step 2</span> Content Area
-              </span>
+              <h2 class="bh-control-label" id="subjectPillsLabel"><span class="bh-step-tag" aria-hidden="true">2</span> Subject</h2>
               <div id="subjectPills" class="bh-subject-pills" role="group" aria-labelledby="subjectPillsLabel">
                 <button type="button" class="bh-subject-pill" data-subject="ELA" aria-pressed="false">
                   <span class="bh-subject-pill-name">ELA</span>
@@ -269,26 +159,12 @@
           </div>
         </section>
 
-        <!-- WIDA Practice card: the student-facing four-domain practice for the chosen class -->
-        <a id="widaClassCard" class="bh-wida-card" href="/bcpss-teachers/wida/" data-wida-link>
-          <span class="bh-wida-card-domains" aria-hidden="true">
-            <span class="is-l">L</span><span class="is-s">S</span><span class="is-r">R</span><span class="is-w">W</span>
-          </span>
-          <span class="bh-wida-card-copy">
-            <strong id="widaClassCardTitle">WIDA Practice in every class</strong>
-            <span id="widaClassCardSub">Listening, speaking, reading and writing activities for every unit, at three support levels.</span>
-          </span>
-          <span class="bh-wida-card-go">Open <span aria-hidden="true">→</span></span>
-        </a>
-
-        <!-- Unit Selector Strip -->
         <section class="bh-units-section" aria-labelledby="unitsHeading">
           <div class="bh-section-head">
-            <h2 id="unitsHeading">Select a Unit</h2>
+            <h2 id="unitsHeading" class="bh-control-label" tabindex="-1"><span class="bh-step-tag" aria-hidden="true">3</span> <span id="unitsHeadingText">Unit</span></h2>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="allSubjectsBtn" hidden>Show every subject</button>
             <span id="unitsCount" class="bh-muted"></span>
           </div>
-
-          <!-- Unit Search & WIDA KLU Filter Strip -->
           <div class="bh-unit-filter-bar" role="region" aria-label="Search and filter units">
             <div class="bh-search-wrap">
               <label for="unitSearchInput" class="visually-hidden">Search units by title, topic, or standard</label>
@@ -328,199 +204,103 @@
         </section>
       </div>
 
-      <!-- Step 3 Unit Teaching Studio -->
-      <section id="workspaceSection" class="bh-workspace" aria-labelledby="workspaceTitle">
+      <!-- The open unit -->
+      <section id="workspaceSection" class="bh-workspace is-idle" aria-labelledby="workspaceTitle">
         <div id="projectionExitBar" class="bh-projection-bar" hidden>
           <div class="bh-projection-bar-copy">
-            <span class="bh-projection-pill">Classroom Projection Mode</span>
-            <span class="bh-projection-hint">High-contrast board view · Press Esc to exit</span>
+            <span class="bh-projection-pill">Board view</span>
+            <span class="bh-projection-hint">High contrast, for the whole class. Press Esc to exit.</span>
           </div>
           <button type="button" class="bh-btn bh-btn-primary bh-btn-sm" id="exitProjectionBtn">
-            Exit Projection Mode
+            Exit board view
           </button>
+        </div>
+
+        <div id="selectedUnitSummaryBar" class="bh-unit-path" hidden>
+          <nav id="selectedUnitSummaryText" class="bh-crumbs" aria-label="Change grade, subject or unit"></nav>
+          <div class="bh-unit-step" role="group" aria-label="Move between units">
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="-1" aria-label="Previous unit">‹</button>
+            <span id="unitStepLabel" class="bh-unit-step-label" aria-live="polite"></span>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="1" aria-label="Next unit">›</button>
+          </div>
         </div>
 
         <div class="bh-workspace-head">
-          <div class="bh-workspace-intro">
-            <p class="bh-eyebrow"><span class="bh-step-tag">Unit Studio</span> BCPSS Teaching &amp; Language Workspace</p>
-            <div id="workspacePublisherMasthead" class="bh-publisher-masthead" hidden></div>
-            <h2 id="workspaceTitle" tabindex="-1">Select a unit above to open the Teaching Studio</h2>
+          <h2 id="workspaceTitle" tabindex="-1">Choose a unit</h2>
+          <p id="workspaceSummary" class="bh-workspace-summary" hidden></p>
+          <details class="bh-about">
+            <summary>About this unit: big question and standards</summary>
             <p id="workspaceMeta" class="bh-workspace-meta"></p>
-            <p id="workspaceSummary" class="bh-workspace-summary" hidden></p>
+            <div id="workspacePublisherMasthead" class="bh-publisher-masthead" hidden></div>
             <div id="workspaceEssentialQ" class="bh-essential-question" hidden></div>
             <div id="workspaceStandards" class="bh-standards-row" hidden></div>
-            <section id="lessonContextBar" class="bh-lesson-context" aria-label="Lesson workspace" hidden>
-              <div class="bh-lesson-context__intro">
-                <p class="bh-lesson-context__eyebrow">Lesson workspace</p>
-                <p id="lessonContextProvenance" class="bh-lesson-context__provenance"></p>
-              </div>
-              <label class="bh-lesson-context__select-label" for="lessonContextSelect">Active lesson</label>
-              <select id="lessonContextSelect" aria-label="Choose a lesson in this unit"></select>
-              <div class="bh-lesson-context__nav">
-                <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="previousLessonBtn">Previous</button>
-                <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="nextLessonBtn">Next</button>
-              </div>
-              <p id="lessonContextDetail" class="bh-lesson-context__detail"></p>
-              <div id="lessonNavigatorSearch" class="bh-lesson-search-slot"></div>
-            </section>
-            <div id="quickResume" class="bh-quick-resume" hidden>
-              <span id="quickResumeLabel"></span>
-              <button type="button" class="bh-btn bh-btn-secondary bh-btn-sm" id="quickResumeBtn">Resume last lesson</button>
+          </details>
+        </div>
+
+        <div class="bh-unit-settings">
+          <div class="bh-setting">
+            <span class="bh-setting-label" id="supportLevelLabel">Support level (WIDA)</span>
+            <div class="bh-wida-toggle" role="group" aria-labelledby="supportLevelLabel">
+              <button type="button" class="bh-wida-btn" data-quick-wida="1_2" aria-pressed="false">1–2 Starter</button>
+              <button type="button" class="bh-wida-btn" data-quick-wida="3_4" aria-pressed="true">3–4 Core</button>
+              <button type="button" class="bh-wida-btn" data-quick-wida="5_6" aria-pressed="false">5–6 Stretch</button>
+            </div>
+          </div>
+          <div id="lessonContextBar" class="bh-setting bh-lesson-context" hidden>
+            <label class="bh-setting-label" for="lessonContextSelect">Show</label>
+            <div class="bh-lesson-context__row">
+              <select id="lessonContextSelect"></select>
+              <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="previousLessonBtn" aria-label="Previous lesson" hidden>‹</button>
+              <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="nextLessonBtn" aria-label="Next lesson" hidden>›</button>
             </div>
           </div>
           <div id="workspaceHeaderActions" class="bh-workspace-actions" hidden>
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="pinUnitOfflineBtn" aria-pressed="false" disabled>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              <span id="pinUnitOfflineLabel">Save Offline</span>
-            </button>
-            <button type="button" class="bh-btn bh-btn-primary bh-btn-sm" id="projectionModeBtn" aria-pressed="false" disabled>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="3" width="20" height="14" rx="2" />
-                <line x1="8" y1="21" x2="16" y2="21" />
-                <line x1="12" y1="17" x2="12" y2="21" />
-              </svg>
-              <span>Project to Board</span>
-            </button>
             <span id="workspaceExternalLabSlot"></span>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="projectionModeBtn" aria-pressed="false" disabled><span>Show on board</span></button>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="pinUnitOfflineBtn" aria-pressed="false" disabled><span id="pinUnitOfflineLabel">Save offline</span></button>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="sharePlanBtn" disabled><span>Share</span></button>
           </div>
         </div>
+        <p id="lessonContextDetail" class="bh-lesson-note" hidden></p>
+        <p id="lessonContextProvenance" class="bh-lesson-note" hidden></p>
 
-        <!-- Unified Complete Unit Resource Pack Export Bar -->
-        <section
-          id="resourceExportBar"
-          class="resource-export-bar no-print"
-          aria-label="Download Complete Unit Resource Pack"
-          hidden
-        ></section>
+        <!-- Tabs and the short row under them are drawn from unit-views.js -->
+        <div class="bh-tabs" role="tablist" aria-label="Unit resources"></div>
 
-        <div class="bh-tabs" role="tablist" aria-label="Unit Teaching Studio views">
-          <button
-            type="button"
-            role="tab"
-            id="tab-studio"
-            class="bh-tab"
-            aria-selected="true"
-            aria-controls="panel-studio"
-            data-tab="studio"
-          >
-            Language Studio
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-plan"
-            class="bh-tab"
-            aria-selected="false"
-            aria-controls="panel-plan"
-            data-tab="plan"
-            tabindex="-1"
-          >
-            Plan &amp; Respond
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-overview"
-            class="bh-tab"
-            aria-selected="false"
-            aria-controls="panel-overview"
-            data-tab="overview"
-            tabindex="-1"
-          >
-            Unit Overview
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-vocab"
-            class="bh-tab"
-            aria-selected="false"
-            aria-controls="panel-vocab"
-            data-tab="vocab"
-            tabindex="-1"
-          >
-            Visual Vocabulary
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-reading"
-            class="bh-tab"
-            aria-selected="false"
-            aria-controls="panel-reading"
-            data-tab="reading"
-            tabindex="-1"
-          >
-            Vocabulary Reading
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-create"
-            class="bh-tab"
-            aria-selected="false"
-            aria-controls="panel-create"
-            data-tab="create"
-            tabindex="-1"
-          >
-            Creation Studio
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-family"
-            class="bh-tab"
-            aria-selected="false"
-            aria-controls="panel-family"
-            data-tab="family"
-            tabindex="-1"
-          >
-            Family &amp; Evidence
-          </button>
+        <div id="unitPanel" role="tabpanel">
+        <div id="unitViews" class="bh-views" role="group" aria-label="Choose a view" hidden></div>
+
+        <section id="resourceExportBar" class="resource-export-bar no-print" aria-label="Whole unit packet" hidden></section>
+        <p id="customizeActivityRow" class="bh-note-row" hidden>
+          Want to change one that already exists? <a id="customizeActivityLink" href="/access-practice-lab/activity-studio/customize">Customize an activity from this unit</a>
+        </p>
+
+        <div id="panel-studio" class="bh-tabpanel" hidden>
+          <div class="bh-loading" role="status">Loading activities…</div>
         </div>
 
-        <div id="panel-studio" class="bh-tabpanel" role="tabpanel" aria-labelledby="tab-studio">
-          <div class="bh-loading" role="status">Loading Language Studio…</div>
+        <div id="panel-plan" class="bh-tabpanel" hidden>
+          <div class="bh-loading" role="status">Loading planning tools…</div>
         </div>
 
-        <div id="panel-plan" class="bh-tabpanel" role="tabpanel" aria-labelledby="tab-plan" hidden>
-          <div class="bh-loading" role="status">Loading Plan &amp; Respond…</div>
-        </div>
-
-        <div id="panel-overview" class="bh-tabpanel" role="tabpanel" aria-labelledby="tab-overview" hidden>
+        <div id="panel-overview" class="bh-tabpanel" hidden>
           <div class="bh-loading" role="status">Loading unit overview…</div>
         </div>
 
-        <div id="panel-vocab" class="bh-tabpanel" role="tabpanel" aria-labelledby="tab-vocab" hidden>
-          <div class="bh-loading" role="status">Loading Visual Vocabulary Studio…</div>
+        <div id="panel-vocab" class="bh-tabpanel" hidden>
+          <div class="bh-loading" role="status">Loading word cards…</div>
         </div>
 
-        <div id="panel-reading" class="bh-tabpanel" role="tabpanel" aria-labelledby="tab-reading" hidden>
-          <div class="bh-loading" role="status">Loading vocabulary reading…</div>
+        <div id="panel-reading" class="bh-tabpanel" hidden>
+          <div class="bh-loading" role="status">Loading reading…</div>
         </div>
 
-        <div id="panel-create" class="bh-tabpanel" role="tabpanel" aria-labelledby="tab-create" hidden>
-          <div class="bh-loading" role="status">Loading Teacher Creation Studio…</div>
+        <div id="panel-create" class="bh-tabpanel" hidden>
+          <div class="bh-loading" role="status">Loading resource maker…</div>
         </div>
 
-<!-- Family & Evidence (Bilingual Family Bridge + Passage Deconstruction + Evidence & Next Steps) -->
-        <div id="panel-family" class="bh-tabpanel" role="tabpanel" aria-labelledby="tab-family" hidden>
-          <div class="bh-family-subnav" role="group" aria-label="Family and evidence views">
-            <button type="button" class="bh-subnav-pill" data-family-subview="bridge" aria-pressed="true">
-              Bilingual Family Bridge
-            </button>
-            <button type="button" class="bh-subnav-pill" data-family-subview="deconstruct" aria-pressed="false">
-              Deconstruct a Passage
-            </button>
-            <button type="button" class="bh-subnav-pill" data-family-subview="evidence" aria-pressed="false">
-              Evidence &amp; Next Steps
-            </button>
-          </div>
-
+        <!-- Family guide, text breakdown and look-fors share this panel -->
+        <div id="panel-family" class="bh-tabpanel" hidden>
           <div id="familyBridgeSubview">
             <div class="bh-loading" role="status">Loading family bridge…</div>
           </div>
@@ -529,9 +309,9 @@
             <div class="bh-deconstruct-layout">
               <form id="deconstructForm" class="bh-deconstruct-form">
                 <div class="bh-deconstruct-head">
-                  <h3>Deconstruct a Classroom Passage</h3>
+                  <h3>Break down a text</h3>
                   <p>
-                    Paste a word problem, lab prompt, or reading excerpt to surface L1 cognate anchors, academic syntax traps, and differentiated WIDA sentence frames.
+                    Paste a word problem, lab prompt or short reading. You get words that look alike in the home language, sentences that may confuse students, and sentence frames for each support level.
                   </p>
                 </div>
 
@@ -576,8 +356,53 @@
 
           <div id="familyEvidenceSubview" hidden></div>
         </div>
+        </div>
       </section>
-      <p><a href="https://thelanguagepage.com/access-guide/families/luma/?practice=teacher&amp;from=/bcpss-teachers/" data-luma-handoff>Preview a language scaffold with Luma</a></p>
+
+      <!-- Every other teacher tool. Search reads this list too, so a tool is added here and nowhere else. -->
+      <section id="teacherTools" class="bh-tools no-print" aria-labelledby="teacherToolsH" tabindex="-1">
+        <h2 id="teacherToolsH">More tools for teachers</h2>
+        <div class="bh-tools-groups">
+          <div class="bh-tools-group">
+            <h3>Student practice</h3>
+            <ul>
+              <li><a href="/bcpss-teachers/wida/" id="widaPracticeLink" data-wida-link data-tool-keys="wida access speaking listening reading writing practice">WIDA Practice</a><span>Listening, speaking, reading and writing for every class.</span></li>
+              <li><a href="/bcpss-teachers/language-studio/" data-tool-keys="speaking listening reading writing practice player">Language Studio</a><span>A unit's activities on one page, as students see them.</span></li>
+              <li><a href="/bcpss-teachers/writing-lab/" id="writingLabLink" data-tool-keys="twr writing revolution revise paragraph because but so">Writing Lab</a><span>From notes to sentences to a finished draft.</span></li>
+              <li><a href="/bcpss-teachers/speaking-studio/" data-tool-keys="speaking oral record microphone talk">Speaking Studio</a><span>Talk routines and recording practice.</span></li>
+              <li><a href="/access-practice-lab/living-evidence/teacher.html" id="livingEvidenceGuideLink" data-tool-keys="rain garden pilot science evidence">Rain Garden investigation</a><span>A pilot science investigation, with a teacher guide.</span></li>
+              <li><a href="/access-practice-lab/" data-tool-keys="access practice lab wida tests home">ACCESS Practice Lab</a><span>WIDA-aligned practice and practice tests.</span></li>
+            </ul>
+          </div>
+          <div class="bh-tools-group">
+            <h3>Plan and organize</h3>
+            <ul>
+              <li><a href="/bcpss-teachers/pathways/" id="yearPathwaysLink" data-tool-keys="pacing sequence year pathways plan curriculum map">Year map</a><span>Every unit in order, with the language focus for each.</span></li>
+              <li><a href="/bcpss-teachers/studio/" data-tool-keys="class roster prepare week projector lesson studio find">Class planner</a><span>Save a class, prepare a lesson and put it on the board.</span></li>
+              <li><a href="/bcpss-teachers/small-groups/" data-tool-keys="small group intervention station rotation">Small groups</a><span>Station sheets and group plans.</span></li>
+              <li><a href="/bcpss-teachers/draft-assistant/" data-tool-keys="draft revise scaffold prompt">Drafting assistant</a><span>Paste your own lesson prompt and get language supports.</span></li>
+              <li><a href="/bcpss-teachers/my-work/" data-tool-keys="saved assigned built my work checklist">My work</a><span>A checklist of classroom activities.</span></li>
+            </ul>
+          </div>
+          <div class="bh-tools-group">
+            <h3>Families</h3>
+            <ul>
+              <li><a href="/family/bcpss" id="familyGuidesLink" data-tool-keys="family spanish bilingual home guide">Family guides</a><span>One page per unit, in English and Spanish.</span></li>
+              <li><a href="/bcpss-teachers/home-echo/" id="homeEchoLink" data-tool-keys="home echo family talk postcard">Home Echo</a><span>Count the codes families send back from postcards.</span></li>
+              <li><a href="https://thelanguagepage.com/access-guide/families/luma/?practice=teacher&amp;from=/bcpss-teachers/" data-luma-handoff>Preview a language scaffold with Luma</a><span>Try a sentence support before you use it in class.</span></li>
+            </ul>
+            <h3>About this site</h3>
+            <ul>
+              <li><a href="/bcpss-teachers/efficacy/" data-tool-keys="efficacy evidence coverage">What is covered</a><span>Units, languages and checks, on one page.</span></li>
+              <li><a href="/bcpss-teachers/insights" id="districtTrendsLink" data-tool-keys="insights beta usage data analytics">Beta usage</a><span>Anonymous counts for this preview.</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="bh-tools-foot">
+          <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="toggleLowBandwidthBtn" data-comfort="lowBandwidth" aria-pressed="false"><span>Low-data mode for slow internet</span></button>
+          <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="shortcutHelpBtn"><span>Keyboard shortcuts</span></button>
+        </p>
+      </section>
     </main>
 
     <!-- Print Classroom Kit (hidden on screen, shown on @media print) -->
@@ -650,7 +475,7 @@
     <footer class="bh-footer no-print">
       <div class="bh-footer-inner">
         <p>
-          <strong>BCPSS Teacher Studio</strong> — The Language Page · Built for Baltimore City Public Schools content &amp; ESOL co-planning.
+          <strong>BCPSS Teachers</strong>, The Language Page. Built for Baltimore City Public Schools content &amp; ESOL co-planning.
         </p>
         <p class="bh-footer-note">
           Instructional scaffolds inspired by WIDA 2020 English Language Development Standards. Not an official BCPSS or WIDA assessment.

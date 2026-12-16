@@ -368,16 +368,6 @@ dialog::backdrop {
   font-size: 1.02rem;
   max-width: 62ch;
 }
-.bh-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  flex-shrink: 0;
-}
-.bh-header-actions .bh-btn {
-  white-space: nowrap;
-}
 
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
 .bh-btn {
@@ -558,28 +548,12 @@ dialog::backdrop {
 .bh-field textarea {
   resize: vertical;
 }
-.bh-curriculum-badge-wrap {
-  display: grid;
-  gap: 0.35rem;
-}
 .bh-curriculum-label {
   font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-3);
-}
-.bh-curriculum-badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--sage-900);
-  border-radius: var(--radius-sm);
-  background: var(--sage-200);
-  color: var(--sage-900);
-  font-weight: 700;
-  font-size: 1.0625rem;
 }
 
 /* ── Unit Selector Strip ─────────────────────────────────────────────────── */
@@ -667,16 +641,6 @@ dialog::backdrop {
   font: 700 1.02rem/1.25 var(--font-display);
   color: var(--ink);
 }
-.bh-unit-summary {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  color: var(--ink-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 .bh-unit-curric {
   font-size: 1rem;
   color: var(--ink-3);
@@ -737,25 +701,12 @@ dialog::backdrop {
   padding: 1.35rem 1.4rem 1.75rem;
   box-shadow: var(--shadow-card);
 }
-.bh-eyebrow {
-  margin: 0 0 0.35rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ink-2);
-}
 .bh-workspace-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.85rem 1.25rem;
-}
-.bh-workspace-intro {
-  flex: 1 1 32rem;
-  min-width: 0;
 }
 .bh-workspace-actions {
   display: flex;
@@ -860,11 +811,6 @@ dialog::backdrop {
 .resource-export-sub {
   font-size: 1rem;
   color: var(--ink-2);
-}
-.resource-export-badges {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
 }
 .resource-export-actions {
   display: flex;
@@ -1784,7 +1730,6 @@ body.is-projection-mode .bh-units-section,
 body.is-projection-mode #resourceExportBar,
 body.is-projection-mode .bh-pinned-banner,
 body.is-projection-mode .bh-footer,
-body.is-projection-mode .bh-eyebrow,
 body.is-projection-mode #workspaceSummary,
 body.is-projection-mode #workspaceStandards,
 body.is-projection-mode #workspaceHeaderActions {
@@ -2827,13 +2772,6 @@ body.is-low-bandwidth .bh-subpanel {
   display: grid;
   gap: 0.55rem;
 }
-.bh-control-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
 .bh-control-label {
   font-weight: 700;
   font-size: 1.0625rem;
@@ -3238,9 +3176,6 @@ body.is-low-bandwidth .bh-subpanel {
   .bh-subject-pills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .bh-curriculum-badge-wrap {
-    grid-column: 1 / -1;
-  }
   .bh-scaffold-box,
   .bh-two-col,
   .bh-tier-frames-grid,
@@ -3276,10 +3211,6 @@ body.is-low-bandwidth .bh-subpanel {
   .bh-workspace {
     padding: 1rem 0.95rem 1.35rem;
   }
-  .bh-header-actions {
-    width: 100%;
-  }
-  .bh-header-actions .bh-btn,
   .resource-export-actions .bh-btn {
     flex: 1 1 auto;
   }
@@ -3471,51 +3402,6 @@ body.is-low-bandwidth .bh-subpanel {
 }
 
 /* Compact Active Unit Summary Bar & Collapsible Selector */
-.bh-unit-summary-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-left: 4px solid var(--brand-primary);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-}
-.bh-unit-summary-copy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.65rem;
-  min-width: 0;
-}
-.bh-unit-summary-kicker {
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--brand-accent);
-}
-.bh-unit-summary-copy strong {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  color: var(--text-primary);
-}
-.bh-unit-summary-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-.bh-wida-toggle-compact .bh-wida-btn {
-  min-height: 2.25rem;
-  padding: 0.25rem 0.6rem;
-  font-size: 1rem;
-}
 .bh-selector-shell.is-collapsed {
   display: none;
 }
@@ -4067,27 +3953,6 @@ body.is-low-bandwidth .bh-subpanel {
 }
 
 /* Family & Evidence Subnav */
-.bh-family-subnav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1rem;
-}
-.bh-subnav-pill {
-  min-height: 2.5rem;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: 600 1.0625rem var(--font);
-  cursor: pointer;
-}
-.bh-subnav-pill[aria-pressed="true"] {
-  background: var(--brand-primary);
-  border-color: var(--brand-primary);
-  color: #ffffff;
-}
 .bh-evidence-banner {
   padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
@@ -4171,39 +4036,3 @@ body.is-low-bandwidth .bh-subpanel {
 }
 
 /* ── WIDA Practice card: student four-domain practice for the chosen class ── */
-.bh-wida-card {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.85rem;
-  padding: 0.95rem 1.15rem;
-  min-height: 44px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-left: 5px solid #1fa6a2;
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  text-decoration: none;
-  box-shadow: var(--shadow-card);
-}
-.bh-wida-card:hover { border-color: #1fa6a2; }
-.bh-wida-card:focus-visible { outline: 3px solid #17324d; outline-offset: 3px; }
-.bh-wida-card-domains { display: grid; grid-template-columns: repeat(2, 1.6rem); gap: 0.25rem; }
-.bh-wida-card-domains span {
-  display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 0.4rem;
-  font: 800 1rem/1 inherit; color: #fff;
-}
-.bh-wida-card-domains .is-l { background: #17324d; }
-.bh-wida-card-domains .is-s { background: #a83b22; }
-.bh-wida-card-domains .is-r { background: #0d6b68; }
-.bh-wida-card-domains .is-w { background: #7d5300; }
-.bh-wida-card-copy { display: grid; gap: 0.15rem; }
-.bh-wida-card-copy strong { font-size: 1.02rem; color: #17324d; }
-.bh-wida-card-copy span { color: var(--ink-2); font-size: 1.0625rem; }
-.bh-wida-card-go { font-weight: 700; color: #0d6b68; white-space: nowrap; }
-@media (max-width: 560px) {
-  .bh-wida-card { grid-template-columns: auto 1fr; }
-  .bh-wida-card-go { grid-column: 2; }
-}
-@media print { .bh-wida-card { display: none; } }

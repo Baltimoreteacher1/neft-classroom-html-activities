@@ -57,11 +57,7 @@ export function unitCardHtml(u, { esc, kluClass, curriculumFor, active = false }
               : `<div class="bh-unit-curric">${esc(u.curriculum_name || curriculumFor(u.grade, u.subject))}</div>`
           }
           <div class="bh-unit-footer">
-            <span class="bh-unit-footer-count">${actCount} Activities</span>
-            <span class="bh-unit-footer-sep" aria-hidden="true">·</span>
-            <span class="fmt-pill fmt-pill-html">HTML</span>
-            <span class="fmt-pill fmt-pill-pdf">PDF</span>
-            <span class="fmt-pill fmt-pill-docx">DOCX</span>
+            <span class="bh-unit-footer-count">${actCount} activities</span>
           </div>
         </button>
       `;
@@ -92,8 +88,7 @@ export function gradeOverviewHtml(units, { grade, gradeName, missing = [], ...de
     .join("");
   return `
     <div class="bh-go-lead">
-      <p>Every unit for <strong>${esc(gradeName)}</strong>. Pick one to open its studio.</p>
-      <a class="bh-go-map" href="/bcpss-teachers/pathways/?grade=${encodeURIComponent(grade)}">Plan the whole year: ${esc(gradeName)} map</a>
+      <a class="bh-go-map" href="/bcpss-teachers/pathways/?grade=${encodeURIComponent(grade)}">See the ${esc(gradeName)} year map</a>
     </div>
     ${notice}
     ${body}`;

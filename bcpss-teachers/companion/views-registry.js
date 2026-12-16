@@ -45,8 +45,8 @@ export const NEW_VIEWS = [
   {
     id: "klu",
     group: "teach",
-    label: "KLU skeletons",
-    hint: "One organizer per Key Language Use, from this unit's own syntax pattern",
+    label: "Writing organizers",
+    hint: "For this unit's main kind of writing",
     ...klu,
   },
   {

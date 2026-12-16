@@ -1,6 +1,5 @@
 /* BCPSS Teacher Studio — Command Center.
-   Two surfaces only: the "Start here" rail on the empty page, and the search palette / shortcut
-   help that open over it. Presentation only: no existing id, class or data-* hook is renamed.
+   The search button, the search palette and the shortcut help that open over the page. Presentation only: no existing id, class or data-* hook is renamed.
    Tokens come from atlas-edition.css (Harbor navy, teal, amber, coral, paper, serif voice).
    No purple, violet, indigo or magenta. Targets are 44px or taller. Motion is optional. */
 
@@ -27,114 +26,11 @@
   outline: 3px solid var(--write-bright);
   outline-offset: 2px;
 }
-.bh-search-kbd {
-  padding: 0.05rem 0.35rem;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 5px;
-  background: transparent;
-  color: #fff;
-  font: 700 1rem var(--font);
-}
 
-/* ── Start here rail ─────────────────────────────────────────────────────────────────────── */
-.cc-start-shell {
-  margin-block: 0 1.4rem;
-}
-.cc-start {
-  position: relative;
-  padding: clamp(1.1rem, 2.4vw, 1.9rem);
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  background:
-    radial-gradient(120% 140% at 100% 0%, var(--paper-sky) 0%, transparent 58%),
-    linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
-  box-shadow: 0 1px 0 rgba(23, 50, 77, 0.06);
-  overflow: hidden;
-}
-.cc-start::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: 100%;
-  block-size: 4px;
-  background: linear-gradient(90deg, var(--harbor-800), var(--listen-fill), var(--write-fill));
-}
-.cc-start__head {
-  margin-block-end: 0.9rem;
-}
-.cc-start__eyebrow {
-  margin: 0 0 0.25rem;
-  font: 700 1.0625rem var(--font);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--listen-ink);
-}
-.cc-start__title {
-  margin: 0 0 0.35rem;
-  font: 700 clamp(1.35rem, 2.4vw, 1.85rem) / 1.15 var(--font);
-  letter-spacing: -0.01em;
-  color: var(--harbor-900);
-}
-.cc-start__lead {
-  margin: 0;
-  max-inline-size: 60ch;
-  font: 400 1rem / 1.5 var(--font);
-  color: var(--ink-2, #3d4c5c);
-}
 
 /* The search button is the page's front door: big, quiet, and obviously a search box. */
-.cc-search {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  inline-size: 100%;
-  min-block-size: 56px;
-  margin-block: 0.2rem 0.9rem;
-  padding: 0.5rem 0.9rem;
-  border: 2px solid var(--harbor-800);
-  border-radius: 14px;
-  background: #fff;
-  color: var(--harbor-900);
-  font: 600 1.05rem var(--font);
-  text-align: start;
-  cursor: pointer;
-  transition:
-    box-shadow 140ms ease,
-    transform 140ms ease,
-    background-color 140ms ease;
-}
-.cc-search:hover {
-  background: var(--paper-sky);
-  box-shadow: 0 4px 0 rgba(23, 50, 77, 0.14);
-  transform: translateY(-1px);
-}
-.cc-search:focus-visible {
-  outline: 3px solid var(--write-fill);
-  outline-offset: 3px;
-}
-.cc-search__ico {
-  display: grid;
-  place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  background: var(--paper-sky);
-  color: var(--listen-ink);
-}
-.cc-search__text {
-  flex: 1 1 auto;
-}
-.cc-search__keys {
-  display: flex;
-  gap: 0.25rem;
-  flex: 0 0 auto;
-}
-.cc-search kbd,
 .cc-palette kbd,
-.cc-help kbd,
-.cc-start__hint kbd {
+.cc-help kbd {
   display: inline-block;
   min-inline-size: 1.6rem;
   padding: 0.15rem 0.4rem;
@@ -145,199 +41,6 @@
   color: var(--harbor-800);
   font: 700 1rem / 1.3 var(--font);
   text-align: center;
-}
-
-.cc-start__recents {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin-block: 0 0.85rem;
-}
-.cc-start__recents-label {
-  margin-inline-end: 0.15rem;
-  font: 700 1rem var(--font);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2, #4a5a6a);
-}
-.cc-recent {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  max-inline-size: min(22rem, 100%);
-  min-block-size: 44px;
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--harbor-900);
-  font: 600 1.0625rem var(--font);
-  cursor: pointer;
-}
-.cc-recent:hover {
-  background: var(--paper-sky);
-}
-.cc-recent:focus-visible {
-  outline: 3px solid var(--write-fill);
-  outline-offset: 2px;
-}
-.cc-recent__grade {
-  font: 700 1rem var(--font);
-  color: var(--listen-ink);
-}
-.cc-recent__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cc-start__resume {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-  margin: 0 0 0.9rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--hairline);
-  border-inline-start: 4px solid var(--listen-fill);
-  border-radius: 10px;
-  background: #fff;
-  font: 400 1.0625rem var(--font);
-  color: var(--ink-2, #3d4c5c);
-}
-.cc-start__resume-btn {
-  min-block-size: 44px;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--harbor-800);
-  border-radius: 999px;
-  background: var(--harbor-800);
-  color: #fff;
-  font: 700 1.0625rem var(--font);
-  cursor: pointer;
-}
-.cc-start__resume-btn:focus-visible {
-  outline: 3px solid var(--write-fill);
-  outline-offset: 3px;
-}
-
-.cc-start__tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
-  gap: 0.8rem;
-}
-.cc-tile {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
-  gap: 0.3rem;
-  min-block-size: 100%;
-  padding: 0.9rem 1rem 1rem;
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    box-shadow 140ms ease,
-    transform 140ms ease;
-}
-.cc-tile::before {
-  content: "";
-  position: absolute;
-  inset-block: 0.75rem;
-  inset-inline-start: 0;
-  inline-size: 4px;
-  border-radius: 0 4px 4px 0;
-  background: var(--harbor-700);
-}
-.cc-tile:nth-child(2)::before {
-  background: var(--listen-fill);
-}
-.cc-tile:nth-child(3)::before {
-  background: var(--write-fill);
-}
-.cc-tile:nth-child(4)::before {
-  background: var(--read-fill);
-}
-.cc-tile:hover {
-  border-color: var(--harbor-300);
-  box-shadow: 0 6px 0 rgba(23, 50, 77, 0.1);
-  transform: translateY(-2px);
-}
-.cc-tile:focus-visible {
-  outline: 3px solid var(--write-fill);
-  outline-offset: 3px;
-}
-.cc-tile__art {
-  display: grid;
-  place-items: center;
-  inline-size: 2.4rem;
-  block-size: 2.4rem;
-  border-radius: 10px;
-  background: var(--paper-deep);
-  color: var(--harbor-800);
-}
-.cc-tile:nth-child(2) .cc-tile__art {
-  background: var(--listen-soft);
-  color: var(--listen-ink);
-}
-.cc-tile:nth-child(3) .cc-tile__art {
-  background: var(--write-soft);
-  color: var(--write-ink);
-}
-.cc-tile:nth-child(4) .cc-tile__art {
-  background: var(--read-soft);
-  color: var(--read-ink);
-}
-.cc-tile__kicker {
-  font: 700 1rem var(--font);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-2, #4a5a6a);
-}
-.cc-tile__title {
-  font: 700 1.1rem / 1.25 var(--font);
-  color: var(--harbor-900);
-}
-.cc-tile__note {
-  font: 400 1.0625rem / 1.45 var(--font);
-  color: var(--ink-2, #3d4c5c);
-}
-.cc-tile__go {
-  margin-block-start: 0.35rem;
-  font: 700 1.0625rem var(--font);
-  color: var(--listen-ink);
-}
-
-.cc-start__hint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.5rem;
-  margin: 0.95rem 0 0;
-  font: 400 1.0625rem / 1.5 var(--font);
-  color: var(--ink-2, #4a5a6a);
-}
-.cc-start__help {
-  min-block-size: 44px;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--harbor-800);
-  font: 600 1.0625rem var(--font);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-.cc-start__help:focus-visible {
-  outline: 3px solid var(--write-fill);
-  outline-offset: 3px;
 }
 
 /* ── Search palette ──────────────────────────────────────────────────────────────────────── */
@@ -584,95 +287,10 @@
 }
 
 /* ── Lesson rail in the Language Studio tab ─────────────────────────────────────────────── */
-.cc-lesson-rail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin-block: 0.35rem 0.5rem;
-  padding: 0.55rem 0.6rem;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: #fffdf8;
-}
-.cc-lesson-rail__label {
-  flex: 0 0 auto;
-  margin-inline-end: 0.15rem;
-  font: 700 1rem var(--font);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2, #4a5a6a);
-}
-.cc-lesson-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  min-block-size: 44px;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid var(--border-control, #cdd6e0);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--ink, #24323f);
-  font: 600 1.0625rem var(--font);
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
-}
-.cc-lesson-chip:hover {
-  background: var(--paper-sky);
-}
-.cc-lesson-chip[aria-pressed="true"] {
-  border-color: var(--harbor-800);
-  background: var(--harbor-800);
-  color: #fff;
-}
-.cc-lesson-chip[aria-pressed="true"] .cc-lesson-chip__count {
-  color: var(--on-dark-muted, #c9d6e2);
-}
-.cc-lesson-chip:focus-visible {
-  outline: 3px solid var(--write-fill);
-  outline-offset: 2px;
-}
-.cc-lesson-chip__count {
-  font: 700 1rem var(--font);
-  color: var(--ink-2, #4a5a6a);
-}
 
 /* ── Narrow screens: the palette owns the viewport, tiles stack ─────────────────────────── */
 @media (max-width: 40rem) {
-  .cc-start {
-    padding: 1rem;
-    border-radius: 14px;
-  }
-  .cc-search {
-    min-block-size: 52px;
-  }
-  .cc-search__keys {
-    display: none;
-  }
   /* Four tall tiles are a long scroll on a phone: keep the same order, tighten the card. */
-  .cc-start__tiles {
-    gap: 0.6rem;
-  }
-  .cc-tile {
-    grid-template-rows: auto auto auto auto auto;
-    gap: 0.2rem;
-    padding: 0.7rem 0.85rem 0.8rem;
-  }
-  .cc-tile__art {
-    inline-size: 2rem;
-    block-size: 2rem;
-    border-radius: 8px;
-  }
-  .cc-tile__note {
-    font-size: 1.0625rem;
-    line-height: 1.4;
-  }
-  .cc-tile__go {
-    margin-block-start: 0.25rem;
-    font-size: 1.0625rem;
-  }
   /* Nearly full-bleed on a phone, but still a centered sheet: margin auto keeps it off the edge
      whatever the browser subtracts for its scrollbar, and the list keeps its own scroll. */
   .cc-palette {
@@ -691,32 +309,10 @@
   .cc-palette__scope {
     margin-inline-start: 0;
   }
-  .cc-lesson-rail {
-    padding: 0.5rem;
-  }
-  .cc-lesson-chip {
-    flex: 1 1 8rem;
-    justify-content: space-between;
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cc-search,
-  .cc-tile,
-  .cc-lesson-chip {
-    transition: none;
-  }
-  .cc-search:hover,
-  .cc-tile:hover {
-    transform: none;
-  }
-}
 
 @media (forced-colors: active) {
-  .cc-search,
-  .cc-tile,
-  .cc-start,
-  .cc-lesson-chip,
   .cc-row,
   .cc-palette,
   .cc-help {
@@ -728,7 +324,6 @@
 }
 
 @media print {
-  .cc-start-shell,
   .cc-palette,
   .cc-help {
     display: none !important;

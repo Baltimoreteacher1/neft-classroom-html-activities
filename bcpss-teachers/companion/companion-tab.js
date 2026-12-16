@@ -272,7 +272,7 @@ function shell(st, inner) {
   return `
     <div class="cp" data-cp-root>
       <div class="cp-top">
-        <div class="cp-set-head"><div><h3 class="cp-title">Plan &amp; Respond</h3><p class="cp-muted">Built from this unit's own words, goals and activities. Nothing you type here leaves this device.</p></div><button type="button" class="cp-btn cp-btn--solid" data-cp-present="on">Present to class</button></div>
+        <div class="cp-set-head"><div><h3 class="cp-title">Plan a lesson</h3><p class="cp-muted">Built from this unit's own words, goals and activities. Nothing you type here leaves this device.</p></div><button type="button" class="cp-btn cp-btn--solid" data-cp-present="on">Present to class</button></div>
         <nav class="cp-nav" aria-label="Plan and respond"><button type="button" class="cp-skip" data-cp-skip="1">Skip to the tool</button>${navHtml(st)}</nav>
       </div>
       <div class="cp-body" data-cp-body>${toolHead(st, inner)}${inner}</div>

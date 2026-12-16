@@ -2,7 +2,7 @@
 //
 // One search surface for the whole teacher edition: every unit (all nine grades, four content
 // areas), the open unit's lesson companions and activities, and every teacher tool. It also
-// draws the "Start here" rail that the page shows before a grade is chosen.
+// draws the "Pick up where you left off" row above the grade picker.
 //
 // Rules this module keeps:
 //   - Adds no route, no storage contract and no data: it reads the same /api/bcpss endpoints the
@@ -11,6 +11,7 @@
 //   - Works with the keyboard alone (aria-activedescendant combobox, ArrowUp/Down, Enter, Esc)
 //     and with a mouse. No hover-only affordance, no drag, no animation required.
 //   - Nothing about a student is read, stored or sent.
+import { UNIT_TABS } from "./unit-views.js";
 import { buildSearchIndex, normalizeText, searchUnits } from "../shared/bcpss/unified-search.js";
 
 const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8"];
@@ -18,95 +19,15 @@ const SUBJECTS = ["ELA", "Math", "Science", "Social Studies"];
 const CACHE_KEY = "bcpssTeachers:v1:commandCenterUnits";
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const LIMITS = { units: 8, lessons: 5, activities: 8, tools: 6 };
-const TAB_ORDER = ["studio", "plan", "overview", "vocab", "reading", "create", "family"];
 
-/** Teacher tools and hubs, in the order a teacher looks for them. Static: no fetch, works offline. */
-const TOOLS = [
-  {
-    label: "Language Studio",
-    href: "/bcpss-teachers/language-studio/",
-    note: "Student activity player for any unit and WIDA band",
-    keys: "speaking listening reading writing practice",
-  },
-  {
-    label: "Writing Lab",
-    href: "/bcpss-teachers/writing-lab/",
-    note: "The Writing Revolution path: notes, Because/But/So, appositives, draft",
-    keys: "twr writing revise paragraph lab",
-  },
-  {
-    label: "WIDA Practice",
-    href: "/bcpss-teachers/wida/",
-    note: "Four-domain practice by class and support level",
-    keys: "wida access speaking listening reading writing practice",
-  },
-  {
-    label: "Year Pathways",
-    href: "/bcpss-teachers/pathways/",
-    note: "The whole year as a scope-and-sequence map",
-    keys: "pacing sequence year plan curriculum map",
-  },
-  {
-    label: "Small Groups",
-    href: "/bcpss-teachers/small-groups/",
-    note: "Grouped support plans by language need",
-    keys: "small group intervention station rotation",
-  },
-  {
-    label: "Speaking Studio",
-    href: "/bcpss-teachers/speaking-studio/",
-    note: "Oral language routines and recording practice",
-    keys: "speaking oral record microphone talk",
-  },
-  {
-    label: "Family Guides",
-    href: "/family/bcpss",
-    note: "Bilingual family bridge for every unit",
-    keys: "family spanish bilingual home guide",
-  },
-  {
-    label: "Home Echo",
-    href: "/bcpss-teachers/home-echo/",
-    note: "What to send home after the lesson",
-    keys: "home echo family talk follow up",
-  },
-  {
-    label: "My Work",
-    href: "/bcpss-teachers/my-work/",
-    note: "Everything you assigned, built or saved",
-    keys: "saved assigned built my work library",
-  },
-  {
-    label: "Insights (beta usage)",
-    href: "/bcpss-teachers/insights/",
-    note: "Anonymous usage counts for this preview",
-    keys: "insights usage data analytics",
-  },
-  {
-    label: "Efficacy",
-    href: "/bcpss-teachers/efficacy/",
-    note: "What the activities are built to move",
-    keys: "efficacy evidence outcome",
-  },
-  {
-    label: "Draft Assistant",
-    href: "/bcpss-teachers/draft-assistant/",
-    note: "Draft revisions with teacher-written feedback moves",
-    keys: "draft revise feedback writing",
-  },
-  {
-    label: "ACCESS Practice Lab",
-    href: "/access-practice-lab/",
-    note: "WIDA-aligned practice lab home",
-    keys: "access practice lab wida home",
-  },
-  {
-    label: "Curriculum Hub",
-    href: "/curriculum/",
-    note: "Grade 6 Reveal Math and district curriculum launchers",
-    keys: "curriculum grade reveal math units",
-  },
-];
+/** Teacher tools come from the "More tools" list on the page: one list, no fetch, works offline. */
+const pageTools = () =>
+  [...document.querySelectorAll("#teacherTools a[data-tool-keys]")].map((link) => ({
+    label: link.textContent.trim(),
+    href: link.getAttribute("href"),
+    note: link.nextElementSibling?.textContent.trim() || "",
+    keys: link.dataset.toolKeys,
+  }));
 
 const ICONS = {
   unit: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
@@ -135,7 +56,6 @@ let deps = {
   resume: () => {},
   getResume: () => null,
   getRecents: () => [],
-  focusPicker: () => {},
   announce: () => {},
   startHereHost: () => null,
 };
@@ -248,8 +168,9 @@ function buildResults(query, scope) {
   const q = String(query || "").trim();
   const out = [];
 
-  const toolLimit = scope === "tools" ? TOOLS.length : LIMITS.tools;
-  const tools = TOOLS.map((tool) => ({
+  const allTools = pageTools();
+  const toolLimit = scope === "tools" ? allTools.length : LIMITS.tools;
+  const tools = allTools.map((tool) => ({
     tool,
     score: q ? rank(`${tool.label} ${tool.note} ${tool.keys}`, q) : toolLimit,
   }))
@@ -479,6 +400,10 @@ function ensurePalette() {
     } else if (event.key === "Enter") {
       event.preventDefault();
       chooseActive();
+    } else if (event.key === "Escape") {
+      // A search field uses the first Esc to clear its text; here Esc always closes.
+      event.preventDefault();
+      closePalette();
     } else if (event.key === "Home" && !input.value) {
       activeIndex = 0;
       paintActive();
@@ -527,140 +452,43 @@ export function closePalette() {
   if (palette?.dialog?.open) palette.dialog.close();
 }
 
-// ── Start here rail ────────────────────────────────────────────────────────
+// ── Pick up where you left off ─────────────────────────────────────────────
 
-function recentsHtml() {
-  const recents = deps.getRecents?.() || [];
-  if (!recents.length) return "";
-  return `<div class="cc-start__recents" role="group" aria-label="Recently opened units">
-      <span class="cc-start__recents-label">Jump back in</span>
-      ${recents
-        .map(
-          (unit) => `<button type="button" class="cc-recent" data-cc-recent="${esc(unit.unitId)}" aria-label="Open ${esc(unit.label)}">
-            <span class="cc-recent__grade">${esc(unit.shortGrade)}</span>
-            <span class="cc-recent__title">${esc(unit.title)}</span>
-          </button>`,
-        )
-        .join("")}
-    </div>`;
-}
-
-const TILE_ART = {
-  pick: '<path d="M4 6h7l2 3h7v10H4z"/><path d="M9 14h6"/>',
-  find: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>',
-  year: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v18M15 6v18"/>',
-  tools: '<path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="2"/>',
-};
-
-const tile = ({ art, kicker, title, note, action, attrs, href }) =>
-  href
-    ? `<a class="cc-tile" href="${esc(href)}" ${attrs || ""}>
-        <span class="cc-tile__art" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TILE_ART[art]}</svg></span>
-        <span class="cc-tile__kicker">${esc(kicker)}</span>
-        <span class="cc-tile__title">${esc(title)}</span>
-        <span class="cc-tile__note">${esc(note)}</span>
-        <span class="cc-tile__go">${esc(action)}<span aria-hidden="true"> →</span></span>
-      </a>`
-    : `<button type="button" class="cc-tile" ${attrs || ""}>
-        <span class="cc-tile__art" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TILE_ART[art]}</svg></span>
-        <span class="cc-tile__kicker">${esc(kicker)}</span>
-        <span class="cc-tile__title">${esc(title)}</span>
-        <span class="cc-tile__note">${esc(note)}</span>
-        <span class="cc-tile__go">${esc(action)}<span aria-hidden="true"> →</span></span>
-      </button>`;
-
+/** The last lesson and recent units on this device. Draws nothing on a first visit. */
 export function renderStartHere(host) {
   if (!host) return;
   const resume = deps.getResume();
+  const recents = deps.getRecents?.() || [];
+  if (!resume && !recents.length) {
+    hideStartHere(host);
+    return;
+  }
   host.innerHTML = `
-    <section class="cc-start" aria-labelledby="ccStartTitle">
-      <div class="cc-start__head">
-        <p class="cc-start__eyebrow">Start here</p>
-        <h2 id="ccStartTitle" class="cc-start__title">Find the right activity in seconds</h2>
-        <p class="cc-start__lead">Search every BCPSS unit, lesson companion, activity, and teacher tool. Or take one of the four paths below.</p>
-      </div>
-      ${recentsHtml()}
-      <button type="button" class="cc-search" data-cc-open aria-keyshortcuts="Control+K Meta+K">
-        <span class="cc-search__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg></span>
-        <span class="cc-search__text">Search units, lessons, activities, tools</span>
-        <span class="cc-search__keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
-      </button>
+    <h2 class="bh-recent-label">Pick up where you left off</h2>
+    <div class="bh-recent-list">
       ${
         resume
-          ? `<p class="cc-start__resume">
-              <span class="cc-start__resume-label">Last time: <strong>${esc(resume.label)}</strong></span>
-              <button type="button" class="cc-start__resume-btn" data-cc-resume>Resume this lesson</button>
-            </p>`
+          ? `<button type="button" id="quickResumeBtn" class="bh-recent is-lesson" data-cc-resume><b>Last lesson</b> ${esc(resume.label)}</button>`
           : ""
       }
-      <div class="cc-start__tiles">
-        ${tile({
-          art: "pick",
-          kicker: "Step 1–2",
-          title: "Open a unit",
-          note: "Pick a grade and content area, then a unit. Nine grades, four content areas.",
-          action: "Choose grade",
-          attrs: 'data-cc-focus-picker',
-        })}
-        ${tile({
-          art: "find",
-          kicker: "Activity",
-          title: "Find a lesson activity",
-          note: "Search an activity by name, skill, or the lesson it belongs to.",
-          action: "Search activities",
-          attrs: 'data-cc-scope="activities"',
-        })}
-        ${tile({
-          art: "year",
-          kicker: "Plan",
-          title: "Map the year",
-          note: "See every unit in sequence, with pacing and language moves.",
-          action: "Open Year Pathways",
-          href: "/bcpss-teachers/pathways/",
-        })}
-        ${tile({
-          art: "tools",
-          kicker: "Tool shelf",
-          title: "Teacher tools",
-          note: "Writing Lab, WIDA Practice, Family Guides, Small Groups, and more.",
-          action: "Browse tools",
-          attrs: 'data-cc-scope="tools"',
-        })}
-      </div>
-      <p class="cc-start__hint">
-        Works with the keyboard: <kbd>⌘K</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd> to search,
-        <kbd>/</kbd> anywhere on the page, <kbd>?</kbd> for all shortcuts.
-        <button type="button" class="cc-start__help" data-cc-help>Keyboard shortcuts</button>
-      </p>
-    </section>`;
-
+      ${recents
+        .slice(0, 4)
+        .map(
+          (unit) =>
+            `<button type="button" class="bh-recent" data-cc-recent="${esc(unit.unitId)}">${esc(unit.label)}</button>`,
+        )
+        .join("")}
+    </div>`;
   host.hidden = false;
   if (host.dataset.ccBound === "1") return;
   host.dataset.ccBound = "1";
   host.addEventListener("click", (event) => {
-    if (event.target.closest("[data-cc-open]")) {
-      openPalette();
-      return;
-    }
-    if (event.target.closest("[data-cc-help]")) {
-      openShortcutHelp();
-      return;
-    }
     if (event.target.closest("[data-cc-resume]")) {
       deps.resume();
       return;
     }
-    if (event.target.closest("[data-cc-focus-picker]")) {
-      deps.focusPicker();
-      return;
-    }
     const recent = event.target.closest("[data-cc-recent]");
-    if (recent) {
-      deps.openUnit(recent.dataset.ccRecent);
-      return;
-    }
-    const scope = event.target.closest("[data-cc-scope]");
-    if (scope) openPalette({ scope: scope.dataset.ccScope });
+    if (recent) deps.openUnit(recent.dataset.ccRecent);
   });
 }
 
@@ -676,7 +504,7 @@ const SHORTCUTS = [
   ["⌘K", "Ctrl+K", "Search every unit, lesson, activity, and tool"],
   ["/", "/", "Same search, from anywhere on the page"],
   ["?", "?", "This shortcut list"],
-  ["Alt+1…7", "Alt+1…7", "Jump to a studio tab (Studio, Plan, Overview, Words, Reading, Create, Family)"],
+  ["Alt+1…7", "Alt+1…7", `Open a unit tab (${UNIT_TABS.map((tab) => tab.label).join(", ")})`],
   ["↑ ↓", "↑ ↓", "Move through search results"],
   ["Enter", "Enter", "Open the highlighted result"],
   ["Esc", "Esc", "Close a panel or leave board mode"],
@@ -738,7 +566,7 @@ export function initCommandCenter(options = {}) {
       return;
     }
     if (event.altKey && /^[1-7]$/.test(event.key)) {
-      const next = TAB_ORDER[Number(event.key) - 1];
+      const next = UNIT_TABS[Number(event.key) - 1].id;
       const button = document.querySelector(`#tab-${next}`);
       if (button && !button.disabled) {
         event.preventDefault();

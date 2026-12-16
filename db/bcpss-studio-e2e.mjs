@@ -19,6 +19,7 @@ import * as apiPlansId from "../functions/api/bcpss/plans/[id].js";
 import * as apiPlans from "../functions/api/bcpss/plans.js";
 import * as apiTelemetry from "../functions/api/bcpss/telemetry.js";
 import * as apiUnitId from "../functions/api/bcpss/units/[unitId].js";
+import * as apiUnitLessons from "../functions/api/bcpss/units/[unitId]/lessons.js";
 import * as apiUnits from "../functions/api/bcpss/units.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -56,7 +57,10 @@ async function handleApi(req, res, urlObj) {
   let params = {};
 
   if (pathname === "/api/bcpss/units") handlerMod = apiUnits;
-  else if (pathname.startsWith("/api/bcpss/units/")) {
+  else if (/^\/api\/bcpss\/units\/[^/]+\/lessons$/.test(pathname)) {
+    handlerMod = apiUnitLessons;
+    params = { unitId: decodeURIComponent(pathname.split("/")[4]) };
+  } else if (pathname.startsWith("/api/bcpss/units/")) {
     handlerMod = apiUnitId;
     params = { unitId: decodeURIComponent(pathname.slice("/api/bcpss/units/".length)) };
   } else if (pathname === "/api/bcpss/pathways") handlerMod = apiPathways;
@@ -252,8 +256,9 @@ async function main() {
 
     for (const item of auditUrls) {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(`${baseUrl}${item.path}`, { waitUntil: "networkidle" });
-      await page.waitForTimeout(250);
+      await page.goto(`${baseUrl}${item.path}`, { waitUntil: "load" });
+      await page.locator(".bh-loading:visible").first().waitFor({ state: "detached", timeout: 10_000 }).catch(() => {});
+      await page.waitForTimeout(1200);
       await runAxe(page, item.label);
       await checkOverflow(page, item.label);
     }
@@ -261,9 +266,10 @@ async function main() {
     // 3. Journeys across K–2 (g1-ela-u1), 3–5 (g4-science-u1), 6–8 (g6-math-u2, g7-ss-u1)
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${baseUrl}/bcpss-teachers/?grade=6&subject=Math&unit=g6-math-u2`, {
-      waitUntil: "networkidle",
+      waitUntil: "load",
     });
 
+    await page.locator("#workspaceTitle:visible").waitFor();
     // Verify projection bar is HIDDEN on initial load
     const projHidden = await page.locator("#projectionExitBar").isHidden();
     assert.equal(projHidden, true, "Projection Exit Bar must be hidden on initial load");
@@ -281,7 +287,9 @@ async function main() {
     );
 
     // Verify Differentiation keeps core standards intact
+    await page.locator(".bh-about > summary").click();
     const stdBefore = await page.locator("#workspaceStandards").innerText();
+    assert.ok(stdBefore.trim(), "About this unit must list the core standards");
     await page.locator('[data-quick-wida="1_2"]').click();
     await page.waitForTimeout(100);
     const stdAfter = await page.locator("#workspaceStandards").innerText();
@@ -296,12 +304,15 @@ async function main() {
     await page.locator("#tab-vocab").click();
     await page.locator(".vs-card svg").first().waitFor({ state: "visible" });
     const svgCount = await page.locator(".vs-card svg").count();
-    assert.ok(
-      svgCount >= 3,
-      `Expected >= 3 programmatic SVG models in Visual Vocabulary Studio, got ${svgCount}`,
+    assert.ok(svgCount >= 1, "the unit's word cards include at least one diagram");
+    // A word with no accurate diagram shows a written "Picture it" cue instead; no card has neither.
+    const bare = await page.locator(".vs-card").evaluateAll(
+      (cards) => cards.filter((c) => !c.querySelector("svg") && !c.querySelector(".vs-cue")).length,
     );
+    assert.equal(bare, 0, "every word card has a diagram or a picture cue");
     await page.locator('[data-vs-mode="practice"]').click();
-    await page.locator("[data-vs-match-word]").first().click();
+    await page.locator('[data-vp-tab="match"]').click();
+    await page.locator("[data-vp-match-word]").first().click();
     await page.locator('[data-vs-mode="print"]').click();
     await page.locator("[data-vs-print-set]").waitFor({ state: "visible" });
     await runAxe(page, "bcpss-vocab-studio");
@@ -311,7 +322,7 @@ async function main() {
 
     // Journey: Language Studio (default tab) + Unit Overview on the authored unit g6-math-u1
     await page.goto(`${baseUrl}/bcpss-teachers/?grade=6&subject=Math&unit=g6-math-u1`, {
-      waitUntil: "networkidle",
+      waitUntil: "load",
     });
     assert.equal(
       await page.locator("#tab-studio").getAttribute("aria-selected"),
@@ -319,7 +330,7 @@ async function main() {
       "Language Studio must be the default tab",
     );
     await page.locator(".stt-list li").first().waitFor({ state: "visible", timeout: 8000 });
-    const studioHref = await page.locator(".stt-launch:not(.stt-launch--wida)").getAttribute("href");
+    const studioHref = await page.locator(".stt-launch-row .stt-launch:not(.stt-launch--wida)").getAttribute("href");
     assert.ok(
       studioHref?.startsWith("/bcpss-teachers/language-studio/?") && studioHref.includes("unit=g6-math-u1"),
       `Open Language Studio must link to the player for this unit, got ${studioHref}`,
@@ -332,7 +343,7 @@ async function main() {
     const studioRows = await page.locator(".stt-list li").count();
     assert.ok(studioRows >= 1, "Language Studio must list the unit's activities");
     await runAxe(page, "bcpss-language-studio");
-    await page.locator("#tab-overview").click();
+    await page.locator("#tab-plan").click();
     await page.locator(".ov").waitFor({ state: "visible" });
     await page.locator('.ov [data-ov-tab="vocab"]').first().click();
     await page.locator("#panel-vocab").waitFor({ state: "visible" });
@@ -341,28 +352,32 @@ async function main() {
       "true",
       "data-ov-tab buttons must switch the hub tab",
     );
-    await page.locator("#tab-overview").click();
+    await page.locator("#tab-plan").click();
     await page.waitForTimeout(300); // let the tab-panel fade-in finish before measuring contrast
     await runAxe(page, "bcpss-unit-overview");
     console.log(`  PASS [Language Studio (${studioRows} activities) + Overview + tab jump + axe 0]`);
 
     // Legacy bookmarks map onto the v2 tabs
     for (const [legacy, expected] of [
-      ["connections", "overview"],
+      ["connections", "plan"],
       ["activities", "studio"],
       ["esol", "studio"],
+      ["printables", "print"],
+      ["reading", "vocab"],
+      ["evidence", "plan"],
     ]) {
       await page.goto(`${baseUrl}/bcpss-teachers/?unit=g6-math-u1&tab=${legacy}`, { waitUntil: "load" });
       await page.locator(`#tab-${expected}[aria-selected="true"]`).waitFor({ timeout: 5000 });
     }
-    console.log("  PASS [Legacy tab bookmarks: connections, activities, esol]");
+    console.log("  PASS [Legacy tab bookmarks: connections, activities, esol, printables, reading, evidence]");
 
     await page.goto(`${baseUrl}/bcpss-teachers/?grade=6&subject=Math&unit=g6-math-u2`, {
-      waitUntil: "networkidle",
+      waitUntil: "load",
     });
 
     // Journey: Teacher Creation Studio (Interactive, Worksheet with Answer Key, Presentation, inline edit, save)
-    await page.locator("#tab-create").click();
+    await page.locator("#tab-print").click();
+    await page.locator('[data-view="create"]').click();
     await page.locator('[data-cs-type="worksheet"]').click();
     await page.locator('[data-cs-view="teacher"]').click();
     const keyCount = await page.locator(".cs-answer-key").count();
@@ -385,10 +400,11 @@ async function main() {
       "/family/bcpss/?unit=g6-math-u2",
       "Family Bridge must link to the full family guide for this unit",
     );
-    await page.locator('[data-family-subview="deconstruct"]').click();
+    await page.locator("#tab-plan").click();
+    await page.locator('[data-view="deconstruct"]').click();
     await page.locator("#sampleMathBtn").click();
     await page.locator("#deconstructSubmitBtn").click();
-    await page.waitForTimeout(400);
+    await page.locator("#deconstructResults .bh-tier-card").first().waitFor({ timeout: 8000 });
     const decHtml = await page.locator("#deconstructResults").innerHTML();
     if (!decHtml.includes("bh-tier-card")) {
       throw new Error(`Unexpected #deconstructResults content: ${decHtml.slice(0, 400)}`);
@@ -397,7 +413,7 @@ async function main() {
       .locator("#deconstructResults .bh-tier-card")
       .first()
       .waitFor({ state: "visible", timeout: 5000 });
-    await page.locator('[data-family-subview="evidence"]').click();
+    await page.locator('[data-view="evidence"]').click();
     const evText = await page.locator("#familyEvidenceSubview").innerText();
     assert.ok(
       evText.includes("Demonstration Classroom Snapshot"),
@@ -418,6 +434,41 @@ async function main() {
     await page.locator("#closeShareDialogBtn").click();
     console.log("  PASS [Family guide link, Passage Deconstruct, Evidence View, Share Plan]");
 
+    // Picker: grade, subject, unit. Nothing opens until the teacher picks a unit, and Back returns to the list.
+    await page.goto(`${baseUrl}/bcpss-teachers/`, { waitUntil: "load" });
+    await page.locator('[data-grade="4"]').click();
+    await page.locator(".bh-go-group").first().waitFor();
+    assert.equal(await page.locator(".bh-go-group").count(), 4, "a grade lists all four subjects");
+    await page.locator('[data-subject="Science"]').click();
+    await page.locator("#unitStrip:not(.is-grade-overview) .bh-unit-card").first().waitFor();
+    assert.equal(await page.locator("#workspaceSection").isVisible(), false, "a subject lists units without opening one");
+    await page.locator(".bh-unit-card").first().click();
+    await page.locator(".stt-card").first().waitFor();
+    const firstCard = await page.locator(".stt-card").first().boundingBox();
+    assert.ok(firstCard.y < 820, `the first activity must be on the first screen (y=${Math.round(firstCard.y)})`);
+    for (const id of await page.locator(".bh-tab").evaluateAll((tabs) => tabs.map((tab) => tab.id))) {
+      await page.locator(`#${id}`).click();
+      assert.equal(await page.locator(".bh-tabpanel:visible").count(), 1, `${id} shows exactly one panel`);
+    }
+    await page.goBack();
+    await page.locator("#unitSelectorShell .bh-unit-card").first().waitFor();
+    assert.doesNotMatch(page.url(), /[?&]unit=/, "Back returns to the unit list");
+    console.log("  PASS [Picker, one panel per tab, Back returns to the list]");
+
+    // Printables: the title is readable, never under its buttons
+    await page.goto(`${baseUrl}/bcpss-teachers/?unit=g6-math-u2&tab=print`, { waitUntil: "load" });
+    await page.locator(".stt-res").first().waitFor();
+    const covered = await page.locator(".stt-res").evaluateAll((cards) =>
+      cards.filter((card) => {
+        const title = card.querySelector("b").getBoundingClientRect();
+        const buttons = card.querySelector(".stt-res__actions").getBoundingClientRect();
+        return title.bottom > buttons.top;
+      }).length,
+    );
+    assert.equal(covered, 0, "no printable title sits under its buttons");
+    await runAxe(page, "bcpss-printables");
+    console.log("  PASS [Printable titles readable + axe 0]");
+
     // Multi-grade spot checks: K–2 (g1-ela-u1), 3–5 (g4-science-u1), 6–8 (g7-ss-u1)
     for (const [unitId, expectedBand] of [
       ["g1-ela-u1", "k2"],
@@ -428,8 +479,8 @@ async function main() {
         waitUntil: "load",
       });
       await page.locator(`.vs-shell.is-band-${expectedBand}`).waitFor({ state: "visible" });
-      const svgs = await page.locator(".vs-card svg").count();
-      assert.ok(svgs >= 1, `Unit ${unitId} should render programmatic SVGs`);
+      const shown = await page.locator(".vs-card svg, .vs-card .vs-cue").count();
+      assert.ok(shown >= 1, `Unit ${unitId} word cards should show a diagram or a picture cue`);
     }
     console.log("  PASS [K–2 g1-ela-u1, 3–5 g4-science-u1, 6–8 g7-ss-u1 deep links & grade bands]");
 

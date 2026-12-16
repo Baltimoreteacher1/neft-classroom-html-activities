@@ -1,31 +1,8 @@
 /* Language Studio tab: activity cards, filters and the hero launch row (loads after atlas-edition.css). */
-.stt-hero-actions .stt-launch--wida {
-  background: var(--amber-400, #f6b73c);
-  color: var(--harbor-900, #0a1b2c);
-}
-.stt-hero-actions .stt-launch--wida:hover {
-  background: var(--amber-300, #f8c764);
-}
 
 .stt-filter-bar {
   padding: 0.6rem 0;
   align-items: center;
-}
-.stt-filter-lesson {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font: 700 1rem var(--font);
-}
-.stt-filter-lesson select {
-  min-height: 40px;
-  max-inline-size: 18rem;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
 }
 .stt-empty {
   padding: 1.2rem;
@@ -70,17 +47,9 @@
   color: var(--dom-ink);
   font: 700 1rem var(--font);
 }
-.stt-card__num {
-  margin-inline-start: auto;
-  color: var(--dom-ink);
-  font: 700 1.3rem var(--font-display);
-}
 .stt-card__title {
   margin: 0;
   font: 700 1.1rem/1.25 var(--font-display);
-}
-.stt-card .stt-kind-badge {
-  align-self: flex-start;
 }
 .stt-card__mission {
   margin: 0;
@@ -108,29 +77,6 @@
   margin: 0;
   font-size: 1rem;
   color: var(--ink-muted, #536273);
-}
-.stt-lchips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  font: 600 1rem var(--font);
-}
-.stt-lchips__label {
-  color: var(--ink-muted, #536273);
-}
-.stt-lchip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 0.55rem;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  color: var(--harbor-800);
-  text-decoration: none;
-}
-.stt-lchip:hover {
-  background: var(--dom-soft);
 }
 .stt-card__actions {
   display: flex;
@@ -215,4 +161,303 @@
   font: 600 1rem var(--font);
   color: var(--ink-muted, #536273);
   cursor: pointer;
+}
+
+/* ── Activities: launch row, filters, quieter cards ───────────────────────────────────────── */
+.stt-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 600 1rem var(--font);
+  color: var(--ink-2);
+}
+.stt-filter-group select {
+  min-block-size: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border-control);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--ink);
+  font: 600 1.0625rem var(--font);
+}
+.stt-filter-status:empty {
+  display: none;
+}
+.stt-card__pick {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin: -0.4rem -0.5rem -0.4rem auto;
+  cursor: pointer;
+}
+.stt-labs {
+  margin-block-start: 1.5rem;
+}
+.stt-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-block: 0 0.5rem;
+}
+.stt-list-head .stt-pick {
+  margin-inline-start: auto;
+}
+.stt-list-head .stt-filter-status,
+.stt-list-head .stt-h {
+  margin: 0;
+}
+.stt .stt-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  border: 0;
+}
+.stt-list-head .stt-filter-search {
+  flex: 1 1 14rem;
+  max-inline-size: 26rem;
+}
+.stt-pack-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.stt-pack-level__label {
+  font: 600 1rem var(--font);
+  color: var(--ink-2);
+}
+.stt-pack-lvl {
+  min-block-size: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--harbor-800);
+  font: 600 1rem var(--font);
+  cursor: pointer;
+}
+.stt-pack-lvl[aria-pressed="true"] {
+  border-color: var(--listen-ink);
+  background: var(--listen-soft);
+  color: var(--listen-ink);
+}
+.stt-match-list {
+  margin: 0.6rem 0 0;
+  padding-inline-start: 1.2rem;
+  font: 400 1.0625rem/1.6 var(--font);
+}
+
+/* ── Buttons inside every list and card ───────────────────────────────────────────────────── */
+.stt-launch,
+.stt .stt-print,
+.stt-res__actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--harbor-800);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--harbor-800);
+  font: 700 1.0625rem var(--font);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+}
+.stt-launch {
+  background: var(--harbor-800);
+  color: #fff;
+}
+.stt-launch--quiet,
+.stt-launch--wida,
+.stt-launch--twr {
+  background: #fffdf8;
+  color: var(--harbor-800);
+}
+.stt-launch:hover,
+.stt .stt-print:hover,
+.stt-res__actions a:hover {
+  box-shadow: 0 0 0 2px var(--listen-bright);
+}
+.stt-launch:focus-visible,
+.stt .stt-print:focus-visible,
+.stt-res__actions a:focus-visible,
+.stt-more summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ── Lessons ──────────────────────────────────────────────────────────────────────────────── */
+.stt-row--pick {
+  display: grid;
+  grid-template-columns: auto 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0.85rem 0;
+  border: 0;
+  border-block-end: 1px solid var(--hairline);
+}
+.stt-num {
+  font: 700 1.35rem var(--font-display);
+  color: var(--subj-ink);
+}
+.stt-main {
+  display: grid;
+  gap: 0.1rem;
+}
+.stt-main b {
+  font: 700 1.125rem/1.3 var(--font-display);
+}
+.stt-main span,
+.stt-meta {
+  font: 400 1rem/1.4 var(--font);
+  color: var(--ink-2);
+}
+.stt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.stt-actions > *,
+.stt-actions .stt-play {
+  min-block-size: 2.75rem;
+}
+@media (max-width: 52rem) {
+  .stt-row--pick {
+    grid-template-columns: auto 2rem minmax(0, 1fr);
+  }
+  .stt-row--pick .stt-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Printables: title, what it is, then the buttons ──────────────────────────────────────── */
+.stt-pack-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-block: 1.25rem 0.5rem;
+}
+.stt-pack-bar .stt-h,
+.stt-pack-sub {
+  margin: 0;
+}
+.stt-res-group {
+  margin-block-start: 1.5rem;
+}
+.stt-res-group__head h4 {
+  margin: 0;
+  font: 700 1.2rem/1.3 var(--font-display);
+}
+.stt-res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  gap: 0.9rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stt-res {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.stt-res b {
+  font: 700 1.125rem/1.3 var(--font-display);
+}
+.stt-res > span {
+  font: 400 1.0625rem/1.4 var(--font);
+  color: var(--ink-2);
+}
+.stt-res__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-start: auto;
+  padding-block-start: 0.5rem;
+}
+
+/* ── Writing, sub plan, anchor chart, dinner questions: one quiet card shape ──────────────── */
+.stt-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-block-end: 1rem;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  color: var(--ink);
+}
+.stt-hero[hidden] {
+  display: none;
+}
+.stt-hero > div:first-child {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
+}
+.stt-hero h3 {
+  margin: 0;
+  font: 700 1.35rem/1.25 var(--font-display);
+}
+.stt-hero p {
+  max-inline-size: 48rem;
+  margin: 0.35rem 0 0;
+  font: 400 1.0625rem/1.5 var(--font);
+}
+.stt-hero .stt-steps {
+  margin: 0.8rem 0 0;
+  padding-inline-start: 1.4rem;
+  columns: 2 11rem;
+  font: 400 1.0625rem/1.7 var(--font);
+}
+.stt-hero-actions,
+.stt-hero-exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.stt-hero--writing .stt-hero-actions {
+  flex: 1 1 100%;
+}
+.stt-hero .stt-say-it-back {
+  margin-block-start: 0.8rem;
+  color: var(--ink);
+}
+
+.stt-launch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block-end: 1.1rem;
+}
+.stt-launch-row .stt-assign {
+  min-block-size: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 10px;
+  font: 700 1.0625rem var(--font);
+}
+.stt-more summary {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: #fffdf8;
+}
+/* Appears once something is ticked. */
+.stt-assign--solid:disabled {
+  display: none;
 }

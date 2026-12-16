@@ -1,4 +1,4 @@
-// BCPSS K–8 Curriculum & Language Bridge — Progressive 3-Step Workspace
+// BCPSS Teachers: grade, subject, unit, then one row of tabs (unit-views.js) for everything in that unit.
 import { anonTokenHeaders } from "../shared/anon-token/anon-token.js";
 import { INTERNAL_TRAFFIC_FLAG } from "../shared/bcpss-telemetry-schema.js";
 import { renderCreationStudio } from "./creation-studio.js";
@@ -8,7 +8,6 @@ import { keepView } from "./keep-view.js";
 import { mountFamilyTips } from "./family-tips.js";
 import { renderCompanionTab } from "./companion/companion-tab.js";
 import { renderOverview } from "./overview-tab.js";
-import { renderLessonNavigator } from "./lesson-navigator.js";
 import { chipHtml, primeLive, refreshChips } from "./provenance-live.js";
 import {
   formatBytes,
@@ -18,11 +17,13 @@ import {
   registerOfflineWorker,
   unpinUnitOffline,
 } from "./offline-mode.js";
-import { renderStudioTab } from "./studio-tab.js";
+import { renderStudioTab, showStudioSection, studioSections } from "./studio-tab.js";
+import { availableTabs, DEFAULT_VIEW, PANELS, resolveView } from "./unit-views.js";
 import {
   hideStartHere,
   initCommandCenter,
   openPalette,
+  openShortcutHelp,
   renderStartHere,
 } from "./command-center.js";
 import { renderVocabReader } from "./vocab-reader.js";
@@ -44,21 +45,6 @@ const WIDA_TIERS = [
   { key: "3_4", label: "Levels 3–4", short: "Developing / Expanding" },
   { key: "5_6", label: "Levels 5–6", short: "Bridging / Reaching" },
 ];
-const VALID_TABS = ["studio", "plan", "overview", "vocab", "reading", "create", "family"];
-const DEFAULT_TAB = "studio";
-// Old bookmarks and shared links: map retired tab names onto the v2 tabs.
-const TAB_ALIASES = {
-  connections: "overview",
-  understand: "overview",
-  activities: "studio",
-  printables: "studio",
-  esol: "studio",
-  labs: "studio",
-  vocabulary: "vocab",
-  creator: "create",
-  deconstruct: "family",
-  evidence: "family",
-};
 const PUBLIC_SITE_ORIGIN = "https://thelanguagepage.com";
 const RESUME_CONTEXT_KEY = "bcpssTeachers:v1:lastLessonContext";
 
@@ -74,7 +60,7 @@ const state = {
   subject: "",
   unitId: "",
   wida: "3_4",
-  tab: DEFAULT_TAB,
+  tab: DEFAULT_VIEW, // a view id from unit-views.js
   units: [],
   unitSearch: "",
   kluFilter: "All",
@@ -85,8 +71,6 @@ const state = {
   planMode: false,
   pinnedPlan: null,
   deconstructResult: null,
-  familySubview: "bridge", // bridge | deconstruct | evidence
-  selectorCollapsed: false,
   overviewMissing: [], // content areas that failed to load in the grade overview
   projectionMode: false,
   comfort: { lowBandwidth: false },
@@ -317,7 +301,7 @@ function setProjectionMode(enabled) {
   if (btn) {
     btn.setAttribute("aria-pressed", state.projectionMode ? "true" : "false");
     const span = btn.querySelector("span");
-    if (span) span.textContent = state.projectionMode ? "Exit Projection Mode" : "Project to Board";
+    if (span) span.textContent = state.projectionMode ? "Exit board view" : "Show on board";
   }
   const bar = $("#projectionExitBar");
   if (bar) {
@@ -325,8 +309,8 @@ function setProjectionMode(enabled) {
   }
   announce(
     state.projectionMode
-      ? "Classroom Projection Mode enabled. High-contrast smartboard view active."
-      : "Exited Classroom Projection Mode.",
+      ? "Board view is on. Press Escape to leave it."
+      : "Board view is off.",
   );
 }
 
@@ -383,66 +367,92 @@ function stepUnit(direction) {
   selectUnit(next.id, { userInitiated: true });
 }
 
+/** The picker and the open unit are never on screen together: one or the other. */
 function syncSummaryBar() {
-  const bar = $("#selectedUnitSummaryBar");
-  const textEl = $("#selectedUnitSummaryText");
-  const shell = $("#unitSelectorShell");
-  const toggleBtn = $("#changeUnitToggleBtn");
   const u = state.detail?.unit;
   syncWidaLinks();
-  if (!bar || !shell) return;
-
   document.body.classList.toggle("bh-unit-open", Boolean(u));
   $("#workspaceSection")?.classList.toggle("is-idle", !u);
-  if (!u) {
-    bar.hidden = true;
-    shell.classList.remove("is-collapsed");
-    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
-    return;
-  }
+  const shell = $("#unitSelectorShell");
+  if (shell) shell.hidden = Boolean(u);
+  const bar = $("#selectedUnitSummaryBar");
+  if (!bar) return;
+  bar.hidden = !u;
+  if (!u) return;
 
-  bar.hidden = false;
   const customizeLink = $("#customizeActivityLink");
-  if (customizeLink && state.unitId) {
-    customizeLink.href = `/access-practice-lab/activity-studio/customize?family=bcpss-unit&ref=${encodeURIComponent(state.unitId)}&band=${encodeURIComponent(state.wida)}`;
+  if (customizeLink) {
+    customizeLink.href = `/access-practice-lab/activity-studio/customize?family=bcpss-unit&ref=${encodeURIComponent(u.id)}&band=${encodeURIComponent(state.wida)}`;
   }
-  if (textEl) {
-    textEl.innerHTML = `<button type="button" class="bh-crumb" data-crumb="grade">${esc(gradeLabel(u.grade))}</button><span class="bh-crumb-sep" aria-hidden="true">›</span><button type="button" class="bh-crumb" data-crumb="subject">${esc(u.subject)}</button><span class="bh-crumb-sep" aria-hidden="true">›</span><strong aria-current="page">Unit ${esc(u.unit_number)}: ${esc(u.unit_title)}</strong>`;
-  }
+  const crumb = (level, text) =>
+    `<button type="button" class="bh-crumb" data-crumb="${level}">${esc(text)}</button>`;
+  const sep = `<span class="bh-crumb-sep" aria-hidden="true">›</span>`;
+  $("#selectedUnitSummaryText").innerHTML = [
+    crumb("all", "All grades"),
+    crumb("grade", gradeLabel(u.grade)),
+    crumb("subject", u.subject),
+  ].join(sep);
   syncUnitStep();
-  shell.classList.toggle("is-collapsed", Boolean(state.selectorCollapsed));
-  if (toggleBtn) {
-    toggleBtn.setAttribute("aria-expanded", state.selectorCollapsed ? "false" : "true");
-    toggleBtn.textContent = state.selectorCollapsed ? "Change Unit" : "Hide Unit Picker";
-  }
-  for (const btn of bar.querySelectorAll("[data-quick-wida]")) {
+  for (const btn of document.querySelectorAll("[data-quick-wida]")) {
     btn.setAttribute("aria-pressed", btn.dataset.quickWida === state.wida ? "true" : "false");
   }
 }
 
+/** Leave the open unit and go back to the picker at one level: every grade, one grade, or one subject. */
+async function closeUnit(level) {
+  leavePlan();
+  state.tab = DEFAULT_VIEW;
+  state.unitId = "";
+  state.detail = null;
+  if (level === "all") {
+    state.grade = "";
+    state.subject = "";
+  } else if (level === "grade") {
+    state.subject = "";
+  }
+  resetUnitFilters();
+  updateSubjectLabels();
+  await loadUnits();
+  window.scrollTo(0, 0);
+  const target =
+    level === "all"
+      ? $("#gradeRibbon [data-grade]")
+      : $("#unitStrip .bh-unit-card") || $("#unitsHeading");
+  target?.focus({ preventScroll: true });
+}
+
+function leavePlan() {
+  state.planMode = false;
+  state.pinnedPlan = null;
+  $("#pinnedPlanBanner").hidden = true;
+}
+
+// A new grade, subject or unit is a new step in the browser history, so Back returns to the list the teacher
+// came from. Level, tab and lesson changes update the same entry.
+const placeOf = (params) =>
+  ["grade", "subject", "unit"].map((key) => params.get(key) || "").join("|");
+let restoringFromHistory = true; // the first load replaces, never pushes
+
 function syncUrl() {
   if (state.planMode) return;
   const url = new URL(window.location.href);
+  const before = url.pathname.includes("/plan/") ? "plan" : placeOf(url.searchParams);
   url.pathname = "/bcpss-teachers";
-  for (const key of ["grade", "subject"]) {
-    if (state[key]) url.searchParams.set(key, state[key]);
+  url.searchParams.delete("unitId");
+  for (const [key, value] of [
+    ["grade", state.grade],
+    ["subject", state.subject],
+    ["unit", state.unitId],
+    ["lesson", state.lessonId],
+  ]) {
+    if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
-  if (state.unitId) {
-    url.searchParams.set("unit", state.unitId);
-    url.searchParams.delete("unitId");
-  } else {
-    url.searchParams.delete("unit");
-    url.searchParams.delete("unitId");
-  }
-  if (state.lessonId) url.searchParams.set("lesson", state.lessonId);
-  else url.searchParams.delete("lesson");
   url.searchParams.set("wida", state.wida);
-  url.searchParams.set(
-    "tab",
-    state.tab === "family" && state.familySubview === "deconstruct" ? "deconstruct" : state.tab,
-  );
-  history.replaceState(null, "", url.pathname + url.search);
+  url.searchParams.set("tab", state.tab);
+  const method =
+    !restoringFromHistory && placeOf(url.searchParams) !== before ? "pushState" : "replaceState";
+  history[method](null, "", url.pathname + url.search);
   syncWordPopups();
 }
 
@@ -528,72 +538,51 @@ function recentUnits() {
   }
 }
 
+/** "Show: the whole unit, or one language lesson." Choosing a lesson puts its activities first in every tab. */
 function renderLessonContext() {
   const bar = $("#lessonContextBar");
-  const resume = $("#quickResume");
-  const hasUnit = Boolean(state.detail?.unit);
-  if (bar) bar.hidden = !hasUnit || !state.lessons.length;
-  if (resume) resume.hidden = hasUnit;
-  if (!hasUnit || !state.lessons.length) {
-    const last = savedLessonContext();
-    const label = $("#quickResumeLabel");
-    if (resume && last) {
-      resume.hidden = false;
-      if (label)
-        label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
-    }
-    return;
-  }
-  const select = $("#lessonContextSelect");
+  if (!bar) return;
+  const ready = Boolean(state.detail?.unit && state.lessons.length);
   const lesson = state.lessons.find((item) => item.id === state.lessonId);
-  if (select) {
-    select.replaceChildren(new Option("Choose a lesson", ""));
-    for (const item of state.lessons) {
-      select.add(new Option(`Companion ${item.sequence}: ${item.title}`, item.id));
-    }
-    select.value = state.lessonId;
-  }
-  const source = state.lessonSetSource;
-  const status = source
-    ? "Publisher-verified lesson sequence · language companion and linked activities are supplemental resources."
-    : "Supplemental lesson resource · source or publisher alignment is not verified.";
-  const provenance = $("#lessonContextProvenance");
-  if (provenance) provenance.textContent = status;
   const detail = $("#lessonContextDetail");
-  if (detail) {
-    detail.textContent = lesson
-      ? `Companion ${lesson.sequence} of this set · Language focus: ${lesson.function || lesson.klu || "supplemental practice"} · ${lesson.minutes || "—"} min · WIDA ${WIDA_TIERS.find((t) => t.key === state.wida)?.label || state.wida}`
-      : `${state.lessons.length} lesson companions · select the lesson you are teaching.`;
+  const provenance = $("#lessonContextProvenance");
+  bar.hidden = !ready;
+  detail.hidden = !ready || !lesson;
+  provenance.hidden = !ready || !lesson;
+  if (!ready) return;
+
+  const select = $("#lessonContextSelect");
+  select.replaceChildren(new Option("The whole unit", ""));
+  for (const item of state.lessons) {
+    select.add(new Option(`Language lesson ${item.sequence}: ${item.title}`, item.id));
   }
-  renderLessonNavigator($("#lessonNavigatorSearch"), {
-    lessons: state.lessons,
-    selectedId: state.lessonId,
-    onSelect: chooseLesson,
-  });
+  select.value = state.lessonId;
+  if (lesson) {
+    const focus = lesson.language_objective?.function || lesson.function || lesson.klu || "";
+    detail.textContent = [
+      focus ? `Language focus: ${focus}` : "",
+      lesson.minutes ? `${lesson.minutes} minutes` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    provenance.textContent = state.lessonSetSource
+      ? "Publisher-verified lesson sequence. The language lesson and linked activities are extra support."
+      : "This language lesson is extra support. It is not matched to a publisher lesson.";
+  }
   const index = lesson ? state.lessons.indexOf(lesson) : -1;
   const prev = $("#previousLessonBtn");
   const next = $("#nextLessonBtn");
-  if (prev) prev.disabled = index <= 0;
-  if (next) next.disabled = index < 0 || index >= state.lessons.length - 1;
-  renderQuickResumeVisibility();
+  prev.hidden = next.hidden = !lesson;
+  prev.disabled = index <= 0;
+  next.disabled = index < 0 || index >= state.lessons.length - 1;
 }
 
-function renderQuickResumeVisibility() {
-  const resume = $("#quickResume");
-  const last = savedLessonContext();
-  if (!resume || state.detail?.unit) return;
-  resume.hidden = !last;
-  if (last) {
-    const label = $("#quickResumeLabel");
-    if (label)
-      label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
-  }
-}
-
-function chooseLesson(lessonId) {  if (lessonId && !state.lessons.some((lesson) => lesson.id === lessonId)) return;
+function chooseLesson(lessonId) {
+  if (lessonId && !state.lessons.some((lesson) => lesson.id === lessonId)) return;
   state.lessonId = lessonId;
   if (lessonId) rememberLessonContext();
-  renderWorkspace();
+  syncUrl();
+  keepView($("#mainContent"), renderWorkspace);
   if (lessonId)
     announce(
       `Lesson context selected: ${state.lessons.find((lesson) => lesson.id === lessonId)?.title || "lesson"}. Related resources are supplemental.`,
@@ -612,14 +601,6 @@ function syncWidaLinks() {
   if (state.wida) q.set("level", state.wida);
   const href = `/bcpss-teachers/wida/${q.toString() ? `?${q}` : ""}`;
   for (const a of document.querySelectorAll("[data-wida-link]")) a.href = href;
-  const title = $("#widaClassCardTitle");
-  const sub = $("#widaClassCardSub");
-  if (title) title.textContent = cls ? `${gradeLabel(state.grade)} ${state.subject} · WIDA Practice` : "WIDA Practice in every class";
-  if (sub) {
-    sub.textContent = cls
-      ? "Listening, speaking, reading and writing for every unit in this class, at three support levels. Ready for students."
-      : "Listening, speaking, reading and writing activities for every unit, at three support levels.";
-  }
 }
 
 function updateSubjectLabels() {
@@ -653,14 +634,6 @@ function updateSubjectLabels() {
     }
   }
 
-  const badge = $("#curriculumBadge");
-  if (badge) {
-    badge.textContent = hasSelection()
-      ? `${curriculumFor(state.grade, state.subject)} · ${gradeLabel(state.grade)}`
-      : state.grade
-        ? `${gradeLabel(state.grade)} · all content areas`
-        : "Choose a grade";
-  }
 }
 
 function syncUnitFilterUi() {
@@ -753,6 +726,9 @@ async function fetchJson(url, options) {
   return data;
 }
 
+// Each load takes a number. A slower answer for an earlier choice is dropped instead of drawn over the newer one.
+let loadTurn = 0;
+
 /** A grade with no content area chosen lists every content area's units instead of an empty prompt. */
 const isGradeOverview = () => Boolean(state.grade && !state.subject);
 
@@ -763,11 +739,13 @@ async function showGradeOverview() {
   state.detail = null;
   state.units = [];
   state.overviewMissing = [];
-  state.selectorCollapsed = false;
+  const turn = ++loadTurn;
+  syncSummaryBar();
   updateSubjectLabels();
   strip.innerHTML = `<div class="bh-loading" role="status">Loading every ${esc(gradeLabel(state.grade))} unit…</div>`;
   try {
     const { units, missing } = await fetchGradeUnits(state.grade, fetchJson);
+    if (turn !== loadTurn) return;
     state.units = units;
     state.overviewMissing = missing;
   } catch (err) {
@@ -799,27 +777,24 @@ async function loadUnits(preferredUnitId = "", preferredLessonId = "") {
     showSelectionPrompt();
     return;
   }
+  const turn = ++loadTurn;
   strip.innerHTML = `<div class="bh-loading" role="status">Loading ${esc(gradeLabel(state.grade))} ${esc(state.subject)} units…</div>`;
   try {
     const data = await fetchJson(
       `/api/bcpss/units?grade=${encodeURIComponent(state.grade)}&subject=${encodeURIComponent(state.subject)}`,
     );
+    if (turn !== loadTurn) return;
     state.units = Array.isArray(data.units) ? data.units : [];
-    renderUnitStrip();
-    if (!state.units.length) {
-      state.unitId = "";
-      state.detail = null;
-      syncUrl();
-      renderEmptyWorkspace();
+    if (preferredUnitId && state.units.some((u) => u.id === preferredUnitId)) {
+      await selectUnit(preferredUnitId, { preferredLessonId });
       return;
     }
-    const targetId =
-      preferredUnitId && state.units.some((u) => u.id === preferredUnitId)
-        ? preferredUnitId
-        : state.units[0].id;
-    await selectUnit(targetId, {
-      preferredLessonId: targetId === preferredUnitId ? preferredLessonId : "",
-    });
+    // No unit named: show this subject's units and let the teacher choose.
+    state.unitId = "";
+    state.detail = null;
+    renderEmptyWorkspace();
+    renderUnitStrip({ announceCount: true });
+    syncUrl();
   } catch (err) {
     strip.innerHTML = `<div class="bh-error" role="alert">Unable to load BCPSS units: ${esc(err.message)}</div>`;
   }
@@ -846,23 +821,16 @@ async function selectUnit(
     }
     return;
   }
-  $("#panel-studio").innerHTML =
-    `<div class="bh-loading" role="status">Loading Language Studio…</div>`;
-  $("#panel-overview").innerHTML =
-    `<div class="bh-loading" role="status">Loading unit overview…</div>`;
-  $("#panel-plan").innerHTML =
-    `<div class="bh-loading" role="status">Loading Plan &amp; Respond…</div>`;
-  $("#panel-vocab").innerHTML =
-    `<div class="bh-loading" role="status">Loading Visual Vocabulary Studio…</div>`;
-  $("#panel-reading").innerHTML =
-    `<div class="bh-loading" role="status">Loading vocabulary reading…</div>`;
-  $("#panel-create").innerHTML =
-    `<div class="bh-loading" role="status">Loading Teacher Creation Studio…</div>`;
+  const turn = ++loadTurn;
+  for (const name of PANELS.filter((panel) => panel !== "family")) {
+    $(`#panel-${name}`).innerHTML = `<div class="bh-loading" role="status">Loading this unit…</div>`;
+  }
   try {
     const [detail, lessonData] = await Promise.all([
       fetchJson(`/api/bcpss/units/${encodeURIComponent(unitId)}`),
       fetchJson(`/api/bcpss/units/${encodeURIComponent(unitId)}/lessons`).catch(() => null),
     ]);
+    if (turn !== loadTurn) return;
     state.detail = detail;
     state.lessons = Array.isArray(lessonData?.lessons) ? lessonData.lessons : [];
     state.lessonSetSource = String(lessonData?.source || "");
@@ -870,14 +838,14 @@ async function selectUnit(
       ? requestedLessonId
       : "";
     if (state.lessonId) rememberLessonContext();
-    state.selectorCollapsed = true;
+    syncUrl();
     renderWorkspace();
     if (userInitiated && detail?.unit) {
       focusAndAnnounceWorkspace(detail.unit);
     }
   } catch (err) {
     const errHtml = `<div class="bh-error" role="alert">Unable to load unit details: ${esc(err.message)}</div>`;
-    for (const tab of ["studio", "plan", "overview", "vocab", "reading", "create"]) {
+    for (const tab of PANELS.filter((panel) => panel !== "family")) {
       $(`#panel-${tab}`).innerHTML = errHtml;
     }
   }
@@ -886,9 +854,7 @@ async function selectUnit(
 /** Open any unit by id (cross-subject transfer): switch grade and subject first when it lives elsewhere. */
 async function openUnitById(unitId) {
   if (!unitId) return;
-  state.planMode = false;
-  state.pinnedPlan = null;
-  $("#pinnedPlanBanner").hidden = true;
+  leavePlan();
   if (state.units.some((u) => u.id === unitId)) {
     await selectUnit(unitId, { skipFetchIfLoaded: unitId === state.unitId, userInitiated: true });
     return;
@@ -901,10 +867,7 @@ async function openUnitById(unitId) {
     resetUnitFilters();
     updateSubjectLabels();
     await loadUnits(unitId);
-    $("#workspaceSection").scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start",
-    });
+    focusAndAnnounceWorkspace(state.detail?.unit);
   } catch (err) {
     announce(`Could not open that unit: ${err.message}`);
   }
@@ -912,11 +875,7 @@ async function openUnitById(unitId) {
 
 function focusAndAnnounceWorkspace(u) {
   if (!u) return;
-  const ws = $("#workspaceSection");
-  if (ws) {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ws.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
-  }
+  window.scrollTo(0, 0);
   const titleEl = $("#workspaceTitle");
   if (titleEl) {
     titleEl.focus({ preventScroll: true });
@@ -1005,10 +964,19 @@ function renderUnitStrip({ announceCount = false } = {}) {
   const countEl = $("#unitsCount");
   syncSubjectTheme();
   const total = state.units.length;
+  // Filters only earn their place on the long list: one grade, every subject.
+  $(".bh-unit-filter-bar").hidden = !isGradeOverview() || !total;
+  $("#allSubjectsBtn").hidden = !hasSelection();
+  $("#unitsHeadingText").textContent = hasSelection()
+    ? `${gradeLabel(state.grade)} ${state.subject} units`
+    : state.grade
+      ? `${gradeLabel(state.grade)} units`
+      : "Unit";
   const filtered = getFilteredUnits();
-  const countText = total
-    ? `Showing ${filtered.length} of ${total} unit${total === 1 ? "" : "s"}`
-    : "0 units";
+  const countText =
+    filtered.length === total
+      ? `${total} unit${total === 1 ? "" : "s"}`
+      : `${filtered.length} of ${total} units`;
 
   if (countEl) {
     countEl.textContent = countText;
@@ -1024,7 +992,7 @@ function renderUnitStrip({ announceCount = false } = {}) {
   if (!filtered.length) {
     strip.innerHTML = `
       <div class="bh-empty bh-filter-empty">
-        <span>No units match the current search or WIDA KLU filter.</span>
+        <span>No units match. Clear the filters to see them all.</span>
         <button type="button" class="bh-btn bh-btn-secondary bh-btn-sm" data-clear-unit-filters>
           Clear filters
         </button>
@@ -1051,30 +1019,17 @@ function renderUnitStrip({ announceCount = false } = {}) {
 function renderResourceExportBar() {
   const bar = $("#resourceExportBar");
   const u = state.detail?.unit;
-  if (!bar) return;
-  if (!u) {
-    bar.hidden = true;
-    bar.innerHTML = "";
-    return;
-  }
+  if (!bar || !u) return;
   const viewHtmlUrl = buildExportUrl(u.id, "html", state.wida, "part=packet");
   const pdfUrl = buildExportUrl(u.id, "pdf", state.wida, "part=packet");
   const docxUrl = buildExportUrl(u.id, "docx", state.wida, "part=packet");
   const downloadHtmlUrl = buildExportUrl(u.id, "html", state.wida, "part=packet&download=1");
 
-  bar.hidden = false;
   bar.innerHTML = `
     <div class="resource-export-head">
       <div class="resource-export-copy">
-        <span class="resource-export-kicker">Complete Unit Resource Pack</span>
-        <span class="resource-export-sub">
-          Unit ${esc(u.unit_number)} · Tailored to <strong>WIDA ${esc(widaLabel(state.wida))}</strong>
-        </span>
-      </div>
-      <div class="resource-export-badges" aria-hidden="true">
-        <span class="fmt-pill fmt-pill-html">HTML</span>
-        <span class="fmt-pill fmt-pill-pdf">PDF</span>
-        <span class="fmt-pill fmt-pill-docx">DOCX</span>
+        <span class="resource-export-kicker">Whole unit in one packet</span>
+        <span class="resource-export-sub">Support level: WIDA ${esc(widaLabel(state.wida))}</span>
       </div>
     </div>
     <div class="resource-export-actions">
@@ -1085,7 +1040,7 @@ function renderResourceExportBar() {
         rel="noopener"
         data-export-download="html-view"
       >
-        <span>View HTML Packet ↗</span>
+        <span>Open and print</span>
       </a>
       <a
         class="bh-btn bh-btn-secondary bh-btn-sm"
@@ -1093,7 +1048,7 @@ function renderResourceExportBar() {
         download
         data-export-download="pdf"
       >
-        <span>Download PDF</span>
+        <span>PDF</span>
       </a>
       <a
         class="bh-btn bh-btn-secondary bh-btn-sm"
@@ -1101,7 +1056,7 @@ function renderResourceExportBar() {
         download
         data-export-download="docx"
       >
-        <span>Download Word (.docx)</span>
+        <span>Word</span>
       </a>
       <a
         class="bh-btn bh-btn-ghost bh-btn-sm"
@@ -1109,27 +1064,24 @@ function renderResourceExportBar() {
         download
         data-export-download="html"
       >
-        <span>Download HTML</span>
+        <span>Web page file</span>
       </a>
       <button
         type="button"
         class="bh-btn bh-btn-ghost bh-btn-sm"
         data-quick-print-kit
       >
-        <span>Quick Print Kit</span>
+        <span>Two-page quick kit</span>
       </button>
     </div>
   `;
 }
 
-/**
- * The "Start here" rail is the page's front door: it shows only before a grade is chosen, so the
- * picker never competes with it once the teacher has started.
- */
+/** Recent work sits above the grade picker whenever no unit is open. */
 function syncStartHere() {
   const host = $("#startHere");
   if (!host) return;
-  if (!state.grade && !state.planMode && !state.detail?.unit) renderStartHere(host);
+  if (!state.planMode && !state.detail?.unit) renderStartHere(host);
   else hideStartHere(host);
 }
 
@@ -1140,13 +1092,10 @@ async function resumeLastLesson() {
   state.grade = last.grade;
   state.subject = last.subject;
   state.wida = WIDA_TIERS.some((tier) => tier.key === last.wida) ? last.wida : "3_4";
-  state.tab = VALID_TABS.includes(last.tab) ? last.tab : DEFAULT_TAB;
+  state.tab = resolveView(last.tab).id;
   updateSubjectLabels();
   await loadUnits(last.unitId, last.lessonId);
-  $("#workspaceSection")?.scrollIntoView({
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    block: "start",
-  });
+  focusAndAnnounceWorkspace(state.detail?.unit);
 }
 
 const hasSelection = () => Boolean(state.grade && state.subject);
@@ -1162,87 +1111,29 @@ const DEFAULT_SUBJECT_SUB = {
 function selectionAnnouncement() {
   if (hasSelection()) return `Selected ${gradeLabel(state.grade)} ${state.subject}.`;
   return state.grade
-    ? `Selected ${gradeLabel(state.grade)}. Now choose a content area.`
+    ? `Selected ${gradeLabel(state.grade)}. Now choose a subject or a unit.`
     : `Selected ${state.subject}. Now choose a grade.`;
 }
 
 /** Nothing is loaded until a grade and a content area are both chosen. */
 function showSelectionPrompt() {
+  loadTurn++;
   state.units = [];
   state.unitId = "";
   state.detail = null;
-  $("#unitStrip").innerHTML = `<div class="bh-empty">Choose a grade above to see its units.</div>`;
-  const countEl = $("#unitsCount");
-  if (countEl) countEl.textContent = "";
-  syncUrl();
+  renderUnitStrip();
+  $("#unitStrip").innerHTML = `<div class="bh-empty">Choose a grade to see its units.</div>`;
+  $("#unitsCount").textContent = "";
   renderEmptyWorkspace();
+  syncUrl();
 }
 
+/** No unit open: drop the old unit's state. The whole unit section is hidden, so nothing needs a placeholder. */
 function renderEmptyWorkspace() {
   state.lessons = [];
   state.lessonSetSource = "";
   state.lessonId = "";
-  const lessonContext = $("#lessonContextBar");
-  if (lessonContext) lessonContext.hidden = true;
-  renderQuickResumeVisibility();
-  $("#workspaceTitle").textContent = "No unit selected";
-  $("#workspaceMeta").textContent = "";
-  const mastheadEl = $("#workspacePublisherMasthead");
-  if (mastheadEl) {
-    mastheadEl.hidden = true;
-    mastheadEl.innerHTML = "";
-  }
-  const summaryEl = $("#workspaceSummary");
-  if (summaryEl) {
-    summaryEl.hidden = true;
-    summaryEl.textContent = "";
-  }
-  const eqEl = $("#workspaceEssentialQ");
-  if (eqEl) {
-    eqEl.hidden = true;
-    eqEl.innerHTML = "";
-  }
-  const stdEl = $("#workspaceStandards");
-  if (stdEl) {
-    stdEl.hidden = true;
-    stdEl.innerHTML = "";
-  }
-  const headerActions = $("#workspaceHeaderActions");
-  if (headerActions) {
-    headerActions.hidden = true;
-  }
-  const projBtn = $("#projectionModeBtn");
-  if (projBtn) projBtn.disabled = true;
-  const pinBtn = $("#pinUnitOfflineBtn");
-  if (pinBtn) {
-    pinBtn.disabled = true;
-    pinBtn.setAttribute("aria-pressed", "false");
-    const lbl = $("#pinUnitOfflineLabel");
-    if (lbl) lbl.textContent = "Save Offline";
-  }
-  const extSlot = $("#workspaceExternalLabSlot");
-  if (extSlot) extSlot.innerHTML = "";
-  renderResourceExportBar();
-  $("#printKitBtn").disabled = true;
-  $("#sharePlanBtn").disabled = true;
-  const emptyPanels = {
-    studio: "launch the Language Studio",
-    plan: "plan, build a resource set and respond to student work",
-    overview: "see the unit overview",
-    vocab: "open the Visual Vocabulary Studio",
-    reading: "open the vocabulary reading",
-    create: "open the Teacher Creation Studio",
-  };
-  for (const [tab, goal] of Object.entries(emptyPanels)) {
-    $(`#panel-${tab}`).innerHTML =
-      `<div class="bh-empty">Choose a grade and content area above to ${goal}.</div>`;
-  }
-  const bridgeSub = $("#familyBridgeSubview");
-  if (bridgeSub)
-    bridgeSub.innerHTML = `<div class="bh-empty">Choose a grade and content area above to view the family bridge card.</div>`;
-  const evSub = $("#familyEvidenceSubview");
-  if (evSub)
-    evSub.innerHTML = `<div class="bh-empty">Choose a unit above to view formative evidence and next-step recommendations.</div>`;
+  $("#workspaceTitle").textContent = "Choose a unit";
   syncSummaryBar();
   syncStartHere();
 }
@@ -1259,7 +1150,7 @@ function renderWorkspace() {
   rememberRecentUnit(u);
   $("#workspaceTitle").textContent = `Unit ${u.unit_number}: ${u.unit_title}`;
   $("#workspaceMeta").textContent =
-    `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)}${u.primary_klu ? ` · WIDA KLU: ${u.primary_klu}` : ""}`;
+    `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)}${u.primary_klu ? ` · Main language use (WIDA): ${u.primary_klu}` : ""}`;
 
   const mastheadEl = $("#workspacePublisherMasthead");
   if (mastheadEl) {
@@ -1343,7 +1234,7 @@ function renderWorkspace() {
           rel="noopener"
           data-external-lab-launch
         >
-          Open Matching Math Lab (EduWonderLab) ↗
+          Matching math lab ↗
         </a>
       `;
     } else {
@@ -1354,7 +1245,6 @@ function renderWorkspace() {
   renderResourceExportBar();
   renderLessonContext();
   syncSummaryBar();
-  $("#printKitBtn").disabled = false;
   $("#sharePlanBtn").disabled = false;
 
   renderTabPanels();
@@ -1378,6 +1268,7 @@ function renderTabPanels() {
     lesson,
     lessons: state.lessons,
     lessonSetSource: state.lessonSetSource,
+    onSectionsChange: showView,
   });
   renderOverview($("#panel-overview"), { detail, wida, ...lessonContext });
   renderCompanionTab($("#panel-plan"), {
@@ -1394,6 +1285,7 @@ function renderTabPanels() {
   renderPrintKit(lesson);
   const unitId = detail?.unit?.id;
   primeLive(unitId).then(() => refreshChips(document, unitId));
+  showView();
 }
 
 function renderVocabTab({ lesson, lessonSetSource } = {}) {
@@ -1455,22 +1347,11 @@ function renderReadingTab({ lesson, lessonSetSource } = {}) {
   });
 }
 
-function setFamilySubview(subview) {
-  const valid = ["bridge", "deconstruct", "evidence"];
-  state.familySubview = valid.includes(subview) ? subview : "bridge";
-  for (const btn of document.querySelectorAll("[data-family-subview]")) {
-    btn.setAttribute(
-      "aria-pressed",
-      btn.dataset.familySubview === state.familySubview ? "true" : "false",
-    );
-  }
-  const bridge = $("#familyBridgeSubview");
-  const deconstruct = $("#familyDeconstructSubview");
-  const evidence = $("#familyEvidenceSubview");
-  if (bridge) bridge.hidden = state.familySubview !== "bridge";
-  if (deconstruct) deconstruct.hidden = state.familySubview !== "deconstruct";
-  if (evidence) evidence.hidden = state.familySubview !== "evidence";
-  syncUrl();
+/** The family panel holds three separate pieces; a view shows one of them. */
+function showFamilyPart(part) {
+  $("#familyBridgeSubview").hidden = part !== "bridge";
+  $("#familyDeconstructSubview").hidden = part !== "deconstruct";
+  $("#familyEvidenceSubview").hidden = part !== "evidence";
 }
 
 function renderEvidenceSubview(lesson = null) {
@@ -1519,7 +1400,6 @@ function renderEvidenceSubview(lesson = null) {
 function renderFamilyTab({ lesson, lessonSetSource } = {}) {
   const panel = $("#familyBridgeSubview");
   const unit = state.detail?.unit;
-  setFamilySubview(state.familySubview);
   renderEvidenceSubview(lesson);
   if (!panel) return;
   if (!unit) {
@@ -1672,37 +1552,68 @@ function renderPrintKit(lesson = state.lessons.find((item) => item.id === state.
 
 // ── Tab Switching ───────────────────────────────────────────────────────────
 
-function setActiveTab(tabName, { focusTab = false } = {}) {
-  let resolved = String(tabName || "").toLowerCase();
-  if (resolved === "deconstruct") {
-    state.familySubview = "deconstruct";
-    resolved = "family";
-  } else if (resolved === "evidence") {
-    state.familySubview = "evidence";
-    resolved = "family";
-  } else if (TAB_ALIASES[resolved]) {
-    resolved = TAB_ALIASES[resolved];
+/** Views this unit has nothing for. They are left out instead of opening empty. */
+function missingViews() {
+  const missing = new Set();
+  if (!state.detail?.unit) return missing;
+  const filled = studioSections($("#panel-studio"));
+  for (const [view, section] of [
+    ["lessons", "lessons"],
+    ["writing", "writing"],
+    ["routines", "routines"],
+    ["tools", "tools"],
+    ["dinner", "dinner-prompts"],
+  ]) {
+    if (!filled.has(section)) missing.add(view);
   }
-  if (!VALID_TABS.includes(resolved)) resolved = DEFAULT_TAB;
-  state.tab = resolved;
+  return missing;
+}
+
+/** Draw the tab row, the view row under it, and the one panel that goes with them. */
+function showView() {
+  const tabs = availableTabs(missingViews());
+  const open = tabs.some((tab) => tab.views.some((v) => v.id === state.tab));
+  const view = resolveView(open ? state.tab : DEFAULT_VIEW);
+  const activeTab = tabs.find((tab) => tab.id === view.tab.id);
+
+  $(".bh-tabs").innerHTML = tabs
+    .map((tab) => {
+      const on = tab === activeTab;
+      return `<button type="button" role="tab" id="tab-${tab.id}" class="bh-tab" data-tab="${tab.id}" aria-controls="unitPanel" aria-selected="${on}" tabindex="${on ? 0 : -1}">${esc(tab.label)}</button>`;
+    })
+    .join("");
+  $("#unitPanel").setAttribute("aria-labelledby", `tab-${activeTab.id}`);
+
+  const row = $("#unitViews");
+  row.hidden = activeTab.views.length < 2;
+  row.innerHTML = activeTab.views
+    .map(
+      (v) =>
+        `<button type="button" class="bh-view" data-view="${v.id}" aria-pressed="${v.id === view.id}">${esc(v.label)}</button>`,
+    )
+    .join("");
+
+  for (const name of PANELS) $(`#panel-${name}`).hidden = name !== view.panel;
+  if (view.section) showStudioSection($("#panel-studio"), view.section);
+  if (view.family) showFamilyPart(view.family);
+  $("#resourceExportBar").hidden = view.id !== "print";
+  $("#customizeActivityRow").hidden = view.id !== "create";
+}
+
+function setActiveTab(name, { focusTab = false } = {}) {
+  state.tab = resolveView(name).id;
   rememberLessonContext();
-  for (const name of VALID_TABS) {
-    const btn = $(`#tab-${name}`);
-    const panel = $(`#panel-${name}`);
-    const isSelected = name === resolved;
-    if (btn) {
-      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
-      btn.tabIndex = isSelected ? 0 : -1;
-      if (focusTab && isSelected) btn.focus();
-    }
-    if (panel) {
-      panel.hidden = !isSelected;
-    }
-  }
-  if (resolved === "family") {
-    setFamilySubview(state.familySubview);
-  }
+  showView();
   syncUrl();
+  if (focusTab) $('.bh-tabs [aria-selected="true"]')?.focus();
+}
+
+/** A tab opens its first view that this unit can fill. */
+function openTab(tabId, options) {
+  const tab = availableTabs(missingViews()).find((t) => t.id === tabId);
+  if (!tab) return;
+  if (!tab.views.some((v) => v.id === state.tab)) setActiveTab(tab.views[0].id, options);
+  else if (options?.focusTab) $(`#tab-${tab.id}`)?.focus();
 }
 
 // ── Deconstruct a Passage ───────────────────────────────────────────────────
@@ -1856,9 +1767,7 @@ function moveHorizontalFocus(container, selector, e, onSelect) {
 
 function selectGrade(nextGrade) {
   if (!GRADES.includes(String(nextGrade))) return;
-  state.planMode = false;
-  state.pinnedPlan = null;
-  $("#pinnedPlanBanner").hidden = true;
+  leavePlan();
   state.grade = String(nextGrade);
   resetUnitFilters();
   updateSubjectLabels();
@@ -1868,9 +1777,7 @@ function selectGrade(nextGrade) {
 
 function selectSubject(nextSubject) {
   if (!SUBJECTS.includes(nextSubject)) return;
-  state.planMode = false;
-  state.pinnedPlan = null;
-  $("#pinnedPlanBanner").hidden = true;
+  leavePlan();
   state.subject = nextSubject;
   resetUnitFilters();
   updateSubjectLabels();
@@ -1890,36 +1797,24 @@ function bindEvents() {
     const index = state.lessons.findIndex((lesson) => lesson.id === state.lessonId);
     if (index >= 0 && index < state.lessons.length - 1) chooseLesson(state.lessons[index + 1].id);
   });
-  $("#quickResumeBtn")?.addEventListener("click", () => resumeLastLesson());
 
   // Command Center: the header search button opens the same palette as ⌘K / Ctrl+K.
   $("#commandPaletteBtn")?.addEventListener("click", () => openPalette());
 
   $("#toggleLowBandwidthBtn")?.addEventListener("click", toggleLowBandwidth);
 
-  // Compact Active Unit Summary Bar: Change Unit toggle + Quick WIDA switcher
-  $("#changeUnitToggleBtn")?.addEventListener("click", () => {
-    state.selectorCollapsed = !state.selectorCollapsed;
-    syncSummaryBar();
-    if (!state.selectorCollapsed) {
-      $("#gradeRibbon [data-grade]")?.focus();
-    }
+  $("#shortcutHelpBtn")?.addEventListener("click", () => openShortcutHelp());
+  $("#allSubjectsBtn")?.addEventListener("click", () => closeUnit("grade"));
+  $(".bh-unit-settings")?.addEventListener("click", (e) => {
+    const level = e.target.closest("[data-quick-wida]");
+    if (level) applyWidaTier(level.dataset.quickWida);
   });
+
   $("#selectedUnitSummaryBar")?.addEventListener("click", (e) => {
-    const quickWida = e.target.closest("[data-quick-wida]");
-    if (quickWida) {
-      applyWidaTier(quickWida.dataset.quickWida);
-    }
     const step = e.target.closest("[data-unit-step]");
     if (step) stepUnit(Number(step.dataset.unitStep));
     const crumb = e.target.closest("[data-crumb]");
-    if (crumb?.dataset.crumb === "grade") {
-      showGradeOverview().then(() => $("#unitSelectorShell")?.scrollIntoView({ block: "start" }));
-    } else if (crumb) {
-      state.selectorCollapsed = false;
-      syncSummaryBar();
-      $("#unitStrip .bh-unit-card")?.focus();
-    }
+    if (crumb) closeUnit(crumb.dataset.crumb);
   });
 
   // Creation Studio Preview Dialog
@@ -2018,19 +1913,18 @@ function bindEvents() {
   const tablist = $(".bh-tabs");
   tablist.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-tab]");
-    if (!tab) return;
-    setActiveTab(tab.dataset.tab);
+    if (tab) openTab(tab.dataset.tab, { focusTab: true });
   });
   tablist.addEventListener("keydown", (e) => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const idx = VALID_TABS.indexOf(state.tab);
-    let next = idx;
-    if (e.key === "ArrowRight") next = (idx + 1) % VALID_TABS.length;
-    if (e.key === "ArrowLeft") next = (idx - 1 + VALID_TABS.length) % VALID_TABS.length;
-    if (e.key === "Home") next = 0;
-    if (e.key === "End") next = VALID_TABS.length - 1;
-    setActiveTab(VALID_TABS[next], { focusTab: true });
+    moveHorizontalFocus(tablist, "[data-tab]", e, (tab) =>
+      openTab(tab.dataset.tab, { focusTab: true }),
+    );
+  });
+  $("#unitViews").addEventListener("click", (e) => {
+    const view = e.target.closest("[data-view]");
+    if (!view) return;
+    setActiveTab(view.dataset.view);
+    $(`#unitViews [data-view="${view.dataset.view}"]`)?.focus();
   });
 
   // Overview panel: jump to another tab, or open another unit (cross-subject transfer)
@@ -2056,7 +1950,7 @@ function bindEvents() {
       if (already) {
         await unpinUnitOffline(unitId);
         if (btn) btn.setAttribute("aria-pressed", "false");
-        if (lbl) lbl.textContent = "Save Offline";
+        if (lbl) lbl.textContent = "Save offline";
         announce("Removed offline copy for this unit.");
       } else {
         if (lbl) lbl.textContent = "Saving…";
@@ -2065,11 +1959,11 @@ function bindEvents() {
           subject: state.subject,
         });
         if (btn) btn.setAttribute("aria-pressed", "true");
-        if (lbl) lbl.textContent = `Pinned Offline (${formatBytes(res.bytes)})`;
+        if (lbl) lbl.textContent = `Saved offline (${formatBytes(res.bytes)})`;
         announce("Unit saved for offline use on this device.");
       }
     } catch {
-      if (lbl) lbl.textContent = "Save Offline";
+      if (lbl) lbl.textContent = "Save offline";
       announce("Could not save unit offline in this browser.");
     } finally {
       if (btn) btn.disabled = false;
@@ -2114,11 +2008,6 @@ function bindEvents() {
 
   // Family & Evidence panel delegation (Subview tabs + Language preview toggle + Copy Family Link + PDF Download)
   $("#panel-family").addEventListener("click", (e) => {
-    const subBtn = e.target.closest("[data-family-subview]");
-    if (subBtn) {
-      setFamilySubview(subBtn.dataset.familySubview);
-      return;
-    }
     if (e.target.closest("[data-export-download]")) {
       trackTelemetry(state.unitId, state.wida, "activity_copy");
       return;
@@ -2187,12 +2076,6 @@ function bindEvents() {
         : [];
     if (!frames.length) return;
     copyToClipboard(frames.map((f) => `• ${f}`).join("\n"), btn, "Copied!");
-  });
-
-  // Print Classroom Kit
-  $("#printKitBtn").addEventListener("click", () => {
-    renderPrintKit();
-    window.print();
   });
 
   // Share with Co-Teacher Modal
@@ -2274,11 +2157,8 @@ async function init() {
     openLesson: (lessonId) => {
       if (!lessonId) return;
       chooseLesson(lessonId);
-      setActiveTab("studio");
-      $("#workspaceSection")?.scrollIntoView({
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "start",
-      });
+      setActiveTab(DEFAULT_VIEW);
+      window.scrollTo(0, 0);
     },
     openActivity: (index) => {
       const unitId = state.detail?.unit?.id || state.unitId;
@@ -2287,7 +2167,7 @@ async function init() {
       if (Number.isFinite(index)) params.set("a", String(Number(index) + 1));
       window.location.assign(`/bcpss-teachers/language-studio/?${params}`);
     },
-    openTab: (tab) => setActiveTab(tab, { focusTab: true }),
+    openTab: (tab) => openTab(tab, { focusTab: true }),
     resume: () => resumeLastLesson(),
     getRecents: () => recentUnits(),
     getResume: () => {
@@ -2297,17 +2177,26 @@ async function init() {
         label: `${gradeLabel(last.grade)} · ${last.subject} · ${last.lessonTitle || last.lessonId}`,
       };
     },
-    focusPicker: () => {
-      state.selectorCollapsed = false;
-      syncSummaryBar();
-      $("#unitSelectorShell")?.scrollIntoView({ block: "start" });
-      $("#gradeRibbon [data-grade]")?.focus({ preventScroll: true });
-    },
     announce,
     startHereHost: () => $("#startHere"),
   });
 
-  // Check if URL is /bcpss-teachers/plan/{id}
+  window.addEventListener("popstate", openFromUrl);
+  await openFromUrl();
+}
+
+/** Open whatever the address bar names: a shared plan, a unit, a grade, or the picker. */
+async function openFromUrl() {
+  restoringFromHistory = true;
+  try {
+    await hydrateFromUrl();
+  } finally {
+    restoringFromHistory = false;
+  }
+}
+
+async function hydrateFromUrl() {
+  // A shared plan: /bcpss-teachers/plan/{id}
   const planMatch = window.location.pathname.match(/^\/bcpss-teachers\/plan\/([^/]+)\/?$/);
   if (planMatch) {
     setActiveTab("overview");
@@ -2315,7 +2204,7 @@ async function init() {
     return;
   }
 
-  // Otherwise hydrate from URL query params with defaults
+  leavePlan();
   const q = new URLSearchParams(window.location.search);
   const qGrade = q.get("grade");
   const qSubject = q.get("subject");
@@ -2325,23 +2214,13 @@ async function init() {
   const qWida = q.get("wida");
   const qTab = q.get("tab");
 
-  if (qGrade && GRADES.includes(qGrade)) state.grade = qGrade;
-  if (qSubject && SUBJECTS.includes(qSubject)) state.subject = qSubject;
-  if (qWida && WIDA_TIERS.some((t) => t.key === qWida)) state.wida = qWida;
-  if (qTab) {
-    const lowerTab = qTab.toLowerCase();
-    if (lowerTab === "deconstruct") {
-      state.tab = "family";
-      state.familySubview = "deconstruct";
-    } else if (lowerTab === "evidence") {
-      state.tab = "family";
-      state.familySubview = "evidence";
-    } else if (TAB_ALIASES[lowerTab]) {
-      state.tab = TAB_ALIASES[lowerTab];
-    } else if (VALID_TABS.includes(lowerTab)) {
-      state.tab = lowerTab;
-    }
-  }
+  state.grade = GRADES.includes(qGrade) ? qGrade : "";
+  state.subject = SUBJECTS.includes(qSubject) ? qSubject : "";
+  if (WIDA_TIERS.some((t) => t.key === qWida)) state.wida = qWida;
+  state.tab = resolveView(qTab).id;
+  state.unitId = "";
+  state.lessonId = "";
+  state.detail = null;
 
   // Support direct ?unit=<id> deep links even when grade/subject are omitted
   if (qUnitId && !hasSelection()) {
@@ -2350,7 +2229,6 @@ async function init() {
       if (detail?.unit) {
         state.grade = String(detail.unit.grade);
         state.subject = detail.unit.subject;
-        state.detail = detail;
       }
     } catch {
       // Fall through to standard selection prompt
@@ -2360,11 +2238,10 @@ async function init() {
   $("#gradeSelect").value = state.grade;
   updateSubjectLabels();
   $("#subjectSelect").value = state.subject;
-  setActiveTab(state.tab);
+  resetUnitFilters();
 
   if (state.grade) await loadUnits(qUnitId, qLessonId);
   else showSelectionPrompt();
-  syncStartHere();
 }
 
 async function syncPinUnitButton(unitId) {
@@ -2377,11 +2254,11 @@ async function syncPinUnitButton(unitId) {
     btn.setAttribute("aria-pressed", "true");
     if (lbl)
       lbl.textContent = manifest.bytes
-        ? `Pinned Offline (${formatBytes(manifest.bytes)})`
-        : "Pinned Offline";
+        ? `Saved offline (${formatBytes(manifest.bytes)})`
+        : "Saved offline";
   } else {
     btn.setAttribute("aria-pressed", "false");
-    if (lbl) lbl.textContent = "Save Offline";
+    if (lbl) lbl.textContent = "Save offline";
   }
 }
 
