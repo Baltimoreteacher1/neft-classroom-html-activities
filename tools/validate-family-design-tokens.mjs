@@ -163,7 +163,7 @@ function selfTests() {
     drift.problems.filter((p) => /differ/.test(p)),
   );
   const brand = buildReport({
-    css: good.replace("--fm-surface: light-dark(#f7f4ec", "--fm-surface: light-dark(#f7f4ed"),
+    css: good.replace("--fm-text: light-dark(#24323f", "--fm-text: light-dark(#24323e"),
   });
   fired(
     "brand drift",
@@ -180,7 +180,7 @@ function selfTests() {
   const idx = colorIndex(light, familyOf, 4);
   const clean = {
     elements: 900,
-    colors: { "rgba(36, 50, 63, 1)": 1, "rgba(247, 244, 236, 1)": 1 },
+    colors: { "rgba(36, 50, 63, 1)": 1, "rgba(242, 245, 248, 1)": 1 },
     sizes: ["13px", "16px"],
     radii: ["8px"],
     shadows: [],

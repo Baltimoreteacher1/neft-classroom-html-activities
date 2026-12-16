@@ -354,7 +354,6 @@ export function forbiddenHueTokens(modes) {
 
 // [family token, engine tokens.json color key | null, note]
 export const BRAND_LINKS = [
-  ["surface", "canvas"],
   ["raised", "white"],
   ["inverse", "navy"],
   ["text", "text"],
@@ -366,6 +365,11 @@ export const BRAND_LINKS = [
   ["error", "error"],
 ];
 export const BRAND_ADJUSTED = [
+  [
+    "surface",
+    "canvas",
+    "cooler paper (#f2f5f8) chosen for family pages 2026-12-16; the engine canvas stays warm",
+  ],
   ["accent-ink", "tealInk", "darker so it holds 4.5:1 on the inset surface as well as paper"],
   [
     "highlight-ink",

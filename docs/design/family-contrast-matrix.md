@@ -18,7 +18,6 @@ theme (the browser substitutes the system palette), so it is verified in a brows
 
 | Family token | Engine key | Family value | Engine value | Status |
 |---|---|---|---|---|
-| `--fm-surface` | canvas | `#f7f4ec` | `#f7f4ec` | same |
 | `--fm-raised` | white | `#ffffff` | `#ffffff` | same |
 | `--fm-inverse` | navy | `#17324d` | `#17324d` | same |
 | `--fm-text` | text | `#24323f` | `#24323f` | same |
@@ -28,6 +27,7 @@ theme (the browser substitutes the system palette), so it is verified in a brows
 | `--fm-highlight` | amber | `#f2c15b` | `#f2c15b` | same |
 | `--fm-success` | success | `#0f7c4a` | `#0f7c4a` | same |
 | `--fm-error` | error | `#b3402a` | `#b3402a` | same |
+| `--fm-surface` | canvas | `#f2f5f8` | `#f7f4ec` | adjusted: cooler paper (#f2f5f8) chosen for family pages 2026-12-16; the engine canvas stays warm |
 | `--fm-accent-ink` | tealInk | `#136e6b` | `#177b78` | adjusted: darker so it holds 4.5:1 on the inset surface as well as paper |
 | `--fm-highlight-ink` | amberInk | `#7a5f28` | `#886c33` | adjusted: darker so it holds 4.5:1 on paper (was 4.51, one rounding from failing) |
 | `--fm-success-ink` | success | `#0b6b40` | `#0f7c4a` | adjusted: darker so text on its own tint holds 4.5:1 (was exactly 4.50) |
@@ -38,19 +38,19 @@ theme (the browser substitutes the system palette), so it is verified in a brows
 
 | Foreground | Background | Ratio | Needs | Pass | Used for |
 |---|---|---:|---:|:-:|---|
-| text `#24323f` | surface `#f7f4ec` | 11.92 | 4.5 | yes | body copy on surface |
-| text-muted `#4a555e` | surface `#f7f4ec` | 6.94 | 4.5 | yes | secondary text on surface |
-| accent-ink `#136e6b` | surface `#f7f4ec` | 5.51 | 4.5 | yes | links and teal text on surface |
-| highlight-ink `#7a5f28` | surface `#f7f4ec` | 5.47 | 4.5 | yes | amber-toned text on surface |
-| success-ink `#0b6b40` | surface `#f7f4ec` | 5.99 | 4.5 | yes | success text on surface |
-| error-ink `#a63a25` | surface `#f7f4ec` | 5.87 | 4.5 | yes | fault text on surface |
-| info-ink `#1f4d80` | surface `#f7f4ec` | 7.86 | 4.5 | yes | info text on surface |
-| border-strong `#65717c` | surface `#f7f4ec` | 4.54 | 3 | yes | input and control edge on surface |
-| focus `#17324d` | surface `#f7f4ec` | 11.94 | 3 | yes | focus ring on surface |
-| primary `#17324d` | surface `#f7f4ec` | 11.94 | 3 | yes | primary button edge on surface |
-| accent-ink `#136e6b` | surface `#f7f4ec` | 5.51 | 3 | yes | teal graphic on surface |
-| success `#0f7c4a` | surface `#f7f4ec` | 4.77 | 3 | yes | success mark on surface |
-| error `#b3402a` | surface `#f7f4ec` | 5.19 | 3 | yes | fault mark on surface |
+| text `#24323f` | surface `#f2f5f8` | 11.97 | 4.5 | yes | body copy on surface |
+| text-muted `#4a555e` | surface `#f2f5f8` | 6.97 | 4.5 | yes | secondary text on surface |
+| accent-ink `#136e6b` | surface `#f2f5f8` | 5.53 | 4.5 | yes | links and teal text on surface |
+| highlight-ink `#7a5f28` | surface `#f2f5f8` | 5.49 | 4.5 | yes | amber-toned text on surface |
+| success-ink `#0b6b40` | surface `#f2f5f8` | 6.01 | 4.5 | yes | success text on surface |
+| error-ink `#a63a25` | surface `#f2f5f8` | 5.90 | 4.5 | yes | fault text on surface |
+| info-ink `#1f4d80` | surface `#f2f5f8` | 7.89 | 4.5 | yes | info text on surface |
+| border-strong `#65717c` | surface `#f2f5f8` | 4.56 | 3 | yes | input and control edge on surface |
+| focus `#17324d` | surface `#f2f5f8` | 12.00 | 3 | yes | focus ring on surface |
+| primary `#17324d` | surface `#f2f5f8` | 12.00 | 3 | yes | primary button edge on surface |
+| accent-ink `#136e6b` | surface `#f2f5f8` | 5.53 | 3 | yes | teal graphic on surface |
+| success `#0f7c4a` | surface `#f2f5f8` | 4.80 | 3 | yes | success mark on surface |
+| error `#b3402a` | surface `#f2f5f8` | 5.21 | 3 | yes | fault mark on surface |
 | text `#24323f` | raised `#ffffff` | 13.10 | 4.5 | yes | body copy on raised |
 | text-muted `#4a555e` | raised `#ffffff` | 7.63 | 4.5 | yes | secondary text on raised |
 | accent-ink `#136e6b` | raised `#ffffff` | 6.05 | 4.5 | yes | links and teal text on raised |
@@ -101,85 +101,85 @@ theme (the browser substitutes the system palette), so it is verified in a brows
 | info-ink `#1f4d80` | info-tint `#e3e9ef` | 7.06 | 4.5 | yes | info-ink on its tint (chips, callouts, feedback) |
 | text `#24323f` | info-tint `#e3e9ef` | 10.71 | 4.5 | yes | body copy on info-tint |
 | text-muted `#4a555e` | info-tint `#e3e9ef` | 6.24 | 4.5 | yes | secondary text on info-tint |
-| unit-1-ink `#14532d` | surface `#f7f4ec` | 8.29 | 4.5 | yes | unit 1 ink on surface |
+| unit-1-ink `#14532d` | surface `#f2f5f8` | 8.33 | 4.5 | yes | unit 1 ink on surface |
 | unit-1-ink `#14532d` | raised `#ffffff` | 9.11 | 4.5 | yes | unit 1 ink on raised |
 | unit-1-ink `#14532d` | sunken `#ffe8b8` | 7.59 | 4.5 | yes | unit 1 ink on sunken |
 | unit-1-ink `#14532d` | unit-1-tint `#cff3d9` | 7.58 | 4.5 | yes | unit 1 ink on its band |
 | text `#24323f` | unit-1-tint `#cff3d9` | 10.90 | 4.5 | yes | body copy on unit 1 band |
 | text-muted `#4a555e` | unit-1-tint `#cff3d9` | 6.35 | 4.5 | yes | secondary text on unit 1 band |
-| unit-1-accent `#0f9949` | surface `#f7f4ec` | 3.37 | 3 | yes | unit 1 accent graphic on surface |
+| unit-1-accent `#0f9949` | surface `#f2f5f8` | 3.38 | 3 | yes | unit 1 accent graphic on surface |
 | unit-1-accent `#0f9949` | raised `#ffffff` | 3.70 | 3 | yes | unit 1 accent graphic on raised |
-| unit-2-ink `#17327a` | surface `#f7f4ec` | 10.77 | 4.5 | yes | unit 2 ink on surface |
+| unit-2-ink `#17327a` | surface `#f2f5f8` | 10.82 | 4.5 | yes | unit 2 ink on surface |
 | unit-2-ink `#17327a` | raised `#ffffff` | 11.84 | 4.5 | yes | unit 2 ink on raised |
 | unit-2-ink `#17327a` | sunken `#ffe8b8` | 9.86 | 4.5 | yes | unit 2 ink on sunken |
 | unit-2-ink `#17327a` | unit-2-tint `#d3e4ff` | 9.20 | 4.5 | yes | unit 2 ink on its band |
 | text `#24323f` | unit-2-tint `#d3e4ff` | 10.18 | 4.5 | yes | body copy on unit 2 band |
 | text-muted `#4a555e` | unit-2-tint `#d3e4ff` | 5.93 | 4.5 | yes | secondary text on unit 2 band |
-| unit-2-accent `#1652de` | surface `#f7f4ec` | 5.80 | 3 | yes | unit 2 accent graphic on surface |
+| unit-2-accent `#1652de` | surface `#f2f5f8` | 5.82 | 3 | yes | unit 2 accent graphic on surface |
 | unit-2-accent `#1652de` | raised `#ffffff` | 6.37 | 3 | yes | unit 2 accent graphic on raised |
-| unit-3-ink `#8a2f08` | surface `#f7f4ec` | 7.67 | 4.5 | yes | unit 3 ink on surface |
+| unit-3-ink `#8a2f08` | surface `#f2f5f8` | 7.71 | 4.5 | yes | unit 3 ink on surface |
 | unit-3-ink `#8a2f08` | raised `#ffffff` | 8.43 | 4.5 | yes | unit 3 ink on raised |
 | unit-3-ink `#8a2f08` | sunken `#ffe8b8` | 7.02 | 4.5 | yes | unit 3 ink on sunken |
 | unit-3-ink `#8a2f08` | unit-3-tint `#ffd9bf` | 6.40 | 4.5 | yes | unit 3 ink on its band |
 | text `#24323f` | unit-3-tint `#ffd9bf` | 9.94 | 4.5 | yes | body copy on unit 3 band |
 | text-muted `#4a555e` | unit-3-tint `#ffd9bf` | 5.79 | 4.5 | yes | secondary text on unit 3 band |
-| unit-3-accent `#dd5f16` | surface `#f7f4ec` | 3.34 | 3 | yes | unit 3 accent graphic on surface |
+| unit-3-accent `#dd5f16` | surface `#f2f5f8` | 3.35 | 3 | yes | unit 3 accent graphic on surface |
 | unit-3-accent `#dd5f16` | raised `#ffffff` | 3.67 | 3 | yes | unit 3 accent graphic on raised |
-| unit-4-ink `#0b5563` | surface `#f7f4ec` | 7.66 | 4.5 | yes | unit 4 ink on surface |
+| unit-4-ink `#0b5563` | surface `#f2f5f8` | 7.70 | 4.5 | yes | unit 4 ink on surface |
 | unit-4-ink `#0b5563` | raised `#ffffff` | 8.42 | 4.5 | yes | unit 4 ink on raised |
 | unit-4-ink `#0b5563` | sunken `#ffe8b8` | 7.01 | 4.5 | yes | unit 4 ink on sunken |
 | unit-4-ink `#0b5563` | unit-4-tint `#c9f0f6` | 6.93 | 4.5 | yes | unit 4 ink on its band |
 | text `#24323f` | unit-4-tint `#c9f0f6` | 10.78 | 4.5 | yes | body copy on unit 4 band |
 | text-muted `#4a555e` | unit-4-tint `#c9f0f6` | 6.28 | 4.5 | yes | secondary text on unit 4 band |
-| unit-4-accent `#0c687b` | surface `#f7f4ec` | 5.82 | 3 | yes | unit 4 accent graphic on surface |
+| unit-4-accent `#0c687b` | surface `#f2f5f8` | 5.85 | 3 | yes | unit 4 accent graphic on surface |
 | unit-4-accent `#0c687b` | raised `#ffffff` | 6.40 | 3 | yes | unit 4 accent graphic on raised |
-| unit-5-ink `#6b4a00` | surface `#f7f4ec` | 7.34 | 4.5 | yes | unit 5 ink on surface |
+| unit-5-ink `#6b4a00` | surface `#f2f5f8` | 7.37 | 4.5 | yes | unit 5 ink on surface |
 | unit-5-ink `#6b4a00` | raised `#ffffff` | 8.06 | 4.5 | yes | unit 5 ink on raised |
 | unit-5-ink `#6b4a00` | sunken `#ffe8b8` | 6.71 | 4.5 | yes | unit 5 ink on sunken |
 | unit-5-ink `#6b4a00` | unit-5-tint `#ffefb0` | 7.00 | 4.5 | yes | unit 5 ink on its band |
 | text `#24323f` | unit-5-tint `#ffefb0` | 11.37 | 4.5 | yes | body copy on unit 5 band |
 | text-muted `#4a555e` | unit-5-tint `#ffefb0` | 6.62 | 4.5 | yes | secondary text on unit 5 band |
-| unit-5-accent `#a77f11` | surface `#f7f4ec` | 3.36 | 3 | yes | unit 5 accent graphic on surface |
+| unit-5-accent `#a77f11` | surface `#f2f5f8` | 3.37 | 3 | yes | unit 5 accent graphic on surface |
 | unit-5-accent `#a77f11` | raised `#ffffff` | 3.69 | 3 | yes | unit 5 accent graphic on raised |
-| unit-6-ink `#8b1d14` | surface `#f7f4ec` | 8.37 | 4.5 | yes | unit 6 ink on surface |
+| unit-6-ink `#8b1d14` | surface `#f2f5f8` | 8.40 | 4.5 | yes | unit 6 ink on surface |
 | unit-6-ink `#8b1d14` | raised `#ffffff` | 9.20 | 4.5 | yes | unit 6 ink on raised |
 | unit-6-ink `#8b1d14` | sunken `#ffe8b8` | 7.66 | 4.5 | yes | unit 6 ink on sunken |
 | unit-6-ink `#8b1d14` | unit-6-tint `#ffd3cc` | 6.76 | 4.5 | yes | unit 6 ink on its band |
 | text `#24323f` | unit-6-tint `#ffd3cc` | 9.63 | 4.5 | yes | body copy on unit 6 band |
 | text-muted `#4a555e` | unit-6-tint `#ffd3cc` | 5.61 | 4.5 | yes | secondary text on unit 6 band |
-| unit-6-accent `#b92312` | surface `#f7f4ec` | 5.77 | 3 | yes | unit 6 accent graphic on surface |
+| unit-6-accent `#b92312` | surface `#f2f5f8` | 5.79 | 3 | yes | unit 6 accent graphic on surface |
 | unit-6-accent `#b92312` | raised `#ffffff` | 6.34 | 3 | yes | unit 6 accent graphic on raised |
-| unit-7-ink `#124b7a` | surface `#f7f4ec` | 8.26 | 4.5 | yes | unit 7 ink on surface |
+| unit-7-ink `#124b7a` | surface `#f2f5f8` | 8.30 | 4.5 | yes | unit 7 ink on surface |
 | unit-7-ink `#124b7a` | raised `#ffffff` | 9.08 | 4.5 | yes | unit 7 ink on raised |
 | unit-7-ink `#124b7a` | sunken `#ffe8b8` | 7.56 | 4.5 | yes | unit 7 ink on sunken |
 | unit-7-ink `#124b7a` | unit-7-tint `#d0eaff` | 7.30 | 4.5 | yes | unit 7 ink on its band |
 | text `#24323f` | unit-7-tint `#d0eaff` | 10.54 | 4.5 | yes | body copy on unit 7 band |
 | text-muted `#4a555e` | unit-7-tint `#d0eaff` | 6.14 | 4.5 | yes | secondary text on unit 7 band |
-| unit-7-accent `#168add` | surface `#f7f4ec` | 3.34 | 3 | yes | unit 7 accent graphic on surface |
+| unit-7-accent `#168add` | surface `#f2f5f8` | 3.36 | 3 | yes | unit 7 accent graphic on surface |
 | unit-7-accent `#168add` | raised `#ffffff` | 3.68 | 3 | yes | unit 7 accent graphic on raised |
-| unit-8-ink `#3a5f10` | surface `#f7f4ec` | 6.77 | 4.5 | yes | unit 8 ink on surface |
+| unit-8-ink `#3a5f10` | surface `#f2f5f8` | 6.80 | 4.5 | yes | unit 8 ink on surface |
 | unit-8-ink `#3a5f10` | raised `#ffffff` | 7.44 | 4.5 | yes | unit 8 ink on raised |
 | unit-8-ink `#3a5f10` | sunken `#ffe8b8` | 6.19 | 4.5 | yes | unit 8 ink on sunken |
 | unit-8-ink `#3a5f10` | unit-8-tint `#e2f5c4` | 6.41 | 4.5 | yes | unit 8 ink on its band |
 | text `#24323f` | unit-8-tint `#e2f5c4` | 11.29 | 4.5 | yes | body copy on unit 8 band |
 | text-muted `#4a555e` | unit-8-tint `#e2f5c4` | 6.57 | 4.5 | yes | secondary text on unit 8 band |
-| unit-8-accent `#386c0b` | surface `#f7f4ec` | 5.76 | 3 | yes | unit 8 accent graphic on surface |
+| unit-8-accent `#386c0b` | surface `#f2f5f8` | 5.78 | 3 | yes | unit 8 accent graphic on surface |
 | unit-8-accent `#386c0b` | raised `#ffffff` | 6.33 | 3 | yes | unit 8 accent graphic on raised |
-| unit-9-ink `#0b5e55` | surface `#f7f4ec` | 6.96 | 4.5 | yes | unit 9 ink on surface |
+| unit-9-ink `#0b5e55` | surface `#f2f5f8` | 6.99 | 4.5 | yes | unit 9 ink on surface |
 | unit-9-ink `#0b5e55` | raised `#ffffff` | 7.65 | 4.5 | yes | unit 9 ink on raised |
 | unit-9-ink `#0b5e55` | sunken `#ffe8b8` | 6.37 | 4.5 | yes | unit 9 ink on sunken |
 | unit-9-ink `#0b5e55` | unit-9-tint `#c8f5ee` | 6.46 | 4.5 | yes | unit 9 ink on its band |
 | text `#24323f` | unit-9-tint `#c8f5ee` | 11.07 | 4.5 | yes | body copy on unit 9 band |
 | text-muted `#4a555e` | unit-9-tint `#c8f5ee` | 6.45 | 4.5 | yes | secondary text on unit 9 band |
-| unit-9-accent `#0f967b` | surface `#f7f4ec` | 3.37 | 3 | yes | unit 9 accent graphic on surface |
+| unit-9-accent `#0f967b` | surface `#f2f5f8` | 3.39 | 3 | yes | unit 9 accent graphic on surface |
 | unit-9-accent `#0f967b` | raised `#ffffff` | 3.70 | 3 | yes | unit 9 accent graphic on raised |
-| unit-10-ink `#464f5c` | surface `#f7f4ec` | 7.54 | 4.5 | yes | unit 10 ink on surface |
+| unit-10-ink `#464f5c` | surface `#f2f5f8` | 7.58 | 4.5 | yes | unit 10 ink on surface |
 | unit-10-ink `#464f5c` | raised `#ffffff` | 8.29 | 4.5 | yes | unit 10 ink on raised |
 | unit-10-ink `#464f5c` | sunken `#ffe8b8` | 6.90 | 4.5 | yes | unit 10 ink on sunken |
 | unit-10-ink `#464f5c` | unit-10-tint `#e2e1dc` | 6.33 | 4.5 | yes | unit 10 ink on its band |
 | text `#24323f` | unit-10-tint `#e2e1dc` | 10.00 | 4.5 | yes | body copy on unit 10 band |
 | text-muted `#4a555e` | unit-10-tint `#e2e1dc` | 5.83 | 4.5 | yes | secondary text on unit 10 band |
-| unit-10-accent `#515c6b` | surface `#f7f4ec` | 6.18 | 3 | yes | unit 10 accent graphic on surface |
+| unit-10-accent `#515c6b` | surface `#f2f5f8` | 6.20 | 3 | yes | unit 10 accent graphic on surface |
 | unit-10-accent `#515c6b` | raised `#ffffff` | 6.79 | 3 | yes | unit 10 accent graphic on raised |
 
 ## Dark theme
