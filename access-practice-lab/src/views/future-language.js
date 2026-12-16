@@ -193,6 +193,7 @@ const ui = {
   modality: {}, // missionId -> "written" | "spoken"
   recordingMission: "",
   supportTierOverride: {}, // missionId -> 1 | 2 | 3
+  stepAt: {}, // missionId -> index of the step the student last jumped to
   tierLinkApplied: "", // "<missionId>:<tier>" of the ?tier= link already applied
   copyStatus: "",
   worldChoice: {}, // missionId -> option/claim id chosen in a world-simulation mission
@@ -369,7 +370,7 @@ function stepTrackerHTML(I, steps) {
         class="fl-step${isDone ? " is-done" : ""}${isNow ? " is-now" : ""}"
         ${isNow ? 'aria-current="step"' : ""}
       >
-        <button type="button" class="fl-step-btn" data-fl-jump="${STEP_TARGET[id]}">
+        <button type="button" class="fl-step-btn" data-fl-jump="${STEP_TARGET[id]}" data-fl-step="${i}">
           <span class="fl-step-dot" aria-hidden="true">${isDone ? "✓" : i + 1}</span>
           <span class="fl-step-name">${I.T(en, es)}</span>
           ${isDone ? html`<span class="visually-hidden">${I.S("(done)", "(hecho)")}</span>` : ""}
@@ -379,22 +380,50 @@ function stepTrackerHTML(I, steps) {
   </ol>`;
 }
 
-// A thin bar that always names the one next action, so a student never has to hunt down a five-screen page.
-function nextStepBarHTML(I, steps) {
-  const index = STEPS.findIndex(([sid]) => sid === steps.current);
-  const [id, en, es] =
-    index >= 0 ? STEPS[index] : ["done", "Look back at your work", "Mira tu trabajo"];
-  const target = STEP_TARGET[id] || "flResponseBox";
-  return html`<div class="fl-nextstep no-print">
+// A thin bar that always names where the student is and gives Back and Next, so nobody has to hunt down a five-screen page.
+// `at` is the step the student last jumped to; until they jump, it is the first step still to do.
+function stepAtFor(missionId, steps) {
+  const current = STEPS.findIndex(([sid]) => sid === steps.current);
+  const jumped = ui.stepAt[missionId];
+  const started = jumped !== undefined && current >= 0 && jumped >= current;
+  return { current, started, at: started ? jumped : current };
+}
+
+function nextStepBarHTML(I, steps, missionId) {
+  const { current, started, at } = stepAtFor(missionId, steps);
+  if (current < 0)
+    return html`<div class="fl-nextstep no-print" id="flNextBar">
+      <p class="fl-nextstep-label">
+        <span class="fl-nextstep-count">${I.T("All steps done", "Todos los pasos hechos")}</span>
+        <strong>${I.T("Look back at your work", "Mira tu trabajo")}</strong>
+      </p>
+      <button type="button" class="fl-primary-btn fl-nextstep-go" data-fl-jump="${STEP_TARGET.look}" data-fl-step="0">
+        ${I.T("Back to the top of the mission", "Volver al inicio de la misión")}
+      </button>
+    </div>`;
+  const [, en, es] = STEPS[at];
+  const prev = at > 0 ? STEPS[at - 1] : null;
+  const nextIdx = started ? at + 1 : at;
+  const next = STEPS[nextIdx] || null;
+  return html`<div class="fl-nextstep no-print" id="flNextBar">
+    ${
+      prev
+        ? html`<button type="button" class="fl-secondary-btn fl-nextstep-back" data-fl-jump="${STEP_TARGET[prev[0]]}" data-fl-step="${at - 1}">
+            ${icon("arrow-left")} ${I.T("Back", "Atrás")}
+          </button>`
+        : ""
+    }
     <p class="fl-nextstep-label">
-      <span class="fl-nextstep-count"
-        >${index >= 0 ? I.T(`Step ${index + 1} of ${STEPS.length}`, `Paso ${index + 1} de ${STEPS.length}`) : I.T("All steps done", "Todos los pasos hechos")}</span
-      >
+      <span class="fl-nextstep-count">${I.T(`Step ${at + 1} of ${STEPS.length}`, `Paso ${at + 1} de ${STEPS.length}`)}</span>
       <strong>${I.T(en, es)}</strong>
     </p>
-    <button type="button" class="fl-primary-btn fl-nextstep-go" data-fl-jump="${target}">
-      ${I.T("Take me there", "Llévame")} ${icon("arrow-right")}
-    </button>
+    ${
+      next
+        ? html`<button type="button" class="fl-primary-btn fl-nextstep-go" data-fl-jump="${STEP_TARGET[next[0]]}" data-fl-step="${nextIdx}">
+            ${started ? I.T(`Next: ${next[1]}`, `Siguiente: ${next[2]}`) : I.T("Take me there", "Llévame")} ${icon("arrow-right")}
+          </button>`
+        : ""
+    }
   </div>`;
 }
 
@@ -1043,7 +1072,7 @@ ${savedDraft.draft || ""}</textarea>
         })}
       </div>
     </div>
-    ${nextStepBarHTML(I, steps)}
+    ${nextStepBarHTML(I, steps, mission.id)}
   </article>`;
 }
 
@@ -1216,45 +1245,18 @@ export async function render(ctx) {
         ${
           inMission
             ? html`<header class="fl-studio-bar">
+                <button type="button" class="fl-back-btn" data-fl-tab="explore">
+                  ${icon("arrow-left")} ${I.T("All missions", "Todas las misiones")}
+                </button>
                 <div class="fl-studio-left">
                   <h1 class="fl-studio-badge" tabindex="-1">
                     ${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio del Futuro")}
                   </h1>
                   <span class="fl-studio-band">${I.T(bInfo.labelEn, bInfo.labelEs)}</span>
                 </div>
-                <div
-                  class="fl-tabs fl-tabs--light"
-                  role="tablist"
-                  aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    class="fl-tab"
-                    aria-selected="false"
-                    data-fl-tab="explore"
-                  >
-                    ${I.T("All missions", "Todas las misiones")}
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    class="fl-tab is-active"
-                    aria-selected="true"
-                    data-fl-tab="mission"
-                  >
-                    ${I.T("Current Mission", "Misión actual")}
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    class="fl-tab"
-                    aria-selected="false"
-                    data-fl-tab="passport"
-                  >
-                    ${I.T("Passport", "Pasaporte")}
-                  </button>
-                </div>
+                <button type="button" class="fl-secondary-btn fl-studio-passport" data-fl-tab="passport">
+                  ${I.T("My Passport", "Mi Pasaporte")}
+                </button>
                 ${sfxToggleHTML(I)}
               </header>`
             : ui.tab === "explore"
@@ -2060,6 +2062,17 @@ export async function onClick(e, ctx) {
   if (jumpBtn) {
     const target = document.getElementById(jumpBtn.dataset.flJump);
     if (target) {
+      if (jumpBtn.dataset.flStep !== undefined && ui.activeMissionId) {
+        ui.stepAt[ui.activeMissionId] = Number(jumpBtn.dataset.flStep);
+        const m = missionById(ui.activeMissionId);
+        const bar = document.getElementById("flNextBar");
+        if (m && bar) {
+          const st = loadFutureState();
+          const steps = stepState(m, st.activeDrafts[m.id] || {}, ui.lastEval[m.id] || null);
+          bar.outerHTML = toHtml(nextStepBarHTML(i18nFor(ctx), steps, m.id));
+          document.querySelector("#flNextBar .fl-nextstep-go")?.focus({ preventScroll: true });
+        }
+      }
       if (!target.matches("textarea, input, button")) target.setAttribute("tabindex", "-1");
       // A panel taller than the screen starts at its top; a short one is centred.
       const tall = target.getBoundingClientRect().height > window.innerHeight * 0.8;
