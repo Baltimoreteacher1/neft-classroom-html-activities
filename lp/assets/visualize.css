@@ -12,6 +12,12 @@
   box-shadow: 0 -6px 20px rgb(0 0 0 / 14%);
   font-size: 0.8em;
 }
+:root:has(> body.viz-has) {
+  scroll-padding-bottom: calc(4.5rem + var(--viz-bottom, 0px));
+}
+:root:has(> body.viz-docked) {
+  scroll-padding-bottom: calc(min(52vh, 34rem) + 1rem + var(--viz-bottom, 0px));
+}
 body.viz-has {
   padding-bottom: calc(3.5rem + var(--viz-bottom, 0px));
 }

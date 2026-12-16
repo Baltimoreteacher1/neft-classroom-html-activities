@@ -646,6 +646,11 @@ main {
   inset: 0;
   border-radius: var(--radius);
 }
+/* A real button inside a stretched-link card sits above the stretch, so it can be focused and seen. */
+.card:has(.card-link) .btn {
+  position: relative;
+  z-index: 1;
+}
 .card:has(.card-link:hover) {
   border-color: var(--line-strong);
 }
@@ -754,7 +759,7 @@ main {
   font-size: var(--fs-xs);
   font-weight: 600;
   line-height: 1.6;
-  white-space: nowrap;
+  max-inline-size: 100%;
 }
 .chip.teal {
   background: var(--teal-tint);
@@ -1108,8 +1113,9 @@ tr:last-child td {
   margin-bottom: 4px;
 }
 .site-footer a {
-  display: inline-block;
-  padding-block: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
 }
 .disclaimer {
   margin-top: var(--s3);
@@ -2691,6 +2697,7 @@ main.has-hero {
 }
 .meta .chip {
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 80rem) {
   .brand small {
@@ -3769,6 +3776,9 @@ main.has-hero {
 .at-tool-row.is-flagship .at-row-go {
   color: var(--on-dark-listen);
 }
+:root[data-a11y-theme] .at-tool-row:not(.is-flagship) .at-row-go {
+  color: var(--text);
+}
 @media (max-width: 62rem) {
   .at-tools {
     grid-template-columns: 1fr;
@@ -3776,7 +3786,7 @@ main.has-hero {
 }
 @media (max-width: 40rem) {
   .at-tool-row {
-    grid-template-columns: 6rem minmax(0, 1fr);
+    grid-template-columns: min(6rem, 30%) minmax(0, 1fr);
   }
   .at-tool-row .at-row-go {
     display: none;
@@ -3885,6 +3895,9 @@ main.has-hero {
   font-size: var(--fs-sm);
 }
 @media (max-width: 52rem) {
+  .at-subjects {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .at-subject:nth-child(n) {
     grid-column: 1 / -1;
   }
@@ -4409,6 +4422,10 @@ main.has-hero {
   padding-top: var(--s2);
 }
 @media (max-width: 52rem) {
+  /* One track, not twelve: eleven empty gaps outgrow a phone at large text sizes. */
+  .at-doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .at-door:nth-child(n) {
     grid-column: 1 / -1;
     grid-row: auto;
@@ -8051,6 +8068,7 @@ mark.lang-conn {
 }
 .lp-vocab-card {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s2);
   align-items: flex-start;
   min-width: 0;
@@ -8072,12 +8090,14 @@ mark.lang-conn {
   line-height: 1;
 }
 .lp-vocab-body {
+  flex: 1 1 8rem;
   min-width: 0;
 }
 .lp-vocab-term {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: var(--fs-md);
 }

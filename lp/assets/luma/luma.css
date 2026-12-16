@@ -2736,6 +2736,17 @@
   color: var(--muted, #4a5a6a);
   font-size: 0.875rem;
 }
+/* Access-profile themes repaint the page; the guide buttons follow instead of staying white. */
+:root[data-a11y-theme] .luma-guide-btn {
+  background: var(--surface);
+  color: var(--text);
+}
+:root[data-a11y-theme] .luma-guide-btn:not([aria-pressed="true"]) {
+  border-color: var(--line-strong);
+}
+:root[data-a11y-theme] .luma-guide-btn:hover {
+  background: var(--surface-2);
+}
 .luma-guides-stage {
   margin-top: 16px;
 }
@@ -3294,6 +3305,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
+}
+/* The family tool cards keep their own light palette in every theme, so their text colours are fixed too. */
+.fam-q-count {
+  color: #2b445d;
+  font-weight: 600;
 }
 .fam-q-list {
   list-style: none;
