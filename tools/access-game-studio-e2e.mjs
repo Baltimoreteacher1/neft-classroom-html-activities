@@ -197,7 +197,9 @@ try {
       await page.goto(`${base}/access-practice-lab/Writing/A?grades=${band}`, {
         waitUntil: "networkidle",
       });
-      await page.waitForSelector("#roomGamesTitle");
+      // Room games sit under the "More for <domain>" disclosure since the simplified skill room (1319ff7ed5).
+      await page.click(".rm-more > summary");
+      await page.waitForSelector("#roomGamesTitle", { state: "visible" });
       assert.ok(
         await page.locator(".room-games-list a").count(),
         "skill room should link relevant games",
