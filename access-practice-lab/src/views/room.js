@@ -162,7 +162,7 @@ export async function render(ctx) {
 
   const packetBase = `${band === "3-5" ? "g3-5-" : ""}${domain}-${level}`.replace(/\s+/g, "");
   // K–3 bands print their writing from each activity and have their own games on the early home.
-  const skillGames = isEarlyBand(band) ? [] : GAMES.filter((game) => game.skills.includes(domain)).slice(0, 3);
+  const skillGames = GAMES.filter((game) => game.obj[band] && game.skills.includes(domain)).slice(0, 3);
   const isTeacher = readAudience() === "teacher";
   const hasPath = CONTEXT_LAB_DOMAINS.includes(domain);
   const labHref = `${BASE}/domain-lab/${domain}?grades=${band}`;

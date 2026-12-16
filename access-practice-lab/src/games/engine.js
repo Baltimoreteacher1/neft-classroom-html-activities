@@ -52,6 +52,9 @@ export function mixChoices(choices, answerIndex, random) {
   return { choices: order.map((i) => choices[i]), answer: order.indexOf(answerIndex) };
 }
 
+/** Bands to validate: grades 3-5 and 6-8 always, plus each early band (K, 1, 2-3) the file has content for. */
+export const contentBands = (content) => ["K", "1", "2-3", "3-5", "6-8"].filter((b) => ["3-5", "6-8"].includes(b) || content.bands?.[b]);
+
 // ── round bookkeeping: the standard loop ──────────────────────────────────────────────────
 export const newRound = () => ({ tries: 0, h: 0, status: "open", revised: false, picks: [] });
 /**

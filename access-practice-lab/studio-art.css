@@ -1,0 +1,30 @@
+/* One artwork with a look-closely question, beside a language task (src/lang/studio-art.js). */
+.sart {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: center;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.sart img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.sart figcaption { display: grid; gap: 0.6rem; }
+.sart p { margin: 0; }
+.sart-title { color: var(--ink-2); }
+.sart-ask { font-size: 1.125rem; line-height: 1.45; }
+.sart-frame { padding: 0.6rem 0.8rem; border-left: 4px solid var(--brand); background: var(--brand-soft); }
+.sart-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; justify-self: start; }
+@media (max-width: 640px) {
+  .sart { grid-template-columns: minmax(0, 1fr); }
+  .sart img { max-height: 18rem; }
+}

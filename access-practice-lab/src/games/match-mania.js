@@ -6,8 +6,8 @@
 // or taps the next card (which resolves it), and a hint shows one card until the next tap. Stars come from
 // misses and hints, not speed. One report per pair, sent through the engine's judge() when the pair is found:
 // first = found with no miss charged to it and no hint; revised = a miss came first.
-import { judge, newRound, shuffle, takeHint } from "./engine.js";
-import { PICS } from "./icons.js";
+import { contentBands, judge, newRound, shuffle, takeHint } from "./engine.js";
+import { hasPic } from "./icons.js";
 import { speak } from "../speech.js";
 import { STICKERS, focusAfter, message, view } from "./match-mania-view.js";
 
@@ -274,7 +274,7 @@ export default {
 
   validate(content) {
     const errors = [];
-    for (const band of ["3-5", "6-8"]) {
+    for (const band of contentBands(content)) {
       const levels = content.bands?.[band]?.levels || [];
       if (levels.length !== 3) errors.push(`${band}: needs exactly three levels`);
       const words = new Set();
@@ -302,7 +302,7 @@ export default {
             t && w && new RegExp(`\\b${w.slice(0, Math.max(4, w.length - 2))}`, "i").test(t);
           if (leak(it.match?.en, it.word?.en) || leak(it.match?.es, it.word?.es))
             errors.push(`${id}: the match card gives away the word`);
-          if (L.kind === "picture" && !PICS.includes(it.pic))
+          if (L.kind === "picture" && !hasPic(it.pic))
             errors.push(`${id}: picture key "${it.pic}" is not in icons.js`);
           if (blankKind(L.kind)) {
             for (const lang of ["en", "es"])

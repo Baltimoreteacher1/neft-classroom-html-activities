@@ -1,5 +1,6 @@
 // The shell every game shares: frame (header, support switch, rules), start screen, transfer task and the
 // completion screen. One obvious next action on each.
+import { bandLabel, bandLabelEs, isEarlyBand } from "../bands.js";
 import { BASE, html, icon } from "../util.js";
 import { SUP } from "./engine.js";
 import { mascot, scene } from "./art.js";
@@ -17,7 +18,7 @@ const canRecord = () => typeof navigator !== "undefined" && Boolean(navigator.me
 export const tx = (I, x) => (x && typeof x === "object" && "en" in x ? I.T(x.en, x.es) : x ?? "");
 export const txS = (I, x) => (x && typeof x === "object" && "en" in x ? I.S(x.en, x.es) : x ?? "");
 const pair = (I, p) => I.T(p[0], p[1]);
-const bandName = (I, b) => I.T(`Grades ${b.replace("-", "–")}`, `Grados ${b.replace("-", "–")}`);
+const bandName = (I, b) => I.T(bandLabel(b), bandLabelEs(b));
 export const KLU_ES = { Narrate: "Narrar", Inform: "Informar", Explain: "Explicar", Argue: "Argumentar" };
 export const SKILL_ES = { Listening: "Escuchar", Reading: "Leer", Speaking: "Hablar", Writing: "Escribir", Integrated: "Destrezas combinadas" };
 
@@ -127,7 +128,7 @@ export function startHTML({ g, I, band, content, session, saved, len }) {
   return html`<div class="gs gs-${g.id} gs-band-${band} gs-start-wrap" data-game="${g.id}" data-phase="start" data-fsm-state="${FSM_STATES.BRIEFING}">
     <nav class="crumbs" aria-label="${I.S("Breadcrumb", "Ruta de navegación")}"><ol><li><a href="${BASE}/?grades=${band}">${I.S("Home", "Inicio")}</a></li><li><a href="${BASE}/games?grades=${band}">${I.T("Language Game Studio", "Estudio de juegos de lenguaje")}</a></li><li><span aria-current="page">${pair(I, g.title)}</span></li></ol></nav>
     <section class="gs-start">
-      <div class="gs-start-art">${scene(g.art, band)}<div class="gs-start-guide">${mascot(band === "3-5" ? "pip" : "juno", band, "hi", 96)}</div></div>
+      <div class="gs-start-art">${scene(g.art, band)}<div class="gs-start-guide">${mascot(band === "6-8" ? "juno" : "pip", band, "hi", 96)}</div></div>
       <div class="gs-start-copy">
         <h1 tabindex="-1">${pair(I, g.title)}</h1>
         <p class="gs-goal"><strong>${I.T("Language goal:", "Meta de lenguaje:")}</strong> ${pair(I, g.obj[band])}</p>
@@ -146,7 +147,7 @@ export function startHTML({ g, I, band, content, session, saved, len }) {
           ${weakSpots.length ? html`<button type="button" class="btn btn-big gs-weak-btn" data-g-weak-replay>${icon("sparkle")}${I.T(`Replay Weak Spots (${weakSpots.length})`, `Repasar puntos débiles (${weakSpots.length})`)}</button>` : ""}
         </div>
         <p class="fine gs-start-reassure">${I.T("There is no timer. Your progress saves on this device.", "No hay temporizador. Tu progreso se guarda en este dispositivo.")}</p>
-        <p class="lead gs-start-tag">${pair(I, g.tag)}</p>
+        ${isEarlyBand(band) ? "" : html`<p class="lead gs-start-tag">${pair(I, g.tag)}</p>`}
         ${chips(g, I, band)}
         ${rulesHTML({ rules: content.rules }, band, I)}
       </div>
@@ -194,7 +195,7 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
         : html`<button type="button" class="btn btn-primary btn-big" data-g-again="${session.support}">${icon("replay")}${I.T("Play again", "Jugar otra vez")}</button>`;
   return html`<div class="gs gs-${g.id} gs-band-${band}" data-game="${g.id}" data-phase="done" data-fsm-state="${FSM_STATES.ROUND_SUMMARY}">
     <section class="gs-done">
-      <div class="gs-done-art">${scene(g.art, band)}<div class="gs-start-guide">${mascot(band === "3-5" ? "pip" : "juno", band, "cheer", 104)}</div></div>
+      <div class="gs-done-art">${scene(g.art, band)}<div class="gs-start-guide">${mascot(band === "6-8" ? "juno" : "pip", band, "cheer", 104)}</div></div>
       <div class="gs-done-copy">
         <p class="gm-kicker">${icon("medal")}${I.T("Game finished", "Juego terminado")}</p>
         <h1 tabindex="-1">${I.T("You finished ", "Terminaste ")}${pair(I, g.title)}</h1>

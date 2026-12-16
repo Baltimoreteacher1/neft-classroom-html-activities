@@ -14,12 +14,17 @@ for (const game of GAMES) {
     doc.mechanic && !/timer|countdown/i.test(JSON.stringify(doc)),
     `${game.id}: missing mechanic or timer copy`,
   );
-  assert.deepEqual(
-    Object.keys(doc.rules || {}).sort(),
-    ["3-5", "6-8"],
-    `${game.id}: rules need both bands`,
-  );
-  for (const band of ["3-5", "6-8"]) {
+  // A game is open to exactly the bands it has an objective, rules and content for, always including 3-5 and 6-8.
+  const bands = Object.keys(game.obj).sort();
+  for (const band of ["3-5", "6-8"])
+    assert.ok(bands.includes(band), `${game.id}: missing the ${band} objective`);
+  for (const part of ["rules", "bands", "transfer"])
+    assert.deepEqual(
+      Object.keys(doc[part] || {}).sort(),
+      bands,
+      `${game.id}: ${part} must match the registry's bands`,
+    );
+  for (const band of bands) {
     assert.ok(doc.rules[band].length >= 2, `${game.id}/${band}: add bilingual rules`);
     for (const rule of doc.rules[band])
       assert.ok(rule.en && rule.es, `${game.id}/${band}: rules must be bilingual`);
@@ -28,7 +33,7 @@ for (const game of GAMES) {
   const mod = (await import(pathToFileURL(path.join(root, `src/games/${game.module}.js`)))).default;
   const errors = mod.validate?.(doc) || [];
   assert.deepEqual(errors, [], `${game.id}: ${errors.join("; ")}`);
-  for (const band of ["3-5", "6-8"]) {
+  for (const band of bands) {
     const rows = doc.bands[band].rounds || [];
     if (rows.length && rows[0].choices) {
       const pos = rows.map((row) => row.answer);
@@ -52,6 +57,11 @@ for (const game of GAMES) {
     }
   }
 }
+for (const band of ["K", "1", "2-3"])
+  assert.ok(
+    GAMES.filter((g) => g.obj[band]).length >= 6,
+    `${band}: the Language Game Studio needs at least six playable games`,
+  );
 const css = [
   "games.css",
   "games-a.css",
@@ -81,5 +91,5 @@ assert.doesNotMatch(
   "game CSS must not include timers",
 );
 console.log(
-  `ACCESS Game Studio content: ${GAMES.length} modules, two bands, bilingual rules, answer-hint and choice-balance checks passed.`,
+  `ACCESS Game Studio content: ${GAMES.length} modules, every open band, bilingual rules, answer-hint and choice-balance checks passed.`,
 );

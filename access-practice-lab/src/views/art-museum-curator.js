@@ -5,6 +5,7 @@
 // drawings. She draws exactly what the choices say, asks one question that depends on them, and the learner revises.
 // Rules: src/art-museum/curator-model.js. Saved in the tour's own per-band key. Nothing the learner writes or says
 // is ever sent anywhere.
+import { languageHelpHTML } from "./art-museum-help.js";
 import { creditLine, challengeHref, CURATOR_TITLES, exhibitHref, homeHref, leadFor, teachHref, transferFor } from "../art-museum/curator-catalog.js";
 import { AUDIENCES, SECONDS } from "../art-museum/curator-data.js";
 import {
@@ -249,7 +250,7 @@ function viewOf(I, band, progress, work, step) {
 const sideHTML = (v) => html`${stageHTML(v.I, v.work, v.entry, { pins: v.step === "look" })}
   ${v.step === "look" ? "" : fold("evidence", v.I.T("Every part, in words", "Todas las partes, en palabras"), evidenceHTML(v.I, v.work, v.entry))}`;
 
-export function renderCurator(ctx, I, band, progress, hrefFor, tierPicker) {
+export function renderCurator(ctx, I, band, progress, hrefFor) {
   const { work, step } = curatorRoute(ctx, band);
   const key = `${band}/${work.id}/${step}`;
   if (ui?.key !== key) ui = freshUi(key);
@@ -280,7 +281,7 @@ export function renderCurator(ctx, I, band, progress, hrefFor, tierPicker) {
       ${
         v.solo && !v.entry.helped
           ? html`<p class="cu-support"><button type="button" class="btn" data-cu-help>${I.T("Bring back my help", "Volver a mostrar mi ayuda")}</button> <span class="cu-fine">${I.T("You can use help any time. Your work will say it was done with help.", "Puedes usar ayuda en cualquier momento. Tu trabajo dirá que lo hiciste con ayuda.")}</span></p>`
-          : html`<details class="cu-support"><summary>${I.T(`English help: Tier ${progress.tier}`, `Ayuda en inglés: nivel ${progress.tier}`)}</summary>${tierPicker}</details>`
+          : html`${languageHelpHTML(I, band, progress.tier, "curator")}`
       }
       <p class="cu-foot"><a href="${teachHref(work.id, band)}">${I.T("Teach this artwork", "Enseña esta obra")}</a> <span class="cu-fine">${I.T("This is practice, not a test. Your words and recordings stay on this device. The Spanish is a draft. A native speaker still needs to check it.", "Esto es práctica, no una prueba. Tus palabras y grabaciones se quedan en este dispositivo. El español es un borrador. Una persona hablante nativa todavía tiene que revisarlo.")}</span></p>
     </div>`,

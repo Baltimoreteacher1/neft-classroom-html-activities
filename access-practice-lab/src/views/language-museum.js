@@ -15,6 +15,7 @@ import {
   GREENHOUSE_PUZZLES,
   SOUND_SIGNAL_TRACKS,
 } from "../lang/language-studio-data.js";
+import { studioArtHTML } from "../lang/studio-art.js";
 import { speak, stop as stopSpeech } from "../speech.js";
 import { BASE, announce, ensureStylesheet, html, icon, storage } from "../util.js";
 
@@ -28,7 +29,7 @@ const LABS = [
   { id: "wordmachine", icon: "words", title: "Academic Word Machine", blurb: "Build words from prefixes, roots and suffixes — and meet cognates." },
 ];
 const BANDS = ["K–1", "2–3", "4–5", "6–8"];
-const BAND_OF = { "3-5": "4–5", "6-8": "6–8" };
+const BAND_OF = { K: "K–1", 1: "K–1", "2-3": "2–3", "3-5": "4–5", "6-8": "6–8" };
 
 let S = { lab: "flashlight", band: "4–5", visited: [], harbor: {}, sound: {}, morph: { prefix: "none", root: "none", suffix: "none" } };
 let shown = false;
@@ -183,11 +184,12 @@ function greenhouse() {
 }
 
 /* ── 4. Sound Signal Studio ─────────────────────────────────────────────────── */
-function sound() {
+function sound(grades) {
   const track = SOUND_SIGNAL_TRACKS.find((t) => t.gradeBand === S.band) || SOUND_SIGNAL_TRACKS[0];
   const st = S.sound[track.id] || {};
   return html`
     <p class="lsx-lead">Listen to the museum guide. Answer one question. Then say the idea in your own words.</p>
+    ${studioArtHTML(track.id, { grades })}
     <article class="lsx-sound">
       <header class="lsx-sound-head">
         <p class="lsx-eyebrow">${track.domain} · ${track.speakerRole}</p>
@@ -226,12 +228,13 @@ function sound() {
 }
 
 /* ── 5. Academic Word Machine ───────────────────────────────────────────────── */
-function wordmachine() {
+function wordmachine(grades) {
   const m = S.morph;
   const opt = (list) => list.map((x) => html`<option value="${x.id}" ${m[list === PREFIXES ? "prefix" : list === ROOTS ? "root" : "suffix"] === x.id ? "selected" : ""}>${x.part}${x.meaning && x.meaning !== "Base form" && x.meaning !== "Base root only" ? ` — ${x.meaning}` : ""}</option>`);
   const match = MORPHOLOGY_DICTIONARY.find((d) => d.prefixId === m.prefix && d.rootId === m.root && d.suffixId === m.suffix);
   return html`
     <p class="lsx-lead">Pick a beginning (prefix), a middle (root) and an ending (suffix). See the word you built. See words like it in other languages.</p>
+    ${studioArtHTML(`root:${m.root}`, { grades })}
     <div class="lsx-machine">
       <div class="lsx-slots">
         <label>Prefix<select data-lsx-morph="prefix">${opt(PREFIXES)}</select></label>
@@ -253,7 +256,7 @@ function wordmachine() {
 const BODY = { flashlight, harbor, greenhouse, sound, wordmachine };
 
 export async function render(ctx) {
-  await Promise.all([ensureStylesheet("language-studio.css"), ensureStylesheet("fl-bar.css")]);
+  await Promise.all([ensureStylesheet("language-studio.css"), ensureStylesheet("studio-art.css"), ensureStylesheet("fl-bar.css")]);
   if (!shown) { load(); shown = true; }
   if (!S.bandSet) { S.band = BAND_OF[ctx.band] || "4–5"; S.bandSet = true; }
   const lab = LABS.find((l) => l.id === S.lab) || LABS[0];
@@ -281,7 +284,7 @@ export async function render(ctx) {
           <h2 id="lxLabTitle">${lab.title}</h2>
           <p>${lab.blurb}</p>
         </header>
-        ${BODY[S.lab]()}
+        ${BODY[S.lab](ctx.band)}
       </section>
       <div class="row-actions no-print">
         <button type="button" class="btn" data-print>${icon("print")} Print this exhibit</button>

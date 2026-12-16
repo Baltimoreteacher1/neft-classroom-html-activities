@@ -20,8 +20,8 @@ export const EARLY_VIEWS = new Set([
   "access-prep",
   "library",
   "passport",
-  // The 22 studio games are written for grades 3-8; the games page for an early band lists that band's own
-  // activities by skill instead (games/early-play.js).
+  // Six studio games have Kindergarten to Grade 3 content; the games page for an early band lists them and then that
+  // band's own activities by skill (games/early-play.js).
   "games",
   "tools",
   "move",
@@ -60,6 +60,8 @@ export const EARLY_VIEWS = new Set([
   "simulator",
   "radar",
   "family-bridge",
+  // Phonics, Sound & Trail Quest is a K–8 module with K–2 word building; the K–3 home links it.
+  "skill-arcade",
   "pricing",
   // Vocabulary Academy covers Kindergarten to Grade 8 with its own band-aware type, targets and read-aloud (src/vocab-academy).
   "vocab-academy",
@@ -68,6 +70,8 @@ export const EARLY_VIEWS = new Set([
   "museum",
   // Art Museum Tour has its own K and Grade 1 galleries, audio-first (src/art-museum).
   "art-museum",
+  // The Language Museum carries its own K–1 and 2–3 content.
+  "language-museum",
   // Activity Studio is a builder for adults. K-2 starters lead its home for an early band (src/views/activity-studio.js).
   "activity-studio",
   "daily-discovery",
@@ -88,6 +92,8 @@ export const EARLY_VIEWS = new Set([
  */
 export const earlyCanOpen = (route) =>
   EARLY_VIEWS.has(route.view) ||
+  // The TWR Writing Studio starts at Grades 2–3.
+  (route.view === "twr-labs" && route.grades === "2-3") ||
   (route.view === "simulations" && (!route.id || route.id === "city-that-stopped-talking")) ||
   // Grades 2–3 have their own six-lesson Learn Hub; its next steps return to the early-grade pathways.
   (route.view === "learn" && route.grades === "2-3") ||

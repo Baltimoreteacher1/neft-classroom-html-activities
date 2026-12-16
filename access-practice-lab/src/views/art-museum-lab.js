@@ -1,5 +1,7 @@
 // Gallery Lab pieces that live inside the Art Museum Tour views: Look Closer hotspots, the lobby "experiments" doors,
 // the support-fading suggestion, the curator's nudge and the Visitor's Journal. Loaded by views/art-museum.js.
+import { languageHelpHTML } from "./art-museum-help.js";
+import { studioArtHTML } from "../lang/studio-art.js";
 import { artSVG } from "../art-museum/art.js";
 import { HOTSPOTS } from "../art-museum/hotspots.js";
 import { badgesFor, BADGE_DEFS, journalText, suggestTier } from "../art-museum/lab-model.js";
@@ -111,6 +113,8 @@ export function journalHTML(I, band, progress, hrefFor) {
       <span>${I.T("Visitor's Journal", "Diario del visitante")}</span>
     </nav>
     <h1 tabindex="-1">${I.T("Visitor's Journal", "Diario del visitante")}</h1>
+    ${studioArtHTML("journal", { I, grades: band })}
+    ${languageHelpHTML(I, band, progress.tier, "journal")}
     ${hudHTML(I, band, progress, hrefFor)}
     <p class="am-fine">${I.T("Your work stays on this device. Save it as a text file. Or print it for your teacher or family.", "Tu trabajo se queda en este dispositivo. Guárdalo como archivo de texto. O imprímelo para tu docente o tu familia.")}</p>
     <section aria-labelledby="amBadges"><h2 id="amBadges">${I.T("Badges", "Insignias")}</h2>

@@ -36,7 +36,12 @@ const T = {
   migrate: (b) => `<path d="M4 18q14 -10 30 -2t26 -4v34Q46 56 32 50T4 54Z" fill="${C.sand}" ${o(b)}/><path d="M12 44q16 -22 40 -22" fill="none" stroke="${C.coralDk}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 6"/><path d="M46 14l10 8l-12 6Z" fill="${C.coral}" ${o(b)}/><circle cx="12" cy="44" r="5" fill="${C.teal}" ${o(b)}/>`,
 };
 export const PICS = Object.keys(T);
+/** A picture key is a drawn icon above or one emoji (the everyday words of the K-3 games). */
+export const isEmoji = (key) => /^\p{Extended_Pictographic}/u.test(key || "");
+export const hasPic = (key) => PICS.includes(key) || isEmoji(key);
 export function pic(key, band = "3-5", label = "") {
+  if (isEmoji(key))
+    return svg("0 0 64 64", `<text x="32" y="34" text-anchor="middle" dominant-baseline="central" font-size="46">${key}</text>`, { label, cls: "gs-pic" });
   if (!T[key]) throw new Error(`Unknown vocabulary picture "${key}"`);
   return svg("0 0 64 64", T[key](band), { label, cls: "gs-pic" });
 }

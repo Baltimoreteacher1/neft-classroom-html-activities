@@ -1,5 +1,6 @@
 // Gallery Lab games: Mystery Artwork, Describe-to-Draw and Remix Studio. Routes /art-museum/{mystery,barrier,remix}.
 // Loaded on demand by views/art-museum.js. Progress goes through the same per-band store as the tour; nothing leaves the device.
+import { languageHelpHTML } from "./art-museum-help.js";
 import { artSVG } from "../art-museum/art.js";
 import { GAME_COLORS, BAND_GAME } from "../art-museum/frames.js";
 import { checkReason, mysteryClues, mysteryPoints, parseDescription, sceneList, scoreScene } from "../art-museum/games-model.js";
@@ -43,8 +44,9 @@ function mysteryHTML(ctx, I, band, progress, hrefFor) {
     <h1 tabindex="-1">${I.T("Mystery Artwork", "Obra misteriosa")}</h1>
     <p>${I.T("Read the clues. Pick the picture. You get more points if you use fewer clues. Then tell why.", "Lee las pistas. Elige la imagen. Recibes más puntos si usas menos pistas. Luego di por qué.")}</p>
     ${stepNav(I, band, hrefFor, "mystery", arts, art, solved)}
+    ${languageHelpHTML(I, band, tier, "mystery")}
     <ol class="am-clues" aria-label="${I.S("Clues", "Pistas")}">
-      ${shown.map((c, i) => html`<li><span lang="en">${I.TARGET(c.en, c.es)}</span>${tier === 3 ? html` <button type="button" class="ghost small" data-say="${c.en}" aria-label="${I.S(`Hear clue ${i + 1}`, `Escuchar pista ${i + 1}`)}">🔊</button>` : ""}</li>`)}
+      ${shown.map((c, i) => html`<li><span lang="en">${I.TARGET(c.en, c.es)}</span>${tier === 3 ? html`${I.mode === "en" ? html` <small lang="es">${c.es}</small>` : ""} <button type="button" class="ghost small" data-say="${c.en}" aria-label="${I.S(`Hear clue ${i + 1}`, `Escuchar pista ${i + 1}`)}">🔊</button>` : ""}</li>`)}
     </ol>
     ${!won && m.seen < clues.length ? html`<button type="button" class="ghost" data-gm-clue>${I.T("Show another clue", "Mostrar otra pista")} (${m.seen} / ${clues.length})</button>` : ""}
     <div class="am-guesses" role="group" aria-label="${I.S("Which artwork is it?", "¿Qué obra es?")}">
@@ -87,13 +89,12 @@ function barrierHTML(ctx, I, band, progress, hrefFor) {
       <figure><figcaption>${I.T("The picture to describe", "La imagen para describir")}</figcaption>${raw(gridSceneSVG(g, scene.objects, sceneLabel))}</figure>
       <figure><figcaption>${I.T("What the robot drew", "Lo que dibujó el robot")}</figcaption>${raw(gridSceneSVG(g, b.parsed, I.S(`Robot drawing with ${b.parsed.filter((o) => o.r !== null && o.c !== null).length} shapes`, `Dibujo del robot con ${b.parsed.filter((o) => o.r !== null && o.c !== null).length} formas`)))}</figure>
     </div>
+    ${languageHelpHTML(I, band, tier, "barrier")}
     <label for="gbText"><strong>${I.T("Your description", "Tu descripción")}</strong></label>
-    ${tier >= 2 ? html`<p class="am-frame-line" lang="en">${I.TARGET(g.attrs.includes("position") ? "The ___ ___ is at the ___. There is also a ___." : "On the left there is a ___ ___. On the right there is a ___ ___.", g.attrs.includes("position") ? "El ___ ___ está en la ___. También hay un ___." : "A la izquierda hay un ___ ___. A la derecha hay un ___ ___.")}</p>` : ""}
     <textarea id="gbText" data-gb-text rows="3" maxlength="300" lang="en" spellcheck="true">${b.text}</textarea>
     <div class="am-chips" role="group" aria-label="${I.S("Word bank", "Banco de palabras")}">
       ${[...words, ...sizeWords, ...posWords].map((w) => html`<button type="button" class="am-chip" data-gb-insert="${w}">${w}</button>`)}
     </div>
-    ${tier === 3 ? html`<p class="am-fine" lang="es">${es("Colores: red = rojo, blue = azul, yellow = amarillo, green = verde, orange = naranja, black = negro. Formas: circle = círculo, square = cuadrado, triangle = triángulo, star = estrella.")}</p>` : ""}
     <button type="button" class="btn btn-primary" data-gb-draw>${I.T("Robot, draw it", "Robot, dibújalo")}</button>
     <div class="am-feedback ${r?.perfect ? "is-ok" : ""}" role="status" aria-live="polite">
       ${r ? html`<p>${r.perfect ? I.T("Perfect match! The robot drew your picture exactly.", "¡Coincide! El robot dibujó tu imagen exactamente.") : I.T(`The robot found ${r.found} of ${r.total} shapes.`, `El robot encontró ${r.found} de ${r.total} formas.`)}</p>
@@ -129,9 +130,8 @@ function remixHTML(ctx, I, band, progress, hrefFor) {
       ${REMIX_KEYS.map((k) => html`<label class="am-slider">${I.T(`${REMIX[k].en[0]} ↔ ${REMIX[k].en[1]}`, `${REMIX[k].es[0]} ↔ ${REMIX[k].es[1]}`)}<input type="range" min="-100" max="100" step="5" value="${m.sliders[k]}" data-gr-slider="${k}" /></label>`)}
       <button type="button" class="ghost small" data-gr-reset>${I.T("Reset sliders", "Reiniciar controles")}</button>
     </div>
+    ${languageHelpHTML(I, band, tier, "remix")}
     <label for="grText"><strong>${I.T("What changed, and why does it matter?", "¿Qué cambió y por qué importa?")}</strong></label>
-    ${tier >= 2 ? html`<p class="am-frame-line" lang="en">${I.TARGET("It looks ___er because I moved the ___ slider.", "Se ve más ___ porque moví el control de ___.")}</p>` : ""}
-    ${tier === 3 ? html`<p class="am-fine">${I.T("Words: warmer / cooler, brighter / darker, softer / sharper, more colorful / grayer.", "Palabras: warmer / cooler (más cálida / más fría), brighter / darker (más brillante / más oscura), softer / sharper (más suave / más nítida), more colorful / grayer (más colorida / más gris).")}</p>` : ""}
     <textarea id="grText" data-gr-text rows="3" maxlength="400" lang="en" spellcheck="true">${m.text}</textarea>
     <button type="button" class="btn btn-primary" data-gr-check>${I.T("Check my note", "Revisar mi nota")}</button>
     <p class="am-feedback ${flash?.remixOk ? "is-ok" : ""}" role="status" aria-live="polite">${flash?.remix || ""}</p>

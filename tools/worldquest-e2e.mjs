@@ -223,14 +223,14 @@ for (const width of [1100, 390])
     check(`${label}: nothing is asked of another site`, !outside.size, [...outside].join(" "));
     await ctx.close();
   }
-// From the lab's Museums menu the card must leave the lab app and open WorldQuest (the app once swallowed the click),
+// From the lab's Make and play menu the card must leave the lab app and open WorldQuest (the app once swallowed the click),
 // and a code file that a deploy removed must bring the new version, not "We could not load this page".
 {
   const page = await browser.newPage({ serviceWorkers: "block" });
-  await page.goto(`${base}/access-practice-lab/future-language?door=museums&grades=3-5`);
+  await page.goto(`${base}/access-practice-lab/future-language?door=play&grades=3-5`);
   await page.locator("a[href*='/future-language/worldquest']").first().click();
   check(
-    "the Museums menu opens WorldQuest",
+    "the Make and play menu opens WorldQuest",
     await page.waitForSelector(".wq-pin", { timeout: 15000 }).then(
       () => true,
       () => false,

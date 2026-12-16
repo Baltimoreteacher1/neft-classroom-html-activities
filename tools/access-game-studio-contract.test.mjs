@@ -55,7 +55,7 @@ for (const def of GAMES) {
     ),
   );
   const mod = (await import(pathToFileURL(path.join(root, `src/games/${def.module}.js`)))).default;
-  for (const band of ["3-5", "6-8"])
+  for (const band of Object.keys(def.obj))
     for (const support of ["A", "B", "C"]) {
       const events = [];
       const env = {

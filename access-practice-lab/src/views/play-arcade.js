@@ -2,6 +2,7 @@
 // Quick games link straight into the Language Game Studio (src/games/registry.js, with their scene art);
 // every story world, conversation world and studio comes from the Games & Worlds rows of src/sitemap.js,
 // so nothing listed here can drift from the site map. The full filterable directory stays below it.
+import { isEarlyBand } from "../bands.js";
 import { scene, mascot } from "../games/art.js";
 import { GAME } from "../games/registry.js";
 import { loadGames } from "../games/state.js";
@@ -17,7 +18,19 @@ export function expandArcadeShelf(id) {
 }
 
 // Quick games per band, in the order a student should meet them: an easy win first, then variety of skill.
+// Kindergarten to Grade 3 share one list: the studio games that have their own content for those grades.
+const EARLY_QUICK = [
+  "match-mania",
+  "word-bingo",
+  "word-search-adventure",
+  "direction-dash",
+  "sound-word-studio",
+  "vocab-quest",
+];
 const QUICK = {
+  K: EARLY_QUICK,
+  1: EARLY_QUICK,
+  "2-3": EARLY_QUICK,
   "3-5": [
     "vocab-quest",
     "word-search-adventure",
@@ -277,7 +290,7 @@ function gameTile(id, band, I) {
       <span class="pa-game-art" aria-hidden="true">${scene(g.art, band)}</span>
       <span class="pa-game-body">
         <span class="pa-game-title">${I.T(...g.title)}</span>
-        <span class="pa-game-text">${I.T(...g.tag)}</span>
+        <span class="pa-game-text">${I.T(...(isEarlyBand(band) ? g.obj[band] : g.tag))}</span>
         <span class="pa-meta">
           <span class="pa-chip"
             >${icon("clock")}${I.T(`${g.minutes} min`, `${g.minutes} min`)}</span
@@ -329,7 +342,7 @@ export function arcadeHTML(I, band, inBand) {
   const pool = (QUICK[band] || QUICK["3-5"]).filter((id) => id !== pick);
   const surprise = pool[Math.floor(Math.random() * pool.length)];
   const live = inProgress(band);
-  const total = Object.keys(GAME).length;
+  const total = Object.values(GAME).filter((g) => g.obj[band]).length;
   return html`<div class="pa pa-band-${band}">
     <section class="pa-hero" aria-labelledby="pa-pick-h">
       <div class="pa-hero-copy">
@@ -337,7 +350,7 @@ export function arcadeHTML(I, band, inBand) {
           ${icon("sparkle")}${b ? I.T("Today's challenge", "El reto de hoy") : I.T("Today's game", "El juego de hoy")}
         </p>
         <h2 id="pa-pick-h" class="pa-hero-title">${I.T(...pickGame.title)}</h2>
-        <p class="pa-hero-text">${I.T(...pickGame.tag)}</p>
+        <p class="pa-hero-text">${I.T(...(isEarlyBand(band) ? pickGame.obj[band] : pickGame.tag))}</p>
         <div class="pa-hero-actions">
           <a class="btn btn-primary btn-big" href="${gameHref(pick, band)}"
             >${icon("play")}${I.T("Play now", "Jugar ahora")}</a

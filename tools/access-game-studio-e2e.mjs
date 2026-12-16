@@ -8,6 +8,13 @@ import { extname, join } from "node:path";
 import { chromium } from "playwright";
 import { GAMES } from "../access-practice-lab/src/games/registry.js";
 
+// Every game once in an upper band, and every game again in each early band it has content for.
+const EARLY = ["K", "1", "2-3"];
+const plays = [
+  ...GAMES.map((game, i) => [game, i % 2 ? "6-8" : "3-5"]),
+  ...GAMES.flatMap((game) => EARLY.filter((b) => game.obj[b]).map((b) => [game, b])),
+];
+
 const root = process.cwd();
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -84,8 +91,7 @@ try {
   );
   await resumeContext.close();
 
-  for (const [index, game] of GAMES.entries()) {
-    const band = index % 2 ? "6-8" : "3-5";
+  for (const [index, [game, band]] of plays.entries()) {
     const support = ["A", "B", "C"][index % 3];
     const width = [375, 768, 1280][index % 3];
     const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -220,5 +226,5 @@ try {
 }
 assert.deepEqual(failures, [], "browser console/page errors");
 console.log(
-  `ACCESS Game Studio browser playthrough: ${GAMES.length} games completed across both bands and support modes.`,
+  `ACCESS Game Studio browser playthrough: ${plays.length} games completed across every band and support mode.`,
 );

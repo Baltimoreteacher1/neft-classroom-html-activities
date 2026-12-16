@@ -1,6 +1,7 @@
 // Art Museum Tour: gallery rooms of original artworks, each with five English tasks (describe, notice, compare,
 // opinion with evidence, tell the story). The learner picks a support tier; the question never changes with it.
 // Speaking (recorder) and writing both count. Progress stays on this device. Separate from the Language Museum.
+import { readLevel, saveLevel } from "../../../shared/activity-tools/level.js";
 import { artSVG } from "../art-museum/art.js";
 import { artworkEntry, challengeHref, CURATOR_TITLES, exhibitHref, leadFor } from "../art-museum/curator-catalog.js";
 import { curatorWork, isStarted } from "../art-museum/curator-state.js";
@@ -17,8 +18,6 @@ import {
   roomProgress,
   STORE_PREFIX,
   supportsFor,
-  TIER_IDS,
-  TIERS,
 } from "../art-museum/model.js";
 import { recorderHTML } from "../components.js";
 import { CURATOR_IDS, doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML, PLAY_ROUTES } from "./art-museum-lab.js";
@@ -29,6 +28,8 @@ import { drawingThumbHTML } from "./art-museum-draw.js";
 import { zoomButtonHTML } from "./art-museum-zoom.js";
 import { domainStripHTML, markDomain } from "./art-museum-kit.js";
 import { meterHTML, mountDomains, passportHTML, pathHTML, refreshPathFor, stepNavHTML, taskStep, warmupHTML } from "./art-museum-domains.js";
+import { languageHelpHTML, levelRowHTML, mountLanguageHelp } from "./art-museum-help.js";
+import { speak } from "../speech.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { labBackHTML } from "../future-language/lab-bar.js";
@@ -69,10 +70,18 @@ let teach = null;
 let domainsCleanup = null;
 const helpers = { load: (band) => load(band), save: (band, p) => save(band, p) };
 
-const load = (band) => cleanProgress(band, safeJson(storage.get(STORE_PREFIX + band), {}));
+// The tour's three tiers are the site's "My level" (shared/activity-tools/level.js): one choice, the same everywhere.
+const TIER_OF = { l1_2: 3, l3_4: 2, l5_6: 1 };
+const LEVEL_OF = { 1: "l5_6", 2: "l3_4", 3: "l1_2" };
+const load = (band) => {
+  const progress = cleanProgress(band, safeJson(storage.get(STORE_PREFIX + band), {}));
+  return { ...progress, tier: TIER_OF[readLevel()] || progress.tier };
+};
 // Every save notes today as a visit day (a date only, never a name) so the streak can be derived.
-const save = (band, progress) =>
+const save = (band, progress) => {
+  if (progress.tier !== load(band).tier) saveLevel(LEVEL_OF[progress.tier]);
   storage.set(STORE_PREFIX + band, JSON.stringify({ ...progress, lab: { ...progress.lab, days: addDay(progress.lab.days, new Date().toLocaleDateString("en-CA")) } }));
+};
 const bandOf = (ctx) => (GRADE_BANDS.includes(ctx.band) ? ctx.band : "6-8");
 // "Curate an Exhibit" with an artwork in the link is the last step of the curator challenge.
 const isCurator = (route) => route.id === "curator" || (route.id === "exhibit" && Boolean(artworkEntry(route.sub)));
@@ -128,34 +137,6 @@ function pickerHTML(I) {
       <figure class="am-hero-art">${raw(artSVG("g35-deco"))}</figure>
     </section>
   </div>`;
-}
-
-function tierPickerHTML(I, tier) {
-  return html`<fieldset class="am-tiers">
-    <legend>
-      ${I.T("How much English support do you want?", "¿Cuánto apoyo en inglés quieres?")}
-    </legend>
-    <div class="am-tier-options">
-      ${TIER_IDS.map(
-        (t) =>
-          html`<label class="am-tier ${t === tier ? "is-on" : ""}"
-            ><input
-              type="radio"
-              name="am-tier"
-              value="${t}"
-              data-am-tier
-              ${t === tier ? raw("checked") : ""}
-            /><span
-              ><strong>${I.T(TIERS[t].shortEn, TIERS[t].shortEs)}</strong>
-              <small>${I.T(TIERS[t].en, TIERS[t].es)}</small></span
-            ></label
-          >`,
-      )}
-    </div>
-    <p class="am-fine">
-      ${I.T("Pick how much help you want. The question stays the same. You can change your help any time.", "Elige cuánta ayuda quieres. La pregunta es la misma. Puedes cambiar tu ayuda en cualquier momento.")}
-    </p>
-  </fieldset>`;
 }
 
 /** The Holo Tour door: the one recommended path through all four language domains on a single artwork. */
@@ -235,7 +216,7 @@ function lobbyHTML(I, band, progress) {
       <summary>${I.T("My progress and help level", "Mi progreso y nivel de ayuda")}</summary>
       ${hudHTML(I, band, progress, labHref)}
       ${passportHTML(I, band, progress, href)}
-      ${tierPickerHTML(I, progress.tier)}
+      ${levelRowHTML(I, progress.tier)}
     </details>
     <p class="am-fine">
       ${I.T("This is practice. It is not a test. Your work stays on this device. Recordings are never uploaded.", "Esto es práctica. No es una prueba. Tu trabajo se queda en este dispositivo. Las grabaciones nunca se suben.")}
@@ -410,9 +391,6 @@ ${entry?.text || ""}</textarea>
   </section>`;
 }
 
-// The help picker re-renders the page; it stays open while the learner is choosing.
-let helpOpen = false;
-
 function roomHTML(I, band, room, index, progress) {
   const rp = roomProgress(band, room.id, progress);
   const task = room.tasks[index];
@@ -454,10 +432,7 @@ function roomHTML(I, band, room, index, progress) {
         })}
       </ol>
     </nav>
-    <details class="am-more" data-am-help ${helpOpen ? raw("open") : ""}>
-      <summary>${I.T("Change my help:", "Cambiar mi ayuda:")} ${I.T(TIERS[progress.tier].shortEn, TIERS[progress.tier].shortEs)}</summary>
-      ${tierPickerHTML(I, progress.tier)}
-    </details>
+    ${languageHelpHTML(I, band, progress.tier, "room")}
     ${taskHTML(I, band, room, task, index, progress)}
     <details class="am-more">
       <summary>${I.T("My skills in this gallery", "Mis destrezas en esta galería")}</summary>
@@ -479,7 +454,7 @@ function roomHTML(I, band, room, index, progress) {
 }
 
 export async function render(ctx) {
-  await Promise.all([ensureStylesheet("art-museum.css"), ensureStylesheet("fl-bar.css")]);
+  await Promise.all(["art-museum.css", "fl-bar.css", "studio-art.css", "art-museum-help.css"].map((f) => ensureStylesheet(f)));
   const I = i18nFor(ctx);
   const title = I.S("Art Museum Tour", "Recorrido por el museo de arte");
   if (!ctx.route.grades && !opensWithoutGrade(ctx.route)) return { title, html: pickerHTML(I) };
@@ -487,7 +462,7 @@ export async function render(ctx) {
   const progress = load(band);
   if (isCurator(ctx.route)) {
     [curator] = await Promise.all([import("./art-museum-curator.js"), ensureStylesheet("art-museum-curator.css"), ensureStylesheet("living.css")]);
-    return curator.renderCurator(ctx, I, band, progress, labHref, tierPickerHTML(I, progress.tier));
+    return curator.renderCurator(ctx, I, band, progress, labHref);
   }
   curator?.unmountCurator();
   curator = null;
@@ -507,7 +482,7 @@ export async function render(ctx) {
   if (ctx.route.id === "artists") {
     [masters] = await Promise.all([import("./art-museum-masters.js"), ensureStylesheet("art-museum-masters.css")]);
     games = null;
-    return masters.renderMasters(ctx, I, band, progress, href, tierPickerHTML(I, progress.tier));
+    return masters.renderMasters(ctx, I, band, progress, href);
   }
   masters?.unmountMasters();
   masters = null;
@@ -554,9 +529,7 @@ export function mount(root, ctx) {
   games?.mountGame(host, ctx, band, helpers);
   if (ctx.route.id === "holo") holo?.mountHolo(host, ctx, band, helpers);
   if (ctx.route.id === "artists") masters?.mountMasters(host, ctx, i18nFor(ctx), band, load(band));
-  host.querySelector("[data-am-help]")?.addEventListener("toggle", (event) => {
-    helpOpen = event.target.open;
-  });
+  mountLanguageHelp(host, (text) => speak(text));
   host.addEventListener("change", (event) => {
     const radio = event.target.closest("[data-am-tier]");
     if (!radio) return;

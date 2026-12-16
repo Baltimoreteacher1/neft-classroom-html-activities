@@ -100,8 +100,8 @@ test("hub: every destination is behind a door for every grade band", () => {
   const out = playHtml("3-5");
   assert.equal(
     (out.match(/class="fl-place /g) || []).length,
-    12,
-    "a picture tile for 4 places, 5 skills and 3 things to make or play",
+    21,
+    "a picture tile for 9 art activities, 5 skills, 3 language places, WorldQuest and 3 things to make or play",
   );
 });
 

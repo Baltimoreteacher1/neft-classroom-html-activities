@@ -222,7 +222,7 @@ for (const lesson of ["1-1", "10-1", "6-1"]) {
   const errors = [];
   page.on("pageerror", (e) => !/"web-vitals"/.test(e.message) && errors.push(e.message));
   try {
-    await page.goto(`${base}/access-practice-lab/future-language?door=museums`, {
+    await page.goto(`${base}/access-practice-lab/future-language?door=play`, {
       waitUntil: "domcontentloaded",
     });
     await page.waitForSelector("[data-fl-casefile]", { timeout: 20000 });

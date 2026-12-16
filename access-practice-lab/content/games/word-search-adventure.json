@@ -2,6 +2,16 @@
   "id": "word-search-adventure",
   "mechanic": "grid-search",
   "rules": {
+    "1": [
+      {
+        "en": "Look at the picture and the word. Find the word in the letters.",
+        "es": "Mira la imagen y la palabra. Busca la palabra entre las letras."
+      },
+      {
+        "en": "Tap the first letter. Then tap the last letter.",
+        "es": "Toca la primera letra. Luego toca la última."
+      }
+    ],
     "3-5": [
       {
         "en": "Read the clue. Then find that word in the letter grid. Words go across or down.",
@@ -29,9 +39,236 @@
         "en": "Each puzzle uncovers a science or social studies scene. A miss gives you a hint; a second miss shows where the word is.",
         "es": "Cada sopa de letras descubre una escena de ciencias o de estudios sociales. Un error te da una pista; un segundo error muestra dónde está la palabra."
       }
+    ],
+    "K": [
+      {
+        "en": "Look at the picture and the word. Find the word in the letters.",
+        "es": "Mira la imagen y la palabra. Busca la palabra entre las letras."
+      },
+      {
+        "en": "Tap the first letter. Then tap the last letter.",
+        "es": "Toca la primera letra. Luego toca la última."
+      }
+    ],
+    "2-3": [
+      {
+        "en": "Read the clue. Find the word in the letters. Words go across or down.",
+        "es": "Lee la pista. Busca la palabra entre las letras. Las palabras van de lado o hacia abajo."
+      },
+      {
+        "en": "Tap the first letter. Then tap the last letter.",
+        "es": "Toca la primera letra. Luego toca la última."
+      }
     ]
   },
   "bands": {
+    "1": {
+      "size": 6,
+      "dirs": [
+        "across",
+        "down"
+      ],
+      "themes": [
+        {
+          "id": "farm",
+          "pic": "🚜",
+          "title": {
+            "en": "On the farm",
+            "es": "En la granja"
+          },
+          "words": [
+            {
+              "id": "ws1-cow",
+              "word": "COW",
+              "pic": "🐮",
+              "es": "vaca",
+              "clue": {
+                "en": "A big farm animal that gives milk.",
+                "es": "Un animal grande de la granja que da leche."
+              },
+              "context": {
+                "en": "The ___ gives us milk.",
+                "es": "La ___ nos da leche."
+              }
+            },
+            {
+              "id": "ws1-duck",
+              "word": "DUCK",
+              "pic": "🦆",
+              "es": "pato",
+              "clue": {
+                "en": "A bird that swims and says quack.",
+                "es": "Un ave que nada y dice cuac."
+              },
+              "context": {
+                "en": "The ___ swims on the pond.",
+                "es": "El ___ nada en el estanque."
+              }
+            },
+            {
+              "id": "ws1-goat",
+              "word": "GOAT",
+              "pic": "🐐",
+              "es": "cabra",
+              "clue": {
+                "en": "A farm animal with horns that eats grass.",
+                "es": "Un animal de la granja con cuernos que come pasto."
+              },
+              "context": {
+                "en": "The ___ has horns on its head.",
+                "es": "La ___ tiene cuernos en la cabeza."
+              }
+            },
+            {
+              "id": "ws1-sheep",
+              "word": "SHEEP",
+              "pic": "🐑",
+              "es": "oveja",
+              "clue": {
+                "en": "We get wool from this farm animal.",
+                "es": "De este animal de la granja sacamos lana."
+              },
+              "context": {
+                "en": "The ___ has soft wool.",
+                "es": "La ___ tiene lana suave."
+              }
+            }
+          ]
+        },
+        {
+          "id": "weather",
+          "pic": "🌦️",
+          "title": {
+            "en": "Weather",
+            "es": "El clima"
+          },
+          "words": [
+            {
+              "id": "ws1-rain",
+              "word": "RAIN",
+              "pic": "🌧️",
+              "es": "lluvia",
+              "clue": {
+                "en": "Water that falls from the clouds.",
+                "es": "Agua que cae de las nubes."
+              },
+              "context": {
+                "en": "I got wet in the ___.",
+                "es": "Me mojé con la ___."
+              }
+            },
+            {
+              "id": "ws1-snow",
+              "word": "SNOW",
+              "pic": "❄️",
+              "es": "nieve",
+              "clue": {
+                "en": "It is white and cold, and it falls in winter.",
+                "es": "Es blanca y fría, y cae en invierno."
+              },
+              "context": {
+                "en": "The ___ is white and cold.",
+                "es": "La ___ es blanca y fría."
+              }
+            },
+            {
+              "id": "ws1-wind",
+              "word": "WIND",
+              "pic": "💨",
+              "es": "viento",
+              "clue": {
+                "en": "Air that moves and blows the leaves.",
+                "es": "Aire que se mueve y sopla las hojas."
+              },
+              "context": {
+                "en": "The ___ blew my kite up high.",
+                "es": "El ___ sopló mi cometa muy alto."
+              }
+            },
+            {
+              "id": "ws1-cloud",
+              "word": "CLOUD",
+              "pic": "☁️",
+              "es": "nube",
+              "clue": {
+                "en": "It is white or gray and floats in the sky.",
+                "es": "Es blanca o gris y flota en el cielo."
+              },
+              "context": {
+                "en": "A gray ___ floats in the sky.",
+                "es": "Una ___ gris flota en el cielo."
+              }
+            }
+          ]
+        },
+        {
+          "id": "school",
+          "pic": "🏫",
+          "title": {
+            "en": "At school",
+            "es": "En la escuela"
+          },
+          "words": [
+            {
+              "id": "ws1-clock",
+              "word": "CLOCK",
+              "pic": "⏰",
+              "es": "reloj",
+              "clue": {
+                "en": "It tells you the time.",
+                "es": "Te dice la hora."
+              },
+              "context": {
+                "en": "Look at the ___ to see the time.",
+                "es": "Mira el ___ para ver la hora."
+              }
+            },
+            {
+              "id": "ws1-chair",
+              "word": "CHAIR",
+              "pic": "🪑",
+              "es": "silla",
+              "clue": {
+                "en": "You sit on it.",
+                "es": "Te sientas en ella."
+              },
+              "context": {
+                "en": "Please sit on your ___.",
+                "es": "Por favor, siéntate en tu ___."
+              }
+            },
+            {
+              "id": "ws1-pencil",
+              "word": "PENCIL",
+              "pic": "✏️",
+              "es": "lápiz",
+              "clue": {
+                "en": "You write with it, and you can erase.",
+                "es": "Escribes con él y puedes borrar."
+              },
+              "context": {
+                "en": "I write my name with a ___.",
+                "es": "Escribo mi nombre con un ___."
+              }
+            },
+            {
+              "id": "ws1-bell",
+              "word": "BELL",
+              "pic": "🔔",
+              "es": "campana",
+              "clue": {
+                "en": "It rings when school starts.",
+                "es": "Suena cuando empiezan las clases."
+              },
+              "context": {
+                "en": "The ___ rings, so we line up.",
+                "es": "La ___ suena y hacemos fila."
+              }
+            }
+          ]
+        }
+      ]
+    },
     "3-5": {
       "size": 7,
       "dirs": [
@@ -513,9 +750,435 @@
           ]
         }
       ]
+    },
+    "K": {
+      "size": 6,
+      "dirs": [
+        "across"
+      ],
+      "themes": [
+        {
+          "id": "animals",
+          "pic": "🐾",
+          "title": {
+            "en": "Animals",
+            "es": "Animales"
+          },
+          "words": [
+            {
+              "id": "wsK-cat",
+              "word": "CAT",
+              "pic": "🐱",
+              "es": "gato",
+              "clue": {
+                "en": "A pet that says meow.",
+                "es": "Una mascota que dice miau."
+              },
+              "context": {
+                "en": "The ___ says meow.",
+                "es": "El ___ dice miau."
+              }
+            },
+            {
+              "id": "wsK-dog",
+              "word": "DOG",
+              "pic": "🐶",
+              "es": "perro",
+              "clue": {
+                "en": "A pet that says woof.",
+                "es": "Una mascota que dice guau."
+              },
+              "context": {
+                "en": "The ___ says woof.",
+                "es": "El ___ dice guau."
+              }
+            },
+            {
+              "id": "wsK-pig",
+              "word": "PIG",
+              "pic": "🐷",
+              "es": "cerdo",
+              "clue": {
+                "en": "A pink farm animal that says oink.",
+                "es": "Un animal rosado de la granja que dice oinc."
+              },
+              "context": {
+                "en": "The ___ says oink.",
+                "es": "El ___ dice oinc."
+              }
+            },
+            {
+              "id": "wsK-hen",
+              "word": "HEN",
+              "pic": "🐔",
+              "es": "gallina",
+              "clue": {
+                "en": "A farm bird that lays eggs.",
+                "es": "Un ave de la granja que pone huevos."
+              },
+              "context": {
+                "en": "The ___ laid an egg.",
+                "es": "La ___ puso un huevo."
+              }
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "pic": "🏠",
+          "title": {
+            "en": "At home",
+            "es": "En casa"
+          },
+          "words": [
+            {
+              "id": "wsK-bed",
+              "word": "BED",
+              "pic": "🛏️",
+              "es": "cama",
+              "clue": {
+                "en": "You sleep on it.",
+                "es": "Duermes en ella."
+              },
+              "context": {
+                "en": "I sleep in my ___.",
+                "es": "Yo duermo en mi ___."
+              }
+            },
+            {
+              "id": "wsK-cup",
+              "word": "CUP",
+              "pic": "☕",
+              "es": "taza",
+              "clue": {
+                "en": "You drink from it.",
+                "es": "Bebes de ella."
+              },
+              "context": {
+                "en": "I drink milk from a ___.",
+                "es": "Yo bebo leche de una ___."
+              }
+            },
+            {
+              "id": "wsK-hat",
+              "word": "HAT",
+              "pic": "👒",
+              "es": "sombrero",
+              "clue": {
+                "en": "You wear it on your head.",
+                "es": "Lo usas en la cabeza."
+              },
+              "context": {
+                "en": "I put the ___ on my head.",
+                "es": "Me pongo el ___ en la cabeza."
+              }
+            },
+            {
+              "id": "wsK-box",
+              "word": "BOX",
+              "pic": "📦",
+              "es": "caja",
+              "clue": {
+                "en": "You can put toys in it and close it.",
+                "es": "Puedes poner juguetes adentro y cerrarla."
+              },
+              "context": {
+                "en": "Put the toys in the ___.",
+                "es": "Pon los juguetes en la ___."
+              }
+            }
+          ]
+        },
+        {
+          "id": "outside",
+          "pic": "🌤️",
+          "title": {
+            "en": "Outside",
+            "es": "Afuera"
+          },
+          "words": [
+            {
+              "id": "wsK-sun",
+              "word": "SUN",
+              "pic": "☀️",
+              "es": "sol",
+              "clue": {
+                "en": "It is yellow and hot, up in the sky.",
+                "es": "Es amarillo y caliente, y está en el cielo."
+              },
+              "context": {
+                "en": "The ___ is hot and bright.",
+                "es": "El ___ está caliente y brillante."
+              }
+            },
+            {
+              "id": "wsK-bug",
+              "word": "BUG",
+              "pic": "🐞",
+              "es": "insecto",
+              "clue": {
+                "en": "A very small animal with six legs.",
+                "es": "Un animal muy pequeño con seis patas."
+              },
+              "context": {
+                "en": "The ___ has six legs.",
+                "es": "El ___ tiene seis patas."
+              }
+            },
+            {
+              "id": "wsK-bus",
+              "word": "BUS",
+              "pic": "🚌",
+              "es": "autobús",
+              "clue": {
+                "en": "It is big and takes children to school.",
+                "es": "Es grande y lleva a los niños a la escuela."
+              },
+              "context": {
+                "en": "I ride to school on the ___.",
+                "es": "Voy a la escuela en el ___."
+              }
+            },
+            {
+              "id": "wsK-bee",
+              "word": "BEE",
+              "pic": "🐝",
+              "es": "abeja",
+              "clue": {
+                "en": "It can fly, and it makes honey.",
+                "es": "Puede volar y hace miel."
+              },
+              "context": {
+                "en": "The ___ makes honey.",
+                "es": "La ___ hace miel."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "2-3": {
+      "size": 8,
+      "dirs": [
+        "across",
+        "down"
+      ],
+      "themes": [
+        {
+          "id": "pond",
+          "pic": "🐸",
+          "title": {
+            "en": "At the pond",
+            "es": "En el estanque"
+          },
+          "words": [
+            {
+              "id": "ws2-3-frog",
+              "word": "FROG",
+              "pic": "🐸",
+              "es": "rana",
+              "clue": {
+                "en": "A green animal that hops and catches flies.",
+                "es": "Un animal verde que salta y atrapa moscas."
+              },
+              "context": {
+                "en": "The ___ hopped into the pond.",
+                "es": "La ___ saltó al estanque."
+              }
+            },
+            {
+              "id": "ws2-3-turtle",
+              "word": "TURTLE",
+              "pic": "🐢",
+              "es": "tortuga",
+              "clue": {
+                "en": "A slow animal with a hard shell.",
+                "es": "Un animal lento con un caparazón duro."
+              },
+              "context": {
+                "en": "The ___ hid inside its shell.",
+                "es": "La ___ se escondió en su caparazón."
+              }
+            },
+            {
+              "id": "ws2-3-snail",
+              "word": "SNAIL",
+              "pic": "🐌",
+              "es": "caracol",
+              "clue": {
+                "en": "A tiny, slow animal that carries a round shell.",
+                "es": "Un animal pequeño y lento que lleva una concha redonda."
+              },
+              "context": {
+                "en": "The ___ moved slowly across the leaf.",
+                "es": "El ___ avanzó despacio por la hoja."
+              }
+            },
+            {
+              "id": "ws2-3-beaver",
+              "word": "BEAVER",
+              "pic": "🦫",
+              "es": "castor",
+              "clue": {
+                "en": "An animal that cuts trees and builds dams.",
+                "es": "Un animal que corta árboles y construye represas."
+              },
+              "context": {
+                "en": "The ___ built a dam with sticks.",
+                "es": "El ___ construyó una represa con palos."
+              }
+            }
+          ]
+        },
+        {
+          "id": "town",
+          "pic": "🏘️",
+          "title": {
+            "en": "Around town",
+            "es": "Por la ciudad"
+          },
+          "words": [
+            {
+              "id": "ws2-3-bridge",
+              "word": "BRIDGE",
+              "pic": "🌉",
+              "es": "puente",
+              "clue": {
+                "en": "People build it to cross over a river.",
+                "es": "La gente lo construye para cruzar un río."
+              },
+              "context": {
+                "en": "We crossed the river on a ___.",
+                "es": "Cruzamos el río por un ___."
+              }
+            },
+            {
+              "id": "ws2-3-market",
+              "word": "MARKET",
+              "pic": "🏪",
+              "es": "mercado",
+              "clue": {
+                "en": "A place where people buy and sell food.",
+                "es": "Un lugar donde la gente compra y vende comida."
+              },
+              "context": {
+                "en": "We bought fresh fruit at the ___.",
+                "es": "Compramos fruta fresca en el ___."
+              }
+            },
+            {
+              "id": "ws2-3-doctor",
+              "word": "DOCTOR",
+              "pic": "👩‍⚕️",
+              "es": "doctora",
+              "clue": {
+                "en": "A person who helps you when you are sick.",
+                "es": "Una persona que te ayuda cuando estás enfermo."
+              },
+              "context": {
+                "en": "The ___ helped me feel better.",
+                "es": "La ___ me ayudó a sentirme mejor."
+              }
+            },
+            {
+              "id": "ws2-3-farmer",
+              "word": "FARMER",
+              "pic": "👨‍🌾",
+              "es": "granjero",
+              "clue": {
+                "en": "A person who grows food on the land.",
+                "es": "Una persona que cultiva alimentos en la tierra."
+              },
+              "context": {
+                "en": "The ___ planted corn in the field.",
+                "es": "El ___ sembró maíz en el campo."
+              }
+            }
+          ]
+        },
+        {
+          "id": "garden",
+          "pic": "🌷",
+          "title": {
+            "en": "In the garden",
+            "es": "En el jardín"
+          },
+          "words": [
+            {
+              "id": "ws2-3-leaf",
+              "word": "LEAF",
+              "pic": "🍃",
+              "es": "hoja",
+              "clue": {
+                "en": "The flat, green part of a plant.",
+                "es": "La parte plana y verde de una planta."
+              },
+              "context": {
+                "en": "A green ___ fell from the tree.",
+                "es": "Una ___ verde cayó del árbol."
+              }
+            },
+            {
+              "id": "ws2-3-worm",
+              "word": "WORM",
+              "pic": "🪱",
+              "es": "lombriz",
+              "clue": {
+                "en": "A long, soft animal that digs in the soil.",
+                "es": "Un animal largo y blando que cava en la tierra."
+              },
+              "context": {
+                "en": "The ___ dug a tunnel in the soil.",
+                "es": "La ___ cavó un túnel en la tierra."
+              }
+            },
+            {
+              "id": "ws2-3-flower",
+              "word": "FLOWER",
+              "pic": "🌷",
+              "es": "flor",
+              "clue": {
+                "en": "The colorful part of a plant that bees visit.",
+                "es": "La parte colorida de una planta que visitan las abejas."
+              },
+              "context": {
+                "en": "A bee landed on the pink ___.",
+                "es": "Una abeja se posó en la ___ rosada."
+              }
+            },
+            {
+              "id": "ws2-3-carrot",
+              "word": "CARROT",
+              "pic": "🥕",
+              "es": "zanahoria",
+              "clue": {
+                "en": "An orange vegetable that grows under the ground.",
+                "es": "Una verdura anaranjada que crece bajo la tierra."
+              },
+              "context": {
+                "en": "I pulled an orange ___ from the ground.",
+                "es": "Saqué una ___ anaranjada de la tierra."
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "transfer": {
+    "1": {
+      "mode": "speak",
+      "prompt": {
+        "en": "Pick one word you found. Tell a friend about it.",
+        "es": "Elige una palabra que encontraste. Cuéntale a un amigo sobre ella."
+      },
+      "frame": "I found ___. It is ___.",
+      "checks": [
+        "I used a word from the game.",
+        "I said it out loud."
+      ],
+      "minWords": 1
+    },
     "3-5": {
       "mode": "write",
       "prompt": {
@@ -541,6 +1204,32 @@
         "I explained how the two words connect."
       ],
       "minWords": 10
+    },
+    "K": {
+      "mode": "speak",
+      "prompt": {
+        "en": "Pick one word you found. Tell a friend about it.",
+        "es": "Elige una palabra que encontraste. Cuéntale a un amigo sobre ella."
+      },
+      "frame": "I found ___. It is ___.",
+      "checks": [
+        "I used a word from the game.",
+        "I said it out loud."
+      ],
+      "minWords": 1
+    },
+    "2-3": {
+      "mode": "write",
+      "prompt": {
+        "en": "Pick one word you found. Tell a friend about it. Then write it.",
+        "es": "Elige una palabra que encontraste. Cuéntale a un amigo sobre ella. Luego escríbelo."
+      },
+      "frame": "I found ___. It is ___.",
+      "checks": [
+        "I used a word from the game.",
+        "My sentence makes sense."
+      ],
+      "minWords": 4
     }
   }
 }

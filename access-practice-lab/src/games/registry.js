@@ -19,7 +19,7 @@ export const GAMES = [
   {
     id: "vocab-quest", n: 2, inspired: "funbrain", flagship: true, skill: "Reading", skills: ["Reading", "Writing"], klu: ["Inform", "Explain"],
     title: ["Vocabulary Quest", "Misión del vocabulario"], tag: ["Journey across a map: match pictures, meanings and sentences for academic words.", "Recorre un mapa: une imágenes, significados y oraciones con palabras académicas."],
-    obj: { "3-5": ["I can match a school word to its picture, meaning and a sentence that uses it.", "Puedo unir una palabra escolar con su imagen, su significado y una oración que la use."], "6-8": ["I can connect academic words to precise meanings and choose the word that fits a context.", "Puedo conectar palabras académicas con significados precisos y elegir la palabra que encaja en un contexto."] },
+    obj: { K: ["I can match a picture and its word.", "Puedo unir una imagen y su palabra."], 1: ["I can tell what a word means.", "Puedo decir qué significa una palabra."], "2-3": ["I can use a word in a sentence that makes sense.", "Puedo usar una palabra en una oración con sentido."], "3-5": ["I can match a school word to its picture, meaning and a sentence that uses it.", "Puedo unir una palabra escolar con su imagen, su significado y una oración que la use."], "6-8": ["I can connect academic words to precise meanings and choose the word that fits a context.", "Puedo conectar palabras académicas con significados precisos y elegir la palabra que encaja en un contexto."] },
     minutes: 8, difficulty: 1, home: true, art: "quest", module: "vocab-quest", mechanic: "map-match",
   },
   {
@@ -37,7 +37,7 @@ export const GAMES = [
   {
     id: "sound-word-studio", n: 5, inspired: "starfall", skill: "Reading", skills: ["Reading", "Listening"], klu: ["Inform"],
     title: ["Sound & Word Studio", "Estudio de sonidos y palabras"], tag: ["Hear a word, build it syllable by syllable on mixer tracks, find the strong beat and read it aloud.", "Escucha una palabra, fórmala sílaba por sílaba en las pistas del mezclador, encuentra el golpe fuerte y léela en voz alta."],
-    obj: { "3-5": ["I can split long words into syllables, find the stressed syllable and read the word aloud.", "Puedo dividir palabras largas en sílabas, encontrar la sílaba acentuada y leer la palabra en voz alta."], "6-8": ["I can decode multisyllable academic words using syllable patterns and stress.", "Puedo decodificar palabras académicas de varias sílabas usando patrones de sílabas y el acento."] },
+    obj: { K: ["I can put two small words together to make a big word.", "Puedo juntar dos palabras pequeñas para formar una grande."], 1: ["I can hear the parts of a word and put them in order.", "Puedo oír las partes de una palabra y ponerlas en orden."], "2-3": ["I can build a word from its syllables.", "Puedo formar una palabra con sus sílabas."], "3-5": ["I can split long words into syllables, find the stressed syllable and read the word aloud.", "Puedo dividir palabras largas en sílabas, encontrar la sílaba acentuada y leer la palabra en voz alta."], "6-8": ["I can decode multisyllable academic words using syllable patterns and stress.", "Puedo decodificar palabras académicas de varias sílabas usando patrones de sílabas y el acento."] },
     minutes: 8, difficulty: 1, home: true, art: "studio", module: "sound-word-studio", mechanic: "build-word",
   },
   {
@@ -61,7 +61,7 @@ export const GAMES = [
   {
     id: "word-bingo", n: 9, inspired: "abcya", skill: "Listening", skills: ["Listening", "Reading"], klu: ["Inform"],
     title: ["Word Bingo", "Bingo de palabras"], tag: ["Listen to the caller, read the clue and mark the word that fits.", "Escucha al locutor, lee la pista y marca la palabra que encaja."],
-    obj: { "3-5": ["I can listen to a clue and find the matching word on my card.", "Puedo escuchar una pista y encontrar la palabra que corresponde en mi tarjeta."], "6-8": ["I can match words to definitions, synonyms and context clues.", "Puedo unir palabras con definiciones, sinónimos y pistas de contexto."] },
+    obj: { K: ["I can listen to a clue and find the word.", "Puedo escuchar una pista y encontrar la palabra."], 1: ["I can listen to a clue and find the word.", "Puedo escuchar una pista y encontrar la palabra."], "2-3": ["I can use details in a clue to find the word.", "Puedo usar los detalles de una pista para encontrar la palabra."], "3-5": ["I can listen to a clue and find the matching word on my card.", "Puedo escuchar una pista y encontrar la palabra que corresponde en mi tarjeta."], "6-8": ["I can match words to definitions, synonyms and context clues.", "Puedo unir palabras con definiciones, sinónimos y pistas de contexto."] },
     minutes: 8, difficulty: 1, home: true, art: "bingo", module: "word-bingo", mechanic: "bingo-caller",
   },
   {
@@ -79,7 +79,7 @@ export const GAMES = [
   {
     id: "word-search-adventure", n: 12, inspired: "abcya", skill: "Reading", skills: ["Reading"], klu: ["Inform"],
     title: ["Word Search Adventure", "Aventura de sopa de letras"], tag: ["Read a clue, find the hidden academic word in a letter grid and uncover a themed scene.", "Lee una pista, encuentra la palabra académica escondida en la sopa de letras y descubre una escena temática."],
-    obj: { "3-5": ["I can read a clue, find the word in the letters and use it in a sentence.", "Puedo leer una pista, encontrar la palabra entre las letras y usarla en una oración."], "6-8": ["I can use definition and context clues to find academic words in science, social studies and argument.", "Puedo usar pistas de definición y de contexto para encontrar palabras académicas de ciencias, estudios sociales y argumentación."] },
+    obj: { K: ["I can find a word I see and say what it is.", "Puedo encontrar una palabra que veo y decir qué es."], 1: ["I can find a word and read it.", "Puedo encontrar una palabra y leerla."], "2-3": ["I can read a clue and find the word it tells about.", "Puedo leer una pista y encontrar la palabra que describe."], "3-5": ["I can read a clue, find the word in the letters and use it in a sentence.", "Puedo leer una pista, encontrar la palabra entre las letras y usarla en una oración."], "6-8": ["I can use definition and context clues to find academic words in science, social studies and argument.", "Puedo usar pistas de definición y de contexto para encontrar palabras académicas de ciencias, estudios sociales y argumentación."] },
     minutes: 8, difficulty: 2, home: true, art: "search", module: "word-search-adventure", mechanic: "grid-search",
   },
   {
@@ -109,7 +109,7 @@ export const GAMES = [
   {
     id: "match-mania", n: 17, inspired: "abcya", skill: "Reading", skills: ["Reading", "Listening"], klu: ["Inform"],
     title: ["Match Mania", "Manía de parejas"], tag: ["Flip cards to find pairs: word and picture, word and meaning, word and sentence.", "Voltea tarjetas para hallar parejas: palabra e imagen, palabra y significado, palabra y oración."],
-    obj: { "3-5": ["I can match a word to its picture or meaning and say the pair out loud.", "Puedo unir una palabra con su imagen o su significado y decir la pareja en voz alta."], "6-8": ["I can match academic words to definitions, synonyms and context sentences.", "Puedo unir palabras académicas con definiciones, sinónimos y oraciones de contexto."] },
+    obj: { K: ["I can match a word and its picture.", "Puedo unir una palabra y su imagen."], 1: ["I can match a word and what it means.", "Puedo unir una palabra y lo que significa."], "2-3": ["I can match words with meanings and sentences.", "Puedo unir palabras con significados y oraciones."], "3-5": ["I can match a word to its picture or meaning and say the pair out loud.", "Puedo unir una palabra con su imagen o su significado y decir la pareja en voz alta."], "6-8": ["I can match academic words to definitions, synonyms and context sentences.", "Puedo unir palabras académicas con definiciones, sinónimos y oraciones de contexto."] },
     minutes: 8, difficulty: 1, home: true, art: "memory", module: "match-mania", mechanic: "memory-pairs",
   },
   {
@@ -159,7 +159,7 @@ export const GAMES = [
       "Hear a direction, then act it out: move lab tools and classroom objects to exactly where it says.",
       "Escucha una instrucción y represéntala: mueve materiales del laboratorio y objetos del salón justo adonde dice.",
     ],
-    obj: {
+    obj: { K: ["I can follow a direction with next to, above and under.", "Puedo seguir una instrucción con next to, above y under."], 1: ["I can follow a direction with left, right and between.", "Puedo seguir una instrucción con left, right y between."], "2-3": ["I can listen to a direction and put things in the right place.", "Puedo escuchar una instrucción y poner las cosas en su lugar."],
       "3-5": [
         "I can listen to a one-step direction and put an object where it says, using next to, under, above and between.",
         "Puedo escuchar una instrucción de un paso y poner un objeto donde dice, usando al lado de, debajo de, encima de y entre.",

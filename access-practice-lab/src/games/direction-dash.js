@@ -9,6 +9,7 @@
 // The board is checked as a whole: each named object must end where the direction says and nothing else may move.
 // Standard engine loop: miss -> hint -> revise -> reveal (the reveal moves the objects to a correct answer).
 import {
+  contentBands,
   feedbackHTML,
   glossHTML,
   hintHTML,
@@ -435,7 +436,7 @@ export default {
   validate(content) {
     const errors = [];
     const two = (x) => x?.en && x?.es;
-    for (const band of ["3-5", "6-8"]) {
+    for (const band of contentBands(content)) {
       const rounds = content.bands?.[band]?.rounds || [];
       if (rounds.length < 12) errors.push(`${band}: needs at least 12 directions`);
       if (new Set(rounds.map((r) => r.id)).size !== rounds.length)
@@ -472,8 +473,8 @@ export default {
           errors.push(`${at}: no board satisfies the goal`);
         else if (solved(r.start, r.start, r.goal))
           errors.push(`${at}: the board already matches before any move`);
-        if (band === "3-5" && (r.kind !== "one-step" || r.goal?.length !== 1))
-          errors.push(`${at}: grades 3-5 directions are one-step with one object`);
+        if (band !== "6-8" && (r.kind !== "one-step" || r.goal?.length !== 1))
+          errors.push(`${at}: directions below grade 6 are one-step with one object`);
         if (band === "6-8") {
           if (!["two-step", "conditional"].includes(r.kind))
             errors.push(`${at}: grades 6-8 directions are two-step or conditional`);

@@ -101,7 +101,7 @@ test("the registry only names real routes, real games and real files", () => {
   }
   for (const g of GAMES) {
     const def = JSON.parse(readFileSync(join(LAB_DIR, `content/games/${g.id}.json`), "utf8"));
-    assert.deepEqual(Object.keys(def.bands).sort(), BANDS, `${g.id} ships both bands`);
+    for (const band of BANDS) assert.ok(def.bands[band], `${g.id} ships ${band}`);
   }
   for (const p of PRINTABLES)
     assert.ok(existsSync(join(LAB_DIR, p.path.replace("/access-practice-lab/", ""))));

@@ -29,9 +29,9 @@ const STUDIO_PHOTO = {
 /** The four doors, then the adults' page (a footer link, not a door). `id` is the ?door= value. */
 export const DOORS = [
   { id: "missions", photo: `${PHOTOS}/missions.webp`, icon: "worlds", name: ["Missions", "Misiones"], line: ["Use your words to change what happens.", "Usa tus palabras para cambiar lo que pasa."] },
-  { id: "museums", photo: `${TILE_IMG}/art-museum.webp`, icon: "sparkle", name: ["Museums and art", "Museos y arte"], line: ["Walk into a museum, travel the world, or solve a case.", "Entra a un museo, viaja por el mundo o resuelve un caso."] },
+  { id: "museums", photo: `${TILE_IMG}/art-museum.webp`, icon: "sparkle", name: ["Art", "Arte"], line: ["Look at art. Talk, write and draw about it.", "Mira arte. Habla, escribe y dibuja sobre él."] },
   { id: "practice", photo: `${PHOTOS}/reading.webp`, icon: "language", name: ["Practice a skill", "Practica una destreza"], line: ["Pick a skill. Plan, try, listen back and get better.", "Elige una destreza. Planifica, prueba, escucha y mejora."] },
-  { id: "play", photo: `${PHOTOS}/play.webp`, icon: "writing", name: ["Make and play", "Crea y juega"], line: ["Make a story, a game or a show.", "Crea un cuento, un juego o un espectáculo."] },
+  { id: "play", photo: `${PHOTOS}/play.webp`, icon: "writing", name: ["Make and play", "Crea y juega"], line: ["Travel the world, solve a case, or make a story or a game.", "Viaja por el mundo, resuelve un caso o crea un cuento o un juego."] },
 ];
 export const GUIDES = { id: "guides", name: ["Guides for teachers and families", "Guías para docentes y familias"], line: ["Notes for adults: goals, WIDA alignment and privacy.", "Notas para adultos: metas, alineación WIDA y privacidad."] };
 export const doorById = (id) => [...DOORS, GUIDES].find((d) => d.id === id) || null;
@@ -86,56 +86,41 @@ function tileHTML({ href, img, src = `${TILE_IMG}/${img}.webp`, name, line, tone
   </li>`;
 }
 
-/**
- * Museums and art. `picker` is the grade-band query value the museum links carry. The Case Files row is
- * a button that opens an evidence board in place (handled in views/future-language.js), so it keeps its own section.
- */
+// Art: every tile opens an activity about an artwork. [art-museum route, picture, name, Spanish name, line, Spanish line].
+const ART_TILES = [
+  ["artists", "masterworks/thumbs/vangogh-starry", "Meet the Artists", "Conoce a los artistas", "Look at famous art. Ask it questions. Then make your own.", "Mira arte famoso. Hazle preguntas. Luego crea el tuyo."],
+  ["curator", "masterworks/thumbs/hokusai-wave", "The Artwork You Can't See", "La obra que no puedes ver", "Tell Imani about a picture. She draws what you say.", "Describe una obra a Imani. Ella dibuja lo que dices."],
+  ["", "tile:art-museum", "Walk the Galleries", "Recorre las galerías", "Pick a gallery. Say and write what you see.", "Elige una galería. Di y escribe lo que ves."],
+  ["holo", "masterworks/thumbs/seurat-jatte", "Holo Tour", "Holo Tour", "Listen, read, speak and write about one artwork.", "Escucha, lee, habla y escribe sobre una obra."],
+  ["barrier", "masterworks/thumbs/kandinsky-8", "Describe-to-Draw", "Describe y dibuja", "A robot draws what you say.", "Un robot dibuja lo que dices."],
+  ["remix", "masterworks/thumbs/marc-bull", "Remix Studio", "Estudio de remix", "Change the art. Tell why.", "Cambia la obra. Di por qué."],
+  ["mystery", "masterworks/thumbs/rousseau-tiger", "Mystery Artwork", "Obra misteriosa", "Read the clues. Find the artwork.", "Lee las pistas. Encuentra la obra."],
+  ["hunt", "masterworks/thumbs/bruegel-hunters", "Treasure Hunt", "Búsqueda del tesoro", "Find the word in the art.", "Encuentra la palabra en la obra."],
+  ["exhibit", "masterworks/thumbs/cassatt-armchair", "Curate an Exhibit", "Arma una exposición", "Pick three artworks. Say why they go together.", "Elige tres obras. Di por qué van juntas."],
+];
+const artPicture = (pic) =>
+  pic.startsWith("tile:") ? `${TILE_IMG}/${pic.slice(5)}.webp` : `${BASE}/${pic}.webp`;
+
+/** Art. `picker` is the grade-band query value the links carry. */
 export function placesHTML(I, picker) {
   return html`<section class="fl-sec fl-sec--places" aria-labelledby="flDoorTitle">
     ${doorHeadHTML(I, doorById("museums"))}
     <ul class="fl-place-grid" role="list">
-      ${tileHTML({
-        tone: "art",
-        href: `${BASE}/art-museum?grades=${picker}`,
-        img: "art-museum",
-        name: I.T("Art Museum Tour", "Recorrido por el museo de arte"),
-        line: I.T(
-          "Step inside famous art. Talk to the artist, then become the artist.",
-          "Entra en arte famoso. Habla con el artista y conviértete en el artista.",
-        ),
-      })}
-      ${tileHTML({
-        tone: "quest",
-        href: `${BASE}/future-language/worldquest/`,
-        img: "worldquest",
-        name: I.T(
-          "WorldQuest — Global Language Adventures",
-          "WorldQuest — Aventuras globales de idiomas",
-        ),
-        line: I.T(
-          "Travel to 40 places on all 7 continents. Listen, decide, speak, then write your report.",
-          "Viaja a 40 lugares en los 7 continentes. Escucha, decide, habla y escribe tu informe.",
-        ),
-      })}
-      ${tileHTML({
-        tone: "lang",
-        href: `${BASE}/language-museum?grades=${picker}`,
-        img: "language-museum",
-        name: I.T("Language Museum & TWR Studio", "Museo del Lenguaje y Taller TWR"),
-        line: I.T(
-          "Five exhibits and four writing labs.",
-          "Cinco salas y cuatro talleres de escritura.",
-        ),
-      })}
-      ${tileHTML({
-        tone: "walk",
-        href: `${BASE}/museum?grades=${picker}`,
-        img: "museum-walk",
-        name: I.T("Four-Room Museum Walk", "Recorrido de cuatro salas"),
-        line: I.T("Walk through four short rooms.", "Recorre cuatro salas breves."),
-      })}
+      ${ART_TILES.map(([id, pic, en, es, line, lineEs]) =>
+        tileHTML({
+          tone: "art",
+          href: `${BASE}/art-museum${id ? `/${id}` : ""}?grades=${picker}`,
+          src: artPicture(pic),
+          name: I.T(en, es),
+          line: I.T(line, lineEs),
+        }),
+      )}
     </ul>
-    <section class="fl-row fl-row--case" aria-labelledby="flCaseTitle">
+  </section>`;
+}
+
+// The Case Files row opens an evidence board in place (handled in views/future-language.js), so it keeps its own section.
+const caseFilesHTML = (I) => html`<section class="fl-row fl-row--case" aria-labelledby="flCaseTitle">
       <span class="fl-row-ico" aria-hidden="true">${icon("words")}</span>
       <span class="fl-row-text">
         <h2 class="fl-row-name" id="flCaseTitle">${I.T("Case Files", "Expedientes")}</h2>
@@ -153,9 +138,7 @@ export function placesHTML(I, picker) {
         ${I.T("Open the case", "Abrir el caso")}
       </button>
       <div id="flCaseHost" class="fl-row-board" data-cf-board-host></div>
-    </section>
-  </section>`;
-}
+    </section>`;
 
 /** One row: icon, name, one plain line, an arrow. */
 function rowHTML({ href, iconName, name, line }) {
@@ -204,11 +187,35 @@ export const photoCreditsHTML = (I) =>
   </details>`;
 
 /** Practice a skill: the skills, each a direct link into the Language Studios, plus the studios home. */
-export function practiceSectionHTML(I) {
+export function practiceSectionHTML(I, picker) {
   return html`<section class="fl-sec fl-sec--practice" aria-labelledby="flDoorTitle">
     ${doorHeadHTML(I, doorById("practice"))}
     <ul class="fl-place-grid" role="list">
       ${studioTiles(I, studioPages("practice"))}
+      ${tileHTML({
+        tone: "lang",
+        href: `${BASE}/language-museum?grades=${picker}`,
+        img: "language-museum",
+        name: I.T("Language Museum", "Museo del Lenguaje"),
+        line: I.T(
+          "Find words, read clues, build sentences and listen.",
+          "Encuentra palabras, lee pistas, forma oraciones y escucha.",
+        ),
+      })}
+      ${["K", "1"].includes(picker) ? "" : tileHTML({
+        tone: "lang",
+        href: `${BASE}/twr-labs?grades=${picker}`,
+        src: `${PHOTOS}/writing.webp`,
+        name: I.T("TWR Writing Studio", "Taller de escritura TWR"),
+        line: I.T("Build sentences and plan a paragraph.", "Forma oraciones y planifica un párrafo."),
+      })}
+      ${tileHTML({
+        tone: "walk",
+        href: `${BASE}/museum?grades=${picker}`,
+        img: "museum-walk",
+        name: I.T("Four-Room Language Walk", "Recorrido de lenguaje: cuatro salas"),
+        line: I.T("Read clues, build a sentence, listen, and make words.", "Lee pistas, forma una oración, escucha y crea palabras."),
+      })}
     </ul>
     <p class="fl-sec-more">
       <a href="${STUDIO_HOME.path}"
@@ -224,8 +231,22 @@ export function playSectionHTML(I) {
   return html`<section class="fl-sec fl-sec--play" aria-labelledby="flDoorTitle">
     ${doorHeadHTML(I, doorById("play"))}
     <ul class="fl-place-grid" role="list">
+      ${tileHTML({
+        tone: "quest",
+        href: `${BASE}/future-language/worldquest/`,
+        img: "worldquest",
+        name: I.T(
+          "WorldQuest — Global Language Adventures",
+          "WorldQuest — Aventuras globales de idiomas",
+        ),
+        line: I.T(
+          "Travel to 40 places on all 7 continents. Listen, decide, speak, then write your report.",
+          "Viaja a 40 lugares en los 7 continentes. Escucha, decide, habla y escribe tu informe.",
+        ),
+      })}
       ${studioTiles(I, studioPages("play"))}
     </ul>
+    ${caseFilesHTML(I)}
   </section>`;
 }
 

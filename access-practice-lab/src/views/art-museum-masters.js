@@ -4,6 +4,8 @@
 //   /art-museum/artists/<work>?grades=<band>&step=<station> one artwork, five stations
 // Logic lives in src/art-museum/masters-model.js; station markup in art-museum-masters-stations.js.
 // Everything is saved on the device only; recordings stay in the tab.
+import { artistExample, artistWords } from "../art-museum/language-help.js";
+import { languageHelpHTML, levelRowHTML } from "./art-museum-help.js";
 import {
   GENRES,
   STATIONS,
@@ -79,7 +81,7 @@ const stepOf = (ctx) => {
 let ui = null;
 let quiz = null;
 let disposers = [];
-// The tour's tier picker, wrapped so it stays out of the way (set on each render).
+// The gallery's level picker (set on each render); inside an artwork it sits in the help panel of the station.
 let supportHTML = () => "";
 const freshUi = (id) => ({
   id,
@@ -338,6 +340,12 @@ const dramaHTML = (I) =>
 function panelHTML(I, band, tier, work, entry, step) {
   ui.hrefWork = (id) => workHref(band, id);
   const at = WORKS.findIndex((w) => w.id === work.id);
+  const q = Math.min(ui.q, VISITOR.length - 1);
+  const become = step === "become";
+  ui.help = languageHelpHTML(I, band, tier, become ? `artist:become:${q}` : `artist:${step}`, {
+    extra: artistWords(work, step, tier, q),
+    example: become ? artistExample(work, q) : null,
+  });
   if (step === "brush") return brushHTML(I, band, tier, work, entry, ui);
   const scene = { wake: wakeHTML, ask: askHTML, become: becomeHTML }[step];
   if (scene) return html`${scene(I, band, tier, work, entry, ui)}${dramaHTML(I)}`;
@@ -370,7 +378,6 @@ function workHTML(I, band, tier, work, state, step, hrefFor) {
           ${work.artist} · ${I.T(work.year.en, work.year.es)} · ${I.T(work.place.en, work.place.es)}
         </p>
       </div>
-      ${supportHTML(I)}
     </header>
     <ol class="mta-steps" aria-label="${I.S("Stations", "Estaciones")}">
       ${STATIONS.map(
@@ -409,9 +416,9 @@ function workHTML(I, band, tier, work, state, step, hrefFor) {
   </div>`;
 }
 
-export function renderMasters(ctx, I, band, progress, hrefFor, tierPicker = "") {
+export function renderMasters(ctx, I, band, progress, hrefFor) {
   supportHTML = (I2) =>
-    html`<details class="mta-support"><summary>${I2.T(`English support: Tier ${progress.tier}`, `Apoyo en inglés: nivel ${progress.tier}`)}</summary>${tierPicker}</details>`;
+    levelRowHTML(I2, progress.tier);
   const state = load(band);
   const title = I.S("Meet the Artists", "Conoce a los artistas");
   const work = ctx.route.sub ? workOf(ctx.route.sub) : null;

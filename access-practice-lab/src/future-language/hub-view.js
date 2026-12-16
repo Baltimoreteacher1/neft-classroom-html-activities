@@ -729,7 +729,7 @@ export function exploreViewHTML(I, band, state, ui) {
   const pages = {
     missions: () => missionListHTML(I, band, state, ui),
     museums: () => placesHTML(I, picker),
-    practice: () => practiceSectionHTML(I),
+    practice: () => practiceSectionHTML(I, picker),
     play: () => playSectionHTML(I),
     guides: () => guidesHTML(I, band),
   };

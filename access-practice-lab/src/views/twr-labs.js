@@ -9,6 +9,7 @@ import {
   TWR_EXPANSION_PROMPTS,
   TWR_SPO_TEMPLATES,
 } from "../lang/language-studio-data.js";
+import { studioArtHTML } from "../lang/studio-art.js";
 import { BASE, announce, ensureStylesheet, html, icon, storage, wordCount } from "../util.js";
 
 const KEY = "accessPracticeLab:v1:language-studio:twr";
@@ -19,7 +20,7 @@ const LABS = [
   { id: "spo", icon: "library", title: "Single-Paragraph Outline", blurb: "Plan a paragraph with T.S., supporting details and a concluding sentence." },
 ];
 const BANDS = ["2–3", "4–5", "6–8"];
-const BAND_OF = { "3-5": "4–5", "6-8": "6–8" };
+const BAND_OF = { "2-3": "2–3", "3-5": "4–5", "6-8": "6–8" };
 
 let S = { lab: "bbs", band: "4–5", drafts: {} };
 let shown = false;
@@ -191,7 +192,7 @@ function spo() {
 const BODY = { bbs, expansion, combining, spo };
 
 export async function render(ctx) {
-  await ensureStylesheet("language-studio.css");
+  await Promise.all([ensureStylesheet("language-studio.css"), ensureStylesheet("studio-art.css")]);
   if (!shown) { load(); shown = true; }
   if (!S.bandSet) { S.band = BAND_OF[ctx.band] || "4–5"; S.bandSet = true; }
   const lab = LABS.find((l) => l.id === S.lab) || LABS[0];
@@ -212,6 +213,7 @@ export async function render(ctx) {
       </nav>
       <section class="lsx-panel" aria-labelledby="lxTwrTitle">
         <header class="lsx-panel-head"><h2 id="lxTwrTitle">${lab.title}</h2><p>${lab.blurb}</p></header>
+        ${studioArtHTML(`${lab.id}:${S.band}`, { grades: ctx.band })}
         ${BODY[S.lab]()}
       </section>
       <p class="lsx-tip">${icon("info")} The checklist shows what is on your page. It is not a grade. Your teacher decides how well you did.</p>`,

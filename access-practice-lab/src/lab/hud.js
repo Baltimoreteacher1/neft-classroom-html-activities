@@ -3,6 +3,7 @@
 //   Right  scaffold tier, language chrome (EN | ES | EN+ES), audio / mic status, reset
 // Bilingual rule: ES and EN+ES translate the chrome (labels, directions, status) and never the English
 // being practiced. The Math Workbench link appears only when the task is tagged LoMA.
+import { bandLabel, bandLabelEs } from "../bands.js";
 import { html, icon, raw } from "../util.js";
 import { LANG_LABELS, LANG_MODES, langButtonName } from "../i18n.js";
 import {
@@ -89,7 +90,7 @@ export function hudHTML({
     <div class="lh-left">
       <p class="lh-title"><strong>${I.T(g.title[0], g.title[1])}</strong></p>
       <span class="lh-band"
-        >${I.T(`Grades ${band.replace("-", "–")}`, `Grados ${band.replace("-", "–")}`)}</span
+        >${I.T(bandLabel(band), bandLabelEs(band))}</span
       >
       ${domainBadges(I, meta)}
     </div>

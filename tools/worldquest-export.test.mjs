@@ -91,7 +91,10 @@ test("the Future of Language hub links WorldQuest and the museum's native Studio
   assert.match(hub, /href: `\$\{BASE\}\/language-museum\?grades=/);
   assert.doesNotMatch(hub, /future-language\/language-museum/);
   assert.match(hub, /WorldQuest — Global Language Adventures/);
-  assert.match(hub, /Language Museum & TWR Studio/);
+  // Joel, 2026-12-16: these are not art activities, so they sit under Practice and Make and play.
+  assert.match(hub, /I\.T\("Language Museum"/);
+  const art = hub.slice(hub.indexOf("const ART_TILES"), hub.indexOf("const caseFilesHTML"));
+  assert.doesNotMatch(art, /worldquest|language-museum|twr-labs/);
 });
 
 test("the lab function serves WorldQuest's own page and moves the old museum app URL", async () => {

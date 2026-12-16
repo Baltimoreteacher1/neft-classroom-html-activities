@@ -9,6 +9,7 @@
 // (first -> hint + revise, second -> the word is marked in the grid). Taps that are not a straight line are
 // turned away without using a try. Hints: 1 context sentence, 2 first letter + length, 3 (mode A) marks the first cell.
 import {
+  contentBands,
   rng,
   audioBtn,
   feedbackHTML,
@@ -24,9 +25,12 @@ import {
 } from "./engine.js";
 import { cellsOf, DIRS, lineBetween, placeWords, spell } from "./word-search-adventure-grid.js";
 
-const BANDS = ["3-5", "6-8"];
 const say = (en, es) => ({ en, es });
+const EARLY = ["K", "1", "2-3"];
+/** Kindergarten and Grade 1 look for a word they can see; older students work it out from the clue. */
+const showsWord = (s) => s.band === "K" || s.band === "1";
 const DIR_WORDS = {
+  K: say("across", "de izquierda a derecha"),
   "3-5": say("across or down", "de izquierda a derecha o de arriba abajo"),
   "6-8": say("across, down or diagonally", "en horizontal, en vertical o en diagonal"),
 };
@@ -284,13 +288,13 @@ export default {
         <h2 id="ws-clue-t" class="ws-clue-t" tabindex="-1">
           ${I.T(`Clue ${s.w + 1} of ${total}`, `Pista ${s.w + 1} de ${total}`)}
         </h2>
-        <p class="ws-clue-text">${I.T(w.clue.en, w.clue.es)}</p>
+        ${showsWord(s) ? html`<p class="ws-clue-pic" aria-hidden="true">${w.pic}</p>` : ""}<p class="ws-clue-text">${I.T(w.clue.en, w.clue.es)}</p>
         <div class="ws-clue-meta">
           <ol
             class="ws-slots"
             aria-label="${I.S(`${w.word.length} letters`, `${w.word.length} letras`)}"
           >
-            ${[...w.word].map((ch) => html`<li>${open ? "" : ch}</li>`)}
+            ${[...w.word].map((ch) => html`<li>${open && !showsWord(s) ? "" : ch}</li>`)}
           </ol>
           ${audioBtn(w.clue.en, I, I.S("Listen to the clue", "Escuchar la pista"))}
         </div>
@@ -354,8 +358,8 @@ export default {
       if (!cells) {
         s.sel = [r, c];
         s.msg = say(
-          `Those two letters are not in a straight line ${DIR_WORDS[s.band]?.en || ""}, so ${ch} is your new first letter.`,
-          `Esas dos letras no están en línea recta ${DIR_WORDS[s.band]?.es || ""}, así que ${ch} es tu nueva primera letra.`,
+          `Those two letters are not in a straight line ${(DIR_WORDS[s.band] || DIR_WORDS["3-5"]).en}, so ${ch} is your new first letter.`,
+          `Esas dos letras no están en línea recta ${(DIR_WORDS[s.band] || DIR_WORDS["3-5"]).es}, así que ${ch} es tu nueva primera letra.`,
         );
         return true;
       }
@@ -470,7 +474,7 @@ export default {
       typeof o.es === "string" &&
       o.es.trim() &&
       o.es !== o.en;
-    for (const name of BANDS) {
+    for (const name of contentBands(content)) {
       const band = content.bands?.[name] || {};
       const size = band.size;
       const dirs = band.dirs || [];
@@ -495,8 +499,8 @@ export default {
           const at = `${name}/${w.id}`;
           if (!w.id || ids.has(w.id)) errors.push(`${at}: ids must be unique`);
           ids.add(w.id);
-          if (!/^[A-Z]+$/.test(w.word || "") || w.word.length < 4 || w.word.length > size)
-            errors.push(`${at}: word must be 4-${size} capital letters`);
+          if (!/^[A-Z]+$/.test(w.word || "") || w.word.length < (EARLY.includes(name) ? 3 : 4) || w.word.length > size)
+            errors.push(`${at}: word must be ${EARLY.includes(name) ? 3 : 4}-${size} capital letters`);
           if (!w.pic || !w.es) errors.push(`${at}: needs a pic and a Spanish gloss (es)`);
           for (const f of ["clue", "context"])
             if (!bi(w[f]))

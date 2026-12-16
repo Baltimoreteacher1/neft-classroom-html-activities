@@ -12,11 +12,12 @@ import { award } from "../engagement.js";
 import { i18nFor } from "../i18n.js";
 import { loadLedger, buildProfile, focusAreas } from "../lang/ledger.js";
 import { SUP, rng, supOf } from "../games/engine.js";
-import { earlyPlayHTML } from "../games/early-play.js";
+import { earlyPlayHTML, otherGamesHTML } from "../games/early-play.js";
 import { hubHTML, hubHref } from "../games/hub.js";
+import { isEarlyBand } from "../bands.js";
 import { bandRows } from "../content.js";
-import { bandOk, nextInPath, newAwards, parsePath, pathwayProgress, recommend, suggestSupport } from "../games/plan.js";
-import { GAME, GAMES } from "../games/registry.js";
+import { nextInPath, newAwards, parsePath, pathwayProgress, recommend, suggestSupport } from "../games/plan.js";
+import { GAME } from "../games/registry.js";
 import { isArcade } from "../arcade/games.js";
 import { expeditionsHubClick } from "../games/language-expeditions-assign.js";
 import { doneHTML, frameHTML, startHTML, transferHTML } from "../games/screens.js";
@@ -177,7 +178,7 @@ export async function render(ctx) {
   }
   ARC = null;
   if (!id) {
-    if (!GAMES.some((g) => bandOk(g, band))) {
+    if (isEarlyBand(band)) {
       HUB = { ctx };
       LIVE = null;
       return { title: I.S("Language Game Studio", "Estudio de juegos de lenguaje"), html: earlyPlayHTML(I, band, await bandRows(band).catch(() => [])) };
@@ -195,7 +196,7 @@ export async function render(ctx) {
   const def = GAME[id];
   if (!def || !def.obj[band]) {
     LIVE = null;
-    return { title: I.S("Game not found", "Juego no encontrado"), html: html`<section class="panel empty-state"><h1 tabindex="-1">${I.T("We could not find that game. Pick another one.", "No encontramos ese juego. Elige otro.")}</h1><p><a class="btn btn-primary" href="${BASE}/games?grades=${band}">${I.T("See all games", "Ver todos los juegos")}</a></p></section>` };
+    return { title: I.S("Game not found", "Juego no encontrado"), html: otherGamesHTML(I, band, def?.title) };
   }
   const [content, mod] = await Promise.all([loadContent(id), loadModule(def.module)]);
   const games = loadGames();

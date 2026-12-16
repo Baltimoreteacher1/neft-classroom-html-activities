@@ -2,7 +2,7 @@
 // (free space in the middle) and taps it to stamp it. A miss gets a hint and a second try; a second miss reveals the
 // word as "learned" so the card still fills. Three correct stamps in a row is BINGO. Clues are drawn in a seeded
 // random order and the whole card is state, so a reload resumes the same game. No timers: understanding is the score.
-import { audioBtn, feedbackHTML, hintHTML, html, icon, judge, newRound, pips, settled, shuffle, takeHint } from "./engine.js";
+import { contentBands, audioBtn, feedbackHTML, hintHTML, html, icon, judge, newRound, pips, settled, shuffle, takeHint } from "./engine.js";
 import { mascot, svg } from "./art.js";
 
 const FREE = 4;
@@ -53,7 +53,7 @@ export default {
       const state = mark === "right" ? "is-stamped" : mark === "learned" ? "is-learned" : "";
       const label = I.S(s.card[w].en, s.card[w].es) + (mark === "right" ? I.S(", stamped", ", sellada") : mark === "learned" ? I.S(", learned", ", aprendida") : "");
       return html`<li><button type="button" class="bg-cell ${state}${missed ? " is-miss" : ""}${locked && w === row.answer && !mark ? " is-reveal" : ""}" data-g-choice="${w}" aria-label="${label}" ${locked || mark ? "disabled" : ""}>
-        <span class="bg-word">${I.T(s.card[w].en, s.card[w].es)}</span>${mark ? html`<span class="bg-dab" aria-hidden="true">${mark === "right" ? icon("check") : icon("help")}</span>` : ""}</button></li>`;
+        ${s.card[w].pic ? html`<span class="bg-pic" aria-hidden="true">${s.card[w].pic}</span>` : ""}<span class="bg-word">${I.T(s.card[w].en, s.card[w].es)}</span>${mark ? html`<span class="bg-dab" aria-hidden="true">${mark === "right" ? icon("check") : icon("help")}</span>` : ""}</button></li>`;
     });
     const line = wins ? I.T(`BINGO! ${wins} line${wins > 1 ? "s" : ""} of three.`, `¡BINGO! ${wins} ${wins > 1 ? "líneas" : "línea"} de tres.`) : I.T("Stamp three in a row for BINGO.", "Sella tres en fila para hacer BINGO.");
     return html`<section class="cg-station bg-board bg-${caller}" data-mechanic="bingo-card">
@@ -104,7 +104,7 @@ export default {
 
   validate(content) {
     const errors = [];
-    for (const band of ["3-5", "6-8"]) {
+    for (const band of contentBands(content)) {
       const { card = [], rounds = [] } = content.bands?.[band] || {};
       if (card.length !== 8) errors.push(`${band}: the bingo card needs exactly 8 words around the free space`);
       if (rounds.length < 4) errors.push(`${band}: needs at least four caller clues`);

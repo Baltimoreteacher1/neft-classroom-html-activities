@@ -1,6 +1,7 @@
 // Holo Tour (/art-museum/holo): one artwork, four stations (Listen, Read, Speak, Write) in a fixed order, then a
 // holographic exhibit card for the learner's Holo Vault. One station is open at a time so the screen never asks for
 // more than one thing. Loaded on demand by views/art-museum.js. No timers. Progress stays on this device.
+import { languageHelpHTML } from "./art-museum-help.js";
 import { artSVG } from "../art-museum/art.js";
 import { FUNCTIONS } from "../art-museum/frames.js";
 import {
@@ -409,6 +410,7 @@ function runHTML(I, band, progress, hrefFor, index) {
                         </div>`
           }
         </section>
+        ${station ? languageHelpHTML(I, band, tier, "holo", { extra: { title: { en: "Words for this artwork", es: "Palabras de esta obra" }, words: art.vocab } }) : ""}
       </div>
     </div>
   </div>`;

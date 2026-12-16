@@ -1,5 +1,7 @@
 // Art Museum play rooms: Word Match, Treasure Hunt, Curate an Exhibit and Curator Chat. Routes /art-museum/{match,hunt,
 // exhibit,chat}. Loaded on demand by views/art-museum.js. No timers: nothing here is a race. Progress is device-only.
+import { languageHelpHTML } from "./art-museum-help.js";
+import { studioArtHTML } from "../lang/studio-art.js";
 import { artSVG } from "../art-museum/art.js";
 import { exhibitHref, leadFor } from "../art-museum/curator-catalog.js";
 import { FUNCTIONS } from "../art-museum/frames.js";
@@ -35,6 +37,9 @@ const rounds = (I, band, hrefFor, id, list, cur, done, label) => html`<nav class
 </ol></nav>`;
 const frameLine = (I, en, es) => html`<p class="am-frame-line" lang="en">${I.TARGET(en, es)}</p>`;
 
+// The artwork's own words, first in the help panel.
+const artWords = (art) => ({ extra: { title: { en: "Words for this artwork", es: "Palabras de esta obra" }, words: art.vocab } });
+
 // ── Word Match ───────────────────────────────────────────────────────────────────────────────────────────────────
 function matchHTML(ctx, I, band, progress, hrefFor) {
   const list = MATCH_ROUNDS.map((id) => ({ id }));
@@ -47,13 +52,13 @@ function matchHTML(ctx, I, band, progress, hrefFor) {
     <h1 tabindex="-1">${I.T("Word Match", "Word Match")}</h1>
     <p>${I.T("Turn over two cards. Match the picture and the word. There is no clock.", "Voltea dos tarjetas. Une la imagen y la palabra. No hay reloj.")}</p>
     ${rounds(I, band, hrefFor, "match", list, cur, progress.lab.match.done, (_x, i) => I.T(`Round ${i + 1}`, `Ronda ${i + 1}`))}
+    ${studioArtHTML(`match:${cur.id}`, { I, grades: band })}
     <div class="am-cards" data-gx-grid role="group" aria-label="${I.S("Cards", "Cartas")}">
       ${m.cards.map((c, i) => html`<button type="button" class="am-card-btn" data-gx-card="${i}" aria-label="${I.S(`Card ${i + 1}, face down`, `Carta ${i + 1}, boca abajo`)}"><span aria-hidden="true">?</span></button>`)}
     </div>
     <p class="am-feedback" role="status" aria-live="polite" data-gx-status></p>
     <div class="am-actions"><button type="button" class="ghost small" data-say="" data-gx-hear hidden>🔊 ${I.T("Hear the word", "Escuchar la palabra")}</button></div>
-    ${tier >= 2 ? frameLine(I, "This is a ___. / It is called ___.", "Esto es un ___. / Se llama ___.") : ""}
-    ${tier === 3 ? html`<p class="am-fine">${I.T("Tip: say each word out loud when you turn it over.", "Consejo: di cada palabra en voz alta cuando la voltees.")}</p>` : ""}
+    ${languageHelpHTML(I, band, tier, "match")}
   </div>`;
 }
 function paintMatch(host, I, tier, bilingual) {
@@ -87,6 +92,7 @@ function huntHTML(ctx, I, band, progress, hrefFor) {
     <h1 tabindex="-1">${I.T("Treasure Hunt", "Búsqueda del tesoro")}</h1>
     <p>${I.T("Read or listen to the word. Find it in the picture. Tap it.", "Lee o escucha la palabra. Búscala en la imagen. Tócala.")}</p>
     ${rounds(I, band, hrefFor, "hunt", arts, art, progress.lab.hunt.done, (a) => html`${I.TARGET(a.title.en, a.title.es)}`)}
+    ${languageHelpHTML(I, band, tier, "hunt", artWords(art))}
     <div class="am-hunt-prompt" role="status" aria-live="polite" data-gh-prompt>
       <strong>${all ? I.T("You found every word!", "¡Encontraste todas las palabras!") : I.T("Find:", "Encuentra:")} <span lang="en" data-gh-word>${all ? "" : t.word}</span></strong>
       <button type="button" class="ghost small" data-say="${all ? "" : t.word}" data-gh-hear aria-label="${I.S("Hear the word", "Escuchar la palabra")}">🔊</button>
@@ -120,8 +126,8 @@ function exhibitHTML(ctx, I, band, progress, hrefFor) {
     <div class="am-guesses" data-gx-picks role="group" aria-label="${I.S("Artworks to choose", "Obras para elegir")}">
       ${arts.map((a) => html`<button type="button" class="am-guess" data-gx-pick="${a.id}" aria-pressed="false"><span class="am-pick-n" data-gx-n aria-hidden="true"></span><span class="am-guess-art">${raw(artSVG(a.id))}</span><strong>${I.TARGET(a.title.en, a.title.es)}</strong></button>`)}
     </div>
+    ${languageHelpHTML(I, band, tier, "exhibit")}
     <label for="gxText"><strong>${I.T("Why did you choose them?", "¿Por qué las elegiste?")}</strong></label>
-    ${tier >= 2 ? frameLine(I, "I chose ___, ___ and ___ because they ___.", "Elegí ___, ___ y ___ porque ___.") : ""}
     ${tier === 3 ? html`<ul class="am-look-words">${arts.flatMap((a) => a.vocab.slice(0, 2)).map((v) => html`<li><span aria-hidden="true">${v.pic}</span> <strong lang="en">${v.en}</strong> <span lang="es">${v.es}</span></li>`)}</ul>` : ""}
     <textarea id="gxText" data-gx-text rows="3" maxlength="500" lang="en" spellcheck="true">${x.text}</textarea>
     <button type="button" class="btn btn-primary" data-gx-check>${I.T("Open my exhibit", "Abrir mi exposición")}</button>
@@ -143,6 +149,7 @@ function chatHTML(ctx, I, band, progress, hrefFor) {
     ${rounds(I, band, hrefFor, "chat", arts, art, progress.lab.chat.done, (a) => html`${I.TARGET(a.title.en, a.title.es)}`)}
     <figure class="am-chat-art">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}</figure>
     <div class="am-chat" data-gc-log role="log" tabindex="0" aria-live="polite" aria-label="${I.S("Conversation", "Conversación")}"></div>
+    ${languageHelpHTML(I, band, tier, "chat", artWords(art))}
     <label for="gcText"><strong>${I.T("Your answer", "Tu respuesta")}</strong></label>
     ${tier >= 2 ? html`<p class="am-frame-line" lang="en" data-gc-frame></p>` : ""}
     <textarea id="gcText" data-gc-text rows="2" maxlength="400" lang="en" spellcheck="true"></textarea>

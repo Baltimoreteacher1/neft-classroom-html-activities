@@ -14,7 +14,7 @@ import {
 } from "../art-museum/masters-model.js";
 import { recorderHTML } from "../components.js";
 import { isRecording } from "../recorder.js";
-import { BASE, html } from "../util.js";
+import { BASE, html, raw } from "../util.js";
 import { dictateButtonHTML } from "./art-museum-kit.js";
 
 export const STEP_META = {
@@ -59,7 +59,6 @@ const feedbackHTML = (msg) =>
 // ── 1 Bring it back ────────────────────────────────────────────────────────────────────────────────────────────────
 export function brushHTML(I, band, tier, work, entry, ui) {
   const done = stationsDone(work, entry).brush;
-  const chips = tier >= 2 || early(band);
   return html`<h2>${STEP_META.brush.icon} ${I.T("Bring it back", "Devuélvele el color")}</h2>
     <p class="mta-lead">
       ${I.T(
@@ -86,7 +85,6 @@ export function brushHTML(I, band, tier, work, entry, ui) {
         : html`<label class="mta-label" for="mta-brush"
               >${I.T(`Tell what you see. Try to bring back ${BRUSH_GOAL} details or more.`, `Di lo que ves. Intenta devolverle el color a ${BRUSH_GOAL} detalles o más.`)}</label
             >
-            ${chips ? html`<p class="mta-frames">${I.T("Try:", "Prueba:")} <em>I see a… · There is a… · In the top/bottom, I notice…</em></p>` : ""}
             <textarea id="mta-brush" class="mta-box" rows="3" maxlength="600" data-mta-brush-text>
 ${ui.brushText || ""}</textarea>
             <div class="mta-row">
@@ -107,7 +105,8 @@ ${ui.brushText || ""}</textarea>
             ${entry.brush.map((i) => html`<li>✨ ${I.T(work.regions[i].label.en, work.regions[i].label.es)}</li>`)}
           </ul>`
         : ""
-    }`;
+    }
+    ${ui.help}`;
 }
 
 // ── 2 Wake the art ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -174,12 +173,13 @@ export function wakeHTML(I, band, tier, work, entry, ui) {
         : html`<p class="mta-tip">
             ${I.T("Pick someone to talk to.", "Elige a alguien con quien hablar.")}
           </p>`
-    }`;
+    }
+    ${ui.help}`;
 }
 
 // ── 3 Ask the artist ───────────────────────────────────────────────────────────────────────────────────────────────
 export function askHTML(I, band, tier, work, entry, ui) {
-  const showCards = early(band) || ui.ideas;
+  const showCards = early(band) || tier === 3 || ui.ideas;
   const log = ui.chat.length
     ? ui.chat
     : [
@@ -242,18 +242,11 @@ export function askHTML(I, band, tier, work, entry, ui) {
             ${showCards ? "" : html`<button type="button" class="mta-ghost" data-mta-ideas>${I.T("Need an idea?", "¿Necesitas una idea?")}</button>`}
           </form>`
     }
-    ${feedbackHTML(ui.msg)}`;
+    ${feedbackHTML(ui.msg)}
+    ${ui.help}`;
 }
 
 // ── 4 Be the artist ────────────────────────────────────────────────────────────────────────────────────────────────
-const FRAMES = [
-  ["I am ___. I am from ___.", "Soy ___. Soy de ___."],
-  ["I made it with ___. First, I ___.", "Lo hice con ___. Primero, ___."],
-  [
-    "I made it because ___. I want people to feel ___.",
-    "Lo hice porque ___. Quiero que la gente sienta ___.",
-  ],
-];
 export function becomeHTML(I, band, tier, work, entry, ui) {
   const q = Math.min(ui.q, VISITOR.length - 1);
   const allDone = entry.become.length >= VISITOR.length;
@@ -289,8 +282,7 @@ export function becomeHTML(I, band, tier, work, entry, ui) {
               <div class="mta-choices">
                 ${becomeChoices(work, q).map((c) => html`<button type="button" class="mta-choice" data-mta-pick="${c.right ? "1" : "0"}" data-mta-pick-id="${c.id}">${c.en} ${tier === 3 ? html`<span lang="es" class="mta-es">${c.es}</span>` : ""}</button>`)}
               </div>`
-          : html`${tier >= 2 ? html`<p class="mta-frames">${I.T("Try:", "Prueba:")} <em>${FRAMES[q][0]}</em>${tier === 3 ? html` <span lang="es">(${FRAMES[q][1]})</span>` : ""}</p>` : ""}
-              <label class="mta-label" for="mta-become"
+          : html`<label class="mta-label" for="mta-become"
                 >${I.T("Your answer, as the artist", "Tu respuesta, como el artista")}</label
               >
               <textarea
@@ -308,10 +300,11 @@ export function becomeHTML(I, band, tier, work, entry, ui) {
               </div>`
     }
     ${feedbackHTML(ui.msg)}
+    ${allDone ? "" : ui.help}
     ${
       entry.become.includes(q) || early(band)
         ? ""
-        : html`<details class="mta-notes">
+        : html`<details class="mta-notes" ${tier === 3 ? raw("open") : ""}>
               <summary>
                 ${I.T("Look at my interview notes", "Ver mis notas de la entrevista")}
               </summary>
@@ -372,7 +365,6 @@ export function cardHTML(I, band, tier, work, entry, ui, nextId) {
             >
               ${SPOTS.map((s) => html`<label class="mta-spot-pick"><input type="radio" name="mta-spot" value="${s.id}" ${ui.spot === s.id ? "checked" : ""} data-mta-spot /><span aria-hidden="true">${SPOT_ICON[s.id]}</span> ${I.T(s.en, s.es)}</label>`)}
             </div>
-            ${tier >= 2 || early(band) ? html`<p class="mta-frames">${I.T("Try:", "Prueba:")} <em>I would hang it in ___ because ___.</em>${tier === 3 ? html` <span lang="es">(La colgaría en ___ porque ___.)</span>` : ""}</p>` : ""}
             <label class="mta-label" for="mta-card"
               >${I.T("Your reason (use because or so)", "Tu razón (usa porque)")}</label
             >
@@ -386,6 +378,7 @@ ${ui.cardText || ""}</textarea>
             </div>`
     }
     ${feedbackHTML(ui.msg)}
+    ${entry.card ? "" : ui.help}
     ${
       next
         ? html`<a class="mta-next-work" href="${ui.hrefWork(next.id)}"

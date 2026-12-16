@@ -2,7 +2,7 @@
 // interaction with the same five words: (1) tap a picture, then its word; (2) drag each meaning onto the word
 // it defines; (3) read a sentence and choose the word its context clues point to. Every word is met by
 // picture, by meaning and in context, then used on the learner's own in the transfer task.
-import { audioBtn, dnd, feedbackHTML, glossHTML, hintHTML, html, icon, judge, newRound, pips, settled, shuffle, takeHint } from "./engine.js";
+import { contentBands, audioBtn, dnd, feedbackHTML, glossHTML, hintHTML, html, icon, judge, newRound, pips, settled, shuffle, takeHint } from "./engine.js";
 import { mascot } from "./art.js";
 import { pic } from "./icons.js";
 
@@ -119,7 +119,7 @@ export default {
 
   validate(content) {
     const errs = [];
-    for (const band of ["3-5", "6-8"]) {
+    for (const band of contentBands(content)) {
       const sets = content.bands?.[band]?.sets || [];
       if (sets.length < 2) errs.push(`${band}: needs at least 2 word sets`);
       for (const set of sets) {
@@ -132,7 +132,7 @@ export default {
           if (new RegExp(`\\b${w.word}\\b`, "i").test(w.def)) errs.push(`${at}: definition uses the word itself`);
           if (new RegExp(`\\b${w.word}\\b`, "i").test(w.clue)) errs.push(`${at}: the clue gives the word away`);
           if (new RegExp(`\\b${w.word}\\b`, "i").test(w.cloze.replace("___", ""))) errs.push(`${at}: the sentence already contains the word`);
-          if (w.def.split(/\s+/).length > (band === "3-5" ? 14 : 18)) errs.push(`${at}: definition too long for the band`);
+          if (w.def.split(/\s+/).length > (band === "6-8" ? 18 : 14)) errs.push(`${at}: definition too long for the band`);
         }
       }
     }

@@ -4,7 +4,7 @@
 // stressed syllable) and reads the whole word aloud. Each word carries a meaning line, a Spanish gloss that follows
 // the support mode, and studio notes on its syllable types, stress and sound changes.
 import { announce } from "../util.js";
-import { audioBtn, dnd, glossHTML, html, judge, newRound, pips, settled, shuffle, takeHint } from "./engine.js";
+import { contentBands, audioBtn, dnd, glossHTML, html, judge, newRound, pips, settled, shuffle, takeHint } from "./engine.js";
 import { TYPES, beatHTML, buildHTML, readHTML } from "./sound-word-studio-view.js";
 
 const rowsOf = (env) => env.content.rounds || [];
@@ -237,7 +237,7 @@ export default {
     const errs = [];
     const bi = (o) =>
       o && typeof o.en === "string" && o.en.trim() && typeof o.es === "string" && o.es.trim();
-    for (const band of ["3-5", "6-8"]) {
+    for (const band of contentBands(content)) {
       const rows = content.bands?.[band]?.rounds || [];
       if (rows.length < 10 || rows.length > 12)
         errs.push(`${band}: needs 10-12 authored words (has ${rows.length})`);

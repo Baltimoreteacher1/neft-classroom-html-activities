@@ -2,6 +2,7 @@
 // a short practice history and achievements. It lives inside the lab's backup/Save-Resume boundary
 // (every `accessPracticeLab:v1:*` key is exported), and it never stores a score, a level or a
 // proficiency claim: only what the learner did, under which supports.
+import { CONTENT_BANDS } from "../bands.js";
 import { safeJson, storage } from "../util.js";
 import { cleanListening } from "../lab/listening.js";
 
@@ -20,7 +21,7 @@ export function cleanGames(raw) {
   const out = emptyGames();
   if (!isObject(raw)) return out;
   for (const [key, s] of Object.entries(isObject(raw.sessions) ? raw.sessions : {})) {
-    if (!isObject(s) || typeof s.game !== "string" || !["3-5", "6-8"].includes(s.band)) continue;
+    if (!isObject(s) || typeof s.game !== "string" || !CONTENT_BANDS.includes(s.band)) continue;
     out.sessions[key] = {
       id: String(s.id || key),
       game: s.game,

@@ -4,7 +4,7 @@
  *   - the band index holds activities for every band x domain x level
  *   - the teacher mission guide matches a mission for every band x purpose x domain x mission choice
  *   - a purpose and a mission can never conflict (the changed field wins)
- *   - Language Game Studio filters relax to a real list, and the early bands (no studio games) have activities to open
+ *   - Language Game Studio filters relax to a real list, and every grade band, K included, has studio games
  */
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -65,8 +65,8 @@ for (const band of Object.keys(index.bands)) {
           );
         }
 }
-const early = Object.keys(index.bands).filter((b) => !reg.GAMES.some((g) => plan.bandOk(g, b)));
-assert.deepEqual(early.sort(), ["1", "2-3", "K"], "bands without studio games");
+const empty = Object.keys(index.bands).filter((b) => !reg.GAMES.some((g) => plan.bandOk(g, b)));
+assert.deepEqual(empty, [], "bands without studio games");
 
 console.log(
   `access-filter-coverage: ${Object.keys(index.bands).length} bands, ${guideChecked} guide filter states, games relaxed — ok`,

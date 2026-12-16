@@ -151,7 +151,7 @@ try {
     await settle(page);
     check((await page.locator(".am-room-card").count()) === 2, "lobby 3-5: two gallery rooms");
     check(
-      (await page.locator(".am-tiers input[type=radio]").count()) === 3,
+      (await page.locator(".ahelp-levels input[type=radio]").count()) === 3,
       "lobby 3-5: three support tiers",
     );
     await common(page, "lobby 3-5");
@@ -188,7 +188,7 @@ try {
       `${label}: two labelled artworks on the wall`,
     );
     check(
-      (await n(`.am-tiers input[value="${c.tier}"]:checked`)) === 1,
+      (await n(`.ahelp-levels input[value="${c.tier}"]:checked`)) === 1,
       `${label}: tier ${c.tier} is selected`,
     );
     if (c.tier === 1)
@@ -223,11 +223,9 @@ try {
       await page.locator("[data-am-text]").isVisible(),
       `${label}: the Write step opens the answer box`,
     );
-    await page.locator("[data-am-help] > summary").press("Enter");
 
     // Keyboard path: Tab from the top of the page until the Check button, noting what was reached.
-    await page.locator("body").focus();
-    await page.evaluate(() => document.activeElement?.blur());
+    await page.locator(".am-crumbs a").first().focus();
     const reached = new Set();
     for (let i = 0; i < 160; i++) {
       await page.keyboard.press("Tab");
@@ -288,20 +286,20 @@ try {
     // Change tier with the keyboard: the question must not change.
     const q1 = await page.locator("#amTaskTitle").innerText();
     const other = c.tier === 3 ? 1 : 3;
-    await page.locator(`.am-tiers input[value="${c.tier}"]`).focus();
-    await page.keyboard.press(other > c.tier ? "ArrowRight" : "ArrowLeft");
+    await page.locator(`.ahelp-levels input[value="${c.tier}"]`).focus();
+    await page.keyboard.press(other < c.tier ? "ArrowRight" : "ArrowLeft");
     if (Math.abs(other - c.tier) === 2)
-      await page.keyboard.press(other > c.tier ? "ArrowRight" : "ArrowLeft");
+      await page.keyboard.press(other < c.tier ? "ArrowRight" : "ArrowLeft");
     await page
       .waitForFunction(
-        (t) => document.querySelector(`.am-tiers input[value="${t}"]`)?.checked,
+        (t) => document.querySelector(`.ahelp-levels input[value="${t}"]`)?.checked,
         other,
         { timeout: 5000 },
       )
       .catch(() => {});
     const q2 = await page.locator("#amTaskTitle").innerText();
     check(
-      (await n(`.am-tiers input[value="${other}"]:checked`)) === 1 && q1 === q2,
+      (await n(`.ahelp-levels input[value="${other}"]:checked`)) === 1 && q1 === q2,
       `${label}: switching to tier ${other} keeps the same question`,
     );
     check(
