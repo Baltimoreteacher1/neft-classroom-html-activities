@@ -1017,9 +1017,6 @@ dialog.modal::backdrop {
 /* empty, loading and alert states: one quiet sheet with a mark, a title if there is one, and one next step.
    --loading draws a slow bar (still under reduced motion); --alert is for a link or file that could not be opened. */
 .empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--s1);
   text-align: center;
   padding: var(--s5) var(--s3);
   border: 1px dashed var(--line-strong);
@@ -1032,6 +1029,8 @@ dialog.modal::backdrop {
 }
 .empty::before {
   content: "";
+  display: block;
+  margin: 0 auto var(--s1);
   inline-size: 2.75rem;
   block-size: 2.75rem;
   border-radius: 50%;
@@ -1047,8 +1046,11 @@ dialog.modal::backdrop {
   font: 700 var(--fs-lg) / 1.3 var(--font-display-atlas);
 }
 .empty > p {
-  margin: 0;
+  margin: 0 auto;
   max-inline-size: 52ch;
+}
+.empty > * + * {
+  margin-block-start: var(--s1);
 }
 .empty--loading::before {
   block-size: 6px;
@@ -2790,7 +2792,6 @@ main.has-hero {
 }
 .meta .chip {
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 @media (max-width: 80rem) {
   .brand small {
@@ -3124,6 +3125,10 @@ main.has-hero {
   }
   .at-row-go {
     display: none;
+  }
+  /* Where a row still shows its Open label, it takes a line of its own instead of widening the number column. */
+  .at-row > .at-row-go {
+    grid-column: 1 / -1;
   }
   .at-row-n {
     min-inline-size: 2.4rem;
