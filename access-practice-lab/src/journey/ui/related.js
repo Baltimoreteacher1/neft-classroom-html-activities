@@ -68,7 +68,7 @@ export function checkpointCardHTML(I, band, unitN, index) {
       ${I.T("Unit checkpoint (optional)", "Punto de control de la unidad (opcional)")}
     </h3>
     <p class="fine">
-      ${I.T("A practice test you can try on your own, with no help shown. It does not change your journey.", "Una prueba de práctica que puedes intentar por tu cuenta, sin ayuda a la vista. No cambia tu viaje.")}
+      ${I.T("Try a practice test on your own. You will not see help. It does not change your journey.", "Haz una prueba de práctica por tu cuenta. No verás ayuda. No cambia tu viaje.")}
     </p>
     <ul class="jr-related-list">
       ${list.map((r) => itemHTML(I, r))}

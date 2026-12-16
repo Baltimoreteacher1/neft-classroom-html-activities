@@ -107,7 +107,7 @@ export async function render(ctx, I) {
       html: html`<section class="panel empty-state">
         <h1 tabindex="-1">${I.T("The pictures did not load.", "Los dibujos no cargaron.")}</h1>
         <p>
-          ${I.T("Check the connection and try again.", "Revisa la conexión e inténtalo otra vez.")}
+          ${I.T("Check the internet. Then try again.", "Revisa el internet. Luego inténtalo otra vez.")}
         </p>
       </section>`,
     };
@@ -172,8 +172,8 @@ function dictate(id, selector, I, ctx) {
         box.dispatchEvent(new Event("input", { bubbles: true }));
         announce(
           I.S(
-            "Added to your writing. Check the words and fix any the device heard wrong.",
-            "Agregado a tu escritura. Revisa las palabras y corrige las que el dispositivo oyó mal.",
+            "Your words are in the box. Read them. Fix any wrong words.",
+            "Tus palabras están en la caja. Léelas. Corrige las que estén mal.",
           ),
         );
       }
@@ -300,8 +300,8 @@ export function onClick(e, ctx, I) {
       .then(() => ctx.rerender())
       .catch(() => {
         st.micNote = I.S(
-          "The microphone is not available. That is OK: say it to a grown-up or a friend, or type your idea below.",
-          "El micrófono no está disponible. Está bien: dilo a un adulto o a un amigo, o escribe tu idea abajo.",
+          "The microphone does not work here. That is OK. Say your idea to a grown-up or a friend. Or type it below.",
+          "El micrófono no funciona aquí. Está bien. Di tu idea a un adulto o a un amigo. O escríbela abajo.",
         );
         ctx.rerender();
       });

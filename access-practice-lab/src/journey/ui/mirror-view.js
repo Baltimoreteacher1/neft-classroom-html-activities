@@ -6,9 +6,9 @@ import { diffTokens } from "../engines/mirror.js";
 
 const isPunct = (t) => /^[.,;:!?]+$/.test(t);
 const SUPPORT_LABEL = {
-  question: ["a guiding question", "una pregunta guía"],
-  frame: ["a sentence frame", "un marco de oración"],
-  model: ["a model", "un modelo"],
+  question: ["a question to think about", "una pregunta para pensar"],
+  frame: ["a sentence starter", "un inicio de oración"],
+  model: ["an example", "un ejemplo"],
   feedback: ["feedback on my draft", "comentarios sobre mi borrador"],
 };
 
@@ -84,13 +84,13 @@ function chips(I, f) {
   if (!f) return "";
   const items = [
     [
-      I.T("Moves made", "Pasos hechos"),
+      I.T("Parts I did", "Partes que hice"),
       f.movesRequired ? `${f.movesMade} ${I.S("of", "de")} ${f.movesRequired}` : "0",
     ],
     [I.T("Ways of linking ideas", "Maneras de conectar ideas"), f.linkKinds],
-    [I.T("Points to the source", "Referencias a la fuente"), f.cites],
+    [I.T("Times I used the text", "Veces que usé el texto"), f.cites],
     [I.T("Sentences with more than one idea", "Oraciones con más de una idea"), f.complex],
-    [I.T("Precise subject words", "Palabras precisas del tema"), f.academic],
+    [I.T("Exact topic words", "Palabras exactas del tema"), f.academic],
   ];
   return html`<ul class="mr-counts">
     ${items.map(([k, v]) => html`<li><span>${k}</span> <b>${v}</b></li>`)}
@@ -116,22 +116,22 @@ function reasonLines(I, ind) {
   if (ind.supported)
     out.push(
       I.T(
-        "You opened help, so this try counts as supported practice.",
-        "Abriste ayuda, así que este intento cuenta como práctica con apoyo.",
+        "You opened help. This try is saved as practice with help.",
+        "Abriste ayuda. Este intento se guarda como práctica con ayuda.",
       ),
     );
   if (s.minWordsMet === false)
     out.push(
       I.T(
-        `The task asks for at least ${s.minWords} words; this try had ${ind.features.words}.`,
-        `La tarea pide al menos ${s.minWords} palabras; este intento tuvo ${ind.features.words}.`,
+        `The task needs ${s.minWords} words or more. This try had ${ind.features.words}.`,
+        `La tarea necesita ${s.minWords} palabras o más. Este intento tuvo ${ind.features.words}.`,
       ),
     );
   if ((s.reasons || []).includes("moves"))
     out.push(
       I.T(
-        `The task looks for at least ${s.needed} of ${s.required} moves; I found ${s.made}.`,
-        `La tarea busca al menos ${s.needed} de ${s.required} pasos; encontré ${s.made}.`,
+        `The task needs ${s.needed} of ${s.required} parts. I found ${s.made}.`,
+        `La tarea necesita ${s.needed} de ${s.required} partes. Encontré ${s.made}.`,
       ),
     );
   return out;
@@ -149,7 +149,7 @@ function independentStep(I, ind) {
   const next = ind.nextStep;
   return html`<li class="mr-step ${ind.demonstrated ? "is-independent" : "is-supported"}">
     <span class="mr-badge"
-      >${ind.demonstrated ? I.T("Shown on my own", "Mostrado por mi cuenta") : I.T("Completed with support", "Completado con apoyo")}</span
+      >${ind.demonstrated ? I.T("Shown on my own", "Mostrado por mi cuenta") : I.T("Done with help", "Hecho con ayuda")}</span
     >
     <h3>${I.T("On my own: a new task", "Por mi cuenta: una tarea nueva")}</h3>
     <blockquote class="mr-quote" lang="en">${ind.text}</blockquote>
@@ -161,7 +161,7 @@ function independentStep(I, ind) {
             ${reasonLines(I, ind).map((l) => html`<li>${l}</li>`)}
           </ul>`
     }
-    ${next ? html`<p class="mr-next"><strong>${ind.demonstrated ? I.T("One thing to grow next:", "Algo para seguir creciendo:") : I.T("A supportive next step:", "Un siguiente paso con apoyo:")}</strong> ${I.T(next.label, next.labelEs)}. <span lang="en">${next.ask}</span></p>` : ""}
+    ${next ? html`<p class="mr-next"><strong>${ind.demonstrated ? I.T("One thing to work on next:", "Una cosa para practicar ahora:") : I.T("What you can do next:", "Qué puedes hacer ahora:")}</strong> ${I.T(next.label, next.labelEs)}. <span lang="en">${next.ask}</span></p>` : ""}
   </li>`;
 }
 
@@ -176,16 +176,16 @@ export function showSummaryHTML(I, record) {
     </h3>
     <ol class="mr-timeline">
       <li class="mr-step is-supported">
-        <span class="mr-badge">${I.T("Supported practice", "Práctica con apoyo")}</span>
+        <span class="mr-badge">${I.T("Practice with help", "Práctica con ayuda")}</span>
         <h3>${I.T("Before: my first response", "Antes: mi primera respuesta")}</h3>
         <blockquote class="mr-quote" lang="en">${record.first.text}</blockquote>
         ${chips(I, record.first.features)} ${helpLine(I, record.first.supportsUsed)}
       </li>
       <li class="mr-step is-supported">
-        <span class="mr-badge">${I.T("Supported practice", "Práctica con apoyo")}</span>
+        <span class="mr-badge">${I.T("Practice with help", "Práctica con ayuda")}</span>
         <h3>${I.T("After: my revision", "Después: mi revisión")}</h3>
         <p class="mr-targetline">
-          ${I.T("My target:", "Mi meta:")}
+          ${I.T("What I worked on:", "Lo que practiqué:")}
           <strong>${I.T(target.label || "", target.labelEs || "")}</strong>
         </p>
         ${
@@ -202,7 +202,7 @@ export function showSummaryHTML(I, record) {
     </ol>
     ${target.why ? html`<p class="mr-whyline"><strong>${I.T("Why it matters:", "Por qué importa:")}</strong> ${I.TO(target.why)}</p>` : ""}
     <p class="fine">
-      ${I.T("These are counts of what is on the page. They are not a score, a level or a prediction.", "Son conteos de lo que hay en la página. No son un puntaje, un nivel ni una predicción.")}
+      ${I.T("We counted things on the page. This is not a score, a level or a prediction.", "Contamos cosas en la página. No es un puntaje, un nivel ni una predicción.")}
     </p>
   </section>`;
 }

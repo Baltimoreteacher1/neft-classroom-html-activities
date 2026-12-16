@@ -134,12 +134,12 @@ export async function render(ctx) {
   if (!VIEWS[screen.kind]) {
     const message =
       screen.kind === "missing"
-        ? I.T("That lesson does not exist.", "Esa lección no existe.")
+        ? I.T("We could not find that lesson.", "No encontramos esa lección.")
         : screen.kind === "locked"
           ? I.T("The teacher plan needs the teacher password. Reload the page and sign in.", "El plan docente necesita la contraseña docente. Recargue la página e inicie sesión.")
           : I.T(
-            "We could not load this lesson. Check your connection and try again.",
-            "No pudimos cargar la lección. Revisa tu conexión e inténtalo otra vez.",
+            "This lesson did not load. Check your internet. Then try again.",
+            "Esta lección no se cargó. Revisa tu internet. Luego inténtalo otra vez.",
           );
     return {
       title: I.S("Learning cycle", "Ciclo de aprendizaje"),

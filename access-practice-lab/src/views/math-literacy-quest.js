@@ -230,7 +230,7 @@ function doneMark(id) {
 function navHTML() {
   const v = Q.questValues(st.quest, st.progress);
   const completed = Q.STATION_ORDER.filter((s) => v[s] >= 1).length;
-  return html`<p class="mlq-map-progress">${T(`${completed} of 4 station activities complete`, `${completed} de 4 actividades de estación completas`)}</p><ol class="mlq-nav">
+  return html`<p class="mlq-map-progress">${T(`${completed} of 4 stations done`, `${completed} de 4 estaciones terminadas`)}</p><ol class="mlq-nav">
     ${Q.STATION_ORDER.map((s, i) => {
       const state = v[s] >= 1 ? S("done", "terminado") : v[s] > 0 ? S("started", "empezado") : "";
       return html`<li>
@@ -454,8 +454,8 @@ function readHTML() {
         : doneHTML(
             "read",
             T(
-              "You read closely and matched each question to its evidence.",
-              "Leíste con atención y uniste cada pregunta con su evidencia.",
+              "You read closely. You found the evidence for each question.",
+              "Leíste con atención. Encontraste la evidencia para cada pregunta.",
             ),
           )
     }`;
@@ -469,7 +469,7 @@ function speakHTML() {
       <button type="button" class="btn" data-mlq-say="speak:${it.id}">
         ${icon("volume")} ${T("Hear it", "Escúchala")}
       </button>
-      ${T("Then say the whole sentence aloud.", "Luego di la oración completa en voz alta.")}
+      ${T("Then say the whole sentence out loud.", "Luego di la oración completa en voz alta.")}
     </p>`;
     return html`${counter("speak", it)}
       <p class="mlq-q">
@@ -493,7 +493,7 @@ function speakHTML() {
       </p>
       ${recorderHTML(`mlq-${st.quest.id}`, { prompt: P.frames[0] || "", i18n: I, recording: isRecording(`mlq-${st.quest.id}`) })}
     </section>
-    ${doneHTML("speak", T("You chose the joining words. When you are ready, continue to writing.", "Elegiste las palabras de conexión. Cuando quieras, continúa a escribir."))}`;
+    ${doneHTML("speak", T("You chose the joining words. Go to writing when you are ready.", "Elegiste las palabras de unión. Pasa a escribir cuando estés listo."))}`;
 }
 
 function writeHTML() {
@@ -507,7 +507,7 @@ function writeHTML() {
   );
   const fb = st.fb?.station === "write" ? st.fb : null;
   return html`<p class="mlq-q">
-      ${T("Build the bridge: tap the phrases in order to make the sentence.", "Construye el puente: toca las frases en orden para formar la oración.")}
+      ${T("Tap the phrases in order. Build the sentence.", "Toca las frases en orden. Forma la oración.")}
     </p>
     ${bridgeHTML(share, `${S("Sentence bridge", "Puente de oraciones")}. ${readout}`, complete)}
     <p class="mlq-line" data-no-wordpop>
@@ -586,7 +586,7 @@ function finishHTML() {
   const q = st.quest;
   return html`<div class="mlq-finish">
     <h2 id="mlq-st-h" tabindex="-1">
-      ${icon("star")} ${T("You completed the four station activities", "Completaste las actividades de las cuatro estaciones")}
+      ${icon("star")} ${T("You finished all four stations", "Terminaste las cuatro estaciones")}
     </h2>
     <ul class="mlq-cando">
       ${Q.STATION_ORDER.map((s) => html`<li class="is-${s}"><strong>${nm(s)}</strong> ${q.stations[s].skill}</li>`)}
@@ -784,8 +784,8 @@ export function onClick(e, ctx) {
             station: "write",
             status: "right",
             why: S(
-              "The sentence is complete. Read it aloud: the reason comes after because.",
-              "La oración está completa. Léela en voz alta: la razón va después de because.",
+              "The sentence is done. Read it out loud. The reason comes after because.",
+              "La oración está completa. Léela en voz alta. La razón va después de because.",
             ),
           }
         : null;
@@ -805,8 +805,8 @@ export function onClick(e, ctx) {
         station: "write",
         status: "notyet",
         why: S(
-          "That phrase does not come next. Read your sentence so far aloud.",
-          "Esa frase no va ahora. Lee en voz alta lo que llevas.",
+          "That phrase does not come next. Read your sentence so far out loud.",
+          "Esa frase no va después. Lee en voz alta lo que llevas de tu oración.",
         ),
         next:
           tries >= 3

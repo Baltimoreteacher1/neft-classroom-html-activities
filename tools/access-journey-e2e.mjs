@@ -422,7 +422,7 @@ async function supportVsIndependent() {
         await page.locator("[data-jr-help-toggle]").click();
         await page.waitForSelector(".jr-help");
         ok(
-          /recorded as done with support/.test(await page.locator(".jr-help").innerText()),
+          /saved as done with help/.test(await page.locator(".jr-help").innerText()),
           `${label}: opening help says plainly it will count as support`,
         );
       }
@@ -433,11 +433,11 @@ async function supportVsIndependent() {
       if (helped) {
         ok(rec.stage === "supported", `${label}: show is saved as supported`);
         ok(
-          /Mission complete: Completed with support/.test(panel),
-          `${label}: the mission reads "Completed with support"`,
+          /Mission complete: Done with help/.test(panel),
+          `${label}: the mission reads "Done with help"`,
         );
         ok(
-          /completed with support/.test(panel) && /repeat Show on your own/i.test(panel),
+          /done with help/.test(panel) && /do Show again on your own/i.test(panel),
           `${label}: and offers to repeat Show on my own`,
         );
       } else {
@@ -477,9 +477,7 @@ async function revisitAndReview() {
     await S.go("/journey/map");
     const text = await page.locator("#app").innerText();
     ok(
-      /My World, My Story\s+(Completed with support|Shown on my own|Done with support)?\s*6 of 6 steps/.test(
-        text,
-      ),
+      /My World, My Story\s+(Done with help|Shown on my own)?\s*6 of 6 steps/.test(text),
       `${label}: the map shows the finished mission as 6 of 6 steps`,
     );
     ok(
@@ -622,7 +620,7 @@ async function passport(played) {
     ok(
       /Before and after/i.test(evidence) &&
         (await page.locator("#journeyEvidence .mr-gcard").count()) > 0 &&
-        !/appear here after you finish/.test(evidence),
+        !/cards show here/.test(evidence),
       `${label}: it shows a real Before and After card from the work just done`,
     );
     const heads = await page.locator("#app h2").allInnerTexts();

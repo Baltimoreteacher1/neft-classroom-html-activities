@@ -622,7 +622,7 @@ const g35 = {
     kind: "converse",
     mode: "discuss",
     prompt:
-      "New mystery: In the museum lobby, a tall plant has drooping leaves with brown edges. Clues: the soil in its pot is dry and pulls away from the edge of the pot; the watering chart shows nobody watered it for three weeks; a smaller plant next to it, in the same light, is watered every week and has firm green leaves. Explain to Mr. Cruz, the museum gardener, what you think happened to the plant and which clues show it. If he gives you a new clue, tell him whether your idea changes.",
+      "New mystery: In the museum lobby, a tall plant has drooping leaves with brown edges. Clues: the soil in its pot is dry and pulls away from the edge of the pot; the watering chart shows nobody watered it for three weeks; a smaller plant next to it, in the same light, is watered every week and has firm green leaves. Tell Mr. Cruz, the museum gardener, what you think happened to the plant. Say which clues show it. If he gives you a new clue, tell him whether your idea changes.",
     partner: {
       name: "Mr. Cruz",
       glyph: "🧑🏽‍🌾",
@@ -1372,7 +1372,7 @@ const g68 = {
     kind: "converse",
     mode: "speak",
     prompt:
-      "Explain to Dr. Okafor what is cracking the portrait and which evidence supports your explanation. If she gives you a new clue, say whether it changes your thinking and why.",
+      "Tell Dr. Okafor what is cracking the portrait. Say which evidence shows it. She may give you a new clue. Does it change your idea? Tell her why or why not.",
     partner: {
       name: "Dr. Okafor",
       glyph: "👩🏿‍🔬",
@@ -1494,7 +1494,7 @@ const g68 = {
     kind: "converse",
     mode: "speak",
     prompt:
-      "New mystery: A bronze statue in the museum garden is covered with a green crust. Clues: the crust is thickest on the head and shoulders, where rain collects; a bronze statue of the same age kept indoors is dark brown with no green crust; where a visitor scratched the crust, shiny orange-brown metal showed underneath; the crust is hard and does not rub off like paint. Explain to Curator Reyes what you think caused the green crust and which clues support your explanation. If she gives you a new clue, say whether it changes your thinking and why.",
+      "New mystery: A bronze statue in the museum garden is covered with a green crust. Clues: the crust is thickest on the head and shoulders, where rain collects; a bronze statue of the same age kept indoors is dark brown with no green crust; where a visitor scratched the crust, shiny orange-brown metal showed underneath; the crust is hard and does not rub off like paint. Tell Curator Reyes what you think caused the green crust. Say which clues support your idea. She may give you a new clue. Does it change your idea? Tell her why or why not.",
     partner: {
       name: "Curator Reyes",
       glyph: "🧑🏽‍🏫",

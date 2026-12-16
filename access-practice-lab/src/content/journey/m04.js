@@ -699,7 +699,7 @@ const g35 = {
     kind: "converse",
     mode: "speak",
     prompt:
-      "New situation: Your class found a scallop shell on the beach, and your classmate Jamal was absent. The shell is shaped like a fan and is about 8 centimeters wide. Ridges spread out from a small point at the bottom, like the ribs of a fan. The outside is pale orange, and the inside is smooth and white. Tell Jamal what kind of thing it is, give exact details, and end with the most important thing to remember.",
+      "New situation: Your class found a scallop shell on the beach, and your classmate Jamal was absent. The shell is shaped like a fan and is about 8 centimeters wide. Ridges spread out from a small point at the bottom, like the ribs of a fan. The outside is pale orange, and the inside is smooth and white. Tell Jamal what kind of thing it is. Give exact details. End with the most important thing to remember.",
     partner: {
       name: "Jamal",
       glyph: "🧒🏿",
@@ -1300,7 +1300,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "Write an entry for the museum's mineral guide about Sample 4. Define what kind of material it is, describe its properties with precise facts and measurements, group your ideas with signal words, and end with a concluding sentence.",
+      "Write about Sample 4 for the museum's mineral guide. First, tell what kind of material it is. Next, describe its properties. Use exact facts and measurements. Use signal words to group your ideas. End with a closing sentence.",
     audience: [
       "Visitors reading the museum's mineral guide",
       "Visitantes que leen la guía de minerales del museo",
@@ -1399,7 +1399,7 @@ const g68 = {
     kind: "converse",
     mode: "speak",
     prompt:
-      "New situation: A planetarium wants a short spoken description of Mars for visitors. Facts you may use: Mars is the fourth planet from the Sun, and it is a rocky planet. Its diameter is about 4,200 miles, roughly half the diameter of Earth. Its surface looks red because the soil contains iron oxide, which is rust. Its atmosphere is thin and is mostly carbon dioxide. Average temperatures are about minus 80 degrees Fahrenheit. Mars has two small moons, named Phobos and Deimos. Give the visitors a clear, organized description of Mars.",
+      "New situation: A planetarium wants a short spoken description of Mars for visitors. Facts you may use: Mars is the fourth planet from the Sun, and it is a rocky planet. Its diameter is about 4,200 miles, roughly half the diameter of Earth. Its surface looks red because the soil contains iron oxide, which is rust. Its atmosphere is thin and is mostly carbon dioxide. Average temperatures are about minus 80 degrees Fahrenheit. Mars has two small moons, named Phobos and Deimos. Describe Mars for the visitors. Make it clear. Put your details in groups.",
     partner: {
       name: "Ms. Tran",
       glyph: "👩🏻‍🏫",

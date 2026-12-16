@@ -123,8 +123,8 @@ function galleryHTML(I, band, state, hrefFor) {
         <h1>${I.T("Meet the Artists", "Conoce a los artistas")}</h1>
         <p>
           ${I.T(
-            "Step inside famous artworks from around the world, made over 3,000 years. Paint them back with your words, talk to the things inside them, interview the artist, then become the artist yourself.",
-            "Entra en obras famosas de todo el mundo, hechas a lo largo de 3.000 años. Devuélveles el color con tus palabras, habla con lo que hay dentro, entrevista al artista y luego conviértete tú en el artista.",
+            "Go inside famous artworks from around the world, made over 3,000 years. Bring back the colors with your words. Talk to things in the art. Interview the artist. Then be the artist.",
+            "Entra en obras famosas de todo el mundo, hechas a lo largo de 3,000 años. Devuelve los colores con tus palabras. Habla con las cosas de la obra. Entrevista al artista. Luego sé el artista.",
           )}
         </p>
         <div class="mta-row">
@@ -206,11 +206,11 @@ function galleryHTML(I, band, state, hrefFor) {
               ${cards.map((w) => cardFaceHTML(I, w, entryOf(state, w.id)))}
             </div>`
           : html`<p class="mta-tip">
-              ${I.T("Finish the five stations in an artwork to hang its Studio card here.", "Termina las cinco estaciones de una obra para colgar aquí su tarjeta.")}
+              ${I.T("Finish all five stations in an artwork. Then its Studio card hangs here.", "Termina las cinco estaciones de una obra. Luego su tarjeta de estudio se cuelga aquí.")}
             </p>`
       }
       <p class="mta-fine">
-        ${I.T("Saved only on this device. Recordings never leave this tab.", "Se guarda solo en este dispositivo. Las grabaciones nunca salen de esta pestaña.")}
+        ${I.T("Saved only on this device. Your recordings never leave this tab.", "Se guarda solo en este dispositivo. Tus grabaciones nunca salen de esta pestaña.")}
       </p>
     </section>
   </div>`;
@@ -233,7 +233,7 @@ function quizHTML(I) {
   return toHtml(
     html`${head}
       <p class="mta-lead">
-        ${I.T("Read what an artist says in our scenes. Which artwork did that artist make?", "Lee lo que dice un artista en nuestras escenas. ¿Qué obra hizo ese artista?")}
+        ${I.T("Read what an artist says in one of our scenes. Which artwork did that artist make?", "Lee lo que dice un artista en una de nuestras escenas. ¿Qué obra hizo ese artista?")}
         <small>(${quiz.n + 1}/${QUIZ_ROUNDS})</small>
       </p>
       <blockquote class="mta-quote">
@@ -331,7 +331,7 @@ function spotsMarkup(work, entry, step) {
 
 /** First-person lines are written for this wing. Said wherever the artist or the artwork speaks. */
 const dramaHTML = (I) =>
-  html`<p class="mta-fine mta-drama">${I.T("This is a scene we wrote, like a play. The facts come from what is known about the artwork. The exact words and feelings are imagined, and the voice is a computer voice, not a recording.", "Esta es una escena que escribimos, como una obra de teatro. Los datos vienen de lo que se sabe de la obra. Las palabras exactas y los sentimientos son imaginados, y la voz es de computadora, no una grabación.")}</p>`;
+  html`<p class="mta-fine mta-drama">${I.T("We wrote this scene, like a play. The facts come from what people know about the artwork. We made up the exact words and feelings. The voice is a computer voice, not a recording.", "Nosotros escribimos esta escena, como una obra de teatro. Los datos vienen de lo que se sabe de la obra. Inventamos las palabras exactas y los sentimientos. La voz es de computadora, no una grabación.")}</p>`;
 
 function panelHTML(I, band, tier, work, entry, step) {
   ui.hrefWork = (id) => workHref(band, id);
@@ -559,15 +559,15 @@ function paintWords(host, I, band, tier, work, text) {
       ? {
           ok: false,
           text: I.S(
-            "Those details already have their color. Look somewhere new!",
-            "Esos detalles ya tienen color. ¡Busca en otro lugar!",
+            "Those parts already have color. Look at a new part!",
+            "Esas partes ya tienen color. ¡Mira una parte nueva!",
           ),
         }
       : {
           ok: false,
           text: I.S(
-            "No color came back yet. Name something you can see: a thing, a person, an animal or a color.",
-            "Todavía no volvió el color. Nombra algo que veas: una cosa, una persona, un animal o un color.",
+            "No color came back yet. Name something you see: a thing, a person, an animal or a color.",
+            "Todavía no volvió el color. Nombra algo que ves: una cosa, una persona, un animal o un color.",
           ),
         };
   ui.brushText = "";
@@ -601,8 +601,8 @@ function ask(host, I, band, tier, work, text) {
     };
   } else {
     reply = {
-      en: "Good question! I can tell you who I am, when and where I made this, how and why, my colors, the feeling, the hard part, or a secret.",
-      es: "¡Buena pregunta! Te puedo contar quién soy, cuándo y dónde lo hice, cómo y por qué, mis colores, el sentimiento, lo difícil o un secreto.",
+      en: "Good question! I can tell you who I am. I can tell you when, where, how and why I made this. You can ask about my colors, the feeling, the hard part or a secret.",
+      es: "¡Buena pregunta! Puedo decirte quién soy. Puedo decirte cuándo, dónde, cómo y por qué hice esto. Puedes preguntar por mis colores, el sentimiento, la parte difícil o un secreto.",
     };
   }
   ui.chat.push({ who: "artist", ...reply });
@@ -751,12 +751,12 @@ function workClick(event, host, ctx, I, band, tier, work) {
     if (!check.ok) {
       const tips = [];
       if (!check.firstPerson)
-        tips.push(I.S("Talk as the artist: use I or my.", "Habla como el artista: usa yo o mi."));
+        tips.push(I.S("Talk as the artist. Use I or my.", "Habla como el artista. Usa I o my."));
       if (!check.fact)
         tips.push(
           I.S(
-            "Add one true fact. Peek at your interview notes.",
-            "Agrega un dato verdadero. Mira tus notas.",
+            "Add one true fact. Look at your interview notes.",
+            "Añade un dato verdadero. Mira tus notas de la entrevista.",
           ),
         );
       if (check.words < check.need)
@@ -774,7 +774,7 @@ function workClick(event, host, ctx, I, band, tier, work) {
       const tips = [];
       if (!ui.spot) tips.push(I.S("Pick a place to hang it.", "Elige un lugar para colgarla."));
       if (!check.reason)
-        tips.push(I.S("Give a reason with because or so.", "Da una razón con porque."));
+        tips.push(I.S("Tell why. Use because or so.", "Di por qué. Usa because o so."));
       if (check.words < check.need)
         tips.push(I.S(`Use ${check.need} or more words.`, `Usa ${check.need} palabras o más.`));
       ui.msg = { ok: false, text: tips.join(" ") };

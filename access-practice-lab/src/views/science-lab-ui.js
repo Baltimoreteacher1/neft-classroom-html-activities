@@ -59,7 +59,7 @@ export function helpLevelHTML(I, level) {
       )}
     </span>
     <span class="fine sl-helpctl-line"
-      >${I.T("Pick how much help is open when a step starts. You can change it any time.", "Elige cuánta ayuda está abierta cuando empieza un paso. Puedes cambiarlo en cualquier momento.")}</span
+      >${I.T("Pick how much help you want at the start of each step. You can change it any time.", "Elige cuánta ayuda quieres al empezar cada paso. Puedes cambiarla cuando quieras.")}</span
     >
   </div>`;
 }
@@ -164,7 +164,7 @@ export function helpRailHTML(I, t, stage, open) {
   return html`<aside class="ex-help sl-help" aria-labelledby="slHelpTitle">
     <h2 id="slHelpTitle">${icon("bulb")} ${I.T("Help for this step", "Ayuda para este paso")}</h2>
     <p class="fine">
-      ${I.T("Open only the help you need. When you close help, your work stays. We note the help you open.", "Abre solo la ayuda que necesitas. Cuando cierras la ayuda, tu trabajo se queda. Anotamos la ayuda que abres.")}
+      ${I.T("Open only the help you need. Your work stays when you close help. We keep a list of the help you open.", "Abre solo la ayuda que necesitas. Tu trabajo se queda cuando cierras la ayuda. Guardamos una lista de la ayuda que abres.")}
     </p>
     <ul class="ex-help-list">
       ${items.map((item) => {
@@ -212,9 +212,9 @@ export function feedbackHTML(I, notes, { stale = false, extra = "" } = {}) {
       ${I.T("Questions to think about", "Preguntas para pensar")}
     </h2>
     <p class="fine">
-      ${I.T("The computer looks at your words with simple rules. It asks questions. You decide what to write.", "La computadora mira tus palabras con reglas simples. Hace preguntas. Tú decides qué escribir.")}
+      ${I.T("The computer checks your words with simple rules. It asks questions. You decide what to write.", "La computadora revisa tus palabras con reglas simples. Hace preguntas. Tú decides qué escribir.")}
     </p>
-    ${stale ? html`<p class="ex-change">${icon("retry")} ${I.T("You changed your words after this. Check again to see new questions.", "Cambiaste tus palabras después de esto. Revisa otra vez para ver preguntas nuevas.")}</p>` : ""}
+    ${stale ? html`<p class="ex-change">${icon("retry")} ${I.T("You changed your words. Check again to see new questions.", "Cambiaste tus palabras. Revisa otra vez para ver preguntas nuevas.")}</p>` : ""}
     ${
       notes.length
         ? html`<ul class="sl-notes">
@@ -281,11 +281,11 @@ export function stageShellHTML(I, t, cs, stage, { main, rail, foot = "" }) {
     <header class="ex-step-head">
       <div>
         <p class="ex-eyebrow">
-          ${transfer ? I.T("Science Investigation Lab · Transfer", "Laboratorio de investigación científica · Transferencia") : I.T(`Science Investigation Lab · Step ${i + 1} of 12`, `Laboratorio de investigación científica · Paso ${i + 1} de 12`)}
+          ${transfer ? I.T("Science Investigation Lab · On your own", "Laboratorio de investigación científica · Por tu cuenta") : I.T(`Science Investigation Lab · Step ${i + 1} of 12`, `Laboratorio de investigación científica · Paso ${i + 1} de 12`)}
         </p>
         <h1 id="slTitle" tabindex="-1">${stageTitle(I, stage)}</h1>
         <p class="ex-objective">
-          ${transfer ? I.T("Use what you know on a new phenomenon, with all help closed.", "Usa lo que sabes en un fenómeno nuevo, con toda la ayuda cerrada.") : I.TO(meta.task)}
+          ${transfer ? I.T("Use what you know to explain something new. All help is closed.", "Usa lo que sabes para explicar algo nuevo. Toda la ayuda está cerrada.") : I.TO(meta.task)}
         </p>
       </div>
       <div class="sl-head-side">

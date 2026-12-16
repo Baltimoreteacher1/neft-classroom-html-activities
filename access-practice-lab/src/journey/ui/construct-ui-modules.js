@@ -28,7 +28,7 @@ function shell(api, task, locked, body, r) {
   return html` ${phase === "explore" ? html`<p class="cn-intro">${tt(env, INTRO[task.module])}</p>` : ""}
   ${supportPanels(api, ["bank"])}
   ${phase === "explore" ? "" : html`<div class="cn-module cn-m-${task.module}">${body}</div>`}
-  ${r ? feedbackBox(env, r.summary, { id: "fb", extra: !r.accepted && r.nextMove ? html`<p class="cn-next"><strong>${tt(env, ["Next move", "Siguiente paso"])}:</strong> ${tt(env, r.nextMove)}</p>` : "" }) : ""}`;
+  ${r ? feedbackBox(env, r.summary, { id: "fb", extra: !r.accepted && r.nextMove ? html`<p class="cn-next"><strong>${tt(env, ["What to do next", "Qué hacer ahora"])}:</strong> ${tt(env, r.nextMove)}</p>` : "" }) : ""}`;
 }
 
 const setup = (api) => {
@@ -186,7 +186,7 @@ function wordCard(api, task, draft, last, wi, locked) {
         ),
       )}
     </div>
-    ${locked ? "" : html`<p class="cn-hint">${tt(env, ["Tap a chip, then tap a slot. Tap a filled slot to take the chip back. Leave a slot empty if the word has no such part.", "Toca una ficha y luego un espacio. Toca un espacio lleno para devolver la ficha. Deja vacío un espacio si la palabra no tiene esa parte."])}</p>`}
+    ${locked ? "" : html`<p class="cn-hint">${tt(env, ["Tap a word part. Then tap a box. To take a part back, tap its box. Some words do not use every box.", "Toca una parte de la palabra. Luego toca una caja. Para quitar una parte, toca su caja. Algunas palabras no usan todas las cajas."])}</p>`}
     <div
       class="cn-chips cn-pool"
       role="group"
@@ -255,7 +255,7 @@ function discourseBody(api) {
                 <div class="cn-chips">
                   ${E.discourseOptions(task, ci).map((o) => pickChip("dconn", ci, o, draft.connectors[ci] === o, locked))}
                 </div>
-                ${res && draft.connectors[ci] != null && !res.connectors[ci].ok ? html`<p class="cn-gap-fb is-hint">${icon("bulb")} ${tt(env, ["Read the two sentences together. How is the second related to the first?", "Lee las dos oraciones juntas. ¿Cómo se relaciona la segunda con la primera?"])}</p>` : ""}
+                ${res && draft.connectors[ci] != null && !res.connectors[ci].ok ? html`<p class="cn-gap-fb is-hint">${icon("bulb")} ${tt(env, ["Read the two sentences together. How do the two ideas go together?", "Lee las dos oraciones juntas. ¿Cómo se relacionan las dos ideas?"])}</p>` : ""}
               </div>`,
           )}
           <div class="cn-unit-row">

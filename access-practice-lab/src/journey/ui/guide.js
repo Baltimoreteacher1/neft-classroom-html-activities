@@ -134,7 +134,7 @@ function supportsSection(I) {
       ${I.T("Each step lists the supports it can open in the mission cards below.", "Cada paso enumera los apoyos que puede abrir en las tarjetas de misión de abajo.")}
     </p>
     <p class="jg-callout">
-      ${I.T('Opening any help marks that step "completed with support". Choosing "on my own" renders no supports at all, and the Show step never shows any. Supported work and independent work are saved separately, and one is never relabeled as the other.', 'Abrir cualquier ayuda marca ese paso como "completado con apoyo". Elegir "por mi cuenta" no muestra ningún apoyo, y el paso Muestra nunca los muestra. El trabajo con apoyo y el independiente se guardan por separado, y uno nunca se rotula como el otro.')}
+      ${I.T('Opening any help marks that step "done with help". Choosing "on my own" renders no supports at all, and the Show step never shows any. Supported work and independent work are saved separately, and one is never relabeled as the other.', 'Abrir cualquier ayuda marca ese paso como "hecho con ayuda". Elegir "por mi cuenta" no muestra ningún apoyo, y el paso Muestra nunca los muestra. El trabajo con apoyo y el independiente se guardan por separado, y uno nunca se rotula como el otro.')}
     </p>
   </section>`;
 }

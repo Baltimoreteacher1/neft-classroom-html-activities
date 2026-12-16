@@ -36,7 +36,7 @@ export function render(ctx, I) {
     html: html`<article class="early-discover" aria-labelledby="discoverTitle">
       <header class="early-head">
         <p class="eyebrow">
-          ${I.T("Language across subjects", "Lenguaje en todas las materias")} ·
+          ${I.T("Words for every class", "Palabras para cada clase")} ·
           ${I.T(info.label || "", info.labelEs || "")}
         </p>
         <h1 id="discoverTitle" tabindex="-1">
@@ -44,8 +44,8 @@ export function render(ctx, I) {
         </h1>
         <p>
           ${I.T(
-            "Listen, read, speak, and draw across your favorite school subjects. Every topic builds real words for class!",
-            "Escucha, lee, habla y dibuja en tus materias favoritas de la escuela. ¡Cada tema construye palabras reales para la clase!",
+            "Pick a topic. Listen, read, talk and draw. Learn words for school!",
+            "Elige un tema. Escucha, lee, habla y dibuja. ¡Aprende palabras para la escuela!",
           )}
         </p>
         <p class="early-switch">
@@ -120,7 +120,7 @@ export function render(ctx, I) {
                   </div>`
                 : st.choiceState === "again"
                   ? html`<div class="early-feedback is-again" role="status">
-                      <p>${I.T("Listen again and try another picture!", "Escucha otra vez y prueba otro dibujo.")}</p>
+                      <p>${I.T("Listen again. Then try another picture!", "Escucha otra vez. Luego prueba otro dibujo.")}</p>
                     </div>`
                   : ""}
             </div>
@@ -140,8 +140,8 @@ export function render(ctx, I) {
 
       <p class="fine early-honest">
         ${I.T(
-          `${doneSet.size} of ${DISCOVER_WORLDS.reduce((n, w) => n + w.missions.length, 0)} Wonder World explorations completed on this device.`,
-          `${doneSet.size} de ${DISCOVER_WORLDS.reduce((n, w) => n + w.missions.length, 0)} exploraciones completadas en este dispositivo.`,
+          `You finished ${doneSet.size} of ${DISCOVER_WORLDS.reduce((n, w) => n + w.missions.length, 0)} Wonder World topics on this device.`,
+          `Terminaste ${doneSet.size} de ${DISCOVER_WORLDS.reduce((n, w) => n + w.missions.length, 0)} temas de Mundos de asombro en este dispositivo.`,
         )}
       </p>
     </article>`,

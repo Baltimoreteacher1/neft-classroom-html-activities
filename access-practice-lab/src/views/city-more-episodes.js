@@ -95,16 +95,16 @@ function sceneSVG(ep, label) {
 
 const MORE_LEVEL_EXPECT = {
   A: {
-    en: "Word bank, short sentence starters, and Spanish help open.",
-    es: "Banco de palabras, inicios de oración cortos y ayuda en español abiertos.",
+    en: "The word bank, short sentence starters and Spanish help are open.",
+    es: "El banco de palabras, los inicios de oración cortos y la ayuda en español están abiertos.",
   },
   B: {
-    en: "Sentence frames open. Compare details and explain your choices.",
-    es: "Marcos de oración abiertos. Compara detalles y explica tus decisiones.",
+    en: "Sentence starters are open. Compare details. Explain your choices.",
+    es: "Los inicios de oración están abiertos. Compara detalles. Explica tus decisiones.",
   },
   C: {
-    en: "On your own: support your ideas in connected sentences with because, but, and so.",
-    es: "Por tu cuenta: respalda tus ideas con oraciones conectadas usando because, but y so.",
+    en: "On your own. Join your ideas with because, but and so.",
+    es: "Por tu cuenta. Une tus ideas con because, but y so.",
   },
 };
 
@@ -135,8 +135,8 @@ export function moreEpisodePage(ctx, I, ep) {
         <h1 tabindex="-1">${P(I, ep.title)}</h1>
         <p class="lead">${P(I, ep.blurb)}</p>
       </header>
-      <fieldset class="mk-levels" role="radiogroup" aria-label="${I.S("Support level for this visit", "Nivel de apoyo para esta visita")}">
-        <legend>${I.T("Support level for this visit", "Nivel de apoyo para esta visita")}</legend>
+      <fieldset class="mk-levels" role="radiogroup" aria-label="${I.S("How much help do you want?", "¿Cuánta ayuda quieres?")}">
+        <legend>${I.T("How much help do you want?", "¿Cuánta ayuda quieres?")}</legend>
         <div class="mk-level-row">
           ${LEVELS.map(
             (l) => html`<button type="button" class="mk-level ${l === level ? "is-on" : ""}" data-me-level="${l}" role="radio" aria-checked="${String(l === level)}"><strong>${l}</strong> <span>${P(I, LEVEL_INFO[l].label)}</span></button>`,
@@ -185,7 +185,7 @@ export function moreEpisodePage(ctx, I, ep) {
                   ${speakBtn(I, spot.word.en)}
                 </div>
               </section>`
-            : html`<p class="fine mk-inspect-empty">${I.T("Choose a spot above to read the sign and collect its word.", "Elige un punto arriba para leer el letrero y guardar su palabra.")}</p>`
+            : html`<p class="fine mk-inspect-empty">${I.T("Choose a spot above. Read the sign. Get its word.", "Elige un lugar arriba. Lee el letrero. Recoge su palabra.")}</p>`
         }
       </div>
       <div class="mk-layout">
@@ -193,7 +193,7 @@ export function moreEpisodePage(ctx, I, ep) {
           st.done
             ? html`<section class="panel city-summary mk-summary" aria-labelledby="me-sum-h">
                 <h2 id="me-sum-h" tabindex="-1">${icon("check")} ${P(I, ep.title)} · ${I.T("Finished", "Terminado")}</h2>
-                <p>${I.T(`You practiced all four domains (${ep.use}) at support level ${level}. Practice on this device — never a score or WIDA level.`, `Practicaste los cuatro dominios (${ep.use}) con el nivel de apoyo ${level}. Es práctica en este dispositivo, nunca un puntaje ni un nivel WIDA.`)}</p>
+                <p>${I.T(`You practiced all four skills (${ep.use}) with help level ${level}. This is practice on this device. It is not a score or a WIDA level.`, `Practicaste las cuatro destrezas (${ep.use}) con el nivel de ayuda ${level}. Es práctica en este dispositivo. No es un puntaje ni un nivel WIDA.`)}</p>
                 <div class="wl-actions">
                   <button type="button" class="btn btn-primary" data-me-replay>${icon("retry")} ${I.T("Visit again", "Visitar otra vez")}</button>
                   <a class="btn" href="${cityHref(ep.place, band)}">${P(I, building.name)}</a>
@@ -216,7 +216,7 @@ export function moreEpisodePage(ctx, I, ep) {
           ${words.length ? html`<ul class="mk-basket-list">${words.map((w) => html`<li><b>${w.en}</b> ${level !== "C" ? html`<span lang="es">${w.es}</span>` : ""}</li>`)}</ul>` : ""}
         </aside>
       </div>
-      <p class="disclaimer">${I.T("Practice on this device. Supports are a classroom choice, not a proficiency level. Nothing here is an official WIDA or ACCESS item, score or level.", "Práctica en este dispositivo. Los apoyos son una decisión de la clase, no un nivel de dominio. Nada aquí es una pregunta, un puntaje ni un nivel oficial de WIDA o ACCESS.")}</p>
+      <p class="disclaimer">${I.T("This is practice on this device. The help you choose is not your language level. Nothing here is an official WIDA or ACCESS question, score or level.", "Esto es práctica en este dispositivo. La ayuda que eliges no es tu nivel de idioma. Nada aquí es una pregunta, un puntaje ni un nivel oficial de WIDA o ACCESS.")}</p>
     </article>`;
 }
 
@@ -239,12 +239,12 @@ function choicesBlock(I, v, stepId, q, ans) {
 function stepBodyHTML(I, ep, st, v, level, stepId) {
   if (stepId === "look") {
     const need = ep.spotsNeeded[level] || 4;
-    return html`<p>${I.T(`Inspect at least ${need} spots in the scene above (${st.seen.length} of ${need} inspected).`, `Revisa al menos ${need} puntos en la escena de arriba (${st.seen.length} de ${need} revisados).`)}</p>`;
+    return html`<p>${I.T(`Look at ${need} or more spots in the picture above (${st.seen.length} of ${need} done).`, `Mira ${need} lugares o más en la imagen de arriba (${st.seen.length} de ${need} listos).`)}</p>`;
   }
   if (stepId === "listen") {
     return html`<div class="wl-actions">
         <button type="button" class="btn btn-primary" data-me-play>${icon("volume")} ${I.T("Listen to the conversation", "Escuchar la conversación")}</button>
-        <button type="button" class="btn" data-me-transcript aria-pressed="${String(ui.transcript)}">${ui.transcript ? I.T("Hide transcript", "Ocultar transcripción") : I.T("Show transcript", "Mostrar transcripción")}</button>
+        <button type="button" class="btn" data-me-transcript aria-pressed="${String(ui.transcript)}">${ui.transcript ? I.T("Hide the words", "Ocultar las palabras") : I.T("Show the words", "Mostrar las palabras")}</button>
       </div>
       ${ui.transcript ? html`<ol class="mk-dialogue">${ep.dialogue.map((l, i) => html`<li data-me-line="${i}"><b>${ep.people[l.who].name}:</b> ${tgt(v, l)}</li>`)}</ol>` : ""}
       ${choicesBlock(I, v, "listen", ep.listenQ[level], st.answers[`listen:${level}`])}`;
@@ -262,7 +262,7 @@ function stepBodyHTML(I, ep, st, v, level, stepId) {
         })}
       </div>
       <div class="wl-actions"><button type="button" class="btn" data-me-check>${I.T("Check my choices", "Revisar mis opciones")}</button></div>
-      ${ui.taskFb ? html`<p class="city-fb" role="status">${chk.ok ? I.T("Yes! Every item you picked is accurate and supported.", "¡Sí! Cada elemento que elegiste es preciso y tiene respaldo.") : I.T(`Not yet: ${chk.bad.length ? "remove any unsupported claim or unsafe step. " : ""}${chk.missing.length ? "You still need one or more verified items." : ""}`, `Todavía no: ${chk.bad.length ? "quita cualquier paso inseguro o afirmación sin respaldo. " : ""}${chk.missing.length ? "Aún te falta uno o más elementos verificados." : ""}`)}</p>` : ""}`;
+      ${ui.taskFb ? html`<p class="city-fb" role="status">${chk.ok ? I.T("Yes! Everything you picked is right.", "¡Sí! Todo lo que elegiste es correcto.") : I.T(`Not yet. ${chk.bad.length ? "Take out anything that is not safe or that the clues do not show. " : ""}${chk.missing.length ? "You still need one or more right choices." : ""}`, `Todavía no. ${chk.bad.length ? "Quita lo que no es seguro o lo que las pistas no muestran. " : ""}${chk.missing.length ? "Aún te falta una o más opciones correctas." : ""}`)}</p>` : ""}`;
   }
   if (stepId === "speak") {
     const sp = ep.speak[level];
@@ -270,8 +270,8 @@ function stepBodyHTML(I, ep, st, v, level, stepId) {
       <ul class="mk-starters">${sp.starters.map((s) => html`<li>${tgt(v, s)}</li>`)}</ul>
       ${recorderHTML(`city-${ep.id}-speak`, { i18n: I, recording: isRecording(`city-${ep.id}-speak`) })}
       <div class="wl-actions">
-        <button type="button" class="btn" data-me-model aria-pressed="${String(ui.model)}">${ui.model ? I.T("Hide model", "Ocultar modelo") : I.T("Hear/see a model", "Ver un modelo")}</button>
-        <button type="button" class="btn ${st.said ? "is-on" : ""}" data-me-said aria-pressed="${String(st.said)}">${st.said ? icon("check") : ""} ${I.T("I said it aloud", "Lo dije en voz alta")}</button>
+        <button type="button" class="btn" data-me-model aria-pressed="${String(ui.model)}">${ui.model ? I.T("Hide the example", "Ocultar el ejemplo") : I.T("Hear or see an example", "Oír o ver un ejemplo")}</button>
+        <button type="button" class="btn ${st.said ? "is-on" : ""}" data-me-said aria-pressed="${String(st.said)}">${st.said ? icon("check") : ""} ${I.T("I said it out loud", "Lo dije en voz alta")}</button>
       </div>
       ${ui.model ? html`<p class="city-fb">${tgt(v, sp.model)}</p>` : ""}`;
   }
@@ -281,7 +281,7 @@ function stepBodyHTML(I, ep, st, v, level, stepId) {
   return html`<p>${P(I, wr.task)}</p>
     <ul class="mk-starters">${wr.frames.map((f) => html`<li>${tgt(v, f)}</li>`)}</ul>
     <textarea class="mk-textarea" rows="4" data-me-text aria-label="${I.S("Your writing", "Tu escrito")}">${st.message}</textarea>
-    <p class="fine" data-me-selfcheck>${I.T(`${wc} words (aim for at least ${wr.minWords})${level === "C" ? ` · connectors used: ${conns.length ? conns.join(", ") : "none yet"} (${CONNECTORS.join(", ")})` : ""}`, `${wc} palabras (apunta a al menos ${wr.minWords})${level === "C" ? ` · conectores usados: ${conns.length ? conns.join(", ") : "ninguno aún"} (${CONNECTORS.join(", ")})` : ""}`)}</p>
+    <p class="fine" data-me-selfcheck>${I.T(`${wc} words (try for ${wr.minWords} or more)${level === "C" ? ` · joining words you used: ${conns.length ? conns.join(", ") : "none yet"} (${CONNECTORS.join(", ")})` : ""}`, `${wc} palabras (intenta llegar a ${wr.minWords} o más)${level === "C" ? ` · palabras de unión que usaste: ${conns.length ? conns.join(", ") : "ninguna todavía"} (${CONNECTORS.join(", ")})` : ""}`)}</p>
     <div class="wl-actions"><button type="button" class="btn" data-me-save>${I.T("Save on this device", "Guardar en este dispositivo")}</button></div>
     ${ui.saveFb ? html`<p class="city-fb" role="status">${st.saved ? I.T("Saved on this device.", "Guardado en este dispositivo.") : I.T("Write a few words first.", "Primero escribe algunas palabras.")}</p>` : ""}`;
 }

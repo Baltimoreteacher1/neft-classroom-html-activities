@@ -8232,6 +8232,51 @@ mark.lang-conn {
   font-style: italic;
 }
 
+
+/* Unit pages (/content/): the student's part first, then a clear line where the teacher's plan starts. */
+.unit-student {
+  display: grid;
+  gap: var(--s2);
+}
+.unit-student-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.unit-student :is(p, li) {
+  font-size: 1.1875rem;
+}
+.unit-frames {
+  display: grid;
+  gap: var(--s1);
+  padding: 0;
+  list-style: none;
+}
+.unit-frames li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+}
+.unit-try {
+  display: grid;
+  gap: var(--s2);
+}
+.unit-teacher-head {
+  margin-block-start: var(--s4);
+  padding-block-start: var(--s3);
+  border-block-start: 4px solid var(--navy);
+  scroll-margin-top: 5rem;
+}
+@media print {
+  .unit-teacher-head {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
 /* Listening Stage: who is talking, how to listen, and which line is playing. */
 .cast {
   display: flex;

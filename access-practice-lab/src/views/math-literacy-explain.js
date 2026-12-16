@@ -158,7 +158,7 @@ function mistakeControls(I, x, s) {
   const w = M.workedSteps(x);
   return html`<ol
       class="mle-worked"
-      aria-label="${I.S("Worked answer. Choose the wrong step.", "Respuesta resuelta. Elige el paso incorrecto.")}"
+      aria-label="${I.S("One step in this answer is wrong. Choose the wrong step.", "Un paso de esta respuesta está mal. Elige el paso equivocado.")}"
     >
       ${w.steps.map(
         (st, i) =>
@@ -273,7 +273,7 @@ function supportHTML(I, task) {
   const offer = M.fadeOffer(st.progress, st.level);
   return html`<h2 class="mle-h2">${I.T("Your support choice", "Tu elección de apoyo")}</h2>
     <p class="fine">
-      ${I.T("Pick how much help you want for writing. You can change it any time.", "Elige cuánta ayuda quieres para escribir. Puedes cambiarla cuando quieras.")}
+      ${I.T("Pick how much writing help you want. You can change it any time.", "Elige cuánta ayuda quieres para escribir. Puedes cambiarla cuando quieras.")}
     </p>
     <div class="mle-levels" role="group" aria-label="${I.S("Support choice", "Elección de apoyo")}">
       ${M.LEVELS.map((l) => {
@@ -297,7 +297,7 @@ function supportHTML(I, task) {
       offer
         ? html`<p class="mle-offer" role="status">
             ${icon("star")}
-            ${I.T(`You wrote ${M.GOOD_TO_FADE} full explanations with this support. Ready for less?`, `Escribiste ${M.GOOD_TO_FADE} explicaciones completas con este apoyo. ¿Quieres probar con menos?`)}
+            ${I.T(`You wrote ${M.GOOD_TO_FADE} full explanations with this help. Do you want to try less help?`, `Escribiste ${M.GOOD_TO_FADE} explicaciones completas con esta ayuda. ¿Quieres probar con menos ayuda?`)}
             <button
               type="button"
               class="btn small"
@@ -454,7 +454,7 @@ function hubHTML(I, h) {
       </p>
       <h1 tabindex="-1">${I.T("Represent & Explain", "Representa y explica")}</h1>
       <p class="lead">
-        ${I.T("Change the math model with the buttons. Check it. Then explain it in your own words.", "Cambia el modelo con los botones. Revísalo. Luego explícalo con tus propias palabras.")}
+        ${I.T("Use the buttons to change the model. Check it. Then explain it in your own words.", "Usa los botones para cambiar el modelo. Revísalo. Luego explícalo con tus propias palabras.")}
       </p>
       <p class="fine">
         ${I.T("No timer and no score. Your work stays on this device.", "Sin reloj y sin puntaje. Tu trabajo se queda en este dispositivo.")}

@@ -24,5 +24,5 @@ export async function unitsPassportHTML(I) {
   return html`<section class="pass-card" aria-labelledby="passUnits">
     <h2 id="passUnits">${icon("road")} ${I.T("Units", "Unidades")}</h2>
     <ul>${rows.map(({ band, unit, p, rec }) => html`<li><a href="${unitsHref(band, unit.id)}"><strong>${I.TO(unit.title)}</strong></a>: ${I.T(`${p.finished} of ${p.stops} stops finished`, `${p.finished} de ${p.stops} paradas terminadas`)}${rec.cert ? html` · <a href="${unitsHref(band, unit.id, "certificate")}">${icon("medal")} ${I.T("Certificate", "Certificado")}</a>` : ""}</li>`)}</ul>
-    <p class="fine">${I.T("A record of what you did, not a score or a level.", "Un registro de lo que hiciste, no una calificación ni un nivel.")}</p></section>`;
+    <p class="fine">${I.T("This shows what you did. It is not a score or a level.", "Esto muestra lo que hiciste. No es un puntaje ni un nivel.")}</p></section>`;
 }

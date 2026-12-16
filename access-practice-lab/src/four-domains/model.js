@@ -32,11 +32,11 @@ export const MOVE_REPLIES = Object.freeze({
   reason: ['You gave a reason with "because."', 'Diste una razón con "because".'],
   suggest: ["You suggested a next step.", "Sugeriste un siguiente paso."],
   sequence: ["You told it in order.", "Lo contaste en orden."],
-  predict: ["You made a prediction.", "Hiciste una predicción."],
-  claim: ["You stated a clear claim.", "Diste una afirmación clara."],
-  evidence: ["You backed it up with evidence.", "Lo apoyaste con evidencia."],
-  counter: ["You answered the other side.", "Respondiste al otro lado."],
-  data: ["You used numbers from the data.", "Usaste números de los datos."],
+  predict: ["You said what you think will happen.", "Dijiste lo que crees que va a pasar."],
+  claim: ["You said clearly what you think.", "Dijiste con claridad lo que piensas."],
+  evidence: ["You used evidence to show why.", "Usaste evidencia para mostrar por qué."],
+  counter: ["You answered someone who does not agree.", "Respondiste a alguien que no está de acuerdo."],
+  data: ["You used numbers from the facts.", "Usaste números de los datos."],
   compare: ["You compared two results.", "Comparaste dos resultados."],
   name: ["You named who is in the story.", "Nombraste quién está en el cuento."],
 });
@@ -430,14 +430,14 @@ export function moveChecks(quest, state) {
   return [
     {
       id: "move-phrase",
-      en: "Write an appositive (a noun phrase of two words or more).",
-      es: "Escribe una aposición (una frase nominal de dos palabras o más).",
+      en: "Write an appositive. It is two or more words that rename the noun.",
+      es: "Escribe una aposición. Son dos o más palabras que nombran otra vez al sustantivo.",
       ok: countWords(phrase) >= 2,
     },
     {
       id: "move-final",
-      en: "Put your appositive in the sentence, set off with commas.",
-      es: "Pon tu aposición en la oración, entre comas.",
+      en: "Put your appositive in the sentence. Use commas around it.",
+      es: "Pon tu aposición en la oración. Ponla entre comas.",
       ok:
         countWords(phrase) >= 2 &&
         String(v.final || "").includes(",") &&
@@ -462,20 +462,20 @@ export function paragraphChecks(quest, state, para = state.write.para) {
   const list = [
     {
       id: "sentences",
-      en: `Write at least ${w.minSentences || 3} sentences (${countSentences(para)} so far).`,
-      es: `Escribe al menos ${w.minSentences || 3} oraciones (${countSentences(para)} hasta ahora).`,
+      en: `Write ${w.minSentences || 3} or more sentences (${countSentences(para)} so far).`,
+      es: `Escribe ${w.minSentences || 3} oraciones o más (${countSentences(para)} hasta ahora).`,
       ok: countSentences(para) >= (w.minSentences || 3),
     },
     {
       id: "satchel",
-      en: `Use at least 2 words from your satchel (${used.length} used).`,
-      es: `Usa al menos 2 palabras de tu bolsa (${used.length} usadas).`,
+      en: `Use 2 or more words from your satchel (${used.length} used).`,
+      es: `Usa 2 o más palabras de tu bolsa (${used.length} usadas).`,
       ok: used.length >= 2,
     },
     {
       id: "evidence",
-      en: `Use an idea from your pinned evidence (${ev.length} of ${pinnedEvidence(quest, state).length}).`,
-      es: `Usa una idea de tu evidencia fijada (${ev.length} de ${pinnedEvidence(quest, state).length}).`,
+      en: `Use an idea from a sentence you pinned (${ev.length} of ${pinnedEvidence(quest, state).length}).`,
+      es: `Usa una idea de una oración que fijaste (${ev.length} de ${pinnedEvidence(quest, state).length}).`,
       ok: ev.length >= 1,
     },
   ];

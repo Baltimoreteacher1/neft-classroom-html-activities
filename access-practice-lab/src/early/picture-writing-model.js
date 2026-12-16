@@ -34,40 +34,40 @@ export const ladderFor = (band) => LADDERS[band] || LADDERS.K;
 /** What each writing stage asks for, in the student's words. */
 export const STAGE_ASK = {
   build: [
-    "Tap the picture tiles to build a sentence: who, does what, and what or where. Then tap an end mark.",
-    "Toca las fichas para formar una oración: quién, qué hace y qué o dónde. Después toca un signo final.",
+    "Tap the picture tiles to build a sentence. Tell who. Tell what they do. Tell what or where. Then tap an end mark.",
+    "Toca las fichas para formar una oración. Di quién. Di qué hace. Di qué o dónde. Después toca un signo final.",
   ],
   detail: [
     "Add a label to the picture. Pick a word that tells more, or type your own.",
     "Agrega un rótulo al dibujo. Escoge una palabra que diga más, o escribe la tuya.",
   ],
   write: [
-    "Write one sentence about the picture. You can write it, say it with the talk button, or copy the sentence you built.",
-    "Escribe una oración sobre el dibujo. Puedes escribirla, decirla con el botón para hablar o copiar la oración que formaste.",
+    "Write one sentence about the picture. You can type it or use the talk button. You can also copy the sentence you built.",
+    "Escribe una oración sobre el dibujo. Puedes escribirla o usar el botón para hablar. También puedes copiar la oración que formaste.",
   ],
   sentence: [
-    "Write one complete sentence. Start with a capital letter and end with an end mark.",
-    "Escribe una oración completa. Empieza con mayúscula y termina con un signo final.",
+    "Write one whole sentence. Start with a capital letter. Put an end mark at the end.",
+    "Escribe una oración completa. Empieza con mayúscula. Pon un signo al final.",
   ],
   expand: [
-    "Make your sentence bigger. Answer the picture questions: who, what, when, where, why or how.",
-    "Haz tu oración más grande. Contesta las preguntas del dibujo: quién, qué, cuándo, dónde, por qué o cómo.",
+    "Make your sentence longer. Look at the picture. Tell who, what, when, where, why or how.",
+    "Haz tu oración más larga. Mira el dibujo. Di quién, qué, cuándo, dónde, por qué o cómo.",
   ],
   connect: [
     "Write two or three sentences in order. Use order words like First, Then and Last.",
     "Escribe dos o tres oraciones en orden. Usa palabras como First, Then y Last.",
   ],
   because: [
-    "Write a sentence that tells more with because, but or so.",
-    "Escribe una oración que diga más con because, but o so.",
+    "Write a sentence that tells more. Use because, but or so.",
+    "Escribe una oración que diga más. Usa because, but o so.",
   ],
   sequence: [
-    "Write the steps or events in order with First, Next and Last.",
-    "Escribe los pasos o sucesos en orden con First, Next y Last.",
+    "Write what happens in order. Use First, Next and Last.",
+    "Escribe lo que pasa en orden. Usa First, Next y Last.",
   ],
   paragraph: [
-    "Write a short paragraph: a topic sentence, three middle sentences in order, and a closing sentence.",
-    "Escribe un párrafo corto: una oración principal, tres oraciones en orden y una oración final.",
+    "Write a short paragraph. First, write a topic sentence. Next, write three sentences in order. Then write a closing sentence.",
+    "Escribe un párrafo corto. Primero, escribe una oración principal. Luego, escribe tres oraciones en orden. Después, escribe una oración final.",
   ],
 };
 

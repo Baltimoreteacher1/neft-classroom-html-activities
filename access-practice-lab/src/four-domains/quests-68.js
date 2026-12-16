@@ -185,8 +185,8 @@ export default [
               "Eso es evidencia, no solo una opinión.",
             ],
             some: [
-              "That sounds like an opinion. What fact from the meeting backs it up?",
-              "Eso suena a opinión. ¿Qué dato de la reunión lo apoya?",
+              "That sounds like an opinion. What fact from the meeting shows it?",
+              "Eso suena a opinión. ¿Qué dato de la reunión lo muestra?",
             ],
           },
           wordReplies: {
@@ -215,8 +215,8 @@ export default [
           targets: ["but", "although", "however", "cost", "green space", "customers"],
           reply: {
             strong: [
-              "You answered my side and kept your claim. Nice.",
-              "Respondiste a mi postura y mantuviste tu afirmación. Bien.",
+              "You answered my idea. You kept your own claim too. Nice.",
+              "Respondiste a mi idea. También mantuviste tu afirmación. Bien.",
             ],
             some: [
               "Tell me what the other side thinks first, then use but.",
@@ -225,8 +225,8 @@ export default [
           },
           wordReplies: {
             although: [
-              "Although is a strong way to start a counterargument.",
-              "Although es una buena manera de empezar un contraargumento.",
+              "Although is a strong way to answer the other side.",
+              "Although es una buena manera de responder al otro lado.",
             ],
             however: [
               "However shows you are turning to your side.",
@@ -242,8 +242,8 @@ export default [
         "Noticia: El concejo evalúa dos planes para el terreno de Main Street",
       ],
       question: [
-        "Pin the evidence: find one fact that supports the park and one fact that supports the parking lot.",
-        "Fija la evidencia: busca un dato que apoye el parque y un dato que apoye el estacionamiento.",
+        "Find one fact that supports the park. Then find one fact that supports the parking lot. Tap each one to pin it.",
+        "Busca un dato que apoye el parque. Luego busca un dato que apoye el estacionamiento. Toca cada uno para fijarlo.",
       ],
       text: [
         {
@@ -268,8 +268,8 @@ export default [
           id: "s4",
           s: "The meeting will begin at 7 p.m. in City Hall.",
           feedback: [
-            "This is a meeting detail. Arguments need facts about the plans.",
-            "Es un detalle de la reunión. Los argumentos necesitan datos sobre los planes.",
+            "This tells about the meeting. Look for facts about the plans.",
+            "Esto habla de la reunión. Busca datos sobre los planes.",
           ],
         },
         {
@@ -317,8 +317,8 @@ export default [
         so: ["What should the council do?", "¿Qué debe hacer el concejo?"],
       },
       prompt: [
-        "Write an argument to the city council. State your claim, give evidence, answer the other side and end with what the council should do.",
-        "Escribe un argumento para el concejo municipal. Da tu afirmación, presenta evidencia, responde al otro lado y termina con lo que debe hacer el concejo.",
+        "Write an argument to the city council. First, say your claim. Next, give evidence. Then answer someone who does not agree. End with what the council should do.",
+        "Escribe un argumento para el concejo municipal. Primero, di tu afirmación. Luego, da evidencia. Después, responde a alguien que no está de acuerdo. Termina con lo que debe hacer el concejo.",
       ],
       frames: [
         "The council should build ___.",
@@ -334,8 +334,8 @@ export default [
       checks: [
         {
           id: "claim",
-          en: 'State a claim with "should".',
-          es: 'Da una afirmación con "should".',
+          en: 'Say your claim with "should".',
+          es: 'Di tu afirmación con "should".',
           any: ["should"],
         },
         {
@@ -564,8 +564,8 @@ export default [
         "Informe del consejo estudiantil: encuesta sobre la nueva estación de almuerzo",
       ],
       question: [
-        "Pin the evidence: find the sentence that gives the salad bar's share of the votes, and the sentence that compares it with the next most popular choice.",
-        "Fija la evidencia: busca la oración que da la parte de los votos de la barra de ensaladas y la oración que la compara con la siguiente opción más popular.",
+        "Find the sentence that gives the salad bar's share of the votes. Then find the sentence that compares it with the next most popular choice. Tap each one to pin it.",
+        "Busca la oración que da la parte de los votos de la barra de ensaladas. Luego busca la oración que la compara con la siguiente opción más popular. Toca cada una para fijarla.",
       ],
       text: [
         {
@@ -652,8 +652,8 @@ export default [
         ],
       },
       prompt: [
-        "Write a short report to the principal. Tell what the survey asked, what the results were and what the numbers show. Use at least two numbers.",
-        "Escribe un informe corto para la directora. Di qué preguntó la encuesta, cuáles fueron los resultados y qué muestran los números. Usa al menos dos números.",
+        "Write a short report to the principal. Tell what the survey asked. Tell the results. Then tell what the numbers show. Use two or more numbers.",
+        "Escribe un informe corto para la directora. Di qué preguntó la encuesta. Di los resultados. Luego di qué muestran los números. Usa dos números o más.",
       ],
       frames: [
         "The student council asked ___.",
@@ -669,8 +669,8 @@ export default [
       checks: [
         {
           id: "numbers",
-          en: "Use at least two numbers from the survey.",
-          es: "Usa al menos dos números de la encuesta.",
+          en: "Use two or more numbers from the survey.",
+          es: "Usa dos números o más de la encuesta.",
           numbers: 2,
         },
         {

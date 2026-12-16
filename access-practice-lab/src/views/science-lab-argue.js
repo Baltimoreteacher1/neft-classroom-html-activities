@@ -57,7 +57,7 @@ function compareHTML(I, t, rows, values, picked) {
     return html`<div class="slx-compare is-waiting" data-slx-compare>
       <p class="slx-compare-hint">
         ${icon("evidence")}
-        ${sel.length ? I.T("One chosen. Tap one more bar to compare.", "Una elegida. Toca una barra más para comparar.") : I.T("Tap two bars on your chart to compare them side by side.", "Toca dos barras de tu gráfica para compararlas lado a lado.")}
+        ${sel.length ? I.T("You chose one bar. Tap one more to compare.", "Elegiste una barra. Toca otra para comparar.") : I.T("Tap two bars on your chart. See them side by side.", "Toca dos barras de tu gráfica. Míralas lado a lado.")}
       </p>
       ${sel.length ? sideHTML(I, cd, sel[0], values[sel[0].id], "a") : ""}
     </div>`;
@@ -113,7 +113,7 @@ export function evidencePickerHTML(I, caseDef, rows, where, chosen, uid = "slx-e
     >
       <table class="sl-table slx-evtable">
         <caption>
-          ${I.T("Tap a row or a bar to choose it as evidence", "Toca una fila o una barra para elegirla como evidencia")}
+          ${I.T("Tap a row or a bar to choose your evidence", "Toca una fila o una barra para elegir tu evidencia")}
         </caption>
         <thead>
           <tr>
@@ -189,7 +189,7 @@ export function cerDiagramHTML(I, t, cs, reasonText) {
   const empty = (en, es) => html`<p class="slx-cer-empty">${I.T(en, es)}</p>`;
   return html`<figure class="slx-cer" aria-labelledby="slxCerCap" style="--n:${Math.min(n, 4)}">
     <figcaption id="slxCerCap" class="slx-cer-cap">
-      ${I.T("Your argument: the claim, the evidence that holds it up, and the reasoning that connects them", "Tu argumento: la afirmación, la evidencia que la sostiene y el razonamiento que las conecta")}
+      ${I.T("Your argument has three parts: your claim, your evidence and your reasoning", "Tu argumento tiene tres partes: tu afirmación, tu evidencia y tu razonamiento")}
     </figcaption>
     <div class="slx-cer-box is-claim">
       <p class="slx-cer-head">${icon("flag")} ${I.T("Claim", "Afirmación")}</p>

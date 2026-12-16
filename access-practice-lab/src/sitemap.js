@@ -620,6 +620,8 @@ const ALL_DESTINATIONS = Object.freeze([
     href: "reading-room",
     icon: "reading",
     match: [["reading-room"], ["reading"]],
+    // names this destination's pages have had, so a search for the old name still lands here
+    keys: ["Reading Skills School", "Escuela de destrezas de lectura", "Reading Strategy Academy", "Academia de estrategias de lectura"],
     title: P("Reading Room", "Sala de lectura"),
     text: P(
       "A shelf of books to read, listen to and log.",
@@ -804,7 +806,7 @@ const ALL_DESTINATIONS = Object.freeze([
     top: true,
     href: "twr",
     icon: "writing",
-    title: P("TWR", "TWR"),
+    title: P("Build better sentences (TWR)", "Escribe mejores oraciones (TWR)"),
     text: P(
       "Sentence-first writing practice: strong sentences, joined ideas, then paragraphs. Short sets for every grade band.",
       "Práctica de escritura que empieza por la oración: oraciones fuertes, ideas unidas y luego párrafos. Conjuntos cortos para cada banda de grados.",

@@ -81,7 +81,7 @@ export async function render(ctx) {
           <p class="gl-eyebrow">${icon("flag")} ${I.T("Set a goal", "Fija una meta")}</p>
           <h1 id="glH" tabindex="-1">${I.T("My language goals", "Mis metas de lenguaje")}</h1>
           <p class="gl-lede">
-            ${I.T("Pick a goal, choose your steps, then print it or save it. Your teacher and family can help.", "Elige una meta, escoge tus pasos y luego imprímela o guárdala. Tu docente y tu familia pueden ayudarte.")}
+            ${I.T("Pick a goal. Choose your steps. Then print it or save it. Your teacher and family can help.", "Elige una meta. Escoge tus pasos. Luego imprímela o guárdala. Tu docente y tu familia pueden ayudar.")}
           </p>
         </header>
         <div class="gf" data-gl>
@@ -107,7 +107,7 @@ export async function render(ctx) {
                   </select>
                 </div>
               </div>
-              ${failed ? html`<p class="pi-note" role="alert">${I.T("The goals could not load. Check your connection and try again.", "No se pudieron cargar las metas. Revisa tu conexión e inténtalo de nuevo.")}</p>` : ""}
+              ${failed ? html`<p class="pi-note" role="alert">${I.T("The goals did not load. Check your internet. Then try again.", "Las metas no se cargaron. Revisa tu internet. Luego inténtalo otra vez.")}</p>` : ""}
               <div class="pi-field">
                 <label for="glGoal">${I.T("My goal", "Mi meta")}</label>
                 <select id="glGoal" data-gl="goal">

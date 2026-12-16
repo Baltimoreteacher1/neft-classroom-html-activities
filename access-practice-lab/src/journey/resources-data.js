@@ -61,8 +61,8 @@ export const ROUTES = [
     ["discover"],
     ["Language World: Science Exhibition", "Mundo del lenguaje: Feria de ciencias"],
     [
-      "One scenario, four linked tasks, then a new independent attempt.",
-      "Un escenario, cuatro tareas conectadas y luego un intento nuevo e independiente.",
+      "One science story and four tasks. Then try a new task on your own.",
+      "Una historia de ciencias y cuatro tareas. Luego prueba una tarea nueva por tu cuenta.",
     ],
     "Help per step; levels A/B/C; every help closed at level C",
     "Ends with an independent attempt",
@@ -76,8 +76,8 @@ export const ROUTES = [
     ["discover"],
     ["Language Worlds", "Mundos lingüísticos"],
     [
-      "Each world tests your communication in context with original missions and independent transfer.",
-      "Cada mundo pone a prueba tu comunicación en contexto con misiones originales y transferencia independiente.",
+      "Do missions in each world. Then try a new one on your own.",
+      "Haz misiones en cada mundo. Luego prueba una nueva por tu cuenta.",
     ],
     SUP_STUDIO,
     "Independent transfer inside each world",
@@ -91,8 +91,8 @@ export const ROUTES = [
     ["discover"],
     ["Language Reality Engine", "Motor de Realidad Lingüística"],
     [
-      "Live the story and use the language in a simulated situation.",
-      "Vive la historia y usa el lenguaje en una situación simulada.",
+      "Be part of a story. Say and write what you need.",
+      "Sé parte de una historia. Di y escribe lo que necesitas.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -106,8 +106,8 @@ export const ROUTES = [
     ["discover"],
     ["Neighborhood Notes stories", "Historias del cuaderno del vecindario"],
     [
-      "Short story episodes with a language goal and key vocabulary.",
-      "Episodios breves con una meta de lenguaje y vocabulario clave.",
+      "Read short stories. Learn new words.",
+      "Lee cuentos cortos. Aprende palabras nuevas.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -121,8 +121,8 @@ export const ROUTES = [
     ["discover", "understand"],
     ["Reading Room", "Sala de lectura"],
     [
-      "Read together, build your academic words and keep a reading log.",
-      "Lean juntos, construyan sus palabras académicas y lleven un registro de lectura.",
+      "Read together. Learn school words. Keep a list of what you read.",
+      "Lean juntos. Aprendan palabras de la escuela. Hagan una lista de lo que leen.",
     ],
     "Read-aloud, word help; all optional",
     "Practice only",
@@ -136,8 +136,8 @@ export const ROUTES = [
     ["understand"],
     ["Reading Ladder", "Escalera de lectura"],
     [
-      "One short passage and three questions per round; the next passage moves one practice step.",
-      "Un pasaje corto y tres preguntas por ronda; el siguiente pasaje se mueve un paso de práctica.",
+      "Read one short text. Answer three questions. Then climb to the next text.",
+      "Lee un texto corto. Responde tres preguntas. Luego sube al siguiente texto.",
     ],
     SUP_STUDIO,
     "Practice steps on this device, not a level",
@@ -151,8 +151,8 @@ export const ROUTES = [
     ["build"],
     ["Construction Lab", "Laboratorio de construcción"],
     [
-      "Manipulate, expand and elevate sentences; build cohesion and formal register.",
-      "Manipula, expande y mejora oraciones; construye cohesión y registro formal.",
+      "Move words, make sentences longer and join ideas. Make them sound right for school.",
+      "Mueve palabras, alarga oraciones y une ideas. Haz que suenen bien para la escuela.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -166,8 +166,8 @@ export const ROUTES = [
     ["build"],
     ["Word Builder", "Constructor de palabras"],
     [
-      "Build and use academic words from the activities you have done.",
-      "Construye y usa palabras académicas de las actividades que has hecho.",
+      "Build and use school words from your activities.",
+      "Arma y usa palabras de la escuela de tus actividades.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -181,8 +181,8 @@ export const ROUTES = [
     ["build"],
     ["Word cards and partner talk", "Tarjetas de palabras y conversación en pareja"],
     [
-      "Practice words with cards, then use them in partner talk.",
-      "Practica palabras con tarjetas y luego úsalas en conversación en pareja.",
+      "Practice words with cards. Then use them with a partner.",
+      "Practica palabras con tarjetas. Luego úsalas con un compañero.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -196,8 +196,8 @@ export const ROUTES = [
     ["build", "improve"],
     ["Error Detective", "Detective de errores"],
     [
-      "Find and fix a language pattern in a short case file.",
-      "Encuentra y corrige un patrón de lenguaje en un caso breve.",
+      "Read a short case. Find the mistake. Then fix it.",
+      "Lee un caso corto. Encuentra el error. Luego corrígelo.",
     ],
     "Hints and a peek are opt-in and recorded as help",
     "Practice only",
@@ -211,8 +211,8 @@ export const ROUTES = [
     ["improve"],
     ["Evidence Studio", "Estudio de evidencia"],
     [
-      "Find, choose and use evidence from a source.",
-      "Encuentra, elige y usa evidencia de una fuente.",
+      "Find facts in a text. Use them in your answer.",
+      "Busca datos en un texto. Úsalos en tu respuesta.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -226,8 +226,8 @@ export const ROUTES = [
     ["communicate"],
     ["Speaking Studio", "Estudio de expresión oral"],
     [
-      "Speak with a purpose, type what you said, get coach feedback and self-review.",
-      "Habla con un propósito, escribe lo que dijiste, recibe comentarios del entrenador y autoevalúate.",
+      "Say your answer. Type what you said. Get feedback. Then check your own work.",
+      "Di tu respuesta. Escribe lo que dijiste. Recibe comentarios. Luego revisa tu trabajo.",
     ],
     "Frames, word bank and model are opt-in; on my own shows none",
     "Independent attempts are recorded separately from supported ones",
@@ -241,8 +241,8 @@ export const ROUTES = [
     ["communicate", "improve"],
     ["Writing Studio", "Estudio de escritura"],
     [
-      "Plan, draft and revise a piece of writing, with practice work and how it changed.",
-      "Planifica, escribe y revisa un texto, con el trabajo de práctica y cómo cambió.",
+      "Plan your writing. Write it. Make it better. See what changed.",
+      "Planea tu texto. Escríbelo. Mejóralo. Mira qué cambió.",
     ],
     "Frames, word bank and model are opt-in; on my own shows none",
     "Independent attempts are recorded separately from supported ones",
@@ -256,8 +256,8 @@ export const ROUTES = [
     ["communicate"],
     ["Conversation Simulator", "Simulador de conversación"],
     [
-      "Practice realistic academic discussions; rehearse claims, clarification and argumentation.",
-      "Practica conversaciones académicas realistas; ensaya afirmaciones, aclaraciones y argumentos.",
+      "Practice talking in class. Say what you think. Ask questions. Give reasons.",
+      "Practica cómo hablar en clase. Di lo que piensas. Haz preguntas. Da razones.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -271,8 +271,8 @@ export const ROUTES = [
     ["build", "improve"],
     ["Language Game Studio", "Estudio de juegos de lenguaje"],
     [
-      "Language games with rounds, feedback and a transfer round in your own words.",
-      "Juegos de lenguaje con rondas, comentarios y una ronda de transferencia con tus propias palabras.",
+      "Play language games. In the last round, use your own words.",
+      "Juega juegos de lenguaje. En la última ronda, usa tus propias palabras.",
     ],
     "Support mode chosen per session",
     "Transfer round in the learner's own words",
@@ -286,8 +286,8 @@ export const ROUTES = [
     ["build"],
     ["Puzzle Den", "Rincón de rompecabezas"],
     [
-      "Language puzzles to solve at your own pace.",
-      "Rompecabezas de lenguaje para resolver a tu ritmo.",
+      "Solve word puzzles. Take your time.",
+      "Resuelve rompecabezas de palabras. Tómate tu tiempo.",
     ],
     SUP_STUDIO,
     "Practice only",
@@ -301,8 +301,8 @@ export const ROUTES = [
     ["show"],
     ["Academic missions", "Misiones académicas"],
     [
-      "Listen, read, compare and then explain and write a recommendation.",
-      "Escucha, lee, compara y luego explica y escribe una recomendación.",
+      "Listen, read and compare. Then write what you think should happen.",
+      "Escucha, lee y compara. Luego escribe lo que crees que debe pasar.",
     ],
     "Supports are opt-in",
     "Ends with a written recommendation",
@@ -343,8 +343,8 @@ export const ROUTES = [
     ["show"],
     ["Practice tests", "Pruebas de práctica"],
     [
-      "Four-domain classroom practice, single-skill tests and short practice sets.",
-      "Práctica de clase de las cuatro destrezas, pruebas de una destreza y conjuntos cortos.",
+      "Practice all four skills, or pick one. There are short sets too.",
+      "Practica las cuatro destrezas o elige una. También hay conjuntos cortos.",
     ],
     "Guided mode shows supports; Independent Rehearsal shows none",
     "Independent Rehearsal is the on-your-own mode",
@@ -358,8 +358,8 @@ export const ROUTES = [
     ["show"],
     ["Assessment simulator", "Simulador de evaluación"],
     [
-      "Sets with passages, listening, speaking and writing under test-style conditions.",
-      "Conjuntos con pasajes, escucha, expresión oral y escritura en condiciones de prueba.",
+      "Read, listen, speak and write like on a test.",
+      "Lee, escucha, habla y escribe como en una prueba.",
     ],
     "None: test-style conditions",
     "Independent by design",
@@ -373,8 +373,8 @@ export const ROUTES = [
     ["discover"],
     ["Skill check-in", "Chequeo de destrezas"],
     [
-      "A few original tasks suggest a practice starting point; not an assessment or level.",
-      "Unas pocas tareas originales sugieren un punto de partida; no es una evaluación ni un nivel.",
+      "Do a few short tasks. Find a good place to start. This is not a test or a level.",
+      "Haz unas tareas cortas. Encuentra un buen lugar para empezar. No es una prueba ni un nivel.",
     ],
     SUP_NONE,
     "Suggests practice only",
@@ -387,7 +387,7 @@ export const ROUTES = [
     [],
     ["show"],
     ["Road to ACCESS", "Camino a ACCESS"],
-    ["A weekly practice road, step by step.", "Un camino de práctica semanal, paso a paso."],
+    ["Practice a little each week, step by step.", "Practica un poco cada semana, paso a paso."],
     SUP_NONE,
     "Practice only",
   ),
@@ -579,8 +579,8 @@ export const GAMES = [
     steps: ["improve"],
     label: ["Grammar Jungle", "Selva de gramática"],
     objective: [
-      "Edit sentences and fix what does not fit.",
-      "Edita oraciones y corrige lo que no encaja.",
+      "Read sentences. Fix what is wrong.",
+      "Lee oraciones. Corrige lo que está mal.",
     ],
   },
   {
@@ -590,8 +590,8 @@ export const GAMES = [
     steps: ["understand"],
     label: ["Story Detective", "Detective de cuentos"],
     objective: [
-      "Collect evidence from a story to solve a question.",
-      "Reúne evidencia de un cuento para resolver una pregunta.",
+      "Find clues in a story. Use them to answer a question.",
+      "Busca pistas en un cuento. Úsalas para responder una pregunta.",
     ],
   },
   {
@@ -611,7 +611,7 @@ export const GAMES = [
     klus: [],
     steps: ["communicate"],
     label: ["Fluency Echo", "Eco de fluidez"],
-    objective: ["Rehearse a phrase and say it smoothly.", "Ensaya una frase y dila con fluidez."],
+    objective: ["Practice a phrase. Then say it smoothly.", "Practica una frase. Luego dila con fluidez."],
   },
   {
     id: "story-creator",
@@ -620,8 +620,8 @@ export const GAMES = [
     steps: ["communicate"],
     label: ["Story Creator", "Creador de cuentos"],
     objective: [
-      "Plan and tell your own story on a storyboard.",
-      "Planifica y cuenta tu propio cuento en un guion gráfico.",
+      "Plan your own story with pictures. Then tell it.",
+      "Planea tu propio cuento con dibujos. Luego cuéntalo.",
     ],
   },
   {
@@ -631,8 +631,8 @@ export const GAMES = [
     steps: ["understand"],
     label: ["Escape Room", "Sala de escape"],
     objective: [
-      "Open four locks by using language clues.",
-      "Abre cuatro cerraduras usando pistas de lenguaje.",
+      "Use word clues to open four locks.",
+      "Usa pistas de palabras para abrir cuatro cerraduras.",
     ],
   },
   {
@@ -642,8 +642,8 @@ export const GAMES = [
     steps: ["build"],
     label: ["Language Arcade", "Arcade de lenguaje"],
     objective: [
-      "Move through pathway gates with language skills.",
-      "Avanza por puertas del camino con destrezas de lenguaje.",
+      "Answer questions to open gates and move along the path.",
+      "Responde preguntas para abrir puertas y avanzar por el camino.",
     ],
   },
 ];

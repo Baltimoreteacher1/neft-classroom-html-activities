@@ -188,7 +188,7 @@ export async function render(ctx) {
           >${status === "done" ? T("(done)", "(hecha)") : status === "tried" ? T("(started)", "(empezada)") : ""}</span
         >
       </a>
-      <a class="teacher-experience-link${isTeacher ? "" : " is-student-hidden"}" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${band}&domain=${domain}" aria-label="${S(`Teacher experience for ${a.title}`, `Experiencia docente para ${a.title}`)}">${T("Teach + create", "Enseñar + crear")} <span aria-hidden="true">↗</span></a>
+      ${isTeacher ? html`<a class="teacher-experience-link" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${band}&domain=${domain}" aria-label="${S(`Teach + create: ${a.title}`, `Enseñar + crear: ${a.title}`)}">${T("Teach + create", "Enseñar + crear")} <span aria-hidden="true">↗</span></a>` : ""}
     </li>`;
   };
 

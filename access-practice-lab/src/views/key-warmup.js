@@ -14,7 +14,7 @@ export function keyWarmupHTML(I, band, level, voice = loadVoice()) {
     <p>
       ${icon("writing")}
       <strong>${I.T("Warm up your typing first.", "Calienta tu escritura en teclado primero.")}</strong>
-      ${I.T("Type five short sentences exactly, with capitals and end marks. Only accuracy counts, never speed.", "Escribe cinco oraciones cortas con exactitud, con mayúsculas y signos finales. Solo cuenta la exactitud, nunca la velocidad.")}
+      ${I.T("Type five short sentences. Copy each one exactly. Use the same capital letters and end marks. You do not need to go fast.", "Escribe cinco oraciones cortas. Copia cada una exactamente. Usa las mismas mayúsculas y los mismos signos finales. No tienes que ir rápido.")}
     </p>
     <p class="fine">
       <a href="${voiceHref(`keys/${set.id}`, band)}">${I.T(set.title, set.titleEs)}</a>

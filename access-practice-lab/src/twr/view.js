@@ -172,8 +172,8 @@ export async function render(ctx, slug, setId, band) {
 function learnHTML(I, set, slug) {
   const L = set.learn;
   const n = set.items.length;
-  return html`<section class="twr-move" aria-label="${I.S("The move", "La estrategia")}">
-      <p class="twr-label">${I.T("The move", "La estrategia")}</p>
+  return html`<section class="twr-move" aria-label="${I.S("How to do it", "Cómo se hace")}">
+      <p class="twr-label">${I.T("How to do it", "Cómo se hace")}</p>
       <p class="twr-rule">${icon("bulb")} <span>${I.T(L.rule, L.ruleEs)}</span></p>
     </section>
     <figure class="twr-model ${cur.xray ? "is-xray" : ""}">
@@ -265,7 +265,7 @@ const LANE_ROLE = { because: "reason", but: "contrast", so: "result" };
 function lanesHTML(I, w, st) {
   const lanes = st.answers?.lanes || {};
   const stem = w.text.trim().replace(/[.!?]+$/, "");
-  return html`<div class="twr-lanes" role="group" aria-label="${I.S("Finish the stem three ways", "Termina el comienzo de tres maneras")}">
+  return html`<div class="twr-lanes" role="group" aria-label="${I.S("Finish the sentence three ways", "Termina la oración de tres maneras")}">
     ${LANES.map(
       (word) => html`<div class="twr-lane xr-${LANE_ROLE[word]}">
         <label class="twr-lane-head" for="twrLane-${word}">
@@ -313,7 +313,7 @@ function writeHTML(I, set, st, band) {
     return html`${head}
       <div class="twr-say">
         <p class="twr-say-model">
-          ${hearBtn(I, w.model, I.T("Hear a model", "Escuchar un modelo"))}
+          ${hearBtn(I, w.model, I.T("Hear an example", "Escuchar un ejemplo"))}
         </p>
         <fieldset class="prep-q">
           <legend>
@@ -341,8 +341,8 @@ function writeHTML(I, set, st, band) {
   const laned = lanesOn(slug, w, st);
   const switcher = hasLanes(slug, w)
     ? laned
-      ? html`<button type="button" class="btn small" data-prep-act="lanes-off">${I.T("Type all three in one box", "Escribir las tres en un cuadro")}</button>`
-      : html`<button type="button" class="btn small" data-prep-act="lanes-on">${icon("grid")} ${I.T("Use the three-lane builder", "Usar el constructor de tres carriles")}</button>`
+      ? html`<button type="button" class="btn small" data-prep-act="lanes-off">${I.T("Write all three in one box", "Escribir las tres en un cuadro")}</button>`
+      : html`<button type="button" class="btn small" data-prep-act="lanes-on">${icon("grid")} ${I.T("Write in three boxes", "Escribir en tres cuadros")}</button>`
     : "";
   const stretch = stretchHTML(I, slug, loadSupport());
   if (laned)
@@ -376,12 +376,12 @@ function modelBoxHTML(I, w, st, text) {
       st.modelSeen
         ? html`<div class="feedback is-right twr-model-box" role="status">
             <p class="fb-title">
-              ${icon("sparkle")} ${I.T("A model to compare with", "Un modelo para comparar")}
+              ${icon("sparkle")} ${I.T("An example to look at", "Un ejemplo para mirar")}
             </p>
             <p lang="en">${w.model}</p>
             ${hearPairHTML(I, w.model)}
             <p class="fine">
-              ${I.T("Yours can be different. Is anything on the checklist missing from yours?", "El tuyo puede ser diferente. ¿Falta algo de la lista en el tuyo?")}
+              ${I.T("Yours can be different. Look at the checklist. Did you do every part?", "El tuyo puede ser diferente. Mira la lista. ¿Hiciste cada parte?")}
             </p>
           </div>`
         : html`<p>
@@ -391,7 +391,7 @@ function modelBoxHTML(I, w, st, text) {
               data-prep-act="model"
               ${wordList(text).length >= 3 ? "" : raw("disabled")}
             >
-              ${I.T("Show a model", "Mostrar un modelo")}
+              ${I.T("Show an example", "Mostrar un ejemplo")}
             </button>
           </p>`
     }`;
@@ -399,9 +399,9 @@ function modelBoxHTML(I, w, st, text) {
 
 const FINISH_NOTE = [
   null,
-  ["Good start. Do the set again to make it stronger.", "Buen comienzo. Haz el conjunto otra vez para mejorarlo."],
-  ["Nice work. You used the move well.", "Buen trabajo. Usaste bien la estrategia."],
-  ["Strong work. You used the move like a writer.", "Excelente. Usaste la estrategia como un escritor."],
+  ["Good start. Try the set again to make it better.", "Buen comienzo. Haz el conjunto otra vez para mejorarlo."],
+  ["Nice work. You used this skill well.", "Buen trabajo. Usaste bien esta destreza."],
+  ["Great work. You wrote like a writer.", "Excelente. Escribiste como un escritor."],
 ];
 
 /** The Sentence Card: the learner's finished writing, X-rayed, with the move it practiced. Printable on its own. */
@@ -420,7 +420,7 @@ function cardHTML(I, set, st, band, strat, stars) {
       ${x ? legendHTML(I, x, I.S("Parts of my writing", "Partes de mi escritura")) : ""}
       <figcaption class="twr-sc-foot">
         <span class="twr-sc-stars" aria-hidden="true">${[1, 2, 3].map((n) => html`<span class="${n <= stars ? "is-on" : ""}">★</span>`)}</span>
-        <span>${I.T("The move:", "La estrategia:")} ${I.T(set.learn.rule, set.learn.ruleEs)}</span>
+        <span>${I.T("What I practiced:", "Lo que practiqué:")} ${I.T(set.learn.rule, set.learn.ruleEs)}</span>
       </figcaption>
     </figure>
     <p class="twr-sc-actions">
@@ -471,14 +471,14 @@ function finishHTML(I, set, st, band, strat) {
       <p class="twr-finish-note">${I.T(note[0], note[1])}</p>
       ${st.answers?.write ? cardHTML(I, set, st, band, strat, stars) : ""}
       <p class="twr-finish-actions">
-        ${next ? html`<a class="btn btn-primary" href="${next.href}">${cur.focus?.lesson ? I.T("Next skill for this lesson:", "Siguiente destreza de esta lección:") : I.T("Next set:", "Siguiente conjunto:")} ${I.T(next.title[0], next.title[1])} ${icon("arrow-right")}</a>` : cur.unit ? html`<a class="btn btn-primary" href="${twrHref("unit", cur.unit.id, band)}">${I.T("Back to this unit's sets", "Volver a los conjuntos de esta unidad")} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${twrHref("", "", band)}">${I.T("Back to TWR", "Volver a TWR")} ${icon("arrow-right")}</a>`}
+        ${next ? html`<a class="btn btn-primary" href="${next.href}">${cur.focus?.lesson ? I.T("Next skill for this lesson:", "Siguiente destreza de esta lección:") : I.T("Next set:", "Siguiente conjunto:")} ${I.T(next.title[0], next.title[1])} ${icon("arrow-right")}</a>` : cur.unit ? html`<a class="btn btn-primary" href="${twrHref("unit", cur.unit.id, band)}">${I.T("Back to this unit's sets", "Volver a los conjuntos de esta unidad")} ${icon("arrow-right")}</a>` : html`<a class="btn btn-primary" href="${twrHref("", "", band)}">${I.T("Back to writing skills", "Volver a destrezas de escritura")} ${icon("arrow-right")}</a>`}
         <button type="button" class="btn" data-prep-act="restart">
           ${icon("replay")} ${I.T("Do this set again", "Hacer este conjunto otra vez")}
         </button>
       </p>
       <p class="twr-recap"><strong>${I.T("Remember:", "Recuerda:")}</strong> ${I.T(set.learn.rule, set.learn.ruleEs)}</p>
     </div>
-    ${!["K", "1"].includes(band) ? html`<section class="panel twr-desk"><h3>${I.T("Use this move in your own writing", "Usa esta estrategia en tu escritura")}</h3><p>${I.T("Choose a short source, collect evidence and build a paragraph at your writing desk.", "Elige una fuente breve, reúne evidencia y construye un párrafo en tu mesa de escritura.")}</p><a class="btn" href="${BASE}/twr?desk=1&grades=${BAND_INFO[band]?.picker || band}&move=${({ "because-but-so": "because", expand: "expand", combine: "combine" })[strat.slug] || "paragraph"}">${I.T("Open my writing desk", "Abrir mi mesa de escritura")}</a></section>` : ""}
+    ${!["K", "1"].includes(band) ? html`<section class="panel twr-desk"><h3>${I.T("Use this skill in your own writing", "Usa esta destreza en tu escritura")}</h3><p>${I.T("Go to your writing desk. Read a short text. Find evidence. Then write a paragraph.", "Ve a tu mesa de escritura. Lee un texto corto. Busca evidencia. Luego escribe un párrafo.")}</p><a class="btn" href="${BASE}/twr?desk=1&grades=${BAND_INFO[band]?.picker || band}&move=${({ "because-but-so": "because", expand: "expand", combine: "combine" })[strat.slug] || "paragraph"}">${I.T("Open my writing desk", "Abrir mi mesa de escritura")}</a></section>` : ""}
     <details class="twr-extras"><summary>${I.T("For families and teachers", "Para familias y docentes")}</summary>${familyTeacherHTML(I, set)}</details>`;
 }
 
@@ -490,7 +490,7 @@ function jumpHTML(I, step) {
     <button type="button" class="btn" data-prep-act="write-now">
       ${icon("writing")} ${I.T("Start writing now", "Empieza a escribir ahora")}
     </button>
-    <span class="twr-write-now-note">${step === 0 ? I.T("Already know the move? Skip ahead. You can come back to Learn any time.", "¿Ya conoces la estrategia? Adelántate. Puedes volver a Aprende cuando quieras.") : I.T("You can come back to the questions any time.", "Puedes volver a las preguntas cuando quieras.")}</span>
+    <span class="twr-write-now-note">${step === 0 ? I.T("Do you know this skill? Go to the questions. You can come back to Learn any time.", "¿Ya conoces esta destreza? Ve a las preguntas. Puedes volver a Aprende cuando quieras.") : I.T("You can come back to the questions any time.", "Puedes volver a las preguntas cuando quieras.")}</span>
   </p>`;
 }
 

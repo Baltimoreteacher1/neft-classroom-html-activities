@@ -330,7 +330,7 @@ test("combine rejects: two sentences with a period, copied pair, wrong relation,
   );
   assert.equal(concat.accepted, false);
   assert.equal(concat.sideBySide, true);
-  assert.match(concat.nextMove[0], /side by side/);
+  assert.match(concat.nextMove[0], /not joined yet/);
   const copied = C.evaluate(combineTask, combineTask.pair.join(" "));
   assert.equal(copied.accepted, false);
   const contrast = C.evaluate(
@@ -435,7 +435,7 @@ test("connector: right, wrong and multiple-ok; feedback explains the relation an
   assert.match(wrong.items[2].feedback.t[0], /different/);
   const partial = C.evaluate(connectorTask, ["because", null, null]);
   assert.equal(partial.accepted, false);
-  assert.match(partial.nextMove[0], /Choose a connector/);
+  assert.match(partial.nextMove[0], /Choose a linking word/);
   const multi = {
     kind: "build",
     module: "connector",
@@ -1072,7 +1072,7 @@ test(
     h.tap('[data-k="pair-1"]');
     h.tap('[data-cn="check"]');
     assert.equal(h.$("[data-cn-root]").dataset.phase, "try");
-    assert.match(h.$(".cn-next").textContent, /side by side/);
+    assert.match(h.$(".cn-next").textContent, /not joined yet/);
     h.type(
       '[data-k="tray"]',
       "The new gym wing blocks the afternoon sun, so the tomato plants produce less fruit.",

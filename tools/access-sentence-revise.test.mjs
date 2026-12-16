@@ -316,7 +316,7 @@ test("repair page: build a repair with selects and radios, check, and the result
   assert.ok(out.root.querySelector(".cs-map"), "show me draws the connector map");
   click(ctx, out.root.querySelector("[data-rv-check]"));
   out = await draw(ctx);
-  assert.match(status(out).textContent, /This repair works.*Other repairs also work/s);
+  assert.match(status(out).textContent, /This sentence works.*other ways to fix it/s);
   const saved = craft.loadCraft().sentences.tasks[task.id];
   assert.equal(saved.ok, true);
   assert.equal(saved.hint, true);

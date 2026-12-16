@@ -106,14 +106,14 @@ export function supportBarHTML(I, state) {
     <p>
       <span class="fd-tier is-${tier}">${I.T(...M.TIER_LABELS[tier])}</span>
       <span class="fine"
-        >${I.T("Supports step back as you answer on your own. Bring them back any time.", "Los apoyos se retiran cuando respondes por tu cuenta. Puedes recuperarlos cuando quieras.")}</span
+        >${I.T("You get less help as you answer on your own. You can bring the help back any time.", "Recibes menos ayuda cuando respondes por tu cuenta. Puedes recuperar la ayuda cuando quieras.")}</span
       >
     </p>
     <div class="fd-support-btns">
       <button type="button" class="btn small" data-fd-support="restore">
-        ${icon("bulb")} ${I.T("Bring back my supports", "Recuperar mis apoyos")}
+        ${icon("bulb")} ${I.T("Bring back my help", "Recuperar mi ayuda")}
       </button>
-      ${level > 0 ? html`<button type="button" class="btn small btn-secondary" data-fd-support="lower">${I.T("Try with fewer supports", "Probar con menos apoyos")}</button>` : ""}
+      ${level > 0 ? html`<button type="button" class="btn small btn-secondary" data-fd-support="lower">${I.T("Try with less help", "Probar con menos ayuda")}</button>` : ""}
     </div>
   </div>`;
 }

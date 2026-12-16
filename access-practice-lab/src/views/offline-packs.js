@@ -23,7 +23,7 @@ export async function render(ctx) {
         <header>
           <h1 tabindex="-1">${I.T("My offline packs", "Mis paquetes sin internet")}</h1>
           <p class="lead">
-            ${I.T("Save a unit once. Its activities, key words, family pages and pictures then open with no internet. Your practice stays on this device and is not sent anywhere.", "Guarda una unidad una vez. Sus actividades, palabras clave, páginas para la familia e imágenes se abren sin internet. Tu práctica se queda en este dispositivo y no se envía a ningún lado.")}
+            ${I.T("Save a unit one time. Then open it with no internet. You get its activities, key words, family pages and pictures. Your practice stays on this device. It is not sent anywhere.", "Guarda una unidad una vez. Luego ábrela sin internet. Tienes sus actividades, palabras clave, páginas para la familia e imágenes. Tu práctica se queda en este dispositivo. No se envía a ningún lugar.")}
           </p>
         </header>
         <section class="panel op-storage" aria-labelledby="opStorage" data-op-storage>
@@ -40,7 +40,7 @@ export async function render(ctx) {
           <div class="op-list" data-op-available></div>
         </section>
         <p class="fine">
-          ${I.T("Spanish text on this page is machine-drafted and has not been reviewed by a person.", "El texto en español de esta página fue redactado por máquina y no lo ha revisado una persona.")}
+          ${I.T("A computer wrote the Spanish on this page. No person has checked it yet.", "Una computadora escribió el español de esta página. Ninguna persona lo ha revisado todavía.")}
         </p>
       </div>`,
   };
@@ -57,16 +57,16 @@ async function storagePanel(root, I) {
   if (estimate)
     lines.push(
       I.S(
-        `This site uses ${formatBytes(estimate.usage)} of about ${formatBytes(estimate.quota)} the browser allows.`,
-        `Este sitio usa ${formatBytes(estimate.usage)} de unos ${formatBytes(estimate.quota)} que permite el navegador.`,
+        `This site uses ${formatBytes(estimate.usage)}. The browser allows about ${formatBytes(estimate.quota)}.`,
+        `Este sitio usa ${formatBytes(estimate.usage)}. El navegador permite cerca de ${formatBytes(estimate.quota)}.`,
       ),
     );
   lines.push(
     persisted === true
-      ? I.S("Your browser will keep saved units when space runs low.", "Tu navegador conservará las unidades guardadas cuando falte espacio.")
+      ? I.S("Your browser will keep saved units when the device is almost full.", "Tu navegador conservará las unidades guardadas cuando el dispositivo esté casi lleno.")
       : persisted === false
-        ? I.S("Your browser may remove saved units if the device runs low on space. Saving a unit asks it to keep them.", "Tu navegador podría quitar las unidades guardadas si al dispositivo le falta espacio. Al guardar una unidad se le pide que las conserve.")
-        : I.S("This browser does not say whether it will keep saved units.", "Este navegador no indica si conservará las unidades guardadas."),
+        ? I.S("Your browser may remove saved units if the device is almost full. When you save a unit, we ask the browser to keep it.", "Tu navegador puede borrar unidades guardadas si el dispositivo está casi lleno. Cuando guardas una unidad, le pedimos al navegador que la conserve.")
+        : I.S("This browser does not tell us if it will keep saved units.", "Este navegador no nos dice si conservará las unidades guardadas."),
   );
   panel.querySelectorAll("p, progress").forEach((n) => n.remove());
   if (estimate) {

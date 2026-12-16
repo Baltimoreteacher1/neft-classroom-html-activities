@@ -9,11 +9,11 @@ import { recordFromSteps, withIndependent } from "../engines/mirror.js";
 import { changesHTML, compareHTML } from "./mirror-view.js";
 
 const FEATURES = [
-  ["moves", ["Moves of the task", "Pasos de la tarea"]],
+  ["moves", ["Parts the task asks for", "Partes que pide la tarea"]],
   ["link", ["Ways of linking ideas", "Maneras de conectar ideas"]],
-  ["cites", ["Points to the source", "Referencias a la fuente"]],
+  ["cites", ["Times I used the text", "Veces que usé el texto"]],
   ["complex", ["Sentences with more than one idea", "Oraciones con más de una idea"]],
-  ["academic", ["Precise subject words", "Palabras precisas del tema"]],
+  ["academic", ["Exact topic words", "Palabras exactas del tema"]],
 ];
 const DIRECTION = {
   improving: ["showed up more often", "apareció más seguido"],
@@ -84,7 +84,7 @@ function recordCard(I, record, id, open = false) {
   const status = ind
     ? ind.demonstrated
       ? I.T("Shown on my own", "Mostrado por mi cuenta")
-      : I.T("Completed with support", "Completado con apoyo")
+      : I.T("Done with help", "Hecho con ayuda")
     : I.T("New try on my own: not yet", "Nuevo intento por mi cuenta: todavía no");
   return html`<details class="mr-gcard" ${open ? "open" : ""}>
     <summary>
@@ -99,7 +99,7 @@ function recordCard(I, record, id, open = false) {
     <div class="mr-gbody">
       <p class="mr-badge-row">
         <span class="mr-badge is-supported"
-          >${I.T("Supported practice", "Práctica con apoyo")}</span
+          >${I.T("Practice with help", "Práctica con ayuda")}</span
         >
         ${I.T("first response and revision", "primera respuesta y revisión")}
       </p>
@@ -126,13 +126,13 @@ const tallyHTML = (I, t) => {
     <li>
       <b>${t.supportedAttempts}</b>
       <span
-        >${one(t.supportedAttempts) ? I.T("supported attempt (help opened, feedback on a draft, or guided)", "intento con apoyo (con ayuda, con comentarios sobre un borrador o guiado)") : I.T("supported attempts (help opened, feedback on a draft, or guided)", "intentos con apoyo (con ayuda, con comentarios sobre un borrador o guiados)")}</span
+        >${one(t.supportedAttempts) ? I.T("try with help (you opened help, got feedback or had a guide)", "intento con ayuda (abriste ayuda, recibiste comentarios o tuviste una guía)") : I.T("tries with help (you opened help, got feedback or had a guide)", "intentos con ayuda (abriste ayuda, recibiste comentarios o tuviste una guía)")}</span
       >
     </li>
     <li>
       <b>${t.independentDemonstrations}</b>
       <span
-        >${one(t.independentDemonstrations) ? I.T("independent demonstration (no help opened)", "demostración independiente (sin abrir ayuda)") : I.T("independent demonstrations (no help opened)", "demostraciones independientes (sin abrir ayuda)")}</span
+        >${one(t.independentDemonstrations) ? I.T("try on your own (you opened no help)", "intento por tu cuenta (no abriste ayuda)") : I.T("tries on your own (you opened no help)", "intentos por tu cuenta (no abriste ayuda)")}</span
       >
     </li>
     <li>
@@ -171,15 +171,15 @@ export function growthSectionHTML(first, state, ledger, band) {
   const chips = featureChips(ledger, band);
   return html`<div class="mr-growth">
     <p class="fine">
-      ${I.T("Everything here comes from your own saved work. These are counts, not a score, a level or a prediction.", "Todo aquí viene de tu propio trabajo guardado. Son conteos, no un puntaje, un nivel ni una predicción.")}
+      ${I.T("This page counts things in your own saved work. It is not a score, a level or a prediction.", "Esta página cuenta cosas de tu propio trabajo guardado. No es un puntaje, un nivel ni una predicción.")}
     </p>
-    <h3>${I.T("Evidence so far", "Evidencia hasta ahora")}</h3>
+    <h3>${I.T("What you did so far", "Lo que hiciste hasta ahora")}</h3>
     ${tallyHTML(I, tally)}
     <p class="mr-evidence-note" role="status">
-      ${tally.enough ? I.T("There are enough attempts on your own to describe how a feature changed across them.", "Hay suficientes intentos por tu cuenta para describir cómo cambió cada aspecto.") : I.T(`Not enough evidence yet to describe a change over time: ${tally.independentDemonstrations} of ${MIN_POINTS} independent attempts so far.`, `Todavía no hay suficiente evidencia para describir un cambio con el tiempo: ${tally.independentDemonstrations} de ${MIN_POINTS} intentos independientes hasta ahora.`)}
+      ${tally.enough ? I.T("You have enough tries on your own. Now you can see what changed.", "Tienes suficientes intentos por tu cuenta. Ahora puedes ver qué cambió.") : I.T(`We need more tries to show what changed. You have ${tally.independentDemonstrations} of ${MIN_POINTS} tries on your own.`, `Necesitamos más intentos para mostrar qué cambió. Tienes ${tally.independentDemonstrations} de ${MIN_POINTS} intentos por tu cuenta.`)}
     </p>
     ${chipsHTML(I, chips, tally.enough)}
     <h3>${I.T("Before and after", "Antes y después")}</h3>
-    ${records.length ? records.map((x) => recordCard(I, x.record, `mrg-${x.id}`)) : html`<p>${I.T("Your Before and After cards appear here after you finish the Improve step of a mission.", "Tus tarjetas de Antes y Después aparecen aquí cuando termines el paso Mejora de una misión.")}</p>`}
+    ${records.length ? records.map((x) => recordCard(I, x.record, `mrg-${x.id}`)) : html`<p>${I.T("Finish the Improve step of a mission. Then your Before and After cards show here.", "Termina el paso Mejora de una misión. Luego tus tarjetas de Antes y Después se ven aquí.")}</p>`}
   </div>`;
 }

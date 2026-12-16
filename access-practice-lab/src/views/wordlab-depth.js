@@ -38,7 +38,7 @@ function promptFor(I, word, q) {
   if (q.kind === "sentence")
     return I.T("Which word fits the blank?", "¿Qué palabra encaja en el espacio?");
   if (q.kind === "collocation")
-    return I.T("Which word completes the phrase?", "¿Qué palabra completa la frase?");
+    return I.T("Which word finishes the phrase?", "¿Qué palabra termina la frase?");
   if (q.kind === "relation")
     return q.rel === "syn"
       ? I.T(
@@ -67,21 +67,21 @@ function teach(I, word, q, ok) {
   if (q.kind === "meaning" || q.kind === "spanish" || q.kind === "sentence")
     return ok
       ? ""
-      : I.T(`Not this time. “${word.w}”: ${word.d}`, `Esta vez no. «${word.w}»: ${word.de}`);
+      : I.T(`Not yet. “${word.w}”: ${word.d}`, `Todavía no. «${word.w}»: ${word.de}`);
   if (q.kind === "collocation")
     return ok
       ? I.T(
-          `Yes: “${q.blank.replace("_____", q.answer)}”. Words travel in groups. Say the phrase aloud once.`,
-          `Sí: «${q.blank.replace("_____", q.answer)}». Las palabras viajan en grupos. Di la frase en voz alta una vez.`,
+          `Yes: “${q.blank.replace("_____", q.answer)}”. These words go together. Say the phrase out loud.`,
+          `Sí: «${q.blank.replace("_____", q.answer)}». Estas palabras van juntas. Di la frase en voz alta.`,
         )
       : I.T(
-          `The phrase is “${q.blank.replace("_____", q.answer)}”. The other words do not usually go with that phrase. Meaning: ${word.d}`,
-          `La frase es «${q.blank.replace("_____", q.answer)}». Las otras palabras no suelen ir con esa frase. Significado: ${word.de}`,
+          `The phrase is “${q.blank.replace("_____", q.answer)}”. The other words do not usually go with it. Meaning: ${word.d}`,
+          `La frase es «${q.blank.replace("_____", q.answer)}». Las otras palabras no suelen ir con ella. Significado: ${word.de}`,
         );
   if (q.kind === "relation")
     return I.T(
-      `${q.rel === "syn" ? "Close in meaning, but not the same" : "Opposites"}: “${word.w}” means ${word.d}. Check which word fits your sentence before you swap them. Example: ${word.x}`,
-      `${q.rel === "syn" ? "Parecidas, pero no iguales" : "Opuestas"}: «${word.w}» significa ${word.de}. Revisa cuál encaja en tu oración antes de cambiarlas. Ejemplo: ${word.xe}`,
+      `${q.rel === "syn" ? "Almost the same, but not exactly" : "Opposites"}: “${word.w}” means ${word.d}. Which word fits your sentence? Check before you change it. Example: ${word.x}`,
+      `${q.rel === "syn" ? "Casi iguales, pero no del todo" : "Opuestas"}: «${word.w}» significa ${word.de}. ¿Cuál va bien en tu oración? Revisa antes de cambiarla. Ejemplo: ${word.xe}`,
     );
   if (q.kind === "sense")
     return ok
@@ -136,7 +136,7 @@ function writeHTML(I, word, q, level, rev) {
     }
     <label class="wl-use"
       ><span
-        >${q.kind === "transfer" ? I.T("Write one or two sentences, or say them aloud to a partner", "Escribe una o dos oraciones, o dilas en voz alta a un compañero") : I.T("Your sentence", "Tu oración")}</span
+        >${q.kind === "transfer" ? I.T("Write one or two sentences. Or say them to a partner", "Escribe una o dos oraciones. O dilas a un compañero") : I.T("Your sentence", "Tu oración")}</span
       >
       <textarea data-wl-use rows="3" ${rev.done ? "disabled" : ""}>${st}</textarea>
     </label>
@@ -154,9 +154,9 @@ function writeHTML(I, word, q, level, rev) {
       res?.ok
         ? html`<div class="wl-feedback is-right" role="status">
             <p>
-              ${I.T("Compare with the model. Does your sentence show what the word means, with a detail, a reason or an example?", "Compara con el modelo. ¿Tu oración muestra lo que significa la palabra, con un detalle, una razón o un ejemplo?")}
+              ${I.T("Look at the example. Then read your sentence. Does it show what the word means? Look for a detail, a reason or an example.", "Mira el ejemplo. Luego lee tu oración. ¿Muestra lo que significa la palabra? Busca un detalle, una razón o un ejemplo.")}
             </p>
-            <p class="wl-ex"><b>${I.T("Model", "Modelo")}:</b> ${word.x}</p>
+            <p class="wl-ex"><b>${I.T("Example", "Ejemplo")}:</b> ${word.x}</p>
             ${gloss(I, level, word.xe)}
             <label class="wl-selfcheck"
               ><input type="checkbox" data-wl-selfcheck ${rev.self ? "checked" : ""} />
@@ -167,12 +167,12 @@ function writeHTML(I, word, q, level, rev) {
     }
     <div class="wl-actions">
       ${res?.ok ? html`<button type="button" class="btn btn-primary" data-wl-udone ${rev.self ? "" : "disabled"}>${I.T("Save and finish", "Guardar y terminar")}</button>` : html`<button type="button" class="btn btn-primary" data-wl-ucheck>${I.T("Check my sentence", "Revisar mi oración")}</button>`}
-      ${q.kind === "transfer" ? html`<button type="button" class="btn" data-wl-usaid>${icon("volume")} ${I.T("I said it aloud to a partner", "Lo dije en voz alta a un compañero")}</button>` : ""}
+      ${q.kind === "transfer" ? html`<button type="button" class="btn" data-wl-usaid>${icon("volume")} ${I.T("I said it out loud to a partner", "Lo dije en voz alta a un compañero")}</button>` : ""}
       <button type="button" class="btn small" data-wl-uskip>
-        ${I.T("Skip and show the model", "Saltar y ver el modelo")}
+        ${I.T("Skip and show the example", "Saltar y ver el ejemplo")}
       </button>
     </div>
-    ${q.kind === "transfer" ? html`<p class="fine">${I.T("This page cannot hear you. If you say it aloud, you decide whether it was clear and used the word correctly.", "Esta página no puede oírte. Si lo dices en voz alta, tú decides si fue claro y usó bien la palabra.")}</p>` : ""}`;
+    ${q.kind === "transfer" ? html`<p class="fine">${I.T("This page cannot hear you. If you say it out loud, you decide. Was it clear? Did you use the word the right way?", "Esta página no puede oírte. Si lo dices en voz alta, tú decides. ¿Se entendió? ¿Usaste bien la palabra?")}</p>` : ""}`;
 }
 
 const isWrite = (k) => k === "use" || k === "transfer";
@@ -201,7 +201,7 @@ export function reviewSection(ctx, I, st, ui) {
     }
     ${
       answered
-        ? html`${!isWrite(q.kind) ? html`<div class="wl-feedback ${ok ? "is-right" : "is-try"}" role="status">${icon(ok ? "check" : "alert")} ${ok ? (rev.hint ? I.T("Right. With help, the word is watered but it does not move forward yet.", "Correcto. Con ayuda, la palabra se riega pero todavía no avanza.") : I.T("Right, on your own. Your word moves forward.", "Correcto, por tu cuenta. Tu palabra avanza.")) : ""} ${msg}</div>` : html`<div class="wl-feedback is-right" role="status">${rev.done === "skip" ? I.T("Here is the model sentence. Try again on another day.", "Aquí está la oración modelo. Inténtalo otro día.") : I.T("Saved. Your word moves forward.", "Guardado. Tu palabra avanza.")}${rev.done === "skip" ? html`<p class="wl-ex">${word.x}</p>` : ""}</div>`}
+        ? html`${!isWrite(q.kind) ? html`<div class="wl-feedback ${ok ? "is-right" : "is-try"}" role="status">${icon(ok ? "check" : "alert")} ${ok ? (rev.hint ? I.T("Right. You used help. The word gets water, but it does not move forward yet.", "Correcto. Usaste ayuda. La palabra recibe agua, pero todavía no avanza.") : I.T("Right, on your own. Your word moves forward.", "Correcto, por tu cuenta. Tu palabra avanza.")) : ""} ${msg}</div>` : html`<div class="wl-feedback is-right" role="status">${rev.done === "skip" ? I.T("Here is an example sentence. Try again on another day.", "Aquí hay una oración de ejemplo. Inténtalo otro día.") : I.T("Saved. Your word moves forward.", "Guardado. Tu palabra avanza.")}${rev.done === "skip" ? html`<p class="wl-ex">${word.x}</p>` : ""}</div>`}
             <div class="wl-actions">
               <button type="button" class="btn btn-primary" data-wl-rnext>
                 ${more || (!ok && !isWrite(q.kind) && !ui.mix) ? I.T("Next", "Siguiente") : ui.mix ? I.T("See my review", "Ver mi repaso") : I.T("Back to my garden", "Volver a mi jardín")}
@@ -217,7 +217,7 @@ function mixSummary(I, mix) {
   return html`<section class="panel wl-task" aria-labelledby="wl-mix-h">
     <h2 id="wl-mix-h">${I.T("Mixed review finished", "Repaso mixto terminado")}</h2>
     <p>
-      ${I.T("These results are only for practice. Words with a check moved forward; look again at the others.", "Estos resultados son solo de práctica. Las palabras con una marca avanzaron; mira de nuevo las demás.")}
+      ${I.T("These results are only for practice. Words with a check moved forward. Look at the other words again.", "Estos resultados son solo para practicar. Las palabras con una marca avanzaron. Mira otra vez las demás.")}
     </p>
     <ul class="wl-mixlist">
       ${mix.res.map((r) => {

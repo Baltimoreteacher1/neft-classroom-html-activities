@@ -63,18 +63,18 @@ export function brushHTML(I, band, tier, work, entry, ui) {
   return html`<h2>${STEP_META.brush.icon} ${I.T("Bring it back", "Devuélvele el color")}</h2>
     <p class="mta-lead">
       ${I.T(
-        "The colors faded away! Describe what you see. Every true word you use paints part of the artwork back.",
-        "¡Los colores se borraron! Describe lo que ves. Cada palabra correcta pinta otra vez una parte de la obra.",
+        "The colors are gone! Tell what you see. Each true word brings back some color.",
+        "¡Los colores se fueron! Di lo que ves. Cada palabra verdadera devuelve un poco de color.",
       )}
     </p>
     <p class="mta-meter" aria-live="polite">
       <strong>${entry.brush.length}</strong> / ${work.regions.length}
-      ${I.T("details painted back", "detalles con color")}${done ? html` · <span class="mta-win">${I.T("Masterpiece restored!", "¡Obra restaurada!")}</span>` : ""}
+      ${I.T("details painted back", "detalles con color")}${done ? html` · <span class="mta-win">${I.T("You brought the colors back!", "¡Devolviste los colores!")}</span>` : ""}
     </p>
     ${
       early(band)
         ? html`<p class="mta-tip">
-              ${I.T("Tap a word you can see, then say it out loud.", "Toca una palabra que veas y dila en voz alta.")}
+              ${I.T("Tap a word for something you see. Then say it out loud.", "Toca una palabra de algo que ves. Luego dila en voz alta.")}
             </p>
             <div
               class="mta-chips"
@@ -84,7 +84,7 @@ export function brushHTML(I, band, tier, work, entry, ui) {
               ${work.regions.map((r, i) => html`<button type="button" class="mta-chip${entry.brush.includes(i) ? " is-on" : ""}" data-mta-brush-word="${r.words[0]}" aria-pressed="${entry.brush.includes(i)}">${r.words[0]}</button>`)}
             </div>`
         : html`<label class="mta-label" for="mta-brush"
-              >${I.T(`Describe the artwork. Try to paint back at least ${BRUSH_GOAL} details.`, `Describe la obra. Intenta devolverle el color a ${BRUSH_GOAL} detalles o más.`)}</label
+              >${I.T(`Tell what you see. Try to bring back ${BRUSH_GOAL} details or more.`, `Di lo que ves. Intenta devolverle el color a ${BRUSH_GOAL} detalles o más.`)}</label
             >
             ${chips ? html`<p class="mta-frames">${I.T("Try:", "Prueba:")} <em>I see a… · There is a… · In the top/bottom, I notice…</em></p>` : ""}
             <textarea id="mta-brush" class="mta-box" rows="3" maxlength="600" data-mta-brush-text>
@@ -117,8 +117,8 @@ export function wakeHTML(I, band, tier, work, entry, ui) {
   return html`<h2>${STEP_META.wake.icon} ${I.T("Wake the art", "Despierta la obra")}</h2>
     <p class="mta-lead">
       ${I.T(
-        "Things inside this artwork can talk! Tap a glowing speech bubble on the artwork. Listen, then answer it.",
-        "¡Las cosas dentro de esta obra pueden hablar! Toca una burbuja brillante en la obra. Escucha y contesta.",
+        "Things in this artwork can talk! Tap a glowing bubble. Listen. Then answer.",
+        "¡Las cosas de esta obra pueden hablar! Toca una burbuja que brilla. Escucha. Luego contesta.",
       )}
     </p>
     <p class="mta-meter">
@@ -147,7 +147,7 @@ export function wakeHTML(I, band, tier, work, entry, ui) {
                   </p>`
                 : early(band)
                   ? html`<p class="mta-tip">
-                        ${I.T("Say your answer out loud to the artwork, or to a partner.", "Di tu respuesta en voz alta a la obra o a un compañero.")}
+                        ${I.T("Say your answer out loud. Say it to the artwork or to a partner.", "Di tu respuesta en voz alta. Dila a la obra o a un compañero.")}
                       </p>
                       <button type="button" class="mta-go" data-mta-said-voice>
                         ${I.T("I said my answer", "Dije mi respuesta")}
@@ -192,8 +192,8 @@ export function askHTML(I, band, tier, work, entry, ui) {
   return html`<h2>${STEP_META.ask.icon} ${I.T("Ask the artist", "Pregunta al artista")}</h2>
     <p class="mta-lead">
       ${I.T(
-        `Interview ${work.artist}. Ask ${ASK_GOAL} different questions. A good question starts with a question word and ends with a question mark.`,
-        `Entrevista a ${work.artist}. Haz ${ASK_GOAL} preguntas diferentes. Una buena pregunta empieza con una palabra interrogativa y termina con signo de interrogación.`,
+        `Interview ${work.artist}. Ask ${ASK_GOAL} different questions. Start with a question word. End with a question mark.`,
+        `Entrevista a ${work.artist}. Haz ${ASK_GOAL} preguntas diferentes. Empieza con una palabra de pregunta. Termina con un signo de interrogación.`,
       )}
     </p>
     <ul class="mta-topics" aria-label="${I.S("Topics you asked about", "Temas que preguntaste")}">
@@ -262,8 +262,8 @@ export function becomeHTML(I, band, tier, work, entry, ui) {
   return html`<h2>${STEP_META.become.icon} ${I.T("Be the artist", "Sé el artista")}</h2>
     <p class="mta-lead">
       ${I.T(
-        `Now YOU are ${work.artist}. A visitor walks into your studio. Answer in character: use “I” and “my”, and tell one true fact.`,
-        `Ahora TÚ eres ${work.artist}. Un visitante entra a tu estudio. Contesta como el artista: usa “yo” y “mi”, y di un dato verdadero.`,
+        `Now YOU are ${work.artist}. A visitor comes to your studio. Answer as the artist. Use “I” and “my”. Tell one true fact.`,
+        `Ahora TÚ eres ${work.artist}. Un visitante llega a tu estudio. Contesta como el artista. Usa “I” y “my”. Di un dato verdadero.`,
       )}
     </p>
     <ol class="mta-qdots" aria-label="${I.S("Visitor questions", "Preguntas del visitante")}">
@@ -279,12 +279,12 @@ export function becomeHTML(I, band, tier, work, entry, ui) {
     ${
       entry.become.includes(q)
         ? html`<p class="mta-says mta-says-back">
-              ${I.T("You answered in character. The visitor is nodding and taking notes!", "Contestaste como el artista. ¡El visitante asiente y toma notas!")}
+              ${I.T("You answered as the artist. The visitor nods and takes notes!", "Contestaste como el artista. ¡El visitante asiente y toma notas!")}
             </p>
             ${ui.becomeText?.[q] ? html`<blockquote class="mta-quote">“${ui.becomeText[q]}”</blockquote>` : ""}`
         : early(band)
           ? html`<p class="mta-tip">
-                ${I.T("Which answer would the artist say? Tap it, then say it out loud.", "¿Qué respuesta diría el artista? Tócala y dila en voz alta.")}
+                ${I.T("What would the artist say? Tap the answer. Then say it out loud.", "¿Qué diría el artista? Toca la respuesta. Luego dila en voz alta.")}
               </p>
               <div class="mta-choices">
                 ${becomeChoices(work, q).map((c) => html`<button type="button" class="mta-choice" data-mta-pick="${c.right ? "1" : "0"}" data-mta-pick-id="${c.id}">${c.en} ${tier === 3 ? html`<span lang="es" class="mta-es">${c.es}</span>` : ""}</button>`)}
@@ -313,18 +313,18 @@ export function becomeHTML(I, band, tier, work, entry, ui) {
         ? ""
         : html`<details class="mta-notes">
               <summary>
-                ${I.T("Peek at your interview notes", "Mira tus notas de la entrevista")}
+                ${I.T("Look at my interview notes", "Ver mis notas de la entrevista")}
               </summary>
               <ul>
                 ${notes.map((n) => html`<li>${n.en}${esLine(tier, n.es)}</li>`)}
               </ul>
             </details>
             <div class="mta-rec">
-              <p class="mta-tip">${I.T("Or record your answer out loud. A recording counts too.", "O graba tu respuesta en voz alta. Una grabación también cuenta.")}</p>
+              <p class="mta-tip">${I.T("You can also record your answer. A recording counts too.", "También puedes grabar tu respuesta. Una grabación también cuenta.")}</p>
               ${recorderHTML(`art-museum:artists:${work.id}:${q}`, { i18n: I, recording: isRecording(`art-museum:artists:${work.id}:${q}`) })}
             </div>`
     }
-    ${allDone ? html`<p class="mta-win-line">🎉 ${I.T("Bravo! You were a convincing artist.", "¡Bravo! Fuiste un artista muy convincente.")}</p>` : ""}`;
+    ${allDone ? html`<p class="mta-win-line">🎉 ${I.T("Good work! You answered like the artist.", "¡Buen trabajo! Contestaste como el artista.")}</p>` : ""}`;
 }
 
 // ── 5 Studio card ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -361,8 +361,8 @@ export function cardHTML(I, band, tier, work, entry, ui, nextId) {
             ${cardFaceHTML(I, work, entry)}`
         : html`<p class="mta-lead">
               ${I.T(
-                "You are the curator now. Where would you hang this artwork, and why?",
-                "Ahora tú eres el curador. ¿Dónde colgarías esta obra y por qué?",
+                "Now you work at the museum. Where would you hang this artwork? Why?",
+                "Ahora trabajas en el museo. ¿Dónde colgarías esta obra? ¿Por qué?",
               )}
             </p>
             <div

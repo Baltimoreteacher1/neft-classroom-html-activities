@@ -1396,7 +1396,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New decision: The student council can fund ONE project this year, covered bike racks or a longer lunch. Facts: covered racks cost $1,500; extending lunch from 25 to 35 minutes costs nothing but ends school 10 minutes later. Of 410 students, 46 bike to school, but the old rack holds only 20 bikes, so 26 bikes are locked to the fence and get wet in the rain. In a survey of 120 students, 74 said lunch is too short to eat and relax. Choose ONE project and write two short paragraphs to the council. State your claim, give reasons, use relevant facts from this prompt, and answer one view you disagree with.",
+      "New decision: The student council can fund ONE project this year, covered bike racks or a longer lunch. Facts: covered racks cost $1,500; extending lunch from 25 to 35 minutes costs nothing but ends school 10 minutes later. Of 410 students, 46 bike to school, but the old rack holds only 20 bikes, so 26 bikes are locked to the fence and get wet in the rain. In a survey of 120 students, 74 said lunch is too short to eat and relax. Choose ONE project and write two short paragraphs to the council. Say your claim. Give reasons. Use facts from above that really help. Then answer one view you disagree with.",
     audience: ["The Student Council", "El consejo estudiantil"],
     genre: "argument",
     topicTerms: ["bike", "racks", "lunch", "minutes", "council", "students", "survey", "cost"],

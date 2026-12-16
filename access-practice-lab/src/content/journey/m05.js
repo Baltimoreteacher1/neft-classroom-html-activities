@@ -611,7 +611,7 @@ const g35 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New situation: A science fair poster compares two bears. A polar bear lives in the Arctic on sea ice. Its fur looks white, and it eats mostly seals. A big male can weigh about 1,000 pounds. A grizzly bear lives in forests and mountains. Its fur is brown, and it eats berries, fish and other animals. A big male can weigh about 600 pounds. Both bears are large, have thick fur and can swim. Write about how the two bears are alike and different for visitors to the science fair.",
+      "New situation: A science fair poster compares two bears. A polar bear lives in the Arctic on sea ice. Its fur looks white, and it eats mostly seals. A big male can weigh about 1,000 pounds. A grizzly bear lives in forests and mountains. Its fur is brown, and it eats berries, fish and other animals. A big male can weigh about 600 pounds. Both bears are large, have thick fur and can swim. Write for visitors to the science fair. Tell how the two bears are alike. Tell how they are different.",
     audience: ["Visitors to the science fair", "Visitantes de la feria de ciencias"],
     genre: "description",
     topicTerms: ["bear", "polar", "grizzly", "fur", "weigh", "pounds", "eat", "alike", "different"],
@@ -1204,7 +1204,7 @@ const g68 = {
     kind: "converse",
     mode: "speak",
     prompt:
-      "Present an organized comparison of the Sahara and the Congo Basin to Dr. Okoye. Name the two regions, compare them on at least two features with evidence from the exhibit data, and end with a concluding statement.",
+      "Compare the Sahara and the Congo Basin for Dr. Okoye. First, name the two regions. Next, compare two or more features. Use evidence from the exhibit data. End with a closing sentence.",
     partner: {
       name: "Dr. Okoye",
       glyph: "👩🏿‍🏫",
@@ -1313,7 +1313,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New situation: The school newsletter is running a feature on the polar regions. Facts: The Arctic is a frozen ocean surrounded by land, and polar bears live there. Antarctica is a continent surrounded by ocean, and penguins live there; polar bears do not. Antarctica's ice sheet is more than a mile thick on average, and the lowest temperature ever recorded on Earth, minus 128 degrees Fahrenheit, was measured there. Arctic sea ice floats on the ocean and shrinks each summer. Both regions are cold, and both have months of continuous daylight in summer and months of darkness in winter. Write an organized comparison of the two regions for the newsletter, using the facts as evidence.",
+      "New situation: The school newsletter is running a feature on the polar regions. Facts: The Arctic is a frozen ocean surrounded by land, and polar bears live there. Antarctica is a continent surrounded by ocean, and penguins live there; polar bears do not. Antarctica's ice sheet is more than a mile thick on average, and the lowest temperature ever recorded on Earth, minus 128 degrees Fahrenheit, was measured there. Arctic sea ice floats on the ocean and shrinks each summer. Both regions are cold, and both have months of continuous daylight in summer and months of darkness in winter. Compare the two regions for the newsletter. Put your ideas in order. Use the facts as evidence.",
     audience: ["Students reading the school newsletter", "Estudiantes que leen el boletín escolar"],
     genre: "report",
     topicTerms: [

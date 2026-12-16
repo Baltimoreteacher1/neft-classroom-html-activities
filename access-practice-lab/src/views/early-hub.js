@@ -101,12 +101,12 @@ async function homeHTML(ctx, I) {
           <p class="lead">
             ${band === "K"
               ? I.T(
-                  "Kindergarten practice is done together with a grown-up: picture stories read aloud, rhymes, sound games, word cards, and science and math talks.",
-                  "En kínder se practica junto con un adulto: cuentos ilustrados en voz alta, rimas, juegos de sonidos, tarjetas de palabras y charlas de ciencias y matemáticas.",
+                  "Do Kindergarten practice with a grown-up. Hear picture stories and rhymes. Play sound games. Use word cards. Talk about science and math.",
+                  "Haz la práctica de kínder con un adulto. Escucha cuentos con dibujos y rimas. Juega con los sonidos. Usa tarjetas de palabras. Habla de ciencias y matemáticas.",
                 )
               : I.T(
-                  "Pepita reads every direction out loud. Tap a picture to answer, explore Science and Math worlds, or build your own sentences.",
-                  "Pepita lee cada instrucción en voz alta. Toca un dibujo para responder, explora mundos de Ciencias y Matemáticas o crea tus propias oraciones.",
+                  "Pepita reads every direction out loud. Tap a picture to answer. Visit the science and math worlds. Build your own sentences.",
+                  "Pepita lee cada instrucción en voz alta. Toca un dibujo para contestar. Visita los mundos de ciencias y matemáticas. Forma tus propias oraciones.",
                 )}
           </p>
           ${bandSwitchHTML(
@@ -131,8 +131,8 @@ async function homeHTML(ctx, I) {
             </button>
             <span class="fine"
               >${I.T(
-                "Directions are spoken, answers are pictures, and replay is always free.",
-                "Las instrucciones se dicen en voz alta, las respuestas son dibujos y volver a escuchar siempre está disponible.",
+                "You hear the directions. You tap pictures to answer. You can listen again any time.",
+                "Oyes las instrucciones. Tocas dibujos para contestar. Puedes escuchar otra vez cuando quieras.",
               )}</span
             >
           </p>
@@ -167,8 +167,8 @@ async function homeHTML(ctx, I) {
       ${studiosHTML(I, resourceHubStripHTML(band, ctx.prefs.tlpPillar || "All"), (ctx.prefs.tlpPillar || "All") !== "All")}
       <p class="fine early-honest">
         ${I.T(
-          "Practice only. Nothing here is a WIDA score, level or test result. Work stays on this device.",
-          "Solo práctica. Nada aquí es un puntaje, nivel o resultado de WIDA. El trabajo se queda en este dispositivo.",
+          "This is practice. Nothing here is a WIDA score, level or test result. Your work stays on this device.",
+          "Esto es práctica. Nada aquí es un puntaje, un nivel ni un resultado de prueba de WIDA. Tu trabajo se queda en este dispositivo.",
         )}
       </p>
     </section>
@@ -182,7 +182,7 @@ export async function render(ctx) {
     return {
       title: I.S("Early learners", "Primeros grados"),
       html: html`<section class="panel empty-state">
-        <h1 tabindex="-1">${I.T("Choose a grade band", "Elige un grupo de grados")}</h1>
+        <h1 tabindex="-1">${I.T("Choose your grade", "Elige tu grado")}</h1>
         <p>
           ${I.T(
             "This home is for Kindergarten, Grade 1 and Grades 2–3.",

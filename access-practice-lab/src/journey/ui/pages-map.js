@@ -39,7 +39,7 @@ function marksHTML(I, band, id, review, growth) {
   if (m.reviews.length)
     marks.push(
       html`<li class="jr-mark is-spiral">
-        ${SPIRAL}<span>${I.T("Builds on", "Se apoya en")}</span>
+        ${SPIRAL}<span>${I.T("Do this first", "Haz esto primero")}</span>
         ${m.reviews.map((r) => html`<a href="${jhref(band, `/${r}`)}">${I.T(`Mission ${missionNumber(r)}`, `Misión ${missionNumber(r)}`)}</a>`)}
       </li>`,
     );
@@ -143,7 +143,7 @@ export function mapHTML(ctx, deps = {}) {
         </p>
         <h1 id="mapTitle" tabindex="-1">${I.T("My Journey Map", "Mi mapa del viaje")}</h1>
         <p class="lead">
-          ${I.T("Follow the trail from telling stories to making your case. Open any mission; the marker shows where you are.", "Sigue el sendero desde contar historias hasta defender tu postura. Abre cualquier misión; el marcador muestra dónde estás.")}
+          ${I.T("Follow the path. The marker shows where you are. You can open any mission.", "Sigue el camino. El marcador muestra dónde estás. Puedes abrir cualquier misión.")}
         </p>
       </div>
       ${progressFigureHTML(I, "journey", journeyProgress(d.state, band), band)}

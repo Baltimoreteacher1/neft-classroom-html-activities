@@ -75,7 +75,7 @@ export function modelHTML(I, slug, set, on, hear) {
         ${on ? I.T("Hide the X-ray", "Ocultar la radiografía") : I.T("X-ray the sentence", "Radiografía de la oración")}
       </button>
       <span class="twr-xray-cue"
-        >${on ? I.T("Each color is one part of the move.", "Cada color es una parte de la estrategia.") : I.T("Predict the parts first, then X-ray it.", "Primero predice las partes y luego haz la radiografía.")}</span
+        >${on ? I.T("Each color shows one part.", "Cada color muestra una parte.") : I.T("Guess the parts first. Then tap X-ray.", "Primero adivina las partes. Luego toca Radiografía.")}</span
       >
     </div>
     ${on ? legendHTML(I, x) : ""}`;

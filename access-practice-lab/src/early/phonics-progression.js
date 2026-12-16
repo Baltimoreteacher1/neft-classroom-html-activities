@@ -21,8 +21,8 @@ export const PHONICS_LEVELS = [
     level: 1,
     title: ["Level 1: CVC & Short Vowels", "Nivel 1: CVC y vocales cortas"], // ES-REVIEW
     desc: [
-      "Tap each sound box, then build the word from left to right.",
-      "Toca cada caja de sonido y luego forma la palabra de izquierda a derecha.",
+      "Tap each sound box. Then build the word. Start on the left.",
+      "Toca cada caja de sonido. Luego forma la palabra. Empieza por la izquierda.",
     ], // ES-REVIEW
     words: [
       w("cat", ["c", "a", "t"], "gato", "🐱"),
@@ -42,8 +42,8 @@ export const PHONICS_LEVELS = [
     level: 2,
     title: ["Level 2: Digraphs & Blends", "Nivel 2: Dígrafos y grupos consonánticos"], // ES-REVIEW
     desc: [
-      "Two letters can work together to make one sound (sh, ch) or blend smoothly (fr, st, cl).",
-      "Dos letras pueden unirse para hacer un sonido (sh, ch) o mezclarse suavemente (fr, st, cl).",
+      "Two letters can make one sound (sh, ch). Two letters can also blend (fr, st, cl).",
+      "Dos letras pueden hacer un sonido (sh, ch). Dos letras también pueden mezclarse (fr, st, cl).",
     ], // ES-REVIEW
     words: [
       w("ship", ["sh", "i", "p"], "barco", "🚢"),
@@ -131,14 +131,14 @@ export function renderProgression(ctx) {
   const doneCount = flags.filter(Boolean).length;
 
   return {
-    title: I.S("Phonics Word-Builder", "Constructor de palabras fonético"),
+    title: I.S("Build Words with Sounds", "Forma palabras con sonidos"),
     html: html`<article class="ph ph-builder" aria-labelledby="ppTitle">
       <header class="ph-head">
         <a class="ph-back" href="${BASE}/early?grades=${ctx.band}"
-          >${icon("arrow-left")} ${I.T("Early & Phonics Home", "Inicio de fonética")}</a
+          >${icon("arrow-left")} ${I.T("Phonics home", "Inicio de fonética")}</a
         >
-        <p class="ph-kicker">${I.T("Phonics Path · no timers", "Camino de fonética · sin cronómetro")}</p>
-        <h1 id="ppTitle" tabindex="-1">${I.T("Phonics Word-Builder", "Constructor de palabras")}</h1>
+        <p class="ph-kicker">${I.T("Phonics Path · no timer", "Camino de fonética · sin reloj")}</p>
+        <h1 id="ppTitle" tabindex="-1">${I.T("Build Words with Sounds", "Forma palabras con sonidos")}</h1>
         ${segmentsHTML(
           PHONICS_LEVELS.map((l) => I.T(...l.title)),
           activeLevel,
@@ -204,8 +204,8 @@ export function renderProgression(ctx) {
       </section>
       <p class="ph-honest">
         ${I.T(
-          "No timer and no points to lose. A block that does not fit goes back, and you hear the sound again.",
-          "Sin reloj y sin puntos que perder. Una ficha que no encaja vuelve y escuchas el sonido otra vez.",
+          "There is no timer. If a block does not fit, it goes back. Then you hear the sound again.",
+          "No hay reloj. Si una ficha no encaja, vuelve a su lugar. Luego escuchas el sonido otra vez.",
         )}
       </p>
     </article>`,
@@ -266,7 +266,7 @@ export async function onProgressionClick(e, ctx) {
       }
     } else {
       missTile = tileBtn.dataset.ppTile;
-      message = ["Not that one. Listen to the next sound and try another block.", "Esa no. Escucha el siguiente sonido y prueba otra ficha."]; // ES-REVIEW
+      message = ["Not that one. Listen to the sound. Then try another block.", "Esa no. Escucha el sonido. Luego prueba otra ficha."]; // ES-REVIEW
       speak(sayOf(item, idx), { rate: 0.85 });
     }
     ctx.rerender();

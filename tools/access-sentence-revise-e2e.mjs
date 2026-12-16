@@ -150,10 +150,10 @@ try {
   await page.keyboard.press("Enter");
   await page.waitForSelector(".cs-task .cs-win");
   ok(
-    /This repair works/.test(await status()),
+    /This sentence works/.test(await status()),
     "repair: the result is announced in the live region",
   );
-  ok(/Other repairs also work/.test(await status()), "repair: other valid repairs are named");
+  ok(/other ways to fix it/.test(await status()), "repair: other valid repairs are named");
   await page.reload();
   await page.waitForSelector(".cs-build");
   const saved = await page.evaluate(() =>

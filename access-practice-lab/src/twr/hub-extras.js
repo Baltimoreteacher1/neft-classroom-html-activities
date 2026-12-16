@@ -64,13 +64,13 @@ export function subjectLaneHTML(I, band, lens, picks) {
   if (!picks.length)
     return html`<p class="twr-lane-empty">
       ${icon("bulb")}
-      ${I.T(`No ${name.en} sets for this grade band yet. Every skill below works with any topic.`, `Todavía no hay conjuntos de ${name.es} para esta banda. Todas las destrezas de abajo sirven para cualquier tema.`)}
+      ${I.T(`There are no ${name.en} sets for your grades yet. Pick any skill below.`, `Todavía no hay conjuntos de ${name.es} para tus grados. Elige cualquier destreza de abajo.`)}
     </p>`;
   return html`<section class="twr-lane" aria-labelledby="twrLaneH">
     <h2 id="twrLaneH">
       ${icon("writing")} ${I.T(`Writing about ${name.en}`, `Escribir sobre ${name.es}`)}
       <span class="twr-stage-lead"
-        >${I.T(`${picks.length} sets, in learning order`, `${picks.length} conjuntos, en orden de aprendizaje`)}</span
+        >${I.T(`${picks.length} sets. Start with the first one.`, `${picks.length} conjuntos. Empieza con el primero.`)}</span
       >
     </h2>
     <ol class="twr-lane-list">
@@ -162,7 +162,7 @@ export function journeyHTML(I, band) {
     <figcaption class="pr-caption twr-journey-cap">
       <strong>${I.T(`${v.done} of ${v.total} sets`, `${v.done} de ${v.total} conjuntos`)}</strong>
       <span
-        >${I.T("Build · Join · Write: one dot lights for each stage you start.", "Construir · Unir · Escribir: se enciende un punto por cada etapa que empiezas.")}</span
+        >${I.T("Build · Join · Write: a dot lights up for each part you start.", "Construir · Unir · Escribir: se enciende un punto por cada parte que empiezas.")}</span
       >
     </figcaption>
   </figure>`;

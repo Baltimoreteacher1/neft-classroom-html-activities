@@ -64,7 +64,7 @@ function partnerCard(task, I) {
           ${p.name || ""}${p.role ? html` <span class="jt-role">· ${I.T(p.role[0], p.role[1])}</span>` : ""}
         </p>
         <p class="jt-honest">
-          ${I.T("Practice partner · rule-based, runs on this device", "Compañero de práctica · basado en reglas, funciona en este dispositivo")}
+          ${I.T("Practice partner · a computer character, not a live AI · runs on this device", "Compañero de práctica · un personaje de computadora, no una IA en vivo · funciona en este dispositivo")}
         </p>
       </div>
     </div>
@@ -73,7 +73,7 @@ function partnerCard(task, I) {
         ${I.T("How does the practice partner work?", "¿Cómo funciona el compañero de práctica?")}
       </summary>
       <p>
-        ${I.T("It reads the words you typed and picks its next question from a list your teachers wrote. It is not a person and it does not understand everything. It never rates you.", "Lee las palabras que escribiste y elige su próxima pregunta de una lista que escribieron tus docentes. No es una persona y no entiende todo. Nunca te califica.")}
+        ${I.T("It reads the words you type. Then it picks a question from a list that your teachers wrote. It is not a person. It does not understand everything. It never rates you.", "Lee las palabras que escribes. Luego elige una pregunta de una lista que escribieron tus docentes. No es una persona. No entiende todo. Nunca te califica.")}
       </p>
     </details>`;
 }
@@ -87,7 +87,7 @@ function recorderPanel(env, data, I) {
     aria-label="${I.S("Record yourself", "Grábate")}"
   >
     <p class="jt-note">
-      ${I.T("Your recording stays on this device, in this tab. The practice partner does not listen to it and nothing judges your voice. It disappears when you send your reply or close the page.", "Tu grabación se queda en este dispositivo, en esta pestaña. El compañero de práctica no la escucha y nada juzga tu voz. Desaparece cuando envías tu respuesta o cierras la página.")}
+      ${I.T("Your voice stays on this device. The practice partner does not listen to it, and nothing judges your voice. It goes away when you send your answer or close the page.", "Tu voz se queda en este dispositivo. El compañero de práctica no la escucha y nada juzga tu voz. Se borra cuando envías tu respuesta o cierras la página.")}
     </p>
     <div class="jt-rec-row">
       ${
@@ -121,7 +121,7 @@ function noRecordingNote(data, I) {
     ${icon("info")}
     <span
       >${why}
-      ${I.T("Say your answer out loud to a partner or to yourself, then type it below.", "Di tu respuesta en voz alta a un compañero o a ti mismo y luego escríbela abajo.")}</span
+      ${I.T("Say your answer out loud to a partner or to yourself. Then type it below.", "Di tu respuesta en voz alta a un compañero o a ti mismo. Luego escríbela abajo.")}</span
     >
   </p>`;
 }
@@ -137,10 +137,10 @@ function supportPanels(task, env, I) {
       )
       .join("");
   const frame = frames.length
-    ? `<details class="jt-help" data-jt-help="frames"><summary>${toHtml(I.T("Sentence frames", "Marcos de oraciones"))}</summary><p class="jt-chips">${chips("frames", frames)}</p></details>`
+    ? `<details class="jt-help" data-jt-help="frames"><summary>${toHtml(I.T("Sentence starters", "Inicios de oración"))}</summary><p class="jt-chips">${chips("frames", frames)}</p></details>`
     : "";
   const bank = (task.evidenceBank || []).length
-    ? `<details class="jt-help" data-jt-help="evidence"><summary>${toHtml(I.T("Evidence from the investigation", "Evidencia de la investigación"))}</summary><p class="jt-chips">${chips("evidence", task.evidenceBank)}</p></details>`
+    ? `<details class="jt-help" data-jt-help="evidence"><summary>${toHtml(I.T("Facts you found", "Datos que encontraste"))}</summary><p class="jt-chips">${chips("evidence", task.evidenceBank)}</p></details>`
     : "";
   return raw(`${frame}${bank}`);
 }
@@ -152,14 +152,14 @@ function composer(task, env, data, st, I) {
   const canRec = speak && safeCanRecord() && !data.micBlocked;
   const label = speak
     ? I.T(
-        "Type what you said (you can edit it before you send)",
-        "Escribe lo que dijiste (puedes corregirlo antes de enviar)",
+        "Type what you said. You can fix it before you send it.",
+        "Escribe lo que dijiste. Puedes corregirlo antes de enviarlo.",
       )
     : retrying
       ? I.T("Your new try", "Tu nuevo intento")
       : I.T("Your reply", "Tu respuesta");
   return html`<form class="jt-composer" data-jt-form novalidate>
-    ${retrying ? html`<p class="jt-retry-note" role="status">${icon("retry")} ${I.T("Trying again: this replaces your last reply. Your first try is kept.", "Otro intento: reemplaza tu última respuesta. Tu primer intento se guarda.")}</p>` : ""}
+    ${retrying ? html`<p class="jt-retry-note" role="status">${icon("retry")} ${I.T("Try again. This changes your last answer. We keep your first try too.", "Inténtalo otra vez. Esto cambia tu última respuesta. También guardamos tu primer intento.")}</p>` : ""}
     ${
       speak
         ? html`<p class="jt-step">${I.T("1. Say it out loud", "1. Dilo en voz alta")}</p>
@@ -167,7 +167,7 @@ function composer(task, env, data, st, I) {
             ${
               canDictate()
                 ? html`<p class="jt-step">${I.T("2. Check the words you said", "2. Revisa las palabras que dijiste")}</p>
-                    <p class="jt-note">${I.T("Press the button and say your reply: the words appear in the box. Fix any word it heard wrong, or type it yourself.", "Presiona el botón y di tu respuesta: las palabras aparecen en el cuadro. Corrige las palabras que oyó mal o escríbelas tú.")}</p>
+                    <p class="jt-note">${I.T("Press the button. Say your answer. Your words go in the box. Fix any wrong words, or type them yourself.", "Presiona el botón. Di tu respuesta. Tus palabras van al cuadro. Corrige las que estén mal o escríbelas tú.")}</p>
                     ${dictationControlsHTML("jt-conv", I)}`
                 : html`<p class="jt-step">${I.T("2. Type what you said", "2. Escribe lo que dijiste")}</p>
                     <p class="jt-note">${I.T("This browser cannot turn your voice into text. Type the words you said.", "Este navegador no puede convertir tu voz en texto. Escribe las palabras que dijiste.")}</p>`
@@ -194,7 +194,7 @@ ${data.draft || ""}</textarea>
     <p class="jt-count" role="status">
       <span data-jt-count>${wordCount(data.draft)}</span> ${I.T("words typed", "palabras escritas")}
       ·
-      ${I.T(`about ${crit.minWords} words in all, across the conversation`, `unas ${crit.minWords} palabras en total, en toda la conversación`)}
+      ${I.T(`about ${crit.minWords} words in the whole conversation`, `unas ${crit.minWords} palabras en toda la conversación`)}
     </p>
     <div class="jt-actions">
       <button
@@ -220,11 +220,11 @@ function finishPanel(task, data, st, I) {
       crit.ok
         ? html`<p class="jt-done" role="status">
             ${icon("check")}
-            ${I.T("Conversation complete. Nice work staying with the idea.", "Conversación completa. Buen trabajo manteniendo la idea.")}
+            ${I.T("You finished the conversation. You stayed on the topic. Nice work.", "Terminaste la conversación. Seguiste con el tema. Buen trabajo.")}
           </p>`
         : html`<p class="jt-note" role="status">
             ${icon("info")}
-            ${I.T(`Your conversation is finished. A few more words will complete this step (about ${crit.needWords} more). Try your last reply again with more detail.`, `Tu conversación terminó. Unas palabras más completan este paso (unas ${crit.needWords} más). Intenta de nuevo tu última respuesta con más detalle.`)}
+            ${I.T(`You finished the conversation. This step needs about ${crit.needWords} more words. Try your last answer again. Add more detail.`, `Terminaste la conversación. Este paso necesita unas ${crit.needWords} palabras más. Intenta otra vez tu última respuesta. Añade más detalles.`)}
           </p>`
     }
     <div class="jt-actions">

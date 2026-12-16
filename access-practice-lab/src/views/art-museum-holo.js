@@ -62,10 +62,10 @@ function hubHTML(I, band, progress, hrefFor) {
     <section class="holo-hero">
       <p class="holo-kicker">Holo Tour</p>
       <h1 tabindex="-1">
-        ${I.T("One artwork. Four kinds of language. One holo card.", "Una obra. Cuatro tipos de lenguaje. Una tarjeta holográfica.")}
+        ${I.T("One artwork. Listen, read, speak and write. Win one holo card.", "Una obra. Escucha, lee, habla y escribe. Gana una tarjeta holo.")}
       </h1>
       <p>
-        ${I.T("Pick an artwork. Listen to the audio guide, read the museum card, speak like a guide and write the exhibit label. Finish all four to add its holo card to your vault.", "Elige una obra. Escucha la audioguía, lee la ficha del museo, habla como una guía y escribe la etiqueta. Termina las cuatro para agregar su tarjeta a tu bóveda.")}
+        ${I.T("Pick an artwork. Listen to the guide. Read the museum card. Speak like a guide. Write a label. Finish all four to get the holo card.", "Elige una obra. Escucha la guía. Lee la tarjeta del museo. Habla como guía. Escribe una etiqueta. Termina las cuatro partes para recibir la tarjeta holo.")}
       </p>
       <ol class="holo-legend" aria-label="${I.S("The four stations", "Las cuatro estaciones")}">
         ${STATIONS.map((s) => html`<li><span aria-hidden="true">${s.icon}</span> <strong>${I.T(s.en, s.es)}</strong> <small>${I.T(s.taskEn, s.taskEs)}</small></li>`)}
@@ -107,7 +107,7 @@ function hubHTML(I, band, progress, hrefFor) {
       </ul>
     </section>
     <p class="am-fine">
-      ${I.T("Practice only, not a test. Your cards stay on this device. Recordings are never uploaded.", "Solo práctica, no es un examen. Tus tarjetas se quedan en este dispositivo. Las grabaciones nunca se suben.")}
+      ${I.T("This is practice, not a test. Your cards stay on this device. Your recordings are never sent.", "Esto es práctica, no una prueba. Tus tarjetas se quedan en este dispositivo. Tus grabaciones nunca se envían.")}
     </p>
   </div>`;
 }
@@ -148,7 +148,7 @@ function listenHTML(I, band, art, tier) {
       👂 ${I.T("Listen: the audio guide", "Escuchar: la audioguía")}
     </h2>
     <p>
-      ${I.T("Press play and listen to the guide describe the artwork. Then choose the art word the guide said.", "Pulsa reproducir y escucha a la guía describir la obra. Luego elige la palabra de arte que dijo la guía.")}
+      ${I.T("Press play. Listen to the guide talk about the artwork. Then choose the art word you heard.", "Presiona reproducir. Escucha a la guía hablar de la obra. Luego elige la palabra de arte que oíste.")}
     </p>
     ${
       voice
@@ -159,7 +159,7 @@ function listenHTML(I, band, art, tier) {
             >
           </button>`
         : html`<p class="am-note">
-            ${I.T("This device cannot play speech. Read the guide's words below instead, or ask a partner to read them to you.", "Este dispositivo no puede reproducir voz. Lee abajo las palabras de la guía o pide a alguien que te las lea.")}
+            ${I.T("This device cannot read out loud. Read the guide's words below. Or ask a partner to read them to you.", "Este dispositivo no puede leer en voz alta. Lee abajo las palabras de la guía. O pide a un compañero que te las lea.")}
           </p>`
     }
     <details class="holo-transcript" ${!voice ? raw("open") : ""}>
@@ -168,7 +168,7 @@ function listenHTML(I, band, art, tier) {
       ${bilingual ? html`<p lang="es" class="am-fine">${item.script.es}</p>` : ""}
     </details>
     <h3 id="holoQ">
-      ${I.T("Which art word did the guide say?", "¿Qué palabra de arte dijo la guía?")}
+      ${I.T("Which art word did you hear?", "¿Qué palabra de arte oíste?")}
     </h3>
     ${choiceList(
       I,
@@ -241,15 +241,15 @@ function speakHTML(I, band, art, tier) {
               "Cuéntale a un visitante sobre esta obra. Nombra un color y una cosa que ves.",
             )
           : I.T(
-              `Now you are the guide. Describe ${art.title.en} for a visitor who cannot see it: what is there, where it is, and how it feels.`,
-              `Ahora tú eres la guía. Describe ${art.title.en} para alguien que no puede verla: qué hay, dónde está y cómo se siente.`,
+              `Now you are the guide. Your visitor cannot see ${art.title.en}. Tell what is there, where it is and how it feels.`,
+              `Ahora tú eres la guía. Tu visitante no puede ver ${art.title.en}. Di qué hay, dónde está y cómo se siente.`,
             )
       }
     </p>
     ${supportHTML(I, band, art, tier, "describe")}
     ${recorderHTML(key, { i18n: I, recording: isRecording(key) })}
     <p class="am-fine">
-      ${I.T("No microphone? Say your description to a partner, then press the button.", "¿No hay micrófono? Di tu descripción a un compañero y luego pulsa el botón.")}
+      ${I.T("No microphone? Say it to a partner. Then press the button.", "¿No tienes micrófono? Dilo a un compañero. Luego presiona el botón.")}
     </p>
     <button type="button" class="ghost" data-holo-partner>
       ${I.T("I said it to a partner", "Se lo dije a un compañero")}
@@ -263,11 +263,11 @@ function writeHTML(I, band, art, tier, entry) {
       ✏️ ${I.T("Write: the exhibit label", "Escribir: la etiqueta de la obra")}
     </h2>
     <p>
-      ${I.T(`Write the label visitors read next to this artwork. Use at least ${d.minWords} words and one art word.`, `Escribe la etiqueta que leen los visitantes junto a esta obra. Usa al menos ${d.minWords} palabras y una palabra de arte.`)}
+      ${I.T(`Write the label for this artwork. Visitors will read it. Use ${d.minWords} or more words. Use one art word.`, `Escribe la etiqueta de esta obra. Los visitantes la leerán. Usa ${d.minWords} palabras o más. Usa una palabra de arte.`)}
     </p>
     ${supportHTML(I, band, art, tier, "describe")}
     <label for="holoLabel"
-      >${I.T("Your exhibit label (in English)", "Tu etiqueta (en inglés)")}</label
+      >${I.T("Your label (in English)", "Tu etiqueta (en inglés)")}</label
     >
     <textarea
       id="holoLabel"
@@ -279,7 +279,7 @@ function writeHTML(I, band, art, tier, entry) {
     >
 ${entry?.label || ""}</textarea>
     <button type="button" class="btn btn-primary" data-holo-check>
-      ${I.T("Mint my holo card", "Crear mi tarjeta")}
+      ${I.T("Make my holo card", "Crear mi tarjeta holo")}
     </button>
     ${feedback(I)}`;
 }
@@ -394,7 +394,7 @@ function runHTML(I, band, progress, hrefFor, index) {
                   : station === "write"
                     ? writeHTML(I, band, art, tier, entry)
                     : html`<h2 id="holoStation" tabindex="-1">
-                          ${st.minted === art.id ? I.T("Holo card minted!", "¡Tarjeta creada!") : I.T("Your holo card", "Tu tarjeta holográfica")}
+                          ${st.minted === art.id ? I.T("Your holo card is ready!", "¡Tu tarjeta holo está lista!") : I.T("Your holo card", "Tu tarjeta holográfica")}
                         </h2>
                         <p role="status">
                           ${I.T("You listened, read, spoke and wrote about this artwork in English.", "Escuchaste, leíste, hablaste y escribiste sobre esta obra en inglés.")}
@@ -447,8 +447,8 @@ export function holoRecorded(key, band, h) {
   markDomain(h, band, art.roomId, "speak");
   st.flash = {
     ok: true,
-    en: "Spoken like a guide. Recording counted.",
-    es: "Hablaste como una guía. Grabación contada.",
+    en: "You spoke like a guide. Your recording counts.",
+    es: "Hablaste como guía. Tu grabación cuenta.",
   };
   st.focus = true;
 }
@@ -532,13 +532,13 @@ export function mountHolo(host, ctx, band, h) {
         kind === "listen"
           ? {
               ok: false,
-              en: "Not that one. Play the guide again and listen for an art word.",
-              es: "Esa no. Reproduce la guía otra vez y escucha una palabra de arte.",
+              en: "Not that one. Play the guide again. Listen for an art word.",
+              es: "Esa no es. Escucha la guía otra vez. Busca una palabra de arte.",
             }
           : {
               ok: false,
-              en: "Not quite. Look back at the card and find the sentence that answers the question.",
-              es: "Todavía no. Vuelve a la ficha y busca la oración que responde la pregunta.",
+              en: "Not yet. Look at the card again. Find the sentence that answers the question.",
+              es: "Todavía no. Mira la tarjeta otra vez. Busca la oración que responde la pregunta.",
             };
       pick.classList.add("is-out");
       pick.setAttribute("aria-disabled", "true");

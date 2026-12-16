@@ -212,8 +212,8 @@ const msg = (id, en, es) => ({ id, en, es });
 
 /** What the check looks at and what it cannot see, shown with every result. */
 export const CHECK_LIMITS = [
-  "This check looks for a few things: a capital letter, an end mark, a doing word, words from the picture, how many sentences, and joining or order words. It does not check spelling. It cannot tell if your idea is true, if it makes sense, or how good it is. Read it to a grown-up or a friend to find out more.",
-  "Esta revisión busca pocas cosas: una letra mayúscula, un signo al final, una palabra de acción, palabras del dibujo, cuántas oraciones hay y palabras para unir o para ordenar. No revisa la ortografía. No puede saber si tu idea es verdad, si tiene sentido ni qué tan buena es. Léela a un adulto o a un amigo para saber más.",
+  "This check looks for a capital letter, an end mark, a doing word and words from the picture. It counts your sentences. It looks for joining words and order words. It does not check spelling. It does not know if your idea is true, if it makes sense or how good it is. Read your writing to a grown-up or a friend.",
+  "Esta revisión busca una letra mayúscula, un signo al final, una palabra de acción y palabras del dibujo. Cuenta tus oraciones. Busca palabras para unir y palabras de orden. No revisa la ortografía. No sabe si tu idea es verdad, si tiene sentido ni qué tan buena es. Lee tu escrito a un adulto o a un amigo.",
 ];
 
 /** Stage shapes: how many sentences a stage asks for, and which extra check it adds. */

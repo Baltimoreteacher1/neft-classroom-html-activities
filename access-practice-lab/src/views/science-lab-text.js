@@ -73,7 +73,7 @@ export function hypothesisHTML(I, t, cs) {
     "slHypTitle",
     I.T("Write a prediction with a reason", "Escribe una predicción con una razón"),
     html`${echoHTML(I, I.T("Your question", "Tu pregunta"), cs.stages.question?.text)}
-    ${fieldHTML(I, { stage: "hypothesis", name: "text", label: I.T("Your prediction", "Tu predicción"), hint: I.T("Say what you will change, what you think will happen, and why.", "Di qué vas a cambiar, qué crees que pasará y por qué."), value: rec.text || "", rows: 4, required: true })}
+    ${fieldHTML(I, { stage: "hypothesis", name: "text", label: I.T("Your prediction", "Tu predicción"), hint: I.T("What will you change? What do you think will happen? Why?", "¿Qué vas a cambiar? ¿Qué crees que pasará? ¿Por qué?"), value: rec.text || "", rows: 4, required: true })}
     ${savedNote(I)}${checkBlockHTML(I, t, cs, "hypothesis")}`,
   )}`;
 }
@@ -85,7 +85,7 @@ export function claimHTML(I, t, cs) {
     "slClaimTitle",
     I.T("Make a claim", "Haz una afirmación"),
     html`${echoHTML(I, I.T("The question your claim answers", "La pregunta que responde tu afirmación"), I.S(t.caseDef.question.en, t.caseDef.question.es))}
-    ${fieldHTML(I, { stage: "claim", name: "text", label: I.T("Your claim", "Tu afirmación"), hint: I.T("Say what you compared and what you found.", "Di qué comparaste y qué encontraste."), value: rec.text || "", rows: 4, required: true })}
+    ${fieldHTML(I, { stage: "claim", name: "text", label: I.T("Your claim", "Tu afirmación"), hint: I.T("What did you compare? What did you find?", "¿Qué comparaste? ¿Qué encontraste?"), value: rec.text || "", rows: 4, required: true })}
     ${savedNote(I)}${checkBlockHTML(I, t, cs, "claim")}`,
   )}`;
 }
@@ -93,7 +93,7 @@ export function claimHTML(I, t, cs) {
 export function reasoningHTML(I, t, cs) {
   const rec = cs.stages.reasoning || {};
   const diagram = html`<section class="panel sl-scene-panel slx-argue" aria-labelledby="slCerTitle">
-    <h2 id="slCerTitle">${I.T("See how your argument fits together", "Mira cómo encaja tu argumento")}</h2>
+    <h2 id="slCerTitle">${I.T("See the parts of your argument together", "Mira juntas las partes de tu argumento")}</h2>
     ${cerDiagramHTML(I, t, cs, rec.text)}
   </section>`;
   return html`${diagram}${panel(
@@ -103,7 +103,7 @@ export function reasoningHTML(I, t, cs) {
       "Explain why your evidence supports your claim",
       "Explica por qué tu evidencia apoya tu afirmación",
     ),
-    html`${fieldHTML(I, { stage: "reasoning", name: "text", label: I.T("Your reasoning", "Tu razonamiento"), hint: I.T("Connect the tests you chose to your claim. The diagram above fills in as you type.", "Conecta las pruebas que elegiste con tu afirmación. El diagrama de arriba se llena mientras escribes."), value: rec.text || "", rows: 5, required: true })}
+    html`${fieldHTML(I, { stage: "reasoning", name: "text", label: I.T("Your reasoning", "Tu razonamiento"), hint: I.T("How do the tests you chose support your claim? The picture above fills in as you type.", "¿Cómo apoyan tu afirmación las pruebas que elegiste? El dibujo de arriba se llena mientras escribes."), value: rec.text || "", rows: 5, required: true })}
     ${savedNote(I)}${checkBlockHTML(I, t, cs, "reasoning")}`,
   )}`;
 }

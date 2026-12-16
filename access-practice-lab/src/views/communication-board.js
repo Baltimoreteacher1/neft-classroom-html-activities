@@ -60,8 +60,8 @@ export function renderCommunicationBoard(ctx) {
   return html`<section class="panel" style="margin-bottom:1.5rem;" aria-labelledby="cbTitle">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
       <div>
-        <p class="eyebrow">${I.T("Visual Symbol & Sentence Board", "Tablero visual de símbolos y oraciones")}</p> <!-- ES-REVIEW -->
-        <h2 id="cbTitle" style="margin:0;">${I.T("Tap a Symbol to Speak or Build a Phrase", "Toca un símbolo para hablar o formar una frase")}</h2> <!-- ES-REVIEW -->
+        <p class="eyebrow">${I.T("Picture and Sentence Board", "Tablero de imágenes y oraciones")}</p> <!-- ES-REVIEW -->
+        <h2 id="cbTitle" style="margin:0;">${I.T("Tap a Picture to Hear It or Build a Sentence", "Toca una imagen para oírla o formar una oración")}</h2> <!-- ES-REVIEW -->
       </div>
       <div class="no-print" style="display:flex;gap:.5rem;">
         <button type="button" class="btn small" data-cb-mats aria-expanded="${showMats}">${I.T("Bilingual Desk Word Mats", "Manteles de palabras bilingües")}</button> <!-- ES-REVIEW -->
@@ -69,7 +69,7 @@ export function renderCommunicationBoard(ctx) {
       </div>
     </div>
 
-    <div class="is-mode-tabs no-print" role="tablist" aria-label="${I.S("Symbol categories", "Categorías de símbolos")}" style="margin:1rem 0;">
+    <div class="is-mode-tabs no-print" role="tablist" aria-label="${I.S("Picture groups", "Grupos de imágenes")}" style="margin:1rem 0;">
       ${CATEGORIES.map((c) => html`<button type="button" role="tab" class="btn small ${c.id === activeCat ? "btn-primary" : ""}" aria-selected="${c.id === activeCat}" data-cb-cat="${c.id}">${I.T(...c.label)}</button>`)}
     </div>
 
@@ -82,10 +82,10 @@ export function renderCommunicationBoard(ctx) {
     </div>
 
     <div class="panel no-print" style="margin-top:1rem;background:var(--bg,#f3f7fb);">
-      <label for="cbStrip"><strong>${I.T("Type-and-Speak Strip", "Tira para escribir y hablar")}</strong></label> <!-- ES-REVIEW -->
+      <label for="cbStrip"><strong>${I.T("Type and Listen", "Escribe y escucha")}</strong></label> <!-- ES-REVIEW -->
       <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
-        <input id="cbStrip" type="text" class="is-fib-input" style="flex:1;min-width:220px;" value="${stripText}" placeholder="${I.S("Tap symbols above or type here…", "Toca símbolos arriba o escribe aquí…")}" />
-        <button type="button" class="btn btn-primary small" data-cb-play-strip>${icon("volume")} ${I.T("Play Aloud", "Reproducir")}</button>
+        <input id="cbStrip" type="text" class="is-fib-input" style="flex:1;min-width:220px;" value="${stripText}" placeholder="${I.S("Tap pictures above or type here…", "Toca imágenes arriba o escribe aquí…")}" />
+        <button type="button" class="btn btn-primary small" data-cb-play-strip>${icon("volume")} ${I.T("Hear It", "Escuchar")}</button>
         <button type="button" class="btn small" data-cb-rate>${I.T("Speed", "Velocidad")}: ${speechRate === 0.78 ? "0.8x" : "1.0x"}</button>
         <button type="button" class="btn small" data-cb-clear-strip>${I.T("Clear", "Limpiar")}</button>
       </div>

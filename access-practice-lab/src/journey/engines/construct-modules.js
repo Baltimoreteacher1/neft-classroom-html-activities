@@ -105,8 +105,8 @@ export function evaluateConnector(task, input) {
       ? {
           tone: "right",
           t: T(
-            "Every gap has a connector that fits.",
-            "Cada espacio tiene un conector que encaja.",
+            "Every linking word fits.",
+            "Todas las palabras de enlace encajan.",
           ),
         }
       : {
@@ -119,7 +119,7 @@ export function evaluateConnector(task, input) {
     nextMove: accepted
       ? null
       : items.some((x) => !x.answered) && !wrong.length
-        ? T("Choose a connector for every gap.", "Elige un conector para cada espacio.")
+        ? T("Choose a linking word for every blank.", "Elige una palabra de enlace para cada espacio.")
         : T(
             `Look again at gap ${wrong[0].index + 1}.`,
             `Mira otra vez el espacio ${wrong[0].index + 1}.`,
@@ -251,8 +251,8 @@ export function evaluateMorphology(task, input) {
       ? {
           tone: "right",
           t: T(
-            "Every word is built and its meaning matches.",
-            "Cada palabra está armada y su significado coincide.",
+            "You built every word. You know what the parts mean.",
+            "Armaste cada palabra. Sabes qué significan las partes.",
           ),
         }
       : {
@@ -402,16 +402,16 @@ export function evaluateDiscourse(task, input) {
       ? {
           tone: "right",
           t: T(
-            "The text flows: every sentence and connector is in place.",
-            "El texto fluye: cada oración y cada conector están en su lugar.",
+            "Every sentence and linking word is in the right place.",
+            "Cada oración y cada palabra de enlace está en su lugar.",
           ),
         }
       : {
           tone: "hint",
           t: orderOk
             ? T(
-                "The order works. The connectors are next.",
-                "El orden funciona. Ahora siguen los conectores.",
+                "The order is right. Now choose the linking words.",
+                "El orden es correcto. Ahora elige las palabras de enlace.",
               )
             : T(
                 `${best.matches} of ${total} sentences are in a place that works.`,
@@ -423,8 +423,8 @@ export function evaluateDiscourse(task, input) {
       : !orderOk
         ? wrongPlace === 1
           ? T(
-              "Which sentence would open this text? Read place 1 aloud.",
-              "¿Qué oración abriría este texto? Lee en voz alta el lugar 1.",
+              "Read place 1 out loud. Which sentence should come first?",
+              "Lee en voz alta el lugar 1. ¿Qué oración debe ir primero?",
             )
           : T(
               `Read place ${wrongPlace - 1} and place ${wrongPlace} aloud. Does the second follow from the first?`,
@@ -432,9 +432,9 @@ export function evaluateDiscourse(task, input) {
             )
         : cWrong
           ? T(
-              `Read the two sentences around connector ${cWrong.index + 1}. How is the second related to the first?`,
-              `Lee las dos oraciones alrededor del conector ${cWrong.index + 1}. ¿Cómo se relaciona la segunda con la primera?`,
+              `Read the two sentences around linking word ${cWrong.index + 1}. How do the two ideas go together?`,
+              `Lee las dos oraciones alrededor de la palabra de enlace ${cWrong.index + 1}. ¿Cómo se relacionan las dos ideas?`,
             )
-          : T("Choose a connector for every gap.", "Elige un conector para cada espacio."),
+          : T("Choose a linking word for every blank.", "Elige una palabra de enlace para cada espacio."),
   };
 }

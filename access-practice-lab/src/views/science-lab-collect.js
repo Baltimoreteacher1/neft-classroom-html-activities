@@ -47,7 +47,7 @@ function collectedTableHTML(I, caseDef, ran, last) {
   const rows = dataRows(caseDef).filter((r) => ran.includes(r.id));
   if (!rows.length)
     return html`<p class="fine slx-empty-table">
-      ${I.T("Your table is empty. Run a test to add its result.", "Tu tabla está vacía. Haz una prueba para agregar su resultado.")}
+      ${I.T("Your table is empty. Run a test. Its result goes here.", "Tu tabla está vacía. Haz una prueba. Su resultado va aquí.")}
     </p>`;
   const all = dataRows(caseDef);
   return html`<div
@@ -89,7 +89,7 @@ export function collectHTML(I, t, cs) {
   const rows = dataRows(t.caseDef);
   return html`<section class="panel sl-collect" aria-labelledby="slCollectTitle">
       <h2 id="slCollectTitle">
-        ${I.T("Run each test and watch what happens", "Haz cada prueba y mira lo que pasa")}
+        ${I.T("Run each test. Watch what happens.", "Haz cada prueba. Mira lo que pasa.")}
       </h2>
       <p class="slx-count" aria-live="polite">
         ${I.T(`${ran.length} of ${rows.length} tests run`, `${ran.length} de ${rows.length} pruebas hechas`)}

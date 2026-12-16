@@ -85,7 +85,7 @@ import {
 } from "./strategies.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
-import { CLUSTERS, DOMAINS, ELD, html, raw, SITE } from "./util.mjs";
+import { CLUSTERS, DOMAINS, ELD, gradeName, html, raw, SITE } from "./util.mjs";
 import { vizAssets } from "./visualize.mjs";
 import { buildWordLab } from "./wordlab.mjs";
 import { setGlossary, wordEntries } from "./words.mjs";
@@ -574,13 +574,13 @@ export function renderAll(data, assets) {
     for (const g of [...new Set(units.map((u) => u.grade))]) {
       add({
         path: `/content/${a.slug}/grade-${g}/`,
-        title: `Grade ${g} ${a.label}`,
-        description: `Grade ${g} ${a.label} units with language objectives, frames and vocabulary.`,
+        title: `${gradeName(g)} ${a.label}`,
+        description: `${gradeName(g)} ${a.label} units with language objectives, frames and vocabulary.`,
         navKey: "content",
         crumbs: [
           crumb("Content + Language", "/content/"),
           crumb(a.label, `/content/${a.slug}/`),
-          crumb(`Grade ${g}`, `/content/${a.slug}/grade-${g}/`),
+          crumb(`${gradeName(g)}`, `/content/${a.slug}/grade-${g}/`),
         ],
         hero: gradeHero(a, g, units.filter((u) => u.grade === g).length),
         body: gradePage(data, a, g),
@@ -589,26 +589,27 @@ export function renderAll(data, assets) {
   }
   for (const u of data.units) {
     const a = AREAS.find((x) => x.slug === u.area);
+    const words = wordEntries(u.vocabulary, data.pictures, u.id);
     add({
       path: unitPath(u),
-      title: `${u.title} · Grade ${u.grade} ${a.label}`,
+      title: `${u.title} · ${gradeName(u.grade)} ${a.label}`,
       description: u.summary,
       navKey: "content",
       crumbs: [
         crumb("Content + Language", "/content/"),
         crumb(a.label, `/content/${a.slug}/`),
-        crumb(`Grade ${u.grade}`, `/content/${a.slug}/grade-${u.grade}/`),
+        crumb(`${gradeName(u.grade)}`, `/content/${a.slug}/grade-${u.grade}/`),
         crumb(u.title, unitPath(u)),
       ],
       hero: unitHero(u),
-      body: unitPage(u),
-      data: { "lp-words": wordEntries(u.vocabulary, data.pictures, u.id) },
+      body: unitPage(u, words),
+      data: { "lp-words": words },
       jsonld: {
         "@context": "https://schema.org",
         "@type": "LearningResource",
         name: u.title,
         description: u.summary,
-        educationalLevel: `Grade ${u.grade}`,
+        educationalLevel: `${gradeName(u.grade)}`,
         learningResourceType: "Lesson plan",
         isAccessibleForFree: true,
         educationalAlignment: [

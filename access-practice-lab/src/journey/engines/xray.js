@@ -122,8 +122,8 @@ export function chooseClaim(task, state, id) {
       state,
       kind: "not-claim",
       message: pair(
-        "That sentence is not a claim. A claim says what the writer wants you to believe. Look for a sentence that makes a statement the rest of the passage could prove.",
-        "Esa oración no es una afirmación. Una afirmación dice lo que el autor quiere que creas. Busca una oración que haga una declaración que el resto del texto pueda probar.",
+        "That sentence is not the claim. A claim says what the writer wants you to believe. Look for a sentence that the other sentences help prove.",
+        "Esa oración no es la afirmación. Una afirmación dice lo que el autor quiere que creas. Busca una oración que las otras oraciones ayuden a probar.",
       ),
     };
   if (id !== v.claim)
@@ -131,8 +131,8 @@ export function chooseClaim(task, state, id) {
       state: { ...state, claimTries: state.claimTries + 1 },
       kind: "redirect",
       message: pair(
-        `${snippet(textOf(v, id))} is a claim, but this passage does not build a case for it. Investigate a different claim instead?`,
-        `${snippet(textOf(v, id))} es una afirmación, pero este texto no construye un argumento para ella. ¿Investigas otra afirmación?`,
+        `${snippet(textOf(v, id))} is a claim. But this text does not give reasons for it. Try a different claim.`,
+        `${snippet(textOf(v, id))} es una afirmación. Pero este texto no da razones para ella. Prueba otra afirmación.`,
       ),
     };
   return {
@@ -206,8 +206,8 @@ function classify(v, id) {
 function selectionMessage(v, status, valid, weak, irrelevant, missingCount) {
   if (status === "none")
     return pair(
-      "Select the sentences that give evidence for the claim, then press Check.",
-      "Selecciona las oraciones que dan evidencia para la afirmación y luego pulsa Revisar.",
+      "Tap the sentences that give evidence for the claim. Then press Check.",
+      "Toca las oraciones que dan evidencia para la afirmación. Luego pulsa Revisar.",
     );
   const parts = [];
   if (valid.length) {
@@ -241,8 +241,8 @@ function selectionMessage(v, status, valid, weak, irrelevant, missingCount) {
   if (status === "sufficient")
     parts.push(
       pair(
-        "That is enough strong evidence. Connect it to the claim.",
-        "Es evidencia fuerte suficiente. Conéctala con la afirmación.",
+        "You have enough strong evidence. Now connect it to the claim.",
+        "Tienes suficiente evidencia fuerte. Ahora conéctala con la afirmación.",
       ),
     );
   else if (extras)
@@ -392,8 +392,8 @@ function explainFeedback(status, text, hits, matched) {
       return {
         message: pair("Nothing written yet.", "Todavía no has escrito nada."),
         next: pair(
-          "Write one or two sentences: what the evidence shows, and why that makes the claim believable.",
-          "Escribe una o dos oraciones: qué muestra la evidencia y por qué hace creíble la afirmación.",
+          "Write one or two sentences. Tell what the evidence shows. Then tell why it helps us believe the claim.",
+          "Escribe una o dos oraciones. Di qué muestra la evidencia. Luego di por qué ayuda a creer la afirmación.",
         ),
       };
     case "blank":
@@ -414,8 +414,8 @@ function explainFeedback(status, text, hits, matched) {
           `Escribiste ${quote}. Todavía no conecta un detalle de tu evidencia con la afirmación.`,
         ),
         next: pair(
-          "Name one fact from the evidence you chose, then say why it matters using “because” or “so”.",
-          "Nombra un dato de la evidencia que elegiste y di por qué importa con “because” o “so”.",
+          "Name one fact from your evidence. Then say why it matters. Use “because” or “so”.",
+          "Nombra un dato de tu evidencia. Luego di por qué importa. Usa “because” o “so”.",
         ),
       };
     case "no-reason":
@@ -425,8 +425,8 @@ function explainFeedback(status, text, hits, matched) {
           `Mencionaste ${q(matched.slice(0, 3))} de la evidencia. Es un detalle real, pero todavía no está unido a la afirmación.`,
         ),
         next: pair(
-          "Connect it to the claim with a reason word such as “because” or “so”.",
-          "Únelo con la afirmación usando una palabra de razón como “because” o “so”.",
+          "Now connect it to the claim. Use “because” or “so”.",
+          "Ahora conéctalo con la afirmación. Usa “because” o “so”.",
         ),
       };
     case "no-detail":
@@ -443,12 +443,12 @@ function explainFeedback(status, text, hits, matched) {
     case "short":
       return {
         message: pair(
-          `${quote} has the right pieces but is very short.`,
-          `${quote} tiene las piezas correctas, pero es muy corta.`,
+          `${quote} has the right parts. But it is very short.`,
+          `${quote} tiene las partes correctas. Pero es muy corta.`,
         ),
         next: pair(
-          "Add what the detail shows about the claim, in a few more words.",
-          "Añade qué muestra el detalle sobre la afirmación, en unas palabras más.",
+          "Add a few more words. Tell what the detail shows about the claim.",
+          "Añade unas palabras más. Di qué muestra el detalle sobre la afirmación.",
         ),
       };
     default:
@@ -590,7 +590,7 @@ export function traceReference(task, state, refIdx, guess) {
     return {
       state,
       ok: false,
-      message: pair("That phrase cannot be traced here.", "Esa frase no se puede rastrear aquí."),
+      message: pair("You cannot trace that phrase here. Try another one.", "No puedes rastrear esa frase aquí. Prueba otra."),
     };
   const prior = state.refsTraced[refIdx] || { ok: false, tries: 0 };
   const ok = bare(guess) === bare(ref.means);
@@ -599,8 +599,8 @@ export function traceReference(task, state, refIdx, guess) {
   const where = snippet(textOf(v, ref.sentence), 9);
   const message = ok
     ? pair(
-        `Yes. “${ref.phrase}” points back to ${snippet(ref.means)}. A pronoun saves repeating a noun, so the reader must connect it back.`,
-        `Sí. “${ref.phrase}” se refiere a ${snippet(ref.means)}. Un pronombre evita repetir un sustantivo, así que el lector debe conectarlo.`,
+        `Yes. “${ref.phrase}” means ${snippet(ref.means)}. A pronoun takes the place of a noun.`,
+        `Sí. “${ref.phrase}” significa ${snippet(ref.means)}. Un pronombre toma el lugar de un sustantivo.`,
       )
     : pair(
         `${snippet(guess)} does not fit. Reread ${where} and ask which noun the rest of the sentence describes.`,

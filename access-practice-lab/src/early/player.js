@@ -138,7 +138,7 @@ function choicesHTML(a, I) {
         </button>
       </div>`;
     })}
-    ${multi ? html`<p class="early-note">${I.T("Choose all that fit.", "Elige todas las que sirven.")}</p>` : ""}
+    ${multi ? html`<p class="early-note">${I.T("Tap all the right answers.", "Toca todas las respuestas correctas.")}</p>` : ""}
     ${ordered ? html`<p class="early-note">${I.T("Tap the pictures in order: first, next, last.", "Toca los dibujos en orden: primero, después, al final.")} <button type="button" class="btn small" data-early-reset>${I.T("Start over", "Empezar de nuevo")}</button></p>` : ""}
   </div>`;
 }
@@ -171,7 +171,7 @@ function speakingHTML(a, cur, I) {
   const model = a.modelStudent;
   return html`<section class="early-talk" aria-labelledby="earlyTalkTitle">
     <h2 id="earlyTalkTitle">${I.T("Your turn to talk", "Tu turno para hablar")}</h2>
-    ${a.taskLevel ? html`<p class="early-chip">${a.taskLevel === 1 ? I.T("Talk task 1 · name it", "Tarea oral 1 · nómbralo") : I.T("Talk task 3 · tell more", "Tarea oral 3 · cuenta más")} <span class="fine">${I.T("(practice task, not a test level)", "(tarea de práctica, no es un nivel de examen)")}</span></p>` : ""}
+    ${a.taskLevel ? html`<p class="early-chip">${a.taskLevel === 1 ? I.T("Talk 1 · name it", "Hablar 1 · nómbralo") : I.T("Talk 3 · tell more", "Hablar 3 · cuenta más")} <span class="fine">${I.T("(practice task, not a test level)", "(tarea de práctica, no es un nivel de examen)")}</span></p>` : ""}
     ${
       model
         ? html`<div class="early-model">
@@ -204,7 +204,7 @@ function paperHTML(a, cur, I) {
   return html`<section class="early-talk" aria-labelledby="earlyPaperTitle">
       <h2 id="earlyPaperTitle">${I.T("Write on paper", "Escribe en papel")}</h2>
       <p>
-        ${I.T("Print your page, write with a pencil, then show a grown-up.", "Imprime tu página, escribe con lápiz y muéstrasela a un adulto.")}
+        ${I.T("Print your page. Write with a pencil. Then show a grown-up.", "Imprime tu página. Escribe con lápiz. Luego muéstrasela a un adulto.")}
       </p>
       ${(a.frames || []).length ? html`<p class="early-frame"><button type="button" class="early-hear" data-early-say-text="${a.frames[0]}" aria-label="${I.S("Hear the sentence starter", "Escuchar el inicio de la oración")}">${icon("volume")}</button> <span lang="en">${a.frames[0]}</span></p>` : ""}
       <p class="early-actions">
@@ -283,7 +283,7 @@ export function render(ctx, I, cur, { nav = "" } = {}) {
               >${I.T("My practice home", "Mi página de práctica")}</a
             >
             <button type="button" class="btn small" data-early-toggle aria-pressed="true">
-              ${I.T("Audio-first mode: on", "Modo de audio primero: activado")}
+              ${I.T("Sound first: on", "Sonido primero: activado")}
             </button>
           </p>
         </header>
@@ -320,7 +320,7 @@ export function render(ctx, I, cur, { nav = "" } = {}) {
         }
         ${speaking ? speakingHTML(a, cur, I) : ""} ${paper ? paperHTML(a, cur, I) : ""}
         <p class="fine early-honest">
-          ${I.T("Practice only. Replay is the only help, and it never removes a choice. This is not a test score or level.", "Solo práctica. Volver a escuchar es la única ayuda y nunca quita una opción. No es una calificación ni un nivel de examen.")}
+          ${I.T("This is practice. You can listen again any time. All the choices stay. This is not a test score or level.", "Esto es práctica. Puedes escuchar otra vez cuando quieras. Todas las opciones se quedan. No es una calificación ni un nivel de examen.")}
         </p>
       </article>
     ${nav}`,
@@ -466,7 +466,7 @@ export function onClick(e, ctx, I, cur, save) {
   if (t.closest("[data-early-toggle]")) {
     stopSpeech();
     ctx.setPrefs({ audioFirst: { ...(prefs.audioFirst || {}), [cur.band]: false } });
-    announce(I.S("Audio-first mode is off.", "El modo de audio primero está desactivado."));
+    announce(I.S("Sound first is off.", "Sonido primero está desactivado."));
     ctx.rerender();
     return true;
   }

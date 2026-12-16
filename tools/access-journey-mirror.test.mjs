@@ -537,7 +537,7 @@ function harness(prior = PRIOR.communicate, extra = {}) {
 test("render: first response card with ONE target and the reason it matters to the listener", () => {
   const h = harness();
   const html = h.root.innerHTML;
-  assert.match(h.text(), /Your first response/);
+  assert.match(h.text(), /Here is your first answer/);
   assert.ok(h.root.querySelector(".mr-quote").textContent.includes(FIRST));
   assert.equal(h.root.querySelectorAll(".mr-target").length, 1);
   assert.match(h.root.querySelector(".mr-target-label").textContent, /Link cause and effect/);
@@ -568,7 +568,7 @@ test("graduated help: question, then frame, then a model labelled as not the ans
   assert.deepEqual(h.calls.help, ["question", "frame", "model"]);
   assert.match(
     h.root.querySelector(".is-model .mr-level-title").textContent,
-    /A model, not your answer/,
+    /An example, not your answer/,
   );
   assert.equal(
     h.root.querySelector(".is-model .mr-help-text").textContent,
@@ -602,7 +602,7 @@ test("revise -> notices for no change and a pasted model -> compare -> reason ->
   h.click("[data-mirror-compare]");
   assert.match(
     h.root.querySelector(".mr-notice").textContent,
-    /Only spaces, capital letters or punctuation/,
+    /You changed only spaces, capital letters or marks/,
   );
   box().value = band.improve.models.cause;
   h.click("[data-mirror-compare]");
@@ -625,7 +625,7 @@ test("revise -> notices for no change and a pasted model -> compare -> reason ->
     /added/,
     "marks are not colour-only",
   );
-  assert.match(h.root.querySelector(".mr-targetresult").textContent, /in your revision now/);
+  assert.match(h.root.querySelector(".mr-targetresult").textContent, /Your new answer has it now/);
   assert.match(h.root.querySelector(".mr-changes").textContent, /Link cause and effect/);
   assert.ok(h.calls.announce.length >= 1);
   // reflection: every option is accepted; a non-matching one only asks a gentle question
@@ -680,7 +680,7 @@ test("after three unchanged tries the learner may keep their response and go on"
 
 test("no first response yet: a plain note, no crash", () => {
   const h = harness({ text: "" });
-  assert.match(h.text(), /Finish the Communicate step first/);
+  assert.match(h.text(), /First, finish the Communicate step/);
   const s = harness({ text: "" }, { I: es });
   assert.match(s.text(), /Termina primero/);
 });
@@ -702,11 +702,11 @@ test("showSummaryHTML: Before -> After -> On my own, supported and independent l
   assert.match(out, /After: my revision/);
   assert.match(out, /On my own: a new task/);
   assert.equal(
-    (out.match(/Supported practice/g) || []).length,
+    (out.match(/Practice with help/g) || []).length,
     2,
     "first response and revision are supported practice",
   );
-  assert.match(out, good.independent.demonstrated ? /Shown on my own/ : /Completed with support/);
+  assert.match(out, good.independent.demonstrated ? /Shown on my own/ : /Done with help/);
   assert.match(out, /Why it matters/);
   assert.match(out, /Link cause and effect/);
   const weak = growthRecord(
@@ -717,10 +717,10 @@ test("showSummaryHTML: Before -> After -> On my own, supported and independent l
     { communicateTask: TASK, showTask: { ...TASK, minWords: 10 } },
   );
   const w = toHtml(ui.showSummaryHTML(en, weak));
-  assert.match(w, /Completed with support/);
+  assert.match(w, /Done with help/);
   assert.ok(!/Shown on my own/.test(w));
-  assert.match(w, /supportive next step/i);
-  assert.match(w, /The task asks for at least 10 words/);
+  assert.match(w, /What you can do next/i);
+  assert.match(w, /The task needs 10 words or more/);
   const pending = toHtml(
     ui.showSummaryHTML(
       en,
@@ -740,28 +740,28 @@ test("showSummaryHTML: Before -> After -> On my own, supported and independent l
 test("growthSectionHTML: Before/After cards, a tally that keeps the two kinds apart, and the 3-point rule", () => {
   const state = journeyState();
   const under = toHtml(growthSectionHTML(en, state, ledgerOf(1), "3-5"));
-  assert.match(under, /Evidence so far/);
-  assert.match(under, /Not enough evidence yet/);
-  assert.match(under, /1 of 3 independent attempts/);
+  assert.match(under, /What you did so far/);
+  assert.match(under, /We need more tries/);
+  assert.match(under, /1 of 3 tries on your own/);
   assert.ok(
     !/stayed about the same|showed up (?:more|less) often/.test(under),
     "no trend language under three independent attempts",
   );
   assert.match(under, /mr-gcard/);
   assert.match(under, /Link cause and effect/);
-  assert.match(under, /Supported practice/);
+  assert.match(under, /Practice with help/);
   assert.match(under, /\bmission shown on my own/, "a count of one is singular");
   assert.doesNotMatch(under, /\bmissions shown on my own/);
-  assert.match(under, /\bsupported attempt \(/);
-  assert.match(under, /\bindependent demonstration \(/);
+  assert.match(under, /\btry with help \(/);
+  assert.match(under, /\btry on your own \(/);
   const t = evidenceTally(state, ledgerOf(1), "3-5");
   assert.deepEqual(
     [t.supportedAttempts, t.independentDemonstrations, t.missionsShownOnOwn],
     [1, 1, 1],
   );
   const enough = toHtml(growthSectionHTML(en, state, ledgerOf(3), "3-5"));
-  assert.ok(!/Not enough evidence yet/.test(enough));
-  assert.match(enough, /enough attempts on your own/);
+  assert.ok(!/We need more tries/.test(enough));
+  assert.match(enough, /enough tries on your own/);
   assert.match(enough, /stayed about the same|showed up (?:more|less) often/);
   assert.ok(featureChips(ledgerOf(3), "3-5").every((c) => c.of > 0 && c.seen <= c.of));
   assert.equal(featureChips(ledgerOf(3), "6-8").length > 0, true, "chips are per band");
@@ -769,8 +769,8 @@ test("growthSectionHTML: Before/After cards, a tally that keeps the two kinds ap
   assert.equal(evidenceTally(state, ledgerOf(1), "3-5").independentDemonstrations, 1);
   // empty state
   const none = toHtml(growthSectionHTML(es, { v: 1, bands: {} }, { entries: [] }, "3-5"));
-  assert.match(none, /aparecen aquí/);
-  assert.match(none, /Todavía no hay suficiente evidencia/);
+  assert.match(none, /se ven aquí/);
+  assert.match(none, /Necesitamos más intentos/);
   assert.ok(!/mr-gcard/.test(none));
 });
 
@@ -803,7 +803,7 @@ test("growthSectionHTML accepts the overview's object form and shows one mission
     }),
   );
   assert.match(out, /mr-gcard" open/);
-  assert.ok(!/Evidence so far/.test(out), "the overview card is the mission's own cards only");
+  assert.ok(!/What you did so far/.test(out), "the overview card is the mission's own cards only");
   assert.equal(
     toHtml(
       growthSectionHTML({

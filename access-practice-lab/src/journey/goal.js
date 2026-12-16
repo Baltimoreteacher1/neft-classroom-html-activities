@@ -15,7 +15,7 @@ export const GOALS = {
   },
   precise: {
     klu: "Inform",
-    label: ["Use more exact subject words", "Usar palabras más exactas del tema"],
+    label: ["Use more exact words about the topic", "Usar palabras más exactas del tema"],
   },
   because: {
     klu: "Explain",
@@ -23,9 +23,9 @@ export const GOALS = {
   },
   evidence: {
     klu: "Argue",
-    label: ["Point to the source for my reasons", "Señalar la fuente de mis razones"],
+    label: ["Use facts from the text for my reasons", "Usar datos del texto para mis razones"],
   },
-  words: { klu: null, label: ["Use more subject words", "Usar más palabras del tema"] },
+  words: { klu: null, label: ["Use more words about the topic", "Usar más palabras del tema"] },
   clearer: {
     klu: null,
     label: ["Make my answer clearer when I revise", "Hacer mi respuesta más clara al revisarla"],
@@ -68,8 +68,8 @@ const FEATURE_OF = {
 const FEATURE_LABEL = {
   linkKinds: ["Ways of linking ideas", "Maneras de conectar ideas"],
   complex: ["Sentences with more than one idea", "Oraciones con más de una idea"],
-  cites: ["Points to the source", "Referencias a la fuente"],
-  academic: ["Precise subject words", "Palabras precisas del tema"],
+  cites: ["Times I used the text", "Veces que usé el texto"],
+  academic: ["Exact topic words", "Palabras exactas del tema"],
 };
 
 /**
@@ -118,13 +118,13 @@ export function goalEvidence(id, record, mission) {
       lines.push(
         show.stage === "independent"
           ? ["Show step: done on my own", "Paso Muestra: hecho por mi cuenta"]
-          : ["Show step: done with support", "Paso Muestra: hecho con apoyo"],
+          : ["Show step: done with help", "Paso Muestra: hecho con ayuda"],
       );
   }
   if (!lines.length)
     lines.push([
-      "The lab has no counts for this goal yet. Think about your work and decide.",
-      "El laboratorio aún no tiene conteos para esta meta. Piensa en tu trabajo y decide.",
+      "We cannot count this goal yet. Think about your work. Then you decide.",
+      "Todavía no podemos contar esta meta. Piensa en tu trabajo. Luego decide tú.",
     ]);
   return lines;
 }
@@ -136,7 +136,7 @@ export function goalPickerHTML(I, klu) {
       ${icon("flag")} ${I.T("Pick a goal for this mission", "Elige una meta para esta misión")}
     </h2>
     <p class="fine">
-      ${I.T("Choose one thing to try. You can skip this. It is your own goal, not a score.", "Elige una cosa para intentar. Puedes saltar esto. Es tu propia meta, no un puntaje.")}
+      ${I.T("Choose one thing to try, or skip this. This is your own goal. It is not a score.", "Elige una cosa para intentar o sáltate esto. Es tu propia meta. No es un puntaje.")}
     </p>
     <div class="jr-goal-options" role="group" aria-label="${I.S("Goals", "Metas")}">
       ${goalOptions(klu).map((id) => html`<button type="button" class="btn" data-jr-goal="${id}">${I.T(...GOALS[id].label)}</button>`)}

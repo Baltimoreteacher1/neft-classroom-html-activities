@@ -13,8 +13,8 @@ export function extrasFor(band) {
       tagEs: "6 lecciones guiadas",
       title: "Interactive Learn Hub",
       es: "Centro interactivo de aprendizaje",
-      blurb: "Notice a language move, try it, write or say your own idea, and take it into another activity.",
-      blurbEs: "Observa un recurso del lenguaje, pruébalo, escribe o di tu idea y úsala en otra actividad.",
+      blurb: "See how a sentence works. Try it. Say or write your own idea. Then use it in another activity.",
+      blurbEs: "Mira cómo funciona una oración. Pruébalo. Di o escribe tu propia idea. Luego úsala en otra actividad.",
     });
   if (band === "K")
     list.push({
@@ -25,9 +25,9 @@ export function extrasFor(band) {
       title: "Story Time Library",
       es: "Biblioteca Hora del cuento",
       blurb:
-        "Three read-aloud picture books with spoken questions and retell cards. Not a computer test.",
+        "Listen to three picture books. Answer questions out loud. Retell the story with cards. This is not a test.",
       blurbEs:
-        "Tres libros ilustrados para leer en voz alta con preguntas y tarjetas para volver a contar. No es un examen.",
+        "Escucha tres libros con dibujos. Contesta preguntas en voz alta. Cuenta la historia con tarjetas. Esto no es una prueba.",
     });
   list.push(
     {
@@ -38,9 +38,9 @@ export function extrasFor(band) {
       title: "Wonder Worlds: Subjects",
       es: "Mundos de asombro: Materias",
       blurb:
-        "Listen, read, speak, and draw across Science, Math, Community, and Arts & Music.",
+        "Listen, read, speak and draw about science, math, community, arts and music.",
       blurbEs:
-        "Escucha, lee, habla y dibuja en Ciencias, Matemáticas, Comunidad y Arte y Música.",
+        "Escucha, lee, habla y dibuja sobre ciencias, matemáticas, comunidad, arte y música.",
     },
     {
       id: "phonics",
@@ -49,8 +49,8 @@ export function extrasFor(band) {
       tagEs: "Juego de fonética",
       title: "Sound Builder game",
       es: "Juego Construye con sonidos",
-      blurb: "Hear the sounds, build the word with tiles, and grow three themed gardens.",
-      blurbEs: "Escucha los sonidos, forma la palabra con fichas y haz crecer tres huertos.",
+      blurb: "Hear the sounds. Build the word with tiles. Grow three gardens.",
+      blurbEs: "Escucha los sonidos. Forma la palabra con fichas. Cultiva tres jardines.",
     },
     {
       id: "progression",
@@ -59,8 +59,8 @@ export function extrasFor(band) {
       tagEs: "Niveles 1 a 3",
       title: "Phonics Word-Builder",
       es: "Constructor de palabras",
-      blurb: "Tap each sound, blend the sounds, and build words one level at a time.",
-      blurbEs: "Toca cada sonido, únelos y forma palabras, un nivel a la vez.",
+      blurb: "Tap each sound. Put the sounds together. Build words, one level at a time.",
+      blurbEs: "Toca cada sonido. Une los sonidos. Forma palabras, un nivel a la vez.",
     },
     {
       id: "swap",
@@ -69,8 +69,8 @@ export function extrasFor(band) {
       tagEs: "Cambia un sonido",
       title: "Sound Swap",
       es: "Cambia el sonido",
-      blurb: "Turn hat into cat into cap: hear the new word, tap the sound that changes, pick the block.",
-      blurbEs: "Convierte hat en cat y cat en cap: escucha la palabra nueva, toca el sonido que cambia y elige la ficha.",
+      blurb: "Change hat to cat to cap. Hear the new word. Tap the sound that changes. Pick the block.",
+      blurbEs: "Cambia hat a cat y a cap. Escucha la palabra nueva. Toca el sonido que cambia. Elige el bloque.",
     },
     {
       id: "rhyme",
@@ -79,8 +79,8 @@ export function extrasFor(band) {
       tagEs: "Rimas y ritmo",
       title: "Rhyme & Rhythm Pond",
       es: "Estanque de rimas y ritmo",
-      blurb: "Match rhyming pictures to hop the frog, or clap the syllables in a word.",
-      blurbEs: "Empareja dibujos que riman para hacer saltar a la rana, o aplaude las sílabas.",
+      blurb: "Match pictures that rhyme and the frog hops. Or clap the beats in a word.",
+      blurbEs: "Une dibujos que riman y la rana salta. O da palmadas por cada sílaba de una palabra.",
     },
     {
       id: "words",
@@ -89,18 +89,18 @@ export function extrasFor(band) {
       tagEs: "80 Tarjetas",
       title: "Picture word cards",
       es: "Tarjetas de palabras con dibujos",
-      blurb: "Tap a picture to hear the word, or play Listen & Find. Spanish word optional.",
-      blurbEs: "Toca un dibujo para escuchar la palabra, o juega Escucha y busca. Español opcional.",
+      blurb: "Tap a picture to hear the word. Or play Listen & Find. You can turn on Spanish.",
+      blurbEs: "Toca un dibujo para oír la palabra. O juega a Escucha y encuentra. Puedes activar el español.",
     },
     {
       id: "sight-words",
       icon: "star",
-      tag: "High-Frequency",
-      tagEs: "Uso frecuente",
+      tag: "Words You See a Lot",
+      tagEs: "Palabras que ves mucho",
       title: "Sight Word Treasures",
       es: "Tesoros de palabras",
-      blurb: "Hear sight words in real sentences and play Treasure Hunt to collect stars.",
-      blurbEs: "Escucha palabras frecuentes en oraciones reales y juega Búsqueda del tesoro.",
+      blurb: "Hear sight words in sentences. Play Treasure Hunt to get stars.",
+      blurbEs: "Escucha palabras frecuentes en oraciones. Juega a la búsqueda del tesoro para ganar estrellas.",
     },
     {
       id: "sentences",
@@ -109,8 +109,8 @@ export function extrasFor(band) {
       tagEs: "Crea e imprime",
       title: "Sentence & Story Maker",
       es: "Creador de oraciones e historias",
-      blurb: "Tap picture tiles to build a sentence, hear Pepita read it, and print a writing sheet.",
-      blurbEs: "Toca fichas con dibujos para formar una oración, escúchala e imprime tu hoja.",
+      blurb: "Tap pictures to build a sentence. Pepita reads it. Print a writing page.",
+      blurbEs: "Toca dibujos para formar una oración. Pepita la lee. Imprime una hoja para escribir.",
     },
     {
       id: "picture-writing",
@@ -119,8 +119,8 @@ export function extrasFor(band) {
       tagEs: "Di · Construye · Escribe",
       title: "Picture to Sentence",
       es: "Del dibujo a la oración",
-      blurb: "Say your idea, build it with picture words, then write it. Finished pieces go in your writing book.",
-      blurbEs: "Di tu idea, constrúyela con palabras con dibujos y escríbela. Lo terminado va a tu libro de escritura.",
+      blurb: "Say your idea. Build it with picture words. Then write it. Your work goes in your writing book.",
+      blurbEs: "Di tu idea. Fórmala con palabras y dibujos. Luego escríbela. Tu trabajo va a tu libro de escritura.",
     },
   );
   list.push({
@@ -141,33 +141,33 @@ export function extrasFor(band) {
         : band === "1"
           ? "Ciencia de la lectura: estudio de 1.º grado"
           : "Ciencia de la lectura: estudio de 2.º grado",
-    blurb: "See how your mouth makes each sound, slide sounds together, spin 3D word cubes, and read a story.",
-    blurbEs: "Mira cómo tu boca forma cada sonido, une sonidos, gira cubos 3D de palabras y lee un cuento.",
+    blurb: "See how your mouth makes each sound. Put sounds together. Spin 3D word cubes. Read a story.",
+    blurbEs: "Mira cómo tu boca hace cada sonido. Une los sonidos. Gira cubos de palabras en 3D. Lee un cuento.",
   });
   if (band !== "K")
     list.push({
       id: "phonics-path",
       href: "science-of-reading/path",
       icon: "reading",
-      tag: "Structured Phonics",
-      tagEs: "Fonética guiada",
+      tag: "Sound Lessons",
+      tagEs: "Lecciones de sonidos",
       title: "Phonics Path: Levels 1 to 3",
       es: "Ruta de fonética: niveles 1 a 3",
-      blurb: "Short lessons that teach one sound pattern at a time: build, sort, spell and read.",
+      blurb: "Short lessons. Learn one sound pattern at a time. Build, sort, spell and read.",
       blurbEs:
-        "Lecciones cortas que enseñan un patrón de sonidos a la vez: construye, clasifica, deletrea y lee.",
+        "Lecciones cortas. Aprende un patrón de sonido a la vez. Forma, clasifica, deletrea y lee.",
     });
   list.push(
     {
       id: "twr",
       href: "twr",
       icon: "writing",
-      tag: "Sentence Craft",
-      tagEs: "Oraciones",
+      tag: "Build Sentences",
+      tagEs: "Forma oraciones",
       title: "TWR: Say and write sentences",
       es: "TWR: di y escribe oraciones",
-      blurb: "Short activities that build a strong sentence, one skill at a time. Pepita reads every word.",
-      blurbEs: "Actividades cortas que construyen una oración fuerte, una destreza a la vez. Pepita lee cada palabra.",
+      blurb: "Build a strong sentence, one step at a time. Pepita reads every word.",
+      blurbEs: "Forma una buena oración, un paso a la vez. Pepita lee cada palabra.",
     },
     {
       id: "grammar",
@@ -177,8 +177,8 @@ export function extrasFor(band) {
       tagEs: "Gramática",
       title: "Grammar lessons",
       es: "Lecciones de gramática",
-      blurb: "Eight picture lessons for your grade. See it, sort it, build it, then write it.",
-      blurbEs: "Ocho lecciones con dibujos para tu grado. Míralo, clasifícalo, ármalo y escríbelo.",
+      blurb: "Eight picture lessons for your grade. See it. Sort it. Build it. Write it.",
+      blurbEs: "Ocho lecciones con dibujos para tu grado. Mira. Clasifica. Forma. Escribe.",
     },
     {
       id: "choice-boards",
@@ -188,8 +188,8 @@ export function extrasFor(band) {
       tagEs: "3 en línea",
       title: "Choice Boards",
       es: "Tableros de opciones",
-      blurb: "Pick three squares in a row: listen, talk, draw and make, with a grown-up.",
-      blurbEs: "Elige tres casillas en línea: escucha, habla, dibuja y crea, con un adulto.",
+      blurb: "Pick three squares in a row. Listen, talk, draw and make things with a grown-up.",
+      blurbEs: "Elige tres cuadros en línea. Escucha, habla, dibuja y crea con un adulto.",
     },
     {
       id: "talk-table",
@@ -236,8 +236,8 @@ export function extrasFor(band) {
     tagEs: "18 lecciones cortas",
     title: "English Essentials",
     es: "Inglés esencial",
-    blurb: "For new English learners: letters, sounds and first words, one step at a time.",
-    blurbEs: "Para quienes empiezan inglés: letras, sonidos y primeras palabras, paso a paso.",
+    blurb: "For new English learners. Letters, sounds and first words, one step at a time.",
+    blurbEs: "Para quienes empiezan a aprender inglés. Letras, sonidos y primeras palabras, un paso a la vez.",
   });
   return list;
 }
@@ -279,8 +279,8 @@ export const HOME_GROUPS = [
     nav: ["Write", "Escribe"],
     title: ["Talk and write", "Habla y escribe"],
     intro: [
-      "Say your idea, build a sentence, then write it.",
-      "Di tu idea, forma una oración y escríbela.",
+      "Say your idea. Build a sentence. Then write it.",
+      "Di tu idea. Forma una oración. Luego escríbela.",
     ],
     ids: ["sentences", "picture-writing", "twr", "grammar"],
   },
@@ -289,10 +289,10 @@ export const HOME_GROUPS = [
     icon: "worlds",
     tone: "listening",
     nav: ["Subjects", "Materias"],
-    title: ["Language across school subjects", "Lenguaje en todas las materias"],
+    title: ["Talk about school subjects", "Habla de las materias de la escuela"],
     intro: [
-      "Connect listening, reading, speaking, and drawing to Science, Math, Community, and Arts.",
-      "Conecta escuchar, leer, hablar y dibujar con Ciencias, Matemáticas, Comunidad y Arte.",
+      "Listen, read, speak and draw about science, math, community and arts.",
+      "Escucha, lee, habla y dibuja sobre ciencias, matemáticas, comunidad y arte.",
     ],
     ids: ["discover"],
   },

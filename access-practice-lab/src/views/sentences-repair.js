@@ -51,13 +51,13 @@ export function repairBody(I, task, band, level, rui) {
   const showMap = rui.hint || level === "A";
   return html`<p class="cs-prompt">
       <strong
-        >${I.T("Repair this sentence. Choose how to fix it.", "Repara esta oración. Elige cómo corregirla.")}</strong
+        >${I.T("Fix this sentence. Choose how to fix it.", "Arregla esta oración. Elige cómo arreglarla.")}</strong
       >
     </p>
     <p class="cs-wrong-s" lang="en">${task.given}</p>
     <p class="fine">${icon("info")} ${I.TO(CHECK_LIMIT)}</p>
     <fieldset class="cs-build" ${dis}>
-      <legend>${I.T("Build your repair", "Arma tu reparación")}</legend>
+      <legend>${I.T("Build your new sentence", "Forma tu oración nueva")}</legend>
       <div
         class="cs-build-row"
         role="radiogroup"
@@ -98,12 +98,12 @@ export function repairBody(I, task, band, level, rui) {
     </p>
     <details class="studio-disc" ${rui.typed ? raw("open") : ""}>
       <summary>
-        ${icon("writing")} ${I.T("Or type your own repair", "O escribe tu propia reparación")}
+        ${icon("writing")} ${I.T("Or type your own sentence", "O escribe tu propia oración")}
       </summary>
       <div class="disc-body">
         <label class="cs-build-row"
           ><span class="fine"
-            >${I.T("If you type here, Check reads your typed sentence. Keep the words of both ideas; change the punctuation and joining words.", "Si escribes aquí, Revisar lee tu oración escrita. Deja las palabras de las dos ideas; cambia la puntuación y las palabras que unen.")}</span
+            >${I.T("If you type here, we check your typed sentence. Keep the words from both ideas. Change the punctuation and joining words.", "Si escribes aquí, revisamos la oración que escribiste. Deja las palabras de las dos ideas. Cambia la puntuación y las palabras de unión.")}</span
           >
           <textarea data-rv-text rows="3" lang="en" ${dis}>${rui.typed}</textarea>
         </label>
@@ -130,14 +130,14 @@ export function repairResult(I, task, rui) {
   const others = task.accept.filter((t) => checkRepair(task, t).method !== r.method);
   return html`<div class="cs-result">
     <p class="cs-win">
-      ${icon("check")} ${I.T("This repair works:", "Esta reparación funciona:")}
+      ${icon("check")} ${I.T("This sentence works:", "Esta oración funciona:")}
       ${I.TO(METHOD[r.method])}.
     </p>
     ${r.note ? html`<p class="fine">${I.TO(r.note)}</p>` : ""}
     ${
       methods.length > 1 || others.length
         ? html`<p>
-              ${I.T("Other repairs also work, for example:", "Otras reparaciones también funcionan, por ejemplo:")}
+              ${I.T("There are other ways to fix it. For example:", "Hay otras maneras de arreglarla. Por ejemplo:")}
             </p>
             <ul class="cs-from" lang="en">
               ${others.slice(0, 3).map((t) => html`<li>${t}</li>`)}

@@ -167,7 +167,7 @@ for (const width of [390, 1280]) {
     await tabTo(page, "[data-pw-record]");
     await page.waitForSelector(".pw-note", { timeout: 5000 }).catch(() => {});
     ok(
-      /microphone is not available/i.test(
+      /microphone does not work here/i.test(
         (await page.textContent(".pw-note").catch(() => "")) || "",
       ),
       `${width} K: mic denied explained`,
@@ -192,7 +192,7 @@ for (const width of [390, 1280]) {
   ok(strip === "I see red apples .", `${width} K: tiles built by keyboard (${strip})`);
   await tabTo(page, "[data-pw-check]");
   ok(
-    /Every check for this step is met/.test(await feedback(page)),
+    /You did every part of this step/.test(await feedback(page)),
     `${width} K: built sentence checked`,
   );
   await audit(page, "K build", width);
@@ -257,7 +257,7 @@ for (const width of [390, 1280]) {
   await tabTo(page, "[data-pw-use-frame]");
   await page.keyboard.type("sun.");
   await tabTo(page, "[data-pw-check]");
-  ok(/Every check/.test(await feedback(page)), `${width} G1: frame filled meets the checks`);
+  ok(/You did every part/.test(await feedback(page)), `${width} G1: frame filled meets the checks`);
   await tabTo(page, '[data-pw-go="1"]');
   await typeInto(page, "#pwText", "The ise melts.");
   await tabTo(page, "[data-pw-check]");
@@ -274,7 +274,7 @@ for (const width of [390, 1280]) {
   await tabTo(page, '[data-pw-go="1"]');
   await typeInto(page, "#pwText", "First the ice is cold. Then it melts in the sun.");
   await tabTo(page, "[data-pw-check]");
-  ok(/Every check/.test(await feedback(page)), `${width} G1: two connected sentences`);
+  ok(/You did every part/.test(await feedback(page)), `${width} G1: two connected sentences`);
   await tabTo(page, "[data-pw-finish]");
 
   // ── Grades 2-3 ─────────────────────────────────────────────────────────────────────────────────
@@ -289,7 +289,7 @@ for (const width of [390, 1280]) {
   await tabTo(page, "[data-pw-check]");
   const g2f = await feedback(page);
   ok(
-    /Every check/.test(g2f),
+    /You did every part/.test(g2f),
     `${width} G2: paragraph with topic and closing (${g2f.slice(0, 120)} | ${await page.inputValue("#pwText")})`,
   );
   await tabTo(page, '[data-pw-add-word="1"]');

@@ -623,7 +623,7 @@ const g35 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New situation: A class keeps tomato plants in pots on the patio. Observations: the pots sit in full sun, the soil is dry and cracked, the plants droop in the afternoon, and they stand up again after watering. Write to the class teacher and explain what is causing the plants to droop.",
+      "New situation: A class keeps tomato plants in pots on the patio. Observations: the pots sit in full sun, the soil is dry and cracked, the plants droop in the afternoon, and they stand up again after watering. Write to the class teacher. Explain what is causing the plants to droop.",
     audience: ["Your class teacher", "Tu maestro o maestra"],
     genre: "explanation",
     topicTerms: ["tomato", "plants", "water", "soil", "dry", "droop", "sun", "pots"],
@@ -1318,7 +1318,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New situation: A neighborhood pond lost most of its fish. Observations: oxygen readings fell from 8 to 2 milligrams per liter during a week of heavy algae growth; the water temperature was normal; and volunteers found many dead algae on the bottom. Write to the town environmental committee and explain what caused the fish to die, using the observations as evidence.",
+      "New situation: A neighborhood pond lost most of its fish. Observations: oxygen readings fell from 8 to 2 milligrams per liter during a week of heavy algae growth; the water temperature was normal; and volunteers found many dead algae on the bottom. Write to the town environmental committee. Explain what caused the fish to die. Use the observations as evidence.",
     audience: ["The town environmental committee", "El comité ambiental del pueblo"],
     genre: "explanation",
     topicTerms: ["fish", "oxygen", "algae", "pond", "water", "bacteria", "temperature", "bloom"],

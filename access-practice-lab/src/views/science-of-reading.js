@@ -765,7 +765,7 @@ export async function render(ctx = {}) {
               <div>
                 <span class="sor-kicker">STUDENT START HERE</span>
                 <h2 id="sor-student-start-title">Learn it. Try it. Use it in a text.</h2>
-                <p>Go at your own pace. You can hear a word, build it, read and spell it, then try the pattern in a short passage. Your practice stays on this device.</p>
+                <p>Take your time. Hear a word. Build it. Read it and spell it. Then find the pattern in a short text. Your practice stays on this device.</p>
               </div>
               <a class="sor-primary-button" href="${BASE}/science-of-reading/path?grades=${gradeBand}">Choose a Phonics Path lesson ${icon("arrow-right")}</a>
             </section>
@@ -794,22 +794,22 @@ export async function render(ctx = {}) {
 
             <div class="sor-practice-zone" aria-labelledby="sor-game-title">
               <div class="sor-practice-top"><div><span class="sor-kicker">PRACTICE ARCADE · NO LOGIN</span><h2 id="sor-game-title">Play, get feedback, and try again</h2>
-                <p>Choose a quick practice game. Your work stays in this browser tab.</p></div>
+                <p>Pick a short game. Your work stays in this browser tab.</p></div>
                 <button type="button" class="sor-secondary-button" id="resetPracticeGame">Start this game over</button></div>
               <div class="sor-game-modes" role="group" aria-label="Choose a practice activity">
-                <button type="button" class="${state.activePractice === "words" ? "active" : ""}" data-sor-practice="words" aria-pressed="${state.activePractice === "words"}">${icon("words")} ${wordQuizTitle}<small>Decode and build words</small></button>
-                <button type="button" class="${state.activePractice === "text" ? "active" : ""}" data-sor-practice="text" aria-pressed="${state.activePractice === "text"}">${icon("reading")} Text-Clue Challenge<small>Find evidence and explain</small></button>
+                <button type="button" class="${state.activePractice === "words" ? "active" : ""}" data-sor-practice="words" aria-pressed="${state.activePractice === "words"}">${icon("words")} ${wordQuizTitle}<small>Read and build words</small></button>
+                <button type="button" class="${state.activePractice === "text" ? "active" : ""}" data-sor-practice="text" aria-pressed="${state.activePractice === "text"}">${icon("reading")} Text-Clue Challenge<small>Find the clue that proves it</small></button>
               </div>
               ${activeQuizIndex >= activeQuiz.length ? `
-                <div class="sor-game-complete" role="status"><span class="sor-complete-mark">${icon("check")}</span><div><h3>Round complete</h3><p>You answered <strong>${activeQuizCorrect} of ${activeQuiz.length}</strong> correctly on the first try. Switch games or replay to build accuracy.</p></div></div>
+                <div class="sor-game-complete" role="status"><span class="sor-complete-mark">${icon("check")}</span><div><h3>Round complete</h3><p>You answered <strong>${activeQuizCorrect} of ${activeQuiz.length}</strong> correctly on the first try. Try the other game, or play again.</p></div></div>
               ` : `
                 <div class="sor-game-card">
                   <div class="sor-game-progress"><span>Question ${activeQuizIndex + 1} of ${activeQuiz.length}</span><span>${activeQuizCorrect} correct first try</span></div>
                   <div class="sor-progress-track" role="progressbar" aria-label="Activity progress" aria-valuemin="0" aria-valuemax="${activeQuiz.length}" aria-valuenow="${activeQuizIndex}"><span style="width:${(activeQuizIndex / activeQuiz.length) * 100}%"></span></div>
-                  ${state.activePractice === "words" ? `<div class="sor-game-wordline"><strong>${esc(activeQuestion.word)}</strong><span>${esc(activeQuestion.parts)}</span></div>` : `<div class="sor-game-wordline"><strong>Read · Think · Prove</strong><span>Use the passage clues</span></div>`}
+                  ${state.activePractice === "words" ? `<div class="sor-game-wordline"><strong>${esc(activeQuestion.word)}</strong><span>${esc(activeQuestion.parts)}</span></div>` : `<div class="sor-game-wordline"><strong>Read · Think · Prove</strong><span>Look for clues in the passage</span></div>`}
                   <h3 class="sor-game-question">${esc(activeQuestion.question)}</h3>
                   <div class="sor-answer-grid">${activeQuestion.choices.map((choice, index) => `<button type="button" class="sor-answer ${activeQuizChoice === index ? (activeIsCorrect ? "is-correct" : "is-wrong") : ""}" data-practice-answer="${index}" ${activeQuizChoice === index ? "disabled" : ""}>${esc(choice)}</button>`).join("")}</div>
-                  ${activeQuizChoice !== null ? `<div class="sor-answer-feedback ${activeIsCorrect ? "positive" : "coaching"}" role="status" tabindex="-1" data-practice-feedback><strong>${activeIsCorrect ? "That fits." : "Try another choice."}</strong> ${activeIsCorrect ? esc(activeQuestion.feedback) : state.activePractice === "words" ? "Look at each meaningful part, then blend and check the whole word." : "Reread the passage and point to the sentence that supports your answer."}${activeIsCorrect ? `<button type="button" class="sor-primary-button" id="nextPracticeQuestion">${activeQuizIndex === activeQuiz.length - 1 ? "See results" : "Next question"} ${icon("arrow-right")}</button>` : ""}</div>` : `<p class="sor-game-hint">${state.activePractice === "words" ? `Hint: Start with <strong>${esc(activeQuestion.parts.split(" + ").slice(-1)[0])}</strong>, then use the prefix or suffix.` : "Hint: Reread the passage and point to the sentence that supports your answer."}</p>`}
+                  ${activeQuizChoice !== null ? `<div class="sor-answer-feedback ${activeIsCorrect ? "positive" : "coaching"}" role="status" tabindex="-1" data-practice-feedback><strong>${activeIsCorrect ? "That fits." : "Try another choice."}</strong> ${activeIsCorrect ? esc(activeQuestion.feedback) : state.activePractice === "words" ? "Look at each word part. Put the parts together. Then check the whole word." : "Read the passage again. Find the sentence that proves your answer."}${activeIsCorrect ? `<button type="button" class="sor-primary-button" id="nextPracticeQuestion">${activeQuizIndex === activeQuiz.length - 1 ? "See results" : "Next question"} ${icon("arrow-right")}</button>` : ""}</div>` : `<p class="sor-game-hint">${state.activePractice === "words" ? `Hint: Start with <strong>${esc(activeQuestion.parts.split(" + ").slice(-1)[0])}</strong>, then use the prefix or suffix.` : "Hint: Read the passage again. Find the sentence that proves your answer."}</p>`}
                 </div>
               `}
               <p class="sor-privacy-note">No student name, recording, or response is collected or sent.</p>

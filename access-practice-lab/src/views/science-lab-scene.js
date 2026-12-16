@@ -195,13 +195,13 @@ export function setupSceneHTML(
     .join("");
   const many = ch.length > 1;
   const text = ch.length
-    ? `${I.S(`Your test has ${cols.length} groups`, `Tu prueba tiene ${cols.length} grupos`)}: ${cols.map(label).join("; ")}. ${I.S(`Each group is repeated ${reps} time${reps > 1 ? "s" : ""}.`, `Cada grupo se repite ${reps} ${reps > 1 ? "veces" : "vez"}.`)}`
+    ? `${I.S(`Your test has ${cols.length} groups`, `Tu prueba tiene ${cols.length} grupos`)}: ${cols.map(label).join("; ")}. ${I.S(`You do each group ${reps} time${reps > 1 ? "s" : ""}.`, `Haces cada grupo ${reps} ${reps > 1 ? "veces" : "vez"}.`)}`
     : I.S(
         "Nothing changes yet, so every cup looks the same.",
         "Todavía nada cambia, así que todos los vasos se ven iguales.",
       );
   return raw(
-    `<figure class="slx-setup${many ? " is-many" : ""}" data-sl-preview data-slx-cols="${cols.length}" aria-labelledby="${uid}-cap"><p class="slx-setup-head">${I.S("Your test set-up", "Tu montaje de prueba")}</p><div class="slx-cols">${colHTML}</div>${kept ? `<ul class="slx-kept">${kept}</ul>` : ""}${many ? `<p class="slx-warn">${I.S("Two things change from group to group. Could you tell which one made a difference?", "Dos cosas cambian de grupo a grupo. ¿Podrías saber cuál hizo la diferencia?")}</p>` : ""}<figcaption id="${uid}-cap" class="slx-cap">${esc(text)}</figcaption></figure>`,
+    `<figure class="slx-setup${many ? " is-many" : ""}" data-sl-preview data-slx-cols="${cols.length}" aria-labelledby="${uid}-cap"><p class="slx-setup-head">${I.S("Your test set-up", "Tu montaje de prueba")}</p><div class="slx-cols">${colHTML}</div>${kept ? `<ul class="slx-kept">${kept}</ul>` : ""}${many ? `<p class="slx-warn">${I.S("Two things change from group to group. How will you know which one made a difference?", "Dos cosas cambian de un grupo a otro. ¿Cómo sabrás cuál hizo la diferencia?")}</p>` : ""}<figcaption id="${uid}-cap" class="slx-cap">${esc(text)}</figcaption></figure>`,
   );
 }
 

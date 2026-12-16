@@ -57,10 +57,10 @@ export async function render(ctx) {
             ${I.T("Everyday English · nine short tasks", "Inglés cotidiano · nueve tareas cortas")}
           </p>
           <h1 tabindex="-1">
-            ${I.T("Nine small tasks. One bigger voice.", "Nueve tareas pequeñas. Una voz más grande.")}
+            ${I.T("Nine small tasks to build your English.", "Nueve tareas pequeñas para mejorar tu inglés.")}
           </h1>
           <p class="lg-lede">
-            ${I.T("Practice the English you use at home, at work, at the doctor and on the bus: words, listening, speaking, reading, writing and grammar. Every answer comes with the reason behind it.", "Practica el inglés que usas en casa, en el trabajo, con el médico y en el autobús: palabras, escucha, conversación, lectura, escritura y gramática. Cada respuesta incluye la razón.")}
+            ${I.T("Practice English for home, work, the doctor and the bus. Practice words, listening, speaking, reading, writing and grammar. Every answer tells you why.", "Practica inglés para la casa, el trabajo, el médico y el autobús. Practica palabras, escuchar, hablar, leer, escribir y gramática. Cada respuesta te dice por qué.")}
           </p>
           <div class="lg-stats">
             ${stat("xp", state.xp.toLocaleString(), I.S("practice points", "puntos de práctica"))}
@@ -83,7 +83,7 @@ export async function render(ctx) {
             <div>
               ${meta ? html`<h1 id="lg-title" tabindex="-1">${meta.title}</h1>` : html`<h2 id="lg-title">${I.T("Ready when you are", "Listo cuando tú lo estés")}</h2>`}
               <p class="lg-sub">
-                ${meta ? `${meta.skill} · ${meta.level} · ${meta.time}` : I.T("Choose an activity below. It opens right here.", "Elige una actividad abajo. Se abre aquí mismo.")}
+                ${meta ? `${meta.skill} · ${meta.level} · ${meta.time}` : I.T("Choose an activity below. It opens here.", "Elige una actividad abajo. Se abre aquí.")}
               </p>
             </div>
             ${meta ? html`<a class="btn small" href="${href()}">${I.T("All activities", "Todas las actividades")}</a>` : ""}
@@ -93,9 +93,9 @@ export async function render(ctx) {
               meta
                 ? ""
                 : html`<div class="lg-empty">
-                    <h3>${I.T("Start with one small thing.", "Empieza con algo pequeño.")}</h3>
+                    <h3>${I.T("Start with one small task.", "Empieza con una tarea pequeña.")}</h3>
                     <p>
-                      ${I.T("Each activity takes 4–8 minutes and ends with feedback you can use. Progress is saved on this device only.", "Cada actividad toma de 4 a 8 minutos y termina con comentarios útiles. El progreso se guarda solo en este dispositivo.")}
+                      ${I.T("Each activity takes 4–8 minutes. You get feedback at the end. Your progress is saved only on this device.", "Cada actividad toma de 4 a 8 minutos. Al final recibes comentarios. Tu progreso se guarda solo en este dispositivo.")}
                     </p>
                   </div>`
             }
@@ -105,18 +105,18 @@ export async function render(ctx) {
 
         <section aria-labelledby="lg-shelf">
           <h2 id="lg-shelf">
-            ${I.T("Pick by what you want to practice", "Elige según lo que quieras practicar")}
+            ${I.T("What do you want to practice?", "¿Qué quieres practicar?")}
           </h2>
           <div class="lg-grid">${ORDER.map((key) => card(I, key))}</div>
           <p class="lg-note">
             <b
-              >${I.T("How the difficulty tags work.", "Cómo funcionan las etiquetas de dificultad.")}</b
+              >${I.T("What the tags mean.", "Qué significan las etiquetas.")}</b
             >
-            ${I.T("Starter: shops, travel, appointments. Building: work, housing, health, forms. Stretch: tone, conditionals, negotiation. The tags describe the practice material, not you.", "Starter: tiendas, viajes, citas. Building: trabajo, vivienda, salud, formularios. Stretch: tono, condicionales, negociación. Las etiquetas describen el material de práctica, no a ti.")}
+            ${I.T("Starter: shops, travel and appointments. Building: work, housing, health and forms. Stretch: tone, if-sentences and making a deal. The tags tell about the practice. They do not tell about you.", "Inicial: tiendas, viajes y citas. En desarrollo: trabajo, vivienda, salud y formularios. Reto: tono, oraciones con if y llegar a un acuerdo. Las etiquetas hablan de la práctica. No hablan de ti.")}
           </p>
           <p class="lg-note">
             ${icon("save")}
-            ${I.T("Points, streaks and review cards stay on this device. Practice feedback only: this is not a test and gives no proficiency level.", "Los puntos, las rachas y las tarjetas de repaso se quedan en este dispositivo. Solo comentarios de práctica: no es un examen y no da un nivel de dominio.")}
+            ${I.T("Your points, streaks and review cards stay on this device. This is practice, not a test. It does not give a language level.", "Tus puntos, rachas y tarjetas de repaso se quedan en este dispositivo. Esto es práctica, no una prueba. No da un nivel de idioma.")}
           </p>
         </section>
       </div>`,

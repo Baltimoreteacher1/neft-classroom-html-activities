@@ -49,19 +49,19 @@ export function render(ctx, I) {
 
   const head = html`<header class="early-head">
     <p class="eyebrow">
-      ${I.T("High-frequency words", "Palabras de uso frecuente")} ·
+      ${I.T("Words you see a lot", "Palabras que ves mucho")} ·
       ${I.T(info.label || "", info.labelEs || "")}
     </p>
     <h1 id="sightTitle" tabindex="-1">${I.T("Sight Word Treasures", "Tesoros de palabras")}</h1>
     <p>
       ${st.mode === "cards"
         ? I.T(
-            "Tap a word to hear it, hear it in a sentence, and tap the star when you can read it fast.",
-            "Toca una palabra para escucharla, oírla en una oración y toca la estrella cuando puedas leerla rápido.",
+            "Tap a word to hear it. Hear it in a sentence. Tap the star when you can read it fast.",
+            "Toca una palabra para oírla. Óyela en una oración. Toca la estrella cuando puedas leerla rápido.",
           )
         : I.T(
-            "Listen to Pepita say a word, then tap the matching treasure card!",
-            "Escucha la palabra que dice Pepita y toca la tarjeta del tesoro que coincide.",
+            "Listen to Pepita say a word. Then tap the card with that word!",
+            "Escucha la palabra que dice Pepita. Luego toca la tarjeta con esa palabra.",
           )}
     </p>
     <p class="early-switch">
@@ -99,13 +99,13 @@ export function render(ctx, I) {
           </p>
           <p class="early-actions">
             <button type="button" class="btn btn-primary early-big" data-sw-hear-target>
-              ${icon("volume")} ${I.T("Hear the sight word", "Escuchar la palabra")}
+              ${icon("volume")} ${I.T("Hear the word", "Escuchar la palabra")}
             </button>
           </p>
           <div
             class="early-sight-hunt-grid"
             role="group"
-            aria-label="${I.S("Sight word choices", "Opciones de palabras")}"
+            aria-label="${I.S("Word choices", "Opciones de palabras")}"
           >
             ${picks.map(
               ([w]) => html`<button
@@ -131,7 +131,7 @@ export function render(ctx, I) {
                 </p>`
             : st.huntState === "again"
               ? html`<div class="early-feedback is-again" role="status">
-                  <p>${I.T("Listen closely and try another card!", "Escucha con atención y prueba otra tarjeta.")}</p>
+                  <p>${I.T("Listen again. Then try another card!", "Escucha otra vez. Luego prueba otra tarjeta.")}</p>
                 </div>`
               : ""}
         </section>
@@ -176,8 +176,8 @@ export function render(ctx, I) {
       </ul>
       <p class="fine early-honest">
         ${I.T(
-          `${known.size} of ${words.length} stars collected on this device.`,
-          `${known.size} de ${words.length} estrellas reunidas en este dispositivo.`,
+          `You have ${known.size} of ${words.length} stars on this device.`,
+          `Tienes ${known.size} de ${words.length} estrellas en este dispositivo.`,
         )}
       </p>
     </article>`,

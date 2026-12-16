@@ -49,18 +49,18 @@ function choiceSet(name, item, pick, [attr, key], { checked = false } = {}) {
 function checkinHTML(state, packs) {
   let k = 0;
   return html`<section class="panel" aria-labelledby="gcTitle">
-    <h2 id="gcTitle">${I.T("Grammar check-in", "Chequeo de gramática")}</h2>
+    <h2 id="gcTitle">${I.T("Grammar check", "Revisión de gramática")}</h2>
     <p class="fine">
       ${I.T(
-        "14 short items, two for each pack. Answer on your own; there is no clock. Your answers choose which numbered packs to practise next.",
-        "14 preguntas cortas, dos para cada paquete. Responde por tu cuenta; no hay reloj. Tus respuestas eligen qué paquetes numerados practicar después.",
+        "Answer 14 short questions on your own. There is no timer. Your answers show which packs to practice next.",
+        "Responde 14 preguntas cortas por tu cuenta. No hay reloj. Tus respuestas muestran qué paquetes practicar después.",
       )}
     </p>
     ${packs.flatMap((p) =>
       p.diagnostic.map((item, i) => {
         k += 1;
         return html`<div class="grammar-item">
-          <p class="eyebrow">${I.T(`Item ${k} of 14`, `Pregunta ${k} de 14`)}</p>
+          <p class="eyebrow">${I.T(`Question ${k} of 14`, `Pregunta ${k} de 14`)}</p>
           ${choiceSet(`gc-${p.n}-${i}`, item, state.answers[`${p.n}:${i}`], ["data-gc", `${p.n}:${i}`])}
         </div>`;
       }),
@@ -68,8 +68,8 @@ function checkinHTML(state, packs) {
     <label class="field"
       ><span
         >${I.T(
-          `Optional: write ${MIN_SAMPLE_WORDS} or more words about your weekend. The Error Detective checks it for patterns.`,
-          `Opcional: escribe ${MIN_SAMPLE_WORDS} palabras o más sobre tu fin de semana. El Detective de errores la revisa para buscar patrones.`,
+          `If you want, write about your weekend. Use ${MIN_SAMPLE_WORDS} words or more. The Error Detective looks for mistakes to practice.`,
+          `Si quieres, escribe sobre tu fin de semana. Usa ${MIN_SAMPLE_WORDS} palabras o más. El Detective de errores busca errores para practicar.`,
         )}</span
       ><textarea data-gc-sample rows="4" lang="en">${state.sample}</textarea>
     </label>
@@ -97,21 +97,21 @@ function routeHTML(state, packs) {
                   >
                   ${r.done ? html` <span class="done-badge">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}
                   <span class="fine">
-                    ${r.misses ? I.T(`${r.misses} check-in item${r.misses === 1 ? "" : "s"} to practise`, `${r.misses} pregunta${r.misses === 1 ? "" : "s"} del chequeo para practicar`) : ""}
-                    ${r.hits.length ? html`${r.misses ? " · " : ""}${I.T("seen in your writing:", "visto en tu escritura:")} <q lang="en">${r.hits[0].text}</q>` : ""}
+                    ${r.misses ? I.T(`${r.misses} question${r.misses === 1 ? "" : "s"} to practice`, `${r.misses} pregunta${r.misses === 1 ? "" : "s"} para practicar`) : ""}
+                    ${r.hits.length ? html`${r.misses ? " · " : ""}${I.T("found in your writing:", "visto en tu escritura:")} <q lang="en">${r.hits[0].text}</q>` : ""}
                   </span>
                 </li>`;
               })}
             </ol>
-            ${next ? html`<a class="btn btn-primary" href="${BASE}/grammar/${next.n}">${I.T(`Start Pack ${next.n}`, `Empezar el paquete ${next.n}`)} ${icon("arrow-right")}</a>` : html`<p>${I.T("Every pack in your plan is done. Try the Writing Studio to use these patterns in your own writing.", "Terminaste todos los paquetes de tu plan. Prueba el Estudio de escritura para usar estos patrones en tu propia escritura.")}</p>`}`
+            ${next ? html`<a class="btn btn-primary" href="${BASE}/grammar/${next.n}">${I.T(`Start Pack ${next.n}`, `Empezar el paquete ${next.n}`)} ${icon("arrow-right")}</a>` : html`<p>${I.T("You finished every pack in your plan. Now go to the Writing Studio. Use what you learned in your own writing.", "Terminaste todos los paquetes de tu plan. Ahora ve al Estudio de escritura. Usa lo que aprendiste en tu propia escritura.")}</p>`}`
         : html`<p>
-            ${I.T("No pack needed from this check-in. Keep writing in the Writing Studio, and take the check-in again any time.", "Este chequeo no indica ningún paquete. Sigue escribiendo en el Estudio de escritura y repite el chequeo cuando quieras.")}
+            ${I.T("You do not need a pack right now. Keep writing in the Writing Studio. You can take this check again any time.", "No necesitas un paquete por ahora. Sigue escribiendo en el Estudio de escritura. Puedes repetir esta revisión cuando quieras.")}
           </p>`
     }
     <div class="gm-actions">
       <a class="btn" href="${BASE}/write/start">${I.T("Writing options", "Opciones de escritura")}</a>
       <button type="button" class="btn" data-gc-restart>
-        ${I.T("Take the check-in again", "Repetir el chequeo")}
+        ${I.T("Take the check again", "Repetir la revisión")}
       </button>
     </div>
   </section>`;
@@ -145,13 +145,13 @@ function packHTML(pack, state) {
                 </p>`
               : html`<p class="gm-why is-miss" role="status">
                   ${icon("bulb")}
-                  ${I.T("Not yet. Read the rule again and choose another sentence.", "Todavía no. Vuelve a leer la regla y elige otra oración.")}
+                  ${I.T("Not yet. Read the rule again. Then choose another sentence.", "Todavía no. Vuelve a leer la regla. Luego elige otra oración.")}
                 </p>`
             : ""
         }
       </div>`;
     })}
-    ${saved.done ? html`<p class="feedback is-right" role="status">${icon("check")} ${I.T("Pack done. Every sentence is right.", "Paquete terminado. Todas las oraciones están bien.")}</p>` : ""}
+    ${saved.done ? html`<p class="feedback is-right" role="status">${icon("check")} ${I.T("You finished this pack. Every sentence is right.", "Terminaste este paquete. Todas las oraciones están bien.")}</p>` : ""}
     <div class="gm-actions">
       <a class="btn" href="${BASE}/grammar/check-in">${I.T("Back to my packs", "Volver a mis paquetes")}</a>
       <a class="btn" href="${BASE}/detective">${I.T("Error Detective", "Detective de errores")}</a>
@@ -183,16 +183,16 @@ export async function render(ctx) {
               ${icon("detective")} ${I.T("Writing practice", "Práctica de escritura")}
             </p>
             <h1 tabindex="-1">
-              ${I.T("Grammar check-in and packs", "Chequeo y paquetes de gramática")}
+              ${I.T("Grammar check and practice packs", "Revisión de gramática y paquetes de práctica")}
             </h1>
             <p class="lead">
               ${I.T(
-                "A short check-in finds which of seven grammar packs to practise: articles, plurals, possessives, pronouns, prepositions, negation and questions.",
-                "Un chequeo corto encuentra cuáles de los siete paquetes de gramática practicar: artículos, plurales, posesivos, pronombres, preposiciones, negación y preguntas.",
+                "Answer a few questions. Find out what to practice: articles, plurals, possessives, pronouns, prepositions, saying no (negation) or questions.",
+                "Responde unas preguntas. Descubre qué practicar: artículos, plurales, posesivos, pronombres, preposiciones, cómo decir que no (negación) o preguntas.",
               )}
             </p>
             <p class="fine">
-              ${I.T("This is practice on this device. It is not a level, a score or a test result.", "Es práctica en este dispositivo. No es un nivel, una calificación ni el resultado de una prueba.")}
+              ${I.T("This is practice. It stays on this device. It is not a level, a score or a test result.", "Esto es práctica. Se queda en este dispositivo. No es un nivel, una calificación ni el resultado de una prueba.")}
             </p>
           </div>
         </header>
@@ -238,7 +238,7 @@ export function onClick(event, ctx) {
   if (b.hasAttribute("data-gc-finish")) {
     const sample = document.querySelector("[data-gc-sample]")?.value ?? state.sample;
     if (!checkinComplete(DATA.packs, state.answers)) {
-      announce(I.S("Answer all 14 items first.", "Primero responde las 14 preguntas."));
+      announce(I.S("Answer all 14 questions first.", "Primero responde las 14 preguntas."));
       return true;
     }
     save({ ...state, sample: sample.slice(0, 2000), finished: true, date: todayISO() });

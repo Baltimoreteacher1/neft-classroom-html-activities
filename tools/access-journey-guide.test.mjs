@@ -222,7 +222,7 @@ test("the page states pacing, supports, evidence rules, limits and a response fo
   const text = parse(render("en", { band: "6-8" })).body.textContent.replace(/\s+/g, " ");
   for (const d of [1, 2, 3, 4, 5]) assert.match(text, new RegExp(`Day ${d}\\.`));
   for (const s of cur.STEPS) assert.ok(text.includes(`about ${s.minutes} min`), `${s.id} minutes`);
-  assert.match(text, /completed with support/);
+  assert.match(text, /done with help/);
   assert.match(text, /on my own/i);
   assert.match(text, /renders no supports/);
   for (const k of [

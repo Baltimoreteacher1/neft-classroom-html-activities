@@ -4,7 +4,8 @@ import { art, sectionHead } from "./atlas.mjs";
 import { AREAS } from "./data.mjs";
 import { icon } from "./icons.mjs";
 import { postcardPanel, unitEntry } from "./postcards.mjs";
-import { ELD, esc, html, raw } from "./util.mjs";
+import { ELD, esc, gradeName, html, raw } from "./util.mjs";
+import { vocabCards } from "./words.mjs";
 
 // Math Fluency Lab crosswalk (docs/fluency-lab-crosswalk.json): grade-band deep links for the /content/math hub,
 // since lp/content/math has authored unit pages for Grade 6 only but the Lab itself is built out K-8.
@@ -145,7 +146,7 @@ function unitCard(u, level = 3, n = 0) {
   <div class="at-row-main">
   ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${unitPath(u)}">${u.title}</a>${raw(`</${h}>`)}
   <p>${u.summary}</p>
-  <div class="meta"><span class="chip">Grade ${u.grade}</span><span class="chip">${u.standard.code}</span><span class="chip teal">${u.eld}</span><span class="chip amber">${u.klu}</span></div>
+  <div class="meta"><span class="chip">${gradeName(u.grade)}</span><span class="chip">${u.standard.code}</span><span class="chip teal">${u.eld}</span><span class="chip amber">${u.klu}</span></div>
   </div>
   <span class="at-row-go" aria-hidden="true"><span data-i18n="at.open">Open</span> →</span>
 </article>`;
@@ -203,8 +204,8 @@ ${sectionHead({ id: "scope", eyebrow: { t: "By grade", k: "at.content.scope" }, 
   <ol class="at-track">${span.map((g) => {
     const n = units.filter((u) => u.grade === g).length;
     return n
-      ? html`<li><a class="at-stop has-units" href="/content/${a.slug}/grade-${g}/"><span class="at-stop-n">${n}</span><span class="at-stop-g">Grade ${g}</span><span class="visually-hidden">: ${n} ${n === 1 ? "unit" : "units"}</span></a></li>`
-      : html`<li><span class="at-stop"><span class="at-stop-n" aria-hidden="true">–</span><span class="at-stop-g">Grade ${g}</span><span class="visually-hidden">: no units yet</span></span></li>`;
+      ? html`<li><a class="at-stop has-units" href="/content/${a.slug}/grade-${g}/"><span class="at-stop-n">${n}</span><span class="at-stop-g">${gradeName(g)}</span><span class="visually-hidden">: ${n} ${n === 1 ? "unit" : "units"}</span></a></li>`
+      : html`<li><span class="at-stop"><span class="at-stop-n" aria-hidden="true">–</span><span class="at-stop-g">${gradeName(g)}</span><span class="visually-hidden">: no units yet</span></span></li>`;
   })}</ol></li>`;
   })}</ol></section>
 <section class="at-section" aria-labelledby="organized">
@@ -241,13 +242,13 @@ export function areaPage(data, a) {
   const grades = [...new Set(units.map((u) => u.grade))].sort((x, y) => x - y);
   return html`<div class="wrap at-main">
 ${a.slug === "math" ? fluencyLabBlock() : ""}
-${grades.map((g) => html`<section class="at-section"><h2 class="atlas-display-md"><a href="/content/${a.slug}/grade-${g}/">Grade ${g}</a></h2><div class="at-ledger at-ledger--pair">${units.filter((u) => u.grade === g).map((u) => unitCard(u))}</div></section>`)}
+${grades.map((g) => html`<section class="at-section"><h2 class="atlas-display-md"><a href="/content/${a.slug}/grade-${g}/">${gradeName(g)}</a></h2><div class="at-ledger at-ledger--pair">${units.filter((u) => u.grade === g).map((u) => unitCard(u))}</div></section>`)}
 </div>`;
 }
 
 export const gradeHero = (a, grade, count) => ({
   eyebrow: a.label,
-  title: [`Grade ${grade} ${a.label.toLowerCase() === "math" ? "math" : a.label}`],
+  title: [`${gradeName(grade)} ${a.label.toLowerCase() === "math" ? "math" : a.label}`],
   size: "lg",
   lede: `${count} ${count === 1 ? "unit" : "units"}. Open a unit to find key words, sentence frames and an activity.`,
   scene: SUBJECT_ART[a.slug],
@@ -283,21 +284,65 @@ ${
 }
 ${
   prereq?.skill
-    ? html`<p class="muted">Back up a grade: <a href="${prereq.deepLink}">${prereq.skill.label} (Grade ${prereq.skill.grade})</a>. ${prereq.note}</p>`
+    ? html`<p class="muted">Back up a grade: <a href="${prereq.deepLink}">${prereq.skill.label} (${gradeName(prereq.skill.grade)})</a>. ${prereq.note}</p>`
     : prereq?.note
       ? html`<p class="muted">${prereq.note}</p>`
       : ""
 }
 ${
   fl.forwardLink
-    ? html`<p class="muted">${fl.forwardLink.note} <a href="${fl.forwardLink.deepLink}">${fl.forwardLink.skill.label} (Grade ${fl.forwardLink.skill.grade})</a>.</p>`
+    ? html`<p class="muted">${fl.forwardLink.note} <a href="${fl.forwardLink.deepLink}">${fl.forwardLink.skill.label} (${gradeName(fl.forwardLink.skill.grade)})</a>.</p>`
     : ""
 }
 <p class="muted">${fl.writingStudio.note}</p>
 </section>`;
 }
 
-export function unitPage(u) {
+/**
+ * The student's part of a unit page: the words, the sentences, the problems and where to practice, all from the unit's
+ * own data. The rest of the page is the teacher's plan. Screen only, so a teacher's printout is the plan alone.
+ */
+function studentSection(u, words) {
+  const steps = [
+    ["L1-2", "unit.st.level1", "Start here"],
+    ["L3-4", "unit.st.level2", "Say more"],
+    ["L5-6", "unit.st.level3", "Challenge"],
+  ];
+  const problems = u.activity.problems || [];
+  const go =
+    u.fluencyLab?.deepLink ||
+    u.fluencyLab?.nextStepSkills?.[0]?.deepLink ||
+    u.crossLinks?.[0]?.href;
+  return html`<section class="section unit-student no-print" aria-labelledby="unitStudent" data-no-wordpop>
+<div class="unit-student-head"><h2 id="unitStudent" data-i18n="unit.st.title">Students: start here</h2>
+<a class="btn secondary" href="#unitTeacher" data-i18n="unit.st.toPlan">Teachers: go to the lesson plan</a></div>
+<h3 data-i18n="unit.st.words">1. Learn the words</h3>
+<p data-i18n="unit.st.wordsHow">Look at the picture. Listen to the word. Then say it.</p>
+${vocabCards(words)}
+<h3 data-i18n="unit.st.say">2. Say it</h3>
+<p data-i18n="unit.st.sayHow">Pick a sentence. Fill in the blank. Say it to a partner.</p>
+<div class="grid cols-3">${steps.map(
+    ([k, key, label], i) =>
+      html`<div class="band b${i + 1}"><h4 class="h4" data-i18n="${key}">${label}</h4><ul class="unit-frames">${u.frames[
+        k
+      ].map(
+        (f) =>
+          html`<li><span>${f}</span><button type="button" class="lp-vocab-hear" data-say="${f.replace(/_{2,}/g, "blank")}" aria-label="Hear the sentence" data-i18n-label="unit.st.hear">${raw(icon("speaker"))}</button></li>`,
+      )}</ul></div>`,
+  )}</div>
+${
+  problems.length
+    ? html`<h3 data-i18n="unit.st.try">3. Try it</h3>
+<p data-i18n="unit.st.tryHow">Answer first. Then open the answer and check.</p>
+<ol class="unit-try">${problems.map((p) => html`<li>${p.prompt}<details class="accordion"><summary><span data-i18n="unit.st.check">Check my answer</span></summary><div class="body">${p.answer}</div></details></li>`)}</ol>`
+    : ""
+}
+${go ? html`<p class="btn-row"><a class="btn" href="${go}">${raw(icon("game"))} <span data-i18n="unit.st.practice">Practice this skill</span></a></p>` : ""}
+</section>
+<div class="unit-teacher-head" id="unitTeacher" tabindex="-1"><h2 data-i18n="unit.st.plan">Teacher lesson plan</h2></div>`;
+}
+
+export function unitPage(u, words) {
   const a = area(u.area);
   const bands = [
     ["L1-2", "Levels 1–2", "b1"],
@@ -306,7 +351,8 @@ export function unitPage(u) {
   ];
   const act = u.activity;
   return html`<div class="wrap at-main at-unit">
-<div class="print-only print-header"><span>${u.title} · Grade ${u.grade} ${a.label}</span><span>The Language Page</span></div>
+<div class="print-only print-header"><span>${u.title} · ${gradeName(u.grade)} ${a.label}</span><span>The Language Page</span></div>
+${studentSection(u, words)}
 <div class="btn-row no-print at-toolbar">
   <a class="btn" href="/tools/game-maker/?from=${esc(u.id)}" data-make-game>${raw(icon("game"))} Make this a game</a>
   <a class="btn secondary" href="/tools/activity-builder/?from=${esc(u.id)}">${raw(icon("blocks"))} Edit the activity</a>
@@ -337,7 +383,7 @@ ${[
 ${bands.map(([k, label, cls]) => html`<div class="band ${cls}"><h3 class="h4">${label}</h3><ul>${u.frames[k].map((f) => html`<li>${f}</li>`)}</ul></div>`)}
 </div></section>
 
-<section class="section"><h2>Key vocabulary</h2><div class="table-wrap"><table>
+<section class="section"><h2 id="unitVocab">Key vocabulary</h2><div class="table-wrap" tabindex="0" role="region" aria-labelledby="unitVocab"><table>
 <thead><tr><th scope="col">Word</th><th scope="col">Tier</th><th scope="col">Meaning</th><th scope="col">Spanish</th><th scope="col">Cognate</th><th scope="col">Word parts</th></tr></thead>
 <tbody>${u.vocabulary.map((v) => html`<tr><td><strong>${v.term}</strong></td><td>${v.tier}</td><td>${v.definition}</td><td lang="es">${v.es}</td><td>${v.cognate ? "Yes" : "No"}</td><td>${v.morphology}</td></tr>`)}</tbody>
 </table></div></section>
@@ -359,7 +405,7 @@ ${postcardPanel(unitEntry(u))}
 }
 
 export const unitHero = (u) => ({
-  eyebrow: `${area(u.area).label} · Grade ${u.grade}`,
+  eyebrow: `${area(u.area).label} · ${gradeName(u.grade)}`,
   title: [u.title],
   size: "lg",
   lede: u.summary,

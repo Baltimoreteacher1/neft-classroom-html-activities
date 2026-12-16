@@ -30,8 +30,8 @@ const MOOD_WORD = {
   neutral: ["No change yet", "Sin cambios todavía"],
 };
 const NEUTRAL_TEXT = [
-  "Nothing has changed yet. Try a control to see what happens.",
-  "Todavía no ha cambiado nada. Prueba un control para ver qué pasa.",
+  "Nothing has changed yet. Tap a button. See what happens.",
+  "Todavía no ha cambiado nada. Toca un botón. Mira qué pasa.",
 ];
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(n) || 0));
 const plural = (n, one, many) => (n === 1 ? one : many);
@@ -52,7 +52,7 @@ function stepsHTML(I, task, state) {
         `${Math.min(c.examined, task.collect)} de ${task.collect}`,
       ),
     ],
-    [c.manipulated, I.T("Try a control", "Prueba un control"), ""],
+    [c.manipulated, I.T("Change something", "Cambia algo"), ""],
     [c.explained, I.T("Explain", "Explica"), ""],
   ];
   return html`<ol class="sc-steps">
@@ -150,13 +150,13 @@ function instructionHTML(I, task, feedback) {
   if (!task.instruction) return "";
   return html`<section class="sc-controls" aria-labelledby="sc-instruction-h">
     <h3 id="sc-instruction-h">${I.T("Give an instruction", "Da una instrucción")}</h3>
-    <p>${I.T("Tell your partner what to do. Notice what happens when the object is unclear.", "Dile a tu compañero qué hacer. Observa qué pasa cuando el objeto no está claro.")}</p>
+    <p>${I.T("Tell your partner what to do. What happens when you do not name the object?", "Dile a tu compañero qué hacer. ¿Qué pasa cuando no nombras el objeto?")}</p>
     <label for="sc-instruction-action">${I.T("Action", "Acción")}</label>
     <select id="sc-instruction-action" data-sc-instruction-action lang="en"><option value="close">Close</option><option value="open">Open</option></select>
     <label for="sc-instruction-target">${I.T("Object", "Objeto")}</label>
     <select id="sc-instruction-target" data-sc-instruction-target lang="en">${task.instruction.targets.map((target) => html`<option value="${target.id}">${target.label}</option>`)}</select>
     <button type="button" class="btn btn-secondary" data-sc-instruct>${I.T("Ask your partner", "Pide a tu compañero")}</button>
-    ${feedback ? html`<p role="status" tabindex="-1" data-sc-instruction-feedback>${feedback === "followed" ? I.T("Your partner followed the instruction. Compare the scene with what you asked.", "Tu compañero siguió la instrucción. Compara la escena con lo que pediste.") : I.T("Which opening do you mean? Name the object so your partner can act.", "¿A qué abertura te refieres? Nombra el objeto para que tu compañero pueda actuar.")}</p>` : ""}
+    ${feedback ? html`<p role="status" tabindex="-1" data-sc-instruction-feedback>${feedback === "followed" ? I.T("Your partner did what you said. Look at the scene. Is it what you wanted?", "Tu compañero hizo lo que dijiste. Mira la escena. ¿Es lo que querías?") : I.T("Which opening do you mean? Name the object for your partner.", "¿A qué abertura te refieres? Nombra el objeto para tu compañero.")}</p>` : ""}
   </section>`;
 }
 
@@ -168,17 +168,17 @@ function descriptionHTML(I, task, data) {
   const labelFor = (dimension, id) => dimension.options.find((option) => option.id === id)?.label || "";
   let feedback = "";
   if (result) {
-    if (!result.count) feedback = I.T("Choose at least one detail, then ask your partner again.", "Elige al menos un detalle y vuelve a preguntarle a tu compañero.");
-    else if (!result.matches.length) feedback = I.T("No specimen matches every detail. Compare your words with your observations and revise.", "Ninguna muestra coincide con todos los detalles. Compara tus palabras con tus observaciones y revísalas.");
-    else if (result.matches.length > 1) feedback = I.T(`${result.matches.length} specimens fit. Which additional observation would distinguish the leaf?`, `${result.matches.length} muestras coinciden. ¿Qué otra observación distinguiría la hoja?`);
-    else if (result.matches[0] === result.target) feedback = I.T("One specimen fits, and it matches the observed leaf. Explain which details made your description clear.", "Una muestra coincide y corresponde a la hoja observada. Explica qué detalles aclararon tu descripción.");
-    else feedback = I.T("One specimen fits your words, but it is not the observed leaf. Compare the details with the field notebook and revise.", "Una muestra coincide con tus palabras, pero no es la hoja observada. Compara los detalles con el cuaderno y revísalos.");
+    if (!result.count) feedback = I.T("Choose one or more details. Then ask your partner again.", "Elige uno o más detalles. Luego pregúntale otra vez a tu compañero.");
+    else if (!result.matches.length) feedback = I.T("No leaf matches every detail. Look at your notes again. Then change your words.", "Ninguna hoja coincide con todos los detalles. Mira tus notas otra vez. Luego cambia tus palabras.");
+    else if (result.matches.length > 1) feedback = I.T(`${result.matches.length} leaves match. What other detail would help find the right one?`, `${result.matches.length} hojas coinciden. ¿Qué otro detalle ayudaría a encontrar la correcta?`);
+    else if (result.matches[0] === result.target) feedback = I.T("You found the leaf. Which details made your words clear?", "Encontraste la hoja. ¿Qué detalles hicieron claras tus palabras?");
+    else feedback = I.T("One leaf fits your words, but it is not the right leaf. Look at your notebook. Then change the details.", "Una hoja coincide con tus palabras, pero no es la correcta. Mira tu cuaderno. Luego cambia los detalles.");
   }
   return html`<section class="sc-controls" aria-labelledby="sc-description-h">
     <h3 id="sc-description-h">${I.T("Describe the missing leaf", "Describe la hoja que falta")}</h3>
-    <p>${I.T("Use your observations to describe the leaf. Your partner will find every specimen that fits your words.", "Usa tus observaciones para describir la hoja. Tu compañero buscará todas las muestras que coincidan con tus palabras.")}</p>
+    <p>${I.T("Use what you saw. Describe the leaf. Your partner will find every leaf that fits your words.", "Usa lo que viste. Describe la hoja. Tu compañero buscará todas las hojas que coincidan con tus palabras.")}</p>
     ${config.dimensions.map((dimension) => html`<label for="sc-desc-${dimension.id}" lang="en">${dimension.label}</label><select id="sc-desc-${dimension.id}" data-sc-description="${dimension.id}"><option value="">${I.T("No detail yet", "Sin detalle todavía")}</option>${dimension.options.map((option) => html`<option value="${option.id}" ${selected[dimension.id] === option.id ? "selected" : ""}>${option.label}</option>`)}</select>`)}
-    <button type="button" class="btn btn-secondary" data-sc-match-description>${I.T("Show matching specimens", "Mostrar muestras coincidentes")}</button>
+    <button type="button" class="btn btn-secondary" data-sc-match-description>${I.T("Show the leaves that match", "Mostrar las hojas que coinciden")}</button>
     ${result ? html`<div role="status" tabindex="-1" data-sc-description-result><p>${feedback}</p></div>` : ""}
     <ul class="sc-notes" aria-label="${I.S("Specimen descriptions", "Descripciones de las muestras")}">${config.specimens.map((specimen) => html`<li class="sc-note"><div><strong lang="en">${specimen.label}</strong><p lang="en">${config.dimensions.map((dimension) => labelFor(dimension, specimen[dimension.id])).join(" · ")}</p><p>${result ? (result.matches.includes(specimen.id) ? I.T("Fits your description", "Coincide con tu descripción") : I.T("Does not fit", "No coincide")) : ""}</p></div></li>`)}</ul>
   </section>`;
@@ -192,14 +192,14 @@ function causeCompareHTML(I, task, data) {
   const result = data?.causeResult;
   return html`<section class="sc-controls" aria-labelledby="sc-cause-h">
     <h3 id="sc-cause-h">${I.T("Predict and compare", "Predice y compara")}</h3>
-    <p>${task.causalPrompt ? I.T(...task.causalPrompt) : I.T("Choose one change, predict the result, then run the model. Compare what changed with what stayed the same.", "Elige un cambio, predice el resultado y ejecuta el modelo. Compara lo que cambió con lo que permaneció igual.")}</p>
+    <p>${task.causalPrompt ? I.T(...task.causalPrompt) : I.T("Choose one change. Guess what will happen. Then run the model. What changed? What stayed the same?", "Elige un cambio. Adivina qué pasará. Luego ejecuta el modelo. ¿Qué cambió? ¿Qué quedó igual?")}</p>
     <label for="sc-cause-case">${I.T("Test", "Prueba")}</label>
     <select id="sc-cause-case" data-sc-cause-case lang="en">${cases.map((item) => html`<option value="${item.id}" ${selectedCase === item.id ? "selected" : ""}>${item.label}</option>`)}</select>
     <label for="sc-cause-predict">${I.T("My prediction after the change", "Mi predicción después del cambio")}</label>
     <select id="sc-cause-predict" data-sc-cause-predict><option value="">${I.T("Choose a prediction", "Elige una predicción")}</option>${task.causalPredictions.map((option) => html`<option value="${option.key}" lang="en" ${prediction === option.key ? "selected" : ""}>${option.label}</option>`)}</select>
     <button type="button" class="btn btn-secondary" data-sc-cause-run>${I.T("Run the comparison", "Ejecuta la comparación")}</button>
-    ${data?.causeError ? html`<p role="status" tabindex="-1" data-sc-cause-result>${I.T("Choose a prediction before running the comparison.", "Elige una predicción antes de ejecutar la comparación.")}</p>` : ""}
-    ${result ? html`<div role="status" tabindex="-1" data-sc-cause-result><p><strong>${I.T("Before:", "Antes:")}</strong> <span lang="en">${result.before}</span></p><p><strong>${I.T("After:", "Después:")}</strong> <span lang="en">${result.after}</span></p><p lang="en">${result.held}</p><p>${result.matched ? I.T("The model matches your prediction. Explain how the evidence supports it.", "El modelo coincide con tu predicción. Explica cómo la evidencia la apoya.") : I.T("The model differs from your prediction. Compare the results and revise your explanation.", "El modelo difiere de tu predicción. Compara los resultados y revisa tu explicación.")}</p><p>${I.T("What changed? What stayed the same? Use both observations to explain your reasoning.", "¿Qué cambió? ¿Qué permaneció igual? Usa ambas observaciones para explicar tu razonamiento.")}</p></div>` : ""}
+    ${data?.causeError ? html`<p role="status" tabindex="-1" data-sc-cause-result>${I.T("First, choose what you think will happen.", "Primero elige lo que crees que pasará.")}</p>` : ""}
+    ${result ? html`<div role="status" tabindex="-1" data-sc-cause-result><p><strong>${I.T("Before:", "Antes:")}</strong> <span lang="en">${result.before}</span></p><p><strong>${I.T("After:", "Después:")}</strong> <span lang="en">${result.after}</span></p><p lang="en">${result.held}</p><p>${result.matched ? I.T("Your guess matches the model. Tell what you saw that shows it.", "Tu idea coincide con el modelo. Di qué viste que lo muestra.") : I.T("The model does not match your guess. Look at what happened. Then change your explanation.", "El modelo no coincide con tu idea. Mira lo que pasó. Luego cambia tu explicación.")}</p><p>${I.T("What changed? What stayed the same? Use both to explain your idea.", "¿Qué cambió? ¿Qué quedó igual? Usa las dos cosas para explicar tu idea.")}</p></div>` : ""}
   </section>`;
 }
 
@@ -209,13 +209,13 @@ function procedureHTML(I, task, data) {
   const result = data?.procedureResult;
   return html`<section class="sc-controls" aria-labelledby="sc-procedure-h">
     <h3 id="sc-procedure-h">${I.T("Test your instructions", "Prueba tus instrucciones")}</h3>
-    <p>${I.T("Choose an ordered plan. Predict what each layer will do, then let the model follow your instructions. Compare another plan and revise your explanation.", "Elige un plan ordenado. Predice lo que hará cada capa y deja que el modelo siga tus instrucciones. Compara otro plan y revisa tu explicación.")}</p>
-    <label for="sc-procedure-plan">${I.T("Filter sequence", "Secuencia del filtro")}</label>
+    <p>${I.T("Choose a plan. Guess what each layer will do. Then run the model. Try another plan. Then change your explanation if you need to.", "Elige un plan. Adivina qué hará cada capa. Luego ejecuta el modelo. Prueba otro plan. Luego cambia tu explicación si hace falta.")}</p>
+    <label for="sc-procedure-plan">${I.T("Order of the filter layers", "Orden de las capas del filtro")}</label>
     <select id="sc-procedure-plan" data-sc-procedure-plan><option value="">${I.T("Choose a plan", "Elige un plan")}</option>${task.procedurePlans.map((plan) => html`<option value="${plan.id}" lang="en" ${selected === plan.id ? "selected" : ""}>${plan.label}</option>`)}</select>
     <button type="button" class="btn btn-secondary" data-sc-procedure-run>${I.T("Follow the plan", "Seguir el plan")}</button>
     ${data?.procedureError ? html`<p role="status" tabindex="-1" data-sc-procedure-result>${I.T("Choose a plan first.", "Primero elige un plan.")}</p>` : ""}
-    ${result ? html`<div role="status" tabindex="-1" data-sc-procedure-result><p>${I.T("The model follows these steps:", "El modelo sigue estos pasos:")}</p><ol lang="en">${result.steps.map((step) => html`<li>${step}</li>`)}</ol><p><strong>${I.T("Model result:", "Resultado del modelo:")}</strong> <span lang="en">${result.result}</span></p><p>${I.T("Which layer changed the result? Use the observations to explain your choice.", "¿Qué capa cambió el resultado? Usa las observaciones para explicar tu elección.")}</p></div>` : ""}
-    <p>${I.T("Clear-looking water is not necessarily safe to drink. This model does not test for germs or all contaminants.", "El agua que parece clara no necesariamente es potable. Este modelo no detecta microbios ni todos los contaminantes.")}</p>
+    ${result ? html`<div role="status" tabindex="-1" data-sc-procedure-result><p>${I.T("The model follows these steps:", "El modelo sigue estos pasos:")}</p><ol lang="en">${result.steps.map((step) => html`<li>${step}</li>`)}</ol><p><strong>${I.T("Model result:", "Resultado del modelo:")}</strong> <span lang="en">${result.result}</span></p><p>${I.T("Which layer changed the result? Use what you saw to explain.", "¿Qué capa cambió el resultado? Usa lo que viste para explicarlo.")}</p></div>` : ""}
+    <p>${I.T("Water can look clear. But it is not necessarily safe to drink. This model does not test for germs. It does not test for everything that can be in the water.", "El agua puede verse clara. Pero no siempre es segura para beber. Este modelo no busca microbios. Tampoco busca todo lo que puede haber en el agua.")}</p>
   </section>`;
 }
 
@@ -272,7 +272,7 @@ function lockedHTML(I, task, state) {
 function supportsHTML(I, env) {
   if (env.independent)
     return html`<p class="sc-own">
-      ${icon("star")}${I.T("On my own: no frames, word help or hints.", "Por mi cuenta: sin marcos, ayuda con palabras ni pistas.")}
+      ${icon("star")}${I.T("On my own: no sentence starters, word help or hints.", "Por mi cuenta: sin inicios de oración, ayuda con palabras ni pistas.")}
     </p>`;
   const helps = helpsOf(env);
   const frames = env.pack.frames?.[env.support] || [];
@@ -280,7 +280,7 @@ function supportsHTML(I, env) {
   return html`${
     frames.length
       ? html`<details class="sc-help" ${helps.includes("frames") ? "open" : ""}>
-          <summary data-sc-help="frames">${I.T("Sentence frames", "Marcos de oraciones")}</summary>
+          <summary data-sc-help="frames">${I.T("Sentence starters", "Inicios de oración")}</summary>
           <ul class="sc-frames">
             ${frames.map((f) => html`<li><button type="button" class="sc-frame" lang="en" data-sc-frame="${f}">${f}</button></li>`)}
           </ul>
@@ -323,7 +323,7 @@ function replyHTML(I, task, env, state) {
           <summary data-sc-help="hint">${I.T("Hint", "Pista")}</summary>
           <p lang="en">
             <span lang="${I.spanish ? "es" : "en"}"
-              >${I.T("A stronger answer adds:", "Una respuesta más fuerte agrega:")}</span
+              >${I.T("To make your answer stronger, add:", "Para mejorar tu respuesta, agrega:")}</span
             >
             ${ex.hint.text}
           </p>
@@ -361,7 +361,7 @@ ${env.data?.draft2 || ""}</textarea
     </div>
     ${second}
     <p class="sc-finished" role="status">
-      ${icon("check")}${I.T("Your explanation was sent and answered. Continue to the next step whenever you are ready.", "Enviaste tu explicación y recibiste respuesta. Pasa al siguiente paso cuando quieras.")}
+      ${icon("check")}${I.T("You sent your idea, and your partner answered. Now go to the next step.", "Enviaste tu idea y tu compañero respondió. Ahora ve al siguiente paso.")}
     </p>`;
 }
 
@@ -405,8 +405,8 @@ ${draft}</textarea>
 /** Plain text (never markup) so the live counter can be updated with textContent. */
 const wordsLine = (I, n, min) =>
   I.S(
-    `${n} ${plural(n, "word", "words")} so far. Aim for about ${min}.`,
-    `${n} ${plural(n, "palabra", "palabras")} hasta ahora. Intenta escribir unas ${min}.`,
+    `You have ${n} ${plural(n, "word", "words")}. Try to write about ${min}.`,
+    `Tienes ${n} ${plural(n, "palabra", "palabras")}. Intenta escribir unas ${min}.`,
   );
 
 /** The whole DISCOVER step as markup. `task` is env.pack.discover. */

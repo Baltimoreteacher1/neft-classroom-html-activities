@@ -575,8 +575,8 @@ async function build(stage, ctx, cfg0, signal) {
             {},
             el("strong", {}, tr("Yes ✓ ", "Sí ✓ ")),
             tr(
-              "Your marks match the problem. The answer is still yours to find.",
-              "Tus marcas coinciden con el problema. Hallar la respuesta sigue siendo tu tarea.",
+              "Your marks match the problem. Now find the answer.",
+              "Tus marcas coinciden con el problema. Ahora busca la respuesta.",
             ),
           )
         : null,

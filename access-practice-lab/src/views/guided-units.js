@@ -69,13 +69,13 @@ export async function render(ctx) {
       ])}
       <section class="gu-page" aria-labelledby="guTitle">
         <header class="gu-hero">
-          <p class="eyebrow">${I.T("Curated 5-Step Sequences", "Secuencias guiadas de 5 pasos")}</p> <!-- ES-REVIEW -->
+          <p class="eyebrow">${I.T("Five steps in each unit", "Cinco pasos en cada unidad")}</p> <!-- ES-REVIEW -->
           <h1 id="guTitle" tabindex="-1">${I.T("Guided Units", "Unidades guiadas")}</h1>
-          <p class="lead">${I.T("Follow a focused five-step sequence across listening, reading, writing, and speaking at your own pace.", "Sigue una secuencia enfocada de cinco pasos de escuchar, leer, escribir y hablar a tu propio ritmo.")}</p>
+          <p class="lead">${I.T("Listen, read, write and speak. Do five steps in order. Take your time.", "Escucha, lee, escribe y habla. Haz cinco pasos en orden. Tómate tu tiempo.")}</p>
         </header>
         ${rec?.unit ? html`<div class="gu-rec">
           <div class="gu-rec-copy">
-            <p class="gu-rec-kicker">${icon("sparkle")} ${I.T("Next Recommended Unit", "Siguiente unidad recomendada")}</p> <!-- ES-REVIEW -->
+            <p class="gu-rec-kicker">${icon("sparkle")} ${I.T("Try this unit next", "Sigue con esta unidad")}</p> <!-- ES-REVIEW -->
             <h2><a href="${BASE}/guided-units/${rec.unit.id}?grades=${ctx.band}">${I.T(...rec.unit.title)}</a></h2>
             <p class="fine">${I.T(rec.reasonEn, rec.reasonEs)}</p>
           </div>
@@ -92,7 +92,7 @@ export async function render(ctx) {
               </p>
               <h2><a href="${BASE}/guided-units/${u.id}?grades=${ctx.band}">${I.T(...u.title)}</a></h2>
               <p class="fine">${I.T(...u.summary)}</p>
-              <a class="btn small gu-card-go" href="${BASE}/guided-units/${u.id}?grades=${ctx.band}">${I.T("Start sequence", "Empezar secuencia")} ${icon("arrow-right")}</a>
+              <a class="btn small gu-card-go" href="${BASE}/guided-units/${u.id}?grades=${ctx.band}">${I.T("Start the steps", "Empezar los pasos")} ${icon("arrow-right")}</a>
             </article>`;
           })}
         </div>

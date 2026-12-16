@@ -82,7 +82,7 @@ export function nextForLesson(pack, slug, index) {
 export function contextHTML(I, unit, { lesson, focused, wholeHref }) {
   return html`<div
     class="twr-context"
-    aria-label="${I.S("Where this practice comes from", "De dónde viene esta práctica")}"
+    aria-label="${I.S("This practice goes with your lessons", "Esta práctica va con tus lecciones")}"
   >
     <p class="twr-context-path">
       <span class="twr-context-chip is-subject"
@@ -106,7 +106,7 @@ export function contextHTML(I, unit, { lesson, focused, wholeHref }) {
     ${
       lesson && !focused
         ? html`<p class="twr-context-note">
-            ${I.T("This skill mixes sentences from several lessons. Each question shows the lesson it comes from.", "Esta destreza mezcla oraciones de varias lecciones. Cada pregunta muestra la lección de donde viene.")}
+            ${I.T("These sentences come from many lessons. Each question shows its lesson.", "Estas oraciones vienen de muchas lecciones. Cada pregunta muestra su lección.")}
           </p>`
         : ""
     }
@@ -115,7 +115,7 @@ export function contextHTML(I, unit, { lesson, focused, wholeHref }) {
         ? html`<p class="twr-context-note">
             ${I.T("Only the questions from this lesson.", "Solo las preguntas de esta lección.")}
             <a href="${wholeHref}"
-              >${I.T("Practice the whole unit set", "Practicar el conjunto de toda la unidad")}</a
+              >${I.T("Practice all the lessons in this unit", "Practicar todas las lecciones de esta unidad")}</a
             >
           </p>`
         : ""

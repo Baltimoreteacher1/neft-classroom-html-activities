@@ -38,7 +38,7 @@ export function planHTML(I, t, cs) {
   const rec = cs.stages.plan || {};
   return html`<section class="panel sl-work sl-plan-build" aria-labelledby="slPlanVars">
       <h2 id="slPlanVars">
-        ${I.T("Set up a fair test: change one thing, keep the rest the same", "Prepara una prueba justa: cambia una cosa y mantén lo demás igual")}
+        ${I.T("Set up a fair test. Change one thing. Keep the rest the same.", "Prepara una prueba justa. Cambia una cosa. Deja lo demás igual.")}
       </h2>
       ${echoHTML(I, I.T("Your prediction", "Tu predicción"), cs.stages.hypothesis?.text)}
       <div class="slx-builder">
@@ -46,7 +46,7 @@ export function planHTML(I, t, cs) {
           ${t.caseDef.variables.map((v) => variableHTML(I, t.caseDef, v, rec))}
           <div class="field sl-field slx-trials">
             <label for="slf-plan-trials"
-              >${I.T("How many times will you repeat each test?", "¿Cuántas veces repetirás cada prueba?")}</label
+              >${I.T("How many times will you do each test?", "¿Cuántas veces harás cada prueba?")}</label
             >
             <input
               id="slf-plan-trials"

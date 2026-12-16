@@ -18,14 +18,14 @@ export function readHTML(I, quest, state) {
       status: "notyet",
       why: I.S(...last.feedback),
       evidence: `"${last.s}"`,
-      next: I.S("Read again and pin another sentence.", "Lee otra vez y fija otra oración."),
+      next: I.S("Read again. Then pin another sentence.", "Lee otra vez. Luego fija otra oración."),
     });
   else if (last && rd.done)
     fb = feedbackPanelHTML(I, {
       status: "right",
       why: I.S(
-        "Your board has the evidence that answers the question.",
-        "Tu tablero tiene la evidencia que responde la pregunta.",
+        "You found the sentences that answer the question.",
+        "Encontraste las oraciones que responden la pregunta.",
       ),
       next: I.S("The Writing Studio is open.", "El Estudio de escribir está abierto."),
     });
@@ -131,7 +131,7 @@ export function moveHTML(I, quest, state) {
     /></label>
     <label class="fd-field"
       ><span class="fd-label"
-        >${I.T("Rewrite the sentence with your appositive", "Reescribe la oración con tu aposición")}</span
+        >${I.T("Write the sentence again. Add your appositive.", "Escribe la oración otra vez. Añade tu aposición.")}</span
       ><input
         class="lp-control"
         type="text"
@@ -151,7 +151,7 @@ export function writeHTML(I, quest, state) {
     <div class="fd-main">
       <section class="fd-panel" aria-labelledby="fd-w1-h">
         <h2 id="fd-w1-h">
-          ${I.T("1. Plan with a sentence move", "1. Planea con una estrategia de oraciones")}
+          ${I.T("1. Plan your sentences", "1. Planea tus oraciones")}
         </h2>
         ${moveHTML(I, quest, state)}
         <ul
@@ -168,7 +168,7 @@ export function writeHTML(I, quest, state) {
         ${
           tier !== "expanding"
             ? html`<div class="fd-pframes">
-                <p class="fd-label">${I.T("Frames you can use", "Marcos que puedes usar")}</p>
+                <p class="fd-label">${I.T("Sentence starters you can use", "Inicios de oración que puedes usar")}</p>
                 <ul>
                   ${W.frames.map((f) => html`<li>${f}</li>`)}
                 </ul>
@@ -179,7 +179,7 @@ export function writeHTML(I, quest, state) {
           tier === "starting"
             ? html`<details class="fd-model">
                 <summary>
-                  ${I.T("See a model on a different topic", "Ver un modelo sobre otro tema")}
+                  ${I.T("See an example on a different topic", "Ver un ejemplo sobre otro tema")}
                 </summary>
                 <p>${W.model}</p>
               </details>`
@@ -193,11 +193,11 @@ export function writeHTML(I, quest, state) {
 ${para}</textarea>
         </label>
         <p class="fine" data-fd-wordcount>
-          ${I.T(`${M.countWords(para)} words · publishing opens at ${M.minWords(quest)} words and ${W.minSentences || 3} sentences`, `${M.countWords(para)} palabras · puedes publicar con ${M.minWords(quest)} palabras y ${W.minSentences || 3} oraciones`)}
+          ${I.T(`${M.countWords(para)} words · you need ${M.minWords(quest)} words and ${W.minSentences || 3} sentences to publish`, `${M.countWords(para)} palabras · necesitas ${M.minWords(quest)} palabras y ${W.minSentences || 3} oraciones para publicar`)}
         </p>
         <h3>${I.T("Checklist", "Lista")}</h3>
         <p class="fine">
-          ${I.T("The checklist only notices words it can see. It does not grade your ideas.", "La lista solo nota las palabras que puede ver. No califica tus ideas.")}
+          ${I.T("The checklist only looks for words. It does not grade your ideas.", "La lista solo busca palabras. No califica tus ideas.")}
         </p>
         <ul class="fd-checklist" data-fd-checklist>
           ${checklistHTML(I, M.paragraphChecks(quest, state))}
@@ -237,7 +237,7 @@ export function resourcesHTML(I, quest, state) {
   return html`${satchelHTML(I, quest, state)}
     <section class="fd-board is-small" aria-labelledby="fd-ev-h">
       <h2 id="fd-ev-h">
-        ${icon("evidence")} ${I.T("Your pinned evidence", "Tu evidencia fijada")}
+        ${icon("evidence")} ${I.T("The sentences you pinned", "Las oraciones que fijaste")}
       </h2>
       <ul>
         ${pins.map((p) => html`<li class="fd-card is-pinned"><i class="fd-tack" aria-hidden="true"></i>${p.s}</li>`)}
@@ -259,7 +259,7 @@ export function posterHTML(I, quest, state) {
   return html`<section class="fd-published" aria-labelledby="fd-pub-h">
     <h2 id="fd-pub-h">${I.T("Published!", "¡Publicado!")}</h2>
     <p>
-      ${I.T("All four studios are lit. Here is your poster. Finishing the quest shows your work; it is not a score.", "Los cuatro estudios están encendidos. Aquí está tu póster. Terminar la misión muestra tu trabajo; no es una calificación.")}
+      ${I.T("You finished all four studios. Here is your poster. It shows your work. It is not a score.", "Terminaste los cuatro estudios. Aquí está tu póster. Muestra tu trabajo. No es una calificación.")}
     </p>
     <div class="fd-poster-stage" data-fd-parallax>
       <article class="fd-poster" data-fd-poster>

@@ -457,7 +457,7 @@ test("a supported finish is recorded supported; On my own finishes independent; 
   const a = makeHarness();
   await finishStep(a, "build");
   assert.equal(a.step("build").stage, "supported");
-  assert.match(a.text(), /Done with support/);
+  assert.match(a.text(), /Done with help/);
 
   const b = makeHarness();
   await finishStep(b, "build", { own: true });
@@ -515,7 +515,7 @@ test("jumping ahead is allowed and shows a gentle note linking to the earlier st
   await h.go("communicate");
   const note = h.q(".jr-note");
   assert.ok(note, "note shown");
-  assert.match(note.textContent, /This builds on Step 1: Discover/);
+  assert.match(note.textContent, /First, try Step 1: Discover/);
   assert.match(note.querySelector("a").getAttribute("href"), /\/journey\/m08\/discover/);
   assert.equal(h.q("[data-journey-engine]") !== null, true, "engine still runs");
   await finishStep(h, "discover");
@@ -538,7 +538,7 @@ test("rail links only reached steps, marks the current one, and says the status 
   const linked = rail.map((li) => li.querySelector("a") !== null);
   assert.deepEqual(linked, [true, true, false, false, false, false]);
   assert.equal(h.q("[aria-current=step]").dataset.jrRail, "understand");
-  assert.match(rail[0].textContent, /Done with support/);
+  assert.match(rail[0].textContent, /Done with help/);
   assert.match(rail[1].textContent, /In progress|Not started/);
   assert.match(rail[3].textContent, /Not started/);
   assert.equal(rail[0].querySelectorAll("svg").length >= 2, true, "icon and status icon");
@@ -554,7 +554,7 @@ test("the complete panel always has a primary forward link, at most two alternat
   assert.match(next.getAttribute("href"), /\/journey\/m01\/discover|\/journey\/m08\/understand/);
   assert.ok(h.qa(".jr-alts a").length <= 2);
   assert.ok(h.q("[data-jr-repeat]"));
-  assert.match(h.q(".jr-facts").textContent, /You looked into the situation/);
+  assert.match(h.q(".jr-facts").textContent, /You looked at the situation/);
   assert.match(h.q(".jr-reason").textContent, /Next is/);
   assert.equal(h.log.announce.at(-1), "Step complete.");
 });
@@ -617,8 +617,8 @@ test("a finished mission shows the mission-complete block with the right wording
   await helped.go("show");
   await helped.click("[data-jr-help-toggle]");
   await helped.finishPart();
-  assert.match(helped.text(), /Mission complete: Completed with support/);
-  assert.match(helped.q(".jr-mission-done").textContent, /repeat Show on your own/);
+  assert.match(helped.text(), /Mission complete: Done with help/);
+  assert.match(helped.q(".jr-mission-done").textContent, /do Show again on your own/);
 });
 
 test("revisit: a done step shows the Repeat offer and does not re-run; Repeat starts fresh and keeps the first try", async () => {

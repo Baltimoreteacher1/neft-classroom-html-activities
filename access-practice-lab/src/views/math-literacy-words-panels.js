@@ -469,8 +469,8 @@ function check(L) {
     [
       "question",
       tr(
-        "My answer responds to the question sentence.",
-        "Mi respuesta responde a la oración de la pregunta.",
+        "My answer matches the question.",
+        "Mi respuesta corresponde a la pregunta.",
       ),
     ],
     [
@@ -501,8 +501,8 @@ function check(L) {
       "p",
       { class: "mlw-tip" },
       pr({
-        en: "Ticking is for you. Nothing is scored.",
-        es: "Marcar es para ti. Nada se califica.",
+        en: "These checks are for you. There is no score.",
+        es: "Estas marcas son para ti. No hay puntaje.",
       }),
     ),
     nextBtn(L, "write"),
@@ -603,11 +603,11 @@ function write(L) {
       "p",
       { class: "mlw-tip" },
       tr(
-        "Writing is optional. Choose a support level that helps you.",
-        "Escribir es opcional. Elige el nivel de apoyo que te ayude.",
+        "You can skip the writing. Choose how much help you want.",
+        "Puedes saltar la escritura. Elige cuánta ayuda quieres.",
       ),
     ),
-    el("p", {}, el("label", { for: "mlw-level" }, tr("Support level", "Nivel de apoyo")), levelSel),
+    el("p", {}, el("label", { for: "mlw-level" }, tr("How much help", "Cuánta ayuda")), levelSel),
     el("p", { class: "fine" }, pr(g.bandLabel), " · ", pr(g.what)),
     el("p", { class: "fine" }, pr(g.note)),
     el("p", { class: "mlw-prompt" }, el("strong", {}, tr("Question:", "Pregunta:")), pr(g.prompt)),

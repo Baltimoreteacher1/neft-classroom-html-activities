@@ -54,7 +54,7 @@ function asksHTML(task, I) {
 export function sayHTML(task, work, I, flags) {
   return html`<div class="pw-say">
     <p>
-      ${I.T("Say your idea out loud first. Talk about the picture with a grown-up or a friend, or by yourself.", "Primero di tu idea en voz alta. Habla del dibujo con un adulto o un amigo, o tú solo.")}
+      ${I.T("Look at the picture. Say your idea out loud. You can tell a grown-up, a friend or yourself.", "Mira el dibujo. Di tu idea en voz alta. Puedes decírsela a un adulto, a un amigo o a ti mismo.")}
     </p>
     ${asksHTML(task, I)}
     <div class="pw-record">
@@ -88,12 +88,12 @@ export function sayHTML(task, work, I, flags) {
         ${
           flags.canRecord
             ? I.T(
-                "Recordings stay in this tab only. They are not saved or sent.",
-                "Las grabaciones se quedan solo en esta pestaña. No se guardan ni se envían.",
+                "Your voice stays on this page. We do not save it or send it.",
+                "Tu voz se queda en esta página. No la guardamos ni la enviamos.",
               )
             : I.T(
-                "This browser cannot record. Say it to a grown-up or a friend, or type your idea.",
-                "Este navegador no puede grabar. Dilo a un adulto o a un amigo, o escribe tu idea.",
+                "You cannot record here. Say your idea to a grown-up or a friend. Or type it.",
+                "Aquí no puedes grabar. Di tu idea a un adulto o a un amigo. O escríbela.",
               )
         }
       </p>
@@ -272,7 +272,7 @@ export function writeHTML(task, work, stage, I, prevText) {
                     ${I.T("Start from this", "Empezar con esto")}
                   </button>`
                 : html`<p class="fine">
-                    ${I.T("Copy it in your own handwriting or typing.", "Cópialo con tu letra o escribiéndolo.")}
+                    ${I.T("Copy it. You can write it or type it.", "Cópialo. Puedes escribirlo a mano o en el teclado.")}
                   </p>`
             }
           </div>`
@@ -281,10 +281,10 @@ export function writeHTML(task, work, stage, I, prevText) {
     ${
       frame
         ? html`<p class="pw-frame">
-            <span class="fine">${I.T("Sentence frame", "Marco de oración")}:</span>
+            <span class="fine">${I.T("Sentence starter", "Inicio de oración")}:</span>
             <span lang="en">${frame}</span>
             <button type="button" class="btn small" data-pw-use-frame>
-              ${I.T("Use this frame", "Usar este marco")}
+              ${I.T("Use this starter", "Usar este inicio")}
             </button>
           </p>`
         : ""

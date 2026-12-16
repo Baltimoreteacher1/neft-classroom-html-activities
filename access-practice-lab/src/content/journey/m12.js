@@ -608,7 +608,7 @@ const g35 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New problem: At Oak Park Elementary, kids wait a long time for water after recess. Facts: only 1 of the 3 water fountains works. After recess, 15 kids stood in line, and the line took 8 minutes. A new part for each broken fountain costs $40. A repair worker can come on Friday. Write a recommendation to the principal. Say what the school should do, give a reason, and use a fact from this prompt.",
+      "New problem: At Oak Park Elementary, kids wait a long time for water after recess. Facts: only 1 of the 3 water fountains works. After recess, 15 kids stood in line, and the line took 8 minutes. A new part for each broken fountain costs $40. A repair worker can come on Friday. Write a recommendation to the principal. Say what the school should do. Give a reason. Use a fact from above.",
     audience: ["The principal", "La directora o el director"],
     genre: "argument",
     topicTerms: ["fountain", "water", "line", "recess", "repair", "kids", "school", "wait"],
@@ -845,7 +845,7 @@ const g68 = {
     },
     respond: {
       prompt:
-        "Tell Nadia which option you favor. Give a reason and cite one record from the study.",
+        "Tell Nadia which option you like best. Give a reason. Name one record from the study that supports it.",
       minWords: 18,
     },
   },
@@ -1224,7 +1224,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "Write a recommendation about the crowded cafeteria. Choose one option (a third lunch period, a second serving line, outdoor seating, or a combination) and state it clearly. Support it with relevant evidence from the evidence bank (some items do not help), and respond to one concern about your choice. Write two short paragraphs.",
+      "Write a recommendation about the crowded cafeteria. Choose one option: a third lunch period, a second serving line, outdoor seating, or a combination. Say it clearly. Use evidence from the evidence bank that really helps. Some items do not help. Then answer one concern about your choice. Write two short paragraphs.",
     audience: ["The principal and the school board", "El director y la junta escolar"],
     genre: "argument",
     topicTerms: [
@@ -1331,7 +1331,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New problem: At Riverside, about 60 students want to use the library computers at lunch, but only 9 work. Facts: last week, 34 students waited at least ten minutes for a computer. Adding four computers would cost about $2,800. A ten-minute limit for each student would cost nothing and would let about 27 students use the computers during one lunch period. Some students say ten minutes is too short for a long assignment. Write two short paragraphs to the principal. Recommend one option (more computers or a time limit), support it with relevant facts from this prompt, and respond to one concern.",
+      "New problem: At Riverside, about 60 students want to use the library computers at lunch, but only 9 work. Facts: last week, 34 students waited at least ten minutes for a computer. Adding four computers would cost about $2,800. A ten-minute limit for each student would cost nothing and would let about 27 students use the computers during one lunch period. Some students say ten minutes is too short for a long assignment. Write two short paragraphs to the principal. Recommend one option: more computers or a time limit. Use facts from above that really help. Then answer one concern.",
     audience: ["The principal", "La directora o el director"],
     genre: "argument",
     topicTerms: ["library", "computers", "lunch", "limit", "wait", "students", "cost", "recommend"],

@@ -84,9 +84,9 @@ function learnHTML(lesson) {
       </ul>
     </section>
     <section class="gp-machine" aria-labelledby="gpFlipH">
-      <h3 id="gpFlipH">${I.T("Switch it", "Cámbialo")}</h3>
+      <h3 id="gpFlipH">${I.T("Change it", "Cámbialo")}</h3>
       <p class="gp-note">${I.T("Tap each button. Watch the words change.", "Toca cada botón. Mira cómo cambian las palabras.")}</p>
-      <div class="gp-switch" role="group" aria-label="${I.S("Switch the words", "Cambiar las palabras")}">
+      <div class="gp-switch" role="group" aria-label="${I.S("Change the words", "Cambiar las palabras")}">
         ${lesson.flip.l.map((l, i) => html`<button type="button" class="${i === at ? "is-on" : ""}" data-gp-flip="${i}" aria-pressed="${i === at}">${I.T(l[0], l[1])}</button>`)}
       </div>
       <ul class="gp-flips">
@@ -126,12 +126,12 @@ function writeHTML(lesson) {
     ${
       open
         ? html`<div class="gp-frames">
-            <h3>${I.T("Start with a sentence frame", "Empieza con un marco de oración")}</h3>
+            <h3>${I.T("Use a sentence starter", "Usa un inicio de oración")}</h3>
             <div>${w.f.map((f, i) => html`<button type="button" class="gp-frame" data-gp-frame="${i}" lang="en">${f.replace(/___/g, "____")}</button>`)}</div>
             <h3>${I.T("Word bank", "Banco de palabras")}</h3>
             <div>${w.w.split(";").map((x, i) => html`<button type="button" class="gp-word" data-gp-word="${i}" lang="en">${x}</button>`)}</div>
           </div>`
-        : html`<p><button type="button" class="btn small" data-gp-frames>${icon("bulb")} ${I.T("Show sentence frames", "Mostrar marcos de oración")}</button></p>`
+        : html`<p><button type="button" class="btn small" data-gp-frames>${icon("bulb")} ${I.T("Show sentence starters", "Mostrar inicios de oración")}</button></p>`
     }
     <label class="gp-text" for="gpText">${I.T("Write in English", "Escribe en inglés")}</label>
     <textarea id="gpText" lang="en" rows="${o.early ? 3 : 4}" maxlength="1500" data-gp-text>${run.write.text}</textarea>
@@ -143,9 +143,9 @@ function writeHTML(lesson) {
       fb
         ? feedbackPanelHTML(I, {
             status: fb.ok ? "right" : "notyet",
-            title: fb.ok ? I.T("Your sentence is ready to share", "Tu oración está lista para compartir") : I.T("One more look", "Una mirada más"),
+            title: fb.ok ? I.T("Your sentence is ready to share", "Tu oración está lista para compartir") : I.T("Look at it one more time", "Míralo una vez más"),
             why: fb.ok
-              ? I.T("Now compare it with the example and check your own work.", "Ahora compárala con el ejemplo y revisa tu trabajo.")
+              ? I.T("Now read the example. Then check your own work.", "Ahora lee el ejemplo. Luego revisa tu trabajo.")
               : html`<span class="gp-tolist">${fb.todo.map((t) => html`<span>${I.T(t[0], t[1])}</span>`)}</span>`,
           })
         : ""
@@ -176,7 +176,7 @@ function doneHTML() {
   return html`<div class="gp-done">
     <p class="gp-done-art" aria-hidden="true">${review ? "🎉" : run.lesson.e}</p>
     <h2 id="gpStageH" tabindex="-1">${review ? I.T("Review finished", "Repaso terminado") : I.T("Lesson finished", "Lección terminada")}</h2>
-    ${first.length ? html`<p>${I.T(`${good} of ${first.length} answers were right on the first try.`, `${good} de ${first.length} respuestas fueron correctas al primer intento.`)} ${I.T("This is practice, not a grade.", "Esto es práctica, no una calificación.")}</p>` : ""}
+    ${first.length ? html`<p>${I.T(`You got ${good} of ${first.length} right on the first try.`, `Tuviste ${good} de ${first.length} correctas al primer intento.`)} ${I.T("This is practice, not a grade.", "Esto es práctica, no una calificación.")}</p>` : ""}
     ${review ? "" : html`<p class="gp-can">${icon("check")} ${I.T(`You practiced: ${run.lesson.can[0]}`, `Practicaste: ${run.lesson.can[1]}`)}</p>`}
     <p class="gp-done-go">
       ${
@@ -261,7 +261,7 @@ export function lessonPageHTML(i18n, grade, lesson, kind) {
         <div>
           <p class="gp-eyebrow">${I.T(grade.name[0], grade.name[1])}</p>
           <h1 tabindex="-1">${I.T(title[0], title[1])}</h1>
-          <p class="gp-can">${review ? I.T("Ten questions from every lesson in this grade. Each review is different.", "Diez preguntas de todas las lecciones de este grado. Cada repaso es diferente.") : I.T(lesson.can[0], lesson.can[1])}</p>
+          <p class="gp-can">${review ? I.T("Answer ten questions from all the lessons in this grade. Each review is different.", "Responde diez preguntas de todas las lecciones de este grado. Cada repaso es diferente.") : I.T(lesson.can[0], lesson.can[1])}</p>
         </div>
         <div class="gp-level" data-gp-level>${raw(levelMarkup())}</div>
       </header>

@@ -64,8 +64,8 @@ export function render(ctx, I) {
         </h1>
         <p>
           ${I.T(
-            "Choose a scene, tap three picture tiles to build a sentence, hear it read aloud, and print your handwriting page.",
-            "Elige una escena, toca tres fichas con dibujos para formar una oración, escúchala en voz alta e imprime tu hoja para escribir.",
+            "Choose a scene. Tap three pictures to build a sentence. Listen to it. Then print your writing page.",
+            "Elige una escena. Toca tres dibujos para formar una oración. Escúchala. Luego imprime tu hoja para escribir.",
           )}
         </p>
         <p class="early-switch">

@@ -91,7 +91,7 @@ export function resourceDocs({ destinations = [], index = null } = {}) {
         text: d.text?.[0] || "",
         textEs: d.text?.[1] || "",
         ...(site ? { href: d.href } : { path: d.href }),
-        keys: [d.section, d.kind, d.skill || ""],
+        keys: [d.section, d.kind, d.skill || "", ...(d.keys || [])],
         bands: d.bands || null,
         dest: d.id,
         section: d.section,

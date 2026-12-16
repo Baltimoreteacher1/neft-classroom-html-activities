@@ -60,13 +60,13 @@ const MORE_PLACES = [
     id: "adventures",
     href: "/language-adventures/",
     name: ["Story Adventures", "Aventuras con cuentos"],
-    line: ["Make choices in a story, then speak and write about them.", "Toma decisiones en un cuento y luego habla y escribe sobre ellas."],
+    line: ["Make choices in a story. Then speak and write about them.", "Toma decisiones en una historia. Luego habla y escribe sobre ellas."],
   },
   {
     id: "studios",
     href: "/studios/language",
     name: ["Language Studios", "Estudios del lenguaje"],
-    line: ["Build words, rehearse ideas, and revise your writing.", "Forma palabras, ensaya ideas y revisa tu escritura."],
+    line: ["Build words. Say your ideas. Make your writing better.", "Forma palabras. Di tus ideas. Mejora tu escritura."],
   },
 ];
 
@@ -137,7 +137,7 @@ function domainPlaces(domain, band) {
   if (isEarlyBand(band)) {
     const map = {
       Listening: [
-        { id: "rhyme", href: `${BASE}/early/rhyme${q}`, icon: "listening", name: ["Rhyme & Rhythm Pond", "Estanque de rimas"], line: ["Match rhyming pictures and clap beats.", "Empareja rimas y aplaude sílabas."] },
+        { id: "rhyme", href: `${BASE}/early/rhyme${q}`, icon: "listening", name: ["Rhyme & Rhythm Pond", "Estanque de rimas"], line: ["Match pictures that rhyme. Clap the beats.", "Une dibujos que riman. Da palmadas con el ritmo."] },
         { id: "phonics", href: `${BASE}/early/phonics${q}`, icon: "sparkle", name: ["Sound Builder", "Construye con sonidos"], line: ["Hear the sounds and build the word.", "Escucha los sonidos y forma la palabra."] },
         { id: "words", href: `${BASE}/early/words${q}`, icon: "words", name: ["Picture Word Cards", "Tarjetas con dibujos"], line: ["Tap a picture to hear the word.", "Toca un dibujo para escuchar la palabra."] },
         { id: "discover", href: `${BASE}/early/discover${q}`, icon: "worlds", name: ["Wonder Worlds", "Mundos de asombro"], line: ["Listen and explore Science, Math & Arts.", "Escucha y explora Ciencias, Mate y Arte."] },
@@ -145,8 +145,8 @@ function domainPlaces(domain, band) {
       Reading: [
         ...(band === "K"
           ? [{ id: "story", href: `${BASE}/early/story${q}`, icon: "reading", name: ["Story Time Library", "Biblioteca Hora del cuento"], line: ["Read-aloud picture books with questions.", "Libros ilustrados en voz alta."] }]
-          : [{ id: "phonics-path", href: `${BASE}/science-of-reading/path${q}`, icon: "reading", name: ["Phonics Path", "Ruta de fonética"], line: ["Build, sort, spell, and read one sound at a time.", "Construye, clasifica, deletrea y lee."] }]),
-        { id: "sight-words", href: `${BASE}/early/sight-words${q}`, icon: "star", name: ["Sight Word Treasures", "Tesoros de palabras"], line: ["Hear sight words and collect stars.", "Escucha palabras frecuentes y gana estrellas."] },
+          : [{ id: "phonics-path", href: `${BASE}/science-of-reading/path${q}`, icon: "reading", name: ["Phonics Path", "Ruta de fonética"], line: ["Learn one sound at a time. Build, sort, spell and read.", "Aprende un sonido a la vez. Forma, clasifica, deletrea y lee."] }]),
+        { id: "sight-words", href: `${BASE}/early/sight-words${q}`, icon: "star", name: ["Sight Word Treasures", "Tesoros de palabras"], line: ["Hear sight words. Get stars.", "Escucha palabras frecuentes. Gana estrellas."] },
         { id: "reading-path", href: `${BASE}/reading-path${q}`, icon: "library", name: ["Reading Path", "Camino de lectura"], line: ["Picture stories and letter cards.", "Cuentos con dibujos y tarjetas de letras."] },
         { id: "words", href: `${BASE}/early/words${q}`, icon: "words", name: ["Picture Word Cards", "Tarjetas con dibujos"], line: ["Tap a picture to hear and read the word.", "Toca un dibujo para escuchar y leer."] },
       ],
@@ -155,15 +155,15 @@ function domainPlaces(domain, band) {
         { id: "words", href: `${BASE}/early/words${q}`, icon: "words", name: ["Picture Word Cards", "Tarjetas con dibujos"], line: ["Say the word out loud with Pepita.", "Di la palabra en voz alta con Pepita."] },
         { id: "choice-boards", href: `${BASE}/choice-boards${q}`, icon: "grid", name: ["Choice Boards", "Tableros de opciones"], line: ["Pick 3 in a row to talk and share.", "Elige 3 en línea para hablar y compartir."] },
         ...(band === "2-3"
-          ? [{ id: "learn", href: `${BASE}/learn${q}`, icon: "bulb", name: ["Interactive Learn Hub", "Centro de aprendizaje"], line: ["Notice a language move and say your idea.", "Observa un recurso y di tu idea."] }]
+          ? [{ id: "learn", href: `${BASE}/learn${q}`, icon: "bulb", name: ["Interactive Learn Hub", "Centro de aprendizaje"], line: ["See how a sentence works. Say your idea.", "Mira cómo funciona una oración. Di tu idea."] }]
           : []),
       ],
       Writing: [
-        { id: "picture-writing", href: `${BASE}/early/picture-writing${q}`, icon: "writing", name: ["Picture to Sentence", "Del dibujo a la oración"], line: ["Say your idea, build it, then write it.", "Di tu idea, constrúyela y escríbela."] },
+        { id: "picture-writing", href: `${BASE}/early/picture-writing${q}`, icon: "writing", name: ["Picture to Sentence", "Del dibujo a la oración"], line: ["Say your idea. Build it. Then write it.", "Di tu idea. Fórmala. Luego escríbela."] },
         { id: "sentences", href: `${BASE}/early/sentences${q}`, icon: "writing", name: ["Sentence & Story Maker", "Creador de oraciones"], line: ["Tap picture tiles to build a sentence.", "Toca fichas para formar una oración."] },
         { id: "twr", href: `${BASE}/twr${q}`, icon: "writing", name: ["TWR Sentences", "Oraciones TWR"], line: ["Build strong sentences one step at a time.", "Construye oraciones paso a paso."] },
         { id: "grammar", href: `${BASE}/grammar${q}`, icon: "writing", name: ["Grammar", "Gramática"], line: ["Learn how sentences work with pictures.", "Aprende con dibujos cómo funcionan las oraciones."] },
-        { id: "progression", href: `${BASE}/early/progression${q}`, icon: "level", name: ["Phonics Word-Builder", "Constructor de palabras"], line: ["Tap each sound and build words.", "Toca cada sonido y forma palabras."] },
+        { id: "progression", href: `${BASE}/early/progression${q}`, icon: "level", name: ["Phonics Word-Builder", "Constructor de palabras"], line: ["Tap each sound. Build words.", "Toca cada sonido. Forma palabras."] },
       ],
     };
     return map[domain] || [];
@@ -183,14 +183,14 @@ function gamesFor(band) {
   const q = `?grades=${band}`;
   if (isEarlyBand(band)) {
     return [
-      { id: "phonics", href: `${BASE}/early/phonics${q}`, icon: "sparkle", name: ["Sound Builder Game", "Juego Construye con sonidos"], line: ["Hear sounds, build words, and grow a garden.", "Escucha sonidos, forma palabras y haz crecer un huerto."] },
+      { id: "phonics", href: `${BASE}/early/phonics${q}`, icon: "sparkle", name: ["Sound Builder Game", "Juego Construye con sonidos"], line: ["Hear sounds. Build words. Grow a garden.", "Escucha sonidos. Forma palabras. Cultiva un jardín."] },
       { id: "swap", href: `${BASE}/early/swap${q}`, icon: "retry", name: ["Sound Swap", "Cambia el sonido"], line: ["Change one sound to make a brand-new word.", "Cambia un sonido para formar una palabra nueva."] },
-      { id: "rhyme", href: `${BASE}/early/rhyme${q}`, icon: "listening", name: ["Rhyme & Rhythm Pond", "Estanque de rimas y ritmo"], line: ["Hop the frog by matching rhyming pictures.", "Haz saltar a la rana con dibujos que riman."] },
-      { id: "sight-words", href: `${BASE}/early/sight-words${q}`, icon: "star", name: ["Sight Word Treasures", "Tesoros de palabras"], line: ["Play Treasure Hunt and collect stars.", "Juega Búsqueda del tesoro y junta estrellas."] },
+      { id: "rhyme", href: `${BASE}/early/rhyme${q}`, icon: "listening", name: ["Rhyme & Rhythm Pond", "Estanque de rimas y ritmo"], line: ["Match pictures that rhyme. The frog hops.", "Une dibujos que riman. La rana salta."] },
+      { id: "sight-words", href: `${BASE}/early/sight-words${q}`, icon: "star", name: ["Sight Word Treasures", "Tesoros de palabras"], line: ["Play Treasure Hunt. Get stars.", "Juega a la búsqueda del tesoro. Gana estrellas."] },
       { id: "discover", href: `${BASE}/early/discover${q}`, icon: "worlds", name: ["Wonder Worlds", "Mundos de asombro"], line: ["Explore Science, Math, Community & Arts.", "Explora Ciencias, Mate, Comunidad y Arte."] },
       { id: "choice-boards", href: `${BASE}/choice-boards${q}`, icon: "grid", name: ["Choice Boards", "Tableros de opciones"], line: ["Pick 3 fun squares in a row.", "Elige 3 casillas divertidas en línea."] },
-      sitemapCard("activity-arcade", band, ["Fast, fun language mini-games.", "Minijuegos rápidos de lenguaje."]),
-      sitemapCard("curiosity", band, ["Picture discovery and adventures.", "Descubrimientos y aventuras con dibujos."]),
+      sitemapCard("activity-arcade", band, ["Short, fun language games.", "Juegos de lenguaje cortos y divertidos."]),
+      sitemapCard("curiosity", band, ["Explore pictures and go on adventures.", "Explora imágenes y vive aventuras."]),
     ].filter(Boolean);
   }
   const ids = [
@@ -238,10 +238,10 @@ async function resumeTarget(I, ctx, band) {
 /** "My week": practice days against the learner's own goal, the skills touched, and one next skill. */
 function weekHTML(I, w, { pick, band }) {
   const goalLine = w.reached
-    ? I.T(`Goal reached: ${w.done} of ${w.goal} practice days. Nice steady work!`, `Meta alcanzada: ${w.done} de ${w.goal} días de práctica. ¡Buen trabajo constante!`)
+    ? I.T(`You met your goal: ${w.done} of ${w.goal} practice days. Good work!`, `Llegaste a tu meta: ${w.done} de ${w.goal} días de práctica. ¡Buen trabajo!`)
     : w.any
       ? I.T(`${w.done} of ${w.goal} practice days this week`, `${w.done} de ${w.goal} días de práctica esta semana`)
-      : I.T(`Your week starts with one activity. Goal: ${w.goal} days.`, `Tu semana empieza con una actividad. Meta: ${w.goal} días.`);
+      : I.T(`Do one activity to start your week. Goal: ${w.goal} days.`, `Haz una actividad para empezar tu semana. Meta: ${w.goal} días.`);
   const dayLabel = (d) =>
     `${I.S(d.name[0], d.name[1])}: ${d.done ? I.S("practiced", "practicaste") : d.future ? I.S("not yet", "todavía no") : I.S("no practice", "sin práctica")}`;
   return html`<section class="stu-week" aria-labelledby="stuWeekTitle">
@@ -275,7 +275,7 @@ function weekHTML(I, w, { pick, band }) {
               >${I.T(`Next: try ${DOMAIN_META[w.next].name}`, `Siguiente: prueba ${DOMAIN_META[w.next].es}`)} ${icon("arrow-right")}</a
             >`
           : w.any
-            ? html`<p class="fine">${I.T("All four skills this week. Pick any one to keep going.", "Las cuatro destrezas esta semana. Elige una para seguir.")}</p>`
+            ? html`<p class="fine">${I.T("You did all four skills this week. Pick any skill to keep going.", "Practicaste las cuatro destrezas esta semana. Elige cualquiera para seguir.")}</p>`
             : ""
       }
       <label class="stu-week-pick"

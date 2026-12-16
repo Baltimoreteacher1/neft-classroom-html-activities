@@ -61,17 +61,17 @@ export function explanationFeedback(text, network) {
   const words = [network.center, ...network.links.map((l) => l.word)];
   const used = words.filter((w) => hasWord(text, w));
   const connects = /\b(because|so|therefore|as a result|which|helps|causes|supports|but|however|when)\b/i.test(text);
-  if (!clean(text)) return { ready: false, message: "Write your own explanation before checking it." };
-  if (used.length < 2) return { ready: false, message: `Name at least two connected ideas from the map. You used ${used.length}.` };
-  if (!connects) return { ready: false, message: "You named connected ideas. Add how or why they connect, using a phrase such as ‘because,’ ‘when,’ or ‘helps.’" };
-  return { ready: true, message: "You named connected ideas and stated a relationship. Reread the source: does your explanation match its evidence? Revise one detail for your reader." };
+  if (!clean(text)) return { ready: false, message: "Write your explanation first. Then check it." };
+  if (used.length < 2) return { ready: false, message: `Use two or more words from the map. You used ${used.length}.` };
+  if (!connects) return { ready: false, message: "You used words from the map. Now tell how or why they connect. Use a word like ‘because,’ ‘when,’ or ‘helps.’" };
+  return { ready: true, message: "You told how the ideas connect. Read the text again. Does your explanation match it? Make one detail clearer for your reader." };
 }
 export function checkRelation(network, word, relation) {
   const link = network.links.find((l) => l.word === word);
-  if (!link) return { correct: false, message: "Choose a word connected to this map." };
+  if (!link) return { correct: false, message: "Choose a word from this map." };
   return relation === link.relation
     ? { correct: true, message: link.why }
-    : { correct: false, message: `That relationship is plausible in some contexts. Here, look again at what “${word}” does in the source, then try another connection.` };
+    : { correct: false, message: `That connection can work in other places. Look at what “${word}” does in this text. Then try another connection.` };
 }
 const nextNetwork = (band, done) => NETWORKS.filter((n) => n.band === band).find((n) => !done[n.id]) || NETWORKS.find((n) => n.band === band);
 const recordFor = (st, id) => (st.network[id] ||= { links: {}, attempts: {}, draft: "", revision: "", transfer: "", submitted: false, done: false, support: false });
@@ -80,37 +80,37 @@ const selectedNetwork = (ctx, st, id) => NETWORKS.find((n) => n.id === id && n.b
 export const network = {
   render(ctx, I, st, ui, id) {
     const n = selectedNetwork(ctx, st, id);
-    if (!n) return html`<p>Choose grades 3–5 or 6–8 to explore a network.</p>`;
+    if (!n) return html`<p>Choose grades 3–5 or 6–8 to see a word map.</p>`;
     const r = recordFor(st, n.id);
     const names = new Map(bandWords(ctx.band).map((w) => [w.w, w]));
     const allConnected = n.links.every((link) => r.links[link.word] === link.relation);
     const draftFeedback = r.submitted ? explanationFeedback(r.draft, n) : null;
     const revised = r.revision && r.revision.trim() !== r.draft.trim();
-    return html`<div class="wl-network-nav" aria-label="Semantic maps">${NETWORKS.filter((x) => x.band === ctx.band).map((x) => html`<a class="btn ${n.id === x.id ? "btn-primary" : ""}" href="/access-practice-lab/wordlab/network/${x.id}?grades=${ctx.band}">${x.title}${st.network[x.id]?.done ? html` ${icon("check")}` : ""}</a>`)}</div>
+    return html`<div class="wl-network-nav" aria-label="Word maps">${NETWORKS.filter((x) => x.band === ctx.band).map((x) => html`<a class="btn ${n.id === x.id ? "btn-primary" : ""}" href="/access-practice-lab/wordlab/network/${x.id}?grades=${ctx.band}">${x.title}${st.network[x.id]?.done ? html` ${icon("check")}` : ""}</a>`)}</div>
       <section class="panel wl-network" aria-labelledby="wl-network-title">
-        <p class="eyebrow">Semantic Network · ${n.id === "reasoning-map" ? "Argument" : "Connections"}</p>
+        <p class="eyebrow">Word Map · ${n.id === "reasoning-map" ? "Argument" : "Connections"}</p>
         <h2 id="wl-network-title">${n.title}</h2>
-        <p>Read the source, then connect each word to the central idea. A word can have other relationships elsewhere; use this source to decide.</p>
+        <p>Read the text. Then connect each word to the main idea. Use this text to decide.</p>
         <blockquote class="wl-network-source">${n.source}</blockquote>
         <div class="wl-network-map" role="group" aria-label="Word relationship map">
-          <div class="wl-network-center"><small>Central idea</small><strong>${n.center}</strong><span>${names.get(n.center)?.d || ""}</span></div>
+          <div class="wl-network-center"><small>Main idea</small><strong>${n.center}</strong><span>${names.get(n.center)?.d || ""}</span></div>
           <div class="wl-network-links">${n.links.map((link) => html`<div class="wl-network-link">
             <strong>${link.word}</strong><span>${names.get(link.word)?.d || ""}</span>
-            <label>Relationship to ${n.center}<select data-wl-network-link="${link.word}" aria-label="Relationship between ${link.word} and ${n.center}"><option value="">Choose a connection</option>${n.choices.map((choice) => html`<option value="${choice}" ${r.links[link.word] === choice ? "selected" : ""}>${choice}</option>`)}</select></label>
+            <label>How does it connect to ${n.center}?<select data-wl-network-link="${link.word}" aria-label="How does ${link.word} connect to ${n.center}?"><option value="">Choose a connection</option>${n.choices.map((choice) => html`<option value="${choice}" ${r.links[link.word] === choice ? "selected" : ""}>${choice}</option>`)}</select></label>
             ${r.attempts[link.word] ? html`<p class="${r.links[link.word] === link.relation ? "is-right" : "is-try"}" role="status">${checkRelation(n, link.word, r.links[link.word]).message}</p>` : ""}
           </div>`)}</div>
         </div>
         ${allConnected ? html`<div class="wl-network-response">
-          <h3>Explain the network</h3><p>${n.prompt}</p>
+          <h3>Explain your word map</h3><p>${n.prompt}</p>
           <label for="wl-network-draft">My first explanation</label><textarea id="wl-network-draft" data-wl-network-text="draft" rows="4" maxlength="1200">${r.draft}</textarea>
           <button type="button" class="btn btn-primary" data-wl-network-check>Check my explanation</button>
           ${draftFeedback ? html`<p class="wl-network-feedback" role="status">${draftFeedback.message}</p>` : ""}
-          ${draftFeedback?.ready ? html`<label for="wl-network-revision">Revise one detail for your reader</label><textarea id="wl-network-revision" data-wl-network-text="revision" rows="4" maxlength="1200">${r.revision}</textarea>
-            ${revised ? html`<details><summary>Compare my two explanations</summary><p><strong>First:</strong> ${r.draft}</p><p><strong>Revised:</strong> ${r.revision}</p></details>
-              <label for="wl-network-transfer">Try a new situation on your own</label><p>${n.transfer}</p><textarea id="wl-network-transfer" data-wl-network-text="transfer" rows="4" maxlength="1200">${r.transfer}</textarea>
-              <button type="button" class="btn btn-primary" data-wl-network-finish ${r.done ? "disabled" : ""}>${r.done ? "Saved on this device" : "Save my transfer"}</button>${ui.transferError ? html`<p role="alert">Write at least eight words about the new situation before saving. This is a practice prompt, not an automated quality score.</p>` : ""}` : ""}` : ""}
-        </div>` : html`<p class="fine" role="status">Connect all three words to open the explanation challenge.</p>`}
-        ${r.done ? html`<p role="status">You connected, explained, revised, and applied this idea. Choose another map or revisit a word in your garden.</p><a class="btn" href="/access-practice-lab/wordlab/garden?grades=${ctx.band}">Visit my word garden ${icon("arrow-right")}</a>` : ""}
+          ${draftFeedback?.ready ? html`<label for="wl-network-revision">Make one detail clearer for your reader</label><textarea id="wl-network-revision" data-wl-network-text="revision" rows="4" maxlength="1200">${r.revision}</textarea>
+            ${revised ? html`<details><summary>Compare my two explanations</summary><p><strong>First:</strong> ${r.draft}</p><p><strong>New:</strong> ${r.revision}</p></details>
+              <label for="wl-network-transfer">Now try a new one on your own</label><p>${n.transfer}</p><textarea id="wl-network-transfer" data-wl-network-text="transfer" rows="4" maxlength="1200">${r.transfer}</textarea>
+              <button type="button" class="btn btn-primary" data-wl-network-finish ${r.done ? "disabled" : ""}>${r.done ? "Saved on this device" : "Save my answer"}</button>${ui.transferError ? html`<p role="alert">Write eight or more words first. Then save. This is practice. The computer does not grade your writing.</p>` : ""}` : ""}` : ""}
+        </div>` : html`<p class="fine" role="status">Connect all three words. Then you can explain your map.</p>`}
+        ${r.done ? html`<p role="status">You finished this word map. Choose another map. Or go back to a word in your garden.</p><a class="btn" href="/access-practice-lab/wordlab/garden?grades=${ctx.band}">Visit my word garden ${icon("arrow-right")}</a>` : ""}
       </section>`;
   },
   click(e, ctx, I, st, ui) {

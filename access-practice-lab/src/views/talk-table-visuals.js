@@ -121,7 +121,7 @@ export function builderHTML(I, card, fill) {
               ${icon("volume")} ${I.T("Hear my sentence", "Escuchar mi oración")}
             </button>`
           : html`<p class="fine" role="status">
-              ${I.T("Fill every blank, or say your own words out loud.", "Llena todos los espacios, o di tus propias palabras en voz alta.")}
+              ${I.T("Fill every blank. Or say your own words out loud.", "Llena todos los espacios. O di tus propias palabras en voz alta.")}
             </p>`
       }
       ${fill.some(Boolean) ? html`<button type="button" class="btn small ghost" data-tt-clear>${I.T("Start over", "Empezar de nuevo")}</button>` : ""}

@@ -65,7 +65,7 @@ function dialogHTML(I, art) {
         <div class="am-zoom-stage" data-am-zoom-stage>${raw(art.markup || artSVG(art.id))}</div>
       </div>
       <p id="amZoomHow" class="am-zoom-how">
-        ${I.T("Drag to move. Pinch, scroll or use + and − to zoom. Arrow keys move; 0 resets.", "Arrastra para mover. Pellizca, usa la rueda o + y − para ampliar. Las flechas mueven; 0 reinicia.")}
+        ${I.T("Drag to move. Pinch, scroll or use + and − to zoom. You can also move with the arrow keys. Press 0 to start over.", "Arrastra para mover. Pellizca, desplaza o usa + y − para el zoom. También puedes mover con las flechas. Presiona 0 para volver al inicio.")}
       </p>
       <div
         class="am-zoom-bar"

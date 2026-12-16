@@ -11,7 +11,7 @@ const LAYER_META = {
     legend: ["Underlined: the key ideas and facts.", "Subrayado: las ideas y los datos clave."],
   },
   discourse: {
-    name: ["Discourse", "Discurso"],
+    name: ["Linking words", "Palabras de enlace"],
     legend: ["Dashed: words that connect ideas.", "Guiones: palabras que conectan ideas."],
   },
   sentence: {
@@ -28,28 +28,28 @@ const LAYER_META = {
 };
 const STEPS = [
   ["Pick the claim", "Elige la afirmación"],
-  ["Select evidence", "Selecciona evidencia"],
+  ["Find evidence", "Busca evidencia"],
   ["Connect", "Conecta"],
   ["Explain", "Explica"],
   ["New passage", "Texto nuevo"],
 ];
 const HINTS = [
   [
-    "Ask of each sentence: if I took it away, would the claim be easier or harder to believe?",
-    "Pregúntate de cada oración: si la quitara, ¿sería más fácil o más difícil creer la afirmación?",
+    "Read each sentence. Take it away in your mind. Is the claim harder to believe now?",
+    "Lee cada oración. Quítala en tu mente. ¿Ahora es más difícil creer la afirmación?",
   ],
   [
     "Evidence can be a number, a measurement, or a reason that explains how one thing leads to another.",
     "La evidencia puede ser un número, una medida o una razón que explica cómo una cosa lleva a otra.",
   ],
   [
-    "A sentence on the same topic is not always evidence. Look for sentences that help prove the claim.",
-    "Una oración del mismo tema no siempre es evidencia. Busca las que ayudan a probar la afirmación.",
+    "A sentence can be on the topic and not be evidence. Look for sentences that help prove the claim.",
+    "Una oración puede ser del tema y no ser evidencia. Busca las que ayudan a probar la afirmación.",
   ],
 ];
 const MARKS = {
   valid: ["check", ["Supports the claim", "Apoya la afirmación"]],
-  weak: ["alert", ["On topic, but not support", "Del tema, pero no apoya"]],
+  weak: ["alert", ["On the topic, but does not help prove it", "Del tema, pero no ayuda a probarla"]],
   irrelevant: ["x", ["Not about this claim", "No trata de esta afirmación"]],
 };
 
@@ -124,24 +124,24 @@ function prompt(I, s, st, v) {
     2:
       s.stage === "transfer"
         ? I.T(
-            "Tap the sentences that give evidence for the claim, then press Check.",
-            "Toca las oraciones que dan evidencia para la afirmación y luego pulsa Revisar.",
+            "Tap the sentences that give evidence for the claim. Then press Check.",
+            "Toca las oraciones que dan evidencia para la afirmación. Luego pulsa Revisar.",
           )
         : I.T(
-            `Tap the sentences that give evidence for the claim (at least ${v.minValid}), then press Check.`,
-            `Toca las oraciones que dan evidencia para la afirmación (al menos ${v.minValid}) y luego pulsa Revisar.`,
+            `Tap ${v.minValid} or more sentences that give evidence for the claim. Then press Check.`,
+            `Toca ${v.minValid} o más oraciones que dan evidencia para la afirmación. Luego pulsa Revisar.`,
           ),
     3: I.T(
-      "Your evidence is strong. Connect it to the claim.",
-      "Tu evidencia es sólida. Conéctala con la afirmación.",
+      "Your evidence is strong. Now connect it to the claim.",
+      "Tu evidencia es sólida. Ahora conéctala con la afirmación.",
     ),
     4: I.T(
       "Explain in your own words how the evidence supports the claim.",
       "Explica con tus palabras cómo la evidencia apoya la afirmación.",
     ),
     5: I.T(
-      "Main passage done. Now try a new passage on your own.",
-      "Texto principal listo. Ahora prueba con un texto nuevo tú solo.",
+      "You finished this text. Now try a new text on your own.",
+      "Terminaste este texto. Ahora prueba uno nuevo tú solo.",
     ),
   }[step];
   return html`<p class="xr-prompt">${lead}${text}</p>`;
@@ -376,7 +376,7 @@ function explainPanel(env, task, s, st) {
     <label class="xr-label" for="xr-explain"
       >${I.T("Explain how the evidence supports the claim", "Explica cómo la evidencia apoya la afirmación")}</label
     >
-    ${c.frame && !st.explained ? (s.ui.frameOpen ? html`<p class="xr-frame" lang="en">${icon("bulb")}${frame}</p>` : html`<button type="button" class="btn small ghost" data-xr="frame">${icon("bulb")} ${I.T("Show a sentence frame", "Mostrar un marco de oración")}</button>`) : ""}
+    ${c.frame && !st.explained ? (s.ui.frameOpen ? html`<p class="xr-frame" lang="en">${icon("bulb")}${frame}</p>` : html`<button type="button" class="btn small ghost" data-xr="frame">${icon("bulb")} ${I.T("Show a sentence starter", "Mostrar un inicio de oración")}</button>`) : ""}
     <textarea
       id="xr-explain"
       class="xr-explain-input"
@@ -391,7 +391,7 @@ ${draft}</textarea>
             ${icon(fb.ok ? "check" : "info")}
             <div>
               <p>${I.T(...fb.message)}</p>
-              ${fb.next ? html`<p class="xr-next"><strong>${I.T("Next move: ", "Siguiente paso: ")}</strong>${I.T(...fb.next)}</p>` : ""}
+              ${fb.next ? html`<p class="xr-next"><strong>${I.T("Do this next: ", "Haz esto ahora: ")}</strong>${I.T(...fb.next)}</p>` : ""}
             </div>
           </div>`
         : ""
@@ -407,10 +407,10 @@ function closing(env, s) {
     return html`<section class="xr-done panel" aria-labelledby="xr-done-t">
       <h3 id="xr-done-t">
         ${icon("check")}
-        ${I.T("You traced the evidence on two passages.", "Rastreaste la evidencia en dos textos.")}
+        ${I.T("You found the evidence in two texts.", "Encontraste la evidencia en dos textos.")}
       </h3>
       <p>
-        ${I.T("You connected evidence to a claim and explained why it supports it, first with the passage open to help and then on a new passage.", "Conectaste evidencia con una afirmación y explicaste por qué la apoya, primero con ayuda y luego en un texto nuevo.")}
+        ${I.T("You connected evidence to a claim. You told why it helps. You did it with help first. Then you did it with a new text.", "Conectaste evidencia con una afirmación. Dijiste por qué ayuda. Primero lo hiciste con ayuda. Luego lo hiciste con un texto nuevo.")}
       </p>
       <p>
         ${used ? I.T("On the first passage you also opened help. The new passage was on your own.", "En el primer texto también abriste ayuda. El texto nuevo fue tú solo.") : I.T("You did the first passage without opening any help.", "Hiciste el primer texto sin abrir ninguna ayuda.")}

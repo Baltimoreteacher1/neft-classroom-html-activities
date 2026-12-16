@@ -5,6 +5,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { termSlug } from "../../../bcpss-teachers/bcpss-term-match.js";
+import { icon } from "./icons.mjs";
+import { html, raw } from "./util.mjs";
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 
@@ -38,3 +40,15 @@ export function wordEntries(list, pictures, where) {
 /** Every vocabulary list a practice set carries. */
 export const setGlossary = (set) =>
   set.passage?.glossary || set.script?.glossary || set.glossary || [];
+
+/** Word cards a student reads first: picture, word, one tap to hear it, plain meaning, Spanish. `entries` from wordEntries. */
+export const vocabCards = (entries) =>
+  html`<ul class="lp-vocab-list">${entries.map(
+    (w) => html`<li class="lp-vocab-card">
+  <span class="lp-vocab-pic" role="img" aria-label="${w.alt}">${w.emoji}</span>
+  <div class="lp-vocab-body">
+  <p class="lp-vocab-term"><strong>${w.term}</strong><button type="button" class="lp-vocab-hear" data-say="${w.term}" aria-label="Hear the word" data-i18n-label="vocab.hear">${raw(icon("speaker"))}</button></p>
+  <p class="lp-vocab-def">${w.def}</p>
+  ${w.es ? html`<p class="lp-vocab-es" lang="es">${w.es}${w.esDef ? html` · ${w.esDef}` : ""}</p>` : ""}
+  </div></li>`,
+  )}</ul>`;

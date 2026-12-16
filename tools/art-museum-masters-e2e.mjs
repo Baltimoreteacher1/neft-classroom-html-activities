@@ -209,7 +209,7 @@ try {
     await page.fill("[data-mta-become-text]", "He is a person from somewhere.");
     await page.click("[data-mta-become]");
     check(
-      (await page.locator(".mta-feedback").textContent()).includes("use I or my"),
+      (await page.locator(".mta-feedback").textContent()).includes("Use I or my"),
       "become: third person gets a first-person tip",
     );
     const answers = [

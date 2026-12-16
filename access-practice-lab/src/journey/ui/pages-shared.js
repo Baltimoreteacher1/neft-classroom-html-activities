@@ -44,13 +44,13 @@ export function resolveDeps(ctx, deps = {}) {
 export const MISSION_STATUS = {
   "not-started": ["Not started", "Sin empezar"],
   "in-progress": ["In progress", "En progreso"],
-  "completed-with-support": ["Completed with support", "Completada con apoyo"],
+  "completed-with-support": ["Done with help", "Hecha con ayuda"],
   "independently-demonstrated": ["Shown on my own", "Mostrada por mi cuenta"],
 };
 export const STEP_STATE = {
   new: { glyph: "number", text: ["Not started", "Sin empezar"] },
   started: { glyph: "play", text: ["In progress", "En progreso"] },
-  "done-supported": { glyph: "check", text: ["Done with support", "Hecho con apoyo"] },
+  "done-supported": { glyph: "check", text: ["Done with help", "Hecho con ayuda"] },
   "done-independent": { glyph: "star", text: ["Done on my own", "Hecho por mi cuenta"] },
 };
 export const REVISITED = ["Revisited", "Revisado"];
@@ -148,7 +148,7 @@ export function legendHTML(I) {
   ];
   return html`<ul
     class="jr-legend"
-    aria-label="${I.S("What the step markers mean", "Qué significan los marcadores de pasos")}"
+    aria-label="${I.S("What the step marks mean", "Qué significan las marcas de los pasos")}"
   >
     ${items.map(([st, text, num]) => {
       const glyph = st === "new" ? num : null;

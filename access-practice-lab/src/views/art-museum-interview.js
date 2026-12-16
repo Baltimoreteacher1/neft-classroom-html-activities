@@ -138,7 +138,7 @@ function dialogHTML(I, band, art, kinds) {
         aria-label="${I.S("Your questions", "Tus preguntas")}"
       ></ol>
       <p class="am-fine">
-        ${I.T("This artist is pretend. The answers come from the museum's information about the painting.", "Este artista es imaginario. Las respuestas vienen de la información del museo sobre la pintura.")}
+        ${I.T("This artist is pretend. The answers come from what the museum tells us about the painting.", "Este artista es imaginario. Las respuestas vienen de lo que el museo nos dice sobre la pintura.")}
       </p>
     </div>
   </dialog>`;

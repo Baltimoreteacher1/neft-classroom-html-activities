@@ -20,7 +20,7 @@ import {
 // ── supports ─────────────────────────────────────────────────────────────────
 const AUTO = { A: ["frames", "bank", "shelf"], B: ["frames"], C: [] };
 const HELP_LABEL = {
-  frames: ["Show sentence frames", "Mostrar marcos de oraciones"],
+  frames: ["Show sentence starters", "Mostrar inicios de oración"],
   bank: ["Show word bank", "Mostrar banco de palabras"],
   shelf: ["Show detail ideas", "Mostrar ideas de detalles"],
 };
@@ -48,7 +48,7 @@ const chipBtn = (cls, text, v, key) =>
 function framesPanel(api) {
   const { env } = api;
   return html`<details class="cn-support cn-frames" open data-help="frames">
-    <summary data-k="sup-frames">${tt(env, ["Sentence frames", "Marcos de oraciones"])}</summary>
+    <summary data-k="sup-frames">${tt(env, ["Sentence starters", "Inicios de oración"])}</summary>
     <ul>
       ${framesFor(env).map((f) => html`<li lang="en">${f}</li>`)}
     </ul>
@@ -78,7 +78,7 @@ function shelfPanel(api) {
       ? E.detailShelf(t)
       : [{ id: "link", label: "", tag: "cause", cues: E.relationShelf(t) }];
   return html`<details class="cn-support cn-shelf" open data-help="shelf">
-    <summary data-k="sup-shelf">${tt(env, ["Details shelf", "Estante de detalles"])}</summary>
+    <summary data-k="sup-shelf">${tt(env, ["Details to add", "Detalles para agregar"])}</summary>
     ${groups.map(
       (g) =>
         html`<div
@@ -134,7 +134,7 @@ function trayHTML(api, task, draft, locked) {
   const starting = task.module === "expand" ? task.base : "";
   return html`<div class="cn-tray-wrap">
     <label class="cn-label" for="cn-tray"
-      >${tt(env, task.module === "expand" ? ["Your sentence (type, or tap chips to add)", "Tu oración (escribe o toca fichas para agregar)"] : ["Your joined sentence (type, or tap to add)", "Tu oración unida (escribe o toca para agregar)"])}</label
+      >${tt(env, task.module === "expand" ? ["Your sentence (type it, or tap words to add)", "Tu oración (escríbela o toca palabras para agregar)"] : ["Your joined sentence (type, or tap to add)", "Tu oración unida (escribe o toca para agregar)"])}</label
     >
     <div class="cn-tray">
       <textarea
@@ -276,26 +276,26 @@ function connectorLab(api, task, text) {
   const preview = alt ? E.swapPreview(text, alt.word) : null;
   const meaning = swap.compared ? E.meaningChange(task, text, swap.compared) : null;
   return html`<section class="cn-swap" aria-labelledby="cn-swap-h">
-    <h4 id="cn-swap-h">${tt(env, ["Connector lab", "Laboratorio de conectores"])}</h4>
+    <h4 id="cn-swap-h">${tt(env, ["Try linking words", "Prueba palabras de enlace"])}</h4>
     <p>${tt(env, cmp.prompt)}</p>
     <div
       class="cn-chips"
       role="group"
-      aria-label="${env.I.S("Try a connector", "Prueba un conector")}"
+      aria-label="${env.I.S("Try a linking word", "Prueba una palabra de enlace")}"
     >
       ${(task.altConnectors || []).map((a) => html`<button type="button" class="cn-chip cn-t-cause" data-cn="swap" data-v="${a.word}" data-k="swap-${a.word}" aria-pressed="${swap.word === a.word}"><span lang="en">${a.word}</span></button>`)}
     </div>
     ${
       alt
         ? html`<div class="cn-swap-out" aria-live="polite">
-            ${preview ? html`<p class="cn-after cn-reveal" lang="en">${markClauses(preview, cmp.relationship)}</p>` : html`<p class="cn-muted">${tt(env, ["This connector needs a different sentence shape. Read the note, then try it in your own words below.", "Este conector necesita otra forma de oración. Lee la nota y pruébalo con tus palabras abajo."])}</p>`}
+            ${preview ? html`<p class="cn-after cn-reveal" lang="en">${markClauses(preview, cmp.relationship)}</p>` : html`<p class="cn-muted">${tt(env, ["This linking word needs a different kind of sentence. Read the note. Then write your own sentence below.", "Esta palabra de enlace necesita otro tipo de oración. Lee la nota. Luego escribe tu propia oración abajo."])}</p>`}
             <p class="cn-note cn-reveal" lang="en">${alt.note}</p>
           </div>`
         : ""
     }
     <div class="cn-own">
       <label class="cn-label" for="cn-own"
-        >${tt(env, ["Write the same idea with a different connector", "Escribe la misma idea con un conector distinto"])}</label
+        >${tt(env, ["Write the same idea with a different linking word", "Escribe la misma idea con otra palabra de enlace"])}</label
       >
       <textarea id="cn-own" class="cn-input" rows="2" lang="en" data-k="own" data-cn-text="swap">
 ${swap.own || ""}</textarea>
@@ -333,7 +333,7 @@ export function sentenceBody(api) {
     }
     <div class="cn-source">
       <p class="cn-label">
-        ${tt(env, base.module === "expand" ? (transfer ? ["Expand this new sentence", "Amplía esta oración nueva"] : ["Start from this sentence", "Empieza con esta oración"]) : transfer ? ["Join these new sentences", "Une estas oraciones nuevas"] : ["Join these sentences", "Une estas oraciones"])}
+        ${tt(env, base.module === "expand" ? (transfer ? ["Make this new sentence longer", "Haz más larga esta oración nueva"] : ["Start from this sentence", "Empieza con esta oración"]) : transfer ? ["Join these new sentences", "Une estas oraciones nuevas"] : ["Join these sentences", "Une estas oraciones"])}
       </p>
       ${sourceChips(api, task)}
     </div>
@@ -342,7 +342,7 @@ export function sentenceBody(api) {
     ${
       r
         ? html`<div class="cn-result">
-            ${feedbackBox(env, r.summary, { id: "fb", extra: html`${checklist(api, r)}${!r.accepted && r.nextMove ? html`<p class="cn-next"><strong>${tt(env, ["Next move", "Siguiente paso"])}:</strong> ${tt(env, r.nextMove)}</p>` : ""}` })}
+            ${feedbackBox(env, r.summary, { id: "fb", extra: html`${checklist(api, r)}${!r.accepted && r.nextMove ? html`<p class="cn-next"><strong>${tt(env, ["What to do next", "Qué hacer ahora"])}:</strong> ${tt(env, r.nextMove)}</p>` : ""}` })}
             ${r.text.trim() ? whatChanged(api, task, r, r.text) : ""}
             ${phase === "accepted" && base.module === "expand" ? connectorLab(api, task, r.text) : ""}
           </div>`

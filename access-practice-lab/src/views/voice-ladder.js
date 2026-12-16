@@ -41,10 +41,10 @@ export function ladderHTML(ctx, I, id) {
           </p>
           <h1 tabindex="-1">${title}</h1>
           <p class="lead">
-            ${I.T("Look at the picture. Climb three steps: name things, tell about them, then say more. Hear the model student first each time.", "Mira la imagen. Sube tres pasos: nombra cosas, cuenta sobre ellas y luego di más. Escucha primero al estudiante modelo cada vez.")}
+            ${I.T("Look at the picture. Do three steps. Name things. Tell about them. Then say more. Listen to the model student first each time.", "Mira la imagen. Haz tres pasos. Nombra cosas. Habla de ellas. Luego di más. Cada vez, escucha primero al estudiante modelo.")}
           </p>
           <p class="fine">
-            ${I.T("These are practice steps, not ACCESS tiers or WIDA levels. The lab does not score speaking.", "Estos son pasos de práctica, no niveles de ACCESS ni de WIDA. El laboratorio no califica la expresión oral.")}
+            ${I.T("These are practice steps. They are not ACCESS tiers or WIDA levels. We do not score your speaking.", "Estos son pasos de práctica, no niveles de ACCESS ni de WIDA. No calificamos lo que dices.")}
           </p>
         </header>
         <div class="voice-scene">
@@ -93,9 +93,9 @@ export function ladderHTML(ctx, I, id) {
                 <img src="${ART}/domain-speaking.svg" alt="" width="160" height="120" />
                 <p>
                   <strong
-                    >${I.T("You climbed the whole ladder.", "Subiste toda la escalera.")}</strong
+                    >${I.T("You finished all the steps.", "Terminaste todos los pasos.")}</strong
                   >
-                  ${I.T("Try another picture, or record step 3 again with one more reason.", "Prueba otra imagen o graba otra vez el paso 3 con una razón más.")}
+                  ${I.T("Try another picture. Or record step 3 again and add one more reason.", "Prueba otra imagen. O graba el paso 3 otra vez y añade una razón más.")}
                 </p>
                 <a class="btn" href="${voiceHref("", ctx.band)}"
                   >${I.T("Back to the Voice Lab", "Volver al Laboratorio de voz")}</a

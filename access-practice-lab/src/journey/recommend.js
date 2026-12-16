@@ -230,8 +230,8 @@ export function recommendNext(state, band, { ledger, assigned, now } = {}) {
 
   if (!hasProgress(state, band))
     return result("start", MISSION_IDS[0], STEP_IDS[0], [
-      "Start your learning journey. First, look into a real situation.",
-      "Comienza tu viaje de aprendizaje. Primero, investiga una situación real.",
+      "Start your learning journey. First, look at a real situation.",
+      "Comienza tu viaje de aprendizaje. Primero, mira una situación real.",
     ]);
 
   if (started) return { ...fwd, alternatives: fwd.alternatives.concat(reviewAlt || []) };
@@ -243,8 +243,8 @@ export function recommendNext(state, band, { ledger, assigned, now } = {}) {
     const spiral =
       edge &&
       altOf(edge, "build", [
-        `Practice the same language in an earlier mission: “${MISSIONS[edge].title[0]}”.`,
-        `Practica el mismo lenguaje en una misión anterior: «${MISSIONS[edge].title[1]}».`,
+        `Practice this skill in an earlier mission: “${MISSIONS[edge].title[0]}”.`,
+        `Practica esta destreza en una misión anterior: «${MISSIONS[edge].title[1]}».`,
       ]);
     const step = EARLIER_STEP[hard.step] || "build";
     return result(
@@ -252,8 +252,8 @@ export function recommendNext(state, band, { ledger, assigned, now } = {}) {
       cursor.mission,
       step,
       [
-        "Let's practice the language this needs, then try again. You can also keep going.",
-        "Practiquemos el lenguaje que necesitas y luego lo intentamos otra vez. También puedes seguir adelante.",
+        "Let's practice the words you need. Then try again. You can also keep going.",
+        "Practiquemos las palabras que necesitas. Luego inténtalo otra vez. También puedes seguir.",
       ],
       [spiral, fwdAlt],
       { missing: hard.missing, practice: practiceTarget(cursor.mission, step, band) },
@@ -330,8 +330,8 @@ export function recommendCuriosityMove({
       missionId: null,
       mission: null,
       reason: [
-        "No curiosity missions match this grade filter yet. Try switching grades or opening Adventure Worlds.",
-        "No hay misiones de curiosidad para este filtro todavía. Prueba cambiar de grado o abrir Mundos de aventura.",
+        "There are no missions for this grade yet. Try another grade. Or open Adventure Worlds.",
+        "Todavía no hay misiones para este grado. Prueba otro grado. O abre Mundos de aventura.",
       ],
       alternative: null,
       recommendedSupport: supportOverride(prefs) || supportChoice || "own",
@@ -409,8 +409,8 @@ export function recommendCuriosityMove({
       missionId: prereqCandidate.id,
       mission: prereqCandidate,
       reason: [
-        `Your recent supported attempts point to practicing ${priorName.toLowerCase()} in a fresh representation: ${prereqCandidate.topicTitle[0]}.`,
-        `Tus intentos recientes con apoyo sugieren practicar ${priorName.toLowerCase()} en otra representación: ${prereqCandidate.topicTitle[1]}.`,
+        `You used help the last few times. Practice ${priorName.toLowerCase()} in a new way: ${prereqCandidate.topicTitle[0]}.`,
+        `Usaste ayuda las últimas veces. Practica ${priorName.toLowerCase()} de otra manera: ${prereqCandidate.topicTitle[1]}.`,
       ],
       alternative: pickAlt(prereqCandidate.id, pool),
       recommendedSupport: explicitSupport || "supported",
@@ -430,8 +430,8 @@ export function recommendCuriosityMove({
       missionId: transferTarget.id,
       mission: transferTarget,
       reason: [
-        `You showed independent success across distinct practice opportunities — try ${transferTarget.topicTitle[0]} on your own as a fresh transfer.`,
-        `Mostraste éxito independiente en distintas oportunidades — prueba ${transferTarget.topicTitle[1]} por tu cuenta como transferencia nueva.`,
+        `You did well on your own more than once. Now try something new on your own: ${transferTarget.topicTitle[0]}.`,
+        `Te fue bien por tu cuenta más de una vez. Ahora prueba algo nuevo por tu cuenta: ${transferTarget.topicTitle[1]}.`,
       ],
       alternative: pickAlt(transferTarget.id, pool),
       recommendedSupport: explicitSupport || "own",
@@ -449,8 +449,8 @@ export function recommendCuriosityMove({
         missionId: chosen.id,
         mission: chosen,
         reason: [
-          `You chose the ${chosen.topicTitle[0]} topic — practice ${chosen.keyUse.toLowerCase()} in a context you picked.`,
-          `Elegiste el tema ${chosen.topicTitle[1]} — practica ${chosen.keyUse.toLowerCase()} en un contexto que escogiste.`,
+          `You chose ${chosen.topicTitle[0]}. Practice how to ${chosen.keyUse.toLowerCase()} with this topic.`,
+          `Elegiste ${chosen.topicTitle[1]}. Practica ${chosen.keyUse.toLowerCase()} con este tema.`,
         ],
         alternative: pickAlt(chosen.id, pool),
         recommendedSupport: explicitSupport || "own",
@@ -495,8 +495,8 @@ export function recommendCuriosityMove({
         missionId: byChip.id,
         mission: byChip,
         reason: [
-          `You clicked “${byChip.curiosityChip[0]}” — investigate it in ${byChip.topicTitle[0]}.`,
-          `Hiciste clic en «${byChip.curiosityChip[1]}» — investígalo en ${byChip.topicTitle[1]}.`,
+          `You chose “${byChip.curiosityChip[0]}”. Find out more in ${byChip.topicTitle[0]}.`,
+          `Elegiste «${byChip.curiosityChip[1]}». Descubre más en ${byChip.topicTitle[1]}.`,
         ],
         alternative: pickAlt(byChip.id, pool),
         recommendedSupport: explicitSupport || "own",
@@ -515,8 +515,8 @@ export function recommendCuriosityMove({
       missionId: deeper.id,
       mission: deeper,
       reason: [
-        `Since you kept exploring, try a deeper scenario next: ${deeper.topicTitle[0]}.`,
-        `Como seguiste explorando, prueba ahora un escenario más profundo: ${deeper.topicTitle[1]}.`,
+        `You kept exploring. Try a harder one next: ${deeper.topicTitle[0]}.`,
+        `Seguiste explorando. Ahora prueba uno más difícil: ${deeper.topicTitle[1]}.`,
       ],
       alternative: pickAlt(deeper.id, pool),
       recommendedSupport: explicitSupport || "own",

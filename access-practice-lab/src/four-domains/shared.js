@@ -14,20 +14,20 @@ export const STAGE_NAMES = {
 export const KLU_ES = { Narrate: "Narrar", Inform: "Informar", Explain: "Explicar", Argue: "Argumentar" };
 export const STAGE_JOB = {
   listen: [
-    "Play the message (or read the words), answer the question, then catch the key words you heard.",
-    "Reproduce el mensaje (o lee las palabras), responde la pregunta y atrapa las palabras clave que escuchaste.",
+    "Play the message, or read the words. Answer the question. Then tap the important words you heard.",
+    "Reproduce el mensaje o lee las palabras. Responde la pregunta. Luego toca las palabras importantes que escuchaste.",
   ],
   speak: [
-    "Answer your partner one turn at a time. Build each answer with a frame and your satchel words, then say it aloud.",
-    "Responde a tu compañero un turno a la vez. Arma cada respuesta con un marco y las palabras de tu bolsa, y dila en voz alta.",
+    "Read your partner's question. Build your answer with a sentence starter and your satchel words. Then say it out loud.",
+    "Lee la pregunta de tu compañero. Arma tu respuesta con un inicio de oración y las palabras de tu bolsa. Luego dila en voz alta.",
   ],
   read: [
-    "Read the text. Pin the sentences that answer the question to your evidence board.",
-    "Lee el texto. Fija en tu tablero de evidencia las oraciones que responden la pregunta.",
+    "Read the text. Tap the sentences that answer the question. They go on your evidence board.",
+    "Lee el texto. Toca las oraciones que responden la pregunta. Van a tu tablero de evidencia.",
   ],
   write: [
-    "Plan with a sentence move, then write your own paragraph. Publish it as a poster.",
-    "Planea con una estrategia de oraciones y luego escribe tu propio párrafo. Publícalo como un póster.",
+    "First, plan your sentences. Next, write your own paragraph. Then make it a poster.",
+    "Primero, planea tus oraciones. Luego, escribe tu propio párrafo. Después, hazlo un póster.",
   ],
 };
 export const fdHref = (id, stage) =>
@@ -66,7 +66,7 @@ export function satchelHTML(I, quest, state) {
             )}
           </ul>`
         : html`<p class="fine">
-            ${I.T("Empty for now. Catch words in the Listening Studio to fill it.", "Vacía por ahora. Atrapa palabras en el Estudio de escuchar para llenarla.")}
+            ${I.T("Your satchel is empty. Go to the Listening Studio to catch words.", "Tu bolsa está vacía. Ve al Estudio de escuchar para atrapar palabras.")}
           </p>`
     }
   </section>`;

@@ -33,9 +33,9 @@ const audioOk = (d) => canSpeak() && !d.audioFailed;
 
 const MODE_LEAD = {
   arrange: ["Listen to everything first. Then put the cards in the order you hear.", "Escucha todo primero. Luego pon las tarjetas en el orden que oyes."],
-  follow: ["Listen and follow along at the lab bench. Put the steps in the order you hear them.", "Escucha y sigue el trabajo en la mesa del laboratorio. Pon los pasos en el orden que los oyes."],
-  place: ["Listen for where each thing goes on the map. Then place each card on the map.", "Escucha dónde va cada cosa en el mapa. Luego coloca cada tarjeta en el mapa."],
-  sort: ["Listen for the details about each group. Then sort each card where it belongs.", "Escucha los detalles de cada grupo. Luego clasifica cada tarjeta donde corresponde."],
+  follow: ["Listen to the steps in the lab. Put the steps in the order you hear.", "Escucha los pasos en el laboratorio. Pon los pasos en el orden que oyes."],
+  place: ["Listen. Where does each thing go? Then put each card on the map.", "Escucha. ¿Dónde va cada cosa? Luego pon cada tarjeta en el mapa."],
+  sort: ["Listen for facts about each group. Then put each card in the right group.", "Escucha los datos de cada grupo. Luego pon cada tarjeta en el grupo correcto."],
 };
 
 const markHTML = (text, marks) =>
@@ -57,7 +57,7 @@ function head(env, t, d, indep, task) {
   const two = E.hasFinal(task);
   const part = d.part === 2 ? T("Final check: on your own", "Revisión final: tú solo") : indep ? T("On your own", "Tú solo") : T("With support", "Con apoyo");
   return html`<header class="jl-head">
-    <p class="eyebrow"><span>${T("Active Listening Lab", "Laboratorio de escucha activa")}</span>${two ? html` <span class="jl-part">${T(`Part ${d.part} of 2`, `Parte ${d.part} de 2`)} · ${part}</span>` : html` <span class="jl-part">${part}</span>`}</p>
+    <p class="eyebrow"><span>${T("Listening Lab", "Laboratorio de escucha")}</span>${two ? html` <span class="jl-part">${T(`Part ${d.part} of 2`, `Parte ${d.part} de 2`)} · ${part}</span>` : html` <span class="jl-part">${part}</span>`}</p>
     <h2 id="jl-title" tabindex="-1" lang="en">${t.title}</h2>
     <p class="jl-lead">${T(...MODE_LEAD[t.mode])}</p>
   </header>`;
@@ -68,7 +68,7 @@ function player(env, t, d) {
   if (!audioOk(d))
     return html`<div class="jl-player is-unavailable" role="note">
       <p><strong>${T("The spoken audio cannot play in this browser.", "El audio no se puede reproducir en este navegador.")}</strong> ${T("You can read the sentences instead, or ask your teacher to read them to you.", "Puedes leer las oraciones, o pedirle a tu docente que te las lea.")}</p>
-      ${d.read ? html`<p class="jl-fine">${T("The sentences are showing. This counts as supported practice.", "Las oraciones están a la vista. Esto cuenta como práctica con apoyo.")}</p>` : html`<button type="button" class="btn" data-act="read-instead">${icon("reading")} ${T("Read it instead", "Léelo en su lugar")}</button>`}
+      ${d.read ? html`<p class="jl-fine">${T("You can see the sentences now. This is saved as practice with help.", "Ahora puedes ver las oraciones. Esto se guarda como práctica con ayuda.")}</p>` : html`<button type="button" class="btn" data-act="read-instead">${icon("reading")} ${T("Read it instead", "Léelo en su lugar")}</button>`}
     </div>`;
   const slow = (d.rate ?? env.prefs?.rate ?? 0.9) <= 0.78;
   return html`<div class="jl-player" role="group" aria-label="${env.I.S("Listen", "Escuchar")}">
@@ -200,7 +200,7 @@ function view(task, env, d) {
   const body = html`${player(env, t, d)}${script(env, t, d, offer, layers)}${board(env, t, st, d, live)}${live ? repair(env, task, t, st, d, indep, audioOk(d)) : ""}`;
   return html`<section class="jl d-listening jl-${t.mode}" data-jl data-mode="${t.mode}" data-part="${d.part}" data-phase="${d.phase}" aria-labelledby="jl-title">
     ${head(env, t, d, indep, task)}
-    ${d.phase === "bridge" ? html`<div class="jl-bridge"><h3>${T("Part 1 is done.", "La parte 1 está lista.")}</h3><p>${T("Now try a new listening on your own. There is no X-Ray, no picture clues and no sentences on the screen. You can listen as many times as you want.", "Ahora prueba una escucha nueva tú solo. No hay rayos X, ni pistas con imágenes, ni oraciones en la pantalla. Puedes escuchar las veces que quieras.")}</p><button type="button" class="btn btn-primary" data-act="start-final">${icon("arrow-right")} ${T("Start the final check", "Empezar la revisión final")}</button></div>` : body}
+    ${d.phase === "bridge" ? html`<div class="jl-bridge"><h3>${T("Part 1 is done.", "La parte 1 está lista.")}</h3><p>${T("Now try a new one on your own. You will not see clues or sentences. You can listen as many times as you want.", "Ahora prueba uno nuevo tú solo. No verás pistas ni oraciones. Puedes escuchar las veces que quieras.")}</p><button type="button" class="btn btn-primary" data-act="start-final">${icon("arrow-right")} ${T("Start the final check", "Empezar la revisión final")}</button></div>` : body}
     ${d.phase === "done" ? html`<div class="jl-done" role="note"><strong>${icon("check")} ${T("Every card is in the right place.", "Todas las tarjetas están en el lugar correcto.")}</strong></div>` : ""}
     ${live ? html`<div class="jl-actions"><button type="button" class="btn btn-primary" data-act="check">${icon("check")} ${T("Check my work", "Revisar mi trabajo")}</button><span class="jl-fine">${T(`${placed} of ${t.expect.length} cards placed`, `${placed} de ${t.expect.length} tarjetas colocadas`)}</span></div>` : ""}
     <div class="visually-hidden" role="status" aria-live="polite" data-jl-live></div>
@@ -213,7 +213,7 @@ export function render(task, env) {
     return view(task, env, load(task, env));
   } catch (err) {
     console.error(err);
-    return html`<section class="jl" data-jl role="alert"><p>${env.I.T("This listening task could not load.", "No se pudo cargar esta tarea de escucha.")}</p></section>`;
+    return html`<section class="jl" data-jl role="alert"><p>${env.I.T("This listening task did not open.", "Esta tarea de escucha no se abrió.")}</p></section>`;
   }
 }
 
@@ -307,7 +307,7 @@ export function mount(root, env) {
       }
     }
     if (!wrong.length) return finishPart(next);
-    say(env.I.S(`Not every card is in the right place yet. ${wrong.length} to fix.`, `Todavía no todas las tarjetas están en su lugar. Faltan ${wrong.length} por corregir.`));
+    say(env.I.S(`Some cards are not in the right place yet. Fix ${wrong.length}.`, `Algunas tarjetas todavía no están en su lugar. Corrige ${wrong.length}.`));
     commit(next, `[data-fix="${wrong[0].item}"]`);
   };
 
@@ -318,7 +318,7 @@ export function mount(root, env) {
     env.ledger?.(E.ledgerEntry({ missionId: env.missionId, band: env.band, klu: env.mission?.klu, part, correct: stats.correct, total: stats.total, tries: stats.tries, replays: stats.replays, helps: helpsUsed, independent: Boolean(env.independent) }));
     const parts = { ...next.parts, [part]: { correct: stats.correct, total: stats.total, tries: stats.tries, replays: stats.replays, helps: helpsUsed } };
     if (part === 1 && E.hasFinal(task)) {
-      say(env.I.S("Part 1 complete. A final check on your own is next.", "Parte 1 completa. Sigue una revisión final tú solo."));
+      say(env.I.S("You finished Part 1. Next, do a final check on your own.", "Terminaste la parte 1. Ahora haz una revisión final tú solo."));
       return commit({ ...next, parts, phase: "bridge" }, "[data-act='start-final']");
     }
     const all = Object.values(parts);
@@ -355,7 +355,7 @@ export function mount(root, env) {
     }
     const here = E.itemsIn(st, tid);
     if (here.length && st.mode !== "sort") return onItem(here[0]);
-    say(env.I.S("Choose a card first, then choose where it goes.", "Primero elige una tarjeta y luego elige dónde va."));
+    say(env.I.S("First, choose a card. Then choose where it goes.", "Primero elige una tarjeta. Luego elige dónde va."));
   };
 
   const click = (e) => {

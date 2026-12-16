@@ -333,7 +333,7 @@ test("garden review walks recognize, understand, apply and transfer with teachin
   wl.onInput({ target: ta2 }, gctx);
   click(wl, gctx, m.root, "[data-wl-ucheck]");
   m = await mount(wl, gctx);
-  assert.match(m.root.textContent, /Compare with the model/);
+  assert.match(m.root.textContent, /Look at the example/);
   assert.ok(
     m.root.querySelector("[data-wl-udone]").disabled,
     "finishing waits for the learner's own meaning check",

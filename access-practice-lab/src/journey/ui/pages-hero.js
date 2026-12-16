@@ -19,12 +19,12 @@ import {
 
 const INTRO = {
   "3-5": [
-    "Twelve missions take you from telling stories to explaining and arguing. In each one you look, listen, read, build, say it or write it, and make it better. You choose your help.",
-    "Doce misiones te llevan de contar historias a explicar y argumentar. En cada una observas, escuchas, lees, construyes, lo dices o lo escribes, y lo mejoras. Tú eliges tu ayuda.",
+    "There are twelve missions. In each one, you look, listen and read. Then you build sentences. You say or write your ideas. You make them better. You choose your help.",
+    "Hay doce misiones. En cada una observas, escuchas y lees. Luego armas oraciones. Dices o escribes tus ideas. Las mejoras. Tú eliges tu ayuda.",
   ],
   "6-8": [
-    "Twelve missions in four units: narrate, inform, explain and argue. Each one goes from a real situation to a task you do on your own. You choose the support; nothing here is a score.",
-    "Doce misiones en cuatro unidades: narrar, informar, explicar y argumentar. Cada una va de una situación real a una tarea que haces por tu cuenta. Tú eliges el apoyo; nada aquí es un puntaje.",
+    "There are twelve missions in four units: narrate, inform, explain and argue. You start with a real situation. You end with a task on your own. You choose your help. Nothing here is a score.",
+    "Hay doce misiones en cuatro unidades: narrar, informar, explicar y argumentar. Empiezas con una situación real. Terminas con una tarea por tu cuenta. Tú eliges tu ayuda. Nada aquí es un puntaje.",
   ],
 };
 const ACTION = {
@@ -271,7 +271,7 @@ export function homeHTML(ctx, deps = {}) {
     }
     ${doorsHTML(I, band)}
     <p class="jr-foot fine">
-      ${I.T("Your journey is saved on this device. It shows what you did and which help you used. It is not a score or a level.", "Tu viaje se guarda en este dispositivo. Muestra lo que hiciste y qué ayuda usaste. No es un puntaje ni un nivel.")}
+      ${I.T("We save your journey on this device. It shows what you did and the help you used. It is not a score or a level.", "Guardamos tu viaje en este dispositivo. Muestra lo que hiciste y la ayuda que usaste. No es un puntaje ni un nivel.")}
       <a href="${jhref(band, "/guide")}"
         >${I.T("Journey teacher guide", "Guía docente del viaje")}</a
       >

@@ -220,16 +220,16 @@ export default [
     read: {
       title: ["What Plants Need", "Lo que necesitan las plantas"],
       question: [
-        "Pin the evidence: find the two sentences that explain why the closet plants turned pale.",
-        "Fija la evidencia: busca las dos oraciones que explican por qué las plantas del clóset se pusieron pálidas.",
+        "Find the two sentences that tell why the closet plants turned pale. Tap each one to pin it.",
+        "Busca las dos oraciones que dicen por qué las plantas del clóset se pusieron pálidas. Toca cada una para fijarla.",
       ],
       text: [
         {
           id: "s1",
           s: "Plants are living things, so they need some things to stay alive.",
           feedback: [
-            "This is true for every plant, but it does not say what the closet was missing.",
-            "Esto es cierto para todas las plantas, pero no dice qué le faltaba al clóset.",
+            "This is true for every plant. But it does not say what the closet did not have.",
+            "Esto es cierto para todas las plantas. Pero no dice qué no había en el clóset.",
           ],
         },
         {
@@ -305,8 +305,8 @@ export default [
         so: ["What should the class do now?", "¿Qué debe hacer la clase ahora?"],
       },
       prompt: [
-        "Explain to Ms. Rivera why the closet plants turned pale and what your class should do. Use satchel words and your pinned evidence.",
-        "Explícale a la maestra Rivera por qué las plantas del clóset se pusieron pálidas y qué debe hacer tu clase. Usa palabras de tu bolsa y tu evidencia fijada.",
+        "Write to Ms. Rivera. Explain why the closet plants turned pale. Then say what your class should do. Use words from your satchel. Use the sentences you pinned.",
+        "Escríbele a la maestra Rivera. Explica por qué las plantas del clóset se pusieron pálidas. Luego di qué debe hacer tu clase. Usa palabras de tu bolsa. Usa las oraciones que fijaste.",
       ],
       frames: [
         "The plants in the closet ___.",
@@ -537,8 +537,8 @@ export default [
         "El final (una versión de una fábula de Esopo)",
       ],
       question: [
-        "Pin the evidence: find one sentence that shows the ant's plan worked, and the sentence that states the lesson.",
-        "Fija la evidencia: busca una oración que muestre que el plan de la hormiga funcionó y la oración que dice la lección.",
+        "Find one sentence that shows the ant's plan worked. Then find the sentence that tells the lesson. Tap each one to pin it.",
+        "Busca una oración que muestre que el plan de la hormiga funcionó. Luego busca la oración que dice la lección. Toca cada una para fijarla.",
       ],
       text: [
         {
@@ -582,8 +582,8 @@ export default [
           id: "s6",
           s: "From then on, the grasshopper got ready for winter, too.",
           feedback: [
-            "Good detail: the grasshopper changed. But find the sentence that names the lesson in words.",
-            "Buen detalle: el saltamontes cambió. Pero busca la oración que dice la lección con palabras.",
+            "Good detail. The grasshopper changed. Now find the sentence that tells the lesson.",
+            "Buen detalle. El saltamontes cambió. Ahora busca la oración que dice la lección.",
           ],
         },
         {
@@ -621,8 +621,8 @@ export default [
       ],
       example: ["The ant, a hard worker, ...", "The ant, a hard worker, ..."],
       prompt: [
-        "Retell the fable in your own words: the beginning, the middle and the end. Then tell the lesson.",
-        "Vuelve a contar la fábula con tus palabras: el comienzo, el medio y el final. Luego di la lección.",
+        "Tell the fable in your own words. Tell the beginning, the middle and the end. Then tell the lesson.",
+        "Cuenta la fábula con tus palabras. Cuenta el comienzo, el medio y el final. Luego di la lección.",
       ],
       frames: [
         "At the beginning, ___.",

@@ -120,7 +120,7 @@ export function questionBuilderHTML(I, t, rec) {
     >
       <span class="slx-slot-k">${I.T(en, es)}</span>
       <span class="slx-slot-v"
-        >${now ? cardName(I, cd, now) : I.T("Tap a card, then tap here", "Toca una tarjeta y luego aquí")}</span
+        >${now ? cardName(I, cd, now) : I.T("Tap a card. Then tap here", "Toca una tarjeta. Luego toca aquí")}</span
       >
     </button>`;
   };
@@ -201,10 +201,10 @@ export function predictHTML(I, t, rec) {
   const unit = cd.dataset.unit;
   return html`<section class="panel sl-scene-panel" aria-labelledby="slOrderTitle">
     <h2 id="slOrderTitle">
-      ${I.T("Put them in order: what do you predict?", "Ordénalos: ¿qué predices?")}
+      ${I.T("What do you predict? Put them in order", "¿Qué predices? Ponlos en orden")}
     </h2>
     <p class="slx-steps">
-      ${I.T(`Put them in order. Number 1 is the one you think will have the most ${unit.en}. Use the arrows to move them.`, `Ponlos en orden. El número 1 es el que crees que tendrá más ${unit.es}. Usa las flechas para moverlos.`)}
+      ${I.T(`Put them in order. Which one will have the most ${unit.en}? Make it number 1. Use the arrows to move them.`, `Ponlos en orden. ¿Cuál tendrá más ${unit.es}? Ponlo en el número 1. Usa las flechas para moverlos.`)}
     </p>
     ${orderListHTML(I, cd, predictionOrder(cd, rec), { controls: true })}
     <p class="fine">

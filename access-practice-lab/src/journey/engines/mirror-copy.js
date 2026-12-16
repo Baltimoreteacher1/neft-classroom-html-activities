@@ -106,8 +106,8 @@ export const COPY = {
   cause: {
     label: ["Link cause and effect", "Une causa y efecto"],
     why: [
-      "A cause word tells your listener why it happened, so they can follow your reasoning.",
-      "Una palabra de causa le dice a quien te escucha por qué pasó, y así puede seguir tu razonamiento.",
+      "A cause word tells your listener why it happened.",
+      "Una palabra de causa le dice a quien te escucha por qué pasó.",
     ],
     ask: [
       "What caused it, and what happened because of that?",
@@ -194,12 +194,12 @@ export const COPY = {
   cohesion: {
     label: ["Link your ideas", "Conecta tus ideas"],
     why: [
-      "Link words show how neighboring sentences are related, so your listener does not have to guess.",
-      "Las palabras de enlace muestran cómo se relacionan las oraciones vecinas, y así quien te escucha no tiene que adivinar.",
+      "Link words show how two sentences go together. Your listener does not have to guess.",
+      "Las palabras de enlace muestran cómo se relacionan dos oraciones. Quien te escucha no tiene que adivinar.",
     ],
     ask: [
-      "Choose two neighboring sentences. How are they related: cause, contrast, addition, or example?",
-      "Elige dos oraciones vecinas. ¿Cómo se relacionan: causa, contraste, adición o ejemplo?",
+      "Choose two sentences that are next to each other. Does the second one give a cause, a difference, one more idea or an example?",
+      "Elige dos oraciones que estén juntas. ¿La segunda da una causa, una diferencia, una idea más o un ejemplo?",
     ],
   },
   precision: {
@@ -283,26 +283,26 @@ export const FRAME_CUES = {
 
 export const NOTICES = {
   unchanged: {
-    en: "I see the same words as your first response. Change at least one idea in your own words, then compare again.",
-    es: "Veo las mismas palabras de tu primera respuesta. Cambia al menos una idea con tus propias palabras y compara de nuevo.",
+    en: "These are the same words as your first answer. Change one idea. Use your own words. Then compare again.",
+    es: "Estas son las mismas palabras de tu primera respuesta. Cambia una idea. Usa tus propias palabras. Luego compara de nuevo.",
   },
   trivial: {
-    en: "Only spaces, capital letters or punctuation changed. Revise one idea, not just the format, then compare again.",
-    es: "Solo cambiaron los espacios, las mayúsculas o la puntuación. Revisa una idea, no solo el formato, y compara de nuevo.",
+    en: "You changed only spaces, capital letters or marks. Now change one idea. Then compare again.",
+    es: "Solo cambiaste espacios, mayúsculas o signos. Ahora cambia una idea. Luego compara de nuevo.",
   },
   "own-words": {
-    en: "This looks very close to the model. Put the idea in your own words and keep some of your own words from your first response. You can compare again, and a second try is accepted.",
-    es: "Esto se parece mucho al modelo. Di la idea con tus propias palabras y conserva algunas palabras de tu primera respuesta. Puedes comparar de nuevo, y un segundo intento se acepta.",
+    en: "This looks a lot like the example. Say the idea in your own words. Keep some words from your first answer. Then compare again. You can go on after a second try.",
+    es: "Esto se parece mucho al ejemplo. Di la idea con tus propias palabras. Deja algunas palabras de tu primera respuesta. Luego compara de nuevo. Puedes seguir después de un segundo intento.",
   },
   "keep-yours": {
-    en: "Many of the words from your first response are gone. Try keeping the words you chose and adding the new idea to them. You can compare again, and a second try is accepted.",
-    es: "Se perdieron muchas palabras de tu primera respuesta. Intenta conservar las palabras que elegiste y agregar la idea nueva. Puedes comparar de nuevo, y un segundo intento se acepta.",
+    en: "Many words from your first answer are gone. Keep your words. Add the new idea to them. Then compare again. You can go on after a second try.",
+    es: "Se perdieron muchas palabras de tu primera respuesta. Deja tus palabras. Agrégales la idea nueva. Luego compara de nuevo. Puedes seguir después de un segundo intento.",
   },
 };
 
 export const WHY_FOLLOWUP = {
-  en: "Look back at what you changed. Does this reason match that change? You can keep this answer or choose another.",
-  es: "Vuelve a mirar lo que cambiaste. ¿Esta razón coincide con ese cambio? Puedes dejar esta respuesta o elegir otra.",
+  en: "Look at what you changed. Does this reason match? You can keep it or choose another.",
+  es: "Mira lo que cambiaste. ¿Esta razón coincide? Puedes dejarla o elegir otra.",
 };
 
 /** Names of the help items a learner can open, as the evidence ledger knows them. */

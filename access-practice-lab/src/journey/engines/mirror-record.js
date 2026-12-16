@@ -93,8 +93,8 @@ const linesFor = (rev, indep, firstF) => {
     const f = indep.features;
     out.push(
       T2(
-        `In my new try on my own I made ${f.movesMade} of ${f.movesRequired} moves the task looks for. My first response had ${firstF.movesMade} of ${firstF.movesRequired}.`,
-        `En mi nuevo intento por mi cuenta hice ${f.movesMade} de ${f.movesRequired} pasos que busca la tarea. Mi primera respuesta tenía ${firstF.movesMade} de ${firstF.movesRequired}.`,
+        `In my new try on my own I did ${f.movesMade} of ${f.movesRequired} parts the task asks for. My first response had ${firstF.movesMade} of ${firstF.movesRequired}.`,
+        `En mi nuevo intento por mi cuenta hice ${f.movesMade} de ${f.movesRequired} partes que pide la tarea. Mi primera respuesta tenía ${firstF.movesMade} de ${firstF.movesRequired}.`,
       ),
     );
     if (f.linkKinds !== firstF.linkKinds)

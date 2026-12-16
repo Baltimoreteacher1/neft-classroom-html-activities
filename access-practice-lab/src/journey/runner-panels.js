@@ -25,14 +25,14 @@ export function factsFor(I, stepId, result, commKind) {
   const add = (en, es) => out.push(I.T(en, es));
   if (stepId === "discover") {
     add(
-      "You looked into the situation and sent an explanation to your partner.",
-      "Investigaste la situación y le enviaste una explicación a tu compañero.",
+      "You looked at the situation. You explained it to your partner.",
+      "Miraste la situación. Se la explicaste a tu compañero.",
     );
     const seen = num(r, "examined", "observations");
     if (seen != null)
       add(
-        `You examined ${plural(seen, "thing", "things")} in the scene.`,
-        `Examinaste ${plural(seen, "cosa", "cosas")} en la escena.`,
+        `You looked at ${plural(seen, "thing", "things")} in the scene.`,
+        `Miraste ${plural(seen, "cosa", "cosas")} en la escena.`,
       );
     const tried = num(r, "manipulations", "tests");
     if (tried != null)
@@ -42,18 +42,18 @@ export function factsFor(I, stepId, result, commKind) {
       );
   } else if (stepId === "understand") {
     add(
-      "You listened and put every piece in the right place, then built and explained what the text shows.",
-      "Escuchaste y pusiste cada pieza en su lugar, y luego armaste y explicaste lo que muestra el texto.",
+      "You listened. You put every card in the right place. Then you explained what the text shows.",
+      "Escuchaste. Pusiste cada tarjeta en su lugar. Luego explicaste lo que muestra el texto.",
     );
   } else if (stepId === "build") {
     add(
-      "You built your sentences, then used the same language again in a new example.",
-      "Armaste tus oraciones y usaste el mismo lenguaje en un ejemplo nuevo.",
+      "You built your sentences. Then you did it again in a new example.",
+      "Armaste tus oraciones. Luego lo hiciste otra vez en un ejemplo nuevo.",
     );
   } else if (stepId === "improve") {
     add(
-      "You changed your response on one target and chose why the change helps.",
-      "Cambiaste tu respuesta en un solo punto y elegiste por qué el cambio ayuda.",
+      "You made one part of your answer better. You told why it helps.",
+      "Mejoraste una parte de tu respuesta. Dijiste por qué ayuda.",
     );
     if (typeof r.target === "string" && r.target) {
       // The target is a move id; the learner met it as a plain name ("Set the scene"), so say that name.
@@ -90,7 +90,7 @@ export function factsFor(I, stepId, result, commKind) {
 }
 
 const MISSION_STATUS = {
-  "completed-with-support": ["Completed with support", "Completada con apoyo"],
+  "completed-with-support": ["Done with help", "Hecha con ayuda"],
   "independently-demonstrated": ["Shown on my own", "Demostrada por mi cuenta"],
 };
 
@@ -169,12 +169,12 @@ function missionBlock({ I, band, mission, missionStatus, rec, primary }) {
       ${
         support
           ? I.T(
-              "Show was done with help open, so this mission counts as completed with support. You can repeat Show on your own any time.",
-              "Muestra se hizo con ayuda abierta, así que esta misión cuenta como completada con apoyo. Puedes repetir Muestra por tu cuenta cuando quieras.",
+              "You opened help in the Show step. So this mission is saved as done with help. You can do Show again on your own any time.",
+              "Abriste ayuda en el paso Muestra. Por eso esta misión se guarda como hecha con ayuda. Puedes repetir Muestra por tu cuenta cuando quieras.",
             )
           : I.T(
-              "You showed this on a new task with no help. Your support work and your own work are saved separately.",
-              "Lo mostraste en una tarea nueva sin ayuda. Tu trabajo con apoyo y tu trabajo por tu cuenta se guardan por separado.",
+              "You did a new task with no help. Your work with help and your own work are saved separately.",
+              "Hiciste una tarea nueva sin ayuda. Tu trabajo con ayuda y tu propio trabajo se guardan por separado.",
             )
       }
       ${rec?.kind === "unit-complete" ? I.T("This finishes the unit.", "Con esto termina la unidad.") : ""}

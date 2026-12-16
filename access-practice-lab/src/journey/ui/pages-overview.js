@@ -69,7 +69,7 @@ function entryStep(state, band, id, rec) {
 
 async function growthHTML(I, band, id, ledger, state) {
   const fallback = html`<p class="fine">
-    ${I.T("Your Before & After appears here once you have written or said a response and improved it in Step 5.", "Tu Antes y después aparece aquí cuando hayas escrito o dicho una respuesta y la hayas mejorado en el paso 5.")}
+    ${I.T("Write or say an answer. Then make it better in Step 5. Your Before & After will show here.", "Escribe o di una respuesta. Luego mejórala en el paso 5. Tu Antes y después se verá aquí.")}
   </p>`;
   if (!hasGrowthRecord(ledger, band, id)) return fallback;
   try {
@@ -212,7 +212,7 @@ export async function overviewHTML(ctx, missionId, deps = {}) {
         m.reviews.length
           ? html`<section class="jr-section jr-panel" aria-labelledby="ovReviewTitle">
               <h2 id="ovReviewTitle">
-                ${I.T("Builds on earlier missions", "Se apoya en misiones anteriores")}
+                ${I.T("Missions to do first", "Misiones para hacer primero")}
               </h2>
               <ul class="jr-reviews">
                 ${m.reviews.map(

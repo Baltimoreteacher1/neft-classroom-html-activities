@@ -559,7 +559,10 @@ domTest("converse UI (typed): a full conversation, honest labels, supports, fini
   const ui = await import("../access-practice-lab/src/journey/ui/converse.js");
   await withGlobals({}, async () => {
     const t = await mounted(ui, { task: discuss });
-    assert.match(t.root.textContent, /Practice partner · rule-based, runs on this device/);
+    assert.match(
+      t.root.textContent,
+      /Practice partner · a computer character, not a live AI · runs on this device/,
+    );
     noScore(t.root.textContent, "converse screen");
     assert.equal(t.q("[data-jt-log]").getAttribute("aria-live"), "polite");
     // role="log" on the <ol> would strip its list semantics and leave every bubble an orphan <li> (axe "listitem").

@@ -62,8 +62,8 @@ const SHELVES = [
         "Grandes historias que juegas en misiones. Tus decisiones cambian lo que pasa.",
       ],
       [
-        "Multi-chapter stories where your reading, writing and speaking decide the ending.",
-        "Historias de varios capítulos donde tu lectura, escritura y habla deciden el final.",
+        "Stories with many chapters. Your reading, writing and speaking decide the ending.",
+        "Historias con muchos capítulos. Lo que lees, escribes y dices decide el final.",
       ],
     ],
     rows: [
@@ -71,24 +71,24 @@ const SHELVES = [
         "adventure-worlds",
         "museum",
         [
-          "Find a missing compass, explore a volcano island, run a newsroom. Every mission is a case to crack.",
-          "Encuentra una brújula perdida, explora una isla volcánica, dirige un noticiero. Cada misión es un caso por resolver.",
+          "Find a missing compass. Explore a volcano island. Run a newsroom. Solve a case in every mission.",
+          "Busca una brújula perdida. Explora una isla con volcán. Dirige un noticiero. Resuelve un caso en cada misión.",
         ],
         [
-          "Six worlds of missions: track evidence in a museum heist, measure a volcano, file a news story.",
-          "Seis mundos de misiones: sigue la evidencia de un robo en un museo, mide un volcán, publica una noticia.",
+          "Six worlds of missions. Follow clues in a museum heist. Measure a volcano. Write a news story.",
+          "Seis mundos de misiones. Sigue pistas de un robo en un museo. Mide un volcán. Escribe una noticia.",
         ],
       ],
       [
         "language-games",
         "vault",
         [
-          "Escape a locked room, solve a detective case, talk your way through real places.",
-          "Escapa de una sala cerrada, resuelve un caso de detectives, habla en lugares reales.",
+          "Escape a locked room. Solve a detective case. Talk with people in real places.",
+          "Escapa de un cuarto cerrado. Resuelve un caso de detectives. Habla con personas en lugares reales.",
         ],
         [
-          "An escape room, a detective case, real conversations and a newsroom deadline (no clock).",
-          "Una sala de escape, un caso de detectives, conversaciones reales y un noticiero (sin reloj).",
+          "An escape room, a detective case, real conversations and a newsroom. There is no clock.",
+          "Un cuarto de escape, un caso de detectives, conversaciones reales y un noticiero. No hay reloj.",
         ],
       ],
       [
@@ -99,20 +99,20 @@ const SHELVES = [
           "Nueve mundos donde lo que dices y escribes cambia la historia.",
         ],
         [
-          "Nine worlds: investigate, argue, forge words and tell stories that change what happens.",
-          "Nueve mundos: investiga, argumenta, forja palabras y cuenta historias que cambian lo que pasa.",
+          "Nine worlds. Look for clues, argue, build words and tell stories. You change what happens.",
+          "Nueve mundos. Busca pistas, argumenta, forma palabras y cuenta historias. Tú cambias lo que pasa.",
         ],
       ],
       [
         "signal-quest",
         "island",
         [
-          "Explore an island and bring its signal back with four language challenges.",
-          "Explora una isla y recupera su señal con cuatro retos de lenguaje.",
+          "Explore an island. Do four language challenges to bring its signal back.",
+          "Explora una isla. Haz cuatro retos de lenguaje para recuperar su señal.",
         ],
         [
-          "Restore an island's signal through four language challenges.",
-          "Restaura la señal de una isla con cuatro retos de lenguaje.",
+          "Do four language challenges to fix an island's signal.",
+          "Haz cuatro retos de lenguaje para arreglar la señal de una isla.",
         ],
       ],
       [
@@ -128,12 +128,12 @@ const SHELVES = [
         "reality",
         "stage",
         [
-          "Live inside a story: ask questions, find clues, change what characters do.",
-          "Vive dentro de un cuento: haz preguntas, busca pistas, cambia lo que hacen los personajes.",
+          "Go inside a story. Ask questions. Find clues. Change what characters do.",
+          "Entra en una historia. Haz preguntas. Busca pistas. Cambia lo que hacen los personajes.",
         ],
         [
-          "Interview witnesses, weigh city proposals and persuade a council.",
-          "Entrevista a testigos, evalúa propuestas para la ciudad y convence a un consejo.",
+          "Talk to witnesses. Compare city plans. Persuade a council.",
+          "Habla con testigos. Compara planes para la ciudad. Convence a un concejo.",
         ],
       ],
     ],
@@ -146,12 +146,12 @@ const SHELVES = [
     ],
     lead: [
       [
-        "Walk into a place, meet someone and use English to get things done.",
-        "Entra a un lugar, conoce a alguien y usa el inglés para lograr cosas.",
+        "Walk into a place. Meet someone. Use English to get things done.",
+        "Entra en un lugar. Conoce a alguien. Usa inglés para lograr lo que necesitas.",
       ],
       [
-        "Ask, clarify, repair and persuade in conversations that feel real.",
-        "Pregunta, aclara, repara y convence en conversaciones que se sienten reales.",
+        "Ask, explain, fix a mix-up and persuade. Talk with people as you do in real life.",
+        "Pregunta, explica, arregla una confusión y convence. Habla con personas como en la vida real.",
       ],
     ],
     rows: [
@@ -171,12 +171,12 @@ const SHELVES = [
         "scenarios",
         "talk",
         [
-          "Short scenes from school and everyday life. Choose what to say and hear how it lands.",
-          "Escenas cortas de la escuela y la vida diaria. Elige qué decir y escucha cómo suena.",
+          "Short scenes from school and everyday life. Choose what to say. See what happens.",
+          "Escenas cortas de la escuela y la vida diaria. Elige qué decir. Mira qué pasa.",
         ],
         [
-          "Branching conversations: pick your words and see how people react.",
-          "Conversaciones con ramas: elige tus palabras y mira cómo reaccionan.",
+          "Choose your words in a conversation. See what people say back.",
+          "Elige tus palabras en una conversación. Mira qué te responden.",
         ],
       ],
       [
@@ -187,8 +187,8 @@ const SHELVES = [
           "Estación de señales, Ciudad de la evidencia, Misión de conversación y un laboratorio.",
         ],
         [
-          "Connected missions: take in a source, decide with evidence, explain, then try it alone.",
-          "Misiones conectadas: recibe una fuente, decide con evidencia, explica y hazlo solo.",
+          "Linked missions. Read or listen. Decide with evidence. Explain. Then try it alone.",
+          "Misiones conectadas. Lee o escucha. Decide con evidencia. Explica. Luego inténtalo por tu cuenta.",
         ],
       ],
       [
@@ -199,8 +199,8 @@ const SHELVES = [
           "Una feria de ciencias, cuatro tareas: escuchar, leer, hablar y escribir.",
         ],
         [
-          "One science exhibition, four linked tasks across the four skills.",
-          "Una exhibición de ciencias, cuatro tareas unidas en las cuatro destrezas.",
+          "One science fair. Four linked tasks: listen, read, speak and write.",
+          "Una feria de ciencias. Cuatro tareas conectadas: escuchar, leer, hablar y escribir.",
         ],
       ],
     ],
@@ -347,7 +347,7 @@ export function arcadeHTML(I, band, inBand) {
           >
         </div>
         <p class="pa-hero-fine">
-          ${I.T("No timers. Hints when you want them. Your progress saves on this device.", "Sin reloj. Pistas cuando las quieras. Tu progreso se guarda en este dispositivo.")}
+          ${I.T("No timers. Open a hint when you want one. Your progress is saved on this device.", "Sin reloj. Abre una pista cuando quieras. Tu progreso se guarda en este dispositivo.")}
         </p>
       </div>
       <div class="pa-hero-art" aria-hidden="true">

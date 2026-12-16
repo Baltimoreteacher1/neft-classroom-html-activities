@@ -11,7 +11,7 @@ export function readingLogHTML(I, state) {
   return toHtml(html`<section class="rr-log" aria-labelledby="rr-log-title">
     <p class="rr-eyebrow">${icon("reading")} ${I.T("Independent reading", "Lectura independiente")}</p>
     <h2 id="rr-log-title">${I.T("My reading log", "Mi registro de lectura")}</h2>
-    <p>${I.T("Log anything you read, in the lab or not: a book, an article, a story, a sign. Reading a little every day adds up.", "Anota cualquier cosa que leas, en el laboratorio o no: un libro, un artículo, un cuento, un letrero. Leer un poco cada día suma.")}</p>
+    <p>${I.T("Add anything you read: a book, an article, a story or a sign. It can be from this site or not. Try to read a little every day.", "Añade cualquier cosa que leas: un libro, un artículo, un cuento o un letrero. Puede ser de este sitio o no. Trata de leer un poco cada día.")}</p>
     <p class="rr-log-sum" role="status">${I.T(
       `This week: ${sum.texts} ${sum.texts === 1 ? "text" : "texts"} on ${sum.days} ${sum.days === 1 ? "day" : "days"}${sum.minutes ? `, ${sum.minutes} minutes` : ""}.`,
       `Esta semana: ${sum.texts} ${sum.texts === 1 ? "texto" : "textos"} en ${sum.days} ${sum.days === 1 ? "día" : "días"}${sum.minutes ? `, ${sum.minutes} minutos` : ""}.`,
@@ -37,7 +37,7 @@ export function readingLogClick(e, ctx, I) {
     note: form.querySelector("[data-rr-log-note]").value,
   });
   if (!entry) {
-    announce(I.S("Type what you read first.", "Primero escribe qué leíste."));
+    announce(I.S("First, type what you read.", "Primero escribe lo que leíste."));
     form.querySelector("[data-rr-log-title]").focus();
     return true;
   }

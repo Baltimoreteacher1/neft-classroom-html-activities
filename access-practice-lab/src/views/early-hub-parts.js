@@ -14,14 +14,14 @@ const DOMAIN_ES = {
 };
 const DOMAIN_SAY = {
   Listening: [
-    "Listen to a short story, then tap a picture.",
-    "Escucha un cuento corto y toca un dibujo.",
+    "Listen to a short story. Then tap a picture.",
+    "Escucha un cuento corto. Luego toca un dibujo.",
   ],
   Reading: [
     "Read along. Tap any sentence to hear it.",
     "Lee conmigo. Toca una oración para escucharla.",
   ],
-  Speaking: ["Hear a friend, then say it your way.", "Escucha a un amigo y dilo a tu manera."],
+  Speaking: ["Hear a friend. Then say it your way.", "Escucha a un amigo. Luego dilo a tu manera."],
   Writing: ["Print a page and write with a pencil.", "Imprime una página y escribe con lápiz."],
 };
 const LEVEL_NAME = {
@@ -94,8 +94,8 @@ export function navHTML(I) {
 /** Pepita's line, the big "Start here" tiles come from quick-start.js (jumpInHTML) and are passed in as `tiles`. */
 export function startHTML(I, band, tiles) {
   const line = [
-    "Tap Play a mix to begin, or pick a door.",
-    "Toca Mezcla para empezar, o elige una puerta.",
+    "Tap Play a mix to begin. Or pick a door.",
+    "Toca Jugar una mezcla para empezar. O elige una puerta.",
   ];
   return html`<section class="ehub-sec ehub-start" aria-labelledby="earlyStart">
     <div class="ehub-pepita">
@@ -262,8 +262,8 @@ export function skillsHTML(I, band, domains) {
       ico: "listening",
       title: ["Practice by skill", "Practica por destreza"],
       intro: [
-        "Pick a skill and how much help you want.",
-        "Elige una destreza y cuánta ayuda quieres.",
+        "Pick a skill. Then pick how much help you want.",
+        "Elige una destreza. Luego elige cuánta ayuda quieres.",
       ],
     })}
     <ul class="early-skills">

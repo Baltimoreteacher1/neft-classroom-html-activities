@@ -440,7 +440,7 @@ export const ROUTES = Object.freeze({
     { tray: false },
   ),
   "four-domains": excluded(
-    `${STUDENT_ONLY} Four-Domain Quest: one situation played through listening, speaking, reading and writing.`,
+    `${STUDENT_ONLY} Listen, Speak, Read, Write Quest: one situation played through listening, speaking, reading and writing.`,
     { tray: false },
   ),
   play: excluded(STUDENT_ONLY, { tray: false }),

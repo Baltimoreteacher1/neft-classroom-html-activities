@@ -169,7 +169,7 @@ async function runBody({ ctx, deps, I, band, state, S, parts, pending, held, mis
 
 /** Under an engine that has accepted the last answer: read the feedback, then finish when ready. */
 const holdHTML = (I) => html`<div class="jr-hold">
-  <p class="fine">${I.T("Read the feedback above. When you are ready, finish this step.", "Lee los comentarios de arriba. Cuando estés listo, termina este paso.")}</p>
+  <p class="fine">${I.T("Read the feedback above. Then finish this step.", "Lee los comentarios de arriba. Luego termina este paso.")}</p>
   <button type="button" class="btn btn-primary btn-big" data-jr-continue>
     ${I.T("Finish this step", "Terminar este paso")} ${icon("arrow-right")}
   </button>
@@ -259,8 +259,8 @@ export async function renderStep(ctx, deps, params) {
       band,
       I.T("We could not load this activity.", "No pudimos cargar esta actividad."),
       I.T(
-        "Your work is saved. Check your connection and try again, or go back to your map.",
-        "Tu trabajo está guardado. Revisa tu conexión e inténtalo de nuevo, o vuelve a tu mapa.",
+        "Your work is saved. Check your internet. Then try again, or go back to your map.",
+        "Tu trabajo está guardado. Revisa tu internet. Luego inténtalo de nuevo o vuelve a tu mapa.",
       ),
     );
   }
@@ -363,8 +363,8 @@ export function handleClick(e) {
     commit(deps, shell({ own: true }));
     deps.announce(
       I.S(
-        "On my own is on. No supports are shown.",
-        "Por mi cuenta está activado. No se muestran apoyos.",
+        "On my own is on. You will not see help.",
+        "Por mi cuenta está activado. No verás ayuda.",
       ),
     );
     ctx.rerender();

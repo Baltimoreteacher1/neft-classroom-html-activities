@@ -303,7 +303,7 @@ function speakHTML(I, item, ui, mic) {
     </div>
     ${ui.showModel ? html`<p class="es-model" lang="en">${item.model}</p>` : ""}
     <p class="fine">
-      ${I.T("Your recording stays on this device. It is never sent.", "Tu grabación se queda en este dispositivo. Nunca se envía.")}
+      ${I.T("Your voice stays on this device. We never send it.", "Tu voz se queda en este dispositivo. Nunca la enviamos.")}
     </p>
     ${ui.solved ? "" : html`<button type="button" class="btn btn-primary" data-es-said>${icon("check")} ${I.T("I said it", "Ya lo dije")}</button>`}
   </div>`;
@@ -331,7 +331,7 @@ function writeHTML(I, item, ui) {
     }
     <label class="es-write-box"
       ><span
-        >${I.T(`Write at least ${item.min} sentences.`, `Escribe por lo menos ${item.min} oraciones.`)}</span
+        >${I.T(`Write ${item.min} sentences or more.`, `Escribe ${item.min} oraciones o más.`)}</span
       >
       <textarea
         data-es-text
@@ -347,7 +347,7 @@ ${ui.text}</textarea>
         ? html`<ul
             class="es-checks"
             role="list"
-            aria-label="${I.S("Writing checklist", "Lista de revisión")}"
+            aria-label="${I.S("Check my writing list", "Lista para revisar mi escritura")}"
           >
             ${row(c.enough, `${c.count} of ${item.min} sentences`, `${c.count} de ${item.min} oraciones`)}
             ${row(c.capitals, "Each sentence starts with a capital letter.", "Cada oración empieza con mayúscula.")}

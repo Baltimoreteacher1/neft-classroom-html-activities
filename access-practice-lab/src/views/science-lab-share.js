@@ -93,7 +93,7 @@ export function diffHTML(I, before, after) {
       </div>
     </div>
     <p class="fine slx-diff-key">
-      ${changed ? html`<ins class="slx-ins">${I.T("underlined", "subrayado")}</ins> = ${I.T("you added it", "lo agregaste")} · <del class="slx-del">${I.T("struck through", "tachado")}</del> = ${I.T("you took it out", "lo quitaste")}` : I.T("Nothing has changed yet. Edit your new version below.", "Todavía no cambió nada. Edita tu versión nueva abajo.")}
+      ${changed ? html`<ins class="slx-ins">${I.T("underlined", "subrayado")}</ins> = ${I.T("you added it", "lo agregaste")} · <del class="slx-del">${I.T("struck through", "tachado")}</del> = ${I.T("you took it out", "lo quitaste")}` : I.T("Nothing has changed yet. Change your words below.", "Todavía no cambió nada. Cambia tus palabras abajo.")}
     </p>`;
 }
 
@@ -115,7 +115,7 @@ export function posterHTML(I, t, cs) {
   const missing = (en, es) => html`<p class="slx-poster-missing">${I.T(en, es)}</p>`;
   return html`<figure class="slx-poster" aria-labelledby="slxPosterCap">
     <figcaption id="slxPosterCap" class="ex-kicker">
-      ${I.T("Your poster preview, made from your own work", "Vista previa de tu cartel, hecha con tu propio trabajo")}
+      ${I.T("Your poster, made from your own work", "Tu cartel, hecho con tu propio trabajo")}
     </figcaption>
     <div class="slx-poster-sheet">
       <header class="slx-poster-top">

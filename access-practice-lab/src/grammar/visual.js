@@ -79,7 +79,7 @@ export const VISUAL = {
     say: () => "",
     hints: (I, p, rule) => [
       rule,
-      I.T("Change one part at a time. Read it aloud.", "Cambia una parte a la vez. Léela en voz alta."),
+      I.T("Change one part. Then read the sentence out loud.", "Cambia una parte. Luego lee la oración en voz alta."),
       html`${I.T("This one works:", "Esta funciona:")} ${en(makeSentence(p, p.ok[1]))}`,
     ],
   },
@@ -107,8 +107,8 @@ export function visualAct(type, d, p, st) {
     const sel = selOf(p, st);
     const key = sel.join("");
     const made = st.made || [];
-    if (key === p.ok[0].join("")) return { say: ["That is the example. Tap a different part first.", "Ese es el ejemplo. Primero toca otra parte."] };
-    if (!makeIsRight(p, sel)) return { verdict: "notyet", part: key, next: (I) => I.T("Change one part and check again.", "Cambia una parte y revisa otra vez.") };
+    if (key === p.ok[0].join("")) return { say: ["That is our example. Change one part to make your own.", "Ese es nuestro ejemplo. Cambia una parte para hacer la tuya."] };
+    if (!makeIsRight(p, sel)) return { verdict: "notyet", part: key, next: (I) => I.T("Change one part. Then check again.", "Cambia una parte. Luego revisa otra vez.") };
     if (made.includes(key)) return { say: ["You already made that one. Change a part.", "Ya hiciste esa. Cambia una parte."] };
     st.made = [...made, key];
     if (st.made.length === p.goal) return { verdict: "right", part: key, over: true };

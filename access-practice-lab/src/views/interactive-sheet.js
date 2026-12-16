@@ -277,7 +277,7 @@ export function renderInteractiveSheet(ctx, activity, customSheet = null) {
 
     <div class="is-section" aria-labelledby="isFibH">
       <h2 id="isFibH">1. ${I.T("Fill in the Blank", "Completa el espacio")}</h2>
-      <p class="fine">${I.T("Type the word or tap a word from the bank to fill the next empty line.", "Escribe la palabra o toca una del banco para llenar el siguiente espacio.")}</p>
+      <p class="fine">${I.T("Type a word. Or tap a word from the bank. It goes in the next empty line.", "Escribe una palabra. O toca una palabra del banco. Va en la siguiente línea vacía.")}</p>
       <div class="is-word-bank" role="group" aria-label="${I.S("Word bank", "Banco de palabras")}">
         ${fibBank.map((w) => html`<button type="button" class="is-bank-chip" data-fib-bank="${w}">${w}</button>`)}
       </div>
@@ -288,35 +288,35 @@ export function renderInteractiveSheet(ctx, activity, customSheet = null) {
           <label for="${f.id}"><strong>${idx + 1}.</strong> ${f.before}</label>
           <input id="${f.id}" type="text" class="is-fib-input" data-fib-input="${f.id}" value="${val}" autocomplete="off" />
           ${f.after ? html`<span>${f.after}</span>` : ""}
-          ${graded ? html`<span class="is-item-fb ${ok ? "is-ok" : "is-try"}">${ok ? I.T(f.whyEn, f.whyEs) : I.T("Check the clue and try another word from the bank.", "Revisa la pista y prueba otra palabra del banco.")}</span>` : ""}
+          ${graded ? html`<span class="is-item-fb ${ok ? "is-ok" : "is-try"}">${ok ? I.T(f.whyEn, f.whyEs) : I.T("Look at the clue. Try another word from the bank.", "Mira la pista. Prueba otra palabra del banco.")}</span>` : ""}
         </div>`;
       })}
     </div>
 
     <div class="is-section" aria-labelledby="isDndH">
-      <h2 id="isDndH">2. ${I.T("Drag & Drop / Tap-to-Place", "Arrastra o toca para colocar")}</h2>
-      <p class="fine">${I.T("Drag a word tile into a box, or tap a tile and tap a box to place it.", "Arrastra una ficha a una casilla, o tócala y luego toca una casilla.")}</p>
-      <div class="is-word-bank" role="group" aria-label="${I.S("Draggable word tiles", "Fichas de palabras")}">
+      <h2 id="isDndH">2. ${I.T("Put the Words in Place", "Pon las palabras en su lugar")}</h2>
+      <p class="fine">${I.T("Drag a word to a box. Or tap a word, then tap a box.", "Arrastra una palabra a un cuadro. O toca una palabra y luego toca un cuadro.")}</p>
+      <div class="is-word-bank" role="group" aria-label="${I.S("Words to move", "Palabras para mover")}">
         ${dndBank.map((w) => html`<button type="button" class="is-bank-chip" draggable="true" data-dnd-tile="${w}" aria-pressed="${selectedTile === w}">${w}</button>`)}
       </div>
       <div class="is-dnd-zones">
         ${spec.dnd.map((d) => {
           const placed = state.dnd[d.id] || "";
           const ok = placed.trim().toLowerCase() === d.answer.toLowerCase();
-          return html`<div class="is-drop-zone" data-dnd-zone="${d.id}" tabindex="0" role="button" aria-label="${I.S(`Drop zone for ${d.prompt}`, `Zona para ${d.prompt}`)}">
+          return html`<div class="is-drop-zone" data-dnd-zone="${d.id}" tabindex="0" role="button" aria-label="${I.S(`Box for ${d.prompt}`, `Cuadro para ${d.prompt}`)}">
             <span>${d.prompt}</span>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;">
               <strong>${placed || I.T("Tap or drop here", "Toca o suelta aquí")}</strong>
               ${placed ? html`<button type="button" class="ghost small no-print" data-dnd-clear="${d.id}" aria-label="Clear">${icon("x")}</button>` : ""}
             </div>
-            ${graded ? html`<span class="is-item-fb ${ok ? "is-ok" : "is-try"}">${ok ? I.T(d.whyEn, d.whyEs) : I.T("Check the clue and try again.", "Revisa la pista e inténtalo de nuevo.")}</span>` : ""}
+            ${graded ? html`<span class="is-item-fb ${ok ? "is-ok" : "is-try"}">${ok ? I.T(d.whyEn, d.whyEs) : I.T("Look at the clue. Try again.", "Mira la pista. Inténtalo otra vez.")}</span>` : ""}
           </div>`;
         })}
       </div>
     </div>
 
     <div class="is-section" aria-labelledby="isMatchH">
-      <h2 id="isMatchH">3. ${I.T("Image-to-Word Matching", "Relaciona la imagen con la palabra")}</h2>
+      <h2 id="isMatchH">3. ${I.T("Match Words and Pictures", "Une palabras e imágenes")}</h2>
       <div class="is-match-grid">
         ${spec.match.map((m, idx) => {
           const val = state.match[m.id] || "";
@@ -329,32 +329,32 @@ export function renderInteractiveSheet(ctx, activity, customSheet = null) {
               <option value="">${I.T("Choose a word…", "Elige una palabra…")}</option>
               ${matchWords.map((w) => html`<option value="${w}" ${val === w ? raw("selected") : ""}>${w}</option>`)}
             </select>
-            ${graded ? html`<span class="is-item-fb ${ok ? "is-ok" : "is-try"}">${ok ? I.T("Matched!", "¡Correcto!") : I.T("Keep looking!", "¡Sigue intentando!")}</span>` : ""}
+            ${graded ? html`<span class="is-item-fb ${ok ? "is-ok" : "is-try"}">${ok ? I.T("Matched!", "¡Correcto!") : I.T("Not yet. Look again.", "Todavía no. Mira otra vez.")}</span>` : ""}
           </div>`;
         })}
       </div>
     </div>
 
     <div class="is-section" aria-labelledby="isHlH">
-      <h2 id="isHlH">4. ${I.T("Text Highlighting", "Subraya el texto")}</h2>
+      <h2 id="isHlH">4. ${I.T("Mark the Words", "Marca las palabras")}</h2>
       <p class="fine">${I.T(spec.hl.promptEn, spec.hl.promptEs)}</p>
-      <div class="is-hl-passage" role="group" aria-label="${I.S("Highlightable text", "Texto para subrayar")}">
+      <div class="is-hl-passage" role="group" aria-label="${I.S("Text you can mark", "Texto que puedes marcar")}">
         ${spec.hl.tokens.map((tok, idx) => {
           const on = state.hl.includes(idx);
           return html`<button type="button" class="is-hl-token" data-hl-idx="${idx}" aria-pressed="${on}">${tok}</button> `;
         })}
       </div>
-      ${graded ? html`<p class="is-item-fb is-ok">${I.T(`Highlighted ${hlHits} of ${hlPossible} key word(s).`, `Subrayaste ${hlHits} de ${hlPossible} palabra(s) clave.`)}</p>` : ""}
+      ${graded ? html`<p class="is-item-fb is-ok">${I.T(`You marked ${hlHits} of ${hlPossible} key words.`, `Marcaste ${hlHits} de ${hlPossible} palabras clave.`)}</p>` : ""}
     </div>
 
     ${graded ? html`<div class="feedback is-right" role="status" aria-live="polite">
-      <p class="fb-title">${icon("check")} ${I.T(`Checked ${totalCorrect} of ${totalPossible} items!`, `¡Revisaste ${totalCorrect} de ${totalPossible} elementos!`)}</p>
-      <p>${I.T("Great effort! Adjust any item above and check again, or reset the sheet for a fresh try.", "¡Buen esfuerzo! Ajusta cualquier respuesta y revisa otra vez, o reinicia la hoja.")}</p>
+      <p class="fb-title">${icon("check")} ${I.T(`You have ${totalCorrect} of ${totalPossible} right.`, `Tienes ${totalCorrect} de ${totalPossible} correctas.`)}</p>
+      <p>${I.T("Good try! Change an answer above. Then check again. Or start over.", "¡Buen intento! Cambia una respuesta arriba. Luego revisa otra vez. O empieza de nuevo.")}</p>
     </div>` : ""}
 
     <div class="is-actions no-print">
-      <button type="button" class="btn btn-primary" data-sheet-check>${icon("check")} ${I.T("Check My Sheet", "Revisar mi hoja")}</button>
-      <button type="button" class="btn" data-sheet-reset>${icon("retry")} ${I.T("Reset Sheet", "Reiniciar hoja")}</button>
+      <button type="button" class="btn btn-primary" data-sheet-check>${icon("check")} ${I.T("Check My Answers", "Revisar mis respuestas")}</button>
+      <button type="button" class="btn" data-sheet-reset>${icon("retry")} ${I.T("Start Over", "Empezar de nuevo")}</button>
       ${isTeacher ? html`<button type="button" class="btn ghost" data-sheet-toggle-key aria-expanded="${showKey}">${icon("lock")} ${showKey ? I.T("Hide Answer Key", "Ocultar clave") : I.T("View Answer Key", "Ver clave de respuestas")}</button>` : ""}
     </div>
 
@@ -426,7 +426,7 @@ export function onInteractiveSheetClick(e, ctx, activity, customSheet = null) {
 
   if (target.closest("[data-sheet-check]")) {
     graded = true;
-    announce(I.S("Sheet checked.", "Hoja revisada."));
+    announce(I.S("We checked your answers.", "Revisamos tus respuestas."));
     ctx.rerender();
     return true;
   }
@@ -435,7 +435,7 @@ export function onInteractiveSheetClick(e, ctx, activity, customSheet = null) {
     graded = false;
     selectedTile = "";
     saveSheetState(spec.id, defaultState());
-    announce(I.S("Sheet reset.", "Hoja reiniciada."));
+    announce(I.S("Your answers are cleared.", "Tus respuestas se borraron."));
     ctx.rerender();
     return true;
   }

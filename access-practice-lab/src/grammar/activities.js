@@ -25,8 +25,8 @@ import { VISUAL, visualAct } from "./visual.js";
 
 const TITLES = {
   build: ["Put the words in order", "Pon las palabras en orden"],
-  mark: ["Add the punctuation", "Añade la puntuación"],
-  pick: ["Choose what fits", "Elige lo que va"],
+  mark: ["Add the marks", "Añade los signos"],
+  pick: ["Choose the right words", "Elige las palabras correctas"],
   fix: ["Fix the mistake", "Corrige el error"],
 };
 const HOW = {
@@ -74,7 +74,7 @@ function sortHTML(I, act, st) {
   return html`${
     card
       ? html`<div class="gp-sort-card" data-drag="card">${hearHTML(I, card.t)}<strong lang="en">${card.t}</strong></div>`
-      : html`<p class="gp-sort-card is-empty">${icon("check")} ${I.T("Every card is in its group.", "Todas las tarjetas están en su grupo.")}</p>`
+      : html`<p class="gp-sort-card is-empty">${icon("check")} ${I.T("You put every card in the right group.", "Pusiste cada tarjeta en el grupo correcto.")}</p>`
   }
     <div class="gp-bins" style="--bins:${p.bins.length}">
       ${p.bins.map(
@@ -150,7 +150,7 @@ function markHTML(I, act, st) {
           html`<span class="gp-mw">${w.t}<button type="button" class="gp-gap ${placed[i] ? "is-on" : ""}" data-ga-gap="${i}" aria-label="${placed[i] ? I.S(`Remove the ${markName(I, placed[i])} after`, `Quitar: ${markName(I, placed[i])} después de`) : I.S(`Put a ${markName(I, tool)} after`, `Poner: ${markName(I, tool)} después de`)} ${w.t}">${placed[i] || ""}</button>${w.rest}</span> `,
       )}
     </p>
-    <p class="gp-go"><button type="button" class="btn btn-primary" data-ga-check ${Object.values(placed).some(Boolean) ? "" : raw("disabled")}>${I.T("Check my punctuation", "Revisar mi puntuación")}</button></p>`;
+    <p class="gp-go"><button type="button" class="btn btn-primary" data-ga-check ${Object.values(placed).some(Boolean) ? "" : raw("disabled")}>${I.T("Check my marks", "Revisar mis signos")}</button></p>`;
 }
 
 function pickHTML(I, act, st, o) {
@@ -224,7 +224,7 @@ function hintsFor(I, act) {
   const tiers = [rule(I, act), html`${I.T("Look at this example:", "Mira este ejemplo:")} ${en(plain(model))}`];
   if ((act.type === "pick" || act.type === "fix") && p.why[0]) tiers.push(why(I, p));
   if (act.type === "build") tiers.push(html`${I.T("Start with:", "Empieza con:")} ${en(p.words.slice(0, 2).join(" "))}`);
-  if (act.type === "mark") tiers.push(I.T(`You need ${p.need} mark${p.need === 1 ? "" : "s"}.`, `Necesitas ${p.need} signo${p.need === 1 ? "" : "s"}.`));
+  if (act.type === "mark") tiers.push(I.T(`Put in ${p.need} mark${p.need === 1 ? "" : "s"}.`, `Pon ${p.need} signo${p.need === 1 ? "" : "s"}.`));
   return tiers;
 }
 
@@ -276,7 +276,7 @@ export function roundHTML(I, round, stateOf, o) {
     <div class="gp-open">
       ${n > 1 ? html`<p class="gp-count">${I.T(`${round.items.indexOf(act) + 1} of ${n}`, `${round.items.indexOf(act) + 1} de ${n}`)}</p>` : ""}
       ${VISUAL[act.type] ? VISUAL[act.type].draw(I, parsed(act), st, o) : DRAW[act.type](I, act, st, o)}
-      ${say ? html`<p class="gp-after">${hearHTML(I, say)} <span>${I.T("Hear it, then say it yourself.", "Escúchala y luego dila tú.")}</span></p>` : ""}
+      ${say ? html`<p class="gp-after">${hearHTML(I, say)} <span>${I.T("Listen. Then say it out loud.", "Escucha. Luego dila en voz alta.")}</span></p>` : ""}
       ${
         st.fb
           ? feedbackPanelHTML(I, {
@@ -420,7 +420,7 @@ export function act(target, activity, st, o) {
     }
     if (activity.type === "mark") {
       if (markIsRight(p, st.placed || {})) return right(activity, st);
-      return notYet(activity, st, "", (I) => I.T("Read it aloud. Move or add a mark.", "Léela en voz alta. Mueve o añade un signo."));
+      return notYet(activity, st, "", (I) => I.T("Read it out loud. Then move or add a mark.", "Léela en voz alta. Luego mueve o añade un signo."));
     }
   }
   return null;

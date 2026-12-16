@@ -497,7 +497,10 @@ const phone = await session({ width: 390, reducedMotion: "reduce" });
   }
   await page.goto(`${CYCLE}/not-a-lesson`);
   await page.waitForSelector("#app h1");
-  ok(/does not exist/.test(await page.textContent("#app")), "an unknown lesson says so");
+  ok(
+    /could not find that lesson/.test(await page.textContent("#app")),
+    "an unknown lesson says so",
+  );
   ok(
     log.errors.length === 0,
     `no console errors on phone${log.errors.length ? ` → ${log.errors.join(" | ")}` : ""}`,

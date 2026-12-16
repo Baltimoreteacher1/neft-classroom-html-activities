@@ -39,7 +39,7 @@ export function labOutHTML(I, text) {
   if (!x)
     return html`<p class="twr-lab-empty">
       ${icon("bulb")}
-      ${I.T("No parts to show yet. Add a joining word such as because, but, so or when, a signal word such as First or However, or a describing phrase between two commas.", "Todavía no hay partes. Agrega una palabra de unión como because, but, so o when, una palabra señal como First o However, o una frase descriptiva entre dos comas.")}
+      ${I.T("There are no parts to show yet. Add a joining word (because, but, so, when). Or add a signal word (First, However). Or describe a noun between two commas.", "Todavía no hay partes. Agrega una palabra que une (because, but, so, when). O agrega una palabra señal (First, However). O describe un sustantivo entre dos comas.")}
     </p>`;
   return html`<p class="twr-xray-line is-on twr-lab-line" lang="en">${partsHTML(I, x)}</p>
     ${legendHTML(I, x)}`;
@@ -55,7 +55,7 @@ export function labHTML(I, band) {
       </p>
       <h2 id="twrLabH">${I.T("Sentence X-Ray Lab", "Laboratorio de radiografía de oraciones")}</h2>
       <p>
-        ${I.T("Type a sentence from your reading or your own writing. The X-ray shows how it is built.", "Escribe una oración de tu lectura o de tu escritura. La radiografía muestra cómo está construida.")}
+        ${I.T("Type a sentence from a book or from your writing. The X-ray shows its parts.", "Escribe una oración de un libro o de tu escritura. La radiografía muestra sus partes.")}
       </p>
     </div>
     <label class="twr-lab-label" for="twrLabIn">${I.T("Your sentence", "Tu oración")}</label>

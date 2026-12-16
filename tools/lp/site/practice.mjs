@@ -13,7 +13,7 @@ import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, hashFile, html, PL_LABEL, raw, words } from "./util.mjs";
 import { vizMount } from "./visualize.mjs";
 import { buildWordLab, seededShuffle } from "./wordlab.mjs";
-import { setGlossary, wordEntries } from "./words.mjs";
+import { setGlossary, vocabCards, wordEntries } from "./words.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
 // practice pages point to it by matching grade band instead.
@@ -223,15 +223,7 @@ function vocabPanel(set, data) {
   return html`<section class="lp-vocab" aria-labelledby="vocab-${set.id}" data-no-wordpop>
 <h2 class="lp-vocab-title" id="vocab-${set.id}" data-i18n="vocab.title">Words to know</h2>
 <p class="lp-vocab-lede" data-i18n="vocab.lede">Look at the picture. Listen to the word. Then say the word. You will see these words again in this set.</p>
-<ul class="lp-vocab-list">${entries.map(
-    (w) => html`<li class="lp-vocab-card">
-  <span class="lp-vocab-pic" role="img" aria-label="${w.alt}">${w.emoji}</span>
-  <div class="lp-vocab-body">
-  <p class="lp-vocab-term"><strong>${w.term}</strong><button type="button" class="lp-vocab-hear" data-say="${w.term}" aria-label="Hear the word" data-i18n-label="vocab.hear">${raw(icon("speaker"))}</button></p>
-  <p class="lp-vocab-def">${w.def}</p>
-  ${w.es ? html`<p class="lp-vocab-es" lang="es">${w.es}${w.esDef ? html` · ${w.esDef}` : ""}</p>` : ""}
-  </div></li>`,
-  )}</ul></section>`;
+${vocabCards(entries)}</section>`;
 }
 
 /** How to answer a reading question, the same two-pass shape the Listening Stage gives listening sets. */

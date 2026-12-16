@@ -186,8 +186,8 @@ function play(mode, I) {
   b.currentTime = 0;
   if (mode === "together") {
     say(
-      "Playing both recordings together from the start.",
-      "Reproduciendo las dos grabaciones juntas desde el inicio.",
+      "Playing both recordings together.",
+      "Suenan las dos grabaciones juntas.",
     );
     Promise.all([a.play(), b.play()]).catch(() =>
       say("The recordings could not play.", "No se pudieron reproducir las grabaciones."),
@@ -196,13 +196,13 @@ function play(mode, I) {
   }
   ui.seq = new AbortController();
   say(
-    "Playing the earlier recording, then the later one.",
-    "Reproduciendo la grabación anterior y luego la posterior.",
+    "First you hear the older recording. Then you hear the newer one.",
+    "Primero oyes la grabación anterior. Luego oyes la más nueva.",
   );
   a.addEventListener(
     "ended",
     () => {
-      say("Now the later recording.", "Ahora la grabación posterior.");
+      say("Now the newer recording.", "Ahora la grabación más nueva.");
       b.play().catch(() => {});
     },
     { once: true, signal: ui.seq.signal },
@@ -249,8 +249,8 @@ async function toggleRecording(ctx, I, key, task, done) {
         done(ok ? take.id : "");
         announce(
           ok
-            ? I.S("Recording kept on this device.", "Grabación guardada en este dispositivo.")
-            : I.S("The recording could not be kept.", "No se pudo guardar la grabación."),
+            ? I.S("Your recording is saved on this device.", "Tu grabación está guardada en este dispositivo.")
+            : I.S("We could not save your recording.", "No pudimos guardar tu grabación."),
         );
         ctx.rerender();
       },
@@ -260,8 +260,8 @@ async function toggleRecording(ctx, I, key, task, done) {
     done("");
     announce(
       I.S(
-        "The microphone is not available. You can type your answer.",
-        "El micrófono no está disponible. Puedes escribir tu respuesta.",
+        "The microphone is not working here. You can type your answer.",
+        "El micrófono no funciona aquí. Puedes escribir tu respuesta.",
       ),
       { tone: "warn" },
     );

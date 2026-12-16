@@ -11,28 +11,28 @@ export const homeHref = (band) => `${BASE}/journey?grades=${band}`;
 export const STATUS_TEXT = {
   new: ["Not started", "Sin empezar"],
   started: ["In progress", "En progreso"],
-  "done-supported": ["Done with support", "Hecho con apoyo"],
+  "done-supported": ["Done with help", "Hecho con ayuda"],
   "done-independent": ["Done on my own", "Hecho por mi cuenta"],
 };
 const STATUS_ICON = { started: "pin", "done-supported": "check", "done-independent": "star" };
 const SUPPORT_NOTE = {
   A: [
-    "More help is open to start. You can close any of it.",
-    "Empiezas con más ayuda abierta. Puedes cerrar la que quieras.",
+    "You start with more help open. You can close it.",
+    "Empiezas con más ayuda abierta. Puedes cerrarla.",
   ],
   B: [
-    "Some help is open. More is one tap away.",
-    "Hay algo de ayuda abierta. Tienes más a un toque.",
+    "Some help is open. Tap to open more.",
+    "Hay algo de ayuda abierta. Toca para abrir más.",
   ],
   C: [
-    "Help starts closed. You can still open any help you need.",
-    "La ayuda empieza cerrada. Aún puedes abrir la que necesites.",
+    "You start with help closed. You can open it if you need it.",
+    "Empiezas con la ayuda cerrada. Puedes abrirla si la necesitas.",
   ],
 };
 const SUPPORT_RANGE = {
-  A: ["More support", "Más apoyo"],
-  B: ["Some support", "Algo de apoyo"],
-  C: ["More independence", "Más independencia"],
+  A: ["More help", "Más ayuda"],
+  B: ["Some help", "Algo de ayuda"],
+  C: ["Less help", "Menos ayuda"],
 };
 
 /** A step is a link when it is done, started, the current one, or the next one to do. */
@@ -95,7 +95,7 @@ function supportHTML(I, support, showStep, domain = "writing") {
   if (showStep)
     return html`<p class="fine jr-support-fixed" data-jr-protected-blocked="${suggested.blocked.join(",")}">
       ${icon("flag")}
-      ${I.T("Show is always on your own. No help is offered while you work.", "Muestra siempre es por tu cuenta. No se ofrece ayuda mientras trabajas.")}
+      ${I.T("Show is always on your own. There is no help in this step.", "Muestra siempre es por tu cuenta. No hay ayuda en este paso.")}
     </p>`;
   const scaffoldList = suggested.scaffolds.map((s) => I.S(...s.label)).join(" · ");
   return html`<fieldset class="jr-support">
@@ -138,7 +138,7 @@ function ownHTML(I, own) {
           >${
             own
               ? I.T("On. It stays on for this step.", "Activado. Sigue activado en este paso.")
-              : I.T("No supports. Practice without help.", "Sin apoyos. Practica sin ayuda.")
+              : I.T("No help is on the screen. Try it without help.", "No hay ayuda en la pantalla. Inténtalo sin ayuda.")
           }</span
         ></span
       >
@@ -188,8 +188,8 @@ export function helpHTML({ I, pack, independent }) {
       ${
         independent
           ? I.T(
-              "You are working on your own. Opening help means this step is recorded as done with support.",
-              "Estás trabajando por tu cuenta. Si abres la ayuda, este paso se anota como hecho con apoyo.",
+              "You are working on your own. If you open help, this step is saved as done with help.",
+              "Estás trabajando por tu cuenta. Si abres la ayuda, este paso se guarda como hecho con ayuda.",
             )
           : I.T("These words are from this mission.", "Estas palabras son de esta misión.")
       }
@@ -214,7 +214,7 @@ export function buildsOnHTML({ I, band, missionId, steps, statuses, currentIdx }
   const step = steps[miss];
   return html`<p class="jr-note" role="note">
     ${icon("info")}
-    ${I.T(`This builds on Step ${step.n}: ${step.label[0]}.`, `Esto se apoya en el Paso ${step.n}: ${step.label[1]}.`)}
+    ${I.T(`First, try Step ${step.n}: ${step.label[0]}.`, `Primero, prueba el Paso ${step.n}: ${step.label[1]}.`)}
     <a href="${stepHref(band, missionId, step.id)}">${I.T("Go to that step", "Ir a ese paso")}</a>
     ${I.T("or keep going here.", "o sigue aquí.")}
   </p>`;

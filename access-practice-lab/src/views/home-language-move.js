@@ -13,9 +13,9 @@ const TASKS = {
       ["Plant B received more water.", "La planta B recibió más agua."],
     ],
     feedback: [
-      ["Sunlight was the same for both plants. Look for a measurement of growth.", "Ambas plantas recibieron luz solar. Busca una medida de crecimiento."],
-      ["Yes. The two growth measurements let you compare the plants.", "Sí. Las dos medidas de crecimiento permiten comparar las plantas."],
-      ["Water may help explain a difference, but this detail does not say how much each plant grew.", "El agua puede ayudar a explicar una diferencia, pero este dato no indica cuánto creció cada planta."],
+      ["Sunlight was the same for both plants. Look for a number that shows growth.", "La luz del sol fue igual para las dos plantas. Busca un número que muestre el crecimiento."],
+      ["Yes. The two growth numbers help you compare the plants.", "Sí. Los dos números de crecimiento te ayudan a comparar las plantas."],
+      ["Water may be a reason. But this detail does not say how much each plant grew.", "El agua puede ser una razón. Pero este detalle no dice cuánto creció cada planta."],
     ],
     frame: ["Plant B grew more because ___, while ___.", "La planta B creció más porque ___, mientras que ___."],
     model: ["Plant B grew more: it grew 7 cm, while Plant A grew 4 cm. The difference was 3 cm.", "La planta B creció más: creció 7 cm, mientras que la planta A creció 4 cm. La diferencia fue de 3 cm."],
@@ -31,9 +31,9 @@ const TASKS = {
       ["Sunlight caused every plant to grow taller.", "La luz solar hizo que todas las plantas crecieran más."],
     ],
     feedback: [
-      ["This describes how the trial was set up. Find data that compare the outcomes.", "Esto describe cómo se hizo la prueba. Busca datos que comparen los resultados."],
-      ["Yes. The averages compare the outcomes of both groups.", "Sí. Los promedios comparan los resultados de ambos grupos."],
-      ["That cause-and-effect claim goes beyond what these averages prove. Compare the measured heights.", "Esa afirmación de causa y efecto va más allá de lo que prueban estos promedios. Compara las alturas medidas."],
+      ["This tells how the trial was set up. Find numbers that show what happened.", "Esto dice cómo se preparó la prueba. Busca números que muestren lo que pasó."],
+      ["Yes. The averages help you compare the two groups.", "Sí. Los promedios te ayudan a comparar los dos grupos."],
+      ["The averages do not prove that sunlight made every plant taller. Compare the measured heights.", "Los promedios no prueban que el sol hizo crecer más a cada planta. Compara las alturas medidas."],
     ],
     frame: ["In this trial, the sun group ___, whereas the shade group ___. This supports the claim because ___.", "En esta prueba, el grupo al sol ___, mientras que el grupo a la sombra ___. Esto apoya la afirmación porque ___."],
     model: ["In this trial, the sun group averaged 15 cm, whereas the shade group averaged 10 cm. The 5 cm difference supports the claim that the sun group grew taller here.", "En esta prueba, el grupo al sol promedió 15 cm, mientras que el grupo a la sombra promedió 10 cm. La diferencia de 5 cm apoya que el grupo al sol creció más aquí."],
@@ -45,8 +45,8 @@ export function languageMoveHTML(I, band) {
   if (!task) return "";
   return html`<details class="home-language-move" data-language-move>
     <summary><span class="hlm-glyph" aria-hidden="true"><i></i><i></i></span>
-      <span><strong>${I.T("Try a language move", "Prueba una estrategia de lenguaje")}</strong>
-      <small>${I.T("Two minutes · use evidence to explain an idea", "Dos minutos · usa evidencia para explicar una idea")}</small></span></summary>
+      <span><strong>${I.T("Explain an idea", "Explica una idea")}</strong>
+      <small>${I.T("Two minutes. Use evidence.", "Dos minutos. Usa evidencia.")}</small></span></summary>
     <div class="hlm-body">
       <p class="hlm-kicker">${I.T(...task.title)}</p>
       <h2>${I.T("Can you support this claim?", "¿Puedes apoyar esta afirmación?")}</h2>
@@ -63,11 +63,11 @@ export function languageMoveHTML(I, band) {
       </div>
       <p class="hlm-feedback" role="status" aria-live="polite"></p>
       <div class="hlm-explain" hidden>
-        <label for="hlm-response">${I.T("Now explain how the evidence supports the claim.", "Ahora explica cómo la evidencia apoya la afirmación.")}</label>
-        <p class="hlm-stem">${I.T("Try this frame:", "Prueba este marco:")} <span lang="en">${I.TARGET(...task.frame)}</span></p>
+        <label for="hlm-response">${I.T("Now explain. How does the evidence support the claim?", "Ahora explica. ¿Cómo apoya la evidencia la afirmación?")}</label>
+        <p class="hlm-stem">${I.T("Try this sentence starter:", "Prueba este inicio de oración:")} <span lang="en">${I.TARGET(...task.frame)}</span></p>
         <textarea id="hlm-response" rows="3" maxlength="500" placeholder="${I.S("Write your explanation in English", "Escribe tu explicación en inglés")}"></textarea>
         <p class="hlm-save" role="status">${I.T("Your writing stays on this device.", "Tu texto queda guardado en este dispositivo.")}</p>
-        <button type="button" class="hlm-model-button" data-hlm-model aria-expanded="false">${I.T("Compare with an example", "Compara con un ejemplo")}</button>
+        <button type="button" class="hlm-model-button" data-hlm-model aria-expanded="false">${I.T("See an example", "Ver un ejemplo")}</button>
         <p class="hlm-model" hidden lang="en">${I.TARGET(...task.model)}</p>
       </div>
     </div>
@@ -83,7 +83,7 @@ export function mountLanguageMove(root, I, band) {
   try { response.value = localStorage.getItem(storageKey) || ""; } catch (_) {}
   response.addEventListener("input", () => {
     try { localStorage.setItem(storageKey, response.value); }
-    catch (_) { host.querySelector(".hlm-save").textContent = I.S("Storage is unavailable. Copy your writing to keep it.", "El almacenamiento no está disponible. Copia tu texto para guardarlo."); }
+    catch (_) { host.querySelector(".hlm-save").textContent = I.S("This device cannot save your writing. Copy it to keep it.", "Este dispositivo no puede guardar tu texto. Cópialo para no perderlo."); }
   });
   host.addEventListener("click", (event) => {
     const option = event.target.closest("[data-hlm-choice]");

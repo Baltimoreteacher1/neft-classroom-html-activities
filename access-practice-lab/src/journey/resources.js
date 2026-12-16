@@ -193,20 +193,20 @@ function studioTasks(index, band, klu) {
       }));
   return [
     ...take(index?.studio?.speaking, "speak", "Speaking", [
-      "A Speaking Studio task for this kind of language: say it, type it, review it.",
-      "Una tarea del Estudio de expresión oral para este tipo de lenguaje: dilo, escríbelo y revísalo.",
+      "Practice this skill by talking. Say it. Type it. Then check it.",
+      "Practica esta destreza hablando. Dilo. Escríbelo. Luego revísalo.",
     ]),
     ...take(index?.studio?.writing, "write", "Writing", [
-      "A Writing Studio task for this kind of language: plan, draft and revise.",
-      "Una tarea del Estudio de escritura para este tipo de lenguaje: planifica, escribe y revisa.",
+      "Practice this skill by writing. Plan it. Write it. Then make it better.",
+      "Practica esta destreza escribiendo. Planea. Escribe. Luego mejora tu texto.",
     ]),
   ];
 }
 
 // ── tests ──────────────────────────────────────────────────────────────────────
 const CHECK_WHY = (title) => [
-  `An optional practice check: ${title}. No help is shown, and it does not change your journey.`,
-  `Una revisión de práctica opcional: ${title}. No se muestra ayuda y no cambia tu viaje.`,
+  `A practice check, if you want it: ${title}. You work without help. It does not change your journey.`,
+  `Una revisión de práctica, si quieres: ${title}. Trabajas sin ayuda. No cambia tu viaje.`,
 ];
 const testRes = (t, band) => ({
   kind: "test",

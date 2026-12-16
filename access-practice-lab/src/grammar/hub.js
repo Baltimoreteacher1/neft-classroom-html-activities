@@ -22,8 +22,8 @@ function startHTML(I, grade, state) {
       <span class="gp-tile" aria-hidden="true">🎉</span>
       <div>
         <p class="gp-eyebrow">${I.T("Every lesson is finished", "Terminaste todas las lecciones")}</p>
-        <h2 id="gpStartH">${I.T("Keep it fresh with a mixed review", "Sigue practicando con un repaso mixto")}</h2>
-        <p>${I.T("Ten new questions from all eight lessons.", "Diez preguntas nuevas de las ocho lecciones.")}</p>
+        <h2 id="gpStartH">${I.T("Practice a little of everything", "Practica un poco de todo")}</h2>
+        <p>${I.T("Answer ten new questions from all eight lessons.", "Responde diez preguntas nuevas de las ocho lecciones.")}</p>
       </div>
       <a class="btn btn-primary" href="${reviewHref(grade)}">${I.T("Start the review", "Empezar el repaso")} ${icon("arrow-right")}</a>
     </section>`;
@@ -93,7 +93,7 @@ export function hubHTML(I, grade, state) {
         <div>
           <p class="gp-eyebrow">${icon("writing")} ${I.T("Writing", "Escritura")}</p>
           <h1 tabindex="-1">${I.T("Grammar", "Gramática")}</h1>
-          <p class="gp-lede">${I.T("Short lessons that help you build strong sentences. See how it works, practice, then write your own.", "Lecciones cortas para armar buenas oraciones. Mira cómo funciona, practica y escribe la tuya.")}</p>
+          <p class="gp-lede">${I.T("Learn to build strong sentences. First, see how it works. Next, practice. Then write your own.", "Aprende a armar buenas oraciones. Primero, mira cómo funciona. Luego, practica. Después, escribe la tuya.")}</p>
         </div>
         ${gradesHTML(I, grade)}
       </header>
@@ -111,12 +111,12 @@ export function hubHTML(I, grade, state) {
       <section class="gp-more" aria-labelledby="gpMoreH">
         <h2 id="gpMoreH">${I.T("More practice", "Más práctica")}</h2>
         <ul>
-          <li><a href="${reviewHref(grade)}"><span class="gp-tile" aria-hidden="true">🔀</span><span><strong>${I.T("Mixed review", "Repaso mixto")}</strong>${I.T("Ten questions from every lesson. New each time.", "Diez preguntas de todas las lecciones. Nuevas cada vez.")}</span></a></li>
+          <li><a href="${reviewHref(grade)}"><span class="gp-tile" aria-hidden="true">🔀</span><span><strong>${I.T("Mixed review", "Repaso mixto")}</strong>${I.T("Answer ten questions from all the lessons. You get new ones each time.", "Responde diez preguntas de todas las lecciones. Cada vez son nuevas.")}</span></a></li>
           ${
             isEarlyGrade(grade)
               ? ""
-              : html`<li><a href="${BASE}/grammar/check-in?grades=${grade.picker}"><span class="gp-tile" aria-hidden="true">🧭</span><span><strong>${I.T("Not sure where to start?", "¿No sabes por dónde empezar?")}</strong>${I.T("A 14-question check-in picks short packs on seven patterns that English learners often practice.", "Un chequeo de 14 preguntas elige paquetes cortos sobre siete patrones que suelen practicar quienes aprenden inglés.")}</span></a></li>
-                <li><a href="${BASE}/detective?grades=${grade.picker}"><span class="gp-tile" aria-hidden="true">🕵️</span><span><strong>${I.T("Error Detective", "Detective de errores")}</strong>${I.T("Find and fix mistakes in your own writing.", "Encuentra y corrige errores en tu propia escritura.")}</span></a></li>`
+              : html`<li><a href="${BASE}/grammar/check-in?grades=${grade.picker}"><span class="gp-tile" aria-hidden="true">🧭</span><span><strong>${I.T("Not sure where to start?", "¿No sabes por dónde empezar?")}</strong>${I.T("Answer 14 questions. Then you see which short packs to practice.", "Responde 14 preguntas. Luego verás qué paquetes cortos practicar.")}</span></a></li>
+                <li><a href="${BASE}/detective?grades=${grade.picker}"><span class="gp-tile" aria-hidden="true">🕵️</span><span><strong>${I.T("Error Detective", "Detective de errores")}</strong>${I.T("Find mistakes in your own writing. Then fix them.", "Encuentra errores en tu propia escritura. Luego corrígelos.")}</span></a></li>`
           }
         </ul>
       </section>

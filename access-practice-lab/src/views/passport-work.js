@@ -23,7 +23,7 @@ export function howIWorkHTML(I, { entries = [], records = [] } = {}) {
             ${report.lines.map((l) => html`<li>${I.T(l.en, l.es)}</li>`)}
           </ul>`
         : html`<p class="fine">
-            ${I.T("Do a few speaking or writing tasks and this will show which supports you used.", "Haz algunas tareas de hablar o escribir y aquí verás qué apoyos usaste.")}
+            ${I.T("Do a few speaking or writing tasks. Then you will see the help you used.", "Haz algunas tareas de hablar o escribir. Luego verás la ayuda que usaste.")}
           </p>`
     }
     ${
@@ -70,7 +70,7 @@ export function howIWorkHTML(I, { entries = [], records = [] } = {}) {
               </div>
             </dl>
             <p class="fine">
-              ${I.T("Answers you guessed come back for review. Answers you were sure about but missed are worth a second look.", "Las respuestas que adivinaste vuelven para repasarlas. Las que creías seguras pero fallaste merecen una segunda mirada.")}
+              ${I.T("You will see guessed answers again later. Look again at answers you felt sure about but missed.", "Verás otra vez las respuestas que adivinaste. Mira de nuevo las respuestas en que te sentías seguro pero fallaste.")}
             </p>`
         : ""
     }
@@ -109,7 +109,7 @@ export function familyLetterHTML(I, source) {
       ${icon("mail")} ${I.T("Letter for my family", "Carta para mi familia")}
     </h2>
     <p class="fine no-print">
-      ${I.T("A one-page note about what I practiced and one thing to try at home. It uses only the work saved on this device. Print it or save it as a PDF.", "Una nota de una página sobre lo que practiqué y algo para probar en casa. Usa solo el trabajo guardado en este dispositivo. Imprímela o guárdala como PDF.")}
+      ${I.T("This letter is one page. It tells what I practiced and one thing to try at home. It uses only the work saved on this device. Print it or save it as a PDF.", "Esta carta tiene una página. Dice lo que practiqué y una cosa para probar en casa. Usa solo el trabajo guardado en este dispositivo. Imprímela o guárdala como PDF.")}
     </p>
     <div
       class="row-actions no-print"

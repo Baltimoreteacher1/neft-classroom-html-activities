@@ -59,8 +59,8 @@ export function chooserHTML(ctx, I, tasks, store) {
       <h1 id="pwTitle" tabindex="-1">${I.T("Picture to Sentence", "Del dibujo a la oración")}</h1>
       <p>
         ${I.T(
-          "Pick a picture. Say your idea out loud, build it, and write it. Every finished piece goes in your writing book on this device.",
-          "Escoge un dibujo. Di tu idea en voz alta, constrúyela y escríbela. Cada escrito terminado va a tu libro de escritura en este dispositivo.",
+          "Pick a picture. Say your idea out loud. Build it. Then write it. Your writing goes in your book on this device.",
+          "Escoge un dibujo. Di tu idea en voz alta. Constrúyela. Luego escríbela. Tu escrito va a tu libro en este dispositivo.",
         )}
       </p>
       <p class="early-switch">
@@ -149,7 +149,7 @@ export function feedbackHTML(result, I) {
         : html`<p class="pw-next">
             ${icon("star")}
             <strong
-              >${I.T("Every check for this step is met. Read it out loud to hear how it sounds.", "Cumpliste cada revisión de este paso. Léelo en voz alta para escuchar cómo suena.")}</strong
+              >${I.T("You did every part of this step. Now read it out loud. How does it sound?", "Hiciste cada parte de este paso. Ahora léelo en voz alta. ¿Cómo suena?")}</strong
             >
           </p>`
     }
@@ -162,7 +162,7 @@ export function feedbackHTML(result, I) {
     }
     <details class="pw-limits">
       <summary>
-        ${I.T("What this check can and cannot see", "Qué puede ver y qué no puede ver esta revisión")}
+        ${I.T("What this check can and cannot do", "Qué puede y qué no puede hacer esta revisión")}
       </summary>
       <p>${I.T(...result.limits)}</p>
     </details>
@@ -206,7 +206,7 @@ function helpHTML(task, work, stage, I, flags) {
               data-pw-model
               aria-expanded="${Boolean(flags.showModel)}"
             >
-              ${icon("bookmark")} ${I.T("See a model", "Ver un modelo")}
+              ${icon("bookmark")} ${I.T("See an example", "Ver un ejemplo")}
             </button>`
           : ""
       }
@@ -370,7 +370,7 @@ export function bookHTML(ctx, I, tasks, store, flags) {
       </p>
       <h1 id="pwTitle" tabindex="-1">${I.T("My writing book", "Mi libro de escritura")}</h1>
       <p>
-        ${I.T("Your finished writing, kept on this device only.", "Tu escritura terminada, guardada solo en este dispositivo.")}
+        ${I.T("Here is your finished writing. It stays on this device.", "Aquí está tu escritura terminada. Se queda en este dispositivo.")}
       </p>
       <p class="early-switch">
         <a class="btn small" href="${pageUrl(band)}"

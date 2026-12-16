@@ -18,12 +18,12 @@ export const STAGES = [
   {
     id: "join",
     title: ["Join ideas", "Une ideas"],
-    lead: ["Connect sentences so they flow.", "Conecta oraciones para que fluyan."],
+    lead: ["Put sentences together so they sound smooth.", "Une oraciones para que suenen bien."],
   },
   {
     id: "paragraphs",
     title: ["Write paragraphs", "Escribe párrafos"],
-    lead: ["Plan, write, summarize and revise.", "Planifica, escribe, resume y revisa."],
+    lead: ["Plan it. Write it. Make it better.", "Planea. Escribe. Mejora."],
   },
 ];
 
@@ -35,8 +35,8 @@ export const STRATEGIES = {
     icon: "writing",
     title: ["Sentence or Fragment?", "¿Oración o fragmento?"],
     blurb: [
-      "Tell a whole sentence from a piece of one, then fix the pieces.",
-      "Distingue una oración completa de un pedazo y arregla los pedazos.",
+      "Is it a whole sentence or only a piece? Find out. Then fix the pieces.",
+      "¿Es una oración completa o solo un pedazo? Descúbrelo. Luego arregla los pedazos.",
     ],
     how: [
       [
@@ -54,12 +54,12 @@ export const STRATEGIES = {
     icon: "bulb",
     title: ["Because · But · So", "Because · But · So"],
     blurb: [
-      "One sentence start, three connectors: give a reason, show a surprise, name a result.",
-      "Un mismo comienzo, tres conectores: una razón, una sorpresa, un resultado.",
+      "Start one sentence. Finish it three ways: a reason (because), a surprise (but) and a result (so).",
+      "Empieza una oración. Termínala de tres maneras: una razón (because), una sorpresa (but) y un resultado (so).",
     ],
     how: [
       ["See how each word changes the meaning.", "Mira cómo cada palabra cambia el significado."],
-      ["Choose the ending that fits the connector.", "Elige el final que va con el conector."],
+      ["Choose the ending that fits because, but or so.", "Elige el final que va con because, but o so."],
       ["Finish all three versions yourself.", "Termina tú las tres versiones."],
     ],
     bands: ["K", "1", "2-3", "3-5", "6-8"],
@@ -70,8 +70,8 @@ export const STRATEGIES = {
     icon: "grid",
     title: ["Who, What, When, Where, Why", "Quién, qué, cuándo, dónde, por qué"],
     blurb: [
-      "Start with a short sentence and grow it by answering questions.",
-      "Empieza con una oración corta y hazla crecer respondiendo preguntas.",
+      "Start with a short sentence. Answer questions to make it longer.",
+      "Empieza con una oración corta. Responde preguntas para hacerla más larga.",
     ],
     how: [
       [
@@ -79,7 +79,7 @@ export const STRATEGIES = {
         "Conoce una oración corta y las palabras de pregunta.",
       ],
       ["Add the detail each question asks for.", "Agrega el detalle que pide cada pregunta."],
-      ["Grow your own sentence.", "Haz crecer tu propia oración."],
+      ["Make your own sentence longer.", "Haz más larga tu propia oración."],
     ],
     bands: ["K", "1", "2-3", "3-5", "6-8"],
   },
@@ -89,12 +89,12 @@ export const STRATEGIES = {
     icon: "star",
     title: ["Appositive Artist", "Artista de aposiciones"],
     blurb: [
-      "Add a describing phrase that renames a noun, set off with commas.",
-      "Agrega una frase descriptiva que renombra un sustantivo, entre comas.",
+      "Add words that tell who or what a noun is. Put commas around them.",
+      "Agrega palabras que digan quién o qué es un sustantivo. Ponlas entre comas.",
     ],
     how: [
       ["See an appositive inside a sentence.", "Mira una aposición dentro de una oración."],
-      ["Pick the phrase that renames the noun.", "Elige la frase que renombra el sustantivo."],
+      ["Pick the words that rename the noun.", "Elige las palabras que nombran otra vez al sustantivo."],
       ["Add one to your own sentence.", "Agrega una a tu propia oración."],
     ],
     bands: ["2-3", "3-5", "6-8"],
@@ -105,8 +105,8 @@ export const STRATEGIES = {
     icon: "road",
     title: ["Joining Words", "Palabras que unen"],
     blurb: [
-      "Use joining words such as when, because and after (later also although, since and unless) to say how ideas connect.",
-      "Usa palabras de unión como when, because y after (más adelante también although, since y unless) para decir cómo se conectan las ideas.",
+      "Use joining words like when, because and after. They show how ideas go together.",
+      "Usa palabras que unen, como when, because y after. Muestran cómo se conectan las ideas.",
     ],
     how: [
       [
@@ -124,13 +124,13 @@ export const STRATEGIES = {
     icon: "construction",
     title: ["Sentence Combining", "Combinar oraciones"],
     blurb: [
-      "Turn two or three short sentences into one smooth sentence.",
-      "Convierte dos o tres oraciones cortas en una sola oración fluida.",
+      "Make one smooth sentence from two or three short ones.",
+      "Haz una oración fluida con dos o tres oraciones cortas.",
     ],
     how: [
       ["See short sentences join into one.", "Mira cómo oraciones cortas se unen en una."],
-      ["Choose the strongest combined sentence.", "Elige la oración combinada más fuerte."],
-      ["Combine a set yourself.", "Combina un grupo tú mismo."],
+      ["Choose the sentence that joins the ideas best.", "Elige la oración que mejor une las ideas."],
+      ["Join some sentences yourself.", "Une tú algunas oraciones."],
     ],
     bands: ["1", "2-3", "3-5", "6-8"],
   },
@@ -140,13 +140,13 @@ export const STRATEGIES = {
     icon: "flag",
     title: ["Transition Words", "Palabras de transición"],
     blurb: [
-      "Pick the signal word that tells the reader what comes next.",
-      "Elige la palabra señal que dice al lector lo que sigue.",
+      "Pick the word that tells your reader what comes next.",
+      "Elige la palabra que le dice al lector lo que sigue.",
     ],
     how: [
       [
-        "Learn the signal words for order, addition, contrast and results.",
-        "Aprende las palabras señal de orden, suma, contraste y resultado.",
+        "Learn words that show order, add an idea, show a difference or tell a result.",
+        "Aprende palabras que muestran orden, añaden una idea, muestran una diferencia o dicen un resultado.",
       ],
       [
         "Fill each blank with the word that fits.",
@@ -162,8 +162,8 @@ export const STRATEGIES = {
     icon: "reading",
     title: ["Topic Sentence & Details", "Oración temática y detalles"],
     blurb: [
-      "Find the topic sentence, keep the details that belong, drop the ones that do not.",
-      "Encuentra la oración temática, conserva los detalles que van y quita los que no.",
+      "Find the topic sentence. Keep the details that fit. Take out the others.",
+      "Encuentra la oración temática. Deja los detalles que van. Quita los demás.",
     ],
     how: [
       ["Learn the parts of a paragraph.", "Aprende las partes de un párrafo."],
@@ -181,13 +181,13 @@ export const STRATEGIES = {
     icon: "evidence",
     title: ["Outline to Paragraph", "Del esquema al párrafo"],
     blurb: [
-      "Turn notes into an outline, then an outline into a paragraph.",
-      "Convierte notas en un esquema y un esquema en un párrafo.",
+      "Put your notes in order to make an outline. Then use it to write a paragraph.",
+      "Pon tus notas en orden para hacer un esquema. Luego úsalo para escribir un párrafo.",
     ],
     how: [
       [
-        "Sort notes into a topic sentence and supporting details.",
-        "Clasifica notas en oración temática y detalles de apoyo.",
+        "Sort the notes. Find the topic sentence and the details.",
+        "Clasifica las notas. Encuentra la oración temática y los detalles.",
       ],
       ["Put the outline in order.", "Pon el esquema en orden."],
       ["Write the paragraph from your outline.", "Escribe el párrafo desde tu esquema."],
@@ -200,8 +200,8 @@ export const STRATEGIES = {
     icon: "sparkle",
     title: ["Summary Sentence", "Oración resumen"],
     blurb: [
-      "Say the big idea in one sentence: who or what, and what mattered most.",
-      "Di la idea principal en una oración: quién o qué, y lo que más importó.",
+      "Say the big idea in one sentence. Tell who or what. Then tell what matters most.",
+      "Di la idea principal en una oración. Di quién o qué. Luego di lo que más importa.",
     ],
     how: [
       [
@@ -209,8 +209,8 @@ export const STRATEGIES = {
         "Lee un texto corto y encuentra la idea principal.",
       ],
       [
-        "Choose the best summary and cut what does not belong.",
-        "Elige el mejor resumen y quita lo que no va.",
+        "Choose the best summary. Take out what does not fit.",
+        "Elige el mejor resumen. Quita lo que no va.",
       ],
       ["Write your own one-sentence summary.", "Escribe tu propio resumen de una oración."],
     ],
@@ -222,13 +222,13 @@ export const STRATEGIES = {
     icon: "retry",
     title: ["Revise & Upgrade", "Revisa y mejora"],
     blurb: [
-      "Make a weak paragraph stronger with better sentences, signal words and details.",
-      "Mejora un párrafo débil con mejores oraciones, palabras señal y detalles.",
+      "Make a paragraph better. Use stronger sentences, signal words and details.",
+      "Mejora un párrafo. Usa oraciones más fuertes, palabras señal y detalles.",
     ],
     how: [
-      ["Read a draft and spot what is weak.", "Lee un borrador y detecta lo débil."],
-      ["Choose the fix that makes it stronger.", "Elige el arreglo que lo mejora."],
-      ["Revise a short draft yourself.", "Revisa tú un borrador corto."],
+      ["Read a draft. Find the part that is not clear or strong.", "Lee un borrador. Encuentra la parte que no es clara o fuerte."],
+      ["Choose the change that makes it better.", "Elige el cambio que lo mejora."],
+      ["Make a short draft better yourself.", "Mejora tú un borrador corto."],
     ],
     bands: ["2-3", "3-5", "6-8"],
   },
@@ -238,8 +238,8 @@ export const STRATEGIES = {
     icon: "medal",
     title: ["Thesis & Conclusion", "Tesis y conclusión"],
     blurb: [
-      "State a clear claim, then close an essay by restating it in fresh words.",
-      "Enuncia una afirmación clara y cierra un ensayo reformulándola con palabras nuevas.",
+      "Say clearly what you think. At the end, say it again in new words.",
+      "Di con claridad lo que piensas. Al final, dilo otra vez con palabras nuevas.",
     ],
     how: [
       [

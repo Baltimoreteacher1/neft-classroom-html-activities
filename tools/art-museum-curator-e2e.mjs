@@ -355,7 +355,7 @@ async function arrowTo(page, slot, value) {
   await page.locator("[data-cu-help]").click();
   await page.waitForSelector("[data-am-tier]", { state: "attached" });
   check(
-    (await page.locator(".cu-kicker").innerText()).includes("Supported practice"),
+    (await page.locator(".cu-kicker").innerText()).includes("With help"),
     "asking for supports relabels the work and nothing is lost",
   );
   await page.context().close();

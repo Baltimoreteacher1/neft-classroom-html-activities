@@ -641,7 +641,7 @@ const g35 = {
     kind: "converse",
     mode: "discuss",
     prompt:
-      "New situation: You are reporting on sea turtles. Source A, a library book, says a mother sea turtle digs a nest on the beach and lays about 100 eggs. The eggs hatch after about two months. Source B, an aquarium website, says the babies crawl to the ocean at night, and scientists think only about 1 in 1,000 grows up. Tell your teacher the main idea and the details from both sources, and say which source each detail came from.",
+      "New situation: You are reporting on sea turtles. Source A, a library book, says a mother sea turtle digs a nest on the beach and lays about 100 eggs. The eggs hatch after about two months. Source B, an aquarium website, says the babies crawl to the ocean at night, and scientists think only about 1 in 1,000 grows up. Tell your teacher the main idea. Give details from both sources. Say which source each detail came from.",
     partner: {
       name: "Mr. Grant",
       glyph: "👨🏼‍🏫",
@@ -1275,7 +1275,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "Write a short report for the school history page about the Erie Canal. Combine information from at least two of the sources, name each source, organize your ideas with signal words, and end with a conclusion.",
+      "Write a short report about the Erie Canal for the school history page. Use facts from two or more sources. Name each source. Use signal words to put your ideas in order. End with a conclusion.",
     audience: [
       "Students and families reading the school history page",
       "Estudiantes y familias que leen la página de historia de la escuela",
@@ -1366,7 +1366,7 @@ const g68 = {
     kind: "converse",
     mode: "discuss",
     prompt:
-      "New situation: You are reporting to the science club on coral reefs. Source A, a science textbook, says coral reefs cover less than 1 percent of the ocean floor but are home to about 25 percent of ocean species. Source B, an ocean research report, says the world lost about 14 percent of its coral reefs between 2009 and 2019. Present a main idea, combine details from both sources, and say which source each detail comes from.",
+      "New situation: You are reporting to the science club on coral reefs. Source A, a science textbook, says coral reefs cover less than 1 percent of the ocean floor but are home to about 25 percent of ocean species. Source B, an ocean research report, says the world lost about 14 percent of its coral reefs between 2009 and 2019. Say the main idea. Use details from both sources. Say which source each detail comes from.",
     partner: {
       name: "Ms. Ito",
       glyph: "👩🏻‍🔬",

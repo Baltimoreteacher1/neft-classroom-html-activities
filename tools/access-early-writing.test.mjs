@@ -379,7 +379,7 @@ test("page: the hub lists the track, the chooser shows this band's pictures, a t
   await p.click("[data-pw-check]");
   assert.match(
     p.root.querySelector(".pw-feedback-region").textContent,
-    /Every check for this step is met/,
+    /You did every part of this step/,
   );
   assert.ok(p.root.querySelector("[data-pw-model]"), "a model is offered only after a try");
   assert.deepEqual(a11yProblems(p.root), []);

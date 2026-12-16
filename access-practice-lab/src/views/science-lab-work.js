@@ -67,7 +67,7 @@ function revisionResultHTML(I, t, rec, cs) {
   ${
     fixed.length
       ? html`<p class="ex-kicker">
-            ${I.T("Questions from before that your new words now answer", "Preguntas de antes que tus palabras nuevas ya responden")}
+            ${I.T("Your new words answer these questions", "Tus palabras nuevas responden estas preguntas")}
           </p>
           <ul class="sl-list">
             ${fixed.map((n) => html`<li>${I.T(n.en, n.es)}</li>`)}
@@ -85,10 +85,10 @@ export function reviseHTML(I, t, cs) {
   const has = Boolean(before.text.trim());
   return html`${panel(
     "slReviseTarget",
-    I.T("What will you improve?", "¿Qué vas a mejorar?"),
+    I.T("What will you make better?", "¿Qué vas a mejorar?"),
     html`<fieldset class="sl-choice">
       <legend>
-        ${I.T("Choose one piece of your work to revise.", "Elige una parte de tu trabajo para revisar.")}
+        ${I.T("Choose one part of your work to change.", "Elige una parte de tu trabajo para cambiar.")}
       </legend>
       ${TARGETS.map(([id, en, es]) => html`<label class="sl-radio"><input type="radio" name="slTarget" value="${id}" data-sl-target ${target === id ? raw("checked") : ""} /> ${I.T(en, es)}</label>`)}
     </fieldset>`,
@@ -111,9 +111,9 @@ export function reviseHTML(I, t, cs) {
         )
       : panel(
           "slReviseWork",
-          I.T("Nothing written yet for this piece", "Todavía no hay nada escrito para esta parte"),
+          I.T("You have not written this part yet", "Todavía no escribiste esta parte"),
           html`<p>
-            ${I.T("Choose another piece, or go back and write it first.", "Elige otra parte, o regresa y escríbela primero.")}
+            ${I.T("Choose another part. Or go back and write it first.", "Elige otra parte. O regresa y escríbela primero.")}
           </p>`,
         )
   }`;
@@ -125,13 +125,13 @@ export const PRESENT_KEY = "science-lab-present";
 function recorderHTML(I) {
   if (!canRecord())
     return html`<p class="fine">
-      ${I.T("This browser cannot record. Say your talk aloud to a partner, then type what you said.", "Este navegador no puede grabar. Di tu presentación en voz alta a un compañero y luego escribe lo que dijiste.")}
+      ${I.T("This browser cannot record. Say your talk out loud to a partner. Then type what you said.", "Este navegador no puede grabar. Di tu presentación en voz alta a un compañero. Luego escribe lo que dijiste.")}
     </p>`;
   const takes = takesFor(PRESENT_KEY);
   const recording = isRecording(PRESENT_KEY);
   return html`<div class="sl-recorder">
     <p class="fine">
-      ${I.T("Recording is optional. It stays in this tab and is never saved. Typing what you said is the part that counts.", "Grabar es opcional. Se queda en esta pestaña y nunca se guarda. Escribir lo que dijiste es la parte que cuenta.")}
+      ${I.T("You can skip recording. A recording stays in this tab and is never saved. Type what you said. That is the part that counts.", "Puedes saltar la grabación. La grabación se queda en esta pestaña y nunca se guarda. Escribe lo que dijiste. Esa es la parte que cuenta.")}
     </p>
     ${
       recording
@@ -166,12 +166,12 @@ export function presentHTML(I, t, cs) {
   const rec = cs.stages.present || {};
   const outline = html`${echoHTML(I, I.T("My question", "Mi pregunta"), cs.stages.question?.text)}${echoHTML(I, I.T("My claim", "Mi afirmación"), cs.stages.claim?.text)}${echoHTML(I, I.T("My reasoning", "Mi razonamiento"), cs.stages.reasoning?.text)}`;
   return html`${panel("slPresentPoster", I.T("Your poster", "Tu cartel"), posterHTML(I, t, cs))}
-  ${panel("slPresentNotes", I.T("Your notes to speak from", "Tus notas para hablar"), outline)}
+  ${panel("slPresentNotes", I.T("Your notes for your talk", "Tus notas para tu presentación"), outline)}
   ${panel(
     "slPresentTalk",
-    I.T("Tell your investigation", "Cuenta tu investigación"),
+    I.T("Tell about your investigation", "Cuenta tu investigación"),
     html`${recorderHTML(I)}
-    ${fieldHTML(I, { stage: "present", name: "transcript", label: I.T("Type what you said", "Escribe lo que dijiste"), hint: I.T("Write your talk the way you would say it to the class.", "Escribe tu presentación como se la dirías a la clase."), value: rec.transcript || "", rows: 7, required: true })}
+    ${fieldHTML(I, { stage: "present", name: "transcript", label: I.T("Type what you said", "Escribe lo que dijiste"), hint: I.T("Write it the way you say it to the class.", "Escríbelo como se lo dices a la clase."), value: rec.transcript || "", rows: 7, required: true })}
     ${savedNote(I)}`,
   )}`;
 }
@@ -220,7 +220,7 @@ function feedbackWithSections(I, stale, body) {
     <h2 id="slFbTitle" tabindex="-1">
       ${I.T("Questions to think about", "Preguntas para pensar")}
     </h2>
-    ${stale ? html`<p class="ex-change">${icon("retry")} ${I.T("You changed your words after this. Check again to see new questions.", "Cambiaste tus palabras después de esto. Revisa otra vez para ver preguntas nuevas.")}</p>` : ""}
+    ${stale ? html`<p class="ex-change">${icon("retry")} ${I.T("You changed your words. Check again to see new questions.", "Cambiaste tus palabras. Revisa otra vez para ver preguntas nuevas.")}</p>` : ""}
     ${body}
   </section>`;
 }
@@ -229,7 +229,7 @@ export function transferHTML(I, t, cs) {
   const rec = cs.stages.transfer || {};
   const tc = t.caseDef.transfer;
   return html`<section class="ex-manuscript sl-phenomenon" aria-labelledby="slTfTitle">
-      <p class="ex-kicker">${I.T("A new phenomenon", "Un fenómeno nuevo")}</p>
+      <p class="ex-kicker">${I.T("Something new to explain", "Algo nuevo para explicar")}</p>
       <h2 id="slTfTitle" class="visually-hidden">
         ${I.T("Read the new situation", "Lee la situación nueva")}
       </h2>
@@ -237,13 +237,13 @@ export function transferHTML(I, t, cs) {
       <p class="ex-manuscript-prompt">${I.TO(tc.phenomenon)}</p>
       <p>${I.TO(tc.prompt)}</p>
     </section>
-    ${panel("slTfData", I.T("The data", "Los datos"), html`${dataNoteHTML(I, tc)}<p class="slx-steps">${I.T("Choose the rows that support your claim: tap a bar or a row.", "Elige las filas que apoyan tu afirmación: toca una barra o una fila.")}</p>${evidencePickerHTML(I, tc, dataRows(tc), "transfer:evidenceIds", rec.evidenceIds || [], "slx-tf")}`)}
+    ${panel("slTfData", I.T("The data", "Los datos"), html`${dataNoteHTML(I, tc)}<p class="slx-steps">${I.T("Choose the rows that support your claim. Tap a bar or a row.", "Elige las filas que apoyan tu afirmación. Toca una barra o una fila.")}</p>${evidencePickerHTML(I, tc, dataRows(tc), "transfer:evidenceIds", rec.evidenceIds || [], "slx-tf")}`)}
     ${panel(
       "slTfWrite",
       I.T("Your investigation", "Tu investigación"),
       html`${fieldHTML(I, { stage: "transfer", name: "question", label: I.T("A question you could test", "Una pregunta que podrías comprobar"), value: rec.question || "", rows: 2, required: true })}
         ${fieldHTML(I, { stage: "transfer", name: "claim", label: I.T("A claim about this data", "Una afirmación sobre estos datos"), value: rec.claim || "", rows: 3, required: true })}
-        ${fieldHTML(I, { stage: "transfer", name: "reasoning", label: I.T("Your reasoning", "Tu razonamiento"), hint: I.T("Connect the tests you chose to your claim.", "Conecta las pruebas que elegiste con tu afirmación."), value: rec.reasoning || "", rows: 4, required: true })}
+        ${fieldHTML(I, { stage: "transfer", name: "reasoning", label: I.T("Your reasoning", "Tu razonamiento"), hint: I.T("How do the tests you chose support your claim?", "¿Cómo apoyan tu afirmación las pruebas que elegiste?"), value: rec.reasoning || "", rows: 4, required: true })}
         ${savedNote(I)}
         <div class="row-actions">
           <button type="button" class="btn" data-sl-check="transfer">

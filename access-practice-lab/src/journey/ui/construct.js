@@ -54,7 +54,7 @@ function notice(api) {
   if (phase === "transfer")
     return html`<p class="cn-notice is-transfer" role="note">
       ${icon("flag")}
-      ${tt(env, ["A new one, on your own. No help this time.", "Uno nuevo, por tu cuenta. Sin ayuda esta vez."])}
+      ${tt(env, ["Now do a new one on your own. There is no help this time.", "Ahora haz uno nuevo por tu cuenta. Esta vez no hay ayuda."])}
     </p>`;
   if (env.independent && phase !== "done" && phase !== "accepted")
     return html`<p class="cn-notice" role="note">
@@ -73,7 +73,7 @@ function actions(api) {
   if (phase === "try" || phase === "transfer") return btn("check", ["Check", "Comprobar"]);
   if (phase === "accepted")
     return btn("to-transfer", ["Try a new one on my own", "Probar uno nuevo por mi cuenta"]);
-  if (i < tasks.length - 1) return btn("next", ["Next module", "Siguiente módulo"]);
+  if (i < tasks.length - 1) return btn("next", ["Next part", "Siguiente parte"]);
   return "";
 }
 
@@ -81,10 +81,10 @@ function finished(api) {
   const { env, tasks, state } = api;
   return html`<section class="cn-finished" aria-labelledby="cn-title">
     <h2 id="cn-title" tabindex="-1" data-k="mod-title">
-      ${icon("check")} ${tt(env, ["Build step complete", "Paso de construcción completo"])}
+      ${icon("check")} ${tt(env, ["You finished the Build step", "Terminaste el paso Construye"])}
     </h2>
     <ul class="cn-steps cn-steps-done">
-      ${tasks.map((t, k) => html`<li class="is-done"><span class="cn-step-n">${icon("check")}</span><span>${tt(env, MODULE_LABEL[t.module])}</span> <span class="cn-tries">${tt(env, [`${state.modules[k].attempts} tries, then a new item on my own`, `${state.modules[k].attempts} intentos y luego uno nuevo por mi cuenta`])}</span></li>`)}
+      ${tasks.map((t, k) => html`<li class="is-done"><span class="cn-step-n">${icon("check")}</span><span>${tt(env, MODULE_LABEL[t.module])}</span> <span class="cn-tries">${tt(env, [`${state.modules[k].attempts} tries. Then a new one on my own.`, `${state.modules[k].attempts} intentos. Luego uno nuevo por mi cuenta.`])}</span></li>`)}
     </ul>
   </section>`;
 }
@@ -101,7 +101,7 @@ export function render(task, env) {
         <div class="feedback is-hint" role="alert">
           <p class="fb-title">
             ${icon("bulb")}
-            ${env.I.T("This Build step could not load.", "Este paso de construcción no pudo cargarse.")}
+            ${env.I.T("This Build step did not open.", "Este paso de construcción no se abrió.")}
           </p>
         </div>
       </section>`,

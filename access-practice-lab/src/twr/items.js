@@ -66,7 +66,7 @@ function orderHTML(I, it, k, st, seed, res) {
     <legend>${it.prompt}</legend>
     <p class="twr-build-help">
       ${icon("info")}
-      ${I.T("Tap the sentences in order. Tap a placed sentence to take it back.", "Toca las oraciones en orden. Toca una oración colocada para quitarla.")}
+      ${I.T("Tap the sentences in order. To take one back, tap it again.", "Toca las oraciones en orden. Para quitar una, tócala otra vez.")}
     </p>
     <ol class="twr-build-slots" aria-label="${I.S("Your order", "Tu orden")}">
       ${placed.map((i, pos) => {
@@ -95,7 +95,7 @@ function orderHTML(I, it, k, st, seed, res) {
     </ol>
     ${
       pool.length
-        ? html`<div class="twr-build-pool" role="group" aria-label="${I.S("Sentences to place", "Oraciones para colocar")}">
+        ? html`<div class="twr-build-pool" role="group" aria-label="${I.S("Sentences to put in order", "Oraciones para poner en orden")}">
             ${pool.map(
               ({ text, i }) => html`<button
                 type="button"
@@ -188,8 +188,8 @@ function resultFor(I, it, res) {
           `${res.right ?? 0} de ${res.total ?? it.options?.length ?? it.lines.length} están bien. Mira otra vez.`,
         )
       : I.T(
-          "Not yet. Look at the clue words and try again.",
-          "Todavía no. Mira las palabras clave e inténtalo otra vez.",
+          "Not yet. Look at the clue words. Then try again.",
+          "Todavía no. Mira las palabras clave. Luego inténtalo otra vez.",
         );
   return resultHTML(I, {
     ok: false,
@@ -271,7 +271,7 @@ export function renderItem(I, set, n, st, early, slug = "") {
       done
         ? html`<p class="twr-next">
             <button type="button" class="btn btn-primary" data-prep-act="item-next">
-              ${n === set.items.length - 1 ? I.T("On to writing", "A escribir") : I.T("Next question", "Siguiente pregunta")}
+              ${n === set.items.length - 1 ? I.T("Now write", "Ahora escribe") : I.T("Next question", "Siguiente pregunta")}
               ${icon("arrow-right")}
             </button>
           </p>`

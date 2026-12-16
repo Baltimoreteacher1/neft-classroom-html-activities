@@ -166,15 +166,15 @@ export async function render(ctx) {
           <p class="eyebrow">${icon("families")} ${I.S(bandLabel(band), bandLabelEs(band))}</p>
           <h1 tabindex="-1">${I.T("Talk Table", "Mesa de conversación")}</h1>
           <p class="lead">
-            ${I.T("One question, two languages, five minutes together. Answer in any language first, then try it in English.", "Una pregunta, dos idiomas, cinco minutos juntos. Respondan primero en cualquier idioma y luego intenten en inglés.")}
+            ${I.T("One question. Two languages. Five minutes together. Answer in any language first. Then try it in English.", "Una pregunta. Dos idiomas. Cinco minutos juntos. Primero contesten en cualquier idioma. Luego inténtenlo en inglés.")}
           </p>
         </header>
         ${chips(I, band, klu)}
-        ${card ? cardHTML(I, card, Boolean(talked[card.id] === today)) : html`<p class="panel">${I.T("No cards for this grade band yet.", "Todavía no hay tarjetas para este nivel.")}</p>`}
+        ${card ? cardHTML(I, card, Boolean(talked[card.id] === today)) : html`<p class="panel">${I.T("There are no cards for this grade yet.", "Todavía no hay tarjetas para este grado.")}</p>`}
         ${weekHTML(I, talked, today)}
         <p class="fine tt-count" role="status">
           ${days ? I.T(`You talked on ${days} ${days === 1 ? "day" : "days"} this week.`, `Conversaron ${days} ${days === 1 ? "día" : "días"} esta semana.`) : I.T("Any night is a good night to start.", "Cualquier noche es buena para empezar.")}
-          ${I.T(`${fresh} of ${deck.length} cards still new.`, `${fresh} de ${deck.length} tarjetas todavía nuevas.`)}
+          ${I.T(`${fresh} of ${deck.length} cards are new to you.`, `${fresh} de ${deck.length} tarjetas son nuevas para ti.`)}
         </p>
         <section class="panel cb-guide" data-fold aria-labelledby="ttHow">
           <h2 id="ttHow">${icon("help")} ${I.T("How to use it at home", "Cómo usarla en casa")}</h2>
@@ -190,7 +190,7 @@ export async function render(ctx) {
             </li>
           </ol>
           <p class="fine">
-            ${I.T("Nothing is sent anywhere. Which cards you talked about stays on this device.", "No se envía nada. Las tarjetas que conversaron se quedan en este dispositivo.")}
+            ${I.T("Nothing is sent anywhere. Your list of finished cards stays on this device.", "No se envía nada. Tu lista de tarjetas terminadas se queda en este dispositivo.")}
           </p>
         </section>
         <section class="panel cb-guide" data-fold aria-labelledby="ttClass">
@@ -276,8 +276,8 @@ export async function onClick(e, ctx) {
       award(ctx, `talk:${card.id}`, 3, "Talk Table");
       announce(
         I.S(
-          "Saved. Nice talking! Come back for a new card anytime.",
-          "Guardado. ¡Qué buena conversación! Vuelvan por otra tarjeta cuando quieran.",
+          "Saved. Good talking! Come back any time for a new card.",
+          "Guardado. ¡Buena conversación! Vuelve cuando quieras por otra tarjeta.",
         ),
       );
     }

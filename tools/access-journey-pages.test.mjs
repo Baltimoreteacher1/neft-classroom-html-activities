@@ -124,7 +124,7 @@ test("mission status wording: in progress, completed with support, shown on my o
   for (const st of STEP_IDS)
     s = S.completeStep(s, band, "m08", st, { independent: false, now: NOW });
   const done = dom(pages.mapHTML(ctxFor(band), deps(band, s)));
-  assert.match(done.querySelector("#jr-m08 .jr-status").textContent, /Completed with support/);
+  assert.match(done.querySelector("#jr-m08 .jr-status").textContent, /Done with help/);
   assert.match(done.querySelector("#jr-m01 .jr-status").textContent, /Shown on my own/);
   assert.match(done.querySelector("#jr-m09 .jr-status").textContent, /Not started|In progress/);
   const mid = dom(pages.mapHTML(ctxFor(band), deps(band, returning(band))));

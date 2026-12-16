@@ -195,7 +195,7 @@ export async function render(ctx) {
   const def = GAME[id];
   if (!def || !def.obj[band]) {
     LIVE = null;
-    return { title: I.S("Game not found", "Juego no encontrado"), html: html`<section class="panel empty-state"><h1 tabindex="-1">${I.T("We could not find that game.", "No pudimos encontrar ese juego.")}</h1><p><a class="btn btn-primary" href="${BASE}/games?grades=${band}">${I.T("See all games", "Ver todos los juegos")}</a></p></section>` };
+    return { title: I.S("Game not found", "Juego no encontrado"), html: html`<section class="panel empty-state"><h1 tabindex="-1">${I.T("We could not find that game. Pick another one.", "No encontramos ese juego. Elige otro.")}</h1><p><a class="btn btn-primary" href="${BASE}/games?grades=${band}">${I.T("See all games", "Ver todos los juegos")}</a></p></section>` };
   }
   const [content, mod] = await Promise.all([loadContent(id), loadModule(def.module)]);
   const games = loadGames();
@@ -359,7 +359,7 @@ export function onClick(e, ctx) {
     s.lab = cleanListening(s.lab);
     const play = requestPlay(s.lab, say.dataset.say, tier, ctx.prefs.rate);
     if (!play.ok) {
-      announce(I.S("That recording has been played twice. Use what you heard.", "Esa grabación ya se reprodujo dos veces. Usa lo que escuchaste."));
+      announce(I.S("You played that recording two times. Use what you heard.", "Ya escuchaste esa grabación dos veces. Usa lo que oíste."));
       return true;
     }
     s.lab = play.state;

@@ -693,7 +693,7 @@ const g35 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New situation: On Friday morning at Linden School, the garden gate was open and a watering can lay on its side in the bean patch. The soil was wet, small wet footprints led to the gate, and a note on the fence said, “Back soon.” Write a story about what you think happened in the garden before school. Say where and when it happened, tell the events in order, and show how it ended.",
+      "New situation: On Friday morning at Linden School, the garden gate was open and a watering can lay on its side in the bean patch. The soil was wet, small wet footprints led to the gate, and a note on the fence said, “Back soon.” Write a story about what you think happened in the garden before school. Say where and when it happened. Tell the events in order. Then show how it ended.",
     audience: ["Readers of your class newsletter", "Lectores del boletín de tu clase"],
     genre: "narrative",
     topicTerms: ["garden", "gate", "watering can", "beans", "footprints", "note", "morning"],
@@ -930,7 +930,7 @@ const g68 = {
     },
     respond: {
       prompt:
-        "Tell Ms. Haddad how Dara's first morning unfolded, from the bus ride to Room 214. Use details you found and time words that link one event to the next.",
+        "Tell Ms. Haddad about Dara's first morning. Start with the bus ride. End at Room 214. Use details you found. Use time words to show the order.",
       minWords: 25,
     },
   },
@@ -1374,7 +1374,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "Write the opening paragraph of Dara's story for the Lakeview newspaper. Tell the events of her first morning in order, use time words that link one event to the next, make every pronoun clear, and include one vivid detail about the setting and one about how she reacted.",
+      "Write the first paragraph of Dara's story for the Lakeview newspaper. Tell what happened on her first morning, in order. Use time words to link the events. Make every pronoun clear. Add one vivid detail about the place. Add one detail about how she reacted.",
     audience: ["Readers of the Lakeview newspaper", "Lectores del periódico de Lakeview"],
     genre: "narrative",
     topicTerms: ["Dara", "bus", "locker", "wing", "hallway", "Room 214", "Mr. Cho", "bell"],
@@ -1440,7 +1440,7 @@ const g68 = {
     kind: "converse",
     mode: "speak",
     prompt:
-      "New situation: Last spring, Jonas ran for the school bus with his science fair poster in his arms. A gust of wind tore the poster at the corner. He chased the bus but missed it. His neighbor, Mrs. Lin, drove him to school. He taped the poster back together and hung it on the gym wall just before judging began. The judges praised its “survivor” look. Tell a classmate this story in order, with time words and clear references, and say how it ended.",
+      "New situation: Last spring, Jonas ran for the school bus with his science fair poster in his arms. A gust of wind tore the poster at the corner. He chased the bus but missed it. His neighbor, Mrs. Lin, drove him to school. He taped the poster back together and hung it on the gym wall just before judging began. The judges praised its “survivor” look. Tell a classmate this story in order. Use time words. Make it clear who each “he” or “she” is. Then say how it ended.",
     partner: {
       name: "Tomás",
       glyph: "🧑🏽",
@@ -1479,7 +1479,7 @@ const g68 = {
     followUps: {
       orient: "When and where does your story begin, and who is in it?",
       sequence:
-        "Which transitions show what happened first, what happened next, and what happened by the end?",
+        "Which time words show what happened first, what happened next, and what happened by the end?",
       events: "What did each person do? Name the actions, not just the people.",
       response: "How did the story end, and what did Jonas feel or learn?",
     },

@@ -34,24 +34,24 @@ export const LEVELS = [
     level: 2,
     name: ["Full supports", "Todos los apoyos"],
     what: [
-      "The move above every question, a sentence starter on screen and a word bank.",
-      "La estrategia arriba de cada pregunta, un comienzo de oración en pantalla y un banco de palabras.",
+      "You see a tip with every question, a sentence starter and a word bank.",
+      "Ves un consejo en cada pregunta, un comienzo de oración y un banco de palabras.",
     ],
   },
   {
     level: 1,
     name: ["Some supports", "Algunos apoyos"],
     what: [
-      "A starter and a word bank when you want them. Tap “Show the move” for a reminder.",
-      "Un comienzo y un banco de palabras cuando los quieras. Toca “Ver la estrategia” para recordarla.",
+      "You can open a sentence starter and a word bank. Tap “Show the tip” to remember what to do.",
+      "Puedes abrir un comienzo de oración y un banco de palabras. Toca “Ver el consejo” para recordar qué hacer.",
     ],
   },
   {
     level: 0,
     name: ["On my own + stretch", "Por mi cuenta + reto"],
     what: [
-      "No starter or word bank, and a stretch goal for your writing. Help is still one tap away.",
-      "Sin comienzo ni banco de palabras, y un reto para tu escritura. La ayuda sigue a un toque.",
+      "You write without a starter or a word bank. You get an extra challenge. You can still open help.",
+      "Escribes sin comienzo ni banco de palabras. Tienes un reto extra. Todavía puedes abrir ayuda.",
     ],
   },
 ];
@@ -86,17 +86,17 @@ export function moveHintHTML(I, set, s, opened) {
   if (s.level === 2 || opened)
     return html`<aside
       class="twr-move-hint"
-      aria-label="${I.S("Remember the move", "Recuerda la estrategia")}"
+      aria-label="${I.S("Remember the tip", "Recuerda el consejo")}"
     >
       ${icon("bulb")}
       <span
-        ><strong>${I.T("Remember the move:", "Recuerda la estrategia:")}</strong>
+        ><strong>${I.T("Remember:", "Recuerda:")}</strong>
         ${I.T(set.learn.rule, set.learn.ruleEs)}</span
       >
     </aside>`;
   return html`<p class="twr-move-ask">
     <button type="button" class="btn small" data-prep-act="hint">
-      ${icon("bulb")} ${I.T("Show the move", "Ver la estrategia")}
+      ${icon("bulb")} ${I.T("Show the tip", "Ver el consejo")}
     </button>
   </p>`;
 }
@@ -104,61 +104,61 @@ export function moveHintHTML(I, set, s, opened) {
 /** One stretch goal per strategy for "On my own + stretch": optional, never part of the checklist or the stars. */
 const STRETCH = {
   "sentence-sense": [
-    "Add a second complete sentence that tells why this matters.",
-    "Agrega una segunda oración completa que diga por qué esto importa.",
+    "Write one more whole sentence. Tell why this matters.",
+    "Escribe una oración completa más. Di por qué esto importa.",
   ],
   "because-but-so": [
-    "Add an appositive (a phrase that renames a noun, set off by commas) to one of your sentences.",
-    "Agrega una aposición (una frase que renombra un sustantivo, entre comas) a una de tus oraciones.",
+    "Add an appositive to one of your sentences. It renames a noun and has commas around it.",
+    "Agrega una aposición a una de tus oraciones. Nombra otra vez al sustantivo y va entre comas.",
   ],
   expand: [
     "Start with your when or where detail, then a comma: “During the experiment, …”",
     "Empieza con el detalle de cuándo o dónde y luego una coma: “During the experiment, …”",
   ],
   appositives: [
-    "Write one more sentence with an appositive about a different noun from the lesson.",
-    "Escribe otra oración con una aposición sobre otro sustantivo de la lección.",
+    "Pick a different noun from the lesson. Write one more sentence with an appositive.",
+    "Elige otro sustantivo de la lección. Escribe una oración más con una aposición.",
   ],
   conjunctions: [
-    "Write a second sentence that starts with a different clue word: although, since, unless or whenever.",
-    "Escribe otra oración que empiece con otra palabra clave: although, since, unless o whenever.",
+    "Write one more sentence. Start with a different clue word: although, since, unless or whenever.",
+    "Escribe una oración más. Empieza con otra palabra clave: although, since, unless o whenever.",
   ],
   combine: [
-    "Combine three short ideas into one sentence, then read it aloud to check that it flows.",
-    "Combina tres ideas cortas en una oración y léela en voz alta para ver si fluye.",
+    "Join three short ideas in one sentence. Then read it out loud. Does it sound smooth?",
+    "Une tres ideas cortas en una oración. Luego léela en voz alta. ¿Suena bien?",
   ],
   transitions: [
-    "Use a transition that shows contrast (however, on the other hand) somewhere in your writing.",
-    "Usa una transición de contraste (however, on the other hand) en tu escritura.",
+    "Use words that show a difference, like however or on the other hand.",
+    "Usa palabras que muestran una diferencia, como however u on the other hand.",
   ],
   "paragraph-parts": [
-    "End with a concluding sentence that says the big idea in new words.",
-    "Termina con una oración de conclusión que diga la idea principal con otras palabras.",
+    "Write one last sentence. Say the big idea in new words.",
+    "Escribe una última oración. Di la idea principal con otras palabras.",
   ],
   outline: [
-    "Add a concluding sentence that explains why the topic matters, and use one academic word from the unit.",
-    "Agrega una conclusión que explique por qué importa el tema y usa una palabra académica de la unidad.",
+    "Write one last sentence. Tell why the topic matters. Use one important word from the unit.",
+    "Escribe una última oración. Di por qué importa el tema. Usa una palabra importante de la unidad.",
   ],
   summarize: [
-    "Cut your summary to one sentence of 20 words or fewer that still keeps who, what and why.",
-    "Reduce tu resumen a una oración de 20 palabras o menos que aún diga quién, qué y por qué.",
+    "Make your summary shorter. Use one sentence with 20 words or fewer. Keep who, what and why.",
+    "Haz tu resumen más corto. Usa una oración de 20 palabras o menos. Deja quién, qué y por qué.",
   ],
   revise: [
-    "Make one more revision: replace a general word with a precise one from the lesson.",
-    "Haz una revisión más: cambia una palabra general por una precisa de la lección.",
+    "Make one more change. Find a word that is not exact. Use an exact word from the lesson.",
+    "Haz un cambio más. Busca una palabra que no sea exacta. Usa una palabra exacta de la lección.",
   ],
   thesis: [
-    "Add a “because” reason to your thesis so a reader knows what your paragraphs will prove.",
-    "Agrega una razón con “because” a tu tesis para que el lector sepa qué probarán tus párrafos.",
+    "Add a reason with “because” to your thesis. It tells your reader what you will show.",
+    "Agrega una razón con “because” a tu tesis. Le dice al lector lo que vas a mostrar.",
   ],
 };
 
 export function stretchHTML(I, slug, s) {
   const goal = s.level === 0 ? STRETCH[slug] : null;
   if (!goal) return "";
-  return html`<aside class="twr-stretch" aria-label="${I.S("Stretch goal", "Reto")}">
+  return html`<aside class="twr-stretch" aria-label="${I.S("Extra challenge", "Reto extra")}">
     <p class="twr-stretch-k">
-      ${icon("growth")} ${I.T("Stretch goal (optional)", "Reto (opcional)")}
+      ${icon("growth")} ${I.T("Extra challenge (if you want)", "Reto extra (si quieres)")}
     </p>
     <p>${I.T(goal[0], goal[1])}</p>
   </aside>`;
@@ -174,11 +174,11 @@ export const writeSupports = (s) => ({
 
 export const FADE_NOTE = {
   faded: [
-    "Nice work on your own. Supports stepped back one level. You can bring them back any time.",
-    "Buen trabajo por tu cuenta. Los apoyos bajaron un nivel. Puedes recuperarlos cuando quieras.",
+    "Nice work on your own. Now you get a little less help. You can bring it back any time.",
+    "Buen trabajo por tu cuenta. Ahora tienes un poco menos de ayuda. Puedes recuperarla cuando quieras.",
   ],
   restored: [
-    "Supports are back to help with this one.",
-    "Los apoyos regresaron para ayudarte con esta.",
+    "The help is back for this one.",
+    "La ayuda regresó para esta.",
   ],
 };

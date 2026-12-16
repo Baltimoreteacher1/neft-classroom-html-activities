@@ -119,8 +119,8 @@ export function earlyGateHTML(ctx, I) {
       </h1>
       <p>
         ${I.T(
-          `You chose ${info?.label || ctx.band}. Your practice has its own home with pictures and read-aloud help.`,
-          `Elegiste ${info?.labelEs || ctx.band}. Tu práctica tiene su propia página con dibujos y lectura en voz alta.`,
+          `You chose ${info?.label || ctx.band}. Your practice has its own page. It has pictures, and it can read to you.`,
+          `Elegiste ${info?.labelEs || ctx.band}. Tu práctica tiene su propia página. Tiene dibujos y te puede leer.`,
         )}
       </p>
       <p class="early-gate-actions">
@@ -132,7 +132,7 @@ export function earlyGateHTML(ctx, I) {
             ? html`${pictureWritingLinkHTML(ctx, I)}<a
                   class="btn btn-primary"
                   href="${BASE}/write?tab=quick&grades=${ctx.band}"
-                  >${I.T("Try a picture quick write", "Probar una escritura rápida con imágenes")}</a
+                  >${I.T("Look at a picture and write", "Mira un dibujo y escribe")}</a
                 >`
             : ""
         }

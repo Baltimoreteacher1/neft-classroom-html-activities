@@ -167,7 +167,7 @@ export function cropHTML(I, work, s) {
     <div class="cu-crop" style="aspect-ratio:${((w * ar) / h).toFixed(3)}">
       <div style="width:${(10000 / w).toFixed(2)}%;left:${((-100 * l) / w).toFixed(2)}%;top:${((-100 * t) / h).toFixed(2)}%">${raw(artMarkup(work.id, { alt: I.S(`The artwork, cropped to ${a.np.en} and ${b.np.en}`, `La obra, recortada para mostrar ${a.np.es} y ${b.np.es}`) }))}</div>
     </div>
-    <p class="cu-fine">${I.T("Cropped from the original. The colors are not changed.", "Recorte del original. No se cambiaron los colores.")}</p>
+    <p class="cu-fine">${I.T("This is one part of the artwork. We did not change the colors.", "Esta es una parte de la obra. No cambiamos los colores.")}</p>
   </figure>`;
 }
 
@@ -199,7 +199,7 @@ export function pairPickHTML(I, work, entry, { both = false } = {}) {
   const l = entry.label;
   const pick = SECONDS[l.pair];
   return html`<fieldset class="cu-slot">
-      <legend>${I.T("Choose a second work to hang beside it", "Elige una segunda obra para colgar al lado")}</legend>
+      <legend>${I.T("Choose a second artwork to hang next to it", "Elige una segunda obra para colgar al lado")}</legend>
       <div class="cu-pairs">
         ${work.seconds.map((id) => html`<label class="cu-pair">
           <input type="radio" name="cu-pair" value="${id}" data-cu-pair data-key="pair-${id}" ${l.pair === id ? raw("checked") : ""} />
@@ -228,6 +228,6 @@ export function labelCardHTML(I, work, entry, parts) {
 }
 
 export function rehearseHTML(I, key) {
-  return html`<p class="cu-fine">${I.T("Say your words out loud, then listen. The recording stays in this tab. It is never uploaded, and you can skip this.", "Di tus palabras en voz alta y luego escucha. La grabación se queda en esta pestaña. Nunca se sube y puedes saltarte este paso.")}</p>
+  return html`<p class="cu-fine">${I.T("Say your words out loud. Then listen. Your recording stays in this tab. It is never sent. You can skip this.", "Di tus palabras en voz alta. Luego escucha. Tu grabación se queda en esta pestaña. Nunca se envía. Puedes saltar esto.")}</p>
     ${recorderHTML(key, { i18n: I, recording: isRecording(key) })}`;
 }

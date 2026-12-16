@@ -54,7 +54,7 @@ for (const band of BANDS) {
     const redirect = X.chooseClaim(task, s0, otherClaim);
     assert.equal(redirect.kind, "redirect");
     assert.equal(redirect.state.claim, null);
-    assert.match(flat(redirect.message), /Investigate a different claim instead\?/);
+    assert.match(flat(redirect.message), /Try a different claim/);
     const ok = X.chooseClaim(task, s0, c.claim);
     assert.equal(ok.kind, "chosen");
     assert.equal(ok.state.claim, c.claim);
@@ -416,7 +416,10 @@ domTest(
     click('[data-xr="check"]');
     const weakRow = q('.xr-sent[data-sid="s4"]');
     assert.ok(weakRow.classList.contains("is-weak"));
-    assert.match(weakRow.querySelector(".xr-mark").textContent, /On topic, but not support/);
+    assert.match(
+      weakRow.querySelector(".xr-mark").textContent,
+      /On the topic, but does not help prove it/,
+    );
     assert.ok(weakRow.querySelector(".xr-mark svg"), "mark has an icon, not color alone");
     assert.match(weakRow.querySelector(".xr-why").textContent, /Why not:/);
     assert.match(q('.xr-sent[data-sid="s7"] .xr-mark').textContent, /Not about this claim/);

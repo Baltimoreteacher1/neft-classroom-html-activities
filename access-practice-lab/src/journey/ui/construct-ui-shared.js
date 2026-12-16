@@ -33,28 +33,28 @@ export const PHASE_LABEL = {
 };
 export const INTRO = {
   expand: [
-    "Make a short sentence richer. Add how, why and a detail, then see exactly what you changed.",
-    "Haz más rica una oración corta. Agrega cómo, por qué y un detalle, y mira exactamente qué cambiaste.",
+    "Make a short sentence longer. Add how, why and a detail. Then see what you changed.",
+    "Haz más larga una oración corta. Agrega cómo, por qué y un detalle. Luego mira qué cambiaste.",
   ],
   combine: [
-    "Join two sentences into one idea and show how they are connected. Many structures work.",
-    "Une dos oraciones en una sola idea y muestra cómo se conectan. Sirven muchas estructuras.",
+    "Join two sentences. Show how the ideas go together. There are many right ways.",
+    "Une dos oraciones. Muestra cómo se relacionan las ideas. Hay muchas maneras correctas.",
   ],
   connector: [
-    "Choose the link word that fits each gap. Ask yourself: how are the two parts related?",
-    "Elige la palabra de enlace que encaja en cada espacio. Pregúntate: ¿cómo se relacionan las dos partes?",
+    "Choose the linking word that fits each blank. Ask yourself: how do the two parts go together?",
+    "Elige la palabra de enlace que va en cada espacio. Pregúntate: ¿cómo se relacionan las dos partes?",
   ],
   morphology: [
-    "Build words from their parts, then tell what a part means.",
-    "Arma palabras con sus partes y di qué significa una parte.",
+    "Build words from their parts. Then tell what one part means.",
+    "Arma palabras con sus partes. Luego di qué significa una parte.",
   ],
   pronoun: [
-    "Find out who or what each pronoun points back to.",
-    "Descubre a quién o a qué se refiere cada pronombre.",
+    "Who or what does each pronoun mean? Find the noun.",
+    "¿A quién o a qué se refiere cada pronombre? Busca el sustantivo.",
   ],
   discourse: [
-    "Put the sentences in an order that makes sense, then choose the link words.",
-    "Pon las oraciones en un orden que tenga sentido y luego elige las palabras de enlace.",
+    "Put the sentences in order. Then choose the linking words.",
+    "Pon las oraciones en orden. Luego elige las palabras de enlace.",
   ],
 };
 export const TAG_LABEL = {

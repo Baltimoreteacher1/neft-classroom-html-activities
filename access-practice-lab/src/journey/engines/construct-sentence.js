@@ -215,8 +215,8 @@ export function evaluateExpand(task, input) {
   const accepted = baseKept.met && unmet.length === 0 && toks.length > 0;
   const nextMove = !toks.length
     ? T(
-        "Write your sentence in the tray, or tap details to build it.",
-        "Escribe tu oración en la bandeja o toca detalles para armarla.",
+        "Write your sentence in the box. Or tap details to build it.",
+        "Escribe tu oración en el cuadro. O toca detalles para armarla.",
       )
     : !baseKept.met
       ? T(
@@ -238,8 +238,8 @@ export function evaluateExpand(task, input) {
       ? {
           tone: "right",
           t: T(
-            "You kept the idea and met every goal.",
-            "Mantuviste la idea y cumpliste cada meta.",
+            "You kept the idea. You did every goal too.",
+            "Mantuviste la idea. También cumpliste cada meta.",
           ),
         }
       : {
@@ -341,13 +341,13 @@ export function evaluateCombine(task, input) {
   let nextMove = null;
   if (!toks.length)
     nextMove = T(
-      "Write one sentence that joins both ideas, or tap the two sentences to start.",
-      "Escribe una oración que una las dos ideas o toca las dos oraciones para empezar.",
+      "Write one sentence with both ideas. Or tap the two sentences to start.",
+      "Escribe una oración con las dos ideas. O toca las dos oraciones para empezar.",
     );
   else if (copied || sideBySide || (!hit && !wrongJob))
     nextMove = T(
-      `Your two ideas still sit side by side. Join them so a reader sees ${rname[0]}.`,
-      `Tus dos ideas siguen una al lado de la otra. Únelas para que el lector vea ${rname[1]}.`,
+      `Your two ideas are not joined yet. Join them to show ${rname[0]}.`,
+      `Tus dos ideas todavía no están unidas. Únelas para mostrar ${rname[1]}.`,
     );
   else if (!hit && wrongJob)
     nextMove = T(
@@ -356,13 +356,13 @@ export function evaluateCombine(task, input) {
     );
   else if (!joined)
     nextMove = T(
-      "Your linking word needs an idea on each side. What goes before it, and what comes after?",
-      "Tu palabra de enlace necesita una idea a cada lado. ¿Qué va antes y qué va después?",
+      "Put one idea before your linking word. Put one idea after it.",
+      "Pon una idea antes de tu palabra de enlace. Pon una idea después.",
     );
   else if (keepMissing.length)
     nextMove = T(
-      `Your sentence dropped “${keepMissing[0]}” from the original ideas. Keep both ideas.`,
-      `Tu oración dejó fuera “${keepMissing[0]}” de las ideas originales. Mantén las dos ideas.`,
+      `Your sentence does not have “${keepMissing[0]}” now. Keep both ideas.`,
+      `Tu oración ya no tiene “${keepMissing[0]}”. Mantén las dos ideas.`,
     );
   else if (reversed)
     nextMove = T(
@@ -403,8 +403,8 @@ export function evaluateCombine(task, input) {
       ? {
           tone: "right",
           t: T(
-            "Your sentence joins both ideas and shows the relationship.",
-            "Tu oración une las dos ideas y muestra la relación.",
+            "Your sentence joins both ideas. It shows how they go together.",
+            "Tu oración une las dos ideas. Muestra cómo se relacionan.",
           ),
         }
       : { tone: "hint", t: T("Not joined yet.", "Todavía no están unidas.") },

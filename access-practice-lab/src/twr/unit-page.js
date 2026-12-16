@@ -65,7 +65,7 @@ function lessonsHTML(I, pack, band) {
   return html`<section class="twr-unit-lessons" aria-labelledby="twrUnitLessonsH">
     <h2 id="twrUnitLessonsH">${I.T("Practice by lesson", "Práctica por lección")}</h2>
     <p class="fine">
-      ${I.T("Pick today's lesson. Each skill opens straight to the questions, using sentences from that lesson.", "Elige la lección de hoy. Cada destreza abre directo en las preguntas, con oraciones de esa lección.")}
+      ${I.T("Pick today's lesson. Then pick a skill. The questions use sentences from that lesson.", "Elige la lección de hoy. Luego elige una destreza. Las preguntas usan oraciones de esa lección.")}
     </p>
     <ol class="twr-lesson-cards">
       ${pack.lessons.map((l, i) => {
@@ -86,7 +86,7 @@ function lessonsHTML(I, pack, band) {
                     ${I.T(STRATEGIES[s.slug].title[0], STRATEGIES[s.slug].title[1])}</span
                   >
                   <span class="twr-lesson-skill-m"
-                    >${own ? I.T(`${n} questions from this lesson`, `${n} preguntas de esta lección`) : I.T("Whole-unit set, mixed lessons", "Conjunto de toda la unidad, lecciones mezcladas")}</span
+                    >${own ? I.T(`${n} questions from this lesson`, `${n} preguntas de esta lección`) : I.T("Questions from all the lessons", "Preguntas de todas las lecciones")}</span
                   >
                 </a>
               </li>`;
@@ -114,7 +114,7 @@ export function unitPageHTML(I, pack, lens) {
         </p>
         <h1 id="twrUnitH" tabindex="-1" lang="en">${unit.title}</h1>
         <p class="prep-lede">
-          ${I.T(`Writing practice built from this unit's lessons. Six short sets move from strong sentences to a full paragraph: "${unit.writing}"`, `Práctica de escritura hecha con las lecciones de esta unidad. Seis conjuntos cortos van de oraciones fuertes a un párrafo completo: "${unit.writing}"`)}
+          ${I.T(`Practice writing with your lessons. There are six short sets. Start with sentences. End with a whole paragraph: "${unit.writing}"`, `Practica la escritura con tus lecciones. Hay seis conjuntos cortos. Empieza con oraciones. Termina con un párrafo completo: "${unit.writing}"`)}
         </p>
         <div class="prep-path-bar">
           <span class="prep-path-stat"
@@ -126,9 +126,9 @@ export function unitPageHTML(I, pack, lens) {
       </header>
     ${teacherHTML(I, pack, band, lens, first)} ${lessonsHTML(I, pack, band)}
     <h2 class="twr-sets-h">
-      ${I.T("The whole unit, skill by skill", "Toda la unidad, destreza por destreza")}
+      ${I.T("All the skills in this unit", "Todas las destrezas de esta unidad")}
       <span
-        >${I.T("In learning order: sentence skills first, then a paragraph.", "En orden de aprendizaje: primero las oraciones y luego un párrafo.")}</span
+        >${I.T("Do sentences first. Then write a paragraph.", "Primero haz oraciones. Luego escribe un párrafo.")}</span
       >
     </h2>
     <ul class="prep-sets twr-sets twr-unit-sets">

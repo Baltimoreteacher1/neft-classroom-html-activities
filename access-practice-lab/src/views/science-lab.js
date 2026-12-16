@@ -197,8 +197,8 @@ function missing(stage, cs, t) {
     return ["Write what you notice first.", "Primero escribe lo que observas."];
   if (CHECKED.includes(stage) && !rec.chk)
     return [
-      "Write your words, then press the check button. You can keep going after you read the questions.",
-      "Escribe tus palabras y luego pulsa el botón de revisar. Puedes seguir después de leer las preguntas.",
+      "Write your words. Then press the check button. Read the questions. You can keep going.",
+      "Escribe tus palabras. Luego presiona el botón de revisar. Lee las preguntas. Puedes seguir.",
     ];
   if (stage === "collect" && (rec.rows || []).length < dataRows(t.caseDef).length)
     return ["Run every test first.", "Primero haz todas las pruebas."];
@@ -251,8 +251,8 @@ function toggleHelp(ctx, id) {
     if (wasAlone)
       announce(
         I.S(
-          "Help opened. This step is now marked as working with help.",
-          "Ayuda abierta. Este paso ahora está marcado como trabajo con ayuda.",
+          "Help is open. This step now says you worked with help.",
+          "La ayuda está abierta. Este paso ahora dice que trabajaste con ayuda.",
         ),
       );
   }

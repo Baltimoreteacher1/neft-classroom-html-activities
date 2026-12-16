@@ -31,7 +31,7 @@ export const scienceLabCardHTML = (I, band) =>
         ${I.T("Science Investigation Lab", "Laboratorio de investigación científica")}
       </h2>
       <p>
-        ${I.T("Notice a phenomenon, ask a question, plan a fair test, collect data, then make a claim and explain it with evidence. Twelve calm steps, then a new investigation on your own.", "Observa un fenómeno, haz una pregunta, planea una prueba justa, reúne datos y luego haz una afirmación y explícala con evidencia. Doce pasos tranquilos y luego una investigación nueva por tu cuenta.")}
+        ${I.T("Look at something that happens. Ask a question. Plan a fair test. Collect data. Then make a claim and explain it with evidence. Do twelve steps. Then try a new investigation on your own.", "Mira algo que pasa. Haz una pregunta. Planea una prueba justa. Reúne datos. Luego haz una afirmación y explícala con evidencia. Haz doce pasos. Luego prueba una investigación nueva por tu cuenta.")}
       </p>
     </div>
     <a class="btn btn-primary" href="${BASE}/worlds/science-lab?grades=${band}"
@@ -80,7 +80,7 @@ export function hubHTML(I, t, cs) {
           <span class="sl-hero-q">${I.TO(t.caseDef.question)}</span>
         </h1>
         <p class="sl-hero-lead">
-          ${I.T("Look closely, run a fair test, then use your data to explain what happened.", "Observa con cuidado, haz una prueba justa y usa tus datos para explicar lo que pasó.")}
+          ${I.T("Look closely. Run a fair test. Then use your data to explain what happened.", "Mira con atención. Haz una prueba justa. Luego usa tus datos para explicar lo que pasó.")}
         </p>
         <div class="row-actions">
           ${
@@ -91,7 +91,7 @@ export function hubHTML(I, t, cs) {
                 >`
               : html`<p class="sl-finished">
                   ${icon("check")}
-                  ${I.T("You finished every step, including the new investigation on your own.", "Terminaste todos los pasos, incluida la investigación nueva por tu cuenta.")}
+                  ${I.T("You finished every step. You did the new investigation on your own too.", "Terminaste todos los pasos. También hiciste la investigación nueva por tu cuenta.")}
                 </p>`
           }
         </div>
@@ -109,7 +109,7 @@ export function hubHTML(I, t, cs) {
         >
         <span class="fine"
           >${statusText(I, tStatus)}.
-          ${I.T("Best after the twelve steps. All help is closed.", "Mejor después de los doce pasos. Toda la ayuda está cerrada.")}</span
+          ${I.T("Do this after the twelve steps. All help is closed.", "Haz esto después de los doce pasos. Toda la ayuda está cerrada.")}</span
         >
       </p>
     </section>
@@ -117,7 +117,7 @@ export function hubHTML(I, t, cs) {
       <summary>${I.T("About your work and this data", "Sobre tu trabajo y estos datos")}</summary>
       <p class="fine">
         ${icon("lock")}
-        ${I.T("Your work is saved in this browser and is included when you export your Passport. Recordings are never saved. The data in this lab is classroom sample data written for practice.", "Tu trabajo se guarda en este navegador y se incluye cuando exportas tu Pasaporte. Las grabaciones nunca se guardan. Los datos de este laboratorio son datos de muestra del salón escritos para practicar.")}
+        ${I.T("Your work is saved in this browser. It is in the file when you export your Passport. Recordings are never saved. The data in this lab is sample data. We wrote it for practice.", "Tu trabajo se guarda en este navegador. Está en el archivo cuando exportas tu Pasaporte. Las grabaciones nunca se guardan. Los datos de este laboratorio son de ejemplo. Los escribimos para practicar.")}
       </p>
     </details>`;
 }

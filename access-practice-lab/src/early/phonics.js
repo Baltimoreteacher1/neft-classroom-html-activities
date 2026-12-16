@@ -127,8 +127,8 @@ function headHTML(ctx, I, info, rounds) {
     <h1 id="phonicsTitle" tabindex="-1">${I.T("Sound Builder", "Construye con sonidos")}</h1>
     <p class="ph-lede">
       ${I.T(
-        "Hear the word and its sounds. Tap the blocks in order to build it. Every word you build grows a plant.",
-        "Escucha la palabra y sus sonidos. Toca las fichas en orden para formarla. Cada palabra que formas hace crecer una planta.",
+        "Listen to the word. Tap the blocks in order to build it. Each word grows a plant.",
+        "Escucha la palabra. Toca las fichas en orden para formarla. Cada palabra hace crecer una planta.",
       )}
     </p>
     ${segmentsHTML(
@@ -229,8 +229,8 @@ export function render(ctx, I) {
             ? html`<div class="ph-feedback is-again" role="status">
                 <p>
                   ${I.T(
-                    "Not that one. Listen to the sound for this box and try again.",
-                    "Esa no. Escucha el sonido de esta caja y vuelve a intentarlo.",
+                    "Not that one. Listen to the sound for this box. Then try again.",
+                    "Esa no. Escucha el sonido de esta caja. Luego inténtalo otra vez.",
                   )}
                 </p>
               </div>`
@@ -256,8 +256,8 @@ export function render(ctx, I) {
       ${gardenHTML(gardenItems(set, done, complete ? word : ""), I)}
       <p class="ph-honest">
         ${I.T(
-          "No timer and no points to lose. Tap a speaker any time to hear a sound again.",
-          "Sin reloj y sin puntos que perder. Toca una bocina cuando quieras para escuchar un sonido otra vez.",
+          "There is no timer. Tap a speaker to hear a sound again.",
+          "No hay reloj. Toca una bocina para escuchar un sonido otra vez.",
         )}
       </p>
     </article>`,

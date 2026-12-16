@@ -85,7 +85,7 @@ function lookHTML(v) {
   return html`${imani(I, "greet", ...first)}
     <section class="cu-panel" aria-labelledby="cu-look-h">
       <h2 id="cu-look-h" tabindex="-1">${I.T("Look closely", "Mira de cerca")}</h2>
-      <p>${I.T("Find each part in the artwork or in this list. Both give you the same evidence.", "Encuentra cada parte en la obra o en esta lista. Las dos te dan la misma evidencia.")}</p>
+      <p>${I.T("Find each part in the picture or in the list. Both show the same parts.", "Busca cada parte en la imagen o en la lista. Las dos muestran las mismas partes.")}</p>
       <ul class="cu-asks">${work.questions.map((q) => html`<li>${I.T(q.en, q.es)}</li>`)}</ul>
       <p class="cu-count" role="status">${I.T(`${n} of ${work.details.length} found`, `${n} de ${work.details.length} encontradas`)}</p>
       ${evidenceHTML(I, work, entry, { find: true, icons: early })}
@@ -101,7 +101,7 @@ function typedHTML(v) {
   return fold(
     "typed",
     I.T("Type it in your own words", "Escríbelo con tus palabras"),
-    html`<label for="cu-typed">${I.T("Your description. Any wording is fine. You can mix languages.", "Tu descripción. Cualquier forma está bien. Puedes mezclar idiomas.")}</label>
+    html`<label for="cu-typed">${I.T("Write what you see. Use any words. You can mix languages.", "Escribe lo que ves. Usa las palabras que quieras. Puedes mezclar idiomas.")}</label>
       ${v.sup >= 2 ? html`<p class="cu-frame-line" lang="en">${I.TARGET("The ___ is ___ the ___ and looks ___ than the ___.", "___ está ___ de ___ y se ve más ___ que ___.")}</p>` : ""}
       <textarea id="cu-typed" data-cu-typed data-key="typed" rows="2" maxlength="600" spellcheck="true">${v.entry.words}</textarea>
       <button type="button" class="btn" data-cu-hear data-key="hear">${I.T("Show what Imani understood", "Mostrar lo que entendió Imani")}</button>
@@ -135,7 +135,7 @@ function describeHTML(v) {
             ${drawingHTML(I, work, drawn, { title: I.T("Imani's drawing, made only from your words", "El dibujo de Imani, hecho solo con tus palabras") })}
             ${stale ? html`<p class="cu-note">${I.T("You changed some words after this drawing.", "Cambiaste algunas palabras después de este dibujo.")}</p>` : ""}
             ${imani(I, ask.why === "ready" ? "acknowledge" : "clarify", ask.q.en, ask.q.es)}
-            <p class="cu-go"><a class="btn btn-primary" href="${stepHref(band, work.id, "revise")}" data-key="to-revise">${ask.slot ? I.T("Answer Imani", "Responder a Imani") : I.T("Read it again and revise", "Leer otra vez y mejorar")} <span aria-hidden="true">→</span></a></p>
+            <p class="cu-go"><a class="btn btn-primary" href="${stepHref(band, work.id, "revise")}" data-key="to-revise">${ask.slot ? I.T("Answer Imani", "Responder a Imani") : I.T("Read it again. Make it clearer.", "Léelo otra vez. Hazlo más claro.")} <span aria-hidden="true">→</span></a></p>
           </section>`
         : ""
     }`;
@@ -160,7 +160,7 @@ function reviseHTML(v) {
   return html`${imani(I, ask.why === "ready" ? "acknowledge" : diffs.length ? "react" : "clarify", ask.q.en, ask.q.es)}
     <section class="cu-panel" aria-labelledby="cu-rev-h">
       <h2 id="cu-rev-h" tabindex="-1">${ask.slot ? I.T("Answer Imani", "Responde a Imani") : I.T("Your words are clear", "Tus palabras son claras")}</h2>
-      ${ask.slot ? slotHTML(I, work, band, s, ask.slot, slotView(v, ask.slot)) : html`<p>${I.T("You can still change any part, or go on to the label.", "Todavía puedes cambiar cualquier parte o pasar a la etiqueta.")}</p>`}
+      ${ask.slot ? slotHTML(I, work, band, s, ask.slot, slotView(v, ask.slot)) : html`<p>${I.T("You can change any part. Or go on to the label.", "Puedes cambiar cualquier parte. O sigue con la etiqueta.")}</p>`}
       ${sentenceHTML(I, work, s, { es: v.sup === 3 })}
       <p class="cu-go">
         <button type="button" class="btn ${pending || !entry.revised ? "btn-primary" : ""}" data-cu-draw data-key="draw">${I.T("Show Imani my new words", "Mostrar a Imani mis nuevas palabras")}</button>
@@ -171,7 +171,7 @@ function reviseHTML(v) {
     </section>
     <section class="cu-panel cu-compare" aria-labelledby="cu-cmp-h">
       <h2 id="cu-cmp-h" tabindex="-1">${I.T("Before, the artwork, and now", "Antes, la obra y ahora")}</h2>
-      <p>${diffs.length ? html`${I.T("You changed:", "Cambiaste:")} <strong>${names(diffs)}</strong>.` : I.T("Change a phrase above, then show Imani. Her new drawing will appear here.", "Cambia una frase arriba y muéstrasela a Imani. Su nuevo dibujo aparecerá aquí.")}</p>
+      <p>${diffs.length ? html`${I.T("You changed:", "Cambiaste:")} <strong>${names(diffs)}</strong>.` : I.T("Change some words above. Then show Imani. Her new drawing will be here.", "Cambia algunas palabras arriba. Luego enséñaselas a Imani. Su nuevo dibujo estará aquí.")}</p>
       <div class="cu-three">
         ${drawingHTML(I, work, first, { title: I.T("Imani's first drawing", "El primer dibujo de Imani") })}
         ${cropHTML(I, work, drawn)}
@@ -202,7 +202,7 @@ function curateHTML(v) {
   const write = !paired || l.pair;
   return html`${imani(I, takes ? "conclude" : tip ? "demonstrate" : "listen", line.en, line.es)}
     <section class="cu-panel" aria-labelledby="cu-cur-h">
-      <h2 id="cu-cur-h" tabindex="-1">${paired ? I.T("Curate two works", "Arma una exposición de dos obras") : I.T("Write your label", "Escribe tu etiqueta")}</h2>
+      <h2 id="cu-cur-h" tabindex="-1">${paired ? I.T("Show two artworks together", "Muestra dos obras juntas") : I.T("Write your label", "Escribe tu etiqueta")}</h2>
       ${paired ? pairPickHTML(I, work, entry, { both: v.early }) : ""}
       ${
         paired && fields.includes("observe")
@@ -210,10 +210,10 @@ function curateHTML(v) {
               ${AUDIENCES.map((a) => html`<label class="cu-choice"><input type="radio" name="cu-aud" value="${a.id}" data-cu-audience data-key="aud-${a.id}" ${l.audience === a.id ? raw("checked") : ""} /><span>${I.T(a.en, a.es)}</span></label>`)}</div></fieldset>`
           : ""
       }
-      ${write && !fields.includes("observe") ? html`<div class="cu-words"><p class="cu-words-k">${I.T("Your label starts with your revised words", "Tu etiqueta empieza con tus palabras mejoradas")}</p><p class="cu-words-en" lang="en">${describe(work, drawn).en}</p></div>` : ""}
+      ${write && !fields.includes("observe") ? html`<div class="cu-words"><p class="cu-words-k">${I.T("Your label starts with your new words", "Tu etiqueta empieza con tus palabras nuevas")}</p><p class="cu-words-en" lang="en">${describe(work, drawn).en}</p></div>` : ""}
       ${write ? fields.map((f) => fieldHTML(I, f, l[f], { frames: v.sup >= 2, chips: chips(f) })) : ""}
       <p class="cu-go"><button type="button" class="btn btn-primary" data-cu-finish data-key="finish">${l.done ? I.T("Update my label", "Actualizar mi etiqueta") : I.T("Hang my label", "Colgar mi etiqueta")}</button> <span class="cu-msg" role="status">${ui.msg}</span></p>
-      <p class="cu-fine">${I.T("Imani is a made-up visitor. Your label stays on this device until you save or print it.", "Imani es una visitante inventada. Tu etiqueta se queda en este dispositivo hasta que la guardes o la imprimas.")}</p>
+      <p class="cu-fine">${I.T("Imani is a made-up visitor. Your label stays on this device. You can save it or print it.", "Imani es una visitante inventada. Tu etiqueta se queda en este dispositivo. Puedes guardarla o imprimirla.")}</p>
     </section>
     ${l.done ? doneHTML(v, paired) : ""}`;
 }
@@ -223,7 +223,7 @@ function doneHTML(v, paired) {
   const next = transferFor(band);
   return html`<section class="cu-panel cu-done" aria-labelledby="cu-done-h">
     <h2 id="cu-done-h" tabindex="-1">${I.T("Your label is on the wall", "Tu etiqueta está en la pared")}</h2>
-    <p class="cu-kind">${v.solo && !entry.helped ? I.T("Independent work", "Trabajo independiente") : I.T("Supported practice", "Práctica con apoyo")}</p>
+    <p class="cu-kind">${v.solo && !entry.helped ? I.T("Done on your own", "Hecho por tu cuenta") : I.T("Done with help", "Hecho con ayuda")}</p>
     ${labelCardHTML(I, work, entry, labelParts(work, band, entry))}
     <p class="cu-go">
       <button type="button" class="btn" data-cu-save>${I.T("Save as a text file", "Guardar como archivo de texto")}</button>
@@ -231,8 +231,8 @@ function doneHTML(v, paired) {
       <a class="btn" href="/access-practice-lab/art-museum/journal?grades=${band}">${I.T("See it in my Visitor's Journal", "Verla en mi Diario del visitante")}</a>
     </p>
     <div class="cu-next">
-      ${paired && next !== work.id ? html`<a href="${challengeHref(band, next, "look")}"><strong>${I.T("Try a new artwork on your own", "Prueba una obra nueva por tu cuenta")}</strong><span>${I.T("Optional. Describe something Imani has never heard about, with less help.", "Opcional. Describe algo que Imani no conoce, con menos ayuda.")}</span></a>` : ""}
-      <a href="${homeHref(work.id, band)}"><strong>${I.T("Play it at home", "Juega en casa")}</strong><span>${I.T("Describe it so someone else can draw it. Five minutes, any language.", "Descríbelo para que otra persona lo dibuje. Cinco minutos, en cualquier idioma.")}</span></a>
+      ${paired && next !== work.id ? html`<a href="${challengeHref(band, next, "look")}"><strong>${I.T("Try a new artwork on your own", "Prueba una obra nueva por tu cuenta")}</strong><span>${I.T("You can skip this. Tell Imani about something new to her. You will get less help.", "Puedes saltar esto. Cuéntale a Imani sobre algo nuevo para ella. Tendrás menos ayuda.")}</span></a>` : ""}
+      <a href="${homeHref(work.id, band)}"><strong>${I.T("Play it at home", "Juega en casa")}</strong><span>${I.T("Tell about the picture. Someone else draws it. Five minutes, any language.", "Describe la imagen. Otra persona la dibuja. Cinco minutos, en cualquier idioma.")}</span></a>
     </div>
   </section>`;
 }
@@ -247,7 +247,7 @@ function viewOf(I, band, progress, work, step) {
 }
 
 const sideHTML = (v) => html`${stageHTML(v.I, v.work, v.entry, { pins: v.step === "look" })}
-  ${v.step === "look" ? "" : fold("evidence", v.I.T("Evidence list: every part in words", "Lista de evidencia: cada parte en palabras"), evidenceHTML(v.I, v.work, v.entry))}`;
+  ${v.step === "look" ? "" : fold("evidence", v.I.T("Every part, in words", "Todas las partes, en palabras"), evidenceHTML(v.I, v.work, v.entry))}`;
 
 export function renderCurator(ctx, I, band, progress, hrefFor, tierPicker) {
   const { work, step } = curatorRoute(ctx, band);
@@ -267,7 +267,7 @@ export function renderCurator(ctx, I, band, progress, hrefFor, tierPicker) {
         <span aria-current="page">${I.T(t.title.en, t.title.es)}</span>
       </nav>
       <header class="cu-head">
-        <div><p class="cu-kicker">${v.solo ? (v.entry.helped ? I.T("Curator challenge · Supported practice", "Reto de curaduría · Práctica con apoyo") : I.T("Curator challenge · On your own", "Reto de curaduría · Por tu cuenta")) : I.T("Curator challenge", "Reto de curaduría")}</p>
+        <div><p class="cu-kicker">${v.solo ? (v.entry.helped ? I.T("Curator challenge · With help", "Reto de curaduría · Con ayuda") : I.T("Curator challenge · On your own", "Reto de curaduría · Por tu cuenta")) : I.T("Curator challenge", "Reto de curaduría")}</p>
         <h1>${I.T("The Artwork You Can't See", "La obra que no puedes ver")}</h1></div>
         <nav aria-label="${I.S("Steps", "Pasos")}"><ol class="cu-steps">
           ${STEPS.map((x, i) => html`<li><a href="${stepHref(band, work.id, x)}" ${x === step ? raw('aria-current="step"') : ""} class="${done[x] ? "is-done" : ""}"><span aria-hidden="true">${done[x] ? "✓" : i + 1}</span>${I.T(...STEP_COPY[x])}${done[x] ? html`<span class="visually-hidden">${I.S(" (done)", " (hecho)")}</span>` : ""}</a></li>`)}
@@ -279,10 +279,10 @@ export function renderCurator(ctx, I, band, progress, hrefFor, tierPicker) {
       </div>
       ${
         v.solo && !v.entry.helped
-          ? html`<p class="cu-support"><button type="button" class="btn" data-cu-help>${I.T("Bring back my supports", "Traer de vuelta mis apoyos")}</button> <span class="cu-fine">${I.T("Use them any time. Your work will be labeled as supported practice.", "Úsalos cuando quieras. Tu trabajo se marcará como práctica con apoyo.")}</span></p>`
-          : html`<details class="cu-support"><summary>${I.T(`English support: Tier ${progress.tier}`, `Apoyo en inglés: nivel ${progress.tier}`)}</summary>${tierPicker}</details>`
+          ? html`<p class="cu-support"><button type="button" class="btn" data-cu-help>${I.T("Bring back my help", "Volver a mostrar mi ayuda")}</button> <span class="cu-fine">${I.T("You can use help any time. Your work will say it was done with help.", "Puedes usar ayuda en cualquier momento. Tu trabajo dirá que lo hiciste con ayuda.")}</span></p>`
+          : html`<details class="cu-support"><summary>${I.T(`English help: Tier ${progress.tier}`, `Ayuda en inglés: nivel ${progress.tier}`)}</summary>${tierPicker}</details>`
       }
-      <p class="cu-foot"><a href="${teachHref(work.id, band)}">${I.T("Teach this artwork", "Enseña esta obra")}</a> <span class="cu-fine">${I.T("Practice, not a test. Your words and recordings stay on this device. The Spanish is a draft that still needs review by a native speaker.", "Es práctica, no un examen. Tus palabras y grabaciones se quedan en este dispositivo. El español es un borrador que aún necesita la revisión de una persona hispanohablante.")}</span></p>
+      <p class="cu-foot"><a href="${teachHref(work.id, band)}">${I.T("Teach this artwork", "Enseña esta obra")}</a> <span class="cu-fine">${I.T("This is practice, not a test. Your words and recordings stay on this device. The Spanish is a draft. A native speaker still needs to check it.", "Esto es práctica, no una prueba. Tus palabras y grabaciones se quedan en este dispositivo. El español es un borrador. Una persona hablante nativa todavía tiene que revisarlo.")}</span></p>
     </div>`,
   };
 }
@@ -387,10 +387,10 @@ export function mountCurator(host, ctx, I, band, h) {
       ui.unsure = r.heard ? r.unsure : [];
       ui.open.add("typed");
       ui.heard = !r.heard
-        ? I.S("Imani did not find a part she knows in these words. Choose above what you mean.", "Imani no encontró una parte conocida en estas palabras. Elige arriba lo que quieres decir.")
+        ? I.S("Imani did not find a part she knows in your words. Look above. Choose what you mean.", "Imani no encontró en tus palabras una parte que conozca. Mira arriba. Elige lo que quieres decir.")
         : r.unsure.length
-          ? I.S("Imani understood part of this. Check the groups marked above, and choose what you mean.", "Imani entendió una parte. Revisa los grupos marcados arriba y elige lo que quieres decir.")
-          : I.S("This is what Imani understood. Read it below. Change anything that is not what you mean.", "Esto es lo que entendió Imani. Léelo abajo. Cambia lo que no quieras decir.");
+          ? I.S("Imani understood some of your words. Look at the marked groups above. Choose what you mean.", "Imani entendió algunas de tus palabras. Mira los grupos marcados arriba. Elige lo que quieres decir.")
+          : I.S("This is what Imani understood. Read it below. Change anything that is wrong.", "Esto es lo que Imani entendió. Léelo abajo. Cambia lo que esté mal.");
       if (r.heard) setNow(r.slots);
       return paint();
     }
@@ -406,7 +406,7 @@ export function mountCurator(host, ctx, I, band, h) {
       const same = cur.drawn && !changed(cleanSlots(work, band, cur.drawn), s).length;
       if (step === "revise" && same) {
         save({ revised: true });
-        ui.msg = I.S("These are the same words as before. You can keep them, or change one phrase.", "Son las mismas palabras de antes. Puedes dejarlas o cambiar una frase.");
+        ui.msg = I.S("These are the same words as before. Keep them, or change one part.", "Son las mismas palabras de antes. Déjalas o cambia una parte.");
         return paint();
       }
       ui.msg = "";
@@ -425,7 +425,7 @@ export function mountCurator(host, ctx, I, band, h) {
       const cur = entry();
       const missing = labelMissing(band, cur.label, secondsFor(work).length > 0);
       if (missing.length) {
-        ui.msg = missing[0] === "pair" ? I.S("Choose a second work first.", "Primero elige una segunda obra.") : missing[0] === "both" ? I.S("Choose one thing both pictures have.", "Elige una cosa que tengan las dos imágenes.") : I.S("One box is still empty. Any words are fine.", "Falta llenar un cuadro. Cualquier palabra está bien.");
+        ui.msg = missing[0] === "pair" ? I.S("Choose a second artwork first.", "Primero elige una segunda obra.") : missing[0] === "both" ? I.S("Choose one thing both pictures have.", "Elige una cosa que tengan las dos imágenes.") : I.S("One box is still empty. You can write any words.", "Todavía hay un cuadro vacío. Puedes escribir cualquier palabra.");
         paint();
         return void host.querySelector(missing[0] === "pair" ? "[data-cu-pair]" : missing[0] === "both" ? "[data-cu-both]" : `[data-cu-field="${missing[0]}"]`)?.focus();
       }

@@ -1357,7 +1357,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New situation: The science club newsletter asks how a vacuum flask keeps a hot drink hot. Observations: the flask has two thin walls with almost no air between them; the surfaces that face each other are shiny like a mirror; the stopper fits tightly; a hot drink in the flask is still hot after many hours, while the same drink in a plain mug cools to lukewarm in under an hour. Write an explanation for newsletter readers that shows how the flask works, step by step, using the observations as evidence.",
+      "New situation: The science club newsletter asks how a vacuum flask keeps a hot drink hot. Observations: the flask has two thin walls with almost no air between them; the surfaces that face each other are shiny like a mirror; the stopper fits tightly; a hot drink in the flask is still hot after many hours, while the same drink in a plain mug cools to lukewarm in under an hour. Explain to newsletter readers how the flask works, step by step. Use the observations as evidence.",
     audience: [
       "Readers of the science club newsletter",
       "Lectores del boletín del club de ciencias",

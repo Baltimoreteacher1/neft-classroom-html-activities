@@ -91,7 +91,7 @@ export function fadeHTML(I, progress) {
   const to = suggestTier(progress);
   if (!to) return "";
   return html`<div class="am-fade" role="region" aria-label="${I.S("Try less help", "Prueba con menos ayuda")}">
-    <p>${I.T(`You finished several tasks at this tier. Want to try one step with less help? The question stays the same.`, `Terminaste varias tareas en este nivel. ¿Quieres probar un paso con menos ayuda? La pregunta es la misma.`)}</p>
+    <p>${I.T(`You finished some tasks with this much help. Do you want to try one step with less help? The question stays the same.`, `Terminaste algunas tareas con esta ayuda. ¿Quieres probar un paso con menos ayuda? La pregunta es la misma.`)}</p>
     <button type="button" class="btn btn-primary" data-am-fade="yes" data-am-fade-to="${to}">${I.T("Try less help", "Probar con menos ayuda")}</button>
     <button type="button" class="ghost" data-am-fade="no">${I.T("Keep my help", "Mantener mi ayuda")}</button>
   </div>`;
@@ -112,11 +112,11 @@ export function journalHTML(I, band, progress, hrefFor) {
     </nav>
     <h1 tabindex="-1">${I.T("Visitor's Journal", "Diario del visitante")}</h1>
     ${hudHTML(I, band, progress, hrefFor)}
-    <p class="am-fine">${I.T("Everything here stays on this device. Save it as a text file or print it for your teacher or family.", "Todo esto se queda en este dispositivo. Guárdalo como archivo de texto o imprímelo para tu docente o tu familia.")}</p>
+    <p class="am-fine">${I.T("Your work stays on this device. Save it as a text file. Or print it for your teacher or family.", "Tu trabajo se queda en este dispositivo. Guárdalo como archivo de texto. O imprímelo para tu docente o tu familia.")}</p>
     <section aria-labelledby="amBadges"><h2 id="amBadges">${I.T("Badges", "Insignias")}</h2>
       <ul class="am-badges">${badges.map((b) => html`<li class="${b.earned ? "is-earned" : ""}"><strong>${I.T(b.en, b.es)}</strong> <span>${b.earned ? I.T("Earned ✓", "Lograda ✓") : I.T(b.note[0], b.note[1])}</span></li>`)}</ul>
     </section>
-    ${rooms.map((room) => html`<section><h2>${I.TO(room.title)}</h2>${written(room).length ? written(room).map((t) => html`<article class="am-entry"><h3>${I.TO(t.question)}</h3><p lang="en">${progress.tasks[t.id].text}</p></article>`) : html`<p class="am-fine">${I.T("Nothing written yet. Visit this gallery.", "Aún no hay nada escrito. Visita esta galería.")}</p>`}</section>`)}
+    ${rooms.map((room) => html`<section><h2>${I.TO(room.title)}</h2>${written(room).length ? written(room).map((t) => html`<article class="am-entry"><h3>${I.TO(t.question)}</h3><p lang="en">${progress.tasks[t.id].text}</p></article>`) : html`<p class="am-fine">${I.T("Nothing here yet. Visit this gallery.", "Todavía no hay nada aquí. Visita esta galería.")}</p>`}</section>`)}
     ${labels.length ? html`<section aria-labelledby="amLabels"><h2 id="amLabels">${I.T("My museum labels", "Mis etiquetas del museo")}</h2>${labels.map((e) => html`<article class="am-entry"><p class="am-label-card" lang="en">${e.label.card}</p></article>`)}</section>` : ""}
     <div class="am-actions">
       <button type="button" class="btn btn-primary" data-am-export>${I.T("Save as a text file", "Guardar como archivo de texto")}</button>

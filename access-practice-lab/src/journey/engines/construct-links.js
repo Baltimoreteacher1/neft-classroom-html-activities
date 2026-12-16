@@ -332,8 +332,8 @@ export function compareConnectors(task, text) {
         `Usaste “${used.word}”. Reescribe la misma idea con otro conector${list ? `: ${list}` : ""}.`,
       )
     : T(
-        "Add a cause connector first, then try a different one.",
-        "Primero agrega un conector de causa y luego prueba con otro.",
+        "First, add a word that tells why, like because. Then try a different one.",
+        "Primero, agrega una palabra que diga por qué, como because. Luego prueba otra.",
       );
   return { used, others, prompt, relationship: rel };
 }
@@ -375,15 +375,15 @@ export function meaningChange(task, fromText, toText) {
   if (!b.used)
     messages.push(
       T(
-        "Your new sentence has no cause connector. Add one to compare.",
-        "Tu oración nueva no tiene un conector de causa. Agrega uno para comparar.",
+        "Your new sentence needs a word that tells why, like because or so. Add one.",
+        "Tu oración nueva necesita una palabra que diga por qué, como because o so. Agrega una.",
       ),
     );
   else if (same)
     messages.push(
       T(
-        `You used the same kind of connector again (“${b.used.word}”). Choose a different one to see what changes.`,
-        `Usaste otra vez el mismo tipo de conector (“${b.used.word}”). Elige uno distinto para ver qué cambia.`,
+        `You used the same kind of linking word again (“${b.used.word}”). Choose a different one. See what changes.`,
+        `Usaste otra vez el mismo tipo de palabra de enlace (“${b.used.word}”). Elige otra. Mira qué cambia.`,
       ),
     );
   else {

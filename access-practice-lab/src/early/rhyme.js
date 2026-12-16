@@ -47,12 +47,12 @@ function headHTML(ctx, I, info) {
   const lede =
     st.mode === "rhyme"
       ? I.T(
-          "Listen to the word, then tap the picture that rhymes with it. Help the frog hop across the pond!",
-          "Escucha la palabra y toca el dibujo que rima con ella. ¡Ayuda a la rana a cruzar el estanque!",
+          "Listen to the word. Tap the picture that rhymes. Help the frog cross the pond!",
+          "Escucha la palabra. Toca el dibujo que rima. ¡Ayuda a la rana a cruzar el estanque!",
         )
       : I.T(
-          "Listen to the word and clap the beats. How many syllables do you hear?",
-          "Escucha la palabra y aplaude los golpes. ¿Cuántas sílabas escuchas?",
+          "Listen to the word. Clap each beat. How many beats (syllables) do you hear?",
+          "Escucha la palabra. Aplaude cada golpe. ¿Cuántos golpes (sílabas) escuchas?",
         );
   const modes = [I.T("Rhyme Hop", "Salto de rimas"), I.T("Clap the Beats", "Aplaude las sílabas")];
   return html`<header class="ph-head">
@@ -60,7 +60,7 @@ function headHTML(ctx, I, info) {
       >${icon("arrow-left")} ${I.T("My practice home", "Mi página de práctica")}</a
     >
     <p class="ph-kicker">
-      ${I.T("Phonological awareness", "Conciencia fonológica")} · ${I.T(info.label || "", info.labelEs || "")}
+      ${I.T("Listen for sounds", "Escucha los sonidos")} · ${I.T(info.label || "", info.labelEs || "")}
     </p>
     <h1 id="rhymeTitle" tabindex="-1">${I.T("Rhyme & Rhythm Pond", "Estanque de rimas y ritmo")}</h1>
     <p class="ph-lede">${lede}</p>
@@ -102,12 +102,12 @@ function syllablesHTML(ctx, I, head, sylDone) {
                 </button>
               </p>`
           : st.state === "again"
-            ? feedback("again", I.T("Clap along slowly as you say the word, then try again!", "Aplaude despacio mientras dices la palabra y vuelve a intentarlo."))
+            ? feedback("again", I.T("Say the word slowly. Clap each beat. Then try again!", "Di la palabra despacio. Aplaude cada golpe. Luego inténtalo otra vez."))
             : ""}
       </div>
     </section>
     <p class="ph-honest">
-      ${I.T(`${sylDone.size} of ${SYLLABLE_WORDS.length} words clapped on this device.`, `${sylDone.size} de ${SYLLABLE_WORDS.length} palabras aplaudidas en este dispositivo.`)}
+      ${I.T(`You clapped ${sylDone.size} of ${SYLLABLE_WORDS.length} words on this device.`, `Aplaudiste ${sylDone.size} de ${SYLLABLE_WORDS.length} palabras en este dispositivo.`)}
     </p>
   </article>`;
 }
@@ -182,7 +182,7 @@ export function render(ctx, I) {
                     </button>
                   </p>`
                 : st.state === "again"
-                  ? feedback("again", I.T("Listen to the ending sound and try another picture!", "Escucha el sonido final y prueba con otro dibujo."))
+                  ? feedback("again", I.T("Listen to the end of the word. Then try another picture!", "Escucha el final de la palabra. Luego prueba otro dibujo."))
                   : ""}
             </div>
           </section>`}

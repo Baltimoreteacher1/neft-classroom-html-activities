@@ -70,9 +70,9 @@ function structurePanel(task, env, data, I) {
     )
     .join("");
   return html`<section class="jt-panel jt-structure" aria-labelledby="jt-structure-h">
-    <h3 id="jt-structure-h">${I.T("Your structure", "Tu estructura")}</h3>
+    <h3 id="jt-structure-h">${I.T("Parts of your writing", "Partes de tu texto")}</h3>
     <p class="jt-note">
-      ${I.T("Highlights mark words you wrote. They show what is on the page, not whether it is true or good.", "Los resaltados marcan palabras que escribiste. Muestran lo que hay en la página, no si es cierto o bueno.")}
+      ${I.T("The colors mark words you wrote. They do not tell if your ideas are true or good.", "Los colores marcan palabras que escribiste. No dicen si tus ideas son ciertas o buenas.")}
     </p>
     <div class="jt-kinds" role="group" aria-label="${I.S("What to highlight", "Qué resaltar")}">
       ${raw(chips)}
@@ -85,10 +85,10 @@ function structurePanel(task, env, data, I) {
       aria-label="${I.S("Your draft with highlights", "Tu borrador con resaltados")}"
       data-jt-mirror
     >
-      ${raw(highlight(data.state.draft, overlaySpans(analyzed, kinds)) || `<span class="jt-empty">${esc(I.S("Write something to see its structure.", "Escribe algo para ver su estructura."))}</span>`)}
+      ${raw(highlight(data.state.draft, overlaySpans(analyzed, kinds)) || `<span class="jt-empty">${esc(I.S("Write something. Then you can see its parts.", "Escribe algo. Luego verás sus partes."))}</span>`)}
     </div>
     <p class="jt-shape">
-      ${I.T("Shape of this kind of writing:", "Forma de este tipo de texto:")}
+      ${I.T("This kind of writing has these parts:", "Este tipo de texto tiene estas partes:")}
       <span lang="en">${esc(map.shape)}</span>
     </p>
     <ul class="jt-map">
@@ -105,7 +105,7 @@ function readerPanel(data, I) {
     <h3 id="jt-reader-h">${icon("conversation")} ${I.T("A reader asks", "Un lector pregunta")}</h3>
     <p class="jt-question" lang="en">${r.question}</p>
     <p class="jt-note">
-      ${changed ? I.T("You changed your draft. Compare it with what you had.", "Cambiaste tu borrador. Compáralo con lo que tenías.") : I.T("Change your draft above if you want to answer. It is your choice what to add.", "Cambia tu borrador de arriba si quieres responder. Tú decides qué añadir.")}
+      ${changed ? I.T("You changed your draft. Compare it with what you had.", "Cambiaste tu borrador. Compáralo con lo que tenías.") : I.T("Do you want to answer? Change your draft above. You choose what to add.", "¿Quieres responder? Cambia tu borrador de arriba. Tú eliges qué añadir.")}
     </p>
     <button
       type="button"
@@ -134,7 +134,7 @@ function comparePanel(task, env, data, I) {
         ${diff.reasons.map((r) => html`<li class="is-${r.kind}">${r.kind === "check" ? icon("info") : icon("check")}<span>${I.T(r.text, r.es)}</span></li>`)}
       </ul>`
     : html`<p class="jt-note">
-        ${diff.unchanged ? I.T("Your draft has not changed yet.", "Tu borrador todavía no cambió.") : I.T("The moves this checker looks for did not change. Try one of the reader's questions.", "Las jugadas que busca este revisor no cambiaron. Prueba con una de las preguntas del lector.")}
+        ${diff.unchanged ? I.T("Your draft has not changed yet.", "Tu borrador todavía no cambió.") : I.T("The checker does not see a new part yet. Try one of the reader's questions.", "El revisor todavía no ve una parte nueva. Prueba una de las preguntas del lector.")}
       </p>`;
   return html`<section class="jt-panel jt-compare" aria-labelledby="jt-compare-h">
     <h3 id="jt-compare-h">${I.T("Your drafts, side by side", "Tus borradores, lado a lado")}</h3>
@@ -241,14 +241,14 @@ ${data.state.draft}</textarea>
         </div>
         ${bankPanel(task, env, I)}
         <div class="jt-actions">
-          ${env.independent ? "" : html`<button type="button" class="btn btn-secondary" data-jt-structure aria-pressed="${data.view ? "true" : "false"}">${icon("search")} ${I.T("Show my structure", "Mostrar mi estructura")}</button><button type="button" class="btn btn-secondary" data-jt-ask>${icon("conversation")} ${I.T("Ask a reader", "Preguntar a un lector")}</button>`}
+          ${env.independent ? "" : html`<button type="button" class="btn btn-secondary" data-jt-structure aria-pressed="${data.view ? "true" : "false"}">${icon("search")} ${I.T("Show the parts of my writing", "Mostrar las partes de mi texto")}</button><button type="button" class="btn btn-secondary" data-jt-ask>${icon("conversation")} ${I.T("Ask a reader", "Preguntar a un lector")}</button>`}
           <button
             type="button"
             class="btn btn-primary"
             data-jt-submit
             ${crit.ok && !data.finished ? "" : raw("disabled")}
           >
-            ${icon("check")} ${I.T("Submit my writing", "Entregar mi escritura")}
+            ${icon("check")} ${I.T("Turn in my writing", "Entregar mi escritura")}
           </button>
         </div>
         <p class="jt-note" role="status" data-jt-msg>
@@ -361,8 +361,8 @@ export function mount(root, env) {
       const msg = q("[data-jt-msg]");
       if (msg)
         msg.textContent = I.S(
-          "Write a few sentences first, then a reader can ask you something.",
-          "Escribe unas oraciones primero y luego un lector podrá preguntarte algo.",
+          "Write a few sentences first. Then a reader can ask you a question.",
+          "Primero escribe unas oraciones. Luego un lector te hará una pregunta.",
         );
       return;
     }

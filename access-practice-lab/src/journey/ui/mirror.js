@@ -22,13 +22,13 @@ export { changesHTML, compareHTML, showSummaryHTML } from "./mirror-view.js";
 
 const LEVEL_TITLE = {
   question: ["A question to think about", "Una pregunta para pensar"],
-  frame: ["A sentence frame", "Un marco de oración"],
-  model: ["A model, not your answer", "Un modelo, no tu respuesta"],
+  frame: ["A sentence starter", "Un inicio de oración"],
+  model: ["An example, not your answer", "Un ejemplo, no tu respuesta"],
 };
 const LEVEL_BUTTON = {
   question: ["Show me a question to think about", "Muéstrame una pregunta para pensar"],
-  frame: ["Show me a sentence frame", "Muéstrame un marco de oración"],
-  model: ["Show me a model", "Muéstrame un modelo"],
+  frame: ["Show me a sentence starter", "Muéstrame un inicio de oración"],
+  model: ["Show me an example", "Muéstrame un ejemplo"],
 };
 const KEEP_AFTER = 3;
 
@@ -74,15 +74,15 @@ function targetCard(I, c) {
     <h3 id="mrFirstTitle">${I.T("Your first response", "Tu primera respuesta")}</h3>
     <blockquote class="mr-quote" lang="en">${quoteWithMarks(I, c.first, spans)}</blockquote>
     <div class="mr-target">
-      <p class="mr-target-tag">${I.T("One thing to grow", "Una cosa para mejorar")}</p>
+      <p class="mr-target-tag">${I.T("One thing to make better", "Una cosa para mejorar")}</p>
       <p class="mr-target-label"><strong>${I.T(c.target.label, c.target.labelEs)}</strong></p>
       <p class="mr-target-why">
         <span
-          >${I.T("Why it matters for your listener:", "Por qué le importa a quien te escucha:")}</span
+          >${I.T("How it helps your listener:", "Cómo ayuda a quien te escucha:")}</span
         >
         ${I.TO(c.target.why)}
       </p>
-      ${spans.length ? html`<p class="fine">${I.T("The marked words are a good place to start.", "Las palabras marcadas son un buen lugar para empezar.")}</p>` : ""}
+      ${spans.length ? html`<p class="fine">${I.T("Start with the marked words.", "Empieza con las palabras marcadas.")}</p>` : ""}
     </div>
   </section>`;
 }
@@ -94,10 +94,10 @@ function helpCard(I, c, d) {
   const next = levels.find((l) => !opened[l.kind]);
   return html`<section class="mr-card mr-help" aria-labelledby="mrHelpTitle">
     <h3 id="mrHelpTitle">
-      ${I.T("Need a hand? Help is optional.", "¿Necesitas ayuda? Es opcional.")}
+      ${I.T("Do you need help? You can open it.", "¿Necesitas ayuda? Puedes abrirla.")}
     </h3>
     <p class="fine">
-      ${I.T("Each step gives a little more. Opening help is saved as supported practice.", "Cada paso da un poco más. Abrir ayuda se guarda como práctica con apoyo.")}
+      ${I.T("Each step gives a little more help. If you open it, we save this as practice with help.", "Cada paso da un poco más de ayuda. Si la abres, guardamos esto como práctica con ayuda.")}
     </p>
     <ol class="mr-levels">
       ${shown.map(
@@ -105,11 +105,11 @@ function helpCard(I, c, d) {
           html`<li class="mr-level is-${l.kind}" tabindex="-1" data-mirror-focus="level-${l.kind}">
             <p class="mr-level-title"><strong>${I.T(...LEVEL_TITLE[l.kind])}</strong></p>
             ${l.kind === "question" ? html`<p>${I.T(l.text, l.textEs)}</p>` : html`<p class="mr-help-text" lang="en">${l.text}</p>`}
-            ${l.kind === "model" ? html`<p class="fine">${I.T("Use it to see how the language works, then say it in your own words. Copying it will not show what you can do.", "Úsalo para ver cómo funciona el lenguaje y luego dilo con tus propias palabras. Copiarlo no muestra lo que puedes hacer.")}</p>` : ""}
+            ${l.kind === "model" ? html`<p class="fine">${I.T("Read it to see how it works. Then use your own words. Do not copy it.", "Léelo para ver cómo funciona. Luego usa tus propias palabras. No lo copies.")}</p>` : ""}
           </li>`,
       )}
     </ol>
-    ${next ? html`<button type="button" class="btn btn-secondary" data-mirror-help="${next.kind}">${I.T(...LEVEL_BUTTON[next.kind])}</button>` : html`<p class="fine">${I.T("That is all the help for this target.", "Esa es toda la ayuda para esta meta.")}</p>`}
+    ${next ? html`<button type="button" class="btn btn-secondary" data-mirror-help="${next.kind}">${I.T(...LEVEL_BUTTON[next.kind])}</button>` : html`<p class="fine">${I.T("That is all the help for this part.", "Esa es toda la ayuda para esta parte.")}</p>`}
   </section>`;
 }
 
@@ -123,9 +123,9 @@ const noticeHTML = (I, n) =>
 function reviseCard(I, c, d) {
   const stuck = (d.unchanged || 0) >= KEEP_AFTER && !d.after;
   return html`<section class="mr-card mr-revise" aria-labelledby="mrReviseTitle">
-    <h3 id="mrReviseTitle">${I.T("Revise it", "Revísala")}</h3>
+    <h3 id="mrReviseTitle">${I.T("Make it better", "Mejórala")}</h3>
     <label class="mr-label" for="mrRevise"
-      >${I.T("Change your response in your own words. Your first response is here to start from.", "Cambia tu respuesta con tus propias palabras. Tu primera respuesta está aquí para empezar.")}</label
+      >${I.T("Here is your first answer. Change it. Use your own words.", "Aquí está tu primera respuesta. Cámbiala. Usa tus propias palabras.")}</label
     >
     <textarea
       id="mrRevise"
@@ -139,12 +139,12 @@ ${d.draft ?? c.first}</textarea>
     ${noticeHTML(I, d.notice)}
     <div class="mr-actions">
       <button type="button" class="btn btn-primary" data-mirror-compare>
-        ${d.after ? I.T("Compare again", "Comparar de nuevo") : I.T("Compare my revision", "Comparar mi revisión")}
+        ${d.after ? I.T("Compare again", "Comparar de nuevo") : I.T("Compare my new answer", "Comparar mi respuesta nueva")}
       </button>
       <button type="button" class="btn ghost" data-mirror-reset>
         ${I.T("Back to my first response", "Volver a mi primera respuesta")}
       </button>
-      ${stuck ? html`<button type="button" class="btn ghost" data-mirror-keep>${I.T("Keep my response as it is and go on", "Dejar mi respuesta como está y seguir")}</button>` : ""}
+      ${stuck ? html`<button type="button" class="btn ghost" data-mirror-keep>${I.T("Keep my answer and go on", "Dejar mi respuesta y seguir")}</button>` : ""}
     </div>
   </section>`;
 }
@@ -158,12 +158,12 @@ function compareCard(I, c, d) {
   const t = c.target;
   const line = ev.targetFixed
     ? I.T(
-        `Your target is in your revision now: ${t.label}.`,
-        `Tu meta ya está en tu revisión: ${t.labelEs}.`,
+        `Your new answer has it now: ${t.label}.`,
+        `Tu respuesta nueva ya lo tiene: ${t.labelEs}.`,
       )
     : I.T(
-        `I do not find "${t.label}" in your revision yet. Look at the help again, or keep it and tell why it helps.`,
-        `Todavía no encuentro "${t.labelEs}" en tu revisión. Mira la ayuda otra vez, o déjala y cuenta por qué ayuda.`,
+        `I do not see "${t.label}" in your new answer yet. Look at the help again. Or keep your answer and tell why it helps.`,
+        `Todavía no veo "${t.labelEs}" en tu respuesta nueva. Mira la ayuda otra vez. O deja tu respuesta y di por qué ayuda.`,
       );
   return html`<section class="mr-card mr-comparison" aria-labelledby="mrCompareTitle">
     <h3 id="mrCompareTitle" tabindex="-1" data-mirror-focus="compare">
@@ -173,7 +173,7 @@ function compareCard(I, c, d) {
     ${d.kept ? "" : html`<p class="mr-targetresult ${ev.targetFixed ? "is-found" : "is-open"}">${line}</p>`}
     ${ev.lost.length ? html`<p class="mr-check">${I.T(`One thing to check: "${ev.lost[0].label}" was in your first response and I cannot find it now.`, "Algo para revisar: algo que estaba en tu primera respuesta ya no aparece.")}</p>` : ""}
     <h4>${I.T("What changed", "Qué cambió")}</h4>
-    ${ev.observable.length ? changesHTML(I, ev.observable) : html`<p>${d.kept ? I.T("Nothing changed: you kept your response.", "No cambió nada: dejaste tu respuesta.") : I.T("Your words changed. The checker does not see a new language move yet, and that is fine.", "Tus palabras cambiaron. El revisor todavía no ve un paso de lenguaje nuevo, y está bien.")}</p>`}
+    ${ev.observable.length ? changesHTML(I, ev.observable) : html`<p>${d.kept ? I.T("Nothing changed: you kept your response.", "No cambió nada: dejaste tu respuesta.") : I.T("Your words changed. The checker does not see a new part yet. That is OK.", "Tus palabras cambiaron. El revisor todavía no ve una parte nueva. Está bien.")}</p>`}
   </section>`;
 }
 
@@ -187,7 +187,7 @@ function whyCard(I, c, task, d) {
       </h3>
     </legend>
     <p class="fine">
-      ${I.T("Pick the reason that fits best. Every answer is saved as your own thinking.", "Elige la razón que mejor encaje. Toda respuesta se guarda como tu propio pensamiento.")}
+      ${I.T("Pick the best reason. We save your choice.", "Elige la mejor razón. Guardamos lo que elijas.")}
     </p>
     ${options.map((o) => html`<label class="mr-option"><input type="radio" name="mirror-why" value="${o.id}" ${o.id === d.why ? "checked" : ""} /><span lang="en">${o.text}</span></label>`)}
     ${chosen && !chosen.matches ? html`<p class="mr-notice" role="status">${I.T(WHY_FOLLOWUP.en, WHY_FOLLOWUP.es)}</p>` : ""}
@@ -200,7 +200,7 @@ export function render(task, env) {
   if (!String(env.prior?.communicate?.text || "").trim())
     return html`<section class="mr">
       <p class="mr-notice" role="status">
-        ${I.T("Finish the Communicate step first. Your first response shows up here.", "Termina primero el paso Comunica. Tu primera respuesta aparecerá aquí.")}
+        ${I.T("First, finish the Communicate step. Then you will see your first answer here.", "Termina primero el paso Comunica. Luego verás aquí tu primera respuesta.")}
       </p>
     </section>`;
   const c = context(task, env);
@@ -208,10 +208,10 @@ export function render(task, env) {
   return html`<section class="mr" data-mirror aria-labelledby="mrTitle">
     <header class="mr-head">
       <h2 id="mrTitle" tabindex="-1">
-        ${I.T("Improve: grow one thing", "Mejora: haz crecer una cosa")}
+        ${I.T("Improve: make one thing better", "Mejora: mejora una cosa")}
       </h2>
       <p class="lead">
-        ${I.T("Look at your own words, pick one thing to grow, and revise. You write the new version; nobody writes it for you.", "Mira tus propias palabras, elige una cosa para mejorar y revísalas. Tú escribes la versión nueva; nadie la escribe por ti.")}
+        ${I.T("Read your own words. Pick one thing to make better. Then write it again yourself.", "Lee tus propias palabras. Elige una cosa para mejorar. Luego escríbela otra vez tú.")}
       </p>
     </header>
     ${targetCard(I, c)} ${env.independent ? "" : helpCard(I, c, d)} ${reviseCard(I, c, d)}
@@ -225,7 +225,7 @@ export function render(task, env) {
       >
         ${I.T("Finish Improve", "Terminar Mejora")}
       </button>
-      ${ready ? "" : html`<p class="fine">${I.T("Compare your revision and pick a reason to finish.", "Compara tu revisión y elige una razón para terminar.")}</p>`}
+      ${ready ? "" : html`<p class="fine">${I.T("Compare your new answer. Then pick a reason to finish.", "Compara tu respuesta nueva. Luego elige una razón para terminar.")}</p>`}
     </div>
   </section>`;
 }

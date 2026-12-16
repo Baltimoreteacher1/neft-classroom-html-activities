@@ -31,7 +31,7 @@ export const dataNoteHTML = (I, caseDef) =>
 
 const needRows = (I, t) =>
   html`<section class="panel">
-    <p>${I.T("You need collected results first.", "Primero necesitas resultados reunidos.")}</p>
+    <p>${I.T("You need results first. Run some tests.", "Primero necesitas resultados. Haz algunas pruebas.")}</p>
     <p>
       <a class="btn" href="${labHref(t, "collect")}"
         >${I.T("Go to Collect data", "Ir a Reunir datos")}</a
@@ -152,7 +152,7 @@ export function representHTML(I, t, cs) {
   const chosen = all.filter((r) => (rec.rows || []).includes(r.id));
   const shown = !chosen.length
     ? html`<p class="fine">
-        ${I.T("Choose at least two results to see them here.", "Elige al menos dos resultados para verlos aquí.")}
+        ${I.T("Choose two or more results. They will show here.", "Elige dos resultados o más. Aparecerán aquí.")}
       </p>`
     : format === "bars"
       ? html`<p class="slx-steps">
@@ -181,7 +181,7 @@ export function representHTML(I, t, cs) {
     </section>
     ${ordersHTML(I, t, cs, all)}
     <section class="panel">
-      ${fieldHTML(I, { stage: "represent", name: "sentence", label: I.T("Write one sentence about what your table or chart shows.", "Escribe una oración sobre lo que muestra tu tabla o gráfica."), value: rec.sentence || "", rows: 3, required: true })}
+      ${fieldHTML(I, { stage: "represent", name: "sentence", label: I.T("What does your table or chart show? Write one sentence.", "¿Qué muestra tu tabla o gráfica? Escribe una oración."), value: rec.sentence || "", rows: 3, required: true })}
       ${savedNote(I)}
     </section>`;
 }
@@ -196,7 +196,7 @@ export function evidenceHTML(I, t, cs) {
     <h2 id="slEvTitle">${I.T("Choose your evidence", "Elige tu evidencia")}</h2>
     ${echoHTML(I, I.T("Your claim", "Tu afirmación"), cs.stages.claim?.text)}
     <p class="slx-steps">
-      ${I.T("Choose the tests that support your claim: tap a bar or a row. It lights up in both places.", "Elige las pruebas que apoyan tu afirmación: toca una barra o una fila. Se ilumina en los dos lugares.")}
+      ${I.T("Choose the tests that support your claim. Tap a bar or a row. It lights up in both places.", "Elige las pruebas que apoyan tu afirmación. Toca una barra o una fila. Se ilumina en los dos lugares.")}
     </p>
     ${evidencePickerHTML(I, t.caseDef, rows, "evidence:ids", chosen)}
     <p class="fine slx-ev-count" aria-live="polite">

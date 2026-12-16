@@ -22,8 +22,8 @@ export const STEPS = [
     engine: "scene",
     label: ["Discover", "Descubre"],
     purpose: [
-      "Look into a real situation and wonder why.",
-      "Investiga una situación real y pregúntate por qué.",
+      "Look at a real situation. Ask why it happens.",
+      "Mira una situación real. Pregúntate por qué pasa.",
     ],
     minutes: 8,
   },
@@ -33,7 +33,7 @@ export const STEPS = [
     icon: "listening",
     engine: "listen+read",
     label: ["Understand", "Comprende"],
-    purpose: ["Listen and read to build understanding.", "Escucha y lee para comprender."],
+    purpose: ["Listen and read. Find out what it means.", "Escucha y lee. Descubre qué significa."],
     minutes: 12,
   },
   {
@@ -43,8 +43,8 @@ export const STEPS = [
     engine: "build",
     label: ["Build", "Construye"],
     purpose: [
-      "Take language apart and put it together.",
-      "Desarma el lenguaje y vuelve a armarlo.",
+      "Take sentences apart. Then build your own.",
+      "Separa las partes de las oraciones. Luego arma las tuyas.",
     ],
     minutes: 10,
   },
@@ -54,7 +54,7 @@ export const STEPS = [
     icon: "speaking",
     engine: "converse|compose",
     label: ["Communicate", "Comunica"],
-    purpose: ["Say or write it for a real audience.", "Dilo o escríbelo para un público real."],
+    purpose: ["Say it or write it for someone.", "Dilo o escríbelo para alguien."],
     minutes: 12,
   },
   {
@@ -63,7 +63,7 @@ export const STEPS = [
     icon: "growth",
     engine: "mirror",
     label: ["Improve", "Mejora"],
-    purpose: ["Use feedback to make it stronger.", "Usa los comentarios para mejorarlo."],
+    purpose: ["Read your feedback. Then make your work better.", "Lee los comentarios. Luego mejora tu trabajo."],
     minutes: 10,
   },
   {

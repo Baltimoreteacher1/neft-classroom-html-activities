@@ -245,7 +245,7 @@ test("goal evidence comes from what the lab already recorded", () => {
     goalEvidence("own", record, mission).map((l) => l[0]),
     ["Steps where I opened help: 1 of 6", "Show step: done on my own"],
   );
-  assert.match(goalEvidence("words", null, null)[0][0], /no counts/);
+  assert.match(goalEvidence("words", null, null)[0][0], /cannot count this goal/);
   for (const id of GOAL_IDS)
     for (const [en, es] of goalEvidence(id, record, mission)) {
       assert.ok(en && es);

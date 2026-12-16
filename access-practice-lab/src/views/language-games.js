@@ -84,7 +84,7 @@ export async function render(ctx) {
       html: html`${crumbsHTML([home, hubCrumb, [gameTitle, null]])}${
         chapter
           ? html`<p class="feedback is-hint" role="status">
-              ${I.T("That chapter is still locked. Finish the one before it first.", "Ese capítulo todavía está cerrado. Primero termina el anterior.")}
+              ${I.T("That chapter is locked. Finish the one before it first.", "Ese capítulo está cerrado. Primero termina el anterior.")}
             </p>`
           : ""
       }${gameHTML(I, game, band, bs, ui)}`,

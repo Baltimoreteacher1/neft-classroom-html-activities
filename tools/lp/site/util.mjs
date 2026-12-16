@@ -121,3 +121,6 @@ export const LEVEL_NAMES = [
   "Bridging",
   "Reaching",
 ];
+
+/** A grade as people say it: grade 0 is Kindergarten. Addresses keep grade-0. */
+export const gradeName = (g) => (Number(g) === 0 ? "Kindergarten" : `Grade ${g}`);

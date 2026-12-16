@@ -716,7 +716,7 @@ const g35 = {
     kind: "converse",
     mode: "discuss",
     prompt:
-      "New topic: Should our class have a quiet reading corner or a game corner? Facts: the room has space for only one. In a vote, 11 students chose reading, 9 chose games, and 4 were not sure. A reading corner needs 4 beanbags. A game corner needs a table and 3 games. Choose a side, talk with your partner, and say why you agree or disagree.",
+      "New topic: Should our class have a quiet reading corner or a game corner? Facts: the room has space for only one. In a vote, 11 students chose reading, 9 chose games, and 4 were not sure. A reading corner needs 4 beanbags. A game corner needs a table and 3 games. Choose a side. Talk with your partner. Say why you agree or disagree.",
     partner: {
       name: "Nina",
       glyph: "👧🏾",
@@ -1020,7 +1020,7 @@ const g68 = {
     },
     respond: {
       prompt:
-        "State your position to Ms. Alvarez. Give one reason and cite one record from the prep room.",
+        "Tell Ms. Alvarez your position. Give one reason. Name one record from the prep room that supports it.",
       minWords: 18,
     },
   },
@@ -1383,7 +1383,7 @@ const g68 = {
     kind: "converse",
     mode: "speak",
     prompt:
-      "Take a position on moving the first bell to 8:30. Support it with evidence from the records, and respond to your opponent's view.",
+      "Should the first bell move to 8:30? Say your position. Use evidence from the records. Then answer your partner's view.",
     partner: {
       name: "Jordan",
       glyph: "🧑🏾‍🎓",
@@ -1519,7 +1519,7 @@ const g68 = {
     kind: "converse",
     mode: "discuss",
     prompt:
-      "New topic: Should students be allowed to use phones during lunch? Facts: in a survey of 120 students, 81 said phones help them relax at lunch. Teachers recorded 24 lunch conflicts last year, and 9 began with a phone. Without phones, students might talk more with classmates, but some students use phones to call family. Choose a position and discuss it with a partner who takes the opposing side. Support your position with the facts and respond to your partner's view.",
+      "New topic: Should students be allowed to use phones during lunch? Facts: in a survey of 120 students, 81 said phones help them relax at lunch. Teachers recorded 24 lunch conflicts last year, and 9 began with a phone. Without phones, students might talk more with classmates, but some students use phones to call family. Choose a position. Talk about it with a partner who disagrees. Use the facts to support your position. Then answer your partner's view.",
     partner: {
       name: "Riley",
       glyph: "🧑🏻‍🎓",

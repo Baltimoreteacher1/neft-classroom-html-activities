@@ -57,8 +57,8 @@ export function render(ctx, I) {
     <p>
       ${playMode
         ? I.T(
-            "Listen to the word Pepita says, then tap the matching picture card!",
-            "Escucha la palabra que dice Pepita y toca la tarjeta con el dibujo correcto.",
+            "Listen to the word. Then tap the right picture!",
+            "Escucha la palabra. Luego toca el dibujo correcto.",
           )
         : I.T(
             "Tap a card to hear the word. Say it back. Tap the star when you can say it.",
@@ -145,7 +145,7 @@ export function render(ctx, I) {
                 </p>`
             : findState === "again"
               ? html`<div class="early-feedback is-again" role="status">
-                  <p>${I.T("Listen again and tap another picture!", "Escucha otra vez y toca otro dibujo.")}</p>
+                  <p>${I.T("Listen again. Then tap another picture!", "Escucha otra vez. Luego toca otro dibujo.")}</p>
                 </div>`
               : ""}
         </section>

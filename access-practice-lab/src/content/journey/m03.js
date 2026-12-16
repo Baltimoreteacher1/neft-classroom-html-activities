@@ -1285,7 +1285,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "Choose Imani, Mr. Okoye or Mrs. Petrov. Narrate the week of the market move from that person's point of view for the Harbor Square newsletter. Write in the first person, include details that only that person would notice, use at least two transitions that show time or contrast, and make every pronoun clear.",
+      "Choose Imani, Mr. Okoye or Mrs. Petrov. Tell about the week of the market move from that person's point of view. Write it for the Harbor Square newsletter. Write in the first person (use I). Add details that only that person would notice. Use two or more transitions that show time or contrast. Make every pronoun clear.",
     audience: [
       "Readers of the Harbor Square community newsletter",
       "Lectores del boletín comunitario de Harbor Square",
@@ -1362,7 +1362,7 @@ const g68 = {
     kind: "converse",
     mode: "discuss",
     prompt:
-      "New situation: A school moved its spring concert from the gym to the football field because the gym floor was being repaired. The repair crew needed the gym for three weeks. A parent, Mr. Reyes, worried about cold wind and a weak sound system. The band director, Ms. Lindqvist, was pleased that the field fit all two hundred families. The custodian, Mr. Boyd, had to carry sixty chairs across wet grass. The concert began at dusk and ended with applause under the lights. Pick one of these three people and tell a student reporter what the evening was like from that person's point of view.",
+      "New situation: A school moved its spring concert from the gym to the football field because the gym floor was being repaired. The repair crew needed the gym for three weeks. A parent, Mr. Reyes, worried about cold wind and a weak sound system. The band director, Ms. Lindqvist, was pleased that the field fit all two hundred families. The custodian, Mr. Boyd, had to carry sixty chairs across wet grass. The concert began at dusk and ended with applause under the lights. Pick one of these three people. Tell a student reporter what the evening was like from that person's point of view.",
     partner: {
       name: "Elena",
       glyph: "👩🏽‍🎓",

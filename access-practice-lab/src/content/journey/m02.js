@@ -703,7 +703,7 @@ const g68 = {
   discover: {
     kind: "scene",
     prompt:
-      "How did water end up on the floor of the reference room, and how did the night unfold after that? Examine the evidence, then reconstruct the night in order.",
+      "How did water get on the floor of the reference room? What happened after that? Look at the evidence. Then tell what happened that night, in order.",
     objects: [
       {
         id: "log",
@@ -863,7 +863,7 @@ const g68 = {
     },
     respond: {
       prompt:
-        "Tell Ms. Reyes how the night unfolded at Harbor Library, from the first rain to the morning. Use evidence from the log, the note or the photo, and transitions that show how events led to each other.",
+        "Tell Ms. Reyes what happened that night at Harbor Library. Start with the first rain. End in the morning. Use evidence from the log, the note or the photo. Use transitions to show how one event led to the next.",
       minWords: 28,
     },
   },
@@ -1356,7 +1356,7 @@ const g68 = {
     kind: "compose",
     mode: "write",
     prompt:
-      "New situation: A school bus broke down on the way to the science museum. The bus stopped on Route 9 at 8:40 a.m. The driver, Ms. Okoro, called the bus garage. The students waited on the grass for forty-five minutes. A second bus arrived at 9:25, and the class reached the museum just as the first planetarium show began. One student, Eli, said, “I'll never complain about a long ride again.” Write a short story that shows how these events connected, using transitions and at least one line of dialogue.",
+      "New situation: A school bus broke down on the way to the science museum. The bus stopped on Route 9 at 8:40 a.m. The driver, Ms. Okoro, called the bus garage. The students waited on the grass for forty-five minutes. A second bus arrived at 9:25, and the class reached the museum just as the first planetarium show began. One student, Eli, said, “I'll never complain about a long ride again.” Write a short story that shows how these events connected. Use transitions. Add one or more lines of dialogue (words a person says).",
     audience: ["Readers of the school newsletter", "Lectores del boletín escolar"],
     genre: "narrative",
     topicTerms: ["bus", "museum", "driver", "Route 9", "planetarium", "students", "garage"],

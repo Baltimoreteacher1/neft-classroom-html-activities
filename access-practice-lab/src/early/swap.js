@@ -41,8 +41,8 @@ function headHTML(ctx, I, list) {
     <h1 id="swapTitle" tabindex="-1">${I.T("Sound Swap", "Cambia el sonido")}</h1>
     <p class="ph-lede">
       ${I.T(
-        "Change one sound to make a new word. Hear the new word, tap the sound that has to change, then pick the block that fits.",
-        "Cambia un sonido para formar una palabra nueva. Escucha la palabra nueva, toca el sonido que cambia y elige la ficha que encaja.",
+        "Change one sound to make a new word. First, listen to the new word. Next, tap the sound that changes. Then pick the right block.",
+        "Cambia un sonido para formar una palabra nueva. Primero, escucha la palabra nueva. Luego, toca el sonido que cambia. Después, elige la ficha correcta.",
       )}
     </p>
     ${segmentsHTML(
@@ -140,7 +140,7 @@ export function render(ctx, I) {
         </div>
       </section>
       <p class="ph-honest">
-        ${I.T("No timer and no points to lose. Tap a speaker any time to hear the new word again.", "Sin reloj y sin puntos que perder. Toca una bocina cuando quieras para escuchar la palabra nueva otra vez.")}
+        ${I.T("There is no timer. Tap a speaker to hear the new word again.", "No hay reloj. Toca una bocina para escuchar la palabra nueva otra vez.")}
       </p>
     </article>`,
   };
@@ -201,7 +201,7 @@ export function onClick(e, ctx, I) {
       speak(to.word, { rate });
     } else {
       s.missTile = g;
-      s.miss = I.S("Not that one. Listen to the new word and try another block.", "Esa no. Escucha la palabra nueva y prueba otra ficha.");
+      s.miss = I.S("Not that one. Listen to the new word. Then try another block.", "Esa no. Escucha la palabra nueva. Luego prueba otra ficha.");
       speak(to.word, { rate });
     }
     ctx.rerender();

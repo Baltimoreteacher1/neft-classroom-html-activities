@@ -51,7 +51,7 @@ export function retellHTML(I, { activity, domain, level, mode, record }) {
   const verb = domain === "Listening" ? I.T("heard", "escuchaste") : I.T("read", "leíste");
   return html`<details class="retell" data-retell-for="${activity.id}" ${open ? "open" : ""}>
     <summary>
-      <span class="retell-title" id="retell-${activity.id}">${icon("speaking")} ${I.T("Go further: retell it", "Ve más allá: cuéntalo")}</span>
+      <span class="retell-title" id="retell-${activity.id}">${icon("speaking")} ${I.T("One more step: retell it", "Un paso más: cuéntalo otra vez")}</span>
       <span class="retell-optional">${I.T("Optional", "Opcional")}</span>
     </summary>
     <p>${I.T("Tell a partner what you", "Cuéntale a un compañero lo que")} ${verb} ${I.T("in your own words. You can also record yourself.", "con tus propias palabras. También puedes grabarte.")}</p>

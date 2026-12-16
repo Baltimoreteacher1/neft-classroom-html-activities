@@ -23,8 +23,8 @@ export function listenHTML(ctx, I, quest, state) {
       status: "right",
       why: I.S("That is what the message says.", "Eso es lo que dice el mensaje."),
       next: I.S(
-        "Now catch the key words you heard.",
-        "Ahora atrapa las palabras clave que escuchaste.",
+        "Now tap the important words you heard.",
+        "Ahora toca las palabras importantes que escuchaste.",
       ),
     });
   else if (opt)
@@ -58,7 +58,7 @@ export function listenHTML(ctx, I, quest, state) {
       </section>
       <section class="fd-panel" aria-labelledby="fd-q-h">
         <h2 id="fd-q-h">${I.T("2. Answer", "2. Responde")}</h2>
-        ${ready ? "" : html`<p class="fd-note" role="note">${I.T("Play the message or read the words first.", "Primero reproduce el mensaje o lee las palabras.")}</p>`}
+        ${ready ? "" : html`<p class="fd-note" role="note">${I.T("First, play the message or read the words.", "Primero reproduce el mensaje o lee las palabras.")}</p>`}
         <fieldset class="fd-choices">
           <legend>${I.TARGET(...L.question)}</legend>
           ${L.options.map((o) => html`<button type="button" class="btn fd-choice ${o.id === l.pick ? (l.solved ? "is-right" : "is-wrong") : ""}" data-fd-pick="${o.id}" aria-pressed="${o.id === l.pick}" ${!ready || l.solved ? raw("disabled") : ""}>${I.TARGET(o.text, o.es)}</button>`)}
@@ -85,12 +85,12 @@ export function catchHTML(I, quest, state, lastMiss) {
   const l = state.listen;
   const need = M.minCatch(quest);
   return html`<section class="fd-panel fd-catch" aria-labelledby="fd-c-h">
-    <h2 id="fd-c-h" tabindex="-1">${I.T("3. Catch the key words", "3. Atrapa las palabras clave")}</h2>
+    <h2 id="fd-c-h" tabindex="-1">${I.T("3. Catch the important words", "3. Atrapa las palabras importantes")}</h2>
     <p>
-      ${I.T(`Press each word you heard in the message. Catch at least ${need}. Some words were NOT said.`, `Pulsa cada palabra que escuchaste en el mensaje. Atrapa al menos ${need}. Algunas palabras NO se dijeron.`)}
+      ${I.T(`Tap each word you heard in the message. Catch ${need} or more. Some words were NOT in the message.`, `Toca cada palabra que escuchaste en el mensaje. Atrapa ${need} o más. Algunas palabras NO estaban en el mensaje.`)}
     </p>
     <p class="fd-meter" data-fd-meter>
-      ${I.T(`Caught ${l.caught.length} of at least ${need}`, `Atrapaste ${l.caught.length} de al menos ${need}`)}
+      ${I.T(`You caught ${l.caught.length}. You need ${need} or more.`, `Atrapaste ${l.caught.length}. Necesitas ${need} o más.`)}
     </p>
     <ul class="fd-catchlist">
       ${quest.listen.catch.map((c) => {
@@ -109,7 +109,7 @@ export function catchHTML(I, quest, state, lastMiss) {
       })}
     </ul>
     <div class="fd-feedback" data-fd-catchfb>
-      ${lastMiss ? html`<p class="fd-note">${I.T(`We did not hear "${lastMiss}" in the message. Catch only words that were said. Read the words or listen again to check.`, `No escuchamos "${lastMiss}" en el mensaje. Atrapa solo palabras que se dijeron. Lee las palabras o escucha otra vez para comprobar.`)}</p>` : ""}
+      ${lastMiss ? html`<p class="fd-note">${I.T(`"${lastMiss}" is not in the message. Listen again, or read the words. Then try another word.`, `"${lastMiss}" no está en el mensaje. Escucha otra vez o lee las palabras. Luego prueba otra palabra.`)}</p>` : ""}
     </div>
   </section>`;
 }
@@ -162,7 +162,7 @@ export function speakHTML(I, quest, state) {
     return html`<div class="fd-grid">
       <div class="fd-main">
         ${partner}${historyBlock}
-        ${feedbackPanelHTML(I, { status: "right", title: I.S("Conversation finished", "Conversación terminada"), why: I.S(`You took all ${S.turns.length} turns with ${S.partner.name}.`, `Tomaste los ${S.turns.length} turnos con ${S.partner.name}.`), next: I.S("Next, read to find evidence.", "Ahora lee para encontrar evidencia.") })}
+        ${feedbackPanelHTML(I, { status: "right", title: I.S("Conversation finished", "Conversación terminada"), why: I.S(`You answered all ${S.turns.length} questions from ${S.partner.name}.`, `Respondiste las ${S.turns.length} preguntas de ${S.partner.name}.`), next: I.S("Next, read to find evidence.", "Ahora lee para encontrar evidencia.") })}
         ${nextLink(I, quest, "speak")}
       </div>
       <aside class="fd-side">${satchelHTML(I, quest, state)}</aside>
@@ -173,20 +173,20 @@ export function speakHTML(I, quest, state) {
       : html`<div
           class="fd-frames"
           role="group"
-          aria-label="${I.S("Sentence frames", "Marcos de oración")}"
+          aria-label="${I.S("Sentence starters", "Inicios de oración")}"
         >
-          <p class="fd-label">${I.T("Choose a frame", "Elige un marco")}</p>
+          <p class="fd-label">${I.T("Choose a sentence starter", "Elige un inicio de oración")}</p>
           ${turn.frames.map((f, i) => html`<button type="button" class="fd-frame" data-fd-frame="${i}">${f.text}</button>`)}
         </div>`;
   const model =
     tier === "starting"
       ? html`<p class="fd-model">
-          <span class="fd-label">${I.T("Model answer", "Respuesta modelo")}</span>
+          <span class="fd-label">${I.T("Example answer", "Respuesta de ejemplo")}</span>
           ${I.TARGET(turn.model, turn.modelEs)}
         </p>`
       : tier === "growing"
         ? html`<details class="fd-model" data-fd-model ${t.modelOpened ? raw("open") : ""}>
-            <summary>${I.T("Show me a model answer", "Muéstrame una respuesta modelo")}</summary>
+            <summary>${I.T("Show me an example answer", "Muéstrame una respuesta de ejemplo")}</summary>
             <p>${I.TARGET(turn.model, turn.modelEs)}</p>
           </details>`
         : "";
@@ -204,7 +204,7 @@ export function speakHTML(I, quest, state) {
         ${model}${frames}
         <label class="fd-field"
           ><span class="fd-label"
-            >${I.T("Your answer (change any word you like)", "Tu respuesta (cambia cualquier palabra)")}</span
+            >${I.T("Your answer (you can change any word)", "Tu respuesta (puedes cambiar cualquier palabra)")}</span
           >
           <textarea class="lp-control" rows="3" data-fd-turn-text="${n}" spellcheck="true">
 ${t.text || ""}</textarea>
@@ -254,7 +254,7 @@ export function replyHTML(I, quest, turn, t, a) {
   return html`<div class="fd-reply is-q${a.quality}">
     <p class="fd-b fd-b-them"><strong>${name}:</strong> ${I.T(...reply)}</p>
     <p class="fine">
-      ${noticed.length ? I.T(`${name} noticed: ${noticed.join(", ")}${a.frame ? " · and your frame" : ""}.`, `${name} notó: ${noticed.join(", ")}${a.frame ? " · y tu marco" : ""}.`) : I.T("Try adding a satchel word or a frame, then tell your partner again.", "Prueba agregar una palabra de tu bolsa o un marco y díselo otra vez a tu compañero.")}
+      ${noticed.length ? I.T(`${name} noticed: ${noticed.join(", ")}${a.frame ? " · and your sentence starter" : ""}.`, `${name} notó: ${noticed.join(", ")}${a.frame ? " · y tu inicio de oración" : ""}.`) : I.T("Add a satchel word or a sentence starter. Then tell your partner again.", "Añade una palabra de tu bolsa o un inicio de oración. Luego díselo otra vez a tu compañero.")}
     </p>
     ${M.turnCanMove(t) ? html`<button type="button" class="btn btn-primary" data-fd-next-turn="${quest.speak.turns.indexOf(turn)}">${last ? I.T("Finish the conversation", "Terminar la conversación") : I.T("Next question", "Siguiente pregunta")} ${icon("arrow-right")}</button>` : ""}
   </div>`;
