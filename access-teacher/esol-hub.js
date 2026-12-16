@@ -15,6 +15,8 @@ import { hubBand } from "/access-teacher/command-center.js";
 import { DOMAIN_TEACHING, KEY_LANGUAGE_USES, SUPPORT_LEVELS, domainTeaching } from "/access-teacher/esol-domains-data.js";
 import { renderStudio } from "/access-teacher/esol-domains-view.js";
 
+const WORKSPACE_HOSTS = new Set(["thelanguagepage.com", "www.thelanguagepage.com"]);
+
 export { DOMAIN_TEACHING, KEY_LANGUAGE_USES, SUPPORT_LEVELS, domainTeaching };
 
 export const ESOL_PILLARS = Object.freeze([
@@ -333,6 +335,20 @@ export function mountEsolHub(host) {
     render();
   }
 
+  /** One quiet row under the six cards: the planning pages. Those pages exist on thelanguagepage.com only. */
+  function moreTools() {
+    if (!WORKSPACE_HOSTS.has(location.hostname)) return "";
+    return html`<nav class="eh-more" aria-label="Plan and make">
+      <span class="eh-more-label">Plan and make</span>
+      <a href="/strategies/start/">My week</a>
+      <a href="/strategies/lesson/">Make an interactive lesson</a>
+      <a href="/strategies/curriculum/">Bring my curriculum</a>
+      <a href="/strategies/">Strategy Studio</a>
+      <a href="/tools/">Teacher tools</a>
+      <a href="/bcpss-teachers/">BCPSS Teacher Studio</a>
+    </nav>`;
+  }
+
   /** ESOL teacher view: grade band, then the six cards in Joel's order. No tabs, search, folds or extra panels. */
   function renderSixOnly() {
     const by = Object.fromEntries(widaDomainLinks(band).map((d) => [d.slug, d]));
@@ -360,6 +376,7 @@ export function mountEsolHub(host) {
           ${renderSixCard({ id: "ehDataStudio", cls: "is-data", icon: DATA_STUDIO_CARD.icon, title: "Data Studio", text: "Import scores. See growth and what to teach next.", href: dataStudioHref(band), cta: "Open", sr: "Data Studio" })}
         </ul>
       </section>
+      ${moreTools()}
     `);
   }
 

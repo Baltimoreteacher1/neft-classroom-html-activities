@@ -729,6 +729,12 @@ html[data-a11y-motion="reduce"] .eh-studio:focus-within .eh-scene {
   #thWidaDomains .eh-panel-head { padding-bottom: 0.5rem; }
 }
 
+/* One quiet row of planning links under the six cards (esol-hub.js moreTools). Links, not cards, so the six stay the page. */
+.eh-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 0.75rem 0 0; padding: 0 0.25rem; }
+.eh-more-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fd-muted, #4a5a6a); }
+.eh-more a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--fd-navy, #17324d); text-decoration: underline; text-underline-offset: 3px; }
+.eh-more a:focus-visible { outline: 3px solid var(--focus, #1d6fd8); outline-offset: 2px; border-radius: 4px; }
+
 /* ESOL teacher door: the six cards only (set by esol-hub.js). Everything else on the Start page, and the tab bar, stays out of the way. */
 body.th-esol-only .th-hero-bar,
 body.th-esol-only #thViews,

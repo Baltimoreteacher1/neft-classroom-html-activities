@@ -181,6 +181,7 @@ ${myClassPanel()}
 <section class="at-section" aria-labelledby="tools-all">
 ${sectionHead({ id: "tools-all", eyebrow: { t: "The workbench", k: "at.tools.bench" }, title: { t: "All tools", k: "tools.all" } })}
 <div class="at-tools">${[flagship, ...rest].map(toolRow)}</div></section>
+<section class="section note"><p><strong>Need a whole lesson, not one piece?</strong> <a href="/strategies/lesson/">Make an interactive lesson</a> from slides or a document, <a href="/strategies/week/">plan the week</a>, or <a href="/strategies/curriculum/">bring your curriculum</a>. Your plans stay on this device.</p></section>
 <section class="section note"><p><strong>Pair a unit with math fluency practice:</strong> open a Grade 6 <a href="/content/math/">Content + Language math unit</a>, then send students to that unit's own "Build fluency" links in the <a href="${FLUENCY.checkup.deepLink}">Math Fluency Lab</a>. For the Lab's own resources: <a href="${FLUENCY.teacherStudio.deepLink}">${FLUENCY.teacherStudio.label}</a>, <a href="${FLUENCY.checkup.deepLink}">${FLUENCY.checkup.label}</a>, <a href="${FLUENCY.models.deepLink}">${FLUENCY.models.label}</a>, <a href="${FLUENCY.ratioStudio.deepLink}">${FLUENCY.ratioStudio.label}</a> and <a href="${FLUENCY.mathReality.deepLink}">${FLUENCY.mathReality.label}</a>.</p></section>
 ${privacyNote()}
 </div>`;

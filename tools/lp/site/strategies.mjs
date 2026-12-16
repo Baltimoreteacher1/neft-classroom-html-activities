@@ -468,6 +468,13 @@ function workspaceBody(_sd, T, en) {
   const block = (k, items) =>
     html`<section class="ss-ws-sec" aria-labelledby="ws-${k}"><h2 id="ws-${k}">${T(`ss.ws.sec.${k}`)}</h2><ul class="grid cols-3 ss-tiles">${items}</ul></section>`;
   return html`<div class="wrap ss-wrap ss-workspace">
+<nav class="ss-make no-print" aria-label="${en("ss.ws.make")}">
+  <span class="ss-make-label">${T("ss.ws.make")}</span>
+  <a href="/strategies/start/">${T("ss.ws.make.start")}</a>
+  <a href="/strategies/lesson/">${T("ss.ws.make.lesson")}</a>
+  <a href="/strategies/week/">${T("ss.ws.weekplan")}</a>
+  <a href="/strategies/curriculum/">${T("ss.ws.make.curriculum")}</a>
+</nav>
 <section class="ss-five card" aria-labelledby="ws-five">
   <h2 id="ws-five">${T("ss.ws.five")}</h2>
   <ol class="ss-five-list" data-ss-five>
@@ -485,7 +492,7 @@ function workspaceBody(_sd, T, en) {
 <div data-ss-app="workspace" class="ss-app" aria-live="polite"></div>
 ${block("classes", [tile(`${BASE}class/`, "class"), tile(`${BASE}class/snapshot/`, "snapshot"), tile(`${BASE}groups/`, "groups")])}
 ${block("strategies", [tile(`${BASE}library/`, "library"), tile(`${BASE}compare/`, "compare"), tile(`${BASE}writing/`, "writing")])}
-${block("plan", [tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
+${block("plan", [tile("/strategies/lesson/", "lesson"), tile("/strategies/week/", "weekplan"), tile("/strategies/curriculum/", "curriculum"), tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
 ${block("monitor", [tile(`${BASE}goals/`, "goals"), tile(`${BASE}insights/`, "insights"), tile(`${BASE}export/`, "export")])}
 ${block("learn", [tile(`${BASE}modules/`, "modules"), tile(`${BASE}evidence/`, "evidence")])}
 ${block("family", [tile(`${BASE}letters/`, "letters"), tile(`${BASE}forms/`, "forms"), tile(`${BASE}families/`, "families")])}
