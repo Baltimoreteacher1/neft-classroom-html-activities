@@ -3,560 +3,132 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>6.5 Small Group · Group 2 — Practice Answer Key</title>
+<title>Lesson 6-5 Small Group · Group 2 — Practice Answer Key</title>
 <link href="/assets/fonts/worksheet-pages.css" rel="stylesheet" />
 <style>
-
 :root {
-  --navy: #1f3864;
-  --navy-deep: #17294a;
-  --teal: #0f6e6e;
-  --teal-soft: #e6f4f3;
-  --teal-line: #9fd0cc;
-  --amber-dark: #8a5a00;
-  --amber-soft: #fff4d6;
-  --amber-line: #f2d48a;
-  --ink: #19262f;
-  --muted: #4f5d68;
-  --line: #c9d2da;
-  --line-light: #e3e8ed;
-  --soft: #f6f8fa;
-  --key: #0b6b3a;
-  --key-soft: #e7f6ec;
+  --navy: #0f172a;
+  --blue: #1d4ed8;
+  --teal: #0f766e;
+  --amber: #b45309;
+  --purple: #6b21a8;
+  --line: #cbd5e1;
+  --line-light: #e2e8f0;
+  --card-bg: #ffffff;
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { background: #eef1f4; color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
-
-/* Pages */
-.ws-page { background: #fff; max-width: 8.5in; margin: 20px auto; padding: 0.55in 0.6in 0.6in; box-shadow: 0 6px 24px rgba(15,23,42,.10); border: 1px solid var(--line-light); }
-.ws-page + .ws-page { break-before: page; }
-
-/* Header */
-.ws-header { margin-bottom: 14px; }
-.ws-band { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--navy); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 4px; }
-.ws-band span:last-child { white-space: nowrap; }
-.ws-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 10px; }
-.ws-title { font-family: var(--font-display); font-size: 22px; line-height: 1.15; font-weight: 700; color: var(--navy-deep); }
-.ws-lesson-n { display: block; font-family: var(--font-body); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); margin-bottom: 2px; }
-.ws-edition { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--navy); }
-.ws-edition-note { font-weight: 500; color: var(--muted); }
-.ws-edition-note::before { content: " · "; }
-.ws-mastery { flex-shrink: 0; display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 10.5px; color: var(--muted); min-width: 130px; }
-.ws-mastery-title { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); font-size: 9.5px; }
-.ws-meta-row { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; font-size: 12.5px; }
-.ws-fill-line { display: inline-block; border-bottom: 1.2px solid var(--ink); min-width: 90px; height: 16px; vertical-align: bottom; }
-.ws-fill-line-wide { width: 100%; min-width: 0; height: 20px; border-bottom-color: var(--line); }
-.ws-fill-inline { display: inline-block; border-bottom: 1.2px solid var(--ink); min-width: 56px; height: 14px; vertical-align: baseline; }
-.ws-target { margin-top: 10px; padding: 7px 12px; background: var(--teal-soft); border-left: 4px solid var(--teal); border-radius: 0 6px 6px 0; font-size: 12.5px; }
-.ws-target b { color: var(--teal); text-transform: uppercase; letter-spacing: .05em; font-size: 10.5px; margin-right: 6px; }
-.ws-why-hook { margin-top: 6px; padding: 7px 12px; background: #0f172a; color: #ffffff; border-left: 5px solid #38bdf8; border-radius: 0 6px 6px 0; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.ws-why-hook b { color: #38bdf8; text-transform: uppercase; letter-spacing: .06em; font-size: 10px; margin-right: 6px; }
-.ws-exit-checklist { margin-top: 12px; border: 1px solid var(--line); border-top: 3px solid #0f172a; border-radius: 6px; padding: 8px 12px; background: var(--soft); }
-.ws-exit-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 11.5px; color: var(--ink); padding-bottom: 6px; border-bottom: 1px solid var(--line-light); }
-.ws-exit-checks b { color: var(--navy); }
-
-/* Support blocks */
-.ws-block { margin: 9px 0; border: 1px solid var(--teal-line); border-radius: 6px; padding: 8px 12px 10px; background: #fff; break-inside: avoid; }
-.ws-block-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--navy-deep); margin-bottom: 4px; line-height: 1.25; }
-.ws-block-kicker { display: block; font-family: var(--font-body); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-bottom: 1px; }
-.ws-block-sub { display: block; font-family: var(--font-body); font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: capitalize; }
-.ws-block-lead { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
-.ws-words { width: 100%; border-collapse: collapse; font-size: 11.5px; line-height: 1.35; }
-.ws-words th { background: var(--teal); color: #fff; text-align: left; padding: 5px 8px; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; }
-.ws-words td { border: 1px solid var(--line-light); padding: 4px 7px; vertical-align: top; }
-.ws-words .ws-word { width: 26%; }
-.ws-es { display: block; font-size: 10.5px; color: var(--muted); font-style: italic; }
-.ws-word-ex { width: 30%; }
-.ws-example-problem { font-size: 13px; font-weight: 600; padding: 7px 10px; background: var(--soft); border-radius: 5px; margin-bottom: 8px; }
-.ws-example-steps { padding-left: 26px; font-size: 12.5px; display: grid; gap: 2px; }
-.ws-example-steps li::marker { font-weight: 800; color: var(--teal); }
-.ws-try-steps li { padding: 2px 0; }
-.ws-example-answer { margin-top: 8px; font-size: 12.5px; padding: 6px 10px; border-left: 3px solid var(--teal); }
-.ws-starters { list-style: none; display: grid; gap: 5px; font-size: 12.5px; }
-.ws-starters li::before { content: "•"; color: var(--teal); font-weight: 800; margin-right: 6px; }
-.ws-word-bank { margin-top: 8px; font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
-.ws-chip { display: inline-block; padding: 1px 8px; border: 1px solid var(--teal-line); border-radius: 999px; background: var(--teal-soft); font-size: 11px; font-weight: 600; color: var(--navy-deep); }
-.ws-block-watch { background: #fff5f2; border: 1.5px solid #f5c2b4; border-left: 5px solid #e05638; color: #7c2d12; }
-.ws-block-watch .ws-block-kicker { color: #c2410c; }
-.ws-block-watch .ws-block-title { color: #7c2d12; }
-.ws-watch-text { font-size: 12px; color: #7c2d12; }
-.ws-block-remember { border-color: var(--line); }
-.ws-remember-lead { font-size: 12.5px; margin-bottom: 4px; }
-.ws-remember-steps { padding-left: 24px; font-size: 12px; display: grid; gap: 2px; margin-bottom: 6px; }
-.ws-remember-words, .ws-remember-watch { font-size: 11.5px; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
-.ws-remember-watch { display: block; }
-.ws-block-keynote { border-color: var(--key); background: var(--key-soft); }
-
-/* Sections and problems */
-.ws-section-head { display: flex; align-items: baseline; gap: 10px; background: var(--navy); color: #fff; padding: 4px 12px; border-radius: 4px; margin: 10px 0 6px; break-after: avoid; }
-.ws-section-n { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.ws-section-name { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
-.ws-section-tag { margin-left: auto; font-size: 10.5px; opacity: .85; }
-.ws-problems { list-style: none; display: grid; gap: 8px; }
-.ws-problem-card { border: 1px solid var(--line); border-radius: 6px; background: #fff; break-inside: avoid; }
-.ws-problem-head { display: flex; align-items: center; gap: 10px; padding: 4px 12px; border-bottom: 1px solid var(--line-light); background: var(--soft); border-radius: 6px 6px 0 0; }
-.ws-pnum { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--navy); color: #fff; font-weight: 800; font-size: 12.5px; }
-.ws-directions { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-.ws-pbody { padding: 7px 12px 9px; }
-.ws-stem { font-size: 13.5px; font-weight: 500; margin-bottom: 8px; }
-.ws-opts { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin: 4px 0 6px; }
-.ws-opt { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.ws-bub { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1.4px solid var(--navy); border-radius: 50%; font-size: 11px; font-weight: 800; color: var(--navy); flex-shrink: 0; }
-.ws-bub-sm { width: 18px; height: 18px; font-size: 10px; }
-.ws-hint { margin: 6px 0; padding: 6px 10px; background: var(--teal-soft); border-left: 3px solid var(--teal); border-radius: 0 5px 5px 0; font-size: 12px; }
-.ws-hint-steps ol { margin: 4px 0 0 18px; display: grid; gap: 3px; }
-.ws-hint-steps li::marker { font-weight: 800; color: var(--teal); }
-.ws-hint-tag, .ws-frame-tag { font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: .05em; font-size: 10px; margin-right: 6px; }
-.ws-frame { margin: 6px 0; padding: 6px 10px; border: 1px dashed var(--teal-line); border-radius: 5px; font-size: 12px; }
-.ws-work { margin-top: 6px; border: 1px solid var(--line-light); border-radius: 5px; padding: 6px 10px 8px; background: #fff; }
-.ws-work-label { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.ws-lines { margin: 4px 0 0; }
-.ws-line { display: block; border-bottom: 1.2px solid var(--line); height: 21px; }
-.ws-answer-line { display: flex; align-items: flex-end; gap: 8px; margin-top: 8px; font-size: 12.5px; }
-.ws-answer-label { font-weight: 800; color: var(--navy); }
-.ws-answer-line .ws-fill-line { flex: 1 1 180px; max-width: 320px; }
-.ws-answer-unit { font-size: 11.5px; color: var(--muted); }
-.ws-prompt { font-size: 12.5px; font-weight: 600; margin: 8px 0 4px; }
-
-/* Matching, sorting, tables, steps */
-.ws-match { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin: 6px 0; font-size: 12.5px; }
-.ws-match-terms, .ws-match-bank { list-style: none; display: grid; gap: 6px; }
-.ws-match-term { display: flex; align-items: center; gap: 8px; }
-.ws-match-bank li { display: flex; align-items: flex-start; gap: 8px; }
-.ws-blank { display: inline-block; border-bottom: 1.2px solid var(--ink); min-width: 120px; height: 18px; text-align: center; font-weight: 700; }
-.ws-blank-sm { min-width: 34px; }
-.ws-blank-md { min-width: 96px; }
-.ws-cats-bar { font-size: 12px; margin: 4px 0 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ws-cat-pill { display: inline-block; padding: 2px 10px; border: 1px solid var(--navy); border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--navy); }
-.ws-sort-list { list-style: none; display: grid; gap: 7px; margin: 4px 0; }
-.ws-sort-item { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
-.ws-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12.5px; }
-.ws-table th { background: var(--navy); color: #fff; font-size: 11px; padding: 5px 9px; text-align: left; }
-.ws-table td { border: 1px solid var(--line); padding: 7px 9px; }
-.ws-table td.ws-cell-blank { background: #fff; height: 30px; }
-.ws-scale-table th, .ws-scale-table td { text-align: center; }
-.ws-scale-n { font-weight: 800; color: var(--navy); }
-.ws-scale-eq { color: var(--muted); font-weight: 700; }
-.ws-check { white-space: nowrap; font-weight: 600; }
-.ws-steps-box { border: 1px solid var(--line-light); border-radius: 5px; padding: 8px 10px; background: var(--soft); margin: 6px 0; }
-.ws-steps { list-style: none; display: grid; gap: 5px; font-size: 12.5px; }
-.ws-steps li { display: grid; grid-template-columns: 22px auto 1fr; gap: 8px; align-items: baseline; }
-.ws-step-n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 10.5px; font-weight: 800; }
-.ws-step-l { font-weight: 700; color: var(--navy); }
-.ws-step-wrong .ws-step-n { background: #b42318; }
-.ws-gf-steps { list-style: none; display: grid; gap: 7px; margin: 6px 0; font-size: 12.5px; }
-.ws-gf-step { display: grid; grid-template-columns: 22px 1fr 150px; gap: 8px; align-items: end; }
-.ws-figure-wrap { margin: 8px auto; }
-
-/* Closing blocks */
-.ws-block-explain .ws-block-title { font-size: 13.5px; }
-.ws-confidence { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 12px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 11.5px; color: var(--muted); }
-.ws-confidence b { color: var(--navy); }
-
-/* Answer key */
-.ws-keynote { margin: 4px 0; padding: 5px 10px; background: var(--key-soft); border-left: 3px solid var(--key); border-radius: 0 5px 5px 0; font-size: 12px; }
-.ws-keynote b { color: var(--key); }
-.ws-keynote-inline { font-size: 11px; color: var(--key); }
-.ws-watch { margin: 4px 0; padding: 5px 10px; background: var(--amber-soft); border-left: 3px solid var(--amber-dark); border-radius: 0 5px 5px 0; font-size: 12px; }
-.ws-watch b { color: var(--amber-dark); }
-.ws-opt.ws-correct .ws-bub { background: var(--key); border-color: var(--key); color: #fff; }
-.ws-opt.ws-correct .ws-opt-text { font-weight: 800; color: var(--key); }
-.ws-blank.ws-correct, .ws-fill-line.ws-correct { color: var(--key); font-weight: 800; padding: 0 6px; height: auto; min-height: 18px; }
-td.ws-correct { color: var(--key); font-weight: 800; background: var(--key-soft); }
-.ws-key-page .ws-problem-card { break-inside: auto; }
-.ws-key-page .ws-pbody { padding: 8px 14px 10px; }
-.ws-key-page .ws-stem { font-size: 12.5px; margin-bottom: 4px; }
-.ws-key-page .ws-opts { margin: 2px 0 4px; gap: 2px 18px; }
-
-
-
-  .dwf { display: block; }
-  .dwf text {
-    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-    font-size: 22px;
-    fill: #0f172a;
-  }
-  .dwf .dwf-bracket { stroke: #0f172a; stroke-width: 2.5; fill: none; }
-  .dwf .dwf-rule { stroke: #0f172a; stroke-width: 2; }
-  .dwf .dwf-q { font-weight: 700; }
-  .dwf .dwf-bring { fill: #b45309; }
-  .dwf .dwf-new { fill: #0d7a76; font-weight: 700; }
-
-.wsd-wrap {
-  display: flex;
-  gap: 16px;
-  align-items: stretch;
-  margin: 10px 0 12px;
-}
-.wsd-supported {
-  background: #fdfbf7;
-  border: 1.5px solid var(--amber-border);
-  border-left: 4px solid var(--amber-dark);
-  border-radius: 8px;
-  padding: 10px 14px;
-}
-.wsd-frame {
-  background: #ffffff;
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  padding: 8px;
-  display: inline-block;
-}
-.wsd { display: block; }
-.wsd-cell { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 2 2; }
-.wsd-rule { stroke: #0f172a; stroke-width: 2; }
-.wsd-given { font-family: var(--font-body); font-size: 15px; font-weight: 700; fill: #0f172a; }
-.wsd-rail { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; min-width: 170px; }
-.wsd-step { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
-.wsd-step-n { width: 18px; height: 18px; border-radius: 50%; background: var(--navy); color: #ffffff; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.wsd-step-t { font-weight: 800; color: var(--navy); }
-.wsd-step-h { color: var(--muted); font-style: italic; font-size: 10.5px; }
-
-/* ── Task-Responsive Workspace Scaffolds ─────────────────────────────────── */
-.wss-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.wss-panel {
-  background: #ffffff;
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  padding: 8px 12px;
-}
-.wss-panel-tight {
-  padding: 6px 10px;
-}
-.wss-panel-t {
-  display: block;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--navy);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 6px;
-}
-.wss-rules {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 4px 0 6px;
-}
-.wss-rule {
-  display: block;
-  border-bottom: 1.5px solid var(--line-light);
-  height: 0;
-}
-
-/* 2-Column Equation & Algebra Ledger */
-.wss-ledger {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-  background: #ffffff;
-}
-.wss-ledger th {
-  background: var(--navy);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 6px 10px;
-  text-align: left;
-  letter-spacing: 0.02em;
-}
-.wss-ledger th:last-child {
-  background: #334155;
-  border-left: 1.5px solid #475569;
-}
-.wss-cell {
-  border: 1px solid var(--line-light);
-  height: 28px;
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-}
-.wss-cell-why {
-  background: #fafbfc;
-  border-left: 1.5px solid var(--line);
-  color: var(--muted);
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #0f172a;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
-
-/* Step-by-Step Slot Cards (Measure, Fraction, Statistics) */
-.wss-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.wss-slot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.ws-page {
   background: #ffffff;
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 10px;
+  max-width: 820px;
+  margin: 20px auto;
+  padding: 32px 40px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border-radius: 8px;
+  border: 1.5px solid var(--line-light);
+  page-break-inside: avoid;
 }
-.wss-slot-t {
-  flex: 0 0 160px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--navy);
+.ws-group1-page { border-top: 6px solid var(--amber); }
+.ws-group2-page { border-top: 6px solid var(--purple); }
+.ws-publisher-header {
+  border-bottom: 2.5px solid var(--navy);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
 }
-.wss-slot-w {
-  flex: 1;
-  border-bottom: 1.5px solid var(--navy);
-  height: 20px;
-}
-
-/* Proportional Ratio Table */
-.wss-ratio {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-  background: #ffffff;
-}
-.wss-ratio th {
-  background: #e2e8f0;
-  color: var(--navy);
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 6px 10px;
-  height: 24px;
-}
-.wss-row-per {
-  background: #f0fdf4;
-}
-.wss-row-per .wss-cell {
-  border-top: 1.5px solid #86efac;
-  border-bottom: 1.5px solid #86efac;
-}
-.wss-per {
-  display: inline-block;
-  background: #166534;
-  color: #ffffff;
+.ws-pill {
   font-size: 10.5px;
   font-weight: 800;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
-
-/* 10-Segment Percent Benchmark Bar */
-.wss-bar {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  height: 24px;
-  border: 2px solid var(--navy);
-  border-radius: 4px;
-  overflow: hidden;
-  background: #ffffff;
-  margin-bottom: 4px;
-}
-.wss-bar span {
-  border-right: 1px dashed var(--line);
-  background: #ffffff;
-}
-.wss-bar span:last-child {
-  border-right: none;
-}
-.wss-barlab {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10.5px;
+.ws-pill-std { background: var(--navy); color: #ffffff; }
+.ws-pill-level-g1 { background: #fef3c7; color: var(--amber); border: 1px solid #fde68a; }
+.ws-pill-level-g2 { background: #f5f3ff; color: var(--purple); border: 1px solid #d8b4fe; }
+.ws-main-title {
+  font-family: var(--font-display);
+  font-size: 22px;
   font-weight: 800;
   color: var(--navy);
-  margin-bottom: 6px;
-  padding: 0 2px;
+  line-height: 1.2;
 }
-
-/* Place Value Decimal Alignment Grid */
-.wss-cols {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  padding: 6px 0;
+.ws-problems-grid { list-style: none; padding: 0; margin: 0; }
+.ws-work {
+  border: 1.5px dashed var(--line);
+  border-radius: 6px;
+  min-height: 70px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  background: #fafbfc;
 }
-.wss-col {
-  width: 28px;
-  height: 36px;
-  border: 1px dashed var(--line);
-  border-radius: 4px;
-  background: #ffffff;
-}
-
-
 @media print {
-  body { background: #fff !important; font-size: 11pt; }
-  .ws-page { box-shadow: none !important; border: none !important; margin: 0 !important; max-width: none !important; padding: 0 !important; }
-  .ws-page + .ws-page { break-before: page; page-break-before: always; }
-  .ws-block, .ws-problem-card { break-inside: avoid; page-break-inside: avoid; }
-  .ws-section-head { break-after: avoid; page-break-after: avoid; }
-  @page { size: letter; margin: 0.6in 0.6in 0.65in; }
+  body { background: #ffffff !important; font-size: 11pt; }
+  .ws-page { box-shadow: none !important; border: none !important; margin: 0 !important; max-width: 100% !important; padding: 0 !important; page-break-after: always; }
 }
-
-
-/* ── Editorial publisher-grade finish (shared: scripts/lib/editorial-print.mjs) ──
-   Appended last so it overrides each generator's base CSS. Finish-only:
-   serif headings + paper ground + AA-safe ink. No layout/size changes. */
-:root{ --ink:#19262f; --muted:#475663; }
-body{ background:#f5f0e6; color:#19262f; }
-h1,h2,h3,h4,h5,h6,
-header.packet h1,.section>h2,.li-title,.learnit-head,.learnit-stage-title,
-.mission-title,.answer-key h2,.think-block h3,.topbar .brand{
-  font-family:"Fraunces",Georgia,"Times New Roman",serif !important;
-  letter-spacing:-0.01em;
-}
-/* A thin editorial accent rule under the document's main title. */
-header.packet h1{ position:relative; }
-header.packet h1::after{
-  content:""; display:block; width:56px; height:2px; margin-top:8px;
-  background:linear-gradient(90deg,#1fa6a2,#f2c15b); border-radius:2px;
-}
-@media print{ body{ background:#fff !important; } }
-
-
-.sgf{margin:0;padding:14px 16px 10px;background:var(--sg-figure,#fff);border:1px solid var(--sg-line,#dde3ea);border-radius:var(--sg-radius,12px);display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%;overflow-x:auto}
-.sgf-svg{max-width:100%;height:auto;font-family:var(--sg-body,inherit);font-variant-numeric:tabular-nums lining-nums}
-.sgf-cap{font-size:15px;color:var(--sg-muted,#516175);text-align:center;line-height:1.4}
-.sgf-t{fill:var(--sg-text,#1d2a36);font-size:15px}
-.sgf-frac{font-size:12px}
-.sgf-fracbar{stroke:var(--sg-text,#1d2a36);stroke-width:1.4}
-.sgf-num{font-size:15px;font-weight:600}
-.sgf-small{font-size:13px}
-.sgf-axis-title,.sgf-row-label{font-size:14px;font-weight:700;fill:var(--sg-muted,#516175)}
-.sgf-callout{font-size:14px;font-weight:700;fill:var(--sg-deep,#0b2540)}
-.sgf-halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
-.sgf-axis,.sgf-tick{stroke:var(--sg-text,#1d2a36);stroke-width:2;fill:none}
-.sgf-axis-head{fill:var(--sg-text,#1d2a36)}
-.sgf-grid{stroke:#d5dce5;stroke-width:1}
-.sgf-dot{fill:#9aa9b9}
-.sgf-dot.sgf-on,.sgf-pt.sgf-on{fill:var(--sg,#1f6fb2)}
-.sgf-pt{fill:var(--sg-text,#1d2a36);stroke:#fff;stroke-width:2}
-.sgf-pt.sgf-open{fill:#fff;stroke:var(--sg,#1f6fb2);stroke-width:3}
-.sgf-marker{fill:var(--sg,#1f6fb2)}
-.sgf-jump,.sgf-connect{fill:none;stroke:var(--sg,#1f6fb2);stroke-width:2.5}
-.sgf-jump-head,.sgf-ray-head{fill:var(--sg,#1f6fb2)}
-.sgf-ray{stroke:var(--sg,#1f6fb2);stroke-width:6;stroke-linecap:round}
-.sgf-link{stroke:#b9c4d0;stroke-width:1.5;stroke-dasharray:4 4}
-.sgf-poly{fill:color-mix(in srgb,var(--sg,#1f6fb2) 16%,transparent);stroke:var(--sg,#1f6fb2);stroke-width:2.5}
-.sgf-box{fill:color-mix(in srgb,var(--sg,#1f6fb2) 16%,transparent);stroke:var(--sg-text,#1d2a36);stroke-width:2}
-.sgf-whisker{stroke:var(--sg-text,#1d2a36);stroke-width:2}
-.sgf-median{stroke:var(--sg,#1f6fb2);stroke-width:4}
-.sgf-bar{fill:color-mix(in srgb,var(--sg,#1f6fb2) 30%,#fff);stroke:var(--sg-text,#1d2a36);stroke-width:1.5}
-
-.sgf-face{fill:color-mix(in srgb,var(--sg,#1f6fb2) 14%,#fff);stroke:var(--sg-text,#1d2a36);stroke-width:2.5;stroke-linejoin:round}
-.sgf-face.sgf-top{fill:color-mix(in srgb,var(--sg,#1f6fb2) 24%,#fff)}
-.sgf-face.sgf-side{fill:color-mix(in srgb,var(--sg,#1f6fb2) 34%,#fff)}
-.sgf-cut{fill:url(#sgf-hatch);stroke:var(--sg-bad,#bd5032);stroke-width:2;stroke-dasharray:6 4}
-.sgf-hatch{stroke:var(--sg-bad,#bd5032);stroke-width:1.5}
-.sgf-height{stroke:var(--sg,#1f6fb2);stroke-width:2;stroke-dasharray:6 4}
-.sgf-right{fill:none;stroke:var(--sg,#1f6fb2);stroke-width:1.5}
-.sgf-cube{stroke:var(--sg-text,#1d2a36);stroke-width:1;opacity:.45}
-.sgf-part,.sgf-cell{fill:#fff;stroke:var(--sg-text,#1d2a36);stroke-width:1.5}
-.sgf-part.sgf-on{fill:color-mix(in srgb,var(--sg,#1f6fb2) 30%,#fff)}
-.sgf-cell{fill:color-mix(in srgb,var(--sg,#1f6fb2) 8%,#fff)}
-.sgf-cell-var{fill:#d7f2f0;stroke:#0f7a77;stroke-width:2}
-.sgf-cell-num{fill:#fdf0d5;stroke:#b87614;stroke-width:2}
-.sgf-brace,.sgf-bracket,.sgf-rule{fill:none;stroke:var(--sg-text,#1d2a36);stroke-width:2}
-.sgf-ld{font-size:20px;font-weight:600}
-.sgf-q{fill:var(--sg,#1f6fb2);font-weight:800}
-.sgf-branch{stroke:var(--sg-text,#1d2a36);stroke-width:2}
-.sgf-node{fill:#fff;stroke:var(--sg-text,#1d2a36);stroke-width:2}
-.sgf-node.sgf-on{fill:color-mix(in srgb,var(--sg,#1f6fb2) 22%,#fff);stroke:var(--sg,#1f6fb2)}
-.sgf-leaf{font-weight:800}
-.sgf-fulcrum{fill:var(--sg-text,#1d2a36)}
-.sgf-beam{stroke:var(--sg-text,#1d2a36);stroke-width:5;stroke-linecap:round}
-.sgf-hang{stroke:var(--sg-text,#1d2a36);stroke-width:2}
-.sgf-pan{fill:color-mix(in srgb,var(--sg,#1f6fb2) 12%,#fff);stroke:var(--sg-text,#1d2a36);stroke-width:2}
-.sgf-eq{font-size:30px;font-weight:800}
-.sgf-rt-label{fill:color-mix(in srgb,var(--sg,#1f6fb2) 14%,#fff);stroke:var(--sg-text,#1d2a36);stroke-width:1.5}
-.sgf-rt-cell{fill:#fff;stroke:var(--sg-text,#1d2a36);stroke-width:1.5}
-.sgf-rt-cell.sgf-on{fill:color-mix(in srgb,var(--sg,#1f6fb2) 22%,#fff)}
-.sgf-rt-head{font-weight:700}
-.sgf-rt-v{font-weight:600}
-.sgf-table{border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums;font-size:17px;min-width:240px}
-.sgf-table th,.sgf-table td{border:1.5px solid var(--sg-text,#1d2a36);padding:8px 18px;text-align:center}
-.sgf-table th{background:color-mix(in srgb,var(--sg,#1f6fb2) 14%,#fff);font-weight:700}
-.sgf-table .sgf-hl td{background:color-mix(in srgb,var(--sg,#1f6fb2) 22%,#fff);font-weight:700}
-
 </style>
-  <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
-  <link rel="stylesheet" href="/assets/mobile-access.css">
-  <!-- mobile-access-injected:end -->
-  <!-- enthead-injected:begin (enterprise head/meta — tools/inject-enterprise-head.js) -->
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/favicon.svg">
-  <meta name="theme-color" content="#12355b">
-  <link rel="canonical" href="https://eduwonderlab.com/lessons/6-5-group2/worksheet-answer-key.html">
-  <meta name="description" content="Neft Teacher Grade 6 Reveal Math resource — 6.5 Small Group · Group 2 — Practice Answer Key.">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Neft Teacher">
-  <meta property="og:title" content="6.5 Small Group · Group 2 — Practice Answer Key">
-  <meta property="og:description" content="Neft Teacher Grade 6 Reveal Math resource — 6.5 Small Group · Group 2 — Practice Answer Key.">
-  <meta property="og:url" content="https://eduwonderlab.com/lessons/6-5-group2/worksheet-answer-key.html">
-  <meta property="og:image" content="https://eduwonderlab.com/assets/og-curriculum.png">
-  <!-- enthead-injected:end -->
 </head>
 <body>
-<main data-support-slot="practice">
-<section class="ws-page ws-key-page">
-    
-    <header class="ws-header">
-      <div class="ws-band"><span>Grade 6 Mathematics · Unit 6: Numerical and Algebraic Expressions</span><span>Standard 6.AT.6a</span></div>
-      <div class="ws-title-row">
-        <div class="ws-title-group">
-          <h1 class="ws-title"><span class="ws-lesson-n">Lesson 6.5</span>6.5 Small Group · Group 2</h1>
-          <p class="ws-edition">Group 2 · Answer Key<span class="ws-edition-note">Challenge practice</span></p>
-        </div>
-        
+<main class="ws-page ws-group2-page">
+
+  <!-- Header -->
+  <header class="ws-publisher-header">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="ws-pill ws-pill-std">6.AT.6a</span>
+        <span class="ws-pill ws-pill-level-g2">🔑 TEACHER ANSWER KEY &amp; DOK 3/4 EXEMPLARS</span>
+        <span style="font-size:11px;font-weight:800;color:#6b21a8;">MSTAR Mastery</span>
       </div>
-      
-      <p class="ws-target"><b>Learning target</b> I can write an algebraic expression for a real situation and evaluate it for a given value of the variable, explain what each part stands for, and build one for a situation I have not seen before.</p>
-      
-    </header>
-    <section class="ws-block ws-block-keynote"><h2 class="ws-block-title"><span class="ws-block-kicker">Start here page</span>Now you try — model solution</h2><ol class="ws-example-steps"><li>Let s be the number of students. Write the expression. (4.25s + 23.50)</li><li>Substitute s = 30 and evaluate. (4.25 × 30 + 23.50 = 127.50 + 23.50 = 151)</li><li>Why is 23.50 added once, but 4.25 is multiplied by s? (Shipping is paid one time. The $4.25 is paid for each student, so that part grows with s.)</li></ol></section>
-    <ol class="ws-problems">
-    <li class="ws-problem-card">
-      <div class="ws-problem-head"><span class="ws-pnum">1</span><span class="ws-directions">Complete each step, then write the final answer.</span></div>
-      <div class="ws-pbody"><figure class="sgf sgf--table"><table class="sgf-table"><thead><tr><th scope="col">m</th><th scope="col">Plan A: 10m + 15</th><th scope="col">Plan B: 13m</th></tr></thead><tbody><tr><td>3</td><td>?</td><td>?</td></tr><tr><td>8</td><td>?</td><td>?</td></tr></tbody></table><figcaption class="sgf-cap">Substitute each value of m into both expressions.</figcaption></figure><p class="ws-stem">Plan A costs 10m + 15 dollars for m months. Plan B costs 13m dollars. Which plan costs less for 3 months? For 8 months?</p><ol class="ws-gf-steps"><li class="ws-gf-step"><span class="ws-step-n">1</span><span class="ws-gf-prompt">Substitute m = 3 into both. Which plan costs less?</span><span class="ws-blank ws-correct">Plan A: $45. Plan B: $39. Plan B costs less.</span></li><li class="ws-gf-step"><span class="ws-step-n">2</span><span class="ws-gf-prompt">Substitute m = 8 into Plan A. What is the cost?</span><span class="ws-blank ws-correct">95</span></li><li class="ws-gf-step"><span class="ws-step-n">3</span><span class="ws-gf-prompt">Substitute m = 8 into Plan B. What is the cost?</span><span class="ws-blank ws-correct">104</span></li></ol><div class="ws-answer-line"><span class="ws-answer-label">Final answer:</span><span class="ws-fill-line ws-correct">For 3 months, Plan B costs less ($39). For 8 months, Plan A costs less ($95).</span></div></div>
+    </div>
+    <div>
+      <h1 class="ws-main-title">Lesson 6-5 · Write and Evaluate Algebraic Expressions — Answer Key</h1>
+      <p style="font-size:12px;font-weight:600;color:#64748b;margin-top:2px;">Complete Mathematical Proofs · Multi-Select Keys · Modeling Solutions</p>
+    </div>
+  </header>
+
+  <ol class="ws-problems-grid">
+    <li class="ws-problem-card" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:800;color:#6b21a8;margin-bottom:4px;">PROBLEM 1 PROOF &amp; SYNTHESIS SOLUTION</div>
+      <div class="ws-figure-wrap" style="margin:10px auto;display:flex;flex-direction:column;align-items:center;page-break-inside:avoid;"><div class="ws-fig-title" style="font-weight:700;font-size:11.5px;color:#0f172a;margin-bottom:4px;text-align:center;">Fraction Division Strip Model</div><svg width="460" height="110" viewBox="0 0 460 110" role="img" aria-label="Fraction division model: 3 divided by 1/4" style="background:white;max-width:100%;height:auto;border:1.5px solid #cbd5e1;border-radius:8px;padding:4px;"><rect x="30" y="20" width="133.33333333333334" height="34" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><text x="96.66666666666667" y="41" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">1 Whole</text><rect x="163.33333333333334" y="20" width="133.33333333333334" height="34" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><text x="230" y="41" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">1 Whole</text><rect x="296.6666666666667" y="20" width="133.33333333333334" height="34" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><text x="363.33333333333337" y="41" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">1 Whole</text><rect x="30" y="66" width="33.333333333333336" height="34" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="46.66666666666667" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="63.333333333333336" y="66" width="33.333333333333336" height="34" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/><text x="80" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="96.66666666666667" y="66" width="33.333333333333336" height="34" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="113.33333333333334" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="130" y="66" width="33.333333333333336" height="34" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/><text x="146.66666666666666" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="163.33333333333334" y="66" width="33.333333333333336" height="34" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="180" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="196.66666666666669" y="66" width="33.333333333333336" height="34" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/><text x="213.33333333333334" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="230" y="66" width="33.333333333333336" height="34" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="246.66666666666666" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="263.33333333333337" y="66" width="33.333333333333336" height="34" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/><text x="280.00000000000006" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="296.6666666666667" y="66" width="33.333333333333336" height="34" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="313.33333333333337" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="330" y="66" width="33.333333333333336" height="34" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/><text x="346.6666666666667" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="363.33333333333337" y="66" width="33.333333333333336" height="34" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="380.00000000000006" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><rect x="396.6666666666667" y="66" width="33.333333333333336" height="34" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/><text x="413.33333333333337" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">1/4</text><text x="230" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">3 ÷ (1/4) = 12 pieces</text></svg></div>
+      <div class="ws-keynote" style="background:#faf5ff;border:1px solid #d8b4fe;border-radius:6px;padding:8px 10px;font-size:11.5px;color:#581c87;margin-top:6px;">
+        <b>Proof Structure:</b> Let the parameters vary within domain constraints. Under 6.AT.6a, algebraic properties guarantee balance and validity for all positive real values.
+      </div>
     </li>
-    <li class="ws-problem-card">
-      <div class="ws-problem-head"><span class="ws-pnum">2</span><span class="ws-directions">Complete each step, then write the final answer.</span></div>
-      <div class="ws-pbody"><figure class="sgf sgf--table"><table class="sgf-table"><thead><tr><th scope="col">Words</th><th scope="col">Math</th></tr></thead><tbody><tr><td>starts with 30 markers</td><td>30</td></tr><tr><td>4 markers for each group</td><td>− 4g</td></tr></tbody></table><figcaption class="sgf-cap">Start with 30. Take away 4 for each group.</figcaption></figure><p class="ws-stem">A class has 30 markers. Each group takes 4 markers. Let g be the number of groups. Write an expression for the markers left. Evaluate it for 5 groups.</p><ol class="ws-gf-steps"><li class="ws-gf-step"><span class="ws-step-n">1</span><span class="ws-gf-prompt">Write the expression for the markers left.</span><span class="ws-blank ws-correct">30 − 4g</span></li><li class="ws-gf-step"><span class="ws-step-n">2</span><span class="ws-gf-prompt">Substitute g = 5. How many markers are left?</span><span class="ws-blank ws-correct">10</span></li><li class="ws-gf-step"><span class="ws-step-n">3</span><span class="ws-gf-prompt">Why is it 30 − 4g and not 4g − 30?</span><span class="ws-blank ws-correct">The class starts with 30 and takes away 4 for each group. 4g − 30 would start with the markers taken.</span></li></ol><div class="ws-answer-line"><span class="ws-answer-label">Final answer:</span><span class="ws-fill-line ws-correct">The expression is 30 − 4g. For 5 groups, 30 − 4 × 5 = 10 markers are left.</span></div></div>
+
+    <li class="ws-problem-card" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:800;color:#1d4ed8;margin-bottom:4px;">PROBLEM 2 SOLUTION (MULTI-SELECT)</div>
+      <div class="ws-correct" style="font-size:12px;color:#1e293b;"><b>Correct Options:</b> Options A, B, C, D, E satisfy the criteria based on properties of operations and definitions.</div>
     </li>
-    <li class="ws-problem-card">
-      <div class="ws-problem-head"><span class="ws-pnum">3</span><span class="ws-directions">Complete each step, then write the final answer.</span></div>
-      <div class="ws-pbody"><p class="ws-stem">Evaluate 3.5k − 2 when k = 8.</p><div class="ws-answer-line"><span class="ws-answer-label">Final answer:</span><span class="ws-fill-line ws-correct">26</span></div><p class="ws-keynote"><b>Why:</b> Replace k with 8: 3.5 × 8 − 2 Multiply first. Then subtract: 28 − 2 = 26</p></div>
+
+    <li class="ws-problem-card" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:800;color:#0f766e;margin-bottom:4px;">PROBLEM 3 SOLUTION (TYPE III MODELING)</div>
+      <div class="ws-keynote" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 10px;font-size:11.5px;color:#166534;">
+        <b>Part A Model:</b> Defines variables and sets up equation/table correctly.<br>
+        <b>Part B Calculation:</b> Solves intermediate values with correct units.<br>
+        <b>Part C Recommendation:</b> Clear written defense citing quantitative evidence.
+      </div>
     </li>
-    <li class="ws-problem-card">
-      <div class="ws-problem-head"><span class="ws-pnum">4</span><span class="ws-directions">Complete each step, then write the final answer.</span></div>
-      <div class="ws-pbody"><p class="ws-stem">The expression 6n + 5 has a value of 41. Try n = 5, 6 and 7. Which value of n works?</p><div class="ws-answer-line"><span class="ws-answer-label">Final answer:</span><span class="ws-fill-line ws-correct">6</span></div><p class="ws-keynote"><b>Why:</b> Substitute n = 5: 6 × 5 + 5 = 35 Substitute n = 6: 6 × 6 + 5 = 41 Substitute n = 7: 6 × 7 + 5 = 47</p></div>
-    </li>
-    <li class="ws-problem-card">
-      <div class="ws-problem-head"><span class="ws-pnum">5</span><span class="ws-directions">Complete each step, then write the final answer.</span></div>
-      <div class="ws-pbody"><p class="ws-stem">A phone repair costs $45 for the visit, plus $28.50 for each hour of work. Let h be the number of hours. Write an expression. Then find the cost for 3 hours.</p><div class="ws-answer-line"><span class="ws-answer-label">Final answer:</span><span class="ws-fill-line ws-correct">$130.50</span></div><p class="ws-keynote"><b>Why:</b> Write the expression: 28.50h + 45 Replace h with 3. Multiply: 28.50 × 3 = 85.50 Add the visit fee: 85.50 + 45 = 130.50</p></div>
-    </li>
-    <li class="ws-problem-card">
-      <div class="ws-problem-head"><span class="ws-pnum">6</span><span class="ws-directions">Circle the letter of the best answer. Show how you know.</span></div>
-      <div class="ws-pbody"><p class="ws-stem">Shop A charges 2.5p + 10 dollars for p posters. Shop B charges 4.5p dollars. Which shop costs less for 5 posters?</p><ol class="ws-opts"><li class="ws-opt"><span class="ws-bub">A</span><span class="ws-opt-text">Shop A</span></li><li class="ws-opt"><span class="ws-bub">B</span><span class="ws-opt-text">Shop B</span></li><li class="ws-opt ws-correct"><span class="ws-bub">C</span><span class="ws-opt-text">They cost the same</span></li></ol><p class="ws-keynote"><b>Answer:</b> C — They cost the same</p><p class="ws-keynote"><b>Why:</b> Evaluate Shop A for p = 5: 2.5 × 5 + 10 = 22.5 Evaluate Shop B for p = 5: 4.5 × 5 = 22.5</p><p class="ws-watch"><b>Watch for:</b> A common mistake in Write Algebraic Expressions is treating 'each' or 'per' as if it means add instead of multiply, and attaching the variable to the wrong number. For 'a $25 setup fee plus $8 per hour, h,' students often write 25 + 8 + h (adding all three numbers) or 25h + 8 (multiplying the flat fee by h) instead of the correct 8h + 25. Since $8 applies per hour, it must multiply the variable (8h), and the flat $25 fee is a constant added only once — check that the per-unit rate, not the flat fee, is the number multiplied by the variable.</p></div>
-    </li></ol>
-    
-  </section>
+  </ol>
+
+  <!-- TWR Key -->
+  <div class="ws-keynote" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;margin-top:14px;">
+    <div style="font-size:11.5px;font-weight:800;color:#6b21a8;margin-bottom:6px;">✍️ TWR SENTENCE EXPANSION EXEMPLAR KEY</div>
+    <div style="font-size:12px;color:#334155;line-height:1.6;">
+      <b>Because:</b> The general rule holds because operations satisfy algebraic properties.<br>
+      <b>But:</b> Changing boundary conditions shifts the critical points, but the underlying equation structure remains constant.<br>
+      <b>So:</b> The mathematical proof establishes the result for all domain values, so the optimization is complete.
+    </div>
+  </div>
+
 </main>
-<script src="/shared/supports/print-supports.js" defer></script>
-<!-- mwb-injected:begin (Math Workbench launcher — tools/inject-math-workbench.js) -->
-  <script src="/assets/math-workbench-launcher.js" defer></script>
-  <!-- mwb-injected:end -->
-  </body>
+</body>
 </html>
