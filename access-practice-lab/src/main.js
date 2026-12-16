@@ -663,6 +663,8 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   app.rendered = true;
   // Shared links carry their grade context into a fresh browser.
   for (const link of root.querySelectorAll("a[href]")) {
+    // A same-page anchor (#section) stays bare: adding ?grades= would turn it into a reload of this page.
+    if (link.getAttribute("href").startsWith("#")) continue;
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith(`${BASE}/`) || /\.[a-z0-9]+$/i.test(url.pathname) || isStaticPage(url.pathname)) continue;
     // The home link stays bare so returning home always opens the grade chooser.

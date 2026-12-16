@@ -440,13 +440,5 @@ export function onClick(e, ctx) {
     void import("../start/device-reset.js").then((m) => m.openDeviceReset("family", { I: i18nFor(ctx), after: `${BASE}/family-start` }));
     return true;
   }
-  const toPick = e.target.closest?.("[data-fs-to-pick]");
-  if (toPick) {
-    e.preventDefault();
-    const target = document.getElementById("fsPick");
-    target?.scrollIntoView({ block: "center" });
-    target?.focus({ preventScroll: true });
-    return true;
-  }
   return false;
 }
