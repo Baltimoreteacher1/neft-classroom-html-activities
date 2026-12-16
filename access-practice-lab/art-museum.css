@@ -3041,3 +3041,56 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* Student-friendly lobby: places first, extras folded away. */
+.am-welcome {
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+.am-places {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 52rem) {
+  .am-places {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.am-doors {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 52rem) {
+  .am-doors {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.am-door {
+  flex-direction: column;
+  text-align: center;
+  justify-content: center;
+  padding: 1rem 0.75rem;
+}
+.am-door-icon {
+  font-size: 2.4rem;
+}
+.am-door strong {
+  font-size: 1.05rem;
+}
+.am-more {
+  border: 1px solid var(--am-line);
+  border-radius: 0.8rem;
+  background: var(--am-card);
+  padding: 0.25rem 1rem;
+}
+.am-more > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.am-more[open] {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}

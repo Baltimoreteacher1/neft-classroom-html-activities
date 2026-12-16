@@ -198,18 +198,20 @@ function lobbyHTML(I, band, progress) {
           ${I.T("Art Museum Tour", "Recorrido por el museo de arte")} · ${I.T(d.labelEn, d.labelEs)}
         </p>
         <h1 tabindex="-1">${I.T("Welcome to the galleries.", "Bienvenidos a las galerías.")}</h1>
-        <p>${I.TO(c.welcome)}</p>
+        <p class="am-welcome">${I.T("Look at art. Talk about it in English. Then make your own.", "Mira arte. Habla de él en inglés. Luego haz el tuyo.")}</p>
         ${d.adultGuided ? html`<p class="am-note">${I.T("Grown-ups: read the questions aloud and let your child point and talk. Every answer counts.", "Personas adultas: lean las preguntas en voz alta y dejen que su hijo señale y hable. Toda respuesta cuenta.")}</p>` : ""}
         ${curatorDoorsHTML(I, band, progress)}
       </div>
       ${leadArtHTML(I, band)}
     </section>
-    ${hudHTML(I, band, progress, labHref)}
-    ${passportHTML(I, band, progress, href)}
-    ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
-    ${artistsDoorHTML(I, band)}
-    ${holoFeatureHTML(I, band, progress)}
+    <section aria-labelledby="amPlaces">
+      <h2 id="amPlaces" tabindex="-1">${I.T("Pick a place to start", "Elige un lugar para empezar")}</h2>
+      <div class="am-places">
+        ${artistsDoorHTML(I, band)}
+        ${holoFeatureHTML(I, band, progress)}
+      </div>
+    </section>
     <section aria-labelledby="amRooms">
       <h2 id="amRooms" tabindex="-1">${I.T("Choose a gallery", "Elige una galería")}</h2>
       <div class="am-rooms">
@@ -229,6 +231,12 @@ function lobbyHTML(I, band, progress) {
       </div>
     </section>
     ${doorsHTML(I, band, progress, labHref)}
+    <details class="am-more" data-am-more>
+      <summary>${I.T("My progress and help level", "Mi progreso y nivel de ayuda")}</summary>
+      ${hudHTML(I, band, progress, labHref)}
+      ${passportHTML(I, band, progress, href)}
+      ${tierPickerHTML(I, progress.tier)}
+    </details>
     <p class="am-fine">
       ${I.T("This is practice. It is not a test. Your work stays on this device. Recordings are never uploaded.", "Esto es práctica. No es una prueba. Tu trabajo se queda en este dispositivo. Las grabaciones nunca se suben.")}
       ${I.T("The gallery artworks are original art made for this tour in the style of each art movement. Meet the Artists shows real artworks that are in the public domain.", "Las obras de las galerías son arte original hecho para este recorrido con el estilo de cada movimiento artístico. Conoce a los artistas muestra obras reales de dominio público.")}
