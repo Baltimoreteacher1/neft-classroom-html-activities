@@ -33,6 +33,15 @@ function about(i) {
   const r = rows.get(i.ref) || rows.get(`strategy:${i.ref}`);
   return r ? { title: r.t, es: r.es, href: r.u, share: r.u, lab: r.k === "lab" && r.g[0] >= 3 ? r.id.slice(4) : "", min: r.min } : null;
 }
+/** First visit: show the five-day layout a plan will use, with the two ways to begin. */
+function emptyWeek(draw) {
+  const monday = (() => { const d = new Date(`${today()}T12:00:00`); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
+  const fmt = new Intl.DateTimeFormat(contentLang(), { weekday: "long" });
+  const days = Array.from({ length: 5 }, (_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return el("li", { class: "week-empty-day" }, el("strong", { text: fmt.format(d) }), el("span", { class: "week-empty-slot", "aria-hidden": "true" })); });
+  return el("section", { class: "week-empty" }, el("h2", { text: T("none") }), el("p", { text: T("noneHelp") }), el("ol", { class: "week-empty-days find-plain" }, days),
+    el("div", { class: "btn-row" }, button(T("new"), () => { createPlan(ws, { today: today() }); draw(); }, "btn btn-primary"), el("a", { class: "btn", href: "/strategies/find/", text: T("find") })));
+}
+
 const dayName = (d, weekOf, long = true) => new Intl.DateTimeFormat(contentLang(), long ? { weekday: "long", month: "short", day: "numeric" } : { weekday: "long" }).format(new Date(`${addDays(weekOf, d)}T12:00:00`));
 const weekName = (p) => p.title || T("weekOf", { date: new Intl.DateTimeFormat(contentLang(), { month: "long", day: "numeric" }).format(new Date(`${p.weekOf || today()}T12:00:00`)) });
 function change(plan, fn, note = "") {
@@ -152,7 +161,7 @@ function draw(error = "") {
   else {
     const plan = (id && planById(ws, id)) || currentPlan(ws, today()) || lastPlan(ws);
     if (id && !planById(ws, id) && !message) say(T("gone"));
-    body = plan ? planView(plan) : [el("p", { text: T("none") }), el("div", { class: "btn-row" }, button(T("new"), () => { createPlan(ws, { today: today() }); draw(); }, "btn btn-primary"), el("a", { class: "btn", href: "/strategies/find/", text: T("find") }))];
+    body = plan ? planView(plan) : [emptyWeek(draw)];
   }
   const restore = undo;
   root.replaceChildren(el("div", { class: "week" }, el("div", { role: "status" }, error || message ? el("p", { class: "note" }, error || message, " ", restore && !error ? button(T("undo"), () => { editPlan(ws, restore.id, (p) => { Object.assign(p, restore); }); undo = null; say(T("undone")); draw(); }) : null) : null), ...body.filter(Boolean), page === "start" ? null : files()));

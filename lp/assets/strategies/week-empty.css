@@ -1,0 +1,31 @@
+/* My week, first visit: the five-day layout a plan will use. */
+.week-empty {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1rem 2rem;
+}
+.week-empty h2 {
+  margin: 0;
+}
+.week-empty-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.week-empty-day {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.week-empty-slot {
+  display: block;
+  min-block-size: 4.5rem;
+  border: 2px dashed var(--line-strong);
+  border-radius: 8px;
+}

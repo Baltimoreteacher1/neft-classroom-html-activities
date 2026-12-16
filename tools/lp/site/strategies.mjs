@@ -698,7 +698,7 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   });
   // "This week" and "My week" are one script over the same saved plans; data-page picks the view.
   const week = (view) => ({
-    css: ["week.css"],
+    css: ["week.css", "week-empty.css"],
     body: appShell(T, "week")
       .toString()
       .replace('class="wrap ss-wrap"', `class="wrap ss-wrap" data-page="${view}"`),
