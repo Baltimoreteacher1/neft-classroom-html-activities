@@ -13,8 +13,8 @@ function world() {
     CONNECT_ENABLED: "1",
     CONNECT_ORIGIN: origin,
     CONNECT_PRIVACY_KEY: "synthetic-test-key-32-bytes-long-only",
-    CONNECT_GOOGLE_CLIENT_ID: "synthetic-client",
-    CONNECT_GOOGLE_CLIENT_SECRET: "synthetic-provider-fixture",
+    CONNECT_GOOGLE_CLIENT_ID: "synthetic-client.apps.googleusercontent.com",
+    CONNECT_GOOGLE_CLIENT_SECRET: "synthetic-fixture-not-a-real-value",
     CONNECT_TEACHER: "1",
     CONNECT_TEACHER_EMAILS: "teacher1@gmail.com,teacher2@gmail.com",
     CONNECT_STUDENT: "1",
@@ -179,6 +179,20 @@ test("OAuth rejects unapproved teachers, unverified profiles and an unbound call
     );
   }
   assert.equal(w.sqlite.prepare("SELECT COUNT(*) n FROM connect_adult").get().n, 0);
+});
+
+test("sign-in stays unavailable until both Google values look like Google's", async () => {
+  for (const wrong of [
+    { CONNECT_GOOGLE_CLIENT_ID: "SomeWord" },
+    { CONNECT_GOOGLE_CLIENT_ID: "https://1-a.apps.googleusercontent.com" },
+    { CONNECT_GOOGLE_CLIENT_SECRET: "SomeWord" },
+    { CONNECT_GOOGLE_CLIENT_SECRET: undefined },
+  ]) {
+    const w = world();
+    Object.assign(w.env, wrong);
+    assert.equal((await w.call("config")).data.features.teacher, false);
+    assert.equal((await w.call("auth/start", { query: "?role=teacher" })).status, 404);
+  }
 });
 
 test("open teacher sign-in: any verified Google account, and only where nothing about students is kept", async () => {

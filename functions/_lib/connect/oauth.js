@@ -22,7 +22,12 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const CALLBACK = "/api/connect/auth/callback";
 
 export function googleReady(env) {
-  return Boolean(env.CONNECT_GOOGLE_CLIENT_ID && env.CONNECT_GOOGLE_CLIENT_SECRET);
+  // Both values come from Google and have a known form. Anything else would send teachers to a Google error page, so
+  // sign-in stays unavailable until they are right.
+  return (
+    /^[a-z0-9-]+\.apps\.googleusercontent\.com$/.test(env.CONNECT_GOOGLE_CLIENT_ID ?? "") &&
+    (env.CONNECT_GOOGLE_CLIENT_SECRET?.length ?? 0) >= 20
+  );
 }
 
 export function teacherSignupReady(env) {
