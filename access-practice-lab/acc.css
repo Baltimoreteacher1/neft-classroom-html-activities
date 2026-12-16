@@ -881,3 +881,19 @@ html body:not([data-lab-chrome]) #labSectionBar .sb-all {
     font-size: 1rem;
   }
 }
+
+/* The two teacher links (ESOL, Classroom) share one icon-free, compact style so the six-place bar still fits in one row. */
+html body .lab-top .lab-tools > .top-link.top-aud:is(.top-aud-esol, .top-aud-classroom) > .ico {
+  display: none;
+}
+/* 1501-1799px: the Search / Read / Comfort labels stay icon-only (names kept for screen readers) so the six audience places fit. */
+@media (min-width: 1501px) and (max-width: 1799px) {
+  html body .lab-top .lab-tools > :is(.lab-search-btn, .lab-read-btn, .lab-comfort-btn) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

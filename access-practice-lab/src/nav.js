@@ -63,8 +63,8 @@ export function primaryLinks(band, T) {
     ? `${BASE}/family-start?pick=${familyPick}${band ? `&grades=${band}` : ""}`
     : `${BASE}/family-start${q}`;
   return [
-    { id: "esol", group: "teachers", role: "esol", icon: "teacher", label: T("ESOL Teachers", "Docentes de ESOL"), href: "/access-teacher/?role=esol" },
-    { id: "classroom", group: "teachers", role: "classroom", icon: "teacher", label: T("Classroom Teachers", "Docentes de aula"), href: "/access-teacher/?role=classroom" },
+    { id: "esol", group: "teachers", role: "esol", icon: "teacher", label: T("ESOL", "ESOL"), full: T("ESOL teachers", "Docentes de ESOL"), href: "/access-teacher/?role=esol" },
+    { id: "classroom", group: "teachers", role: "classroom", icon: "teacher", label: T("Classroom", "Aula"), full: T("Classroom teachers", "Docentes de aula"), href: "/access-teacher/?role=classroom" },
     { id: "students", icon: "reading", label: T("Students", "Estudiantes"), href: `${BASE}/students${q}` },
     { id: "families", icon: "families", label: T("Families", "Familias"), href: familyHref },
     { id: "find", icon: "search", label: T("Find Resources", "Buscar recursos"), href: `${BASE}/search${q}` },
@@ -247,7 +247,7 @@ export function navHTML(ctx, I, { student = false } = {}) {
   // navigation on every route, so this is the one place every lab page passes through.
   syncAudience(ctx.route);
   const topLink = (l) =>
-    html`<a class="top-link top-aud top-aud-${l.id}" data-audience-link="${l.group || l.id}" ${l.role ? raw(`data-door-role="${l.role}"`) : ""} href="${l.href}" ${(l.group || l.id) === current && (!l.role || l.role === readTeacherRole()) ? raw('aria-current="page"') : ""}
+    html`<a class="top-link top-aud top-aud-${l.id}" data-audience-link="${l.group || l.id}" ${l.full ? raw(`aria-label="${l.full}" title="${l.full}"`) : ""} ${l.role ? raw(`data-door-role="${l.role}"`) : ""} href="${l.href}" ${(l.group || l.id) === current && (!l.role || l.role === readTeacherRole()) ? raw('aria-current="page"') : ""}
       >${icon(l.icon)}<span>${l.label}</span></a
     >`;
   const focused = view === "test" || view === "assess";
