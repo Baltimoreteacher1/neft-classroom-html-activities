@@ -269,8 +269,9 @@ test("gate: grades 3-8 rooms stay closed to K-2, existing answers unchanged, the
   assert.equal(can({ view: "write", id: "wrt-some-task", tab: "" }), false);
   for (const view of ["reality", "missions", "mission", "exhibition", "tests", "arena", "speak"])
     assert.equal(can({ view, id: "" }), false, view);
+  // 765cee2c0d opened the whole Science of Reading Studio to K-2 (dedicated K, Grade 1, Grade 2 studios), not only the path.
   assert.equal(can({ view: "science-of-reading", id: "path" }), true);
-  assert.equal(can({ view: "science-of-reading", id: "" }), false);
+  assert.equal(can({ view: "science-of-reading", id: "" }), true);
   assert.equal(isEarlyBand("3-5"), false, "grades 3-5 are never gated");
   assert.equal(isEarlyBand("6-8"), false);
   const I = makeI18n("en", "en");
