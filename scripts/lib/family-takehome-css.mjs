@@ -105,8 +105,9 @@ export const SHEET_CSS = `
 .fm-gd .fm-th-plain { font-size: 11pt; }
 .fm-gd-ans { margin: 0; padding: 0; list-style: none; counter-reset: ans; }
 .fm-gd-ans > li { counter-increment: ans; margin: 0 0 5pt; padding-left: 24pt; position: relative; break-inside: avoid; }
-.fm-gd-ans > li::before { content: counter(ans); position: absolute; left: 0; top: 0; width: 18pt; height: 18pt; border: 1.5pt solid var(--ink);
-  border-radius: 50%; text-align: center; font-weight: 700; line-height: 15pt; }
+/* The circle fits inside one line of text, so one-line answers never cover each other's numbers. */
+.fm-gd-ans > li::before { content: counter(ans); position: absolute; left: 0; top: 0; box-sizing: border-box; width: 15.5pt; height: 15.5pt;
+  border: 1.25pt solid var(--ink); border-radius: 50%; text-align: center; font-weight: 700; font-size: 11pt; line-height: 13pt; }
 .fm-gd ul { margin: 0; padding-left: 16pt; }
 .fm-gd li { margin: 0 0 2pt; }
 .fm-gd .fm-th-box { margin: 6pt 0; }

@@ -28,6 +28,8 @@ import { renderGuide, renderSheet, standaloneDocument } from "./lib/family-takeh
 import { readManifest, sha256, writeManifest } from "./lib/student-pdf.mjs";
 
 const GENERATOR_VERSION = "family-takehome-1";
+/** The stylesheet is not part of a file's hash. Raise this when a style change must reprint the grown-up pages. */
+const GUIDE_STYLE = "guide-2";
 const CONCURRENCY = 4;
 
 const args = process.argv.slice(2);
@@ -145,7 +147,8 @@ for (const id of ids) {
     ];
     for (const p of parts) {
       const key = `${id}/family-${p.kind}-${lang}`;
-      const hash = sha256(GENERATOR_VERSION, p.body, data.label, data.standard);
+      const style = p.kind === "guide" ? [GUIDE_STYLE] : [];
+      const hash = sha256(GENERATOR_VERSION, ...style, p.body, data.label, data.standard);
       if (!force && manifest[key] === hash && existsSync(p.file)) continue;
       jobs.push({ type: "pdf", key, hash, file: p.file, data, body: p.body, kind: p.kind });
     }
