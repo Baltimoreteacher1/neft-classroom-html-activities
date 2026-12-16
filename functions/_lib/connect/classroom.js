@@ -309,7 +309,7 @@ async function manageTeacher(ctx, path) {
     const classroom = { id: id(), name, gradeBand: body.gradeBand };
     await run(
       db,
-      "INSERT INTO connect_classroom VALUES (?,?,?,?,?,NULL)",
+      "INSERT INTO connect_classroom(id,teacher_id,name,grade_band,created_at,archived_at) VALUES (?,?,?,?,?,NULL)",
       classroom.id,
       session.subjectId,
       name,
@@ -354,7 +354,12 @@ async function manageTeacher(ctx, path) {
         classroomId,
         now,
       ),
-      stmt(db, "INSERT INTO connect_membership VALUES (?,?)", classroomId, learner.id),
+      stmt(
+        db,
+        "INSERT INTO connect_membership(classroom_id,learner_id) VALUES (?,?)",
+        classroomId,
+        learner.id,
+      ),
     ]);
     return { ok: true, learner, ...invitation };
   }
@@ -391,7 +396,7 @@ async function manageTeacher(ctx, path) {
     };
     await run(
       db,
-      "INSERT INTO connect_assignment VALUES (?,?,?,?,?,?,NULL)",
+      "INSERT INTO connect_assignment(id,classroom_id,activity_id,title,due_at,created_at,archived_at) VALUES (?,?,?,?,?,?,NULL)",
       assignment.id,
       classroomId,
       activityId,

@@ -83,7 +83,7 @@ export function frontHeaders(pathname, base = new Headers()) {
   h.set("Strict-Transport-Security", "max-age=31536000");
   h.set(
     "Referrer-Policy",
-    pathname === "/connect/" ? "no-referrer" : "strict-origin-when-cross-origin",
+    pathname.startsWith("/connect/") ? "no-referrer" : "strict-origin-when-cross-origin",
   );
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Cross-Origin-Opener-Policy", "same-origin");
@@ -94,7 +94,7 @@ export function frontHeaders(pathname, base = new Headers()) {
   // Cloudflare does not inject its analytics beacon into a no-transform response (decision lp-no-third-party-analytics).
   h.set(
     "Cache-Control",
-    pathname === "/connect/" ? "no-store, no-transform" : "no-cache, no-transform",
+    pathname.startsWith("/connect/") ? "no-store, no-transform" : "no-cache, no-transform",
   );
   h.delete("content-length");
   h.delete("etag");

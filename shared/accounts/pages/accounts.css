@@ -1,0 +1,604 @@
+/* Account pages on the Atlas design system (site.css). Nothing here restyles a shared class outside #acct. */
+.acct-page .acct-hero {
+  padding-block: clamp(var(--s3), 4vw, var(--s5)) 0;
+}
+.acct-page main {
+  padding-block-start: 0;
+}
+.acct-hero h1 {
+  margin: 0;
+}
+.acct-hero .acct-who {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--amber);
+}
+.acct-hero :is(.at-lede, a) {
+  color: var(--on-dark-muted);
+}
+.acct-hero .at-lede {
+  margin: 0.35em 0 var(--s2);
+  max-inline-size: 48ch;
+}
+.acct-body {
+  max-inline-size: 68rem;
+  padding-block: var(--s3) var(--s6);
+}
+.acct-body [data-acct-status]:not(:empty),
+.acct-body [data-acct-error]:not(:empty) {
+  margin: 0 0 var(--s3);
+  padding: var(--s1) var(--s2);
+  background: var(--success-tint);
+  color: var(--text);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-sm);
+}
+.acct-body [data-acct-error]:not(:empty) {
+  background: var(--error-tint);
+  border-color: var(--error);
+}
+#acct h2 {
+  margin: var(--s4) 0 var(--s1);
+  font-size: var(--fs-lg);
+}
+#acct :is(h2, h3),
+.acct-body [data-acct-error] {
+  scroll-margin-block-start: 7rem; /* clear of the sticky site header */
+}
+#acct h3 {
+  margin: var(--s2) 0 var(--s1);
+}
+#acct :is(h2, h3):first-child {
+  margin-block-start: 0;
+}
+.ac-panel {
+  margin-block: 0 var(--s3);
+  padding: clamp(var(--s2), 3vw, var(--s3));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.ac-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--s3);
+  align-items: start;
+}
+.ac-form {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  max-inline-size: 34rem;
+}
+.ac-field {
+  display: grid;
+  gap: 4px;
+  inline-size: 100%;
+  font-weight: 600;
+}
+.ac-field small {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--muted);
+}
+.ac-field :is(input, select, textarea) {
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border-control);
+  border-radius: var(--radius-sm);
+}
+.ac-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-block-size: 44px;
+  padding-block: 9px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.ac-check input {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 1px 0 0;
+  accent-color: var(--teal-ink);
+}
+.ac-set {
+  inline-size: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.ac-set legend {
+  font-weight: 700;
+  padding-inline: 4px;
+}
+.ac-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  max-block-size: 17rem;
+  overflow: auto;
+  padding-inline-start: var(--s3);
+}
+.ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  align-items: center;
+  margin-block: var(--s1);
+}
+.ac-form + p {
+  margin-block-start: var(--s2);
+}
+.ac-link {
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ac-note {
+  margin: 0 0 var(--s3);
+  padding: var(--s1) var(--s2);
+  background: var(--amber-tint);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius-sm);
+}
+.ac-note :last-child {
+  margin-block-end: 0;
+}
+.ac-meta {
+  display: block;
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.ac-keep {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ac-code {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ac-code-big {
+  font-size: var(--fs-xl);
+  overflow-wrap: anywhere;
+}
+.ac-wrap {
+  overflow-wrap: anywhere;
+}
+
+/* The one next step: the only large thing on a student's page. */
+.ac-next {
+  margin-block: 0 var(--s4);
+  padding: clamp(var(--s3), 4vw, var(--s4));
+  background: var(--harbor-800, #17324d);
+  color: #fff;
+  border-radius: var(--radius-lg);
+}
+#acct .ac-next h2 {
+  margin: 0 0 var(--s1);
+  font-size: var(--fs-xl);
+  color: #fff;
+}
+.ac-next p {
+  margin: 0 0 var(--s2);
+  color: #e5edf6;
+}
+.ac-next-kicker {
+  font-weight: 700;
+}
+.ac-next p.ac-next-kicker {
+  margin-block-end: 4px;
+  color: var(--amber);
+}
+.ac-next .ac-go {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #17324d;
+}
+.ac-next .ac-go:hover {
+  background: #ffd47a;
+}
+.ac-next :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ac-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s2);
+  align-items: center;
+  margin-block-end: var(--s3);
+  border-block-end: 1px solid var(--line-strong);
+}
+.ac-tabs button {
+  min-block-size: 48px;
+  margin-block-end: -1px;
+  padding: 0 4px;
+  border: 0;
+  border-block-end: 4px solid transparent;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ac-tabs [aria-current] {
+  border-color: var(--teal-ink);
+  color: var(--teal-ink);
+}
+.ac-tabs .ac-meta {
+  margin-inline-start: auto;
+}
+#acct :is(.ac-rows, .ac-children, .ac-marks, .ac-tiles, .ac-card-list) {
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.ac-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--line);
+}
+.ac-row > div:first-child {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.ac-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--s2);
+}
+.ac-tiles li {
+  margin: 0;
+}
+.ac-tiles a {
+  display: grid;
+  gap: 4px;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding: var(--s2);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+}
+.ac-tiles a:hover {
+  border-color: var(--teal-ink);
+}
+.ac-tiles strong {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ac-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.ac-marks li {
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--amber-tint);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+.ac-skills {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 var(--s1);
+}
+.ac-skills > div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: center;
+}
+.ac-skills dd {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  font-weight: 700;
+}
+.ac-bar {
+  inline-size: calc(var(--size, 0) * 5%);
+  min-inline-size: 3px;
+  block-size: 16px;
+  background: var(--teal);
+  border-radius: 3px;
+}
+.ac-rubric > div {
+  display: flex;
+  gap: var(--s1);
+}
+.ac-rubric dt::after {
+  content: ":";
+}
+.ac-rubric dd {
+  margin: 0;
+  font-weight: 700;
+}
+.ac-work {
+  margin: 0 0 var(--s2);
+}
+.ac-work figcaption {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.ac-work blockquote {
+  margin: 4px 0 0;
+  padding: var(--s1) var(--s2);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-read);
+}
+
+/* Teacher */
+.ac-classbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: flex-end;
+  margin-block-end: var(--s2);
+}
+.ac-classbar > .ac-field {
+  inline-size: min(100%, 22rem);
+}
+.ac-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-block-end: var(--s3);
+}
+.ac-quick button {
+  min-block-size: 56px;
+  padding: 8px 18px;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ac-quick .ac-quick-main {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.ac-quick-main strong {
+  font-size: var(--fs-lg);
+}
+.ac-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: flex-end;
+  margin-block-end: var(--s1);
+}
+.ac-tools .ac-field {
+  flex: 1 1 12rem;
+  inline-size: auto;
+}
+.ac-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  align-items: flex-end;
+}
+.ac-inline .ac-field {
+  inline-size: auto;
+}
+.ac-rate {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--s1);
+}
+.ac-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  margin-block: var(--s1) var(--s3);
+  background: var(--surface);
+}
+.ac-table :is(th, td) {
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: middle;
+}
+.ac-table thead th {
+  font-size: var(--fs-sm);
+  border-block-end: 2px solid var(--line-strong);
+}
+.ac-table th .ac-check {
+  display: inline-flex;
+  padding-inline-end: 4px;
+  vertical-align: middle;
+}
+.ac-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--s2);
+  margin: 0;
+}
+.ac-counts dd {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+#acct summary {
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+}
+#acct summary::before {
+  content: "+";
+  inline-size: 1.2em;
+  font-weight: 700;
+}
+#acct details[open] > summary::before {
+  content: "\2212";
+}
+
+/* Cards and the class sheet */
+.ac-cards {
+  margin-block-end: var(--s4);
+  padding: var(--s3);
+  background: var(--amber-tint);
+  border: 2px solid var(--amber);
+  border-radius: var(--radius-md);
+}
+.ac-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--s2);
+}
+.ac-card {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: 4px 12px;
+  margin: 0;
+  padding: var(--s2);
+  background: #fff;
+  color: #17324d;
+  border: 1px dashed #7c8799;
+  break-inside: avoid;
+}
+.ac-card-name {
+  font-size: var(--fs-md);
+}
+.ac-card dl {
+  margin: 4px 0;
+}
+.ac-card dt {
+  font-size: var(--fs-sm);
+}
+.ac-card dd {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+}
+.ac-card p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: #24323f;
+}
+.ac-qr svg {
+  display: block;
+  inline-size: 96px;
+  block-size: 96px;
+}
+.ac-sheet {
+  display: none;
+}
+
+/* Kindergarten to Grade 2: fewer words on screen, larger targets. */
+.ac-young {
+  font-size: 1.15em;
+}
+.ac-young #acct .btn {
+  min-block-size: 64px;
+  font-size: var(--fs-md);
+}
+.ac-young .ac-tiles span,
+.ac-young .ac-tabs .ac-meta {
+  display: none;
+}
+.ac-young .ac-tiles a {
+  min-block-size: 96px;
+  align-content: center;
+  font-size: var(--fs-md);
+}
+.ac-large #acct {
+  font-size: 1.2em;
+}
+
+@media (max-width: 640px) {
+  .ac-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    block-size: 1px;
+    overflow: hidden;
+  }
+  .ac-table :is(tr, th, td) {
+    display: block;
+    border: 0;
+    padding-block: 3px;
+  }
+  .ac-table tr {
+    padding-block: 10px;
+    border-block-end: 1px solid var(--line-strong);
+  }
+  .ac-table td::before {
+    content: attr(data-label) ": ";
+    font-family: var(--font-ui);
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .ac-skills > div {
+    grid-template-columns: 7.5rem 1fr;
+  }
+}
+@media print {
+  .ac-printing :is(.site-header, .site-footer, .acct-hero, .breadcrumb, .ac-tabs, .ac-classbar, .ac-view, .ac-note),
+  .ac-printing #acct > section:not(.ac-cards) {
+    display: none;
+  }
+  .ac-printing .ac-cards {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .ac-print-cards .ac-card-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+  }
+  .ac-print-sheet .ac-card-list {
+    display: none;
+  }
+  .ac-print-sheet .ac-sheet {
+    display: table;
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+  .ac-sheet :is(th, td) {
+    padding: 3mm;
+    border: 1px solid #777;
+    text-align: start;
+  }
+  body:not(.ac-printing) .ac-cards {
+    display: none;
+  }
+}

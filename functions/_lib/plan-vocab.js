@@ -6163,7 +6163,7 @@ export const ACTIVITIES = [
   },
   {
     path: "/lp/connect/",
-    title: "Connect · The Language Page",
+    title: "Student and family login · The Language Page",
     category: "Tool",
     unit: null,
   },

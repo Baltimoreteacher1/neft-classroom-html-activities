@@ -152,6 +152,7 @@ const ERRORS = {
   "seats-full": "ss.acct.err.full",
   "already-member": "ss.acct.err.member",
   "last-owner": "ss.acct.err.lead",
+  "has-classes": "ss.acct.err.classes",
   "not-yours": "ss.acct.err.yours",
   limit: "ss.acct.err.limit",
   invalid: "ss.acct.err.invalid",

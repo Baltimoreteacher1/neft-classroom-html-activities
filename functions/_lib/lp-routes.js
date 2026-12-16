@@ -2,6 +2,10 @@
 export const LP_ROUTES = [
   "/",
   "/connect/",
+  "/connect/learning/",
+  "/connect/family/",
+  "/connect/classroom/",
+  "/connect/admin/",
   "/practice/our-place/",
   "/practice/",
   "/practice/early-primary/",

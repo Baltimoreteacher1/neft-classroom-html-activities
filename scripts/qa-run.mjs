@@ -618,6 +618,12 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // Student accounts (docs/language-page/accounts/): API, saved-work sync, the login bar and the activity registry.
+  // `node tools/lp/accounts/accounts-e2e.mjs` and `workers-check.mjs` run by hand before a ship.
+  [
+    /^(shared\/accounts\/.*|tools\/lp\/(accounts|connect)\/.*|tools\/lp\/site\/account-pages\.mjs|functions\/(_lib|api)\/connect\/.*|functions\/_lib\/account-bar\.js|migrations-connect\/.*|data\/language-page\/account-coverage\.json|docs\/language-page\/accounts\/.*)$/,
+    ["test:accounts", "validate:lp", "validate:auth-contract", "validate:js-syntax", "check"],
+  ],
   // The Language Page front layer (thelanguagepage.com): generated pages in lp/, their generator, data and gates in
   // tools/lp/, and the generated route table. validate:lp is the browser-free half of check:lp (links, URL
   // preservation, no purple, content, math, privacy, disclaimer, i18n, freshness); `npm run check:lp` adds axe,

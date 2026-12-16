@@ -176,6 +176,9 @@ export async function handleAccount(ctx, action) {
         teacherId,
       ),
     ]);
+  // A class holds students' accounts and work. It is closed on purpose, by name, on the class page, never as a side effect.
+  if (await get(env.CONNECT_DB, "SELECT 1 FROM connect_classroom WHERE teacher_id=?", teacherId))
+    return fail("has-classes", 409);
   await erase();
   if (await get(db, "SELECT 1 AS kept FROM workspace_account WHERE teacher_id=?", teacherId))
     return fail("last-owner", 409);

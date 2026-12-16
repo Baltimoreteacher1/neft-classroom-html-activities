@@ -25,13 +25,13 @@ function world(t) {
       ('${teacher}','teacher','sub1','email1',${now}),
       ('${other}','teacher','sub2','email2',${now}),
       ('${caregiver}','family','sub3','email3',${now});
-    INSERT INTO connect_classroom VALUES
+    INSERT INTO connect_classroom(id,teacher_id,name,grade_band,created_at,archived_at) VALUES
       ('${classOne}','${teacher}','Class one','6-8',${now},NULL),
       ('${classTwo}','${other}','Class two','6-8',${now},NULL);
     INSERT INTO connect_learner(id,alias,home_classroom_id,created_at) VALUES
       ('${first}','Comet','${classOne}',${now}),
       ('${second}','Star','${classOne}',${now});
-    INSERT INTO connect_membership VALUES
+    INSERT INTO connect_membership(classroom_id,learner_id) VALUES
       ('${classOne}','${first}'), ('${classOne}','${second}'), ('${classTwo}','${first}');
     INSERT INTO connect_family_link VALUES ('${classOne}','${caregiver}','${first}');
   `);

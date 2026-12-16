@@ -3,6 +3,7 @@ import { readCookie } from "../teacher-session.js";
 const encoder = new TextEncoder();
 const SESSION = "__Host-tlp-connect";
 const SESSION_AGE = 60 * 60 * 24 * 30;
+const SHARED_AGE = 60 * 60 * 10;
 export const CODE_AGE = 1000 * 60 * 60 * 24 * 7;
 export const OAUTH_COOKIE = "__Host-tlp-connect-oauth";
 
@@ -65,8 +66,10 @@ export async function all(db, sql, ...args) {
   return (await stmt(db, sql, ...args).all()).results;
 }
 
+/** `seconds` null: a cookie the browser drops when it closes. */
 export function cookie(name, value, seconds) {
-  return `${name}=${value}; Path=/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=Lax`;
+  const age = seconds === null ? "" : ` Max-Age=${seconds};`;
+  return `${name}=${value}; Path=/;${age} Secure; HttpOnly; SameSite=Lax`;
 }
 
 export function requestCookie(request, name) {
@@ -85,10 +88,11 @@ export async function readSession(db, request, now) {
   return session || null;
 }
 
-export async function sessionInsert(db, role, subjectId, now) {
+/** `shared`: a classroom computer. The session ends with the school day, or sooner when the browser closes. */
+export async function sessionInsert(db, role, subjectId, now, { shared = false } = {}) {
   const token = randomToken();
   const sessionId = await hash(token);
-  const expiresAt = now + SESSION_AGE * 1000;
+  const expiresAt = now + (shared ? SHARED_AGE : SESSION_AGE) * 1000;
   return {
     sessionId,
     expiresAt,
@@ -100,7 +104,7 @@ export async function sessionInsert(db, role, subjectId, now) {
       subjectId,
       expiresAt,
     ),
-    cookie: cookie(SESSION, token, SESSION_AGE),
+    cookie: cookie(SESSION, token, shared ? null : SESSION_AGE),
   };
 }
 

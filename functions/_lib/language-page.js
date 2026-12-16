@@ -19,6 +19,7 @@ import { STUDIO_APP_PAGES } from "../../access-practice-lab/src/studio-app.js";
 import { STUDIOS, studioFor, studioPath } from "../../access-practice-lab/src/studios.js";
 import { isLpToolPath } from "../../access-teacher/tools-catalog.js";
 import { alternates } from "../../lp/assets/lang.js";
+import { accountBarHtml } from "./account-bar.js";
 import { HOME_PICKER, HOME_SUBJECTS } from "./language-page-home.js";
 import { LAB_SEO } from "./language-page-lab-seo.js";
 import { studioLabHtml } from "./language-page-studios.js";
@@ -538,7 +539,10 @@ export function toolBridgeHtml(html, pathname) {
 /** Short sha256 of assets/lp-tool-bridge.js; functions/lp-teacher-tools.test.mjs fails when it is stale. */
 export const TOOL_BRIDGE_VERSION = "c020d484";
 
-export function brandLabHtml(html, pathname) {
+/** The page as this host serves it, with the account bar every layout shares (account-bar.js). */
+export const brandLabHtml = (html, pathname) => accountBarHtml(brandHtml(html, pathname), pathname);
+
+function brandHtml(html, pathname) {
   if (isLpToolPath(pathname)) return toolBridgeHtml(html, pathname);
   // Front-layer pages carry their own title, canonical and share tags (tools/lp/site/layout.mjs).
   if (html.includes('<meta name="lp-front"')) return mathAtlasHtml(html, pathname);

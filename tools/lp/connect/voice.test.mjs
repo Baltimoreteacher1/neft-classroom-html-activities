@@ -63,14 +63,18 @@ function fixture() {
     [secondClassroom, otherTeacher],
   ]) {
     sqlite
-      .prepare("INSERT INTO connect_classroom VALUES (?,?,?,?,?,NULL)")
+      .prepare(
+        "INSERT INTO connect_classroom(id,teacher_id,name,grade_band,created_at,archived_at) VALUES (?,?,?,?,?,NULL)",
+      )
       .run(classId, teacherId, "Demo", "6-8", NOW);
   }
   sqlite
     .prepare("INSERT INTO connect_learner(id,alias,home_classroom_id,created_at) VALUES (?,?,?,?)")
     .run(learner, "Demo learner", classroomId, NOW);
   for (const classId of [classroomId, secondClassroom]) {
-    sqlite.prepare("INSERT INTO connect_membership VALUES (?,?)").run(classId, learner);
+    sqlite
+      .prepare("INSERT INTO connect_membership(classroom_id,learner_id) VALUES (?,?)")
+      .run(classId, learner);
   }
   sqlite
     .prepare("INSERT INTO connect_family_link VALUES (?,?,?)")

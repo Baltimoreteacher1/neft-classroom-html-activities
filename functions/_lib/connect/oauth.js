@@ -62,7 +62,13 @@ export function profileFromGoogle(profile, { anyDomain = false } = {}) {
   const domain = email.split("@")[1];
   const hosted = typeof profile.hd === "string" ? profile.hd.toLowerCase() : "";
   if (!anyDomain && domain !== "gmail.com" && hosted !== domain) return null;
-  return { sub: profile.sub, email, hosted };
+  // Google runs this mailbox, so the address itself can be trusted to say who this is.
+  return {
+    sub: profile.sub,
+    email,
+    hosted,
+    googleMailbox: domain === "gmail.com" || hosted === domain,
+  };
 }
 
 function permittedTeacher(env, profile) {
@@ -85,9 +91,24 @@ function redirect(location, cookies = []) {
 
 const callbackUrl = (url) => new URL(CALLBACK, url.origin).href;
 const clearState = () => cookie(OAUTH_COOKIE, "", 0);
-/** Where a teacher lands: the workspace account page, unless this site also runs classrooms. */
-const home = (env) => (holdsStudents(env) ? "/connect/" : "/strategies/account/");
-const failedCallback = (env) => redirect(`${home(env)}?auth=failed`, [clearState()]);
+/** Where a sign-in may return to. A fixed list: the address bar can never choose another place. */
+const RETURN = {
+  account: "/strategies/account/",
+  classroom: "/connect/classroom/",
+  family: "/connect/family/",
+  admin: "/connect/admin/",
+};
+const RETURN_COOKIE = "__Host-tlp-connect-return";
+/** Without a return place: the workspace account page, unless this site also runs the older classrooms. */
+function home(env, request) {
+  const name = request && env.CONNECT_ACCOUNTS === "1" ? requestCookie(request, RETURN_COOKIE) : "";
+  if (Object.hasOwn(RETURN, name ?? "")) return RETURN[name];
+  return holdsStudents(env) ? "/connect/" : RETURN.account;
+}
+const clearReturn = (request) =>
+  requestCookie(request, RETURN_COOKIE) ? [cookie(RETURN_COOKIE, "", 0)] : [];
+const failedCallback = (env, request) =>
+  redirect(`${home(env, request)}?auth=failed`, [clearState(), ...clearReturn(request)]);
 
 function decodeSegment(segment) {
   return JSON.parse(
@@ -163,7 +184,7 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
   if (request.method !== "GET" || !googleReady(env)) return error("unavailable", 404);
   // High enough for a whole school signing in from one address. A browser came here by a link, so it gets a page back.
   if (await limited(ctx, `oauth-${action === "start" ? "start" : "callback"}`, 400))
-    return failedCallback(env);
+    return failedCallback(env, request);
   if (action === "start") {
     const role = url.searchParams.get("role");
     if (!(role === "teacher" || role === "family") || !features[role]) {
@@ -193,14 +214,18 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
       code_challenge: base64url(await sha256(verifier)),
       code_challenge_method: "S256",
     });
-    return redirect(auth.href, [cookie(OAUTH_COOKIE, browser, 600)]);
+    const place = url.searchParams.get("return");
+    return redirect(auth.href, [
+      cookie(OAUTH_COOKIE, browser, 600),
+      ...(Object.hasOwn(RETURN, place ?? "") ? [cookie(RETURN_COOKIE, place, 600)] : []),
+    ]);
   }
   if (action !== "callback") return error("unavailable", 404);
   const state = url.searchParams.get("state");
   const browser = requestCookie(request, OAUTH_COOKIE);
   const code = url.searchParams.get("code");
   if (!isToken(state) || !isToken(browser) || !code || code.length > 2048)
-    return failedCallback(env);
+    return failedCallback(env, request);
   const flow = await get(
     db,
     "DELETE FROM connect_oauth WHERE state_hash=? AND browser_hash=? AND expires_at>? RETURNING role, verifier",
@@ -208,16 +233,16 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
     await hash(browser),
     now,
   );
-  if (!flow || !features[flow.role]) return failedCallback(env);
+  if (!flow || !features[flow.role]) return failedCallback(env, request);
   let profile;
   try {
     profile = await providerProfile(ctx, code, flow, fetcher);
   } catch (problem) {
     console.warn(JSON.stringify({ connect: "google-token", error: problem?.name || "Error" }));
-    return failedCallback(env);
+    return failedCallback(env, request);
   }
   if (!profile || (flow.role === "teacher" && !permittedTeacher(env, profile)))
-    return failedCallback(env);
+    return failedCallback(env, request);
   const emailHash = await privateHash(env, "connect-email", profile.email);
   const adult = await get(
     db,
@@ -230,10 +255,18 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
     now,
   );
   const next = await sessionInsert(db, flow.role, adult.id, now);
-  await db.batch(
-    session
-      ? [stmt(db, "DELETE FROM connect_session WHERE id=?", session.sessionId), next.statement]
-      : [next.statement],
-  );
-  return redirect(home(env), [clearState(), next.cookie]);
+  // The owner's workspace opens only for a session that proved an owner address just now (access.js requireOwner).
+  const owner =
+    env.CONNECT_ACCOUNTS === "1" &&
+    flow.role === "teacher" &&
+    profile.googleMailbox &&
+    list(env.CONNECT_OWNER_EMAILS).includes(profile.email);
+  await db.batch([
+    ...(session ? [stmt(db, "DELETE FROM connect_session WHERE id=?", session.sessionId)] : []),
+    next.statement,
+    ...(owner
+      ? [stmt(db, "INSERT INTO connect_owner_session VALUES (?,?)", next.sessionId, now)]
+      : []),
+  ]);
+  return redirect(home(env, request), [clearState(), ...clearReturn(request), next.cookie]);
 }

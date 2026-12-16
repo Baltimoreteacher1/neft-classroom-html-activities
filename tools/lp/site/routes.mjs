@@ -3,6 +3,7 @@ import { courtyardPage } from "./courtyard.mjs";
 
 import fs from "node:fs";
 import { pickerEntries } from "../../lib/language-registry.mjs";
+import { accountPages } from "./account-pages.mjs";
 import { aiSupportClientData, aiSupportHero, aiSupportPage } from "./ai-support-page.mjs";
 import { art } from "./atlas.mjs";
 import {
@@ -11,7 +12,6 @@ import {
   conferenceGuidePage,
   conferenceScoresData,
 } from "./conference-page.mjs";
-import { connectPage } from "./connect-page.mjs";
 import {
   areaHero,
   areaPage,
@@ -113,7 +113,7 @@ const homeHero = () => ({
     { t: "for the teachers who teach it.", k: "at.home.h1c" },
   ],
   lede: {
-    t: "Free, original language practice from Kindergarten through Grade 8: picture-rich, listen-first paths for K–3, four-skill practice for older grades, and classroom tools for teachers. No login. No student names or accounts.",
+    t: "Free, original language practice from Kindergarten through Grade 8: picture-rich, listen-first paths for K–3, four-skill practice for older grades, and classroom tools for teachers. No login needed.",
     k: "home.lede",
   },
   scene: "scene-home",
@@ -261,7 +261,7 @@ export function renderAll(data, assets) {
     path: "/",
     title: SITE.name,
     description:
-      "Free, original language practice from Kindergarten through Grade 8, including picture-rich K–3 learning paths, four-skill practice for older grades, and classroom tools. No login. No student names or accounts.",
+      "Free, original language practice from Kindergarten through Grade 8, including picture-rich K–3 learning paths, four-skill practice for older grades, and classroom tools. No login needed.",
     navKey: "",
     hero: homeHero(),
     body: home(data, assets),
@@ -279,7 +279,7 @@ export function renderAll(data, assets) {
     },
   });
 
-  add(connectPage());
+  for (const p of accountPages()) add(p);
 
   // Practice
   add(courtyardPage());

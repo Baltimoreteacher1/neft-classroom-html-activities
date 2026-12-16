@@ -1,5 +1,6 @@
 // Page shell: head, shared header navigation, breadcrumbs, footer with the disclaimer.
 import fs from "node:fs";
+import { BAR_HEAD, BAR_HTML } from "../../../functions/_lib/account-bar.js";
 import { alternates } from "../../../lp/assets/lang.js";
 import { lumaEntry } from "../../../lp/assets/luma/entry.js";
 import { heroBand } from "./atlas.mjs";
@@ -45,7 +46,6 @@ export const NAV = [
     i18n: "nav.families",
     label: "Families",
   },
-  { key: "connect", href: "/connect/", i18n: "nav.connect", label: "Connect" },
   { key: "help", href: "/access-practice-lab/site-guide", i18n: "nav.help", label: "Help" },
 ];
 
@@ -53,7 +53,6 @@ export const NAV = [
 export function audienceFor(navKey, path = "") {
   if (path.startsWith("/strategies/")) return "strategies";
   if (path.startsWith("/access-guide/families")) return "families";
-  if (navKey === "connect") return "connect";
   if (navKey === "practice") return "students";
   if (navKey === "tools" || navKey === "content" || navKey === "guide") return "teachers";
   return "";
@@ -281,6 +280,7 @@ ${hreflang}
 ${styles}
 <script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
+${raw(BAR_HEAD)}
 <script type="module" src="/lp/assets/site.js?v=${v.site}"></script>
 ${p.noSignals ? "" : raw('<script type="module" src="/shared/signals/client.js"></script>')}
 ${scripts}
@@ -288,6 +288,7 @@ ${ld}
 </head>
 <body${p.bodyClass ? raw(` class="${p.bodyClass}"`) : ""}>
 <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+${raw(BAR_HTML)}
 ${header(p.navKey, languages, p.path)}
 ${p.hero ? "" : breadcrumbs(p.crumbs)}
 <main id="main" tabindex="-1"${p.hero ? raw(' class="has-hero"') : ""}>
