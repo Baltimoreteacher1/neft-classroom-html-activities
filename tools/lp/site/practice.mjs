@@ -644,8 +644,8 @@ export function playlistPage() {
   return html`<div class="wrap">
 <div class="page-head"><span class="eyebrow" data-i18n="nav.practice">Practice</span><h1 data-pl-title><span data-i18n="playlist.title">Your practice playlist</span></h1><p class="lede" data-pl-note></p></div>
 <div data-pl-app>
-  <p class="empty" data-pl-loading data-i18n="playlist.loading">Opening your playlist…</p>
-  <div class="empty" data-pl-missing hidden><p data-i18n="playlist.missing">This link has no playlist in it. Ask your teacher for the link again.</p><p><a href="/practice/" data-i18n="playlist.browse">Browse all practice</a></p></div>
+  <p class="empty empty--loading" data-pl-loading data-i18n="playlist.loading">Opening your playlist…</p>
+  <div class="empty empty--alert" data-pl-missing hidden><p data-i18n="playlist.missing">This link has no playlist in it. Ask your teacher for the link again.</p><p><a href="/practice/" data-i18n="playlist.browse">Browse all practice</a></p></div>
   <div class="panel" data-pl-progress hidden>
     <p class="progress-label" data-pl-count></p>
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Playlist progress"><span data-pl-bar></span></div>

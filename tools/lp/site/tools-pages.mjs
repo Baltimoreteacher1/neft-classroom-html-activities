@@ -334,7 +334,7 @@ ${privacyNote()}
 export function gamePlayPage() {
   return html`<div class="wrap">
 <div class="page-head"><span class="eyebrow">Game</span><h1 data-game-title>Game</h1><p class="lede no-print" data-game-note>This game was shared as a link. Everything in it lives in the link itself.</p></div>
-<div class="preview-frame" data-game-root><p class="empty">Loading the game from the link… If nothing appears, the link may be incomplete. <a href="/tools/game-maker/">Make a game</a>.</p></div>
+<div class="preview-frame" data-game-root><p class="empty empty--loading">Loading the game from the link… If nothing appears, the link may be incomplete. <a href="/tools/game-maker/">Make a game</a>.</p></div>
 <p class="muted no-print">Play in pairs. One student chooses, the other says the answer in a full sentence. Then trade.</p>
 <p class="no-print section"><a class="btn secondary" href="/tools/game-maker/" data-edit-game>Edit this game</a></p>
 </div>`;

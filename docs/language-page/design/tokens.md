@@ -51,6 +51,14 @@ value changes.
 | Focus            | `--focus-ring`: 3px solid `--focus`, offset 2px                                                                                                                       |
 | Motion           | `--dur-1` 120ms, `--dur-2` 220ms, `--dur-3` 420ms; `--ease-out` for movement, `--ease-spring` for small confirmations; all off under `prefers-reduced-motion: reduce` |
 
+## States
+
+`.empty` is the one pattern for a list with nothing in it: a dashed sheet with a small mark, an optional `h2`/`h3`
+title, a sentence, and at most one next step. `.empty--loading` swaps the mark for a slow bar (still under reduced
+motion and the profile's motion setting); `.empty--alert` is for a link or file that could not be opened (amber
+sheet, exclamation mark). `hidden` still hides all three. `/styleguide/` shows them side by side. In print they lose
+the mark and the fill.
+
 ## Removed in the 2026-12-15 consolidation
 
 `--navy-2` (now `--harbor-700`), `--ease` (now `--ease-out`), the second `:root` block that defined
