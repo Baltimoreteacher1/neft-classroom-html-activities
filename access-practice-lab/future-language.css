@@ -3972,3 +3972,52 @@ html[data-a11y-motion="reduce"] [data-fl-fx-host] {
     display: none;
   }
 }
+
+/* One column edge: the level strip, breadcrumb, page and Luma box share the page's width and left edge. */
+body:has(.fl-page) :is(.my-level-strip, .crumbs, .dl-page, .panel:has(> [data-luma-handoff])) {
+  max-width: 78rem;
+  margin-inline: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+body:has(.fl-page) :is(.my-level-strip, .crumbs, .dl-page, .panel:has(> [data-luma-handoff])) { padding-inline: 1rem; }
+body:has(.fl-page) .panel:has(> [data-luma-handoff]) { border: 0; background: transparent; box-shadow: none; }
+body:has(.fl-page) .panel > [data-luma-handoff] { width: auto; max-width: 100%; }
+
+/* Page body shares the level strip's left edge. */
+.fl-page { padding-inline: 0; }
+
+/* "Practice a skill" filter: same chip as the verb row, one wrapped row under it. */
+.fl-domain-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  margin: -0.5rem 0 1.25rem;
+}
+.fl-domain-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 0.25rem;
+  color: var(--fl-muted);
+  font-weight: 600;
+}
+.fl-domain-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--fl-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--fl-navy);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.fl-domain-btn:hover { border-color: var(--fl-teal); }
+.fl-domain-btn.is-on { border-color: var(--fl-navy); background: var(--fl-navy); color: #ffffff; }
+.fl-domain-btn.is-on .fl-verb-n { background: #F2C15B; }
