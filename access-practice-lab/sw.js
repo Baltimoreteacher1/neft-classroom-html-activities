@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "05f86f26a597";
+const BUILD_HASH = "0cea8364986f";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=5f19e",
   "/access-practice-lab/home.css?v=21297",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=c8d9f",
   "/access-practice-lab/acc.css?v=5783d",
   "/access-practice-lab/studios.css?v=438a7",
-  "/access-practice-lab/src/main.js?v=6b2e3",
+  "/access-practice-lab/src/main.js?v=8fbee",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=75f76",
   "/access-practice-lab/src/util.js?v=20c92",
@@ -49,7 +49,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/voice-mic-stage.js?v=746fe",
   "/access-practice-lab/src/voice-mic-level.js?v=d9cbf",
   "/access-practice-lab/src/early/gate.js?v=f35d9",
-  "/access-practice-lab/src/wayfinding.js?v=d6ca3",
+  "/access-practice-lab/src/wayfinding.js?v=2d5f8",
   "/access-practice-lab/src/grade-bands.js?v=20428",
   "/access-practice-lab/src/sitemap.js?v=09026",
   "/access-practice-lab/src/studio-app.js?v=d58ef",
@@ -103,7 +103,6 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/postcard-store.js?v=12b58",
   "/access-practice-lab/src/intro/return-bar.js?v=b45ea",
   "/access-practice-lab/src/intro/data.js?v=b892b",
-  "/access-practice-lab/src/back-bar.js?v=0bb34",
   "/access-practice-lab/src/studio-video-mount.js?v=84d15",
   "/access-practice-lab/src/studio-video-routes.js?v=bdd08",
   "/access-practice-lab/src/fold.js?v=61a34",
@@ -230,7 +229,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/adventures.css?v=7b4ad",
   "/access-practice-lab/language-games.css?v=a8f3c",
   "/access-practice-lab/book-collab.css?v=38ea5",
-  "/access-practice-lab/wayfinding.css?v=57fb2",
+  "/access-practice-lab/wayfinding.css?v=2f9d4",
   "/access-practice-lab/arcade.css?v=277eb",
   "/access-practice-lab/arcade-od.css?v=656ce",
   "/access-practice-lab/play-arcade.css?v=eadf0",

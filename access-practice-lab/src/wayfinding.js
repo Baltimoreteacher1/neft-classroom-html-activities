@@ -7,7 +7,7 @@ import { BAND_INFO, isEarlyBand } from "./bands.js";
 import { GRADE_PICKS } from "./grade-bands.js";
 import { SECTION_BY_ID, SKILLS, locate, siblings } from "./sitemap.js";
 import { backLinkHTML } from "./components.js";
-import { BASE, html, icon, raw } from "./util.js";
+import { BASE, html, icon, raw, toHtml } from "./util.js";
 
 const HIDDEN_VIEWS = new Set([
   "home",
@@ -134,4 +134,21 @@ export function sectionBarHTML(ctx, I) {
       >${I.T("See all", "Ver todo")}<span aria-hidden="true"> →</span></a
     >
   </div>`;
+}
+
+// A Back control for pages that draw no breadcrumb trail (most student pages, hubs, doors, lobbies). With history it
+// steps back to the page the learner came from (main.js, data-nav-back); a learner who opened the link directly gets Home.
+
+
+const NO_BACK_VIEWS = new Set(["home", "students", "early", "session-done", "test", "assess"]);
+const OWN_BACK = ".crumbs, .acc-crumbs, .am-crumbs, [data-nav-back], [data-hub-back], [data-fl-bar-back], [data-fl-labback]";
+const inChrome = () => document.querySelector("#labSectionBar [data-nav-back]");
+
+export function mountBackFallback(root, route, I) {
+  root.querySelector(":scope > .back-bar")?.remove();
+  if (NO_BACK_VIEWS.has(route.view || "home") || root.querySelector(OWN_BACK) || inChrome()) return;
+  const bar = document.createElement("p");
+  bar.className = "back-bar no-print";
+  bar.innerHTML = toHtml(backLinkHTML(`${BASE}/`, I));
+  root.prepend(bar);
 }
