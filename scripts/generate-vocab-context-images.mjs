@@ -131,7 +131,8 @@ function round(n) {
 // Greedy word wrap at a given size. Returns null when the text needs more than
 // `maxLines`, which is how fitParagraph() searches for a size that fits.
 function wrapToLines(text, fontSize, maxLines) {
-  const words = String(text).split(/\s+/).filter(Boolean);
+  // A short bracket group stays whole: "6(x + 3)" split over two lines stops reading as one expression.
+  const words = String(text).match(/[^\s(]*\([^()]{1,10}\)\S*|\S+/g) ?? [];
   const lines = [];
   let cur = "";
   for (const word of words) {
@@ -463,12 +464,14 @@ export function conceptCards() {
       const term = (entry?.term ?? "").trim();
       if (!term || !entry.visual) continue;
       if (BESPOKE_TERMS.has(term.toLowerCase())) continue;
+      // A card a lesson names is always drawn, even when the term also has shared art: "Equivalent expressions" has
+      // both, and the named card went undrawn while the lesson showed another lesson's numbers.
+      const named = /\/(concept-[a-z0-9-]+)\.svg$/.exec(entry.image ?? "")?.[1];
       // Resolve WITHOUT the override: the question is whether this term has art
       // of its own, which must not change once we write the override back.
-      if (hasRealVocabImage(term)) continue;
+      if (!named && hasRealVocabImage(term)) continue;
       // A lesson whose example differs from the shared term's (6-8 Part II teaches the GCF of 24 and 36, 6-7 of 48 and 36)
       // names its own card in `image`; every other lesson takes the card named after the term.
-      const named = /\/(concept-[a-z0-9-]+)\.svg$/.exec(entry.image ?? "")?.[1];
       const slug = named ?? `concept-${slugify(term)}`;
       if (!byTerm.has(slug)) {
         byTerm.set(slug, {
