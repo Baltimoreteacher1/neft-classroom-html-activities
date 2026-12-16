@@ -3,8 +3,8 @@ import { Compass } from 'lucide-react';
 import { WorldQuestEmbed, type WorldQuestView } from './worldquest';
 
 const NAV_ITEMS: { id: WorldQuestView; label: string }[] = [
-  { id: 'explore', label: 'Explore' },
-  { id: 'missions', label: 'Missions' },
+  { id: 'explore', label: 'Map' },
+  { id: 'missions', label: 'All places' },
   { id: 'passport', label: 'Passport' },
   { id: 'teachers', label: 'Teachers' },
   { id: 'families', label: 'Families' },
@@ -36,8 +36,8 @@ export function App() {
         Skip to WorldQuest content
       </a>
 
-      {/* Strict 3-Zone Top Bar */}
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+      {/* Top bar: name and tabs */}
+      <header className="no-print top-0 z-30 md:sticky border-b border-slate-200 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 py-3 sm:px-6">
           {/* Zone 1: Brand Wordmark */}
           <button
@@ -71,15 +71,6 @@ export function App() {
               );
             })}
           </nav>
-
-          {/* Zone 3: Single Primary Action */}
-          <button
-            type="button"
-            onClick={() => setActiveView('missions')}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            Find a mission
-          </button>
         </div>
 
         {/* Mobile compact nav row */}
@@ -112,21 +103,12 @@ export function App() {
 
       <footer className="no-print mt-12 border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-slate-600 sm:px-6">
-          <div>
-            <p className="font-semibold text-slate-900">
-              WorldQuest: The Global Language Adventure
-            </p>
-            <p className="mt-0.5">
-              Built for additive integration into the Future of Language Learning section of
-              thelanguagepage.com. Practice indicators are formative and not official WIDA/ACCESS
-              scores.
-            </p>
-          </div>
+          <p>WorldQuest is practice. It is not an official WIDA or ACCESS score.</p>
           <a
             href="/access-practice-lab/future-language"
             className="inline-flex items-center gap-1.5 font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950"
           >
-            Back to Future of Language Learning
+            Back to the Future Language Lab
           </a>
         </div>
       </footer>

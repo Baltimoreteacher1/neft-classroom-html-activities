@@ -191,8 +191,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Grade Band</label>
+                <label htmlFor="wqt-1" className="block text-xs font-semibold text-slate-700">Grade Band</label>
                 <select
+                id="wqt-1"
                   value={filterBand}
                   onChange={(e) => setFilterBand(e.target.value as GradeBand | 'ALL')}
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -206,8 +207,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Academic Subject</label>
+                <label htmlFor="wqt-2" className="block text-xs font-semibold text-slate-700">Academic Subject</label>
                 <select
+                id="wqt-2"
                   value={filterSubject}
                   onChange={(e) => setFilterSubject(e.target.value as AcademicSubject | 'ALL')}
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -223,8 +225,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Select Mission</label>
+              <label htmlFor="wqt-3" className="block text-xs font-semibold text-slate-700">Select Mission</label>
               <select
+                id="wqt-3"
                 value={activeMission?.id ?? ''}
                 onChange={(e) => setSelectedMissionId(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -239,8 +242,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Class / Group Label</label>
+                <label htmlFor="wqt-4" className="block text-xs font-semibold text-slate-700">Class / Group Label</label>
                 <input
+                id="wqt-4"
                   type="text"
                   value={classLabel}
                   onChange={(e) => setClassLabel(e.target.value)}
@@ -248,10 +252,11 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="wqt-5" className="block text-xs font-semibold text-slate-700">
                   Target WIDA Scaffold Level
                 </label>
                 <select
+                id="wqt-5"
                   value={targetWida}
                   onChange={(e) => setTargetWida(Number(e.target.value) as WidaLevel)}
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
@@ -266,10 +271,11 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="wqt-6" className="block text-xs font-semibold text-slate-700">
                 Teacher Scaffold / Differentiation Note
               </label>
               <textarea
+                id="wqt-6"
                 rows={2}
                 value={customScaffoldNote}
                 onChange={(e) => setCustomScaffoldNote(e.target.value)}
@@ -339,7 +345,7 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">
+                      <p className="mt-1 font-mono text-xs text-slate-500">
                         Grades {item.targetGradeBand} · WIDA L{item.targetWidaLevel}
                       </p>
                       {item.customScaffoldNote && (
@@ -366,11 +372,11 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
           <div className="grid gap-3 sm:grid-cols-5">
             {Object.entries(state.domainCounts).map(([domain, count]) => (
               <div key={domain} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[11px] font-semibold uppercase text-slate-500">{domain}</p>
+                <p className="text-xs font-semibold uppercase text-slate-500">{domain}</p>
                 <p className="mt-1 font-mono text-xl font-bold text-slate-900 tabular-nums">
                   {count}
                 </p>
-                <p className="text-[11px] text-slate-500">practice sessions</p>
+                <p className="text-xs text-slate-500">practice sessions</p>
               </div>
             ))}
           </div>
@@ -426,8 +432,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Mission Title *</label>
+              <label htmlFor="wqt-7" className="block text-xs font-semibold text-slate-700">Mission Title *</label>
               <input
+                id="wqt-7"
                 required
                 type="text"
                 value={authorTitle}
@@ -437,8 +444,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">City *</label>
+              <label htmlFor="wqt-8" className="block text-xs font-semibold text-slate-700">City *</label>
               <input
+                id="wqt-8"
                 required
                 type="text"
                 value={authorCity}
@@ -448,8 +456,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Country *</label>
+              <label htmlFor="wqt-9" className="block text-xs font-semibold text-slate-700">Country *</label>
               <input
+                id="wqt-9"
                 required
                 type="text"
                 value={authorCountry}
@@ -462,8 +471,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
 
           <div className="grid gap-3 sm:grid-cols-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Continent</label>
+              <label htmlFor="wqt-10" className="block text-xs font-semibold text-slate-700">Continent</label>
               <select
+                id="wqt-10"
                 value={authorContinent}
                 onChange={(e) => setAuthorContinent(e.target.value as Continent)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -476,8 +486,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Grade Band</label>
+              <label htmlFor="wqt-11" className="block text-xs font-semibold text-slate-700">Grade Band</label>
               <select
+                id="wqt-11"
                 value={authorBand}
                 onChange={(e) => setAuthorBand(e.target.value as GradeBand)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -490,8 +501,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">WIDA Key Use</label>
+              <label htmlFor="wqt-12" className="block text-xs font-semibold text-slate-700">WIDA Key Use</label>
               <select
+                id="wqt-12"
                 value={authorKeyUse}
                 onChange={(e) => setAuthorKeyUse(e.target.value as WidaKeyUse)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -504,8 +516,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">TWR Strategy</label>
+              <label htmlFor="wqt-13" className="block text-xs font-semibold text-slate-700">TWR Strategy</label>
               <select
+                id="wqt-13"
                 value={authorTwr}
                 onChange={(e) => setAuthorTwr(e.target.value as TwrStrategy)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -528,8 +541,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
 
           <div className="grid gap-3 sm:grid-cols-5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Latitude</label>
+              <label htmlFor="wqt-14" className="block text-xs font-semibold text-slate-700">Latitude</label>
               <input
+                id="wqt-14"
                 type="text"
                 value={authorLat}
                 onChange={(e) => setAuthorLat(e.target.value)}
@@ -537,8 +551,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Longitude</label>
+              <label htmlFor="wqt-15" className="block text-xs font-semibold text-slate-700">Longitude</label>
               <input
+                id="wqt-15"
                 type="text"
                 value={authorLng}
                 onChange={(e) => setAuthorLng(e.target.value)}
@@ -546,8 +561,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Subject</label>
+              <label htmlFor="wqt-16" className="block text-xs font-semibold text-slate-700">Subject</label>
               <select
+                id="wqt-16"
                 value={authorSubject}
                 onChange={(e) => setAuthorSubject(e.target.value as AcademicSubject)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -560,8 +576,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Interest Tag</label>
+              <label htmlFor="wqt-17" className="block text-xs font-semibold text-slate-700">Interest Tag</label>
               <select
+                id="wqt-17"
                 value={authorInterest}
                 onChange={(e) => setAuthorInterest(e.target.value as InterestTag)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -574,8 +591,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Guide</label>
+              <label htmlFor="wqt-18" className="block text-xs font-semibold text-slate-700">Guide</label>
               <select
+                id="wqt-18"
                 value={authorGuide}
                 onChange={(e) => setAuthorGuide(e.target.value as GuideId)}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -591,8 +609,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Mission Briefing</label>
+              <label htmlFor="wqt-19" className="block text-xs font-semibold text-slate-700">Mission Briefing</label>
               <textarea
+                id="wqt-19"
                 rows={2}
                 value={authorBriefing}
                 onChange={(e) => setAuthorBriefing(e.target.value)}
@@ -601,10 +620,11 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="wqt-20" className="block text-xs font-semibold text-slate-700">
                 Listening Witness Script
               </label>
               <textarea
+                id="wqt-20"
                 rows={2}
                 value={authorAudioScript}
                 onChange={(e) => setAuthorAudioScript(e.target.value)}
@@ -616,8 +636,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Reading Source Excerpt</label>
+              <label htmlFor="wqt-21" className="block text-xs font-semibold text-slate-700">Reading Source Excerpt</label>
               <input
+                id="wqt-21"
                 type="text"
                 value={authorSourceExcerpt}
                 onChange={(e) => setAuthorSourceExcerpt(e.target.value)}
@@ -626,8 +647,9 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">TWR Kernel / Stem</label>
+              <label htmlFor="wqt-22" className="block text-xs font-semibold text-slate-700">TWR Kernel / Stem</label>
               <input
+                id="wqt-22"
                 type="text"
                 value={authorTwrStem}
                 onChange={(e) => setAuthorTwrStem(e.target.value)}
@@ -636,15 +658,14 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Key Vocabulary Word & Definition
-              </label>
+              <p className="block text-xs font-semibold text-slate-700">Key Vocabulary Word & Definition</p>
               <div className="mt-1 flex gap-2">
                 <input
                   type="text"
                   value={authorVocabWord}
                   onChange={(e) => setAuthorVocabWord(e.target.value)}
                   placeholder="Word"
+                  aria-label="Key vocabulary word"
                   className="w-1/3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                 />
                 <input
@@ -652,6 +673,7 @@ export const TeacherStudio: React.FC<TeacherStudioProps> = ({
                   value={authorVocabDef}
                   onChange={(e) => setAuthorVocabDef(e.target.value)}
                   placeholder="Student-friendly definition"
+                  aria-label="Student-friendly definition"
                   className="w-2/3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                 />
               </div>

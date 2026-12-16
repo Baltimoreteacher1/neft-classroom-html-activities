@@ -4,14 +4,15 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
+  Check,
   Compass,
   Headphones,
   Languages,
+  Lightbulb,
   Map as MapIcon,
-  MessageSquare,
   Mic,
   PenTool,
+  Plane,
   Play,
   Square,
   Volume2,
@@ -20,15 +21,19 @@ import type { WorldQuestAiAdapter } from '../aiClient';
 import { worldQuestAudio } from '../ambientAudio';
 import { WORLDQUEST_ASSETS } from '../assets';
 import { WORLDQUEST_GUIDES } from '../guidesAndInterests';
+import { WQ_LEVEL_EXTRAS } from '../levelExtras';
+import { useSpeech } from '../speech';
+import type { ExplorerProfile, WorldQuestMission } from '../types';
 import {
   GRADE_BAND_PROFILES,
   WIDA_LEVEL_PROFILES,
-  getLevelSupport,
   getEffectiveWidaLevel,
+  getLevelSupport,
 } from '../widaEngine';
-import { WQ_LEVEL_EXTRAS } from '../levelExtras';
-import type { ExplorerProfile, WorldQuestMission } from '../types';
-import { WorldGlobeMap } from './WorldGlobeMap';
+import { PhotoCredit, PlacePhoto } from './PlacePhoto';
+import { QuestionCard } from './QuestionCard';
+import { RouteMap } from './RouteMap';
+import { FlyIn } from './WorldMap';
 
 export interface MissionRunnerProps {
   mission: WorldQuestMission;
@@ -36,7 +41,6 @@ export interface MissionRunnerProps {
   completedIds: string[];
   profile: ExplorerProfile;
   aiAdapter: WorldQuestAiAdapter;
-  onToggleLightweight: (next: boolean) => void;
   onExit: () => void;
   /** Open another mission straight from the finish screen. */
   onOpenMission: (mission: WorldQuestMission) => void;
@@ -50,69 +54,62 @@ export interface MissionRunnerProps {
   }) => void;
 }
 
-type MissionStage = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+/** One job on each screen. `todo` is the single line that tells the student what to do there. */
+const STEPS = [
+  { name: 'Arrive', icon: Plane, todo: 'Look at the place. Listen to your guide.' },
+  { name: 'Map', icon: MapIcon, todo: 'Use the map tools. Then answer one question.' },
+  { name: 'Listen', icon: Headphones, todo: 'Play the message. Then answer one question.' },
+  { name: 'Read', icon: BookOpen, todo: 'Read the page. Then answer one question.' },
+  { name: 'Decide', icon: Compass, todo: 'Choose what your team will do.' },
+  { name: 'Speak', icon: Mic, todo: 'Say it out loud. Use your clues.' },
+  { name: 'Write', icon: PenTool, todo: 'Write your report. Use your clues.' },
+] as const;
+const DONE = STEPS.length;
 
-const STAGE_LABELS = [
-  '1. Briefing & Map',
-  '2. Listening Clue',
-  '3. Reading Source',
-  '4. Decision',
-  '5. Speaking Booth',
-  '6. TWR Writing',
-];
-
-function evaluateTwrDraft(
+/** Short notes about the draft that a student can act on. It checks form only, never whether an idea is right. */
+export function draftNotes(
   draft: string,
   strategy: WorldQuestMission['twrTask']['strategy'],
   targetTerms: string[]
-) {
+): { ok: boolean; text: string }[] {
   const clean = draft.trim();
   const words = clean ? clean.split(/\s+/).length : 0;
   const lower = clean.toLowerCase();
-  const hasBecause = /\bbecause\b/.test(lower);
-  const hasBut = /\bbut\b|\balthough\b|\bhowever\b/.test(lower);
-  const hasSo = /\bso\b|\btherefore\b|\bconsequently\b/.test(lower);
-  const hasComma = clean.includes(',');
-  const matchedTerms = targetTerms.filter((t) => lower.includes(t.toLowerCase()));
-
-  const notes: string[] = [];
-  if (words < 8) {
-    notes.push('Add more detail from your map or witness clues (aim for at least 10+ words).');
-  } else {
-    notes.push(`Strong draft length (${words} words) with clear mission focus.`);
-  }
-
+  const notes = [
+    words < 10
+      ? { ok: false, text: `You have ${words} ${words === 1 ? 'word' : 'words'}. Add a clue to make it longer.` }
+      : { ok: true, text: `You wrote ${words} words.` },
+  ];
   if (strategy === 'Because / But / So') {
-    const missing = [!hasBecause && 'because', !hasBut && 'but', !hasSo && 'so'].filter(Boolean);
-    if (missing.length === 0) {
-      notes.push('Complete Because / But / So synthesis detected — cause, contrast, and consequence are all present.');
-    } else {
-      notes.push(`Try strengthening your synthesis by adding: ${missing.join(', ')}.`);
-    }
+    const missing = ['because', 'but', 'so'].filter((w) => !new RegExp(`\\b${w}\\b`).test(lower));
+    notes.push(
+      missing.length
+        ? { ok: false, text: `Add a sentence with: ${missing.join(', ')}.` }
+        : { ok: true, text: 'You used because, but and so.' }
+    );
   } else if (strategy === 'Appositives & Combining') {
     notes.push(
-      hasComma
-        ? 'Comma punctuation detected — verify your appositive renames the noun clearly.'
-        : 'Add commas around your appositive phrase (for example: "City, a remarkable hub of ..., ...").'
+      clean.includes(',')
+        ? { ok: true, text: 'You used a comma. Check that it sits around the extra detail.' }
+        : { ok: false, text: 'Add a detail between commas, like this: “The city, a busy port, …”' }
     );
   } else if (strategy === 'Single-Paragraph Outline') {
-    const sentences = clean.split(/[.!?]+/).filter((s) => s.trim().length > 4).length;
+    const sentences = clean.split(/[.!?]+/).filter((x) => x.trim().length > 4).length;
     notes.push(
       sentences >= 3
-        ? `Multi-sentence paragraph structure detected (${sentences} sentences). Check that your closing sentence wraps up your claim.`
-        : 'Expand into at least 3 sentences: Topic Sentence, Supporting Evidence, and Concluding Sentence.'
+        ? { ok: true, text: `You wrote ${sentences} sentences.` }
+        : { ok: false, text: 'Write at least 3 sentences: your main idea, a clue, and an ending.' }
     );
   } else {
-    notes.push('Sentence Expansion check: confirm you added at least two details (Who, Where, When, or Why).');
+    notes.push({ ok: words >= 10, text: 'Check: did you say who, where, when or why?' });
   }
-
-  if (matchedTerms.length > 0) {
-    notes.push(`Academic vocabulary used: ${matchedTerms.join(', ')}.`);
-  } else {
-    notes.push(`Boost precision by weaving in one target term: ${targetTerms.join(', ')}.`);
-  }
-
-  return { words, notes, matchedTerms };
+  const used = targetTerms.filter((t) => lower.includes(t.toLowerCase()));
+  notes.push(
+    used.length
+      ? { ok: true, text: `Mission words you used: ${used.join(', ')}.` }
+      : { ok: false, text: `Try one mission word: ${targetTerms.join(', ')}.` }
+  );
+  return notes;
 }
 
 export const MissionRunner: React.FC<MissionRunnerProps> = ({
@@ -121,12 +118,11 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   completedIds,
   profile,
   aiAdapter,
-  onToggleLightweight,
   onExit,
   onOpenMission,
   onComplete,
 }) => {
-  const [stage, setStage] = useState<MissionStage>(0);
+  const [stage, setStage] = useState(0);
   // The next mission to offer: not yet stamped, same grade band first, in list order after this one.
   const nextMission = useMemo(() => {
     const at = allMissions.findIndex((m) => m.id === mission.id);
@@ -148,7 +144,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   const guidePortrait = WORLDQUEST_ASSETS[guide.portraitAsset];
   const gradeInfo = GRADE_BAND_PROFILES[profile.gradeBand];
 
-  const { effectiveLevel, fadedBy } = getEffectiveWidaLevel(
+  const { effectiveLevel } = getEffectiveWidaLevel(
     profile.widaLevel,
     completedIds.length,
     profile.autoFadeScaffolds
@@ -169,8 +165,8 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   const [showGlossary, setShowGlossary] = useState<boolean>(widaProfile.showCognatesByDefault);
 
   // Speech synthesis (Listening)
-  const [isSpeakingAudio, setIsSpeakingAudio] = useState(false);
   const [speechRate, setSpeechRate] = useState<number>(widaProfile.speechRate);
+  const voice = useSpeech(speechRate);
   const [showTranscript, setShowTranscript] = useState<boolean>(effectiveLevel <= 2);
 
   // Speaking recording & Gemini character interview
@@ -193,40 +189,20 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   const [aiStatusNote, setAiStatusNote] = useState<string | null>(null);
   const [aiHint, setAiHint] = useState<string | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (recordedUrl) {
-        URL.revokeObjectURL(recordedUrl);
-      }
-    };
-  }, [recordedUrl]);
+  useEffect(
+    () => () => {
+      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+    },
+    [recordedUrl]
+  );
 
-  const speakText = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = speechRate;
-    utter.lang = 'en-US';
-    utter.onstart = () => setIsSpeakingAudio(true);
-    utter.onend = () => setIsSpeakingAudio(false);
-    utter.onerror = () => setIsSpeakingAudio(false);
-    window.speechSynthesis.speak(utter);
-  };
-
-  const stopSpeech = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeakingAudio(false);
-    }
-  };
+  // Leaving a step stops the voice, so one screen never talks over the next.
+  useEffect(() => voice.stop, [stage]);
 
   const startRecording = async () => {
     setMicError(null);
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setMicError('Browser microphone recording is unavailable here. Practice aloud and use the Self-Review checklist below.');
+      setMicError('This device has no microphone here. Say it to a partner, then check the list.');
       return;
     }
     try {
@@ -249,7 +225,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
       recorder.start();
       setIsRecording(true);
     } catch {
-      setMicError('Microphone permission was declined or unavailable. You can still complete the speaking prompt and live character interview below.');
+      setMicError('The microphone is off. Say it to a partner, then check the list.');
     }
   };
 
@@ -282,9 +258,8 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
     if (res.ok && res.text) {
       setInterviewLog((prev) => [...prev, { role: 'character', text: res.text! }]);
     } else {
-      const fallbackReply = `${mission.listeningClue.speakerName} responds: "Great explorer question! Here in ${mission.city}, look closely at ${mission.vocab[0]?.word ?? 'our local evidence'}—${mission.listeningClue.audioScript.slice(0, 145)}..." (Offline expedition reply)`;
+      const fallbackReply = `I cannot answer new questions right now. Here is my message again: ${mission.listeningClue.audioScript}`;
       setInterviewLog((prev) => [...prev, { role: 'character', text: fallbackReply }]);
-      if (res.errorMessage) setAiStatusNote(res.errorMessage);
     }
     setAiBusy(false);
   };
@@ -326,22 +301,30 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
     if (res.ok && res.text) {
       setAiWritingFeedback(res.text);
     } else {
-      setAiStatusNote(
-        res.errorMessage ||
-          'Live AI coach is in offline mode. Built-in TWR structural diagnostics below remain active.'
-      );
+      setAiStatusNote('The writing coach is not available now. Use the checks above.');
     }
     setAiBusy(false);
   };
 
-  const selectedDecision =
-    mission.branchingDecision.choices.find((c) => c.id === selectedDecisionId) ??
-    mission.branchingDecision.choices[0];
+  const selectedDecision = mission.branchingDecision.choices.find((c) => c.id === selectedDecisionId) ?? null;
 
-  const draftFeedback = useMemo(
-    () => evaluateTwrDraft(writingDraft, mission.twrTask.strategy, mission.speakingTask.targetTerms),
+  const notes = useMemo(
+    () => draftNotes(writingDraft, mission.twrTask.strategy, mission.speakingTask.targetTerms),
     [writingDraft, mission.twrTask.strategy, mission.speakingTask.targetTerms]
   );
+  const hasWriting = writingDraft.trim().length > 0 && writingDraft.trim() !== mission.twrTask.stem.trim();
+
+  // A right answer becomes a clue. The clues stay in reach while the student decides, speaks and writes.
+  const answerText = (q: { options: { id: string; text: string; isCorrect: boolean }[] }, id: string | null) =>
+    q.options.find((o) => o.id === id && o.isCorrect)?.text ?? null;
+  const mapAnswer = mission.geoMathChallenge.question.options.find((o) => o.id === geoChoice && o.isCorrect);
+  const clues = [
+    // A bare "30 minutes" says nothing later on, so the map clue keeps its reason.
+    { name: 'Map clue', text: mapAnswer?.explanation ?? null, step: 1 },
+    { name: 'Listening clue', text: answerText(mission.listeningClue.question, listenChoice), step: 2 },
+    { name: 'Reading clue', text: answerText(mission.readingSource.question, readChoice), step: 3 },
+  ];
+  const found = clues.filter((c) => c.text).length;
 
   const speakingCompleted =
     Boolean(recordedUrl) ||
@@ -356,594 +339,342 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
     if (listenChoice) domainsCompleted.push('Listening');
     if (readChoice) domainsCompleted.push('Reading');
     if (speakingCompleted) domainsCompleted.push('Speaking');
-    if (writingDraft.trim().length > 0) domainsCompleted.push('Writing');
+    if (hasWriting) domainsCompleted.push('Writing');
 
     worldQuestAudio.playChime();
     onComplete({
       mission,
-      decisionChosen: selectedDecision.label,
-      evidenceCollected: selectedDecision.evidenceGained,
+      decisionChosen: selectedDecision?.label ?? 'No choice yet',
+      evidenceCollected: selectedDecision?.evidenceGained ?? '',
       writingDraft: writingDraft.trim() || mission.twrTask.stem,
       speakingCompleted,
       domainsCompleted,
     });
-    setStage(6);
+    setStage(DONE);
   };
 
-  return (
-    <div className="space-y-6" ref={topRef} style={{ scrollMarginTop: 72 }}>
-      {/* Top Expedition Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onExit}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All missions
-          </button>
-          <div>
-            <p className="text-xs font-semibold text-sky-800">
-              {stage < 6 ? `Step ${stage + 1} of 6 · ${STAGE_LABELS[stage].replace(/^\d+\.\s*/, '')}` : 'Mission complete'}
-              <span className="ml-2 font-normal text-slate-500">
-                {mission.city}, {mission.country}
-              </span>
-            </p>
-            <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">
-              {mission.title}
-            </h1>
-          </div>
-        </div>
+  const step = STEPS[stage];
+  const isStepDone = [
+    stage > 0,
+    Boolean(clues[0].text),
+    Boolean(clues[1].text),
+    Boolean(clues[2].text),
+    Boolean(selectedDecisionId),
+    speakingCompleted,
+    hasWriting,
+  ];
+  const story = profile.gradeBand === 'K-2' ? mission.k2AudioStory : mission.briefing;
+  const listenButton = (text: string, label = 'Listen') =>
+    voice.speaking === text ? (
+      <button type="button" className="wq-hear" onClick={voice.stop}>
+        <Square aria-hidden="true" /> Stop
+      </button>
+    ) : (
+      <button type="button" className="wq-hear" onClick={() => voice.speak(text)}>
+        <Volume2 aria-hidden="true" /> {label}
+      </button>
+    );
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-900">
-            Scaffold: L{effectiveLevel}
-            {fadedBy > 0 ? ` (Auto-faded +${fadedBy})` : ''}
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowGlossary((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-              showGlossary
-                ? 'border-emerald-700 bg-emerald-700 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <Languages className="h-3.5 w-3.5" />
-            Glossary ({mission.vocab.length})
-          </button>
-        </div>
-      </div>
-
-      {/* Stage Stepper */}
-      {stage < 6 && (
-        <nav aria-label="Mission steps" className="grid grid-cols-2 gap-2 sm:grid-cols-6">
-          {STAGE_LABELS.map((label, idx) => {
-            const active = stage === idx;
-            const past = stage > idx;
-            return (
-              <button
-                key={label}
-                type="button"
-                aria-current={active ? 'step' : undefined}
-                onClick={() => setStage(idx as MissionStage)}
-                className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
-                  active
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : past
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                {label}
+  const clueTray = (
+    <section className="wq-card wq-clues" aria-labelledby="wq-clues-title">
+      <h2 id="wq-clues-title" className="wq-h3">
+        Your clues ({found} of 3)
+      </h2>
+      <ul>
+        {clues.map((c) => (
+          <li key={c.name} className={c.text ? 'is-found' : ''}>
+            <strong>{c.name}</strong>
+            {c.text ? (
+              <span>{c.text}</span>
+            ) : (
+              <button type="button" className="wq-link" onClick={() => setStage(c.step)}>
+                Go back and find it
               </button>
-            );
-          })}
+            )}
+          </li>
+        ))}
+        {selectedDecision && (
+          <li className="is-found">
+            <strong>Your choice</strong>
+            <span>{selectedDecision.label}</span>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+
+  return (
+    <div className="wq-mission" ref={topRef} style={{ scrollMarginTop: 72 }}>
+      <header className="wq-bar">
+        <button type="button" onClick={onExit} className="wq-btn is-plain">
+          <ArrowLeft aria-hidden="true" /> All places
+        </button>
+        <h1>{mission.title}</h1>
+        <button type="button" aria-expanded={showGlossary} aria-controls="wq-words" onClick={() => setShowGlossary((v) => !v)} className="wq-btn is-plain">
+          <Languages aria-hidden="true" /> Words
+        </button>
+      </header>
+
+      {stage < DONE && (
+        <nav aria-label="Mission steps" className="wq-steps">
+          <ol>
+            {STEPS.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <li key={s.name}>
+                  <button
+                    type="button"
+                    aria-current={stage === i ? 'step' : undefined}
+                    aria-label={`Step ${i + 1}: ${s.name}${isStepDone[i] ? ', done' : ''}`}
+                    onClick={() => setStage(i)}
+                    className={`${stage === i ? 'is-on' : ''}${isStepDone[i] ? ' is-done' : ''}`}
+                  >
+                    <span>{isStepDone[i] && stage !== i ? <Check aria-hidden="true" /> : <Icon aria-hidden="true" />}</span>
+                    <b>{s.name}</b>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="wq-todo">
+            <strong>
+              Step {stage + 1} of {STEPS.length}: {step.name}.
+            </strong>{' '}
+            {step.todo}
+          </p>
         </nav>
       )}
 
-      {/* Optional Multilingual Glossary Drawer */}
-      {showGlossary && stage < 6 && (
-        <aside className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-emerald-900">
-              Multilingual Contextual Glossary & Cognates
-            </h2>
-            <span className="text-xs text-emerald-800">Click any word to hear pronunciation</span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+      {showGlossary && stage < DONE && (
+        <aside id="wq-words" className="wq-card wq-words" aria-label="Mission words">
+          <h2 className="wq-h3">Mission words</h2>
+          <ul>
             {mission.vocab.map((item) => (
-              <div
-                key={item.word}
-                className="rounded-xl border border-emerald-200/80 bg-white p-3 text-xs"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-semibold text-slate-900">
-                    {item.word}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => speakText(`${item.word}. ${item.definition}`)}
-                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200"
-                  >
-                    <Volume2 className="h-3 w-3" />
-                    Listen
-                  </button>
+              <li key={item.word}>
+                <div>
+                  <strong>{item.word}</strong>
+                  {listenButton(`${item.word}. ${item.definition}`)}
                 </div>
-                <p className="mt-1 text-slate-700">{item.definition}</p>
-                <p className="mt-1.5 text-[11px] text-slate-500">
-                  ES: <strong className="text-slate-700">{item.es}</strong> · FR:{' '}
-                  <strong className="text-slate-700">{item.fr}</strong> · AR:{' '}
-                  <strong className="text-slate-700">{item.ar}</strong>
+                <p>{item.definition}</p>
+                <p className="wq-note">
+                  <span lang="es">{item.es}</span> · <span lang="fr">{item.fr}</span> ·{' '}
+                  <span lang="ar" dir="rtl">
+                    {item.ar}
+                  </span>
                 </p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </aside>
       )}
 
-      {/* STAGE 0: Briefing, Map & Geospatial/Math Investigation */}
       {stage === 0 && (
-        <div className="space-y-5">
-          <div className="grid gap-5 lg:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2">
-              <div className="flex items-start gap-4">
-                <img
-                  src={guidePortrait.src}
-                  alt={guidePortrait.alt}
-                  className="h-16 w-16 shrink-0 rounded-xl object-cover object-top border border-slate-200"
-                />
-                <div>
-                  <p className="text-xs font-semibold text-sky-800">
-                    {guide.name} · {guide.role}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-800">
-                    {profile.gradeBand === 'K-2' ? mission.k2AudioStory : mission.briefing}
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        speakText(
-                          profile.gradeBand === 'K-2' ? mission.k2AudioStory : mission.briefing
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-                    >
-                      <Volume2 className="h-3.5 w-3.5" />
-                      Read Briefing Aloud
-                    </button>
-                    {isSpeakingAudio && (
-                      <button
-                        type="button"
-                        onClick={stopSpeech}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
-                      >
-                        Stop Audio
-                      </button>
-                    )}
-                    <span className="text-xs text-slate-500">
-                      {gradeInfo.name} · {mission.subjects.join(' · ')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-stone-50 p-5">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-600">
-                <MapIcon className="h-4 w-4 text-sky-700" />
-                Route Corridor
-              </p>
-              <p className="mt-2 font-display text-base font-semibold text-slate-900">
-                {mission.city} → {mission.routeTarget.name}
-              </p>
-              <p className="mt-1 text-xs text-slate-600">{mission.routeTarget.travelNote}</p>
-              <p className="mt-3 font-mono text-xs text-slate-700 tabular-nums">
-                Distance: ~{mission.routeTarget.approxDistanceKm} km · Elevation:{' '}
-                {mission.elevationMeters} m
-              </p>
-            </div>
-          </div>
-
-          <WorldGlobeMap
-            missions={allMissions}
-            selectedMission={mission}
-            completedIds={completedIds}
-            lightweightMode={profile.lightweightMapMode}
-            onToggleLightweight={onToggleLightweight}
-            focusMode="mission"
-            reducedMotion={profile.reducedMotion}
-          />
-
-          {/* Geospatial / Math Challenge */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="font-mono text-xs font-semibold uppercase text-sky-700">
-                  Geospatial & Math Investigation · {mission.geoMathChallenge.focus}
-                </p>
-                <p className="mt-1 text-sm text-slate-800">{mission.geoMathChallenge.prompt}</p>
-              </div>
-              <button
-                type="button"
-                onClick={requestAiHint}
-                disabled={aiBusy}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                {aiBusy ? 'Loading Hint…' : 'Need a Hint?'}
-              </button>
-            </div>
-
-            {aiHint && (
-              <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-950">
-                <strong>Guide Hint:</strong> {aiHint}
-              </p>
-            )}
-
-            <p className="mt-4 text-sm font-semibold text-slate-900">
-              {mission.geoMathChallenge.question.prompt}
+        <>
+          <FlyIn mission={mission}>
+            <PlacePhoto mission={mission} eager className="wq-fly-photo" />
+            <p className="wq-place">
+              <span>Welcome to</span> {mission.city}, {mission.country}
             </p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {mission.geoMathChallenge.question.options.map((opt) => {
-                const chosen = geoChoice === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setGeoChoice(opt.id)}
-                    className={`rounded-xl border p-3 text-left text-xs font-medium transition ${
-                      chosen
-                        ? opt.isCorrect
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
-                          : 'border-amber-500 bg-amber-50 text-amber-950'
-                        : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'
-                    }`}
-                  >
-                    {opt.text}
-                  </button>
-                );
-              })}
+          </FlyIn>
+          <section className="wq-card wq-guide">
+            <img src={guidePortrait.src} alt="" />
+            <div>
+              <h2 className="wq-h3">{guide.name}, your guide</h2>
+              <p className="wq-read">{story}</p>
+              {listenButton(story, 'Listen to the story')}
             </div>
-            {geoChoice && (
-              <p className="mt-3 text-xs text-slate-700">
-                {
-                  mission.geoMathChallenge.question.options.find((o) => o.id === geoChoice)
-                    ?.explanation
-                }
-              </p>
-            )}
-          </div>
-        </div>
+          </section>
+          <PhotoCredit missionId={mission.id} />
+        </>
       )}
 
-      {/* STAGE 1: Listening Witness Clue */}
       {stage === 1 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-sky-700">
-                <Headphones className="h-4 w-4" />
-                Listening Investigation · Field Witness
-              </p>
-              <h2 className="mt-1 font-display text-xl font-semibold text-slate-900">
-                {mission.listeningClue.speakerName} — {mission.listeningClue.speakerTitle}
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label htmlFor="wq-rate" className="text-xs font-medium text-slate-600">
-                Speed: {speechRate.toFixed(2)}×
-              </label>
-              <input
-                id="wq-rate"
-                type="range"
-                min={0.7}
-                max={1.1}
-                step={0.05}
-                value={speechRate}
-                onChange={(e) => setSpeechRate(Number(e.target.value))}
-                className="w-24 accent-sky-700"
-              />
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4 border border-slate-200">
-            <button
-              type="button"
-              onClick={() => speakText(mission.listeningClue.audioScript)}
-              className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800"
-            >
-              <Play className="h-4 w-4" />
-              Play Witness Audio
-            </button>
-            {isSpeakingAudio && (
-              <button
-                type="button"
-                onClick={stopSpeech}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
-              >
-                <Square className="h-3.5 w-3.5" />
-                Stop
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowTranscript((v) => !v)}
-              className="text-xs font-semibold text-sky-800 underline underline-offset-4"
-            >
-              {showTranscript ? 'Hide Transcript' : 'Show Audio Transcript'}
-            </button>
-          </div>
-
-          {showTranscript && (
-            <blockquote className="mt-4 rounded-xl border border-slate-200 bg-stone-50 p-4 text-sm leading-relaxed text-slate-800">
-              “{mission.listeningClue.audioScript}”
-            </blockquote>
-          )}
-
-          <div className="mt-5">
-            <p className="text-sm font-semibold text-slate-900">
-              {mission.listeningClue.question.prompt}
-            </p>
-            <div className="mt-3 space-y-2">
-              {mission.listeningClue.question.options.map((opt) => {
-                const chosen = listenChoice === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setListenChoice(opt.id)}
-                    className={`block w-full rounded-xl border p-3.5 text-left text-sm transition ${
-                      chosen
-                        ? opt.isCorrect
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
-                          : 'border-amber-500 bg-amber-50 text-amber-950'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    {opt.text}
+        <>
+          <RouteMap mission={mission} onSpeak={voice.speak} />
+          <QuestionCard
+            question={{ ...mission.geoMathChallenge.question }}
+            seed={`${mission.id}:map`}
+            chosen={geoChoice}
+            onChoose={setGeoChoice}
+            onSpeak={voice.speak}
+            hint={
+              <div className="wq-fact">
+                <p>{mission.geoMathChallenge.prompt}</p>
+                {aiHint ? (
+                  <p className="wq-hint">
+                    <Lightbulb aria-hidden="true" /> {aiHint}
+                  </p>
+                ) : (
+                  <button type="button" onClick={requestAiHint} disabled={aiBusy} className="wq-btn is-plain">
+                    <Lightbulb aria-hidden="true" /> {aiBusy ? 'Getting a hint…' : 'Give me a hint'}
                   </button>
-                );
-              })}
-            </div>
-            {listenChoice && (
-              <p className="mt-3 text-xs text-slate-700">
-                {
-                  mission.listeningClue.question.options.find((o) => o.id === listenChoice)
-                    ?.explanation
-                }
-              </p>
-            )}
-          </div>
-        </div>
+                )}
+              </div>
+            }
+          />
+        </>
       )}
 
-      {/* STAGE 2: Reading Primary / Scientific Source */}
       {stage === 2 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-sky-700">
-                <BookOpen className="h-4 w-4" />
-                Reading Investigation · {mission.readingSource.sourceType}
-              </p>
-              <h2 className="mt-1 font-display text-xl font-semibold text-slate-900">
-                {mission.readingSource.sourceTitle}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => speakText(mission.readingSource.excerpt)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              Read Source Aloud
-            </button>
-          </div>
-
-          <article className="mt-4 rounded-xl border border-slate-200 bg-stone-50 p-5 text-sm leading-7 text-slate-900">
-            {mission.readingSource.excerpt}
-          </article>
-
-          <div className="mt-5">
-            <p className="text-sm font-semibold text-slate-900">
-              {mission.readingSource.question.prompt}
-            </p>
-            <div className="mt-3 space-y-2">
-              {mission.readingSource.question.options.map((opt) => {
-                const chosen = readChoice === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setReadChoice(opt.id)}
-                    className={`block w-full rounded-xl border p-3.5 text-left text-sm transition ${
-                      chosen
-                        ? opt.isCorrect
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
-                          : 'border-amber-500 bg-amber-50 text-amber-950'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    {opt.text}
-                  </button>
-                );
-              })}
-            </div>
-            {readChoice && (
-              <p className="mt-3 text-xs text-slate-700">
-                {mission.readingSource.question.options.find((o) => o.id === readChoice)?.explanation}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* STAGE 3: Branching Expedition Decision */}
-      {stage === 3 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-amber-700">
-            <Compass className="h-4 w-4" />
-            Meaningful Choice · Field Consequence
-          </p>
-          <h2 className="mt-1 font-display text-xl font-semibold text-slate-900">
-            {mission.branchingDecision.dilemma}
-          </h2>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {mission.branchingDecision.choices.map((choice) => {
-              const active = selectedDecisionId === choice.id;
-              return (
-                <button
-                  key={choice.id}
-                  type="button"
-                  onClick={() => setSelectedDecisionId(choice.id)}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    active
-                      ? 'border-sky-700 bg-sky-50/70 ring-1 ring-sky-700'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <p className="font-mono text-[11px] font-semibold uppercase text-sky-800">
-                    {choice.skillFocus}
-                  </p>
-                  <p className="mt-1 font-display text-base font-semibold text-slate-900">
-                    {choice.label}
-                  </p>
-                  {active && (
-                    <div className="mt-3 border-t border-sky-200 pt-3 text-xs text-slate-800">
-                      <p>
-                        <strong>Outcome:</strong> {choice.consequence}
-                      </p>
-                      <p className="mt-1.5 font-semibold text-emerald-800">
-                        Evidence Added to Passport: {choice.evidenceGained}
-                      </p>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* STAGE 4: Speaking Booth & Live Character Interview */}
-      {stage === 4 && (
-        <div className="grid gap-5 lg:grid-cols-2">
-          {/* Audio Recorder & Self-Review */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-sky-700">
-              <Mic className="h-4 w-4" />
-              Speaking Booth · Record & Self-Review
-            </p>
-            <p className="mt-2 text-xs text-slate-600">{mission.speakingTask.scenario}</p>
-            <p className="mt-2 text-sm font-semibold text-slate-900">
-              {mission.speakingTask.prompt}
-            </p>
-
-            <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-              <span className="font-semibold text-slate-600">Target terms:</span>
-              {mission.speakingTask.targetTerms.map((term) => (
-                <span
-                  key={term}
-                  className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-slate-800"
-                >
-                  {term}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {!isRecording ? (
-                <button
-                  type="button"
-                  onClick={startRecording}
-                  className="inline-flex items-center gap-2 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
-                >
-                  <Mic className="h-3.5 w-3.5" />
-                  Record Voice Report
+        <>
+          <section className="wq-card wq-witness">
+            <PlacePhoto mission={mission} decorative className="wq-strip" />
+            <h2 className="wq-h2">A message from {mission.listeningClue.speakerName}</h2>
+            <p className="wq-note">{mission.listeningClue.speakerTitle}</p>
+            <div className="wq-player">
+              {voice.speaking === mission.listeningClue.audioScript ? (
+                <button type="button" className="wq-btn is-main is-big" onClick={voice.stop}>
+                  <Square aria-hidden="true" /> Stop
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={stopRecording}
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
-                >
-                  <Square className="h-3.5 w-3.5" />
-                  Stop Recording
+                <button type="button" className="wq-btn is-main is-big" onClick={() => voice.speak(mission.listeningClue.audioScript)}>
+                  <Play aria-hidden="true" /> Play the message
                 </button>
               )}
+              <div className="wq-speeds" role="group" aria-label="Voice speed">
+                {[
+                  { name: 'Slow', rate: 0.75 },
+                  { name: 'Normal', rate: 0.95 },
+                ].map((s) => (
+                  <button
+                    key={s.name}
+                    type="button"
+                    aria-pressed={s.name === 'Slow' ? speechRate < 0.85 : speechRate >= 0.85}
+                    onClick={() => setSpeechRate(s.rate)}
+                    className="wq-btn is-plain"
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="wq-link" aria-expanded={showTranscript} onClick={() => setShowTranscript((v) => !v)}>
+                {showTranscript ? 'Hide the words' : 'Show the words'}
+              </button>
             </div>
+            {showTranscript && <blockquote className="wq-read">“{mission.listeningClue.audioScript}”</blockquote>}
+          </section>
+          <QuestionCard question={mission.listeningClue.question} seed={`${mission.id}:listen`} chosen={listenChoice} onChoose={setListenChoice} onSpeak={voice.speak} />
+        </>
+      )}
 
-            {micError && (
-              <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">{micError}</p>
+      {stage === 3 && (
+        <>
+          <article className="wq-card wq-source">
+            <p className="wq-note">{mission.readingSource.sourceType}</p>
+            <h2 className="wq-h2">{mission.readingSource.sourceTitle}</h2>
+            <p className="wq-read">{mission.readingSource.excerpt}</p>
+            {listenButton(mission.readingSource.excerpt)}
+          </article>
+          <QuestionCard question={mission.readingSource.question} seed={`${mission.id}:read`} chosen={readChoice} onChoose={setReadChoice} onSpeak={voice.speak} />
+        </>
+      )}
+
+      {stage === 4 && (
+        <>
+          <section className="wq-card" aria-labelledby="wq-decide-title">
+            <div className="wq-ask">
+              <h2 id="wq-decide-title" className="wq-h2">
+                {mission.branchingDecision.dilemma}
+              </h2>
+              {listenButton(`${mission.branchingDecision.dilemma} ${mission.branchingDecision.choices.map((c) => c.label).join('. Or, ')}`)}
+            </div>
+            <div className="wq-choices">
+              {mission.branchingDecision.choices.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={selectedDecisionId === c.id}
+                  onClick={() => setSelectedDecisionId(c.id)}
+                  className={`wq-option${selectedDecisionId === c.id ? ' is-picked' : ''}`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <div aria-live="polite">
+              {selectedDecision && (
+                <div className="wq-reply is-picked">
+                  <Compass aria-hidden="true" />
+                  <p>
+                    <strong>What happened:</strong> {selectedDecision.consequence}
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+          {clueTray}
+        </>
+      )}
+
+      {stage === 5 && (
+        <>
+          <section className="wq-card" aria-labelledby="wq-speak-title">
+            <p className="wq-note">{mission.speakingTask.scenario}</p>
+            <div className="wq-ask">
+              <h2 id="wq-speak-title" className="wq-h2">
+                {mission.speakingTask.prompt}
+              </h2>
+              {listenButton(mission.speakingTask.prompt)}
+            </div>
+            {levelSupport.frames.length > 0 && effectiveLevel <= 4 && (
+              <ul className="wq-frames">
+                {levelSupport.frames.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
             )}
-
+            <p className="wq-terms">
+              Words to use:{' '}
+              {mission.speakingTask.targetTerms.map((t) => (
+                <b key={t}>{t}</b>
+              ))}
+            </p>
+            {isRecording ? (
+              <button type="button" onClick={stopRecording} className="wq-btn is-main is-big">
+                <Square aria-hidden="true" /> Stop recording
+              </button>
+            ) : (
+              <button type="button" onClick={startRecording} className="wq-btn is-main is-big">
+                <Mic aria-hidden="true" /> {recordedUrl ? 'Record again' : 'Record my voice'}
+              </button>
+            )}
+            {micError && <p className="wq-hint">{micError}</p>}
             {recordedUrl && (
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <p className="mb-1.5 text-xs font-semibold text-slate-700">
-                  Play Back Your Field Recording (stored locally in this browser tab only)
-                </p>
-                <audio controls src={recordedUrl} className="w-full" />
+              <div className="wq-player">
+                <audio controls src={recordedUrl} aria-label="Your recording" />
+                <p className="wq-note">Only you can hear this. It stays on this page and is not sent anywhere.</p>
               </div>
             )}
-
-            <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">
-              <p className="text-xs font-semibold text-slate-700">Self-Review Checklist</p>
+            <fieldset className="wq-checks">
+              <legend>Check yourself</legend>
               {[
-                { key: 'clearVoice', label: 'I spoke clearly at a steady pace.' },
-                { key: 'usedTerm', label: 'I used at least one mission vocabulary word.' },
-                { key: 'answeredPrompt', label: 'I supported my statement with a clue from the mission.' },
+                { key: 'clearVoice', label: 'I spoke slowly and clearly.' },
+                { key: 'usedTerm', label: 'I used a mission word.' },
+                { key: 'answeredPrompt', label: 'I used a clue.' },
               ].map((item) => (
-                <label key={item.key} className="flex items-center gap-2 text-xs text-slate-700">
+                <label key={item.key}>
                   <input
                     type="checkbox"
                     checked={selfChecks[item.key as keyof typeof selfChecks]}
-                    onChange={(e) =>
-                      setSelfChecks((prev) => ({ ...prev, [item.key]: e.target.checked }))
-                    }
-                    className="h-4 w-4 rounded border-slate-300 accent-sky-700"
+                    onChange={(e) => setSelfChecks((prev) => ({ ...prev, [item.key]: e.target.checked }))}
                   />
                   {item.label}
                 </label>
               ))}
-            </div>
-          </div>
-
-          {/* Interactive Character Interview (Gemini Proxy + Offline Fallback) */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-emerald-700">
-              <MessageSquare className="h-4 w-4" />
-              Interview {mission.listeningClue.speakerName}
-            </p>
-            <p className="mt-1 text-xs text-slate-600">
-              Ask a follow-up question in English to gather deeper context for your report.
-            </p>
-
-            <div className="mt-3 flex-1 space-y-2.5 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50 p-3 min-h-[180px] max-h-[260px]">
-              {interviewLog.length === 0 ? (
-                <p className="text-xs text-slate-500">
-                  Try asking: “What evidence should I notice first in {mission.city}?”
+            </fieldset>
+          </section>
+          {clueTray}
+          <details className="wq-fold">
+            <summary>Ask {mission.listeningClue.speakerName} a question</summary>
+            <p className="wq-note">This is a computer character, not a real person. Do not type your name or other private facts.</p>
+            <div className="wq-chat" aria-live="polite">
+              {interviewLog.map((msg, i) => (
+                <p key={i} className={msg.role === 'student' ? 'is-me' : ''}>
+                  {msg.text}
                 </p>
-              ) : (
-                interviewLog.map((msg, i) => (
-                  <div
-                    key={i}
-                    className={`rounded-lg p-2.5 text-xs leading-relaxed ${
-                      msg.role === 'student'
-                        ? 'ml-8 bg-sky-700 text-white'
-                        : 'mr-6 border border-slate-200 bg-white text-slate-800'
-                    }`}
-                  >
-                    {msg.text}
-                  </div>
-                ))
-              )}
+              ))}
             </div>
-
-            <div className="mt-3 flex gap-2">
+            <div className="wq-chat-row">
               <input
                 type="text"
                 value={interviewInput}
@@ -951,276 +682,156 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') sendCharacterInterview();
                 }}
-                placeholder={`Ask ${mission.listeningClue.speakerName} a question…`}
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-sky-600 focus:outline-none"
+                aria-label={`Your question for ${mission.listeningClue.speakerName}`}
+                placeholder="What should I look at first?"
               />
-              <button
-                type="button"
-                disabled={aiBusy || !interviewInput.trim()}
-                onClick={sendCharacterInterview}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-45"
-              >
-                {aiBusy ? 'Sending…' : 'Ask'}
+              <button type="button" disabled={aiBusy || !interviewInput.trim()} onClick={sendCharacterInterview} className="wq-btn is-main">
+                {aiBusy ? 'Wait…' : 'Ask'}
               </button>
             </div>
-          </div>
-        </div>
+          </details>
+        </>
       )}
 
-      {/* STAGE 5: TWR Writing Performance Task */}
-      {stage === 5 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-sky-700">
-                <PenTool className="h-4 w-4" />
-                Writing Studio · TWR Strategy: {mission.twrTask.strategy}
-              </p>
-              <h2 className="mt-1 font-display text-xl font-semibold text-slate-900">
+      {stage === 6 && (
+        <>
+          {clueTray}
+          <section className="wq-card" aria-labelledby="wq-write-title">
+            <div className="wq-ask">
+              <h2 id="wq-write-title" className="wq-h2">
                 {mission.twrTask.prompt}
               </h2>
+              {listenButton(mission.twrTask.prompt)}
             </div>
-            <span className="text-xs text-slate-500">
-              Target: {gradeInfo.targetWritingLength}
-            </span>
-          </div>
-
-          {/* Leveled WIDA supports: frames, word bank and a model for this learner's level */}
-          <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50/60 p-4">
-            <p className="text-xs text-slate-700">
-              <strong>Kernel / Starter:</strong> {mission.twrTask.stem}
+            <p className="wq-note">Your goal: {gradeInfo.targetWritingLength}</p>
+            <p className="wq-fact">
+              <strong>Start with this:</strong> {mission.twrTask.stem}
             </p>
-            <button
-              type="button"
-              aria-expanded={showLevelHelp}
-              aria-controls="wqLevelHelp"
-              onClick={() => setShowLevelHelp((v) => !v)}
-              className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-sky-700 bg-white px-3.5 py-2 text-sm font-semibold text-sky-900 hover:bg-sky-100"
-            >
-              <Languages className="h-4 w-4" />
-              {showLevelHelp ? 'Hide help' : 'Need help? Show frames for my level'}
+            <button type="button" aria-expanded={showLevelHelp} aria-controls="wqLevelHelp" onClick={() => setShowLevelHelp((v) => !v)} className="wq-btn is-plain">
+              <Lightbulb aria-hidden="true" /> {showLevelHelp ? 'Hide help' : 'Help me write'}
             </button>
             {showLevelHelp && (
-              <div id="wqLevelHelp" className="mt-3 space-y-3 text-sm text-slate-800">
-                <p className="text-xs font-bold uppercase tracking-wide text-sky-900">
-                  {levelSupport.bandLabel} · {levelSupport.frameKind} ({mission.widaKeyUse})
-                </p>
-                <ul className="space-y-1.5">
-                  {levelSupport.frames.map((frame, i) => (
-                    <li key={i} className="flex flex-wrap items-center gap-2">
-                      <span className="flex-1">{frame}</span>
-                      <button
-                        type="button"
-                        onClick={() => speakText(frame.replace(/_{2,}/g, 'blank'))}
-                        aria-label={`Listen: ${frame}`}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-white text-slate-700 hover:bg-slate-100"
-                      >
-                        <Volume2 className="h-4 w-4" />
-                      </button>
-                      {levelSupport.band === '3-4' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setWritingDraft((d) => `${d}${d && !d.endsWith(' ') ? ' ' : ''}${frame.replace(/\s*…$/, '')} `)
-                          }
-                          className="min-h-[44px] rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                          Use starter
+              <div id="wqLevelHelp" className="wq-help">
+                <h3 className="wq-h3">{levelSupport.frameKind}</h3>
+                <ul className="wq-frames">
+                  {levelSupport.frames.map((frame) => (
+                    <li key={frame}>
+                      <span>{frame}</span>
+                      <span className="wq-frame-tools">
+                        <button type="button" className="wq-hear" aria-label={`Listen: ${frame}`} onClick={() => voice.speak(frame.replace(/_{2,}/g, 'blank'))}>
+                          <Volume2 aria-hidden="true" />
                         </button>
-                      )}
+                        {levelSupport.band !== '5-6' && (
+                          <button
+                            type="button"
+                            className="wq-btn is-plain"
+                            onClick={() => setWritingDraft((d) => `${d}${d && !/\s$/.test(d) ? ' ' : ''}${frame.replace(/\s*…$/, '')} `)}
+                          >
+                            Use this
+                          </button>
+                        )}
+                      </span>
                     </li>
                   ))}
                 </ul>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-sky-900">Word bank</p>
-                  <dl className="mt-1 grid gap-2 sm:grid-cols-2">
-                    {levelSupport.wordBank.map((w) => (
-                      <div key={w.word} className="rounded-lg border border-sky-100 bg-white p-2 text-xs">
-                        <dt className="font-semibold text-slate-900">
-                          {w.word}{' '}
-                          <span lang="es" className="font-normal italic text-slate-600">
-                            ({w.es})
-                          </span>
-                        </dt>
-                        <dd className="mt-0.5 text-slate-700">{w.definition}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
+                <h3 className="wq-h3">Word bank</h3>
+                <dl className="wq-bank">
+                  {levelSupport.wordBank.map((w) => (
+                    <div key={w.word}>
+                      <dt>
+                        {w.word} <span lang="es">({w.es})</span>
+                      </dt>
+                      <dd>{w.definition}</dd>
+                    </div>
+                  ))}
+                </dl>
                 {levelSupport.model && (
-                  <div>
-                    <button
-                      type="button"
-                      aria-expanded={showLevelModel}
-                      onClick={() => setShowLevelModel((v) => !v)}
-                      className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      {showLevelModel ? 'Hide model' : 'Show a model for my level'}
+                  <>
+                    <button type="button" aria-expanded={showLevelModel} onClick={() => setShowLevelModel((v) => !v)} className="wq-btn is-plain">
+                      {showLevelModel ? 'Hide the example' : 'Show an example'}
                     </button>
                     {showLevelModel && (
-                      <p className="mt-2 rounded-lg bg-white p-3 text-sm leading-relaxed">
-                        {levelSupport.model}
-                        <span className="mt-1 block text-xs text-slate-500">
-                          Use it as a guide, then write your own idea in your own words.
-                        </span>
+                      <p className="wq-fact">
+                        {levelSupport.model} <em>Now write your own idea in your own words.</em>
                       </p>
                     )}
-                  </div>
+                  </>
                 )}
-                <p className="text-[11px] text-slate-500">
-                  Spanish glosses are machine-assisted and need native review. Practice supports, not WIDA scores.
-                </p>
               </div>
             )}
-          </div>
 
-          <textarea
-            rows={5}
-            value={writingDraft}
-            onChange={(e) => setWritingDraft(e.target.value)}
-            placeholder="Write your field report here using evidence from the map, witness, and source…"
-            aria-label="Mission writing journal draft"
-            className="mt-4 w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed text-slate-900 focus:border-sky-600 focus:outline-none"
-          />
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={aiBusy || !writingDraft.trim()}
-                onClick={requestAiWritingCoach}
-                className="rounded-lg border border-sky-700 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100 disabled:opacity-45"
-              >
-                {aiBusy ? 'Reviewing…' : 'Get AI Writing Coach Feedback'}
+            <label htmlFor="wq-report" className="wq-h3">
+              My report
+            </label>
+            <textarea id="wq-report" rows={7} value={writingDraft} onChange={(e) => setWritingDraft(e.target.value)} placeholder="Write here…" />
+            <ul className="wq-notes" aria-label="Checks for your writing">
+              {notes.map((n) => (
+                <li key={n.text} className={n.ok ? 'is-ok' : ''}>
+                  {n.ok ? <Check aria-hidden="true" /> : <PenTool aria-hidden="true" />} {n.text}
+                </li>
+              ))}
+            </ul>
+            <div className="wq-row">
+              {listenButton(writingDraft, 'Hear my writing')}
+              <button type="button" disabled={aiBusy || !hasWriting} onClick={requestAiWritingCoach} className="wq-btn is-plain">
+                {aiBusy ? 'Reading…' : 'Ask the writing coach'}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowExemplar((v) => !v)}
-                className="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                {showExemplar ? 'Hide Mentor Exemplar' : 'Compare Mentor Exemplar'}
+              <button type="button" aria-expanded={showExemplar} onClick={() => setShowExemplar((v) => !v)} className="wq-btn is-plain">
+                {showExemplar ? 'Hide the finished report' : 'Compare with a finished report'}
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={finishMission}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
-            >
-              <Award className="h-4 w-4" />
-              Stamp Passport & Complete Mission
-            </button>
-          </div>
-
-          {showExemplar && (
-            <div className="mt-4 rounded-xl border border-slate-200 bg-stone-50 p-4 text-xs leading-relaxed text-slate-800">
-              <p className="font-semibold text-slate-900">Mentor Exemplar ({mission.twrTask.strategy}):</p>
-              <p className="mt-1">{mission.twrTask.mentorExemplar}</p>
+            <div aria-live="polite">
+              {(aiWritingFeedback || aiStatusNote) && <p className="wq-fact">{aiWritingFeedback || aiStatusNote}</p>}
             </div>
-          )}
-
-          {/* Deterministic Built-in Diagnostics + Optional Gemini Feedback */}
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                Built-In TWR Structural Check
-              </p>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
-                {draftFeedback.notes.map((n, i) => (
-                  <li key={i}>• {n}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                Formative Writing Coach
-              </p>
-              {aiWritingFeedback ? (
-                <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-800">
-                  {aiWritingFeedback}
-                </p>
-              ) : (
-                <p className="mt-2 text-xs text-slate-500">
-                  {aiStatusNote ||
-                    'Click "Get AI Writing Coach Feedback" for WIDA-aligned praise and one focused revision tip.'}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
+            {showExemplar && <p className="wq-fact">{mission.twrTask.mentorExemplar}</p>}
+            <p className="wq-note">Spanish words are a computer draft and need a check by a Spanish speaker. This is practice, not a WIDA score.</p>
+          </section>
+        </>
       )}
 
-      {/* STAGE 6: Mission Complete Celebration */}
-      {stage === 6 && (
-        <div className="rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-sm sm:p-8">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" />
-          <p className="mt-3 font-mono text-xs font-bold uppercase tracking-wider text-emerald-800">
-            Passport Stamp Earned · {mission.stampCode}
+      {stage === DONE && (
+        <section className="wq-card wq-finish">
+          <PlacePhoto mission={mission} decorative className="wq-strip" />
+          <p className="wq-stamp">
+            <Award aria-hidden="true" /> {mission.stampCode}
           </p>
-          <h2 className="mt-1 font-display text-3xl font-semibold text-slate-900">
-            Mission Accomplished: {mission.city}
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
-            You earned the <strong>{mission.badgeName}</strong> badge, archived{' '}
-            <strong>{selectedDecision.evidenceGained}</strong>, and saved your writing report to your
-            Global Explorer Journal.
+          <h2>You finished {mission.city}!</h2>
+          <p className="wq-read">
+            You earned the <strong>{mission.badgeName}</strong> stamp. Your report is in your Passport.
           </p>
-
-          <div className="mx-auto mt-6 max-w-lg rounded-xl border border-slate-200 bg-stone-50 p-4 text-left text-xs text-slate-700">
-            <p className="font-semibold text-slate-900">Family Conversation Spark (Home Extension):</p>
-            <p className="mt-1">{mission.familyExtension[profile.homeLanguage] || mission.familyExtension.en}</p>
+          <div className="wq-fact">
+            <strong>Talk about it at home:</strong> {mission.familyExtension[profile.homeLanguage] || mission.familyExtension.en}
           </div>
-
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={onExit}
-              className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-            >
-              Choose another mission
-            </button>
+          <div className="wq-row">
             {nextMission && (
-              <button
-                type="button"
-                onClick={() => onOpenMission(nextMission)}
-                className="rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300"
-              >
-                Next: {nextMission.title} →
+              <button type="button" onClick={() => onOpenMission(nextMission)} className="wq-btn is-main is-big">
+                Next place: {nextMission.city} <ArrowRight aria-hidden="true" />
               </button>
             )}
+            <button type="button" onClick={onExit} className="wq-btn is-plain is-big">
+              Back to the map
+            </button>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Bottom Step Navigation: stays on screen, names where Back and Next go */}
-      {stage < 6 && (
-        <div className="no-print sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-white/95 p-3 shadow-lg backdrop-blur-xs">
-          <button
-            type="button"
-            disabled={stage === 0}
-            onClick={() => setStage((s) => Math.max(0, s - 1) as MissionStage)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back{stage > 0 ? `: ${STAGE_LABELS[stage - 1].replace(/^\d+\.\s*/, '')}` : ''}
-          </button>
-          <span className="hidden text-xs font-semibold text-slate-500 sm:inline">
-            Step {stage + 1} of 6
-          </span>
-          {stage < 5 ? (
-            <button
-              type="button"
-              onClick={() => setStage((s) => Math.min(5, s + 1) as MissionStage)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-            >
-              Next: {STAGE_LABELS[stage + 1].replace(/^\d+\.\s*/, '')}
-              <ArrowRight className="h-4 w-4" />
+      {stage < DONE && (
+        <div className="wq-next no-print">
+          {stage > 0 ? (
+            <button type="button" onClick={() => setStage((s) => s - 1)} className="wq-btn is-plain">
+              <ArrowLeft aria-hidden="true" /> Back
             </button>
           ) : (
-            <span className="text-right text-xs text-slate-600">
-              Last step. Finish your writing, then stamp your passport above.
-            </span>
+            <span />
+          )}
+          {stage < DONE - 1 ? (
+            <button type="button" onClick={() => setStage((s) => s + 1)} className="wq-btn is-main is-big">
+              Next: {STEPS[stage + 1].name} <ArrowRight aria-hidden="true" />
+            </button>
+          ) : (
+            <button type="button" onClick={finishMission} className="wq-btn is-main is-big">
+              <Award aria-hidden="true" /> Get my stamp
+            </button>
           )}
         </div>
       )}

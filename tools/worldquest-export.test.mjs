@@ -222,3 +222,47 @@ test("Writing Studio supports change with the learner's WIDA level, for every mi
         );
   }
 });
+
+test("every place has a real photo with a credit, and its map pins sit inside the picture", async () => {
+  const { runnerImport } = await import("vite");
+  const base = `${root}scripts/app-exports/worldquest/src/worldquest/`;
+  const load = async (f) =>
+    (await runnerImport(`${base}${f}`, { configFile: false, logLevel: "silent" })).module;
+  const { PLACES } = await load("places.ts");
+  const { WORLDQUEST_MISSIONS } = await load("missions.ts");
+  const art = `${root}${WQ_OUT}/src/assets`;
+  for (const m of WORLDQUEST_MISSIONS) {
+    const p = PLACES[m.id];
+    assert.ok(p?.alt.length > 20 && p.credit, `${m.id}: alt text and credit`);
+    assert.match(p.license, /^(CC0|CC BY(-SA)? \d|Public domain)/, `${m.id}: open licence`);
+    assert.match(p.source, /^https:\/\/commons\.wikimedia\.org\//, `${m.id}: source`);
+    assert.ok(statSync(`${art}/places/${m.id}.webp`).size < 400_000, `${m.id}: photo size`);
+    if (!p.map) {
+      assert.equal(
+        m.continent,
+        "Antarctica",
+        `${m.id}: only Antarctic places have no satellite map`,
+      );
+      continue;
+    }
+    assert.ok(statSync(`${art}/maps/${m.id}.webp`).size < 400_000, `${m.id}: map size`);
+    for (const v of [...p.map.start, ...p.map.goal])
+      assert.ok(v > 5 && v < 95, `${m.id}: pin ${v}`);
+    // North is up, so a goal above the start must be named as north, and one to the right as east.
+    const [dx, dy] = [p.map.goal[0] - p.map.start[0], p.map.start[1] - p.map.goal[1]];
+    if (/north/.test(p.direction)) assert.ok(dy > 0, `${m.id}: ${p.direction}`);
+    if (/south/.test(p.direction)) assert.ok(dy < 0, `${m.id}: ${p.direction}`);
+    if (/east/.test(p.direction)) assert.ok(dx > 0, `${m.id}: ${p.direction}`);
+    if (/west/.test(p.direction)) assert.ok(dx < 0, `${m.id}: ${p.direction}`);
+  }
+});
+
+test("the right answer is not always in the same place, and students see no setup notes", () => {
+  const card = read("scripts/app-exports/worldquest/src/worldquest/components/QuestionCard.tsx");
+  assert.match(card, /shuffled\(question\.options, seed\)/);
+  const bundle = readdirSync(`${root}${WQ_OUT}/assets`)
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => read(`${WQ_OUT}/assets/${f}`))
+    .join("");
+  assert.doesNotMatch(bundle, /GOOGLE_MAPS|maps\.googleapis|JS SDK/);
+});

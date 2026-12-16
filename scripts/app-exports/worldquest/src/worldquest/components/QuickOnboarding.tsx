@@ -211,7 +211,7 @@ export const QuickOnboarding: React.FC<QuickOnboardingProps> = ({
                     <p className="mt-2 font-display text-sm font-semibold text-slate-900">
                       {guide.name}
                     </p>
-                    <p className="text-[11px] text-slate-600">{guide.role}</p>
+                    <p className="text-xs text-slate-600">{guide.role}</p>
                   </button>
                 );
               })}
@@ -243,7 +243,7 @@ export const QuickOnboarding: React.FC<QuickOnboardingProps> = ({
                     }`}
                   >
                     <p className="text-xs font-bold text-slate-900">{prof.label}</p>
-                    <p className="mt-1 text-[11px] leading-snug text-slate-600">
+                    <p className="mt-1 text-xs leading-snug text-slate-600">
                       {prof.independenceNote}
                     </p>
                   </button>

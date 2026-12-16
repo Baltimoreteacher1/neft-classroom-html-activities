@@ -96,13 +96,13 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
             </div>
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-sky-700">
-                Global Explorer Passport · Grades {profile.gradeBand}
+                My Passport · Grades {profile.gradeBand}
               </p>
               <h1 className="mt-0.5 font-display text-2xl font-semibold text-slate-900">
                 {profile.codename}
               </h1>
               <p className="mt-1 text-xs text-slate-600">
-                {GRADE_BAND_PROFILES[profile.gradeBand].name} · Guide: {guide.name} · Active Scaffold: WIDA Level{' '}
+                {GRADE_BAND_PROFILES[profile.gradeBand].name} · Guide: {guide.name} · Help level{' '}
                 {effectiveLevel}
                 {fadedBy > 0 ? ` (auto-faded +${fadedBy})` : ''}
               </p>
@@ -116,7 +116,7 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              {editingProfile ? 'Close Settings' : 'Customize Explorer'}
+              {editingProfile ? 'Close Settings' : 'Change my settings'}
             </button>
             <button
               type="button"
@@ -124,7 +124,7 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
             >
               <Download className="h-3.5 w-3.5" />
-              Export Journal JSON
+              Save my journal file
             </button>
           </div>
         </div>
@@ -132,26 +132,26 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
         {/* Metrics Strip */}
         <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-4">
           <div>
-            <p className="text-xs text-slate-500">Missions Completed</p>
+            <p className="text-xs text-slate-500">Places</p>
             <p className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {state.completedMissionIds.length}
-              <span className="text-sm font-normal text-slate-400"> / {totalMissionsCount}</span>
+              <span className="text-sm font-normal text-slate-600"> / {totalMissionsCount}</span>
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Passport Stamps</p>
+            <p className="text-xs text-slate-500">Stamps</p>
             <p className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {collectedStamps.length}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Evidence Collected</p>
+            <p className="text-xs text-slate-500">Clues</p>
             <p className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {collectedEvidence.length}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Badges Unlocked</p>
+            <p className="text-xs text-slate-500">Badges</p>
             <p className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {unlockedBadges.length}
             </p>
@@ -282,17 +282,17 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="font-display text-lg font-semibold text-slate-900">
-            5-Domain Practice Growth
+            What I practiced
           </h2>
           <p className="mt-1 text-xs text-slate-500">{WIDA_DISCLAIMER}</p>
 
           <div className="mt-4 space-y-3">
             {[
-              { label: 'Listening Clues', count: domainCounts.listening, color: 'bg-sky-600' },
-              { label: 'Speaking Reports', count: domainCounts.speaking, color: 'bg-emerald-600' },
-              { label: 'Reading Sources', count: domainCounts.reading, color: 'bg-indigo-600' },
-              { label: 'TWR Writing Drafts', count: domainCounts.writing, color: 'bg-amber-600' },
-              { label: 'Geospatial & Math', count: domainCounts.geography, color: 'bg-rose-600' },
+              { label: 'Listening', count: domainCounts.listening, color: 'bg-sky-600' },
+              { label: 'Speaking', count: domainCounts.speaking, color: 'bg-emerald-600' },
+              { label: 'Reading', count: domainCounts.reading, color: 'bg-teal-600' },
+              { label: 'Writing', count: domainCounts.writing, color: 'bg-amber-600' },
+              { label: 'Maps and math', count: domainCounts.geography, color: 'bg-rose-600' },
             ].map((item) => (
               <div key={item.label}>
                 <div className="flex justify-between text-xs font-medium text-slate-700">
@@ -313,12 +313,12 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-slate-900">
             <Stamp className="h-5 w-5 text-amber-700" />
-            Passport Stamps & Badges
+            My stamps and badges
           </h2>
 
           <div className="mt-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Stamps Collected ({collectedStamps.length})
+              Stamps ({collectedStamps.length})
             </p>
             {collectedStamps.length === 0 ? (
               <p className="mt-2 text-xs text-slate-500">
@@ -340,7 +340,7 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
 
           <div className="mt-5 border-t border-slate-100 pt-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Explorer Badges ({unlockedBadges.length})
+              Badges ({unlockedBadges.length})
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {unlockedBadges.map((badge) => (
@@ -358,7 +358,7 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
           {collectedEvidence.length > 0 && (
             <div className="mt-5 border-t border-slate-100 pt-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Field Evidence Vault ({collectedEvidence.length})
+                My clues ({collectedEvidence.length})
               </p>
               <ul className="mt-2 space-y-1 text-xs text-slate-700">
                 {collectedEvidence.map((ev) => (
@@ -378,7 +378,7 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-slate-900">
             <BookMarked className="h-5 w-5 text-sky-700" />
-            Personal Exploration Journal ({journalEntries.length})
+            My reports ({journalEntries.length})
           </h2>
 
           {!confirmReset ? (
@@ -388,7 +388,7 @@ export const ExplorerPassport: React.FC<ExplorerPassportProps> = ({
               className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-rose-700"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset Local Progress
+              Erase my progress
             </button>
           ) : (
             <div className="flex items-center gap-2">
