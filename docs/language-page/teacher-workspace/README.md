@@ -11,6 +11,7 @@ Free, no account, on this device. Everything a teacher types or imports stays in
 | `/strategies/lesson/` | Turns slides, a document, a PDF, a curriculum row or an activity into a lesson; edits, previews, teaches, shares | `pages/lesson.js`, `lesson/` |
 | `/strategies/week/` | Plans five days, copies student links, notes how it went, carries work into next week | `pages/week.js`, `week-model.js` |
 | `/strategies/curriculum/` | Imports a scope, checks it, maps its language, updates it later | `pages/curriculum.js`, `curriculum/` |
+| `/strategies/downloads/` | Saves a week packet, conference kit set or family letter set as one Word file or PDF | `pages/downloads.js`, `bundle-model.js` |
 | `/strategies/packs/` | Weekly packs. Empty in production until a person approves one | `pages/packs.js` |
 | `/practice/lesson/` and two sample lessons | What students play, with no sign-in | `pages/lesson-play.js`, `lesson/player.js` |
 | `/strategies/account/` | Membership. Local preview only; no route in production | `tools/lp/workspace/client/` (moved out of the published folder; move it back to launch) |

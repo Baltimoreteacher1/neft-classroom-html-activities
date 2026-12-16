@@ -1,13 +1,8 @@
-// Bundled exports for the preview account page: a week packet, a conference-kit set and a family-letter set.
+// Bundled downloads for /strategies/downloads/: a week packet, a conference-kit set and a family-letter set.
 // Pure: no DOM, no imports, so node tests read exactly what a teacher downloads. Each builder returns the document
 // model that makeDocx() in /lp/assets/strategies/export.bundle.js already takes ({title, filename, sections}), and
 // docHtml() turns the same model into the print sheet, so the Word file and the PDF never disagree.
 // Only the block kinds makeDocx already knows are used: h, p, list, checklist.
-
-/** The capability the server reports. Without it, and without a signed-in account, nothing here is shown. */
-export const BUNDLE_CAPABILITY = "bundle_exports";
-export const bundlesVisible = (me) =>
-  Boolean(me?.ok !== false && me?.signedIn && me.capabilities?.includes(BUNDLE_CAPABILITY));
 
 export const LETTER_LANGS = Object.freeze(["en", "es", "fr"]);
 
@@ -30,7 +25,7 @@ export function weekPacket(week, T) {
   const total = days.reduce((n, d) => n + d.items.length, 0);
   const overview = {
     heading: text(week.name),
-    meta: [T("ss.acct.bun.week.count", { n: total })],
+    meta: [T("ss.bun.week.count", { n: total })],
     blocks: [
       ...(text(week.note) ? [{ k: "p", cls: "note", text: text(week.note) }] : []),
       {
@@ -38,7 +33,7 @@ export function weekPacket(week, T) {
         items: days.map((d) =>
           d.items.length
             ? `${d.label}: ${d.items.map((i) => text(i.title)).join("; ")}`
-            : `${d.label}: ${T("ss.acct.bun.week.free")}`,
+            : `${d.label}: ${T("ss.bun.week.free")}`,
         ),
       },
     ],
@@ -53,7 +48,7 @@ export function weekPacket(week, T) {
             ? [
                 {
                   k: "p",
-                  text: [i.support, i.minutes ? T("ss.acct.bun.week.min", { n: i.minutes }) : ""]
+                  text: [i.support, i.minutes ? T("ss.bun.week.min", { n: i.minutes }) : ""]
                     .filter(Boolean)
                     .join(" · "),
                 },
@@ -62,10 +57,10 @@ export function weekPacket(week, T) {
           ...(i.href ? [{ k: "p", text: i.href }] : []),
           ...(text(i.note) ? [{ k: "p", cls: "note", text: text(i.note) }] : []),
         ])
-      : [{ k: "p", text: T("ss.acct.bun.week.free") }],
+      : [{ k: "p", text: T("ss.bun.week.free") }],
   }));
   return {
-    title: T("ss.acct.bun.week.docTitle", { name: text(week.name) }),
+    title: T("ss.bun.week.docTitle", { name: text(week.name) }),
     filename: `week-packet-${slug(week.weekOf || week.name)}`,
     sections: [overview, ...dayPages],
   };
@@ -81,7 +76,7 @@ export function letterSet({ templates, lang, values = {}, merge, langName = lang
   const safe = { ...values, studentName: "" };
   const letters = templates.filter((x) => x.kind === "informational");
   return {
-    title: T("ss.acct.bun.letters.docTitle", { lang: langName }),
+    title: T("ss.bun.letters.docTitle", { lang: langName }),
     filename: `family-letters-${lang}`,
     sections: letters.map((x, n) => ({
       heading: x.title[lang] || x.title.en,
@@ -111,18 +106,18 @@ export function conferenceSet(data, bands, T) {
       pageBreakBefore: n > 0,
       blocks: [
         { k: "p", cls: "note", text: `${data.title.es} · ${b.label.es}`, lang: "es" },
-        { k: "h", text: T("ss.acct.bun.conf.flow") },
+        { k: "h", text: T("ss.bun.conf.flow") },
         ...b.flow.flatMap((f) => [{ k: "p", strong: true, text: pair(f.title) }, ...both(f.text)]),
         ...b.subjects.flatMap((s) => [
           { k: "h", text: pair(s.name) },
           ...both(s.focus),
           { k: "checklist", items: s.questions.map(pair) },
         ]),
-        { k: "h", text: T("ss.acct.bun.conf.phrases") },
+        { k: "h", text: T("ss.bun.conf.phrases") },
         { k: "list", items: b.phrases.map(pair) },
-        { k: "h", text: T("ss.acct.bun.conf.bring") },
+        { k: "h", text: T("ss.bun.conf.bring") },
         { k: "checklist", items: b.bring.map(pair) },
-        { k: "h", text: T("ss.acct.bun.conf.rights") },
+        { k: "h", text: T("ss.bun.conf.rights") },
         { k: "list", items: b.rights.map(pair) },
       ],
     })),
@@ -138,7 +133,7 @@ function blockHtml(b) {
     case "h":
       return `<h3>${esc(b.text)}</h3>`;
     case "p": {
-      const cls = [b.cls === "note" ? "acct-sheet-alt" : "", b.strong ? "acct-sheet-strong" : ""]
+      const cls = [b.cls === "note" ? "bun-sheet-alt" : "", b.strong ? "bun-sheet-strong" : ""]
         .filter(Boolean)
         .join(" ");
       return `<p${cls ? ` class="${cls}"` : ""}${langAttr(b)}>${esc(b.text)}</p>`;
@@ -146,7 +141,7 @@ function blockHtml(b) {
     case "list":
       return `<ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
     case "checklist":
-      return `<ul class="acct-sheet-check">${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+      return `<ul class="bun-sheet-check">${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
     default:
       throw new Error(`bundle: unknown block ${b.k}`);
   }
@@ -157,10 +152,10 @@ export function docHtml(doc) {
   return doc.sections
     .map(
       (s) =>
-        `<section class="acct-sheet-part${s.pageBreakBefore ? " acct-sheet-break" : ""}"><h2>${esc(s.heading)}</h2>${(
+        `<section class="bun-sheet-part${s.pageBreakBefore ? " bun-sheet-break" : ""}"><h2>${esc(s.heading)}</h2>${(
           s.meta || []
         )
-          .map((m) => `<p class="acct-sheet-meta">${esc(m)}</p>`)
+          .map((m) => `<p class="bun-sheet-meta">${esc(m)}</p>`)
           .join("")}${(s.blocks || []).map(blockHtml).join("")}</section>`,
     )
     .join("");

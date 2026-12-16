@@ -18,7 +18,7 @@ Public practice, family pages, printed resources and the on-device workspace nev
 | Tables | `tools/lp/workspace/migrations/` (binding `WORKSPACE_DB`, separate from Connect) |
 | Metering (AI drafts, narration) | `functions/_lib/workspace/meter.js` |
 | Narrate my text | `functions/_lib/workspace/narration.js`, `tools/lp/workspace/client/pages/acct-narrate.js`, table `workspace_narration` (migration `0005_narration.sql`) |
-| Bundled downloads | `tools/lp/workspace/client/pages/acct-bundle-model.js`, `acct-bundles.js`, `client/conference-set.json` (generated) |
+| Bundled downloads | Free public page `/strategies/downloads/`, not a paid extra: `lp/assets/strategies/bundle-model.js`, `pages/downloads.js`, `conference-set.json` (generated) |
 | Account page | `tools/lp/site/account-page.mjs`, `lp/assets/strategies/pages/account.js`, `acct-*.js` |
 | Tests, pretend provider, preview API | `tools/lp/workspace/` |
 
@@ -62,7 +62,7 @@ Rows are keyed by Connect's random adult id. No name, email address or student r
 
 Plans map to named capabilities. There are no ranks. A grant comes from one of three sources: a subscription, staff, or a school seat. The subscription row and the seat row are themselves the grant; only staff grants have a table of their own, so no copy can fall out of step.
 
-`expanded_packs` is reported but nothing checks it yet. `team_library`, `bundle_exports` and `narration` are checked only by the features that need them, and each of those features is preview-only (see the switches).
+`expanded_packs` and `bundle_exports` are reported but nothing checks them. `team_library` and `narration` are checked only by the features that need them, and each of those features is preview-only (see the switches).
 
 ### Monthly allowances
 
@@ -166,7 +166,7 @@ Draft routes never give a unit back: a reply that the output guard blocks, that 
 
 ## Bundled downloads
 
-A card on the preview account page. It exists only when accounts are on (`WORKSPACE_ENABLED` and its needs, preview only, because the account page is built only for the preview) **and** `GET me` lists `bundle_exports`. Signed out, accounts off, production, or a signed-in teacher whose plan lacks it: the card is not in the page. In the free beta (entitlements off) everyone has it, and nothing on it mentions a price.
+A free public page, `/strategies/downloads/`, since 2026-12-16 (it was a card on the preview account page). No sign-in, no switch and no server call. The `bundle_exports` capability is still listed in `benefits.js` but nothing checks it.
 
 | Bundle | Contents | Word | PDF |
 | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ A card on the preview account page. It exists only when accounts are on (`WORKSP
 
 - Built in the browser from what is already there; nothing is sent to the server. Word files use `makeDocx` from `lp/assets/strategies/export.bundle.js` (the same function as every other Word download); the PDF is the same model as a print sheet with the Word file's type and spacing (Arial 12 pt, 6 pt after paragraphs, one page break per section). "PDF" means the browser's print window and Save as PDF; there is no PDF library in the browser.
 - `conference-set.json` comes from `tools/lp/conference-kit/model.mjs`, the model the printed guides use: `node tools/lp/workspace/build-bundle-data.mjs` writes it, `--check` and `bundles.test.mjs` fail when it is stale.
-- Every single-item export is unchanged: the week page's print, the letters page, the conference kit's own Word and PDF files, and Strategy Studio's Word and PowerPoint downloads. Nothing under `lp/` or `functions/` names a bundle (a test checks).
+- Every single-item export is unchanged: the week page's print, the letters page, the conference kit's own Word and PDF files, and Strategy Studio's Word and PowerPoint downloads.
 - Known limit: the Word files carry no document language (the shared `makeDocx` does not set one), and a browser-printed PDF is tagged only if the browser tags it.
 
 ## Narrate my text

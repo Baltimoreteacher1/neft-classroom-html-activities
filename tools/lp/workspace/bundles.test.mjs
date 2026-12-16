@@ -1,21 +1,18 @@
-// B5: bundled exports. The builders are the same module the account page loads; the Word file is made by the same
+// B5: bundled exports. The builders are the same module /strategies/downloads/ loads; the Word file is made by the same
 // makeDocx the shared export bundle is built from, and read back here.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { inflateRawSync } from "node:zlib";
-import { mergeLetter } from "../../../lp/assets/strategies/engine.js";
-import { makeDocx } from "../strategies/client-export.mjs";
-import { conferenceSetData, OUTPUT, serialize } from "./build-bundle-data.mjs";
 import {
-  bundlesVisible,
   conferenceSet,
   docHtml,
   letterSet,
   weekPacket,
-} from "./client/pages/acct-bundle-model.js";
-import { STAFF_SECRET, world } from "./world.mjs";
+} from "../../../lp/assets/strategies/bundle-model.js";
+import { mergeLetter } from "../../../lp/assets/strategies/engine.js";
+import { makeDocx } from "../strategies/client-export.mjs";
+import { conferenceSetData, OUTPUT, serialize } from "./build-bundle-data.mjs";
 
 const ROOT = new URL("../../../", import.meta.url).pathname;
 const T = (key, params = {}) => `${key}${Object.keys(params).length ? JSON.stringify(params) : ""}`;
@@ -59,44 +56,6 @@ const week = {
   ],
 };
 
-test("visible only to a signed-in account that reports bundle_exports", () => {
-  assert.equal(bundlesVisible(null), false);
-  assert.equal(bundlesVisible({ ok: true, signedIn: false }), false);
-  assert.equal(bundlesVisible({ ok: true, signedIn: true, capabilities: ["ai_drafting"] }), false);
-  assert.equal(
-    bundlesVisible({ ok: false, signedIn: true, capabilities: ["bundle_exports"] }),
-    false,
-  );
-  assert.equal(
-    bundlesVisible({ ok: true, signedIn: true, capabilities: ["bundle_exports"] }),
-    true,
-  );
-});
-
-test("the server reports bundle_exports only where a bundle may be shown", async () => {
-  const w = await world();
-  const teacher = await w.person("teacher");
-  // Entitlements on, no grant: no bundles, and the page has nothing to show.
-  assert.equal(bundlesVisible({ ok: true, ...(await w.access(teacher)) }), false);
-  await w.call("staff/grant", {
-    headers: { "X-Workspace-Staff": STAFF_SECRET },
-    body: { teacherId: teacher.id, plan: "teacher", days: 30, reason: "pilot" },
-  });
-  assert.equal(bundlesVisible({ ok: true, ...(await w.access(teacher)) }), true);
-  // Free beta (entitlements off): everything, with nothing about money.
-  const beta = await world({ WORKSPACE_ENTITLEMENTS: undefined });
-  const b = await beta.access(await beta.person("teacher"));
-  assert.equal(bundlesVisible({ ok: true, ...b }), true);
-  assert.equal(b.billing?.testMode, true); // billing is its own switch; bundles never read it
-  // Production, or accounts off: no account part at all, so the card cannot exist.
-  for (const env of [{ WORKSPACE_ENV: "production", WORKSPACE_ENABLED: undefined }, {}]) {
-    const off = await world({ WORKSPACE_ENABLED: undefined, ...env });
-    const config = await off.call("config");
-    assert.equal(config.data.account, false);
-    assert.equal((await off.call("me")).status, 404);
-  }
-});
-
 test("week packet: an overview, then one page per school day with every item", () => {
   const doc = weekPacket(week, T);
   assert.equal(doc.filename, "week-packet-2026-12-14");
@@ -109,10 +68,10 @@ test("week packet: an overview, then one page per school day with every item", (
   const monday = doc.sections[1].blocks.map((b) => b.text);
   assert.deepEqual(monday, [
     "Story map",
-    'With pictures · ss.acct.bun.week.min{"n":15}',
+    'With pictures · ss.bun.week.min{"n":15}',
     "https://x.test/a",
   ]);
-  assert.deepEqual(doc.sections[2].blocks, [{ k: "p", text: "ss.acct.bun.week.free" }]);
+  assert.deepEqual(doc.sections[2].blocks, [{ k: "p", text: "ss.bun.week.free" }]);
   assert.equal(doc.sections[3].blocks.at(-1).text, "Pairs");
   assert.ok(blocks(doc).every((b) => KNOWN.has(b.k)));
 });
@@ -173,7 +132,7 @@ test("the print sheet has the same words as the Word file, and escapes everythin
   const html = docHtml(doc);
   assert.ok(html.includes("Focus on &lt;b&gt;sequencing&lt;/b&gt;"));
   assert.ok(!html.includes("<b>"));
-  assert.equal((html.match(/acct-sheet-break/g) || []).length, 5);
+  assert.equal((html.match(/bun-sheet-break/g) || []).length, 5);
   const xml = await docxText(await makeDocx(doc));
   for (const s of doc.sections) assert.ok(xml.includes(s.heading), s.heading);
   assert.ok(xml.includes("Focus on &lt;b&gt;sequencing&lt;/b&gt;"));
@@ -193,23 +152,9 @@ test("the letter and conference Word files open as documents with every section"
   }
 });
 
-test("single-item exports stay as they were: no production page loads a bundle", () => {
-  // Bundles live only in tools/lp/workspace/client (served by the preview server); nothing under lp/ or functions/
-  // may name them, so every existing download, print and Word button is untouched.
-  const hits = execFileSync(
-    "git",
-    [
-      "grep",
-      "-l",
-      "-E",
-      "acct-bundle|conference-set\\.json|bundle_exports",
-      "--",
-      "lp",
-      "functions",
-    ],
-    { cwd: ROOT, encoding: "utf8" },
-  )
-    .split("\n")
-    .filter(Boolean);
-  assert.deepEqual(hits, ["functions/_lib/workspace/benefits.js"]);
+test("the public page is free: no sign-in, no server call, nothing about paying", () => {
+  const script = readFileSync(`${ROOT}lp/assets/strategies/pages/downloads.js`, "utf8");
+  assert.doesNotMatch(script, /api\/|signedIn|capabilit/);
+  const page = readFileSync(`${ROOT}lp/strategies/downloads/index.html`, "utf8");
+  assert.doesNotMatch(page, /ss\.acct\.|subscription|checkout|premium|per seat|quote/i);
 });

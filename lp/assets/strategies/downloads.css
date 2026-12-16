@@ -1,0 +1,70 @@
+/* /strategies/downloads/. Tokens and components come from site.css and studio.css. */
+.bun-card {
+  max-width: 46rem;
+  margin-top: var(--s3);
+}
+.bun-card h2 {
+  margin-top: 0;
+  scroll-margin-top: 6rem; /* a heading that takes focus must clear the sticky site header */
+}
+/* The print sheet uses the Word file's type and spacing (Arial 12 pt, 6 pt after a paragraph), so the PDF and the .docx
+   read as the same document. */
+.bun-sheet {
+  max-width: 46rem;
+  margin-top: var(--s3);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12pt;
+  line-height: 1.4;
+}
+.bun-sheet-title {
+  font-size: 20pt;
+  margin: var(--s3) 0;
+}
+.bun-sheet h2 {
+  font-size: 16pt;
+  margin: 18pt 0 6pt;
+}
+.bun-sheet h3 {
+  font-size: 13pt;
+  margin: 12pt 0 6pt;
+}
+.bun-sheet p,
+.bun-sheet li {
+  margin: 0 0 6pt;
+}
+.bun-sheet-meta,
+.bun-sheet-alt {
+  font-style: italic;
+}
+.bun-sheet-strong {
+  font-weight: 700;
+}
+.bun-sheet-check {
+  list-style: "\2610  ";
+}
+@media print {
+  body > :not(main),
+  main > :not(.bun),
+  .bun > noscript,
+  .no-print {
+    display: none !important;
+  }
+  .bun-sheet-break {
+    break-before: page;
+  }
+  .bun-sheet h2,
+  .bun-sheet h3 {
+    break-after: avoid;
+  }
+  .bun-sheet {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #000;
+    background: none;
+  }
+  @page {
+    margin: 18mm;
+  }
+}

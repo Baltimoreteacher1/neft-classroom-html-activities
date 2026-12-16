@@ -1,26 +1,20 @@
-// The "Bundled downloads" card on the preview account page. Shown only when the server reports bundle_exports for a
-// signed-in account (bundlesVisible); otherwise it is not in the page at all. Everything is built in this browser
-// from what is already here: the week plans saved on this device, the public letter templates, and the conference
-// guides' text. Nothing is sent anywhere. Word files use the export bundle every other Word download uses; the PDF is
-// the same model as a print sheet.
+// /strategies/downloads/: several pages as one Word file or one PDF, free and with no sign-in. Everything is built in this
+// browser from what is already here: the week plans saved on this device, the public letter templates, and the
+// conference guides' text. Nothing is sent anywhere. Word files use the export bundle every other Word download uses; the
+// PDF is the same model as a print sheet.
 import { download } from "../../lib.js";
+import { conferenceSet, docHtml, LETTER_LANGS, letterSet, weekPacket } from "../bundle-model.js";
 import { mergeLetter } from "../engine.js";
-import { esc, L, loadIndex, loadReference, store, t, today, uiLang } from "../ui.js";
+import { esc, fail, L, loadIndex, loadReference, mount, store, t, today, uiLang } from "../ui.js";
 import { addDays } from "../week-model.js";
 import { loadCatalog, ws } from "../ws.js";
-import {
-  bundlesVisible,
-  conferenceSet,
-  docHtml,
-  LETTER_LANGS,
-  letterSet,
-  weekPacket,
-} from "./acct-bundle-model.js";
+import { keepFocus } from "./pln-common.js";
+
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const SUPPORTS = ["pictures", "frames", "independent"];
 /** What the teacher picked. Kept here because the page redraws its markup after every action. */
-export const picks = { week: "", bands: [], lang: "en" };
+const picks = { week: "", bands: [], lang: "en" };
 let conference;
 const locale = () => (uiLang() === "es" ? "es" : "en-US");
 
@@ -28,7 +22,7 @@ const plans = () =>
   ws.state.plans.toSorted((a, b) => String(b.weekOf).localeCompare(String(a.weekOf)));
 const weekName = (p) =>
   p.title ||
-  t("ss.acct.bun.week.of", {
+  t("ss.bun.week.of", {
     date: new Date(`${p.weekOf || today()}T12:00:00`).toLocaleDateString(locale(), {
       month: "long",
       day: "numeric",
@@ -44,7 +38,7 @@ const buttons = (kind, disabled = false) =>
   `<div class="btn-row">${["docx", "pdf"]
     .map(
       (f) =>
-        `<button type="button" class="btn ${f === "docx" ? "" : "secondary"}" data-act="bundle" data-kind="${kind}" data-format="${f}" data-focus="bundle-${kind}-${f}"${disabled ? " disabled" : ""}>${esc(t(`ss.acct.bun.${f}`))}</button>`,
+        `<button type="button" class="btn ${f === "docx" ? "" : "secondary"}" data-act="bundle" data-kind="${kind}" data-format="${f}" data-focus="bundle-${kind}-${f}"${disabled ? " disabled" : ""}>${esc(t(`ss.bun.${f}`))}</button>`,
     )
     .join("")}</div>`;
 const option = (value, label, chosen) =>
@@ -53,9 +47,9 @@ const option = (value, label, chosen) =>
 function weekPart() {
   const list = plans();
   if (!list.length)
-    return `<p>${esc(t("ss.acct.bun.week.none"))} <a href="/strategies/week/">${esc(t("ss.acct.bun.week.go"))}</a></p>`;
+    return `<p>${esc(t("ss.bun.week.none"))} <a href="/strategies/week/">${esc(t("ss.bun.week.go"))}</a></p>`;
   if (!list.some((p) => p.id === picks.week)) picks.week = list[0].id;
-  return `<div class="field"><label for="acct-bun-week">${esc(t("ss.acct.bun.week.pick"))}</label><select id="acct-bun-week" data-pick="week">${list
+  return `<div class="field"><label for="bun-week">${esc(t("ss.bun.week.pick"))}</label><select id="bun-week" data-pick="week">${list
     .map((p) => option(p.id, weekName(p), picks.week))
     .join("")}</select></div>${buttons("week")}`;
 }
@@ -68,28 +62,27 @@ const BANDS = [
 function conferencePart() {
   const boxes = BANDS.map(
     ([id, label]) =>
-      `<label class="check"><input type="checkbox" data-pick="bands" value="${id}"${picks.bands.includes(id) ? " checked" : ""}> <span>${esc(t("ss.acct.bun.conf.band", { band: label }))}</span></label>`,
+      `<label class="check"><input type="checkbox" data-pick="bands" value="${id}"${picks.bands.includes(id) ? " checked" : ""}> <span>${esc(t("ss.bun.conf.band", { band: label }))}</span></label>`,
   ).join("");
-  return `<fieldset><legend>${esc(t("ss.acct.bun.conf.pick"))}</legend>${boxes}</fieldset><p class="muted">${esc(t("ss.acct.bun.conf.allHint"))}</p>${buttons("conf")}`;
+  return `<fieldset><legend>${esc(t("ss.bun.conf.pick"))}</legend>${boxes}</fieldset><p class="muted">${esc(t("ss.bun.conf.allHint"))}</p>${buttons("conf")}`;
 }
 function lettersPart() {
-  return `<div class="field"><label for="acct-bun-lang">${esc(t("ss.acct.bun.letters.pick"))}</label><select id="acct-bun-lang" data-pick="lang">${LETTER_LANGS.map(
-    (code) => option(code, t(`ss.acct.bun.lang.${code}`), picks.lang),
+  return `<div class="field"><label for="bun-lang">${esc(t("ss.bun.letters.pick"))}</label><select id="bun-lang" data-pick="lang">${LETTER_LANGS.map(
+    (code) => option(code, t(`ss.bun.lang.${code}`), picks.lang),
   ).join(
     "",
-  )}</select></div><p class="muted">${esc(t("ss.acct.bun.letters.hint"))}</p>${buttons("letters")}`;
+  )}</select></div><p class="muted">${esc(t("ss.bun.letters.hint"))}</p>${buttons("letters")}`;
 }
 
-/** The card, or "" when this account does not have bundled downloads. */
-export function bundles(me) {
-  if (!bundlesVisible(me)) return "";
+/** One card per bundle. */
+function cards() {
   const part = (id, title, body) =>
-    `<h3 id="${id}">${esc(t(title))}</h3><div role="group" aria-labelledby="${id}">${body}</div>`;
-  return `<section class="card acct-card" aria-labelledby="acct-bun-h"><h2 id="acct-bun-h" tabindex="-1">${esc(t("ss.acct.bun.title"))}</h2><p>${esc(t("ss.acct.bun.body"))}</p>${part("acct-bun-week-h", "ss.acct.bun.week.title", weekPart())}${part("acct-bun-conf-h", "ss.acct.bun.conf.title", conferencePart())}${part("acct-bun-let-h", "ss.acct.bun.letters.title", lettersPart())}</section>`;
+    `<section class="card bun-card" aria-labelledby="${id}"><h2 id="${id}" tabindex="-1">${esc(t(title))}</h2>${body}</section>`;
+  return `${part("bun-week-h", "ss.bun.week.title", weekPart())}${part("bun-conf-h", "ss.bun.conf.title", conferencePart())}${part("bun-let-h", "ss.bun.letters.title", lettersPart())}`;
 }
 
 /** A form control in the card changed: remember the choice. */
-export function pick(target) {
+function pick(target) {
   const key = target.dataset.pick;
   if (key === "bands")
     picks.bands = Array.from(
@@ -139,8 +132,8 @@ async function weekModel() {
       .map((i) => {
         const a = about(i);
         return {
-          title: a?.t || t("ss.acct.bun.week.missing"),
-          support: SUPPORTS.includes(i.support) ? t(`ss.acct.bun.support.${i.support}`) : "",
+          title: a?.t || t("ss.bun.week.missing"),
+          support: SUPPORTS.includes(i.support) ? t(`ss.bun.support.${i.support}`) : "",
           minutes: a?.min || 0,
           href: a?.u ? new URL(a.u, location.origin).href : "",
           note: i.note,
@@ -165,14 +158,14 @@ async function lettersModel() {
       lang: picks.lang,
       values,
       merge: mergeLetter,
-      langName: t(`ss.acct.bun.lang.${picks.lang}`),
+      langName: t(`ss.bun.lang.${picks.lang}`),
     },
     t,
   );
 }
 
 /** The document model for one bundle. Throws when it cannot be built; the page says so in words. */
-export async function bundleModel(kind) {
+async function bundleModel(kind) {
   if (kind === "week") return weekModel();
   if (kind === "letters") return lettersModel();
   if (kind === "conf") return conferenceSet(await loadConference(), picks.bands, t);
@@ -180,7 +173,7 @@ export async function bundleModel(kind) {
 }
 
 /** Word: the shared export bundle's makeDocx. Resolves false when the bundle cannot be loaded. */
-export async function saveDocx(doc) {
+async function saveDocx(doc) {
   const mod = await import("/lp/assets/strategies/export.bundle.js").catch(() => null);
   if (typeof mod?.makeDocx !== "function") return false;
   const out = await mod.makeDocx({ title: doc.title, sections: doc.sections });
@@ -189,9 +182,68 @@ export async function saveDocx(doc) {
 }
 
 /** The print sheet that replaces the page while it is open, so "Save as PDF" gives the bundle alone. */
-export const sheet = (doc) => `<section class="acct-sheet" aria-labelledby="acct-sheet-h">
-<div class="btn-row no-print"><button type="button" class="btn" data-act="sheet-print">${esc(t("ss.acct.bun.print"))}</button><button type="button" class="btn secondary" data-act="sheet-close">${esc(t("ss.acct.quote.close"))}</button></div>
-<p class="note no-print">${esc(t("ss.acct.bun.pdfHint"))}</p>
-<h1 id="acct-sheet-h" class="acct-sheet-title" tabindex="-1">${esc(doc.title)}</h1>
+const sheet = (doc) => `<section class="bun-sheet" aria-labelledby="bun-sheet-h">
+<div class="btn-row no-print"><button type="button" class="btn" data-act="sheet-print">${esc(t("ss.bun.print"))}</button><button type="button" class="btn secondary" data-act="sheet-close">${esc(t("ss.bun.close"))}</button></div>
+<p class="note no-print">${esc(t("ss.bun.pdfHint"))}</p>
+<h1 id="bun-sheet-h" class="bun-sheet-title" tabindex="-1">${esc(doc.title)}</h1>
 ${docHtml(doc)}
 </section>`;
+
+const el = mount("downloads");
+const status = document.querySelector("[data-bun-status]");
+const ui = { sheet: null, opener: "", busy: false, failed: false };
+
+/** `focus` names the control to land on when the one just used is gone. */
+function render(focus) {
+  keepFocus(() => {
+    el.innerHTML = `${ui.failed ? `<p class="note amber">${esc(t("ss.bun.failed"))}</p>` : ""}${ui.sheet ? sheet(ui.sheet) : cards()}`;
+  });
+  if (focus) el.querySelector(focus)?.focus();
+}
+
+/** Make one bundle. Word saves a file; PDF opens the print sheet. */
+async function make({ kind, format }) {
+  if (ui.busy) return;
+  ui.busy = true;
+  ui.failed = false;
+  let said = "ss.bun.saved";
+  let focus;
+  try {
+    const doc = await bundleModel(kind);
+    if (format === "pdf") {
+      ui.sheet = doc;
+      ui.opener = `[data-focus="bundle-${kind}-pdf"]`;
+      said = "ss.bun.sheetOpen";
+      focus = "#bun-sheet-h";
+    } else if (!(await saveDocx(doc))) throw new Error("no word export");
+  } catch {
+    ui.failed = true;
+    said = "ss.bun.failed";
+  }
+  ui.busy = false;
+  render(focus);
+  status.textContent = t(said);
+}
+
+const ACTIONS = {
+  bundle: (button) => make(button.dataset),
+  "sheet-print": () => window.print(),
+  "sheet-close"() {
+    ui.sheet = null;
+    render(ui.opener);
+  },
+};
+
+try {
+  el.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-act]");
+    ACTIONS[button?.dataset.act]?.(button);
+  });
+  el.addEventListener("change", (e) => {
+    if (e.target.dataset.pick) pick(e.target);
+  });
+  document.addEventListener("lp:lang", () => render());
+  render();
+} catch (err) {
+  fail(el, err);
+}

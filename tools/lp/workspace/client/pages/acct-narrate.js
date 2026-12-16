@@ -18,7 +18,7 @@ export function narration(me, ui) {
   const langs = ["en", "es"]
     .map(
       (code) =>
-        `<option value="${code}"${code === narr.locale ? " selected" : ""}>${esc(t(`ss.acct.bun.lang.${code}`))}</option>`,
+        `<option value="${code}"${code === narr.locale ? " selected" : ""}>${esc(t(`ss.acct.nar.lang.${code}`))}</option>`,
     )
     .join("");
   const player = narr.hash

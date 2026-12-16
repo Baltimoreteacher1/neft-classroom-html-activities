@@ -100,38 +100,6 @@ async function open({ mode, width = 1280, lang = "en", api }) {
   };
 }
 
-/** With bundle_exports: a Word file that is a real .docx, and a print sheet that replaces the page and comes back. */
-async function bundleChecks(p, width) {
-  const { tab } = p;
-  await tab.getByRole("heading", { name: "Bundled downloads" }).waitFor();
-  await tab.getByText("There are no week plans in this browser yet.").waitFor();
-  await tab.getByRole("checkbox", { name: "Grades 2–3" }).check();
-  const conf = tab.getByRole("group", { name: "Conference kit set" });
-  const [file] = await Promise.all([
-    tab.waitForEvent("download"),
-    conf.getByRole("button", { name: "Word (.docx)" }).click(),
-  ]);
-  assert.equal(file.suggestedFilename(), "conference-kit-2-3.docx");
-  assert.equal(
-    readFileSync(await file.path())
-      .subarray(0, 2)
-      .toString(),
-    "PK",
-  );
-  // The choice survives the redraw after the download.
-  assert.equal(await tab.getByRole("checkbox", { name: "Grades 2–3" }).isChecked(), true);
-  const letters = tab.getByRole("group", { name: "Family letter set" });
-  await letters.getByLabel("Language").selectOption("es");
-  await letters.getByRole("button", { name: "PDF (print)" }).click();
-  await tab.getByRole("heading", { name: /Family letters/ }).waitFor();
-  assert.equal(await tab.evaluate(() => document.activeElement.id), "acct-sheet-h");
-  assert.equal((await tab.locator('.acct-sheet [lang="es"]').count()) > 10, true);
-  const sheet = await p.check(`sheet ${width}`);
-  assert.doesNotMatch(sheet, /Test mode|Bundled downloads/);
-  await tab.getByRole("button", { name: "Close" }).click();
-  await tab.getByRole("heading", { name: "Bundled downloads" }).waitFor();
-}
-
 /** Narration: student-looking text is refused in words; a passage gives private audio; the browser voice is free. */
 async function narrationChecks(p, width) {
   const { tab } = p;
@@ -187,8 +155,7 @@ try {
     const { tab } = p;
     const before = await p.check(`fake ${width}`);
     assert.match(before, /Test mode[\s\S]*No test subscription/);
-    // No plan yet, so no bundle_exports: the bundled downloads are not on the page at all.
-    assert.doesNotMatch(before, /Bundled downloads|Narrate your text/);
+    assert.doesNotMatch(before, /Narrate your text/);
     await tab.getByRole("button", { name: "Start a test checkout" }).click();
     await tab.getByRole("link", { name: "Cancel" }).click();
     await tab.getByText("No test subscription.").waitFor();
@@ -197,7 +164,6 @@ try {
     await tab.getByText(/Active\. Renews on/).waitFor();
     assert.equal(await tab.getByRole("button", { name: "Start a test checkout" }).count(), 0);
     await p.check(`paid ${width}`);
-    await bundleChecks(p, width);
     await narrationChecks(p, width);
 
     const saved = await tab.evaluate(async () => {

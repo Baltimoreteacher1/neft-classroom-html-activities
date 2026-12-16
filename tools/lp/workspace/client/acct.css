@@ -80,8 +80,6 @@
 .acct-quote-sign span {
   font-size: 0.875rem;
 }
-/* Bundled downloads: the print sheet uses the Word file's type and spacing (Arial 12 pt, 6 pt after a paragraph),
-   so the PDF and the .docx read as the same document. */
 .acct-card h3 {
   margin: var(--s3) 0 var(--s2);
 }
@@ -89,39 +87,6 @@
 .acct-card textarea {
   width: 100%;
   max-width: 100%;
-}
-.acct-sheet {
-  max-width: 46rem;
-  margin-top: var(--s3);
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 12pt;
-  line-height: 1.4;
-}
-.acct-sheet-title {
-  font-size: 20pt;
-  margin: var(--s3) 0;
-}
-.acct-sheet h2 {
-  font-size: 16pt;
-  margin: 18pt 0 6pt;
-}
-.acct-sheet h3 {
-  font-size: 13pt;
-  margin: 12pt 0 6pt;
-}
-.acct-sheet p,
-.acct-sheet li {
-  margin: 0 0 6pt;
-}
-.acct-sheet-meta,
-.acct-sheet-alt {
-  font-style: italic;
-}
-.acct-sheet-strong {
-  font-weight: 700;
-}
-.acct-sheet-check {
-  list-style: "\2610  ";
 }
 @media print {
   body > :not(main),
@@ -131,15 +96,7 @@
   .no-print {
     display: none !important;
   }
-  .acct-sheet-break {
-    break-before: page;
-  }
-  .acct-sheet h2,
-  .acct-sheet h3 {
-    break-after: avoid;
-  }
-  .acct-quote,
-  .acct-sheet {
+  .acct-quote {
     max-width: none;
     margin: 0;
     padding: 0;

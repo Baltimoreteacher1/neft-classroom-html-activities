@@ -101,7 +101,20 @@ export function assertStrategyData(sd) {
 
 // Page scripts keep their strings in one fragment per area (tools/lp/data/i18n/ss-<area>.json). A page embeds only the
 // shared Strategy Studio strings plus its own area's, so no page carries the other areas' text.
-const AREAS = ["ws", "cls", "pln", "fam", "act", "lsn", "find", "week", "pack", "cur", "acct"];
+const AREAS = [
+  "ws",
+  "cls",
+  "pln",
+  "fam",
+  "act",
+  "lsn",
+  "find",
+  "week",
+  "pack",
+  "cur",
+  "acct",
+  "bun",
+];
 const AREA_KEYS = Object.fromEntries(
   AREAS.map((a) => {
     const f = path.join(ROOT, "tools/lp/data/i18n", `ss-${a}.json`);
@@ -138,6 +151,7 @@ const PAGE_AREA = {
   pack: "pack",
   curriculum: "cur",
   account: "acct",
+  downloads: "bun",
 };
 const PLAY_KEYS = new Set(
   [
@@ -491,7 +505,7 @@ function workspaceBody(_sd, T, en) {
 <div data-ss-app="workspace" class="ss-app" aria-live="polite"></div>
 ${block("classes", [tile(`${BASE}class/`, "class"), tile(`${BASE}class/snapshot/`, "snapshot"), tile(`${BASE}groups/`, "groups")])}
 ${block("strategies", [tile(`${BASE}library/`, "library"), tile(`${BASE}compare/`, "compare"), tile(`${BASE}writing/`, "writing")])}
-${block("plan", [tile("/strategies/lesson/", "lesson"), tile("/strategies/week/", "weekplan"), tile("/strategies/curriculum/", "curriculum"), tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
+${block("plan", [tile("/strategies/lesson/", "lesson"), tile("/strategies/week/", "weekplan"), tile("/strategies/curriculum/", "curriculum"), tile("/strategies/downloads/", "downloads"), tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
 ${block("monitor", [tile(`${BASE}goals/`, "goals"), tile(`${BASE}insights/`, "insights"), tile(`${BASE}export/`, "export")])}
 ${block("learn", [tile(`${BASE}modules/`, "modules"), tile(`${BASE}evidence/`, "evidence")])}
 ${block("family", [tile(`${BASE}letters/`, "letters"), tile(`${BASE}forms/`, "forms"), tile(`${BASE}families/`, "families")])}
@@ -694,6 +708,14 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   tool("find/", "ss.find", "find", { css: ["week.css"] });
   tool("week/", "ss.week", "week", week("week"));
   tool("curriculum/", "ss.cur", "curriculum", { css: ["cur.css"], body: curriculumBody(T) });
+  tool("downloads/", "ss.bun", "downloads", {
+    css: ["downloads.css"],
+    body: html`<div class="wrap ss-wrap bun">
+<p class="visually-hidden" role="status" data-bun-status></p>
+<div class="ss-app ss-app-full" data-ss-app="downloads"><p class="muted" data-ss-loading>${T("ss.loading")}</p></div>
+<noscript><p class="note">${T("ss.bun.noscript")}</p></noscript>
+</div>`,
+  });
   if (PREVIEW)
     tool("account/", "ss.acct", "account", {
       css: ["acct.css"],

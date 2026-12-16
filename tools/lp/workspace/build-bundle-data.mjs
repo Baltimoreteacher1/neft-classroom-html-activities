@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes tools/lp/workspace/client/conference-set.json: the text of the four grade-band conference guides, for the
-// conference-kit bundle on the preview account page. Generated from the same model the printed guides use
+// Writes lp/assets/strategies/conference-set.json: the text of the four grade-band conference guides, for the
+// conference-kit bundle on /strategies/downloads/. Generated from the same model the printed guides use
 // (tools/lp/conference-kit/model.mjs), so the bundle can never disagree with them. Do not edit the JSON by hand.
 //   node tools/lp/workspace/build-bundle-data.mjs          write it
 //   node tools/lp/workspace/build-bundle-data.mjs --check  fail if it is stale
@@ -8,7 +8,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildConferenceModels, loadConferenceData } from "../conference-kit/model.mjs";
 
-export const OUTPUT = fileURLToPath(new URL("./client/conference-set.json", import.meta.url));
+export const OUTPUT = fileURLToPath(
+  new URL("../../../lp/assets/strategies/conference-set.json", import.meta.url),
+);
 
 /** Text only: no pictures, no ids a page could not use. Every value is {en, es}. */
 export function conferenceSetData() {
