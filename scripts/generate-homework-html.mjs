@@ -117,6 +117,7 @@ import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
 import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
+import { popFiles, popTag } from "./lib/homework-vocab-pop.mjs";
 import { VOICE_JS } from "./lib/homework-voice.mjs";
 import { workedExampleFor } from "./lib/homework-worked-example.mjs";
 import { ROLE_LABELS, selectYourTurn } from "./lib/homework-your-turn.mjs";
@@ -4560,7 +4561,7 @@ if (document.readyState === "loading") {
 </script>
 <script type="module" src="/assets/homework-lesson-models.js"></script>
 <script type="module" src="/curriculum/family-connections/shared/family-shell.js"></script>
-${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}
+${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}${popTag(unitNum)}
 ${labTag()}
 <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
@@ -4699,7 +4700,7 @@ function main() {
       sharedVocabEntries(),
     );
     Object.assign(sharedFiles, split.files);
-    Object.assign(sharedFiles, radarAssets(id)?.files, v4Files(), labFiles());
+    Object.assign(sharedFiles, radarAssets(id)?.files, v4Files(), popFiles(), labFiles());
     const normalizedHtml = split.html;
     // --check: report drift, write nothing. This page does NOT run in
     // `npm run build`, so it rots whenever a config field it renders is added
