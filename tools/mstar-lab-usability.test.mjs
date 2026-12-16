@@ -115,7 +115,7 @@ test("accessibility basics: stylesheet has focus, 44px targets, reduced motion, 
   assert.match(css, /min-height:\s*44px/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /@media print[\s\S]*\.msx-context/);
-  assert.match(src("index.html"), /mstar\.css\?v=2026\.12\.16a/);
+  assert.match(src("index.html"), /mstar\.css\?v=2026\.12\.16b/);
 });
 
 test("plan summary text is plain and carries no forecast", async () => {

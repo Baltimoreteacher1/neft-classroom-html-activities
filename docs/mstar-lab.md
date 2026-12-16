@@ -5,7 +5,7 @@ Entry point from WIDA Data Studio: **Data analysis → MSTAR Predictions & Plann
 
 ## Easy plan (default view)
 
-The lab opens on **Easy plan** (`?tab=easy`, `simple.js`): pick a student or the whole class and a subject, and one screen shows what to teach first, the week-by-week plan, sentence frames, a check, and (for a class) small groups, with Print, CSV, Copy and EN/ES family notes. Year and plan length sit under "Change"; the other tabs are listed under "More tools" and every one has a "Back to Easy plan" button. `nav.js` gives each tab change a browser history entry and keeps the view in the address, so Back and Forward work. No score or probability is shown; the forecast gate in `models.js` stays closed.
+The lab opens on **Easy plan** (`?tab=easy`, `simple.js`): pick a student or the whole class and a subject, and one screen shows what to teach first, the week-by-week plan, sentence frames, a check, and (for a class) small groups, with Print, CSV, Copy and EN/ES family notes. Year and plan length sit under "Change"; the other tabs are listed under "More tools" and every one has a "Back to Easy plan" button. `nav.js` gives each tab change a browser history entry and keeps the view in the address, so Back and Forward work. Step 3 shows **language readiness by test part** (`parts.js`): per demand, the lowest WIDA level among the domains it loads divided by the level it usually needs (capped at 100%), averaged within the part. It is a planning aid, labelled as not a chance of passing or a score; no pass or score percentage is shown because MSDE has published no MSTAR cut scores and no MSTAR results exist. The forecast gate in `models.js` stays closed.
 
 ## Purpose
 

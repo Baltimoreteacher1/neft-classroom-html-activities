@@ -5,6 +5,7 @@
 import { h } from "../dom.js";
 import { escapeHTML, familySummary } from "./exports.js";
 import { recommendGroups } from "./grouping.js";
+import { classReadinessByPart, readinessByPart } from "./parts.js";
 import { buildClassPlan, buildPlan } from "./plan.js";
 import { SUBJECTS } from "./registry.js";
 import { planToolbar } from "./toolbar.js";
@@ -167,6 +168,28 @@ function familyButtons(plan) {
   ];
 }
 
+/** Readiness by test part as plain bars with the number printed, so colour is never the only signal. */
+function partsView(ctl, r) {
+  const { ws } = ctl;
+  const parts =
+    ws.studentId === ctl.CLASS
+      ? classReadinessByPart(ws.students.map((s) => ctl.bundleFor(s.id)?.readinessBySubject?.[ws.subject]).filter(Boolean))
+      : readinessByPart(r);
+  if (!parts.length) return null;
+  return [
+    h("ul", { class: "msx-easy-parts" }, parts.map((p) =>
+      h("li", {},
+        h("span", { class: "msx-part-name" }, p.label),
+        h("span", { class: "msx-bar-track", role: "img", "aria-label": p.pct == null ? `${p.label}: no WIDA level on file` : `${p.label}: ${p.pct} percent of the language this part usually needs` },
+          h("span", { class: "msx-bar-fill", style: `width:${p.pct ?? 0}%` })),
+        h("strong", { class: "msx-part-pct" }, p.pct == null ? "No data" : `${p.pct}%`),
+        p.detail?.length ? h("details", { class: "msx-more" }, h("summary", {}, "How is this worked out?"),
+          h("ul", { class: "msx-easy-list" }, p.detail.map((d) => h("li", {}, `${d.label}: lowest WIDA level ${d.low.toFixed(1)} of the ${d.need.toFixed(1)} it usually needs = ${d.pct}%.`)))) : null,
+      ))),
+    h("p", { class: "msx-hint" }, "Language readiness is how much of the language each part usually needs that WIDA levels already cover. It tells you where to teach language. It is not a chance of passing or a score: Maryland has not published MSTAR cut scores, and no MSTAR results exist yet."),
+  ];
+}
+
 export function easyView(ctl) {
   const { ws } = ctl;
   const isClass = ws.studentId === ctl.CLASS;
@@ -193,9 +216,10 @@ export function easyView(ctl) {
         )
       : [
           step(2, `Teach this first for ${who}`, teachFirst(plan, r)),
-          step(3, `Your ${plan.weeks}-week plan`, weeks(plan), words(plan)),
+          step(3, "How ready is the language for each part of the test?", partsView(ctl, r)),
+          step(4, `Your ${plan.weeks}-week plan`, weeks(plan), words(plan)),
           step(
-            4,
+            5,
             "How will you know it worked?",
             h(
               "p",
@@ -206,7 +230,7 @@ export function easyView(ctl) {
           ),
           isClass
             ? step(
-                5,
+                6,
                 "Small groups for this subject",
                 classGroups(ctl),
                 h(
