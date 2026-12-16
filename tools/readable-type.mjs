@@ -21,6 +21,7 @@ const PLACES = [
   "wida-access",
   "tour",
   "lp/assets",
+  "math/lp-atlas",
   "tools/lp/site/styles",
   "shared/activity-tools",
   "shared/save-resume",

@@ -139,7 +139,11 @@ export async function proxyStudios(request, url, upstreamFetch = fetch) {
   target.search = url.search;
 
   const headers = new Headers();
+  // A stylesheet is rewritten on the way through (readableStudioCss), so "has this changed?" must not reach the app: it
+  // would answer about its own file, and the edge would keep an old small-text copy for good.
+  const rewritten = /\.css$/.test(url.pathname);
   for (const name of FORWARDED_HEADERS) {
+    if (rewritten && /^(if-none-match|if-modified-since|range)$/.test(name)) continue;
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }

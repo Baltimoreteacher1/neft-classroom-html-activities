@@ -60,7 +60,8 @@ await t("the studios' small text is raised on the way through; drawings and larg
   );
   const up = upstream(new Response(".a{font-size:.6rem}", { headers: { "content-type": "text/css", etag: '"x"' } }));
   const url = u("https://thelanguagepage.com/studios/_next/static/chunks/a.css");
-  const res = await proxyStudios(new Request(url), url, up.fn);
+  const res = await proxyStudios(new Request(url, { headers: { "if-none-match": '"x"' } }), url, up.fn);
+  assert.equal(up.calls[0].init.headers.get("if-none-match"), null, "the edge's copy is never confirmed by the app's tag");
   assert.match(await res.text(), /^\.a\{font-size:1rem\}/);
   assert.equal(res.headers.get("etag"), null);
 });

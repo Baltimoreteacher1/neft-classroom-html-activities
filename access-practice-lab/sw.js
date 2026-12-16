@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "3ec34180e5d8";
+const BUILD_HASH = "463fefd94f71";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=5f19e",
   "/access-practice-lab/home.css?v=21297",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=c8d9f",
   "/access-practice-lab/acc.css?v=5783d",
   "/access-practice-lab/studios.css?v=438a7",
-  "/access-practice-lab/src/main.js?v=5fb7b",
+  "/access-practice-lab/src/main.js?v=f3cd1",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/audience.js?v=75f76",
   "/access-practice-lab/src/util.js?v=20c92",
@@ -1053,7 +1053,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/intro/family-help.js?v=b1a89",
   "/access-practice-lab/src/intro/family-k2-data.js?v=a5fe2",
   "/access-practice-lab/src/intro/family-messages.js?v=9a72c",
-  "/access-practice-lab/src/intro/family-start.js?v=c65ba",
+  "/access-practice-lab/src/intro/family-start.js?v=e2855",
   "/access-practice-lab/src/intro/family.js?v=870ce",
   "/access-practice-lab/src/intro/guide-art.js?v=310c6",
   "/access-practice-lab/src/intro/guide-knowledge.js?v=063ee",
