@@ -13,11 +13,7 @@ export const onRequest = handler({
     const aiAvailable = Boolean(env?.ANTHROPIC_API_KEY || env?.AI);
     return {
       aiAvailable,
-      provider: env?.ANTHROPIC_API_KEY
-        ? "claude"
-        : env?.AI
-          ? "workers-ai"
-          : null,
+      provider: env?.ANTHROPIC_API_KEY ? "claude" : env?.AI ? "workers-ai" : null,
       rateLimitPerWindow: MAX_PER_WINDOW,
       windowMs: WINDOW_MS,
       maps: { configuredBy: "browser key (VITE_GOOGLE_MAPS_API_KEY) at build time" },

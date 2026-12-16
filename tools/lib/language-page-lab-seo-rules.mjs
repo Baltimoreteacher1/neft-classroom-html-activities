@@ -95,7 +95,8 @@ export const OVERRIDES = {
     why: "the lead clips mid-list; this keeps the first four parts of it in plain words",
   },
   "/science-of-reading/k-2": {
-    description: "Phonics studios for Kindergarten, Grade 1 and Grade 2, with sounds, words and reading practice.",
+    description:
+      "Phonics studios for Kindergarten, Grade 1 and Grade 2, with sounds, words and reading practice.",
     why: "the lead clips mid-phrase",
   },
   "/science-of-reading/path": {
