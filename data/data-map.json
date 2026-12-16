@@ -2998,7 +2998,7 @@
       "id": "language-page-accounts",
       "title": "Student, family and teacher accounts (The Language Page)",
       "channel": "server",
-      "summary": "For a student: the first name, nickname or initials an adult typed, a login name the site makes, a scrambled PIN, class membership, saved practice, work turned in and teacher feedback. For a teacher or guardian: the Google account reference and the name they typed.",
+      "summary": "For a student: the first name, nickname or initials an adult typed, a login name the site makes, a scrambled PIN, class membership, saved practice, work turned in and teacher feedback. For a teacher or guardian: the Google account reference, the name they typed and a scrambled form of their email address. Also a log of account actions, and a scrambled form of each visitor's IP address used to limit repeated requests.",
       "audience": [
         "student",
         "family",
@@ -3007,16 +3007,18 @@
       "dataClasses": [
         "name",
         "account id",
+        "email (scrambled)",
+        "IP address (scrambled)",
         "student work"
       ],
       "leavesDevice": true,
       "processor": "Cloudflare D1 (tlp-connect database)",
       "destination": "POST /api/connect",
       "retention": {
-        "summary": "Accounts not used for an organization's retention time (400 days unless the owner changes it) are deleted by a clean-up that runs when a teacher signs in or the owner starts it."
+        "summary": "Student accounts not used for an organization's retention time (400 days unless the owner changes it), classes archived for a year with no recent student, and action-log entries older than 400 days are deleted. The clean-up runs at most once a day, when an adult starts a sign-in, or when the owner starts it. Request-limit records are cleared after about a day, once another request comes in. A teacher's or guardian's sign-in record does not expire on its own."
       },
       "deletion": {
-        "summary": "A teacher can remove a student, the owner can delete a class or answer a written request, and deleting a student deletes their saved work, submissions and feedback."
+        "summary": "A teacher can remove a student, and a guardian can download or delete their child's account. The owner can delete a class or answer a written request. Deleting a student deletes their saved work, submissions and feedback. A teacher can delete their own account after closing their classes. A guardian's own sign-in record has no delete button; the site owner must remove it."
       },
       "consent": "An approved teacher or a guardian sets the account up. A student cannot make one alone. Practice without an account sends nothing here.",
       "sources": [
@@ -3130,13 +3132,14 @@
       "id": "teacher-workspace",
       "title": "Teacher workspace: saved weeks and teams",
       "channel": "server",
-      "summary": "Week plans, lessons and notes a signed-in teacher chooses to save or share, the teams they belong to, and an account reference.",
+      "summary": "Week plans, lessons and notes a signed-in teacher chooses to save or share, the teams they belong to, an account reference, a log of team and account actions, and a scrambled form of each visitor's IP address used to limit repeated requests.",
       "audience": [
         "teacher"
       ],
       "dataClasses": [
         "account id",
-        "free text"
+        "free text",
+        "IP address (scrambled)"
       ],
       "leavesDevice": true,
       "processor": "Cloudflare D1 (tlp-workspace database)",
@@ -3145,7 +3148,7 @@
         "summary": "Kept until the teacher deletes the account."
       },
       "deletion": {
-        "summary": "The teacher can delete the account on the account page. Plans already shared with a team stay with that team under a random id that leads to nobody."
+        "summary": "The teacher can delete the account on the account page, after closing any classes and, if they are the only lead of a team with other members, after naming another lead. Plans already shared with a team stay with that team under a random id that leads to nobody."
       },
       "consent": "A teacher signs in and turns on saving or joins a team. Without that, plans stay in the browser.",
       "sources": [
@@ -3181,7 +3184,7 @@
       "id": "teacher-workspace-preview",
       "title": "Workspace billing and narration (not available)",
       "channel": "server",
-      "summary": "Test payments through Stripe, staff grants, and lesson text read aloud in a teacher voice. The code refuses to run these on the live site.",
+      "summary": "Test payments through Stripe, staff grants, and lesson text read aloud in a teacher voice. The live site runs in production mode, and the code turns these off in that mode.",
       "audience": [
         "teacher"
       ],

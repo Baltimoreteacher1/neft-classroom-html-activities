@@ -151,6 +151,34 @@ test("a teacher can deep-link one mission", () => {
   assert.match(embed, /initialMissionId/);
 });
 
+test("a student's sentence never goes to Google, even when a Gemini key is bound", async () => {
+  const { onRequest } = await import("../functions/api/worldquest/guide.js");
+  const real = globalThis.fetch;
+  const hosts = [];
+  globalThis.fetch = async (url) => {
+    hosts.push(new URL(String(url?.url || url)).host);
+    return new Response("{}", { status: 500 });
+  };
+  try {
+    const res = await onRequest({
+      env: { GEMINI_API_KEY: "made-up", ANTHROPIC_API_KEY: "made-up" },
+      request: new Request("https://example.test/api/worldquest/guide", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          mode: "adaptive_hint",
+          missionTitle: "Harbor Mystery",
+          studentInput: "What does the word harbor mean?",
+        }),
+      }),
+    });
+    assert.equal(res.status, 503, "no model answered, so the built-in help is used");
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.deepEqual([...new Set(hosts)], ["api.anthropic.com"]);
+});
+
 test("the AI guide proxy validates input, caps calls and never carries a key to the browser", () => {
   const guide = read("functions/api/worldquest/guide.js");
   assert.match(guide, /MODES\.has/);
