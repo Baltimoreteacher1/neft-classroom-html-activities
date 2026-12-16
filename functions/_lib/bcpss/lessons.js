@@ -27,29 +27,39 @@ const withScore = (lesson) => ({ ...lesson, language_demand_score: languageDeman
 const UNIT_BY_ID = new Map(BCPSS_UNITS.map((u) => [u.id, u]));
 const KLU_BY_UNIT = new Map(UNIT_CONNECTIONS.map((c) => [c.unit_id, kluOfConnection(c)]));
 
-/** Authored lessons win; otherwise drafts are generated from the unit's authored studio content. */
-export async function loadLessons(unitId) {
-  const authored = AUTHORED_LOADERS[unitId];
-  if (authored) {
-    const set = (await authored()).default;
-    const withCards = (lesson) => ({
-      ...lesson,
-      vocab: lesson.vocab.map((v) => {
-        const card = helperCard(unitId, v.term);
-        return card ? { ...v, card } : v;
-      }),
-    });
-    return { ...set, lessons: set.lessons.map((l) => withScore(withCards(l))) };
-  }
+/** The unit's generated drafts (no authored lesson applied), or null when the unit has no studio. */
+async function draftLessons(unitId) {
   const unit = UNIT_BY_ID.get(unitId);
   const studio = unit ? await loadStudio(unitId) : null;
-  if (!studio) return null;
-  const lessons = generateLessons({ unit, studio, klu: KLU_BY_UNIT.get(unitId) || "Explain" });
+  return studio
+    ? generateLessons({ unit, studio, klu: KLU_BY_UNIT.get(unitId) || "Explain" })
+    : null;
+}
+
+/**
+ * Authored lessons win; every other lesson is generated from the unit's authored studio content. A partial authored
+ * set (a pilot lesson inside a generated unit) keeps the unit's draft label: one written lesson does not promote the rest.
+ */
+export async function loadLessons(unitId) {
+  const authored = AUTHORED_LOADERS[unitId];
+  const set = authored ? (await authored()).default : null;
+  const withCards = (lesson) => ({
+    ...lesson,
+    vocab: lesson.vocab.map((v) => {
+      const card = helperCard(unitId, v.term);
+      return card ? { ...v, card } : v;
+    }),
+  });
+  const written = (set?.lessons || []).map(withCards);
+  if (set && !set.partial) return { ...set, lessons: written.map(withScore) };
+  const drafts = await draftLessons(unitId);
+  if (!drafts) return null;
+  const byId = new Map(written.map((l) => [l.id, l]));
   return {
     version: 1,
     unit_id: unitId,
     source: "draft_standards_based",
-    lessons: lessons.map(withScore),
+    lessons: drafts.map((l) => withScore(byId.get(l.id) || l)),
   };
 }
 

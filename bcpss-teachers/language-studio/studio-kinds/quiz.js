@@ -1,5 +1,7 @@
 // quiz — one question per screen. Wrong picks nudge (no answer given); the "why" teaches after the right pick.
 // Missed questions come back in a short practice round. error_analysis.js reuses mountChoice().
+import { feedbackFor } from "../../../shared/bcpss/choice-feedback.js";
+import { figureNode } from "../../../shared/bcpss/lesson-figures.js";
 import { createKit, h, withFocus } from "./_kit.js";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -16,7 +18,8 @@ export function mountChoice(root, ctx, opts) {
   let round = 1;
   let queue = items.map((_, i) => i);
   let pos = 0;
-  let opt = []; // [{ text, ok }] for the current question
+  let retries = 0;
+  let opt = []; // [{ text, ok, k }] for the current question; k = the authored option index
   let chosenWrong = new Set();
   let solved = false;
   let wrongHere = 0;
@@ -31,7 +34,7 @@ export function mountChoice(root, ctx, opts) {
   function start() {
     const i = queue[pos];
     const it = items[i];
-    const base = it.options.map((text, k) => ({ text, ok: k === it.answer }));
+    const base = it.options.map((text, k) => ({ text, ok: k === it.answer, k }));
     opt = round === 1 ? base : ctx.shuffle(base, `${kit.seed}:${i}:r${round}`);
     chosenWrong = new Set();
     solved = false;
@@ -80,13 +83,15 @@ export function mountChoice(root, ctx, opts) {
     }
     chosenWrong.add(k);
     wrongHere++;
+    retries++;
     if (round === 1) missedFirst.add(i);
     render();
     kit.fx(stage.querySelector(`[data-k="${k}"]`), "sg-shake");
     fb.set(
-      wrongHere >= kit.hintAfter + 1
-        ? "Not that one either. Slow down and read every choice."
-        : "Not quite. Read the question again, then try another choice.",
+      feedbackFor(items[i], opt[k].k) ||
+        (wrongHere >= kit.hintAfter + 1
+          ? "Not that one either. Slow down and read every choice."
+          : "Not quite. Read the question again, then try another choice."),
       "no",
     );
   }
@@ -108,11 +113,7 @@ export function mountChoice(root, ctx, opts) {
       start();
       return;
     }
-    kit.finish(
-      missedFirst.size,
-      items.length,
-      `${items.length - missedFirst.size} of ${items.length} right on the first try`,
-    );
+    kit.finishTries({ missed: missedFirst.size, total: items.length, retries });
   }
 
   function render() {
@@ -169,6 +170,7 @@ export function mountChoice(root, ctx, opts) {
       next?.addEventListener("click", advance);
       stage.replaceChildren(...[
         prompt,
+        figureNode(it.figure),
         list,
         fb.el,
         extra,
@@ -178,7 +180,7 @@ export function mountChoice(root, ctx, opts) {
     });
   }
 
-  root.append(h("div", { class: "sg-topbar" }, dots.el), banner, hints, stage);
+  root.append(h("div", { class: "sg-topbar" }, dots.el), banner, stage, hints);
   start();
   return () => kit.destroy();
 }

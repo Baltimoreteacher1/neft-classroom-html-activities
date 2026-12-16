@@ -19,6 +19,7 @@ export default function mount(root, ctx) {
   const ladderOn = listeningLadderFlag.isEnabled();
   let pos = 0;
   let missed = 0;
+  let retries = 0;
   // Which Listening Ladder rung (audio / keywords / transcript) each item's student needed, for
   // the Language Snapshot feature to read later. Device-local only, same as every other saved
   // activity state here — nothing here sends it anywhere. Only meaningful with the flag on.
@@ -90,24 +91,22 @@ export default function mount(root, ctx) {
       options: it.options,
       answer: it.answer,
       why: it.why,
+      feedback: it.feedback,
       hint: !lab,
-      label: lab ? ctx.payload.groupLabel || "Choices" : "What is the sentence about?",
+      label: lab ? ctx.payload.groupLabel || "Choices" : ctx.payload.groupLabel || "What is the sentence about?",
       retry: "Not this one yet. Listen again, slowly if you like, then try another choice.",
       gate: () => (heard ? "" : "Press Listen first, then choose."),
       nextLabel: pos + 1 >= items.length ? "Finish" : "Next",
       onNext: ({ wrong }) => {
         if (wrong) missed++;
+        retries += wrong;
         if (ladderOn && transcript) {
           rungsNeeded[pos] = transcript.rung();
           ctx.saveState({ rungsNeeded });
         }
         if (pos + 1 >= items.length) {
           const finishNow = () =>
-            kit.finish(
-              missed,
-              items.length,
-              `${items.length - missed} of ${items.length} right on the first try`,
-            );
+            kit.finishTries({ missed, total: items.length, retries });
           if (retellLadderEnabled() && ctx.unit?.id) {
             return showRetellLadder(finishNow);
           }

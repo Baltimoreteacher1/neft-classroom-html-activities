@@ -98,7 +98,7 @@ function listenChecklist(lesson) {
   );
 }
 
-/** Teacher card: objective, language objective by level, the 3 moves, materials, listen-fors, watch-outs, differentiation. */
+/** Teacher card, closed until the teacher opens it: objective, language objective by level, the 3 moves, materials, listen-fors, watch-outs, differentiation. */
 export function renderTeacherCard(lesson, level) {
   const tc = lesson.teacher_card;
   const lo = lesson.language_objective;
@@ -106,14 +106,17 @@ export function renderTeacherCard(lesson, level) {
   const helpers = (lesson.vocab || []).filter((v) => v.card);
   const diff = { ...tc.differentiation };
   return h(
-    "section",
+    "details",
     { class: "sl-teacher", "aria-labelledby": "slTeacherH" },
     h(
-      "div",
-      { class: "sl-sechead" },
-      h("p", { class: "sh-eyebrow" }, "Teacher card"),
+      "summary",
+      { class: "sl-teacher__sum" },
       h("h2", { id: "slTeacherH" }, "Plan this lesson"),
-      h("p", { class: "sh-sub" }, `About ${tc.minutes} minutes. Only you see this card.`),
+      h(
+        "span",
+        { class: "sh-sub" },
+        `Goals, moves, materials, what to listen for. About ${tc.minutes} minutes. Only you see this card.`,
+      ),
     ),
     h(
       "div",

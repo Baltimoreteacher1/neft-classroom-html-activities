@@ -1,15 +1,55 @@
-// write_scaffold: prompt, labeled frame boxes, word bank, checklist, live count, read aloud, model after ~15 words, copy/print.
+// write_scaffold: prompt, labeled boxes, word bank, self-check, read aloud, a model to compare with, copy and print.
+// A payload may add a thinking path before the writing: `decide` (a first idea that can change), `evidence` (pick the
+// facts that help and read why one does not) and `revise` (what to look at after the first draft). See _think.js.
+// Writing is never graded here: the page checks only that each required part was started, and says so at the end.
+import { draftStatus, labeledParts } from "../../../shared/bcpss/draft-check.js";
 import { announce, copyText, h, tts, wordCount } from "../studio-core.js";
 import { icon } from "../studio-icons.js";
 import { checklist, insertAtCaret } from "../studio-ui.js";
-import { hintLadder } from "./_kit.js";
+import { hintLadder, stemOf } from "./_kit.js";
+import { decideStep, evidenceStep, thinkingLines } from "./_think.js";
 
-const MODEL_UNLOCK = 15;
+const EARLY = new Set(["K", "1", "2"]);
+const REVISE = [
+  "Is there one word you can make more exact?",
+  "Did you give a reason, not only an answer?",
+];
+
+/** Frame help by level on the thinking path: the whole frame, its start, or only on request. */
+function frameHelp(ctx, frame, id) {
+  const whole = h("p", { class: "ws-box__frame", id }, frame);
+  const thinking = Boolean(ctx.payload.decide);
+  if (!thinking || ctx.level === "l1_2") return whole;
+  const stem = ctx.level === "l3_4" ? stemOf(frame.replace(/\[[^\]]*\]/g, "___")) : "";
+  const start = stem.split(/\s+/).length > 1 ? `${stem.replace(/[_\s]+$/, "")} …` : "";
+  return h(
+    "div",
+    { class: "ws-box__help" },
+    start ? h("p", { class: "ws-box__frame" }, start) : null,
+    h("details", { class: "ws-frame" }, h("summary", null, "Show a sentence frame"), whole),
+  );
+}
 
 export default function mount(root, ctx) {
   const p = ctx.payload;
   const saved = ctx.loadState() || {};
-  const parts = saved.parts || p.structure.map(() => "");
+  // Older saves hold { parts, checks } only, and a lesson step may hold another activity's state: read defensively.
+  const option = (i) => (p.decide?.options[i] ? i : undefined);
+  const facts = (v) => (Array.isArray(v) ? v.filter((i) => p.evidence?.items[i]) : undefined);
+  const state = {
+    idea: option(saved.idea),
+    firstIdea: option(saved.firstIdea),
+    evidence: facts(saved.evidence),
+    evidenceFirst: facts(saved.evidenceFirst),
+    evidenceChecked: saved.evidenceChecked === true,
+    parts: p.structure.map((_, i) => (typeof saved.parts?.[i] === "string" ? saved.parts[i] : "")),
+    otherWay: p.structure.map((_, i) => saved.otherWay?.[i] === true),
+    checks: Array.isArray(saved.checks) ? saved.checks : [],
+    draft: Array.isArray(saved.draft) ? saved.draft : null,
+  };
+  const { parts, otherWay } = state;
+  const save = () => ctx.saveState(state);
+  const canTell = ctx.level === "l1_2" || EARLY.has(String(ctx.unit?.grade ?? ""));
   let focused = null;
 
   const boxes = p.structure.map((s, i) => {
@@ -19,45 +59,67 @@ export default function mount(root, ctx) {
       id: `ws-${i}`,
       "aria-describedby": `ws-f-${i}`,
     });
-    area.value = parts[i] || "";
+    area.value = parts[i];
     area.addEventListener("focus", () => {
       focused = area;
     });
     area.addEventListener("input", () => {
       parts[i] = area.value;
-      ctx.saveState({ parts });
+      save();
       refresh();
     });
+    const tell = canTell ? h("input", { type: "checkbox", id: `ws-t-${i}` }) : null;
+    if (tell) {
+      tell.checked = otherWay[i];
+      tell.addEventListener("change", () => {
+        otherWay[i] = tell.checked;
+        save();
+        refresh();
+      });
+    }
     return {
       area,
       el: h(
         "div",
         { class: "ws-box" },
-        h("label", { for: area.id }, h("span", { class: "ws-box__part" }, s.part)),
-        h("p", { class: "ws-box__frame", id: `ws-f-${i}` }, s.frame),
+        h(
+          "label",
+          { for: area.id },
+          h("span", { class: "ws-box__part" }, s.part),
+          s.optional ? " (optional)" : null,
+        ),
+        frameHelp(ctx, s.frame, `ws-f-${i}`),
         area,
+        tell
+          ? h(
+              "label",
+              { class: "ws-tell", for: tell.id },
+              tell,
+              h("span", null, "I drew, said or wrote this part on paper (any language)"),
+            )
+          : null,
       ),
     };
   });
   focused = boxes[0].area;
 
-  const count = h("span", { class: "ow-count", "aria-live": "polite" });
-  const modelBtn = h(
+  const count = h("span", { class: "ow-count" });
+  const compare = h(
     "button",
     { type: "button", class: "st-btn", disabled: true },
     icon("eye", 18),
-    "Show a model",
+    "Compare with a model",
   );
-  const model = h(
-    "div",
-    { class: "ws-model", hidden: true },
-    h("p", { class: "sh-eyebrow" }, "A strong example"),
-    h("p", null, p.model),
-  );
-  const hint = h("p", { class: "ow-hint" });
+  const model = h("section", { class: "ws-model", hidden: true, "aria-label": "Compare and revise" });
+  const hint = h("p", { class: "ow-hint", id: "ws-missing", "aria-live": "polite" });
   const finish = h(
     "button",
-    { type: "button", class: "st-btn st-btn--primary st-btn--lg", disabled: true },
+    {
+      type: "button",
+      class: "st-btn st-btn--primary st-btn--lg",
+      disabled: true,
+      "aria-describedby": "ws-missing",
+    },
     "I'm done",
   );
   const total = () => parts.reduce((n, t) => n + wordCount(t), 0);
@@ -67,45 +129,93 @@ export default function mount(root, ctx) {
       .filter(Boolean)
       .join(" ");
   const list = checklist(p.checklist, {
-    saved: saved.checks || [],
-    onChange: (s) => ctx.saveState({ parts, checks: s }),
+    saved: state.checks,
+    onChange: (s) => {
+      state.checks = s;
+      save();
+    },
   });
+  const status = () => draftStatus(p.structure, parts, otherWay);
+  const revised = () => Boolean(state.draft) && state.draft.some((t, i) => t !== parts[i]);
 
-  // Built from the task structure and word bank; the model sentence stays locked until the student has written.
+  // Built from the task structure and word bank; the model stays closed until the student has a first draft.
   const hints = hintLadder(ctx, () => {
-    const at = Math.max(
-      0,
-      parts.findIndex((t) => !t.trim()),
-    );
-    const s = p.structure[at];
+    const open = status().missing[0];
+    const s = p.structure.find((x) => x.part === open) || p.structure[0];
     const used = joined().toLowerCase();
     const unused = p.word_bank.filter((w) => !used.includes(w.toLowerCase())).slice(0, 2);
     return [
-      `Your writing has ${p.structure.length} parts: ${p.structure.map((x) => x.part).join(", ")}. Read the task again before you start.`,
-      `Next up: ${s.part}. Finish the frame in your own words: “${s.frame}”`,
-      unused.length
-        ? `Try using ${unused.map((w) => `“${w}”`).join(" and ")} from the word bank in your ${s.part}.`
-        : "Read what you wrote out loud. Does each part say what its frame asks? Use the checklist to find what is missing.",
+      p.hints?.[0] ||
+        `Your writing has ${p.structure.length} parts: ${p.structure.map((x) => x.part).join(", ")}. Read the task again before you start.`,
+      p.hints?.[1] || `Next up: ${s.part}. Finish the frame in your own words: “${s.frame}”`,
+      p.hints?.[2] ||
+        (unused.length
+          ? `Try using ${unused.map((w) => `“${w}”`).join(" and ")} from the word bank in your ${s.part}.`
+          : "Read what you wrote out loud. Does each part say what its frame asks? Use the checklist to find what is missing."),
     ];
   });
 
-  function refresh() {
-    const n = total();
-    count.textContent = `${n} word${n === 1 ? "" : "s"}`;
-    modelBtn.disabled = n < MODEL_UNLOCK;
-    finish.disabled = n < MODEL_UNLOCK;
-    hint.textContent =
-      n < MODEL_UNLOCK ? `Write at least ${MODEL_UNLOCK} words to unlock a model and finish.` : "";
+  function paintModel() {
+    const draft = labeledParts(p.structure, state.draft || []);
+    model.replaceChildren(
+      h(
+        "div",
+        { class: "ws-compare" },
+        h(
+          "div",
+          null,
+          h("h3", null, "Your first draft"),
+          draft.length
+            ? draft.map((x) => h("p", null, h("b", null, `${x.part}: `), x.text))
+            : h("p", null, "You drew it or said it. Keep your paper next to you."),
+        ),
+        h(
+          "div",
+          null,
+          h("h3", null, "One strong example"),
+          h("p", null, p.model),
+          h("p", { class: "ow-hint" }, "Yours can be different and still be right."),
+        ),
+      ),
+      h("h3", null, "Now change one thing in your writing above"),
+      h(
+        "ul",
+        { class: "ws-revise" },
+        (p.revise || REVISE).map((q) => h("li", null, q)),
+      ),
+    );
+    model.hidden = false;
   }
-  modelBtn.addEventListener("click", () => {
-    model.hidden = !model.hidden;
-    modelBtn.lastChild.textContent = model.hidden ? "Show a model" : "Hide the model";
+
+  function refresh() {
+    const s = status();
+    const n = total();
+    count.textContent = `${s.done} of ${p.structure.length} parts started · ${n} word${n === 1 ? "" : "s"}`;
+    compare.disabled = !s.complete && !state.draft;
+    finish.disabled = !s.complete;
+    const say = s.complete
+      ? state.draft
+        ? ""
+        : "Every part is started. Compare with a model, then change one thing."
+      : `Still to do: ${s.missing.join(", ")}. One clear sentence for each is enough.`;
+    if (hint.textContent !== say) hint.textContent = say;
+  }
+  compare.addEventListener("click", () => {
+    if (!state.draft) {
+      state.draft = [...parts];
+      save();
+      announce("Your first draft is saved. Read the model, then change one thing.");
+    }
+    if (model.hidden) paintModel();
+    else model.hidden = true;
+    compare.lastChild.textContent = model.hidden ? "Compare with a model" : "Hide the model";
+    refresh();
   });
 
   const bank = h(
     "div",
     { class: "ws-bank" },
-    h("p", { class: "ig-label" }, "Word bank — tap to add"),
+    h("p", { class: "ig-label" }, "Word bank: tap to add"),
     h(
       "div",
       { class: "ow-chips" },
@@ -149,9 +259,10 @@ export default function mount(root, ctx) {
       { id: "stPrintArea" },
       h("h1", null, ctx.activity.title),
       h("p", null, h("b", null, ctx.activity.mission)),
-      ...parts
-        .filter((t) => t.trim())
-        .map((t, i) => h("p", null, h("b", null, `${p.structure[i].part}: `), t)),
+      ...thinkingLines(p, state).map((x) => h("p", null, h("b", null, `${x.label}: `), x.text)),
+      ...labeledParts(p.structure, parts).map((x) =>
+        h("p", null, h("b", null, `${x.part}: `), x.text),
+      ),
     );
     document.body.append(area);
     document.body.classList.add("st-print-writing");
@@ -166,12 +277,55 @@ export default function mount(root, ctx) {
 
   finish.addEventListener("click", () => {
     const ticked = list.state().filter(Boolean).length;
-    const ratio = ticked / p.checklist.length;
+    const did = !state.draft
+      ? "You finished a first draft."
+      : revised()
+        ? "You wrote a draft, compared it with a model and changed it."
+        : "You wrote a draft and compared it with a model.";
     ctx.done({
-      stars: ratio === 1 ? 3 : ratio >= 0.5 ? 2 : 1,
-      detail: `You wrote ${total()} words and checked ${ticked} of ${p.checklist.length} things.`,
+      stars: state.draft ? 3 : 2,
+      open: true,
+      detail: `${did} You checked ${ticked} of ${p.checklist.length} things yourself.`,
     });
   });
+
+  const write = h(
+    "div",
+    { class: "ws-write" },
+    h(
+      "div",
+      { class: "ws-grid" },
+      h(
+        "div",
+        { class: "ws-main" },
+        boxes.map((b) => b.el),
+        h("div", { class: "ow-bar" }, count, readBtn, copyBtn, printBtn),
+      ),
+      h(
+        "aside",
+        { class: "ws-side" },
+        bank,
+        h(
+          "div",
+          { class: "ws-check st-card st-card--flat" },
+          h("p", { class: "ig-label" }, "Check your own writing"),
+          list.el,
+        ),
+      ),
+    ),
+    hints,
+    h("div", { class: "ow-bar ws-end" }, compare, finish),
+    hint,
+    model,
+  );
+  // On the thinking path each step opens the next one, and stays open so an idea can change.
+  const evidence = p.evidence ? evidenceStep(p.evidence, state, { save, open: () => showSteps() }) : null;
+  const decide = p.decide ? decideStep(p.decide, state, { save, open: () => showSteps() }) : null;
+  function showSteps() {
+    if (evidence) evidence.hidden = Boolean(decide) && !Number.isInteger(state.idea);
+    write.hidden = Boolean((evidence && !state.evidenceChecked) || (decide && !Number.isInteger(state.idea)));
+    decide?.paint();
+  }
 
   root.append(
     h(
@@ -183,32 +337,15 @@ export default function mount(root, ctx) {
         h("span", { class: "sh-eyebrow" }, "Your task"),
         h("p", null, p.prompt),
       ),
-      hints,
-      h(
-        "div",
-        { class: "ws-grid" },
-        h(
-          "div",
-          { class: "ws-main" },
-          boxes.map((b) => b.el),
-          h("div", { class: "ow-bar" }, count, readBtn, copyBtn, printBtn),
-        ),
-        h(
-          "aside",
-          { class: "ws-side" },
-          bank,
-          h(
-            "div",
-            { class: "ws-check st-card st-card--flat" },
-            h("p", { class: "ig-label" }, "Check your writing"),
-            list.el,
-          ),
-        ),
-      ),
-      h("div", { class: "ow-bar ws-end" }, modelBtn, finish),
-      hint,
-      model,
+      decide,
+      evidence,
+      write,
     ),
   );
+  if (state.draft) {
+    paintModel();
+    compare.lastChild.textContent = "Hide the model";
+  }
   refresh();
+  showSteps();
 }

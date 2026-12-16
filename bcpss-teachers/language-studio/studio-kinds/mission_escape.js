@@ -11,6 +11,7 @@ export default function mount(root, ctx) {
   const { locks, certificate } = ctx.payload;
   let pos = 0;
   let missed = 0;
+  let retries = 0;
   let studentName = "";
 
   const dots = kit.dots(locks.length, "Locks unlocked");
@@ -51,12 +52,14 @@ export default function mount(root, ctx) {
       options: lk.options,
       answer: lk.answer,
       why: `${lk.why} Code unlocked: ${codeOf(lk, pos)}.`,
+      feedback: lk.feedback,
       hint: true,
       label: lk.q,
       retry: "That key did not turn the lock yet. Re-read the clue and try another choice.",
       nextLabel: pos + 1 >= locks.length ? "Unlock certificate" : "Next lock",
       onNext: ({ wrong }) => {
         if (wrong) missed++;
+        retries += wrong;
         pos++;
         if (pos >= locks.length) showCertificate();
         else showLock();
@@ -152,11 +155,12 @@ export default function mount(root, ctx) {
       primary: true,
       key: "finish",
       onclick: () =>
-        kit.finish(
+        kit.finishTries({
           missed,
-          locks.length,
-          `Unlocked all ${locks.length} locks (${locks.length - missed} on the first try) and earned the ${certificate.badge} certificate.`,
-        ),
+          total: locks.length,
+          retries,
+          after: `All ${locks.length} locks are open and you earned the ${certificate.badge} certificate.`,
+        }),
     });
     stage.replaceChildren(
       lockRibbon(locks.length),

@@ -1643,6 +1643,9 @@ const COVERAGE = [
   // Test files and the two small-group validators: nothing else imports them,
   // and the validators' own gates plus the test run exercise them.
   [/^engine\/core\/[^/]+\.test\.mjs$/, ["test", "validate:js-syntax"]],
+  // BCPSS pilot lessons: the browser walk-through and the review ledger builder (its merge rules are unit tested).
+  [/^tools\/bcpss-pilot-e2e\.mjs$/, ["validate:bcpss-pilot-e2e", "validate:js-syntax", "check"]],
+  [/^tools\/generate-bcpss-lesson-review-ledger\.mjs$/, ["test", "validate:js-syntax", "check"]],
   // Lesson-aware BCPSS Teacher Studio activity cards and their API context.
   [
     /^(bcpss-teachers\/(studio-tab\.js|bcpss-teachers\.js|overview\.css)|functions\/api\/bcpss\/units\/\[unitId\]\/lessons\.js|tools\/bcpss-lesson-workspace-e2e\.mjs)$/,

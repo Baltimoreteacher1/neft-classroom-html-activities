@@ -2,7 +2,9 @@
 import { createExportCard, openExportDialog } from "../export-bar.js";
 import { exportUrl, renderHome, unitExportItems, widaOf } from "./studio-home.js";
 import { lessonKeep, lessonRoute, renderLessonPage } from "./studio-lessons.js";
-import { objectiveFor, recapFor } from "./studio-objective.js";
+import { mergeTries } from "../../shared/bcpss/choice-feedback.js";
+import { figureNode } from "../../shared/bcpss/lesson-figures.js";
+import { OPEN_NOTE, objectiveFor, recapFor } from "./studio-objective.js";
 import { howToBlock, readAloud, winExtras } from "./studio-enhance.js";
 import { lessonChips } from "./studio-lesson-links.js";
 import { lookForsCardFlag } from "./studio-kinds/_flags.js";
@@ -215,6 +217,10 @@ function celebrate(index, result, winHost) {
   app.progress = saveProgress(app.unitId, {
     stars: { ...app.progress.stars, [index]: Math.max(prev, stars) },
     last: index,
+    tries: {
+      ...app.progress.tries,
+      [index]: mergeTries(app.progress.tries?.[index], result?.tries),
+    },
   });
   const acts = app.studio.activities;
   const nextIdx =
@@ -223,7 +229,7 @@ function celebrate(index, result, winHost) {
   const heading = h(
     "h2",
     { tabindex: "-1" },
-    stars === 3 ? "Awesome!" : stars === 2 ? "Nice work!" : "Done!",
+    result?.open ? "Finished!" : stars === 3 ? "Awesome!" : stars === 2 ? "Nice work!" : "Done!",
   );
   const recap = recapFor(acts[index - 1].kind, app.level);
   const actions = h(
@@ -257,13 +263,16 @@ function celebrate(index, result, winHost) {
     h(
       "section",
       { class: "st-win", "aria-label": "Activity complete" },
-      h(
-        "div",
-        { class: "st-stars", role: "img", "aria-label": `${stars} of 3 stars` },
-        [1, 2, 3].map((n) => starSvg(n <= stars)),
-      ),
+      result?.open
+        ? null
+        : h(
+            "div",
+            { class: "st-stars", role: "img", "aria-label": `${stars} of 3 stars` },
+            [1, 2, 3].map((n) => starSvg(n <= stars)),
+          ),
       heading,
       h("p", { class: "st-win__detail" }, result?.detail || STAR_WORDS[stars]),
+      result?.open ? h("p", { class: "st-win__next" }, OPEN_NOTE) : null,
       h(
         "div",
         { class: "st-win__recap" },
@@ -275,7 +284,11 @@ function celebrate(index, result, winHost) {
       actions,
     ),
   );
-  announce(`Activity complete. ${stars} of 3 stars.`);
+  announce(
+    result?.open
+      ? "Activity finished. Show your work to a partner or your teacher."
+      : `Activity complete. ${stars} of 3 stars.`,
+  );
   confetti();
   winHost.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   heading.focus({ preventScroll: true });
@@ -576,6 +589,8 @@ async function showActivity(index) {
 
   const root = h("div", { class: "st-kind", "data-kind": activity.kind });
   if (TESTS_WORDS.has(activity.kind)) root.dataset.noWordpop = "";
+  const figure = figureNode(activity.payload?.figure);
+  if (figure) stage.append(figure);
   stage.append(root);
   coach?.dispose();
   coach = null;

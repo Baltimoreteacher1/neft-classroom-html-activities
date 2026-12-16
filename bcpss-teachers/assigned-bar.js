@@ -46,6 +46,7 @@ function mount({ link, className, assignment, status }) {
       ? el("button", {
           type: "button",
           class: "asg-bar__btn",
+          title: "Tells your teacher you finished. It does not send your writing or recording.",
           text: current.state === "needs_revision" ? "Turn in again" : "Turn in",
           onclick: () => act("submit"),
         })
@@ -85,7 +86,11 @@ function mount({ link, className, assignment, status }) {
     const res = await api.astatusAct(link, { assignmentId: assignment.id, action });
     if (res.ok) {
       current = res.status;
-      draw(action === "submit" ? "Turned in. Nice work." : "");
+      draw(
+        action === "submit"
+          ? "Marked as turned in. Your teacher sees that you finished, not your writing or recording. Show or print your work if your teacher asks for it."
+          : "",
+      );
     } else {
       draw("Could not save that. Check your connection and try again.");
     }

@@ -30,9 +30,9 @@ export default {
   {"n":13,"label":"March 2-6","start":"2026-03-02","end":"2026-03-06","lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g1-ela-u2-l01","sequence":1,"week":7,"how":"terms","terms":["feature"]},
-  {"id":"g1-ela-u2-l02","sequence":2,"week":7,"how":"order"},
-  {"id":"g1-ela-u2-l03","sequence":3,"week":7,"how":"order"},
+  {"id":"g1-ela-u2-l01","sequence":1,"week":11,"how":"terms","terms":["feature","protect"]},
+  {"id":"g1-ela-u2-l02","sequence":2,"week":11,"how":"order"},
+  {"id":"g1-ela-u2-l03","sequence":3,"week":11,"how":"order"},
   {"id":"g1-ela-u2-l04","sequence":4,"week":11,"how":"terms","terms":["protect"]},
   {"id":"g1-ela-u2-l05","sequence":5,"week":11,"how":"terms","terms":["feature","protect"]},
   {"id":"g1-ela-u2-l06","sequence":6,"week":11,"how":"order"},

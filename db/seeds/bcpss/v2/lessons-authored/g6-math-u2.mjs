@@ -1,42 +1,81 @@
 // BCPSS Language Studio v2 lesson companions: Grade 6 Math, unit g6-math-u2 (8 authored lessons).
 
+// The garden bed students count in lesson 1. The picture shows the plants; students find the numbers.
+const gardenBed = {
+  type: "groups",
+  title: "Bed 1 in the garden",
+  rows: [
+    { label: "Tomato plants", count: 4, mark: "tomato" },
+    { label: "Pepper plants", count: 7, mark: "pepper" },
+  ],
+};
+// Lesson 1 transfer: a new collection with different counts, done alone.
+const recycling = {
+  type: "groups",
+  title: "What the recycling club collected",
+  rows: [
+    { label: "Cans", count: 3, mark: "can" },
+    { label: "Bottles", count: 5, mark: "bottle" },
+  ],
+};
 const exit1 = {
-        kind: "exit_check",
-        domain: "Reading",
-        title: "Ratio Order Check",
-        mission: "Answer three questions about buses, fruit and classrooms, then rate how well you can describe a ratio in order.",
-        grouping: "Solo",
-        minutes: 3,
-        tip: "Collect the can-do ratings and plan to meet the students who choose “with help” at the next small-group time.",
-        support: {
-          l1_2: "Listen to each question with the audio button, then tap an answer.",
-          l3_4: "Read each question, tap an answer, and read the reason.",
-          l5_6: "Answer, read the reason, and fix any mistake before you rate yourself.",
-        },
-        payload: {
-          can_do: "I can describe a ratio in order using “for every” and “to”.",
-          items: [
-            {
-              q: "A bus has 9 students and 3 teachers. Which sentence is correct?",
-              options: ["The ratio of students to teachers is 9 to 3.", "The ratio of students to teachers is 3 to 9.", "The ratio of students to teachers is 9 to 12."],
-              answer: 0,
-              why: "Students come first in the question, so 9 goes first. 3 to 9 flips the order, and 9 to 12 compares students to everyone on the bus.",
-            },
-            {
-              q: "A fruit stand has 2 oranges for every 5 apples. What is the ratio of apples to oranges?",
-              options: ["2 to 5", "5 to 2", "5 to 7"],
-              answer: 1,
-              why: "Apples are named first, so 5 comes first: 5 to 2. 2 to 5 is oranges to apples, and 5 to 7 compares apples to all the fruit.",
-            },
-            {
-              q: "In a class, 6 students walk to school and 10 students ride the bus. What is the ratio of walkers to all students?",
-              options: ["6 to 10", "10 to 16", "6 to 16"],
-              answer: 2,
-              why: "All students means 6 + 10 = 16, and walkers are named first, so the ratio is 6 to 16. 6 to 10 compares walkers to bus riders only, not to all students.",
-            },
-          ],
-        },
-      };
+  kind: "exit_check",
+  domain: "Reading",
+  title: "Try It Somewhere New",
+  mission: "Use what you know about order and “all” with a new picture from the recycling club, on your own.",
+  grouping: "Solo",
+  minutes: 5,
+  tip: "This is the transfer check. Let students work alone first. A student who picks 3 to 5 for “all” needs one more look at part and whole.",
+  support: {
+    l1_2: "Press Listen to hear the question and the choices. Point to the things you count.",
+    l3_4: "Say the two names in order before you choose.",
+    l5_6: "Choose, then tell what one wrong choice would compare.",
+  },
+  payload: {
+    can_do: "I can describe a ratio in order using “for every” and “to”.",
+    items: [
+      {
+        figure: recycling,
+        q: "What is the ratio of bottles to cans?",
+        options: ["3 to 5", "5 to 3", "5 to 8"],
+        answer: 1,
+        why: "Bottles are named first, so 5 comes first. The ratio of bottles to cans is 5 to 3.",
+        feedback: [
+          "Those numbers are in the order cans, then bottles. Read which name comes first.",
+          null,
+          "The 8 counts everything the club collected. The question asks about cans.",
+        ],
+      },
+      {
+        figure: recycling,
+        q: "What is the ratio of cans to everything the club collected?",
+        options: ["3 to 5", "5 to 8", "3 to 8"],
+        answer: 2,
+        why: "Everything means both groups, 3 + 5 = 8. Cans to everything is 3 to 8.",
+        feedback: [
+          "The 5 counts only bottles. Everything means cans and bottles together.",
+          "The 8 is right for everything. Now count the group that is named first.",
+          null,
+        ],
+      },
+      {
+        q: "A fruit stand has 2 oranges for every 5 apples. Which sentence is true?",
+        options: [
+          "The ratio of apples to oranges is 5 to 2.",
+          "The ratio of apples to oranges is 2 to 5.",
+          "The ratio of oranges to all the fruit is 2 to 5.",
+        ],
+        answer: 0,
+        why: "Apples are named first and there are 5 for every 2 oranges, so apples to oranges is 5 to 2.",
+        feedback: [
+          null,
+          "The sentence names apples first. Which number goes with apples?",
+          "The 5 counts only apples. All the fruit means oranges and apples together.",
+        ],
+      },
+    ],
+  },
+};
 
 const lesson1 = {
   id: "g6-math-u2-l01",
@@ -102,46 +141,64 @@ const lesson1 = {
         },
       },
     },
-    {
-      step: "input",
-      minutes: 5,
-      activity: {
-        kind: "listen_and_show",
-        domain: "Listening",
-        title: "Garden Listen and Tap",
-        mission: "Listen to each sentence about the Druid Hill Park garden and tap the ratio it describes, in the right order.",
-        grouping: "Solo",
-        minutes: 5,
-        tip: "Play each sentence twice and let students see the words only after the first listen.",
-        support: {
-          l1_2: "Listen once, tap, then listen again with the words showing.",
-          l3_4: "Tap, then say the sentence back to a partner.",
-          l5_6: "Tap, then tell your partner which word in the sentence helped you choose.",
+        {
+          step: "input",
+          minutes: 5,
+          activity: {
+            kind: "listen_and_show",
+            domain: "Listening",
+            title: "Garden Listen and Tap",
+            mission: "Count the plants in the Druid Hill Park garden bed, listen to each question, and tap the ratio that matches the words.",
+            grouping: "Solo",
+            minutes: 5,
+            tip: "Play each question twice. After a wrong choice, ask “Which plants did you count for that number?” before students try again.",
+            support: {
+              l1_2: "Touch each plant as you count it. Listen again with the words showing.",
+              l3_4: "Tap, then say the ratio with the names of the plants.",
+              l5_6: "Tap, then tell a partner what one of the other choices would compare.",
+            },
+            payload: {
+              figure: gardenBed,
+              prompt: "Listen. Then tap the ratio that matches the words.",
+              groupLabel: "Which ratio matches?",
+              items: [
+                {
+                  say: "What is the ratio of tomato plants to pepper plants?",
+                  options: [{ label: "4 to 7" }, { label: "7 to 4" }, { label: "4 to 11" }],
+                  answer: 0,
+                  why: "Tomato plants are named first, so the ratio starts with 4. The ratio of tomato plants to pepper plants is 4 to 7.",
+                  feedback: [
+                    null,
+                    "That order says pepper plants first. Which plants does the question name first?",
+                    "The 11 counts every plant in the bed. Does the question ask about every plant or about pepper plants?",
+                  ],
+                },
+                {
+                  say: "Now switch the names. What is the ratio of pepper plants to tomato plants?",
+                  options: [{ label: "4 to 7" }, { label: "7 to 4" }, { label: "7 to 11" }],
+                  answer: 1,
+                  why: "Pepper plants come first now, so 7 comes first. Changing the order of the names changes the order of the numbers.",
+                  feedback: [
+                    "That was the answer when tomato plants came first. Say the new names while you point to each number.",
+                    null,
+                    "The 7 is in the right place. The 11 counts all the plants. How many are tomato plants?",
+                  ],
+                },
+                {
+                  say: "What is the ratio of tomato plants to all of the plants?",
+                  options: [{ label: "4 to 7" }, { label: "7 to 11" }, { label: "4 to 11" }],
+                  answer: 2,
+                  why: "All of the plants means the whole bed, 4 + 7 = 11. Tomato plants to all plants is 4 to 11.",
+                  feedback: [
+                    "The 7 counts only pepper plants. All of the plants means both groups together.",
+                    "The 11 is right for all of the plants. Which group is named first, and how many are in it?",
+                    null,
+                  ],
+                },
+              ],
+            },
+          },
         },
-        payload: {
-          items: [
-            {
-              say: "In the garden there are 4 tomato plants and 7 pepper plants. What is the ratio of tomato plants to pepper plants?",
-              options: [{ label: "4 to 7", icon: "🍅" }, { label: "7 to 4" }, { label: "4 to 11" }],
-              answer: 0,
-              why: "Tomato plants are named first, so the ratio starts with 4. The ratio of tomato plants to pepper plants is 4 to 7.",
-            },
-            {
-              say: "Now say the ratio of pepper plants to tomato plants for the same garden.",
-              options: [{ label: "4 to 7" }, { label: "7 to 4", icon: "🌶️" }, { label: "7 to 11" }],
-              answer: 1,
-              why: "Pepper plants come first now, so 7 comes first. Changing the order of the names changes the order of the numbers.",
-            },
-            {
-              say: "There are 11 plants in all. What is the ratio of tomato plants to all of the plants?",
-              options: [{ label: "4 to 7" }, { label: "7 to 11" }, { label: "4 to 11" }],
-              answer: 2,
-              why: "All of the plants means the whole garden, 4 + 7 = 11. Tomato plants to all plants is 4 to 11.",
-            },
-          ],
-        },
-      },
-    },
     {
       step: "notice",
       minutes: 4,
@@ -210,35 +267,70 @@ const lesson1 = {
         },
       },
     },
-    {
-      step: "produce",
-      minutes: 5,
-      activity: {
-        kind: "speak_and_record",
-        domain: "Speaking",
-        title: "Say the Ratio Both Ways",
-        mission: "Record yourself saying the ratio of bean plants to squash plants in Bed 2, then flip the order and listen back.",
-        grouping: "Solo",
-        minutes: 5,
-        klu: "Inform",
-        tip: "Recordings stay on the student's device, so ask a partner to listen for the order of the numbers.",
-        support: {
-          l1_2: "Say one sentence with the frame and point to each number as you say it.",
-          l3_4: "Say the ratio with “for every” and again with “to”.",
-          l5_6: "Say both orders, then explain why 5 to 8 and 8 to 5 are not the same ratio.",
+        {
+          step: "produce",
+          minutes: 8,
+          activity: {
+            kind: "write_scaffold",
+            domain: "Writing",
+            title: "Is Kai Right About the Garden?",
+            mission: "Decide if Kai’s ratio matches his words, choose the facts that prove it, and explain how to fix it.",
+            grouping: "Solo",
+            minutes: 8,
+            tip: "Before anyone writes, ask “What does the 7 count?” If a student says “all the plants”, have them point to each group in the picture.",
+            support: {
+              l1_2: "Point to the plants as you count. Use the frames, draw, or write first in your home language.",
+              l3_4: "Use the start of each frame and finish it with numbers and names from the picture.",
+              l5_6: "Explain in your own words, then say when 4 to 7 would be the right ratio.",
+            },
+            payload: {
+              figure: gardenBed,
+              prompt: "Kai looks at Bed 1 and says, “The ratio of tomato plants to all the plants is 4 to 7.” Is Kai right? Use the picture to explain.",
+              decide: {
+                q: "Does 4 to 7 compare tomato plants to all the plants?",
+                options: [
+                  { label: "Yes, Kai is right.", note: "Look at what the 7 counts. Are the tomato plants inside that 7?" },
+                  { label: "No, the 7 is the wrong number for all the plants.", note: "The 7 counts one group, not the whole bed." },
+                  { label: "No, the numbers should be 7 to 4.", note: "Kai names tomato plants first, so the 4 is in the right place. Check the other number." },
+                ],
+                answer: 1,
+              },
+              evidence: {
+                ask: "Which facts show what the second number should be?",
+                items: [
+                  { text: "The 7 counts only pepper plants.", fits: true, why: "This tells you what Kai’s second number really counts." },
+                  { text: "7 is greater than 4.", fits: false, why: "This is true, but it does not tell you what the 7 counts." },
+                  { text: "4 tomato plants and 7 pepper plants make 11 plants.", fits: true, why: "All the plants means both groups together, so this gives the whole." },
+                  { text: "Kai names tomato plants first.", fits: false, why: "This is true, and it explains why 4 comes first. It does not tell you the second number." },
+                ],
+              },
+              structure: [
+                { part: "What 4 to 7 compares", frame: "The ratio 4 to 7 compares tomato plants to ___." },
+                { part: "The ratio Kai needs", frame: "The ratio of tomato plants to all the plants is ___ to ___." },
+                { part: "Why", frame: "The second number changes because ___." },
+              ],
+              word_bank: ["ratio", "tomato plants", "pepper plants", "all the plants", "in all", "to", "because", "order"],
+              hints: [
+                "Put your finger on one group in the picture. Which number counts it?",
+                "Ask: is the second thing one group, or everything? If it is everything, join the groups.",
+                "Here is a different bed: 2 rose plants and 3 mint plants. Roses to mint is 2 to 3. Roses to all the plants is 2 to 5, because 2 + 3 = 5. Try the same thinking with Bed 1.",
+              ],
+              checklist: [
+                "I said what each number counts.",
+                "My numbers are in the same order as my words.",
+                "I gave a reason with “because”.",
+              ],
+              model: "The ratio 4 to 7 compares tomato plants to pepper plants. The ratio of tomato plants to all the plants is 4 to 11. The second number changes because all the plants means both groups together, and 4 + 7 = 11.",
+              revise: [
+                "Does your writing say what each number counts?",
+                "Could a partner fix Kai’s ratio using only your words?",
+              ],
+            },
+          },
         },
-        payload: {
-          prompt: "Bed 2 has 5 bean plants and 8 squash plants. Say the ratio of bean plants to squash plants, then say the ratio of squash plants to bean plants.",
-          frame: "For every ___ bean plants, there are ___ squash plants, so the ratio of bean plants to squash plants is ___ to ___.",
-          model:
-            "For every 5 bean plants, there are 8 squash plants, so the ratio of bean plants to squash plants is 5 to 8. The ratio of squash plants to bean plants is 8 to 5, because the order of the names changed.",
-          checklist: ["I said the numbers in the same order as the names.", "I used “for every” and “to”.", "I said the flipped ratio as a different ratio."],
-        },
-      },
-    },
     {
       step: "check",
-      minutes: 3,
+      minutes: 5,
       activity: exit1,
     },
   ],
@@ -339,7 +431,7 @@ const lesson1 = {
   },
   exit_check: exit1,
   teacher_card: {
-    minutes: 25,
+    minutes: 33,
     materials: ["Red and blue cubes or counters, 7 of each for every pair", "Two index cards per pair labeled tomato and pepper", "Whiteboards or sticky notes", "Device with sound for each pair"],
     listen_for: [
       "Students say both amounts in the order the question names them.",

@@ -24,9 +24,12 @@ import {
   writeRecord,
 } from "./studio-lesson-data.js";
 import { icon } from "./studio-icons.js";
+import { OPEN_NOTE } from "./studio-objective.js";
 import { SAYS_ALREADY, TESTS_MEANINGS, TESTS_WORDS } from "./studio-kind-sets.js";
 import { createActivityTools } from "../../shared/activity-tools/activity-tools.js";
 import { topicPictures } from "../../shared/activity-tools/topic-pictures.js";
+import { mergeTries } from "../../shared/bcpss/choice-feedback.js";
+import { figureNode } from "../../shared/bcpss/lesson-figures.js";
 import { glossNode, glossPairs, placeholder, sharePanel } from "./studio-lesson-extras.js";
 
 const KIND_NAME = /^[a-z_]+$/;
@@ -101,9 +104,9 @@ export function createStepper(app, lesson, route, pageRoot) {
     { class: "sl-stepper", "aria-labelledby": "slStepsH" },
     h(
       "div",
-      { class: "sl-sechead" },
+      { class: `sl-sechead${student ? " st-sr" : ""}` },
       h("p", { class: "sh-eyebrow" }, route.track ? "Newcomer path" : "Lesson arc"),
-      h("h2", { id: "slStepsH" }, student ? "Your steps" : "Teach it step by step"),
+      h("h2", { id: "slStepsH", tabindex: "-1" }, student ? "Your steps" : "Teach it step by step"),
     ),
     nav,
     host,
@@ -171,7 +174,11 @@ export function createStepper(app, lesson, route, pageRoot) {
   function doneCard(step, result, host) {
     const stars = Math.max(1, Math.min(3, Math.round(result?.stars || 1)));
     const rec = readRecord(lesson.id).done;
-    const entry = { stars: Math.max(rec[step.key]?.stars || 0, stars) };
+    const was = rec[step.key];
+    const entry = { stars: Math.max(was?.stars || 0, stars) };
+    // The first attempt is kept for good; playing again only updates `latest`.
+    const tries = mergeTries(was?.tries, result?.tries);
+    if (tries) entry.tries = tries;
     if (result?.rating != null) entry.rating = String(result.rating).slice(0, 40);
     writeRecord(lesson.id, { done: { ...rec, [step.key]: entry } });
     refreshNav();
@@ -181,13 +188,17 @@ export function createStepper(app, lesson, route, pageRoot) {
       h(
         "section",
         { class: "st-win sl-win", "aria-label": "Step complete" },
-        h(
-          "div",
-          { class: "st-stars", role: "img", "aria-label": `${stars} of 3 stars` },
-          [1, 2, 3].map((n) => starSvg(n <= stars)),
-        ),
+        // Open work is finished, not scored: no stars, and it says who still needs to look at it.
+        result?.open
+          ? null
+          : h(
+              "div",
+              { class: "st-stars", role: "img", "aria-label": `${stars} of 3 stars` },
+              [1, 2, 3].map((n) => starSvg(n <= stars)),
+            ),
         heading,
         h("p", { class: "st-win__detail" }, result?.detail || "Your stars stay on this device."),
+        result?.open ? h("p", { class: "st-win__next" }, OPEN_NOTE) : null,
         myTools?.work() || null,
         h(
           "div",
@@ -212,7 +223,7 @@ export function createStepper(app, lesson, route, pageRoot) {
         ),
       ),
     );
-    announce(`Step complete. ${stars} of 3 stars.`);
+    announce(result?.open ? "Step done. Show your work to a partner or your teacher." : `Step complete. ${stars} of 3 stars.`);
     heading.focus({ preventScroll: true });
   }
 
@@ -385,10 +396,16 @@ export function createStepper(app, lesson, route, pageRoot) {
           )
         : null,
       gloss,
-      pictures,
-      myTools.bar,
-      h("section", { class: "st-stage sl-stage", "aria-label": act.title }, root),
+      // Students meet the task first; word pictures and their own tools come right after it.
+      ...(student ? [] : [pictures, myTools.bar]),
+      h(
+        "section",
+        { class: "st-stage sl-stage", "aria-label": act.title },
+        figureNode(act.payload?.figure),
+        root,
+      ),
       doneHost,
+      ...(student ? [pictures, myTools.bar] : []),
       h("div", { class: "sl-pager" }, prev, next),
     );
     return { panel, root, onDone, heading };

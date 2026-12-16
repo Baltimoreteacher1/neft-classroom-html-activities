@@ -5,6 +5,7 @@
 //   w     = usable width in twips between the indents      ind   = left+right indent in twips (cards pad their text)
 //   base  = body text size in points                       tight = compact paragraph spacing inside cells and cards
 
+import { figureList, figureRows } from "../../../shared/bcpss/lesson-figures.js";
 import { wCell, wGap, wParagraph, wRun, wTbl } from "./docx-kit.js";
 import { LAYOUT } from "./studio-docx-layout.js";
 import {
@@ -480,6 +481,22 @@ export const RENDER = {
   rule,
   spacer,
   footerNote,
+  // Word has no drawing here, so the same objects, scene or text go in a labeled table.
+  figure: (x, ctx) =>
+    figureList(x.figure)
+      .map((f) =>
+        LAYOUT.table(
+          {
+            type: "table",
+            headers: f.title ? [f.title, ""] : undefined,
+            rows: figureRows(f).map(([name, body]) => [{ t: name, bold: true }, body]),
+            widths: [32, 68],
+            tone: "Reading",
+          },
+          ctx,
+        ),
+      )
+      .join(""),
 };
 
 /** Renders a block list; the last paragraph of a container drops its trailing space. */

@@ -166,10 +166,8 @@ export default function mount(root, ctx) {
 
   finish.addEventListener("click", () => {
     const filledCount = values.filter((v) => String(v || "").trim().length > 0).length;
-    const misses = Math.max(0, slots.length - filledCount);
-    kit.finish(
-      misses,
-      slots.length,
+    kit.finishOpen(
+      filledCount < slots.length ? 1 : checked.size === checklist.length ? 3 : 2,
       `You built ${filledCount} of ${slots.length} parts (${wordCount(joined())} words) and checked ${checked.size} of ${checklist.length} items.`,
     );
   });

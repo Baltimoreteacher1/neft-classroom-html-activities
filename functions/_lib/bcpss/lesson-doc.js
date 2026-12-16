@@ -229,6 +229,7 @@ function activityBlocks(a, label, number, levels, ctx) {
         grouping: a.grouping,
       }),
       directions(a, levels),
+      ...(a.payload.figure ? [B.figure(a.payload.figure)] : []),
       ...out.blocks,
     ],
     extra: out.extra || [],

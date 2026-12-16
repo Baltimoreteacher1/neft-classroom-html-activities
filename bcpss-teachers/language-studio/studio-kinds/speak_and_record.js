@@ -7,6 +7,7 @@ import { canRecord, listenControls, slBtn, startKind } from "./_audio.js";
 const NO_MIC = {
   denied:
     "The microphone is off or blocked, so recording is not available. Say your answer out loud to a partner, then check yourself below.",
+  spoken: "Say your answer out loud to a partner, then check yourself below.",
   unsupported:
     "This device cannot record. Say your answer out loud to a partner, then check yourself below.",
 };
@@ -20,6 +21,7 @@ export default function mount(root, ctx) {
   let url = null;
   let parts = [];
   const checked = new Set();
+  let closed = false; // the student left this step
 
   const fb = kit.feedback("Say your answer out loud. Record it if you want to hear yourself.");
   const panel = h("div", { class: "sl-recorder" });
@@ -37,6 +39,7 @@ export default function mount(root, ctx) {
     parts = [];
   };
   kit.onCleanup(() => {
+    closed = true;
     try {
       if (recorder?.state === "recording") recorder.stop();
     } catch {}
@@ -48,6 +51,7 @@ export default function mount(root, ctx) {
     dropRecording();
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (closed || state === "spoken") return stopTracks(); // permission arrived after the student moved on
       recorder = new MediaRecorder(stream);
     } catch {
       stopTracks();
@@ -61,6 +65,7 @@ export default function mount(root, ctx) {
     recorder.ondataavailable = (e) => e.data?.size && parts.push(e.data);
     recorder.onstop = () => {
       stopTracks();
+      if (closed) return;
       url = URL.createObjectURL(new Blob(parts, { type: recorder.mimeType || "audio/webm" }));
       state = "ready";
       fb.set("Recorded. Press Play back to listen to yourself.", "ok");
@@ -87,6 +92,18 @@ export default function mount(root, ctx) {
     if (state === "idle") {
       nodes.push(
         slBtn("Record", { primary: true, key: "record", label: "Start recording", onclick: start }),
+        slBtn("Say it without recording", {
+          ghost: true,
+          key: "spoken",
+          onclick: () => {
+            state = "spoken";
+            render();
+          },
+        }),
+        h("p", {
+          class: "sl-note",
+          text: "Before you record: the sound stays on this device and is not sent to your teacher. It is gone when you leave this step. No microphone? Say it to a partner and use the checklist.",
+        }),
       );
     } else if (state === "recording") {
       nodes.push(
@@ -119,18 +136,18 @@ export default function mount(root, ctx) {
         }),
         h("p", {
           class: "sl-note",
-          text: "Your recording stays on this device. It goes away when you record again or close this page.",
+          text: "Your recording stays on this device. It goes away when you record again or leave this step.",
         }),
       );
     } else {
       nodes.push(h("p", { class: "sl-note sl-note--warn", role: "note", text: NO_MIC[state] }));
     }
     panel.replaceChildren(...nodes);
-    const open = state === "ready" || state === "denied" || state === "unsupported";
+    const open = ["ready", "denied", "unsupported", "spoken"].includes(state);
     finish.disabled = !open;
     finishNote.textContent = open
       ? ""
-      : "Finish opens after you record, or if recording is not available.";
+      : "Finish opens after you record, or after you choose to say it without recording.";
   }
 
   const caption = h("p", { class: "sl-caption", id: "slModel", text: model });
@@ -175,7 +192,10 @@ export default function mount(root, ctx) {
       state === "ready"
         ? "You said it, listened back, and checked"
         : "You said it out loud and checked";
-    kit.finish(0, checklist.length, `${did} ${checked.size} of ${checklist.length} things.`);
+    kit.finishOpen(
+      checked.size === checklist.length ? 3 : 2,
+      `${did} ${checked.size} of ${checklist.length} things.`,
+    );
   });
 
   root.append(

@@ -115,7 +115,8 @@ export default function mount(root, ctx) {
       const misconceptions = [...(saved.misconceptions || []), watchout.friction_point];
       ctx.saveState({ ...saved, misconceptions });
     }
-    const def = n >= kit.hintAfter && !watchout ? kit.vocabFor(text)?.def : "";
+    const own = typeof raw[i].feedback === "string" ? raw[i].feedback : "";
+    const def = n >= kit.hintAfter && !watchout && !own ? kit.vocabFor(text)?.def : "";
     if (whyThatsTricky.isEnabled() && n >= kit.hintAfter && !watchout && !def)
       console.debug(
         `[word_sort] no targeted hint for "${text}": no matching l1_watchouts friction point and no vocab definition on record for this unit.`,
@@ -123,7 +124,9 @@ export default function mount(root, ctx) {
     fb.set(
       watchout
         ? `Watch out: ${watchout.friction_point} ${watchout.quick_fix}`
-        : def
+        : own
+          ? own
+          : def
           ? `Not quite. Hint: "${text}" means ${def}.`
           : "Not quite. Look at how the word is used, then try another group.",
       "no",

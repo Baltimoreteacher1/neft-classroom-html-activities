@@ -401,7 +401,8 @@ const PRINTERS = {
         B.chips(key, { label: "Mark key", tone: "Reading" }),
         B.columns([left, right], { widths: [66, 30] }),
         B.heading("Show what you know", 3),
-        ...mcItems(p.questions, ctx, { tone: "Reading", twoCol: 3 }),
+        // A long passage leaves room for the questions only side by side.
+        ...mcItems(p.questions, ctx, { tone: "Reading", twoCol: p.text.length > 400 ? 2 : 3 }),
       ],
     };
   },
@@ -460,25 +461,75 @@ const PRINTERS = {
     const p = a.payload;
     const tones = ["Reading", "Vocabulary", "Writing", "Game", "Speaking"];
     const lineN = ctx.level === "l1_2" ? 1 : 2;
+    // On the thinking path the frame fades by level, as on screen: whole, then its start, then none.
+    const help = (frame) => {
+      if (!p.decide || ctx.level === "l1_2") return frame;
+      const start = frame.split(/_{2,}|\[/)[0].trim();
+      return ctx.level === "l3_4" && start.split(/\s+/).length > 1 ? `${start} …` : "";
+    };
     const parts = p.structure.map((s, k) =>
       B.callout(
         tones[k % 5],
-        [B.para(frameRuns(s.frame.replace(/___/g, "[…]")), { size: "sm" }), B.lines(lineN)],
+        [
+          ...(help(s.frame)
+            ? [B.para(frameRuns(help(s.frame).replace(/___/g, "[…]")), { size: "sm" })]
+            : []),
+          B.lines(p.decide ? 2 : lineN),
+        ],
         { label: s.part },
       ),
     );
-    const blocks = [
-      B.callout("Writing", [B.para([b(p.prompt)])], { label: "Your challenge", icon: "pencil" }),
-      ...parts,
-      B.chips(p.word_bank, { label: "Word bank", tone: "Writing" }),
-      B.columns(
-        [
-          [B.checklist(p.checklist.slice(0, 2), { tone: "Writing" })],
-          [B.checklist(p.checklist.slice(2), { tone: "Writing" })],
-        ],
-        { widths: [48, 48] },
-      ),
-    ];
+    const thinking = p.decide
+      ? [
+          B.columns(
+            [
+              [
+                B.heading("1. Decide first", 3),
+                B.para([t(p.decide.q)]),
+                B.checklist(
+                  p.decide.options.map((o) => o.label),
+                  { style: "bubble", tone: "Speaking" },
+                ),
+              ],
+              [
+                B.heading("2. Find the facts that help", 3),
+                B.para([t(p.evidence.ask)]),
+                B.checklist(
+                  p.evidence.items.map((x) => x.text),
+                  { tone: "Reading" },
+                ),
+              ],
+            ],
+            { widths: [46, 50] },
+          ),
+        ]
+      : [];
+    const revise = p.decide
+      ? [
+          B.heading("4. Look again and change one thing", 3),
+          B.para([b("My idea now:  "), t("☐ the same     ☐ changed")]),
+          B.lines(2, { label: "What I changed, and why" }),
+        ]
+      : [];
+    const bank = B.chips(p.word_bank, { label: "Word bank", tone: "Writing" });
+    const checks = B.columns(
+      [
+        [B.checklist(p.checklist.slice(0, 2), { tone: "Writing" })],
+        [B.checklist(p.checklist.slice(2), { tone: "Writing" })],
+      ],
+      { widths: [48, 48] },
+    );
+    const challenge = B.callout("Writing", [B.para([b(p.prompt)])], {
+      label: "Your challenge",
+      icon: "pencil",
+    });
+    // The thinking path prints as two whole pages: decide and choose facts, then explain and revise.
+    if (p.decide)
+      return {
+        blocks: [challenge, ...thinking],
+        extra: [[B.heading("3. Explain", 3), bank, ...parts, ...revise, checks]],
+      };
+    const blocks = [challenge, ...parts, bank, checks];
     if (ctx.answerKey)
       blocks.unshift(
         B.callout("Vocabulary", [B.para([t(p.model)])], { label: "Model response", icon: "star" }),

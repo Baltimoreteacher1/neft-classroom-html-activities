@@ -2,9 +2,9 @@
 // (`?unit=<id>&lesson=<lessonId>`, add `&view=student` for the student view, `&track=newcomer` for the newcomer path).
 import { lessonProvenance } from "../../shared/bcpss-provenance.js";
 import { revealText } from "../../shared/bcpss-reveal.js";
-import { createExportCard, openExportDialog } from "../export-bar.js";
+import { openExportDialog } from "../export-bar.js";
 import { chipEl, primeLive, refreshChips } from "../provenance-live.js";
-import { LEVEL_INFO, h } from "./studio-core.js";
+import { LEVEL_INFO, announce, copyText, h, reducedMotion } from "./studio-core.js";
 import { icon } from "./studio-icons.js";
 import { renderTeacherCard } from "./studio-lesson-card.js";
 import { practiceSection, revealSection } from "./studio-lesson-links.js";
@@ -19,6 +19,7 @@ import {
   loadLessonById,
   loadUnitLessons,
   replaceLessonUrl,
+  studentUrl,
   unitHref,
 } from "./studio-lesson-data.js";
 import { createStepper } from "./studio-lesson-steps.js";
@@ -235,7 +236,67 @@ function levelToggle(app, route, lesson) {
   );
 }
 
-function pageHead(app, route, lesson, siblings = {}) {
+/** The three things a teacher came for: start teaching, send it to students, print it. */
+function leadActions(app, route, lesson, onMorePrint) {
+  const status = h("span", { class: "sl-lead__msg", role: "status" });
+  const teach = h(
+    "button",
+    {
+      type: "button",
+      class: "st-btn st-btn--primary st-btn--lg",
+      onclick: () => {
+        const heading = document.getElementById("slStepsH");
+        heading?.scrollIntoView({
+          behavior: reducedMotion() ? "auto" : "smooth",
+          block: "start",
+        });
+        heading?.focus({ preventScroll: true });
+      },
+    },
+    icon("arrow", 18),
+    "Teach now",
+  );
+  const link = h(
+    "button",
+    {
+      type: "button",
+      class: "st-btn st-btn--lg",
+      onclick: async () => {
+        const ok = await copyText(studentUrl(app, { lesson: lesson.id, track: route.track }));
+        status.textContent = ok
+          ? "Student link copied."
+          : "Copy did not work. Open “Student link and QR code” in a step below.";
+        announce(status.textContent);
+      },
+    },
+    "Copy student link",
+  );
+  return h(
+    "div",
+    { class: "sl-lead" },
+    teach,
+    link,
+    h(
+      "a",
+      {
+        class: "st-btn st-btn--lg",
+        href: `/api/bcpss/lessons/${encodeURIComponent(lesson.id)}/export?format=html`,
+        target: "_blank",
+        rel: "noopener",
+      },
+      icon("print", 18),
+      "Print lesson",
+    ),
+    h(
+      "button",
+      { type: "button", class: "st-btn st-btn--ghost", onclick: onMorePrint },
+      "PDF, Word and answer key",
+    ),
+    status,
+  );
+}
+
+function pageHead(app, route, lesson, siblings, onMorePrint) {
   const student = route.view === "student";
   const tc = lesson.teacher_card;
   const { prev = null, next = null } = siblings;
@@ -311,18 +372,8 @@ function pageHead(app, route, lesson, siblings = {}) {
       : h(
           "div",
           { class: "sl-controls" },
+          leadActions(app, route, lesson, onMorePrint),
           levelToggle(app, route, lesson),
-          h(
-            "a",
-            {
-              class: "st-btn",
-              href: `/api/bcpss/lessons/${encodeURIComponent(lesson.id)}/export?format=html`,
-              target: "_blank",
-              rel: "noopener",
-            },
-            icon("print", 18),
-            "Print lesson",
-          ),
         ),
   );
 }
@@ -370,7 +421,6 @@ export function renderLessonPage(root, app) {
       );
     const lessonExportHref = (format, part) =>
       `/api/bcpss/lessons/${encodeURIComponent(lesson.id)}/export?format=${format}&level=${encodeURIComponent(app.level)}&part=${encodeURIComponent(part)}${format === "html" ? "" : "&download=1"}`;
-    const defaultPart = student ? (route.track === "newcomer" ? "newcomer" : "student") : "lesson";
     const lessonParts = [
       ["Full lesson companion", "Teacher card, student pages, exit check and key", "lesson"],
       ["Teacher card", "Pacing, model, look-fors and moves", "teacher"],
@@ -379,29 +429,17 @@ export function renderLessonPage(root, app) {
       ["Exit check", "Short check at the end of the lesson", "exit"],
       ["Answer key", "Expected responses and rubric notes", "key"],
     ];
-    const topExport = createExportCard({
-      title: student ? "Print & Download this lesson" : "Print & Download Lesson Companion",
-      subtitle: `Lesson ${lesson.sequence}: ${lesson.title} · ${LEVEL_INFO[app.level].name} (${LEVEL_INFO[app.level].wida})`,
-      printUrl: lessonExportHref("html", defaultPart),
-      pdfUrl: lessonExportHref("pdf", defaultPart),
-      docxUrl: lessonExportHref("docx", defaultPart),
-      moreLabel: student ? "" : "All lesson parts",
-      onMore: student
-        ? null
-        : () =>
-            openExportDialog({
-              title: `Lesson ${lesson.sequence}: ${lesson.title}`,
-              items: lessonParts.map(([title, desc, part]) => ({
-                title,
-                desc,
-                printUrl: lessonExportHref("html", part),
-                pdfUrl: lessonExportHref("pdf", part),
-                docxUrl: lessonExportHref("docx", part),
-              })),
-            }),
-      getFallbackTitle: () => `Lesson ${lesson.sequence}: ${lesson.title}`,
-      getFallbackRoot: () => root,
-    });
+    const openPrint = () =>
+      openExportDialog({
+        title: `Lesson ${lesson.sequence}: ${lesson.title}`,
+        items: lessonParts.map(([title, desc, part]) => ({
+          title,
+          desc,
+          printUrl: lessonExportHref("html", part),
+          pdfUrl: lessonExportHref("pdf", part),
+          docxUrl: lessonExportHref("docx", part),
+        })),
+      });
     let siblings = {};
     if (!student) {
       try {
@@ -418,8 +456,7 @@ export function renderLessonPage(root, app) {
     stepper = createStepper(app, lesson, route, page);
     page.append(
       ...[
-        student ? null : topExport,
-        pageHead(app, route, lesson, siblings),
+        pageHead(app, route, lesson, siblings, openPrint),
         student ? null : renderTeacherCard(lesson, app.level),
         stepper.el,
         practiceSection(app, lesson),

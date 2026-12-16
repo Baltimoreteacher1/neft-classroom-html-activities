@@ -24,6 +24,7 @@
 //   boxRow       { n, label?, values?:[str], size?: "sm"|"md" }       empty answer boxes (values pre-fill)
 //   spacer       { h }  (points)
 //   footerNote   { text }                                             small muted note at end of a section
+//   figure       { figure }                                           a lesson figure (shared/bcpss/lesson-figures.js); Word gets a table
 //   rule         { tone?, dashed?, icon? }                            horizontal divider (cut line when icon = "scissors")
 //
 // Runs: string | { t, b?, i?, hl?: tone, gap?: label, blank?: number, fill?: str, icon?: name, small?: true }
@@ -146,6 +147,7 @@ export const B = {
   spacer: (h = 10) => ({ type: "spacer", h }),
   footerNote: (text) => ({ type: "footerNote", text }),
   rule: (extra = {}) => ({ type: "rule", ...extra }),
+  figure: (figure) => ({ type: "figure", figure }),
 };
 
 export const section = (blocks, extra = {}) => ({

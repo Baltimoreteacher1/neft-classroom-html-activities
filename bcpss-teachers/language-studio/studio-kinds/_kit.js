@@ -1,5 +1,6 @@
 // Language Studio Player — shared helpers for the self-checking game kinds (agent G).
 // Not a kind itself: match.js, word_sort.js, cloze.js ... import from here. Imports only the shell's studio-core.js.
+import { triesText } from "../../../shared/bcpss/choice-feedback.js";
 import { h, reducedMotion, ttsAvailable } from "../studio-core.js";
 
 export { h };
@@ -129,6 +130,7 @@ export function hintLadder(ctx, steps) {
     if (shown >= all.length) return;
     const text = all[shown];
     shown++;
+    ctx.hintsUsed = (ctx.hintsUsed || 0) + 1;
     list.append(h("li", { class: "sg-hints__item" }, h("b", { text: `Hint ${shown}. ` }), text));
     ctx.announce(`Hint ${shown} of ${all.length}. ${text}`);
     paint();
@@ -319,8 +321,25 @@ export function createKit(root, ctx, kind) {
         .catch(() => {})
         .finally(() => el.classList.remove("is-reading"));
     },
+    /** Help the student asked for outside the hint ladder (for example "take away one choice"). */
+    helped() {
+      ctx.hintsUsed = (ctx.hintsUsed || 0) + 1;
+    },
     finish(misses, total, detail) {
       ctx.done({ stars: starsOf(misses, total), detail });
+    },
+    /** Finish a set of questions: first tries, later tries and help are reported apart from each other. */
+    finishTries({ missed, total, retries, after = "" }) {
+      const tries = { first: total - missed, total, retries, hints: ctx.hintsUsed || 0 };
+      ctx.done({
+        stars: starsOf(missed, total),
+        detail: `${triesText(tries)}.${after ? ` ${after}` : ""}`,
+        tries,
+      });
+    },
+    /** Finish open work (speaking, writing). Nothing here was marked right or wrong, and the card says so. */
+    finishOpen(stars, detail) {
+      ctx.done({ stars, detail, open: true });
     },
   };
   return kit;

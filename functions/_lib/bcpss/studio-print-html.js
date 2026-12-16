@@ -1,6 +1,7 @@
 // Language Studio print: renders a document model (studio-doc.js) to a complete, print-ready HTML string,
 // and exposes the one entry point used by the export endpoint and tests: renderStudioPart().
 
+import { FIGURE_CSS, figureHtml } from "../../../shared/bcpss/lesson-figures.js";
 import { DRAFT_FOOTER } from "../../../shared/bcpss-provenance.js";
 import { isRoutinePart, ROUTINE_PART_IDS } from "../../../shared/bcpss-routines/index.js";
 import { levelFromWida, palette, TOKENS } from "./studio-doc.js";
@@ -194,6 +195,7 @@ const RENDER = {
     return `<div class="boxrow${x.size === "sm" ? " sm" : ""}">${x.label ? `<span class="lab">${esc(x.label)}</span>` : ""}${boxes}</div>`;
   },
 
+  figure: (x) => figureHtml(x.figure),
   spacer: (x) => `<div style="height:${px(x.h)}"></div>`,
   footerNote: (x) => `<p class="fnote">${esc(x.text)}</p>`,
   rule: (x) =>
@@ -244,7 +246,7 @@ export function renderDocumentHtml(doc) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(doc.title)} — ${esc(doc.partLabel || "The Language Page")}</title>
-<style>${printCss(doc.unitTitle, doc.footerLabel)}</style>
+<style>${printCss(doc.unitTitle, doc.footerLabel)}${secs.includes('class="lf ') ? FIGURE_CSS : ""}</style>
 </head>
 <body class="${body}">
 ${secs}

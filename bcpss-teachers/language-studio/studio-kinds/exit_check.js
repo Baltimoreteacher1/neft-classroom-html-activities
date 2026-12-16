@@ -2,7 +2,8 @@
 // The rating is stored on this device only (localStorage via storeSet, key bcpss-lesson:<id>:rating).
 import { storeGet, storeSet } from "../studio-core.js";
 import { h } from "./_kit.js";
-import { choiceStage, slBtn, startKind } from "./_audio.js";
+import { figureNode } from "../../../shared/bcpss/lesson-figures.js";
+import { choiceStage, listenControls, slBtn, startKind } from "./_audio.js";
 
 export const RATINGS = [
   { id: "with_help", label: "With help" },
@@ -14,11 +15,15 @@ export const RATINGS = [
 export const ratingKey = (ctx) =>
   `bcpss-lesson:${ctx.lessonId || ctx.lesson?.id || ctx.activity?.lesson_id || ctx.unitId || ctx.unit?.id || "lesson"}:rating`;
 
+/** Question and choices as one script, so a student who does not read English yet can still answer. */
+const spoken = (it) => `${it.q} ${it.options.map((o, k) => `${"ABCD"[k]}. ${o}`).join(" ")}`;
+
 export default function mount(root, ctx) {
   const kit = startKind(root, ctx, "exit_check");
   const { items, can_do: canDo } = ctx.payload;
   let pos = 0;
   let missed = 0;
+  let retries = 0;
   const stage = h("div", { class: "sl-stage" });
   const dots = kit.dots(items.length + 1, "Progress");
   root.append(h("div", { class: "sg-topbar" }, dots.el), stage);
@@ -32,17 +37,19 @@ export default function mount(root, ctx) {
       options: it.options,
       answer: it.answer,
       why: it.why,
+      feedback: it.feedback,
       label: it.q,
       retry: "Not this one yet. Read the question again, then try another choice.",
       nextLabel: "Next",
       onNext: ({ wrong }) => {
         if (wrong) missed++;
+        retries += wrong;
         pos++;
         if (pos < items.length) ask();
         else rate();
       },
     });
-    stage.replaceChildren(h("p", { class: "sl-count", text: `Question ${pos + 1} of ${items.length}` }), prompt, choice.el);
+    stage.replaceChildren(h("p", { class: "sl-count", text: `Question ${pos + 1} of ${items.length}` }), prompt, ...[figureNode(it.figure)].filter(Boolean), listenControls(spoken(it), null, { label: "question and choices" }).el, choice.el);
     prompt.focus({ preventScroll: true });
   }
 
@@ -69,7 +76,7 @@ export default function mount(root, ctx) {
     finish.disabled = !chosen;
     finish.addEventListener("click", () => {
       const label = RATINGS.find((r) => r.id === chosen)?.label.toLowerCase();
-      kit.finish(missed, items.length, `${items.length - missed} of ${items.length} right on the first try. You can do it ${label}.`);
+      kit.finishTries({ missed, total: items.length, retries, after: `You said you can do this: ${label}.` });
     });
     stage.replaceChildren(
       h("p", { class: "sl-count", text: "How sure do you feel?" }),

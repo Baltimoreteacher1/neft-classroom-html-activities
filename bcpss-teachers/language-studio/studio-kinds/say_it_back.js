@@ -57,7 +57,10 @@ export function isSayItBackEnabled(overrides = {}) {
  * state (ready to answer, mic denied, or unsupported) — recording-in-progress never unlocks it. */
 export function isGateOpen(checkedIndexes, recordingState) {
   const resting =
-    recordingState === "ready" || recordingState === "denied" || recordingState === "unsupported";
+    recordingState === "ready" ||
+    recordingState === "denied" ||
+    recordingState === "unsupported" ||
+    recordingState === "spoken"; // the student chose to say it without recording
   return resting && RUBRIC.every((_, i) => checkedIndexes.has(i));
 }
 
@@ -144,6 +147,7 @@ export function mountSayItBack(container, o) {
   let parts = [];
   const checked = new Set();
   let unlocked = false;
+  let closed = false;
 
   const stopTracks = () => {
     for (const t of stream?.getTracks?.() || []) t.stop();
@@ -196,7 +200,20 @@ export function mountSayItBack(container, o) {
   function render() {
     const nodes = [];
     if (state === "idle") {
-      nodes.push(slBtn("Record", { primary: true, key: "record", onclick: start }));
+      nodes.push(slBtn("Record", { primary: true, key: "record", onclick: start }),
+        slBtn("Say it without recording", {
+          ghost: true,
+          key: "spoken",
+          onclick: () => {
+            state = "spoken";
+            render();
+          },
+        }),
+        h("p", {
+          class: "sl-note",
+          text: "The sound stays on this device and is gone when you leave. You can also just say it to your partner.",
+        }),
+      );
     } else if (state === "recording") {
       nodes.push(
         h("p", { class: "sl-recording", text: "Recording. Press Stop when you are finished." }),
@@ -217,7 +234,9 @@ export function mountSayItBack(container, o) {
           text:
             state === "denied"
               ? "The microphone is off or blocked. Say your answer out loud to a partner, then check yourself below."
-              : "This device cannot record. Say your answer out loud to a partner, then check yourself below.",
+              : state === "spoken"
+                ? "Say it out loud to your partner, then check yourself below."
+                : "This device cannot record. Say your answer out loud to a partner, then check yourself below.",
         }),
       );
     }
@@ -229,6 +248,7 @@ export function mountSayItBack(container, o) {
     dropRecording();
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (closed || state === "spoken") return stopTracks();
       recorder = new MediaRecorder(stream);
     } catch {
       stopTracks();
@@ -238,6 +258,7 @@ export function mountSayItBack(container, o) {
     recorder.ondataavailable = (e) => e.data?.size && parts.push(e.data);
     recorder.onstop = () => {
       stopTracks();
+      if (closed) return;
       url = URL.createObjectURL(new Blob(parts, { type: recorder.mimeType || "audio/webm" }));
       state = "ready";
       render();
@@ -279,6 +300,7 @@ export function mountSayItBack(container, o) {
 
   return {
     destroy() {
+      closed = true;
       try {
         if (recorder?.state === "recording") recorder.stop();
       } catch {}

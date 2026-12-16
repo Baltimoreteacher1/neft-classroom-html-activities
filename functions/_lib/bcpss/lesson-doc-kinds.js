@@ -6,7 +6,7 @@
 
 import { B, b, frameRuns, i, shuffled, t } from "./studio-doc.js";
 import { printable } from "./studio-doc-activities.js";
-import { KEY } from "./studio-doc-key.js";
+import { KEY, wrongNotes } from "./studio-doc-key.js";
 
 const TONES = ["Speaking", "Listening", "Reading", "Writing"];
 const letter = (n) => String.fromCharCode(65 + n);
@@ -37,7 +37,7 @@ function mcRows(items) {
   return items.map((it, k) => [
     num(k),
     { runs: [b(`${letter(it.answer)}. `), t(it.options[it.answer])] },
-    { runs: [i(it.why)] },
+    { runs: [i(it.why), ...wrongNotes(it)] },
   ]);
 }
 
@@ -58,14 +58,25 @@ const xrayOrder = (a) => {
 
 // Multiple choice with bubbles; two columns from 3 items so a whole check fits one page.
 function mcBlocks(items, tone) {
+  // Questions about one picture share one printed picture, above them all.
+  const figures = [
+    ...new Map(
+      items.filter((it) => it.figure).map((it) => [JSON.stringify(it.figure), it.figure]),
+    ).values(),
+  ];
+  const shared = figures.length === 1 ? [B.figure(figures[0])] : [];
   const cards = items.map((it, k) => [
+    ...(it.figure && !shared.length ? [B.figure(it.figure)] : []),
     B.para([b(`${k + 1}. `), t(it.q)]),
     B.checklist(it.options, { style: "bubble", tone }),
     B.spacer(4),
   ]);
-  if (cards.length < 3) return cards.flat();
+  if (cards.length < 3) return [...shared, ...cards.flat()];
   const half = Math.ceil(cards.length / 2);
-  return [B.columns([cards.slice(0, half).flat(), cards.slice(half).flat()], { widths: [48, 48] })];
+  return [
+    ...shared,
+    B.columns([cards.slice(0, half).flat(), cards.slice(half).flat()], { widths: [48, 48] }),
+  ];
 }
 
 const PRINT = {
@@ -97,7 +108,11 @@ const PRINT = {
         [
           b(`${k + 1}.  `),
           { icon: "ear", size: 20 },
-          t("  Listen. Fill in the circle for what you heard."),
+          t(
+            a.payload.figure
+              ? "  Listen. Fill in the circle that matches."
+              : "  Listen. Fill in the circle for what you heard.",
+          ),
         ],
         {
           size: "lg",
@@ -110,7 +125,7 @@ const PRINT = {
       B.spacer(6),
     ]);
     const body =
-      cards.length >= 4
+      cards.length >= (a.payload.figure ? 3 : 4)
         ? [
             B.columns(
               [
@@ -437,7 +452,7 @@ const KEYS = {
         num(k),
         { runs: [i(it.say)] },
         { runs: [b(`${letter(it.answer)}. `), t(it.options[it.answer].label)] },
-        it.why,
+        { runs: [t(it.why), ...wrongNotes(it)] },
       ]),
       {
         headers: ["#", "Read aloud", "Answer", "Why"],

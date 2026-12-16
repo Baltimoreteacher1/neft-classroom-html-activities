@@ -1,46 +1,69 @@
 // Authored lesson companions for g8-sci-u1 (Grade 8 Science). Original text; physics checked by hand.
 
+// Lesson 1 transfer: a push with no touching, which neither picture in the lesson shows.
+const rings = { type: "scene", panels: [{ scene: "ring_magnets", caption: "Two ring magnets on one pole. The top ring stays up." }] };
 const exit01 = {
   kind: "exit_check",
   domain: "Vocabulary",
-  title: "Show What You Know: Forces",
-  mission: "Answer three questions about pushes, pulls, and touching, then rate how well you can describe a force.",
+  title: "The Ring That Stays Up",
+  mission: "Use what you know about pushes, pulls and touching to explain a new picture with two ring magnets, on your own.",
   grouping: "Solo",
-  minutes: 3,
-  tip: "Collect the can-do ratings; students who choose 'with help' meet you for a quick small group with the real objects.",
+  minutes: 5,
+  tip: "This is the transfer check, so let students work alone first. Students have seen a magnet pull; here they meet a magnet that pushes.",
   support: {
-    l1_2: "Use the audio button for each question, then tap an answer.",
-    l3_4: "Read each question, tap an answer, and read the reason.",
-    l5_6: "Answer, fix any mistake, then explain one answer to a partner.",
+    l1_2: "Press Listen to hear the question and the choices. Put your finger on the space between the rings.",
+    l3_4: "Find the two objects first. Then ask if they touch.",
+    l5_6: "Choose, then say what would have to change to make a different choice true.",
   },
   payload: {
     can_do: "I can describe a push or a pull and tell if it is a contact force or a noncontact force.",
     items: [
       {
-        q: "Which sentence describes a noncontact force?",
+        figure: rings,
+        q: "What keeps the top ring up in the air?",
         options: [
-          "The rough floor slows a sliding box.",
-          "Marcus pulls the wagon with a rope.",
-          "Gravity pulls a dropped ball toward the ground.",
+          "The bottom ring pulls it down without touching it.",
+          "The bottom ring pushes it up by touching it.",
+          "The bottom ring pushes it up without touching it.",
         ],
         answer: 2,
-        why: "You can tell it is noncontact because gravity pulls the ball without anything touching it. The floor and the rope both touch the objects they act on.",
+        why: "The rings have a space between them, and the top ring stays up. The bottom magnet pushes it up, so this is a noncontact force.",
+        feedback: [
+          "Think about what a pull down would do. Where would the top ring end up?",
+          "Look closely at the two rings in the picture. Does this choice match what you see between them?",
+          null,
+        ],
       },
       {
-        q: "Imani pushes a heavy box, but it does not move. Which statement is true?",
+        figure: rings,
+        q: "The picture says 2 cm. What does 2 cm tell you?",
         options: [
-          "No force is acting, because the box did not move.",
-          "Imani's push is a force even though the box stays still.",
-          "Only gravity is a force, so a push is not a force.",
+          "How far apart the rings are",
+          "How hard the bottom ring pushes",
+          "How heavy the top ring is",
+        ],
+        answer: 0,
+        why: "Centimeters measure distance, so 2 cm is a measurement and not a force. Scientists measure force in newtons.",
+        feedback: [
+          null,
+          "Centimeters measure length. Which unit do scientists use for how hard something pushes?",
+          "Look at where the 2 cm mark is. It shows a space, not how heavy the ring is.",
+        ],
+      },
+      {
+        q: "Now a student uses a finger to push the top ring down. What kind of force does the finger use?",
+        options: [
+          "A noncontact force, because magnets are in the picture",
+          "A contact force, because the finger touches the ring",
+          "No force, because the pole stays still",
         ],
         answer: 1,
-        why: "You are right to keep her push as a force. A push is still a push when the box stays still, because friction pushes back on the box.",
-      },
-      {
-        q: "Which unit do scientists use to measure force?",
-        options: ["newton", "kilogram", "meter per second"],
-        answer: 0,
-        why: "Force is measured in newtons. You use kilograms for mass and meters per second for speed.",
+        why: "The finger and the ring touch, so the finger’s push is a contact force. The magnet’s push is still there too.",
+        feedback: [
+          "Name the two objects in this push: the finger and the ring. Do those two touch?",
+          null,
+          "The pole is not the object that is pushed. What happens between the finger and the ring?",
+        ],
       },
     ],
   },
@@ -170,6 +193,7 @@ const lesson01 = {
               ],
               answer: 1,
               why: "You can tell it is a pull because the rope drags the wagon toward Marcus.",
+              feedback: ["Act it out with a string. Which way does the wagon go?", null, "The wagon starts to follow Marcus. Something must push or pull it."],
             },
             {
               say: "Without touching the nail, the magnet pulls it across the table.",
@@ -180,6 +204,7 @@ const lesson01 = {
               ],
               answer: 1,
               why: "Listen for 'without touching': the magnet and the nail stay apart, so this is a noncontact force.",
+              feedback: ["Listen again for the first two words. Do the magnet and the nail touch?", null, "Friction happens when two surfaces rub. Are these two objects rubbing?"],
             },
             {
               say: "A skateboarder at Patterson Park pushes the ground with her foot.",
@@ -190,6 +215,7 @@ const lesson01 = {
               ],
               answer: 2,
               why: "Her foot presses against the ground, and pressing away is a push.",
+              feedback: ["A pull brings something closer. Is her foot pulling the ground toward her?", "Her foot presses on the ground, so a force is there even if the ground does not move.", null],
             },
             {
               say: "The rough floor slows the sliding box because it rubs against the box.",
@@ -200,6 +226,7 @@ const lesson01 = {
               ],
               answer: 0,
               why: "Rubbing between two touching surfaces is friction, a contact force that slows sliding.",
+              feedback: [null, "Gravity pulls the box down. Listen for the word that tells what the floor does to the box.", "No magnet is in this sentence. Listen for what rubs against the box."],
             },
           ],
         },
@@ -268,40 +295,76 @@ const lesson01 = {
         },
       },
     },
-    {
-      step: "produce",
-      minutes: 5,
-      activity: {
-        kind: "speak_and_record",
-        domain: "Speaking",
-        title: "Say What Pushes or Pulls",
-        mission:
-          "Choose one object in your classroom and tell your partner what pushes or pulls it, saying contact or noncontact.",
-        grouping: "Partners",
-        minutes: 5,
-        tip: "Recordings stay on the student's device; ask the listening partner to check one box on the checklist.",
-        support: {
-          l1_2: "Say one sentence with the frame and point to the object.",
-          l3_4: "Say two sentences: one for the force and one for contact or noncontact.",
-          l5_6: "Name two forces on the same object and explain why each is contact or noncontact.",
+        {
+          step: "produce",
+          minutes: 8,
+          activity: {
+            kind: "write_scaffold",
+            domain: "Writing",
+            title: "Does a Force Have to Touch?",
+            mission: "Test Jordan’s rule about forces with two pictures, choose the observations that help, and defend your answer.",
+            grouping: "Solo",
+            minutes: 8,
+            tip: "Keep “What did you see?” apart from “What does it mean?” If students say the magnet touches the clip, have them put a finger on the empty space in the picture.",
+            support: {
+              l1_2: "Point to the picture first. Use the frames, draw arrows, or plan in your home language.",
+              l3_4: "Start with what you see. Then use “because” to say what it means.",
+              l5_6: "Write a better rule than Jordan’s that works for both pictures.",
+            },
+            payload: {
+              figure: {
+                type: "scene",
+                panels: [
+                  { scene: "magnet_clip", caption: "Picture A. The clip was still. Then it slid toward the magnet." },
+                  { scene: "foot_ball", caption: "Picture B. A foot kicks a ball." },
+                ],
+              },
+              prompt: "Jordan says, “A force only happens when two things touch.” Use the pictures to decide if Jordan’s rule works.",
+              decide: {
+                q: "Does Jordan’s rule work for both pictures?",
+                options: [
+                  { label: "Yes. A force always needs touching.", note: "That fits Picture B. Look at the space in Picture A. What made the clip start to move?" },
+                  { label: "No. Picture A shows a force with no touching.", note: "One picture that breaks a rule is enough to show the rule needs to change." },
+                  { label: "No. A kick is not a force.", note: "A kick is a push, and a push is a force. Look at the other picture." },
+                ],
+                answer: 1,
+              },
+              evidence: {
+                ask: "Which observations test Jordan’s rule?",
+                items: [
+                  { text: "The clip was still, and then it slid toward the magnet.", fits: true, why: "Something started the clip moving toward the magnet. That is a sign of a pull." },
+                  { text: "There is empty space between the magnet and the clip.", fits: true, why: "The two objects are not touching while the clip starts to move." },
+                  { text: "The clip has a mass of 1 gram.", fits: false, why: "Mass is a measurement of the clip. It is not a push or a pull." },
+                  { text: "The foot touches the ball.", fits: false, why: "This fits Jordan’s rule, so it cannot show that the rule is wrong." },
+                ],
+              },
+              structure: [
+                { part: "What I observed", frame: "In Picture A, I can see that ___." },
+                { part: "What it means", frame: "This shows a ___ force because ___." },
+                { part: "A better rule", frame: "A force is ___, and it can happen ___." },
+              ],
+              word_bank: ["force", "push", "pull", "contact", "noncontact", "touch", "empty space", "because"],
+              hints: [
+                "A rule about “always” or “only” breaks if one example does not fit. Which picture could break it?",
+                "First write only what a camera would see. Then say what that means.",
+                "Here is a different example: a dropped pencil falls. Nothing touches it on the way down, but Earth pulls it. So the pull of gravity is a noncontact force. Try the same thinking with Picture A.",
+              ],
+              checklist: [
+                "I wrote what I saw before what it means.",
+                "I used contact or noncontact and gave a reason.",
+                "My new rule works for both pictures.",
+              ],
+              model: "In Picture A, I can see that the clip moves toward the magnet across an empty space. This shows a noncontact force because the magnet pulls the clip without touching it. A force is a push or a pull, and it can happen with touching or without touching.",
+              revise: [
+                "Is your first sentence something you can see, not an explanation?",
+                "Does your rule still work for the kick?",
+              ],
+            },
+          },
         },
-        payload: {
-          prompt:
-            "Look at an object in the classroom. Tell what force acts on it, which way the force acts, and whether it is a contact or a noncontact force.",
-          frame:
-            "The [thing] [pushes / pulls] the [object] [direction]. This is a [contact / noncontact] force because ___.",
-          model: "The floor pushes up on my chair. This is a contact force because the floor and the chair touch.",
-          checklist: [
-            "I named what pushes or pulls and what it acts on.",
-            "I said contact or noncontact and gave a reason with because.",
-            "I spoke clearly so my partner could repeat my sentence.",
-          ],
-        },
-      },
-    },
     {
       step: "check",
-      minutes: 3,
+      minutes: 5,
       activity: exit01,
     },
   ],
@@ -422,7 +485,7 @@ const lesson01 = {
   extension: null,
   exit_check: exit01,
   teacher_card: {
-    minutes: 25,
+    minutes: 35,
     materials: [
       "A book, a toy car with string, a magnet and a paper clip",
       "Whiteboards for the sort",

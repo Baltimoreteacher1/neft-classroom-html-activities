@@ -3,6 +3,7 @@
 // Audio: browser speechSynthesis at normal (0.95) and slow (0.7), word-by-word highlight from `boundary` events,
 // text always visible as the caption, graceful fallback when speech is unavailable. No timers are shown to students.
 import { ttsAvailable } from "../studio-core.js";
+import { feedbackFor } from "../../../shared/bcpss/choice-feedback.js";
 import { cap, createKit, h, icon } from "./_kit.js";
 
 export const RATE = { normal: 0.95, slow: 0.7 };
@@ -168,7 +169,8 @@ export function listenControls(text, caption, { label = "sentence", lang, onHear
 const LETTERS = ["A", "B", "C", "D"];
 /**
  * Multiple choice for one item. Wrong picks teach (a nudge, never the answer); the `why` shows after the right pick.
- * o: { options: [string | {label, icon}], answer, why, hint, label, nextLabel, onNext({wrong}), retry, gate() -> string|"" }
+ * o: { options: [string | {label, icon}], answer, why, hint, label, nextLabel, onNext({wrong}), retry, gate() -> string|"",
+ *      feedback: [string|null] written for each option; without one the general `retry` line shows }
  */
 export function choiceStage(kit, o) {
   const wrong = new Set();
@@ -234,6 +236,7 @@ export function choiceStage(kit, o) {
     const k = open()[0];
     if (solved || open().length < 2) return;
     gone.add(k);
+    kit.helped();
     paint();
     fb.set("Hint: one choice does not fit. Read the others again.", "hint");
   }
@@ -259,7 +262,12 @@ export function choiceStage(kit, o) {
     wrong.add(k);
     paint();
     kit.fx(btns[k], "sg-shake");
-    fb.set(o.retry || "Not this one yet. Read it again, then try another choice.", "no");
+    fb.set(
+      feedbackFor(o, k) ||
+        o.retry ||
+        "Not this one yet. Read it again, then try another choice.",
+      "no",
+    );
   }
   paint();
   return { el: h("div", { class: "sl-choice" }, list, fb.el, extra, actions) };

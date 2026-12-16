@@ -1,4 +1,5 @@
 // read_annotate: tappable words, a palette of marks, check against target phrases (no spoilers), then questions.
+import { feedbackFor, triesText } from "../../../shared/bcpss/choice-feedback.js";
 import { announce, h, starsFor } from "../studio-core.js";
 import { icon } from "../studio-icons.js";
 import { hintLadder } from "./_kit.js";
@@ -185,6 +186,7 @@ export default function mount(root, ctx) {
   // questions
   let qi = 0;
   let mistakes = 0;
+  const missedQ = new Set(); // questions with a wrong first try
   // Marking help comes from the mark's own label and instruction (never the target phrases); once the questions
   // start, the ladder restarts for each question and points back at the passage.
   const hints = hintLadder(ctx, () => {
@@ -212,7 +214,7 @@ export default function mount(root, ctx) {
     );
     const opts = ctx
       .shuffle(
-        q.options.map((t, i) => ({ t, ok: i === q.answer })),
+        q.options.map((t, i) => ({ t, i, ok: i === q.answer })),
         `${ctx.activity.title}-q${qi}`,
       )
       .map((o) => {
@@ -231,7 +233,9 @@ export default function mount(root, ctx) {
             b.classList.add("is-no");
             b.disabled = true;
             fb.className = "st-feedback st-feedback--no";
-            fb.textContent = "Not quite. Look back at the passage and try another answer.";
+            missedQ.add(qi);
+            fb.textContent =
+              feedbackFor(q, o.i) || "Not quite. Look back at the passage and try another answer.";
             fb.hidden = false;
           }
           announce(fb.textContent);
@@ -242,11 +246,17 @@ export default function mount(root, ctx) {
       qi += 1;
       if (qi < p.questions.length) return startQuestions();
       const stars = mistakes === 0 && checks <= 2 ? 3 : mistakes <= 2 && checks <= 4 ? 2 : 1;
+      const total = p.questions.length;
+      const tries = {
+        first: total - missedQ.size,
+        total,
+        retries: mistakes,
+        hints: ctx.hintsUsed || 0,
+      };
       ctx.done({
         stars: stars || starsFor(mistakes, p.questions.length),
-        detail: allFound
-          ? "You found every target and answered the questions."
-          : "You read closely and answered the questions.",
+        tries,
+        detail: `${allFound ? "You found every target." : "Some marks still need another look."} Questions: ${triesText(tries)}.`,
       });
     });
     qHost.replaceChildren(
@@ -272,11 +282,11 @@ export default function mount(root, ctx) {
       "div",
       { class: "ra" },
       h("div", { class: "ra-palette", role: "group", "aria-label": "Mark colors" }, palette),
-      hints,
       h("div", { class: "ra-page st-card" }, text),
       h("div", { class: "ow-bar" }, clearBtn, checkBtn),
       result,
       qHost,
+      hints,
     ),
   );
   return () => window.removeEventListener("pointerup", onUp);

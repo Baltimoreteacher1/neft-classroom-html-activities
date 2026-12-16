@@ -150,3 +150,7 @@ export function objectiveFor(kind, level) {
 export function recapFor(kind, level) {
   return objectiveFor(kind, level).can.replace(/^I can /, "You can ");
 }
+
+/** Shown after open work (writing, speaking): the page never judged it, and nothing was sent to anyone. */
+export const OPEN_NOTE =
+  "This page did not check if your ideas are right. Read or show your work to a partner or your teacher. It has not been sent to anyone.";

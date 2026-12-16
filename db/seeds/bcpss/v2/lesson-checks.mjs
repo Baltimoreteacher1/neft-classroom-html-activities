@@ -1,6 +1,8 @@
 // Checks for lesson companions beyond JSON Schema: new-kind payloads, machine-checkable answer keys,
 // template leaks, coverage. Shared by tools/validate-bcpss-lessons.mjs and the API tests.
 
+import { figureProblems } from "../../../../shared/bcpss/lesson-figures.js";
+
 export const MIN_LESSONS = { ELA: 12, Math: 8, Science: 10, "Social Studies": 10 };
 const isStr = (v, min = 1) => typeof v === "string" && v.trim().length >= min;
 const isArr = (v, min, max = Infinity) => Array.isArray(v) && v.length >= min && v.length <= max;
@@ -115,10 +117,33 @@ const OLD_KEYS = {
   talk_cards: ["cards", "moves"], write_scaffold: ["prompt", "model"], sequence: ["steps"], clue_game: ["cards"], read_annotate: ["text", "questions"],
 };
 
+/** Optional parts any activity may carry: figures, a line per wrong choice, and the thinking path of write_scaffold. */
+function checkThinking(p, add, c) {
+  const choices = [p.items, p.questions, p.locks].filter(Array.isArray).flat();
+  for (const problem of [p, ...choices].flatMap((x) => figureProblems(x?.figure))) add(`${c}: ${problem}`);
+  for (const it of choices) {
+    if (!it || !Array.isArray(it.feedback)) continue;
+    if (it.feedback.length !== it.options?.length) add(`${c}: feedback needs one entry per option`);
+    it.feedback.forEach((line, k) => {
+      if (k === it.answer ? line !== null : !isStr(line, 12)) add(`${c}: feedback ${k + 1} must be ${k === it.answer ? "null (right answer)" : "a written line"}`);
+    });
+    if (new Set(it.feedback).size !== it.feedback.length) add(`${c}: each wrong choice needs its own feedback`);
+  }
+  if (!p.decide && !p.evidence) return;
+  const d = p.decide;
+  if (!(isStr(d?.q, 12) && isArr(d.options, 2, 4) && d.options.every((o) => isStr(o.label) && isStr(o.note, 12)) && Number.isInteger(d.answer) && d.options[d.answer]))
+    add(`${c}: decide needs q, 2-4 options {label, note} and an answer for the teacher key`);
+  const e = p.evidence;
+  if (!(isStr(e?.ask, 12) && isArr(e.items, 3, 5) && e.items.every((x) => isStr(x.text) && typeof x.fits === "boolean" && isStr(x.why, 12)) && e.items.some((x) => x.fits) && e.items.some((x) => !x.fits)))
+    add(`${c}: evidence needs ask and 3-5 items {text, fits, why}, at least one of each`);
+  if (!isArr(p.revise, 1, 4)) add(`${c}: revise needs 1-4 questions for the second look`);
+}
+
 export function checkActivity(a, add, ctx) {
   const c = `${ctx} "${a.title}" [${a.kind}]`;
   if (PAYLOAD[a.kind]) PAYLOAD[a.kind](a.payload || {}, add, c);
   else if (OLD_KEYS[a.kind]) for (const k of OLD_KEYS[a.kind]) if (!(k in (a.payload || {}))) add(`${c}: payload.${k} missing`);
+  checkThinking(a.payload || {}, add, c);
   if (/\b(timer|countdown|beat the clock|seconds left)\b/i.test(`${a.mission} ${a.tip}`)) add(`${c}: no timers`);
 }
 

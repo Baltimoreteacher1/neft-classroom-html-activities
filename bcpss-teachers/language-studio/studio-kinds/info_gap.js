@@ -26,6 +26,7 @@ export default function mount(root, ctx) {
   let firstTryRight = 0;
   let firstChecked = false;
   const cards = [];
+  const gates = []; // Say It Back panels, closed with the activity so no microphone stays on
 
   const showOnly = (idx) => {
     cards.forEach((c, i) => c.setShown(i === idx));
@@ -142,13 +143,15 @@ export default function mount(root, ctx) {
     // `sayItBack` is null and every input above was built already-enabled, so Box Detectives
     // behaves exactly as it did before this feature — no half-gated state.
     if (sayItBackOn) {
-      mountSayItBack(sayItBack, {
+      gates.push(
+        mountSayItBack(sayItBack, {
         frame: p.ask_frames[0],
         onUnlock: () => {
           for (const need of side.needs) inputs[need].disabled = false;
           el.querySelector(".ig-need input")?.focus({ preventScroll: true });
         },
-      });
+      }),
+      );
     }
     const setShown = (on) => {
       el.classList.toggle("is-shown", on);
@@ -265,4 +268,7 @@ export default function mount(root, ctx) {
       feedback,
     ),
   );
+  return () => {
+    for (const gate of gates) gate.destroy();
+  };
 }

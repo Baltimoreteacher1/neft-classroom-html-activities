@@ -8,7 +8,7 @@ As of 2026-11-30. This is a complete item-level inventory and automated triage s
 - Lessons represented: **1584**
 - Studio activities represented: **2335**
 - Activities with at least one lesson relationship signal: **2335**
-- Relationship edges: **4242**
+- Relationship edges: **4239**
 - Human transfer tests completed in this queue: **0**
 
 ## Relationship signals
@@ -17,9 +17,9 @@ The existing relationship builder emits discovery signals. It does not certify c
 
 | Signal | Relationship edges |
 |---|---:|
-| terms | 2800 |
+| terms | 2799 |
 | topic | 52 |
-| uses | 1390 |
+| uses | 1388 |
 
 ## Activity distribution
 

@@ -8,12 +8,19 @@ import { EXIT_RUBRIC_LABELS } from "./studio-doc-book.js";
 const letter = (n) => String.fromCharCode(65 + n);
 const num = (k) => ({ t: String(k + 1), bold: true, align: "center" });
 
+/** Teacher key only: the line written for each wrong choice, so a teacher can answer the idea behind it. */
+export function wrongNotes(it) {
+  return (it.feedback || []).flatMap((line, k) =>
+    line ? [b(`  If ${letter(k)}: `), t(line)] : [],
+  );
+}
+
 function mcTable(items, tone) {
   return B.table(
     items.map((it, k) => [
       num(k),
       { runs: [b(`${letter(it.answer)}. `), t(it.options[it.answer])] },
-      { runs: [i(it.why)] },
+      { runs: [i(it.why), ...wrongNotes(it)] },
     ]),
     { headers: ["#", "Answer", "Why"], widths: [5, 40, 55], compact: true, tone },
   );
@@ -177,7 +184,39 @@ export const KEY = {
       { size: "sm" },
     ),
   ],
-  write_scaffold: (p) => [B.para([t(p.model)], { size: "sm" })],
+  write_scaffold: (p) => [
+    ...(p.decide
+      ? [
+          B.table(
+            p.decide.options.map((o, k) => [
+              { t: k === p.decide.answer ? "✓" : "", align: "center" },
+              { t: o.label, bold: true },
+              o.note,
+            ]),
+            {
+              headers: ["", "First idea", "What to say after the facts"],
+              widths: [5, 35, 60],
+              compact: true,
+              tone: "Speaking",
+            },
+          ),
+          B.table(
+            p.evidence.items.map((x) => [
+              x.text,
+              { t: x.fits ? "Helps" : "Does not help", bold: true },
+              x.why,
+            ]),
+            {
+              headers: ["Fact", "", "Why"],
+              widths: [42, 14, 44],
+              compact: true,
+              tone: "Reading",
+            },
+          ),
+        ]
+      : []),
+    B.para([...(p.decide ? [b("One possible response: ")] : []), t(p.model)], { size: "sm" }),
+  ],
 };
 
 export function buildKey(detail, opts) {
