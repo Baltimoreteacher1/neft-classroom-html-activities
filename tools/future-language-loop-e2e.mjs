@@ -244,7 +244,7 @@ async function landing(width, lang) {
   const { ctx, page, errors } = await open({ width });
   for (const grades of ["6-8", "K"]) {
     await page.goto(`${FL}?grades=${grades}&lang=${lang}`);
-    await seen(page, ".fl-mcard");
+    await seen(page, ".fl-door");
     await page.waitForTimeout(400);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(`${label} ${grades}: no sideways scroll`, wide <= 0, `${wide}px`);
@@ -264,31 +264,39 @@ async function landing(width, lang) {
       });
   }
   await page.goto(`${FL}?grades=6-8&lang=${lang}`);
-  await seen(page, "[data-fl-quick]");
-  const start = await page.locator("[data-fl-quick]").boundingBox();
-  // The site-wide level and tools bars sit above the page on a phone, so "first screen" is not fixed. What matters:
-  // the quick mission is the first action under the heading, before the missions grid, and within two screens.
-  const grid = await page.locator("#flPickTitle").boundingBox();
+  await seen(page, ".fl-cover-launch");
+  const start = await page.locator(".fl-cover-launch").boundingBox();
   check(
-    `${label}: Start comes first, before the missions, within two screens`,
-    start.y < grid.y && start.y + start.height <= page.viewportSize().height * 2,
-    JSON.stringify({ start, missionsY: grid.y }),
+    `${label}: Start your mission is on the first screen`,
+    start.y + start.height <= page.viewportSize().height,
+    JSON.stringify(start),
   );
-  const places = await page.locator("#flPlacesTitle").boundingBox();
-  check(
-    `${label}: museums, missions, practice and play are all open on the page`,
-    places.y > start.y &&
-      (await page.locator("#flPracticeTitle").isVisible()) &&
-      (await page.locator("#flPlayTitle").isVisible()) &&
-      (await page.locator(".fl-place").first().isVisible()),
-  );
+  for (const [door, item] of [
+    ["museums", ".fl-place"],
+    ["practice", ".fl-row"],
+    ["play", ".fl-row"],
+    ["guides", ".fl-row"],
+    ["missions", ".fl-mcard"],
+  ]) {
+    await page.click(`[data-fl-door="${door}"]`);
+    await seen(page, item);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(`${label} ${door}: no sideways scroll`, over <= 0, `${over}px`);
+    const doorAxe = await new AxeBuilder({ page })
+      .include("#app")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    check(
+      `${label} ${door}: axe`,
+      !doorAxe.violations.length,
+      doorAxe.violations.map((v) => `${v.id} ${v.nodes[0].target}`).join(" | "),
+    );
+    await page.goBack();
+    await seen(page, ".fl-door");
+  }
   const t0 = Date.now();
-  await page.click(".fl-front-picks a[href*='pick=shuttle']");
+  await page.click("[data-fl-quick]");
   await seen(page, "[data-lp-send]");
-  check(
-    `${label}: a choice on the map carries into the mission`,
-    await page.locator("#lp-lever-shuttle").isChecked(),
-  );
   check(`${label}: the mission is ready within 5 seconds`, Date.now() - t0 < 5000);
   check(`${label}: no errors`, !errors.length, errors.join(" | "));
   await ctx.close();

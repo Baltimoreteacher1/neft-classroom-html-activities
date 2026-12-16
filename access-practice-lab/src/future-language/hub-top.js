@@ -1,11 +1,10 @@
-// Future Language Lab: the "go somewhere" half of the Explore page. Everything is visible, nothing hides in a disclosure.
-// Order on the page: a jump bar, Museums and adventures (picture tiles), Missions (hub-view.js), Practice a skill,
-// Make and play, then the teacher and family guides. Every destination is a direct link or button that says what
-// it is in one short line; icons and pictures are decoration. The Language Studios rows come from studio-app.js, the one
-// list of that app's pages, so they cannot drift from the site map.
+// Future Language Lab: the front page's four doors and the list behind each one. The front page shows one mission to start
+// and these doors; a door is a link with its own address (?door=), so Back, refresh and shared links work. The Language
+// Studios rows come from studio-app.js, the one list of that app's pages, so they cannot drift from the site map.
 
 import { html, icon, BASE } from "../util.js";
 import { STUDIO_APP_PAGES } from "../studio-app.js";
+import { labHref } from "./lab-bar.js";
 
 const STUDIO_HOME = STUDIO_APP_PAGES.find((page) => page.id === "studio-app");
 const studioPages = (section) =>
@@ -14,24 +13,43 @@ const studioPages = (section) =>
 const firstSentence = (text) => text.split(/(?<=\.) /)[0];
 const TILE_IMG = `${BASE}/pictures/language-studio/tiles`;
 
-const JUMP_STOPS = [
-  ["flPlacesTitle", "sparkle", "Museums and adventures", "Museos y aventuras"],
-  ["flPickTitle", "worlds", "Missions", "Misiones"],
-  ["flPracticeTitle", "language", "Practice a skill", "Practica una destreza"],
-  ["flPlayTitle", "writing", "Make and play", "Crea y juega"],
+/** The four doors, then the adults' page (a footer link, not a door). `id` is the ?door= value. */
+export const DOORS = [
+  { id: "missions", icon: "worlds", name: ["Missions", "Misiones"], line: ["Use your words to change what happens.", "Usa tus palabras para cambiar lo que pasa."] },
+  { id: "museums", icon: "sparkle", name: ["Museums and art", "Museos y arte"], line: ["Walk into a museum, travel the world, or solve a case.", "Entra a un museo, viaja por el mundo o resuelve un caso."] },
+  { id: "practice", icon: "language", name: ["Practice a skill", "Practica una destreza"], line: ["Pick a skill. Plan, try, listen back and get better.", "Elige una destreza. Planifica, prueba, escucha y mejora."] },
+  { id: "play", icon: "writing", name: ["Make and play", "Crea y juega"], line: ["Make a story, a game or a show.", "Crea un cuento, un juego o un espectáculo."] },
 ];
+export const GUIDES = { id: "guides", name: ["Guides for teachers and families", "Guías para docentes y familias"], line: ["Notes for adults: goals, WIDA alignment and privacy.", "Notas para adultos: metas, alineación WIDA y privacidad."] };
+export const doorById = (id) => [...DOORS, GUIDES].find((d) => d.id === id) || null;
 
-/** The jump bar: one button per section, so a student can go straight to what they want. */
-export function jumpNavHTML(I) {
-  return html`<nav class="fl-jump" aria-label="${I.S("Jump to a section", "Ir a una sección")}">
-    ${JUMP_STOPS.map(
-      ([id, ico, en, es]) =>
-        html`<button type="button" class="fl-jump-btn" data-fl-section-jump="${id}">
-          ${icon(ico)} ${I.T(en, es)}
-        </button>`,
-    )}
-  </nav>`;
+/** The front page under the mission: four doors, then one quiet row. */
+export function doorsHTML(I, band) {
+  return html`<nav aria-label="${I.S("Choose what to do", "Elige qué hacer")}">
+      <ul class="fl-doors" role="list">
+        ${DOORS.map(
+          (d) => html`<li>
+            <a class="fl-door fl-door--${d.id}" href="${labHref(band, d.id)}" data-fl-door="${d.id}">
+              <span class="fl-door-ico" aria-hidden="true">${icon(d.icon)}</span>
+              <span class="fl-door-name">${I.T(...d.name)}</span>
+              <span class="fl-door-line">${I.T(...d.line)}</span>
+            </a>
+          </li>`,
+        )}
+      </ul>
+    </nav>
+    <p class="fl-foot">
+      <a href="${labHref(band)}&tab=passport">${I.T("My Passport", "Mi Pasaporte")}</a>
+      <a href="${labHref(band, GUIDES.id)}" data-fl-door="${GUIDES.id}">${I.T(...GUIDES.name)}</a>
+    </p>`;
 }
+
+/** The heading of a door's page. */
+export const doorHeadHTML = (I, door) =>
+  html`<header class="fl-section-head">
+    <h1 id="flDoorTitle" tabindex="-1">${I.T(...door.name)}</h1>
+    <p>${I.T(...door.line)}</p>
+  </header>`;
 
 /** One picture tile: a link with a picture, a name and one plain line. */
 function tileHTML({ href, img, name, line, tone }) {
@@ -56,19 +74,12 @@ function tileHTML({ href, img, name, line, tone }) {
 }
 
 /**
- * Section 1: museums and adventures. `picker` is the grade-band query value the museum links carry. The Case Files row is
+ * Museums and art. `picker` is the grade-band query value the museum links carry. The Case Files row is
  * a button that opens an evidence board in place (handled in views/future-language.js), so it keeps its own section.
  */
 export function placesHTML(I, picker) {
-  return html`<section class="fl-sec fl-sec--places" aria-labelledby="flPlacesTitle">
-    <header class="fl-section-head">
-      <h2 id="flPlacesTitle" tabindex="-1">
-        ${I.T("Museums and adventures", "Museos y aventuras")}
-      </h2>
-      <p>
-        ${I.T("Walk into a museum, travel the world, or solve a case.", "Entra a un museo, viaja por el mundo o resuelve un caso.")}
-      </p>
-    </header>
+  return html`<section class="fl-sec fl-sec--places" aria-labelledby="flDoorTitle">
+    ${doorHeadHTML(I, doorById("museums"))}
     <ul class="fl-place-grid" role="list">
       ${tileHTML({
         tone: "art",
@@ -114,7 +125,7 @@ export function placesHTML(I, picker) {
     <section class="fl-row fl-row--case" aria-labelledby="flCaseTitle">
       <span class="fl-row-ico" aria-hidden="true">${icon("words")}</span>
       <span class="fl-row-text">
-        <h3 class="fl-row-name" id="flCaseTitle">${I.T("Case Files", "Expedientes")}</h3>
+        <h2 class="fl-row-name" id="flCaseTitle">${I.T("Case Files", "Expedientes")}</h2>
         <span class="fl-row-line"
           >${I.T("Pin the clues. Follow the red string. Then explain what happened.", "Fija las pistas. Sigue el hilo rojo. Luego explica qué pasó.")}</span
         >
@@ -157,17 +168,10 @@ const studioRows = (I, pages) =>
       </li>`,
   );
 
-/** Section 3: the skills, each a direct link into the Language Studios, plus the studios home. */
+/** Practice a skill: the skills, each a direct link into the Language Studios, plus the studios home. */
 export function practiceSectionHTML(I) {
-  return html`<section class="fl-sec fl-sec--practice" aria-labelledby="flPracticeTitle">
-    <header class="fl-section-head">
-      <h2 id="flPracticeTitle" tabindex="-1">
-        ${I.T("Practice a skill", "Practica una destreza")}
-      </h2>
-      <p>
-        ${I.T("Pick a skill. Plan, try, listen back and get better.", "Elige una destreza. Planifica, prueba, escucha y mejora.")}
-      </p>
-    </header>
+  return html`<section class="fl-sec fl-sec--practice" aria-labelledby="flDoorTitle">
+    ${doorHeadHTML(I, doorById("practice"))}
     <ul class="fl-row-list" role="list">
       ${studioRows(I, studioPages("practice"))}
     </ul>
@@ -180,26 +184,20 @@ export function practiceSectionHTML(I) {
   </section>`;
 }
 
-/** Section 4: the studios that make or play something, listed in the open. */
+/** Make and play: the studios that make or play something, listed in the open. */
 export function playSectionHTML(I) {
-  return html`<section class="fl-sec fl-sec--play" aria-labelledby="flPlayTitle">
-    <header class="fl-section-head">
-      <h2 id="flPlayTitle" tabindex="-1">${I.T("Make and play", "Crea y juega")}</h2>
-      <p>${I.T("Make a story, a game or a show.", "Crea un cuento, un juego o un espectáculo.")}</p>
-    </header>
+  return html`<section class="fl-sec fl-sec--play" aria-labelledby="flDoorTitle">
+    ${doorHeadHTML(I, doorById("play"))}
     <ul class="fl-row-list" role="list">
       ${studioRows(I, studioPages("play"))}
     </ul>
   </section>`;
 }
 
-/** Guides for teachers and families: the studios' own notes, folded so students are not asked to choose them. */
-export function guidesFoldHTML(I) {
+/** Guides for teachers and families: the studios' own notes, kept off the student pages. */
+export function guideRowsHTML(I) {
   const pages = [...studioPages("teach"), ...studioPages("family")];
-  return html`<details class="fl-guides-fold">
-    <summary>${I.T("Guides for teachers and families", "Guías para docentes y familias")}</summary>
-    <ul class="fl-row-list" role="list">
-      ${studioRows(I, pages)}
-    </ul>
-  </details>`;
+  return html`<ul class="fl-row-list" role="list">
+    ${studioRows(I, pages)}
+  </ul>`;
 }

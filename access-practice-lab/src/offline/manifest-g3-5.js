@@ -142,7 +142,7 @@ export default {
   ["src/learning.js?v=8a99a6",19121,"8a99a6d8753a42010c9637215b001cfe"],
   ["src/lesson-frame.js?v=beae90",18726,"beae90654f3581b0131c243faa56f1ba"],
   ["src/lesson-learn.js?v=d13e36",10012,"d13e36fc061163580f6409ed50aa729c"],
-  ["src/main.js?v=24cb2d",63865,"24cb2dd26e14f5b26678a55d77ff4292"],
+  ["src/main.js?v=b3d9e6",63892,"b3d9e635a3a449b6a4cbcfc7b7bbd828"],
   ["src/media.js?v=cae853",4997,"cae85355948a46efd4edbf545a3eb864"],
   ["src/model-student-ui.js?v=c3d5f5",6590,"c3d5f54c41ab1b27957462eadc96841d"],
   ["src/multilingual.js?v=d0b46f",5841,"d0b46fb38de3d9581d28a4c3cc92194f"],

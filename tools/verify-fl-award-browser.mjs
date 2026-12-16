@@ -250,7 +250,7 @@ async function main() {
       {
         const { ctx, page, errors } = await newPage(browser, width);
         await page.goto(`${base}/access-practice-lab/future-language?band=3-5`);
-        await page.waitForSelector(".fl-lab-card, .fl-mcard", { timeout: 20000 });
+        await page.waitForSelector(".fl-door", { timeout: 20000 });
         await snap(page, `${width}-hub`);
         await noOverflow(page, `${width} hub`);
         if (axe) await axeScan(page, ".fl-page", `${width} hub`);

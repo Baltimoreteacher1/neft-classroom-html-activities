@@ -268,47 +268,6 @@
   font-weight: 800;
 }
 
-/* ── Compact Studio Top Bar inside Active Mission (keeps stage above the fold!) ──── */
-.fl-studio-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  padding: 0.75rem 1.15rem;
-  border-radius: 1rem;
-  background: var(--fl-card);
-  border: 1px solid var(--fl-border);
-  box-shadow: var(--fl-shadow);
-}
-.fl-studio-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-}
-.fl-studio-badge {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 800;
-  color: var(--fl-navy);
-  font-size: 0.98rem;
-}
-.fl-studio-badge .ico {
-  width: 1.15rem;
-  height: 1.15rem;
-  color: var(--fl-teal);
-}
-.fl-studio-band {
-  padding: 0.2rem 0.7rem;
-  border-radius: 999px;
-  background: var(--fl-amber-soft);
-  color: #7c4d00;
-  font-size: 0.85rem;
-  font-weight: 800;
-}
 .fl-tabs--light .fl-tab {
   color: var(--fl-navy);
   border-color: var(--fl-border);
@@ -761,7 +720,7 @@
   align-items: flex-start;
   gap: 0.75rem;
 }
-.fl-mission-header h2 {
+.fl-mission-header h1 {
   margin: 0;
   color: var(--fl-navy);
   font-size: clamp(1.5rem, 3vw, 2.05rem);
@@ -1879,7 +1838,6 @@
 }
 @media (forced-colors: active) {
   .fl-hero,
-  .fl-studio-bar,
   .fl-system-block,
   .fl-mission-card,
   .fl-stage-card,
@@ -2305,9 +2263,6 @@ html[data-a11y-motion="reduce"] .fl-mcard:focus-within .fl-mcard-art .fl-card-ar
 .fl-back-btn .ico {
   width: 1.1rem;
   height: 1.1rem;
-}
-.fl-studio-passport {
-  min-height: 44px;
 }
 .fl-page [id] {
   scroll-margin-top: 4.5rem;
@@ -3228,22 +3183,6 @@ a.fl-row:focus-visible,
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.fl-guides-fold {
-  margin-block: 1.2rem;
-  border: 1.5px solid var(--fl-border);
-  border-radius: 0.9rem;
-  background: #ffffff;
-}
-.fl-guides-fold > summary {
-  min-height: 48px;
-  padding: 0.8rem 1rem;
-  color: var(--fl-navy);
-  font-weight: 800;
-  cursor: pointer;
-}
-.fl-guides-fold > .fl-row-list {
-  padding: 0 0.8rem 0.9rem;
-}
 @media (min-width: 900px) {
   .fl-row-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3859,31 +3798,7 @@ html[data-a11y-motion="reduce"] [data-fl-fx-host] {
   color: var(--fl-navy);
 }
 
-/* ── Explore page: jump bar and museum/adventure picture tiles ─────────────────────────────── */
-.fl-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.fl-jump-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: 1.5px solid var(--fl-border);
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--fl-navy);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.fl-jump-btn:hover {
-  border-color: var(--fl-navy);
-  background: var(--fl-teal-soft);
-}
-.fl-jump-btn:focus-visible,
+/* ── Explore page: museum/adventure picture tiles ─────────────────────────────── */
 .fl-place:focus-visible {
   outline: 3px solid var(--fl-navy);
   outline-offset: 2px;
@@ -3978,16 +3893,6 @@ html[data-a11y-motion="reduce"] [data-fl-fx-host] {
   }
 }
 @media (max-width: 599px) {
-  .fl-jump {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 0.25rem;
-    scroll-snap-type: x proximity;
-  }
-  .fl-jump-btn {
-    flex: none;
-    scroll-snap-align: start;
-  }
   .fl-place-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.7rem;

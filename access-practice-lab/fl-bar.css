@@ -1,0 +1,119 @@
+/* Future Language Lab: the one bar above a mission or a list, and the lab's back link on the museum pages. */
+.fl-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 78rem;
+  margin: 0 auto 1rem;
+}
+.fl-bar .crumbs,
+body:has(.fl-page) .fl-bar .crumbs {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+.fl-labback {
+  margin: 0 0 0.75rem;
+}
+.fl-bar-back,
+.fl-bar-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid #17324d;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #17324d;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fl-bar-back:hover,
+.fl-bar-tools:hover {
+  background: #e4f1f0;
+}
+.fl-bar-back:focus-visible,
+.fl-bar-tools:focus-visible {
+  outline: 3px solid #9a5b00;
+  outline-offset: 2px;
+}
+.fl-bar-back .ico {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.fl-bar-tools {
+  grid-column: 3;
+}
+.fl-bar-tools::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-block-start: -0.25rem;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.fl-bar-tools[aria-expanded="true"]::after {
+  margin-block-start: 0.25rem;
+  transform: rotate(225deg);
+}
+.fl-bar-panel {
+  grid-column: 1 / -1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #cfd6d2;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+.fl-bar-panel[hidden] {
+  display: none;
+}
+body:has(.fl-page) .fl-bar-panel .my-level-strip {
+  padding-inline: 0;
+}
+.fl-bar-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.fl-bar-extra a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #17324d;
+  font-weight: 700;
+}
+/* Phone: the back link and the tools button share one row; the back link already says where you are. */
+@media (max-width: 759px) {
+  .fl-bar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .fl-bar .crumbs ol {
+    display: none;
+  }
+  .fl-bar .crumbs:not(:has(a:not(ol a), button)) {
+    display: none;
+  }
+  .fl-bar .crumbs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .fl-bar-tools {
+    grid-column: 2;
+  }
+  .fl-bar-back,
+  .fl-bar-tools {
+    padding-inline: 0.75rem;
+  }
+}

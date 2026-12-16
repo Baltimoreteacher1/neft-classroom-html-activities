@@ -1,5 +1,6 @@
 // Four local-only practice exhibits. Completion records visits, never proficiency or test readiness.
 import { CLUE_EVIDENCE, MUSEUM_EXHIBITS, museumContent } from "../content/museum.js";
+import { labBackHTML } from "../future-language/lab-bar.js";
 import { i18nFor } from "../i18n.js";
 import { canSpeak, speak, stop } from "../speech.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage, toHtml } from "../util.js";
@@ -81,7 +82,7 @@ function roomCardsHTML(I, band, state, content) {
 }
 
 function lobbyHTML(ctx, I, state, content) {
-  return html`<div class="lm-museum"><section class="lm-welcome"><div class="lm-welcome-copy"><p class="lm-location">${I.T("The Language Museum", "El Museo del Lenguaje")}</p>
+  return html`<div class="lm-museum">${labBackHTML(I, ctx.band)}<section class="lm-welcome"><div class="lm-welcome-copy"><p class="lm-location">${I.T("The Language Museum", "El Museo del Lenguaje")}</p>
     <h1 tabindex="-1">${I.T("English is a place to explore.", "El inglés es un lugar para explorar.")}</h1><p>${I.T("Follow a clue. Put an idea together. Hear something new. Choose a room and see what you discover.", "Sigue una pista. Construye una idea. Escucha algo nuevo. Elige una sala y descubre.")}</p>
     <div class="lm-actions"><a class="btn btn-primary" href="${href("clue", ctx.band)}">${I.T("Start at the harbor", "Empieza en el puerto")}</a><a class="lm-text-link" href="#museumRooms">${I.T("Choose a room", "Elige una sala")}</a><a class="lm-text-link" href="${doorsHref()}">${I.T("Change grade", "Cambiar de grado")}</a></div>
     <p class="lm-small">${I.T("Four rooms. No timer. Hints whenever you need them.", "Cuatro salas. Sin cronómetro. Pistas cuando las necesites.")}</p>
@@ -247,7 +248,7 @@ function finishedHTML(I, ex, band) {
 }
 
 export async function render(ctx) {
-  await Promise.all([ensureStylesheet("museum.css"), ensureStylesheet("living.css")]);
+  await Promise.all([ensureStylesheet("museum.css"), ensureStylesheet("living.css"), ensureStylesheet("fl-bar.css")]);
   const I = i18nFor(ctx);
   const content = museumContent(ctx.band);
   const state = readState(ctx.band, content);
@@ -257,7 +258,7 @@ export async function render(ctx) {
     const inHref = last ? href(last.room || "", last.band) : href(ex?.id || "", ctx.band);
     return {
       title: I.S("The Language Museum", "El Museo del Lenguaje"),
-      html: html`<div class="lm-museum"><section class="lm-welcome"><div class="lm-welcome-copy"><p class="lm-location">${I.T("The Language Museum", "El Museo del Lenguaje")}</p><h1>${I.T("Your next discovery starts here.", "Tu próximo descubrimiento empieza aquí.")}</h1><p>${I.T("Open the door for your grade. Each grade gets its own challenges.", "Abre la puerta de tu grado. Cada grado tiene sus propios retos.")}</p><div class="lm-actions"><a class="btn btn-primary" href="${inHref}" data-museum-in>${I.T("Just take me in", "Llévame adentro")}</a></div>${doorsHTML(I, ctx)}<p class="lm-small">${I.T("You can change your grade in the menu at any time. No timer, no score.", "Puedes cambiar de grado en el menú cuando quieras. Sin cronómetro ni puntos.")}</p></div><div class="lm-hero-art" data-museum-parallax><img src="${ART}/observatory.svg" width="960" height="640" alt="" data-museum-layer/><span class="lm-twinkle lm-twinkle-1" aria-hidden="true"></span><span class="lm-twinkle lm-twinkle-2" aria-hidden="true"></span><span class="lm-twinkle lm-twinkle-3" aria-hidden="true"></span></div></section></div>`,
+      html: html`<div class="lm-museum">${labBackHTML(I, ctx.band)}<section class="lm-welcome"><div class="lm-welcome-copy"><p class="lm-location">${I.T("The Language Museum", "El Museo del Lenguaje")}</p><h1>${I.T("Your next discovery starts here.", "Tu próximo descubrimiento empieza aquí.")}</h1><p>${I.T("Open the door for your grade. Each grade gets its own challenges.", "Abre la puerta de tu grado. Cada grado tiene sus propios retos.")}</p><div class="lm-actions"><a class="btn btn-primary" href="${inHref}" data-museum-in>${I.T("Just take me in", "Llévame adentro")}</a></div>${doorsHTML(I, ctx)}<p class="lm-small">${I.T("You can change your grade in the menu at any time. No timer, no score.", "Puedes cambiar de grado en el menú cuando quieras. Sin cronómetro ni puntos.")}</p></div><div class="lm-hero-art" data-museum-parallax><img src="${ART}/observatory.svg" width="960" height="640" alt="" data-museum-layer/><span class="lm-twinkle lm-twinkle-1" aria-hidden="true"></span><span class="lm-twinkle lm-twinkle-2" aria-hidden="true"></span><span class="lm-twinkle lm-twinkle-3" aria-hidden="true"></span></div></section></div>`,
     };
   }
   if (!ex) return { title: I.S("The Language Museum", "El Museo del Lenguaje"), html: lobbyHTML(ctx, I, state, content) };

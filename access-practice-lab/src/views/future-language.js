@@ -9,6 +9,8 @@
 import { syncCompanionBand } from "../future-language/companion-band.js";
 import { BAND_INFO, normalizeBand } from "../bands.js";
 import { crumbsHTML } from "../components.js";
+import { doorById } from "../future-language/hub-top.js";
+import { labBarHTML, labHref, onBarClick } from "../future-language/lab-bar.js";
 import { i18nFor } from "../i18n.js";
 import * as rec from "../recorder.js";
 import { playRecording, speak, stop as stopSpeech } from "../speech.js";
@@ -172,6 +174,8 @@ const ui = {
   systemFilter: "all",
   verbFilter: "all", // Key Language Use chosen on the hub ("all" | "Explain" | ...)
   domainFilter: "all", // Language domain chosen on the hub ("all" | listening | reading | speaking | writing)
+  door: "", // which list is open on the hub (hub-top.js DOORS); "" is the front page
+  filterOpen: false, // the missions filter stays open while a student is using it
   showAllCards: false,
   prevDraft: {}, // missionId -> the draft tested before the latest one (for "What you changed")
   lastDraft: {}, // missionId -> the draft tested most recently
@@ -885,7 +889,7 @@ function activeMissionViewHTML(I, mission, state) {
             ${I.T(sys.en, sys.es)} ·
             <span class="fl-mission-verb-inline">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</span>
           </p>
-          <h2 id="flMissionTitle">${I.T(mission.title.en, mission.title.es)}</h2>
+          <h1 id="flMissionTitle" tabindex="-1">${I.T(mission.title.en, mission.title.es)}</h1>
         </div>
         <button
           type="button"
@@ -1135,6 +1139,7 @@ async function startLab() {
 
 export async function render(ctx) {
   const routed = missionById(ctx.route?.missionId);
+  await ensureStylesheet("fl-bar.css");
   if (!isLoopMission(routed) && !isSeqMission(routed)) await startLab();
   ui.ctx = ctx;
   bindForgeDrag();
@@ -1155,6 +1160,8 @@ export async function render(ctx) {
     ui.systemFilter = "all";
     ui.domainFilter = "all";
     ui.verbFilter = "all";
+    ui.filterOpen = false;
+    ui.door = doorById(ctx.route?.door) ? ctx.route.door : "";
     // Deep-link support: /future-language/<system>/<missionId> or ?tab=explore|passport
     if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
       ui.activeMissionId = ctx.route.missionId;
@@ -1169,6 +1176,7 @@ export async function render(ctx) {
     } else if (ctx.route?.system && SYSTEMS.some((s) => s.id === ctx.route.system)) {
       ui.systemFilter = ctx.route.system;
       ui.tab = "explore";
+      ui.door = "missions";
     } else if (ctx.route?.tab === "passport") {
       ui.tab = "passport";
     } else {
@@ -1180,30 +1188,33 @@ export async function render(ctx) {
   if (ui.tab === "mission" && (!activeMission || activeMission.gradeBand !== band)) {
     ui.tab = "explore";
     ui.activeMissionId = "";
+    ui.door = "missions";
   }
 
   const bInfo = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
   const inMission = ui.tab === "mission" && Boolean(activeMission);
   // Listen-loop missions (loop-engine.js) draw their own page in place, at the same address and in the same saved state.
+  const labCrumb = [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), labHref(band)];
+  const trailTo = (name) => [[I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`], labCrumb, [name, null]];
+  const passportLink = html`<a href="${labHref(band)}&tab=passport">${I.T("My Passport", "Mi Pasaporte")}</a>`;
+  const missionBar = (extra = "") =>
+    labBarHTML(I, {
+      back: { href: labHref(band, "missions"), en: "All missions", es: "Todas las misiones" },
+      trail: trailTo(I.S(activeMission.title.en, activeMission.title.es)),
+      tools: html`${passportLink}${extra}`,
+    });
   if (inMission && isLoopMission(activeMission))
     return {
       title: `${I.S(activeMission.title.en, activeMission.title.es)} · Future Language Lab`,
-      html: html`${crumbsHTML([
-        [I.S("Lab", "Laboratorio"), `${BASE}/?grades=6-8`],
-        [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), `${BASE}/future-language?grades=6-8`],
-        [I.S(activeMission.title.en, activeMission.title.es), null],
-      ])}${await councilHTML(I, activeMission, ctx.route)}`,
+      html: html`${missionBar()}${await councilHTML(I, activeMission, ctx.route)}`,
     };
   // Step-based listen-loop missions (loop-seq.js) draw their own page the same way.
   if (inMission && isSeqMission(activeMission))
     return {
       title: `${I.S(activeMission.title.en, activeMission.title.es)} · Future Language Lab`,
-      html: html`${crumbsHTML([
-        [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`],
-        [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), `${BASE}/future-language?grades=${BAND_INFO[band]?.picker || band}`],
-        [I.S(activeMission.title.en, activeMission.title.es), null],
-      ])}${await seqHTML(I, activeMission, ctx.route)}`,
+      html: html`${missionBar()}${await seqHTML(I, activeMission, ctx.route)}`,
     };
+  const door = ui.tab === "explore" ? doorById(ui.door) : null;
   const heroNav = html`<div class="fl-hero-nav fl-hero-nav--bar">
     ${bandPickerHTML(I, band)}
     <div
@@ -1232,40 +1243,23 @@ export async function render(ctx) {
     </div>
   </div>`;
   return {
-    title: I.S(
+    title: `${door ? `${I.S(...door.name)} · ` : ""}${I.S(
       `Future Language Lab · ${bInfo.labelEn}`,
       `Laboratorio de Lenguaje del Futuro · ${bInfo.labelEs}`,
-    ),
-    html: html`${crumbsHTML([
-        [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`],
-        inMission
-          ? [
-              I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"),
-              `${BASE}/future-language?grades=${BAND_INFO[band]?.picker || band}`,
-            ]
-          : [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), null],
-        ...(inMission ? [[I.S(activeMission.title.en, activeMission.title.es), null]] : []),
-      ])}
+    )}`,
+    html: html`${
+      inMission
+        ? missionBar(sfxToggleHTML(I))
+        : door
+          ? labBarHTML(I, { back: { href: labHref(band), en: "Back to the lab", es: "Volver al laboratorio" }, trail: trailTo(I.S(...door.name)) })
+          : crumbsHTML([trailTo("")[0], [labCrumb[0], null]])
+    }
       <div class="fl-page${inMission ? " is-mission" : ""}" data-fl-root data-fl-band="${band}">
         ${
-          inMission
-            ? html`<header class="fl-studio-bar">
-                <button type="button" class="fl-back-btn" data-fl-tab="explore">
-                  ${icon("arrow-left")} ${I.T("All missions", "Todas las misiones")}
-                </button>
-                <div class="fl-studio-left">
-                  <h1 class="fl-studio-badge" tabindex="-1">
-                    ${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio del Futuro")}
-                  </h1>
-                  <span class="fl-studio-band">${I.T(bInfo.labelEn, bInfo.labelEs)}</span>
-                </div>
-                <button type="button" class="fl-secondary-btn fl-studio-passport" data-fl-tab="passport">
-                  ${I.T("My Passport", "Mi Pasaporte")}
-                </button>
-                ${sfxToggleHTML(I)}
-              </header>`
+          inMission || door
+            ? ""
             : ui.tab === "explore"
-              ? missionCoverHTML(I, band, state, sfxToggleHTML(I))
+              ? missionCoverHTML(I, band, state)
               : html`<header class="fl-hero">
                   <div class="fl-hero-grid">
                     <div class="fl-hero-copy">
@@ -1298,7 +1292,7 @@ export async function render(ctx) {
               ? activeMissionViewHTML(I, activeMission, state)
               : ui.tab === "passport"
                 ? passportViewHTML(I, band, state)
-                : exploreViewHTML(I, band, state, ui, heroNav, engineThumbHTML(band, state))
+                : exploreViewHTML(I, band, state, ui)
           }
         </div>
       </div>`,
@@ -1586,6 +1580,7 @@ export async function onChange(e, ctx) {
   if (loopMission() && (await onCouncilEvent(e, ctx, loopMission()))) return true;
   const labFilter = e.target.closest?.("[data-fl-filter-select]");
   if (labFilter) {
+    ui.filterOpen = true;
     ui.systemFilter = labFilter.value;
     await ctx.rerender();
     document.querySelector("[data-fl-filter-select]")?.focus({ preventScroll: true });
@@ -1634,6 +1629,7 @@ async function openGarden3D(mission, ctx, I) {
 }
 
 export async function onClick(e, ctx) {
+  if (onBarClick(e)) return true;
   if (seqMission() && (await onSeqEvent(e, ctx, seqMission()))) return true;
   if (loopMission() && (await onCouncilEvent(e, ctx, loopMission()))) return true;
   const I = i18nFor(ctx);
@@ -1664,17 +1660,6 @@ export async function onClick(e, ctx) {
     return true;
   }
 
-  const jump = e.target.closest?.("[data-fl-section-jump]");
-  if (jump) {
-    const target = document.getElementById(jump.dataset.flSectionJump);
-    if (target) {
-      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-      target.focus({ preventScroll: true });
-    }
-    return true;
-  }
-
   const labJump = e.target.closest?.("[data-fl-lab-jump]");
   if (labJump) {
     e.preventDefault();
@@ -1694,12 +1679,8 @@ export async function onClick(e, ctx) {
   // Passport atlas: a lab on the map opens Explore filtered to that lab's missions, with focus on their heading.
   const atlasBtn = e.target.closest?.("[data-fl-atlas-lab]");
   if (atlasBtn) {
-    ui.tab = "explore";
-    ui.systemFilter = atlasBtn.dataset.flAtlasLab;
-    await ctx.rerender();
-    const head = document.getElementById("flPickTitle");
-    head?.scrollIntoView({ behavior: "auto", block: "start" });
-    head?.focus({ preventScroll: true });
+    const at = new URL(labHref(currentBand(ctx), "missions"), location.origin);
+    await ctx.navigate(`${at.pathname}/${atlasBtn.dataset.flAtlasLab}${at.search}`);
     return true;
   }
 
@@ -1707,15 +1688,14 @@ export async function onClick(e, ctx) {
   if (tabBtn) {
     const tab = tabBtn.dataset.flTab;
     if (tab === ui.tab) return true;
-    const picker = BAND_INFO[currentBand(ctx)]?.picker || currentBand(ctx);
-    await ctx.navigate(
-      `${BASE}/future-language?grades=${picker}${tab === "passport" ? "&tab=passport" : ""}`,
-    );
+    const band = currentBand(ctx);
+    await ctx.navigate(tab === "passport" ? `${labHref(band)}&tab=passport` : labHref(band, "missions"));
     return true;
   }
 
   const domainBtn = e.target.closest?.("[data-fl-domain]");
   if (domainBtn) {
+    ui.filterOpen = true;
     ui.domainFilter = domainBtn.dataset.flDomain;
     ctx.rerender();
     document.querySelector(`[data-fl-domain="${ui.domainFilter}"]`)?.focus({ preventScroll: true });
@@ -1724,6 +1704,7 @@ export async function onClick(e, ctx) {
 
   const verbBtn = e.target.closest?.("[data-fl-verb]");
   if (verbBtn) {
+    ui.filterOpen = true;
     ui.verbFilter = verbBtn.dataset.flVerb;
     ctx.rerender();
     document.querySelector(`[data-fl-verb="${ui.verbFilter}"]`)?.focus();
@@ -1732,6 +1713,7 @@ export async function onClick(e, ctx) {
 
   if (e.target.closest?.("[data-fl-show-all]")) {
     ui.showAllCards = true;
+    ui.filterOpen = document.querySelector("[data-fl-filter-fold]")?.open ?? false;
     const before = document.querySelectorAll(".fl-mcard").length;
     ctx.rerender();
     // Move focus to the first card that was not on screen before, so a keyboard user lands on something new.
@@ -1749,11 +1731,12 @@ export async function onClick(e, ctx) {
 
   const filterBtn = e.target.closest?.("[data-fl-filter]");
   if (filterBtn) {
+    ui.filterOpen = true;
     ui.systemFilter = filterBtn.dataset.flFilter;
     await ctx.rerender();
     // Choosing a lab jumps to its missions and puts keyboard focus there; the way back keeps focus on its lab card.
     if (ui.systemFilter !== "all") {
-      const head = document.getElementById("flPickTitle");
+      const head = document.getElementById("flDoorTitle");
       head?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
       head?.focus({ preventScroll: true });
     } else document.querySelector("[data-fl-filter-select]")?.focus({ preventScroll: true });

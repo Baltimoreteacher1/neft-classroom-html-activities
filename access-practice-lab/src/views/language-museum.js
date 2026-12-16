@@ -3,7 +3,8 @@
 // All interaction is client-side. Listening uses Speech Synthesis with a graceful text fallback;
 // there is no microphone capture here (the Speaking Studio owns recording), so every oral task ends
 // in a typed self-check. Progress is stored under the lab's own prefix so site Save/Resume carries it.
-import { crumbsHTML } from "../components.js";
+import { labBarHTML, labHref, onBarClick } from "../future-language/lab-bar.js";
+import { i18nFor } from "../i18n.js";
 import {
   PREFIXES,
   ROOTS,
@@ -252,20 +253,25 @@ function wordmachine() {
 const BODY = { flashlight, harbor, greenhouse, sound, wordmachine };
 
 export async function render(ctx) {
-  await ensureStylesheet("language-studio.css");
+  await Promise.all([ensureStylesheet("language-studio.css"), ensureStylesheet("fl-bar.css")]);
   if (!shown) { load(); shown = true; }
   if (!S.bandSet) { S.band = BAND_OF[ctx.band] || "4–5"; S.bandSet = true; }
   const lab = LABS.find((l) => l.id === S.lab) || LABS[0];
   return {
     title: "Language Museum",
     html: html`
-      ${crumbsHTML([["Lab", `${BASE}/?grades=${ctx.band}`], ["Language Museum", `${BASE}/museum?grades=${ctx.band}`], ["Studio Wing", null]])}
+      ${labBarHTML(i18nFor(ctx), {
+        back: { href: labHref(ctx.band), en: "Future Language Lab", es: "Laboratorio de Lenguaje del Futuro" },
+        trail: [["Lab", `${BASE}/?grades=${ctx.band}`], ["Language Museum", `${BASE}/museum?grades=${ctx.band}`], ["Studio Wing", null]],
+        tools: "",
+      })}
       <section class="lsx-hero">
         <img class="lsx-hero-art" src="${IMG}/hero_language_atelier_1797162205577.jpg" width="1376" height="768" alt="Sunlit language museum atelier with ash tables, botanical notebooks and a glass conservatory beyond" />
         <div class="lsx-hero-copy">
           <p class="lsx-eyebrow">K–8 · Language Museum</p>
           <h1>Five rooms. Five ways to grow a word.</h1>
           <p>Walk through the Light &amp; Motion Tour, Harbor Clues, the Syntax Conservatory, the Sound Signal Studio and the Academic Word Machine. Art, listening and sentence building — all on this device.</p>
+          <p><a class="btn btn-primary" href="#lxLabTitle">Start: ${lab.title}</a></p>
           ${bandChips(ctx)}
         </div>
       </section>
@@ -285,6 +291,7 @@ export async function render(ctx) {
 }
 
 export function onClick(e, ctx) {
+  if (onBarClick(e)) return true;
   const t = e.target;
   const labBtn = t.closest("[data-lsx-lab]");
   if (labBtn) {

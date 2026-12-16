@@ -27,29 +27,42 @@ const hubHtml = (band, ui = {}, state = { evidence: [], activeDrafts: {}, active
       ...ui,
     }),
   );
-const playHtml = (band) => hubHtml(band);
+// Everything behind the doors, so "still reachable" is checked across all of them.
+const playHtml = (band) =>
+  ["missions", "museums", "practice", "play", "guides"]
+    .map((door) => hubHtml(band, { door }))
+    .join("");
 
-test("hub: Explore shows museums, missions, practice and play in the open, with a jump bar", () => {
-  const out = hubHtml("3-5");
-  for (const id of ["flPlacesTitle", "flPickTitle", "flPracticeTitle", "flPlayTitle"]) {
-    assert.match(out, new RegExp(`id="${id}"`), id);
-    assert.match(out, new RegExp(`data-fl-section-jump="${id}"`), `jump ${id}`);
+test("hub: the front page is four doors and one quiet row, and each door opens only its own list", () => {
+  for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
+    const front = hubHtml(band).replaceAll("&amp;", "&");
+    const picker = BAND_INFO[band].picker;
+    for (const id of ["missions", "museums", "practice", "play", "guides"])
+      assert.ok(
+        front.includes(`href="${BASE}/future-language?grades=${picker}&door=${id}"`),
+        `${band}: ${id}`,
+      );
+    assert.equal((front.match(/class="fl-door /g) || []).length, 4, "four doors");
+    assert.match(front, /tab=passport/);
+    assert.doesNotMatch(front, /fl-mcard|fl-place|fl-teacher-table/, "no list on the front page");
   }
-  assert.ok(
-    out.indexOf("flPlacesTitle") < out.indexOf("flPickTitle"),
-    "museums and adventures come before the mission grid",
+  assert.doesNotMatch(hubHtml("3-5", { door: "museums" }), /fl-mcard|class="fl-door /);
+  assert.equal(
+    (hubHtml("6-8", { door: "missions" }).match(/data-fl-open=/g) || []).length,
+    ALL_MISSIONS.filter((m) => m.gradeBand === "6-8").length,
   );
-  assert.doesNotMatch(out, /fl-more-play|Start here|fl-lab-card|fl-feature/);
+  assert.match(hubHtml("3-5", { door: "guides" }), /fl-teacher-table/);
 });
 
 const cover = (band, state) => toHtml(missionCoverHTML(I, band, state));
 const fresh = { evidence: [], activeDrafts: {}, activeMissionId: "" };
 
-test("hub: the front door starts the 90-second mission in one action, and Continue needs real saved work", () => {
-  for (const band of ["3-5", "6-8"]) {
+test("hub: one action starts the mission for this grade, and Continue needs real saved work", () => {
+  for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
     const out = cover(band, fresh);
+    assert.equal((out.match(/data-fl-open=/g) || []).length, 1, band);
+    assert.match(out, /Start your mission/);
     assert.match(out, /href="\/access-practice-lab\/future-language\/quick" data-fl-quick/);
-    assert.equal((out.match(/\/quick\?pick=/g) || []).length, 3, band);
     assert.doesNotMatch(out, /Continue/, `${band}: nothing to continue yet`);
   }
   const started = {
@@ -60,11 +73,9 @@ test("hub: the front door starts the 90-second mission in one action, and Contin
   assert.match(cover("6-8", started), /Continue my mission/);
   assert.match(cover("6-8", started), /data-fl-open="w68-lunar-habitat"/);
   assert.match(cover("6-8", fresh), /data-fl-open="c68-heat-action-council"/);
-  for (const band of ["K", "1", "2-3"])
-    assert.match(cover(band, fresh), /fl-mission-cover[\s\S]*\/quick"/, band);
 });
 
-test("hub: every destination is visible on the Explore page for every grade band", () => {
+test("hub: every destination is behind a door for every grade band", () => {
   for (const band of ["K", "1", "2-3", "3-5", "6-8"]) {
     const out = playHtml(band);
     const picker = BAND_INFO[band].picker;
@@ -90,7 +101,12 @@ test("hub: every destination is visible on the Explore page for every grade band
 });
 
 test("hub: missions are chosen by what you want to do; the lab is a labelled select that keeps its choice", () => {
-  const out = hubHtml("3-5");
+  const out = hubHtml("3-5", { door: "missions" });
+  assert.match(
+    out,
+    /<details class="fl-filter" data-fl-filter-fold\s*>/,
+    "the filters start folded",
+  );
   assert.equal(
     (out.match(/data-fl-verb=/g) || []).length,
     5,
@@ -98,7 +114,7 @@ test("hub: missions are chosen by what you want to do; the lab is a labelled sel
   );
   assert.match(out, /<select id="flLabSelect"[^>]*data-fl-filter-select/);
   assert.equal((out.match(/<option /g) || []).length, 7, "all labs plus the six");
-  const chosen = hubHtml("3-5", { systemFilter: "voice" });
+  const chosen = hubHtml("3-5", { door: "missions", systemFilter: "voice" });
   assert.match(chosen, /<option value="voice"\s+selected>/);
   assert.match(chosen, /Show all missions/);
 });

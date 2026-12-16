@@ -1,10 +1,9 @@
-// Future Language Lab: the Explore tab shows every destination in the open: museums and adventures, missions, practice, play.
+// Future Language Lab: the front page (one mission to start, four doors) and the missions list behind the first door.
 
 import { BAND_INFO } from "../bands.js";
-import { guidesFoldHTML, jumpNavHTML, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
+import { doorById, doorHeadHTML, doorsHTML, guideRowsHTML, placesHTML, playSectionHTML, practiceSectionHTML } from "./hub-top.js";
 import { html, icon, BASE, raw } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
-import { frontDoorHTML, hasFrontDoor, QUICK_HREF } from "./front-door.js";
 import { DOMAINS, domainCounts, missionDomainIds, missionDomains } from "./domains.js";
 import { immersionLayers } from "./immersion.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "./catalog.js";
@@ -145,7 +144,10 @@ const COVERS = {
   ],
 };
 
-export function missionCoverHTML(I, band, state, soundControl = "") {
+const QUICK_HREF = `${BASE}/future-language/quick`;
+
+/** The front page's one action: the mission to start, or the one already under way. */
+export function missionCoverHTML(I, band, state) {
   const bandMissions = missionsForBand(band);
   const [id, questionEn, questionEs, briefEn, briefEs] = COVERS[band] || COVERS["3-5"];
   const active = bandMissions.find(
@@ -160,13 +162,6 @@ export function missionCoverHTML(I, band, state, soundControl = "") {
     suggested;
   if (!mission) return "";
   const useBrief = mission === suggested && !active;
-  if (hasFrontDoor(band))
-    return frontDoorHTML(I, {
-      lead: mission,
-      active: Boolean(active),
-      invite: useBrief ? [briefEn, briefEs] : CARD_INVITES[mission.id],
-      soundControl,
-    });
   const verb = VERBS[mission.keyLanguageUse];
   const art = ["garden", "ocean", "city", "lunar"].includes(mission.sceneId)
     ? renderWorldSVG(mission.sceneId)
@@ -178,7 +173,6 @@ export function missionCoverHTML(I, band, state, soundControl = "") {
     ></span>
     <div class="fl-cover-top">
       <p>${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio de Lenguaje del Futuro")}</p>
-      ${soundControl}
     </div>
     <div class="fl-cover-body">
       <div class="fl-cover-copy">
@@ -190,10 +184,10 @@ export function missionCoverHTML(I, band, state, soundControl = "") {
           ${useBrief ? I.T(briefEn, briefEs) : I.T(mission.intro.en, mission.intro.es)}
         </p>
         <button class="fl-cover-launch" type="button" data-fl-open="${mission.id}">
-          ${active ? I.T("Continue my mission", "Continuar mi misión") : I.T("Enter the mission", "Entrar en la misión")}
+          ${active ? I.T("Continue my mission", "Continuar mi misión") : I.T("Start your mission", "Empieza tu misión")}
           ${icon("arrow-right")}
         </button>
-        <p class="fl-cover-quick"><a href="${QUICK_HREF}">${I.T("Grade 3 and up: try a 90-second mission", "Desde 3.º grado: prueba una misión de 90 segundos")}</a></p>
+        <p class="fl-cover-quick"><a href="${QUICK_HREF}" data-fl-quick>${band === "3-5" || band === "6-8" ? I.T("Short on time? Try a 90-second mission", "¿Poco tiempo? Prueba una misión de 90 segundos") : I.T("Grade 3 and up: try a 90-second mission", "Desde 3.º grado: prueba una misión de 90 segundos")}</a></p>
       </div>
       <figure class="fl-cover-scene">
         <div class="fl-cover-picture" aria-hidden="true">${art}</div>
@@ -531,7 +525,8 @@ function missionCardHTML(I, m, state) {
   </li>`;
 }
 
-export function exploreViewHTML(I, band, state, ui) {
+/** The missions list, with its filters behind one control. */
+function missionListHTML(I, band, state, ui) {
   const bandMissions = missionsForBand(band);
   const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
   const scoped =
@@ -553,8 +548,9 @@ export function exploreViewHTML(I, band, state, ui) {
   const cards = limited ? shown.slice(0, FIRST_CARDS) : shown;
   const lab = ui.systemFilter !== "all" ? systemMeta(ui.systemFilter) : null;
 
+  const filtersOn = [ui.systemFilter, ui.verbFilter, domainId].filter((f) => f !== "all").length;
   const progress = labProgress(state, band, ALL_MISSIONS);
-  const catalog = html`
+  return html`
     ${
       profile.audioFirst
         ? html`<p class="fl-early-note">
@@ -564,13 +560,12 @@ export function exploreViewHTML(I, band, state, ui) {
         : ""
     }
 
-    <section class="fl-sec fl-picker" aria-labelledby="flPickTitle">
-      <header class="fl-section-head">
-        <h2 id="flPickTitle" tabindex="-1">${I.T("Missions", "Misiones")}</h2>
-        <p>
-          ${I.T("What do you want to do with your words?", "¿Qué quieres hacer con tus palabras?")}
-        </p>
-      </header>
+    <section class="fl-sec fl-picker" aria-labelledby="flDoorTitle">
+      ${doorHeadHTML(I, doorById("missions"))}
+      <details class="fl-filter" data-fl-filter-fold ${ui.filterOpen ? "open" : ""}>
+        <summary>
+          ${I.T("Filter", "Filtrar")}${filtersOn ? html` <span class="fl-filter-on">${I.T(`${filtersOn} on`, `${filtersOn} en uso`)}</span>` : ""}
+        </summary>
       <div
         class="fl-verb-row"
         role="group"
@@ -640,6 +635,7 @@ export function exploreViewHTML(I, band, state, ui) {
           })}
         </select>
       </div>
+      </details>
       ${
         lab
           ? html`<p class="fl-lab-filter-note">
@@ -676,14 +672,15 @@ export function exploreViewHTML(I, band, state, ui) {
       }
     </section>
   `;
-  return html`<div class="fl-explore">
-    ${comebackCardHTML(I, dueWords(loadComeback(), { missionFor: missionById }), { done: ui.comebackDone || null })}
-    ${jumpNavHTML(I)}
-    ${placesHTML(I, BAND_INFO[band]?.picker || band)}
-    ${catalog}
-    ${practiceSectionHTML(I)}
-    ${playSectionHTML(I)}
-    ${guidesFoldHTML(I)}
+}
+
+/** What sits behind the footer link: the studios' guides, then the lab's goals, WIDA table and privacy note. */
+function guidesHTML(I, band) {
+  const bandMissions = missionsForBand(band);
+  const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
+  return html`<section class="fl-sec" aria-labelledby="flDoorTitle">
+    ${doorHeadHTML(I, doorById("guides"))}
+    ${guideRowsHTML(I)}
     <details class="fl-educator-fold">
       <summary>
         ${I.T("For teachers: goals, WIDA alignment and privacy", "Para docentes: metas, alineación WIDA y privacidad")}
@@ -734,5 +731,24 @@ export function exploreViewHTML(I, band, state, ui) {
         )}
       </p>
     </details>
+  </section>`;
+}
+
+/** The front page (no door chosen), or the one list behind the chosen door. */
+export function exploreViewHTML(I, band, state, ui) {
+  const picker = BAND_INFO[band]?.picker || band;
+  const pages = {
+    missions: () => missionListHTML(I, band, state, ui),
+    museums: () => placesHTML(I, picker),
+    practice: () => practiceSectionHTML(I),
+    play: () => playSectionHTML(I),
+    guides: () => guidesHTML(I, band),
+  };
+  return html`<div class="fl-explore" data-no-level-strip>
+    ${
+      pages[ui.door]?.() ??
+      html`${doorsHTML(I, band)}
+      ${comebackCardHTML(I, dueWords(loadComeback(), { missionFor: missionById }), { done: ui.comebackDone || null })}`
+    }
   </div>`;
 }

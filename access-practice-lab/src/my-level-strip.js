@@ -106,12 +106,15 @@ export function mountLevelStrip(root, I, route) {
   // The grammar hub lists lessons; help and tools belong on the lesson itself.
   if (route.view === "grammar" && !route.sub && !/^(check-in|[1-7])$/.test(route.id || "")) return drop();
   const isActivity = LEVEL_VIEWS.has(route.view) && (route.id || root.querySelector(ANSWERS));
-  if (!isActivity || root.querySelector("[data-my-tools]")) return drop();
+  // A page that only lists activities says so, and the strip waits for the activity itself.
+  if (!isActivity || root.querySelector("[data-my-tools], [data-no-level-strip]")) return drop();
+  // A page with its own bar names the place for the strip; everywhere else it goes first.
+  const home = root.querySelector("[data-level-strip-slot]") || root;
   void ensureStylesheet("../shared/activity-tools/activity-tools.css");
   const key = `${[route.view, route.id].filter(Boolean).join(":")}|${I.mode}`;
   // The view redrew itself: put the same strip back, with any open panel, drawing or recording untouched.
   if (live?.key === key) {
-    root.prepend(live.strip);
+    home.prepend(live.strip);
     return help(root, live.strip, I, live.memory);
   }
   const strip = document.createElement("div");
@@ -132,7 +135,7 @@ export function mountLevelStrip(root, I, route) {
     build(root, strip, I, route, memory);
     help(root, strip, I, memory);
   });
-  root.prepend(strip);
+  home.prepend(strip);
   build(root, strip, I, route, memory);
   if (!own) help(root, strip, I, memory);
 }
