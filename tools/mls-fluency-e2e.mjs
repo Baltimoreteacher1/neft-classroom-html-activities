@@ -34,19 +34,21 @@ const shot = async (name) => {
 const go = (path) => page.goto(base + path, { waitUntil: "domcontentloaded" });
 
 try {
-  for (const path of ["/access-teacher/", "/access-teacher/classroom/?grade=3&subject=Science"]) {
+  for (const [path, label] of [
+    ["/access-teacher/classroom/?grade=3&subject=Science", "Other teacher pages"],
+    ["/access-teacher/", "Teacher programs"],
+  ]) {
     await go(path);
-    const programs = page.getByRole("navigation", { name: "Teacher programs" });
-    await expect(programs.getByRole("link")).toHaveCount(2);
+    const programs = page.getByRole("navigation", { name: label });
     await expect(
-      programs.getByRole("link", { name: "I'm a BCPSS Teacher", exact: false }),
+      programs.getByRole("link", { name: "BCPSS Teacher", exact: false }),
     ).toHaveAttribute("href", "/bcpss-teachers/");
     await expect(
       programs.getByRole("link", { name: "Math Literacy Studio", exact: false }),
     ).toHaveAttribute("href", root);
   }
   await shot("teacher-programs");
-  await page.getByRole("link", { name: /Math Literacy Studio Teach a math skill/ }).click();
+  await page.getByRole("link", { name: /^Math Literacy Studio/ }).click();
   await expect(page.getByRole("link", { name: /^Teach a skill/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Create a resource/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Support a learner/ })).toBeVisible();

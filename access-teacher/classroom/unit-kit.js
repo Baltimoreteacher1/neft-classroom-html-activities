@@ -556,19 +556,3 @@ export function partnerMaterials(studio) {
       })),
   };
 }
-
-/** Counts a teacher sees at a glance on the unit header. */
-export function unitAtAGlance(studio) {
-  const acts = numberedActivities(studio);
-  const minutes = acts.reduce((n, a) => n + a.minutes, 0);
-  const domains = [...new Set(acts.map((a) => a.domain))];
-  const keyed = acts.filter((a) => answerKeyOf(a).length).length;
-  return {
-    activities: acts.length,
-    minutes,
-    words: arr(studio?.vocab).length,
-    domains,
-    keyed,
-    paper: acts.filter((a) => KIND_INFO[a.kind]?.device === "paper").length,
-  };
-}

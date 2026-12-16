@@ -14,9 +14,8 @@
     <link rel="stylesheet" href="/access-teacher/teacher.css?v=d416a1d96498" />
     <link rel="stylesheet" href="/access-practice-lab/acc.css" />
     <link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.13" />
-    <link rel="stylesheet" href="/access-teacher/workspace-start.css" />
-    <link rel="stylesheet" href="/access-teacher/classroom/card.css?v=2026.12.13" />
-    <link rel="stylesheet" href="/access-teacher/classroom/unit-kit.css?v=2026.12.10" />
+    <link rel="stylesheet" href="/access-teacher/classroom/card.css?v=2026.12.16" />
+    <link rel="stylesheet" href="/access-teacher/classroom/unit-kit.css?v=2026.12.16" />
     <link rel="stylesheet" href="/bcpss-teachers/assign.css" />
     <script type="module" src="/access-practice-lab/src/acc/shell.js"></script>
   </head>
@@ -48,55 +47,16 @@
 
     <main id="lcMain" class="lc-wrap" tabindex="-1">
       <section class="lc-intro no-print" aria-labelledby="lcTitle">
-        <h1 id="lcTitle">Find activities for your unit</h1>
-        <p class="lead">Choose a unit for three lessons, printable materials and answer keys.</p>
-        <nav class="lc-shortcuts" aria-label="Other teaching resources">
-          <a href="#lcForm">Build a lesson kit</a>
-          <a href="/access-practice-lab/learning-path?for=teacher&choose=1">Language scope and sequence</a>
-        </nav>
-        <nav class="lc-shortcuts" aria-label="Teacher programs">
-          <a href="/bcpss-teachers/">I'm a BCPSS Teacher</a>
-          <a href="/access-practice-lab/math-literacy">Math Literacy Studio<span class="visually-hidden"> Teach a math skill, share interactive practice, and create materials for Grades 1–8.</span></a>
-        </nav>
-      </section>
-
-      <section id="thWorkspaceStart" hidden></section>
-      <script src="/access-teacher/workspace-start.js"></script>
-
-      <section class="lc-data-card no-print" aria-labelledby="lcDataTitle">
-        <span class="lc-data-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#growth"></use></svg></span>
-        <div>
-          <h2 id="lcDataTitle">WIDA Data Studio</h2>
-          <p>Import ACCESS scores and see class patterns, growth, and what to teach next.</p>
-        </div>
-        <a class="btn btn-primary" href="/access-teacher/predictive/">Open WIDA Data Studio →</a>
+        <h1 id="lcTitle">What are you teaching?</h1>
+        <p class="lead">Pick your grade and subject. Then open a unit for lessons, activities and printables.</p>
       </section>
 
       <section id="unitFinder" class="no-print" aria-label="Find unit activities by grade and subject">
         <p class="fine">Loading grade and subject finder…</p>
       </section>
 
-      <details class="fyw-wrap fyw-fold lab-pf lab-pf--single no-print" data-teacher-pathfinder hidden>
-        <summary><span class="fyw-fold-title">Not sure where to go?</span> <span class="fyw-fold-sub">Follow the step-by-step teacher path: grade, then subject, then the right page.</span></summary>
-        <div class="fyw-cards fyw-cards--single">
-          <article class="fyw-card fyw-card--teacher" data-pf="teacher" aria-labelledby="lc-pf-teacher-title">
-            <header class="fyw-head">
-              <span class="fyw-badge"><svg class="fyw-ic" aria-hidden="true" focusable="false"><use href="/lp/assets/icons.svg#i-teacher"></use></svg></span>
-              <h3 id="lc-pf-teacher-title">Teacher path</h3>
-            </header>
-            <div class="fyw-chart" data-fyw-chart></div>
-          </article>
-        </div>
-      </details>
-
-      <div class="lc-divider no-print" id="customKitSection">
-        <h2>Or build a custom lesson kit for any topic</h2>
-        <p class="fine">
-          Enter any topic and key words to generate teaching moves, sentence frames at three levels, printable word cards,
-          and a student practice link.
-        </p>
-      </div>
-
+      <!-- Lesson kit for any topic. units.js shows it inside a unit's "Make your own" tab, or from the link under the picker. -->
+      <section id="customKitSection" class="lc-make" aria-label="Lesson kit" hidden>
       <form class="lc-form no-print" id="lcForm" aria-labelledby="lcFormTitle" novalidate>
         <h2 id="lcFormTitle"><span class="lc-step" aria-hidden="true">1</span> Your lesson</h2>
         <div class="lc-form-row">
@@ -116,13 +76,18 @@
           <legend>What will students do with language?</legend>
           <div class="lc-use-row" id="lcUses"></div>
         </fieldset>
+        <label class="lc-check"><input type="checkbox" id="lcSpanish" name="spanish" /> Add Spanish directions to cards</label>
+        <p class="fine" id="lcSpanishNote" hidden>
+          Spanish directions are drafts a native speaker has not reviewed yet. The frames stay in English: they are the
+          language students are learning.
+        </p>
       </form>
 
-      <div class="lc-kit" aria-labelledby="lcKitTitle">
-        <h2 id="lcKitTitle" class="no-print"><span class="lc-step" aria-hidden="true">2</span> Your lesson kit</h2>
+      <div class="lc-kit" id="lcKit" data-show="kitFrames" role="group" aria-labelledby="lcKitTitle">
+        <h2 id="lcKitTitle" class="no-print"><span class="lc-step" aria-hidden="true">2</span> Pick what to use</h2>
         <nav class="lc-jump no-print" aria-label="Lesson kit">
-          <a href="#kitMoves">Teaching moves</a><a href="#kitFrames">Sentence frames</a><a href="#kitWords">Word cards</a
-          ><a href="#kitStart">Start cards</a><a href="#kitPractice">Student practice</a>
+          <a href="#kitFrames" aria-current="true">Sentence frames</a><a href="#kitWords">Word cards</a
+          ><a href="#kitMoves">Teaching moves</a><a href="#kitStart">Start cards</a><a href="#kitPractice">Student link</a>
         </nav>
 
         <section class="lc-sec no-print" id="kitMoves" aria-labelledby="kitMovesTitle">
@@ -140,12 +105,7 @@
             <div class="lc-sec-actions">
               <button type="button" class="btn btn-primary" data-lc-print="frames">Print card</button>
               <button type="button" class="btn" data-lc-copy>Copy as text</button>
-              <label class="lc-check"><input type="checkbox" id="lcSpanish" name="spanish" form="lcForm" /> Spanish directions</label>
             </div>
-            <p class="fine" id="lcSpanishNote" hidden>
-              Spanish directions are drafts a native speaker has not reviewed yet. The frames stay in English: they are the
-              language students are learning.
-            </p>
           </div>
           <article class="lc-card" id="lcCard"></article>
         </section>
@@ -193,24 +153,19 @@
 
         <p class="fine no-print" id="lcStatus" role="status" aria-live="polite"></p>
       </div>
+        <p class="fine no-print">Nothing you type here leaves this browser. Your last lesson is kept on this device.</p>
+      </section>
 
-      <aside class="lc-more no-print" aria-labelledby="lcMoreTitle">
-        <h2 id="lcMoreTitle">More when you need it</h2>
-        <ul role="list">
-          <li>
-            <a href="/access-teacher/?role=classroom"><strong>Teacher Hub</strong> Activities, printables, class codes and student work.</a>
-          </li>
-        </ul>
-        <p class="fine">Nothing you type here leaves this browser. Your last lesson is kept on this device.</p>
-      </aside>
+      <nav class="lc-more no-print" aria-label="Other teacher pages">
+        <a href="/bcpss-teachers/">BCPSS Teachers</a>
+        <a href="/access-practice-lab/math-literacy">Math Literacy Studio</a>
+        <a href="/access-teacher/predictive/">WIDA Data Studio</a>
+        <a href="/access-teacher/?role=classroom">Teacher Hub</a>
+      </nav>
     </main>
     <div id="ukPrint" class="uk-print" aria-hidden="true"></div>
     <noscript><p class="lc-wrap">This page needs JavaScript.</p></noscript>
-    <script type="module" src="/access-teacher/classroom/units.js?v=2026.12.12"></script>
-    <script type="module" src="/access-teacher/classroom/card.js?v=2026.11.27c"></script>
-    <script type="module">
-      import { mountTeacherPathfinder } from "/access-teacher/pathfinder-mount.js";
-      mountTeacherPathfinder(document.querySelector("[data-teacher-pathfinder]"));
-    </script>
+    <script type="module" src="/access-teacher/classroom/units.js?v=2026.12.16"></script>
+    <script type="module" src="/access-teacher/classroom/card.js?v=2026.12.16"></script>
   </body>
 </html>

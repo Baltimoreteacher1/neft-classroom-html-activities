@@ -210,10 +210,6 @@ test("Find your way is removed from homepage and placed inside Family and Teache
     "utf8",
   );
   const teacherHtml = fs.readFileSync(path.join(ROOT, "access-teacher/index.html"), "utf8");
-  const classroomHtml = fs.readFileSync(
-    path.join(ROOT, "access-teacher/classroom/index.html"),
-    "utf8",
-  );
 
   assert.equal(
     homeSrc.includes("pathfinderHostHTML"),
@@ -234,11 +230,6 @@ test("Find your way is removed from homepage and placed inside Family and Teache
     teacherHtml.includes("data-teacher-pathfinder"),
     true,
     "access-teacher/index.html should render Teacher pathfinder",
-  );
-  assert.equal(
-    classroomHtml.includes("data-teacher-pathfinder"),
-    true,
-    "access-teacher/classroom/index.html should render Teacher pathfinder",
   );
 });
 

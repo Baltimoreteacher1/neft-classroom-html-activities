@@ -397,8 +397,8 @@ async function main() {
     const guideHref = await page.locator(".bh-family-guide-cta").getAttribute("href");
     assert.equal(
       guideHref,
-      "/family/bcpss/?unit=g6-math-u2",
-      "Family Bridge must link to the full family guide for this unit",
+      "/family/bcpss/?unit=g6-math-u2&lesson=g6-math-u2-l01",
+      "the family guide follows the unit and the lesson in the dropdown",
     );
     await page.locator("#tab-plan").click();
     await page.locator('[data-view="deconstruct"]').click();

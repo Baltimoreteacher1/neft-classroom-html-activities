@@ -11,6 +11,8 @@ import { loadTwrIndex, unitTwr } from "./twr-match.js";
 import { fillVocabPictures } from "../../shared/bcpss/term-pictures-fill.js";
 
 const STORAGE_KEY = "accessTeacher:v1:unitFinder";
+// The lesson builder, week planner and strategy finder exist on thelanguagepage.com only.
+const BUILDER_HOSTS = new Set(["thelanguagepage.com", "www.thelanguagepage.com"]);
 
 const esc = (s) =>
   String(s ?? "").replace(
@@ -52,17 +54,6 @@ export function twrUrl(grade, subject) {
   if (SUBJECTS.includes(subject)) params.set("subject", subject);
   params.set("from", "teacher");
   return `/access-practice-lab/twr?${params}`;
-}
-
-function twrCardHTML(grade, subject) {
-  return `<li class="uf-twr-item">
-    <a class="uf-unit-card uf-twr-card" href="${esc(twrUrl(grade, subject))}" data-uf-twr>
-      <span class="uf-unit-num uf-twr-kicker"><span class="uf-twr-pen" aria-hidden="true">✎</span> TWR Writing</span>
-      <strong>Sentence-to-paragraph writing for ${esc(gradeLabel(grade))} ${esc(subject)}</strong>
-      <span class="uf-unit-sum">Five-minute sets: build a sentence, join ideas, then write a paragraph about ${esc(subject === "ELA" ? "reading" : subject.toLowerCase())} topics.</span>
-      <span class="uf-unit-go">Open TWR activities →</span>
-    </a>
-  </li>`;
 }
 
 export function domainSlug(domain) {
@@ -133,6 +124,14 @@ function writeSaved(patch) {
   } catch {}
 }
 
+const SUBJECT_CODES = { ela: "ELA", math: "Math", sci: "Science", science: "Science", ss: "Social Studies" };
+
+/** Grade and subject from a unit id (g6-math-u2), for links that name only the unit. */
+export function placeOfUnit(unitId) {
+  const m = /^g(k|[1-8])-([a-z]+)-/.exec(String(unitId || ""));
+  return { grade: m ? m[1].toUpperCase() : "", subject: (m && SUBJECT_CODES[m[2]]) || "" };
+}
+
 export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } = {}) {
   if (!host) return;
   const saved = readSaved();
@@ -140,14 +139,17 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
   const urlGrade = params.get("grade");
   const urlSubject = params.get("subject");
   const urlUnit = params.get("unit") || "";
+  const unitPlace = placeOfUnit(urlUnit);
 
   const state = {
-    grade: GRADES.includes(urlGrade) ? urlGrade : GRADES.includes(saved.grade) ? saved.grade : "6",
+    grade: GRADES.includes(urlGrade) ? urlGrade : unitPlace.grade ? unitPlace.grade : GRADES.includes(saved.grade) ? saved.grade : "",
     subject: SUBJECTS.includes(urlSubject)
       ? urlSubject
-      : SUBJECTS.includes(saved.subject)
+      : unitPlace.subject
+        ? unitPlace.subject
+        : SUBJECTS.includes(saved.subject)
         ? saved.subject
-        : "ELA",
+        : "",
     units: [],
     unitsLoading: false,
     unitsError: "",
@@ -166,26 +168,35 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
         : "lessons",
     paperOnly: false,
     plans: null,
-    openLessons: null,
+    lesson: 0,
+    step: 0,
+    builders: BUILDER_HOSTS.has(location.hostname),
+    // The lesson kit (#customKitSection): open for any topic without a unit, and which unit last filled it in.
+    anyTopic: params.has("use") || /^#(lcForm|kit|customKit)/.test(location.hash),
+    kitUnit: "",
     twr: null,
   };
 
   let unitsReqId = 0;
   let detailReqId = 0;
 
+  // Opening or leaving a unit is a step in the browser history, so Back returns to the list of units.
   function syncUrl() {
     try {
       const url = new URL(location.href);
-      url.searchParams.set("grade", state.grade);
-      url.searchParams.set("subject", state.subject);
-      if (state.selectedUnitId) url.searchParams.set("unit", state.selectedUnitId);
-      else url.searchParams.delete("unit");
-      history.replaceState(history.state, "", url);
+      const before = url.searchParams.get("unit") || "";
+      for (const [key, value] of [["grade", state.grade], ["subject", state.subject], ["unit", state.selectedUnitId]]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      const method = (state.selectedUnitId || "") === before ? "replaceState" : "pushState";
+      history[method](history.state, "", url);
     } catch {}
   }
 
   async function loadUnits({ keepSelected = false } = {}) {
     const req = ++unitsReqId;
+    detailReqId++; // a unit still loading must not draw over the list
     state.unitsLoading = true;
     state.unitsError = "";
     if (!keepSelected) {
@@ -196,6 +207,12 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     }
     writeSaved({ grade: state.grade, subject: state.subject });
     syncUrl();
+    if (!state.grade || !state.subject) {
+      state.units = [];
+      state.unitsLoading = false;
+      render();
+      return;
+    }
     render();
 
     try {
@@ -210,10 +227,11 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
 
       if (state.selectedUnitId && state.units.some((u) => u.id === state.selectedUnitId)) {
         render();
-        await loadUnitDetail(state.selectedUnitId, { scroll: false });
+        await loadUnitDetail(state.selectedUnitId);
       } else {
         state.selectedUnitId = "";
         state.detail = null;
+        syncUrl();
         render();
       }
     } catch {
@@ -225,11 +243,15 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     }
   }
 
-  async function loadUnitDetail(unitId, { scroll = true } = {}) {
+  async function loadUnitDetail(unitId, { focus = "" } = {}) {
     if (!unitId) return;
     const req = ++detailReqId;
+    state.lesson = 0;
+    state.step = 0;
     state.selectedUnitId = unitId;
     state.detailLoading = true;
+    state.detail = null;
+    state.plans = null;
     state.detailError = "";
     state.domainFilter = "";
     state.statusNote = "";
@@ -258,13 +280,10 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
         sets: own?.sets || [],
       };
       state.plans = data?.studio?.activities?.length ? buildLessonPlans(data.studio) : null;
-      state.openLessons = new Set([0]);
       state.detailLoading = false;
       render();
-      if (scroll) {
-        const panel = host.querySelector("#ufActivitiesPanel");
-        panel?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      if (focus) host.querySelector(focus)?.focus({ preventScroll: true });
+      if (focus === "#ufActHeading") window.scrollTo(0, 0);
     } catch {
       if (req !== detailReqId) return;
       state.detailLoading = false;
@@ -276,9 +295,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
 
   function renderActivitiesPanel() {
     if (!state.selectedUnitId) {
-      return `<div class="uf-prompt" id="ufActivitiesPanel">
-        <p><strong>Pick any unit above</strong> to open its ready-to-use student activities.</p>
-      </div>`;
+      return "";
     }
     if (state.detailLoading) {
       return `<div class="uf-panel" id="ufActivitiesPanel" role="status">
@@ -307,7 +324,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       <div class="uf-panel-head">
         <div>
           <p class="uf-kicker">${esc(gradeLabel(unit.grade))} · ${esc(unit.subject)}${unit.curriculum_name ? ` · ${esc(unit.curriculum_name)}` : ""} · Unit ${esc(unit.unit_number)}</p>
-          <h3 id="ufActHeading">${esc(unit.unit_title)}</h3>
+          <h2 id="ufActHeading" tabindex="-1">${esc(unit.unit_title)}</h2>
           ${unit.essential_question ? `<p class="uf-eq">${esc(unit.essential_question)}</p>` : unit.unit_summary ? `<p class="uf-eq">${esc(unit.unit_summary)}</p>` : ""}
         </div>
         <div class="uf-panel-actions">
@@ -315,7 +332,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
           <a class="btn uk-twr-btn" href="${esc(state.twr?.sets?.[0]?.url || twrUrl(unit.grade, unit.subject))}" data-uk-twr><span aria-hidden="true">✎</span> TWR writing</a>
           ${hasWriting ? `<a class="btn" href="${esc(writingLabUrl(unit.id))}">Writing Lab</a>` : ""}
           <a class="btn" href="${esc(unitWorkspaceUrl(unit.id))}">Full unit guide &amp; printables</a>
-          <button type="button" class="btn" data-uf-fill-kit>Use in Lesson Kit below</button>
+          <button type="button" class="btn" data-uf-fill-kit>Make a lesson kit</button>
         </div>
       </div>
 
@@ -344,7 +361,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
                       <span class="uf-badge is-${esc(domainSlug(a.domain))}">${esc(a.domain)}</span>
                       <span class="fine">${a.duration ? `${a.duration} min` : ""}${a.duration && a.grouping ? " · " : ""}${esc(a.grouping)}</span>
                     </div>
-                    <h4>${esc(a.title)}</h4>
+                    <h3>${esc(a.title)}</h3>
                     ${a.prompt ? `<p class="uf-act-desc">${esc(a.prompt)}</p>` : ""}
                     <div class="uf-act-links">
                       <a class="btn btn-primary small" href="${esc(a.href)}">Open activity →</a>
@@ -360,13 +377,28 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     </section>`;
   }
 
-  function render() {
-    const curCurriculum = state.units[0]?.curriculum_name || "";
-    host.innerHTML = `
-      <div class="uf-shell">
-        <div class="uf-picker-grid">
+  const options = (items, current) =>
+    items
+      .map(([value, label]) => `<option value="${esc(value)}"${value === current ? " selected" : ""}>${esc(label)}</option>`)
+      .join("");
+
+  /** A unit is open: Grade, Subject, Unit and Lesson as dropdowns, and one way back to the list. */
+  function unitBarHTML() {
+    const lessons = state.plans?.lessons || [];
+    return `<button type="button" class="uf-link" data-uf-close>← All ${esc(gradeLabel(state.grade))} ${esc(state.subject)} units</button>
+      <div class="uf-bar">
+        <label>Grade <select id="ufGradeSel" data-uf-select="grade">${options(GRADES.map((g) => [g, gradeLabel(g)]), state.grade)}</select></label>
+        <label>Subject <select id="ufSubjectSel" data-uf-select="subject">${options(SUBJECTS.map((x) => [x, x]), state.subject)}</select></label>
+        <label>Unit <select id="ufUnitSel" data-uf-select="unit">${options(state.units.map((u) => [u.id, `Unit ${u.unit_number}: ${u.unit_title}`]), state.selectedUnitId)}</select></label>
+        ${lessons.length ? `<label>Lesson <select id="ufLessonSel" data-uf-select="lesson">${options(lessons.map((l, i) => [String(i), l.title.replace(" · ", ": ")]), String(state.lesson))}</select></label>` : ""}
+      </div>`;
+  }
+
+  function pickerHTML() {
+    const ready = state.grade && state.subject;
+    return `<div class="uf-picker-grid">
           <div class="uf-step-group">
-            <span class="uf-step-label" id="ufGradeLabel"><span class="lc-step" aria-hidden="true">1</span> Pick your grade</span>
+            <span class="uf-step-label" id="ufGradeLabel"><span class="lc-step" aria-hidden="true">1</span> Grade</span>
             <div class="uf-pills" role="group" aria-labelledby="ufGradeLabel">
               ${GRADES.map(
                 (g) =>
@@ -376,7 +408,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
           </div>
 
           <div class="uf-step-group">
-            <span class="uf-step-label" id="ufSubjectLabel"><span class="lc-step" aria-hidden="true">2</span> Pick your subject</span>
+            <span class="uf-step-label" id="ufSubjectLabel"><span class="lc-step" aria-hidden="true">2</span> Subject</span>
             <div class="uf-pills" role="group" aria-labelledby="ufSubjectLabel">
               ${SUBJECTS.map(
                 (s) =>
@@ -385,42 +417,86 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
             </div>
           </div>
         </div>
+        ${ready ? `<div class="uf-units-block">${unitsHTML()}</div>` : ""}
+        <button type="button" class="uf-link" data-uf-any aria-expanded="${String(state.anyTopic)}" aria-controls="customKitSection">${state.anyTopic ? "Close the lesson kit" : "Teaching something else? Make a kit for any topic"}</button>`;
+  }
 
-        <div class="uf-units-block">
-          <div class="uf-units-head">
-            <h2 id="ufUnitsTitle"><span class="lc-step" aria-hidden="true">3</span> Select a unit</h2>
-            <p class="fine">${esc(gradeLabel(state.grade))} · ${esc(state.subject)}${curCurriculum ? ` (${esc(curCurriculum)})` : ""}${!state.unitsLoading && state.units.length ? ` · ${state.units.length} units` : ""}</p>
-          </div>
-          ${
-            state.unitsLoading
-              ? `<p class="fine" role="status">Loading units for ${esc(gradeLabel(state.grade))} ${esc(state.subject)}…</p>`
-              : state.unitsError
-                ? `<div class="uf-error" role="alert"><p>${esc(state.unitsError)}</p><button type="button" class="btn small" data-uf-retry-units>Try again</button></div>`
-                : state.units.length
-                  ? `<ul class="uf-unit-grid" role="list">
-                      ${state.units
-                        .map((u) => {
-                          const on = u.id === state.selectedUnitId;
-                          return `<li>
-                            <button type="button" class="uf-unit-card${on ? " is-on" : ""}" data-uf-unit="${esc(u.id)}" aria-pressed="${String(on)}">
-                              <span class="uf-unit-num">Unit ${esc(u.unit_number)}</span>
-                              <strong>${esc(u.unit_title)}</strong>
-                              ${u.unit_summary ? `<span class="uf-unit-sum">${esc(u.unit_summary)}</span>` : ""}
-                              <span class="uf-unit-go">${on ? "Showing activities ↓" : "See activities →"}</span>
-                            </button>
-                          </li>`;
-                        })
-                        .join("")}
-                      ${twrCardHTML(state.grade, state.subject)}
-                    </ul>`
-                  : `<p class="fine">No units found for ${esc(gradeLabel(state.grade))} ${esc(state.subject)}.</p>
-                    <ul class="uf-unit-grid" role="list">${twrCardHTML(state.grade, state.subject)}</ul>`
-          }
-        </div>
+  function unitsHTML() {
+    const name = `${esc(gradeLabel(state.grade))} ${esc(state.subject)}`;
+    const head = `<div class="uf-units-head"><h2 id="ufUnitsTitle"><span class="lc-step" aria-hidden="true">3</span> Unit</h2>
+        <p class="fine">${name}${state.units[0]?.curriculum_name ? ` · ${esc(state.units[0].curriculum_name)}` : ""}</p></div>`;
+    if (state.unitsLoading) return `${head}<p class="fine" role="status">Loading units for ${name}…</p>`;
+    if (state.unitsError)
+      return `${head}<div class="uf-error" role="alert"><p>${esc(state.unitsError)}</p><button type="button" class="btn small" data-uf-retry-units>Try again</button></div>`;
+    if (!state.units.length) return `${head}<p class="fine">No units found for ${name}.</p>`;
+    return `${head}<ul class="uf-unit-grid" role="list">
+      ${state.units
+        .map(
+          (u) => `<li><button type="button" class="uf-unit-card" data-uf-unit="${esc(u.id)}">
+            <span class="uf-unit-num">Unit ${esc(u.unit_number)}</span>
+            <strong>${esc(u.unit_title)}</strong>
+            ${u.unit_summary ? `<span class="uf-unit-sum">${esc(u.unit_summary)}</span>` : ""}
+          </button></li>`,
+        )
+        .join("")}
+    </ul>`;
+  }
 
-        ${renderActivitiesPanel()}
-      </div>
-    `;
+  /** The lesson kit lives outside this host (card.js owns it); this decides when it is on screen and fills it once per unit. */
+  function syncKit() {
+    const kit = document.getElementById("customKitSection");
+    if (!kit) return;
+    const unit = state.detail?.unit;
+    const inUnit = Boolean(unit && state.plans && state.tab === "make");
+    kit.hidden = !(inUnit || (state.anyTopic && (!state.selectedUnitId || (unit && !state.plans))));
+    if (inUnit && state.kitUnit !== unit.id) fillKit();
+  }
+
+  function fillKit() {
+    const unit = state.detail?.unit;
+    if (!unit) return;
+    state.kitUnit = unit.id;
+    const { CustomEvent: Ev } = document.defaultView || globalThis;
+    document.dispatchEvent(
+      new Ev("lc:fill-unit", {
+        detail: {
+          grade: String(unit.grade || state.grade),
+          topic: unit.unit_title || "",
+          words: extractUnitKeyWords(state.detail).join(", "),
+        },
+      }),
+    );
+  }
+
+  function render() {
+    const open = Boolean(state.selectedUnitId);
+    const focused = focusKey();
+    document.body.classList.toggle("lc-unit-open", open);
+    host.innerHTML = `<div class="uf-shell">${open ? unitBarHTML() : pickerHTML()}${renderActivitiesPanel()}</div>`;
+    if (focused) host.querySelector(focused)?.focus({ preventScroll: true });
+    syncKit();
+  }
+
+  /** Selector for the focused control, so a redraw (units loading, a new level) does not drop keyboard focus. */
+  function focusKey() {
+    const el = document.activeElement;
+    if (!el || !host.contains(el)) return "";
+    if (el.id) return `#${CSS.escape(el.id)}`;
+    const attr = [...el.attributes].find((a) => a.name.startsWith("data-u"));
+    return attr ? `[${attr.name}="${CSS.escape(attr.value)}"]` : "";
+  }
+
+  /** Redraw after a control inside this host was used, and put focus back on it. */
+  function renderKeeping(selector) {
+    render();
+    host.querySelector(selector)?.focus({ preventScroll: true });
+  }
+
+  function goToStep(lesson, step) {
+    state.lesson = lesson;
+    state.step = step;
+    renderKeeping("#ukStepH");
+    host.querySelector(".uk-lesson")?.scrollIntoView({ block: "start" });
   }
 
   function setStatus(text) {
@@ -501,6 +577,16 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       selectTab(tab.dataset.ukTab);
       return true;
     }
+    const step = t.closest("[data-uk-step]");
+    if (step) {
+      goToStep(state.lesson, Number(step.dataset.ukStep));
+      return true;
+    }
+    const nextLesson = t.closest("[data-uk-lesson-next]");
+    if (nextLesson) {
+      goToStep(Number(nextLesson.dataset.ukLessonNext), 0);
+      return true;
+    }
     const lv = t.closest("[data-uk-level]");
     if (lv) {
       state.level = LEVEL_IDS.includes(lv.dataset.ukLevel) ? lv.dataset.ukLevel : "";
@@ -551,20 +637,18 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     return false;
   }
 
-  // Which ready lessons are unfolded survives a re-render (level change, tab switch).
-  host.addEventListener(
-    "toggle",
-    (e) => {
-      const fold = e.target.closest?.("[data-uk-lesson-fold]");
-      if (!fold || !state.openLessons) return;
-      const i = Number(fold.dataset.ukLessonFold);
-      if (fold.open) state.openLessons.add(i);
-      else state.openLessons.delete(i);
-    },
-    true,
-  );
-
   host.addEventListener("change", (e) => {
+    const pick = e.target.dataset?.ufSelect;
+    if (pick === "lesson") {
+      state.lesson = Number(e.target.value) || 0;
+      state.step = 0;
+      state.tab = "lessons";
+      renderKeeping("#ufLessonSel");
+    } else if (pick === "unit") loadUnitDetail(e.target.value, { focus: "#ufUnitSel" });
+    else if (pick) {
+      state[pick] = e.target.value;
+      loadUnits().then(() => host.querySelector("[data-uf-unit]")?.focus());
+    }
     if (e.target.matches("[data-uk-paper]")) {
       state.paperOnly = e.target.checked;
       render();
@@ -614,7 +698,19 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     }
     const unitBtn = e.target.closest("[data-uf-unit]");
     if (unitBtn) {
-      loadUnitDetail(unitBtn.dataset.ufUnit);
+      loadUnitDetail(unitBtn.dataset.ufUnit, { focus: "#ufActHeading" });
+      return;
+    }
+    if (e.target.closest("[data-uf-close]")) {
+      const left = state.selectedUnitId;
+      await loadUnits();
+      host.querySelector(`[data-uf-unit="${CSS.escape(left)}"]`)?.focus();
+      return;
+    }
+    if (e.target.closest("[data-uf-any]")) {
+      state.anyTopic = !state.anyTopic;
+      renderKeeping("[data-uf-any]");
+      if (state.anyTopic) document.getElementById("lcForm")?.scrollIntoView({ block: "start" });
       return;
     }
     if (await handleKitClick(e)) return;
@@ -637,18 +733,9 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       return;
     }
     if (e.target.closest("[data-uf-fill-kit]") && state.detail?.unit) {
-      const unit = state.detail.unit;
-      const words = extractUnitKeyWords(state.detail).join(", ");
-      const { CustomEvent: Ev } = document.defaultView || globalThis;
-      document.dispatchEvent(
-        new Ev("lc:fill-unit", {
-          detail: {
-            grade: String(unit.grade || state.grade),
-            topic: unit.unit_title || "",
-            words,
-          },
-        }),
-      );
+      state.anyTopic = true;
+      fillKit();
+      syncKit();
       document.getElementById("lcForm")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
@@ -657,8 +744,17 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       return;
     }
     if (e.target.closest("[data-uf-retry-detail]")) {
-      loadUnitDetail(state.selectedUnitId, { scroll: false });
+      loadUnitDetail(state.selectedUnitId);
     }
+  });
+
+  window.addEventListener("popstate", () => {
+    const q = new URLSearchParams(location.search);
+    state.grade = GRADES.includes(q.get("grade")) ? q.get("grade") : "";
+    state.subject = SUBJECTS.includes(q.get("subject")) ? q.get("subject") : "";
+    state.selectedUnitId = q.get("unit") || "";
+    state.detail = null;
+    loadUnits({ keepSelected: Boolean(state.selectedUnitId) });
   });
 
   loadUnits({ keepSelected: Boolean(state.selectedUnitId) });

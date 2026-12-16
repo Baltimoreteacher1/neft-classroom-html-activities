@@ -44,15 +44,16 @@ try {
     "deep link restores the selected companion",
   );
   assert.match(
-    await page.locator("#lessonContextProvenance").innerText(),
-    /Publisher-verified lesson sequence/,
-    "publisher sequence verification is visible",
+    await page.locator(".stt-related .stt-provenance").innerText(),
+    /extra support/,
+    "the lesson card says these lessons are extra support",
   );
   assert.match(await page.locator("#sttRelatedH").innerText(), /Describe a ratio/);
   assert.ok(
     (await page.locator(".stt-grid--related .stt-card").count()) > 0,
     "lesson-specific supplemental connections render",
   );
+  await page.locator(".stt-all > summary").click();
   const mappedActivity = page
     .locator(".stt-grid:not(.stt-grid--related) .stt-card")
     .filter({ hasText: "Mural Paint Mix" })
@@ -119,6 +120,41 @@ try {
     SECOND,
     "resume state stays local",
   );
+
+  // The Lesson dropdown: a unit opens on Lesson 1, and the whole unit is one choice that survives a reload.
+  await page.goto(`${server.origin}/bcpss-teachers/?grade=6&subject=Math&unit=${UNIT}`, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.locator(".stt-lesson").waitFor();
+  assert.equal(
+    await page.locator("#lessonContextSelect").inputValue(),
+    FIRST,
+    "a unit opens on its first lesson",
+  );
+  assert.match(
+    await page.locator(".stt-lesson__facts").innerText(),
+    /Words/,
+    "the lesson names its words",
+  );
+  await page.locator("#lessonContextSelect").selectOption("all");
+  assert.equal(await page.locator(".stt-lesson").count(), 0);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".stt-card").first().waitFor();
+  assert.equal(await page.locator("#lessonContextSelect").inputValue(), "all");
+  await page.locator("#unitContextSelect").selectOption("g6-math-u3");
+  await page.waitForFunction(
+    () => document.querySelector("#lessonContextSelect")?.value === "g6-math-u3-l01",
+  );
+  await page.goBack();
+  await page.waitForFunction(
+    (unit) => new URL(location.href).searchParams.get("unit") === unit,
+    UNIT,
+  );
+  await page.goto(
+    `${server.origin}/bcpss-teachers/?grade=6&subject=Math&unit=${UNIT}&lesson=${SECOND}`,
+    { waitUntil: "domcontentloaded" },
+  );
+  await page.locator(".stt-lesson").waitFor();
 
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(

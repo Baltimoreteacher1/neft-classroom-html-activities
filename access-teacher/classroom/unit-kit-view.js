@@ -4,6 +4,7 @@
 import {
   answerKeyOf,
   blankify,
+  CHECK_MINUTES,
   frameCard,
   KIND_INFO,
   kindVerb,
@@ -15,16 +16,17 @@ import {
   previewOf,
   studioLink,
   teacherNotes,
-  unitAtAGlance,
+  WARMUP_MINUTES,
   wordCards,
 } from "./unit-kit.js";
 import { domainArt, subjectArt } from "../../shared/activity-art.js";
 
 export const TABS = Object.freeze([
-  { id: "lessons", name: "Ready lessons" },
+  { id: "lessons", name: "Lessons" },
   { id: "activities", name: "All activities" },
   { id: "print", name: "Print & prep" },
   { id: "notes", name: "Teacher notes" },
+  { id: "make", name: "Make your own" },
 ]);
 
 export const esc = (s) =>
@@ -87,9 +89,7 @@ function warmupHTML(w) {
   } else {
     body = `<ul class="uk-frames-mini" role="list">${w.frames.map((f) => `<li><b>${esc(f.level)}:</b> ${framed(f.frame)}</li>`).join("")}</ul>`;
   }
-  return `<li class="uk-step uk-step--talk">
-    <div class="uk-step-head"><span class="uk-step-n" aria-hidden="true">★</span><div><h5>${esc(w.title)}</h5><span class="uk-meta">5 min · Whole class · no materials</span></div></div>
-    <p class="uk-how">${esc(w.how)}</p>${body}</li>`;
+  return `<p class="uk-how">${esc(w.how)}</p>${body}`;
 }
 
 function checkHTML(c) {
@@ -101,61 +101,89 @@ function checkHTML(c) {
           .map((k) => `<li><b>${esc({ emerging: "Getting started", developing: "On the way", proficient: "Got it" }[k])}:</b> ${esc(c.rubric[k])}</li>`)
           .join("")}</ul>${c.model ? `<p class="fine"><b>Model answer:</b> ${esc(c.model)}</p>` : ""}</details>`
       : "";
-  return `<li class="uk-step uk-step--talk">
-    <div class="uk-step-head"><span class="uk-step-n" aria-hidden="true">✓</span><div><h5>${esc(c.title)}</h5><span class="uk-meta">5 min · ${c.kind === "exit" ? "Solo, on paper" : "Whole class, out loud"}</span></div></div>
-    <p class="uk-how">${esc(c.prompt)}</p>
+  return `<p class="uk-how">${esc(c.prompt)}</p>
     ${c.frame ? `<p class="uk-frame-line">Frame: ${framed(c.frame)}</p>` : ""}
-    ${c.listen ? `<p class="fine">${esc(c.listen)}</p>` : ""}${rubric}</li>`;
+    ${c.listen ? `<p class="fine">${esc(c.listen)}</p>` : ""}${rubric}`;
 }
 
-export function lessonsTab(unitId, plans, level, openLessons = null, twrBlock = "") {
-  if (!plans.lessons.length) return `<p class="fine">This unit has no activities yet.</p>`;
-  const lessons = plans.lessons
-    .map((l, li) => {
-      const first = l.steps[0];
-      const open = openLessons ? openLessons.has(li) : li === 0;
-      return `<details class="uk-lesson" data-uk-lesson-fold="${li}"${open ? " open" : ""}>
-      <summary class="uk-lesson-sum">
-        <h4 class="uk-lesson-title" id="ukL${li}">${esc(l.title)} <span class="uk-time">About ${l.minutes} min</span></h4>
-        <span class="uk-lesson-sub">${esc(l.focus)}</span>
-        <span class="uk-lesson-path">Warm-up → ${l.steps.map((a) => esc(a.title)).join(" → ")} → ${l.check.kind === "exit" ? "Exit ticket" : "Quick check"}</span>
-      </summary>
-      <div class="uk-lesson-body">
-        <div class="uk-actions">
-          ${first ? `<a class="btn btn-primary" href="${esc(studioLink(unitId, first.n, level))}">Start lesson →</a>` : ""}
-          <button type="button" class="btn" data-uk-assign-lesson="${li}">Assign all ${l.steps.length} activities</button>
-          <button type="button" class="btn" data-uk-print="plans" data-uk-lesson="${li}">Print plan</button>
-        </div>
-      <ol class="uk-steps" role="list">
-        ${warmupHTML(l.warmup)}
-        ${l.steps
-          .map(
-            (a, i) => `<li class="uk-step">
-              <div class="uk-step-head"><span class="uk-step-n" aria-hidden="true">${i + 1}</span>
-                <div><h5>${esc(a.title)} ${badge(a.domain)}</h5>${stepMeta(a)}</div>
-                <span class="uk-step-art" aria-hidden="true">${domainArt(a.domain, "uk-art")}</span></div>
-              <p class="uk-how"><b>${esc(kindVerb(a.kind))}.</b> ${esc(a.mission)}</p>
-              ${supportLines(a, level)}
-              ${a.tip ? `<p class="uk-tip"><b>Tip:</b> ${esc(a.tip)}</p>` : ""}
-              ${actionButtons(unitId, a, level, { compact: true })}
-            </li>`,
-          )
-          .join("")}
-        ${checkHTML(l.check)}
-      </ol>
-      </div>
-    </details>`;
-    })
-    .join("");
+/** One lesson as a run of screens: warm-up, each activity, check. The lesson view shows one at a time. */
+export function lessonSteps(l) {
+  return [
+    ...(l.warmup ? [{ kind: "warmup", title: l.warmup.title, short: "Warm-up", minutes: WARMUP_MINUTES }] : []),
+    ...l.steps.map((a) => ({ kind: "activity", title: a.title, short: a.title, minutes: a.minutes, activity: a })),
+    ...(l.check
+      ? [{ kind: "check", title: l.check.title, short: l.check.kind === "exit" ? "Exit ticket" : "Quick check", minutes: CHECK_MINUTES }]
+      : []),
+  ];
+}
+
+function stepHTML(unitId, l, step, level) {
+  if (step.kind === "activity") {
+    const a = step.activity;
+    return `<div class="uk-step-head">
+        <div><h4 id="ukStepH" tabindex="-1">${esc(a.title)} ${badge(a.domain)}</h4>${stepMeta(a)}</div>
+        <span class="uk-step-art" aria-hidden="true">${domainArt(a.domain, "uk-art")}</span></div>
+      <p class="uk-how"><b>${esc(kindVerb(a.kind))}.</b> ${esc(a.mission)}</p>
+      ${actionButtons(unitId, a, level)}
+      ${supportLines(a, level)}
+      ${a.tip ? `<p class="uk-tip"><b>Tip:</b> ${esc(a.tip)}</p>` : ""}
+      ${previewHTML(a)}`;
+  }
+  const how =
+    step.kind === "warmup"
+      ? "Whole class · no materials"
+      : l.check.kind === "exit"
+        ? "Solo, on paper"
+        : "Whole class, out loud";
+  return `<div class="uk-step-head"><div><h4 id="ukStepH" tabindex="-1">${esc(step.title)}</h4><span class="uk-meta">${step.minutes} min · ${how}</span></div></div>
+      ${step.kind === "warmup" ? warmupHTML(l.warmup) : checkHTML(l.check)}`;
+}
+
+/** The lesson tab: the lesson picked in the dropdown, one step on screen at a time. */
+export function lessonsTab(unitId, plans, level, { lesson = 0, step = 0 } = {}, twrBlock = "") {
+  const l = plans.lessons[lesson] || plans.lessons[0];
+  if (!l) return `<p class="fine">This unit has no activities yet.</p>`;
+  const li = plans.lessons.indexOf(l);
+  const steps = lessonSteps(l);
+  const at = Math.min(Math.max(0, step), steps.length - 1);
+  const last = at === steps.length - 1;
+  const nextLesson = plans.lessons[li + 1];
   const extras = plans.extras.length
-    ? `<section class="uk-extras" aria-labelledby="ukExtrasH"><h4 id="ukExtrasH">More for stations, early finishers and review</h4>
+    ? `<details class="uk-more uk-extras"><summary>More activities for stations, early finishers and review (${plans.extras.length})</summary>
         <ul class="uk-extra-list" role="list">${plans.extras
           .map(
             (a) => `<li><a href="${esc(studioLink(unitId, a.n, level))}"><b>${esc(a.title)}</b></a> ${badge(a.domain)} <span class="uk-meta">${a.minutes} min · ${esc(kindVerb(a.kind))}</span></li>`,
           )
-          .join("")}</ul></section>`
+          .join("")}</ul></details>`
     : "";
-  return `<p class="uk-intro">Three lessons, about 40 minutes each, that move from hearing the words to writing with them. Each one starts with a 5-minute warm-up and ends with a quick check. Nothing to prep: open the first activity and go.</p>${lessons}${twrBlock}${extras}`;
+  return `<section class="uk-lesson" aria-labelledby="ukLessonH">
+      <div class="uk-lesson-top">
+        <div><h3 class="uk-lesson-title" id="ukLessonH">${esc(l.title)} <span class="uk-time">About ${l.minutes} min</span></h3>
+        <p class="uk-lesson-sub">${esc(l.focus)}</p></div>
+        <div class="uk-actions">
+          <button type="button" class="btn" data-uk-assign-lesson="${li}">Assign all ${l.steps.length} activities</button>
+          <button type="button" class="btn" data-uk-print="plans" data-uk-lesson="${li}">Print plan</button>
+        </div>
+      </div>
+      <nav aria-label="Steps in this lesson"><ol class="uk-track" role="list">${steps
+        .map(
+          (s, i) => `<li><button type="button" class="uk-track-step${i === at ? " is-on" : ""}" data-uk-step="${i}"${i === at ? ' aria-current="step"' : ""}>
+            <span class="uk-step-n" aria-hidden="true">${i + 1}</span><span class="uk-track-name">${esc(s.short)}</span><span class="uk-meta">${s.minutes} min</span></button></li>`,
+        )
+        .join("")}</ol></nav>
+      <article class="uk-step" aria-labelledby="ukStepH">${stepHTML(unitId, l, steps[at], level)}</article>
+      <div class="uk-step-nav">
+        <button type="button" class="btn" data-uk-step="${at - 1}"${at ? "" : " disabled"}>← Back</button>
+        <span class="uk-meta">Step ${at + 1} of ${steps.length}</span>
+        ${
+          last
+            ? nextLesson
+              ? `<button type="button" class="btn btn-primary" data-uk-lesson-next="${li + 1}">Next lesson →</button>`
+              : `<button type="button" class="btn" disabled>Last step</button>`
+            : `<button type="button" class="btn btn-primary" data-uk-step="${at + 1}">Next: ${esc(steps[at + 1].short)} →</button>`
+        }
+      </div>
+    </section>${twrBlock}${extras}`;
 }
 
 // ------------------------------------------------------------------------------------------------ TWR path
@@ -177,15 +205,15 @@ export function twrPathHTML(twr) {
       </a></li>`,
     )
     .join("");
-  return `<section class="uk-twr" aria-labelledby="ukTwrH">
+  return `<details class="uk-more uk-twr">
+    <summary>TWR writing from this unit's lessons (${twr.sets.length} short sets)</summary>
     <div class="uk-twr-head">
       <span class="uk-twr-art" aria-hidden="true">${domainArt("Writing", "uk-twr-svg")}</span>
-      <div><h4 id="ukTwrH">TWR writing from this unit's lessons</h4>
-      <p class="fine">Every sentence comes from this unit${twr.writing ? ` and builds to one paragraph: “${esc(twr.writing)}”` : ""}. Six short sets in learning order; each step opens its set directly.</p></div>
+      <div><p class="fine">Every sentence comes from this unit${twr.writing ? ` and builds to one paragraph: “${esc(twr.writing)}”` : ""}. Six short sets in learning order; each step opens its set directly.</p></div>
       <a class="btn small" href="${esc(twr.unitPage)}">Sets by lesson →</a>
     </div>
     <ol class="uk-twr-path" role="list">${cards}</ol>
-  </section>`;
+  </details>`;
 }
 
 // ------------------------------------------------------------------------------------------------ activities tab
@@ -230,7 +258,7 @@ export function activitiesTab(unitId, acts, { level, domain, paperOnly }) {
           (a) => `<li class="uf-act-card uk-act-card">
             <span class="uk-card-art" aria-hidden="true">${domainArt(a.domain, "uk-art")}</span>
             <div class="uf-act-meta">${badge(a.domain)}<span class="fine">${a.minutes} min${a.grouping ? ` · ${esc(a.grouping)}` : ""}</span></div>
-            <h4>${a.n}. ${esc(a.title)}</h4>
+            <h3>${a.n}. ${esc(a.title)}</h3>
             <p class="uk-verb">${esc(kindVerb(a.kind))}</p>
             ${a.mission ? `<p class="uf-act-desc">${esc(a.mission)}</p>` : ""}
             ${supportLines(a, level)}
@@ -262,7 +290,7 @@ export function printTab(studio, plans) {
   <ul class="uk-print-list" role="list">${PRINT_PARTS.filter((p) => glance[p.id])
     .map(
       (p) => `<li class="uk-print-item">
-        <div><h4>${esc(p.name)} ${p.teacher ? '<span class="uk-tag">Teacher</span>' : '<span class="uk-tag uk-tag--s">Students</span>'}</h4>
+        <div><h3>${esc(p.name)} ${p.teacher ? '<span class="uk-tag">Teacher</span>' : '<span class="uk-tag uk-tag--s">Students</span>'}</h3>
         <p class="fine">${esc(p.note)} <b>${esc(glance[p.id])}</b></p></div>
         <button type="button" class="btn" data-uk-print="${p.id}">Print</button>
       </li>`,
@@ -274,48 +302,60 @@ export function printTab(studio, plans) {
 export function notesTab(studio) {
   const n = teacherNotes(studio);
   return `<div class="uk-notes">
-    ${n.canDo.content || n.canDo.language ? `<section><h4>Goals for students</h4><ul role="list">${n.canDo.content ? `<li><b>Content:</b> ${esc(n.canDo.content)}</li>` : ""}${n.canDo.language ? `<li><b>Language:</b> ${esc(n.canDo.language)}</li>` : ""}</ul></section>` : ""}
-    ${n.misconception.pattern ? `<section><h4>The mix-up to expect</h4><p>${esc(n.misconception.pattern)}</p><p><b>Try this:</b> ${esc(n.misconception.redirect)}</p></section>` : ""}
-    ${n.watchouts.length ? `<section><h4>First-language tips</h4><ul role="list">${n.watchouts.map((w) => `<li><b>${esc(w.group)}:</b> ${esc(w.issue)} <br><span class="uk-fix">Try: ${esc(w.fix)}</span></li>`).join("")}</ul></section>` : ""}
-    ${n.connectors.length ? `<section><h4>Connecting words to post</h4><p class="uk-chips">${n.connectors.map((c) => `<span>${esc(c)}</span>`).join("")}</p></section>` : ""}
+    ${n.canDo.content || n.canDo.language ? `<section><h3>Goals for students</h3><ul role="list">${n.canDo.content ? `<li><b>Content:</b> ${esc(n.canDo.content)}</li>` : ""}${n.canDo.language ? `<li><b>Language:</b> ${esc(n.canDo.language)}</li>` : ""}</ul></section>` : ""}
+    ${n.misconception.pattern ? `<section><h3>The mix-up to expect</h3><p>${esc(n.misconception.pattern)}</p><p><b>Try this:</b> ${esc(n.misconception.redirect)}</p></section>` : ""}
+    ${n.watchouts.length ? `<section><h3>First-language tips</h3><ul role="list">${n.watchouts.map((w) => `<li><b>${esc(w.group)}:</b> ${esc(w.issue)} <br><span class="uk-fix">Try: ${esc(w.fix)}</span></li>`).join("")}</ul></section>` : ""}
+    ${n.connectors.length ? `<section><h3>Connecting words to post</h3><p class="uk-chips">${n.connectors.map((c) => `<span>${esc(c)}</span>`).join("")}</p></section>` : ""}
   </div>`;
+}
+
+// ------------------------------------------------------------------------------------------------ make tab
+/** The site's builders, next to the unit they are for. The lesson kit itself (#customKitSection) opens under this. */
+export function makeTab(unit, { builders = true } = {}) {
+  const links = builders
+    ? [
+        ["/strategies/lesson/", "Build an interactive lesson", "Students open it from a link."],
+        ["/strategies/week/", "Plan my week", "Put activities on each day."],
+        ["/strategies/find/", "Find a teaching strategy", "Search by skill and time."],
+      ]
+    : [];
+  return `${
+    links.length
+      ? `<ul class="uk-make" role="list">${links
+          .map(([href, name, note]) => `<li><a href="${href}"><strong>${name}</strong><span>${note}</span></a></li>`)
+          .join("")}</ul>`
+      : ""
+  }<h3 class="uk-make-h">Quick lesson kit for ${esc(unit.unit_title)}</h3>
+    <p class="uk-intro">Sentence frames, word cards and a student link, already filled in with this unit's topic and words. Change anything you like.</p>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the panel
 export function kitPanelHTML({ detail, plans, state }) {
   const unit = detail.unit;
   const studio = detail.studio;
-  const g = unitAtAGlance(studio);
   const acts = numberedActivities(studio);
   const lv = state.level;
   const tab = TABS.some((t) => t.id === state.tab) ? state.tab : "lessons";
   const body =
     tab === "lessons"
-      ? lessonsTab(unit.id, plans, lv, state.openLessons, twrPathHTML(state.twr))
+      ? lessonsTab(unit.id, plans, lv, state, twrPathHTML(state.twr))
       : tab === "activities"
         ? activitiesTab(unit.id, acts, { level: lv, domain: state.domainFilter, paperOnly: state.paperOnly })
         : tab === "print"
           ? printTab(studio, plans)
-          : notesTab(studio);
-  const firstStep = plans.lessons[0]?.steps[0];
+          : tab === "make"
+            ? makeTab(unit, { builders: state.builders })
+            : notesTab(studio);
   const twrFirst = state.twr?.unitPage || state.twr?.gradeHub || "";
   return `<section class="uf-panel uk-panel" id="ufActivitiesPanel" aria-labelledby="ufActHeading">
     <div class="uf-panel-head uk-panel-head">
       <span class="uk-hero-art" aria-hidden="true">${subjectArt(unit.subject, "uk-hero-svg")}</span>
       <div>
         <p class="uf-kicker">${esc(unitLine(unit))}</p>
-        <h3 id="ufActHeading">${esc(unit.unit_title)}</h3>
+        <h2 id="ufActHeading" tabindex="-1">${esc(unit.unit_title)}</h2>
         ${unit.essential_question ? `<p class="uf-eq">${esc(unit.essential_question)}</p>` : ""}
-        <ul class="uk-glance" role="list">
-          <li><b>${g.activities}</b> activities</li>
-          <li><b>${plans.lessons.length}</b> ready lessons</li>
-          <li><b>${g.words}</b> key words</li>
-          <li><b>${g.keyed}</b> answer keys</li>
-          ${g.paper ? `<li><b>${g.paper}</b> device-free</li>` : ""}
-        </ul>
       </div>
       <div class="uf-panel-actions">
-        ${firstStep ? `<a class="btn btn-primary" href="${esc(studioLink(unit.id, firstStep.n, lv))}">Start Lesson 1 →</a>` : ""}
         ${twrFirst ? `<a class="btn uk-twr-btn" href="${esc(twrFirst)}" data-uk-twr><span aria-hidden="true">✎</span> TWR writing</a>` : ""}
         <button type="button" class="btn" data-uk-assign-unit>Share the whole unit</button>
         <details class="uk-moremenu">
@@ -326,13 +366,15 @@ export function kitPanelHTML({ detail, plans, state }) {
             ${detail.writing ? `<a href="/bcpss-teachers/writing-lab/?unit=${esc(encodeURIComponent(unit.id))}">Writing Lab</a>` : ""}
             <a href="/bcpss-teachers/?unit=${esc(encodeURIComponent(unit.id))}">Full unit guide</a>
             <a href="/family/bcpss/?unit=${esc(encodeURIComponent(unit.id))}">Family page</a>
+            <a href="/access-practice-lab/learning-path?for=teacher&amp;choose=1">Language scope and sequence</a>
+            ${unit.subject === "Math" ? '<a href="/access-practice-lab/math-literacy">Math Literacy Studio</a>' : ""}
           </div>
         </details>
       </div>
     </div>
 
     <div class="uk-level" role="group" aria-labelledby="ukLevelLabel">
-      <span id="ukLevelLabel" class="uk-level-label">Support level for links you open or share:</span>
+      <span id="ukLevelLabel" class="uk-level-label">Support level:</span>
       <button type="button" class="uf-chip${lv ? "" : " is-on"}" data-uk-level="" aria-pressed="${String(!lv)}">Mixed: each student picks</button>
       ${LEVELS.map((l) => `<button type="button" class="uf-chip${lv === l.id ? " is-on" : ""}" data-uk-level="${l.id}" aria-pressed="${String(lv === l.id)}" title="${esc(l.hint)}">${esc(l.name)}</button>`).join("")}
     </div>

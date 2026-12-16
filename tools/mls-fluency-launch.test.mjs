@@ -74,13 +74,15 @@ test("launch settings are allowlisted, and family returns require a verified map
   assert.equal(fluencyReturn(family), `${FLUENCY_ROOT}/family/g6-ratios?lang=es`);
 });
 
-test("both teacher entry pages offer the two direct choices", () => {
-  for (const path of ["access-teacher/index.html", "access-teacher/classroom/index.html"]) {
+test("both teacher entry pages link BCPSS Teachers and the Math Literacy Studio", () => {
+  for (const [path, label] of [
+    ["access-teacher/index.html", "Teacher programs"],
+    ["access-teacher/classroom/index.html", "Other teacher pages"],
+  ]) {
     const page = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-    const nav = page.match(/<nav[^>]+aria-label="Teacher programs"[\s\S]*?<\/nav>/)?.[0];
+    const nav = page.match(new RegExp(`<nav[^>]+aria-label="${label}"[\\s\\S]*?</nav>`))?.[0];
     assert.ok(nav, path);
-    assert.equal((nav.match(/<a /g) ?? []).length, 2, path);
-    assert.match(nav, /href="\/bcpss-teachers\/"[\s\S]*I'm a BCPSS Teacher/);
+    assert.match(nav, /href="\/bcpss-teachers\/"[\s\S]*BCPSS Teacher/);
     assert.match(nav, /href="\/access-practice-lab\/math-literacy"[\s\S]*Math Literacy Studio/);
   }
 });

@@ -95,7 +95,7 @@ function cardHTML(card, es) {
 
 function wordCardsHTML(words, topic) {
   if (!words.length)
-    return `<p class="lc-empty">Add key words in step 1 and a card appears here for each one.</p>`;
+    return `<p class="lc-empty">Add key words above and a card appears here for each one.</p>`;
   return words
     .map(
       (w) => `<article class="lc-word">
@@ -128,6 +128,7 @@ import("../../shared/flags/page-flag.js")
     if (on !== false) return;
     $("#kitStart")?.setAttribute("hidden", "");
     $('a[href="#kitStart"]')?.setAttribute("hidden", "");
+    if ($("#lcKit")?.dataset.show === "kitStart") showPart("kitFrames");
   })
   .catch(() => {});
 
@@ -218,11 +219,25 @@ document.addEventListener("lc:fill-unit", (e) => {
   if (typeof words === "string") state.words = words;
   setUp();
   render();
-  const status = $("#lcStatus");
-  if (status && topic) status.textContent = `Loaded “${topic}” into your custom lesson kit.`;
 });
 for (const type of ["input", "change"]) document.addEventListener(type, onInput);
+/** One part of the kit on screen at a time; printing is unchanged. */
+function showPart(id) {
+  const links = [...document.querySelectorAll(".lc-jump a")];
+  if (!links.some((a) => a.hash === `#${id}` && !a.hidden)) return;
+  $("#lcKit").dataset.show = id;
+  for (const a of links) {
+    if (a.hash === `#${id}`) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  }
+}
+if (location.hash) showPart(location.hash.slice(1));
 document.addEventListener("click", (e) => {
+  const part = e.target.closest(".lc-jump a");
+  if (part) {
+    e.preventDefault();
+    showPart(part.hash.slice(1));
+  }
   const print = e.target.closest("[data-lc-print]");
   if (print) printPart(print.dataset.lcPrint);
   if (e.target.closest("[data-lc-copy]")) {

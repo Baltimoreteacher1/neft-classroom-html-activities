@@ -20,7 +20,13 @@ import {
   WARMUP_MINUTES,
   wordCards,
 } from "../access-teacher/classroom/unit-kit.js";
-import { esc, kitPanelHTML, printHTML, TABS } from "../access-teacher/classroom/unit-kit-view.js";
+import {
+  esc,
+  kitPanelHTML,
+  lessonSteps,
+  printHTML,
+  TABS,
+} from "../access-teacher/classroom/unit-kit-view.js";
 import { BCPSS_UNITS } from "../data/bcpss-curriculum-seed.mjs";
 import { getUnitDetail } from "../functions/_lib/bcpss/db.js";
 
@@ -150,14 +156,44 @@ test("the panel escapes authored text and renders every tab", () => {
   d.unit.unit_title = '<img src=x onerror="alert(1)">';
   d.studio.activities[0].title = "<script>alert(1)</script>";
   const plans = buildLessonPlans(d.studio);
-  for (const { id: tab } of TABS) {
-    const html = kitPanelHTML({
-      detail: d,
-      plans,
-      state: { tab, level: "", openLessons: new Set([0, 1, 2]) },
+  for (const { id: tab } of TABS)
+    for (let lesson = 0; lesson < 3; lesson++)
+      for (let step = 0; step < 5; step++) {
+        const html = kitPanelHTML({
+          detail: d,
+          plans,
+          state: { tab, level: "", lesson, step, builders: true },
+        });
+        assert.ok(!html.includes("<script>") && !html.includes("<img src=x"), tab);
+        assert.match(html, /role="tablist"/);
+      }
+});
+
+test("a lesson runs one step at a time: warm-up, every activity in order, then the check", () => {
+  for (const d of details) {
+    const plans = buildLessonPlans(d.studio);
+    plans.lessons.forEach((l, lesson) => {
+      const steps = lessonSteps(l);
+      assert.deepEqual(
+        steps.map((s) => s.kind),
+        ["warmup", ...l.steps.map(() => "activity"), "check"],
+      );
+      assert.equal(
+        steps.reduce((n, s) => n + s.minutes, 0),
+        l.minutes,
+        `${d.unit.id}: step minutes add up`,
+      );
+      steps.forEach((s, step) => {
+        const html = kitPanelHTML({
+          detail: d,
+          plans,
+          state: { tab: "lessons", level: "", lesson, step },
+        });
+        assert.equal((html.match(/id="ukStepH"/g) || []).length, 1);
+        assert.equal((html.match(/aria-current="step"/g) || []).length, 1);
+        if (s.activity) assert.ok(html.includes(esc(studioLink(d.unit.id, s.activity.n))));
+      });
     });
-    assert.ok(!html.includes("<script>") && !html.includes("<img src=x"), tab);
-    assert.match(html, /role="tablist"/);
   }
 });
 

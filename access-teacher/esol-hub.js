@@ -137,6 +137,32 @@ export function widaEssentials(band = "6-8") {
   ];
 }
 
+/** Grammar and Vocabulary for one band. Both programs cover K-8; the extra tools start at Grade 2 and Grade 3. */
+export function languageLinks(band = "6-8") {
+  const b = bandOf(band);
+  const q = `?grades=${encodeURIComponent(b)}`;
+  return [
+    {
+      id: "grammar",
+      icon: "writing",
+      title: "Grammar",
+      text: "Eight lessons for each grade. See it, practice it, write with it.",
+      href: `${BASE}/grammar${q}`,
+      cta: "Open grammar",
+      extra: isEarlyBand(b) ? null : { href: `${BASE}/grammar/check-in${q}`, label: "Find a starting point" },
+    },
+    {
+      id: "vocabulary",
+      icon: "words",
+      title: "Vocabulary",
+      text: "Short word lessons with cards, games and review.",
+      href: `${BASE}/vocabulary-academy${q}`,
+      cta: "Open vocabulary",
+      extra: isEarlyBand(b) ? null : { href: `${BASE}/vocab-sets${q}`, label: "Make my own word list" },
+    },
+  ];
+}
+
 export function justActivityLinks(band = "6-8") {
   const b = CONTENT_BANDS.includes(band) ? band : "6-8";
   const q = `?grades=${encodeURIComponent(b)}`;
@@ -253,7 +279,7 @@ export function dataAndClassToolLinks(band = "6-8") {
       id: "lesson-kit",
       label: "Today's Lesson Kit",
       note: "Sentence frames, word cards, and student links for any lesson.",
-      href: `/access-teacher/classroom/${q}`,
+      href: `/access-teacher/classroom/${q}#kitFrames`,
       icon: "writing",
     },
   ];
@@ -298,7 +324,7 @@ export function mountEsolHub(host) {
   let activePillar = "access-prep";
   let allTests = [];
   const openTeach = new Set();
-  // The ESOL teacher door shows the six cards and nothing else (Joel, 2026-12-15).
+  // The ESOL teacher door shows the six cards (Joel, 2026-12-15) plus Grammar and Vocabulary (Joel, 2026-12-16).
   let esolOnly = false;
   try {
     esolOnly = (roleFromSearch(location.search) || readTeacherRole()) === "esol";
@@ -335,7 +361,23 @@ export function mountEsolHub(host) {
     render();
   }
 
-  /** One quiet row under the six cards: the planning pages. Those pages exist on thelanguagepage.com only. */
+  /** Grammar and Vocabulary: two slim cards under the six, because they serve all four skills. */
+  function languageCards() {
+    return html`<ul class="eh-lang" role="list" aria-label="Grammar and vocabulary">
+      ${languageLinks(band).map(
+        (c) => html`<li class="eh-lang-card is-${c.id}" id="ehLang-${c.id}">
+          <span class="eh-lang-ico" aria-hidden="true">${icon(c.icon)}</span>
+          <div class="eh-lang-text"><h3>${c.title}</h3><p>${c.text}</p></div>
+          <div class="eh-lang-links">
+            <a class="eh-lang-go" href="${c.href}">${c.cta} ${icon("arrow-right")}</a>
+            ${c.extra ? html`<a class="eh-lang-extra" href="${c.extra.href}">${c.extra.label}</a>` : ""}
+          </div>
+        </li>`,
+      )}
+    </ul>`;
+  }
+
+  /** One quiet row under the cards: the planning pages. Those pages exist on thelanguagepage.com only. */
   function moreTools() {
     if (!WORKSPACE_HOSTS.has(location.hostname)) return "";
     return html`<nav class="eh-more" aria-label="Plan and make">
@@ -348,7 +390,7 @@ export function mountEsolHub(host) {
     </nav>`;
   }
 
-  /** ESOL teacher view: grade band, then the six cards in Joel's order. No tabs, search, folds or extra panels. */
+  /** ESOL teacher view: grade band, the six cards in Joel's order, then Grammar and Vocabulary. No tabs, search, folds or extra panels. */
   function renderSixOnly() {
     const by = Object.fromEntries(widaDomainLinks(band).map((d) => [d.slug, d]));
     const bandText = bandLabel(band);
@@ -369,11 +411,13 @@ export function mountEsolHub(host) {
         <span class="visually-hidden" role="status" aria-live="polite">Grade band: ${bandText}</span>
       </div>
       <section class="eh-section eh-panel" id="thWidaDomains" aria-label="ESOL teacher cards for ${bandText}">
+        <h2 class="visually-hidden">Skills, tests and language lessons</h2>
         <ul class="eh-six" role="list">
           ${["reading", "writing", "speaking", "listening"].map(domainCard)}
           ${renderSixCard({ id: "ehPracticeTests", cls: "is-tests", icon: "tests", title: "ACCESS Tests Practice", text: tests.length ? `${tests.length} ACCESS-style tests, with keys.` : "ACCESS-style tests, with keys.", href: `${BASE}/tests?grades=${encodeURIComponent(band)}`, cta: "Open", sr: "ACCESS tests practice" })}
           ${renderSixCard({ id: "ehDataStudio", cls: "is-data", icon: DATA_STUDIO_CARD.icon, title: "Data Studio", text: "Import scores. See growth and what to teach next.", href: dataStudioHref(band), cta: "Open", sr: "Data Studio" })}
         </ul>
+        ${languageCards()}
       </section>
       ${moreTools()}
     `);
@@ -458,6 +502,7 @@ export function mountEsolHub(host) {
           ${renderSixCard({ id: "ehPracticeTests", cls: "is-tests", icon: "tests", title: "Practice Tests", text: tests.length ? `${tests.length} ACCESS-style tests, with keys.` : "ACCESS-style tests, with keys.", href: `${BASE}/tests?grades=${encodeURIComponent(band)}`, cta: "Open", sr: "practice tests" })}
           ${renderSixCard({ id: "ehDataStudio", cls: "is-data", icon: DATA_STUDIO_CARD.icon, title: DATA_STUDIO_CARD.label, text: "Import scores. See growth and what to teach next.", href: dataStudioHref(band), cta: "Open", sr: "WIDA Data Studio" })}
         </ul>
+        ${languageCards()}
         <p class="eh-order">
           <strong>Best order:</strong> Listening, Speaking, Reading, Writing.
           ${fourDomainQuestHref(band) ? html`<a href="${fourDomainQuestHref(band)}" id="ehQuestStart">Do all four as a Quest →</a>` : ""}

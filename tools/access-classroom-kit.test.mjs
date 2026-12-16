@@ -99,7 +99,7 @@ test("the page escapes what a teacher types and offers the card from the Hub", (
   const hub = readFileSync(new URL("../access-teacher/index.html", import.meta.url), "utf8");
   assert.match(
     hub,
-    /data-lib-id="card"><a class="th-lib-card" href="\/access-teacher\/classroom\/"/,
+    /data-lib-id="card"><a class="th-lib-card" href="\/access-teacher\/classroom\/#kitFrames"/,
   );
 });
 

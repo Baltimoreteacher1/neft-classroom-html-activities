@@ -1,12 +1,18 @@
 // BCPSS Teachers: the one list of what a unit page offers, and where each piece lives.
 //
-// A unit has seven tabs. A tab holds one or more views; a tab with more than one shows them as a
+// A unit has six tabs. A tab holds one or more views; a tab with more than one shows them as a
 // short row underneath. View ids are the `tab=` value in the URL, so links teachers already saved
 // keep opening the same content. `section` and `family` pick one part of a shared panel.
 
 export const UNIT_TABS = [
-  { id: "studio", label: "Activities", views: [{ id: "studio", label: "Activities", panel: "studio", section: "activities" }] },
-  { id: "lessons", label: "Lessons", views: [{ id: "lessons", label: "Lessons", panel: "studio", section: "lessons" }] },
+  {
+    id: "studio",
+    label: "Lessons and activities",
+    views: [
+      { id: "studio", label: "One lesson", panel: "studio", section: "activities" },
+      { id: "lessons", label: "List of all lessons", panel: "studio", section: "lessons" },
+    ],
+  },
   {
     id: "vocab",
     label: "Words",
@@ -63,7 +69,7 @@ const ALIASES = {
   creator: "create",
 };
 
-/** The view for any `tab=` value, past or present. Unknown values open the activities. */
+/** The view for any `tab=` value, past or present. Unknown values open the lesson picker. */
 export function resolveView(name) {
   const key = String(name || "").toLowerCase();
   return VIEWS.get(ALIASES[key] || key) || VIEWS.get(DEFAULT_VIEW);

@@ -218,10 +218,11 @@
 
         <div id="selectedUnitSummaryBar" class="bh-unit-path" hidden>
           <nav id="selectedUnitSummaryText" class="bh-crumbs" aria-label="Change grade, subject or unit"></nav>
-          <div class="bh-unit-step" role="group" aria-label="Move between units">
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="-1" aria-label="Previous unit">‹</button>
-            <span id="unitStepLabel" class="bh-unit-step-label" aria-live="polite"></span>
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="1" aria-label="Next unit">›</button>
+          <div id="workspaceHeaderActions" class="bh-workspace-actions" hidden>
+            <span id="workspaceExternalLabSlot"></span>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="projectionModeBtn" aria-pressed="false" disabled><span>Show on board</span></button>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="pinUnitOfflineBtn" aria-pressed="false" disabled><span id="pinUnitOfflineLabel">Save offline</span></button>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="sharePlanBtn" disabled><span>Share</span></button>
           </div>
         </div>
 
@@ -238,6 +239,18 @@
         </div>
 
         <div class="bh-unit-settings">
+          <div class="bh-setting bh-unit-pick">
+            <label class="bh-setting-label" for="unitContextSelect">Unit</label>
+            <select id="unitContextSelect"></select>
+          </div>
+          <div id="lessonContextBar" class="bh-setting bh-lesson-context" hidden>
+            <label class="bh-setting-label" for="lessonContextSelect">Lesson</label>
+            <div class="bh-lesson-context__row">
+              <select id="lessonContextSelect"></select>
+              <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="previousLessonBtn" aria-label="Previous lesson" hidden>‹</button>
+              <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="nextLessonBtn" aria-label="Next lesson" hidden>›</button>
+            </div>
+          </div>
           <div class="bh-setting">
             <span class="bh-setting-label" id="supportLevelLabel">Support level (WIDA)</span>
             <div class="bh-wida-toggle" role="group" aria-labelledby="supportLevelLabel">
@@ -246,23 +259,7 @@
               <button type="button" class="bh-wida-btn" data-quick-wida="5_6" aria-pressed="false">5–6 Stretch</button>
             </div>
           </div>
-          <div id="lessonContextBar" class="bh-setting bh-lesson-context" hidden>
-            <label class="bh-setting-label" for="lessonContextSelect">Show</label>
-            <div class="bh-lesson-context__row">
-              <select id="lessonContextSelect"></select>
-              <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="previousLessonBtn" aria-label="Previous lesson" hidden>‹</button>
-              <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="nextLessonBtn" aria-label="Next lesson" hidden>›</button>
-            </div>
-          </div>
-          <div id="workspaceHeaderActions" class="bh-workspace-actions" hidden>
-            <span id="workspaceExternalLabSlot"></span>
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="projectionModeBtn" aria-pressed="false" disabled><span>Show on board</span></button>
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="pinUnitOfflineBtn" aria-pressed="false" disabled><span id="pinUnitOfflineLabel">Save offline</span></button>
-            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" id="sharePlanBtn" disabled><span>Share</span></button>
-          </div>
         </div>
-        <p id="lessonContextDetail" class="bh-lesson-note" hidden></p>
-        <p id="lessonContextProvenance" class="bh-lesson-note" hidden></p>
 
         <!-- Tabs and the short row under them are drawn from unit-views.js -->
         <div class="bh-tabs" role="tablist" aria-label="Unit resources"></div>

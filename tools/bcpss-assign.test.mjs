@@ -267,13 +267,17 @@ test("the active lesson shows only transparently labeled supplemental connection
     },
   });
   const focus = panel.querySelector(".stt-related");
-  assert.match(focus.textContent, /lesson sequence is publisher-verified/i);
-  assert.match(focus.textContent, /connections below remain supplemental/i);
+  assert.match(focus.textContent, /extra support[\s\S]*your own pacing guide/i);
+  assert.doesNotMatch(panel.textContent, /publisher-verified|checked against the publisher/i);
   assert.match(focus.textContent, /Ratio Language Match/);
-  assert.match(focus.textContent, /Supplemental connection · Shared terms: ratio/);
+  assert.match(focus.textContent, /Shares the words ratio/);
   assert.doesNotMatch(focus.textContent, /Unrelated Review/);
-  assert.match(
-    panel.querySelector('[data-section="activities"]').textContent,
-    /full unit library stays available/,
+  assert.ok(
+    focus.querySelector('[data-assign][data-kind="ls"]'),
+    "the lesson itself can be assigned",
   );
+  const library = panel.querySelector('[data-section="activities"] details.stt-all');
+  assert.equal(library.open, false, "the rest of the unit waits behind one fold");
+  assert.match(library.textContent, /All 2 activities in this unit/);
+  assert.match(library.textContent, /Unrelated Review/);
 });

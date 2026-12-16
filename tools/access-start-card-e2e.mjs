@@ -71,7 +71,7 @@ const read = () =>
     note: document.querySelector("#lcStartNote").textContent,
   }));
 
-await page.goto(`${base}/access-teacher/classroom/`, { waitUntil: "networkidle" });
+await page.goto(`${base}/access-teacher/classroom/#kitStart`, { waitUntil: "networkidle" });
 await page.waitForSelector(".lc-start-qr svg");
 
 let s = await read();
@@ -221,7 +221,7 @@ for (const width of [390, 1280]) {
       body: JSON.stringify({ flags: { student_start_card: false } }),
     }),
   );
-  await off.goto(`${base}/access-teacher/classroom/`, { waitUntil: "networkidle" });
+  await off.goto(`${base}/access-teacher/classroom/#kitStart`, { waitUntil: "networkidle" });
   await off.waitForFunction(() => document.querySelector("#kitStart")?.hidden === true);
   ok(!(await off.isVisible("#kitStart")), "flag off: the start cards section is hidden");
   ok(!(await off.isVisible('a[href="#kitStart"]')), "flag off: its jump link is hidden");

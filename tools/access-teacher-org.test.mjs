@@ -8,6 +8,7 @@ import {
   extractUnitKeyWords,
   GRADES,
   normalizeActivities,
+  placeOfUnit,
   SUBJECTS,
   unitStudioUrl,
   unitWorkspaceUrl,
@@ -107,6 +108,33 @@ test("Teacher Hub prominently links BCPSS Teachers at the top and mounts the ESO
   );
 });
 
+test("ESOL teacher view offers Grammar and Vocabulary for every grade band, under the six cards", () => {
+  assert.equal(
+    (ESOL_JS.match(/\$\{languageCards\(\)\}/g) || []).length,
+    2,
+    "both hub views show them",
+  );
+  assert.match(ESOL_JS, /href: `\$\{BASE\}\/grammar\$\{q\}`/);
+  assert.match(ESOL_JS, /href: `\$\{BASE\}\/vocabulary-academy\$\{q\}`/);
+  assert.match(
+    ESOL_JS,
+    /extra: isEarlyBand\(b\) \? null/,
+    "tools with no early version stay out of early bands",
+  );
+});
+
+test("the classroom page starts with grade and subject; builders wait inside a unit", () => {
+  const main = CLASSROOM_HTML.slice(
+    CLASSROOM_HTML.indexOf("<main"),
+    CLASSROOM_HTML.indexOf("</main>"),
+  );
+  assert.match(main, /id="customKitSection"[^>]*hidden/);
+  assert.doesNotMatch(main, /thWorkspaceStart|data-teacher-pathfinder|lc-data-card/);
+  assert.deepEqual(placeOfUnit("g6-math-u2"), { grade: "6", subject: "Math" });
+  assert.deepEqual(placeOfUnit("gk-ss-u1"), { grade: "K", subject: "Social Studies" });
+  assert.deepEqual(placeOfUnit("nope"), { grade: "", subject: "" });
+});
+
 test("WIDA Practice Tests and WIDA Data Studio cards follow Writing in the ESOL domain grid; Data Studio also on the Classroom page", () => {
   const writing = ESOL_JS.indexOf('id: "ehPracticeTests"');
   const data = ESOL_JS.indexOf('id: "ehDataStudio"');
@@ -119,10 +147,7 @@ test("WIDA Practice Tests and WIDA Data Studio cards follow Writing in the ESOL 
     ESOL_JS.includes('href: "/access-teacher/predictive/') ||
       ESOL_JS.includes("/access-teacher/predictive/?grades="),
   );
-  assert.match(
-    CLASSROOM_HTML,
-    /class="lc-data-card[^"]*"[\s\S]*href="\/access-teacher\/predictive\/"/,
-  );
+  assert.match(CLASSROOM_HTML, /<nav class="lc-more[\s\S]*href="\/access-teacher\/predictive\/"/);
   assert.ok(
     !ESOL_JS.includes('label: "WIDA Practice Tests"'),
     "no duplicate tests entry in More ACCESS prep",

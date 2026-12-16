@@ -22,7 +22,7 @@ import { activitiesFor, bandForGrade, specificActivities, supportLevelFor } from
 import { DOMAINS } from "./rules.js";
 
 const LAB = "/access-practice-lab";
-export const FRAMES_PAGE = "/access-teacher/classroom/";
+export const FRAMES_PAGE = "/access-teacher/classroom/#kitFrames";
 const STAGE_WORDS = { A: "starting", B: "growing", C: "expanding" };
 const FRAME_LEVEL = { A: "more", B: "some", C: "own" };
 const FRAME_BAND = (band) => (["K", "1", "2-3"].includes(band) ? "k2" : "38");

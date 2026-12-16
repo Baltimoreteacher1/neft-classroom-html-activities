@@ -1,5 +1,5 @@
 // BCPSS Teachers: the activities, lessons, writing, routines, quick tools and printables of one unit.
-// All six sections are drawn into one panel; the page's tabs (unit-views.js) show one at a time.
+// The sections are all drawn into one panel; the page's tabs (unit-views.js) show one at a time.
 import {
   activityItem,
   lessonItem,
@@ -84,6 +84,10 @@ const KIND_LABELS = {
   paragraph_builder: "Paragraph Builder",
   mission_escape: "Mission Escape",
 };
+
+// The lesson sets are drafts written for this site, so the page never says a publisher checked them.
+const LESSON_NOTE =
+  "These short language lessons are extra support. Use them beside your curriculum lessons, and follow your own pacing guide for the order.";
 
 const WIDA_LABELS = {
   "1_2": "L1–2 Starter",
@@ -334,7 +338,7 @@ function activityCard(a, i, unitId, wida, lessonById, { related = "" } = {}) {
       <h4 class="stt-card__title">${esc(a.title)}</h4>
       <p class="stt-card__meta">${[kindLabel, `${a.minutes} min`, a.grouping].filter(Boolean).map(esc).join(" · ")}</p>
       <p class="stt-card__mission">${esc(a.mission)}</p>
-      ${related ? `<p class="stt-card__why">Supplemental connection · ${esc(related)}</p>` : activityLessonLinks(a, unitId, wida, lessonById)}
+      ${related ? `<p class="stt-card__why">${esc(related)}</p>` : activityLessonLinks(a, unitId, wida, lessonById)}
       <div class="stt-card__actions">
         <a class="stt-play" href="${studioUrl(unitId, wida, i + 1)}" aria-label="Open ${esc(a.title)}">Open</a>
         ${assignBtn("Assign", pick)}
@@ -401,12 +405,28 @@ const toolbar = (headingId, heading, scope) => `
     ${selectControls(scope)}
   </div>`;
 
-function lessonRow(l, unitId, wida) {
-  const pick = { kind: "ls", lesson: l.id, title: l.title };
+/** Teach, student view, assign and print for one lesson. Shared by the lesson card and the list of lessons. */
+function lessonActions(l, unitId, wida, pick) {
   const href = `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(unitId)}&lesson=${encodeURIComponent(l.id)}&view=student&level=l${wida}`;
   const teacherHref = `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(unitId)}&lesson=${encodeURIComponent(l.id)}&level=l${wida}`;
   const lessonExport = (format) =>
     `/api/bcpss/lessons/${encodeURIComponent(l.id)}/export?format=${format}&level=l${wida}&part=lesson${format === "html" ? "" : "&download=1"}`;
+  return `<div class="stt-actions">
+        <a class="stt-play" href="${teacherHref}" aria-label="Teach ${esc(l.title)}">Teach</a>
+        <a class="stt-print" href="${href}" aria-label="Student view of ${esc(l.title)}">Student view</a>
+        ${assignBtn("Assign", pick)}
+        <details class="stt-more"><summary aria-label="Print or download ${esc(l.title)}">Print</summary><div class="stt-more__menu">
+          <a href="${lessonExport("html")}" target="_blank" rel="noopener" aria-label="Print ${esc(l.title)}">Print</a>
+          <a href="${lessonExport("pdf")}" target="_blank" rel="noopener" aria-label="PDF ${esc(l.title)}">PDF</a>
+          <a href="${lessonExport("docx")}" download aria-label="Word ${esc(l.title)}">Word</a>
+        </div></details>
+      </div>`;
+}
+
+const lessonPick = (l) => ({ kind: "ls", lesson: l.id, title: l.title });
+
+function lessonRow(l, unitId, wida) {
+  const pick = lessonPick(l);
   return `
     <li class="stt-row stt-row--pick">
       <input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(l.title)}" />
@@ -416,17 +436,32 @@ function lessonRow(l, unitId, wida) {
         <span>${esc(l.function)}</span>
         <small class="stt-meta">${esc(l.klu)} · ${esc(l.minutes)} min</small>
       </div>
-      <div class="stt-actions">
-        <a class="stt-play" href="${teacherHref}" aria-label="Teach ${esc(l.title)}">Teach</a>
-        <a class="stt-print" href="${href}" aria-label="Student view of ${esc(l.title)}">Student view</a>
-        ${assignBtn("Assign", pick)}
-        <details class="stt-more"><summary aria-label="Print or download ${esc(l.title)}">Print</summary><div class="stt-more__menu">
-          <a href="${lessonExport("html")}" target="_blank" rel="noopener" aria-label="Print ${esc(l.title)}">Print</a>
-          <a href="${lessonExport("pdf")}" target="_blank" rel="noopener" aria-label="PDF ${esc(l.title)}">PDF</a>
-          <a href="${lessonExport("docx")}" download aria-label="Word ${esc(l.title)}">Word</a>
-        </div></details>
-      </div>
+      ${lessonActions(l, unitId, wida, pick)}
     </li>`;
+}
+
+/** The lesson chosen in the dropdown: what it is, how to teach it, then its activities. */
+function lessonCard(lesson, { unitId, wida, total, rows, count }) {
+  const standards = Array.isArray(lesson.standards) ? lesson.standards : [];
+  const fact = (label, value) => (value ? `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>` : "");
+  return `
+    <section class="stt-related" data-section-group="activities" aria-labelledby="sttRelatedH">
+      <div class="stt-lesson">
+        <div class="stt-lesson__text">
+          <p class="stt-related__kicker">Lesson ${esc(lesson.sequence)}${total ? ` of ${total}` : ""}${lesson.minutes ? ` · ${esc(lesson.minutes)} min` : ""}</p>
+          <h3 id="sttRelatedH">${esc(lesson.title)}</h3>
+          <dl class="stt-lesson__facts">
+            ${fact("Language goal", lesson.function)}
+            ${fact("Words", (lesson.vocab || []).join(", "))}
+            ${fact("Standards", standards.join(", "))}
+          </dl>
+        </div>
+        ${lessonActions(lesson, unitId, wida, lessonPick(lesson))}
+      </div>
+      <h4 class="stt-lesson__acts">Activities for this lesson${count ? ` (${count})` : ""}</h4>
+      ${rows ? `<ol class="stt-list stt-grid stt-grid--related">${rows}</ol>` : `<p class="stt-related__empty">No activity is a close match for this lesson. Open all of the unit's activities below.</p>`}
+      <p class="stt-provenance" role="note">${LESSON_NOTE}</p>
+    </section>`;
 }
 
 /**
@@ -576,12 +611,9 @@ export function fillAccessBridgeCard(host, studio, flagOverride) {
 }
 
 /** The unit's language lessons as a list. The page already loaded them with the unit. */
-function lessonsSection(lessons, unitId, wida, source) {
+function lessonsSection(lessons, unitId, wida) {
   if (!lessons.length) return "";
-  const provenance = source
-    ? "The lesson order is checked against the publisher. These short language lessons are extra support for it."
-    : "Short language lessons that go with this unit. Use them beside your curriculum lessons, not in place of them.";
-  return `${toolbar("sttLessH", `Language lessons (${lessons.length})`, "lessons")}<p class="stt-provenance" role="note">${esc(provenance)}</p><ol class="stt-list">${lessons.map((l) => lessonRow(l, unitId, wida)).join("")}</ol>`;
+  return `${toolbar("sttLessH", `Language lessons (${lessons.length})`, "lessons")}<p class="stt-provenance" role="note">${LESSON_NOTE}</p><ol class="stt-list">${lessons.map((l) => lessonRow(l, unitId, wida)).join("")}</ol>`;
 }
 
 /** Checkbox + "Assign selected" behavior for one section; a delegated listener, so late-loaded rows work too. */
@@ -694,7 +726,7 @@ function bindPrintPackLevel(section, unitId) {
 
 export function renderStudioTab(
   panel,
-  { detail, wida, lesson = null, lessons = [], lessonSetSource = "", onSectionsChange = () => {} },
+  { detail, wida, lesson = null, lessons = [], onSectionsChange = () => {} },
 ) {
   const studio = detail?.studio;
   const unit = detail?.unit;
@@ -719,19 +751,23 @@ export function renderStudioTab(
           if (!activity) return "";
           const reason =
             link.how === "terms"
-              ? `Shared terms: ${(link.terms || []).join(", ") || "lesson vocabulary"}`
+              ? `Shares the words ${(link.terms || []).join(", ") || "in this lesson"}`
               : link.how === "topic"
-                ? "Shared topic or concept"
-                : "Uses a lesson concept";
+                ? "Same topic. Check the fit before you assign it."
+                : "Named in this lesson's plan";
           return activityCard(activity, idx, unit.id, wida, lessonById, { related: reason });
         })
         .filter(Boolean)
         .join("")
     : "";
-  const lessonProvenance =
-    "The lesson sequence is publisher-verified. Activity connections below remain supplemental; each shows the content signal used to surface it.";
   const relatedSection = lesson
-    ? `<section class="stt-related" data-section-group="activities" aria-labelledby="sttRelatedH"><div><p class="stt-related__kicker">For language lesson ${esc(lesson.sequence)}</p><h3 id="sttRelatedH">${esc(lesson.title)}</h3><p class="stt-provenance" role="note">${esc(lessonProvenance)}</p></div>${relatedRows ? `<ol class="stt-list stt-grid stt-grid--related">${relatedRows}</ol>` : `<p class="stt-related__empty">No activity is a close match for this lesson. All of the unit's activities are below.</p>`}</section>`
+    ? lessonCard(lesson, {
+        unitId: unit.id,
+        wida,
+        total: lessons.length,
+        rows: relatedRows,
+        count: relatedRows ? lessonActivities.length : 0,
+      })
     : "";
 
   const routinesMarkup = routinesSection(detail, wida);
@@ -760,6 +796,7 @@ export function renderStudioTab(
       ${relatedSection}
 
       <section aria-labelledby="sttListH" data-section="activities">
+        ${lesson ? `<details class="stt-all"><summary>All ${studio.activities.length} activities in this unit</summary>` : ""}
         <div class="stt-launch-row">
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open all as students see them</a>
           <a class="stt-launch stt-launch--wida" href="${esc(widaHref)}" data-wida-link>WIDA practice for this unit</a>
@@ -770,7 +807,7 @@ export function renderStudioTab(
           ${groupingFilter}
         </div>
         <div class="stt-list-head">
-          <h3 id="sttListH" class="${lesson ? "stt-h" : "visually-hidden"}">${lesson ? "All activities in this unit" : "Activities"}</h3>
+          <h3 id="sttListH" class="visually-hidden">${lesson ? "All activities in this unit" : "Activities"}</h3>
           <label class="stt-filter-search">
             <span class="visually-hidden">Search activities</span>
             <input type="search" data-act-search placeholder="Search these activities" autocomplete="off" />
@@ -778,9 +815,9 @@ export function renderStudioTab(
           <p class="stt-filter-status" data-act-status role="status"></p>
           ${selectControls("activities")}
         </div>
-        ${lesson ? `<p class="stt-provenance">The full unit library stays available; the lesson connections above are supplemental.</p>` : ""}
         <ol class="stt-list stt-grid">${rows}</ol>
         <p class="stt-empty" data-act-empty hidden>No activity matches. Clear a filter or search to see them all.</p>
+        ${lesson ? "</details>" : ""}
         <details class="stt-labs">
             <summary>Classroom options <span class="stt-labs__count">${[isSayItBackEnabled(), whyThatsTricky.isEnabled(), fadingFramesFlag.isEnabled(), listeningLadderFlag.isEnabled(), wordReturnFlag.isEnabled(), cognateLensFlag.isEnabled(), lookForsCardFlag.isEnabled(), languageSnapshotFlag.isEnabled(), languageMovePassportFlag.isEnabled(), caseFileEnabled()].filter(Boolean).length} of 10 on</span></summary>
             <p class="stt-labs__note">Each switch is saved on this device only. Nothing here sends student work anywhere.</p>
@@ -807,7 +844,7 @@ export function renderStudioTab(
         <div data-snapshot-host></div>
       </details>
 
-      <section data-section="lessons">${lessonsSection(lessons, unit.id, wida, lessonSetSource)}</section>
+      <section data-section="lessons">${lessonsSection(lessons, unit.id, wida)}</section>
 
       ${routinesMarkup}
 

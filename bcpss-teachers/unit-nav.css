@@ -191,7 +191,7 @@ h2.bh-control-label .bh-step-tag {
 .bh-about > summary:focus-visible,
 .bh-tools a:focus-visible,
 .bh-lesson-context select:focus-visible,
-.bh-unit-step .bh-btn:focus-visible {
+.bh-unit-pick select:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -308,29 +308,15 @@ h2.bh-control-label .bh-step-tag {
 .bh-crumb-sep {
   color: var(--ink-2);
 }
-.bh-unit-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.bh-unit-step .bh-btn,
 .bh-lesson-context__row .bh-btn {
   min-inline-size: 2.75rem;
   min-block-size: 2.75rem;
   font-size: 1.25rem;
   line-height: 1;
 }
-.bh-unit-step .bh-btn:disabled,
 .bh-lesson-context__row .bh-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-.bh-unit-step-label {
-  min-inline-size: 5.5rem;
-  text-align: center;
-  font: 600 1rem var(--font);
-  color: var(--ink-2);
-  white-space: nowrap;
 }
 .bh-workspace .bh-workspace-head {
   display: block;
@@ -412,6 +398,11 @@ h2.bh-control-label .bh-step-tag {
   display: flex;
   gap: 0.3rem;
 }
+.bh-unit-pick {
+  flex: 1 1 14rem;
+  max-inline-size: 24rem;
+}
+.bh-unit-pick select,
 .bh-lesson-context select {
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -424,7 +415,7 @@ h2.bh-control-label .bh-step-tag {
   color: var(--ink);
   font: 600 1.0625rem var(--font);
 }
-.bh-unit-settings .bh-workspace-actions {
+.bh-unit-path .bh-workspace-actions {
   position: static;
   display: flex;
   flex-wrap: wrap;
@@ -433,18 +424,12 @@ h2.bh-control-label .bh-step-tag {
   margin-inline-start: auto;
   padding: 0;
 }
-.bh-unit-settings .bh-workspace-actions[hidden] {
+.bh-unit-path .bh-workspace-actions[hidden] {
   display: none;
 }
-.bh-unit-settings .bh-workspace-actions .bh-btn {
+.bh-unit-path .bh-workspace-actions .bh-btn {
   min-block-size: 2.75rem;
 }
-.bh-lesson-note {
-  margin: 0.4rem 0 0;
-  font: 400 1rem/1.45 var(--font);
-  color: var(--ink-2);
-}
-
 /* ── Tabs, and the short row of views under a tab that has more than one ──────────────────── */
 .bh-workspace .bh-tabs {
   margin-block: 1.1rem 1rem;
@@ -563,6 +548,7 @@ h2.bh-control-label .bh-step-tag {
     justify-self: start;
   }
   .bh-setting,
+  .bh-unit-pick,
   .bh-lesson-context {
     flex: 1 1 100%;
     max-inline-size: none;
@@ -575,10 +561,10 @@ h2.bh-control-label .bh-step-tag {
     flex: 1 1 auto;
     padding-inline: 0.35rem;
   }
-  .bh-unit-settings .bh-workspace-actions {
+  .bh-unit-path .bh-workspace-actions {
     margin-inline-start: 0;
   }
-  .bh-unit-settings .bh-workspace-actions .bh-btn {
+  .bh-unit-path .bh-workspace-actions .bh-btn {
     padding-inline: 0.7rem;
   }
   .bh-workspace .bh-tabs {
