@@ -19,6 +19,7 @@ import { accountBody } from "./account-page.mjs";
 import { curriculumBody } from "./curriculum-page.mjs";
 import { lessonPages, sampleData } from "./lessons.mjs";
 import {
+  isDraft,
   isStudentKey,
   packCatalogBody,
   packStudentBody,
@@ -486,6 +487,7 @@ function workspaceBody(_sd, T, en) {
   <span class="ss-make-label">${T("ss.ws.make")}</span>
   <a href="/strategies/start/">${T("ss.ws.make.start")}</a>
   <a href="/strategies/lesson/">${T("ss.ws.make.lesson")}</a>
+  <a href="/strategies/packs/">${T("ss.ws.packs")}</a>
   <a href="/strategies/curriculum/">${T("ss.ws.make.curriculum")}</a>
 </nav>
 <section class="ss-five card" aria-labelledby="ws-five">
@@ -505,7 +507,7 @@ function workspaceBody(_sd, T, en) {
 <div data-ss-app="workspace" class="ss-app" aria-live="polite"></div>
 ${block("classes", [tile(`${BASE}class/`, "class"), tile(`${BASE}class/snapshot/`, "snapshot"), tile(`${BASE}groups/`, "groups")])}
 ${block("strategies", [tile(`${BASE}library/`, "library"), tile(`${BASE}compare/`, "compare"), tile(`${BASE}writing/`, "writing")])}
-${block("plan", [tile("/strategies/lesson/", "lesson"), tile("/strategies/week/", "weekplan"), tile("/strategies/curriculum/", "curriculum"), tile("/strategies/downloads/", "downloads"), tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
+${block("plan", [tile("/strategies/packs/", "packs"), tile("/strategies/lesson/", "lesson"), tile("/strategies/week/", "weekplan"), tile("/strategies/curriculum/", "curriculum"), tile("/strategies/downloads/", "downloads"), tile(`${BASE}planner/`, "planner"), tile(`${BASE}planner/#week`, "week")])}
 ${block("monitor", [tile(`${BASE}goals/`, "goals"), tile(`${BASE}insights/`, "insights"), tile(`${BASE}export/`, "export")])}
 ${block("learn", [tile(`${BASE}modules/`, "modules"), tile(`${BASE}evidence/`, "evidence")])}
 ${block("family", [tile(`${BASE}letters/`, "letters"), tile(`${BASE}forms/`, "forms"), tile(`${BASE}families/`, "families")])}
@@ -730,7 +732,7 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   });
   for (const p of packs) {
     const href = teacherPath(p.id);
-    const draft = p.status !== "reviewed";
+    const draft = isDraft(p);
     add({
       path: href,
       title: p.title.en,
@@ -868,7 +870,7 @@ export function practiceLessonPages(strings, { add, push }) {
 export function practicePackPages(strings, { add, push }) {
   const { T } = makeT(strings);
   for (const p of packsForBuild()) {
-    const draft = p.status !== "reviewed";
+    const draft = isDraft(p);
     const path = studentPath(p.id);
     add({
       path,

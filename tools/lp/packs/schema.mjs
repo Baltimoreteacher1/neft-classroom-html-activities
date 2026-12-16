@@ -40,11 +40,11 @@ const isText = (v) => typeof v === "string" && v.trim().length > 0;
 const isTexts = (v, min = 1) => Array.isArray(v) && v.length >= min && v.every(isText);
 
 /**
- * The hash a review belongs to: everything in the file except the review records, the status they lead to, and the two
+ * The hash a review belongs to: everything in the file except the review and release records, the status they lead to, and the two
  * fields the loader adds. Any other edit changes it, so an approval never carries over to text nobody reviewed.
  */
 export function packHash(pack) {
-  const { status: _s, reviews: _r, hash: _h, links: _l, ...content } = pack;
+  const { status: _s, reviews: _r, release: _o, hash: _h, links: _l, ...content } = pack;
   return crypto.createHash("sha256").update(canonicalJson(content)).digest("hex");
 }
 
@@ -82,6 +82,19 @@ export function reviewRows(pack) {
 /** True only when the file says approved AND every required review is a person's, made on exactly this text. */
 export const isApproved = (pack) =>
   pack.status === "approved" && reviewRows(pack).every((r) => r.state === "reviewed");
+
+/**
+ * The site owner's decision to publish exactly this text before all six reviews are done. It is not a review and never
+ * counts as one: the teacher page says which checks are still open. Any edit to the text ends it.
+ */
+export const isReleased = (pack) =>
+  pack.status === "released" &&
+  pack.release?.by === "site-owner" &&
+  realDate(pack.release.date) &&
+  pack.release.hash === packHash(pack);
+
+/** What production may show. */
+export const isPublished = (pack) => isApproved(pack) || isReleased(pack);
 
 /** Every {en, es} pair has both languages in the same shape: two texts, or two lists of the same length. */
 function parity(node, at, add) {
@@ -223,7 +236,10 @@ export function validatePack(p, { refs, progressions = [], file = "" } = {}) {
   if (!ID_RE.test(p.id || "") || p.id.length > 60) add("id: lowercase words joined by hyphens");
   if (file && file !== `${p.id}.json`) add(`the file name must be ${p.id}.json`);
   if (!Number.isInteger(p.revision) || p.revision < 1) add("revision: a whole number from 1");
-  if (!["candidate", "approved"].includes(p.status)) add("status: candidate or approved");
+  if (!["candidate", "released", "approved"].includes(p.status))
+    add("status: candidate, released or approved");
+  if (p.status === "released" && !isReleased(p))
+    add("release: needs by, date and the hash of exactly this text");
   const prog = progressions.find((x) => x.id === p.progression?.id);
   if (!prog) add(`progression: "${p.progression?.id}" is not in _progressions.json`);
   if (![1, 2, 3, 4].includes(p.progression?.week)) add("progression.week: 1 to 4");
@@ -289,8 +305,13 @@ export function validatePack(p, { refs, progressions = [], file = "" } = {}) {
   if (!isText(p.preview?.sample?.en) || !isText(p.preview?.evidence?.en)) add("preview: missing");
   if (!isText(p.rights?.statement) || !Array.isArray(p.rights?.assets)) add("rights: missing");
   validateTeacher(p, ids, add);
-  parity({ ...p, reviews: undefined }, "", add);
-  const text = JSON.stringify({ ...p, reviews: undefined, alignment: undefined });
+  parity({ ...p, reviews: undefined, release: undefined }, "", add);
+  const text = JSON.stringify({
+    ...p,
+    reviews: undefined,
+    release: undefined,
+    alignment: undefined,
+  });
   for (const [re, why] of BANNED) if (re.test(text)) add(`text ${why}`);
   for (const k of Object.keys(p.reviews || {}))
     if (!REVIEW_DIMENSIONS.includes(k)) add(`reviews.${k}: not a review this site asks for`);

@@ -1,9 +1,11 @@
 // Builds the LP review registry: which Spanish (and which lesson-level checks) a human has to read, as stable
 // blocks with a content hash. Node only; `read(relPath)` and `list(relDir)` are injected so tests can feed fixtures.
 // The same shape comes out of the committed files, so the gate can rebuild in memory and compare.
+
 import { canonicalJson, contentHash } from "../../shared/content-schema/v2.mjs";
 import { bucketOf, collectPairs, countSpanishSlots } from "../../shared/lp-review/pairs.mjs";
 import { lessonTargets, SPANISH_TARGETS } from "../../shared/lp-review/targets.mjs";
+import { isPublished } from "../lp/packs/schema.mjs";
 
 export const CONTENT = "access-practice-lab/content";
 export const PACK_DIR = "access-teacher/review/packs";
@@ -34,7 +36,12 @@ const PACK_DISCIPLINE = { "social-studies": "social studies" };
 async function lessonPackBlock(read, name) {
   const file = `${LESSON_PACKS}/${name}`;
   // Approval records are about the text, not part of it.
-  const { status: _status, reviews: _reviews, ...content } = JSON.parse(read(file));
+  const {
+    status: _status,
+    reviews: _reviews,
+    release: _release,
+    ...content
+  } = JSON.parse(read(file));
   const { teacher: _teacher, ...open } = content;
   const pairs = collectPairs(open);
   if (pairs.length !== countSpanishSlots(open))
@@ -242,9 +249,10 @@ export async function collectBlocks({ read, list }) {
     targets: SPANISH,
     surfaces: FOOTER,
   });
-  // Draft packs stay off the public queue; LP_PREVIEW=1 lists them for a local review.
-  if (process.env.LP_PREVIEW)
-    for (const name of jsonIn(list, LESSON_PACKS).filter((n) => !n.startsWith("_")))
+  // Published packs are listed, so their Spanish and facts can be reviewed. Drafts stay off the public queue;
+  // LP_PREVIEW=1 lists them too for a local review.
+  for (const name of jsonIn(list, LESSON_PACKS).filter((n) => !n.startsWith("_")))
+    if (process.env.LP_PREVIEW || isPublished(JSON.parse(read(`${LESSON_PACKS}/${name}`))))
       blocks.push(await lessonPackBlock(read, name));
   blocks.push(...(await bucketed({ read, list })));
   return blocks;

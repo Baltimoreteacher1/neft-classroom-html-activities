@@ -342,6 +342,7 @@ export function mountEsolHub(host) {
       <span class="eh-more-label">Plan and make</span>
       <a href="/strategies/start/">My week</a>
       <a href="/strategies/lesson/">Make an interactive lesson</a>
+      <a href="/strategies/packs/">Lesson packs</a>
       <a href="/strategies/curriculum/">Bring my curriculum</a>
       <a href="/tools/">Teacher tools</a>
     </nav>`;

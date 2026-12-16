@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { biList, renderBlock, scriptLines, sw, swList } from "../packs/blocks.mjs";
 import { loadProgressions } from "../packs/load.mjs";
-import { DOMAINS, KLUS, reviewRows, SUBJECTS, SUPPORT_IDS } from "../packs/schema.mjs";
+import { DOMAINS, isPublished, KLUS, reviewRows, SUBJECTS, SUPPORT_IDS } from "../packs/schema.mjs";
 import { icon } from "./icons.mjs";
 import { esc, html, jsonBlock, raw } from "./util.mjs";
 
@@ -14,7 +14,7 @@ export const teacherPath = (id) => `/strategies/packs/${id}/`;
 export const studentPath = (id) => `/practice/packs/${id}/`;
 
 const gradesText = (g) => (g.min === g.max ? String(g.min) : `${g.min}–${g.max}`);
-const isDraft = (p) => p.status !== "approved";
+export const isDraft = (p) => !isPublished(p);
 const opt = (value, inner) => raw(`<option value="${esc(value)}" ${inner}</option>`);
 
 /** One compact row per pack for the week planner and the catalog's "Add to my week". No teacher material. */
@@ -140,6 +140,8 @@ const REVIEW_STATE = {
 };
 /** Review status of a pack: role and date of each recorded check at the current text, or that it is still open. */
 export function reviewMark(p, T) {
+  if (p.status === "released")
+    return html`<p>${T("ss.pack.released")} <time datetime="${p.release.date}">${p.release.date}</time>. ${T("ss.pack.released.d")}</p>`;
   return html`<ul class="pk-reviews">${reviewRows(p).map(
     (r) =>
       html`<li><strong>${T(`ss.pack.rv.${r.dimension}`)}</strong>: ${T(`ss.pack.rv.${REVIEW_STATE[r.state]}`)}${r.state === "reviewed" ? ` (${r.role}, ${r.date})` : ""}</li>`,
@@ -203,7 +205,7 @@ ${draftBanner(p, T)}
 <section aria-labelledby="pk-align"><h2 id="pk-align">${T("ss.pack.align")}</h2>
 ${
   p.alignment.length
-    ? html`<ul>${p.alignment.map((a) => html`<li><a href="${a.source}" rel="noopener">${a.framework} ${a.code}</a> <span class="chip${a.status === "verified" ? " teal" : " amber"}">${T(`ss.pack.align.${a.status}`)}</span><br><span lang="en">${a.claim}</span></li>`)}</ul>`
+    ? html`<ul>${p.alignment.map((a) => html`<li><a href="${a.source}" rel="noopener">${a.framework} ${a.code}</a> <span class="chip${a.status === "verified" ? " teal" : ""}">${T(`ss.pack.align.${a.status}`)}</span><br><span lang="en">${a.claim}</span></li>`)}</ul>`
     : html`<p>${T("ss.pack.align.none")}</p>`
 }
 <h3>${T("ss.pack.review")}</h3>${reviewMark(p, T)}

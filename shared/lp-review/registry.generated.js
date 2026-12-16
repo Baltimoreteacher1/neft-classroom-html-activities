@@ -741,6 +741,218 @@ export const LP_REVIEW_BLOCKS = [
   ]
  },
  {
+  "id": "lp:packs:compost-system",
+  "group": "packs",
+  "subject": "science",
+  "title": "Lesson pack: Where did the pile go?",
+  "pack": "/access-teacher/review/packs/packs__compost-system.json",
+  "count": 74,
+  "digest": "55580f57b07cceba85e04a421b3fa1d23d22a8a2aa31dcbd75420294fbf1d16e",
+  "hash": "647b1ef4333fa665acd77b3d63e96cd1e4b6bfbd4bfc47b6be57ab6ba8d17c6e",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   },
+   {
+    "dimension": "math_science_accuracy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
+  "id": "lp:packs:empty-lot-proposal",
+  "group": "packs",
+  "subject": "ela",
+  "title": "Lesson pack: What should the city do with the empty lot?",
+  "pack": "/access-teacher/review/packs/packs__empty-lot-proposal.json",
+  "count": 72,
+  "digest": "61af490bd3026d60342d27f0bf2134f917615a41782e8157014f18d15be090b1",
+  "hash": "d2c6c6fcf742f59b8eb25f8f3d7630e584968b0bc2d8dd25392bc7708ad4e8bd",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
+  "id": "lp:packs:flood-map-decision",
+  "group": "packs",
+  "subject": "social studies",
+  "title": "Lesson pack: Who gets the rain garden?",
+  "pack": "/access-teacher/review/packs/packs__flood-map-decision.json",
+  "count": 84,
+  "digest": "62911892d1f7a9ef3385200888c3d9d21d90302f24fab3a9de30d7789c899ee3",
+  "hash": "59a738e3bc167374b489a336bef84f39446136a07979deb88145727c5a169369",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
+  "id": "lp:packs:garden-beds-fractions",
+  "group": "packs",
+  "subject": "math",
+  "title": "Lesson pack: Which bed has more space left?",
+  "pack": "/access-teacher/review/packs/packs__garden-beds-fractions.json",
+  "count": 73,
+  "digest": "cd57c0b991dd45bea51632657c34806cb3d4d5310abe557aaac5455295727f6c",
+  "hash": "1cf0593382d5e56c193a67198e347cecc7ea2534e5b5e294e7503fbd40bd4a4f",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   },
+   {
+    "dimension": "math_science_accuracy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
+  "id": "lp:packs:garden-plant-pick",
+  "group": "packs",
+  "subject": "ela",
+  "title": "Lesson pack: Which plant should we grow?",
+  "pack": "/access-teacher/review/packs/packs__garden-plant-pick.json",
+  "count": 75,
+  "digest": "46d4e5ebd915c15211a0dc18a3d23ea6f77b465caae39341dfd1851e5bc99c3d",
+  "hash": "81cd6f86e71b3f061fe12febf99a230d02c60cef66c874d89ccd9776cca40508",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
+  "id": "lp:packs:neighborhood-garden-map",
+  "group": "packs",
+  "subject": "social studies",
+  "title": "Lesson pack: Where should the next garden go?",
+  "pack": "/access-teacher/review/packs/packs__neighborhood-garden-map.json",
+  "count": 81,
+  "digest": "c28b0bba4dfa21f5370a4eac9909295eb28247366b497905614ecfcc0abc2d6e",
+  "hash": "c4a6d92df8cb5bf6b434c10eef4320ad5169c524babc4c97455485205728c1f0",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
+  "id": "lp:packs:rain-barrel-rates",
+  "group": "packs",
+  "subject": "math",
+  "title": "Lesson pack: Which rain barrel fills faster?",
+  "pack": "/access-teacher/review/packs/packs__rain-barrel-rates.json",
+  "count": 73,
+  "digest": "942c186e06cf974a225eec6b4871c0db92c67c6d2ebaade0cc0e8358232b7bc4",
+  "hash": "89625462359b90c3c9bca836f89b8889d2415a008abcb084eedbcbef7ee6a8f0",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   },
+   {
+    "dimension": "math_science_accuracy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
+  "id": "lp:packs:where-rain-goes",
+  "group": "packs",
+  "subject": "science",
+  "title": "Lesson pack: Where does the rain go?",
+  "pack": "/access-teacher/review/packs/packs__where-rain-goes.json",
+  "count": 77,
+  "digest": "84f8b393288bd0b2e2cda98cbf51e190b6edcc63d3e4105a3f39a6c01f181e86",
+  "hash": "e06ea36c7d5926d94dfa965c1fe7967236296bde0c77536e8cc8fc78991092be",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   },
+   {
+    "dimension": "language_qa"
+   },
+   {
+    "dimension": "pedagogy"
+   },
+   {
+    "dimension": "math_science_accuracy"
+   }
+  ],
+  "surfaces": [
+   "tools/lp/site/packs.mjs"
+  ]
+ },
+ {
   "id": "lp:es-strings:0",
   "group": "es-strings",
   "subject": "lp",

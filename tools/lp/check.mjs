@@ -17,6 +17,7 @@ import { frontRoute, isFrontPath } from "../../functions/_lib/lp-front.js";
 import { spanishControl, spanishGate } from "./gates/spanish.mjs";
 import * as S from "./gates/static.mjs";
 import { runLighthouse } from "./lighthouse-run.mjs";
+import { loadRefs } from "./packs/load.mjs";
 import { startServer } from "./server.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -88,6 +89,7 @@ function linkTargets(html) {
     .filter((u) => u && !u.startsWith("data:") && !u.startsWith("mailto:"));
 }
 const inventoryOk = new Set(inventory.filter((u) => u.finalStatus === 200).map((u) => u.path));
+let labActivities = null;
 function resolvesLocally(u) {
   if (/^https?:\/\//.test(u))
     return u.startsWith("https://thelanguagepage.com")
@@ -119,6 +121,12 @@ function resolvesLocally(u) {
     return fs.existsSync(
       path.join(ROOT, "access-practice-lab/content/quest/missions", `${quest[1]}.json`),
     );
+  // Practice Lab activities are routes in the same app. A link resolves only when the content index lists that activity
+  // under the band, skill and level the address names: loadRefs() builds the address from the index, so compare whole.
+  if (/^\/access-practice-lab\/(?:Listening|Speaking|Reading|Writing)\/[A-C]\//.test(p)) {
+    labActivities ??= new Set([...loadRefs(ROOT).values()].map((r) => r.href));
+    return labActivities.has(u);
+  }
   return false;
 }
 function linkGate(list) {

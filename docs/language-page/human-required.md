@@ -45,7 +45,7 @@ Things a person must do. Each has a drop-in point so the pipeline continues with
 | 39 | H-39 | Authorize and run the Luma family pilot after district and consent checks | Joel / district | Needs real participants and consent; not conducted | `luma-pilot-protocol.md` |
 | 40 | H-40 | Teacher workspace Spanish: a qualified reader reviews `tools/lp/data/i18n/ss-{lsn,find,week,cur,pack,acct}.json` and the Spanish in the two sample lessons | Bilingual educator | Machine-assisted drafts; 0 strings approved | `tools/lp/lesson/samples.mjs` |
 | 41 | H-41 | A Grade 6 math teacher and a Grade 2 to 3 science teacher teach or read the two sample lessons and record what to change | Classroom teachers | The pages say no teacher has reviewed them | `/practice/lesson/same-taste/`, `/practice/lesson/puddle/` |
-| 42 | H-42 | Review the eight weekly packs (six checks each) so they can be published | Joel and reviewers | All are drafts; production lists none | `docs/language-page/teacher-workspace/pack-authoring.md` |
+| 42 | H-42 | Review the eight weekly packs (six checks each) | Reviewers | Live since 2026-12-16 by owner release; no review recorded, and the pages say so | `docs/language-page/teacher-workspace/pack-authoring.md` |
 | 43 | H-43 | Decide on adult accounts, sync and any paid plan, with counsel for terms, tax and privacy text | Joel / counsel | Built and tested with invented data; off in production | `docs/language-page/teacher-workspace/operator-runbook.md` |
 
 

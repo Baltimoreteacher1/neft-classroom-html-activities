@@ -1,7 +1,7 @@
 // Reads the instructional packs. Node only (build, validator, tests, review registry).
 import fs from "node:fs";
 import path from "node:path";
-import { isApproved, packHash } from "./schema.mjs";
+import { isPublished, packHash } from "./schema.mjs";
 
 export const PACKS_DIR = "tools/lp/data/packs";
 const PROGRESSIONS = "_progressions.json";
@@ -48,8 +48,8 @@ export function loadRefs(root) {
 }
 
 /**
- * The packs a build may publish, in catalog order. Without `preview` this is ONLY packs with a person's approval of
- * the exact text; with it, candidates come too and every page marks them as drafts.
+ * The packs a build may publish, in catalog order. Without `preview` this is ONLY packs a person approved
+ * or the site owner released, on the exact text; with it, candidates come too and every page marks them as drafts.
  * Each pack gains `hash` (what a review belongs to) and `links` (its activity ids as {title, href}).
  */
 export function loadPacks(root, { preview = false } = {}) {
@@ -57,7 +57,7 @@ export function loadPacks(root, { preview = false } = {}) {
   const refs = loadRefs(root);
   return readPackFiles(root)
     .map(({ pack }) => pack)
-    .filter((p) => preview || isApproved(p))
+    .filter((p) => preview || isPublished(p))
     .sort(
       (a, b) =>
         order.indexOf(a.progression.id) - order.indexOf(b.progression.id) ||

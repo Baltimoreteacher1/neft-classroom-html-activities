@@ -4,7 +4,14 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadProgressions, loadRefs, readPackFiles } from "./load.mjs";
-import { isApproved, packHash, reviewRows, validatePack, validatePackSet } from "./schema.mjs";
+import {
+  isApproved,
+  isReleased,
+  packHash,
+  reviewRows,
+  validatePack,
+  validatePackSet,
+} from "./schema.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -41,7 +48,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const n = rows.filter((r) => r.state === "reviewed").length;
     const changed = rows.filter((r) => r.state === "changed").map((r) => r.dimension);
     console.log(
-      `${p.id} r${p.revision}: ${isApproved(p) ? "APPROVED, will be published" : "draft, preview only"} (${n}/${rows.length} reviews${changed.length ? `; text changed since review: ${changed.join(", ")}` : ""})`,
+      `${p.id} r${p.revision}: ${isApproved(p) ? "APPROVED, will be published" : isReleased(p) ? "RELEASED by the site owner, will be published" : "draft, preview only"} (${n}/${rows.length} reviews${changed.length ? `; text changed since review: ${changed.join(", ")}` : ""})`,
     );
   }
   console.log(`${packs.length} packs, ${errs.length} errors`);

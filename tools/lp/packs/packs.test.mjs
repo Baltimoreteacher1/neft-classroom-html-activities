@@ -22,6 +22,8 @@ import { loadPacks, loadProgressions, loadRefs, readPackFiles } from "./load.mjs
 import {
   checkHolds,
   isApproved,
+  isPublished,
+  isReleased,
   packHash,
   REVIEW_DIMENSIONS,
   reviewRows,
@@ -44,6 +46,9 @@ const errorsOf = (p) => validatePack(p, { refs, progressions });
 /** A copy of a pack with one change made to it. */
 const edit = (fn, id = "garden-plant-pick") => {
   const p = structuredClone(byId(id));
+  // Drafts, so an edit under test is not also an out-of-date release.
+  p.status = "candidate";
+  delete p.release;
   fn(p);
   return p;
 };
@@ -88,32 +93,54 @@ test("the schema catches duplicate ids, missing activities, missing Spanish, fal
   assert.match(errorsOf(map).join(), /not on the map/);
 });
 
-test("an approved pack brings its page code with it", () => {
-  // Until then the detail page code stays in tools/lp/packs/client/, outside the published folder.
-  if (loadPacks(ROOT).length)
-    for (const f of ["pack", "pk-export", "pk-notes", "pk-student"])
-      assert.ok(
-        fs.existsSync(path.join(ROOT, `lp/assets/strategies/pages/${f}.js`)),
-        `move tools/lp/packs/client/pages/${f}.js to lp/assets/strategies/pages/`,
-      );
-});
 test("status gate: a draft is never in production output", () => {
-  // These 8 have no human review, so a production build publishes none. This changes only when a person approves one.
-  for (const p of raw) if (!isApproved(p)) assert.ok(!loadPacks(ROOT).some((x) => x.id === p.id));
-  assert.equal(preview.length, raw.length);
   const published = loadPacks(ROOT);
-  const out = [
-    String(packCatalogBody(published, T, en)),
-    JSON.stringify(packIndex(published)),
-    packNotesModule(published),
-  ].join("\n");
-  for (const p of raw.filter((x) => !isApproved(x))) assert.ok(!out.includes(p.id), p.id);
-  // The committed module is what production imports.
+  assert.deepEqual(
+    published.map((p) => p.id).sort(),
+    raw
+      .filter(isPublished)
+      .map((p) => p.id)
+      .sort(),
+  );
+  assert.equal(preview.length, raw.length);
+  // The committed module is what production imports: the published packs, and nothing else.
   const committed = fs.readFileSync(
     path.join(ROOT, "functions/_lib/workspace/pack-notes.generated.js"),
     "utf8",
   );
-  for (const p of raw.filter((x) => !isApproved(x))) assert.ok(!committed.includes(p.id), p.id);
+  for (const p of raw) assert.equal(committed.includes(`"${p.id}"`), isPublished(p), p.id);
+});
+
+test("a release is the site owner's decision on this exact text, and never counts as a review", () => {
+  const draft = edit((x) => {
+    x.status = "candidate";
+    delete x.release;
+  });
+  assert.equal(isPublished(draft), false);
+  const p = {
+    ...draft,
+    status: "released",
+    release: { by: "site-owner", date: "2026-12-16", hash: packHash(draft) },
+  };
+  assert.equal(isReleased(p), true);
+  assert.deepEqual(errorsOf(p), []);
+  assert.equal(isApproved(p), false);
+  assert.ok(reviewRows(p).every((r) => r.state === "pending"));
+  // The page says which checks are still open, instead of the draft banner.
+  const page = String(packTeacherBody({ ...p, links: {} }, T, en));
+  assert.match(page, /native Spanish speaker have not reviewed/);
+  assert.doesNotMatch(page, /Draft: not reviewed/);
+  for (const fn of [
+    (x) => (x.title.es += "."),
+    (x) => (x.release.by = "someone"),
+    (x) => (x.release.date = "2026-02-31"),
+    (x) => delete x.release,
+  ]) {
+    const bad = structuredClone(p);
+    fn(bad);
+    assert.equal(isPublished(bad), false);
+    assert.match(errorsOf(bad).join(), /release:/);
+  }
 });
 
 test("approval needs every review, by a person, on this exact text", () => {
@@ -129,7 +156,7 @@ test("approval needs every review, by a person, on this exact text", () => {
   for (const fn of [
     (x) => (x.title.es += "."),
     (x) => (x.teacher.answerKey[0].a += "."),
-    (x) => (x.revision = 2),
+    (x) => (x.revision = 99),
   ]) {
     const changed = structuredClone(ok);
     fn(changed);
@@ -178,7 +205,11 @@ test("no teacher text reaches a student page, a teacher page, the catalog, the i
     ).filter((b) => b.group === "packs");
   const before = process.env.LP_PREVIEW;
   delete process.env.LP_PREVIEW;
-  assert.equal((await reviewBlocks()).length, 0, "the public review queue lists no draft pack");
+  assert.equal(
+    (await reviewBlocks()).length,
+    raw.filter(isPublished).length,
+    "the public review queue lists no draft pack",
+  );
   process.env.LP_PREVIEW = "1";
   const review = await reviewBlocks();
   if (before === undefined) delete process.env.LP_PREVIEW;
@@ -209,7 +240,8 @@ test("no teacher text reaches a student page, a teacher page, the catalog, the i
 });
 
 test("pages: draft banner, no inline style or script, unique ids, and only student strings for students", () => {
-  for (const p of preview) {
+  for (const { release: _r, ...own } of preview) {
+    const p = { ...own, status: "candidate" };
     const student = String(packStudentBody(p, T));
     const teacher = String(packTeacherBody(p, T, en));
     for (const page of [student, teacher]) {
@@ -233,7 +265,7 @@ test("strings: both languages, no em dash, and every key the page scripts use", 
     assert.ok(v.en?.trim() && v.es?.trim(), k);
     assert.doesNotMatch(v.en + v.es, /—/, k);
   }
-  const files = ["lp/assets/strategies/pages", "tools/lp/packs/client/pages"].flatMap((d) =>
+  const files = ["lp/assets/strategies/pages"].flatMap((d) =>
     (fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join(ROOT, d)) : [])
       .filter((f) => /^(packs?|pk-.*)\.js$/.test(f))
       .map((f) => path.join(ROOT, d, f)),
@@ -383,7 +415,8 @@ test("notes: only a published id answers, and odd ids are refused", async () => 
   const ok = await handlePackNotes({ body: { id: "garden-plant-pick" }, notes });
   assert.equal(ok.status, 200);
   assert.ok(ok.body.notes.answerKey.length);
-  assert.equal((await handlePackNotes({ body: { id: "garden-plant-pick" } })).status, 404);
+  const live = await handlePackNotes({ body: { id: "garden-plant-pick" } });
+  assert.equal(live.status, isPublished(byId("garden-plant-pick")) ? 200 : 404);
   assert.equal((await handlePackNotes({ body: { id: "compost-system" }, notes })).status, 404);
   for (const id of ["__proto__", "constructor", "../x", "", 7, null, "a".repeat(80)])
     assert.ok(

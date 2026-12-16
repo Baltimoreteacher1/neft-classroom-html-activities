@@ -2,13 +2,14 @@
 
 A pack is one JSON file in `tools/lp/data/packs/`. The pages, the student handout, the projector view, the Word file and the teacher notes are all made from it. You can revise or add a pack without writing code.
 
-All eight packs are drafts today. No person has reviewed them. Their Spanish is a draft and their standards are marked unverified.
+All eight packs were released by the site owner on 2026-12-16. That is a decision to publish, not a review: none of the six reviews has been recorded, and each teacher page says so. The Spanish still needs a native speaker.
 
 ## What readers see, and when
 
 | Pack | Preview build | Production |
 | --- | --- | --- |
 | `"status": "candidate"` | Shown, with a "not reviewed by a person" banner | Not shown anywhere |
+| `"status": "released"` with a current `release` record | Shown | Shown. The teacher page says which checks are open |
 | `"status": "approved"` with six current reviews | Shown | Shown |
 | `"status": "approved"` with a missing or out-of-date review | Shown, with the banner | Not shown. The check also fails |
 
@@ -27,7 +28,7 @@ Everything under `teacher` is served only when a teacher opens the notes. It nev
    node --test tools/lp/packs/packs.test.mjs
    ```
 
-6. Any change, even one letter, makes all earlier reviews out of date. An approved pack leaves production until it is reviewed again. Set `status` back to `candidate` while you work.
+6. Any change, even one letter, makes all earlier reviews out of date. A released or approved pack leaves production until it is released or reviewed again. Set `status` back to `candidate` while you work.
 
 Do not change `id` after a pack has been used. Saved weeks and shared links depend on it.
 
@@ -89,6 +90,15 @@ A review must be by a person. The check refuses the name of an AI model, but it 
 
 The Spanish and subject reviews can also be read in the review queue on your own computer: run `LP_PREVIEW=1 npm run generate:lp-review` and open `/access-teacher/review/` from a local server. Run `npm run generate:lp-review` again before committing, because the public queue must not list draft packs. A decision there does not approve a pack: the record in the JSON file does.
 
-## Publishing the first pack
+## Release a pack before its reviews
 
-The code for a pack's own page is in `tools/lp/packs/client/`, so it is not published while there is nothing to show. When the first pack is approved, move its `pages/*.js` files to `lp/assets/strategies/pages/`, remove the matching line in `tools/lp/server.mjs`, and rebuild. A test names the files if you forget.
+Only the site owner decides this. Finish the text, run the checks, then add the fingerprint from `--hash`:
+
+```json
+"status": "released",
+"release": { "by": "site-owner", "date": "2026-12-16", "hash": "the fingerprint" }
+```
+
+Any later edit ends the release, so make a new one. When all six reviews are recorded, change the status to `approved` and remove `release`. Published packs are in the review queue at `/access-teacher/review/`; run `npm run generate:lp-review` after a change.
+
+Teacher notes need `WORKSPACE_PACK_NOTES = "1"`, set in `wrangler.toml`. They are not locked: anyone can ask for them.

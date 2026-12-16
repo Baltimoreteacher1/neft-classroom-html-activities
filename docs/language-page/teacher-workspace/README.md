@@ -12,11 +12,13 @@ Free, no account, on this device. Everything a teacher types or imports stays in
 | `/strategies/week/` | Plans five days, copies student links, notes how it went, carries work into next week | `pages/week.js`, `week-model.js` |
 | `/strategies/curriculum/` | Imports a scope, checks it, maps its language, updates it later | `pages/curriculum.js`, `curriculum/` |
 | `/strategies/downloads/` | Saves a week packet, conference kit set or family letter set as one Word file or PDF | `pages/downloads.js`, `bundle-model.js` |
-| `/strategies/packs/` | Weekly packs. Empty in production until a person approves one | `pages/packs.js` |
+| `/strategies/packs/` | Eight weekly packs, released by the site owner on 2026-12-16 and not yet reviewed by a person | `pages/packs.js` |
 | `/practice/lesson/` and two sample lessons | What students play, with no sign-in | `pages/lesson-play.js`, `lesson/player.js` |
 | `/strategies/account/` | Membership. Local preview only; no route in production | `tools/lp/workspace/client/` (moved out of the published folder; move it back to launch) |
 
-## Switches, all off in production
+## Switches
+
+All off in production except `WORKSPACE_PACK_NOTES`, on since 2026-12-16 (`wrangler.toml`).
 
 `WORKSPACE_ENABLED`, `WORKSPACE_SYNC`, `WORKSPACE_ENTITLEMENTS`, `WORKSPACE_BILLING_SANDBOX`, `WORKSPACE_ORG_PILOT`, `WORKSPACE_STAFF_GRANTS`, `WORKSPACE_PACK_NOTES` (teacher notes and sample answers for approved packs; anyone on the site could request them, so decide before turning it on), `WORKSPACE_SOURCE_IMPORT`. There is no `WORKSPACE_DB` binding. Billing, the school pilot and staff grants also refuse to run in production in code. See `operator-runbook.md`.
 
