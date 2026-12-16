@@ -162,3 +162,63 @@ test("the AI guide proxy validates input, caps calls and never carries a key to 
   assert.doesNotMatch(status, /GEMINI_API_KEY:\s*env/);
   assert.match(status, /aiAvailable/);
 });
+
+test("Writing Studio supports change with the learner's WIDA level, for every mission", async () => {
+  const { runnerImport } = await import("vite");
+  const base = `${root}scripts/app-exports/worldquest/src/worldquest/`;
+  const load = async (f) =>
+    (await runnerImport(`${base}${f}`, { configFile: false, logLevel: "silent" })).module;
+  const { getLevelSupport, LEVEL_56_CONNECTORS } = await load("widaEngine.ts");
+  const { WORLDQUEST_MISSIONS } = await load("missions.ts");
+  const { WQ_LEVEL_EXTRAS } = await load("levelExtras.ts");
+  const words = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+  assert.equal(WORLDQUEST_MISSIONS.length, 40);
+  for (const m of WORLDQUEST_MISSIONS) {
+    const x = WQ_LEVEL_EXTRAS[m.id];
+    assert.ok(x, `${m.id}: level extras`);
+    const [low, mid, high] = [1, 3, 5].map((lvl) => getLevelSupport(m, lvl, x));
+    assert.ok(
+      low.frames.length >= 3 && low.frames.every((f) => /_{2,}/.test(f)),
+      `${m.id}: L1-2 frames are fill-in`,
+    );
+    assert.ok(
+      mid.frames.length >= 3 && mid.frames.every((f) => !/_{2,}/.test(f) && f.includes("…")),
+      `${m.id}: L3-4 starters`,
+    );
+    assert.ok(
+      LEVEL_56_CONNECTORS[m.widaKeyUse].every((c) => high.frames[0].includes(c)),
+      `${m.id}: L5-6 connectors`,
+    );
+    assert.ok(
+      low.frames.some((f) => f.includes(m.city) || f.includes(m.twrTask.stem.slice(0, 20))),
+      `${m.id}: frames use the mission`,
+    );
+    // Word bank: the mission vocab plus every speaking target term, each with a short definition and Spanish.
+    const bank = new Map(low.wordBank.map((w) => [w.word.toLowerCase(), w]));
+    for (const t of m.speakingTask.targetTerms)
+      assert.ok(bank.has(t.toLowerCase()), `${m.id}: word bank has ${t}`);
+    for (const w of low.wordBank)
+      assert.ok(w.definition && w.definition.length <= 140 && w.es, `${m.id}: ${w.word} defined`);
+    // Models grow with the level, and the Levels 5-6 model uses a connector for its language use.
+    assert.ok(
+      words(low.model) <= 20 && words(low.model) < words(mid.model),
+      `${m.id}: L1-2 model is short`,
+    );
+    assert.ok(words(high.model) >= words(mid.model), `${m.id}: L5-6 model`);
+    assert.ok(
+      LEVEL_56_CONNECTORS[m.widaKeyUse].some((c) =>
+        high.model.toLowerCase().includes(c.replace(/,$/, "").toLowerCase()),
+      ),
+      `${m.id}: L5-6 model uses a connector`,
+    );
+    // A model may not state a number the mission never gives.
+    const facts = JSON.stringify(m).replace(/,(?=\d{3})/g, "");
+    for (const model of [low.model, high.model])
+      for (const n of model.replace(/,(?=\d{3})/g, "").match(/\d+(?:\.\d+)?/g) || [])
+        assert.match(
+          facts,
+          new RegExp(`(^|[^\\d.])${n.replace(".", "\\.")}(?![\\d])`),
+          `${m.id}: model states ${n}`,
+        );
+  }
+});

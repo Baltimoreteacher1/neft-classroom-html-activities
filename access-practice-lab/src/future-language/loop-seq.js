@@ -3,6 +3,7 @@
 // used (activeDrafts[mission.id] in state.js). New fields only:
 //   loop    the learner's play (loop-engine.js)     before   what the old version of the mission had saved, kept and shown
 
+import { levelHelpHTML, tierFromMyLevel } from "./level-supports.js";
 import { i18nFor } from "../i18n.js";
 import * as rec from "../recorder.js";
 import { announce, ensureStylesheet, html, raw, toHtml } from "../util.js";
@@ -123,7 +124,7 @@ export async function seqHTML(I, mission, route = {}) {
     ? html`<div class="lp-page" data-lp-page="${page}">${seqPageHTML(I, mission, page)}</div>`
     : html`<div class="lp-page" data-lp-root data-lp-mission="${mission.id}" data-lp-seq>
         ${raw(toHtml(viewHTML(I, mission)))}
-      </div>`;
+      </div>${levelHelpHTML(I, mission, tierFromMyLevel(), { canInsert: false, pickLevel: false })}`;
 }
 
 function exportText(I, mission) {

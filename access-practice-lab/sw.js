@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "610032b80012";
+const BUILD_HASH = "1df684415887";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=c7c32",
   "/access-practice-lab/home.css?v=4414b",
@@ -263,6 +263,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/family-picture.css",
   "/access-practice-lab/family-toolkit.css",
   "/access-practice-lab/family.css",
+  "/access-practice-lab/fl-level-help.css",
   "/access-practice-lab/fl-loop-seq.css",
   "/access-practice-lab/fl-loop.css",
   "/access-practice-lab/four-domains.css",
@@ -833,6 +834,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/catalog.js?v=a7553",
   "/access-practice-lab/src/future-language/character-archetypes.js?v=7e0a0",
   "/access-practice-lab/src/future-language/comeback.js?v=33132",
+  "/access-practice-lab/src/future-language/companion-band.js?v=cc705",
   "/access-practice-lab/src/future-language/council-stage.js?v=7f01f",
   "/access-practice-lab/src/future-language/depth.js?v=1c5bb",
   "/access-practice-lab/src/future-language/director-art.js?v=dfad1",
@@ -851,11 +853,13 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/illustrations.js?v=c4f6b",
   "/access-practice-lab/src/future-language/immersion.js?v=c9b40",
   "/access-practice-lab/src/future-language/keep-lines.js?v=8938e",
+  "/access-practice-lab/src/future-language/level-models.js?v=36347",
+  "/access-practice-lab/src/future-language/level-supports.js?v=d2e7b",
   "/access-practice-lab/src/future-language/listener-check.js?v=afd1f",
   "/access-practice-lab/src/future-language/live-card.js?v=7fdd2",
   "/access-practice-lab/src/future-language/loop-audit.js?v=27b32",
   "/access-practice-lab/src/future-language/loop-council-view.js?v=a4f65",
-  "/access-practice-lab/src/future-language/loop-council.js?v=f5932",
+  "/access-practice-lab/src/future-language/loop-council.js?v=83426",
   "/access-practice-lab/src/future-language/loop-engine.js?v=85f12",
   "/access-practice-lab/src/future-language/loop-events.js?v=c06a8",
   "/access-practice-lab/src/future-language/loop-garden-view.js?v=aaf03",
@@ -870,7 +874,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/future-language/loop-seq-pages.js?v=119c1",
   "/access-practice-lab/src/future-language/loop-seq-parts.js?v=52584",
   "/access-practice-lab/src/future-language/loop-seq-scenes.js?v=65ecf",
-  "/access-practice-lab/src/future-language/loop-seq.js?v=b2f2f",
+  "/access-practice-lab/src/future-language/loop-seq.js?v=7a76e",
   "/access-practice-lab/src/future-language/loop-short.js?v=acbba",
   "/access-practice-lab/src/future-language/mission-kit.js?v=d1e1e",
   "/access-practice-lab/src/future-language/mission-time.js?v=62a00",
@@ -1351,8 +1355,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/museum/living.js?v=b8188",
   "/access-practice-lab/src/my-level-strip.js?v=a5a87",
   "/access-practice-lab/src/my-tools.js?v=5f674",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=2cc92",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=594fe",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=62be9",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=c93ba",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -1865,7 +1869,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family.js?v=71524",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
   "/access-practice-lab/src/views/four-domains.js?v=d6a25",
-  "/access-practice-lab/src/views/future-language.js?v=c661b",
+  "/access-practice-lab/src/views/future-language.js?v=6c2f8",
   "/access-practice-lab/src/views/future-quick.js?v=4833b",
   "/access-practice-lab/src/views/games.js?v=2fda5",
   "/access-practice-lab/src/views/goals.js?v=3dbce",

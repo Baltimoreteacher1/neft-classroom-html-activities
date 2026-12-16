@@ -3,6 +3,7 @@
 //   loop      the learner's play (loop-engine.js)     transferLoop  the optional transfer task
 //   before    what the old version of this mission had saved, kept word for word and shown on the page
 
+import { levelHelpHTML, tierFromMyLevel } from "./level-supports.js";
 import { i18nFor } from "../i18n.js";
 import * as rec from "../recorder.js";
 import { announce, ensureStylesheet, html, raw, toHtml } from "../util.js";
@@ -101,7 +102,7 @@ export async function councilHTML(I, mission, route = {}) {
   const page = PAGES.includes(route.tab) ? route.tab : "";
   return page
     ? html`<div class="lp-page" data-lp-page="${page}">${councilPageHTML(I, mission, page)}</div>`
-    : html`<div class="lp-page" data-lp-root data-lp-mission="${mission.id}">${raw(toHtml(viewHTML(I, mission)))}</div>`;
+    : html`<div class="lp-page" data-lp-root data-lp-mission="${mission.id}">${raw(toHtml(viewHTML(I, mission)))}</div>${levelHelpHTML(I, mission, tierFromMyLevel(), { canInsert: false, pickLevel: false })}`;
 }
 
 function exportText(I, mission) {

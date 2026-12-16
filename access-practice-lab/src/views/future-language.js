@@ -86,6 +86,7 @@ import {
   saveFutureState,
 } from "../future-language/state.js";
 import { bindVocabZoneHover, workspaceHTML } from "../future-language/workspace.js";
+import { levelHelpHTML } from "../future-language/level-supports.js";
 import { simulateWorld } from "../future-language/world-sim.js";
 import { simStageHTML, worldStatusText } from "../future-language/world-stage.js";
 import { patchSimWorld } from "../future-language/world-scenes.js";
@@ -984,6 +985,7 @@ function activeMissionViewHTML(I, mission, state) {
             >
           </div>
           ${goalChecklistHTML(I, mission, savedDraft.draft || "")}
+          ${levelHelpHTML(I, mission, supportTier, { canInsert: mode !== "tiles" })}
           ${
             tilesOK
               ? html`<div

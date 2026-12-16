@@ -23,9 +23,10 @@ import { WORLDQUEST_GUIDES } from '../guidesAndInterests';
 import {
   GRADE_BAND_PROFILES,
   WIDA_LEVEL_PROFILES,
-  getAdaptiveFrames,
+  getLevelSupport,
   getEffectiveWidaLevel,
 } from '../widaEngine';
+import { WQ_LEVEL_EXTRAS } from '../levelExtras';
 import type { ExplorerProfile, WorldQuestMission } from '../types';
 import { WorldGlobeMap } from './WorldGlobeMap';
 
@@ -153,10 +154,12 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
     profile.autoFadeScaffolds
   );
   const widaProfile = WIDA_LEVEL_PROFILES[effectiveLevel];
-  const adaptiveFrames = useMemo(
-    () => getAdaptiveFrames(mission.widaKeyUse, effectiveLevel, mission.twrTask.strategy, mission.city),
-    [mission.widaKeyUse, effectiveLevel, mission.twrTask.strategy, mission.city]
+  const levelSupport = useMemo(
+    () => getLevelSupport(mission, effectiveLevel, WQ_LEVEL_EXTRAS[mission.id]),
+    [mission, effectiveLevel]
   );
+  const [showLevelHelp, setShowLevelHelp] = useState<boolean>(effectiveLevel <= 2);
+  const [showLevelModel, setShowLevelModel] = useState<boolean>(false);
 
   // Domain completion tracking
   const [geoChoice, setGeoChoice] = useState<string | null>(null);
@@ -982,19 +985,93 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
             </span>
           </div>
 
-          {/* Adaptive WIDA Scaffolds */}
+          {/* Leveled WIDA supports: frames, word bank and a model for this learner's level */}
           <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50/60 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-sky-900">
-              Adaptive Sentence Frames (WIDA Level {effectiveLevel} · {mission.widaKeyUse})
-            </p>
-            <p className="mt-1 text-xs text-slate-700">
+            <p className="text-xs text-slate-700">
               <strong>Kernel / Starter:</strong> {mission.twrTask.stem}
             </p>
-            <ul className="mt-2 space-y-1 text-xs text-slate-700">
-              {adaptiveFrames.map((frame, i) => (
-                <li key={i}>• {frame}</li>
-              ))}
-            </ul>
+            <button
+              type="button"
+              aria-expanded={showLevelHelp}
+              aria-controls="wqLevelHelp"
+              onClick={() => setShowLevelHelp((v) => !v)}
+              className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-sky-700 bg-white px-3.5 py-2 text-sm font-semibold text-sky-900 hover:bg-sky-100"
+            >
+              <Languages className="h-4 w-4" />
+              {showLevelHelp ? 'Hide help' : 'Need help? Show frames for my level'}
+            </button>
+            {showLevelHelp && (
+              <div id="wqLevelHelp" className="mt-3 space-y-3 text-sm text-slate-800">
+                <p className="text-xs font-bold uppercase tracking-wide text-sky-900">
+                  {levelSupport.bandLabel} · {levelSupport.frameKind} ({mission.widaKeyUse})
+                </p>
+                <ul className="space-y-1.5">
+                  {levelSupport.frames.map((frame, i) => (
+                    <li key={i} className="flex flex-wrap items-center gap-2">
+                      <span className="flex-1">{frame}</span>
+                      <button
+                        type="button"
+                        onClick={() => speakText(frame.replace(/_{2,}/g, 'blank'))}
+                        aria-label={`Listen: ${frame}`}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-white text-slate-700 hover:bg-slate-100"
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                      {levelSupport.band === '3-4' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setWritingDraft((d) => `${d}${d && !d.endsWith(' ') ? ' ' : ''}${frame.replace(/\s*…$/, '')} `)
+                          }
+                          className="min-h-[44px] rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Use starter
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-sky-900">Word bank</p>
+                  <dl className="mt-1 grid gap-2 sm:grid-cols-2">
+                    {levelSupport.wordBank.map((w) => (
+                      <div key={w.word} className="rounded-lg border border-sky-100 bg-white p-2 text-xs">
+                        <dt className="font-semibold text-slate-900">
+                          {w.word}{' '}
+                          <span lang="es" className="font-normal italic text-slate-600">
+                            ({w.es})
+                          </span>
+                        </dt>
+                        <dd className="mt-0.5 text-slate-700">{w.definition}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                {levelSupport.model && (
+                  <div>
+                    <button
+                      type="button"
+                      aria-expanded={showLevelModel}
+                      onClick={() => setShowLevelModel((v) => !v)}
+                      className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      {showLevelModel ? 'Hide model' : 'Show a model for my level'}
+                    </button>
+                    {showLevelModel && (
+                      <p className="mt-2 rounded-lg bg-white p-3 text-sm leading-relaxed">
+                        {levelSupport.model}
+                        <span className="mt-1 block text-xs text-slate-500">
+                          Use it as a guide, then write your own idea in your own words.
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                )}
+                <p className="text-[11px] text-slate-500">
+                  Spanish glosses are machine-assisted and need native review. Practice supports, not WIDA scores.
+                </p>
+              </div>
+            )}
           </div>
 
           <textarea
