@@ -92,7 +92,7 @@ function render(focusId) {
   if (!store.roster().length) {
     paint(
       el,
-      `${nameWarning()}<div class="empty"><p>${esc(t("ss.cls.g.empty"))}</p><p><a class="btn" href="${BASE}class/">${esc(t("ss.cls.sn.empty.add"))}</a></p><p><a href="?demo=1">${esc(t("ss.cls.empty.demo"))}</a></p></div>`,
+      `${nameWarning()}<div class="empty empty--start"><p>${esc(t("ss.cls.g.empty"))}</p><p class="empty-actions"><a class="btn" href="?demo=1">${esc(t("ss.demo.sample"))}</a> <a class="btn secondary" href="${BASE}class/">${esc(t("ss.cls.sn.empty.add"))}</a></p><p class="empty-note">${esc(t("ss.demo.note"))}</p></div>`,
     );
     return;
   }

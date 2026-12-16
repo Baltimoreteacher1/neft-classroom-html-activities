@@ -151,7 +151,7 @@ function rosterSection() {
   const host = `<div data-cls-pick class="no-print"></div>`;
   if (!store.roster().length)
     return `<section class="ss-cls-roster" aria-labelledby="cls-roster-h"><h2 id="cls-roster-h">${esc(t("ss.cls.roster.h"))}</h2>
-<div class="empty"><p>${esc(t("ss.cls.empty"))}</p><p><a class="btn secondary" href="#cls-nick">${esc(t("ss.cls.empty.add"))}</a> <a class="btn ghost" href="#cls-csv-h">${esc(t("ss.cls.empty.csv"))}</a></p><p><a href="?demo=1">${esc(t("ss.cls.empty.demo"))}</a></p></div></section>`;
+<div class="empty empty--start"><p>${esc(t("ss.cls.empty"))}</p><p class="empty-actions"><a class="btn" href="?demo=1">${esc(t("ss.demo.sample"))}</a> <a class="btn secondary" href="#cls-nick">${esc(t("ss.cls.empty.add"))}</a> <a class="btn ghost" href="#cls-csv-h">${esc(t("ss.cls.empty.csv"))}</a></p><p class="empty-note">${esc(t("ss.demo.note"))}</p></div></section>`;
   const section = store.state.prefs.section;
   const list = store.students(store.sections().includes(section) ? section : store.sections()[0]);
   const now = today();

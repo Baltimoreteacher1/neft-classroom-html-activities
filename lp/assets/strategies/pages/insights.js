@@ -101,7 +101,7 @@ function render(focus) {
   const events = store.state.events;
   const note = `<p class="note">${esc(t("ss.ws.ins.note"))}</p>`;
   if (!events.length) {
-    el.innerHTML = `${note}<div class="empty"><p>${esc(t("ss.ws.ins.none"))}</p><p><a class="btn" href="${BASE}library/">${esc(t("ss.ws.ins.browse"))}</a></p><p><a href="${BASE}?demo=1">${esc(t("ss.demo.try"))}</a></p></div>`;
+    el.innerHTML = `${note}<div class="empty empty--start"><p>${esc(t("ss.ws.ins.none"))}</p><p class="empty-actions"><a class="btn" href="${BASE}?demo=1">${esc(t("ss.demo.sample"))}</a> <a class="btn secondary" href="${BASE}library/">${esc(t("ss.ws.ins.browse"))}</a></p><p class="empty-note">${esc(t("ss.demo.note"))}</p></div>`;
     if (focus) el.querySelector(".empty a")?.focus();
     return;
   }

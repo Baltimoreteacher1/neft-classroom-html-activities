@@ -35,9 +35,8 @@ micHost.className = "voice-mic";
 micHost.dataset.voiceMic = "readiness-kit";
 micHost.dataset.recording = "false";
 micHost.setAttribute("aria-hidden", "true");
-micHost.style.cssText = "width:4rem;height:4rem;margin-block:.5rem";
 micHost.innerHTML =
-  '<span class="voice-mic-face" style="display:grid;place-items:center;width:100%;height:100%;border:2px solid currentColor;border-radius:50%"><svg class="ico" aria-hidden="true" focusable="false" width="28" height="28"><use href="/lp/assets/icons.svg#i-mic"/></svg></span>';
+  '<span class="voice-mic-face"><svg class="ico" aria-hidden="true" focusable="false" width="28" height="28"><use href="/lp/assets/icons.svg#i-mic"/></svg></span>';
 micBtn.closest(".btn-row")?.before(micHost);
 let micRive = null;
 import("/assets/rive/rive-stage.js")

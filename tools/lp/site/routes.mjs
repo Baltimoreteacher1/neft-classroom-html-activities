@@ -494,6 +494,7 @@ export function renderAll(data, assets) {
     crumbs: [crumb("Teacher Tools", "/tools/")],
     hero: tp.toolsHero(),
     body: tp.toolsHome(data),
+    styles: ["/lp/assets/strategies/workspace-polish.css"],
   });
   for (const tool of data.tools.tools) {
     add({
@@ -505,6 +506,7 @@ export function renderAll(data, assets) {
       hero: tp.toolHero(tool),
       body: TOOL_RENDER[tool.slug](tool, data),
       scripts: [`/lp/assets/tools/${tool.slug}.js`],
+      styles: ["/lp/assets/strategies/workspace-polish.css"],
       mic: tool.slug === "readiness-kit",
       data:
         tool.slug === "frame-generator" ||

@@ -150,7 +150,7 @@ if (document.readyState !== "loading") demoBanner();
 
 /** Plain empty state with an action link. */
 export const empty = (msgKey, href, linkKey) =>
-  `<div class="empty"><p>${escapeHtml(t(msgKey))}</p>${href ? `<p><a class="btn" href="${href}">${escapeHtml(t(linkKey))}</a></p>` : ""}<p><a href="${BASE}?demo=1">${escapeHtml(t("ss.demo.try"))}</a></p></div>`;
+  `<div class="empty empty--start"><p>${escapeHtml(t(msgKey))}</p><p class="empty-actions"><a class="btn" href="${BASE}?demo=1">${escapeHtml(t("ss.demo.sample"))}</a>${href ? ` <a class="btn secondary" href="${href}">${escapeHtml(t(linkKey))}</a>` : ""}</p><p class="empty-note">${escapeHtml(t("ss.demo.note"))}</p></div>`;
 
 /** Download text as a file (CSV/JSON/HTML). */
 export function saveFile(name, text, type) {

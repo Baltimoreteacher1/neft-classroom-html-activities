@@ -626,7 +626,7 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   const add = (p) => addPage({ ...p, i18nScript: scriptName(p.scripts) });
   assertStrategyData(sd);
   const { T, en } = makeT(strings);
-  const styles = [STUDIO_CSS()];
+  const styles = [STUDIO_CSS(), js("workspace-polish.css")];
   const home = { label: "Strategy Studio", href: BASE, i18n: "ss.name" };
   const tool = (
     seg,

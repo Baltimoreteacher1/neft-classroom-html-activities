@@ -1,0 +1,139 @@
+/* Teacher workspace polish shared by /tools/ and /strategies/: designed empty states, a library with a filter rail,
+   compact working heroes and print sheets with a footer. Additive to site.css and studio.css; no inline styles. */
+
+/* ---- empty states that lead somewhere: the sample is the one primary action ---- */
+.empty--start {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding: var(--s5) var(--s3);
+  border: 1px solid var(--line);
+  border-block-start: 4px solid var(--teal);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgb(15 30 50 / 0.06));
+}
+.empty--start::before {
+  margin-bottom: 0;
+}
+.empty--start > p {
+  margin: 0;
+  max-inline-size: 58ch;
+  font-size: var(--fs-md, 1.0625rem);
+}
+.empty--start > * + * {
+  margin-block-start: 0;
+}
+.empty--start .empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+}
+.empty--start .empty-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---- library: filter rail beside the results on wide screens ---- */
+@media (min-width: 64rem) {
+  .ss-library {
+    display: grid;
+    grid-template-columns: 19rem minmax(0, 1fr);
+    column-gap: var(--s4);
+    align-items: start;
+  }
+  .ss-library > * {
+    grid-column: 2;
+  }
+  .ss-library > .ss-filters {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    position: sticky;
+    inset-block-start: var(--s3);
+    max-block-size: calc(100vh - var(--s5));
+    overflow-y: auto;
+    padding: var(--s2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .ss-library .ss-facets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+  }
+  .ss-library > h2:first-of-type {
+    margin-block-start: 0;
+  }
+}
+
+/* ---- readiness kit microphone mark (was an inline style, blocked by the page CSP) ---- */
+.voice-mic[data-voice-mic="readiness-kit"] {
+  inline-size: 4rem;
+  block-size: 4rem;
+  margin-block: 0.5rem;
+}
+.voice-mic-face {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+/* ---- print: compact title block and a footer with page numbers on every sheet ---- */
+@page {
+  margin: 16mm 14mm 18mm;
+  @bottom-left {
+    content: "The Language Page · thelanguagepage.com";
+    font: 8pt/1 sans-serif;
+    color: #444;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font: 8pt/1 sans-serif;
+    color: #444;
+  }
+}
+/* ---- Strategy Studio working pages: less hero, more workspace in the first screen ---- */
+body:has(.ss-wrap) .at-hero--mini .at-hero-grid {
+  padding-block: var(--s2) var(--s3);
+}
+body:has(.ss-wrap) .at-hero--mini h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+/* ---- tool pages: the working surface starts higher on the first screen ---- */
+@media (min-width: 56rem) {
+  .at-hero--tool .at-hero-grid {
+    padding-block: var(--s3) var(--s4);
+  }
+  .at-hero--tool .at-hero-scene img {
+    block-size: 11rem;
+    object-fit: cover;
+  }
+}
+
+@media print {
+  .at-hero:is(.at-hero--mini, .at-hero--tool) .at-hero-grid {
+    padding-block: 0 8pt;
+    border-block-end: 2pt solid #000;
+    margin-block-end: 12pt;
+  }
+  .at-hero:is(.at-hero--mini, .at-hero--tool) .at-hero-scene,
+  .at-hero:is(.at-hero--mini, .at-hero--tool) .at-hero-copy p:not(.eyebrow) {
+    display: none !important; /* !important (documented): the sheet keeps the title only */
+  }
+  .at-hero:is(.at-hero--mini, .at-hero--tool) h1 {
+    font-size: 22pt;
+    line-height: 1.15;
+    margin: 0;
+    color: #000;
+  }
+  .empty--start {
+    box-shadow: none;
+    border-color: #888;
+  }
+}
