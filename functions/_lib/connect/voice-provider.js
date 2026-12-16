@@ -48,7 +48,8 @@ export function elevenLabs(env, fetcher = fetch) {
     return fetcher(API + path, {
       ...init,
       headers,
-      redirect: "error",
+      // Workers refuse "error". "manual" never follows one either: a 3xx is not ok, so it is turned down below.
+      redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     });
   }

@@ -138,10 +138,15 @@ async function providerProfile(ctx, code, { verifier, role }, fetcher) {
       client_secret: ctx.env.CONNECT_GOOGLE_CLIENT_SECRET,
       redirect_uri: callbackUrl(ctx.url),
     }),
-    redirect: "error",
+    // Workers refuse "error". "manual" never follows one either: a 3xx is not ok, so it is turned down below.
+    redirect: "manual",
     signal: AbortSignal.timeout(8000),
   });
-  if (!tokenResponse.ok) return null;
+  if (!tokenResponse.ok) {
+    // The status only: 401 means the client secret is wrong, 400 a code or address problem.
+    console.warn(JSON.stringify({ connect: "google-token", status: tokenResponse.status }));
+    return null;
+  }
   // OIDC Core §3.1.3.7 permits TLS validation for the token received directly
   // from this fixed, HTTPS token endpoint. Tokens supplied by clients are never accepted.
   return validateIdToken(
@@ -207,7 +212,8 @@ export async function handleOauth(ctx, action, fetcher = fetch) {
   let profile;
   try {
     profile = await providerProfile(ctx, code, flow, fetcher);
-  } catch {
+  } catch (problem) {
+    console.warn(JSON.stringify({ connect: "google-token", error: problem?.name || "Error" }));
     return failedCallback(env);
   }
   if (!profile || (flow.role === "teacher" && !permittedTeacher(env, profile)))

@@ -29,7 +29,7 @@ function world() {
   const fetcher = async (url, options) => {
     providerRequests += 1;
     assert.equal(url, "https://oauth2.googleapis.com/token");
-    assert.equal(options.redirect, "error");
+    assert.equal(options.redirect, "manual");
     assert.equal(options.body.get("redirect_uri"), `${origin}/api/connect/auth/callback`);
     assert.equal(options.body.get("client_id"), env.CONNECT_GOOGLE_CLIENT_ID);
     lastVerifier = options.body.get("code_verifier");
@@ -395,4 +395,14 @@ test("credential attempts are durably rate-limited without retaining an IP", asy
   assert.equal((await w.call("auth/student", { body: { code: "bad" } })).status, 429);
   assert.equal(w.sqlite.prepare("SELECT hits FROM connect_rate").get().hits, 61);
   assert.notEqual(w.sqlite.prepare("SELECT bucket FROM connect_rate").get().bucket, "192.0.2.1");
+});
+
+test("no server code uses a fetch option the Workers runtime refuses", async () => {
+  // Node accepts redirect: "error", Workers throws on it, so only a source check catches this before production.
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const root = new URL("../../../functions/", import.meta.url);
+  const bad = readdirSync(root, { recursive: true })
+    .filter((f) => /\.(js|ts)$/.test(f))
+    .filter((f) => /redirect:\s*["']error["']/.test(readFileSync(new URL(f, root), "utf8")));
+  assert.deepEqual(bad, []);
 });
