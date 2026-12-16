@@ -1,0 +1,314 @@
+/* ── LP visual polish (2026-12-11): home, family hub, conference — not Family Moments scenes ── */
+:root {
+  --paper: var(--bg);
+  --paper-deep: #ede8dc;
+}
+body {
+  background:
+    radial-gradient(120% 70% at 100% -10%, rgba(31, 166, 162, 0.09), transparent 52%),
+    radial-gradient(90% 55% at -5% 100%, rgba(23, 50, 77, 0.06), transparent 48%), var(--bg);
+}
+.site-header {
+  box-shadow:
+    0 1px 0 rgba(31, 166, 162, 0.35),
+    0 8px 24px rgba(10, 27, 44, 0.22);
+}
+.at-hero.atlas-band {
+  overflow: clip;
+}
+.at-hero.atlas-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 90% at 92% 20%, rgba(31, 166, 162, 0.22), transparent 58%),
+    radial-gradient(55% 70% at 8% 85%, rgba(242, 193, 91, 0.14), transparent 55%);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}
+.at-hero-scene img {
+  outline: 3px solid rgba(255, 255, 255, 0.14);
+  outline-offset: -3px;
+}
+.at-doors-band {
+  margin-block-end: var(--s1);
+}
+.at-door {
+  border: 1px solid color-mix(in srgb, var(--harbor-800) 14%, var(--line));
+  border-block-start: 6px solid var(--listen-bright);
+  padding-block-end: var(--s3);
+  box-shadow:
+    var(--paper-step),
+    0 14px 32px rgba(23, 50, 77, 0.08);
+}
+.at-door--student {
+  border-block-start-color: var(--listen-bright);
+}
+.at-door--teacher {
+  border-block-start-color: var(--read-bright);
+}
+.at-door--plan {
+  border-block-start-color: var(--write-bright);
+}
+.at-door-art img {
+  border-radius: 0 0 16px 16px;
+  box-shadow: inset 0 -24px 48px rgba(23, 50, 77, 0.12);
+}
+.at-door .at-go {
+  font-weight: 700;
+  color: var(--link);
+}
+.at-door:hover {
+  box-shadow:
+    var(--paper-step-hover),
+    0 18px 36px rgba(23, 50, 77, 0.12);
+}
+.tryit {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.section.at-early-callout {
+  padding: var(--s4);
+  border-radius: var(--radius-lg);
+  border-inline-start: 6px solid var(--write-bright);
+  background: var(--surface);
+}
+.strip {
+  border-inline-start: 6px solid var(--listen-bright);
+}
+.strip a {
+  font-weight: 650;
+}
+.fr-grade-dock {
+  padding: var(--s3);
+  margin-block-end: var(--s3);
+  border: 1.5px solid color-mix(in srgb, var(--navy) 12%, var(--line));
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(95% 120% at 100% 0%, rgba(31, 166, 162, 0.1), transparent 55%),
+    linear-gradient(180deg, #ffffff 0%, var(--surface-2) 100%);
+  box-shadow: var(--paper-step);
+}
+.fr-grade-dock .fr-grade-strip {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s2);
+}
+@media (min-width: 36rem) {
+  .fr-grade-dock .fr-grade-strip {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.fr-grade-pill {
+  min-height: 48px;
+  box-shadow: 0 2px 0 rgba(23, 50, 77, 0.08);
+}
+.fr-grade-pill[aria-pressed="true"] {
+  box-shadow: 0 3px 0 rgba(10, 27, 44, 0.35);
+}
+.fr-quick-starts--featured {
+  padding: var(--s4);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(80% 100% at 0% 0%, rgba(242, 193, 91, 0.12), transparent 55%), var(--surface);
+  box-shadow:
+    var(--paper-step),
+    0 16px 36px rgba(23, 50, 77, 0.07);
+}
+.fr-more {
+  padding-block-start: var(--s2);
+}
+.fr-fold {
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--paper-step);
+  overflow: hidden;
+}
+.fr-fold > summary {
+  padding: var(--s3);
+  background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+}
+.fr-fold[open] > summary {
+  border-block-end: 1px solid var(--line);
+}
+.fr-sheet {
+  border: 2px solid color-mix(in srgb, var(--navy) 16%, var(--line));
+  box-shadow:
+    var(--paper-step),
+    0 20px 48px rgba(23, 50, 77, 0.1);
+  background:
+    radial-gradient(100% 60% at 100% 0%, rgba(31, 166, 162, 0.06), transparent 55%), var(--surface);
+}
+.fr-talk-studio {
+  border: 1.5px solid color-mix(in srgb, var(--teal-ink) 25%, var(--line));
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, var(--teal-tint) 0%, var(--surface) 45%);
+  box-shadow: var(--paper-step);
+}
+.fr-printables-intro {
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--navy) 8%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .at-door:hover,
+  .fr-start-card:hover {
+    transform: none;
+  }
+}
+@media (max-width: 390px) {
+  .at-door h2 {
+    font-size: clamp(1.35rem, 1.1rem + 2vw, 1.75rem);
+  }
+  .fr-grade-dock {
+    padding: var(--s2);
+  }
+  .fr-quick-starts--featured {
+    padding: var(--s3);
+  }
+}
+
+/* ==== Illustration depth: ground shadow, light and a little life =============================================
+   The drawings stay flat by design; the page gives them a surface and light, so a scene reads as an object
+   laid on paper instead of a sticker. Motion is the smallest possible and stops for reduced motion and print. */
+.at-art {
+  filter: drop-shadow(0 4px 8px rgba(23, 50, 77, 0.16));
+}
+.at-hero-scene {
+  position: relative;
+}
+/* A soft pool of light behind the hero scene, so the drawing sits in front of something rather than on white. */
+.at-hero-scene::before {
+  content: "";
+  position: absolute;
+  inset-block: 10% 2%;
+  inset-inline: -8%;
+  border-radius: 48px;
+  background: radial-gradient(58% 58% at 50% 52%, rgba(31, 166, 162, 0.34), transparent 72%);
+  filter: blur(26px);
+  pointer-events: none;
+  z-index: 0;
+}
+.at-hero-scene .at-art {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 22px 30px rgba(6, 18, 30, 0.5));
+}
+.at-door .at-art,
+.at-tile .at-art,
+.at-panel .at-art,
+.at-tool-art .at-art,
+.at-subject-art .at-art {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.25, 1),
+    filter 0.28s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+.at-door:hover .at-art,
+.at-tile:hover .at-art,
+.at-panel:hover .at-art,
+a:hover .at-tool-art .at-art {
+  transform: translateY(-4px) scale(1.012);
+  filter: drop-shadow(0 12px 18px rgba(23, 50, 77, 0.22));
+}
+.scene-svg {
+  filter: drop-shadow(0 10px 18px rgba(23, 50, 77, 0.13));
+}
+.sc-art {
+  filter: drop-shadow(0 2px 3px rgba(23, 50, 77, 0.22));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-hero-scene .at-art {
+    animation: ill-float 9s ease-in-out infinite;
+  }
+  @keyframes ill-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .at-door .at-art,
+  .at-tile .at-art,
+  .at-panel .at-art,
+  .at-tool-art .at-art,
+  .at-subject-art .at-art {
+    transition: none;
+  }
+  .at-door:hover .at-art,
+  .at-tile:hover .at-art,
+  .at-panel:hover .at-art,
+  a:hover .at-tool-art .at-art {
+    transform: none;
+  }
+}
+@media print {
+  .at-art,
+  .scene-svg,
+  .sc-art,
+  .at-hero-scene::before {
+    filter: none;
+    animation: none;
+  }
+}
+
+/* ==== Scene depth: the drawn map and chart sit above the page ================================================
+   Same drawings, same colors; each layer gets a small shadow so road sits over grass, labels over road, and a
+   building over its own ground. Nothing here changes size or position, so maps stay aligned with their labels. */
+.sc-road {
+  filter: drop-shadow(0 1px 1px rgba(23, 50, 77, 0.28));
+}
+.sc-pill,
+.sc-road-tag {
+  filter: drop-shadow(0 1px 2px rgba(23, 50, 77, 0.3));
+}
+.sc-place,
+.sc-pin,
+.sc-compass,
+.sc-num,
+.sc-card {
+  filter: drop-shadow(0 2px 3px rgba(23, 50, 77, 0.24));
+}
+.sc-bar {
+  filter: drop-shadow(0 2px 1px rgba(23, 50, 77, 0.16));
+}
+.sc-land {
+  filter: drop-shadow(0 1px 0 rgba(23, 50, 77, 0.12));
+}
+
+/* ==== Scene mat: a drawing sits on a sheet of paper, not on the page =========================================
+   The frame is a wrapper, so the SVG keeps its viewBox and every label stays where the data put it. */
+.scene {
+  position: relative;
+  padding: 10px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(255, 255, 255, 0.95), transparent 68%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(247, 244, 236, 0.72));
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 1px 2px rgba(23, 50, 77, 0.06),
+    0 18px 34px -28px rgba(23, 50, 77, 0.6);
+}
+.scene-svg {
+  border-radius: var(--radius-md);
+}
+.scene--picture.is-crop .sc-pic,
+.sc-pic {
+  box-shadow: 0 10px 24px -18px rgba(23, 50, 77, 0.6);
+}
+@media print {
+  .scene {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+

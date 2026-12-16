@@ -1,0 +1,478 @@
+/* Family talk studio: visual conversation prompts and device-local reflection. */
+.fr-talk-studio {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.78fr) minmax(0, 1.6fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.fr-talk-art {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  overflow: hidden;
+}
+.fr-talk-illustration {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
+.fr-talk-content {
+  min-width: 0;
+}
+.fr-talk-content > h3 {
+  margin: 0 0 var(--s1);
+  font-size: clamp(1.25rem, 2.8vw, 1.8rem);
+}
+.fr-talk-content > p:not(.fr-step-tag) {
+  max-width: 58ch;
+}
+.fr-talk-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: var(--s3);
+}
+.fr-talk-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fr-talk-topic:hover {
+  border-color: var(--teal-ink);
+}
+.fr-talk-topic:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.fr-talk-topic[aria-pressed="true"] {
+  color: var(--navy);
+  background: var(--amber-tint);
+  border-color: var(--navy);
+}
+.fr-talk-symbol {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  font-size: 1rem;
+}
+.fr-talk-prompt-card {
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--amber);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.fr-talk-label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fr-talk-prompt-card p {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-read);
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.55;
+}
+.fr-talk-prompt-card .fr-talk-followup {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+}
+.fr-talk-actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+.fr-talk-note-label {
+  font-weight: 750;
+  margin-top: var(--s2);
+}
+.fr-talk-actions textarea {
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+}
+.fr-talk-actions textarea:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.fr-talk-privacy {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+@media (max-width: 46rem) {
+  .fr-talk-studio {
+    grid-template-columns: 1fr;
+  }
+  .fr-talk-art {
+    min-height: 8rem;
+    max-height: 12rem;
+  }
+  .fr-talk-illustration {
+    max-height: 11rem;
+    object-fit: contain;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr-talk-topic {
+    transition: none;
+  }
+}
+
+/* ---------- Language Lens (writing) ---------- */
+.lens {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line, #d9e1e8);
+  border-inline-start: 5px solid var(--teal-ink, #0b6e6a);
+  border-radius: var(--radius-md);
+  background: var(--surface, #fff);
+}
+.lens-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.lens h3 {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.95rem;
+}
+.lens-grid {
+  display: grid;
+  gap: 0.5rem 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.lens-groups,
+.lens-words {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lens-groups li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: center;
+  padding: 0.2rem 0;
+}
+.lens-found {
+  grid-column: 2;
+  font-size: 0.9rem;
+  color: var(--muted, #4a5b6b);
+}
+.lens-dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid #8aa0b2;
+  border-radius: 50%;
+}
+.lens-groups li.is-on .lens-dot {
+  border-color: var(--teal-ink, #0b6e6a);
+  background: var(--teal-ink, #0b6e6a);
+}
+.lens-groups li.is-on .lens-found {
+  color: var(--teal-ink, #0b6e6a);
+  font-weight: 600;
+}
+.lens-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.lens-words li {
+  padding: 0.2rem 0.6rem;
+  border: 1px dashed #8aa0b2;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+}
+.lens-words li.is-on {
+  border: 1px solid var(--teal-ink, #0b6e6a);
+  background: #e3f4f0;
+  color: #084f4c;
+  font-weight: 600;
+}
+.lens-next {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: #fff6dd;
+  color: #3b2c00;
+  font-weight: 600;
+}
+
+/* ---------- speaking: every try, side by side ---------- */
+.takes {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.take {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line, #d9e1e8);
+  border-radius: var(--radius-md);
+}
+.take.is-latest {
+  border-color: var(--teal-ink, #0b6e6a);
+  background: #f1faf8;
+}
+.take .label {
+  margin: 0 0 0.25rem;
+}
+.take audio {
+  width: 100%;
+}
+.take-check {
+  margin: 0.75rem 0;
+}
+.take-progress {
+  font-weight: 600;
+}
+
+/* ---------- Language Studio Coach & Mastery Bar inside Student Activities ---------- */
+.lp-coach-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.7rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #fffdf7 0%, #f2f8f8 100%);
+  border: 1.5px solid #c9dfe3;
+}
+.lp-coach-orb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.lp-coach-orb svg,
+.lp-coach-orb canvas {
+  width: 68px;
+  height: 68px;
+}
+.lp-coach-msg {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #17324d;
+  line-height: 1.4;
+}
+.lp-step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.lp-pips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.4rem;
+}
+.lp-pips li {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: #d7e3e8;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.lp-pips li.is-current {
+  background: #17324d;
+  transform: scale(1.25);
+}
+.lp-pips li.is-right {
+  background: #0b6e6a;
+}
+.lp-pips li.is-tried {
+  background: #e09a2b;
+}
+.lp-strategy-hint {
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: #fff9eb;
+  border: 1px solid #f0d79a;
+}
+.lp-strategy-hint summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #17324d;
+}
+.lp-strategy-hint p {
+  margin: 0.35rem 0 0;
+  color: #17324d;
+}
+.lp-connectors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+.lp-connectors-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #17324d;
+  margin-inline-end: 0.25rem;
+}
+.lp-conn-chip {
+  min-height: 38px;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #0b6e6a;
+  background: #ffffff;
+  color: #0b5a57;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.lp-conn-chip:hover,
+.lp-conn-chip:focus-visible {
+  background: #0b6e6a;
+  color: #ffffff;
+}
+.lp-done-coach {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+.lp-done-growth {
+  font-weight: 700;
+  color: #0b5a57;
+}
+
+/* ── Home "Try it now" (lp/assets/tryit.js). Palette tokens only; motion is transform/opacity and opt-in. ── */
+.tryit {
+  padding: 1.25rem;
+  margin-block: 1.25rem;
+}
+.tryit h2 {
+  margin-top: 0;
+}
+.tryit-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin: 0.5rem 0;
+}
+.tryit-luma {
+  background: var(--teal-tint);
+  color: var(--link);
+  border-radius: var(--radius-pill);
+  padding: 0.15rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.tryit-gloss {
+  margin: 0 0 0.5rem;
+  color: var(--harbor-700);
+}
+.tryit-small {
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+}
+.tryit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 0.75rem;
+}
+.tryit-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+.tryit-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.9rem 0.5rem;
+  background: var(--surface-2);
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tryit-choice svg {
+  width: 44px;
+  height: 44px;
+}
+.tryit-choice:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+.tryit-choice.is-miss {
+  border-style: dashed;
+  background: var(--amber-tint);
+}
+.tryit-win {
+  background: var(--amber-tint);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.tryit-win p {
+  margin: 0;
+  color: var(--navy);
+}
+.tryit-burst {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow:
+    0.9rem -0.5rem 0 -0.3rem var(--amber),
+    -0.8rem -0.6rem 0 -0.35rem var(--coral);
+  flex: none;
+}
+.tryit-burst--big {
+  width: 1.8rem;
+  height: 1.8rem;
+}

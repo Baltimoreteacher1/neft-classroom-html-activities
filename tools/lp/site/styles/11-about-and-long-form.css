@@ -1,0 +1,407 @@
+/* ---- About and long-form articles ---- */
+.at-article {
+  max-width: 62rem;
+}
+.at-art-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: var(--s4);
+  padding-block: var(--s4);
+  border-block-start: 1px solid var(--line);
+}
+.at-art-sec h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.at-art-body > :last-child {
+  margin-bottom: 0;
+}
+.at-pull {
+  margin: 0 0 var(--s3);
+  padding-inline-start: var(--s3);
+  border-inline-start: 6px solid var(--write-bright);
+}
+.at-pull p {
+  margin: 0;
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.1rem);
+  line-height: 1.3;
+  color: var(--text);
+}
+.at-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s3);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--paper-step);
+}
+.at-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s3);
+  border-block-start: 6px solid var(--listen-bright);
+}
+.at-facts li:nth-child(2) {
+  border-block-start-color: var(--speak-bright);
+}
+.at-facts li:nth-child(3) {
+  border-block-start-color: var(--write-bright);
+}
+.at-facts strong {
+  font: 700 var(--fs-lg) var(--font-display-atlas);
+}
+.at-facts span {
+  color: var(--muted);
+}
+.at-editorial .toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+.at-editorial .toc a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+.at-editorial h2 {
+  font-size: var(--display-md);
+  letter-spacing: -0.025em;
+  scroll-margin-top: 90px;
+}
+@media (max-width: 48rem) {
+  .at-art-sec {
+    grid-template-columns: 1fr;
+    gap: var(--s1);
+  }
+}
+
+/* ---- Home: three doors ---- */
+.at-doors {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.at-door {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  grid-column: span 4;
+  border-radius: var(--radius-xl);
+  background: var(--paper-sky);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.at-door:hover {
+  transform: translateY(-3px);
+}
+.at-door--student {
+  background: var(--paper-warm);
+}
+.at-door--plan {
+  background: var(--paper-blush);
+}
+.at-door-art {
+  display: block;
+  margin-block-end: var(--s1);
+}
+.at-door-art img {
+  inline-size: 100%;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+  background: var(--paper-deep);
+}
+.at-door h2,
+.at-door p {
+  margin-inline: var(--s3);
+}
+.at-door h2 {
+  margin-block: 0;
+  font-size: var(--display-md);
+}
+.at-door p {
+  margin-block: 0;
+  color: var(--text-secondary);
+}
+.at-door .at-go {
+  margin-block: auto var(--s3);
+  padding-top: var(--s2);
+}
+@media (max-width: 52rem) {
+  /* One track, not twelve: eleven empty gaps outgrow a phone at large text sizes. */
+  .at-doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-door:nth-child(n) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* ---- Style guide ---- */
+.at-sg-domains {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--s3);
+}
+.at-sg-domain {
+  padding: var(--s3);
+  border-radius: var(--radius-md);
+  background: var(--room-soft);
+  border: 1px solid color-mix(in srgb, var(--room) 24%, transparent);
+}
+.at-sg-domain .atlas-domain-tag {
+  background: var(--surface);
+}
+.at-swatch-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--s2);
+}
+.at-swatch .swatch {
+  block-size: 3rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(23, 50, 77, 0.2);
+}
+.at-swatch p {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+.at-sg-band {
+  padding: var(--s4);
+  border-radius: 16px 16px 0 0;
+}
+.at-sg-edge {
+  block-size: 56px;
+  margin-bottom: var(--s3);
+  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+}
+.at-sg-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--s3);
+}
+.at-sg-pair > * {
+  padding: var(--s3);
+}
+.at-sg-read {
+  max-width: 38rem;
+  font-family: var(--font-read);
+  font-size: 1.2rem;
+  line-height: 1.75;
+}
+.at-sg-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--s3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.at-sg-states li {
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--paper-step);
+}
+.at-sg-states p {
+  margin: var(--s1) 0 0;
+}
+.at-sg-choices {
+  display: grid;
+  gap: var(--s2);
+  max-width: 34rem;
+}
+
+/* ---- motion, forced colours, print ---- */
+@media (prefers-reduced-motion: reduce) {
+  .at-row,
+  .at-tile,
+  .at-domain,
+  .at-subject,
+  .at-door,
+  .at-chapter-card,
+  .at-shelf-row,
+  .at-panel-art,
+  .choice,
+  .btn,
+  .at-stop-n {
+    transition: none;
+  }
+  .at-row:hover,
+  .at-tile:hover,
+  .at-domain:hover,
+  .at-subject:hover,
+  .at-door:hover,
+  .at-chapter-card:hover,
+  .at-shelf-row:hover,
+  .at-panel:hover .at-panel-art,
+  .choice:hover:not(:disabled),
+  .btn:hover,
+  .btn:active,
+  .at-stop.has-units:hover .at-stop-n {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .at-row,
+  .at-tile,
+  .at-domain,
+  .at-skill,
+  .at-subject,
+  .at-door,
+  .at-chapter-card,
+  .at-panel,
+  .at-tool-row.is-flagship,
+  .choice,
+  .btn {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  .at-stop.has-units .at-stop-n {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+@media print {
+  .at-hero {
+    background: #fff !important;
+    padding: 0;
+  }
+  .at-hero--noprint,
+  .at-hero-scene,
+  .at-hero .breadcrumb,
+  .site-footer::before {
+    display: none !important;
+  }
+  .at-hero :is(h1, p, em, a, li, .atlas-eyebrow, .at-lede) {
+    color: #000 !important;
+  }
+  .at-hero-grid {
+    padding-block: 0 var(--s2);
+  }
+  .site-footer {
+    background: #fff;
+    color: #000;
+  }
+  .site-footer h2,
+  .site-footer a,
+  .site-footer .disclaimer {
+    color: #000;
+  }
+  .at-rail,
+  .at-pager {
+    display: none;
+  }
+}
+
+/* Anonymous activity counts: the opt-out button and its status line. shared/signals/client.js sets data-state. */
+.signals-toggle {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.signals-toggle[aria-pressed="false"] {
+  background: transparent;
+}
+/* The footer is dark in every theme; a light button face would put light text on white. */
+.site-footer .signals-toggle {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+[data-signals-toggle]:not([data-state]) {
+  display: none;
+}
+[data-signals-toggle]:not([data-state="on"]) [data-show="on"],
+[data-signals-toggle]:not([data-state="off"]) [data-show="off"],
+[data-signals-toggle]:not([data-state="browser"]) [data-show="browser"],
+[data-signals-status]:not([data-state="on"]) [data-show="on"],
+[data-signals-status]:not([data-state="off"]) [data-show="off"],
+[data-signals-status]:not([data-state="browser"]) [data-show="browser"] {
+  display: none;
+}
+.signals-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  margin-block: var(--s2);
+}
+
+/* Large text and long words reflow instead of pushing the page wide (WCAG 1.4.10; the access profile goes to 175%). */
+main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
+  overflow-wrap: anywhere;
+}
+.at-row-main,
+.at-shelf-row,
+.at-ledger,
+.at-hero-grid > * {
+  min-width: 0;
+}
+/* ---------- Family Resources Hub & Conference Kit (Publisher Grade) ---------- */
+.fr-root {
+  display: grid;
+  gap: var(--s4);
+}
+.fr-root [hidden] {
+  display: none !important;
+}
+.fr-root[data-fr-view="en"] .fr-es {
+  display: none;
+}
+.fr-root[data-fr-view="es"] .fr-en {
+  display: none;
+}
+.fr-root[data-fr-view="bilingual"] .fr-bi {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+.fr-root[data-fr-view="bilingual"] .fr-bi .fr-es {
+  font-size: max(0.9em, 0.8125rem);
+  color: var(--muted);
+  font-weight: 400;
+}
+.btn-primary .fr-bi .fr-es,
+.fr-seg-btn[aria-pressed="true"] .fr-bi .fr-es,
+.fr-both-btn[aria-pressed="true"] .fr-bi .fr-es,
+.fr-stepper-btn[aria-current="step"] .fr-bi .fr-es,
+/* The both-languages view mutes Spanish with a more specific rule; on a filled button that fails contrast. */
+.fr-root[data-fr-view="bilingual"] .btn-primary .fr-bi .fr-es,
+.fr-root[data-fr-view="bilingual"] .fr-seg-btn[aria-pressed="true"] .fr-bi .fr-es,
+.fr-root[data-fr-view="bilingual"] .fr-both-btn[aria-pressed="true"] .fr-bi .fr-es,
+.fr-root[data-fr-view="bilingual"] .fr-stepper-btn[aria-current="step"] .fr-bi .fr-es {
+  color: inherit;
+  opacity: 0.9;
+}
+

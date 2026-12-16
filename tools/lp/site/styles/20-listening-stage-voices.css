@@ -1,0 +1,421 @@
+/* Listening Stage: who is talking, how to listen, and which line is playing. */
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.cast-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.4rem 0.8rem 0.4rem 0.45rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.cast-card.is-talking {
+  border-color: var(--teal-ink);
+  background: var(--teal-tint);
+}
+.cast-av {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.cast-c1 .cast-av {
+  outline: 2px solid var(--teal-ink);
+  outline-offset: 2px;
+}
+.cast-c2 .cast-av {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+.cast-c3 .cast-av {
+  outline: 2px dotted var(--teal-ink);
+  outline-offset: 2px;
+}
+.cast-c4 .cast-av {
+  outline: 2px dotted var(--coral);
+  outline-offset: 2px;
+}
+.cast-c5 .cast-av {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.cast-text {
+  min-width: 0;
+}
+.cast-name {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.cast-role {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.cast-wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  margin-inline-start: 0.2rem;
+  color: var(--teal-ink);
+  opacity: 0.3;
+}
+.cast-wave i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background: currentColor;
+}
+.cast-wave i:nth-child(2) {
+  height: 65%;
+}
+.cast-wave i:nth-child(3) {
+  height: 40%;
+}
+.cast-card.is-talking .cast-wave {
+  opacity: 1;
+}
+.listen-plan {
+  display: grid;
+  gap: var(--s1);
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.listen-plan li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.listen-plan li.is-now {
+  border-color: var(--teal-ink);
+  background: var(--teal-tint);
+}
+.listen-plan li > span:last-child {
+  min-width: 0;
+}
+.pass-n {
+  flex: none;
+  width: 1.65rem;
+  height: 1.65rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.listen-plan li.is-now .pass-n {
+  background: var(--teal-ink);
+}
+.stage-controls {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.stage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+}
+.stage-row .label {
+  margin: 0;
+  font-weight: 600;
+}
+.stage-voice-note {
+  margin: 0;
+  min-height: 1.3em;
+}
+.line-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.line-dot {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.line-dot:hover {
+  border-color: var(--teal-ink);
+}
+.line-dot.is-current {
+  border-color: var(--teal-ink);
+  background: var(--teal-tint);
+}
+.line-dot.is-proof {
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px var(--success-tint);
+}
+.now-speaking {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--teal-ink);
+}
+
+/* Prove it: tap the sentence that shows the answer. */
+.sentence {
+  border-radius: var(--radius-xs);
+  transition: background-color 0.15s ease;
+}
+.sentence.speaking-now,
+.t-line.speaking-now {
+  background: var(--teal-tint);
+}
+.sentence.is-proof {
+  background: var(--success-tint);
+  box-shadow: inset 3px 0 0 var(--success);
+}
+.sentence.is-miss {
+  background: var(--error-tint);
+}
+.sentence.hl {
+  background: var(--amber-tint);
+}
+.passage.proving .sentence {
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 var(--line-strong);
+}
+.passage.proving .sentence:hover,
+.passage.highlighting .sentence:hover {
+  background: var(--teal-tint);
+}
+.passage.highlighting .sentence {
+  cursor: pointer;
+}
+.t-line {
+  margin: 0 0 var(--s1);
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-sm);
+}
+.t-line.is-proof {
+  background: var(--success-tint);
+  box-shadow: inset 3px 0 0 var(--success);
+}
+.prove {
+  margin-top: var(--s2);
+  padding: var(--s2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.prove p {
+  margin: 0 0 var(--s1);
+}
+.prove .btn-row {
+  margin: 0 0 var(--s1);
+}
+.prove-msg {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Finished: the summary takes the width of the practice area, not the question column. */
+.practice:has(.done-card:not([hidden])) .practice-shell.split {
+  grid-template-columns: minmax(0, 1fr);
+}
+.practice:has(.done-card:not([hidden])) .practice-shell.split .source {
+  position: static;
+  max-height: none;
+}
+
+/* Language report at the end of a set. */
+.lang-report {
+  margin: var(--s3) auto 0;
+  padding: var(--s3);
+  max-width: 46rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: start;
+}
+.lang-report h3 {
+  margin-top: 0;
+}
+.lr-bands,
+.lr-facts {
+  display: grid;
+  gap: var(--s1);
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+}
+/* One level per row: the name and the count share a line, the meter fills the line below. A three-column row
+   collapsed the bar to zero width inside the finished card, where the column is narrow. */
+.lr-bands li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem var(--s2);
+  align-items: baseline;
+}
+.lr-bands .lr-meter {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.lr-name {
+  font-weight: 600;
+}
+.lr-meter {
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.lr-meter > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal-ink);
+}
+.lr-num {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lr-next {
+  margin: 0 0 var(--s2);
+}
+.lr-facts {
+  font-size: var(--fs-sm);
+}
+
+/* Speaking recorder: think time, the countdown ring and the live level bar. */
+.rec-stage {
+  margin-top: var(--s2);
+}
+.rec-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.rec-timer > div:last-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.rec-timer .ring {
+  --p: 100;
+  position: relative;
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--teal-ink) calc(var(--p) * 1%), var(--line) 0);
+}
+.rec-timer .ring::before {
+  content: "";
+  position: absolute;
+  inset: 0.4rem;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.rec-timer .ring .countdown {
+  position: relative;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rec-timer.is-rec .ring {
+  background: conic-gradient(var(--error) calc(var(--p) * 1%), var(--line) 0);
+}
+.mic-level {
+  display: block;
+  max-width: 20rem;
+  height: 0.6rem;
+  margin: 0.4rem 0;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.mic-level span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+  transition: width 0.1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sentence,
+  .mic-level span {
+    transition: none;
+  }
+}
+
+/* Writing plan: the organizer fields, two to a row where the plan has pairs. */
+.organizer {
+  display: grid;
+  gap: var(--s2);
+}
+.organizer .field {
+  margin: 0;
+}
+@media (min-width: 48rem) {
+  .organizer[data-organizer="claim-reasons"],
+  .organizer[data-organizer="compare"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.q-tools {
+  margin: 0 0 var(--s1);
+}
+.teacher-note {
+  font-size: var(--fs-sm);
+}
+
+@media print {
+  .lp-vocab {
+    break-inside: avoid;
+    border: 1px solid #000;
+  }
+  .lp-vocab-hear,
+  .lp-vocab-lede {
+    display: none;
+  }
+  .prove,
+  .listen-plan {
+    display: none;
+  }
+}
+

@@ -1,0 +1,378 @@
+/* practice stepper */
+.step-hidden {
+  display: none;
+}
+.stepper {
+  margin-bottom: var(--s2);
+}
+.stepper .step-nav {
+  margin-top: var(--s2);
+}
+.items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--s3);
+}
+.rec-stage audio {
+  width: 100%;
+  margin-block: var(--s1);
+}
+.transcript .line.speaking-now {
+  display: inline;
+}
+@media print {
+  .step-hidden,
+  .items[hidden] {
+    display: grid !important; /* !important (documented): paper always shows every item, whatever the screen step */
+  }
+  .stepper,
+  .done-card,
+  .feedback,
+  .recorder {
+    display: none !important; /* !important (documented): interactive-only parts never print */
+  }
+  details.accordion:not(.answer-key) > .body {
+    display: block;
+  }
+}
+
+/* ===== Premium layer (2026-11-27): task tiles, My class, Quick Find, card depth ===== */
+.card {
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+.card:has(.card-link:hover) {
+  transform: translateY(-2px);
+}
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.4em;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 var(--fs-xs) / 1.6 var(--font-ui);
+  text-align: center;
+}
+.kbd-hint {
+  margin-top: var(--s1);
+}
+
+/* task tiles: "What do you need right now?" */
+
+/* My class */
+.my-class {
+  margin-top: var(--s5);
+  border-color: var(--line-strong);
+  scroll-margin-top: 6rem;
+}
+.my-class.is-set {
+  border-color: var(--success);
+}
+.my-class-head {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  margin-bottom: var(--s2);
+}
+.my-class-head h2 {
+  margin: 0;
+}
+.my-class-head p {
+  margin: 4px 0 0;
+}
+.my-class-grid {
+  display: grid;
+  gap: 0 var(--s2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+.my-class [data-class-status] {
+  flex: 1 1 16rem;
+}
+.class-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--s2);
+  margin: 0 0 var(--s2);
+  padding: 10px var(--s2);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--success-tint);
+  color: var(--text);
+}
+.class-bar a {
+  font-weight: 600;
+}
+.class-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+/* Quick Find */
+dialog.modal.palette {
+  width: min(40rem, calc(100vw - 2rem));
+  margin-top: 12vh;
+  overflow: hidden;
+}
+.palette-field {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.palette-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 var(--fs-md) var(--font-ui);
+}
+.palette-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.palette-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--s1);
+  max-height: min(60vh, 28rem);
+  overflow: auto;
+}
+.palette-head {
+  padding: 6px var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.palette-list [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 10px var(--s2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.palette-list [role="option"][aria-selected="true"] {
+  background: var(--teal-tint);
+  box-shadow: inset 3px 0 0 var(--teal-ink);
+}
+.palette-list a {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.palette-t {
+  font-weight: 600;
+}
+.palette-d {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-k {
+  flex: none;
+}
+.palette-list .empty {
+  display: block;
+  padding: var(--s3) var(--s2);
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.palette-list .empty::before {
+  content: none;
+}
+.palette-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0;
+  padding: 10px var(--s3);
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .card:has(.card-link:hover) {
+    transform: none;
+  }
+}
+@media print {
+  .class-bar,
+  .kbd-hint {
+    display: none;
+  }
+}
+
+/* Activity Builder accent swatches */
+.swatches {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--s2);
+}
+.swatches legend {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: var(--s1);
+}
+.swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: var(--navy);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
+}
+.swatch:hover {
+  transform: scale(1.08);
+}
+.swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
+}
+.swatch:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Projecting a tool result ([data-project-target]): a clean, large, centered slide */
+.projecting {
+  background: var(--surface);
+  color: var(--text);
+  padding: clamp(1.5rem, 5vw, 4rem) !important;
+  overflow: auto;
+  font-size: 1.35em;
+}
+.projecting:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+}
+.projecting:fullscreen > * {
+  width: min(70rem, 100%);
+  margin-inline: auto;
+}
+.projecting::backdrop {
+  background: var(--surface);
+}
+.fg-actions {
+  justify-content: flex-end;
+  margin-bottom: var(--s1);
+}
+
+/* practice playlists (teacher maker + student page) and My practice */
+.pl-pick {
+  max-height: 28rem;
+  overflow-y: auto;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.pl-group + .pl-group {
+  margin-top: var(--s2);
+}
+.pl-group .label {
+  font-weight: 700;
+  margin: var(--s1) 0;
+}
+.pl-order,
+.pl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.pl-row {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pl-num {
+  flex: 0 0 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+.pl-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pl-row .btn-row {
+  margin: 0;
+}
+.pl-link {
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.pl-item[aria-current="step"] {
+  border-color: var(--primary);
+  box-shadow: inset 4px 0 0 var(--primary);
+}
+.pl-item.is-done .pl-link {
+  color: var(--text);
+}
+.pl-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  align-items: center;
+}
+.mine-stats .card {
+  text-align: center;
+}
+.mine-table th[scope="row"] {
+  font-weight: 400;
+}
+.mine-table th[scope="row"] a {
+  font-weight: 700;
+}
+@media print {
+  .pl-item[aria-current="step"] {
+    box-shadow: none;
+  }
+  .pl-pick {
+    max-height: none;
+  }
+}
+

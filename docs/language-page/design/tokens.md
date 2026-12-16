@@ -1,7 +1,11 @@
 # Front-layer tokens
 
-One token set, in the first `:root` block of `lp/assets/site.css`, plus the Atlas block that
-`tools/sync-atlas.mjs` copies from `engine/design/atlas.css` (between the `atlas:begin` and `atlas:end` markers;
+`lp/assets/site.css` is generated: `node tools/lp/build-site.mjs` joins the ordered partials in
+`tools/lp/site/styles/` (each under 500 lines) and `--check` fails when the served file is stale. Edit the partials,
+never `site.css`.
+
+One token set, in the first `:root` block (`tools/lp/site/styles/00-tokens-base-header.css`), plus the Atlas block that
+`tools/sync-atlas.mjs` copies from `engine/design/atlas.css` into `05-atlas.css` (between the `atlas:begin` and `atlas:end` markers;
 edit `atlas.css` and re-run the sync, never the copy). `/styleguide/` shows them in use.
 
 Themes (`data-a11y-theme` = dark, contrast, calm and so on) remap the colour roles onto the shared access profile

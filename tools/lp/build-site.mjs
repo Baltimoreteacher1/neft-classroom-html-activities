@@ -42,6 +42,18 @@ const write = (abs, content) => {
   fs.mkdirSync(path.dirname(abs), { recursive: true });
   fs.writeFileSync(abs, content);
 };
+// lp/assets/site.css is generated: the ordered partials in tools/lp/site/styles/ joined as they are (no separator,
+// no header), so each partial stays under 500 lines. Written first, because the hash below and layout.mjs read it.
+const STYLES = path.join(ROOT, "tools/lp/site/styles");
+write(
+  path.join(OUT, "assets/site.css"),
+  fs
+    .readdirSync(STYLES)
+    .filter((f) => f.endsWith(".css"))
+    .sort()
+    .map((f) => fs.readFileSync(path.join(STYLES, f), "utf8"))
+    .join(""),
+);
 // The practice index is a Luma module, so it is written before routes.mjs hashes the Luma files into page URLs.
 write(path.join(ROOT, INDEX_FILE), indexText(practiceIndex(data)));
 const { packsForBuild } = await import("./site/strategies.mjs");

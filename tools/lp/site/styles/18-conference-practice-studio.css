@@ -1,0 +1,449 @@
+/* At the meeting */
+.cn-mic {
+  display: block;
+  margin-top: 0.35rem;
+  font-style: italic;
+}
+.cn-meet {
+  display: grid;
+  gap: var(--s2);
+}
+.cn-meet-card {
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.cn-meet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  min-height: 56px;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: #ffffff;
+  cursor: pointer;
+  list-style: none;
+}
+.cn-meet-head::-webkit-details-marker {
+  display: none;
+}
+.cn-meet-head::after {
+  content: "+";
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.cn-meet-card[open] > .cn-meet-head {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.cn-meet-card[open] > .cn-meet-head::after {
+  content: "−";
+}
+.cn-meet-head .cn-teacher-role,
+.cn-meet-head .cn-teacher-when {
+  color: #e6edf3;
+}
+.cn-meet-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  font-size: var(--fs-md);
+}
+.cn-meet-count {
+  margin-inline-start: auto;
+  font-weight: 800;
+}
+.cn-meet-body {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s2);
+}
+.cn-q-notes {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding-inline-start: 1.4rem;
+}
+.cn-q-note {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--line);
+}
+.cn-q {
+  margin: 0;
+  font-weight: 700;
+}
+.cn-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cn-quick-btn {
+  min-height: 44px;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cn-quick-btn[aria-pressed="true"] {
+  color: #ffffff;
+}
+.cn-quick--good[aria-pressed="true"] {
+  border-color: var(--success);
+  background: var(--success);
+}
+.cn-quick--growing[aria-pressed="true"] {
+  border-color: var(--teal-ink);
+  background: var(--teal-ink);
+}
+.cn-quick--help[aria-pressed="true"] {
+  border-color: var(--error);
+  background: var(--error);
+}
+.cn-quick--follow[aria-pressed="true"] {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+.cn-quick-btn[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.cn-note {
+  width: 100%;
+  min-height: 48px;
+  resize: vertical;
+  font: inherit;
+}
+.cn-cues {
+  display: grid;
+  gap: var(--s1);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.cn-cue {
+  display: grid;
+  gap: 0.3rem;
+}
+.cn-cue label {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.cn-ref > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+.cn-ref > summary::-webkit-details-marker {
+  display: none;
+}
+.cn-ref > summary h4 {
+  display: inline;
+}
+.cn-ref > summary::after {
+  content: " +";
+  font-weight: 800;
+  color: var(--teal-ink);
+}
+.cn-ref[open] > summary::after {
+  content: " −";
+}
+
+/* Summary */
+.cn-summary {
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--s2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cn-summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+@media print {
+  .cn-meet-card {
+    break-inside: avoid;
+    border: 1px solid #444;
+  }
+  .cn-meet-card:not([open]) > .cn-meet-body {
+    display: grid;
+  }
+  .cn-meet-head {
+    background: #fff;
+    color: #000;
+    border-bottom: 1.5px solid #000;
+  }
+  .cn-meet-head::after,
+  .cn-ref > summary::after {
+    display: none;
+  }
+  .cn-meet-head .cn-teacher-role,
+  .cn-meet-head .cn-teacher-when {
+    color: #000;
+  }
+  .cn-quick-btn {
+    min-height: auto;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid #888;
+    background: #fff;
+    color: #000;
+  }
+  .cn-quick-btn[aria-pressed="true"] {
+    border: 2px solid #000;
+    background: #fff;
+    color: #000;
+  }
+  .cn-note {
+    border: 1px solid #666;
+    background: #fff;
+    color: #000;
+  }
+  .cn-teacher {
+    background: #fff;
+    border-color: #444;
+  }
+}
+@media (max-width: 34rem) {
+  .cn-quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Conference kit: scores and grades (i-Ready placements, class grade, score questions). */
+.cn-score-grid {
+  display: grid;
+  gap: var(--s2);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 44rem) {
+  .cn-score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cn-class-grade {
+    grid-column: 1 / -1;
+  }
+}
+.cn-score-card {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: var(--s2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.cn-score-card legend {
+  padding: 0 0.3rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+.cn-score-card select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.cn-place-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.cn-place {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: var(--fs-sm);
+}
+.cn-place strong {
+  display: block;
+}
+.cn-place-dot {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: 0.2rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--navy);
+}
+.cn-place--green .cn-place-dot {
+  background: var(--success);
+}
+.cn-place--amber .cn-place-dot {
+  background: var(--amber);
+}
+.cn-place--coral .cn-place-dot {
+  background: var(--coral);
+}
+.cn-score-qs h4 {
+  margin: 0 0 var(--s1);
+}
+.cn-score-recall {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  font-size: var(--fs-sm);
+}
+@media print {
+  .cn-score-card select {
+    appearance: none;
+    border: none;
+    border-bottom: 1.5px solid #000;
+    border-radius: 0;
+    background: #fff;
+  }
+}
+
+
+/* ==== Practice Studio v2 (tools/lp/site/scenes.mjs, lp/assets/practice.js) ==================================
+   Scenes: drawn pictures a task points at. Colors are tokens, so the access themes and dark mode recolor them. */
+.scene {
+  margin: 0 0 var(--s2);
+}
+.scene-svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  block-size: auto;
+  margin-inline: auto;
+  font-family: var(--font-display-atlas);
+}
+.scene--picture {
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+.scene--picture.is-crop .sc-pic {
+  inline-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 28rem;
+  margin-inline: auto;
+}
+.sc-pic-title {
+  margin: 0 0 var(--s1);
+  font-family: var(--font-display-atlas);
+  font-weight: 700;
+  text-align: center;
+}
+.sc-pic {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+}
+.sc-bg {
+  fill: var(--surface-2);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.sc-title {
+  fill: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+}
+.sc-grid {
+  stroke: var(--viz-grid, var(--line));
+  stroke-width: 1.5;
+}
+.sc-axis {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.sc-tick,
+.sc-label,
+.sc-fact,
+.sc-caption,
+.sc-footer {
+  fill: var(--text);
+  font-size: 16px;
+}
+.sc-label,
+.sc-caption {
+  font-weight: 600;
+}
+.sc-caption {
+  font-size: 17px;
+}
+.sc-val {
+  fill: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+}
+.sc-row {
+  font-size: 18px;
+}
+.sc-footer {
+  font-weight: 700;
+}
+.sc-bar.sc-tone-0 {
+  fill: var(--viz-2, #1fa6a2);
+}
+.sc-bar.sc-tone-1 {
+  fill: var(--viz-5, #4c8fd6);
+}
+.sc-bar.sc-tone-2 {
+  fill: var(--viz-4, #f2c15b);
+}
+.sc-bar.sc-tone-3 {
+  fill: var(--viz-3, #f2765a);
+}
+.sc-ico {
+  color: var(--text);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sc-tone-ico-0 {
+  color: var(--listen-ink);
+}
+.sc-tone-ico-1 {
+  color: var(--read-ink);
+}
+.sc-tone-ico-2 {
+  color: var(--speak-ink);
+}
+.sc-tone-ico-3 {
+  color: var(--write-ink);
+}
+.sc-card {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+.sc-num {
+  fill: var(--room, var(--navy));
+}
+.sc-num-t {
+  fill: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+.sc-arrow {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

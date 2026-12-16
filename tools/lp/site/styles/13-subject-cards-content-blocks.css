@@ -1,0 +1,346 @@
+/* Subject Cards & Content Blocks */
+.fr-grade-callout {
+  padding: var(--s2) var(--s3);
+  background: var(--amber-tint);
+  border-inline-start: 5px solid var(--amber);
+  border-radius: var(--radius-sm);
+}
+.fr-grade-callout {
+  margin: 0 0 var(--s2);
+  font-size: var(--fs-sm);
+}
+.fr-card-grid {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 46rem) {
+  .fr-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 68rem) {
+  .fr-card-grid:not(.fr-card-grid--2) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.fr-card,
+.fr-panel,
+.fr-mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--teal-ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.fr-card--navy {
+  border-top-color: var(--navy);
+}
+.fr-card--amber {
+  border-top-color: var(--amber);
+}
+.fr-card--green {
+  border-top-color: var(--success);
+}
+.fr-card--coral {
+  border-top-color: var(--coral);
+}
+.fr-card--warm {
+  border-top-color: var(--teal-ink);
+  background: var(--surface-2);
+}
+.fr-card h3,
+.fr-panel h3 {
+  font-size: var(--fs-md);
+  margin: 0;
+}
+.fr-card p {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.fr-details {
+  margin-top: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 0.4rem 0.75rem;
+}
+.fr-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--teal-ink);
+}
+.fr-details ul {
+  margin: var(--s1) 0 var(--s1);
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--fs-sm);
+}
+.fr-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+}
+.fr-btn-row--sm {
+  gap: var(--s1);
+}
+.btn-sm {
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  font-size: var(--fs-sm);
+}
+.fr-two-col {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 48rem) {
+  .fr-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Interactive Home Routine Checklist & Reading Cards */
+.fr-check-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s2);
+}
+.fr-step-check {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--s2);
+  align-items: start;
+  padding: var(--s2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+}
+.fr-step-check input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--teal-ink);
+  margin-top: 2px;
+}
+.fr-step-check.is-checked {
+  background: var(--success-tint);
+  border-color: var(--success);
+}
+.fr-step-time {
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  font-weight: 800;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.fr-routine-done {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--success-tint);
+  border: 1.5px solid var(--success);
+  color: var(--success);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.fr-prompt-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s2);
+}
+.fr-prompt-cards li {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+.fr-phase-pill {
+  width: fit-content;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--amber-tint);
+  color: var(--navy);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.fr-subblock {
+  display: grid;
+  gap: var(--s2);
+}
+.fr-subblock h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.fr-quote {
+  font-family: var(--font-read);
+  font-weight: 600;
+  font-size: var(--fs-base);
+  margin: 0;
+}
+
+/* Interactive Message Builder */
+.fr-msg-fill {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  background: var(--teal-tint);
+  border: 1.5px solid var(--teal-ink);
+  border-radius: var(--radius);
+}
+.fr-msg-fill-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--navy);
+}
+.fr-msg-body {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s2);
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+
+/* Glossary & Practice Band */
+.fr-glossary {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 48rem) {
+  .fr-glossary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.fr-glossary-item {
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.fr-glossary-item dt {
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 0.25rem;
+}
+.fr-glossary-item dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+/* ---------- Family–Teacher Conference Kit (4 steps + print) ---------- */
+.fr-conf-root input[type="checkbox"] {
+  inline-size: 24px;
+  block-size: 24px;
+  min-inline-size: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #247b83;
+}
+.fr-conf-root label:has(> input[type="checkbox"]) {
+  min-block-size: 48px;
+  padding-block: 10px;
+}
+.fr-take-actions .fr-both-btn[aria-pressed="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+.fr-ico {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.fr-ico--lg {
+  width: 56px;
+  height: 56px;
+}
+.fr-ico--face {
+  width: 64px;
+  height: 64px;
+}
+.fr-print-only {
+  display: none;
+}
+
+/* The four steps, in pictures */
+.fr-flow-wrap {
+  display: grid;
+  gap: var(--s2);
+}
+.fr-flow-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.fr-flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 52rem) {
+  .fr-flow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.fr-flow-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: var(--s3) var(--s2) var(--s2);
+  text-align: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+.fr-flow-ico .fr-ico {
+  width: 64px;
+  height: 64px;
+}
+.fr-flow-n {
+  position: absolute;
+  top: 0.55rem;
+  inset-inline-start: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.fr-flow-text {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+

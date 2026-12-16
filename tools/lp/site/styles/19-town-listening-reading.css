@@ -1,0 +1,480 @@
+/* the town is drawn like the illustration library: grass, gray roads with a curb, labels on white tags */
+.sc-land {
+  fill: #d6ebc4;
+  stroke: #a9cc92;
+  stroke-width: 2;
+}
+.sc-road {
+  fill: #5b6472;
+  stroke: #e6e0d2;
+  stroke-width: 3;
+}
+.sc-road-tag {
+  fill: #5b6472;
+}
+.sc-pill {
+  fill: #fff;
+  stroke: rgb(28 47 74 / 0.22);
+  stroke-width: 1;
+}
+.sc-road-line {
+  stroke: var(--amber, #f2c15b);
+  stroke-width: 2;
+  stroke-dasharray: 10 8;
+}
+.sc-road-label {
+  fill: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.sc-cross {
+  fill: #fff;
+}
+.sc-lot {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.sc-place-label {
+  fill: #24323f;
+  font-size: 13px;
+  font-weight: 700;
+}
+.is-marked .sc-lot {
+  fill: rgb(253 243 220 / 0.7);
+  stroke: var(--write-fill);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+.sc-pin rect {
+  fill: var(--navy);
+}
+.sc-pin text {
+  fill: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.sc-compass circle {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.sc-compass path {
+  fill: var(--speak-fill);
+}
+.sc-compass text {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+}
+.sc-side-head {
+  fill: var(--room-soft, var(--teal-tint));
+}
+.sc-side-1 .sc-side-head {
+  fill: var(--amber-tint, #fdf3dc);
+}
+.sc-side-2 .sc-side-head {
+  fill: var(--paper-blush, #fbe6dd);
+}
+.sc-side-label {
+  fill: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+}
+.sc-bullet {
+  fill: var(--room, var(--teal-ink));
+  font-weight: 800;
+}
+@media print {
+  .sc-bg {
+    fill: #fff;
+  }
+}
+
+/* ==== Listening Stage, Prove it, language report, class voices (lp/assets/listen-stage.js, practice.js) ==== */
+/* one color per speaker (class, not a style attribute: the page CSP forbids inline styles) */
+.cast-c0 { --cast: var(--viz-2); }
+.cast-c1 { --cast: var(--viz-3); }
+.cast-c2 { --cast: var(--viz-5); }
+.cast-c3 { --cast: var(--viz-1); }
+.cast-c4 { --cast: var(--viz-6); }
+.cast-c5 { --cast: var(--viz-4); }
+.listen-stage .cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin: var(--s2) 0;
+  padding: 0;
+  list-style: none;
+}
+.cast-card {
+  min-height: 52px;
+  transition: border-color var(--dur-2, 0.2s) var(--ease-out, ease), box-shadow var(--dur-2, 0.2s);
+}
+.cast-av {
+  inline-size: 40px;
+  block-size: 40px;
+  border: 3px solid var(--cast, var(--teal));
+}
+.cast-text {
+  display: grid;
+  line-height: 1.2;
+}
+.cast-name {
+  color: var(--text);
+}
+.cast-wave {
+  block-size: 18px;
+  visibility: hidden;
+}
+.cast-wave i {
+  inline-size: 4px;
+  block-size: 6px;
+}
+.cast-card.is-talking {
+  box-shadow: 0 0 0 2px var(--cast, var(--teal));
+}
+.cast-card.is-talking .cast-wave {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cast-card.is-talking .cast-wave i {
+    animation: lp-wave 0.9s ease-in-out infinite;
+  }
+  .cast-card.is-talking .cast-wave i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .cast-card.is-talking .cast-wave i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes lp-wave {
+  50% {
+    transform: scaleY(2.6);
+  }
+}
+.listen-plan li {
+  color: var(--muted);
+}
+.listen-plan li.is-now {
+  color: var(--text);
+}
+.pass-n {
+  inline-size: 28px;
+  block-size: 28px;
+}
+.stage-voice-note:empty,
+.now-speaking:empty {
+  display: none;
+}
+.line-dot {
+  inline-size: 44px;
+  block-size: 44px;
+}
+.line-dot:hover {
+  background: var(--surface-2);
+}
+.line-dot.is-proof,
+.t-line.is-proof {
+  box-shadow: 0 0 0 3px var(--success);
+}
+.t-line {
+  border-inline-start: 4px solid var(--cast, var(--line));
+}
+.t-line.speaking-now {
+  outline: none;
+  background: var(--amber-tint);
+}
+.listen-notes textarea {
+  inline-size: 100%;
+  font: inherit;
+}
+
+/* reading: paragraph numbers, highlighter, Prove it */
+.passage p[data-para] {
+  position: relative;
+  padding-inline-start: 2.2em;
+}
+.para-n {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.15em;
+  min-inline-size: 1.6em;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.6;
+}
+.passage .sentence.hl {
+  background: var(--amber-tint);
+  box-shadow: inset 0 -0.45em 0 var(--amber);
+}
+.passage.highlighting .sentence,
+.passage.proving .sentence {
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.passage.highlighting .sentence:hover,
+.passage.proving .sentence:hover {
+  background: var(--teal-tint);
+}
+.passage.proving {
+  outline: 3px dashed var(--teal-ink);
+  outline-offset: 6px;
+  border-radius: var(--radius-sm);
+}
+.passage .sentence.is-proof {
+  background: var(--success-tint);
+  box-shadow: inset 0 -3px 0 var(--success);
+}
+.passage .sentence.is-miss {
+  background: var(--error-tint);
+}
+.passage-tip {
+  margin: 0 0 var(--s1);
+  font-size: var(--fs-sm);
+}
+.prove-msg:empty {
+  display: none;
+}
+.lp-strategy-hint .btn {
+  margin-top: var(--s1);
+}
+
+/* end-of-set language report */
+.lang-report {
+  max-inline-size: 36rem;
+}
+.lr-num {
+  grid-column: 2;
+}
+.lr-meter {
+  block-size: 14px;
+  border: 1px solid var(--line);
+}
+.lr-meter span {
+  display: block;
+  block-size: 100%;
+  background: var(--teal);
+}
+.lr-next {
+  padding: var(--s2);
+  border-radius: var(--radius-sm);
+  background: var(--teal-tint);
+}
+@media (max-width: 480px) {
+  .lr-bands li {
+    grid-template-columns: 1fr;
+  }
+  .lr-num {
+    grid-column: 1;
+  }
+}
+
+/* class voices */
+.cv-list {
+  display: grid;
+  gap: var(--s1);
+  padding-inline-start: 1.4em;
+}
+.cv-row {
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--line);
+}
+.cv-row.is-done .cv-line::after {
+  content: " ✓";
+  color: var(--success);
+  font-weight: 700;
+}
+.cv-line {
+  margin: 0 0 6px;
+}
+.cv-actions {
+  align-items: center;
+}
+[data-cv-rec].is-recording {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+.cv-import {
+  position: relative;
+  cursor: pointer;
+}
+.cv-import:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+@media print {
+  .lang-report {
+    border: 1px solid #999;
+  }
+  .passage .sentence.hl {
+    box-shadow: none;
+    text-decoration: underline;
+  }
+}
+
+/* speaking coach: timer ring, mic level, connecting words in samples */
+.rec-timer p {
+  margin: 0 0 6px;
+}
+.ring {
+  --p: 100;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 84px;
+  block-size: 84px;
+  border-radius: 50%;
+  background: conic-gradient(var(--teal) calc(var(--p) * 1%), var(--line) 0);
+}
+.ring .countdown {
+  display: grid;
+  place-items: center;
+  inline-size: 66px;
+  block-size: 66px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--navy);
+}
+.mic-level {
+  inline-size: min(220px, 100%);
+  block-size: 10px;
+  border: 1px solid var(--line);
+}
+.mic-level span {
+  block-size: 100%;
+  inline-size: 0;
+}
+mark.lang-conn {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--amber-tint);
+  box-shadow: inset 0 -2px 0 var(--amber);
+  color: inherit;
+}
+.conn-legend {
+  margin: 0 0 var(--s1);
+  font-size: var(--fs-sm);
+}
+.say-type {
+  margin-top: var(--s2);
+}
+.say-type textarea {
+  inline-size: 100%;
+  font: inherit;
+}
+@media print {
+  mark.lang-conn {
+    box-shadow: none;
+    background: none;
+    text-decoration: underline;
+  }
+}
+
+/* ---------- practice activity surfaces ----------
+   The Listening Stage, "Prove it", the language report, the recording timer and the Words to know panel are drawn by
+   tools/lp/site/practice.mjs and lp/assets/practice.js. Tokens only, so every display theme recolors them, and every
+   control keeps a 44px target at phone width. */
+
+/* Words to know: the set's own vocabulary, pre-taught above the task. */
+.lp-vocab {
+  margin: 0 0 var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.lp-vocab-title {
+  margin: 0 0 var(--s1);
+  font-size: var(--fs-lg);
+}
+.lp-vocab-lede {
+  margin: 0 0 var(--s2);
+  color: var(--muted);
+}
+.lp-vocab-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-vocab-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.lp-vocab-pic {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.lp-vocab-body {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.lp-vocab-term {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.lp-vocab-hear {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--teal-ink);
+  cursor: pointer;
+}
+.lp-vocab-hear:hover {
+  border-color: var(--teal-ink);
+}
+.lp-vocab-hear svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.lp-vocab-def {
+  margin: 0.15rem 0 0;
+  font-size: var(--fs-sm);
+}
+.lp-vocab-es {
+  margin: 0.2rem 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-style: italic;
+}
+
