@@ -181,7 +181,9 @@ for (const width of [390, 1366]) {
     waitUntil: "load",
   });
   await page.click("[data-early-toggle]");
-  await page.waitForSelector("[data-early-on]");
+  // The mode switch lives in the Help disclosure (closed by default since 3f350346f2): open it like a student would.
+  await page.click(".act-help > summary");
+  await page.waitForSelector("[data-early-on]", { state: "visible" });
   await page.click("[data-early-on]");
   await page.waitForSelector("[data-early-player]");
   await context.close();
