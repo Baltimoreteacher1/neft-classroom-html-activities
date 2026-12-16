@@ -693,7 +693,7 @@ export function strategyPages(sd, strings, { add: addPage, push }) {
   push({ k: "tool", t: "Strategy Studio", u: BASE, d: en("ss.ws.lede") });
 
   tool("lesson/", "ss.lsn", "lesson", {
-    css: ["lesson/player.css", "lesson/paper.css", "lesson/editor.css"],
+    css: ["lesson/player.css", "lesson/paper.css", "lesson/editor.css", "lesson/start.css"],
     data: { "lesson-samples": sampleData() },
   });
   // "This week" and "My week" are one script over the same saved plans; data-page picks the view.

@@ -1,0 +1,49 @@
+/* /strategies/lesson/ start screen: four ways in, laid out as a full-width 2 x 2 grid of cards. */
+.lsn-ways {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.25rem;
+  border-block: 0;
+}
+.lsn-way {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.5rem 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+}
+.lsn-way + .lsn-way {
+  border-inline-start: 1px solid var(--line-strong);
+}
+.lsn-way h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.lsn-way > .btn-row:last-child {
+  margin-block-start: auto;
+  padding-block-start: 0.75rem;
+}
+.lsn-way .lsn-drop {
+  background: var(--surface-2);
+}
+.lsn-starter {
+  margin-block-start: auto;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.lsn-starter p {
+  margin: 0;
+}
+.lsn-draft-note {
+  display: block;
+  color: var(--muted, inherit);
+  font-size: 1rem;
+  max-inline-size: 60ch;
+}
+.lsn-list li {
+  padding-block: 0.75rem;
+}

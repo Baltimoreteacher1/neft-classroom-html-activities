@@ -93,11 +93,15 @@ function fileCard(opened) {
     })), out);
 }
 
-function mapCard(opened) {
+function mapCard(opened, samples) {
   const id = nextId("map");
   const maps = ws.state.curricula;
   const body = [];
-  if (!maps.length) body.push(el("p", { text: T("noMap") }), el("p", {}, el("a", { class: "btn ghost", href: "/strategies/curriculum/", text: T("addMap") })));
+  if (!maps.length) {
+    const starter = samples.find((s) => s.href) || samples[0];
+    body.push(el("p", { text: T("noMap") }), el("div", { class: "btn-row" }, el("a", { class: "btn btn-primary", href: "/strategies/curriculum/", text: T("addMap") })));
+    if (starter) body.push(el("div", { class: "lsn-starter" }, el("p", { class: "muted", text: T("mapStarter") }), el("a", { class: "btn ghost", href: `#new=sample:${starter.id}`, text: T("mapStarterGo") })));
+  }
   else {
     let pick = "";
     const rows = maps.flatMap((c) => c.units.flatMap((u) => u.lessons.map((l) => [`${c.id}.${l.id}`, `${value(l, "title") || T("untitled")}${u.title ? ` (${u.title.v || u.title})` : ""}`])));
@@ -138,7 +142,7 @@ function siteCard() {
 function recent(redraw, samples) {
   const mine = ws.state.lessons.filter((l) => l.scenes).toSorted((a, b) => String(b.updated).localeCompare(String(a.updated)));
   const host = el("div");
-  const sample = el("section", { "aria-labelledby": "lsn-samples" }, el("h2", { id: "lsn-samples", text: T("samples") }), el("p", { text: T("samplesHelp") }), el("ul", { class: "lsn-plain lsn-list" }, samples.map((s) => el("li", {}, el("span", {}, el("strong", { lang: "en", text: s.title }), el("span", { class: "muted", text: ` ${T("grade")} ${gradeName(s.grade)}` })), el("span", { class: "btn-row" }, s.href ? el("a", { class: "btn btn-primary", href: s.href, text: T("play"), "aria-label": `${T("play")}: ${s.title}` }) : el("span", { class: "lsn-flag", text: T("draft") }), el("a", { class: "btn ghost", href: `#new=sample:${s.id}`, text: T("makeCopy"), "aria-label": `${T("makeCopy")}: ${s.title}` }))))));
+  const sample = el("section", { "aria-labelledby": "lsn-samples" }, el("h2", { id: "lsn-samples", text: T("samples") }), el("p", { text: T("samplesHelp") }), el("ul", { class: "lsn-plain lsn-list" }, samples.map((s) => el("li", {}, el("span", {}, el("strong", { lang: "en", text: s.title }), el("span", { class: "muted", text: ` ${T("grade")} ${gradeName(s.grade)}` }), s.href ? null : el("small", { class: "lsn-draft-note", text: T("draftNote") })), el("span", { class: "btn-row" }, s.href ? el("a", { class: "btn btn-primary", href: s.href, text: T("play"), "aria-label": `${T("play")}: ${s.title}` }) : el("span", { class: "lsn-flag", text: T("draft"), title: T("draftNote") }), el("a", { class: "btn ghost", href: `#new=sample:${s.id}`, text: T("makeCopy"), "aria-label": `${T("makeCopy")}: ${s.title}` }))))));
   if (!mine.length) return [sample];
   host.append(el("ul", { class: "lsn-plain lsn-list" }, mine.slice(0, 12).map((l) => el("li", {}, el("span", {}, el("strong", { lang: "en", text: l.title.en }), el("span", { class: "muted", text: ` ${approved(l) ? T("ready") : T("draft")}` })), el("span", { class: "btn-row" }, el("a", { class: "btn", href: `#edit=${l.id}`, text: T("openIt"), "aria-label": `${T("openIt")}: ${l.title.en}` }), button(T("remove"), () => ask(host, T("removeAsk", { name: l.title.en }), T("remove"), () => { ws.update((s) => { s.lessons = s.lessons.filter((x) => x.id !== l.id); }); redraw(); }), "btn ghost", { "aria-label": `${T("remove")}: ${l.title.en}` }))))));
   return [el("section", { "aria-labelledby": "lsn-recent" }, el("h2", { id: "lsn-recent", text: T("recent") }), el("p", { class: "muted", text: T("recentHelp") }), host, el("div", { class: "btn-row" }, button(T("clearAll"), () => ask(host, T("clearAsk"), T("clearAll"), () => { ws.update((s) => { s.lessons = []; }); redraw(); })))), sample];
@@ -171,5 +175,5 @@ function remixCard(opened) {
 
 export function startView({ opened, redraw, samples }) {
   const [mine, ...rest] = recent(redraw, samples);
-  return el("div", { class: "lsn-start", "data-lang": contentLang() }, ws.state.lessons.length ? mine : null, el("div", { class: "lsn-ways" }, fileCard(opened), mapCard(opened), siteCard(), remixCard(opened)), ws.state.lessons.length ? rest : mine, openCopy(opened));
+  return el("div", { class: "lsn-start", "data-lang": contentLang() }, ws.state.lessons.length ? mine : null, el("div", { class: "lsn-ways" }, fileCard(opened), mapCard(opened, samples), siteCard(), remixCard(opened)), ws.state.lessons.length ? rest : mine, openCopy(opened));
 }
