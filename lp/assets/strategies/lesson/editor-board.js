@@ -5,10 +5,11 @@ import { loadCatalog } from "../ws.js";
 import { searchCatalog } from "../curriculum/match.js";
 import { regenerate } from "./build.js";
 import { el, nextId } from "./dom.js";
-import { change, editScene, move, remove, replaceWithActivity } from "./edit.js";
+import { addScene, change, editScene, move, remove, replaceWithActivity } from "./edit.js";
 import { sceneForm } from "./editor-forms.js";
 import { LEARNERS, unreached, walk } from "./learners.js";
-import { compile, problems } from "./schema.js";
+import { remixScene } from "./remix.js";
+import { compile, MAX_SCENES, problems } from "./schema.js";
 import { cleanLesson } from "./schema.js";
 import { ratioScenes } from "./templates.js";
 import { button, field, select, T } from "./ui-kit.js";
@@ -154,7 +155,8 @@ export function boardView(ctx) {
   const set = (k) => (v) => save(change(lesson, (l) => { l[k] = { en: v }; }));
   const total = lesson.scenes.filter((s) => !s.side).reduce((n, s) => n + s.minutes, 0);
   const board = el("div", { class: "lsn-board" }, sourcePanel(lesson, ctx.selected, ctx.pick),
-    el("section", { class: "lsn-scenes", "aria-labelledby": "lsn-scenes-h" }, el("h2", { id: "lsn-scenes-h", text: T("theLesson") }), el("p", { class: "muted", text: T("total", { n: lesson.scenes.length, m: total }) }), el("ol", { class: "lsn-plain" }, lesson.scenes.map((s, i) => sceneItem(ctx, s, i, p)))));
+    el("section", { class: "lsn-scenes", "aria-labelledby": "lsn-scenes-h" }, el("h2", { id: "lsn-scenes-h", text: T("theLesson") }), el("p", { class: "muted", text: T("total", { n: lesson.scenes.length, m: total }) }), el("ol", { class: "lsn-plain" }, lesson.scenes.map((s, i) => sceneItem(ctx, s, i, p))),
+      lesson.scenes.length < MAX_SCENES ? el("div", { class: "btn-row" }, button(T("rmx.add"), () => { const made = addScene(lesson, remixScene()); save(made); ctx.pick(made.scenes.at(-1).id); }, "btn ghost"), el("span", { class: "muted", text: T("rmx.addHelp") })) : null));
   const about = el("details", { class: "lsn-about" }, el("summary", { text: T("about") }),
     field(T("lessonTitle"), lesson.title.en, set("title"), { lang: "en", max: 90 }),
     field(T("contentGoal"), lesson.goal.en, set("goal"), { rows: 2, lang: "en", max: 300, help: T("goalHelp") }),

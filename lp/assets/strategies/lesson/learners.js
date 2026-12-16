@@ -3,6 +3,7 @@
 // teacher's own arrangement; nothing here ships to students.
 import { evaluate, next } from "./engine.js";
 import { parseNumber, round } from "./ratio.js";
+import { sampleResponse } from "./remix.js";
 
 export const LEARNERS = ["adds", "multiplies", "revises"];
 const MAX_STEPS = 24;
@@ -45,6 +46,8 @@ function respond(who, scene, lesson, full, tries) {
       const plus = scene.ask === "b" ? give + (q - p) : give + (p - q);
       return { value: String(round(adds && !tries && plus > 0 && plus !== right ? plus : right)) };
     }
+    case "remix":
+      return sampleResponse(scene.remix, who);
     default:
       return { seen: true };
   }

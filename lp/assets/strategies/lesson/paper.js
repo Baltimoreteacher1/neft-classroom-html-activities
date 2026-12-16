@@ -1,6 +1,7 @@
 // The paper version of a lesson: the same steps and words for students with no device, and a separate teacher key.
 // Pure strings with everything escaped, so the page, the downloaded file and the site build can all use it.
 import { parseNumber, round } from "./ratio.js";
+import { outcomeKey } from "./remix.js";
 import { speaker } from "./strings.js";
 
 // Worked answers, for the teacher's own page and for tests. Never imported by the player.
@@ -23,8 +24,15 @@ function recipe(world, lang) {
   return `<table class="lxp-table"><tr><th scope="row">${esc(n("a"))}</th><td>${fmtNum(world.base[0])}</td>${blanks}</tr><tr><th scope="row">${esc(n("b"))}</th><td>${fmtNum(world.base[1])}</td>${blanks}</tr></table>`;
 }
 
+/** The remix on paper: the choices, the evidence, who is listening, then the new evidence and room to revise. */
+function remixBody(rx, lang) {
+  const item = (e) => `<li>${tx(e.text, lang, "span")} <em lang="en">${esc(e.source.en)}</em></li>`;
+  return `<ul class="lxp-boxes">${rx.levers.map((l) => `<li>${tx(l.label, lang, "strong")} ${tx(l.detail, lang, "span")}</li>`).join("")}</ul><ul class="lxp-frames">${rx.evidence.map(item).join("")}</ul><ul class="lxp-frames">${rx.listeners.map((l) => `<li><strong lang="en">${esc(l.name)}</strong> ${tx(l.concern, lang, "span")}</li>`).join("")}</ul>${lines(3)}${rx.fresh ? `<ul class="lxp-frames">${item(rx.fresh)}</ul>` : ""}${lines(3)}`;
+}
+
 function body(s, lesson, lang, say) {
   switch (s.kind) {
+    case "remix": return remixBody(s.remix, lang);
     case "read": return `<div class="lxp-read">${s.passage.map((p) => tx(p, lang)).join("")}</div>`;
     case "predict": return `${s.claim ? `<blockquote lang="en">${esc(s.claim)}</blockquote>` : ""}${list(s.choices.map((c) => c.text), lang, "lxp-boxes")}`;
     case "model": return recipe(lesson.world, lang);
@@ -51,6 +59,7 @@ export function teacherPaper(lesson, T) {
     if (s.kind === "sequence") return s.cards.map((c, i) => `${i + 1}. ${esc(c.text.en)}`).join("<br>");
     if (s.kind === "sort") return s.cards.map((c) => `${esc(c.text.en)}: ${esc(s.bins.find((b) => b.id === c.bin)?.name.en || T("open"))}`).join("<br>");
     if (s.kind === "explain") return esc(s.example?.en || "");
+    if (s.kind === "remix") return outcomeKey(s.remix).map((k) => `${esc(k.outcome.label.en)}: ${k.replies.map((x) => esc(`${s.remix.listeners.find((l) => l.id === x.listener)?.name} / ${s.remix.levers.find((l) => l.id === x.lever)?.label.en}`)).join("; ") || esc(T("open"))}`).join("<br>");
     return "";
   };
   return `<article class="lxp lxp-key"><h1>${esc(lesson.title.en)}: ${esc(T("key"))}</h1><p><strong>${esc(T("goal"))}</strong> ${esc(lesson.goal.en)}</p>${lesson.language.en ? `<p><strong>${esc(T("language"))}</strong> ${esc(lesson.language.en)}</p>` : ""}${lesson.teacher.misconception ? `<p><strong>${esc(T("mistake"))}</strong> ${esc(lesson.teacher.misconception)}</p>` : ""}<ol class="lxp-steps">${lesson.scenes.map((s) => `<li><h2>${esc(s.title.en)} (${s.minutes} min)</h2><p>${esc(s.teacher.purpose)}</p><p><strong>${esc(T("look"))}</strong> ${esc(s.teacher.evidence)}</p>${s.teacher.notes ? `<p>${esc(s.teacher.notes)}</p>` : ""}${answer(s) ? `<p><strong>${esc(T("answer"))}</strong> ${answer(s)}</p>` : ""}</li>`).join("")}</ol></article>`;

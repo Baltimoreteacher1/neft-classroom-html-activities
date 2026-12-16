@@ -2,6 +2,7 @@
 // the next scene, outcome codes feed the evidence summary. The player, the projector and the sample learners all call
 // these, so a route a teacher previews is the route a student takes.
 import { act, parseNumber, reasoning, same } from "./ratio.js";
+import { runOf } from "./remix.js";
 import { readClaim, signalOf } from "./say.js";
 import { mark } from "./schema.js";
 import { setIdOf } from "../../../../shared/assign-receipt/set.js";
@@ -71,6 +72,11 @@ export function evaluate(lesson, scene, response = {}) {
       const how = reasoning(pair, scene.world.base);
       const ok = same(pair, scene.world.base);
       return { done: ok, pair, how, signal: ok ? "right" : how === "add" ? "add" : "notyet" };
+    }
+    case "remix": {
+      // Only the structured choices are read. The student's own notes are kept with the work and never decide anything.
+      const run = runOf(scene.remix, r);
+      return { done: run.done, signal: "done", one: run.one.reaction?.id || "", two: run.two.reaction?.id || "" };
     }
     default:
       return { done: r.seen === true, signal: "done" };

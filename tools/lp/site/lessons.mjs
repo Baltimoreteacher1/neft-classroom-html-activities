@@ -4,7 +4,7 @@
 
 import { studentPaper } from "../../../lp/assets/strategies/lesson/paper.js";
 import { compile } from "../../../lp/assets/strategies/lesson/schema.js";
-import { SAMPLES } from "../lesson/samples.mjs";
+import { remixSample, SAMPLES } from "../lesson/samples.mjs";
 import { html, raw } from "./util.mjs";
 
 export const LESSONS = SAMPLES();
@@ -70,11 +70,20 @@ export function lessonPages({ add, push, T, en, scripts, styles }) {
 }
 
 /** Everything the editor needs about a ready-made lesson, as page data. */
-export const sampleData = () =>
-  LESSONS.map((l) => ({
+export const sampleData = () => [
+  ...LESSONS.map((l) => ({
     id: l.id,
     title: l.title.en,
     grade: l.grade,
     href: lessonPath(l.id),
     lesson: l,
-  }));
+  })),
+  // A draft, so it has no student page: the editor offers a copy and nothing else.
+  {
+    id: "remix-library-draft",
+    title: remixSample().title.en,
+    grade: 4,
+    href: "",
+    lesson: remixSample(),
+  },
+];

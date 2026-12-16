@@ -1,6 +1,8 @@
 // Everything the student player says, in English and Spanish. Kept out of the site dictionary because the player also
 // runs inside a downloaded file with no site around it. Spanish is a draft awaiting native-speaker review (H-40).
 // Student Spanish uses tú.
+import { REMIX_STR } from "./remix-strings.js";
+
 export const STR = {
   start: ["Start", "Empezar"],
   next: ["Continue", "Continuar"],
@@ -142,6 +144,7 @@ export const STR = {
   ink: ["Draw on the screen", "Dibujar en la pantalla"],
   inkOff: ["Stop drawing", "Dejar de dibujar"],
   inkClear: ["Erase drawing", "Borrar dibujo"],
+  ...REMIX_STR,
 };
 
 /** A translator for one language: say("found", {n, total}). "{n|one|many}" picks a form by the number n. */

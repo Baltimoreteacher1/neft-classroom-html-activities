@@ -4,12 +4,14 @@ import { both, btn, el, hush } from "./dom.js";
 import { codeFor, evaluate, next, resumeRun, runKey, startRun } from "./engine.js";
 import { inkLayer } from "./ink.js";
 import * as M from "./scenes-model.js";
+import { planText } from "./remix.js";
+import { remix } from "./scenes-remix.js";
 import * as T from "./scenes-words.js";
 import { speaker } from "./strings.js";
 
 const RENDER = {
   read: T.read, predict: M.predict, model: M.model, claim: M.claim, groups: M.groups, sort: T.sort,
-  sequence: T.sequence, explain: T.explain, activity: T.activity,
+  sequence: T.sequence, explain: T.explain, activity: T.activity, remix,
   apply: (x) => (x.scene.open ? T.openApply(x) : M.apply(x)),
 };
 
@@ -56,7 +58,7 @@ export function play(root, lesson, { mode = "student", lang = "en", storage = nu
         eval: brief,
         signal: r.signal,
         done: r.done,
-        open: ["predict", "read", "explain", "activity"].includes(scene.kind) || scene.open === true || (scene.kind === "sort" && !scene.marks),
+        open: ["predict", "read", "explain", "activity", "remix"].includes(scene.kind) || scene.open === true || (scene.kind === "sort" && !scene.marks),
         tries: (old?.tries || 0) + (silent || (old?.done && r.done) ? 0 : 1),
         hint: old?.hint === true,
         // The first sentence is kept beside the latest one: the end page shows a student their own change of mind.
@@ -121,6 +123,11 @@ export function play(root, lesson, { mode = "student", lang = "en", storage = nu
     const e = a("explain");
     if (e?.[1].response.first) row("first", e[1].response.first);
     if (e?.[1].response.second) row("second", e[1].response.second);
+    const x = a("remix");
+    if (x?.[1].response?.first) {
+      row("rxEndFirst", planText(x[0].remix, x[1].response.first.plan));
+      if (x[1].response.second) row("rxEndNow", planText(x[0].remix, x[1].response.second.plan));
+    }
     const code = codeFor(lesson, run);
     const copied = el("span", { role: "status" });
     const ask = el("div", { class: "lx-row", hidden: true }, el("p", { text: say("clearAsk") }), btn(say("clearYes"), () => { storage?.remove(runKey(lesson)); run = startRun(lesson); notice = ""; host.onChange?.(run); render(true); }), btn(say("clearNo"), () => { ask.hidden = true; }));

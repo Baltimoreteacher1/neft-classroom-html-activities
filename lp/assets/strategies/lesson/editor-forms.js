@@ -1,6 +1,7 @@
 // The form inside one scene. Every field saves through `edit`, which keeps the change undoable and marks the scene as the
 // teacher's own. Nothing here runs lesson text as markup: values go into fields and text nodes only.
 import { el } from "./dom.js";
+import { remixForm } from "./editor-remix.js";
 import { mainLine } from "./engine.js";
 import { solve } from "./paper.js";
 import { check, field, lines, pairField, select, T } from "./ui-kit.js";
@@ -36,6 +37,7 @@ const BODY = {
     s.world.kind === "ratio" ? world(T("recipeHere"), s.world, (w) => e((x) => { x.world = w; })) : null,
     el("div", { class: "lsn-range" }, field(T("given"), s.give, (v) => e((x) => { x.give = v; }), { max: 12 }), s.world.kind === "ratio" ? select(T("find"), [["b", s.world.b.name.en], ["a", s.world.a.name.en]], s.ask, (v) => e((x) => { x.ask = v; })) : null),
     s.world.kind === "ratio" && solve(s) ? el("p", {}, el("strong", { text: `${T("answer")} ` }), String(solve(s))) : null])],
+  remix: (s, e, l) => remixForm(s, e, l),
   activity: (s) => [el("p", {}, el("a", { href: s.href, target: "_blank", rel: "noopener", text: s.name.en }))],
 };
 

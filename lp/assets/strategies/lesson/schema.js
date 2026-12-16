@@ -2,11 +2,13 @@
 // A teacher's lesson holds sources, answers and notes. compile() builds the student copy from an allowlist of fields, so
 // a field added to the teacher's lesson later stays private until someone lists it here.
 import { parseNumber, same } from "./ratio.js";
+import { cleanRemix, flagsOf, studentRemix } from "./remix.js";
 
-export const LESSON_VERSION = 1;
+// 2 adds the remix scene. A lesson without one is still written as 1, so every earlier link and file keeps its meaning.
+export const LESSON_VERSION = 2;
 export const MAX_SCENES = 12; // a completion code carries at most 12 results
 export const KINDS = [
-  "read", "predict", "model", "claim", "groups", "sort", "sequence", "explain", "apply", "activity",
+  "read", "predict", "model", "claim", "groups", "sort", "sequence", "explain", "apply", "activity", "remix",
 ];
 /** What each kind of scene asks a student to do: shown in the editor beside its purpose. */
 export const ROUTES = ["add", "multiply", "noticed", "other", "unclear", "right", "helped", "notyet", "done"];
@@ -17,7 +19,7 @@ const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 export const okId = (v) => typeof v === "string" && ID.test(v);
 // Control characters and bidirectional overrides never belong in lesson text and can hide what a line says.
-const clean = (v, max) =>
+export const clean = (v, max) =>
   String(v ?? "")
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "")
     .slice(0, max);
@@ -123,6 +125,7 @@ function cleanScene(s) {
       open: s.open === true,
       frames: list(s.frames, 4, (f) => (f ? text(f, 200) : null)),
     }),
+    remix: () => ({ remix: cleanRemix(s.remix) }),
     activity: () => ({ ref: okId(s.ref) ? s.ref : "", href: safeHref(s.href), name: text(s.name || "", 120) }),
   }[s.kind]();
   const t = isObj(s.teacher) ? s.teacher : {};
@@ -157,7 +160,7 @@ export function cleanLesson(raw) {
     for (const [k, v] of Object.entries(s.route)) if (v !== "end" && !(at.get(v) > at.get(s.id))) delete s.route[k];
   const t = isObj(raw.teacher) ? raw.teacher : {};
   return {
-    v: LESSON_VERSION,
+    v: scenes.some((s) => s.kind === "remix") ? 2 : 1,
     id: raw.id,
     rev: Math.max(1, Math.round(Number(raw.rev) || 1)),
     title: text(raw.title || "Untitled lesson", 90),
@@ -212,6 +215,7 @@ export function compile(input) {
   const { v, id, rev, title, grade, subject, goal, language, world, words, mode, family } = lesson;
   const scenes = lesson.scenes.map((s) => {
     const { teacher, ...open } = s;
+    if (s.kind === "remix") open.remix = studentRemix(s.remix);
     if (s.kind === "sort") {
       const tell = s.cards.every((c) => c.bin);
       open.cards = shuffled(s.cards, `${id}|${s.id}`).map((c) => ({ id: c.id, text: c.text }));
@@ -272,6 +276,13 @@ export function problems(lesson) {
     if (s.kind === "predict" && s.choices.length < 2) stop.push({ code: "fewChoices", ...at });
     if (s.kind === "sort" && s.cards.some((c) => !c.bin)) ask.push({ code: "unsorted", ...at });
     for (const f of s.teacher.flags) if (!s.teacher.ok) ask.push({ code: f, ...at });
+  }
+  for (const s of lesson.scenes.filter((x) => x.kind === "remix")) {
+    const once = new Set();
+    for (const f of flagsOf(s.remix)) {
+      const code = `rmx${f.code[0].toUpperCase()}${f.code.slice(1)}`;
+      if (!once.has(code) && once.add(code)) (f.sev === "stop" ? stop : ask).push({ code, scene: s.id });
+    }
   }
   const links = Object.values(Object.fromEntries(lesson.scenes.map((s) => [s.id, s])));
   if (lesson.mode === "adaptive" && !links.some((s) => Object.keys(s.route).some((k) => k !== "next"))) ask.push({ code: "noBranch" });

@@ -811,3 +811,145 @@ textarea.lx-write {
 .lx-check .lx-es {
   display: block;
 }
+
+/* Remix scene: evidence, message, listener, revision. Plain blocks and tables; nothing depends on motion. */
+.lx-remix {
+  gap: 1rem;
+}
+.lx-rx-step {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--lx-teal-deep);
+}
+.lx-rx-group {
+  border: 1.5px solid var(--lx-line);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem 0.8rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.lx-rx-group legend {
+  font-weight: 600;
+  padding-inline: 0.3rem;
+}
+.lx-rx-levers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.lx-rx-lever {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.lx-rx-name {
+  display: grid;
+  flex: 1 1 14rem;
+}
+.lx-rx-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.lx-rx-count {
+  min-inline-size: 2ch;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.lx-rx-card {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  min-block-size: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--lx-line);
+  border-radius: 6px;
+  background: var(--lx-paper);
+  cursor: pointer;
+}
+.lx-rx-card:has(input:checked) {
+  border-color: var(--lx-teal-deep);
+  background: var(--lx-b-soft);
+}
+.lx-rx-card:focus-within {
+  outline: 3px solid var(--lx-navy);
+  outline-offset: 2px;
+}
+.lx-rx-card input {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  margin-top: 0.15rem;
+  flex: none;
+}
+.lx-rx-card[data-new] {
+  border-color: #b57f00;
+  background: #fdf3d4;
+}
+.lx-rx-body {
+  display: grid;
+  gap: 0.2rem;
+}
+.lx-rx-tag {
+  justify-self: start;
+  padding: 0 0.5rem;
+  border-radius: 4px;
+  background: #f2c15b;
+  color: #17324d;
+}
+.lx-rx-quote {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-inline-start: 5px solid var(--lx-teal);
+  background: var(--lx-sheet);
+}
+.lx-rx-quote footer {
+  color: var(--lx-quiet);
+  font-size: 0.9em;
+}
+.lx-rx-say {
+  margin: 0;
+  font-family: var(--lx-voice);
+  font-size: 1.3rem;
+  line-height: 1.4;
+  color: var(--lx-navy);
+}
+.lx-rx-why,
+.lx-rx-compare,
+.lx-rx-brief,
+.lx-rx-fresh {
+  border: 1.5px solid var(--lx-line);
+  border-radius: 6px;
+  padding: 0.7rem 0.9rem;
+  background: var(--lx-paper);
+}
+.lx-rx-why h4,
+.lx-rx-brief h4,
+.lx-rx-fresh h4 {
+  margin: 0 0 0.3rem;
+}
+.lx-rx-hold {
+  border-inline-start: 5px solid #b57f00;
+  padding-inline-start: 0.8rem;
+}
+.lx-rx-reply [data-tone="met"] {
+  border-inline-start: 5px solid var(--lx-teal-deep);
+  padding-inline-start: 0.8rem;
+}
+.lx-rx-reply [data-tone="open"] {
+  border-inline-start: 5px solid #b57f00;
+  padding-inline-start: 0.8rem;
+}
+.lx-rx-note {
+  display: grid;
+  gap: 0.3rem;
+}
+@media (max-width: 480px) {
+  .lx-rx-lever {
+    align-items: flex-start;
+  }
+}

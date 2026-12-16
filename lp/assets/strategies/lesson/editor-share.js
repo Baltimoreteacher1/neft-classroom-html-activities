@@ -17,7 +17,8 @@ const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")
 
 /** What a person will look at for each check, so a tick means they saw it. */
 function facts(lesson, key) {
-  if (key === "facts") return lesson.scenes.filter((s) => s.teacher.source).map((s) => `${L(s.title)}: ${L(s.teacher.source.label)}`);
+  if (key === "facts")
+    return lesson.scenes.flatMap((s) => (s.kind === "remix" ? [...s.remix.evidence, ...(s.remix.fresh ? [s.remix.fresh] : [])].map((e) => `${L(s.title)}: ${L(e.source) || L(e.text).slice(0, 60)}`) : s.teacher.source ? [`${L(s.title)}: ${L(s.teacher.source.label)}`] : []));
   if (key === "alignment") return [lesson.goal.en, lesson.language.en].filter(Boolean);
   if (key === "assets") return lesson.scenes.filter((s) => s.kind === "activity" || s.image).map((s) => s.name?.en || s.alt?.en);
   return [];
