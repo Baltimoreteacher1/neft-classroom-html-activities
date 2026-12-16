@@ -78,12 +78,11 @@ export const AUDIENCE_DOORS = Object.freeze([
     id: "future-language",
     title: ["The Future of Language Learning", "El futuro del aprendizaje de idiomas"],
     text: [
-      "Try a 90-second mission. Send a city one choice and one fact, then see what it changes.",
-      "Prueba una misión de 90 segundos. Envía a una ciudad una decisión y un dato, y mira qué cambia.",
+      "Pick a mission, visit a museum, practice a skill or play a game.",
+      "Elige una misión, visita un museo, practica una destreza o juega.",
     ],
-    href: () => `${BASE}/future-language/quick`,
-    second: { href: `${BASE}/future-language`, text: ["Explore missions", "Explorar misiones"] },
-    art: { src: `${ATLAS}/future-engine.svg`, w: 1200, h: 520 },
+    href: () => `${BASE}/future-language`,
+    art: { src: `${BASE}/pictures/future-language/missions.webp`, w: 800, h: 450 },
   },
 ]);
 
@@ -226,7 +225,7 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
                 <span>${I.T(d.text[0], d.text[1])}</span>
               </span>
               <span class="lpa-door-go" aria-hidden="true">${icon("arrow-right")}</span>
-            </a>${d.second ? html`<a class="lpa-door-second" href="${d.second.href}">${I.T(d.second.text[0], d.second.text[1])}</a>` : ""}
+            </a>
           </li>`,
       )}
     </ul>
