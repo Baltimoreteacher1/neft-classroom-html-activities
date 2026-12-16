@@ -1498,6 +1498,7 @@ ok(
 // Checking the answer scrolls the feedback into view, which can leave the directions button half under the sticky
 // top bar; axe then measures only its visible strip (target-size "partially obscured"). Its real size is 44px tall,
 // so scan from the top of the page, where nothing overlaps it.
+await settled();
 await page.evaluate(() => window.scrollTo(0, 0));
 await axeCheck("independent listening activity");
 await overflowAt375("independent listening activity");
@@ -1731,24 +1732,31 @@ await overflowAt375("teacher conference plans (synthetic demo)", tPage);
 await teacherCtx.close();
 
 // ── accessibility (axe: WCAG 2.2 AA) ──────────────────────────────────────────
-async function axeCheck(label, pg = page) {
-  if (!AxeBuilder) return;
-  // The lab smooth-scrolls feedback into view (src/keep-in-view.js). Audit the page where it comes to rest, not mid-
-  // scroll: a control passing under the sticky bar during the animation reads as an obscured target.
-  await pg.evaluate(
+/**
+ * Wait until the page has stopped scrolling. The lab smooth-scrolls feedback into view (src/keep-in-view.js), and on a
+ * busy machine that scroll can start a few frames late, so a handful of still frames is not proof. Ask for a quarter
+ * of a second with no movement.
+ */
+function settled(pg = page) {
+  return pg.evaluate(
     () =>
       new Promise((done) => {
-        let last = -1;
-        let still = 0;
-        const tick = () => {
-          still = scrollY === last ? still + 1 : 0;
-          last = scrollY;
-          if (still >= 5) done();
+        let last = scrollY;
+        let since = performance.now();
+        const tick = (now) => {
+          if (scrollY !== last) (last = scrollY), (since = now);
+          if (now - since >= 250) done();
           else requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
       }),
   );
+}
+async function axeCheck(label, pg = page) {
+  if (!AxeBuilder) return;
+  // Audit the page where it comes to rest, not mid-scroll: a control passing under the sticky bar during the
+  // animation reads as an obscured target.
+  await settled(pg);
   const res = await new AxeBuilder({ page: pg })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
