@@ -329,6 +329,11 @@ const COVERAGE = [
     /^(?:access-practice-lab\/(?:content\/city\/|src\/bridge-city\/|src\/views\/city-path\.js$|bridge-city\.css$|CITY-CONTENT\.md$)|tools\/(?:city\/|validate-city-episodes\.mjs$|bridge-city[\w-]*\.mjs$))/,
     ["validate:city-episodes", "test", "validate:js-syntax", "validate:no-purple", "check"],
   ],
+  // BRIDGE CITY Episode Maker: the .bridge import gate and its fixtures and tests.
+  [
+    /^tools\/(?:validate-bridge-files|bridge-maker(?:\.test|-e2e))\.mjs$|^tools\/city\/bridge-fixtures\.mjs$/,
+    ["validate:bridge-files", "test", "validate:js-syntax", "check"],
+  ],
   // THELANGUAGEPAGE.COM SEPARATION GATE: its own script, allowlist and the runtime brand guard.
   [
     /^(tools\/validate-lp-separation\.mjs|data\/lp-separation-allowlist\.json|assets\/lp-brand-guard\.js)$/,

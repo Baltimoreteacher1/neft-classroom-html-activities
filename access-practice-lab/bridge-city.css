@@ -254,3 +254,23 @@
   @keyframes bc-cross { from { left: 4%; } }
   @keyframes bc-fall { to { transform: translate(8px, 14px); } }
 }
+
+/* Episode Maker and Friday premiere (src/bridge-city/maker-ui.js, premiere-ui.js). */
+@layer components {
+  .bc-mk-grid { display: grid; gap: 1.25rem; grid-template-columns: 14rem 1fr; align-items: start; }
+  .bc-map-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .bc-map-list .btn { width: 100%; justify-content: flex-start; text-align: start; }
+  .bc-mk-edit { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .bc-mk-fields p, .bc-mk-fields fieldset { margin: 0 0 .75rem; }
+  .bc-mk input[type="text"], .bc-maker input[type="text"], .bc-maker textarea, .bc-maker select, .bc-premiere input[type="file"] { font: inherit; min-height: 2.75rem; max-width: 100%; padding: .4rem .6rem; border: 2px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); }
+  .bc-maker textarea, .bc-maker input[type="text"] { width: 100%; }
+  .bc-maker fieldset { border: 2px solid var(--border-strong); border-radius: var(--radius-md); }
+  .bc-shelf { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .75rem; }
+  .bc-shelf li { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .8rem; border: 2px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); }
+  .bc-shelf li p { margin: 0; }
+  .bc-comic-more h2 { margin-top: 1rem; }
+  @media (max-width: 52rem) {
+    .bc-mk-grid, .bc-mk-edit { grid-template-columns: 1fr; }
+    .bc-map-list { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+  }
+}

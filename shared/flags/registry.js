@@ -1245,6 +1245,21 @@ const registry = {
       sendsStudentContent: false,
       requires: ["season_path"],
     },
+    {
+      key: "memorable_episode_maker",
+      description:
+        "Bridge City Episode Maker (Grades 2-8): a student builds a 4 to 8 panel episode from the city art kit with one question and two endings, checks the writing with the local rules (no AI model), saves it as a .bridge file on the device, and prints it as a comic. The teacher's Friday premiere opens saved .bridge files and plays them on the projector. Files open on this device only: no upload, no server. Off: /maker and /premiere show the city as before.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5/maker?pilot=pilot-path, build a four-panel episode with the form, save the file, then open /access-practice-lab/path/4-5/premiere?pilot=pilot-path, choose that file and play it on the projector.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
   ],
 };
 

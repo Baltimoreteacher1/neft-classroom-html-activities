@@ -43,6 +43,13 @@ export async function render(ctx) {
     now = { ...base, room: "side", week, step: 0, data: await loadHidden() };
     return page("side", `Side story, week ${week}`, `Historia nueva, semana ${week}`, sideHTML(I, now.data, band, week, 0));
   }
+  if (room === "maker" || room === "premiere") {
+    // Episode Maker (flag memorable_episode_maker). Off, or k-1: the city opens as before.
+    if (await (await import("../bridge-city/maker-store.js")).makerOn(location.search, band)) {
+      const mk = await import("../bridge-city/maker-ui.js");
+      return page(room, room === "maker" ? "Make an episode" : "Friday premiere", room === "maker" ? "Haz un episodio" : "Estreno del viernes", mk.pageHTML(I, room, band));
+    }
+  }
   if (room === "album") return page(room, "My words", "Mis palabras", albumHTML(I, base));
   if (room === "place") return page(room, "My place", "Mi lugar", placeHTML(I, base));
   if (room === "bridge") return page(room, "The bridge", "El puente", bridgeHTML(I, base));
@@ -78,6 +85,8 @@ export function mount(root, ctx) {
   const m = now?.moments;
   if (m?.memorable_first_visit && ["", "week", "home"].includes(ctx.route.room)) void import("../bridge-city/first-visit.js").then((f) => now && f.mountFirstVisit(root, ctx, i18nFor(ctx))).catch(() => {});
   if (m?.memorable_hidden_words && !ctx.route.room) void import("../bridge-city/hidden-ui.js").then((h) => now && h.mountCityHunt(root, ctx)).catch(() => {});
+  if (now && (now.room === "maker" || now.room === "premiere")) void import("../bridge-city/maker-ui.js").then((mk) => now && mk.mountRoom(root, ctx));
+  else if (["", "week"].includes(ctx.route.room)) void import("../bridge-city/maker-store.js").then(async (st) => now && (await st.makerOn(location.search, ctx.route.band)) && (await import("../bridge-city/maker-ui.js")).mountEntry(root, ctx, i18nFor(ctx))).catch(() => {});
   root.querySelector("[data-bc-name]")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (saveName(e.currentTarget)) ctx.rerender();
@@ -173,6 +182,7 @@ export function unmount() {
   old?.unmount?.();
   closePlayer();
   closeAlbum();
+  if (now?.room === "maker" || now?.room === "premiere") void import("../bridge-city/maker-ui.js").then((mk) => mk.closeRoom());
   dropVoice();
   if (now?.room === "projector") void import("../bridge-city/teacher.js").then((m) => m.closeProjector());
   if (now?.room === "tour") void import("../bridge-city/tour-room.js").then((m) => m.closeTour());
