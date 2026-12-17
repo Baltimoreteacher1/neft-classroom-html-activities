@@ -22,19 +22,20 @@ export function niceStep(max) {
  */
 export function tableHTML(machineId, rows, { caption } = {}) {
   const m = MACHINE_BY_ID[machineId];
+  const hasRun = rows.some((r) => r[2] === "run");
   const body = rows
     .slice()
     .sort((a, b) => a[0] - b[0])
     .map(
       ([x, y, tag]) =>
         `<tr${tag === "run" ? ' class="rw-run"' : ""}><td>${x}</td><td>${y}</td>${
-          tag === "run" ? '<td class="rw-tag">your run</td>' : "<td></td>"
+          !hasRun ? "" : tag === "run" ? '<td class="rw-tag">your run</td>' : "<td></td>"
         }</tr>`,
     )
     .join("");
   return `<table class="rw-table">
   <caption>${esc(caption || `${m.name} logbook`)}</caption>
-  <thead><tr><th scope="col">${esc(m.x.short)} (${esc(m.x.letter)})<br><span>independent</span></th><th scope="col">${esc(m.y.short)} (${esc(m.y.letter)})<br><span>dependent</span></th><th scope="col"><span class="rw-sr">note</span></th></tr></thead>
+  <thead><tr><th scope="col">${esc(m.x.short)} (${esc(m.x.letter)})<br><span>independent</span></th><th scope="col">${esc(m.y.short)} (${esc(m.y.letter)})<br><span>dependent</span></th>${hasRun ? '<th scope="col">note</th>' : ""}</tr></thead>
   <tbody>${body}</tbody>
 </table>`;
 }
