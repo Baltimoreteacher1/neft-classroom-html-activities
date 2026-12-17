@@ -44,7 +44,6 @@ function mysteryHTML(ctx, I, band, progress, hrefFor) {
     <h1 tabindex="-1">${I.T("Mystery Artwork", "Obra misteriosa")}</h1>
     <p>${I.T("Read the clues. Pick the picture. You get more points if you use fewer clues. Then tell why.", "Lee las pistas. Elige la imagen. Recibes más puntos si usas menos pistas. Luego di por qué.")}</p>
     ${stepNav(I, band, hrefFor, "mystery", arts, art, solved)}
-    ${languageHelpHTML(I, band, tier, "mystery")}
     <div class="am-mystery">
     <div class="am-mystery-main">
     <ol class="am-clues" aria-label="${I.S("Clues", "Pistas")}">
@@ -52,6 +51,7 @@ function mysteryHTML(ctx, I, band, progress, hrefFor) {
     </ol>
     ${!won && m.seen < clues.length ? html`<button type="button" class="ghost" data-gm-clue>${I.T("Show another clue", "Mostrar otra pista")} (${m.seen} / ${clues.length})</button>` : ""}
     <p class="am-feedback ${won ? "is-ok" : ""}" role="status" aria-live="polite">${flash?.mystery || ""}</p>
+    ${languageHelpHTML(I, band, tier, "mystery")}
     ${won ? html`<div class="am-reason">
       <label for="gmReason"><strong>${I.T("Why do you think so? Use a word from a clue.", "¿Por qué lo crees? Usa una palabra de una pista.")}</strong></label>
       ${tier >= 2 ? html`<p class="am-frame-line" lang="en">${I.TARGET(`I think it is ${art.title.en} because the clue says ___.`, `Creo que es ${art.title.es} porque la pista dice ___.`)}</p>` : ""}

@@ -123,15 +123,19 @@ function exhibitHTML(ctx, I, band, progress, hrefFor) {
     ${rounds(I, band, hrefFor, "exhibit", THEMES, theme, done, (th) => I.T(th.en, th.es))}
     <h2>${I.T(theme.ask[0], theme.ask[1])}</h2>
     <p class="am-fine">${I.T("Tap three pictures. Tap them in the order you want for your show.", "Toca tres imágenes. Tócalas en el orden que quieres para tu exposición.")}</p>
-    <div class="am-guesses" data-gx-picks role="group" aria-label="${I.S("Artworks to choose", "Obras para elegir")}">
-      ${arts.map((a) => html`<button type="button" class="am-guess" data-gx-pick="${a.id}" aria-pressed="false"><span class="am-pick-n" data-gx-n aria-hidden="true"></span><span class="am-guess-art">${raw(artSVG(a.id))}</span><strong>${I.TARGET(a.title.en, a.title.es)}</strong></button>`)}
-    </div>
+    <div class="am-split">
+    <div class="am-split-main">
     ${languageHelpHTML(I, band, tier, "exhibit")}
     <label for="gxText"><strong>${I.T("Why did you choose them?", "¿Por qué las elegiste?")}</strong></label>
     ${tier === 3 ? html`<ul class="am-look-words">${arts.flatMap((a) => a.vocab.slice(0, 2)).map((v) => html`<li><span aria-hidden="true">${v.pic}</span> <strong lang="en">${v.en}</strong> <span lang="es">${v.es}</span></li>`)}</ul>` : ""}
     <textarea id="gxText" data-gx-text rows="3" maxlength="500" lang="en" spellcheck="true">${x.text}</textarea>
     <button type="button" class="btn btn-primary" data-gx-check>${I.T("Open my exhibit", "Abrir mi exposición")}</button>
     <p class="am-feedback" role="status" aria-live="polite" data-gx-status></p>
+    </div>
+    <div class="am-guesses am-guesses-col" data-gx-picks role="group" aria-label="${I.S("Artworks to choose", "Obras para elegir")}">
+      ${arts.map((a) => html`<button type="button" class="am-guess" data-gx-pick="${a.id}" aria-pressed="false"><span class="am-pick-n" data-gx-n aria-hidden="true"></span><span class="am-guess-art">${raw(artSVG(a.id))}</span><strong>${I.TARGET(a.title.en, a.title.es)}</strong></button>`)}
+    </div>
+    </div>
   </div>`;
 }
 

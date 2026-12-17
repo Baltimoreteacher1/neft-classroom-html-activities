@@ -604,7 +604,8 @@
   gap: 0.75rem;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
 }
-.am-mystery {
+.am-mystery,
+.am-split {
   display: grid;
   gap: 1rem;
   grid-template-columns: 1fr;
@@ -613,11 +614,13 @@
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 }
 @media (min-width: 48rem) {
-  .am-mystery {
-    grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
+  .am-mystery,
+  .am-split {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 12.5rem);
     align-items: start;
   }
-  .am-mystery-main {
+  .am-mystery-main,
+  .am-split-main {
     grid-column: 1;
   }
   .am-guesses-col {
@@ -3119,4 +3122,52 @@
 .am-steps ol {
   min-width: 0;
   max-width: 100%;
+}
+
+/* Game pages: one centered reading column, clues/work in a card, artworks in a right-hand column. */
+.am.am-game {
+  max-width: 60rem;
+}
+.am-game > h1,
+.am-game > h1 + p {
+  text-align: center;
+}
+.am-game > h1 + p {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.am-game .am-steps ol {
+  justify-content: center;
+}
+.am-mystery-main,
+.am-split-main {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1.1rem 1.25rem;
+  background: var(--am-card);
+  border: 1px solid var(--am-line);
+  border-radius: 1rem;
+}
+.am-mystery-main .am-clues {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+@media (min-width: 48rem) {
+  .am-guesses-col {
+    position: sticky;
+    top: 1rem;
+  }
+}
+.am-mystery-main > button,
+.am-split-main > .btn {
+  justify-self: start;
+}
+.am-mystery-main .am-feedback:empty,
+.am-split-main .am-feedback:empty {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
 }
