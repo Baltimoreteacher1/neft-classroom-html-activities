@@ -110,12 +110,12 @@ test("the shelf holds files from this device, re-checks them on the way out and 
   );
   assert.equal(St.loadShelf().length, 0, "a hand-edited shelf cannot put markup on the projector");
 });
-test("the flag is off by default, a kill switch, sends nothing and needs the Path", () => {
+test("the flag is a kill switch (off by default in the registry), sends nothing and needs the Path", () => {
   const f = registry.flags.find((x) => x.key === "memorable_episode_maker");
   assert.ok(f);
   assert.equal(f.default, false);
   assert.equal(f.killSwitch, true);
   assert.equal(f.sendsStudentContent, false);
   assert.deepEqual(f.requires, ["season_path"]);
-  assert.equal(f.environments.production, null);
+  assert.equal(f.environments.production, true); // on for everyone since 2026-12-17 (Joel: "I want them all live"); the kill switch is this flag
 });
