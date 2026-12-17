@@ -183,6 +183,8 @@ let rich = null;
 let karaokeOpen = false;
 let stopPresent = () => {};
 const kinds = (a) => (rich ? rich.present.kindsFor(a, rich.map) : []);
+/** Is there an answer to check? A richer interaction may know better; with none (or no opinion) the normal rule decides. */
+const canCheck = (a, answer) => (presentKind(a) ? rich.present.presentReady(presentKind(a), a, answer) : null) ?? isAnswered(a, answer ?? seedAnswer(a));
 const presentKind = (a) => (rich ? rich.present.presentFor(a, rich.map) : "");
 const rehearsalPrompts = {
   Reading: [
@@ -506,7 +508,7 @@ function interactiveHTML(a) {
   return html`${retrying && mode === "supported" && !c && a.hint ? html`<p class="retry-clue">${icon("bulb")} ${tx(a.hint)}</p>` : ""}
   ${cur.domain === "Speaking" ? html`<p class="fine warmup-note">${icon("speaking")}<span><strong>${I.T("Warm-up, not speaking evidence.", "Calentamiento, no evidencia de habla.")}</strong> ${I.T("Picking a model answer is practice with help. To show your speaking, record your own words in the", "Elegir una respuesta modelo es práctica con ayuda. Para mostrar cómo hablas, graba tus propias palabras en el")} <a href="${BASE}/speak?grades=${cur.band}">${I.T("Speaking Studio", "Estudio de habla")}</a>.</span></p>` : ""}${presentKind(a) ? rich.present.presentHTML(presentKind(a), I, a, answer, { reveal }) : inputHTML(a, answer, { reveal })}
   ${!c ? sureHTML(a) : ""}
-  ${!c ? html`<button type="button" class="btn btn-primary btn-check" data-check ${((presentKind(a) && rich.present.presentReady(presentKind(a), a, answer)) ?? isAnswered(a, answer ?? seedAnswer(a))) ? "" : raw("disabled")}>${I.T("Check my answer", "Revisar mi respuesta")}</button>` : ""}
+  ${!c ? html`<button type="button" class="btn btn-primary btn-check" data-check ${canCheck(a, answer) ? "" : raw("disabled")}>${I.T("Check my answer", "Revisar mi respuesta")}</button>` : ""}
   ${shell ? shell.resultHTML(I, { result: c, done: Boolean(c?.ok), passportHref: `${BASE}/passport?grades=${cur.band}` }) : ""}${feedbackHTML(a)}
   ${["Reading", "Listening"].includes(cur.domain) && c?.ok ? retellHTML(I, { activity: a, domain: cur.domain, level: cur.level, mode, record: cur.record }) : ""}
   ${cur.domain === "Speaking" && c?.ok ? recorderHTML(a.id, { level: cur.level, recording: isRecording(a.id) }) : ""}`;
