@@ -118,6 +118,7 @@ Use only commands that exist in `package.json`. The full table, with what every 
 | `npm run validate:save-resume` | Anything near activity state, Save or Resume. |
 | `npm run validate:route-contract` | Anything that adds, gates, redirects or moves a route. |
 | `npm run validate:lesson-boot` | Engine, renderer or lesson-shell changes (needs a browser). |
+| `npm run validate:lp-core-design` | thelanguagepage.com homepage, nav, login bar, shell styles or classroom-teacher pages (needs a browser; run by `qa:fast`). |
 | `npm run smoke:live` | After a deploy. |
 
 If `node_modules` is missing, run `npm ci` first.

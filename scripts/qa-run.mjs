@@ -225,6 +225,7 @@ const EXCLUSIVE = new Set([
   "validate:math-workbench-browser",
   "validate:all-resources-browser",
   "validate:find-browser",
+  "validate:lp-core-design",
   "validate:access-lab",
   "smoke:injection",
   "validate:visibility",
@@ -293,7 +294,19 @@ const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 // along with whichever rule covers the path instead of competing for the first match.
 const LP_SEPARATION =
   /^(access-practice-lab\/|access-teacher\/|lp\/|tools\/lp\/|learning-studios\/|bcpss-teachers\/|math\/fluency-lab\/|shared\/save-resume\/|assets\/(nt-chrome|lp-brand-guard)\.js$|functions\/_lib\/(language-page|studios-proxy|lp-front)[^/]*\.js$|data\/lp-separation-allowlist\.json$|tools\/validate-lp-separation\.mjs$)/;
+// THELANGUAGEPAGE.COM CORE DESIGN (Joel, 2026-12-16: "ensure that the other builds do not ruin the fundamental design of
+// the site (the homepage, the usability/accessibility, etc... -- and the classroom teacher experience"). ADDITIVE, like
+// LP_SEPARATION: any change to the homepage, the lab shell and nav, the design-system and home stylesheets, the login bar
+// or a classroom-teacher surface also runs validate:lp-core-design, whatever else covers the path. It is added to the
+// full-gate fallback too, so an uncovered path next to a core one cannot skip it.
+const LP_CORE_DESIGN =
+  /^(access-practice-lab\/(index\.html|sw\.js|(ds|home|home-start|wayfinding|acc|comfort|classroom-studio|launch-studio|lesson-builder|students|section-bar|nav)\.css|src\/(main|shell|nav|sitemap|sitemap-ui|wayfinding|i18n|comfort|home-registry|home-resume)\.js|src\/views\/(home[^/]*|students[^/]*|classroom[^/]*|launch-studio|lesson-builder|explore)\.js)|access-teacher\/(index\.html|[^/]+\.(css|js)|classroom\/[^/]+)|bcpss-teachers\/(index\.html|bcpss-teachers\.(css|js))|lp\/connect\/(index\.html|classroom\/[^/]+)|lp\/assets\/a11y-[^/]+|functions\/_lib\/(account-bar|language-page[^/]*|lp-front|lp-routes)\.js|tools\/(validate-lp-core-design|lp-core-design\.test)\.mjs|tools\/lib\/lp-core-(design|serve)\.mjs|data\/lp-core-design-baseline\.json)$/;
 const COVERAGE = [
+  // validate:lp-core-design's own files and its baseline (the gate, judge, server, baseline JSON, doc and screenshots).
+  [
+    /^(tools\/(validate-lp-core-design|lp-core-design\.test)\.mjs|tools\/lib\/lp-core-(design|serve)\.mjs|data\/lp-core-design-baseline\.json|docs\/language-page\/core-design-baseline(\.md|\/[^/]+\.jpg)|reports\/lp-core-design-review(\.md|\/[^/]+\.jpg))$/,
+    ["validate:lp-core-design", "test", "validate:js-syntax", "check"],
+  ],
   // WORLDQUEST + LANGUAGE MUSEUM (AI Studio exports): the export sources, their committed bundles, the two
   // Cloudflare Functions that serve the guide, and their data/bundle test.
   [
@@ -2421,6 +2434,7 @@ function scopeFor(paths, ctx = {}) {
   const picked = new Set(UNIVERSAL);
   if (paths.some((p) => CARRIES_SCRIPT.test(p))) picked.add("validate:js-syntax");
   if (paths.some((p) => LP_SEPARATION.test(p))) picked.add("validate:lp-separation");
+  if (paths.some((p) => LP_CORE_DESIGN.test(p))) picked.add("validate:lp-core-design");
   for (const p of paths) {
     const rule = COVERAGE.find(([re]) => re.test(p));
     if (!rule) {
@@ -2687,6 +2701,8 @@ async function main() {
       label = "change-scoped (0 changed files vs origin/main)";
     } else {
       checks = resolveSet(GATE);
+      if (paths.some((p) => LP_CORE_DESIGN.test(p)) && !checks.includes("validate:lp-core-design"))
+        checks.push("validate:lp-core-design");
       label =
         paths.length === 0
           ? "FULL (no changes detected)"
