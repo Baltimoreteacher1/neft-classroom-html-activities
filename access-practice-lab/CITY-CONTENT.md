@@ -114,3 +114,11 @@ modes over two weeks. `activity` is an id from that Road week, offered as "more 
 `dist` must stay under 18,000 files (the gate fails above that). Panels are drawn in the page from one art kit, so an
 episode ships no picture file. `tools/city/pack.mjs` packs each season's episodes into one JSON for the site, and
 `tools/city/narrate.py` makes one English and one Spanish audio file per episode, so an episode costs two files.
+
+## Keepsakes: time capsule and My Year (flags `memorable_time_capsule`, `memorable_my_year`)
+Code: `src/bridge-city/capsule.js` (rules, device record), `capsule-ui.js` (rooms), `book.js` (books), `keepsakes.css`. Rooms: `/path/<band>/capsule`, `/year`, `/classbook[/demo]`.
+- The capsule is one sentence, text only, in its own device key (`accessPracticeLab:v1:bcCapsule`). It is not in the city record, the ledger, the Passport code, My window or Tilo's facts. Grades K–1 have no capsule (no typing in K–1).
+- A season has ended when its finale is done or 20 school days passed. The capsule then opens beside the newest sentence the learner wrote alone (independent, not spoken, a `write` episode) after the sealing, from that season only. The pair is kept at the first opening. With no such sentence the capsule stays sealed and does not run out.
+- The checker names only: a link word the first sentence lacked (a fixed list, never "like" or "should"), a longest sentence 3 or more words longer, and an error pattern found in the first sentence and not the new one ("again" only when another earlier text shows it too). No score. When nothing differs it says so.
+- My Year: the learner's My window picks, else up to 8 independent strong-path sentences, gold word cards, season postcards, capsule pages. Other features add pages with `addBookSource` in `book.js`.
+- The class book holds no roster: this device has no per-student data. It prints this device's own work, or a labelled example class of four made-up students. Print sets no paper size, so A4 and Letter both work.

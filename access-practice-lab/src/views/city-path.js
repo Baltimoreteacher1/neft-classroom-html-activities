@@ -9,6 +9,8 @@ import { dropVoice, hush, say } from "../bridge-city/voice.js";
 import { i18nFor } from "../i18n.js";
 import { $, announce, ensureStylesheet, html, todayISO, toHtml } from "../util.js";
 
+// Memorable keepsake rooms (G3): each opens only while its flag is on, otherwise the address shows the city as before.
+const KEEPSAKES = { capsule: { flag: "memorable_time_capsule", title: ["Time capsule", "Cápsula del tiempo"] }, year: { flag: "memorable_my_year", title: ["My Year in Bridge City", "Mi año en Ciudad Puente"] }, classbook: { flag: "memorable_my_year", title: ["Class book", "Libro de la clase"] } };
 let now = null; // { room, band, ep, signs, calendar, cut }
 let old = null; // My Language Path, when the band is off
 
@@ -50,6 +52,11 @@ export async function render(ctx) {
       return page(room, room === "maker" ? "Make an episode" : "Friday premiere", room === "maker" ? "Haz un episodio" : "Estreno del viernes", mk.pageHTML(I, room, band));
     }
   }
+  const keep = KEEPSAKES[room];
+  if (keep && moments[keep.flag]) {
+    const [{ keepsakeRoom }] = await Promise.all([import("../bridge-city/capsule-ui.js"), ensureStylesheet("keepsakes.css")]);
+    return page(room, keep.title[0], keep.title[1], await keepsakeRoom(I, room, base, id));
+  }
   if (room === "album") return page(room, "My words", "Mis palabras", albumHTML(I, base));
   if (room === "place") return page(room, "My place", "Mi lugar", placeHTML(I, base));
   if (room === "bridge") return page(room, "The bridge", "El puente", bridgeHTML(I, base));
@@ -87,6 +94,7 @@ export function mount(root, ctx) {
   if (m?.memorable_hidden_words && !ctx.route.room) void import("../bridge-city/hidden-ui.js").then((h) => now && h.mountCityHunt(root, ctx)).catch(() => {});
   if (now && (now.room === "maker" || now.room === "premiere")) void import("../bridge-city/maker-ui.js").then((mk) => now && mk.mountRoom(root, ctx));
   else if (["", "week"].includes(ctx.route.room)) void import("../bridge-city/maker-store.js").then(async (st) => now && (await st.makerOn(location.search, ctx.route.band)) && (await import("../bridge-city/maker-ui.js")).mountEntry(root, ctx, i18nFor(ctx))).catch(() => {});
+  if (KEEPSAKES[ctx.route.room] && m?.[KEEPSAKES[ctx.route.room].flag]) void import("../bridge-city/capsule-ui.js").then((k) => now && k.mountKeepsakes(root, ctx, i18nFor(ctx))).catch(() => {});
   root.querySelector("[data-bc-name]")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (saveName(e.currentTarget)) ctx.rerender();

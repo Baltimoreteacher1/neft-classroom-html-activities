@@ -1,0 +1,53 @@
+/* Bridge City keepsakes: the time capsule room, My Year in Bridge City and the class book (src/bridge-city/capsule-ui.js, book.js).
+   Colors come from ds.css tokens and the Bridge City palette. Motion runs only when nothing asks for calm. */
+@layer components {
+  .ks-sealed { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: center; padding: 1rem; border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .ks-seal textarea { width: 100%; box-sizing: border-box; min-height: 5rem; font: inherit; padding: .6rem; border: 2px solid var(--border-strong); border-radius: var(--radius-md); }
+  .ks-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block: .5rem 1rem; }
+  .ks-card { margin: 0; padding: 1rem; border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .ks-card figcaption { font-weight: 700; margin-bottom: .5rem; }
+  .ks-card blockquote, .ks-lines blockquote { margin: 0; font-size: 1.15rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .ks-mark { background: #F2C15B55; color: inherit; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; padding: 0 .1em; }
+  .ks-diff { margin: 0 0 .6rem; padding-inline-start: 1.2rem; }
+  .ks-diff li { margin-bottom: .4rem; }
+  .ks-season h3 { margin: .5rem 0; font-size: 1.1rem; }
+  .ks-book { max-width: 50rem; }
+  .ks-page { box-sizing: border-box; padding: clamp(1rem, 3vw, 1.75rem); border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: #fff; color: #24323F; overflow-wrap: anywhere; }
+  .ks-page h1, .ks-page h2 { margin: 0 0 .75rem; }
+  .ks-cover { text-align: center; }
+  .ks-name { font-size: 1.6rem; font-weight: 700; min-height: 2rem; margin: .5rem 0; }
+  .ks-facts, .ks-lines, .ks-words { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .ks-lines li { padding-bottom: .6rem; border-bottom: 2px solid #D7DDE3; }
+  .ks-words { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .ks-word { display: grid; grid-template-columns: 3.5rem 1fr; gap: .6rem; align-items: start; padding: .6rem; border: 2px solid #D9A93A; border-radius: var(--radius-md); }
+  .ks-word-pic svg { width: 3.5rem; height: 3.5rem; }
+  .ks-demo { padding: .6rem; border: 2px dashed var(--border-strong); border-radius: var(--radius-md); }
+  .ks-page .bc-rule { height: 2.2rem; border-bottom: 2px solid #8C98A4; margin: 0; }
+  .ks-page .bc-pic { max-width: 100%; }
+  @media (max-width: 40rem) {
+    .ks-pair { grid-template-columns: 1fr; }
+    .ks-sealed { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ks-pair .ks-card { animation: ks-unseal .5s ease-out both; }
+    .ks-pair .ks-card + .ks-card { animation-delay: .15s; }
+  }
+}
+@keyframes ks-unseal { from { transform: translateY(.5rem); } to { transform: none; } }
+
+/* Print: no paper size is set here, so the print window's A4 or Letter decides. Pages are built for the shorter Letter sheet
+   and the narrower A4 sheet. One book page is one sheet. */
+@media print {
+  @page { margin: 12mm; }
+  .ks { display: block; max-width: none; }
+  .ks .no-print, .ks .bc-back { display: none !important; }
+  .ks-page { border: 0; border-radius: 0; padding: 0; break-after: page; break-inside: avoid; page-break-after: always; font-size: 12pt; line-height: 1.4; }
+  .ks-page:last-child { break-after: auto; page-break-after: auto; }
+  .ks-card, .ks-word, .ks-lines li { break-inside: avoid; }
+  .ks-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ks-cover { padding-top: 30mm; }
+  .ks-page .bc-pic { max-width: 150mm; margin-inline: auto; border: 1px solid #24323F; }
+  .ks-page .bc-pic svg { max-height: 95mm; }
+  .ks-card blockquote, .ks-lines blockquote { font-size: 13pt; }
+  .ks-mark { background: none; text-decoration: underline; text-decoration-thickness: 2px; font-weight: 700; }
+}

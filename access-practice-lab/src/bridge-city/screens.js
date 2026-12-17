@@ -6,6 +6,7 @@ import { placeArt } from "./art-places.js";
 import { propPicture } from "./art-props.js";
 import { foxArt } from "./art-cast.js";
 import { at, frame } from "./art-core.js";
+import { capsuleOf, loadCapsule } from "./capsule.js";
 import { pathHref } from "./load.js";
 import { BAND_MAP, DISTRICTS, EPISODES, PER_WEEK, epId, epNumber, seasonOf, standing, weekOf } from "./model.js";
 import { districtProps, skyAt } from "./moments.js";
@@ -78,9 +79,16 @@ export function cityHTML(I, base) {
       ${tile(I, band, "album", "book", ["My words", "Mis palabras"], wordLine(I, city))}
       ${tile(I, band, "place", "basket", ["My place", "Mi lugar"], I.T(`${items.length} things so far`, `${items.length} cosas hasta ahora`))}
       ${tile(I, band, "bridge", "stone", ["The bridge", "El puente"], I.T(`${stones.laid} stones this season`, `${stones.laid} piedras esta temporada`))}
+      ${keepsakeTiles(I, base)}
       <a class="bc-tile" href="${BASE}/road?grades=${content}">${raw(propPicture("map"))}<span><strong>${I.T("The whole year as a list", "Todo el año en una lista")}</strong></span></a></nav>
     ${ready ? "" : html`<p class="bc-small">${I.T("You are seeing a preview of this Path.", "Estás viendo una vista previa de este Camino.")}</p>`}
-    <p class="bc-adult">${go(band, "week", I.T("For teachers: this week", "Para docentes: esta semana"), "btn small")} ${go(band, `home/${epId(Math.max(1, st.state === "ready" ? n - 1 : st.next - 1))}`, I.T("For families", "Para familias"), "btn small")}</p></div>`;
+    <p class="bc-adult">${base.moments?.memorable_my_year ? html`${go(band, "classbook", I.T("Class book", "Libro de la clase"), "btn small")} ` : ""}${go(band, "week", I.T("For teachers: this week", "Para docentes: esta semana"), "btn small")} ${go(band, `home/${epId(Math.max(1, st.state === "ready" ? n - 1 : st.next - 1))}`, I.T("For families", "Para familias"), "btn small")}</p></div>`;
+}
+/** Doors to the keepsakes (flags memorable_time_capsule, memorable_my_year). The capsule's words are never read here, only whether one is sealed. */
+function keepsakeTiles(I, base) {
+  const { band, moments } = base;
+  const sealed = moments?.memorable_time_capsule && band !== "k-1" ? capsuleOf(loadCapsule(), band) : null;
+  return html`${moments?.memorable_time_capsule && band !== "k-1" ? tile(I, band, "capsule", "letter", ["Time capsule", "Cápsula del tiempo"], sealed ? I.T(`Sealed on ${formatDate(sealed.t.slice(0, 10))}`, `Sellada el ${formatDate(sealed.t.slice(0, 10))}`) : I.T("Seal one sentence about you", "Sella una oración sobre ti")) : ""}${moments?.memorable_my_year ? tile(I, band, "year", "book", ["My Year in Bridge City", "Mi año en Ciudad Puente"], I.T("A book to print", "Un libro para imprimir")) : ""}`;
 }
 const WORD = { Listening: ["Listening", "Escuchar"], Reading: ["Reading", "Leer"], Speaking: ["Speaking", "Hablar"], Writing: ["Writing", "Escribir"] };
 const tile = (I, band, rest, prop, name, line) => html`<a class="bc-tile" href="${pathHref(band, rest)}">${raw(propPicture(prop))}<span><strong>${pick(I, name)}</strong><span class="bc-small">${line}</span></span></a>`;

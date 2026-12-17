@@ -1260,6 +1260,36 @@ const registry = {
       sendsStudentContent: false,
       requires: ["season_path"],
     },
+    {
+      key: "memorable_time_capsule",
+      description:
+        "Bridge City time capsule: a learner seals one sentence about themselves on this device. When a season ends it opens beside the newest sentence the learner wrote alone that season, and names only the differences the language checker really finds (a new link word, a longer sentence, an error pattern no longer found). No score. Text only, nothing is sent. Off: no capsule is offered.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5/capsule?pilot=pilot-path, seal a sentence, and confirm the page shows it sealed and does not show the text again until a season has ended.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "memorable_my_year",
+      description:
+        "Bridge City My Year: a printable book put together on this device from the learner's own chosen or independent sentences, gold word cards, season postcards and time-capsule pages, plus a class book a teacher prints from the teacher's own device. A4 and Letter. Nothing is sent. Off: the book and class book pages do not open.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5/year?pilot=pilot-path, choose Print, and confirm every page fits on one sheet in print preview.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
   ],
 };
 
