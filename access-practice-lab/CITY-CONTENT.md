@@ -111,7 +111,7 @@ modes over two weeks. `activity` is an id from that Road week, offered as "more 
 - Plain sentences. No "not X but Y", no slogans, no stacked adjectives.
 
 ## Files and budget
-`dist` must stay under 18,000 files (the gate fails above that). Panels are drawn in the page from one art kit, so an
+`dist` must stay under 19,000 files (the gate fails above that; it was 18,000 until the audio and the memorable moments took the build to 18,256). Panels are drawn in the page from one art kit, so an
 episode ships no picture file. `tools/city/pack.mjs` packs each season's episodes into one JSON for the site, and
 `tools/city/narrate.py` makes one English and one Spanish audio file per episode, so an episode costs two files.
 

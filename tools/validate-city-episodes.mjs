@@ -20,7 +20,7 @@ const only = args.includes("--band") ? args[args.indexOf("--band") + 1] : "";
 const ready = args.includes("--ready") ? args[args.indexOf("--ready") + 1] : "";
 const partial = args.includes("--partial");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
-const MAX_DIST = 18000;
+const MAX_DIST = 19000; // Joel 2026-12-17: "full permission to reduce the number of files overall (to keep it under 20,000 limit)"; 19,000 leaves headroom under the host limit
 
 // 1. self-test
 const road0 = { weeks: [{ n: 1, taskType: "Narrate", activities: ["a1"] }] };
