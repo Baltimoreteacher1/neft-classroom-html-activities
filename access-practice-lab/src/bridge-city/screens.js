@@ -80,15 +80,22 @@ export function cityHTML(I, base) {
       ${tile(I, band, "place", "basket", ["My place", "Mi lugar"], I.T(`${items.length} things so far`, `${items.length} cosas hasta ahora`))}
       ${tile(I, band, "bridge", "stone", ["The bridge", "El puente"], I.T(`${stones.laid} stones this season`, `${stones.laid} piedras esta temporada`))}
       ${keepsakeTiles(I, base)}
+      ${momentTiles(I, base)}
       <a class="bc-tile" href="${BASE}/road?grades=${content}">${raw(propPicture("map"))}<span><strong>${I.T("The whole year as a list", "Todo el año en una lista")}</strong></span></a></nav>
     ${ready ? "" : html`<p class="bc-small">${I.T("You are seeing a preview of this Path.", "Estás viendo una vista previa de este Camino.")}</p>`}
-    <p class="bc-adult">${base.moments?.memorable_my_year ? html`${go(band, "classbook", I.T("Class book", "Libro de la clase"), "btn small")} ` : ""}${go(band, "week", I.T("For teachers: this week", "Para docentes: esta semana"), "btn small")} ${go(band, `home/${epId(Math.max(1, st.state === "ready" ? n - 1 : st.next - 1))}`, I.T("For families", "Para familias"), "btn small")}</p></div>`;
+    <p class="bc-adult">${base.moments?.memorable_my_year ? html`${go(band, "classbook", I.T("Class book", "Libro de la clase"), "btn small")} ` : ""}${base.moments?.memorable_class_film ? html`${go(band, "film", I.T("Class film", "Película de la clase"), "btn small")} ` : ""}${base.moments?.memorable_printables ? html`${go(band, "print-kit", I.T("Print kit and Family Night", "Kit para imprimir y Noche familiar"), "btn small")} ` : ""}${go(band, "week", I.T("For teachers: this week", "Para docentes: esta semana"), "btn small")} ${go(band, `home/${epId(Math.max(1, st.state === "ready" ? n - 1 : st.next - 1))}`, I.T("For families", "Para familias"), "btn small")}</p></div>`;
 }
 /** Doors to the keepsakes (flags memorable_time_capsule, memorable_my_year). The capsule's words are never read here, only whether one is sealed. */
 function keepsakeTiles(I, base) {
   const { band, moments } = base;
   const sealed = moments?.memorable_time_capsule && band !== "k-1" ? capsuleOf(loadCapsule(), band) : null;
   return html`${moments?.memorable_time_capsule && band !== "k-1" ? tile(I, band, "capsule", "letter", ["Time capsule", "Cápsula del tiempo"], sealed ? I.T(`Sealed on ${formatDate(sealed.t.slice(0, 10))}`, `Sellada el ${formatDate(sealed.t.slice(0, 10))}`) : I.T("Seal one sentence about you", "Sella una oración sobre ti")) : ""}${moments?.memorable_my_year ? tile(I, band, "year", "book", ["My Year in Bridge City", "Mi año en Ciudad Puente"], I.T("A book to print", "Un libro para imprimir")) : ""}`;
+}
+/** Doors to the Episode Maker, the festivals and "remember me" (flags memorable_episode_maker, memorable_festivals, memorable_growing_characters). Grade K-1 does not type, so it has no Maker. */
+function momentTiles(I, base) {
+  const { band, moments } = base;
+  const typing = band !== "k-1";
+  return html`${moments?.memorable_episode_maker && typing ? tile(I, band, "maker", "ticket", ["Make an episode", "Haz un episodio"], I.T("Build your own story", "Crea tu propia historia")) : ""}${moments?.memorable_festivals ? tile(I, band, "festival", "star", ["Festivals", "Fiestas"], I.T("Celebrations in the city", "Celebraciones en la ciudad")) : ""}${moments?.memorable_growing_characters && typing ? tile(I, band, "remember", "tree", ["Remember me?", "¿Te acuerdas de mí?"], I.T("See your friends grow up", "Mira crecer a tus amigos")) : ""}`;
 }
 const WORD = { Listening: ["Listening", "Escuchar"], Reading: ["Reading", "Leer"], Speaking: ["Speaking", "Hablar"], Writing: ["Writing", "Escribir"] };
 const tile = (I, band, rest, prop, name, line) => html`<a class="bc-tile" href="${pathHref(band, rest)}">${raw(propPicture(prop))}<span><strong>${pick(I, name)}</strong><span class="bc-small">${line}</span></span></a>`;
