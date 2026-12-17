@@ -134,27 +134,26 @@ function buildHTML(I, play, view) {
           </div>`
         : html`${choicesHTML(I, { name: "claim", legend: html`<b>1</b> ${I.T("What do you think is wrong?", "¿Qué crees que está mal?")}`, items: SPEC.claims, value: msg.claim })}`
     }
-    ${choicesHTML(I, { name: "fact", legend: html`<b>${round === 1 ? 2 : 1}</b> ${round === 1 ? I.T("Which reading backs up your idea?", "¿Qué lectura apoya tu idea?") : I.T("Which new evidence helps you decide?", "¿Qué dato nuevo te ayuda a decidir?")}`, items: factItems(round), value: msg.fact })}
-    ${round === 1 ? choicesHTML(I, { name: "reason", legend: html`<b>3</b> ${I.T("Why does that reading matter?", "¿Por qué importa esa lectura?")}`, items: SPEC.reasons, value: msg.reason }) : ""}
-    <section class="lp-choices">
+    ${round === 1 && !msg.claim ? "" : choicesHTML(I, { name: "fact", legend: html`<b>${round === 1 ? 2 : 1}</b> ${round === 1 ? I.T("Which reading backs up your idea?", "¿Qué lectura apoya tu idea?") : I.T("Which new evidence helps you decide?", "¿Qué dato nuevo te ayuda a decidir?")}`, items: factItems(round), value: msg.fact })}
+    ${round === 1 && msg.fact ? choicesHTML(I, { name: "reason", legend: html`<b>3</b> ${I.T("Why does that reading matter?", "¿Por qué importa esa lectura?")}`, items: SPEC.reasons, value: msg.reason }) : ""}
+    ${round === 1 && !msg.reason ? "" : html`<section class="lp-choices">
       <h3>
         <b>${round === 1 ? 4 : 2}</b>
         ${keeping ? I.T("Your steps stay the same", "Tus pasos quedan igual") : I.T("Tell Bolt what to do, in order", "Dile a Bolt qué hacer, en orden")}
       </h3>
       ${stepsEditorHTML(I, SPEC, msg.steps, { locked: keeping })}
-    </section>
+    </section>`}
     ${round === 2 ? choicesHTML(I, { name: "why", legend: html`<b>3</b> ${keeping ? I.T("Why do you keep them?", "¿Por qué los mantienes?") : I.T("Which action did you choose, and why?", "¿Qué acción elegiste y por qué?")}`, items: whys, value: msg.why }) : ""}
     ${play.held ? heldHTML(I, SPEC, play) : ""}
     <div class="lp-send">
-      ${seqLetterHTML(I, SPEC, msg, { round })}
-      <label for="lpWords" class="lp-wordslabel"
-        >${I.T("In my own words (optional)", "Con mis palabras (opcional)")}</label
-      >
-      <textarea id="lpWords" rows="2" data-lp-words dir="auto">${msg.words}</textarea>
-      <p class="lp-hint">
-        ${I.T("The page saves your words with your brief. It never reads them.", "La página guarda tus palabras con tu informe. Nunca las lee.")}
-      </p>
-      ${rehearsalHTML(I, view.rehearsal)}
+      <details class="lp-more">
+        <summary>${I.T("See my message or add my own words", "Ver mi mensaje o añadir mis palabras")}</summary>
+        ${seqLetterHTML(I, SPEC, msg, { round })}
+        <label for="lpWords" class="lp-wordslabel">${I.T("In my own words (optional)", "Con mis palabras (opcional)")}</label>
+        <textarea id="lpWords" rows="2" data-lp-words dir="auto">${msg.words}</textarea>
+        <p class="lp-hint">${I.T("The page saves your words with your brief. It never reads them.", "La página guarda tus palabras con tu informe. Nunca las lee.")}</p>
+        ${rehearsalHTML(I, view.rehearsal)}
+      </details>
       <button
         type="button"
         class="lp-primary"
@@ -183,11 +182,7 @@ function watchHTML(I, play) {
 }
 
 function updateHTML(I, play, view) {
-  const facts = factsFor(SPEC, 2);
   return html`${stageHead(I, "New evidence", "Dato nuevo", pair(I, SPEC.update))}
-    <ul class="lp-newevidence">
-      ${facts.filter((f) => f.supports.length).map((f) => html`<li><strong>${pair(I, SPEC.sources.find((s) => s.id === f.source).name)}</strong> ${I.TARGET(f.text.en, f.text.es)}</li>`)}
-    </ul>
     ${buildHTML(I, play, view)}`;
 }
 
@@ -209,9 +204,12 @@ function briefHTML(I, play) {
           <figcaption>${I.T("New steps", "Pasos nuevos")}</figcaption>
         </figure>
       </div>
-      <div class="lp-two">
-        ${runTableHTML(I, SPEC, play.first.steps, { id: "lpRunA", title: I.T("First run", "Primera ejecución") })}${runTableHTML(I, SPEC, play.second.steps, { id: "lpRunB", title: I.T("New run", "Nueva ejecución") })}
-      </div>
+      <details class="lp-more">
+        <summary>${I.T("See each step Bolt did", "Ver cada paso de Bolt")}</summary>
+        <div class="lp-two">
+          ${runTableHTML(I, SPEC, play.first.steps, { id: "lpRunA", title: I.T("First run", "Primera ejecución") })}${runTableHTML(I, SPEC, play.second.steps, { id: "lpRunB", title: I.T("New run", "Nueva ejecución") })}
+        </div>
+      </details>
       <div class="lp-changes">
         <h4>
           ${changed.length ? I.T("What changed, and why", "Qué cambió y por qué") : I.T("Bolt does the same thing", "Bolt hace lo mismo")}
@@ -229,9 +227,12 @@ function briefHTML(I, play) {
     </section>
     <section class="lp-doc" aria-labelledby="lpDoc">
       <h3 id="lpDoc">${I.T("My repair brief", "Mi informe de reparación")}</h3>
-      <div class="lp-two">
-        ${seqLetterHTML(I, SPEC, play.first, { title: I.T("First brief", "Primer informe") })}${seqLetterHTML(I, SPEC, play.second, { round: 2, title: I.T("After the new evidence", "Con el dato nuevo") })}
-      </div>
+      <details class="lp-more">
+        <summary>${I.T("Read both briefs", "Leer los dos informes")}</summary>
+        <div class="lp-two">
+          ${seqLetterHTML(I, SPEC, play.first, { title: I.T("First brief", "Primer informe") })}${seqLetterHTML(I, SPEC, play.second, { round: 2, title: I.T("After the new evidence", "Con el dato nuevo") })}
+        </div>
+      </details>
       <label for="lpReflect"><strong>${pair(I, SPEC.reflect)}</strong></label>
       <textarea id="lpReflect" rows="3" data-lp-reflect dir="auto">${play.reflection}</textarea>
       <p class="lp-note">
@@ -261,7 +262,7 @@ export function robotMissionHTML(I, play, view) {
     hear: () =>
       html`${stageHead(I, "Read and compare two readouts", "Lee y compara dos informes", pair(I, SPEC.scene))}${readoutsHTML(I)}
         <p class="lp-hint">
-          ${I.T("Different readings are marked. A reading that is the same in both cannot show what changed.", "Las lecturas distintas están marcadas. Una lectura igual en las dos no puede mostrar qué cambió.")}
+          ${I.T("Look for the reading marked Different.", "Busca la lectura marcada como Distinto.")}
         </p>
         <button type="button" class="lp-primary" data-lp-go="message">
           ${I.T("Tell Bolt what to do", "Dile a Bolt qué hacer")} ${icon("arrow-right")}

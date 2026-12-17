@@ -151,7 +151,7 @@ function listenerHTML(I, play) {
 function sendHTML(I, play, round, label) {
   return html`${play.held ? heldHTML(I, SPEC, play) : ""}
     <div class="lp-send">
-      ${letterHTML(I, SPEC, play.now, { round })}
+      <details class="lp-more"><summary>${I.T("See my message", "Ver mi mensaje")}</summary>${letterHTML(I, SPEC, play.now, { round })}</details>
       <button type="button" class="lp-primary" data-lp-send id="lpSend" aria-describedby="lpMissing">${label} ${icon("arrow-right")}</button>
       <p class="lp-missing" id="lpMissing" role="status">${missingText(I, missingParts(SPEC, play.now, round))}</p>
     </div>`;
@@ -163,7 +163,7 @@ function messageHTML(I, play, view) {
   return html`${stageHead(I, "Build your message", "Construye tu mensaje", I.T("Your plan and evidence are in the letter. Add your point and the reason that connects them.", "Tu plan y tu dato ya están en la carta. Agrega tu idea y la razón que los conecta."))}
     ${listenerHTML(I, play)}
     ${choicesHTML(I, { name: "claim", legend: I.T("What is your point?", "¿Cuál es tu idea?"), items: claimsFor(SPEC, round), value: play.now.claim })}
-    ${choicesHTML(I, { name: "reason", legend: I.T("Why does your evidence matter?", "¿Por qué importa tu dato?"), items: SPEC.reasons, value: play.now.reason })}
+    ${play.now.claim ? choicesHTML(I, { name: "reason", legend: I.T("Why does your evidence matter?", "¿Por qué importa tu dato?"), items: SPEC.reasons, value: play.now.reason }) : ""}
     ${glossaryHTML(I, view.mission, view.tier === 1)}
     ${ownWordsHTML(I, play, view)}
     ${sendHTML(I, play, round, I.T(`Send to ${who.name}`, `Enviar a ${who.name}`))}

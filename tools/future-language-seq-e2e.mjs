@@ -140,11 +140,11 @@ async function robot(width, lang) {
     !(await page.$("#lpReply")) && !(await page.$("#lpHeld")),
   );
   // Tap to build: a vague step, then a part that works, with evidence that is the same in both readouts.
-  await page.click("[data-lp-step=add][data-id=check]");
-  await page.click("[data-lp-step=add][data-id=battery]");
   await tick(page, "lp-claim-grip");
   await tick(page, "lp-fact-f-battery");
   await tick(page, "lp-reason-r-only");
+  await page.click("[data-lp-step=add][data-id=check]");
+  await page.click("[data-lp-step=add][data-id=battery]");
   await send(page);
   await seen(page, "#lpHeld");
   check(
@@ -152,6 +152,7 @@ async function robot(width, lang) {
     !(await page.$("#lpReply")),
   );
   await tick(page, "lp-fact-f-grip");
+  await page.locator(".lp-send .lp-more > summary").click();
   await page.fill("#lpWords", "grip sensor mud wipe clean test because evidence ".repeat(12));
   await send(page);
   await seen(page, "#lpReply");
@@ -184,7 +185,7 @@ async function robot(width, lang) {
   await inspect(page, `${label} revise`);
   await send(page);
   await seen(page, "#lpCompare");
-  const tables = await page.locator(".lp-run").allInnerTexts();
+  const tables = await page.locator(".lp-run").evaluateAll((els) => els.map((e) => e.textContent));
   check(
     `${label}: the new run is different and Bolt holds the can`,
     tables.length === 2 && tables[0] !== tables[1] && /holds on|sostiene/.test(tables[1]),
@@ -304,6 +305,13 @@ async function keyboardOnly() {
   await seen(page, "#lpStage");
   await page.locator(".lp-work [data-lp-go=message]").focus();
   await page.keyboard.press("Enter");
+  await seen(page, "#lp-claim-mud");
+  await page.locator("#lp-claim-mud").focus();
+  await page.keyboard.press("Space");
+  await page.locator("#lp-fact-f-mud").focus();
+  await page.keyboard.press("Space");
+  await page.locator("#lp-reason-r-feel").focus();
+  await page.keyboard.press("Space");
   await seen(page, "[data-lp-step=add]");
   await page.locator("[data-lp-step=add][data-id=wipe]").focus();
   await page.keyboard.press("Enter");
@@ -320,12 +328,6 @@ async function keyboardOnly() {
     "keyboard: a step moves later",
     (await text(page, ".lp-steplist li:first-child")).includes("Try a can"),
   );
-  await page.locator("#lp-claim-mud").focus();
-  await page.keyboard.press("Space");
-  await page.locator("#lp-fact-f-mud").focus();
-  await page.keyboard.press("Space");
-  await page.locator("#lp-reason-r-feel").focus();
-  await page.keyboard.press("Space");
   await page.locator("[data-lp-send]").focus();
   await page.keyboard.press("Enter");
   await seen(page, "#lpReply");
@@ -359,6 +361,9 @@ async function olderSaves() {
       (await page.locator(".lp-legacy").innerText()).length > 0,
   );
   await page.click(".lp-work [data-lp-go=message]");
+  await tick(page, "lp-claim-mud");
+  await tick(page, "lp-fact-f-mud");
+  await tick(page, "lp-reason-r-only");
   await page.click("[data-lp-step=add][data-id=wipe]");
   const after = await saved(page, "fs35-robot-lab");
   check(
@@ -375,10 +380,10 @@ async function motion() {
   await page.goto(`${ROBOT}&lang=en`);
   await seen(page, "#lpStage");
   await page.click(".lp-work [data-lp-go=message]");
-  for (const id of ["wipe", "test"]) await page.click(`[data-lp-step=add][data-id=${id}]`);
   await tick(page, "lp-claim-mud");
   await tick(page, "lp-fact-f-mud");
   await tick(page, "lp-reason-r-only");
+  for (const id of ["wipe", "test"]) await page.click(`[data-lp-step=add][data-id=${id}]`);
   await send(page);
   await seen(page, "#lpReply");
   const name = await page.evaluate(
