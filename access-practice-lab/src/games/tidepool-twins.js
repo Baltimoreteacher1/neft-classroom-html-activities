@@ -216,6 +216,8 @@ let focusSel = "";
 // ── the persistent 3D stage (kept across the host's re-renders, freed when the page leaves) ─────────────────────
 let STAGE = null;
 let noWebGL = false;
+let labelI = null; // the last language helper, so a late 3D failure can relabel the toggle in the right language
+const NO3D_LABEL = () => (labelI ? labelI.S("3D not available on this device", "3D no disponible en este equipo") : "3D not available on this device");
 let webglChecked = false;
 const motionOK = () => {
   try {
@@ -233,7 +235,7 @@ function markFlat() {
   try {
     document.querySelector(".tt-world")?.classList.add("is-flat");
     const b = document.querySelector("[data-tt-flat]");
-    if (b) { b.disabled = true; b.setAttribute("aria-pressed", "true"); }
+    if (b) { b.disabled = true; b.removeAttribute("aria-pressed"); const t = b.querySelector("span"); if (t) t.textContent = NO3D_LABEL(); }
   } catch {}
 }
 function webglPossible() {
@@ -267,6 +269,7 @@ export default {
 
   view(s, env) {
     const I = env.I;
+    labelI = I;
     const lv = lvOf(env);
     const narr = narrationOn(lv);
     if (!webglChecked && typeof document !== "undefined") { webglChecked = true; if (!webglPossible()) noWebGL = true; }
@@ -280,7 +283,9 @@ export default {
       <p class="tt-round"><strong>${I.T(`Round ${s.round + 1} of ${s.rounds}`, `Ronda ${s.round + 1} de ${s.rounds}`)}</strong>${s.phase === "item" ? html` · ${I.T(`Pair ${s.idx + 1} of ${L.PAIRS_PER_ROUND}`, `Pareja ${s.idx + 1} de ${L.PAIRS_PER_ROUND}`)}` : ""}</p>
       ${pearls}${shells}
       <div class="tt-toggles">
-        <button type="button" class="tt-toggle" data-tt-flat aria-pressed="${flat}" ${noWebGL ? "disabled" : ""}>${icon(flat ? "worlds" : "grid")}<span>${flat ? I.T("3D view", "Vista 3D") : I.T("Picture view", "Vista de imágenes")}</span></button>
+        ${noWebGL
+          ? html`<button type="button" class="tt-toggle" data-tt-flat disabled>${icon("grid")}<span>${I.T("3D not available on this device", "3D no disponible en este equipo")}</span></button>`
+          : html`<button type="button" class="tt-toggle" data-tt-flat aria-pressed="${flat}">${icon(flat ? "worlds" : "grid")}<span>${flat ? I.T("3D view", "Vista 3D") : I.T("Picture view", "Vista de imágenes")}</span></button>`}
         <button type="button" class="tt-toggle" data-tt-narr aria-pressed="${narr}">${icon("listening")}<span>${I.T("Gull's voice", "Voz de la gaviota")}: ${narr ? I.T("on", "sí") : I.T("off", "no")}</span></button>
       </div>
     </div>`;

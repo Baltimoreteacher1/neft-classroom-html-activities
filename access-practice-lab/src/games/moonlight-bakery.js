@@ -180,6 +180,8 @@ let focusSel = "";
 // ── the persistent 3D stage (kept across the host's re-renders, freed when the page leaves) ─────────────────────
 let STAGE = null; // { node, ctrl, promise, lastEv }
 let noWebGL = false;
+let labelI = null; // the last language helper, so a late 3D failure can relabel the toggle in the right language
+const NO3D_LABEL = () => (labelI ? labelI.S("3D not available on this device", "3D no disponible en este equipo") : "3D not available on this device");
 let webglChecked = false;
 const motionOK = () => {
   try {
@@ -197,7 +199,7 @@ function markFlat() {
   try {
     document.querySelector(".mb-world")?.classList.add("is-flat");
     const b = document.querySelector("[data-mb-flat]");
-    if (b) { b.disabled = true; b.setAttribute("aria-pressed", "true"); }
+    if (b) { b.disabled = true; b.removeAttribute("aria-pressed"); const t = b.querySelector("span"); if (t) t.textContent = NO3D_LABEL(); }
   } catch {}
 }
 function webglPossible() {
@@ -277,6 +279,7 @@ export default {
 
   view(s, env) {
     const I = env.I;
+    labelI = I;
     const lv = lvOf(env);
     const recipe = recipeNow(s);
     const narr = narrationOn(lv);
@@ -290,7 +293,9 @@ export default {
       <p class="mb-night"><strong>${I.T(`Night ${s.night + 1} of ${s.nights}`, `Noche ${s.night + 1} de ${s.nights}`)}</strong>${s.phase === "order" ? html` · ${I.T(`Order ${s.order + 1} of ${L.ORDERS_PER_NIGHT}`, `Pedido ${s.order + 1} de ${L.ORDERS_PER_NIGHT}`)}` : ""}</p>
       ${shelf}${lamps}
       <div class="mb-toggles">
-        <button type="button" class="mb-toggle" data-mb-flat aria-pressed="${flat}" ${noWebGL ? "disabled" : ""}>${icon(flat ? "worlds" : "grid")}<span>${flat ? I.T("3D view", "Vista 3D") : I.T("Picture view", "Vista de imágenes")}</span></button>
+        ${noWebGL
+          ? html`<button type="button" class="mb-toggle" data-mb-flat disabled>${icon("grid")}<span>${I.T("3D not available on this device", "3D no disponible en este equipo")}</span></button>`
+          : html`<button type="button" class="mb-toggle" data-mb-flat aria-pressed="${flat}">${icon(flat ? "worlds" : "grid")}<span>${flat ? I.T("3D view", "Vista 3D") : I.T("Picture view", "Vista de imágenes")}</span></button>`}
         <button type="button" class="mb-toggle" data-mb-narr aria-pressed="${narr}">${icon("listening")}<span>${I.T("Mabel's voice", "Voz de Mabel")}: ${narr ? I.T("on", "sí") : I.T("off", "no")}</span></button>
       </div>
     </div>`;
