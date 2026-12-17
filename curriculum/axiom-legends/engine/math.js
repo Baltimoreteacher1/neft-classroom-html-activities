@@ -1473,11 +1473,27 @@ export function roundCount(mission) {
   return mission.kind === "review" ? mission.stages.length + 1 : 4;
 }
 
+const MAX_REROLL = 8;
+
+// The game calls generate(mission, round, progress.salt + round), so the previous
+// round was generated with (round - 1, salt - 1). Re-roll when the numbers would
+// repeat the previous stage so a player never sees the same problem twice in a row.
 export function generate(mission, round, salt) {
+  if (round > 0 && mission.kind !== "review") {
+    const previous = generate(mission, round - 1, salt - 1);
+    for (let bump = 0; bump <= MAX_REROLL; bump += 1) {
+      const next = generateAt(mission, round, salt, bump);
+      if (JSON.stringify(next.shown) !== JSON.stringify(previous.shown)) return next;
+    }
+  }
+  return generateAt(mission, round, salt, 0);
+}
+
+function generateAt(mission, round, salt, bump) {
   const reviewFinale = mission.kind === "review" && round >= mission.stages.length;
   const active = reviewFinale ? { ...mission, kind: "finale", id: mission.id } : mission;
   const kind = kindFor(active, round);
-  const random = rng(seedFor(active.id, round, salt));
+  const random = rng(seedFor(active.id, round, salt + bump * 7919));
   const shown = buildShown(kind, active, round, random);
   const answer = expectedFromShown(kind, shown);
   for (const [key, value] of Object.entries(answer)) {

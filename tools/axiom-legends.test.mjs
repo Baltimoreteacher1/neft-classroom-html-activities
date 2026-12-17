@@ -47,6 +47,24 @@ for (const mission of catalog) {
     assert.equal(grade(problem, { value: "999999", left: "1", right: "1" }).ok, false);
   }
 }
+// The game generates round r with salt (progress.salt + r). No two consecutive
+// stages of a lesson mission may show the same numbers.
+for (const mission of catalog.filter((item) => item.kind !== "review")) {
+  for (let salt = 0; salt < 12; salt += 1) {
+    let previous = null;
+    for (let round = 0; round < 4; round += 1) {
+      const problem = generate(mission, round, salt + round);
+      assert.equal(
+        grade(problem, correctInput(problem)).ok,
+        true,
+        `${mission.id} s${salt}r${round}`,
+      );
+      const key = JSON.stringify(problem.shown);
+      assert.notEqual(key, previous, `${mission.id} repeats stage ${round - 1} (salt ${salt})`);
+      previous = key;
+    }
+  }
+}
 assert.equal(LESSONS.length, 84);
 assert.equal(REVIEWS.length, 10);
 console.log("axiom legends math ok");
