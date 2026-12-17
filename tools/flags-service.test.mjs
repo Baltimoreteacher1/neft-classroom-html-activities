@@ -47,6 +47,12 @@ test("registry defaults: every initial flag is off and documented", () => {
     "award_lesson_scanner",
     "award_partner_talk",
     "award_supporting_suite",
+    // Bridge City: story episodes for K-8, switched on 2026-12-17 at Joel's request. Everything stays on the device and sends nothing; season_path is the kill switch.
+    "season_path",
+    "season_path_k1",
+    "season_path_g23",
+    "season_path_g45",
+    "season_path_g68",
     // BCPSS teacher-facing additive tools, switched on 2026-12-02: no student content, each with a kill switch.
     "bcpss_dinner_table_prompts",
     "bcpss_sub_plan_mode",
