@@ -1093,7 +1093,7 @@ function evaluate(text, env = {}, opts = {}) {
 function rng(seed) {
 	let s = seed >>> 0 || 1;
 	return () => {
-		s = s + 1831565813 >>> 0;
+		s = s + 0x6d2b79f5 >>> 0;
 		let t = s;
 		t = Math.imul(t ^ t >>> 15, t | 1);
 		t ^= t + Math.imul(t ^ t >>> 7, t | 61);
@@ -1955,7 +1955,7 @@ const termCount = (text) => {
 	try {
 		return parseTerms(text).length;
 	} catch {
-		return Infinity;
+		return 1e400;
 	}
 };
 /** kind: numeric a(b + c) | variable a(v + c) | factor g·m v + g·n. */
