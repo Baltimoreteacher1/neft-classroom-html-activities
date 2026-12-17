@@ -8,13 +8,15 @@
 import { html, icon } from "../util.js";
 import { bindEvidenceCheck, evidenceCheckHTML } from "./evidence-check.js";
 
-export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", brainstorm = "", canRecord = false, isRecording = false, takes = [], modality = "written", usedVocab = [] }) {
+export function workspaceHTML(mission, { I, open = false, warmup = "", supportTier = 2, activeVocab = "", brainstorm = "", canRecord = false, isRecording = false, takes = [], modality = "written", usedVocab = [] }) {
   const tierKey = supportTier === 1 ? "tier1" : supportTier === 3 ? "tier3" : "tier2";
   const frame = mission.scaffolds[tierKey];
   const selectedWord = mission.vocabulary.find((v) => v.word === activeVocab) || mission.vocabulary[0];
   const used = new Set(usedVocab.map((w) => String(w).toLowerCase()));
 
   return html`<aside class="fl-workspace" id="flWorkspace" tabindex="-1" aria-label="${I.S("Help with words and sentences", "Ayuda con palabras y oraciones")}">
+    <details class="fl-ws-fold"${open || supportTier === 1 ? " open" : ""}>
+    <summary data-fl-ws-fold>${icon("language")} ${I.T("Need help with words? Tap here", "¿Necesitas ayuda con palabras? Toca aquí")}</summary>
     <div class="fl-ws-head">
       <h3>${icon("language")} ${I.T("Word and sentence help", "Ayuda con palabras y oraciones")}</h3>
       <div class="fl-tier-switch" role="group" aria-label="${I.S("How much help do you want?", "¿Cuánta ayuda quieres?")}">
@@ -29,6 +31,7 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
       </div>
     </div>
 
+    ${warmup}
     ${evidenceCheckHTML(mission, I)}
     <div class="fl-frame-box">
       <div class="fl-frame-top">
@@ -85,6 +88,7 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
             </div>`
           : html`<span class="fl-rec-note">${I.T("The microphone does not work here. Type your answer.", "El micrófono no funciona aquí. Escribe tu respuesta.")}</span>`
       }
+    </details>
     </details>
   </aside>`;
 }

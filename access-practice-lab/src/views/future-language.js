@@ -175,6 +175,7 @@ const ui = {
   verbFilter: "all", // Key Language Use chosen on the hub ("all" | "Explain" | ...)
   domainFilter: "all", // Language domain chosen on the hub ("all" | listening | reading | speaking | writing)
   door: "", // which list is open on the hub (hub-top.js DOORS); "" is the front page
+  wsOpen: false, // the word-help panel stays open once a student opens it
   filterOpen: false, // the missions filter stays open while a student is using it
   showAllCards: false,
   prevDraft: {}, // missionId -> the draft tested before the latest one (for "What you changed")
@@ -1088,11 +1089,12 @@ ${savedDraft.draft || ""}</textarea>
       </div>
 
       <div class="fl-side">
-        ${scanHTML(I, mission, ui.scan[mission.id])}
         ${workspaceHTML(mission, {
           I,
+          warmup: scanHTML(I, mission, ui.scan[mission.id]),
           usedVocab: liveGoals(mission, savedDraft.draft || "").usedVocab,
           supportTier,
+          open: ui.wsOpen,
           activeVocab: ui.activeVocab,
           brainstorm: savedDraft.brainstorm || "",
           canRecord: rec.canRecord(),
@@ -2072,6 +2074,10 @@ export async function onClick(e, ctx) {
   if (jumpBtn) {
     const m = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
     let targetId = jumpBtn.dataset.flJump;
+    if (targetId === "flWorkspace") {
+      ui.wsOpen = true;
+      document.querySelector(".fl-ws-fold")?.setAttribute("open", "");
+    }
     if (m && jumpBtn.dataset.flStep !== undefined) {
       const asked = Number(jumpBtn.dataset.flStep);
       const now = showStep(I, m, asked);
@@ -2092,6 +2098,11 @@ export async function onClick(e, ctx) {
       target.focus({ preventScroll: true });
     }
     return true;
+  }
+
+  if (e.target.closest?.("[data-fl-ws-fold]")) {
+    ui.wsOpen = !e.target.closest("details").open; // the browser flips it right after this click
+    return false;
   }
 
   if (e.target.closest?.("[data-fl-more-try]")) {
