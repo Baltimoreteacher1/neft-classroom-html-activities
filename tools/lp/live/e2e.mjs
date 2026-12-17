@@ -119,7 +119,8 @@ async function person(name, { width = 390, height = 844, ...more } = {}) {
     "console",
     (m) =>
       m.type() === "error" &&
-      !/web-vitals|WebSocket|engage\.css|404/.test(m.text()) &&
+      // ERR_INTERNET_DISCONNECTED: the test itself takes one student offline for a moment (setOffline), so the browser logs it
+      !/web-vitals|WebSocket|engage\.css|404|ERR_INTERNET_DISCONNECTED/.test(m.text()) &&
       errors.push(`${name}: ${m.text()}`),
   );
   page.on(

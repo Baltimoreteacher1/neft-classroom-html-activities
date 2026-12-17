@@ -320,3 +320,20 @@ test("the toolkit leaves a corner that holds a main button", () => {
     "start-top",
   );
 });
+
+test("a full room frees closed tabs, keeps removed names taken and ignores unsafe ids", () => {
+  const { room: r, add } = room();
+  for (let i = 0; i < R.ROOM.people; i++) add(`Kid${i}`);
+  for (const p of Object.values(r.people)) p.on = i0(p);
+  function i0(p) {
+    return p.id === "p1"; // everyone but one student closed their tab and never answered
+  }
+  assert.ok(R.join(r, { name: "Newcomer", sessionHash: "new", now: 2000 }).ok, "a ghost seat is reused");
+  const gone = Object.values(r.people).find((p) => p.on === false && !p.removed);
+  assert.ok(R.remove(r, gone.id).ok);
+  assert.equal(R.join(r, { name: gone.name, sessionHash: "again", now: 3000 }).error, "alias-taken");
+  assert.equal(R.remove(r, "__proto__").error, "no-person");
+  assert.equal(R.hideAnswer(r, "__proto__").error, "no-answer");
+  assert.equal(Object.prototype.removed, undefined);
+  assert.equal(Object.prototype.hidden, undefined);
+});

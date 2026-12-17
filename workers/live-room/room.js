@@ -99,6 +99,16 @@ export function makeRoom({
 
 export const current = (room) => room.items[room.index] || null;
 const people = (room) => Object.values(room.people);
+const PERSON_ID = /^p\d{1,4}$/;
+const own = (set, id) => PERSON_ID.test(String(id)) && Object.hasOwn(set, id);
+/** Frees the oldest seat that is offline and never answered (a closed tab), so ghosts cannot fill the room. */
+function freeGhost(room, name = "") {
+  const ghost = people(room)
+    .filter((p) => !p.removed && !p.on && !p.answered && (!name || p.name.toLowerCase() === name.toLowerCase()))
+    .sort((a, b) => a.joinedAt - b.joinedAt)[0];
+  if (ghost) delete room.people[ghost.id];
+  return Boolean(ghost);
+}
 const inRoom = (room) => people(room).filter((p) => !p.removed);
 
 function assignedName(room, random) {
@@ -122,13 +132,15 @@ function smallestTeam(room) {
 /** `name` is used only when the teacher allows nicknames. `sessionHash` lets the same tab come back. */
 export function join(room, { name = "", sessionHash, random = Math.random, now }) {
   if (room.phase === "ended") return no("ended");
-  if (inRoom(room).length >= ROOM.people) return no("full");
+  if (inRoom(room).length >= ROOM.people && !freeGhost(room)) return no("full");
   let alias;
   if (room.names === "choice") {
     const checked = validateAlias(name);
     if (!checked.ok) return no(checked.error);
     if (blockedText(checked.alias)) return no("alias-blocked");
-    if (inRoom(room).some((p) => p.name.toLowerCase() === checked.alias.toLowerCase()))
+    freeGhost(room, checked.alias);
+    // A removed student's name stays taken, so they cannot walk back in under it.
+    if (people(room).some((p) => p.name.toLowerCase() === checked.alias.toLowerCase()))
       return no("alias-taken");
     alias = checked.alias;
   } else alias = assignedName(room, random);
@@ -159,8 +171,8 @@ export function leave(room, id) {
 
 /** Takes a person out and drops what they sent. Their seat cannot be used again from that tab. */
 export function remove(room, id) {
+  if (!own(room.people, id)) return no("no-person");
   const person = room.people[id];
-  if (!person) return no("no-person");
   person.removed = true;
   person.on = false;
   for (const set of room.answers) delete set[id];
@@ -262,8 +274,9 @@ export function setTimer(room, seconds, now) {
 }
 
 export function hideAnswer(room, id) {
-  const answer = room.answers[room.index]?.[id];
-  if (!answer) return no("no-answer");
+  const set = room.answers[room.index];
+  if (!set || !own(set, id)) return no("no-answer");
+  const answer = set[id];
   answer.hidden = true;
   return ok();
 }

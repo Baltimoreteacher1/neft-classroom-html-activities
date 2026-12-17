@@ -6,6 +6,7 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": false,
   "preview_urls": false,
+  "observability": { "enabled": false }, // no request or log capture: names and answers must never be kept
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "LiveRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveRoom"] }],
   // Per IP address. A school shares one address, so the join limit fits several classes joining at once.

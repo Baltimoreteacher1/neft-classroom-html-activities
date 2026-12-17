@@ -10,6 +10,8 @@ import * as Room from "./room.js";
 const CODE_LENGTH = 6;
 const LIMITS = {
   sockets: 150,
+  hostSlots: 10, // held back so a full room cannot lock the teacher out
+  perSeat: 3,
   text: 4 * 1024,
   authMs: 10_000,
   perWindow: 40,
@@ -49,7 +51,7 @@ export class LiveRoom {
     if (request.method === "POST") return this.create(await request.json());
     if (request.headers.get("Upgrade") !== "websocket") return json({ open: this.alive() });
     if (!this.alive()) return json({ error: "no-room" }, 404);
-    if (this.sockets.size >= LIMITS.sockets) return json({ error: "full" }, 429);
+    if (this.sockets.size >= LIMITS.sockets + LIMITS.hostSlots) return json({ error: "full" }, 429);
     const { 0: client, 1: server } = new WebSocketPair();
     server.binaryType = "arraybuffer";
     server.accept();
@@ -166,6 +168,9 @@ export class LiveRoom {
       });
       if (!seat.ok) return this.send(link, { t: "join-error", error: seat.error });
     }
+    const mine = [...this.sockets].filter((s) => s.id === seat.id).length;
+    const students = [...this.sockets].filter((s) => s.role === "student").length;
+    if (mine >= LIMITS.perSeat || students >= LIMITS.sockets) return this.drop(link, 4429, "full");
     link.role = "student";
     link.id = seat.id;
     this.save();
