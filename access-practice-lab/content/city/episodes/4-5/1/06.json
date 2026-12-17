@@ -1,0 +1,355 @@
+{
+  "id": "s1-06",
+  "band": "4-5",
+  "season": 1,
+  "n": 6,
+  "week": 2,
+  "title": [
+    "Up on the ladder",
+    "En lo alto de la escalera"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "activity": "g35-r-a-garden",
+  "open": [
+    {
+      "at": "library",
+      "time": "morning",
+      "cast": [
+        [
+          "haddad",
+          "hold"
+        ],
+        [
+          "linh",
+          "stand"
+        ]
+      ],
+      "props": [
+        "ladder",
+        "book"
+      ],
+      "alt": [
+        "Ms. Haddad stands on a tall ladder among books. Linh waits below.",
+        "La señora Haddad está en una escalera alta entre libros. Linh espera abajo."
+      ],
+      "t": [
+        "The pages of the old book came loose long ago. Ms. Haddad keeps them in boxes on the top shelf, sorted by what each stone looks like.",
+        "Las páginas del libro viejo se soltaron hace mucho. La señora Haddad las guarda en cajas en el estante de arriba, ordenadas según cómo es cada piedra."
+      ]
+    },
+    {
+      "at": "library",
+      "time": "morning",
+      "cast": [
+        [
+          "linh",
+          "point"
+        ],
+        [
+          "tran",
+          "stand"
+        ]
+      ],
+      "props": [
+        "stone",
+        "star"
+      ],
+      "alt": [
+        "Linh points at a round stone with moss on it. Her grandfather looks on.",
+        "Linh señala una piedra redonda con musgo. Su abuelo la mira."
+      ],
+      "t": [
+        "The next stone in the row is round and flat, like a plate. Green moss grows on one side. Near the top someone cut a small star.",
+        "La siguiente piedra de la fila es redonda y plana, como un plato. De un lado tiene musgo verde. Cerca de arriba alguien grabó una estrella pequeña."
+      ],
+      "say": [
+        "linh",
+        "I almost missed the star.",
+        "Casi no veo la estrella."
+      ]
+    },
+    {
+      "at": "library",
+      "time": "morning",
+      "cast": [
+        [
+          "haddad",
+          "talk"
+        ],
+        [
+          "linh",
+          "think"
+        ]
+      ],
+      "props": [
+        "ladder",
+        "stone",
+        "book"
+      ],
+      "alt": [
+        "Ms. Haddad calls down from the ladder with her hand on a box. Linh is nearby.",
+        "La señora Haddad llama desde la escalera con la mano en una caja. Linh está cerca."
+      ],
+      "t": [
+        "Ms. Haddad cannot see the stone from up there, and the ladder shakes each time she climbs down.",
+        "Desde allá arriba la señora Haddad no puede ver la piedra, y la escalera tiembla cada vez que baja."
+      ],
+      "say": [
+        "haddad",
+        "Tell me what it looks like, and I'll find its page.",
+        "Dime cómo es y yo busco su página."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "text": [
+      "Page 14. This stone is gray and as long as a shoe. A bird is cut into one corner, and a thin crack runs through its wing. It sat low on the north side, where the water splashed it.",
+      "Página 14. Esta piedra es gris y tan larga como un zapato. Tiene un pájaro grabado en una esquina y una grieta fina le cruza el ala. Estaba abajo, en el lado norte, donde el agua la salpicaba."
+    ],
+    "ask": [
+      "Which stone on the floor belongs to page 14?",
+      "¿Qué piedra del piso va con la página 14?"
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "A gray one with a cracked bird",
+          "Una gris con un pájaro agrietado"
+        ],
+        "ok": true
+      },
+      {
+        "id": "b",
+        "t": [
+          "A gray one with a bird in the middle",
+          "Una gris con un pájaro en el centro"
+        ],
+        "hint": [
+          "Read again where the bird is.",
+          "Lee otra vez dónde está el pájaro."
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "A white one as long as a shoe",
+          "Una blanca tan larga como un zapato"
+        ],
+        "hint": [
+          "The size is right. Check the color.",
+          "El tamaño está bien. Revisa el color."
+        ]
+      }
+    ],
+    "hint": [
+      "Check each detail on the page: color, size, picture.",
+      "Revisa cada detalle de la página: color, tamaño, dibujo."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Describe the next stone for Ms. Haddad, so she can find its page.",
+      "Describe la siguiente piedra para que la señora Haddad encuentre su página."
+    ],
+    "frame": "It is ___. It has ___.",
+    "bank": [
+      "round",
+      "flat",
+      "moss",
+      "star",
+      "side",
+      "top"
+    ],
+    "min": 8,
+    "need": [
+      {
+        "id": "shape",
+        "label": [
+          "its shape or size",
+          "su forma o tamaño"
+        ],
+        "any": [
+          "round*",
+          "flat",
+          "circle",
+          "plate",
+          "big",
+          "small",
+          "little",
+          "size"
+        ]
+      },
+      {
+        "id": "mark",
+        "label": [
+          "what is on it",
+          "qué tiene"
+        ],
+        "any": [
+          "star",
+          "moss",
+          "green",
+          "picture",
+          "mark"
+        ]
+      },
+      {
+        "id": "more",
+        "label": [
+          "where you see it",
+          "dónde se ve"
+        ],
+        "any": [
+          "top",
+          "side",
+          "near",
+          "on it",
+          "one"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "It is round and flat. It has green moss on one side and a star near the top.",
+      "weak": "It is round."
+    },
+    "hint": [
+      "Many stones have the same shape. What else can you see, and where?",
+      "Muchas piedras tienen la misma forma. ¿Qué más ves, y dónde?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "library",
+      "time": "day",
+      "cast": [
+        [
+          "haddad",
+          "cheer"
+        ],
+        [
+          "linh",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "star",
+        "book",
+        "ladder"
+      ],
+      "alt": [
+        "Ms. Haddad holds up one page. Linh smiles.",
+        "La señora Haddad levanta una página. Linh sonríe."
+      ],
+      "t": [
+        "One box, one page. Ms. Haddad reads it out from the top of the ladder: LOOK UP. WE SHARE THIS SKY. Linh looks up, and so does everyone in the library.",
+        "Una caja, una página. La señora Haddad la lee desde lo alto de la escalera: MIRA ARRIBA. COMPARTIMOS ESTE CIELO. Linh mira hacia arriba, y todos en la biblioteca también."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "library",
+      "time": "day",
+      "cast": [
+        [
+          "haddad",
+          "think"
+        ],
+        [
+          "linh",
+          "hold"
+        ]
+      ],
+      "props": [
+        "box",
+        "book"
+      ],
+      "alt": [
+        "Ms. Haddad carries a box full of pages. Linh sorts pages on the floor.",
+        "La señora Haddad carga una caja llena de páginas. Linh las ordena en el piso."
+      ],
+      "t": [
+        "Eleven stones fit what you said. Ms. Haddad carries down the whole box, and Linh checks the pages on the floor. The ninth one fits: LOOK UP. WE SHARE THIS SKY.",
+        "Once piedras coinciden con lo que dijiste. La señora Haddad baja la caja entera, y Linh revisa las páginas en el piso. La novena coincide: MIRA ARRIBA. COMPARTIMOS ESTE CIELO."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "library",
+      "time": "day",
+      "cast": [
+        [
+          "tran",
+          "talk"
+        ],
+        [
+          "linh",
+          "think"
+        ]
+      ],
+      "props": [
+        "stone",
+        "leaf"
+      ],
+      "alt": [
+        "Ông Tran rubs the moss on the stone and talks to Linh.",
+        "Ông Tran toca el musgo de la piedra y le habla a Linh."
+      ],
+      "t": [
+        "Linh's grandfather, Ông Tran, rubs the moss with his thumb. He grew it once. He knows it.",
+        "El abuelo de Linh, Ông Tran, toca el musgo con el pulgar. Él lo cultivó una vez. Lo conoce."
+      ],
+      "say": [
+        "tran",
+        "I think there is one of these in my garden. I have been sitting on it.",
+        "Creo que hay una de estas en mi jardín. He estado sentándome en ella."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "moss",
+      "es": "musgo",
+      "def": [
+        "a soft green plant that grows on rocks",
+        "una planta verde y suave que crece en las rocas"
+      ],
+      "ex": "Moss grows on the wet wall."
+    },
+    {
+      "w": "flat",
+      "es": "plano",
+      "def": [
+        "level, with no bumps",
+        "liso, sin bultos"
+      ],
+      "ex": "A plate is flat."
+    },
+    {
+      "w": "crack",
+      "es": "grieta",
+      "def": [
+        "a thin line where something is breaking",
+        "una línea fina donde algo se está rompiendo"
+      ],
+      "ex": "There is a crack in the cup."
+    }
+  ],
+  "home": {
+    "q": [
+      "Describe something in your kitchen without saying its name. Who can guess it?",
+      "Describan algo de su cocina sin decir su nombre. ¿Quién lo adivina?"
+    ],
+    "frame": "It is ___ and it has ___."
+  },
+  "item": "ladder",
+  "sum": [
+    "Ms. Haddad cannot see the stone from her ladder. A description finds its page.",
+    "La señora Haddad no puede ver la piedra desde la escalera. Una descripción encuentra su página."
+  ]
+}

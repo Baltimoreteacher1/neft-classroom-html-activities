@@ -1,0 +1,387 @@
+{
+  "id": "s1-17",
+  "band": "6-8",
+  "season": 1,
+  "n": 17,
+  "week": 4,
+  "title": [
+    "Four people sent me this",
+    "Me lo mandaron cuatro personas"
+  ],
+  "klu": "argue",
+  "domain": "Speaking",
+  "activity": "sv5-favorite-subject-opinion",
+  "open": [
+    {
+      "at": "market",
+      "time": "day",
+      "cast": [
+        [
+          "mateo",
+          "talk"
+        ],
+        [
+          "rosa",
+          "think"
+        ]
+      ],
+      "props": [
+        "phone",
+        "bag"
+      ],
+      "alt": [
+        "Mateo shows his phone to Doña Rosa at her stall. She stops packing bread.",
+        "Mateo le muestra el teléfono a doña Rosa en su puesto. Ella deja de empacar pan."
+      ],
+      "t": [
+        "By noon the rumor has crossed the market three times. Each time it grows. Now the ferry is closing, June is moving away, and someone has sold the boat to a circus.",
+        "Al mediodía el rumor ya cruzó el mercado tres veces. Cada vez crece. Ahora el ferri cierra, June se muda y alguien le vendió el barco a un circo."
+      ]
+    },
+    {
+      "at": "market",
+      "time": "day",
+      "cast": [
+        [
+          "mateo",
+          "hold"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "sign",
+        "paint"
+      ],
+      "alt": [
+        "Mateo paints a big sign. Yusuf looks at it with worry.",
+        "Mateo pinta un letrero grande. Yusuf lo mira con preocupación."
+      ],
+      "t": [
+        "Mateo is already painting a sign for the harbor road. He wants to help people before it is too late. Yusuf wants to know who said it first.",
+        "Mateo ya está pintando un letrero para el camino del puerto. Quiere ayudar a la gente antes de que sea tarde. Yusuf quiere saber quién lo dijo primero."
+      ]
+    },
+    {
+      "at": "market",
+      "time": "day",
+      "cast": [
+        [
+          "yusuf",
+          "talk"
+        ],
+        [
+          "mateo",
+          "think"
+        ]
+      ],
+      "props": [
+        "notebook",
+        "phone"
+      ],
+      "alt": [
+        "Yusuf opens a notebook with two columns. Mateo holds a wet brush.",
+        "Yusuf abre un cuaderno con dos columnas. Mateo tiene una brocha mojada."
+      ],
+      "t": [
+        "Yusuf makes two columns: \"Somebody checked\" and \"Somebody said.\" He reads his notes aloud while the paint dries.",
+        "Yusuf hace dos columnas: \"Alguien lo comprobó\" y \"Alguien lo dijo\". Lee sus notas en voz alta mientras se seca la pintura."
+      ]
+    }
+  ],
+  "task": {
+    "type": "sort",
+    "ask": [
+      "Which facts did Yusuf check? Which are only something people said?",
+      "¿Qué datos comprobó Yusuf? ¿Cuáles son solo cosas que la gente dijo?"
+    ],
+    "clip": [
+      "yusuf",
+      "I walked to the harbor at eleven. The ferry was running, and I counted ten people on it. There is a paper on the ticket window, but it was turned around, so I could not read it. A man in the line told me that June is moving away. He heard it from his cousin. The message says the ferry closes next week, and it has no name under it. I also saw the new tickets for November. I touched them. They are green.",
+      "Caminé al puerto a las once. El ferri estaba funcionando, y conté diez personas a bordo. Hay un papel en la ventanilla, pero estaba al revés y no pude leerlo. Un señor de la fila me dijo que June se muda. Se lo oyó a su primo. El mensaje dice que el ferri cierra la próxima semana, y no tiene firma. También vi los boletos nuevos de noviembre. Los toqué. Son verdes."
+    ],
+    "bins": [
+      {
+        "id": "b1",
+        "t": [
+          "Checked",
+          "Comprobado"
+        ]
+      },
+      {
+        "id": "b2",
+        "t": [
+          "Only said",
+          "Solo se dijo"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "t": [
+          "The ferry ran at eleven.",
+          "El ferri funcionaba a las once."
+        ],
+        "bin": "b1"
+      },
+      {
+        "id": "b",
+        "t": [
+          "June is moving away.",
+          "June se muda."
+        ],
+        "bin": "b2"
+      },
+      {
+        "id": "c",
+        "t": [
+          "There are new tickets for November.",
+          "Hay boletos nuevos para noviembre."
+        ],
+        "bin": "b1"
+      },
+      {
+        "id": "d",
+        "t": [
+          "The ferry closes next week.",
+          "El ferri cierra la próxima semana."
+        ],
+        "bin": "b2"
+      },
+      {
+        "id": "e",
+        "t": [
+          "Ten people were on board.",
+          "Había diez personas a bordo."
+        ],
+        "bin": "b1"
+      }
+    ],
+    "hint": [
+      "For each one, ask: did Yusuf see it, count it or touch it himself?",
+      "Para cada uno pregunta: ¿Yusuf lo vio, lo contó o lo tocó?"
+    ]
+  },
+  "line": {
+    "mode": "speak",
+    "ask": [
+      "Mateo has the sign in his hands. Tell him what you think he should do with it, and give a reason.",
+      "Mateo tiene el letrero en las manos. Dile qué crees que debe hacer con él y da una razón."
+    ],
+    "min": 13,
+    "frame": "I think you should ___ because ___. First, we can ___.",
+    "bank": [
+      "wait",
+      "check",
+      "ask",
+      "captain",
+      "true",
+      "because"
+    ],
+    "need": [
+      {
+        "id": "advice",
+        "label": [
+          "what you think he should do",
+          "lo que crees que debe hacer"
+        ],
+        "any": [
+          "wait*",
+          "stop",
+          "should",
+          "don't",
+          "do not",
+          "shouldn't",
+          "put it",
+          "hold",
+          "keep"
+        ]
+      },
+      {
+        "id": "reason",
+        "label": [
+          "a reason",
+          "una razón"
+        ],
+        "any": [
+          "because",
+          "since",
+          "so",
+          "if",
+          "true",
+          "wrong",
+          "afraid",
+          "scared",
+          "worry",
+          "know"
+        ]
+      },
+      {
+        "id": "check",
+        "label": [
+          "how to find out",
+          "cómo averiguarlo"
+        ],
+        "any": [
+          "ask*",
+          "check*",
+          "call*",
+          "read",
+          "find out",
+          "captain",
+          "june",
+          "harbor",
+          "see",
+          "talk"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "I think you should wait because we do not know if it is true. First, we can ask Captain June and read the paper in the window.",
+      "weak": "I think you should wait."
+    },
+    "hint": [
+      "Mateo wants to help. Tell him how waiting helps people, and what to do in the meantime.",
+      "Mateo quiere ayudar. Dile cómo ayuda esperar y qué hacer mientras tanto."
+    ]
+  },
+  "strong": [
+    {
+      "at": "market",
+      "time": "day",
+      "cast": [
+        [
+          "mateo",
+          "stand"
+        ],
+        [
+          "yusuf",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "paint",
+        "sign"
+      ],
+      "alt": [
+        "Mateo turns the sign around and leans it on the stall.",
+        "Mateo le da la vuelta al letrero y lo apoya en el puesto."
+      ],
+      "t": [
+        "Mateo looks at his wet paint for a long time. Then he turns the sign around and writes on the back: \"Ferry question? Ask us at 4:00 on Friday.\"",
+        "Mateo mira la pintura mojada un buen rato. Luego le da la vuelta al letrero y escribe atrás: \"¿Preguntas sobre el ferri? El viernes a las 4:00\"."
+      ],
+      "say": [
+        "mateo",
+        "Fine. But I am keeping the circus part for my grandmother.",
+        "Está bien. Pero la parte del circo se la cuento a mi abuela."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "mateo",
+          "sad"
+        ]
+      ],
+      "props": [
+        "sign",
+        "ticket"
+      ],
+      "alt": [
+        "A long line of people waits at the harbor. Captain June looks at Mateo and his sign.",
+        "Una larga fila espera en el puerto. La capitana June mira a Mateo y su letrero."
+      ],
+      "t": [
+        "Mateo hears only half of it and adds the word MAYBE to the sign. An hour later, forty people stand at the harbor to buy \"the last tickets.\" Captain June has tickets until summer.",
+        "Mateo oye solo la mitad y agrega la palabra QUIZÁS al letrero. Una hora después hay cuarenta personas en el puerto para comprar \"los últimos boletos\". La capitana June tiene boletos hasta el verano."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "june",
+          "talk"
+        ],
+        [
+          "yusuf",
+          "hold"
+        ]
+      ],
+      "props": [
+        "letter",
+        "boat"
+      ],
+      "alt": [
+        "Captain June hands Yusuf a paper from the ticket window.",
+        "La capitana June le da a Yusuf un papel de la ventanilla."
+      ],
+      "t": [
+        "Captain June turns the paper in the window the right way around.",
+        "La capitana June pone al derecho el papel de la ventanilla."
+      ],
+      "say": [
+        "june",
+        "Read it tomorrow, slowly, all of it. Then help me with my real problem. I have twelve seats.",
+        "Léanlo mañana, despacio y completo. Luego ayúdenme con mi problema de verdad. Tengo doce asientos."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "message",
+      "es": "mensaje",
+      "def": [
+        "words that you send to someone",
+        "palabras que le envías a alguien"
+      ],
+      "pic": "phone",
+      "ex": "I sent a message to my aunt."
+    },
+    {
+      "w": "rumor",
+      "es": "rumor",
+      "def": [
+        "a story that people repeat without knowing if it is true",
+        "una historia que la gente repite sin saber si es cierta"
+      ],
+      "ex": "The rumor was not true."
+    },
+    {
+      "w": "column",
+      "es": "columna",
+      "def": [
+        "a list that goes down a page",
+        "una lista que va de arriba abajo en la página"
+      ],
+      "ex": "Write the numbers in one column."
+    }
+  ],
+  "home": {
+    "q": [
+      "What do you do when a surprising message arrives on your phone?",
+      "¿Qué hace usted cuando le llega un mensaje sorprendente al teléfono?"
+    ],
+    "frame": "First I ___ because ___."
+  },
+  "item": "phone",
+  "sum": [
+    "A message says the ferry is closing. Mateo has paint, Yusuf has questions, and you have a minute to decide.",
+    "Un mensaje dice que el ferri va a cerrar. Mateo tiene pintura, Yusuf tiene preguntas y tú tienes un minuto."
+  ]
+}

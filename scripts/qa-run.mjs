@@ -311,6 +311,11 @@ const COVERAGE = [
     /^(?:access-practice-lab\/(?:src\/sequence\/|src\/views\/learning-path\.js$|learning-sequence\.css$)|access-teacher\/predictive\/(?:sequence-recommendation|view-learning-path)\.js$|tools\/access-sequence(?:-recommendation\.test|\.test|-e2e|-teacher-e2e)\.mjs$)/,
     ["validate:learning-sequence", "check", "validate:js-syntax", "validate:no-purple"],
   ],
+  // BRIDGE CITY (the Path): episodes, the pure model, the art kit and their tools (access-practice-lab/CITY-CONTENT.md).
+  [
+    /^(?:access-practice-lab\/(?:content\/city\/|src\/bridge-city\/|src\/views\/city-path\.js$|bridge-city\.css$|CITY-CONTENT\.md$)|tools\/(?:city\/|validate-city-episodes\.mjs$|bridge-city[\w-]*\.mjs$))/,
+    ["validate:city-episodes", "test", "validate:js-syntax", "validate:no-purple", "check"],
+  ],
   // THELANGUAGEPAGE.COM SEPARATION GATE: its own script, allowlist and the runtime brand guard.
   [
     /^(tools\/validate-lp-separation\.mjs|data\/lp-separation-allowlist\.json|assets\/lp-brand-guard\.js)$/,

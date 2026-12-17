@@ -68,6 +68,7 @@ export function recordCraft(partial, { text = "", analyzeOpts = null } = {}) {
     m: Object.fromEntries(Object.entries(m).filter(([, v]) => v !== null && v !== undefined)),
   });
   saveLedger(ledger);
+  if (text) void import("../bridge-city/state.js").then((m) => m.growFromWork(text, !supported)).catch(() => {}); // a Bridge City word card grows here too
   return entry;
 }
 

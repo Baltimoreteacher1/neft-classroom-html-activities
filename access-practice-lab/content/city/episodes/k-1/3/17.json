@@ -1,0 +1,328 @@
+{
+  "id": "s3-17",
+  "band": "k-1",
+  "season": 3,
+  "n": 17,
+  "week": 12,
+  "title": [
+    "The parade map",
+    "El mapa del desfile"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "activity": "gk-r-a-read-map",
+  "open": [
+    {
+      "at": "council",
+      "time": "day",
+      "cast": [
+        [
+          "bell",
+          "point"
+        ],
+        [
+          "linh",
+          "think"
+        ]
+      ],
+      "props": [
+        "map"
+      ],
+      "alt": [
+        "Mayor Bell shows Linh a map with small pictures on it.",
+        "La alcaldesa Bell le muestra a Linh un mapa con dibujitos."
+      ],
+      "t": [
+        "Ông Tran drew the map. It has tiny pictures.",
+        "Ông Tran dibujó el mapa. Tiene dibujitos."
+      ]
+    },
+    {
+      "at": "council",
+      "time": "day",
+      "cast": [
+        [
+          "linh",
+          "point"
+        ],
+        [
+          "bell",
+          "hold"
+        ]
+      ],
+      "props": [
+        "map",
+        "bread",
+        "flag"
+      ],
+      "alt": [
+        "Linh puts her finger on the bakery and follows the path to the plaza.",
+        "Linh pone el dedo en la panadería y sigue el camino hasta la plaza."
+      ],
+      "t": [
+        "Linh’s finger walks on the path.",
+        "El dedo de Linh camina por el mapa."
+      ],
+      "say": [
+        "linh",
+        "Here we turn. Here we stop.",
+        "Aquí damos vuelta. Aquí paramos."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "talk"
+        ],
+        [
+          "yusuf",
+          "stand"
+        ]
+      ],
+      "props": [
+        "radio",
+        "boat",
+        "drum"
+      ],
+      "alt": [
+        "Captain June has the giant drum on the ferry. She talks on the radio.",
+        "La capitana June tiene el tambor gigante en el ferry. Habla por la radio."
+      ],
+      "t": [
+        "June has the giant drum on her boat.",
+        "June tiene el tambor gigante en su barco."
+      ],
+      "say": [
+        "june",
+        "I have no map. Near what do I wait?",
+        "No tengo mapa. ¿Cerca de qué espero?"
+      ]
+    }
+  ],
+  "task": {
+    "type": "order",
+    "items": [
+      {
+        "id": "a",
+        "t": [
+          "Where we smell bread",
+          "Donde huele a pan"
+        ],
+        "pic": "bread"
+      },
+      {
+        "id": "b",
+        "t": [
+          "Where the stones talk",
+          "Donde hablan las piedras"
+        ],
+        "pic": "stone"
+      },
+      {
+        "id": "c",
+        "t": [
+          "Where Nia made her sign",
+          "Donde Nia hizo su letrero"
+        ],
+        "pic": "sign"
+      }
+    ],
+    "text": [
+      "1 Bakery. 2 Bridge. 3 Plaza.",
+      "1 Panadería. 2 Puente. 3 Plaza."
+    ],
+    "ask": [
+      "The map says: one, bakery. Two, bridge. Three, plaza. Put the stops in order.",
+      "El mapa dice: uno, panadería. Dos, puente. Tres, plaza. Pon las paradas en orden."
+    ],
+    "hint": [
+      "Follow the numbers with your finger.",
+      "Sigue los números con el dedo."
+    ]
+  },
+  "line": {
+    "mode": "choose",
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "Wait near the bakery. The parade starts there.",
+          "Espere cerca de la panadería. El desfile empieza ahí."
+        ],
+        "q": "strong"
+      },
+      {
+        "id": "b",
+        "t": [
+          "Wait near the river.",
+          "Espere cerca del río."
+        ],
+        "q": "weak",
+        "hint": [
+          "The river is very long. Which place on the map?",
+          "El río es muy largo. ¿Qué lugar del mapa?"
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "The map is pretty.",
+          "El mapa es bonito."
+        ],
+        "q": "off",
+        "hint": [
+          "It is! June still needs a place.",
+          "¡Sí! June todavía necesita un lugar."
+        ]
+      }
+    ],
+    "ask": [
+      "June needs to know where the parade starts. What do you tell her?",
+      "June necesita saber dónde empieza el desfile. ¿Qué le dices?"
+    ],
+    "hint": [
+      "Look at number one on the map. Is it near the water? Give her the name.",
+      "Mira el número uno del mapa. ¿Está cerca del agua? Dale el nombre del lugar."
+    ]
+  },
+  "strong": [
+    {
+      "at": "bakery",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "cheer"
+        ],
+        [
+          "rosa",
+          "cheer"
+        ],
+        [
+          "yusuf",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "drum",
+        "bread",
+        "boat"
+      ],
+      "alt": [
+        "Captain June rolls the drum up to the bakery. Doña Rosa gives her warm bread.",
+        "La capitana June lleva el tambor hasta la panadería. Doña Rosa le da pan caliente."
+      ],
+      "t": [
+        "June stops right at the bakery steps. Doña Rosa has bread for her!",
+        "June llega justo a la panadería. ¡Doña Rosa le tiene pan!"
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "lighthouse",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "yusuf",
+          "wave"
+        ]
+      ],
+      "props": [
+        "drum",
+        "boat",
+        "bird"
+      ],
+      "alt": [
+        "Captain June waits with the drum at the lighthouse. Only a bird is there.",
+        "La capitana June espera con el tambor en el faro. Solo hay un pájaro."
+      ],
+      "t": [
+        "June waits by the lighthouse, all alone. A bird sits on the drum.",
+        "June espera en el faro, muy sola. Un pájaro se sienta en el tambor."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "bakery",
+      "time": "evening",
+      "cast": [
+        [
+          "yusuf",
+          "think"
+        ],
+        [
+          "june",
+          "point"
+        ]
+      ],
+      "props": [
+        "lantern",
+        "cup"
+      ],
+      "alt": [
+        "Wind blows through the door. A lantern goes dark. Yusuf jumps.",
+        "Entra viento por la puerta. Un farol se apaga. Yusuf da un salto."
+      ],
+      "t": [
+        "The drum is in the bakery. Puff! A lantern goes out.",
+        "El tambor está en la panadería. ¡Fuf! Se apaga un farol."
+      ],
+      "say": [
+        "yusuf",
+        "Oh no. The parade starts in the dark!",
+        "¡Ay, no! ¡El desfile empieza de noche!"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "map",
+      "es": "mapa",
+      "def": [
+        "a drawing that shows where places are",
+        "un dibujo que muestra dónde están los lugares"
+      ],
+      "pic": "map",
+      "ex": "The map shows my street."
+    },
+    {
+      "w": "start",
+      "es": "empezar",
+      "def": [
+        "to do the first part",
+        "hacer la primera parte"
+      ],
+      "ex": "We start at eight."
+    },
+    {
+      "w": "near",
+      "es": "cerca",
+      "def": [
+        "not far",
+        "no lejos"
+      ],
+      "ex": "I live near the park."
+    }
+  ],
+  "home": {
+    "q": [
+      "What is near your home?",
+      "¿Qué hay cerca de su casa?"
+    ],
+    "frame": "My home is near the ___."
+  },
+  "item": "map",
+  "sum": [
+    "June cannot see the map. You tell her where to wait with the ferry and the music.",
+    "June no ve el mapa. Tú le dices dónde esperar con el ferry y la música."
+  ]
+}

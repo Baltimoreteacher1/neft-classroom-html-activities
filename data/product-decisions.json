@@ -429,6 +429,36 @@
       "because": "Joel: \"text inside of activities is too small and not student friendly (in presentation, language, etc.)-- fix all of this and deploy as well\" and \"do this for all pages (the small text and lack of clarity for students)-- all pages across thelanguagepage.com\"",
       "pinnedBy": "tools/readable-type.test.mjs",
       "pinnedCheck": "every stylesheet, page and script on the site passes"
+    },
+    {
+      "id": "bridge-city-path-shape",
+      "surface": "thelanguagepage.com and eduwonderlab.com: /access-practice-lab/path/<band> (Bridge City)",
+      "decision": "One Path per grade band (K-1, 2-3, 4-5, 6-8) with 3 seasons of 20 episodes, 240 in all, on the 12 Road weeks. Only Path episodes move the Path; everything else on the site stays open and is never locked by it.",
+      "decidedBy": "Joel Neft",
+      "decidedOn": "2026-12-16",
+      "because": "Joel: \"I want all slices built out and deployed.\" and, on the open choices, \"you answer all of them too in the prompt\"",
+      "pinnedBy": "tools/validate-city-episodes.mjs",
+      "pinnedCheck": "a band that is switched on has 60 complete episodes, each mapped to its Road week"
+    },
+    {
+      "id": "bridge-city-on-device",
+      "surface": "thelanguagepage.com and eduwonderlab.com: /access-practice-lab/path/<band> (Bridge City)",
+      "decision": "A learner's sentences, recordings, nickname and choices stay on the device. Bridge City sends none of them to a server or an AI model, and its episodes are written, not generated while a learner plays.",
+      "decidedBy": "Joel Neft",
+      "decidedOn": "2026-12-16",
+      "because": "Joel: \"I want all slices built out and deployed.\" and, on the open choices, \"you answer all of them too in the prompt\"",
+      "pinnedBy": "tools/access-bridge-city.test.mjs",
+      "pinnedCheck": "no sentence reaches the ledger, and no file in src/bridge-city sends a request with a body"
+    },
+    {
+      "id": "bridge-city-no-pressure",
+      "surface": "thelanguagepage.com and eduwonderlab.com: /access-practice-lab/path/<band> (Bridge City)",
+      "decision": "No streaks, daily-reward chains, leaderboards, loot boxes, timers, speed scores or losses in Bridge City. A missed episode waits. A wrong answer gets a hint and never moves the story.",
+      "decidedBy": "Joel Neft",
+      "decidedOn": "2026-12-16",
+      "because": "Joel: \"I want all slices built out and deployed.\" and, on the open choices, \"you answer all of them too in the prompt\"",
+      "pinnedBy": "tools/access-bridge-city.test.mjs",
+      "pinnedCheck": "a missed school day leaves its episode open; validate:city-episodes refuses the banned words"
     }
   ]
 }

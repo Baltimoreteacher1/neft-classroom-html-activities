@@ -1,0 +1,346 @@
+{
+  "id": "s2-06",
+  "band": "6-8",
+  "season": 2,
+  "n": 6,
+  "week": 6,
+  "title": [
+    "Seven hands",
+    "Siete manos"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "activity": "rv5-cloze-graph-recycle",
+  "open": [
+    {
+      "at": "council",
+      "time": "day",
+      "cast": [
+        [
+          "haddad",
+          "hold"
+        ],
+        [
+          "amara",
+          "think"
+        ],
+        [
+          "linh",
+          "stand"
+        ]
+      ],
+      "props": [
+        "book",
+        "key"
+      ],
+      "alt": [
+        "Ms. Haddad unlocks a cabinet of tall record books. Amara and Linh wait behind her.",
+        "La señora Haddad abre con llave un armario de libros altos. Amara y Linh esperan detrás."
+      ],
+      "t": [
+        "The council's old records live in a cabinet that smells of dust and cough drops. Ms. Haddad has the key. Anyone in the city may read these books. Almost nobody has asked in nine years.",
+        "Las actas viejas del concejo viven en un armario que huele a polvo y a caramelos para la tos. La señora Haddad tiene la llave. Cualquier persona de la ciudad puede leer estos libros. Casi nadie lo ha pedido en nueve años."
+      ]
+    },
+    {
+      "at": "council",
+      "time": "day",
+      "cast": [
+        [
+          "amara",
+          "point"
+        ],
+        [
+          "linh",
+          "think"
+        ]
+      ],
+      "props": [
+        "book",
+        "notebook"
+      ],
+      "alt": [
+        "Amara runs her finger down a page of names and marks.",
+        "Amara pasa el dedo por una página de nombres y marcas."
+      ],
+      "t": [
+        "A man at the ferry told Amara that the whole council said no to the pier. A woman told her that only the mayor did. Both of them were very sure.",
+        "Un señor en el ferri le dijo a Amara que todo el concejo le dijo que no al pilar. Una señora le dijo que solo la alcaldesa. Los dos estaban muy seguros."
+      ]
+    },
+    {
+      "at": "council",
+      "time": "day",
+      "cast": [
+        [
+          "amara",
+          "talk"
+        ],
+        [
+          "haddad",
+          "stand"
+        ]
+      ],
+      "props": [
+        "phone",
+        "book"
+      ],
+      "alt": [
+        "Amara covers a phone with her hand. Ms. Haddad waits beside the book.",
+        "Amara tapa un teléfono con la mano. La señora Haddad espera junto al libro."
+      ],
+      "t": [
+        "Nia is on the phone at the studio. She has room for three sentences in the four o'clock news.",
+        "Nia está al teléfono en el estudio. Tiene espacio para tres oraciones en las noticias de las cuatro."
+      ],
+      "say": [
+        "amara",
+        "Facts first. We can have feelings at five.",
+        "Primero los datos. Los sentimientos, a las cinco."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "ask": [
+      "What changed between the first vote and the second one?",
+      "¿Qué cambió entre la primera votación y la segunda?"
+    ],
+    "text": [
+      "COUNCIL RECORD. The council has 7 members. FIRST VOTE, November 12, three years ago. Plan: pay for the clinic roof now and repair the east pier next year. Yes: 4. No: 3. Mayor Bell voted yes. SECOND VOTE, November 10, two years ago. Plan: finish the clinic roof now and repair the east pier next year. Yes: 5. No: 2. Mayor Bell voted yes.",
+      "ACTA DEL CONCEJO. El concejo tiene 7 miembros. PRIMERA VOTACIÓN, 12 de noviembre, hace tres años. Plan: pagar ahora el techo de la clínica y reparar el pilar este el próximo año. Sí: 4. No: 3. La alcaldesa Bell votó sí. SEGUNDA VOTACIÓN, 10 de noviembre, hace dos años. Plan: terminar ahora el techo de la clínica y reparar el pilar este el próximo año. Sí: 5. No: 2. La alcaldesa Bell votó sí."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "The mayor changed her vote.",
+          "La alcaldesa cambió su voto."
+        ],
+        "hint": [
+          "Find the mayor's name after each vote.",
+          "Busca el nombre de la alcaldesa en cada votación."
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "The council got more members.",
+          "El concejo tuvo más miembros."
+        ],
+        "hint": [
+          "Add yes and no each time. What do you get?",
+          "Suma los sí y los no cada vez. ¿Cuánto da?"
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "One more person agreed to wait.",
+          "Una persona más aceptó esperar."
+        ],
+        "ok": true
+      }
+    ],
+    "hint": [
+      "Put the two yes numbers side by side.",
+      "Pon los dos números de \"Sí\" uno junto al otro."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write the news about the two votes. Use numbers from the record, so nobody can say \"everyone\" or \"only the mayor.\"",
+      "Escribe la noticia de las dos votaciones. Usa números del acta, para que nadie pueda decir \"todos\" o \"solo la alcaldesa\"."
+    ],
+    "min": 16,
+    "frame": "The council voted ___. The first time, ___ members ___. The second time, ___.",
+    "bank": [
+      "council",
+      "members",
+      "voted",
+      "yes",
+      "no",
+      "wait"
+    ],
+    "need": [
+      {
+        "id": "first",
+        "label": [
+          "numbers from the first vote",
+          "números de la primera votación"
+        ],
+        "any": [
+          "4",
+          "four",
+          "3",
+          "three"
+        ]
+      },
+      {
+        "id": "second",
+        "label": [
+          "numbers from the second vote",
+          "números de la segunda votación"
+        ],
+        "any": [
+          "5",
+          "five",
+          "2",
+          "two"
+        ]
+      },
+      {
+        "id": "what",
+        "label": [
+          "what they voted about",
+          "sobre qué votaron"
+        ],
+        "any": [
+          "pier",
+          "roof",
+          "clinic",
+          "repair*",
+          "wait*",
+          "delay*",
+          "next year"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "The council voted two times about the east pier. The first time, four members said to wait and three said no. The second time, five members said to wait and two said no.",
+      "weak": "Four members voted to wait."
+    },
+    "hint": [
+      "Two votes, two pairs of numbers. And what was the question they were voting on?",
+      "Dos votaciones, dos pares de números. ¿Y sobre qué pregunta votaban?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "june",
+          "stand"
+        ],
+        [
+          "mateo",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "radio",
+        "ticket"
+      ],
+      "alt": [
+        "Passengers on a ferry listen to a small radio. Captain June turns it up.",
+        "Los pasajeros de un ferri escuchan una radio pequeña. La capitana June le sube el volumen."
+      ],
+      "t": [
+        "On the five o'clock ferry June turns up the radio. The man who said \"everyone\" and the woman who said \"only the mayor\" are sitting on the same bench. They look at each other. \"Seven people,\" he says. \"Huh.\"",
+        "En el ferri de las cinco June le sube a la radio. El señor que dijo \"todos\" y la señora que dijo \"solo la alcaldesa\" van en la misma banca. Se miran. \"Siete personas\", dice él. \"Vaya\"."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "mateo",
+          "talk"
+        ]
+      ],
+      "props": [
+        "radio",
+        "ticket"
+      ],
+      "alt": [
+        "Two passengers argue on a ferry while Mateo looks for a page in his bag.",
+        "Dos pasajeros discuten en un ferri mientras Mateo busca una hoja en su bolsa."
+      ],
+      "t": [
+        "On the five o'clock ferry the man hears your news and says, \"You see? They said no.\" The woman hears it and says, \"You see? It was her.\" Mateo takes the copy of the record out of his bag and passes it down the bench.",
+        "En el ferri de las cinco el señor oye tu noticia y dice: \"¿Ve? Dijeron que no\". La señora la oye y dice: \"¿Ve? Fue ella\". Mateo saca de su bolsa la copia del acta y la pasa por la banca."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "council",
+      "time": "evening",
+      "cast": [
+        [
+          "linh",
+          "point"
+        ],
+        [
+          "amara",
+          "think"
+        ]
+      ],
+      "props": [
+        "letter",
+        "magnifier",
+        "cup"
+      ],
+      "alt": [
+        "Linh holds an old letter up to a lamp. A pale grey ring shows on the paper.",
+        "Linh pone una carta vieja contra una lámpara. En el papel se ve un anillo gris claro."
+      ],
+      "t": [
+        "Linh holds the station's copy of the letter up to the lamp. There is a pale grey ring in one corner, the size of a cup. She has seen that ring before. She does not say where, not yet.",
+        "Linh pone contra la lámpara la copia de la carta que llegó a la radio. En una esquina hay un anillo gris claro, del tamaño de una taza. Ya ha visto ese anillo. No dice dónde, todavía no."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "member",
+      "es": "miembro",
+      "def": [
+        "one person in a group",
+        "una persona de un grupo"
+      ],
+      "ex": "Each member of the team has a job."
+    },
+    {
+      "w": "record",
+      "es": "acta",
+      "def": [
+        "an official paper that saves what happened",
+        "un papel oficial que guarda lo que pasó"
+      ],
+      "pic": "book",
+      "ex": "The record shows the date."
+    },
+    {
+      "w": "agree",
+      "es": "estar de acuerdo",
+      "def": [
+        "to have the same opinion as someone",
+        "tener la misma opinión que alguien"
+      ],
+      "ex": "I agree with your idea."
+    }
+  ],
+  "home": {
+    "q": [
+      "When your family votes on something, how do you count and remember the result?",
+      "Cuando su familia vota por algo, ¿cómo cuentan y recuerdan el resultado?"
+    ],
+    "frame": "___ people wanted ___, and ___ wanted ___."
+  },
+  "item": "book",
+  "sum": [
+    "Everyone on the ferry has a version of the vote. You open the record and report the numbers.",
+    "Todos en el ferri tienen su versión de la votación. Tú abres el acta y das los números."
+  ]
+}

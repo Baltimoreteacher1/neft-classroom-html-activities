@@ -1,0 +1,367 @@
+{
+  "id": "s2-01",
+  "band": "4-5",
+  "season": 2,
+  "n": 1,
+  "week": 5,
+  "title": [
+    "Eight cradles",
+    "Ocho cunas de madera"
+  ],
+  "klu": "narrate",
+  "domain": "Listening",
+  "activity": "g35-l-b-bean-experiment",
+  "open": [
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "linh",
+          "point"
+        ],
+        [
+          "june",
+          "think"
+        ]
+      ],
+      "props": [
+        "stone",
+        "rope",
+        "box"
+      ],
+      "alt": [
+        "Linh points at a small stone beside a shed full of ropes. Captain June scratches her head.",
+        "Linh señala una piedra pequeña junto a un cobertizo de cuerdas. La capitana June se rasca la cabeza."
+      ],
+      "t": [
+        "Eight stones wait in the harbor yard, beside the river. Each one sits in a wide wooden cradle. On Monday Linh takes you to see the one that walked.",
+        "Ocho piedras esperan en el patio del puerto, junto al río. Cada una está en una cuna ancha de madera. El lunes Linh te lleva a ver la que caminó."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "talk"
+        ],
+        [
+          "linh",
+          "stand"
+        ]
+      ],
+      "props": [
+        "key",
+        "clock",
+        "stone"
+      ],
+      "alt": [
+        "Captain June holds a ring of keys and a logbook. Linh holds her drawing.",
+        "La capitana June tiene un llavero y un libro de registro. Linh tiene su dibujo."
+      ],
+      "t": [
+        "Captain June writes everything that happens here in a thick log. She has nothing about a stone.",
+        "La capitana June anota en un libro grueso todo lo que pasa aquí. No tiene nada sobre una piedra."
+      ],
+      "say": [
+        "june",
+        "I close the gate at nine. I open it at seven. Stones don't have legs.",
+        "Cierro el portón a las nueve. Lo abro a las siete. Las piedras no tienen patas."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "linh",
+          "think"
+        ]
+      ],
+      "props": [
+        "notebook",
+        "boat",
+        "bell"
+      ],
+      "alt": [
+        "Captain June holds out a pencil. A bell hangs beside the gate. Linh is nearby.",
+        "La capitana June ofrece un lápiz. Una campana cuelga junto al portón. Linh está cerca."
+      ],
+      "t": [
+        "The ferry must leave in four minutes. Linh tells the story fast and softly, and the wind takes half of it.",
+        "El ferry tiene que salir en cuatro minutos. Linh cuenta la historia rápido y bajito, y el viento se lleva la mitad."
+      ],
+      "say": [
+        "june",
+        "Write it in the log for me. Whole story, beginning to end.",
+        "Escríbemelo en el registro. La historia entera, de principio a fin."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "clip": [
+      "linh",
+      "On Friday night I drew the yard, because I liked the lanterns. The Lantern stone was beside the blue door. I was the last one out, and I heard the gate close. On Saturday I came back for my pencil, and the stone was at the rope shed.",
+      "El viernes en la noche dibujé el patio, porque me gustaban las linternas. La piedra de la Luz estaba junto a la puerta azul. Salí de última y oí cerrarse el portón. El sábado volví por mi lápiz, y la piedra estaba en el cobertizo de las cuerdas."
+    ],
+    "ask": [
+      "When did the stone move?",
+      "¿Cuándo se movió la piedra?"
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "While Linh was drawing it",
+          "Mientras Linh la dibujaba"
+        ],
+        "hint": [
+          "Where was it when she drew it? Listen again.",
+          "¿Dónde estaba cuando la dibujó? Escucha otra vez."
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "Before the first pier went up",
+          "Antes de que se levantara el primer pilar"
+        ],
+        "hint": [
+          "She saw it after that, on Friday night.",
+          "Ella la vio después de eso, el viernes en la noche."
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "After the gate was closed",
+          "Después de que cerraron el portón"
+        ],
+        "ok": true
+      }
+    ],
+    "hint": [
+      "Find the last time it was in its place, and the first time it was not.",
+      "Busca la última vez que estuvo en su lugar y la primera vez que no."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write the story in the harbor log, with a beginning, a middle and an end.",
+      "Escribe la historia en el registro del puerto, con comienzo, desarrollo y final."
+    ],
+    "frame": "On Friday, ___. Then ___. On Saturday, ___.",
+    "bank": [
+      "door",
+      "shed",
+      "gate",
+      "drew",
+      "closed",
+      "moved"
+    ],
+    "min": 12,
+    "need": [
+      {
+        "id": "start",
+        "label": [
+          "where the stone was at the beginning",
+          "dónde estaba la piedra al comienzo"
+        ],
+        "any": [
+          "blue door",
+          "door",
+          "friday",
+          "beside the",
+          "next to",
+          "drew",
+          "drawing"
+        ]
+      },
+      {
+        "id": "end",
+        "label": [
+          "where it was at the end",
+          "dónde estaba al final"
+        ],
+        "any": [
+          "shed",
+          "rope*",
+          "saturday",
+          "moved",
+          "different",
+          "another place",
+          "other place",
+          "new place"
+        ]
+      },
+      {
+        "id": "still",
+        "label": [
+          "that the stone is here and who saw it",
+          "que la piedra sigue aquí y quién la vio"
+        ],
+        "any": [
+          "linh",
+          "she",
+          "her",
+          "gate",
+          "we",
+          "still",
+          "yard",
+          "friend"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "On Friday, Linh drew the stone by the blue door. Then the gate closed. On Saturday, it was at the shed.",
+      "weak": "The stone moved on Friday night."
+    },
+    "hint": [
+      "Captain June knows nothing yet. Where was it first? Where is it now?",
+      "La capitana June no sabe nada todavía. ¿Dónde estaba antes? ¿Dónde está ahora?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "linh",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "key",
+        "stone",
+        "notebook"
+      ],
+      "alt": [
+        "Captain June hands Linh a key beside the stone. Linh holds it with both hands.",
+        "La capitana June le da una llave a Linh junto a la piedra. Linh la toma con las dos manos."
+      ],
+      "t": [
+        "Captain June reads the whole page, then walks from the blue door to the shed and counts. “Thirty steps.” She takes a key from her ring and gives it to Linh. “You may watch my yard.”",
+        "La capitana June lee toda la página. Luego camina de la puerta azul al cobertizo y cuenta. “Treinta pasos”. Saca una llave del llavero y se la da a Linh. “Puedes vigilar mi patio”."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "point"
+        ],
+        [
+          "linh",
+          "sad"
+        ]
+      ],
+      "props": [
+        "bell",
+        "boat",
+        "stone"
+      ],
+      "alt": [
+        "Captain June rings the gate bell while people look into boats. Linh stands beside the stone.",
+        "La capitana June toca la campana mientras la gente mira dentro de los botes. Linh está junto a la piedra."
+      ],
+      "t": [
+        "Captain June reads your line and thinks a stone is gone. She rings the bell, and nine people look inside boats and barrels. Linh stands beside the stone and waves. “It's here,” she says. “It's just… here.”",
+        "La capitana June lee tu línea y cree que falta una piedra. Toca la campana, y nueve personas buscan en botes y barriles. Linh está junto a la piedra y saluda. “Está aquí”, dice. “Solo que… aquí”."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "linh",
+          "hold"
+        ]
+      ],
+      "props": [
+        "boat",
+        "key",
+        "notebook"
+      ],
+      "alt": [
+        "Captain June steps onto the ferry. Linh holds a key and looks at the yard.",
+        "La capitana June sube al ferry. Linh tiene una llave y mira el patio."
+      ],
+      "t": [
+        "Now the log has its first strange page, and Linh has a key to the gate. The ferry is three minutes late.",
+        "Ahora el registro tiene su primera página rara, y Linh tiene una llave del portón. El ferry sale tres minutos tarde."
+      ],
+      "say": [
+        "june",
+        "Ask Rosa. She's awake when nobody else is.",
+        "Pregúntenle a Rosa. Ella está despierta cuando nadie más lo está."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "yard",
+      "es": "patio",
+      "def": [
+        "an open place beside a building",
+        "un lugar abierto junto a un edificio"
+      ],
+      "ex": "The bikes are in the yard."
+    },
+    {
+      "w": "cradle",
+      "es": "cuna",
+      "def": [
+        "a frame that holds something so it does not roll",
+        "un soporte que sostiene algo para que no ruede"
+      ],
+      "pic": "box",
+      "ex": "The stone sits in a cradle."
+    },
+    {
+      "w": "gate",
+      "es": "portón",
+      "def": [
+        "a door in a fence",
+        "una puerta en una cerca"
+      ],
+      "pic": "key",
+      "ex": "Please close the gate."
+    }
+  ],
+  "home": {
+    "q": [
+      "Has something in your home ever been in the wrong place? What happened?",
+      "¿Alguna vez algo de su casa apareció en otro lugar? ¿Qué pasó?"
+    ],
+    "frame": "First it was ___. Then we found it ___."
+  },
+  "item": "key",
+  "sum": [
+    "One stone moved thirty steps in the night. Captain June needs the whole story for her log.",
+    "Una piedra se movió treinta pasos en la noche. La capitana June necesita la historia completa para su registro."
+  ]
+}

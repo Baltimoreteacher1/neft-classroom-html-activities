@@ -246,6 +246,7 @@ export function onClick(e, ctx) {
   return page?.onClick?.(e, ctx, I) ?? false;
 }
 export function mount(root, ctx) {
+  if (!page) import("../bridge-city/path-card.js").then((m) => m.mountPathCard(root, i18nFor(ctx), ctx.band, root.querySelector("h1")?.closest("header, section") || root.firstElementChild)).catch(() => {});
   stopSpy();
   if (page) return page.mount?.(root, ctx, i18nFor(ctx));
   stopSpy = watchSections(root);

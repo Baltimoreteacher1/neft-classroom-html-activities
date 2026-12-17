@@ -758,6 +758,7 @@ function feedback(ctx) {
     supports,
     m: { ...a.ledger, ...(S.isTransfer ? { transferAttempt: true, newContext: true, ...(S.transferFrom ? { transferFrom: S.transferFrom } : {}) } : {}) },
   });
+  void import("../bridge-city/state.js").then((m) => m.growFromWork(text, S.stage === "independent" && !Object.values(supports).some(Boolean))).catch(() => {}); // a Bridge City word card grows here too
   if (!first) award(ctx, `revision:${S.band}:${S.task.id}`, 3, "Thoughtful revision");
   if ((a.ledger?.cites || 0) >= 2) award(ctx, `evidence:${S.band}:${S.task.id}`, 3, "Evidence finder");
   saveLedger(S.ledger);

@@ -178,6 +178,7 @@ export async function render(ctx) {
 }
 
 export function mount(root, ctx) {
+  if (ctx) import("../bridge-city/path-card.js").then((m) => m.mountRoadEpisodes(root, i18nFor(ctx), ctx.band)).catch(() => {});
   if (page) mountOffline(root, page.I);
   const path = root.querySelector("[data-road-path]");
   if (path) import("../world-map/road-path.js").then((m) => m.watchWidth(path, pathWidth, () => ctx.rerender?.()));

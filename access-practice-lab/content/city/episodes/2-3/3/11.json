@@ -1,0 +1,358 @@
+{
+  "id": "s3-11",
+  "band": "2-3",
+  "season": 3,
+  "n": 11,
+  "week": 11,
+  "title": [
+    "Two letters",
+    "Dos cartas"
+  ],
+  "klu": "argue",
+  "domain": "Reading",
+  "activity": "g23-r-c-garden-main",
+  "open": [
+    {
+      "at": "council",
+      "time": "snow",
+      "cast": [
+        [
+          "bell",
+          "hold"
+        ],
+        [
+          "amara",
+          "think"
+        ],
+        [
+          "yusuf",
+          "stand"
+        ]
+      ],
+      "props": [
+        "letter",
+        "lantern"
+      ],
+      "alt": [
+        "Mayor Bell puts two letters on the table. Amara and Yusuf read them.",
+        "La alcaldesa Bell pone dos cartas en la mesa. Amara y Yusuf las leen."
+      ],
+      "t": [
+        "The footbridge is finished, but a chain hangs across it. First the city must decide one thing: lamps, or no lamps?",
+        "El puentecito está terminado, pero tiene una cadena. Primero la ciudad debe decidir una cosa: ¿con lámparas o sin lámparas?"
+      ]
+    },
+    {
+      "at": "bridge",
+      "time": "evening",
+      "cast": [
+        [
+          "amara",
+          "point"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "lantern",
+        "bird"
+      ],
+      "alt": [
+        "Amara and Yusuf stand by the closed footbridge at sunset. A heron lands on the rock.",
+        "Amara y Yusuf están junto al puentecito cerrado al atardecer. Una garza llega a la roca."
+      ],
+      "t": [
+        "It gets dark at 5 now. Yusuf cannot see his own boots. Then something gray lands on the rock without a sound.",
+        "Ahora oscurece a las 5. Yusuf no ve sus propias botas. Entonces algo gris llega a la roca sin hacer ruido."
+      ]
+    },
+    {
+      "at": "council",
+      "time": "evening",
+      "cast": [
+        [
+          "bell",
+          "talk"
+        ],
+        [
+          "amara",
+          "stand"
+        ],
+        [
+          "tilo",
+          "think"
+        ]
+      ],
+      "props": [
+        "letter",
+        "notebook"
+      ],
+      "alt": [
+        "Mayor Bell pins two letters to a board. There is an empty space between them.",
+        "La alcaldesa Bell clava dos cartas en un tablero. Queda un espacio vacío entre ellas."
+      ],
+      "t": [
+        "Mayor Bell pins up the letters, with an empty space in the middle.",
+        "La alcaldesa Bell clava las cartas y deja un espacio vacío en el medio."
+      ],
+      "say": [
+        "bell",
+        "They don’t agree, but both have good reasons. What do you say?",
+        "No están de acuerdo, pero las dos tienen buenas razones. ¿Tú qué dices?"
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "text": [
+      "NORTH BANK: Please put lamps on the footbridge, because children walk home in the dark and it is slippery. SOUTH BANK: Please, no lamps! The heron sleeps there, and light would wake her. Bakers sleep early too.",
+      "ORILLA NORTE: Por favor, pongan lámparas en el puentecito, porque los niños regresan de noche y está resbaloso. ORILLA SUR: ¡Por favor, sin lámparas! La garza duerme ahí y la luz la despertaría. Los panaderos también duermen temprano."
+    ],
+    "ask": [
+      "Read both letters. Why does South Bank want no lamps?",
+      "Lee las dos cartas. ¿Por qué la Orilla Sur no quiere lámparas?"
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "Lamps cost too much.",
+          "Las lámparas cuestan mucho."
+        ],
+        "hint": [
+          "Nobody writes about money. Who sleeps near the bridge?",
+          "Nadie escribe de dinero. ¿Quién duerme cerca del puente?"
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "The path is slippery at night.",
+          "El camino resbala de noche."
+        ],
+        "hint": [
+          "That worry is in the other letter.",
+          "Esa preocupación está en la otra carta."
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "Light would wake the heron.",
+          "La luz despertaría a la garza."
+        ],
+        "ok": true
+      }
+    ],
+    "hint": [
+      "Find the letter from South Bank. Look for because.",
+      "Busca la carta de la Orilla Sur. Busca because."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write to Mayor Bell. What do you think about the lamps? Give your reasons.",
+      "Escríbele a la alcaldesa Bell. ¿Qué piensas de las lámparas? Da tus razones."
+    ],
+    "frame": "I think the footbridge ___ because ___. Also, ___.",
+    "bank": [
+      "lamps",
+      "dark",
+      "safe",
+      "heron",
+      "sleep",
+      "children"
+    ],
+    "min": 7,
+    "need": [
+      {
+        "id": "what",
+        "label": [
+          "what you think",
+          "lo que piensas"
+        ],
+        "any": [
+          "lamp*",
+          "light*",
+          "dark*",
+          "lantern*",
+          "flashlight*"
+        ]
+      },
+      {
+        "id": "why",
+        "label": [
+          "a reason from a letter",
+          "una razón de una carta"
+        ],
+        "any": [
+          "heron",
+          "bird",
+          "sleep*",
+          "wake*",
+          "child*",
+          "kid*",
+          "slip*",
+          "fall*",
+          "see",
+          "safe*",
+          "baker*",
+          "school",
+          "walk home",
+          "people can",
+          "hurt"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "I think the footbridge needs lamps because children walk home in the dark. Also, they could be small so the heron can sleep.",
+      "weak": "I think we need lamps."
+    },
+    "hint": [
+      "You can agree with one side, or think of something in the middle.",
+      "Puedes estar de acuerdo con un lado o pensar en algo intermedio."
+    ]
+  },
+  "strong": [
+    {
+      "at": "council",
+      "time": "evening",
+      "cast": [
+        [
+          "bell",
+          "cheer"
+        ],
+        [
+          "amara",
+          "cheer"
+        ],
+        [
+          "yusuf",
+          "stand"
+        ]
+      ],
+      "props": [
+        "letter",
+        "star"
+      ],
+      "alt": [
+        "Mayor Bell pins a third letter in the middle. Amara smiles.",
+        "La alcaldesa Bell clava una tercera carta en el medio. Amara sonríe."
+      ],
+      "t": [
+        "Your letter goes in the empty space. People stop to read all three. A baker writes something small under yours: “True.”",
+        "Tu carta va en el espacio vacío. La gente se detiene a leer las tres. Un panadero escribe algo pequeño debajo de la tuya: “Cierto”."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "council",
+      "time": "evening",
+      "cast": [
+        [
+          "bell",
+          "think"
+        ],
+        [
+          "yusuf",
+          "point"
+        ]
+      ],
+      "props": [
+        "letter",
+        "notebook"
+      ],
+      "alt": [
+        "Mayor Bell pins up a third letter with a small paper under it. Yusuf points to it.",
+        "La alcaldesa Bell clava una tercera carta con un papelito debajo. Yusuf lo señala."
+      ],
+      "t": [
+        "Your letter goes in the middle, with a small note from the mayor: “Why?” By night, three people have written their own reasons on it.",
+        "Tu carta va en el medio, con una notita de la alcaldesa: “¿Por qué?”. En la noche, tres personas ya escribieron ahí sus propias razones."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "plaza",
+      "time": "evening",
+      "cast": [
+        [
+          "rosa",
+          "talk"
+        ],
+        [
+          "nia",
+          "think"
+        ],
+        [
+          "mateo",
+          "sad"
+        ]
+      ],
+      "props": [
+        "bread",
+        "lantern"
+      ],
+      "alt": [
+        "Doña Rosa talks to a woman in the plaza. Nia and Mateo listen.",
+        "Doña Rosa habla con una señora en la plaza. Nia y Mateo escuchan."
+      ],
+      "t": [
+        "In the plaza, two old friends are not talking to each other. One is Doña Rosa, from South Bank.",
+        "En la plaza, dos viejas amigas no se hablan. Una es doña Rosa, de la Orilla Sur."
+      ],
+      "say": [
+        "rosa",
+        "She doesn’t care about birds. That’s what I think!",
+        "A ella no le importan los pájaros. ¡Eso pienso yo!"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "agree",
+      "es": "estar de acuerdo",
+      "def": [
+        "to think the same as someone else",
+        "pensar lo mismo que otra persona"
+      ],
+      "ex": "We agree about the movie."
+    },
+    {
+      "w": "decide",
+      "es": "decidir",
+      "def": [
+        "to choose what to do",
+        "elegir qué hacer"
+      ],
+      "ex": "I can’t decide what to eat."
+    },
+    {
+      "w": "wake",
+      "es": "despertar",
+      "def": [
+        "to stop sleeping",
+        "dejar de dormir"
+      ],
+      "pic": "clock",
+      "ex": "I wake up at seven."
+    }
+  ],
+  "home": {
+    "q": [
+      "What do people in your family disagree about? What are the reasons on each side?",
+      "¿En qué no está de acuerdo su familia? ¿Qué razones tiene cada lado?"
+    ],
+    "frame": "One side thinks ___ because ___. The other side thinks ___."
+  },
+  "item": "letter",
+  "sum": [
+    "North Bank wants lamps, and South Bank wants the dark. You read both letters and write what you think.",
+    "La Orilla Norte quiere lámparas y la Orilla Sur quiere oscuridad. Lees las dos cartas y escribes lo que piensas."
+  ]
+}

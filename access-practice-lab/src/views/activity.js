@@ -1482,6 +1482,7 @@ export function onClick(e, ctx) {
     const used = Boolean(helpUsed.has(a.id) || cur.record.supportUsed?.[a.id]);
     appendEntry(ledger, { src: "writing", task: a.id, band: cur.band, domain: cur.domain, use: keyUseOf(a), stage: mode === "independent" && !used ? "independent" : "supported", kind: first ? "first" : "revision", supports: { bank: mode !== "independent", help: used, coach: !first }, m: coachFeedback.ledger });
     saveLedger(ledger);
+    void import("../bridge-city/state.js").then((m) => m.growFromWork(text, mode === "independent" && !used)).catch(() => {}); // a Bridge City word card grows here too
     // Lab academic words in the draft (words only; the draft is not kept). Used with a coach open counts as supported.
     noteWords(trackedWordsIn(text), { src: "writing", mode: "wrote", supported: !(mode === "independent" && !used) });
     ctx.rerender({ keepFocus: true });

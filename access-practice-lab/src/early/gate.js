@@ -8,6 +8,8 @@ import { ART, BASE, html } from "../util.js";
 export const EARLY_VIEWS = new Set([
   "home",
   "learning-path",
+  // Bridge City has its own K–1 and 2–3 Paths, picture-first and narrated.
+  "city-path",
   "explore",
   "early",
   // English Essentials is a picture-first newcomer course (letters, greetings, classroom words); the K-3 hub links it.

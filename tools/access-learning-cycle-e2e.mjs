@@ -87,6 +87,9 @@ const press = async (page, action) => {
 const settle = (page) => page.waitForTimeout(250);
 
 async function axe(page, name) {
+  // Scan from the top: part-way down, the sticky header covers whichever control is scrolled under it, and axe reads
+  // that control as too small. Every element is still checked by the same rules.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(async () => {
     const r = await window.axe.run(document.getElementById("app"), {

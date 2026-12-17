@@ -1,0 +1,369 @@
+{
+  "id": "s3-18",
+  "band": "4-5",
+  "season": 3,
+  "n": 18,
+  "week": 12,
+  "title": [
+    "Twelve visitors",
+    "Doce visitantes"
+  ],
+  "klu": "narrate",
+  "domain": "Speaking",
+  "activity": "g35-s-c-lost-dog-retell",
+  "open": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "yusuf",
+          "wave"
+        ],
+        [
+          "tilo",
+          "stand"
+        ]
+      ],
+      "props": [
+        "boat",
+        "camera",
+        "scarf"
+      ],
+      "alt": [
+        "Visitors with cameras step onto the ferry. Captain June counts them. Yusuf waves. Tilo the fox sits nearby.",
+        "Visitantes con cámaras suben al ferry. La capitana June los cuenta. Yusuf saluda. El zorro Tilo está cerca."
+      ],
+      "t": [
+        "Twelve visitors get on the Golondrina with cameras and sandwiches. Captain June counts them and lets the goat stay on the dock.",
+        "Doce visitantes suben a la Golondrina con cámaras y sándwiches. La capitana June los cuenta y deja la cabra en el muelle."
+      ],
+      "say": [
+        "tilo",
+        "They asked if I walk at night. I said yes.",
+        "Preguntaron si camino de noche. Les dije que sí."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "yusuf",
+          "sad"
+        ],
+        [
+          "june",
+          "stand"
+        ]
+      ],
+      "props": [
+        "boat",
+        "camera",
+        "stone"
+      ],
+      "alt": [
+        "Visitors point their cameras at the water. Yusuf holds a program in both hands. Captain June is nearby.",
+        "Los visitantes apuntan las cámaras al agua. Yusuf tiene un programa en las manos. La capitana June está cerca."
+      ],
+      "t": [
+        "A man leans over the side with his camera. He has read that in this city stones walk at night, and he would like to see one do it.",
+        "Un señor se asoma por la borda con su cámara. Leyó que en esta ciudad las piedras caminan de noche, y quisiera ver una."
+      ],
+      "say": [
+        "yusuf",
+        "The paper got the story in the wrong order. And they left out the tide!",
+        "El periódico contó la historia en otro orden. ¡Y no mencionó la marea!"
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "point"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "microphone",
+        "boat",
+        "clock"
+      ],
+      "alt": [
+        "Captain June hangs a microphone by the wheel. The other bank is close. Yusuf is nearby.",
+        "La capitana June cuelga un micrófono junto al timón. La otra orilla está cerca. Yusuf está cerca."
+      ],
+      "t": [
+        "The crossing takes eight minutes. Captain June slows the engine and passes the microphone back to you.",
+        "El cruce dura ocho minutos. La capitana June baja la velocidad y te pasa el micrófono."
+      ],
+      "say": [
+        "june",
+        "Tell them what really happened, start to finish. I'll go the long way around.",
+        "Cuéntales lo que de verdad pasó, de principio a fin. Yo doy la vuelta larga."
+      ]
+    }
+  ],
+  "task": {
+    "type": "order",
+    "text": [
+      "From Yusuf's program. It all began in October, when a storm broke the Old Bridge. That month the friends found the speaking stones and raised the first pier. In November a high tide moved the stones at night, and the team solved the mystery. In December the whole city sent in sentences and chose one.",
+      "Del programa de Yusuf. Todo empezó en octubre, cuando una tormenta rompió el Puente Viejo. Ese mes los amigos encontraron las piedras con palabras y levantaron el primer pilar. En noviembre la marea alta movía las piedras de noche, y el equipo resolvió el misterio. En diciembre toda la ciudad mandó oraciones y eligió una."
+    ],
+    "ask": [
+      "Put the story of the bridge in order.",
+      "Pon en orden la historia del puente."
+    ],
+    "items": [
+      {
+        "id": "a",
+        "t": [
+          "A storm broke the bridge.",
+          "Una tormenta rompió el puente."
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "The first pier went up.",
+          "Se levantó el primer pilar."
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "The team solved the mystery of the moving stones.",
+          "El equipo resolvió el misterio de las piedras."
+        ]
+      },
+      {
+        "id": "d",
+        "t": [
+          "The city chose a sentence.",
+          "La ciudad eligió una oración."
+        ]
+      }
+    ],
+    "hint": [
+      "Look for the months.",
+      "Busca los meses."
+    ]
+  },
+  "line": {
+    "mode": "speak",
+    "ask": [
+      "Tell the visitors the true story of the bridge, from the storm to now. Explain what really moved the stones.",
+      "Cuéntales a los visitantes la historia verdadera del puente, desde la tormenta hasta hoy. Explica qué movía de verdad las piedras."
+    ],
+    "frame": "In October ___. Then ___. The stones moved because ___. In the end, ___.",
+    "bank": [
+      "storm",
+      "found",
+      "tide",
+      "cradles",
+      "floated",
+      "sentence"
+    ],
+    "min": 20,
+    "need": [
+      {
+        "id": "start",
+        "label": [
+          "how it began",
+          "cómo empezó"
+        ],
+        "any": [
+          "storm",
+          "october",
+          "broke*",
+          "fell",
+          "old bridge"
+        ]
+      },
+      {
+        "id": "mystery",
+        "label": [
+          "what really moved the stones",
+          "qué movía de verdad las piedras"
+        ],
+        "any": [
+          "tide*",
+          "water",
+          "float*",
+          "river",
+          "cradle*",
+          "crew"
+        ]
+      },
+      {
+        "id": "end",
+        "label": [
+          "how the city worked together",
+          "cómo trabajó junta la ciudad"
+        ],
+        "any": [
+          "sentence*",
+          "chose",
+          "choose",
+          "built",
+          "build*",
+          "vote*",
+          "together",
+          "everyone",
+          "new bridge",
+          "language*",
+          "help*",
+          "notes",
+          "finally",
+          "now"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "In October a storm broke the bridge, and we found the stones. They moved because the high tide lifted them. Then the whole city chose a new sentence.",
+      "weak": "In October a storm broke the bridge."
+    },
+    "hint": [
+      "The visitors still look for ghosts. What lifted the stones? What did the city do after that?",
+      "Los visitantes siguen buscando fantasmas. ¿Qué levantaba las piedras? ¿Qué hizo la ciudad después?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "bridge",
+      "time": "evening",
+      "cast": [
+        [
+          "yusuf",
+          "cheer"
+        ],
+        [
+          "june",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "boat",
+        "lantern",
+        "camera"
+      ],
+      "alt": [
+        "Visitors walk along the bank with lanterns, reading the stones. Yusuf answers a question. Captain June is nearby.",
+        "Los visitantes caminan por la orilla con linternas, leyendo las piedras. Yusuf contesta una pregunta. La capitana June está cerca."
+      ],
+      "t": [
+        "The cameras go down. On land, nobody asks for ghosts. A woman reads the Lantern stone, and then she turns and holds her light out for the man behind her. They will all stay until Friday.",
+        "Las cámaras bajan. En tierra, nadie pregunta por fantasmas. Una señora lee la piedra de la Luz, se da la vuelta y alumbra al señor que viene detrás. Todos se quedan hasta el viernes."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "night",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "yusuf",
+          "talk"
+        ]
+      ],
+      "props": [
+        "camera",
+        "stone",
+        "lantern"
+      ],
+      "alt": [
+        "Visitors sit in front of a stone with cameras ready. Yusuf brings a tub of water. Captain June is nearby.",
+        "Los visitantes están frente a una piedra con las cámaras listas. Yusuf trae una tina con agua. La capitana June está cerca."
+      ],
+      "t": [
+        "At nine the visitors sit in front of a stone, waiting for it to walk. Yusuf brings his tub and the small cradle and shows them. “That's better than a ghost,” says the man. They will stay until Friday.",
+        "A las nueve los visitantes están frente a una piedra, esperando que camine. Yusuf trae su tina y la cuna pequeña, y les muestra. “Esto es mejor que un fantasma”, dice el señor. Se quedan hasta el viernes."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "yusuf",
+          "think"
+        ],
+        [
+          "june",
+          "stand"
+        ]
+      ],
+      "props": [
+        "flag",
+        "scarf",
+        "boat"
+      ],
+      "alt": [
+        "The harbor flag flaps hard. Yusuf looks up at it. Captain June zips her coat.",
+        "La bandera del puerto se agita fuerte. Yusuf la mira. La capitana June se cierra el abrigo."
+      ],
+      "t": [
+        "Yusuf looks at the flag on the harbor wall. This morning it was hanging down. Now it is beginning to move, and the last stone is still on the wrong side of the river.",
+        "Yusuf mira la bandera del muro del puerto. En la mañana colgaba quieta. Ahora empieza a moverse, y la última piedra sigue del otro lado del río."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "mystery",
+      "es": "misterio",
+      "def": [
+        "something that nobody can explain yet",
+        "algo que nadie puede explicar todavía"
+      ],
+      "ex": "The noise is a mystery."
+    },
+    {
+      "w": "solve",
+      "es": "resolver",
+      "def": [
+        "to find the answer to a problem",
+        "encontrar la respuesta a un problema"
+      ],
+      "ex": "We can solve this puzzle."
+    },
+    {
+      "w": "engine",
+      "es": "motor",
+      "def": [
+        "the machine that makes a boat or car go",
+        "la máquina que mueve un barco o un carro"
+      ],
+      "pic": "boat",
+      "ex": "The engine is loud."
+    }
+  ],
+  "home": {
+    "q": [
+      "Tell your family's favorite true story to someone who has never heard it.",
+      "Cuéntenle la historia verdadera favorita de su familia a alguien que nunca la ha oído."
+    ],
+    "frame": "It began when ___. In the end, ___."
+  },
+  "item": "camera",
+  "sum": [
+    "Twelve visitors come to see stones that walk at night. The true story takes one ferry ride.",
+    "Doce visitantes vienen a ver piedras que caminan de noche. La historia verdadera dura un viaje en ferry."
+  ]
+}

@@ -6,6 +6,7 @@
 // namespaced `accessPracticeLab:v1:g3-5:<Domain>:<Level>`. Older records stored
 // answers in per-type maps (selected/multi/cloze/hot/order/sortAnswers); they are
 // read transparently and new answers are written to `answers`.
+import { mergeCity, validCity } from "./bridge-city/merge.js";
 import { mergeLedgers } from "./lang/ledger.js";
 import { cleanWords, mergeWords } from "./lang/word-encounters.js";
 import { mergeStudio, validStudio } from "./lang/studio.js";
@@ -278,7 +279,7 @@ export function importProgressData(data) {
     const progress = isProgressKey(key);
     if (
       !progress &&
-      !/^(?:sequence|prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|cycle|test:[a-zA-Z0-9_-]+|language-studio:[a-zA-Z0-9_-]+)$/.test(suffix)
+      !/^(?:sequence|bridgeCity|prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|cycle|test:[a-zA-Z0-9_-]+|language-studio:[a-zA-Z0-9_-]+)$/.test(suffix)
     )
       continue;
     const current = storage.get(key);
@@ -311,6 +312,14 @@ export function importProgressData(data) {
       }
       const serialized = JSON.stringify(merged);
       if (serialized !== current) writes.push([key, serialized]);
+      continue;
+    }
+    if (suffix === "bridgeCity") {
+      // Bridge City (src/bridge-city/merge.js): finished episodes and word cards from both copies, this device first.
+      const incoming = safeJson(value, null);
+      if (!validCity(incoming)) throw new Error("That backup has an invalid Bridge City record. Nothing was loaded.");
+      const merged = JSON.stringify(mergeCity(safeJson(current, null), incoming));
+      if (merged !== current) writes.push([key, merged]);
       continue;
     }
     if (suffix === "word-encounters") {

@@ -1125,6 +1125,81 @@ const registry = {
       sendsStudentContent: false,
       requires: [],
     },
+    {
+      key: "season_path",
+      description:
+        "Bridge City, the Path (/access-practice-lab/path/<band>): one guided route of story episodes per grade band, the class bridge, the projector session, the Week Drop and the home card. Progress stays on the device. Sends nothing. This is the kill switch for every band; off, the pages say the Path is closed and nothing else on the site changes.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5?pilot=pilot-path, finish one episode, and confirm the next one opens on the next school day while every other activity stays open.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "season_path_k1",
+      description:
+        "The Bridge City Path for Grades K-1. Turned on for everyone only after all 60 episodes pass validate:city-episodes with narration and the browser checks. Sends nothing. Off: this band's Path opens only from a pilot link.",
+      teacherTest:
+        "Choose Grades K-1 on the home page and confirm the Today's episode card opens that band's Path.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "season_path_g23",
+      description:
+        "The Bridge City Path for Grades 2-3. Turned on for everyone only after all 60 episodes pass validate:city-episodes with narration and the browser checks. Sends nothing. Off: this band's Path opens only from a pilot link.",
+      teacherTest:
+        "Choose Grades 2-3 on the home page and confirm the Today's episode card opens that band's Path.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "season_path_g45",
+      description:
+        "The Bridge City Path for Grades 4-5. Turned on for everyone only after all 60 episodes pass validate:city-episodes with narration and the browser checks. Sends nothing. Off: this band's Path opens only from a pilot link.",
+      teacherTest:
+        "Choose Grades 4-5 on the home page and confirm the Today's episode card opens that band's Path.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "season_path_g68",
+      description:
+        "The Bridge City Path for Grades 6-8. Turned on for everyone only after all 60 episodes pass validate:city-episodes with narration and the browser checks. Sends nothing. Off: this band's Path opens only from a pilot link.",
+      teacherTest:
+        "Choose Grades 6-8 on the home page and confirm the Today's episode card opens that band's Path.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
   ],
 };
 

@@ -1,0 +1,374 @@
+{
+  "id": "s2-07",
+  "band": "6-8",
+  "season": 2,
+  "n": 7,
+  "week": 6,
+  "title": [
+    "Ninety thousand dollars",
+    "Noventa mil dólares"
+  ],
+  "klu": "inform",
+  "domain": "Listening",
+  "activity": "lv5-food-program-ms",
+  "open": [
+    {
+      "at": "library",
+      "time": "day",
+      "cast": [
+        [
+          "haddad",
+          "talk"
+        ],
+        [
+          "yusuf",
+          "hold"
+        ]
+      ],
+      "props": [
+        "chart",
+        "book"
+      ],
+      "alt": [
+        "Ms. Haddad reads numbers from a book while Yusuf moves coins on a table.",
+        "La señora Haddad lee números de un libro mientras Yusuf mueve monedas en una mesa."
+      ],
+      "t": [
+        "Yusuf has borrowed every bottle cap in the bakery. Each cap is five thousand dollars. He puts eighteen of them in a row on the library table.",
+        "Yusuf pidió prestadas todas las tapitas de botella de la panadería. Cada tapita vale cinco mil dólares. Pone dieciocho en fila en la mesa de la biblioteca."
+      ]
+    },
+    {
+      "at": "library",
+      "time": "day",
+      "cast": [
+        [
+          "nia",
+          "point"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "chart"
+      ],
+      "alt": [
+        "Nia points at two paper squares labeled with drawings of a roof and a pier.",
+        "Nia señala dos cuadros de papel con dibujos de un techo y un pilar."
+      ],
+      "t": [
+        "The row is the city's repair money for one year. Nia looks at the two paper squares: the roof and the pier.",
+        "La fila es el dinero de la ciudad para reparaciones en un año. Nia mira los dos cuadros de papel: el techo y el pilar."
+      ],
+      "say": [
+        "nia",
+        "So just do both! Half and half!",
+        "¡Pues hagan los dos! ¡Mitad y mitad!"
+      ]
+    },
+    {
+      "at": "library",
+      "time": "day",
+      "cast": [
+        [
+          "haddad",
+          "talk"
+        ],
+        [
+          "nia",
+          "think"
+        ],
+        [
+          "yusuf",
+          "hold"
+        ]
+      ],
+      "props": [
+        "book",
+        "microphone"
+      ],
+      "alt": [
+        "Ms. Haddad turns a page and speaks into a recorder that Yusuf holds.",
+        "La señora Haddad pasa una página y habla a una grabadora que sostiene Yusuf."
+      ],
+      "t": [
+        "Ms. Haddad smiles. She has kept a household budget since she was nineteen. She reads the real numbers into Yusuf's recorder, year by year.",
+        "La señora Haddad sonríe. Lleva las cuentas de una casa desde los diecinueve años. Lee los números de verdad para la grabadora de Yusuf, año por año."
+      ]
+    }
+  ],
+  "task": {
+    "type": "sort",
+    "ask": [
+      "Was there enough money left for the pier? Sort each year or plan.",
+      "¿Alcanzaba el dinero para el pilar? Ordena cada año o plan."
+    ],
+    "clip": [
+      "haddad",
+      "The city gets 90,000 dollars a year for repairs. Fixing the pier costs 85,000. Year one: the clinic roof took all 90,000. Year two: finishing the roof took 35,000 more, so 55,000 was left, and the council saved it. Year three, this year: the saved 55,000 plus the new 90,000 makes 145,000.",
+      "La ciudad recibe 90,000 dólares al año para reparaciones. Arreglar el pilar cuesta 85,000. Año uno: el techo de la clínica se llevó los 90,000. Año dos: terminar el techo costó 35,000 más, así que quedaron 55,000, y el concejo los ahorró. Año tres, este año: los 55,000 ahorrados más los 90,000 nuevos suman 145,000."
+    ],
+    "bins": [
+      {
+        "id": "b1",
+        "t": [
+          "Enough for the pier",
+          "Alcanzaba para el pilar"
+        ]
+      },
+      {
+        "id": "b2",
+        "t": [
+          "Not enough",
+          "No alcanzaba"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "t": [
+          "Year one, after paying for the roof",
+          "Año uno, después de pagar el techo"
+        ],
+        "bin": "b2"
+      },
+      {
+        "id": "b",
+        "t": [
+          "Year two, after finishing the roof",
+          "Año dos, después de terminar el techo"
+        ],
+        "bin": "b2"
+      },
+      {
+        "id": "c",
+        "t": [
+          "Year three, with the saved money",
+          "Año tres, con el dinero ahorrado"
+        ],
+        "bin": "b1"
+      },
+      {
+        "id": "d",
+        "t": [
+          "Nia's plan: half of 90,000 for each",
+          "El plan de Nia: la mitad de 90,000 para cada uno"
+        ],
+        "bin": "b2"
+      }
+    ],
+    "hint": [
+      "The pier costs one amount. Compare what is left each time with that amount.",
+      "El pilar cuesta una cantidad. Compara lo que queda cada vez con esa cantidad."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Nia still says \"half and half.\" Use the numbers to show her what the city could and could not pay for.",
+      "Nia sigue diciendo \"mitad y mitad\". Usa los números para mostrarle qué podía pagar la ciudad y qué no."
+    ],
+    "min": 16,
+    "frame": "The city had ___. The pier cost ___, and the roof ___. After ___, only ___ was left.",
+    "bank": [
+      "dollars",
+      "cost",
+      "roof",
+      "pier",
+      "left",
+      "enough"
+    ],
+    "need": [
+      {
+        "id": "had",
+        "label": [
+          "how much money there was",
+          "cuánto dinero había"
+        ],
+        "any": [
+          "90",
+          "ninety",
+          "90000",
+          "145",
+          "55",
+          "fifty five",
+          "half",
+          "45",
+          "forty five"
+        ]
+      },
+      {
+        "id": "pier",
+        "label": [
+          "what the pier cost",
+          "cuánto costaba el pilar"
+        ],
+        "any": [
+          "85",
+          "eighty five",
+          "85000"
+        ]
+      },
+      {
+        "id": "result",
+        "label": [
+          "what was or was not enough",
+          "qué alcanzaba y qué no"
+        ],
+        "any": [
+          "left",
+          "enough",
+          "not enough",
+          "could not",
+          "couldn't",
+          "only",
+          "less",
+          "more than",
+          "too much",
+          "saved",
+          "short"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "The city had 90,000 dollars for the year. The pier cost 85,000, and the roof cost 90,000. After the roof, nothing was left, and half of the money is not enough for the pier.",
+      "weak": "The city had 90,000 dollars."
+    },
+    "hint": [
+      "Cut the row of bottle caps in half. Is one half as big as the price of the pier?",
+      "Corta la fila de tapitas a la mitad. ¿Una mitad alcanza el precio del pilar?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "library",
+      "time": "evening",
+      "cast": [
+        [
+          "nia",
+          "think"
+        ],
+        [
+          "yusuf",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "chart"
+      ],
+      "alt": [
+        "Nia pushes bottle caps from one square to another and stops. Yusuf smiles.",
+        "Nia mueve tapitas de un cuadro a otro y se detiene. Yusuf sonríe."
+      ],
+      "t": [
+        "Nia moves the caps to check you. Half a row on the pier: the pier is not fixed. Half a row on the roof: the roof still leaks.",
+        "Nia mueve las tapitas para comprobarlo. Media fila en el pilar: el pilar no se arregla. Media fila en el techo: el techo sigue goteando."
+      ],
+      "say": [
+        "nia",
+        "Half and half gives you two broken things. I hate that.",
+        "Mitad y mitad te da dos cosas rotas. Lo odio."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "library",
+      "time": "evening",
+      "cast": [
+        [
+          "nia",
+          "talk"
+        ],
+        [
+          "yusuf",
+          "point"
+        ]
+      ],
+      "props": [
+        "chart"
+      ],
+      "alt": [
+        "Nia spreads bottle caps on both squares. Yusuf counts them again.",
+        "Nia reparte tapitas en los dos cuadros. Yusuf las vuelve a contar."
+      ],
+      "t": [
+        "Nia hears one number and keeps going with her plan. She puts nine caps on each square and says, \"Done!\" Yusuf writes the two prices on the squares, and then she counts again, slowly, with her lips moving.",
+        "Nia oye un número y sigue con su plan. Pone nueve tapitas en cada cuadro y dice: \"¡Listo!\". Yusuf escribe los dos precios en los cuadros, y entonces ella vuelve a contar, despacio, moviendo los labios."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "library",
+      "time": "evening",
+      "cast": [
+        [
+          "yusuf",
+          "think"
+        ],
+        [
+          "haddad",
+          "hold"
+        ]
+      ],
+      "props": [
+        "chart",
+        "book"
+      ],
+      "alt": [
+        "Yusuf holds the last bottle caps and looks at a page with his mother.",
+        "Yusuf sostiene las últimas tapitas y mira una página con su mamá."
+      ],
+      "t": [
+        "Yusuf looks at the row for year three. There was enough, this year. There was even some extra. He thinks again of the date that he once wrote on his hand: October 19.",
+        "Yusuf mira la fila del año tres. Este año sí alcanzaba. Hasta sobraba un poco. Piensa otra vez en la fecha que una vez se escribió en la mano: 19 de octubre."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "budget",
+      "es": "presupuesto",
+      "def": [
+        "a plan for how to use money",
+        "un plan para usar el dinero"
+      ],
+      "pic": "chart",
+      "ex": "Our family budget has a part for food."
+    },
+    {
+      "w": "cost",
+      "es": "costar",
+      "def": [
+        "to have a price",
+        "tener un precio"
+      ],
+      "ex": "The shoes cost forty dollars."
+    },
+    {
+      "w": "save",
+      "es": "ahorrar",
+      "def": [
+        "to keep money to use later",
+        "guardar dinero para usarlo después"
+      ],
+      "ex": "I save a little money each week."
+    }
+  ],
+  "home": {
+    "q": [
+      "Tell about something your family saved money for. How did you plan it?",
+      "Cuente de algo para lo que su familia ahorró dinero. ¿Cómo lo planearon?"
+    ],
+    "frame": "We saved for ___ by ___."
+  },
+  "item": "chart",
+  "sum": [
+    "Nia wants to fix two things with the money for one. You and a pile of bottle caps show her the numbers.",
+    "Nia quiere arreglar dos cosas con el dinero de una. Tú y un montón de tapitas le muestran los números."
+  ]
+}

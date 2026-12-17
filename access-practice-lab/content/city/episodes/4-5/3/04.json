@@ -1,0 +1,361 @@
+{
+  "id": "s3-04",
+  "band": "4-5",
+  "season": 3,
+  "n": 4,
+  "week": 9,
+  "title": [
+    "A box that travels",
+    "Una caja que viaja"
+  ],
+  "klu": "argue",
+  "domain": "Writing",
+  "activity": "g35-w-b-field-trip",
+  "open": [
+    {
+      "at": "clinic",
+      "time": "day",
+      "cast": [
+        [
+          "amara",
+          "talk"
+        ],
+        [
+          "nia",
+          "stand"
+        ]
+      ],
+      "props": [
+        "bandage",
+        "letter",
+        "cup"
+      ],
+      "alt": [
+        "Amara talks beside a clinic window. Nia has a notebook on her lap.",
+        "Amara habla junto a una ventana de la clínica. Nia tiene un cuaderno en las piernas."
+      ],
+      "t": [
+        "There are thirty-one people in the clinic this week. From the windows they can see the arch, but not one of the boxes.",
+        "Esta semana hay treinta y una personas en la clínica. Desde las ventanas ven el arco, pero ninguna de las cajas."
+      ],
+      "say": [
+        "amara",
+        "My father says Mrs. Ortiz has a sentence. She's ninety-one.",
+        "Mi papá dice que la señora Ortiz tiene una oración. Ella tiene noventa y un años."
+      ]
+    },
+    {
+      "at": "council",
+      "time": "day",
+      "cast": [
+        [
+          "bell",
+          "hold"
+        ],
+        [
+          "okafor",
+          "think"
+        ]
+      ],
+      "props": [
+        "letter",
+        "clock",
+        "box"
+      ],
+      "alt": [
+        "Mayor Bell looks at a calendar with Friday circled. Mr. Okafor shows her a plan.",
+        "La alcaldesa Bell mira un calendario con el viernes marcado. El señor Okafor le muestra un plan."
+      ],
+      "t": [
+        "The boxes close on Friday at noon. Mayor Bell does not want to change that, because Mr. Okafor needs time to cut the letters. But she will read one letter about it.",
+        "Las cajas se cierran el viernes al mediodía. La alcaldesa Bell no quiere cambiar eso, porque el señor Okafor necesita tiempo para grabar las letras. Pero va a leer una carta sobre el tema."
+      ]
+    },
+    {
+      "at": "clinic",
+      "time": "day",
+      "cast": [
+        [
+          "nia",
+          "hold"
+        ],
+        [
+          "amara",
+          "think"
+        ],
+        [
+          "june",
+          "stand"
+        ]
+      ],
+      "props": [
+        "letter",
+        "boat",
+        "box"
+      ],
+      "alt": [
+        "Nia holds a clean page. Captain June leans in at the clinic door. Amara is nearby.",
+        "Nia tiene una página limpia. La capitana June se asoma por la puerta de la clínica. Amara está cerca."
+      ],
+      "t": [
+        "Captain June is at the door. She comes every day at two to visit her brother upstairs. On Thursday she could bring a box, if the mayor says yes.",
+        "La capitana June está en la puerta. Viene todos los días a las dos a visitar a su hermano, que está arriba. El jueves podría traer una caja, si la alcaldesa dice que sí."
+      ],
+      "say": [
+        "june",
+        "Ask her nicely. Then tell her why, twice.",
+        "Pídeselo con cortesía. Luego dile por qué, dos veces."
+      ]
+    }
+  ],
+  "task": {
+    "type": "fix",
+    "ask": [
+      "Nia wrote the first line of the letter. One joining word is wrong. Find it and fix it.",
+      "Nia escribió la primera línea de la carta. Una palabra de unión está mal. Encuéntrala y corrígela."
+    ],
+    "tokens": [
+      "The",
+      "people",
+      "in",
+      "the",
+      "clinic",
+      "have",
+      "ideas,",
+      "so",
+      "they",
+      "cannot",
+      "walk",
+      "to",
+      "a",
+      "box."
+    ],
+    "at": 7,
+    "to": "but",
+    "choices": [
+      "or",
+      "but",
+      "because"
+    ],
+    "hint": [
+      "The two parts pull in different directions. Which word shows that?",
+      "Las dos partes van en sentidos distintos. ¿Qué palabra lo muestra?"
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write to Mayor Bell. Ask for a box to visit the clinic, and give two reasons.",
+      "Escríbele a la alcaldesa Bell. Pide que una caja visite la clínica y da dos razones."
+    ],
+    "frame": "Please let ___ because ___. Also, ___.",
+    "bank": [
+      "clinic",
+      "box",
+      "Thursday",
+      "captain",
+      "ideas",
+      "walk"
+    ],
+    "min": 15,
+    "need": [
+      {
+        "id": "ask",
+        "label": [
+          "what you are asking for",
+          "lo que pides"
+        ],
+        "any": [
+          "box*",
+          "clinic",
+          "bring",
+          "visit*",
+          "let",
+          "please"
+        ]
+      },
+      {
+        "id": "why",
+        "label": [
+          "a reason",
+          "una razón"
+        ],
+        "any": [
+          "because",
+          "since",
+          "so that",
+          "can't",
+          "cannot",
+          "can not",
+          "sick",
+          "walk",
+          "reason"
+        ]
+      },
+      {
+        "id": "two",
+        "label": [
+          "a second reason",
+          "una segunda razón"
+        ],
+        "any": [
+          "also",
+          "second*",
+          "another",
+          "too",
+          "and",
+          "as well",
+          "plus",
+          "besides",
+          "other reason"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "Please let a box visit the clinic on Thursday because people there cannot walk to one. Also, Captain June already goes there.",
+      "weak": "Please bring a box to the clinic."
+    },
+    "hint": [
+      "The mayor is worried about time. What can you say about the day and about Captain June?",
+      "A la alcaldesa le preocupa el tiempo. ¿Qué puedes decir del día y de la capitana June?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "clinic",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "cheer"
+        ],
+        [
+          "amara",
+          "hold"
+        ]
+      ],
+      "props": [
+        "box",
+        "letter",
+        "bandage"
+      ],
+      "alt": [
+        "Captain June carries a wooden box through the clinic. Amara helps someone write.",
+        "La capitana June lleva una caja de madera por la clínica. Amara ayuda a alguien a escribir."
+      ],
+      "t": [
+        "The answer comes back in an hour, with one word underlined: Thursday. At two the box goes from bed to bed on a tea cart. Mrs. Ortiz pushes her note in, pats the box and tells Amara it will win.",
+        "La respuesta llega en una hora, con una palabra subrayada: Thursday (jueves). A las dos la caja va de cama en cama en un carrito de té. La señora Ortiz mete su nota, le da una palmadita a la caja y le dice a Amara que va a ganar."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "clinic",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "nia",
+          "talk"
+        ],
+        [
+          "amara",
+          "sad"
+        ]
+      ],
+      "props": [
+        "box",
+        "clock",
+        "letter"
+      ],
+      "alt": [
+        "Captain June waits at the clinic with a box. Nia talks on the phone. Amara is nearby.",
+        "La capitana June espera en la clínica con una caja. Nia habla por teléfono. Amara está cerca."
+      ],
+      "t": [
+        "The mayor writes back: “Which day? Won't it make us late?” Nia calls her and explains, and that takes until Friday morning. The box reaches the clinic with one hour left. Mrs. Ortiz's note is the last one in.",
+        "La alcaldesa contesta: “¿Qué día? ¿No nos atrasará?”. Nia la llama y le explica, y eso toma hasta el viernes por la mañana. La caja llega a la clínica con una hora de sobra, y la nota de la señora Ortiz es la última."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "nia",
+          "think"
+        ]
+      ],
+      "props": [
+        "box",
+        "boat",
+        "lantern"
+      ],
+      "alt": [
+        "Captain June loads three heavy boxes on the ferry. Nia shakes one.",
+        "La capitana June sube tres cajas pesadas al ferry. Nia sacude una."
+      ],
+      "t": [
+        "On Friday at noon the boxes close. Nia shakes one and it does not even rattle. It is full to the top.",
+        "El viernes al mediodía se cierran las cajas. Nia sacude una y ni siquiera suena. Está llena hasta arriba."
+      ],
+      "say": [
+        "nia",
+        "How are we going to read all this?",
+        "¿Cómo vamos a leer todo esto?"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "visit",
+      "es": "visitar",
+      "def": [
+        "to go and see a person or place",
+        "ir a ver a una persona o un lugar"
+      ],
+      "ex": "We visit my aunt on Sundays."
+    },
+    {
+      "w": "upstairs",
+      "es": "arriba",
+      "def": [
+        "on a higher floor",
+        "en un piso más alto"
+      ],
+      "pic": "ladder",
+      "ex": "My room is upstairs."
+    },
+    {
+      "w": "pat",
+      "es": "palmadita",
+      "def": [
+        "a soft touch with an open hand",
+        "un toque suave con la mano abierta"
+      ],
+      "ex": "Give the dog a pat."
+    }
+  ],
+  "home": {
+    "q": [
+      "Who do you know that cannot easily leave home? What could you bring them?",
+      "¿A quién conocen que no pueda salir fácilmente? ¿Qué le podrían llevar?"
+    ],
+    "frame": "We could bring ___ because ___."
+  },
+  "item": "bandage",
+  "sum": [
+    "People in the clinic have sentences too, and no box. A letter must ask for one, with two reasons.",
+    "En la clínica también hay gente con oraciones, pero no hay caja. Una carta debe pedirla, con dos razones."
+  ]
+}

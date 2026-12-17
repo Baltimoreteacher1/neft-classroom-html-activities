@@ -1,0 +1,361 @@
+{
+  "id": "s3-08",
+  "band": "6-8",
+  "season": 3,
+  "n": 8,
+  "week": 10,
+  "title": [
+    "Two hundred and forty answers",
+    "Doscientas cuarenta respuestas"
+  ],
+  "klu": "explain",
+  "domain": "Writing",
+  "activity": "68c-w-plant-light-cer",
+  "open": [
+    {
+      "at": "market",
+      "time": "day",
+      "cast": [
+        [
+          "nia",
+          "hold"
+        ],
+        [
+          "mateo",
+          "talk"
+        ],
+        [
+          "rosa",
+          "stand"
+        ]
+      ],
+      "props": [
+        "notebook",
+        "basket"
+      ],
+      "alt": [
+        "Nia and Mateo hold clipboards in a snowy market. Doña Rosa drops a bean into a jar.",
+        "Nia y Mateo tienen tablas con papel en un mercado nevado. Doña Rosa echa un frijol en un frasco."
+      ],
+      "t": [
+        "A survey with one question, two banks and four jars: \"What matters most to you in the new bridge?\" Doña Rosa lends them her beans. Each person drops one in a jar: opens soon, lasts long, costs less, has sentences.",
+        "Una encuesta con una pregunta, dos orillas y cuatro frascos: \"¿Qué es lo más importante para usted del nuevo puente?\". Doña Rosa les presta sus frijoles. Cada persona echa uno en un frasco: abre pronto, dura mucho, cuesta menos, tiene oraciones."
+      ]
+    },
+    {
+      "at": "council",
+      "time": "day",
+      "cast": [
+        [
+          "amara",
+          "hold"
+        ],
+        [
+          "linh",
+          "hold"
+        ]
+      ],
+      "props": [
+        "basket",
+        "scarf"
+      ],
+      "alt": [
+        "Amara and Linh stand outside the council hall with jars on a table. People wait in line with gloves on.",
+        "Amara y Linh están frente al ayuntamiento con frascos en una mesa. La gente espera en fila con guantes."
+      ],
+      "t": [
+        "On the North Bank, Amara and Linh do the same. They stop at exactly 120 people on each side, so that nobody can say one bank had more beans.",
+        "En la Orilla Norte, Amara y Linh hacen lo mismo. Paran en 120 personas exactas de cada lado, para que nadie diga que una orilla tuvo más frijoles."
+      ]
+    },
+    {
+      "at": "radio",
+      "time": "evening",
+      "cast": [
+        [
+          "nia",
+          "talk"
+        ],
+        [
+          "amara",
+          "think"
+        ]
+      ],
+      "props": [
+        "chart",
+        "notebook"
+      ],
+      "alt": [
+        "Nia and Amara pour beans onto two sheets of paper and argue quietly.",
+        "Nia y Amara echan frijoles en dos hojas y discuten en voz baja."
+      ],
+      "t": [
+        "The jars are not the same on the two banks. Nia has already heard people say it on the ferry: \"They are selfish over there.\" Both banks say it about the other one.",
+        "Los frascos no son iguales en las dos orillas. Nia ya oyó a la gente decirlo en el ferri: \"Los de allá son egoístas\". Las dos orillas lo dicen de la otra."
+      ]
+    }
+  ],
+  "task": {
+    "type": "sort",
+    "ask": [
+      "Read the results. Which bank does each sentence describe?",
+      "Lee los resultados. ¿Qué orilla describe cada oración?"
+    ],
+    "text": [
+      "WHAT MATTERS MOST? 120 people on each bank. South Bank: opens soon 62, lasts long 30, costs less 18, has sentences 10. North Bank: opens soon 38, lasts long 44, costs less 14, has sentences 24.",
+      "¿QUÉ ES LO MÁS IMPORTANTE? 120 personas en cada orilla. Orilla Sur: abre pronto 62, dura mucho 30, cuesta menos 18, tiene oraciones 10. Orilla Norte: abre pronto 38, dura mucho 44, cuesta menos 14, tiene oraciones 24."
+    ],
+    "bins": [
+      {
+        "id": "b1",
+        "t": [
+          "South Bank",
+          "Orilla Sur"
+        ]
+      },
+      {
+        "id": "b2",
+        "t": [
+          "North Bank",
+          "Orilla Norte"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "t": [
+          "More than half chose \"opens soon.\"",
+          "Más de la mitad escogió \"abre pronto\"."
+        ],
+        "bin": "b1"
+      },
+      {
+        "id": "b",
+        "t": [
+          "The biggest group chose \"lasts long.\"",
+          "El grupo más grande escogió \"dura mucho\"."
+        ],
+        "bin": "b2"
+      },
+      {
+        "id": "c",
+        "t": [
+          "Twenty-four people chose sentences.",
+          "Veinticuatro personas escogieron las oraciones."
+        ],
+        "bin": "b2"
+      },
+      {
+        "id": "d",
+        "t": [
+          "Eighteen people chose the lower cost.",
+          "Dieciocho personas escogieron el menor costo."
+        ],
+        "bin": "b1"
+      }
+    ],
+    "hint": [
+      "Find the number first. Then look to the left to see which bank it belongs to.",
+      "Primero busca el número. Luego mira a qué orilla pertenece."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write an explanation for the radio. Say what the two banks chose, with numbers, and give a reason why they may be different.",
+      "Escribe una explicación para la radio. Di qué escogieron las dos orillas, con números, y da una razón de por qué pueden ser distintas."
+    ],
+    "min": 20,
+    "frame": "On the South Bank, ___. On the North Bank, ___. One reason may be that ___.",
+    "bank": [
+      "South",
+      "North",
+      "soon",
+      "lasts",
+      "market",
+      "because"
+    ],
+    "need": [
+      {
+        "id": "south",
+        "label": [
+          "what the South Bank chose",
+          "qué escogió la Orilla Sur"
+        ],
+        "any": [
+          "south",
+          "62"
+        ]
+      },
+      {
+        "id": "north",
+        "label": [
+          "what the North Bank chose",
+          "qué escogió la Orilla Norte"
+        ],
+        "any": [
+          "north",
+          "44",
+          "38"
+        ]
+      },
+      {
+        "id": "why",
+        "label": [
+          "a possible reason",
+          "una razón posible"
+        ],
+        "any": [
+          "because",
+          "reason",
+          "since",
+          "so",
+          "may be",
+          "maybe",
+          "need*",
+          "market",
+          "bakery",
+          "job*",
+          "customer*",
+          "work*",
+          "ferry"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "On the South Bank, 62 people chose \"opens soon.\" On the North Bank, the biggest group, 44 people, chose \"lasts long.\" One reason may be that the market is on the South Bank and it is losing customers.",
+      "weak": "On the South Bank, people want it soon."
+    },
+    "hint": [
+      "What has the South Bank lost since October? Use Doña Rosa's jar, and then compare the numbers.",
+      "¿Qué ha perdido la Orilla Sur desde octubre? Usa el frasco de doña Rosa y luego compara los números."
+    ]
+  },
+  "strong": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "june",
+          "talk"
+        ],
+        [
+          "mateo",
+          "stand"
+        ]
+      ],
+      "props": [
+        "radio",
+        "boat"
+      ],
+      "alt": [
+        "Passengers from both banks listen to a radio on the ferry. Some of them face each other now.",
+        "Pasajeros de las dos orillas escuchan una radio en el ferri. Algunos ahora se miran de frente."
+      ],
+      "t": [
+        "On the ferry the radio is on. \"Half your customers?\" says a teacher from the north to a fish seller from the south. \"I did not know that.\" He shows her his empty ice boxes. They are still talking when June throws the rope.",
+        "En el ferri va encendida la radio. \"¿La mitad de sus clientes?\", le dice una maestra del norte a un vendedor de pescado del sur. \"No lo sabía\". Él le enseña sus hieleras vacías. Siguen hablando cuando June lanza la cuerda."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "mateo",
+          "talk"
+        ]
+      ],
+      "props": [
+        "radio",
+        "boat"
+      ],
+      "alt": [
+        "Two groups sit on opposite sides of the ferry. Mateo stands between them with a notebook.",
+        "Dos grupos van en lados opuestos del ferri. Mateo está en medio con un cuaderno."
+      ],
+      "t": [
+        "On the ferry the radio is on. \"I told you they think only of themselves,\" says somebody on the left. Somebody on the right says the same. Mateo stands up between them, opens the notebook and reads the part about why.",
+        "En el ferri va encendida la radio. \"Te dije que solo piensan en ellos\", dice alguien a la izquierda. Alguien a la derecha dice lo mismo. Mateo se para en medio, abre el cuaderno y lee la parte del porqué."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "river",
+      "time": "evening",
+      "cast": [
+        [
+          "tran",
+          "think"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "chart",
+        "lantern"
+      ],
+      "alt": [
+        "Ông Tran and Yusuf stand in the gauge house and look at very old rolls of paper.",
+        "Ông Tran y Yusuf están en la casita del medidor y miran rollos de papel muy viejos."
+      ],
+      "t": [
+        "Whichever jar they chose, everyone believes the new bridge will not fall. Yusuf asks Ông Tran if he believes it. The old man does not answer. He hands him thirty years of river.",
+        "Sin importar el frasco, todos creen que el nuevo puente no se va a caer. Yusuf le pregunta a Ông Tran si él lo cree. El anciano no responde. Le entrega treinta años de río."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "survey",
+      "es": "encuesta",
+      "def": [
+        "the same questions asked to many people",
+        "las mismas preguntas hechas a muchas personas"
+      ],
+      "pic": "notebook",
+      "ex": "The survey has five questions."
+    },
+    {
+      "w": "selfish",
+      "es": "egoísta",
+      "def": [
+        "thinking only about yourself",
+        "que solo piensa en sí mismo"
+      ],
+      "ex": "It is selfish to take all the cake."
+    },
+    {
+      "w": "jar",
+      "es": "frasco",
+      "def": [
+        "a glass container with a lid",
+        "un recipiente de vidrio con tapa"
+      ],
+      "ex": "The jar is full of honey."
+    }
+  ],
+  "home": {
+    "q": [
+      "Ask three people at home what matters most in a home. What did they answer, and why?",
+      "Pregunte a tres personas de su casa qué es lo más importante de un hogar. ¿Qué respondieron y por qué?"
+    ],
+    "frame": "___ said ___ because ___."
+  },
+  "item": "basket",
+  "sum": [
+    "Each bank thinks the other one is selfish. You explain what 240 beans really say.",
+    "Cada orilla cree que la otra es egoísta. Tú explicas qué dicen de verdad 240 frijoles."
+  ]
+}

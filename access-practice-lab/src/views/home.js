@@ -665,6 +665,8 @@ let joinPrompt = null;
 let nextStepUi = null;
 let roleReturn = null;
 export function mount(root, ctx) {
+  // Today's Bridge City episode, when this grade's Path is on (src/bridge-city/path-card.js).
+  if (ctx.route.grades) import("../bridge-city/path-card.js").then((m) => m.mountPathCard(root, i18nFor(ctx), ctx.band, root.querySelector("#lphFront"))).catch(() => {});
   mountLanguageMove(root, i18nFor(ctx), ctx.band);
   mountHeroHarbor(root);
   if (root.querySelector("#lphNextHost") && storage.get("accessPracticeLabClass:v1:link")) import("../class/next-step-ui.js").then((m) => { nextStepUi = m; m.mountNextStep(root, ctx); }).catch(() => {});

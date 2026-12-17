@@ -1,0 +1,165 @@
+// Bridge City, the Path: /path/<band>[/<episode>] and its rooms (album, place, bridge, week/<n>, projector/<ep>, home/<ep>,
+// cine/<ep>, print/<ep>, tour). While a band is switched off its address shows My Language Path, exactly as it did before.
+import { BAND_MAP, PER_SEASON, PER_WEEK, epNumber, standing, weekOf } from "../bridge-city/model.js";
+import { loadCalendar, loadEpisode, loadPathIndex, loadSeason, loadSigns, openBands } from "../bridge-city/load.js";
+import { closePlayer, openPlayer, playerClick, playerHTML, playerInput, playerKey } from "../bridge-city/player.js";
+import { albumClick, albumHTML, bridgeHTML, cityHTML, closeAlbum, contentOf, placeHTML, saveName, screenChange } from "../bridge-city/screens.js";
+import { loadCity } from "../bridge-city/state.js";
+import { dropVoice, hush, say } from "../bridge-city/voice.js";
+import { i18nFor } from "../i18n.js";
+import { $, announce, ensureStylesheet, html, todayISO, toHtml } from "../util.js";
+
+let now = null; // { room, band, ep, signs, calendar, cut }
+let old = null; // My Language Path, when the band is off
+
+export async function render(ctx) {
+  const { band, room, id } = ctx.route;
+  const [bands] = await Promise.all([openBands(location.search), ensureStylesheet("bridge-city.css")]);
+  now = null;
+  old = null;
+  if (!bands.includes(band)) {
+    old = await import("./path.js");
+    return old.render(ctx);
+  }
+  const I = i18nFor(ctx);
+  const [calendar, index] = await Promise.all([loadCalendar(), loadPathIndex()]);
+  const base = { band, calendar, index, content: contentOf(band, ctx.band), ready: !new URLSearchParams(location.search).has("pilot") };
+  const title = (en, es) => `${I.S(en, es)} · ${I.S("Bridge City", "Ciudad Puente")}`;
+  const page = (name, en, es, body, chrome) => ((now = { ...base, ...(now || {}), room: name }), { title: title(en, es), html: body, ...(chrome ? { chrome } : {}) });
+
+  if (epNumber(room)) {
+    const ep = await loadEpisode(band, room);
+    const st = standing(loadCity().bands[band], todayISO(), calendar.off);
+    const ahead = epNumber(room) > st.open && !loadCity().bands[band]?.done?.[room];
+    if (ep) {
+      openPlayer(ep);
+      now = { ep };
+      return page("episode", ep.title[0], ep.title[1], html`<div class="bc bc-episode" data-band="${band}">${ahead ? html`<p class="bc-small bc-ahead">${I.T("This episode is ahead of today. You can look at it now.", "Este episodio va más adelante. Puedes verlo ahora.")}</p>` : ""}<div data-bc-stage>${playerHTML(I)}</div></div>`, "activity");
+    }
+  }
+  if (room === "album") return page(room, "My words", "Mis palabras", albumHTML(I, base));
+  if (room === "place") return page(room, "My place", "Mi lugar", placeHTML(I, base));
+  if (room === "bridge") return page(room, "The bridge", "El puente", bridgeHTML(I, base));
+  if (room === "week") {
+    const { classOf, weekDropHTML, weekEpisodes } = await import("../bridge-city/teacher.js");
+    const week = Math.max(1, Math.min(12, Number(id) || weekOf(epNumber(classOf(loadCity(), band).next) || 1)));
+    const eps = weekEpisodes(await loadSeason(band, Math.ceil((week * PER_WEEK) / PER_SEASON)), week);
+    return page(room, `Week ${week}`, `Semana ${week}`, weekDropHTML(I, { ...base, week, eps }));
+  }
+  if (room === "tour") {
+    const { tourHTML } = await import("../bridge-city/tour-room.js");
+    now = { eps: await loadSeason(band, 1) };
+    return page(room, "A week in one minute", "Una semana en un minuto", tourHTML(I, { band, eps: now.eps }), "stage");
+  }
+  if (["projector", "home", "cine", "print"].includes(room)) {
+    const ep = await loadEpisode(band, epNumber(id) ? id : "s1-01");
+    now = { ep };
+    if (room === "projector") {
+      const [{ projectorHTML }, signs] = await Promise.all([import("../bridge-city/teacher.js"), loadSigns(band)]);
+      now.signs = signs;
+      return page(room, ep.title[0], ep.title[1], projectorHTML(I, { ...base, ep, signs }), "stage");
+    }
+    if (room === "print") return page(room, ep.title[0], ep.title[1], (await import("../bridge-city/teacher.js")).comicHTML(I, ep));
+    const family = await import("../bridge-city/family.js");
+    now.cut = 0;
+    return room === "home" ? page(room, "Teach it at home", "Enséñalo en casa", family.homeHTML(I, ep)) : page(room, ep.title[0], ep.title[1], family.cutHTML(I, ep, 0));
+  }
+  return page("city", BAND_MAP[band].label[0], BAND_MAP[band].label[1], cityHTML(I, base));
+}
+
+export function mount(root, ctx) {
+  if (old) return old.mount?.(root, ctx);
+  root.querySelector("[data-bc-name]")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (saveName(e.currentTarget)) ctx.rerender();
+  });
+}
+function repaint(root, body, focus) {
+  root.innerHTML = toHtml(body);
+  const to = (focus && root.querySelector(focus.startsWith("#") || focus === "h1" ? focus : `[data-fk="${CSS.escape(focus)}"]`)) || root.querySelector("[data-bc-focus]");
+  to?.focus({ preventScroll: Boolean(focus) });
+  if (!focus) window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+export async function onClick(e, ctx) {
+  if (old) return old.onClick?.(e, ctx);
+  const b = e.target.closest?.("[data-bc]");
+  if (!b || !now) return undefined;
+  const root = $("#app");
+  const I = i18nFor(ctx);
+  const kind = b.dataset.bc;
+  if (kind === "print") return window.print(), true;
+  if (kind === "full") {
+    void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+    return true;
+  }
+  if (now.room === "episode") return playerClick(e, ctx, root);
+  if (now.room === "album")
+    return albumClick(b, I, root, (focus, word) => {
+      repaint(root, albumHTML(I, now), focus);
+      if (word) announce(word);
+    });
+  if (now.room === "projector") {
+    const { projectorClick, projectorHTML } = await import("../bridge-city/teacher.js");
+    if (kind === "pj-clip") return void say(now.ep, [{ key: "clip", text: now.ep.task.clip.slice(1) }], "en"), true;
+    hush();
+    const r = projectorClick(b, I, now);
+    if (r === false) return true;
+    if (r?.go) return ctx.navigate(r.go), true;
+    repaint(root, projectorHTML(I, now), r);
+    return true;
+  }
+  if (now.room === "tour") {
+    const { TOUR_SCENES, tourClick, tourHTML } = await import("../bridge-city/tour-room.js");
+    return tourClick(b, TOUR_SCENES, (focus) => now?.room === "tour" && repaint(root, tourHTML(I, now), focus));
+  }
+  const family = await import("../bridge-city/family.js");
+  if (kind === "card-save") {
+    await family.savePostcard(now.ep, $("[data-bc-home-line]", root)?.value.trim() || "", I);
+    return true;
+  }
+  if (kind === "cut" || kind === "cut-play") {
+    if (b.getAttribute("aria-disabled") === "true") return true;
+    const show = (i, focus) => {
+      now.cut = i;
+      repaint(root, family.cutHTML(I, now.ep, i), focus);
+    };
+    if (kind === "cut") return hush(), show(Number(b.dataset.v)), true;
+    void family.playCut(now.ep, now.cut, (i) => show(i, "h1"));
+    return true;
+  }
+  return undefined;
+}
+export function onInput(e, ctx) {
+  if (old) return old.onInput?.(e, ctx);
+  if (now?.room === "episode") playerInput(e, $("#app"));
+  if (e.target.matches?.("[data-bc-home-line]")) {
+    const out = $("[data-bc-home-out]");
+    out.textContent = e.target.value.trim();
+    out.hidden = !out.textContent;
+  }
+}
+export function onChange(e, ctx) {
+  if (old) return old.onChange?.(e, ctx);
+  const pin = e.target.dataset?.bcPin;
+  if (pin) return void import("../bridge-city/teacher.js").then((m) => (m.pinEpisode(pin, e.target.value), ctx.rerender()));
+  const said = screenChange(e.target, i18nFor(ctx));
+  if (said) {
+    announce(said);
+    ctx.rerender();
+  }
+}
+export function onKey(e, ctx) {
+  if (old) return old.onKey?.(e, ctx);
+  if (now?.room === "episode") playerKey(e, ctx, $("#app"));
+}
+export function unmount() {
+  old?.unmount?.();
+  closePlayer();
+  closeAlbum();
+  dropVoice();
+  if (now?.room === "projector") void import("../bridge-city/teacher.js").then((m) => m.closeProjector());
+  if (now?.room === "tour") void import("../bridge-city/tour-room.js").then((m) => m.closeTour());
+  now = null;
+}
+

@@ -104,7 +104,13 @@ const own = (set, id) => PERSON_ID.test(String(id)) && Object.hasOwn(set, id);
 /** Frees the oldest seat that is offline and never answered (a closed tab), so ghosts cannot fill the room. */
 function freeGhost(room, name = "") {
   const ghost = people(room)
-    .filter((p) => !p.removed && !p.on && !p.answered && (!name || p.name.toLowerCase() === name.toLowerCase()))
+    .filter(
+      (p) =>
+        !p.removed &&
+        !p.on &&
+        !p.answered &&
+        (!name || p.name.toLowerCase() === name.toLowerCase()),
+    )
     .sort((a, b) => a.joinedAt - b.joinedAt)[0];
   if (ghost) delete room.people[ghost.id];
   return Boolean(ghost);

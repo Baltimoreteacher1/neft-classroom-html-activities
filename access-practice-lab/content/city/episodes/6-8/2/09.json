@@ -1,0 +1,330 @@
+{
+  "id": "s2-09",
+  "band": "6-8",
+  "season": 2,
+  "n": 9,
+  "week": 6,
+  "title": [
+    "Under the pier",
+    "Debajo del pilar"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "activity": "rv5-cloze-graph-recycle",
+  "open": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "book",
+        "rope"
+      ],
+      "alt": [
+        "Captain June opens a folder on a table in the harbor office. Yusuf leans over it.",
+        "La capitana June abre una carpeta en una mesa de la oficina del puerto. Yusuf se inclina sobre ella."
+      ],
+      "t": [
+        "The harbor office is warm, and the window is foggy. Captain June's crew takes the city diver out every September. The diver writes one page each year, with the depth of everything. June has kept them all in a folder marked BORING.",
+        "La oficina del puerto está tibia, y la ventana, empañada. Cada septiembre la tripulación de la capitana June lleva al buzo de la ciudad. El buzo escribe una página al año, con la profundidad de todo. June las guarda todas en una carpeta que dice ABURRIDO."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "talk"
+        ],
+        [
+          "yusuf",
+          "hold"
+        ],
+        [
+          "nia",
+          "think"
+        ]
+      ],
+      "props": [
+        "book",
+        "magnifier"
+      ],
+      "alt": [
+        "Yusuf holds two pages side by side. Nia reads with her hand on her chin.",
+        "Yusuf pone dos páginas lado a lado. Nia lee con la mano en la barbilla."
+      ],
+      "t": [
+        "Yusuf asks what the folder has to do with the bucket of sand. June does not answer. She pushes three pages across the table and goes to make coffee.",
+        "Yusuf pregunta qué tiene que ver la carpeta con el balde de arena. June no responde. Empuja tres páginas por la mesa y se va a hacer café."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "yusuf",
+          "talk"
+        ],
+        [
+          "nia",
+          "think"
+        ]
+      ],
+      "props": [
+        "notebook",
+        "chart"
+      ],
+      "alt": [
+        "Yusuf writes numbers in a row. Nia looks at him.",
+        "Yusuf escribe números en fila. Nia lo mira."
+      ],
+      "t": [
+        "A newspaper across the river wants to print your facts about the pier tonight. They asked for one short paragraph that a person can read at a bus stop.",
+        "Un periódico del otro lado del río quiere publicar esta noche tus datos sobre el pilar. Pidieron un párrafo corto que se pueda leer en una parada de autobús."
+      ]
+    }
+  ],
+  "task": {
+    "type": "evidence",
+    "ask": [
+      "Which sentence shows the hole was already past the safe limit before this year?",
+      "¿Qué oración muestra que el hoyo ya pasaba el límite seguro antes de este año?"
+    ],
+    "sentences": [
+      "A hole deeper than 50 centimeters under a pier is not safe.",
+      "Three years ago the hole under the east pier was 40 centimeters deep.",
+      "Two years ago it was 60 centimeters deep.",
+      "This September it was 90 centimeters deep.",
+      "There was no hole under the west pier in any year."
+    ],
+    "ok": [
+      2
+    ],
+    "hint": [
+      "Find the limit first. Then look for an earlier year with a bigger number.",
+      "Primero busca el límite. Luego busca un año anterior con un número mayor."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write the paragraph for the newspaper. Tell how the hole changed over three years, and compare it with the safe limit.",
+      "Escribe el párrafo para el periódico. Di cómo cambió el hoyo en tres años y compáralo con el límite seguro."
+    ],
+    "min": 18,
+    "frame": "The hole under the east pier was ___. Two years ago ___. This September ___. The safe limit is ___.",
+    "bank": [
+      "hole",
+      "centimeters",
+      "deep",
+      "limit",
+      "grew",
+      "safe"
+    ],
+    "need": [
+      {
+        "id": "numbers",
+        "label": [
+          "at least one measurement from the pages",
+          "al menos una medida de las páginas"
+        ],
+        "any": [
+          "40",
+          "60",
+          "90",
+          "forty",
+          "sixty",
+          "ninety"
+        ]
+      },
+      {
+        "id": "change",
+        "label": [
+          "how it changed",
+          "cómo cambió"
+        ],
+        "any": [
+          "grew",
+          "grow*",
+          "bigger",
+          "deeper",
+          "increas*",
+          "more",
+          "from",
+          "then",
+          "after",
+          "later",
+          "every year",
+          "each year",
+          "this september"
+        ]
+      },
+      {
+        "id": "limit",
+        "label": [
+          "the safe limit",
+          "el límite seguro"
+        ],
+        "any": [
+          "50",
+          "fifty",
+          "limit",
+          "safe",
+          "unsafe",
+          "danger*"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "The hole under the east pier was 40 centimeters deep three years ago. Two years ago it was 60. This September it was 90 centimeters deep. The safe limit is 50, so it was already past the limit.",
+      "weak": "The hole was 90 centimeters deep."
+    },
+    "hint": [
+      "Three years, three numbers, one limit. In which year did the hole cross the line?",
+      "Tres años, tres números, un límite. ¿En qué año cruzó la línea el hoyo?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "busstop",
+      "time": "evening",
+      "cast": [
+        [
+          "rosa",
+          "think"
+        ],
+        [
+          "mateo",
+          "stand"
+        ]
+      ],
+      "props": [
+        "letter",
+        "bag"
+      ],
+      "alt": [
+        "People at a bus stop read the same newspaper page. Doña Rosa traces a line with her finger.",
+        "La gente en una parada lee la misma página del periódico. Doña Rosa sigue una línea con el dedo."
+      ],
+      "t": [
+        "At the bus stop, four people read the same page. Doña Rosa puts her finger on 40, then on 60, then on 90. \"It was a little past the line,\" she says slowly, \"and then it was far past the line.\" Nobody needs more than that.",
+        "En la parada, cuatro personas leen la misma página. Doña Rosa pone el dedo en 40, luego en 60, luego en 90. \"Pasó un poco la raya\", dice despacio, \"y luego la pasó mucho\". Nadie necesita más."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "busstop",
+      "time": "evening",
+      "cast": [
+        [
+          "rosa",
+          "talk"
+        ],
+        [
+          "mateo",
+          "think"
+        ]
+      ],
+      "props": [
+        "letter",
+        "bag"
+      ],
+      "alt": [
+        "Doña Rosa shows a newspaper page to Mateo and lifts her shoulders.",
+        "Doña Rosa le muestra una página del periódico a Mateo y levanta los hombros."
+      ],
+      "t": [
+        "At the bus stop, Doña Rosa reads the page to Mateo. \"Is that deep? Was it always like that?\" she asks. He holds his hand above the sidewalk to show her the other years, and then to show her the limit.",
+        "En la parada, doña Rosa le lee la página a Mateo. \"¿Eso es hondo? ¿Siempre fue así?\", pregunta. Él pone la mano sobre la acera para mostrarle los otros años, y luego el límite."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "harbor",
+      "time": "evening",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "cup",
+        "book"
+      ],
+      "alt": [
+        "Captain June crosses out a word on a folder with a thick pen.",
+        "La capitana June tacha una palabra en una carpeta con un marcador."
+      ],
+      "t": [
+        "June crosses out BORING on the folder and writes READ THIS.",
+        "June tacha ABURRIDO en la carpeta y escribe LEER ESTO."
+      ],
+      "say": [
+        "june",
+        "I had these pages for three years. I never asked what the numbers meant. Put that in your tin too.",
+        "Tuve estas páginas tres años. Nunca pregunté qué querían decir los números. Pongan eso también en su lata."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "depth",
+      "es": "profundidad",
+      "def": [
+        "how far down something goes",
+        "qué tan abajo llega algo"
+      ],
+      "ex": "The depth of the pool is two meters."
+    },
+    {
+      "w": "limit",
+      "es": "límite",
+      "def": [
+        "a line or number you should not pass",
+        "una línea o número que no se debe pasar"
+      ],
+      "pic": "sign",
+      "ex": "The speed limit is thirty."
+    },
+    {
+      "w": "page",
+      "es": "página",
+      "def": [
+        "one side of a paper in a book or folder",
+        "un lado de una hoja en un libro o carpeta"
+      ],
+      "pic": "book",
+      "ex": "Turn to the next page."
+    }
+  ],
+  "home": {
+    "q": [
+      "What do you check at home once a year? What would happen if nobody looked?",
+      "¿Qué revisa usted en casa una vez al año? ¿Qué pasaría si nadie mirara?"
+    ],
+    "frame": "Every year we check ___ because ___."
+  },
+  "item": "book",
+  "sum": [
+    "Captain June has a folder marked BORING. You read three pages of it, and it is not.",
+    "La capitana June tiene una carpeta que dice ABURRIDO. Tú lees tres páginas, y no lo es."
+  ]
+}

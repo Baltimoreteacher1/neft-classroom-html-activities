@@ -1,0 +1,359 @@
+{
+  "id": "s2-06",
+  "band": "4-5",
+  "season": 2,
+  "n": 6,
+  "week": 6,
+  "title": [
+    "The blue book",
+    "El librito azul"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "activity": "g35-r-b-rain-gauge",
+  "open": [
+    {
+      "at": "rooftop",
+      "time": "day",
+      "cast": [
+        [
+          "amara",
+          "hold"
+        ],
+        [
+          "yusuf",
+          "think"
+        ],
+        [
+          "nia",
+          "stand"
+        ]
+      ],
+      "props": [
+        "book"
+      ],
+      "alt": [
+        "The team sits on a roof around a small blue book. The river is far below.",
+        "El equipo está en una azotea alrededor de un librito azul. El río está muy abajo."
+      ],
+      "t": [
+        "The blue book has no stories in it, only numbers. Twice a day the sea pushes into the river, and the water climbs. Twice a day it goes back.",
+        "El librito azul no tiene cuentos, solo números. Dos veces al día el mar empuja hacia el río, y el agua sube. Dos veces al día se va."
+      ]
+    },
+    {
+      "at": "rooftop",
+      "time": "day",
+      "cast": [
+        [
+          "yusuf",
+          "talk"
+        ],
+        [
+          "amara",
+          "point"
+        ]
+      ],
+      "props": [
+        "book",
+        "clock"
+      ],
+      "alt": [
+        "Yusuf runs his finger down a page. Amara points at a line.",
+        "Yusuf recorre una página con el dedo. Amara señala una línea."
+      ],
+      "t": [
+        "Yusuf wants to see the water at its highest, with his own eyes and his own ruler.",
+        "Yusuf quiere ver el agua en su punto más alto, con sus propios ojos y su propia regla."
+      ],
+      "say": [
+        "yusuf",
+        "If we go at the wrong hour, we'll only see mud.",
+        "Si vamos a la hora equivocada, solo veremos lodo."
+      ]
+    },
+    {
+      "at": "rooftop",
+      "time": "day",
+      "cast": [
+        [
+          "nia",
+          "hold"
+        ],
+        [
+          "amara",
+          "stand"
+        ]
+      ],
+      "props": [
+        "phone",
+        "book",
+        "sign"
+      ],
+      "alt": [
+        "Nia holds up a phone with an empty message. Amara closes her bag.",
+        "Nia muestra un teléfono con un mensaje vacío. Amara cierra su bolsa."
+      ],
+      "t": [
+        "Mateo, Linh and Captain June are waiting for a message. Captain June must open the gate, so she needs to know the day, the time and the reason.",
+        "Mateo, Linh y la capitana June esperan un mensaje. La capitana June tiene que abrir el portón, así que necesita el día, la hora y el motivo."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "text": [
+      "Tide Times, Paloma River. Monday: high 4:20 a.m., 6 feet; low 10:30 a.m., 1 foot. Tuesday: high 5:10 a.m., 8 feet; low 11:20 a.m., 1 foot. Wednesday: high 6:00 a.m., 7 feet; low 12:10 p.m., 2 feet.",
+      "Mareas del río Paloma. Lunes: alta 4:20 a.m., 6 pies; baja 10:30 a.m., 1 pie. Martes: alta 5:10 a.m., 8 pies; baja 11:20 a.m., 1 pie. Miércoles: alta 6:00 a.m., 7 pies; baja 12:10 p.m., 2 pies."
+    ],
+    "ask": [
+      "When is the water highest?",
+      "¿Cuándo está más alta el agua?"
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "Wednesday at 6:00 a.m.",
+          "El miércoles a las 6:00 a.m."
+        ],
+        "hint": [
+          "That is a high tide. Compare the feet with the other days.",
+          "Esa es una marea alta. Compara los pies con los otros días."
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "Tuesday at 5:10 a.m.",
+          "El martes a las 5:10 a.m."
+        ],
+        "ok": true
+      },
+      {
+        "id": "c",
+        "t": [
+          "Tuesday at 11:20 a.m.",
+          "El martes a las 11:20 a.m."
+        ],
+        "hint": [
+          "Right day. Is that line for high or for low?",
+          "El día está bien. ¿Esa línea es de alta o de baja?"
+        ]
+      }
+    ],
+    "hint": [
+      "Look at the feet, not only at the hours. Which number is the biggest?",
+      "Mira los pies, no solo las horas. ¿Qué número es el mayor?"
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write the message. Say when to meet at the gate and what the water will do.",
+      "Escribe el mensaje. Di cuándo encontrarse en el portón y qué va a hacer el agua."
+    ],
+    "frame": "Meet at the gate on ___ at ___. The water will be ___.",
+    "bank": [
+      "Tuesday",
+      "five",
+      "gate",
+      "high",
+      "feet",
+      "tide"
+    ],
+    "min": 9,
+    "need": [
+      {
+        "id": "when",
+        "label": [
+          "the day",
+          "el día"
+        ],
+        "any": [
+          "tuesday",
+          "tues",
+          "10"
+        ]
+      },
+      {
+        "id": "time",
+        "label": [
+          "the time",
+          "la hora"
+        ],
+        "any": [
+          "5",
+          "5am",
+          "five",
+          "10 a m",
+          "early",
+          "morning",
+          "before"
+        ]
+      },
+      {
+        "id": "fact",
+        "label": [
+          "a fact about the water",
+          "un dato sobre el agua"
+        ],
+        "any": [
+          "high*",
+          "8",
+          "eight",
+          "feet",
+          "tide*",
+          "water",
+          "rise*",
+          "up"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "Meet at the gate on Tuesday at five in the morning. The tide will be eight feet high.",
+      "weak": "Meet at the gate on Tuesday."
+    },
+    "hint": [
+      "Tuesday has two lines in the book. Which hour do you need? Why that one?",
+      "El martes tiene dos líneas en el librito. ¿Qué hora necesitas? ¿Por qué esa?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "harbor",
+      "time": "night",
+      "cast": [
+        [
+          "nia",
+          "cheer"
+        ],
+        [
+          "mateo",
+          "hold"
+        ],
+        [
+          "june",
+          "stand"
+        ]
+      ],
+      "props": [
+        "phone",
+        "clock",
+        "lantern"
+      ],
+      "alt": [
+        "Phones light up. Mateo sets two alarm clocks. Captain June hangs a key on a hook. Nia is nearby.",
+        "Se encienden los teléfonos. Mateo pone dos despertadores. La capitana June cuelga una llave en un gancho. Nia está cerca."
+      ],
+      "t": [
+        "Three answers come back in a minute. Captain June: “Gate open at 4:45. Bring a coat.” Mateo: “That is a terrible hour. I'll bring bread.” Linh sends a drawing of a sleepy fish.",
+        "Llegan tres respuestas en un minuto. La capitana June: “Portón abierto a las 4:45. Traigan abrigo”. Mateo: “Es una hora terrible. Llevo pan”. Linh manda el dibujo de un pez con sueño."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "mateo",
+          "think"
+        ],
+        [
+          "linh",
+          "stand"
+        ]
+      ],
+      "props": [
+        "shell",
+        "clock"
+      ],
+      "alt": [
+        "Mateo and Linh stand in mud at noon. A crab walks past.",
+        "Mateo y Linh están en el lodo a mediodía. Pasa un cangrejo."
+      ],
+      "t": [
+        "Mateo and Linh go at eleven, after a good breakfast. They find one foot of water, a lot of mud and a crab. They like the crab. Then Yusuf sends the right hour, with the number underlined three times.",
+        "Mateo y Linh van a las once, después de un buen desayuno. Encuentran un pie de agua, mucho lodo y un cangrejo. El cangrejo les cae bien. Luego Yusuf manda la hora correcta, con el número subrayado tres veces."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "rooftop",
+      "time": "evening",
+      "cast": [
+        [
+          "amara",
+          "think"
+        ],
+        [
+          "yusuf",
+          "talk"
+        ]
+      ],
+      "props": [
+        "book",
+        "notebook"
+      ],
+      "alt": [
+        "Amara lays her notebook beside the blue book. Yusuf leans in.",
+        "Amara pone su cuaderno junto al librito azul. Yusuf se acerca."
+      ],
+      "t": [
+        "The big tide is three days away. Amara puts her own notes next to the blue book: every night a stone moved, and every night it stayed.",
+        "Faltan tres días para la marea grande. Amara pone sus notas junto al librito azul: cada noche que se movió una piedra y cada noche que no."
+      ],
+      "say": [
+        "amara",
+        "Let's compare them. What if the two lists know each other?",
+        "Vamos a compararlas. ¿Y si las dos listas se conocen?"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "tide",
+      "es": "marea",
+      "def": [
+        "when the sea goes up and down each day",
+        "cuando el mar sube y baja cada día"
+      ],
+      "ex": "The tide comes in at noon."
+    },
+    {
+      "w": "compare",
+      "es": "comparar",
+      "def": [
+        "to look at how things are the same or different",
+        "ver en qué se parecen o se diferencian las cosas"
+      ],
+      "pic": "chart",
+      "ex": "Compare the two pictures."
+    },
+    {
+      "w": "message",
+      "es": "mensaje",
+      "def": [
+        "words you send to someone",
+        "palabras que le mandas a alguien"
+      ],
+      "pic": "phone",
+      "ex": "I sent her a message."
+    }
+  ],
+  "home": {
+    "q": [
+      "Read a schedule together: a bus, a class or the weather. What fact did you find?",
+      "Lean juntos un horario: de autobús, de clase o del tiempo. ¿Qué dato encontraron?"
+    ],
+    "frame": "The ___ is at ___."
+  },
+  "item": "book",
+  "sum": [
+    "A little blue book tells when the river is highest. The team needs the right day and hour.",
+    "Un librito azul dice cuándo está más alto el río. El equipo necesita el día y la hora correctos."
+  ]
+}

@@ -69,6 +69,7 @@ const VIEW_LOADERS = {
   "guided-units": () => import("./views/guided-units.js"),
   journey: () => import("./views/journey.js"),
   path: () => import("./views/path.js"),
+  "city-path": () => import("./views/city-path.js"),
   "learning-path": () => import("./views/learning-path.js"),
   scaffold: () => import("./views/scaffold.js"),
   move: () => import("./views/move.js"),
@@ -266,6 +267,11 @@ export async function loadView(viewName) {
 }
 const DOMAINS = ["Listening", "Reading", "Speaking", "Writing", "Model-Test"];
 
+/** The grade a Path address shows: the one in the link when it belongs to that band, else the band's own. */
+const pathGrade = (band, asked) => {
+  const own = { "k-1": ["K", "1"], "2-3": ["2-3"], "4-5": ["3-5"], "6-8": ["6-8"] }[band];
+  return own.includes(normalizeBand(asked)) ? asked : own.at(-1);
+};
 export function parseRoute(pathname = location.pathname, search = location.search) {
   const parts = pathname
     .replace(new RegExp(`^${BASE}/?`), "")
@@ -304,6 +310,9 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   // /simulations/<mission>[/<part>], /experience-builder[/<id>], /time-machine[/<tab>], /pathways/<id>[/<stage>]
   // /activity-studio[/new|/mine|/sample|/<id>] (the teacher studio) and /do/<id> (a published student activity).
   if (a === "quick-builder" || a === "quick-set") return { ...r, view: a, id: b || "", sub: c || "" };
+  // Bridge City: /path/<k-1|2-3|4-5|6-8>[/<episode or room>[/<id>]] (src/views/city-path.js). Bare /path is My Language Path.
+  if (a === "path" && /^(?:k-1|2-3|4-5|6-8)$/.test(b || ""))
+    return { ...r, grades: pathGrade(b, r.grades), view: "city-path", band: b, room: c || "", id: d || "" };
   if (a === "learning-path") return { ...r, view: a };
   if (a === "teacher-experience") return { ...r, view: a, id: b || "" };
   if (a === "activity-studio" || a === "do")

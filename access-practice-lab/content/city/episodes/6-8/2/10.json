@@ -1,0 +1,361 @@
+{
+  "id": "s2-10",
+  "band": "6-8",
+  "season": 2,
+  "n": 10,
+  "week": 6,
+  "title": [
+    "Saturdays at the market",
+    "Los sábados en el mercado"
+  ],
+  "klu": "inform",
+  "domain": "Writing",
+  "activity": "v3-w-b-1",
+  "open": [
+    {
+      "at": "market",
+      "time": "evening",
+      "cast": [
+        [
+          "rosa",
+          "think"
+        ],
+        [
+          "mateo",
+          "hold"
+        ]
+      ],
+      "props": [
+        "basket",
+        "notebook"
+      ],
+      "alt": [
+        "Doña Rosa puts unsold bread into a basket. Mateo holds a long list.",
+        "Doña Rosa pone en una canasta el pan que no vendió. Mateo tiene una lista larga."
+      ],
+      "t": [
+        "It gets dark early now. Doña Rosa packs up eleven loaves that nobody bought. Before the storm there was never a loaf left, only crumbs and Galleta.",
+        "Ahora oscurece temprano. Doña Rosa guarda once panes que nadie compró. Antes de la tormenta nunca sobraba un pan, solo migas y Galleta."
+      ]
+    },
+    {
+      "at": "market",
+      "time": "evening",
+      "cast": [
+        [
+          "rosa",
+          "talk"
+        ],
+        [
+          "mateo",
+          "think"
+        ],
+        [
+          "june",
+          "stand"
+        ]
+      ],
+      "props": [
+        "cart",
+        "clock"
+      ],
+      "alt": [
+        "Captain June leans on a market stall. Doña Rosa speaks with both hands.",
+        "La capitana June se apoya en un puesto del mercado. Doña Rosa habla con las dos manos."
+      ],
+      "t": [
+        "Every stall is losing customers, so the owners have asked Captain June for an extra Saturday trip. June likes them. She also likes fuel, and fuel is not free.",
+        "Todos los puestos pierden clientes, así que los dueños le pidieron a la capitana June un viaje extra los sábados. A June le caen bien. También le importa el combustible, y el combustible no es gratis."
+      ],
+      "say": [
+        "june",
+        "\"It is bad\" is not a number. How many people are missing, and when?",
+        "\"Está mal\" no es un número. ¿Cuánta gente falta y cuándo?"
+      ]
+    },
+    {
+      "at": "market",
+      "time": "morning",
+      "cast": [
+        [
+          "rosa",
+          "hold"
+        ],
+        [
+          "mateo",
+          "talk"
+        ]
+      ],
+      "props": [
+        "notebook",
+        "bell"
+      ],
+      "alt": [
+        "Doña Rosa drops dry beans into jars at the market gate as people walk in.",
+        "Doña Rosa echa frijoles secos en frascos a la entrada del mercado mientras entra la gente."
+      ],
+      "t": [
+        "It turns out that Doña Rosa counts. She has counted every Saturday for thirty years, with dry beans in a jar, one bean for each person who walks in. Mateo records her.",
+        "Resulta que doña Rosa cuenta. Lleva treinta años contando todos los sábados, con frijoles secos en un frasco, un frijol por cada persona que entra. Mateo la graba."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "ask": [
+      "When are the most customers missing?",
+      "¿Cuándo faltan más clientes?"
+    ],
+    "clip": [
+      "rosa",
+      "On a Saturday in September, I had 400 beans in the jar. In October, 240. Last Saturday, 220. So we have lost 180 people, and I know their names. Now, the mornings are not so bad. Between eight and ten I count almost the same as before. It is the afternoon, mijo. After two o'clock it was always 150 people. Now it is ten, because the last ferry goes back at three and nobody wants to run with eggs.",
+      "Un sábado de septiembre yo tenía 400 frijoles en el frasco. En octubre, 240. El sábado pasado, 220. Así que perdimos 180 personas, y me sé sus nombres. Ahora bien, las mañanas no están tan mal. Entre las ocho y las diez cuento casi lo mismo que antes. Es la tarde, mijo. Después de las dos siempre eran 150 personas. Ahora son diez, porque el último ferri regresa a las tres y nadie quiere correr con huevos."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "In the hours after two o'clock",
+          "En las horas después de las dos"
+        ],
+        "ok": true
+      },
+      {
+        "id": "b",
+        "t": [
+          "Between eight and ten in the morning",
+          "Entre las ocho y las diez de la mañana"
+        ],
+        "hint": [
+          "What does she say about those hours?",
+          "¿Qué dice de esas horas?"
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "All day, about the same",
+          "Todo el día, más o menos igual"
+        ],
+        "hint": [
+          "She compares two parts of the day. Listen for both.",
+          "Ella compara dos partes del día. Escucha las dos."
+        ]
+      }
+    ],
+    "hint": [
+      "She names two times of day. Which one has a big difference?",
+      "Ella nombra dos horas del día. ¿En cuál hay una gran diferencia?"
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write the request to Captain June. Use Doña Rosa's numbers to show how the market changed and when the extra trip would help.",
+      "Escríbele la petición a la capitana June. Usa los números de doña Rosa para mostrar cómo cambió el mercado y cuándo ayudaría el viaje extra."
+    ],
+    "min": 17,
+    "frame": "In September, ___ people came on Saturdays. Now ___. The biggest change is ___, so please ___.",
+    "bank": [
+      "customers",
+      "Saturday",
+      "afternoon",
+      "fewer",
+      "trip",
+      "three"
+    ],
+    "need": [
+      {
+        "id": "before",
+        "label": [
+          "how many came before, or how many are missing",
+          "cuántos venían antes o cuántos faltan"
+        ],
+        "any": [
+          "400",
+          "four hundred",
+          "180",
+          "150",
+          "one hundred"
+        ]
+      },
+      {
+        "id": "now",
+        "label": [
+          "how many come now",
+          "cuántos vienen ahora"
+        ],
+        "any": [
+          "220",
+          "240",
+          "ten",
+          "10",
+          "two hundred",
+          "fewer",
+          "less"
+        ]
+      },
+      {
+        "id": "when",
+        "label": [
+          "when the trip would help",
+          "cuándo ayudaría el viaje"
+        ],
+        "any": [
+          "afternoon*",
+          "after two",
+          "two o'clock",
+          "2 00",
+          "three",
+          "3 00",
+          "four",
+          "late*",
+          "evening"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "In September, 400 people came to the market on Saturdays. Now only 220 come. The biggest change is in the afternoon, because the last ferry leaves at three. Please add a trip at four o'clock.",
+      "weak": "The market has fewer customers on Saturdays."
+    },
+    "hint": [
+      "June will ask how many, compared to when, and what hour she should sail.",
+      "June preguntará cuántos, comparado con cuándo, y a qué hora debe salir."
+    ]
+  },
+  "strong": [
+    {
+      "at": "market",
+      "time": "day",
+      "cast": [
+        [
+          "rosa",
+          "cheer"
+        ],
+        [
+          "june",
+          "wave"
+        ]
+      ],
+      "props": [
+        "boat",
+        "basket"
+      ],
+      "alt": [
+        "A ferry full of people with heavy baskets leaves in late afternoon light. Doña Rosa waves her apron.",
+        "Un ferri lleno de gente con canastas pesadas sale con la luz de la tarde. Doña Rosa agita el delantal."
+      ],
+      "t": [
+        "On Saturday the last ferry goes back at four. At half past three people are still choosing tomatoes, and nobody runs with eggs. Doña Rosa needs a second jar.",
+        "El sábado el último ferri regresa a las cuatro. A las tres y media la gente todavía escoge tomates, y nadie corre con huevos. Doña Rosa necesita otro frasco."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "market",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "rosa",
+          "talk"
+        ]
+      ],
+      "props": [
+        "boat",
+        "basket"
+      ],
+      "alt": [
+        "A ferry arrives in the early morning at a market that is already busy. Doña Rosa shakes her head.",
+        "Un ferri llega temprano a un mercado que ya está lleno. Doña Rosa mueve la cabeza."
+      ],
+      "t": [
+        "On Saturday June adds a trip at eight in the morning, when the market is already full. It is kind, and it is the wrong hour. Doña Rosa carries her jar of beans to the harbor and explains the afternoon.",
+        "El sábado June agrega un viaje a las ocho de la mañana, cuando el mercado ya está lleno. Es un gesto amable y es la hora equivocada. Doña Rosa lleva su frasco de frijoles al puerto y le explica lo de la tarde."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "radio",
+      "time": "evening",
+      "cast": [
+        [
+          "nia",
+          "point"
+        ],
+        [
+          "yusuf",
+          "think"
+        ],
+        [
+          "amara",
+          "stand"
+        ]
+      ],
+      "props": [
+        "chart",
+        "notebook"
+      ],
+      "alt": [
+        "A wall is covered with papers, numbers and string. Nia stands in front of it.",
+        "Una pared está cubierta de papeles, números y cuerdas. Nia está enfrente."
+      ],
+      "t": [
+        "The studio wall is covered now: votes, dollars, meters, centimeters, beans. Nia draws a big circle in the middle of it and leaves it empty.",
+        "La pared del estudio ya está cubierta: votos, dólares, metros, centímetros, frijoles. Nia dibuja un círculo grande en el centro y lo deja vacío."
+      ],
+      "say": [
+        "nia",
+        "Enough numbers. Why did it fall?",
+        "Ya hay muchos números. ¿Por qué se cayó?"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "customer",
+      "es": "cliente",
+      "def": [
+        "a person who buys something",
+        "una persona que compra algo"
+      ],
+      "pic": "bag",
+      "ex": "The first customer arrives at seven."
+    },
+    {
+      "w": "count",
+      "es": "contar",
+      "def": [
+        "to find how many there are",
+        "averiguar cuántos hay"
+      ],
+      "ex": "Count the chairs, please."
+    },
+    {
+      "w": "fuel",
+      "es": "combustible",
+      "def": [
+        "something that an engine burns to make it go",
+        "lo que un motor quema para funcionar"
+      ],
+      "ex": "The boat needs fuel."
+    }
+  ],
+  "home": {
+    "q": [
+      "What do you count in your work or your home? What does the number tell you?",
+      "¿Qué cuenta usted en su trabajo o en su casa? ¿Qué le dice el número?"
+    ],
+    "frame": "I count ___, and it tells me ___."
+  },
+  "item": "basket",
+  "sum": [
+    "Doña Rosa says business is bad. Captain June wants numbers, and the numbers are in a jar of beans.",
+    "Doña Rosa dice que el negocio va mal. La capitana June quiere números, y los números están en un frasco de frijoles."
+  ]
+}

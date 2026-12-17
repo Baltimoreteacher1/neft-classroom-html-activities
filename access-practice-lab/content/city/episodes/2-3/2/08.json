@@ -1,0 +1,378 @@
+{
+  "id": "s2-08",
+  "band": "2-3",
+  "season": 2,
+  "n": 8,
+  "week": 6,
+  "title": [
+    "How deep is it?",
+    "¿Qué tan hondo es?"
+  ],
+  "klu": "inform",
+  "domain": "Speaking",
+  "activity": "g23-s-b-market",
+  "open": [
+    {
+      "at": "river",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "yusuf",
+          "hold"
+        ]
+      ],
+      "props": [
+        "rope",
+        "chart",
+        "boat"
+      ],
+      "alt": [
+        "Captain June pulls up a wet rope. Yusuf writes on a chart.",
+        "La capitana June saca una cuerda mojada. Yusuf escribe en una tabla."
+      ],
+      "t": [
+        "Captain June drops the rope, counts the wet knots and calls out a number. Yusuf writes it down with cold fingers.",
+        "La capitana June baja la cuerda, cuenta los nudos mojados y dice un número. Yusuf lo anota con los dedos fríos."
+      ]
+    },
+    {
+      "at": "workshop",
+      "time": "morning",
+      "cast": [
+        [
+          "okafor",
+          "hold"
+        ],
+        [
+          "linh",
+          "stand"
+        ]
+      ],
+      "props": [
+        "map",
+        "radio"
+      ],
+      "alt": [
+        "Mr. Okafor has a big drawing of the river in his workshop. Linh looks at it.",
+        "El señor Okafor tiene un dibujo grande del río en su taller. Linh lo mira."
+      ],
+      "t": [
+        "In the workshop, Mr. Okafor has a big drawing of the river. One part is blank. Nobody has measured it for years.",
+        "En el taller, el señor Okafor tiene un dibujo grande del río. Una parte está en blanco. Nadie la ha medido en años."
+      ],
+      "say": [
+        "okafor",
+        "I need the facts for my drawing. Can someone call me?",
+        "Necesito los datos para mi dibujo. ¿Alguien me llama?"
+      ]
+    },
+    {
+      "at": "river",
+      "time": "morning",
+      "cast": [
+        [
+          "yusuf",
+          "hold"
+        ],
+        [
+          "june",
+          "stand"
+        ],
+        [
+          "tilo",
+          "point"
+        ]
+      ],
+      "props": [
+        "radio",
+        "chart"
+      ],
+      "alt": [
+        "Yusuf holds out a radio. Captain June steers the ferry.",
+        "Yusuf te ofrece una radio. La capitana June maneja el ferry."
+      ],
+      "t": [
+        "Yusuf holds out the radio to you. He is sure of his numbers. He is not sure of his voice today.",
+        "Yusuf te ofrece la radio. Está seguro de sus números. Hoy no está tan seguro de su voz."
+      ]
+    }
+  ],
+  "task": {
+    "type": "sort",
+    "text": [
+      "HOW DEEP IS THE RIVER? Near the market: 3 meters. The harbor: 5 meters. Near the library: 4 meters. The middle of the river: 1 meter. By the garden: 1 meter.",
+      "¿QUÉ TAN HONDO ES EL RÍO? Cerca del mercado: 3 metros. El puerto: 5 metros. Cerca de la biblioteca: 4 metros. El medio del río: 1 metro. Junto al jardín: 1 metro."
+    ],
+    "ask": [
+      "Read Yusuf’s chart. Sort the places.",
+      "Lee la tabla de Yusuf. Ordena los lugares."
+    ],
+    "bins": [
+      {
+        "id": "x",
+        "t": [
+          "Deep",
+          "Hondo"
+        ]
+      },
+      {
+        "id": "y",
+        "t": [
+          "Not deep",
+          "Poco hondo"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "t": [
+          "Near the market",
+          "Cerca del mercado"
+        ],
+        "bin": "x"
+      },
+      {
+        "id": "b",
+        "t": [
+          "The middle of the river",
+          "El medio del río"
+        ],
+        "bin": "y"
+      },
+      {
+        "id": "c",
+        "t": [
+          "Near the library",
+          "Cerca de la biblioteca"
+        ],
+        "bin": "x"
+      },
+      {
+        "id": "d",
+        "t": [
+          "By the garden",
+          "Junto al jardín"
+        ],
+        "bin": "y"
+      },
+      {
+        "id": "e",
+        "t": [
+          "The harbor",
+          "El puerto"
+        ],
+        "bin": "x"
+      }
+    ],
+    "hint": [
+      "Deep means 3 meters or more. Check each number.",
+      "Hondo quiere decir 3 metros o más. Revisa cada número."
+    ]
+  },
+  "line": {
+    "mode": "speak",
+    "ask": [
+      "Call Mr. Okafor. Tell him two facts from the chart. Use places and numbers.",
+      "Llama al señor Okafor. Dile dos datos de la tabla. Usa lugares y números."
+    ],
+    "frame": "The water near ___ is ___ meters deep.",
+    "bank": [
+      "middle",
+      "market",
+      "harbor",
+      "one",
+      "three",
+      "meters"
+    ],
+    "min": 7,
+    "need": [
+      {
+        "id": "place",
+        "label": [
+          "I said a place",
+          "Dije un lugar"
+        ],
+        "any": [
+          "middle",
+          "market",
+          "harbor",
+          "library",
+          "garden",
+          "center"
+        ]
+      },
+      {
+        "id": "num",
+        "label": [
+          "I said a number",
+          "Dije un número"
+        ],
+        "any": [
+          "one",
+          "1",
+          "three",
+          "3",
+          "four",
+          "4",
+          "five",
+          "5"
+        ]
+      },
+      {
+        "id": "second",
+        "label": [
+          "I said a second fact",
+          "Dije un segundo dato"
+        ],
+        "any": [
+          "but",
+          "and"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "The water near the market is three meters deep, but in the middle it is only one meter.",
+      "weak": "The harbor is five meters deep."
+    },
+    "hint": [
+      "Which part of his drawing is blank? Start with a place that surprises you.",
+      "¿Qué parte de su dibujo está en blanco? Empieza con un lugar que te sorprenda."
+    ]
+  },
+  "strong": [
+    {
+      "at": "workshop",
+      "time": "day",
+      "cast": [
+        [
+          "okafor",
+          "point"
+        ],
+        [
+          "linh",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "map",
+        "radio"
+      ],
+      "alt": [
+        "Mr. Okafor marks his big drawing. Linh smiles.",
+        "El señor Okafor marca su dibujo grande. Linh sonríe."
+      ],
+      "t": [
+        "Mr. Okafor writes your numbers on the drawing. Then he stops and draws a circle around the smallest one.",
+        "El señor Okafor escribe tus números en el dibujo. Luego se detiene y dibuja un círculo alrededor del más pequeño."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "workshop",
+      "time": "day",
+      "cast": [
+        [
+          "okafor",
+          "think"
+        ],
+        [
+          "linh",
+          "stand"
+        ]
+      ],
+      "props": [
+        "map",
+        "radio"
+      ],
+      "alt": [
+        "Mr. Okafor puts a question mark on his drawing and lifts the radio.",
+        "El señor Okafor pone un signo de pregunta en su dibujo y levanta la radio."
+      ],
+      "t": [
+        "Mr. Okafor writes one fact and puts question marks everywhere else. He calls back. Yusuf takes a big breath and reads him the other numbers.",
+        "El señor Okafor escribe un dato y pone signos de pregunta en lo demás. Vuelve a llamar. Yusuf respira hondo y le lee los otros números."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "workshop",
+      "time": "evening",
+      "cast": [
+        [
+          "okafor",
+          "talk"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "map",
+        "chart"
+      ],
+      "alt": [
+        "Mr. Okafor and Yusuf study the map and the chart side by side.",
+        "El señor Okafor y Yusuf comparan el mapa y la tabla."
+      ],
+      "t": [
+        "The old map has three dots in the same place. Two maps, 40 years apart, say the same thing.",
+        "El mapa viejo tiene tres puntos en el mismo lugar. Dos mapas, con 40 años entre ellos, dicen lo mismo."
+      ],
+      "say": [
+        "okafor",
+        "Something is down there. Something flat and strong.",
+        "Hay algo allá abajo. Algo plano y fuerte."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "middle",
+      "es": "medio",
+      "def": [
+        "the part that is the same distance from each side",
+        "la parte que está igual de lejos de cada lado"
+      ],
+      "ex": "I sit in the middle."
+    },
+    {
+      "w": "meter",
+      "es": "metro",
+      "def": [
+        "a unit that tells how long something is",
+        "una unidad para decir cuánto mide algo"
+      ],
+      "ex": "The table is one meter long."
+    },
+    {
+      "w": "number",
+      "es": "número",
+      "def": [
+        "a sign like 1, 2 or 3 that tells how many",
+        "un signo como 1, 2 o 3 que dice cuántos hay"
+      ],
+      "pic": "clock",
+      "ex": "My favorite number is 7."
+    }
+  ],
+  "home": {
+    "q": [
+      "What can you measure at home? Use hands, steps or cups.",
+      "¿Qué pueden medir en casa? Usen manos, pasos o tazas."
+    ],
+    "frame": "The ___ is ___ hands long."
+  },
+  "item": "chart",
+  "sum": [
+    "Captain June measures the river and Yusuf writes the numbers. You call Mr. Okafor with the facts.",
+    "La capitana June mide el río y Yusuf anota los números. Llamas al señor Okafor con los datos."
+  ]
+}

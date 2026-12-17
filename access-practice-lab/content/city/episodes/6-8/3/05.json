@@ -1,0 +1,366 @@
+{
+  "id": "s3-05",
+  "band": "6-8",
+  "season": 3,
+  "n": 5,
+  "week": 9,
+  "title": [
+    "Three small steps",
+    "Tres escalones"
+  ],
+  "klu": "argue",
+  "domain": "Reading",
+  "activity": "v3-r-b-1",
+  "open": [
+    {
+      "at": "plaza",
+      "time": "day",
+      "cast": [
+        [
+          "nia",
+          "point"
+        ],
+        [
+          "amara",
+          "think"
+        ]
+      ],
+      "props": [
+        "map",
+        "sign"
+      ],
+      "alt": [
+        "Nia points at the end of a bridge on a plan. Amara bends to look.",
+        "Nia señala el extremo de un puente en un plano. Amara se inclina para ver."
+      ],
+      "t": [
+        "Nia puts her finger on the plan for the stone bridge, at the south end. Then she puts it on the plan for the steel bridge, at the same spot. Three thin lines. Three steps.",
+        "Nia pone el dedo en el plano del puente de piedra, en el extremo sur. Luego lo pone en el plano del puente de acero, en el mismo lugar. Tres líneas finas. Tres escalones."
+      ]
+    },
+    {
+      "at": "plaza",
+      "time": "day",
+      "cast": [
+        [
+          "nia",
+          "talk"
+        ],
+        [
+          "okafor",
+          "think"
+        ]
+      ],
+      "props": [
+        "map",
+        "wheel"
+      ],
+      "alt": [
+        "Nia speaks to Mr. Okafor, who takes off his glasses to look closer.",
+        "Nia le habla al señor Okafor, que se quita los lentes para ver mejor."
+      ],
+      "t": [
+        "Mr. Okafor looks, and looks again, and his ears turn red.",
+        "El señor Okafor mira, vuelve a mirar y se le ponen rojas las orejas."
+      ],
+      "say": [
+        "nia",
+        "Everybody is fighting about what it is made of. I cannot get on either one.",
+        "Todos se pelean por el material. Yo no puedo subir a ninguno."
+      ]
+    },
+    {
+      "at": "plaza",
+      "time": "day",
+      "cast": [
+        [
+          "okafor",
+          "talk"
+        ],
+        [
+          "nia",
+          "hold"
+        ]
+      ],
+      "props": [
+        "letter",
+        "map"
+      ],
+      "alt": [
+        "Mr. Okafor gives Nia a page with rules and a pencil.",
+        "El señor Okafor le da a Nia una hoja con normas y un lápiz."
+      ],
+      "t": [
+        "The drawings came from an office in another city, and the office will change them only if it gets a letter with reasons. The plans go to the printer tonight. Mr. Okafor gives you the planners' notes.",
+        "Los dibujos vinieron de una oficina de otra ciudad, y la oficina solo los cambia si recibe una carta con razones. Los planos van a la imprenta esta noche. El señor Okafor te da las notas del proyecto."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "ask": [
+      "Why did the planners draw three steps?",
+      "¿Por qué dibujaron tres escalones los de la oficina?"
+    ],
+    "text": [
+      "PLANNING NOTES, SOUTH END. The bridge road is 45 centimeters higher than the plaza. Three steps were chosen because they need little space. A ramp would need to be about 5 meters long. There are 8 meters of open space beside the flower shop. Each week about 60 people bring a cart, a stroller or a wheelchair to this corner.",
+      "NOTAS DEL PROYECTO, EXTREMO SUR. El camino del puente está 45 centímetros más alto que la plaza. Se escogieron tres escalones porque ocupan poco espacio. Una rampa tendría que medir unos 5 metros de largo. Hay 8 metros de espacio libre junto a la florería. Cada semana unas 60 personas llegan a esta esquina con un carrito, un cochecito o una silla de ruedas."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "A ramp costs too much money.",
+          "Una rampa cuesta demasiado."
+        ],
+        "hint": [
+          "Do the notes talk about money at all?",
+          "¿Las notas hablan de dinero?"
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "There is no room for a ramp.",
+          "No hay lugar para una rampa."
+        ],
+        "hint": [
+          "Compare the length of a ramp with the open space.",
+          "Compara el largo de una rampa con el espacio libre."
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "Steps take up less room.",
+          "Los escalones ocupan menos lugar."
+        ],
+        "ok": true
+      }
+    ],
+    "hint": [
+      "Look for the word because in the notes.",
+      "Busca la palabra because en las notas."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write to the planners. Ask them to change the south end, and give two reasons from the notes or from what you know.",
+      "Escríbeles a los de la oficina. Pídeles que cambien el extremo sur y da dos razones de las notas o de lo que sabes."
+    ],
+    "min": 18,
+    "frame": "Please ___ because ___. Also, ___.",
+    "bank": [
+      "ramp",
+      "steps",
+      "space",
+      "wheelchair",
+      "carts",
+      "meters"
+    ],
+    "need": [
+      {
+        "id": "ask",
+        "label": [
+          "what they should change",
+          "qué deben cambiar"
+        ],
+        "any": [
+          "ramp*",
+          "no steps",
+          "remove",
+          "change*",
+          "instead",
+          "take out",
+          "replace"
+        ]
+      },
+      {
+        "id": "who",
+        "label": [
+          "who needs it",
+          "quién lo necesita"
+        ],
+        "any": [
+          "wheelchair*",
+          "wheel*",
+          "cart*",
+          "stroller*",
+          "people",
+          "nia",
+          "baby",
+          "babies",
+          "old*",
+          "60",
+          "sixty",
+          "everyone",
+          "everybody",
+          "friend"
+        ]
+      },
+      {
+        "id": "two",
+        "label": [
+          "a second reason or fact",
+          "una segunda razón o un dato"
+        ],
+        "any": [
+          "space",
+          "room",
+          "8",
+          "eight",
+          "5",
+          "five",
+          "meters",
+          "also",
+          "another",
+          "second",
+          "both",
+          "fair",
+          "flower"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "Please draw a ramp instead of three steps because about 60 people come here each week with a cart, a stroller or a wheelchair. Also, there is enough space. The ramp needs 5 meters, and you have 8.",
+      "weak": "Please change the steps to a ramp."
+    },
+    "hint": [
+      "They chose steps to save room. Is there room? And who comes to this corner every week?",
+      "Escogieron escalones para ahorrar espacio. ¿Hay espacio? ¿Y quién llega a esa esquina cada semana?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "plaza",
+      "time": "evening",
+      "cast": [
+        [
+          "nia",
+          "cheer"
+        ],
+        [
+          "okafor",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "map",
+        "phone"
+      ],
+      "alt": [
+        "Nia holds up a phone with a new drawing. Mr. Okafor lifts his pencil like a flag.",
+        "Nia muestra un teléfono con un dibujo nuevo. El señor Okafor levanta el lápiz como una bandera."
+      ],
+      "t": [
+        "The answer comes in forty minutes: \"You are right. We are sorry.\" There is a new drawing with it, on both plans: one long, gentle ramp beside the flower shop. Nia studies it like a race track.",
+        "La respuesta llega en cuarenta minutos: \"Tienen razón. Lo sentimos\". Trae un dibujo nuevo, en los dos planos: una rampa larga y suave junto a la florería. Nia la estudia como si fuera una pista de carreras."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "plaza",
+      "time": "evening",
+      "cast": [
+        [
+          "nia",
+          "think"
+        ],
+        [
+          "okafor",
+          "talk"
+        ]
+      ],
+      "props": [
+        "map",
+        "phone"
+      ],
+      "alt": [
+        "Nia frowns at a drawing on a phone. Mr. Okafor dials a number.",
+        "Nia frunce el ceño al ver un dibujo en un teléfono. El señor Okafor marca un número."
+      ],
+      "t": [
+        "The answer comes in forty minutes: \"We understand. We have added a handrail to the steps.\" Nia looks at the handrail for a while. Mr. Okafor calls the office, and she reads them the two missing numbers herself. At nine, there is a ramp.",
+        "La respuesta llega en cuarenta minutos: \"Entendemos. Agregamos un pasamanos a los escalones\". Nia mira el pasamanos un rato. El señor Okafor llama a la oficina, y ella misma les lee los dos números que faltaban. A las nueve hay una rampa."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "plaza",
+      "time": "evening",
+      "cast": [
+        [
+          "nia",
+          "hold"
+        ],
+        [
+          "amara",
+          "talk"
+        ]
+      ],
+      "props": [
+        "map",
+        "chart"
+      ],
+      "alt": [
+        "Amara opens a thick folder of numbers on the plaza wall.",
+        "Amara abre una carpeta gruesa de números sobre el muro de la plaza."
+      ],
+      "t": [
+        "Whatever the city chooses now, Nia can cross it. She writes one line for the tin: \"Nobody checked the south end. Including us.\" Amara opens a fat folder.",
+        "Escoja lo que escoja la ciudad, ahora Nia puede cruzar. Escribe una línea para la lata: \"Nadie revisó el extremo sur. Nosotros tampoco\". Amara abre una carpeta gorda."
+      ],
+      "say": [
+        "amara",
+        "Next: the money. People say steel is cheaper. Is it?",
+        "Ahora, el dinero. La gente dice que el acero es más barato. ¿Será?"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "ramp",
+      "es": "rampa",
+      "def": [
+        "a smooth slope used in place of steps",
+        "una superficie inclinada que se usa en lugar de escalones"
+      ],
+      "pic": "wheel",
+      "ex": "The ramp makes it easy to enter."
+    },
+    {
+      "w": "space",
+      "es": "espacio",
+      "def": [
+        "an area that is free to use",
+        "un lugar libre que se puede usar"
+      ],
+      "ex": "There is space for one more chair."
+    },
+    {
+      "w": "planner",
+      "es": "planificador",
+      "def": [
+        "a person who decides how a place will be built",
+        "una persona que decide cómo se construirá un lugar"
+      ],
+      "pic": "map",
+      "ex": "The planner drew a new park."
+    }
+  ],
+  "home": {
+    "q": [
+      "Is there a place that is hard to enter for someone you know? What would you change?",
+      "¿Hay un lugar donde a alguien que usted conoce le cuesta entrar? ¿Qué cambiaría?"
+    ],
+    "frame": "Please change ___ because ___."
+  },
+  "item": "wheel",
+  "sum": [
+    "Stone or steel, both plans have three steps at the south end. You write to the planners.",
+    "De piedra o de acero, los dos planos tienen tres escalones en el extremo sur. Tú les escribes a los de la oficina."
+  ]
+}

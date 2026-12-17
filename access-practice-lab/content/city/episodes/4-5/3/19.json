@@ -1,0 +1,368 @@
+{
+  "id": "s3-19",
+  "band": "4-5",
+  "season": 3,
+  "n": 19,
+  "week": 12,
+  "title": [
+    "Before the wind",
+    "Antes del viento"
+  ],
+  "klu": "explain",
+  "domain": "Reading",
+  "activity": "g35-r-c-monarchs",
+  "open": [
+    {
+      "at": "lighthouse",
+      "time": "evening",
+      "cast": [
+        [
+          "yusuf",
+          "hold"
+        ],
+        [
+          "nia",
+          "stand"
+        ]
+      ],
+      "props": [
+        "radio",
+        "flag",
+        "lantern"
+      ],
+      "alt": [
+        "Yusuf and Nia are in the lighthouse keeper's room with a radio. The windows shake a little.",
+        "Yusuf y Nia están en el cuarto del farero con una radio. Las ventanas tiemblan un poco."
+      ],
+      "t": [
+        "It is Thursday evening. The keeper of the lighthouse gets the wind report before anyone else. He pins it up, and Yusuf reads it with his hand over his mouth.",
+        "Es jueves por la tarde. El farero recibe el informe del viento antes que nadie. Lo pone en la pared, y Yusuf lo lee con la mano en la boca."
+      ]
+    },
+    {
+      "at": "workshop",
+      "time": "evening",
+      "cast": [
+        [
+          "okafor",
+          "hold"
+        ],
+        [
+          "mateo",
+          "stand"
+        ]
+      ],
+      "props": [
+        "stone",
+        "clock",
+        "rope"
+      ],
+      "alt": [
+        "Mr. Okafor wraps a stone in blankets on a cart. Mateo sweeps the floor.",
+        "El señor Okafor envuelve una piedra con mantas en un carrito. Mateo barre el piso."
+      ],
+      "t": [
+        "On the South Bank Mr. Okafor wraps the stone in blankets. His plan is to take it over on the ferry tomorrow at eight, after a good sleep. He has not slept well since October.",
+        "En la orilla sur, el señor Okafor envuelve la piedra con mantas. Su plan es llevarla en el ferry mañana a las ocho, después de dormir bien. No duerme bien desde octubre."
+      ]
+    },
+    {
+      "at": "lighthouse",
+      "time": "evening",
+      "cast": [
+        [
+          "yusuf",
+          "sad"
+        ],
+        [
+          "nia",
+          "point"
+        ]
+      ],
+      "props": [
+        "radio",
+        "letter",
+        "clock"
+      ],
+      "alt": [
+        "Yusuf shakes a silent radio. Nia points at a paper and a basket on a wire that runs to the harbor.",
+        "Yusuf sacude una radio muda. Nia señala un papel y una canasta en un cable que baja al puerto."
+      ],
+      "t": [
+        "The lighthouse radio has gone quiet, and the phones are down. But there is an old basket on a wire that runs down to the harbor. It can carry one note.",
+        "La radio del faro se quedó muda, y los teléfonos no funcionan. Pero hay una canasta vieja en un cable que baja al puerto. Puede llevar una nota."
+      ],
+      "say": [
+        "nia",
+        "Write it so he can't go back to sleep.",
+        "Escríbela de modo que no pueda volver a dormirse."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "text": [
+      "Wind report. Thursday: light wind until midnight, 10 miles an hour. Friday: strong wind from 5 a.m. to 1 p.m., 45 miles an hour, then calm. The ferry does not run above 30 miles an hour.",
+      "Informe del viento. Jueves: viento suave hasta la medianoche, 10 millas por hora. Viernes: viento fuerte de 5 a.m. a 1 p.m., 45 millas por hora, y luego calma. El ferry no sale con más de 30 millas por hora."
+    ],
+    "ask": [
+      "What will happen to the ferry on Friday at 8 a.m.?",
+      "¿Qué pasará con el ferry el viernes a las 8 a.m.?"
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "It will run as it always does.",
+          "Saldrá como siempre."
+        ],
+        "hint": [
+          "Find Friday morning. Is the number above or below 30?",
+          "Busca el viernes por la mañana. ¿El número es mayor o menor que 30?"
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "It will leave, but very slowly.",
+          "Saldrá, pero muy despacio."
+        ],
+        "hint": [
+          "Read the last sentence of the report again.",
+          "Lee otra vez la última oración del informe."
+        ]
+      },
+      {
+        "id": "c",
+        "t": [
+          "It will stay tied up.",
+          "Se quedará amarrado."
+        ],
+        "ok": true
+      }
+    ],
+    "hint": [
+      "Compare two numbers: the wind on Friday morning and the limit for the ferry.",
+      "Compara dos números: el viento del viernes por la mañana y el límite del ferry."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Write the note to Mr. Okafor. Tell him what to do tonight, and explain why, with a fact from the report.",
+      "Escríbele la nota al señor Okafor. Dile qué hacer esta noche y explica por qué, con un dato del informe."
+    ],
+    "frame": "Please ___ tonight because ___. Tomorrow ___.",
+    "bank": [
+      "stone",
+      "ferry",
+      "tonight",
+      "wind",
+      "stop",
+      "morning"
+    ],
+    "min": 13,
+    "need": [
+      {
+        "id": "do",
+        "label": [
+          "what he must do, and when",
+          "qué debe hacer y cuándo"
+        ],
+        "any": [
+          "tonight",
+          "now",
+          "today",
+          "before midnight",
+          "thursday",
+          "this evening",
+          "right away"
+        ]
+      },
+      {
+        "id": "why",
+        "label": [
+          "what the wind will do",
+          "qué va a hacer el viento"
+        ],
+        "any": [
+          "wind*",
+          "storm*",
+          "45",
+          "strong"
+        ]
+      },
+      {
+        "id": "ferry",
+        "label": [
+          "what it means for the ferry or the stone",
+          "qué significa para el ferry o la piedra"
+        ],
+        "any": [
+          "ferry",
+          "boat",
+          "stop*",
+          "run",
+          "leave",
+          "cross*",
+          "golondrina",
+          "stone"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "Please take the stone across tonight because strong wind starts at 5 a.m. Tomorrow morning the ferry will not run.",
+      "weak": "Strong wind is coming soon."
+    },
+    "hint": [
+      "His plan is for eight o'clock. What is wrong with it? What should he do, and when?",
+      "Su plan es para las ocho. ¿Qué tiene de malo? ¿Qué debe hacer, y cuándo?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "river",
+      "time": "night",
+      "cast": [
+        [
+          "okafor",
+          "hold"
+        ],
+        [
+          "june",
+          "cheer"
+        ],
+        [
+          "linh",
+          "hold"
+        ]
+      ],
+      "props": [
+        "boat",
+        "stone",
+        "lantern"
+      ],
+      "alt": [
+        "The ferry crosses a calm river at night. Lanterns shine around a stone in blankets. Mr. Okafor, Captain June and Linh are nearby.",
+        "El ferry cruza un río tranquilo de noche. Unas linternas brillan alrededor de una piedra envuelta en mantas. El señor Okafor, la capitana June y Linh están cerca."
+      ],
+      "t": [
+        "Mr. Okafor puts his boots on before he finishes reading. At ten o'clock the Golondrina crosses flat black water, with the stone in the middle and a lantern at each corner. Captain June does not say one word.",
+        "El señor Okafor se pone las botas antes de terminar de leer. A las diez la Golondrina cruza el agua negra y quieta, con la piedra en el centro y una linterna en cada esquina. La capitana June no dice ni una palabra."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "okafor",
+          "sad"
+        ],
+        [
+          "june",
+          "point"
+        ],
+        [
+          "mateo",
+          "hold"
+        ]
+      ],
+      "props": [
+        "boat",
+        "stone",
+        "flag"
+      ],
+      "alt": [
+        "The ferry is tied up in a strong wind. Mr. Okafor holds his hat beside a stone on a cart. Captain June and Mateo are nearby.",
+        "El ferry está amarrado por el viento fuerte. El señor Okafor sujeta su sombrero junto a una piedra en un carrito. La capitana June y Mateo están cerca."
+      ],
+      "t": [
+        "“Wind? Of course,” says Mr. Okafor, and goes to bed. At eight the ferry is jumping on its ropes. He waits beside the stone for five hours. At one the wind drops, and they cross at last.",
+        "“¿Viento? Claro”, dice el señor Okafor, y se acuesta. A las ocho el ferry salta en sus cuerdas. Él espera cinco horas junto a la piedra. A la una baja el viento, y por fin cruzan."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "bridge",
+      "time": "day",
+      "cast": [
+        [
+          "okafor",
+          "hold"
+        ],
+        [
+          "bell",
+          "think"
+        ],
+        [
+          "nia",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "stone",
+        "flag",
+        "wheel"
+      ],
+      "alt": [
+        "The wrapped stone stands at the foot of the bridge. People gather at both ramps. Nia tests one. Mr. Okafor and Mayor Bell are nearby.",
+        "La piedra envuelta está al pie del puente. La gente se junta en las dos rampas. Nia prueba una. El señor Okafor y la alcaldesa Bell están cerca."
+      ],
+      "t": [
+        "Friday afternoon. The wind has gone, and the stone is at the foot of the bridge in its blankets. People are coming down every street.",
+        "Viernes por la tarde. El viento se fue, y la piedra está al pie del puente con sus mantas. La gente baja por todas las calles."
+      ],
+      "say": [
+        "bell",
+        "Everyone's here. Wait. Where is Captain June?",
+        "Ya están todos. Un momento. ¿Dónde está la capitana June?"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "calm",
+      "es": "calma",
+      "def": [
+        "quiet, with no strong wind or waves",
+        "quietud, sin viento fuerte ni olas"
+      ],
+      "ex": "The sea is calm today."
+    },
+    {
+      "w": "above",
+      "es": "por encima de",
+      "def": [
+        "higher than",
+        "más alto que"
+      ],
+      "ex": "The bird flies above the tree."
+    },
+    {
+      "w": "midnight",
+      "es": "medianoche",
+      "def": [
+        "twelve o'clock when it is dark",
+        "las doce de la noche"
+      ],
+      "pic": "clock",
+      "ex": "The party ends at midnight."
+    }
+  ],
+  "home": {
+    "q": [
+      "Read the weather report together. What will you do differently because of it?",
+      "Lean juntos el pronóstico del tiempo. ¿Qué harán diferente por eso?"
+    ],
+    "frame": "Because ___, we will ___."
+  },
+  "item": "flag",
+  "sum": [
+    "The last stone is on one side of the river, and the bridge is on the other. A strong wind is coming.",
+    "La última piedra está de un lado del río, y el puente la espera del otro. Viene un viento fuerte."
+  ]
+}

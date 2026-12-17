@@ -1,0 +1,363 @@
+{
+  "id": "s1-02",
+  "band": "6-8",
+  "season": 1,
+  "n": 2,
+  "week": 1,
+  "title": [
+    "The note under the door",
+    "La nota debajo de la puerta"
+  ],
+  "klu": "narrate",
+  "domain": "Reading",
+  "activity": "rv5-school-garden-2",
+  "open": [
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "think"
+        ],
+        [
+          "yusuf",
+          "hold"
+        ]
+      ],
+      "props": [
+        "letter",
+        "boat"
+      ],
+      "alt": [
+        "Yusuf shows a folded note to Captain June beside her ferry.",
+        "Yusuf le muestra una nota doblada a la capitana June junto a su ferri."
+      ],
+      "t": [
+        "The harbor smells of wet rope and diesel. Yusuf reads the note out loud, very politely: \"I passed the harbor at 8:30. The captain's boat was dark. She was not there.\"",
+        "El puerto huele a cuerda mojada y a diésel. Yusuf lee la nota en voz alta, con mucha cortesía: \"Pasé por el puerto a las 8:30. El barco de la capitana estaba oscuro. Ella no estaba\"."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "june",
+          "talk"
+        ],
+        [
+          "nia",
+          "think"
+        ]
+      ],
+      "props": [
+        "book"
+      ],
+      "alt": [
+        "Captain June opens a thick logbook. Nia leans in to see the page.",
+        "La capitana June abre un grueso diario. Nia se acerca para ver la página."
+      ],
+      "t": [
+        "June is not angry. She opens her logbook and turns it around so you can read it.",
+        "June no se enoja. Abre su diario y le da la vuelta para que puedas leerlo."
+      ],
+      "say": [
+        "june",
+        "The boat was dark. That part is true. Now read where I was.",
+        "El barco estaba oscuro. Esa parte es cierta. Ahora lee dónde estaba yo."
+      ]
+    },
+    {
+      "at": "harbor",
+      "time": "morning",
+      "cast": [
+        [
+          "nia",
+          "point"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "notebook",
+        "dog"
+      ],
+      "alt": [
+        "Nia points at the page. Galleta the dog sleeps on a coil of rope.",
+        "Nia señala la página. La perra Galleta duerme sobre un rollo de cuerda."
+      ],
+      "t": [
+        "Nia wants to answer the note on the air today. If the station gets it wrong, half the harbor will stop trusting the captain. Galleta snores on a coil of rope.",
+        "Nia quiere responder a la nota hoy, al aire. Si la radio se equivoca, medio puerto dejará de confiar en la capitana. Galleta ronca sobre un rollo de cuerda."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "ask": [
+      "Why was the boat dark at 8:30?",
+      "¿Por qué estaba oscuro el barco a las 8:30?"
+    ],
+    "text": [
+      "HARBOR LOG, October 2. 8:15, tied up the boat with four ropes and turned off its lamp to save the battery. 8:20, walked to the harbor office. 8:25 to 9:00, read the river gauge every five minutes and wrote the numbers here. 9:00, called Mr. Okafor. 9:10, carried two lanterns to the bridge.",
+      "DIARIO DEL PUERTO, 2 de octubre. 8:15, amarré el barco con cuatro cuerdas y apagué su lámpara para ahorrar batería. 8:20, caminé a la oficina del puerto. 8:25 a 9:00, leí el medidor del río cada cinco minutos y anoté los números aquí. 9:00, llamé al señor Okafor. 9:10, llevé dos faroles al puente."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "The captain had gone home.",
+          "La capitana se había ido a casa."
+        ],
+        "hint": [
+          "Look at what the log says for 8:20.",
+          "Mira qué dice el diario a las 8:20."
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "June had switched its lamp off.",
+          "June había apagado la lámpara."
+        ],
+        "ok": true
+      },
+      {
+        "id": "c",
+        "t": [
+          "The lights of the harbor had failed.",
+          "Las luces del puerto habían fallado."
+        ],
+        "hint": [
+          "The log speaks about one light only. Find it at 8:15.",
+          "El diario habla de una sola luz. Búscala a las 8:15."
+        ]
+      }
+    ],
+    "hint": [
+      "Find the line of the log just before 8:30.",
+      "Busca en el diario lo que pasó justo antes de las 8:30."
+    ]
+  },
+  "line": {
+    "mode": "write",
+    "ask": [
+      "Answer the note for the radio. Tell what the captain did, in order, so the writer understands.",
+      "Responde a la nota para la radio. Cuenta qué hizo la capitana, en orden, para que quien la escribió entienda."
+    ],
+    "min": 15,
+    "frame": "At 8:15, the captain ___. After that, she ___. Then ___.",
+    "bank": [
+      "tied",
+      "lamp",
+      "office",
+      "gauge",
+      "called",
+      "lanterns"
+    ],
+    "need": [
+      {
+        "id": "boat",
+        "label": [
+          "what she did with the boat",
+          "qué hizo con el barco"
+        ],
+        "any": [
+          "boat",
+          "lamp*",
+          "light*",
+          "tied",
+          "ferry",
+          "battery"
+        ]
+      },
+      {
+        "id": "where",
+        "label": [
+          "where she went or what she did next",
+          "adónde fue o qué hizo después"
+        ],
+        "any": [
+          "office",
+          "gauge",
+          "river",
+          "numbers",
+          "read",
+          "called",
+          "okafor",
+          "walk*",
+          "bridge",
+          "lantern*"
+        ]
+      },
+      {
+        "id": "order",
+        "label": [
+          "words that show the order",
+          "palabras que muestran el orden"
+        ],
+        "any": [
+          "first",
+          "then",
+          "next",
+          "after",
+          "later",
+          "before",
+          "finally",
+          "when",
+          "at 8*",
+          "at 9*",
+          "at the end",
+          "in the end"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "At 8:15 the captain tied up the boat and turned off the lamp. After that, she went to the office and read the river gauge. Then she called Mr. Okafor.",
+      "weak": "The captain was in her office."
+    },
+    "hint": [
+      "The writer saw a dark boat. Begin there, and then follow the log.",
+      "Quien escribió la nota vio un barco oscuro. Empieza por ahí y luego sigue el diario."
+    ]
+  },
+  "strong": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "hold"
+        ],
+        [
+          "nia",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "radio",
+        "cup"
+      ],
+      "alt": [
+        "Captain June lifts her cup toward a small radio. Nia smiles.",
+        "La capitana June levanta su taza hacia una radio pequeña. Nia sonríe."
+      ],
+      "t": [
+        "Your answer goes out at noon. Ten minutes later a fisherman walks over with his cap in his hand. He wrote the note. He had seen the dark boat and thought no further.",
+        "Tu respuesta sale al mediodía. Diez minutos después, un pescador se acerca con la gorra en la mano. Él escribió la nota. Había visto el barco oscuro y no pensó más."
+      ],
+      "say": [
+        "june",
+        "Next time knock on the office door. I had coffee.",
+        "La próxima vez toque la puerta de la oficina. Tenía café."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "june",
+          "talk"
+        ],
+        [
+          "nia",
+          "think"
+        ]
+      ],
+      "props": [
+        "radio",
+        "book"
+      ],
+      "alt": [
+        "Captain June writes on a page while Nia listens to the radio.",
+        "La capitana June escribe en una hoja mientras Nia escucha la radio."
+      ],
+      "t": [
+        "Your answer goes out at noon. Some listeners still wonder what she did between 8:15 and 9:00, so June copies that page of the log and tapes it to the harbor door.",
+        "Tu respuesta sale al mediodía. Algunos oyentes todavía se preguntan qué hizo entre las 8:15 y las 9:00, así que June copia esa página del diario y la pega en la puerta del puerto."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "harbor",
+      "time": "day",
+      "cast": [
+        [
+          "yusuf",
+          "hold"
+        ],
+        [
+          "mateo",
+          "talk"
+        ]
+      ],
+      "props": [
+        "box",
+        "phone"
+      ],
+      "alt": [
+        "Yusuf drops a paper into the cookie tin. Mateo waves his phone.",
+        "Yusuf mete un papel en la lata de galletas. Mateo agita su teléfono."
+      ],
+      "t": [
+        "The note goes into the corrections tin. It is the first one. Then Mateo arrives out of breath.",
+        "La nota va a la lata de correcciones. Es la primera. Entonces llega Mateo sin aliento."
+      ],
+      "say": [
+        "mateo",
+        "My grandmother says we have the wrong time. She says she can prove it.",
+        "Mi abuela dice que tenemos mal la hora. Dice que puede probarlo."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "logbook",
+      "es": "diario de a bordo",
+      "def": [
+        "a book where a captain writes what happens each day",
+        "un libro donde un capitán escribe lo que pasa cada día"
+      ],
+      "pic": "book",
+      "ex": "The captain writes in her logbook every night."
+    },
+    {
+      "w": "battery",
+      "es": "batería",
+      "def": [
+        "a thing that stores electric power",
+        "una cosa que guarda energía eléctrica"
+      ],
+      "ex": "The battery in my phone is low."
+    },
+    {
+      "w": "trust",
+      "es": "confiar",
+      "def": [
+        "to believe that someone tells the truth",
+        "creer que alguien dice la verdad"
+      ],
+      "ex": "I trust my best friend."
+    }
+  ],
+  "home": {
+    "q": [
+      "Who do you call when you need a fact, not a guess?",
+      "¿A quién llama usted cuando necesita un dato y no una suposición?"
+    ],
+    "frame": "I call ___ because ___."
+  },
+  "item": "rope",
+  "sum": [
+    "A note says the captain was missing. Her log tells the rest of the story.",
+    "Una nota dice que la capitana no estaba. Su diario cuenta el resto de la historia."
+  ]
+}

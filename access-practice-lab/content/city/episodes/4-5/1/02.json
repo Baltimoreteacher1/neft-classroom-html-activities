@@ -1,0 +1,365 @@
+{
+  "id": "s1-02",
+  "band": "4-5",
+  "season": 1,
+  "n": 2,
+  "week": 1,
+  "title": [
+    "What Galleta dug up",
+    "Lo que desenterró Galleta"
+  ],
+  "klu": "narrate",
+  "domain": "Speaking",
+  "activity": "g35-s-a-lost-dog",
+  "open": [
+    {
+      "at": "river",
+      "time": "morning",
+      "cast": [
+        [
+          "mateo",
+          "hold"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "stone",
+        "dog",
+        "bucket"
+      ],
+      "alt": [
+        "Mateo brushes mud from a big stone. Yusuf watches the river.",
+        "Mateo le quita el lodo a una piedra grande. Yusuf mira el río."
+      ],
+      "t": [
+        "The stone is as big as a suitcase. Mateo washes it with river water, and more words come out of the mud.",
+        "La piedra es del tamaño de una maleta. Mateo la lava con agua del río, y salen más palabras del lodo."
+      ],
+      "say": [
+        "mateo",
+        "SAVE THE LAST LOAF FOR… The rest is gone!",
+        "SAVE THE LAST LOAF FOR… (Guarda el último pan para…) ¡Falta lo demás!"
+      ]
+    },
+    {
+      "at": "river",
+      "time": "morning",
+      "cast": [
+        [
+          "yusuf",
+          "point"
+        ],
+        [
+          "mateo",
+          "stand"
+        ]
+      ],
+      "props": [
+        "stone"
+      ],
+      "alt": [
+        "Yusuf points at the edge of the water. Mateo is nearby.",
+        "Yusuf señala la orilla del agua. Mateo está cerca."
+      ],
+      "t": [
+        "Yusuf puts a stick in the sand where the water ends. A minute later the stick is wet.",
+        "Yusuf clava un palo en la arena donde termina el agua. Un minuto después, el palo está mojado."
+      ],
+      "say": [
+        "yusuf",
+        "The river is coming up. It will cover the stone before lunch.",
+        "El río está subiendo. Va a tapar la piedra antes del almuerzo."
+      ]
+    },
+    {
+      "at": "river",
+      "time": "morning",
+      "cast": [
+        [
+          "mateo",
+          "talk"
+        ],
+        [
+          "yusuf",
+          "think"
+        ]
+      ],
+      "props": [
+        "phone",
+        "stone",
+        "dog"
+      ],
+      "alt": [
+        "Mateo holds a phone. Galleta the dog sits on the stone. Yusuf is nearby.",
+        "Mateo tiene un teléfono. La perra Galleta está sentada en la piedra. Yusuf está cerca."
+      ],
+      "t": [
+        "Doña Rosa has a strong cart and a long rope, but she is at the bakery. Mateo calls her and speaks so fast that she understands nothing.",
+        "Doña Rosa tiene un carrito fuerte y una cuerda larga, pero está en la panadería. Mateo la llama y habla tan rápido que ella no entiende nada."
+      ],
+      "say": [
+        "mateo",
+        "You tell my grandmother. Slowly.",
+        "Cuéntaselo tú a mi abuela. Despacio."
+      ]
+    }
+  ],
+  "task": {
+    "type": "choose",
+    "clip": [
+      "rosa",
+      "Good morning! I hear water and a dog. Yesterday a boy called and said only, It's big! I took him a pumpkin. Today, start at the beginning. Who found it, what was found, and what do you need from me?",
+      "¡Buenos días! Oigo agua y una perra. Ayer llamó un niño y solo dijo: ¡Es grande! Le llevé una calabaza. Hoy, empieza por el principio. ¿Quién la encontró, qué encontró y qué necesitan de mí?"
+    ],
+    "ask": [
+      "What went wrong with yesterday's call?",
+      "¿Qué salió mal en la llamada de ayer?"
+    ],
+    "options": [
+      {
+        "id": "a",
+        "t": [
+          "The boy spoke too quietly.",
+          "El niño habló muy bajito."
+        ],
+        "hint": [
+          "Listen for the words the boy said. Was the problem his voice?",
+          "Escucha las palabras que dijo el niño. ¿El problema fue su voz?"
+        ]
+      },
+      {
+        "id": "b",
+        "t": [
+          "The boy did not say what was big.",
+          "El niño no dijo qué era grande."
+        ],
+        "ok": true
+      },
+      {
+        "id": "c",
+        "t": [
+          "Doña Rosa had no pumpkins.",
+          "Doña Rosa no tenía calabazas."
+        ],
+        "hint": [
+          "Listen again: what did she take to him?",
+          "Escucha otra vez: ¿qué le llevó?"
+        ]
+      }
+    ],
+    "hint": [
+      "Listen for the boy's only words. Could you help him with those?",
+      "Escucha las únicas palabras del niño. ¿Podrías ayudarlo con eso?"
+    ]
+  },
+  "line": {
+    "mode": "speak",
+    "ask": [
+      "Tell Doña Rosa what Galleta did, what she found, and what you need now.",
+      "Cuéntale a doña Rosa qué hizo Galleta, qué encontró y qué necesitan ahora."
+    ],
+    "frame": "First Galleta ___. Then ___. Now we need ___.",
+    "bank": [
+      "dog",
+      "dug",
+      "stone",
+      "river",
+      "cart",
+      "rope"
+    ],
+    "min": 9,
+    "need": [
+      {
+        "id": "found",
+        "label": [
+          "what was found",
+          "qué se encontró"
+        ],
+        "any": [
+          "stone*",
+          "rock*",
+          "word*",
+          "sentence*"
+        ]
+      },
+      {
+        "id": "order",
+        "label": [
+          "what happened, in order",
+          "qué pasó, en orden"
+        ],
+        "any": [
+          "first",
+          "then",
+          "next",
+          "after",
+          "now",
+          "dug",
+          "dig*",
+          "found"
+        ]
+      },
+      {
+        "id": "need",
+        "label": [
+          "what you need from her",
+          "qué necesitas de ella"
+        ],
+        "any": [
+          "cart*",
+          "rope*",
+          "help",
+          "come",
+          "bring",
+          "pull*",
+          "carry",
+          "move"
+        ]
+      }
+    ],
+    "samples": {
+      "strong": "First Galleta dug in the mud. Then we found a stone. Now please bring your cart.",
+      "weak": "Galleta found a big stone."
+    },
+    "hint": [
+      "Think about the pumpkin. What must she know so she brings the right thing?",
+      "Piensa en la calabaza. ¿Qué debe saber para traer lo correcto?"
+    ]
+  },
+  "strong": [
+    {
+      "at": "river",
+      "time": "day",
+      "cast": [
+        [
+          "rosa",
+          "wave"
+        ],
+        [
+          "mateo",
+          "cheer"
+        ]
+      ],
+      "props": [
+        "cart",
+        "rope",
+        "stone"
+      ],
+      "alt": [
+        "Doña Rosa arrives with a cart and a rope. Mateo cheers.",
+        "Doña Rosa llega con un carrito y una cuerda. Mateo celebra."
+      ],
+      "t": [
+        "Doña Rosa comes down the path with the cart, the rope and flour on her nose. Three pulls, and the stone is out before the water reaches it.",
+        "Doña Rosa baja por el camino con el carrito, la cuerda y harina en la nariz. Tres jalones, y la piedra sale antes de que llegue el agua."
+      ]
+    }
+  ],
+  "weak": [
+    {
+      "at": "river",
+      "time": "day",
+      "cast": [
+        [
+          "rosa",
+          "think"
+        ],
+        [
+          "mateo",
+          "talk"
+        ]
+      ],
+      "props": [
+        "bag",
+        "dog",
+        "stone"
+      ],
+      "alt": [
+        "Doña Rosa holds a bag of dog biscuits. Galleta looks at the bag. Mateo is nearby.",
+        "Doña Rosa trae una bolsa de galletas para perro. Galleta mira la bolsa. Mateo está cerca."
+      ],
+      "t": [
+        "Doña Rosa comes with a bag of dog biscuits. Galleta is delighted. Then Doña Rosa sees the stone, says “Ah!” and goes back for the cart. Everyone's shoes get wet.",
+        "Doña Rosa llega con una bolsa de galletas para perro. Galleta está feliz. Luego doña Rosa ve la piedra, dice “¡Ah!” y vuelve por el carrito. A todos se les mojan los zapatos."
+      ]
+    }
+  ],
+  "end": [
+    {
+      "at": "bakery",
+      "time": "day",
+      "cast": [
+        [
+          "rosa",
+          "think"
+        ],
+        [
+          "mateo",
+          "stand"
+        ]
+      ],
+      "props": [
+        "stone",
+        "bread"
+      ],
+      "alt": [
+        "Doña Rosa touches the letters on the stone in her bakery. Mateo is nearby.",
+        "Doña Rosa toca las letras de la piedra en su panadería. Mateo está cerca."
+      ],
+      "t": [
+        "In the bakery, Doña Rosa puts her hand on the letters and goes quiet. She is almost never quiet.",
+        "En la panadería, doña Rosa pone la mano sobre las letras y se queda callada. Ella casi nunca se queda callada."
+      ],
+      "say": [
+        "rosa",
+        "I know how this one ends.",
+        "Yo sé cómo termina esta."
+      ]
+    }
+  ],
+  "words": [
+    {
+      "w": "rope",
+      "es": "cuerda",
+      "def": [
+        "a thick, strong string for pulling or tying",
+        "un cordel grueso y fuerte para jalar o amarrar"
+      ],
+      "pic": "rope",
+      "ex": "Pull the rope with me."
+    },
+    {
+      "w": "cover",
+      "es": "tapar",
+      "def": [
+        "to go over something so you cannot see it",
+        "ponerse encima de algo hasta que no se ve"
+      ],
+      "ex": "Snow can cover the road."
+    },
+    {
+      "w": "need",
+      "es": "necesitar",
+      "def": [
+        "when you must have something",
+        "cuando te hace falta algo"
+      ],
+      "ex": "I need a pencil."
+    }
+  ],
+  "home": {
+    "q": [
+      "Has anyone in your family found something by surprise? What was it?",
+      "¿Alguien de su familia encontró algo por sorpresa? ¿Qué era?"
+    ],
+    "frame": "We found ___ when ___."
+  },
+  "item": "rope",
+  "sum": [
+    "Galleta's stone is too heavy to carry. A clear phone call brings help from the bakery.",
+    "La piedra de Galleta pesa demasiado. Una llamada clara trae ayuda de la panadería."
+  ]
+}

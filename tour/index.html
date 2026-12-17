@@ -509,6 +509,7 @@ body.reader{overflow:auto}
     <div class="lbl">A guided journey through</div>
     <h1><span>The</span><span>Language</span><span>Page</span></h1>
     <p class="promise">English for school, in your language, K–8.</p>
+      <p id="week-tour" hidden style="margin-top:28px"><a class="btn amber" style="display:inline-flex;align-items:center;text-decoration:none" href="/access-practice-lab/path/4-5/tour?grades=3-5">See a week in one minute</a></p>
     <p class="host"><b>thelanguagepage.com</b>  ·  practice in listening, speaking, reading and writing</p>
     <button class="btn amber see-open" id="b-see">See it in action (1 minute)</button>
   </div>
@@ -1619,6 +1620,11 @@ if (!document.body.classList.contains("reader")) {
   setTimeout(() => fly(fitStop(startAt), { ms: 2200 }).then(() => enter(startAt)), 500);
 }
 }
+</script>
+<script type="module">
+// The one-minute week opens from the first stop once the grades 4–5 Path is on for everyone.
+import { pageFlag } from "/shared/flags/page-flag.js";
+if ((await pageFlag("season_path")) && (await pageFlag("season_path_g45"))) document.getElementById("week-tour").hidden = false;
 </script>
 </body>
 </html>
