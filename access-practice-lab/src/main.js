@@ -6,7 +6,6 @@
 //   /access-practice-lab/test/<id>
 // New: /tests, /road[/<week>], /family, /passport, /play?ids=…, /tools, and
 // ?grades=3-5|6-8 on any URL.
-import { storyLoadingHTML } from "./bridge-city/loading.js";
 import { brandName, brandTitle, onLanguagePage } from "./brand.js";
 import { isTeacherDevice, readAudience } from "./audience.js";
 import { installCalmFocus } from "./keep-in-view.js";
@@ -280,7 +279,11 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     .filter(Boolean)
     .map(decodeURIComponent);
   const q = new URLSearchParams(search);
-  const r = { view: "home", grades: q.get("grades") || q.get("band") || "", ...(q.has("gradeFocus") ? { gradeFocus: q.get("gradeFocus") } : {}) };
+  const r = {
+    view: "home",
+    grades: q.get("grades") || q.get("band") || "",
+    ...(q.has("gradeFocus") ? { gradeFocus: q.get("gradeFocus") } : {}),
+  };
   const [a, b, c, d] = parts;
   if (!a) {
     const mathBridge = readMathLanguageBridge(search);
@@ -292,7 +295,14 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   // WIDA Practice Tests: /wida-tests?cluster=, /wida-test/<cluster>/<domain|report|booklet|kinder> (src/wida/).
   if (a === "wida-tests") return { ...r, view: "wida-tests", cluster: q.get("cluster") || "" };
   if (a === "essentials")
-    return { ...r, view: a, id: b || "", sub: c || "", skill: q.get("skill") || "", q: Object.fromEntries(q) };
+    return {
+      ...r,
+      view: a,
+      id: b || "",
+      sub: c || "",
+      skill: q.get("skill") || "",
+      q: Object.fromEntries(q),
+    };
   if (a === "wida-test") return { ...r, view: "wida-test", cluster: b || "", domain: c || "" };
   if (a === "listen-for-clue") return { ...r, view: a, round: Number(q.get("round") || 0) };
   // Context Lab: /domain-lab[/<Domain>[/<taskId>]] (src/views/domain-lab.js).
@@ -300,26 +310,63 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   // Four-Domain Quest: /four-domains[/<questId>[/<stage>]] (src/views/four-domains.js).
   if (a === "four-domains") return { ...r, view: a, id: b || "", stage: c || "" };
   // Access Prep skill builders: /access-prep/<skill>/<set> (src/prep/view.js); /access-prep alone is the hub.
-  if (a === "access-prep") return { ...r, view: a, id: b || "", setId: c || "", tab: q.get("tab") || "" };
+  if (a === "access-prep")
+    return { ...r, view: a, id: b || "", setId: c || "", tab: q.get("tab") || "" };
   // TWR: /twr, /twr/<strategy>, /twr/<strategy>/<set> (src/views/twr.js, src/twr/view.js).
   if (a === "twr") return { ...r, view: a, id: b || "", setId: c || "" };
-  if (["goals", "demand", "teach-back", "claim-check", "lens", "content-studio", "can-do", "language-museum", "twr-labs", "content-bridge"].includes(a)) return { ...r, view: a, id: b || "" };
+  if (
+    [
+      "goals",
+      "demand",
+      "teach-back",
+      "claim-check",
+      "lens",
+      "content-studio",
+      "can-do",
+      "language-museum",
+      "twr-labs",
+      "content-bridge",
+    ].includes(a)
+  )
+    return { ...r, view: a, id: b || "" };
   if (a === "worlds") {
-    return { ...r, view: "worlds", id: b || "", worldId: b || "", missionId: c || "", tab: q.get("tab") || "" };
+    return {
+      ...r,
+      view: "worlds",
+      id: b || "",
+      worldId: b || "",
+      missionId: c || "",
+      tab: q.get("tab") || "",
+    };
   }
   if (a === "language-games") return { ...r, view: a, id: b || "", chapter: c || "" };
   // /simulations/<mission>[/<part>], /experience-builder[/<id>], /time-machine[/<tab>], /pathways/<id>[/<stage>]
   // /activity-studio[/new|/mine|/sample|/<id>] (the teacher studio) and /do/<id> (a published student activity).
-  if (a === "quick-builder" || a === "quick-set") return { ...r, view: a, id: b || "", sub: c || "" };
+  if (a === "quick-builder" || a === "quick-set")
+    return { ...r, view: a, id: b || "", sub: c || "" };
   // Bridge City: /path/<k-1|2-3|4-5|6-8>[/<episode or room>[/<id>]] (src/views/city-path.js). Bare /path is My Language Path.
   if (a === "path" && /^(?:k-1|2-3|4-5|6-8)$/.test(b || ""))
-    return { ...r, grades: pathGrade(b, r.grades), view: "city-path", band: b, room: c || "", id: d || "" };
+    return {
+      ...r,
+      grades: pathGrade(b, r.grades),
+      view: "city-path",
+      band: b,
+      room: c || "",
+      id: d || "",
+    };
   if (a === "learning-path") return { ...r, view: a };
   if (a === "teacher-experience") return { ...r, view: a, id: b || "" };
   if (a === "activity-studio" || a === "do")
     return { ...r, view: a, id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (["simulations", "experience-builder", "time-machine", "pathways"].includes(a))
-    return { ...r, view: a, id: b || "", sub: c || "", tab: q.get("tab") || "", q: Object.fromEntries(q) };
+    return {
+      ...r,
+      view: a,
+      id: b || "",
+      sub: c || "",
+      tab: q.get("tab") || "",
+      q: Object.fromEntries(q),
+    };
   if (a === "language-studios")
     return { ...r, view: a, id: b || "", mathBridge: readMathLanguageBridge(search) };
   if (a === "reading-path") return { ...r, view: a, id: b || "", sub: c || "" };
@@ -332,14 +379,15 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "partner") return { ...r, view: "partner" };
   if (a === "task-packs") return { ...r, view: "task-packs", id: b || "", sub: c || "" };
   if (a === "vocab-sets") return { ...r, view: "vocab-sets", id: b || "", sub: c || "" };
-  if (a === "print-studio") return { ...r, view: "book-studio", id: "templates", sub: "", printStudio: true };
-  if (a === "learn-cycle") return { ...r, view: a, id: b || "", sub: c || "", q: Object.fromEntries(q) };
+  if (a === "print-studio")
+    return { ...r, view: "book-studio", id: "templates", sub: "", printStudio: true };
+  if (a === "learn-cycle")
+    return { ...r, view: a, id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (a === "science-of-reading" && b === "lesson")
     return { ...r, view: a, id: "lesson", lessonId: c || "" };
   if (a === "science-of-reading" && b === "subject-reading")
     return { ...r, view: "subject-reading", id: c || "" };
-  if (a === "subject-reading")
-    return { ...r, view: "subject-reading", id: b || "" };
+  if (a === "subject-reading") return { ...r, view: "subject-reading", id: b || "" };
   if (a === "vocab-curriculum")
     return { ...r, view: "vocab-curriculum", id: b || "", lessonId: c || "" };
   // Vocabulary ecosystem: My Living Dictionary, Reading Studio and the two teacher programs.
@@ -353,18 +401,129 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     return { ...r, view: "vocab-academy", path: parts.slice(1), q: Object.fromEntries(q) };
   if (a === "vocabulary" && b === "mastery")
     return { ...r, view: "vocab-curriculum", id: c || "", lessonId: d || "" };
-  if (a === "future-language" && b === "quick") return { ...r, view: "future-quick", pick: q.get("pick") || "" };
+  if (a === "future-language" && b === "quick")
+    return { ...r, view: "future-quick", pick: q.get("pick") || "" };
   if (a === "future-language")
-    return { ...r, view: "future-language", system: b || "", id: c || "", missionId: c || "", tab: q.get("tab") || "", door: q.get("door") || "", tier: q.get("tier") || "", show: q.get("show") || "", find: { skill: q.get("skill"), time: q.get("time"), subject: q.get("subject") } };
+    return {
+      ...r,
+      view: "future-language",
+      system: b || "",
+      id: c || "",
+      missionId: c || "",
+      tab: q.get("tab") || "",
+      door: q.get("door") || "",
+      tier: q.get("tier") || "",
+      show: q.get("show") || "",
+      find: { skill: q.get("skill"), time: q.get("time"), subject: q.get("subject") },
+    };
   if (a === "grammar") return { ...r, view: a, id: b || "", sub: c || "" };
-  if (["learn", "reality", "exhibition", "tests", "family", "passport", "tools", "library", "missions", "mission", "conversation", "construction", "evidence", "growth", "speak", "task-packs", "write", "detective", "launch", "launch-studio", "teacher-launch", "lesson-builder", "classroom", "vocabulary", "lingua", "flashcards", "stories", "ladder", "puzzles", "publisher-demo", "games", "assess", "path", "scaffold", "move", "science-of-reading", "language-studios", "sor", "early", "reader", "access-prep", "ready-plan", "explore", "language-labs", "communication", "choice-boards", "talk-table", "bridge", "architect", "simulator", "radar", "family-bridge", "skill-arcade", "dialogue-studio", "review-spanish", "independence", "puente", "say-it-right", "talk-worlds", "labs-sim", "language-galaxy", "lesson-scanner", "partner-talk", "story-bridge", "test-rehearsal", "sentence-lab", "word-hunt", "growth-story", "efficacy"].includes(a)) {
-    return { ...r, view: a, id: b || "", missionId: b || "", scenarioId: b || "", tab: q.get("tab") || "" };
+  if (
+    [
+      "learn",
+      "reality",
+      "exhibition",
+      "tests",
+      "family",
+      "passport",
+      "tools",
+      "library",
+      "missions",
+      "mission",
+      "conversation",
+      "construction",
+      "evidence",
+      "growth",
+      "speak",
+      "task-packs",
+      "write",
+      "detective",
+      "launch",
+      "launch-studio",
+      "teacher-launch",
+      "lesson-builder",
+      "classroom",
+      "vocabulary",
+      "lingua",
+      "flashcards",
+      "stories",
+      "ladder",
+      "puzzles",
+      "publisher-demo",
+      "games",
+      "assess",
+      "path",
+      "scaffold",
+      "move",
+      "science-of-reading",
+      "language-studios",
+      "sor",
+      "early",
+      "reader",
+      "access-prep",
+      "ready-plan",
+      "explore",
+      "language-labs",
+      "communication",
+      "choice-boards",
+      "talk-table",
+      "bridge",
+      "architect",
+      "simulator",
+      "radar",
+      "family-bridge",
+      "skill-arcade",
+      "dialogue-studio",
+      "review-spanish",
+      "independence",
+      "puente",
+      "say-it-right",
+      "talk-worlds",
+      "labs-sim",
+      "language-galaxy",
+      "lesson-scanner",
+      "partner-talk",
+      "story-bridge",
+      "test-rehearsal",
+      "sentence-lab",
+      "word-hunt",
+      "growth-story",
+      "efficacy",
+    ].includes(a)
+  ) {
+    return {
+      ...r,
+      view: a,
+      id: b || "",
+      missionId: b || "",
+      scenarioId: b || "",
+      tab: q.get("tab") || "",
+    };
   }
   if (a === "snap-a-page") return { ...r, view: a };
   if (a === "captions")
-    return { ...r, view: b === "teacher" ? "captions-teacher" : b === "family-message" ? "captions-family" : "captions", id: b || "" };
+    return {
+      ...r,
+      view:
+        b === "teacher"
+          ? "captions-teacher"
+          : b === "family-message"
+            ? "captions-family"
+            : "captions",
+      id: b || "",
+    };
   if (a === "class")
-    return { ...r, view: b === "quiz" ? "class-quiz" : b === "quest" ? "class-quest" : b === "teacher" ? "class-teacher" : "class", id: b || "" };
+    return {
+      ...r,
+      view:
+        b === "quiz"
+          ? "class-quiz"
+          : b === "quest"
+            ? "class-quest"
+            : b === "teacher"
+              ? "class-teacher"
+              : "class",
+      id: b || "",
+    };
   if (a === "start")
     return {
       ...r,
@@ -379,38 +538,93 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     };
   if (a === "family-start") return { ...r, view: "family-start", pick: q.get("pick") || "" };
   if (a === "subjects") return { ...r, view: "subjects", id: b || "" };
-  if (a === "students") return { ...r, view: "students", pick: q.get("pick") || "", skill: q.get("skill") || "", support: q.get("support") || "" };
-  if (a === "practice-together") return { ...r, view: "practice-together", id: b || "", step: q.get("step") || "" };
+  if (a === "students")
+    return {
+      ...r,
+      view: "students",
+      pick: q.get("pick") || "",
+      skill: q.get("skill") || "",
+      support: q.get("support") || "",
+    };
+  if (a === "practice-together")
+    return { ...r, view: "practice-together", id: b || "", step: q.get("step") || "" };
   if (a === "privacy" || a === "accessibility") return { ...r, view: a };
   if (a === "method") return { ...r, view: "method" };
-  if (a === "site-guide") return { ...r, view: "site-guide", id: b || "", audience: q.get("for") || "", q: q.get("q") || "" };
+  if (a === "site-guide")
+    return {
+      ...r,
+      view: "site-guide",
+      id: b || "",
+      audience: q.get("for") || "",
+      q: q.get("q") || "",
+    };
   if (a === "arena") return { ...r, view: "arena", id: b || "" };
   if (a === "talk-characters") return { ...r, view: "talk-characters", id: b || "" };
   if (a === "mentor") return { ...r, view: "mentor", id: b || "", sub: c || "" };
   if (a === "sentences") return { ...r, view: "sentences", id: b || "", sub: c || "" };
-  if (a === "voice") return { ...r, view: "voice", id: b || "", sub: c || "", tab: q.get("tab") || "" };
+  if (a === "voice")
+    return { ...r, view: "voice", id: b || "", sub: c || "", tab: q.get("tab") || "" };
   if (a === "wordlab") return { ...r, view: "wordlab", id: b || "", sub: c || "" };
   if (a === "scenarios") return { ...r, view: "scenarios", id: b || "" };
   if (a === "pairs" || a === "scenes") return { ...r, view: a, id: "" };
   if (a === "city") return { ...r, view: "city", id: b || "", missionId: c || "" };
   if (a === "quest") return { ...r, view: "quest", id: b || "", sub: c || "" };
   // Math Literacy Studio (teachers): /math-literacy[/teach|create|support|search|skill/<id>|resource/<id>/<type>|learn/<id>/<engine>|play/<id>/<game>|tool/<id>|family/<id>|progressions|collections|guide]
-  if (a === "math-literacy") return { ...r, view: "math-literacy", id: b || "", sub: c || "", sub2: d || "" };
+  if (a === "math-literacy")
+    return { ...r, view: "math-literacy", id: b || "", sub: c || "", sub2: d || "" };
   if (a === "styleguide") return { ...r, view: "styleguide", id: "" };
   if (a === "supports") return { ...r, view: "supports", id: "" };
   if (a === "newsroom") return { ...r, view: "newsroom", id: b || "", tab: q.get("step") || "" };
   if (a === "warmup") return { ...r, view: "warmup", id: b || "", date: q.get("date") || "" };
-  if (a === "search") return { ...r, view: "search", id: b || "", q: q.get("q") || "", kind: q.get("kind") || "", all: q.get("all") || "" };
-  if (a === "adventures") return { ...r, view: "adventures", id: b || "", worldId: b || "", missionId: c || "", scene: q.get("scene") || "" };
-  if (a === "daily-discovery") return { ...r, grades: q.has("choose") && !q.get("grades") ? "" : r.grades, view: "daily-discovery", id: b || "" };
-  if (a === "art-museum") return { ...r, view: "art-museum", id: b || "", sub: c || "", tab: q.get("task") || "", step: q.get("step") || "" };
-  if (a === "museum") return { ...r, grades: q.has("choose") && !q.get("grades") ? "" : r.grades, view: "museum", id: b || "" };
-  if (a === "curiosity") return { ...r, view: "curiosity", id: b || "", sub: c || "", q: Object.fromEntries(q) };
+  if (a === "search")
+    return {
+      ...r,
+      view: "search",
+      id: b || "",
+      q: q.get("q") || "",
+      kind: q.get("kind") || "",
+      all: q.get("all") || "",
+    };
+  if (a === "adventures")
+    return {
+      ...r,
+      view: "adventures",
+      id: b || "",
+      worldId: b || "",
+      missionId: c || "",
+      scene: q.get("scene") || "",
+    };
+  if (a === "daily-discovery")
+    return {
+      ...r,
+      grades: q.has("choose") && !q.get("grades") ? "" : r.grades,
+      view: "daily-discovery",
+      id: b || "",
+    };
+  if (a === "art-museum")
+    return {
+      ...r,
+      view: "art-museum",
+      id: b || "",
+      sub: c || "",
+      tab: q.get("task") || "",
+      step: q.get("step") || "",
+    };
+  if (a === "museum")
+    return {
+      ...r,
+      grades: q.has("choose") && !q.get("grades") ? "" : r.grades,
+      view: "museum",
+      id: b || "",
+    };
+  if (a === "curiosity")
+    return { ...r, view: "curiosity", id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (a === "book-studio") return { ...r, view: "book-studio", id: b || "", sub: c || "" };
   if (a === "portfolio") return { ...r, view: "portfolio", id: b || "", mode: q.get("view") || "" };
   if (a === "collection") return { ...r, view: "collection", id: b || "" };
   if (a === "offline") return { ...r, view: "offline" };
-  if (a === "units" || a === "guided-units") return { ...r, view: a, id: b || "", sub: c || "", tab: q.get("tab") || "" };
+  if (a === "units" || a === "guided-units")
+    return { ...r, view: a, id: b || "", sub: c || "", tab: q.get("tab") || "" };
   if (a === "journey") return { ...r, view: "journey", id: b || "", rest: parts.slice(1) };
   if (a === "diagnostic") return { ...r, view: "diagnostic", domain: b || "" };
   if (a === "road") return { ...r, view: "road", week: Number(b) || 0 };
@@ -426,7 +640,8 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     };
   // A shared practice set and its completion code (/set?v=1&ids=…, /set/done?…): src/views/set.js.
   if (a === "set") return { ...r, view: "set", id: b || "" };
-  if (a === "session-done") return { ...r, view: "session-done", sessionId: b || q.get("sid") || "" };
+  if (a === "session-done")
+    return { ...r, view: "session-done", sessionId: b || q.get("sid") || "" };
   const domain = DOMAINS.find((dom) => dom.toLowerCase() === a.toLowerCase());
   if (!domain) return { ...r, notFound: true };
   if (domain === "Model-Test") {
@@ -441,8 +656,18 @@ export function parseRoute(pathname = location.pathname, search = location.searc
 
 // Pages under the lab that are real files, not app routes: a click on a link to one is a normal navigation.
 // Keep this list in step with functions/access-practice-lab/[[path]].js and the shell rule in sw.js.
-const STATIC_PAGES = ["printables/", "videos/", "family-tour", "audio-practice/", "arcade", "future-language/worldquest", "living-evidence", "prototypes/"];
-export const isStaticPage = (pathname) => STATIC_PAGES.some((p) => pathname.startsWith(`${BASE}/${p}`));
+const STATIC_PAGES = [
+  "printables/",
+  "videos/",
+  "family-tour",
+  "audio-practice/",
+  "arcade",
+  "future-language/worldquest",
+  "living-evidence",
+  "prototypes/",
+];
+export const isStaticPage = (pathname) =>
+  STATIC_PAGES.some((p) => pathname.startsWith(`${BASE}/${p}`));
 
 /**
  * A deploy renames the lab's code files, so a tab opened before it asks for files that are gone and the next activity
@@ -451,7 +676,12 @@ export const isStaticPage = (pathname) => STATIC_PAGES.some((p) => pathname.star
  */
 function reloadForNewBuild(error) {
   if (navigator.onLine === false) return false;
-  if (!/dynamically imported module|importing a module script failed|error loading dynamically/i.test(String(error?.message))) return false;
+  if (
+    !/dynamically imported module|importing a module script failed|error loading dynamically/i.test(
+      String(error?.message),
+    )
+  )
+    return false;
   const key = "lab:new-build-reload";
   try {
     if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 60000) return false;
@@ -534,19 +764,26 @@ export function navigate(path, { replace = false, inPlace = false, keepScroll = 
   if (target === here && !replace) return render({ keepFocus: false });
   // A link to the page the learner just came from (Back to hub, breadcrumb, Home) is Back, not a new page.
   // Pushing it would stack A > B > A, so Back would bounce between the two and never leave them.
-  if (!replace && !url.hash && history.state?.from === target && history.length > 1) return history.back();
+  if (!replace && !url.hash && history.state?.from === target && history.length > 1)
+    return history.back();
   // Remember where the learner was on this page so Back returns them there, not to the top.
   if (!replace) history.replaceState({ ...history.state, scrollY: window.scrollY }, "");
-  history[replace ? "replaceState" : "pushState"](replace ? { ...history.state } : { from: here }, "", target + url.hash);
+  history[replace ? "replaceState" : "pushState"](
+    replace ? { ...history.state } : { from: here },
+    "",
+    target + url.hash,
+  );
   if (inPlace || keepScroll) return render({ keepFocus: true, inPlace: true });
   // Moving between Museum pages (door, room, lobby) zooms through a View Transition where the browser has one.
   // Reduced motion, or no support, gets the plain render: same result, no animation.
-  const museumMove = /\/museum(\/|$)/.test(here.split("?")[0]) || /\/museum(\/|$)/.test(url.pathname);
+  const museumMove =
+    /\/museum(\/|$)/.test(here.split("?")[0]) || /\/museum(\/|$)/.test(url.pathname);
   // Bridge City (flag memorable_polish sets data-bc-vt) slides city, district and episode the same way, and never under calm motion.
   const cityMove =
     document.documentElement.dataset.bcVt === "on" &&
     !document.documentElement.hasAttribute("data-a11y-motion") &&
-    (/\/path\/(k-1|2-3|4-5|6-8)(\/|$)/.test(here.split("?")[0]) || /\/path\/(k-1|2-3|4-5|6-8)(\/|$)/.test(url.pathname));
+    (/\/path\/(k-1|2-3|4-5|6-8)(\/|$)/.test(here.split("?")[0]) ||
+      /\/path\/(k-1|2-3|4-5|6-8)(\/|$)/.test(url.pathname));
   if (
     (museumMove || cityMove) &&
     typeof document.startViewTransition === "function" &&
@@ -594,9 +831,13 @@ function focusKey(el) {
   }
   // Any other control the studios render: key it by its first data-* attribute (and value) so keyboard
   // and screen-reader users keep their place after a re-render instead of landing on <body>.
-  const dataAttr = [...(el.attributes || [])].find((a) => a.name.startsWith("data-") && !["data-nsr-ignore", "data-stage"].includes(a.name));
+  const dataAttr = [...(el.attributes || [])].find(
+    (a) => a.name.startsWith("data-") && !["data-nsr-ignore", "data-stage"].includes(a.name),
+  );
   if (dataAttr && el.matches?.("button, input, select, textarea, a")) {
-    const value = dataAttr.value ? `[${dataAttr.name}="${CSS.escape(dataAttr.value)}"]` : `[${dataAttr.name}]`;
+    const value = dataAttr.value
+      ? `[${dataAttr.name}="${CSS.escape(dataAttr.value)}"]`
+      : `[${dataAttr.name}]`;
     if (document.querySelectorAll(value).length === 1) return value;
   }
   if (el.name && el.value != null && (el.type === "radio" || el.type === "checkbox"))
@@ -605,15 +846,31 @@ function focusKey(el) {
   return null;
 }
 
-async function render({ keepFocus = false, scroll = false, restoreY = null, inPlace = false } = {}) {
+async function render({
+  keepFocus = false,
+  scroll = false,
+  restoreY = null,
+  inPlace = false,
+} = {}) {
   const token = ++app.rendering;
   const route = parseRoute();
   // Normalize case-insensitive domain paths (/listening -> /Listening, etc.) in the address bar.
   if (route.domain) {
-    const segs = location.pathname.replace(new RegExp(`^${BASE}/?`), "").split("/").filter(Boolean);
-    if (segs[0] && segs[0] !== route.domain && segs[0].toLowerCase() === route.domain.toLowerCase()) {
+    const segs = location.pathname
+      .replace(new RegExp(`^${BASE}/?`), "")
+      .split("/")
+      .filter(Boolean);
+    if (
+      segs[0] &&
+      segs[0] !== route.domain &&
+      segs[0].toLowerCase() === route.domain.toLowerCase()
+    ) {
       segs[0] = route.domain;
-      history.replaceState(history.state, "", `${BASE}/${segs.join("/")}${location.search}${location.hash}`);
+      history.replaceState(
+        history.state,
+        "",
+        `${BASE}/${segs.join("/")}${location.search}${location.hash}`,
+      );
     }
   }
   // The old Practice Together walkthrough is retired: every family entry point opens the one Family Tour.
@@ -639,8 +896,10 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   {
     const ask = readLabQuery(location.search);
     const patch = {};
-    if (ask.lang && ask.lang !== app.prefs.lang) Object.assign(patch, { lang: ask.lang, langChosen: true });
-    if (ask.tier && route.view !== "games") patch.tiers = Object.fromEntries(LAB_DOMAINS.map((d) => [d, supportOfTier(ask.tier)]));
+    if (ask.lang && ask.lang !== app.prefs.lang)
+      Object.assign(patch, { lang: ask.lang, langChosen: true });
+    if (ask.tier && route.view !== "games")
+      patch.tiers = Object.fromEntries(LAB_DOMAINS.map((d) => [d, supportOfTier(ask.tier)]));
     if (Object.keys(patch).length) app.prefs = setPrefs(patch);
   }
   app.route = route;
@@ -662,7 +921,10 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   if (route.grades && normalizeBand(route.grades) === app.band && app.prefs.band !== app.band)
     app.prefs = setPrefs({ band: app.band });
   // A shared link may name a grade focus (?gradeFocus=7, or =all); it is remembered like ?grades=.
-  if (namesGradeFocus(route.gradeFocus) && normalizeGradeFocus(route.gradeFocus) !== app.prefs.gradeFocus)
+  if (
+    namesGradeFocus(route.gradeFocus) &&
+    normalizeGradeFocus(route.gradeFocus) !== app.prefs.gradeFocus
+  )
     app.prefs = setPrefs({ gradeFocus: normalizeGradeFocus(route.gradeFocus) });
   const root = $("#app");
   // A lazy route can take more than one frame on a cold cache. Remove the previous screen
@@ -675,7 +937,13 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     if (scroll && restoreY == null) window.scrollTo({ top: 0, behavior: "instant" });
     root.setAttribute("aria-busy", "true");
     const loadingText = i18nFor(ctx).S("Loading…", "Cargando…");
-    root.innerHTML = document.documentElement.dataset.bcVt === "on" && route.view === "city-path" ? storyLoadingHTML(loadingText) : `<div class="panel route-loading" role="status"><p>${loadingText}</p></div>`;
+    // The drawn bridge loads only on the Bridge City route, so it is not preloaded on every page.
+    if (document.documentElement.dataset.bcVt === "on" && route.view === "city-path") {
+      const { storyLoadingHTML } = await import("./bridge-city/loading.js");
+      root.innerHTML = storyLoadingHTML(loadingText);
+    } else {
+      root.innerHTML = `<div class="panel route-loading" role="status"><p>${loadingText}</p></div>`;
+    }
   }
   const fk = keepFocus ? focusKey(document.activeElement) : null;
   let out;
@@ -686,7 +954,14 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     // Home with no ?grades= is the grade chooser (views/home.js), whatever band this device last used.
     const chooser = route.view === "home" && !route.grades;
     const gated = !chooser && isEarlyBand(app.band) && !earlyCanOpen(route);
-    view = gated ? { render: (c) => earlyGateHTML(c, i18nFor(c)) } : await loadView(isEarlyBand(app.band) && ((route.view === "home" && !chooser) || (route.view === "family" && !route.id)) ? "early" : route.view);
+    view = gated
+      ? { render: (c) => earlyGateHTML(c, i18nFor(c)) }
+      : await loadView(
+          isEarlyBand(app.band) &&
+            ((route.view === "home" && !chooser) || (route.view === "family" && !route.id))
+            ? "early"
+            : route.view,
+        );
     if (token !== app.rendering) return;
     if (view !== app.view) {
       stopSpeech();
@@ -701,7 +976,9 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     app.view = view;
     out = {
       title: "Something went wrong",
-      html: raw(`<section class="panel error-panel empty-state"><img src="${ART}/empty.svg" width="480" height="300" alt="" /><h1>We could not load this page.</h1><p>Check your internet connection, then try again.</p>${navigator.onLine === false ? `<p>You are offline, and this page is not saved on this device. / Estás sin internet y esta página no está guardada en este dispositivo.</p><p><a class="btn btn-primary" href="${BASE}/offline">My offline packs / Mis paquetes sin internet</a></p>` : ""}<p><a class="btn btn-primary" href="${BASE}/">Go to the lab home</a></p></section>`),
+      html: raw(
+        `<section class="panel error-panel empty-state"><img src="${ART}/empty.svg" width="480" height="300" alt="" /><h1>We could not load this page.</h1><p>Check your internet connection, then try again.</p>${navigator.onLine === false ? `<p>You are offline, and this page is not saved on this device. / Estás sin internet y esta página no está guardada en este dispositivo.</p><p><a class="btn btn-primary" href="${BASE}/offline">My offline packs / Mis paquetes sin internet</a></p>` : ""}<p><a class="btn btn-primary" href="${BASE}/">Go to the lab home</a></p></section>`,
+      ),
     };
   }
   if (token !== app.rendering) return;
@@ -716,9 +993,20 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     // A same-page anchor (#section) stays bare: adding ?grades= would turn it into a reload of this page.
     if (link.getAttribute("href").startsWith("#")) continue;
     const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || !url.pathname.startsWith(`${BASE}/`) || /\.[a-z0-9]+$/i.test(url.pathname) || isStaticPage(url.pathname)) continue;
+    if (
+      url.origin !== location.origin ||
+      !url.pathname.startsWith(`${BASE}/`) ||
+      /\.[a-z0-9]+$/i.test(url.pathname) ||
+      isStaticPage(url.pathname)
+    )
+      continue;
     // The home link stays bare so returning home always opens the grade chooser.
-    if (!url.searchParams.has("grades") && !url.searchParams.has("choose") && url.pathname !== `${BASE}/`) url.searchParams.set("grades", app.band);
+    if (
+      !url.searchParams.has("grades") &&
+      !url.searchParams.has("choose") &&
+      url.pathname !== `${BASE}/`
+    )
+      url.searchParams.set("grades", app.band);
     const mode = new URLSearchParams(location.search).get("mode");
     if (mode && !url.searchParams.has("mode")) url.searchParams.set("mode", mode);
     link.href = url.pathname + url.search + url.hash;
@@ -726,7 +1014,8 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   document.title = brandTitle(out.title);
   document.body.dataset.labView = route.view;
   // A view may ask for activity chrome: brand, one language control and the page's own return link.
-  if (out.chrome === "activity" || out.chrome === "stage") document.body.dataset.labChrome = out.chrome;
+  if (out.chrome === "activity" || out.chrome === "stage")
+    document.body.dataset.labChrome = out.chrome;
   else delete document.body.dataset.labChrome;
   document.body.dataset.labBand = app.band;
   document.body.dataset.labRegister = registerFor(route.view);
@@ -737,54 +1026,83 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   mountCreateEntry(route);
   mountPageDownload(root, route);
   view.mount?.(root, ctx);
-  void import("./my-level-strip.js").then(({ mountLevelStrip }) => token === app.rendering && mountLevelStrip(root, i18nFor(ctx), route));
+  void import("./my-level-strip.js").then(
+    ({ mountLevelStrip }) => token === app.rendering && mountLevelStrip(root, i18nFor(ctx), route),
+  );
   // Bridge City word hunt (flag memorable_hidden_words): its own layer beside the activity, never inside it. Off: nothing loads.
-  if (route.view === "activity") void import("./bridge-city/load.js").then(async (l) => (await l.momentFlags(location.search)).memorable_hidden_words && token === app.rendering && (await import("./bridge-city/hidden-ui.js")).mountHidden(root, ctx)).catch(() => {});
+  if (route.view === "activity")
+    void import("./bridge-city/load.js")
+      .then(
+        async (l) =>
+          (await l.momentFlags(location.search)).memorable_hidden_words &&
+          token === app.rendering &&
+          (await import("./bridge-city/hidden-ui.js")).mountHidden(root, ctx),
+      )
+      .catch(() => {});
   syncVoiceMics(root);
   mountTeacherLayer(root, route, () => token === app.rendering);
   if (
     !document.body.dataset.labChrome &&
     !document.documentElement.classList.contains("is-framed") &&
     window === window.top &&
-    /^(?:thelanguagepage\.com|www\.thelanguagepage\.com|localhost|127\.0\.0\.1)$/.test(location.hostname)
+    /^(?:thelanguagepage\.com|www\.thelanguagepage\.com|localhost|127\.0\.0\.1)$/.test(
+      location.hostname,
+    )
   ) {
-    void import("/lp/assets/luma/entry.js").then(({ lumaEntry }) => {
-      if (token !== app.rendering) return;
-      const entry = lumaEntry(location.pathname, { lang: app.prefs.lang, grades: route.grades });
-      if (!entry) return;
-      const container = document.createElement("p");
-      container.className = "panel";
-      const link = document.createElement("a");
-      link.className = "btn";
-      link.dataset.lumaHandoff = "";
-      link.href = entry.href;
-      link.textContent = app.prefs.lang === "es" ? entry.es : entry.en;
-      container.append(link);
-      const near = route.view === "family-start" ? root.querySelector(".fs-more-list")
-        : route.view === "home" ? root.querySelector("#lphFront, .ll-hero") : null;
-      if (near && route.view === "family-start") near.append(container);
-      else if (near) near.after(container);
-      else root.append(container);
-    }).catch(() => {});
+    void import("/lp/assets/luma/entry.js")
+      .then(({ lumaEntry }) => {
+        if (token !== app.rendering) return;
+        const entry = lumaEntry(location.pathname, { lang: app.prefs.lang, grades: route.grades });
+        if (!entry) return;
+        const container = document.createElement("p");
+        container.className = "panel";
+        const link = document.createElement("a");
+        link.className = "btn";
+        link.dataset.lumaHandoff = "";
+        link.href = entry.href;
+        link.textContent = app.prefs.lang === "es" ? entry.es : entry.en;
+        container.append(link);
+        const near =
+          route.view === "family-start"
+            ? root.querySelector(".fs-more-list")
+            : route.view === "home"
+              ? root.querySelector("#lphFront, .ll-hero")
+              : null;
+        if (near && route.view === "family-start") near.append(container);
+        else if (near) near.after(container);
+        else root.append(container);
+      })
+      .catch(() => {});
   }
   void import("./scaffold/baseline.js").then((m) => m.enable()).catch(() => {});
   void maybeHydrateBcpssLab(root);
   applyFolds(root);
   if (fk) {
-    const target = root.querySelector(fk)
-      || (inPlace ? document.querySelector(fk) : null)
-      || root.querySelector(".feedback, .saved-note")
-      || root.querySelector("[data-check]")
-      || root.querySelector("h1");
+    const target =
+      root.querySelector(fk) ||
+      (inPlace ? document.querySelector(fk) : null) ||
+      root.querySelector(".feedback, .saved-note") ||
+      root.querySelector("[data-check]") ||
+      root.querySelector("h1");
     if (target && !target.matches("button, input, select, textarea, a[href]")) target.tabIndex = -1;
     target?.focus({ preventScroll: true });
     // New feedback that renders below the screen is moved up just enough to read; nothing else scrolls.
-    const note = target?.matches(".feedback, .saved-note") ? target : fk.startsWith("[data-check") ? root.querySelector(".feedback, .saved-note") : null;
+    const note = target?.matches(".feedback, .saved-note")
+      ? target
+      : fk.startsWith("[data-check")
+        ? root.querySelector(".feedback, .saved-note")
+        : null;
     const box = note?.getBoundingClientRect();
     if (box && box.top > 0 && box.bottom > innerHeight)
-      note.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      note.scrollIntoView({
+        block: "nearest",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
   } else if (!keepFocus) {
-    const hashTarget = scroll && location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const hashTarget =
+      scroll && location.hash
+        ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
+        : null;
     if (restoreY != null) window.scrollTo({ top: restoreY, behavior: "instant" });
     else if (hashTarget) hashTarget.scrollIntoView({ block: "start" });
     else if (scroll) window.scrollTo({ top: 0, behavior: "instant" });
@@ -793,7 +1111,9 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     // A view can name what a keyboard user should meet first ([data-focus-first]: the home page's Start Here cards
     // sit above its heading); otherwise the heading.
     if (!framed || document.hasFocus())
-      (root.querySelector("[data-focus-first]") || root.querySelector("h1"))?.focus({ preventScroll: true });
+      (root.querySelector("[data-focus-first]") || root.querySelector("h1"))?.focus({
+        preventScroll: true,
+      });
   }
 }
 
@@ -804,16 +1124,25 @@ function refinePlatformBar(route) {
   if (!bar) return;
   if (!bar.dataset.roleClickBound) {
     bar.dataset.roleClickBound = "1";
-    bar.addEventListener("click", (e) => {
-      if (e.target.closest?.("[data-tlp-role-btn]")) roleManuallyPicked = true;
-    }, true);
+    bar.addEventListener(
+      "click",
+      (e) => {
+        if (e.target.closest?.("[data-tlp-role-btn]")) roleManuallyPicked = true;
+      },
+      true,
+    );
   }
   // Prevent contradictory active state: Row 1 shows Students active while Row 2 highlights Teacher.
   const top = currentTop(route);
   // Only when no hub door was remembered: a visitor who came through the Teacher or Family door keeps that role on
   // student pages (src/platform/role.js: switch choice, then door, then Student; tools/access-role-default-e2e.mjs).
   const doorRole = ["teacher", "family"].includes(readAudience());
-  if (!roleManuallyPicked && !doorRole && top === "students" && registerFor(route?.view) === "student") {
+  if (
+    !roleManuallyPicked &&
+    !doorRole &&
+    top === "students" &&
+    registerFor(route?.view) === "student"
+  ) {
     const teacherBtn = bar.querySelector('[data-tlp-role-btn="teacher"]');
     const studentBtn = bar.querySelector('[data-tlp-role-btn="student"]');
     if (teacherBtn?.getAttribute("aria-pressed") === "true" && studentBtn) {
@@ -825,7 +1154,9 @@ function refinePlatformBar(route) {
   }
   // Mobile collapsible toggle so phones don't stack extra rows above <h1>.
   if (!bar.querySelector(".tlp-bar-toggle")) {
-    const activeRole = bar.querySelector('[data-tlp-role-btn][aria-pressed="true"]')?.textContent?.trim() || "Student";
+    const activeRole =
+      bar.querySelector('[data-tlp-role-btn][aria-pressed="true"]')?.textContent?.trim() ||
+      "Student";
     const l1Select = bar.querySelector("#tlpGlobalL1");
     const activeL1 = l1Select?.selectedOptions?.[0]?.textContent?.trim() || "ES";
     const toggle = document.createElement("button");
@@ -846,8 +1177,12 @@ function refinePlatformBar(route) {
 function mountTeacherLayer(root, route, alive) {
   if (!isTeacherDevice()) return;
   const I = i18nFor(ctx);
-  void import("./live-class/entry.js").then((m) => m.mountRunLive(root, route, I, app.band, alive)).catch(() => {});
-  void import("./presenter/entry.js").then((m) => m.mountPresenter(root, route, I, alive)).catch((err) => console.warn("[presenter] not available", err));
+  void import("./live-class/entry.js")
+    .then((m) => m.mountRunLive(root, route, I, app.band, alive))
+    .catch(() => {});
+  void import("./presenter/entry.js")
+    .then((m) => m.mountPresenter(root, route, I, alive))
+    .catch((err) => console.warn("[presenter] not available", err));
 }
 
 // Print, Word and PDF for every lesson and skill page (src/download/mount.js). Loaded after the page paints.
@@ -874,7 +1209,9 @@ async function common(e) {
   const t = e.target;
   if (t.closest("[data-stop-audio]")) {
     stopSpeech();
-    document.querySelectorAll(".listen-player.is-playing").forEach((el) => el.classList.remove("is-playing"));
+    document
+      .querySelectorAll(".listen-player.is-playing")
+      .forEach((el) => el.classList.remove("is-playing"));
     announce(i18nFor(ctx).S("Audio stopped.", "Audio detenido."));
     return true;
   }
@@ -887,7 +1224,12 @@ async function common(e) {
   if (sayEs) {
     speakSpanish(sayEs.dataset.sayEs, { rate: 0.9 }).then((r) => {
       if (r === "no-voice")
-        announce(i18nFor(ctx).S("This device has no Spanish voice. Read the Spanish on the screen.", "Este dispositivo no tiene una voz en español. Lee el español en la pantalla."));
+        announce(
+          i18nFor(ctx).S(
+            "This device has no Spanish voice. Read the Spanish on the screen.",
+            "Este dispositivo no tiene una voz en español. Lee el español en la pantalla.",
+          ),
+        );
     });
     return true;
   }
@@ -896,15 +1238,24 @@ async function common(e) {
     const key = listen.dataset.listen;
     if (app.view?.canListen && !app.view.canListen(key)) return true;
     const startedAt = app.location;
-    const player = listen.closest(".listen-player") || document.querySelector(`[data-player="${CSS.escape(key)}"]`);
+    const player =
+      listen.closest(".listen-player") ||
+      document.querySelector(`[data-player="${CSS.escape(key)}"]`);
     player?.classList.add("is-playing");
     notePlay(key);
     app.view?.onListen?.(key);
     const recorded = app.view?.recordingFor?.(key);
     // A view may follow along (word highlighting): it names the pieces to speak and hears each word or second.
     const follow = app.view?.followListen?.(key);
-    let done = recorded ? await playRecording(recorded, { rate: app.prefs.rate, onTime: follow?.onTime }) : "failed";
-    if (done === "failed") done = await speak(follow?.segments || scripts.get(key) || [], { rate: app.prefs.rate, onSegment: follow?.onSegment, onBoundary: follow?.onBoundary });
+    let done = recorded
+      ? await playRecording(recorded, { rate: app.prefs.rate, onTime: follow?.onTime })
+      : "failed";
+    if (done === "failed")
+      done = await speak(follow?.segments || scripts.get(key) || [], {
+        rate: app.prefs.rate,
+        onSegment: follow?.onSegment,
+        onBoundary: follow?.onBoundary,
+      });
     follow?.onEnd();
     player?.classList.remove("is-playing");
     if (done && app.location === startedAt) render({ keepFocus: true });
@@ -926,14 +1277,24 @@ async function common(e) {
       here.searchParams.set("lang", mode);
       history.replaceState(history.state, "", here.pathname + here.search + here.hash);
     }
-    announce({ en: "Language: English.", es: "Idioma: español.", bi: "Language: English and Español. Idioma: inglés y español." }[mode]);
+    announce(
+      {
+        en: "Language: English.",
+        es: "Idioma: español.",
+        bi: "Language: English and Español. Idioma: inglés y español.",
+      }[mode],
+    );
     const fromPage = Boolean(langBtn.closest("#app"));
     await render({ keepFocus: true });
     // From the header, keep focus on the same control. From the page, a view may already have moved focus
     // (the setup wizard moves it to the next question); otherwise return to the control that was used.
     const stillLost = !document.activeElement || document.activeElement === document.body;
-    if (!fromPage) document.querySelector(`.lab-tools [data-lang-mode="${mode}"]`)?.focus({ preventScroll: true });
-    else if (stillLost) document.querySelector(`#app [data-lang-mode="${mode}"]`)?.focus({ preventScroll: true });
+    if (!fromPage)
+      document
+        .querySelector(`.lab-tools [data-lang-mode="${mode}"]`)
+        ?.focus({ preventScroll: true });
+    else if (stillLost)
+      document.querySelector(`#app [data-lang-mode="${mode}"]`)?.focus({ preventScroll: true });
     return true;
   }
   if (t.closest("[data-lang-keep]")) {
@@ -944,7 +1305,9 @@ async function common(e) {
   const jumpLevel = t.closest("[data-jump-level]");
   if (jumpLevel) {
     // The Jump in panel's "How much help?" choice is the practice plan's level (one preference, two surfaces).
-    ctx.setPrefs({ practicePlan: { ...(ctx.prefs.practicePlan || {}), level: jumpLevel.dataset.jumpLevel } });
+    ctx.setPrefs({
+      practicePlan: { ...(ctx.prefs.practicePlan || {}), level: jumpLevel.dataset.jumpLevel },
+    });
     ctx.rerender();
     return true;
   }
@@ -979,11 +1342,16 @@ async function common(e) {
     recStart.disabled = true;
     try {
       if (prep > 0) {
-        const countdownEl = () => document.querySelector(`[data-rec-countdown="${CSS.escape(key)}"]`);
+        const countdownEl = () =>
+          document.querySelector(`[data-rec-countdown="${CSS.escape(key)}"]`);
         const ready = await rec.countdown(prep, {
           onTick: (n) => {
             const el = countdownEl();
-            if (el) el.textContent = n > 0 ? i18nFor(ctx).S(`Recording starts in ${n}…`, `La grabación empieza en ${n}…`) : "";
+            if (el)
+              el.textContent =
+                n > 0
+                  ? i18nFor(ctx).S(`Recording starts in ${n}…`, `La grabación empieza en ${n}…`)
+                  : "";
             if (n > 0) announce(String(n));
           },
         });
@@ -1006,16 +1374,29 @@ async function common(e) {
           voiceMicStopped(key);
           owner?.onRecorded?.(key, ctx);
           if (app.location !== startedAt) return;
-          if (limited) announce(i18nFor(ctx).S("Time is up. Your recording was saved.", "Se acabó el tiempo. Se guardó tu grabación."));
+          if (limited)
+            announce(
+              i18nFor(ctx).S(
+                "Time is up. Your recording was saved.",
+                "Se acabó el tiempo. Se guardó tu grabación.",
+              ),
+            );
           await render({ keepFocus: true });
           // Move to the next thing the learner does: type or review what they said.
-          document.querySelector("[data-transcript], [data-rec-start]")?.focus({ preventScroll: false });
+          document
+            .querySelector("[data-transcript], [data-rec-start]")
+            ?.focus({ preventScroll: false });
         },
       });
       if (recording && app.location === startedAt) {
         await render({ keepFocus: true });
         document.querySelector("[data-rec-stop]")?.focus();
-        announce(i18nFor(ctx).S("Recording. Press Stop when you are done.", "Grabando. Pulsa Detener cuando termines."));
+        announce(
+          i18nFor(ctx).S(
+            "Recording. Press Stop when you are done.",
+            "Grabando. Pulsa Detener cuando termines.",
+          ),
+        );
       } else {
         recStart.disabled = false;
       }
@@ -1024,9 +1405,14 @@ async function common(e) {
       if (app.location !== startedAt) return true;
       const message = micDeniedMessage(i18nFor(ctx));
       const status = document.querySelector(`[data-rec-error="${CSS.escape(key)}"]`);
-      if (status) { status.textContent = message; status.hidden = false; }
+      if (status) {
+        status.textContent = message;
+        status.hidden = false;
+      }
       announce(message);
-      document.querySelector(`[data-rec-start="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      document
+        .querySelector(`[data-rec-start="${CSS.escape(key)}"]`)
+        ?.focus({ preventScroll: true });
     }
     return true;
   }
@@ -1039,7 +1425,8 @@ async function common(e) {
     // One text size for the whole site: the shared access profile (lp/assets/a11y-profile.js) steps through its sizes.
     const steps = window.lpA11y.SCHEMA.size.values;
     const at = steps.indexOf(window.lpA11y.get().size);
-    const next = steps[Math.min(steps.length - 1, Math.max(0, at + Math.sign(Number(size.dataset.textSize))))];
+    const next =
+      steps[Math.min(steps.length - 1, Math.max(0, at + Math.sign(Number(size.dataset.textSize))))];
     window.lpA11y.set({ size: next });
     announce(i18nFor(ctx).S(`Text size ${next}%`, `Tamaño del texto ${next}%`));
     return true;
@@ -1055,11 +1442,23 @@ function interceptLink(e) {
   // A Jump in set starts a practice session, so it ends on the session-done celebration and counts toward goals.
   if (a.dataset.jumpSet) {
     e.preventDefault();
-    const rows = a.dataset.jumpSet.split(",").filter(Boolean).map((id) => ({ id }));
+    const rows = a.dataset.jumpSet
+      .split(",")
+      .filter(Boolean)
+      .map((id) => ({ id }));
     // The set was built for the grade in its own link (a hub can offer another grade than the current one).
     const linkBand = new URL(a.href, location.href).searchParams.get("grades");
     const sessionCtx = linkBand && linkBand !== ctx.band ? { ...ctx, band: linkBand } : ctx;
-    navigate(sessionHref(startSession(sessionCtx, rows, Number(a.dataset.jumpMinutes) || 0, a.dataset.jumpTitle || "Quick practice")));
+    navigate(
+      sessionHref(
+        startSession(
+          sessionCtx,
+          rows,
+          Number(a.dataset.jumpMinutes) || 0,
+          a.dataset.jumpTitle || "Quick practice",
+        ),
+      ),
+    );
     return true;
   }
   const url = new URL(a.href, location.href);
@@ -1084,14 +1483,21 @@ function interceptLink(e) {
   e.preventDefault();
   // Same page, other query (?skill=, ?support=, ?grades=): redraw in place instead of throwing the learner to the top.
   // A link that really starts something new can opt out with data-scroll-top.
-  const sameView = url.pathname === location.pathname && url.search !== location.search && !url.hash && !a.hasAttribute("data-scroll-top");
+  const sameView =
+    url.pathname === location.pathname &&
+    url.search !== location.search &&
+    !url.hash &&
+    !a.hasAttribute("data-scroll-top");
   navigate(url.pathname + url.search + url.hash, sameView ? { keepScroll: true } : {});
   return true;
 }
 
 document.addEventListener("click", async (e) => {
   // The shared Back control: the page the learner came from when there is one, else the link's own parent page.
-  const back = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey ? e.target.closest?.("[data-nav-back]") : null;
+  const back =
+    e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+      ? e.target.closest?.("[data-nav-back]")
+      : null;
   if (back && history.state?.from) {
     e.preventDefault();
     history.back();
@@ -1099,11 +1505,23 @@ document.addEventListener("click", async (e) => {
   }
   if (interceptLink(e)) return;
   // Views run first and synchronously, so they can preventDefault (answer cards).
-  if (await app.view?.onClick?.(e, ctx) === true) return;
-  if (app.view?.onMissionEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
-  if (app.view?.onConversationEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
-  if (app.view?.onConstructionEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
-  if (app.view?.onEvidenceEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
+  if ((await app.view?.onClick?.(e, ctx)) === true) return;
+  if (app.view?.onMissionEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
+  if (app.view?.onConversationEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
+  if (app.view?.onConstructionEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
+  if (app.view?.onEvidenceEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
   common(e);
 });
 document.addEventListener("change", (e) => {
@@ -1125,19 +1543,40 @@ document.addEventListener("change", (e) => {
     navigate(to, samePage ? { replace: true, inPlace: true } : {});
     return;
   }
-  if (app.view?.onMissionEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
-  if (app.view?.onConversationEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
-  if (app.view?.onConstructionEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
-  if (app.view?.onEvidenceEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }
+  if (app.view?.onMissionEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
+  if (app.view?.onConversationEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
+  if (app.view?.onConstructionEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
+  if (app.view?.onEvidenceEvent?.(e.target, ctx) === true) {
+    render({ keepFocus: true });
+    return;
+  }
   app.view?.onChange?.(e, ctx);
 });
 document.addEventListener("input", (e) => app.view?.onInput?.(e, ctx));
 installPresentMode();
 document.addEventListener("keydown", (e) => app.view?.onKey?.(e, ctx));
 // The app renders asynchronously, so it restores scroll itself (navigate() saves scrollY into history.state).
-if (typeof history !== "undefined" && "scrollRestoration" in history) history.scrollRestoration = "manual";
-window.addEventListener("popstate", (e) => render({ scroll: true, restoreY: e.state?.scrollY ?? null }));
-window.addEventListener("pagehide", () => { try { app.view?.unmount?.(); } catch {} stopSpeech(); rec.stop(); });
+if (typeof history !== "undefined" && "scrollRestoration" in history)
+  history.scrollRestoration = "manual";
+window.addEventListener("popstate", (e) =>
+  render({ scroll: true, restoreY: e.state?.scrollY ?? null }),
+);
+window.addEventListener("pagehide", () => {
+  try {
+    app.view?.unmount?.();
+  } catch {}
+  stopSpeech();
+  rec.stop();
+});
 
 function watchNetwork() {
   const note = $("#labNet");
@@ -1190,7 +1629,9 @@ function registerOffline() {
  * network; skipWaiting + clients.claim make it take this page over), then load the URL again. At most once per tab.
  */
 async function leaveStaleShell() {
-  const own = [`${BASE}/family-tour`, `${BASE}/videos`, `${BASE}/future-language/worldquest`].some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
+  const own = [`${BASE}/family-tour`, `${BASE}/videos`, `${BASE}/future-language/worldquest`].some(
+    (p) => location.pathname === p || location.pathname.startsWith(`${p}/`),
+  );
   if (!own || !navigator.serviceWorker?.controller) return false;
   const key = "lab:stale-shell-reload";
   try {
@@ -1201,9 +1642,14 @@ async function leaveStaleShell() {
   }
   try {
     const registration = await navigator.serviceWorker.getRegistration(`${BASE}/`);
-    const changed = new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }));
+    const changed = new Promise((resolve) =>
+      navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }),
+    );
     await registration?.update();
-    const replaced = await Promise.race([changed.then(() => true), new Promise((resolve) => setTimeout(() => resolve(false), 4000))]);
+    const replaced = await Promise.race([
+      changed.then(() => true),
+      new Promise((resolve) => setTimeout(() => resolve(false), 4000)),
+    ]);
     if (!replaced) await registration?.unregister();
   } catch {}
   location.reload();
@@ -1220,10 +1666,13 @@ async function boot() {
   } catch {}
   mountGloss();
   // A learner who joined a class on this device keeps syncing from any page; everyone else loads nothing.
-  if (storage.get("accessPracticeLabClass:v1:link")) import("./class/link.js").then((m) => m.bootClassSync()).catch(() => {});
+  if (storage.get("accessPracticeLabClass:v1:link"))
+    import("./class/link.js").then((m) => m.bootClassSync()).catch(() => {});
   registerSaveResume(() => render({ keepFocus: true }));
   const stamp = $("#labBuild");
-  if (stamp) stamp.textContent = stamp.dataset.build = `${brandName("ACCESS Practice Lab")} · build ${BUILD}`;
+  if (stamp)
+    stamp.textContent =
+      stamp.dataset.build = `${brandName("ACCESS Practice Lab")} · build ${BUILD}`;
   await render({ scroll: false });
   document.documentElement.classList.add("lab-ready");
   watchNetwork();

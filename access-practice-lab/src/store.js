@@ -6,7 +6,6 @@
 // namespaced `accessPracticeLab:v1:g3-5:<Domain>:<Level>`. Older records stored
 // answers in per-type maps (selected/multi/cloze/hot/order/sortAnswers); they are
 // read transparently and new answers are written to `answers`.
-import { mergeCity, validCity } from "./bridge-city/merge.js";
 import { mergeLedgers } from "./lang/ledger.js";
 import { cleanWords, mergeWords } from "./lang/word-encounters.js";
 import { mergeStudio, validStudio } from "./lang/studio.js";
@@ -14,7 +13,10 @@ import { mergeGames, validGames } from "./games/state.js";
 import { mergeLab } from "./lab/store.js";
 import { mergeJourney, validJourney } from "./journey/state.js";
 import { cleanProgress as cleanVocabularyProgress } from "./vocab-curriculum/model.js";
-import { cleanProgress as cleanAcademyProgress, mergeProgress as mergeAcademyProgress } from "./vocab-academy/model.js";
+import {
+  cleanProgress as cleanAcademyProgress,
+  mergeProgress as mergeAcademyProgress,
+} from "./vocab-academy/model.js";
 import { safeJson, storage, todayISO } from "./util.js";
 
 export const PREFIX = "accessPracticeLab:v1";
@@ -23,14 +25,23 @@ const LEGACY_MAPS = ["selected", "multi", "cloze", "hot", "order", "sortAnswers"
 
 // Grades 6-8 keep the original unprefixed keys; every other band is stored under g<band> (g3-5, g2-3, g1, gK).
 export const progressKey = (band, domain, level) =>
-  band === "6-8" || !band ? `${PREFIX}:${domain}:${level}` : `${PREFIX}:g${band}:${domain}:${level}`;
+  band === "6-8" || !band
+    ? `${PREFIX}:${domain}:${level}`
+    : `${PREFIX}:g${band}:${domain}:${level}`;
 const BAND_KEY = /^g(K|1|2-3|3-5)$/;
 export const testKey = (id) => `${PREFIX}:test:${id}`;
 
 // ── preferences ───────────────────────────────────────────────────────────────
 // `lang` is "en" | "es" | "bi" (src/i18n.js); `langChosen` records that a person picked one, so the
 // first-visit banner shows once. `family` is the Family Setup Wizard answers (src/family/setup.js, schema v1).
-const DEFAULT_PREFS = { band: "", tiers: {}, lang: "en", langChosen: false, focus: "", gradeFocus: "" };
+const DEFAULT_PREFS = {
+  band: "",
+  tiers: {},
+  lang: "en",
+  langChosen: false,
+  focus: "",
+  gradeFocus: "",
+};
 // Text size, reading speed and the reading voices belong to the site-wide access profile (lp/assets/a11y-profile.js).
 // getPrefs() reads them from it and setPrefs() writes them back to it, so every `prefs.rate`, `prefs.textSize` and
 // `prefs.readingVoice` in the lab is a reader of the one saved choice, and none is stored in these prefs.
@@ -45,13 +56,20 @@ function saveProfilePrefs(patch) {
   const next = {};
   if ("rate" in patch) next.rate = patch.rate;
   if ("textSize" in patch) next.size = Math.round(Number(patch.textSize) * 100);
-  if ("readingVoice" in patch) next.voice = patch.readingVoice === "default" ? "" : String(patch.readingVoice || "");
-  if ("readingVoiceEs" in patch) next.voiceEs = patch.readingVoiceEs === "default" ? "" : String(patch.readingVoiceEs || "");
+  if ("readingVoice" in patch)
+    next.voice = patch.readingVoice === "default" ? "" : String(patch.readingVoice || "");
+  if ("readingVoiceEs" in patch)
+    next.voiceEs = patch.readingVoiceEs === "default" ? "" : String(patch.readingVoiceEs || "");
   globalThis.lpA11y?.set(next);
 }
 export function getPrefs() {
   const saved = safeJson(storage.get(PREFS_KEY), {}) || {};
-  const prefs = { ...DEFAULT_PREFS, ...saved, ...profilePrefs(), tiers: { ...(saved.tiers || {}) } };
+  const prefs = {
+    ...DEFAULT_PREFS,
+    ...saved,
+    ...profilePrefs(),
+    tiers: { ...(saved.tiers || {}) },
+  };
   // The old lab's single "pathway" (A/B/C) becomes every domain's starting tier.
   const legacyPathway = storage.get(`${PREFIX}:pathway`);
   if (legacyPathway && !saved.tiersMigrated) {
@@ -65,7 +83,8 @@ export function setPrefs(patch) {
   saveProfilePrefs(patch);
   // One language choice for the whole site: the front-layer pages (/access-guide/, /practice/, /tools/; lp/assets/prefs.js)
   // read "lp:lang". English + Español shows the front layer in Spanish, its closest single language.
-  if (typeof patch?.lang === "string") storage.set("lp:lang", JSON.stringify(patch.lang === "en" ? "en" : "es"));
+  if (typeof patch?.lang === "string")
+    storage.set("lp:lang", JSON.stringify(patch.lang === "en" ? "en" : "es"));
   const kept = { ...getPrefs(), ...patch };
   for (const key of PROFILE_PREFS) delete kept[key];
   storage.set(PREFS_KEY, JSON.stringify(kept));
@@ -229,7 +248,66 @@ const RECORD_MAPS = [
   "supportUsed",
   "attemptHistory",
 ];
-const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+export const isObject = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+// Bridge City's saved shape. It used to be its own module, which the lab shell then preloaded on every
+// page. The join stays here, where a backup is imported, and bridge-city/merge.js re-exports it.
+export const CITY_KEY = "accessPracticeLab:v1:bridgeCity";
+export const cleanCity = (raw) => ({
+  v: 1,
+  bands: isObject(raw?.bands) ? raw.bands : {},
+  words: isObject(raw?.words) ? raw.words : {},
+  shown: Array.isArray(raw?.shown) ? raw.shown : [],
+  home: typeof raw?.home === "string" ? raw.home : "",
+  sound: raw?.sound === true,
+  pin: isObject(raw?.pin) ? raw.pin : {},
+  extra: isObject(raw?.extra) ? raw.extra : {},
+});
+
+/** Joins a backup with this device: finished episodes and words from both, this device first. Same backup twice changes nothing. */
+export function mergeCity(local, incoming) {
+  const a = cleanCity(local);
+  const b = cleanCity(incoming);
+  const out = {
+    ...a,
+    bands: { ...a.bands },
+    words: { ...b.words, ...a.words },
+    shown: [...new Set([...a.shown, ...b.shown])],
+    home: a.home || b.home,
+    pin: { ...b.pin, ...a.pin },
+    extra: { ...b.extra, ...a.extra },
+  };
+  for (const [band, theirs] of Object.entries(b.bands)) {
+    const mine = a.bands[band];
+    if (!isObject(theirs)) continue;
+    const starts = [mine?.start, theirs.start].filter(Boolean).sort();
+    out.bands[band] = {
+      ...theirs,
+      ...mine,
+      start: starts[0] || "",
+      done: { ...(isObject(theirs.done) ? theirs.done : {}), ...(mine?.done || {}) },
+    };
+  }
+  for (const k of Object.keys(out.words)) {
+    const x = a.words[k] || b.words[k];
+    const y = b.words[k] || x;
+    if (!isObject(x) || !isObject(y)) {
+      delete out.words[k];
+      continue;
+    }
+    const recall = [
+      ...new Map([...(y.recall || []), ...(x.recall || [])].map((r) => [r.t, r])).values(),
+    ].sort((p, q) => String(p.t).localeCompare(String(q.t)));
+    out.words[k] = {
+      ...x,
+      used: [...new Set([...(x.used || []), ...(y.used || [])])].sort(),
+      recall,
+    };
+  }
+  return out;
+}
+export const validCity = (v) => isObject(v) && v.v === 1 && isObject(v.bands) && isObject(v.words);
 const isProgressKey = (key) =>
   /^(?:g(?:K|1|2-3|3-5):)?(?:Listening|Reading|Speaking|Writing|Model-Test):[ABC]$/.test(
     key.slice(PREFIX.length + 1),
@@ -264,7 +342,11 @@ function mergeScienceLab(local, incoming) {
   const bands = { ...(incoming.bands || {}) };
   for (const [band, localBand] of Object.entries(local.bands || {})) {
     const inBand = isObject(bands[band]) ? bands[band] : {};
-    bands[band] = { ...inBand, ...localBand, cases: { ...(inBand.cases || {}), ...(localBand?.cases || {}) } };
+    bands[band] = {
+      ...inBand,
+      ...localBand,
+      cases: { ...(inBand.cases || {}), ...(localBand?.cases || {}) },
+    };
   }
   return { ...incoming, ...local, bands };
 }
@@ -279,7 +361,9 @@ export function importProgressData(data) {
     const progress = isProgressKey(key);
     if (
       !progress &&
-      !/^(?:sequence|bridgeCity|prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|cycle|test:[a-zA-Z0-9_-]+|language-studio:[a-zA-Z0-9_-]+)$/.test(suffix)
+      !/^(?:sequence|bridgeCity|prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|cycle|test:[a-zA-Z0-9_-]+|language-studio:[a-zA-Z0-9_-]+)$/.test(
+        suffix,
+      )
     )
       continue;
     const current = storage.get(key);
@@ -294,9 +378,12 @@ export function importProgressData(data) {
     if (suffix === "sor" || suffix === "subjectReading" || suffix === "vocabCurriculum") {
       const incoming = safeJson(value, null);
       const collection = suffix === "subjectReading" ? "readings" : "lessons";
-      if (!isObject(incoming) || (suffix !== "sor" && incoming.v !== 1) ||
-          (suffix !== "sor" && !isObject(incoming[collection])) ||
-          (suffix === "sor" && Object.values(incoming).some((row) => !isObject(row) && row !== 1)))
+      if (
+        !isObject(incoming) ||
+        (suffix !== "sor" && incoming.v !== 1) ||
+        (suffix !== "sor" && !isObject(incoming[collection])) ||
+        (suffix === "sor" && Object.values(incoming).some((row) => !isObject(row) && row !== 1))
+      )
         throw new Error("That backup has an invalid literacy record. Nothing was loaded.");
       const local = current === null ? null : safeJson(current, null);
       if (current !== null && !isObject(local)) continue;
@@ -317,7 +404,8 @@ export function importProgressData(data) {
     if (suffix === "bridgeCity") {
       // Bridge City (src/bridge-city/merge.js): finished episodes and word cards from both copies, this device first.
       const incoming = safeJson(value, null);
-      if (!validCity(incoming)) throw new Error("That backup has an invalid Bridge City record. Nothing was loaded.");
+      if (!validCity(incoming))
+        throw new Error("That backup has an invalid Bridge City record. Nothing was loaded.");
       const merged = JSON.stringify(mergeCity(safeJson(current, null), incoming));
       if (merged !== current) writes.push([key, merged]);
       continue;
@@ -331,8 +419,10 @@ export function importProgressData(data) {
       const local = current === null ? null : safeJson(current, null);
       if (current !== null && !isObject(local)) continue;
       const merged = mergeWords(local, incoming);
-      const canonical = (v) => JSON.stringify(Object.entries(v.words).sort(([a], [b]) => (a < b ? -1 : 1)));
-      if (local === null || canonical(merged) !== canonical(cleanWords(local))) writes.push([key, JSON.stringify(merged)]);
+      const canonical = (v) =>
+        JSON.stringify(Object.entries(v.words).sort(([a], [b]) => (a < b ? -1 : 1)));
+      if (local === null || canonical(merged) !== canonical(cleanWords(local)))
+        writes.push([key, JSON.stringify(merged)]);
       continue;
     }
     if (suffix === "vocabAcademy") {
@@ -340,15 +430,29 @@ export function importProgressData(data) {
       // either device stay done, and unknown keys on this device are kept. Importing the same backup twice changes nothing.
       const incoming = safeJson(value, null);
       if (!isObject(incoming) || incoming.v !== 1 || !isObject(incoming.words))
-        throw new Error("That backup has an invalid Vocabulary Academy record. Nothing was loaded.");
+        throw new Error(
+          "That backup has an invalid Vocabulary Academy record. Nothing was loaded.",
+        );
       const local = current === null ? null : safeJson(current, null);
       if (current !== null && !isObject(local)) continue;
       const merged = mergeAcademyProgress(local, incoming);
-      const canonical = (v) => JSON.stringify(v, (_, x) => (isObject(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
-      if (local === null || canonical(merged) !== canonical(cleanAcademyProgress(local))) writes.push([key, JSON.stringify(merged)]);
+      const canonical = (v) =>
+        JSON.stringify(v, (_, x) =>
+          isObject(x)
+            ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)))
+            : x,
+        );
+      if (local === null || canonical(merged) !== canonical(cleanAcademyProgress(local)))
+        writes.push([key, JSON.stringify(merged)]);
       continue;
     }
-    if (suffix === "ledger" || suffix === "studio" || suffix === "games" || suffix === "journey" || suffix === "readingRoom") {
+    if (
+      suffix === "ledger" ||
+      suffix === "studio" ||
+      suffix === "games" ||
+      suffix === "journey" ||
+      suffix === "readingRoom"
+    ) {
       const incoming = safeJson(value, null);
       if (
         !isObject(incoming) ||
@@ -357,8 +461,12 @@ export function importProgressData(data) {
         (suffix === "games" && !validGames(incoming)) ||
         (suffix === "journey" && !validJourney(incoming)) ||
         (suffix === "readingRoom" &&
-          (incoming.schema !== 1 || !isObject(incoming.lessons) || !isObject(incoming.annotations) ||
-            !Array.isArray(incoming.recent) || !Array.isArray(incoming.words) || !Array.isArray(incoming.bookmarks)))
+          (incoming.schema !== 1 ||
+            !isObject(incoming.lessons) ||
+            !isObject(incoming.annotations) ||
+            !Array.isArray(incoming.recent) ||
+            !Array.isArray(incoming.words) ||
+            !Array.isArray(incoming.bookmarks)))
       )
         throw new Error("That backup has an invalid practice record. Nothing was loaded.");
       if (current === null) {
@@ -367,23 +475,44 @@ export function importProgressData(data) {
       }
       const local = safeJson(current, null);
       if (!isObject(local)) continue;
-      const mergedData = suffix === "ledger"
-        ? mergeLedgers({ entries: local.entries || [] }, incoming)
-        : suffix === "studio"
-          ? mergeStudio(local, incoming)
-          : suffix === "games"
-            ? mergeGames(local, incoming)
-            : suffix === "journey"
-              ? mergeJourney(local, incoming)
-          : {
-              ...incoming,
-              ...local,
-              recent: [...new Map([...(incoming.recent || []), ...(local.recent || [])].map((x) => [`${x.id}:${x.at}`, x])).values()].slice(-30),
-              bookmarks: [...new Set([...(incoming.bookmarks || []), ...(local.bookmarks || [])])],
-              annotations: { ...(incoming.annotations || {}), ...(local.annotations || {}) },
-              words: [...new Map([...(incoming.words || []), ...(local.words || [])].map((x) => [x.id || `${x.term}:${x.context}`, x])).values()].slice(-200),
-              lessons: Object.fromEntries(Object.entries({ ...(incoming.lessons || {}), ...(local.lessons || {}) }).map(([id, state]) => [id, { ...state, ...(local.lessons?.[id] || {}) }])),
-            };
+      const mergedData =
+        suffix === "ledger"
+          ? mergeLedgers({ entries: local.entries || [] }, incoming)
+          : suffix === "studio"
+            ? mergeStudio(local, incoming)
+            : suffix === "games"
+              ? mergeGames(local, incoming)
+              : suffix === "journey"
+                ? mergeJourney(local, incoming)
+                : {
+                    ...incoming,
+                    ...local,
+                    recent: [
+                      ...new Map(
+                        [...(incoming.recent || []), ...(local.recent || [])].map((x) => [
+                          `${x.id}:${x.at}`,
+                          x,
+                        ]),
+                      ).values(),
+                    ].slice(-30),
+                    bookmarks: [
+                      ...new Set([...(incoming.bookmarks || []), ...(local.bookmarks || [])]),
+                    ],
+                    annotations: { ...(incoming.annotations || {}), ...(local.annotations || {}) },
+                    words: [
+                      ...new Map(
+                        [...(incoming.words || []), ...(local.words || [])].map((x) => [
+                          x.id || `${x.term}:${x.context}`,
+                          x,
+                        ]),
+                      ).values(),
+                    ].slice(-200),
+                    lessons: Object.fromEntries(
+                      Object.entries({ ...(incoming.lessons || {}), ...(local.lessons || {}) }).map(
+                        ([id, state]) => [id, { ...state, ...(local.lessons?.[id] || {}) }],
+                      ),
+                    ),
+                  };
       const merged = JSON.stringify(mergedData);
       if (merged !== current) writes.push([key, merged]);
       continue;
@@ -405,7 +534,11 @@ export function importProgressData(data) {
         throw new Error("That backup has an invalid Units record. Nothing was loaded.");
       const local = current === null ? null : safeJson(current, null);
       if (current !== null && !isObject(local)) continue;
-      const merged = JSON.stringify(local ? { ...incoming, ...local, units: { ...incoming.units, ...(local.units || {}) } } : incoming);
+      const merged = JSON.stringify(
+        local
+          ? { ...incoming, ...local, units: { ...incoming.units, ...(local.units || {}) } }
+          : incoming,
+      );
       if (merged !== current) writes.push([key, merged]);
       continue;
     }
@@ -418,7 +551,11 @@ export function importProgressData(data) {
       if (current !== null && !isObject(local)) continue;
       const merged = JSON.stringify(
         local
-          ? { v: 1, alias: local.alias || incoming.alias || "", lessons: { ...incoming.lessons, ...(local.lessons || {}) } }
+          ? {
+              v: 1,
+              alias: local.alias || incoming.alias || "",
+              lessons: { ...incoming.lessons, ...(local.lessons || {}) },
+            }
           : incoming,
       );
       if (merged !== current) writes.push([key, merged]);
@@ -487,9 +624,18 @@ export function clearAll() {
 }
 
 // Learning path backup normalization belongs to the shared progress boundary.
-const SEQUENCE_UNIT_IDS = ["belong", "describe", "sequence", "main-idea", "compare", "cause", "evidence", "argue"];
+const SEQUENCE_UNIT_IDS = [
+  "belong",
+  "describe",
+  "sequence",
+  "main-idea",
+  "compare",
+  "cause",
+  "evidence",
+  "argue",
+];
 const sequenceObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-const sequenceText = (v, max = 12000) => typeof v === "string" ? v.slice(0, max) : "";
+const sequenceText = (v, max = 12000) => (typeof v === "string" ? v.slice(0, max) : "");
 const sequenceLessonKey = (unit, week) => `${unit}:${week}`;
 
 export function cleanLesson(value) {
@@ -498,14 +644,24 @@ export function cleanLesson(value) {
   for (const d of ["listening", "reading"]) {
     const v = value.checks?.[d];
     if (sequenceObject(v) && Number.isInteger(v.choice) && v.choice >= 0 && v.choice <= 5)
-      checks[d] = { choice: v.choice, correct: v.correct === true, attempted: v.attempted === true };
+      checks[d] = {
+        choice: v.choice,
+        correct: v.correct === true,
+        attempted: v.attempted === true,
+      };
   }
   return {
     step: [1, 2, 3, 4].includes(value.step) ? value.step : 1,
-    checks, draft: sequenceText(value.draft), spoken: value.spoken === true,
-    reviewed: Array.isArray(value.reviewed) ? [...new Set(value.reviewed.filter((n) => [0, 1, 2].includes(n)))] : [],
-    helpUsed: value.helpUsed === true, familyTalk: value.familyTalk === true,
-    completedAt: sequenceText(value.completedAt, 40), updatedAt: sequenceText(value.updatedAt, 40),
+    checks,
+    draft: sequenceText(value.draft),
+    spoken: value.spoken === true,
+    reviewed: Array.isArray(value.reviewed)
+      ? [...new Set(value.reviewed.filter((n) => [0, 1, 2].includes(n)))]
+      : [],
+    helpUsed: value.helpUsed === true,
+    familyTalk: value.familyTalk === true,
+    completedAt: sequenceText(value.completedAt, 40),
+    updatedAt: sequenceText(value.updatedAt, 40),
   };
 }
 
@@ -517,7 +673,12 @@ export function cleanSequence(value) {
     const lessons = {};
     for (const [key, lesson] of Object.entries(sequenceObject(data.lessons) ? data.lessons : {})) {
       const [unit, week] = key.split(":");
-      if (SEQUENCE_UNIT_IDS.includes(unit) && /^[1-4]$/.test(week) && key === sequenceLessonKey(unit, week)) lessons[key] = cleanLesson(lesson);
+      if (
+        SEQUENCE_UNIT_IDS.includes(unit) &&
+        /^[1-4]$/.test(week) &&
+        key === sequenceLessonKey(unit, week)
+      )
+        lessons[key] = cleanLesson(lesson);
     }
     const p = sequenceObject(data.plan) ? data.plan : {};
     const plan = {
@@ -533,8 +694,12 @@ export function cleanSequence(value) {
 
 /** An existing local response wins; only absent lessons are restored from a backup. */
 export function mergeSequence(local, incoming) {
-  const a = cleanSequence(local), b = cleanSequence(incoming);
+  const a = cleanSequence(local),
+    b = cleanSequence(incoming);
   for (const [band, data] of Object.entries(a.bands))
-    b.bands[band] = { plan: data.plan, lessons: { ...(b.bands[band]?.lessons || {}), ...data.lessons } };
+    b.bands[band] = {
+      plan: data.plan,
+      lessons: { ...(b.bands[band]?.lessons || {}), ...data.lessons },
+    };
   return b;
 }

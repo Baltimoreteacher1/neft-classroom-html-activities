@@ -132,7 +132,7 @@ try {
     "session ending names the exact skill and saved activity",
   );
   check(
-    (await page.locator(".session-finish").innerText()).includes("Passport XP"),
+    (await page.locator(".session-finish").innerText()).includes("Passport points (XP)"),
     "a completed session has a clearly labeled participation reward",
   );
   await page.reload({ waitUntil: "networkidle" });
@@ -265,9 +265,7 @@ try {
     "story episode completes after the retry and transfer attempt",
   );
   check(
-    (await page.locator(".session-finish").innerText()).includes(
-      "does not prove language proficiency",
-    ),
+    (await page.locator(".session-finish").innerText()).includes("not a language score"),
     "episode self-check is explicitly not a proficiency claim",
   );
   await page.reload({ waitUntil: "networkidle" });

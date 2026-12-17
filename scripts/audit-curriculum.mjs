@@ -303,9 +303,12 @@ for (const file of htmlFiles) {
       if (isFunctionBackedRoute(link)) continue;
       // The Language Page (lp/) is served on thelanguagepage.com from this project: its clean URLs
       // (/practice/, /content/...) are answered by functions/_lib/lp-front.js. The family tour entry
-      // is also exclusive to that host; other hosts redirect it to their Family Corner.
+      // is also exclusive to that host; other hosts redirect it to their Family Corner. The Teacher
+      // Hub wordmark is The Language Page, and its nav uses those same front routes (/strategies/).
       if (
-        (relFile.startsWith("lp/") || relFile === "access-practice-lab/family-tour/index.html") &&
+        (relFile.startsWith("lp/") ||
+          relFile === "access-practice-lab/family-tour/index.html" ||
+          relFile === "access-teacher/index.html") &&
         link.startsWith("/") &&
         frontRoute(link.split("#")[0].split("?")[0]).kind === "page"
       )
