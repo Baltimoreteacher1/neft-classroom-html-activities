@@ -63,7 +63,7 @@ export default [
       ["A 3 kilogram bag and a 2 kilogram bag together have a mass of 1 kilogram.", "A 3 kilogram bag and a 2 kilogram bag together have a mass of 5 kilograms.", "A 3 kilogram bag and a 2 kilogram bag together have a mass of 6 kilograms.", "A 3 kilogram bag and a 2 kilogram bag together have a mass of 32 kilograms.", "Add the masses: 3 + 2 = 5."],
       ["A 500 gram pack and a 250 gram pack have a mass of 750 kilograms.", "A 500 gram pack and a 250 gram pack have a mass of 750 grams.", "A 500 gram pack and a 250 gram pack have a mass of 250 grams.", "A 500 gram pack and a 250 gram pack have a mass of 2 grams.", "Add 500 + 250 = 750, and the unit stays grams."],
     ] },
-    act: ["Put 3 equal blocks on one side of a balance.", "Put a mystery bag on the other side.", "Add or take away blocks until it balances."],
+    act: ["Draw a balance with 3 equal boxes on one side.", "Draw a mystery bag on the other side.", "Tilt your arms, then level them to show it balances."],
     check: [
       ["Each of 4 bags has a mass of 3 kilograms. What is the mass of all 4 bags?", "12 kilograms", "7 kilograms", "34 kilograms", "4 × 3 = 12, and the unit is kilograms."],
       ["A melon has a mass of 900 grams and a pear has a mass of 300 grams. How much more mass does the melon have?", "600 grams", "1,200 grams", "300 grams", "900 - 300 = 600 grams."],

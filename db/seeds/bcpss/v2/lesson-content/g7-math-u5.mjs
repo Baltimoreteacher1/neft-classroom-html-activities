@@ -27,12 +27,12 @@ export default [
     words: [
       ["triangle", "noun", "a closed shape with three straight sides and three angles", "I draw a triangle with sides of 5, 6, and 7.", "triángulo", "true", "🔺", "Three straws joined end to end."],
       ["angle", "noun", "the opening between two sides that meet at a point", "The angle at the corner measures 90 degrees.", "ángulo", "true", "📐", "Two lines meeting at a corner."],
-      ["degree", "noun", "a unit for measuring angles", "A right angle is 90 degrees.", "grado", "true", "🌡️", "A protractor showing a 90 mark."],
+      ["degree", "noun", "a unit for measuring angles", "A right angle is 90 degrees.", "grado", "none", "🌡️", "A protractor showing a 90 mark."],
     ],
     model: "Sides of 3, 4, and 8 cannot make a triangle | because 3 + 4 is less than 8, | so the two short sides cannot meet.",
     say: ["Can sides of 5 cm, 6 cm, and 10 cm form a triangle? How do you know?", "They ___ form a triangle because ___.", "They can form a triangle because 5 + 6 = 11, and 11 is greater than 10, so the short sides can meet."],
     do: { sort: [["Can form a triangle", ["4, 5, 6", "3, 4, 5", "7, 7, 10"]], ["Cannot form a triangle", ["2, 3, 7", "1, 2, 3", "4, 4, 9"]]] },
-    act: ["Take three straws of different lengths.", "Try to connect them end to end.", "Say whether the two short straws reach each other."],
+    act: ["Draw three line segments of different lengths.", "Show with your finger if they can connect end to end.", "Say whether the two short segments reach each other."],
     check: [
       ["Which side lengths can form a triangle?", "6, 8, 9", "2, 3, 6", "4, 5, 10", "6 + 8 is greater than 9, so the short sides can meet."],
       ["Two angles of a triangle are 50 and 60 degrees. What is the third angle?", "70 degrees", "110 degrees", "130 degrees", "50 + 60 = 110, and 180 - 110 = 70."],
@@ -133,7 +133,7 @@ export default [
       ["A box that is 2 by 3 by 4 has a volume of 24 square units.", "A box that is 2 by 3 by 4 has a volume of 24 cubic units.", "A box that is 2 by 3 by 4 has a volume of 9 cubic units.", "A box that is 2 by 3 by 4 has a volume of 26 cubic units.", "Volume fills space, so it uses cubic units."],
       ["A prism with a base area of 10 and a height of 6 has a volume of 16.", "A prism with a base area of 10 and a height of 6 has a volume of 60.", "A prism with a base area of 10 and a height of 6 has a volume of 6.", "A prism with a base area of 10 and a height of 6 has a volume of 106.", "Multiply the base area by the height: 10 × 6 = 60."],
     ] },
-    act: ["Stack 3 layers of 6 blocks.", "Count the blocks in one layer.", "Multiply by the number of layers."],
+    act: ["Draw one layer of 6 squares.", "Write that there are 3 layers.", "Multiply by the number of layers."],
     check: [
       ["A prism has a base area of 20 square feet and a height of 3 feet. What is its volume?", "60 cubic feet", "23 cubic feet", "60 square feet", "20 × 3 = 60, and volume uses cubic units."],
       ["A cube has edges of 4 cm. What is its volume?", "64 cubic cm", "16 cubic cm", "12 cubic cm", "4 × 4 × 4 = 64."],
@@ -148,7 +148,7 @@ export default [
     model: "The circumference of a circle | is pi times the diameter, | so a circle with a diameter of 20 | has a circumference of about 62.8.",
     say: ["A circle has a radius of 5 cm. Find its circumference, using 3.14 for pi.", "The diameter is ___, so the circumference is about ___.", "The diameter is 10 cm, so the circumference is about 3.14 × 10 = 31.4 cm."],
     do: { match: [["diameter 2 m", "6.28 m"], ["diameter 5 m", "15.7 m"], ["radius 3 m", "18.84 m"], ["diameter 100 m", "314 m"]], labels: ["Circle", "Circumference (pi is 3.14)"] },
-    act: ["Wrap a string around a can once.", "Stretch the string along a ruler.", "Say how many diameters long the string is: a little more than 3."],
+    act: ["Trace a circle once around with your finger.", "Draw a line about as long as 3 diameters.", "Say how many diameters go around a circle: a little more than 3."],
     check: [
       ["What is the circumference of a circle with a diameter of 7 cm? Use 3.14.", "21.98 cm", "10.14 cm", "153.86 cm", "3.14 × 7 = 21.98."],
       ["Which formula finds the circumference when you know the radius?", "C = 2 × pi × r", "C = pi × r × r", "C = 2 + pi + r", "The diameter is twice the radius, so C = pi × 2r."],

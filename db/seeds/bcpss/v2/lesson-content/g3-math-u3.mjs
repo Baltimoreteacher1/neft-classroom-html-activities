@@ -5,10 +5,10 @@ export default [
     goal: "tell that area is the number of square units that cover a shape",
     fn: "name",
     words: ["area", "square unit", "tile"],
-    model: "I cover the shape with 12 tiles | with no gaps or overlaps, | so its area is 12 square units.",
+    model: "The shape is covered by 12 tiles | with no gaps or overlaps, | so its area is 12 square units.",
     say: ["A shape is covered by 9 tiles with no gaps. What is its area? Tell how you know.", "The area is ___ square units because ___.", "The area is 9 square units because 9 tiles cover it with no gaps or overlaps."],
     do: { sort: [["Covers the inside (area)", ["tiles on a floor", "paint on a wall", "grass on a field"]], ["Goes around the edge", ["a fence around a yard", "a string around a box", "a border around a page"]]] },
-    act: ["Put tiles on a sheet with no gaps.", "Rub your hand across the inside of a shape.", "Count the tiles you used."],
+    act: ["Draw a rectangle and split it into equal squares.", "Rub your hand across the inside of the shape.", "Count the squares you drew."],
     check: [
       ["Which tells the area of a shape?", "the number of square units that cover it", "the distance around its edge", "the number of its sides", "Area is how many square units fit inside a shape."],
       ["A shape is covered by 8 square tiles with no gaps. What is its area?", "8 square units", "8 units", "16 square units", "Each tile is one square unit, and there are 8 tiles."],
@@ -145,7 +145,7 @@ export default [
     words: [
       "perimeter",
       "side",
-      ["unknown", "adjective", "not known yet", "The unknown side is the one with a question mark.", "desconocido", "partial", "❓", "A side of a rectangle labeled with a question mark."],
+      ["unknown", "adjective", "not known yet", "The unknown side is the one with a question mark.", "desconocido", "none", "❓", "A side of a rectangle labeled with a question mark."],
     ],
     model: "A square has a perimeter of 24 inches, | so each side is 6 inches | because 4 × 6 = 24.",
     say: ["A rectangle has a perimeter of 30 cm and a length of 9 cm. What is its width? Tell how you know.", "The width is ___ cm because ___.", "The width is 6 cm because 9 + 9 = 18, 30 - 18 = 12, and 12 ÷ 2 = 6."],

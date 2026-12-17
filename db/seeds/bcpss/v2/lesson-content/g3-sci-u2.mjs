@@ -134,7 +134,7 @@ export default [
     fn: "compare",
     words: [
       "environment",
-      ["sunlight", "noun", "the light and warmth that come from the sun", "The plant leans toward the sunlight.", "luz solar", "partial", "☀️", "A window with bright sun on a plant."],
+      ["sunlight", "noun", "the light and warmth that come from the sun", "The plant leans toward the sunlight.", "luz solar", "none", "☀️", "A window with bright sun on a plant."],
       ["pale", "adjective", "light in color, with little green", "The plant in the dark is pale.", "pálido", "true", "🌫️", "A whitish-yellow plant stem."],
     ],
     model: "The plant in the sun is green, | but the plant in the dark box is tall and pale | because its environment is different.",

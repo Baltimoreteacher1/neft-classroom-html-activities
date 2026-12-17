@@ -195,7 +195,7 @@ export default [
     words: [
       ["fair", "adjective", "treating every person or side in an equal way", "A fair report tells what each side believed.", "justo", "none", "🤝", "Two people sharing one sandwich in equal halves."],
       ["conclude", "verb", "to decide something after you think about the facts", "I conclude that both sides had fears.", "concluir", "true", "🧠", "A person looking at notes and then nodding."],
-      ["viewpoint", "noun", "the way someone thinks about an event", "Each character has a different viewpoint.", "punto de vista", "partial", "🔭", "Two people looking at one hill from two sides."],
+      ["viewpoint", "noun", "the way someone thinks about an event", "Each character has a different viewpoint.", "punto de vista", "none", "🔭", "Two people looking at one hill from two sides."],
     ],
     model: "If we hear only the Patriots, | we miss what Loyalists, enslaved people, and Native nations lived through, | so we need all sides | to understand the war.",
     say: ["How did reading about more than one side change what you think about the Revolution?", "At first I thought ___. After I read about ___, I think ___.", "At first I thought everyone wanted to leave Britain. After I read about Loyalists, I think it was a hard choice that split families."],

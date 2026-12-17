@@ -30,8 +30,8 @@ export default [
     ],
     model: "I have 1 quarter, 2 dimes, and 1 nickel. | I count 25, 35, 45, 50, | so I have 50 cents.",
     say: ["Count 2 quarters and 1 dime. How much money is that?", "I count ___, so I have ___ cents.", "I count 25, 50, 60, so I have 60 cents."],
-    do: { steps: ["First, put the coins in order from greatest value to least.", "Next, count the quarters by 25s: 25, 50.", "Then, count the dimes by 10s: 60, 70.", "Last, count the nickel by 5s: 75."], title: "Count 2 quarters, 2 dimes, and 1 nickel" },
-    act: ["Put the quarters on the left of your desk.", "Put the dimes in the middle.", "Put the nickels and pennies on the right."],
+    do: { steps: ["First, list the coins in order from greatest value to least.", "Next, count the quarters by 25s: 25, 50.", "Then, count the dimes by 10s: 60, 70.", "Last, count the nickel by 5s: 75."], title: "Count 2 quarters, 2 dimes, and 1 nickel" },
+    act: ["Write Q for each quarter on the left.", "Write D for each dime in the middle.", "Write N for each nickel and P for each penny on the right."],
     check: [
       ["How much money is 3 dimes and 2 nickels?", "40 cents", "50 cents", "32 cents", "3 dimes are 30 cents, and 2 nickels are 10 cents, so 30 + 10 = 40."],
       ["Which coins make 30 cents?", "1 quarter and 1 nickel", "1 quarter and 1 dime", "2 dimes and 1 nickel", "25 + 5 = 30."],
@@ -102,7 +102,7 @@ export default [
       ["The key says each picture is 2 votes, so 3 pictures is 3 votes.", "The key says each picture is 2 votes, so 3 pictures is 6 votes.", "The key says each picture is 2 votes, so 3 pictures is 5 votes.", "The key says each picture is 2 votes, so 3 pictures is 2 votes.", "Count by 2s: 2, 4, 6."],
       ["The row with the most pictures has the fewest votes.", "The row with the most pictures has the most votes.", "The row with the most pictures is the shortest row.", "The row with the most pictures has no votes.", "More pictures means more votes."],
     ] },
-    act: ["Point to the key on a picture graph.", "Touch each picture in one row as you count.", "Count by 2s if each picture is worth 2."],
+    act: ["Draw a row of 4 stars for a picture graph.", "Touch each star as you count.", "Count by 2s if each star is worth 2."],
     check: [
       ["Each picture stands for 2 children. A row has 4 pictures. How many children is that?", "8", "4", "6", "4 pictures of 2 is 2 + 2 + 2 + 2 = 8."],
       ["What does the key tell you?", "what each picture means", "who made the graph", "which row is longest", "The key tells how many each picture stands for."],

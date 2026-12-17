@@ -27,7 +27,7 @@ export default [
     model: "An array with 3 rows | and 5 columns | has 15 objects, | so 3 × 5 = 15.",
     say: ["A muffin tray has 2 rows with 6 muffins in each row. How many muffins are there? Tell how you know.", "There are ___ muffins because ___ rows of ___ is ___.", "There are 12 muffins because 2 rows of 6 is 12."],
     do: { match: [["2 rows of 4", "2 × 4 = 8"], ["3 rows of 5", "3 × 5 = 15"], ["4 rows of 3", "4 × 3 = 12"], ["5 rows of 2", "5 × 2 = 10"]], labels: ["Array", "Multiplication sentence"] },
-    act: ["Make 2 rows of 3 counters on your desk.", "Trace one row with your finger, left to right.", "Trace one column with your finger, top to bottom."],
+    act: ["Draw 2 rows of 3 dots.", "Trace one row with your finger, left to right.", "Trace one column with your finger, top to bottom."],
     check: [
       ["An array has 4 rows and 2 columns. How many objects are in it?", "8", "6", "42", "4 rows of 2 is 4 × 2 = 8."],
       ["Which sentence matches an array with 5 rows and 3 columns?", "5 × 3 = 15", "5 + 3 = 8", "5 × 5 = 25", "5 rows with 3 in each row is 5 × 3 = 15."],
@@ -49,7 +49,7 @@ export default [
       ["6 × 2 = 12, so 2 × 6 = 8.", "6 × 2 = 12, so 2 × 6 = 12.", "6 × 2 = 12, so 2 × 6 = 4.", "6 × 2 = 12, so 2 × 6 = 62.", "Switching the factors does not change the product."],
       ["3 rows of 8 is 24, but 8 rows of 3 is 21.", "3 rows of 8 is 24, and 8 rows of 3 is 24 too.", "3 rows of 8 is 24, and 8 rows of 3 is 38.", "3 rows of 8 is 11, and 8 rows of 3 is 11.", "Turning the array swaps the rows and columns, but the total stays 24."],
     ] },
-    act: ["Make an array with 2 rows of 5 counters.", "Turn your array a quarter turn to make 5 rows of 2.", "Count the counters again and show that the total is the same."],
+    act: ["Draw an array with 2 rows of 5 dots.", "Turn your paper a quarter turn to see 5 rows of 2.", "Count the dots again and show that the total is the same."],
     check: [
       ["You know 9 × 3 = 27. What is 3 × 9?", "27", "12", "93", "The order of the factors changes, but the product stays 27."],
       ["Which pair has the same product?", "4 × 6 and 6 × 4", "4 × 6 and 4 × 4", "4 × 6 and 6 × 6", "Switching the factors keeps the product the same."],
@@ -67,8 +67,8 @@ export default [
     ],
     model: "I share 12 crayons equally among 3 friends | and each friend gets 4 crayons | because 12 ÷ 3 = 4.",
     say: ["15 stickers are shared equally by 5 children. How many stickers does each child get? How do you know?", "Each child gets ___ because ___.", "Each child gets 3 stickers because 15 ÷ 5 = 3."],
-    do: { steps: ["First, put out 3 plates, one for each child.", "Next, give one cube to each plate, then another cube to each plate.", "Keep going until all 18 cubes are gone.", "Then, count the cubes on one plate.", "Last, check that every plate has 6 cubes."], title: "Share 18 cubes equally with 3 children" },
-    act: ["Put out 4 paper plates.", "Deal 12 counters, one at a time, to the plates.", "Point to the number of counters on one plate."],
+    do: { steps: ["First, put out 3 plates, one for each child.", "Next, draw one dot on each plate, then another dot on each plate.", "Keep going until you draw all 18 dots.", "Then, count the dots on one plate.", "Last, check that every plate has 6 dots."], title: "Share 18 equally with 3 children" },
+    act: ["Draw 4 big circles for plates.", "Draw 12 dots, one at a time, in the circles.", "Point to the number of dots in one circle."],
     check: [
       ["8 apples are shared equally by 2 children. How many apples does each child get?", "4", "6", "16", "Sharing 8 into 2 equal groups gives 8 ÷ 2 = 4."],
       ["Which shows 10 grapes shared equally by 5 children?", "2 grapes for each child", "1 grape for each child", "5 grapes for each child", "5 children with 2 grapes each use all 10 grapes."],
@@ -82,12 +82,12 @@ export default [
     words: [
       "divide",
       "equal groups",
-      ["left over", "phrase", "still there after you make all the groups you can", "There are no counters left over after I make 4 groups of 5.", "que sobra", "none", "🍪", "A full plate of cookies with no cookies beside it."],
+      ["left over", "phrase", "still there after you make all the groups you can", "There are no dots left over after I circle 4 groups of 5.", "que sobra", "none", "🍪", "A full plate of cookies with no cookies beside it."],
     ],
     model: "I put 12 pencils | into groups of 3 | and I make 4 groups | because 12 ÷ 3 = 4.",
     say: ["20 stickers go into groups of 5. How many groups can you make? Tell how you know.", "I can make ___ groups because ___.", "I can make 4 groups because 20 ÷ 5 = 4 and none are left over."],
     do: { sort: [["Share equally (how many in each?)", ["12 cookies on 3 plates", "20 cards shared by 4 players", "16 pens in 2 cups"]], ["Make groups (how many groups?)", ["18 beads, 6 on each string", "30 stickers in groups of 5", "24 chairs, 4 in each row"]]] },
-    act: ["Make a group of 3 counters.", "Make another group of 3 counters.", "Keep going until all 12 counters are in groups.", "Count your groups."],
+    act: ["Draw a group of 3 dots.", "Draw another group of 3 dots.", "Keep going until you have 12 dots in groups.", "Count your groups."],
     check: [
       ["24 marbles go into bags of 6. How many bags do you fill?", "4", "18", "30", "Groups of 6 from 24 marbles is 24 ÷ 6 = 4."],
       ["Which story tells you the size of each group?", "15 pencils go in boxes of 3.", "15 pencils are shared by 3 boxes.", "15 pencils and 3 boxes sit on a desk.", "Boxes of 3 gives the size of each group, and you find how many boxes."],
@@ -106,7 +106,7 @@ export default [
     model: "I know 3 × 4 = 12, | so 12 ÷ 4 = 3 | because multiplication and division use the same numbers.",
     say: ["You know 5 × 6 = 30. Which division fact do you know too? Tell why.", "I know ___ ÷ ___ = ___ because ___.", "I know 30 ÷ 6 = 5 because 5 × 6 = 30 uses the same numbers."],
     do: { match: [["2 × 9 = 18", "18 ÷ 9 = 2"], ["4 × 7 = 28", "28 ÷ 7 = 4"], ["6 × 3 = 18", "18 ÷ 3 = 6"], ["5 × 8 = 40", "40 ÷ 8 = 5"]], labels: ["Multiplication fact", "Division fact"] },
-    act: ["Make an array with 3 rows of 4 counters.", "Say the multiplication fact for your array.", "Push the counters into 4 equal groups and say the division fact."],
+    act: ["Draw an array with 3 rows of 4 dots.", "Say the multiplication fact for your array.", "Circle the 4 equal columns and say the division fact."],
     check: [
       ["Which fact is in the same fact family as 4 × 5 = 20?", "20 ÷ 5 = 4", "20 - 5 = 15", "20 + 5 = 25", "The division fact uses 20, 4, and 5, the same numbers."],
       ["You know 12 ÷ 3 = 4. Which multiplication fact helps you check?", "4 × 3 = 12", "4 × 12 = 48", "3 × 12 = 36", "Groups of 3 times 4 gives back the total, 12."],
@@ -118,7 +118,7 @@ export default [
     goal: "find the unknown number in a multiplication or division equation",
     fn: "ask",
     words: [
-      ["unknown", "noun", "a number you do not know yet, shown with a box or a question mark", "The unknown in 4 × ? = 20 is 5.", "número desconocido", "partial", "❓", "A box with a question mark inside an equation."],
+      ["unknown", "noun", "a number you do not know yet, shown with a box or a question mark", "The unknown in 4 × ? = 20 is 5.", "número desconocido", "none", "❓", "A box with a question mark inside an equation."],
       ["equation", "noun", "a math sentence with an equal sign", "The equation 3 × 5 = 15 is true.", "ecuación", "true", "⚖️", "Two sides of a balance scale that match."],
       "factor",
     ],
@@ -149,7 +149,7 @@ export default [
     do: { talk: [
       ["What happens to 4 when you multiply it by 2?", "When I multiply 4 by 2, I get ___ because ___.", "What is 2 × 8?"],
       ["Is the product of 2 × 6 greater than 6? Why?", "The product is ___ than 6 because ___.", "How much greater is it?"],
-      ["How can you show 2 × 7 with counters?", "I make ___ groups of ___ and count ___.", "How many counters is that in all?"],
+      ["How can you draw 2 × 7 with dots?", "I make ___ groups of ___ and count ___.", "How many dots is that in all?"],
     ] },
     act: ["Hold up 4 fingers on each hand.", "Say the double out loud: 4 and 4 is 8.", "Clap two times for each number your partner says."],
     check: [
@@ -194,7 +194,7 @@ export default [
       ["What is 10 × 4?", "40", "14", "44", "Four tens is 40, so the ones digit is 0."],
       ["What is 10 × 10?", "100", "20", "1,000", "Ten tens is 100."],
     ],
-    watch: "Children may say 10 × 3 is 103; show 3 tens with place value blocks, then write 30.",
+    watch: "Children may say 10 × 3 is 103; draw 3 tens, then write 30.",
   },
   {
     ref: "4-4",
@@ -211,7 +211,7 @@ export default [
       ["6 × 1 = 7 because I add one.", "6 × 1 = 6 because one group of 6 is 6.", "6 × 1 = 1 because there is one group.", "6 × 1 = 0 because there is only one group.", "A number times 1 is that number, because there is one group of it."],
       ["5 × 0 = 5 because there are 5 groups.", "5 × 0 = 0 because there are 5 groups with none in each.", "5 × 0 = 50 because I write a zero after the 5.", "5 × 0 = 1 because zero groups is one group.", "Groups with none in them add up to nothing, so the product is 0."],
     ] },
-    act: ["Put 1 group of 6 counters on your desk.", "Set out 6 empty cups in a row.", "Say how many counters are in the cups."],
+    act: ["Draw 1 circle with 6 dots in it.", "Draw 6 empty circles in a row.", "Say how many dots are in the empty circles."],
     check: [
       ["What is 9 × 1?", "9", "10", "1", "One group of 9 is 9."],
       ["What is 0 × 6?", "0", "6", "60", "Zero groups of 6 have none in all, so the product is 0."],

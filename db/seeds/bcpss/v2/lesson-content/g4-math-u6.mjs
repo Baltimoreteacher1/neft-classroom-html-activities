@@ -102,7 +102,7 @@ export default [
     goal: "find an unknown angle by writing an equation with a letter",
     fn: "explain",
     words: [
-      ["unknown", "adjective", "not known yet", "The unknown angle is called a.", "desconocido", "partial", "❓", "A box with a question mark in the corner of an angle."],
+      ["unknown", "adjective", "not known yet", "The unknown angle is called a.", "desconocido", "none", "❓", "A box with a question mark in the corner of an angle."],
       ["equation", "noun", "a number sentence with an equal sign", "My equation is 75° + a = 120°.", "ecuación", "true", "🟰", "Two sides of a balance with an equal sign in the middle."],
       "angle",
     ],

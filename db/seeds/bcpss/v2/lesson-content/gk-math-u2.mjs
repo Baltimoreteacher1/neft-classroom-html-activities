@@ -13,7 +13,7 @@ export default [
       ["Which number is greater than 6?", "8", "4", "5", "Eight comes after 6 when we count."],
       ["Which number is less than 7?", "3", "9", "10", "Three comes before 7 when we count."],
     ],
-    watch: "Children may think the first number said is greater; line up cubes to show the longer row.",
+    watch: "Children may think the first number said is greater; draw two rows to show the longer one.",
   },
   {
     ref: "2-9",
@@ -23,7 +23,7 @@ export default [
     model: "I match each cat to a bowl. | One cat has no bowl. | So there are more cats.",
     say: ["There are 3 cups and 4 plates. Which group has fewer?", "The ___ group has fewer because ___.", "The cups have fewer because each cup matches a plate and one plate is left."],
     do: { talk: [["Match 2 cubes to 5 cubes. Which group has more?", "The ___ group has more because ___.", "How many are left over?"], ["Match 4 stars to 4 hearts. What do you see?", "Each star matches ___.", "Are there more stars or hearts?"], ["Count a group of 3 and a group of 5. Which has fewer?", "The group of ___ has fewer.", "How can you check?"]] },
-    act: ["Put one cube on each picture.", "Count the cubes left over.", "Say more or fewer."],
+    act: ["Draw 5 stars and 3 dots.", "Draw lines to match stars and dots.", "Say more or fewer."],
     check: [
       ["There are 5 birds and 3 nests. Which group has fewer?", "the nests", "the birds", "they are the same", "Three is less than 5, so the nests are fewer."],
       ["4 hats match 4 heads with none left. What is true?", "The groups are the same.", "There are more hats.", "There are fewer heads.", "Each hat matched a head, so both have 4."],
@@ -41,7 +41,7 @@ export default [
       ["9 leaves and 7 acorns. There are more acorns.", "There are more leaves.", "There are more acorns.", "The groups are the same.", "Nine is more than 7, so leaves have more."],
       ["8 balls and 8 bats. There are more balls.", "The groups are the same.", "There are more balls.", "There are more bats.", "Both groups have 8, so they are the same."],
     ] },
-    act: ["Make a row of 6 cubes.", "Make a row of 9 cubes.", "Point to the row that has more."],
+    act: ["Draw a row of 6 dots.", "Draw a row of 9 dots.", "Point to the row that has more."],
     check: [
       ["Which group has the most?", "10 stars", "7 stars", "9 stars", "Ten is more than 7 and more than 9."],
       ["Group A has 7. Group B has 10. Which has fewer?", "Group A", "Group B", "They are the same", "Seven is less than 10."],
@@ -61,7 +61,7 @@ export default [
       ["Which number is equal to 6?", "6", "7", "5", "Equal means the same number."],
       ["Which number is greater than 9?", "10", "8", "7", "Ten comes after 9."],
     ],
-    watch: "Children may mix up less and equal; build both numbers with cubes and line them up.",
+    watch: "Children may mix up less and equal; draw both numbers as rows of dots and compare.",
   },
   {
     ref: "4-1",
@@ -86,7 +86,7 @@ export default [
     model: "I look at the objects. | I put the red ones together. | Each group has the same color.",
     say: ["You have big and small buttons. How can you sort them?", "I sort them by ___.", "I sort them by size. Big ones go here and small ones go there."],
     do: { steps: ["Look at all the shapes.", "Pick one way to sort, like color.", "Put red shapes in one group.", "Then put blue shapes in another group.", "Tell how you sorted."], title: "Sort the shapes by color" },
-    act: ["Make two piles of cubes.", "Put all red cubes together.", "Point to the group with big cubes."],
+    act: ["Draw big dots and small dots.", "Circle all the small dots.", "Point to the group with big dots."],
     check: [
       ["You sort by color. Where does a green block go?", "with the green blocks", "with the red blocks", "with the big blocks", "Sorting by color puts the same colors together."],
       ["You sort by size. Which two go together?", "two big cups", "a big cup and a small cup", "a cup and a hat", "Both big cups are the same size."],
@@ -100,8 +100,8 @@ export default [
     words: [["count", "verb", "to say numbers in order for each thing", "I count the cubes: 1, 2, 3.", "contar", "true", "🔢", "A finger touching each cube in a row."], ["how many", "phrase", "a question about the number of things", "How many cubes are in the pile?", "cuántos", "none", "❓", "A pile of cubes with a question mark."], ["group", "noun", "a set of things that go together", "I made a group of 4 cubes.", "grupo", "true", "🧺", "Four red cubes in a small pile."]],
     model: "I sorted the buttons. | I count each group. | The red group has 4.",
     say: ["You sorted 3 big blocks and 5 small blocks. How many small blocks?", "There are ___ small blocks.", "There are 5 small blocks. I count them one by one."],
-    do: { talk: [["You sorted 4 cats and 2 dogs. How many animals are there in all?", "There are ___ animals in all.", "Which group has more?"], ["Count the red group. Then count the blue group.", "Red has ___ and blue has ___.", "Which group has fewer?"], ["Sort 6 cubes by color. How many in each group?", "I have ___ in one group.", "Do the groups match?"]] },
-    act: ["Count the red cubes.", "Count the blue cubes.", "Say which group has more."],
+    do: { talk: [["You sorted 4 cats and 2 dogs. How many animals are there in all?", "There are ___ animals in all.", "Which group has more?"], ["Count the red group. Then count the blue group.", "Red has ___ and blue has ___.", "Which group has fewer?"], ["Draw 6 dots in two colors. How many in each group?", "I have ___ in one group.", "Do the groups match?"]] },
+    act: ["Draw 3 red dots.", "Draw 4 blue dots.", "Say which group has more."],
     check: [
       ["There are 3 red and 4 blue cars. How many blue?", "4", "3", "7", "Count only the blue cars to get 4."],
       ["Which group has the most?", "5 yellow", "3 green", "4 purple", "Five is more than 3 and 4."],
@@ -116,7 +116,7 @@ export default [
     model: "I see a group of cars. | There are 4 red cars. | Red has the most.",
     say: ["Describe your group. It has 2 big and 3 small shoes.", "My group has ___ and ___.", "My group has 2 big shoes and 3 small shoes. Small has the most."],
     do: { sort: [["Says how many", ["5 red hats", "3 small cups", "2 big shoes"]], ["Says a color or size", ["red hats", "small cups", "big shoes"]]] },
-    act: ["Hold up a group of 3 cubes.", "Say its color and how many.", "Point to the group with the most."],
+    act: ["Draw a group of 3 dots.", "Say its color and how many.", "Point to the group with the most."],
     check: [
       ["Which tells about a group well?", "4 blue cubes", "cubes", "some", "It names the color and the number."],
       ["A group has 5 round and 2 square blocks. What has the most?", "round blocks", "square blocks", "they match", "Five is more than 2."],

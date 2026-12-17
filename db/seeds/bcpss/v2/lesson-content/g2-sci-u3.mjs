@@ -37,7 +37,7 @@ export default [
     t: "Quick or Slow? Use Three Sources as Evidence",
     goal: "use a photo, a story and a video to say if a change is quick or slow",
     fn: "justify",
-    words: ["cause", "effect", ["source", "noun", "a book, video or photo that gives facts", "Our first source is a video.", "fuente", "true", "📚", "A book, a tablet and a photo on a desk."]],
+    words: ["cause", "effect", ["source", "noun", "a book, video or photo that gives facts", "Our first source is a video.", "fuente", "none", "📚", "A book, a tablet and a photo on a desk."]],
     model: "Three sources show | the cause and effect, | so we can tell quick or slow.",
     say: ["A video shows a landslide, a photo shows a canyon, and a story tells about a volcano. Which change is slowest?", "The ___ is slowest because ___.", "The canyon is slowest because it took many years to form."],
     do: { fix: [

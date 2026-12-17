@@ -29,7 +29,7 @@ export default [
     words: [
       "citizen",
       ["judicial review", "noun", "the power of courts to decide if a law follows the Constitution", "The Supreme Court uses judicial review to check a law.", "revisión judicial", "partial", "⚖️", "Nine judges looking at a law and at the Constitution."],
-      ["reliable", "adjective", "able to be trusted", "A reliable news story names its sources.", "confiable / fiable", "partial", "✅", "A news page with the writer's name and a date."],
+      ["reliable", "adjective", "able to be trusted", "A reliable news story names its sources.", "confiable / fiable", "none", "✅", "A news page with the writer's name and a date."],
     ],
     model: "I can trust this voting guide | because it names its sources, | and it gives facts about every candidate.",
     say: ["After a hurricane, a governor orders people to stay off the roads. Is it fair to limit freedom this way for a short time?", "I think it is ___ because ___.", "I think it is fair because the roads are dangerous, and the order ends when people are safe."],

@@ -100,7 +100,7 @@ export default [
     fn: "justify",
     words: [
       ["model", "noun", "a simple version that explains how something works", "Our storm model uses rising warm air.", "modelo", "true", "🧩", "A diagram with arrows for rising air."],
-      ["data", "noun", "facts and numbers collected by observing or measuring", "We read the data from the storm.", "datos", "partial", "📊", "A table of pressure and temperature."],
+      ["data", "noun", "facts and numbers collected by observing or measuring", "We read the data from the storm.", "datos", "true", "📊", "A table of pressure and temperature."],
       "precipitation",
     ],
     model: "Our model predicts falling pressure | and heavy precipitation, | and the storm data show both.",
@@ -137,7 +137,7 @@ export default [
     goal: "tell how Earth's tilt causes the seasons",
     fn: "explain",
     words: [
-      ["tilt", "noun", "a slant or lean to one side", "Earth's tilt is about 23.5 degrees.", "inclinación", "partial", "🌍", "A globe leaning on its stand."],
+      ["tilt", "noun", "a slant or lean to one side", "Earth's tilt is about 23.5 degrees.", "inclinación", "none", "🌍", "A globe leaning on its stand."],
       ["season", "noun", "one of the four parts of the year with its own typical weather", "Summer is a season with long days.", "estación", "none", "🍂", "Four leaves in four colors."],
       "effect",
     ],

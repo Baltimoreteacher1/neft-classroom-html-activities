@@ -154,7 +154,7 @@ export default [
       ["To add 25 + 38, I write 5 + 8 = 13, write 3, and then add 2 + 3 = 5, so the sum is 53.", "I regroup 1 ten, so 2 + 3 + 1 = 6 and the sum is 63.", "I regroup 1 ten, so 2 + 3 + 1 = 6 and the sum is 613.", "I do not regroup, so the sum is 513.", "The 1 ten from 13 ones must be added in the tens column."],
       ["7 + 6 = 13, so I write 13 in the ones place.", "I write 3 in the ones place and regroup 1 ten.", "I write 1 in the ones place and regroup 3 tens.", "I write 13 and leave the tens place empty.", "Each place holds one digit, so the extra ten moves to the tens place."],
     ] },
-    act: ["Show 13 ones with fingers, then swap them for 1 ten and 3 ones.", "Push ten cubes into one rod.", "Write a small 1 above the next column."],
+    act: ["Show 13 ones with fingers, then swap them for 1 ten and 3 ones.", "Draw ten dots and circle them to make one ten.", "Write a small 1 above the next column."],
     check: [
       ["What is 5,678 + 1,345?", "7,023", "6,913", "6,023", "8 + 5 = 13, 7 + 4 + 1 = 12, 6 + 3 + 1 = 10, and 5 + 1 + 1 = 7."],
       ["You add 8 + 7 = 15 ones. What do you do?", "Write 5 ones and regroup 1 ten.", "Write 1 one and regroup 5 tens.", "Write 15 ones and regroup nothing.", "15 ones is 1 ten and 5 ones."],
@@ -177,7 +177,7 @@ export default [
       ["How can you take away 300 and then 20 to find 850 − 320?", "First I take away ___, then ___.", "What is left after the first step?"],
       ["Which is easier to count up: 902 − 895 or 902 − 195? Why?", "It is easier to count up ___ because ___.", "How many jumps do you need?"],
     ] },
-    act: ["Hop forward one step for each part you count up.", "Say the starting number, then the number you reach.", "Push away a pile of blocks to take away."],
+    act: ["Hop forward one step for each part you count up.", "Say the starting number, then the number you reach.", "Cross your arms to show take away."],
     check: [
       ["Which counts up to find 802 − 595?", "5 + 200 + 2 = 207", "5 + 20 + 2 = 27", "5 + 100 + 2 = 107", "595 to 600 is 5, 600 to 800 is 200, and 800 to 802 is 2."],
       ["Which problem is easiest to solve by counting up?", "1,000 − 997", "1,000 − 352", "5,284 − 1,759", "The two numbers are only 3 apart."],
@@ -230,7 +230,7 @@ export default [
     goal: "draw a bar model and write an equation with a letter for the unknown",
     fn: "explain",
     words: [
-      ["bar model", "noun", "a drawing of rectangles that shows the parts and the whole of a story", "My bar model has two parts and a total of 600.", "modelo de barras", "none", "📊", "A long rectangle split into smaller boxes."],
+      ["bar model", "noun", "a drawing of rectangles that shows the parts and the whole of a story", "My bar model has two parts and a total of 600.", "modelo de barras", "true", "📊", "A long rectangle split into smaller boxes."],
       ["unknown", "noun", "a number you do not know yet", "The letter n stands for the unknown.", "incógnita", "none", "❓", "A box with a question mark inside."],
       ["equation", "noun", "a number sentence with an equal sign", "My equation is 250 + 180 + n = 600.", "ecuación", "true", "🟰", "Two sides of a balance with an equal sign in the middle."],
     ],

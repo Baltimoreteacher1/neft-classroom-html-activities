@@ -66,7 +66,7 @@ export default [
     fn: "explain",
     words: [
       "particle",
-      ["random", "adjective", "moving in any direction with no pattern", "Gas particles move in random directions.", "al azar", "partial", "🎲", "Dots scattering in many directions."],
+      ["random", "adjective", "moving in any direction with no pattern", "Gas particles move in random directions.", "al azar", "none", "🎲", "Dots scattering in many directions."],
       ["space", "noun", "empty room between things", "There is a lot of space between gas particles.", "espacio", "none", "⬜", "A few dots far apart in a box."],
     ],
     model: "Gas particles are far apart, | they move fast in random directions | and they fill any container.",
@@ -184,7 +184,7 @@ export default [
     fn: "explain",
     words: [
       ["substance", "noun", "a kind of matter with its own properties", "Vanilla is a substance with its own smell.", "sustancia", "true", "🧪", "A labeled bottle of vanilla."],
-      ["shape", "noun", "the form of an object, such as round or long", "The shape of a molecule changes its smell.", "forma", "true", "🔷", "Different molecule models next to each other."],
+      ["shape", "noun", "the form of an object, such as round or long", "The shape of a molecule changes its smell.", "forma", "none", "🔷", "Different molecule models next to each other."],
       ["molecule", "noun", "a group of atoms joined together", "Each smell comes from a molecule.", "molécula", "true", "⚛️", "Three balls joined together."],
     ],
     model: "Different substances have different molecules, | so their atoms are joined in different shapes | and they smell different.",

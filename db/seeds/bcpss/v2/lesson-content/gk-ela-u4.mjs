@@ -110,7 +110,7 @@ export default [
     fn: "retell",
     words: [
       ["mosquito", "noun", "a tiny bug that flies and bites", "The mosquito buzzes in my ear.", "mosquito", "true", "🦟", "A thin bug lands on an arm."],
-      ["buzz", "verb", "to make the sound “zzz”", "Bugs buzz at night.", "zumbar", "partial", "🐝", "Little wings move very fast."],
+      ["buzz", "verb", "to make the sound “zzz”", "Bugs buzz at night.", "zumbar", "none", "🐝", "Little wings move very fast."],
       ["jungle", "noun", "a thick forest in a hot place", "The animals live in the jungle.", "selva / jungla", "partial", "🌴", "Big green leaves are all around."],
     ],
     model: "The mosquito tells a silly tale, | so the iguana puts sticks | in his ears.",

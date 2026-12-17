@@ -12,7 +12,7 @@ export default [
     model: "Ten tens make | one hundred | because 10 groups of ten are 100.",
     say: ["A teacher has 20 tens. How many hundreds is that? Tell why.", "___ tens make ___ hundreds because ___.", "20 tens make 2 hundreds because every 10 tens make 1 hundred."],
     do: { sort: [["Makes 1 hundred", ["10 tens", "100 ones", "9 tens and 10 ones"]], ["Does not make 1 hundred", ["9 tens", "10 ones", "5 tens and 5 ones"]]] },
-    act: ["Hold up ten fingers to show one ten.", "Open both hands ten times to show ten tens.", "Pretend to stack ten rods into one flat."],
+    act: ["Hold up ten fingers to show one ten.", "Open both hands ten times to show ten tens.", "Draw ten tall lines and circle them to show one hundred."],
     check: [
       ["How many tens make 1 hundred?", "10 tens", "100 tens", "1 ten", "10 groups of ten are 100."],
       ["Which is the same as 100?", "10 tens", "10 ones", "10 hundreds", "10 tens are 100. 10 ones are only 10."],

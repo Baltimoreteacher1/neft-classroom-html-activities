@@ -12,12 +12,12 @@ export default [
     model: "A number is even | if I can make pairs | with none left over. | The number 8 is even | because 4 pairs have no extras.",
     say: ["Is 13 even or odd? Tell how you know.", "The number ___ is ___ because ___.", "The number 13 is odd because I make 6 pairs and 1 is left over."],
     do: { sort: [["Even", ["6", "12", "20"]], ["Odd", ["7", "15", "31"]]] },
-    act: ["Pick up 6 counters and make pairs.", "Pick up 7 counters and make pairs.", "Point to the one that has no partner."],
+    act: ["Draw 6 dots and circle pairs.", "Draw 7 dots and circle pairs.", "Point to the one that has no partner."],
     check: [
       ["Which number is even?", "14", "15", "17", "14 makes 7 pairs with none left over."],
       ["Which digits can an odd number end in?", "1, 3, 5, 7, or 9", "0, 2, 4, 6, or 8", "only 5", "Odd numbers end in 1, 3, 5, 7, or 9."],
     ],
-    watch: "Children may call a big number even because it looks big; have them pair up counters or look at the ones digit.",
+    watch: "Children may call a big number even because it looks big; have them draw dots and circle pairs or look at the ones digit.",
   },
   {
     ref: "3-5",
@@ -31,7 +31,7 @@ export default [
     model: "I know 4 + 6 = 10 | and 8 + 2 = 10, | so two even numbers | make an even sum.",
     say: ["What kind of sum do you get when you add two odd numbers like 3 + 5? Tell why.", "The sum is ___ because ___.", "The sum is even because each odd number has 1 extra, and the 2 extras make a pair."],
     do: { sort: [["Even sum", ["3 + 5", "4 + 6", "7 + 9"]], ["Odd sum", ["3 + 4", "6 + 7", "8 + 5"]]] },
-    act: ["Make 3 counters and 5 counters in two piles.", "Push the piles together and make pairs.", "Say if any counter is left over."],
+    act: ["Draw 3 dots and 5 dots in two groups.", "Circle pairs across both groups.", "Say if any dot is left over."],
     check: [
       ["What is true about 6 + 8?", "The sum is even.", "The sum is odd.", "The sum is 15.", "Two even numbers always make an even sum, and 6 + 8 = 14."],
       ["Which sum is odd?", "5 + 4", "5 + 7", "4 + 8", "An odd number plus an even number leaves 1 extra, and 5 + 4 = 9."],
@@ -64,7 +64,7 @@ export default [
       ["An array with 3 rows of 4 is 3 + 4 = 7.", "An array with 3 rows of 4 is 4 + 4 + 4 = 12.", "An array with 3 rows of 4 is 4 + 4 = 8.", "An array with 3 rows of 4 is 3 + 3 + 3 = 9.", "Each of the 3 rows has 4, so add 4 three times."],
       ["An array with 2 rows of 6 is 6 + 6 = 14.", "An array with 2 rows of 6 is 6 + 6 = 12.", "An array with 2 rows of 6 is 6 + 6 = 10.", "An array with 2 rows of 6 is 6 + 2 = 8.", "A double of 6 is 12."],
     ] },
-    act: ["Make 3 rows of 2 counters.", "Say the addition sentence for the rows.", "Count the counters to check."],
+    act: ["Draw 3 rows of 2 dots.", "Say the addition sentence for the rows.", "Count the dots to check."],
     check: [
       ["Which addition sentence matches 4 rows of 5?", "5 + 5 + 5 + 5", "4 + 5", "5 + 5 + 5", "There are 4 rows with 5 in each, so add 5 four times."],
       ["How many are in an array with 3 rows of 6?", "18", "9", "12", "6 + 6 + 6 = 18."],
@@ -129,7 +129,7 @@ export default [
     goal: "split a shape into halves, thirds or fourths and say they must be equal",
     fn: "explain",
     words: [
-      ["equal shares", "noun", "parts of a whole that are all the same size", "We cut the pizza into equal shares.", "partes iguales", "partial", "🍕", "A pizza cut into slices that are all the same size."],
+      ["equal shares", "noun", "parts of a whole that are all the same size", "We cut the pizza into equal shares.", "partes iguales", "none", "🍕", "A pizza cut into slices that are all the same size."],
       ["half", "noun", "one of 2 equal shares", "I eat half of the apple.", "mitad", "none", "🌗", "A circle with one side shaded."],
       "partition",
     ],
@@ -153,7 +153,7 @@ export default [
     words: [
       "partition",
       ["whole", "noun", "all of something put together", "Two halves make one whole.", "todo", "none", "⭕", "A full circle with no pieces missing."],
-      ["equal shares", "noun", "parts of a whole that are all the same size", "Each friend gets equal shares.", "partes iguales", "partial", "🍰", "A cake cut into slices that are all the same size."],
+      ["equal shares", "noun", "parts of a whole that are all the same size", "Each friend gets equal shares.", "partes iguales", "none", "🍰", "A cake cut into slices that are all the same size."],
     ],
     model: "Two halves make one whole, | and four fourths make one whole, | so a half is bigger than a fourth.",
     say: ["Which is bigger, one third of a sandwich or one half of the same sandwich? Tell why.", "One ___ is bigger because ___.", "One half is bigger because the sandwich is cut into only 2 shares, so each share is larger."],

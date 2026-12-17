@@ -32,7 +32,7 @@ export default [
     words: [
       "dissolve",
       "substance",
-      ["clear", "adjective", "easy to see through", "The sugar water looks clear.", "transparente", "partial", "🥛", "A glass of water you can see through."],
+      ["clear", "adjective", "easy to see through", "The sugar water looks clear.", "transparente", "none", "🥛", "A glass of water you can see through."],
     ],
     model: "The sugar looks gone in the water, | but it broke into particles too small to see | and they are still in the water.",
     say: ["A sugar cube dissolves in a cup and the water stays clear. Is the sugar gone? Tell why.", "The sugar is ___ because ___.", "The sugar is still there because it broke into tiny particles that spread through the water."],
@@ -55,7 +55,7 @@ export default [
     words: [
       "mass",
       "conserve",
-      ["scale", "noun", "a tool that measures how heavy something is", "I read the mass on the scale.", "balanza", "partial", "⚖️", "A digital kitchen scale with a cup."],
+      ["scale", "noun", "a tool that measures how heavy something is", "I read the mass on the scale.", "balanza", "none", "⚖️", "A digital kitchen scale with a cup."],
     ],
     model: "The cup of water has a mass of 100 grams | and the salt has a mass of 10 grams, | so the salt water has a mass of 110 grams.",
     say: ["Water has a mass of 200 g and salt has a mass of 20 g. The salt dissolves. What is the mass of the salt water? Tell how you know.", "The mass is ___ because ___.", "The mass is 220 g because 200 g + 20 g = 220 g, and nothing left the cup."],
@@ -114,7 +114,7 @@ export default [
     fn: "justify",
     words: [
       ["flexible", "adjective", "able to bend without breaking", "Rubber is flexible.", "flexible", "true", "🤸", "A rubber band bent into a curve."],
-      ["waterproof", "adjective", "not letting water pass through", "A raincoat is waterproof.", "impermeable", "partial", "☔", "Water beading on a raincoat."],
+      ["waterproof", "adjective", "not letting water pass through", "A raincoat is waterproof.", "impermeable", "none", "☔", "Water beading on a raincoat."],
       "property",
     ],
     model: "A mug must hold hot drinks, | so we pick a material that is strong and does not melt, | like ceramic.",

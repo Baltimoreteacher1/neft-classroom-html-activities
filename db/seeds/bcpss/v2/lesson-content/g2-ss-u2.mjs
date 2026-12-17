@@ -66,7 +66,7 @@ export default [
     goal: "tell where a place is with an address, a relative location, and a satellite image",
     fn: "explain",
     words: [
-      ["address", "noun", "the numbers and street name that tell where a building is", "Our school's address has a number and a street.", "dirección", "partial", "🏠", "A house number and a mailbox."],
+      ["address", "noun", "the numbers and street name that tell where a building is", "Our school's address has a number and a street.", "dirección", "none", "🏠", "A house number and a mailbox."],
       ["relative location", "noun", "where a place is compared with another place", "The library has a relative location: it is next to the bank.", "ubicación relativa", "partial", "🧭", "Two buildings side by side on a map."],
       ["satellite image", "noun", "a picture of Earth taken from space", "A satellite image shows rooftops and rivers.", "imagen satelital", "partial", "🛰️", "A picture of land and clouds from above."],
     ],

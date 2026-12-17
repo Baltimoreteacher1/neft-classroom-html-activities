@@ -7,7 +7,7 @@ export default [
     words: [
       "trait",
       ["variation", "noun", "a difference in a trait from one individual to another", "There is a lot of variation in eye color.", "variación", "true", "🎨", "A box of crayons with many shades of brown."],
-      ["shared", "adjective", "had by everyone in a group", "Having a heart is a shared trait.", "compartido", "partial", "🤝", "Two hands holding one rope."],
+      ["shared", "adjective", "had by everyone in a group", "Having a heart is a shared trait.", "compartido", "none", "🤝", "Two hands holding one rope."],
     ],
     model: "Some traits are the same in all people, | and other traits | differ from person to person.",
     say: ["Two classmates both have two ears, but only one has dimples. Which trait is shared and which varies?", "___ is shared because ___.", "Having ears is shared because every student has them, and dimples vary because only some students have them."],
@@ -25,7 +25,7 @@ export default [
     fn: "name",
     words: [
       "trait",
-      ["inherit", "verb", "to get a trait from your parents", "Puppies inherit their fur color from their parents.", "heredar", "true", "🐕", "A puppy with the same spots as its mother."],
+      ["inherit", "verb", "to get a trait from your parents", "Puppies inherit their fur color from their parents.", "heredar", "none", "🐕", "A puppy with the same spots as its mother."],
       ["offspring", "noun", "the young that a parent makes", "The offspring look like their parents.", "descendencia", "none", "🐣", "A chick next to a hen."],
     ],
     model: "Traits like eye color are inherited from parents, | but a scar or a haircut | is not passed on to offspring.",

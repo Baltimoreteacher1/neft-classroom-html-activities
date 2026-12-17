@@ -105,8 +105,8 @@ export default [
     goal: "read a data table to compare the strengths of two designs",
     fn: "explain",
     words: [
-      ["strength", "noun", "something a design does well", "Its strength is that it stops sand.", "fortaleza", "true", "💪", "A fence holding back sand."],
-      ["weakness", "noun", "something a design does not do well", "Its weakness is that it is hard to build.", "debilidad", "true", "⚠️", "A fence with a leaning post."],
+      ["strength", "noun", "something a design does well", "Its strength is that it stops sand.", "fortaleza", "none", "💪", "A fence holding back sand."],
+      ["weakness", "noun", "something a design does not do well", "Its weakness is that it is hard to build.", "debilidad", "none", "⚠️", "A fence with a leaning post."],
       "data",
     ],
     model: "Fence A stops more sand, | but fence B | is faster to build.",

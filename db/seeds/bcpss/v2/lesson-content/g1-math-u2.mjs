@@ -5,7 +5,7 @@ export default [
     goal: "count by ones and by tens to 100 and say the pattern I hear",
     fn: "describe",
     words: [
-      ["count by tens", "verb", "to say 10, 20, 30 and keep adding one group of ten each time", "Let's count by tens: 10, 20, 30, 40.", "contar de diez en diez", "partial", "🔟", "Both hands open and close again and again."],
+      ["count by tens", "verb", "to say 10, 20, 30 and keep adding one group of ten each time", "Let's count by tens: 10, 20, 30, 40.", "contar de diez en diez", "none", "🔟", "Both hands open and close again and again."],
       ["pattern", "noun", "something that repeats in a way you can guess", "I see a pattern: 10, 20, 30, 40.", "patrón", "true", "🔁", "Red, blue, red, blue beads on a string."],
       "ones",
     ],
@@ -90,8 +90,8 @@ export default [
     ],
     model: "I make groups of ten | because tens are fast to count, | and then I count the extra ones.",
     say: ["There are 2 groups of ten shells and 6 more shells. How many in all? How do you know?", "There are ___ in all because ___.", "There are 26 in all because 2 groups of ten are 20, and 6 more is 26."],
-    do: { steps: ["First, put the cubes in groups of ten.", "Next, count the groups: 10, 20, 30.", "Then, count the extra cubes: 31, 32.", "Last, write the number 32."], title: "How to count 32 cubes" },
-    act: ["Put ten cubes in a group.", "Touch each cube one time as you count.", "Push two groups together."],
+    do: { steps: ["First, circle the dots in groups of ten.", "Next, count the groups: 10, 20, 30.", "Then, count the extra dots: 31, 32.", "Last, write the number 32."], title: "How to count 32 dots" },
+    act: ["Draw ten dots and circle the group.", "Touch each dot one time as you count.", "Draw one more group and circle both."],
     check: [
       ["You have 4 groups of ten pencils and 3 more. How many pencils?", "43", "34", "7", "4 groups of ten are 40, and 3 more makes 43."],
       ["Why is it smart to make groups of ten?", "It is fast to count 10, 20, 30.", "It makes more cubes.", "It makes the cubes bigger.", "The number of cubes stays the same. Tens are quicker to count."],
@@ -110,7 +110,7 @@ export default [
     model: "The number 14 is one ten | and 4 ones | because I fill one ten-frame and have 4 left over.",
     say: ["What does 17 look like with tens and ones?", "The number 17 is ___ ten and ___ ones.", "The number 17 is 1 ten and 7 ones. I fill one ten-frame and have 7 left over."],
     do: { match: [["12", "1 ten and 2 ones"], ["15", "1 ten and 5 ones"], ["18", "1 ten and 8 ones"], ["11", "1 ten and 1 one"], ["19", "1 ten and 9 ones"]], labels: ["Number", "Tens and ones"] },
-    act: ["Show ten fingers, then 3 more fingers.", "Fill a ten-frame with counters.", "Point to the counters that are left over."],
+    act: ["Show ten fingers, then 3 more fingers.", "Draw a dot in each box of a ten-frame.", "Draw 3 dots outside the frame for the extras."],
     check: [
       ["Which number is 1 ten and 6 ones?", "16", "61", "7", "One ten is 10, and 6 more makes 16."],
       ["You fill a ten-frame and have 2 left over. What number is it?", "12", "20", "21", "A full ten-frame is 10, and 2 more makes 12."],
@@ -129,12 +129,12 @@ export default [
     model: "I see 4 rods, | so the number is 40 | because 4 tens are 40.",
     say: ["You have 6 bundles of ten straws and no extra straws. What number is that?", "The number is ___ because ___.", "The number is 60 because 6 tens are 60."],
     do: { match: [["3 tens", "30"], ["5 tens", "50"], ["8 tens", "80"], ["1 ten", "10"], ["9 tens", "90"]], labels: ["Tens", "Number"] },
-    act: ["Open both hands 3 times to show 3 tens.", "Hold up a rod of ten cubes.", "Show no extra ones: make a zero with your hand."],
+    act: ["Open both hands 3 times to show 3 tens.", "Draw a tall line to show one ten.", "Show no extra ones: make a zero with your hand."],
     check: [
       ["How many tens are in 70?", "7 tens", "70 tens", "0 tens", "The 7 in 70 tells how many tens."],
       ["Which number has 2 tens and 0 ones?", "20", "2", "12", "2 tens are 20, and there are no extra ones."],
     ],
-    watch: "Children may say 3 tens is 3; have them count the cubes by tens: 10, 20, 30.",
+    watch: "Children may say 3 tens is 3; have them count by tens: 10, 20, 30.",
   },
   {
     ref: "3-3",
@@ -143,17 +143,17 @@ export default [
     words: [
       "tens",
       "ones",
-      ["build", "verb", "to make something by putting parts together", "I build 24 with cubes.", "construir", "none", "🧱", "Hands stacking blocks."],
+      ["build", "verb", "to make something by putting parts together", "I build 24 with a drawing.", "construir", "none", "🧱", "A child drawing two tall lines and four dots."],
     ],
     model: "I build 36 | with 3 tens | and 6 ones.",
-    say: ["How can you build 52 with rods and cubes?", "I use ___ tens and ___ ones to build ___.", "I use 5 tens and 2 ones to build 52."],
+    say: ["How can you draw 52 with tens and ones?", "I use ___ tens and ___ ones to build ___.", "I use 5 tens and 2 ones to build 52."],
     do: { sort: [["Has 4 tens", ["42", "47", "40"]], ["Has 4 ones", ["24", "64", "94"]]] },
-    act: ["Show 2 tens with your hands, then 5 ones.", "Put your rods on the left.", "Put your single cubes on the right."],
+    act: ["Show 2 tens with your hands, then 5 ones.", "Draw tall lines for tens on the left.", "Draw dots for ones on the right."],
     check: [
       ["Which number has 6 tens and 3 ones?", "63", "36", "9", "6 tens are 60, and 3 ones make 63."],
       ["What does the 8 mean in 28?", "8 ones", "8 tens", "28 ones and 8 tens", "The digit on the right tells how many ones."],
     ],
-    watch: "Children may build 36 with 6 rods and 3 cubes; ask them to count what they built out loud.",
+    watch: "Children may draw 36 with 6 tens and 3 ones; ask them to count what they drew out loud.",
   },
   {
     ref: "3-4",
@@ -180,18 +180,18 @@ export default [
     fn: "compare",
     words: [
       ["same", "adjective", "not different", "Both piles have the same number of cubes.", "igual / mismo", "none", "👯", "Two plates with four grapes on each."],
-      ["trade", "verb", "to give one thing and get another", "I trade one rod for ten cubes.", "cambiar", "none", "🔄", "Two hands passing toys to each other."],
+      ["trade", "verb", "to give one thing and get another", "I trade one ten for ten ones.", "cambiar", "none", "🔄", "Two hands passing toys to each other."],
       "equal to",
     ],
     model: "I can show 34 with 3 tens and 4 ones, | or I can trade one ten | and show it with 2 tens and 14 ones.",
     say: ["How can you show 25 in two ways?", "I can show 25 with ___ or with ___.", "I can show 25 with 2 tens and 5 ones or with 1 ten and 15 ones."],
     do: { sort: [["Shows 42", ["4 tens, 2 ones", "3 tens, 12 ones", "2 tens, 22 ones"]], ["Shows 24", ["2 tens, 4 ones", "1 ten, 14 ones", "24 ones"]]] },
-    act: ["Trade one rod for ten cubes with a partner.", "Hold up two hands to show the same number.", "Put the rods back together."],
+    act: ["Draw one tall line for ten, then draw ten dots.", "Hold up two hands to show the same number.", "Circle the ten dots to make a ten again."],
     check: [
       ["Which one also shows 53?", "4 tens and 13 ones", "3 tens and 5 ones", "5 tens and 13 ones", "4 tens are 40, and 40 + 13 = 53."],
       ["You trade one ten for ten ones. What happens to the number?", "It stays the same.", "It gets bigger.", "It gets smaller.", "Ten ones are worth the same as one ten."],
     ],
-    watch: "Children may think more cubes means a bigger number; count both piles to check.",
+    watch: "Children may think more cubes means a bigger number; count both groups to check.",
   },
   {
     ref: "3-6",

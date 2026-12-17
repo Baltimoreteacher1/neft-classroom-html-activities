@@ -33,6 +33,10 @@ const NOT_PURPLE = /#([0-9a-f]{6})\b/gi;
 const KNOWN_TITLE_HITS = new Set([
   "gk-math-u3:Cube Train Spies",
   "g7-math-u6:Fill the Gaps: Coin and Spinner",
+  // The curriculum's own lesson titles. BCPSS lessons carry them word for word (2026-12-16), so they are not reworded.
+  "gk-math-u6:Cubes (11-2)",
+  "g5-math-u1:Use Unit Cubes to Determine Volume (2-2)",
+  "g8-math-u5:Understand and Use Cube Roots (7-1)",
 ]);
 
 const un = (s) =>
@@ -94,14 +98,17 @@ function auditExports(plan, docxBytes, html) {
     const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
     if (b > r + 25 && b > g + 25 && r > g + 5) out.push(`PALETTE_${hex}`);
   }
-  // Wording the planner itself authors (never unit titles): materials, headings, reasons, notes.
+  // Wording the planner itself authors (never unit titles): materials, headings, reasons, notes. A reason can quote the
+  // title of the activity it dropped, so known curriculum titles are taken out before the check.
+  const titles = [...KNOWN_TITLE_HITS].map((h) => h.slice(h.indexOf(":") + 1));
+  const untitled = (s) => titles.reduce((t, title) => t.replaceAll(title, ""), String(s));
   const own = [
     plan.materials,
     plan.note,
     ...plan.dropped.map((d) => d.reason),
     ...plan.days.map((d) => `Day ${d.day}`),
   ];
-  if (own.some((s) => MANIPULATIVE.test(s))) out.push("MANIPULATIVE_WORDING");
+  if (own.some((s) => MANIPULATIVE.test(untitled(s)))) out.push("MANIPULATIVE_WORDING");
   if (!/paper and pencil/i.test(plan.materials)) out.push("MATERIALS");
   return out;
 }

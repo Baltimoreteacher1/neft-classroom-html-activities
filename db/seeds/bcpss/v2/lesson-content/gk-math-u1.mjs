@@ -37,7 +37,7 @@ export default [
     words: ["count", "last", "how many"],
     model: "I count the apples. | The last number is 5. | So there are 5 apples.",
     say: ["You count 4 blocks. What is the last number?", "The last number is ___.", "The last number is 4. So there are 4 blocks."],
-    do: { steps: ["Touch one block.", "Say one.", "Touch the next block and say two.", "Keep going to the last block.", "Say how many blocks."], title: "Count 5 blocks" },
+    do: { steps: ["Draw 5 dots.", "Touch one dot and say one.", "Touch the next dot and say two.", "Keep going to the last dot.", "Say how many."], title: "Count 5 dots" },
     act: ["Tap your head and count to 4.", "Tap your knees and count to 5.", "Hold up the last finger you counted."],
     check: [
       ["You count 1, 2, 3, 4. How many are there?", "4", "3", "5", "The last number you say is 4."],
@@ -53,7 +53,7 @@ export default [
     model: "I put dots in the ten frame. | I fill the top row. | That makes 5.",
     say: ["How do you show 4 on a ten frame?", "I put ___ dots in the frame.", "I put 4 dots in the top row. One box is empty."],
     do: { talk: [["Show 4 dots on a ten frame. How many boxes are empty in the top row?", "There is ___ empty box.", "How many dots are there?"], ["Show 5 dots. What do you see in the top row?", "The top row is ___.", "Is any box empty?"], ["Draw 4 dots. Draw 1 more. How many now?", "Now I have ___ dots.", "How do you know?"]] },
-    act: ["Make a row with 4 cubes.", "Add 1 cube to make 5.", "Point to the top row of the ten frame."],
+    act: ["Draw 4 dots in a row.", "Draw 1 more dot to make 5.", "Point to the top row of the ten frame."],
     check: [
       ["The top row is full of dots. How many dots are there?", "5", "4", "10", "A full row of the ten frame has 5 boxes."],
       ["4 dots are in the top row. How many boxes are empty?", "1", "4", "5", "The row has 5 boxes, so 1 box is empty."],
@@ -101,7 +101,7 @@ export default [
     model: "I make two groups. | Each group has 2 cubes. | The groups are equal.",
     say: ["One plate has 3 grapes. The other has 3 grapes. Are they equal?", "The groups are ___ because ___.", "The groups are equal because each plate has 3 grapes."],
     do: { sort: [["Equal groups", ["2 hats and 2 hats", "4 dots and 4 dots", "1 cup and 1 cup"]], ["Not equal", ["3 cups and 1 cup", "5 stars and 2 stars", "2 shoes and 4 shoes"]]] },
-    act: ["Make two groups with 3 cubes each.", "Count each group out loud.", "Take 1 cube away to make them not equal."],
+    act: ["Draw two groups with 3 dots each.", "Count each group out loud.", "Cross out 1 dot to make them not equal."],
     check: [
       ["Which two groups are equal?", "2 cars and 2 cars", "2 cars and 3 cars", "1 car and 4 cars", "Both groups have the same number, 2."],
       ["Group A has 4 dots. Group B has 4 dots. What is true?", "They are equal.", "A has more.", "B has more.", "Both have 4, so the groups match."],
@@ -134,7 +134,7 @@ export default [
     model: "I fill the top row. | That is 5 dots. | Then I add 2 more to make 7.",
     say: ["Show 6 on a ten frame. What do you see?", "I see ___ and ___ more.", "I see 5 and 1 more. That makes 6."],
     do: { match: [["Full row and 1 dot", "6"], ["Full row and 2 dots", "7"], ["Full row only", "5"], ["Full row and 3 dots", "8"]], labels: ["Ten frame", "Number"] },
-    act: ["Show a full row with 5 cubes.", "Add 1 cube below.", "Add 1 more cube. Count to 7."],
+    act: ["Draw a full row of 5 dots.", "Draw 1 dot below.", "Draw 1 more dot. Count to 7."],
     check: [
       ["A ten frame has 5 dots on top and 2 dots below. How many dots?", "7", "5", "2", "Five and 2 more is 7."],
       ["Which number is 5 and 1 more?", "6", "4", "7", "Five and 1 more makes 6."],
@@ -152,7 +152,7 @@ export default [
     act: ["Count 8 claps.", "Stomp 9 times.", "Show 8 fingers."],
     check: [
       ["Which number comes after 8?", "9", "7", "10", "Counting up, 9 comes after 8."],
-      ["You touch 8 cubes and say 1 to 8. How many cubes?", "8", "7", "9", "The last number said is how many."],
+      ["Sam counts 8 cubes and says 1 to 8. How many cubes?", "8", "7", "9", "The last number said is how many."],
     ],
     watch: "Children may skip 8 or 9 in the count; rehearse the count aloud together first.",
   },
@@ -164,7 +164,7 @@ export default [
     model: "I fill 5 boxes on top. | Then I put 3 on the bottom. | That makes 8.",
     say: ["A ten frame has 9 dots. How many boxes are empty?", "There is ___ empty box.", "There is 1 empty box. Ten boxes minus 9 dots leaves 1 empty."],
     do: { talk: [["Show 8 on a ten frame. How many boxes are empty?", "There are ___ empty boxes.", "How many boxes are in the whole frame?"], ["Show 9. Which number is just before 10?", "___ is just before 10.", "How do you know?"], ["Show 8 and 9. Which has more dots?", "___ has more dots.", "How many more?"]] },
-    act: ["Make 9 with cubes.", "Take 1 cube away to make 8.", "Point to the empty boxes."],
+    act: ["Draw 9 dots in a ten frame.", "Cross out 1 dot to make 8.", "Point to the empty boxes."],
     check: [
       ["A ten frame has 8 dots. How many boxes are empty?", "2", "8", "1", "Ten boxes with 8 dots leaves 2 empty."],
       ["Which is just one less than 10?", "9", "8", "7", "Nine comes right before 10."],

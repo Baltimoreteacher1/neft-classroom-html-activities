@@ -49,7 +49,7 @@ export default [
     goal: "compare weights on Earth and the Moon and say why they differ",
     fn: "compare",
     words: [
-      ["weight", "noun", "how hard gravity pulls on an object", "The weight of the rock is 6 pounds on Earth.", "peso", "partial", "⚖️", "A rock on a spring scale."],
+      ["weight", "noun", "how hard gravity pulls on an object", "The weight of the rock is 6 pounds on Earth.", "peso", "none", "⚖️", "A rock on a spring scale."],
       ["Moon", "noun", "the large rock that circles Earth", "The Moon has weaker gravity than Earth.", "Luna", "true", "🌙", "A full moon in a dark sky."],
       "gravity",
     ],
@@ -134,7 +134,7 @@ export default [
     words: [
       "shadow",
       "rotation",
-      ["noon", "noun", "twelve o'clock in the middle of the day", "The shadow is shortest near noon.", "mediodía", "partial", "🕛", "A clock showing twelve in bright sun."],
+      ["noon", "noun", "twelve o'clock in the middle of the day", "The shadow is shortest near noon.", "mediodía", "none", "🕛", "A clock showing twelve in bright sun."],
     ],
     model: "In the morning the shadow is long, | at noon it is short | and in the afternoon it grows long again.",
     say: ["A stick's shadow is 30 cm at 9 a.m., 12 cm at noon, and 28 cm at 3 p.m. When is the Sun highest? Tell why.", "The Sun is highest at ___ because ___.", "The Sun is highest at noon because the shadow is shortest then at 12 cm."],

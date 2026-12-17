@@ -28,7 +28,7 @@ export default [
     words: [
       "precipitation",
       ["graph", "noun", "a picture that uses bars or lines to show numbers", "The graph shows rain for each month.", "gráfica", "true", "📊", "A set of bars of different heights."],
-      ["inches", "noun", "units used to measure how much rain falls", "The gauge shows two inches of rain.", "pulgadas", "partial", "🌧️", "A rain gauge filled up to the 2 mark."],
+      ["inches", "noun", "units used to measure how much rain falls", "The gauge shows two inches of rain.", "pulgadas", "none", "🌧️", "A rain gauge filled up to the 2 mark."],
     ],
     model: "The tallest bar shows the wettest month, | and the shortest bar shows the driest month, | so a graph helps us compare.",
     say: ["In an example graph, April has 4 inches of rain, May has 5, and June has 3. Which month is wettest? Tell how you know.", "The wettest month is ___ because ___.", "The wettest month is May because its bar shows 5 inches, more than 4 or 3."],
@@ -68,7 +68,7 @@ export default [
     words: [
       "climate",
       "region",
-      ["average", "adjective", "in the middle, or usual, over a long time", "The average rainfall is low in Phoenix.", "promedio", "partial", "⚖️", "A scale balanced with equal weights."],
+      ["average", "adjective", "in the middle, or usual, over a long time", "The average rainfall is low in Phoenix.", "promedio", "none", "⚖️", "A scale balanced with equal weights."],
     ],
     model: "Phoenix has a hot, dry climate, | Seattle has a cool, rainy climate, | and Baltimore has four seasons.",
     say: ["Phoenix gets little rain and is very hot. Seattle has many rainy days and is mild. Which has a drier climate? Tell why.", "___ has a drier climate because ___.", "Phoenix has a drier climate because it gets much less rain than Seattle."],

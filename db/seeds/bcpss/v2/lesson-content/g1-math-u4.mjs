@@ -25,7 +25,7 @@ export default [
     model: "I cut a string as long as my book. | I hold it next to the desk. | The desk is longer.",
     say: ["How can you tell if a table is longer than a rug when you cannot move them?", "I use a ___ to compare because ___.", "I use a string to compare because I can hold it next to each one."],
     do: { talk: [["Use a string to measure your book. Is the box longer?", "The box is ___ than the book.", "How do you know?"], ["Compare your shoe and your hand with a string.", "My ___ is longer.", "How can you check?"], ["Why can you use a string for two things far apart?", "A string can ___.", "What else could you use?"]] },
-    act: ["Pull a string tight along a book.", "Hold it next to a desk.", "Say longer or shorter."],
+    act: ["Point to two things in the room.", "Show how long each one is with your hands.", "Say longer or shorter."],
     check: [
       ["A string is as long as a bookshelf. It is longer than a desk. Which is longer?", "the bookshelf", "the desk", "they are the same", "The bookshelf matches a longer string."],
       ["Why do you use a string to compare lengths?", "it can be moved to each thing", "it is always 10 long", "it is heavy", "You can hold it next to each object."],
@@ -37,15 +37,15 @@ export default [
     goal: "measure length by laying units end to end with no gaps",
     fn: "explain",
     words: ["unit", "end to end", gap],
-    model: "I put paper clips end to end. | There are no gaps. | The pencil is 6 paper clips long.",
-    say: ["How do you measure a book with cubes? What should you not leave?", "I put the cubes ___ and leave no ___.", "I put the cubes end to end and leave no gaps. The book is 8 cubes."],
+    model: "I see paper clips end to end. | There are no gaps. | The pencil is 6 paper clips long.",
+    say: ["A book is measured with cubes in a picture. How should the cubes line up?", "The cubes go ___ and leave no ___.", "The cubes go end to end and leave no gaps. The book is 8 cubes long."],
     do: { fix: [
       ["I leave a big space between the clips.", "I put the clips end to end with no space.", "I stack the clips on top of each other.", "I turn the clips in different ways.", "A gap makes the measure too small."],
       ["I start measuring at the middle of the book.", "I start at the very end of the book.", "I start from any place.", "I start with a different unit.", "The first unit must line up with the start."],
     ] },
-    act: ["Line up 5 cubes end to end.", "Check that there are no gaps.", "Count them."],
+    act: ["Draw 5 boxes end to end in a row.", "Check that there are no gaps.", "Count them."],
     check: [
-      ["You put 7 cubes end to end along a pencil. How long is it?", "7 cubes", "7 pencils", "6 cubes", "The pencil is as long as 7 cubes."],
+      ["A picture shows 7 cubes end to end along a pencil. How long is the pencil?", "7 cubes", "7 pencils", "6 cubes", "The pencil is as long as 7 cubes."],
       ["What is a good unit to measure a pencil?", "paper clips", "a school bus", "a mile", "Small, same-size objects make a good unit."],
     ],
     watch: "Children may leave gaps or overlap units; check each unit touches the next.",
@@ -58,7 +58,7 @@ export default [
     model: "My desk is 9 cubes long. | It is 3 books long. | A bigger unit needs fewer.",
     say: ["A rug is 12 paper clips or 4 pencils. Which unit is longer?", "The ___ is longer because ___.", "The pencil is longer because I need fewer pencils to measure the rug."],
     do: { sort: [["Needs more units", ["a tiny unit", "a short paper clip", "a small cube"]], ["Needs fewer units", ["a long pencil", "a large book", "a foot ruler"]]] },
-    act: ["Measure a desk with cubes.", "Measure it with pencils.", "Say which took fewer."],
+    act: ["Measure a desk with your hand.", "Measure it with your finger.", "Say which took fewer."],
     check: [
       ["The same table is 10 cubes or 5 books. Which unit is bigger?", "the book", "the cube", "they are the same", "Fewer books fit."],
       ["Two friends measure the same desk and count right. Why are their numbers different?", "they used different units", "one friend is taller", "the desk got longer", "A different unit gives a different number."],

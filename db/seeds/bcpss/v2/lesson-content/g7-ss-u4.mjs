@@ -7,7 +7,7 @@ export default [
     words: [
       ["yield", "noun", "the amount of a crop that a field produces", "The new wheat doubled the yield on some farms.", "rendimiento", "none", "🌾", "A small pile of grain beside a much larger pile."],
       ["fertilizer", "noun", "something added to soil to help plants grow", "The farmer spread fertilizer on the rice field.", "fertilizante", "true", "🧪", "A hand dropping small white grains onto soil."],
-      ["famine", "noun", "a time when a huge number of people do not have enough food", "Leaders in India feared a famine in the 1960s.", "hambruna", "partial", "🥣", "An empty bowl beside a dry field."],
+      ["famine", "noun", "a time when a huge number of people do not have enough food", "Leaders in India feared a famine in the 1960s.", "hambruna", "none", "🥣", "An empty bowl beside a dry field."],
     ],
     model: "Norman Borlaug worked with scientists in Mexico | to develop short, strong wheat | that did not fall over when it carried more grain.",
     say: ["India began to plant the new wheat in the 1960s. The plants needed much more water and fertilizer than older kinds. What else did farmers need to buy or build?", "Farmers needed ___ because ___.", "Farmers needed wells and pumps because the new wheat could not grow well with rain alone."],
@@ -67,7 +67,7 @@ export default [
     words: [
       ["vulnerable", "adjective", "easily harmed and not well protected", "Low islands are vulnerable to rising seas.", "vulnerable", "true", "🏝️", "A small, flat island with waves close to the houses."],
       ["sea level", "noun", "the height of the ocean's surface", "The sea level at Baltimore has risen about a foot in the last 100 years.", "nivel del mar", "partial", "🌊", "A post in the water with marks that show higher and higher lines."],
-      ["heat wave", "noun", "several days in a row of very high temperatures", "The heat wave was hardest on older people.", "ola de calor", "partial", "🥵", "A bright sun over a street with no trees."],
+      ["heat wave", "noun", "several days in a row of very high temperatures", "The heat wave was hardest on older people.", "ola de calor", "none", "🥵", "A bright sun over a street with no trees."],
     ],
     model: "Two city blocks can have the same weather, | but the block with few trees gets hotter | because dark roofs and streets hold heat.",
     say: ["Both the Netherlands and Bangladesh have a lot of low land near the sea. The Netherlands has more money for walls and pumps. How does that change the danger?", "The danger is greater in ___ because ___.", "The danger is greater in Bangladesh because it has less money to build strong walls and move families to safe places."],

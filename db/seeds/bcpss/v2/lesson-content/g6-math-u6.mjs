@@ -93,7 +93,7 @@ export default [
     fn: "explain",
     words: [
       "mean",
-      ["fair share", "noun", "an equal amount for each person", "Each friend gets a fair share of the cookies.", "parte justa", "partial", "🍪", "Cookies dealt out evenly onto four plates."],
+      ["fair share", "noun", "an equal amount for each person", "Each friend gets a fair share of the cookies.", "parte justa", "none", "🍪", "Cookies dealt out evenly onto four plates."],
       "median",
     ],
     model: "To find the mean of 6, 8, 9, 5, and 7, | I add them to get 35 | and divide by 5, | so the mean is 7.",
@@ -102,7 +102,7 @@ export default [
       ["The mean of 2, 4, and 9 is 4 because 4 is the middle number.", "The mean of 2, 4, and 9 is 5 because 2 + 4 + 9 = 15 and 15 ÷ 3 = 5.", "The mean of 2, 4, and 9 is 15 because that is the sum.", "The mean of 2, 4, and 9 is 9 because it is the greatest.", "The mean is the sum divided by the number of values."],
       ["To find the mean of 10, 20, 30, and 40, I divide the sum by 5.", "To find the mean of 10, 20, 30, and 40, I divide the sum, 100, by 4 to get 25.", "To find the mean of 10, 20, 30, and 40, I divide the sum by 3.", "To find the mean of 10, 20, 30, and 40, I divide the sum by 10.", "There are 4 values, so divide the sum by 4."],
     ] },
-    act: ["Deal out 12 counters to 3 plates.", "Move counters until every plate has the same amount.", "Say how many are on each plate."],
+    act: ["Draw 3 plates with 2, 4, and 6 dots.", "Cross out and redraw dots until every plate has the same amount.", "Say how many are on each plate."],
     check: [
       ["What is the mean of 3, 5, 7, 9?", "6", "5", "24", "3 + 5 + 7 + 9 = 24, and 24 ÷ 4 = 6."],
       ["The mean of 5 numbers is 8. What is their sum?", "40", "13", "1.6", "Mean × number of values = sum, so 8 × 5 = 40."],

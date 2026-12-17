@@ -45,7 +45,7 @@ export default [
     words: [
       ["nutrient", "noun", "a substance in food that living things need", "Fish get nutrients from the food they eat.", "nutriente", "true", "🥗", "A plate with different foods."],
       ["energy", "noun", "what living things need to move, grow, and stay alive", "Food gives a fish energy to swim.", "energía", "true", "⚡", "A fish swimming fast."],
-      ["growth", "noun", "getting bigger or taller over time", "A young trout needs food for growth.", "crecimiento", "partial", "📏", "A small fish next to a bigger fish."],
+      ["growth", "noun", "getting bigger or taller over time", "A young trout needs food for growth.", "crecimiento", "none", "📏", "A small fish next to a bigger fish."],
     ],
     model: "Food gives an organism energy, | and it also gives matter | that the organism uses to grow and repair itself.",
     say: ["A young trout eats insects and gets longer each month. What does the food do? Tell why.", "The food does ___ because ___.", "The food gives the trout energy and matter for growth because the trout is getting bigger."],
@@ -206,7 +206,7 @@ export default [
     fn: "compare",
     words: [
       ["abiotic", "adjective", "not living, like water, temperature, or light", "Moisture is an abiotic factor.", "abiótico", "true", "💧", "A thermometer and a rain cloud."],
-      ["moisture", "noun", "a small amount of water on or in something", "The soil has moisture.", "humedad", "partial", "🌧️", "Damp soil in a dish."],
+      ["moisture", "noun", "a small amount of water on or in something", "The soil has moisture.", "humedad", "none", "🌧️", "Damp soil in a dish."],
       ["factor", "noun", "something that helps cause a result", "Light is a factor in how plants grow.", "factor", "true", "🧩", "A puzzle piece with a label."],
     ],
     model: "Worms move to the damp side of the dish, | so moisture is a factor | in where they live.",

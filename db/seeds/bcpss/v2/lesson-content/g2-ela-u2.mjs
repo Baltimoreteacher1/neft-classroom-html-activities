@@ -214,7 +214,7 @@ export default [
     fn: "sequence",
     words: [
       ["steam drill", "noun", "a machine that cuts holes in rock", "The steam drill is loud and fast.", "taladro de vapor", "none", "⚙️", "A metal machine puffs white clouds at a rock wall."],
-      ["railroad", "noun", "a track that trains run on", "Workers build the railroad.", "ferrocarril", "partial", "🛤️", "Two long metal lines on wood boards."],
+      ["railroad", "noun", "a track that trains run on", "Workers build the railroad.", "ferrocarril", "none", "🛤️", "Two long metal lines on wood boards."],
       ["tunnel", "noun", "a long hole through a mountain or under the ground", "They dig a tunnel for the train.", "túnel", "true", "🚇", "A dark opening in the side of a mountain."],
     ],
     model: "John Henry races a machine | to dig through the mountain, | and he wins with his hammers.",

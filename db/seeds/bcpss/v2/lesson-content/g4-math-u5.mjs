@@ -7,7 +7,7 @@ export default [
     words: [
       "tenth",
       "hundredth",
-      ["grid", "noun", "a square split into rows and columns of small equal squares", "My grid has 100 small squares.", "cuadrícula", "partial", "🔳", "A big square cut into ten rows of ten small squares."],
+      ["grid", "noun", "a square split into rows and columns of small equal squares", "My grid has 100 small squares.", "cuadrícula", "none", "🔳", "A big square cut into ten rows of ten small squares."],
     ],
     model: "One tenth is 1 of 10 equal parts, | and one hundredth is 1 of 100 equal parts, | so 10 hundredths make 1 tenth.",
     say: ["A grid has 100 squares and 30 are shaded. What fraction is shaded in hundredths and in tenths?", "The shaded part is ___ or ___ because ___.", "The shaded part is 30/100 or 3/10 because 30 squares are 3 full columns of ten."],
@@ -91,7 +91,7 @@ export default [
       ["Why is $3.07 not the same as $3.70?", "$3.07 has ___ but $3.70 has ___.", "How many cents are in each amount?"],
       ["How can you check that $1.35 in change is right?", "I check by ___.", "What do you get when you add the change to the price?"],
     ] },
-    act: ["Count out coins on your desk.", "Say the dollars first and then the cents.", "Hold up the decimal point with one finger."],
+    act: ["Write an amount of money on your paper.", "Say the dollars first and then the cents.", "Hold up the decimal point with one finger."],
     check: [
       ["Leo buys a $2.40 juice and a $1.85 snack. What is the total?", "$4.25", "$4.15", "$3.25", "$2.40 + $1.85 = $4.25."],
       ["Which amount is 3 dollars and 7 cents?", "$3.07", "$3.70", "$37.00", "7 cents is 7 hundredths of a dollar, so it goes in the hundredths place."],
@@ -287,8 +287,8 @@ export default [
     fn: "describe",
     words: [
       ["line plot", "noun", "a number line with an X above a mark for each measurement", "My line plot shows 6 pencils.", "diagrama de puntos", "none", "✖️", "A number line with small X marks stacked above it."],
-      ["data", "noun", "facts or numbers that you collect", "I collect data by measuring.", "datos", "partial", "📋", "A list of measurements on a page."],
-      ["measurement", "noun", "a number that tells how long, heavy or full something is", "Each measurement is a fraction of an inch.", "medida", "true", "📏", "A ruler beside a pencil."],
+      ["data", "noun", "facts or numbers that you collect", "I collect data by measuring.", "datos", "true", "📋", "A list of measurements on a page."],
+      ["measurement", "noun", "a number that tells how long, heavy or full something is", "Each measurement is a fraction of an inch.", "medida", "none", "📏", "A ruler beside a pencil."],
     ],
     model: "I measure 5 pencils to the nearest quarter inch | and put one X above 3 1/4 | for each pencil that long.",
     say: ["Pencil lengths are 3 1/4, 3 1/2, 3 1/4 and 4 inches. How many X's go over 3 1/4?", "There are ___ X's over 3 1/4 because ___.", "There are 2 X's over 3 1/4 because two pencils are that long."],

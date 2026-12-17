@@ -8,7 +8,7 @@ export default [
     model: "I have 5 cubes. | I take them apart. | I get 3 and 2.",
     say: ["You have 4 cubes. How can you take them apart?", "I take 4 apart into ___ and ___.", "I take 4 apart into 3 and 1."],
     do: { sort: [["Takes 4 apart", ["3 and 1", "2 and 2", "4 and 0"]], ["Takes 5 apart", ["4 and 1", "3 and 2", "5 and 0"]]] },
-    act: ["Hold 5 cubes in one hand.", "Pass 2 cubes to the other hand.", "Say how many in each hand."],
+    act: ["Show 5 fingers.", "Show 3 on one hand and 2 on the other.", "Say how many on each hand."],
     check: [
       ["Which two parts come from 4?", "3 and 1", "3 and 2", "4 and 2", "Three and 1 make 4."],
       ["You take 5 apart into 2 and ___.", "3", "2", "4", "Two and 3 make 5."],
@@ -22,7 +22,7 @@ export default [
     words: ["take away", "left", "subtract"],
     model: "4 apples are on a plate. | I take away 1 apple. | 3 apples are left.",
     say: ["5 birds sit on a wire. 2 fly away. How many are left?", "There are ___ birds left.", "There are 3 birds left. I take away 2 from 5."],
-    do: { steps: ["Put 5 cubes in a row.", "Say the story: 5 ducks swim.", "Take away 2 cubes.", "Say: 2 ducks swim away.", "Count the cubes that are left."], title: "Act out a duck story" },
+    do: { steps: ["Draw 5 dots in a row.", "Say the story: 5 ducks swim.", "Cross out 2 dots.", "Say: 2 ducks swim away.", "Count the dots that are left."], title: "Act out a duck story" },
     act: ["Hold up 4 fingers.", "Put 1 finger down.", "Count the fingers left."],
     check: [
       ["3 bugs on a leaf. 1 bug leaves. How many are left?", "2", "4", "1", "Three take away 1 leaves 2."],
@@ -71,7 +71,7 @@ export default [
     model: "I read the story first. | Some go away, so I take away. | If more come, I add.",
     say: ["2 ducks swim. 2 more ducks join. Do you add or take away?", "I ___ because ___.", "I add because more ducks join. There are 4 ducks."],
     do: { sort: [["Add", ["3 cats, 1 more comes", "2 frogs, 2 more hop in", "1 bee, 3 more fly in"]], ["Take away", ["4 birds, 1 flies away", "5 cakes, 3 are eaten", "3 hats, 2 blow away"]]] },
-    act: ["Push two groups together to add.", "Slide cubes away to take away.", "Say add or take away for the story."],
+    act: ["Circle two groups together to add.", "Cross out dots to take away.", "Say add or take away for the story."],
     check: [
       ["4 kites fly. 1 falls. Which equation?", "4 - 1 = 3", "4 + 1 = 5", "1 - 4 = 3", "A kite falls, so some go away."],
       ["2 ducks and 1 more duck. Which equation?", "2 + 1 = 3", "2 - 1 = 1", "3 - 1 = 2", "More join, so you add."],
@@ -85,7 +85,7 @@ export default [
     words: ["difference", "minus", "left"],
     model: "I start with 5. | I take away 4. | One is left.",
     say: ["What is 4 minus 2? Tell how you know.", "4 minus 2 equals ___ because ___.", "4 minus 2 equals 2 because I put 2 fingers down."],
-    do: { talk: [["Show 5 fingers. Put 1 down. How many are left?", "There are ___ left.", "What is 5 minus 1?"], ["Show 3 cubes. Take away 3. How many are left?", "There are ___ left.", "Why is it zero?"], ["What is 4 minus 1? Check with cubes.", "4 minus 1 equals ___.", "Is it more or less than 4?"]] },
+    do: { talk: [["Show 5 fingers. Put 1 down. How many are left?", "There are ___ left.", "What is 5 minus 1?"], ["Draw 3 dots. Cross out 3. How many are left?", "There are ___ left.", "Why is it zero?"], ["What is 4 minus 1? Check with a drawing.", "4 minus 1 equals ___.", "Is it more or less than 4?"]] },
     act: ["Show 5 fingers.", "Put down 2 fingers.", "Say 5 minus 2 equals 3."],
     check: [
       ["3 - 1 = ?", "2", "4", "1", "Three take away 1 leaves 2."],
@@ -104,7 +104,7 @@ export default [
       ["6 takes apart into 3 and 4.", "6 takes apart into 3 and 3.", "6 takes apart into 2 and 5.", "6 takes apart into 4 and 4.", "Three and 3 make 6, but 3 and 4 make 7."],
       ["7 takes apart into 6 and 2.", "7 takes apart into 6 and 1.", "7 takes apart into 6 and 3.", "7 takes apart into 6 and 0.", "Six and 1 make 7."],
     ] },
-    act: ["Split 6 cubes into two hands.", "Show a different split.", "Say the parts: 4 and 2."],
+    act: ["Show 6 fingers on two hands.", "Show a different way to make 6.", "Say the parts: 4 and 2."],
     check: [
       ["Which pair makes 7?", "5 and 2", "4 and 2", "5 and 1", "Five and 2 make 7."],
       ["6 is 4 and ___.", "2", "3", "1", "Four and 2 make 6."],
@@ -119,7 +119,7 @@ export default [
     model: "I take 8 apart. | I put 5 in one hand. | I put 3 in the other hand.",
     say: ["You take 9 cubes apart. One part is 6. What is the other part?", "The other part is ___.", "The other part is 3. Six and 3 make 9."],
     do: { match: [["8 is 5 and ?", "3"], ["8 is 6 and ?", "2"], ["9 is 5 and ?", "4"], ["9 is 8 and ?", "1"]], labels: ["Take apart", "Other part"] },
-    act: ["Take 8 cubes in your hands.", "Put 3 cubes on the table.", "Count how many are left in your hand."],
+    act: ["Draw 8 dots.", "Cross out 3 dots.", "Count how many are left."],
     check: [
       ["8 is 6 and ___.", "2", "3", "1", "Six and 2 make 8."],
       ["Which parts make 9?", "7 and 2", "7 and 1", "6 and 2", "Seven and 2 make 9."],

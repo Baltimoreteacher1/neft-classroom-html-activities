@@ -47,7 +47,7 @@ export default [
     fn: "describe",
     words: [
       "internal",
-      ["heart", "noun", "the organ that pumps blood around the body", "My heart beats faster when I run.", "corazón", "true", "❤️", "A fist-sized red heart shape on a chest diagram."],
+      ["heart", "noun", "the organ that pumps blood around the body", "My heart beats faster when I run.", "corazón", "none", "❤️", "A fist-sized red heart shape on a chest diagram."],
       ["lungs", "noun", "the organs that take in air so the body gets oxygen", "The lungs fill with air when I breathe in.", "pulmones", "none", "🫁", "Two spongy shapes inside a chest diagram."],
     ],
     model: "The heart pumps blood, | the lungs bring in air, | and the bones hold the body up.",

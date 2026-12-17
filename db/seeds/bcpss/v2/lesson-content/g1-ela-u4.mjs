@@ -48,7 +48,7 @@ export default [
     words: [
       "admirable",
       "trait",
-      ["forgive", "verb", "to stop being mad at someone who hurt you", "She will forgive her sisters.", "perdonar", "partial", "🤗", "Two girls hug after a fight."],
+      ["forgive", "verb", "to stop being mad at someone who hurt you", "She will forgive her sisters.", "perdonar", "none", "🤗", "Two girls hug after a fight."],
     ],
     model: "I admire Cinderella | because she forgives her stepsisters | after they are mean to her.",
     say: ["A friend says, “Cinderella is just lucky.” What can you say back?", "I think Cinderella is ___ because ___.", "I think Cinderella is more than lucky because she works hard and stays kind."],
@@ -130,7 +130,7 @@ export default [
     fn: "retell",
     words: [
       "culture",
-      ["shawl", "noun", "a big cloth you wear on your shoulders", "Adelita wears her mother’s shawl.", "rebozo / chal", "partial", "🧣", "A red cloth with birds and flowers."],
+      ["shawl", "noun", "a big cloth you wear on your shoulders", "Adelita wears her mother’s shawl.", "rebozo / chal", "none", "🧣", "A red cloth with birds and flowers."],
       ["fiesta", "noun", "a big party with food and music", "Javier’s family has a fiesta.", "fiesta", "true", "🎉", "Paper flags, music, and dancing."],
     ],
     model: "Adelita hangs her red shawl in the window | so that Javier | can find her.",

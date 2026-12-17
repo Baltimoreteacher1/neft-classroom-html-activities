@@ -51,8 +51,8 @@ export default [
     words: [hexagon, "side", "corner"],
     model: "A hexagon has 6 sides. | It has 6 corners. | I count them with my finger.",
     say: ["You see a honeycomb cell. It is a hexagon. How many sides does a hexagon have?", "A hexagon has ___ sides.", "A hexagon has 6 sides. I touch and count each one."],
-    do: { steps: ["Look at the hexagon block.", "Touch one corner.", "Move your finger along each side.", "Count the sides to 6.", "Say: a hexagon has 6 sides."], title: "Count the sides of a hexagon" },
-    act: ["Hold up 6 fingers.", "Trace a six-sided shape in the air.", "Point to 6 corners on the block."],
+    do: { steps: ["Draw a hexagon.", "Touch one corner.", "Move your finger along each side.", "Count the sides to 6.", "Say: a hexagon has 6 sides."], title: "Count the sides of a hexagon" },
+    act: ["Hold up 6 fingers.", "Trace a six-sided shape in the air.", "Draw a hexagon and touch its 6 corners."],
     check: [
       ["How many sides does a hexagon have?", "6", "4", "5", "A hexagon has 6 sides."],
       ["Which has 6 corners?", "hexagon", "triangle", "square", "A hexagon has 6 corners."],
@@ -70,7 +70,7 @@ export default [
       ["A circle has 3 corners.", "A circle has no corners.", "A circle has 4 corners.", "A circle has 6 corners.", "A circle is round and has no corners."],
       ["A circle has straight sides.", "A circle has no straight sides.", "A circle has 2 straight sides.", "A circle has 5 straight sides.", "A circle curves all the way around."],
     ] },
-    act: ["Trace a circle in the air.", "Move your finger around a coin.", "Say there are no corners."],
+    act: ["Trace a circle in the air.", "Draw a circle on your paper.", "Say there are no corners."],
     check: [
       ["How many corners does a circle have?", "0", "1", "4", "A circle has no corners."],
       ["Which is a circle?", "a plate", "a door", "a pizza slice", "A plate is round, so it is a circle."],
@@ -84,7 +84,7 @@ export default [
     words: [above, below, nextTo],
     model: "The circle is above the square. | The triangle is next to it. | The star is below.",
     say: ["The triangle is on top of the square. Where is the square?", "The square is ___ the triangle.", "The square is below the triangle."],
-    do: { talk: [["Put a block above your book. Where is the book?", "The book is ___ the block.", "Where is the block?"], ["Put a cube next to a ball. Tell where the cube is.", "The cube is ___ the ball.", "Is it above or below?"], ["Put a cup below the table. Tell a friend.", "The cup is ___ the table.", "What is above the cup?"]] },
+    do: { talk: [["A block is above a book. Where is the book?", "The book is ___ the block.", "Where is the block?"], ["A cube is next to a ball. Tell where the cube is.", "The cube is ___ the ball.", "Is it above or below?"], ["Put a cup below the table. Tell a friend.", "The cup is ___ the table.", "What is above the cup?"]] },
     act: ["Hold your hand above your head.", "Put your hand below your desk.", "Stand next to a friend."],
     check: [
       ["The kite is higher than the tree. The kite is ___ the tree.", "above", "below", "next to", "Higher means above."],
@@ -100,12 +100,12 @@ export default [
     model: "A flat shape lies on paper. | A solid shape can be held. | A ball is solid.",
     say: ["A cube is a block you can hold. Is it flat or solid?", "A cube is ___ because ___.", "A cube is solid because I can hold it and it takes up space."],
     do: { sort: [["Flat", ["triangle card", "paper circle", "drawn square"]], ["Solid", ["ball", "box", "can"]]] },
-    act: ["Hold a flat card.", "Hold a solid block.", "Say flat or solid for each."],
+    act: ["Draw a flat circle.", "Point to something solid in the room.", "Say flat or solid for each."],
     check: [
       ["Which is a solid shape?", "a ball", "a drawing of a circle", "a flat card", "You can hold a ball."],
       ["Which is a flat shape?", "a triangle on paper", "a can", "a box", "A drawing lies flat on paper."],
     ],
-    watch: "Children may call a drawing of a cube solid; hand them the real block to compare.",
+    watch: "Children may call a drawing of a cube solid; compare it with something solid, like a book.",
   },
   {
     ref: "11-2",
@@ -115,12 +115,12 @@ export default [
     model: "A cube is solid. | It has 6 flat faces. | Each face is a square.",
     say: ["A die has flat faces. How many does a cube have?", "A cube has ___ flat faces.", "A cube has 6 flat faces. Every face is a square."],
     do: { match: [["cube", "6"], ["cylinder", "2"], ["cone", "1"], ["sphere", "0"]], labels: ["Solid shape", "Flat faces"] },
-    act: ["Hold a cube.", "Touch each flat face.", "Count to 6 as you go."],
+    act: ["Look for a box in the room.", "Point to one flat face.", "Count to 6 for all the faces."],
     check: [
       ["How many faces does a cube have?", "6", "4", "8", "A cube has 6 flat faces."],
       ["What shape is each face of a cube?", "square", "circle", "triangle", "Every face of a cube is a square."],
     ],
-    watch: "Children may count only the faces they see; turn the cube and mark each face.",
+    watch: "Children may count only the faces they see; use a picture that shows all 6 faces.",
   },
   {
     ref: "11-3",
@@ -150,7 +150,7 @@ export default [
       ["Which is a cylinder?", "a can", "a ball", "a box", "A can has two flat circles and a curved side."],
       ["How can a cylinder move?", "roll and stack", "only roll", "only stack", "A cylinder can roll on its side and stack on its end."],
     ],
-    watch: "Children may think a cylinder only rolls; have them stand one on its flat end.",
+    watch: "Children may think a cylinder only rolls; show a picture of one on its flat end.",
   },
   {
     ref: "11-5",
@@ -165,7 +165,7 @@ export default [
       ["Which is a cone?", "an ice cream cone", "a can", "a ball", "An ice cream cone has a point and a flat circle."],
       ["What does a cone have at the bottom?", "a flat circle", "a point", "a corner", "The bottom is a flat circle."],
     ],
-    watch: "Children may call a cone a triangle; show the flat triangle drawing next to the real cone.",
+    watch: "Children may call a cone a triangle; show a triangle next to a picture of a cone.",
   },
   {
     ref: "11-6",
@@ -178,7 +178,7 @@ export default [
       ["A ball can stack well.", "A ball cannot stack well because it rolls.", "A ball stacks better than a cube.", "A ball is flat on the bottom.", "A sphere is round, so it rolls and does not stack."],
       ["A cube rolls like a ball.", "A cube does not roll like a ball.", "A cube has no flat faces.", "A cube is a circle.", "A cube has flat faces, so it slides and stacks."],
     ] },
-    act: ["Try to stack a ball.", "Stack two cubes.", "Say which one was easier."],
+    act: ["Pretend to stack two balls.", "Pretend to stack two boxes.", "Say which one is easier."],
     check: [
       ["Which shape stacks and slides but does not roll?", "cube", "sphere", "cone", "A cube has flat faces."],
       ["Which shape only rolls?", "sphere", "cylinder", "cube", "A sphere has no flat parts."],
@@ -202,15 +202,15 @@ export default [
   },
   {
     ref: "13-2",
-    goal: "build a flat shape with sticks and draw it",
+    goal: "make a flat shape from straight lines and draw it",
     fn: "sequence",
     words: ["shape", "side", "corner"],
-    model: "I use 3 sticks. | I join them at the corners. | I build a triangle.",
-    say: ["You have 4 sticks that are the same. What shape can you build?", "I can build a ___ with ___.", "I can build a square with 4 sticks that are the same."],
-    do: { steps: ["Pick 3 sticks.", "Join the ends to make corners.", "Check that there are 3 sides.", "Trace the shape on paper.", "Name your shape."], title: "Build and draw a triangle" },
-    act: ["Make a triangle with 3 straws.", "Add 1 straw to make a new shape.", "Draw your shape in the air."],
+    model: "I draw 3 straight lines. | The lines meet at the corners. | I make a triangle.",
+    say: ["You draw 4 lines that are the same length. What shape can you make?", "I can build a ___ with ___.", "I can make a square with 4 lines that are the same."],
+    do: { steps: ["Draw 3 straight lines.", "Join the ends to make corners.", "Check that there are 3 sides.", "Trace the shape on paper.", "Name your shape."], title: "Build and draw a triangle" },
+    act: ["Draw a triangle.", "Draw a shape with 1 more side.", "Draw your shape in the air."],
     check: [
-      ["How many sticks build a square?", "4", "3", "6", "A square has 4 sides, so it needs 4 sticks."],
+      ["How many lines make a square?", "4", "3", "6", "A square has 4 sides, so it needs 4 lines."],
       ["You draw 3 sides and 3 corners. What shape?", "triangle", "square", "circle", "Three sides and 3 corners make a triangle."],
     ],
     watch: "Children may leave a gap at a corner; ask them to trace the sides with a finger to check.",
@@ -221,14 +221,14 @@ export default [
     fn: "describe",
     words: ["shape", "flat", "side"],
     model: "I put 2 triangles together. | The long sides touch. | I make a new shape.",
-    say: ["You put 2 square blocks together. What shape do you make?", "I make a ___.", "I make a rectangle when I put 2 squares side by side."],
+    say: ["You draw 2 squares that touch. What shape do you make?", "I make a ___.", "I make a rectangle when I put 2 squares side by side."],
     do: { sort: [["Makes a rectangle", ["2 squares side by side", "4 squares in a row", "3 squares in a row"]], ["Does not make a rectangle", ["3 circles in a pile", "1 triangle alone", "a circle and a triangle"]]] },
-    act: ["Push 2 squares together.", "Say the new shape.", "Pull them apart."],
+    act: ["Draw 2 squares that touch.", "Say the new shape.", "Draw them apart."],
     check: [
       ["Two squares side by side make which shape?", "rectangle", "circle", "triangle", "Two squares in a row make a long rectangle."],
       ["Which shapes can make a bigger shape?", "2 triangles", "1 circle", "0 shapes", "Two triangles can join to make a bigger shape."],
     ],
-    watch: "Children may leave gaps; have them slide the pieces until the sides touch.",
+    watch: "Children may leave gaps; have them draw the shapes so the sides touch.",
   },
   {
     ref: "13-4",
@@ -238,7 +238,7 @@ export default [
     model: "A sphere rolls. | A cube slides. | Both are solid shapes.",
     say: ["Compare a ball and a box. Which one rolls?", "The ___ rolls because ___.", "The ball rolls because it is round and has no flat sides."],
     do: { talk: [["Roll a can and a ball. Which goes straight?", "The ___ goes straight.", "Which one can also stack?"], ["Slide a cube and a cone. What is the same?", "Both can ___.", "Which one has a point?"], ["Stack 2 boxes. Stack 2 balls. What happens?", "The ___ fall.", "Why do they fall?"]] },
-    act: ["Roll a ball.", "Slide a block.", "Stack 2 blocks."],
+    act: ["Roll your hands like a ball.", "Slide your hand like a box.", "Draw 2 boxes, one on top of the other."],
     check: [
       ["Which solid shape cannot stack well?", "sphere", "cube", "cylinder", "A sphere is round, so it rolls off."],
       ["Which two shapes can both stack?", "cube and cylinder", "sphere and cone", "sphere and cylinder", "A cube and a cylinder have flat parts."],
@@ -247,7 +247,7 @@ export default [
   },
   {
     ref: "13-5",
-    goal: "build a solid shape structure from blocks",
+    goal: "tell how solid shapes make a structure",
     fn: "sequence",
     words: ["solid", "flat", "shape"],
     model: "I put a cube on the table. | I stack a cylinder on top. | Then I add a cone.",
@@ -256,7 +256,7 @@ export default [
       ["I put a ball on the bottom of the tower.", "I put a cube on the bottom of the tower.", "I put a cone point down on the bottom.", "I put two balls on the bottom of the tower.", "A cube has flat faces, so it holds the tower."],
       ["I stack a cone on a ball.", "I stack a cone on a cube.", "I stack a cone point down on a cube.", "I stack a ball on a cone point.", "A flat face holds a cone steady."],
     ] },
-    act: ["Stack 3 blocks.", "Tell which one is on the bottom.", "Knock the tower down safely."],
+    act: ["Draw 3 boxes, one on top of the other.", "Tell which one is on the bottom.", "Point to the box on top."],
     check: [
       ["Which shape is best at the bottom of a tower?", "cube", "sphere", "cone point", "A cube has flat faces."],
       ["Which shape is on top of a tower of a cube and a cone?", "cone", "cube", "sphere", "The cone is on top."],
@@ -315,7 +315,7 @@ export default [
     words: [taller, "shorter", "attribute"],
     model: "The tree is taller. | The bush is shorter. | The tree reaches higher.",
     say: ["A boy stands next to a door. The door is higher. Which is taller?", "The ___ is taller because ___.", "The door is taller because it reaches higher than the boy."],
-    do: { talk: [["Stand next to a friend. Who is taller?", "___ is taller.", "Who is shorter?"], ["Stack 5 cubes and 3 cubes. Which tower is taller?", "The tower of ___ is taller.", "How do you know?"], ["Is a tree taller than a flower?", "A ___ is taller.", "What is shorter?"]] },
+    do: { talk: [["Stand next to a friend. Who is taller?", "___ is taller.", "Who is shorter?"], ["One tower has 5 cubes. One has 3 cubes. Which tower is taller?", "The tower of ___ is taller.", "How do you know?"], ["Is a tree taller than a flower?", "A ___ is taller.", "What is shorter?"]] },
     act: ["Stand on tiptoe to be taller.", "Crouch down to be shorter.", "Point to the tallest thing."],
     check: [
       ["Tower A has 6 cubes. Tower B has 4. Which is taller?", "A", "B", "they are the same", "Six cubes reach higher than 4."],

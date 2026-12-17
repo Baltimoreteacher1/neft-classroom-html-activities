@@ -111,7 +111,7 @@ export default [
     words: [
       ["parallel", "adjective", "alike in many ways and happening side by side", "Sal's life and Phoebe's life are parallel.", "paralelo", "true", "🛤️", "Two train tracks that run next to each other."],
       ["reveal", "verb", "to show something that was hidden", "The fireplace behind the wall helps reveal the idea.", "revelar", "true", "🎁", "A hand pulling back a curtain."],
-      ["deny", "verb", "to say that something is not true", "Phoebe tries to deny that her mother chose to go.", "negar", "partial", "🙅", "A child shaking her head with her eyes closed."],
+      ["deny", "verb", "to say that something is not true", "Phoebe tries to deny that her mother chose to go.", "negar", "none", "🙅", "A child shaking her head with her eyes closed."],
     ],
     model: "Both Sal's mother and Phoebe's mother leave home, | but Phoebe's mother comes back, | and Sal's mother | cannot.",
     say: ["Sal says that Phoebe's story is like a hidden fireplace behind a wall. What does she mean?", "She means that behind ___ there is ___.", "She means that behind Phoebe's story there is another story, which is her own."],

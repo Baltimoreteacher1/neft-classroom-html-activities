@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BCPSS_UNITS, UNIT_CONNECTIONS } from "../data/bcpss-curriculum-seed.mjs";
 import { kluOfConnection } from "../functions/_lib/bcpss/klu.js";
+import { FUNCTIONS } from "../functions/_lib/bcpss/lesson-generator.js";
 import { loadLessons } from "../functions/_lib/bcpss/lessons.js";
 
 const KLUS = new Set(["Narrate", "Inform", "Explain", "Argue"]);
@@ -28,18 +29,27 @@ test("negative control: a connection with no blueprint and no field resolves to 
   assert.equal(kluOfConnection({ wida_klu: "Argue", blueprint_id: "nope" }), "Argue");
 });
 
-test("generated lesson drafts carry the unit's KLU (hand-authored sets choose their own per lesson)", async () => {
+// Each curriculum row has its own written record (2026-12-16), and the record names what students do with language (`fn`).
+// The lesson's KLU follows that job, so one unit can hold an Explain lesson and an Argue lesson.
+test("every generated lesson carries the KLU of its own record's language function", async () => {
   const wrong = [];
   let generated = 0;
+  let checked = 0;
   for (const u of BCPSS_UNITS) {
-    const want = kluOfConnection(UNIT_CONNECTIONS.find((c) => c.unit_id === u.id));
     const set = await loadLessons(u.id);
-    if (set.source === "authored") continue;
-    generated++;
-    for (const l of set.lessons)
+    if (set.source !== "authored") generated++;
+    const records = (await import(`../db/seeds/bcpss/v2/lesson-content/${u.id}.mjs`)).default;
+    assert.equal(set.lessons.length, records.length, `${u.id}: one lesson per record`);
+    set.lessons.forEach((l, i) => {
+      if (!records[i]) return; // a null record is a hand-written lesson, which chooses its own
+      const want = FUNCTIONS[records[i].fn].klu;
+      assert.ok(KLUS.has(want), `${l.id}: ${records[i].fn} has no KLU`);
+      checked++;
       if (l.language_objective.klu !== want)
         wrong.push(`${l.id}:${l.language_objective.klu}!=${want}`);
+    });
   }
   assert.equal(generated, 159);
+  assert.equal(checked, 1725);
   assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} lessons carry the wrong KLU`);
 });

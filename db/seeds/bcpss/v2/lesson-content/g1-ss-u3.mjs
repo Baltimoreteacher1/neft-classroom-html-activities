@@ -29,7 +29,7 @@ export default [
     words: [
       "symbol",
       "bald eagle",
-      ["White House", "noun", "the home and office of the president in Washington, D.C.", "The White House is a big white building.", "Casa Blanca", "true", "🏛️", "A white building with columns and a lawn."],
+      ["White House", "noun", "the home and office of the president in Washington, D.C.", "The White House is a big white building.", "Casa Blanca", "none", "🏛️", "A white building with columns and a lawn."],
     ],
     model: "A symbol stands for an idea. | The bald eagle stands for strength and freedom. | The White House is where the president lives and works.",
     say: ["What does the Statue of Liberty stand for?", "The Statue of Liberty stands for ___.", "The Statue of Liberty stands for freedom."],
@@ -89,7 +89,7 @@ export default [
     fn: "sequence",
     words: [
       "past",
-      ["source", "noun", "a photo, book, or person that gives facts", "A photograph is a source about the past.", "fuente", "true", "🔎", "A child holding an old photo and a magnifying glass."],
+      ["source", "noun", "a photo, book, or person that gives facts", "A photograph is a source about the past.", "fuente", "none", "🔎", "A child holding an old photo and a magnifying glass."],
       ["caption", "noun", "words under a picture that tell about it", "The caption tells who is in the picture.", "pie de foto", "none", "📝", "A short line of words below a photo."],
     ],
     model: "A source gives us facts about the past. | A photograph is a source. | A caption tells about the picture.",

@@ -8,7 +8,7 @@ export default [
     words: [
       "environment",
       ["dig", "verb", "to make a hole in the ground", "A squirrel will dig a small hole.", "cavar", "none", "🕳️", "A small hole in the dirt."],
-      ["sign", "noun", "a mark that shows something was there", "A hole is a sign of an animal.", "señal", "partial", "🔍", "Small paw prints in soft dirt."],
+      ["sign", "noun", "a mark that shows something was there", "A hole is a sign of an animal.", "señal", "none", "🔍", "Small paw prints in soft dirt."],
     ],
     model: "A squirrel digs holes, | so it changes | the yard.",
     say: ["You see a nest in a tree. What changed the tree?", "A ___ changed the ___.", "A bird changed the tree when it built a nest."],

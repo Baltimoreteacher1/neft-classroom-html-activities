@@ -29,7 +29,7 @@ export default [
     words: [
       "decimal point",
       "thousandth",
-      ["tenth", "noun", "one of ten equal parts of a whole", "The 3 in 0.3 is in the tenths place.", "décimo", "true", "🍫", "A chocolate bar broken into ten equal pieces."],
+      ["tenth", "noun", "one of ten equal parts of a whole", "The 3 in 0.3 is in the tenths place.", "décimo", "none", "🍫", "A chocolate bar broken into ten equal pieces."],
     ],
     model: "The first place after the decimal point is tenths, | the next is hundredths, | and the next is thousandths.",
     say: ["Look at 4.62. Which digit is in the hundredths place? How do you know?", "The ___ is in the hundredths place because ___.", "The 2 is in the hundredths place because it is two places right of the decimal point."],

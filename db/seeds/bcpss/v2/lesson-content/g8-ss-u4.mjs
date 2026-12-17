@@ -175,7 +175,7 @@ export default [
     words: [
       "segregation",
       "Jim Crow",
-      ["dissent", "noun", "a statement by a judge who disagrees with the court's decision", "Justice Harlan wrote the only dissent.", "voto disidente", "partial", "✍️", "One judge writing alone while the others look away."],
+      ["dissent", "noun", "a statement by a judge who disagrees with the court's decision", "Justice Harlan wrote the only dissent.", "voto disidente", "none", "✍️", "One judge writing alone while the others look away."],
     ],
     model: "In 1892, Homer Plessy sat in a train car for white passengers in New Orleans | because he and other citizens wanted to challenge | Louisiana's segregation law in court.",
     say: ["In 1896, the Supreme Court said that separate cars were legal if they were equal. Why was “separate but equal” false in real life?", "It was false because ___.", "It was false because states gave Black citizens worse schools, worse train cars, and fewer services, and separation itself was an insult."],

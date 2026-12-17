@@ -7,7 +7,7 @@ export default [
     words: ["add", "sum", "count on"],
     model: "I start with 5. | I count up 2 more: 6, 7. | So 5 + 2 = 7.",
     say: ["You have 4 cubes and get 3 more. How can you count to find how many?", "I start at ___ and count up ___.", "I start at 4 and count up 3: 5, 6, 7. There are 7 cubes."],
-    do: { steps: ["Put 6 cubes in a row.", "Say 6 out loud.", "Add 2 cubes, one at a time.", "Count up: 7, 8.", "Say the sum: 8."], title: "Count up to add 6 and 2" },
+    do: { steps: ["Draw 6 dots in a row.", "Say 6 out loud.", "Draw 2 more dots, one at a time.", "Count up: 7, 8.", "Say the sum: 8."], title: "Count up to add 6 and 2" },
     act: ["Hold up 3 fingers.", "Count up 2 more fingers.", "Say how many fingers are up."],
     check: [
       ["You have 7. You count up 2 more. What do you say?", "8, 9", "6, 5", "7, 7", "Counting up 2 from 7 goes 8, then 9."],
@@ -109,7 +109,7 @@ export default [
       ["Which is equal to 5 + 6?", "6 + 5", "6 + 6", "5 + 7", "Switching the order gives the same sum, 11."],
       ["What is 7 + 0?", "7", "0", "8", "Adding zero does not change the number."],
     ],
-    watch: "Children may think a different order changes the sum; build both with cubes and count each.",
+    watch: "Children may think a different order changes the sum; draw both and count each.",
   },
   {
     ref: "4-8",
@@ -119,7 +119,7 @@ export default [
     model: "I add 2 + 3 first. | That is 5. | Then 5 + 4 = 9.",
     say: ["What is 3 + 4 + 3? Which two do you add first?", "I add ___ and ___ first.", "I add 3 and 3 first to get 6. Then 6 + 4 is 10."],
     do: { steps: ["Look at 4 + 6 + 2.", "Find two that make 10: 4 and 6.", "Write 10.", "Add 10 + 2.", "Say the sum: 12."], title: "Add three numbers 4 + 6 + 2" },
-    act: ["Hold 5 cubes in one hand.", "Hold 5 more in the other hand.", "Add 3 more and count all."],
+    act: ["Draw 5 dots.", "Draw 5 more dots next to them.", "Draw 3 more and count all."],
     check: [
       ["What is 1 + 9 + 5?", "15", "14", "10", "One and 9 make 10, and 10 + 5 is 15."],
       ["Which two numbers make 10 in 7 + 3 + 4?", "7 and 3", "3 and 4", "7 and 4", "Seven and 3 make 10."],
@@ -178,7 +178,7 @@ export default [
     words: ["subtract", "difference", "count on"],
     model: "I start at 9. | I count back 3: 8, 7, 6. | So 9 - 3 = 6.",
     say: ["What is 7 - 2? Tell how you count.", "I start at ___ and count back ___.", "I start at 7 and count back 2: 6, 5. The answer is 5."],
-    do: { steps: ["Put 8 cubes in a row.", "Say the story: I have 8.", "Take 3 cubes away, one at a time.", "Count back: 7, 6, 5.", "Say how many are left: 5."], title: "Count back to subtract 3 from 8" },
+    do: { steps: ["Draw 8 dots in a row.", "Say the story: I have 8.", "Cross out 3 dots, one at a time.", "Count back: 7, 6, 5.", "Say how many are left: 5."], title: "Count back to subtract 3 from 8" },
     act: ["Hold up 7 fingers.", "Put 2 fingers down as you count back.", "Say what is left."],
     check: [
       ["You start at 10 and count back 3. Where do you stop?", "7", "13", "8", "Ten, then 9, 8, 7."],
@@ -272,7 +272,7 @@ export default [
     model: "6, 8, and 14 make a fact family. | 6 + 8 = 14 and 8 + 6 = 14. | 14 - 6 = 8 and 14 - 8 = 6.",
     say: ["Tell one addition fact and one subtraction fact for 5, 7, and 12.", "The facts are ___ + ___ = ___ and ___ - ___ = ___.", "The facts are 5 + 7 = 12 and 12 - 5 = 7."],
     do: { match: [["4, 9, 13", "13 - 4 = 9"], ["3, 8, 11", "11 - 3 = 8"], ["7, 6, 13", "13 - 7 = 6"], ["5, 9, 14", "14 - 5 = 9"]], labels: ["Family", "A fact in it"] },
-    act: ["Hold up 3 cards with 2, 9, 11.", "Point to the biggest number.", "Say two add facts and two subtract facts."],
+    act: ["Write the numbers 2, 9, 11.", "Point to the biggest number.", "Say two add facts and two subtract facts."],
     check: [
       ["Which fact is in the family of 6, 7, 13?", "13 - 6 = 7", "13 - 5 = 8", "6 - 7 = 13", "Thirteen is the biggest number."],
       ["Which is a related fact for 8 + 4 = 12?", "12 - 4 = 8", "12 + 4 = 16", "8 - 4 = 12", "The sum comes first in a subtraction."],
@@ -305,7 +305,7 @@ export default [
     model: "I subtract each side. | 10 - 3 is 7. | 9 - 2 is 7, so it is true.",
     say: ["Is 12 - 5 = 14 - 6 true? Check both sides.", "It is ___ because ___.", "It is false because 12 - 5 is 7 and 14 - 6 is 8."],
     do: { sort: [["True", ["8 - 3 = 5", "9 - 4 = 10 - 5", "11 - 2 = 9"]], ["False", ["9 - 4 = 6", "12 - 3 = 7", "10 - 2 = 9 - 3"]]] },
-    act: ["Show 8 - 3 with cubes.", "Show 7 - 2 with cubes.", "Say equal if both leave the same."],
+    act: ["Draw 8 dots and cross out 3.", "Draw 7 dots and cross out 2.", "Say equal if both leave the same."],
     check: [
       ["Is 9 - 3 = 10 - 4 true or false?", "true", "false", "cannot tell", "Both sides are 6."],
       ["Which equation is true?", "13 - 5 = 14 - 6", "13 - 5 = 12 - 3", "13 - 5 = 9", "Both sides are 8."],
@@ -320,7 +320,7 @@ export default [
     model: "6 birds sit on a wire. | 5 more birds land. | 6 + 5 = 11 birds.",
     say: ["There are 8 ducks in a pond. 4 more ducks swim in. How many ducks now?", "There are ___ ducks now because ___.", "There are 12 ducks now because 8 + 4 = 12."],
     do: { steps: ["Read the story slowly.", "Draw the first group.", "Draw the group that joins.", "Write the equation.", "Say the answer in a sentence."], title: "Solve an add to story" },
-    act: ["Make a group of 7 cubes.", "Add 3 more cubes.", "Count all the cubes."],
+    act: ["Draw a group of 7 dots.", "Draw 3 more dots.", "Count all the dots."],
     check: [
       ["9 frogs are on a log. 2 more hop on. How many now?", "11", "7", "12", "Nine and 2 more is 11."],
       ["Which equation fits 5 kites and 6 more kites?", "5 + 6 = 11", "6 - 5 = 1", "5 + 5 = 10", "Both groups are put together."],
@@ -350,7 +350,7 @@ export default [
     model: "There are 7 red cars | and 6 blue cars. | 7 + 6 = 13 cars in all.",
     say: ["There are 9 boys and 5 girls in the library. How many children in all?", "There are ___ children in all.", "There are 14 children in all because 9 + 5 = 14."],
     do: { sort: [["Put together", ["8 hens and 3 ducks", "5 red and 4 blue", "6 cats and 6 dogs"]], ["Not put together", ["12 apples, 4 eaten", "10 birds, 3 fly away", "9 toys, 2 lost"]]] },
-    act: ["Hold 6 cubes in one hand.", "Hold 4 cubes in the other.", "Put both hands together and count."],
+    act: ["Show 6 fingers.", "Draw 4 dots to go with them.", "Count your fingers and the dots."],
     check: [
       ["There are 6 big fish and 7 small fish. How many fish?", "13", "1", "12", "Six and 7 make 13."],
       ["The sum is 11. One group is 5. The other group is ___.", "6", "16", "5", "Five and 6 make 11."],
@@ -365,12 +365,12 @@ export default [
     model: "10 flowers are red or yellow. | 3 red and 7 yellow is one way. | 4 red and 6 yellow is another.",
     say: ["There are 9 pets, cats and dogs. How many cats and how many dogs could there be?", "There could be ___ cats and ___ dogs.", "There could be 4 cats and 5 dogs because 4 + 5 = 9."],
     do: { match: [["3 + ?", "7"], ["4 + ?", "6"], ["5 + ?", "5"], ["9 + ?", "1"]], labels: ["Make 10", "Other part"] },
-    act: ["Split 10 cubes into two piles.", "Make a different split.", "Say the two parts each time."],
+    act: ["Draw 10 dots and circle two parts.", "Draw 10 dots again and circle a different split.", "Say the two parts each time."],
     check: [
       ["Which pair makes 10?", "6 + 4", "6 + 5", "6 + 3", "Six and 4 make 10."],
       ["There are 8 flags, red or blue. Which could be true?", "3 red and 5 blue", "3 red and 6 blue", "4 red and 5 blue", "Three and 5 make 8."],
     ],
-    watch: "Children may stop at one pair; ask them to trade one cube from one group to the other.",
+    watch: "Children may stop at one pair; ask them to move one dot from one group to the other and draw it again.",
   },
   {
     ref: "7-5",
@@ -383,7 +383,7 @@ export default [
       ["3 + 4 + 5: I add 3 + 4 and get 8.", "I add 3 + 4 and get 7, then 7 + 5 = 12.", "I add 3 + 4 and get 12.", "I add 4 + 5 and stop at 9.", "Three and 4 make 7, and 7 + 5 make 12."],
       ["6 + 2 + 2: I only add 6 + 2 = 8.", "I add 6 + 2 = 8, then 8 + 2 = 10.", "I add 2 + 2 = 4 and stop.", "I add 6 + 2 + 2 = 12.", "All three groups must be added."],
     ] },
-    act: ["Make three small piles.", "Push two piles together.", "Add the last pile and count."],
+    act: ["Draw three small groups of dots.", "Circle two groups together.", "Add the last group and count."],
     check: [
       ["There are 5 pens, 2 pencils, and 3 crayons. How many in all?", "10", "7", "8", "Five, 2, and 3 make 10."],
       ["What is the best pair to add first: 8 + 2 + 5?", "8 and 2", "2 and 5", "8 and 5", "Eight and 2 make a ten."],
@@ -398,7 +398,7 @@ export default [
     model: "Mia has 9 shells and finds 4 more. | I make a ten with 9 + 1. | Then 10 + 3 = 13 shells.",
     say: ["Ravi has 8 marbles. He gets 6 more. Which strategy do you pick?", "I use ___ because ___.", "I use make a ten because 8 + 2 = 10. Then 10 + 4 is 14."],
     do: { talk: [["Sam has 7 stamps and gets 7 more. Pick a strategy.", "I use ___ because ___.", "What is the sum?"], ["Jo picks 9 apples and 5 pears. Solve it.", "I add ___ and ___ to get ___.", "How can you check?"], ["Kai has 6 coins and gets 3 more. Solve it.", "I count on ___ from ___.", "Does the answer make sense?"]] },
-    act: ["Show the first group with cubes.", "Show the group that joins.", "Check your sum by counting again."],
+    act: ["Draw the first group.", "Draw the group that joins.", "Check your sum by counting again."],
     check: [
       ["7 + 7 stickers. Which strategy is fastest?", "doubles", "count back", "subtract", "Both groups are the same."],
       ["Nan has 9 pens and gets 5. How many pens now?", "14", "13", "15", "Nine and 1 make 10, plus 4 more is 14."],
@@ -413,7 +413,7 @@ export default [
     model: "12 apples are in a bowl. | 5 apples are eaten. | 12 - 5 = 7 apples are left.",
     say: ["There are 15 cookies on a tray. 6 are eaten. How many are left?", "There are ___ left because ___.", "There are 9 left because 15 - 6 = 9."],
     do: { steps: ["Read the story.", "Draw the whole group.", "Cross out the part that goes away.", "Count what is left.", "Write the equation."], title: "Solve a take from story" },
-    act: ["Hold up 11 fingers or cubes.", "Take 4 away.", "Say how many are left."],
+    act: ["Draw 11 dots.", "Cross out 4.", "Say how many are left."],
     check: [
       ["There are 13 birds. 4 fly away. How many are left?", "9", "17", "8", "Thirteen take away 4 leaves 9."],
       ["Which equation fits 14 hats and 5 are sold?", "14 - 5 = 9", "14 + 5 = 19", "5 - 14 = 9", "Some go away, so you subtract."],
@@ -428,7 +428,7 @@ export default [
     model: "Lena had 13 beads. | Now she has 8. | 13 - 5 = 8, so she lost 5.",
     say: ["Omar had 12 crayons. Now he has 9. How many did he give away?", "He gave away ___ because ___.", "He gave away 3 because 12 - 3 = 9."],
     do: { match: [["16 - ? = 9", "7"], ["14 - ? = 11", "3"], ["12 - ? = 4", "8"], ["15 - ? = 10", "5"]], labels: ["Story math", "Taken away"] },
-    act: ["Count 14 cubes.", "Take some away until 10 are left.", "Count the ones you took."],
+    act: ["Draw 14 dots.", "Cross out dots until 10 are left.", "Count the ones you crossed out."],
     check: [
       ["Ty had 11 grapes. Now he has 6. How many did he eat?", "5", "17", "6", "Eleven minus 5 is 6."],
       ["Which equation fits 15 balloons and 8 are left?", "15 - 7 = 8", "15 - 8 = 8", "15 + 7 = 22", "Fifteen take away 7 leaves 8."],
@@ -443,7 +443,7 @@ export default [
     model: "There are 11 children. | 4 are girls. | 11 - 4 = 7, so 7 are boys.",
     say: ["There are 14 flowers. 6 are red and the rest are yellow. How many are yellow?", "There are ___ yellow because ___.", "There are 8 yellow because 14 - 6 = 8."],
     do: { sort: [["Take apart story", ["10 pets, 3 are cats", "13 pens, 5 are blue", "9 kids, 4 are boys"]], ["Join story", ["3 cats and 4 dogs", "5 pens and 2 more", "6 kids come in"]]] },
-    act: ["Take 9 cubes.", "Move 4 cubes to a new group.", "Say what is in each group."],
+    act: ["Draw 9 dots.", "Circle 4 of the dots.", "Say how many are in each part."],
     check: [
       ["There are 10 toys. 4 are cars. The rest are blocks. How many blocks?", "6", "14", "4", "Ten minus 4 is 6."],
       ["Which fact helps if 12 - 5 = 7?", "5 + 7 = 12", "5 + 5 = 10", "12 + 5 = 17", "Parts 5 and 7 make 12."],
@@ -461,7 +461,7 @@ export default [
       ["10 cards are red or blue. 6 red and 3 blue.", "6 red and 4 blue.", "6 red and 6 blue.", "6 red and 3 blue.", "Six and 4 make 10."],
       ["9 toys are cars or trucks. 5 cars and 5 trucks.", "5 cars and 4 trucks.", "5 cars and 5 trucks.", "5 cars and 3 trucks.", "Five and 4 make 9."],
     ] },
-    act: ["Take 8 cubes.", "Split them two ways.", "Say the parts each time."],
+    act: ["Draw 8 dots.", "Circle two parts.", "Say the parts each time."],
     check: [
       ["Which could be true? 11 fish are red or blue.", "6 red and 5 blue", "6 red and 6 blue", "7 red and 3 blue", "Six and 5 make 11."],
       ["12 stickers are stars or hearts. 7 are stars. How many are hearts?", "5", "19", "7", "Twelve minus 7 is 5."],
@@ -476,7 +476,7 @@ export default [
     model: "A box has 16 pencils. | 9 are used. | I count up from 9 to 16 to get 7.",
     say: ["A jar has 17 beans. 8 are taken out. Which strategy do you pick?", "I use ___ because ___.", "I use make a ten because 17 - 7 is 10. Then I take 1 more to get 9."],
     do: { talk: [["There are 15 stickers. 9 are used. Which strategy fits?", "I use ___ because ___.", "How many are left?"], ["There are 13 books. 6 are borrowed. Solve it.", "I think ___ + ___ = 13.", "What is the answer?"], ["There are 12 pears. 3 are eaten. Solve it.", "I count back ___.", "Does it make sense?"]] },
-    act: ["Show the whole with cubes.", "Take some away.", "Check by adding."],
+    act: ["Draw the whole.", "Cross some out.", "Check by adding."],
     check: [
       ["15 - 9 using a ten. How much do you take to get to 10?", "5", "9", "6", "Fifteen minus 5 is 10."],
       ["There are 12 cups. 4 are broken. How many are left?", "8", "16", "7", "Twelve minus 4 is 8."],
@@ -491,7 +491,7 @@ export default [
     model: "A tree has 18 leaves. | 9 fall off. | 18 - 9 = 9, and 9 + 9 = 18.",
     say: ["There are 14 kites. 6 fly away. How can you check your answer?", "I check with ___ + ___ = ___.", "I check with 8 + 6 = 14. The answer 8 is right."],
     do: { steps: ["Read the story.", "Write the subtraction equation.", "Solve it with a strategy.", "Write an addition fact to check.", "Say the answer in a sentence."], title: "Subtract and check with addition" },
-    act: ["Take 13 cubes.", "Take away 7.", "Put them back to check."],
+    act: ["Draw 13 dots.", "Cross out 7.", "Count all the dots again to check."],
     check: [
       ["There are 16 fish. 7 swim away. How many stay?", "9", "23", "8", "Sixteen minus 7 is 9."],
       ["Which fact checks 11 - 4 = 7?", "7 + 4 = 11", "11 + 4 = 15", "7 - 4 = 3", "Seven and 4 make 11."],
@@ -506,7 +506,7 @@ export default [
     model: "I read the story first. | If some go away, I subtract. | If groups join, I add.",
     say: ["There are 7 ducks. 5 more ducks come. Do you add or subtract?", "I ___ because ___.", "I add because more ducks come. 7 + 5 = 12 ducks."],
     do: { sort: [["Add", ["6 ants and 7 more come", "5 hats and 8 hats", "9 cups, 4 more arrive"]], ["Subtract", ["13 grapes, 5 eaten", "11 pens, 3 lost", "16 kids, 9 go home"]]] },
-    act: ["Pull two groups together to add.", "Slide cubes away to subtract.", "Say add or subtract."],
+    act: ["Circle two groups together to add.", "Cross out dots to subtract.", "Say add or subtract."],
     check: [
       ["14 apples, then 6 are eaten. What do you do?", "subtract", "add", "put together", "Some go away, so subtract."],
       ["5 red crayons and 9 blue crayons. What do you do?", "add", "subtract", "take apart", "Two groups come together."],
@@ -521,7 +521,7 @@ export default [
     model: "There are 9 red and 5 blue. | I match each blue to a red. | 4 red have no match, so there are 4 more.",
     say: ["A farm has 12 cows and 7 pigs. How many more cows than pigs?", "There are ___ more ___ than ___.", "There are 5 more cows than pigs because 12 - 7 = 5."],
     do: { match: [["8 vs 5", "3 more"], ["10 vs 6", "4 more"], ["9 vs 9", "same"], ["11 vs 4", "7 more"]], labels: ["Compare", "Difference"] },
-    act: ["Make a row of 6 and a row of 9 cubes.", "Match them one to one.", "Count the cubes left over."],
+    act: ["Draw a row of 6 dots and a row of 9 dots.", "Draw lines to match them one to one.", "Count the dots with no match."],
     check: [
       ["There are 8 hats and 5 caps. How many more hats?", "3", "13", "5", "Eight minus 5 is 3."],
       ["Which tells the difference between 10 and 4?", "6", "14", "4", "Ten minus 4 is 6."],
@@ -569,11 +569,11 @@ export default [
     model: "I compare 13 books and 7 books. | I ask how many more. | 13 - 7 = 6 more.",
     say: ["Fay has 15 pennies. Gus has 8. Do you add or subtract to find how many more?", "I ___ because ___.", "I subtract because I want the difference. Fay has 7 more."],
     do: { talk: [["Rae has 12 beads. Sol has 5 fewer. How many does Sol have?", "Sol has ___ because ___.", "Did you add or subtract?"], ["Cy has 9 shells. Di has 6 more. How many?", "Di has ___.", "Did you add or subtract?"], ["There are 16 girls and 9 boys. How many more girls?", "There are ___ more girls.", "How do you check?"]] },
-    act: ["Make two rows of cubes.", "Match them.", "Count the extras."],
+    act: ["Draw two rows of dots.", "Draw lines to match them.", "Count the extras."],
     check: [
       ["Pat has 10. Quin has 4 fewer. How many does Quin have?", "6", "14", "4", "Ten minus 4 is 6."],
       ["Which tells how many more: 17 and 9?", "8", "26", "9", "Seventeen minus 9 is 8."],
     ],
-    watch: "Children may read fewer as add; use cubes to show the smaller group.",
+    watch: "Children may read fewer as add; draw the smaller group.",
   },
 ];

@@ -71,7 +71,7 @@ export default [
       ["Multiply to solve", ["3 times as many as 6", "5 times as long as 8", "4 times as much as $9"]],
       ["Divide to solve", ["How many times as many is 24 than 4?", "How many times as long is 35 than 7?", "How many times as much is $72 than $8?"]],
     ] },
-    act: ["Split a pile of 12 counters into groups of 4.", "Count how many groups you made.", "Say the quotient out loud."],
+    act: ["Draw 12 dots and circle groups of 4.", "Count how many groups you made.", "Say the quotient out loud."],
     check: [
       ["A whale is 36 feet long and a dolphin is 9 feet long. How many times as long is the whale?", "4 times as long", "27 times as long", "45 times as long", "Divide 36 by 9 to see how many 9s fit: 36 ÷ 9 = 4."],
       ["Which equation finds how many times as many 56 is than 7?", "56 ÷ 7 = n", "56 × 7 = n", "56 − 7 = n", "Count how many groups of 7 fit in 56."],
@@ -90,7 +90,7 @@ export default [
     model: "The factors of 12 are 1, 2, 3, 4, 6 and 12 | because 1 × 12, 2 × 6 and 3 × 4 | all make 12.",
     say: ["What are the factor pairs of 20? Tell how you know.", "The factor pairs of 20 are ___ because ___.", "The factor pairs of 20 are 1 and 20, 2 and 10, and 4 and 5 because each pair multiplies to 20."],
     do: { sort: [["Factor of 18", ["2", "3", "6", "9"]], ["Not a factor of 18", ["4", "5", "7", "8"]]] },
-    act: ["Hold up 2 fingers and then 10 fingers for the pair 2 and 10.", "Put 12 counters into rows of 3.", "Make rows of 5 with 12 counters and see what is left over."],
+    act: ["Hold up 2 fingers and then 10 fingers for the pair 2 and 10.", "Draw 12 dots in rows of 3.", "Draw 12 dots in rows of 5 and see what is left over."],
     check: [
       ["Which number is a factor of 24?", "8", "9", "16", "8 × 3 = 24, so 8 divides 24 evenly."],
       ["How many factors does 15 have?", "4", "3", "5", "The factors are 1, 3, 5 and 15."],
@@ -181,7 +181,7 @@ export default [
     goal: "describe features of a pattern, like terms that alternate between odd and even",
     fn: "describe",
     words: [
-      ["feature", "noun", "something you notice that is true about a pattern", "One feature is that all the terms are even.", "característica", "partial", "🔍", "A magnifying glass over a row of numbers."],
+      ["feature", "noun", "something you notice that is true about a pattern", "One feature is that all the terms are even.", "característica", "none", "🔍", "A magnifying glass over a row of numbers."],
       ["alternate", "verb", "to switch back and forth between two things", "The terms alternate between odd and even.", "alternar", "true", "↔️", "A light switching on and off."],
       ["even number", "noun", "a whole number you can split into two equal groups", "8 is an even number.", "número par", "none", "2️⃣", "Eight counters in two matching rows."],
     ],
@@ -390,14 +390,14 @@ export default [
     goal: "share an amount equally and tell how many are in each share",
     fn: "explain",
     words: [
-      ["equal shares", "noun", "parts of a whole that are all the same size", "I make equal shares of 72 stickers.", "partes iguales", "partial", "🍕", "A pizza cut into slices that are all the same."],
+      ["equal shares", "noun", "parts of a whole that are all the same size", "I make equal shares of 72 stickers.", "partes iguales", "none", "🍕", "A pizza cut into slices that are all the same."],
       ["share", "verb", "to split an amount so that each person gets some", "I share 84 stickers among 4 friends.", "repartir", "none", "🤲", "A hand giving a card to each of four children."],
       "dividend",
     ],
     model: "I share 84 stickers equally among 4 friends, | so I divide 84 ÷ 4 | and each friend gets 21.",
     say: ["Share 96 pencils equally among 6 classes. How many pencils does each class get?", "Each class gets ___ because ___.", "Each class gets 16 because 6 × 16 = 96."],
     do: { steps: ["First, break 72 into 60 + 12.", "Next, share the 60 among 3: 60 ÷ 3 = 20.", "Then, share the 12 among 3: 12 ÷ 3 = 4.", "Last, add the shares: 20 + 4 = 24."], title: "Share 72 stickers among 3 friends" },
-    act: ["Deal 12 counters into 4 piles, one at a time.", "Check that every pile has the same number.", "Say how many are in each pile."],
+    act: ["Draw 4 circles and put 12 dots in them, one at a time.", "Check that every circle has the same number.", "Say how many are in each circle."],
     check: [
       ["Share 75 cards equally among 5 players. How many cards does each player get?", "15", "25", "70", "5 × 15 = 75."],
       ["What does equal shares mean?", "Every share has the same amount.", "Every share is a different size.", "One share is the biggest.", "Equal means the same, so each share must match."],
@@ -453,7 +453,7 @@ export default [
     model: "When I divide 17 ÷ 5, | I make 3 full groups | and 2 are left over, so the remainder is 2.",
     say: ["What is 29 ÷ 4? Name the quotient and the remainder.", "The quotient is ___ and the remainder is ___ because ___.", "The quotient is 7 and the remainder is 1 because 4 × 7 = 28 and 28 + 1 = 29."],
     do: { match: [["13 ÷ 4", "3 R1"], ["22 ÷ 5", "4 R2"], ["31 ÷ 6", "5 R1"], ["38 ÷ 5", "7 R3"]], labels: ["Problem", "Quotient and remainder"] },
-    act: ["Put 17 counters into groups of 5.", "Push the left over counters to the side.", "Say how many are left over."],
+    act: ["Draw 17 dots and circle groups of 5.", "Point to the dots that are left over.", "Say how many are left over."],
     check: [
       ["What is 47 ÷ 6?", "7 R5", "7 R6", "8 R1", "6 × 7 = 42 and 42 + 5 = 47. A remainder of 6 would make one more group."],
       ["Which number cannot be a remainder when you divide by 4?", "4", "3", "0", "A remainder must be less than the divisor."],

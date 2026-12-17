@@ -44,7 +44,7 @@ export default [
     words: [
       "grow",
       ["tall", "adjective", "having a lot of height", "The bean plant is tall.", "alto", "none", "📏", "A thin green plant next to a ruler."],
-      ["dry", "adjective", "with no water", "The dry soil is hard.", "seco", "none", "🏜️", "Cracked brown dirt."],
+      ["dry", "adjective", "with no water", "The dry soil is hard.", "seco", "none", "🏜️", "Brown dirt with cracks and no water."],
     ],
     model: "The watered bean | grew tall, | but the dry bean did not.",
     say: ["The watered plant is tall and the dry cup is bare. What does that show?", "Plants need ___ to ___.", "Plants need water to grow tall."],

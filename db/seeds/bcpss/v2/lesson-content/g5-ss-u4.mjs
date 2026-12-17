@@ -63,7 +63,7 @@ export default [
     words: [
       ["enslaved", "adjective", "held by force and made to work without pay or rights", "Enslaved families could be separated at any time.", "esclavizado", "partial", "⛓️", "A broken chain next to a family holding hands."],
       ["resistance", "noun", "actions that push back against unfair power", "Learning to read in secret was an act of resistance.", "resistencia", "true", "✊", "A person reading a book by candlelight."],
-      ["cotton gin", "noun", "a machine that pulls seeds out of cotton", "The cotton gin was patented in 1794.", "desmotadora de algodón", "partial", "⚙️", "A wooden box with a handle and white fluff coming out."],
+      ["cotton gin", "noun", "a machine that pulls seeds out of cotton", "The cotton gin was patented in 1794.", "desmotadora de algodón", "none", "⚙️", "A wooden box with a handle and white fluff coming out."],
     ],
     model: "The cotton gin cleaned cotton quickly, | so planters wanted more land for cotton, | and they forced more enslaved people to work there.",
     say: ["Many states made it a crime to teach an enslaved person to read. Why were enslavers afraid of reading?", "Enslavers were afraid because ___.", "Enslavers were afraid because people who could read could share news, write passes, and plan to escape."],

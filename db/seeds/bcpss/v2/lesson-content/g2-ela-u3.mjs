@@ -146,7 +146,7 @@ export default [
     goal: "use evidence to prove that Ruby answered hate with kindness",
     fn: "justify",
     words: [
-      ["forgive", "verb", "to stop being angry at someone who hurt you", "Ruby asks God to forgive the crowd.", "perdonar", "partial", "🤍", "A child lets go of a heavy rock."],
+      ["forgive", "verb", "to stop being angry at someone who hurt you", "Ruby asks God to forgive the crowd.", "perdonar", "none", "🤍", "A child lets go of a heavy rock."],
       ["pray", "verb", "to talk to God", "Ruby would pray each day.", "rezar / orar", "none", "🙏", "A girl bows her head."],
       ["hate", "noun", "a very strong dislike that can make people cruel", "She did not answer hate with hate.", "odio", "none", "💢", "An angry face with a red cloud."],
     ],

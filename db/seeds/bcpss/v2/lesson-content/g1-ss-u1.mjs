@@ -85,7 +85,7 @@ export default [
     fn: "explain",
     words: [
       ["service", "noun", "work that helps people", "A fire fighter gives a service.", "servicio", "true", "🚒", "A fire truck with its lights on."],
-      ["tax", "noun", "money people pay to help pay for services", "Taxes help pay for the library.", "impuesto", "partial", "💰", "Coins going into a jar labeled town."],
+      ["tax", "noun", "money people pay to help pay for services", "Taxes help pay for the library.", "impuesto", "none", "💰", "Coins going into a jar labeled town."],
       "safe",
     ],
     model: "Police and fire fighters keep us safe. | Libraries lend books. | Taxes help pay for these services.",

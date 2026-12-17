@@ -110,7 +110,7 @@ export default [
     fn: "describe",
     words: [
       ["contribution", "noun", "something a person gives or does to help", "Her contribution was printing the Declaration.", "contribución", "true", "🎁", "Many hands putting blocks on one tower."],
-      ["printer", "noun", "a person who makes books and newspapers", "The printer put ink on each page by hand.", "impresor / impresora", "partial", "🖨️", "A woman pulls the handle of a wooden press."],
+      ["printer", "noun", "a person who makes books and newspapers", "The printer put ink on each page by hand.", "impresor / impresora", "none", "🖨️", "A woman pulls the handle of a wooden press."],
       "primary source",
     ],
     model: "Mary Katherine Goddard was a printer in Baltimore, | and in 1777 she printed the Declaration | with the names of the signers on it.",
@@ -147,7 +147,7 @@ export default [
     goal: "explain how travel, work, and rights changed in Maryland in the early 1800s",
     fn: "explain",
     words: [
-      ["railroad", "noun", "a track with trains that carry people and goods", "The B&O Railroad began in Baltimore.", "ferrocarril", "partial", "🚂", "A steam train on iron tracks."],
+      ["railroad", "noun", "a track with trains that carry people and goods", "The B&O Railroad began in Baltimore.", "ferrocarril", "none", "🚂", "A steam train on iron tracks."],
       ["expansion", "noun", "growing to cover more space", "The expansion of the country went west past Ohio.", "expansión", "true", "↔️", "A map with the colored part getting wider."],
       ["immigration", "noun", "people coming into a country to live", "Immigration brought many Germans and Irish to Baltimore.", "inmigración", "true", "🛳️", "Families with bags walking off a ship."],
     ],

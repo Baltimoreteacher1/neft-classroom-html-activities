@@ -48,11 +48,11 @@ export default [
     words: [
       "food web",
       ["wheat", "noun", "a grain plant that bread is made from", "Wheat grows in a field.", "trigo", "none", "🌾", "A field of tall golden stalks."],
-      ["source", "noun", "the place something comes from", "The sun is the source of energy for plants.", "fuente", "true", "☀️", "A sun shining over a field."],
+      ["source", "noun", "the place something comes from", "The sun is the source of energy for plants.", "fuente", "none", "☀️", "A sun shining over a field."],
     ],
     model: "A cheese sandwich has bread from wheat | and cheese from a cow that ate grass, | and both got their energy from the sun.",
     say: ["A turkey sandwich has bread and turkey. How can you trace the turkey's energy to the sun? Tell the steps.", "First ___ and then ___.", "First the plants used sunlight to grow grain and then the turkey ate the grain."],
-    do: { match: [["bread", "wheat plant that used sunlight"], ["cheese", "cow that ate grass"], ["lettuce", "plant that used sunlight"], ["bacon", "pig that ate plant foods"]], labels: ["Food", "Where the energy came from"] },
+    do: { match: [["bread", "wheat plant that used sunlight"], ["cheese", "cow that ate grass"], ["lettuce", "plant that used sunlight"], ["eggs", "hen that ate grain"]], labels: ["Food", "Where the energy came from"] },
     act: ["Pick up a pretend slice of bread.", "Point to the sun.", "Draw arrows in the air from the sun to your plate."],
     check: [
       ["Where did the energy in lettuce come from?", "sunlight", "the table", "salt", "Plants use sunlight to grow."],
@@ -90,7 +90,7 @@ export default [
     fn: "compare",
     words: [
       "photosynthesis",
-      ["sunlight", "noun", "light that comes from the sun", "Sunlight shines through the window.", "luz solar", "partial", "☀️", "A bright window with a plant."],
+      ["sunlight", "noun", "light that comes from the sun", "Sunlight shines through the window.", "luz solar", "none", "☀️", "A bright window with a plant."],
       ["leaf", "noun", "a flat part of a plant that makes food", "Each leaf is green.", "hoja", "none", "🍃", "A green leaf on a stem."],
     ],
     model: "The plant in sunlight grew green and strong, | but the plant in the dark was pale and weak | because it could not make food.",

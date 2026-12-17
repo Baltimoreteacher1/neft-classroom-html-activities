@@ -95,7 +95,7 @@ export default [
     words: [
       ["strategy", "noun", "a careful plan for reaching a goal", "A sit-in is a strategy that uses the body to protest.", "estrategia", "true", "♟️", "A hand moving a chess piece."],
       ["nonviolent", "adjective", "without using force to hurt anyone", "The students stayed nonviolent when others shouted.", "no violento", "partial", "🕊️", "People sitting calmly at a lunch counter."],
-      ["sit-in", "noun", "a protest in which people stay seated and refuse to leave", "In 1955, Morgan State students held a sit-in at a Baltimore drugstore.", "sentada", "partial", "🪑", "A row of students on lunch counter stools."],
+      ["sit-in", "noun", "a protest in which people stay seated and refuse to leave", "In 1955, Morgan State students held a sit-in at a Baltimore drugstore.", "sentada", "none", "🪑", "A row of students on lunch counter stools."],
     ],
     model: "A boycott takes away money, | a march brings attention, | and a court case can change the law.",
     say: ["Why did leaders train people to stay calm when they were attacked?", "Leaders trained people to stay calm because ___.", "Leaders trained people to stay calm because the nation would then see clearly who was using violence."],

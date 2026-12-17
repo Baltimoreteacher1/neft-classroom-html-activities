@@ -155,7 +155,7 @@ export default [
       ["Tell how 3 × (12 + 8) compares to 12 + 8.", "It is ___ because ___.", "How would it change if you multiplied by 1/2?"],
       ["Explain what the parentheses tell you.", "The parentheses tell me ___.", "What if there were no parentheses?"],
     ] },
-    act: ["Hold up one small block for a sum.", "Hold up 3 blocks for 3 times as large.", "Point to the part in parentheses.", "Say “compare” and show two hands."],
+    act: ["Draw one small box for a sum.", "Draw 3 boxes for 3 times as large.", "Point to the part in parentheses.", "Say “compare” and show two hands."],
     check: [
       ["Which expression is 4 times as large as 9 + 6?", "4 × (9 + 6)", "(9 + 6) ÷ 4", "9 + 6 + 4", "Multiplying the sum by 4 makes it 4 times as large."],
       ["Which expression is half of 18 − 4?", "(18 − 4) ÷ 2", "(18 − 4) × 2", "18 − 4 ÷ 2", "Half of a number means dividing it by 2."],

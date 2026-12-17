@@ -109,7 +109,7 @@ export default [
     goal: "use the pattern in a data table to predict the next swing time",
     fn: "justify",
     words: [
-      ["data", "noun", "numbers or facts you collect to learn something", "Our data show the times for each string.", "datos", "partial", "📊", "A table with numbers in rows."],
+      ["data", "noun", "numbers or facts you collect to learn something", "Our data show the times for each string.", "datos", "true", "📊", "A table with numbers in rows."],
       ["table", "noun", "rows and columns that show information in order", "I write the times in the table.", "tabla", "true", "🗒️", "A grid with headings across the top."],
       "predict",
     ],
@@ -135,7 +135,7 @@ export default [
     words: [
       "magnet",
       "attract",
-      ["steel", "noun", "a hard metal made mostly from iron", "A steel paper clip sticks to the magnet.", "acero", "partial", "📎", "A shiny paper clip clinging to a magnet."],
+      ["steel", "noun", "a hard metal made mostly from iron", "A steel paper clip sticks to the magnet.", "acero", "none", "📎", "A shiny paper clip clinging to a magnet."],
     ],
     model: "A magnet attracts a steel paper clip | but it does not attract | a plastic spoon.",
     say: ["You hold a magnet near an eraser, a nail, and a coin. Which one do you think will stick? Tell why.", "I think the ___ will stick because ___.", "I think the nail will stick because it is made of iron, and a magnet attracts iron."],

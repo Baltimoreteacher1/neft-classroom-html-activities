@@ -43,7 +43,7 @@ export default [
     goal: "explain how my body is a system of parts that work together",
     fn: "explain",
     words: [
-      ["system", "noun", "a group of parts that work together to do a job", "The digestive system breaks down food.", "sistema", "true", "⚙️", "Gears turning together."],
+      ["system", "noun", "a group of parts that work together to do a job", "The digestive system breaks down food.", "sistema", "true", "⚙️", "Three gears that turn each other."],
       ["function", "noun", "the job something does", "The function of the lungs is to take in oxygen.", "función", "true", "🎯", "An arrow from a body part to its job."],
       ["organ", "noun", "a body part made of cells that does one main job", "The heart is an organ that pumps blood.", "órgano", "true", "🫀", "A red heart shape in a body outline."],
     ],
@@ -181,7 +181,7 @@ export default [
     ref: "11",
     goal: "build a model that explains what is going on inside me after a run",
     fn: "justify",
-    words: [["system", "noun", "a group of parts that work together to do a job", "The digestive system breaks down food.", "sistema", "true", "⚙️", "Gears turning together."], "cellular respiration", "carbon dioxide"],
+    words: [["system", "noun", "a group of parts that work together to do a job", "The digestive system breaks down food.", "sistema", "true", "⚙️", "Three gears that turn each other."], "cellular respiration", "carbon dioxide"],
     model: "My systems deliver food and oxygen, | my cells release energy, | and the waste leaves as carbon dioxide.",
     say: ["After a run you feel hot, breathe hard and feel hungry. How does your model explain it?", "My model shows that ___ because ___.", "My model shows that cells released energy because they used glucose and oxygen."],
     do: { fix: [

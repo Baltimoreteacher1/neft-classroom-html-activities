@@ -114,7 +114,7 @@ export default [
     fn: "explain",
     words: [
       ["bounce", "verb", "to hit a surface and spring back up", "The ball will bounce on the floor.", "rebotar", "none", "🏀", "A ball just above the floor on its way up."],
-      ["height", "noun", "how tall something is or how high it goes", "The height of the first bounce is 60 cm.", "altura", "partial", "📐", "A meter stick standing next to a ball."],
+      ["height", "noun", "how tall something is or how high it goes", "The height of the first bounce is 60 cm.", "altura", "none", "📐", "A meter stick standing next to a ball."],
       "cause",
     ],
     model: "Each bounce is lower than the one before, | because some energy goes into sound and heat | at every collision with the floor.",

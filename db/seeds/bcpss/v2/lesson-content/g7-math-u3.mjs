@@ -20,7 +20,7 @@ export default [
     goal: "add integers and rational numbers with a number line or zero pairs",
     fn: "explain",
     words: ["integer", "zero pair", "sign"],
-    model: "I make zero pairs with 3 positive and 3 negative counters, | and 2 negatives are left, | so -5 + 3 = -2.",
+    model: "I draw zero pairs with 3 positives and 3 negatives, | and 2 negatives are left, | so -5 + 3 = -2.",
     say: ["Add -7 + 4 on a number line. Where do you end?", "I start at ___ and move ___, so I end at ___.", "I start at -7 and move 4 to the right, so I end at -3."],
     do: { steps: ["First, start at -6.", "Next, move to the right because 2 is positive.", "Then, count 2 spaces: -5, -4.", "Last, read the answer: -6 + 2 = -4."], title: "Add -6 + 2 on a number line" },
     act: ["Stand on -3 on a floor number line.", "Walk 5 steps to the right.", "Say where you stop."],

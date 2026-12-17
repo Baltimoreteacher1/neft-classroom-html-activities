@@ -46,7 +46,7 @@ export default [
     model: "The blue ribbon is 8 inches, | and the red ribbon is 5 inches. | The blue ribbon is 3 inches longer | because 8 - 5 = 3.",
     say: ["A rope is 12 feet and a hose is 9 feet. How much longer is the rope?", "The ___ is ___ feet longer because ___.", "The rope is 3 feet longer because 12 - 9 = 3."],
     do: { match: [["10 inches and 6 inches", "4 inches longer"], ["15 feet and 9 feet", "6 feet longer"], ["8 yards and 7 yards", "1 yard longer"], ["20 inches and 5 inches", "15 inches longer"]], labels: ["Two lengths", "How much longer"] },
-    act: ["Hold your hands far apart to show the longer length.", "Hold your hands close to show the shorter length.", "Point to the longer ribbon on a picture."],
+    act: ["Hold your hands far apart to show the longer length.", "Hold your hands close to show the shorter length.", "Draw two ribbons and point to the longer one."],
     check: [
       ["A table is 36 inches and a shelf is 29 inches. How much longer is the table?", "7 inches", "65 inches", "6 inches", "Compare by subtracting: 36 - 29 = 7."],
       ["Which is longer, 4 yards or 10 feet?", "4 yards", "10 feet", "They are the same.", "4 yards is 12 feet, and 12 feet is more than 10 feet."],

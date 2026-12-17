@@ -35,12 +35,12 @@ export default [
       ["A small square is not a square.", "A small square is still a square.", "A small square is a circle.", "A small square is a triangle.", "Size does not change the number of sides."],
       ["A red triangle is not a triangle.", "A red triangle is still a triangle.", "A red triangle is a rectangle.", "A red triangle has 4 sides.", "Color does not change the number of sides."],
     ] },
-    act: ["Turn a triangle block upside down.", "Count the sides again.", "Say what stayed the same."],
+    act: ["Draw a triangle, then draw it upside down.", "Count the sides again.", "Say what stayed the same."],
     check: [
       ["Which does NOT change a shape's name?", "its color", "its number of sides", "its number of corners", "Color is a non-defining attribute."],
       ["A rectangle is turned on its side. Is it still a rectangle?", "yes, it has 4 sides and 4 corners", "no, it is a square", "no, it has no corners", "The sides and corners stay the same."],
     ],
-    watch: "Children may think a turned shape has a new name; turn the same block and count the sides.",
+    watch: "Children may think a turned shape has a new name; turn the drawing and count the sides.",
   },
   {
     ref: "6-3",
@@ -49,13 +49,13 @@ export default [
     words: [compose, square, "rectangle"],
     model: "I put 2 squares together. | They touch along a side. | I compose a rectangle.",
     say: ["You put 3 squares in a row. What shape do you make?", "I compose a ___ with ___.", "I compose a rectangle with 3 squares in a row."],
-    do: { steps: ["Pick 2 square blocks.", "Slide them side by side.", "Make sure the sides touch with no gaps.", "Look at the new shape.", "Say its name: rectangle."], title: "Compose a rectangle from 2 squares" },
-    act: ["Push two blocks together.", "Say the new shape.", "Pull them apart."],
+    do: { steps: ["Draw 2 squares.", "Draw them side by side.", "Make sure the sides touch with no gaps.", "Look at the new shape.", "Say its name: rectangle."], title: "Compose a rectangle from 2 squares" },
+    act: ["Draw two squares that touch.", "Say the new shape.", "Draw the two squares apart."],
     check: [
       ["Which shape do 2 squares make when they touch along a side?", "rectangle", "circle", "triangle", "Two squares in a row make a rectangle."],
       ["How many sides do 2 squares touch along?", "1", "4", "2", "They touch along one side."],
     ],
-    watch: "Children may leave gaps; slide the blocks until the sides touch.",
+    watch: "Children may leave gaps; have them draw the shapes so the sides touch.",
   },
   {
     ref: "6-4",
@@ -67,7 +67,7 @@ export default [
     do: { match: [["6 triangles that meet at one point", "hexagon"], ["2 squares in a row", "rectangle"], ["2 matching triangles, each with 3 equal sides, joined on one side", "rhombus (it looks like a diamond)"], ["a rectangle and a triangle on top", "house shape"]], labels: ["Pieces", "New shape"] },
     act: ["Build a house with a square and a triangle.", "Add a rectangle door.", "Name each shape you used."],
     check: [
-      ["How many small triangle blocks cover a hexagon block?", "6", "3", "2", "Six triangles meet at a point to make a hexagon."],
+      ["How many small triangles cover a hexagon?", "6", "3", "2", "Six triangles meet at a point to make a hexagon."],
       ["You put a triangle on a square. What can you make?", "a house shape", "a circle", "a hexagon", "A triangle roof on a square makes a house."],
     ],
     watch: "Children may forget the first pieces; name each shape you used before you name the new one.",
@@ -80,12 +80,12 @@ export default [
     model: "A cube has 6 flat surfaces. | A cone has 1 flat surface and a point. | A sphere has none.",
     say: ["A can has 2 flat circles and 1 curved side. What solid shape is it?", "It is a ___ because ___.", "It is a cylinder because it has 2 flat circles and a curved side."],
     do: { sort: [["Has flat surfaces", ["cube", "cylinder", "cone"]], ["No flat surface", ["sphere", "marble", "ball"]]] },
-    act: ["Hold a cube and touch each flat surface.", "Roll a sphere.", "Find a cone's point."],
+    act: ["Look for a box in the room and count its flat sides.", "Trace a circle in the air for a sphere.", "Draw a cone and point to its tip."],
     check: [
       ["Which solid shape has no flat surface?", "sphere", "cube", "cylinder", "A sphere is round all over."],
       ["How many flat surfaces does a cube have?", "6", "4", "8", "A cube has 6 flat surfaces."],
     ],
-    watch: "Children may count the curved side as flat; run a finger on each surface to feel it.",
+    watch: "Children may count the curved side as flat; draw each surface.",
   },
   {
     ref: "6-6",
@@ -95,12 +95,12 @@ export default [
     model: "I put a cone on a cube. | The flat sides touch. | I build a new solid shape.",
     say: ["You stack a cylinder on a cube. Which flat surface touches?", "The ___ touches the ___.", "The flat circle of the cylinder touches the flat square of the cube."],
     do: { talk: [["Stack a cube and a cone. Which goes on the bottom?", "The ___ goes on the bottom because ___.", "Which flat surface touches?"], ["Stack 2 cylinders. Does the new shape look like a longer cylinder?", "It looks like ___.", "How many flat circles does it have?"], ["Can you stack a sphere on a cube?", "A sphere ___.", "Why does it roll?"]] },
-    act: ["Stack two cubes.", "Put a cone on top.", "Take them apart and name each one."],
+    act: ["Draw one box on top of another.", "Draw a cone on top.", "Point to each shape and name it."],
     check: [
       ["Which solid is best on the bottom of a stack?", "cube", "sphere", "cone point", "A cube has flat surfaces."],
       ["You stack 2 cylinders end to end. What new shape is it?", "a longer cylinder", "a cube", "a sphere", "It has 2 flat circles and one curved side."],
     ],
-    watch: "Children may stack a cone point down; turn it so its flat circle touches.",
+    watch: "Children may draw a cone point down; have them draw its flat circle touching.",
   },
   {
     ref: "13-1",

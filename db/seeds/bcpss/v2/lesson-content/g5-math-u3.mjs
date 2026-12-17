@@ -183,7 +183,7 @@ export default [
     goal: "multiply two 2-digit numbers by finding the areas in a model",
     fn: "sequence",
     words: [
-      ["area model", "noun", "a rectangle split into parts to show multiplication", "I draw an area model for 16 × 12.", "modelo de área", "none", "🟦", "A rectangle cut into four boxes."],
+      ["area model", "noun", "a rectangle split into parts to show multiplication", "I draw an area model for 16 × 12.", "modelo de área", "true", "🟦", "A rectangle cut into four boxes."],
       "factor",
       ["split", "verb", "to break something into smaller parts", "I split 23 into 20 and 3.", "separar", "none", "✂️", "A chocolate bar broken in two pieces."],
     ],

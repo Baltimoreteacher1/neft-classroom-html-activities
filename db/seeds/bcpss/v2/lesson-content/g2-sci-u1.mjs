@@ -95,7 +95,7 @@ export default [
     fn: "explain",
     words: [
       ["strong", "adjective", "hard to break or tear", "The bag is strong.", "fuerte", "none", "💪", "A bag holding many heavy books."],
-      ["data", "noun", "facts we collect, often in a table", "Our data shows which holds the most.", "datos", "partial", "📋", "A table of numbers about each material."],
+      ["data", "noun", "facts we collect, often in a table", "Our data shows which holds the most.", "datos", "true", "📋", "A table of numbers about each material."],
       ["tear", "verb", "to pull apart or rip", "Thin paper can tear.", "rasgar", "none", "📄", "A sheet ripping in two."],
     ],
     model: "The cloth held ten books, | so cloth is | the strongest bag.",
@@ -113,7 +113,7 @@ export default [
   },
   {
     ref: "2-PS1-4",
-    t: "Melt and Refreeze: Ice Cubes and Butter",
+    t: "Melt and Refreeze: Ice and Butter",
     goal: "show that melted ice and butter can freeze again",
     fn: "sequence",
     words: ["melt", "freeze", "reversible"],

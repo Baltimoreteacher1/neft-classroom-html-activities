@@ -7,8 +7,8 @@ export default [
     words: ["add", "join", "total"],
     model: "2 ducks swim. | 1 more duck joins. | Now there are 3 ducks.",
     say: ["4 birds sit on a fence. 1 more bird joins. How many birds now?", "Now there are ___ birds.", "Now there are 5 birds. I join 4 and 1 more."],
-    do: { steps: ["Put 2 cubes on the mat.", "Say the story: 2 frogs sit.", "Add 1 more cube.", "Say: 1 more frog joins.", "Count all the cubes."], title: "Act out a frog story" },
-    act: ["Put 3 cubes in a group.", "Add 1 more cube.", "Count all the cubes."],
+    do: { steps: ["Draw 2 dots.", "Say the story: 2 frogs sit.", "Draw 1 more dot.", "Say: 1 more frog joins.", "Count all the dots."], title: "Act out a frog story" },
+    act: ["Draw 3 dots.", "Draw 1 more dot.", "Count all the dots."],
     check: [
       ["3 fish swim. 1 more fish comes. How many fish now?", "4", "3", "2", "Three and 1 more is 4."],
       ["A story says 2 bugs and 2 more join. What do you do?", "add", "take away", "sort", "More joins, so you add."],
@@ -41,12 +41,12 @@ export default [
     model: "I have 2 red cubes. | I have 3 blue cubes. | Together they make 5.",
     say: ["There are 3 boys and 2 girls. How many children in all?", "The whole is ___.", "The whole is 5. The parts are 3 and 2."],
     do: { match: [["2 and 1", "3"], ["3 and 1", "4"], ["2 and 3", "5"], ["4 and 2", "6"]], labels: ["Two parts", "Whole"] },
-    act: ["Hold 2 cubes in one hand.", "Hold 1 cube in the other hand.", "Put them together and count."],
+    act: ["Show 2 fingers on one hand.", "Show 1 finger on the other hand.", "Put them together and count."],
     check: [
       ["The parts are 1 and 4. What is the whole?", "5", "3", "4", "One and 4 together make 5."],
       ["What is a part?", "one piece of the whole", "the whole group", "a number sign", "A part is a piece of a whole."],
     ],
-    watch: "Children may call the first part the whole; point to the whole as the group of all cubes.",
+    watch: "Children may call the first part the whole; point to the whole as the group of all the dots.",
   },
   {
     ref: "6-4",
@@ -71,7 +71,7 @@ export default [
     model: "There are 4 red birds | and 1 blue bird. | 4 + 1 = 5 birds in all.",
     say: ["2 boys and 4 girls are at the park. How many children?", "I add ___ and ___.", "I add 2 and 4. There are 6 children."],
     do: { talk: [["There are 3 big dogs and 3 small dogs. How many dogs?", "I add ___ and ___ to get ___.", "Which part is bigger?"], ["I have 1 red crayon and 4 blue crayons. What is the whole?", "The whole is ___.", "How do you know?"], ["Draw 2 dots and 3 dots. Write an equation.", "My equation is ___ + ___ = ___.", "Can you switch the parts?"]] },
-    act: ["Make a group of 4 cubes.", "Make a group of 2 cubes.", "Push both groups together and count."],
+    act: ["Draw a group of 4 dots.", "Draw a group of 2 dots.", "Circle both groups together and count."],
     check: [
       ["3 ducks and 3 geese. How many birds?", "6", "3", "5", "Three and 3 more is 6."],
       ["The parts are 2 and 3. Which equation is true?", "2 + 3 = 5", "2 + 3 = 4", "2 + 3 = 6", "Two and 3 together make 5."],
@@ -104,12 +104,12 @@ export default [
     model: "I make 6 with 4 and 2. | I make 6 with 5 and 1. | Both ways make 6.",
     say: ["How can you make 7 with 3 and another part?", "3 and ___ make 7.", "3 and 4 make 7. I count up from 3."],
     do: { sort: [["Makes 6", ["5 and 1", "4 and 2", "3 and 3"]], ["Makes 7", ["6 and 1", "5 and 2", "4 and 3"]]] },
-    act: ["Put 6 cubes in two groups.", "Make two groups a different way.", "Put 7 cubes in two groups."],
+    act: ["Draw 6 dots in two groups.", "Draw two groups a different way.", "Draw 7 dots in two groups."],
     check: [
       ["Which two parts make 7?", "4 and 3", "4 and 2", "5 and 1", "Four and 3 make 7."],
       ["Which two parts make 6?", "2 and 4", "2 and 5", "3 and 4", "Two and 4 make 6."],
     ],
-    watch: "Children may stop after one way; ask them to turn one cube over to find another way.",
+    watch: "Children may stop after one way; ask them to draw the dots again to find another way.",
   },
   {
     ref: "8-5",
@@ -119,7 +119,7 @@ export default [
     model: "I use a ten frame. | I put 5 and 3 in it. | That makes 8.",
     say: ["How can 9 be 5 and another part?", "5 and ___ make 9.", "5 and 4 make 9. The ten frame has one empty box."],
     do: { steps: ["Take a ten frame.", "Put 5 dots in the top row.", "Put 3 dots in the bottom row.", "Count all the dots to find the whole.", "Say the parts: 5 and 3 make 8."], title: "Make 8 on a ten frame" },
-    act: ["Fill the top row with 5 cubes.", "Add 4 cubes in the bottom row.", "Say how many cubes in all."],
+    act: ["Draw 5 dots in the top row.", "Draw 4 dots in the bottom row.", "Say how many dots in all."],
     check: [
       ["Which two parts make 9?", "6 and 3", "6 and 2", "5 and 3", "Six and 3 make 9."],
       ["5 and 3 make what number?", "8", "7", "9", "Five and 3 more make 8."],

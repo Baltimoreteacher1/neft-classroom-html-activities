@@ -29,11 +29,11 @@ const units = [];
 for (const u of BCPSS_UNITS)
   units.push({ id: u.id, lessons: await loadLessons(u.id), studio: await loadStudio(u.id) });
 
-test("G-25: all 162 units load and carry 1,584 lessons", () => {
+test("G-25: all 162 units load and carry 1,757 lessons", () => {
   assert.equal(units.length, 162);
   assert.equal(
     units.reduce((n, u) => n + u.lessons.lessons.length, 0),
-    1584,
+    1757,
   );
 });
 
@@ -64,7 +64,7 @@ test("G-25: every migrated block validates (schema, provenance, review, content 
       assert.deepEqual(await validateBlock(b), [], b.id);
     }
   }
-  assert.equal(blocks, 1584 + 162);
+  assert.equal(blocks, 1757 + 162);
 });
 
 test("G-25 negative control: a lossy migration is detected by the round-trip comparison", async () => {
@@ -84,8 +84,8 @@ test("G-26: provenance reflects v1 source (159 generated sets, 3 authored sets)"
   const origins = { generated: 0, authored: 0 };
   for (const u of units)
     for (const b of (await lessonSetToV2(u.lessons)).blocks) origins[b.provenance.origin]++;
-  assert.equal(origins.generated, 1554);
-  assert.equal(origins.authored, 30);
+  assert.equal(origins.generated, 1725);
+  assert.equal(origins.authored, 32);
 });
 
 test("G-26: reviewed requires a human reviewer, a date and the content hash", async () => {

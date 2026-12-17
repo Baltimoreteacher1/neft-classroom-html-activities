@@ -11,7 +11,7 @@ export default [
       ["9 × 3 = (5 × 3) + (4 × 4), so the product is 31.", "9 × 3 = (5 × 3) + (4 × 3), so the product is 27.", "9 × 3 = (5 + 3) + (4 + 3), so the product is 15.", "9 × 3 = (5 × 3) × (4 × 3), so the product is 180.", "Both parts must be multiplied by 3, and 15 + 12 = 27."],
       ["I break apart 6 × 8 as 6 × 4 and 6 × 4, then add 24 + 24 = 40.", "I break apart 6 × 8 as 6 × 4 and 6 × 4, then add 24 + 24 = 48.", "I break apart 6 × 8 as 6 × 4 and 6 × 4, then add 24 + 24 = 44.", "I break apart 6 × 8 as 6 × 4 and 6 × 4, then add 4 + 4 = 8.", "6 × 4 is 24, and two groups of 24 make 48."],
     ] },
-    act: ["Make an array with 3 rows of 7 counters.", "Draw a line to cut it into a 3 by 5 part and a 3 by 2 part.", "Count each part, then count all the counters."],
+    act: ["Draw an array with 3 rows of 7 dots.", "Draw a line to cut it into a 3 by 5 part and a 3 by 2 part.", "Count each part, then count all the dots."],
     check: [
       ["Which breaks apart 6 × 7 with the distributive property?", "(6 × 5) + (6 × 2)", "(6 × 5) + (2 × 2)", "(6 + 5) + (6 + 2)", "6 × 7 is 6 × 5 plus 6 × 2, since 5 + 2 = 7."],
       ["Break apart the 7 in 4 × 7 into 5 and 2. What is the product?", "28", "13", "22", "4 × 5 is 20 and 4 × 2 is 8, and 20 + 8 = 28."],
@@ -30,7 +30,7 @@ export default [
     model: "To multiply by 3, | I double the number | and add one more group, | so 3 × 6 is 12 and 6 more, or 18.",
     say: ["Use a double to find 3 × 8. What do you do?", "First I ___, then I ___, so the product is ___.", "First I double 8 to get 16, then I add one more 8, so the product is 24."],
     do: { steps: ["First, picture 3 rows of 7.", "Next, double 7 to find 2 × 7: 7 + 7 = 14.", "Then, add one more group of 7.", "Last, add 14 + 7 = 21, so 3 × 7 = 21."], title: "Find 3 × 7 with a double" },
-    act: ["Make 2 rows of 4 counters.", "Add one more row of 4 counters.", "Count all the counters by 4s."],
+    act: ["Draw 2 rows of 4 dots.", "Draw one more row of 4 dots.", "Count all the dots by 4s."],
     check: [
       ["What is 3 × 5?", "15", "10", "8", "Double 5 is 10, and one more 5 makes 15."],
       ["Which strategy finds 3 × 9?", "Double 9, then add 9", "Add 3 and 9", "Double 3, then add 9", "Two 9s are 18, and 18 + 9 = 27, which is 3 × 9."],
@@ -64,7 +64,7 @@ export default [
     model: "I break apart 6 × 8 | into 5 × 8 and 1 × 8 | because 5 × 8 is easy, | so 40 + 8 = 48.",
     say: ["How can you find 6 × 9 with a fives fact?", "I break apart 6 into ___ and ___, so ___.", "I break apart 6 into 5 and 1, so 5 × 9 = 45 and 1 × 9 = 9, and 45 + 9 = 54."],
     do: { sort: [["Breaks apart 6 × 7 correctly", ["5 × 7 and 1 × 7", "3 × 7 and 3 × 7", "2 × 7 and 4 × 7"]], ["Does not break apart 6 × 7", ["5 × 7 and 2 × 7", "3 × 7 and 4 × 7", "6 × 5 and 6 × 1"]]] },
-    act: ["Make an array with 6 rows of 4 counters.", "Draw a line after the fifth row.", "Count the top 5 rows, then add the last row."],
+    act: ["Draw an array with 6 rows of 4 dots.", "Draw a line after the fifth row.", "Count the top 5 rows, then add the last row."],
     check: [
       ["What is 6 × 6?", "36", "30", "12", "5 × 6 is 30, and one more 6 makes 36."],
       ["6 × 4 is the same as 5 × 4 plus which fact?", "1 × 4", "1 × 5", "4 × 4", "Break 6 into 5 and 1, so add 1 × 4 to 5 × 4."],
@@ -86,7 +86,7 @@ export default [
       ["8 × 5 = 20 because 4 × 5 = 20.", "8 × 5 = 40 because 4 × 5 = 20 and 20 + 20 = 40.", "8 × 5 = 25 because 20 + 5 = 25.", "8 × 5 = 13 because 8 + 5 = 13.", "8 is double 4, so double 20 to get 40."],
       ["For 8 × 9, 4 × 9 = 36 and 36 + 4 = 40.", "For 8 × 9, 4 × 9 = 36 and 36 + 36 = 72.", "For 8 × 9, 4 × 9 = 36 and 36 + 8 = 44.", "For 8 × 9, 4 × 9 = 36 and 36 + 9 = 45.", "8 is double 4, so double 36 to get 72."],
     ] },
-    act: ["Make 4 rows of 3 counters.", "Make 4 more rows of 3 counters.", "Count all 8 rows of 3 together."],
+    act: ["Draw 4 rows of 3 dots.", "Draw 4 more rows of 3 dots.", "Count all 8 rows of 3 together."],
     check: [
       ["What is 8 × 4?", "32", "12", "16", "4 × 4 = 16, and double 16 is 32."],
       ["If 4 × 8 = 32, what is 8 × 8?", "64", "36", "40", "Double 32 is 32 + 32 = 64."],
@@ -142,7 +142,7 @@ export default [
     words: [
       "equation",
       "strategy",
-      ["unknown", "noun", "a number you do not know yet, shown with a box or a question mark", "The unknown in 3 × ? = 24 is 8.", "número desconocido", "partial", "❓", "A box with a question mark inside an equation."],
+      ["unknown", "noun", "a number you do not know yet, shown with a box or a question mark", "The unknown in 3 × ? = 24 is 8.", "número desconocido", "none", "❓", "A box with a question mark inside an equation."],
     ],
     model: "To solve 24 ÷ 3 = ?, | I think 3 × ? = 24, | so the unknown is 8.",
     say: ["How can you solve 35 ÷ 5 = ? with multiplication?", "I think ___ × ___ = ___, so the unknown is ___.", "I think 5 × 7 = 35, so the unknown is 7."],
@@ -166,12 +166,12 @@ export default [
     model: "Dividing by 2 is finding half, | so 14 ÷ 2 = 7 | because 7 + 7 = 14.",
     say: ["How can you find 18 ÷ 2 with doubles?", "I know ___ + ___ = ___, so ___ ÷ 2 = ___.", "I know 9 + 9 = 18, so 18 ÷ 2 = 9."],
     do: { sort: [["Can be shared equally by 2", ["8", "14", "20"]], ["Has 1 left over when shared by 2", ["7", "13", "19"]]] },
-    act: ["Split 10 counters into 2 equal piles.", "Point to one pile and say half.", "Say the double of 5."],
+    act: ["Draw 10 dots and circle 2 equal groups.", "Point to one group and say half.", "Say the double of 5."],
     check: [
       ["What is 16 ÷ 2?", "8", "32", "14", "8 + 8 = 16, so half of 16 is 8."],
       ["Which number can be split into 2 equal groups with none left over?", "12", "11", "15", "12 is 6 + 6, so it splits into two equal groups."],
     ],
-    watch: "Children may take away 2 instead of making 2 groups; have them deal counters into two piles.",
+    watch: "Children may take away 2 instead of making 2 groups; have them draw dots in two groups.",
   },
   {
     ref: "9-3",
@@ -207,12 +207,12 @@ export default [
       ["8 ÷ 1 = 1 because one group has 1.", "8 ÷ 1 = 8 because 1 group gets all 8.", "8 ÷ 1 = 0 because nothing is left.", "8 ÷ 1 = 9 because I add one.", "Sharing 8 with 1 group leaves all 8 in that group."],
       ["0 ÷ 5 = 5 because there are 5 groups.", "0 ÷ 5 = 0 because there is nothing to share.", "0 ÷ 5 = 1 because 0 is one thing.", "0 ÷ 5 = 50 because I add a zero.", "With 0 to share, every group gets 0."],
     ] },
-    act: ["Put 6 counters in 1 cup.", "Put 0 counters in 3 cups.", "Say how many counters are in each cup."],
+    act: ["Draw 1 circle with 6 dots in it.", "Draw 3 empty circles.", "Say how many dots are in each circle."],
     check: [
       ["What is 12 ÷ 1?", "12", "1", "0", "One group gets all 12."],
       ["What is 0 ÷ 8?", "0", "8", "1", "There is nothing to share, so each group gets 0."],
     ],
-    watch: "Children may think 0 ÷ 5 is 5; have them share zero counters among 5 cups and look.",
+    watch: "Children may think 0 ÷ 5 is 5; have them draw 5 empty circles and count the dots.",
   },
   {
     ref: "9-5",
@@ -226,7 +226,7 @@ export default [
     model: "To find 18 ÷ 3, | I think of the related fact 3 × 6 = 18, | so 18 ÷ 3 = 6.",
     say: ["How can you find 42 ÷ 6?", "I use the related fact ___ × ___ = ___, so ___.", "I use the related fact 6 × 7 = 42, so 42 ÷ 6 = 7."],
     do: { match: [["12 ÷ 3", "4"], ["24 ÷ 3", "8"], ["18 ÷ 6", "3"], ["54 ÷ 6", "9"]], labels: ["Division", "Quotient"] },
-    act: ["Make 4 equal groups with 3 counters in each.", "Say the multiplication fact for your groups.", "Say the division fact that goes with it."],
+    act: ["Draw 4 equal groups with 3 dots in each.", "Say the multiplication fact for your groups.", "Say the division fact that goes with it."],
     check: [
       ["What is 36 ÷ 6?", "6", "30", "42", "6 × 6 = 36, so 36 ÷ 6 = 6."],
       ["What is 27 ÷ 3?", "9", "24", "30", "3 × 9 = 27, so 27 ÷ 3 = 9."],
@@ -343,12 +343,12 @@ export default [
     model: "When one factor is even, | the product is even, | so 6 × 3 = 18, and 18 is even.",
     say: ["Is 7 × 4 odd or even? How do you know?", "The product is ___ because ___.", "The product is even because one factor, 4, is even, and 7 × 4 = 28."],
     do: { sort: [["Even products", ["2 × 9", "4 × 5", "6 × 7"]], ["Odd products", ["3 × 5", "7 × 9", "1 × 5"]]] },
-    act: ["Make 2 rows of 3 counters and count 6.", "Split your 6 counters into 2 equal piles.", "Make 3 rows of 3 counters and try to split 9 into 2 equal piles."],
+    act: ["Draw 2 rows of 3 dots and count 6.", "Circle 2 equal groups.", "Draw 3 rows of 3 dots and try to circle 2 equal groups."],
     check: [
       ["Which product is odd?", "5 × 7", "4 × 7", "6 × 7", "Both factors are odd, so the product, 35, is odd."],
       ["Is the product of 8 × 5 even or odd?", "even", "odd", "neither", "8 is even, so the product, 40, is even."],
     ],
-    watch: "Children may think an odd factor makes an odd product; test 3 × 4 with counters.",
+    watch: "Children may think an odd factor makes an odd product; test 3 × 4 with a dot drawing.",
   },
   {
     ref: "10-3",
@@ -361,7 +361,7 @@ export default [
       ["(2 × 4) × 3 is 24, but 2 × (4 × 3) is 20.", "(2 × 4) × 3 is 24, and 2 × (4 × 3) is 24 too.", "(2 × 4) × 3 is 24, and 2 × (4 × 3) is 14.", "(2 × 4) × 3 is 9, and 2 × (4 × 3) is 9.", "Moving the parentheses changes which factors you group first, not the product."],
       ["I changed (5 × 2) × 4 to (5 + 2) × 4, and it is the same.", "I changed (5 × 2) × 4 to 5 × (2 × 4), and it is the same.", "I changed (5 × 2) × 4 to 5 + (2 × 4), and it is the same.", "I changed (5 × 2) × 4 to (5 × 2) + 4, and it is the same.", "The property only moves the parentheses and keeps every ×."],
     ] },
-    act: ["Make 2 rows of 3 blocks.", "Make 4 groups like that to show (2 × 3) × 4.", "Count all the blocks to find the product, 24."],
+    act: ["Draw 2 rows of 3 squares.", "Draw 4 groups like that to show (2 × 3) × 4.", "Count all the squares to find the product, 24."],
     check: [
       ["Which is equal to (2 × 5) × 3?", "2 × (5 × 3)", "(2 + 5) × 3", "2 × 5 + 3", "Moving the parentheses keeps the product the same."],
       ["What is 4 × 5 × 2 if you group 5 × 2 first?", "40", "14", "22", "5 × 2 is 10, and 4 × 10 is 40."],
@@ -398,7 +398,7 @@ export default [
     words: [
       "equation",
       "strategy",
-      ["unknown", "noun", "a number you do not know yet, shown with a letter", "I write n for the unknown number.", "número desconocido", "partial", "❓", "The letter n in a box inside an equation."],
+      ["unknown", "noun", "a number you do not know yet, shown with a letter", "I write n for the unknown number.", "número desconocido", "none", "❓", "The letter n in a box inside an equation."],
     ],
     model: "I write an equation with the letter n for the unknown | and solve each step in order, | so 5 × 4 = 20 and 20 + 3 = 23.",
     say: ["Mia has 3 packs of 7 stickers and gets 4 more. Write an equation with n and solve it.", "My equation is ___, so n = ___.", "My equation is 3 × 7 + 4 = n, so n = 25."],

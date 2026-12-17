@@ -74,7 +74,7 @@ export default [
     goal: "tell what a choice is and what we give up",
     fn: "explain",
     words: [
-      ["choice", "noun", "picking one thing instead of another", "I make a choice at lunch.", "elección", "partial", "🤔", "A child looking at two snacks."],
+      ["choice", "noun", "picking one thing instead of another", "I make a choice at lunch.", "elección", "none", "🤔", "A child looking at two snacks."],
       ["give up", "phrase", "to not take one thing so you can take another", "I give up a cookie to get fruit.", "renunciar a", "none", "🍪", "A hand pushing a cookie away and taking an apple."],
       "want",
     ],

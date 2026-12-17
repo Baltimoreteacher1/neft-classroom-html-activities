@@ -6,7 +6,7 @@ export default [
     fn: "describe",
     words: [
       ["energy", "noun", "the ability to make things move or change", "A moving cart has energy.", "energía", "true", "⚡", "A glowing bolt over a rolling cart."],
-      ["device", "noun", "a tool or machine made to do a job", "The radiometer is a device that spins in light.", "dispositivo", "true", "⚙️", "A small machine with spinning parts."],
+      ["device", "noun", "a tool or machine made to do a job", "The radiometer is a device that spins in light.", "dispositivo", "none", "⚙️", "A small machine with spinning parts."],
       "system",
     ],
     model: "The device spins | because energy moves into it | from the light.",

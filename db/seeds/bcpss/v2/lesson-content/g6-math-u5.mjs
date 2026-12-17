@@ -211,7 +211,7 @@ export default [
     goal: "read a graph to tell whether a quantity increases, decreases or stays constant",
     fn: "describe",
     words: [
-      ["increase", "verb", "to get greater", "The water level will increase.", "aumentar", "partial", "📈", "A line on a graph climbing to the right."],
+      ["increase", "verb", "to get greater", "The water level will increase.", "aumentar", "none", "📈", "A line on a graph climbing to the right."],
       ["constant", "adjective", "staying the same", "The speed is constant.", "constante", "true", "➖", "A flat horizontal line across a graph."],
       "variable",
     ],

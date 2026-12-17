@@ -17,13 +17,13 @@ export default [
   },
   {
     ref: "9-2",
-    goal: "add two 3-digit numbers with blocks without regrouping",
+    goal: "add two 3-digit numbers with a drawing without regrouping",
     fn: "describe",
     words: ["hundreds", "tens", "ones"],
     model: "To add 243 + 135, | I add the hundreds, 2 + 1 = 3. | Then I add the tens, 4 + 3 = 7, | and the ones, 3 + 5 = 8. | The total is 378.",
-    say: ["Use blocks to add 325 + 412. What is the total?", "I add ___ hundreds, ___ tens, and ___ ones to get ___.", "I add 7 hundreds, 3 tens, and 7 ones to get 737."],
-    do: { steps: ["First, line up the hundreds, tens, and ones for 214 and 132.", "Next, add the ones: 4 + 2 = 6.", "Then, add the tens: 1 + 3 = 4.", "Last, add the hundreds: 2 + 1 = 3, so the total is 346."], title: "Add 214 + 132 with place value blocks" },
-    act: ["Hold up a flat to show 100.", "Hold up a rod to show 10.", "Hold up a cube to show 1."],
+    say: ["Draw hundreds, tens, and ones to add 325 + 412. What is the total?", "I add ___ hundreds, ___ tens, and ___ ones to get ___.", "I add 7 hundreds, 3 tens, and 7 ones to get 737."],
+    do: { steps: ["First, line up the hundreds, tens, and ones for 214 and 132.", "Next, add the ones: 4 + 2 = 6.", "Then, add the tens: 1 + 3 = 4.", "Last, add the hundreds: 2 + 1 = 3, so the total is 346."], title: "Add 214 + 132 with a place value drawing" },
+    act: ["Draw a big square to show 100.", "Draw a tall line to show 10.", "Draw a dot to show 1."],
     check: [
       ["What is 451 + 227?", "678", "668", "578", "Hundreds 4 + 2 = 6, tens 5 + 2 = 7, and ones 1 + 7 = 8."],
       ["Which blocks show 300 + 40 + 5?", "3 flats, 4 rods, 5 cubes", "3 rods, 4 flats, 5 cubes", "3 flats, 5 rods, 4 cubes", "A flat is 100, a rod is 10, and a cube is 1."],
@@ -41,7 +41,7 @@ export default [
       ["In 165 + 28, 5 + 8 = 13, so I write 13 in the ones place.", "In 165 + 28, 5 + 8 = 13, so I write 3 in the ones place and regroup 1 ten.", "In 165 + 28, 5 + 8 = 13, so I leave the ones place empty.", "In 165 + 28, 5 + 8 = 13, so I write 1 in the ones place.", "13 ones is 1 ten and 3 ones, so write 3 ones and move the ten to the tens place."],
       ["10 tens make 1 ten.", "10 tens make 1 hundred.", "10 tens make 10 hundreds.", "10 tens make 1 one.", "When tens make 10 or more, regroup 10 tens as 1 hundred."],
     ] },
-    act: ["Count out 13 cubes.", "Trade 10 cubes for 1 rod.", "Say how many rods and cubes you have."],
+    act: ["Draw 13 dots.", "Circle 10 dots to make one ten.", "Say how many tens and ones you have."],
     check: [
       ["What is 248 + 135?", "383", "373", "283", "8 + 5 = 13 ones, so regroup 1 ten, and then 4 + 3 + 1 = 8 tens and 2 + 1 = 3 hundreds."],
       ["When do you regroup in addition?", "when a place has 10 or more", "when a place has less than 10", "when there are no tens", "Regroup when a place has 10 or more, like 12 ones making 1 ten and 2 ones."],
@@ -75,7 +75,7 @@ export default [
     model: "To add 346 + 123, | I keep 346 whole | and break 123 into 100, 20, and 3. | I add 100 to make 446, | then 20 to make 466, | and then 3 to make 469.",
     say: ["How can you add 258 + 135 by breaking apart only 135?", "I keep ___ and break ___ into ___, ___, and ___.", "I keep 258 and break 135 into 100, 30, and 5, so I get 358, then 388, then 393."],
     do: { steps: ["First, keep 415 whole.", "Next, break 232 into 200, 30, and 2.", "Then, add 415 + 200 = 615 and 615 + 30 = 645.", "Last, add 645 + 2 = 647."], title: "Add 415 + 232 by breaking apart 232" },
-    act: ["Hold your first number in one hand.", "Show 100 with a flat from the other hand.", "Add each part to the first number one at a time."],
+    act: ["Write your first number.", "Draw a big square to add 100.", "Add each part to the first number one at a time."],
     check: [
       ["What is 562 + 137?", "699", "689", "599", "562 + 100 = 662, 662 + 30 = 692, and 692 + 7 = 699."],
       ["Which breaks apart 128 so you can add it to 340?", "100, 20, and 8", "1, 2, and 8", "128 and 0", "128 is 1 hundred, 2 tens, and 8 ones, which is 100, 20, and 8."],
@@ -97,7 +97,7 @@ export default [
       ["To add 199 + 254, I add 1 to 199 and 1 to 254: 200 + 255.", "To add 199 + 254, I add 1 to 199 and take 1 from 254: 200 + 253 = 453.", "To add 199 + 254, I add 1 to 199 only: 200 + 254.", "To add 199 + 254, I take 1 from both numbers: 198 + 253.", "What one addend gains, the other loses: 200 + 253 = 453."],
       ["To add 498 + 311, I change 498 to 500 and 311 to 313: 500 + 313.", "To add 498 + 311, I change 498 to 500 and 311 to 309: 500 + 309 = 809.", "To add 498 + 311, I change 498 to 500 and leave 311: 500 + 311.", "To add 498 + 311, I change 498 to 500 and 311 to 300: 500 + 300.", "498 gets 2 more, so 311 gets 2 fewer: 500 + 309 = 809."],
     ] },
-    act: ["Move 2 cubes from a pile of 15 to a pile of 98.", "Count the new piles: 100 and 13.", "Say the new problem: 100 + 13."],
+    act: ["Write 98 + 15.", "Cross out 15 and write 2 and 13.", "Say the new problem: 100 + 13."],
     check: [
       ["Which is the same as 396 + 245?", "400 + 241", "400 + 245", "396 + 241", "4 moves from 245 to 396, so 400 + 241 = 641."],
       ["What is 299 + 123?", "422", "412", "432", "299 + 1 = 300, so take 1 from 123: 300 + 122 = 422."],
@@ -144,13 +144,13 @@ export default [
   },
   {
     ref: "10-2",
-    goal: "subtract two 3-digit numbers with blocks without regrouping",
+    goal: "subtract two 3-digit numbers with a drawing without regrouping",
     fn: "describe",
     words: ["hundreds", "tens", "ones"],
     model: "To subtract 478 - 243, | I take away 2 hundreds, 4 tens, and 3 ones | from 4 hundreds, 7 tens, and 8 ones. | I have 2 hundreds, 3 tens, and 5 ones left, | so the answer is 235.",
-    say: ["Use blocks to subtract 659 - 316. What is left?", "I take away ___ hundreds, ___ tens, and ___ ones, so ___ is left.", "I take away 3 hundreds, 1 ten, and 6 ones, so 3 hundreds, 4 tens, and 3 ones are left, and that is 343."],
-    do: { steps: ["First, show 587 with 5 flats, 8 rods, and 7 cubes.", "Next, take away 4 cubes: 7 - 4 = 3.", "Then, take away 6 rods: 8 - 6 = 2.", "Last, take away 3 flats: 5 - 3 = 2, so 223 is left."], title: "Subtract 587 - 364 with blocks" },
-    act: ["Show 6 flats on your desk.", "Slide 2 flats away.", "Count the flats that are left."],
+    say: ["Draw hundreds, tens, and ones to subtract 659 - 316. What is left?", "I take away ___ hundreds, ___ tens, and ___ ones, so ___ is left.", "I take away 3 hundreds, 1 ten, and 6 ones, so 3 hundreds, 4 tens, and 3 ones are left, and that is 343."],
+    do: { steps: ["First, draw 587 with 5 squares, 8 lines, and 7 dots.", "Next, cross out 4 dots: 7 - 4 = 3.", "Then, cross out 6 lines: 8 - 6 = 2.", "Last, cross out 3 squares: 5 - 3 = 2, so 223 is left."], title: "Subtract 587 - 364 with a drawing" },
+    act: ["Draw 6 big squares for 6 hundreds.", "Cross out 2 squares.", "Count the squares that are left."],
     check: [
       ["What is 745 - 321?", "424", "1,066", "434", "7 - 3 = 4 hundreds, 4 - 2 = 2 tens, and 5 - 1 = 4 ones."],
       ["Which blocks are left after you take 2 flats from 6 flats?", "4 flats", "8 flats", "2 flats", "6 flats take away 2 flats leaves 4 flats."],
@@ -210,7 +210,7 @@ export default [
     model: "To subtract 354 - 128, | 4 ones are not enough for 8, | so I regroup 1 ten as 10 ones. | Then 14 - 8 = 6 | and the answer is 226.",
     say: ["How do you regroup tens to subtract 672 - 245?", "___ ones are not enough for ___, so I regroup 1 ten as ___ ones.", "2 ones are not enough for 5, so I regroup 1 ten as 10 ones, and the answer is 427."],
     do: { sort: [["Regroup tens first", ["532 - 217", "841 - 126", "764 - 358"]], ["No regrouping needed", ["578 - 214", "695 - 342", "489 - 125"]]] },
-    act: ["Show 354 with 3 flats, 5 rods, and 4 cubes.", "Trade 1 rod for 10 cubes.", "Count your cubes: 14."],
+    act: ["Draw 354 with 3 squares, 5 lines, and 4 dots.", "Cross out 1 line and draw 10 dots for it.", "Count your dots: 14."],
     check: [
       ["What is 463 - 247?", "216", "226", "284", "Regroup 1 ten: 13 - 7 = 6 ones, 5 - 4 = 1 ten, and 4 - 2 = 2 hundreds."],
       ["Which problem needs you to regroup tens?", "826 - 148", "826 - 124", "826 - 305", "6 ones are fewer than 8 ones, so regroup 1 ten."],
@@ -228,7 +228,7 @@ export default [
       ["In 300 - 142, 0 - 2 is 2, so the ones digit is 2.", "In 300 - 142, regroup 1 hundred to 10 tens and then 1 ten to 10 ones, so the answer is 158.", "In 300 - 142, I cannot subtract, so the answer is 300.", "In 300 - 142, I swap the numbers, so the answer is 242.", "300 is the same as 2 hundreds, 9 tens, and 10 ones, so 300 - 142 = 158."],
       ["When I need more tens, I regroup 1 hundred as 10 ones.", "When I need more tens, I regroup 1 hundred as 10 tens.", "When I need more tens, I regroup 1 hundred as 100 tens.", "When I need more tens, I regroup 1 hundred as 1 ten.", "1 hundred is the same as 10 tens."],
     ] },
-    act: ["Show 432 with 4 flats, 3 rods, and 2 cubes.", "Trade 1 rod for 10 cubes.", "Trade 1 flat for 10 rods."],
+    act: ["Draw 432 with 4 squares, 3 lines, and 2 dots.", "Cross out 1 line and draw 10 dots for it.", "Cross out 1 square and draw 10 lines for it."],
     check: [
       ["What is 614 - 238?", "376", "386", "476", "14 - 8 = 6 ones, 10 - 3 = 7 tens, and 5 - 2 = 3 hundreds."],
       ["How many tens are in 1 hundred?", "10", "1", "100", "1 hundred is the same as 10 tens."],
@@ -247,7 +247,7 @@ export default [
     model: "To subtract 503 - 298, | I add 2 to both numbers | so it is 505 - 300. | Then the answer is 205.",
     say: ["How can you adjust 642 - 397 to make it easier?", "I add ___ to both numbers, so it is ___ - ___.", "I add 3 to both numbers, so it is 645 - 400, and the answer is 245."],
     do: { match: [["703 - 198", "705 - 200"], ["451 - 99", "452 - 100"], ["826 - 297", "829 - 300"], ["612 - 395", "617 - 400"]], labels: ["Problem", "Easier problem"] },
-    act: ["Build two towers: one of 8 cubes and one of 3 cubes.", "Add 2 cubes to each tower.", "Show the gap between the towers is the same."],
+    act: ["Draw a bar 8 boxes long and a bar 3 boxes long.", "Draw 2 more boxes on each bar.", "Show the gap between the bars is the same."],
     check: [
       ["Which has the same difference as 534 - 196?", "538 - 200", "534 - 200", "530 - 196", "Add 4 to both numbers, and the difference stays 338."],
       ["What is 405 - 199?", "206", "204", "304", "Add 1 to both numbers: 406 - 200 = 206."],
@@ -266,7 +266,7 @@ export default [
     model: "To subtract 600 - 247, | I can adjust both numbers to 603 - 250 | or I can count on from 247, | and both ways give 353.",
     say: ["Which strategy would you use for 501 - 489? Tell why.", "I would ___ because ___.", "I would count on because 489 is close to 501, and 489 + 12 = 501."],
     do: { sort: [["Close numbers: count on", ["500 - 487", "702 - 695", "401 - 388"]], ["Far apart numbers: regroup", ["452 - 168", "635 - 279", "724 - 356"]]] },
-    act: ["Point to the two numbers that are close together.", "Hold up 2 hands to show a count on.", "Trade 1 rod for 10 cubes to show a regroup."],
+    act: ["Point to the two numbers that are close together.", "Hold up 2 hands to show a count on.", "Cross out 1 line and draw 10 dots to show a regroup."],
     check: [
       ["Which strategy is easiest for 800 - 396?", "add 4 to both numbers", "break 396 into tens and ones", "add 800 + 396", "396 is close to 400, so add 4 to both numbers: 804 - 400."],
       ["What is the answer to 500 - 478?", "22", "32", "12", "478 + 2 = 480 and 480 + 20 = 500, so the answer is 2 + 20 = 22."],

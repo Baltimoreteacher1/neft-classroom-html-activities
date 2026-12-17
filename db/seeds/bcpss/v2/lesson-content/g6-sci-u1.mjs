@@ -67,7 +67,7 @@ export default [
     words: [
       "pupil",
       "retina",
-      ["lens", "noun", "the clear part of the eye that bends light to focus it", "The lens bends light onto the retina.", "cristalino", "none", "🔎", "A magnifying glass."],
+      ["lens", "noun", "the clear part of the eye that bends light to focus it", "The lens bends light onto the retina.", "cristalino", "none", "🔎", "A clear curved lens bending lines of light."],
     ],
     model: "Light enters through the pupil, | the lens focuses it on the retina | and the retina sends signals to the brain.",
     say: ["You walk from a bright hall into a dim room and your pupils get bigger. Why? Tell why.", "My pupils get bigger because ___.", "My pupils get bigger because more light must enter the eye so that the retina can sense enough light."],
@@ -105,7 +105,7 @@ export default [
     words: [
       "reflection",
       "scattering",
-      ["smooth", "adjective", "even and flat, with no bumps", "A mirror has a smooth surface.", "liso", "none", "🪞", "A flat mirror."],
+      ["smooth", "adjective", "even and flat, with no bumps", "A mirror has a smooth surface.", "liso", "none", "🪞", "A flat mirror showing a clear face."],
     ],
     model: "A smooth mirror reflects light in one direction, | but rough paper scatters light in many directions, | so we can see paper from any side.",
     say: ["You shine a beam on a mirror and on white paper. The mirror spot is in one place. The paper glows from every side. Why? Tell why.", "The paper glows from every side because ___.", "The paper glows from every side because its rough surface scatters light in many directions."],
@@ -129,7 +129,7 @@ export default [
     model: "Clear plastic lets most light through, | wax paper lets some light through | and cardboard lets none through.",
     say: ["A light sensor reads 90 units behind clear plastic, 40 behind wax paper, and 0 behind cardboard. Which material is translucent? Tell why.", "The ___ is translucent because ___.", "The wax paper is translucent because it lets some light through, but not all."],
     do: { match: [["clear plastic", "90 units of light"], ["wax paper", "40 units of light"], ["cardboard", "0 units of light"], ["no material", "100 units of light"]], labels: ["Material", "Light sensor reading"] },
-    act: ["Hold your hand over a flashlight.", "See light through your fingers.", "Cover it with a book and say it blocks light."],
+    act: ["Hold your hand over a flashlight.", "See light through your fingers.", "Point to a book and say it blocks light."],
     check: [
       ["Which material is transparent?", "clear glass", "wax paper", "a book", "Transparent materials let most light through."],
       ["A sensor reads 0 behind a material. What is it?", "opaque", "transparent", "translucent", "No light passed through."],
@@ -225,7 +225,7 @@ export default [
     fn: "describe",
     words: [
       ["infrared", "adjective", "light we cannot see that we often feel as heat", "A remote control sends infrared light.", "infrarrojo", "true", "📡", "A TV remote pointing at a TV."],
-      ["wavelength", "noun", "the distance from one wave crest to the next", "Infrared light has a longer wavelength than red light.", "longitud de onda", "true", "〰️", "A wavy line with two crests marked."],
+      ["wavelength", "noun", "the distance from one wave crest to the next", "Infrared light has a longer wavelength than red light.", "longitud de onda", "none", "〰️", "A wavy line with two crests marked."],
       ["invisible", "adjective", "not able to be seen", "Infrared light is invisible to our eyes.", "invisible", "true", "🫥", "A faint outline of a person."],
     ],
     model: "Infrared light has a longer wavelength than red light, | so our eyes cannot see it | but some cameras can.",

@@ -18,8 +18,8 @@ export default [
   },
   {
     ref: "2-LS2-1",
-    t: "Measure the Beans With Cubes: Water or No Water",
-    goal: "measure bean plant height with cubes each day",
+    t: "Measure the Beans: Water or No Water",
+    goal: "read how tall a bean plant is in cubes each day",
     fn: "describe",
     words: [
       "seed",
@@ -29,7 +29,7 @@ export default [
     model: "The watered plant | is six cubes tall | but the dry plant is two.",
     say: ["The watered plant is six cubes and the dry plant is two. How many more cubes is the watered plant?", "The watered plant is ___ cubes taller than the dry plant.", "The watered plant is four cubes taller than the dry plant."],
     do: { match: [["Day 1", "just seeds"], ["Day 5", "small sprouts"], ["Day 10", "green leaves"], ["Day 14", "tall plant"]], labels: ["Day", "What we see"] },
-    act: ["Stack pretend cubes.", "Hold your hand at six cubes.", "Show tall and short.", "Count up with your fingers."],
+    act: ["Draw a tall plant and a short plant.", "Draw a line to show how tall.", "Show tall and short.", "Count up with your fingers."],
     check: [
       ["A plant is 5 cubes tall. Another is 3 cubes tall. The taller plant is...", "5 cubes", "3 cubes", "2 cubes", "Five is greater than three."],
       ["Why measure on the same day each week?", "so the data matches", "to be silly", "to hide plants", "Same timing makes the data fair."],

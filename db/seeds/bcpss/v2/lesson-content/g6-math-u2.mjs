@@ -122,7 +122,7 @@ export default [
       ["40% of 50 is 40 because percent means the number.", "40% of 50 is 20 because 40/100 of 50 is 20.", "40% of 50 is 10 because 50 − 40 = 10.", "40% of 50 is 90 because 40 + 50 = 90.", "A percent is a rate out of 100. Multiply 0.4 by 50."],
       ["50% of any number is always more than 10% of any number.", "50% of a number is more than 10% of the same number.", "10% of a number is more than 50% of the same number.", "50% and 10% of a number are always equal.", "The whole matters. 10% of 1,000 is 100, but 50% of 20 is only 10."],
     ] },
-    act: ["Circle the whole group with your finger.", "Point to half of the group.", "Take 10% of 10 counters."],
+    act: ["Circle the whole group with your finger.", "Point to half of the group.", "Draw 10 dots and circle 10% of them."],
     check: [
       ["What is 25% of 36?", "9", "25", "11", "25% is one fourth, and 36 ÷ 4 = 9."],
       ["School A has 200 students and 15% ride bikes. School B has 100 students and 25% ride bikes. Which has more bike riders?", "School A", "School B", "They have the same number.", "School A has 30 bike riders, and School B has 25."],
@@ -141,7 +141,7 @@ export default [
     model: "If 20% of a number is 6, | then 100% is five times as much, | so the whole is 30.",
     say: ["Marcus read 45 pages, which is 30% of his book. How long is the book? Explain your steps.", "The book has ___ pages because ___.", "The book has 150 pages because 10% is 15 pages, and ten times 15 is 150."],
     do: { title: "Find the whole when 40% is 18", steps: ["First, write what you know: 40% is 18.", "Next, divide by 4 to find 10%: 18 ÷ 4 = 4.5.", "Then, multiply by 10 to find 100%: 4.5 × 10 = 45.", "Finally, check: 40% of 45 is 18."] },
-    act: ["Hold up 1 block for the part.", "Build 4 equal blocks to show the whole when the part is 25%.", "Point to the greater amount: the part or the whole."],
+    act: ["Draw 1 box for the part.", "Draw 4 equal boxes to show the whole when the part is 25%.", "Point to the greater amount: the part or the whole."],
     check: [
       ["25% of a number is 8. What is the number?", "32", "2", "33", "25% is one fourth, so the whole is 4 × 8 = 32."],
       ["12 students are 60% of a club. How many students are in the club?", "20", "7.2", "72", "10% is 2 students, so 100% is 20 students."],

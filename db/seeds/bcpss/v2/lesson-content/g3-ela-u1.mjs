@@ -8,7 +8,7 @@ export default [
     fn: "describe",
     words: [
       ["artist", "noun", "a person who makes pictures, music, poems, or other creative work", "The artist Hokusai showed a huge wave.", "artista", "true", "🎨", "A person painting at a table."],
-      ["notice", "verb", "to see something because you look carefully", "I notice three boats under the wave.", "notar / fijarse en", "partial", "🔎", "A child leaning close to a picture."],
+      ["notice", "verb", "to see something because you look carefully", "I notice three boats under the wave.", "notar / fijarse en", "none", "🔎", "A child leaning close to a picture."],
       ["background", "noun", "the part of a picture that looks far away", "A mountain sits in the background.", "fondo", "none", "🏔️", "A tiny mountain behind a big wave."],
     ],
     model: "I notice a giant blue wave | that curls over three boats, | and Mount Fuji looks small in the background.",

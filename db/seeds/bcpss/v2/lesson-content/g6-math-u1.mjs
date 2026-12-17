@@ -7,7 +7,7 @@ export default [
     words: [
       "decompose",
       "polygon",
-      ["height", "noun", "the straight-up distance from the base to the opposite side", "The height of the parallelogram is 5 centimeters.", "altura", "true", "📏", "A vertical line drawn from the top side down to the bottom side."],
+      ["height", "noun", "the straight-up distance from the base to the opposite side", "The height of the parallelogram is 5 centimeters.", "altura", "none", "📏", "A vertical line drawn from the top side down to the bottom side."],
     ],
     model: "I decompose the parallelogram | and slide the triangle to the other end | to make a rectangle, | so the area is base times height.",
     say: ["A parallelogram has a base of 12 meters and a height of 5 meters. What is its area?", "The area is ___ because ___.", "The area is 60 square meters because the base times the height is 12 × 5 = 60."],
@@ -29,7 +29,7 @@ export default [
     words: [
       "polygon",
       ["base", "noun", "the side of a shape that you measure the height from", "The base of the triangle is 8 centimeters.", "base", "true", "⬜", "The bottom edge of a triangle sitting flat on a table."],
-      ["height", "noun", "the straight-up distance from the base to the opposite point", "The height of the triangle is 5 centimeters.", "altura", "true", "📏", "A vertical line drawn from the top point down to the bottom edge."],
+      ["height", "noun", "the straight-up distance from the base to the opposite point", "The height of the triangle is 5 centimeters.", "altura", "none", "📏", "A vertical line drawn from the top point down to the bottom edge."],
     ],
     model: "Two copies of a triangle | make a parallelogram, | so the area of one triangle | is half of base times height.",
     say: ["A triangle has a base of 10 inches and a height of 6 inches. What is its area?", "The area is ___ because ___.", "The area is 30 square inches because half of 10 × 6 = 60 is 30."],
@@ -88,15 +88,15 @@ export default [
       "cubic unit",
       ["layer", "noun", "one flat level of cubes that covers the bottom of a prism", "The prism has 4 layers of cubes.", "capa", "none", "🧱", "A flat sheet of cubes covering the bottom of a box."],
     ],
-    model: "I fill the prism with unit cubes: | 5 cubes in a row, 3 rows in a layer, | and 4 layers, | so the volume is 5 × 3 × 4 = 60 cubic units.",
+    model: "The prism is full of unit cubes: | 5 cubes in a row, 3 rows in a layer, | and 4 layers, | so the volume is 5 × 3 × 4 = 60 cubic units.",
     say: ["A box is 6 inches long, 4 inches wide, and 2 inches tall. What is its volume?", "The volume is ___ because ___.", "The volume is 48 cubic inches because 6 × 4 × 2 = 48."],
     do: { steps: ["First, find how many cubes cover the bottom: 4 × 3 = 12.", "Next, count the layers: 2.", "Then, multiply the bottom layer by the layers: 12 × 2 = 24.", "Last, write the answer with the unit: 24 cubic units."], title: "Find the volume of a prism that is 4 by 3 by 2" },
-    act: ["Stack unit cubes into one layer on your desk.", "Add a second layer on top.", "Count the cubes in all the layers."],
+    act: ["Draw one layer of unit cubes as a grid of squares.", "Write how many layers the prism has.", "Multiply to find the cubes in all the layers."],
     check: [
       ["A prism has a bottom layer of 15 cubes and 3 layers. What is its volume?", "45 cubic units", "18 cubic units", "12 cubic units", "15 × 3 = 45."],
       ["Which unit measures volume?", "cubic centimeters", "square centimeters", "centimeters", "Volume counts cubes, so the unit is cubic."],
     ],
-    watch: "Students add the three edge lengths; show the cubes filling one layer, then stacking layers.",
+    watch: "Students add the three edge lengths; draw the cubes in one layer, then count the layers.",
   },
   {
     ref: "5-6",
@@ -133,7 +133,7 @@ export default [
     goal: "find the surface area of a square pyramid with its base and four triangles",
     fn: "justify",
     words: [
-      ["slant height", "noun", "the height of a triangle face, measured up the middle of the face", "The slant height is 5 centimeters.", "altura inclinada", "partial", "📐", "A line running up the slanted side of a tent wall."],
+      ["slant height", "noun", "the height of a triangle face, measured up the middle of the face", "The slant height is 5 centimeters.", "altura inclinada", "none", "📐", "A line running up the slanted side of a tent wall."],
       "net",
       "face",
     ],

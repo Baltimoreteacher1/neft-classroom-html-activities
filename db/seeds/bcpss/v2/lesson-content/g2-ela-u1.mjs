@@ -8,7 +8,7 @@ export default [
     words: [
       ["poem", "noun", "a short piece of writing with sounds and pictures in words", "The poem sounds like rain.", "poema", "true", "📜", "Short lines of words on a page."],
       ["sound word", "noun", "a word like “splash” that copies a noise", "“Drip” is a sound word.", "onomatopeya", "none", "🔊", "The word “BOOM” in big letters."],
-      ["windowpane", "noun", "a sheet of glass in a window", "Rain hits the windowpane.", "vidrio de la ventana", "partial", "🪟", "Wet drops run down the glass."],
+      ["windowpane", "noun", "a sheet of glass in a window", "Rain hits the windowpane.", "vidrio de la ventana", "none", "🪟", "Wet drops run down the glass."],
     ],
     model: "The poet picks short, quick words | so that we can hear | small drops hit the glass.",
     say: ["Which words would you use for very heavy rain? Why?", "I would use ___ because ___.", "I would use “crash” and “pour” because heavy rain is loud."],
@@ -131,7 +131,7 @@ export default [
     words: [
       ["chameleon", "noun", "a lizard that can turn different colors", "The chameleon turns green on a leaf.", "camaleón", "true", "🦎", "A small lizard matches the leaf it sits on."],
       ["own", "adjective", "belonging only to you", "He wants a color of his own.", "propio / propia", "none", "🙋", "A name tag on one coat hook."],
-      ["forever", "adverb", "for all time", "He thinks the leaf will be green forever.", "para siempre", "partial", "♾️", "A road that never ends."],
+      ["forever", "adverb", "for all time", "He thinks the leaf will be green forever.", "para siempre", "none", "♾️", "A road that never ends."],
     ],
     model: "Elephants are gray and pigs are pink, | but the chameleon | changes color wherever he goes.",
     say: ["Why does the chameleon sit on a green leaf?", "He sits on the leaf because he thinks ___.", "He sits on the leaf because he thinks he will stay green forever."],

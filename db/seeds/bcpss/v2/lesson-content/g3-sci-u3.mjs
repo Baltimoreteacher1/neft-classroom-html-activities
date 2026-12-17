@@ -28,7 +28,7 @@ export default [
     words: [
       ["lookout", "noun", "an animal that watches for danger while others do something else", "The lookout stands tall on a rock.", "vigía", "none", "👀", "A meerkat standing up on its back legs."],
       "predator",
-      ["warn", "verb", "to tell others that danger is near", "The lookout will warn the group with a bark.", "advertir", "partial", "📢", "A meerkat barking at the sky."],
+      ["warn", "verb", "to tell others that danger is near", "The lookout will warn the group with a bark.", "advertir", "none", "📢", "A meerkat barking at the sky."],
     ],
     model: "One meerkat watches for a hawk, | so the others can dig for food | and the group stays safe.",
     say: ["A lookout sees a hawk and barks. What do the other meerkats do? Tell why.", "The meerkats ___ because ___.", "The meerkats run into the burrow because the bark warns them that a predator is near."],
@@ -115,7 +115,7 @@ export default [
     words: [
       "extinct",
       "claim",
-      ["record", "noun", "a written or drawn note of what was found", "The record shows no living ones today.", "registro", "partial", "📝", "A notebook with a drawing of a fossil."],
+      ["record", "noun", "a written or drawn note of what was found", "The record shows no living ones today.", "registro", "none", "📝", "A notebook with a drawing of a fossil."],
     ],
     model: "Scientists find fossils of the animal | but no living animals today, | so they claim it is extinct.",
     say: ["Scientists find mammoth fossils but no living mammoths. What is the claim? Tell why.", "The claim is ___ because ___.", "The claim is that mammoths are extinct because fossils exist and no living mammoths have been found."],

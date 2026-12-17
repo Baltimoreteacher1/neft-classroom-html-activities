@@ -146,7 +146,7 @@ export default [
     fn: "describe",
     words: [
       "weathering",
-      ["abrasion", "noun", "wearing away by rubbing", "Abrasion rounds the rock's corners.", "abrasión", "true", "🪨", "Rocks tumbling together."],
+      ["abrasion", "noun", "wearing away by rubbing", "Abrasion rounds the rock's corners.", "abrasión", "true", "🪨", "Rocks rubbing together in a fast river."],
       ["fragment", "noun", "a small piece broken off something bigger", "A fragment broke off the chalk.", "fragmento", "true", "🧩", "A small chip next to a big rock."],
     ],
     model: "When rocks shake together in water, | pieces break off and corners get round | so the water gets cloudy with tiny fragments.",

@@ -71,7 +71,7 @@ export default [
     fn: "describe",
     words: [
       "hydrosphere",
-      ["salt water", "noun", "water with a lot of salt, like the ocean", "Salt water is not safe to drink.", "agua salada", "partial", "🌊", "Ocean waves."],
+      ["salt water", "noun", "water with a lot of salt, like the ocean", "Salt water is not safe to drink.", "agua salada", "partial", "🌊", "Ocean waves rolling onto a sandy beach."],
       ["fresh water", "noun", "water with little salt that can be used for drinking", "Fresh water fills lakes and rivers.", "agua dulce", "none", "💧", "A clear glass of water."],
     ],
     model: "About 97 of every 100 drops of Earth's water are salty, | and only about 3 are fresh, | so fresh water is rare.",
@@ -111,7 +111,7 @@ export default [
     fn: "justify",
     words: [
       "resource",
-      ["available", "adjective", "ready for people to use", "Fresh water in rivers is easy to use and available.", "disponible", "true", "🚰", "A faucet with water coming out."],
+      ["available", "adjective", "ready for people to use", "Fresh water in rivers is easy to use and available.", "disponible", "none", "🚰", "A faucet with water coming out."],
       ["conserve", "verb", "to use less of something so there is more later", "We conserve water when we turn off the tap.", "conservar", "true", "🚿", "A hand turning off a faucet."],
     ],
     model: "Fresh water is only a small part of Earth's water, | and much of it is frozen or underground, | so we should conserve what is available.",

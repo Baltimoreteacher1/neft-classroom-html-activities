@@ -100,7 +100,7 @@ export default [
     fn: "compare",
     words: [
       ["business", "noun", "a company that sells goods or services for money", "A pizza shop is a business.", "negocio", "none", "🏪", "A shop with an open sign."],
-      ["tax", "noun", "money people pay to the government to help pay for services", "Taxes help pay for the library.", "impuesto", "partial", "💰", "Coins flowing into a town jar."],
+      ["tax", "noun", "money people pay to the government to help pay for services", "Taxes help pay for the library.", "impuesto", "none", "💰", "Coins flowing into a town jar."],
       ["debit card", "noun", "a card that pays with money from a bank account", "My aunt paid with a debit card.", "tarjeta de débito", "true", "💳", "A card tapped on a store machine."],
     ],
     model: "Businesses sell goods and services. | The government pays for services with taxes. | People can pay with cash, a check, or a debit card.",

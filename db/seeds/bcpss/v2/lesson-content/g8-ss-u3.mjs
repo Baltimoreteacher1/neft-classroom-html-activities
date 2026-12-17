@@ -5,7 +5,7 @@ export default [
     goal: "explain how a machine that cleaned cotton led to the growth of slavery",
     fn: "explain",
     words: [
-      ["cotton gin", "noun", "a machine that pulls seeds out of fluffy white plant fiber", "Eli Whitney built a cotton gin in 1793.", "desmotadora de algodón", "partial", "⚙️", "A wooden box with a crank and white fluff coming out."],
+      ["cotton gin", "noun", "a machine that pulls seeds out of fluffy white plant fiber", "Eli Whitney built a cotton gin in 1793.", "desmotadora de algodón", "none", "⚙️", "A wooden box with a crank and white fluff coming out."],
       ["plantation", "noun", "a large farm where, in the South, enslaved people were forced to grow crops", "The plantation grew only cotton.", "plantación", "true", "🌿", "Long rows of white cotton plants that reach the horizon."],
       "consequence",
     ],
