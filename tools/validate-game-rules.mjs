@@ -77,6 +77,7 @@ const GAME_DIRS = [
   "math/games/engines/u7-abyssal-drift",
   "math/games/engines/u8-aero-torque",
   "math/games/engines/u9-flux-plotter",
+  "math/games/engines/u9-rate-works",
   "math/unit-3/6-rp-1game",
   "math/statistics/games",
   "curriculum/class-boss",
