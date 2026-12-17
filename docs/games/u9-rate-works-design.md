@@ -37,4 +37,4 @@ To restart the whole island you must, in order: tell the independent variable fr
 - Deterministic grading in a pure module (`game.logic.mjs`) with node tests; every generated value, answer and distractor checked by SymPy before it ships.
 - Non-3D fallback: the same logic driven by an SVG/DOM version of each machine, used when WebGL is missing or reduced motion is on.
 - Self-contained top-level folder, offline, local save/resume with `ewl_` keys, keyboard-first, 44px targets, 390px layout, original art and audio with a license manifest.
-- New URL only (proposed `/math/games/u9-rate-works/`); no existing URL changes.
+- New URL only (`/math/games/engines/u9-rate-works/`); no existing URL changes.
