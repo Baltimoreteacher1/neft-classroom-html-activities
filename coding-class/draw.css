@@ -1,0 +1,146 @@
+/* Picture Maker. Builds on start.css (same arcade look, no purple). */
+.pm {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 18px 24px;
+  max-width: 1150px;
+}
+.pm h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  color: var(--yellow);
+}
+.idea,
+.paint {
+  grid-column: 1;
+}
+.canvas-wrap {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+#idea-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#idea {
+  flex: 1 1 180px;
+  min-height: 48px;
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 0.3em 0.7em;
+  border: 3px solid var(--yellow);
+  border-radius: 12px;
+  color: var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chip {
+  background: #ffffff1f;
+  color: #fff;
+  box-shadow: none;
+  font-size: 0.95rem;
+}
+.status {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: #cfe3ee;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tool {
+  background: #ffffff1f;
+  color: #fff;
+  box-shadow: none;
+  border: 3px solid transparent;
+  flex: 1;
+}
+.tool[aria-checked="true"] {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--yellow);
+}
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tray.hidden {
+  display: none;
+}
+.pick {
+  font-size: 1.6rem;
+  min-width: 48px;
+  padding: 0.15em 0.35em;
+  background: #ffffff1f;
+  color: #fff;
+  box-shadow: none;
+  border: 3px solid transparent;
+}
+.pick[aria-checked="true"] {
+  background: #fff;
+  border-color: var(--yellow);
+}
+.swatch {
+  width: 48px;
+  padding: 0;
+  border: 3px solid #fff;
+  box-shadow: none;
+}
+.swatch[aria-checked="true"] {
+  border-color: var(--yellow);
+  outline: 3px solid #fff;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.canvas-wrap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 5px solid var(--yellow);
+  border-radius: 14px;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+.canvas-wrap canvas:focus-visible {
+  outline: 4px solid var(--sky);
+}
+.code {
+  margin-top: 10px;
+  background: #10222f;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.code summary {
+  color: var(--sky);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 32px;
+}
+.code small {
+  color: #9fb6c6;
+  font-weight: 400;
+}
+@media (max-width: 800px) {
+  .pm {
+    grid-template-columns: 1fr;
+  }
+  .idea,
+  .paint,
+  .canvas-wrap {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

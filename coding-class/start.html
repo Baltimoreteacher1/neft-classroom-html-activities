@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Make Your First Game | Coding Class</title>
+    <link rel="stylesheet" href="/assets/fonts/fredoka-outfit-f72c72.css" />
+    <link rel="stylesheet" href="start.css" />
+    <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
+  <!-- nsr-injected:end -->
+</head>
+  <body>
+    <header>
+      <a class="back" href="./">&larr; Coding Class</a>
+      <h1>Make Your First Game</h1>
+      <button type="button" id="mute" aria-pressed="false">🔊 Sound</button>
+    </header>
+
+    <main>
+      <section class="build" aria-labelledby="pick-h">
+        <h2 id="pick-h">Pick your game. No typing.</h2>
+
+        <fieldset data-key="hero">
+          <legend><span class="n">1</span> Who are you?</legend>
+          <div class="opts" role="radiogroup" aria-label="Who are you?"></div>
+        </fieldset>
+        <fieldset data-key="snack">
+          <legend><span class="n">2</span> What falls from the sky?</legend>
+          <div class="opts" role="radiogroup" aria-label="What falls from the sky?"></div>
+        </fieldset>
+        <fieldset data-key="speed">
+          <legend><span class="n">3</span> How fast are you?</legend>
+          <div class="opts" role="radiogroup" aria-label="How fast are you?"></div>
+        </fieldset>
+        <fieldset data-key="sky">
+          <legend><span class="n">4</span> Where are you?</legend>
+          <div class="opts" role="radiogroup" aria-label="Where are you?"></div>
+        </fieldset>
+        <fieldset data-key="goal">
+          <legend><span class="n">5</span> How many to win?</legend>
+          <div class="stepper">
+            <button type="button" id="less" aria-label="Fewer to win">&minus;</button>
+            <output id="goal-out" for="less more">10</output>
+            <button type="button" id="more" aria-label="More to win">+</button>
+          </div>
+        </fieldset>
+
+        <div class="row">
+          <button type="button" id="surprise" class="alt">🎲 Surprise me</button>
+        </div>
+      </section>
+
+      <section class="stage" aria-labelledby="play-h">
+        <h2 id="play-h" class="sr">Your game</h2>
+        <div class="code" aria-label="Your code, it updates when you pick">
+          <div class="code-head">Your code <small>(it writes itself when you pick)</small></div>
+          <pre id="code" aria-live="off"></pre>
+        </div>
+        <div class="screen">
+          <canvas
+            id="game"
+            width="480"
+            height="300"
+            role="img"
+            aria-label="Game screen. Move left and right to catch the falling snacks."
+          ></canvas>
+          <div class="hud"><span id="score">0 / 10</span></div>
+          <div class="overlay" id="overlay">
+            <p id="msg">Ready?</p>
+            <button type="button" id="play" class="go">▶ PLAY</button>
+            <p class="hint">Move: arrow keys, A / D, or drag on the screen</p>
+          </div>
+        </div>
+        <p id="live" class="sr" role="status" aria-live="polite"></p>
+        <div class="touch">
+      <button type="button" data-dir="-1" aria-label="Move left">◀</button>
+      <button type="button" data-dir="1" aria-label="Move right">▶</button>
+        </div>
+        <p class="more" id="more-link" hidden>
+          You just made a game! Ready to build a bigger one?
+          <a href="week-01.html">Start Week 1: Snack Attack &rarr;</a>
+        </p>
+      </section>
+    </main>
+
+    <script src="start.js"></script>
+  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
+  <!-- nsr-injected:end -->
+  </body>
+</html>
