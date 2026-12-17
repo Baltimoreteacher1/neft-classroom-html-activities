@@ -613,10 +613,10 @@
 .am-guesses-col {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 }
-@media (min-width: 48rem) {
+@media (min-width: 36rem) {
   .am-mystery,
   .am-split {
-    grid-template-columns: minmax(0, 1fr) minmax(10rem, 12.5rem);
+    grid-template-columns: minmax(0, 1fr) clamp(8.5rem, 24vw, 12.5rem);
     align-items: start;
   }
   .am-mystery-main,
@@ -3155,7 +3155,7 @@
   font-size: 1.25rem;
   line-height: 1.5;
 }
-@media (min-width: 48rem) {
+@media (min-width: 36rem) {
   .am-guesses-col {
     position: sticky;
     top: 1rem;
