@@ -267,6 +267,28 @@ export const GAMES = [
     },
     minutes: 12, difficulty: 1, home: true, art: "harbor", module: "lantern-harbor", mechanic: "describe-to-deliver",
   },
+  {
+    // A full-3D flagship for every band. The truth of the comparison sentence decides what happens (a true sentence that
+    // tells the twins apart sends them home, a false one lets a wave in), so the language IS the mechanic. Spanish is an
+    // unreviewed draft.
+    id: "tidepool-twins", n: 25, inspired: "original", flagship: true,
+    skill: "Reading", skills: ["Reading", "Writing"], klu: ["Explain"],
+    title: ["Tidepool Twins", "Gemelos de la poza"],
+    tag: ["The gull keeps mixing up look-alike sea animals. Build a true comparison sentence to send each one home. A false one lets a wave in.", "La gaviota confunde animales marinos parecidos. Arma una comparación verdadera para mandar a cada uno a casa. Una falsa deja entrar una ola."],
+    obj: {
+      K: ["I can say which one is bigger or smaller.", "Puedo decir cuál es más grande o más pequeño."],
+      1: ["I can compare two animals with bigger, smaller, faster, slower, more legs or fewer legs.", "Puedo comparar dos animales con más grande, más pequeño, más rápido, más lento, más patas o menos patas."],
+      "2-3": ["I can compare with -er words and with more (more colorful), and use both … but to say what is the same and what is different.", "Puedo comparar con palabras con -er y con more (more colorful), y usar both … but para decir qué es igual y qué es diferente."],
+      "3-5": ["I can use comparatives, superlatives (the biggest, the most arms) and whereas or however to tell things apart.", "Puedo usar comparativos, superlativos (el más grande, la mayor cantidad de brazos) y whereas o however para distinguir cosas."],
+      "6-8": ["I can choose precise comparatives and superlatives (fewer, less, the most) and contrast two ideas with whereas or however.", "Puedo elegir comparativos y superlativos precisos (fewer, less, the most) y contrastar dos ideas con whereas o however."],
+    },
+    levels: {
+      A: { name: ["Starter", "Inicial"], blurb: ["Picture tiles, Spanish help and the gull's voice are on. The sentence frame is built for you and tiles that could make a true sentence glow. Three free hints a round.", "Fichas con imágenes, ayuda en español y la voz de la gaviota. La estructura de la oración ya está armada y brillan las fichas que pueden formar una oración verdadera. Tres pistas gratis por ronda."] },
+      B: { name: ["Core", "Base"], blurb: ["Word tiles in the same sentence frames. Only the comparing words glow, after both names are in. Two free hints a round.", "Fichas de palabras en las mismas estructuras. Solo brillan las palabras para comparar, después de poner los dos nombres. Dos pistas gratis por ronda."] },
+      C: { name: ["Stretch", "Reto"], blurb: ["Build the whole sentence yourself in any order: you place than, is and but too, and some tiles are not real English. No glow. A hint costs a shell.", "Arma toda la oración tú solo en cualquier orden: también pones than, is y but, y algunas fichas no son inglés correcto. Nada brilla. Una pista cuesta una concha."] },
+    },
+    minutes: 14, difficulty: 1, home: true, art: "tidepool", module: "tidepool-twins", mechanic: "compare-to-sort",
+  },
 ];
 
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));

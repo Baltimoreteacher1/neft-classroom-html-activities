@@ -1,0 +1,480 @@
+/* Tidepool Twins (src/games/tidepool-twins.js). Site palette only: navy #17324D, teal #1FA6A2, off-white #F7F4EC,
+   amber #F2C15B, body #24323F, sand and coral accents. Every control is at least 44px; the layout stacks when the game area is under 760px wide (a container query, so a
+   sidebar on the page does not squeeze two columns into a narrow box). */
+.tt {
+  --tt-navy: #17324d;
+  --tt-teal: #1fa6a2;
+  --tt-paper: #f7f4ec;
+  --tt-amber: #f2c15b;
+  --tt-ink: #24323f;
+  --tt-coral: #c85a38;
+  color: var(--tt-ink);
+  display: grid;
+  gap: 0.75rem;
+  container-type: inline-size;
+}
+.tt-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── top bar ─────────────────────────────────────────────────────────── */
+.tt-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
+  background: var(--tt-navy);
+  color: var(--tt-paper);
+}
+.tt-round {
+  margin: 0;
+  font-size: 1rem;
+}
+.tt-pearls,
+.tt-shells {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.tt-pearl {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #3a4b5c;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.tt-pearl.is-lit {
+  background: radial-gradient(circle at 35% 35%, #ffffff, #f3e6cf 60%, #d8c7a8);
+  box-shadow: 0 0 8px rgba(255, 246, 230, 0.85);
+}
+.tt-shell {
+  width: 20px;
+  height: 16px;
+  border-radius: 10px 10px 3px 3px;
+  border: 2px solid rgba(247, 244, 236, 0.5);
+}
+.tt-shell.is-on {
+  border-color: #f0d9b5;
+  background: repeating-linear-gradient(90deg, #f0d9b5 0 3px, #e3c9a0 3px 6px);
+}
+.tt-toggles {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tt-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 244, 236, 0.45);
+  background: transparent;
+  color: var(--tt-paper);
+  font: inherit;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+.tt-toggle[aria-pressed="true"] {
+  background: rgba(31, 166, 162, 0.35);
+}
+.tt-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── world + panel ───────────────────────────────────────────────────── */
+.tt-main {
+  display: grid;
+  gap: 0.9rem;
+  align-items: start;
+}
+@container (min-width: 760px) {
+  .tt-main {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  }
+  .tt-world {
+    position: sticky;
+    top: 0.75rem;
+  }
+}
+.tt-world {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(#bfe0e4, #e7d3aa);
+  min-height: 0;
+}
+.tt-3d {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 240px;
+  max-height: 62vh;
+}
+@container (max-width: 600px) {
+  .tt-3d {
+    aspect-ratio: 4 / 3.4;
+  }
+}
+.tt-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.tt-world.has-3d:not(.is-flat) .tt-flat {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.tt-world.is-flat .tt-3d {
+  display: none;
+}
+.tt-world.is-flat {
+  background: linear-gradient(#dff2ee, #bfe5e1);
+  padding: 0.75rem;
+}
+.tt-flat {
+  display: grid;
+  gap: 0.6rem;
+}
+.tt-creatures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.tt-creature {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 3px solid var(--tt-amber);
+  min-width: 120px;
+}
+.tt-creature.is-home {
+  border-color: var(--tt-teal);
+}
+.tt-creature-pic {
+  display: grid;
+  place-items: end center;
+  width: 96px;
+  height: 84px;
+}
+.tt-world:not(.is-flat) .tt-creature-pic svg {
+  width: 64px;
+  height: 56px;
+}
+.tt-world.is-flat .tt-creature-pic svg {
+  width: 96px;
+  height: 84px;
+}
+.tt-creature-name {
+  font-weight: 700;
+  color: var(--tt-navy);
+}
+
+.tt-panel {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow: 0 1px 0 rgba(23, 50, 77, 0.08), 0 6px 18px rgba(23, 50, 77, 0.08);
+  display: grid;
+  gap: 0.75rem;
+}
+.tt-title {
+  margin: 0;
+  color: var(--tt-navy);
+  font-size: 1.35rem;
+}
+.tt-title:focus {
+  outline: 3px solid var(--tt-teal);
+  outline-offset: 3px;
+}
+.tt-tale {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.tt-howto {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+.tt-label {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4b5d6c;
+}
+.tt-gull {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 14px;
+  background: #fff7e2;
+  border: 2px solid var(--tt-amber);
+}
+.tt-twins {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 12px;
+  background: linear-gradient(#dff2ee, #e7d3aa);
+}
+.tt-ask {
+  margin: 0;
+  flex: 1 1 14rem;
+}
+.tt-frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tt-frame {
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 2px solid #c9d3db;
+  background: #fff;
+  color: var(--tt-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tt-frame[aria-pressed="true"] {
+  border-color: var(--tt-teal);
+  background: #e3f5ef;
+}
+.tt-radio {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: var(--tt-paper);
+}
+.tt-build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--tt-navy);
+}
+.tt-fixed.is-wait {
+  font-weight: 600;
+  color: #5b6d7c;
+}
+.tt-slot,
+.tt-chip {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 10px;
+  font: inherit;
+}
+.tt-slot.is-empty {
+  border: 2px dashed #8ea0ae;
+  color: #5b6d7c;
+}
+.tt-slot.is-full,
+.tt-chip {
+  border: 2px solid var(--tt-navy);
+  background: var(--tt-navy);
+  color: var(--tt-paper);
+  cursor: pointer;
+}
+.tt-empty {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #4b5d6c;
+}
+.tt-sentence {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--tt-navy);
+}
+.tt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.tt-actions .btn,
+.tt .gs-actions .btn {
+  min-height: 44px;
+}
+.tt-feedback:empty {
+  display: none;
+}
+.tt-out,
+.tt-hint {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  line-height: 1.45;
+}
+.tt-out-home {
+  background: #e3f5ef;
+  border-left: 5px solid var(--tt-teal);
+}
+.tt-out-wave {
+  background: #fdebe5;
+  border-left: 5px solid var(--tt-coral);
+}
+.tt-out-same,
+.tt-out-form,
+.tt-out-empty,
+.tt-out-hintcost,
+.tt-out-nohint {
+  background: #fff7e2;
+  border-left: 5px solid var(--tt-amber);
+}
+.tt-hint {
+  display: flex;
+  gap: 0.4rem;
+  background: #e8f1f8;
+  border-left: 5px solid var(--tt-navy);
+}
+.tt-hint svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+.tt-board {
+  display: grid;
+  gap: 0.6rem;
+}
+.tt-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.tt-group legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+  color: var(--tt-navy);
+}
+.tt-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tt-tile {
+  min-height: 48px;
+  min-width: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 12px;
+  border: 2px solid #c9d3db;
+  background: #fff;
+  color: var(--tt-ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.tt-tile:hover {
+  border-color: var(--tt-teal);
+}
+.tt-tile.is-glow {
+  border-color: var(--tt-teal);
+  box-shadow: 0 0 0 3px rgba(31, 166, 162, 0.28);
+}
+.tt-tile.is-on {
+  background: var(--tt-navy);
+  border-color: var(--tt-navy);
+  color: var(--tt-paper);
+}
+.tt-tile:active {
+  transform: scale(0.96);
+}
+.tt-tile:focus-visible,
+.tt-toggle:focus-visible,
+.tt-frame:focus-visible,
+.tt-slot:focus-visible,
+.tt-chip:focus-visible {
+  outline: 3px solid var(--tt-amber);
+  outline-offset: 2px;
+}
+.tt-gloss {
+  font-weight: 400;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+.tt-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(23, 50, 77, 0.35);
+}
+.tt-tile svg {
+  flex: 0 0 auto;
+}
+.tt-rule {
+  margin: 0;
+}
+.tt-draft {
+  margin: 0;
+  color: #4b5d6c;
+}
+.tt-tide {
+  background: linear-gradient(#e3f2f2, #fff);
+}
+.tt-trail {
+  display: block;
+}
+@media (max-width: 600px) {
+  .tt-panel {
+    padding: 0.75rem;
+  }
+  .tt-build {
+    font-size: 1.1rem;
+  }
+  .tt-creature {
+    min-width: 104px;
+  }
+  .tt-toggle span {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-tile {
+    transition: none;
+  }
+  .tt-tile:active {
+    transform: none;
+  }
+}
