@@ -8,12 +8,16 @@ import {
 } from "../access-practice-lab/src/hero-harbor-state.js";
 import { AUDIENCE_DOORS } from "../access-practice-lab/src/views/home-audience.js";
 
-test("every audience door maps to its contract number, in order", () => {
+test("the first five audience doors map to the contract's numbers, in order", () => {
   assert.deepEqual(
-    AUDIENCE_DOORS.map((d) => heroRoleFor(d.id)),
+    AUDIENCE_DOORS.slice(0, 5).map((d) => heroRoleFor(d.id)),
     [1, 2, 3, 4, 5],
   );
-  assert.equal(Object.keys(HERO_ROLES).length, AUDIENCE_DOORS.length);
+  assert.equal(Object.keys(HERO_ROLES).length, 5);
+});
+
+test("doors added after the contract's five (Bridge City) draw no hero role", () => {
+  for (const d of AUDIENCE_DOORS.slice(5)) assert.equal(heroRoleFor(d.id), 0, d.id);
 });
 
 test("non-role doors and junk map to 0", () => {

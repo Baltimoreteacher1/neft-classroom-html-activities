@@ -3,6 +3,7 @@
 // device. No names, no identity: every shortcut is a place, not a person.
 // A role door never opens a tour: the Teacher Hub and the family start page each offer the tour among other choices.
 import { readAudience } from "../audience.js";
+import { BAND_MAP, PATH_BANDS, pathBandOf } from "../bridge-city/model.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, html, icon, raw, safeJson, storage } from "../util.js";
 
 const BOOK_LAST_KEY = "accessPracticeLab:v1:book-last";
@@ -84,6 +85,20 @@ export const AUDIENCE_DOORS = Object.freeze([
     href: () => `${BASE}/future-language`,
     art: { src: `${BASE}/pictures/future-language/missions.webp`, w: 800, h: 450 },
   },
+  {
+    id: "bridge-city",
+    title: ["Bridge City", "Ciudad Puente"],
+    text: [
+      "Help a city rebuild its bridge. One short story and language task each day.",
+      "Ayuda a una ciudad a reconstruir su puente. Una historia corta y una tarea de idioma cada día.",
+    ],
+    // Known grade: straight to that grade's city. No grade yet: the grade chooser, which then shows Today's episode.
+    href: (grades) =>
+      PATH_BANDS.some((b) => BAND_MAP[b].content.includes(grades))
+        ? `${BASE}/path/${pathBandOf(grades)}?grades=${grades}`
+        : `${BASE}/students`,
+    art: { src: `${BASE}/pictures/bridge-city/door.webp`, w: 800, h: 450 },
+  },
 ]);
 
 /** One district's door: under the four audience doors, beside search. */
@@ -160,7 +175,7 @@ function shortcutsRowHTML(I, items) {
 }
 
 // Each audience keeps one colour story from the Atlas domain ramps (student teal, family coral, teacher blue, ESOL amber).
-const DOOR_TONE = { student: "d-listening", family: "d-speaking", teacher: "d-reading", esol: "d-writing", "future-language": "d-speaking" };
+const DOOR_TONE = { student: "d-listening", family: "d-speaking", teacher: "d-reading", esol: "d-writing", "future-language": "d-speaking", "bridge-city": "d-reading" };
 const SKILL_ES = { Listening: "Escuchar", Reading: "Leer", Speaking: "Hablar", Writing: "Escribir" };
 
 /** The four skills as linked tags in the hero: colour + glyph + word, each opening practice for that skill. */

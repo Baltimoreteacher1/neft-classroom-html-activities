@@ -23,7 +23,9 @@ const episodes = (band, season) => {
 };
 const args = process.argv.slice(2);
 if (args[0] === "--spoken") {
-  process.stdout.write(
+  // Synchronous: a piped stdout holds 64 KB, and exiting before the rest is flushed cut the 6-8 list short.
+  writeFileSync(
+    1,
     JSON.stringify(
       episodes(args[1], args[2]).map((ep) => ({ id: ep.id, band: ep.band, spoken: spoken(ep) })),
     ),
