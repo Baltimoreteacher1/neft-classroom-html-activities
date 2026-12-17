@@ -20,6 +20,7 @@ export const loadCalendar = () => get("calendar.json");
 /** { band: { "s1-01": [title en, title es, domain, klu, item, activity] } } */
 export const loadPathIndex = () => get("packs/index.json");
 export const loadHidden = () => get("hidden-words.json");
+export const loadKit = () => get("kit.json");
 export const loadSigns = (band) => get(`signs/${band}.json`).catch(() => ({ signs: [] }));
 export const loadSeason = (band, season) => get(`packs/${band}-s${season}.json`).then((p) => p.episodes);
 export async function loadEpisode(band, id) {

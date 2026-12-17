@@ -1335,6 +1335,36 @@ const registry = {
       sendsStudentContent: false,
       requires: ["season_path"],
     },
+    {
+      key: "memorable_class_film",
+      description:
+        "Bridge City class film: on the teacher's device, a 90-second recap of a season (the bridge going up, a scene from each district, sentences the teacher chose) is drawn on a canvas and recorded to a video file with English and Spanish captions burned in. A version with soft synthesized notes and a version with no audio. The file is saved by the teacher; nothing is uploaded. Browsers that cannot record show the same scenes as a captioned slideshow. Off: no film page.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5/film?pilot=pilot-path, press Make the film, no audio, wait about a minute and a half, and confirm a video with captions appears and can be saved.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "memorable_printables",
+      description:
+        "Bridge City print kit: a city map poster, a bridge poster with the four stages to colour in, cut-out character cards and a Family Night kit (agenda, projector script, English and Spanish handouts), drawn on the device and printed on A4 or Letter. Nothing is sent anywhere. Off: no print kit page.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5/print-kit?pilot=pilot-path, choose Print everything, and check in the print preview that every sheet fits one page on A4 and on Letter.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
   ],
 };
 

@@ -10,6 +10,8 @@ export const MOMENT_FLAGS = Object.freeze([
   "memorable_hidden_words",
   "memorable_time_capsule",
   "memorable_my_year",
+  "memorable_class_film",
+  "memorable_printables",
 ]);
 /** On this device only. It is not part of the city record, so a Passport code never carries it to another device. */
 export const MOMENTS_KEY = "accessPracticeLab:v1:bcMoments";

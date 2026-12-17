@@ -1,0 +1,388 @@
+/* Bridge City class film and print kit (src/bridge-city/film.js, print-kit.js). Screen text is 16px and up; print sizes are set in pt
+   inside @media print. Sheets are sized by the page, not by a paper size, so A4 and Letter both fit. */
+@layer components {
+  /* class film */
+  .bc-film-set {
+    margin: 0;
+    padding: 1rem;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .bc-film-set legend {
+    padding-inline: 0.4rem;
+    font-weight: 800;
+  }
+  .bc-film-set select {
+    min-height: 2.75rem;
+    font: inherit;
+    padding-inline: 0.6rem;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+  .bc-film-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .bc-film-actions [aria-disabled="true"] {
+    opacity: 0.55;
+  }
+  .bc-film-stage {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bc-film-stage.is-live {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    max-width: 40rem;
+  }
+  .bc-film-stage canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: #17324d;
+  }
+  .bc-film-bar {
+    width: 100%;
+    max-width: 40rem;
+    height: 1.25rem;
+    accent-color: #1fa6a2;
+  }
+  [data-film-result] video {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: #17324d;
+  }
+  .bc-film-list {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-inline-start: 1.4rem;
+  }
+
+  /* print kit, on screen: each sheet is a page of paper */
+  .bc-kit-bar {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .bc-kit-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: start;
+  }
+  .bc-lang-set {
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+  .bc-kit-print {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .bc-sheet-group {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .bc-sheet {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: 1.5rem;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    color: #000;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+  .bc-sheet h2,
+  .bc-sheet h3 {
+    margin: 0;
+    color: #000;
+  }
+  .bc-sheet p {
+    margin: 0 0 0.4rem;
+  }
+  .bc-es {
+    font-style: italic;
+  }
+  .bc-poster-art {
+    border: 2px solid #000;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #fff;
+  }
+  .bc-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem 1.2rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .bc-legend li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.5rem;
+    align-items: start;
+  }
+  .bc-legend-icon svg {
+    display: block;
+    width: 2rem;
+    height: 2rem;
+  }
+  .bc-frame {
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+  }
+  .bc-stages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .bc-tick {
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 2px solid #000;
+    vertical-align: -0.2em;
+  }
+  .bc-rule {
+    height: 2rem;
+    margin: 0;
+    border-bottom: 2px solid #000;
+  }
+  .bc-cardgrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  }
+  .bc-pcard {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.75rem;
+    border: 3px dashed #000;
+    border-radius: var(--radius-md);
+  }
+  .bc-pcard h3 {
+    font-size: 1.2rem;
+  }
+  .bc-pcard .bc-pic {
+    border: 0;
+    background: #fff;
+  }
+  .bc-says {
+    font-weight: 600;
+  }
+  .bc-agenda,
+  .bc-script {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding-inline-start: 1.4rem;
+  }
+  .bc-agenda {
+    list-style: none;
+    padding: 0;
+  }
+  .bc-agenda li {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 0.75rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid #000;
+  }
+  .bc-asks {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-inline-start: 1.6rem;
+    font-size: 1.15rem;
+  }
+  .bc-signoff {
+    margin-top: 1.5rem;
+  }
+  /* language of handouts to print */
+  .bc-kit[data-lang-print="en"] [data-lang-sheet="es"],
+  .bc-kit[data-lang-print="es"] [data-lang-sheet="en"] {
+    display: none;
+  }
+  /* ink-light: every filled shape becomes white, so only the outlines print. The bridge poster is always this way, to colour in. */
+  .bc-kit.is-ink-light svg [fill]:not([fill="none"]),
+  .bc-sheet-bridge svg [fill]:not([fill="none"]) {
+    fill: #fff;
+  }
+  .bc-kit.is-ink-light svg [opacity],
+  .bc-sheet-bridge svg [opacity] {
+    opacity: 0;
+  }
+  @media (prefers-contrast: more) {
+    .bc-sheet,
+    .bc-pcard {
+      border-color: #000;
+    }
+  }
+}
+
+@media print {
+  @page bckit {
+    size: auto;
+    margin: 12mm;
+  }
+  .bc-kit-bar,
+  .bc-kit .bc-back,
+  .no-print,
+  .bc-film-actions,
+  .bc-film-set {
+    display: none !important;
+  }
+  .bc-kit {
+    display: block;
+    max-width: none;
+  }
+  .bc-kit[data-print="map"] .bc-sheet-group:not([data-sheet="map"]),
+  .bc-kit[data-print="bridge"] .bc-sheet-group:not([data-sheet="bridge"]),
+  .bc-kit[data-print="cards"] .bc-sheet-group:not([data-sheet="cards"]),
+  .bc-kit[data-print="night"] .bc-sheet-group:not([data-sheet="night"]) {
+    display: none !important;
+  }
+  .bc-kit svg {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .bc-kit.is-ink-light svg,
+  .bc-sheet-bridge svg {
+    print-color-adjust: economy;
+    -webkit-print-color-adjust: economy;
+  }
+  .bc-sheet-group {
+    display: block;
+  }
+  .bc-sheet {
+    page: bckit;
+    break-before: page;
+    break-inside: avoid;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0 1mm 0 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font-size: 11.5pt;
+    line-height: 1.35;
+    gap: 3mm;
+  }
+  .bc-sheet h2 {
+    font-size: 20pt;
+    line-height: 1.15;
+  }
+  .bc-sheet h3 {
+    font-size: 13pt;
+  }
+  .bc-sheet p {
+    margin: 0 0 1.5mm;
+  }
+  .bc-poster-art {
+    border-width: 1.2pt;
+    border-radius: 0;
+  }
+  .bc-legend {
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm 6mm;
+  }
+  .bc-legend li {
+    grid-template-columns: 9mm 1fr;
+  }
+  .bc-legend-icon svg {
+    width: 8mm;
+    height: 8mm;
+  }
+  .bc-frame {
+    font-size: 12pt;
+  }
+  .bc-stages {
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+  }
+  .bc-stages li {
+    break-inside: avoid;
+  }
+  .bc-tick {
+    width: 4mm;
+    height: 4mm;
+    border-width: 1pt;
+  }
+  .bc-rule {
+    height: 9mm;
+    border-bottom-width: 1pt;
+  }
+  .bc-cardgrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+  }
+  .bc-pcard {
+    grid-template-columns: 30mm 1fr;
+    gap: 3mm;
+    padding: 3mm;
+    border: 1.5pt dashed #000;
+    border-radius: 0;
+    break-inside: avoid;
+    font-size: 10pt;
+  }
+  .bc-pcard h3 {
+    font-size: 13pt;
+  }
+  .bc-pcard p {
+    margin-bottom: 1mm;
+  }
+  .bc-agenda li {
+    grid-template-columns: 18mm 1fr;
+    border-bottom-width: 1pt;
+  }
+  .bc-asks {
+    font-size: 13pt;
+    gap: 4mm;
+  }
+  .bc-sheet-letter p {
+    font-size: 12.5pt;
+    line-height: 1.5;
+    margin-bottom: 4mm;
+  }
+  .bc-sheet-script li {
+    break-inside: avoid;
+  }
+  .bc-es {
+    color: #000;
+  }
+}

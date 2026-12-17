@@ -2,7 +2,7 @@
 // cine/<ep>, print/<ep>, tour). While a band is switched off its address shows My Language Path, exactly as it did before.
 import { BAND_MAP, PER_SEASON, PER_WEEK, epNumber, standing, weekOf } from "../bridge-city/model.js";
 import { craftFlags, mountPolish } from "../bridge-city/craft.js";
-import { loadCalendar, loadEpisode, loadHidden, loadPathIndex, loadSeason, loadSigns, momentFlags, openBands } from "../bridge-city/load.js";
+import { loadCalendar, loadEpisode, loadHidden, loadKit, loadPathIndex, loadSeason, loadSigns, momentFlags, openBands } from "../bridge-city/load.js";
 import { closePlayer, openPlayer, playerClick, playerHTML, playerInput, playerKey } from "../bridge-city/player.js";
 import { albumClick, albumHTML, bridgeHTML, cityHTML, closeAlbum, contentOf, placeHTML, saveName, screenChange } from "../bridge-city/screens.js";
 import { loadCity } from "../bridge-city/state.js";
@@ -76,6 +76,16 @@ export async function render(ctx) {
     else fui.closeMini();
     return page(room, "Remember me?", "¿Te acuerdas de mí?", fui.rememberHTML(I, base, rem, ep));
   }
+  if (room === "film" && moments.memorable_class_film) {
+    const f = await import("../bridge-city/film.js");
+    await ensureStylesheet("bridge-city-kit.css");
+    await f.openFilm(base, Math.ceil(Math.max(1, standing(loadCity().bands[band], todayISO(), calendar.off).open) / PER_SEASON));
+    return page(room, "Class film", "Película de la clase", f.filmHTML(I, base));
+  }
+  if (room === "print-kit" && moments.memorable_printables) {
+    const [{ kitHTML }, kit] = await Promise.all([import("../bridge-city/print-kit.js"), loadKit(), ensureStylesheet("bridge-city-kit.css")]);
+    return page(room, "Print kit", "Kit para imprimir", kitHTML(I, { band, kit }));
+  }
   if (room === "album") return page(room, "My words", "Mis palabras", albumHTML(I, base));
   if (room === "place") return page(room, "My place", "Mi lugar", placeHTML(I, base));
   if (room === "bridge") return page(room, "The bridge", "El puente", bridgeHTML(I, base));
@@ -123,6 +133,7 @@ export function mount(root, ctx) {
     const stamp = now;
     void import("../bridge-city/festival-ui.js").then((f) => f.mountCity(root, ctx, i18nFor(ctx), c, () => now === stamp)).catch(() => {});
   }
+  if ((m?.memorable_class_film || m?.memorable_printables) && ctx.route.room === "week") void import("../bridge-city/print-kit.js").then((k) => now && k.mountKitLinks(root, i18nFor(ctx), ctx.route.band, m)).catch(() => {});
   root.querySelector("[data-bc-name]")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (saveName(e.currentTarget)) ctx.rerender();
@@ -149,6 +160,8 @@ export async function onClick(e, ctx) {
   }
   if (now.room === "episode") return playerClick(e, ctx, root);
   if ((now.room === "festival" || now.room === "remember") && fui) return fui.miniClick(e, ctx, root);
+  if (now.room === "film") return (await import("../bridge-city/film.js")).filmClick(b, i18nFor(ctx), root);
+  if (now.room === "print-kit") return (await import("../bridge-city/print-kit.js")).kitClick(b, root);
   if (now.room === "side" && kind === "side") {
     if (b.getAttribute("aria-disabled") === "true") return true;
     const { sideHTML } = await import("../bridge-city/hidden-ui.js");
@@ -204,6 +217,8 @@ export function onInput(e, ctx) {
 }
 export function onChange(e, ctx) {
   if (old) return old.onChange?.(e, ctx);
+  if (now?.room === "film") return void import("../bridge-city/film.js").then((m) => m.filmChange(e, $("#app"), i18nFor(ctx)));
+  if (now?.room === "print-kit") return void import("../bridge-city/print-kit.js").then((m) => m.kitChange(e, $("#app")));
   const pin = e.target.dataset?.bcPin;
   if (pin) return void import("../bridge-city/teacher.js").then((m) => (m.pinEpisode(pin, e.target.value), ctx.rerender()));
   const said = screenChange(e.target, i18nFor(ctx));
@@ -226,6 +241,7 @@ export function unmount() {
   if (now?.room === "maker" || now?.room === "premiere") void import("../bridge-city/maker-ui.js").then((mk) => mk.closeRoom());
   dropVoice();
   if (now?.room === "projector") void import("../bridge-city/teacher.js").then((m) => m.closeProjector());
+  if (now?.room === "film") void import("../bridge-city/film.js").then((m) => m.closeFilm());
   if (now?.room === "tour") void import("../bridge-city/tour-room.js").then((m) => m.closeTour());
   now = null;
 }
