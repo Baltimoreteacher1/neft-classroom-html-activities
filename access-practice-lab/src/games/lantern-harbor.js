@@ -158,6 +158,7 @@ let focusSel = "";
 // ── the persistent 3D stage (kept across the host's re-renders, freed when the page leaves) ─────────────────────
 let STAGE = null; // { node, ctrl, promise, lastEv, failed }
 let noWebGL = false;
+let webglChecked = false;
 const motionOK = () => {
   try {
     if (document.documentElement.getAttribute("data-a11y-motion") === "reduce") return false;
@@ -169,6 +170,14 @@ function disposeStage() {
   try { STAGE.ctrl?.dispose(); } catch {}
   STAGE.node?.remove();
   STAGE = null;
+}
+// The 3D view failed after the page was drawn: show the picture view and turn the toggle off to match.
+function markFlat() {
+  try {
+    document.querySelector(".lh-world")?.classList.add("is-flat");
+    const b = document.querySelector("[data-lh-flat]");
+    if (b) { b.disabled = true; b.setAttribute("aria-pressed", "true"); }
+  } catch {}
 }
 function webglPossible() {
   try {
@@ -204,6 +213,8 @@ export default {
     const fit = s.words.length ? L.matches(s.h.harbor, s.words) : [];
     const callEn = L.callText(s.words, "en");
     const narr = narrationOn(lv);
+    // Check once, before the first paint, so the view toggle never offers a 3D view this device can't draw.
+    if (!webglChecked && typeof document !== "undefined") { webglChecked = true; if (!webglPossible()) noWebGL = true; }
     const flat = s.flat || noWebGL;
     const total = s.nights * L.CALLS_PER_NIGHT;
 
@@ -265,7 +276,7 @@ export default {
           ${lv === "A" && s.words.length ? html`<p class="lh-gloss-line" lang="es">${I.T("", `(${L.callText(s.words, "es")})`)}</p>` : ""}
           ${preview}
           <div class="lh-actions">
-            <button type="button" class="btn btn-primary btn-big lh-send" data-lh-send>${icon("mission")}${I.T("Send to Pip", "Enviar a Pip")}</button>
+            <button type="button" class="btn btn-primary btn-big lh-send" data-lh-send>${icon("arrow-right")}${I.T("Send to Pip", "Enviar a Pip")}</button>
             <button type="button" class="btn" data-lh-say ${s.words.length ? "" : "disabled"}>${icon("listening")}${I.T("Hear my call", "Oír mi llamada")}</button>
             <button type="button" class="btn" data-lh-clear ${s.words.length ? "" : "disabled"}>${icon("x")}${I.T("Clear", "Borrar")}</button>
             <button type="button" class="btn" data-lh-hint>${icon("help")}${I.T(`Ask Pip (${s.hintsLeft} left)`, `Pedir ayuda (quedan ${s.hintsLeft})`)}</button>
@@ -446,15 +457,14 @@ export default {
         reduced,
         onFallback: () => {
           noWebGL = true;
-          const w = document.querySelector(".lh-world");
-          w?.classList.add("is-flat");
+          markFlat();
           disposeStage();
         },
       })).then((ctrl) => {
         if (STAGE !== st) { ctrl?.dispose(); return; }
         st.ctrl = ctrl;
         if (ctrl) sync(st, s, env, true);
-      }).catch(() => { noWebGL = true; disposeStage(); });
+      }).catch(() => { noWebGL = true; markFlat(); disposeStage(); });
     }
     slot.replaceWith(STAGE.node);
     worldEl?.classList.add("has-3d");

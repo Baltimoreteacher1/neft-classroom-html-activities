@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "4b12fa35f942";
+const BUILD_HASH = "ef6ed26cb7cb";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
@@ -1053,7 +1053,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/games/language-expeditions.js?v=390c4",
   "/access-practice-lab/src/games/lantern-harbor-logic.js?v=92028",
   "/access-practice-lab/src/games/lantern-harbor-scene.js?v=cc674",
-  "/access-practice-lab/src/games/lantern-harbor.js?v=67d5e",
+  "/access-practice-lab/src/games/lantern-harbor.js?v=8d237",
   "/access-practice-lab/src/games/match-mania-view.js?v=93639",
   "/access-practice-lab/src/games/match-mania.js?v=9c497",
   "/access-practice-lab/src/games/mystery-word-board.js?v=4aa44",
