@@ -175,27 +175,45 @@ ${Object.entries(labels)
 }
 
 /* ------------------------------------------------------------- world -- */
+// Cheap check before downloading the 3D library, so devices without WebGL
+// never wait on it.
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl")));
+  } catch {
+    return false;
+  }
+}
+
+let worldToken = 0;
 async function startWorld() {
+  const token = ++worldToken;
   if (world) world.dispose();
   world = null;
   els.world.hidden = true;
   els.flat.hidden = true;
-  let use3d = !settings.flat;
-  if (use3d) {
-    try {
-      const mod = await import("./world3d.js");
-      if (!mod.webglAvailable()) throw new Error("no webgl");
-      els.world.hidden = false;
-      world = mod.createWorld(els.world, { reducedMotion: settings.reduced, onPick });
-    } catch (e) {
-      console.info("Rate Works: using the flat view.", e?.message || e);
-      els.world.hidden = true;
-      use3d = false;
-    }
-  }
-  if (!world) world = flatDiagram(els.flat);
-  els.stage.dataset.mode = use3d ? "3d" : "flat";
+  // The flat diagram shows at once, so the stage is never empty while the
+  // 3D library downloads on a slow connection.
+  world = flatDiagram(els.flat);
+  els.stage.dataset.mode = "flat";
   syncWorld();
+  if (settings.flat || !hasWebGL()) return;
+  try {
+    const mod = await import("./world3d.js");
+    if (token !== worldToken || settings.flat) return;
+    if (!mod.webglAvailable()) throw new Error("no webgl");
+    els.world.hidden = false;
+    const w3 = mod.createWorld(els.world, { reducedMotion: settings.reduced, onPick });
+    world.dispose();
+    world = w3;
+    els.stage.dataset.mode = "3d";
+    syncWorld();
+  } catch (e) {
+    if (token !== worldToken) return;
+    console.info("Rate Works: using the flat view.", e?.message || e);
+    els.world.hidden = true;
+  }
 }
 
 function restoredIds() {
@@ -878,6 +896,7 @@ function applySettings(changed) {
 
 /* --------------------------------------------------------------- exit -- */
 function exitGame() {
+  worldToken++; // a 3D load still in flight must not start after exit
   audio.shutdown();
   world?.dispose();
   world = null;
@@ -898,7 +917,9 @@ function boot() {
   const unlock = () => audio.unlock();
   for (const ev of ["pointerdown", "keydown", "touchstart"]) addEventListener(ev, unlock, { passive: true });
   addEventListener("pagehide", () => {
+    worldToken++;
     world?.dispose();
+    world = null;
     audio.shutdown();
   });
   if (state && !state.restored) state.restored = [];
