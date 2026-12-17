@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "aa6f169a7433";
+const BUILD_HASH = "a44fa58c0554";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
@@ -1052,7 +1052,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/games/language-expeditions-world.js?v=8603c",
   "/access-practice-lab/src/games/language-expeditions.js?v=390c4",
   "/access-practice-lab/src/games/lantern-harbor-logic.js?v=92028",
-  "/access-practice-lab/src/games/lantern-harbor-scene.js?v=6cb4a",
+  "/access-practice-lab/src/games/lantern-harbor-scene.js?v=cc674",
   "/access-practice-lab/src/games/lantern-harbor.js?v=67d5e",
   "/access-practice-lab/src/games/match-mania-view.js?v=93639",
   "/access-practice-lab/src/games/match-mania.js?v=9c497",
@@ -1445,8 +1445,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/museum/living.js?v=b8188",
   "/access-practice-lab/src/my-level-strip.js?v=a23a5",
   "/access-practice-lab/src/my-tools.js?v=5f674",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=0641f",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=7d55e",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=bdf80",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=87872",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
