@@ -466,6 +466,22 @@ const SCENES = {
     `<rect x="12" y="186" width="120" height="10" fill="#8a5a3b"/><path d="M22 196v16M64 196v16M112 196v16" stroke="#5e3b26" stroke-width="4"/>` +
     `<path d="M256 222h46l-6 10h-34z" fill="#d9483b"/><path d="M278 222v-26" stroke="#5e3b26" stroke-width="2"/><path d="M280 198l14 22h-14z" fill="#f7f4ec"/>` +
     `<path d="M120 244h112l-10 18h-92z" fill="#17324d"/><rect x="130" y="226" width="26" height="18" rx="3" fill="#f7f4ec"/><circle cx="143" cy="232" r="6" fill="#1fa6a2"/><path d="M196 244v-50l70 -20" stroke="#f2c15b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M266 174v30" stroke="#1b1b1b" stroke-width="1.5"/>`,
+  // Tidepool Twins: a rock pool at low tide with two look-alike creatures, their trails on the sand and the gull.
+  tidepool: () =>
+    `<defs><linearGradient id="ttSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0e4"/><stop offset="1" stop-color="#f7f4ec"/></linearGradient><linearGradient id="ttPool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6d2"/><stop offset="1" stop-color="#1fa6a2"/></linearGradient></defs>` +
+    `<rect width="480" height="270" fill="url(#ttSky)"/>` +
+    `<path d="M0 120q80-18 160-4t160 0 160-6V160H0z" fill="#1fa6a2" opacity=".55"/>` +
+    `<rect y="140" width="480" height="130" fill="#e7d3aa"/>` +
+    `<ellipse cx="240" cy="206" rx="196" ry="52" fill="url(#ttPool)" opacity=".85"/>` +
+    [[56, 172, 34], [96, 158, 24], [400, 166, 32], [438, 182, 22], [160, 252, 20], [330, 254, 24], [250, 150, 18]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.7}" fill="#8e9aa3"/><ellipse cx="${x - r * 0.25}" cy="${y - r * 0.25}" rx="${r * 0.5}" ry="${r * 0.3}" fill="#a8b3bb"/>`).join("") +
+    `<path d="M86 150q-6-30 4-52M96 152q6-28-2-48M410 156q-8-26 2-46" stroke="#2f6b4c" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+    [0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${150 - i * 11}" cy="${226 + (i % 2) * 2}" r="3" fill="#8a6b45" opacity=".8"/>`).join("") +
+    [0, 1].map((i) => `<circle cx="${318 - i * 11}" cy="${226 + (i % 2) * 2}" r="3" fill="#8a6b45" opacity=".8"/>`).join("") +
+    `<g transform="translate(150 196)"><path d="M-22 6l-14-6M-22 12l-14 2M-20 17l-12 8M22 6l14-6M22 12l14 2M20 17l12 8" stroke="#d9483b" stroke-width="4" stroke-linecap="round"/><path d="M-16 -2l-12-14M16 -2l12-14" stroke="#d9483b" stroke-width="5" stroke-linecap="round"/><circle cx="-30" cy="-18" r="8" fill="#d9483b"/><circle cx="30" cy="-18" r="8" fill="#d9483b"/><ellipse cx="0" cy="8" rx="24" ry="15" fill="#d9483b"/><circle cx="-8" cy="-8" r="3.5" fill="#14263d"/><circle cx="8" cy="-8" r="3.5" fill="#14263d"/><circle cx="-6" cy="10" r="3" fill="#fffdf8"/><circle cx="8" cy="6" r="2.4" fill="#fffdf8"/></g>` +
+    `<g transform="translate(318 208)"><path d="M-30 14q2-12 20-12h34q10 0 10 12z" fill="#c9b79a"/><path d="M-26 4l-6-14M-20 3l-2-14" stroke="#c9b79a" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="-6" r="20" fill="#d9483b"/><path d="M6 -6m-12 0a12 12 0 1 1 12 12a8 8 0 1 1-8-8a4 4 0 1 1 4 4" stroke="#17324d" stroke-opacity=".45" stroke-width="2.6" fill="none"/></g>` +
+    `<ellipse cx="150" cy="222" rx="44" ry="10" fill="none" stroke="#f2c15b" stroke-width="3"/><ellipse cx="318" cy="226" rx="40" ry="9" fill="none" stroke="#f2c15b" stroke-width="3"/>` +
+    `<g transform="translate(240 92)"><ellipse cx="0" cy="0" rx="26" ry="16" fill="#fffdf8"/><path d="M-6 -4q-40-22-62 2q30-4 52 12zM6 -4q40-22 62 2q-30-4-52 12z" fill="#c9d3db"/><circle cx="20" cy="-12" r="11" fill="#fffdf8"/><path d="M29 -12l14 3-14 3z" fill="#f2c15b"/><circle cx="23" cy="-15" r="2.2" fill="#14263d"/></g>` +
+    [[-60, 0], [-40, 0], [-20, 0], [0, 1], [20, 1], [40, 1], [60, 1]].map(([x, on]) => `<circle cx="${240 + x}" cy="150" r="6" fill="${on ? "#9aa7b0" : "#fffaf0"}" stroke="#d8c7a8" stroke-width="1.2"/>`).join(""),
   quest: () =>
     rect(
       0,

@@ -81,6 +81,7 @@ const css = [
   "games-o.css",
   "games-p.css",
   "lantern-harbor.css",
+  "tidepool-twins.css",
 ]
   .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
   .join("\n")
