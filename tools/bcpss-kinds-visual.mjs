@@ -91,6 +91,7 @@ function renderHarnessHtml(kind, entry) {
   <link rel="stylesheet" href="/bcpss-teachers/language-studio/studio-games-2.css" />
   <link rel="stylesheet" href="/bcpss-teachers/language-studio/studio-sentence.css" />
   <link rel="stylesheet" href="/bcpss-teachers/language-studio/studio-lessons.css" />
+  <link rel="stylesheet" href="/bcpss-teachers/language-studio/studio-lesson-games.css" />
   <link rel="stylesheet" href="/bcpss-teachers/language-studio/studio-lesson-kinds.css" />
   <style>
     *, *::before, *::after {
