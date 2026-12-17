@@ -45,14 +45,12 @@ function mysteryHTML(ctx, I, band, progress, hrefFor) {
     <p>${I.T("Read the clues. Pick the picture. You get more points if you use fewer clues. Then tell why.", "Lee las pistas. Elige la imagen. Recibes más puntos si usas menos pistas. Luego di por qué.")}</p>
     ${stepNav(I, band, hrefFor, "mystery", arts, art, solved)}
     ${languageHelpHTML(I, band, tier, "mystery")}
+    <div class="am-mystery">
+    <div class="am-mystery-main">
     <ol class="am-clues" aria-label="${I.S("Clues", "Pistas")}">
       ${shown.map((c, i) => html`<li><span lang="en">${I.TARGET(c.en, c.es)}</span>${tier === 3 ? html`${I.mode === "en" ? html` <small lang="es">${c.es}</small>` : ""} <button type="button" class="ghost small" data-say="${c.en}" aria-label="${I.S(`Hear clue ${i + 1}`, `Escuchar pista ${i + 1}`)}">🔊</button>` : ""}</li>`)}
     </ol>
     ${!won && m.seen < clues.length ? html`<button type="button" class="ghost" data-gm-clue>${I.T("Show another clue", "Mostrar otra pista")} (${m.seen} / ${clues.length})</button>` : ""}
-    <div class="am-guesses" role="group" aria-label="${I.S("Which artwork is it?", "¿Qué obra es?")}">
-      ${arts.map((a) => html`<button type="button" class="am-guess ${m.wrong.includes(a.id) ? "is-wrong" : ""} ${won && a.id === art.id ? "is-right" : ""}" data-gm-guess="${a.id}" ${m.wrong.includes(a.id) || won ? raw("disabled") : ""}>
-        <span class="am-guess-art">${raw(artSVG(a.id))}</span><strong>${I.TARGET(a.title.en, a.title.es)}</strong></button>`)}
-    </div>
     <p class="am-feedback ${won ? "is-ok" : ""}" role="status" aria-live="polite">${flash?.mystery || ""}</p>
     ${won ? html`<div class="am-reason">
       <label for="gmReason"><strong>${I.T("Why do you think so? Use a word from a clue.", "¿Por qué lo crees? Usa una palabra de una pista.")}</strong></label>
@@ -60,6 +58,12 @@ function mysteryHTML(ctx, I, band, progress, hrefFor) {
       <textarea id="gmReason" data-gm-reason rows="3" maxlength="300" lang="en" spellcheck="true"></textarea>
       <button type="button" class="btn btn-primary" data-gm-reason-check>${I.T("Check my reason", "Revisar mi razón")}</button>
     </div>` : ""}
+    </div>
+    <div class="am-guesses am-guesses-col" role="group" aria-label="${I.S("Which artwork is it?", "¿Qué obra es?")}">
+      ${arts.map((a) => html`<button type="button" class="am-guess ${m.wrong.includes(a.id) ? "is-wrong" : ""} ${won && a.id === art.id ? "is-right" : ""}" data-gm-guess="${a.id}" ${m.wrong.includes(a.id) || won ? raw("disabled") : ""}>
+        <span class="am-guess-art">${raw(artSVG(a.id))}</span><strong>${I.TARGET(a.title.en, a.title.es)}</strong></button>`)}
+    </div>
+    </div>
     <p class="am-fine">${I.T(`Points so far: ${progress.lab.mystery.points}.`, `Puntos hasta ahora: ${progress.lab.mystery.points}.`)}</p>
   </div>`;
 }
