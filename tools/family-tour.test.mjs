@@ -33,8 +33,10 @@ test("no-script family links resolve on the tour's host", () => {
     null,
   );
   assert.equal(
-    familyTourElsewhere(new URL("https://eduwonderlab.com/access-practice-lab/family-tour/")),
-    "https://eduwonderlab.com/access-practice-lab/family",
+    familyTourElsewhere(
+      new URL("https://preview.eduwonderlab.pages.dev/access-practice-lab/family-tour/"),
+    ),
+    "https://preview.eduwonderlab.pages.dev/access-practice-lab/family",
   );
 });
 

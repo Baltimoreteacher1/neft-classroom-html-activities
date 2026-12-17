@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * language-page-host.test.mjs — thelanguagepage.com serves Language Adventures and ACCESS lab, and
- * adding it changes nothing about what eduwonderlab.com answers.
+ * the only eduwonderlab.com answers it changes are the Language Page surfaces, which move to the new host.
  *
  * Two promises, both about boundaries:
  *   1. The lab host never becomes a second copy of the whole site (lessons, curriculum, teacher tools),
  *      and its robots.txt / sitemap.xml name its own host, not eduwonderlab.com.
- *   2. Every eduwonderlab.com URL answers exactly as before. The route contract pins that for the
+ *   2. Every other eduwonderlab.com URL answers exactly as before. The route contract pins that for the
  *      paths it lists; this pins the new code path itself, including the lab URLs the migration will
  *      eventually redirect (they must still be served here until progress has moved).
  *
@@ -396,14 +396,61 @@ await t("lab pages on the lab host fall through to the site", async () => {
   assert.equal(res.status, 200);
 });
 
-await t("eduwonderlab.com is untouched: lab URLs are served, not redirected, and robots.txt falls through", async () => {
-  for (const path of ["/access-practice-lab/", "/access-practice-lab/path", "/robots.txt", "/sitemap.xml", "/lessons/5-6/"]) {
+await t("eduwonderlab.com sends Language Page surfaces to the same address on thelanguagepage.com, ahead of the password", async () => {
+  for (const path of [
+    "/access-teacher/?role=classroom",
+    "/access-teacher",
+    "/access-teacher/predictive/",
+    "/access-teacher/index.html",
+    "/access-practice-lab/",
+    "/access-practice-lab/path/4-5?grades=3-5",
+    "/access-practice-lab/family-tour/",
+    "/access-guide/",
+    "/bcpss-teachers/",
+    "/family/bcpss/g6-math-u2?lang=es",
+    "/learning-studios/",
+    "/tour/",
+  ]) {
+    const { fell, res } = await answer(`https://eduwonderlab.com${path}`, { SITE_PASSWORD: "x" });
+    assert.equal(fell, false, path);
+    assert.equal(res.status, 302, path);
+    assert.equal(res.headers.get("cache-control"), "no-store", path);
+    const to = res.headers.get("location");
+    assert.equal(to, `https://thelanguagepage.com${path}`);
+    // No bounce: the new host must not answer the target by sending it back.
+    const next = at(to);
+    assert.ok(next.kind === "serve" || !next.location.includes("eduwonderlab.com"), `${path} loops`);
+  }
+});
+
+await t("eduwonderlab.com keeps its own pages, Move my progress, lab files and the ?stay=1 way back to saved data", async () => {
+  for (const path of [
+    "/access-practice-lab/move",
+    "/access-practice-lab/move/",
+    "/access-practice-lab/app-shell",
+    "/access-practice-lab/config.json",
+    "/access-practice-lab/sw.js",
+    "/access-practice-lab/acc.css",
+    "/access-practice-lab/?stay=1",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/lessons/5-6/",
+    "/wida-access/",
+    "/access-expedition/",
+    "/language-studio/",
+    "/language-adventures/",
+    "/",
+    "/practice/",
+    "/about/",
+  ]) {
     const { fell, res } = await answer(`https://eduwonderlab.com${path}`);
     assert.equal(fell, true, path);
     assert.equal(res.status, 200, path);
   }
-  const teacher = await answer("https://eduwonderlab.com/access-teacher/predictive/", { SITE_PASSWORD: "x" });
-  assert.equal(teacher.res.status, 401, "the teacher gate still answers 401 on the legacy host");
+  const stay = await answer("https://eduwonderlab.com/access-teacher/predictive/?stay=1", { SITE_PASSWORD: "x" });
+  assert.equal(stay.res.status, 401, "staying on the old host still needs the teacher password");
+  const preview = await answer("https://preview.eduwonderlab.pages.dev/access-practice-lab/");
+  assert.equal(preview.fell, true, "previews serve the lab themselves");
 });
 
 const shell = readFileSync(new URL("../access-practice-lab/index.html", import.meta.url), "utf8");
@@ -440,7 +487,7 @@ await t("the middleware brands lab HTML on the lab host only", async () => {
     return res.text();
   };
   assert.match(await run("https://thelanguagepage.com/access-practice-lab/"), /The Language Page/);
-  const legacy = await run("https://eduwonderlab.com/access-practice-lab/");
+  const legacy = await run("https://eduwonderlab.com/access-practice-lab/move");
   assert.equal(legacy, shell, "eduwonderlab.com gets the shell byte for byte");
 });
 
@@ -492,7 +539,7 @@ await t("eduwonderlab.com serves the studios byte for byte", async () => {
 });
 
 await t("the Family Tour is thelanguagepage.com only: other hosts are sent to their own Family Corner", async () => {
-  for (const host of ["eduwonderlab.com", "preview.eduwonderlab.pages.dev"]) {
+  for (const host of ["preview.eduwonderlab.pages.dev"]) {
     for (const path of ["/access-practice-lab/family-tour/", "/access-practice-lab/family-tour", "/access-practice-lab/Family-Tour/picks.json"]) {
       const { fell, res } = await answer(`https://${host}${path}`);
       assert.equal(fell, false, `${host}${path} must not reach the tour`);

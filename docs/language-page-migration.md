@@ -26,8 +26,9 @@ typed official scores live in the browser of whoever uses it, per origin, so a t
 sees an empty one here until they enter their data again. The Class panel works here because `/api/class` is on this origin.
 API routes keep their own keys. `tools/language-page-docs-truth.test.mjs` fails if a doc says otherwise.
 
-**eduwonderlab.com answers exactly as before.** Nothing on the old host is redirected; `functions/language-page-host.test.mjs`
-and `validate:route-contract` pin that.
+**eduwonderlab.com sends Language Page surfaces to thelanguagepage.com** (`movedToLanguagePage`, 302, since 2026-12-17). Every
+other eduwonderlab.com page answers as before; `functions/language-page-host.test.mjs` and `validate:route-contract` pin both.
+To reach teacher data saved in a browser on the old host, add `?stay=1` to the old address (the password still applies).
 
 ## Moving a learner's progress
 
@@ -49,12 +50,12 @@ attack and a bad file), `functions/language-page-host.test.mjs` (12).
 
 ## Redirect map (old to new) and staged release
 
-Paths are identical on both hosts (`/access-practice-lab/...`), so the map is "same path, new host". It is **not enabled**:
+Paths are identical on both hosts (`/access-practice-lab/...`), so the map is "same path, new host". Stage 3 is enabled (Joel, 2026-12-17):
 
 1. **Stage 1 (this release):** the new host serves the lab; the old host is untouched; `/move` works on both.
 2. **Stage 2:** after the domain is verified live and a learner has moved real progress end to end, announce the new address inside
    the lab (a dismissible notice on eduwonderlab.com linking to `/move`).
-3. **Stage 3 (only after Joel agrees):** redirect `eduwonderlab.com/access-practice-lab/*` to the new host with 301/308. Keep
+3. **Stage 3 (done 2026-12-17, as a 302 so it can be undone):** redirect `eduwonderlab.com/access-practice-lab/*` and the other Language Page surfaces to the new host. Keep
    `/access-practice-lab/move` on eduwonderlab.com **permanently un-redirected** so a learner who arrives late can still export.
    Per CLAUDE.md, changing what an existing URL answers is agreed with Joel first; `validate:route-contract` makes it blocking.
 

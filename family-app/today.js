@@ -46,7 +46,7 @@ const NEXT = {
     es: "Siguiente: Laboratorio de fluidez (unos 5 minutos)",
   },
   english: {
-    href: "/access-practice-lab/",
+    href: "https://thelanguagepage.com/access-practice-lab/",
     en: "Next up: The Language Page (one activity)",
     es: "Siguiente: The Language Page (una actividad)",
   },

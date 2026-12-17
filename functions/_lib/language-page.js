@@ -11,9 +11,10 @@
 // and typed scores) are per origin, as before. The WIDA Data Studio (/access-teacher/predictive/) is served here
 // too, open like the Hub (Joel, 2026-11-17: "just this site").
 //
-// Redirects the other way (eduwonderlab.com/access-practice-lab -> thelanguagepage.com) are deliberately not
-// here. Student progress lives in each origin's localStorage and does not cross origins, so the old origin must
-// keep serving the lab until students have moved their progress (docs/language-page-migration.md).
+// The other way too: Language Page surfaces opened on eduwonderlab.com go to the same address on thelanguagepage.com
+// (movedToLanguagePage; Joel, 2026-12-17: "It should all be merged on to thelanguagepage.com"). Saved work lives in each
+// origin's localStorage and does not cross, so /access-practice-lab/move stays on the old origin for good, and ?stay=1
+// opens an old page in place so a teacher can reach data saved there (docs/language-page-migration.md).
 
 import { STUDIO_APP_PAGES } from "../../access-practice-lab/src/studio-app.js";
 import { STUDIOS, studioFor, studioPath } from "../../access-practice-lab/src/studios.js";
@@ -282,8 +283,41 @@ function studentShortcut(url) {
   return { kind: "redirect", status: 302, location: `${url.origin}${LAB_BASE}/${view}${search}` };
 }
 
+/** Surfaces that belong to The Language Page and are opened there even when the link names eduwonderlab.com. */
+const MOVED_BASES = [
+  LAB_BASE,
+  HUB_BASE,
+  "/access-guide",
+  "/bcpss-teachers",
+  "/family/bcpss",
+  LEARNING_STUDIOS_BASE,
+  TOUR_BASE,
+];
+/** Never moved: "Move my progress" must run where the old work is saved; app-shell is fetched by the offline worker. */
+const MOVED_EXCEPT = new Set([`${LAB_BASE}/move`, `${LAB_BASE}/app-shell`]);
+
+/**
+ * Where an eduwonderlab.com page that now lives on thelanguagepage.com should go, or null. Pages only: scripts,
+ * styles, data and the build stamp keep answering, because other eduwonderlab.com pages and /move load them. Only a path
+ * the lab host serves itself can move, so the two hosts can never bounce a visitor back and forth. 302 and no-store,
+ * so it can be undone.
+ */
+export function movedToLanguagePage(url) {
+  if (url.hostname !== LEGACY_HOST || url.searchParams.get("stay") === "1") return null;
+  const p = url.pathname.toLowerCase();
+  if (!MOVED_BASES.some((base) => p === base || p.startsWith(`${base}/`))) return null;
+  if (MOVED_EXCEPT.has(p.replace(/\/$/, ""))) return null;
+  if (/\.[a-z0-9]+$/.test(p) && !p.endsWith(".html")) return null;
+  if (!servesOnLabHost(url.pathname)) return null;
+  return {
+    kind: "redirect",
+    status: 302,
+    location: `https://${LANGUAGE_PAGE_HOST}${url.pathname}${url.search}`,
+  };
+}
+
 export function languagePageRoute(url) {
-  if (!isLanguagePageHost(url.hostname)) return null;
+  if (!isLanguagePageHost(url.hostname)) return movedToLanguagePage(url);
   // www and the apex are one site: a stored sign-in or bookmark must not split across them.
   if (url.hostname !== LANGUAGE_PAGE_HOST) {
     const target = new URL(url);
@@ -370,11 +404,11 @@ export function languagePageRoute(url) {
 }
 
 /**
- * The Family Tour is for thelanguagepage.com only. Every other host served by this project (eduwonderlab.com and
- * its previews) sends the tour's paths to its own Family Corner instead. Returns the redirect target or null.
+ * The Family Tour is for thelanguagepage.com only. eduwonderlab.com sends its paths there (movedToLanguagePage); any
+ * other host (previews) sends them to its own Family Corner instead. Returns the redirect target or null.
  */
 export function familyTourElsewhere(url) {
-  if (isLanguagePageHost(url.hostname)) return null;
+  if (isLanguagePageHost(url.hostname) || movedToLanguagePage(url)) return null;
   const p = url.pathname.toLowerCase();
   if (p !== `${LAB_BASE}/family-tour` && !p.startsWith(`${LAB_BASE}/family-tour/`)) return null;
   return `${url.origin}${LAB_BASE}/family`;

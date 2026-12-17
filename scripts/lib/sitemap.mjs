@@ -10,11 +10,12 @@
 //   4. it is not a teacher surface (functions/_lib/teacher-surface.js decides
 //      that — imported, never copied) and not the Curriculum Hub index, which
 //      redirects anonymous visitors;
-//   5. no `_redirects` rule redirects it;
+//   5. no `_redirects` rule redirects it, and it has not moved to thelanguagepage.com;
 //   6. the page does not ask not to be indexed (<meta name="robots" noindex>).
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { movedToLanguagePage } from "../../functions/_lib/language-page.js";
 import { isCurriculumHub, isTeacherSurface } from "../../functions/_lib/teacher-surface.js";
 
 export const SITE_ORIGIN = "https://eduwonderlab.com";
@@ -92,6 +93,7 @@ export function exclusionReason(path, { outDir, isRedirected }) {
   if (canonicalPath(path) !== path) return `not canonical (use ${canonicalPath(path)})`;
   if (isGatedPath(path)) return "teacher-gated";
   if (isRedirected(path)) return "redirected by _redirects";
+  if (movedToLanguagePage(new URL(path, SITE_ORIGIN))) return "redirected to thelanguagepage.com";
   const file = fileForPath(outDir, path);
   if (!file) return "no file in the build output";
   if (file.endsWith(".html") && isNoindexHtml(readFileSync(join(outDir, file), "utf8")))
