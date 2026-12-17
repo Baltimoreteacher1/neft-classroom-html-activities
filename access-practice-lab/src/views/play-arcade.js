@@ -21,6 +21,7 @@ export function expandArcadeShelf(id) {
 // Kindergarten to Grade 3 share one list: the studio games that have their own content for those grades.
 const EARLY_QUICK = [
   "lantern-harbor",
+  "moonlight-bakery",
   "match-mania",
   "word-bingo",
   "word-search-adventure",
