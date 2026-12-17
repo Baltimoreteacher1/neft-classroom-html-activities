@@ -1,6 +1,7 @@
 // Bridge City, the Path: /path/<band>[/<episode>] and its rooms (album, place, bridge, week/<n>, projector/<ep>, home/<ep>,
 // cine/<ep>, print/<ep>, tour). While a band is switched off its address shows My Language Path, exactly as it did before.
 import { BAND_MAP, PER_SEASON, PER_WEEK, epNumber, standing, weekOf } from "../bridge-city/model.js";
+import { craftFlags, mountPolish } from "../bridge-city/craft.js";
 import { loadCalendar, loadEpisode, loadHidden, loadPathIndex, loadSeason, loadSigns, momentFlags, openBands } from "../bridge-city/load.js";
 import { closePlayer, openPlayer, playerClick, playerHTML, playerInput, playerKey } from "../bridge-city/player.js";
 import { albumClick, albumHTML, bridgeHTML, cityHTML, closeAlbum, contentOf, placeHTML, saveName, screenChange } from "../bridge-city/screens.js";
@@ -13,10 +14,12 @@ import { $, announce, ensureStylesheet, html, todayISO, toHtml } from "../util.j
 const KEEPSAKES = { capsule: { flag: "memorable_time_capsule", title: ["Time capsule", "Cápsula del tiempo"] }, year: { flag: "memorable_my_year", title: ["My Year in Bridge City", "Mi año en Ciudad Puente"] }, classbook: { flag: "memorable_my_year", title: ["Class book", "Libro de la clase"] } };
 let now = null; // { room, band, ep, signs, calendar, cut }
 let old = null; // My Language Path, when the band is off
+let fui = null; // the festival and remember-me screens, once opened
+let undoPolish = null;
 
 export async function render(ctx) {
   const { band, room, id } = ctx.route;
-  const [bands, moments] = await Promise.all([openBands(location.search), momentFlags(location.search), ensureStylesheet("bridge-city.css")]);
+  const [bands, moments, craft] = await Promise.all([openBands(location.search), momentFlags(location.search), craftFlags(location.search), ensureStylesheet("bridge-city.css")]);
   now = null;
   old = null;
   if (!bands.includes(band)) {
@@ -25,7 +28,7 @@ export async function render(ctx) {
   }
   const I = i18nFor(ctx);
   const [calendar, index] = await Promise.all([loadCalendar(), loadPathIndex()]);
-  const base = { band, calendar, index, moments, content: contentOf(band, ctx.band), ready: !new URLSearchParams(location.search).has("pilot") };
+  const base = { band, calendar, index, moments, craft, content: contentOf(band, ctx.band), ready: !new URLSearchParams(location.search).has("pilot") };
   const title = (en, es) => `${I.S(en, es)} · ${I.S("Bridge City", "Ciudad Puente")}`;
   const page = (name, en, es, body, chrome) => ((now = { ...base, ...(now || {}), room: name }), { title: title(en, es), html: body, ...(chrome ? { chrome } : {}) });
 
@@ -56,6 +59,22 @@ export async function render(ctx) {
   if (keep && moments[keep.flag]) {
     const [{ keepsakeRoom }] = await Promise.all([import("../bridge-city/capsule-ui.js"), ensureStylesheet("keepsakes.css")]);
     return page(room, keep.title[0], keep.title[1], await keepsakeRoom(I, room, base, id));
+  }
+  // G5: festivals (flag memorable_festivals) and characters that grow (flag memorable_growing_characters).
+  if ((room === "festival" && craft.memorable_festivals) || (room === "remember" && craft.memorable_growing_characters)) {
+    fui = await import("../bridge-city/festival-ui.js");
+    if (room === "festival") {
+      const [cal, eps] = await Promise.all([fui.loadFestivals(), fui.loadFestivalEpisodes()]);
+      const ep = eps[id];
+      if (ep) fui.openMini("festival", ep, band, `festival:${id}`);
+      else fui.closeMini();
+      return page(room, "Festivals", "Fiestas", fui.festivalHTML(I, base, cal, id, ep));
+    }
+    const rem = await fui.loadRemember();
+    const ep = rem.episodes[band];
+    if (ep) fui.openMini("remember", ep, band, `remember:${band}`);
+    else fui.closeMini();
+    return page(room, "Remember me?", "¿Te acuerdas de mí?", fui.rememberHTML(I, base, rem, ep));
   }
   if (room === "album") return page(room, "My words", "Mis palabras", albumHTML(I, base));
   if (room === "place") return page(room, "My place", "Mi lugar", placeHTML(I, base));
@@ -95,6 +114,15 @@ export function mount(root, ctx) {
   if (now && (now.room === "maker" || now.room === "premiere")) void import("../bridge-city/maker-ui.js").then((mk) => now && mk.mountRoom(root, ctx));
   else if (["", "week"].includes(ctx.route.room)) void import("../bridge-city/maker-store.js").then(async (st) => now && (await st.makerOn(location.search, ctx.route.band)) && (await import("../bridge-city/maker-ui.js")).mountEntry(root, ctx, i18nFor(ctx))).catch(() => {});
   if (KEEPSAKES[ctx.route.room] && m?.[KEEPSAKES[ctx.route.room].flag]) void import("../bridge-city/capsule-ui.js").then((k) => now && k.mountKeepsakes(root, ctx, i18nFor(ctx))).catch(() => {});
+  if (now?.craft?.memorable_polish) {
+    undoPolish?.();
+    undoPolish = mountPolish(root);
+  }
+  const c = now?.craft;
+  if (c && (c.memorable_festivals || c.memorable_growing_characters) && !ctx.route.room) {
+    const stamp = now;
+    void import("../bridge-city/festival-ui.js").then((f) => f.mountCity(root, ctx, i18nFor(ctx), c, () => now === stamp)).catch(() => {});
+  }
   root.querySelector("[data-bc-name]")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (saveName(e.currentTarget)) ctx.rerender();
@@ -120,6 +148,7 @@ export async function onClick(e, ctx) {
     return true;
   }
   if (now.room === "episode") return playerClick(e, ctx, root);
+  if ((now.room === "festival" || now.room === "remember") && fui) return fui.miniClick(e, ctx, root);
   if (now.room === "side" && kind === "side") {
     if (b.getAttribute("aria-disabled") === "true") return true;
     const { sideHTML } = await import("../bridge-city/hidden-ui.js");
@@ -166,6 +195,7 @@ export async function onClick(e, ctx) {
 export function onInput(e, ctx) {
   if (old) return old.onInput?.(e, ctx);
   if (now?.room === "episode") playerInput(e, $("#app"));
+  if ((now?.room === "festival" || now?.room === "remember") && fui) fui.miniInput(e, $("#app"));
   if (e.target.matches?.("[data-bc-home-line]")) {
     const out = $("[data-bc-home-out]");
     out.textContent = e.target.value.trim();
@@ -189,6 +219,9 @@ export function onKey(e, ctx) {
 export function unmount() {
   old?.unmount?.();
   closePlayer();
+  fui?.closeMini();
+  undoPolish?.();
+  undoPolish = null;
   closeAlbum();
   if (now?.room === "maker" || now?.room === "premiere") void import("../bridge-city/maker-ui.js").then((mk) => mk.closeRoom());
   dropVoice();

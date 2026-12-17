@@ -6,6 +6,7 @@
 //   /access-practice-lab/test/<id>
 // New: /tests, /road[/<week>], /family, /passport, /play?ids=…, /tools, and
 // ?grades=3-5|6-8 on any URL.
+import { storyLoadingHTML } from "./bridge-city/loading.js";
 import { brandName, brandTitle, onLanguagePage } from "./brand.js";
 import { isTeacherDevice, readAudience } from "./audience.js";
 import { installCalmFocus } from "./keep-in-view.js";
@@ -541,14 +542,20 @@ export function navigate(path, { replace = false, inPlace = false, keepScroll = 
   // Moving between Museum pages (door, room, lobby) zooms through a View Transition where the browser has one.
   // Reduced motion, or no support, gets the plain render: same result, no animation.
   const museumMove = /\/museum(\/|$)/.test(here.split("?")[0]) || /\/museum(\/|$)/.test(url.pathname);
+  // Bridge City (flag memorable_polish sets data-bc-vt) slides city, district and episode the same way, and never under calm motion.
+  const cityMove =
+    document.documentElement.dataset.bcVt === "on" &&
+    !document.documentElement.hasAttribute("data-a11y-motion") &&
+    (/\/path\/(k-1|2-3|4-5|6-8)(\/|$)/.test(here.split("?")[0]) || /\/path\/(k-1|2-3|4-5|6-8)(\/|$)/.test(url.pathname));
   if (
-    museumMove &&
+    (museumMove || cityMove) &&
     typeof document.startViewTransition === "function" &&
     !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
   ) {
-    document.documentElement.classList.add("lm-vt");
+    const vtClass = museumMove ? "lm-vt" : "bc-vt";
+    document.documentElement.classList.add(vtClass);
     const vt = document.startViewTransition(() => render({ keepFocus: false, scroll: true }));
-    const done = () => document.documentElement.classList.remove("lm-vt");
+    const done = () => document.documentElement.classList.remove(vtClass);
     vt.finished.then(done, done);
     return vt.updateCallbackDone.catch(() => {});
   }
@@ -667,7 +674,8 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     // window and then jumps a second time when the new screen arrives.
     if (scroll && restoreY == null) window.scrollTo({ top: 0, behavior: "instant" });
     root.setAttribute("aria-busy", "true");
-    root.innerHTML = `<div class="panel route-loading" role="status"><p>${i18nFor(ctx).S("Loading…", "Cargando…")}</p></div>`;
+    const loadingText = i18nFor(ctx).S("Loading…", "Cargando…");
+    root.innerHTML = document.documentElement.dataset.bcVt === "on" && route.view === "city-path" ? storyLoadingHTML(loadingText) : `<div class="panel route-loading" role="status"><p>${loadingText}</p></div>`;
   }
   const fk = keepFocus ? focusKey(document.activeElement) : null;
   let out;

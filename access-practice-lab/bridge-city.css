@@ -274,3 +274,29 @@
     .bc-map-list { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
   }
 }
+/* G5 polish: Bridge City page changes slide like the Museum's, only when a View Transition is started (never under reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .bc-vt::view-transition-old(root) { animation: bc-vt-out 160ms ease-in both; }
+  .bc-vt::view-transition-new(root) { animation: bc-vt-in 240ms ease-out both; }
+}
+@keyframes bc-vt-out { to { opacity: 0; transform: translateX(-12px); } }
+@keyframes bc-vt-in { from { opacity: 0; transform: translateX(12px); } }
+
+/* G5: festivals, greeting wall, characters that grow. Palette: navy, teal, warm white, amber. */
+.bc-fest { margin: 0 0 1rem; padding: .75rem 1rem; border: 3px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-subtle, var(--surface)); }
+.bc-fest h2 { margin: 0 0 .5rem; }
+.bc-fest-decor { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 960 / 560; pointer-events: none; }
+.bc-fest-decor svg, .bc-fest-hero svg { display: block; width: 100%; height: auto; }
+.bc-fest-hero { margin: .5rem 0; }
+.bc-fest-list { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.bc-fest-list a { display: flex; justify-content: space-between; gap: 1rem; min-height: 44px; align-items: center; padding: .5rem .75rem; border: 2px solid var(--border-strong); border-radius: var(--radius); }
+.bc-greetings { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.bc-greeting { padding: .75rem 1rem; border: 2px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); }
+.bc-greeting-text { margin: 0; font-size: 1.75rem; font-weight: 700; }
+.bc-grow-friend { margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 2px solid var(--border); }
+.bc-grow-row { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; align-items: end; }
+.bc-grow-row li { display: grid; justify-items: center; gap: .25rem; text-align: center; padding: .25rem; border-radius: var(--radius); }
+.bc-grow-row li.is-here { outline: 3px solid var(--teal, #1FA6A2); outline-offset: 2px; }
+.bc-grow-art { width: 100%; max-width: 6rem; height: auto; }
+.bc-grow-jobs { padding-left: 1.2rem; }
+@media (max-width: 480px) { .bc-grow-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bc-greeting-text { font-size: 1.5rem; } }

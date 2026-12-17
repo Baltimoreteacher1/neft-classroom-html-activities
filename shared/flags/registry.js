@@ -1290,6 +1290,51 @@ const registry = {
       sendsStudentContent: false,
       requires: ["season_path"],
     },
+    {
+      key: "memorable_festivals",
+      description:
+        "Bridge City festivals: an authored, reviewed calendar across the year. Near a festival the city wears its decorations, and each festival has a short story and a greeting wall. Greetings show only when they cite a source and carry a written review note. Everything stays on the device. Off: the city shows no festival.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5/festival/lunar-new-year?pilot=pilot-path, read the story, and confirm every greeting on the wall names its source.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "memorable_growing_characters",
+      description:
+        "Bridge City characters that grow: the friends are older in each higher band, drawn from the series bibles, and a learner who moves up a band gets a short remember-me story. Moving up is read from this device's own record. Off: no growth page and no remember-me story.",
+      teacherTest:
+        "Open /access-practice-lab/path/6-8/remember?pilot=pilot-path and confirm the friends look older than in grades 4 to 5 and the story plays.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "memorable_polish",
+      description:
+        "Bridge City craft polish: pages slide into each other with a View Transition where the browser has one (never under reduced motion), each district has a short sound motif that plays only when the learner has turned sound on, and loading shows a drawn story picture. Off: plain page changes, no motif, plain loading text.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5?pilot=pilot-path with sound off and confirm no sound plays when you open a district.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
   ],
 };
 

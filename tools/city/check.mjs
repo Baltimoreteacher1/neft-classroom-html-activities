@@ -46,7 +46,7 @@ const BANNED =
   /\b(WIDA|ACCESS score|level \d|streaks?|perfect|\d+ points|leaderboard|hurry|quick!)\b/i;
 
 /** Every rule for one episode. Returns a list of problems. */
-export function checkEpisode(ep, { road = null } = {}) {
+export function checkEpisode(ep, { road = null, standalone = false } = {}) {
   const bad = [];
   const say = (m) => bad.push(m);
   const pair = (p, where, { quote = false } = {}) => {
@@ -66,8 +66,10 @@ export function checkEpisode(ep, { road = null } = {}) {
   const lim = LIMIT[ep.band];
   if (!lim) return [`unknown band ${ep.band}`];
   const n = (ep.season - 1) * PER_SEASON + ep.n;
-  if (ep.id !== epId(n)) say(`id ${ep.id} does not match season ${ep.season}, n ${ep.n}`);
-  if (ep.week !== weekOf(n)) say(`week ${ep.week} should be ${weekOf(n)}`);
+  // A standalone episode (a festival or a "remember me?" story) sits outside the 60-episode Path, so it has no Path id or week.
+  if (!standalone && ep.id !== epId(n))
+    say(`id ${ep.id} does not match season ${ep.season}, n ${ep.n}`);
+  if (!standalone && ep.week !== weekOf(n)) say(`week ${ep.week} should be ${weekOf(n)}`);
   pair(ep.title, "title");
   pair(ep.sum, "sum");
   if (!KLUS.includes(ep.klu)) say(`klu "${ep.klu}"`);

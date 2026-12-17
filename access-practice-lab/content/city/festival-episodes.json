@@ -1,0 +1,2475 @@
+{
+ "lunar-new-year": {
+  "id": "lunar-new-year",
+  "band": "k-1",
+  "title": [
+   "Red lanterns at the market",
+   "Faroles rojos en el mercado"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "market",
+    "time": "day",
+    "cast": [
+     [
+      "nia",
+      "point"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "flag"
+    ],
+    "alt": [
+     "Nia points at red lanterns over the market. Tilo looks up.",
+     "Nia señala faroles rojos sobre el mercado. Tilo mira hacia arriba."
+    ],
+    "t": [
+     "The market has red lanterns today.",
+     "Hoy el mercado tiene faroles rojos."
+    ]
+   },
+   {
+    "at": "market",
+    "time": "day",
+    "cast": [
+     [
+      "mateo",
+      "talk"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "sign"
+    ],
+    "alt": [
+     "Mateo reads a sign by a stall. Nia listens.",
+     "Mateo lee un letrero junto a un puesto. Nia escucha."
+    ],
+    "t": [
+     "Mateo reads the sign by the stall.",
+     "Mateo lee el letrero del puesto."
+    ],
+    "say": [
+     "mateo",
+     "It is Lunar New Year. Families clean and hang red paper.",
+     "Es el Año Nuevo Lunar. Las familias limpian y cuelgan papel rojo."
+    ]
+   },
+   {
+    "at": "market",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "nia",
+      "point"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "Nia points at a stall with one lantern on the ground. Tilo thinks.",
+     "Nia señala un puesto con un farol en el suelo. Tilo piensa."
+    ],
+    "t": [
+     "A neighbor needs help with the last lantern.",
+     "Un vecino necesita ayuda con el último farol."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "Lanterns go up at four. Come and help hang them.",
+    "Los faroles se cuelgan a las cuatro. Ven a ayudar."
+   ],
+   "ask": [
+    "When do the lanterns go up?",
+    "¿A qué hora se cuelgan los faroles?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "At four",
+      "A las cuatro"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "At five",
+      "A las cinco"
+     ],
+     "hint": [
+      "Read the sign again. Look for the number.",
+      "Lee el letrero otra vez. Busca el número."
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "At six",
+      "A las seis"
+     ],
+     "hint": [
+      "That is not the number on the sign. Read it again.",
+      "Ese no es el número del letrero. Léelo otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find the number on the sign.",
+    "Busca el número en el letrero."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to the neighbor?",
+    "¿Qué le dices al vecino?"
+   ],
+   "hint": [
+    "Say something kind and offer to help.",
+    "Di algo amable y ofrece ayuda."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Happy Lunar New Year! I can hang a lantern.",
+      "¡Feliz Año Nuevo Lunar! Yo puedo colgar un farol."
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "Hello.",
+      "Hola."
+     ],
+     "q": "weak",
+     "hint": [
+      "A kind hello is a start. Can you offer to help?",
+      "Un saludo amable es un comienzo. ¿Puedes ofrecer ayuda?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "market",
+    "time": "day",
+    "cast": [
+     [
+      "nia",
+      "cheer"
+     ],
+     [
+      "tilo",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "Nia and Tilo cheer as you hang the last lantern.",
+     "Nia y Tilo celebran cuando cuelgas el último farol."
+    ],
+    "t": [
+     "The neighbor smiles. You hang the last lantern.",
+     "El vecino sonríe. Cuelgas el último farol."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "market",
+    "time": "day",
+    "cast": [
+     [
+      "nia",
+      "stand"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "Nia hangs the lantern while the neighbor nods.",
+     "Nia cuelga el farol mientras el vecino asiente."
+    ],
+    "t": [
+     "The neighbor nods. Nia hangs the lantern.",
+     "El vecino asiente. Nia cuelga el farol."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "market",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "flag"
+    ],
+    "alt": [
+     "The market glows red in the evening. Tilo and Mateo wave.",
+     "El mercado brilla en rojo al atardecer. Tilo y Mateo saludan."
+    ],
+    "t": [
+     "The market glows red. What is on the next street?",
+     "El mercado brilla en rojo. ¿Qué hay en la próxima calle?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "lantern",
+    "es": "farol",
+    "def": [
+     "a light in a paper case",
+     "una luz dentro de un envoltorio de papel"
+    ],
+    "pic": "lantern",
+    "ex": "The lantern is red."
+   },
+   {
+    "w": "neighbor",
+    "es": "vecino",
+    "def": [
+     "a person who lives near you",
+     "una persona que vive cerca de ti"
+    ],
+    "ex": "My neighbor says hello."
+   },
+   {
+    "w": "hang",
+    "es": "colgar",
+    "def": [
+     "to put up high so it does not touch the ground",
+     "poner algo en alto para que no toque el suelo"
+    ],
+    "ex": "We hang the lights."
+   }
+  ],
+  "home": {
+   "q": [
+    "What do you hang up at home for a special day?",
+    "¿Qué cuelgas en casa para un día especial?"
+   ],
+   "frame": "We hang ___."
+  },
+  "item": "lantern",
+  "sum": [
+   "Red lanterns go up at the market. You help a neighbor hang the last one.",
+   "Los faroles rojos se cuelgan en el mercado. Ayudas a un vecino a colgar el último."
+  ]
+ },
+ "mid-autumn": {
+  "id": "mid-autumn",
+  "band": "k-1",
+  "title": [
+   "The moon walk",
+   "El paseo de la luna"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "park",
+    "time": "night",
+    "cast": [
+     [
+      "amara",
+      "point"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "Amara points at the full moon over the park. Tilo looks up.",
+     "Amara señala la luna llena sobre el parque. Tilo mira hacia arriba."
+    ],
+    "t": [
+     "The moon is big and round tonight.",
+     "Esta noche la luna es grande y redonda."
+    ]
+   },
+   {
+    "at": "park",
+    "time": "night",
+    "cast": [
+     [
+      "mateo",
+      "talk"
+     ],
+     [
+      "amara",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "Mateo reads a sign by the path. Amara listens.",
+     "Mateo lee un letrero junto al camino. Amara escucha."
+    ],
+    "t": [
+     "Mateo reads the sign by the path.",
+     "Mateo lee el letrero del camino."
+    ],
+    "say": [
+     "mateo",
+     "It is the Mid-Autumn Festival. People walk and watch the moon.",
+     "Es el Festival del Medio Otoño. La gente camina y mira la luna."
+    ]
+   },
+   {
+    "at": "park",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "amara",
+      "point"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "Amara points at a family with one extra lantern. Tilo thinks.",
+     "Amara señala a una familia con un farol de sobra. Tilo piensa."
+    ],
+    "t": [
+     "A family has one lantern to share.",
+     "Una familia tiene un farol para compartir."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "Moon walk at seven. Bring a lantern.",
+    "Paseo de la luna a las siete. Trae un farol."
+   ],
+   "ask": [
+    "What do you bring to the walk?",
+    "¿Qué llevas al paseo?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "A lantern",
+      "Un farol"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "A kite",
+      "Una cometa"
+     ],
+     "hint": [
+      "Read the sign again. What does it ask for?",
+      "Lee el letrero otra vez. ¿Qué pide?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "A bucket",
+      "Un balde"
+     ],
+     "hint": [
+      "That is not on the sign. Read it again.",
+      "Eso no está en el letrero. Léelo otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find the thing the sign asks you to bring.",
+    "Busca lo que el letrero te pide traer."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to a neighbor?",
+    "¿Qué le dices a un vecino?"
+   ],
+   "hint": [
+    "Say something kind and ask to join.",
+    "Di algo amable y pide unirte."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Happy Mid-Autumn Festival! May I walk with you?",
+      "¡Feliz Festival del Medio Otoño! ¿Puedo caminar con ustedes?"
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "Yes.",
+      "Sí."
+     ],
+     "q": "weak",
+     "hint": [
+      "Good start. Can you ask to join them?",
+      "Buen comienzo. ¿Puedes pedir unirte a ellos?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "park",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "nia",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The family smiles. You carry the extra lantern.",
+     "La familia sonríe. Llevas el farol de sobra."
+    ],
+    "t": [
+     "The family smiles. You carry the extra lantern.",
+     "La familia sonríe. Llevas el farol de sobra."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "park",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The family nods. Amara carries the extra lantern.",
+     "La familia asiente. Amara lleva el farol de sobra."
+    ],
+    "t": [
+     "The family nods. Amara carries the extra lantern.",
+     "La familia asiente. Amara lleva el farol de sobra."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "park",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "The path glows under the moon. Who walks with us next?",
+     "El camino brilla bajo la luna. ¿Quién camina con nosotros después?"
+    ],
+    "t": [
+     "The path glows under the moon. Who walks with us next?",
+     "El camino brilla bajo la luna. ¿Quién camina con nosotros después?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "moon",
+    "es": "luna",
+    "def": [
+     "the big light in the night sky",
+     "la gran luz del cielo de noche"
+    ],
+    "pic": "star",
+    "ex": "The moon is round."
+   },
+   {
+    "w": "walk",
+    "es": "caminar",
+    "def": [
+     "to move on your feet",
+     "moverse con los pies"
+    ],
+    "ex": "We walk in the park."
+   },
+   {
+    "w": "share",
+    "es": "compartir",
+    "def": [
+     "to give some to someone else",
+     "dar una parte a otra persona"
+    ],
+    "ex": "I share my lantern."
+   }
+  ],
+  "home": {
+   "q": [
+    "What do you like to look at in the night sky?",
+    "¿Qué te gusta mirar en el cielo de noche?"
+   ],
+   "frame": "I look at ___."
+  },
+  "item": "star",
+  "sum": [
+   "Families walk under the full moon. You join a family and carry a lantern.",
+   "Las familias caminan bajo la luna llena. Te unes a una familia y llevas un farol."
+  ]
+ },
+ "dia-de-muertos": {
+  "id": "dia-de-muertos",
+  "band": "k-1",
+  "title": [
+   "The table of flowers",
+   "La mesa de flores"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "linh",
+      "stand"
+     ]
+    ],
+    "props": [
+     "flower",
+     "lantern"
+    ],
+    "alt": [
+     "Linh and Tilo stand by a long table of flowers in the plaza.",
+     "Linh y Tilo están junto a una mesa larga de flores en la plaza."
+    ],
+    "t": [
+     "The plaza has a long table of flowers.",
+     "La plaza tiene una mesa larga de flores."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "nia",
+      "talk"
+     ],
+     [
+      "linh",
+      "stand"
+     ]
+    ],
+    "props": [
+     "flower"
+    ],
+    "alt": [
+     "Nia reads a sign at the end of the table. Linh listens.",
+     "Nia lee un letrero al final de la mesa. Linh escucha."
+    ],
+    "t": [
+     "Nia reads the sign at the table.",
+     "Nia lee el letrero de la mesa."
+    ],
+    "say": [
+     "nia",
+     "On November 1 and 2, people remember family who have died.",
+     "El 1 y el 2 de noviembre, la gente recuerda a su familia que ya murió."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "nia",
+      "point"
+     ]
+    ],
+    "props": [
+     "flower",
+     "lantern"
+    ],
+    "alt": [
+     "Nia points at a woman placing a photo among the flowers. Tilo thinks.",
+     "Nia señala a una mujer que pone una foto entre las flores. Tilo piensa."
+    ],
+    "t": [
+     "A neighbor puts down a photo and a flower.",
+     "Una vecina deja una foto y una flor."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "Bring a flower or a photo. The table is open until noon.",
+    "Trae una flor o una foto. La mesa está abierta hasta el mediodía."
+   ],
+   "ask": [
+    "Until when is the table open?",
+    "¿Hasta cuándo está abierta la mesa?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Until noon",
+      "Hasta el mediodía"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "Until night",
+      "Hasta la noche"
+     ],
+     "hint": [
+      "Read the sign again. Look for the time.",
+      "Lee el letrero otra vez. Busca la hora."
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "Until morning",
+      "Hasta la mañana"
+     ],
+     "hint": [
+      "That is not on the sign. Read it again.",
+      "Eso no está en el letrero. Léelo otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find the time on the sign.",
+    "Busca la hora en el letrero."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to a neighbor?",
+    "¿Qué le dices a un vecino?"
+   ],
+   "hint": [
+    "Be gentle. Ask before you put a flower down.",
+    "Sé amable. Pregunta antes de dejar una flor."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "May I put a flower on the table?",
+      "¿Puedo dejar una flor en la mesa?"
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "A flower.",
+      "Una flor."
+     ],
+     "q": "weak",
+     "hint": [
+      "Be gentle. Can you ask if you may?",
+      "Sé amable. ¿Puedes preguntar si puedes?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "nia",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "flower"
+    ],
+    "alt": [
+     "The neighbor nods. You put a flower on the table.",
+     "La vecina asiente. Dejas una flor en la mesa."
+    ],
+    "t": [
+     "The neighbor nods. You put a flower on the table.",
+     "La vecina asiente. Dejas una flor en la mesa."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "flower"
+    ],
+    "alt": [
+     "The neighbor nods. Linh puts the flower on the table.",
+     "La vecina asiente. Linh deja la flor en la mesa."
+    ],
+    "t": [
+     "The neighbor nods. Linh puts the flower on the table.",
+     "La vecina asiente. Linh deja la flor en la mesa."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "flower",
+     "lantern"
+    ],
+    "alt": [
+     "The table is full of color. Who will you remember tomorrow?",
+     "La mesa está llena de color. ¿A quién vas a recordar mañana?"
+    ],
+    "t": [
+     "The table is full of color. Who will you remember tomorrow?",
+     "La mesa está llena de color. ¿A quién vas a recordar mañana?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "flower",
+    "es": "flor",
+    "def": [
+     "a colorful part of a plant",
+     "la parte colorida de una planta"
+    ],
+    "pic": "flower",
+    "ex": "The flower is yellow."
+   },
+   {
+    "w": "remember",
+    "es": "recordar",
+    "def": [
+     "to keep someone or something in your mind",
+     "guardar a alguien o algo en la mente"
+    ],
+    "ex": "I remember my aunt."
+   },
+   {
+    "w": "table",
+    "es": "mesa",
+    "def": [
+     "a flat top on legs where people put things",
+     "una superficie plana con patas donde se ponen cosas"
+    ],
+    "ex": "The table is long."
+   }
+  ],
+  "home": {
+   "q": [
+    "Who do you remember with a smile?",
+    "¿A quién recuerdas con una sonrisa?"
+   ],
+   "frame": "I remember ___."
+  },
+  "item": "flower",
+  "sum": [
+   "Neighbors put flowers and photos on a long table. You ask first and leave a flower.",
+   "Los vecinos dejan flores y fotos en una mesa larga. Preguntas primero y dejas una flor."
+  ]
+ },
+ "diwali": {
+  "id": "diwali",
+  "band": "k-1",
+  "title": [
+   "Lamps in the plaza",
+   "Lámparas en la plaza"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "mateo",
+      "point"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "Mateo points at small lamps along the plaza. Tilo looks.",
+     "Mateo señala lámparas pequeñas a lo largo de la plaza. Tilo mira."
+    ],
+    "t": [
+     "Small lamps shine along the plaza.",
+     "Pequeñas lámparas brillan a lo largo de la plaza."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "amara",
+      "talk"
+     ],
+     [
+      "mateo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "Amara reads a sign by the flowers. Mateo listens.",
+     "Amara lee un letrero junto a las flores. Mateo escucha."
+    ],
+    "t": [
+     "Amara reads the sign by the flowers.",
+     "Amara lee el letrero de las flores."
+    ],
+    "say": [
+     "amara",
+     "It is Diwali, the festival of lights. Many families light lamps.",
+     "Es Diwali, la fiesta de las luces. Muchas familias encienden lámparas."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "mateo",
+      "point"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "Mateo points at a family lighting one more lamp. Tilo thinks.",
+     "Mateo señala a una familia que enciende una lámpara más. Tilo piensa."
+    ],
+    "t": [
+     "A family lights one more lamp.",
+     "Una familia enciende una lámpara más."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "Lamps are lit at dusk. Everyone is welcome.",
+    "Las lámparas se encienden al anochecer. Todos son bienvenidos."
+   ],
+   "ask": [
+    "When are the lamps lit?",
+    "¿Cuándo se encienden las lámparas?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "At dusk",
+      "Al anochecer"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "At noon",
+      "Al mediodía"
+     ],
+     "hint": [
+      "Read the sign again. Look for the time.",
+      "Lee el letrero otra vez. Busca el momento del día."
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "At breakfast",
+      "En el desayuno"
+     ],
+     "hint": [
+      "That is not on the sign. Read it again.",
+      "Eso no está en el letrero. Léelo otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find when the lamps are lit.",
+    "Busca cuándo se encienden las lámparas."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to a neighbor?",
+    "¿Qué le dices a un vecino?"
+   ],
+   "hint": [
+    "Say something kind and ask if you may watch.",
+    "Di algo amable y pregunta si puedes mirar."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Shubh Deepavali! May I watch the lamps with you?",
+      "¡Shubh Deepavali! ¿Puedo mirar las lámparas con ustedes?"
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "Nice lamps.",
+      "Qué lindas lámparas."
+     ],
+     "q": "weak",
+     "hint": [
+      "Kind words. Can you ask if you may watch?",
+      "Palabras amables. ¿Puedes preguntar si puedes mirar?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "nia",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The family smiles. You watch the lamps with them.",
+     "La familia sonríe. Miras las lámparas con ellos."
+    ],
+    "t": [
+     "The family smiles. You watch the lamps with them.",
+     "La familia sonríe. Miras las lámparas con ellos."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The family smiles. Mateo watches the lamps alone.",
+     "La familia sonríe. Mateo mira las lámparas solo."
+    ],
+    "t": [
+     "The family smiles. Mateo watches the lamps alone.",
+     "La familia sonríe. Mateo mira las lámparas solo."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "The plaza shines. What else makes light at night?",
+     "La plaza brilla. ¿Qué más da luz de noche?"
+    ],
+    "t": [
+     "The plaza shines. What else makes light at night?",
+     "La plaza brilla. ¿Qué más da luz de noche?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "lamp",
+    "es": "lámpara",
+    "def": [
+     "a small light you can carry",
+     "una luz pequeña que puedes llevar"
+    ],
+    "pic": "lantern",
+    "ex": "The lamp is warm."
+   },
+   {
+    "w": "welcome",
+    "es": "bienvenido",
+    "def": [
+     "glad that someone has come",
+     "contento de que alguien haya llegado"
+    ],
+    "ex": "You are welcome here."
+   },
+   {
+    "w": "light",
+    "es": "luz",
+    "def": [
+     "what lets you see in the dark",
+     "lo que te deja ver en la oscuridad"
+    ],
+    "ex": "I light the lamp."
+   }
+  ],
+  "home": {
+   "q": [
+    "What gives light in your home at night?",
+    "¿Qué da luz en tu casa de noche?"
+   ],
+   "frame": "We use a ___."
+  },
+  "item": "lantern",
+  "sum": [
+   "Families light lamps at dusk. You are welcome to watch with them.",
+   "Las familias encienden lámparas al anochecer. Eres bienvenido a mirar con ellas."
+  ]
+ },
+ "thanksgiving": {
+  "id": "thanksgiving",
+  "band": "k-1",
+  "title": [
+   "Dinner at the long table",
+   "La cena en la mesa larga"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "kitchen",
+    "time": "day",
+    "cast": [
+     [
+      "rosa",
+      "stand"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "apple",
+     "basket"
+    ],
+    "alt": [
+     "Doña Rosa and Tilo stand in the busy kitchen.",
+     "Doña Rosa y Tilo están en la cocina llena de gente."
+    ],
+    "t": [
+     "The kitchen smells like warm bread.",
+     "La cocina huele a pan caliente."
+    ]
+   },
+   {
+    "at": "kitchen",
+    "time": "day",
+    "cast": [
+     [
+      "yusuf",
+      "talk"
+     ],
+     [
+      "rosa",
+      "stand"
+     ]
+    ],
+    "props": [
+     "apple"
+    ],
+    "alt": [
+     "Yusuf reads a note on the wall. Doña Rosa listens.",
+     "Yusuf lee una nota en la pared. Doña Rosa escucha."
+    ],
+    "t": [
+     "Yusuf reads the note on the wall.",
+     "Yusuf lee la nota de la pared."
+    ],
+    "say": [
+     "yusuf",
+     "It is Thanksgiving. Many families share a meal and say thanks.",
+     "Es el Día de Acción de Gracias. Muchas familias comparten una comida y dan las gracias."
+    ]
+   },
+   {
+    "at": "kitchen",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "yusuf",
+      "point"
+     ]
+    ],
+    "props": [
+     "apple",
+     "basket"
+    ],
+    "alt": [
+     "Yusuf points at an empty table. Tilo thinks.",
+     "Yusuf señala una mesa vacía. Tilo piensa."
+    ],
+    "t": [
+     "The long table still has room.",
+     "La mesa larga todavía tiene lugar."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "Bring a dish to share. Dinner is at five.",
+    "Trae un plato para compartir. La cena es a las cinco."
+   ],
+   "ask": [
+    "What do you bring?",
+    "¿Qué traes?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "A dish to share",
+      "Un plato para compartir"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "A big chair",
+      "Una silla grande"
+     ],
+     "hint": [
+      "Read the note again. What does it ask for?",
+      "Lee la nota otra vez. ¿Qué pide?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "A map",
+      "Un mapa"
+     ],
+     "hint": [
+      "That is not on the note. Read it again.",
+      "Eso no está en la nota. Léela otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find what the note asks you to bring.",
+    "Busca lo que la nota te pide traer."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to a neighbor?",
+    "¿Qué le dices a un vecino?"
+   ],
+   "hint": [
+    "Say thanks and tell what you can bring.",
+    "Da las gracias y di qué puedes traer."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Thank you for inviting us. I can bring bread.",
+      "Gracias por invitarnos. Yo puedo traer pan."
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "Thanks.",
+      "Gracias."
+     ],
+     "q": "weak",
+     "hint": [
+      "Good manners. Can you say what you bring?",
+      "Buenos modales. ¿Puedes decir qué traes?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "kitchen",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "nia",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "apple"
+    ],
+    "alt": [
+     "Doña Rosa smiles. You set the bread on the table.",
+     "Doña Rosa sonríe. Pones el pan en la mesa."
+    ],
+    "t": [
+     "Doña Rosa smiles. You set the bread on the table.",
+     "Doña Rosa sonríe. Pones el pan en la mesa."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "kitchen",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "apple"
+    ],
+    "alt": [
+     "Doña Rosa smiles. Yusuf sets a dish on the table.",
+     "Doña Rosa sonríe. Yusuf pone un plato en la mesa."
+    ],
+    "t": [
+     "Doña Rosa smiles. Yusuf sets a dish on the table.",
+     "Doña Rosa sonríe. Yusuf pone un plato en la mesa."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "kitchen",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "apple",
+     "basket"
+    ],
+    "alt": [
+     "The table is full. Who sits next to you tomorrow?",
+     "La mesa está llena. ¿Quién se sienta a tu lado mañana?"
+    ],
+    "t": [
+     "The table is full. Who sits next to you tomorrow?",
+     "La mesa está llena. ¿Quién se sienta a tu lado mañana?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "share",
+    "es": "compartir",
+    "def": [
+     "to give some to someone else",
+     "dar una parte a otra persona"
+    ],
+    "ex": "We share the bread."
+   },
+   {
+    "w": "dinner",
+    "es": "cena",
+    "def": [
+     "the big meal at the end of the day",
+     "la comida grande al final del día"
+    ],
+    "pic": "bread",
+    "ex": "Dinner is warm."
+   },
+   {
+    "w": "thanks",
+    "es": "gracias",
+    "def": [
+     "words that tell someone you are glad",
+     "palabras que dicen a alguien que estás contento"
+    ],
+    "ex": "We say thanks."
+   }
+  ],
+  "home": {
+   "q": [
+    "What food does your family share?",
+    "¿Qué comida comparte tu familia?"
+   ],
+   "frame": "We share ___."
+  },
+  "item": "basket",
+  "sum": [
+   "Families share a meal. You say thank you and bring bread for the long table.",
+   "Las familias comparten una comida. Das las gracias y traes pan para la mesa larga."
+  ]
+ },
+ "hanukkah": {
+  "id": "hanukkah",
+  "band": "k-1",
+  "title": [
+   "One light each night",
+   "Una luz cada noche"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "plaza",
+    "time": "night",
+    "cast": [
+     [
+      "linh",
+      "point"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "Linh points at a row of small lights in a window. Tilo looks.",
+     "Linh señala una fila de luces pequeñas en una ventana. Tilo mira."
+    ],
+    "t": [
+     "A window shows a row of small lights.",
+     "Una ventana muestra una fila de luces pequeñas."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "night",
+    "cast": [
+     [
+      "bell",
+      "talk"
+     ],
+     [
+      "linh",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "Mayor Bell reads a sign near the window. Linh listens.",
+     "La alcaldesa Bell lee un letrero junto a la ventana. Linh escucha."
+    ],
+    "t": [
+     "The mayor reads the sign.",
+     "La alcaldesa lee el letrero."
+    ],
+    "say": [
+     "bell",
+     "This is Hanukkah, an eight-day holiday. Families add a light each night.",
+     "Esta es Janucá, una fiesta de ocho días. Las familias suman una luz cada noche."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "linh",
+      "point"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "Linh points at a boy lighting the newest light. Tilo thinks.",
+     "Linh señala a un niño que enciende la luz más nueva. Tilo piensa."
+    ],
+    "t": [
+     "A boy lights the newest light.",
+     "Un niño enciende la luz más nueva."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "A new light each night. Eight nights in all.",
+    "Una luz nueva cada noche. Son ocho noches en total."
+   ],
+   "ask": [
+    "How many nights are there?",
+    "¿Cuántas noches hay?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Eight",
+      "Ocho"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "Five",
+      "Cinco"
+     ],
+     "hint": [
+      "Read the sign again. Look for the number.",
+      "Lee el letrero otra vez. Busca el número."
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "Ten",
+      "Diez"
+     ],
+     "hint": [
+      "That is not the number on the sign. Read it again.",
+      "Ese no es el número del letrero. Léelo otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find the number of nights on the sign.",
+    "Busca el número de noches en el letrero."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to a neighbor?",
+    "¿Qué le dices a un vecino?"
+   ],
+   "hint": [
+    "Say something kind and ask if you may watch.",
+    "Di algo amable y pregunta si puedes mirar."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Happy Hanukkah! May I watch the lights with you?",
+      "¡Feliz Janucá! ¿Puedo mirar las luces con ustedes?"
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "Nice lights.",
+      "Qué lindas luces."
+     ],
+     "q": "weak",
+     "hint": [
+      "Kind words. Can you ask if you may watch?",
+      "Palabras amables. ¿Puedes preguntar si puedes mirar?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "plaza",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "nia",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The boy smiles. You watch the lights with him.",
+     "El niño sonríe. Miras las luces con él."
+    ],
+    "t": [
+     "The boy smiles. You watch the lights with him.",
+     "El niño sonríe. Miras las luces con él."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "plaza",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The boy smiles. Linh watches the lights alone.",
+     "El niño sonríe. Linh mira las luces sola."
+    ],
+    "t": [
+     "The boy smiles. Linh watches the lights alone.",
+     "El niño sonríe. Linh mira las luces sola."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "plaza",
+    "time": "night",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "star"
+    ],
+    "alt": [
+     "The window glows. How many lights tomorrow?",
+     "La ventana brilla. ¿Cuántas luces habrá mañana?"
+    ],
+    "t": [
+     "The window glows. How many lights tomorrow?",
+     "La ventana brilla. ¿Cuántas luces habrá mañana?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "night",
+    "es": "noche",
+    "def": [
+     "the dark part of the day",
+     "la parte oscura del día"
+    ],
+    "ex": "The night is quiet."
+   },
+   {
+    "w": "window",
+    "es": "ventana",
+    "def": [
+     "an opening in a wall with glass in it",
+     "una abertura en la pared con un vidrio"
+    ],
+    "ex": "The window is bright."
+   },
+   {
+    "w": "light",
+    "es": "luz",
+    "def": [
+     "what lets you see in the dark",
+     "lo que te deja ver en la oscuridad"
+    ],
+    "pic": "bulb",
+    "ex": "The light is small."
+   }
+  ],
+  "home": {
+   "q": [
+    "What do you see in a window at night?",
+    "¿Qué ves en una ventana de noche?"
+   ],
+   "frame": "I see ___."
+  },
+  "item": "bulb",
+  "sum": [
+   "A window shows a new light each night for eight nights. You ask and watch with a neighbor.",
+   "Una ventana muestra una luz nueva cada noche durante ocho noches. Preguntas y miras con un vecino."
+  ]
+ },
+ "kwanzaa": {
+  "id": "kwanzaa",
+  "band": "k-1",
+  "title": [
+   "Seven days, seven names",
+   "Siete días, siete nombres"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "library",
+    "time": "evening",
+    "cast": [
+     [
+      "haddad",
+      "stand"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "basket"
+    ],
+    "alt": [
+     "Ms. Haddad and Tilo stand by a table of fruit and books.",
+     "La señora Haddad y Tilo están junto a una mesa con frutas y libros."
+    ],
+    "t": [
+     "The library has a table of fruit and books.",
+     "La biblioteca tiene una mesa con frutas y libros."
+    ]
+   },
+   {
+    "at": "library",
+    "time": "evening",
+    "cast": [
+     [
+      "amara",
+      "talk"
+     ],
+     [
+      "haddad",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "Amara reads a card on the table. Ms. Haddad listens.",
+     "Amara lee una tarjeta de la mesa. La señora Haddad escucha."
+    ],
+    "t": [
+     "Amara reads the card.",
+     "Amara lee la tarjeta."
+    ],
+    "say": [
+     "amara",
+     "Kwanzaa is from December 26 to January 1. Each day has a name.",
+     "Kwanzaa va del 26 de diciembre al 1 de enero. Cada día tiene un nombre."
+    ]
+   },
+   {
+    "at": "library",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "amara",
+      "point"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "basket"
+    ],
+    "alt": [
+     "Amara points at a girl holding a candle. Tilo thinks.",
+     "Amara señala a una niña con una vela. Tilo piensa."
+    ],
+    "t": [
+     "A girl holds a candle for today.",
+     "Una niña sostiene una vela para hoy."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "Kwanzaa has seven days. Each day has its own name.",
+    "Kwanzaa tiene siete días. Cada día tiene su propio nombre."
+   ],
+   "ask": [
+    "How many days does Kwanzaa have?",
+    "¿Cuántos días tiene Kwanzaa?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Seven",
+      "Siete"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "Five",
+      "Cinco"
+     ],
+     "hint": [
+      "Read the card again. Look for the number.",
+      "Lee la tarjeta otra vez. Busca el número."
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "Ten",
+      "Diez"
+     ],
+     "hint": [
+      "That is not the number on the card. Read it again.",
+      "Ese no es el número de la tarjeta. Léelo otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find the number of days on the card.",
+    "Busca el número de días en la tarjeta."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to a neighbor?",
+    "¿Qué le dices a un vecino?"
+   ],
+   "hint": [
+    "Say the daily greeting and ask a question.",
+    "Di el saludo del día y haz una pregunta."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Habari gani? What is the name of today?",
+      "Habari gani? ¿Cómo se llama el día de hoy?"
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "What day is it?",
+      "¿Qué día es?"
+     ],
+     "q": "weak",
+     "hint": [
+      "A good question. Can you start with the greeting?",
+      "Una buena pregunta. ¿Puedes empezar con el saludo?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "library",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "nia",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The girl answers. You learn the name of the day.",
+     "La niña responde. Aprendes el nombre del día."
+    ],
+    "t": [
+     "The girl answers. You learn the name of the day.",
+     "La niña responde. Aprendes el nombre del día."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "library",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "lantern"
+    ],
+    "alt": [
+     "The girl answers. Amara learns the name of the day.",
+     "La niña responde. Amara aprende el nombre del día."
+    ],
+    "t": [
+     "The girl answers. Amara learns the name of the day.",
+     "La niña responde. Amara aprende el nombre del día."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "library",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "lantern",
+     "basket"
+    ],
+    "alt": [
+     "The candles glow. What is the name of tomorrow?",
+     "Las velas brillan. ¿Cómo se llama el día de mañana?"
+    ],
+    "t": [
+     "The candles glow. What is the name of tomorrow?",
+     "Las velas brillan. ¿Cómo se llama el día de mañana?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "seven",
+    "es": "siete",
+    "def": [
+     "the number after six",
+     "el número que sigue después del seis"
+    ],
+    "ex": "We have seven days."
+   },
+   {
+    "w": "name",
+    "es": "nombre",
+    "def": [
+     "the word people call a thing",
+     "la palabra con que se llama a algo"
+    ],
+    "ex": "Each day has a name."
+   },
+   {
+    "w": "learn",
+    "es": "aprender",
+    "def": [
+     "to find out something new",
+     "descubrir algo nuevo"
+    ],
+    "ex": "I learn a new word."
+   }
+  ],
+  "home": {
+   "q": [
+    "What new thing did you learn this week?",
+    "¿Qué cosa nueva aprendiste esta semana?"
+   ],
+   "frame": "I learn ___."
+  },
+  "item": "basket",
+  "sum": [
+   "Kwanzaa has seven days, and each has a name. You say the greeting and ask for today's name.",
+   "Kwanzaa tiene siete días y cada uno tiene un nombre. Dices el saludo y preguntas el nombre de hoy."
+  ]
+ },
+ "eid-al-fitr": {
+  "id": "eid-al-fitr",
+  "band": "k-1",
+  "title": [
+   "Sweets for friends",
+   "Dulces para los amigos"
+  ],
+  "klu": "inform",
+  "domain": "Reading",
+  "open": [
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "yusuf",
+      "stand"
+     ],
+     [
+      "tilo",
+      "stand"
+     ]
+    ],
+    "props": [
+     "basket",
+     "bread"
+    ],
+    "alt": [
+     "Yusuf and Tilo stand by a table of sweets in the plaza.",
+     "Yusuf y Tilo están junto a una mesa de dulces en la plaza."
+    ],
+    "t": [
+     "The plaza has a table of sweets.",
+     "La plaza tiene una mesa de dulces."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "nia",
+      "talk"
+     ],
+     [
+      "yusuf",
+      "stand"
+     ]
+    ],
+    "props": [
+     "basket"
+    ],
+    "alt": [
+     "Nia reads a sign on the table. Yusuf listens.",
+     "Nia lee un letrero de la mesa. Yusuf escucha."
+    ],
+    "t": [
+     "Nia reads the sign on the table.",
+     "Nia lee el letrero de la mesa."
+    ]
+   },
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "think"
+     ],
+     [
+      "nia",
+      "point"
+     ]
+    ],
+    "props": [
+     "basket",
+     "bread"
+    ],
+    "alt": [
+     "Nia points at a man handing a plate to a friend. Tilo thinks.",
+     "Nia señala a un hombre que le pasa un plato a un amigo. Tilo piensa."
+    ],
+    "t": [
+     "A man hands a plate to a friend.",
+     "Un hombre le pasa un plato a un amigo."
+    ]
+   }
+  ],
+  "task": {
+   "type": "choose",
+   "text": [
+    "Families share sweets with friends. Come and visit at two.",
+    "Las familias comparten dulces con amigos. Vengan a visitar a las dos."
+   ],
+   "ask": [
+    "What do families share?",
+    "¿Qué comparten las familias?"
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Sweets",
+      "Dulces"
+     ],
+     "ok": true
+    },
+    {
+     "id": "b",
+     "t": [
+      "Maps",
+      "Mapas"
+     ],
+     "hint": [
+      "Read the sign again. What do families share?",
+      "Lee el letrero otra vez. ¿Qué comparten las familias?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "Shoes",
+      "Zapatos"
+     ],
+     "hint": [
+      "That is not on the sign. Read it again.",
+      "Eso no está en el letrero. Léelo otra vez."
+     ]
+    }
+   ],
+   "hint": [
+    "Find what families share on the sign.",
+    "Busca en el letrero lo que comparten las familias."
+   ]
+  },
+  "line": {
+   "mode": "choose",
+   "ask": [
+    "What do you say to a neighbor?",
+    "¿Qué le dices a un vecino?"
+   ],
+   "hint": [
+    "Say the greeting and say thanks.",
+    "Di el saludo y da las gracias."
+   ],
+   "options": [
+    {
+     "id": "a",
+     "t": [
+      "Eid Mubarak! Thank you for the sweets.",
+      "¡Eid Mubarak! Gracias por los dulces."
+     ],
+     "q": "strong"
+    },
+    {
+     "id": "b",
+     "t": [
+      "Thank you.",
+      "Gracias."
+     ],
+     "q": "weak",
+     "hint": [
+      "Good manners. Can you add the greeting?",
+      "Buenos modales. ¿Puedes añadir el saludo?"
+     ]
+    },
+    {
+     "id": "c",
+     "t": [
+      "I do not know.",
+      "No sé."
+     ],
+     "q": "off",
+     "hint": [
+      "Think of one kind thing to say.",
+      "Piensa en algo amable que decir."
+     ]
+    }
+   ]
+  },
+  "strong": [
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "nia",
+      "cheer"
+     ]
+    ],
+    "props": [
+     "basket"
+    ],
+    "alt": [
+     "The man smiles. You take a sweet and say thanks.",
+     "El hombre sonríe. Tomas un dulce y das las gracias."
+    ],
+    "t": [
+     "The man smiles. You take a sweet and say thanks.",
+     "El hombre sonríe. Tomas un dulce y das las gracias."
+    ]
+   }
+  ],
+  "weak": [
+   {
+    "at": "plaza",
+    "time": "day",
+    "cast": [
+     [
+      "tilo",
+      "stand"
+     ],
+     [
+      "nia",
+      "stand"
+     ]
+    ],
+    "props": [
+     "basket"
+    ],
+    "alt": [
+     "The man smiles. Yusuf takes a sweet and says thanks.",
+     "El hombre sonríe. Yusuf toma un dulce y da las gracias."
+    ],
+    "t": [
+     "The man smiles. Yusuf takes a sweet and says thanks.",
+     "El hombre sonríe. Yusuf toma un dulce y da las gracias."
+    ]
+   }
+  ],
+  "end": [
+   {
+    "at": "plaza",
+    "time": "evening",
+    "cast": [
+     [
+      "tilo",
+      "cheer"
+     ],
+     [
+      "mateo",
+      "wave"
+     ]
+    ],
+    "props": [
+     "basket",
+     "bread"
+    ],
+    "alt": [
+     "The plaza is full of friends. Whom will you visit tomorrow?",
+     "La plaza está llena de amigos. ¿A quién vas a visitar mañana?"
+    ],
+    "t": [
+     "The plaza is full of friends. Whom will you visit tomorrow?",
+     "La plaza está llena de amigos. ¿A quién vas a visitar mañana?"
+    ]
+   }
+  ],
+  "words": [
+   {
+    "w": "sweets",
+    "es": "dulces",
+    "def": [
+     "small foods with a lot of sugar",
+     "comidas pequeñas con mucho azúcar"
+    ],
+    "pic": "bread",
+    "ex": "The sweets are soft."
+   },
+   {
+    "w": "visit",
+    "es": "visitar",
+    "def": [
+     "to go and see someone",
+     "ir a ver a alguien"
+    ],
+    "ex": "We visit a friend."
+   },
+   {
+    "w": "friends",
+    "es": "amigos",
+    "def": [
+     "people you like and trust",
+     "personas que te caen bien y en quienes confías"
+    ],
+    "ex": "My friends smile."
+   }
+  ],
+  "home": {
+   "q": [
+    "Who do you visit on a special day?",
+    "¿A quién visitas en un día especial?"
+   ],
+   "frame": "I visit ___."
+  },
+  "item": "basket",
+  "sum": [
+   "Families share sweets with friends. You say the greeting and thank the host.",
+   "Las familias comparten dulces con amigos. Dices el saludo y le das las gracias al anfitrión."
+  ]
+ }
+}
