@@ -1,5 +1,6 @@
 /* Lantern Harbor (src/games/lantern-harbor.js). Site palette only: navy #17324D, teal #1FA6A2, off-white #F7F4EC,
-   amber #F2C15B, body #24323F, coral accents. Every control is at least 44px; the layout stacks below 900px. */
+   amber #F2C15B, body #24323F, coral accents. Every control is at least 44px; the layout stacks when the game area is under 760px wide (a container query, so a
+   sidebar on the page does not squeeze two columns into a narrow box). */
 .lh {
   --lh-navy: #17324d;
   --lh-teal: #1fa6a2;
@@ -10,6 +11,7 @@
   color: var(--lh-ink);
   display: grid;
   gap: 0.75rem;
+  container-type: inline-size;
 }
 .lh-sr {
   position: absolute !important;
@@ -100,7 +102,7 @@
   gap: 0.9rem;
   align-items: start;
 }
-@media (min-width: 900px) {
+@container (min-width: 760px) {
   .lh-main {
     grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
   }
@@ -122,7 +124,7 @@
   min-height: 240px;
   max-height: 62vh;
 }
-@media (max-width: 600px) {
+@container (max-width: 600px) {
   .lh-3d {
     aspect-ratio: 4 / 3.4;
   }
@@ -178,6 +180,14 @@
   border-radius: 12px;
   background: #fff;
   border: 2px solid transparent;
+}
+.lh-world.is-flat .lh-thing {
+  width: 84px;
+  height: 76px;
+}
+.lh-world.is-flat .lh-thing svg {
+  width: 64px;
+  height: 56px;
 }
 .lh-thing.is-fit {
   border-color: var(--lh-teal);
