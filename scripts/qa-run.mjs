@@ -1112,6 +1112,13 @@ const COVERAGE = [
     /^(access-practice-lab\/(src\/acc\/picture\/|acc-picture\.css$|content\/assess\/pictures\.json$)|tools\/acc-picture(-e2e|-sheet|-perf)?(\.test)?\.mjs$|tools\/acc-activity-audit\.mjs$)/,
     ["test", "validate:js-syntax", "validate:no-purple", "validate:css-integrity", "check"],
   ],
+  // SCENE STAGE (access-practice-lab/src/scene-stage/, scene-stage.css, content/scene-stages.json): pictures a learner acts
+  // on. The sidecar is checked by validate:access-lab, the rules by tools/access-scene-stage.test.mjs (npm test). The
+  // browser check (tools/access-scene-stage-e2e.mjs) is run by hand before shipping a change here.
+  [
+    /^(access-practice-lab\/(src\/scene-stage\/|scene-stage\.css$|content\/scene-stages\.json$)|tools\/access-scene-stage(-e2e)?(\.test)?\.mjs$|docs\/access-practice-lab\/scene-stage\.md$)/,
+    ["validate:access-lab", "test", "validate:js-syntax", "check"],
+  ],
   // TALK WITH A CHARACTER (access-practice-lab/src/talk/, src/views/talk-characters.js, talk-characters.css): authored scene scripts and
   // their walker. The jsdom/source test runs in `test:talk-characters`; the Chromium walk (`npm run e2e:talk-characters`) needs a
   // browser, so run it by hand before shipping a change here.

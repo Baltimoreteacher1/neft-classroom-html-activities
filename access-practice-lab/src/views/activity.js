@@ -54,6 +54,8 @@ import {
 } from "../learning.js";
 import { choiceTarget, inputHTML, reduceAnswer, seedAnswer, setItemsI18n } from "../items.js";
 import { visualsHTML } from "../media.js";
+import { hasScene } from "../scene-stage/registry.js";
+import "../scene-stage/text-items.js";
 import { mountSpeakStage, speakStageHTML } from "../speak-stage.js";
 import { keyWarmupHTML } from "./key-warmup.js";
 import { isRecording, takesFor } from "../recorder.js";
@@ -1791,6 +1793,20 @@ const toolsFor = (a) => ({
   home: /^fam/.test(new URLSearchParams(location.search).get("intro") || ""),
 });
 
+/** The scene a learner can act out (src/scene-stage). If it cannot load, the page stays exactly as rendered. */
+function mountSceneLayer(root, ctx, owner) {
+  const { activity, domain } = owner;
+  import("../scene-stage/index.js")
+    .then((m) => m.mountScene(root, {
+      activity, domain, I, solo: mode === "independent",
+      hear: (text) => speak(text, { rate: ctx.prefs.rate || 0.9 }),
+      onSupport: () => helpUsed.has(activity.id) || noteHelp(activity.id),
+      goAnswer: () => { goTo(".answer-zone", { focus: false }); firstAnswerControl()?.focus({ preventScroll: true }); },
+      alive: () => cur === owner && !loading,
+    }))
+    .catch(() => {});
+}
+
 export function mount(root, ctx) {
   if (notFound) return;
   mountListenPad(root);
@@ -1814,6 +1830,7 @@ export function mount(root, ctx) {
     rich.compare.followRecording(a.id, isRecording(a.id)).then((changed) => changed && cur === owner && ctx.rerender());
   }
   mountSpeakStage(root);
+  if (hasScene(owner.activity.id)) mountSceneLayer(root, ctx, owner);
   for (const details of root.querySelectorAll(".helpers, .strategy, .ladder, .transcript, .writing-starters, .act-help")) {
     details.addEventListener("toggle", () => {
       if (!details.isConnected || cur !== owner) return;
@@ -1837,5 +1854,6 @@ export function unmount() {
   coachFeedback = null;
   markTool = "";
   stopSpeech();
+  if (cur && hasScene(cur.activity?.id)) import("../scene-stage/index.js").then((m) => m.unmountScene()).catch(() => {});
   disposeMyTools();
 }

@@ -1,0 +1,404 @@
+/* The Scene Stage (src/scene-stage): a picture the learner acts on. Loaded only with a scene. */
+.stg-slot {
+  margin-block: 0 1.1rem;
+}
+.stg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 0.5rem;
+}
+.stg-slot h3.stg-title {
+  margin: 0;
+  font-size: 1.2rem;
+  white-space: nowrap;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+.stg-covered {
+  display: none;
+}
+.stg {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.stg[hidden] {
+  display: none;
+}
+.stg-top {
+  display: grid;
+  gap: 0.5rem;
+}
+.stg-job {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.stg-task:empty,
+.stg-tray:empty {
+  display: none;
+}
+.stg-hear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.stg-cue {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.stg-n {
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: var(--eg-play-soft);
+  color: var(--eg-play);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---- the picture ---- */
+.stg-view {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #dfe9ee;
+  box-shadow:
+    0 0 0 2px var(--eg-ink),
+    0 6px 0 var(--eg-ink);
+}
+.stg-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stg-art g {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stg-piece,
+.stg-art [data-new],
+.stg-art [data-react] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+[data-stg-walker] {
+  pointer-events: none;
+}
+.stg-spots {
+  position: absolute;
+  inset: 0;
+}
+.stg-spot {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 3px dashed transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--eg-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* While something is in hand every place shows its edge, right or wrong, so the outline gives nothing away. */
+.stg.is-holding .stg-spot,
+.stg[data-scene="sceneFollow"]:not(.is-full) .stg-spot,
+.stg[data-scene="sceneBuild"]:not(.is-full) .stg-spot:only-child {
+  border-color: rgb(255 255 255 / 0.95);
+  outline: 2px dashed rgb(24 34 48 / 0.55);
+  outline-offset: -1px;
+}
+/* The site's own button states would lay a grey wash over the picture. */
+.stg .stg-spot:is(:hover, :focus, :active) {
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+}
+.stg .stg-spot.is-over {
+  border-color: #fff;
+  border-style: solid;
+  background: rgb(255 255 255 / 0.28);
+  outline: 2px solid var(--eg-ink);
+}
+@media (hover: hover) {
+  .stg:not(.is-full) .stg-spot:hover {
+    border-color: #fff;
+    border-style: solid;
+    background: rgb(255 255 255 / 0.28);
+    outline: 2px solid var(--eg-ink);
+  }
+}
+.stg .stg-spot:focus-visible {
+  z-index: 2;
+  border: 3px solid #fff;
+  outline: 4px solid var(--eg-play);
+  outline-offset: 0;
+  background: rgb(255 255 255 / 0.2);
+}
+.stg-name {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-start: 50%;
+  width: max-content;
+  max-width: 11rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--eg-ink);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.stg-name:empty {
+  display: none;
+}
+.stg:not(.is-full) .stg-spot:is(:hover, :focus-visible) .stg-name {
+  opacity: 1;
+}
+/* Names near an edge stay inside the picture. */
+.stg-spot.is-left .stg-name {
+  inset-inline-start: 0;
+  transform: none;
+}
+.stg-spot.is-right .stg-name {
+  inset-inline: auto 0;
+  transform: none;
+}
+
+/* ---- things to place ---- */
+.stg-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stg-take {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.25rem;
+  width: 8rem;
+  min-height: 44px;
+  height: 100%;
+  padding: 0.4rem 0.4rem 0.5rem;
+  border: 2px solid var(--eg-ink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--eg-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 3px 0 var(--eg-ink);
+  transition:
+    transform var(--eg-time-press) var(--eg-ease-out),
+    box-shadow var(--eg-time-press) var(--eg-ease-out);
+}
+.stg-take svg {
+  width: 100%;
+  height: 4.9rem;
+  overflow: visible;
+  pointer-events: none;
+}
+.stg-take:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--eg-ink);
+}
+.stg-take[aria-pressed="true"] {
+  border-color: var(--eg-play);
+  background: var(--eg-play-soft);
+  box-shadow: 0 0 0 3px var(--eg-play);
+  transform: translateY(-4px);
+}
+.stg-take:focus-visible {
+  outline: 4px solid var(--eg-play);
+  outline-offset: 3px;
+}
+.stg-take.is-away {
+  opacity: 0.35;
+}
+.stg-ghost {
+  position: absolute;
+  z-index: 5;
+  inset: 0 auto auto 0;
+  width: 120px;
+  height: 120px;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 8px rgb(24 34 48 / 0.35));
+}
+
+/* ---- the fox says what happened ---- */
+.stg-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+.stg-guide {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 4.6rem;
+}
+.stg-guide .eg-fox {
+  flex: none;
+  width: 4.2rem;
+}
+.stg-guide .eg-fox svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stg-msg {
+  position: relative;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid #b9c7d1;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.stg-msg::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - 7px);
+  inset-inline-start: -8px;
+  width: 12px;
+  height: 12px;
+  border: solid #b9c7d1;
+  border-width: 0 0 2px 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.stg[data-tone="encourage"] :is(.stg-msg, .stg-msg::before) {
+  border-color: var(--eg-hint);
+  background: var(--eg-hint-soft);
+}
+.stg[data-tone="cheer"] :is(.stg-msg, .stg-msg::before) {
+  border-color: var(--eg-right);
+  background: var(--eg-right-soft);
+}
+.stg[data-tone] .stg-msg::before {
+  border-color: inherit;
+}
+.stg-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.stg .stg-acts button,
+.stg .stg-hear button,
+.stg-slot .stg-mode {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.stg .fx-fur {
+  fill: var(--eg-fox);
+}
+.stg .fx-cream {
+  fill: var(--eg-fox-cream);
+}
+.stg .fx-dark {
+  fill: var(--eg-fox-dark);
+}
+.stg .fx-ink {
+  fill: var(--eg-ink);
+}
+.stg :is(.fx-line, .fx-mouth) {
+  fill: none;
+  stroke: var(--eg-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.stg .fx-cheer .fx-mouth {
+  fill: var(--eg-fox-dark);
+}
+.stg .fx-paws ellipse {
+  fill: var(--eg-fox-dark);
+}
+.stg .fx-arm {
+  fill: none;
+  stroke: var(--eg-fox);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.stg .fx-wave {
+  fill: none;
+  stroke: var(--eg-play);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.stg .fx-dot {
+  fill: var(--eg-play);
+}
+.stg .fx-star {
+  fill: var(--eg-gold);
+}
+
+@media (max-width: 560px) {
+  .stg-bar {
+    gap: 0.4rem;
+  }
+  .stg-slot h3.stg-title {
+    font-size: 1.1rem;
+  }
+  .stg-slot .stg-mode {
+    padding-inline: 0.6rem;
+    white-space: nowrap;
+  }
+  .stg .stg-acts button {
+    padding-inline: 0.7rem;
+  }
+  .stg-view {
+    margin-inline: -0.7rem;
+    border-radius: 10px;
+  }
+  .stg-take {
+    width: 6.4rem;
+  }
+  .stg-take svg {
+    height: 3.9rem;
+  }
+  .stg-guide .eg-fox {
+    width: 3.4rem;
+  }
+}
+@media (forced-colors: active) {
+  .stg-spot {
+    border-color: CanvasText;
+  }
+  .stg-take[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stg-take {
+    transition: none;
+  }
+}

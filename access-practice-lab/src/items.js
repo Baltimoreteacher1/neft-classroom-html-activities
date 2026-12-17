@@ -6,6 +6,7 @@
 // Save/Resume engine never captures or "restores" it — the lab keeps its own
 // progress, and the engine's generic restore used to click lab controls.
 import { makeI18n } from "./i18n.js";
+import { addedType } from "./grade.js";
 import { BASE, html, icon, raw } from "./util.js";
 
 const IGN = raw("data-nsr-ignore");
@@ -221,12 +222,13 @@ export function inputHTML(item, answer, opts = {}) {
     case "hotText":
       return hotTextHTML(item, answer, o);
     default:
-      return "";
+      return addedType(item.type)?.inputHTML(item, answer, o, I) ?? "";
   }
 }
 
 /** Next answer for an interaction, or undefined if `t` is not an answer control. */
 export function reduceAnswer(item, answer, t) {
+  if (addedType(item.type)) return addedType(item.type).reduce(item, answer, t);
   // A choice can arrive as the input itself (keyboard → change event) or as a
   // click anywhere on its card (handled directly; see choiceTarget()).
   const choice = t.matches?.("[data-ans-choice]") ? t : null;

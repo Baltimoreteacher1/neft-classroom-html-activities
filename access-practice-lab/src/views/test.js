@@ -11,6 +11,7 @@ import { i18nFor, makeI18n } from "../i18n.js";
 import { loadTest } from "../content.js";
 import { correctAnswerText, isAnswered, isAuto, isCorrect } from "../grade.js";
 import { choiceTarget, inputHTML, reduceAnswer, seedAnswer, setItemsI18n } from "../items.js";
+import "../scene-stage/text-items.js";
 import {
   BAND_POINTS,
   FORMATIVE_SMALL,

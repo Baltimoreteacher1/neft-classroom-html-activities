@@ -154,6 +154,15 @@ always readable and never blurry:
 - Answer keys must point at ids that exist.
 - Vary the position of the correct answer.
 
+### Scene items and the scene layer (enforced)
+
+- Three more item types: `scenePlace` (put each piece on a spot), `sceneFollow` (tap spots in order) and `sceneBuild`
+  (make a scene, stack or route; no single right answer). Graded on ids and order in `src/scene-stage/answer.js`.
+- An existing activity gets a scene through `content/scene-stages.json`, keyed by activity id. The activity itself does not
+  change, and its own question still decides the result. Add the id to `src/scene-stage/registry.js` too.
+- The gate checks ids, English and Spanish names, replayed sentences against the script, and that the answer is not in list
+  order. Format: `docs/access-practice-lab/scene-stage.md`.
+
 ## Picture files
 
 `pictures/*.svg`: `viewBox="0 0 640 400"`, a `<title>` matching the alt text,

@@ -24,6 +24,9 @@ import {
   GRADE_FOCUS,
   gradeTagProblems,
 } from "../access-practice-lab/src/grade-focus.js";
+import { SCENE_TYPES, sceneProblems } from "../access-practice-lab/src/scene-stage/answer.js";
+import { SCENE_IDS } from "../access-practice-lab/src/scene-stage/registry.js";
+import { loadSet, SETS } from "../access-practice-lab/src/scene-stage/sets.js";
 import { staleEarlyFiles } from "./build-access-early-content.mjs";
 import { staleG45Files } from "./build-access-g45-content.mjs";
 import { staleG68Files } from "./build-access-g68-content.mjs";
@@ -141,6 +144,11 @@ export function keyProblems(a) {
       break;
     case "constructed":
       break;
+    case "scenePlace":
+    case "sceneFollow":
+    case "sceneBuild":
+      p.push(...sceneProblems(a));
+      break;
     default:
       p.push(`unknown type "${a.type}"`);
   }
@@ -182,6 +190,22 @@ function selfTest() {
     fail("good MC key flagged");
   if (!keyProblems({ type: "order", items: [{ id: "x" }, { id: "y" }], answer: ["x"] }).length)
     fail("incomplete order key not detected");
+  const place = {
+    type: "scenePlace",
+    job: { en: "j", es: "j" },
+    spots: ["a", "b", "c"].map((id) => ({ id, en: id, es: id })),
+    pieces: ["x", "y", "z"].map((id, i) => ({ id, en: id, es: id, answer: "cab"[i] })),
+  };
+  if (keyProblems(place).length) fail("good scene flagged");
+  if (!keyProblems({ ...place, pieces: [{ id: "x", en: "x", es: "x", answer: "nowhere" }] }).length)
+    fail("scene answer on an unknown spot not detected");
+  if (!keyProblems({ ...place, spots: [place.spots[2], place.spots[0], place.spots[1]] }).length)
+    fail("pieces and spots in matching order not detected");
+  if (
+    !keyProblems({ ...place, type: "sceneFollow", steps: [{ answer: "a" }, { answer: "b" }] })
+      .length
+  )
+    fail("scene steps listed in the answer order not detected");
 }
 
 // ── sweep ─────────────────────────────────────────────────────────────────────
@@ -230,7 +254,7 @@ function checkTable(where, table) {
 }
 
 function checkItem(where, a, { domain, isTest }) {
-  if (!ITEM_TYPES.includes(a.type)) err(where, `unknown type "${a.type}"`);
+  if (![...ITEM_TYPES, ...SCENE_TYPES].includes(a.type)) err(where, `unknown type "${a.type}"`);
   for (const p of keyProblems(a)) err(where, p);
   for (const o of a.options || [])
     if (badVisual(o.visual)) err(where, `option ${o.id} visual reveals or labels: "${o.visual}"`);
@@ -407,6 +431,48 @@ for (const stale of await staleG45Files())
 // The grades 6-8 publisher pass is built from tools/access-g68-content/*.mjs into content/g6-8/*.json and the Reading Room.
 for (const stale of await staleG68Files())
   err(stale, "stale — run `node tools/build-access-g68-content.mjs`");
+
+// The scene layer (content/scene-stages.json, src/scene-stage): additive, keyed by activity id, never inside the activity.
+const scenes = loadOptional("scene-stages.json") || {};
+const listed = [...SCENE_IDS].sort().join();
+if (Object.keys(scenes).sort().join() !== listed)
+  err("scene-stages.json", "ids differ from src/scene-stage/registry.js");
+const owners = new Map(allActivities().map((x) => [x.activity.id, x.activity]));
+const firstHits = { right: 0, all: 0 };
+for (const [id, d] of Object.entries(scenes)) {
+  const where = `scene-stages.json/${id}`;
+  const a = owners.get(id);
+  if (!a) {
+    err(where, "no activity has this id");
+    continue;
+  }
+  for (const p of sceneProblems(d)) err(where, p);
+  if (!SETS[d.set]) {
+    err(where, `unknown picture set "${d.set}"`);
+    continue;
+  }
+  const art = await loadSet(d.set);
+  for (const s of d.spots || [])
+    if (!art.spots[s.id]) err(where, `the picture has no place "${s.id}"`);
+  // A replayed sentence must be the activity's own words, exactly.
+  const heard = [a.script]
+    .flat()
+    .filter(Boolean)
+    .map((s) => s?.text || s)
+    .join(" ")
+    .replace(/\s+/g, " ");
+  for (const h of [...(d.hear || []), ...(d.steps || []).map((s) => s.hear).filter(Boolean)])
+    if (!heard.includes(h)) err(where, `"${h}" is not in the activity's script`);
+  for (const answer of [
+    ...(d.steps || []).map((s) => s.answer),
+    ...(d.type === "scenePlace" ? d.pieces.map((p) => [p.answer].flat()[0]) : []),
+  ]) {
+    firstHits.all++;
+    if (answer === d.spots[0].id) firstHits.right++;
+  }
+}
+if (firstHits.all && firstHits.right / firstHits.all > 0.4)
+  err("scene-stages.json", "the first place in the list is the answer too often");
 
 const index = JSON.stringify(buildIndex(), null, 1);
 let committed = "";

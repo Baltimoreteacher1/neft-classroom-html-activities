@@ -8,6 +8,7 @@ A presentable tour of The Language Page that the room can join from their phones
 | Audience phone page, and the presenter's phone remote | `tour/join/index.html` |
 | Stops: map position, builds, notes, phone summary, live link | `tour/stops.js` |
 | Questions and the only answers each accepts; reactions | `shared/tour-live/prompts.js` |
+| See it in action: a minute of the real Scene Stage (captions and order of moves; opens from the title stop or `/tour/#see-it`) | `tour/see-it.js` |
 | Upgrade Lab item and checker (copies of the lab's own) | `tour/upgrade-check.js` |
 | Room API (open, state, join, answer, react, results) | `functions/api/tour-room/[[path]].js` |
 | Tests | `functions/api/tour-room/tour-room.test.mjs`, `tools/tour-live.test.mjs` (both in `npm test`), `tools/tour-live-e2e.mjs` (browser; run by hand) |

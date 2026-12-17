@@ -1,6 +1,15 @@
 // Scoring — one source of truth for practice activities and practice tests.
 import { wordCount } from "./util.js";
 
+// Item types added later (the scene types, src/scene-stage) bring their own rules:
+// { correct(item, answer), text(item), inputHTML(item, answer, opts, I), reduce(item, answer, target) }.
+// The activity and test pages import that module; the app shell does not carry it.
+const added = {};
+export const addedType = (type) => added[type];
+export const addItemType = (type, rules) => {
+  added[type] = rules;
+};
+
 const sameSet = (want, got) => {
   const a = [...(want || [])].map(String).sort().join("\u0000");
   const b = [...(got || [])].map(String).sort().join("\u0000");
@@ -33,7 +42,7 @@ export function isCorrect(item, answer) {
     case "multipleChoice":
       return item.answer != null && answer === item.answer;
     default:
-      return false;
+      return added[item.type]?.correct(item, answer) ?? false;
   }
 }
 
@@ -67,7 +76,7 @@ export function correctAnswerText(item) {
     case "sort":
       return (item.items || []).map((it) => `${it.text} → ${it.answer}`).join(" · ");
     default:
-      return "";
+      return added[item.type]?.text(item) ?? "";
   }
 }
 
