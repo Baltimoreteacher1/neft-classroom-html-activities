@@ -7,9 +7,10 @@
 // while the page is hidden or the canvas is off screen, and dispose() frees every geometry, material and texture and
 // releases the WebGL context.
 
-const THREE_URL = "/assets/vendor/three-0.160.0/build/three.module.js";
+import { loadThree as loadVendorThree } from "../platform/vendor-loader.js";
+
 let threePromise = null;
-export const loadThree = () => (threePromise ||= import(THREE_URL).catch(() => null));
+export const loadThree = () => (threePromise ||= Promise.resolve().then(loadVendorThree).catch(() => null));
 
 export const COLORS = { red: 0xd9483b, blue: 0x2f6db5, yellow: 0xf2c15b, green: 0x3c9a5a };
 const PAL = {
