@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Rate Works: Restart the Island | Unit 9 Relationships Between Two Variables</title>
+    <meta
+      name="description"
+      content="Unit 9 (6.AT.11): restart a floating workshop island by wiring independent and dependent variables, filling exact orders from tables and graphs, writing equations for a crane, and deciding which contracts to take."
+    />
+    <meta name="theme-color" content="#17324D" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="rw-skip" href="#panel">Skip to the game controls</a>
+    <div class="rw-app">
+      <header class="rw-top">
+        <div class="rw-brand">
+          <h1>Rate Works</h1>
+          <p id="lvl-name">Unit 9 · Relationships Between Two Variables</p>
+        </div>
+        <div id="cells" class="rw-cells" role="img" hidden></div>
+        <p id="stars" class="rw-stars"></p>
+        <div class="rw-top-btns">
+          <button id="btn-settings" class="rw-btn small" type="button">Settings</button>
+          <button id="btn-exit" class="rw-btn small" type="button">Exit</button>
+        </div>
+      </header>
+      <main class="rw-main">
+        <section id="stage" class="rw-stage" aria-label="The island">
+          <div id="world" class="rw-world" hidden></div>
+          <div id="flat" class="rw-flat" hidden></div>
+          <div class="rw-ines" aria-live="polite">
+            <span class="rw-ines-face" aria-hidden="true"></span>
+            <p><span class="rw-sr">Inés says: </span><span id="ines-line">Loading the island…</span></p>
+          </div>
+        </section>
+        <section id="panel" class="rw-panel" tabindex="-1" aria-label="Game controls">
+          <div id="screen" class="rw-screen"><h2>Loading…</h2></div>
+          <div id="feedback" class="rw-feedback" role="status" aria-live="polite"></div>
+        </section>
+      </main>
+      <dialog id="settings" class="rw-dialog" aria-labelledby="settings-title">
+        <h2 id="settings-title">Settings</h2>
+        <div id="settings-body"></div>
+        <div class="rw-actions"><button id="settings-close" class="rw-btn primary" type="button">Done</button></div>
+      </dialog>
+    </div>
+    <noscript><p class="rw-noscript">Rate Works needs JavaScript turned on.</p></noscript>
+  </body>
+</html>
