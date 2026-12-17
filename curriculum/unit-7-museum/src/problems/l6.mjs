@@ -53,7 +53,7 @@ export default lessonSet("7-6", {
     const sum = o("sum", d.a, d.b, "added-same-side"), diff = o("diff", hi, lo, "same-side");
     return {
       type: "choice", prompt: m("l6.expression", { p: pt(d.P), q: pt(d.Q) }), help: m("l6.expression.help"),
-      ...choices(r, across ? { ...sum, code: null } : { ...diff, code: null }, [across ? diff : sum, o("raw", d.a, d.b, "negative-distance"), o("sum2", d.shared, d.b, "shared-coordinate")]),
+      ...choices(r, across ? { ...sum, code: null } : { ...diff, code: null }, [across ? diff : sum, o("raw", ...(cmp(d.a, d.b) <= 0 ? [d.a, d.b] : [d.b, d.a]), "negative-distance"), o("sum2", d.shared, d.b, "shared-coordinate")]),
       why: m(across ? "l6.across.why" : "l6.same.why", whyParams(d, dist)), reveal: plane(6, { points: named([d.P, d.Q]), segs: [seg(d.P, d.Q)] }),
       verify: [same(across ? `Abs${A(d.a)} + Abs${A(d.b)}` : `Abs${A(hi)} - Abs${A(lo)}`, dist), same(`Abs(${A(d.a)} - ${A(d.b)})`, dist)],
     };
@@ -100,7 +100,7 @@ export default lessonSet("7-6", {
     const o = (k, code) => ({ key: k, rank: k, text: m(`opt.pair${k}`), code });
     return {
       type: "choice", prompt: m("l6.compare", { a: pt(x.P), b: pt(x.Q), c: pt(y.P), d: pt(y.Q) }), help: m("l6.compare.help"),
-      ...choices(r, o(firstFarther ? 1 : 2), [o(firstFarther ? 2 : 1, "same-side"), o(3, "same-side")], { fixed: true }),
+      ...choices(r, o(firstFarther ? 1 : 2), [o(firstFarther ? 2 : 1, "compare-each"), o(3, "compare-each")], { fixed: true }),
       why: m("l6.compare.why", { a: val(distance(x)), b: val(distance(y)) }), reveal: plane(6, { segs: [seg(x.P, x.Q), seg(y.P, y.Q, "path2")], points: [dot(x.P), dot(x.Q), dot(y.P, "target"), dot(y.Q, "target")] }),
       verify: [holds(`Abs(${A(x.a)} - ${A(x.b)})`, firstFarther ? ">" : "<", `Abs(${A(y.a)} - ${A(y.b)})`)],
     };

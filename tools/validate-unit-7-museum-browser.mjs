@@ -6,6 +6,7 @@
 // student view does not, a blocked WebGL falls back to the guide, axe finds nothing serious, nothing scrolls sideways,
 // and the 3D scene gives its memory back. Needs dist/ (npm run build). No browser or no build = SKIP (3, or 1 in CI).
 import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { GALLERIES } from "../curriculum/unit-7-museum/src/data/museum.mjs";
 import { text } from "../curriculum/unit-7-museum/src/i18n/i18n.mjs";
 import {
@@ -34,6 +35,8 @@ const skip = (why) => {
   process.exit(process.env.CI ? 1 : 3);
 };
 if (!existsSync("dist/curriculum/unit-7-museum/index.html")) skip("no dist/ build");
+// Serve ONLY dist, as production does: without this, a file the build left out would be found in the repository.
+process.env.ACCESS_E2E_BUILT_DIST ??= resolve("dist");
 const { default: AxeBuilder } = await import("@axe-core/playwright");
 const browser = await launchBrowser({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
@@ -350,6 +353,32 @@ if (!only || only === "extras") {
   }
   ok(!p.problems.length, `extras console ${p.problems.slice(0, 3).join(" | ")}`);
   await p.context().close();
+
+  // The three Unit 7 entry points link to the museum (the hub's link sits in a collapsed section, so only presence counts).
+  const links = await browser.newPage();
+  for (const [page, visible] of [
+    ["/curriculum/units/", false],
+    ["/curriculum/unit-7-adventure-review/", true],
+    ["/curriculum/axiom-legends/unit-7/review/", true],
+  ]) {
+    await links.goto(base + page);
+    await links
+      .waitForSelector('a[href="/curriculum/unit-7-museum/"]', { state: "attached", timeout: 8000 })
+      .catch(() => {});
+    const found = await links.$$eval('a[href="/curriculum/unit-7-museum/"]', (a) =>
+      a.map((x) => !!x.offsetParent),
+    );
+    ok(found.length > 0 && (!visible || found.some(Boolean)), `${page} links to the museum`);
+  }
+  ok(
+    (await links.request.get(`${base}/curriculum/unit-7-museum/`)).ok(),
+    "the museum route answers",
+  );
+  ok(
+    (await links.request.get(`${base}/math/word-problems/unit-7.json`)).ok(),
+    "the word-problem bank is published",
+  );
+  await links.close();
 
   const student = await open("?view=guide&floor=0&at=solve");
   ok(

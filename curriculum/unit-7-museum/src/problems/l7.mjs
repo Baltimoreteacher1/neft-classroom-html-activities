@@ -1,5 +1,5 @@
 // 7-7 Represent Polygons on the Coordinate Plane.
-import { add, mul, q, sub } from "../math/rational.mjs";
+import { abs, add, cmp, mul, q, sub } from "../math/rational.mjs";
 import { A, dot, lessonSet, m, plane, pt, ptTraps, same, samePt, traps, val } from "./kit.mjs";
 
 const LET = ["A", "B", "C", "D", "E", "F"];
@@ -46,7 +46,7 @@ export default lessonSet("7-7", {
     const [s, t] = horizontal ? [R.x1, R.x2] : [R.y2, R.y1];
     return {
       type: "number", prompt: m("l7.side", { n: m(horizontal ? "side.AB" : "side.BC"), p: pt(u), q: pt(v) }), help: m("l7.side.help"), answer: len,
-      traps: traps(len, [[q(Math.abs(Math.abs(s[0]) * t[1] - Math.abs(t[0]) * s[1]), s[1] * t[1]), "same-side"], [add(len, q(1)), "count-points"]]),
+      traps: traps(len, [[q(Math.abs(Math.abs(s[0]) * t[1] - Math.abs(t[0]) * s[1]), s[1] * t[1]), "same-side"], [add(len, q(1)), "count-points"], ...(cmp(add(abs(s), abs(t)), len) === 0 ? [] : [[add(abs(s), abs(t)), "added-same-side"]])]),
       why: m("l7.side.why", { a: val(s), b: val(t), d: val(len) }), show: fig(P), reveal: plane(6, { ...fig(P), segs: [{ a: u, b: v, kind: "path" }] }), verify: [same(horizontal ? W(R) : H(R), len)],
     };
   },

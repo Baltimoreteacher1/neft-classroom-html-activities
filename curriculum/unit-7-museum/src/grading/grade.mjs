@@ -32,7 +32,8 @@ const graders = {
     if (!Array.isArray(list) || list.length !== item.answer.length) return wrong("empty");
     if (list.every((v, i) => eq(v, item.answer[i]))) return right;
     const reversed = list.every((v, i) => eq(v, item.answer[item.answer.length - 1 - i]));
-    if (reversed) return wrong("reversed");
+    // A reversed list with several negatives is usually the "bigger digits are greater" idea, not a misread end.
+    if (reversed) return wrong(list.filter((v) => v[0] < 0).length > 1 ? "order-magnitude" : "reversed");
     const dir = cmp(item.answer[0], item.answer.at(-1));
     const negatives = list.filter((v) => v[0] < 0);
     const flipped = negatives.some((v, i) => i && cmp(negatives[i - 1], v) !== dir);
@@ -41,7 +42,9 @@ const graders = {
   sort(item, marks) {
     if (!marks || item.cards.some((c) => typeof marks[c.id] !== "boolean")) return wrong("empty");
     const missed = item.cards.filter((c) => marks[c.id] !== c.truth);
-    return missed.length ? { ok: false, code: missed[0].code ?? "claims", missed: missed.map((c) => c.id) } : right;
+    // A card's own hint names the mistake of calling a FALSE claim true; a true claim called false gets the general one.
+    const first = missed[0];
+    return missed.length ? { ok: false, code: first.truth ? "claims" : (first.code ?? "claims"), missed: missed.map((c) => c.id) } : right;
   },
   design(item, points) {
     return gradeRectangle(item.spec, points);

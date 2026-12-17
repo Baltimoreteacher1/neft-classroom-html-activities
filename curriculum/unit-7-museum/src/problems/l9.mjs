@@ -35,7 +35,7 @@ export default lessonSet("7-9", {
     const p = draw(r, level);
     const kind = r.pick(["x", "y", "x", "y", "both"]);
     const ans = kind === "both" ? [neg(p[0]), neg(p[1])] : flip(p, kind);
-    const o = (k, rank) => ({ key: k, rank, text: m(`opt.mirror.${k}`), code: "wrong-axis" });
+    const o = (k, rank) => ({ key: k, rank, text: m(`opt.mirror.${k}`), code: "mirror-count" });
     const all = [o("x", 0), o("y", 1), o("both", 2)];
     return {
       type: "choice", prompt: m("l9.which", { p: pt(p), q: pt(ans) }), help: m("l9.which.help"), ...choices(r, { ...all.find((x) => x.key === kind), code: null }, all.filter((x) => x.key !== kind), { fixed: true }),

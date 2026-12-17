@@ -61,7 +61,7 @@ export default lessonSet("7-2", {
     return {
       type: "choice", prompt: m("l2.equal", { a: val(a, "frac") }), help: m("l2.equal.help"),
       ...choices(r, o(a), [o(neg(a), "sign-flip"), o(digits, "fraction-digits"), o(squash, "fraction-digits")]),
-      why: m("l2.equal.why", { a: val(a, "frac"), b: val(a, "dec"), n: val(q(k)), d }), reveal: windowFor(a, [mark(a, "answer")]), verify: [same(`-(${k}/${d})`, a)],
+      why: m("l2.equal.why", { a: val(a, "frac"), b: val(a, "dec"), n: val(q(k)), d, m: val(abs(a), "dec") }), reveal: windowFor(a, [mark(a, "answer")]), verify: [same(`-(${k}/${d})`, a)],
     };
   },
   opposite(r, level) {

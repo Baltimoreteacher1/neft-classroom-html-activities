@@ -56,16 +56,16 @@ export function galleryPage(app, g, station) {
       if (!r.lit && !app.openAll) return locked("ch.locked");
       const seed = `${store.get().id}${r.sealed ? `-${r.n}` : ""}`;
       return createRun({
-        title: g.challenge, intro: `ch.${no}.intro`, total: challengeLength(g.id), from: r.sealed ? 0 : r.challenge, item: (i, a) => challengeItem(g.id, seed, i, a), scene, vertical: () => vertical, teacher: app.teacher, stopwatch: g.id === "7-4",
+        title: g.challenge, intro: `ch.${no}.intro`, total: challengeLength(g.id), from: r.sealed ? 0 : r.challenge, item: (i, a) => challengeItem(g.id, seed, i, a), scene, vertical: () => vertical, teacher: app.teacher,
         onRound: (i) => !r.sealed && store.update((s) => { s.galleries[g.id].challenge = i + 1; }),
-        onDone(seconds) {
+        onDone() {
           store.update((s) => { s.galleries[g.id].sealed = true; });
           app.refreshLights();
           scene.celebrate(g.id === "7-9" ? "beam" : "power");
           cue("power");
           paintTabs();
           const head = h("h3", { tabindex: "-1", msg: { k: "ch.done", p: { name: { k: g.challenge } } } });
-          body.replaceChildren(h("section", { class: "lit-card" }, head, h("p", { msg: `ch.${no}.end` }), seconds === null ? null : h("p", { msg: { k: "race.time", p: { n: seconds } } }), h("div", { class: "actions" }, btn(onward.label, onward.go, "btn primary"), btn("st.finds.go", () => go("finds"), "btn quiet"))), explain());
+          body.replaceChildren(h("section", { class: "lit-card" }, head, h("p", { msg: `ch.${no}.end` }), h("div", { class: "actions" }, btn(onward.label, onward.go, "btn primary"), btn("st.finds.go", () => go("finds"), "btn quiet"))), explain());
           head.focus();
           announce(text({ k: "ch.done", p: { name: { k: g.challenge } } }));
         },

@@ -5,18 +5,15 @@ import { text as frameText } from "../i18n/i18n.mjs";
 import { createQuestion } from "./question.mjs";
 
 /**
- * @param o { title, intro, total, from, item(i, attempt), scene, vertical(item), teacher, onRound(i), onDone(), stopwatch, roundLabel }
+ * @param o { title, intro, total, from, item(i, attempt), scene, vertical(item), teacher, onRound(i), onDone(), roundLabel }
  */
 export function createRun(o) {
   const host = h("section", { class: "run" });
   let i = o.from ?? 0;
   let attempt = 0;
-  let started = 0;
 
   function intro() {
-    const race = o.stopwatch ? h("label", { class: "switch" }, h("input", { type: "checkbox", onchange: (e) => { started = e.target.checked ? -1 : 0; } }), h("span", { msg: "race.opt" })) : null;
-    host.replaceChildren(h("h3", { class: "run-title", msg: o.title }), h("p", { class: "lead", msg: o.intro }), ...(race ? [race] : []), h("div", { class: "actions" }, btn(i ? "run.resume" : "run.start", () => {
-      if (started === -1) started = performance.now();
+    host.replaceChildren(h("h3", { class: "run-title", msg: o.title }), h("p", { class: "lead", msg: o.intro }), h("div", { class: "actions" }, btn(i ? "run.resume" : "run.start", () => {
       round();
     }, "btn primary")));
     o.scene.show(null);
@@ -39,7 +36,7 @@ export function createRun(o) {
         o.onRound(i);
         i++;
         attempt = 0;
-        if (i >= o.total) o.onDone(started > 0 ? Math.round((performance.now() - started) / 1000) : null);
+        if (i >= o.total) o.onDone();
         else round();
       },
       nextLabel: (ok) => (!ok ? "q.similar" : i + 1 >= o.total ? "run.finish" : "run.next"),

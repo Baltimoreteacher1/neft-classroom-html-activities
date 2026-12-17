@@ -22,7 +22,7 @@ export default lessonSet("7-8", {
     const p = level === 3 || r.chance(0.2) ? onAxis(r) : gridPoint(r);
     const axis = sign(p[0]) === 0 ? "y" : sign(p[1]) === 0 ? "x" : null;
     return {
-      type: "plot", prompt: m("l8.plot", { p: pt(p) }), help: m("l5.plot.help"), answer: p, traps: axis ? ptTraps(p, [[[p[1], p[0]], "axis-mix"], [[neg(p[0]), neg(p[1])], "both-signs"]]) : pointTraps(p),
+      type: "plot", prompt: m("l8.plot", { p: pt(p) }), help: m("l5.plot.help"), answer: p, traps: axis ? ptTraps(p, [[[p[1], p[0]], "axis-mix"], [[neg(p[0]), neg(p[1])], axis === "y" ? "x-sign" : "y-sign"]]) : pointTraps(p),
       why: axis ? m(`l8.axis.why.${axis}`, { p: pt(p) }) : m("l5.plot.why", { p: pt(p), ...moves(p) }), show: dig(), reveal: dig({ points: [dot(p, "answer")], path: p }), verify: samePt(A(p[0]), A(p[1]), p),
     };
   },
