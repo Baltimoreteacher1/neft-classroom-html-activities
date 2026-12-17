@@ -14,7 +14,19 @@ const LIGHT = { day: ["#D3E5B9", "#BFE0EA", "#EADFC8"], morning: ["#DFE3B4", "#F
 /** Where each district stands, in percent of the picture: the links sit on these points on wide screens. */
 export const SPOTS = { Listening: [17, 30], Reading: [80, 27], Speaking: [20, 79], Writing: [81, 78] };
 
-export function cityMap(band, { time = "day", stage = 0, extra = 0, items = [], decor = "" } = {}) {
+/** District decoration spots (percent-free picture units), one beside each district, in SPOTS order. */
+const DISTRICT_SPOTS = { Listening: [112, 126], Reading: [706, 112], Speaking: [112, 408], Writing: [704, 404] };
+/** Weather drawn over the city. Still pictures: the drift is CSS and stops under reduced or calm motion. */
+const weatherLayer = (kind) =>
+  kind === "rain"
+    ? `<g class="bc-weather" opacity=".5">${Array.from({ length: 40 }, (_, i) => line(`M${(i * 131) % 960} ${(i * 67) % 540}l-5 15`, C.white, 2.5)).join("")}</g>`
+    : kind === "snow"
+      ? `<g class="bc-weather">${Array.from({ length: 46 }, (_, i) => circle((i * 137) % 960, (i * 83) % 550, 2 + (i % 3), C.white, NO)).join("")}</g>`
+      : kind === "mist"
+        ? `<g class="bc-weather" opacity=".42">${rect(0, 150, 960, 70, C.white, 0, NO)}${rect(0, 300, 960, 90, C.white, 0, NO)}${rect(0, 440, 960, 70, C.white, 0, NO)}</g>`
+        : "";
+
+export function cityMap(band, { time = "day", weather = "clear", districts = {}, stage = 0, extra = 0, items = [], decor = "" } = {}) {
   const [grass, air, road] = LIGHT[time] || LIGHT.day;
   const lit = time === "night" || time === "evening";
   const u = band === "k-1" ? 24 : band === "2-3" ? 21 : band === "4-5" ? 19 : 17;
@@ -39,8 +51,9 @@ export function cityMap(band, { time = "day", stage = 0, extra = 0, items = [], 
   s += Array.from({ length: Math.min(extra, 10) }, (_, i) => at(300 + (i % 5) * 24, 306 + Math.floor(i / 5) * 18, propSVG("stone"), 0.46)).join("");
   s += items.slice(0, 8).map((p, i) => at([86, 250, 700, 862, 92, 268, 690, 872][i], [186, 182, 178, 190, 478, 484, 486, 480][i], propSVG(p), 0.72)).join("");
   if (decor) s += [[306, 196], [650, 200], [306, 470], [660, 474]].map(([x, y]) => at(x, y, propSVG(decor), 0.7)).join("");
-  if (time === "rain") s += `<g opacity=".5">${Array.from({ length: 40 }, (_, i) => line(`M${(i * 131) % 960} ${(i * 67) % 540}l-5 15`, C.white, 2.5)).join("")}</g>`;
-  if (time === "snow") s += Array.from({ length: 46 }, (_, i) => circle((i * 137) % 960, (i * 83) % 550, 2 + (i % 3), C.white, NO)).join("");
+  if (time === "rain" || time === "snow") s += weatherLayer(time);
+  s += Object.entries(districts).map(([d, p]) => (DISTRICT_SPOTS[d] ? at(DISTRICT_SPOTS[d][0], DISTRICT_SPOTS[d][1], propSVG(p), 0.8) : "")).join("");
+  if (weather !== time) s += weatherLayer(weather);
   s += at(346, 262, foxArt("cheer", 74));
   return frame(960, 560, s, "bc-map-art");
 }

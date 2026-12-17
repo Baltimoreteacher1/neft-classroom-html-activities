@@ -730,6 +730,8 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   mountPageDownload(root, route);
   view.mount?.(root, ctx);
   void import("./my-level-strip.js").then(({ mountLevelStrip }) => token === app.rendering && mountLevelStrip(root, i18nFor(ctx), route));
+  // Bridge City word hunt (flag memorable_hidden_words): its own layer beside the activity, never inside it. Off: nothing loads.
+  if (route.view === "activity") void import("./bridge-city/load.js").then(async (l) => (await l.momentFlags(location.search)).memorable_hidden_words && token === app.rendering && (await import("./bridge-city/hidden-ui.js")).mountHidden(root, ctx)).catch(() => {});
   syncVoiceMics(root);
   mountTeacherLayer(root, route, () => token === app.rendering);
   if (

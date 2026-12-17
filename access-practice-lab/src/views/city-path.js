@@ -1,7 +1,7 @@
 // Bridge City, the Path: /path/<band>[/<episode>] and its rooms (album, place, bridge, week/<n>, projector/<ep>, home/<ep>,
 // cine/<ep>, print/<ep>, tour). While a band is switched off its address shows My Language Path, exactly as it did before.
 import { BAND_MAP, PER_SEASON, PER_WEEK, epNumber, standing, weekOf } from "../bridge-city/model.js";
-import { loadCalendar, loadEpisode, loadPathIndex, loadSeason, loadSigns, openBands } from "../bridge-city/load.js";
+import { loadCalendar, loadEpisode, loadHidden, loadPathIndex, loadSeason, loadSigns, momentFlags, openBands } from "../bridge-city/load.js";
 import { closePlayer, openPlayer, playerClick, playerHTML, playerInput, playerKey } from "../bridge-city/player.js";
 import { albumClick, albumHTML, bridgeHTML, cityHTML, closeAlbum, contentOf, placeHTML, saveName, screenChange } from "../bridge-city/screens.js";
 import { loadCity } from "../bridge-city/state.js";
@@ -14,7 +14,7 @@ let old = null; // My Language Path, when the band is off
 
 export async function render(ctx) {
   const { band, room, id } = ctx.route;
-  const [bands] = await Promise.all([openBands(location.search), ensureStylesheet("bridge-city.css")]);
+  const [bands, moments] = await Promise.all([openBands(location.search), momentFlags(location.search), ensureStylesheet("bridge-city.css")]);
   now = null;
   old = null;
   if (!bands.includes(band)) {
@@ -23,7 +23,7 @@ export async function render(ctx) {
   }
   const I = i18nFor(ctx);
   const [calendar, index] = await Promise.all([loadCalendar(), loadPathIndex()]);
-  const base = { band, calendar, index, content: contentOf(band, ctx.band), ready: !new URLSearchParams(location.search).has("pilot") };
+  const base = { band, calendar, index, moments, content: contentOf(band, ctx.band), ready: !new URLSearchParams(location.search).has("pilot") };
   const title = (en, es) => `${I.S(en, es)} · ${I.S("Bridge City", "Ciudad Puente")}`;
   const page = (name, en, es, body, chrome) => ((now = { ...base, ...(now || {}), room: name }), { title: title(en, es), html: body, ...(chrome ? { chrome } : {}) });
 
@@ -36,6 +36,12 @@ export async function render(ctx) {
       now = { ep };
       return page("episode", ep.title[0], ep.title[1], html`<div class="bc bc-episode" data-band="${band}">${ahead ? html`<p class="bc-small bc-ahead">${I.T("This episode is ahead of today. You can look at it now.", "Este episodio va más adelante. Puedes verlo ahora.")}</p>` : ""}<div data-bc-stage>${playerHTML(I)}</div></div>`, "activity");
     }
+  }
+  if (room === "side" && moments.memorable_hidden_words) {
+    const { sideHTML } = await import("../bridge-city/hidden-ui.js");
+    const week = Math.max(1, Math.min(12, Number(id) || 1));
+    now = { ...base, room: "side", week, step: 0, data: await loadHidden() };
+    return page("side", `Side story, week ${week}`, `Historia nueva, semana ${week}`, sideHTML(I, now.data, band, week, 0));
   }
   if (room === "album") return page(room, "My words", "Mis palabras", albumHTML(I, base));
   if (room === "place") return page(room, "My place", "Mi lugar", placeHTML(I, base));
@@ -69,6 +75,9 @@ export async function render(ctx) {
 
 export function mount(root, ctx) {
   if (old) return old.mount?.(root, ctx);
+  const m = now?.moments;
+  if (m?.memorable_first_visit && ["", "week", "home"].includes(ctx.route.room)) void import("../bridge-city/first-visit.js").then((f) => now && f.mountFirstVisit(root, ctx, i18nFor(ctx))).catch(() => {});
+  if (m?.memorable_hidden_words && !ctx.route.room) void import("../bridge-city/hidden-ui.js").then((h) => now && h.mountCityHunt(root, ctx)).catch(() => {});
   root.querySelector("[data-bc-name]")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (saveName(e.currentTarget)) ctx.rerender();
@@ -94,6 +103,13 @@ export async function onClick(e, ctx) {
     return true;
   }
   if (now.room === "episode") return playerClick(e, ctx, root);
+  if (now.room === "side" && kind === "side") {
+    if (b.getAttribute("aria-disabled") === "true") return true;
+    const { sideHTML } = await import("../bridge-city/hidden-ui.js");
+    now.step = Math.max(0, now.step + Number(b.dataset.v));
+    repaint(root, sideHTML(I, now.data, now.band, now.week, now.step), b.dataset.v === "1" ? "side-next" : "side-back");
+    return true;
+  }
   if (now.room === "album")
     return albumClick(b, I, root, (focus, word) => {
       repaint(root, albumHTML(I, now), focus);

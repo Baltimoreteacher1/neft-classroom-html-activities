@@ -215,3 +215,42 @@
     .bc-tour .bc-panel { display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem; align-items: center; max-width: none; }
   }
 }
+
+/* Memorable moments (src/bridge-city/first-visit.js, hidden-ui.js, moments.js). Motion runs only when nothing asks for calm. */
+@layer components {
+  .bc-sky { margin: 0; }
+  .bc-first { padding: 1rem; border: 3px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-subtle, var(--surface)); }
+  .bc-first-card { display: grid; gap: 1rem; align-items: center; }
+  .bc-first-text h2 { margin: 0 0 .5rem; }
+  .bc-first-text ol { margin: 0 0 .75rem; padding-inline-start: 1.3rem; }
+  .bc-first-scene { position: relative; }
+  .bc-first-fox { position: absolute; left: 22%; top: 20%; width: 15%; }
+  .bc-first-fox.is-landed { left: 22%; }
+  .bc-first ~ .bc-hello [data-bc-name] { display: none; }
+  .bc-citysign { display: inline-block; max-width: 100%; margin: .25rem 0; padding: .45rem 1.1rem; border: 4px solid #8A5A34; border-radius: var(--radius-md); background: #F3E3C3; color: #24323F; font-weight: 800; font-size: 1.4rem; overflow-wrap: anywhere; }
+  .bc-map > .bc-citysign { margin-top: .6rem; }
+  .bc-hidden { margin-block: 1.5rem; padding: 1rem; border: 2px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .bc-hidden h2, .bc-hunt-city h2 { margin: 0 0 .4rem; font-size: 1.25rem; }
+  .bc-hunt { margin: .75rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .bc-hunt legend { padding: 0; font-weight: 700; }
+  .bc-hunt-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: .5rem; }
+  .bc-hunt-pick { width: 3.5rem; height: 3.5rem; padding: .35rem; border: 2px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; }
+  .bc-hunt-pick svg { width: 100%; height: 100%; }
+  .bc-hunt-pick.is-tried { opacity: .55; }
+  .bc-hunt-pick.is-found { border-color: #1FA6A2; box-shadow: 0 0 0 3px #F2C15B; }
+  .bc-hunt-pick[aria-disabled="true"] { pointer-events: none; }
+  .bc-hunt-city { padding: 1rem; border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .bc-hunt-words { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .bc-hunt-words li { display: flex; gap: .6rem; align-items: center; margin: 0; padding: .4rem .6rem; border: 2px solid var(--border-strong); border-radius: var(--radius-md); }
+  .bc-hunt-words li.is-found { border-color: #1FA6A2; }
+  .bc-hunt-words svg { flex: none; width: 2.5rem; height: 2.5rem; }
+  .bc-hunt-blank { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 2px dashed var(--border-strong); border-radius: 999px; font-weight: 800; }
+  @media (min-width: 44rem) { .bc-first-card { grid-template-columns: 3fr 2fr; } }
+  @media (min-width: 56rem) { .bc-map > .bc-citysign { position: absolute; left: 50%; top: 70%; transform: translateX(-50%); margin: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-a11y-motion]) .bc-first-fox:not(.is-landed) { animation: bc-cross 3.2s ease-out both; }
+    html:not([data-a11y-motion]) .bc-weather { animation: bc-fall 3.5s ease-in-out infinite alternate; }
+  }
+  @keyframes bc-cross { from { left: 4%; } }
+  @keyframes bc-fall { to { transform: translate(8px, 14px); } }
+}

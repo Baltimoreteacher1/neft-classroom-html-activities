@@ -1200,6 +1200,51 @@ const registry = {
       sendsStudentContent: false,
       requires: ["season_path"],
     },
+    {
+      key: "memorable_first_visit",
+      description:
+        "Bridge City first visit: once per device, Tilo crosses the bridge, asks a nickname that stays on the device and paints it on a city sign. A short first run for teachers (the class bridge on the projector) and a bilingual welcome postcard for families. Every step has a Skip button, and the whole thing is still under reduced motion. Sends nothing. Off: the city opens as it did before.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5?pilot=pilot-path on a new browser profile, skip or finish the first visit, reload, and confirm it does not appear again.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "memorable_living_city",
+      description:
+        "Bridge City living city: the light and weather in the city art follow this device's clock and a pattern seeded from the local date, and each district shows the season's own decoration. Nothing is fetched, no weather service is used. Off: the city art keeps its earlier clock-only light.",
+      teacherTest:
+        "Open /access-practice-lab/path/4-5?pilot=pilot-path, read the line under the map that names the part of the day and the weather, and confirm it matches the time on this device.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
+    {
+      key: "memorable_hidden_words",
+      description:
+        "Bridge City hidden words: three to five picture words a week sit in a separate layer beside Free Explore activities. Finding every word of a week opens an authored side story. The activities, questions and answers are not changed. Progress stays on the device. Off: no layer is added to any activity.",
+      teacherTest:
+        "Open an activity named in this week's Bridge City list with ?pilot=pilot-path, find the picture that matches the clue, and confirm the activity's own questions and answers did not change.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-12-31",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: ["season_path"],
+    },
   ],
 };
 

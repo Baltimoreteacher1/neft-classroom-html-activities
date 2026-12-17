@@ -53,8 +53,34 @@ const ok = (cond, msg, quiet) => {
   return cond;
 };
 
-async function session({ width = 1280, reducedMotion = "reduce", at, pilot = PILOT } = {}) {
+// The first visit shows once per device, so every older check starts from a device that has already had it. The memorable
+// moments section below opts out with seen: false.
+const SEEN = {
+  v: 1,
+  seen: {
+    "city:k-1": true,
+    "city:2-3": true,
+    "city:4-5": true,
+    "city:6-8": true,
+    teacher: true,
+    family: true,
+  },
+  found: {},
+  side: {},
+};
+async function session({
+  width = 1280,
+  reducedMotion = "reduce",
+  at,
+  pilot = PILOT,
+  seen = true,
+} = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion });
+  if (seen)
+    await context.addInitScript((v) => {
+      if (!localStorage.getItem("accessPracticeLab:v1:bcMoments"))
+        localStorage.setItem("accessPracticeLab:v1:bcMoments", JSON.stringify(v));
+    }, SEEN);
   if (at) await context.clock.install({ time: new Date(at) });
   const page = await context.newPage();
   const log = { errors: [], requests: [] };
@@ -493,6 +519,493 @@ for (const band of bands) {
   await context.close();
 }
 
+// 7. memorable moments: first visit, living city, hidden words (flags memorable_*, opened here by ?pilot=pilot-path)
+{
+  const { skyAt } = await import("../access-practice-lab/src/bridge-city/moments.js");
+  const hidden = JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL("../access-practice-lab/content/city/hidden-words.json", import.meta.url),
+      ),
+      "utf8",
+    ),
+  );
+  const SHOTS = args.includes("--shots") ? args[args.indexOf("--shots") + 1] : "";
+  const SENTINEL = "Zeppelin7Q";
+  const open = [];
+  /** A fresh device in New York time (so the clock tests do not depend on this machine's zone), with every error recorded. */
+  async function device({
+    width = 1280,
+    reducedMotion = "no-preference",
+    at,
+    seen = false,
+    city,
+  } = {}) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      reducedMotion,
+      timezoneId: "America/New_York",
+    });
+    if (seen)
+      await context.addInitScript(
+        (v) =>
+          !localStorage.getItem("accessPracticeLab:v1:bcMoments") &&
+          localStorage.setItem("accessPracticeLab:v1:bcMoments", JSON.stringify(v)),
+        SEEN,
+      );
+    if (city)
+      await context.addInitScript(
+        (v) =>
+          !localStorage.getItem("accessPracticeLab:v1:bridgeCity") &&
+          localStorage.setItem("accessPracticeLab:v1:bridgeCity", JSON.stringify(v)),
+        city,
+      );
+    if (at) await context.clock.install({ time: new Date(at) });
+    const page = await context.newPage();
+    const log = { errors: [], requests: [] };
+    page.on("pageerror", (e) => !/web-vitals/.test(e.message) && log.errors.push(e.message));
+    page.on(
+      "console",
+      (m) =>
+        m.type() === "error" &&
+        !/favicon|web-vitals|Failed to load resource/.test(m.text()) &&
+        log.errors.push(m.text()),
+    );
+    page.on(
+      "response",
+      (r) =>
+        r.status() >= 400 &&
+        /\/city\/|bridge-city|\/content\//.test(r.url()) &&
+        log.errors.push(`${r.status()} ${r.url()}`),
+    );
+    page.on("request", (r) =>
+      log.requests.push({ method: r.method(), url: r.url(), body: r.postData() || "" }),
+    );
+    open.push(log);
+    return { context, page, log };
+  }
+  const go = async (page, rest) => {
+    await page.goto(`${LAB}/path/${rest}${rest.includes("?") ? "&" : "?"}pilot=pilot-path`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.waitForSelector("#app h1", { timeout: 30000, state: "attached" });
+  };
+  const anim = (page, sel) => page.$eval(sel, (el) => getComputedStyle(el).animationName);
+  const shot = (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const first = (page, kind) =>
+    page.waitForSelector(`[data-bc-first="${kind}"]`, { timeout: 15000 }).then(
+      () => true,
+      () => false,
+    );
+  const settle = (page) => page.waitForTimeout(900);
+
+  // 7a. the student's first visit: appears, can be skipped at every step, moves under normal motion, never comes back
+  {
+    const { context, page, log } = await device();
+    await go(page, "4-5");
+    ok(await first(page, "student"), "first visit: it appears on the first open of a band's city");
+    ok(
+      (await anim(page, ".bc-first-fox")) !== "none",
+      "first visit: Tilo crosses the bridge when motion is allowed",
+    );
+    ok(Boolean(await page.$("[data-bc-first-skip]")), "first visit: step 1 has Skip");
+    await shot(page, "first-visit-1");
+    await fits(page, "first visit at 1280");
+    await axe(page, "first visit step 1");
+    await page.click("[data-bc-first-next]");
+    ok(
+      Boolean(await page.$("[data-bc-first-form]")) &&
+        Boolean(await page.$("[data-bc-first-skip]")),
+      "first visit: step 2 asks for a name and has Skip",
+    );
+    await page.click("[data-bc-first-form] button[type=submit]");
+    ok(
+      (await page.textContent("[data-bc-first-note]")).length > 5,
+      "first visit: an empty name is answered in words and the step stays",
+    );
+    await page.fill("[data-bc-first-form] input", SENTINEL);
+    await page.click("[data-bc-first-form] button[type=submit]");
+    ok(
+      (await page.textContent("[data-bc-first] [data-bc-sign]")).includes(SENTINEL),
+      "first visit: the name is painted on the sign as real text",
+    );
+    ok(Boolean(await page.$("[data-bc-first-skip]")), "first visit: step 3 has Skip");
+    await shot(page, "first-visit-3");
+    await axe(page, "first visit step 3");
+    await page.click("[data-bc-first-next]");
+    await page.waitForSelector(".bc-hello h1", { timeout: 10000 });
+    ok(!(await page.$("[data-bc-first]")), "first visit: it closes when finished");
+    ok(
+      (await page.textContent(".bc-hello h1")).includes(SENTINEL),
+      "first visit: the greeting uses the saved name",
+    );
+    ok(Boolean(await page.$(".bc-map [data-bc-sign]")), "first visit: the sign stays on the city");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".bc-hello h1", { timeout: 20000 });
+    await settle(page);
+    ok(!(await page.$("[data-bc-first]")), "first visit: never shows twice (reload)");
+    await go(page, "4-5");
+    await settle(page);
+    ok(!(await page.$("[data-bc-first]")), "first visit: never shows twice (open again)");
+    ok(
+      !log.requests.some((r) => r.url.includes(SENTINEL) || r.body.includes(SENTINEL)),
+      "first visit: the name left no request",
+    );
+    ok(
+      !log.requests.some((r) => r.method !== "GET" && r.method !== "HEAD"),
+      "first visit: nothing was posted anywhere",
+    );
+    ok(
+      !log.errors.length,
+      `first visit: no console errors${log.errors[0] ? ` → ${log.errors[0]}` : ""}`,
+    );
+    const moments = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("accessPracticeLab:v1:bcMoments")),
+    );
+    const record = await page.evaluate(
+      () => localStorage.getItem("accessPracticeLab:v1:bridgeCity") || "",
+    );
+    ok(
+      moments.seen["city:4-5"] === true && !record.includes("seen"),
+      "first visit: remembered on this device, outside the city record",
+    );
+    // another band is its own first visit
+    await go(page, "2-3");
+    ok(await first(page, "student"), "first visit: another band's city has its own");
+    await context.close();
+  }
+  // 7b. skip leaves no name, and the visit is still counted as seen
+  {
+    const { context, page } = await device({ width: 390 });
+    await go(page, "4-5");
+    await first(page, "student");
+    await fits(page, "first visit at 390");
+    await axe(page, "first visit at 390");
+    await shot(page, "first-visit-390");
+    await page.click("[data-bc-first-skip]");
+    ok(!(await page.$("[data-bc-first]")), "first visit: Skip closes it");
+    ok(
+      !(await page.evaluate(() =>
+        Object.keys(localStorage).some((k) => /studentName/.test(k) && localStorage.getItem(k)),
+      )),
+      "first visit: Skip saves no name",
+    );
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".bc-hello h1", { timeout: 20000 });
+    await settle(page);
+    ok(!(await page.$("[data-bc-first]")), "first visit: skipped once, never again");
+    await context.close();
+  }
+  // 7c. calm: the same steps with no movement (system reduced motion, and the lab's own calm setting)
+  for (const calm of ["system", "lab"]) {
+    const { context, page } = await device({
+      reducedMotion: calm === "system" ? "reduce" : "no-preference",
+    });
+    await go(page, "4-5");
+    await first(page, "student");
+    if (calm === "lab")
+      await page.evaluate(() =>
+        document.documentElement.setAttribute("data-a11y-motion", "reduce"),
+      );
+    ok(
+      (await anim(page, ".bc-first-fox")) === "none",
+      `first visit: Tilo stands still under ${calm} calm motion`,
+    );
+    ok(
+      Boolean(await page.$("[data-bc-first] .bc-pic svg")) &&
+        (await page.textContent("[data-bc-first] h2")).length > 5,
+      `first visit: the same picture and words under ${calm} calm motion`,
+    );
+    await context.close();
+  }
+  // 7d. teacher and family first runs
+  {
+    const { context, page } = await device();
+    await go(page, "4-5/week/1");
+    ok(
+      await first(page, "teacher"),
+      "teacher first run: appears on the first open of the week page",
+    );
+    const title = await page.textContent("[data-bc-first] h2");
+    ok(/class/i.test(title), `teacher first run: step 1 is "Your class in Bridge City" (${title})`);
+    await page.click("[data-bc-first-next]");
+    ok(Boolean(await page.$("[data-bc-first-skip]")), "teacher first run: step 2 has Skip");
+    await page.click("[data-bc-first-next]");
+    const href = await page.getAttribute("[data-bc-first-go]", "href");
+    ok(
+      /\/projector\/s1-01/.test(href || ""),
+      `teacher first run: ends at the class bridge on the projector (${href})`,
+    );
+    await shot(page, "teacher-first-run");
+    await axe(page, "teacher first run");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#app h1", { timeout: 20000 });
+    await settle(page);
+    ok(!(await page.$("[data-bc-first]")), "teacher first run: never shows twice");
+    await go(page, "4-5/home/s1-01");
+    ok(
+      await first(page, "family"),
+      "family first visit: appears on the first open of the home room",
+    );
+    const card = await page.textContent("[data-bc-first]");
+    ok(
+      /Bienvenidos/.test(card) && /Welcome/.test(card),
+      "family first visit: the welcome postcard is in Spanish and English",
+    );
+    ok(Boolean(await page.$("[data-bc-first-skip]")), "family first visit: step 1 has Skip");
+    await shot(page, "family-first-visit");
+    await page.click("[data-bc-first-next]");
+    ok(Boolean(await page.$("[data-bc-first-skip]")), "family first visit: step 2 has Skip");
+    await page.click("[data-bc-first-skip]");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#app h1", { timeout: 20000 });
+    await settle(page);
+    ok(!(await page.$("[data-bc-first]")), "family first visit: never shows twice");
+    await context.close();
+  }
+  // 7e. living city: the same clock gives the same sky, different clocks differ, the picture and the words agree
+  {
+    const clocks = [
+      ["2026-12-17T07:30:00-05:00", [2026, 12, 17, 7]],
+      ["2026-12-17T13:00:00-05:00", [2026, 12, 17, 13]],
+      ["2026-12-17T22:15:00-05:00", [2026, 12, 17, 22]],
+    ];
+    // one winter day with weather, found with the same function the page uses
+    for (let d = 0; d < 60; d++) {
+      const w = skyAt(new Date(2026, 0, 1 + d, 12));
+      if (w.weather !== "clear") {
+        const day = new Date(2026, 0, 1 + d);
+        clocks.push([
+          `2026-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}T12:00:00-05:00`,
+          [2026, day.getMonth() + 1, day.getDate(), 12],
+        ]);
+        break;
+      }
+    }
+    const seen = [];
+    for (const [iso, [y, mo, d, h]] of clocks) {
+      const keys = [];
+      for (const rm of ["no-preference", "reduce"]) {
+        const { context, page, log } = await device({ at: iso, seen: true, reducedMotion: rm });
+        await go(page, "4-5");
+        await page.waitForSelector("[data-bc-sky]", { timeout: 20000 });
+        keys.push(await page.getAttribute("[data-bc-sky]", "data-bc-sky"));
+        const want = skyAt(new Date(y, mo - 1, d, h));
+        ok(
+          keys.at(-1) === want.key,
+          `living city ${iso}: sky is ${want.key} (page says ${keys.at(-1)})`,
+        );
+        const words = await page.textContent("[data-bc-sky]");
+        ok(
+          words.length > 12 && /[A-Za-z]/.test(words),
+          `living city ${iso}: the sky is also in words ("${words}")`,
+        );
+        const rain = await page.$$eval(".bc-map-art .bc-weather", (g) => g.length);
+        ok(
+          (want.weather === "clear") === (rain === 0),
+          `living city ${iso}: weather layer ${rain ? "drawn" : "absent"} (${want.weather})`,
+        );
+        if (want.weather !== "clear") {
+          const drift = await anim(page, ".bc-map-art .bc-weather");
+          ok(
+            rm === "reduce" ? drift === "none" : drift !== "none",
+            `living city ${iso}: weather moves only when motion is allowed (${rm}: ${drift})`,
+          );
+        }
+        ok(
+          Boolean(await page.$$eval(".bc-map-art svg g, .bc-map-art path", (n) => n.length)),
+          "living city: the map is drawn",
+        );
+        if (rm === "no-preference")
+          await shot(page, `city-${iso.slice(0, 13).replace(/[:T]/g, "-")}`);
+        ok(
+          !log.errors.length,
+          `living city ${iso}: no console errors${log.errors[0] ? ` → ${log.errors[0]}` : ""}`,
+        );
+        await context.close();
+      }
+      ok(
+        keys[0] === keys[1],
+        `living city ${iso}: the same clock gives the same sky under any motion setting`,
+      );
+      seen.push(keys[0]);
+    }
+    ok(
+      new Set(seen.slice(0, 3)).size === 3,
+      `living city: three times of day look different (${seen.slice(0, 3).join(", ")})`,
+    );
+    const { context, page } = await device({ at: clocks[0][0], seen: true, width: 390 });
+    await go(page, "4-5");
+    await page.waitForSelector("[data-bc-sky]");
+    await fits(page, "living city at 390");
+    await axe(page, "living city at 390");
+    await context.close();
+  }
+  // 7f. hidden words: a layer beside the activity, never in it
+  {
+    const band = "4-5";
+    const city = {
+      v: 1,
+      bands: { [band]: { start: "2026-12-02", done: {} } },
+      words: {},
+      shown: [],
+      home: "",
+      sound: false,
+      pin: {},
+      extra: {},
+    };
+    const { context, page, log } = await device({ at: "2026-12-02T15:00:00Z", seen: true, city });
+    await go(page, `${band}/side/1`);
+    ok(
+      /still closed|sigue cerrada/i.test(await page.textContent("#app h1")),
+      "hidden words: the side story is closed before the words are found",
+    );
+    await go(page, band);
+    await page.waitForSelector(
+      "[data-bc-city-hunt] a[href*='/Listening/'], [data-bc-city-hunt] a",
+      { timeout: 20000 },
+    );
+    const links = await page.$$eval("[data-bc-city-hunt] ul:not(.bc-hunt-words) a", (a) =>
+      a.map((x) => x.getAttribute("href")),
+    );
+    ok(
+      links.length >= 2,
+      `hidden words: the city names where this week's words hide (${links.length} activities)`,
+    );
+    await shot(page, "city-hunt");
+    const before = await page.evaluate(() =>
+      localStorage.getItem("accessPracticeLab:v1:bridgeCity"),
+    );
+    const week = hidden.weeks[0];
+    const hosts = hidden.hosts[band][1];
+    const snapshot = (pg) =>
+      pg.evaluate(() => {
+        const app = document.getElementById("app").cloneNode(true);
+        app.querySelector("[data-bc-hidden]")?.remove();
+        return `${app.textContent.replace(/\s+/g, " ").trim()}|${app.querySelectorAll("input,textarea,select,button,audio").length}`;
+      });
+    for (const word of week.words) {
+      const host = links.find((l) => l.endsWith(`/${hosts[word.prop]}`));
+      ok(Boolean(host), `hidden words: a link opens ${hosts[word.prop]}`);
+      await page.goto(`${origin}${host}`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#app h1", { timeout: 30000 });
+      const strip = await page
+        .waitForSelector(`[data-bc-hunt][data-prop="${word.prop}"]`, { timeout: 15000 })
+        .catch(() => null);
+      if (!ok(Boolean(strip), `hidden words: ${word.prop} hides beside ${hosts[word.prop]}`))
+        continue;
+      const withLayer = await snapshot(page);
+      await page.goto(
+        `${origin}${host.split("?")[0]}?pilot=off&grades=${new URL(origin + host).searchParams.get("grades") || ""}`,
+        { waitUntil: "domcontentloaded" },
+      );
+      await page.waitForSelector("#app h1", { timeout: 30000 });
+      await settle(page);
+      ok(
+        (await page.$$("[data-bc-hidden]")).length === 0,
+        "hidden words: with the pilot off the layer is gone",
+      );
+      const without = await snapshot(page);
+      ok(
+        withLayer === without,
+        `hidden words: ${hosts[word.prop]} reads and works exactly the same with the layer on`,
+      );
+      await page.goto(`${origin}${host}${host.includes("?") ? "&" : "?"}pilot=pilot-path`, {
+        waitUntil: "domcontentloaded",
+      });
+      await page.waitForSelector(`[data-bc-hunt][data-prop="${word.prop}"]`, { timeout: 15000 });
+      if (word === week.words[0]) {
+        if (SHOTS)
+          await page.locator("[data-bc-hidden]").screenshot({ path: `${SHOTS}/hunt-strip.png` });
+        await axe(page, "word hunt strip");
+      }
+      const wrong = await page.$(
+        `[data-bc-hunt][data-prop="${word.prop}"] [data-bc-pick]:not([data-bc-pick="${word.prop}"])`,
+      );
+      await wrong.click();
+      ok(
+        (await page.textContent(`[data-bc-hunt][data-prop="${word.prop}"] [data-bc-hunt-note]`))
+          .length > 10,
+        "hidden words: a wrong picture gets a hint and nothing is lost",
+      );
+      const names = await page.$$eval(
+        `[data-bc-hunt][data-prop="${word.prop}"] [data-bc-pick]`,
+        (b) => b.map((x) => x.getAttribute("aria-label")),
+      );
+      ok(
+        names.length === 4 && names.includes(word.prop),
+        "hidden words: every picture has a name for a screen reader",
+      );
+      await page.focus(`[data-bc-hunt][data-prop="${word.prop}"] [data-bc-pick="${word.prop}"]`);
+      await page.keyboard.press("Enter");
+      ok(
+        (
+          await page.textContent(`[data-bc-hunt][data-prop="${word.prop}"] [data-bc-hunt-note]`)
+        ).includes(word.w[1]),
+        `hidden words: finding ${word.prop} shows it in English and Spanish, by keyboard`,
+      );
+    }
+    const moments = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("accessPracticeLab:v1:bcMoments")),
+    );
+    ok(
+      (moments.found[`${band}/1`] || []).length === week.words.length,
+      "hidden words: all of the week's words are found and kept on this device",
+    );
+    ok(
+      (await page.evaluate(() => localStorage.getItem("accessPracticeLab:v1:bridgeCity"))) ===
+        before,
+      "hidden words: finding words did not touch the Path record",
+    );
+    await go(page, `${band}/side/1`);
+    ok(
+      Boolean(await page.$("[data-bc-side]")),
+      "hidden words: finding every word opens the side story",
+    );
+    let panels = 1;
+    while (await page.$('[data-bc="side"][data-v="1"]')) {
+      await page.$eval('[data-bc="side"][data-v="1"]', (b) => b.click());
+      panels++;
+      await page.waitForTimeout(150);
+    }
+    ok(
+      panels === week.side.panels.length,
+      `hidden words: the side story has its ${week.side.panels.length} panels, in order, by button`,
+    );
+    await shot(page, "side-story");
+    await axe(page, "side story");
+    ok(
+      !log.errors.length,
+      `hidden words: no console errors${log.errors[0] ? ` → ${log.errors[0]}` : ""}`,
+    );
+    await context.close();
+    const small = await device({ at: "2026-12-02T15:00:00Z", seen: true, city, width: 390 });
+    await go(small.page, `${band}/side/1`).catch(() => {});
+    await go(small.page, band);
+    await small.page.waitForSelector("[data-bc-city-hunt]", { timeout: 20000 });
+    await fits(small.page, "city word hunt at 390");
+    await axe(small.page, "city word hunt at 390");
+    await small.context.close();
+  }
+  // 7g. nothing about a learner left any device in this section
+  const sent = open.flatMap((l) => l.requests);
+  ok(
+    !sent.some((r) => r.method !== "GET" && r.method !== "HEAD"),
+    "moments: no request carried a body",
+  );
+  ok(
+    !sent.some((r) => r.url.includes(SENTINEL) || r.body.includes(SENTINEL)),
+    "moments: the nickname is in no request",
+  );
+  ok(
+    !sent.some((r) => !r.url.startsWith(origin) && !/^(data|blob):/.test(r.url)),
+    "moments: nothing was requested outside this site",
+  );
+  ok(
+    open.every((l) => !l.errors.length),
+    "moments: no console or page errors in any session",
+  );
+}
 await browser.close();
 local?.server.close();
 console.log(`\naccess-bridge-city-e2e: ${passes} passed, ${failures.length} failed`);

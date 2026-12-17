@@ -159,3 +159,183 @@ test("nothing in Bridge City can send a learner's work anywhere", async () => {
   for (const f of files)
     assert.ok(!bad.test(readFileSync(new URL(f, dir), "utf8")), `${f} must not send data`);
 });
+
+// ── memorable moments: the living city, what a device remembers, the word hunt ───────────────────
+const Mo = await import("../access-practice-lab/src/bridge-city/moments.js");
+const { readFileSync } = await import("node:fs");
+const hiddenData = JSON.parse(
+  readFileSync(
+    new URL("../access-practice-lab/content/city/hidden-words.json", import.meta.url),
+    "utf8",
+  ),
+);
+const calendar = JSON.parse(
+  readFileSync(
+    new URL("../access-practice-lab/content/city/calendar.json", import.meta.url),
+    "utf8",
+  ),
+);
+// Local components, never ISO-Z strings: the hour is the device's own, so the test cannot depend on the machine's zone.
+const at = (y, mo, d, h = 12) => new Date(y, mo - 1, d, h, 0, 0);
+
+test("living city: the part of the day follows the device clock at every edge", () => {
+  const parts = [
+    [0, "night"],
+    [5, "night"],
+    [6, "morning"],
+    [8, "morning"],
+    [9, "day"],
+    [16, "day"],
+    [17, "evening"],
+    [19, "evening"],
+    [20, "night"],
+    [23, "night"],
+  ];
+  for (const [h, want] of parts) assert.equal(Mo.dayPart(h), want, `hour ${h}`);
+  assert.equal(Mo.skyAt(at(2026, 5, 4, 21)).lit, true, "night is lit");
+  assert.equal(Mo.skyAt(at(2026, 5, 4, 12)).lit, false);
+});
+
+test("living city: the same day gives the same weather every time, and days differ", () => {
+  const a = Mo.dayWeather(at(2026, 3, 9, 7));
+  assert.deepEqual(
+    Mo.dayWeather(at(2026, 3, 9, 22)),
+    a,
+    "the hour of the day does not change the day's pattern",
+  );
+  assert.deepEqual(Mo.skyAt(at(2026, 3, 9, 15)), Mo.skyAt(at(2026, 3, 9, 15)));
+  const kinds = new Set();
+  for (let d = 0; d < 365; d++) kinds.add(Mo.dayWeather(new Date(2026, 0, 1 + d, 9)).kind);
+  assert.deepEqual(
+    [...kinds].sort(),
+    ["clear", "mist", "rain", "snow"],
+    "all four kinds happen over a year",
+  );
+});
+
+test("living city: snow only in winter, weather lasts a few hours, then clears", () => {
+  for (let d = 0; d < 365; d++) {
+    const day = new Date(2026, 0, 1 + d, 9);
+    const w = Mo.dayWeather(day);
+    if (w.kind === "snow")
+      assert.ok(day.getMonth() === 11 || day.getMonth() < 2, `snow on ${Mo.localDay(day)}`);
+    assert.ok(w.from >= 6 && w.to - w.from >= 3 && w.to - w.from <= 7 && w.to <= 20);
+  }
+  let found = null;
+  for (let d = 0; d < 60 && !found; d++) {
+    const day = new Date(2026, 3, 1 + d, 9);
+    if (Mo.dayWeather(day).kind !== "clear") found = Mo.dayWeather(day);
+  }
+  assert.ok(found, "some day has weather");
+  const base = new Date(2026, 3, 1);
+  for (let d = 0; d < 60; d++) {
+    const day = new Date(2026, 3, 1 + d);
+    const w = Mo.dayWeather(day);
+    if (w.kind === "clear") continue;
+    assert.equal(Mo.skyAt(new Date(2026, 3, 1 + d, w.from)).weather, w.kind);
+    assert.equal(Mo.skyAt(new Date(2026, 3, 1 + d, w.to)).weather, "clear");
+    break;
+  }
+  assert.ok(base);
+});
+
+test("living city: rain and snow change the picture's light by day and only add an overlay at night; words carry the same facts", () => {
+  for (let d = 0; d < 120; d++) {
+    for (const h of [4, 7, 12, 18, 22]) {
+      const s = Mo.skyAt(new Date(2026, 0, 1 + d, h));
+      const bright = s.part !== "night" && (s.weather === "rain" || s.weather === "snow");
+      assert.equal(s.time, bright ? s.weather : s.part);
+      assert.equal(s.text.length, 2);
+      assert.ok(
+        s.text[0].toLowerCase().includes(s.part === "day" ? "daytime" : s.part),
+        `the part of the day is in words: ${s.text[0]}`,
+      );
+    }
+  }
+});
+
+test("living city: every season names a decoration for every district, and each decoration is a real picture", async () => {
+  const { PROPS } = await import("../access-practice-lab/src/bridge-city/names.js");
+  for (const s of calendar.seasons) {
+    assert.deepEqual(
+      Object.keys(Mo.districtProps(calendar, s.n)).sort(),
+      Object.keys(M.DISTRICTS).sort(),
+    );
+    for (const p of Object.values(Mo.districtProps(calendar, s.n))) assert.ok(PROPS.includes(p), p);
+  }
+  assert.notDeepEqual(
+    Mo.districtProps(calendar, 1),
+    Mo.districtProps(calendar, 2),
+    "districts change with the season",
+  );
+});
+
+test("what a device remembers: seen once, found words kept, junk dropped, and it is not part of the city record", () => {
+  const m = Mo.cleanMoments({
+    seen: { a: true, b: "yes" },
+    found: { "4-5/1": ["boat", "boat", 4], x: "no" },
+    side: { "4-5/1": true },
+    extra: 1,
+  });
+  assert.deepEqual(m, {
+    v: 1,
+    seen: { a: true },
+    found: { "4-5/1": ["boat"] },
+    side: { "4-5/1": true },
+  });
+  assert.equal(Mo.wasSeen(m, "city:4-5"), false);
+  Mo.markSeen(m, "city:4-5");
+  assert.equal(Mo.wasSeen(m, "city:4-5"), true);
+  assert.equal(Mo.MOMENTS_KEY === CITY_KEY, false);
+  Mo.saveMoments(m);
+  assert.deepEqual(Mo.loadMoments().seen, { a: true, "city:4-5": true });
+  assert.equal(
+    Object.keys(validCity({ v: 1, bands: {}, words: {} }) ? S.loadCity() : {}).includes("seen"),
+    false,
+  );
+});
+
+test("hidden words: three to five a week, hosted beside a real episode activity, found one at a time, side story at the end", () => {
+  assert.equal(hiddenData.weeks.length, 12);
+  for (const w of hiddenData.weeks) {
+    assert.ok(w.words.length >= 3 && w.words.length <= 5, `week ${w.n}`);
+    assert.ok(w.side.panels.length >= 3);
+    for (const band of M.PATH_BANDS) {
+      assert.deepEqual(
+        Object.keys(hiddenData.hosts[band][w.n]).sort(),
+        w.words.map((x) => x.prop).sort(),
+      );
+    }
+  }
+  const city = { bands: { "4-5": { start: "2026-11-23", done: {} } } };
+  const m = Mo.cleanMoments(null);
+  const host = hiddenData.hosts["4-5"][1].umbrella;
+  const hunts = Mo.huntsFor(hiddenData, host, city, m, "2026-11-23", off);
+  assert.equal(hunts[0].band, "4-5");
+  assert.ok(hunts[0].words.some((x) => x.prop === "umbrella"));
+  assert.deepEqual(
+    Mo.huntsFor(hiddenData, host, { bands: {} }, m, "2026-11-23", off),
+    [],
+    "nothing for a band that was never opened",
+  );
+  assert.equal(Mo.huntOf(hiddenData, "4-5", 1, m).done, false);
+  for (const x of hiddenData.weeks[0].words) Mo.markFound(m, "4-5", 1, x.prop);
+  assert.equal(Mo.huntOf(hiddenData, "4-5", 1, m).done, true);
+  assert.deepEqual(
+    Mo.huntsFor(hiddenData, host, city, m, "2026-11-23", off),
+    [],
+    "a found word is not offered again",
+  );
+});
+
+test("hidden words: four pictures, the word among them, the same order every time", async () => {
+  const { PROPS } = await import("../access-practice-lab/src/bridge-city/names.js");
+  for (const w of hiddenData.weeks)
+    for (const word of w.words) {
+      const c = Mo.choicesFor(word, w, PROPS);
+      assert.equal(c.length, 4);
+      assert.equal(new Set(c).size, 4);
+      assert.ok(c.includes(word.prop));
+      assert.deepEqual(Mo.choicesFor(word, w, PROPS), c);
+    }
+});

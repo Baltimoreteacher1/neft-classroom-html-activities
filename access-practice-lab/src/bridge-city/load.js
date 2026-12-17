@@ -2,6 +2,7 @@
 import { pilotCode } from "../engage/flags.js";
 import { BASE } from "../util.js";
 import { BAND_MAP, PATH_BANDS, epNumber, seasonOf } from "./model.js";
+import { MOMENT_FLAGS } from "./moments.js";
 
 const cache = new Map();
 function get(file) {
@@ -18,6 +19,7 @@ function get(file) {
 export const loadCalendar = () => get("calendar.json");
 /** { band: { "s1-01": [title en, title es, domain, klu, item, activity] } } */
 export const loadPathIndex = () => get("packs/index.json");
+export const loadHidden = () => get("hidden-words.json");
 export const loadSigns = (band) => get(`signs/${band}.json`).catch(() => ({ signs: [] }));
 export const loadSeason = (band, season) => get(`packs/${band}-s${season}.json`).then((p) => p.episodes);
 export async function loadEpisode(band, id) {
@@ -42,3 +44,19 @@ export async function openBands(search) {
 }
 /** A Path link that keeps the grade, so a shared link opens the same band. */
 export const pathHref = (band, rest = "", content = BAND_MAP[band].content.at(-1)) => `${BASE}/path/${band}${rest ? `/${rest}` : ""}?grades=${content}`;
+
+const NONE = Object.freeze(Object.fromEntries(MOMENT_FLAGS.map((k) => [k, false])));
+let moments = null; // { code, on }
+/** { memorable_first_visit, memorable_living_city, memorable_hidden_words }: each on for everyone or through a pilot link. All false when the registry cannot load. */
+export async function momentFlags(search) {
+  const code = pilotCode(search);
+  if (moments?.code === code) return moments.on;
+  try {
+    const { isEnabled } = await import("../../../shared/flags/index.js");
+    const ctx = { env: "production", trustedIds: false, demo: code || undefined };
+    moments = { code, on: Object.fromEntries(MOMENT_FLAGS.map((k) => [k, isEnabled(k, ctx)])) };
+    return moments.on;
+  } catch {
+    return NONE;
+  }
+}

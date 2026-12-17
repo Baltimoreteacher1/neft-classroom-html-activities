@@ -8,6 +8,7 @@ import { foxArt } from "./art-cast.js";
 import { at, frame } from "./art-core.js";
 import { pathHref } from "./load.js";
 import { BAND_MAP, DISTRICTS, EPISODES, PER_WEEK, epId, epNumber, seasonOf, standing, weekOf } from "./model.js";
+import { districtProps, skyAt } from "./moments.js";
 import { bandState, cardState, factOfDay, itemsOf, linesOf, loadCity, recordRecall, saveCity, stonesOf, trueFacts } from "./state.js";
 import { pick, str } from "./task-ui.js";
 
@@ -23,6 +24,13 @@ export function cityTime(now = new Date()) {
   const seed = Number(todayISO(now).replaceAll("-", ""));
   return seed % 11 === 0 ? (now.getMonth() === 11 || now.getMonth() < 2 ? "snow" : "rain") : "day";
 }
+/** The light and weather of this moment: the living city when its flag is on, otherwise the earlier clock-only light. */
+export const skyOf = (base) => (base?.moments?.memorable_living_city ? skyAt(new Date()) : { time: cityTime(), weather: "clear", part: "", key: "", text: null });
+/** The nickname on the city sign (first visit): real text beside the picture, never drawn into it. */
+const citySign = (I, base) => {
+  const name = base.moments?.memorable_first_visit ? getStudentName() : "";
+  return name ? html`<div class="bc-citysign" data-bc-sign><span class="visually-hidden">${I.T("City sign:", "Letrero de la ciudad:")}</span> <span class="bc-citysign-name">${name}</span></div>` : "";
+};
 /** The doors to everything that is always open: each district's own activities, nothing locked. */
 const FREE = { Listening: "Listening", Reading: "Reading", Speaking: "Speaking", Writing: "Writing" };
 const freeHref = (band, domain, content) => (band === "k-1" || band === "2-3" ? `${BASE}/early?grades=${content}#${domain.toLowerCase()}` : `${BASE}/${FREE[domain]}?grades=${content}`);
@@ -35,7 +43,8 @@ export function greetingHTML(I, band, facts) {
     ${name ? "" : html`<form class="bc-name" data-bc-name><label>${I.T("What should I call you?", "¿Cómo te llamo?")} <input name="nick" maxlength="20" autocomplete="off" /></label><button class="btn small" type="submit">${I.T("Save", "Guardar")}</button> <span class="bc-small">${I.T("It stays on this device. A nickname is fine.", "Se queda en este dispositivo. Puede ser un apodo.")}</span></form>`}</div></div>`;
 }
 
-export function cityHTML(I, { band, content, index, calendar, ready }) {
+export function cityHTML(I, base) {
+  const { band, content, index, calendar, ready } = base;
   const city = loadCity();
   const b = bandState(city, band);
   const st = standing(b, todayISO(), calendar.off);
@@ -47,6 +56,7 @@ export function cityHTML(I, { band, content, index, calendar, ready }) {
   const items = itemsOf(city, itemFinder(index));
   const d = ep ? DISTRICTS[ep[2]] : null;
   const week = weekOf(n);
+  const sky = skyOf(base);
   const title = ep ? [ep[0], ep[1]] : ["", ""];
   const today = st.state === "complete"
     ? html`<h2>${I.T("The bridge is open. You told the whole story.", "El puente está abierto. Contaste toda la historia.")}</h2><p>${I.T("You can read any episode again.", "Puedes volver a leer cualquier episodio.")}</p>`
@@ -58,8 +68,10 @@ export function cityHTML(I, { band, content, index, calendar, ready }) {
   return html`<div class="bc bc-city" data-band="${band}">
     ${greetingHTML(I, band, trueFacts(city, band))}
     <section class="bc-today" aria-label="${I.S("Today’s episode", "El episodio de hoy")}">${today}</section>
+    ${sky.text ? html`<p class="bc-small bc-sky" data-bc-sky="${sky.key}">${I.T(sky.text[0], sky.text[1])}</p>` : ""}
     <section class="bc-map" aria-labelledby="bcMap"><h2 id="bcMap" class="visually-hidden">${I.T("The city", "La ciudad")}</h2>
-      ${raw(cityMap(band, { time: cityTime(), stage: st.state === "complete" ? 3 : season.n - 1, extra: Math.ceil(stones.laid / 2), items: items.slice(-8).map((x) => x.prop), decor: season.decor }))}
+      ${raw(cityMap(band, { time: sky.time, weather: sky.weather, districts: sky.text ? districtProps(calendar, season.n) : {}, stage: st.state === "complete" ? 3 : season.n - 1, extra: Math.ceil(stones.laid / 2), items: items.slice(-8).map((x) => x.prop), decor: season.decor }))}
+      ${citySign(I, base)}
       <ul class="bc-doors" role="list">${Object.entries(DISTRICTS).map(([domain, x]) => html`<li class="${x.cls}${ep?.[2] === domain && st.state === "ready" ? " is-today" : ""}" style="--x:${SPOTS[domain][0]}%;--y:${SPOTS[domain][1]}%"><a href="${freeHref(band, domain, content)}">${icon(x.icon)}<span><strong>${pick(I, x.name)}</strong> <span class="bc-small">${I.T(...WORD[domain])}</span></span></a></li>`)}</ul></section>
     <section aria-labelledby="bcWeek"><h2 id="bcWeek">${I.T(`Season ${season.n}: ${season.name[0]}. Week ${week}`, `Temporada ${season.n}: ${season.name[1]}. Semana ${week}`)}</h2>${weekHTML(I, { band, week, index, b, st })}</section>
     <nav class="bc-more" aria-label="${I.S("More in your city", "Más en tu ciudad")}">
@@ -142,7 +154,8 @@ export const closeAlbum = () => (quiz = { word: "", tries: 0 });
 const back = (I, band) => html`<p class="bc-back"><a class="btn small" href="${pathHref(band)}">${icon("arrow-left")} ${I.T("Back to the city", "Volver a la ciudad")}</a></p>`;
 export { back as backHTML };
 
-export function placeHTML(I, { band, index }) {
+export function placeHTML(I, base) {
+  const { band, index } = base;
   const city = loadCity();
   const items = itemsOf(city, itemFinder(index));
   const lines = linesOf(city, band).filter((l) => !l.spoken);
@@ -150,14 +163,15 @@ export function placeHTML(I, { band, index }) {
   const homes = Object.entries(DISTRICTS);
   return html`<div class="bc bc-place">${back(I, band)}<h1 tabindex="-1" data-bc-focus>${I.T("My place in the city", "Mi lugar en la ciudad")}</h1>
     <fieldset class="bc-homes"><legend>${I.T("Where is your stall?", "¿Dónde está tu puesto?")}</legend>${homes.map(([, d]) => html`<label class="bc-bin"><input type="radio" name="bcHome" value="${d.id}" data-bc-home ${raw(city.home === d.id ? "checked" : "")} />${icon(d.icon)} ${pick(I, d.name)}</label>`)}</fieldset>
-    <div class="bc-pic" role="img" aria-label="${items.length ? I.S(`Your stall holds: ${items.map((x) => x.prop).join(", ")}.`, `Tu puesto tiene ${items.length} cosas.`) : I.S("Your stall is empty for now.", "Tu puesto está vacío por ahora.")}">${raw(placeScene(items.map((x) => x.prop), { time: cityTime() }))}</div>
+    <div class="bc-pic" role="img" aria-label="${items.length ? I.S(`Your stall holds: ${items.map((x) => x.prop).join(", ")}.`, `Tu puesto tiene ${items.length} cosas.`) : I.S("Your stall is empty for now.", "Tu puesto está vacío por ahora.")}">${raw(placeScene(items.map((x) => x.prop), { time: skyOf(base).time }))}</div>
     <p>${I.T("Each episode you finish brings one thing. So does every third piece of work you do on your own anywhere else on this site.", "Cada episodio que terminas trae una cosa. También cada tercer trabajo que haces por tu cuenta en cualquier otra parte de este sitio.")}</p>
     <section aria-labelledby="bcWin"><h2 id="bcWin">${I.T("My window", "Mi vitrina")}</h2><p class="bc-small">${I.T("Choose the sentences you want in your window. They stay on this device.", "Elige las oraciones que quieres en tu vitrina. Se quedan en este dispositivo.")}</p>
       ${shown.length ? html`<ul class="bc-window" role="list">${shown.map((l) => html`<li><blockquote lang="en">${l.line}</blockquote></li>`)}</ul>` : ""}
       ${lines.length ? html`<ul class="bc-pick" role="list">${lines.map((l) => html`<li><label class="bc-check"><input type="checkbox" data-bc-show value="${band}/${l.id}" ${raw(city.shown.includes(`${band}/${l.id}`) ? "checked" : "")} /> <span lang="en">${l.line}</span> <span class="bc-small">${formatDate(l.t.slice(0, 10))}</span></label></li>`)}</ul>` : html`<p class="bc-empty">${I.T("Your sentences will be here after your first episode.", "Tus oraciones estarán aquí después de tu primer episodio.")}</p>`}</section></div>`;
 }
 
-export function bridgeHTML(I, { band, calendar }) {
+export function bridgeHTML(I, base) {
+  const { band, calendar } = base;
   const city = loadCity();
   const cls = city.extra.klass?.[band];
   return html`<div class="bc bc-bridge">${back(I, band)}<h1 tabindex="-1" data-bc-focus>${I.T("The bridge", "El puente")}</h1>
@@ -166,7 +180,7 @@ export function bridgeHTML(I, { band, calendar }) {
       const x = stonesOf(city, band, s.n);
       const full = x.laid >= x.of;
       return html`<section class="bc-season" aria-labelledby="bcS${s.n}"><h2 id="bcS${s.n}">${I.T(`Season ${s.n}: ${s.name[0]}`, `Temporada ${s.n}: ${s.name[1]}`)}</h2>
-        ${x.laid || s.n === 1 ? html`<div class="bc-pic">${raw(placeArt("bridge", cityTime(), { stage: full ? s.n : s.n - 1, extra: Math.ceil((x.laid / x.of) * 12) }))}</div>` : ""}
+        ${x.laid || s.n === 1 ? html`<div class="bc-pic">${raw(placeArt("bridge", skyOf(base).time, { stage: full ? s.n : s.n - 1, extra: Math.ceil((x.laid / x.of) * 12) }))}</div>` : ""}
         <p class="bc-stones" role="img" aria-label="${I.S(`${x.laid} of ${x.of} stones, ${x.alone} on your own`, `${x.laid} de ${x.of} piedras, ${x.alone} por tu cuenta`)}">${raw(Array.from({ length: x.of }, (_, i) => `<i class="${i < x.alone ? "is-gold" : i < x.laid ? "is-on" : ""}"></i>`).join(""))}</p>
         <p>${full ? pick(I, s.stage) : I.T(`${x.laid} of ${x.of} stones. ${x.alone} on your own.`, `${x.laid} de ${x.of} piedras. ${x.alone} por tu cuenta.`)}</p></section>`;
     })}
