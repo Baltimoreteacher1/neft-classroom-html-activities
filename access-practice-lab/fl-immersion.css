@@ -474,11 +474,10 @@
   z-index: 2;
 }
 
-/* One step on the screen at a time (data-fl-view on the mission). Print still gets every part. */
+/* One step on the screen at a time (data-fl-view on the mission). The picture or interactive stage (.fl-stage-row) stays on every step. Print still gets every part. */
 @media screen {
   .fl-mission-shell:not([data-fl-view="look"])
     :is(.fl-mission-intro, .fl-recall, .fl-domain-rail, .fl-teacher-meta, .fl-mission-head-top .fl-kicker),
-  .fl-mission-shell:not([data-fl-view="look"], [data-fl-view="test"]) .fl-stage-row,
   .fl-mission-shell[data-fl-view="look"] :is(.fl-mission-layout, .fl-help-jump),
   .fl-mission-shell:not([data-fl-view="test"]) :is(.fl-live, .fl-more-try, .fl-calibration),
   .fl-mission-shell:is([data-fl-view="test"], [data-fl-view="transfer"])
