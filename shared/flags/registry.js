@@ -13,7 +13,9 @@ const registry = {
       default: false,
       removalDate: "2027-12-31",
       environments: {
-        production: null,
+        // On in production for Live Class Mode (Joel, 2026-12-16). Every flag that sends student content also needs its own
+        // switch, and none of those is on: student_feedback_model, speaking_feedback_upload, award_cloud_ai_optin.
+        production: true,
         staging: null,
         preview: null,
         local: null,

@@ -229,16 +229,19 @@ const call = (path, { method = "GET", headers = {}, body, env = {} } = {}) =>
     params: { path: path.split("?")[0].split("/") },
   });
 
-test("the front door is shut while student content may not leave a device", async () => {
-  const status = await (await call("status?demo=pilot-live")).json();
-  assert.deepEqual([status.open, status.teacher], [false, false]);
+test("the front door is shut unless the Live Class flag is on for the request", async () => {
+  // student_content_egress is on in production (owner decision 2026-12-16); live_class is not, except for pilot-live.
+  const status = await (await call("status")).json();
+  assert.deepEqual([status.open, status.teacher, status.reason], [false, false, "flag-off"]);
+  const pilot = await (await call("status?demo=pilot-live")).json();
+  assert.equal(pilot.reason, "no-room-service", "a pilot link passes both switches and stops at the missing binding");
   const origin = { Origin: "https://thelanguagepage.com", "Content-Type": "application/json" };
   assert.equal(
     (
       await call("rooms", {
         method: "POST",
         headers: origin,
-        body: JSON.stringify({ items: ITEMS, demo: "pilot-live" }),
+        body: JSON.stringify({ items: ITEMS }),
       })
     ).status,
     403,
