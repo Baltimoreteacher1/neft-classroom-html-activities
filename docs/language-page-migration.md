@@ -28,7 +28,7 @@ API routes keep their own keys. `tools/language-page-docs-truth.test.mjs` fails 
 
 **eduwonderlab.com sends Language Page surfaces to thelanguagepage.com** (`movedToLanguagePage`, 302, since 2026-12-17). Every
 other eduwonderlab.com page answers as before; `functions/language-page-host.test.mjs` and `validate:route-contract` pin both.
-To reach teacher data saved in a browser on the old host, add `?stay=1` to the old address (the password still applies).
+To reach teacher data saved in a browser on the old host, add `?stay=1` to the old address (the password still applies). `?stay=1` is per page load, not sticky: a reload or link inside the old page goes to the new host, so for saved student work use /access-practice-lab/move. Answer-key pages ask for the password again on the new host (Basic credentials are per origin).
 
 ## Moving a learner's progress
 

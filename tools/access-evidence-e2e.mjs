@@ -108,6 +108,9 @@ async function axeCheck(label, exclude = "") {
     "wcag21aa",
     "wcag22aa",
   ]);
+  // target-size reads the live geometry: content scrolled under the sticky header counts as "obscured". Scan from the top so
+  // the verdict does not depend on where an earlier click happened to leave the page.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const res = await (exclude ? builder.exclude(exclude) : builder).analyze();
   const bad = res.violations.map(
     (v) => `${v.id}(${v.nodes.length}): ${v.nodes[0].target.join(" ")}`,

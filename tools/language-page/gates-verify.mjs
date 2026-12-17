@@ -72,7 +72,8 @@ export function verdict(rec) {
   else {
     if (rec.shown !== rec.expect)
       errs.push(`${id}: shows ${rec.shown} stars, the kind's rules say ${rec.expect}`);
-    if (rec.persisted !== rec.shown)
+    // An open task shows no stars but still records that it was finished.
+    if (rec.open ? !(rec.persisted >= 1) : rec.persisted !== rec.shown)
       errs.push(`${id}: saved ${rec.persisted} stars but showed ${rec.shown}`);
   }
   for (const e of rec.errors || []) errs.push(`${id}: ${e}`);
@@ -104,7 +105,7 @@ async function playOne(browser, origin, item, mode, timeout = 9000) {
     );
     await page.waitForSelector(`.st-kind[data-kind="${item.activity.kind}"] > *`);
     if (await page.$(".st-stage--placeholder")) throw new Error("placeholder card shown");
-    const { expect } = await (item.solver || SOLVERS[item.activity.kind])(
+    const { expect, open } = await (item.solver || SOLVERS[item.activity.kind])(
       page,
       item.activity,
       mode,
@@ -112,9 +113,16 @@ async function playOne(browser, origin, item, mode, timeout = 9000) {
     );
     await page.waitForSelector(".st-win", { timeout });
     rec.expect = expect;
-    rec.shown = Number(
-      (await page.$eval(".st-stars", (e) => e.getAttribute("aria-label"))).match(/(\d) of 3/)[1],
-    );
+    rec.open = Boolean(open);
+    rec.shown = open
+      ? (await page.$(".st-stars")) === null
+        ? 0
+        : -1
+      : Number(
+          (await page.$eval(".st-stars", (e) => e.getAttribute("aria-label"))).match(
+            /(\d) of 3/,
+          )[1],
+        );
     rec.persisted = await page.evaluate(
       ([u, a]) =>
         JSON.parse(localStorage.getItem(`bcpss-studio:${u}`) || "null")?.stars?.[a] ?? null,

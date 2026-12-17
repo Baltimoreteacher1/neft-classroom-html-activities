@@ -256,8 +256,8 @@ async function writeScaffold(page, { payload: p }, mode) {
   const tick = mode === "stumble" ? Math.floor(boxes.length / 2) : boxes.length;
   for (let i = 0; i < tick; i++) await boxes[i].check();
   await click(page, 'button:has-text("I\'m done")');
-  const ratio = tick / p.checklist.length;
-  return { expect: ratio === 1 ? 3 : ratio >= 0.5 ? 2 : 1 };
+  // An open writing task is not scored: the win screen shows no stars (result.open, studio-app.js) and only records completion.
+  return { expect: 0, open: true };
 }
 
 async function infoGap(page, { payload: p }, mode) {

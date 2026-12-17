@@ -65,7 +65,7 @@ export function verifyRoute(route) {
     const main = read("access-practice-lab/src/main.js");
     if (
       new RegExp(
-        `"${view}": \\(\\) => import\\(|\\["[^\\]]*"${view}"[^\\]]*\\]\\.includes\\(a\\)`,
+        `"?${view}"?: \\(\\) => import\\(|\\["[^\\]]*"${view}"[^\\]]*\\]\\.includes\\(a\\)`,
       ).test(main)
     )
       return { method: "lab-view", file: "access-practice-lab/src/main.js" };
