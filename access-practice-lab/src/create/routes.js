@@ -192,6 +192,12 @@ export const ROUTES = Object.freeze({
     return band ? { family: "exhibition", ref: band } : null;
   }, "The Language World exhibition for the grade band in the address: its four linked tasks."),
   set: excluded(STUDENT_ONLY, { tray: false }),
+  "city-path": excluded(`${STUDENT_ONLY} The Bridge City guided path.`, { tray: false }),
+  "live-join": excluded(`${STUDENT_ONLY} Joining a live class room.`, { tray: false }),
+  "quick-set": excluded(`${STUDENT_ONLY} Playing a set a teacher built.`, { tray: false }),
+  "quick-builder": workspace("The quick builder already IS a creation tool; Create is not added on top of it."),
+  "class-quest": excluded("Big-screen class quest: a projected display of an assigned quest, with no content to build from.", { tray: false }),
+  "live-present": excluded("Live class presenter stage: a projected display of the running activity, with no content to build from.", { tray: false }),
   "future-language": excluded(
     "The Future of Language Learning exhibit has its own planning sketch, not authored source content.",
     { tray: false },
