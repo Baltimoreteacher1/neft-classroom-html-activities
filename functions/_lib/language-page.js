@@ -77,6 +77,8 @@ const LAB_PREFIXES = [
   // must answer on this origin, next to the page whose phones call it.
   `${TOUR_BASE}/`,
   "/api/tour-room/",
+  // Live Class Mode (functions/api/live): the room answers on the origin of the page that opened it.
+  "/api/live/",
   // Anonymous activity counts and the owner's report on them (functions/api/signals, docs/language-page/privacy.md).
   "/api/signals/",
 ];
@@ -263,6 +265,8 @@ const STUDENT_SHORT = Object.freeze({
   "/student": "students",
   "/class": "class",
   "/join": "class",
+  // Live Class Mode: the address on the teacher's big screen. The QR code adds ?code=. /access-practice-lab/live is another page.
+  "/live": "live-join",
   "/play": "games",
   // The Future Language Lab missions: one word a teacher can write on the board.
   "/future": "future-language",

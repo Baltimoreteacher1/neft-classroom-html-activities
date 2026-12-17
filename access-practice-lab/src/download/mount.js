@@ -12,7 +12,7 @@ import { toHtml } from "../util.js";
 const NOT_PAGES = new Set(
   (
     "future-quick book-studio learning-path daily-discovery museum art-museum home search explore start passport growth efficacy students family family-start family-bridge practice-together " +
-    "class class-quiz class-teacher class-quest quick-builder quick-set classroom session-done privacy accessibility method styleguide site-guide " +
+    "class class-quiz class-teacher class-quest live-class live-present live-join quick-builder quick-set classroom session-done privacy accessibility method styleguide site-guide " +
     "test tests test-adaptive test-live-tools test-modes test-report test-rehearsal assess arena games language-games puzzles " +
     "play skill-arcade mission voice speak say-it-right simulator radar bridge architect lesson-scanner snap-a-page essentials"
   ).split(" "),

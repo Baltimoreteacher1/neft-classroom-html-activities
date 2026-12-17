@@ -7,7 +7,7 @@
 // New: /tests, /road[/<week>], /family, /passport, /play?ids=…, /tools, and
 // ?grades=3-5|6-8 on any URL.
 import { brandName, brandTitle, onLanguagePage } from "./brand.js";
-import { readAudience } from "./audience.js";
+import { isTeacherDevice, readAudience } from "./audience.js";
 import { installCalmFocus } from "./keep-in-view.js";
 import { micDeniedMessage, notePlay, scripts, setComponentsI18n } from "./components.js";
 import { earlyCanOpen, earlyGateHTML } from "./early/gate.js";
@@ -232,6 +232,10 @@ const VIEW_LOADERS = {
   // Language Studio (2026-12): Museum, TWR Labs, Teacher Bridge. /museum and /twr stay the Future Language and BCPSS TWR pages.
   "language-museum": () => import("./views/language-museum.js"),
   "twr-labs": () => import("./views/twr-labs.js"),
+  // Live Class Mode (docs/language-page/live-class.md): the teacher's setup page, the projected screen and the student page.
+  "live-class": () => import("./live-class/setup.js"),
+  "live-present": () => import("./live-class/stage.js"),
+  "live-join": () => import("./live-class/join.js"),
   "content-bridge": () => import("./views/content-bridge.js"), // not "teacher-*": that substring is behind the teacher password gate
 };
 const VIEW_ALIASES = {
@@ -312,6 +316,8 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "packs") return { ...r, view: a, id: b || "" };
   if (a === "program") return { ...r, view: "program", id: b || "" };
   if (a === "strategies") return { ...r, view: "program", id: "strategies" };
+  if (a === "live-class") return { ...r, view: b === "present" ? "live-present" : a };
+  if (a === "live-join") return { ...r, view: a };
   if (a === "live") return { ...r, view: "program", id: "live" };
   if (a === "partner") return { ...r, view: "partner" };
   if (a === "task-packs") return { ...r, view: "task-packs", id: b || "", sub: c || "" };
@@ -716,6 +722,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   view.mount?.(root, ctx);
   void import("./my-level-strip.js").then(({ mountLevelStrip }) => token === app.rendering && mountLevelStrip(root, i18nFor(ctx), route));
   syncVoiceMics(root);
+  mountTeacherLayer(root, route, () => token === app.rendering);
   if (
     !document.body.dataset.labChrome &&
     !document.documentElement.classList.contains("is-framed") &&
@@ -813,6 +820,15 @@ function refinePlatformBar(route) {
     });
     bar.prepend(toggle);
   }
+}
+
+// Run live (src/live-class/) and the Presenter Toolkit (src/presenter/): teacher devices only, and each stays dark until
+// its flag is on.
+function mountTeacherLayer(root, route, alive) {
+  if (!isTeacherDevice()) return;
+  const I = i18nFor(ctx);
+  void import("./live-class/entry.js").then((m) => m.mountRunLive(root, route, I, app.band, alive)).catch(() => {});
+  void import("./presenter/entry.js").then((m) => m.mountPresenter(root, route, I, alive)).catch((err) => console.warn("[presenter] not available", err));
 }
 
 // Print, Word and PDF for every lesson and skill page (src/download/mount.js). Loaded after the page paints.

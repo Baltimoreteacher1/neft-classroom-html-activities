@@ -27,6 +27,10 @@ export const EARLY_VIEWS = new Set([
   "move",
   "family",
   "class",
+  // Live Class Mode asks each grade's own questions (src/live-class/).
+  "live-class",
+  "live-present",
+  "live-join",
   "class-quiz",
   "class-teacher",
   "class-quest",

@@ -1,0 +1,62 @@
+/* Presenter Toolkit (src/presenter/): one floating button that opens a teacher's toolbar. */
+
+.pt { position: fixed; z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; max-inline-size: calc(100vw - 24px); color: var(--eg-stage-ink); font-size: 1.05rem; pointer-events: none; }
+.pt > * { pointer-events: auto; }
+.pt[data-corner$="bottom"] { inset-block-end: 12px; }
+.pt[data-corner$="top"] { inset-block-start: calc(var(--pt-top, 0px) + 12px); flex-direction: column-reverse; }
+.pt[data-corner^="end"] { inset-inline-end: 12px; }
+.pt[data-corner^="start"] { inset-inline-start: 12px; align-items: flex-start; }
+.pt[data-corner^="start"] .pt-bar { flex-direction: row-reverse; }
+.pt-bar { display: flex; flex-direction: row-reverse; align-items: center; gap: 0.5rem; max-inline-size: 100%; }
+.pt[data-corner^="start"] .pt-bar { flex-direction: row; }
+.pt button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-block-size: 2.75rem; min-inline-size: 2.75rem; padding: 0.3rem 0.8rem; border: 0; border-radius: 0.6rem; background: transparent; color: inherit; font: 600 1rem var(--font); cursor: pointer; }
+.pt button:hover:not(:disabled) { background: var(--eg-stage-bar); }
+.pt button:disabled { color: var(--eg-stage-soft); cursor: default; }
+.pt :is(button, textarea):focus-visible { outline: 3px solid var(--eg-gold); outline-offset: 2px; }
+.pt h2 { margin: 0; color: inherit; font-size: 1.25rem; outline: none; }
+.pt p { margin: 0; color: var(--eg-stage-soft); }
+.pt .pt-toggle { flex: none; inline-size: 48px; block-size: 48px; padding: 0; border: 2px solid var(--eg-gold); border-radius: 50%; background: var(--eg-stage); box-shadow: 0 3px 10px rgb(13 27 46 / 0.35); }
+.pt-toggle .ico { inline-size: 1.5rem; block-size: 1.5rem; }
+.pt-tools { display: flex; flex-wrap: wrap; gap: 0.2rem; padding: 0.3rem; border-radius: 0.9rem; background: var(--eg-stage); box-shadow: 0 6px 22px rgb(13 27 46 / 0.4); }
+.pt-tools [aria-pressed="true"], .pt-tools [aria-expanded="true"] { background: var(--eg-gold); color: var(--eg-ink); }
+.pt-tools [aria-pressed="true"]:hover, .pt-tools [aria-expanded="true"]:hover { background: var(--eg-fox-cream) !important; }
+.pt .pt-chip { background: var(--eg-gold); color: var(--eg-ink); }
+.pt .pt-chip:hover { background: var(--eg-fox-cream); }
+.pt-panel { position: relative; display: grid; gap: 0.75rem; inline-size: min(21rem, 100%); max-block-size: calc(100dvh - 12rem); padding: 1rem 1.1rem; overflow: auto; border-radius: 1rem; background: var(--eg-stage); box-shadow: 0 8px 30px rgb(13 27 46 / 0.45); box-sizing: border-box; }
+.pt-panel h2 { padding-inline-end: 3rem; line-height: 2.75rem; }
+.pt .pt-close { position: absolute; inset-block-start: 1rem; inset-inline-end: 0.8rem; padding: 0; }
+.pt-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pt-panel :is(.pt-row, .pt-teams) button, .pt-panel > button[data-pt="sound"] { background: var(--eg-stage-raised); box-shadow: inset 0 0 0 1px var(--eg-stage-line); }
+.pt-row button { flex: 1 1 auto; }
+.pt-picked { display: grid; place-items: center; min-block-size: 5rem; padding: 0.5rem; border-radius: 0.8rem; background: var(--eg-gold); color: var(--eg-ink) !important; font: 700 2rem/1.15 var(--font-display); text-align: center; overflow-wrap: anywhere; }
+.pt .pt-main { background: var(--eg-stage-ink); color: var(--eg-ink); font-size: 1.15rem; }
+.pt .pt-main:hover:not(:disabled) { background: var(--eg-fox-cream); }
+.pt .pt-main:disabled { background: var(--eg-stage-raised); }
+.pt label { font-weight: 600; }
+.pt textarea { inline-size: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; border: 1px solid var(--eg-stage-line); border-radius: 0.6rem; background: var(--eg-paper); color: var(--eg-ink); font: inherit; }
+.pt-teams { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.pt-teams button { inline-size: 100%; justify-content: flex-start; min-block-size: 3.5rem; font-size: 1.15rem; }
+.pt-teams .lv-shape { inline-size: 1.6rem; block-size: 1.6rem; }
+.pt-teams b { margin-inline-start: auto; color: var(--eg-gold); font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.pt-timer { display: flex; padding: 0.35rem 0.9rem 0.35rem 0.4rem; border-radius: 3rem; background: var(--eg-stage); box-shadow: 0 3px 10px rgb(13 27 46 / 0.35); font-size: 1.5rem; }
+.pt-timer[hidden] { display: none; }
+.pt-disc .lv-timer-disc { inline-size: 2.4rem; block-size: 2.4rem; }
+
+/* The toolkit has the projecting controls, so the page's own small bar steps aside. */
+html[data-presenter-tools] #presentBar,
+html[data-presenter-tools][data-present] :is(#labSectionBar, #tlpControlBar, .section-bar, .tlp-control-bar) { display: none !important; }
+
+/* ── Freeze: nothing on the page shows what is right until the teacher presses Reveal answers ─────────────── */
+html[data-answers-frozen] .lab-main :is([class*="feedback"], [class*="explain"], [data-present-hide], .eg-stamp, .eg-result, .eg-fox-line) { visibility: hidden !important; }
+html[data-answers-frozen] .lab-main :is(.is-right, .is-correct, .is-wrong, .is-incorrect, .is-answer, .is-key):not([class*="feedback"]) { border-color: var(--border-control) !important; outline-color: transparent !important; background: var(--surface) !important; box-shadow: none !important; color: var(--ink) !important; }
+html[data-answers-frozen] .lab-main :is(.is-right, .is-correct, .is-wrong, .is-incorrect, .is-answer, .is-key):not([class*="feedback"]) :is(.ico, .visually-hidden),
+html[data-answers-frozen] .lab-main :is(.is-right, .is-correct, .is-wrong, .is-incorrect, .is-answer, .is-key):is(::before, ::after) { visibility: hidden !important; }
+html[data-answers-frozen] :is(.toast, .eg-burst) { display: none !important; }
+
+@media (max-width: 720px) {
+  .pt { inline-size: calc(100vw - 24px); pointer-events: none; }
+  .pt-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); flex: 1; min-inline-size: 0; }
+  .pt-tools button { justify-content: flex-start; min-inline-size: 0; text-align: start; }
+  .pt.is-open .pt-bar { align-items: flex-end; inline-size: 100%; }
+}
+@media print { .pt { display: none !important; } }

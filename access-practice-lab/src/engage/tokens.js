@@ -26,6 +26,13 @@ export const TOKENS = Object.freeze({
     gold: "#f2b632",
     burst: ["#f2b632", "#1fa6a2", "#d9661f", "#3f7fd1", "#7fb34a"],
     team: ["#1d4f91", "#9a3412", "#0f6b4f", "#6b21a8"],
+    // The presenter stage (src/live-class/, src/presenter/): text and bars on the dark stage, 4.5:1 or better there.
+    stageRaised: "#1a2d47",
+    stageLine: "#48617f",
+    stageSoft: "#c6d4e6",
+    stageBar: "#2f6199",
+    stageRight: "#8fe3bd",
+    stageTeam: ["#8cc4ff", "#ffb48a", "#8fe3bd", "#f2cf5b"],
   },
   sound: {
     correct: [[523.25, 0, 0.28, 0.5], [783.99, 0.09, 0.36, 0.45]],

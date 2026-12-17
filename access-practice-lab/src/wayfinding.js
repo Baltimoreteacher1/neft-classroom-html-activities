@@ -140,7 +140,7 @@ export function sectionBarHTML(ctx, I) {
 // steps back to the page the learner came from (main.js, data-nav-back); a learner who opened the link directly gets Home.
 
 
-const NO_BACK_VIEWS = new Set(["home", "students", "early", "session-done", "test", "assess"]);
+const NO_BACK_VIEWS = new Set(["home", "students", "early", "session-done", "test", "assess", "live-present", "live-join"]);
 const OWN_BACK = ".crumbs, .acc-crumbs, .am-crumbs, [data-nav-back], [data-hub-back], [data-fl-bar-back], [data-fl-labback]";
 const inChrome = () => document.querySelector("#labSectionBar [data-nav-back]");
 

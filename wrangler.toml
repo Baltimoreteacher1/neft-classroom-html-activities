@@ -79,6 +79,12 @@ id = "e674aa1d3e9f4c75883d6d72f808557a"
 binding = "FAMILY_MEETING_EMAIL_SERVICE"
 service = "neft-family-meeting-email"
 
+# Live Class Mode rooms (workers/live-room, docs/language-page/live-class.md). Deploy that Worker before this project.
+# Optional: with the binding absent, /api/live answers 503 and the teacher page says rooms are not available.
+[[services]]
+binding = "LIVE_ROOM"
+service = "tlp-live-room"
+
 # AI tutor backend (functions/api/tutor). Workers AI needs no external secret, so
 # the embedded lesson tutor goes live on deploy. If ANTHROPIC_API_KEY is later set
 # as a Pages secret, the tutor function auto-prefers Claude (higher quality) and

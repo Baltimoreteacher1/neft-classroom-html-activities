@@ -138,7 +138,7 @@
       <nav aria-label="Groups on this page">
         <ul class="toc">
           <li><a href="#group-device">Stays on your device</a> (13)</li>
-          <li><a href="#group-server">Saved on our server</a> (53)</li>
+          <li><a href="#group-server">Saved on our server</a> (54)</li>
           <li><a href="#group-ai">Sent to an AI service</a> (12)</li>
           <li><a href="#group-third-party">Loads from another website</a> (11)</li>
         </ul>
@@ -384,6 +384,12 @@
           <p>Room state, answers and reactions from closed lists, a hashed browser token and a hashed IP address.</p>
           <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers, device id, IP address (hashed)</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/tour-room/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>6 hours; removed when a later room is opened.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route; rooms expire on their own.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Audience members join with a room code.</dd></div></dl>
           <details><summary>Where in the code</summary><ul><li>Database tables: <code>tour_room</code>, <code>tour_seen</code>, <code>tour_answer</code>, <code>tour_react</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/tour-room</code></li><li>Code: <code>functions/api/tour-room/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-live-class">
+          <h3>Live class rooms</h3>
+          <p>A nickname, answers to the teacher's questions and, for a speaking question, a voice clip of up to 20 seconds. The teacher opens the room and everyone in it sees class totals, not who answered what. Off until the owner allows student content to leave a device.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers, alias, audio, device id</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/live/rooms and a WebSocket to /api/live/rooms/&lt;code&gt;/socket (Cloudflare Durable Objects (tlp-live-room))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Until the teacher ends the session, or 3 hours after the room opened. Voice clips are kept in memory only, and go when the next question opens.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>The teacher presses End: everything in the room is deleted at once. A room that is not ended deletes itself.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student joins with a room code from the teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Routes: <code>/api/live</code></li><li>Code: <code>functions/api/live/[[path]].js</code>, <code>workers/live-room/worker.js</code></li></ul></details>
         </article>
         <article class="dm-flow" id="flow-manip-room">
           <h3>Shared manipulative rooms</h3>

@@ -183,3 +183,18 @@ export function roleOrder(cards, role = readTeacherRole()) {
   const order = TEACHER_ROLES.find((r) => r.id === role)?.order || TEACHER_ROLES[0].order;
   return [...first.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)), ...cards.slice(3)];
 }
+
+/**
+ * A teacher's device, for teaching tools (Run live, the Presenter Toolkit): the signed-in account decides when there is
+ * one (shared/accounts/device.js keeps its role), else the hub this device last used. A convenience, not a permission:
+ * the server proves a teacher before it opens a room.
+ */
+export function isTeacherDevice(account = storage.get("tlp-account")) {
+  try {
+    const role = JSON.parse(account || "null")?.role;
+    if (role) return role === "teacher";
+  } catch {
+    /* not a sign-in record */
+  }
+  return readAudience() === "teacher";
+}

@@ -1441,6 +1441,42 @@
       ]
     },
     {
+      "id": "live-class",
+      "title": "Live class rooms",
+      "channel": "server",
+      "summary": "A nickname, answers to the teacher's questions and, for a speaking question, a voice clip of up to 20 seconds. The teacher opens the room and everyone in it sees class totals, not who answered what. Off until the owner allows student content to leave a device.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "answers",
+        "alias",
+        "audio",
+        "device id"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare Durable Objects (tlp-live-room)",
+      "destination": "POST /api/live/rooms and a WebSocket to /api/live/rooms/<code>/socket",
+      "retention": {
+        "summary": "Until the teacher ends the session, or 3 hours after the room opened. Voice clips are kept in memory only, and go when the next question opens."
+      },
+      "deletion": {
+        "summary": "The teacher presses End: everything in the room is deleted at once. A room that is not ended deletes itself."
+      },
+      "consent": "A student joins with a room code from the teacher.",
+      "sources": [
+        "functions/api/live/[[path]].js",
+        "workers/live-room/worker.js"
+      ],
+      "routes": [
+        "/api/live"
+      ],
+      "covers": [
+        "kv-write"
+      ]
+    },
+    {
       "id": "manip-room",
       "title": "Shared manipulative rooms",
       "channel": "server",

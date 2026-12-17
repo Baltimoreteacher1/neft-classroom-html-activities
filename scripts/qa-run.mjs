@@ -895,6 +895,14 @@ const COVERAGE = [
     ["test", "validate:static", "validate:js-syntax", "validate:save-resume", "check"],
   ],
 
+  // LIVE CLASS MODE and the PRESENTER TOOLKIT (docs/language-page/live-class.md): rules, front door and toolkit in
+  // tools/live-class.test.mjs (in `test`). The room on real workerd and the browser runs (tools/lp/live/) need wrangler
+  // and a browser, so they are run by hand before a ship.
+  [
+    /^(functions\/api\/live\/|workers\/live-room\/|tools\/live-class\.test\.mjs$|tools\/lp\/live\/)/,
+    ["test", "validate:route-contract", "validate:data-map", "validate:js-syntax", "check"],
+  ],
+
   // ACCESS PRACTICE LAB — one content contract (access-practice-lab/CONTENT.md)
   // read by the app, the teacher hub, printables and inventory. The gate pins
   // answer-revealing visuals, on-screen listening scripts and "look at the
