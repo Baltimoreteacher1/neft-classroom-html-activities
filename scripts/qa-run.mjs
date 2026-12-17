@@ -130,6 +130,7 @@ const GATE = [
   "validate:game-transformation-browser",
   "validate:language-page-mystery-studio",
   "validate:language-page-mystery-studio-browser",
+  "validate:axiom-legends",
 ];
 
 /* `build` is a BARRIER, not just a peer. It is the only member of the gate that
@@ -2054,6 +2055,12 @@ const COVERAGE = [
   [
     /^(curriculum\/find\/|data\/curriculum-find-index\.json$|scripts\/generate-curriculum-find-index\.mjs$|tools\/(validate-find(-browser)?|curriculum-find(-plan)?\.test)\.mjs$)/,
     ["validate:find", "validate:find-browser", "validate:js-syntax", "check"],
+  ],
+  // Axiom Legends missions. Must precede ALL RESOURCES so the hub index is not treated as a tool page,
+  // and precede /^curriculum\// so the mission pages do not pull the full curriculum browser sweep.
+  [
+    /^(curriculum\/axiom-legends\/|tools\/(validate-axiom-legends\.mjs|axiom-legends\.test\.mjs|build-axiom-legends\.mjs)$)/,
+    ["validate:axiom-legends", "validate:js-syntax", "test"],
   ],
   // ALL RESOURCES — the complete directory. The static gate proves coverage (every manifest
   // resource flattened, tools.json current, one icon family); the browser gate drives it as a
