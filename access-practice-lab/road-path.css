@@ -1,0 +1,44 @@
+/* Road to ACCESS as a winding path (src/world-map/road-path.js, flag world_map). */
+.rp { --rp-ink: #14273f; --rp-card: #ffffff; --rp-edge: rgb(20 39 63 / 24%); position: relative; width: 100%; margin: 0 0 var(--s-5); border-radius: 18px; box-shadow: 0 0 0 1px rgb(20 39 63 / 18%), 0 18px 40px -24px rgb(13 44 78 / 70%); overflow: hidden; }
+.rp.is-night { --rp-ink: #f5f9ff; --rp-card: #102544; --rp-edge: rgb(148 196 226 / 55%); }
+.rp-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rp-gate { position: absolute; left: 0.6%; top: 2px; width: 128px; pointer-events: none; }
+.rp.is-cols-1 .rp-gate { left: 0; width: 96px; }
+.rp-stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.rp-stop { position: absolute; width: 0; height: 0; }
+.rp-stop > a { position: absolute; top: -36px; left: 0; display: grid; justify-items: center; gap: 3px; width: max-content; color: var(--rp-ink); text-align: center; text-decoration: none; transform: translateX(-50%); }
+.rp-medal { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border: 5px solid #ffffff; border-radius: 50%; background: linear-gradient(120deg, #3d86c6 50%, #2a6ca8 50%); box-shadow: 0 0 0 2px rgb(20 39 63 / 45%), 0 7px 0 -1px rgb(20 39 63 / 38%); color: #ffffff; font: 800 1.75rem/1 var(--font-display); transition: transform var(--eg-time-slide, 260ms) var(--eg-ease-spring, ease); }
+.rp-n { text-shadow: 0 1px 2px rgb(9 28 52 / 60%); }
+.is-ahead .rp-medal { border-style: dashed; border-color: #5c708a; background: #eef4f9; color: #2c4560; box-shadow: 0 5px 0 -1px rgb(20 39 63 / 26%); }
+.is-ahead .rp-n { text-shadow: none; }
+.is-done .rp-medal { background: linear-gradient(120deg, #1c8a66 50%, #0f6b4f 50%); }
+.is-now .rp-medal { width: 84px; height: 84px; margin-top: -6px; background: linear-gradient(120deg, #c4450f 50%, #a5360a 50%); box-shadow: 0 0 0 4px var(--eg-gold, #f2b632), 0 9px 0 1px rgb(20 39 63 / 38%); font-size: 2.1rem; }
+.is-now > a::before { content: ""; position: absolute; left: calc(50% - 15px); top: -46px; width: 30px; height: 34px; background: #b93a0c; clip-path: polygon(30% 0, 70% 0, 70% 46%, 100% 46%, 50% 100%, 0 46%, 30% 46%); }
+.is-night .is-now > a::before { background: #ffb13d; }
+.rp-stamp { position: absolute; right: -15px; bottom: -8px; display: grid; place-items: center; width: 38px; height: 38px; border: 3px double #ffffff; border-radius: 50%; background: #0f6b4f; color: #ffffff; box-shadow: 0 0 0 2px #0f6b4f, 0 3px 6px rgb(9 28 52 / 45%); transform: rotate(-12deg); }
+.rp-stamp .ico { width: 1.3rem; height: 1.3rem; stroke-width: 3; }
+.rp-card { display: grid; justify-items: center; max-width: 10rem; padding: 0.25rem 0.7rem 0.35rem; border-radius: 12px; background: var(--rp-card); box-shadow: 0 0 0 1.5px var(--rp-edge), 0 4px 10px -4px rgb(9 28 52 / 55%); }
+.rp-card strong { font: 700 1.0625rem/1.2 var(--font-display); }
+.rp-theme { font-size: 1rem; line-height: 1.2; text-wrap: balance; }
+.rp-state { margin-top: 0.15rem; font-size: 1rem; font-weight: 700; line-height: 1.2; color: #1d4f91; }
+.rp-date { white-space: nowrap; }
+.is-night .rp-state { color: #a9d4f5; }
+.is-ahead .rp-state { font-weight: 500; color: #475467; }
+.is-night .is-ahead .rp-state { color: #cbd8e6; }
+.is-done .rp-state { color: #0f6b4f; }
+.is-night .is-done .rp-state { color: #8fe3c0; }
+.is-now .rp-state { margin-top: 0.25rem; padding: 0.15rem 0.6rem; border-radius: 8px; background: #b93a0c; color: #ffffff; }
+.is-night .is-now .rp-state { color: #ffffff; }
+.rp-stop.is-picked .rp-card { box-shadow: 0 0 0 3px #14273f, 0 6px 14px -4px rgb(9 28 52 / 60%); }
+.is-night .rp-stop.is-picked .rp-card { box-shadow: 0 0 0 3px #ffffff, 0 6px 14px -4px rgb(9 28 52 / 60%); }
+.rp-stop:is(:hover, :focus-within, .is-picked) { z-index: 2; }
+.rp-stop > a:hover .rp-medal { transform: translateY(-4px) scale(1.05); }
+.rp-stop > a:focus-visible { outline: 0; }
+.rp-stop > a:focus-visible .rp-card { outline: 4px solid #ffffff; box-shadow: 0 0 0 8px #14273f, 0 0 0 11px var(--eg-gold, #f2b632); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-motion="reduce"]) .is-now > a::before { animation: rp-hop 1.3s ease-in-out 3 alternate; }
+}
+html[data-a11y-motion="reduce"] .rp-medal { transition: none; }
+@media (prefers-reduced-motion: reduce) { .rp-medal { transition: none; } }
+@keyframes rp-hop { to { transform: translateY(-7px); } }
+@media (forced-colors: active) { .rp-card, .rp-medal { border: 1px solid CanvasText; } }

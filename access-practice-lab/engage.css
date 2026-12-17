@@ -1,0 +1,155 @@
+/* The engagement layer (src/engage/). Colors, timings and easings come from src/engage/tokens.js as --eg-*; nothing here
+   sets its own. Loaded only while a flag from the engagement set is on. */
+
+/* ── fox guide ─────────────────────────────────────────────────────────── */
+.eg-fox { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.eg-fox-art { flex: none; width: 4.5rem; height: 4.5rem; }
+.eg-fox-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.eg-fox-line { padding: 0.5rem 0.85rem; border: 2px solid var(--line); border-radius: 1rem 1rem 1rem 0.25rem; background: var(--surface); color: var(--ink); font-weight: 600; line-height: 1.35; }
+.eg-fox-line[hidden] { display: none; }
+.fx-fur { fill: var(--eg-fox); }
+.fx-dark { fill: var(--eg-fox-dark); }
+.fx-cream { fill: var(--eg-fox-cream); }
+.fx-ink { fill: var(--eg-ink); }
+.fx-line, .fx-mouth { stroke: var(--eg-ink); }
+.fx-mouth { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fx-cheer .fx-mouth { fill: var(--eg-fox-dark); }
+.fx-paws ellipse { fill: var(--eg-fox-dark); }
+.fx-arm { fill: none; stroke: var(--eg-fox-dark); stroke-width: 10; stroke-linecap: round; }
+.fx-wave { fill: none; stroke: var(--eg-play); stroke-width: 3.5; stroke-linecap: round; }
+.fx-dot { fill: var(--eg-play); }
+.fx-star { fill: var(--eg-gold); }
+
+/* ── first screen: one big action ──────────────────────────────────────── */
+.eg-first { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin: 0.75rem 1.25rem; }
+.eg-start { display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 4rem; padding: 0.75rem 2rem; border: 0; border-radius: 1.1rem; background: var(--eg-play); color: var(--eg-paper); font: 700 1.4rem/1.2 var(--font); text-decoration: none; cursor: pointer; box-shadow: 0 5px 0 color-mix(in srgb, var(--eg-play) 60%, var(--eg-ink)); transition: transform var(--eg-time-press) var(--eg-ease-out), box-shadow var(--eg-time-press) var(--eg-ease-out); }
+.eg-start .ico { width: 1.6rem; height: 1.6rem; }
+.eg-start:hover { background: color-mix(in srgb, var(--eg-play) 88%, var(--eg-ink)); color: var(--eg-paper); }
+.eg-start:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--eg-play) 60%, var(--eg-ink)); }
+.eg-start:focus-visible, .eg-toolbar summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.eg-on .lf-arc-btn { min-height: 2.75rem; padding-block: 0.2rem; }
+.eg-on .lf-arc-n { width: 1.6rem; height: 1.6rem; }
+
+/* The big button plays the recording, so the player's own button steps back to a plain control. */
+.eg-on .listen-player .listen-btn { min-height: 2.75rem; padding: 0.3rem 1rem 0.3rem 0.4rem; border: 2px solid var(--room); background: var(--surface); color: var(--room-ink, var(--ink)); font-size: 1.1rem; box-shadow: none; }
+.eg-on .listen-player .listen-icon { width: 2rem; height: 2rem; }
+
+/* ── level and tools, folded ───────────────────────────────────────────── */
+.eg-toolbar { margin: 0.75rem 0; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.eg-toolbar summary { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.35rem 1rem; color: var(--ink-2); font-weight: 600; cursor: pointer; list-style: none; }
+.eg-toolbar summary::-webkit-details-marker { display: none; }
+.eg-level-now { padding: 0.1rem 0.7rem; border-radius: 99px; background: var(--surface-2); color: var(--ink); font-size: 0.95rem; }
+.eg-toolbar-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.25rem 1rem 1rem; }
+.eg-toolbar-body .practice-mode { margin: 0; }
+
+/* ── answers: press, pick, right, look again ───────────────────────────── */
+.eg-on :is(.choice, .hot, .cat-chip) { transition: transform var(--eg-time-press) var(--eg-ease-out), border-color var(--eg-time-press), background-color var(--eg-time-press), box-shadow var(--eg-time-press); }
+.eg-on .choice:not(:has(:disabled)) { box-shadow: 0 3px 0 var(--line-strong); }
+.eg-on :is(.choice:not(:has(:disabled)), .hot:not(:disabled), .cat-chip:not(:disabled)):active { transform: translateY(3px) scale(0.99); box-shadow: none; }
+.eg-on .choice.is-on:not(.is-right, .is-wrong) { transform: translateX(6px); }
+body .activity.eg-on.eg-on .answer-zone :is(.choice, .order-row, .sort-row, .hot).is-right, .eg-on .cloze-blank.is-right select { border-color: var(--eg-right); background: var(--eg-right-soft); color: var(--eg-ink); }
+.eg-on .choice.is-right::after { background: var(--eg-right); }
+/* A miss is amber with a "look again" arrow: no red and no cross. */
+body .activity.eg-on.eg-on .answer-zone :is(.choice, .order-row, .sort-row, .hot).is-wrong, .eg-on .cloze-blank.is-wrong select { border-color: var(--eg-hint); background: var(--eg-hint-soft); color: var(--eg-ink); box-shadow: 0 3px 0 var(--eg-hint); }
+.eg-on .choice.is-wrong::after { -webkit-mask: none; mask: none; width: 1.1rem; height: 1.1rem; border: 3px solid var(--eg-hint); border-inline-start-color: transparent; border-radius: 50%; background: none; }
+.activity.eg-on .choice.is-wrong::before { background: var(--eg-hint); }
+.activity.eg-on .choice.is-wrong .choice-letter { border-color: var(--eg-hint); background: var(--eg-hint); color: var(--eg-paper); }
+.eg-on .feedback.eg-nudge { border-color: var(--eg-hint); background: var(--eg-hint-soft); color: var(--eg-ink); }
+.eg-result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin: 0.75rem 0; }
+.eg-stamped { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.3rem 1rem; border: 2px solid var(--eg-right); border-radius: 99px; background: var(--eg-right-soft); color: var(--eg-right); font-weight: 700; }
+
+/* ── burst and stamp: pictures only, never in the way of a tap ─────────── */
+.eg-burst { position: fixed; z-index: 60; pointer-events: none; }
+.eg-burst i { position: absolute; width: 1rem; height: 1rem; margin: -0.5rem; border-radius: 35%; }
+.eg-passport { position: fixed; z-index: 60; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; width: 7rem; height: 8.5rem; padding: 0.5rem; border-radius: 0.5rem 0.9rem 0.9rem 0.5rem; background: var(--eg-play); box-shadow: 0 12px 28px rgb(13 27 46 / 0.3); pointer-events: none; }
+.eg-passport-page { position: absolute; inset: 0.45rem 0.45rem 0.45rem 0.8rem; border-radius: 0.3rem 0.6rem 0.6rem 0.3rem; background: var(--eg-fox-cream); }
+.eg-stamp { position: absolute; inset: 1.9rem 1.2rem auto auto; display: grid; place-items: center; width: 4.4rem; height: 4.4rem; border: 4px solid var(--eg-right); border-radius: 50%; outline: 2px dashed var(--eg-right); outline-offset: -10px; color: var(--eg-right); transform: rotate(-12deg); }
+.eg-stamp .ico { width: 2.2rem; height: 2.2rem; }
+
+@media (max-width: 479px) {
+  .eg-first { margin-inline: 1rem; }
+  .eg-fox-art { width: 3.5rem; height: 3.5rem; }
+  .eg-start { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eg-on :is(.choice, .hot, .cat-chip), .eg-start { transition: none; }
+  .eg-on .choice.is-on:not(.is-right, .is-wrong) { transform: none; }
+}
+html[data-a11y-motion="reduce"] :is(.eg-on :is(.choice, .hot, .cat-chip), .eg-start) { transition: none; transform: none; }
+@media (forced-colors: active) {
+  .eg-start, .eg-stamped, .eg-toolbar { border: 2px solid ButtonText; }
+}
+@media print {
+  .eg-result, .eg-passport, .eg-burst { display: none; }
+}
+
+/* ── richer interactions (src/engage/items/) ───────────────────────────── */
+.eg-sort, .eg-tiles { display: grid; gap: 1rem; }
+[data-eg-present] ul { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.eg-tray { padding: 0.85rem; border: 2px dashed var(--line-strong); border-radius: 1rem; background: var(--surface-2); }
+/* The tiles stay in view under a long paragraph. */
+.eg-tiles:not(.is-order) > .eg-tray { position: sticky; bottom: 0.5rem; z-index: 2; }
+.eg-tray-label { margin: 0 0 0.6rem; font-weight: 700; }
+.eg-empty { margin: 0; color: var(--ink-2); }
+.eg-card, .eg-tile { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.55rem 1rem; border: 2px solid var(--line-strong); border-radius: 0.85rem; background: var(--surface); color: var(--ink); font: 600 1.08rem/1.35 var(--font); text-align: start; cursor: grab; box-shadow: 0 3px 0 var(--line-strong); transition: transform var(--eg-time-press) var(--eg-ease-out), box-shadow var(--eg-time-press); }
+.eg-tile { border-color: var(--eg-play); box-shadow: 0 3px 0 var(--eg-play); }
+.eg-card:hover:not(:disabled), .eg-tile:hover:not(:disabled) { background: var(--eg-play-soft); }
+:is(.eg-card, .eg-tile)[aria-pressed="true"] { border-color: var(--eg-play); background: var(--eg-play-soft); box-shadow: 0 0 0 3px var(--eg-play); transform: translateY(-3px); }
+:is(.eg-card, .eg-tile, .eg-gap, .eg-put, .eg-mark):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+:is(.eg-card, .eg-tile):disabled { opacity: 1; cursor: default; box-shadow: none; }
+.eg-grip { flex: none; align-self: stretch; width: 1.5rem; margin: -0.55rem 0 -0.55rem -0.6rem; min-height: 2.75rem; background: radial-gradient(circle, var(--ink-3) 1.6px, transparent 2px) center / 0.5rem 0.5rem; background-clip: content-box; padding: 0.8rem 0.25rem; touch-action: none; }
+.is-lifted { opacity: 0.35; }
+.eg-ghost { position: fixed; z-index: 70; margin: 0; pointer-events: none; cursor: grabbing; box-shadow: 0 12px 26px rgb(13 27 46 / 0.28); transition: none; }
+.eg-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.85rem; }
+.eg-bin { display: flex; flex-direction: column; gap: 0.6rem; min-height: 9rem; padding: 0.85rem; border: 2px solid var(--line-strong); border-top: 8px solid var(--eg-team-1); border-radius: 1rem; background: var(--surface); }
+.eg-bin:nth-child(2) { border-top-color: var(--eg-team-2); }
+.eg-bin:nth-child(3) { border-top-color: var(--eg-team-3); }
+.eg-bin:nth-child(4) { border-top-color: var(--eg-team-4); }
+.eg-bin h3 { margin: 0; font-size: 1.1rem; }
+.eg-put { min-height: 2.75rem; border: 2px dashed var(--eg-play); border-radius: 0.85rem; background: var(--eg-play-soft); color: var(--eg-play); font: 700 1rem var(--font); cursor: pointer; }
+.is-over { border-color: var(--eg-play); background: var(--eg-play-soft); }
+:is(.eg-card, .eg-tile, .eg-gap).is-right { border-color: var(--eg-right); background: var(--eg-right-soft); color: var(--eg-ink); }
+:is(.eg-card, .eg-tile, .eg-gap).is-wrong { border-color: var(--eg-hint); border-style: dashed; background: var(--eg-hint-soft); color: var(--eg-ink); }
+
+.eg-highlight { font-size: 1.2rem; line-height: 2; }
+.eg-highlight p { margin: 0 0 0.85rem; }
+.eg-mark { padding: 0.15rem 0.1rem; border-radius: 0.3rem; background: linear-gradient(color-mix(in srgb, var(--eg-gold) 55%, transparent) 0 0) no-repeat 0 50% / 0 78%; -webkit-box-decoration-break: clone; box-decoration-break: clone; text-decoration: underline dotted var(--ink-3) 1px; text-underline-offset: 0.35em; cursor: pointer; transition: background-size var(--eg-time-slide) var(--eg-ease-out); }
+.eg-mark:hover { background-color: var(--surface-2); }
+.eg-mark[aria-pressed="true"] { background-size: 100% 78%; text-decoration-style: solid; text-decoration-thickness: 2px; text-decoration-color: var(--eg-ink); }
+.eg-mark[aria-disabled="true"] { cursor: default; }
+.eg-mark.is-right { background-color: var(--eg-right-soft); background-image: none; text-decoration-color: var(--eg-right); color: var(--eg-ink); }
+.eg-mark.is-wrong { background-color: var(--eg-hint-soft); background-image: none; text-decoration: underline dashed var(--eg-hint) 2px; color: var(--eg-ink); }
+.eg-mark.is-answer { outline: 2px dashed var(--eg-right); outline-offset: 1px; }
+
+.eg-sentence { margin: 0; font-size: 1.25rem; line-height: 2.7; }
+.eg-gap { display: inline-block; min-width: 6.5rem; min-height: 2.75rem; margin-inline: 0.2rem; padding: 0.2rem 0.85rem; border: 2px dashed var(--ink-3); border-radius: 0.7rem; background: var(--surface-2); color: var(--ink); font: 700 1.15rem/1.4 var(--font); cursor: pointer; }
+.eg-gap.is-open { border: 2px solid var(--eg-play); background: var(--eg-play-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eg-play) 25%, transparent); }
+.eg-line { display: grid; gap: 0.6rem; margin: 0; padding: 0.85rem; border: 2px solid var(--line-strong); border-radius: 1rem; background: var(--surface); list-style: none; }
+.eg-line .eg-tile { width: 100%; }
+.eg-slot { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.4rem 1rem; border: 2px dashed var(--ink-3); border-radius: 0.85rem; color: var(--ink-2); }
+.eg-n { display: grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--eg-play); color: var(--eg-paper); font-weight: 700; }
+
+.eg-karaoke .transcript-body { font-size: 1.2rem; line-height: 1.9; }
+.eg-karaoke [data-eg-ks].is-now { background: var(--eg-play-soft); border-radius: 0.3rem; }
+.eg-karaoke [data-eg-kw].is-now { padding: 0.1rem 0.2rem; margin-inline: -0.2rem; border-radius: 0.3rem; background: var(--eg-play); color: var(--eg-paper); }
+
+.eg-live { display: flex; align-items: center; gap: 3px; height: 4rem; padding: 0.5rem; border-radius: 0.85rem; background: var(--eg-play-soft); }
+.eg-live i { flex: 1; height: 100%; border-radius: 2px; background: var(--eg-play); transform: scaleY(0.06); }
+.eg-compare { margin: 1rem 0; }
+.eg-compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.85rem; }
+.eg-voice { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 1rem; border: 2px solid var(--eg-play); border-radius: 1rem; background: var(--surface); }
+.eg-voice.is-model { border-color: var(--eg-right); }
+.eg-voice figcaption { font-weight: 700; }
+.eg-voice .btn { margin-block-start: auto; align-self: start; }
+.eg-voice .wave { width: 100%; height: 3.5rem; fill: var(--eg-play); }
+.eg-model-text { margin: 0; font-size: 1.1rem; line-height: 1.6; }
+.eg-heard { margin-block: 0.85rem; padding: 0.85rem 1rem; border-radius: 0.85rem; background: var(--surface-2); }
+.eg-heard p { margin: 0 0 0.3rem; }
+.eg-heard-on { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.eg-card, .eg-tile, .eg-mark) { transition: none; }
+}
+html[data-a11y-motion="reduce"] :is(.eg-card, .eg-tile, .eg-mark) { transition: none; }
+@media (forced-colors: active) {
+  .eg-mark[aria-pressed="true"], .eg-karaoke [data-eg-kw].is-now { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

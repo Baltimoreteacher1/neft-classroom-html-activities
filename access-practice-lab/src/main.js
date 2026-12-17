@@ -856,13 +856,16 @@ async function common(e) {
     const key = listen.dataset.listen;
     if (app.view?.canListen && !app.view.canListen(key)) return true;
     const startedAt = app.location;
-    const player = listen.closest(".listen-player");
+    const player = listen.closest(".listen-player") || document.querySelector(`[data-player="${CSS.escape(key)}"]`);
     player?.classList.add("is-playing");
     notePlay(key);
     app.view?.onListen?.(key);
     const recorded = app.view?.recordingFor?.(key);
-    let done = recorded ? await playRecording(recorded, { rate: app.prefs.rate }) : "failed";
-    if (done === "failed") done = await speak(scripts.get(key) || [], { rate: app.prefs.rate });
+    // A view may follow along (word highlighting): it names the pieces to speak and hears each word or second.
+    const follow = app.view?.followListen?.(key);
+    let done = recorded ? await playRecording(recorded, { rate: app.prefs.rate, onTime: follow?.onTime }) : "failed";
+    if (done === "failed") done = await speak(follow?.segments || scripts.get(key) || [], { rate: app.prefs.rate, onSegment: follow?.onSegment, onBoundary: follow?.onBoundary });
+    follow?.onEnd();
     player?.classList.remove("is-playing");
     if (done && app.location === startedAt) render({ keepFocus: true });
     return true;
@@ -953,6 +956,7 @@ async function common(e) {
         maxSeconds,
         onLevel: (lvl, secs, samples) => {
           voiceMicLevel(key, samples);
+          owner?.onRecordLevel?.(lvl);
           const m = $(".rec-meter");
           if (m) m.style.setProperty("--lvl", lvl.toFixed(2));
           const s = $(".rec-time");

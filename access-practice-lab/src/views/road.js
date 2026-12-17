@@ -10,6 +10,7 @@ import { loadLab } from "../lab/store.js";
 import { readinessPanelHTML } from "../lab/progress-ui.js";
 import { i18nFor } from "../i18n.js";
 import { BASE, DOMAIN_META, bandLabel, ensureStylesheet, formatDate, html, icon } from "../util.js";
+import { engageFlags } from "../engage/flags.js";
 import { currentWeek } from "../road-week.js";
 export { currentWeek } from "../road-week.js";
 import { activityHref } from "./room.js";
@@ -24,6 +25,23 @@ const playHref = (w, band, I) =>
 const minutesOf = (a) => Number(a.minutes) || parseInt(a.time, 10) || 8;
 
 let page = null; // { I, plan } of the week on screen, for the offline card
+
+/** The weeks as a winding path (flag world_map); "" when it cannot load, and the list of weeks stays. */
+async function winding(I, { plan, band, now, focus, weekDone }) {
+  try {
+    const [{ roadPathHTML }, { roadStates }] = await Promise.all([import("../world-map/road-path.js"), import("../world-map/road-state.js")]);
+    return await roadPathHTML(I, {
+      states: roadStates(plan.weeks, { isDone: weekDone, nowN: now?.n }),
+      focusN: focus.n,
+      band,
+      width: pathWidth(),
+      href: (w) => `${BASE}/road/${w.n}?grades=${band}`,
+    });
+  } catch {
+    return "";
+  }
+}
+const pathWidth = () => document.getElementById("app")?.clientWidth || innerWidth;
 
 export async function render(ctx) {
   await ensureStylesheet("lab-progress.css");
@@ -76,6 +94,7 @@ export async function render(ctx) {
       </a>
     </li>`;
   };
+  const pathMap = (await engageFlags()).world_map ? await winding(I, { plan, band, now, focus, weekDone }) : "";
   const acts = weekActs(focus);
   const minutes = acts.reduce((sum, a) => sum + minutesOf(a), 0);
   const prev = plan.weeks.find((w) => w.n === focus.n - 1);
@@ -107,9 +126,12 @@ export async function render(ctx) {
       </section>
       ${readinessPanelHTML(I, loadLab(), { band, compact: true, idp: "rdLab" })}
       <h2 class="prog-heading">${T("The 12-week plan", "El plan de 12 semanas")}</h2>
-      <ol class="rd-map">
+      ${
+        pathMap ||
+        html`<ol class="rd-map">
         ${plan.weeks.map(stop)}
-      </ol>
+      </ol>`
+      }
       <div class="rd-detail">
         <section class="panel rd-week" aria-labelledby="weekTitle">
           <p class="eyebrow">
@@ -155,8 +177,10 @@ export async function render(ctx) {
   };
 }
 
-export function mount(root) {
+export function mount(root, ctx) {
   if (page) mountOffline(root, page.I);
+  const path = root.querySelector("[data-road-path]");
+  if (path) import("../world-map/road-path.js").then((m) => m.watchWidth(path, pathWidth, () => ctx.rerender?.()));
 }
 
 export function onClick(e) {

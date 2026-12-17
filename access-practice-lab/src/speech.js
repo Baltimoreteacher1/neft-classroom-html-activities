@@ -53,6 +53,8 @@ const defaultVoiceFor = (lang) => (String(lang).toLowerCase().startsWith("es") ?
 /** A voice a caller named wins; the bare "default" and "" fall back to the learner's saved choice. */
 const chosenVoice = (voiceURI, lang) =>
   voiceURI && voiceURI !== "default" ? voiceURI : defaultVoiceFor(lang) || voiceURI;
+/** Whether read-aloud will use the recorded voice clips (one clip per text) instead of the device voice. */
+export const usesRecordedVoice = (lang = "en-US") => chosenVoice("", lang) === RECORDED_VOICE;
 
 /**
  * Return all available voices, optionally filtered by language prefix.
@@ -354,7 +356,7 @@ export function speakDialogue(
  * false when stopped, and "failed" when a file could not play before anything was heard (the caller can then
  * fall back to speech). Shares `stop()` with speak().
  */
-export function playRecording(urls, { rate = 1 } = {}) {
+export function playRecording(urls, { rate = 1, onTime } = {}) {
   stop();
   const list = (Array.isArray(urls) ? urls : [urls]).filter(Boolean);
   if (!list.length || typeof Audio === "undefined") return Promise.resolve("failed");
@@ -391,6 +393,7 @@ export function playRecording(urls, { rate = 1 } = {}) {
         setTimeout(next, 280);
       };
       audio.onerror = fail;
+      if (onTime) audio.ontimeupdate = () => current === token && onTime(audio.currentTime, i);
       audio.play().catch(fail);
     };
     next();

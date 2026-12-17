@@ -1018,6 +1018,111 @@ const registry = {
       sendsStudentContent: false,
       requires: [],
     },
+    {
+      key: "engage_feedback",
+      description:
+        "Feedback layer in the ACCESS Practice Lab activity player: answer motion, optional sound (off until the person turns it on), the fox guide, a gentle in-a-row note, the Passport stamp and one big start action. Stored on the device. Sends nothing. Off: the activity player looks and works as before.",
+      teacherTest:
+        "Open an activity with ?pilot=pilot-feedback, answer correctly, and confirm the choice pops, the fox cheers and a stamp appears. Turn on calm motion and confirm nothing moves.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-feedback"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "engage_interactions",
+      description:
+        "Richer answer controls for activities whose data names one: drag-sort, highlight-evidence, word-tiles, karaoke-listen and speak-compare. Every one works by tap and keyboard. Off: the same activities show their original control.",
+      teacherTest:
+        "Open a converted sort activity with ?pilot=pilot-interactions and finish it with the keyboard only; then turn the pilot off and confirm the original control returns with the saved answer.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-interactions"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "live_class",
+      description:
+        "Live Class Mode: a signed-in teacher opens a room, students join at /live with a code and a nickname, and the teacher paces and reveals. The room lives in memory and short-lived storage and is deleted when it ends. Sends nicknames, answers and (when the teacher uses a speaking item) short clips to the room. Speaking clips are held in memory only. Off: no new room can be opened.",
+      teacherTest:
+        "Signed in as a teacher with ?pilot=pilot-live, press Run live, join on a second device, answer, and press Reveal. End the session and confirm the code no longer works.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-live"] },
+      killSwitch: true,
+      sendsStudentContent: true,
+      requires: ["student_content_egress"],
+    },
+    {
+      key: "presenter_toolkit",
+      description:
+        "Floating teacher toolbar on lab pages: full screen, zoom, opt-in timer, name picker, team scoreboard and freeze or reveal answers. Names stay on the device. Sends nothing. Off: the toolbar is not shown.",
+      teacherTest:
+        "As a teacher with ?pilot=pilot-presenter, open any lab page, start a two-minute timer and pick a name from a pasted list. Sign out and confirm the toolbar is gone.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-presenter"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "world_map",
+      description:
+        "Illustrated world map on the student home, with a plain list view, and the 12-week Road to ACCESS drawn as a path with stamps. Reads progress already on the device. Sends nothing. Off: the card grid and the current road page are shown.",
+      teacherTest:
+        "Open the student home with ?pilot=pilot-map, reach every place with the Tab key, switch to the list view and confirm the choice is remembered.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-map"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "quick_builder",
+      description:
+        "Teacher quick builder: a pasted word list becomes a Word Jeopardy board, mystery words, a word search and word-tile sentences after the teacher reviews every definition. Saved to the teacher's class and shared by link. Holds no student data. Off: the builder is not shown and no new set can be saved.",
+      teacherTest:
+        "With ?pilot=pilot-builder, paste six words, leave one definition empty and confirm the builder asks for it and will not publish until it is filled.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-builder"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "class_quests",
+      description:
+        "Class quests: one shared goal meter for a class (totals only, never a student or a ranking) on the class page and the presenter screen, with a reward scene at each milestone. Off: the class page shows the current goal only.",
+      teacherTest:
+        "With ?pilot=pilot-quests, set a class goal, finish an activity as a class member and confirm only the class total moves.",
+      owner: "engage",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-quests"] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
   ],
 };
 

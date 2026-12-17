@@ -49,6 +49,7 @@ export async function startDictation({
   onText,
   onError,
   onEnd,
+  localOnly = false, // true: start only when the words are recognized on this device
 } = {}) {
   const Ctor = ctorOf(env);
   if (!Ctor) return null;
@@ -61,6 +62,7 @@ export async function startDictation({
     rec.processLocally = true;
     mode = "local";
   }
+  if (localOnly && mode !== "local") return null;
   let latest = { final: "", interim: "", text: "" };
   let wanted = true;
   let resolveStop = null;

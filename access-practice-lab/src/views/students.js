@@ -8,6 +8,7 @@ import { keepInView } from "../keep-in-view.js";
 import { rememberAudience } from "../audience.js";
 import { isEarlyBand } from "../bands.js";
 import { bandDomains, findActivity, loadStudioIndex } from "../content.js";
+import { engageFlags } from "../engage/flags.js";
 import { getEngagement, myWeek, saveEngagement } from "../engagement.js";
 import { activeGradeFocus } from "../grade-focus.js";
 import { GRADE_PICKS, currentPick, resolvePick } from "../grade-bands.js";
@@ -425,6 +426,34 @@ async function shelfHTML(I, { pick, band, skill, support, pool }) {
   </div>`;
 }
 
+/** One tap into a mixed set, under the choices or the map. */
+const quickMixHTML = (I, band, quick) =>
+  quick.length
+    ? html`<a
+        class="btn stu-mix-btn"
+        ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))}
+        data-student-quick
+        >${icon("sparkle")} ${I.T("Surprise me: 5 quick activities", "Sorpréndeme: 5 actividades rápidas")}</a
+      >`
+    : "";
+
+/** The illustrated map (src/world-map/) in place of the choice cards, for grades 3-8 while flag world_map is on; else "". */
+async function worldMapHTML(I, { band, prefs, openHref }) {
+  if (isEarlyBand(band) || !(await engageFlags()).world_map) return "";
+  try {
+    const [{ worldHTML }, { weeksFinished }] = await Promise.all([import("../world-map/index.js"), import("../world-map/road-state.js")]);
+    return await worldHTML(I, {
+      band,
+      cluster: clusterForBand(band),
+      weeks: await weeksFinished(band),
+      openHref,
+      nextSkill: myWeek({ bands: [band], prefs }).next,
+    });
+  } catch {
+    return ""; // the map could not load: the choice cards still do the job
+  }
+}
+
 /** The main 5-choice stage: Listening, Reading, Speaking, Writing, and Games, plus the immediate shelf below. */
 function pickerStageHTML(I, { pick, band, skill, support, shelf, quick }) {
   const early = isEarlyBand(band);
@@ -465,16 +494,7 @@ function pickerStageHTML(I, { pick, band, skill, support, shelf, quick }) {
       ${widaCardHTML(I, band)}
     </div>
     ${shelf}
-    ${
-      !skill && quick.length
-        ? html`<a
-            class="btn stu-mix-btn"
-            ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))}
-            data-student-quick
-            >${icon("sparkle")} ${I.T("Surprise me: 5 quick activities", "Sorpréndeme: 5 actividades rápidas")}</a
-          >`
-        : ""
-    }
+    ${skill ? "" : quickMixHTML(I, band, quick)}
   </section>`;
 }
 
@@ -552,6 +572,7 @@ export async function render(ctx) {
     return result?.date && Date.parse(result.date) >= Date.parse(last.started) && !needsReview(result);
   });
   const shelf = await shelfHTML(I, { pick, band, skill, support, pool });
+  const world = await worldMapHTML(I, { band, prefs: ctx.prefs, openHref: open?.href });
   await weekStyles;
 
   return {
@@ -563,7 +584,7 @@ export async function render(ctx) {
       </header>
       ${assigned}
       ${continueBar}
-      ${pickerStageHTML(I, { pick, band, skill, support, shelf, quick })}
+      ${world ? html`${world}${shelf}${skill ? "" : quickMixHTML(I, band, quick)}` : pickerStageHTML(I, { pick, band, skill, support, shelf, quick })}
       ${sequenceEntryHTML(I, { band })}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
       <details class="stu-more">
@@ -595,6 +616,7 @@ export function mount(root, ctx) {
   const host = root.querySelector("[data-student-assigned]");
   import("./students-assigned.js").then((m) => m.mountAssigned(host, ctx)).catch(() => {});
   import("../start/open-assignment.js").then((m) => m.mountOpenAssignment(host, i18nFor(ctx))).catch(() => {});
+  if (root.querySelector("[data-world-map]")) import("../world-map/index.js").then((m) => m.mountWorld(root)).catch(() => {});
   const r = ctx.route || {};
   if (!r.skill) return;
   const shelf = root.querySelector("#stuShelf");

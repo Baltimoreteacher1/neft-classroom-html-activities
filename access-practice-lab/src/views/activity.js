@@ -18,7 +18,7 @@ import { onWritingClick, onWritingInput, syncWritingLive } from "../writing-supp
 import { finishedCardHTML, writingCheckHTML, writingSceneHTML, writingSupportHTML } from "../writing-support/render.js";
 import { resetWritingState } from "../writing-support/state.js";
 import { CONTENT_BANDS } from "../bands.js";
-import { findActivity, loadDomain, loadEsGuide, loadEsStrings, loadFamilyCoach, loadLessonLearn, loadShared, ordered } from "../content.js";
+import { findActivity, loadDomain, loadEsGuide, loadEsStrings, loadFamilyCoach, loadInteractions, loadLessonLearn, loadShared, ordered } from "../content.js";
 import { buildCoaching } from "../family/coach.js";
 import { copilotHTML } from "../family/copilot.js";
 import { listenAttempt, mountListenPad } from "../family/listen-pad.js";
@@ -69,7 +69,7 @@ import { feedbackHTML as coachCardHTML } from "../studio-ui.js";
 import { activeGradeFocus, byGradeFocus } from "../grade-focus.js";
 import { dataPoints, itemsFrom, loadNotebook, passageSentences, pinItem, pinnedIndex, tagLabel } from "../lang/evidence-notebook.js";
 import { dataPickHTML, organizerHTML, tagBarHTML } from "../evidence-ui.js";
-import { canSpeak, speak, stop as stopSpeech } from "../speech.js";
+import { canSpeak, playRecording, speak, stop as stopSpeech, usesRecordedVoice } from "../speech.js";
 import {
   ART,
   BASE,
@@ -124,6 +124,7 @@ import {
   wellOnMiss,
 } from "../lesson-frame.js";
 import { fadeOffer } from "../practice-fade.js";
+import { engageFlags } from "../engage/flags.js";
 
 const IGN = raw("data-nsr-ignore");
 // Transient per-visit check state: id → { ok, attempt, reveal }
@@ -173,6 +174,16 @@ let rehearsing = false;
 let listenLabOpen = false;
 let helpRowOpen = false;
 let retrying = false;
+// The engagement layer (src/engage/shell.js), loaded only while its flag is on. null = the page as it always was.
+let shell = null;
+let toolbarOpen = false;
+let stopShell = () => {};
+// Richer interactions (src/engage/items/), loaded only while engage_interactions is on: { map, present, karaoke, compare }.
+let rich = null;
+let karaokeOpen = false;
+let stopPresent = () => {};
+const kinds = (a) => (rich ? rich.present.kindsFor(a, rich.map) : []);
+const presentKind = (a) => (rich ? rich.present.presentFor(a, rich.map) : "");
 const rehearsalPrompts = {
   Reading: [
     ["Explain your answer", "Explica tu respuesta"],
@@ -341,7 +352,8 @@ function stimulusHTML(a, ctx, glossed) {
   // Learn with help adds the Listening Strategy Lab and an interactive transcript; "on my own" keeps
   // only the player (play, stop, speed) and, after an answer, the plain transcript.
   const lab = listening && a.script && mode === "supported";
-  return html`${listening && a.script ? listenPlayerHTML(a.id, a.script, { rate: ctx.prefs.rate }) : ""}
+  const karaoke = listening && a.script && mode === "supported" && !answeredOnce && kinds(a).includes("karaoke-listen");
+  return html`${listening && a.script ? listenPlayerHTML(a.id, a.script, { rate: ctx.prefs.rate }) : ""}${karaoke ? rich.karaoke.karaokeHTML(I, a, { open: karaokeOpen }) : ""}
   ${listening && a.script && answeredOnce ? transcriptHTML(a.id, a.script, lab ? { interactive: true, tags: listenTags.get(a.id), target: c?.diag && !c.ok ? c.diag.segment : null } : {}) : ""} ${cur.domain === "Speaking" && a.type === "constructed" ? html`${speakStageHTML(a, I)}${visualsHTML({ ...a, picture: undefined })}` : visualsHTML(a)}
   ${cur.domain === "Writing" && a.type === "constructed" ? writingSceneHTML(a, I) : ""}
   ${
@@ -492,10 +504,10 @@ function interactiveHTML(a) {
   const answer = answerOf(cur.record, a.id);
   const reveal = c ? (c.ok || revealHeld(c) ? "mark" : c.reveal || "mark") : "none";
   return html`${retrying && mode === "supported" && !c && a.hint ? html`<p class="retry-clue">${icon("bulb")} ${tx(a.hint)}</p>` : ""}
-  ${cur.domain === "Speaking" ? html`<p class="fine warmup-note">${icon("speaking")}<span><strong>${I.T("Warm-up, not speaking evidence.", "Calentamiento, no evidencia de habla.")}</strong> ${I.T("Picking a model answer is practice with help. To show your speaking, record your own words in the", "Elegir una respuesta modelo es práctica con ayuda. Para mostrar cómo hablas, graba tus propias palabras en el")} <a href="${BASE}/speak?grades=${cur.band}">${I.T("Speaking Studio", "Estudio de habla")}</a>.</span></p>` : ""}${inputHTML(a, answer, { reveal })}
+  ${cur.domain === "Speaking" ? html`<p class="fine warmup-note">${icon("speaking")}<span><strong>${I.T("Warm-up, not speaking evidence.", "Calentamiento, no evidencia de habla.")}</strong> ${I.T("Picking a model answer is practice with help. To show your speaking, record your own words in the", "Elegir una respuesta modelo es práctica con ayuda. Para mostrar cómo hablas, graba tus propias palabras en el")} <a href="${BASE}/speak?grades=${cur.band}">${I.T("Speaking Studio", "Estudio de habla")}</a>.</span></p>` : ""}${presentKind(a) ? rich.present.presentHTML(presentKind(a), I, a, answer, { reveal }) : inputHTML(a, answer, { reveal })}
   ${!c ? sureHTML(a) : ""}
-  ${!c ? html`<button type="button" class="btn btn-primary btn-check" data-check ${isAnswered(a, answer ?? seedAnswer(a)) ? "" : raw("disabled")}>${I.T("Check my answer", "Revisar mi respuesta")}</button>` : ""}
-  ${feedbackHTML(a)}
+  ${!c ? html`<button type="button" class="btn btn-primary btn-check" data-check ${((presentKind(a) && rich.present.presentReady(presentKind(a), a, answer)) ?? isAnswered(a, answer ?? seedAnswer(a))) ? "" : raw("disabled")}>${I.T("Check my answer", "Revisar mi respuesta")}</button>` : ""}
+  ${shell ? shell.resultHTML(I, { result: c, done: Boolean(c?.ok), passportHref: `${BASE}/passport?grades=${cur.band}` }) : ""}${feedbackHTML(a)}
   ${["Reading", "Listening"].includes(cur.domain) && c?.ok ? retellHTML(I, { activity: a, domain: cur.domain, level: cur.level, mode, record: cur.record }) : ""}
   ${cur.domain === "Speaking" && c?.ok ? recorderHTML(a.id, { level: cur.level, recording: isRecording(a.id) }) : ""}`;
 }
@@ -511,6 +523,7 @@ function speakingHTML(a) {
     thinking: savedChecks.thinking ?? savedChecks.connected,
   };
   return html`${recorderHTML(a.id, { prompt: a.prompt, level: cur.level, recording: isRecording(a.id), models: hasTake && mode === "supported" ? a.models : null, activity: a })}
+    ${kinds(a).includes("speak-compare") ? rich.compare.compareHTML(I, { id: a.id, takes: takesFor(a.id), recording: isRecording(a.id), model: mode === "supported" && a.models ? a.models[cur.level] || a.models.B || a.models.A : "" }) : ""}
     ${!hasTake && a.models ? html`<p class="fine">${I.T("Record your answer, or say it to a partner. Then choose Starter or Core to hear sample answers.", "Graba tu respuesta o dila a un compañero. Luego elige Inicial o Intermedio para oír ejemplos.")}</p>` : ""}
     <details class="sp-after" ${hasTake ? raw("open") : ""}>
       <summary>${I.T("Plan and check yourself", "Planea y revisa tu respuesta")}</summary>
@@ -838,6 +851,42 @@ const levelFieldHTML = () => html`<fieldset class="practice-mode no-print"><lege
 const picturesFor = (a) =>
   mode === "independent" || a.picture || a.scene ? "" : textPicturesHTML(I, [...asList(a.passage), ...asList(a.script).map((s) => s?.text || s), a.prompt || ""], a.vocabulary);
 
+async function loadRich() {
+  const [map, present, karaoke, compare] = await Promise.all([loadInteractions(), import("../engage/items/present.js"), import("../engage/items/karaoke.js"), import("../engage/items/compare.js")]);
+  return { map, present, karaoke, compare };
+}
+
+function toolsRowHTML(a) {
+  const body = html`${levelFieldHTML()}${a.type === "worksheet" ? "" : toolsSlot()}`;
+  if (!shell) return html`<div class="act-tools-row no-print">${body}</div>`;
+  const [, , en, es] = LEVEL_CHOICES.find((c) => c[1] === level) || LEVEL_CHOICES[1];
+  return shell.toolbarHTML(I, { body, levelName: I.T(en, es), open: toolbarOpen });
+}
+
+/** What the one big button does now: start the source, go to the answer, or move on. */
+function startModel(a, listening, done) {
+  const links = navLinks();
+  const answer = answerOf(cur.record, a.id);
+  const begun = (answer !== undefined && isAnswered(a, answer)) || (listening && playCount(a.id) > 0);
+  return {
+    id: a.id,
+    domain: cur.domain,
+    listening: listening && Boolean(a.script) && canSpeak(),
+    step: done && !retrying ? "next" : begun && !["constructed", "worksheet"].includes(a.type) ? "answer" : "start",
+    nextHref: links.next || links.end,
+    nextLabel: links.next ? I.T("Next activity", "Siguiente actividad") : I.T("Finish", "Terminar"),
+  };
+}
+
+/** Draws the page again, then lets the engagement layer react to what was just checked or finished. */
+function rerenderWith(ctx, react) {
+  const id = cur.activity.id;
+  Promise.resolve(ctx.rerender()).then(() => {
+    const root = document.querySelector(".activity, .early-player");
+    if (shell && root && cur?.activity?.id === id) react(root);
+  });
+}
+
 export async function render(ctx) {
   closeGloss({ restoreFocus: false });
   // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
@@ -869,8 +918,14 @@ export async function render(ctx) {
   esText = esStrings;
   lessonLearn = learnData;
   frame = loadFrame(storage);
+  const engage = await engageFlags();
+  const nextShell = engage.engage_feedback ? await import("../engage/shell.js").catch(() => null) : null;
+  const nextRich = engage.engage_interactions ? await loadRich().catch(() => null) : null;
+  if (nextShell || nextRich) await ensureStylesheet("engage.css");
   await sheet;
   if (generation !== renderGeneration) return { title: "", html: "" };
+  shell = nextShell;
+  rich = nextRich;
   loading = false;
   notFound = !found?.activity;
   if (notFound)
@@ -893,7 +948,7 @@ export async function render(ctx) {
   signalActivity();
   if (!sameActivity) {
     rehearsal = ["", ""];
-    listenLabOpen = rehearsing = retrying = helpRowOpen = false;
+    listenLabOpen = rehearsing = retrying = helpRowOpen = toolbarOpen = karaokeOpen = false;
     checked.clear();
     resetWritingState();
     writingChecks.clear();
@@ -972,7 +1027,7 @@ export async function render(ctx) {
       ])}
       ${pathwayBannerHTML(ctx)}
       ${strip}
-      <article class="activity d-${cur.domain.toLowerCase()}">
+      <article class="activity d-${cur.domain.toLowerCase()} ${shell ? "eg-on" : ""}">
         ${lf.printHead}
         <header class="act-head">
           <div class="act-bar">
@@ -986,6 +1041,7 @@ export async function render(ctx) {
             ${a.title}${done ? html` <span class="done-badge">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}
           </h1>
           ${cur.domain === "Speaking" ? "" : taskCardHTML(I, a, cur.domain, cur.band, directionsBlocks(a, es))}
+          ${shell ? shell.startHTML(I, startModel(a, listening, done)) : ""}
           ${lf.rail}
           <details class="act-help no-print" ${helpRowOpen || lf.learnOpen ? raw("open") : ""}>
             <summary>${icon("bulb")} ${I.T("Help", "Ayuda")}</summary>
@@ -1000,7 +1056,7 @@ export async function render(ctx) {
             </div>
           </details>
         </header>
-        <div class="act-tools-row no-print">${levelFieldHTML()}${a.type === "worksheet" ? "" : toolsSlot()}</div>
+        ${toolsRowHTML(a)}
         ${a.type === "worksheet" ? "" : picturesFor(a)}
         <div class="activity-workspace">
         <section id="activity-source" tabindex="-1" class="stimulus ${hasPassage ? "has-passage" : ""}" aria-labelledby="sourceHeading"><h2 id="sourceHeading" class="workbook-heading"><span aria-hidden="true">1</span> ${sourceHeading(I, cur.domain, listening)}</h2>${stimulusHTML(a, ctx, glossed)}${listening ? storyPrintHTML(I, a) : ""}</section>
@@ -1051,7 +1107,20 @@ export async function render(ctx) {
 function setAnswer(a, next, ctx) {
   updateActivityAnswer(cur.record, a.id, next);
   save();
-  ctx.rerender();
+  rerenderWith(ctx, (root) => shell.picked(root));
+}
+
+/** What a richer interaction asked for: save an answer or just draw again, then put focus where the learner needs it. */
+function applyPresent(a, result, ctx) {
+  if (result.answer) {
+    updateActivityAnswer(cur.record, a.id, result.answer);
+    save();
+  }
+  Promise.resolve(ctx.rerender()).then(() => {
+    if (cur?.activity !== a) return;
+    shell?.picked(document.querySelector(".activity"));
+    if (result.focus) document.querySelector(result.focus)?.focus({ preventScroll: false });
+  });
 }
 
 function check(a, ctx) {
@@ -1088,6 +1157,9 @@ function check(a, ctx) {
     tries: n,
     ...(sure ? { sure } : {}),
   };
+  const fresh = ok && !cur.record.complete.includes(a.id);
+  const credit = ok ? null : partialCredit(a, answer);
+  checked.get(a.id).part = Boolean(credit?.right);
   cur.record.complete = cur.record.complete.filter((id) => id !== a.id);
   if (ok) {
     cur.record.complete.push(a.id);
@@ -1110,7 +1182,7 @@ function check(a, ctx) {
             : I.S("Not yet. Try again.", "Todavía no. Inténtalo otra vez."),
     { toast: false },
   );
-  ctx.rerender();
+  rerenderWith(ctx, (root) => shell.checked(root, I, { id: a.id, result: { ok, part: Boolean(credit?.right), firstTry: attempt === 1, fresh } }));
 }
 
 /** Listening Strategy Lab controls (Learn with help only). Returns true when it handled the click. */
@@ -1290,9 +1362,16 @@ export function onClick(e, ctx) {
     return true;
   }
   if (earlyActive) {
+    const id = cur.activity.id;
+    const before = cur.record.results?.[id]?.date;
+    const was = cur.record.complete.includes(id);
     const handled = early.onClick(e, ctx, i18nFor(ctx), cur, save);
     // The audio-first player records its own result; count the attempt and the finish from what it saved.
-    const id = cur.activity.id;
+    if (shell && cur.record.results?.[id] && cur.record.results[id].date !== before) {
+      const now = cur.record.results[id];
+      const done = cur.record.complete.includes(id);
+      rerenderWith(ctx, (root) => (now.ok === undefined ? done && !was && shell.completed(root, I) : shell.checked(root, I, { id, result: { ok: now.ok, part: false, firstTry: !before, fresh: done && !was } })));
+    }
     const result = cur.record.results?.[id];
     if (signal && result && result.date !== signal.baseline) {
       if (cur.record.complete.includes(id)) signal.v.complete();
@@ -1309,6 +1388,15 @@ export function onClick(e, ctx) {
   if (onWritingClick(e, { cur, I, save, announce })) return true;
   const a = cur.activity;
   const t = e.target;
+  const shellAct = shell ? shell.onShellClick(t, I) : false;
+  if (shellAct) {
+    if (shellAct === "source") goTo("#activity-source");
+    else if (shellAct === "answer") {
+      goTo(".answer-zone", { focus: false });
+      (a.type === "constructed" ? document.querySelector(cur.domain === "Speaking" ? "[data-rec-start]" : "[data-note]") : firstAnswerControl())?.focus({ preventScroll: false });
+    }
+    return true;
+  }
   const helpersSummary = t.closest?.(".helpers > summary");
   if (helpersSummary) {
     // The click runs before the browser toggles <details>, so the next state is the opposite of the current one.
@@ -1404,6 +1492,15 @@ export function onClick(e, ctx) {
     setAnswer(a, reduceAnswer(a, answerOf(cur.record, a.id), choice), ctx);
     return true;
   }
+  if (presentKind(a) && !checked.get(a.id)) {
+    const result = rich.present.presentClick(presentKind(a), I, a, answerOf(cur.record, a.id), t);
+    if (result) return (applyPresent(a, result, ctx), true);
+  }
+  if (t.closest("[data-eg-play-mine]")) {
+    const take = takesFor(a.id).at(-1);
+    if (take) playRecording(take.url);
+    return true;
+  }
   if (["sort", "order", "hotText"].includes(a.type) && !checked.get(a.id)) {
     const next = reduceAnswer(a, answerOf(cur.record, a.id), t);
     if (next !== undefined && !t.matches("[data-ans-choice]")) return setAnswer(a, next, ctx);
@@ -1470,7 +1567,7 @@ export function onClick(e, ctx) {
     writingChecks.set(a.id, analysis);
     cur.record.results[a.id] = { words: wordCount(text), meaningful: true, evidence: revised ? "revised" : "writing", mode, supportUsed: (helpUsed.has(a.id) || Boolean(cur.record.supportUsed?.[a.id])), practice: analysis.practice, practiceBand: analysis.practice.band, date: new Date().toISOString() };
     if (!cur.record.complete.includes(a.id)) cur.record.complete.push(a.id);
-    validation = ""; save(); announce(storage.isVolatile ? I.S("Reviewed writing kept in this tab. Export a Passport code before leaving.", "La escritura revisada se guardó solo en esta pestaña. Exporta un código del Pasaporte antes de salir.") : I.S("Reviewed writing saved. This is practice evidence, not a score.", "Escritura revisada guardada. Es evidencia de práctica, no un puntaje.")); ctx.rerender(); return;
+    validation = ""; save(); announce(storage.isVolatile ? I.S("Reviewed writing kept in this tab. Export a Passport code before leaving.", "La escritura revisada se guardó solo en esta pestaña. Exporta un código del Pasaporte antes de salir.") : I.S("Reviewed writing saved. This is practice evidence, not a score.", "Escritura revisada guardada. Es evidencia de práctica, no un puntaje.")); rerenderWith(ctx, (root) => shell.completed(root, I, { delay: 600 })); return;
   }
   if (t.closest("[data-check-writing]")) {
     const text = cur.record.notes[a.id] || "";
@@ -1533,7 +1630,8 @@ export function onClick(e, ctx) {
           : I.S("Record your answer first, or say it out loud.", "Primero graba tu respuesta o dila en voz alta."),
       );
     save();
-    ctx.rerender();
+    if (practiced && n >= 2) rerenderWith(ctx, (root) => shell.completed(root, I, { delay: 600 }));
+    else ctx.rerender();
     return;
   }
   if (t.closest("[data-mark-done]")) {
@@ -1542,7 +1640,8 @@ export function onClick(e, ctx) {
     if (i < 0) cur.record.results[a.id] = { meaningful: true, evidence: "worksheet", date: new Date().toISOString() };
     else delete cur.record.results[a.id];
     save();
-    ctx.rerender();
+    if (i < 0) rerenderWith(ctx, (root) => shell.completed(root, I));
+    else ctx.rerender();
   }
 }
 
@@ -1557,6 +1656,14 @@ export function onChange(e, ctx) {
   const I = i18nFor(ctx);
   const a = cur.activity;
   const t = e.target;
+  if (t.matches("[data-eg-heard]")) {
+    rich?.compare.setHeard(t.checked).then((ok) => {
+      if (ok) return;
+      t.checked = false;
+      announce(I.S("This device cannot turn speech into words by itself, so this stays off.", "Este dispositivo no puede convertir la voz en palabras por sí solo, así que esto queda desactivado."));
+    });
+    return true;
+  }
   if (t.matches("[data-mode]")) {
     saveLevel(LEVEL_OF_MODE[t.value]);
     const url = new URL(location.href); url.searchParams.set("mode", t.value); url.searchParams.set("grades", cur.band);
@@ -1652,9 +1759,19 @@ export function onInput(e) {
   }
 }
 
+/** The player follows along word by word when this activity uses karaoke-listen and its words are open. */
+export function followListen(key) {
+  const a = cur?.activity;
+  if (!a || key !== a.id || !kinds(a).includes("karaoke-listen")) return null;
+  return rich.karaoke.karaokeHooks(document, a.script, { recorded: usesRecordedVoice(), timing: rich.map?.timings?.[a.id] || null });
+}
+/** A real recording with a timing file plays instead of the speaking voice. */
+export const recordingFor = (key) => (rich?.map?.timings?.[key]?.audio ? `${BASE}/${rich.map.timings[key].audio}` : "");
+export const onRecordLevel = (level) => rich?.compare.drawLevel(document, level);
+
 /** Sentences in read-aloud mode are role=button spans: Enter and Space must work like a click. */
 export function onKey(e) {
-  if ((e.key === "Enter" || e.key === " ") && e.target?.matches?.(".reading-sentence[role='button']")) {
+  if ((e.key === "Enter" || e.key === " ") && e.target?.matches?.(".reading-sentence[role='button'], [data-eg-mark]")) {
     e.preventDefault();
     e.target.click();
   }
@@ -1680,6 +1797,20 @@ export function mount(root, ctx) {
   if (level === "l1_2") helpForLevel(root, I, cur.activity.id, { folds: STARTER_OPENS });
   const owner = cur;
   applyMarks(root);
+  stopShell();
+  stopShell = shell ? shell.mountShell(root, I) : () => {};
+  root.querySelector("[data-eg-toolbar]")?.addEventListener("toggle", (e) => {
+    if (e.target.isConnected && cur === owner) toolbarOpen = e.target.open;
+  });
+  stopPresent();
+  const a = cur.activity;
+  stopPresent = presentKind(a) && !checked.get(a.id) ? rich.present.mountPresent(presentKind(a), root, I, a, () => answerOf(cur.record, a.id), (result) => applyPresent(a, result, ctx)) : () => {};
+  root.querySelector("[data-eg-karaoke]")?.addEventListener("toggle", (e) => {
+    if (e.target.isConnected && cur === owner) karaokeOpen = e.target.open;
+  });
+  if (kinds(a).includes("speak-compare")) {
+    rich.compare.followRecording(a.id, isRecording(a.id)).then((changed) => changed && cur === owner && ctx.rerender());
+  }
   mountSpeakStage(root);
   for (const details of root.querySelectorAll(".helpers, .strategy, .ladder, .transcript, .writing-starters, .act-help")) {
     details.addEventListener("toggle", () => {
@@ -1695,6 +1826,9 @@ export function mount(root, ctx) {
 export function unmount() {
   closeGloss({ restoreFocus: false });
   endSignal();
+  stopShell();
+  stopPresent();
+  rich?.compare.followRecording("", false);
   early.unmount();
   renderGeneration++;
   loading = true;

@@ -50,6 +50,8 @@ export const loadEsGuide = () => getJson("es-guide.json").then((d) => d.activiti
 export const loadEsStrings = () => getJson("es-strings.json").then((d) => d.strings || {}).catch(() => ({}));
 export const loadGlossary = () => getJson("glossary.json").catch(() => null);
 /** Skill mini-lessons for the lesson frame (content/lesson-learn.json). A failed load leaves the frame without them. */
+/** Which activities use a richer interaction (src/engage/items/present.js). Read only while engage_interactions is on. */
+export const loadInteractions = () => getJson("interactions.json").catch(() => null);
 export const loadLessonLearn = () => getJson("lesson-learn.json").catch(() => null);
 export const loadStudioIndex = async () => (await loadIndex()).studio || { speaking: [], writing: [], missions: [], patterns: [] };
 export const loadSpeakingTasks = () => getJson("studio/speaking.json");
