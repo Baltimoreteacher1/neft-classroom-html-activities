@@ -53,6 +53,18 @@ test("registry defaults: every initial flag is off and documented", () => {
     "season_path_g23",
     "season_path_g45",
     "season_path_g68",
+    // Bridge City memorable moments, switched on 2026-12-17 at Joel's request ("I want them all live"): on the device, nothing sent, each a kill switch.
+    "memorable_first_visit",
+    "memorable_living_city",
+    "memorable_hidden_words",
+    "memorable_episode_maker",
+    "memorable_time_capsule",
+    "memorable_my_year",
+    "memorable_festivals",
+    "memorable_growing_characters",
+    "memorable_polish",
+    "memorable_class_film",
+    "memorable_printables",
     // BCPSS teacher-facing additive tools, switched on 2026-12-02: no student content, each with a kill switch.
     "bcpss_dinner_table_prompts",
     "bcpss_sub_plan_mode",

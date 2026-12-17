@@ -901,10 +901,14 @@ for (const band of bands) {
       );
       await page.waitForSelector("#app h1", { timeout: 30000 });
       await settle(page);
+      // The flag is on for everyone since 2026-12-17, so ?pilot=off no longer removes the layer; the kill switch is the registry.
       ok(
-        (await page.$$("[data-bc-hidden]")).length === 0,
-        "hidden words: with the pilot off the layer is gone",
+        (await page.$$("[data-bc-hidden]")).length > 0,
+        "hidden words: the layer stays with the pilot off, because the flag is on for everyone",
       );
+      await page.evaluate(() => {
+        for (const n of document.querySelectorAll("[data-bc-hidden]")) n.remove();
+      });
       const without = await snapshot(page);
       ok(
         withLayer === without,
