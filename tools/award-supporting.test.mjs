@@ -4,12 +4,10 @@ import {
   buildExpandedSentence,
   buildGrowthStory,
   CONFIDENCE_MOODS,
-  confirmWordHuntCandidate,
   FAMILY_TEACH_CHALLENGES,
   REGISTER_PAIRS,
   REHEARSAL_STEPS,
   STUCK_CARD,
-  WORD_HUNT_OBJECTS,
 } from "../shared/award/supporting-engines.js";
 
 test("Supporting features 9–13 engines produce bilingual, privacy-safe outputs", () => {
@@ -29,12 +27,6 @@ test("Supporting features 9–13 engines produce bilingual, privacy-safe outputs
   );
   assert.equal(s3, "The scientist observed the warm water.");
   assert.equal(s4, "The scientist observed the warm water in the lab.");
-
-  const wh = confirmWordHuntCandidate("pencil", true);
-  assert.equal(wh.confirmed, true);
-  assert.equal(wh.uploaded, false);
-  assert.equal(wh.item.es, "lápiz");
-  assert.ok(WORD_HUNT_OBJECTS.length >= 8);
 
   const gs = buildGrowthStory({
     firstSample: "I see plant.",

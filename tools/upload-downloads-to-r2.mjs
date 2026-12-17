@@ -14,7 +14,15 @@
  */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,10 +143,11 @@ async function verify() {
   const keys = Object.keys(manifest.files);
   let i = 0;
   await Promise.all(
-    Array.from({ length: concurrency }, async () => {
+    // One temp file per worker: a shared one let parallel downloads overwrite each other and report false size mismatches.
+    Array.from({ length: concurrency }, async (_, worker) => {
       while (i < keys.length) {
         const key = keys[i++];
-        const tmp = join(ROOT, ".r2-verify.tmp");
+        const tmp = join(ROOT, `.r2-verify-${worker}.tmp`);
         try {
           await wrangler("r2", "object", "get", `${BUCKET}/${key}`, "--file", tmp, "--remote");
           if (statSync(tmp).size !== manifest.files[key].size) throw new Error("size mismatch");
@@ -149,6 +158,7 @@ async function verify() {
       }
     }),
   );
+  for (let w = 0; w < concurrency; w++) rmSync(join(ROOT, `.r2-verify-${w}.tmp`), { force: true });
   console.log(
     bad
       ? `verify: ${bad} problem(s)`

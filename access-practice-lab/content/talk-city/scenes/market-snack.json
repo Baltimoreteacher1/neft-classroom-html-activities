@@ -1,0 +1,351 @@
+{
+  "id": "market-snack",
+  "band": "K-1",
+  "cast": "shopkeeper",
+  "domain": "everyday",
+  "klu": "opinion-reason",
+  "title": {
+    "en": "Fruit for a snack",
+    "es": "Fruta para la merienda"
+  },
+  "goal": {
+    "en": "Ask for fruit and say why you like it.",
+    "es": "Pide fruta y di por qué te gusta."
+  },
+  "start": "fruit",
+  "slots": {
+    "fruit": {
+      "values": {
+        "apples": {
+          "syn": [
+            "apple"
+          ],
+          "es": [
+            "manzanas",
+            "manzana"
+          ]
+        },
+        "bananas": {
+          "syn": [
+            "banana"
+          ],
+          "es": [
+            "bananos",
+            "banano",
+            "plátanos",
+            "plátano",
+            "bananas",
+            "banana",
+            "guineos"
+          ]
+        },
+        "grapes": {
+          "syn": [
+            "grape"
+          ],
+          "es": [
+            "uvas",
+            "uva"
+          ]
+        },
+        "oranges": {
+          "syn": [
+            "orange"
+          ],
+          "es": [
+            "naranjas",
+            "naranja"
+          ]
+        },
+        "strawberries": {
+          "syn": [
+            "strawberry"
+          ],
+          "es": [
+            "fresas",
+            "fresa"
+          ]
+        },
+        "pears": {
+          "syn": [
+            "pear"
+          ],
+          "es": [
+            "peras",
+            "pera"
+          ]
+        },
+        "mangoes": {
+          "syn": [
+            "mango",
+            "mangos"
+          ],
+          "es": [
+            "mangos",
+            "mango"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Which fruit do you want? Apples? Grapes?",
+        "es": "¿Qué fruta quieres? ¿Manzanas? ¿Uvas?"
+      },
+      "default": {
+        "en": "fruit",
+        "es": "fruta"
+      }
+    },
+    "number": {
+      "type": "number",
+      "ask": {
+        "en": "How many do you want? You can say a number.",
+        "es": "¿Cuántas quieres? Puedes decir un número."
+      },
+      "default": {
+        "en": "some",
+        "es": "algunas"
+      }
+    },
+    "reason": {
+      "values": {
+        "sweet": {
+          "syn": [
+            "sugary"
+          ],
+          "es": [
+            "dulces",
+            "dulce"
+          ]
+        },
+        "juicy": {
+          "syn": [
+            "juice"
+          ],
+          "es": [
+            "jugosas",
+            "jugosa",
+            "jugosos"
+          ]
+        },
+        "crunchy": {
+          "syn": [
+            "crunch"
+          ],
+          "es": [
+            "crujientes",
+            "crujiente"
+          ]
+        },
+        "healthy": {
+          "syn": [
+            "good for me",
+            "good for you"
+          ],
+          "es": [
+            "saludables",
+            "saludable",
+            "sanas"
+          ]
+        },
+        "yummy": {
+          "syn": [
+            "tasty",
+            "delicious",
+            "good"
+          ],
+          "es": [
+            "ricas",
+            "rica",
+            "deliciosas",
+            "sabrosas"
+          ]
+        },
+        "soft": {
+          "syn": [],
+          "es": [
+            "suaves",
+            "suave"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Why do you like them? Are they sweet? Are they juicy?",
+        "es": "¿Por qué te gustan? ¿Son dulces? ¿Son jugosas?"
+      },
+      "default": {
+        "en": "good",
+        "es": "buenas"
+      }
+    }
+  },
+  "nodes": {
+    "fruit": {
+      "say": {
+        "en": "Hi, I'm Mr. Ortiz! Welcome to my market. What fruit do you want for a snack?",
+        "es": "¡Hola, soy el señor Ortiz! Bienvenido a mi mercado. ¿Qué fruta quieres para la merienda?"
+      },
+      "simpler": {
+        "en": "What fruit do you want? Apples? Bananas?",
+        "es": "¿Qué fruta quieres? ¿Manzanas? ¿Plátanos?"
+      },
+      "steer": {
+        "en": "That's fun! Now look at all my fruit. Which one do you want?",
+        "es": "¡Qué divertido! Ahora mira toda mi fruta. ¿Cuál quieres?"
+      },
+      "model": {
+        "en": "I want apples, please.",
+        "es": "Quiero manzanas, por favor."
+      },
+      "frames": {
+        "starting": [
+          "I want ___, please."
+        ],
+        "growing": [
+          "I would like ___, please."
+        ],
+        "expanding": [
+          "I would like some ___ for my snack, please."
+        ]
+      },
+      "intents": [
+        {
+          "id": "want-fruit",
+          "requires": [
+            "fruit"
+          ],
+          "slots": [
+            "fruit"
+          ],
+          "keywords": [
+            "want",
+            "like",
+            "please"
+          ],
+          "examples": [
+            "I want apples, please.",
+            "Bananas, please.",
+            "I would like some grapes."
+          ],
+          "reply": {
+            "en": "Mmm, {fruit}! Good choice.",
+            "es": "Mmm, ¡{fruit}! Buena elección."
+          },
+          "next": "count"
+        }
+      ]
+    },
+    "count": {
+      "say": {
+        "en": "How many {fruit} do you want?",
+        "es": "¿Cuántas quieres?"
+      },
+      "simpler": {
+        "en": "How many? One, two, or three?",
+        "es": "¿Cuántas? ¿Una, dos o tres?"
+      },
+      "steer": {
+        "en": "Let's count the {fruit}. How many do you want?",
+        "es": "Vamos a contar la fruta. ¿Cuántas quieres?"
+      },
+      "model": {
+        "en": "I want three {fruit}, please.",
+        "es": "Quiero tres, por favor."
+      },
+      "frames": {
+        "starting": [
+          "I want ___."
+        ],
+        "growing": [
+          "I want ___ of them, please."
+        ],
+        "expanding": [
+          "Can I have ___ of them, please?"
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-number",
+          "requires": [
+            "number"
+          ],
+          "slots": [
+            "number"
+          ],
+          "keywords": [
+            "want",
+            "have",
+            "please"
+          ],
+          "examples": [
+            "I want three.",
+            "Two, please.",
+            "Can I have four?"
+          ],
+          "reply": {
+            "en": "Here you go: {number} {fruit}!",
+            "es": "¡Aquí tienes: {number} {fruit}!"
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Why do you like {fruit}?",
+        "es": "¿Por qué te gusta esa fruta?"
+      },
+      "simpler": {
+        "en": "Are they sweet? Are they juicy? Why do you like them?",
+        "es": "¿Son dulces? ¿Son jugosas? ¿Por qué te gustan?"
+      },
+      "steer": {
+        "en": "Tell me about your fruit. Why do you like it?",
+        "es": "Háblame de tu fruta. ¿Por qué te gusta?"
+      },
+      "model": {
+        "en": "I like {fruit} because they are sweet.",
+        "es": "Me gustan porque son dulces."
+      },
+      "frames": {
+        "starting": [
+          "They are ___."
+        ],
+        "growing": [
+          "I like them because they are ___."
+        ],
+        "expanding": [
+          "My favorite fruit is ___ because it is ___ and ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-reason",
+          "requires": [
+            "reason"
+          ],
+          "slots": [
+            "reason"
+          ],
+          "keywords": [
+            "because",
+            "like"
+          ],
+          "examples": [
+            "Because they are sweet.",
+            "They are juicy.",
+            "I like them because they are crunchy."
+          ],
+          "reply": {
+            "en": "I agree, {fruit} are so {reason}!",
+            "es": "¡Estoy de acuerdo, son muy {reason}!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Enjoy your snack! Come back to my market soon.",
+    "es": "¡Disfruta tu merienda! Vuelve pronto a mi mercado."
+  }
+}

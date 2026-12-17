@@ -113,7 +113,13 @@ test("all BCPSS subpages wire top Print & Download controls", () => {
   );
   assert.ok(lsHome.includes("createExportCard"), "studio-home.js mounts createExportCard");
   assert.ok(lsApp.includes("createExportCard"), "studio-app.js mounts createExportCard");
-  assert.ok(lsLessons.includes("createExportCard"), "studio-lessons.js mounts createExportCard");
+  // The lesson page is task-first (a37a212862): its Print & Download is a button that opens the export dialog with
+  // print, PDF and Word links for each part, not a card above the lesson (Joel, 2026-12-17: "Yes, match live").
+  assert.ok(
+    lsLessons.includes("openExportDialog(") &&
+      ["printUrl", "pdfUrl", "docxUrl"].every((k) => lsLessons.includes(k)),
+    "studio-lessons.js offers Print & Download for each lesson part",
+  );
 
   // Writing Lab wires topSaveCard on Overview and every Step
   const wlApp = fs.readFileSync(path.join(ROOT, "bcpss-teachers/writing-lab/wl-app.js"), "utf8");

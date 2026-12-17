@@ -1,0 +1,368 @@
+{
+  "id": "student-project",
+  "band": "6-8",
+  "cast": "student",
+  "domain": "social-studies",
+  "klu": "opinion-reason",
+  "title": {
+    "en": "Poster or video?",
+    "es": "¿Cartel o video?"
+  },
+  "goal": {
+    "en": "Share an opinion, give a reason and respect a partner's idea.",
+    "es": "Comparte una opinión, da una razón y respeta la idea de tu compañero."
+  },
+  "start": "format",
+  "slots": {
+    "format": {
+      "values": {
+        "poster": {
+          "syn": [],
+          "es": [
+            "el cartel",
+            "cartel",
+            "póster",
+            "afiche"
+          ]
+        },
+        "video": {
+          "syn": [
+            "movie",
+            "film"
+          ],
+          "es": [
+            "el video",
+            "video",
+            "vídeo",
+            "película"
+          ]
+        },
+        "slideshow": {
+          "syn": [
+            "slides",
+            "presentation"
+          ],
+          "es": [
+            "la presentación",
+            "presentación",
+            "diapositivas"
+          ]
+        }
+      },
+      "ask": {
+        "en": "A poster, a video or a slideshow? Pick one.",
+        "es": "¿Un cartel, un video o una presentación? Elige uno."
+      },
+      "default": {
+        "en": "our project",
+        "es": "nuestro proyecto"
+      }
+    },
+    "reason": {
+      "values": {
+        "easier": {
+          "syn": [
+            "easy",
+            "simple"
+          ],
+          "es": [
+            "más fácil",
+            "fácil"
+          ]
+        },
+        "show": {
+          "syn": [
+            "pictures",
+            "see",
+            "visual",
+            "photos"
+          ],
+          "es": [
+            "mostrar",
+            "fotos",
+            "imágenes",
+            "ver"
+          ]
+        },
+        "on time": {
+          "syn": [
+            "finish on time",
+            "faster",
+            "quick",
+            "deadline"
+          ],
+          "es": [
+            "a tiempo",
+            "rápido"
+          ]
+        },
+        "everyone": {
+          "syn": [
+            "both",
+            "together",
+            "share",
+            "team"
+          ],
+          "es": [
+            "todos",
+            "juntos",
+            "compartir",
+            "equipo"
+          ]
+        },
+        "creative": {
+          "syn": [
+            "fun",
+            "interesting"
+          ],
+          "es": [
+            "creativo",
+            "divertido",
+            "interesante"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since"
+          ],
+          "es": [
+            "porque"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Why that one? Is it easier? Can people see more?",
+        "es": "¿Por qué ese? ¿Es más fácil? ¿Se puede ver más?"
+      },
+      "default": {
+        "en": "a reason",
+        "es": "una razón"
+      }
+    },
+    "counter": {
+      "values": {
+        "also": {
+          "syn": [
+            "too",
+            "good too"
+          ],
+          "es": [
+            "también"
+          ]
+        },
+        "however": {
+          "syn": [
+            "but",
+            "although",
+            "on the other hand"
+          ],
+          "es": [
+            "pero",
+            "aunque",
+            "sin embargo"
+          ]
+        },
+        "your idea": {
+          "syn": [
+            "good idea",
+            "you're right"
+          ],
+          "es": [
+            "tu idea",
+            "buena idea",
+            "tienes razón"
+          ]
+        },
+        "combine": {
+          "syn": [
+            "mix",
+            "together",
+            "both"
+          ],
+          "es": [
+            "combinar",
+            "juntar",
+            "los dos"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Is there something good about my idea too?",
+        "es": "¿Hay algo bueno en mi idea también?"
+      },
+      "default": {
+        "en": "your idea",
+        "es": "tu idea"
+      }
+    }
+  },
+  "nodes": {
+    "format": {
+      "say": {
+        "en": "Hey, it's Sami. We're partners for the history project about our city's bridge. Should we make a poster, a video, or a slideshow?",
+        "es": "Oye, soy Sami. Somos compañeros para el proyecto de historia sobre el puente de nuestra ciudad. ¿Hacemos un cartel, un video o una presentación?"
+      },
+      "simpler": {
+        "en": "Our project. Poster? Video? Slideshow?",
+        "es": "Nuestro proyecto. ¿Cartel? ¿Video? ¿Presentación?"
+      },
+      "steer": {
+        "en": "We have to choose today. Poster, video, or slideshow?",
+        "es": "Tenemos que escoger hoy. ¿Cartel, video o presentación?"
+      },
+      "model": {
+        "en": "I think we should make a video.",
+        "es": "Creo que debemos hacer un video."
+      },
+      "frames": {
+        "starting": [
+          "A ___."
+        ],
+        "growing": [
+          "I think we should make a ___."
+        ],
+        "expanding": [
+          "I think a ___ would work best for our project."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-format",
+          "requires": [
+            "format"
+          ],
+          "slots": [
+            "format"
+          ],
+          "keywords": [
+            "make",
+            "should",
+            "think"
+          ],
+          "examples": [
+            "I think we should make a video.",
+            "A poster.",
+            "A slideshow would work best for our project."
+          ],
+          "reply": {
+            "en": "So you want a {format}. OK, I'm listening.",
+            "es": "Entonces quieres hacer {format}. Bien, te escucho."
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Why is a {format} better for this project?",
+        "es": "¿Por qué es mejor esa opción para este proyecto?"
+      },
+      "simpler": {
+        "en": "Why a {format}? Is it easier? More interesting?",
+        "es": "¿Por qué esa opción? ¿Es más fácil? ¿Más interesante?"
+      },
+      "steer": {
+        "en": "Help me understand your idea. Why a {format}?",
+        "es": "Ayúdame a entender tu idea. ¿Por qué esa opción?"
+      },
+      "model": {
+        "en": "Because a video can show old photos of the bridge.",
+        "es": "Porque un video puede mostrar fotos antiguas del puente."
+      },
+      "frames": {
+        "starting": [
+          "It is ___."
+        ],
+        "growing": [
+          "Because a {format} can ___."
+        ],
+        "expanding": [
+          "A {format} is better because ___, and it also ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-reason",
+          "requires": [
+            "reason"
+          ],
+          "slots": [
+            "reason"
+          ],
+          "keywords": [
+            "because",
+            "better"
+          ],
+          "examples": [
+            "Because we can show old photos of the bridge.",
+            "It's easier to finish on time.",
+            "A slideshow is better because everyone can share the work."
+          ],
+          "reply": {
+            "en": "OK, that's a good point.",
+            "es": "Bien, ese es un buen punto."
+          },
+          "next": "counter"
+        }
+      ]
+    },
+    "counter": {
+      "say": {
+        "en": "I had a different idea. What's one good thing about my idea?",
+        "es": "Yo tenía otra idea. ¿Qué tiene de bueno mi idea?"
+      },
+      "simpler": {
+        "en": "My idea was different. Is something good about it?",
+        "es": "Mi idea era diferente. ¿Tiene algo bueno?"
+      },
+      "steer": {
+        "en": "Let's be fair to both ideas. What's good about mine?",
+        "es": "Seamos justos con las dos ideas. ¿Qué tiene de bueno la mía?"
+      },
+      "model": {
+        "en": "Your idea is good too, but I still think a video is better.",
+        "es": "Tu idea también es buena, pero sigo pensando que un video es mejor."
+      },
+      "frames": {
+        "starting": [
+          "Your idea is ___ too."
+        ],
+        "growing": [
+          "Your idea is good too, but ___."
+        ],
+        "expanding": [
+          "Although your idea ___, I still think ___ because ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "respect-idea",
+          "requires": [
+            "counter"
+          ],
+          "slots": [
+            "counter"
+          ],
+          "keywords": [
+            "idea",
+            "good"
+          ],
+          "examples": [
+            "Your idea is good too.",
+            "We could combine both ideas.",
+            "Although your idea is creative, I still think a video is better."
+          ],
+          "reply": {
+            "en": "Thanks for listening to my idea. Maybe we can use both!",
+            "es": "Gracias por escuchar mi idea. ¡Tal vez podamos usar las dos!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "We make a good team. Let's start the project!",
+    "es": "Somos un buen equipo. ¡Empecemos el proyecto!"
+  }
+}

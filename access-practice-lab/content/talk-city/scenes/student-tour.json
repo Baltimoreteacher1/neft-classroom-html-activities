@@ -1,0 +1,380 @@
+{
+  "id": "student-tour",
+  "band": "2-3",
+  "cast": "student",
+  "domain": "school",
+  "klu": "give-directions",
+  "title": {
+    "en": "Show Sami around",
+    "es": "Muéstrale la escuela a Sami"
+  },
+  "goal": {
+    "en": "Give directions in the school and explain what to do.",
+    "es": "Da indicaciones en la escuela y explica qué hacer."
+  },
+  "start": "way",
+  "slots": {
+    "dir": {
+      "values": {
+        "left": {
+          "syn": [],
+          "es": [
+            "izquierda"
+          ]
+        },
+        "right": {
+          "syn": [],
+          "es": [
+            "derecha"
+          ]
+        },
+        "straight": {
+          "syn": [
+            "go straight"
+          ],
+          "es": [
+            "derecho",
+            "recto"
+          ]
+        },
+        "upstairs": {
+          "syn": [
+            "up the stairs"
+          ],
+          "es": [
+            "arriba",
+            "escaleras"
+          ]
+        },
+        "downstairs": {
+          "syn": [
+            "down the stairs"
+          ],
+          "es": [
+            "abajo"
+          ]
+        },
+        "down the hall": {
+          "syn": [
+            "hall",
+            "hallway"
+          ],
+          "es": [
+            "pasillo"
+          ]
+        },
+        "next to": {
+          "syn": [
+            "near",
+            "by",
+            "beside"
+          ],
+          "es": [
+            "al lado",
+            "cerca"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Do I go left? Right? Upstairs?",
+        "es": "¿Voy a la izquierda? ¿A la derecha? ¿Arriba?"
+      },
+      "default": {
+        "en": "that way",
+        "es": "por allá"
+      },
+      "many": true
+    },
+    "act": {
+      "values": {
+        "read books": {
+          "syn": [
+            "read",
+            "books"
+          ],
+          "es": [
+            "leer libros",
+            "leer",
+            "libros"
+          ]
+        },
+        "stay quiet": {
+          "syn": [
+            "quiet",
+            "whisper",
+            "quietly"
+          ],
+          "es": [
+            "estar en silencio",
+            "silencio",
+            "en voz baja"
+          ]
+        },
+        "check out books": {
+          "syn": [
+            "check out",
+            "borrow",
+            "take a book"
+          ],
+          "es": [
+            "sacar libros",
+            "sacar",
+            "pedir prestado"
+          ]
+        },
+        "return books": {
+          "syn": [
+            "return",
+            "bring back"
+          ],
+          "es": [
+            "devolver libros",
+            "devolver"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Do we read? Do we borrow books?",
+        "es": "¿Leemos? ¿Sacamos libros?"
+      },
+      "default": {
+        "en": "read",
+        "es": "leer"
+      },
+      "many": true
+    },
+    "place": {
+      "values": {
+        "library": {
+          "syn": [],
+          "es": [
+            "la biblioteca",
+            "biblioteca"
+          ]
+        },
+        "gym": {
+          "syn": [],
+          "es": [
+            "el gimnasio",
+            "gimnasio"
+          ]
+        },
+        "playground": {
+          "syn": [
+            "recess",
+            "outside"
+          ],
+          "es": [
+            "el patio",
+            "patio",
+            "recreo"
+          ]
+        },
+        "art room": {
+          "syn": [
+            "art"
+          ],
+          "es": [
+            "el salón de arte",
+            "arte"
+          ]
+        },
+        "cafeteria": {
+          "syn": [
+            "lunch"
+          ],
+          "es": [
+            "la cafetería",
+            "cafetería",
+            "comedor"
+          ]
+        },
+        "music room": {
+          "syn": [
+            "music"
+          ],
+          "es": [
+            "el salón de música",
+            "música"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Which place do you like best? The gym? The art room?",
+        "es": "¿Qué lugar te gusta más? ¿El gimnasio? ¿El salón de arte?"
+      },
+      "default": {
+        "en": "school",
+        "es": "la escuela"
+      }
+    }
+  },
+  "nodes": {
+    "way": {
+      "say": {
+        "en": "Hi, it's Sami again! It's my first week. How do I get to the library from our classroom?",
+        "es": "¡Hola, soy Sami otra vez! Es mi primera semana. ¿Cómo llego a la biblioteca desde nuestro salón?"
+      },
+      "simpler": {
+        "en": "The library. Do I go left? Right? Upstairs?",
+        "es": "La biblioteca. ¿Voy a la izquierda? ¿A la derecha? ¿Arriba?"
+      },
+      "steer": {
+        "en": "I really want to find the library. Which way do I go?",
+        "es": "De verdad quiero encontrar la biblioteca. ¿Por dónde voy?"
+      },
+      "model": {
+        "en": "Go down the hall and turn left.",
+        "es": "Ve por el pasillo y dobla a la izquierda."
+      },
+      "frames": {
+        "starting": [
+          "Go ___."
+        ],
+        "growing": [
+          "Go down the hall and turn ___."
+        ],
+        "expanding": [
+          "Go ___ the stairs, then turn ___. It is next to the ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-way",
+          "requires": [
+            "dir"
+          ],
+          "slots": [
+            "dir"
+          ],
+          "keywords": [
+            "go",
+            "turn"
+          ],
+          "examples": [
+            "Go down the hall and turn left.",
+            "Upstairs.",
+            "Go straight, then it is next to the office."
+          ],
+          "reply": {
+            "en": "OK, {dir}. I'll remember that!",
+            "es": "Bien, ya entendí. ¡Lo voy a recordar!"
+          },
+          "next": "do"
+        }
+      ]
+    },
+    "do": {
+      "say": {
+        "en": "What do we do when we get to the library?",
+        "es": "¿Qué hacemos cuando llegamos a la biblioteca?"
+      },
+      "simpler": {
+        "en": "At the library. Do we read? Do we talk quietly?",
+        "es": "En la biblioteca. ¿Leemos? ¿Hablamos en voz baja?"
+      },
+      "steer": {
+        "en": "I've never been to our library. What do we do there?",
+        "es": "Nunca he ido a nuestra biblioteca. ¿Qué hacemos allí?"
+      },
+      "model": {
+        "en": "We read books and stay quiet.",
+        "es": "Leemos libros y estamos en silencio."
+      },
+      "frames": {
+        "starting": [
+          "We ___."
+        ],
+        "growing": [
+          "We ___ and ___."
+        ],
+        "expanding": [
+          "First we ___, and then we ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "library-do",
+          "requires": [
+            "act"
+          ],
+          "slots": [
+            "act"
+          ],
+          "keywords": [
+            "do",
+            "library"
+          ],
+          "examples": [
+            "We read books and stay quiet.",
+            "Check out books.",
+            "First we return our books, and then we borrow new ones."
+          ],
+          "reply": {
+            "en": "So we {act}. That's good to know.",
+            "es": "Entonces vamos a {act}. Es bueno saberlo."
+          },
+          "next": "favorite"
+        }
+      ]
+    },
+    "favorite": {
+      "say": {
+        "en": "What is your favorite place at our school? Why?",
+        "es": "¿Cuál es tu lugar favorito de la escuela? ¿Por qué?"
+      },
+      "simpler": {
+        "en": "Which place do you like best? The gym? The art room?",
+        "es": "¿Qué lugar te gusta más? ¿El gimnasio? ¿El salón de arte?"
+      },
+      "steer": {
+        "en": "Tell me about our school. What's your favorite place?",
+        "es": "Háblame de la escuela. ¿Cuál es tu lugar favorito?"
+      },
+      "model": {
+        "en": "My favorite place is the gym because we play games.",
+        "es": "Mi lugar favorito es el gimnasio porque jugamos."
+      },
+      "frames": {
+        "starting": [
+          "The ___."
+        ],
+        "growing": [
+          "My favorite place is the ___."
+        ],
+        "expanding": [
+          "My favorite place is the ___ because ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "fav-place",
+          "requires": [
+            "place"
+          ],
+          "slots": [
+            "place"
+          ],
+          "keywords": [
+            "favorite",
+            "because"
+          ],
+          "examples": [
+            "My favorite place is the gym.",
+            "The art room!",
+            "I like the playground because we run."
+          ],
+          "reply": {
+            "en": "The {place}! I want to see it.",
+            "es": "¡Qué bien, {place}! Quiero conocer ese lugar."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thanks for the tour! Now I know my way around.",
+    "es": "¡Gracias por el recorrido! Ahora ya sé cómo moverme por aquí."
+  }
+}

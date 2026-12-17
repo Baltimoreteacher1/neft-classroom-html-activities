@@ -398,6 +398,9 @@ export const ROUTES = Object.freeze({
   "experience-builder": workspace("Experience Builder has its own authoring workflow."),
   "lesson-builder": workspace("The Lesson Builder has its own resource studio and planner."),
   pathways: workspace("Pathways has its own builder."),
+  "topic-studio": workspace(
+    "Topic Studio builds and edits its own lesson from the teacher's topic and words; Create does not add a second one.",
+  ),
   "snap-a-page": workspace(
     "Snap-a-Page is its own text tool: the teacher edits, copies or prints the text it reads; Create does not add a second one.",
   ),
@@ -536,6 +539,7 @@ export const ROUTES = Object.freeze({
       "test-rehearsal",
       "sentence-lab",
       "word-hunt",
+      "intonation-mirror",
       "growth-story",
       "efficacy",
     ].map((v) => [v, excluded(ADAPTER_GAP)]),

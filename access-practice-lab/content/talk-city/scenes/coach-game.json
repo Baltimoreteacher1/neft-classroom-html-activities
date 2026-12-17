@@ -1,0 +1,333 @@
+{
+  "id": "coach-game",
+  "band": "2-3",
+  "cast": "coach",
+  "domain": "school",
+  "klu": "opinion-reason",
+  "title": {
+    "en": "Pick a team game",
+    "es": "Elige un juego de equipo"
+  },
+  "goal": {
+    "en": "Give your opinion with a reason, and find a fair plan.",
+    "es": "Da tu opinión con una razón y busca un plan justo."
+  },
+  "start": "pick",
+  "slots": {
+    "game": {
+      "values": {
+        "soccer": {
+          "syn": [
+            "football"
+          ],
+          "es": [
+            "fútbol"
+          ]
+        },
+        "tag": {
+          "syn": [],
+          "es": [
+            "la traes",
+            "pilla",
+            "atrapadas"
+          ]
+        },
+        "basketball": {
+          "syn": [
+            "hoops"
+          ],
+          "es": [
+            "básquetbol",
+            "baloncesto",
+            "básquet"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Soccer, tag or basketball? Pick one.",
+        "es": "¿Fútbol, la traes o básquetbol? Elige uno."
+      },
+      "default": {
+        "en": "the game",
+        "es": "el juego"
+      }
+    },
+    "reason": {
+      "values": {
+        "fun": {
+          "syn": [
+            "exciting"
+          ],
+          "es": [
+            "divertido",
+            "divertida"
+          ]
+        },
+        "everyone": {
+          "syn": [
+            "everybody",
+            "all of us",
+            "together",
+            "team"
+          ],
+          "es": [
+            "todos",
+            "juntos",
+            "equipo"
+          ]
+        },
+        "exercise": {
+          "syn": [
+            "run",
+            "running",
+            "move",
+            "healthy",
+            "strong"
+          ],
+          "es": [
+            "ejercicio",
+            "correr",
+            "sano"
+          ]
+        },
+        "easy": {
+          "syn": [
+            "simple"
+          ],
+          "es": [
+            "fácil"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since",
+            "reason"
+          ],
+          "es": [
+            "porque",
+            "razón"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Why? Is it fun? Can everyone play?",
+        "es": "¿Por qué? ¿Es divertido? ¿Pueden jugar todos?"
+      },
+      "default": {
+        "en": "fun",
+        "es": "divertido"
+      }
+    },
+    "deal": {
+      "values": {
+        "next time": {
+          "syn": [
+            "later",
+            "tomorrow",
+            "after"
+          ],
+          "es": [
+            "la próxima vez",
+            "después",
+            "mañana"
+          ]
+        },
+        "take turns": {
+          "syn": [
+            "turns",
+            "both"
+          ],
+          "es": [
+            "turnos",
+            "por turnos",
+            "los dos"
+          ]
+        },
+        "vote": {
+          "syn": [],
+          "es": [
+            "votar",
+            "votación"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What is a fair plan? Take turns? Vote?",
+        "es": "¿Cuál es un plan justo? ¿Turnarnos? ¿Votar?"
+      },
+      "default": {
+        "en": "take turns",
+        "es": "turnarnos"
+      }
+    }
+  },
+  "nodes": {
+    "pick": {
+      "say": {
+        "en": "Hi, team! It's Coach Rivera. We have time for one game. Should we play soccer, tag, or basketball?",
+        "es": "¡Hola, equipo! Soy el entrenador Rivera. Tenemos tiempo para un juego. ¿Jugamos fútbol, la traes o básquetbol?"
+      },
+      "simpler": {
+        "en": "One game. Soccer? Tag? Basketball?",
+        "es": "Un juego. ¿Fútbol? ¿La traes? ¿Básquetbol?"
+      },
+      "steer": {
+        "en": "Let's choose our game. Soccer, tag, or basketball?",
+        "es": "Escojamos el juego. ¿Fútbol, la traes o básquetbol?"
+      },
+      "model": {
+        "en": "I think we should play soccer.",
+        "es": "Creo que debemos jugar fútbol."
+      },
+      "frames": {
+        "starting": [
+          "___."
+        ],
+        "growing": [
+          "I think we should play ___."
+        ],
+        "expanding": [
+          "I think we should play ___ because ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "choose-game",
+          "requires": [
+            "game"
+          ],
+          "slots": [
+            "game"
+          ],
+          "keywords": [
+            "play",
+            "should",
+            "think"
+          ],
+          "examples": [
+            "I think we should play soccer.",
+            "Tag!",
+            "Let's play basketball."
+          ],
+          "reply": {
+            "en": "You picked {game}. Now tell me why.",
+            "es": "Escogiste {game}. Ahora dime por qué."
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Why is {game} a good game for our team?",
+        "es": "¿Por qué {game} es un buen juego para el equipo?"
+      },
+      "simpler": {
+        "en": "Why {game}? Is it fun? Can everyone play?",
+        "es": "¿Por qué ese juego? ¿Es divertido? ¿Pueden jugar todos?"
+      },
+      "steer": {
+        "en": "Help me decide. Why is {game} good for our team?",
+        "es": "Ayúdame a decidir. ¿Por qué es bueno para el equipo?"
+      },
+      "model": {
+        "en": "Because everyone can play.",
+        "es": "Porque todos pueden jugar."
+      },
+      "frames": {
+        "starting": [
+          "It is ___."
+        ],
+        "growing": [
+          "Because it is ___."
+        ],
+        "expanding": [
+          "{game} is a good game because ___, and ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-reason",
+          "requires": [
+            "reason"
+          ],
+          "slots": [
+            "reason"
+          ],
+          "keywords": [
+            "because",
+            "good"
+          ],
+          "examples": [
+            "Because it is fun.",
+            "Everyone can play together.",
+            "It is good exercise because we run a lot."
+          ],
+          "reply": {
+            "en": "That's a good reason.",
+            "es": "Esa es una buena razón."
+          },
+          "next": "deal"
+        }
+      ]
+    },
+    "deal": {
+      "say": {
+        "en": "Some kids want a different game. What can we say to them so it's fair?",
+        "es": "Algunos niños quieren otro juego. ¿Qué les decimos para que sea justo?"
+      },
+      "simpler": {
+        "en": "Some kids are sad. What is fair? Next time? Take turns?",
+        "es": "Algunos niños están tristes. ¿Qué es justo? ¿La próxima vez? ¿Turnarnos?"
+      },
+      "steer": {
+        "en": "Let's think about the other kids. What is a fair plan?",
+        "es": "Pensemos en los otros niños. ¿Cuál es un plan justo?"
+      },
+      "model": {
+        "en": "We can play their game next time.",
+        "es": "Podemos jugar su juego la próxima vez."
+      },
+      "frames": {
+        "starting": [
+          "Next ___."
+        ],
+        "growing": [
+          "We can play your game ___."
+        ],
+        "expanding": [
+          "We can take turns: first ___, and then ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "fair-plan",
+          "requires": [
+            "deal"
+          ],
+          "slots": [
+            "deal"
+          ],
+          "keywords": [
+            "fair",
+            "can"
+          ],
+          "examples": [
+            "We can play their game next time.",
+            "Take turns!",
+            "Let's vote, and then play the other game tomorrow."
+          ],
+          "reply": {
+            "en": "That's fair. Everyone gets a turn.",
+            "es": "Eso es justo. Todos tienen su turno."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Great teamwork! Let's go play {game}.",
+    "es": "¡Buen trabajo en equipo! Vamos a jugar {game}."
+  }
+}

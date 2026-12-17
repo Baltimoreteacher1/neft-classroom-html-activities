@@ -1,0 +1,384 @@
+{
+  "id": "bus-route",
+  "band": "6-8",
+  "cast": "driver",
+  "domain": "social-studies",
+  "klu": "compare",
+  "title": {
+    "en": "A new bus route",
+    "es": "Una nueva ruta de autobús"
+  },
+  "goal": {
+    "en": "Compare two choices and argue for one.",
+    "es": "Compara dos opciones y defiende una."
+  },
+  "start": "differ",
+  "slots": {
+    "diff": {
+      "values": {
+        "the hospital": {
+          "syn": [
+            "hospital",
+            "doctor",
+            "sick",
+            "health"
+          ],
+          "es": [
+            "el hospital",
+            "hospital",
+            "doctor",
+            "enfermos",
+            "salud"
+          ]
+        },
+        "the stadium": {
+          "syn": [
+            "stadium",
+            "games",
+            "sports",
+            "fans"
+          ],
+          "es": [
+            "el estadio",
+            "estadio",
+            "partidos",
+            "deportes",
+            "aficionados"
+          ]
+        },
+        "every day": {
+          "syn": [
+            "daily",
+            "all the time",
+            "always"
+          ],
+          "es": [
+            "todos los días",
+            "diario"
+          ]
+        },
+        "weekends": {
+          "syn": [
+            "sometimes",
+            "events",
+            "once a week"
+          ],
+          "es": [
+            "los fines de semana",
+            "fines de semana",
+            "a veces"
+          ]
+        },
+        "who rides": {
+          "syn": [
+            "riders",
+            "people",
+            "workers",
+            "more people"
+          ],
+          "es": [
+            "quién viaja",
+            "pasajeros",
+            "gente",
+            "trabajadores"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about where each route goes, and when people need it.",
+        "es": "Piensa a dónde va cada ruta y cuándo la necesita la gente."
+      },
+      "default": {
+        "en": "the routes",
+        "es": "las rutas"
+      },
+      "many": true
+    },
+    "route": {
+      "values": {
+        "Route A": {
+          "syn": [
+            "route a",
+            "hospital route",
+            "hospital"
+          ],
+          "es": [
+            "la ruta A",
+            "ruta a",
+            "hospital"
+          ]
+        },
+        "Route B": {
+          "syn": [
+            "route b",
+            "stadium route",
+            "stadium"
+          ],
+          "es": [
+            "la ruta B",
+            "ruta b",
+            "estadio"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Route A to the hospital, or Route B to the stadium? Which first?",
+        "es": "¿La ruta A al hospital o la ruta B al estadio? ¿Cuál primero?"
+      },
+      "default": {
+        "en": "one route",
+        "es": "una ruta"
+      }
+    },
+    "reason": {
+      "values": {
+        "because": {
+          "syn": [
+            "since",
+            "reason"
+          ],
+          "es": [
+            "porque",
+            "razón"
+          ]
+        },
+        "more": {
+          "syn": [
+            "more people",
+            "than"
+          ],
+          "es": [
+            "más",
+            "que"
+          ]
+        },
+        "every day": {
+          "syn": [
+            "daily"
+          ],
+          "es": [
+            "todos los días",
+            "diario"
+          ]
+        },
+        "emergencies": {
+          "syn": [
+            "emergency",
+            "sick",
+            "health",
+            "help"
+          ],
+          "es": [
+            "emergencias",
+            "emergencia",
+            "salud",
+            "enfermos"
+          ]
+        },
+        "money": {
+          "syn": [
+            "cost",
+            "jobs",
+            "business"
+          ],
+          "es": [
+            "dinero",
+            "costo",
+            "trabajos",
+            "negocios"
+          ]
+        },
+        "events": {
+          "syn": [
+            "fun",
+            "games"
+          ],
+          "es": [
+            "eventos",
+            "diversión",
+            "partidos"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Why is that route more important? Compare it with the other one.",
+        "es": "¿Por qué esa ruta es más importante? Compárala con la otra."
+      },
+      "default": {
+        "en": "a reason",
+        "es": "una razón"
+      }
+    }
+  },
+  "nodes": {
+    "differ": {
+      "say": {
+        "en": "Hi, I'm Ms. Lin. Bridge City can add one new bus route this year. Route A goes to the hospital every day. Route B goes to the stadium on game weekends. How are the two routes different?",
+        "es": "Hola, soy la señora Lin. Bridge City puede agregar una nueva ruta de autobús este año. La ruta A va al hospital todos los días. La ruta B va al estadio los fines de semana de partido. ¿En qué se diferencian las dos rutas?"
+      },
+      "simpler": {
+        "en": "Route A: hospital, every day. Route B: stadium, some weekends. What is different?",
+        "es": "Ruta A: hospital, todos los días. Ruta B: estadio, algunos fines de semana. ¿Qué es diferente?"
+      },
+      "steer": {
+        "en": "Let's look at the two routes. How are they different?",
+        "es": "Miremos las dos rutas. ¿En qué son diferentes?"
+      },
+      "model": {
+        "en": "Route A runs every day, but Route B only runs on some weekends.",
+        "es": "La ruta A funciona todos los días, pero la ruta B solo algunos fines de semana."
+      },
+      "frames": {
+        "starting": [
+          "Route A ___. Route B ___."
+        ],
+        "growing": [
+          "Route A goes to ___, but Route B goes to ___."
+        ],
+        "expanding": [
+          "While Route A ___ every day, Route B only ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "compare-routes",
+          "requires": [
+            "diff"
+          ],
+          "slots": [
+            "diff"
+          ],
+          "keywords": [
+            "but",
+            "different",
+            "while"
+          ],
+          "examples": [
+            "Route A runs every day, but Route B only runs on weekends.",
+            "One goes to the hospital and one goes to the stadium.",
+            "Route A helps sick people, while Route B is for sports fans."
+          ],
+          "reply": {
+            "en": "Yes, they serve different people at different times.",
+            "es": "Sí, sirven a gente distinta en momentos distintos."
+          },
+          "next": "pick"
+        }
+      ]
+    },
+    "pick": {
+      "say": {
+        "en": "Which route do you think the city should build first?",
+        "es": "¿Qué ruta crees que la ciudad debe construir primero?"
+      },
+      "simpler": {
+        "en": "Route A or Route B? Which first?",
+        "es": "¿Ruta A o ruta B? ¿Cuál primero?"
+      },
+      "steer": {
+        "en": "The city needs to decide. Which route should come first?",
+        "es": "La ciudad tiene que decidir. ¿Qué ruta debe ir primero?"
+      },
+      "model": {
+        "en": "I think the city should build Route A first.",
+        "es": "Creo que la ciudad debería construir primero la ruta A."
+      },
+      "frames": {
+        "starting": [
+          "Route ___."
+        ],
+        "growing": [
+          "I think the city should build Route ___ first."
+        ],
+        "expanding": [
+          "In my opinion, Route ___ should come first."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-route",
+          "requires": [
+            "route"
+          ],
+          "slots": [
+            "route"
+          ],
+          "keywords": [
+            "should",
+            "think",
+            "first"
+          ],
+          "examples": [
+            "I think the city should build Route A first.",
+            "The stadium route.",
+            "In my opinion, the hospital route should come first."
+          ],
+          "reply": {
+            "en": "So you choose {route}.",
+            "es": "Entonces eliges {route}."
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Why is {route} more important? Compare it with the other route.",
+        "es": "¿Por qué {route} es más importante? Compárala con la otra ruta."
+      },
+      "simpler": {
+        "en": "Why that route? Is it used more? Does it help more people?",
+        "es": "¿Por qué esa ruta? ¿Se usa más? ¿Ayuda a más gente?"
+      },
+      "steer": {
+        "en": "The council wants your reason. Why {route}?",
+        "es": "El consejo quiere tu razón. ¿Por qué {route}?"
+      },
+      "model": {
+        "en": "Route A is more important because people need the hospital every day.",
+        "es": "La ruta A es más importante porque la gente necesita el hospital todos los días."
+      },
+      "frames": {
+        "starting": [
+          "It helps ___."
+        ],
+        "growing": [
+          "It is more important because ___."
+        ],
+        "expanding": [
+          "Route ___ is more important than Route ___ because ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "justify",
+          "requires": [
+            "reason"
+          ],
+          "slots": [
+            "reason"
+          ],
+          "keywords": [
+            "because",
+            "more",
+            "than"
+          ],
+          "examples": [
+            "Because people need the hospital every day.",
+            "More people would ride it than the other one.",
+            "It brings money and jobs because of the games."
+          ],
+          "reply": {
+            "en": "Thanks. That's a reason the council can use.",
+            "es": "Gracias. Esa es una razón que el consejo puede usar."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thanks for thinking like a city planner!",
+    "es": "¡Gracias por pensar como alguien que planea la ciudad!"
+  }
+}

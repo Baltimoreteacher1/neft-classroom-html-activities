@@ -1,0 +1,402 @@
+{
+  "id": "library-research",
+  "band": "6-8",
+  "cast": "librarian",
+  "domain": "school",
+  "klu": "ask-for-help",
+  "title": {
+    "en": "Research help",
+    "es": "Ayuda para investigar"
+  },
+  "goal": {
+    "en": "Ask for research help and explain how to check a source.",
+    "es": "Pide ayuda para investigar y explica cómo revisar una fuente."
+  },
+  "start": "topic",
+  "slots": {
+    "topic": {
+      "values": {
+        "volcanoes": {
+          "syn": [
+            "volcano",
+            "lava"
+          ],
+          "es": [
+            "volcanes",
+            "volcán",
+            "lava"
+          ]
+        },
+        "climate change": {
+          "syn": [
+            "climate",
+            "global warming"
+          ],
+          "es": [
+            "el cambio climático",
+            "cambio climático",
+            "clima"
+          ]
+        },
+        "ancient Egypt": {
+          "syn": [
+            "egypt",
+            "pyramids",
+            "pharaohs"
+          ],
+          "es": [
+            "el antiguo Egipto",
+            "Egipto",
+            "pirámides"
+          ]
+        },
+        "the ocean": {
+          "syn": [
+            "ocean",
+            "sea",
+            "marine"
+          ],
+          "es": [
+            "el océano",
+            "océano",
+            "mar"
+          ]
+        },
+        "space": {
+          "syn": [
+            "planets",
+            "mars",
+            "solar system"
+          ],
+          "es": [
+            "el espacio",
+            "espacio",
+            "planetas",
+            "Marte"
+          ]
+        },
+        "inventions": {
+          "syn": [
+            "inventors",
+            "invention"
+          ],
+          "es": [
+            "los inventos",
+            "inventos",
+            "inventores"
+          ]
+        },
+        "sports history": {
+          "syn": [
+            "sports"
+          ],
+          "es": [
+            "la historia del deporte",
+            "deportes"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Is it science? History? What is it about?",
+        "es": "¿Es de ciencias? ¿De historia? ¿De qué se trata?"
+      },
+      "default": {
+        "en": "your topic",
+        "es": "tu tema"
+      }
+    },
+    "source": {
+      "values": {
+        "books": {
+          "syn": [
+            "book"
+          ],
+          "es": [
+            "los libros",
+            "libros",
+            "libro"
+          ]
+        },
+        "websites": {
+          "syn": [
+            "website",
+            "internet",
+            "online",
+            "computer"
+          ],
+          "es": [
+            "los sitios web",
+            "sitios web",
+            "internet",
+            "computadora",
+            "en línea"
+          ]
+        },
+        "videos": {
+          "syn": [
+            "video"
+          ],
+          "es": [
+            "los videos",
+            "videos",
+            "video"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Books, websites or videos? Pick one to start.",
+        "es": "¿Libros, sitios web o videos? Elige uno para empezar."
+      },
+      "default": {
+        "en": "books",
+        "es": "los libros"
+      }
+    },
+    "check": {
+      "values": {
+        "the author": {
+          "syn": [
+            "author",
+            "who wrote it",
+            "expert"
+          ],
+          "es": [
+            "el autor",
+            "autor",
+            "autora",
+            "experto"
+          ]
+        },
+        "the date": {
+          "syn": [
+            "date",
+            "new",
+            "recent",
+            "updated"
+          ],
+          "es": [
+            "la fecha",
+            "fecha",
+            "reciente"
+          ]
+        },
+        "the website ending": {
+          "syn": [
+            "gov",
+            "edu",
+            "org",
+            "university",
+            "museum"
+          ],
+          "es": [
+            "el final del sitio",
+            "gobierno",
+            "universidad",
+            "museo"
+          ]
+        },
+        "other sources": {
+          "syn": [
+            "check other sources",
+            "another source",
+            "two sources",
+            "compare"
+          ],
+          "es": [
+            "otras fuentes",
+            "otra fuente",
+            "comparar"
+          ]
+        },
+        "evidence": {
+          "syn": [
+            "facts",
+            "data"
+          ],
+          "es": [
+            "evidencia",
+            "datos"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about who wrote it, or when. How can you check?",
+        "es": "Piensa en quién lo escribió o cuándo. ¿Cómo lo puedes revisar?"
+      },
+      "default": {
+        "en": "the source",
+        "es": "la fuente"
+      },
+      "many": true
+    }
+  },
+  "nodes": {
+    "topic": {
+      "say": {
+        "en": "Hi, I'm Ms. Okafor. I hear you have a research project. Can I help? What is your topic?",
+        "es": "Hola, soy la señora Okafor. Me dicen que tienes un proyecto de investigación. ¿Te ayudo? ¿Cuál es tu tema?"
+      },
+      "simpler": {
+        "en": "Your project. What is it about?",
+        "es": "Tu proyecto. ¿De qué se trata?"
+      },
+      "steer": {
+        "en": "Let's get your project started. What is your topic?",
+        "es": "Empecemos tu proyecto. ¿Cuál es tu tema?"
+      },
+      "model": {
+        "en": "My topic is volcanoes. Can you help me find information?",
+        "es": "Mi tema son los volcanes. ¿Me puede ayudar a encontrar información?"
+      },
+      "frames": {
+        "starting": [
+          "It's about ___."
+        ],
+        "growing": [
+          "My topic is ___. Can you help me?"
+        ],
+        "expanding": [
+          "I'm researching ___, and I need help finding ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "name-topic",
+          "requires": [
+            "topic"
+          ],
+          "slots": [
+            "topic"
+          ],
+          "keywords": [
+            "topic",
+            "research",
+            "help"
+          ],
+          "examples": [
+            "My topic is volcanoes.",
+            "Climate change.",
+            "I'm researching ancient Egypt and I need help."
+          ],
+          "reply": {
+            "en": "Great topic: {topic}. I know where to look.",
+            "es": "Buen tema: {topic}. Sé dónde buscar."
+          },
+          "next": "source"
+        }
+      ]
+    },
+    "source": {
+      "say": {
+        "en": "Do you want to start with books, websites, or videos?",
+        "es": "¿Quieres empezar con libros, sitios web o videos?"
+      },
+      "simpler": {
+        "en": "Where do you want to look first? Books? Websites?",
+        "es": "¿Dónde quieres buscar primero? ¿Libros? ¿Sitios web?"
+      },
+      "steer": {
+        "en": "Back to your research. Where do you want to start looking?",
+        "es": "Volvamos a tu investigación. ¿Dónde quieres empezar a buscar?"
+      },
+      "model": {
+        "en": "I want to start with books because they have a lot of detail.",
+        "es": "Quiero empezar con libros porque tienen muchos detalles."
+      },
+      "frames": {
+        "starting": [
+          "___, please."
+        ],
+        "growing": [
+          "I want to start with ___."
+        ],
+        "expanding": [
+          "I'd like to start with ___ because ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-source",
+          "requires": [
+            "source"
+          ],
+          "slots": [
+            "source"
+          ],
+          "keywords": [
+            "start",
+            "want"
+          ],
+          "examples": [
+            "I want to start with books.",
+            "Websites.",
+            "I'd like to start with videos because I learn by watching."
+          ],
+          "reply": {
+            "en": "Good choice. Let's start with {source}.",
+            "es": "Buena idea. Empecemos con {source}."
+          },
+          "next": "check"
+        }
+      ]
+    },
+    "check": {
+      "say": {
+        "en": "Some websites are not reliable. How can you tell if a website gives true information?",
+        "es": "Algunos sitios web no son confiables. ¿Cómo sabes si un sitio web da información verdadera?"
+      },
+      "simpler": {
+        "en": "Is a website true? How can you check? Think about who wrote it.",
+        "es": "¿Un sitio web dice la verdad? ¿Cómo lo revisas? Piensa en quién lo escribió."
+      },
+      "steer": {
+        "en": "Before you take notes, how can you check if a website is reliable?",
+        "es": "Antes de tomar notas, ¿cómo revisas si un sitio web es confiable?"
+      },
+      "model": {
+        "en": "I can check who the author is and compare it with another source.",
+        "es": "Puedo revisar quién es el autor y compararlo con otra fuente."
+      },
+      "frames": {
+        "starting": [
+          "Check the ___."
+        ],
+        "growing": [
+          "I can check the ___ and the ___."
+        ],
+        "expanding": [
+          "To know if it is reliable, I would check ___ and compare it with ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "check-source",
+          "requires": [
+            "check"
+          ],
+          "slots": [
+            "check"
+          ],
+          "keywords": [
+            "check",
+            "reliable"
+          ],
+          "examples": [
+            "I can check who the author is.",
+            "Look at the date.",
+            "I would compare it with another source and look for evidence."
+          ],
+          "reply": {
+            "en": "Yes, that's how researchers check a source.",
+            "es": "Sí, así revisan las fuentes los investigadores."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Come find me if you get stuck. Asking for help is part of research.",
+    "es": "Búscame si te atascas. Pedir ayuda es parte de investigar."
+  }
+}

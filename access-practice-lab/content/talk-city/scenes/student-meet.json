@@ -1,0 +1,390 @@
+{
+  "id": "student-meet",
+  "band": "K-1",
+  "cast": "student",
+  "domain": "school",
+  "klu": "ask-for-help",
+  "title": {
+    "en": "Meet Sami",
+    "es": "Conoce a Sami"
+  },
+  "goal": {
+    "en": "Help a new friend and ask to play together.",
+    "es": "Ayuda a un amigo nuevo y pregúntale si quiere jugar contigo."
+  },
+  "start": "like",
+  "slots": {
+    "activity": {
+      "values": {
+        "recess": {
+          "syn": [
+            "play",
+            "playing",
+            "playground",
+            "outside"
+          ],
+          "es": [
+            "recreo",
+            "jugar",
+            "patio"
+          ]
+        },
+        "reading": {
+          "syn": [
+            "read",
+            "books"
+          ],
+          "es": [
+            "leer",
+            "libros",
+            "lectura"
+          ]
+        },
+        "art": {
+          "syn": [
+            "draw",
+            "drawing",
+            "paint",
+            "painting"
+          ],
+          "es": [
+            "arte",
+            "dibujar",
+            "pintar"
+          ]
+        },
+        "math": {
+          "syn": [
+            "numbers",
+            "counting",
+            "count"
+          ],
+          "es": [
+            "matemáticas",
+            "números",
+            "contar"
+          ]
+        },
+        "music": {
+          "syn": [
+            "sing",
+            "singing",
+            "songs"
+          ],
+          "es": [
+            "música",
+            "cantar",
+            "canciones"
+          ]
+        },
+        "lunch": {
+          "syn": [
+            "eat",
+            "eating"
+          ],
+          "es": [
+            "almuerzo",
+            "comer"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What do you like? Recess? Art? Reading?",
+        "es": "¿Qué te gusta? ¿El recreo? ¿El arte? ¿Leer?"
+      },
+      "default": {
+        "en": "school",
+        "es": "la escuela"
+      }
+    },
+    "where": {
+      "values": {
+        "down the hall": {
+          "syn": [
+            "hall",
+            "hallway"
+          ],
+          "es": [
+            "pasillo"
+          ]
+        },
+        "next to the office": {
+          "syn": [
+            "next to",
+            "near",
+            "by",
+            "office"
+          ],
+          "es": [
+            "al lado",
+            "cerca",
+            "oficina"
+          ]
+        },
+        "left": {
+          "syn": [],
+          "es": [
+            "izquierda"
+          ]
+        },
+        "right": {
+          "syn": [],
+          "es": [
+            "derecha"
+          ]
+        },
+        "upstairs": {
+          "syn": [
+            "up the stairs"
+          ],
+          "es": [
+            "arriba",
+            "escaleras"
+          ]
+        },
+        "downstairs": {
+          "syn": [
+            "down the stairs"
+          ],
+          "es": [
+            "abajo"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Is it down the hall? Is it next to the office?",
+        "es": "¿Está en el pasillo? ¿Está al lado de la oficina?"
+      },
+      "default": {
+        "en": "over there",
+        "es": "allá"
+      },
+      "many": true
+    },
+    "game": {
+      "values": {
+        "tag": {
+          "syn": [],
+          "es": [
+            "la traes",
+            "pilla",
+            "atrapadas"
+          ]
+        },
+        "soccer": {
+          "syn": [
+            "ball",
+            "football"
+          ],
+          "es": [
+            "fútbol",
+            "pelota"
+          ]
+        },
+        "jump rope": {
+          "syn": [
+            "rope"
+          ],
+          "es": [
+            "saltar la cuerda",
+            "cuerda"
+          ]
+        },
+        "hide and seek": {
+          "syn": [
+            "hide"
+          ],
+          "es": [
+            "escondidas",
+            "escondite"
+          ]
+        },
+        "swings": {
+          "syn": [
+            "swing"
+          ],
+          "es": [
+            "columpios",
+            "columpio"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What game? Tag? Soccer? Swings?",
+        "es": "¿Qué juego? ¿La traes? ¿Fútbol? ¿Columpios?"
+      },
+      "default": {
+        "en": "a game",
+        "es": "un juego"
+      }
+    }
+  },
+  "nodes": {
+    "like": {
+      "say": {
+        "en": "Hi! I'm Sami. I'm new here. What do you like to do at school?",
+        "es": "¡Hola! Soy Sami. Soy nuevo aquí. ¿Qué te gusta hacer en la escuela?"
+      },
+      "simpler": {
+        "en": "Do you like recess? Art? Reading?",
+        "es": "¿Te gusta el recreo? ¿El arte? ¿Leer?"
+      },
+      "steer": {
+        "en": "Cool! Tell me about school. What do you like to do here?",
+        "es": "¡Genial! Háblame de la escuela. ¿Qué te gusta hacer aquí?"
+      },
+      "model": {
+        "en": "I like art.",
+        "es": "Me gusta el arte."
+      },
+      "frames": {
+        "starting": [
+          "I like ___."
+        ],
+        "growing": [
+          "I like ___ at school."
+        ],
+        "expanding": [
+          "My favorite part of school is ___ because ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-like",
+          "requires": [
+            "activity"
+          ],
+          "slots": [
+            "activity"
+          ],
+          "keywords": [
+            "like",
+            "school"
+          ],
+          "examples": [
+            "I like recess.",
+            "Art!",
+            "I like reading books at school."
+          ],
+          "reply": {
+            "en": "Me too! I like {activity} too.",
+            "es": "¡A mí también! Eso me gusta mucho."
+          },
+          "next": "where"
+        }
+      ]
+    },
+    "where": {
+      "say": {
+        "en": "Can you help me? I can't find the bathroom. Where is it?",
+        "es": "¿Me ayudas? No encuentro el baño. ¿Dónde está?"
+      },
+      "simpler": {
+        "en": "The bathroom. Is it down the hall? Is it next to the office?",
+        "es": "El baño. ¿Está en el pasillo? ¿Está al lado de la oficina?"
+      },
+      "steer": {
+        "en": "I really need to find the bathroom. Where is it?",
+        "es": "De verdad necesito encontrar el baño. ¿Dónde está?"
+      },
+      "model": {
+        "en": "It is down the hall.",
+        "es": "Está por el pasillo."
+      },
+      "frames": {
+        "starting": [
+          "___ the hall."
+        ],
+        "growing": [
+          "It is ___ the office."
+        ],
+        "expanding": [
+          "Go down the hall. It is on the ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-where",
+          "requires": [
+            "where"
+          ],
+          "slots": [
+            "where"
+          ],
+          "keywords": [
+            "it",
+            "go"
+          ],
+          "examples": [
+            "It is down the hall.",
+            "Next to the office.",
+            "Go upstairs and turn left."
+          ],
+          "reply": {
+            "en": "Oh, {where}. Thank you! Now I can find it.",
+            "es": "¡Gracias! Ahora sí lo puedo encontrar."
+          },
+          "next": "play"
+        }
+      ]
+    },
+    "play": {
+      "say": {
+        "en": "You are a good helper. Can we play at recess? What game do you want to play?",
+        "es": "¡Qué bien ayudas! ¿Jugamos en el recreo? ¿A qué quieres jugar?"
+      },
+      "simpler": {
+        "en": "Tag? Soccer? Swings? What game?",
+        "es": "¿La traes? ¿Fútbol? ¿Columpios? ¿Qué juego?"
+      },
+      "steer": {
+        "en": "Recess is soon! What game do you want to play?",
+        "es": "¡Pronto es el recreo! ¿A qué quieres jugar?"
+      },
+      "model": {
+        "en": "Let's play tag!",
+        "es": "¡Juguemos a la traes!"
+      },
+      "frames": {
+        "starting": [
+          "___!"
+        ],
+        "growing": [
+          "Let's play ___."
+        ],
+        "expanding": [
+          "Do you want to play ___ with me?"
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-game",
+          "requires": [
+            "game"
+          ],
+          "slots": [
+            "game"
+          ],
+          "keywords": [
+            "play",
+            "let"
+          ],
+          "examples": [
+            "Let's play tag!",
+            "Soccer!",
+            "Do you want to play on the swings with me?"
+          ],
+          "reply": {
+            "en": "Yes! Let's play {game} together.",
+            "es": "¡Sí! ¡Vamos a jugar juntos!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thanks for helping me today! See you at recess.",
+    "es": "¡Gracias por ayudarme hoy! Nos vemos en el recreo."
+  }
+}

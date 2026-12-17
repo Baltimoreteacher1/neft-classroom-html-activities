@@ -1,0 +1,340 @@
+{
+  "id": "library-animals",
+  "band": "K-1",
+  "cast": "librarian",
+  "domain": "school",
+  "klu": "ask-for-help",
+  "title": {
+    "en": "A book about animals",
+    "es": "Un libro de animales"
+  },
+  "goal": {
+    "en": "Ask the librarian to help you find a book.",
+    "es": "Pide a la bibliotecaria que te ayude a encontrar un libro."
+  },
+  "start": "ask",
+  "slots": {
+    "animal": {
+      "values": {
+        "dogs": {
+          "syn": [
+            "dog",
+            "puppy",
+            "puppies"
+          ],
+          "es": [
+            "perros",
+            "perro"
+          ]
+        },
+        "cats": {
+          "syn": [
+            "cat",
+            "kitten"
+          ],
+          "es": [
+            "gatos",
+            "gato"
+          ]
+        },
+        "sharks": {
+          "syn": [
+            "shark"
+          ],
+          "es": [
+            "tiburones",
+            "tiburón"
+          ]
+        },
+        "dinosaurs": {
+          "syn": [
+            "dinosaur",
+            "dino"
+          ],
+          "es": [
+            "dinosaurios",
+            "dinosaurio"
+          ]
+        },
+        "lions": {
+          "syn": [
+            "lion"
+          ],
+          "es": [
+            "leones",
+            "león"
+          ]
+        },
+        "horses": {
+          "syn": [
+            "horse"
+          ],
+          "es": [
+            "caballos",
+            "caballo"
+          ]
+        },
+        "frogs": {
+          "syn": [
+            "frog"
+          ],
+          "es": [
+            "ranas",
+            "rana"
+          ]
+        },
+        "birds": {
+          "syn": [
+            "bird"
+          ],
+          "es": [
+            "pájaros",
+            "pájaro",
+            "aves"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Which animal? Dogs? Sharks? Dinosaurs?",
+        "es": "¿Qué animal? ¿Perros? ¿Tiburones? ¿Dinosaurios?"
+      },
+      "default": {
+        "en": "animals",
+        "es": "animales"
+      }
+    },
+    "size": {
+      "values": {
+        "big": {
+          "syn": [
+            "large",
+            "huge"
+          ],
+          "es": [
+            "grande",
+            "grandes"
+          ]
+        },
+        "small": {
+          "syn": [
+            "little",
+            "tiny"
+          ],
+          "es": [
+            "pequeño",
+            "pequeña",
+            "chiquito"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Do you want the big book or the small book?",
+        "es": "¿Quieres el libro grande o el libro pequeño?"
+      },
+      "default": {
+        "en": "big",
+        "es": "grande"
+      }
+    },
+    "thanks": {
+      "values": {
+        "thank you": {
+          "syn": [
+            "thanks",
+            "thank"
+          ],
+          "es": [
+            "gracias"
+          ]
+        },
+        "thanks a lot": {
+          "syn": [
+            "thank you so much",
+            "thanks so much"
+          ],
+          "es": [
+            "muchas gracias",
+            "mil gracias"
+          ]
+        }
+      },
+      "ask": {
+        "en": "When someone helps you, you can say, “Thank you!” Can you say it?",
+        "es": "Cuando alguien te ayuda, puedes decir “Thank you!” ¿Lo puedes decir?"
+      },
+      "default": {
+        "en": "thank you",
+        "es": "gracias"
+      }
+    }
+  },
+  "nodes": {
+    "ask": {
+      "say": {
+        "en": "Hello! I'm Ms. Okafor, the librarian. Do you need help? What animal do you want to read about?",
+        "es": "¡Hola! Soy la señora Okafor, la bibliotecaria. ¿Necesitas ayuda? ¿Sobre qué animal quieres leer?"
+      },
+      "simpler": {
+        "en": "Pick an animal. Dogs? Cats? Sharks?",
+        "es": "Elige un animal. ¿Perros? ¿Gatos? ¿Tiburones?"
+      },
+      "steer": {
+        "en": "That sounds fun! Now, which animal book can I help you find?",
+        "es": "¡Suena divertido! Ahora, ¿qué libro de animales te ayudo a encontrar?"
+      },
+      "model": {
+        "en": "Can you help me find a book about dogs?",
+        "es": "¿Me puede ayudar a encontrar un libro sobre perros?"
+      },
+      "frames": {
+        "starting": [
+          "A book about ___, please."
+        ],
+        "growing": [
+          "Can you help me find a book about ___?"
+        ],
+        "expanding": [
+          "I'm looking for a book about ___. Can you help me?"
+        ]
+      },
+      "intents": [
+        {
+          "id": "animal",
+          "requires": [
+            "animal"
+          ],
+          "slots": [
+            "animal"
+          ],
+          "keywords": [
+            "book",
+            "help",
+            "find"
+          ],
+          "examples": [
+            "A book about sharks, please.",
+            "Can you help me find a book about cats?",
+            "Dinosaurs!"
+          ],
+          "reply": {
+            "en": "Oh, I love books about {animal}!",
+            "es": "¡Ay, me encantan los libros sobre {animal}!"
+          },
+          "next": "size"
+        }
+      ]
+    },
+    "size": {
+      "say": {
+        "en": "I have a big book and a small book about {animal}. Which one do you want?",
+        "es": "Tengo un libro grande y un libro pequeño sobre {animal}. ¿Cuál quieres?"
+      },
+      "simpler": {
+        "en": "Big book or small book?",
+        "es": "¿Libro grande o libro pequeño?"
+      },
+      "steer": {
+        "en": "Let's look at the books. Do you want the big one or the small one?",
+        "es": "Miremos los libros. ¿Quieres el grande o el pequeño?"
+      },
+      "model": {
+        "en": "I want the big book, please.",
+        "es": "Quiero el libro grande, por favor."
+      },
+      "frames": {
+        "starting": [
+          "The ___ book."
+        ],
+        "growing": [
+          "I want the ___ book, please."
+        ],
+        "expanding": [
+          "I would like the ___ book because it has ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-size",
+          "requires": [
+            "size"
+          ],
+          "slots": [
+            "size"
+          ],
+          "keywords": [
+            "want",
+            "book"
+          ],
+          "examples": [
+            "The big one.",
+            "I want the small book, please.",
+            "Big book, please."
+          ],
+          "reply": {
+            "en": "Here is the {size} book about {animal}.",
+            "es": "Aquí está el libro {size} sobre {animal}."
+          },
+          "next": "thanks"
+        }
+      ]
+    },
+    "thanks": {
+      "say": {
+        "en": "You can keep it for two weeks. What do you say when someone helps you?",
+        "es": "Puedes quedártelo dos semanas. ¿Qué dices cuando alguien te ayuda?"
+      },
+      "simpler": {
+        "en": "When I help you, you can say two words: “Thank you.”",
+        "es": "Cuando te ayudo, puedes decir dos palabras en inglés: “Thank you.”"
+      },
+      "steer": {
+        "en": "Before you go, what do you say when someone helps you?",
+        "es": "Antes de irte, ¿qué dices cuando alguien te ayuda?"
+      },
+      "model": {
+        "en": "Thank you for your help!",
+        "es": "¡Gracias por su ayuda!"
+      },
+      "frames": {
+        "starting": [
+          "Thank you!"
+        ],
+        "growing": [
+          "Thank you for the book!"
+        ],
+        "expanding": [
+          "Thank you for helping me find a book about ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-thanks",
+          "requires": [
+            "thanks"
+          ],
+          "slots": [
+            "thanks"
+          ],
+          "keywords": [
+            "help",
+            "book"
+          ],
+          "examples": [
+            "Thank you!",
+            "Thanks for the book.",
+            "Thank you for helping me."
+          ],
+          "reply": {
+            "en": "You're welcome! Happy reading.",
+            "es": "¡De nada! Que disfrutes la lectura."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Come back when you finish it. I want to hear about the {animal}!",
+    "es": "Vuelve cuando lo termines. ¡Quiero saber de los {animal}!"
+  }
+}

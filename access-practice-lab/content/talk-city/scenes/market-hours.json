@@ -1,0 +1,350 @@
+{
+  "id": "market-hours",
+  "band": "6-8",
+  "cast": "shopkeeper",
+  "domain": "social-studies",
+  "klu": "opinion-reason",
+  "title": {
+    "en": "Should the market stay open later?",
+    "es": "¿Debe el mercado abrir hasta más tarde?"
+  },
+  "goal": {
+    "en": "State an opinion, give a reason, and answer the other side.",
+    "es": "Da una opinión y una razón, y responde a la otra postura."
+  },
+  "start": "stance",
+  "slots": {
+    "stance": {
+      "values": {
+        "yes": {
+          "syn": [
+            "agree",
+            "should",
+            "open later",
+            "good idea"
+          ],
+          "es": [
+            "sí",
+            "de acuerdo",
+            "debería",
+            "buena idea"
+          ]
+        },
+        "no": {
+          "syn": [
+            "disagree",
+            "should not",
+            "shouldn't",
+            "close",
+            "bad idea"
+          ],
+          "es": [
+            "no debería",
+            "en desacuerdo",
+            "cerrar",
+            "mala idea"
+          ]
+        }
+      },
+      "ask": {
+        "en": "So, yes or no? Should it stay open later?",
+        "es": "Entonces, ¿sí o no? ¿Debe abrir hasta más tarde?"
+      },
+      "default": {
+        "en": "your answer",
+        "es": "tu respuesta"
+      }
+    },
+    "reason": {
+      "values": {
+        "customers": {
+          "syn": [
+            "people",
+            "shoppers",
+            "families"
+          ],
+          "es": [
+            "clientes",
+            "gente",
+            "familias"
+          ]
+        },
+        "money": {
+          "syn": [
+            "sales",
+            "earn",
+            "profit"
+          ],
+          "es": [
+            "dinero",
+            "ganar",
+            "ventas"
+          ]
+        },
+        "safety": {
+          "syn": [
+            "safe",
+            "dark",
+            "danger"
+          ],
+          "es": [
+            "seguridad",
+            "seguro",
+            "peligro",
+            "oscuro"
+          ]
+        },
+        "workers": {
+          "syn": [
+            "employees",
+            "tired",
+            "rest"
+          ],
+          "es": [
+            "trabajadores",
+            "empleados",
+            "cansados",
+            "descansar"
+          ]
+        },
+        "noise": {
+          "syn": [
+            "loud",
+            "neighbors",
+            "sleep"
+          ],
+          "es": [
+            "ruido",
+            "vecinos",
+            "dormir"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since",
+            "reason"
+          ],
+          "es": [
+            "porque",
+            "razón"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about customers, workers or neighbors. What is your reason?",
+        "es": "Piensa en los clientes, los trabajadores o los vecinos. ¿Cuál es tu razón?"
+      },
+      "default": {
+        "en": "a reason",
+        "es": "una razón"
+      }
+    },
+    "counter": {
+      "values": {
+        "some people": {
+          "syn": [
+            "others",
+            "someone",
+            "they might say",
+            "people might say"
+          ],
+          "es": [
+            "algunas personas",
+            "otros",
+            "alguien"
+          ]
+        },
+        "however": {
+          "syn": [
+            "but",
+            "although",
+            "even though",
+            "on the other hand"
+          ],
+          "es": [
+            "pero",
+            "aunque",
+            "sin embargo"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Try starting with “Some people might say…”",
+        "es": "Intenta empezar con “Some people might say…”"
+      },
+      "default": {
+        "en": "the other side",
+        "es": "la otra postura"
+      }
+    }
+  },
+  "nodes": {
+    "stance": {
+      "say": {
+        "en": "Hi, I'm Mr. Ortiz. The neighborhood council wants opinions from people in the community. Should my market stay open until 10 p.m. on weekends? What do you think?",
+        "es": "Hola, soy el señor Ortiz. El consejo del barrio quiere opiniones de la comunidad. ¿Debe mi mercado abrir hasta las 10 p.m. los fines de semana? ¿Qué opinas?"
+      },
+      "simpler": {
+        "en": "Open later on weekends: yes or no? What do you think?",
+        "es": "Abrir hasta más tarde los fines de semana: ¿sí o no? ¿Qué opinas?"
+      },
+      "steer": {
+        "en": "I need your opinion for the council. Should the market stay open later?",
+        "es": "Necesito tu opinión para el consejo. ¿Debe el mercado abrir hasta más tarde?"
+      },
+      "model": {
+        "en": "I think the market should stay open later.",
+        "es": "Creo que el mercado debería abrir hasta más tarde."
+      },
+      "frames": {
+        "starting": [
+          "Yes, it ___."
+        ],
+        "growing": [
+          "I think the market should ___."
+        ],
+        "expanding": [
+          "In my opinion, the market should ___ on weekends."
+        ]
+      },
+      "intents": [
+        {
+          "id": "state-opinion",
+          "requires": [
+            "stance"
+          ],
+          "slots": [
+            "stance"
+          ],
+          "keywords": [
+            "think",
+            "opinion",
+            "market"
+          ],
+          "examples": [
+            "I think the market should stay open later.",
+            "No, I disagree.",
+            "In my opinion, it should not stay open that late."
+          ],
+          "reply": {
+            "en": "So your answer is {stance}. Now I need your reasons.",
+            "es": "Entonces tu respuesta es {stance}. Ahora necesito tus razones."
+          },
+          "next": "reason"
+        }
+      ]
+    },
+    "reason": {
+      "say": {
+        "en": "Why? Give me one strong reason for the council.",
+        "es": "¿Por qué? Dame una razón sólida para el consejo."
+      },
+      "simpler": {
+        "en": "Your reason. Think about customers, workers or neighbors.",
+        "es": "Tu razón. Piensa en los clientes, los trabajadores o los vecinos."
+      },
+      "steer": {
+        "en": "The council meets tonight. What's your reason?",
+        "es": "El consejo se reúne esta noche. ¿Cuál es tu razón?"
+      },
+      "model": {
+        "en": "Because families shop after work on weekends.",
+        "es": "Porque las familias compran después del trabajo los fines de semana."
+      },
+      "frames": {
+        "starting": [
+          "Because ___."
+        ],
+        "growing": [
+          "I think this because ___."
+        ],
+        "expanding": [
+          "One reason is that ___, which means ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-reason",
+          "requires": [
+            "reason"
+          ],
+          "slots": [
+            "reason"
+          ],
+          "keywords": [
+            "because",
+            "reason"
+          ],
+          "examples": [
+            "Because families shop after work.",
+            "The workers need to rest.",
+            "One reason is that it gets noisy for the neighbors."
+          ],
+          "reply": {
+            "en": "That's a reason the council will want to hear.",
+            "es": "Esa es una razón que el consejo va a querer escuchar."
+          },
+          "next": "counter"
+        }
+      ]
+    },
+    "counter": {
+      "say": {
+        "en": "Someone at the meeting disagrees with you. What might they say, and how would you answer?",
+        "es": "Alguien en la reunión no está de acuerdo contigo. ¿Qué podría decir, y cómo le responderías?"
+      },
+      "simpler": {
+        "en": "The other side. What do they think? Start with “Some people might say…”",
+        "es": "La otra postura. ¿Qué piensan los demás? Empieza con “Some people might say…”"
+      },
+      "steer": {
+        "en": "Let's get ready for the meeting. What might someone who disagrees say?",
+        "es": "Preparémonos para la reunión. ¿Qué podría decir alguien que no está de acuerdo?"
+      },
+      "model": {
+        "en": "Some people might say it is too noisy, but the market can close the doors at 9.",
+        "es": "Algunas personas podrían decir que hay mucho ruido, pero el mercado puede cerrar las puertas a las 9."
+      },
+      "frames": {
+        "starting": [
+          "Some people say ___."
+        ],
+        "growing": [
+          "Some people might say ___, but ___."
+        ],
+        "expanding": [
+          "Although some people might argue that ___, I still think ___ because ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "answer-counter",
+          "requires": [
+            "counter"
+          ],
+          "slots": [
+            "counter"
+          ],
+          "keywords": [
+            "say",
+            "but"
+          ],
+          "examples": [
+            "Some people might say it is too loud.",
+            "Others think the workers get tired, but they can take turns.",
+            "Although some people disagree, I still think it helps families."
+          ],
+          "reply": {
+            "en": "Thinking about the other side makes your opinion stronger.",
+            "es": "Pensar en la otra postura hace que tu opinión sea más sólida."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thank you. I'll share your opinion at the council meeting.",
+    "es": "Gracias. Voy a compartir tu opinión en la reunión del consejo."
+  }
+}

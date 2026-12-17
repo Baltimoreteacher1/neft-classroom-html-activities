@@ -1,0 +1,819 @@
+{
+  "$comment": "Home Word Hunt vocabulary. `label` is the COCO class the on-device detector reports (EfficientDet-Lite0). Only labels listed in `words` are ever announced; everything else, including every entry in `excluded`, is ignored. Spanish carries its article. Edit here; tools/word-hunt.test.mjs checks coverage.",
+  "version": 1,
+  "minConfidence": 0.6,
+  "missions": [
+    {
+      "id": "kitchen",
+      "en": "Kitchen",
+      "es": "Cocina",
+      "icon": "🍎"
+    },
+    {
+      "id": "bedroom",
+      "en": "Bedroom",
+      "es": "Dormitorio",
+      "icon": "🛏️"
+    },
+    {
+      "id": "classroom",
+      "en": "Classroom",
+      "es": "Salón de clases",
+      "icon": "✏️"
+    },
+    {
+      "id": "backpack",
+      "en": "Backpack",
+      "es": "Mochila",
+      "icon": "🎒"
+    },
+    {
+      "id": "outside",
+      "en": "Outside",
+      "es": "Afuera",
+      "icon": "🌳"
+    },
+    {
+      "id": "free",
+      "en": "Free hunt",
+      "es": "Búsqueda libre",
+      "icon": "🔎",
+      "free": true,
+      "sceneEn": "Living room",
+      "sceneEs": "Sala"
+    }
+  ],
+  "excluded": [
+    {
+      "label": "person",
+      "reason": "People are never named or tracked."
+    },
+    {
+      "label": "knife",
+      "reason": "Weapons-adjacent."
+    },
+    {
+      "label": "baseball bat",
+      "reason": "Weapons-adjacent."
+    },
+    {
+      "label": "wine glass",
+      "reason": "Alcohol."
+    },
+    {
+      "label": "skis",
+      "reason": "Not a home or classroom object."
+    },
+    {
+      "label": "snowboard",
+      "reason": "Not a home or classroom object."
+    },
+    {
+      "label": "surfboard",
+      "reason": "Not a home or classroom object."
+    }
+  ],
+  "words": [
+    {
+      "id": "cup",
+      "label": "cup",
+      "en": "cup",
+      "es": "la taza",
+      "frameEn": "I drink milk from a cup.",
+      "frameEs": "Tomo leche en una taza.",
+      "missions": [
+        "kitchen"
+      ]
+    },
+    {
+      "id": "bowl",
+      "label": "bowl",
+      "en": "bowl",
+      "es": "el tazón",
+      "frameEn": "I eat soup from a bowl.",
+      "frameEs": "Como sopa en un tazón.",
+      "missions": [
+        "kitchen"
+      ]
+    },
+    {
+      "id": "spoon",
+      "label": "spoon",
+      "en": "spoon",
+      "es": "la cuchara",
+      "frameEn": "I stir with a spoon.",
+      "frameEs": "Revuelvo con una cuchara.",
+      "missions": [
+        "kitchen"
+      ]
+    },
+    {
+      "id": "bottle",
+      "label": "bottle",
+      "en": "bottle",
+      "es": "la botella",
+      "frameEn": "My water is in a bottle.",
+      "frameEs": "Mi agua está en una botella.",
+      "missions": [
+        "kitchen",
+        "backpack"
+      ]
+    },
+    {
+      "id": "banana",
+      "label": "banana",
+      "en": "banana",
+      "es": "el banano",
+      "frameEn": "A banana is yellow.",
+      "frameEs": "El banano es amarillo.",
+      "missions": [
+        "kitchen"
+      ]
+    },
+    {
+      "id": "apple",
+      "label": "apple",
+      "en": "apple",
+      "es": "la manzana",
+      "frameEn": "I eat an apple for a snack.",
+      "frameEs": "Me como una manzana en la merienda.",
+      "missions": [
+        "kitchen",
+        "backpack"
+      ]
+    },
+    {
+      "id": "orange",
+      "label": "orange",
+      "en": "orange",
+      "es": "la naranja",
+      "frameEn": "An orange is round and sweet.",
+      "frameEs": "La naranja es redonda y dulce.",
+      "missions": [
+        "kitchen"
+      ]
+    },
+    {
+      "id": "refrigerator",
+      "label": "refrigerator",
+      "en": "refrigerator",
+      "es": "el refrigerador",
+      "frameEn": "The milk is in the refrigerator.",
+      "frameEs": "La leche está en el refrigerador.",
+      "missions": [
+        "kitchen"
+      ]
+    },
+    {
+      "id": "fork",
+      "label": "fork",
+      "en": "fork",
+      "es": "el tenedor",
+      "frameEn": "I eat with a fork.",
+      "frameEs": "Como con un tenedor.",
+      "missions": []
+    },
+    {
+      "id": "sandwich",
+      "label": "sandwich",
+      "en": "sandwich",
+      "es": "el sándwich",
+      "frameEn": "I have a sandwich for lunch.",
+      "frameEs": "Tengo un sándwich para el almuerzo.",
+      "missions": [
+        "backpack"
+      ]
+    },
+    {
+      "id": "broccoli",
+      "label": "broccoli",
+      "en": "broccoli",
+      "es": "el brócoli",
+      "frameEn": "Broccoli is a green vegetable.",
+      "frameEs": "El brócoli es una verdura verde.",
+      "missions": []
+    },
+    {
+      "id": "carrot",
+      "label": "carrot",
+      "en": "carrot",
+      "es": "la zanahoria",
+      "frameEn": "A carrot is orange.",
+      "frameEs": "La zanahoria es anaranjada.",
+      "missions": []
+    },
+    {
+      "id": "hot-dog",
+      "label": "hot dog",
+      "en": "hot dog",
+      "es": "el perro caliente",
+      "frameEn": "I eat a hot dog at the game.",
+      "frameEs": "Como un perro caliente en el partido.",
+      "missions": []
+    },
+    {
+      "id": "pizza",
+      "label": "pizza",
+      "en": "pizza",
+      "es": "la pizza",
+      "frameEn": "We share a pizza.",
+      "frameEs": "Compartimos una pizza.",
+      "missions": []
+    },
+    {
+      "id": "donut",
+      "label": "donut",
+      "en": "donut",
+      "es": "la dona",
+      "frameEn": "The donut has a hole in the middle.",
+      "frameEs": "La dona tiene un hoyo en el centro.",
+      "missions": []
+    },
+    {
+      "id": "cake",
+      "label": "cake",
+      "en": "cake",
+      "es": "el pastel",
+      "frameEn": "We eat cake on my birthday.",
+      "frameEs": "Comemos pastel en mi cumpleaños.",
+      "missions": []
+    },
+    {
+      "id": "dining-table",
+      "label": "dining table",
+      "en": "table",
+      "es": "la mesa",
+      "frameEn": "We eat at the table.",
+      "frameEs": "Comemos en la mesa.",
+      "missions": []
+    },
+    {
+      "id": "microwave",
+      "label": "microwave",
+      "en": "microwave",
+      "es": "el microondas",
+      "frameEn": "The microwave heats my food.",
+      "frameEs": "El microondas calienta mi comida.",
+      "missions": []
+    },
+    {
+      "id": "oven",
+      "label": "oven",
+      "en": "oven",
+      "es": "el horno",
+      "frameEn": "We bake bread in the oven.",
+      "frameEs": "Horneamos pan en el horno.",
+      "missions": []
+    },
+    {
+      "id": "toaster",
+      "label": "toaster",
+      "en": "toaster",
+      "es": "la tostadora",
+      "frameEn": "The toaster makes toast.",
+      "frameEs": "La tostadora hace pan tostado.",
+      "missions": []
+    },
+    {
+      "id": "sink",
+      "label": "sink",
+      "en": "sink",
+      "es": "el lavabo",
+      "frameEn": "I wash my hands in the sink.",
+      "frameEs": "Me lavo las manos en el lavabo.",
+      "missions": []
+    },
+    {
+      "id": "toilet",
+      "label": "toilet",
+      "en": "toilet",
+      "es": "el inodoro",
+      "frameEn": "The toilet is in the bathroom.",
+      "frameEs": "El inodoro está en el baño.",
+      "missions": []
+    },
+    {
+      "id": "bed",
+      "label": "bed",
+      "en": "bed",
+      "es": "la cama",
+      "frameEn": "I sleep in my bed.",
+      "frameEs": "Duermo en mi cama.",
+      "missions": [
+        "bedroom"
+      ]
+    },
+    {
+      "id": "clock",
+      "label": "clock",
+      "en": "clock",
+      "es": "el reloj",
+      "frameEn": "The clock tells the time.",
+      "frameEs": "El reloj dice la hora.",
+      "missions": [
+        "bedroom",
+        "classroom",
+        "free"
+      ]
+    },
+    {
+      "id": "teddy-bear",
+      "label": "teddy bear",
+      "en": "teddy bear",
+      "es": "el osito de peluche",
+      "frameEn": "My teddy bear is soft.",
+      "frameEs": "Mi osito de peluche es suave.",
+      "missions": [
+        "bedroom"
+      ]
+    },
+    {
+      "id": "book",
+      "label": "book",
+      "en": "book",
+      "es": "el libro",
+      "frameEn": "I read a book.",
+      "frameEs": "Leo un libro.",
+      "missions": [
+        "bedroom",
+        "classroom",
+        "backpack"
+      ]
+    },
+    {
+      "id": "cell-phone",
+      "label": "cell phone",
+      "en": "phone",
+      "es": "el celular",
+      "frameEn": "Mom calls on her phone.",
+      "frameEs": "Mamá llama por su celular.",
+      "missions": [
+        "bedroom",
+        "backpack"
+      ]
+    },
+    {
+      "id": "suitcase",
+      "label": "suitcase",
+      "en": "suitcase",
+      "es": "la maleta",
+      "frameEn": "I pack my clothes in a suitcase.",
+      "frameEs": "Empaco mi ropa en una maleta.",
+      "missions": [
+        "bedroom"
+      ]
+    },
+    {
+      "id": "laptop",
+      "label": "laptop",
+      "en": "laptop",
+      "es": "la computadora portátil",
+      "frameEn": "I type on the laptop.",
+      "frameEs": "Escribo en la computadora portátil.",
+      "missions": [
+        "bedroom",
+        "classroom"
+      ]
+    },
+    {
+      "id": "potted-plant",
+      "label": "potted plant",
+      "en": "plant",
+      "es": "la planta",
+      "frameEn": "The plant needs water.",
+      "frameEs": "La planta necesita agua.",
+      "missions": [
+        "bedroom",
+        "classroom",
+        "free"
+      ]
+    },
+    {
+      "id": "tie",
+      "label": "tie",
+      "en": "tie",
+      "es": "la corbata",
+      "frameEn": "Dad wears a tie.",
+      "frameEs": "Papá lleva una corbata.",
+      "missions": []
+    },
+    {
+      "id": "handbag",
+      "label": "handbag",
+      "en": "bag",
+      "es": "la bolsa",
+      "frameEn": "My keys are in the bag.",
+      "frameEs": "Mis llaves están en la bolsa.",
+      "missions": []
+    },
+    {
+      "id": "hair-drier",
+      "label": "hair drier",
+      "en": "hair dryer",
+      "es": "la secadora de pelo",
+      "frameEn": "The hair dryer blows warm air.",
+      "frameEs": "La secadora de pelo sopla aire caliente.",
+      "missions": []
+    },
+    {
+      "id": "toothbrush",
+      "label": "toothbrush",
+      "en": "toothbrush",
+      "es": "el cepillo de dientes",
+      "frameEn": "I brush my teeth with a toothbrush.",
+      "frameEs": "Me cepillo los dientes con un cepillo de dientes.",
+      "missions": []
+    },
+    {
+      "id": "scissors",
+      "label": "scissors",
+      "en": "scissors",
+      "es": "las tijeras",
+      "frameEn": "I cut paper with scissors.",
+      "frameEs": "Corto papel con las tijeras.",
+      "missions": [
+        "classroom",
+        "backpack"
+      ]
+    },
+    {
+      "id": "keyboard",
+      "label": "keyboard",
+      "en": "keyboard",
+      "es": "el teclado",
+      "frameEn": "I type on the keyboard.",
+      "frameEs": "Escribo en el teclado.",
+      "missions": [
+        "classroom"
+      ]
+    },
+    {
+      "id": "mouse",
+      "label": "mouse",
+      "en": "computer mouse",
+      "es": "el ratón",
+      "frameEn": "I click the computer mouse.",
+      "frameEs": "Hago clic con el ratón.",
+      "missions": [
+        "classroom"
+      ]
+    },
+    {
+      "id": "chair",
+      "label": "chair",
+      "en": "chair",
+      "es": "la silla",
+      "frameEn": "I sit on a chair.",
+      "frameEs": "Me siento en una silla.",
+      "missions": [
+        "classroom"
+      ]
+    },
+    {
+      "id": "backpack",
+      "label": "backpack",
+      "en": "backpack",
+      "es": "la mochila",
+      "frameEn": "My books are in my backpack.",
+      "frameEs": "Mis libros están en mi mochila.",
+      "missions": [
+        "backpack"
+      ]
+    },
+    {
+      "id": "umbrella",
+      "label": "umbrella",
+      "en": "umbrella",
+      "es": "el paraguas",
+      "frameEn": "I use an umbrella in the rain.",
+      "frameEs": "Uso un paraguas cuando llueve.",
+      "missions": [
+        "backpack"
+      ]
+    },
+    {
+      "id": "couch",
+      "label": "couch",
+      "en": "couch",
+      "es": "el sofá",
+      "frameEn": "We sit on the couch.",
+      "frameEs": "Nos sentamos en el sofá.",
+      "missions": [
+        "free"
+      ]
+    },
+    {
+      "id": "tv",
+      "label": "tv",
+      "en": "TV",
+      "es": "la televisión",
+      "frameEn": "We watch the TV together.",
+      "frameEs": "Vemos la televisión juntos.",
+      "missions": [
+        "free"
+      ]
+    },
+    {
+      "id": "remote",
+      "label": "remote",
+      "en": "remote control",
+      "es": "el control remoto",
+      "frameEn": "I change the channel with the remote control.",
+      "frameEs": "Cambio el canal con el control remoto.",
+      "missions": [
+        "free"
+      ]
+    },
+    {
+      "id": "vase",
+      "label": "vase",
+      "en": "vase",
+      "es": "el florero",
+      "frameEn": "The flowers are in a vase.",
+      "frameEs": "Las flores están en un florero.",
+      "missions": [
+        "free"
+      ]
+    },
+    {
+      "id": "sports-ball",
+      "label": "sports ball",
+      "en": "ball",
+      "es": "la pelota",
+      "frameEn": "I kick the ball.",
+      "frameEs": "Pateo la pelota.",
+      "missions": [
+        "free"
+      ]
+    },
+    {
+      "id": "bicycle",
+      "label": "bicycle",
+      "en": "bike",
+      "es": "la bicicleta",
+      "frameEn": "I ride my bike.",
+      "frameEs": "Ando en mi bicicleta.",
+      "missions": [
+        "outside"
+      ]
+    },
+    {
+      "id": "car",
+      "label": "car",
+      "en": "car",
+      "es": "el carro",
+      "frameEn": "The car stops at the light.",
+      "frameEs": "El carro se detiene en el semáforo.",
+      "missions": [
+        "outside"
+      ]
+    },
+    {
+      "id": "bus",
+      "label": "bus",
+      "en": "bus",
+      "es": "el autobús",
+      "frameEn": "I ride the bus to school.",
+      "frameEs": "Voy a la escuela en autobús.",
+      "missions": [
+        "outside"
+      ]
+    },
+    {
+      "id": "dog",
+      "label": "dog",
+      "en": "dog",
+      "es": "el perro",
+      "frameEn": "The dog wags its tail.",
+      "frameEs": "El perro mueve la cola.",
+      "missions": [
+        "outside"
+      ]
+    },
+    {
+      "id": "cat",
+      "label": "cat",
+      "en": "cat",
+      "es": "el gato",
+      "frameEn": "The cat sleeps in the sun.",
+      "frameEs": "El gato duerme al sol.",
+      "missions": [
+        "outside",
+        "free"
+      ]
+    },
+    {
+      "id": "bird",
+      "label": "bird",
+      "en": "bird",
+      "es": "el pájaro",
+      "frameEn": "A bird sings in the tree.",
+      "frameEs": "Un pájaro canta en el árbol.",
+      "missions": [
+        "outside"
+      ]
+    },
+    {
+      "id": "bench",
+      "label": "bench",
+      "en": "bench",
+      "es": "la banca",
+      "frameEn": "We sit on the bench in the park.",
+      "frameEs": "Nos sentamos en la banca del parque.",
+      "missions": [
+        "outside"
+      ]
+    },
+    {
+      "id": "traffic-light",
+      "label": "traffic light",
+      "en": "traffic light",
+      "es": "el semáforo",
+      "frameEn": "Green light means go.",
+      "frameEs": "La luz verde quiere decir que puedes avanzar.",
+      "missions": [
+        "outside"
+      ]
+    },
+    {
+      "id": "truck",
+      "label": "truck",
+      "en": "truck",
+      "es": "el camión",
+      "frameEn": "A big truck carries boxes.",
+      "frameEs": "Un camión grande lleva cajas.",
+      "missions": []
+    },
+    {
+      "id": "motorcycle",
+      "label": "motorcycle",
+      "en": "motorcycle",
+      "es": "la motocicleta",
+      "frameEn": "The motorcycle is loud.",
+      "frameEs": "La motocicleta hace mucho ruido.",
+      "missions": []
+    },
+    {
+      "id": "stop-sign",
+      "label": "stop sign",
+      "en": "stop sign",
+      "es": "la señal de alto",
+      "frameEn": "We stop at the stop sign.",
+      "frameEs": "Nos detenemos en la señal de alto.",
+      "missions": []
+    },
+    {
+      "id": "fire-hydrant",
+      "label": "fire hydrant",
+      "en": "fire hydrant",
+      "es": "el hidrante",
+      "frameEn": "Firefighters use the fire hydrant.",
+      "frameEs": "Los bomberos usan el hidrante.",
+      "missions": []
+    },
+    {
+      "id": "parking-meter",
+      "label": "parking meter",
+      "en": "parking meter",
+      "es": "el parquímetro",
+      "frameEn": "We pay at the parking meter.",
+      "frameEs": "Pagamos en el parquímetro.",
+      "missions": []
+    },
+    {
+      "id": "airplane",
+      "label": "airplane",
+      "en": "airplane",
+      "es": "el avión",
+      "frameEn": "The airplane flies high.",
+      "frameEs": "El avión vuela alto.",
+      "missions": []
+    },
+    {
+      "id": "train",
+      "label": "train",
+      "en": "train",
+      "es": "el tren",
+      "frameEn": "The train goes on the tracks.",
+      "frameEs": "El tren va por las vías.",
+      "missions": []
+    },
+    {
+      "id": "boat",
+      "label": "boat",
+      "en": "boat",
+      "es": "el barco",
+      "frameEn": "The boat floats on the water.",
+      "frameEs": "El barco flota en el agua.",
+      "missions": []
+    },
+    {
+      "id": "kite",
+      "label": "kite",
+      "en": "kite",
+      "es": "la cometa",
+      "frameEn": "My kite flies in the wind.",
+      "frameEs": "Mi cometa vuela con el viento.",
+      "missions": []
+    },
+    {
+      "id": "frisbee",
+      "label": "frisbee",
+      "en": "flying disc",
+      "es": "el disco volador",
+      "frameEn": "I throw the flying disc.",
+      "frameEs": "Lanzo el disco volador.",
+      "missions": []
+    },
+    {
+      "id": "skateboard",
+      "label": "skateboard",
+      "en": "skateboard",
+      "es": "la patineta",
+      "frameEn": "I ride a skateboard.",
+      "frameEs": "Ando en patineta.",
+      "missions": []
+    },
+    {
+      "id": "tennis-racket",
+      "label": "tennis racket",
+      "en": "tennis racket",
+      "es": "la raqueta",
+      "frameEn": "I hit the ball with a racket.",
+      "frameEs": "Le pego a la pelota con la raqueta.",
+      "missions": []
+    },
+    {
+      "id": "baseball-glove",
+      "label": "baseball glove",
+      "en": "baseball glove",
+      "es": "el guante de béisbol",
+      "frameEn": "I catch the ball with my glove.",
+      "frameEs": "Atrapo la pelota con mi guante.",
+      "missions": []
+    },
+    {
+      "id": "horse",
+      "label": "horse",
+      "en": "horse",
+      "es": "el caballo",
+      "frameEn": "The horse runs fast.",
+      "frameEs": "El caballo corre rápido.",
+      "missions": []
+    },
+    {
+      "id": "sheep",
+      "label": "sheep",
+      "en": "sheep",
+      "es": "la oveja",
+      "frameEn": "The sheep has soft wool.",
+      "frameEs": "La oveja tiene lana suave.",
+      "missions": []
+    },
+    {
+      "id": "cow",
+      "label": "cow",
+      "en": "cow",
+      "es": "la vaca",
+      "frameEn": "The cow gives milk.",
+      "frameEs": "La vaca da leche.",
+      "missions": []
+    },
+    {
+      "id": "elephant",
+      "label": "elephant",
+      "en": "elephant",
+      "es": "el elefante",
+      "frameEn": "The elephant has a long trunk.",
+      "frameEs": "El elefante tiene una trompa larga.",
+      "missions": []
+    },
+    {
+      "id": "bear",
+      "label": "bear",
+      "en": "bear",
+      "es": "el oso",
+      "frameEn": "The bear is big and brown.",
+      "frameEs": "El oso es grande y de color café.",
+      "missions": []
+    },
+    {
+      "id": "zebra",
+      "label": "zebra",
+      "en": "zebra",
+      "es": "la cebra",
+      "frameEn": "The zebra has stripes.",
+      "frameEs": "La cebra tiene rayas.",
+      "missions": []
+    },
+    {
+      "id": "giraffe",
+      "label": "giraffe",
+      "en": "giraffe",
+      "es": "la jirafa",
+      "frameEn": "The giraffe has a long neck.",
+      "frameEs": "La jirafa tiene el cuello largo.",
+      "missions": []
+    }
+  ]
+}

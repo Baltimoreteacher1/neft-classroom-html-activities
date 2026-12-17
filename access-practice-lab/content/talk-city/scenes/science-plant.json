@@ -1,0 +1,336 @@
+{
+  "id": "science-plant",
+  "band": "K-1",
+  "cast": "scientist",
+  "domain": "science",
+  "klu": "explain-process",
+  "title": {
+    "en": "What does a plant need?",
+    "es": "¿Qué necesita una planta?"
+  },
+  "goal": {
+    "en": "Tell what a plant needs and how to help it grow.",
+    "es": "Di qué necesita una planta y cómo ayudarla a crecer."
+  },
+  "start": "need",
+  "slots": {
+    "need": {
+      "values": {
+        "water": {
+          "syn": [
+            "rain"
+          ],
+          "es": [
+            "agua",
+            "lluvia"
+          ]
+        },
+        "sun": {
+          "syn": [
+            "sunlight",
+            "light",
+            "sunshine"
+          ],
+          "es": [
+            "sol",
+            "luz"
+          ]
+        },
+        "soil": {
+          "syn": [
+            "dirt",
+            "ground"
+          ],
+          "es": [
+            "tierra"
+          ]
+        },
+        "air": {
+          "syn": [],
+          "es": [
+            "aire"
+          ]
+        }
+      },
+      "ask": {
+        "en": "A plant needs something to drink. What is it?",
+        "es": "Una planta necesita algo para beber. ¿Qué es?"
+      },
+      "default": {
+        "en": "water",
+        "es": "agua"
+      },
+      "many": true
+    },
+    "effect": {
+      "values": {
+        "die": {
+          "syn": [
+            "dies",
+            "dead",
+            "died"
+          ],
+          "es": [
+            "morir",
+            "muere",
+            "se muere",
+            "muerta"
+          ]
+        },
+        "dry up": {
+          "syn": [
+            "dry",
+            "dries",
+            "dried"
+          ],
+          "es": [
+            "secarse",
+            "seca",
+            "se seca"
+          ]
+        },
+        "droop": {
+          "syn": [
+            "droops",
+            "wilt",
+            "wilts",
+            "sad",
+            "falls over"
+          ],
+          "es": [
+            "marchitarse",
+            "se marchita",
+            "triste",
+            "se cae"
+          ]
+        },
+        "turn brown": {
+          "syn": [
+            "brown"
+          ],
+          "es": [
+            "ponerse café",
+            "café",
+            "marrón"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Will the plant be OK, or will it dry up?",
+        "es": "¿La planta va a estar bien o se va a secar?"
+      },
+      "default": {
+        "en": "dry up",
+        "es": "secarse"
+      }
+    },
+    "action": {
+      "values": {
+        "water it": {
+          "syn": [
+            "water",
+            "give it water",
+            "pour water"
+          ],
+          "es": [
+            "regarla",
+            "regar",
+            "agua",
+            "riega"
+          ]
+        },
+        "put it in the sun": {
+          "syn": [
+            "sun",
+            "sunlight",
+            "window",
+            "light"
+          ],
+          "es": [
+            "ponerla al sol",
+            "sol",
+            "ventana",
+            "luz"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Should we water it, or put it in the sun?",
+        "es": "¿La regamos o la ponemos al sol?"
+      },
+      "default": {
+        "en": "water it",
+        "es": "regarla"
+      }
+    }
+  },
+  "nodes": {
+    "need": {
+      "say": {
+        "en": "Hi, I'm Dr. Patel. I study plants! What does a plant need to grow?",
+        "es": "Hola, soy la doctora Patel. ¡Estudio las plantas! ¿Qué necesita una planta para crecer?"
+      },
+      "simpler": {
+        "en": "A plant is alive. What does it need? Water? Sun?",
+        "es": "Una planta está viva. ¿Qué necesita? ¿Agua? ¿Sol?"
+      },
+      "steer": {
+        "en": "Look at our little plant. What does it need to grow?",
+        "es": "Mira nuestra plantita. ¿Qué necesita para crecer?"
+      },
+      "model": {
+        "en": "A plant needs water and sun.",
+        "es": "Una planta necesita agua y sol."
+      },
+      "frames": {
+        "starting": [
+          "___."
+        ],
+        "growing": [
+          "A plant needs ___."
+        ],
+        "expanding": [
+          "A plant needs ___ and ___ to grow."
+        ]
+      },
+      "intents": [
+        {
+          "id": "name-need",
+          "requires": [
+            "need"
+          ],
+          "slots": [
+            "need"
+          ],
+          "keywords": [
+            "need",
+            "grow",
+            "plant"
+          ],
+          "examples": [
+            "A plant needs water.",
+            "Sun and water!",
+            "It needs soil and air to grow."
+          ],
+          "reply": {
+            "en": "Yes, a plant needs {need}!",
+            "es": "¡Sí, una planta necesita {need}!"
+          },
+          "next": "effect"
+        }
+      ]
+    },
+    "effect": {
+      "say": {
+        "en": "What happens if a plant gets no water?",
+        "es": "¿Qué pasa si una planta no recibe agua?"
+      },
+      "simpler": {
+        "en": "No water for a long time. Is the plant OK?",
+        "es": "Mucho tiempo sin agua. ¿La planta está bien?"
+      },
+      "steer": {
+        "en": "Think about our plant. What happens with no water?",
+        "es": "Piensa en nuestra planta. ¿Qué pasa sin agua?"
+      },
+      "model": {
+        "en": "It will dry up.",
+        "es": "Se va a secar."
+      },
+      "frames": {
+        "starting": [
+          "It ___."
+        ],
+        "growing": [
+          "The plant will ___."
+        ],
+        "expanding": [
+          "If it has no water, the plant will ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-effect",
+          "requires": [
+            "effect"
+          ],
+          "slots": [
+            "effect"
+          ],
+          "keywords": [
+            "water",
+            "plant"
+          ],
+          "examples": [
+            "It dies.",
+            "The plant will dry up.",
+            "It droops and turns brown."
+          ],
+          "reply": {
+            "en": "You're right, it can {effect}. That's why we water plants.",
+            "es": "Tienes razón, puede {effect}. Por eso regamos las plantas."
+          },
+          "next": "help"
+        }
+      ]
+    },
+    "help": {
+      "say": {
+        "en": "Let's help our plant. What should we do first?",
+        "es": "Ayudemos a nuestra planta. ¿Qué hacemos primero?"
+      },
+      "simpler": {
+        "en": "Water it? Put it in the sun? What first?",
+        "es": "¿Regarla? ¿Ponerla al sol? ¿Qué primero?"
+      },
+      "steer": {
+        "en": "Our plant needs us. What should we do first?",
+        "es": "Nuestra planta nos necesita. ¿Qué hacemos primero?"
+      },
+      "model": {
+        "en": "First we water it.",
+        "es": "Primero la regamos."
+      },
+      "frames": {
+        "starting": [
+          "___ it."
+        ],
+        "growing": [
+          "First we ___."
+        ],
+        "expanding": [
+          "First we ___, and then we ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "first-step",
+          "requires": [
+            "action"
+          ],
+          "slots": [
+            "action"
+          ],
+          "keywords": [
+            "first",
+            "should"
+          ],
+          "examples": [
+            "First we water it.",
+            "Put it in the sun.",
+            "We give it water first."
+          ],
+          "reply": {
+            "en": "Good plan! First we {action}.",
+            "es": "¡Buen plan! Primero vamos a {action}."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thank you, plant helper! Our plant will grow big and strong.",
+    "es": "¡Gracias por ayudar a la planta! Va a crecer grande y fuerte."
+  }
+}

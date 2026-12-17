@@ -1,5 +1,5 @@
 // Friday premiere and the walk-through of a student-made episode. One screen at a time, on one device: the same projector layout as
-// teacher.js, but nothing is saved to the class bridge and no student work leaves the page. A premiere plays an episode the way the
+// class-room.js, but nothing is saved to the class bridge and no student work leaves the page. A premiere plays an episode the way the
 // class session does (the story, a vote with reasons, then the ending the class chose); the maker's preview plays it for its author.
 import { html, icon, raw } from "../util.js";
 import { panelArt } from "./art-places.js";
@@ -7,7 +7,7 @@ import { FILE_EXT, MAX_BYTES, PROBLEM_TEXT, answerPath, asPanel, needsOf, parseF
 import { pathHref } from "./load.js";
 import { BAND_MAP } from "./model.js";
 import { NAMES, panelHTML } from "./player.js";
-import { comicHTML } from "./teacher.js";
+import { comicHTML } from "./class-room.js";
 import { backHTML } from "./screens.js";
 import { pick } from "./task-ui.js";
 
@@ -109,7 +109,7 @@ export function walkAnswer(I, W, text) {
 
 // ── the comic: print any episode ─────────────────────────────────────────────
 const cell = (ep, p) => html`<li><div class="bc-pic" role="img" aria-label="${asPanel(p).alt[0]}">${raw(panelArt(asPanel(p), ep.band, ART))}</div><p>${p.t}</p>${p.say ? html`<p class="bc-bubble"><strong>${NAMES[p.say[0]]}</strong> ${p.say[1]}</p>` : ""}</li>`;
-/** An episode as a printable comic: the opening, the question, room to answer, then both endings (comicHTML from teacher.js, plus the endings it does not know about). */
+/** An episode as a printable comic: the opening, the question, room to answer, then both endings (comicHTML from class-room.js, plus the endings it does not know about). */
 export function printHTML(I, ep) {
   const e = {
     id: "s1-01", band: ep.band, title: mono(ep.title), open: ep.open.map((p) => ({ ...asPanel(p), t: mono(p.t) })), task: {},

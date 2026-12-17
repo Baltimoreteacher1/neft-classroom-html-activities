@@ -1,0 +1,314 @@
+{
+  "id": "science-ice",
+  "band": "2-3",
+  "cast": "scientist",
+  "domain": "science",
+  "klu": "explain-process",
+  "title": {
+    "en": "Ice in the sun",
+    "es": "Hielo al sol"
+  },
+  "goal": {
+    "en": "Explain what happened to the ice and why.",
+    "es": "Explica qué le pasó al hielo y por qué."
+  },
+  "start": "change",
+  "slots": {
+    "change": {
+      "values": {
+        "melted": {
+          "syn": [
+            "melt",
+            "melts",
+            "water",
+            "liquid"
+          ],
+          "es": [
+            "se derritió",
+            "derritió",
+            "derretido",
+            "agua"
+          ]
+        },
+        "got smaller": {
+          "syn": [
+            "smaller",
+            "shrink",
+            "shrank",
+            "little"
+          ],
+          "es": [
+            "se hizo más pequeño",
+            "más pequeño",
+            "pequeño"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Look at the ice in the sun. Is it bigger or smaller now?",
+        "es": "Mira el hielo al sol. ¿Ahora es más grande o más pequeño?"
+      },
+      "default": {
+        "en": "changed",
+        "es": "cambió"
+      }
+    },
+    "cause": {
+      "values": {
+        "sun": {
+          "syn": [
+            "sunlight",
+            "sunny",
+            "sunshine"
+          ],
+          "es": [
+            "sol"
+          ]
+        },
+        "hot": {
+          "syn": [
+            "heat",
+            "warm",
+            "warmer",
+            "warms"
+          ],
+          "es": [
+            "calor",
+            "caliente"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since"
+          ],
+          "es": [
+            "porque"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about the sun. Is it hot or cold?",
+        "es": "Piensa en el sol. ¿Es caliente o frío?"
+      },
+      "default": {
+        "en": "the sun",
+        "es": "el sol"
+      }
+    },
+    "keep": {
+      "values": {
+        "freezer": {
+          "syn": [
+            "freeze",
+            "fridge",
+            "refrigerator"
+          ],
+          "es": [
+            "congelador",
+            "refrigerador",
+            "nevera"
+          ]
+        },
+        "shade": {
+          "syn": [
+            "shadow",
+            "cold place",
+            "cool place"
+          ],
+          "es": [
+            "sombra",
+            "lugar frío"
+          ]
+        },
+        "cooler": {
+          "syn": [
+            "box",
+            "cover",
+            "blanket"
+          ],
+          "es": [
+            "hielera",
+            "tapar",
+            "cubrir"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Where is it cold? The freezer? The shade?",
+        "es": "¿Dónde hace frío? ¿En el congelador? ¿En la sombra?"
+      },
+      "default": {
+        "en": "a cold place",
+        "es": "un lugar frío"
+      }
+    }
+  },
+  "nodes": {
+    "change": {
+      "say": {
+        "en": "Hi, scientist! I put one ice cube in the sun and one in the shade. Look! What happened to the ice in the sun?",
+        "es": "¡Hola, científico! Puse un cubo de hielo al sol y otro en la sombra. ¡Mira! ¿Qué le pasó al hielo que está al sol?"
+      },
+      "simpler": {
+        "en": "The ice in the sun. Is it the same? Did it change?",
+        "es": "El hielo al sol. ¿Está igual? ¿Cambió?"
+      },
+      "steer": {
+        "en": "Let's look at our ice. What happened to the ice in the sun?",
+        "es": "Miremos nuestro hielo. ¿Qué le pasó al hielo que está al sol?"
+      },
+      "model": {
+        "en": "The ice melted.",
+        "es": "El hielo se derritió."
+      },
+      "frames": {
+        "starting": [
+          "It ___."
+        ],
+        "growing": [
+          "The ice ___."
+        ],
+        "expanding": [
+          "The ice in the sun ___ and turned into ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-change",
+          "requires": [
+            "change"
+          ],
+          "slots": [
+            "change"
+          ],
+          "keywords": [
+            "ice",
+            "happen"
+          ],
+          "examples": [
+            "The ice melted.",
+            "It got smaller.",
+            "It turned into water."
+          ],
+          "reply": {
+            "en": "Yes, it {change}!",
+            "es": "¡Sí, {change}!"
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Why do you think the ice in the sun changed so fast?",
+        "es": "¿Por qué crees que el hielo al sol cambió tan rápido?"
+      },
+      "simpler": {
+        "en": "The sun is hot. What does heat do to ice?",
+        "es": "El sol calienta. ¿Qué le hace el calor al hielo?"
+      },
+      "steer": {
+        "en": "Back to our ice. Why did it change so fast?",
+        "es": "Volvamos al hielo. ¿Por qué cambió tan rápido?"
+      },
+      "model": {
+        "en": "Because the sun is hot.",
+        "es": "Porque el sol está caliente."
+      },
+      "frames": {
+        "starting": [
+          "The sun is ___."
+        ],
+        "growing": [
+          "Because the sun is ___."
+        ],
+        "expanding": [
+          "It melted because the sun ___ the ice."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-cause",
+          "requires": [
+            "cause"
+          ],
+          "slots": [
+            "cause"
+          ],
+          "keywords": [
+            "because",
+            "why"
+          ],
+          "examples": [
+            "Because the sun is hot.",
+            "The sun warms it.",
+            "It melted because of the heat."
+          ],
+          "reply": {
+            "en": "Yes! The sun warms the ice, so it melts.",
+            "es": "¡Sí! El sol calienta el hielo, así que se derrite."
+          },
+          "next": "keep"
+        }
+      ]
+    },
+    "keep": {
+      "say": {
+        "en": "How could we keep an ice cube from melting?",
+        "es": "¿Cómo podemos hacer que un cubo de hielo no se derrita?"
+      },
+      "simpler": {
+        "en": "We want the ice to stay ice. Where can we put it?",
+        "es": "Queremos que el hielo siga siendo hielo. ¿Dónde lo ponemos?"
+      },
+      "steer": {
+        "en": "Let's save our ice! Where could we keep it?",
+        "es": "¡Salvemos nuestro hielo! ¿Dónde lo podemos guardar?"
+      },
+      "model": {
+        "en": "We can put it in the freezer.",
+        "es": "Lo podemos poner en el congelador."
+      },
+      "frames": {
+        "starting": [
+          "In the ___."
+        ],
+        "growing": [
+          "We can put it in the ___."
+        ],
+        "expanding": [
+          "We can put it in the ___ because it is ___ there."
+        ]
+      },
+      "intents": [
+        {
+          "id": "keep-cold",
+          "requires": [
+            "keep"
+          ],
+          "slots": [
+            "keep"
+          ],
+          "keywords": [
+            "put",
+            "keep"
+          ],
+          "examples": [
+            "We can put it in the freezer.",
+            "In the shade.",
+            "Put it in a cooler so it stays cold."
+          ],
+          "reply": {
+            "en": "Good idea! Ice stays frozen where it is cold.",
+            "es": "¡Buena idea! El hielo se queda congelado donde hace frío."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Great science talk! Ice melts when it gets warm.",
+    "es": "¡Muy buena conversación de ciencias! El hielo se derrite cuando se calienta."
+  }
+}

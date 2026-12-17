@@ -1,0 +1,315 @@
+{
+  "id": "bus-ride",
+  "band": "K-1",
+  "cast": "driver",
+  "domain": "community",
+  "klu": "give-directions",
+  "title": {
+    "en": "Riding Bus 5",
+    "es": "En el autobús 5"
+  },
+  "goal": {
+    "en": "Say where you are going and when to stop.",
+    "es": "Di a dónde vas y cuándo parar."
+  },
+  "start": "place",
+  "slots": {
+    "place": {
+      "values": {
+        "park": {
+          "syn": [
+            "playground"
+          ],
+          "es": [
+            "el parque",
+            "parque"
+          ]
+        },
+        "library": {
+          "syn": [],
+          "es": [
+            "la biblioteca",
+            "biblioteca"
+          ]
+        },
+        "zoo": {
+          "syn": [],
+          "es": [
+            "el zoológico",
+            "zoológico",
+            "zoo"
+          ]
+        },
+        "museum": {
+          "syn": [],
+          "es": [
+            "el museo",
+            "museo"
+          ]
+        },
+        "market": {
+          "syn": [
+            "store",
+            "shop"
+          ],
+          "es": [
+            "el mercado",
+            "mercado",
+            "tienda"
+          ]
+        },
+        "school": {
+          "syn": [],
+          "es": [
+            "la escuela",
+            "escuela"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Where do you want to go? The park? The zoo?",
+        "es": "¿A dónde quieres ir? ¿Al parque? ¿Al zoológico?"
+      },
+      "default": {
+        "en": "park",
+        "es": "el parque"
+      }
+    },
+    "seat": {
+      "values": {
+        "front": {
+          "syn": [
+            "the front"
+          ],
+          "es": [
+            "adelante",
+            "al frente",
+            "frente"
+          ]
+        },
+        "back": {
+          "syn": [
+            "the back"
+          ],
+          "es": [
+            "atrás",
+            "al fondo"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Front or back? Where do you want to sit?",
+        "es": "¿Adelante o atrás? ¿Dónde quieres sentarte?"
+      },
+      "default": {
+        "en": "front",
+        "es": "adelante"
+      }
+    },
+    "stop": {
+      "values": {
+        "stop": {
+          "syn": [
+            "stop please",
+            "this stop",
+            "my stop",
+            "get off"
+          ],
+          "es": [
+            "para",
+            "pare",
+            "parada",
+            "bajar"
+          ]
+        },
+        "here": {
+          "syn": [
+            "right here",
+            "stop here"
+          ],
+          "es": [
+            "aquí",
+            "acá"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Say “Stop, please” and I will stop the bus.",
+        "es": "Di “Stop, please” y paro el autobús."
+      },
+      "default": {
+        "en": "stop",
+        "es": "parada"
+      }
+    }
+  },
+  "nodes": {
+    "place": {
+      "say": {
+        "en": "Hi there! I'm Ms. Lin. I drive Bus 5. Where do you want to go today?",
+        "es": "¡Hola! Soy la señora Lin. Manejo el autobús 5. ¿A dónde quieres ir hoy?"
+      },
+      "simpler": {
+        "en": "Where? The park? The zoo? The library?",
+        "es": "¿A dónde? ¿Al parque? ¿Al zoológico? ¿A la biblioteca?"
+      },
+      "steer": {
+        "en": "That's nice! Bus 5 goes to the park, the zoo and the library. Where do you want to go?",
+        "es": "¡Qué bien! El autobús 5 va al parque, al zoológico y a la biblioteca. ¿A dónde quieres ir?"
+      },
+      "model": {
+        "en": "I want to go to the park.",
+        "es": "Quiero ir al parque."
+      },
+      "frames": {
+        "starting": [
+          "To the ___."
+        ],
+        "growing": [
+          "I want to go to the ___."
+        ],
+        "expanding": [
+          "Can you take me to the ___, please?"
+        ]
+      },
+      "intents": [
+        {
+          "id": "where",
+          "requires": [
+            "place"
+          ],
+          "slots": [
+            "place"
+          ],
+          "keywords": [
+            "go",
+            "want",
+            "take"
+          ],
+          "examples": [
+            "I want to go to the zoo.",
+            "The park, please.",
+            "Can you take me to the library?"
+          ],
+          "reply": {
+            "en": "The {place}! Hop on.",
+            "es": "¡Muy bien! Súbete, vamos hacia {place}."
+          },
+          "next": "seat"
+        }
+      ]
+    },
+    "seat": {
+      "say": {
+        "en": "Where do you want to sit, in the front or in the back?",
+        "es": "¿Dónde quieres sentarte, adelante o atrás?"
+      },
+      "simpler": {
+        "en": "Front or back?",
+        "es": "¿Adelante o atrás?"
+      },
+      "steer": {
+        "en": "Let's find a seat. Front or back?",
+        "es": "Busquemos un asiento. ¿Adelante o atrás?"
+      },
+      "model": {
+        "en": "I want to sit in the front.",
+        "es": "Quiero sentarme adelante."
+      },
+      "frames": {
+        "starting": [
+          "In the ___."
+        ],
+        "growing": [
+          "I want to sit in the ___."
+        ],
+        "expanding": [
+          "I want to sit in the ___ so I can see ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "seat",
+          "requires": [
+            "seat"
+          ],
+          "slots": [
+            "seat"
+          ],
+          "keywords": [
+            "sit",
+            "seat"
+          ],
+          "examples": [
+            "In the front.",
+            "I want to sit in the back.",
+            "The back, please."
+          ],
+          "reply": {
+            "en": "OK, sit in the {seat} and hold on.",
+            "es": "Bien, siéntate {seat} y agárrate."
+          },
+          "next": "stop"
+        }
+      ]
+    },
+    "stop": {
+      "say": {
+        "en": "Look, here is the {place}! Ring the bell. What do you tell me so I stop the bus?",
+        "es": "¡Mira, aquí está {place}! Toca el timbre. ¿Qué me dices para que pare el autobús?"
+      },
+      "simpler": {
+        "en": "Say “Stop, please” and I stop the bus.",
+        "es": "Di “Stop, please” y paro el autobús."
+      },
+      "steer": {
+        "en": "We are at the {place} now. What do you say so I stop?",
+        "es": "Ya llegamos. ¿Qué dices para que pare?"
+      },
+      "model": {
+        "en": "Stop here, please!",
+        "es": "¡Pare aquí, por favor!"
+      },
+      "frames": {
+        "starting": [
+          "Stop, please!"
+        ],
+        "growing": [
+          "This is my stop, please."
+        ],
+        "expanding": [
+          "Excuse me, this is my stop. Thank you!"
+        ]
+      },
+      "intents": [
+        {
+          "id": "ask-stop",
+          "requires": [
+            "stop"
+          ],
+          "slots": [
+            "stop"
+          ],
+          "keywords": [
+            "please",
+            "bus"
+          ],
+          "examples": [
+            "Stop, please!",
+            "This is my stop.",
+            "Right here, please."
+          ],
+          "reply": {
+            "en": "Stopping now. Have fun at the {place}!",
+            "es": "Ya paro. ¡Diviértete en {place}!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thank you for riding Bus 5. Bye-bye!",
+    "es": "Gracias por viajar en el autobús 5. ¡Adiós!"
+  }
+}

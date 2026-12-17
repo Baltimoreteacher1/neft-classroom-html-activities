@@ -1,0 +1,362 @@
+{
+  "id": "student-fractions",
+  "band": "3-5",
+  "cast": "student",
+  "domain": "school",
+  "klu": "ask-for-help",
+  "title": {
+    "en": "Help Sami with fractions",
+    "es": "Ayuda a Sami con fracciones"
+  },
+  "goal": {
+    "en": "Explain a math idea and talk about ways to get help.",
+    "es": "Explica una idea de matemáticas y habla de formas de pedir ayuda."
+  },
+  "start": "which",
+  "slots": {
+    "frac": {
+      "values": {
+        "one half": {
+          "syn": [
+            "half",
+            "a half",
+            "1"
+          ],
+          "es": [
+            "2"
+          ]
+        },
+        "one fourth": {
+          "syn": [
+            "fourth",
+            "a fourth",
+            "quarter",
+            "1"
+          ],
+          "es": [
+            "4"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about a pizza. Is half of a pizza more, or a fourth of a pizza?",
+        "es": "Piensa en una pizza. ¿Qué es más: la mitad de una pizza o un cuarto de pizza?"
+      },
+      "default": {
+        "en": "one half",
+        "es": "un medio"
+      }
+    },
+    "why": {
+      "values": {
+        "pieces": {
+          "syn": [
+            "piece",
+            "parts",
+            "part"
+          ],
+          "es": [
+            "pedazos",
+            "partes",
+            "piezas"
+          ]
+        },
+        "bigger": {
+          "syn": [
+            "larger",
+            "more"
+          ],
+          "es": [
+            "más grande",
+            "más"
+          ]
+        },
+        "pizza": {
+          "syn": [
+            "pie",
+            "cake"
+          ],
+          "es": [
+            "pizza",
+            "pastel"
+          ]
+        },
+        "two": {
+          "syn": [
+            "2"
+          ],
+          "es": [
+            "dos"
+          ]
+        },
+        "four": {
+          "syn": [
+            "4"
+          ],
+          "es": [
+            "cuatro"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since"
+          ],
+          "es": [
+            "porque"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about cutting a pizza into 2 pieces or 4 pieces. Which pieces are bigger?",
+        "es": "Piensa en cortar una pizza en 2 pedazos o en 4. ¿Cuáles pedazos son más grandes?"
+      },
+      "default": {
+        "en": "the pieces",
+        "es": "los pedazos"
+      },
+      "many": true
+    },
+    "help": {
+      "values": {
+        "ask the teacher": {
+          "syn": [
+            "teacher",
+            "ask"
+          ],
+          "es": [
+            "preguntarle a la maestra",
+            "maestra",
+            "maestro",
+            "preguntar"
+          ]
+        },
+        "ask a friend": {
+          "syn": [
+            "friend",
+            "classmate",
+            "partner"
+          ],
+          "es": [
+            "preguntarle a un amigo",
+            "amigo",
+            "amiga",
+            "compañero"
+          ]
+        },
+        "draw a picture": {
+          "syn": [
+            "draw",
+            "picture",
+            "model"
+          ],
+          "es": [
+            "hacer un dibujo",
+            "dibujar",
+            "dibujo"
+          ]
+        },
+        "try again": {
+          "syn": [
+            "again",
+            "practice"
+          ],
+          "es": [
+            "intentarlo otra vez",
+            "intentar",
+            "practicar"
+          ]
+        },
+        "look at my notes": {
+          "syn": [
+            "notes",
+            "notebook"
+          ],
+          "es": [
+            "mirar mis notas",
+            "notas",
+            "cuaderno"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Who can I ask? What can I try?",
+        "es": "¿A quién le puedo preguntar? ¿Qué puedo intentar?"
+      },
+      "default": {
+        "en": "ask for help",
+        "es": "pedir ayuda"
+      },
+      "many": true
+    }
+  },
+  "nodes": {
+    "which": {
+      "say": {
+        "en": "Hey, it's Sami. I'm stuck on our math homework. Which is bigger, one half or one fourth?",
+        "es": "Oye, soy Sami. Estoy atascado con la tarea de matemáticas. ¿Qué es más grande, un medio o un cuarto?"
+      },
+      "simpler": {
+        "en": "One half or one fourth. Which one is more?",
+        "es": "Un medio o un cuarto. ¿Cuál es más?"
+      },
+      "steer": {
+        "en": "Can you help me with my homework first? Which is bigger, one half or one fourth?",
+        "es": "¿Me ayudas primero con la tarea? ¿Qué es más grande, un medio o un cuarto?"
+      },
+      "model": {
+        "en": "One half is bigger.",
+        "es": "Un medio es más grande."
+      },
+      "frames": {
+        "starting": [
+          "One ___."
+        ],
+        "growing": [
+          "One ___ is bigger."
+        ],
+        "expanding": [
+          "One ___ is bigger than one ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-fraction",
+          "requires": [
+            "frac"
+          ],
+          "slots": [
+            "frac"
+          ],
+          "keywords": [
+            "bigger"
+          ],
+          "examples": [
+            "One half is bigger.",
+            "Half!",
+            "One half is bigger than one fourth."
+          ],
+          "reply": {
+            "en": "Oh, one half is bigger! I thought four was bigger than two.",
+            "es": "¡Ah, un medio es más grande! Yo pensaba que cuatro era más grande que dos."
+          },
+          "next": "why",
+          "equals": {
+            "frac": "one half"
+          }
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Can you explain why one half is bigger?",
+        "es": "¿Puedes explicar por qué un medio es más grande?"
+      },
+      "simpler": {
+        "en": "Think about a pizza. Two pieces or four pieces. Which pieces are bigger?",
+        "es": "Piensa en una pizza. Dos pedazos o cuatro pedazos. ¿Cuáles son más grandes?"
+      },
+      "steer": {
+        "en": "I still don't get it. Why is one half bigger?",
+        "es": "Todavía no entiendo. ¿Por qué un medio es más grande?"
+      },
+      "model": {
+        "en": "Because when you cut a pizza into 2 pieces, the pieces are bigger.",
+        "es": "Porque cuando cortas una pizza en 2 pedazos, los pedazos son más grandes."
+      },
+      "frames": {
+        "starting": [
+          "The pieces are ___."
+        ],
+        "growing": [
+          "It is bigger because ___."
+        ],
+        "expanding": [
+          "If you cut a pizza into 2 pieces, each piece is ___ than if you cut it into ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "explain-why",
+          "requires": [
+            "why"
+          ],
+          "slots": [
+            "why"
+          ],
+          "keywords": [
+            "because",
+            "bigger"
+          ],
+          "examples": [
+            "Because the pieces are bigger.",
+            "Two pieces are bigger than four pieces.",
+            "If you cut a pizza into 2 parts, each part is bigger."
+          ],
+          "reply": {
+            "en": "That makes sense. Fewer pieces means bigger pieces!",
+            "es": "Tiene sentido. ¡Menos pedazos quiere decir pedazos más grandes!"
+          },
+          "next": "stuck"
+        }
+      ]
+    },
+    "stuck": {
+      "say": {
+        "en": "Thanks! What should I do the next time I'm stuck?",
+        "es": "¡Gracias! ¿Qué debo hacer la próxima vez que me atasque?"
+      },
+      "simpler": {
+        "en": "When I'm stuck, who can I ask? What can I try?",
+        "es": "Cuando me atasco, ¿a quién le pregunto? ¿Qué puedo intentar?"
+      },
+      "steer": {
+        "en": "I get stuck a lot. What can I do next time?",
+        "es": "Me atasco mucho. ¿Qué puedo hacer la próxima vez?"
+      },
+      "model": {
+        "en": "You can ask the teacher for help.",
+        "es": "Puedes pedirle ayuda a la maestra."
+      },
+      "frames": {
+        "starting": [
+          "Ask ___."
+        ],
+        "growing": [
+          "You can ask ___ for help."
+        ],
+        "expanding": [
+          "You can ___, or you can ask ___ for help."
+        ]
+      },
+      "intents": [
+        {
+          "id": "help-ideas",
+          "requires": [
+            "help"
+          ],
+          "slots": [
+            "help"
+          ],
+          "keywords": [
+            "can",
+            "should"
+          ],
+          "examples": [
+            "You can ask the teacher.",
+            "Draw a picture.",
+            "You can look at your notes, or ask a friend."
+          ],
+          "reply": {
+            "en": "Good idea. I can {help}!",
+            "es": "¡Buena idea! Puedo {help}."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thanks for helping me! Now I get fractions.",
+    "es": "¡Gracias por ayudarme! Ahora entiendo las fracciones."
+  }
+}

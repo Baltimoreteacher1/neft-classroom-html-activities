@@ -1,0 +1,298 @@
+{
+  "id": "bus-museum",
+  "band": "3-5",
+  "cast": "driver",
+  "domain": "social-studies",
+  "klu": "give-directions",
+  "title": {
+    "en": "Directions to the museum",
+    "es": "Cómo llegar al museo"
+  },
+  "goal": {
+    "en": "Use a map to give directions in order.",
+    "es": "Usa un mapa para dar indicaciones en orden."
+  },
+  "start": "street",
+  "slots": {
+    "street": {
+      "values": {
+        "Main Street": {
+          "syn": [
+            "main"
+          ],
+          "es": [
+            "calle Main",
+            "calle principal",
+            "Main"
+          ]
+        },
+        "River Road": {
+          "syn": [
+            "river"
+          ],
+          "es": [
+            "camino del Río",
+            "río"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Look again: which street goes to the museum, Main Street or River Road?",
+        "es": "Mira otra vez: ¿qué calle va al museo, la calle Main o el camino del Río?"
+      },
+      "default": {
+        "en": "Main Street",
+        "es": "la calle Main"
+      }
+    },
+    "side": {
+      "values": {
+        "right": {
+          "syn": [],
+          "es": [
+            "derecha"
+          ]
+        },
+        "left": {
+          "syn": [],
+          "es": [
+            "izquierda"
+          ]
+        }
+      },
+      "ask": {
+        "en": "The museum is on the right side of the river. So which way does she turn?",
+        "es": "El museo está del lado derecho del río. Entonces, ¿hacia dónde dobla?"
+      },
+      "default": {
+        "en": "right",
+        "es": "derecha"
+      }
+    },
+    "route": {
+      "values": {
+        "Main Street": {
+          "syn": [
+            "main",
+            "street"
+          ],
+          "es": [
+            "calle Main",
+            "calle"
+          ]
+        },
+        "the bridge": {
+          "syn": [
+            "bridge",
+            "cross"
+          ],
+          "es": [
+            "el puente",
+            "puente",
+            "cruzar"
+          ]
+        },
+        "turn right": {
+          "syn": [
+            "right"
+          ],
+          "es": [
+            "derecha"
+          ]
+        },
+        "the museum": {
+          "syn": [
+            "museum"
+          ],
+          "es": [
+            "el museo",
+            "museo"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Start at the bus stop. What does she do first?",
+        "es": "Empieza en la parada. ¿Qué hace primero?"
+      },
+      "default": {
+        "en": "the way",
+        "es": "el camino"
+      },
+      "many": true
+    }
+  },
+  "nodes": {
+    "street": {
+      "say": {
+        "en": "Hi! I'm Ms. Lin. A visitor on my bus wants to go to the history museum. On our city map, Main Street goes to the museum and River Road goes to the park. Which street should she take?",
+        "es": "¡Hola! Soy la señora Lin. Una visitante en mi autobús quiere ir al museo de historia. En el mapa de la ciudad, la calle Main va al museo y el camino del Río va al parque. ¿Qué calle debe tomar?"
+      },
+      "simpler": {
+        "en": "Main Street goes to the museum. River Road goes to the park. She wants the museum. Which street?",
+        "es": "La calle Main va al museo. El camino del Río va al parque. Ella quiere ir al museo. ¿Qué calle?"
+      },
+      "steer": {
+        "en": "Our visitor is waiting. Which street goes to the museum?",
+        "es": "La visitante está esperando. ¿Qué calle va al museo?"
+      },
+      "model": {
+        "en": "She should take Main Street.",
+        "es": "Debe tomar la calle Main."
+      },
+      "frames": {
+        "starting": [
+          "___ Street."
+        ],
+        "growing": [
+          "She should take ___."
+        ],
+        "expanding": [
+          "She should take ___ because it goes to the ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-street",
+          "requires": [
+            "street"
+          ],
+          "slots": [
+            "street"
+          ],
+          "keywords": [
+            "take",
+            "street"
+          ],
+          "examples": [
+            "She should take Main Street.",
+            "Main Street.",
+            "Take Main Street because it goes to the museum."
+          ],
+          "reply": {
+            "en": "Yes, Main Street. That goes right to the museum.",
+            "es": "Sí, la calle Main. Esa llega directo al museo."
+          },
+          "next": "turn",
+          "equals": {
+            "street": "Main Street"
+          }
+        }
+      ]
+    },
+    "turn": {
+      "say": {
+        "en": "At the end of Main Street there is a bridge. The museum is on the right side of the river. Should she turn left or right to get there?",
+        "es": "Al final de la calle Main hay un puente. El museo está del lado derecho del río. ¿Debe doblar a la izquierda o a la derecha?"
+      },
+      "simpler": {
+        "en": "The museum is on the right. Left or right?",
+        "es": "El museo está a la derecha. ¿Izquierda o derecha?"
+      },
+      "steer": {
+        "en": "She's at the bridge now. Which way does she turn?",
+        "es": "Ya está en el puente. ¿Hacia dónde dobla?"
+      },
+      "model": {
+        "en": "She should turn right.",
+        "es": "Debe doblar a la derecha."
+      },
+      "frames": {
+        "starting": [
+          "Turn ___."
+        ],
+        "growing": [
+          "She should turn ___."
+        ],
+        "expanding": [
+          "After the bridge, she should turn ___ because the museum is on the ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-side",
+          "requires": [
+            "side"
+          ],
+          "slots": [
+            "side"
+          ],
+          "keywords": [
+            "turn"
+          ],
+          "examples": [
+            "She should turn right.",
+            "Right.",
+            "After the bridge, turn right."
+          ],
+          "reply": {
+            "en": "Yes, she turns right after the bridge.",
+            "es": "Sí, dobla a la derecha después del puente."
+          },
+          "next": "all",
+          "equals": {
+            "side": "right"
+          }
+        }
+      ]
+    },
+    "all": {
+      "say": {
+        "en": "Now give her all the directions in order, from the bus stop to the museum.",
+        "es": "Ahora dale todas las indicaciones en orden, desde la parada hasta el museo."
+      },
+      "simpler": {
+        "en": "Tell her the steps: first, then, last.",
+        "es": "Dile los pasos: primero, luego, al final."
+      },
+      "steer": {
+        "en": "Let's put it all together for our visitor. What are the directions?",
+        "es": "Juntemos todo para la visitante. ¿Cuáles son las indicaciones?"
+      },
+      "model": {
+        "en": "First, walk down Main Street. Then cross the bridge and turn right.",
+        "es": "Primero, camina por la calle Main. Luego cruza el puente y dobla a la derecha."
+      },
+      "frames": {
+        "starting": [
+          "Main Street, bridge, ___."
+        ],
+        "growing": [
+          "First, take Main Street. Then ___."
+        ],
+        "expanding": [
+          "First, ___. Next, ___. Finally, ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "all-directions",
+          "requires": [
+            "route"
+          ],
+          "slots": [
+            "route"
+          ],
+          "keywords": [
+            "first",
+            "then",
+            "next"
+          ],
+          "examples": [
+            "First, walk down Main Street. Then cross the bridge and turn right.",
+            "Take Main Street, cross the bridge, turn right.",
+            "Go to the bridge and the museum is on the right."
+          ],
+          "reply": {
+            "en": "Those directions are clear. She'll find it!",
+            "es": "Esas indicaciones son claras. ¡Lo va a encontrar!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thanks for helping a visitor in Bridge City!",
+    "es": "¡Gracias por ayudar a una visitante en Bridge City!"
+  }
+}

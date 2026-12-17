@@ -14,6 +14,9 @@ export const EARLY_VIEWS = new Set([
   "early",
   // English Essentials is a picture-first newcomer course (letters, greetings, classroom words); the K-3 hub links it.
   "essentials",
+  // Talk to Bridge City has K–1 and 2–3 scenes, and Word Hunt has a picture hunt made for young learners.
+  "talk-worlds",
+  "word-hunt",
   "reading-path",
   "activity",
   "play",

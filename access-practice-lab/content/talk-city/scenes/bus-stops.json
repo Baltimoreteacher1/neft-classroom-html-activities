@@ -1,0 +1,322 @@
+{
+  "id": "bus-stops",
+  "band": "2-3",
+  "cast": "driver",
+  "domain": "community",
+  "klu": "give-directions",
+  "title": {
+    "en": "Help a new rider",
+    "es": "Ayuda a un pasajero nuevo"
+  },
+  "goal": {
+    "en": "Give safe directions from the bus stop.",
+    "es": "Da indicaciones seguras desde la parada."
+  },
+  "start": "place",
+  "slots": {
+    "place": {
+      "values": {
+        "park": {
+          "syn": [
+            "playground"
+          ],
+          "es": [
+            "el parque",
+            "parque"
+          ]
+        },
+        "library": {
+          "syn": [],
+          "es": [
+            "la biblioteca",
+            "biblioteca"
+          ]
+        },
+        "zoo": {
+          "syn": [],
+          "es": [
+            "el zoológico",
+            "zoológico",
+            "zoo"
+          ]
+        },
+        "museum": {
+          "syn": [],
+          "es": [
+            "el museo",
+            "museo"
+          ]
+        },
+        "market": {
+          "syn": [
+            "store",
+            "shop"
+          ],
+          "es": [
+            "el mercado",
+            "mercado",
+            "tienda"
+          ]
+        },
+        "school": {
+          "syn": [],
+          "es": [
+            "la escuela",
+            "escuela"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Where are you going? The park? The museum?",
+        "es": "¿A dónde vas? ¿Al parque? ¿Al museo?"
+      },
+      "default": {
+        "en": "park",
+        "es": "el parque"
+      }
+    },
+    "cross": {
+      "values": {
+        "crosswalk": {
+          "syn": [
+            "cross walk",
+            "the lines",
+            "stripes",
+            "corner"
+          ],
+          "es": [
+            "paso de peatones",
+            "cruce",
+            "esquina",
+            "rayas"
+          ]
+        },
+        "light": {
+          "syn": [
+            "traffic light",
+            "green light",
+            "the light",
+            "walk sign"
+          ],
+          "es": [
+            "semáforo",
+            "luz verde",
+            "señal"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Where is the safe place to cross the street?",
+        "es": "¿Dónde es seguro cruzar la calle?"
+      },
+      "default": {
+        "en": "crosswalk",
+        "es": "paso de peatones"
+      }
+    },
+    "dir": {
+      "values": {
+        "left": {
+          "syn": [],
+          "es": [
+            "izquierda"
+          ]
+        },
+        "right": {
+          "syn": [],
+          "es": [
+            "derecha"
+          ]
+        },
+        "straight": {
+          "syn": [
+            "straight ahead",
+            "go straight"
+          ],
+          "es": [
+            "derecho",
+            "recto",
+            "todo derecho"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Do they go left, right, or straight?",
+        "es": "¿Van a la izquierda, a la derecha o derecho?"
+      },
+      "default": {
+        "en": "straight",
+        "es": "derecho"
+      },
+      "many": true
+    }
+  },
+  "nodes": {
+    "place": {
+      "say": {
+        "en": "Good morning! I'm Ms. Lin, the driver of Bus 5. Where are you going today?",
+        "es": "¡Buenos días! Soy la señora Lin, la conductora del autobús 5. ¿A dónde vas hoy?"
+      },
+      "simpler": {
+        "en": "Where are you going? The park? The library?",
+        "es": "¿A dónde vas? ¿Al parque? ¿A la biblioteca?"
+      },
+      "steer": {
+        "en": "That's interesting! But first, where are you going on my bus?",
+        "es": "¡Qué interesante! Pero primero, ¿a dónde vas en mi autobús?"
+      },
+      "model": {
+        "en": "I'm going to the museum.",
+        "es": "Voy al museo."
+      },
+      "frames": {
+        "starting": [
+          "The ___."
+        ],
+        "growing": [
+          "I'm going to the ___."
+        ],
+        "expanding": [
+          "I'm going to the ___ to see ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "where",
+          "requires": [
+            "place"
+          ],
+          "slots": [
+            "place"
+          ],
+          "keywords": [
+            "go",
+            "going"
+          ],
+          "examples": [
+            "I'm going to the museum.",
+            "The library.",
+            "I am going to the zoo to see the lions."
+          ],
+          "reply": {
+            "en": "The {place}, OK! It's four stops from here.",
+            "es": "¡Muy bien, vamos hacia {place}! Está a cuatro paradas de aquí."
+          },
+          "next": "cross"
+        }
+      ]
+    },
+    "cross": {
+      "say": {
+        "en": "A new rider is going to the {place} too. When we get off, she has to cross the street. Where is the safe place to cross?",
+        "es": "Una pasajera nueva también va hacia {place}. Cuando bajemos, tiene que cruzar la calle. ¿Dónde es seguro cruzar?"
+      },
+      "simpler": {
+        "en": "Cross the street. Where is safe? The crosswalk?",
+        "es": "Cruzar la calle. ¿Dónde es seguro? ¿En el paso de peatones?"
+      },
+      "steer": {
+        "en": "Let's help the new rider stay safe. Where should she cross?",
+        "es": "Ayudemos a la pasajera a estar segura. ¿Dónde debe cruzar?"
+      },
+      "model": {
+        "en": "Cross at the crosswalk.",
+        "es": "Cruza en el paso de peatones."
+      },
+      "frames": {
+        "starting": [
+          "At the ___."
+        ],
+        "growing": [
+          "Cross at the ___."
+        ],
+        "expanding": [
+          "Wait for the ___, then cross at the ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "safe-cross",
+          "requires": [
+            "cross"
+          ],
+          "slots": [
+            "cross"
+          ],
+          "keywords": [
+            "cross",
+            "safe"
+          ],
+          "examples": [
+            "Cross at the crosswalk.",
+            "At the light.",
+            "Wait for the green light and use the crosswalk."
+          ],
+          "reply": {
+            "en": "Yes, that's the safe way. Look left and right first.",
+            "es": "Sí, esa es la forma segura. Primero mira a la izquierda y a la derecha."
+          },
+          "next": "turn"
+        }
+      ]
+    },
+    "turn": {
+      "say": {
+        "en": "Now she is across the street. Which way does she go to get to the {place}?",
+        "es": "Ya cruzó la calle. ¿Hacia dónde va para llegar a {place}?"
+      },
+      "simpler": {
+        "en": "Left? Right? Straight? Tell her the way.",
+        "es": "¿Izquierda? ¿Derecha? ¿Derecho? Dile el camino."
+      },
+      "steer": {
+        "en": "She's waiting for your directions. Which way does she go?",
+        "es": "Está esperando tus indicaciones. ¿Hacia dónde va?"
+      },
+      "model": {
+        "en": "Go straight, then turn left.",
+        "es": "Sigue derecho y luego dobla a la izquierda."
+      },
+      "frames": {
+        "starting": [
+          "Go ___."
+        ],
+        "growing": [
+          "Go ___, then turn ___."
+        ],
+        "expanding": [
+          "Go ___ for one block, then turn ___ at the corner."
+        ]
+      },
+      "intents": [
+        {
+          "id": "give-way",
+          "requires": [
+            "dir"
+          ],
+          "slots": [
+            "dir"
+          ],
+          "keywords": [
+            "go",
+            "turn"
+          ],
+          "examples": [
+            "Go straight.",
+            "Turn left.",
+            "Go straight, then turn right at the corner."
+          ],
+          "reply": {
+            "en": "Go {dir}, got it. Those are clear directions!",
+            "es": "¡Entendido! Esas indicaciones son claras."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Here we are! Have a great day at the {place}.",
+    "es": "¡Llegamos! Que tengas un gran día en {place}."
+  }
+}

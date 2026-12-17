@@ -1,0 +1,870 @@
+{
+  "schema": "lp-topic-studio-topics/1",
+  "note": "Topic Studio synonym table (src/topic-studio/model.js). A topic a teacher types is normalised (lower case, no accents or punctuation, simple plurals) and matched against each topic's keys first, then against each subject's keywords. Every suggested word must exist in the site's own vocabulary (content/glossary.json, content/units/*.json or content/subjects-index.json) so its definition and Spanish come from the library; tools/topic-studio.test.mjs checks it.",
+  "subjects": {
+    "science": {
+      "name": { "en": "Science", "es": "Ciencias" },
+      "klu": "Explain",
+      "keys": [
+        "science",
+        "plant",
+        "animal",
+        "living",
+        "energy",
+        "experiment",
+        "earth",
+        "water",
+        "weather",
+        "matter",
+        "force",
+        "planet",
+        "body",
+        "cell",
+        "light",
+        "sound",
+        "heat",
+        "rock",
+        "soil",
+        "ecosystem",
+        "habitat",
+        "insect",
+        "bird",
+        "fish",
+        "tree",
+        "ocean",
+        "climate",
+        "magnet",
+        "electricity",
+        "space",
+        "moon",
+        "sun",
+        "star",
+        "volcano",
+        "earthquake",
+        "germ",
+        "health",
+        "nutrient",
+        "mixture",
+        "chemical",
+        "physics",
+        "biology",
+        "chemistry",
+        "engineering",
+        "investigation",
+        "observe",
+        "hypothesis",
+        "life cycle",
+        "seed"
+      ]
+    },
+    "math": {
+      "name": { "en": "Math", "es": "Matemáticas" },
+      "klu": "Explain",
+      "keys": [
+        "math",
+        "number",
+        "fraction",
+        "add",
+        "addition",
+        "subtract",
+        "subtraction",
+        "multiply",
+        "multiplication",
+        "divide",
+        "division",
+        "equation",
+        "graph",
+        "shape",
+        "geometry",
+        "measure",
+        "measurement",
+        "area",
+        "perimeter",
+        "volume",
+        "angle",
+        "decimal",
+        "percent",
+        "ratio",
+        "rate",
+        "data",
+        "probability",
+        "place value",
+        "counting",
+        "count",
+        "time",
+        "money",
+        "pattern",
+        "algebra",
+        "expression",
+        "integer",
+        "word problem",
+        "number line",
+        "coordinate",
+        "statistics",
+        "mean",
+        "median",
+        "sum",
+        "product"
+      ]
+    },
+    "social-studies": {
+      "name": { "en": "Social studies", "es": "Estudios sociales" },
+      "klu": "Narrate",
+      "keys": [
+        "social studies",
+        "history",
+        "revolution",
+        "war",
+        "colony",
+        "colonial",
+        "government",
+        "community",
+        "map",
+        "geography",
+        "country",
+        "state",
+        "city",
+        "citizen",
+        "vote",
+        "election",
+        "president",
+        "law",
+        "rights",
+        "civil rights",
+        "immigration",
+        "immigrant",
+        "culture",
+        "tradition",
+        "ancient",
+        "empire",
+        "economy",
+        "trade",
+        "money and trade",
+        "explorer",
+        "native",
+        "indigenous",
+        "holiday",
+        "family history",
+        "civics",
+        "constitution",
+        "independence",
+        "slavery",
+        "freedom",
+        "migration",
+        "pioneer",
+        "continent"
+      ]
+    },
+    "ela": {
+      "name": { "en": "English language arts", "es": "Lengua y literatura en inglés" },
+      "klu": "Narrate",
+      "keys": [
+        "reading",
+        "writing",
+        "story",
+        "stories",
+        "character",
+        "setting",
+        "plot",
+        "main idea",
+        "theme",
+        "poem",
+        "poetry",
+        "rhyme",
+        "author",
+        "fairy tale",
+        "folktale",
+        "fable",
+        "biography",
+        "opinion writing",
+        "persuasive",
+        "narrative",
+        "personal narrative",
+        "summary",
+        "summarize",
+        "text evidence",
+        "grammar",
+        "novel",
+        "book",
+        "point of view",
+        "figurative language",
+        "myth",
+        "legend",
+        "drama",
+        "informational text"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "photosynthesis",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "photosynthesis",
+        "how plants make food",
+        "plants make food",
+        "chlorophyll",
+        "plant food",
+        "plants and sunlight", "fotosíntesis"
+      ],
+      "words": [
+        "photosynthesis",
+        "sunlight",
+        "leaves",
+        "chlorophyll",
+        "carbon dioxide",
+        "oxygen",
+        "energy",
+        "glucose"
+      ]
+    },
+    {
+      "id": "water-cycle",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "water cycle",
+        "evaporation",
+        "condensation",
+        "precipitation",
+        "rain cycle",
+        "clouds and rain", "ciclo del agua"
+      ],
+      "words": [
+        "water cycle",
+        "evaporation",
+        "condensation",
+        "precipitation",
+        "water vapor",
+        "cloud"
+      ]
+    },
+    {
+      "id": "plant-life-cycle",
+      "subject": "science",
+      "klu": "Narrate",
+      "keys": [
+        "plant life cycle",
+        "life cycle of a plant",
+        "plants",
+        "seeds",
+        "how plants grow",
+        "parts of a plant",
+        "growing things",
+        "plant parts"
+      ],
+      "words": ["seed", "germinate", "roots", "stem", "leaves", "pollinate", "life cycle", "sprout"]
+    },
+    {
+      "id": "animal-life-cycle",
+      "subject": "science",
+      "klu": "Narrate",
+      "keys": [
+        "butterfly",
+        "butterflies",
+        "animal life cycle",
+        "life cycle of a butterfly",
+        "frogs",
+        "metamorphosis",
+        "caterpillar",
+        "insects"
+      ],
+      "words": ["life cycle", "caterpillar", "chrysalis", "monarch butterfly", "insect", "migrate"]
+    },
+    {
+      "id": "habitats",
+      "subject": "science",
+      "klu": "Inform",
+      "keys": [
+        "habitat",
+        "habitats",
+        "animal habitats",
+        "ecosystem",
+        "ecosystems",
+        "biome",
+        "rainforest",
+        "desert",
+        "living things"
+      ],
+      "words": [
+        "habitat",
+        "ecosystem",
+        "adaptation",
+        "survive",
+        "living thing",
+        "rainforest",
+        "desert",
+        "camouflage"
+      ]
+    },
+    {
+      "id": "food-chains",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "food chain",
+        "food chains",
+        "food web",
+        "food webs",
+        "predator and prey",
+        "producers and consumers",
+        "energy pyramid"
+      ],
+      "words": [
+        "food chain",
+        "producer",
+        "consumer",
+        "decomposer",
+        "predator",
+        "prey",
+        "energy pyramid"
+      ]
+    },
+    {
+      "id": "weather",
+      "subject": "science",
+      "klu": "Inform",
+      "keys": [
+        "weather",
+        "seasons",
+        "climate",
+        "storms",
+        "weather and climate",
+        "forecast",
+        "temperature"
+      ],
+      "words": [
+        "weather",
+        "temperature",
+        "forecast",
+        "climate",
+        "thermometer",
+        "wind",
+        "rain gauge"
+      ]
+    },
+    {
+      "id": "matter",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "states of matter",
+        "matter",
+        "solids liquids and gases",
+        "solid liquid gas",
+        "melting and freezing",
+        "physical change",
+        "chemical change",
+        "mixtures"
+      ],
+      "words": ["matter", "solid", "liquid", "gas", "melt", "mass", "volume", "physical change"]
+    },
+    {
+      "id": "forces",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "forces and motion",
+        "force and motion",
+        "forces",
+        "push and pull",
+        "pushes and pulls",
+        "friction",
+        "gravity",
+        "motion",
+        "speed"
+      ],
+      "words": ["force", "push", "pull", "friction", "unbalanced force", "energy"]
+    },
+    {
+      "id": "magnets",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": ["magnets", "magnet", "magnetism", "magnetic force"],
+      "words": ["magnet", "attract", "repel", "pole", "force"]
+    },
+    {
+      "id": "earth-surface",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "rocks",
+        "soil",
+        "erosion",
+        "weathering",
+        "landforms",
+        "earth's surface",
+        "rocks and minerals",
+        "volcanoes",
+        "earthquakes"
+      ],
+      "words": ["rock", "soil", "erosion", "weathering", "sediment", "layer"]
+    },
+    {
+      "id": "space",
+      "subject": "science",
+      "klu": "Inform",
+      "keys": [
+        "solar system",
+        "space",
+        "planets",
+        "the moon",
+        "moon phases",
+        "phases of the moon",
+        "sun and moon",
+        "stars",
+        "day and night",
+        "earth's orbit"
+      ],
+      "words": ["orbit", "moon", "sun", "star", "axis", "full moon"]
+    },
+    {
+      "id": "human-body",
+      "subject": "science",
+      "klu": "Inform",
+      "keys": [
+        "human body",
+        "body systems",
+        "the body",
+        "heart",
+        "circulatory system",
+        "muscles",
+        "health",
+        "nutrition"
+      ],
+      "words": ["heart", "muscle", "circulatory system", "heart rate", "energy"]
+    },
+    {
+      "id": "electricity",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "electricity",
+        "circuits",
+        "electric circuit",
+        "energy transfer",
+        "renewable energy",
+        "solar energy",
+        "energy"
+      ],
+      "words": ["electricity", "energy", "conductor", "insulator", "solar panel", "renewable"]
+    },
+    {
+      "id": "light-sound",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": [
+        "light and sound",
+        "light",
+        "sound",
+        "shadows",
+        "reflection",
+        "sound waves",
+        "light waves"
+      ],
+      "words": ["sound", "shadow", "reflect", "energy", "solar panel"]
+    },
+    {
+      "id": "simple-machines",
+      "subject": "science",
+      "klu": "Explain",
+      "keys": ["simple machines", "machines", "levers", "pulleys", "ramps", "inclined plane"],
+      "words": ["simple machine", "lever", "ramp", "force", "push", "pull"]
+    },
+    {
+      "id": "fractions",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": [
+        "fractions",
+        "fraction",
+        "fractions on a number line",
+        "equivalent fractions",
+        "comparing fractions",
+        "unit fractions",
+        "mixed numbers", "fracciones"
+      ],
+      "words": [
+        "fraction",
+        "numerator",
+        "denominator",
+        "equal parts",
+        "number line",
+        "equivalent fraction",
+        "whole",
+        "mixed number"
+      ]
+    },
+    {
+      "id": "place-value",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": [
+        "place value",
+        "tens and ones",
+        "hundreds tens and ones",
+        "rounding",
+        "base ten",
+        "whole numbers"
+      ],
+      "words": ["whole number", "greater than", "number line", "compare", "even number"]
+    },
+    {
+      "id": "add-subtract",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": [
+        "addition",
+        "subtraction",
+        "adding",
+        "subtracting",
+        "add and subtract",
+        "addition and subtraction",
+        "word problems",
+        "regrouping"
+      ],
+      "words": ["add", "subtract", "difference", "in all", "take away", "how many more"]
+    },
+    {
+      "id": "multiply-divide",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": [
+        "multiplication",
+        "division",
+        "multiplying",
+        "dividing",
+        "times tables",
+        "equal groups",
+        "arrays",
+        "multiply and divide"
+      ],
+      "words": ["multiply", "divide", "equal groups", "array", "factor", "left over"]
+    },
+    {
+      "id": "area-perimeter",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": ["area", "perimeter", "area and perimeter", "surface area", "volume", "square units"],
+      "words": ["area", "perimeter", "square units", "length", "width", "surface area"]
+    },
+    {
+      "id": "geometry",
+      "subject": "math",
+      "klu": "Inform",
+      "keys": [
+        "shapes",
+        "geometry",
+        "2d shapes",
+        "3d shapes",
+        "angles",
+        "triangles",
+        "polygons",
+        "lines and angles"
+      ],
+      "words": ["shape", "triangle", "rectangle", "angle", "side", "circle", "rectangular prism"]
+    },
+    {
+      "id": "measurement",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": [
+        "measurement",
+        "measuring",
+        "length",
+        "units of measure",
+        "telling time",
+        "time",
+        "money",
+        "coins"
+      ],
+      "words": ["measure", "length", "ruler", "centimeter", "compare"]
+    },
+    {
+      "id": "data",
+      "subject": "math",
+      "klu": "Inform",
+      "keys": [
+        "data",
+        "graphs",
+        "bar graphs",
+        "line plots",
+        "pictographs",
+        "charts",
+        "statistics",
+        "data and graphs",
+        "probability"
+      ],
+      "words": ["data", "bar graph", "chart", "data set", "the most", "the fewest"]
+    },
+    {
+      "id": "ratios",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": [
+        "ratios",
+        "ratio",
+        "rates",
+        "unit rate",
+        "proportions",
+        "percent",
+        "percents",
+        "proportional relationships"
+      ],
+      "words": ["ratio", "unit rate", "percent", "equivalent ratios", "ratio table", "for every"]
+    },
+    {
+      "id": "equations",
+      "subject": "math",
+      "klu": "Explain",
+      "keys": [
+        "equations",
+        "expressions",
+        "algebra",
+        "variables",
+        "solving equations",
+        "order of operations",
+        "inequalities",
+        "integers",
+        "negative numbers"
+      ],
+      "words": [
+        "equation",
+        "variable",
+        "expression",
+        "solve",
+        "order of operations",
+        "negative",
+        "absolute value"
+      ]
+    },
+    {
+      "id": "american-revolution",
+      "subject": "social-studies",
+      "klu": "Narrate",
+      "keys": [
+        "american revolution",
+        "revolutionary war",
+        "the revolution",
+        "colonies",
+        "thirteen colonies",
+        "13 colonies",
+        "declaration of independence",
+        "independence",
+        "boston tea party",
+        "colonial america"
+      ],
+      "words": ["colony", "tax", "freedom", "protest", "primary source", "timeline"]
+    },
+    {
+      "id": "community",
+      "subject": "social-studies",
+      "klu": "Inform",
+      "keys": [
+        "community helpers",
+        "community",
+        "communities",
+        "neighborhood",
+        "jobs in the community",
+        "my community",
+        "helpers"
+      ],
+      "words": [
+        "community",
+        "community helper",
+        "neighborhood",
+        "mail carrier",
+        "crossing guard",
+        "post office"
+      ]
+    },
+    {
+      "id": "maps",
+      "subject": "social-studies",
+      "klu": "Inform",
+      "keys": [
+        "maps",
+        "map skills",
+        "geography",
+        "continents and oceans",
+        "landforms",
+        "map and globe"
+      ],
+      "words": ["map", "map key", "compass rose", "ocean", "across from", "next to"]
+    },
+    {
+      "id": "government",
+      "subject": "social-studies",
+      "klu": "Argue",
+      "keys": [
+        "government",
+        "voting",
+        "elections",
+        "citizenship",
+        "branches of government",
+        "rules and laws",
+        "local government",
+        "civics",
+        "the constitution"
+      ],
+      "words": ["vote", "citizen", "mayor", "council member", "public hearing", "in favor of"]
+    },
+    {
+      "id": "immigration",
+      "subject": "social-studies",
+      "klu": "Narrate",
+      "keys": [
+        "immigration",
+        "immigrants",
+        "migration",
+        "moving to a new country",
+        "ellis island",
+        "push and pull factors"
+      ],
+      "words": ["immigrant", "migrate", "push factor", "pull factor", "tradition", "oral history"]
+    },
+    {
+      "id": "ancient-civilizations",
+      "subject": "social-studies",
+      "klu": "Inform",
+      "keys": [
+        "ancient egypt",
+        "ancient civilizations",
+        "ancient rome",
+        "ancient greece",
+        "ancient china",
+        "mesopotamia",
+        "pyramids",
+        "civilizations"
+      ],
+      "words": ["civilization", "pharaoh", "empire", "trade", "trade route", "primary source"]
+    },
+    {
+      "id": "economics",
+      "subject": "social-studies",
+      "klu": "Argue",
+      "keys": [
+        "economics",
+        "goods and services",
+        "producers and consumers",
+        "needs and wants",
+        "saving money",
+        "trade",
+        "markets"
+      ],
+      "words": ["goods", "producer", "consumer", "trade", "opportunity cost", "wish list"]
+    },
+    {
+      "id": "civil-rights",
+      "subject": "social-studies",
+      "klu": "Narrate",
+      "keys": [
+        "civil rights",
+        "civil rights movement",
+        "martin luther king",
+        "rosa parks",
+        "equality",
+        "fairness",
+        "black history"
+      ],
+      "words": ["protest", "freedom", "citizen", "vote", "primary source", "timeline"]
+    },
+    {
+      "id": "story-elements",
+      "subject": "ela",
+      "klu": "Narrate",
+      "keys": [
+        "story elements",
+        "characters",
+        "character traits",
+        "setting",
+        "plot",
+        "problem and solution",
+        "retelling",
+        "fiction",
+        "realistic fiction",
+        "fairy tales",
+        "folktales",
+        "fables"
+      ],
+      "words": ["character", "setting", "problem", "solution", "character trait", "folktale"]
+    },
+    {
+      "id": "main-idea",
+      "subject": "ela",
+      "klu": "Inform",
+      "keys": [
+        "main idea",
+        "main idea and details",
+        "key details",
+        "central idea",
+        "summarizing",
+        "summary",
+        "nonfiction",
+        "informational text",
+        "text features"
+      ],
+      "words": ["main idea", "supporting detail", "central idea", "topic sentence", "according to"]
+    },
+    {
+      "id": "poetry",
+      "subject": "ela",
+      "klu": "Narrate",
+      "keys": [
+        "poetry",
+        "poems",
+        "rhyme",
+        "rhyming words",
+        "figurative language",
+        "similes",
+        "metaphors"
+      ],
+      "words": ["poem", "rhyme", "stanza", "figurative language", "sensory detail"]
+    },
+    {
+      "id": "opinion-writing",
+      "subject": "ela",
+      "klu": "Argue",
+      "keys": [
+        "opinion writing",
+        "persuasive writing",
+        "argument writing",
+        "argumentative essay",
+        "opinion",
+        "persuasive essay",
+        "debate",
+        "claims and evidence"
+      ],
+      "words": ["opinion", "reason", "evidence", "persuade", "opposing view", "in conclusion"]
+    },
+    {
+      "id": "biography",
+      "subject": "ela",
+      "klu": "Narrate",
+      "keys": [
+        "biography",
+        "biographies",
+        "autobiography",
+        "personal narrative",
+        "memoir",
+        "life story"
+      ],
+      "words": ["biography", "timeline", "long ago", "author", "narrator"]
+    },
+    {
+      "id": "point-of-view",
+      "subject": "ela",
+      "klu": "Explain",
+      "keys": [
+        "point of view",
+        "author's purpose",
+        "theme",
+        "compare and contrast",
+        "comparing texts",
+        "narrator"
+      ],
+      "words": ["point of view", "theme", "author", "narrator", "compare", "contrast"]
+    }
+  ]
+}

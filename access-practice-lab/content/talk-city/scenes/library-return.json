@@ -1,0 +1,303 @@
+{
+  "id": "library-return",
+  "band": "2-3",
+  "cast": "librarian",
+  "domain": "school",
+  "klu": "retell",
+  "title": {
+    "en": "Tell me about your book",
+    "es": "Cuéntame de tu libro"
+  },
+  "goal": {
+    "en": "Retell the beginning and the end of a book.",
+    "es": "Vuelve a contar el principio y el final de un libro."
+  },
+  "start": "topic",
+  "slots": {
+    "topic": {
+      "values": {
+        "animals": {
+          "syn": [
+            "animal",
+            "dog",
+            "cat",
+            "bear",
+            "fox"
+          ],
+          "es": [
+            "animales",
+            "animal",
+            "perro",
+            "gato",
+            "oso"
+          ]
+        },
+        "friends": {
+          "syn": [
+            "friend",
+            "friendship"
+          ],
+          "es": [
+            "amigos",
+            "amistad"
+          ]
+        },
+        "space": {
+          "syn": [
+            "planet",
+            "moon",
+            "stars",
+            "rocket"
+          ],
+          "es": [
+            "el espacio",
+            "espacio",
+            "planetas",
+            "luna",
+            "estrellas",
+            "cohete"
+          ]
+        },
+        "a family": {
+          "syn": [
+            "family",
+            "mom",
+            "dad",
+            "grandma",
+            "grandpa"
+          ],
+          "es": [
+            "una familia",
+            "familia",
+            "mamá",
+            "papá",
+            "abuela",
+            "abuelo"
+          ]
+        },
+        "a trip": {
+          "syn": [
+            "trip",
+            "travel",
+            "adventure"
+          ],
+          "es": [
+            "un viaje",
+            "viaje",
+            "aventura"
+          ]
+        },
+        "sports": {
+          "syn": [
+            "soccer",
+            "game",
+            "team"
+          ],
+          "es": [
+            "deportes",
+            "fútbol",
+            "equipo"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Was it about animals? Friends? Space?",
+        "es": "¿Era sobre animales? ¿Amigos? ¿El espacio?"
+      },
+      "default": {
+        "en": "your book",
+        "es": "tu libro"
+      }
+    },
+    "beginning": {
+      "type": "event",
+      "ask": {
+        "en": "What did the character do first? Tell me one thing that happened.",
+        "es": "¿Qué hizo primero el personaje? Dime una cosa que pasó."
+      },
+      "default": {
+        "en": "the beginning",
+        "es": "el principio"
+      }
+    },
+    "ending": {
+      "type": "event",
+      "ask": {
+        "en": "How did the story end? Tell me what happened last.",
+        "es": "¿Cómo terminó el cuento? Dime qué pasó al final."
+      },
+      "default": {
+        "en": "the end",
+        "es": "el final"
+      }
+    }
+  },
+  "nodes": {
+    "topic": {
+      "say": {
+        "en": "Welcome back! I'm Ms. Okafor. You're returning a book. What was the book about?",
+        "es": "¡Bienvenido otra vez! Soy la señora Okafor. Vienes a devolver un libro. ¿De qué se trataba?"
+      },
+      "simpler": {
+        "en": "Your book. Was it about animals? Friends?",
+        "es": "Tu libro. ¿Era sobre animales? ¿Amigos?"
+      },
+      "steer": {
+        "en": "I'd love to hear about your book. What was it about?",
+        "es": "Me encantaría saber de tu libro. ¿De qué se trataba?"
+      },
+      "model": {
+        "en": "It was about animals.",
+        "es": "Era sobre animales."
+      },
+      "frames": {
+        "starting": [
+          "It was about ___."
+        ],
+        "growing": [
+          "My book was about ___."
+        ],
+        "expanding": [
+          "My book was about ___ who ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-topic",
+          "requires": [
+            "topic"
+          ],
+          "slots": [
+            "topic"
+          ],
+          "keywords": [
+            "book",
+            "about"
+          ],
+          "examples": [
+            "It was about animals.",
+            "My book was about friends.",
+            "A trip to space with a rocket."
+          ],
+          "reply": {
+            "en": "A book about {topic}! That sounds interesting.",
+            "es": "¡Un libro sobre {topic}! Suena interesante."
+          },
+          "next": "beginning"
+        }
+      ]
+    },
+    "beginning": {
+      "say": {
+        "en": "What happened at the beginning of the story?",
+        "es": "¿Qué pasó al principio del cuento?"
+      },
+      "simpler": {
+        "en": "The start of the story. What did the character do?",
+        "es": "El comienzo del cuento. ¿Qué hizo el personaje?"
+      },
+      "steer": {
+        "en": "Let's go back to your book. What happened at the beginning?",
+        "es": "Volvamos a tu libro. ¿Qué pasó al principio?"
+      },
+      "model": {
+        "en": "At the beginning, the bear woke up.",
+        "es": "Al principio, el oso se despertó."
+      },
+      "frames": {
+        "starting": [
+          "The ___ ___."
+        ],
+        "growing": [
+          "At the beginning, ___."
+        ],
+        "expanding": [
+          "At the beginning of the story, ___ wanted to ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "tell-beginning",
+          "requires": [
+            "beginning"
+          ],
+          "slots": [
+            "beginning"
+          ],
+          "keywords": [
+            "first",
+            "beginning"
+          ],
+          "examples": [
+            "At the beginning, the bear woke up.",
+            "First the girl found a map.",
+            "The friends played in the park."
+          ],
+          "reply": {
+            "en": "Oh, I see. That's how it started.",
+            "es": "Ah, ya veo. Así empezó."
+          },
+          "next": "ending"
+        }
+      ]
+    },
+    "ending": {
+      "say": {
+        "en": "And what happened at the end?",
+        "es": "¿Y qué pasó al final?"
+      },
+      "simpler": {
+        "en": "The last part. How did the story end?",
+        "es": "La última parte. ¿Cómo terminó el cuento?"
+      },
+      "steer": {
+        "en": "I want to know the ending of your book! What happened at the end?",
+        "es": "¡Quiero saber el final de tu libro! ¿Qué pasó al final?"
+      },
+      "model": {
+        "en": "At the end, they went home.",
+        "es": "Al final, se fueron a casa."
+      },
+      "frames": {
+        "starting": [
+          "They ___."
+        ],
+        "growing": [
+          "At the end, ___."
+        ],
+        "expanding": [
+          "At the end, ___, so ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "tell-ending",
+          "requires": [
+            "ending"
+          ],
+          "slots": [
+            "ending"
+          ],
+          "keywords": [
+            "end",
+            "finally"
+          ],
+          "examples": [
+            "At the end, they went home.",
+            "Finally the dog found his family.",
+            "The rocket landed on the moon."
+          ],
+          "reply": {
+            "en": "What a story! Thank you for telling me.",
+            "es": "¡Qué historia! Gracias por contármela."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thanks for bringing back your book about {topic}. Pick another one any time!",
+    "es": "Gracias por devolver tu libro sobre {topic}. ¡Escoge otro cuando quieras!"
+  }
+}

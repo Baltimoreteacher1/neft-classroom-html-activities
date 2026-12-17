@@ -90,7 +90,7 @@ export async function render(ctx) {
   if (room === "place") return page(room, "My place", "Mi lugar", placeHTML(I, base));
   if (room === "bridge") return page(room, "The bridge", "El puente", bridgeHTML(I, base));
   if (room === "week") {
-    const { classOf, weekDropHTML, weekEpisodes } = await import("../bridge-city/teacher.js");
+    const { classOf, weekDropHTML, weekEpisodes } = await import("../bridge-city/class-room.js");
     const week = Math.max(1, Math.min(12, Number(id) || weekOf(epNumber(classOf(loadCity(), band).next) || 1)));
     const eps = weekEpisodes(await loadSeason(band, Math.ceil((week * PER_WEEK) / PER_SEASON)), week);
     return page(room, `Week ${week}`, `Semana ${week}`, weekDropHTML(I, { ...base, week, eps }));
@@ -104,11 +104,11 @@ export async function render(ctx) {
     const ep = await loadEpisode(band, epNumber(id) ? id : "s1-01");
     now = { ep };
     if (room === "projector") {
-      const [{ projectorHTML }, signs] = await Promise.all([import("../bridge-city/teacher.js"), loadSigns(band)]);
+      const [{ projectorHTML }, signs] = await Promise.all([import("../bridge-city/class-room.js"), loadSigns(band)]);
       now.signs = signs;
       return page(room, ep.title[0], ep.title[1], projectorHTML(I, { ...base, ep, signs }), "stage");
     }
-    if (room === "print") return page(room, ep.title[0], ep.title[1], (await import("../bridge-city/teacher.js")).comicHTML(I, ep));
+    if (room === "print") return page(room, ep.title[0], ep.title[1], (await import("../bridge-city/class-room.js")).comicHTML(I, ep));
     const family = await import("../bridge-city/family.js");
     now.cut = 0;
     return room === "home" ? page(room, "Teach it at home", "Enséñalo en casa", family.homeHTML(I, ep)) : page(room, ep.title[0], ep.title[1], family.cutHTML(I, ep, 0));
@@ -175,7 +175,7 @@ export async function onClick(e, ctx) {
       if (word) announce(word);
     });
   if (now.room === "projector") {
-    const { projectorClick, projectorHTML } = await import("../bridge-city/teacher.js");
+    const { projectorClick, projectorHTML } = await import("../bridge-city/class-room.js");
     if (kind === "pj-clip") return void say(now.ep, [{ key: "clip", text: now.ep.task.clip.slice(1) }], "en"), true;
     hush();
     const r = projectorClick(b, I, now);
@@ -220,7 +220,7 @@ export function onChange(e, ctx) {
   if (now?.room === "film") return void import("../bridge-city/film.js").then((m) => m.filmChange(e, $("#app"), i18nFor(ctx)));
   if (now?.room === "print-kit") return void import("../bridge-city/print-kit.js").then((m) => m.kitChange(e, $("#app")));
   const pin = e.target.dataset?.bcPin;
-  if (pin) return void import("../bridge-city/teacher.js").then((m) => (m.pinEpisode(pin, e.target.value), ctx.rerender()));
+  if (pin) return void import("../bridge-city/class-room.js").then((m) => (m.pinEpisode(pin, e.target.value), ctx.rerender()));
   const said = screenChange(e.target, i18nFor(ctx));
   if (said) {
     announce(said);
@@ -240,7 +240,7 @@ export function unmount() {
   closeAlbum();
   if (now?.room === "maker" || now?.room === "premiere") void import("../bridge-city/maker-ui.js").then((mk) => mk.closeRoom());
   dropVoice();
-  if (now?.room === "projector") void import("../bridge-city/teacher.js").then((m) => m.closeProjector());
+  if (now?.room === "projector") void import("../bridge-city/class-room.js").then((m) => m.closeProjector());
   if (now?.room === "film") void import("../bridge-city/film.js").then((m) => m.closeFilm());
   if (now?.room === "tour") void import("../bridge-city/tour-room.js").then((m) => m.closeTour());
   now = null;

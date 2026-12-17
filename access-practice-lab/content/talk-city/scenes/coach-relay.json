@@ -1,0 +1,348 @@
+{
+  "id": "coach-relay",
+  "band": "3-5",
+  "cast": "coach",
+  "domain": "school",
+  "klu": "explain-process",
+  "title": {
+    "en": "How a relay race works",
+    "es": "Cómo funciona una carrera de relevos"
+  },
+  "goal": {
+    "en": "Explain the steps of a relay race and why practice helps.",
+    "es": "Explica los pasos de una carrera de relevos y por qué ayuda practicar."
+  },
+  "start": "start",
+  "slots": {
+    "start": {
+      "values": {
+        "runs": {
+          "syn": [
+            "run",
+            "sprint",
+            "running"
+          ],
+          "es": [
+            "corre",
+            "correr"
+          ]
+        },
+        "the baton": {
+          "syn": [
+            "baton",
+            "stick"
+          ],
+          "es": [
+            "el testigo",
+            "testigo",
+            "bastón",
+            "palito"
+          ]
+        },
+        "the starting line": {
+          "syn": [
+            "line",
+            "start line",
+            "starting line"
+          ],
+          "es": [
+            "la línea de salida",
+            "línea",
+            "salida"
+          ]
+        },
+        "the whistle": {
+          "syn": [
+            "whistle",
+            "ready set go",
+            "says go"
+          ],
+          "es": [
+            "el silbato",
+            "silbato",
+            "ya",
+            "fuera"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Where does the first runner stand? What do they hold?",
+        "es": "¿Dónde se para el primer corredor? ¿Qué tiene en la mano?"
+      },
+      "default": {
+        "en": "starts",
+        "es": "empieza"
+      },
+      "many": true
+    },
+    "pass": {
+      "values": {
+        "passes": {
+          "syn": [
+            "pass",
+            "hand",
+            "give",
+            "hands off"
+          ],
+          "es": [
+            "pasa",
+            "pasar",
+            "da",
+            "entrega"
+          ]
+        },
+        "the baton": {
+          "syn": [
+            "baton",
+            "stick"
+          ],
+          "es": [
+            "el testigo",
+            "testigo",
+            "palito"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What does the first runner give to the next runner?",
+        "es": "¿Qué le da el primer corredor al siguiente?"
+      },
+      "default": {
+        "en": "passes",
+        "es": "pasa"
+      },
+      "many": true
+    },
+    "reason": {
+      "values": {
+        "drop": {
+          "syn": [
+            "dropping",
+            "falls down",
+            "do not drop",
+            "don't drop"
+          ],
+          "es": [
+            "se cae",
+            "caer",
+            "tirar"
+          ]
+        },
+        "faster": {
+          "syn": [
+            "fast",
+            "quick",
+            "speed",
+            "better time"
+          ],
+          "es": [
+            "rápido",
+            "tiempo"
+          ]
+        },
+        "win": {
+          "syn": [
+            "winning"
+          ],
+          "es": [
+            "ganar"
+          ]
+        },
+        "smooth": {
+          "syn": [
+            "better",
+            "easier"
+          ],
+          "es": [
+            "mejor",
+            "fácil"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since"
+          ],
+          "es": [
+            "porque"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Why practice? What could happen in a handoff?",
+        "es": "¿Por qué practicar? ¿Qué puede pasar al entregar el testigo?"
+      },
+      "default": {
+        "en": "helps",
+        "es": "ayuda"
+      }
+    }
+  },
+  "nodes": {
+    "start": {
+      "say": {
+        "en": "Team, we're running a relay race today. Can you explain how it starts? What does the first runner do?",
+        "es": "Equipo, hoy hacemos una carrera de relevos. ¿Puedes explicar cómo empieza? ¿Qué hace el primer corredor?"
+      },
+      "simpler": {
+        "en": "The first runner. Where do they stand? What do they hold?",
+        "es": "El primer corredor. ¿Dónde se para? ¿Qué tiene en la mano?"
+      },
+      "steer": {
+        "en": "Let's focus on our race. How does it start?",
+        "es": "Concentrémonos en la carrera. ¿Cómo empieza?"
+      },
+      "model": {
+        "en": "The first runner holds the baton and runs when the whistle blows.",
+        "es": "El primer corredor tiene el testigo y corre cuando suena el silbato."
+      },
+      "frames": {
+        "starting": [
+          "The runner ___."
+        ],
+        "growing": [
+          "First, the runner ___."
+        ],
+        "expanding": [
+          "First, the runner stands at the ___, and when ___, they ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "explain-start",
+          "requires": [
+            "start"
+          ],
+          "slots": [
+            "start"
+          ],
+          "keywords": [
+            "first",
+            "runner"
+          ],
+          "examples": [
+            "The first runner holds the baton and runs.",
+            "They wait at the starting line.",
+            "When the whistle blows, the first runner sprints."
+          ],
+          "reply": {
+            "en": "Yes. The first runner starts with the baton and runs.",
+            "es": "Sí. El primer corredor empieza con el testigo y corre."
+          },
+          "next": "handoff"
+        }
+      ]
+    },
+    "handoff": {
+      "say": {
+        "en": "What happens when the first runner gets to the next runner?",
+        "es": "¿Qué pasa cuando el primer corredor llega al siguiente corredor?"
+      },
+      "simpler": {
+        "en": "Two runners meet. What happens with the baton?",
+        "es": "Dos corredores se encuentran. ¿Qué pasa con el testigo?"
+      },
+      "steer": {
+        "en": "Back to the race. What happens when the runners meet?",
+        "es": "Volvamos a la carrera. ¿Qué pasa cuando se encuentran?"
+      },
+      "model": {
+        "en": "The first runner passes the baton to the next runner.",
+        "es": "El primer corredor le pasa el testigo al siguiente."
+      },
+      "frames": {
+        "starting": [
+          "They ___ the baton."
+        ],
+        "growing": [
+          "Next, the runner ___ the baton."
+        ],
+        "expanding": [
+          "Next, the first runner ___ the baton, and then the second runner ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "explain-pass",
+          "requires": [
+            "pass"
+          ],
+          "slots": [
+            "pass"
+          ],
+          "keywords": [
+            "next",
+            "then"
+          ],
+          "examples": [
+            "The first runner passes the baton to the next runner.",
+            "They hand off the stick.",
+            "Next, the runner gives the baton, and then the second runner runs."
+          ],
+          "reply": {
+            "en": "Right, they pass the baton. That's the handoff.",
+            "es": "Así es, pasan el testigo. Eso se llama la entrega."
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Why should our team practice the handoff?",
+        "es": "¿Por qué debe nuestro equipo practicar la entrega del testigo?"
+      },
+      "simpler": {
+        "en": "Practice the handoff. Why? What could happen?",
+        "es": "Practicar la entrega. ¿Por qué? ¿Qué puede pasar?"
+      },
+      "steer": {
+        "en": "Think about our team. Why practice the handoff?",
+        "es": "Piensa en nuestro equipo. ¿Por qué practicar la entrega del testigo?"
+      },
+      "model": {
+        "en": "We should practice so we don't drop the baton.",
+        "es": "Debemos practicar para no dejar caer el testigo."
+      },
+      "frames": {
+        "starting": [
+          "So we don't ___."
+        ],
+        "growing": [
+          "We should practice because ___."
+        ],
+        "expanding": [
+          "We should practice the handoff because if we ___, we will ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "explain-why",
+          "requires": [
+            "reason"
+          ],
+          "slots": [
+            "reason"
+          ],
+          "keywords": [
+            "because",
+            "practice"
+          ],
+          "examples": [
+            "So we don't drop the baton.",
+            "Because it makes us faster.",
+            "We should practice because a smooth handoff helps us win."
+          ],
+          "reply": {
+            "en": "Good thinking. A smooth handoff helps the whole team.",
+            "es": "Bien pensado. Una buena entrega ayuda a todo el equipo."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "You explained the relay step by step. Let's go practice!",
+    "es": "Explicaste la carrera de relevos paso a paso. ¡Vamos a practicar!"
+  }
+}

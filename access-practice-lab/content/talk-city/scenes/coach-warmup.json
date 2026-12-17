@@ -1,0 +1,345 @@
+{
+  "id": "coach-warmup",
+  "band": "K-1",
+  "cast": "coach",
+  "domain": "school",
+  "klu": "explain-process",
+  "title": {
+    "en": "Warm-up time",
+    "es": "Hora del calentamiento"
+  },
+  "goal": {
+    "en": "Say what we do first and how your body moves.",
+    "es": "Di qué hacemos primero y cómo se mueve tu cuerpo."
+  },
+  "start": "first",
+  "slots": {
+    "move": {
+      "values": {
+        "stretch": {
+          "syn": [
+            "stretching"
+          ],
+          "es": [
+            "estirar",
+            "estiramos",
+            "estirarnos"
+          ]
+        },
+        "jump": {
+          "syn": [
+            "hop",
+            "jumping"
+          ],
+          "es": [
+            "saltar",
+            "saltamos",
+            "brincar"
+          ]
+        },
+        "run": {
+          "syn": [
+            "running"
+          ],
+          "es": [
+            "correr",
+            "corremos"
+          ]
+        },
+        "walk": {
+          "syn": [
+            "walking"
+          ],
+          "es": [
+            "caminar",
+            "caminamos"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What do we do first: stretch, jump or run?",
+        "es": "¿Qué hacemos primero: estirarnos, saltar o correr?"
+      },
+      "default": {
+        "en": "move",
+        "es": "movernos"
+      }
+    },
+    "body": {
+      "values": {
+        "arms": {
+          "syn": [
+            "arm"
+          ],
+          "es": [
+            "los brazos",
+            "brazos",
+            "brazo"
+          ]
+        },
+        "legs": {
+          "syn": [
+            "leg"
+          ],
+          "es": [
+            "las piernas",
+            "piernas",
+            "pierna"
+          ]
+        },
+        "feet": {
+          "syn": [
+            "foot"
+          ],
+          "es": [
+            "los pies",
+            "pies",
+            "pie"
+          ]
+        },
+        "hands": {
+          "syn": [
+            "hand"
+          ],
+          "es": [
+            "las manos",
+            "manos",
+            "mano"
+          ]
+        },
+        "head": {
+          "syn": [],
+          "es": [
+            "la cabeza",
+            "cabeza"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Which part of your body? Your arms? Your legs?",
+        "es": "¿Qué parte del cuerpo? ¿Los brazos? ¿Las piernas?"
+      },
+      "default": {
+        "en": "body",
+        "es": "el cuerpo"
+      }
+    },
+    "feel": {
+      "values": {
+        "happy": {
+          "syn": [
+            "glad",
+            "good",
+            "great"
+          ],
+          "es": [
+            "feliz",
+            "contento",
+            "contenta",
+            "bien"
+          ]
+        },
+        "tired": {
+          "syn": [
+            "sleepy"
+          ],
+          "es": [
+            "cansado",
+            "cansada"
+          ]
+        },
+        "hot": {
+          "syn": [
+            "warm",
+            "sweaty"
+          ],
+          "es": [
+            "con calor",
+            "calor"
+          ]
+        },
+        "strong": {
+          "syn": [],
+          "es": [
+            "fuerte",
+            "fuertes"
+          ]
+        }
+      },
+      "ask": {
+        "en": "How do you feel? Happy? Tired?",
+        "es": "¿Cómo te sientes? ¿Feliz? ¿Cansado?"
+      },
+      "default": {
+        "en": "good",
+        "es": "bien"
+      }
+    }
+  },
+  "nodes": {
+    "first": {
+      "say": {
+        "en": "Hi, team! I'm Coach Rivera. First we warm up. What do we do first: stretch, jump, or run?",
+        "es": "¡Hola, equipo! Soy el entrenador Rivera. Primero calentamos. ¿Qué hacemos primero: estirarnos, saltar o correr?"
+      },
+      "simpler": {
+        "en": "Stretch, jump or run? Pick one.",
+        "es": "¿Estirarnos, saltar o correr? Elige uno."
+      },
+      "steer": {
+        "en": "Let's get our bodies ready. What do we do first?",
+        "es": "Preparemos el cuerpo. ¿Qué hacemos primero?"
+      },
+      "model": {
+        "en": "First we stretch.",
+        "es": "Primero nos estiramos."
+      },
+      "frames": {
+        "starting": [
+          "We ___."
+        ],
+        "growing": [
+          "First we ___."
+        ],
+        "expanding": [
+          "First we ___, and then we ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "first-move",
+          "requires": [
+            "move"
+          ],
+          "slots": [
+            "move"
+          ],
+          "keywords": [
+            "first",
+            "do"
+          ],
+          "examples": [
+            "First we stretch.",
+            "Jump!",
+            "We run first."
+          ],
+          "reply": {
+            "en": "Yes, let's {move}! Good idea.",
+            "es": "¡Sí, vamos a {move}! Buena idea."
+          },
+          "next": "body"
+        }
+      ]
+    },
+    "body": {
+      "say": {
+        "en": "Now tell me with words. What part of your body do you move?",
+        "es": "Ahora dímelo con palabras. ¿Qué parte del cuerpo mueves?"
+      },
+      "simpler": {
+        "en": "Do you move your arms? Your legs?",
+        "es": "¿Mueves los brazos? ¿Las piernas?"
+      },
+      "steer": {
+        "en": "Let's keep warming up. What part of your body do you move?",
+        "es": "Sigamos calentando. ¿Qué parte del cuerpo mueves?"
+      },
+      "model": {
+        "en": "I move my arms.",
+        "es": "Muevo los brazos."
+      },
+      "frames": {
+        "starting": [
+          "My ___."
+        ],
+        "growing": [
+          "I move my ___."
+        ],
+        "expanding": [
+          "I move my ___ up and down."
+        ]
+      },
+      "intents": [
+        {
+          "id": "body-part",
+          "requires": [
+            "body"
+          ],
+          "slots": [
+            "body"
+          ],
+          "keywords": [
+            "move"
+          ],
+          "examples": [
+            "I move my arms.",
+            "My legs.",
+            "I move my feet up and down."
+          ],
+          "reply": {
+            "en": "Great, move your {body}! One, two, three!",
+            "es": "¡Muy bien, mueve {body}! ¡Uno, dos, tres!"
+          },
+          "next": "feel"
+        }
+      ]
+    },
+    "feel": {
+      "say": {
+        "en": "We're done with the warm-up! How do you feel now?",
+        "es": "¡Terminamos el calentamiento! ¿Cómo te sientes ahora?"
+      },
+      "simpler": {
+        "en": "Do you feel happy? Tired? Strong?",
+        "es": "¿Te sientes feliz? ¿Cansado? ¿Fuerte?"
+      },
+      "steer": {
+        "en": "How about you? How do you feel right now?",
+        "es": "¿Y tú? ¿Cómo te sientes ahora?"
+      },
+      "model": {
+        "en": "I feel happy.",
+        "es": "Me siento feliz."
+      },
+      "frames": {
+        "starting": [
+          "I feel ___."
+        ],
+        "growing": [
+          "I feel ___ now."
+        ],
+        "expanding": [
+          "I feel ___ because we ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-feeling",
+          "requires": [
+            "feel"
+          ],
+          "slots": [
+            "feel"
+          ],
+          "keywords": [
+            "feel"
+          ],
+          "examples": [
+            "I feel happy.",
+            "Tired!",
+            "I feel strong because we ran."
+          ],
+          "reply": {
+            "en": "I feel {feel} too!",
+            "es": "¡Yo también me siento {feel}!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Great warm-up! You are ready to play.",
+    "es": "¡Buen calentamiento! Ya estás listo para jugar."
+  }
+}

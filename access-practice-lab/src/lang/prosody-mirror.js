@@ -1,90 +1,99 @@
-// Acoustic Prosody & Stress Mirror (src/lang/prosody-mirror.js)
-// 100% On-Device Web Audio API AnalyserNode rhythm & stress envelope.
-// Compares student pacing/stress visually beneath the model wave without punishing accents.
-
+// Intonation Mirror panel for the Speaking Studio (src/views/speak.js).
+// The real mirror lives in src/intonation/: on-device YIN pitch tracking, authored guide contours, shape-based
+// observations. This panel picks a practice sentence (the task's own model sentence when it is one of the authored
+// sentences, otherwise the Academic set) and lets the learner step through the set. Audio stays on the device.
+//
+// Exports keep the signatures speak.js uses: prosodyMirrorHTML(ctx, modelSentence) and onProsodyMirrorClick(e, ctx).
 import { i18nFor } from "../i18n.js";
-import { speak, stop as stopSpeech } from "../speech.js";
-import { html, icon, raw } from "../util.js";
+import { loadedSets, loadSets } from "../intonation/data.js";
+import { disposeSession, mirrorHTML, onMirrorClick, registerSentences } from "../intonation/mirror.js";
+import { BASE, ensureStylesheet, html, rawText } from "../util.js";
 
-let liveBars = [12, 24, 18, 36, 22, 14, 30, 42, 20, 16, 28, 34];
-let listening = false;
-let stream = null;
-let audioCtx = null;
-let rafId = null;
+const HOST_KEY = "im-speak";
+let step = 0; // which Academic sentence the panel shows
+let lastCtx = null;
 
-function barsSVG(bars, color, label) {
-  const rects = bars.map((v, i) => {
-    const h = Math.max(6, Math.min(48, v));
-    const y = 52 - h;
-    return `<rect x="${i * 22 + 4}" y="${y}" width="14" height="${h}" rx="4" fill="${color}"/>`;
-  }).join("");
-  return `<svg viewBox="0 0 272 56" width="100%" height="56" role="img" aria-label="${label}">${rects}</svg>`;
+function choose(data, modelSentence) {
+  const all = (data.sets || []).flatMap((s) => s.sentences);
+  registerSentences(all);
+  const norm = (t) =>
+    String(t || "")
+      .toLowerCase()
+      .replace(/[^a-z ]/g, "")
+      .trim();
+  const exact = all.find((s) => norm(s.text) === norm(modelSentence));
+  if (exact) return { sentence: exact, list: [exact] };
+  const academic = (data.sets || []).find((s) => s.id === "academic")?.sentences || all;
+  return {
+    sentence: academic[((step % academic.length) + academic.length) % academic.length],
+    list: academic,
+  };
 }
 
-export function prosodyMirrorHTML(ctx, modelSentence = "Evidence helps explain how systems change over time.") {
+function bodyHTML(ctx, modelSentence) {
   const I = i18nFor(ctx);
-  const modelBars = [14, 38, 18, 22, 42, 16, 28, 44, 18, 26, 36, 20];
-  return html`<section class="panel no-print" style="margin:1rem 0;border:1.5px solid #075568;" aria-labelledby="pmTitle">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+  const data = loadedSets();
+  if (!data)
+    return html`<p class="fine" data-pm-loading>
+      ${I.T("Loading practice sentences…", "Cargando oraciones de práctica…")}
+    </p>`;
+  const { sentence, list } = choose(data, modelSentence);
+  return html`${mirrorHTML(I, sentence, HOST_KEY)}
+    <div class="im-panel-foot">
+      ${list.length > 1 ? html`<button type="button" class="btn ghost small" data-pm-next>${I.T("Another sentence", "Otra oración")}</button>` : ""}
+      <a class="btn ghost small" href="${BASE}/intonation-mirror"
+        >${I.T("More intonation practice", "Más práctica de entonación")}</a
+      >
+    </div>`;
+}
+
+// The studio inserts its markup after several more awaits, so the slot may not be on the page yet when the
+// sentences arrive: look for it on each frame for up to ~3 seconds.
+function whenSlot(fn, tries = 180) {
+  const slot = typeof document === "undefined" ? null : document.querySelector("[data-pm-slot]");
+  if (slot) return fn(slot);
+  if (tries > 0 && typeof requestAnimationFrame === "function") requestAnimationFrame(() => whenSlot(fn, tries - 1));
+}
+
+export function prosodyMirrorHTML(ctx, modelSentence = "") {
+  lastCtx = { ctx, modelSentence };
+  const I = i18nFor(ctx);
+  void ensureStylesheet("src/intonation/intonation.css");
+  if (!loadedSets())
+    loadSets()
+      .then(() => whenSlot((slot) => {
+        // Fill the panel in place once the sentences arrive (no full re-render of the studio).
+        if (lastCtx && slot.querySelector("[data-pm-loading]")) slot.innerHTML = rawText(bodyHTML(lastCtx.ctx, lastCtx.modelSentence));
+      }))
+      .catch(() =>
+        whenSlot((slot) => {
+          slot.textContent = I.S("The practice sentences could not load.", "Las oraciones de práctica no se pudieron cargar.");
+        }),
+      );
+  return html`<section class="panel no-print im-panel" aria-labelledby="pmTitle">
+    <div class="im-panel-head">
       <div>
-        <p class="eyebrow">${I.T("Acoustic Prosody & Stress Mirror", "Espejo de ritmo y acento")}</p> <!-- ES-REVIEW -->
-        <h2 id="pmTitle" style="margin:0;font-size:1.1rem;">${I.T("Practice Pacing & Sentence Stress", "Practica el ritmo y el énfasis")}</h2> <!-- ES-REVIEW -->
+        <p class="eyebrow">${I.T("Intonation Mirror", "Espejo de entonación")}</p>
+        <h2 id="pmTitle">${I.T("See the shape of your voice", "Mira la forma de tu voz")}</h2>
       </div>
-      <span class="is-std-pill">${I.T("Audio stays on your device.", "El audio permanece en tu dispositivo.")}</span> <!-- ES-REVIEW -->
+      <span class="im-privacy"
+        >${I.T("Audio stays on your device.", "El audio se queda en tu dispositivo.")}</span
+      >
     </div>
-    <p class="fine" style="margin:.5rem 0;"><strong>Model:</strong> ${modelSentence}</p>
-    <div style="background:#f3f7fb;padding:.6rem;border-radius:10px;border:1px solid #d5d9e0;">
-      <small>Model Stress Envelope</small>
-      ${raw(barsSVG(modelBars, "#17324d", "Model sentence stress wave"))}
-      <small>Your Voice Rhythm</small>
-      <div id="pmLiveWave">${raw(barsSVG(liveBars, "#1fa6a2", "Your voice rhythm wave"))}</div>
-    </div>
-    <div class="is-actions" style="margin-top:.75rem;">
-      <button type="button" class="btn small" data-pm-hear="${modelSentence}">${icon("volume")} ${I.T("Hear Model", "Escuchar modelo")}</button>
-      <button type="button" class="btn btn-primary small" data-pm-toggle>${listening ? I.T("Stop Mirror", "Detener espejo") : I.T("Start Voice Mirror", "Iniciar espejo de voz")}</button>
-    </div>
+    <div data-pm-slot>${bodyHTML(ctx, modelSentence)}</div>
   </section>`;
 }
 
 export async function onProsodyMirrorClick(e, ctx) {
-  const hear = e.target.closest("[data-pm-hear]");
-  if (hear) {
-    stopSpeech();
-    speak(hear.dataset.pmHear, { rate: 0.9 });
-    return true;
-  }
-  if (e.target.closest("[data-pm-toggle]")) {
-    if (listening) {
-      cancelAnimationFrame(rafId);
-      stream?.getTracks().forEach((t) => t.stop());
-      audioCtx?.close();
-      listening = false;
-      ctx.rerender();
-      return true;
-    }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = audioCtx.createMediaStreamSource(stream);
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 64;
-      src.connect(analyser);
-      const buf = new Uint8Array(analyser.frequencyBinCount);
-      listening = true;
-      ctx.rerender();
-      const tick = () => {
-        if (!listening) return;
-        analyser.getByteFrequencyData(buf);
-        liveBars = Array.from({ length: 12 }, (_, i) => Math.max(8, Math.round((buf[i] || 10) / 4)));
-        const el = document.getElementById("pmLiveWave");
-        if (el) el.innerHTML = barsSVG(liveBars, "#1fa6a2", "Your voice rhythm wave");
-        rafId = requestAnimationFrame(tick);
-      };
-      tick();
-    } catch {
-      listening = false;
+  if (e.target.closest?.("[data-pm-next]")) {
+    disposeSession();
+    step += 1;
+    const slot = document.querySelector("[data-pm-slot]");
+    if (slot && lastCtx) {
+      slot.innerHTML = rawText(bodyHTML(ctx, lastCtx.modelSentence));
+      slot.querySelector("[data-pm-next]")?.focus();
     }
     return true;
   }
-  return false;
+  return onMirrorClick(e, i18nFor(ctx));
 }

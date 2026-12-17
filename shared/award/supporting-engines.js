@@ -2,7 +2,7 @@
 //   9. Story Bridge (family heritage language + English retell + Teach Your Family challenge)
 //  10. Test Day Rehearsal + Calm Toolkit (6 illustrated steps + breathing + confidence check-in + stuck card)
 //  11. Sentence Lab (color-coded syntax builder + Expander + Casual↔Academic Register Slider)
-//  12. Word Hunt (on-device vision confirmation flow + QR fallback, zero image upload)
+//  12. Word Hunt moved to access-practice-lab/src/word-hunt/ (on-device detector, content/word-hunt/words.json)
 //  13. Growth Story: "Then & Now" (expiring tokenized bilingual comparison + printable summary)
 
 import { computeIndependenceIndex } from "./scaffold-dial.js";
@@ -204,49 +204,6 @@ export function buildExpandedSentence(parts, layers = 6) {
   if (!pieces.length) return "";
   const joined = pieces.join(" ");
   return `${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`;
-}
-
-// ── 12. Word Hunt (on-device vision dictionary, zero uploads) ────────────────
-export const WORD_HUNT_OBJECTS = Object.freeze([
-  {
-    id: "pencil",
-    en: "pencil",
-    es: "lápiz",
-    frameEn: "I use my pencil to write notes in science.",
-  },
-  { id: "book", en: "book", es: "libro", frameEn: "This book explains how ecosystems work." },
-  {
-    id: "ruler",
-    en: "ruler",
-    es: "regla",
-    frameEn: "Measure the length with a ruler in centimeters.",
-  },
-  { id: "backpack", en: "backpack", es: "mochila", frameEn: "My folder is inside my backpack." },
-  {
-    id: "bottle",
-    en: "water bottle",
-    es: "botella de agua",
-    frameEn: "Please keep your water bottle closed near devices.",
-  },
-  {
-    id: "clock",
-    en: "clock",
-    es: "reloj",
-    frameEn: "Check the clock to see how much time remains.",
-  },
-  { id: "chair", en: "chair", es: "silla", frameEn: "Push in your chair before lining up." },
-  {
-    id: "globe",
-    en: "globe",
-    es: "globo terráqueo",
-    frameEn: "We found the equator on the globe.",
-  },
-]);
-
-export function confirmWordHuntCandidate(objectId, confirmed) {
-  const item = WORD_HUNT_OBJECTS.find((o) => o.id === objectId) || null;
-  if (!item) return { confirmed: false, item: null, uploaded: false };
-  return { confirmed: Boolean(confirmed), item, uploaded: false };
 }
 
 // ── 13. Growth Story: "Then & Now" ───────────────────────────────────────────

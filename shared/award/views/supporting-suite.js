@@ -1,10 +1,10 @@
 // Supporting Features 9–13 Unified View Hub
-// Routes: /story-bridge, /test-rehearsal, /sentence-lab, /word-hunt, /growth-story
+// Routes: /story-bridge, /test-rehearsal, /sentence-lab, /growth-story (Word Hunt moved to src/word-hunt/)
 import { crumbsHTML } from "../../../access-practice-lab/src/components.js";
 import { i18nFor } from "../../../access-practice-lab/src/i18n.js";
 import { speak, speakSpanish } from "../../../access-practice-lab/src/speech.js";
 import { BASE, esc, html, raw } from "../../../access-practice-lab/src/util.js";
-import { logAttempt, readEvents } from "../event-log.js";
+import { readEvents } from "../event-log.js";
 import { createLocalRecorder } from "../on-device-speech.js";
 import {
   buildExpandedSentence,
@@ -15,7 +15,6 @@ import {
   REHEARSAL_STEPS,
   STUCK_CARD,
   SYNTAX_SLOTS,
-  WORD_HUNT_OBJECTS,
 } from "../supporting-engines.js";
 import { ensureAwardStyles } from "../theme.js";
 
@@ -28,7 +27,6 @@ export function render(ctx) {
     ["story-bridge", "9. Story Bridge"],
     ["test-rehearsal", "10. Test Rehearsal & Calm"],
     ["sentence-lab", "11. Sentence Lab"],
-    ["word-hunt", "12. Word Hunt"],
     ["growth-story", "13. Growth Story"],
   ]
     .map(
@@ -114,28 +112,6 @@ export function render(ctx) {
         <select id="sl-reg-pick" class="aw-select" style="max-width:340px">
           ${REGISTER_PAIRS.map((r, i) => `<option value="${i}">${esc(r.casual)} → ${esc(r.academic)}</option>`).join("")}
         </select>
-      </section>`;
-  } else if (view === "word-hunt") {
-    const obj = WORD_HUNT_OBJECTS[0];
-    bodyHtml = `
-      <section class="aw-card">
-        <h2>12. Word Hunt (On-Device Camera · Zero Upload)</h2>
-        <p class="aw-notice">Camera frames stay strictly in your browser memory — nothing is uploaded. Or switch anytime to Classroom QR Labels.</p>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">
-          <button type="button" class="aw-btn aw-btn-primary" id="wh-start-cam">Start On-Device Camera</button>
-          <a class="aw-btn" href="${BASE}/lesson-scanner?tab=labels">Use Classroom QR Labels Instead</a>
-        </div>
-        <video id="wh-video" autoplay playsinline muted style="display:none;max-width:340px;border-radius:10px;border:1px solid var(--aw-border)"></video>
-        <div class="aw-card" style="background:var(--aw-surface-alt)">
-          <label><strong>On-device suggestion check:</strong>
-            <select id="wh-select" class="aw-select" style="max-width:260px;margin:0.4rem 0">
-              ${WORD_HUNT_OBJECTS.map((o) => `<option value="${esc(o.id)}">${esc(o.en)} (${esc(o.es)})</option>`).join("")}
-            </select>
-          </label>
-          <p id="wh-confirm-q"><strong>Is this a ${esc(obj.en)}? / <span lang="es">¿Es ${esc(obj.es)}?</span></strong></p>
-          <button type="button" class="aw-btn aw-btn-primary" id="wh-yes">Yes, confirm word!</button>
-          <p id="wh-card" aria-live="polite" style="margin-top:0.5rem"></p>
-        </div>
       </section>`;
   } else {
     const events = readEvents();
@@ -248,40 +224,6 @@ export function mount(root) {
         `${esc(r.academic)} <span lang="es">(${esc(r.esAcademic)})</span>`;
     });
   }
-
-  // Word Hunt
-  root.querySelector("#wh-start-cam")?.addEventListener("click", async () => {
-    const vid = root.querySelector("#wh-video");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-      });
-      if (vid) {
-        vid.srcObject = stream;
-        vid.style.display = "block";
-      }
-    } catch {
-      const card = root.querySelector("#wh-card");
-      if (card)
-        card.textContent =
-          "Camera unavailable on this device — use the Classroom QR Labels or pick an object above!";
-    }
-  });
-  root.querySelector("#wh-yes")?.addEventListener("click", () => {
-    const id = root.querySelector("#wh-select")?.value;
-    const obj = WORD_HUNT_OBJECTS.find((o) => o.id === id) || WORD_HUNT_OBJECTS[0];
-    logAttempt({
-      itemId: `wordhunt:${obj.id}`,
-      skills: ["ELD-SI.INF.S.T1"],
-      correct: true,
-      scaffoldLevel: 3,
-      source: "word-hunt",
-    });
-    const card = root.querySelector("#wh-card");
-    if (card)
-      card.innerHTML = `<strong>${esc(obj.en)}</strong> ↔ <span lang="es">${esc(obj.es)}</span> — <em>${esc(obj.frameEn)}</em>`;
-    speak(obj.en, 0.9);
-  });
 
   // Growth Story print
   root.querySelector("#gs-print")?.addEventListener("click", () => window.print());

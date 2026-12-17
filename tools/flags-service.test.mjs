@@ -91,6 +91,12 @@ test("registry defaults: every initial flag is off and documented", () => {
     // Low-data mode and copy/assign links: device-only display choice and same-site clipboard text, nothing sent.
     "low_data_mode",
     "share_assign_links",
+    // Bridge City Path, switched on 2026-12-17 for K-1, 2-3 and 4-5 (Joel: "I want all slices built out and deployed"):
+    // progress stays on the device, nothing is sent, each band has its own kill switch. 6-8 stays off until narrated.
+    "season_path",
+    "season_path_k1",
+    "season_path_g23",
+    "season_path_g45",
   ];
   assert.equal(Object.keys(all).length, registry.flags.length);
   for (const key of READ_ONLY_ON) {

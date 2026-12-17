@@ -1,0 +1,359 @@
+{
+  "id": "coach-review",
+  "band": "6-8",
+  "cast": "coach",
+  "domain": "school",
+  "klu": "retell",
+  "title": {
+    "en": "Game review",
+    "es": "Repaso del partido"
+  },
+  "goal": {
+    "en": "Retell what happened in order and plan what comes next.",
+    "es": "Vuelve a contar lo que pasó en orden y planea lo que sigue."
+  },
+  "start": "first",
+  "slots": {
+    "first": {
+      "values": {
+        "losing": {
+          "syn": [
+            "behind",
+            "lose",
+            "lost",
+            "down"
+          ],
+          "es": [
+            "perdiendo",
+            "perdimos",
+            "perdíamos"
+          ]
+        },
+        "0 to 2": {
+          "syn": [
+            "two goals",
+            "2",
+            "zero",
+            "nothing"
+          ],
+          "es": [
+            "cero a dos",
+            "dos goles",
+            "cero",
+            "dos"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Were we winning or losing at halftime?",
+        "es": "¿Íbamos ganando o perdiendo en el medio tiempo?"
+      },
+      "default": {
+        "en": "the first half",
+        "es": "el primer tiempo"
+      },
+      "many": true
+    },
+    "change": {
+      "values": {
+        "short passes": {
+          "syn": [
+            "passes",
+            "pass",
+            "passing"
+          ],
+          "es": [
+            "pases cortos",
+            "pases",
+            "pasar"
+          ]
+        },
+        "a new plan": {
+          "syn": [
+            "plan",
+            "strategy",
+            "changed",
+            "switched"
+          ],
+          "es": [
+            "un plan nuevo",
+            "plan",
+            "estrategia",
+            "cambiamos"
+          ]
+        },
+        "three goals": {
+          "syn": [
+            "scored",
+            "goals",
+            "score"
+          ],
+          "es": [
+            "tres goles",
+            "goles",
+            "anotamos"
+          ]
+        },
+        "won": {
+          "syn": [
+            "win",
+            "3 to 2"
+          ],
+          "es": [
+            "ganamos",
+            "ganar"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What did we change? Did we try a new plan?",
+        "es": "¿Qué cambiamos? ¿Probamos un plan nuevo?"
+      },
+      "default": {
+        "en": "the plan",
+        "es": "el plan"
+      },
+      "many": true
+    },
+    "practice": {
+      "values": {
+        "passing": {
+          "syn": [
+            "passes",
+            "short passes"
+          ],
+          "es": [
+            "los pases",
+            "pases",
+            "pasar"
+          ]
+        },
+        "defense": {
+          "syn": [
+            "defend",
+            "goalie"
+          ],
+          "es": [
+            "la defensa",
+            "defensa",
+            "defender",
+            "portero"
+          ]
+        },
+        "shooting": {
+          "syn": [
+            "shots",
+            "shoot"
+          ],
+          "es": [
+            "los tiros",
+            "tiros",
+            "tirar",
+            "disparar"
+          ]
+        },
+        "teamwork": {
+          "syn": [
+            "talk",
+            "communicate",
+            "together"
+          ],
+          "es": [
+            "el trabajo en equipo",
+            "comunicarnos",
+            "juntos"
+          ]
+        },
+        "the first half": {
+          "syn": [
+            "start strong",
+            "beginning"
+          ],
+          "es": [
+            "el primer tiempo",
+            "primer tiempo",
+            "empezar fuerte"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Passing? Defense? What should we work on?",
+        "es": "¿Pases? ¿Defensa? ¿En qué debemos trabajar?"
+      },
+      "default": {
+        "en": "our skills",
+        "es": "nuestras destrezas"
+      },
+      "many": true
+    }
+  },
+  "nodes": {
+    "first": {
+      "say": {
+        "en": "Let's review last Saturday's game. Here's what happened: we were losing 0 to 2 at halftime. Then we switched to short passes, scored three goals, and won 3 to 2. What happened in the first half?",
+        "es": "Repasemos el partido del sábado. Esto pasó: íbamos perdiendo 0 a 2 en el medio tiempo. Luego cambiamos a pases cortos, anotamos tres goles y ganamos 3 a 2. ¿Qué pasó en el primer tiempo?"
+      },
+      "simpler": {
+        "en": "The first half. Were we winning or losing?",
+        "es": "El primer tiempo. ¿Íbamos ganando o perdiendo?"
+      },
+      "steer": {
+        "en": "Back to the game. What happened in the first half?",
+        "es": "Volvamos al partido. ¿Qué pasó en el primer tiempo?"
+      },
+      "model": {
+        "en": "In the first half, we were losing 0 to 2.",
+        "es": "En el primer tiempo íbamos perdiendo 0 a 2."
+      },
+      "frames": {
+        "starting": [
+          "We were ___."
+        ],
+        "growing": [
+          "In the first half, we were ___."
+        ],
+        "expanding": [
+          "At first, we were ___ because the other team ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "retell-first",
+          "requires": [
+            "first"
+          ],
+          "slots": [
+            "first"
+          ],
+          "keywords": [
+            "first",
+            "half"
+          ],
+          "examples": [
+            "In the first half, we were losing.",
+            "We were behind 0 to 2.",
+            "At first, the other team scored two goals."
+          ],
+          "reply": {
+            "en": "That's right, we were behind at halftime.",
+            "es": "Así es, íbamos perdiendo en el medio tiempo."
+          },
+          "next": "change"
+        }
+      ]
+    },
+    "change": {
+      "say": {
+        "en": "What changed in the second half?",
+        "es": "¿Qué cambió en el segundo tiempo?"
+      },
+      "simpler": {
+        "en": "Second half. What did we do differently?",
+        "es": "Segundo tiempo. ¿Qué hicimos diferente?"
+      },
+      "steer": {
+        "en": "Let's stay on the game. What changed in the second half?",
+        "es": "Sigamos con el partido. ¿Qué cambió en el segundo tiempo?"
+      },
+      "model": {
+        "en": "Then we switched to short passes and scored three goals.",
+        "es": "Luego cambiamos a pases cortos y anotamos tres goles."
+      },
+      "frames": {
+        "starting": [
+          "We ___."
+        ],
+        "growing": [
+          "Then we ___."
+        ],
+        "expanding": [
+          "After halftime, we ___, so we ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "retell-change",
+          "requires": [
+            "change"
+          ],
+          "slots": [
+            "change"
+          ],
+          "keywords": [
+            "then",
+            "after"
+          ],
+          "examples": [
+            "Then we switched to short passes.",
+            "We scored three goals and won.",
+            "After halftime we used a new plan, so we won 3 to 2."
+          ],
+          "reply": {
+            "en": "Yes, and that change made a difference.",
+            "es": "Sí, y ese cambio hizo la diferencia."
+          },
+          "next": "plan"
+        }
+      ]
+    },
+    "plan": {
+      "say": {
+        "en": "So what should we practice this week, and why?",
+        "es": "Entonces, ¿qué debemos practicar esta semana, y por qué?"
+      },
+      "simpler": {
+        "en": "Practice this week. Passing? Defense? What should we work on?",
+        "es": "Práctica esta semana. ¿Pases? ¿Defensa? ¿En qué trabajamos?"
+      },
+      "steer": {
+        "en": "Practice is on Tuesday. What should we work on?",
+        "es": "La práctica es el martes. ¿En qué debemos trabajar?"
+      },
+      "model": {
+        "en": "We should practice defense because we lost the first half.",
+        "es": "Debemos practicar la defensa porque perdimos el primer tiempo."
+      },
+      "frames": {
+        "starting": [
+          "___."
+        ],
+        "growing": [
+          "We should practice ___."
+        ],
+        "expanding": [
+          "We should practice ___ because in the first half ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "plan-practice",
+          "requires": [
+            "practice"
+          ],
+          "slots": [
+            "practice"
+          ],
+          "keywords": [
+            "practice",
+            "should",
+            "because"
+          ],
+          "examples": [
+            "We should practice defense.",
+            "Passing!",
+            "We should practice our teamwork because we need to start strong."
+          ],
+          "reply": {
+            "en": "Good plan. We'll practice {practice} on Tuesday.",
+            "es": "Buen plan. Vamos a practicar {practice} el martes."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Thanks for the game review. See you at practice!",
+    "es": "Gracias por el repaso del partido. ¡Nos vemos en la práctica!"
+  }
+}

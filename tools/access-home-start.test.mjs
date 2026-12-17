@@ -404,6 +404,8 @@ test("audience doors: Student, Family, Classroom, ESOL Teacher and Language Futu
             "I’m a Classroom Teacher",
             "I’m an ESOL Teacher",
             "The Future of Language Learning",
+            // Added with the Bridge City Path deploy (Joel, 2026-12-16: "I want all slices built out and deployed").
+            "Bridge City",
           ],
         );
         const href = (id) => doc.querySelector(`[data-audience-door="${id}"]`).getAttribute("href");

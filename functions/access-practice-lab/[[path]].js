@@ -19,6 +19,11 @@
  * mismatch is sent `no-store` so the next request fetches again. Anything without a 5-, 6-, 7-, 8- or 12-hex version keeps the Pages
  * default (revalidate on every load): it is not content-addressed.
  */
+import { withCameraSelf } from "../_lib/security/csp.js";
+
+/** The Home Word Hunt route: the only lab shell served with camera=(self). */
+const WORD_HUNT = /^\/access-practice-lab\/word-hunt(?:\/|$)/i;
+
 const CONTENT_HASH = /^(?:[0-9a-f]{5}|[0-9a-f]{6}|[0-9a-f]{7}|[0-9a-f]{8}|[0-9a-f]{12})$/;
 
 async function sha12(buffer) {
@@ -36,7 +41,7 @@ const BUNDLE_CHUNK = /^\/access-practice-lab\/js\/[\w-]+\.([0-9a-f]{12})\.js$/;
 // `g6.equations` are app routes. Keep actual file formats out of the shell.
 // webp: the Meet the Artists images (access-practice-lab/masterworks/) must reach the file, not the app shell.
 const STATIC_ASSET =
-  /\.(?:avif|css|docx|html|jpg|js|json|md|mjs|mp3|pdf|png|svg|txt|wasm|wav|webp)$/i;
+  /\.(?:avif|css|docx|html|jpg|js|json|md|mjs|mp3|pdf|png|svg|tflite|txt|wasm|wav|webp)$/i;
 
 async function withImmutableCaching(url, response) {
   const version = BUNDLE_CHUNK.exec(url.pathname)?.[1] ?? (url.searchParams.get("v") || "");
@@ -112,5 +117,13 @@ export async function onRequest(context) {
   headers.set("Content-Type", "text/html; charset=utf-8");
   // Never cache the HTML shell so a new deploy is seen immediately on deep links.
   headers.set("Cache-Control", "no-store");
+  // Home Word Hunt is the one lab page that may ask for the camera (on-device object naming; no frame leaves the
+  // device). Only the camera directive changes, and the browser still asks before the camera turns on.
+  if (WORD_HUNT.test(url.pathname)) {
+    headers.set("Permissions-Policy", withCameraSelf(headers.get("Permissions-Policy")));
+    // While the camera is on, the browser itself refuses any connection to another host, so a vendored library
+    // can never send data out even if a future upgrade misses the telemetry patch (vendor/mediapipe/README.md).
+    headers.set("Content-Security-Policy", "connect-src 'self'");
+  }
   return new Response(response.body, { status: response.status, headers });
 }

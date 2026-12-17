@@ -213,7 +213,9 @@ const VIEW_LOADERS = {
   independence: () => import("../../shared/award/views/independence.js"),
   puente: () => import("../../shared/award/views/puente.js"),
   "say-it-right": () => import("../../shared/award/views/say-it-right.js"),
-  "talk-worlds": () => import("../../shared/award/views/talk-worlds.js"),
+  "talk-worlds": () => import("./talk-city/view.js"),
+  "topic-studio": () => import("./topic-studio/view.js"),
+  "intonation-mirror": () => import("./intonation/view.js"),
   "labs-sim": () => import("../../shared/award/views/language-labs-sim.js"),
   "language-galaxy": () => import("../../shared/award/views/language-galaxy.js"),
   "lesson-scanner": () => import("../../shared/award/views/lesson-scanner.js"),
@@ -221,7 +223,7 @@ const VIEW_LOADERS = {
   "story-bridge": () => import("../../shared/award/views/supporting-suite.js"),
   "test-rehearsal": () => import("../../shared/award/views/supporting-suite.js"),
   "sentence-lab": () => import("../../shared/award/views/supporting-suite.js"),
-  "word-hunt": () => import("../../shared/award/views/supporting-suite.js"),
+  "word-hunt": () => import("./word-hunt/view.js"),
   "growth-story": () => import("../../shared/award/views/supporting-suite.js"),
   efficacy: () => import("../../shared/award/views/efficacy.js"),
   // The Language Page Learning Cycle (docs/language-page/learning-cycle/): /learn-cycle[/<lesson>[/<view>]]
@@ -488,6 +490,8 @@ export function parseRoute(pathname = location.pathname, search = location.searc
       "word-hunt",
       "growth-story",
       "efficacy",
+      "topic-studio",
+      "intonation-mirror",
     ].includes(a)
   ) {
     return {

@@ -1,0 +1,368 @@
+{
+  "id": "market-salad",
+  "band": "2-3",
+  "cast": "shopkeeper",
+  "domain": "everyday",
+  "klu": "explain-process",
+  "title": {
+    "en": "Make a fruit salad",
+    "es": "Prepara una ensalada de frutas"
+  },
+  "goal": {
+    "en": "Explain the steps to make a fruit salad.",
+    "es": "Explica los pasos para hacer una ensalada de frutas."
+  },
+  "start": "buy",
+  "slots": {
+    "fruits": {
+      "values": {
+        "apples": {
+          "syn": [
+            "apple"
+          ],
+          "es": [
+            "manzanas",
+            "manzana"
+          ]
+        },
+        "bananas": {
+          "syn": [
+            "banana"
+          ],
+          "es": [
+            "bananos",
+            "banano",
+            "plátanos",
+            "plátano",
+            "bananas",
+            "banana",
+            "guineos"
+          ]
+        },
+        "grapes": {
+          "syn": [
+            "grape"
+          ],
+          "es": [
+            "uvas",
+            "uva"
+          ]
+        },
+        "oranges": {
+          "syn": [
+            "orange"
+          ],
+          "es": [
+            "naranjas",
+            "naranja"
+          ]
+        },
+        "strawberries": {
+          "syn": [
+            "strawberry"
+          ],
+          "es": [
+            "fresas",
+            "fresa"
+          ]
+        },
+        "pears": {
+          "syn": [
+            "pear"
+          ],
+          "es": [
+            "peras",
+            "pera"
+          ]
+        },
+        "mangoes": {
+          "syn": [
+            "mango",
+            "mangos"
+          ],
+          "es": [
+            "mangos",
+            "mango"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Which fruits? Name one or two.",
+        "es": "¿Qué frutas? Nombra una o dos."
+      },
+      "default": {
+        "en": "fruit",
+        "es": "fruta"
+      },
+      "many": true
+    },
+    "step1": {
+      "values": {
+        "wash": {
+          "syn": [
+            "clean",
+            "rinse"
+          ],
+          "es": [
+            "lavar",
+            "lavamos",
+            "lava"
+          ]
+        },
+        "peel": {
+          "syn": [],
+          "es": [
+            "pelar",
+            "pelamos"
+          ]
+        },
+        "cut": {
+          "syn": [
+            "chop",
+            "slice"
+          ],
+          "es": [
+            "cortar",
+            "cortamos",
+            "picar"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What do we do before we eat fruit? Wash it? Cut it?",
+        "es": "¿Qué hacemos antes de comer fruta? ¿Lavarla? ¿Cortarla?"
+      },
+      "default": {
+        "en": "wash",
+        "es": "lavar"
+      }
+    },
+    "step2": {
+      "values": {
+        "cut it": {
+          "syn": [
+            "cut",
+            "chop",
+            "slice"
+          ],
+          "es": [
+            "cortarla",
+            "cortar",
+            "picar"
+          ]
+        },
+        "mix it": {
+          "syn": [
+            "mix",
+            "stir"
+          ],
+          "es": [
+            "mezclarla",
+            "mezclar",
+            "revolver"
+          ]
+        },
+        "put it in a bowl": {
+          "syn": [
+            "bowl",
+            "put them in"
+          ],
+          "es": [
+            "ponerla en un tazón",
+            "tazón",
+            "plato",
+            "bol"
+          ]
+        },
+        "eat it": {
+          "syn": [
+            "eat",
+            "taste"
+          ],
+          "es": [
+            "comerla",
+            "comer",
+            "probar"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What comes next? Cut it? Mix it?",
+        "es": "¿Qué sigue? ¿Cortarla? ¿Mezclarla?"
+      },
+      "default": {
+        "en": "mix it",
+        "es": "mezclarla"
+      }
+    }
+  },
+  "nodes": {
+    "buy": {
+      "say": {
+        "en": "Hello again! I'm Mr. Ortiz. I hear your class wants to make a fruit salad. Which fruits should we buy?",
+        "es": "¡Hola otra vez! Soy el señor Ortiz. Me dicen que tu clase quiere hacer una ensalada de frutas. ¿Qué frutas compramos?"
+      },
+      "simpler": {
+        "en": "A fruit salad has many fruits. Which ones do you want?",
+        "es": "Una ensalada de frutas tiene muchas frutas. ¿Cuáles quieres?"
+      },
+      "steer": {
+        "en": "Let's get back to our salad. Which fruits should we buy?",
+        "es": "Volvamos a nuestra ensalada. ¿Qué frutas compramos?"
+      },
+      "model": {
+        "en": "We should buy apples and grapes.",
+        "es": "Debemos comprar manzanas y uvas."
+      },
+      "frames": {
+        "starting": [
+          "___ and ___."
+        ],
+        "growing": [
+          "We should buy ___ and ___."
+        ],
+        "expanding": [
+          "We need ___, ___ and ___ for the salad."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-fruits",
+          "requires": [
+            "fruits"
+          ],
+          "slots": [
+            "fruits"
+          ],
+          "keywords": [
+            "buy",
+            "need",
+            "want"
+          ],
+          "examples": [
+            "We should buy apples and grapes.",
+            "Bananas and strawberries.",
+            "We need oranges, pears and mangoes."
+          ],
+          "reply": {
+            "en": "Great, {fruits}. Yum! I'll put them in a bag.",
+            "es": "Muy bien, {fruits}. ¡Qué rico! Las pongo en una bolsa."
+          },
+          "next": "first"
+        }
+      ]
+    },
+    "first": {
+      "say": {
+        "en": "Now we're at the table. What do we do first to make the salad?",
+        "es": "Ya estamos en la mesa. ¿Qué hacemos primero para hacer la ensalada?"
+      },
+      "simpler": {
+        "en": "First step. Do we wash the fruit? Cut it?",
+        "es": "Primer paso. ¿Lavamos la fruta? ¿La cortamos?"
+      },
+      "steer": {
+        "en": "The fruit is on the table. What do we do first?",
+        "es": "La fruta está en la mesa. ¿Qué hacemos primero?"
+      },
+      "model": {
+        "en": "First, we wash the fruit.",
+        "es": "Primero, lavamos la fruta."
+      },
+      "frames": {
+        "starting": [
+          "___ the fruit."
+        ],
+        "growing": [
+          "First, we ___ the fruit."
+        ],
+        "expanding": [
+          "First, we ___ the fruit so it is ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "step-one",
+          "requires": [
+            "step1"
+          ],
+          "slots": [
+            "step1"
+          ],
+          "keywords": [
+            "first",
+            "fruit"
+          ],
+          "examples": [
+            "First, we wash the fruit.",
+            "Wash it.",
+            "We peel the bananas first."
+          ],
+          "reply": {
+            "en": "Yes, first we {step1} the fruit.",
+            "es": "Sí, primero vamos a {step1} la fruta."
+          },
+          "next": "next"
+        }
+      ]
+    },
+    "next": {
+      "say": {
+        "en": "What do we do next?",
+        "es": "¿Y qué hacemos después?"
+      },
+      "simpler": {
+        "en": "Next step. Do we cut it? Mix it?",
+        "es": "Siguiente paso. ¿La cortamos? ¿La mezclamos?"
+      },
+      "steer": {
+        "en": "We still need to finish the salad. What do we do next?",
+        "es": "Todavía hay que terminar la ensalada. ¿Qué hacemos después?"
+      },
+      "model": {
+        "en": "Next, we cut the fruit.",
+        "es": "Después, cortamos la fruta."
+      },
+      "frames": {
+        "starting": [
+          "___ it."
+        ],
+        "growing": [
+          "Next, we ___ the fruit."
+        ],
+        "expanding": [
+          "Next, we ___, and then we ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "step-two",
+          "requires": [
+            "step2"
+          ],
+          "slots": [
+            "step2"
+          ],
+          "keywords": [
+            "next",
+            "then"
+          ],
+          "examples": [
+            "Next, we cut the fruit.",
+            "Mix it.",
+            "Then we put it in a bowl and mix it."
+          ],
+          "reply": {
+            "en": "Then we {step2}. What a good plan!",
+            "es": "Después vamos a {step2}. ¡Qué buen plan!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Your fruit salad steps are easy to follow. Enjoy it with your class!",
+    "es": "Tus pasos para la ensalada de frutas son fáciles de seguir. ¡Disfrútala con tu clase!"
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "id": "science-metal",
+  "band": "6-8",
+  "cast": "scientist",
+  "domain": "science",
+  "klu": "explain-process",
+  "title": {
+    "en": "Ice on metal and wood",
+    "es": "Hielo sobre metal y madera"
+  },
+  "goal": {
+    "en": "Explain a result with evidence and plan a fair test.",
+    "es": "Explica un resultado con evidencia y planea una prueba justa."
+  },
+  "start": "which",
+  "slots": {
+    "material": {
+      "values": {
+        "metal": {
+          "syn": [
+            "tray",
+            "the metal"
+          ],
+          "es": [
+            "metal",
+            "bandeja"
+          ]
+        },
+        "wood": {
+          "syn": [
+            "wooden",
+            "board"
+          ],
+          "es": [
+            "madera",
+            "tabla"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Look at the two ice cubes. Which one is almost gone?",
+        "es": "Mira los dos cubos de hielo. ¿Cuál casi desapareció?"
+      },
+      "default": {
+        "en": "metal",
+        "es": "metal"
+      }
+    },
+    "reason": {
+      "values": {
+        "conducts heat": {
+          "syn": [
+            "conducts",
+            "conductor",
+            "conduction",
+            "transfers",
+            "transfer",
+            "moves heat"
+          ],
+          "es": [
+            "conduce",
+            "conductor",
+            "transfiere"
+          ]
+        },
+        "heat": {
+          "syn": [
+            "energy",
+            "thermal",
+            "warm"
+          ],
+          "es": [
+            "calor",
+            "energía",
+            "temperatura"
+          ]
+        },
+        "faster": {
+          "syn": [
+            "quickly",
+            "quick"
+          ],
+          "es": [
+            "más rápido",
+            "rápido"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since"
+          ],
+          "es": [
+            "porque"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about heat. Does metal move heat quickly or slowly?",
+        "es": "Piensa en el calor. ¿El metal pasa el calor rápido o despacio?"
+      },
+      "default": {
+        "en": "heat",
+        "es": "el calor"
+      }
+    },
+    "fair": {
+      "values": {
+        "the same size": {
+          "syn": [
+            "size",
+            "same ice",
+            "equal"
+          ],
+          "es": [
+            "el mismo tamaño",
+            "tamaño",
+            "iguales"
+          ]
+        },
+        "the same time": {
+          "syn": [
+            "same amount of time",
+            "timer",
+            "minutes"
+          ],
+          "es": [
+            "el mismo tiempo",
+            "tiempo",
+            "minutos",
+            "cronómetro"
+          ]
+        },
+        "the same temperature": {
+          "syn": [
+            "temperature",
+            "room"
+          ],
+          "es": [
+            "la misma temperatura",
+            "temperatura"
+          ]
+        },
+        "repeat the test": {
+          "syn": [
+            "repeat",
+            "again",
+            "more trials",
+            "trials"
+          ],
+          "es": [
+            "repetir la prueba",
+            "repetir",
+            "otra vez",
+            "pruebas"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What should be the same for both ice cubes?",
+        "es": "¿Qué debe ser igual para los dos cubos de hielo?"
+      },
+      "default": {
+        "en": "the same",
+        "es": "lo mismo"
+      },
+      "many": true
+    }
+  },
+  "nodes": {
+    "which": {
+      "say": {
+        "en": "I'm Dr. Patel. I put one ice cube on a metal tray and one on a wooden board. Both are at room temperature. After five minutes, the ice on the metal is almost gone. Which one melted faster?",
+        "es": "Soy la doctora Patel. Puse un cubo de hielo en una bandeja de metal y otro en una tabla de madera. Las dos están a temperatura ambiente. Después de cinco minutos, el hielo sobre el metal casi desapareció. ¿Cuál se derritió más rápido?"
+      },
+      "simpler": {
+        "en": "Metal or wood: which ice melted faster?",
+        "es": "Metal o madera: ¿qué hielo se derritió más rápido?"
+      },
+      "steer": {
+        "en": "Back to our experiment. Which ice cube melted faster?",
+        "es": "Volvamos al experimento. ¿Qué cubo de hielo se derritió más rápido?"
+      },
+      "model": {
+        "en": "The ice on the metal melted faster.",
+        "es": "El hielo sobre el metal se derritió más rápido."
+      },
+      "frames": {
+        "starting": [
+          "The ___."
+        ],
+        "growing": [
+          "The ice on the ___ melted faster."
+        ],
+        "expanding": [
+          "The ice on the ___ melted faster than the ice on the ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "observe",
+          "requires": [
+            "material"
+          ],
+          "slots": [
+            "material"
+          ],
+          "keywords": [
+            "melt",
+            "faster"
+          ],
+          "examples": [
+            "The ice on the metal melted faster.",
+            "The metal one.",
+            "The ice on the metal tray melted faster than the ice on the wood."
+          ],
+          "reply": {
+            "en": "Yes, the ice on the metal melted faster. Surprising, right?",
+            "es": "Sí, el hielo sobre el metal se derritió más rápido. Sorprendente, ¿verdad?"
+          },
+          "next": "why",
+          "equals": {
+            "material": "metal"
+          }
+        }
+      ]
+    },
+    "why": {
+      "say": {
+        "en": "Why do you think that happened? Both surfaces were the same temperature.",
+        "es": "¿Por qué crees que pasó eso? Las dos superficies estaban a la misma temperatura."
+      },
+      "simpler": {
+        "en": "Think about heat. Does metal move heat fast or slow?",
+        "es": "Piensa en el calor. ¿El metal pasa el calor rápido o despacio?"
+      },
+      "steer": {
+        "en": "Let's explain our result. Why did the ice on metal melt faster?",
+        "es": "Expliquemos el resultado. ¿Por qué el hielo sobre el metal se derritió más rápido?"
+      },
+      "model": {
+        "en": "Because metal conducts heat faster than wood.",
+        "es": "Porque el metal conduce el calor más rápido que la madera."
+      },
+      "frames": {
+        "starting": [
+          "Metal ___."
+        ],
+        "growing": [
+          "I think it happened because metal ___."
+        ],
+        "expanding": [
+          "The ice melted faster because metal ___ heat ___ than wood does."
+        ]
+      },
+      "intents": [
+        {
+          "id": "explain",
+          "requires": [
+            "reason"
+          ],
+          "slots": [
+            "reason"
+          ],
+          "keywords": [
+            "because",
+            "metal"
+          ],
+          "examples": [
+            "Because metal conducts heat faster.",
+            "Metal moves heat into the ice quickly.",
+            "I think it happened because metal transfers thermal energy better than wood."
+          ],
+          "reply": {
+            "en": "Good reasoning. Metal moves heat into the ice faster than wood does.",
+            "es": "Buen razonamiento. El metal pasa el calor al hielo más rápido que la madera."
+          },
+          "next": "fair"
+        }
+      ]
+    },
+    "fair": {
+      "say": {
+        "en": "How could we make sure our test is fair?",
+        "es": "¿Cómo podemos asegurarnos de que nuestra prueba sea justa?"
+      },
+      "simpler": {
+        "en": "A fair test. What should be the same for both ice cubes?",
+        "es": "Una prueba justa. ¿Qué debe ser igual para los dos cubos de hielo?"
+      },
+      "steer": {
+        "en": "Let's plan the next test. How do we make it fair?",
+        "es": "Planeemos la próxima prueba. ¿Cómo la hacemos justa?"
+      },
+      "model": {
+        "en": "We should use ice cubes that are the same size.",
+        "es": "Debemos usar cubos de hielo del mismo tamaño."
+      },
+      "frames": {
+        "starting": [
+          "The same ___."
+        ],
+        "growing": [
+          "We should use the same ___."
+        ],
+        "expanding": [
+          "To make it fair, we should keep the ___ the same and only change ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "fair-test",
+          "requires": [
+            "fair"
+          ],
+          "slots": [
+            "fair"
+          ],
+          "keywords": [
+            "same",
+            "fair"
+          ],
+          "examples": [
+            "We should use ice cubes that are the same size.",
+            "Use a timer.",
+            "Keep the room temperature the same and repeat the test."
+          ],
+          "reply": {
+            "en": "Yes, {fair}. Changing only one thing makes it a fair test.",
+            "es": "Sí, {fair}. Cambiar solo una cosa hace que la prueba sea justa."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "You explained it like a scientist: what happened, why, and how to test it fairly.",
+    "es": "Lo explicaste como un científico: qué pasó, por qué y cómo probarlo de forma justa."
+  }
+}

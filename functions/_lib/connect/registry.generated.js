@@ -870,6 +870,27 @@ export default {
     "reading",
     "save",
   ],
+  "place:talk-worlds": [
+    "Talk to Bridge City",
+    "Habla con Ciudad Puente",
+    "/access-practice-lab/talk-worlds",
+    "speaking",
+    "save",
+  ],
+  "place:word-hunt": [
+    "Home Word Hunt",
+    "Búsqueda de palabras en casa",
+    "/access-practice-lab/word-hunt",
+    "mixed",
+    "save",
+  ],
+  "place:intonation-mirror": [
+    "Intonation Mirror",
+    "Espejo de entonación",
+    "/access-practice-lab/intonation-mirror",
+    "speaking",
+    "save",
+  ],
   "place:family-start": [
     "Families: Start here",
     "Familias: Empiecen aquí",

@@ -1,0 +1,428 @@
+{
+  "id": "market-compare",
+  "band": "3-5",
+  "cast": "shopkeeper",
+  "domain": "everyday",
+  "klu": "compare",
+  "title": {
+    "en": "Apples or bananas?",
+    "es": "¿Manzanas o bananos?"
+  },
+  "goal": {
+    "en": "Compare two snacks and choose one with a reason.",
+    "es": "Compara dos meriendas y elige una con una razón."
+  },
+  "start": "different",
+  "slots": {
+    "features": {
+      "values": {
+        "color": {
+          "syn": [
+            "colour",
+            "apples are red",
+            "bananas are yellow",
+            "apples are green",
+            "red apples",
+            "yellow bananas"
+          ],
+          "es": [
+            "el color",
+            "color",
+            "rojo",
+            "amarillo",
+            "verde"
+          ]
+        },
+        "shape": {
+          "syn": [
+            "round",
+            "long",
+            "curved"
+          ],
+          "es": [
+            "la forma",
+            "forma",
+            "redonda",
+            "largo"
+          ]
+        },
+        "peel": {
+          "syn": [
+            "skin"
+          ],
+          "es": [
+            "la cáscara",
+            "cáscara",
+            "piel"
+          ]
+        },
+        "price": {
+          "syn": [
+            "cost",
+            "cents",
+            "cheaper",
+            "money"
+          ],
+          "es": [
+            "el precio",
+            "precio",
+            "cuesta",
+            "centavos",
+            "más barato"
+          ]
+        },
+        "taste": {
+          "syn": [
+            "sweet",
+            "crunchy",
+            "soft"
+          ],
+          "es": [
+            "el sabor",
+            "sabor",
+            "dulce",
+            "crujiente",
+            "suave"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Think about color, shape or taste. How are they different?",
+        "es": "Piensa en el color, la forma o el sabor. ¿En qué son diferentes?"
+      },
+      "default": {
+        "en": "how they look",
+        "es": "cómo se ven"
+      },
+      "many": true
+    },
+    "same": {
+      "values": {
+        "fruit": {
+          "syn": [
+            "fruits"
+          ],
+          "es": [
+            "frutas",
+            "fruta"
+          ]
+        },
+        "healthy": {
+          "syn": [
+            "good for you"
+          ],
+          "es": [
+            "saludables",
+            "sanas"
+          ]
+        },
+        "sweet": {
+          "syn": [],
+          "es": [
+            "dulces"
+          ]
+        },
+        "sold here": {
+          "syn": [
+            "market",
+            "store",
+            "sell",
+            "buy"
+          ],
+          "es": [
+            "de este mercado",
+            "mercado",
+            "tienda"
+          ]
+        },
+        "good snacks": {
+          "syn": [
+            "snack",
+            "snacks"
+          ],
+          "es": [
+            "buenas meriendas",
+            "merienda"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Are they both fruit? Are they both healthy?",
+        "es": "¿Las dos son frutas? ¿Las dos son saludables?"
+      },
+      "default": {
+        "en": "fruit",
+        "es": "frutas"
+      }
+    },
+    "fruit": {
+      "values": {
+        "apples": {
+          "syn": [
+            "apple"
+          ],
+          "es": [
+            "manzanas",
+            "manzana"
+          ]
+        },
+        "bananas": {
+          "syn": [
+            "banana"
+          ],
+          "es": [
+            "bananos",
+            "banano",
+            "plátanos",
+            "plátano",
+            "bananas",
+            "guineos"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Which one would you pick, apples or bananas?",
+        "es": "¿Cuál escogerías, manzanas o bananos?"
+      },
+      "default": {
+        "en": "fruit",
+        "es": "fruta"
+      }
+    },
+    "reason": {
+      "values": {
+        "cheap": {
+          "syn": [
+            "cheaper",
+            "cost less",
+            "money",
+            "price"
+          ],
+          "es": [
+            "barato",
+            "más barato",
+            "cuesta menos"
+          ]
+        },
+        "sweet": {
+          "syn": [],
+          "es": [
+            "dulce",
+            "dulces"
+          ]
+        },
+        "crunchy": {
+          "syn": [],
+          "es": [
+            "crujiente"
+          ]
+        },
+        "easy": {
+          "syn": [
+            "easy to carry",
+            "carry",
+            "backpack"
+          ],
+          "es": [
+            "fácil",
+            "mochila"
+          ]
+        },
+        "healthy": {
+          "syn": [],
+          "es": [
+            "saludable",
+            "sano"
+          ]
+        },
+        "because": {
+          "syn": [
+            "since"
+          ],
+          "es": [
+            "porque"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Why that one? Tell me your reason.",
+        "es": "¿Por qué esa? Dime tu razón."
+      },
+      "default": {
+        "en": "good",
+        "es": "buena"
+      }
+    }
+  },
+  "nodes": {
+    "different": {
+      "say": {
+        "en": "Welcome back! I'm Mr. Ortiz. Today apples cost 50 cents and bananas cost 30 cents. How are apples and bananas different?",
+        "es": "¡Bienvenido otra vez! Soy el señor Ortiz. Hoy las manzanas cuestan 50 centavos y los bananos cuestan 30 centavos. ¿En qué se diferencian las manzanas y los bananos?"
+      },
+      "simpler": {
+        "en": "Apples and bananas. Look at the color and the shape. What is different?",
+        "es": "Manzanas y bananos. Mira el color y la forma. ¿Qué es diferente?"
+      },
+      "steer": {
+        "en": "Let's look at my apples and bananas. How are they different?",
+        "es": "Miremos mis manzanas y bananos. ¿En qué son diferentes?"
+      },
+      "model": {
+        "en": "Apples are red, but bananas are yellow.",
+        "es": "Las manzanas son rojas, pero los bananos son amarillos."
+      },
+      "frames": {
+        "starting": [
+          "Apples are ___. Bananas are ___."
+        ],
+        "growing": [
+          "Apples are ___, but bananas are ___."
+        ],
+        "expanding": [
+          "Apples cost more than bananas, and they are ___ instead of ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-difference",
+          "requires": [
+            "features"
+          ],
+          "slots": [
+            "features"
+          ],
+          "keywords": [
+            "different",
+            "but",
+            "than"
+          ],
+          "examples": [
+            "Apples are red, but bananas are yellow.",
+            "Apples are round and bananas are long.",
+            "Apples cost more than bananas."
+          ],
+          "reply": {
+            "en": "Good comparing! You talked about {features}.",
+            "es": "¡Buena comparación! Hablaste de {features}."
+          },
+          "next": "same"
+        }
+      ]
+    },
+    "same": {
+      "say": {
+        "en": "Now, how are apples and bananas the same?",
+        "es": "Ahora, ¿en qué se parecen las manzanas y los bananos?"
+      },
+      "simpler": {
+        "en": "Same. Are they both fruit? Both healthy?",
+        "es": "Iguales. ¿Las dos son frutas? ¿Las dos son saludables?"
+      },
+      "steer": {
+        "en": "Back to apples and bananas. How are they alike?",
+        "es": "Volvamos a las manzanas y los bananos. ¿En qué se parecen?"
+      },
+      "model": {
+        "en": "They are both fruit.",
+        "es": "Las dos son frutas."
+      },
+      "frames": {
+        "starting": [
+          "They are both ___."
+        ],
+        "growing": [
+          "Apples and bananas are both ___."
+        ],
+        "expanding": [
+          "Apples and bananas are both ___, and they are both ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-same",
+          "requires": [
+            "same"
+          ],
+          "slots": [
+            "same"
+          ],
+          "keywords": [
+            "both",
+            "same"
+          ],
+          "examples": [
+            "They are both fruit.",
+            "Both are healthy.",
+            "Apples and bananas are both good snacks."
+          ],
+          "reply": {
+            "en": "Yes, they are both {same}.",
+            "es": "Sí, las dos son {same}."
+          },
+          "next": "choose"
+        }
+      ]
+    },
+    "choose": {
+      "say": {
+        "en": "Which snack would you pick for a field trip, and why?",
+        "es": "¿Qué merienda escogerías para una excursión, y por qué?"
+      },
+      "simpler": {
+        "en": "Field trip snack. Apples or bananas? Why?",
+        "es": "Merienda para la excursión. ¿Manzanas o bananos? ¿Por qué?"
+      },
+      "steer": {
+        "en": "The field trip is tomorrow! Which snack would you pick, and why?",
+        "es": "¡La excursión es mañana! ¿Qué merienda escogerías, y por qué?"
+      },
+      "model": {
+        "en": "I would pick bananas because they are cheaper.",
+        "es": "Escogería bananos porque son más baratos."
+      },
+      "frames": {
+        "starting": [
+          "___, because ___."
+        ],
+        "growing": [
+          "I would pick ___ because ___."
+        ],
+        "expanding": [
+          "I would pick ___ because they are ___ than ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "pick-with-reason",
+          "requires": [
+            "fruit",
+            "reason"
+          ],
+          "slots": [
+            "fruit",
+            "reason"
+          ],
+          "keywords": [
+            "pick",
+            "because"
+          ],
+          "examples": [
+            "I would pick bananas because they are cheaper.",
+            "Apples, because they are crunchy.",
+            "Bananas are easy to carry in my backpack, so I pick bananas."
+          ],
+          "reply": {
+            "en": "OK, {fruit} for the field trip! That's a clear reason.",
+            "es": "¡Bien, {fruit} para la excursión! Esa es una razón clara."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "You compared like a smart shopper. Have fun on your field trip!",
+    "es": "Comparaste como un comprador inteligente. ¡Diviértete en tu excursión!"
+  }
+}

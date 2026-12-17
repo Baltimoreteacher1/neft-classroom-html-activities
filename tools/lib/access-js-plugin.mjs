@@ -25,6 +25,8 @@ export const RUNTIME_URL_IMPORTS = {
     "THREE_URL is a same-origin vendored module under /assets/vendor/",
   "src/views/home-pathfinder.js":
     "/lp/assets/pathfinder.js?v=<hash from /lp/assets/pathfinder-data.json>",
+  "src/word-hunt/camera.js":
+    "VISION_BUNDLE is the vendored MediaPipe module under /access-practice-lab/vendor/mediapipe/, loaded only after the camera starts",
   "src/views/activity.js":
     'const ARCHITECT = "/lp/assets/worlds/architect.js" (the Idea Architect, kept a variable so offline packs leave it out)',
 };

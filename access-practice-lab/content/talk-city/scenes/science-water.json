@@ -1,0 +1,309 @@
+{
+  "id": "science-water",
+  "band": "3-5",
+  "cast": "scientist",
+  "domain": "science",
+  "klu": "explain-process",
+  "title": {
+    "en": "The water cycle",
+    "es": "El ciclo del agua"
+  },
+  "goal": {
+    "en": "Explain the water cycle step by step.",
+    "es": "Explica el ciclo del agua paso a paso."
+  },
+  "start": "evap",
+  "slots": {
+    "evap": {
+      "values": {
+        "evaporates": {
+          "syn": [
+            "evaporate",
+            "evaporation",
+            "goes up",
+            "vapor",
+            "gas"
+          ],
+          "es": [
+            "se evapora",
+            "evapora",
+            "vapor",
+            "sube"
+          ]
+        },
+        "dries up": {
+          "syn": [
+            "dry",
+            "disappears",
+            "disappear"
+          ],
+          "es": [
+            "se seca",
+            "seca",
+            "desaparece"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Does the water stay in the puddle, or does it go up into the air?",
+        "es": "¿El agua se queda en el charco o sube al aire?"
+      },
+      "default": {
+        "en": "changes",
+        "es": "cambia"
+      }
+    },
+    "cloud": {
+      "values": {
+        "clouds": {
+          "syn": [
+            "cloud",
+            "condense",
+            "condensation"
+          ],
+          "es": [
+            "nubes",
+            "nube",
+            "condensa"
+          ]
+        },
+        "drops": {
+          "syn": [
+            "droplets",
+            "tiny drops"
+          ],
+          "es": [
+            "gotas",
+            "gotitas"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Look up at the sky. What white things are made of water?",
+        "es": "Mira el cielo. ¿Qué cosas blancas están hechas de agua?"
+      },
+      "default": {
+        "en": "clouds",
+        "es": "nubes"
+      }
+    },
+    "fall": {
+      "values": {
+        "rain": {
+          "syn": [
+            "rains",
+            "raining"
+          ],
+          "es": [
+            "lluvia",
+            "llueve"
+          ]
+        },
+        "snow": {
+          "syn": [
+            "snows"
+          ],
+          "es": [
+            "nieve",
+            "nieva"
+          ]
+        },
+        "hail": {
+          "syn": [],
+          "es": [
+            "granizo"
+          ]
+        },
+        "it falls": {
+          "syn": [
+            "water falls",
+            "falls down",
+            "falls from the clouds",
+            "precipitation"
+          ],
+          "es": [
+            "cae",
+            "caen",
+            "precipitación"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What comes down from the clouds? Rain? Snow?",
+        "es": "¿Qué cae de las nubes? ¿Lluvia? ¿Nieve?"
+      },
+      "default": {
+        "en": "rain",
+        "es": "lluvia"
+      }
+    }
+  },
+  "nodes": {
+    "evap": {
+      "say": {
+        "en": "Hello! I'm Dr. Patel. Let's talk about the water cycle. What happens to the water in a puddle when the sun heats it?",
+        "es": "¡Hola! Soy la doctora Patel. Hablemos del ciclo del agua. ¿Qué le pasa al agua de un charco cuando el sol la calienta?"
+      },
+      "simpler": {
+        "en": "A puddle in the sun. Where does the water go?",
+        "es": "Un charco al sol. ¿A dónde se va el agua?"
+      },
+      "steer": {
+        "en": "Let's think about the puddle. What happens to the water in the sun?",
+        "es": "Pensemos en el charco. ¿Qué le pasa al agua con el sol?"
+      },
+      "model": {
+        "en": "The water evaporates and goes up into the air.",
+        "es": "El agua se evapora y sube al aire."
+      },
+      "frames": {
+        "starting": [
+          "It ___."
+        ],
+        "growing": [
+          "The water ___."
+        ],
+        "expanding": [
+          "When the sun heats the puddle, the water ___ and turns into ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-evap",
+          "requires": [
+            "evap"
+          ],
+          "slots": [
+            "evap"
+          ],
+          "keywords": [
+            "water",
+            "sun"
+          ],
+          "examples": [
+            "The water evaporates.",
+            "It dries up.",
+            "When the sun heats it, the water turns into vapor and goes up."
+          ],
+          "reply": {
+            "en": "Yes, it {evap}. The water turns into vapor and goes up.",
+            "es": "Sí, {evap}. El agua se convierte en vapor y sube."
+          },
+          "next": "cloud"
+        }
+      ]
+    },
+    "cloud": {
+      "say": {
+        "en": "When the water vapor cools down high in the sky, what does it make?",
+        "es": "Cuando el vapor de agua se enfría en lo alto del cielo, ¿qué forma?"
+      },
+      "simpler": {
+        "en": "Up in the sky, the vapor gets cold. What do we see?",
+        "es": "Arriba en el cielo, el vapor se enfría. ¿Qué vemos?"
+      },
+      "steer": {
+        "en": "Back up to the sky. What does the vapor make when it cools?",
+        "es": "Volvamos al cielo. ¿Qué forma el vapor cuando se enfría?"
+      },
+      "model": {
+        "en": "It makes clouds.",
+        "es": "Forma nubes."
+      },
+      "frames": {
+        "starting": [
+          "___."
+        ],
+        "growing": [
+          "It makes ___."
+        ],
+        "expanding": [
+          "When the vapor cools, it condenses and makes ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-cloud",
+          "requires": [
+            "cloud"
+          ],
+          "slots": [
+            "cloud"
+          ],
+          "keywords": [
+            "make",
+            "sky"
+          ],
+          "examples": [
+            "It makes clouds.",
+            "Clouds!",
+            "When the vapor cools, it condenses into tiny drops."
+          ],
+          "reply": {
+            "en": "That's right. Tiny drops of water join together and make clouds.",
+            "es": "Así es. Gotitas de agua se juntan y forman nubes."
+          },
+          "next": "fall"
+        }
+      ]
+    },
+    "fall": {
+      "say": {
+        "en": "What happens when the clouds get full and heavy?",
+        "es": "¿Qué pasa cuando las nubes se llenan y se ponen pesadas?"
+      },
+      "simpler": {
+        "en": "Heavy clouds. What comes down?",
+        "es": "Nubes pesadas. ¿Qué cae?"
+      },
+      "steer": {
+        "en": "Our clouds are getting heavy. What happens next?",
+        "es": "Nuestras nubes se están poniendo pesadas. ¿Qué pasa después?"
+      },
+      "model": {
+        "en": "It rains.",
+        "es": "Llueve."
+      },
+      "frames": {
+        "starting": [
+          "___ falls."
+        ],
+        "growing": [
+          "The water falls as ___."
+        ],
+        "expanding": [
+          "When the clouds are heavy, the water falls as ___ and goes back to ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-fall",
+          "requires": [
+            "fall"
+          ],
+          "slots": [
+            "fall"
+          ],
+          "keywords": [
+            "fall",
+            "cloud"
+          ],
+          "examples": [
+            "It rains.",
+            "Snow falls down.",
+            "The water falls as rain and goes back to the ground."
+          ],
+          "reply": {
+            "en": "Yes, {fall}! The water goes back to the ground to start again.",
+            "es": "¡Sí, {fall}! El agua vuelve al suelo para empezar otra vez."
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "You explained the water cycle in order: evaporation, clouds, rain. Great science talk!",
+    "es": "Explicaste el ciclo del agua en orden: evaporación, nubes, lluvia. ¡Muy buena conversación de ciencias!"
+  }
+}

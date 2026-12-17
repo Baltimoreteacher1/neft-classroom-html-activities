@@ -1,0 +1,327 @@
+{
+  "id": "library-fox",
+  "band": "3-5",
+  "cast": "librarian",
+  "domain": "school",
+  "klu": "retell",
+  "title": {
+    "en": "Retell: Pip the Fox",
+    "es": "Vuelve a contar: Pip la zorra"
+  },
+  "goal": {
+    "en": "Retell who, the problem and the solution.",
+    "es": "Vuelve a contar quién, el problema y la solución."
+  },
+  "start": "who",
+  "slots": {
+    "who": {
+      "values": {
+        "Pip": {
+          "syn": [
+            "fox",
+            "the fox",
+            "Pip the fox"
+          ],
+          "es": [
+            "Pip la zorra",
+            "zorra",
+            "zorro",
+            "Pip"
+          ]
+        },
+        "the bird": {
+          "syn": [
+            "bird"
+          ],
+          "es": [
+            "el pájaro",
+            "pájaro",
+            "ave"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Was the story about Pip the fox? Or the bird?",
+        "es": "¿El cuento era sobre Pip la zorra? ¿O sobre el pájaro?"
+      },
+      "default": {
+        "en": "Pip",
+        "es": "Pip"
+      }
+    },
+    "problem": {
+      "values": {
+        "lost": {
+          "syn": [
+            "lose",
+            "could not find",
+            "missing"
+          ],
+          "es": [
+            "perdida",
+            "perdió",
+            "perdido",
+            "no encontraba"
+          ]
+        },
+        "her map": {
+          "syn": [
+            "map"
+          ],
+          "es": [
+            "su mapa",
+            "mapa"
+          ]
+        },
+        "the way home": {
+          "syn": [
+            "home",
+            "way",
+            "house"
+          ],
+          "es": [
+            "el camino a casa",
+            "casa",
+            "camino"
+          ]
+        }
+      },
+      "ask": {
+        "en": "What was the problem? Did Pip lose something?",
+        "es": "¿Cuál era el problema? ¿Pip perdió algo?"
+      },
+      "default": {
+        "en": "a problem",
+        "es": "un problema"
+      },
+      "many": true
+    },
+    "solve": {
+      "values": {
+        "asked for help": {
+          "syn": [
+            "asked",
+            "ask",
+            "help"
+          ],
+          "es": [
+            "pidió ayuda",
+            "preguntó",
+            "ayuda"
+          ]
+        },
+        "the bird": {
+          "syn": [
+            "bird"
+          ],
+          "es": [
+            "el pájaro",
+            "pájaro",
+            "ave"
+          ]
+        },
+        "showed the way": {
+          "syn": [
+            "show",
+            "showed",
+            "way"
+          ],
+          "es": [
+            "mostró el camino",
+            "mostró",
+            "enseñó"
+          ]
+        },
+        "got home": {
+          "syn": [
+            "went home",
+            "home",
+            "arrived"
+          ],
+          "es": [
+            "llegó a casa",
+            "casa",
+            "llegó"
+          ]
+        }
+      },
+      "ask": {
+        "en": "Who helped Pip? What did the bird do?",
+        "es": "¿Quién ayudó a Pip? ¿Qué hizo el pájaro?"
+      },
+      "default": {
+        "en": "help",
+        "es": "ayuda"
+      },
+      "many": true
+    }
+  },
+  "nodes": {
+    "who": {
+      "say": {
+        "en": "Remember the story we read? Pip the fox lost her map. She asked a bird for help, and the bird showed her the way home. Who was the story about?",
+        "es": "¿Recuerdas el cuento que leímos? Pip la zorra perdió su mapa. Le pidió ayuda a un pájaro, y el pájaro le mostró el camino a casa. ¿De quién se trataba el cuento?"
+      },
+      "simpler": {
+        "en": "The main character. Who was it? A fox?",
+        "es": "El personaje principal. ¿Quién era? ¿Una zorra?"
+      },
+      "steer": {
+        "en": "Let's think about Pip's story. Who was it about?",
+        "es": "Pensemos en el cuento de Pip. ¿De quién se trataba?"
+      },
+      "model": {
+        "en": "The story was about Pip the fox.",
+        "es": "El cuento era sobre Pip la zorra."
+      },
+      "frames": {
+        "starting": [
+          "It was about ___."
+        ],
+        "growing": [
+          "The story was about ___."
+        ],
+        "expanding": [
+          "The main character was ___, a ___ who ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "name-who",
+          "requires": [
+            "who"
+          ],
+          "slots": [
+            "who"
+          ],
+          "keywords": [
+            "story",
+            "about"
+          ],
+          "examples": [
+            "The story was about Pip the fox.",
+            "A fox!",
+            "The main character was Pip, a fox who lost her map."
+          ],
+          "reply": {
+            "en": "Yes, {who} is in the story.",
+            "es": "Sí, {who} está en el cuento."
+          },
+          "next": "problem"
+        }
+      ]
+    },
+    "problem": {
+      "say": {
+        "en": "What was Pip's problem?",
+        "es": "¿Cuál era el problema de Pip?"
+      },
+      "simpler": {
+        "en": "Pip had a problem. What was it?",
+        "es": "Pip tenía un problema. ¿Cuál era?"
+      },
+      "steer": {
+        "en": "Back to Pip. What was her problem?",
+        "es": "Volvamos a Pip. ¿Cuál era su problema?"
+      },
+      "model": {
+        "en": "Pip lost her map.",
+        "es": "Pip perdió su mapa."
+      },
+      "frames": {
+        "starting": [
+          "She ___."
+        ],
+        "growing": [
+          "Pip's problem was that ___."
+        ],
+        "expanding": [
+          "At the beginning, Pip ___, so she could not ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "say-problem",
+          "requires": [
+            "problem"
+          ],
+          "slots": [
+            "problem"
+          ],
+          "keywords": [
+            "problem"
+          ],
+          "examples": [
+            "Pip lost her map.",
+            "She could not find the way home.",
+            "Her problem was that her map was missing."
+          ],
+          "reply": {
+            "en": "Yes, that was her problem. She was lost.",
+            "es": "Sí, ese era su problema. Estaba perdida."
+          },
+          "next": "solve"
+        }
+      ]
+    },
+    "solve": {
+      "say": {
+        "en": "How did Pip solve her problem? Tell me what happened at the end.",
+        "es": "¿Cómo resolvió Pip su problema? Dime qué pasó al final."
+      },
+      "simpler": {
+        "en": "Who helped Pip? What happened last?",
+        "es": "¿Quién ayudó a Pip? ¿Qué pasó al final?"
+      },
+      "steer": {
+        "en": "I want to hear the ending. How did Pip solve her problem?",
+        "es": "Quiero oír el final. ¿Cómo resolvió Pip su problema?"
+      },
+      "model": {
+        "en": "She asked the bird for help, and the bird showed her the way home.",
+        "es": "Le pidió ayuda al pájaro, y el pájaro le mostró el camino a casa."
+      },
+      "frames": {
+        "starting": [
+          "The ___ helped."
+        ],
+        "growing": [
+          "She asked the ___ for help."
+        ],
+        "expanding": [
+          "Then she asked the ___ for help, and finally ___."
+        ]
+      },
+      "intents": [
+        {
+          "id": "tell-solution",
+          "requires": [
+            "solve"
+          ],
+          "slots": [
+            "solve"
+          ],
+          "keywords": [
+            "then",
+            "finally",
+            "end"
+          ],
+          "examples": [
+            "She asked the bird for help.",
+            "The bird showed her the way.",
+            "Then she asked a bird, and finally she got home."
+          ],
+          "reply": {
+            "en": "That's how it ended. Thanks for telling the story!",
+            "es": "Así terminó. ¡Gracias por contar el cuento!"
+          },
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "closing": {
+    "en": "Retelling helps you remember a story. Come back and tell me about your next book!",
+    "es": "Volver a contar te ayuda a recordar un cuento. ¡Vuelve y cuéntame de tu próximo libro!"
+  }
+}
