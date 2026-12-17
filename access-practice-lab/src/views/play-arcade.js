@@ -20,6 +20,7 @@ export function expandArcadeShelf(id) {
 // Quick games per band, in the order a student should meet them: an easy win first, then variety of skill.
 // Kindergarten to Grade 3 share one list: the studio games that have their own content for those grades.
 const EARLY_QUICK = [
+  "lantern-harbor",
   "match-mania",
   "word-bingo",
   "word-search-adventure",
