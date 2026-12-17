@@ -187,7 +187,7 @@ test("a lesson runs one step at a time: warm-up, every activity in order, then t
         const html = kitPanelHTML({
           detail: d,
           plans,
-          state: { tab: "lessons", level: "", lesson, step },
+          state: { tab: TABS[0].id, level: "", lesson, step },
         });
         assert.equal((html.match(/id="ukStepH"/g) || []).length, 1);
         assert.equal((html.match(/aria-current="step"/g) || []).length, 1);

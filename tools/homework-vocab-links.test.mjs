@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { vocabHolds } from "../scripts/lib/homework-vocab-hold.mjs";
+import { lessonPath } from "./lib/curriculum-source.mjs";
 
 // Run against the code a family's browser gets: a lost backslash in the template literal once shipped
 // `replace(/s+/g, " ")`, so no vocabulary word containing an "s" ("base", "expression") was ever linked.
-const page = readFileSync(new URL("../lessons/6-3/homework.html", import.meta.url), "utf8");
+const page = readFileSync(lessonPath("6-3", "homework.html"), "utf8");
 const core = page.match(/\/assets\/homework\/(homework-core-\w+\.bundle\.js)/)[1];
 const js = readFileSync(new URL(`../assets/homework/${core}`, import.meta.url), "utf8");
 const source = js.match(/function norm\(s\)\{var t=String[\s\S]*?\}(?=function surfaceFits)/)[0];
@@ -36,7 +37,7 @@ test("a popup never shows the answer to the problem it was opened from", () => {
 });
 
 test("the shipped median lesson holds its example back", () => {
-  const html = readFileSync(new URL("../lessons/2-3/homework.html", import.meta.url), "utf8");
+  const html = readFileSync(lessonPath("2-3", "homework.html"), "utf8");
   const holds = JSON.parse(html.match(/__HW_VOCAB_HOLD__ = (\{.*?\});\n/)[1]);
   assert.ok(Object.keys(holds).length > 0);
 });
