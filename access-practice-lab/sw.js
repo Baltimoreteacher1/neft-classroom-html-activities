@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "89d42f7d1641";
+const BUILD_HASH = "7386221c1845";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
@@ -62,7 +62,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/games/state.js?v=3118b",
   "/access-practice-lab/src/lab/listening.js?v=2e522",
   "/access-practice-lab/src/lab/meta.js?v=f8eb7",
-  "/access-practice-lab/src/games/registry.js?v=8a2e3",
+  "/access-practice-lab/src/games/registry.js?v=33bcc",
   "/access-practice-lab/src/adventures/worlds/domains.js?v=b4186",
   "/access-practice-lab/src/lab/store.js?v=964b6",
   "/access-practice-lab/src/lab/tags.js?v=0584f",
@@ -303,6 +303,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/mls-quest.css",
   "/access-practice-lab/mls-words.css",
   "/access-practice-lab/mls.css",
+  "/access-practice-lab/moonlight-bakery.css",
   "/access-practice-lab/museum-entry.css",
   "/access-practice-lab/museum.css",
   "/access-practice-lab/my-week.css",
@@ -1012,7 +1013,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/game-core/SoundEngine.js?v=7a4f2",
   "/access-practice-lab/src/game-core/Speech.js?v=90b18",
   "/access-practice-lab/src/game-core/WidaLevels.js?v=7651d",
-  "/access-practice-lab/src/games/art.js?v=bd11e",
+  "/access-practice-lab/src/games/art.js?v=d4ee7",
   "/access-practice-lab/src/games/choice-game.js?v=15088",
   "/access-practice-lab/src/games/connector-climb-view.js?v=9f815",
   "/access-practice-lab/src/games/connector-climb.js?v=99d2f",
@@ -1057,6 +1058,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/games/lantern-harbor.js?v=8d237",
   "/access-practice-lab/src/games/match-mania-view.js?v=93639",
   "/access-practice-lab/src/games/match-mania.js?v=9c497",
+  "/access-practice-lab/src/games/moonlight-bakery-logic.js?v=15204",
+  "/access-practice-lab/src/games/moonlight-bakery-scene.js?v=d6df2",
+  "/access-practice-lab/src/games/moonlight-bakery.js?v=fbfef",
   "/access-practice-lab/src/games/mystery-word-board.js?v=4aa44",
   "/access-practice-lab/src/games/mystery-word.js?v=e7d40",
   "/access-practice-lab/src/games/plan.js?v=ae43c",
@@ -1455,8 +1459,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/museum/living.js?v=b8188",
   "/access-practice-lab/src/my-level-strip.js?v=a23a5",
   "/access-practice-lab/src/my-tools.js?v=5f674",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=e0288",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=d5218",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=f6d1d",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=cdade",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc27",
@@ -2066,7 +2070,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/path.js?v=3ebae",
   "/access-practice-lab/src/views/pathways.js?v=b28ef",
   "/access-practice-lab/src/views/play-arcade-art.js?v=29f89",
-  "/access-practice-lab/src/views/play-arcade.js?v=155fc",
+  "/access-practice-lab/src/views/play-arcade.js?v=67378",
   "/access-practice-lab/src/views/portfolio.js?v=a45ba",
   "/access-practice-lab/src/views/privacy.js?v=275f4",
   "/access-practice-lab/src/views/program.js?v=450e9",
@@ -2788,6 +2792,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/content/games/language-expeditions.json",
   "/access-practice-lab/content/games/lantern-harbor.json",
   "/access-practice-lab/content/games/match-mania.json",
+  "/access-practice-lab/content/games/moonlight-bakery.json",
   "/access-practice-lab/content/games/mystery-word.json",
   "/access-practice-lab/content/games/read-along-theater.json",
   "/access-practice-lab/content/games/sentence-factory.json",

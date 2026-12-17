@@ -289,6 +289,27 @@ export const GAMES = [
     },
     minutes: 14, difficulty: 1, home: true, art: "tidepool", module: "tidepool-twins", mechanic: "compare-to-sort",
   },
+  {
+    // A full-3D Narrate game for Kindergarten up. Mabel the owl baker does the steps in the order the student's time
+    // words say, so a wrong time word bakes a flat loaf: the language is the mechanic. Spanish is an unreviewed draft.
+    id: "moonlight-bakery", n: 26, inspired: "original", flagship: true,
+    skill: "Speaking", skills: ["Speaking", "Writing", "Listening"], klu: ["Narrate"],
+    title: ["Moonlight Bakery", "La panadería de la luna"],
+    tag: ["Tell a sleepy owl baker the steps with time words. Mabel does exactly what your words say, in that order.", "Dile los pasos a una búho panadera con sueño usando palabras de tiempo. Mabel hace exactamente lo que dicen tus palabras, en ese orden."],
+    obj: {
+      K: ["I can tell the steps in order with first, next and last.", "Puedo decir los pasos en orden con primero, después y por último."],
+      1: ["I can tell four steps in order with first, next, then and last.", "Puedo decir cuatro pasos en orden con primero, después, luego y por último."],
+      "2-3": ["I can tell steps in order with after that and finally, and retell what happened in the past.", "Puedo decir pasos en orden con después de eso y finalmente, y contar en pasado lo que pasó."],
+      "3-5": ["I can tell steps in order, show two steps at the same time with meanwhile or while, and retell with before and after.", "Puedo decir pasos en orden, mostrar dos pasos al mismo tiempo con mientras tanto o mientras, y contarlo con antes y después."],
+      "6-8": ["I can sequence a process with transitions, show steps that happen at the same time, and write a retell with before and after + -ing clauses.", "Puedo ordenar un proceso con transiciones, mostrar pasos simultáneos y escribir un relato con antes de y después de + -ing."],
+    },
+    levels: {
+      A: { name: ["Starter", "Inicial"], blurb: ["Picture steps, Spanish help and Mabel's voice are on. The time word that fits glows softly. Three recipe peeks a night.", "Pasos con imágenes, ayuda en español y la voz de Mabel. La palabra de tiempo que encaja brilla suavemente. Tres miradas a la receta por noche."] },
+      B: { name: ["Core", "Base"], blurb: ["Word tiles only. Only First glows at the start. Two recipe peeks a night.", "Solo fichas de palabras. Solo Primero brilla al empezar. Dos miradas a la receta por noche."] },
+      C: { name: ["Stretch", "Reto"], blurb: ["Word tiles only, no glow. Move sentences anywhere: Mabel follows the time words, not the list. One peek costs two.", "Solo fichas de palabras, sin brillo. Mueve las oraciones a cualquier lugar: Mabel sigue las palabras de tiempo, no la lista. Una mirada cuesta dos."] },
+    },
+    minutes: 14, difficulty: 1, home: true, art: "bakery", module: "moonlight-bakery", mechanic: "narrate-to-bake",
+  },
 ];
 
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));

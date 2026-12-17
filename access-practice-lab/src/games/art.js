@@ -482,6 +482,24 @@ const SCENES = {
     `<ellipse cx="150" cy="222" rx="44" ry="10" fill="none" stroke="#f2c15b" stroke-width="3"/><ellipse cx="318" cy="226" rx="40" ry="9" fill="none" stroke="#f2c15b" stroke-width="3"/>` +
     `<g transform="translate(240 92)"><ellipse cx="0" cy="0" rx="26" ry="16" fill="#fffdf8"/><path d="M-6 -4q-40-22-62 2q30-4 52 12zM6 -4q40-22 62 2q-30-4-52 12z" fill="#c9d3db"/><circle cx="20" cy="-12" r="11" fill="#fffdf8"/><path d="M29 -12l14 3-14 3z" fill="#f2c15b"/><circle cx="23" cy="-15" r="2.2" fill="#14263d"/></g>` +
     [[-60, 0], [-40, 0], [-20, 0], [0, 1], [20, 1], [40, 1], [60, 1]].map(([x, on]) => `<circle cx="${240 + x}" cy="150" r="6" fill="${on ? "#9aa7b0" : "#fffaf0"}" stroke="#d8c7a8" stroke-width="1.2"/>`).join(""),
+  // Moonlight Bakery: a night bakery with the moon in the window, the oven glowing, shelves of bread and Mabel the
+  // owl baker (amber-brown, navy apron, white hat: not Pip) at the counter with a mixing bowl.
+  bakery: () =>
+    `<defs><linearGradient id="mbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c4"/><stop offset="1" stop-color="#e7cfa3"/></linearGradient><linearGradient id="mbNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1d2e"/><stop offset="1" stop-color="#17324d"/></linearGradient></defs>` +
+    `<rect width="480" height="270" fill="url(#mbWall)"/>` +
+    `<rect x="170" y="26" width="150" height="96" rx="6" fill="#5e3b26"/><rect x="178" y="34" width="134" height="80" rx="3" fill="url(#mbNight)"/><path d="M245 34v80M178 74h134" stroke="#5e3b26" stroke-width="5"/>` +
+    [[194, 48], [226, 60], [270, 44], [296, 92], [204, 98]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff3d6"/>`).join("") +
+    `<circle cx="282" cy="58" r="13" fill="#fff3d6"/><circle cx="288" cy="54" r="12" fill="#17324d" opacity=".9"/>` +
+    `<rect x="20" y="70" width="110" height="8" fill="#8a5a3b"/><rect x="20" y="120" width="110" height="8" fill="#8a5a3b"/>` +
+    `<path d="M30 70q0-16 18-16t18 16zM74 70q0-14 16-14t16 14z" fill="#c98a3e"/><circle cx="44" cy="112" r="8" fill="#c98a3e"/><circle cx="64" cy="112" r="8" fill="#d9a35a"/><path d="M90 120q0-12 14-12t14 12z" fill="#c98a3e"/>` +
+    `<rect x="356" y="96" width="104" height="110" rx="10" fill="#17324d"/><rect x="368" y="128" width="80" height="58" rx="6" fill="#ffb84d"/><rect x="368" y="128" width="80" height="58" rx="6" fill="none" stroke="#0c1d2e" stroke-width="4"/>` +
+    [376, 392, 408].map((x, i) => `<circle cx="${x}" cy="112" r="5" fill="${i < 2 ? "#f2c15b" : "#3a4b5c"}"/>`).join("") +
+    `<rect x="0" y="206" width="480" height="64" fill="#8a5a3b"/><rect x="0" y="196" width="480" height="14" fill="#a8744d"/>` +
+    `<path d="M112 196h56l-6 -26h-44z" fill="#1fa6a2"/><ellipse cx="140" cy="170" rx="22" ry="6" fill="#f1dcb0"/><path d="M152 150l-8 22" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>` +
+    `<ellipse cx="250" cy="194" rx="30" ry="7" fill="#f1dcb0"/>` +
+    `<g transform="translate(250 150)"><ellipse cx="0" cy="12" rx="30" ry="34" fill="#a8744d"/><ellipse cx="0" cy="22" rx="18" ry="22" fill="#f3e3c4"/><path d="M-18 4h36v40h-36z" fill="#17324d" opacity=".95"/>` +
+    `<circle cx="-11" cy="-10" r="10" fill="#fffdf8"/><circle cx="11" cy="-10" r="10" fill="#fffdf8"/><path d="M-18 -10q7 4 14 0M4 -10q7 4 14 0" stroke="#24323f" stroke-width="2.6" fill="none" stroke-linecap="round"/>` +
+    `<path d="M-4 -2l4 7 4-7z" fill="#e0962c"/><path d="M-26 -22l8 6-2-12zM26 -22l-8 6 2-12z" fill="#8a5a3b"/><rect x="-16" y="-44" width="32" height="18" rx="6" fill="#fffdf8"/><ellipse cx="0" cy="-46" rx="20" ry="9" fill="#fffdf8"/></g>`,
   quest: () =>
     rect(
       0,

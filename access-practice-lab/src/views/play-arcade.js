@@ -22,6 +22,7 @@ export function expandArcadeShelf(id) {
 const EARLY_QUICK = [
   "lantern-harbor",
   "tidepool-twins",
+  "moonlight-bakery",
   "match-mania",
   "word-bingo",
   "word-search-adventure",
