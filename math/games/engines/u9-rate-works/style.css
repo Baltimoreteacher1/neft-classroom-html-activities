@@ -203,6 +203,9 @@ html.rw-reduced *, html.rw-reduced *::before { animation: none !important; trans
   .rw-stage { min-height: 300px; height: 42vh; }
   .rw-panel { max-height: none; }
   .rw-vis { grid-template-columns: 1fr; }
+  /* Keep the whole machine and its caption above Inés's bubble on short stages. */
+  .rw-flat { padding: 12px 12px 118px; }
+  .rw-flat-svg { max-height: calc(max(300px, 42vh) - 184px); }
 }
 @media (max-width: 420px) {
   .rw-top { padding: 6px 10px; gap: 8px; }

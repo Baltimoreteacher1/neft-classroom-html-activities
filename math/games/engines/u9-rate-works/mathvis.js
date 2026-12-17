@@ -86,13 +86,54 @@ export function graphSVG(machineId, rows, opts = {}) {
       `<text class="tl" x="${px(xMax) - 4}" y="${py(opts.target) - 6}" text-anchor="end">order: ${opts.target} ${esc(m.y.short)}</text>`,
     );
   }
-  for (const [x, y, tag] of rows) {
-    const cls = tag === "run" ? "pt run" : "pt";
-    const lx = px(x) + (px(x) > W - 90 ? -8 : 8);
-    const anchor = px(x) > W - 90 ? "end" : "start";
-    parts.push(`<circle class="${cls}" cx="${px(x)}" cy="${py(y)}" r="5.5"/>`);
-    parts.push(`<text class="pl" x="${lx}" y="${py(y) - 8}" text-anchor="${anchor}">(${x}, ${y})</text>`);
+  // Point labels: try spots around each point and keep the first one that
+  // touches no point, no earlier label, the order line's label or the frame.
+  const R_PT = 7;
+  const pts = rows.map(([x, y]) => [px(x), py(y)]);
+  const taken = [];
+  if (opts.target) {
+    const tw = (`order: ${opts.target} ${m.y.short}`.length * 6.3) | 0;
+    taken.push([px(xMax) - 4 - tw, py(opts.target) - 18, px(xMax) - 4, py(opts.target) - 2]);
   }
+  const hits = (b) =>
+    b[0] < L + 2 ||
+    b[2] > W - 2 ||
+    b[1] < 2 ||
+    b[3] > py(0) - 2 ||
+    pts.some(([cx, cy]) => cx + R_PT > b[0] && cx - R_PT < b[2] && cy + R_PT > b[1] && cy - R_PT < b[3]) ||
+    taken.some((t) => t[0] < b[2] && t[2] > b[0] && t[1] < b[3] && t[3] > b[1]);
+  const labels = [];
+  rows.forEach(([x, y], i) => {
+    const [cx, cy] = pts[i];
+    const text = `(${x}, ${y})`;
+    const w = text.length * 6.3;
+    const h = 12;
+    const spots = [
+      [cx + 8, cy - 8, "start"],
+      [cx - 8, cy - 8, "end"],
+      [cx + 9, cy + 4, "start"],
+      [cx - 9, cy + 4, "end"],
+      [cx + 8, cy + 18, "start"],
+      [cx - 8, cy + 18, "end"],
+      [cx - w / 2, cy - 11, "start"],
+      [cx - w / 2, cy + 21, "start"],
+    ];
+    let pick = spots[0];
+    for (const s of spots) {
+      const x0 = s[2] === "end" ? s[0] - w : s[0];
+      const box = [x0, s[1] - h + 2, x0 + w, s[1] + 2];
+      if (!hits(box)) {
+        pick = s;
+        taken.push(box);
+        break;
+      }
+    }
+    labels.push(`<text class="pl" x="${pick[0].toFixed(1)}" y="${pick[1].toFixed(1)}" text-anchor="${pick[2]}">${text}</text>`);
+  });
+  rows.forEach(([, , tag], i) => {
+    parts.push(`<circle class="${tag === "run" ? "pt run" : "pt"}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="5.5"/>`);
+  });
+  parts.push(...labels);
   const desc = `Graph of ${m.y.short} against ${m.x.short}. Points: ${rows.map(([x, y]) => `(${x}, ${y})`).join(", ")}.${
     opts.target ? ` A dashed line marks the order of ${opts.target} ${m.y.short}.` : ""
   }`;
