@@ -25,7 +25,7 @@ import { HOME_PICKER, HOME_SUBJECTS } from "./language-page-home.js";
 import { LAB_SEO } from "./language-page-lab-seo.js";
 import { studioLabHtml } from "./language-page-studios.js";
 import { LIVE_LANGUAGES } from "./language-registry.js";
-import { isFrontPath } from "./lp-front.js";
+import { frontRoute, isFrontPath } from "./lp-front.js";
 import { LP_SITEMAP } from "./lp-routes.js";
 import { isTeacherSurface } from "./teacher-surface.js";
 
@@ -306,9 +306,12 @@ export function movedToLanguagePage(url) {
   if (url.hostname !== LEGACY_HOST || url.searchParams.get("stay") === "1") return null;
   const p = url.pathname.toLowerCase();
   if (!MOVED_BASES.some((base) => p === base || p.startsWith(`${base}/`))) return null;
-  if (MOVED_EXCEPT.has(p.replace(/\/$/, ""))) return null;
+  if (MOVED_EXCEPT.has(p.replace(/\/+$/, ""))) return null;
   if (/\.[a-z0-9]+$/.test(p) && !p.endsWith(".html")) return null;
   if (!servesOnLabHost(url.pathname)) return null;
+  // The front layer answers only the pages it lists and sends any other /access-guide/... path back to eduwonderlab.com:
+  // moving one of those would loop between the two hosts.
+  if (isFrontPath(p) && ["missing", "next"].includes(frontRoute(url.pathname).kind)) return null;
   return {
     kind: "redirect",
     status: 302,

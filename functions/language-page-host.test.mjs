@@ -427,6 +427,12 @@ await t("eduwonderlab.com keeps its own pages, Move my progress, lab files and t
   for (const path of [
     "/access-practice-lab/move",
     "/access-practice-lab/move/",
+    "/access-practice-lab/move//",
+    "/access-practice-lab/app-shell//",
+    // The front layer sends these back to eduwonderlab.com, so moving them would loop.
+    "/access-guide/index.html",
+    "/access-guide/typo/",
+    "/access-guide/families/x/",
     "/access-practice-lab/app-shell",
     "/access-practice-lab/config.json",
     "/access-practice-lab/sw.js",
