@@ -1009,7 +1009,7 @@ body:has(.lpa-bleed) {
 .lpa-door.is-student:focus-visible {
   outline-color: var(--harbor-800);
 }
-/* Audience doors: balanced 4-card role row on desktop (2x2 on tablet/mobile) with Language Futures as a full-width spotlight strip below. */
+/* Audience doors: balanced 4-card role row on desktop (2x2 on tablet, one per row on phones) with Language Futures as a full-width spotlight strip below. */
 .lpa-door-item.is-future-language {
   grid-column: 1 / -1;
   flex-direction: column;
@@ -1151,26 +1151,13 @@ body:has(.lpa-bleed) {
   .lpa-hero::after {
     display: none;
   }
+  /* one card per row: two columns left about 100px for text, so it wrapped every two or three words */
   .lpa-doors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: auto;
     gap: var(--s-2);
   }
   .lpa-door {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-  .lpa-door.is-future-language {
     grid-template-columns: minmax(5.5rem, 30%) minmax(0, 1fr);
-    grid-template-rows: 1fr;
-  }
-  .lpa-door.is-future-language .lpa-door-art {
-    aspect-ratio: auto;
-    min-block-size: 100%;
-  }
-  .lpa-door-art {
-    aspect-ratio: 16 / 10;
-    min-block-size: 0;
   }
   .lpa-door-art img {
     object-position: 50% 50%;

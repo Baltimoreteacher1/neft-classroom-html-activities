@@ -265,6 +265,19 @@
 }
 
 @media screen and (max-width: 560px) {
+  /* label, badge and arrow share the first line; the skill names get the full width below */
+  html:root body.cx-compact details.cx-fold > summary {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  html:root body.cx-compact details.cx-fold > summary > .cx-badge,
+  html:root body.cx-compact details.cx-fold > summary::after {
+    order: 1;
+  }
+  html:root body.cx-compact details.cx-fold > summary > .cx-sub {
+    flex: 1 0 100%;
+    order: 2;
+  }
   html:root body.cx-compact .choice-stack.cx-grid:not(.cx-grid-tight) {
     grid-template-columns: 1fr;
   }
