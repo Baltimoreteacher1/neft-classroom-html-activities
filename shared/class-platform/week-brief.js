@@ -174,7 +174,14 @@ function nextActivity(unitId, unit, domain, assignments) {
  *           board?:object|null, units?:Record<string,object> }} input
  *   units[id] = { title, misconception:{pattern, redirect}|null, provenance:"draft"|"authored"|"reviewed", activities:[{title, domain}] }
  */
-export function buildDashboard({ now, students = [], settings = {}, board = null, units = {} }) {
+export function buildDashboard({
+  now,
+  students = [],
+  settings = {},
+  board = null,
+  units = {},
+  goal: served = null,
+}) {
   const released = (settings.assignments || []).filter((a) => a.draft !== true);
   const slots = buildSlots({ students, assignments: released, board, units, now });
   const finished = slots.filter((x) => x.finished).length;
@@ -215,10 +222,13 @@ export function buildDashboard({ now, students = [], settings = {}, board = null
   const avgDays = students.length
     ? Math.round((10 * rows.reduce((n, r) => n + r.weekDays, 0)) / students.length) / 10
     : 0;
-  const goal = goalProgress(
-    settings.goal,
-    students.map((s) => s.summary),
-  );
+  // The server's own total when the roster carries one: a quest's per-student counts never reach the browser.
+  const goal =
+    served ||
+    goalProgress(
+      settings.goal,
+      students.map((s) => s.summary),
+    );
   const overall = { assigned: slots.length, finished, percent: percent(finished, slots.length) };
 
   const weak = weakestDomain(byDomain, practice);

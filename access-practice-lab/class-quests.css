@@ -1,0 +1,65 @@
+/* Class Quest: the harbor panel on My class, and the big screen (/class/quest). Loaded by src/class-quests/*.js only.
+   Colors and timings come from src/engage/tokens.js (--eg-*). */
+.eg-burst { position: fixed; z-index: 60; pointer-events: none; }
+.eg-burst i { position: absolute; width: 12px; height: 12px; border-radius: 4px; }
+.cq { overflow: hidden; margin-bottom: 1rem; border-radius: 22px; color: #fff; background: #0b2339; }
+.cq-scene { display: block; width: 100%; height: auto; border: 0; border-radius: 0; }
+.cq-info { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.5rem 1.5rem; padding: 1rem 1.4rem 1.25rem; }
+.cq :is(h1, h2) { margin: 0; color: #fff; font-size: 1.6rem; line-height: 1.15; overflow-wrap: anywhere; }
+.cq p { max-width: none; margin: 0; color: #fff; }
+.cq-kicker { font-weight: 600; } .cq .cq-kicker { color: #bfe1ee; margin-bottom: 0.15rem; }
+.cq-count { font-size: 1.125rem; text-align: right; } .cq-count strong { font-size: 2.5rem; line-height: 1; color: #ffd75e; font-variant-numeric: tabular-nums; }
+.cq-meter { grid-column: 1 / -1; position: relative; height: 26px; margin: 0.35rem 16px 1.9rem 0; border-radius: 13px; background: #234867; box-shadow: inset 0 3px 0 #16324b; }
+.cq-fill { position: absolute; inset: 0 auto 0 0; border-radius: 13px; background: linear-gradient(#ffd75e, #e59a1c); box-shadow: inset 0 -5px 0 #b9720c; }
+.cq-mark { position: absolute; top: 50%; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #bfe1ee; background: #0b2339; transform: translate(-50%, -50%); }
+.cq-mark svg { width: 22px; height: 22px; visibility: hidden; stroke-width: 3.5; } .cq-mark b { position: absolute; top: 100%; margin-top: 4px; font-size: 1rem; font-weight: 600; }
+.cq-mark.is-in { background: var(--eg-right); border-color: #fff; } .cq-mark.is-in svg { visibility: visible; }
+.cq-next { font-size: 1.1875rem; font-weight: 700; align-self: center; }
+.cq-do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; } .cq-do [hidden] { display: none; }
+.cq :focus-visible { outline: 3px solid #ffd75e; outline-offset: 3px; }
+
+/* the picture: a part not earned yet is a chalk sketch */
+.cq-part * { transition: fill var(--eg-time-reveal), stroke var(--eg-time-reveal); }
+.cq-part:not(.is-in) { opacity: 0.8; }
+.cq-part:not(.is-in) :is(path, circle) { fill: rgb(255 255 255 / 0.1); stroke: #fff; stroke-width: 1.8; stroke-dasharray: 4 5; stroke-linecap: round; }
+.cq-scene:not(.is-done) .cq-beam { display: none; }
+.cq-win { fill: #2f6f9f; } .cq-lamp { fill: #dfeaf2; }
+.cq-buoy-top { fill: #fff; } .cq-buoy-flag { fill: #cfdbe6; } .cq-buoy.is-in .cq-buoy-top { fill: #f2b632; } .cq-buoy.is-in .cq-buoy-flag { fill: #7fe0b0; }
+.cq-dusk, .cq-stars, .cq-party { opacity: 0; transition: opacity 1200ms; }
+.is-done .cq-dusk, .is-done .cq-stars, .is-done .cq-party { opacity: 1; } .is-done .cq-day { opacity: 0; }
+.is-done :is(.cq-win, .cq-lamp) { fill: #ffe38a; }
+.cq-bob, .cq-float, .cq-lantern, .cq-fire { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-motion="reduce"]) :is(.cq-boat, .is-in) .cq-bob { animation: cqBob 3.4s ease-in-out infinite alternate; }
+  html:not([data-a11y-motion="reduce"]) .is-in .cq-float { animation: cqFloat 6s ease-in-out infinite alternate; }
+  html:not([data-a11y-motion="reduce"]) .cq-cloud { animation: cqDrift 24s ease-in-out infinite alternate; }
+  html:not([data-a11y-motion="reduce"]) .cq-waves { animation: cqDrift 5s ease-in-out infinite alternate; }
+  html:not([data-a11y-motion="reduce"]) .is-party .cq-fire { animation: cqFire 1400ms var(--eg-ease-out) 2 backwards; }
+  html:not([data-a11y-motion="reduce"]) .is-party .cq-lantern { animation: cqRise 4200ms var(--eg-ease-out) backwards; }
+}
+@media (prefers-reduced-motion: reduce) { .cq-part *, .cq-dusk, .cq-stars, .cq-party { transition: none; } }
+@keyframes cqBob { from { transform: rotate(-2.5deg) translateY(2px); } to { transform: rotate(2.5deg) translateY(-3px); } }
+@keyframes cqFloat { from { transform: translate(-10px, 6px); } to { transform: translate(14px, -10px); } }
+@keyframes cqDrift { from { transform: translateX(-12px); } to { transform: translateX(16px); } }
+@keyframes cqFire { 0% { transform: scale(0.1); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes cqRise { from { transform: translateY(170px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* the big screen: the page is only the quest */
+html[data-cq-screen] body > :is(header, footer, #labLangBanner), html[data-cq-screen] #app > :not(.cq-screen) { display: none; }
+html[data-cq-screen] #app { max-width: none; margin: 0; padding: 0; }
+html[data-cq-screen] body { background: #0b2339; }
+.cq-screen { position: relative; min-height: 100dvh; background: #0b2339; }
+.cq-bar { position: absolute; z-index: 3; top: 1rem; left: 1rem; right: 1rem; display: flex; gap: 0.6rem; }
+.cq-wait { margin: 0; padding: 38vh 8vw 0; color: #fff; text-align: center; font-size: clamp(1.75rem, 4vw, 3.5rem); }
+.cq.is-big { margin: 0; display: flex; flex-direction: column; min-height: 100dvh; border-radius: 0; }
+.is-big .cq-stage { flex: 1; min-height: 0; position: relative; } .is-big .cq-scene { position: absolute; inset: 0; height: 100%; }
+.is-big .cq-info { padding: 1.4vw 3vw 1.8vw; gap: 0.6vw 3vw; }
+.is-big h1 { font-size: clamp(1.75rem, 3.6vw, 4.5rem); } .is-big .cq-kicker { font-size: clamp(1rem, 1.6vw, 2rem); }
+.is-big .cq-count { font-size: clamp(1.125rem, 2.1vw, 2.75rem); } .is-big .cq-count strong { font-size: clamp(3rem, 6vw, 8rem); }
+.is-big .cq-meter { height: clamp(26px, 2.6vw, 48px); border-radius: 30px; margin: 0.8vw 2.4vw clamp(2rem, 3.4vw, 4.5rem) 0; } .is-big .cq-fill { border-radius: 30px; }
+.is-big .cq-mark { width: clamp(36px, 3.8vw, 72px); height: clamp(36px, 3.8vw, 72px); } .is-big .cq-mark svg { width: 60%; height: 60%; } .is-big .cq-mark b { font-size: clamp(1rem, 1.5vw, 2rem); }
+.is-big .cq-next { font-size: clamp(1.25rem, 2.4vw, 3rem); }
+@media (max-width: 620px) {
+  .cq-info { grid-template-columns: 1fr; padding: 0.9rem 1rem 1.1rem; } .cq-count { text-align: left; } .cq-do { justify-content: flex-start; }
+  .is-big .cq-stage { min-height: 46vh; } .is-big .cq-meter { margin-right: 26px; }
+}

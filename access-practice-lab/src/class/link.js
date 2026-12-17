@@ -13,7 +13,9 @@ import {
   studentApi,
 } from "../../../shared/class-platform/client.js";
 import { KEY_USES } from "../../../shared/class-platform/contract.js";
+import { questCounts, setQuest } from "../class-quests/counts.js";
 import { loadLedger } from "../lang/ledger.js";
+import { PLAY_KEY } from "../quick-builder/names.js";
 import { allRecords, isActivityComplete, practiceDays, PREFIX, importProgressData } from "../store.js";
 import { safeJson, storage } from "../util.js";
 import { explainDone } from "./assign-explain.js";
@@ -84,6 +86,7 @@ export function languageSummary({ assignmentIds = [], now = Date.now() } = {}) {
     assignmentsDone: [...done].slice(0, 60),
     weekEvidence: Math.min(100_000, weekEvidence),
     weekDays: Math.min(7, weekDays),
+    ...questCounts(),
     ...(lastActivity ? { lastActivity: Math.floor(lastActivity) } : {}),
   };
 }
@@ -97,9 +100,13 @@ export const setAssignments = (list) => {
   assignments = Array.isArray(list) ? list : [];
   saveAssignments(loadLink()?.code, assignments, storage);
 };
+/** The class goal from /info. A new quest asks the next sync to send this device's counts for its week. */
+export function setClassQuest(goal) {
+  if (setQuest(goal)) sync?.markDirty();
+}
 /** The assignments last seen for this device's class: live copy first, then the saved one. */
 export const currentAssignments = () => (assignments.length ? assignments : loadAssignments(loadLink()?.code, storage));
-const isProgressKey = (key) => key.startsWith(`${PREFIX}:`);
+const isProgressKey = (key) => key.startsWith(`${PREFIX}:`) || key === PLAY_KEY;
 
 /**
  * Start (or return) the sync loop for the linked class. The class copy is MERGED into this device through the lab's
@@ -147,7 +154,10 @@ export async function bootClassSync(fetchImpl = (...a) => fetch(...a)) {
   const link = loadLink();
   if (!link) return null;
   const info = await classInfo(link.code, fetchImpl);
-  if (info.ok) setAssignments(info.assignments);
+  if (info.ok) {
+    setAssignments(info.assignments);
+    setClassQuest(info.goal);
+  }
   refreshClassSupport(link, fetchImpl);
   const running = startSync({ fetchImpl });
   running.pull();

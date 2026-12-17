@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import test from "node:test";
+import { cssVars } from "../access-practice-lab/src/engage/tokens.js";
 import { REPO_ROOT } from "./lib/access-lab-content.mjs";
 
 const LAB = join(REPO_ROOT, "access-practice-lab");
@@ -70,6 +71,8 @@ test("every CSS custom property the lab reads is defined somewhere in the lab st
     .map(read)
     .join("\n");
   for (const m of inline.matchAll(/(--[a-z0-9-]+)\s*:/gi)) defined.add(m[1]);
+  // The engagement tokens are written on <html> by applyTokens(), so their names come from the token file itself.
+  for (const [name] of cssVars()) defined.add(name);
   const undefinedVars = new Set();
   for (const m of text.matchAll(/var\(\s*(--[a-z0-9-]+)\s*(?:,[^)]*)?\)/gi))
     if (!defined.has(m[1]) && !/var\(\s*--[a-z0-9-]+\s*,/.test(m[0])) undefinedVars.add(m[1]);

@@ -5,7 +5,8 @@
 // Auth: creating a class needs the site teacher key (kept for this tab only); each class also has its own passcode,
 // remembered on this device, so a projector or phone can reopen one class without the site key.
 import { createTeacherClient } from "../../../shared/class-platform/client.js";
-import { goalProgress, joinUrl } from "../../../shared/class-platform/contract.js";
+import { engageFlags } from "../engage/flags.js";
+import { isQuest, joinUrl } from "../../../shared/class-platform/contract.js";
 import { qrSvg } from "../../../shared/qr/qr-code.mjs";
 import { BAND_INFO, CONTENT_BANDS } from "../bands.js";
 import { findActivity, loadIndex, loadUnits } from "../content.js";
@@ -153,6 +154,17 @@ export function mountClassPanel(root, { S = (en) => en, fetchImpl = (...a) => fe
       live.textContent = res.ok ? (coachToggle.checked ? S("The writing coach is available to this class.", "El asesor de escritura está disponible para esta clase.") : S("The writing coach is turned off for this class.", "El asesor de escritura está apagado para esta clase.")) : errorText(S, res.error);
       if (!res.ok) coachToggle.checked = !coachToggle.checked;
     };
+    const questBox = el("div");
+    let quest = null;
+    const toolsBox = el("div");
+    void engageFlags().then(async (flags) => {
+      if (flags.class_quests) {
+        quest = (await import("../class-quests/quest-form.js")).mountQuestForm(questBox, { S, api, code: current.code, live, reload: () => loadRoster() });
+        if (roster) quest.update(roster);
+      }
+      if (flags.quick_builder)
+        toolsBox.append(el("section", { class: "cls-card" }, el("h4", {}, S("Quick Builder", "Creador rápido")), el("p", {}, S("Turn your own word list into four games.", "Convierte tu lista de palabras en cuatro juegos.")), el("a", { class: "btn", href: `${BASE}/quick-builder` }, S("Open Quick Builder", "Abrir el Creador rápido"))));
+    });
     const booksBox = el("div");
     const libraryBox = el("div");
     const header = el(
@@ -177,6 +189,7 @@ export function mountClassPanel(root, { S = (en) => en, fetchImpl = (...a) => fe
           el("thead", {}, el("tr", {}, ["Nickname|Apodo", "Last seen|Visto por última vez", "Evidence this week|Evidencia esta semana", "Days|Días", "Assigned done|Tareas hechas", ""].map((h) => el("th", { scope: "col" }, h ? S(...h.split("|")) : "")))),
           rosterBody)),
       el("section", { class: "cls-card", hidden: "" }, el("h4", {}, S("This week", "Esta semana")), briefBox),
+      questBox,
       cards.node,
       el("section", { class: "cls-card" }, el("h4", {}, S("Class heat map", "Mapa de calor de la clase")), heatBox),
       el("section", { class: "cls-card" }, el("h4", {}, S("Student details and starting support", "Detalles del estudiante y apoyo inicial")), supportBox),
@@ -188,6 +201,7 @@ export function mountClassPanel(root, { S = (en) => en, fetchImpl = (...a) => fe
       el("section", { class: "cls-card" }, el("h4", {}, S("Book Studio writing coach (AI)", "Asesor de escritura de Book Studio (IA)")),
         el("p", { class: "fine" }, S("When on, a student can choose to send the words of one page or sentence to this site's coach, which only asks questions and suggests words. It never writes for them and nothing is kept.", "Si está activado, un estudiante puede enviar las palabras de una página u oración al asesor de este sitio, que solo hace preguntas y sugiere palabras. Nunca escribe por el estudiante y no se guarda nada.")),
         el("label", { for: "ctAiCoach", class: "row-actions" }, coachToggle, S("Allow the writing coach in Book Studio", "Permitir el asesor de escritura en Book Studio"))),
+      toolsBox,
       el("section", { class: "cls-card" }, el("h4", {}, S("Live class quiz", "Cuestionario de clase en vivo")), quizBox),
       el("section", { class: "cls-card" }, el("h4", {}, S("Recordings and voice notes", "Grabaciones y notas de voz")), notesBox),
       socialBox,
@@ -225,8 +239,9 @@ export function mountClassPanel(root, { S = (en) => en, fetchImpl = (...a) => fe
         return el("tr", {}, el("th", { scope: "row" }, s.alias), el("td", {}, seenText(S, s.lastSeen, now)), el("td", {}, String(sum.weekEvidence ?? 0)), el("td", {}, String(sum.weekDays ?? 0)), el("td", {}, ids.length ? `${(sum.assignmentsDone || []).filter((id) => ids.includes(id)).length}/${ids.length}` : "—"),
           el("td", {}, el("button", { type: "button", class: "btn small ghost", onclick: async () => { const r = await api.resetStudent(s.studentId); if (r.ok) cards.setKey(s.studentId, r.studentKey); live.textContent = r.ok ? S(`New student key for ${s.alias}: ${r.studentKey}`, `Nueva clave de estudiante para ${s.alias}: ${r.studentKey}`) : errorText(S, r.error); } }, S("Reset key", "Restablecer clave"))));
       }) : [el("tr", {}, el("td", { colspan: "6" }, S("No students yet. Share the class code, link or QR.", "Todavía no hay estudiantes. Comparte el código, el enlace o el QR.")))]));
-      const goal = goalProgress(res.settings?.goal, res.students.map((s) => s.docs?.language?.summary));
-      goalLine.textContent = goal ? S(`Class goal: ${goal.value} of ${goal.target} ${goal.label || ""}`, `Meta de la clase: ${goal.value} de ${goal.target} ${goal.label || ""}`) : "";
+      const goal = res.goal; // worked out by the server: a quest's per-student counts never reach this page
+      quest?.update(res);
+      goalLine.textContent = goal && !isQuest(goal) ? S(`Class goal: ${goal.value} of ${goal.target} ${goal.label || ""}`, `Meta de la clase: ${goal.value} de ${goal.target} ${goal.label || ""}`) : "";
       drawAssignments();
       drawLibrary();
     };

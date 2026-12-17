@@ -1096,9 +1096,9 @@ const registry = {
     {
       key: "quick_builder",
       description:
-        "Teacher quick builder: a pasted word list becomes a Word Jeopardy board, mystery words, a word search and word-tile sentences after the teacher reviews every definition. Saved to the teacher's class and shared by link. Holds no student data. Off: the builder is not shown and no new set can be saved.",
+        "Teacher quick builder: a pasted word list becomes a Word Jeopardy board, mystery words, a word search and word-tile sentences after the teacher reviews every definition. Device only: sets are kept in this browser, downloaded and opened as a file, or shared by a link that carries the whole set after the # mark, which no browser sends to a server. Holds no student data. Off: the builder and the student set page are not shown.",
       teacherTest:
-        "With ?pilot=pilot-builder, paste six words, leave one definition empty and confirm the builder asks for it and will not publish until it is filled.",
+        "With ?pilot=pilot-builder, paste six words, leave one definition empty and confirm the builder asks for it and will not share until it is filled and every definition is marked as checked. Then copy the student link and open it in a private window.",
       owner: "engage",
       default: false,
       removalDate: "2027-06-30",

@@ -86,12 +86,12 @@ export function enterpriseHudHTML({ g, I, band, session, progress, fsmState, pau
 }
 
 /** The frame around a playing game. */
-export function frameHTML({ g, I, band, session, content, stage, progress, fsmState, paused = false }) {
+export function frameHTML({ g, I, band, session, content, stage, progress, fsmState, paused = false, back = null }) {
   const ob = g.obj[band];
   const canonicalState = fsmState || toFSMState(session.phase, { isWeakSpotReplay: Boolean(session.weakSpotReplay) });
   return html`<div class="gs gs-${g.id} gs-band-${band}" data-game="${g.id}" data-support="${session.support}" data-phase="${session.phase}" data-fsm-state="${canonicalState}">
     <header class="gs-top">
-      <nav class="crumbs" aria-label="${I.S("Breadcrumb", "Ruta de navegación")}"><ol><li><a href="${BASE}/?grades=${band}">${I.S("Home", "Inicio")}</a></li><li><a href="${BASE}/games?grades=${band}">${I.T("Language Game Studio", "Estudio de juegos de lenguaje")}</a></li><li><span aria-current="page">${pair(I, g.title)}</span></li></ol></nav>
+      <nav class="crumbs" aria-label="${I.S("Breadcrumb", "Ruta de navegación")}"><ol><li><a href="${BASE}/?grades=${band}">${I.S("Home", "Inicio")}</a></li>${back ? html`<li><a href="${back.href}">${back.label}</a></li>` : html`<li><a href="${BASE}/games?grades=${band}">${I.T("Language Game Studio", "Estudio de juegos de lenguaje")}</a></li>`}<li><span aria-current="page">${pair(I, g.title)}</span></li></ol></nav>
       <div class="gs-top-right">
         <span class="gs-progress-t" aria-hidden="true">${progress.done}/${progress.total}</span>
         <span class="gs-progress-label">${I.T(`${progress.done} of ${progress.total} challenges complete`, `${progress.done} de ${progress.total} retos completados`)}</span>

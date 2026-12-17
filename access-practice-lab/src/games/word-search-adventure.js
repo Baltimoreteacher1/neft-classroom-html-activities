@@ -4,6 +4,8 @@
 // Enter/Space on a roving-tabindex role="grid"); either order works. Each found word uncovers a piece of the
 // theme scene and shows its meaning, an example sentence and a Spanish gloss (env.sup.gloss).
 //
+// A teacher's Quick Set (src/quick-builder/content.js) may leave out `pic` and `context`; its words carry `show`, the
+// spelling with accents, and `tip`, the first hint when there is no sentence.
 // Grids are placed with env.rng at init and stored in state, so a reload resumes the same puzzle.
 // Evidence: one judge() per clue decision. A straight-line selection that does not spell the clue's word is a miss
 // (first -> hint + revise, second -> the word is marked in the grid). Taps that are not a straight line are
@@ -127,7 +129,7 @@ function sceneHTML(s, I) {
       return html`<li
         class="ws-piece${open ? " is-open" : ""}${now ? " is-now" : ""}${open && w.rs.status === "revealed" ? " is-revealed" : ""}${s.fx === w.id ? " is-fresh" : ""}"
       >
-        <span class="ws-piece-pic" aria-hidden="true">${open ? w.pic : "?"}</span>
+        <span class="ws-piece-pic" aria-hidden="true">${open ? w.pic || w.word[0] : "?"}</span>
         <span class="ws-piece-w"
           >${open ? html`${w.rs.status === "right" ? html`<span aria-hidden="true">✓ </span>` : ""}${w.word}` : now ? I.T("Clue now", "Pista actual") : I.T("Hidden", "Escondida")}</span
         >
@@ -138,21 +140,21 @@ function sceneHTML(s, I) {
 
 function foundCard(w, env) {
   const I = env.I;
-  const lower = w.word.toLowerCase();
+  const lower = w.show || w.word.toLowerCase();
   return html`<section
     class="ws-card"
     aria-label="${I.S(`Word card: ${w.word}`, `Tarjeta de la palabra: ${w.word}`)}"
   >
     <div class="ws-card-head">
-      <span class="ws-card-pic" aria-hidden="true">${w.pic}</span>
+      ${w.pic ? html`<span class="ws-card-pic" aria-hidden="true">${w.pic}</span>` : ""}
       <p class="ws-card-word" lang="en">${lower}</p>
       ${glossHTML(w.es, env)}${audioBtn(lower, I, I.S("Hear the word", "Escuchar la palabra"))}
     </div>
     <p><strong>${I.T("Meaning:", "Significado:")}</strong> ${I.T(w.clue.en, w.clue.es)}</p>
-    <p class="ws-example">
+    ${w.context ? html`<p class="ws-example">
       <strong>${I.T("Example:", "Ejemplo:")}</strong>
       <span lang="en">${w.context.en.replace("___", lower)}</span>
-    </p>
+    </p>` : ""}
   </section>`;
 }
 
@@ -186,6 +188,8 @@ export default {
             es: w.es,
             clue: w.clue,
             context: w.context,
+            ...(w.show ? { show: w.show } : {}),
+            ...(w.tip ? { tip: w.tip } : {}),
             at: placed.at[w.word].at,
             dir: placed.at[w.word].dir,
             misses: [],
@@ -229,9 +233,9 @@ export default {
     const lastPuzzle = s.p + 1 === s.puzzles.length;
     const stars = s.puzzles.flatMap((x) => x.words).filter(firstTry).length;
     const dirs = DIR_WORDS[s.band] || DIR_WORDS["3-5"];
-    const blank = w.context.en.split("___");
+    const blank = w.context?.en.split("___");
     const hints = [
-      html`<span lang="en"
+      !blank ? I.T(w.tip.en, w.tip.es) : html`<span lang="en"
           >${blank[0]}<span
             class="ws-blank"
             role="img"
@@ -272,8 +276,7 @@ export default {
     >
       <header class="ws-top">
         <p class="ws-theme">
-          <span class="ws-theme-pic" aria-hidden="true">${P.pic}</span
-          ><span>${I.T(P.title.en, P.title.es)}</span
+          ${P.pic ? html`<span class="ws-theme-pic" aria-hidden="true">${P.pic}</span>` : ""}<span>${I.T(P.title.en, P.title.es)}</span
           ><span class="ws-theme-n"
             >${I.T(`Puzzle ${s.p + 1} of ${s.puzzles.length}`, `Sopa ${s.p + 1} de ${s.puzzles.length}`)}</span
           >

@@ -139,6 +139,13 @@ export const SUMMARY_FIELDS = Object.freeze({
     weekEvidence: (v) => intIn(v, 0, 100_000),
     weekDays: (v) => intIn(v, 0, 7),
     lastActivity: (v) => intIn(v, 0, 9_999_999_999_999),
+    // Class Quest counts for one week. Counts only; taken out of every reply that names a learner.
+    quest: (v) =>
+      isPlain(v) &&
+      isMonday(v.week) &&
+      Object.entries(v).every(
+        ([k, n]) => k === "week" || (QUEST_KINDS.includes(k) && intIn(n, 0, QUEST_CAP)),
+      ),
     // Key Language Use x domain counts from the lab's ledger: { Narrate: { writing: 3 }, ... }. Counts only.
     byUse: (v) =>
       isPlain(v) &&
@@ -191,15 +198,43 @@ export const lwwAccepts = (storedUpdatedAt, incomingUpdatedAt) =>
 /* ── class settings: community goal + assignments ─────────────────────────── */
 
 export const GOAL_METRICS = Object.freeze(["mastered-skills", "independent-correct", "evidence"]);
+/**
+ * Class Quests: a class goal of one of these kinds, for one named week (its Monday). A learner's device sends its own
+ * counts for that week only (summary.quest); everything that leaves the server toward a learner or the big screen is
+ * the class total.
+ */
+export const QUEST_KINDS = Object.freeze(["activities", "spoken", "texts", "words"]);
+/** The most one learner can add to each kind in a week, so one device cannot finish the quest for the class. */
+export const QUEST_CAP = 200;
+export const QUEST_STEPS = Object.freeze([25, 50, 75, 100]);
+export const isQuest = (goal) => Boolean(goal) && QUEST_KINDS.includes(goal.metric);
+export const isMonday = (v) => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v && d.getUTCDay() === 1;
+};
+/** A stored summary without the learner's quest counts. */
+export const withoutQuest = ({ quest, ...summary } = {}) => summary;
 
 export function validateSettings(raw, app) {
   if (!raw || typeof raw !== "object") return { ok: false, error: "invalid-settings" };
   const out = {};
+  if (raw.goal === null) out.goal = null; // clears the goal
   if (raw.goal != null) {
     const g = raw.goal;
-    if (!g || !GOAL_METRICS.includes(g.metric) || !intIn(g.target, 1, 100_000))
+    const quest = isQuest(g);
+    if (
+      !(quest ? app === "language" : GOAL_METRICS.includes(g.metric)) ||
+      !intIn(g.target, 1, 100_000)
+    )
       return { ok: false, error: "invalid-goal" };
-    out.goal = { metric: g.metric, target: g.target, label: cleanText(g.label, 60) };
+    if (quest && !isMonday(g.week)) return { ok: false, error: "invalid-goal" };
+    out.goal = {
+      metric: g.metric,
+      target: g.target,
+      label: cleanText(g.label, 60),
+      ...(quest ? { week: g.week } : {}),
+    };
   }
   if (raw.assignments != null) {
     if (!Array.isArray(raw.assignments) || raw.assignments.length > LIMITS.maxAssignments)
@@ -315,6 +350,8 @@ export function goalProgress(goal, summaries) {
       value += Array.isArray(s.mastered) ? s.mastered.length : 0;
     else if (goal.metric === "independent-correct") value += Number(s.weekIndependent) || 0;
     else if (goal.metric === "evidence") value += Number(s.weekEvidence) || 0;
+    else if (s.quest?.week === goal.week)
+      value += Math.min(QUEST_CAP, Number(s.quest?.[goal.metric]) || 0);
   }
   return {
     ...goal,

@@ -9,6 +9,8 @@ import { decorateAudio, requestPlay, toggleSlow, cleanListening } from "../lab/l
 import { recordEvent } from "../lab/store.js";
 import { updateMicPill } from "../lab/hud.js";
 import { award } from "../engagement.js";
+import { engageFlags } from "../engage/flags.js";
+import { mayTeach } from "../create/gate.js";
 import { i18nFor } from "../i18n.js";
 import { loadLedger, buildProfile, focusAreas } from "../lang/ledger.js";
 import { SUP, rng, supOf } from "../games/engine.js";
@@ -46,6 +48,13 @@ const loadModule = (name) => {
   if (!moduleCache.has(name)) moduleCache.set(name, import(`${BASE}/src/games/${name}.js`).then((m) => m.default));
   return moduleCache.get(name);
 };
+
+// A host page may play one of these games with its own content: it calls render/mount/onClick… with a ctx that carries
+//   custom: { id, content, back: { href, label }, doneHTML(I, session), read(), write(text) }
+// (src/quick-builder/play.js: a teacher's word set). Such a session starts at once, has no transfer task, ends on the
+// host's own screen and is saved only through the host's read/write, never with the studio's own games.
+const keyOf = (def, band, custom) => (custom ? `${custom.id}:${def.id}` : sessionKey(def.id, band));
+const gamesOf = (custom) => (custom ? loadGames(custom.read) : loadGames());
 
 // The router calls handlers synchronously, so what render prepared lives here.
 let LIVE = null;
@@ -110,8 +119,9 @@ function logMission(live) {
 
 function persist(live) {
   live.session.updatedAt = new Date().toISOString();
-  live.games.sessions[sessionKey(live.def.id, live.band)] = live.session;
-  saveGames(live.games);
+  live.games.sessions[keyOf(live.def, live.band, live.custom)] = live.session;
+  if (live.custom) saveGames(live.games, (_key, text) => live.custom.write(text));
+  else saveGames(live.games);
 }
 
 function finish(live, { skipped = false } = {}) {
@@ -198,18 +208,19 @@ export async function render(ctx) {
     LIVE = null;
     return { title: I.S("Game not found", "Juego no encontrado"), html: otherGamesHTML(I, band, def?.title) };
   }
-  const [content, mod] = await Promise.all([loadContent(id), loadModule(def.module)]);
-  const games = loadGames();
-  const key = sessionKey(id, band);
+  const custom = ctx.custom || null;
+  const [content, mod] = await Promise.all([custom ? custom.content : loadContent(id), loadModule(def.module)]);
+  const games = gamesOf(custom);
+  const key = keyOf(def, band, custom);
   let session = games.sessions[key] || null;
   const wanted = SUP[q.mode] ? q.mode : supportFromQuery(location.search);
-  if (!LIVE || LIVE.def.id !== id || LIVE.band !== band) {
+  if (!LIVE || LIVE.def.id !== id || LIVE.band !== band || LIVE.custom?.id !== custom?.id) {
     LIVE?.fsm?.teardown();
     // Entering a game: a finished session shows its completion screen only right after finishing; a link opens the start screen.
     if (session?.phase === "done") session = null;
     const initialSession = session || {
       ...makeSession(def, band, wanted || ctx.prefs.tiers?.[def.skill === "Integrated" ? "Reading" : def.skill] || "A", q.len === "quick" ? "quick" : "full"),
-      phase: "start",
+      phase: custom ? "play" : "start",
     };
     const prog = loadProgression();
     if (typeof document !== "undefined" && document.documentElement) {
@@ -229,6 +240,7 @@ export async function render(ctx) {
       mod,
       content,
       games,
+      custom,
       session: initialSession,
       fsm,
       awards: [],
@@ -265,6 +277,7 @@ export async function render(ctx) {
         progress: mod.progress(s.state),
         fsmState: live.fsm?.getState(),
         paused: Boolean(live.fsm?.paused),
+        back: custom?.back,
       }),
     };
   }
@@ -273,6 +286,7 @@ export async function render(ctx) {
     return { title, html: transferHTML({ g: def, I, band, session: s, spec: content.transfer[band] }) };
   }
   live.fsm?.transition(FSM_STATES.ROUND_SUMMARY);
+  if (custom) return { title, html: custom.doneHTML(I, s) };
   const path = parsePath(q.path);
   const recs = recommend(games, band, { n: 2 }).filter((r) => r.game !== id);
   const sug = suggestSupport(s.rounds, s.support);
@@ -285,7 +299,7 @@ export function mount(root, ctx) {
   if (ARC && isArcade(ctx.route.id)) { ARC.mountArcade(root, ctx, ctx.route.id); return; }
   LIVE?.cleanup?.();
   if (LIVE) LIVE.cleanup = null;
-  if (!LIVE || LIVE.session.phase !== "play" || !LIVE.session.state) { window.__ACCESS_GAMES__ = undefined; if (!LIVE) hubMount(root); return; }
+  if (!LIVE || LIVE.session.phase !== "play" || !LIVE.session.state) { window.__ACCESS_GAMES__ = undefined; if (!LIVE) hubMount(root, i18nFor(ctx)); return; }
   const stage = root.querySelector(".gs-stage");
   if (stage && LIVE.def.skill === "Listening") decorateAudio(stage, cleanListening(LIVE.session.lab), tierOfSupport(LIVE.session.support));
   stopMicWatch();
@@ -303,10 +317,20 @@ export function mount(root, ctx) {
     };
   }
 }
-function hubMount(root) {
+function hubMount(root, I) {
   const form = root.querySelector("[data-g-assign-form]");
   window.__ACCESS_GAMES__ = undefined;
+  void builderLink(root, I);
   return form;
+}
+/** Teacher devices, flag quick_builder: the way to make these games from a word list (src/quick-builder). */
+async function builderLink(root, I) {
+  if (!mayTeach() || !(await engageFlags()).quick_builder) return;
+  const h1 = root.querySelector("h1");
+  if (!h1?.isConnected || root.querySelector("[data-qb-entry]")) return;
+  const a = Object.assign(document.createElement("a"), { className: "btn btn-primary", href: `${BASE}/quick-builder`, textContent: I.S("Make games from your word list", "Crear juegos con tu lista de palabras") });
+  a.dataset.qbEntry = "";
+  h1.after(a);
 }
 let micWatch = null;
 const stopMicWatch = () => { micWatch?.(); micWatch = null; };
@@ -468,7 +492,7 @@ export function onClick(e, ctx) {
       live.fsm?.transition(FSM_STATES.PLAYING, { force: true });
       SoundEngine.unlock();
       SoundEngine.playClick();
-      delete live.games.sessions[sessionKey(live.def.id, live.band)];
+      delete live.games.sessions[keyOf(live.def, live.band, live.custom)];
       persist(live);
       live.awards = [];
       window.scrollTo({ top: 0 });

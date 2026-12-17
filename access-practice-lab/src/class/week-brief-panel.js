@@ -229,7 +229,7 @@ export function mountDashboardV2(box, { S, api, fetchImpl = (...a) => fetch(...a
       alias: s.alias,
       summary: s.docs?.language?.summary,
     }));
-    drawDashboard(box, S, buildDashboard({ now: Date.now(), students, settings, board, units }));
+    drawDashboard(box, S, buildDashboard({ now: Date.now(), students, settings, board, units, goal: roster.goal }));
   }
   return { update, unmount: () => (run += 1) };
 }

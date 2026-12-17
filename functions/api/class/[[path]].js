@@ -47,6 +47,7 @@ import {
   validateAlias,
   validateDocUpload,
   validateSettings,
+  withoutQuest,
 } from "../../../shared/class-platform/contract.js";
 import { handleActivities } from "../../_lib/class-platform/activities.js";
 import { handleAi } from "../../_lib/class-platform/ai.js";
@@ -341,7 +342,10 @@ const routes = {
       .all();
     const docs = {};
     for (const r of rows.results || [])
-      docs[r.doc] = { updatedAt: Number(r.updated_at), summary: parseJson(r.summary_json, {}) };
+      docs[r.doc] = {
+        updatedAt: Number(r.updated_at),
+        summary: withoutQuest(parseJson(r.summary_json, {})),
+      };
     const settings = settingsOf(cls);
     const classRows = await summaries(ctx.db, cls.code, cls.app);
     return {
@@ -432,7 +436,10 @@ const routes = {
     for (const d of docs) {
       const entry = byStudent.get(d.student_id);
       if (entry)
-        entry[d.doc] = { updatedAt: Number(d.updated_at), summary: parseJson(d.summary_json, {}) };
+        entry[d.doc] = {
+          updatedAt: Number(d.updated_at),
+          summary: withoutQuest(parseJson(d.summary_json, {})),
+        };
     }
     const settings = settingsOf(cls);
     return {

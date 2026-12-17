@@ -29,6 +29,10 @@ export const EARLY_VIEWS = new Set([
   "class",
   "class-quiz",
   "class-teacher",
+  "class-quest",
+  // A teacher's word list may be for Grades 2-3 (src/quick-builder).
+  "quick-builder",
+  "quick-set",
   "launch",
   "launch-studio",
   "teacher-launch",

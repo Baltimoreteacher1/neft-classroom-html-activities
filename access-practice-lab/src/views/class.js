@@ -4,7 +4,8 @@
 import { classInfo } from "../../../shared/class-platform/client.js";
 import { crumbsHTML } from "../components.js";
 import { feedbackCard, loadMyReviews } from "../class/feedback-card.js";
-import { api, languageSummary, leaveClass, loadLink, refreshClassSupport, setAssignments, startSync } from "../class/link.js";
+import { api, languageSummary, leaveClass, loadLink, refreshClassSupport, setAssignments, setClassQuest, startSync } from "../class/link.js";
+import { engageFlags } from "../engage/flags.js";
 import { assignmentBandText } from "../class/assign.js";
 import { el, errorText, statusText } from "../class/dom.js";
 import { learnerStatusRow } from "../class/assign-status-ui.js";
@@ -59,7 +60,17 @@ export function mount(root, ctx) {
   const setInfo = (next) => {
     info = next;
     setAssignments(next?.assignments);
+    setClassQuest(next?.goal);
+    void drawQuest();
   };
+  // Class Quest (flag class_quests): one node that lives through the 30 s redraws, so its picture never restarts.
+  const questHost = el("div");
+  let quest = null;
+  async function drawQuest() {
+    if (!(await engageFlags()).class_quests) return;
+    quest ||= (await import("../class-quests/panel.js")).mountQuest(questHost, { I });
+    quest.update(info?.goal, loadLink()?.code);
+  }
   const sync = () =>
     startSync({
       onStatus: (s) => {
@@ -274,6 +285,7 @@ export function mount(root, ctx) {
         el("section", { class: "cls-card cls-key", role: "alert" }, el("h2", {}, S("Write down your student key", "Anota tu clave de estudiante")), el("p", { class: "cls-keybig" }, shownKey), el("p", {}, S("Write this key down. You will not see it again. You need it to join on another device. Your teacher can give you a new one.", "Anota esta clave. No la verás otra vez. La necesitas para unirte en otro dispositivo. Tu docente puede darte una nueva.")), el("button", { type: "button", class: "btn", onclick: () => { shownKey = ""; draw(); } }, S("I wrote it down", "Ya la anoté"))),
       );
     host.append(
+      questHost,
       assignmentCards(),
       el(
         "section",

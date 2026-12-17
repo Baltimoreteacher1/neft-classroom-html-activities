@@ -186,6 +186,10 @@ const VIEW_LOADERS = {
   // Part 2 (docs/part2-integration-map.md): simulations, the experience compiler, the time machine, pathways.
   simulations: () => import("./views/simulations.js"),
   "experience-builder": () => import("./views/experience-builder.js"),
+  // A teacher's own word list as four games, kept on the device (docs/language-page/quick-builder.md).
+  "quick-builder": () => import("./quick-builder/builder.js"),
+  "quick-set": () => import("./quick-builder/play.js"),
+  "class-quest": () => import("./class-quests/big-screen.js"),
   "activity-studio": () => import("./views/activity-studio.js"),
   do: () => import("./views/do-activity.js"),
   "time-machine": () => import("./views/time-machine.js"),
@@ -295,6 +299,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "language-games") return { ...r, view: a, id: b || "", chapter: c || "" };
   // /simulations/<mission>[/<part>], /experience-builder[/<id>], /time-machine[/<tab>], /pathways/<id>[/<stage>]
   // /activity-studio[/new|/mine|/sample|/<id>] (the teacher studio) and /do/<id> (a published student activity).
+  if (a === "quick-builder" || a === "quick-set") return { ...r, view: a, id: b || "", sub: c || "" };
   if (a === "learning-path") return { ...r, view: a };
   if (a === "teacher-experience") return { ...r, view: a, id: b || "" };
   if (a === "activity-studio" || a === "do")
@@ -343,7 +348,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "captions")
     return { ...r, view: b === "teacher" ? "captions-teacher" : b === "family-message" ? "captions-family" : "captions", id: b || "" };
   if (a === "class")
-    return { ...r, view: b === "quiz" ? "class-quiz" : b === "teacher" ? "class-teacher" : "class", id: b || "" };
+    return { ...r, view: b === "quiz" ? "class-quiz" : b === "quest" ? "class-quest" : b === "teacher" ? "class-teacher" : "class", id: b || "" };
   if (a === "start")
     return {
       ...r,

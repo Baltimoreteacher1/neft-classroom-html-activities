@@ -10,6 +10,8 @@
 // Evidence: one judge() call per case, when it is cracked or after the sixth miss. rs.tries is set to the guess
 // count first, so `first` = cracked on guess 1 with no hints, `revised` = needed letter feedback to get there,
 // and six misses report ok:false. Hints: 1 part of speech + theme, 2 one letter (counted help), 3 a morpheme.
+// A teacher's Quick Set (src/quick-builder/content.js) sets `open` (any guess of the right length counts) and may leave
+// out `context`, `parts` and `frame`; its words carry `show`, the spelling with accents, and `tip`, the first hint.
 // The Spanish gloss of the word only appears after the case closes (cognates would give it away).
 import {
   audioBtn,
@@ -61,7 +63,7 @@ function submit(r, s, env) {
     r.shake = true;
     return true;
   }
-  if (!allowedFor(bandOf(env), len).has(cur)) {
+  if (!bandOf(env).open && !allowedFor(bandOf(env), len).has(cur)) {
     r.msg = say(
       `${cur} is not on this game's word list. Try another word. That did not use a guess.`,
       `${cur} no está en la lista de palabras del juego. Prueba otra palabra. No gastaste un intento.`,
@@ -134,13 +136,13 @@ function press(r, k, s, env) {
 function caseCard(r, s, env) {
   const I = env.I;
   const len = r.word.length;
-  const vocabulary = (bandOf(env).words || []).map((word) => word.word);
+  const vocabulary = (bandOf(env).words || []).map((word) => word.show || word.word.toLowerCase());
   const showPic = s.band === "3-5" && env.sup.visuals !== false && r.pic && PICS.includes(r.pic);
   const slots = Array.from({ length: len }, (_, i) => {
     const known = r.hintPos === i && r.rs.h >= 2;
     return html`<li class="mw-slot${known ? " is-known" : ""}">${known ? r.word[i] : ""}</li>`;
   });
-  const sentence = String(r.context.en).split("___");
+  const sentence = r.context ? String(r.context.en).split("___") : null;
   return html`<article class="mw-case" aria-labelledby="mw-case-t">
     <header class="mw-case-head">
       <span class="mw-case-n"
@@ -157,7 +159,7 @@ function caseCard(r, s, env) {
           <span class="mw-tag">${I.T("Meaning clue", "Pista de significado")}</span>
           ${I.T(r.clue.en, r.clue.es)}
         </p>
-        <p class="mw-context">
+        ${sentence ? html`<p class="mw-context">
           <span class="mw-tag">${I.T("In a sentence", "En una oración")}</span>
           <span lang="en"
             >${sentence[0]}<span
@@ -167,14 +169,14 @@ function caseCard(r, s, env) {
             ></span
             >${sentence[1] || ""}</span
           >${(I.mode || "en") === "en" ? "" : html`<span class="mw-context-es" lang="es">${r.context.es}</span>`}
-        </p>
-        ${audioBtn(`${r.clue.en} ${r.context.en.replace("___", "blank")}`, I, I.S("Hear the clues", "Escuchar las pistas"))}
+        </p>` : ""}
+        ${audioBtn(`${r.clue.en} ${r.context?.en.replace("___", "blank") || ""}`.trim(), I, I.S("Hear the clues", "Escuchar las pistas"))}
       </div>
     </div>
     <section class="mw-study" aria-labelledby="mw-word-bank-title">
       <h3 id="mw-word-bank-title" class="mw-mean"><span class="mw-tag">${I.T("Vocabulary word list", "Lista de vocabulario")}</span></h3>
       <ul class="mw-parts" lang="en" aria-label="${I.S("Words you can use to solve this case", "Palabras que puedes usar para resolver este caso")}">
-        ${vocabulary.map((word) => html`<li><span class="mw-part">${word.toLowerCase()}</span></li>`)}
+        ${vocabulary.map((word) => html`<li><span class="mw-part">${word}</span></li>`)}
       </ul>
     </section>
     <div class="mw-length">
@@ -188,22 +190,22 @@ function caseCard(r, s, env) {
 
 function studyCard(r, env) {
   const I = env.I;
-  const word = r.word.toLowerCase();
+  const word = r.show || r.word.toLowerCase();
   return html`<section class="mw-study" aria-label="${I.S("Word study", "Estudio de la palabra")}">
     <div class="mw-study-head">
-      <p class="mw-word">${r.word}</p>
+      <p class="mw-word">${r.show || r.word}</p>
       ${glossHTML(r.es, env)}${audioBtn(word, I, I.S("Hear the word", "Escuchar la palabra"))}${r.rs.status === "right" ? starsHTML(r.stars, I) : ""}
     </div>
     <p class="mw-mean">
       <strong>${I.T("Meaning:", "Significado:")}</strong> ${I.T(r.clue.en, r.clue.es)}
     </p>
-    <ol class="mw-parts" aria-label="${I.S("Word parts", "Partes de la palabra")}">
+    ${r.parts.length ? html`<ol class="mw-parts" aria-label="${I.S("Word parts", "Partes de la palabra")}">
       ${r.parts.map((p) => html`<li><span class="mw-part">${p.t}</span><span class="mw-part-m">${I.T(p.en, p.es)}</span></li>`)}
-    </ol>
-    <p class="mw-context">
+    </ol>` : ""}
+    ${r.context ? html`<p class="mw-context">
       <span class="mw-tag">${I.T("Back in the sentence", "De vuelta en la oración")}</span>
       ${r.context.en.replace("___", word)}
-    </p>
+    </p>` : ""}
     ${frameBox(r.frame, env, { label: I.T("Use it", "Úsala") })}
   </section>`;
 }
@@ -247,7 +249,7 @@ export default {
     const open = !settled(r.rs);
     const pos = POS[r.pos] || POS.noun;
     const hints = [
-      I.T(`It is ${pos[0]} about ${r.theme.en}.`, `Es ${pos[1]} sobre ${r.theme.es}.`),
+      r.tip ? I.T(r.tip.en, r.tip.es) : I.T(`It is ${pos[0]} about ${r.theme.en}.`, `Es ${pos[1]} sobre ${r.theme.es}.`),
       r.hintPos >= 0
         ? I.T(
             `Letter ${r.hintPos + 1} is ${r.word[r.hintPos]}.`,
