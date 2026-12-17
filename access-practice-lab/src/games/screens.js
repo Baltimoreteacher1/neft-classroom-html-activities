@@ -29,9 +29,14 @@ export const chips = (g, I, band) => html`<ul class="gs-chips" aria-label="${I.S
   <li class="gs-chip">${icon("clock")}${I.T(`about ${g.minutes} min`, `unos ${g.minutes} min`)}</li>
 </ul>`;
 
-export function supportSwitch(I, current, { name = "support", inline = false } = {}) {
-  return html`<div class="gs-support${inline ? " is-inline" : ""}" role="group" aria-label="${I.S("Support mode", "Modo de apoyo")}">
-    ${["A", "B", "C"].map((k) => html`<button type="button" class="gs-sup-btn" data-g-${name}="${k}" aria-pressed="${k === current}" title="${I.S(SUP[k].blurb[0], SUP[k].blurb[1])}"><strong>${pair(I, SUP[k].name)}</strong>${inline ? "" : html`<span>${pair(I, SUP[k].blurb)}</span>`}</button>`)}
+// A game may name its three support levels itself (registry `levels`, e.g. Starter / Core / Stretch); the keys A, B, C
+// and what each one turns on stay the same.
+export const supName = (g, k) => g?.levels?.[k]?.name || (SUP[k] || SUP.A).name;
+export const supBlurb = (g, k) => g?.levels?.[k]?.blurb || (SUP[k] || SUP.A).blurb;
+
+export function supportSwitch(I, current, { name = "support", inline = false, g = null } = {}) {
+  return html`<div class="gs-support${inline ? " is-inline" : ""}" role="group" aria-label="${g?.levels ? I.S("Help level", "Nivel de ayuda") : I.S("Support mode", "Modo de apoyo")}">
+    ${["A", "B", "C"].map((k) => html`<button type="button" class="gs-sup-btn" data-g-${name}="${k}" aria-pressed="${k === current}" title="${I.S(supBlurb(g, k)[0], supBlurb(g, k)[1])}"><strong>${pair(I, supName(g, k))}</strong>${inline ? "" : html`<span>${pair(I, supBlurb(g, k))}</span>`}</button>`)}
   </div>`;
 }
 
@@ -133,7 +138,7 @@ export function startHTML({ g, I, band, content, session, saved, len }) {
         <h1 tabindex="-1">${pair(I, g.title)}</h1>
         <p class="gs-goal"><strong>${I.T("Language goal:", "Meta de lenguaje:")}</strong> ${pair(I, g.obj[band])}</p>
         <div class="gs-start-opts">
-          <fieldset class="gs-choose gs-choose-compact"><legend>${I.T("Support", "Apoyo")}</legend>${supportSwitch(I, session.support, { name: "pick", inline: true })}<p class="gs-sup-hint fine">${pair(I, activeSup.blurb)}</p></fieldset>
+          <fieldset class="gs-choose gs-choose-compact"><legend>${I.T("Support", "Apoyo")}</legend>${supportSwitch(I, session.support, { name: "pick", inline: true, g })}<p class="gs-sup-hint fine">${pair(I, supBlurb(g, activeSup.key))}</p></fieldset>
           <fieldset class="gs-choose gs-choose-compact gs-len"><legend>${I.T("Length", "Duración")}</legend>
             <div class="gs-len-row is-inline" role="group">
               <button type="button" class="gs-len-btn" data-g-len="quick" aria-pressed="${len === "quick"}"><strong>${I.T("Quick", "Rápido")}</strong><span>${I.T("5 min", "5 min")}</span></button>
@@ -189,7 +194,7 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
   const nextBtn = pathNext
     ? html`<a class="btn btn-primary btn-big" href="${BASE}/games/${pathNext}?grades=${band}${next.pathQuery}">${icon("arrow-right")}${I.T("Next game in this path: ", "Siguiente juego del recorrido: ")}${pair(I, GAME[pathNext].title)}</a>`
     : suggestion?.kind === "up"
-      ? html`<button type="button" class="btn btn-primary btn-big" data-g-again="${suggestion.to}">${icon("sparkle")}${I.T("Play again in ", "Jugar otra vez en modo ")}${pair(I, SUP[suggestion.to].name)}</button>`
+      ? html`<button type="button" class="btn btn-primary btn-big" data-g-again="${suggestion.to}">${icon("sparkle")}${I.T("Play again in ", "Jugar otra vez en modo ")}${pair(I, supName(g, suggestion.to))}</button>`
       : recommended
         ? html`<a class="btn btn-primary btn-big" href="${BASE}/games/${recommended}?grades=${band}">${icon("arrow-right")}${I.T("Try next: ", "Prueba después: ")}${pair(I, GAME[recommended].title)}</a>`
         : html`<button type="button" class="btn btn-primary btn-big" data-g-again="${session.support}">${icon("replay")}${I.T("Play again", "Jugar otra vez")}</button>`;
@@ -204,13 +209,13 @@ export function doneHTML({ g, I, band, session, awards, next, suggestion, pathNe
           ${row(I.T("Right on the first try", "Bien al primer intento"), `${s.firstTry} / ${s.total}`)}
           ${row(I.T("Hints opened", "Pistas abiertas"), s.hints)}
           ${row(I.T("Fixed after feedback", "Corregidas después de los comentarios"), s.revised)}
-          ${row(I.T("Support mode", "Modo de apoyo"), pair(I, SUP[session.support].name))}
+          ${row(I.T("Support mode", "Modo de apoyo"), pair(I, supName(g, session.support)))}
           ${row(I.T("Total Practice XP", "XP de práctica total"), `${prog.totalXp} XP`)}
         </dl>
         <p class="gs-goal"><strong>${I.T("You practiced:", "Practicaste:")}</strong> ${pair(I, g.obj[band])}</p>
         ${awards.length ? html`<div class="gs-awards"><h2>${I.T("New achievements", "Nuevos logros")}</h2><ul>${awards.map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id); return html`<li>${icon(a.icon)}<span><strong>${pair(I, a.name)}</strong> ${pair(I, a.means)}</span></li>`; })}</ul></div>` : ""}
         ${session.transfer.saved ? html`<p class="fine">${icon("check")}${I.T("Your own writing was saved with this game.", "Tu escritura se guardó con este juego.")}</p>` : session.phase === "done" ? html`<p class="fine">${I.T("You can do the on-your-own task later from the Passport.", "Puedes hacer la tarea por tu cuenta después desde el Pasaporte.")}</p>` : ""}
-        ${suggestion?.kind === "up" ? html`<p class="gs-suggest">${I.T("You did this with little help. When you are ready for more independence, try ", "Lo hiciste con poca ayuda. Cuando quieras más independencia, prueba el modo ")}<strong>${pair(I, SUP[suggestion.to].name)}</strong>.</p>` : suggestion?.kind === "down" ? html`<p class="gs-suggest">${I.T("This was a stretch. More support is fine: try ", "Este fue un reto. Más apoyo está bien: prueba el modo ")}<strong>${pair(I, SUP[suggestion.to].name)}</strong>.</p>` : ""}
+        ${suggestion?.kind === "up" ? html`<p class="gs-suggest">${I.T("You did this with little help. When you are ready for more independence, try ", "Lo hiciste con poca ayuda. Cuando quieras más independencia, prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : suggestion?.kind === "down" ? html`<p class="gs-suggest">${I.T("This was a stretch. More support is fine: try ", "Este fue un reto. Más apoyo está bien: prueba el modo ")}<strong>${pair(I, supName(g, suggestion.to))}</strong>.</p>` : ""}
         ${weakSpots.length ? html`<div class="gs-weak-callout panel"><p><strong>${icon("sparkle")}${I.T(`You have ${weakSpots.length} item${weakSpots.length === 1 ? "" : "s"} in your Weak-Spot queue.`, `Tienes ${weakSpots.length} elemento${weakSpots.length === 1 ? "" : "s"} en tu cola de puntos débiles.`)}</strong> ${I.T("Replay just the tricky ones to lock in your revision.", "Repite solo los más difíciles para afianzar tu revisión.")}</p><button type="button" class="btn btn-primary" data-g-weak-replay>${icon("replay")}${I.T("Launch Weak-Spot Replay", "Iniciar repaso de puntos débiles")}</button></div>` : ""}
         <div class="gs-actions">${nextBtn}
           <button type="button" class="btn" data-g-again="${session.support}">${icon("replay")}${I.T("Replay with new rounds", "Repetir con rondas nuevas")}</button>

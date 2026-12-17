@@ -451,6 +451,21 @@ const SCENES = {
     tuft(30, 266, 1.2) +
     flower(456, 268, 0.9, { color: P.coral }) +
     flower(20, 214, 0.7, { color: P.gold, center: P.coral }),
+  // Lantern Harbor: the harbor at dusk with the lighthouse, the festival lantern string and Pip's crane boat.
+  harbor: () =>
+    `<defs><linearGradient id="lhSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17324d"/><stop offset=".62" stop-color="#2c5878"/><stop offset="1" stop-color="#f0a868"/></linearGradient><linearGradient id="lhSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa6a2"/><stop offset="1" stop-color="#16505c"/></linearGradient></defs>` +
+    `<rect width="480" height="270" fill="url(#lhSky)"/>` +
+    [[40, 30], [96, 52], [150, 22], [236, 40], [300, 18], [352, 58], [430, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff3d6"/>`).join("") +
+    `<path d="M0 168l60-26 70 22 80-30 90 26 70-20 110 30V180H0z" fill="#2f6b4c" opacity=".85"/>` +
+    `<rect y="170" width="480" height="100" fill="url(#lhSea)"/>` +
+    `<path d="M20 196q20-6 40 0t40 0M180 214q20-6 40 0t40 0M330 200q20-6 40 0t40 0" stroke="#9fe6e2" stroke-width="2.4" fill="none" opacity=".7"/>` +
+    `<path d="M380 182l18-6h40l16 6z" fill="#6c7880"/><path d="M402 176l6-94h20l6 94z" fill="#fffdf8"/><path d="M403.3 156h29.4l1.3 20h-32zM405.5 116h25l1.4 20h-27.8z" fill="#17324d"/><rect x="404" y="68" width="28" height="16" rx="3" fill="#ffe2a8"/><path d="M400 68h36l-18-14z" fill="#17324d"/>` +
+    `<path d="M410 76L250 226h70z" fill="#ffd27a" opacity=".22"/><ellipse cx="285" cy="228" rx="34" ry="7" fill="none" stroke="#f2c15b" stroke-width="3"/>` +
+    `<path d="M120 120Q260 160 404 84" stroke="#2a2018" stroke-width="1.5" fill="none"/>` +
+    [[150, 131], [182, 139], [214, 144], [246, 145], [278, 141], [310, 132], [342, 119], [374, 103]].map(([x, y], i) => `<circle cx="${x}" cy="${y + 6}" r="6" fill="${i < 5 ? "#f2c15b" : "#3a3226"}"/>`).join("") +
+    `<rect x="12" y="186" width="120" height="10" fill="#8a5a3b"/><path d="M22 196v16M64 196v16M112 196v16" stroke="#5e3b26" stroke-width="4"/>` +
+    `<path d="M256 222h46l-6 10h-34z" fill="#d9483b"/><path d="M278 222v-26" stroke="#5e3b26" stroke-width="2"/><path d="M280 198l14 22h-14z" fill="#f7f4ec"/>` +
+    `<path d="M120 244h112l-10 18h-92z" fill="#17324d"/><rect x="130" y="226" width="26" height="18" rx="3" fill="#f7f4ec"/><circle cx="143" cy="232" r="6" fill="#1fa6a2"/><path d="M196 244v-50l70 -20" stroke="#f2c15b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M266 174v30" stroke="#1b1b1b" stroke-width="1.5"/>`,
   quest: () =>
     rect(
       0,

@@ -246,6 +246,27 @@ export const GAMES = [
     },
     minutes: 12, difficulty: 2, home: true, art: "strategy", module: "conversation-crossroads", mechanic: "dialogue-branches",
   },
+  {
+    // A full-3D flagship for Kindergarten to Grade 3 (also open to 3-5 and 6-8 with more look-alikes). The words of
+    // the call decide what Pip's crane lifts, so swapping in trivia breaks the game. Spanish is an unreviewed draft.
+    id: "lantern-harbor", n: 24, inspired: "original", flagship: true,
+    skill: "Speaking", skills: ["Speaking", "Reading"], klu: ["Inform"],
+    title: ["Lantern Harbor", "Puerto de los faroles"],
+    tag: ["Guide the crane with exact words: size, color, thing and place. A vague call lifts the wrong cargo.", "Guía la grúa con palabras exactas: tamaño, color, cosa y lugar. Una llamada vaga levanta la carga equivocada."],
+    obj: {
+      K: ["I can name a color or a thing so my friend finds the right one.", "Puedo decir un color o una cosa para que mi amigo encuentre la correcta."],
+      1: ["I can use a size, color or place word to tell which one.", "Puedo usar una palabra de tamaño, color o lugar para decir cuál es."],
+      "2-3": ["I can describe one thing with size, color, “with…” and place words so it can't be mixed up.", "Puedo describir una cosa con palabras de tamaño, color, “con…” y lugar para que no se confunda."],
+      "3-5": ["I can use just enough describing words, in English order, to pick out one thing.", "Puedo usar las palabras descriptivas justas, en el orden del inglés, para señalar una sola cosa."],
+      "6-8": ["I can build a precise noun phrase with modifiers and a place phrase so only one thing fits.", "Puedo construir una frase nominal precisa con modificadores y una frase de lugar para que solo encaje una cosa."],
+    },
+    levels: {
+      A: { name: ["Starter", "Inicial"], blurb: ["Picture tiles, Spanish help and Pip's voice are on. Things that fit your call glow. Three hints a night.", "Fichas con imágenes, ayuda en español y la voz de Pip. Las cosas que encajan con tu llamada brillan. Tres pistas por noche."] },
+      B: { name: ["Core", "Base"], blurb: ["Word tiles with small pictures. You see how many things fit your call. Two hints a night.", "Fichas de palabras con imágenes pequeñas. Ves cuántas cosas encajan con tu llamada. Dos pistas por noche."] },
+      C: { name: ["Stretch", "Reto"], blurb: ["Word tiles only, in the order you tap them, and English word order counts. A call that fits several things costs a spark. One hint a night.", "Solo fichas de palabras, en el orden en que las tocas, y cuenta el orden del inglés. Una llamada que encaja con varias cosas cuesta una chispa. Una pista por noche."] },
+    },
+    minutes: 12, difficulty: 1, home: true, art: "harbor", module: "lantern-harbor", mechanic: "describe-to-deliver",
+  },
 ];
 
 export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));

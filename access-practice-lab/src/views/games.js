@@ -22,7 +22,7 @@ import { nextInPath, newAwards, parsePath, pathwayProgress, recommend, suggestSu
 import { GAME } from "../games/registry.js";
 import { isArcade } from "../arcade/games.js";
 import { expeditionsHubClick } from "../games/language-expeditions-assign.js";
-import { doneHTML, frameHTML, startHTML, transferHTML } from "../games/screens.js";
+import { doneHTML, frameHTML, startHTML, supName, transferHTML } from "../games/screens.js";
 import { loadGames, saveGames, sessionKey, summarizeRounds } from "../games/state.js";
 import { FSM_STATES, GameFSM, toFSMState } from "../game-core/GameFSM.js";
 import { SoundEngine } from "../game-core/SoundEngine.js";
@@ -479,7 +479,7 @@ export function onClick(e, ctx) {
       s.support = q.dataset.gSupport;
       s.cur = [];
       persist(live);
-      announce(I.S(`Support mode: ${SUP[s.support].name[0]}.`, `Modo de apoyo: ${SUP[s.support].name[1]}.`));
+      announce(I.S(`Support mode: ${supName(live.def, s.support)[0]}.`, `Modo de apoyo: ${supName(live.def, s.support)[1]}.`));
       ctx.rerender();
       return true;
     }
