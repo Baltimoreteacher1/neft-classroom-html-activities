@@ -1194,7 +1194,7 @@ const registry = {
       owner: "engage",
       default: false,
       removalDate: "2027-12-31",
-      environments: { production: null, staging: null, preview: null, local: null },
+      environments: { production: true, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: ["pilot-all", "pilot-path"] },
       killSwitch: true,
       sendsStudentContent: false,
