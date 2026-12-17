@@ -198,7 +198,13 @@ function processFile(file, dirName) {
     report.skipped++;
     return;
   }
-  html = `${html.slice(0, headAt)}  ${buildHeadBlock(file, dirName, html)}\n${html.slice(headAt)}`;
+  // A re-run puts the block back where it was. Always splicing before </head> moved it behind whatever another
+  // generator had placed there since (the homework hold style), so this injector and build-homework rewrote
+  // the same 169 pages back and forth and build-injectors-idempotent and generated-pages-fresh could not both
+  // pass. Everything before the old block is untouched by the strip, so its line start is the same offset.
+  const was = original.indexOf(HEAD_BEGIN);
+  const at = was === -1 ? headAt : Math.min(original.lastIndexOf("\n", was - 1) + 1, headAt);
+  html = `${html.slice(0, at)}  ${buildHeadBlock(file, dirName, html)}\n${html.slice(at)}`;
   report.headInjected++;
 
   // Additive only, which this file has always claimed to be and was not: the
