@@ -1009,8 +1009,8 @@ body:has(.lpa-bleed) {
 .lpa-door.is-student:focus-visible {
   outline-color: var(--harbor-800);
 }
-/* Audience doors: balanced 4-card role row on desktop (2x2 on tablet, one per row on phones) with Language Futures as a full-width spotlight strip below. */
-.lpa-door-item.is-future-language {
+/* Audience doors: balanced 4-card role row on desktop (2x2 on tablet, one per row on phones) with Language Futures and Bridge City as full-width spotlight strips below. */
+.lpa-door-item:is(.is-future-language, .is-bridge-city) {
   grid-column: 1 / -1;
   flex-direction: column;
 }
@@ -1042,16 +1042,16 @@ body:has(.lpa-bleed) {
     inset-inline-end: var(--s-4);
     inset-block-end: var(--s-4);
   }
-  .lpa-door.is-future-language {
+  .lpa-door:is(.is-future-language, .is-bridge-city) {
     grid-template-columns: minmax(14rem, 26%) minmax(0, 1fr);
     grid-template-rows: 1fr;
   }
-  .lpa-door.is-future-language .lpa-door-art {
+  .lpa-door:is(.is-future-language, .is-bridge-city) .lpa-door-art {
     aspect-ratio: auto;
     min-block-size: 7.5rem;
     max-block-size: 10.5rem;
   }
-  .lpa-door.is-future-language .lpa-door-text {
+  .lpa-door:is(.is-future-language, .is-bridge-city) .lpa-door-text {
     padding: var(--s-4) 4.5rem var(--s-4) var(--s-5);
   }
 }
@@ -1068,13 +1068,13 @@ body:has(.lpa-bleed) {
   .lpa-door-text > span {
     font-size: 1.0625rem;
   }
-  .lpa-door.is-future-language .lpa-door-text {
+  .lpa-door:is(.is-future-language, .is-bridge-city) .lpa-door-text {
     padding: var(--s-4) 4.5rem var(--s-4) var(--s-5);
   }
-  .lpa-door.is-future-language .lpa-door-text strong {
+  .lpa-door:is(.is-future-language, .is-bridge-city) .lpa-door-text strong {
     font-size: 1.3rem;
   }
-  .lpa-door.is-future-language .lpa-door-text > span {
+  .lpa-door:is(.is-future-language, .is-bridge-city) .lpa-door-text > span {
     font-size: 1.0625rem;
   }
 }
