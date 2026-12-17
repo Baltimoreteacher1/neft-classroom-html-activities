@@ -158,6 +158,8 @@ let focusSel = "";
 // ── the persistent 3D stage (kept across the host's re-renders, freed when the page leaves) ─────────────────────
 let STAGE = null; // { node, ctrl, promise, lastEv, failed }
 let noWebGL = false;
+let labelI = null; // the last language helper, so a late 3D failure can relabel the toggle in the right language
+const NO3D_LABEL = () => (labelI ? labelI.S("3D not available on this device", "3D no disponible en este equipo") : "3D not available on this device");
 let webglChecked = false;
 const motionOK = () => {
   try {
@@ -176,7 +178,7 @@ function markFlat() {
   try {
     document.querySelector(".lh-world")?.classList.add("is-flat");
     const b = document.querySelector("[data-lh-flat]");
-    if (b) { b.disabled = true; b.setAttribute("aria-pressed", "true"); }
+    if (b) { b.disabled = true; b.removeAttribute("aria-pressed"); const t = b.querySelector("span"); if (t) t.textContent = NO3D_LABEL(); }
   } catch {}
 }
 function webglPossible() {
@@ -207,6 +209,7 @@ export default {
 
   view(s, env) {
     const I = env.I;
+    labelI = I;
     const lv = lvOf(env);
     const cfg = L.BANDS[s.band];
     const wish = wishOf(s);
@@ -224,7 +227,9 @@ export default {
       <p class="lh-night"><strong>${I.T(`Night ${s.night + 1} of ${s.nights}`, `Noche ${s.night + 1} de ${s.nights}`)}</strong>${s.phase === "call" ? html` · ${I.T(`Call ${s.call + 1} of ${L.CALLS_PER_NIGHT}`, `Llamada ${s.call + 1} de ${L.CALLS_PER_NIGHT}`)}` : ""}</p>
       ${lanterns}${sparks}
       <div class="lh-toggles">
-        <button type="button" class="lh-toggle" data-lh-flat aria-pressed="${flat}" ${noWebGL ? "disabled" : ""}>${icon(flat ? "worlds" : "grid")}<span>${flat ? I.T("3D view", "Vista 3D") : I.T("Picture view", "Vista de imágenes")}</span></button>
+        ${noWebGL
+          ? html`<button type="button" class="lh-toggle" data-lh-flat disabled>${icon("grid")}<span>${I.T("3D not available on this device", "3D no disponible en este equipo")}</span></button>`
+          : html`<button type="button" class="lh-toggle" data-lh-flat aria-pressed="${flat}">${icon(flat ? "worlds" : "grid")}<span>${flat ? I.T("3D view", "Vista 3D") : I.T("Picture view", "Vista de imágenes")}</span></button>`}
         <button type="button" class="lh-toggle" data-lh-narr aria-pressed="${narr}">${icon("listening")}<span>${I.T("Pip's voice", "Voz de Pip")}: ${narr ? I.T("on", "sí") : I.T("off", "no")}</span></button>
       </div>
     </div>`;
