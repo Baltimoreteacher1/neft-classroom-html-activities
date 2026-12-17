@@ -130,10 +130,12 @@ function copyStandaloneHtml() {
   // treatment as UNHASHED_BUNDLES, verified by content.
   // The Nexus Mission Builder and player import engine/ modules by relative path, so they are
   // Rollup entries for the same reason as the Forge.
+  const MUSEUM_HTML = "curriculum/unit-7-museum/index.html";
   const BUILT_HTML_ENTRIES = [
     "curriculum/forge/index.html",
     "curriculum/nexus/index.html",
     "curriculum/nexus/play/index.html",
+    MUSEUM_HTML,
   ];
 
   const plugin = {
@@ -148,6 +150,15 @@ function copyStandaloneHtml() {
       for (const rel of [...UNHASHED_BUNDLES, ...BUILT_HTML_ENTRIES]) {
         const built = resolve(__dirname, "dist", rel);
         if (existsSync(built)) bundleSnapshots.set(rel, readFileSync(built));
+        // The museum brings its own stylesheet and uses none of the merged engine bundle (285 KB).
+        if (rel === MUSEUM_HTML && bundleSnapshots.has(rel)) {
+          const html = bundleSnapshots.get(rel).toString("utf8");
+          const own = html.replace(
+            /\s*<link rel="stylesheet" crossorigin href="\/assets\/style-[\w-]+\.css">/,
+            "",
+          );
+          bundleSnapshots.set(rel, Buffer.from(own));
+        }
       }
 
       for (const entry of readdirSync(__dirname, { withFileTypes: true })) {
@@ -582,6 +593,8 @@ export default defineConfig({
         // engine, which is never static-copied, so both pages are bundled like the Forge.
         "curriculum-nexus": resolve(__dirname, "curriculum/nexus/index.html"),
         "curriculum-nexus-play": resolve(__dirname, "curriculum/nexus/play/index.html"),
+        // Zero Point, the Unit 7 museum: imports npm three, loaded only when the 3D view starts.
+        "curriculum-unit-7-museum": resolve(__dirname, "curriculum/unit-7-museum/index.html"),
         ...getLessonEntries(),
       },
       output: {

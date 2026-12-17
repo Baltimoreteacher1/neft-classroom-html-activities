@@ -29,7 +29,8 @@ import { relative, sep } from "node:path";
 // pages: /lti-worker/wrangler.toml and /results-worker/migrations/0001_init.sql were publicly served. A nested
 // `sync-worker/` folder inside an app (focus-school, shai-school) is that app's Worker source, not a page.
 export const SKIP_COPY_RE =
-  /(^|[\\/])\.(claude|git|wrangler|ruff_cache)([\\/]|$)|(^|[\\/])(node_modules|_engine)([\\/]|$)|\.md$|(^|[\\/])(\.gitkeep|\.gitignore|\.keep\.json|package\.json|tsconfig\.json|playwright\.config\.js|wrangler\.jsonc)$|\.(test|spec)\.(m?js|cjs|ts)$|\.(toml|sql)$|(^|[\\/])sync-worker([\\/]|$)|\.ts$|^(focus-school|shai-school)[\\/]functions([\\/]|$)/i;
+  /(^|[\\/])\.(claude|git|wrangler|ruff_cache)([\\/]|$)|(^|[\\/])(node_modules|_engine)([\\/]|$)|\.md$|(^|[\\/])(\.gitkeep|\.gitignore|\.keep\.json|package\.json|tsconfig\.json|playwright\.config\.js|wrangler\.jsonc)$|\.(test|spec)\.(m?js|cjs|ts)$|\.(toml|sql)$|(^|[\\/])sync-worker([\\/]|$)|\.ts$|^(focus-school|shai-school)[\\/]functions([\\/]|$)|^curriculum[\\/]unit-7-museum[\\/]src([\\/]|$)/i;
+// Added 2026-12-17: the Unit 7 museum is a Rollup entry, so its raw modules are build input that no page loads.
 // Added 2026-11-10 (file-budget audit): `.ts` source (the 8 files in math-fluency-lab/src each sit
 // beside the compiled `.js` the pages load; no page loads a `.ts`), and the Pages-Function source
 // copies nested in focus-school/ and shai-school/ (live Functions deploy from the repo-root functions/).

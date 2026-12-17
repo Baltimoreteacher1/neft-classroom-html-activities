@@ -185,6 +185,7 @@ const NEEDS_DIST = new Set([
  * own against the same dist/. A third Chromium was the difference. */
 const EXCLUSIVE = new Set([
   "validate:nexus-browser",
+  "validate:unit-7-museum-browser",
   "validate:engine-games-browser",
   "validate:engine-games-dist",
   "validate:universe-games-browser",
@@ -1847,6 +1848,18 @@ const COVERAGE = [
   [
     /^(curriculum\/nexus\/|tools\/nexus\.test\.mjs$|tools\/validate-nexus-browser\.mjs$)/,
     ["test", "validate:nexus-browser", "validate:js-syntax"],
+  ],
+  // Zero Point, the Unit 7 museum: pure math, text and saves (tools/unit-7-museum.test.mjs, in `test`), then the
+  // journey in Chromium, in 3D and in Gallery Guide. The lessons own the titles and standards it restates.
+  [
+    /^(curriculum\/unit-7-museum\/|tools\/(validate-|verify-)?unit-7-museum[^/]*\.mjs$|tools\/lib\/zero-point-[^/]*\.mjs$)/,
+    [
+      "test",
+      "validate:unit-7-museum-browser",
+      "validate:unit-7-museum-sympy",
+      "validate:js-syntax",
+      "validate:static",
+    ],
   ],
   [/^curriculum\/showcase\//, ["validate:showcase"]],
   [/^curriculum\/publisher-demo\//, ["validate:publisher-demo", "audit:links", "check"]],

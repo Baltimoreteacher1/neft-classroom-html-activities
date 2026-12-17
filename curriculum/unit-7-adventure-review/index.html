@@ -478,7 +478,7 @@ a.btn { text-decoration: none; }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231FA6A2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 21 7-14 4 7 3-5 6 12H2Z'/%3E%3C/svg%3E">
-<script>window.RX_CONFIG = { hubUrl: "/curriculum/review-expeditions/", pageUrl: "/curriculum/unit-7-adventure-review/", unitKey: "u7" };</script>
+<script>window.RX_CONFIG = { hubUrl: "/curriculum/review-expeditions/", pageUrl: "/curriculum/unit-7-adventure-review/", unitKey: "u7", museumUrl: "/curriculum/unit-7-museum/" };</script>
 <link rel="stylesheet" href="/curriculum/review-expeditions/voyage.css?v=20261023">
 <script src="/curriculum/review-expeditions/voyage.js?v=20261023"></script>
 </head>
@@ -9272,7 +9272,7 @@ a.btn { text-decoration: none; }
       'title',
       `<section class="title"><div class="title-art ${esc(RX.UNIT.theme || '')}" aria-hidden="true"><div class="peak p1"></div><div class="peak p2"></div><div class="peak p3"></div><div class="beacon"></div></div>
       <div class="title-card"><p class="eyebrow">${esc(st.eyebrow)}</p><h1>${esc(st.titleA)} <span>${esc(st.titleB)}</span></h1><p class="lede">${st.lede}</p>
-      <div class="title-actions">${has ? `<button type="button" class="btn btn-primary btn-lg" id="btn-continue" autofocus>${icon('arrow')} Continue Adventure</button><button type="button" class="btn btn-ghost btn-lg" id="btn-new">Start New Adventure</button>` : `<button type="button" class="btn btn-primary btn-lg" id="btn-new" autofocus>${icon('arrow')} ${esc(st.beginLabel || 'Begin the Expedition')}</button>`}${RX.UNIT.hubUrl ? `<a class="btn btn-ghost btn-lg" href="${esc(RX.UNIT.hubUrl)}">${icon('atlas')} Expedition Atlas</a>` : ''}</div>
+      <div class="title-actions">${has ? `<button type="button" class="btn btn-primary btn-lg" id="btn-continue" autofocus>${icon('arrow')} Continue Adventure</button><button type="button" class="btn btn-ghost btn-lg" id="btn-new">Start New Adventure</button>` : `<button type="button" class="btn btn-primary btn-lg" id="btn-new" autofocus>${icon('arrow')} ${esc(st.beginLabel || 'Begin the Expedition')}</button>`}${RX.UNIT.hubUrl ? `<a class="btn btn-ghost btn-lg" href="${esc(RX.UNIT.hubUrl)}">${icon('atlas')} Expedition Atlas</a>` : ''}${window.RX_CONFIG.museumUrl ? `<a class="btn btn-ghost btn-lg" href="${esc(window.RX_CONFIG.museumUrl)}">Zero Point · Unit 7 Museum</a>` : ''}</div>
       ${has ? `<p class="title-meta">${s.xp} XP · ${Rules.overallProgress(s).pct}% of the route mapped</p>` : ''}</div></section>`,
     );
     const c = document.getElementById('btn-continue');

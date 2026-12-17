@@ -6084,6 +6084,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/unit-7-museum/",
+    title: "Zero Point: The Museum Above and Below | Unit 7 Museum",
+    category: "Hub",
+    unit: null,
+  },
+  {
     path: "/curriculum/unit-8-adventure-review/",
     title: "The Balance Keepers — Unit 8 Review Adventure (Equations and Inequalities)",
     category: "Hub",

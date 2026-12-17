@@ -33,6 +33,14 @@ function boot(host, mission, save) {
   );
   const controls = document.createElement("div");
   controls.className = "axiom-bar-actions";
+  if (mission.id === "review-7") {
+    controls.append(
+      link(
+        "/curriculum/unit-7-museum/",
+        lang === "es" ? "Museo de la Unidad 7" : "Unit 7 Museum",
+      ),
+    );
+  }
   const langBtn = action(lang === "es" ? "English" : "Español", () => {
     save.lang = save.lang === "es" ? "en" : "es";
     writeSave(save);

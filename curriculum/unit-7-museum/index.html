@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#17324D" />
+    <meta
+      name="description"
+      content="Zero Point is an interactive Unit 7 math museum. Rebuild the number line below sea level, then the coordinate plane above it. Integers, absolute value, ordering, distance and reflections, in English and Spanish."
+    />
+    <title>Zero Point: The Museum Above and Below | Unit 7 Museum</title>
+    <link rel="canonical" href="https://eduwonderlab.com/curriculum/unit-7-museum/" />
+    <link rel="stylesheet" href="/assets/fonts/fraunces-hanken-grotesk-59897b.css" />
+    <!-- vite-ignore keeps these rules out of the merged stylesheet that every lesson loads -->
+    <link rel="stylesheet" href="/curriculum/unit-7-museum/museum.css" vite-ignore />
+    <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+    <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2" />
+    <!-- nsr-injected:end -->
+  </head>
+  <body data-page="lobby" data-zone="high">
+    <a class="skip" id="skip" href="#panel">Skip to the museum</a>
+    <header class="hud" id="hud"></header>
+    <div class="teacher-bar" id="teacher"></div>
+    <div class="layout">
+      <div class="stage" id="stage" aria-hidden="true"></div>
+      <main class="panel" id="panel" tabindex="-1">
+        <div class="page" id="boot">
+          <h1>Zero Point: The Museum Above and Below</h1>
+          <p>Opening the museum. / Abriendo el museo.</p>
+          <noscript><p>The museum needs JavaScript. / El museo necesita JavaScript.</p></noscript>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+    <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+    <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
+    <!-- nsr-injected:end -->
+    <script type="module" src="./src/app.mjs"></script>
+  </body>
+</html>
