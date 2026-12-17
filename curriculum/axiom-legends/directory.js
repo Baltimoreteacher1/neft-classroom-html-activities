@@ -1,6 +1,23 @@
 import { CATALOG } from "./engine/catalog.js";
 import { ENGINES } from "./engine/biomes.js";
 
+const SKILLS = {
+  AT: "Algebraic Thinking",
+  NOS: "Number & Operation Sense",
+  DS: "Data & Statistics",
+  GR: "Geometric Reasoning & Measurement",
+  MPP: "Mathematical Practices",
+  PRIOR: "Grade 5 skills in context",
+  REVIEW: "Mixed unit review",
+};
+const DEVICES = "Desktop · Chromebook · Tablet · Phone";
+
+function skillOf(mission) {
+  if (mission.kind === "review") return "REVIEW";
+  if (/^5\./.test(mission.standard)) return "PRIOR";
+  return mission.standard.split(".")[1] in SKILLS ? mission.standard.split(".")[1] : "MPP";
+}
+
 const app = document.getElementById("dir-app");
 const params = new URLSearchParams(location.search);
 const filters = document.createElement("form");
@@ -17,13 +34,14 @@ const genre = select(
   ["all", ...Object.keys(ENGINES)],
   params.get("genre") || "all",
 );
+const skill = select("skill", "Skill", ["all", ...Object.keys(SKILLS)], params.get("skill") || "all");
 const time = select("time", "Time", ["all", "short", "finale"], params.get("time") || "all");
 const query = document.createElement("input");
 query.type = "search";
 query.placeholder = "Search title or skill";
 query.value = params.get("q") || "";
 query.setAttribute("aria-label", "Search");
-filters.append(unit.wrap, genre.wrap, time.wrap, query);
+filters.append(unit.wrap, skill.wrap, genre.wrap, time.wrap, query);
 const results = document.createElement("div");
 results.id = "dir-results";
 results.className = "dir-grid";
@@ -34,6 +52,7 @@ function draw() {
   const rows = CATALOG.filter((mission) => {
     if (unit.control.value !== "all" && String(mission.unit) !== unit.control.value) return false;
     if (genre.control.value !== "all" && mission.engine !== genre.control.value) return false;
+    if (skill.control.value !== "all" && skillOf(mission) !== skill.control.value) return false;
     if (time.control.value === "short" && mission.minutes > 15) return false;
     if (time.control.value === "finale" && mission.kind !== "review") return false;
     if (!text) return true;
@@ -69,7 +88,10 @@ function draw() {
     play.className = "play";
     play.href = mission.url;
     play.textContent = "Play";
-    card.append(img, title, meta, objective, play);
+    const skillLine = document.createElement("p");
+    skillLine.className = "meta";
+    skillLine.textContent = `${SKILLS[skillOf(mission)]} · ${DEVICES}`;
+    card.append(img, title, meta, skillLine, objective, play);
     results.append(card);
   }
   if (!rows.length) {
@@ -79,7 +101,7 @@ function draw() {
   }
 }
 
-for (const node of [unit.control, genre.control, time.control, query])
+for (const node of [unit.control, skill.control, genre.control, time.control, query])
   node.addEventListener("input", draw);
 draw();
 
@@ -98,7 +120,7 @@ function select(name, label, values, current) {
           ? "Under 15 min"
           : value === "finale"
             ? "Unit finales"
-            : ENGINES[value]?.en || value;
+            : SKILLS[value] || ENGINES[value]?.en || value;
     if (value === current) option.selected = true;
     control.append(option);
   }

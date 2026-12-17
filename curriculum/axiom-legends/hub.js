@@ -18,6 +18,7 @@ COLORS.forEach((color, index) => {
   button.type = "button";
   button.textContent = `Color ${index + 1}`;
   button.style.background = color;
+  button.style.color = readableOn(color);
   button.setAttribute("aria-pressed", String(save.character.color === index));
   button.addEventListener("click", () => {
     save.character.color = index;
@@ -83,3 +84,13 @@ for (const unit of units) {
   grid.append(card);
 }
 app.append(picker, grid);
+
+// Pick white or near-black text, whichever has the higher WCAG contrast on this swatch.
+function readableOn(hex) {
+  const channel = (offset) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const light = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  return (light + 0.05) / 0.05 > 1.05 / (light + 0.05) ? "#0b1f33" : "#ffffff";
+}
