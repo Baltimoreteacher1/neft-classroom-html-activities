@@ -366,15 +366,15 @@ function renderFinale() {
 <p class="rw-big" aria-label="${totalStars(state)} stars in all">★ ${totalStars(state)}</p>
 <h3>Explain it like an engineer</h3>
 <p>Pick a machine and finish the sentences. This stays on your screen only.</p>
-<label class="rw-field">Machine <select id="fin-m">${opts}</select></label>
+<label class="rw-field"><span>Machine</span><select id="fin-m">${opts}</select></label>
 <div id="fin-frames" class="rw-frames"></div>
 <div class="rw-actions"><button class="rw-btn primary" data-act="map">Island map</button><button class="rw-btn" data-act="again">Play again with new numbers</button></div>`;
   const frames = () => {
     const m = MACHINE_BY_ID[$("#fin-m").value];
     $("#fin-frames").innerHTML = `
-<label class="rw-field">The independent variable is <em>___</em> because I choose it.<textarea rows="2" aria-label="The independent variable is"></textarea></label>
-<label class="rw-field">The ${esc(m.y.noun)} depend on <em>___</em>.<textarea rows="2" aria-label="The ${esc(m.y.noun)} depend on"></textarea></label>
-<label class="rw-field">The equation <em>${esc(m.y.letter)} = ___ × ${esc(m.x.letter)}</em> shows that for every one ${esc(m.x.one)}, the machine makes <em>___</em>.<textarea rows="2" aria-label="What the equation shows"></textarea></label>`;
+<label class="rw-field"><span>The independent variable is <em>___</em> because I choose it.</span><textarea rows="2" aria-label="The independent variable is"></textarea></label>
+<label class="rw-field"><span>The ${esc(m.y.noun)} depend on <em>___</em>.</span><textarea rows="2" aria-label="The ${esc(m.y.noun)} depend on"></textarea></label>
+<label class="rw-field"><span>The equation <em>${esc(m.y.letter)} = ___ × ${esc(m.x.letter)}</em> shows that for every one ${esc(m.x.one)}, the machine makes <em>___</em>.</span><textarea rows="2" aria-label="What the equation shows"></textarea></label>`;
   };
   $("#fin-m").addEventListener("change", frames);
   frames();
@@ -589,9 +589,9 @@ function playOrder(ch) {
 <form class="rw-form" novalidate>
 ${
   fill
-    ? `<label class="rw-field">The order is <strong>${fmt(ch.target)} ${esc(m.y.short)}</strong>. Set the ${esc(m.x.noun)} to:
+    ? `<label class="rw-field"><span>The order is <strong>${fmt(ch.target)} ${esc(m.y.short)}</strong>. Set the ${esc(m.x.noun)} to:</span>
 <input id="ans" inputmode="numeric" autocomplete="off" aria-describedby="feedback" /></label>`
-    : `<label class="rw-field">The captain runs <strong>${ch.n} ${esc(m.x.short)}</strong>. How many ${esc(m.y.short)} will come out?
+    : `<label class="rw-field"><span>The captain runs <strong>${ch.n} ${esc(m.x.short)}</strong>. How many ${esc(m.y.short)} will come out?</span>
 <input id="ans" inputmode="numeric" autocomplete="off" aria-describedby="feedback" /></label>`
 }
 <button class="rw-btn primary" type="submit">${fill ? "Run the machine" : "Seal the label"}</button>
@@ -747,7 +747,7 @@ function playContract(ch) {
 <h2 tabindex="-1">${esc(t.title)}</h2>${progressLine()}
 <p>${t.body}</p>
 <form class="rw-form" novalidate>
-<label class="rw-field">${esc(t.ask)} <input id="ans" inputmode="decimal" autocomplete="off" value="${esc(prev.value || "")}" aria-describedby="feedback" /> <span>${esc(t.unit)}</span></label>
+<label class="rw-field"><span>${esc(t.ask)}</span> <input id="ans" inputmode="decimal" autocomplete="off" value="${esc(prev.value || "")}" aria-describedby="feedback" /> <span>${esc(t.unit)}</span></label>
 ${
   t.decide
     ? `<fieldset class="rw-choice"><legend>Can the island promise this order?</legend>
