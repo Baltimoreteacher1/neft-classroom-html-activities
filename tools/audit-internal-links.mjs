@@ -43,6 +43,11 @@ const LP_DIR = join(ROOT, "lp");
 // This entry point is served only on thelanguagepage.com; other hosts redirect
 // it to their Family Corner (familyTourElsewhere in language-page.js).
 const LP_FAMILY_TOUR = join(ROOT, "access-practice-lab", "family-tour", "index.html");
+// The Teacher Hub wordmark is The Language Page, and its nav uses front routes
+// such as /strategies/ (functions/strategies). Those routes exist; they are not files.
+const LP_TEACHER_HUB = join(ROOT, "access-teacher", "index.html");
+// Vite app sources under scripts/ are not copied into the site (vite SKIP_DIRS).
+const APP_EXPORTS = join(ROOT, "scripts", "app-exports");
 const FIXTURES_DIR = join(ROOT, "tools", "lp", "fixtures");
 
 // ---- gather source HTML files ----
@@ -52,7 +57,7 @@ const htmlFiles = [];
     if (e.name.startsWith(".")) continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) {
-      if (SKIP_DIRS.has(e.name) || p === FIXTURES_DIR) continue;
+      if (SKIP_DIRS.has(e.name) || p === FIXTURES_DIR || p === APP_EXPORTS) continue;
       walk(p);
     } else if (e.isFile() && e.name.endsWith(".html")) {
       htmlFiles.push(p);
@@ -160,7 +165,7 @@ for (const file of htmlFiles) {
     if (routePfa(pathname)) continue;
     // Language Page front routes, for lp/ pages and its host-exclusive family tour.
     if (
-      (file.startsWith(`${LP_DIR}/`) || file === LP_FAMILY_TOUR) &&
+      (file.startsWith(`${LP_DIR}/`) || file === LP_FAMILY_TOUR || file === LP_TEACHER_HUB) &&
       url.startsWith("/") &&
       frontRoute(pathname).kind === "page"
     )

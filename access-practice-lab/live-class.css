@@ -99,7 +99,7 @@
 .lv-fill { position: absolute; z-index: -1; inset-block: 0; inset-inline-start: 0; inline-size: var(--share); background: var(--eg-stage-bar); }
 .lv-letter { display: grid; place-items: center; inline-size: 1.6em; block-size: 1.6em; border-radius: 0.3em; background: var(--eg-stage-ink); color: var(--eg-ink); }
 .lv-letter .ico { inline-size: 1.1em; block-size: 1.1em; stroke-width: 3; }
-.lv-bar em { display: inline-block; padding: 0 0.5em; border-radius: 1em; background: var(--eg-stage-right); color: var(--eg-ink); font-size: 0.85em; font-style: normal; font-weight: 700; }
+.lv-bar em { display: inline-block; padding: 0 0.5em; border-radius: 1em; background: var(--eg-stage-right); color: var(--eg-ink); font-size: max(1rem, 0.85em); font-style: normal; font-weight: 700; }
 .lv-bar.is-key { border-color: var(--eg-stage-right); }
 .lv-bar.is-key .lv-fill { background: var(--eg-right); }
 .lv-bar.is-key .lv-letter { background: var(--eg-stage-right); }
@@ -110,14 +110,14 @@
 .lv-heat { display: grid; gap: 0.3em; line-height: 1.4; }
 .lv-heat li { padding: 0.2em 0.5em; border-radius: 0.3em; border-inline-start: 0.2em solid transparent; }
 .lv-heat .is-key { border-inline-start-color: var(--eg-stage-right); }
-.lv-key { display: inline-flex; align-items: center; gap: 0.3em; margin-inline-end: 0.3em; padding: 0 0.6em; border-radius: 1em; background: var(--eg-stage); color: var(--eg-stage-right); font-size: 0.85em; }
+.lv-key { display: inline-flex; align-items: center; gap: 0.3em; margin-inline-end: 0.3em; padding: 0 0.6em; border-radius: 1em; background: var(--eg-stage); color: var(--eg-stage-right); font-size: max(1rem, 0.85em); }
 .lv-heat-n { float: inline-end; margin-inline-start: 0.6em; }
 .h0 { background: transparent; }
 .h1 { background: color-mix(in srgb, var(--eg-gold) 14%, var(--eg-stage)); }
 .h2 { background: color-mix(in srgb, var(--eg-gold) 30%, var(--eg-stage)); }
 .h3 { background: color-mix(in srgb, var(--eg-gold) 78%, var(--eg-stage)); color: var(--eg-ink); }
 .h4 { background: var(--eg-gold); color: var(--eg-ink); font-weight: 600; }
-.lv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin-block-start: 0.6em !important; font-size: 0.75em; color: var(--eg-stage-soft) !important; }
+.lv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin-block-start: 0.6em !important; font-size: max(1rem, 0.75em); color: var(--eg-stage-soft) !important; }
 .lv-legend i { inline-size: 1.8em; block-size: 1.1em; border: 1px solid var(--eg-stage-line); }
 .lv-legend span:last-child { flex-basis: 100%; }
 
@@ -125,7 +125,7 @@
 .lv-cloud button { min-block-size: 2.75rem; padding: 0 0.12em; border: 0; border-radius: 0.1em; background: none; font: 700 calc(3em * var(--size)) / 1.1 var(--font-display); cursor: pointer; }
 .lv-cloud button:hover { text-decoration: line-through; }
 .c0 { color: var(--eg-gold); } .c1 { color: var(--eg-stage-ink); } .c2 { color: var(--eg-stage-team-1); } .c3 { color: var(--eg-stage-right); }
-.lv-texts summary { min-block-size: 2.75rem; cursor: pointer; font-size: 0.8em; color: var(--eg-stage-soft); }
+.lv-texts summary { min-block-size: 2.75rem; cursor: pointer; font-size: max(1rem, 0.8em); color: var(--eg-stage-soft); }
 .lv-texts li { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; padding-block: 0.25em; border-block-start: 1px solid var(--eg-stage-line); }
 .lv-texts button, .lv-people button { flex: none; min-block-size: 2.75rem; padding: 0 1rem; border: 2px solid currentColor; border-radius: 0.5rem; background: none; color: inherit; font: 600 1.05rem var(--font); cursor: pointer; }
 .lv-empty { padding: 1em 0; color: var(--eg-stage-soft) !important; }
@@ -134,7 +134,7 @@
 
 .lv-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2em, 1fr)); gap: 0.5em; }
 .lv-tile { position: relative; }
-.lv-tile > button:first-child { display: grid; gap: 0.2em; inline-size: 100%; padding: 0.6em 0.5em 0.4em; border: 0; border-radius: 0.8em 0.8em 0.8em 0.15em; background: var(--eg-stage-ink); color: var(--eg-ink); font: 700 0.9em var(--font); cursor: pointer; }
+.lv-tile > button:first-child { display: grid; gap: 0.2em; inline-size: 100%; padding: 0.6em 0.5em 0.4em; border: 0; border-radius: 0.8em 0.8em 0.8em 0.15em; background: var(--eg-stage-ink); color: var(--eg-ink); font: 700 max(1rem, 0.9em) var(--font); cursor: pointer; }
 .lv-tile svg { inline-size: 78%; block-size: auto; fill: var(--eg-play); }
 .lv-tile > button:disabled { opacity: 1; cursor: default; background: var(--eg-stage-raised); color: var(--eg-stage-soft); }
 .lv-tile > button:disabled svg { fill: var(--eg-stage-line); }
@@ -156,7 +156,7 @@
 :is(.lv-big, .lv-main) .ico { inline-size: 1.1em; block-size: 1.1em; }
 
 .lv-teams { display: flex; flex-wrap: wrap; gap: 0.5em 1.6em; padding-block: 0.5em !important; }
-.lv-teams li { display: grid; grid-template-columns: auto auto minmax(3em, 1fr) auto; align-items: center; gap: 0.4em; flex: 1 1 11em; font-size: 0.85em; font-weight: 700; }
+.lv-teams li { display: grid; grid-template-columns: auto auto minmax(3em, 1fr) auto; align-items: center; gap: 0.4em; flex: 1 1 11em; font-size: max(1rem, 0.85em); font-weight: 700; }
 .lv-teams li > i { block-size: 0.6em; border-radius: 1em; background: var(--eg-stage-raised); overflow: hidden; }
 .lv-teams i i { display: block; block-size: 100%; border-radius: 1em; transition: inline-size var(--eg-time-bar) var(--eg-ease-out); }
 .lv-team-fill-circle { background: var(--eg-stage-team-1); } .lv-team-fill-triangle { background: var(--eg-stage-team-2); } .lv-team-fill-square { background: var(--eg-stage-team-3); } .lv-team-fill-star { background: var(--eg-stage-team-4); }

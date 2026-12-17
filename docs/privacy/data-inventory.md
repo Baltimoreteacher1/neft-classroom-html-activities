@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 47. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 49. Log fields: 1.
 
 ## D1 (server)
 
@@ -648,6 +648,8 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_studio_resource_flags_v1` | Notes a user typed to flag a resource problem (lesson id, free text, time). Stays on the device. | until site data is cleared | clear site data |
 | `ewl_studio_state_v1_*` | Per-lesson Curriculum Studio theater state (steps opened, answers chosen). | until site data is cleared | clear site data |
 | `ewl_u*_l*_v2` | Practice and Challenge studio record for one lesson (answers, hints used, completion). | until site data is cleared | clear site data |
+| `ewl_u9_rate_works_settings_v1` | Rate Works display choices on this device: sound, motion, flat view and larger text. No name. | until the browser clears site data | clear site data |
+| `ewl_u9_rate_works_v1` | Rate Works progress on this device: level, stars, misses, hints and the last typed explanation. No name. | until the browser clears site data | clear site data |
 | `ewl_word_problems_lang` | Language choice for word problems. | until site data is cleared | clear site data |
 | `ewl_word_problems_steps_v1` | Word-problem step-by-step progress. | until site data is cleared | clear site data |
 | `ewl_word_problems_v2` | Word-problem studio progress. | until site data is cleared | clear site data |
