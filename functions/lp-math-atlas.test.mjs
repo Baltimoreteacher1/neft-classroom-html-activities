@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { accountBarHtml } from "./_lib/account-bar.js";
 import { MATH_ATLAS, brandLabHtml, brandLabResponse, mathAtlasHtml, mathSurface } from "./_lib/language-page.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -50,7 +51,11 @@ await t("the lab host adds the marker and the sheets, once", () => {
   assert.match(front, /data-lpm="front"/);
   assert.match(front, /lp-math-front\.css/);
   assert.doesNotMatch(front, /lp-math-lab|plus-jakarta/);
-  assert.equal(brandLabHtml(page('<meta name="lp-front" content="1">'), "/content/ela/"), page('<meta name="lp-front" content="1">'));
+  // A front page gets no lab branding; it does get the account bar every layout shares (account-bar.js, accounts-c).
+  assert.equal(
+    brandLabHtml(page('<meta name="lp-front" content="1">'), "/content/ela/"),
+    accountBarHtml(page('<meta name="lp-front" content="1">'), "/content/ela/"),
+  );
 });
 
 await t("eduwonderlab.com and non-math pages are untouched", async () => {
