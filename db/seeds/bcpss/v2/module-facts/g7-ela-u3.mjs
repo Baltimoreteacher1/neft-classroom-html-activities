@@ -30,17 +30,17 @@ export default {
   {"n":13,"label":"June 8-11","start":"2026-06-08","end":"2026-06-11","lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g7-ela-u3-l01","sequence":1,"week":8,"how":"terms","terms":["propaganda"]},
-  {"id":"g7-ela-u3-l02","sequence":2,"week":8,"how":"terms","terms":["allegory","propaganda"]},
-  {"id":"g7-ela-u3-l03","sequence":3,"week":8,"how":"terms","terms":["allegory"]},
-  {"id":"g7-ela-u3-l04","sequence":4,"week":8,"how":"order"},
-  {"id":"g7-ela-u3-l05","sequence":5,"week":8,"how":"terms","terms":["claim","propaganda"]},
-  {"id":"g7-ela-u3-l06","sequence":6,"week":8,"how":"terms","terms":["allegory","propaganda"]},
+  {"id":"g7-ela-u3-l01","sequence":1,"week":1,"how":"terms","terms":["inspire"]},
+  {"id":"g7-ela-u3-l02","sequence":2,"week":2,"how":"terms","terms":["metaphor","repetition"]},
+  {"id":"g7-ela-u3-l03","sequence":3,"week":2,"how":"terms","terms":["address","metaphor"]},
+  {"id":"g7-ela-u3-l04","sequence":4,"week":4,"how":"terms","terms":["persuade"]},
+  {"id":"g7-ela-u3-l05","sequence":5,"week":5,"how":"terms","terms":["appeal"]},
+  {"id":"g7-ela-u3-l06","sequence":6,"week":5,"how":"terms","terms":["mislead","target audience","appeal"]},
   {"id":"g7-ela-u3-l07","sequence":7,"week":8,"how":"terms","terms":["allegory"]},
-  {"id":"g7-ela-u3-l08","sequence":8,"week":8,"how":"order"},
-  {"id":"g7-ela-u3-l09","sequence":9,"week":8,"how":"terms","terms":["claim"]},
-  {"id":"g7-ela-u3-l10","sequence":10,"week":8,"how":"terms","terms":["propaganda"]},
-  {"id":"g7-ela-u3-l11","sequence":11,"week":8,"how":"terms","terms":["allegory","propaganda"]},
-  {"id":"g7-ela-u3-l12","sequence":12,"week":8,"how":"terms","terms":["allegory"]}
+  {"id":"g7-ela-u3-l08","sequence":8,"week":8,"how":"terms","terms":["propaganda","allegory"]},
+  {"id":"g7-ela-u3-l09","sequence":9,"week":8,"how":"terms","terms":["claim","propaganda"]},
+  {"id":"g7-ela-u3-l10","sequence":10,"week":9,"how":"order"},
+  {"id":"g7-ela-u3-l11","sequence":11,"week":10,"how":"order"},
+  {"id":"g7-ela-u3-l12","sequence":12,"week":10,"how":"terms","terms":["position"]}
  ]
 };

@@ -1,6 +1,6 @@
-// Reveal Math numbers for a lesson card. Source: lessons[].reveal = [{ id: "3-1", title, unit: 3, terms }], generated
-// per unit by tools/build-bcpss-activity-lessons.mjs. The match is by shared vocabulary, not a pacing crosswalk,
-// so the text says "same words". Browser and server safe. Returns null when the lesson has no Reveal match: a card
+// Reveal Math numbers for a lesson card. Source: lessons[].reveal = [{ id: "3-1", title, unit: 3 }], generated
+// per unit by tools/build-bcpss-activity-lessons.mjs from the curriculum map: the Reveal lesson this language lesson
+// goes with. Browser and server safe. Returns null when the lesson has no Reveal lesson: a card
 // never shows a number the data does not carry.
 
 const ID = /^\d{1,2}-\d{1,2}$/;
@@ -17,12 +17,12 @@ export function revealGroups(reveal) {
   return [...groups].map(([unit, lessons]) => ({ unit, lessons }));
 }
 
-/** "Reveal Math, same words: Unit 3, lessons 3-1, 3-2, 3-9" or null. */
+/** "Reveal Math: Unit 3, lessons 3-1, 3-2, 3-9" or null. */
 export function revealText(reveal) {
   const groups = revealGroups(reveal);
   if (!groups.length) return null;
   const parts = groups.map(
     (g) => `Unit ${g.unit}, lesson${g.lessons.length > 1 ? "s" : ""} ${g.lessons.join(", ")}`,
   );
-  return `Reveal Math, same words: ${parts.join("; ")}`;
+  return `Reveal Math: ${parts.join("; ")}`;
 }

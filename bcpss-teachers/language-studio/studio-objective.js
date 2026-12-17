@@ -112,6 +112,30 @@ export const KIND_GOALS = {
     l3_4: "I can say two sentences with a reason.",
     l5_6: "I can speak for a minute and use the words from the unit.",
   },
+  secret_word: {
+    fn: "Describe a word without saying it",
+    l1_2: "I can give a clue with a picture, an action, or one word.",
+    l3_4: "I can describe a word in a sentence so my partner finds it.",
+    l5_6: "I can give exact clues that leave only one word on the board.",
+  },
+  talk_dice: {
+    fn: "Use words in new ways",
+    l1_2: "I can finish a sentence with the word I rolled.",
+    l3_4: "I can say a sentence that does the job I rolled.",
+    l5_6: "I can say a new sentence for each roll and ask a partner about it.",
+  },
+  sentence_bridge: {
+    fn: "Build a sentence that holds together",
+    l1_2: "I can put the parts of a sentence in order.",
+    l3_4: "I can build the sentence, then change one part.",
+    l5_6: "I can change the sentence and keep it clear and true.",
+  },
+  picture_reveal: {
+    fn: "Listen for clues",
+    l1_2: "I can listen to a clue and choose a word.",
+    l3_4: "I can listen, guess, and say what I heard.",
+    l5_6: "I can name the word from one clue and explain how I knew.",
+  },
   exit_check: {
     fn: "Show what you can do",
     l1_2: "I can answer with the words I learned.",

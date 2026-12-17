@@ -31,16 +31,16 @@ export default {
  ],
  "lesson_weeks": [
   {"id":"g7-ela-u1-l01","sequence":1,"week":3,"how":"order"},
-  {"id":"g7-ela-u1-l02","sequence":2,"week":3,"how":"order"},
-  {"id":"g7-ela-u1-l03","sequence":3,"week":3,"how":"terms","terms":["identity"]},
-  {"id":"g7-ela-u1-l04","sequence":4,"week":3,"how":"terms","terms":["perspective","identity"]},
-  {"id":"g7-ela-u1-l05","sequence":5,"week":3,"how":"terms","terms":["perspective"]},
-  {"id":"g7-ela-u1-l06","sequence":6,"week":4,"how":"order"},
-  {"id":"g7-ela-u1-l07","sequence":7,"week":4,"how":"terms","terms":["pilgrim"]},
-  {"id":"g7-ela-u1-l08","sequence":8,"week":9,"how":"terms","terms":["perspective"]},
-  {"id":"g7-ela-u1-l09","sequence":9,"week":9,"how":"terms","terms":["perspective"]},
-  {"id":"g7-ela-u1-l10","sequence":10,"week":10,"how":"terms","terms":["apprentice"]},
-  {"id":"g7-ela-u1-l11","sequence":11,"week":10,"how":"order"},
-  {"id":"g7-ela-u1-l12","sequence":12,"week":13,"how":"order"}
+  {"id":"g7-ela-u1-l02","sequence":2,"week":3,"how":"terms","terms":["identity"]},
+  {"id":"g7-ela-u1-l03","sequence":3,"week":4,"how":"order"},
+  {"id":"g7-ela-u1-l04","sequence":4,"week":4,"how":"terms","terms":["pilgrim"]},
+  {"id":"g7-ela-u1-l05","sequence":5,"week":4,"how":"terms","terms":["pilgrim"]},
+  {"id":"g7-ela-u1-l06","sequence":6,"week":7,"how":"order"},
+  {"id":"g7-ela-u1-l07","sequence":7,"week":7,"how":"terms","terms":["apprentice","midwife"]},
+  {"id":"g7-ela-u1-l08","sequence":8,"week":7,"how":"terms","terms":["apprentice","midwife"]},
+  {"id":"g7-ela-u1-l09","sequence":9,"week":7,"how":"order"},
+  {"id":"g7-ela-u1-l10","sequence":10,"week":7,"how":"terms","terms":["setting"]},
+  {"id":"g7-ela-u1-l11","sequence":11,"week":7,"how":"terms","terms":["dialogue","engaging","setting"]},
+  {"id":"g7-ela-u1-l12","sequence":12,"week":9,"how":"terms","terms":["narrative","perspective","pacing"]}
  ]
 };

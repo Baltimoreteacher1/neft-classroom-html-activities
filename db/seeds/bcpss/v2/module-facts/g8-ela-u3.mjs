@@ -32,14 +32,12 @@ export default {
   {"id":"g8-ela-u3-l01","sequence":1,"week":1,"how":"order"},
   {"id":"g8-ela-u3-l02","sequence":2,"week":2,"how":"order"},
   {"id":"g8-ela-u3-l03","sequence":3,"week":3,"how":"order"},
-  {"id":"g8-ela-u3-l04","sequence":4,"week":4,"how":"order"},
-  {"id":"g8-ela-u3-l05","sequence":5,"week":5,"how":"terms","terms":["influence"]},
-  {"id":"g8-ela-u3-l06","sequence":6,"week":6,"how":"order"},
-  {"id":"g8-ela-u3-l07","sequence":7,"week":7,"how":"order"},
-  {"id":"g8-ela-u3-l08","sequence":8,"week":8,"how":"order"},
-  {"id":"g8-ela-u3-l09","sequence":9,"week":8,"how":"order"},
-  {"id":"g8-ela-u3-l10","sequence":10,"week":8,"how":"terms","terms":["influence"]},
-  {"id":"g8-ela-u3-l11","sequence":11,"week":11,"how":"order"},
-  {"id":"g8-ela-u3-l12","sequence":12,"week":12,"how":"order"}
+  {"id":"g8-ela-u3-l04","sequence":4,"week":5,"how":"order"},
+  {"id":"g8-ela-u3-l05","sequence":5,"week":6,"how":"terms","terms":["insult"]},
+  {"id":"g8-ela-u3-l06","sequence":6,"week":8,"how":"terms","terms":["influence"]},
+  {"id":"g8-ela-u3-l07","sequence":7,"week":8,"how":"order"},
+  {"id":"g8-ela-u3-l08","sequence":8,"week":9,"how":"order"},
+  {"id":"g8-ela-u3-l09","sequence":9,"week":11,"how":"order"},
+  {"id":"g8-ela-u3-l10","sequence":10,"week":12,"how":"order"}
  ]
 };

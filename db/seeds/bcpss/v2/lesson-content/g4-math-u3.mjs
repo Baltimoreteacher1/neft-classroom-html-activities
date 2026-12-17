@@ -1,0 +1,97 @@
+// Lesson records for g4-math-u3, one per row of curriculum-map.mjs. Rules: ../LESSON_CONTENT_BRIEF.md
+export default [
+  {
+    ref: "8-1",
+    goal: "find an equivalent fraction by multiplying the numerator and denominator by the same number",
+    fn: "explain",
+    words: ["equivalent fraction", "numerator", "denominator"],
+    model: "The fractions 1/2 and 2/4 are equivalent | because I multiply the numerator and denominator by 2 | and the fraction names the same amount.",
+    say: ["How can you find a fraction equivalent to 2/3?", "I multiply the top and bottom by ___, so ___ is equivalent to ___.", "I multiply the top and bottom by 3, so 2/3 is equivalent to 6/9 because 2 × 3 = 6 and 3 × 3 = 9."],
+    do: { match: [["1/2", "3/6"], ["2/5", "4/10"], ["3/4", "6/8"], ["1/3", "4/12"]], labels: ["Fraction", "Equivalent fraction"] },
+    act: ["Hold up 1 finger on one hand and 2 fingers on the other for 1/2.", "Double both hands to show 2/4.", "Say “same amount” and draw one big circle in the air."],
+    check: [
+      ["Which fraction is equivalent to 3/5?", "6/10", "6/5", "3/10", "Multiply both 3 and 5 by 2 to get 6/10."],
+      ["What stays the same when you multiply the numerator and denominator by 2?", "the amount the fraction names", "the number of equal parts", "the size of each part", "The parts get smaller, but there are more of them, so the amount is the same."],
+    ],
+    watch: "Students multiply only the denominator or add the same number to both; check that both parts were multiplied by the same number.",
+  },
+  {
+    ref: "8-2",
+    goal: "use a fraction model to show two fractions that name the same amount",
+    fn: "describe",
+    words: [
+      "whole",
+      ["fraction model", "noun", "a drawing of equal parts, with some parts colored in, that shows a fraction", "My fraction model has 6 equal parts.", "modelo de fracciones", "true", "🍫", "A chocolate bar with some squares colored in."],
+      ["shaded", "adjective", "colored in", "Three of the four parts are shaded.", "sombreado", "true", "🖍️", "A rectangle with half of its boxes colored in."],
+    ],
+    model: "I shade 2 of 3 equal parts of a bar, | then I cut each part in half, | and 4 of 6 equal parts are shaded.",
+    say: ["A rectangle has 3 of 4 equal parts shaded. You cut each part into 2 equal pieces. What fraction is shaded now?", "Now ___ of the rectangle is shaded because ___.", "Now 6/8 of the rectangle is shaded because 3 × 2 = 6 pieces are shaded out of 4 × 2 = 8 pieces."],
+    do: { steps: ["First, draw a bar and split it into 4 equal parts.", "Next, shade 1 part to show 1/4.", "Then, cut every part into 2 equal pieces.", "After that, count all the pieces and the shaded pieces.", "Last, write the equivalent fraction, 2/8."], title: "Show an equivalent fraction for 1/4 with a model" },
+    act: ["Draw a long bar in the air.", "Cut it into equal parts with your hand.", "Cut each part again with a second chop."],
+    check: [
+      ["A bar has 1 of 2 equal parts shaded. Each part is cut into 3 equal pieces. Which fraction names the shaded part?", "3/6", "1/6", "4/6", "1 × 3 = 3 shaded pieces out of 2 × 3 = 6 pieces."],
+      ["Which model shows a fraction equivalent to 2/4?", "4 of 8 parts shaded", "3 of 8 parts shaded", "2 of 8 parts shaded", "Cutting each fourth in half gives 4 shaded eighths."],
+    ],
+    watch: "Students cut only the shaded parts; remind them that every part of the whole is cut the same way.",
+  },
+  {
+    ref: "8-3",
+    goal: "show equivalent fractions at the same point on a number line",
+    fn: "explain",
+    words: [
+      ["number line", "noun", "a straight path with numbers marked in order", "1/2 and 2/4 are at the same point on the number line.", "recta numérica", "none", "📏", "A long line with little marks and numbers."],
+      ["point", "noun", "an exact spot on a line", "Both fractions land on the same point.", "punto", "true", "📍", "A dot on a line."],
+      "whole",
+    ],
+    model: "On a number line from 0 to 1, | 1/2 and 2/4 land on the same point | because both fractions name the same distance from 0.",
+    say: ["A number line is cut into fourths. Where does 3/4 land if you cut each fourth in half? Name the equivalent fraction.", "It lands on ___ because ___.", "It lands on 6/8 because the same point is 3 × 2 = 6 of 4 × 2 = 8 equal parts."],
+    do: { sort: [["Same point as 1/2", ["2/4", "3/6", "4/8"]], ["Same point as 1/3", ["2/6", "3/9", "4/12"]]] },
+    act: ["Walk 1 step for each fourth on a floor line.", "Stop at the same spot for 2/4 and 1/2.", "Point to 0 and to 1 on the number line."],
+    check: [
+      ["Which fraction is at the same point as 2/3 on a number line?", "4/6", "2/6", "3/4", "Cutting each third in half makes 4 of 6 equal parts."],
+      ["A number line from 0 to 1 is split into eighths. Which fraction is at the same point as 1/4?", "2/8", "1/8", "4/8", "Each fourth is 2 eighths, so 1/4 is 2/8."],
+    ],
+    watch: "Students count the tick marks and not the spaces between them; have them count the jumps from 0.",
+  },
+  {
+    ref: "8-4",
+    goal: "compare two fractions by checking if each is less than or greater than 1/2",
+    fn: "justify",
+    words: [
+      "benchmark fraction",
+      "compare",
+      "greater than",
+    ],
+    model: "I compare 3/8 and 5/6 with the benchmark 1/2 | because 3/8 is less than 1/2 | and 5/6 is greater than 1/2.",
+    say: ["Which is greater, 4/9 or 7/10? Use 1/2 to tell how you know.", "___ is greater than ___ because ___.", "7/10 is greater than 4/9 because 7/10 is more than 1/2 and 4/9 is less than 1/2."],
+    do: { sort: [["Less than 1/2", ["1/4", "2/5", "3/8"]], ["Greater than 1/2", ["5/8", "3/4", "7/10"]]] },
+    act: ["Hold your hands apart to show one whole.", "Hold one hand in the middle for 1/2.", "Point left if a fraction is less than 1/2 and right if it is greater."],
+    check: [
+      ["Which fraction is less than 1/2?", "3/7", "4/7", "5/9", "Half of 7 is 3 and a half, so 3/7 is less than 1/2."],
+      ["Which comparison is true?", "2/5 < 3/4", "2/5 > 3/4", "2/5 = 3/4", "2/5 is less than 1/2, and 3/4 is greater than 1/2."],
+    ],
+    watch: "Students say the bigger denominator makes a bigger fraction; show that 1/8 is smaller than 1/2 with a model.",
+  },
+  {
+    ref: "8-5",
+    goal: "compare fractions by making the denominators or the numerators the same",
+    fn: "justify",
+    words: [
+      "common denominator",
+      "numerator",
+      "less than",
+    ],
+    model: "To compare 2/3 and 3/4, | I use the common denominator 12 | and 8/12 is less than 9/12, so 2/3 is less than 3/4.",
+    say: ["Compare 5/6 and 7/8 with a common denominator. Which is less?", "___ is less than ___ because ___.", "5/6 is less than 7/8 because 5/6 = 20/24, 7/8 = 21/24, and 20 is less than 21."],
+    do: { fix: [
+      ["1/3 is greater than 1/2 because 3 is greater than 2.", "1/2 is greater than 1/3 because halves are bigger parts than thirds.", "1/3 is greater than 1/2 because it has more parts.", "1/3 and 1/2 are equal because both have a 1.", "When the numerators match, the fraction with fewer parts in the whole has the bigger parts."],
+      ["5/8 is greater than 3/4 because 5 is greater than 3.", "3/4 is greater than 5/8 because 3/4 = 6/8 and 6/8 is greater than 5/8.", "5/8 is greater than 3/4 because 8 is greater than 4.", "3/4 and 5/8 are equal because 3 + 5 = 8.", "Make the denominators the same before you compare the numerators."],
+    ] },
+    act: ["Show 3 fingers and then 4 fingers for the denominators 3 and 4.", "Hold up 12 fingers as the new denominator by showing 10 and 2.", "Point to the bigger numerator."],
+    check: [
+      ["Which is greater, 3/4 or 5/6?", "5/6", "3/4", "They are equal.", "3/4 = 9/12 and 5/6 = 10/12, and 10/12 is greater."],
+      ["Which compares 3/10 and 3/5 correctly?", "3/10 < 3/5", "3/10 > 3/5", "3/10 = 3/5", "The numerators are the same, and tenths are smaller parts than fifths."],
+    ],
+    watch: "Students compare numerators when the denominators are different; have them name the common denominator first.",
+  },
+];

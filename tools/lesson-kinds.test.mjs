@@ -39,12 +39,17 @@ const NEW_KINDS = [
   "morph_lab",
   "paragraph_builder",
   "mission_escape",
+  "secret_word",
+  "talk_dice",
+  "sentence_bridge",
+  "picture_reveal",
 ];
 const set = await loadLessons("g6-math-u2");
 const draftSet = await loadLessons("g6-math-u1");
+const wordPartSet = await loadLessons("g6-sci-u4"); // its words split into real parts, so it carries morph_lab
 assert.ok(set?.lessons?.length && draftSet?.lessons?.length, "lessons load");
 const real = Object.fromEntries(NEW_KINDS.map((k) => [k, []]));
-for (const lesson of [...set.lessons, ...draftSet.lessons]) {
+for (const lesson of [...set.lessons, ...draftSet.lessons, ...wordPartSet.lessons]) {
   const acts = [
     ...lesson.arc.map((s) => s.activity),
     ...(lesson.newcomer_path || []),
@@ -173,7 +178,7 @@ test.afterEach(() => {
 
 // ---------- every real payload renders ----------
 for (const kind of NEW_KINDS) {
-  test(`${kind}: real payloads from g6-math-u2 render with labelled, timer-free controls`, async () => {
+  test(`${kind}: real Grade 6 payloads render with labelled, timer-free controls`, async () => {
     assert.ok(real[kind].length > 0, `the unit generates at least one ${kind}`);
     for (const entry of real[kind]) {
       installSpeech();
@@ -460,7 +465,9 @@ test("exit_check: items then a can-do rating, stored on this device only", async
   );
   assert.equal(key("finish").disabled, true, "choose a rating first");
   press(key("by_myself"));
-  const saved = JSON.parse(window.localStorage.getItem(`bcpss-lesson:${entry.lessonId}:rating`));
+  const saved = JSON.parse(
+    window.localStorage.getItem(`bcpss-lesson:2026-12:${entry.lessonId}:rating`),
+  );
   assert.equal(saved.rating, "by_myself");
   assert.equal(key("by_myself").getAttribute("aria-pressed"), "true");
   assertAccessible("exit_check rating");
@@ -478,7 +485,7 @@ test("exit_check: falls back to a fixed key when the shell gives no lesson id", 
   }
   press(key("can_teach"));
   assert.equal(
-    JSON.parse(window.localStorage.getItem("bcpss-lesson:lesson:rating")).rating,
+    JSON.parse(window.localStorage.getItem("bcpss-lesson:2026-12:lesson:rating")).rating,
     "can_teach",
   );
 });
@@ -633,4 +640,217 @@ test("mission_escape: solves 5-7 unit locks, unlocks printable certificate, keep
   press(key("finish"));
   assert.equal(done.length, 1);
   assert.equal(network, 0);
+});
+
+// ---------- lesson games ----------
+test("secret_word: two partners play by keyboard; a wrong word stays out; the meaning never shows on the board; finishes", async () => {
+  const entry = real.secret_word[0];
+  await mountKind("secret_word", entry);
+  const { words } = entry.activity.payload;
+  const total = Math.min(4, words.length);
+  for (let i = 0; i < total; i++) {
+    press(key("open"));
+    const term = $(".lg-secretcard__term").textContent;
+    const word = words.find((w) => w.term === term);
+    assert.ok(
+      $(".lg-secretcard").textContent.includes(word.def),
+      "the clue-giver sees the meaning",
+    );
+    press(key("hide"), " ");
+    assert.equal($(".lg-secretcard"), null, "the secret card is gone before the partner looks");
+    assert.ok(!root.textContent.includes(word.def), "the board does not give the meaning away");
+    if (i === 0) {
+      const wrong = key(`w-${words.find((w) => w.term !== term).term}`);
+      press(wrong);
+      assert.equal(wrong.getAttribute("aria-disabled"), "true");
+      assert.match(root.textContent, /one more clue/);
+    }
+    press(key(`w-${term}`));
+    assert.match(root.textContent, /Found it/);
+    press(key("next"));
+  }
+  assert.equal(done.length, 1);
+  assert.match(done[0].detail, new RegExp(`${total} secret words in ${total + 1} guesses`));
+});
+
+test("secret_word: playing alone reads the meaning instead of asking a partner", async () => {
+  const entry = real.secret_word[0];
+  await mountKind("secret_word", entry);
+  press(key("solo"));
+  const def = $(".sl-caption").textContent;
+  assert.ok(entry.activity.payload.words.some((w) => w.def === def));
+  assert.doesNotMatch(root.textContent, /partner/i);
+});
+
+test("talk_dice: a kept cube stays, no pair repeats, three sentences open the lesson question, the model waits; finishes", async () => {
+  const entry = real.talk_dice[0];
+  await mountKind("talk_dice", entry);
+  const names = () => $$(".lg-cube__name").map((n) => n.textContent);
+  const seen = new Set();
+  const see = () => {
+    const pair = names().join("|");
+    assert.ok(!seen.has(pair), `${pair} came up twice`);
+    seen.add(pair);
+  };
+  press(key("roll"));
+  see();
+  const [word] = names();
+  press(key("keep-word"));
+  assert.equal(names()[0], word, "the kept word stays");
+  see();
+  const [, job] = names();
+  press(key("keep-job"));
+  assert.equal(names()[1], job, "the kept job stays");
+  see();
+  press(key("said"));
+  for (let i = 0; i < 2; i++) {
+    press(key("roll"), " ");
+    see();
+    press(key("said"));
+  }
+  const { question, model } = entry.activity.payload;
+  assert.ok(root.textContent.includes(question), "the lesson's own question closes the game");
+  const answer = $$("p").find((p) => p.textContent === model);
+  assert.equal(answer.hidden, true, "the model answer waits");
+  press(key("model"));
+  assert.equal(answer.hidden, false);
+  press(key("finish"));
+  assert.equal(done.length, 1);
+});
+
+test("sentence_bridge: the walker stops at the first wrong plank, crosses on the sentence, then on the student's own; finishes", async () => {
+  const entry = real.sentence_bridge.find((e) => e.activity.payload.chunks.length > 2);
+  await mountKind("sentence_bridge", entry);
+  const { chunks, text } = entry.activity.payload;
+  assert.ok(key("walk").disabled, "no walk on an unfinished bridge");
+  const order = [...chunks.keys()];
+  for (const i of [order[0], ...order.slice(1).reverse()]) press(key(`p${i}`));
+  press(key("walk"));
+  assert.match(root.textContent, /walker stopped at plank 2/);
+  assert.ok(!root.textContent.includes(text), "a stop does not give the sentence away");
+  for (const i of order.slice(1)) press(key(`s${i}`));
+  for (const i of order.slice(1)) press(key(`p${i}`), " ");
+  press(key("walk"));
+  assert.match(root.textContent, /You are across/);
+  press(key("own-walk"));
+  assert.equal(done.length, 0, "an empty change does not finish");
+  press(key("c0"));
+  const input = $("#lgOwn");
+  input.value = "My own words";
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.match(root.textContent, /My own words/);
+  press(key("own-walk"));
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(done.length, 1);
+  assert.match(done[0].detail, /after 1 stop/);
+});
+
+test("picture_reveal: no guess before the first listen, clues never say the word, a miss opens the next clue; finishes", async () => {
+  const entry = real.picture_reveal[0];
+  const { rounds } = entry.activity.payload;
+  for (const { lessonId, activity } of real.picture_reveal)
+    for (const r of activity.payload.rounds)
+      for (const c of r.clues)
+        assert.ok(
+          !new RegExp(`\\b${r.term}\\b`, "i").test(c),
+          `${lessonId}: a clue for "${r.term}" says the word`,
+        );
+  installSpeech();
+  await mountKind("picture_reveal", entry);
+  press(key(`t-${rounds[0].term}`));
+  assert.match(root.textContent, /Press Listen first/);
+  for (const [i, r] of rounds.entries()) {
+    press($(".lg-clue button"));
+    await settle();
+    await settle();
+    assert.ok($$(".lg-tile.is-open").length > 0, "a clue opens tiles");
+    assert.ok($$(".lg-tile.is-open").length < 9, "a clue never opens the whole picture");
+    if (i === 0) {
+      press(key(`t-${rounds[1].term}`));
+      assert.equal($$(".lg-clue").length, 2, "a miss opens the next clue");
+    }
+    press(key(`t-${r.term}`));
+    assert.equal($$(".lg-tile.is-open").length, 9);
+    press(key("next"));
+  }
+  assert.equal(done.length, 1);
+});
+
+test("word collection: a lesson's words are added once, and every card has a meaning", async () => {
+  const { cardsOf, collectLesson, readPacks } = await import(
+    "../bcpss-teachers/language-studio/studio-word-collection.js"
+  );
+  const { loadStudio } = await import("../functions/_lib/bcpss/studio.js");
+  const studio = await loadStudio("g6-math-u2");
+  for (const lesson of set.lessons) {
+    const cards = cardsOf(lesson, studio);
+    assert.ok(cards.length > 0, `${lesson.id} adds words`);
+    assert.ok(cards.every((c) => c.term && c.def && c.example));
+  }
+  const [first, second] = set.lessons;
+  const unit = "test-collection";
+  assert.ok(collectLesson(unit, first, studio).length > 0);
+  assert.deepEqual(collectLesson(unit, first, studio), [], "finishing again adds nothing twice");
+  collectLesson(unit, second, studio);
+  assert.deepEqual(
+    readPacks(unit).map((p) => p.lesson),
+    [first.id, second.id],
+  );
+});
+
+test("big question: the first idea is kept on this device and comes back after the lesson", async () => {
+  const { bigQuestion } = await import(
+    "../bcpss-teachers/language-studio/studio-word-collection.js"
+  );
+  const lesson = draftSet.lessons.find((l) => l.big_question);
+  const before = network;
+  const q = bigQuestion(lesson, { student: true });
+  document.body.replaceChildren(q.el);
+  const box = q.el.querySelector("#lgFirst");
+  box.value = "I think it is five.";
+  box.dispatchEvent(new window.Event("input", { bubbles: true }));
+  q.finish();
+  assert.match(q.el.textContent, /Your first idea: I think it is five\./);
+  assert.ok(q.el.textContent.includes(lesson.big_question.frame));
+  assert.equal(network, before, "nothing is sent");
+  assert.equal(bigQuestion(lesson, { student: false }).el.querySelector("textarea"), null);
+});
+
+test("talk_dice: the kept cube always matches the task, even after every pair has come up", async () => {
+  await mountKind("talk_dice", real.talk_dice[0]);
+  press(key("roll"));
+  for (const keep of ["keep-word", "keep-job"])
+    for (let i = 0; i < 20; i++) {
+      press(key(keep));
+      const [word, job] = $$(".lg-cube__name").map((n) => n.textContent);
+      assert.equal($(".lg-challenge__task").textContent, `${job}: “${word}.”`);
+      assert.ok(root.contains(document.activeElement), "focus stays in the game after a roll");
+    }
+});
+
+test("saved work: lessons renumbered in December 2026 never show work saved under an old number", async () => {
+  const { readRecord, writeRecord } = await import(
+    "../bcpss-teachers/language-studio/studio-lesson-data.js"
+  );
+  const old = JSON.stringify({ last: "3", done: { arc1: { stars: 3 } } });
+  window.localStorage.setItem("bcpss-lesson:g6-math-u2-l04", old);
+  assert.deepEqual(readRecord("g6-math-u2-l04").done, {});
+  writeRecord("g6-math-u2-l04", { last: "2" });
+  assert.equal(window.localStorage.getItem("bcpss-lesson:g6-math-u2-l04"), old, "old work is kept");
+});
+
+test("saved work: with storage blocked, progress still counts until the page closes", async () => {
+  const { readRecord, writeRecord } = await import(
+    "../bcpss-teachers/language-studio/studio-lesson-data.js"
+  );
+  const { setItem } = window.Storage.prototype;
+  window.Storage.prototype.setItem = () => {
+    throw new Error("blocked");
+  };
+  try {
+    writeRecord("blocked-l01", { done: { arc1: { stars: 2 } } });
+    assert.equal(readRecord("blocked-l01").done.arc1.stars, 2);
+  } finally {
+    window.Storage.prototype.setItem = setItem;
+  }
 });

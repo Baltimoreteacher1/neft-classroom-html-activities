@@ -1,11 +1,13 @@
 // BCPSS lesson companions: lazy loader + computed language_demand_score.
-// Data lives in db/seeds/bcpss/v2/lessons/<unitId>.mjs (generated drafts or hand-authored files).
+// Data: curriculum-map.mjs (the real lesson sequence), lesson-content/<unitId>.mjs (written records) and
+// lessons-authored/<unitId>.mjs (hand-written lessons), all in db/seeds/bcpss/v2.
 
-import { BCPSS_UNITS, UNIT_CONNECTIONS } from "../../../data/bcpss-curriculum-seed.mjs";
+import { BCPSS_UNITS } from "../../../data/bcpss-curriculum-seed.mjs";
+import { CURRICULUM_MAP } from "../../../db/seeds/bcpss/v2/curriculum-map.mjs";
+import { CONTENT_LOADERS } from "../../../db/seeds/bcpss/v2/lesson-content.mjs";
 import { helperCard } from "../../../db/seeds/bcpss/v2/lesson-helper-words.mjs";
 import { AUTHORED_LOADERS } from "../../../db/seeds/bcpss/v2/lessons-authored.mjs";
-import { kluOfConnection } from "./klu.js";
-import { generateLessons } from "./lesson-generator.js";
+import { coreLessonLabel, generateLessons } from "./lesson-generator.js";
 import { loadStudio } from "./studio.js";
 
 const KLU_WEIGHT = { Narrate: 0.3, Inform: 0.5, Explain: 0.7, Argue: 0.9 };
@@ -25,41 +27,53 @@ export function languageDemandScore(lesson) {
 const withScore = (lesson) => ({ ...lesson, language_demand_score: languageDemandScore(lesson) });
 
 const UNIT_BY_ID = new Map(BCPSS_UNITS.map((u) => [u.id, u]));
-const KLU_BY_UNIT = new Map(UNIT_CONNECTIONS.map((c) => [c.unit_id, kluOfConnection(c)]));
 
-/** The unit's generated drafts (no authored lesson applied), or null when the unit has no studio. */
-async function draftLessons(unitId) {
-  const unit = UNIT_BY_ID.get(unitId);
-  const studio = unit ? await loadStudio(unitId) : null;
-  return studio
-    ? generateLessons({ unit, studio, klu: KLU_BY_UNIT.get(unitId) || "Explain" })
-    : null;
+/** The unit's written lesson records, one per curriculum row (null where a hand-written lesson fills the row). */
+async function lessonRecords(unitId) {
+  const load = CONTENT_LOADERS[unitId];
+  return load ? (await load()).default : null;
 }
 
 /**
- * Authored lessons win; every other lesson is generated from the unit's authored studio content. A partial authored
- * set (a pilot lesson inside a generated unit) keeps the unit's draft label: one written lesson does not promote the rest.
+ * One language lesson per row of the unit's curriculum map, in curriculum order. Hand-written lessons win; every other
+ * lesson is built from its record. A partial authored set keeps the unit's draft label: a few written lessons do not
+ * promote the rest. Every lesson, hand-written or built, takes its curriculum reference from the map.
  */
 export async function loadLessons(unitId) {
+  const unit = UNIT_BY_ID.get(unitId);
+  const map = CURRICULUM_MAP[unitId];
+  const studio = unit && map ? await loadStudio(unitId) : null;
+  if (!studio) return null;
   const authored = AUTHORED_LOADERS[unitId];
   const set = authored ? (await authored()).default : null;
-  const withCards = (lesson) => ({
-    ...lesson,
-    vocab: lesson.vocab.map((v) => {
-      const card = helperCard(unitId, v.term);
-      return card ? { ...v, card } : v;
-    }),
+  const written = new Map(
+    (set?.lessons || []).map((lesson) => [
+      lesson.id,
+      {
+        ...lesson,
+        vocab: lesson.vocab.map((v) => {
+          const card = helperCard(unitId, v.term);
+          return card ? { ...v, card } : v;
+        }),
+      },
+    ]),
+  );
+  const records = await lessonRecords(unitId);
+  const built = records ? generateLessons({ unit, studio, map, records }) : [];
+  const lessons = map.lessons.map((row, i) => {
+    const id = `${unitId}-l${String(i + 1).padStart(2, "0")}`;
+    const lesson = written.get(id) || built[i];
+    if (!lesson) throw new Error(`${id}: no lesson for ${coreLessonLabel(map, row)}`);
+    return withScore({
+      ...lesson,
+      core_lesson_ref: { label: coreLessonLabel(map, row), source: "curriculum_map" },
+    });
   });
-  const written = (set?.lessons || []).map(withCards);
-  if (set && !set.partial) return { ...set, lessons: written.map(withScore) };
-  const drafts = await draftLessons(unitId);
-  if (!drafts) return null;
-  const byId = new Map(written.map((l) => [l.id, l]));
   return {
     version: 1,
     unit_id: unitId,
-    source: "draft_standards_based",
-    lessons: drafts.map((l) => withScore(byId.get(l.id) || l)),
+    source: set && !set.partial ? set.source : "draft_standards_based",
+    lessons,
   };
 }
 
@@ -80,10 +94,17 @@ export function summarize(lesson) {
     id: lesson.id,
     sequence: lesson.sequence,
     title: lesson.title,
+    core_lesson: lesson.core_lesson_ref?.label || "",
     source: lesson.source,
     klu: lesson.language_objective.klu,
     function: lesson.language_objective.function,
     vocab: lesson.vocab.map((v) => v.term),
+    steps: lesson.arc.map(({ activity: a }) => ({
+      title: a.title,
+      domain: a.domain,
+      mission: a.mission,
+      minutes: a.minutes,
+    })),
     minutes: lesson.teacher_card.minutes,
     language_demand_score: lesson.language_demand_score,
     review: lesson.review,

@@ -1,0 +1,98 @@
+// Lesson records for g1-math-u4, one per row of curriculum-map.mjs. Rules: ../LESSON_CONTENT_BRIEF.md
+const clock = ["clock", "noun", "a tool that shows what time it is", "The clock on the wall says 3 o'clock.", "reloj", "none", "🕒", "A round face with two hands on the classroom wall."];
+const gap = ["gap", "noun", "an empty space between two things", "There is a gap between the two paper clips.", "espacio", "none", "↔️", "Two blocks with a hole between them."];
+export default [
+  {
+    ref: "12-1",
+    goal: "put three objects in order from shortest to longest",
+    fn: "sequence",
+    words: ["length", "longer", "shorter"],
+    model: "I line up three crayons. | The red crayon is shortest. | The blue one is longest.",
+    say: ["A pencil, a straw, and a spoon are in a row. How can you tell which is longest?", "The ___ is longest because ___.", "The straw is longest because it reaches the farthest."],
+    do: { steps: ["Pick three objects.", "Line up one end of each.", "Find the shortest and put it first.", "Put the middle one next.", "Put the longest last."], title: "Order three objects by length" },
+    act: ["Hold your hands far apart for longer.", "Hold them close for shorter.", "Line up three pencils."],
+    check: [
+      ["A is shorter than B. B is shorter than C. Which is longest?", "C", "A", "B", "C is longer than B, and B is longer than A."],
+      ["You line up three ribbons at the left end. Which is shortest?", "the one that stops first", "the one that stops last", "the one in the middle", "The shortest does not reach as far."],
+    ],
+    watch: "Children may skip lining up the ends; put a start line on the desk first.",
+  },
+  {
+    ref: "12-2",
+    goal: "compare two lengths with a third object like a string",
+    fn: "justify",
+    words: ["compare", "length", "longer"],
+    model: "I cut a string as long as my book. | I hold it next to the desk. | The desk is longer.",
+    say: ["How can you tell if a table is longer than a rug when you cannot move them?", "I use a ___ to compare because ___.", "I use a string to compare because I can hold it next to each one."],
+    do: { talk: [["Use a string to measure your book. Is the box longer?", "The box is ___ than the book.", "How do you know?"], ["Compare your shoe and your hand with a string.", "My ___ is longer.", "How can you check?"], ["Why can you use a string for two things far apart?", "A string can ___.", "What else could you use?"]] },
+    act: ["Pull a string tight along a book.", "Hold it next to a desk.", "Say longer or shorter."],
+    check: [
+      ["A string is as long as a bookshelf. It is longer than a desk. Which is longer?", "the bookshelf", "the desk", "they are the same", "The bookshelf matches a longer string."],
+      ["Why do you use a string to compare lengths?", "it can be moved to each thing", "it is always 10 long", "it is heavy", "You can hold it next to each object."],
+    ],
+    watch: "Children may stretch the string; keep it straight and tight and mark where it ends.",
+  },
+  {
+    ref: "12-3",
+    goal: "measure length by laying units end to end with no gaps",
+    fn: "explain",
+    words: ["unit", "end to end", gap],
+    model: "I put paper clips end to end. | There are no gaps. | The pencil is 6 paper clips long.",
+    say: ["How do you measure a book with cubes? What should you not leave?", "I put the cubes ___ and leave no ___.", "I put the cubes end to end and leave no gaps. The book is 8 cubes."],
+    do: { fix: [
+      ["I leave a big space between the clips.", "I put the clips end to end with no space.", "I stack the clips on top of each other.", "I turn the clips in different ways.", "A gap makes the measure too small."],
+      ["I start measuring at the middle of the book.", "I start at the very end of the book.", "I start from any place.", "I start with a different unit.", "The first unit must line up with the start."],
+    ] },
+    act: ["Line up 5 cubes end to end.", "Check that there are no gaps.", "Count them."],
+    check: [
+      ["You put 7 cubes end to end along a pencil. How long is it?", "7 cubes", "7 pencils", "6 cubes", "The pencil is as long as 7 cubes."],
+      ["What is a good unit to measure a pencil?", "paper clips", "a school bus", "a mile", "Small, same-size objects make a good unit."],
+    ],
+    watch: "Children may leave gaps or overlap units; check each unit touches the next.",
+  },
+  {
+    ref: "12-4",
+    goal: "tell how different size units change the measure",
+    fn: "compare",
+    words: ["unit", "length", "compare"],
+    model: "My desk is 9 cubes long. | It is 3 books long. | A bigger unit needs fewer.",
+    say: ["A rug is 12 paper clips or 4 pencils. Which unit is longer?", "The ___ is longer because ___.", "The pencil is longer because I need fewer pencils to measure the rug."],
+    do: { sort: [["Needs more units", ["a tiny unit", "a short paper clip", "a small cube"]], ["Needs fewer units", ["a long pencil", "a large book", "a foot ruler"]]] },
+    act: ["Measure a desk with cubes.", "Measure it with pencils.", "Say which took fewer."],
+    check: [
+      ["The same table is 10 cubes or 5 books. Which unit is bigger?", "the book", "the cube", "they are the same", "Fewer books fit."],
+      ["Two friends measure the same desk and count right. Why are their numbers different?", "they used different units", "one friend is taller", "the desk got longer", "A different unit gives a different number."],
+    ],
+    watch: "Children may think the bigger number means longer; ask what unit was used.",
+  },
+  {
+    ref: "12-5",
+    goal: "tell time to the hour on an analog clock",
+    fn: "name",
+    words: [clock, "hour hand", "o'clock"],
+    model: "The short hand points to 3. | The long hand points to 12. | It is 3 o'clock.",
+    say: ["The hour hand is on 8. The minute hand is on 12. What time is it?", "It is ___ o'clock because ___.", "It is 8 o'clock because the short hand is on 8 and the long hand is on 12."],
+    do: { match: [["short hand on 2, long hand on 12", "2 o'clock"], ["short hand on 6, long hand on 12", "6 o'clock"], ["short hand on 9, long hand on 12", "9 o'clock"], ["short hand on 11, long hand on 12", "11 o'clock"]], labels: ["Clock", "Time"] },
+    act: ["Point your arm up for the long hand at 12.", "Point your other arm to 4.", "Say 4 o'clock."],
+    check: [
+      ["The hour hand points to 5. The minute hand points to 12. What time?", "5 o'clock", "12 o'clock", "6 o'clock", "The short hand tells the hour."],
+      ["Which hand is the hour hand?", "the short hand", "the long hand", "both hands", "The short hand points to the hour."],
+    ],
+    watch: "Children may swap the hands; say the short hand tells the hour and trace it with a finger.",
+  },
+  {
+    ref: "12-6",
+    goal: "tell time to the half hour on an analog clock",
+    fn: "describe",
+    words: ["half past", "minute hand", "hour hand"],
+    model: "The long hand points to 6. | The short hand is between 4 and 5. | It is half past 4.",
+    say: ["The minute hand is on 6. The hour hand is between 2 and 3. What time is it?", "It is half past ___ because ___.", "It is half past 2 because the minute hand is on 6 and the hour hand is past 2."],
+    do: { sort: [["o'clock", ["long hand on 12", "7 o'clock", "short hand on 3, long on 12"]], ["half past", ["long hand on 6", "half past 7", "long hand points down"]]] },
+    act: ["Point your long arm to 12.", "Move your long arm to 6.", "Say half past."],
+    check: [
+      ["The long hand is on 6, and the short hand is halfway between 9 and 10. What time?", "half past 9", "9 o'clock", "half past 10", "Long hand on 6 means half past the hour."],
+      ["Which clock shows half past 1?", "long hand on 6, short hand between 1 and 2", "long hand on 12, short hand on 1", "long hand on 1, short hand on 6", "The minute hand is on 6."],
+    ],
+    watch: "Children may read half past 3 as 4; the hour hand has not reached the next number.",
+  },
+];

@@ -30,17 +30,17 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"gk-ela-u2-l01","sequence":1,"week":5,"how":"terms","terms":["character","setting"]},
-  {"id":"gk-ela-u2-l02","sequence":2,"week":10,"how":"terms","terms":["event","sequence","character"]},
-  {"id":"gk-ela-u2-l03","sequence":3,"week":10,"how":"terms","terms":["problem","solve","sequence","event"]},
-  {"id":"gk-ela-u2-l04","sequence":4,"week":10,"how":"terms","terms":["solve","problem"]},
-  {"id":"gk-ela-u2-l05","sequence":5,"week":10,"how":"order"},
-  {"id":"gk-ela-u2-l06","sequence":6,"week":10,"how":"terms","terms":["character"]},
-  {"id":"gk-ela-u2-l07","sequence":7,"week":10,"how":"terms","terms":["event","sequence","character"]},
-  {"id":"gk-ela-u2-l08","sequence":8,"week":10,"how":"terms","terms":["problem","solve","sequence","event"]},
-  {"id":"gk-ela-u2-l09","sequence":9,"week":10,"how":"terms","terms":["solve","problem"]},
-  {"id":"gk-ela-u2-l10","sequence":10,"week":11,"how":"order"},
-  {"id":"gk-ela-u2-l11","sequence":11,"week":11,"how":"terms","terms":["character","setting"]},
-  {"id":"gk-ela-u2-l12","sequence":12,"week":12,"how":"terms","terms":["event","sequence"]}
+  {"id":"gk-ela-u2-l01","sequence":1,"week":1,"how":"order"},
+  {"id":"gk-ela-u2-l02","sequence":2,"week":3,"how":"terms","terms":["real"]},
+  {"id":"gk-ela-u2-l03","sequence":3,"week":3,"how":"terms","terms":["setting","real"]},
+  {"id":"gk-ela-u2-l04","sequence":4,"week":4,"how":"terms","terms":["season","setting"]},
+  {"id":"gk-ela-u2-l05","sequence":5,"week":6,"how":"terms","terms":["character","build"]},
+  {"id":"gk-ela-u2-l06","sequence":6,"week":7,"how":"terms","terms":["help","character"]},
+  {"id":"gk-ela-u2-l07","sequence":7,"week":10,"how":"terms","terms":["problem","solve"]},
+  {"id":"gk-ela-u2-l08","sequence":8,"week":10,"how":"terms","terms":["problem","solve"]},
+  {"id":"gk-ela-u2-l09","sequence":9,"week":10,"how":"terms","terms":["sequence"]},
+  {"id":"gk-ela-u2-l10","sequence":10,"week":10,"how":"terms","terms":["event","sequence"]},
+  {"id":"gk-ela-u2-l11","sequence":11,"week":10,"how":"terms","terms":["character","problem","story","event"]},
+  {"id":"gk-ela-u2-l12","sequence":12,"week":10,"how":"terms","terms":["solve","character","problem"]}
  ]
 };

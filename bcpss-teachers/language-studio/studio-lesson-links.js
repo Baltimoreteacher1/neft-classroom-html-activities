@@ -6,7 +6,6 @@ import { h } from "./studio-core.js";
 import { goLesson, lessonHref } from "./studio-lesson-data.js";
 
 const plain = (e) => e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-const REVEAL_HOST = "https://eduwonderlab.com";
 
 /** Contextual Teacher Studio link pre-populated with a verified BCPSS lesson's id and title. */
 export function buildBcpssResourceUrl(lesson) {
@@ -96,7 +95,7 @@ export function practiceSection(app, lesson) {
   );
 }
 
-/** Grade 6 math: the Reveal Math lessons that teach the same words. Teacher view only; null when none. */
+/** Grade 6 math: the Reveal Math lesson this language lesson goes with. Text only: no link to another site. Teacher view only; null when none. */
 export function revealSection(lesson) {
   const rows = lesson.reveal || [];
   if (!rows.length) return null;
@@ -104,7 +103,7 @@ export function revealSection(lesson) {
     "section",
     { class: "sl-reveal", "aria-label": "Reveal Math connection" },
     h("h2", null, "Reveal Math connection"),
-    h("p", { class: "sl-reveal__note" }, `Lessons in Reveal Math that teach the same words (${(revealText(rows) || "").replace("Reveal Math, same words: ", "")}):`),
+    h("p", { class: "sl-reveal__note" }, `This language lesson goes with ${(revealText(rows) || "").replace("Reveal Math: ", "")}:`),
     h(
       "ul",
       { class: "sl-practice__list" },
@@ -112,17 +111,7 @@ export function revealSection(lesson) {
         h(
           "li",
           null,
-          h(
-            "a",
-            {
-              class: "sl-practice__link",
-              href: `${REVEAL_HOST}/lessons/${encodeURIComponent(r.id)}/`,
-              target: "_blank",
-              rel: "noopener",
-            },
-            h("b", null, `${r.id} · ${r.title}`),
-            h("span", { class: "sl-practice__how" }, `Shared words: ${r.terms.join(", ")}`),
-          ),
+          h("b", null, `${r.id} · ${r.title}`),
         ),
       ),
     ),

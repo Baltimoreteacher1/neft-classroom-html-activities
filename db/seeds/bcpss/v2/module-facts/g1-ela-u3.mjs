@@ -29,17 +29,17 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g1-ela-u3-l01","sequence":1,"week":1,"how":"terms","terms":["force"]},
-  {"id":"g1-ela-u3-l02","sequence":2,"week":1,"how":"terms","terms":["force"]},
-  {"id":"g1-ela-u3-l03","sequence":3,"week":1,"how":"terms","terms":["wind"]},
-  {"id":"g1-ela-u3-l04","sequence":4,"week":1,"how":"terms","terms":["powerful","wind"]},
-  {"id":"g1-ela-u3-l05","sequence":5,"week":1,"how":"terms","terms":["force","powerful"]},
-  {"id":"g1-ela-u3-l06","sequence":6,"week":1,"how":"terms","terms":["force"]},
-  {"id":"g1-ela-u3-l07","sequence":7,"week":5,"how":"terms","terms":["turning point","wind"]},
-  {"id":"g1-ela-u3-l08","sequence":8,"week":5,"how":"terms","terms":["wind","turning point"]},
-  {"id":"g1-ela-u3-l09","sequence":9,"week":12,"how":"terms","terms":["powerful"]},
-  {"id":"g1-ela-u3-l10","sequence":10,"week":12,"how":"terms","terms":["force"]},
-  {"id":"g1-ela-u3-l11","sequence":11,"week":12,"how":"terms","terms":["force"]},
-  {"id":"g1-ela-u3-l12","sequence":12,"week":12,"how":"terms","terms":["wind"]}
+  {"id":"g1-ela-u3-l01","sequence":1,"week":1,"how":"terms","terms":["wind"]},
+  {"id":"g1-ela-u3-l02","sequence":2,"week":1,"how":"terms","terms":["force","powerful","wind"]},
+  {"id":"g1-ela-u3-l03","sequence":3,"week":1,"how":"terms","terms":["force","powerful"]},
+  {"id":"g1-ela-u3-l04","sequence":4,"week":4,"how":"order"},
+  {"id":"g1-ela-u3-l05","sequence":5,"week":5,"how":"order"},
+  {"id":"g1-ela-u3-l06","sequence":6,"week":5,"how":"order"},
+  {"id":"g1-ela-u3-l07","sequence":7,"week":5,"how":"order"},
+  {"id":"g1-ela-u3-l08","sequence":8,"week":5,"how":"terms","terms":["turning point"]},
+  {"id":"g1-ela-u3-l09","sequence":9,"week":9,"how":"terms","terms":["windmill"]},
+  {"id":"g1-ela-u3-l10","sequence":10,"week":9,"how":"terms","terms":["wind","windmill"]},
+  {"id":"g1-ela-u3-l11","sequence":11,"week":9,"how":"terms","terms":["respond","brave","wind"]},
+  {"id":"g1-ela-u3-l12","sequence":12,"week":9,"how":"terms","terms":["respond","brave"]}
  ]
 };

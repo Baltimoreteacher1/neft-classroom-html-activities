@@ -95,28 +95,14 @@ test("mentionedTerms counts multi-word terms once per occurrence", () => {
   assert.equal(m.has("volume"), false);
 });
 
-test("revealFor stays inside the Reveal unit that matches the whole BCPSS unit", () => {
-  const reveal = [
-    { id: "5-5", unit: 5, title: "Volume", terms: ["Volume", "Cubic units", "Net"] },
-    { id: "5-7", unit: 5, title: "Surface area", terms: ["Surface area", "Net"] },
-    { id: "2-1", unit: 2, title: "Statistics", terms: ["Order", "Survey"] },
-  ];
+test("revealFor links each lesson to its own row of the curriculum map, and only when the page exists", () => {
   const out = revealFor({
-    lessons: [
-      lesson(1, "a", [v("volume"), v("cubic unit")]),
-      lesson(2, "b", [v("order", "new", 2)]),
-    ],
-    reveal,
+    lessons: [lesson(1, "a", [v("volume")]), lesson(2, "b", [v("order")])],
+    rows: [{ ref: "5-5" }, { ref: "9-9" }],
+    reveal: [{ id: "5-5", unit: 5, title: "Volume" }],
   });
-  assert.deepEqual(
-    out[0].reveal.map((r) => r.id),
-    ["5-5"],
-  );
-  assert.ok(out[0].reveal[0].terms.length >= 1);
-});
-
-test("revealFor needs a domain term or two shared words", () => {
-  const reveal = [{ id: "2-1", unit: 2, title: "Statistics", terms: ["Order"] }];
-  const out = revealFor({ lessons: [lesson(1, "a", [v("order", "new", 2)])], reveal });
-  assert.deepEqual(out[0].reveal, []);
+  assert.deepEqual(out, [
+    { id: "u-l01", reveal: [{ id: "5-5", unit: 5, title: "Volume" }] },
+    { id: "u-l02", reveal: [] },
+  ]);
 });

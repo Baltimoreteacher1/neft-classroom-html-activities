@@ -14,6 +14,8 @@ const num = (k) => ({ t: String(k + 1), bold: true, align: "center" });
 const BOX = "☐";
 
 // An icon is a single emoji (printed) or an id from the digital icon folder (not printable, so skipped).
+/** A listening choice is a word, or a word with its own picture. */
+const optionLabel = (o) => (typeof o === "string" ? o : o.label);
 const glyph = (icon) => (icon && /[^\x00-\x7F]/.test(icon) ? icon : "");
 const gapped = (text) => frameRuns(String(text ?? "").replace(/___/g, "[…]"));
 const tickCell = () => ({ blocks: [B.boxRow(1, { size: "sm" })], align: "center" });
@@ -119,7 +121,7 @@ const PRINT = {
         },
       ),
       B.checklist(
-        it.options.map((o) => [t(`${glyph(o.icon)} `.trimStart()), b(o.label)]),
+        it.options.map((o) => [t(`${glyph(o.icon)} `.trimStart()), b(optionLabel(o))]),
         { style: "bubble", tone: "Listening" },
       ),
       B.spacer(6),
@@ -173,6 +175,91 @@ const PRINT = {
         ),
         B.para([b("Think: "), t(p.ask)]),
         B.lines(1),
+      ],
+    };
+  },
+
+  sentence_bridge(a) {
+    return PRINT.sentence_xray(a);
+  },
+
+  secret_word(a) {
+    const p = a.payload;
+    const cards = p.words.map((w, k) => ({
+      tone: TONES[k % 4],
+      center: true,
+      blocks: [
+        B.para([glyph(w.icon) ? t(glyph(w.icon)) : { icon: "star", size: 40 }], {
+          size: "xl2",
+          align: "center",
+        }),
+        B.para([b(w.term)], { size: "lg", align: "center" }),
+        B.para([t(w.def)], { size: "sm", align: "center" }),
+      ],
+    }));
+    return {
+      blocks: [
+        B.cardGrid(cards, { cols: 2, rowH: 1.7 }),
+        B.chips(p.starters, { label: "Start your clue", tone: "Speaking" }),
+        B.footerNote(
+          "Cut out the cards and stack them face down. Describe the top card. Do not say the word.",
+        ),
+      ],
+    };
+  },
+
+  talk_dice(a, ctx) {
+    const p = a.payload;
+    return {
+      blocks: [
+        B.columns(
+          [
+            [
+              B.table(
+                p.words.slice(0, 6).map((w, k) => [num(k), `${glyph(w.icon)} ${w.term}`.trim()]),
+                { headers: ["Roll", "Your word"], widths: [22, 78], tone: "Vocabulary" },
+              ),
+            ],
+            [
+              B.table(
+                p.jobs.map((j, k) => [num(k), { runs: [b(j.label)] }]),
+                { headers: ["Roll", "Your job"], widths: [22, 78], tone: "Speaking" },
+              ),
+            ],
+          ],
+          { widths: [42, 54] },
+        ),
+        B.para(
+          [
+            t(
+              "Roll a number cube for each table. Say a sentence that does the job. Roll again if you get a number with no word.",
+            ),
+          ],
+          { size: "sm" },
+        ),
+        B.callout("Speaking", [B.para([b(p.question)], { size: "lg" }), B.para(gapped(p.frame))], {
+          label: "Last round",
+          icon: "speech",
+        }),
+        B.lines(ctx.level === "l1_2" ? 2 : 3, { label: "My best sentence" }),
+      ],
+    };
+  },
+
+  picture_reveal(a) {
+    const p = a.payload;
+    const bank = [...new Set([...p.rounds.map((r) => r.term), ...(p.extra || [])])].sort((x, y) =>
+      x.localeCompare(y),
+    );
+    return {
+      blocks: [
+        B.chips(bank, { label: "Word bank", tone: "Listening" }),
+        ...p.rounds.flatMap((r, k) => [
+          B.para([b(`Hidden picture ${k + 1}`)], { size: "lg" }),
+          B.para(r.clues.flatMap((c, n) => [b(`Clue ${n + 1}: `), ...gapped(`${c}  `)])),
+          B.lines(1, { label: "I think it is" }),
+        ]),
+        B.footerNote("Cover the clues. Open one at a time, and guess after each clue."),
       ],
     };
   },
@@ -451,7 +538,7 @@ const KEYS = {
       p.items.map((it, k) => [
         num(k),
         { runs: [i(it.say)] },
-        { runs: [b(`${letter(it.answer)}. `), t(it.options[it.answer].label)] },
+        { runs: [b(`${letter(it.answer)}. `), t(optionLabel(it.options[it.answer]))] },
         { runs: [t(it.why), ...wrongNotes(it)] },
       ]),
       {
@@ -558,6 +645,29 @@ const KEYS = {
   paragraph_builder: (p) => [
     B.para([b(`Model ${p.klu} paragraph: `), t(p.model)]),
     B.checklist(p.checklist, { tone: "Writing" }),
+  ],
+  sentence_bridge: (p, a) => KEYS.sentence_xray(p, a),
+  secret_word: () => [
+    B.para([t("Answers will vary. A fair clue describes the word without saying it.")]),
+  ],
+  talk_dice: (p) => [
+    B.para([
+      t(
+        "Sentences will vary. Check that the word is used correctly and the sentence does its job.",
+      ),
+    ]),
+    B.para([b("One answer to the question: "), t(p.model)]),
+  ],
+  picture_reveal: (p) => [
+    B.table(
+      p.rounds.map((r, k) => [num(k), { t: r.term, bold: true }, r.say]),
+      {
+        headers: ["#", "Word", "In a sentence"],
+        widths: [8, 30, 62],
+        compact: true,
+        tone: "Listening",
+      },
+    ),
   ],
   mission_escape: (p) => [
     B.table(

@@ -30,17 +30,17 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g3-ela-u2-l01","sequence":1,"week":1,"how":"order"},
-  {"id":"g3-ela-u2-l02","sequence":2,"week":2,"how":"order"},
-  {"id":"g3-ela-u2-l03","sequence":3,"week":3,"how":"order"},
-  {"id":"g3-ela-u2-l04","sequence":4,"week":4,"how":"terms","terms":["evidence"]},
-  {"id":"g3-ela-u2-l05","sequence":5,"week":5,"how":"terms","terms":["reason","mission"]},
-  {"id":"g3-ela-u2-l06","sequence":6,"week":6,"how":"terms","terms":["astronaut"]},
-  {"id":"g3-ela-u2-l07","sequence":7,"week":6,"how":"terms","terms":["astronaut"]},
-  {"id":"g3-ela-u2-l08","sequence":8,"week":7,"how":"order"},
-  {"id":"g3-ela-u2-l09","sequence":9,"week":7,"how":"terms","terms":["evidence"]},
-  {"id":"g3-ela-u2-l10","sequence":10,"week":7,"how":"terms","terms":["reason","mission","evidence"]},
-  {"id":"g3-ela-u2-l11","sequence":11,"week":10,"how":"terms","terms":["astronaut"]},
-  {"id":"g3-ela-u2-l12","sequence":12,"week":10,"how":"terms","terms":["astronaut"]}
+  {"id":"g3-ela-u2-l01","sequence":1,"week":1,"how":"terms","terms":["observe"]},
+  {"id":"g3-ela-u2-l02","sequence":2,"week":1,"how":"terms","terms":["observe"]},
+  {"id":"g3-ela-u2-l03","sequence":3,"week":1,"how":"terms","terms":["evidence","record"]},
+  {"id":"g3-ela-u2-l04","sequence":4,"week":1,"how":"terms","terms":["evidence","record"]},
+  {"id":"g3-ela-u2-l05","sequence":5,"week":5,"how":"order"},
+  {"id":"g3-ela-u2-l06","sequence":6,"week":5,"how":"terms","terms":["mission","experiment"]},
+  {"id":"g3-ela-u2-l07","sequence":7,"week":5,"how":"terms","terms":["mission"]},
+  {"id":"g3-ela-u2-l08","sequence":8,"week":5,"how":"terms","terms":["author"]},
+  {"id":"g3-ela-u2-l09","sequence":9,"week":5,"how":"terms","terms":["wonder","detail"]},
+  {"id":"g3-ela-u2-l10","sequence":10,"week":5,"how":"terms","terms":["explore","wonder"]},
+  {"id":"g3-ela-u2-l11","sequence":11,"week":5,"how":"terms","terms":["opinion","reason","important","explore"]},
+  {"id":"g3-ela-u2-l12","sequence":12,"week":9,"how":"terms","terms":["support","conclusion","opinion","reason"]}
  ]
 };

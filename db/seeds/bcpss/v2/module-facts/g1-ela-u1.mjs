@@ -31,16 +31,16 @@ export default {
  ],
  "lesson_weeks": [
   {"id":"g1-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["library"]},
-  {"id":"g1-ela-u1-l02","sequence":2,"week":4,"how":"terms","terms":["character","library"]},
-  {"id":"g1-ela-u1-l03","sequence":3,"week":4,"how":"terms","terms":["problem","character"]},
-  {"id":"g1-ela-u1-l04","sequence":4,"week":4,"how":"terms","terms":["share","problem"]},
-  {"id":"g1-ela-u1-l05","sequence":5,"week":4,"how":"terms","terms":["library","share"]},
-  {"id":"g1-ela-u1-l06","sequence":6,"week":4,"how":"terms","terms":["character","library"]},
-  {"id":"g1-ela-u1-l07","sequence":7,"week":4,"how":"terms","terms":["problem","character"]},
-  {"id":"g1-ela-u1-l08","sequence":8,"week":4,"how":"order"},
-  {"id":"g1-ela-u1-l09","sequence":9,"week":4,"how":"terms","terms":["share"]},
-  {"id":"g1-ela-u1-l10","sequence":10,"week":4,"how":"terms","terms":["library"]},
-  {"id":"g1-ela-u1-l11","sequence":11,"week":4,"how":"terms","terms":["character","library"]},
-  {"id":"g1-ela-u1-l12","sequence":12,"week":10,"how":"terms","terms":["problem","character"]}
+  {"id":"g1-ela-u1-l02","sequence":2,"week":4,"how":"terms","terms":["share","library"]},
+  {"id":"g1-ela-u1-l03","sequence":3,"week":5,"how":"terms","terms":["problem","share"]},
+  {"id":"g1-ela-u1-l04","sequence":4,"week":5,"how":"terms","terms":["character","wait","problem"]},
+  {"id":"g1-ela-u1-l05","sequence":5,"week":7,"how":"terms","terms":["camel","librarian"]},
+  {"id":"g1-ela-u1-l06","sequence":6,"week":7,"how":"terms","terms":["remote","camel"]},
+  {"id":"g1-ela-u1-l07","sequence":7,"week":8,"how":"order"},
+  {"id":"g1-ela-u1-l08","sequence":8,"week":9,"how":"order"},
+  {"id":"g1-ela-u1-l09","sequence":9,"week":9,"how":"order"},
+  {"id":"g1-ela-u1-l10","sequence":10,"week":9,"how":"terms","terms":["share"]},
+  {"id":"g1-ela-u1-l11","sequence":11,"week":9,"how":"terms","terms":["character","change","share"]},
+  {"id":"g1-ela-u1-l12","sequence":12,"week":12,"how":"terms","terms":["setting","narrative"]}
  ]
 };

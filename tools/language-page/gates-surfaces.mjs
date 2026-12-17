@@ -207,11 +207,10 @@ export const g33 = {
     }
     if (withReveal < 30)
       errors.push(`only ${withReveal} lessons carry reveal[] (expected the Grade 6 math set)`);
-    // Spot check by hand-written expectation: site Unit 2 lesson 1 maps to Reveal 3-1, 3-2 and 3-9.
+    // Spot check by hand-written expectation: site Unit 2 lesson 1 goes with Reveal 3-1.
     const u2 = data.lessons[data.units.findIndex((d) => d.unit.id === "g6-math-u2")].lessons[0];
     const ids = (u2.reveal ?? []).map((r) => r.id).join(",");
-    if (ids !== "3-1,3-2,3-9")
-      errors.push(`g6-math-u2-l01 reveal ids are ${ids}, expected 3-1,3-2,3-9`);
+    if (ids !== "3-1") errors.push(`g6-math-u2-l01 reveal ids are ${ids}, expected 3-1`);
     return {
       errors,
       info: { lessonsWithReveal: withReveal, gradesWithReveal: [...grades].join(",") },

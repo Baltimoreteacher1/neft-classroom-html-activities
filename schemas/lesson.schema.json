@@ -15,15 +15,21 @@
     "version": { "const": 1 },
     "sequence": { "type": "integer", "minimum": 1, "maximum": 40 },
     "source": { "enum": ["draft_standards_based", "teacher_lesson_map", "authored"] },
-    "title": { "type": "string", "minLength": 6, "maxLength": 70 },
+    "title": { "type": "string", "minLength": 4, "maxLength": 70 },
     "core_lesson_ref": {
       "type": "object",
       "required": ["label", "source"],
       "additionalProperties": false,
       "properties": {
         "label": { "type": "string", "minLength": 3 },
-        "source": { "enum": ["language_pathway", "teacher_lesson_map"] }
+        "source": { "enum": ["curriculum_map", "teacher_lesson_map"] }
       }
+    },
+    "big_question": {
+      "type": "object",
+      "required": ["text", "frame"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string", "minLength": 12 }, "frame": { "type": "string", "minLength": 8 } }
     },
     "content_objective": { "type": "string", "minLength": 20 },
     "language_objective": {

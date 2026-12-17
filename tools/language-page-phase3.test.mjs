@@ -66,10 +66,7 @@ test("reveal text groups by Reveal unit and ignores malformed ids", () => {
     { unit: "3", lessons: ["3-1", "3-2"] },
     { unit: "4", lessons: ["4-1"] },
   ]);
-  assert.equal(
-    revealText(reveal),
-    "Reveal Math, same words: Unit 3, lessons 3-1, 3-2; Unit 4, lesson 4-1",
-  );
+  assert.equal(revealText(reveal), "Reveal Math: Unit 3, lessons 3-1, 3-2; Unit 4, lesson 4-1");
   assert.equal(revealText([]), null);
   assert.equal(revealText(undefined), null);
 });

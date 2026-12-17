@@ -1,15 +1,13 @@
-const REF = (n) => ({ label: `Language session ${n}`, source: "language_pathway" });
 const REVIEW = { pedagogy: "pending", language_qa: "pending", translation: {} };
 const MEDIA = { images: [], audio: [] };
 
 const l07 = {
-  id: "g3-ela-u1-l07",
+  id: "g3-ela-u1-l04",
   unit_id: "g3-ela-u1",
   version: 1,
-  sequence: 7,
+  sequence: 4,
   source: "authored",
   title: "Summarize a Deep-Sea Report",
-  core_lesson_ref: REF(7),
   content_objective:
     "Students will name the central idea of a short report about deep-sea scientists and choose two key details that prove it.",
   language_objective: {
@@ -26,11 +24,11 @@ const l07 = {
   wida: { framework: "2020", language_expectation: "ELA.3-5.Inform.Interpretive", pld_targets: ["discourse", "sentence"] },
   vocab: [
     { term: "summarize", tier: 2, new_or_review: "new" },
-    { term: "central idea", tier: 3, new_or_review: "review" },
-    { term: "detail", tier: 2, new_or_review: "review" },
+    { term: "central idea", tier: 3, new_or_review: "new" },
+    { term: "detail", tier: 2, new_or_review: "new" },
     { term: "sample", tier: 2, new_or_review: "new" },
-    { term: "depth", tier: 2, new_or_review: "review" },
-    { term: "explore", tier: 2, new_or_review: "review" },
+    { term: "depth", tier: 2, new_or_review: "new" },
+    { term: "explore", tier: 2, new_or_review: "new" },
   ],
   mentor_sentence: {
     text: "The text explains that robots help scientists study the deep sea. For example, robots carry bright lights and take pictures of strange creatures.",
@@ -411,13 +409,12 @@ const l07 = {
 };
 
 const l08 = {
-  id: "g3-ela-u1-l08",
+  id: "g3-ela-u1-l14",
   unit_id: "g3-ela-u1",
   version: 1,
-  sequence: 8,
+  sequence: 14,
   source: "authored",
   title: "Give an Opinion About Protecting Reefs",
-  core_lesson_ref: REF(8),
   content_objective:
     "Students will state an opinion about protecting coral reefs and support it with a reason that is true and fits the opinion.",
   language_objective: {
@@ -433,7 +430,7 @@ const l08 = {
   standards: ["W.3.1", "SL.3.4"],
   wida: { framework: "2020", language_expectation: "ELA.3-5.Argue.Expressive", pld_targets: ["discourse", "sentence"] },
   vocab: [
-    { term: "protect", tier: 2, new_or_review: "new" },
+    { term: "protect", tier: 2, new_or_review: "review" },
     { term: "opinion", tier: 2, new_or_review: "new" },
     { term: "reason", tier: 2, new_or_review: "new" },
     { term: "coral reef", tier: 3, new_or_review: "new" },
@@ -843,13 +840,12 @@ const STEPS_L09 = [
 ];
 
 const l09 = {
-  id: "g3-ela-u1-l09",
+  id: "g3-ela-u1-l13",
   unit_id: "g3-ela-u1",
   version: 1,
-  sequence: 9,
+  sequence: 13,
   source: "authored",
   title: "Tell How Trash Is Stopped Before the Bay",
-  core_lesson_ref: REF(9),
   content_objective:
     "Students will put the steps of a trash-wheel clean-up process in order and describe them with first, next, then, and finally.",
   language_objective: {
@@ -865,11 +861,11 @@ const l09 = {
   standards: ["RI.3.3", "RI.3.8", "W.3.2"],
   wida: { framework: "2020", language_expectation: "ELA.3-5.Explain.Expressive", pld_targets: ["discourse", "sentence", "word"] },
   vocab: [
-    { term: "pollution", tier: 3, new_or_review: "new" },
+    { term: "pollution", tier: 3, new_or_review: "review" },
     { term: "litter", tier: 2, new_or_review: "new" },
     { term: "process", tier: 2, new_or_review: "new" },
     { term: "harbor", tier: 2, new_or_review: "new" },
-    { term: "current", tier: 3, new_or_review: "review" },
+    { term: "current", tier: 3, new_or_review: "new" },
     { term: "habitat", tier: 3, new_or_review: "review" },
   ],
   mentor_sentence: {
@@ -1257,13 +1253,12 @@ const l09 = {
 };
 
 const l10 = {
-  id: "g3-ela-u1-l10",
+  id: "g3-ela-u1-l09",
   unit_id: "g3-ela-u1",
   version: 1,
-  sequence: 10,
+  sequence: 9,
   source: "authored",
   title: "Compare Humpback Whales and Dolphins",
-  core_lesson_ref: REF(10),
   content_objective:
     "Students will compare how humpback whales and dolphins use sound by sorting facts into alike and different, then stating one of each.",
   language_objective: {
@@ -1280,7 +1275,7 @@ const l10 = {
   wida: { framework: "2020", language_expectation: "ELA.3-5.Inform.Expressive", pld_targets: ["discourse", "sentence", "word"] },
   vocab: [
     { term: "communicate", tier: 3, new_or_review: "new" },
-    { term: "compare", tier: 2, new_or_review: "new" },
+    { term: "compare", tier: 2, new_or_review: "review" },
     { term: "contrast", tier: 2, new_or_review: "new" },
     { term: "mammal", tier: 3, new_or_review: "new" },
     { term: "humpback whale", tier: 3, new_or_review: "new" },
@@ -1689,13 +1684,12 @@ const l10 = {
 };
 
 const l11 = {
-  id: "g3-ela-u1-l11",
+  id: "g3-ela-u1-l06",
   unit_id: "g3-ela-u1",
   version: 1,
-  sequence: 11,
+  sequence: 6,
   source: "authored",
   title: "Explain Why the Tide Rises and Falls",
-  core_lesson_ref: REF(11),
   content_objective:
     "Students will explain that the moon's pull on the ocean causes the tides, and use 'so' and 'because' to link a cause to its effect.",
   language_objective: {
@@ -1711,7 +1705,7 @@ const l11 = {
   standards: ["RI.3.3", "RI.3.8", "L.3.1.h"],
   wida: { framework: "2020", language_expectation: "ELA.3-5.Explain.Expressive", pld_targets: ["discourse", "sentence", "word"] },
   vocab: [
-    { term: "tide", tier: 3, new_or_review: "review" },
+    { term: "tide", tier: 3, new_or_review: "new" },
     { term: "high tide", tier: 3, new_or_review: "new" },
     { term: "low tide", tier: 3, new_or_review: "new" },
     { term: "cause", tier: 2, new_or_review: "new" },
@@ -2109,13 +2103,12 @@ const l11 = {
 };
 
 const l12 = {
-  id: "g3-ela-u1-l12",
+  id: "g3-ela-u1-l15",
   unit_id: "g3-ela-u1",
   version: 1,
-  sequence: 12,
+  sequence: 15,
   source: "authored",
   title: "Write About the Chesapeake Bay Watershed",
-  core_lesson_ref: REF(12),
   content_objective:
     "Students will plan and say an informational paragraph about the Chesapeake Bay watershed with a topic sentence, two accurate details, and a closing sentence.",
   language_objective: {

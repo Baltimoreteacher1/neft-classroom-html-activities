@@ -30,17 +30,17 @@ export default {
   {"n":13,"label":"March 2-6","start":"2026-03-02","end":"2026-03-06","lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g4-ela-u2-l01","sequence":1,"week":1,"how":"order"},
-  {"id":"g4-ela-u2-l02","sequence":2,"week":2,"how":"order"},
-  {"id":"g4-ela-u2-l03","sequence":3,"week":5,"how":"terms","terms":["extreme","environment"]},
-  {"id":"g4-ela-u2-l04","sequence":4,"week":5,"how":"terms","terms":["environment","extreme"]},
-  {"id":"g4-ela-u2-l05","sequence":5,"week":5,"how":"order"},
-  {"id":"g4-ela-u2-l06","sequence":6,"week":5,"how":"order"},
-  {"id":"g4-ela-u2-l07","sequence":7,"week":5,"how":"terms","terms":["extreme"]},
-  {"id":"g4-ela-u2-l08","sequence":8,"week":5,"how":"terms","terms":["environment","extreme"]},
-  {"id":"g4-ela-u2-l09","sequence":9,"week":6,"how":"terms","terms":["shelter"]},
-  {"id":"g4-ela-u2-l10","sequence":10,"week":10,"how":"terms","terms":["resilience"]},
-  {"id":"g4-ela-u2-l11","sequence":11,"week":10,"how":"terms","terms":["conflict","resilience"]},
-  {"id":"g4-ela-u2-l12","sequence":12,"week":10,"how":"terms","terms":["conflict"]}
+  {"id":"g4-ela-u2-l01","sequence":1,"week":3,"how":"terms","terms":["setting","mood","speaker"]},
+  {"id":"g4-ela-u2-l02","sequence":2,"week":3,"how":"terms","terms":["setting","mood"]},
+  {"id":"g4-ela-u2-l03","sequence":3,"week":3,"how":"order"},
+  {"id":"g4-ela-u2-l04","sequence":4,"week":5,"how":"terms","terms":["extreme","environment"]},
+  {"id":"g4-ela-u2-l05","sequence":5,"week":5,"how":"terms","terms":["extreme","environment"]},
+  {"id":"g4-ela-u2-l06","sequence":6,"week":6,"how":"terms","terms":["shelter"]},
+  {"id":"g4-ela-u2-l07","sequence":7,"week":6,"how":"terms","terms":["hatchet","shelter"]},
+  {"id":"g4-ela-u2-l08","sequence":8,"week":6,"how":"order"},
+  {"id":"g4-ela-u2-l09","sequence":9,"week":6,"how":"terms","terms":["plot"]},
+  {"id":"g4-ela-u2-l10","sequence":10,"week":10,"how":"terms","terms":["resilience","event"]},
+  {"id":"g4-ela-u2-l11","sequence":11,"week":10,"how":"terms","terms":["resilience"]},
+  {"id":"g4-ela-u2-l12","sequence":12,"week":13,"how":"order"}
  ]
 };

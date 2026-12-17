@@ -30,17 +30,17 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g7-ela-u2-l01","sequence":1,"week":8,"how":"terms","terms":["internment"]},
-  {"id":"g7-ela-u2-l02","sequence":2,"week":8,"how":"terms","terms":["internment"]},
-  {"id":"g7-ela-u2-l03","sequence":3,"week":9,"how":"terms","terms":["loyalty"]},
-  {"id":"g7-ela-u2-l04","sequence":4,"week":9,"how":"terms","terms":["loyalty"]},
-  {"id":"g7-ela-u2-l05","sequence":5,"week":9,"how":"terms","terms":["internment"]},
-  {"id":"g7-ela-u2-l06","sequence":6,"week":9,"how":"terms","terms":["internment"]},
-  {"id":"g7-ela-u2-l07","sequence":7,"week":9,"how":"terms","terms":["loyalty"]},
-  {"id":"g7-ela-u2-l08","sequence":8,"week":9,"how":"terms","terms":["loyalty"]},
-  {"id":"g7-ela-u2-l09","sequence":9,"week":9,"how":"order"},
-  {"id":"g7-ela-u2-l10","sequence":10,"week":9,"how":"terms","terms":["internment"]},
-  {"id":"g7-ela-u2-l11","sequence":11,"week":9,"how":"terms","terms":["internment"]},
-  {"id":"g7-ela-u2-l12","sequence":12,"week":9,"how":"terms","terms":["loyalty"]}
+  {"id":"g7-ela-u2-l01","sequence":1,"week":1,"how":"order"},
+  {"id":"g7-ela-u2-l02","sequence":2,"week":2,"how":"order"},
+  {"id":"g7-ela-u2-l03","sequence":3,"week":3,"how":"terms","terms":["tradition"]},
+  {"id":"g7-ela-u2-l04","sequence":4,"week":3,"how":"terms","terms":["code","tradition"]},
+  {"id":"g7-ela-u2-l05","sequence":5,"week":5,"how":"order"},
+  {"id":"g7-ela-u2-l06","sequence":6,"week":6,"how":"order"},
+  {"id":"g7-ela-u2-l07","sequence":7,"week":8,"how":"terms","terms":["internment"]},
+  {"id":"g7-ela-u2-l08","sequence":8,"week":8,"how":"terms","terms":["internment"]},
+  {"id":"g7-ela-u2-l09","sequence":9,"week":8,"how":"order"},
+  {"id":"g7-ela-u2-l10","sequence":10,"week":8,"how":"terms","terms":["guard tower","perspective"]},
+  {"id":"g7-ela-u2-l11","sequence":11,"week":9,"how":"terms","terms":["loyalty","guard tower"]},
+  {"id":"g7-ela-u2-l12","sequence":12,"week":9,"how":"terms","terms":["affect","loyalty"]}
  ]
 };

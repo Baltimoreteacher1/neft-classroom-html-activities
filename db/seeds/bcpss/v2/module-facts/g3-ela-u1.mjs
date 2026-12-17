@@ -30,17 +30,20 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g3-ela-u1-l01","sequence":1,"week":4,"how":"terms","terms":["describe"]},
-  {"id":"g3-ela-u1-l02","sequence":2,"week":9,"how":"terms","terms":["habitat"]},
-  {"id":"g3-ela-u1-l03","sequence":3,"week":9,"how":"terms","terms":["detail","habitat"]},
-  {"id":"g3-ela-u1-l04","sequence":4,"week":11,"how":"terms","terms":["compare"]},
-  {"id":"g3-ela-u1-l05","sequence":5,"week":11,"how":"order"},
-  {"id":"g3-ela-u1-l06","sequence":6,"week":11,"how":"terms","terms":["effect"]},
-  {"id":"g3-ela-u1-l07","sequence":7,"week":11,"how":"order"},
-  {"id":"g3-ela-u1-l08","sequence":8,"week":11,"how":"order"},
-  {"id":"g3-ela-u1-l09","sequence":9,"week":11,"how":"order"},
-  {"id":"g3-ela-u1-l10","sequence":10,"week":11,"how":"terms","terms":["compare"]},
-  {"id":"g3-ela-u1-l11","sequence":11,"week":11,"how":"terms","terms":["effect"]},
-  {"id":"g3-ela-u1-l12","sequence":12,"week":12,"how":"terms","terms":["central idea"]}
+  {"id":"g3-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["notice"]},
+  {"id":"g3-ela-u1-l02","sequence":2,"week":3,"how":"order"},
+  {"id":"g3-ela-u1-l03","sequence":3,"week":3,"how":"terms","terms":["explore","evidence"]},
+  {"id":"g3-ela-u1-l04","sequence":4,"week":3,"how":"terms","terms":["detail","explore"]},
+  {"id":"g3-ela-u1-l05","sequence":5,"week":9,"how":"terms","terms":["habitat"]},
+  {"id":"g3-ela-u1-l06","sequence":6,"week":9,"how":"order"},
+  {"id":"g3-ela-u1-l07","sequence":7,"week":9,"how":"terms","terms":["describe"]},
+  {"id":"g3-ela-u1-l08","sequence":8,"week":9,"how":"terms","terms":["habitat"]},
+  {"id":"g3-ela-u1-l09","sequence":9,"week":9,"how":"order"},
+  {"id":"g3-ela-u1-l10","sequence":10,"week":9,"how":"terms","terms":["detail","habitat"]},
+  {"id":"g3-ela-u1-l11","sequence":11,"week":9,"how":"order"},
+  {"id":"g3-ela-u1-l12","sequence":12,"week":9,"how":"order"},
+  {"id":"g3-ela-u1-l13","sequence":13,"week":9,"how":"terms","terms":["habitat"]},
+  {"id":"g3-ela-u1-l14","sequence":14,"week":9,"how":"terms","terms":["habitat"]},
+  {"id":"g3-ela-u1-l15","sequence":15,"week":12,"how":"terms","terms":["central idea"]}
  ]
 };

@@ -1,9 +1,11 @@
 // Checks for lesson companions beyond JSON Schema: new-kind payloads, machine-checkable answer keys,
 // template leaks, coverage. Shared by tools/validate-bcpss-lessons.mjs and the API tests.
 
+import { hasPicture, namesWord } from "../../../../shared/bcpss/word-clues.js";
+import { coreLessonLabel } from "../../../../functions/_lib/bcpss/lesson-generator.js";
+import { CURRICULUM_MAP } from "./curriculum-map.mjs";
 import { figureProblems } from "../../../../shared/bcpss/lesson-figures.js";
 
-export const MIN_LESSONS = { ELA: 12, Math: 8, Science: 10, "Social Studies": 10 };
 const isStr = (v, min = 1) => typeof v === "string" && v.trim().length >= min;
 const isArr = (v, min, max = Infinity) => Array.isArray(v) && v.length >= min && v.length <= max;
 const TONES = ["concept", "connector", "evidence", "precision"];
@@ -110,6 +112,25 @@ const PAYLOAD = {
       mcq([lk], add, `${c} lock ${i + 1}`, 1, 1);
     });
   },
+  secret_word: (p, add, c) => {
+    if (!isArr(p.words, 4, 8) || !p.words.every((w) => isStr(w.term) && isStr(w.def, 4)) || !isArr(p.starters, 2, 4)) add(`${c}: 4-8 words {term, def} and 2-4 starters`);
+    if (new Set((p.words || []).map((w) => w.term.toLowerCase())).size !== p.words?.length) add(`${c}: words must be distinct`);
+  },
+  talk_dice: (p, add, c) => {
+    if (!isArr(p.words, 3, 8) || !p.words.every((w) => isStr(w.term))) add(`${c}: 3-8 words`);
+    if (!isArr(p.jobs, 6, 6) || !p.jobs.every((j) => isStr(j.label, 4) && isStr(j.frame, 8) && j.frame.includes("[word]"))) add(`${c}: 6 jobs {label, frame with [word]}`);
+    if (!(isStr(p.question, 12) && isStr(p.frame, 8) && isStr(p.model, 12))) add(`${c}: question, frame and model required`);
+  },
+  sentence_bridge: (p, add, c) => PAYLOAD.sentence_xray(p, add, c),
+  picture_reveal: (p, add, c) => {
+    if (!isArr(p.rounds, 3, 5)) return add(`${c}: 3-5 rounds`);
+    for (const r of p.rounds) {
+      if (!(isStr(r.term) && isArr(r.clues, 2, 3) && r.clues.every((x) => isStr(x, 8)) && isStr(r.say, 8))) add(`${c}: "${r.term}" needs 2-3 clues and a sentence`);
+      if (!hasPicture(r.icon)) add(`${c}: "${r.term}" has no picture to hide`);
+      const term = new RegExp(`(?<![\\p{L}\\p{N}])${r.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu");
+      if (r.clues?.some((x) => term.test(x))) add(`${c}: a clue says its own answer, "${r.term}"`);
+    }
+  },
 };
 const OLD_KEYS = {
   word_sort: ["categories", "items"], match: ["pairs"], cloze: ["text", "answers", "bank"], unscramble: ["items"],
@@ -157,7 +178,13 @@ export function checkLesson(lesson, unit, add) {
   const ctx = lesson.id;
   const steps = lesson.arc.map((s) => s.step).join(",");
   if (steps !== "warm_up,input,notice,interact,produce,check") add(`${ctx}: arc must run warm_up,input,notice,interact,produce,check`);
-  for (const s of lesson.arc) checkActivity(s.activity, add, `${ctx} ${s.step}`);
+  for (const s of lesson.arc) {
+    checkActivity(s.activity, add, `${ctx} ${s.step}`);
+    // The closing label ("from Grade 5 ELA, Unit 4, Lesson 1") is not a clue, even for a word such as "unite".
+    if (s.activity.kind === "picture_reveal")
+      for (const r of s.activity.payload.rounds)
+        if (namesWord(r.term, s.activity.mission.replace(/ from (Grade \d|Kindergarten) .*$/, ""))) add(`${ctx}: the directions name the hidden word "${r.term}"`);
+  }
   for (const a of lesson.newcomer_path) checkActivity(a, add, `${ctx} newcomer`);
   if (lesson.extension) checkActivity(lesson.extension, add, `${ctx} extension`);
   checkActivity(lesson.exit_check, add, `${ctx} exit`);
@@ -166,17 +193,30 @@ export function checkLesson(lesson, unit, add) {
   if (!lesson.newcomer_path.every((a) => noReading.has(a.kind))) add(`${ctx}: newcomer path may only use no-reading kinds`);
   const m = lesson.mentor_sentence;
   if (m.chunks.map((c) => c.text).join(" ").replace(/\s+/g, " ").trim() !== m.text.replace(/\s+/g, " ").trim()) add(`${ctx}: mentor chunks must join to the sentence`);
-  const title = String(unit.unit_title || "").trim();
-  const re = title.length >= 14 ? new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
   for (const [path, s] of strings(lesson)) {
     if (LEAK.test(s)) add(`${ctx}: unresolved token or double space at ${path}`);
-    if (re && re.test(s)) add(`${ctx}: unit title pasted into ${path}`);
   }
 }
 
 export function checkCoverage(unit, lessons, add) {
-  const min = MIN_LESSONS[unit.subject] || 8;
-  if (lessons.length < min) add(`${unit.id}: ${lessons.length} lessons, need ${min}`);
+  const map = CURRICULUM_MAP[unit.id];
+  if (lessons.length !== map.lessons.length) add(`${unit.id}: ${lessons.length} lessons for ${map.lessons.length} curriculum rows`);
+  lessons.forEach((l, i) => {
+    if (map.lessons[i] && l.core_lesson_ref.label !== coreLessonLabel(map, map.lessons[i])) add(`${l.id}: names "${l.core_lesson_ref.label}", not its own curriculum row`);
+  });
+  // A template that pastes the unit title into its sentences shows up in lesson after lesson. One lesson may use the
+  // same words naturally ("the five senses"), and the published lesson name may contain them.
+  const title = String(unit.unit_title || "").trim().toLowerCase();
+  if (title.length >= 14) {
+    const pasted = lessons.filter((l) =>
+      [...strings({ ...l, title: "", core_lesson_ref: null })].some(([, s]) => s.toLowerCase().includes(title)),
+    );
+    if (pasted.length > Math.max(2, lessons.length / 4)) add(`${unit.id}: unit title pasted into ${pasted.length} of ${lessons.length} lessons`);
+  }
+  const shape = (l) => l.arc.map((s) => s.activity.kind).join(",");
+  lessons.forEach((l, i) => {
+    if (i && shape(l) === shape(lessons[i - 1])) add(`${l.id}: plays exactly like the lesson before it`);
+  });
   lessons.forEach((l, i) => {
     if (l.sequence !== i + 1) add(`${l.id}: sequence must run 1..n`);
   });

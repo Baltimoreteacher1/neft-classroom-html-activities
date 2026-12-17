@@ -28,17 +28,17 @@ export default {
   {"n":12,"label":"June 1-5","start":"2026-06-01","end":"2026-06-05","lessons":[29,30],"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"gk-ela-u3-l01","sequence":1,"week":2,"how":"terms","terms":["past"]},
-  {"id":"gk-ela-u3-l02","sequence":2,"week":2,"how":"terms","terms":["compare","past"]},
-  {"id":"gk-ela-u3-l03","sequence":3,"week":3,"how":"order"},
-  {"id":"gk-ela-u3-l04","sequence":4,"week":3,"how":"terms","terms":["different"]},
-  {"id":"gk-ela-u3-l05","sequence":5,"week":3,"how":"terms","terms":["different"]},
-  {"id":"gk-ela-u3-l06","sequence":6,"week":5,"how":"terms","terms":["past"]},
-  {"id":"gk-ela-u3-l07","sequence":7,"week":5,"how":"terms","terms":["compare","past"]},
-  {"id":"gk-ela-u3-l08","sequence":8,"week":9,"how":"terms","terms":["transportation","compare"]},
-  {"id":"gk-ela-u3-l09","sequence":9,"week":12,"how":"terms","terms":["different","change"]},
-  {"id":"gk-ela-u3-l10","sequence":10,"week":12,"how":"terms","terms":["change","different"]},
-  {"id":"gk-ela-u3-l11","sequence":11,"week":12,"how":"terms","terms":["present"]},
-  {"id":"gk-ela-u3-l12","sequence":12,"week":12,"how":"terms","terms":["present"]}
+  {"id":"gk-ela-u3-l01","sequence":1,"week":1,"how":"terms","terms":["mountains","pump"]},
+  {"id":"gk-ela-u3-l02","sequence":2,"week":3,"how":"terms","terms":["different","mountains"]},
+  {"id":"gk-ela-u3-l03","sequence":3,"week":4,"how":"terms","terms":["change"]},
+  {"id":"gk-ela-u3-l04","sequence":4,"week":4,"how":"order"},
+  {"id":"gk-ela-u3-l05","sequence":5,"week":6,"how":"terms","terms":["country","neighborhood"]},
+  {"id":"gk-ela-u3-l06","sequence":6,"week":6,"how":"terms","terms":["change","building","country"]},
+  {"id":"gk-ela-u3-l07","sequence":7,"week":8,"how":"terms","terms":["transportation"]},
+  {"id":"gk-ela-u3-l08","sequence":8,"week":8,"how":"terms","terms":["communication","letter","transportation"]},
+  {"id":"gk-ela-u3-l09","sequence":9,"week":9,"how":"terms","terms":["invent","glasses","communication"]},
+  {"id":"gk-ela-u3-l10","sequence":10,"week":9,"how":"terms","terms":["easier","invent","glasses"]},
+  {"id":"gk-ela-u3-l11","sequence":11,"week":12,"how":"terms","terms":["present","life"]},
+  {"id":"gk-ela-u3-l12","sequence":12,"week":12,"how":"terms","terms":["poster","present"]}
  ]
 };

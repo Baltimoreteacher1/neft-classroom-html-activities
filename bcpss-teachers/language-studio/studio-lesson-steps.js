@@ -39,13 +39,13 @@ const importKind = (kind) => import(`./studio-kinds/${kind}.js`);
  * Build the stepper for one lesson. Returns `{ el, dispose }`; `pageRoot` receives the `sl-projector` class.
  * `route` is `{ lesson, step, track, view }` from the URL.
  */
-export function createStepper(app, lesson, route, pageRoot) {
+export function createStepper(app, lesson, route, pageRoot, onLessonDone = () => null) {
   const student = route.view === "student";
   const ext = route.track ? null : extensionStep(lesson);
   const all = [
     ...buildSteps(lesson, route.track),
     ...(ext && (!student || app.level === "l5_6") ? [ext] : []),
-  ];
+  ].map((s) => (student ? { ...s, label: s.activity.title } : s)); // students see the name of the game, not the lesson part
   const prefs = readPrefs();
   const vocabIcon = makeVocabIcon(app.studio.vocab);
   let index = Math.max(
@@ -123,6 +123,13 @@ export function createStepper(app, lesson, route, pageRoot) {
     });
   }
 
+  /** Every step of this track (the lesson, or the newcomer path) is done. The optional extra does not count. */
+  function isFinished() {
+    const { done } = readRecord(lesson.id);
+    const own = all.filter((s) => s.key !== "ext");
+    return own.length > 0 && own.every((s) => done[s.key]);
+  }
+
   function disposeKind() {
     token++;
     stopSpeaking();
@@ -182,7 +189,9 @@ export function createStepper(app, lesson, route, pageRoot) {
     if (result?.rating != null) entry.rating = String(result.rating).slice(0, 40);
     writeRecord(lesson.id, { done: { ...rec, [step.key]: entry } });
     refreshNav();
-    const heading = h("h3", { tabindex: "-1" }, "Step done");
+    // Finishing the last open step opens the lesson's word pack.
+    const pack = isFinished() ? onLessonDone() : null;
+    const heading = h("h3", { tabindex: "-1" }, pack ? "Lesson done. New words for your collection!" : "Step done");
     const next = all[index + 1];
     host.replaceChildren(
       h(
@@ -199,6 +208,7 @@ export function createStepper(app, lesson, route, pageRoot) {
         heading,
         h("p", { class: "st-win__detail" }, result?.detail || "Your stars stay on this device."),
         result?.open ? h("p", { class: "st-win__next" }, OPEN_NOTE) : null,
+        pack,
         myTools?.work() || null,
         h(
           "div",
@@ -433,6 +443,7 @@ export function createStepper(app, lesson, route, pageRoot) {
   show(index);
   return {
     el,
+    isFinished,
     dispose() {
       disposed = true;
       disposeKind();

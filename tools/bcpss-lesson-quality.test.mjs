@@ -16,13 +16,12 @@ test("generated lesson objectives and progression fit each subject and stay meas
     assert.equal(unit?.subject, subject);
     const set = await loadLessons(id);
     for (const lesson of set.lessons) {
-      assert.match(lesson.content_objective, /in this unit's context/i);
-      assert.match(lesson.content_objective, /answer:/i);
+      assert.match(lesson.content_objective, /^Students will /);
+      assert.equal(lesson.core_lesson_ref.source, "curriculum_map");
+      assert.ok(lesson.big_question.text.endsWith("?") || lesson.big_question.text.endsWith("."));
       assert.match(lesson.language_objective.by_level.l1_2, /word bank and a sentence frame/i);
       assert.match(lesson.language_objective.by_level.l3_4, /two (connected|linked) sentences/i);
-      // The top band is a per-session "stretch" objective (SESSIONS[...].stretch in lesson-generator.js),
-      // not one template, so pin what they share: a measurable "I can" statement that asks for
-      // reasoning or elaboration.
+      // The top band asks for reasoning or elaboration.
       assert.match(lesson.language_objective.by_level.l5_6, /^I can /);
       assert.match(
         lesson.language_objective.by_level.l5_6,

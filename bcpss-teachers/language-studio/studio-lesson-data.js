@@ -4,7 +4,7 @@
 import { storeGet, storeSet } from "./studio-core.js";
 
 export const DRAFT_SOURCE = "draft_standards_based";
-export const DRAFT_TEXT = "Draft: align to your pacing guide";
+export const DRAFT_TEXT = "Draft: not yet reviewed by a teacher";
 export const ARC_LABELS = {
   warm_up: "Warm Up",
   input: "Input",
@@ -123,8 +123,11 @@ export const extensionStep = (lesson) =>
     : null;
 
 // ---------- on-device records ----------
-const recordKey = (lessonId) => `bcpss-lesson:${lessonId}`;
-export const stateKey = (lessonId, stepKey) => `bcpss-lesson:state:${lessonId}:${stepKey}`;
+// Lessons were renumbered on 2026-12-16 to follow the curriculum, so an id from before then names a different lesson.
+// Work saved under the old keys stays on the device but is never shown inside a new lesson.
+const SET = "2026-12";
+const recordKey = (lessonId) => `bcpss-lesson:${SET}:${lessonId}`;
+export const stateKey = (lessonId, stepKey) => `bcpss-lesson:${SET}:state:${lessonId}:${stepKey}`;
 const PREFS_KEY = "bcpss-lesson:prefs";
 
 const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);

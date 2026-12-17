@@ -83,11 +83,15 @@ const KIND_LABELS = {
   morph_lab: "Word Parts Lab",
   paragraph_builder: "Paragraph Builder",
   mission_escape: "Mission Escape",
+  secret_word: "Secret Word",
+  talk_dice: "Roll and Talk",
+  sentence_bridge: "Sentence Bridge",
+  picture_reveal: "What Is Hiding?",
 };
 
 // The lesson sets are drafts written for this site, so the page never says a publisher checked them.
 const LESSON_NOTE =
-  "These short language lessons are extra support. Use them beside your curriculum lessons, and follow your own pacing guide for the order.";
+  "These short language lessons are extra support. Each one names the curriculum lesson it goes with. Teach it before or beside that lesson, and follow your own pacing guide for dates.";
 
 const WIDA_LABELS = {
   "1_2": "L1–2 Starter",
@@ -434,10 +438,25 @@ function lessonRow(l, unitId, wida) {
       <div class="stt-main">
         <b>${esc(l.title)}</b>
         <span>${esc(l.function)}</span>
+        ${l.core_lesson ? `<small class="stt-meta">Goes with ${esc(l.core_lesson)}</small>` : ""}
         <small class="stt-meta">${esc(l.klu)} · ${esc(l.minutes)} min</small>
       </div>
       ${lessonActions(l, unitId, wida, pick)}
     </li>`;
+}
+
+/** The lesson's own activities, in teaching order. Each one opens in the student view at that step. */
+function lessonSteps(lesson, unitId, wida) {
+  const steps = lesson.steps || [];
+  if (!steps.length) return "";
+  const href = (i) =>
+    `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(unitId)}&lesson=${encodeURIComponent(lesson.id)}&view=student&step=${i + 1}&level=l${wida}`;
+  return `<h4 class="stt-lesson__acts">Activities made for this lesson (${steps.length})</h4>
+      <ol class="stt-steps">${steps
+        .map(
+          (s, i) => `<li><a href="${href(i)}"><b>${esc(s.title)}</b><small>${esc(s.domain)}${s.minutes ? ` · ${esc(s.minutes)} min` : ""}</small><span>${esc(s.mission)}</span></a></li>`,
+        )
+        .join("")}</ol>`;
 }
 
 /** The lesson chosen in the dropdown: what it is, how to teach it, then its activities. */
@@ -451,6 +470,8 @@ function lessonCard(lesson, { unitId, wida, total, rows, count }) {
           <p class="stt-related__kicker">Lesson ${esc(lesson.sequence)}${total ? ` of ${total}` : ""}${lesson.minutes ? ` · ${esc(lesson.minutes)} min` : ""}</p>
           <h3 id="sttRelatedH">${esc(lesson.title)}</h3>
           <dl class="stt-lesson__facts">
+            ${fact("Goes with", lesson.core_lesson)}
+            ${fact("Students will", (lesson.content_objective || "").replace(/^Students (will )?/, "").replace(/\.$/, ""))}
             ${fact("Language goal", lesson.function)}
             ${fact("Words", (lesson.vocab || []).join(", "))}
             ${fact("Standards", standards.join(", "))}
@@ -458,8 +479,9 @@ function lessonCard(lesson, { unitId, wida, total, rows, count }) {
         </div>
         ${lessonActions(lesson, unitId, wida, lessonPick(lesson))}
       </div>
-      <h4 class="stt-lesson__acts">Activities for this lesson${count ? ` (${count})` : ""}</h4>
-      ${rows ? `<ol class="stt-list stt-grid stt-grid--related">${rows}</ol>` : `<p class="stt-related__empty">No activity is a close match for this lesson. Open all of the unit's activities below.</p>`}
+      ${lessonSteps(lesson, unitId, wida)}
+      <h4 class="stt-lesson__acts">More practice from this unit${count ? ` (${count})` : ""}</h4>
+      ${rows ? `<ol class="stt-list stt-grid stt-grid--related">${rows}</ol>` : `<p class="stt-related__empty">The unit's extra activities do not match this lesson closely. You can still open them all below.</p>`}
       <p class="stt-provenance" role="note">${LESSON_NOTE}</p>
     </section>`;
 }

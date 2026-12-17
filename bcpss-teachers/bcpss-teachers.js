@@ -535,6 +535,30 @@ function firstLessonId() {
   return state.tab === DEFAULT_VIEW && !state.wholeUnit ? state.lessons[0]?.id || "" : "";
 }
 
+/** Options for the Lesson dropdown. Lessons that share one curriculum question, week or standard sit under its name. */
+function lessonOptions(lessons) {
+  const shared = (item) => String(item.core_lesson || "").match(/^(.*) \(part \d+ of \d+\)$/)?.[1] || "";
+  const out = [];
+  let group = null;
+  for (const item of lessons) {
+    const option = new Option(`Lesson ${item.sequence}: ${item.title}`, item.id);
+    const name = shared(item);
+    if (!name) {
+      group = null;
+      out.push(option);
+      continue;
+    }
+    if (group?.dataset.name !== name) {
+      group = document.createElement("optgroup");
+      group.dataset.name = name;
+      group.label = name.replace(/^[^:]*?, (?=(Focusing Question|Lesson|Week|[\dKMS]+-))/, "");
+      out.push(group);
+    }
+    group.append(option);
+  }
+  return out;
+}
+
 /** The Lesson dropdown. Choosing a lesson shows it with its activities, and puts it first in every tab. */
 function renderLessonContext() {
   const bar = $("#lessonContextBar");
@@ -546,7 +570,7 @@ function renderLessonContext() {
 
   const select = $("#lessonContextSelect");
   select.replaceChildren(
-    ...state.lessons.map((item) => new Option(`Lesson ${item.sequence}: ${item.title}`, item.id)),
+    ...lessonOptions(state.lessons),
     new Option("All lessons (the whole unit)", WHOLE_UNIT),
   );
   select.value = state.lessonId || WHOLE_UNIT;

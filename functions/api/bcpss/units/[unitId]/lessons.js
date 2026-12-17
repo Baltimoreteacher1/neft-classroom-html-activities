@@ -18,7 +18,7 @@ export const onRequest = handler({
         version: set.version,
         source: set.source,
         draft_notice:
-          set.source === "draft_standards_based" ? "Draft: align to your pacing guide" : null,
+          set.source === "draft_standards_based" ? "Draft: not yet reviewed by a teacher" : null,
         module: moduleOf(facts),
         lessons: set.lessons.map((l) => ({
           ...summarize(l),

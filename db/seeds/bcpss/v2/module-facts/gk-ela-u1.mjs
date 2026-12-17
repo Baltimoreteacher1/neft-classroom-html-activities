@@ -31,16 +31,16 @@ export default {
  ],
  "lesson_weeks": [
   {"id":"gk-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["sense"]},
-  {"id":"gk-ela-u1-l02","sequence":2,"week":4,"how":"order"},
-  {"id":"gk-ela-u1-l03","sequence":3,"week":4,"how":"terms","terms":["smell","taste"]},
-  {"id":"gk-ela-u1-l04","sequence":4,"week":5,"how":"terms","terms":["touch"]},
-  {"id":"gk-ela-u1-l05","sequence":5,"week":5,"how":"terms","terms":["touch"]},
-  {"id":"gk-ela-u1-l06","sequence":6,"week":5,"how":"terms","terms":["sense","detail"]},
-  {"id":"gk-ela-u1-l07","sequence":7,"week":6,"how":"terms","terms":["hear","sense"]},
-  {"id":"gk-ela-u1-l08","sequence":8,"week":6,"how":"terms","terms":["hear"]},
-  {"id":"gk-ela-u1-l09","sequence":9,"week":6,"how":"terms","terms":["touch"]},
-  {"id":"gk-ela-u1-l10","sequence":10,"week":6,"how":"terms","terms":["touch"]},
-  {"id":"gk-ela-u1-l11","sequence":11,"week":7,"how":"terms","terms":["sense","detail"]},
-  {"id":"gk-ela-u1-l12","sequence":12,"week":7,"how":"terms","terms":["hear","detail","sense"]}
+  {"id":"gk-ela-u1-l02","sequence":2,"week":4,"how":"terms","terms":["smell","sense"]},
+  {"id":"gk-ela-u1-l03","sequence":3,"week":4,"how":"terms","terms":["smell"]},
+  {"id":"gk-ela-u1-l04","sequence":4,"week":4,"how":"terms","terms":["taste"]},
+  {"id":"gk-ela-u1-l05","sequence":5,"week":4,"how":"terms","terms":["taste"]},
+  {"id":"gk-ela-u1-l06","sequence":6,"week":8,"how":"terms","terms":["detail"]},
+  {"id":"gk-ela-u1-l07","sequence":7,"week":8,"how":"terms","terms":["letter","detail"]},
+  {"id":"gk-ela-u1-l08","sequence":8,"week":8,"how":"order"},
+  {"id":"gk-ela-u1-l09","sequence":9,"week":8,"how":"order"},
+  {"id":"gk-ela-u1-l10","sequence":10,"week":8,"how":"order"},
+  {"id":"gk-ela-u1-l11","sequence":11,"week":8,"how":"terms","terms":["book"]},
+  {"id":"gk-ela-u1-l12","sequence":12,"week":8,"how":"terms","terms":["detail","author","book"]}
  ]
 };

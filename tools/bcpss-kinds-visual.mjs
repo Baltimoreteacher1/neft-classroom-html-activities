@@ -33,13 +33,18 @@ const KINDS = [
   "morph_lab",
   "paragraph_builder",
   "mission_escape",
+  "secret_word",
+  "talk_dice",
+  "sentence_bridge",
+  "picture_reveal",
 ];
 
-// Gather one deterministic payload per kind from g6-math-u1 and g6-math-u2
+// Gather one deterministic payload per kind from these units (g6-sci-u4 has the word-part labs)
 const set1 = await loadLessons("g6-math-u1");
 const set2 = await loadLessons("g6-math-u2");
+const set3 = await loadLessons("g6-sci-u4");
 const byKind = new Map();
-for (const l of [...(set2?.lessons || []), ...(set1?.lessons || [])]) {
+for (const l of [...(set2?.lessons || []), ...(set1?.lessons || []), ...(set3?.lessons || [])]) {
   const acts = [
     ...l.arc.map((s) => s.activity),
     ...(l.newcomer_path || []),

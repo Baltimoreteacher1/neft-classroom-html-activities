@@ -1,0 +1,70 @@
+// Lesson records for g6-math-u3, one per row of curriculum-map.mjs. Rules: ../LESSON_CONTENT_BRIEF.md
+export default [
+  {
+    ref: "2-6",
+    goal: "divide a multi-digit number with the standard algorithm and check by multiplying",
+    fn: "sequence",
+    words: ["dividend", "divisor", "quotient"],
+    model: "To divide 3,456 ÷ 12, | I find how many 12s fit in each place. | 12 goes into 34 two times, | and I bring down each digit | until the quotient is 288.",
+    say: ["Use the algorithm to divide 2,730 ÷ 15. What is the quotient?", "The quotient is ___ because ___.", "The quotient is 182 because 15 goes into 27 once, into 123 eight times, and into 30 twice."],
+    do: { steps: ["First, see how many 16s fit in 18: one, because 16 × 1 = 16.", "Next, subtract and bring down the 7: 18 - 16 = 2, and the new number is 27.", "Then, 16 fits in 27 one time, and 27 - 16 = 11. Bring down the 2 to get 112.", "Last, 16 × 7 = 112, so the quotient of 1,872 ÷ 16 is 117."], title: "Divide 1,872 ÷ 16 step by step" },
+    act: ["Write the dividend inside the division bracket.", "Write the divisor to the left of it.", "Point to the place where the first digit of the quotient goes."],
+    check: [
+      ["What is 944 ÷ 8?", "118", "108", "188", "8 × 118 = 944, so 944 ÷ 8 = 118."],
+      ["How can you check a quotient?", "multiply it by the divisor", "add it to the divisor", "subtract it from the dividend", "Division and multiplication undo each other, so quotient × divisor = dividend."],
+    ],
+    watch: "Students drop a zero when a digit does not fit; have them write a 0 in the quotient for that place.",
+  },
+  {
+    ref: "2-7",
+    goal: "divide decimals by moving the decimal point the same way in both numbers",
+    fn: "explain",
+    words: ["decimal point", "quotient", "estimate"],
+    model: "To divide 7.2 ÷ 0.6, | I move the decimal point one place in both numbers | so it becomes 72 ÷ 6, | and the quotient is 12.",
+    say: ["How do you set up and solve 9.45 ÷ 0.3?", "I move the decimal point ___ place in both numbers, so it is ___ ÷ ___.", "I move the decimal point 1 place in both numbers, so it is 94.5 ÷ 3, and the quotient is 31.5."],
+    do: { match: [["8.4 ÷ 0.2", "84 ÷ 2"], ["1.5 ÷ 0.05", "150 ÷ 5"], ["6.3 ÷ 0.7", "63 ÷ 7"], ["0.96 ÷ 0.08", "96 ÷ 8"]], labels: ["Problem", "Same problem with a whole-number divisor"] },
+    act: ["Point to the decimal point in the divisor.", "Slide your finger one place to the right.", "Do the same move in the dividend."],
+    check: [
+      ["What is 4.5 ÷ 0.9?", "5", "0.5", "50", "Move the decimal one place, and then 45 ÷ 9 = 5."],
+      ["Which is the best estimate for 19.8 ÷ 0.5?", "40", "4", "400", "19.8 is close to 20, and 20 ÷ 0.5 = 40."],
+    ],
+    watch: "Students move the decimal point in only one number; say “same move for both” and check with an estimate.",
+  },
+  {
+    ref: "6-1",
+    goal: "divide a whole number by a unit fraction and a unit fraction by a whole number",
+    fn: "justify",
+    words: ["reciprocal", "unit fraction", "quotient"],
+    model: "To divide 4 ÷ 1/3, | I ask how many thirds fit in 4. | Each whole has 3 thirds, | so there are 12 thirds, and 4 ÷ 1/3 = 12.",
+    say: ["How many fourths are in 3? Write the division and tell how you know.", "There are ___ fourths in 3 because ___.", "There are 12 fourths in 3 because each whole has 4 fourths, and 3 × 4 = 12."],
+    do: { steps: ["First, draw a bar and shade 1/2 of it.", "Next, split the shaded half into 3 equal parts.", "Then, see that each part is 1/6 of the whole bar, because 6 parts like that fill the bar.", "Last, write the quotient: 1/2 ÷ 3 = 1/6."], title: "Find 1/2 ÷ 3 with a bar model" },
+    act: ["Draw a bar and split it into 4 equal parts.", "Shade 1 part.", "Say how many of those parts fit in the whole bar."],
+    check: [
+      ["What is 5 ÷ 1/2?", "10", "1/10", "2 1/2", "There are 2 halves in each whole, so 5 × 2 = 10."],
+      ["What is 1/3 ÷ 2?", "1/6", "2/3", "6", "Splitting 1/3 into 2 equal parts makes sixths, so 1/3 ÷ 2 = 1/6."],
+    ],
+    watch: "Students flip the wrong number; draw the bar first so they see which amount is split.",
+  },
+  {
+    ref: "6-2",
+    goal: "divide with fractions and mixed numbers by rewriting and using the reciprocal",
+    fn: "explain",
+    words: [
+      "reciprocal",
+      ["mixed number", "noun", "a number made of a whole number and a fraction", "The number 2 1/2 is a mixed number.", "número mixto", "true", "🥧", "Two whole pies and half of another pie."],
+      "estimate",
+    ],
+    model: "I write 2 1/2 as 5/2. | Then 5/2 ÷ 1/2 | asks how many halves fit in 5 halves, | so the quotient is 5.",
+    say: ["How can you solve 1 1/2 ÷ 3/4?", "I rewrite ___ as ___, and then I multiply by the reciprocal ___.", "I rewrite 1 1/2 as 3/2, and then I multiply by the reciprocal 4/3 to get 2."],
+    do: { fix: [
+      ["To solve 2 1/4 ÷ 3/4, I divide the whole numbers and the fractions separately.", "To solve 2 1/4 ÷ 3/4, I rewrite 2 1/4 as 9/4, and then 9/4 ÷ 3/4 = 3.", "To solve 2 1/4 ÷ 3/4, I multiply 2 1/4 by 3/4.", "To solve 2 1/4 ÷ 3/4, I add 2 1/4 and 3/4.", "Rewrite the mixed number as a fraction first, and then divide."],
+      ["The reciprocal of 3/5 is 3/5.", "The reciprocal of 3/5 is 5/3.", "The reciprocal of 3/5 is 2/5.", "The reciprocal of 3/5 is -3/5.", "Flip the numerator and denominator: 3/5 becomes 5/3."],
+    ] },
+    act: ["Write 2 1/2 on your paper.", "Change it into a fraction greater than 1.", "Flip the second fraction to write its reciprocal."],
+    check: [
+      ["What is 2 1/2 ÷ 5/6?", "3", "1/3", "6/5", "2 1/2 is 5/2, and 5/2 × 6/5 = 3."],
+      ["Which is the reciprocal of 2/7?", "7/2", "2/7", "7/7", "Flip the fraction: 2/7 becomes 7/2."],
+    ],
+    watch: "Students flip the first fraction instead of the divisor; mark the divisor before they flip anything.",
+  },
+];

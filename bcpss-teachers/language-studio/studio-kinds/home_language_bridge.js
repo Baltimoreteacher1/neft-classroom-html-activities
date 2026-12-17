@@ -29,6 +29,7 @@ export default function mount(root, ctx) {
         ),
         it.note ? h("p", { class: "sl-note sl-note--bridge", text: it.note }) : null,
         h("p", { class: "sl-steps", text: "Say it in English. Then say it in your home language." }),
+        h("p", { class: "sl-note", text: "Spanish words are a draft. A Spanish speaker has not checked them yet." }),
       );
     },
   });

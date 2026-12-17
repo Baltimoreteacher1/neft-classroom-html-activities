@@ -1,6 +1,5 @@
 // Activity builders for generated BCPSS lesson companions. Every activity is assembled from the unit's
-// own authored studio content (vocab, mentor sentence, frames, activity payloads, exit ticket); nothing is
-// written from the unit title. Deterministic: same unit -> same lessons.
+// written lesson record (lesson-content/<unit>.mjs) and word cards. Deterministic: same record -> same lesson.
 
 const hash = (s) => {
   let h = 2166136261;
@@ -13,10 +12,10 @@ export const pick = (list, seed, n = 1) =>
     .sort((a, b) => a.k - b.k)
     .slice(0, n)
     .map((x) => x.item);
-const rotate = (list, by) =>
+export const rotate = (list, by) =>
   list.length ? list.slice(by % list.length).concat(list.slice(0, by % list.length)) : list;
 const q = (t) => `“${t}”`;
-const stripEnd = (s) =>
+export const stripEnd = (s) =>
   String(s || "")
     .trim()
     .replace(/[.!?]+$/, "");
@@ -31,54 +30,19 @@ const blank = (sentence, term) => {
 
 const SUPPORT = (l1, l2, l3) => ({ l1_2: l1, l3_4: l2, l5_6: l3 });
 
-// ── Mentor sentence chunking (only splits at safe boundaries) ────────────────
-const BOUNDARY =
-  /\s+(?=(?:because|so|since|but|and|that|which|to|across|with|from|for|after|before|when|while)\b)/i;
-const CONNECTORS = new Set([
-  "because",
-  "so",
-  "since",
-  "but",
-  "and",
-  "after",
-  "before",
-  "when",
-  "while",
-]);
+// ── Mentor sentence parts ────────────────────────────────────────────────────
+const CONNECTORS =
+  /^(?:because|so|since|but|and|after|before|when|while|if|then|although|unless|until|or)\b/i;
 
-export function chunkSentence(text) {
-  const parts = stripEnd(text)
-    .split(BOUNDARY)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const merged = [];
-  for (const p of parts) {
-    if (merged.length && p.split(/\s+/).length < 2) merged[merged.length - 1] += ` ${p}`;
-    else merged.push(p);
-  }
-  if (merged.length < 3) return null;
-  const out = merged.slice(0, 6).map((p, i, all) => {
-    const first = p.split(/\s+/)[0].toLowerCase();
-    if (CONNECTORS.has(first)) return { text: p, role: "Joins the next idea", tone: "connector" };
-    if (i === 0) return { text: p, role: "Who or what", tone: "concept" };
-    if (i === 1) return { text: p, role: "What happens", tone: "precision" };
-    return { text: p, role: i === all.length - 1 ? "More detail" : "The detail", tone: "evidence" };
+/** Names the job of each written sentence part: an opening idea, joining parts, and details. */
+export function labelChunks(chunks) {
+  return chunks.map((text, i) => {
+    if (i > 0 && CONNECTORS.test(text))
+      return { text, role: "Joins the next idea", tone: "connector" };
+    if (i === 0) return { text, role: "Starts the idea", tone: "concept" };
+    if (i === chunks.length - 1) return { text, role: "Finishes the idea", tone: "evidence" };
+    return { text, role: "Adds a detail", tone: "precision" };
   });
-  out[out.length - 1].text += text.trim().match(/[.!?]$/)?.[0] || ".";
-  const joined = out.map((c) => c.text).join(" ");
-  return joined.replace(/\s+/g, " ") === text.replace(/\s+/g, " ").trim() ? out : null;
-}
-
-export function mentorFor(studio, focus, seq) {
-  const cands = [];
-  if (seq === 1 && studio.mentor) return { text: studio.mentor.text, chunks: studio.mentor.chunks };
-  for (const v of focus) cands.push(v.example);
-  cands.push(studio.exit_ticket?.model, ...studio.vocab.map((v) => v.example));
-  for (const c of cands.filter(Boolean)) {
-    const chunks = chunkSentence(c);
-    if (chunks) return { text: c, chunks };
-  }
-  return { text: studio.mentor.text, chunks: studio.mentor.chunks };
 }
 
 // ── Activity builders ────────────────────────────────────────────────────────
@@ -258,138 +222,57 @@ export function cognateDetective(items, title) {
   };
 }
 
-const MORPH_PREFIXES = [
-  "non",
-  "un",
-  "re",
-  "dis",
-  "pre",
-  "sub",
-  "inter",
-  "trans",
-  "super",
-  "anti",
-  "de",
-  "in",
-  "im",
-  "bi",
-  "tri",
-  "multi",
-  "over",
-  "under",
-  "mis",
-  "out",
-  "up",
-  "down",
-  "fore",
-  "mid",
-  "auto",
-  "bio",
-  "geo",
-  "micro",
-  "tele",
-  "photo",
-  "hydro",
-  "therm",
-  "equi",
-  "per",
-  "dia",
-  "con",
-  "com",
-  "ex",
-  "pro",
-];
-const MORPH_SUFFIXES = [
-  "ation",
-  "ition",
-  "tion",
-  "sion",
-  "ment",
-  "ness",
-  "less",
-  "ful",
-  "able",
-  "ible",
-  "tive",
-  "sive",
-  "ive",
-  "ous",
-  "ious",
-  "eous",
-  "ical",
-  "ial",
-  "al",
-  "ic",
-  "er",
-  "or",
-  "ist",
-  "ism",
-  "ity",
-  "ty",
-  "ly",
-  "age",
-  "ent",
-  "ant",
-  "ure",
+const ENDINGS = [
   "ed",
   "ing",
-  "es",
-  "s",
+  "er",
+  "or",
+  "ly",
+  "ful",
+  "less",
+  "ness",
+  "ment",
+  "ion",
+  "al",
+  "able",
+  "ity",
+  "ist",
+  "ism",
+  "ship",
+  "hood",
+  "ous",
+  "y",
 ];
+/** Words that only look like a base word plus an ending or beginning. */
+const NOT_PARTS = new Set(["republic", "treaty"]);
+const BEGINNINGS = ["re", "un", "dis", "in", "im", "non", "pre", "mis", "sub", "over", "inter"];
 
-export function splitMorphWord(word, baseTerm = "", family = []) {
-  if (/[ -]/.test(word)) return null;
-  const lower = word.toLowerCase();
-  const stems = new Set(
-    [baseTerm, ...family].filter((w) => !/[ -]/.test(w)).map((w) => w.toLowerCase()),
-  );
-  for (const stem of stems) {
-    if (stem === lower || stem.length < 3) continue;
-    const idx = lower.indexOf(stem);
-    if (idx >= 0) {
-      const pre = word.slice(0, idx);
-      const mid = word.slice(idx, idx + stem.length);
-      const suf = word.slice(idx + stem.length);
-      if (
-        (pre.length === 0 || MORPH_PREFIXES.includes(pre.toLowerCase())) &&
-        (suf.length === 0 || MORPH_SUFFIXES.includes(suf.toLowerCase()))
-      ) {
-        const parts = [pre, mid, suf].filter(Boolean);
-        if (parts.length >= 2 && parts.length <= 4 && parts.join("") === word) return parts;
-      }
-    }
-  }
-  let rem = word;
-  let pre = "";
-  for (const p of MORPH_PREFIXES) {
-    if (rem.toLowerCase().startsWith(p) && rem.length - p.length >= 3) {
-      pre = rem.slice(0, p.length);
-      rem = rem.slice(p.length);
-      break;
-    }
-  }
-  let suf = "";
-  for (const s of MORPH_SUFFIXES) {
-    if (rem.toLowerCase().endsWith(s) && rem.length - s.length >= 3) {
-      suf = rem.slice(rem.length - s.length);
-      rem = rem.slice(0, rem.length - s.length);
-      break;
-    }
-  }
-  const parts = [pre, rem, suf].filter(Boolean);
-  return parts.length >= 2 && parts.length <= 4 && parts.join("") === word ? parts : null;
-}
-
-export function morphItemsFor(studio, focus, seq) {
-  const ordered = [...focus, ...rotate(studio.vocab, seq)];
+/** Words from a word family that split cleanly into another real word of that family plus one beginning or ending. */
+export function wordPartItems(vocab, max = 4) {
   const items = [];
-  for (const v of ordered) {
-    for (const w of [v.term, ...(v.family || [])]) {
-      const parts = splitMorphWord(w, v.term, v.family || []);
-      if (parts && !items.some((x) => x.word.toLowerCase() === w.toLowerCase())) {
-        items.push({ word: w, parts, meaning: stripEnd(lc1(v.def)) });
-      }
-      if (items.length >= 4) return items;
+  for (const v of vocab) {
+    const family = [...new Set([v.term, ...(v.family || [])])].filter((w) => /^[a-z]+$/i.test(w));
+    for (const word of family) {
+      if (items.length >= max) return items;
+      const base = family.find(
+        (b) =>
+          b !== word &&
+          b.length >= 3 &&
+          ((word.startsWith(b) && ENDINGS.includes(word.slice(b.length))) ||
+            (word.endsWith(b) && BEGINNINGS.includes(word.slice(0, -b.length)))),
+      );
+      if (!base || NOT_PARTS.has(word) || items.some((x) => x.word === word || x.base === base))
+        continue;
+      const parts = word.startsWith(base)
+        ? [base, word.slice(base.length)]
+        : [word.slice(0, -base.length), base];
+      const def = stripEnd(v.def);
+      items.push({
+        base,
+        word,
+        parts,
+        meaning: word === v.term ? def : `in the “${v.term}” word family. “${v.term}” means ${def}`,
+      });
     }
   }
   return items;
@@ -478,53 +361,71 @@ export function missionEscape({ locks, certificate }, title) {
   };
 }
 
-// ── Payload slicing from authored unit activities ────────────────────────────
-export const activityOf = (studio, kind) => studio.activities.find((a) => a.kind === kind) || null;
+// ---------- lesson games ----------
+export const secretWord = (payload, title) => ({
+  kind: "secret_word",
+  domain: "Speaking",
+  title,
+  mission: "Describe a secret word without saying it. Your partner finds it on the board.",
+  grouping: "Partners",
+  minutes: 5,
+  tip: "Whole class: one student sits with their back to the board, and the class gives the clues.",
+  materials: [],
+  support: {
+    l1_2: "Point, act, or draw your clue. Then say one word about it.",
+    l3_4: "Give your clue in a full sentence.",
+    l5_6: "Give two clues that do not use any word from the meaning on the card.",
+  },
+  payload,
+});
 
-export function sliceTalk(studio, seq) {
-  const a = activityOf(studio, "talk_cards");
-  if (!a) return null;
-  const cards = rotate(a.payload.cards, seq).slice(0, 3);
-  return { ...a, minutes: 6, payload: { ...a.payload, cards } };
-}
+export const talkDice = (payload, title) => ({
+  kind: "talk_dice",
+  domain: "Speaking",
+  title,
+  mission: "Roll a word and a job. Say a sentence that does the job, then answer the big question.",
+  grouping: "Partners",
+  minutes: 5,
+  tip: "Project the cubes for a class round: pairs whisper a sentence first, then two pairs share.",
+  materials: [],
+  support: {
+    l1_2: "Finish the sentence starter with one word or a picture.",
+    l3_4: "Finish the starter and add “because.”",
+    l5_6: "Say it without the starter, then ask your partner a question.",
+  },
+  payload,
+});
 
-export function sliceItems(studio, kind, seq, n = 2) {
-  const a = activityOf(studio, kind);
-  if (!a?.payload?.items) return null;
-  return {
-    ...a,
-    minutes: 6,
-    payload: { ...a.payload, items: rotate(a.payload.items, seq).slice(0, n) },
-  };
-}
+export const sentenceBridge = (mentor, title, ask) => ({
+  kind: "sentence_bridge",
+  domain: "Reading",
+  title,
+  mission: "Put the planks in order so the walker can cross the river.",
+  grouping: "Partners",
+  minutes: 5,
+  tip: "When the walker stops, have partners read the planks aloud up to that point before they move one.",
+  materials: [],
+  support: {
+    l1_2: "Find the plank with the capital letter and the plank with the period first.",
+    l3_4: "Build the sentence, then read it aloud to check it.",
+    l5_6: "Build it, then change two planks and keep the sentence true.",
+  },
+  payload: { text: mentor.text, chunks: mentor.chunks, ask },
+});
 
-export function exitItems(focus, studio, seq) {
-  const others = studio.vocab.filter((v) => !focus.some((f) => f.term === v.term));
-  const items = [];
-  const t1 = focus[0];
-  const wrong = (t, k) =>
-    pick(
-      others.filter((o) => o.term !== t.term),
-      `${seq}:${k}:${t.term}`,
-      2,
-    ).map((o) => o.term);
-  const place = (right, wr, seed) => {
-    const options = pick([right, ...wr], `pos:${seed}`, 3);
-    return { options, answer: options.indexOf(right) };
-  };
-  items.push({
-    q: `Which word means: ${stripEnd(lc1(t1.def))}?`,
-    ...place(t1.term, wrong(t1, "d"), `${seq}d`),
-    why: `${q(t1.term)} means ${stripEnd(lc1(t1.def))}.`,
-  });
-  for (const v of focus.slice(0, 2)) {
-    const gap = blank(v.example, v.term);
-    if (!gap) continue;
-    items.push({
-      q: `Which word finishes the sentence? ${gap}`,
-      ...place(v.term, wrong(v, "g"), `${seq}g${v.term}`),
-      why: `${q(v.term)} fits because it means ${stripEnd(lc1(v.def))}.`,
-    });
-  }
-  return items.slice(0, 3);
-}
+export const pictureReveal = (payload, title) => ({
+  kind: "picture_reveal",
+  domain: "Listening",
+  title,
+  mission: "Listen to each clue, watch the tiles open, and guess the picture.",
+  grouping: "Partners",
+  minutes: 5,
+  tip: "Ask for a guess and a reason after the first clue, when only a few tiles are open.",
+  materials: ["Device with sound, or read the clues aloud"],
+  support: {
+    l1_2: "Listen twice. Point to a word you think it could be.",
+    l3_4: "Say “I think it is ___ because I heard ___.”",
+    l5_6: "Try to name it after one clue, and say which words you can rule out.",
+  },
+  payload,
+});

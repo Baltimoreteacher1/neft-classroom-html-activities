@@ -36,7 +36,8 @@ const watch = (page) => {
   });
   return page;
 };
-const lesson = (unit, q) => `${server.origin}${STUDIO}?unit=${unit}&lesson=${unit}-l01&${q}`;
+const lesson = (unit, q) =>
+  `${server.origin}${STUDIO}?unit=${unit}&lesson=${unit}-${unit === "g1-ela-u2" ? "l07" : "l01"}&${q}`;
 const ready = (page) =>
   page.locator(".sl-stage .st-kind > *").first().waitFor({ state: "attached", timeout: 15000 });
 let screens = 0;
@@ -159,7 +160,7 @@ try {
   assert.match(card, /did not check if your ideas are right/);
   assert.equal(await page.locator(".sl-win .st-stars").count(), 0, "open writing gets no stars");
   const record = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("bcpss-lesson:g6-math-u2-l01")),
+    JSON.parse(localStorage.getItem("bcpss-lesson:2026-12:g6-math-u2-l01")),
   );
   assert.ok(record.done.arc5, "the step is recorded on the device");
 
@@ -176,7 +177,8 @@ try {
   await page.locator("[data-key=finish]").click();
   assert.match(await page.locator(".sl-win").innerText(), /2 of 3 right on the first try/);
   const tries = await page.evaluate(
-    () => JSON.parse(localStorage.getItem("bcpss-lesson:g6-math-u2-l01")).done.arc6.tries.first,
+    () =>
+      JSON.parse(localStorage.getItem("bcpss-lesson:2026-12:g6-math-u2-l01")).done.arc6.tries.first,
   );
   assert.deepEqual(tries, { first: 2, total: 3, retries: 1, hints: 0 });
 
@@ -238,7 +240,7 @@ try {
     });
   });
   await mic.goto(
-    `${server.origin}${STUDIO}?unit=g6-math-u2&lesson=g6-math-u2-l02&view=student&step=5&level=l3_4`,
+    `${server.origin}${STUDIO}?unit=g6-math-u2&lesson=g6-math-u2-l03&view=student&step=5&level=l3_4`,
   );
   await ready(mic);
   const record2 = mic.locator("[data-key=record]").first();
@@ -249,7 +251,7 @@ try {
       await mic.locator("[data-key=finish]").isEnabled(),
       "finish works without a microphone",
     );
-  } else problems.push("g6-math-u2-l02 step 5 has no recorder: point this check at another lesson");
+  } else problems.push("g6-math-u2-l03 step 5 has no recorder: point this check at another lesson");
   assert.deepEqual(sent, [], "no submissions and no outside requests");
 } finally {
   await browser.close();

@@ -13,7 +13,7 @@ export const RATINGS = [
 
 /** Where the rating lives: the lesson id if the shell gives one, else the unit, else a fixed fallback. */
 export const ratingKey = (ctx) =>
-  `bcpss-lesson:${ctx.lessonId || ctx.lesson?.id || ctx.activity?.lesson_id || ctx.unitId || ctx.unit?.id || "lesson"}:rating`;
+  `bcpss-lesson:2026-12:${ctx.lessonId || ctx.lesson?.id || ctx.activity?.lesson_id || ctx.unitId || ctx.unit?.id || "lesson"}:rating`;
 
 /** Question and choices as one script, so a student who does not read English yet can still answer. */
 const spoken = (it) => `${it.q} ${it.options.map((o, k) => `${"ABCD"[k]}. ${o}`).join(" ")}`;

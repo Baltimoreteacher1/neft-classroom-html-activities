@@ -142,6 +142,7 @@ function lessonSection(lesson, studio) {
   const title = lesson.title || `Lesson ${lesson.sequence || ""}`;
   return `<section class="ov-lesson" aria-labelledby="ovLessonH" data-lesson-id="${esc(lesson.id)}">
     <h3 id="ovLessonH">Selected lesson: ${esc(title)}</h3>
+    ${lesson.core_lesson ? `<p><strong>Goes with:</strong> ${esc(lesson.core_lesson)}</p>` : ""}
     ${lesson.function ? `<p><strong>Language function:</strong> ${esc(lesson.function)}</p>` : ""}
     ${lesson.klu ? `<p><strong>WIDA Key Language Use:</strong> ${esc(lesson.klu)}</p>` : ""}
     ${matched.length ? `<p><strong>Lesson vocabulary focus:</strong> ${matched.map((v) => esc(v.term)).join(", ")}</p>` : `<p>This lesson summary does not identify words from the unit vocabulary list. Use the lesson workspace for its source materials.</p>`}

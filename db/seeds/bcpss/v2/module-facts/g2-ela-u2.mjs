@@ -30,17 +30,19 @@ export default {
   {"n":13,"label":"March 2-6","start":"2026-03-02","end":"2026-03-06","lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g2-ela-u2-l01","sequence":1,"week":1,"how":"terms","terms":["buffalo"]},
-  {"id":"g2-ela-u2-l02","sequence":2,"week":5,"how":"terms","terms":["pioneer","legend","buffalo"]},
-  {"id":"g2-ela-u2-l03","sequence":3,"week":5,"how":"terms","terms":["trail","legend","pioneer"]},
-  {"id":"g2-ela-u2-l04","sequence":4,"week":5,"how":"terms","terms":["journey","trail"]},
-  {"id":"g2-ela-u2-l05","sequence":5,"week":5,"how":"terms","terms":["journey"]},
-  {"id":"g2-ela-u2-l06","sequence":6,"week":5,"how":"terms","terms":["buffalo","pioneer"]},
-  {"id":"g2-ela-u2-l07","sequence":7,"week":5,"how":"terms","terms":["legend","trail","pioneer","buffalo"]},
-  {"id":"g2-ela-u2-l08","sequence":8,"week":5,"how":"terms","terms":["journey","trail","legend"]},
-  {"id":"g2-ela-u2-l09","sequence":9,"week":5,"how":"terms","terms":["journey"]},
-  {"id":"g2-ela-u2-l10","sequence":10,"week":5,"how":"terms","terms":["buffalo"]},
-  {"id":"g2-ela-u2-l11","sequence":11,"week":5,"how":"terms","terms":["pioneer","legend","buffalo"]},
-  {"id":"g2-ela-u2-l12","sequence":12,"week":6,"how":"terms","terms":["trail","legend","pioneer"]}
+  {"id":"g2-ela-u2-l01","sequence":1,"week":1,"how":"terms","terms":["buffalo","herd"]},
+  {"id":"g2-ela-u2-l02","sequence":2,"week":2,"how":"terms","terms":["buffalo"]},
+  {"id":"g2-ela-u2-l03","sequence":3,"week":3,"how":"order"},
+  {"id":"g2-ela-u2-l04","sequence":4,"week":4,"how":"order"},
+  {"id":"g2-ela-u2-l05","sequence":5,"week":5,"how":"terms","terms":["pioneer","journey"]},
+  {"id":"g2-ela-u2-l06","sequence":6,"week":6,"how":"terms","terms":["trail","pioneer","journey"]},
+  {"id":"g2-ela-u2-l07","sequence":7,"week":6,"how":"terms","terms":["legend","trail"]},
+  {"id":"g2-ela-u2-l08","sequence":8,"week":7,"how":"terms","terms":["sacrifice","bluebonnet","legend"]},
+  {"id":"g2-ela-u2-l09","sequence":9,"week":7,"how":"terms","terms":["sacrifice"]},
+  {"id":"g2-ela-u2-l10","sequence":10,"week":9,"how":"terms","terms":["compare"]},
+  {"id":"g2-ela-u2-l11","sequence":11,"week":10,"how":"terms","terms":["steam drill","railroad"]},
+  {"id":"g2-ela-u2-l12","sequence":12,"week":10,"how":"terms","terms":["author","steam drill","railroad"]},
+  {"id":"g2-ela-u2-l13","sequence":13,"week":10,"how":"terms","terms":["shelter","author"]},
+  {"id":"g2-ela-u2-l14","sequence":14,"week":10,"how":"terms","terms":["legend","shelter"]}
  ]
 };

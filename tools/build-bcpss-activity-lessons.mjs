@@ -6,27 +6,23 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as seed from "../data/bcpss-curriculum-seed.mjs";
+import { CURRICULUM_MAP } from "../db/seeds/bcpss/v2/curriculum-map.mjs";
 import { loadLessons } from "../functions/_lib/bcpss/lessons.js";
 import { loadStudio, loadWriting } from "../functions/_lib/bcpss/studio.js";
 import { linkUnit, revealFor } from "./lib/bcpss-activity-lessons.mjs";
 import { linkWriting } from "./lib/bcpss-writing-lessons.mjs";
-import { loadCurriculumManifest, loadLessonConfig } from "./lib/curriculum-source.mjs";
+import { loadCurriculumManifest } from "./lib/curriculum-source.mjs";
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(repo, "db/seeds/bcpss/v2/lesson-links");
 const check = process.argv.includes("--check");
 
-/** Reveal Math lessons this repo carries: id, unit, English title and the lesson's own vocabulary terms. */
-function revealCatalog() {
-  const out = [];
-  for (const l of loadCurriculumManifest().lessons) {
-    const terms = (loadLessonConfig(l.id).vocabulary || []).map((v) => v.term).filter(Boolean);
-    if (terms.length) out.push({ id: l.id, unit: l.unit, title: l.title.en, terms });
-  }
-  return out;
-}
-
-const reveal = revealCatalog();
+/** Reveal Math lessons this repo has a page for. */
+const reveal = loadCurriculumManifest().lessons.map((l) => ({
+  id: l.id,
+  unit: l.unit,
+  title: l.title.en,
+}));
 const files = new Map();
 for (const unit of seed.BCPSS_UNITS) {
   const studio = await loadStudio(unit.id);
@@ -35,7 +31,11 @@ for (const unit of seed.BCPSS_UNITS) {
   const linked = linkUnit({ studio, lessons: set.lessons });
   const revealByLesson =
     unit.grade === "6" && unit.subject === "Math"
-      ? new Map(revealFor({ lessons: set.lessons, reveal }).map((r) => [r.id, r.reveal]))
+      ? new Map(
+          revealFor({ lessons: set.lessons, rows: CURRICULUM_MAP[unit.id].lessons, reveal }).map(
+            (r) => [r.id, r.reveal],
+          ),
+        )
       : new Map();
   const data = {
     unit_id: unit.id,

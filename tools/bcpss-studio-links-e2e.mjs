@@ -96,16 +96,15 @@ check(
 // 3. Reveal Math: teacher view yes, student view no
 await open(`lesson=${first.id}&level=l3_4`);
 await page.waitForSelector(".sl h1");
-const revealLinks = await page.locator(".sl-reveal a").count();
+const revealRow = page.locator(".sl-reveal li").first();
 check(
-  "Grade 6 math lesson shows Reveal Math lessons to a teacher",
-  revealLinks > 0,
-  `${revealLinks} links`,
+  "Grade 6 math lesson names its Reveal Math lesson to a teacher",
+  /^\d+-\d+ · /.test((await revealRow.textContent()) || ""),
 );
-if (revealLinks) {
-  const href = await page.locator(".sl-reveal a").first().getAttribute("href");
-  check("Reveal Math link points at a lesson page", /\/lessons\/\d+-\d+\/$/.test(href), href);
-}
+check(
+  "the lesson page links to no EduWonderLab page",
+  (await page.locator('a[href*="eduwonderlab"]').count()) === 0,
+);
 await open(`lesson=${first.id}&level=l3_4&view=student`);
 await page.waitForSelector(".sl h1");
 check("student view has no Reveal Math section", (await page.locator(".sl-reveal").count()) === 0);

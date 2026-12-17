@@ -4,16 +4,12 @@ export default {
   "source": "authored",
   "lessons": [
     {
-      "id": "g3-ela-u1-l01",
+      "id": "g3-ela-u1-l07",
       "unit_id": "g3-ela-u1",
       "version": 1,
-      "sequence": 1,
+      "sequence": 7,
       "source": "authored",
       "title": "Name and Describe Sea Creatures with Precise Words",
-      "core_lesson_ref": {
-        "label": "Language session 1: describing creatures",
-        "source": "language_pathway"
-      },
       "content_objective": "Students will name five sea creatures (blue crab, sea star, octopus, seahorse, jellyfish) and describe the body parts of each one with precise describing words for size, color, and feel.",
       "language_objective": {
         "klu": "Inform",
@@ -689,16 +685,12 @@ export default {
       }
     },
     {
-      "id": "g3-ela-u1-l02",
+      "id": "g3-ela-u1-l08",
       "unit_id": "g3-ela-u1",
       "version": 1,
-      "sequence": 2,
+      "sequence": 8,
       "source": "authored",
       "title": "Ask and Answer: Where Does It Live?",
-      "core_lesson_ref": {
-        "label": "Language session 2: asking about habitats",
-        "source": "language_pathway"
-      },
       "content_objective": "Students will explain that a habitat is the place where an animal finds food and shelter, and will match five animals to their habitats: tide pool, oyster reef, bay grass, open ocean, and coral reef.",
       "language_objective": {
         "klu": "Inform",
@@ -732,12 +724,12 @@ export default {
         {
           "term": "habitat",
           "tier": 3,
-          "new_or_review": "new"
+          "new_or_review": "review"
         },
         {
           "term": "tide pool",
           "tier": 3,
-          "new_or_review": "new"
+          "new_or_review": "review"
         },
         {
           "term": "reef",
@@ -1324,16 +1316,12 @@ export default {
       }
     },
     {
-      "id": "g3-ela-u1-l03",
+      "id": "g3-ela-u1-l10",
       "unit_id": "g3-ela-u1",
       "version": 1,
-      "sequence": 3,
+      "sequence": 10,
       "source": "authored",
       "title": "Central Idea and Key Details: Oysters Help the Bay",
-      "core_lesson_ref": {
-        "label": "Language session 3: central idea and key details",
-        "source": "language_pathway"
-      },
       "content_objective": "Students will read a short text about Chesapeake Bay oysters, state its central idea, and choose the key details that prove it instead of facts that only set the scene.",
       "language_objective": {
         "klu": "Explain",
@@ -1367,12 +1355,12 @@ export default {
         {
           "term": "central idea",
           "tier": 3,
-          "new_or_review": "new"
+          "new_or_review": "review"
         },
         {
           "term": "detail",
           "tier": 2,
-          "new_or_review": "new"
+          "new_or_review": "review"
         },
         {
           "term": "filter",
@@ -1382,7 +1370,7 @@ export default {
         {
           "term": "ecosystem",
           "tier": 3,
-          "new_or_review": "review"
+          "new_or_review": "new"
         },
         {
           "term": "habitat",
@@ -1430,7 +1418,7 @@ export default {
             "mission": "Flip each card to remember where animals live and how to ask about their homes, then say the answer before you check.",
             "grouping": "Partners",
             "minutes": 4,
-            "tip": "Ask students to answer in complete sentences so yesterday's 'It lives in ___' pattern comes back before new work.",
+            "tip": "Ask students to answer in complete sentences so the 'It lives in ___' pattern comes back before new work.",
             "support": {
               "l1_2": "Look at the icon and say the answer with your partner.",
               "l3_4": "Answer in a full sentence, then flip to check.",
@@ -1993,16 +1981,12 @@ export default {
       }
     },
     {
-      "id": "g3-ela-u1-l04",
+      "id": "g3-ela-u1-l05",
       "unit_id": "g3-ela-u1",
       "version": 1,
-      "sequence": 4,
+      "sequence": 5,
       "source": "authored",
       "title": "Compare a Tide Pool and the Deep Ocean",
-      "core_lesson_ref": {
-        "label": "Language session 4: comparing habitats",
-        "source": "language_pathway"
-      },
       "content_objective": "Students will compare two ocean habitats, a tide pool and the deep ocean, by sorting facts about light, depth, and temperature and by stating one likeness and two differences.",
       "language_objective": {
         "klu": "Inform",
@@ -2052,12 +2036,12 @@ export default {
         {
           "term": "tide pool",
           "tier": 3,
-          "new_or_review": "review"
+          "new_or_review": "new"
         },
         {
           "term": "habitat",
           "tier": 3,
-          "new_or_review": "review"
+          "new_or_review": "new"
         }
       ],
       "mentor_sentence": {
@@ -2106,7 +2090,7 @@ export default {
             "mission": "Flip each card to remember what a tide pool is, how 'because' works, and what a central idea does, then check yourself.",
             "grouping": "Partners",
             "minutes": 4,
-            "tip": "Have students answer in a full sentence so the 'because' pattern from yesterday returns before new work.",
+            "tip": "Have students answer in a full sentence so the 'because' pattern returns before new work.",
             "support": {
               "l1_2": "Look at the icon, say the answer with your partner, and flip to check.",
               "l3_4": "Answer in a full sentence before you flip the card.",
@@ -2633,16 +2617,12 @@ export default {
       }
     },
     {
-      "id": "g3-ela-u1-l05",
+      "id": "g3-ela-u1-l11",
       "unit_id": "g3-ela-u1",
       "version": 1,
-      "sequence": 5,
+      "sequence": 11,
       "source": "authored",
       "title": "Sequence a Bay Food Chain with First, Next, Then",
-      "core_lesson_ref": {
-        "label": "Language session 5: sequencing a food chain",
-        "source": "language_pathway"
-      },
       "content_objective": "Students will put the steps of a Chesapeake Bay food chain (sunlight, algae, menhaden, osprey) in order and explain that energy moves from each living thing to the one that eats it.",
       "language_objective": {
         "klu": "Explain",
@@ -2751,7 +2731,7 @@ export default {
             "mission": "Flip each card to remember how habitats are different, what oysters do, and which words show order, then check yourself.",
             "grouping": "Partners",
             "minutes": 4,
-            "tip": "Have students answer in complete sentences so yesterday's 'but' comparison and the oyster details come back before new work.",
+            "tip": "Have students answer in complete sentences so the 'but' comparison and the oyster details come back before new work.",
             "support": {
               "l1_2": "Look at the icon, say the answer with your partner, and flip to check.",
               "l3_4": "Answer in a full sentence before you flip the card.",
@@ -3363,16 +3343,12 @@ export default {
       }
     },
     {
-      "id": "g3-ela-u1-l06",
+      "id": "g3-ela-u1-l12",
       "unit_id": "g3-ela-u1",
       "version": 1,
-      "sequence": 6,
+      "sequence": 12,
       "source": "authored",
       "title": "Explain Cause and Effect: Muddy Water in the Bay",
-      "core_lesson_ref": {
-        "label": "Language session 6: explaining cause and effect",
-        "source": "language_pathway"
-      },
       "content_objective": "Students will explain how muddy water in the Chesapeake Bay blocks sunlight from the bay grass and leaves baby crabs without a hiding place, using cause-and-effect language.",
       "language_objective": {
         "klu": "Explain",
@@ -3406,12 +3382,12 @@ export default {
         {
           "term": "cause",
           "tier": 2,
-          "new_or_review": "new"
+          "new_or_review": "review"
         },
         {
           "term": "effect",
           "tier": 2,
-          "new_or_review": "new"
+          "new_or_review": "review"
         },
         {
           "term": "pollution",

@@ -21,6 +21,9 @@ export const TESTS_WORDS = new Set([
   "morph_lab",
   "point_and_say",
   "sequence",
+  "secret_word",
+  "sentence_bridge",
+  "picture_reveal",
 ]);
 
 // Of those, the activities that ask for a word's meaning: My tools keeps the meanings closed there.
@@ -34,4 +37,6 @@ export const TESTS_MEANINGS = new Set([
   "mission_escape",
   "cognate_detective",
   "morph_lab",
+  "secret_word",
+  "picture_reveal",
 ]);

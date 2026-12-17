@@ -84,7 +84,6 @@ const lesson1 = {
   sequence: 1,
   source: "authored",
   title: "Describe a ratio with “for every” and “to”",
-  core_lesson_ref: { label: "Language session 1: ratio language", source: "language_pathway" },
   content_objective:
     "Students describe a ratio relationship between two quantities in order, using “for every” and “to,” and tell a part-to-part ratio from a part-to-whole ratio.",
   language_objective: {
@@ -103,7 +102,7 @@ const lesson1 = {
     { term: "ratio", tier: 3, new_or_review: "new" },
     { term: "for every", tier: 2, new_or_review: "new" },
     { term: "order", tier: 2, new_or_review: "new" },
-    { term: "compare", tier: 2, new_or_review: "review" },
+    { term: "compare", tier: 2, new_or_review: "new" },
   ],
   mentor_sentence: {
     text: "For every 4 tomato plants in the garden, there are 7 pepper plants, so the ratio of tomato plants to pepper plants is 4 to 7.",
@@ -502,16 +501,12 @@ const exit2 = {
 };
 
 const lesson2 = {
-  id: "g6-math-u2-l02",
+  id: "g6-math-u2-l04",
   unit_id: "g6-math-u2",
   version: 1,
-  sequence: 2,
+  sequence: 4,
   source: "authored",
   title: "Explain why two ratios are equivalent",
-  core_lesson_ref: {
-    label: "Language session 2: equivalent ratios",
-    source: "language_pathway",
-  },
   content_objective:
     "Students build equivalent ratios by multiplying or dividing both numbers by the same amount, and explain why 2 to 3 and 4 to 6 match while adding the same number to both parts does not.",
   language_objective: {
@@ -1044,16 +1039,12 @@ const exit3 = {
 };
 
 const lesson3 = {
-  id: "g6-math-u2-l03",
+  id: "g6-math-u2-l02",
   unit_id: "g6-math-u2",
   version: 1,
-  sequence: 3,
+  sequence: 2,
   source: "authored",
   title: "Read and build tape diagrams and double number lines",
-  core_lesson_ref: {
-    label: "Language session 3: ratio models",
-    source: "language_pathway",
-  },
   content_objective:
     "Students draw and read a tape diagram and a double number line for a ratio, find the value of one block or one step, and use the model to find a missing amount.",
   language_objective: {
@@ -1575,16 +1566,12 @@ const exit4 = {
 };
 
 const lesson4 = {
-  id: "g6-math-u2-l04",
+  id: "g6-math-u2-l05",
   unit_id: "g6-math-u2",
   version: 1,
-  sequence: 4,
+  sequence: 5,
   source: "authored",
   title: "Complete a ratio table and explain how you did it",
-  core_lesson_ref: {
-    label: "Language session 4: ratio tables",
-    source: "language_pathway",
-  },
   content_objective:
     "Students complete a ratio table by multiplying, dividing or adding rows that keep the same ratio, and explain which move they used to find a missing value.",
   language_objective: {
@@ -2140,16 +2127,12 @@ const exit5 = {
 };
 
 const lesson5 = {
-  id: "g6-math-u2-l05",
+  id: "g6-math-u2-l03",
   unit_id: "g6-math-u2",
   version: 1,
-  sequence: 5,
+  sequence: 3,
   source: "authored",
   title: "Find a unit rate and say it with “per” and “each”",
-  core_lesson_ref: {
-    label: "Language session 5: unit rates",
-    source: "language_pathway",
-  },
   content_objective:
     "Students find a unit rate by dividing one quantity by the other, say it with “per” and “each,” and tell a rate from a unit rate.",
   language_objective: {
@@ -2176,8 +2159,8 @@ const lesson5 = {
     { term: "unit rate", tier: 3, new_or_review: "new" },
     { term: "per", tier: 2, new_or_review: "new" },
     { term: "each", tier: 2, new_or_review: "new" },
-    { term: "rate", tier: 3, new_or_review: "review" },
-    { term: "divide", tier: 2, new_or_review: "review" },
+    { term: "rate", tier: 3, new_or_review: "new" },
+    { term: "divide", tier: 2, new_or_review: "new" },
   ],
   mentor_sentence: {
     text: "Since 3 pounds of peaches cost 12 dollars, each pound costs 4 dollars, so the unit rate is 4 dollars per pound.",
@@ -2658,16 +2641,12 @@ const exit6 = {
 };
 
 const lesson6 = {
-  id: "g6-math-u2-l06",
+  id: "g6-math-u2-l07",
   unit_id: "g6-math-u2",
   version: 1,
-  sequence: 6,
+  sequence: 7,
   source: "authored",
   title: "Solve a rate problem and justify each step",
-  core_lesson_ref: {
-    label: "Language session 6: rate problems",
-    source: "language_pathway",
-  },
   content_objective:
     "Students solve speed and price problems by finding the unit rate first and then multiplying, and they critique and correct a classmate's mistaken solution.",
   language_objective: {
@@ -3230,16 +3209,12 @@ const exit7 = {
 };
 
 const lesson7 = {
-  id: "g6-math-u2-l07",
+  id: "g6-math-u2-l11",
   unit_id: "g6-math-u2",
   version: 1,
-  sequence: 7,
+  sequence: 11,
   source: "authored",
   title: "Say what percent means as a rate per 100",
-  core_lesson_ref: {
-    label: "Language session 7: percent",
-    source: "language_pathway",
-  },
   content_objective:
     "Students explain that a percent is a rate per 100, write a ratio as an equivalent ratio out of 100, and use it to describe survey data.",
   language_objective: {
@@ -3263,7 +3238,7 @@ const lesson7 = {
     pld_targets: ["sentence", "word"],
   },
   vocab: [
-    { term: "percent", tier: 2, new_or_review: "new" },
+    { term: "percent", tier: 2, new_or_review: "review" },
     { term: "out of", tier: 2, new_or_review: "new" },
     { term: "survey", tier: 2, new_or_review: "new" },
     { term: "rate", tier: 3, new_or_review: "review" },
@@ -3790,10 +3765,6 @@ const lesson8 = {
   sequence: 8,
   source: "authored",
   title: "Argue for a fair choice at Lexington Market",
-  core_lesson_ref: {
-    label: "Language session 8: a fair choice",
-    source: "language_pathway",
-  },
   content_objective:
     "Students use unit rates, equivalent ratios and percent to compare two real prices, decide which is the better buy, and defend the decision with a claim, a reason and evidence.",
   language_objective: {
@@ -3821,7 +3792,7 @@ const lesson8 = {
     { term: "although", tier: 2, new_or_review: "new" },
     { term: "unit rate", tier: 3, new_or_review: "review" },
     { term: "equivalent ratio", tier: 3, new_or_review: "review" },
-    { term: "percent", tier: 2, new_or_review: "review" },
+    { term: "percent", tier: 2, new_or_review: "new" },
   ],
   mentor_sentence: {
     text: "Although Stand A looks cheaper because 34 dollars is less than 48 dollars, the unit rates show that Stand B is the better buy since it costs 8 dollars per crab cake while Stand A costs 8.50 dollars per crab cake.",

@@ -29,17 +29,17 @@ export default {
   {"n":12,"label":"June 1-5","start":"2026-06-01","end":"2026-06-05","lessons":[30,34],"texts":["“This Little Light of Mine,” Stephen Griffith (http://witeng.link/ 0366)","U.S. Marshals Escorting Ruby Bridges, Associated Press (http://witeng.link/0 354)","“Dreams,” Langston Hughes (http://witeng.link/0 292)"]}
  ],
  "lesson_weeks": [
-  {"id":"g2-ela-u3-l01","sequence":1,"week":1,"how":"terms","terms":["injustice","protest"]},
-  {"id":"g2-ela-u3-l02","sequence":2,"week":2,"how":"terms","terms":["rights","segregation","injustice"]},
-  {"id":"g2-ela-u3-l03","sequence":3,"week":2,"how":"terms","terms":["turning point","segregation","rights"]},
-  {"id":"g2-ela-u3-l04","sequence":4,"week":2,"how":"terms","terms":["respond","turning point"]},
-  {"id":"g2-ela-u3-l05","sequence":5,"week":2,"how":"order"},
-  {"id":"g2-ela-u3-l06","sequence":6,"week":2,"how":"terms","terms":["injustice"]},
-  {"id":"g2-ela-u3-l07","sequence":7,"week":2,"how":"terms","terms":["rights","segregation","injustice"]},
-  {"id":"g2-ela-u3-l08","sequence":8,"week":2,"how":"terms","terms":["turning point","segregation","rights"]},
-  {"id":"g2-ela-u3-l09","sequence":9,"week":2,"how":"terms","terms":["respond","turning point"]},
-  {"id":"g2-ela-u3-l10","sequence":10,"week":3,"how":"terms","terms":["equal"]},
-  {"id":"g2-ela-u3-l11","sequence":11,"week":7,"how":"terms","terms":["injustice"]},
-  {"id":"g2-ela-u3-l12","sequence":12,"week":7,"how":"terms","terms":["rights","injustice"]}
+  {"id":"g2-ela-u3-l01","sequence":1,"week":1,"how":"terms","terms":["segregation","injustice"]},
+  {"id":"g2-ela-u3-l02","sequence":2,"week":1,"how":"terms","terms":["segregation","injustice"]},
+  {"id":"g2-ela-u3-l03","sequence":3,"week":1,"how":"terms","terms":["protest","march"]},
+  {"id":"g2-ela-u3-l04","sequence":4,"week":3,"how":"terms","terms":["equal","dream","freedom"]},
+  {"id":"g2-ela-u3-l05","sequence":5,"week":4,"how":"terms","terms":["crowd","dream"]},
+  {"id":"g2-ela-u3-l06","sequence":6,"week":5,"how":"terms","terms":["marshal"]},
+  {"id":"g2-ela-u3-l07","sequence":7,"week":7,"how":"terms","terms":["respond"]},
+  {"id":"g2-ela-u3-l08","sequence":8,"week":7,"how":"order"},
+  {"id":"g2-ela-u3-l09","sequence":9,"week":10,"how":"terms","terms":["inferior"]},
+  {"id":"g2-ela-u3-l10","sequence":10,"week":10,"how":"order"},
+  {"id":"g2-ela-u3-l11","sequence":11,"week":11,"how":"terms","terms":["respond","equal"]},
+  {"id":"g2-ela-u3-l12","sequence":12,"week":11,"how":"terms","terms":["moment","respond","equal"]}
  ]
 };

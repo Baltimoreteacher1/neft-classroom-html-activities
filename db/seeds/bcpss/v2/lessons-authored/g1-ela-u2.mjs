@@ -69,13 +69,12 @@ const transfer = {
 };
 
 const lesson1 = {
-  id: "g1-ela-u2-l01",
+  id: "g1-ela-u2-l07",
   unit_id: "g1-ela-u2",
   version: 1,
-  sequence: 1,
+  sequence: 7,
   source: "authored",
   title: "Find the feature that keeps an animal safe",
-  core_lesson_ref: { label: "Language session 1: feature and reason", source: "language_pathway" },
   content_objective:
     "Students use details from a short text to tell how one body part helps an animal stay safe.",
   language_objective: {

@@ -104,7 +104,7 @@ function teacherSection(lesson, unit) {
         tone: subjectTone(unit?.subject),
         kicker: `Teacher card · Lesson ${lesson.sequence}${unit ? ` · ${gradeLabel(unit)} ${unit.subject}` : ""}`,
         title: lesson.title,
-        subtitle: `${unit?.unit_title ? `${unit.unit_title} · ` : ""}about ${tc.minutes} min · language demand ${score.toFixed(2)} of 1 (${demandBand(score)}) · ${lesson.standards.join(", ")}`,
+        subtitle: `Goes with ${lesson.core_lesson_ref.label} · about ${tc.minutes} min · language demand ${score.toFixed(2)} of 1 (${demandBand(score)}) · ${lesson.standards.join(", ")}`,
       }),
       ...(draft
         ? [

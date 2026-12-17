@@ -1,4 +1,4 @@
-// Lesson Companion print twin + export: every unit's first and last generated lesson renders clean HTML, a Word file builds,
+// Lesson Companion print twin + export: every unit's first four lessons and its last render clean HTML, a Word file builds,
 // and the answer key is derived from the payloads. No network.
 // Run: node functions/_lib/bcpss/lesson-print.test.mjs   (or node --test)
 
@@ -26,13 +26,12 @@ const esc = (v) =>
 const body = (html) => html.replace(/<style>[\s\S]*?<\/style>/g, "");
 const KEY_HEADING = "Answer key</h1>";
 
-// ---- sample: first and last lesson of every unit ------------------------------------------------
+// ---- sample: the first four lessons (they rotate through the activity kinds) and the last one ----
 const sample = [];
 for (const unit of BCPSS_UNITS) {
   const set = await loadLessons(unit.id);
   if (!set?.lessons?.length) continue;
-  sample.push(set.lessons[0]);
-  if (set.lessons.length > 1) sample.push(set.lessons.at(-1));
+  sample.push(...new Set([...set.lessons.slice(0, 4), set.lessons.at(-1)]));
 }
 
 // Every multiple-choice style item in a lesson: { correct, why } as printed in the key.
@@ -60,11 +59,11 @@ function mcItems(lesson) {
 test("sample covers every unit and every arc kind", () => {
   assert.ok(sample.length >= BCPSS_UNITS.length, "at least one lesson per unit");
   const kinds = new Set(sample.flatMap((l) => l.arc.map((s) => s.activity.kind)));
-  for (const k of ["flash_retrieval", "listen_and_show", "sentence_xray", "speak_and_record", "exit_check"])
+  for (const k of ["flash_retrieval", "listen_and_show", "sentence_xray", "speak_and_record", "exit_check", "secret_word", "talk_dice", "sentence_bridge", "picture_reveal"])
     assert.ok(kinds.has(k), `kind ${k} appears in the sample`);
 });
 
-test("first and last lesson of every unit render clean, complete HTML", () => {
+test("the sampled lessons of every unit render clean, complete HTML", () => {
   for (const lesson of sample) {
     const tag = lesson.id;
     const html = renderLessonHtml(lesson, { level: "l3_4" });

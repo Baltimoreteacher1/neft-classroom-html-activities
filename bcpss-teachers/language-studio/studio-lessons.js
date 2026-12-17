@@ -1,5 +1,6 @@
 // Language Studio Player — lessons: the timeline on a unit's page and the lesson page itself
 // (`?unit=<id>&lesson=<lessonId>`, add `&view=student` for the student view, `&track=newcomer` for the newcomer path).
+import { bigQuestion, collectLesson, collectionPanel, packList } from "./studio-word-collection.js";
 import { lessonProvenance } from "../../shared/bcpss-provenance.js";
 import { revealText } from "../../shared/bcpss-reveal.js";
 import { openExportDialog } from "../export-bar.js";
@@ -132,6 +133,7 @@ export function timelineItem(app, l) {
         chipEl(lessonProvenance(l), { unitId: app.unitId, blockId: l.id }),
         l.source === DRAFT_SOURCE ? draftChip() : null,
       ),
+      l.core_lesson ? h("p", { class: "sl-core" }, h("b", null, "Goes with: "), l.core_lesson) : null,
       h("p", { class: "sl-tl__goal" }, `Language goal: ${l.function}.`),
       reveal ? h("p", { class: "prov-reveal", "data-reveal": "1" }, reveal) : null,
       l.vocab?.length
@@ -362,6 +364,7 @@ function pageHead(app, route, lesson, siblings, onMorePrint) {
     ),
     h("h1", null, lesson.title),
     student ? null : weekNote(lesson.module_week),
+    student ? null : h("p", { class: "sl-core" }, h("b", null, "Goes with: "), lesson.core_lesson_ref.label),
     student
       ? h(
           "p",
@@ -384,6 +387,7 @@ export function renderLessonPage(root, app) {
   const student = route.view === "student";
   let disposed = false;
   let stepper = null;
+  let panel = null;
   if (student) document.documentElement.dataset.slView = "student";
   else delete document.documentElement.dataset.slView;
 
@@ -453,12 +457,29 @@ export function renderLessonPage(root, app) {
       }
     }
     const page = h("div", { class: "sl st-view", "data-view": route.view });
-    stepper = createStepper(app, lesson, route, page);
+    const question = bigQuestion(lesson, { student });
+    const collection = h("div", { class: "lg-collection-host" });
+    const paintCollection = () => {
+      panel?.dispose();
+      panel = collectionPanel(app);
+      collection.replaceChildren(...(panel ? [panel] : []));
+    };
+    stepper = createStepper(app, lesson, route, page, () => {
+      const fresh = collectLesson(app.unitId, lesson, app.studio);
+      question?.finish();
+      if (!fresh.length) return null;
+      paintCollection();
+      return packList(fresh, true);
+    });
+    if (stepper.isFinished()) question?.finish(); // finished on an earlier visit: show the answer they wrote
+    paintCollection();
     page.append(
       ...[
         pageHead(app, route, lesson, siblings, openPrint),
         student ? null : renderTeacherCard(lesson, app.level),
+        question?.el,
         stepper.el,
+        collection,
         practiceSection(app, lesson),
         student ? null : revealSection(lesson),
       ].filter(Boolean),
@@ -473,6 +494,7 @@ export function renderLessonPage(root, app) {
   return () => {
     disposed = true;
     stepper?.dispose();
+    panel?.dispose();
     delete document.documentElement.dataset.slView;
   };
 }

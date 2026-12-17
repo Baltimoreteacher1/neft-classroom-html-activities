@@ -44,6 +44,10 @@ const ACTIVITY_TYPE_LABELS = {
   morph_lab: "Word parts lab",
   paragraph_builder: "Paragraph builder",
   mission_escape: "Mission challenge",
+  secret_word: "Secret word",
+  talk_dice: "Roll and talk",
+  sentence_bridge: "Sentence bridge",
+  picture_reveal: "Picture reveal",
 };
 
 export function activityFinderLessons(studio = {}, writing = {}) {

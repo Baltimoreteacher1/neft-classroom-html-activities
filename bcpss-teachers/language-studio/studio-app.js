@@ -65,6 +65,10 @@ const KINDS = new Set([
   "morph_lab",
   "paragraph_builder",
   "mission_escape",
+  "secret_word",
+  "talk_dice",
+  "sentence_bridge",
+  "picture_reveal",
 ]);
 const main = document.getElementById("stMain");
 const levelHost = document.getElementById("stLevel");

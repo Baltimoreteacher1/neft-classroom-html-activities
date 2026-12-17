@@ -23,6 +23,8 @@ const AN_BEFORE_CONSONANT =
 const ALTHOUGH_BUT = /\bAlthough\b[^.?!]{1,120},\s*but\b/;
 const USTED_RE = /\b(usted|ustedes|suyo|suya)\b/i;
 const VOSOTROS_RE = /\b(vosotros|vosotras|vuestro|vuestra)\b/i;
+/** "5 + ? = 12", "8 is 5 and ?": here the question mark is the unknown number, not punctuation. */
+const MATH_UNKNOWN = /([+\-−×÷=]|\d and) \?/g;
 const SPACED_PUNCT = /\s+[?!,;]|(?<!\b\d)\s+:(?!\s*\d)|\.{4,}|[?!]{2,}/;
 const UNBALANCED_QUOTES = (s) => {
   const open = (s.match(/“/g) || []).length;
@@ -35,7 +37,8 @@ export function checkStringGrammar(text, { lang = "en", isSentence = false } = {
   const issues = [];
   if (!s) return issues;
   if (REPEATED_WORD.test(s)) issues.push(`repeated word ("${s.match(REPEATED_WORD)[0]}")`);
-  if (SPACED_PUNCT.test(s)) issues.push("spaced or doubled punctuation");
+  if (SPACED_PUNCT.test(s.replace(MATH_UNKNOWN, "$1 n")))
+    issues.push("spaced or doubled punctuation");
   if (UNBALANCED_QUOTES(s)) issues.push("unbalanced curly quotes");
   if (lang === "en") {
     if (A_BEFORE_VOWEL.test(s))

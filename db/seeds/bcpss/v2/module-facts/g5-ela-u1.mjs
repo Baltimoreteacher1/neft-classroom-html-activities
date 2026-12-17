@@ -30,17 +30,17 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g5-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["homeland"]},
-  {"id":"g5-ela-u1-l02","sequence":2,"week":4,"how":"terms","terms":["homeland"]},
-  {"id":"g5-ela-u1-l03","sequence":3,"week":5,"how":"terms","terms":["conflict"]},
-  {"id":"g5-ela-u1-l04","sequence":4,"week":7,"how":"terms","terms":["values"]},
-  {"id":"g5-ela-u1-l05","sequence":5,"week":7,"how":"terms","terms":["contrast","values"]},
+  {"id":"g5-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["homeland","expansion"]},
+  {"id":"g5-ela-u1-l02","sequence":2,"week":3,"how":"terms","terms":["culture","homeland"]},
+  {"id":"g5-ela-u1-l03","sequence":3,"week":3,"how":"terms","terms":["sustain","resource"]},
+  {"id":"g5-ela-u1-l04","sequence":4,"week":3,"how":"terms","terms":["lifestyle","sustain"]},
+  {"id":"g5-ela-u1-l05","sequence":5,"week":7,"how":"order"},
   {"id":"g5-ela-u1-l06","sequence":6,"week":8,"how":"order"},
   {"id":"g5-ela-u1-l07","sequence":7,"week":8,"how":"order"},
   {"id":"g5-ela-u1-l08","sequence":8,"week":9,"how":"terms","terms":["values"]},
-  {"id":"g5-ela-u1-l09","sequence":9,"week":9,"how":"terms","terms":["contrast","values"]},
-  {"id":"g5-ela-u1-l10","sequence":10,"week":11,"how":"order"},
-  {"id":"g5-ela-u1-l11","sequence":11,"week":12,"how":"order"},
-  {"id":"g5-ela-u1-l12","sequence":12,"week":13,"how":"order"}
+  {"id":"g5-ela-u1-l09","sequence":9,"week":9,"how":"order"},
+  {"id":"g5-ela-u1-l10","sequence":10,"week":9,"how":"terms","terms":["surrender"]},
+  {"id":"g5-ela-u1-l11","sequence":11,"week":11,"how":"terms","terms":["speech"]},
+  {"id":"g5-ela-u1-l12","sequence":12,"week":11,"how":"terms","terms":["evidence","speech"]}
  ]
 };

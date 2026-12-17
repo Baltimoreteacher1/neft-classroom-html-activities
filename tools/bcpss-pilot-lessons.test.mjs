@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// BCPSS pilot lessons and the shared rules behind them: the math is recomputed from the drawn objects, figures match
-// their questions, writing is checked by part (never by word count), feedback belongs to the choice that was made,
-// first tries stay apart from retries and hints, and nothing meant for the teacher reaches a student page.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
+// BCPSS pilot lessons and the shared rules behind them: the math is recomputed from the drawn objects, figures match
+// their questions, writing is checked by part (never by word count), feedback belongs to the choice that was made,
+// first tries stay apart from retries and hints, and nothing meant for the teacher reaches a student page.
+import { CURRICULUM_MAP } from "../db/seeds/bcpss/v2/curriculum-map.mjs";
 import { renderLessonHtml } from "../functions/_lib/bcpss/lesson-doc.js";
 import { renderLessonDocx } from "../functions/_lib/bcpss/lesson-docx.js";
 import { loadLesson, loadLessons } from "../functions/_lib/bcpss/lessons.js";
@@ -17,7 +18,7 @@ import {
   figureProblems,
 } from "../shared/bcpss/lesson-figures.js";
 
-const PILOTS = ["g1-ela-u2-l01", "g6-math-u2-l01", "g8-sci-u1-l01", "g8-ss-u1-l01"];
+const PILOTS = ["g1-ela-u2-l07", "g6-math-u2-l01", "g8-sci-u1-l01", "g8-ss-u1-l01"];
 const lessons = await Promise.all(PILOTS.map(loadLesson));
 const step = (l, name) => l.arc.find((s) => s.step === name).activity;
 const choicesOf = (a) => [a.payload.items, a.payload.questions].filter(Array.isArray).flat();
@@ -168,11 +169,12 @@ test("each wrong choice in a pilot has its own feedback, and none of it names th
   }
 });
 
-test("a partial authored unit replaces one lesson, keeps every id and stays labeled draft", async () => {
-  for (const [unit, n] of [
-    ["g1-ela-u2", 12],
-    ["g8-ss-u1", 10],
+test("a partial authored unit fills its own curriculum row, keeps every id and stays labeled draft", async () => {
+  for (const [unit, row] of [
+    ["g1-ela-u2", 7],
+    ["g8-ss-u1", 1],
   ]) {
+    const n = CURRICULUM_MAP[unit].lessons.length;
     const set = await loadLessons(unit);
     assert.equal(set.source, "draft_standards_based");
     assert.deepEqual(
@@ -181,7 +183,7 @@ test("a partial authored unit replaces one lesson, keeps every id and stays labe
     );
     assert.deepEqual(
       set.lessons.filter((l) => l.source === "authored").map((l) => l.sequence),
-      [1],
+      [row],
     );
   }
 });

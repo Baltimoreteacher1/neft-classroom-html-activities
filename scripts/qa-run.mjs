@@ -1645,6 +1645,11 @@ const COVERAGE = [
   [/^engine\/core\/[^/]+\.test\.mjs$/, ["test", "validate:js-syntax"]],
   // BCPSS pilot lessons: the browser walk-through and the review ledger builder (its merge rules are unit tested).
   [/^tools\/bcpss-pilot-e2e\.mjs$/, ["validate:bcpss-pilot-e2e", "validate:js-syntax", "check"]],
+  // Lesson games (Secret Word, Roll and Talk, Sentence Bridge, What Is Hiding?), the big question and the word collection.
+  [
+    /^tools\/bcpss-lesson-games-e2e\.mjs$/,
+    ["validate:bcpss-lesson-games-e2e", "validate:js-syntax", "check"],
+  ],
   [/^tools\/generate-bcpss-lesson-review-ledger\.mjs$/, ["test", "validate:js-syntax", "check"]],
   // Lesson-aware BCPSS Teacher Studio activity cards and their API context.
   [
@@ -1674,6 +1679,7 @@ const COVERAGE = [
       "validate:bcpss",
       "validate:bcpss-studio",
       "validate:bcpss-studio-sweep",
+      "validate:bcpss-lesson-games-e2e",
       "validate:bcpss-studio-links-e2e",
       "validate:bcpss-companion-e2e",
       "validate:bcpss-module-e2e",

@@ -30,17 +30,15 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g8-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["metaphor"]},
-  {"id":"g8-ela-u1-l02","sequence":2,"week":4,"how":"order"},
-  {"id":"g8-ela-u1-l03","sequence":3,"week":7,"how":"terms","terms":["stanza"]},
-  {"id":"g8-ela-u1-l04","sequence":4,"week":7,"how":"terms","terms":["stanza"]},
-  {"id":"g8-ela-u1-l05","sequence":5,"week":7,"how":"terms","terms":["tone"]},
-  {"id":"g8-ela-u1-l06","sequence":6,"week":7,"how":"order"},
-  {"id":"g8-ela-u1-l07","sequence":7,"week":7,"how":"order"},
-  {"id":"g8-ela-u1-l08","sequence":8,"week":7,"how":"terms","terms":["stanza"]},
-  {"id":"g8-ela-u1-l09","sequence":9,"week":7,"how":"terms","terms":["stanza"]},
-  {"id":"g8-ela-u1-l10","sequence":10,"week":7,"how":"terms","terms":["tone"]},
-  {"id":"g8-ela-u1-l11","sequence":11,"week":8,"how":"terms","terms":["metaphor"]},
-  {"id":"g8-ela-u1-l12","sequence":12,"week":8,"how":"order"}
+  {"id":"g8-ela-u1-l01","sequence":1,"week":4,"how":"terms","terms":["identity"]},
+  {"id":"g8-ela-u1-l02","sequence":2,"week":4,"how":"terms","terms":["identity"]},
+  {"id":"g8-ela-u1-l03","sequence":3,"week":4,"how":"order"},
+  {"id":"g8-ela-u1-l04","sequence":4,"week":4,"how":"terms","terms":["collage"]},
+  {"id":"g8-ela-u1-l05","sequence":5,"week":4,"how":"terms","terms":["metaphor","collage"]},
+  {"id":"g8-ela-u1-l06","sequence":6,"week":7,"how":"terms","terms":["tone","express"]},
+  {"id":"g8-ela-u1-l07","sequence":7,"week":7,"how":"terms","terms":["tone"]},
+  {"id":"g8-ela-u1-l08","sequence":8,"week":11,"how":"order"},
+  {"id":"g8-ela-u1-l09","sequence":9,"week":12,"how":"terms","terms":["storyteller","craft"]},
+  {"id":"g8-ela-u1-l10","sequence":10,"week":12,"how":"terms","terms":["perform","storyteller","craft"]}
  ]
 };

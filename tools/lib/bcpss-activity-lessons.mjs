@@ -181,61 +181,13 @@ export function linkUnit({ studio, lessons }) {
 }
 
 /**
- * Grade 6 math only: Reveal Math lessons (this repo's own catalog) that teach the same words as a lesson companion.
- * reveal: [{ id, title, unit, terms: [vocabulary term] }].
- * 1. Find the Reveal unit(s) whose vocabulary best matches the whole BCPSS unit (up to three, each at least 20% of the
- *    best), so a generic word cannot pull in a lesson from an unrelated unit.
- * 2. Inside them, rank Reveal lessons by shared terms, each weighted by tier (domain terms count three times an
- *    academic word) and by rarity (a term in many Reveal lessons says less about any one of them).
- * 3. A match needs a shared domain term or two shared words; the best three within 40% of the top are kept.
+ * Grade 6 math only: the Reveal Math lesson each language lesson goes with, from the curriculum map (row N = lesson N).
+ * reveal: [{ id, title, unit }] = the Reveal lessons this repo has a page for; a row without one gets no link.
  */
-export function revealFor({ lessons, reveal }) {
-  const df = new Map();
-  for (const r of reveal)
-    for (const k of new Set(r.terms.map(termKey))) df.set(k, (df.get(k) || 0) + 1);
-  const weight = (v) => (v.tier === 3 ? 3 : 1) * (v.new_or_review === "new" ? 1.5 : 1);
-  const termsOfUnit = new Map();
-  for (const l of lessons)
-    for (const v of l.vocab || [])
-      termsOfUnit.set(termKey(v.term), Math.max(termsOfUnit.get(termKey(v.term)) || 0, weight(v)));
-  const unitScore = new Map();
-  for (const r of reveal)
-    for (const t of r.terms) {
-      const w = termsOfUnit.get(termKey(t));
-      if (w) unitScore.set(r.unit, (unitScore.get(r.unit) || 0) + w / (df.get(termKey(t)) || 1));
-    }
-  const top = Math.max(0, ...unitScore.values());
-  const units = new Set(
-    [...unitScore]
-      .filter(([, v]) => v >= 0.2 * top)
-      .sort((x, y) => y[1] - x[1])
-      .slice(0, 3)
-      .map(([u]) => u),
-  );
-
-  return lessons.map((lesson) => {
-    const mine = new Map();
-    for (const v of lesson.vocab || []) mine.set(termKey(v.term), { v, w: weight(v) });
-    const scored = reveal
-      .filter((r) => units.has(r.unit))
-      .map((r) => {
-        const shared = r.terms.filter((t) => mine.has(termKey(t)));
-        const score = shared.reduce(
-          (n, t) => n + mine.get(termKey(t)).w / (df.get(termKey(t)) || 1),
-          0,
-        );
-        const domain = shared.some((t) => mine.get(termKey(t)).v.tier === 3);
-        return { r, shared, score, ok: shared.length && (domain || shared.length >= 2) };
-      })
-      .filter((h) => h.ok)
-      .sort(
-        (a, b) => b.score - a.score || a.r.id.localeCompare(b.r.id, undefined, { numeric: true }),
-      );
-    const best = scored[0]?.score || 0;
-    const hits = scored.filter((h) => h.score >= 0.4 * best).slice(0, 3);
-    return {
-      id: lesson.id,
-      reveal: hits.map((h) => ({ id: h.r.id, title: h.r.title, unit: h.r.unit, terms: h.shared })),
-    };
+export function revealFor({ lessons, rows, reveal }) {
+  const byId = new Map(reveal.map((r) => [r.id, r]));
+  return lessons.map((lesson, i) => {
+    const r = byId.get(rows[i]?.ref);
+    return { id: lesson.id, reveal: r ? [{ id: r.id, title: r.title, unit: r.unit }] : [] };
   });
 }

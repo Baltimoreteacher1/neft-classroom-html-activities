@@ -99,7 +99,10 @@ export function announce(message) {
 }
 
 // ---------- storage (every access wrapped; the page works with storage blocked) ----------
+/** What could not be written to the device (private window, storage off): kept until the page closes. */
+const unsaved = new Map();
 export function storeGet(key) {
+  if (unsaved.has(key)) return unsaved.get(key);
   try {
     const raw = window.localStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
@@ -110,8 +113,10 @@ export function storeGet(key) {
 export function storeSet(key, value) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    unsaved.delete(key);
     return true;
   } catch {
+    unsaved.set(key, value);
     return false;
   }
 }

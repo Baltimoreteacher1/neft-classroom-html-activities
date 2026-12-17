@@ -30,17 +30,17 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":null,"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g4-ela-u1-l01","sequence":1,"week":4,"how":"terms","terms":["chamber"]},
-  {"id":"g4-ela-u1-l02","sequence":2,"week":4,"how":"terms","terms":["chamber"]},
-  {"id":"g4-ela-u1-l03","sequence":3,"week":4,"how":"terms","terms":["figurative"]},
-  {"id":"g4-ela-u1-l04","sequence":4,"week":4,"how":"order"},
+  {"id":"g4-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["figurative"]},
+  {"id":"g4-ela-u1-l02","sequence":2,"week":4,"how":"order"},
+  {"id":"g4-ela-u1-l03","sequence":3,"week":4,"how":"order"},
+  {"id":"g4-ela-u1-l04","sequence":4,"week":4,"how":"terms","terms":["chamber"]},
   {"id":"g4-ela-u1-l05","sequence":5,"week":4,"how":"terms","terms":["chamber"]},
-  {"id":"g4-ela-u1-l06","sequence":6,"week":4,"how":"terms","terms":["chamber"]},
-  {"id":"g4-ela-u1-l07","sequence":7,"week":4,"how":"order"},
-  {"id":"g4-ela-u1-l08","sequence":8,"week":4,"how":"terms","terms":["figurative"]},
-  {"id":"g4-ela-u1-l09","sequence":9,"week":4,"how":"order"},
-  {"id":"g4-ela-u1-l10","sequence":10,"week":4,"how":"terms","terms":["chamber"]},
-  {"id":"g4-ela-u1-l11","sequence":11,"week":4,"how":"terms","terms":["chamber"]},
-  {"id":"g4-ela-u1-l12","sequence":12,"week":11,"how":"terms","terms":["figurative"]}
+  {"id":"g4-ela-u1-l06","sequence":6,"week":8,"how":"order"},
+  {"id":"g4-ela-u1-l07","sequence":7,"week":8,"how":"terms","terms":["journal","anonymous"]},
+  {"id":"g4-ela-u1-l08","sequence":8,"week":9,"how":"order"},
+  {"id":"g4-ela-u1-l09","sequence":9,"week":9,"how":"terms","terms":["encourage","evidence"]},
+  {"id":"g4-ela-u1-l10","sequence":10,"week":11,"how":"terms","terms":["essay"]},
+  {"id":"g4-ela-u1-l11","sequence":11,"week":12,"how":"terms","terms":["essay"]},
+  {"id":"g4-ela-u1-l12","sequence":12,"week":13,"how":"order"}
  ]
 };

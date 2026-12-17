@@ -12,11 +12,13 @@
 //   - Writing Lab: a unit's writing has no lesson map, a step or item names a lesson outside its unit, a lesson row
 //     carries a stale title/sequence/skill, or the projected detail.writing still shows an authored focus letter.
 // A sweep that covered fewer activities than data/sweep-floors.json pins also fails.
+
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import * as seed from "../data/bcpss-curriculum-seed.mjs";
+import { CURRICULUM_MAP } from "../db/seeds/bcpss/v2/curriculum-map.mjs";
 import { loadLessonLinks, withWritingLessons } from "../functions/_lib/bcpss/lesson-links.js";
 import { loadLessons } from "../functions/_lib/bcpss/lessons.js";
 import { loadStudio, loadWriting } from "../functions/_lib/bcpss/studio.js";
@@ -155,6 +157,8 @@ for (const unit of seed.BCPSS_UNITS) {
       bad(unit.id, `lesson row ${row.id} is not a lesson of this unit`);
       continue;
     }
+    if ((byId.get(row.id).arc?.length ?? 0) < 6)
+      bad(unit.id, `lesson ${row.id} does not carry its own six activities`);
     if (!row.activities.length) idle++;
     for (const a of row.activities) {
       const fwd = links.activities[a.n - 1]?.lessons.find((l) => l.id === row.id);
@@ -167,16 +171,26 @@ for (const unit of seed.BCPSS_UNITS) {
         bad(unit.id, `lesson ${row.id} carries a Reveal Math link outside Grade 6 math`);
       if (!tryLoadLessonConfig(r.id))
         bad(unit.id, `lesson ${row.id} links Reveal Math ${r.id}, which this repo does not have`);
-      if (!(r.terms || []).length)
-        bad(unit.id, `lesson ${row.id} links Reveal Math ${r.id} with no shared words`);
+      const mapped = CURRICULUM_MAP[unit.id].lessons[Number(row.id.slice(-2)) - 1]?.ref;
+      if (mapped !== r.id)
+        bad(
+          unit.id,
+          `lesson ${row.id} links Reveal Math ${r.id}, but the curriculum map says ${mapped}`,
+        );
     }
   }
 }
 
 if (writingItems < 162 * 10) bad("coverage", `only ${writingItems} Writing Lab items checked`);
 
-if (idle > 0.02 * lessonCount)
-  bad("coverage", `${idle} of ${lessonCount} lessons have no Studio activity (more than 2%)`);
+// Since 2026-12-16 a unit has one lesson per curriculum row (up to 32), while its extra-practice set stayed at about 14
+// activities, so some lessons have no close match there (112 of 1,757 that day; it was under 2% with shorter units).
+// Their own activities are the main set, and those must never be missing.
+if (idle > 0.07 * lessonCount)
+  bad(
+    "coverage",
+    `${idle} of ${lessonCount} lessons have no matching extra activity (more than 7%)`,
+  );
 
 assertSweptEnough(
   "validate:bcpss-activity-lessons",

@@ -76,7 +76,6 @@ const lesson01 = {
   sequence: 1,
   source: "authored",
   title: "Describe a Push or a Pull",
-  core_lesson_ref: { label: "Language session 1: forces as pushes and pulls", source: "language_pathway" },
   content_objective:
     "Students identify a force as a push or a pull on an object and sort forces into contact forces and noncontact forces.",
   language_objective: {
@@ -567,7 +566,6 @@ const lesson02 = {
   sequence: 2,
   source: "authored",
   title: "Compare Balanced and Unbalanced Forces",
-  core_lesson_ref: { label: "Language session 2: balanced and unbalanced forces", source: "language_pathway" },
   content_objective:
     "Students use force arrows and numbers to decide whether the forces on an object are balanced or unbalanced and to find the net force.",
   language_objective: {
@@ -594,7 +592,7 @@ const lesson02 = {
     { term: "balanced forces", tier: 3, new_or_review: "new" },
     { term: "unbalanced forces", tier: 3, new_or_review: "new" },
     { term: "force", tier: 2, new_or_review: "review" },
-    { term: "friction", tier: 3, new_or_review: "review" },
+    { term: "friction", tier: 3, new_or_review: "new" },
   ],
   mentor_sentence: {
     text: "The forces on the resting book are balanced, whereas the forces on the speeding-up crate are unbalanced.",
@@ -634,7 +632,7 @@ const lesson02 = {
         domain: "Vocabulary",
         title: "Force Review Flip",
         mission:
-          "Flip each card to check what you know about contact forces, noncontact forces, and force arrows from yesterday.",
+          "Flip each card to check what you know about contact forces, noncontact forces, and force arrows.",
         grouping: "Partners",
         minutes: 4,
         tip: "Have partners answer aloud first, and keep the last card for a quick whole-class prediction before moving on.",
@@ -1039,7 +1037,6 @@ const lesson03 = {
   sequence: 3,
   source: "authored",
   title: "Explain Motion with Net Force",
-  core_lesson_ref: { label: "Language session 3: net force and changes in motion", source: "language_pathway" },
   content_objective:
     "Students explain that a net force of zero leaves an object's motion unchanged, while a net force that is not zero changes its speed or direction.",
   language_objective: {
@@ -1532,16 +1529,12 @@ const exit04 = {
 };
 
 const lesson04 = {
-  id: "g8-sci-u1-l04",
+  id: "g8-sci-u1-l06",
   unit_id: "g8-sci-u1",
   version: 1,
-  sequence: 4,
+  sequence: 6,
   source: "authored",
   title: "Use Data to Make a Claim",
-  core_lesson_ref: {
-    label: "Language session 4: friction data and the claim-evidence-reasoning frame",
-    source: "language_pathway",
-  },
   content_objective:
     "Students use distance data from a toy-car investigation to make a claim about friction, support it with measurements, and connect the data to the idea that friction pushes against motion.",
   language_objective: {
@@ -1565,7 +1558,7 @@ const lesson04 = {
     pld_targets: ["discourse", "sentence", "word"],
   },
   vocab: [
-    { term: "friction", tier: 3, new_or_review: "new" },
+    { term: "friction", tier: 3, new_or_review: "review" },
     { term: "claim", tier: 2, new_or_review: "new" },
     { term: "evidence", tier: 2, new_or_review: "new" },
     { term: "reasoning", tier: 2, new_or_review: "new" },
@@ -2081,13 +2074,12 @@ const exit05 = {
 };
 
 const lesson05 = {
-  id: "g8-sci-u1-l05",
+  id: "g8-sci-u1-l08",
   unit_id: "g8-sci-u1",
   version: 1,
-  sequence: 5,
+  sequence: 8,
   source: "authored",
   title: "Inertia and the Seat Belt",
-  core_lesson_ref: { label: "Language session 5: inertia in sudden stops", source: "language_pathway" },
   content_objective:
     "Students explain that an object keeps its motion because of inertia until a force changes it, and that a seat belt or handrail supplies the force that stops a rider.",
   language_objective: {
@@ -2576,13 +2568,12 @@ const exit06 = {
 };
 
 const lesson06 = {
-  id: "g8-sci-u1-l06",
+  id: "g8-sci-u1-l09",
   unit_id: "g8-sci-u1",
   version: 1,
-  sequence: 6,
+  sequence: 9,
   source: "authored",
   title: "Same Push, Different Mass",
-  core_lesson_ref: { label: "Language session 6: net force, mass, and acceleration", source: "language_pathway" },
   content_objective:
     "Students use acceleration = net force ÷ mass to explain why the same net force gives a smaller acceleration to an object with more mass, and to calculate simple accelerations.",
   language_objective: {
@@ -3100,13 +3091,12 @@ const exit07 = {
 };
 
 const lesson07 = {
-  id: "g8-sci-u1-l07",
+  id: "g8-sci-u1-l05",
   unit_id: "g8-sci-u1",
   version: 1,
-  sequence: 7,
+  sequence: 5,
   source: "authored",
   title: "Mass Is Not Weight",
-  core_lesson_ref: { label: "Language session 7: mass, weight, and gravity", source: "language_pathway" },
   content_objective:
     "Students distinguish mass (amount of matter, kilograms, the same everywhere) from weight (the pull of gravity, newtons, different on the Moon) and calculate weight as mass times the gravitational pull per kilogram.",
   language_objective: {
@@ -3125,7 +3115,7 @@ const lesson07 = {
   standards: ["MS-PS2-2"],
   wida: { framework: "2020", language_expectation: "Science.6-8.Inform.Expressive", pld_targets: ["sentence", "word"] },
   vocab: [
-    { term: "mass", tier: 3, new_or_review: "review" },
+    { term: "mass", tier: 3, new_or_review: "new" },
     { term: "weight", tier: 3, new_or_review: "new" },
     { term: "gravity", tier: 3, new_or_review: "review" },
     { term: "newton", tier: 3, new_or_review: "review" },
@@ -3571,13 +3561,12 @@ const exit08 = {
 };
 
 const lesson08 = {
-  id: "g8-sci-u1-l08",
+  id: "g8-sci-u1-l04",
   unit_id: "g8-sci-u1",
   version: 1,
-  sequence: 8,
+  sequence: 4,
   source: "authored",
   title: "Equal and Opposite Pairs",
-  core_lesson_ref: { label: "Language session 8: action-reaction pairs", source: "language_pathway" },
   content_objective:
     "Students describe an action-reaction pair as two forces of equal size and opposite direction that act on two different objects, and explain why the pair does not cancel.",
   language_objective: {
@@ -3605,7 +3594,7 @@ const lesson08 = {
     { term: "Newton's third law", tier: 3, new_or_review: "new" },
     { term: "opposite", tier: 2, new_or_review: "new" },
     { term: "force", tier: 2, new_or_review: "review" },
-    { term: "collision", tier: 2, new_or_review: "review" },
+    { term: "collision", tier: 2, new_or_review: "new" },
   ],
   mentor_sentence: {
     text: "When the skater pushes on the wall, the wall pushes back on the skater with an equal force, but the two forces act on different objects.",
@@ -4117,16 +4106,12 @@ const exit09 = {
 };
 
 const lesson09 = {
-  id: "g8-sci-u1-l09",
+  id: "g8-sci-u1-l10",
   unit_id: "g8-sci-u1",
   version: 1,
-  sequence: 9,
+  sequence: 10,
   source: "authored",
   title: "Read the Graph in Words",
-  core_lesson_ref: {
-    label: "Language session 9: describing a net force and acceleration graph",
-    source: "language_pathway",
-  },
   content_objective:
     "Students read a table and graph of net force and acceleration for a cart of constant mass, describe the trend with numbers, and compare it with a cart that has more mass.",
   language_objective: {
@@ -4633,16 +4618,12 @@ const exit10 = {
 };
 
 const lesson10 = {
-  id: "g8-sci-u1-l10",
+  id: "g8-sci-u1-l11",
   unit_id: "g8-sci-u1",
   version: 1,
-  sequence: 10,
+  sequence: 11,
   source: "authored",
   title: "Design a Safer Ride",
-  core_lesson_ref: {
-    label: "Language session 10: design argument for a helmet or crash barrier",
-    source: "language_pathway",
-  },
   content_objective:
     "Students use net force, acceleration, and stopping time to argue that a design that lengthens the time of a collision lowers the average force on a rider or a car, and they answer a counterclaim.",
   language_objective: {

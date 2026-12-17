@@ -11,6 +11,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const UNIT = "g6-math-u2";
 const FIRST = `${UNIT}-l01`;
 const SECOND = `${UNIT}-l02`;
+const MAPPED = `${UNIT}-l04`; // Reveal 3-3, the lesson "Mural Paint Mix" belongs to
 let browser;
 try {
   const { chromium } = await import("playwright");
@@ -49,6 +50,23 @@ try {
     "the lesson card says these lessons are extra support",
   );
   assert.match(await page.locator("#sttRelatedH").innerText(), /Describe a ratio/);
+  assert.match(
+    await page.locator(".stt-lesson__facts").innerText(),
+    /Goes with\s*Reveal Math Grade 6, Lesson 3-1/,
+    "the card names the curriculum lesson",
+  );
+  assert.equal(
+    await page.locator(".stt-steps a").count(),
+    6,
+    "the lesson's own six activities are listed",
+  );
+  assert.match(
+    await page.locator(".stt-steps a").nth(3).getAttribute("href"),
+    new RegExp(`lesson=${FIRST}&view=student&step=4`),
+    "an activity opens at its own step",
+  );
+  if (process.env.SHOTS)
+    await page.locator(".stt-related").screenshot({ path: `${process.env.SHOTS}/lesson-card.png` });
   assert.ok(
     (await page.locator(".stt-grid--related .stt-card").count()) > 0,
     "lesson-specific supplemental connections render",
@@ -62,12 +80,12 @@ try {
   const activityMap = mappedActivity.locator(".stt-activity-map");
   assert.match(
     await activityMap.innerText(),
-    /Lesson 2 · Explain why two ratios are equivalent[\s\S]*Lesson skill: explain why two ratios are equivalent with a because sentence[\s\S]*Matched concept terms: equivalent ratio, both, because, ratio[\s\S]*Standard: 6\.RP\.A\.3, 6\.RP\.A\.3a[\s\S]*Supplemental link · Shared lesson vocabulary/,
+    /Lesson 4 · Explain why two ratios are equivalent[\s\S]*Lesson skill: explain why two ratios are equivalent with a because sentence[\s\S]*Matched concept terms: equivalent ratio, both, because, ratio[\s\S]*Standard: 6\.RP\.A\.3, 6\.RP\.A\.3a[\s\S]*Supplemental link · Shared lesson vocabulary/,
     "the activity library shows the linked lesson, its skill, concepts, standard, and relationship signal",
   );
   assert.match(
     await activityMap.locator("a").first().getAttribute("href"),
-    /lesson=g6-math-u2-l02/,
+    new RegExp(`lesson=${MAPPED}`),
     "activity relationship opens its linked lesson context",
   );
   const activityAccessibility = await new AxeBuilder({ page })
@@ -83,14 +101,19 @@ try {
     (lesson) =>
       new URL(location.href).searchParams.get("lesson") === lesson &&
       document.querySelector("#lessonContextSelect")?.value === lesson,
-    SECOND,
+    MAPPED,
   );
   assert.equal(
     await page.locator("#lessonContextSelect").inputValue(),
-    SECOND,
+    MAPPED,
     "opening an activity's lesson link selects that lesson",
   );
   await page.locator("#previousLessonBtn").click();
+  await page.waitForFunction(
+    (lesson) => new URL(location.href).searchParams.get("lesson") === lesson,
+    `${UNIT}-l03`,
+  );
+  await page.locator("#lessonContextSelect").selectOption(FIRST);
   await page.waitForFunction(
     (lesson) => new URL(location.href).searchParams.get("lesson") === lesson,
     FIRST,

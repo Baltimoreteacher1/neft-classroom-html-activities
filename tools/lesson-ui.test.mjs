@@ -54,7 +54,7 @@ globalThis.fetch = async (url) => {
       version: set.version,
       source: set.source,
       draft_notice:
-        set.source === "draft_standards_based" ? "Draft: align to your pacing guide" : null,
+        set.source === "draft_standards_based" ? "Draft: not yet reviewed by a teacher" : null,
       lessons: lessons.map(summarize),
     });
   const m = /^\/api\/bcpss\/lessons\/([a-z0-9-]+)$/.exec(url);
@@ -147,7 +147,10 @@ test("timeline: one item per lesson, draft chip, demand badge, minutes, KLU, nam
   main.replaceChildren(section);
   await waitFor(() => $$(".sl-tl__item", section).length === lessons.length, "timeline items");
   assert.equal(set.source, "draft_standards_based", "fixture is a draft unit");
-  assert.ok(text(section).includes("Draft: align to your pacing guide"), "draft chip text visible");
+  assert.ok(
+    text(section).includes("Draft: not yet reviewed by a teacher"),
+    "draft chip text visible",
+  );
   assert.equal(
     $$(".sl-draft", section).length,
     lessons.length + 1,

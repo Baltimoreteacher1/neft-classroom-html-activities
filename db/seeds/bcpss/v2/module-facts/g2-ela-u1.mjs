@@ -30,17 +30,19 @@ export default {
   {"n":13,"label":null,"start":null,"end":null,"lessons":[31,32],"texts":[]}
  ],
  "lesson_weeks": [
-  {"id":"g2-ela-u1-l01","sequence":1,"week":12,"how":"terms","terms":["season","cycle"]},
-  {"id":"g2-ela-u1-l02","sequence":2,"week":12,"how":"terms","terms":["cycle","season"]},
-  {"id":"g2-ela-u1-l03","sequence":3,"week":12,"how":"order"},
-  {"id":"g2-ela-u1-l04","sequence":4,"week":12,"how":"terms","terms":["change"]},
-  {"id":"g2-ela-u1-l05","sequence":5,"week":12,"how":"terms","terms":["evidence","change"]},
-  {"id":"g2-ela-u1-l06","sequence":6,"week":12,"how":"terms","terms":["season","cycle"]},
-  {"id":"g2-ela-u1-l07","sequence":7,"week":12,"how":"terms","terms":["cycle","season"]},
-  {"id":"g2-ela-u1-l08","sequence":8,"week":12,"how":"order"},
-  {"id":"g2-ela-u1-l09","sequence":9,"week":12,"how":"terms","terms":["change"]},
-  {"id":"g2-ela-u1-l10","sequence":10,"week":12,"how":"terms","terms":["evidence","change"]},
-  {"id":"g2-ela-u1-l11","sequence":11,"week":12,"how":"terms","terms":["season","cycle"]},
-  {"id":"g2-ela-u1-l12","sequence":12,"week":12,"how":"terms","terms":["cycle","season"]}
+  {"id":"g2-ela-u1-l01","sequence":1,"week":3,"how":"terms","terms":["poem"]},
+  {"id":"g2-ela-u1-l02","sequence":2,"week":3,"how":"terms","terms":["change","poem"]},
+  {"id":"g2-ela-u1-l03","sequence":3,"week":4,"how":"terms","terms":["migrate","evidence"]},
+  {"id":"g2-ela-u1-l04","sequence":4,"week":4,"how":"terms","terms":["migrate"]},
+  {"id":"g2-ela-u1-l05","sequence":5,"week":6,"how":"order"},
+  {"id":"g2-ela-u1-l06","sequence":6,"week":7,"how":"order"},
+  {"id":"g2-ela-u1-l07","sequence":7,"week":8,"how":"order"},
+  {"id":"g2-ela-u1-l08","sequence":8,"week":12,"how":"terms","terms":["season"]},
+  {"id":"g2-ela-u1-l09","sequence":9,"week":12,"how":"terms","terms":["season"]},
+  {"id":"g2-ela-u1-l10","sequence":10,"week":12,"how":"order"},
+  {"id":"g2-ela-u1-l11","sequence":11,"week":12,"how":"order"},
+  {"id":"g2-ela-u1-l12","sequence":12,"week":12,"how":"terms","terms":["cycle","evidence"]},
+  {"id":"g2-ela-u1-l13","sequence":13,"week":12,"how":"terms","terms":["prepare","cycle","evidence"]},
+  {"id":"g2-ela-u1-l14","sequence":14,"week":13,"how":"terms","terms":["paragraph"]}
  ]
 };

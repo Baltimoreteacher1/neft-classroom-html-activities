@@ -105,7 +105,6 @@ const lesson1 = {
   sequence: 1,
   source: "authored",
   title: "Who keeps the power? Two views on ratifying",
-  core_lesson_ref: { label: "Language session 1: claim, source and context", source: "language_pathway" },
   content_objective:
     "Students compare Brutus and Madison on state and national power, and judge what each source can and cannot prove.",
   language_objective: {

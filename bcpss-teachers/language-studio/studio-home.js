@@ -64,6 +64,10 @@ const KIND_LABELS = {
   morph_lab: "Word Parts Lab",
   paragraph_builder: "Paragraph Builder",
   mission_escape: "Mission Escape",
+  secret_word: "Secret Word",
+  talk_dice: "Roll and Talk",
+  sentence_bridge: "Sentence Bridge",
+  picture_reveal: "What Is Hiding?",
 };
 
 const RESOURCES = [
