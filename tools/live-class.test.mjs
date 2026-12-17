@@ -234,7 +234,11 @@ test("the front door is shut unless the Live Class flag is on for the request", 
   const status = await (await call("status")).json();
   assert.deepEqual([status.open, status.teacher, status.reason], [false, false, "flag-off"]);
   const pilot = await (await call("status?demo=pilot-live")).json();
-  assert.equal(pilot.reason, "no-room-service", "a pilot link passes both switches and stops at the missing binding");
+  assert.equal(
+    pilot.reason,
+    "no-room-service",
+    "a pilot link passes both switches and stops at the missing binding",
+  );
   const origin = { Origin: "https://thelanguagepage.com", "Content-Type": "application/json" };
   assert.equal(
     (
@@ -331,10 +335,16 @@ test("a full room frees closed tabs, keeps removed names taken and ignores unsaf
   function i0(p) {
     return p.id === "p1"; // everyone but one student closed their tab and never answered
   }
-  assert.ok(R.join(r, { name: "Newcomer", sessionHash: "new", now: 2000 }).ok, "a ghost seat is reused");
+  assert.ok(
+    R.join(r, { name: "Newcomer", sessionHash: "new", now: 2000 }).ok,
+    "a ghost seat is reused",
+  );
   const gone = Object.values(r.people).find((p) => p.on === false && !p.removed);
   assert.ok(R.remove(r, gone.id).ok);
-  assert.equal(R.join(r, { name: gone.name, sessionHash: "again", now: 3000 }).error, "alias-taken");
+  assert.equal(
+    R.join(r, { name: gone.name, sessionHash: "again", now: 3000 }).error,
+    "alias-taken",
+  );
   assert.equal(R.remove(r, "__proto__").error, "no-person");
   assert.equal(R.hideAnswer(r, "__proto__").error, "no-answer");
   assert.equal(Object.prototype.removed, undefined);

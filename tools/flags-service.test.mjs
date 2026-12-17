@@ -89,7 +89,9 @@ test("registry defaults: every initial flag is off and documented", () => {
   // has its own switch and stays off; this is the only exception to "off unless read-only".
   const OWNER_DECIDED_ON = ["student_content_egress"];
   assert.ok(
-    Object.entries(all).every(([k, v]) => READ_ONLY_ON.includes(k) || OWNER_DECIDED_ON.includes(k) || v === false),
+    Object.entries(all).every(
+      ([k, v]) => READ_ONLY_ON.includes(k) || OWNER_DECIDED_ON.includes(k) || v === false,
+    ),
   );
   assert.equal(all.student_content_egress, true);
   for (const flag of registry.flags.filter((f) => f.requires.includes("student_content_egress")))
