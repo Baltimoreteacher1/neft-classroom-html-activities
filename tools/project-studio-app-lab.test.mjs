@@ -149,6 +149,6 @@ test("designFor takes the Test numbers from the student's own app", () => {
       { id: 3, e: 2, name: "z", kind: "flat", price: 5 },
     ],
   });
-  assert.deepEqual(A.designFor(a), { a: 7, b: 5, c: 5, d: 4 });
+  assert.deepEqual(A.designFor(a), { a: 7, b: 5, c: 5, d: 4, e: 24, f: 36 });
 });
 console.log(`project-studio-app-lab: ${n} tests passed`);

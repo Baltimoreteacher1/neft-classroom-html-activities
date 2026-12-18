@@ -499,6 +499,7 @@ function syncDesign() {
       host.addEventListener("input", onInput);
       host.addEventListener("change", onInput);
       host.addEventListener("submit", onSubmit);
+      syncDesign();
       render();
     },
     detach() {

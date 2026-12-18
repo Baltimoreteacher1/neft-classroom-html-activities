@@ -295,7 +295,7 @@ export const PROJECTS = [
       "Prove the expanded and grouped expressions are equivalent.",
     ],
     "The fixed setup amount changes. Explain which terms change and which remain the same.",
-    { a: 3, b: 4, c: 6, d: 3 },
+    { a: 3, b: 4, c: 6, d: 3, e: 24, f: 36 },
     "/math/unit-6/projects/version-b/",
   ),
   mission(

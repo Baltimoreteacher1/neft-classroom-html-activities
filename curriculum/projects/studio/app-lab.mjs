@@ -290,7 +290,7 @@ export function designFor(app) {
   if (!app.features.length) return null;
   const r = rulesOf(app);
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(n)));
-  return { a: clamp(r.a, 0, 99), b: clamp(r.b, 0, 99), c: clamp(app.members, 1, 40), d: clamp(app.bundle.n, 2, 12) };
+  return { a: clamp(r.a, 0, 99), b: clamp(r.b, 0, 99), c: clamp(app.members, 1, 40), d: clamp(app.bundle.n, 2, 12), e: clamp(app.pack.p, 1, 60), f: clamp(app.pack.q, 1, 60) };
 }
 export const RANKS = ["Sketching", "Prototype", "Beta tester", "Almost live", "Featured app", "App legend"];
 export const rankOf = (done) => RANKS[Math.min(done, RANKS.length - 1)];

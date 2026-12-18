@@ -43,8 +43,11 @@ const APP_FIELDS = [
   field("b", "One-time total (the plain number)", 0, 99, true),
   field("c", "Users (x)", 1, 40, true),
   field("d", "Bundle copies (n)", 2, 12, true),
+  field("e", "Gift pack: first item count", 1, 60, true),
+  field("f", "Gift pack: second item count", 1, 60, true),
 ];
 const gcd = (x, y) => (y ? gcd(y, x % y) : x);
+const factorList = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((k) => n % k === 0).join(", ");
 export const FAMILY = {
   division: {
     label: "Division that means something",
@@ -581,7 +584,14 @@ export function model(project, raw) {
         q("more-users", `${c + 1} users join instead of ${c}. What is the new bill?`, a * (c + 1) + b, "dollars", `Use x = ${c + 1}: ${a} × ${c + 1}, then add ${b}.`, `One more user adds ${a} to the bill: ${a} × ${c + 1} + ${b}.`);
         q("bundle-x", `Bundle deal: ${d}(${a}x + ${b}). Use the distributive property. What is the coefficient of x?`, d * a, "", `Multiply ${d} by BOTH parts inside the parentheses: ${d} × ${a}x and ${d} × ${b}.`, `${d}(${a}x + ${b}) = ${d} × ${a}x + ${d} × ${b}.`);
         q("bundle-const", `Same bundle deal ${d}(${a}x + ${b}). What is the plain number (constant) after you distribute?`, d * b, "dollars", `Multiply ${d} by ${b}.`, `The constant is multiplied too: ${d} × ${b}, not just ${d} × ${a}x.`);
-        q("gift-gcf", `Gift packs: you have ${a} items of one kind and ${b} of another. What is the greatest common factor of ${a} and ${b}? (That is how many identical packs you can make.)`, gcd(a, b), "packs", `List the factors of ${a} and of ${b}, then pick the biggest one they share.`, `The GCF of ${a} and ${b} is the largest number that divides both with nothing left over.`);
+        q(
+          "gift-gcf",
+          `Your gift packs share ${e} items of one kind and ${f} of another. Factors of ${e}: ${factorList(e)}. Factors of ${f}: ${factorList(f)}. What is the biggest number in BOTH lists?`,
+          gcd(e, f),
+          "packs",
+          `Find the numbers that appear in BOTH lists (the factors of ${e} and of ${f}). Pick the biggest one.`,
+          `The GCF of ${e} and ${f} is the largest factor they share, so you can make ${gcd(e, f)} identical packs.`,
+        );
         rule = `${a}x + ${b}; bundle ${d}(${a}x + ${b}) = ${d * a}x + ${d * b}`;
         decision = "Explain how your price rule, bundle deal and gift packs use combining like terms, the distributive property and the greatest common factor.";
         visual = { type: "bill", values: [a, b, c, d], labels: [] };

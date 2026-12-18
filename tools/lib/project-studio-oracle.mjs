@@ -93,8 +93,8 @@ export function oracle(subject, design) {
       const [a, b, c, d] = ["a", "b", "c", "d"].map(v);
       if (subject.id === "unit-6-b") {
         // App Pricing Engine: bill, per-user part, one more user, bundle coefficient and constant, packs (GCF).
-        let g = Number(design.a);
-        let h = Number(design.b);
+        let g = Number(design.e);
+        let h = Number(design.f);
         while (h) [g, h] = [h, g % h];
         return [
           { id: "bill", answer: a.mul(c).add(b) },
