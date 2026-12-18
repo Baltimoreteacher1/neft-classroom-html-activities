@@ -138,4 +138,19 @@ test("every app idea kit is complete and uses valid looks and features", () => {
     true,
   );
 });
+test("plot twists change users or prices and show up in the signature", () => {
+  const a = A.cleanApp({
+    members: 5,
+    features: [
+      { id: 1, e: 0, name: "x", kind: "member", price: 4 },
+      { id: 2, e: 1, name: "y", kind: "flat", price: 5 },
+    ],
+  });
+  assert.equal(A.applyTwist(a, 0).members, 15);
+  assert.equal(A.applyTwist({ ...a, members: 30 }, 0).members, 40);
+  assert.equal(A.applyTwist(a, 1).features[0].price, 3);
+  assert.equal(A.applyTwist(a, 2).features[1].price, 2);
+  assert.equal(a.members, 5);
+  for (const i of [0, 1, 2]) assert.notEqual(A.appSig(a), A.appSig(A.applyTwist(a, i)));
+});
 console.log(`project-studio-app-lab: ${n} tests passed`);

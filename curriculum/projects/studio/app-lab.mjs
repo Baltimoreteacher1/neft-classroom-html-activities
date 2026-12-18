@@ -352,3 +352,24 @@ export function appReport(app) {
   lines.push("");
   return lines;
 }
+
+/** What a Version 1 / Version 2 comparison looks at: users, prices and kinds. */
+export function appSig(app) {
+  if (!app) return "";
+  return JSON.stringify([app.members, (app.features || []).map((f) => [f.kind, f.price])]);
+}
+
+export const TWISTS = [
+  { icon: "🚀", en: "Your app goes viral: 3 times as many users", es: "Tu app se vuelve viral: el triple de usuarios" },
+  { icon: "💸", en: "Price war: every per-user price drops by $1", es: "Guerra de precios: cada precio por usuario baja $1" },
+  { icon: "🎉", en: "Launch sale: every one-time fee is cut in half", es: "Rebaja de lanzamiento: cada tarifa única a la mitad" },
+];
+
+/** Apply plot twist n to an app; returns the changed copy. */
+export function applyTwist(app, n) {
+  const a = cleanApp(app);
+  if (n === 0) a.members = Math.min(40, a.members * 3);
+  if (n === 1) for (const f of a.features) if (f.kind === "member") f.price = Math.max(0, f.price - 1);
+  if (n === 2) for (const f of a.features) if (f.kind === "flat") f.price = Math.floor(f.price / 2);
+  return a;
+}

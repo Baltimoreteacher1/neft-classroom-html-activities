@@ -7,6 +7,7 @@ import { diagnose, feedbackText, hasV2 } from "./feedback.mjs";
 import { attachExtras, checkpointReport, createWorkbench } from "./workbench.js";
 import { mountCompletion } from "./completion-ui.mjs";
 import { OPEN_CHOICE_PROJECTS, SPARKS, appOf, brainstormHTML } from "./brainstorm.mjs";
+import { TWISTS, applyTwist, billAt, ruleText, rulesOf } from "./app-lab.mjs";
 import {
   decideInstruction,
   readInstructionalEvidence,
@@ -261,6 +262,7 @@ function stageContent() {
       return `<div class="notice">Fix the design inputs before checking the math. ${action("build", "Return to Build")}</div>`;
     return `<div class="checkpoint-meter"><progress value="${p.passed}" max="6" aria-label="Math checks completed"></progress><strong>${p.passed} of 6 checks match your current design</strong></div><p>Enter a number, fraction or mixed number. Round to hundredths unless the prompt says otherwise. Use the hints whenever they help.</p>${m.checks.map((q, i) => `<section class="card check-card ${state.checked[q.id] ? "passed" : ""}" id="card-${q.id}"><h3>${i + 1}. ${esc(q.prompt)}</h3><form data-check="${q.id}"><div class="answer-row"><label for="answer-${q.id}">Your answer${q.unit ? ` (${esc(q.unit)})` : ""}<input type="text" inputmode="decimal" name="answer" id="answer-${q.id}" data-answer="${q.id}" value="${esc(state.answers[q.id] || "")}" aria-describedby="feedback-${q.id}" maxlength="100"></label><button type="submit">Check answer ${i + 1}</button></div></form><p id="feedback-${q.id}" class="feedback ${state.checked[q.id] ? "correct" : ""}" role="status">${state.checked[q.id] ? "Matches this design. " + esc(q.reason) : ""}</p><div id="diagnostic-${q.id}">${diagnostic(q.id)}</div>${frame(q.hint)}<button type="button" class="secondary small" data-action="read-check" data-check-id="${q.id}">Read question ${i + 1} aloud</button></section>`).join("")}<section class="card accent"><h3>Make your thinking visible</h3>${project.evidence.map((e, i) => textField(`evidence-${i}`, e, state.evidence[i], "Explain how the live model and its labels connect to your calculations.")).join("")}${frame("I represented ___ with ___. The calculation ___ shows ___. This makes sense because ___.")}</section>`;
   }
+  if (state.stage === 3 && open) return reviseAppHTML(p);
   if (state.stage === 3)
     return `<section class="card accent"><p class="eyebrow">Design update</p><h3>${esc(project.twist)}</h3><p>Save a tested Design v1, select a client twist, then revise and compare the math.</p>${state.baseline ? '<p class="notice good">Your first design is saved as locked Design v1 for comparison.</p>' : action("baseline", "Lock Design v1 baseline", false)}<p id="baseline-status" role="status"></p><div class="twist-grid" role="group" aria-label="Client constraint twists">${project.contextDetails.map((d, i) => `<button class="secondary" type="button" data-twist="${i}">Twist ${i + 1}: ${esc(d[2])}</button>`).join("")}</div><div class="actions compact">${action("build", "Change my design")}${action("test", "Recheck the math")}</div>${comparison(p)}${textField("critique", "Mathematical claim: what changed from v1 to v2, and what numeric evidence supports your conclusion?", state.critique, "Use a value from both designs and the change Δ. State the condition under which your conclusion holds.")}${frame("The value changed from ___ to ___, a difference of ___. This supports my claim because ___ .")}${textField("revision", "Model limitation: name one real-world factor this model does not capture.", state.revision, "Choose a factor that could change the decision, such as material thickness, uneven trials, access time or changing rates.")}${frame("The model assumes ___. In the real setting, ___ could change the result because ___ .")}</section><section class="card"><h3>Optional stretch: convince a skeptic</h3><p>Find a different design that works. Is yours always better, or only under your assumptions? Support your answer with a counterexample or a general argument.</p></section>`;
   return `<section class="card accent"><h3>Your recommendation</h3>${textField("claim", "What should your audience choose, and why?", state.claim, "Write a claim, support it with math from your design, explain how the evidence supports your claim, and name one limitation.")}${frame("I recommend ___ because ___. My evidence is ___ and ___. This supports my choice because ___. The model does not account for ___.")}<h3>Review before sharing</h3><ul class="review-list">${["My quantities, units and math match the current design.", "My drawing, table, graph or physical model is labeled and ready to include.", "I explained the original and revised designs with evidence.", "My recommendation includes a reason and a limitation."].map((s, i) => `<li><label><input type="checkbox" data-review="${i}" ${state.review[i] ? "checked" : ""}>${s}</label></li>`).join("")}</ul><div id="readiness">${readiness(p)}</div><div class="actions">${action("report", "Download my report", false)}${action("print", "Print / Save as PDF")}${action("backup", "Download editable backup")}</div><p class="hint">You can export a draft at any time. A complete checklist means ready for a human review, not an automatic grade. Attach your drawing and submit using your teacher’s usual method.</p></section><section class="card"><h3>What your teacher will look for</h3><div class="rubric-grid"><div><strong>Accurate mathematics</strong><p>Correct calculations, notation and units. Explain at least one check.</p></div><div><strong>Useful representations</strong><p>Labels connect the drawing, table, graph or model to the numbers.</p></div><div><strong>Reasoned decisions</strong><p>A claim uses specific evidence and acknowledges a limitation.</p></div><div><strong>Purposeful revision</strong><p>Compare both designs and explain the effect of your change.</p></div></div></section><details><summary>Preview the text report</summary><pre id="report-preview" class="report-preview">${esc(report())}</pre></details>`;
@@ -284,6 +286,26 @@ function comparison(p) {
     .join(
       "",
     )}</tbody></table></div>${comparable ? `<details open><summary>Compare checked outcomes</summary><div class="table-scroll"><table><caption>Use two of these outcomes in your explanation</caption><thead><tr><th scope="col">Math check</th><th scope="col">First</th><th scope="col">Current</th></tr></thead><tbody>${old.checks.map((q, i) => `<tr><th scope="row">${esc(q.unit || q.id)} · check ${i + 1}</th><td>${format(q.answer)}</td><td>${format(p.m.checks[i].answer)}</td></tr>`).join("")}</tbody></table></div></details>` : '<p class="notice">Recheck all current answers in Test to reveal the outcome comparison.</p>'}`;
+}
+function reviseAppHTML(p) {
+  const base = state.baseline;
+  const step = (n, t) => `<h4 class="rv-step"><span aria-hidden="true">${n}</span> ${t}</h4>`;
+  const billOf = (a) => ({ rule: ruleText(rulesOf(a)), users: a.members, bill: billAt(rulesOf(a), a.members) });
+  let out = `<section class="card accent rv"><p class="eyebrow">Plot twist</p><h3>Something changes. How does your app's bill change?</h3>`;
+  out += `${step(1, "Save your app as Version 1")}`;
+  out += base
+    ? `<p class="notice good">✅ Your first design is saved as Version 1.${base.app ? ` Its bill: <strong>$${billOf(base.app).bill}</strong> for ${base.app.members} users.` : ""}</p>`
+    : `<p>First finish the six math checks in Test. Then save your app here so you can compare.</p>${action("baseline", "📌 Save my app as Version 1", false)}<p id="baseline-status" role="status"></p>`;
+  if (base) {
+    out += `${step(2, "Pick a plot twist")}<div class="twist-grid" role="group" aria-label="Plot twists">${TWISTS.map((t, i) => `<button class="secondary" type="button" data-twist="${i}" data-app-twist="${i}"${state.selectedTwist === i ? ' aria-pressed="true"' : ""}>${t.icon} ${esc(t.en)}</button>`).join("")}</div><p class="muted">Your app changes right away. Then recheck the math in Test.</p><div class="actions compact">${action("build", "Edit my app")}${action("test", "Recheck the math")}</div>`;
+    if (base.app) {
+      const a = billOf(base.app);
+      const b = billOf(appOf(state));
+      out += `${step(3, "Compare Version 1 and Version 2")}<div class="table-scroll"><table><caption>Your app's bill</caption><thead><tr><th scope="col"></th><th scope="col">Version 1</th><th scope="col">Version 2</th></tr></thead><tbody><tr><th scope="row">Price rule</th><td>${esc(a.rule)}</td><td>${esc(b.rule)}</td></tr><tr><th scope="row">Users</th><td>${a.users}</td><td>${b.users}</td></tr><tr><th scope="row">Bill</th><td>$${a.bill}</td><td>$${b.bill}</td></tr><tr><th scope="row">Change</th><td colspan="2"><strong>${b.bill - a.bill >= 0 ? "+" : "−"}$${Math.abs(b.bill - a.bill)}</strong></td></tr></tbody></table></div>`;
+    }
+    out += `${step(4, "Explain what happened")}${textField("critique", "What changed from Version 1 to Version 2, and which number shows it?", state.critique, "Use both bills in your answer.")}${frame("My bill changed from $___ to $___ because ___.")}${textField("revision", "What does your price rule leave out? Name one real-world thing.", state.revision, "Think about real users: sales, free trials, people who quit.")}${frame("My rule assumes ___. In real life, ___ could change the bill.")}`;
+  }
+  return `${out}</section>`;
 }
 function readiness(p) {
   const todo = [];
@@ -330,6 +352,12 @@ function bind() {
       }
       save();
       render();
+    }),
+  );
+  document.querySelectorAll("[data-app-twist]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const a = appOf(state);
+      Object.assign(a, applyTwist(a, Number(el.dataset.appTwist)));
     }),
   );
   document.querySelectorAll("[data-twist]").forEach((el) => el.addEventListener("click", () => {
@@ -516,7 +544,7 @@ function doAction(name, checkId) {
         "Test all six answers for your first design before saving it for comparison.";
       return;
     }
-    state.baseline = { design: { ...state.design } };
+    state.baseline = { design: { ...state.design }, ...(OPEN_CHOICE_PROJECTS.has(project.id) ? { app: structuredClone(appOf(state)) } : {}) };
     save();
     render();
   }
