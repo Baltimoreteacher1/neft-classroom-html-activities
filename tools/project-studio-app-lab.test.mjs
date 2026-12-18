@@ -115,4 +115,27 @@ test("quests, poster and report", () => {
   assert.deepEqual(rulesReport(cleanRules(null), null), []);
   assert.deepEqual(cleanRules({ app }).app, app);
 });
+test("every app idea kit is complete and uses valid looks and features", () => {
+  assert.ok(A.CONCEPTS.length >= 9);
+  for (const [name, k] of Object.entries(A.KITS)) {
+    assert.ok(k.es && k.blurb && k.blurbEs, name);
+    assert.ok(k.theme < A.THEMES.length && k.mascot < A.MASCOTS.length, name);
+    assert.equal(k.features.length, 6, name);
+    assert.ok(
+      k.features.some((f) => f[2] === "member") && k.features.some((f) => f[2] === "flat"),
+      name,
+    );
+    for (const [e, , kind, price] of k.features)
+      assert.ok(
+        e < A.FEATURE_EMOJI.length && ["member", "flat"].includes(kind) && price >= 1,
+        name,
+      );
+  }
+  assert.equal(A.kitFor("my own club").features, A.IDEAS);
+  assert.equal(A.quests(A.cleanApp({ name: "Zap", icon: A.surpriseIcon(3) }))[0].done, false);
+  assert.equal(
+    A.quests(A.cleanApp({ name: "Zap", concept: "Art studio", icon: A.surpriseIcon(3) }))[0].done,
+    true,
+  );
+});
 console.log(`project-studio-app-lab: ${n} tests passed`);

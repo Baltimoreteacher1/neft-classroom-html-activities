@@ -8,6 +8,8 @@
 import { esc } from "./models-kit.mjs";
 import {
   CONCEPTS,
+  KITS,
+  kitFor,
   FEATURE_EMOJI,
   ICON_SIZE,
   IDEAS,
@@ -226,10 +228,13 @@ export function createAppLab({ getState, save }) {
   /* ------------------------------------------------------------- design */
   function renderDesign() {
     const a = app();
-    $("#al-concepts").innerHTML = CONCEPTS.map(
-      (c) =>
-        `<button type="button" class="secondary small" data-al-concept="${esc(c)}" aria-pressed="${a.concept === c}">${esc(c)}</button>`,
-    ).join("");
+    $("#al-concepts").innerHTML = CONCEPTS.map((c) => {
+      const k = KITS[c];
+      return `<button type="button" class="al-idea" data-al-concept="${esc(c)}" aria-pressed="${a.concept === c}"><span class="al-idea-e" aria-hidden="true">${k.icon}</span><strong>${esc(lang() ? k.es : c)}</strong><span>${esc(lang() ? k.blurbEs : k.blurb)}</span></button>`;
+    }).join("");
+    $("#al-pitches").innerHTML = kitFor(a.concept)
+      .pitches.map((p, i) => `<button type="button" class="secondary small" data-al-pitch="${i}">${esc(p)}</button>`)
+      .join("");
     $("#al-themes").innerHTML = THEMES.map(
       ([n, hex], i) =>
         `<button type="button" class="al-swatch" data-al-theme="${i}" style="background:${hex}" aria-label="${esc(n)}" aria-pressed="${a.color === i}"></button>`,
@@ -319,14 +324,14 @@ export function createAppLab({ getState, save }) {
   function renderFeatures() {
     const a = app();
     const have = new Set(a.features.map((f) => f.name));
-    $("#al-ideas").innerHTML = `${IDEAS.filter(([, n]) => !have.has(n))
+    $("#al-ideas").innerHTML = `${kitFor(a.concept)
+      .features.map(([e, n, k, p], i) => ({ i, e, n, k, p }))
+      .filter((f) => !have.has(f.n))
       .map(
-        ([e, n, k, p], i) =>
-          `<button type="button" class="secondary small" data-al-idea="${IDEAS.findIndex((x) => x[1] === n)}">＋ ${FEATURE_EMOJI[e]} ${esc(n)} · $${p}${k === "member" ? "x" : ""}</button>`,
+        (f) =>
+          `<button type="button" class="secondary small" data-al-idea="${f.i}">＋ ${FEATURE_EMOJI[f.e]} ${esc(f.n)} · $${f.p}${f.k === "member" ? "x" : ""}</button>`,
       )
-      .join(
-        "",
-      )}<button type="button" class="small" data-al-addblank="1"${a.features.length >= MAX_FEATURES ? " disabled" : ""}>＋ ${T("My own feature", "Mi propia función")}</button>`;
+      .join("")}<button type="button" class="small" data-al-addblank="1"${a.features.length >= MAX_FEATURES ? " disabled" : ""}>＋ ${T("My own feature", "Mi propia función")}</button>`;
     $("#al-features").innerHTML = a.features.length
       ? a.features
           .map(
@@ -436,9 +441,10 @@ export function createAppLab({ getState, save }) {
 <div class="al-worlds" role="group" aria-label="${T("App Studio worlds", "Mundos del estudio")}">${tabs}</div>
 <div class="al-layout"><div class="al-main">
 <div data-al-panel="design"><h3>🎨 ${T("Design your app", "Diseña tu app")}</h3>
+<h4>1. ${T("What will your app do?", "1. ¿Qué hará tu app?")}</h4><p class="muted">${T("Pick an idea, or invent your own. Your idea fills the shop with matching features, names and pitches.", "Elige una idea o inventa la tuya. Tu idea llena la tienda con funciones, nombres y lemas que combinan.")}</p><div id="al-concepts" class="al-ideas" role="group" aria-label="${T("App ideas", "Ideas de app")}"></div><div class="al-row"><label for="al-own">${T("Or invent your own idea", "O inventa tu propia idea")}</label><input id="al-own" type="text" maxlength="30" autocomplete="off" value="${esc(a.concept && !KITS[a.concept] ? a.concept : "")}" placeholder="${T("a club for…", "un club de…")}" class="al-wide"></div><h4>2. ${T("Name it", "2. Ponle nombre")}</h4>
 <div class="al-row"><label for="al-name">${T("App name", "Nombre de la app")}</label><input id="al-name" type="text" maxlength="24" value="${esc(a.name)}" autocomplete="off"><button type="button" class="secondary small" data-al-names="1">🎲 ${T("Name ideas", "Ideas de nombre")}</button></div>
 <div class="al-row"><label for="al-pitch">${T("Pitch (one line)", "Lema (una línea)")}</label><input id="al-pitch" type="text" maxlength="70" value="${esc(a.pitch)}" class="al-wide" autocomplete="off"></div>
-<h4>${T("What is it for?", "¿Para qué sirve?")}</h4><div id="al-concepts" class="al-row" role="group" aria-label="${T("App ideas", "Ideas de app")}"></div>
+<div id="al-pitches" class="al-row" role="group" aria-label="${T("Pitch ideas", "Ideas de lema")}"></div>
 <h4>${T("Theme color", "Color del tema")}</h4><div id="al-themes" class="al-row" role="group" aria-label="${T("Theme color", "Color del tema")}"></div>
 <h4>${T("Mascot", "Mascota")}</h4><div id="al-mascots" class="al-row" role="group" aria-label="${T("Mascot", "Mascota")}"></div>
 <h4>${T("Paint your icon", "Pinta tu ícono")} <span class="muted">(<span id="al-pixels">0/64</span>)</span></h4><div id="al-palette" class="al-row" role="group" aria-label="${T("Paint colors", "Colores")}"></div>
@@ -479,16 +485,34 @@ export function createAppLab({ getState, save }) {
     if (ma)
       return (mutate((a) => (a.mascot = Number(ma.dataset.alMascot)), "light"), renderDesign());
     const co = t.closest("[data-al-concept]");
-    if (co)
-      return (
-        mutate(
-          (a) => (a.concept = a.concept === co.dataset.alConcept ? "" : co.dataset.alConcept),
-          "light",
-        ),
-        renderDesign()
+    if (co) {
+      const c = co.dataset.alConcept;
+      const first = !app().concept;
+      mutate((a) => {
+        a.concept = a.concept === c ? "" : c;
+        if (first && a.concept) {
+          a.color = KITS[c].theme;
+          a.mascot = KITS[c].mascot;
+        }
+      }, "light");
+      const own = $("#al-own");
+      if (own) own.value = "";
+      renderDesign();
+      return announce(
+        app().concept
+          ? T(`Idea chosen: ${c}. Matching feature ideas are waiting in Price.`, `Idea elegida: ${c}. Las funciones sugeridas te esperan en Precio.`)
+          : T("Idea cleared.", "Idea borrada."),
       );
+    }
+    const pit = t.closest("[data-al-pitch]");
+    if (pit) {
+      const text = kitFor(app().concept).pitches[Number(pit.dataset.alPitch)];
+      $("#al-pitch").value = text;
+      return mutate((a) => (a.pitch = text), "light");
+    }
     if (t.closest("[data-al-names]")) {
-      const n = `${ADJ[Date.now() % ADJ.length]} ${NOUN[Math.floor(Date.now() / 7) % NOUN.length]}`;
+      const names = kitFor(app().concept).names;
+      const n = names ? names[Math.floor(Date.now() / 7) % names.length] : `${ADJ[Date.now() % ADJ.length]} ${NOUN[Math.floor(Date.now() / 7) % NOUN.length]}`;
       $("#al-name").value = n;
       return (
         mutate((a) => (a.name = n), "light"),
@@ -497,7 +521,7 @@ export function createAppLab({ getState, save }) {
     }
     const idea = t.closest("[data-al-idea]");
     if (idea) {
-      const [ei, name, kind, price] = IDEAS[Number(idea.dataset.alIdea)];
+      const [ei, name, kind, price] = kitFor(app().concept).features[Number(idea.dataset.alIdea)];
       mutate((a) => a.features.push({ id: a.nextId, e: ei, name, kind, price }));
       return (renderFeatures(), announce(`${T("Added", "Agregado")}: ${name}`));
     }
@@ -535,6 +559,10 @@ export function createAppLab({ getState, save }) {
   function onInput(e) {
     const t = e.target;
     if (t.id === "al-name") return mutate((a) => (a.name = t.value), "light");
+    if (t.id === "al-own") {
+      mutate((a) => (a.concept = t.value), "light");
+      return renderDesign();
+    }
     if (t.id === "al-pitch") return mutate((a) => (a.pitch = t.value), "light");
     if (t.id === "al-members") return mutate((a) => (a.members = Number(t.value)));
     const f = t.closest("[data-al-f]");

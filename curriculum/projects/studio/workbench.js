@@ -219,7 +219,10 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
     section.id = "workbench";
     section.className = "wb";
     section.innerHTML = markup;
-    footer.before(section);
+    // The App Pricing Engine opens Build with the App Studio, above the design-number form.
+    const lead = project.id === "unit-6-b" && s.stage === 1 ? panel.querySelector(".read-tools") : null;
+    if (lead) lead.after(section);
+    else footer.before(section);
     designer?.attach(section);
     section.addEventListener("click", onClick);
     section.addEventListener("input", onInput);

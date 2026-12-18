@@ -34,17 +34,23 @@ export const PIXELS = [
 ];
 export const MASCOTS = ["🦊", "🐙", "🦄", "🐲", "🐼", "🤖", "👾", "🚀", "🐸", "🦖", "🌵", "🍕", "🐝", "🐧", "🦋", "🔥"];
 export const FEATURE_EMOJI = ["🎨", "🎵", "🎮", "⭐", "🧩", "🏆", "🎁", "🌈", "🔔", "💬", "📸", "🎧", "🛡️", "⚡", "🍿", "🪄", "🧠", "📅", "🌱", "💎"];
-export const CONCEPTS = [
-  "Study planner",
-  "Garden tracker",
-  "Team organizer",
-  "Pet care club",
-  "Music mixer",
-  "Sneaker swap",
-  "Game night",
-  "Art studio",
-  "Space explorers",
-];
+/**
+ * App ideas the student can build. Each kit stocks the Price shop with matching features
+ * ([emoji index, name, kind, price]) and offers names and pitches; theme and mascot are starting looks.
+ * The stored concept is always the English key, so saves stay language-neutral.
+ */
+export const KITS = {
+  "Study planner": { icon: "📚", es: "Planificador de estudio", blurb: "Plan homework, quizzes and goals.", blurbEs: "Planea tareas, exámenes y metas.", theme: 4, mascot: 4, names: ["Study Squad", "Brain Boost", "Goal Getter", "Quiz Quest"], pitches: ["Plan it. Learn it. Own it.", "Homework, handled.", "Study smarter with your crew."], features: [[8, "Smart reminders", "member", 2], [16, "Flashcard packs", "member", 4], [5, "Goal badges", "member", 1], [1, "Focus music", "member", 3], [17, "Calendar sync", "flat", 3], [12, "Homework vault", "flat", 5]] },
+  "Garden tracker": { icon: "🌱", es: "Diario de jardín", blurb: "Track plants, water and sunshine.", blurbEs: "Sigue plantas, agua y sol.", theme: 5, mascot: 10, names: ["Sprout Spot", "Green Thumbs", "Bloom Buddy", "Seed Squad"], pitches: ["Watch your garden grow.", "Every plant gets a plan.", "Grow together."], features: [[8, "Plant alerts", "member", 2], [10, "Photo diary", "member", 3], [15, "Plant doctor", "member", 4], [3, "Garden badges", "member", 1], [18, "Seed swap", "flat", 4], [7, "Weather pack", "flat", 3]] },
+  "Team organizer": { icon: "📅", es: "Organizador de equipo", blurb: "Run practices, chores and events.", blurbEs: "Organiza prácticas, tareas y eventos.", theme: 7, mascot: 5, names: ["Team Hub", "Crew Control", "Squad Planner", "Game Plan"], pitches: ["One plan for the whole team.", "No more missed practice.", "Everyone knows the plan."], features: [[9, "Group chat", "member", 2], [4, "Task board", "member", 3], [5, "Team badges", "member", 1], [1, "Cheer sounds", "member", 1], [17, "Shared calendar", "flat", 5], [12, "Safe mode", "flat", 6]] },
+  "Pet care club": { icon: "🐾", es: "Club de mascotas", blurb: "Care for pets and share the fun.", blurbEs: "Cuida mascotas y comparte la diversión.", theme: 1, mascot: 13, names: ["Paw Pals", "Pet Posse", "Fur Friends", "Treat Tracker"], pitches: ["Happy pets, happy club.", "Care for every critter.", "Paws up for fun."], features: [[8, "Feeding alerts", "member", 2], [10, "Pet photo album", "member", 3], [14, "Treat tracker", "member", 1], [15, "Trick lessons", "member", 4], [12, "Vet notes", "flat", 6], [3, "Pet badge", "flat", 2]] },
+  "Music mixer": { icon: "🎧", es: "Mezclador de música", blurb: "Remix beats and share playlists.", blurbEs: "Remezcla ritmos y comparte listas.", theme: 3, mascot: 1, names: ["Beat Box", "Remix Rush", "Sound Squad", "Mix Master"], pitches: ["Make it. Mix it. Share it.", "Your beat, your crew.", "Turn it up together."], features: [[1, "Beat library", "member", 4], [11, "Remix pack", "member", 3], [15, "Sound effects", "member", 2], [13, "Studio mode", "flat", 8], [9, "Playlist share", "flat", 2], [5, "Gold record", "flat", 5]] },
+  "Sneaker swap": { icon: "👟", es: "Intercambio de tenis", blurb: "Trade and show off kicks.", blurbEs: "Intercambia y presume tus tenis.", theme: 1, mascot: 15, names: ["Kick Swap", "Sole Mates", "Lace Up", "Shoe Crew"], pitches: ["Swap kicks, make friends.", "Fresh pairs for everyone.", "Step up your swap."], features: [[4, "Size matcher", "member", 2], [9, "Swap chat", "member", 1], [3, "Shine badges", "member", 2], [19, "Rare drops", "member", 5], [10, "Photo vault", "flat", 2], [12, "Trade protection", "flat", 6]] },
+  "Game night": { icon: "🎮", es: "Noche de juegos", blurb: "Host games with friends.", blurbEs: "Organiza juegos con amigos.", theme: 2, mascot: 6, names: ["Game Night Go", "Party Pixel", "Level Up Lounge", "Controller Club"], pitches: ["Game night, every night.", "Pick a game. Play together.", "Winning is better with friends."], features: [[2, "Party games", "member", 4], [0, "Avatar skins", "member", 3], [9, "Voice chat", "member", 2], [13, "Power-ups", "member", 5], [5, "Scoreboard", "flat", 3], [14, "Snack mode", "flat", 4]] },
+  "Art studio": { icon: "🎨", es: "Estudio de arte", blurb: "Draw, color and show your art.", blurbEs: "Dibuja, colorea y muestra tu arte.", theme: 2, mascot: 2, names: ["Color Cove", "Doodle Den", "Brush Bash", "Sketch Squad"], pitches: ["Make something amazing.", "Your art, your gallery.", "Color outside the lines."], features: [[0, "Brush pack", "member", 3], [7, "Color magic", "member", 2], [3, "Sticker sheet", "member", 1], [19, "Gem frames", "member", 4], [10, "Gallery wall", "flat", 5], [16, "Studio guide", "flat", 6]] },
+  "Space explorers": { icon: "🚀", es: "Exploradores del espacio", blurb: "Chart stars and plan missions.", blurbEs: "Traza estrellas y planea misiones.", theme: 7, mascot: 7, names: ["Star Scouts", "Orbit Club", "Moon Mission", "Cosmic Crew"], pitches: ["Explore beyond the sky.", "Mission control for kids.", "To the stars, together."], features: [[7, "Star maps", "member", 3], [13, "Rocket skins", "member", 4], [9, "Alien chat", "member", 2], [19, "Moon rocks", "member", 5], [17, "Mission log", "flat", 4], [12, "Shield mode", "flat", 6]] },
+};
+export const CONCEPTS = Object.keys(KITS);
 /** One-tap feature ideas: [emoji index, name, kind, price]. */
 export const IDEAS = [
   [0, "Theme pack", "member", 3],
@@ -56,6 +62,9 @@ export const IDEAS = [
   [14, "Snack mode", "flat", 4],
   [19, "Gem boost", "member", 5],
 ];
+/** The kit for a concept, or a generic one when the student invents their own idea. */
+export const kitFor = (concept) =>
+  KITS[concept] || { icon: "💡", names: null, pitches: ["Prices that always add up.", "Built by me, for my club.", "The club app everyone joins."], features: IDEAS };
 const SYMBOL = { member: "x", flat: "" };
 
 const int = (v, lo, hi, d) => {
@@ -268,7 +277,7 @@ export function quests(app) {
   const rule = rulesOf(app);
   const pack = packModel(app.pack.p, app.pack.q);
   return [
-    { id: "make", icon: "🎨", done: app.name.length >= 2 && paintedCount(app.icon) >= 8 },
+    { id: "make", icon: "🎨", done: !!app.concept && app.name.length >= 2 && paintedCount(app.icon) >= 8 },
     { id: "price", icon: "🧮", done: app.features.some((f) => f.kind === "member") && app.features.some((f) => f.kind === "flat") && app.features.length >= 3 },
     { id: "bundle", icon: "🎁", done: !!bundleModel(app) },
     { id: "pack", icon: "📦", done: pack.g >= 2 && app.pack.tries === pack.g },
