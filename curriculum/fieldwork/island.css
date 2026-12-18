@@ -352,3 +352,224 @@ output {
 .land {
   position: relative;
 }
+.vista {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #103b39;
+  color: #fff9e8;
+  box-shadow: 0 5px 0 #25453317;
+}
+.paint {
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
+  background: #bddbd3;
+}
+.paint svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dispatch {
+  padding: 18px 24px 5px;
+}
+.dispatch strong {
+  font: bold 26px Georgia;
+  color: #ffd77b;
+}
+.dispatch span {
+  color: #d2e8e3;
+  font-size: 16px;
+}
+.dispatch p {
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.4;
+}
+.steps {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+.steps i {
+  display: block;
+  width: 28px;
+  height: 9px;
+  border-radius: 8px;
+  background: #76918b;
+}
+.steps i.now {
+  background: #fff9e8;
+}
+.steps i.filled {
+  background: #ffd77b;
+}
+.comforts {
+  padding: 5px 20px 16px;
+}
+.comforts button {
+  background: transparent;
+  color: white;
+  font-size: 16px;
+  border-color: #83aca2;
+}
+.comforts button:hover,
+.comforts button:focus-visible {
+  background: #ffe9a1;
+  color: #193b39;
+}
+.paths {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0 6px;
+}
+.paths button {
+  text-align: left;
+  padding: 17px 38px 17px 17px;
+  position: relative;
+  background: #e0f0e8;
+  border-color: #6b9081;
+}
+.paths button:nth-child(2) {
+  background: #fff0c8;
+  border-color: #b58234;
+}
+.paths button::after {
+  content: "→";
+  position: absolute;
+  right: 13px;
+  top: 30%;
+  font-size: 23px;
+}
+.paths button:hover {
+  box-shadow: inset 0 0 0 2px #06544a;
+}
+.paths strong,
+.paths span {
+  display: block;
+}
+.paths span {
+  font-weight: 400;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.featured {
+  grid-template-columns: minmax(0, 1.55fr) minmax(410px, 1fr);
+}
+.featured .panel h2 {
+  font-size: clamp(28px, 3vw, 40px);
+}
+@media (min-width: 961px) {
+  .vista {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 960px) {
+  .featured {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .featured > * {
+    width: 100%;
+  }
+  .featured .vista {
+    order: 0;
+  }
+  .featured .panel {
+    order: 1;
+  }
+  .dispatch {
+    padding: 10px 15px 2px;
+  }
+  .dispatch p {
+    margin: 4px 0;
+  }
+  .comforts {
+    padding: 6px 12px 12px;
+    gap: 4px;
+  }
+  .comforts button {
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 520px) {
+  body:has(.featured) .bar {
+    padding: 5px 0;
+  }
+  body:has(.featured) h1 {
+    font-size: 23px;
+  }
+  body:has(.featured) nav button {
+    padding: 4px 6px;
+  }
+  body:has(.featured) .heading {
+    display: none;
+  }
+  .dispatch span {
+    font-size: 16px;
+  }
+  .steps i {
+    width: 16px;
+  }
+  .paths {
+    margin: 12px 0;
+  }
+  .paths button {
+    padding-block: 12px;
+  }
+}
+.paint {
+  position: relative;
+}
+.fruit-target {
+  position: absolute;
+  top: 18%;
+  width: 31%;
+  height: 68%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.fruit-target:hover {
+  color: white;
+  background: #fff3;
+}
+.fruit-target span {
+  position: absolute;
+  right: 2%;
+  top: 1%;
+  width: clamp(25px, 4vw, 44px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #075549;
+  border: 2px solid white;
+  font-size: clamp(18px, 3vw, 28px);
+}
+.chart-touch {
+  position: absolute;
+  left: 7.625%;
+  width: 40.25%;
+  top: 9.25%;
+  height: 80.5%;
+  cursor: crosshair;
+}
+#art button:focus-visible {
+  outline: 4px solid #ffbf2b;
+  outline-offset: 1px;
+}
+#art .fruit-target:active {
+  background: #ffffff52;
+}
+.task input[type="range"] {
+  padding: 0;
+  accent-color: #06544a;
+}
+@media (max-width: 520px) {
+  body:has(.featured) .heading:has([data-act="studio"], [data-act="reset"]) {
+    display: flex;
+  }
+}

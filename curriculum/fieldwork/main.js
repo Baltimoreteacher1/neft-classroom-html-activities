@@ -1,3 +1,4 @@
+import { scene, illustrate, chime, sceneTargets } from "./direction.js";
 import { games as templates } from "./quests.js";
 import { check, coins, fresh, recommend, record, restore, validate, parts } from "./model.js";
 import { esc, btn, widget, answer, speech, scale } from "./tasks.js";
@@ -94,15 +95,26 @@ function work(g, r) {
   let html = label(independent ? "On your own" : "Step " + (r.step + 1) + " of " + g.steps.length);
   if (!independent) html += audio ? speech(g.clue) : para(g.clue);
   if (independent) html += para("Try this new task before asking for a hint.");
+  if (games === bank && s.kind === "mix")
+    html += para("Tap a basket to add fruit. Use the minus buttons to take fruit out.");
   html +=
     '<div class="task">' +
     widget(s, r) +
+    (games === bank && g.unit === "4"
+      ? row(
+          [-10, -1, 1, 10]
+            .map((n) =>
+              btn("coin", (n > 0 ? "+" : "") + n + " " + (Math.abs(n) === 1 ? "coin" : "coins"), n),
+            )
+            .join(""),
+        )
+      : "") +
     "</div>" +
     row(
       primary("check", independent ? "Finish trail" : "Check my work") +
         btn("hint", "Ask " + g.guide),
     );
-  if (r.help[r.step]) html += para(s.hint);
+  if (r.help[r.step]) html += '<p class="tip">' + esc(s.hint) + "</p>";
   if ((r.tries[r.step] || 0) > 0) html += para(s.repair);
   if (!independent)
     html += details(
@@ -136,28 +148,30 @@ function progress(g, r) {
 function mission() {
   const g = games[id],
     r = d.records[id];
-  let html = label(g.scene + " · " + g.guide + " • scripted guide") + title(g.title);
+  const stage = scene(g, r, games === bank, d);
+  let html =
+    label(
+      (games === bank && site === "Math" ? "Lesson " + g.lesson + " · " : "") +
+        g.scene +
+        (stage ? "" : " · " + g.guide + " • scripted guide"),
+    ) + title(g.title);
   if (r.stage === "offer")
     html +=
       para(g.objective) +
-      para(
-        g.guide +
-          " says, “" +
-          (g.guide === "Pip"
-            ? "I keep a record of every experiment. Let’s test our idea."
-            : "I collect clues. What do you notice first?") +
-          "”",
-      ) +
+      '<div class="paths">' +
       g.routes
         .map(
           (x, i) =>
-            para(x) +
-            (i
-              ? para("Build after your first task.")
-              : para("Investigate first. Build before the final task.")) +
-            primary("accept", "Choose route " + (i + 1), i),
+            '<button data-act="accept" data-i="' +
+            i +
+            '"><strong>' +
+            esc(x) +
+            "</strong><span>" +
+            (i ? "Build after the first task." : "Build before the final task.") +
+            "</span></button>",
         )
-        .join("");
+        .join("") +
+      "</div>";
   if (r.stage === "scan")
     html += para("Find a clue to open your first task.") + primary("scan", "Scan " + g.object);
   if (r.stage === "work")
@@ -194,7 +208,14 @@ function mission() {
       btn("leave", "Abandon trail") +
         para("Clears this attempt. Placed buildings and earned shells stay."),
     );
-  return '<div class="split playing">' + map() + panel(html) + "</div>";
+  return (
+    '<div class="split playing' +
+    (stage ? " featured" : "") +
+    '">' +
+    (stage || map()) +
+    panel(html) +
+    "</div>"
+  );
 }
 function yard() {
   return (
@@ -311,7 +332,12 @@ function draw(msg = "", focus = true) {
       ? btn("studio", "Back to editor")
       : games !== bank
         ? btn("reset", "Main island")
-        : row(btn("book", d.active.length + (d.active.length === 1 ? " active trail" : " active trails")) + btn("family", "My progress"))) +
+        : row(
+            btn(
+              "book",
+              d.active.length + (d.active.length === 1 ? " active trail" : " active trails"),
+            ) + btn("family", "My progress"),
+          )) +
     "</div>" +
     (screen === "map"
       ? home()
@@ -323,6 +349,14 @@ function draw(msg = "", focus = true) {
   if (focus) {
     root.querySelector("h2")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+    if (!d.calm && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      root.querySelector(".paint")?.animate(
+        [
+          { opacity: 0.55, transform: "scale(1.025)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: 420, easing: "ease-out" },
+      );
   }
 }
 function start(g, preview) {
@@ -353,7 +387,10 @@ function navigate(a, msg) {
   draw(msg);
 }
 load();
-draw("", false);
+const unit = new URLSearchParams(location.search).get("unit");
+const initial = bank.findIndex((g) => g.unit === unit);
+if (initial >= 0) go(initial);
+else draw("", false);
 function move(i) {
   const x = d.x + [-1, 0, 1, 0][i],
     y = d.y + [0, -1, 0, 1][i];
@@ -401,6 +438,16 @@ function refresh(a, i) {
   });
   window.scrollTo(0, old);
 }
+root.addEventListener("click", (e) => {
+  const hit = e.target.closest(".chart-touch");
+  if (!hit) return;
+  const rect = hit.getBoundingClientRect();
+  const min = games[id].steps[d.records[id].step].kind === "graph" ? 0 : -3;
+  const cell = (f) => Math.max(0, Math.min(6, Math.floor(f * 7)));
+  const x = min + cell((e.clientX - rect.left) / rect.width);
+  const y = min + 6 - cell((e.clientY - rect.top) / rect.height);
+  root.querySelector('[data-act="point"][data-i="' + x + " " + y + '"]')?.click();
+});
 document.addEventListener("click", (e) => {
   const button = e.target.closest("button[data-act]");
   if (!button) return;
@@ -410,6 +457,12 @@ document.addEventListener("click", (e) => {
     r = d.records[id],
     s = g?.steps[r?.step];
   if (["map", "book", "family", "yard", "studio", "reset"].includes(a)) return navigate(a);
+  if (a === "sound") {
+    d.sound = !d.sound;
+    chime(a, d.sound);
+    return refresh(a, v);
+  }
+  if (!["check", "craft", "place"].includes(a)) chime(a, d.sound);
   if (a === "go") return go(i);
   if (a === "move") return move(i);
   if (a === "zoom") {
@@ -471,6 +524,7 @@ document.addEventListener("click", (e) => {
   if (a === "craft") {
     if (!g.recipe.every((x) => ingredients.includes(x)))
       return tell("Check the tray. Your design needs both materials.");
+    chime("craft", d.sound);
     r.stage = "place";
     r.bag = [];
     return draw("Ready to place your creation.");
@@ -478,6 +532,7 @@ document.addEventListener("click", (e) => {
   if (a === "place") {
     if (i > 2) return tell("The reef floods at high tide. Choose dry land.");
     if (d.lots[i]) return tell("That spot is taken. Choose another or clear a plot in Build.");
+    chime("place", d.sound);
     d.lots[i] = { id, parts: [...parts], lit: true };
     r.stage = "work";
     return draw("Your signal is shining. Finish the trail.");
@@ -488,6 +543,11 @@ document.addEventListener("click", (e) => {
     refresh(a, v);
     return tell(s.hint);
   }
+  if (a === "coin") {
+    r.draft = String(Math.max(0, Math.min(99, Number(r.draft || 0) + i)));
+    refresh(a, v);
+    return;
+  }
   if (a === "check") {
     const value = answer(s, r.draft);
     if (value === "") return tell("Try a response first.");
@@ -496,6 +556,7 @@ document.addEventListener("click", (e) => {
       refresh(a, v);
       return tell(s.repair);
     }
+    chime(r.stage === "end" ? "end" : "check", d.sound);
     if (r.stage === "end") d.active = d.active.filter((n) => n !== id);
     return draw(
       s.kind === "write"
@@ -513,13 +574,27 @@ document.addEventListener("click", (e) => {
     r.draft = pair.join(" ");
   }
   refresh(a, v);
+  if (a === "plus" || a === "minus") {
+    const controls = root.querySelectorAll(".task [data-act=" + a + "]");
+    if (!button.classList.contains("fruit-target")) controls[i]?.focus({ preventScroll: true });
+    if (!d.calm && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      root
+        .querySelectorAll(".fruit-target")
+        [i]?.animate([{ transform: "translateY(-4px)" }, { transform: "translateY(0)" }], {
+          duration: 160,
+        });
+  }
 });
 root.addEventListener("input", (e) => {
   const el = e.target,
     r = d.records[id];
   if (el.id === "note") r.note = el.value;
-  if (el.id === "draft") {
+  if (el.id === "mass" || el.id === "draft") {
+    const other = root.querySelector(el.id === "mass" ? "#draft" : "#mass");
+    if (other) other.value = el.value;
     r.draft = el.value;
+    const art = root.querySelector("#art");
+    if (art && games === bank) art.innerHTML = illustrate(games[id], r) + sceneTargets(games[id], r);
     const out = root.querySelector("#scale");
     if (out) out.textContent = scale(games[id].steps[r.step].parts.split("|"), el.value);
   }

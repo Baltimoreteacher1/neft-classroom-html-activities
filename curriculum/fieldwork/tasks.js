@@ -71,7 +71,15 @@ export function widget(s, r) {
       "</textarea></label><p>Check the key words and their order here. Ask a reader to check your meaning.</p>";
   } else {
     html += `<label>${k === "balance" ? "Box mass in kg" : esc(p[0])}<input id="draft" type="number" inputmode="numeric" min="0" max="99" value="${esc(d)}"></label>`;
-    if (k === "balance") html += '<output id="scale">' + scale(p, d) + "</output>";
+    if (k === "balance")
+      html +=
+        '<label>Slide to change the mass<input id="mass" type="range" min="0" max="' +
+        Math.min(99, +p[1] + 6) +
+        '" value="' +
+        esc(d || 0) +
+        '"></label><output id="scale">' +
+        scale(p, d) +
+        "</output>";
   }
   return html;
 }

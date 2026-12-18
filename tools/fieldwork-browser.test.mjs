@@ -60,6 +60,28 @@ async function play(page, site, url) {
     }
     await click("check");
   }
+  if (site === "Math") {
+    const catalogue = await readFile(
+      new URL("../curriculum/units/index.html", import.meta.url),
+      "utf8",
+    );
+    assert.equal(catalogue.split('href="/curriculum/fieldwork/?unit=').length - 1, 8);
+    for (const game of bank) {
+      const launch = "/curriculum/fieldwork/?unit=" + game.unit;
+      const start = catalogue.indexOf('href="/lessons/' + game.lesson + '/"');
+      assert.ok(start >= 0);
+      assert.ok(
+        catalogue
+          .slice(start, catalogue.indexOf("</details>", start))
+          .includes('href="' + launch + '"'),
+      );
+      await page.goto(new URL(launch, url).href);
+      await visible(game.title);
+      assert.equal(await page.locator(".paint svg").count(), 1);
+    }
+    await page.goto(new URL("/curriculum/fieldwork/?unit=10", url).href);
+    await page.locator(".panel .list").waitFor();
+  }
   await page.goto(url);
   await page.locator(".panel .list").waitFor();
   for (const [id, g] of bank.entries()) {
