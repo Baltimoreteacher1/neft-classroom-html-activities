@@ -18,6 +18,9 @@ import {
   PIXELS,
   THEMES,
   billAt,
+  bundleModel,
+  factorCard,
+  packModel,
   claims,
   cleanApp,
   featureText,
@@ -134,7 +137,11 @@ export function createAppLab({ getState, save }) {
     const head = (h) =>
       `<rect x="12" y="12" width="236" height="${h}" rx="26" fill="${theme}"/><rect x="12" y="${12 + h - 26}" width="236" height="26" fill="${theme}"/>`;
     let body = "";
+    const card = factorCard(rule);
+    const pk = packModel(a.pack.p, a.pack.q);
+    const bundle = bundleModel(a);
     if (ptab === 0) {
+      const extras = `${card?.text ? `<text x="130" y="356" font-size="13" text-anchor="middle" fill="#405764">${esc(card.text)}</text>` : ""}${pk.g > 1 ? `<text x="130" y="380" font-size="13" font-weight="700" text-anchor="middle" fill="#142c3b">🎁 ${T("Launch gift", "Regalo de lanzamiento")}: ${pk.g} ${T("gift packs", "paquetes")}</text>` : ""}`;
       const words = (
         a.pitch || T("Tap Design to write your pitch", "Toca Diseño para escribir tu lema")
       ).split(" ");
@@ -151,24 +158,40 @@ export function createAppLab({ getState, save }) {
         )
         .join(
           "",
-        )}<rect x="62" y="226" width="136" height="30" rx="15" fill="#eef3f1"/><text x="130" y="246" font-size="14" font-weight="700" text-anchor="middle" fill="#142c3b">👥 ${m} ${T("users", "usuarios")}</text><text x="130" y="296" font-size="13" text-anchor="middle" fill="#405764">${T("Price", "Precio")}</text><text x="130" y="334" font-size="28" font-weight="800" text-anchor="middle" fill="#142c3b">${esc(ruleText(rule))}</text><rect x="46" y="394" width="168" height="44" rx="22" fill="${theme}"/><text x="130" y="422" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${T("Get the app", "Descarga la app")}</text>`;
+        )}<rect x="62" y="226" width="136" height="30" rx="15" fill="#eef3f1"/><text x="130" y="246" font-size="14" font-weight="700" text-anchor="middle" fill="#142c3b">👥 ${m} ${T("users", "usuarios")}</text><text x="130" y="296" font-size="13" text-anchor="middle" fill="#405764">${T("Price", "Precio")}</text><text x="130" y="334" font-size="28" font-weight="800" text-anchor="middle" fill="#142c3b">${esc(ruleText(rule))}</text>${extras}<rect x="46" y="394" width="168" height="44" rx="22" fill="${theme}"/><text x="130" y="422" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${T("Get the app", "Descarga la app")}</text>`;
     } else if (ptab === 1) {
+      const rh = a.features.length > 5 ? 36 : 46;
+      const shop = a.features.map(
+        (f, i) =>
+          `<rect x="24" y="${92 + i * rh}" width="212" height="${rh - 8}" rx="12" fill="#eef3f1"/><text x="40" y="${92 + i * rh + (rh - 8) / 2 + 6}" font-size="18">${FEATURE_EMOJI[f.e]}</text><text x="68" y="${92 + i * rh + (rh - 8) / 2 + 5}" font-size="13" font-weight="700" fill="#142c3b">${esc(clip(f.name || T("feature", "función"), 12))}</text><rect x="168" y="${92 + i * rh + 5}" width="62" height="${rh - 18}" rx="13" fill="${theme}"/><text x="199" y="${92 + i * rh + (rh - 8) / 2 + 5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">$${esc(featureText(f))}</text>`,
+      );
+      const deal = bundle
+        ? `<rect x="24" y="${92 + a.features.length * rh + 2}" width="212" height="40" rx="12" fill="#fff7d6" stroke="${theme}" stroke-width="2"/><text x="34" y="${92 + a.features.length * rh + 19}" font-size="13" font-weight="700" fill="#142c3b">🎁 ${T("Bundle deal", "Oferta")} ×${bundle.n}</text><text x="34" y="${92 + a.features.length * rh + 34}" font-size="12" fill="#405764">${esc(bundle.grouped)}</text><text x="228" y="${92 + a.features.length * rh + 29}" font-size="15" font-weight="800" text-anchor="end" fill="#142c3b">$${bundle.groupedAt}</text>`
+        : "";
       body = `${head(64)}<text x="130" y="52" font-size="18" font-weight="800" text-anchor="middle" fill="#fff">${esc(clip(a.name || T("Your App", "Tu app"), 18))} ${T("Shop", "Tienda")}</text>${
         a.features.length
-          ? a.features
-              .map(
-                (f, i) =>
-                  `<rect x="24" y="${92 + i * 46}" width="212" height="38" rx="12" fill="#eef3f1"/><text x="40" y="${117 + i * 46}" font-size="18">${FEATURE_EMOJI[f.e]}</text><text x="68" y="${116 + i * 46}" font-size="13" font-weight="700" fill="#142c3b">${esc(clip(f.name || T("feature", "función"), 12))}</text><rect x="168" y="${98 + i * 46}" width="62" height="26" rx="13" fill="${theme}"/><text x="199" y="${116 + i * 46}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">$${esc(featureText(f))}</text>`,
-              )
-              .join("")
+          ? shop.join("") + deal
           : `<text x="130" y="220" font-size="14" text-anchor="middle" fill="#405764">${T("Add features in Price", "Agrega funciones en Precio")}</text>`
       }`;
     } else {
-      const rows = a.features.map((f, i) => {
-        const t = f.kind === "member" ? `${f.price} × ${m} = ${f.price * m}` : `${f.price}`;
-        return `<text x="26" y="${100 + i * 28}" font-size="13" fill="#142c3b">${FEATURE_EMOJI[f.e]} ${esc(clip(f.name || T("feature", "función"), 10))}</text><text x="234" y="${100 + i * 28}" font-size="13" font-weight="700" text-anchor="end" fill="#142c3b">$${t}</text>`;
-      });
-      body = `${head(64)}<text x="130" y="52" font-size="18" font-weight="800" text-anchor="middle" fill="#fff">${T("Bill for", "Cuenta de")} ${m}</text>${rows.join("")}<line x1="26" x2="234" y1="340" y2="340" stroke="#142c3b" stroke-width="2"/><text x="26" y="376" font-size="16" fill="#142c3b">${T("Total", "Total")}</text><text x="234" y="380" font-size="30" font-weight="800" text-anchor="end" fill="#142c3b">$${billAt(rule, m)}</text><text x="130" y="420" font-size="13" text-anchor="middle" fill="#405764">${esc(`${ruleText(rule)}, x = ${m}`)}</text>`;
+      const per = a.features.filter((f) => f.kind === "member");
+      const once = a.features.filter((f) => f.kind === "flat");
+      let y = 96;
+      const line = (f, text) => {
+        y += 22;
+        return `<text x="26" y="${y}" font-size="12" fill="#142c3b">${FEATURE_EMOJI[f.e]} ${esc(clip(f.name || T("feature", "función"), 10))}</text><text x="234" y="${y}" font-size="12" text-anchor="end" fill="#142c3b">${text}</text>`;
+      };
+      const sub = (label, text) => {
+        y += 24;
+        return `<rect x="22" y="${y - 16}" width="216" height="22" rx="8" fill="${theme}" opacity=".16"/><text x="28" y="${y}" font-size="13" font-weight="800" fill="#142c3b">${label}</text><text x="232" y="${y}" font-size="13" font-weight="800" text-anchor="end" fill="#142c3b">${text}</text>`;
+      };
+      const rows = [
+        ...per.map((f) => line(f, `$${f.price} × ${m} = ${f.price * m}`)),
+        per.length ? sub(`${T("Per user", "Por usuario")} (${rule.a}x)`, `$${rule.a * m}`) : "",
+        ...once.map((f) => line(f, `$${f.price}`)),
+        once.length ? sub(T("One time", "Una sola vez"), `$${rule.b}`) : "",
+      ];
+      body = `${head(64)}<text x="130" y="52" font-size="18" font-weight="800" text-anchor="middle" fill="#fff">${T("Bill for", "Cuenta de")} ${m} ${T("users", "usuarios")}</text>${rows.join("")}<line x1="26" x2="234" y1="364" y2="364" stroke="#142c3b" stroke-width="2"/><text x="26" y="396" font-size="16" fill="#142c3b">${T("Total", "Total")}</text><text x="234" y="400" font-size="30" font-weight="800" text-anchor="end" fill="#142c3b">$${billAt(rule, m)}</text><text x="130" y="430" font-size="13" text-anchor="middle" fill="#405764">${esc(`${ruleText(rule)}, x = ${m}`)}</text>`;
     }
     return `<svg class="al-phone-svg" viewBox="0 0 260 480" role="img" aria-label="${esc(T(`Phone preview of ${a.name || "your app"}`, `Vista previa de ${a.name || "tu app"}`))}"><rect width="260" height="480" rx="38" fill="#142c3b"/><rect x="12" y="12" width="236" height="456" rx="28" fill="#fff"/>${body}<rect x="100" y="18" width="60" height="8" rx="4" fill="#142c3b" opacity=".35"/></svg>`;
   }
@@ -347,7 +370,7 @@ export function createAppLab({ getState, save }) {
     const a = app();
     const sig = sigOf();
     if (crush.sig !== sig) {
-      crush = { sig, terms: a.features.map(termOf), pick: null, msg: "" };
+      crush = { sig, terms: a.features.map((f) => ({ ...termOf(f), e: [f.e] })), pick: null, msg: "" };
       judged = {};
     }
     const rule = rulesOf(a);
@@ -356,7 +379,7 @@ export function createAppLab({ getState, save }) {
     const chips = crush.terms
       .map(
         (t, i) =>
-          `${i ? '<span class="al-plus" aria-hidden="true">+</span>' : ""}<button type="button" class="al-term ${t.x ? "is-x" : "is-n"}${crush.pick === i ? " is-pick" : ""}" data-al-term="${i}" aria-pressed="${crush.pick === i}" aria-label="${esc(termText(t))} ${t.x ? T("(has x)", "(tiene x)") : T("(number only)", "(solo número)")}">${esc(termText(t))}</button>`,
+          `${i ? '<span class="al-plus" aria-hidden="true">+</span>' : ""}<button type="button" class="al-term ${t.x ? "is-x" : "is-n"}${crush.pick === i ? " is-pick" : ""}" data-al-term="${i}" aria-pressed="${crush.pick === i}" aria-label="${esc(termText(t))} ${t.x ? T("(has x)", "(tiene x)") : T("(number only)", "(solo número)")}"><span class="al-term-e" aria-hidden="true">${(t.e || []).map((k) => FEATURE_EMOJI[k]).join("")}</span>${esc(termText(t))}</button>`,
       )
       .join("");
     const crushHTML = a.features.length
@@ -377,7 +400,7 @@ export function createAppLab({ getState, save }) {
     } else {
       const s = crush.terms[crush.pick];
       if (s.x === t.x) {
-        const sum = { c: s.c + t.c, x: t.x };
+        const sum = { c: s.c + t.c, x: t.x, e: [...(s.e || []), ...(t.e || [])] };
         crush.msg = `${termText(s)} + ${termText(t)} = ${termText(sum)}`;
         const lo = Math.min(crush.pick, i);
         crush.terms = crush.terms.filter((_, k) => k !== crush.pick && k !== i);
@@ -450,7 +473,7 @@ export function createAppLab({ getState, save }) {
 <h4>${T("Paint your icon", "Pinta tu ícono")} <span class="muted">(<span id="al-pixels">0/64</span>)</span></h4><div id="al-palette" class="al-row" role="group" aria-label="${T("Paint colors", "Colores")}"></div>
 <div class="al-row"><button type="button" class="secondary small" data-al-tool="mirror" aria-pressed="${a.mirror}">🪞 ${T("Mirror", "Espejo")}</button><button type="button" class="secondary small" data-al-tool="flip">↔ ${T("Flip", "Voltear")}</button><button type="button" class="secondary small" data-al-tool="surprise">🎲 ${T("Surprise me", "Sorpréndeme")}</button><button type="button" class="secondary small" data-al-tool="undo" disabled>↶ ${T("Undo", "Deshacer")}</button><button type="button" class="secondary small" data-al-tool="clear">🧽 ${T("Clear", "Borrar")}</button></div>
 <div id="al-grid" class="al-grid" role="group" aria-label="${T("Icon canvas, 8 by 8. Arrow keys move, Enter paints.", "Lienzo del ícono, 8 por 8. Flechas para moverte, Enter para pintar.")}"></div></div>
-<div data-al-panel="price" hidden><h3>🧮 ${T("Stock the shop and set prices", "Llena la tienda y fija precios")}</h3><p>${T("Per member means the price repeats for each member, so it has x (users). One time is a flat fee with no x.", "Por usuario significa que el precio se repite por cada usuario, así que lleva x (usuarios). Una sola vez es una cuota fija sin x.")}</p><div id="al-ideas" class="al-row"></div><ul id="al-features" class="al-features"></ul><div id="al-derived"></div></div>
+<div data-al-panel="price" hidden><h3>🧮 ${T("Stock the shop and set prices", "Llena la tienda y fija precios")}</h3><p>${T("Per user means the price repeats for each user, so it has x (users). One time is a flat fee with no x.", "Por usuario significa que el precio se repite por cada usuario, así que lleva x (usuarios). Una sola vez es una cuota fija sin x.")}</p><p class="al-link">📱 ${T("On your phone: the Bill screen adds up your terms into per-user and one-time subtotals.", "En tu teléfono: la pantalla Cuenta suma tus términos en subtotales por usuario y de una sola vez.")}</p><div id="al-ideas" class="al-row"></div><ul id="al-features" class="al-features"></ul><div id="al-derived"></div></div>
 <div data-al-panel="bundle" hidden>${bundle.html()}</div><div data-al-panel="packs" hidden>${packs.html()}</div><div data-al-panel="orders" hidden>${orders.html()}</div>
 <p id="al-status" class="notice" role="status"></p></div>
 <aside class="al-side" aria-label="${T("Phone preview", "Vista previa del teléfono")}"><div id="al-phone" class="al-phone"></div><div class="al-row al-ptabs" role="group" aria-label="${T("Phone screens", "Pantallas")}"><button type="button" class="secondary small" data-al-ptab="0" aria-pressed="true">${T("Home", "Inicio")}</button><button type="button" class="secondary small" data-al-ptab="1" aria-pressed="false">${T("Shop", "Tienda")}</button><button type="button" class="secondary small" data-al-ptab="2" aria-pressed="false">${T("Bill", "Cuenta")}</button></div>
@@ -462,7 +485,12 @@ export function createAppLab({ getState, save }) {
   function onClick(e) {
     const t = e.target;
     const w = t.closest("[data-al-world]") || t.closest("[data-al-go]");
-    if (w) return (showWorld(w.dataset.alWorld || w.dataset.alGo), announce(""));
+    if (w) {
+      const name = w.dataset.alWorld || w.dataset.alGo;
+      ptab = { design: 0, price: 2, bundle: 1, packs: 0, orders: 2 }[name] ?? ptab;
+      showWorld(name);
+      return announce("");
+    }
     const pt = t.closest("[data-al-ptab]");
     if (pt) return ((ptab = Number(pt.dataset.alPtab)), renderPhone());
     if (t.closest("[data-al-poster]")) return download();

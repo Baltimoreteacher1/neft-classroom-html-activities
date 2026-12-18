@@ -41,14 +41,14 @@ export function createBundle(ctx) {
     const w0 = 70 + (220 * b.terms[0].c) / total;
     const w1 = 70 + (220 * b.terms[1].c) / total;
     const H = top + b.n * rh + 44;
-    const block = (x, w, t, s) => {
+    const block = (x, w, t, s, f) => {
       const fill = t.x ? "#f6cfbb" : "#e4efbb";
       const rows = Array.from(
         { length: b.n - 1 },
         (_, r) =>
           `<line x1="${x}" x2="${x + w}" y1="${top + (r + 1) * rh}" y2="${top + (r + 1) * rh}" stroke="#14594f" stroke-dasharray="4 3" opacity=".55"/>`,
       ).join("");
-      return `<rect x="${x}" y="${top}" width="${w}" height="${b.n * rh}" fill="${fill}" stroke="#14594f" stroke-width="2"/>${rows}<text x="${x + w / 2}" y="${top - 10}" font-size="15" font-weight="700" text-anchor="middle" fill="#142c3b">${esc(termText(t))}</text><text x="${x + w / 2}" y="${top + b.n * rh + 24}" font-size="15" font-weight="700" text-anchor="middle" fill="#142c3b">${step >= 1 ? esc(`${b.n}·${termText(t)}${step >= 2 ? ` = ${termText(s)}` : ""}`) : ""}</text>`;
+      return `<rect x="${x}" y="${top}" width="${w}" height="${b.n * rh}" fill="${fill}" stroke="#14594f" stroke-width="2"/>${rows}<text x="${x + w / 2}" y="${top - 10}" font-size="15" font-weight="700" text-anchor="middle" fill="#142c3b">${esc(`${f ? FEATURE_EMOJI[f.e] : ""} ${termText(t)}`.trim())}</text><text x="${x + w / 2}" y="${top + b.n * rh + 24}" font-size="15" font-weight="700" text-anchor="middle" fill="#142c3b">${step >= 1 ? esc(`${b.n}·${termText(t)}${step >= 2 ? ` = ${termText(s)}` : ""}`) : ""}</text>`;
     };
     const x1 = left + 10;
     const brace = `<text x="${left - 4}" y="${top + (b.n * rh) / 2 + 6}" font-size="20" font-weight="800" text-anchor="end" fill="#b53e20">${b.n}×</text>`;
@@ -57,7 +57,7 @@ export function createBundle(ctx) {
         ? `<rect x="${x1 - 5}" y="${top - 5}" width="${w0 + w1 + 10}" height="${b.n * rh + 10}" rx="8" fill="none" stroke="#b53e20" stroke-width="3"/>`
         : "";
     const desc = `${b.n} rows by ${termText(b.terms[0])} and ${termText(b.terms[1])}: ${b.grouped} = ${b.expanded}`;
-    return `<svg class="al-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}"><rect width="${W}" height="${H}" fill="#fff"/>${brace}${block(x1, w0, b.terms[0], b.scaled[0])}${block(x1 + w0, w1, b.terms[1], b.scaled[1])}${wrap}</svg>`;
+    return `<svg class="al-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}"><rect width="${W}" height="${H}" fill="#fff"/>${brace}${block(x1, w0, b.terms[0], b.scaled[0], b.A)}${block(x1 + w0, w1, b.terms[1], b.scaled[1], b.B)}${wrap}</svg>`;
   }
   function body() {
     const app = ctx.app();
@@ -128,7 +128,7 @@ export function createBundle(ctx) {
   }
   return {
     html: () =>
-      `<h3>🎁 ${T("Bundle Builder", "Constructor de paquetes")}</h3><p>${T("A bundle deal is the distributive property in real life: n(a + b) = na + nb. Pick two features and watch the area model split.", "Una oferta de paquetes es la propiedad distributiva en la vida real: n(a + b) = na + nb. Elige dos funciones y mira cómo se divide el modelo de área.")}</p><div id="al-bundle"></div>`,
+      `<h3>🎁 ${T("Bundle Builder", "Constructor de paquetes")}</h3><p>${T("A bundle deal is the distributive property in real life: n(a + b) = na + nb. Pick two features and watch the area model split.", "Una oferta de paquetes es la propiedad distributiva en la vida real: n(a + b) = na + nb. Elige dos funciones y mira cómo se divide el modelo de área.")}</p><p class="al-link">📱 ${T("On your phone: the Shop screen lists this deal and its price.", "En tu teléfono: la pantalla Tienda muestra esta oferta y su precio.")}</p><div id="al-bundle"></div>`,
     render: (host) => (host.querySelector("#al-bundle").innerHTML = body()),
     click(e) {
       const s = e.target.closest("[data-al-bstep]");
@@ -213,7 +213,7 @@ export function createPacks(ctx) {
             `El MCD de ${rule.a} y ${rule.b} es ${card.g}. Sácalo como factor: <strong class="al-math">${esc(card.text)}</strong>`,
           );
     return `<div class="al-row">${stepper("al-p", T("First item", "Primer artículo"), p, 1, 60, "pp")}${emojiSelect("al-pea", "", ea, "ea")}${stepper("al-q", T("Second item", "Segundo artículo"), q, 1, 60, "pq")}${emojiSelect("al-peb", "", eb, "eb")}</div>
-<div class="al-row"><span>${T("Quick starts:", "Para empezar:")}</span>${[
+${app.features.length >= 2 ? `<div class="al-row"><button type="button" class="secondary small" data-al-usefeat="1">🔗 ${T("Gift my app's first two features", "Regalar las dos primeras funciones de mi app")}: ${FEATURE_EMOJI[app.features[0].e]} ${FEATURE_EMOJI[app.features[1].e]}</button></div>` : ""}<div class="al-row"><span>${T("Quick starts:", "Para empezar:")}</span>${[
       [24, 36],
       [18, 30],
       [12, 20],
@@ -236,9 +236,14 @@ export function createPacks(ctx) {
   }
   return {
     html: () =>
-      `<h3>📦 ${T("Gift Pack Factory", "Fábrica de paquetes")}</h3><p>${T("Launch gift! Split two quantities into the most identical packs possible. The greatest common factor tells you how many.", "¡Regalo de lanzamiento! Divide dos cantidades en la mayor cantidad posible de paquetes idénticos. El máximo común divisor te dice cuántos.")}</p><div id="al-packs"></div>`,
+      `<h3>📦 ${T("Gift Pack Factory", "Fábrica de paquetes")}</h3><p>${T("Launch gift! Split two quantities into the most identical packs possible. The greatest common factor tells you how many.", "¡Regalo de lanzamiento! Divide dos cantidades en la mayor cantidad posible de paquetes idénticos. El máximo común divisor te dice cuántos.")}</p><p class="al-link">📱 ${T("On your phone: the Home screen shows your launch gift and your factored price card.", "En tu teléfono: la pantalla Inicio muestra tu regalo de lanzamiento y tu tarjeta de precios factorizada.")}</p><div id="al-packs"></div>`,
     render: (host) => (host.querySelector("#al-packs").innerHTML = body()),
     click(e) {
+      if (e.target.closest("[data-al-usefeat]")) {
+        const f = ctx.app().features;
+        if (f.length >= 2) ctx.mutate((x) => ((x.pack.ea = f[0].e), (x.pack.eb = f[1].e)));
+        return true;
+      }
       const pre = e.target.closest("[data-al-preset]");
       if (pre) {
         const [a, b] = pre.dataset.alPreset.split(",").map(Number);
@@ -326,7 +331,7 @@ export function createOrders(ctx) {
   }
   return {
     html: () =>
-      `<h3>🛎️ ${T("Order Up!", "¡Pedido listo!")}</h3><p>${T("Customers use YOUR price rule. Work out each bill, then launch your app and watch the money roll in.", "Los clientes usan TU regla de precios. Calcula cada cuenta, lanza tu app y mira entrar el dinero.")}</p><div id="al-orders"></div>`,
+      `<h3>🛎️ ${T("Order Up!", "¡Pedido listo!")}</h3><p>${T("Customers use YOUR price rule. Work out each bill, then launch your app and watch the money roll in.", "Los clientes usan TU regla de precios. Calcula cada cuenta, lanza tu app y mira entrar el dinero.")}</p><p class="al-link">📱 ${T("On your phone: the Bill screen shows exactly how each order adds up.", "En tu teléfono: la pantalla Cuenta muestra cómo suma cada pedido.")}</p><div id="al-orders"></div>`,
     render: (host) => (host.querySelector("#al-orders").innerHTML = body()),
     click(e) {
       if (e.target.closest("[data-al-launch]")) return (launch(), false);
