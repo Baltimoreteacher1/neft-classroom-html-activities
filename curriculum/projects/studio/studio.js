@@ -6,7 +6,7 @@ import { STUDIO_RUBRIC } from "./rubric.mjs";
 import { diagnose, feedbackText, hasV2 } from "./feedback.mjs";
 import { attachExtras, checkpointReport, createWorkbench } from "./workbench.js";
 import { mountCompletion } from "./completion-ui.mjs";
-import { OPEN_CHOICE_PROJECTS, SPARKS, appOf, brainstormHTML } from "./brainstorm.mjs";
+import { OPEN_CHOICE_PROJECTS, SPARKS, simplifyBrief, appOf, brainstormHTML } from "./brainstorm.mjs";
 import { TWISTS, applyTwist, billAt, bundleModel, ruleText, rulesOf, sumText, termOf } from "./app-lab.mjs";
 import {
   decideInstruction,
@@ -23,7 +23,7 @@ const esc = (s) =>
     .replaceAll("'", "&#39;");
 const main = $("#main");
 const id = new URL(location.href).searchParams.get("project");
-const project = getProject(id);
+const project = simplifyBrief(getProject(id));
 // The identity layer (shared/projects/identity) themes the whole page from this attribute.
 if (project) document.documentElement.dataset.project = project.id;
 const stages = ["Plan", "Build", "Test", "Revise", "Explain"];

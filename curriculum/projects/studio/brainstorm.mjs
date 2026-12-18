@@ -43,3 +43,22 @@ export function brainstormHTML(state, esc) {
     .join("");
   return `<section class="card accent bs"><p class="eyebrow">Brainstorm</p><h3>What app would YOU want to exist?</h3><p>You decide what your app does. Silly, useful, big or small: every idea counts. Write at least three, then star the one you want to build.</p><ul class="bs-prompts">${PROMPTS.map(([e, q]) => `<li><span aria-hidden="true">${e}</span> ${esc(q)}</li>`).join("")}</ul><p class="muted">Stuck? Tap a sentence starter, then fill in the blank.</p><div class="bs-sparks" role="group" aria-label="Sentence starters">${SPARKS.map((s, i) => `<button type="button" class="secondary small" data-bs-spark="${i}">${esc(s)}</button>`).join("")}</div><ol class="bs-ideas">${rows}</ol>${ideas.length < MAX_IDEAS ? '<button type="button" class="secondary small" data-bs-add="1">＋ Another idea</button>' : ""}<p class="bs-chosen" role="status">${chosen ? `Your app idea: <strong>${esc(chosen)}</strong>. Next, Build it!` : "Star one idea to build."}</p></section>`;
 }
+
+/**
+ * Plain-language brief for the open-idea mission. The registry text in projects.mjs also feeds a
+ * generated directory page, so the Studio overrides it here instead of editing the shared source.
+ */
+const SIMPLE_BRIEF = {
+  "unit-6-b": {
+    role: "Invent an app and decide what it costs.",
+    question: "Can you show how your app's price adds up, so a friend can check it?",
+    product: "Your app, its price card, and a bill you can explain.",
+    evidence: [
+      "Which prices did you add together? Say which parts have x and which are plain numbers.",
+      "Show one bundle deal. How do you get the same total two different ways?",
+      "Say what x means in your app and what the plain number means.",
+    ],
+    twist: "Something changes: more users, a price drop or a sale. How does the bill change?",
+  },
+};
+export const simplifyBrief = (project) => (project && SIMPLE_BRIEF[project.id] ? { ...project, ...SIMPLE_BRIEF[project.id] } : project);
