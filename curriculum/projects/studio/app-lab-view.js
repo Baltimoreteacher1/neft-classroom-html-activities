@@ -1,5 +1,5 @@
 /**
- * App Lab view for the App Pricing Engine mission (unit-6-b): students invent a fictional club app,
+ * App Lab view for the App Pricing Engine mission (unit-6-b): students invent a fictional app,
  * paint its icon, price its features, then play with the math behind it. Worlds: Design, Price,
  * Bundle (distributive property), Packs (GCF) and Orders. A live phone preview shows every choice.
  * No free HTML, no eval: every student string goes through esc(); data lives in workbench.rules.app.
@@ -51,7 +51,7 @@ const ADJ = [
   "Rocket",
   "Sparkle",
 ];
-const NOUN = ["Club", "Crew", "Hub", "Buddy", "Quest", "Lab", "Squad", "Spark", "Pals", "Zone"];
+const NOUN = ["App", "Crew", "Hub", "Buddy", "Quest", "Lab", "Squad", "Spark", "Pals", "Zone"];
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const WORLDS = [
   ["design", "🎨", "Design", "Diseño"],
@@ -151,7 +151,7 @@ export function createAppLab({ getState, save }) {
         )
         .join(
           "",
-        )}<rect x="62" y="226" width="136" height="30" rx="15" fill="#eef3f1"/><text x="130" y="246" font-size="14" font-weight="700" text-anchor="middle" fill="#142c3b">👥 ${m} ${T("members", "miembros")}</text><text x="130" y="296" font-size="13" text-anchor="middle" fill="#405764">${T("Club price", "Precio del club")}</text><text x="130" y="334" font-size="28" font-weight="800" text-anchor="middle" fill="#142c3b">${esc(ruleText(rule))}</text><rect x="46" y="394" width="168" height="44" rx="22" fill="${theme}"/><text x="130" y="422" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${T("Join the club", "Únete al club")}</text>`;
+        )}<rect x="62" y="226" width="136" height="30" rx="15" fill="#eef3f1"/><text x="130" y="246" font-size="14" font-weight="700" text-anchor="middle" fill="#142c3b">👥 ${m} ${T("users", "usuarios")}</text><text x="130" y="296" font-size="13" text-anchor="middle" fill="#405764">${T("Price", "Precio")}</text><text x="130" y="334" font-size="28" font-weight="800" text-anchor="middle" fill="#142c3b">${esc(ruleText(rule))}</text><rect x="46" y="394" width="168" height="44" rx="22" fill="${theme}"/><text x="130" y="422" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${T("Get the app", "Descarga la app")}</text>`;
     } else if (ptab === 1) {
       body = `${head(64)}<text x="130" y="52" font-size="18" font-weight="800" text-anchor="middle" fill="#fff">${esc(clip(a.name || T("Your App", "Tu app"), 18))} ${T("Shop", "Tienda")}</text>${
         a.features.length
@@ -191,8 +191,8 @@ export function createAppLab({ getState, save }) {
     ],
     price: [
       T("Open the shop", "Abre la tienda"),
-      "3+ features: some per member, some one-time.",
-      "3+ funciones: algunas por miembro y otras únicas.",
+      "3+ features: some per user, some one-time.",
+      "3+ funciones: algunas por usuario y otras únicas.",
     ],
     bundle: [
       T("Bundle deal", "Oferta de paquete"),
@@ -206,8 +206,8 @@ export function createAppLab({ getState, save }) {
     ],
     launch: [
       T("Launch ready", "Listo para lanzar"),
-      "Write a pitch and price at least one per-member feature.",
-      "Escribe un lema y pon precio a una función por miembro.",
+      "Write a pitch and price at least one per-user feature.",
+      "Escribe un lema y pon precio a una función por usuario.",
     ],
   };
   function renderQuests() {
@@ -336,7 +336,7 @@ export function createAppLab({ getState, save }) {
       ? a.features
           .map(
             (f, i) =>
-              `<li class="al-feat"><select id="al-fe-${f.id}" data-al-f="e" data-id="${f.id}" aria-label="${T("Emoji", "Emoji")} ${i + 1}">${FEATURE_EMOJI.map((e, k) => `<option value="${k}"${k === f.e ? " selected" : ""}>${e}</option>`).join("")}</select><input id="al-fn-${f.id}" type="text" maxlength="18" value="${esc(f.name)}" placeholder="${T("Feature name", "Nombre de la función")}" data-al-f="name" data-id="${f.id}" aria-label="${T("Feature name", "Nombre de la función")} ${i + 1}"><span class="al-dollar" aria-hidden="true">$</span><input id="al-fp-${f.id}" type="number" min="0" max="99" inputmode="numeric" value="${f.price}" data-al-f="price" data-id="${f.id}" aria-label="${T("Price", "Precio")} ${i + 1}"><select id="al-fk-${f.id}" data-al-f="kind" data-id="${f.id}" aria-label="${T("Charged", "Se cobra")} ${i + 1}"><option value="member"${f.kind === "member" ? " selected" : ""}>${T("per member (x)", "por miembro (x)")}</option><option value="flat"${f.kind === "flat" ? " selected" : ""}>${T("one time", "una sola vez")}</option></select><button type="button" class="secondary small" data-al-del="${f.id}" aria-label="${T("Remove feature", "Quitar función")} ${i + 1}">✕</button></li>`,
+              `<li class="al-feat"><select id="al-fe-${f.id}" data-al-f="e" data-id="${f.id}" aria-label="${T("Emoji", "Emoji")} ${i + 1}">${FEATURE_EMOJI.map((e, k) => `<option value="${k}"${k === f.e ? " selected" : ""}>${e}</option>`).join("")}</select><input id="al-fn-${f.id}" type="text" maxlength="18" value="${esc(f.name)}" placeholder="${T("Feature name", "Nombre de la función")}" data-al-f="name" data-id="${f.id}" aria-label="${T("Feature name", "Nombre de la función")} ${i + 1}"><span class="al-dollar" aria-hidden="true">$</span><input id="al-fp-${f.id}" type="number" min="0" max="99" inputmode="numeric" value="${f.price}" data-al-f="price" data-id="${f.id}" aria-label="${T("Price", "Precio")} ${i + 1}"><select id="al-fk-${f.id}" data-al-f="kind" data-id="${f.id}" aria-label="${T("Charged", "Se cobra")} ${i + 1}"><option value="member"${f.kind === "member" ? " selected" : ""}>${T("per user (x)", "por usuario (x)")}</option><option value="flat"${f.kind === "flat" ? " selected" : ""}>${T("one time", "una sola vez")}</option></select><button type="button" class="secondary small" data-al-del="${f.id}" aria-label="${T("Remove feature", "Quitar función")} ${i + 1}">✕</button></li>`,
           )
           .join("")
       : `<li class="al-empty">${T("Your shop is empty. Tap an idea above to stock it!", "Tu tienda está vacía. ¡Toca una idea para llenarla!")}</li>`;
@@ -366,7 +366,7 @@ export function createAppLab({ getState, save }) {
     const bug = list.length
       ? `<h4>🐛 ${T("Bug hunt", "Caza de errores")}</h4><p class="muted">${T("A teammate simplified your price card three ways. Only one is right. Catch the bugs!", "Un compañero simplificó tu tarjeta de tres formas. Solo una es correcta. ¡Atrapa los errores!")}</p><ul class="al-claims">${list.map((c, i) => `<li class="al-claim"><p class="al-math">${esc(c.claim)}</p>${judged[i] ? `<p class="al-status ${(judged[i] === "ok") === c.ok ? "ok" : "no"}">${(judged[i] === "ok") === c.ok ? "✓" : "✗"} ${esc(c.why)}</p>` : `<div class="al-row"><button type="button" class="secondary small" data-al-judge="${i}:ok">✅ ${T("Correct", "Correcto")}</button><button type="button" class="secondary small" data-al-judge="${i}:bug">🐛 ${T("Bug!", "¡Error!")}</button></div>`}</li>`).join("")}</ul>`
       : "";
-    el.innerHTML = `<h4>🧩 ${T("Combine Crush: like terms", "Combina términos semejantes")}</h4>${crushHTML}<p class="al-bill">${T("With", "Con")} <strong>${a.members}</strong> ${T("members", "miembros")}: <span class="al-math">${rule.a} × ${a.members} + ${rule.b} = $${billAt(rule, a.members)}</span></p>${bug}`;
+    el.innerHTML = `<h4>🧩 ${T("Combine Crush: like terms", "Combina términos semejantes")}</h4>${crushHTML}<p class="al-bill">${T("With", "Con")} <strong>${a.members}</strong> ${T("users", "usuarios")}: <span class="al-math">${rule.a} × ${a.members} + ${rule.b} = $${billAt(rule, a.members)}</span></p>${bug}`;
   }
   function crushClick(i) {
     const t = crush.terms[i];
@@ -436,12 +436,12 @@ export function createAppLab({ getState, save }) {
       ([k, e, en, es]) =>
         `<button type="button" class="al-world" data-al-world="${k}" aria-pressed="${k === world}"><span aria-hidden="true">${e}</span> ${lang() ? es : en}</button>`,
     ).join("");
-    return `<section class="card al" id="al" aria-labelledby="al-h"><h3 id="al-h">🚀 ${T("App Studio: invent your own club app", "Estudio de apps: inventa tu propia app de club")}</h3><p>${T("You are the founder. Name your app, paint its icon, stock the shop and set the prices. Your prices power three math moves: combining like terms, the distributive property and the greatest common factor.", "Eres el fundador. Ponle nombre a tu app, pinta su ícono, llena la tienda y fija los precios. Tus precios activan tres jugadas matemáticas: términos semejantes, propiedad distributiva y máximo común divisor.")}</p>
+    return `<section class="card al" id="al" aria-labelledby="al-h"><h3 id="al-h">🚀 ${T("App Studio: invent your own app", "Estudio de apps: inventa tu propia app")}</h3><p>${T("You are the founder. Name your app, paint its icon, stock the shop and set the prices. Your prices power three math moves: combining like terms, the distributive property and the greatest common factor.", "Eres el fundador. Ponle nombre a tu app, pinta su ícono, llena la tienda y fija los precios. Tus precios activan tres jugadas matemáticas: términos semejantes, propiedad distributiva y máximo común divisor.")}</p>
 <div id="al-quests" class="al-questbar"></div>
 <div class="al-worlds" role="group" aria-label="${T("App Studio worlds", "Mundos del estudio")}">${tabs}</div>
 <div class="al-layout"><div class="al-main">
 <div data-al-panel="design"><h3>🎨 ${T("Design your app", "Diseña tu app")}</h3>
-<h4>1. ${T("What will your app do?", "1. ¿Qué hará tu app?")}</h4><p class="muted">${T("Pick an idea, or invent your own. Your idea fills the shop with matching features, names and pitches.", "Elige una idea o inventa la tuya. Tu idea llena la tienda con funciones, nombres y lemas que combinan.")}</p><div id="al-concepts" class="al-ideas" role="group" aria-label="${T("App ideas", "Ideas de app")}"></div><div class="al-row"><label for="al-own">${T("Or invent your own idea", "O inventa tu propia idea")}</label><input id="al-own" type="text" maxlength="30" autocomplete="off" value="${esc(a.concept && !KITS[a.concept] ? a.concept : "")}" placeholder="${T("a club for…", "un club de…")}" class="al-wide"></div><h4>2. ${T("Name it", "2. Ponle nombre")}</h4>
+<h4>1. ${T("What will your app do?", "1. ¿Qué hará tu app?")}</h4><p class="muted">${T("Pick an idea, or invent your own. Your idea fills the shop with matching features, names and pitches.", "Elige una idea o inventa la tuya. Tu idea llena la tienda con funciones, nombres y lemas que combinan.")}</p><div id="al-concepts" class="al-ideas" role="group" aria-label="${T("App ideas", "Ideas de app")}"></div><div class="al-row"><label for="al-own">${T("Or invent your own idea", "O inventa tu propia idea")}</label><input id="al-own" type="text" maxlength="30" autocomplete="off" value="${esc(a.concept && !KITS[a.concept] ? a.concept : "")}" placeholder="${T("an app that…", "una app que…")}" class="al-wide"></div><h4>2. ${T("Name it", "2. Ponle nombre")}</h4>
 <div class="al-row"><label for="al-name">${T("App name", "Nombre de la app")}</label><input id="al-name" type="text" maxlength="24" value="${esc(a.name)}" autocomplete="off"><button type="button" class="secondary small" data-al-names="1">🎲 ${T("Name ideas", "Ideas de nombre")}</button></div>
 <div class="al-row"><label for="al-pitch">${T("Pitch (one line)", "Lema (una línea)")}</label><input id="al-pitch" type="text" maxlength="70" value="${esc(a.pitch)}" class="al-wide" autocomplete="off"></div>
 <div id="al-pitches" class="al-row" role="group" aria-label="${T("Pitch ideas", "Ideas de lema")}"></div>
@@ -450,11 +450,11 @@ export function createAppLab({ getState, save }) {
 <h4>${T("Paint your icon", "Pinta tu ícono")} <span class="muted">(<span id="al-pixels">0/64</span>)</span></h4><div id="al-palette" class="al-row" role="group" aria-label="${T("Paint colors", "Colores")}"></div>
 <div class="al-row"><button type="button" class="secondary small" data-al-tool="mirror" aria-pressed="${a.mirror}">🪞 ${T("Mirror", "Espejo")}</button><button type="button" class="secondary small" data-al-tool="flip">↔ ${T("Flip", "Voltear")}</button><button type="button" class="secondary small" data-al-tool="surprise">🎲 ${T("Surprise me", "Sorpréndeme")}</button><button type="button" class="secondary small" data-al-tool="undo" disabled>↶ ${T("Undo", "Deshacer")}</button><button type="button" class="secondary small" data-al-tool="clear">🧽 ${T("Clear", "Borrar")}</button></div>
 <div id="al-grid" class="al-grid" role="group" aria-label="${T("Icon canvas, 8 by 8. Arrow keys move, Enter paints.", "Lienzo del ícono, 8 por 8. Flechas para moverte, Enter para pintar.")}"></div></div>
-<div data-al-panel="price" hidden><h3>🧮 ${T("Stock the shop and set prices", "Llena la tienda y fija precios")}</h3><p>${T("Per member means the price repeats for each member, so it has x (members). One time is a flat fee with no x.", "Por miembro significa que el precio se repite por cada miembro, así que lleva x (miembros). Una sola vez es una cuota fija sin x.")}</p><div id="al-ideas" class="al-row"></div><ul id="al-features" class="al-features"></ul><div id="al-derived"></div></div>
+<div data-al-panel="price" hidden><h3>🧮 ${T("Stock the shop and set prices", "Llena la tienda y fija precios")}</h3><p>${T("Per member means the price repeats for each member, so it has x (users). One time is a flat fee with no x.", "Por usuario significa que el precio se repite por cada usuario, así que lleva x (usuarios). Una sola vez es una cuota fija sin x.")}</p><div id="al-ideas" class="al-row"></div><ul id="al-features" class="al-features"></ul><div id="al-derived"></div></div>
 <div data-al-panel="bundle" hidden>${bundle.html()}</div><div data-al-panel="packs" hidden>${packs.html()}</div><div data-al-panel="orders" hidden>${orders.html()}</div>
 <p id="al-status" class="notice" role="status"></p></div>
 <aside class="al-side" aria-label="${T("Phone preview", "Vista previa del teléfono")}"><div id="al-phone" class="al-phone"></div><div class="al-row al-ptabs" role="group" aria-label="${T("Phone screens", "Pantallas")}"><button type="button" class="secondary small" data-al-ptab="0" aria-pressed="true">${T("Home", "Inicio")}</button><button type="button" class="secondary small" data-al-ptab="1" aria-pressed="false">${T("Shop", "Tienda")}</button><button type="button" class="secondary small" data-al-ptab="2" aria-pressed="false">${T("Bill", "Cuenta")}</button></div>
-<div class="al-members"><label for="al-members">${T("Members (x):", "Miembros (x):")} <strong id="al-members-out">${a.members}</strong></label><input id="al-members" type="range" min="1" max="40" value="${a.members}"></div>
+<div class="al-members"><label for="al-members">${T("Users (x):", "Usuarios (x):")} <strong id="al-members-out">${a.members}</strong></label><input id="al-members" type="range" min="1" max="40" value="${a.members}"></div>
 <button type="button" data-al-poster="1">⬇ ${T("Save app poster", "Guardar póster")}</button></aside></div></section>`;
   }
 

@@ -1,9 +1,9 @@
 /**
  * App Lab model for the App Pricing Engine mission (unit-6-b). Pure; no DOM, no eval.
- * Students invent a fictional club app (name, colors, mascot, pixel icon) and price its features.
+ * Students invent a fictional app (name, colors, mascot, pixel icon) and price its features.
  * Prices are whole numbers, so every product, sum and greatest common factor is exact integer math.
  *
- * A feature is priced per member (a term with x, where x = number of members) or as a flat fee
+ * A feature is priced per user (a term with x, where x = number of users) or as a flat fee
  * (a constant). That one choice carries the unit's three ideas:
  *   combining like terms   3x + 4x + 6 + 2 = 7x + 8
  *   distributive property  n(3x + 4) = 3n·x + 4n
@@ -43,12 +43,12 @@ export const KITS = {
   "Study planner": { icon: "📚", es: "Planificador de estudio", blurb: "Plan homework, quizzes and goals.", blurbEs: "Planea tareas, exámenes y metas.", theme: 4, mascot: 4, names: ["Study Squad", "Brain Boost", "Goal Getter", "Quiz Quest"], pitches: ["Plan it. Learn it. Own it.", "Homework, handled.", "Study smarter with your crew."], features: [[8, "Smart reminders", "member", 2], [16, "Flashcard packs", "member", 4], [5, "Goal badges", "member", 1], [1, "Focus music", "member", 3], [17, "Calendar sync", "flat", 3], [12, "Homework vault", "flat", 5]] },
   "Garden tracker": { icon: "🌱", es: "Diario de jardín", blurb: "Track plants, water and sunshine.", blurbEs: "Sigue plantas, agua y sol.", theme: 5, mascot: 10, names: ["Sprout Spot", "Green Thumbs", "Bloom Buddy", "Seed Squad"], pitches: ["Watch your garden grow.", "Every plant gets a plan.", "Grow together."], features: [[8, "Plant alerts", "member", 2], [10, "Photo diary", "member", 3], [15, "Plant doctor", "member", 4], [3, "Garden badges", "member", 1], [18, "Seed swap", "flat", 4], [7, "Weather pack", "flat", 3]] },
   "Team organizer": { icon: "📅", es: "Organizador de equipo", blurb: "Run practices, chores and events.", blurbEs: "Organiza prácticas, tareas y eventos.", theme: 7, mascot: 5, names: ["Team Hub", "Crew Control", "Squad Planner", "Game Plan"], pitches: ["One plan for the whole team.", "No more missed practice.", "Everyone knows the plan."], features: [[9, "Group chat", "member", 2], [4, "Task board", "member", 3], [5, "Team badges", "member", 1], [1, "Cheer sounds", "member", 1], [17, "Shared calendar", "flat", 5], [12, "Safe mode", "flat", 6]] },
-  "Pet care club": { icon: "🐾", es: "Club de mascotas", blurb: "Care for pets and share the fun.", blurbEs: "Cuida mascotas y comparte la diversión.", theme: 1, mascot: 13, names: ["Paw Pals", "Pet Posse", "Fur Friends", "Treat Tracker"], pitches: ["Happy pets, happy club.", "Care for every critter.", "Paws up for fun."], features: [[8, "Feeding alerts", "member", 2], [10, "Pet photo album", "member", 3], [14, "Treat tracker", "member", 1], [15, "Trick lessons", "member", 4], [12, "Vet notes", "flat", 6], [3, "Pet badge", "flat", 2]] },
+  "Pet care": { icon: "🐾", es: "Cuidado de mascotas", blurb: "Care for pets and share the fun.", blurbEs: "Cuida mascotas y comparte la diversión.", theme: 1, mascot: 13, names: ["Paw Pals", "Pet Posse", "Fur Friends", "Treat Tracker"], pitches: ["Happy pets, happy owners.", "Care for every critter.", "Paws up for fun."], features: [[8, "Feeding alerts", "member", 2], [10, "Pet photo album", "member", 3], [14, "Treat tracker", "member", 1], [15, "Trick lessons", "member", 4], [12, "Vet notes", "flat", 6], [3, "Pet badge", "flat", 2]] },
   "Music mixer": { icon: "🎧", es: "Mezclador de música", blurb: "Remix beats and share playlists.", blurbEs: "Remezcla ritmos y comparte listas.", theme: 3, mascot: 1, names: ["Beat Box", "Remix Rush", "Sound Squad", "Mix Master"], pitches: ["Make it. Mix it. Share it.", "Your beat, your crew.", "Turn it up together."], features: [[1, "Beat library", "member", 4], [11, "Remix pack", "member", 3], [15, "Sound effects", "member", 2], [13, "Studio mode", "flat", 8], [9, "Playlist share", "flat", 2], [5, "Gold record", "flat", 5]] },
   "Sneaker swap": { icon: "👟", es: "Intercambio de tenis", blurb: "Trade and show off kicks.", blurbEs: "Intercambia y presume tus tenis.", theme: 1, mascot: 15, names: ["Kick Swap", "Sole Mates", "Lace Up", "Shoe Crew"], pitches: ["Swap kicks, make friends.", "Fresh pairs for everyone.", "Step up your swap."], features: [[4, "Size matcher", "member", 2], [9, "Swap chat", "member", 1], [3, "Shine badges", "member", 2], [19, "Rare drops", "member", 5], [10, "Photo vault", "flat", 2], [12, "Trade protection", "flat", 6]] },
-  "Game night": { icon: "🎮", es: "Noche de juegos", blurb: "Host games with friends.", blurbEs: "Organiza juegos con amigos.", theme: 2, mascot: 6, names: ["Game Night Go", "Party Pixel", "Level Up Lounge", "Controller Club"], pitches: ["Game night, every night.", "Pick a game. Play together.", "Winning is better with friends."], features: [[2, "Party games", "member", 4], [0, "Avatar skins", "member", 3], [9, "Voice chat", "member", 2], [13, "Power-ups", "member", 5], [5, "Scoreboard", "flat", 3], [14, "Snack mode", "flat", 4]] },
+  "Game night": { icon: "🎮", es: "Noche de juegos", blurb: "Host games with friends.", blurbEs: "Organiza juegos con amigos.", theme: 2, mascot: 6, names: ["Game Night Go", "Party Pixel", "Level Up Lounge", "Controller Crew"], pitches: ["Game night, every night.", "Pick a game. Play together.", "Winning is better with friends."], features: [[2, "Party games", "member", 4], [0, "Avatar skins", "member", 3], [9, "Voice chat", "member", 2], [13, "Power-ups", "member", 5], [5, "Scoreboard", "flat", 3], [14, "Snack mode", "flat", 4]] },
   "Art studio": { icon: "🎨", es: "Estudio de arte", blurb: "Draw, color and show your art.", blurbEs: "Dibuja, colorea y muestra tu arte.", theme: 2, mascot: 2, names: ["Color Cove", "Doodle Den", "Brush Bash", "Sketch Squad"], pitches: ["Make something amazing.", "Your art, your gallery.", "Color outside the lines."], features: [[0, "Brush pack", "member", 3], [7, "Color magic", "member", 2], [3, "Sticker sheet", "member", 1], [19, "Gem frames", "member", 4], [10, "Gallery wall", "flat", 5], [16, "Studio guide", "flat", 6]] },
-  "Space explorers": { icon: "🚀", es: "Exploradores del espacio", blurb: "Chart stars and plan missions.", blurbEs: "Traza estrellas y planea misiones.", theme: 7, mascot: 7, names: ["Star Scouts", "Orbit Club", "Moon Mission", "Cosmic Crew"], pitches: ["Explore beyond the sky.", "Mission control for kids.", "To the stars, together."], features: [[7, "Star maps", "member", 3], [13, "Rocket skins", "member", 4], [9, "Alien chat", "member", 2], [19, "Moon rocks", "member", 5], [17, "Mission log", "flat", 4], [12, "Shield mode", "flat", 6]] },
+  "Space explorers": { icon: "🚀", es: "Exploradores del espacio", blurb: "Chart stars and plan missions.", blurbEs: "Traza estrellas y planea misiones.", theme: 7, mascot: 7, names: ["Star Scouts", "Orbit Pass", "Moon Mission", "Cosmic Crew"], pitches: ["Explore beyond the sky.", "Mission control for kids.", "To the stars, together."], features: [[7, "Star maps", "member", 3], [13, "Rocket skins", "member", 4], [9, "Alien chat", "member", 2], [19, "Moon rocks", "member", 5], [17, "Mission log", "flat", 4], [12, "Shield mode", "flat", 6]] },
 };
 export const CONCEPTS = Object.keys(KITS);
 /** One-tap feature ideas: [emoji index, name, kind, price]. */
@@ -64,7 +64,7 @@ export const IDEAS = [
 ];
 /** The kit for a concept, or a generic one when the student invents their own idea. */
 export const kitFor = (concept) =>
-  KITS[concept] || { icon: "💡", names: null, pitches: ["Prices that always add up.", "Built by me, for my club.", "The club app everyone joins."], features: IDEAS };
+  KITS[concept] || { icon: "💡", names: null, pitches: ["Prices that always add up.", "Built by me, for you.", "The app everyone wants."], features: IDEAS };
 const SYMBOL = { member: "x", flat: "" };
 
 const int = (v, lo, hi, d) => {
@@ -225,7 +225,7 @@ export function claims(app) {
   const wrongs = [];
   wrongs.push({
     claim: `${list} = ${rule.a + rule.b}x`,
-    why: `That folds the flat fees into the x-term. Flat fees (${flats.map(featureText).join(", ")}) have no x, so they are not like terms with the per-member prices.`,
+    why: `That folds the flat fees into the x-term. Flat fees (${flats.map(featureText).join(", ")}) have no x, so they are not like terms with the per-user prices.`,
   });
   const prod = members.reduce((p, f) => p * f.price, 1);
   const sum = members.reduce((s, f) => s + f.price, 0);
@@ -254,7 +254,7 @@ export function orderFor(app, seed) {
     const total = n * at(bundle.terms);
     return {
       kind: "bundle",
-      prompt: `A club of ${m} members buys ${n} ${bundle.A.name || "item"} + ${bundle.B.name || "item"} bundles. Each bundle costs ${sumText(bundle.terms)} at x = ${m}.`,
+      prompt: `${m} users buy ${n} ${bundle.A.name || "item"} + ${bundle.B.name || "item"} bundles. Each bundle costs ${sumText(bundle.terms)} at x = ${m}.`,
       expression: `${n}(${sumText(bundle.terms)})`,
       steps: [`Per bundle at x = ${m}: ${at(bundle.terms)}`, `${n} bundles: ${n} × ${at(bundle.terms)} = ${total}`],
       answer: total,
@@ -264,7 +264,7 @@ export function orderFor(app, seed) {
   }
   return {
     kind: "join",
-    prompt: `${m} friends join your club. Every feature is on. What is the bill?`,
+    prompt: `${m} friends download your app. Every feature is on. What is the bill?`,
     expression: ruleText(rule),
     steps: [`${ruleText(rule)} at x = ${m}`, `${rule.a} × ${m} + ${rule.b} = ${billAt(rule, m)}`],
     answer: billAt(rule, m),
@@ -307,13 +307,13 @@ export function posterSVG(app) {
   const pack = packModel(app.pack.p, app.pack.q);
   const card = factorCard(rule);
   const rows = [
-    ["Price rule", `${ruleText(rule)}  (x = members)`],
+    ["Price rule", `${ruleText(rule)}  (x = users)`],
     bundle ? ["Bundle deal", `${bundle.grouped} = ${bundle.expanded}`] : null,
     pack.g > 1 ? ["Gift packs", pack.factored] : null,
     card?.text ? ["Factored card", card.text] : null,
   ].filter(Boolean);
   const feats = app.features
-    .map((f, i) => `<text x="60" y="${470 + i * 30}" font-size="20" fill="#fff">${FEATURE_EMOJI[f.e]} ${esc(f.name || "Feature")} · $${featureText(f)}${f.kind === "member" ? " each member" : " one time"}</text>`)
+    .map((f, i) => `<text x="60" y="${470 + i * 30}" font-size="20" fill="#fff">${FEATURE_EMOJI[f.e]} ${esc(f.name || "Feature")} · $${featureText(f)}${f.kind === "member" ? " each user" : " one time"}</text>`)
     .join("");
   const cardRows = rows
     .map(([k, v], i) => `<text x="60" y="${740 + i * 44}" font-size="15" fill="#fff" opacity=".8">${esc(k)}</text><text x="60" y="${762 + i * 44}" font-size="22" font-weight="700" fill="#fff">${esc(v)}</text>`)
@@ -335,8 +335,8 @@ export function appReport(app) {
     for (let r = 0; r < ICON_SIZE; r++) lines.push(`  ${[...app.icon.slice(r * ICON_SIZE, r * ICON_SIZE + ICON_SIZE)].map((c) => (c === "0" ? "." : c)).join(" ")}`);
   }
   if (app.features.length) {
-    lines.push("Features and prices (x = number of members):");
-    for (const f of app.features) lines.push(`  ${FEATURE_EMOJI[f.e]} ${f.name || "feature"}: ${featureText(f)} (${f.kind === "member" ? "per member" : "one-time fee"})`);
+    lines.push("Features and prices (x = number of users):");
+    for (const f of app.features) lines.push(`  ${FEATURE_EMOJI[f.e]} ${f.name || "feature"}: ${featureText(f)} (${f.kind === "member" ? "per user" : "one-time fee"})`);
     lines.push(`Combined price rule: ${ruleText(rule)}`);
     const card = factorCard(rule);
     if (card?.text) lines.push(`Factored by the GCF: ${card.text}`);

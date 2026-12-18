@@ -200,8 +200,8 @@ export function createPacks(ctx) {
     const card = factorCard(rule);
     const cardBody = !card
       ? T(
-          "Add a per-member feature and a one-time fee in Price to factor your price card.",
-          "Agrega una función por miembro y una cuota única en Precio para factorizar tu tarjeta de precios.",
+          "Add a per-user feature and a one-time fee in Price to factor your price card.",
+          "Agrega una función por usuario y una cuota única en Precio para factorizar tu tarjeta de precios.",
         )
       : card.g === 1
         ? T(
@@ -284,12 +284,12 @@ export function createOrders(ctx) {
       wrong >= 2
         ? `<ol class="al-steps">${o.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`
         : wrong === 1
-          ? `<p class="muted">${T("Hint: swap x for the number of members, multiply first, then add.", "Pista: cambia x por el número de miembros, multiplica primero y luego suma.")}</p>`
+          ? `<p class="muted">${T("Hint: swap x for the number of users, multiply first, then add.", "Pista: cambia x por el número de usuarios, multiplica primero y luego suma.")}</p>`
           : "";
     return `<div class="al-order"><div class="al-cust" aria-hidden="true">${CUSTOMERS[seed % CUSTOMERS.length]}</div><div class="al-bubble"><p><strong>${esc(o.prompt)}</strong></p><p class="al-math">${esc(o.expression)}</p></div></div>
 <form class="al-row" data-al-form="serve" novalidate><label for="al-ans">${T("Total price", "Precio total")}</label><input id="al-ans" type="number" inputmode="numeric" autocomplete="off"><button type="submit">${T("Serve order", "Servir pedido")}</button><button type="button" class="secondary" data-al-next="1">${T("Next customer", "Siguiente cliente")}</button></form>
 <p class="al-status ${feedback.startsWith("🎉") ? "ok" : feedback ? "no" : ""}" role="status">${esc(feedback)}</p>${hint}<p class="muted">${T("Orders served", "Pedidos servidos")}: <strong>${served}</strong></p>
-<h4>🚀 ${T("Launch Day", "Día de lanzamiento")}</h4><p class="muted">${T(`Watch ${app.members} members join your app one at a time. The price rule ${ruleText(rule)} decides the bill at every step.`, `Mira cómo ${app.members} miembros se unen a tu app uno por uno. La regla ${ruleText(rule)} decide la cuenta en cada paso.`)}</p>
+<h4>🚀 ${T("Launch Day", "Día de lanzamiento")}</h4><p class="muted">${T(`Watch ${app.members} users join your app one at a time. The price rule ${ruleText(rule)} decides the bill at every step.`, `Mira cómo ${app.members} usuarios se unen a tu app uno por uno. La regla ${ruleText(rule)} decide la cuenta en cada paso.`)}</p>
 <div class="al-row"><button type="button" data-al-launch="1">🚀 ${T("Launch!", "¡Lanzar!")}</button></div><div class="al-launch" aria-hidden="true"><div class="al-bar"><span id="al-bar"></span></div><p id="al-tick" class="al-big al-math"></p></div><p id="al-launch-done" class="al-status ok" role="status"></p>`;
   }
   function launch() {
@@ -309,8 +309,8 @@ export function createOrders(ctx) {
       if (k >= m) {
         clearInterval(timer);
         done.textContent = T(
-          `🎉 Launch day! ${m} members joined and the bill is ${rule.a} × ${m} + ${rule.b} = $${billAt(rule, m)}.`,
-          `🎉 ¡Día de lanzamiento! Se unieron ${m} miembros y la cuenta es ${rule.a} × ${m} + ${rule.b} = $${billAt(rule, m)}.`,
+          `🎉 Launch day! ${m} users joined and the bill is ${rule.a} × ${m} + ${rule.b} = $${billAt(rule, m)}.`,
+          `🎉 ¡Día de lanzamiento! Se unieron ${m} usuarios y la cuenta es ${rule.a} × ${m} + ${rule.b} = $${billAt(rule, m)}.`,
         );
       }
     };
