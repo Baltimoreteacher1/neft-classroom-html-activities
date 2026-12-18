@@ -128,7 +128,7 @@ export function createBundle(ctx) {
   }
   return {
     html: () =>
-      `<h3>🎁 ${T("Bundle Builder", "Constructor de paquetes")}</h3><p>${T("A bundle deal is the distributive property in real life: n(a + b) = na + nb. Pick two features and watch the area model split.", "Una oferta de paquetes es la propiedad distributiva en la vida real: n(a + b) = na + nb. Elige dos funciones y mira cómo se divide el modelo de área.")}</p><p class="al-link">📱 ${T("On your phone: the Shop screen lists this deal and its price.", "En tu teléfono: la pantalla Tienda muestra esta oferta y su precio.")}</p><div id="al-bundle"></div>`,
+      `<h3>🎁 ${T("Bundle Builder", "Constructor de paquetes")}</h3><p>${T("A bundle deal is the distributive property: n(a + b) = na + nb. Pick two features and watch it split.", "Una oferta es la propiedad distributiva: n(a + b) = na + nb. Elige dos funciones y mira cómo se divide.")}</p><p class="al-link">📱 ${T("On your phone: the Shop screen lists this deal and its price.", "En tu teléfono: la pantalla Tienda muestra esta oferta y su precio.")}</p><div id="al-bundle"></div>`,
     render: (host) => (host.querySelector("#al-bundle").innerHTML = body()),
     click(e) {
       const s = e.target.closest("[data-al-bstep]");
@@ -236,7 +236,7 @@ ${app.features.length >= 2 ? `<div class="al-row"><button type="button" class="s
   }
   return {
     html: () =>
-      `<h3>📦 ${T("Gift Pack Factory", "Fábrica de paquetes")}</h3><p>${T("Launch gift! Split two quantities into the most identical packs possible. The greatest common factor tells you how many.", "¡Regalo de lanzamiento! Divide dos cantidades en la mayor cantidad posible de paquetes idénticos. El máximo común divisor te dice cuántos.")}</p><p class="al-link">📱 ${T("On your phone: the Home screen shows your launch gift and your factored price card.", "En tu teléfono: la pantalla Inicio muestra tu regalo de lanzamiento y tu tarjeta de precios factorizada.")}</p><div id="al-packs"></div>`,
+      `<h3>📦 ${T("Gift Pack Factory", "Fábrica de paquetes")}</h3><p>${T("Launch gift! Make as many matching gift packs as you can. The greatest common factor tells you how many.", "¡Regalo de lanzamiento! Haz tantos paquetes iguales como puedas. El máximo común divisor te dice cuántos.")}</p><p class="al-link">📱 ${T("On your phone: the Home screen shows your launch gift and your factored price card.", "En tu teléfono: la pantalla Inicio muestra tu regalo de lanzamiento y tu tarjeta de precios factorizada.")}</p><div id="al-packs"></div>`,
     render: (host) => (host.querySelector("#al-packs").innerHTML = body()),
     click(e) {
       if (e.target.closest("[data-al-usefeat]")) {
