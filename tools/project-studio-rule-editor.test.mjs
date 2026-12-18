@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { hiddenAnswers, isHidden } from "../curriculum/projects/studio/answer-guard.mjs";
+import { cleanApp } from "../curriculum/projects/studio/app-lab.mjs";
 import { addCheckpoint, cleanCheckpoints } from "../curriculum/projects/studio/checkpoints.mjs";
 import { DESIGNERS } from "../curriculum/projects/studio/designers.mjs";
 import { model } from "../curriculum/projects/studio/math.mjs";
@@ -241,7 +242,7 @@ test("clean, checkpoint round trip and report never print a Test answer", () => 
       inputs: ["1", "1", "bad", "-2"],
       view: "b",
     }),
-    { a: ["x", "3"], b: [], inputs: ["1", "-2"], view: "b" },
+    { a: ["x", "3"], b: [], inputs: ["1", "-2"], view: "b", app: cleanApp(null) },
   );
   assert.deepEqual(cleanRules(null).a, []);
   const p = PROJECTS.find((x) => x.id === "unit-6-b");

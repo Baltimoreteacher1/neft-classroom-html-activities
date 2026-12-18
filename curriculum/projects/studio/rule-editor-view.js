@@ -430,7 +430,7 @@ export function createRuleEditor({ project, getState, save, announce, values }) 
     if (name === "undo" || name === "redo") {
       const next = name === "undo" ? history.undo() : history.redo();
       if (!next) return;
-      getState().workbench.rules = cleanRules(next);
+      getState().workbench.rules = { ...cleanRules(next), app: data().app };
       cursor = null;
       save();
       render();

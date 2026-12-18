@@ -12,12 +12,38 @@ import { createLockStudio } from "./lock-studio-view.js";
 import { createRuleEditor } from "./rule-editor-view.js";
 import { createPercentShop } from "./percent-shop-view.js";
 import { createRatioLab } from "./ratio-lab-view.js";
+import { createAppLab } from "./app-lab-view.js";
+
+/** The App Pricing Engine mission gets the App Lab on top of the rule editor; both share workbench.rules. */
+function createAppStudio(ctx) {
+  const lab = createAppLab(ctx);
+  const rules = createRuleEditor(ctx);
+  return {
+    html: () => lab.html() + rules.html(),
+    render() {
+      lab.render();
+      rules.render();
+    },
+    attach(section) {
+      lab.attach(section);
+      rules.attach(section);
+    },
+    detach() {
+      lab.detach();
+      rules.detach();
+    },
+    restored(data) {
+      rules.restored(data);
+      lab.restored();
+    },
+  };
+}
 
 export const DESIGNER_VIEWS = {
   area: createFloorDesigner,
   coordinates: createMapDesigner,
   division: createSupplyDesigner,
-  expressions: createRuleEditor,
+  expressions: (ctx) => (ctx.project.id === "unit-6-b" ? createAppStudio(ctx) : createRuleEditor(ctx)),
   equations: createLockStudio,
   percent: createPercentShop,
   ratio: createRatioLab,

@@ -8,6 +8,7 @@
  * Stored under `workbench.rules` as { a: tiles, b: tiles, inputs: number strings, view: "a"|"b" }.
  */
 import { add, eq, frac, mul, neg, parse, show, sub } from "./exact.mjs";
+import { appReport, cleanApp } from "./app-lab.mjs";
 
 export const MAX_TILES = 40;
 export const MAX_INPUTS = 8;
@@ -31,7 +32,7 @@ export function cleanRules(raw) {
   const inputs = Array.isArray(raw?.inputs)
     ? raw.inputs.map((s) => inputValue(s)).filter(Boolean).slice(0, MAX_INPUTS)
     : ["0", "1", "10"];
-  return { a: tiles(raw?.a), b: tiles(raw?.b), inputs: [...new Set(inputs)], view: raw?.view === "b" ? "b" : "a" };
+  return { a: tiles(raw?.a), b: tiles(raw?.b), inputs: [...new Set(inputs)], view: raw?.view === "b" ? "b" : "a", app: cleanApp(raw?.app) };
 }
 /** Test-bench inputs may be negative; same number rules as the Studio. */
 export function inputValue(raw) {
@@ -244,10 +245,10 @@ export const missionTiles = (v) => [String(v.a), "(", "x", "+", String(v.b), ")"
  * built and decided (rules, chosen inputs, verdicts), never a computed output, coefficient or constant.
  */
 export function rulesReport(data, values) {
-  const lines = [];
+  const lines = [...(data.app ? appReport(data.app) : [])];
   const pa = data.a.length ? parseRule(data.a) : null;
   const pb = data.b.length ? parseRule(data.b) : null;
-  if (!pa && !pb) return [];
+  if (!pa && !pb) return lines;
   lines.push("RULE EDITOR");
   if (pa) lines.push(`Rule A: ${ruleText(data.a)}${pa.ok ? "" : " (not finished)"}`);
   if (pb) lines.push(`Rule B: ${ruleText(data.b)}${pb.ok ? "" : " (not finished)"}`);
