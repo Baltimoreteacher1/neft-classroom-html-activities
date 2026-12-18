@@ -7,7 +7,7 @@ import { diagnose, feedbackText, hasV2 } from "./feedback.mjs";
 import { attachExtras, checkpointReport, createWorkbench } from "./workbench.js";
 import { mountCompletion } from "./completion-ui.mjs";
 import { OPEN_CHOICE_PROJECTS, SPARKS, appOf, brainstormHTML } from "./brainstorm.mjs";
-import { TWISTS, applyTwist, billAt, ruleText, rulesOf } from "./app-lab.mjs";
+import { TWISTS, applyTwist, billAt, bundleModel, ruleText, rulesOf, sumText, termOf } from "./app-lab.mjs";
 import {
   decideInstruction,
   readInstructionalEvidence,
@@ -287,6 +287,18 @@ function comparison(p) {
       "",
     )}</tbody></table></div>${comparable ? `<details open><summary>Compare checked outcomes</summary><div class="table-scroll"><table><caption>Use two of these outcomes in your explanation</caption><thead><tr><th scope="col">Math check</th><th scope="col">First</th><th scope="col">Current</th></tr></thead><tbody>${old.checks.map((q, i) => `<tr><th scope="row">${esc(q.unit || q.id)} · check ${i + 1}</th><td>${format(q.answer)}</td><td>${format(p.m.checks[i].answer)}</td></tr>`).join("")}</tbody></table></div></details>` : '<p class="notice">Recheck all current answers in Test to reveal the outcome comparison.</p>'}`;
 }
+function algebraHTML(a) {
+  const terms = a.features.map(termOf);
+  const rule = rulesOf(a);
+  const bm = bundleModel(a);
+  const like = terms.length
+    ? `<div class="al-link"><strong>Combine like terms.</strong> Add the x-terms together and the plain numbers together.<br><span class="al-math">${esc(sumText(terms))} = ${esc(ruleText(rule))}</span></div>`
+    : "";
+  const dist = bm
+    ? `<div class="al-link"><strong>Distributive property.</strong> Your bundle deal charges ${bm.n} copies of two features. Multiply each part, then combine.<br><span class="al-math">${esc(bm.grouped)} = ${esc(bm.distributed)} = ${esc(bm.expanded)}${bm.combined !== bm.expanded ? ` = ${esc(bm.combined)}` : ""}</span><br>With ${bm.members} users both ways cost $${bm.groupedAt}.</div>`
+    : '<p class="muted">Pick two features in the Bundle tab of your app to see the distributive property here.</p>';
+  return `${like}${dist}`;
+}
 function reviseAppHTML(p) {
   const base = state.baseline;
   const step = (n, t) => `<h4 class="rv-step"><span aria-hidden="true">${n}</span> ${t}</h4>`;
@@ -303,7 +315,8 @@ function reviseAppHTML(p) {
       const b = billOf(appOf(state));
       out += `${step(3, "Compare Version 1 and Version 2")}<div class="table-scroll"><table><caption>Your app's bill</caption><thead><tr><th scope="col"></th><th scope="col">Version 1</th><th scope="col">Version 2</th></tr></thead><tbody><tr><th scope="row">Price rule</th><td>${esc(a.rule)}</td><td>${esc(b.rule)}</td></tr><tr><th scope="row">Users</th><td>${a.users}</td><td>${b.users}</td></tr><tr><th scope="row">Bill</th><td>$${a.bill}</td><td>$${b.bill}</td></tr><tr><th scope="row">Change</th><td colspan="2"><strong>${b.bill - a.bill >= 0 ? "+" : "−"}$${Math.abs(b.bill - a.bill)}</strong></td></tr></tbody></table></div>`;
     }
-    out += `${step(4, "Explain what happened")}${textField("critique", "What changed from Version 1 to Version 2, and which number shows it?", state.critique, "Use both bills in your answer.")}${frame("My bill changed from $___ to $___ because ___.")}${textField("revision", "What does your price rule leave out? Name one real-world thing.", state.revision, "Think about real users: sales, free trials, people who quit.")}${frame("My rule assumes ___. In real life, ___ could change the bill.")}`;
+    out += `${step(4, "Show the algebra for Version 2")}${algebraHTML(appOf(state))}`;
+    out += `${step(5, "Explain what happened")}${textField("critique", "What changed from Version 1 to Version 2, and which number shows it?", state.critique, "Use both bills in your answer.")}${frame("My bill changed from $___ to $___ because ___.")}${textField("revision", "What does your price rule leave out? Name one real-world thing.", state.revision, "Think about real users: sales, free trials, people who quit.")}${frame("My rule assumes ___. In real life, ___ could change the bill.")}`;
   }
   return `${out}</section>`;
 }
