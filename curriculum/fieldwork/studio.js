@@ -97,6 +97,8 @@ export function studio(root, games, validate, play, exit) {
   const file = put(bank, "input");
   file.type = "file";
   file.hidden = true;
+  file.style.display = "none";
+  file.setAttribute("aria-label", "Import game file");
   file.accept = ".json,application/json";
   button(tools, "Import JSON", () => file.click());
   const message = put(bank, "p");

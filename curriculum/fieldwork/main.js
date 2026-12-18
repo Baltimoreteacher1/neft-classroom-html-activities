@@ -311,7 +311,7 @@ function draw(msg = "", focus = true) {
       ? btn("studio", "Back to editor")
       : games !== bank
         ? btn("reset", "Main island")
-        : row(btn("book", d.active.length + " active trails") + btn("family", "My progress"))) +
+        : row(btn("book", d.active.length + (d.active.length === 1 ? " active trail" : " active trails")) + btn("family", "My progress"))) +
     "</div>" +
     (screen === "map"
       ? home()
