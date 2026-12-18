@@ -5831,6 +5831,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/fieldwork/",
+    title: "Fieldwork • Island expeditions",
+    category: "Hub",
+    unit: null,
+  },
+  {
     path: "/curriculum/find/",
     title: "Find a resource — EduWonderLab Grade 6 Math",
     category: "Hub",
