@@ -652,7 +652,8 @@ export function createAppLab({ getState, save }) {
       orders.destroy();
       host = null;
     },
-    restored() {
+    restored(data) {
+      if (data) getState().workbench.rules = cleanRules(data);
       iconUndo = [];
       crush.sig = "";
       render();
