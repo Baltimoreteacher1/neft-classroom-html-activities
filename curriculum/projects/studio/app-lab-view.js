@@ -11,36 +11,26 @@ import {
   KITS,
   kitFor,
   FEATURE_EMOJI,
-  ICON_SIZE,
   IDEAS,
   MASCOTS,
   MAX_FEATURES,
-  PIXELS,
   THEMES,
   billAt,
   bundleModel,
   factorCard,
   packModel,
-  claims,
   cleanApp,
+  designFor,
   featureText,
-  flipIcon,
-  iconRects,
-  mirrorOf,
-  paint,
-  paintedCount,
-  posterSVG,
   quests,
   rankOf,
   ruleText,
   rulesOf,
-  slug,
-  surpriseIcon,
   termOf,
   termText,
 } from "./app-lab.mjs";
 import { cleanRules } from "./rule-engine.mjs";
-import { createBundle, createOrders, createPacks } from "./app-lab-math-view.js";
+import { createBundle, createPacks } from "./app-lab-math-view.js";
 
 const ADJ = [
   "Turbo",
@@ -60,19 +50,14 @@ const WORLDS = [
   ["design", "🎨", "Design", "Diseño"],
   ["price", "🧮", "Price", "Precio"],
   ["bundle", "🎁", "Bundle", "Paquete"],
-  ["packs", "📦", "Packs", "Cajas"],
-  ["orders", "🛎️", "Orders", "Pedidos"],
+  ["packs", "📦", "Gifts", "Regalos"],
 ];
 
 export function createAppLab({ getState, save }) {
   let host = null;
   let world = "design";
   let ptab = 0;
-  let pen = 1;
-  let painting = false;
-  let iconUndo = [];
   let crush = { sig: "", terms: [], pick: null, msg: "" };
-  let judged = {};
   let seenDone = null;
   const lang = () => (getState().lang === "es" ? 1 : 0);
   const T = (en, es) => (lang() ? es : en);
@@ -111,10 +96,20 @@ export function createAppLab({ getState, save }) {
       if (caret) next.setSelectionRange?.(...caret);
     }
   }
+function syncDesign() {
+    const st = getState();
+    const next = designFor(app());
+    if (!next) return;
+    const same = Object.keys(next).every((k) => String(st.design[k]) === String(next[k]));
+    if (same) return;
+    st.design = { ...st.design, ...next };
+    st.checked = {};
+  }
   function mutate(fn, scope = "all") {
     const r = rules();
     fn(r.app);
     r.app = cleanApp(r.app);
+    syncDesign();
     save();
     keepFocus(() => {
       renderPhone();
@@ -125,8 +120,7 @@ export function createAppLab({ getState, save }) {
   const ctx = { app, mutate, T, announce, host: () => host };
   const bundle = createBundle(ctx);
   const packs = createPacks(ctx);
-  const orders = createOrders(ctx);
-  const MATH = { bundle, packs, orders };
+  const MATH = { bundle, packs };
 
   /* -------------------------------------------------------------- phone */
   function phoneSVG() {
@@ -150,7 +144,7 @@ export function createAppLab({ getState, save }) {
         (lines[lines.length - 1] + w).length > 26
           ? lines.push(`${w} `)
           : (lines[lines.length - 1] += `${w} `);
-      body = `${head(200)}<rect x="88" y="38" width="84" height="84" rx="20" fill="#fff"/>${iconRects(a.icon, 94, 44, 72)}<text x="204" y="74" font-size="30" text-anchor="middle">${MASCOTS[a.mascot]}</text><text x="130" y="152" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">${esc(clip(a.name || T("Your App", "Tu app"), 18))}</text>${lines
+      body = `${head(200)}<rect x="88" y="38" width="84" height="84" rx="20" fill="#fff"/><text x="130" y="98" font-size="52" text-anchor="middle">${MASCOTS[a.mascot]}</text><text x="130" y="152" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">${esc(clip(a.name || T("Your App", "Tu app"), 18))}</text>${lines
         .slice(0, 2)
         .map(
           (l, i) =>
@@ -253,11 +247,8 @@ export function createAppLab({ getState, save }) {
     const a = app();
     $("#al-concepts").innerHTML = CONCEPTS.map((c) => {
       const k = KITS[c];
-      return `<button type="button" class="al-idea" data-al-concept="${esc(c)}" aria-pressed="${a.concept === c}"><span class="al-idea-e" aria-hidden="true">${k.icon}</span><strong>${esc(lang() ? k.es : c)}</strong><span>${esc(lang() ? k.blurbEs : k.blurb)}</span></button>`;
+      return `<button type="button" class="secondary small al-chip" data-al-concept="${esc(c)}" aria-pressed="${a.concept === c}">${k.icon} ${esc(lang() ? k.es : c)}</button>`;
     }).join("");
-    $("#al-pitches").innerHTML = kitFor(a.concept)
-      .pitches.map((p, i) => `<button type="button" class="secondary small" data-al-pitch="${i}">${esc(p)}</button>`)
-      .join("");
     $("#al-themes").innerHTML = THEMES.map(
       ([n, hex], i) =>
         `<button type="button" class="al-swatch" data-al-theme="${i}" style="background:${hex}" aria-label="${esc(n)}" aria-pressed="${a.color === i}"></button>`,
@@ -266,79 +257,7 @@ export function createAppLab({ getState, save }) {
       (e, i) =>
         `<button type="button" class="al-mascot" data-al-mascot="${i}" aria-label="${T("Mascot", "Mascota")} ${e}" aria-pressed="${a.mascot === i}">${e}</button>`,
     ).join("");
-    $("#al-palette").innerHTML = PIXELS.map(
-      ([n, hex], i) =>
-        `<button type="button" class="al-swatch${i === 0 ? " is-eraser" : ""}" data-al-pen="${i}" style="background:${hex}" aria-label="${esc(i === 0 ? T("Eraser (blank)", "Borrador (en blanco)") : n)}" aria-pressed="${pen === i}">${i === 0 ? "⌫" : ""}</button>`,
-    ).join("");
-    const mirror = $('[data-al-tool="mirror"]');
-    if (mirror) mirror.setAttribute("aria-pressed", String(a.mirror));
-    const undo = $('[data-al-tool="undo"]');
-    if (undo) undo.disabled = !iconUndo.length;
-    const count = $("#al-pixels");
-    if (count) count.textContent = `${paintedCount(a.icon)}/64`;
   }
-  function buildGrid() {
-    const grid = $("#al-grid");
-    grid.innerHTML = Array.from(
-      { length: 64 },
-      (_, i) =>
-        `<button type="button" class="al-cell" data-cell="${i}" tabindex="${i === 0 ? 0 : -1}"></button>`,
-    ).join("");
-    syncGrid();
-  }
-  function syncCell(i) {
-    const c = app().icon[i];
-    const b = $(`[data-cell="${i}"]`);
-    if (!b) return;
-    b.style.background = PIXELS[Number(c)][1];
-    b.setAttribute(
-      "aria-label",
-      `${T("Row", "Fila")} ${Math.floor(i / ICON_SIZE) + 1}, ${T("column", "columna")} ${(i % ICON_SIZE) + 1}: ${PIXELS[Number(c)][0]}`,
-    );
-  }
-  const syncGrid = () => Array.from({ length: 64 }, (_, i) => syncCell(i));
-  function stroke(i) {
-    const a = app();
-    const next = paint(a.icon, i, pen, a.mirror);
-    if (next === a.icon) return;
-    mutate((x) => (x.icon = next), "light");
-    syncCell(i);
-    if (a.mirror) syncCell(mirrorOf(i));
-    const cnt = $("#al-pixels");
-    if (cnt) cnt.textContent = `${paintedCount(app().icon)}/64`;
-  }
-  const pushUndo = () => {
-    iconUndo = [...iconUndo.slice(-19), app().icon];
-    const u = $('[data-al-tool="undo"]');
-    if (u) u.disabled = false;
-  };
-  function tool(name) {
-    if (name === "mirror") {
-      mutate((a) => (a.mirror = !a.mirror), "light");
-      renderDesign();
-      return announce(
-        app().mirror
-          ? T(
-              "Mirror on: every pixel is copied across.",
-              "Espejo activado: cada píxel se copia al otro lado.",
-            )
-          : T("Mirror off.", "Espejo desactivado."),
-      );
-    }
-    if (name === "undo") {
-      const prev = iconUndo.pop();
-      if (prev) mutate((a) => (a.icon = prev), "light");
-    } else {
-      pushUndo();
-      if (name === "clear") mutate((a) => (a.icon = "0".repeat(64)), "light");
-      if (name === "flip") mutate((a) => (a.icon = flipIcon(a.icon)), "light");
-      if (name === "surprise") mutate((a) => (a.icon = surpriseIcon(Date.now())), "light");
-    }
-    syncGrid();
-    renderDesign();
-    announce(T("Icon updated.", "Ícono actualizado."));
-  }
-
   /* -------------------------------------------------------------- price */
   const sigOf = () =>
     app()
@@ -371,7 +290,6 @@ export function createAppLab({ getState, save }) {
     const sig = sigOf();
     if (crush.sig !== sig) {
       crush = { sig, terms: a.features.map((f) => ({ ...termOf(f), e: [f.e] })), pick: null, msg: "" };
-      judged = {};
     }
     const rule = rulesOf(a);
     const finished =
@@ -385,11 +303,7 @@ export function createAppLab({ getState, save }) {
     const crushHTML = a.features.length
       ? `<p class="muted">${T("Tap two LIKE terms to merge them: x with x, number with number.", "Toca dos términos SEMEJANTES para unirlos. Los términos con x van con los de x; los números solos con los números solos.")}</p><div class="al-terms" role="group" aria-label="${T("Terms to combine", "Términos para combinar")}">${chips}</div><p class="al-status ${finished ? "ok" : ""}" role="status">${esc(crush.msg)}${finished && a.features.length ? ` 🎉 ${T("Fully combined:", "¡Todo combinado:")} <strong class="al-math">${esc(ruleText(rule))}</strong>` : ""}</p><button type="button" class="secondary small" data-al-crush-reset="1">${T("Start over", "Empezar de nuevo")}</button>`
       : "";
-    const list = claims(a);
-    const bug = list.length
-      ? `<h4>🐛 ${T("Bug hunt", "Caza de errores")}</h4><p class="muted">${T("A teammate simplified your price card three ways. Only one is right. Catch the bugs!", "Un compañero simplificó tu tarjeta de tres formas. Solo una es correcta. ¡Atrapa los errores!")}</p><ul class="al-claims">${list.map((c, i) => `<li class="al-claim"><p class="al-math">${esc(c.claim)}</p>${judged[i] ? `<p class="al-status ${(judged[i] === "ok") === c.ok ? "ok" : "no"}">${(judged[i] === "ok") === c.ok ? "✓" : "✗"} ${esc(c.why)}</p>` : `<div class="al-row"><button type="button" class="secondary small" data-al-judge="${i}:ok">✅ ${T("Correct", "Correcto")}</button><button type="button" class="secondary small" data-al-judge="${i}:bug">🐛 ${T("Bug!", "¡Error!")}</button></div>`}</li>`).join("")}</ul>`
-      : "";
-    el.innerHTML = `<h4>🧩 ${T("Combine Crush: like terms", "Combina términos semejantes")}</h4>${crushHTML}<p class="al-bill">${T("With", "Con")} <strong>${a.members}</strong> ${T("users", "usuarios")}: <span class="al-math">${rule.a} × ${a.members} + ${rule.b} = $${billAt(rule, a.members)}</span></p>${bug}`;
+    el.innerHTML = `<h4>🧩 ${T("Combine Crush: like terms", "Combina términos semejantes")}</h4>${crushHTML}<p class="al-bill">${T("With", "Con")} <strong>${a.members}</strong> ${T("users", "usuarios")}: <span class="al-math">${rule.a} × ${a.members} + ${rule.b} = $${billAt(rule, a.members)}</span></p>`;
   }
   function crushClick(i) {
     const t = crush.terms[i];
@@ -436,22 +350,9 @@ export function createAppLab({ getState, save }) {
   }
   function render() {
     if (!host) return;
-    buildGrid();
     renderPhone();
     renderQuests();
     showWorld(world);
-  }
-  function download() {
-    const blob = new Blob([posterSVG(app())], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slug(app().name)}-poster.svg`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    announce(T("Poster saved to your downloads.", "Póster guardado en tus descargas."));
   }
   function html() {
     const a = app();
@@ -466,19 +367,14 @@ export function createAppLab({ getState, save }) {
 <div data-al-panel="design"><h3>🎨 ${T("Design your app", "Diseña tu app")}</h3>
 <h4>1. ${T("Your app idea", "1. La idea de tu app")}</h4><p class="muted">${T("Use your own idea, or grab a starter kit. A kit stocks the shop for you, and you can change anything.", "Usa tu idea, o toma un kit inicial. Un kit llena la tienda por ti, y puedes cambiar todo.")}</p><div id="al-concepts" class="al-ideas" role="group" aria-label="${T("App ideas", "Ideas de app")}"></div><div class="al-row"><label for="al-own">${T("My app idea", "La idea de mi app")}</label><input id="al-own" type="text" maxlength="30" autocomplete="off" value="${esc(a.concept)}" placeholder="${T("An app that…", "Una app que…")}" class="al-wide"></div><h4>2. ${T("Name it", "2. Ponle nombre")}</h4>
 <div class="al-row"><label for="al-name">${T("App name", "Nombre de la app")}</label><input id="al-name" type="text" maxlength="24" value="${esc(a.name)}" autocomplete="off"><button type="button" class="secondary small" data-al-names="1">🎲 ${T("Name ideas", "Ideas de nombre")}</button></div>
-<div class="al-row"><label for="al-pitch">${T("Pitch (one line)", "Lema (una línea)")}</label><input id="al-pitch" type="text" maxlength="70" value="${esc(a.pitch)}" class="al-wide" autocomplete="off"></div>
-<div id="al-pitches" class="al-row" role="group" aria-label="${T("Pitch ideas", "Ideas de lema")}"></div>
 <h4>${T("Theme color", "Color del tema")}</h4><div id="al-themes" class="al-row" role="group" aria-label="${T("Theme color", "Color del tema")}"></div>
 <h4>${T("Mascot", "Mascota")}</h4><div id="al-mascots" class="al-row" role="group" aria-label="${T("Mascot", "Mascota")}"></div>
-<h4>${T("Paint your icon", "Pinta tu ícono")} <span class="muted">(<span id="al-pixels">0/64</span>)</span></h4><div id="al-palette" class="al-row" role="group" aria-label="${T("Paint colors", "Colores")}"></div>
-<div class="al-row"><button type="button" class="secondary small" data-al-tool="mirror" aria-pressed="${a.mirror}">🪞 ${T("Mirror", "Espejo")}</button><button type="button" class="secondary small" data-al-tool="flip">↔ ${T("Flip", "Voltear")}</button><button type="button" class="secondary small" data-al-tool="surprise">🎲 ${T("Surprise me", "Sorpréndeme")}</button><button type="button" class="secondary small" data-al-tool="undo" disabled>↶ ${T("Undo", "Deshacer")}</button><button type="button" class="secondary small" data-al-tool="clear">🧽 ${T("Clear", "Borrar")}</button></div>
-<div id="al-grid" class="al-grid" role="group" aria-label="${T("Icon canvas, 8 by 8. Arrow keys move, Enter paints.", "Lienzo del ícono, 8 por 8. Flechas para moverte, Enter para pintar.")}"></div></div>
+</div>
 <div data-al-panel="price" hidden><h3>🧮 ${T("Stock the shop and set prices", "Llena la tienda y fija precios")}</h3><p>${T("Per user means the price repeats for each user, so it has x (users). One time is a flat fee with no x.", "Por usuario significa que el precio se repite por cada usuario, así que lleva x (usuarios). Una sola vez es una cuota fija sin x.")}</p><p class="al-link">📱 ${T("On your phone: the Bill screen adds up your terms into per-user and one-time subtotals.", "En tu teléfono: la pantalla Cuenta suma tus términos en subtotales por usuario y de una sola vez.")}</p><div id="al-ideas" class="al-row"></div><ul id="al-features" class="al-features"></ul><div id="al-derived"></div></div>
-<div data-al-panel="bundle" hidden>${bundle.html()}</div><div data-al-panel="packs" hidden>${packs.html()}</div><div data-al-panel="orders" hidden>${orders.html()}</div>
+<div data-al-panel="bundle" hidden>${bundle.html()}</div><div data-al-panel="packs" hidden>${packs.html()}</div>
 <p id="al-status" class="notice" role="status"></p></div>
 <aside class="al-side" aria-label="${T("Phone preview", "Vista previa del teléfono")}"><div id="al-phone" class="al-phone"></div><div class="al-row al-ptabs" role="group" aria-label="${T("Phone screens", "Pantallas")}"><button type="button" class="secondary small" data-al-ptab="0" aria-pressed="true">${T("Home", "Inicio")}</button><button type="button" class="secondary small" data-al-ptab="1" aria-pressed="false">${T("Shop", "Tienda")}</button><button type="button" class="secondary small" data-al-ptab="2" aria-pressed="false">${T("Bill", "Cuenta")}</button></div>
-<div class="al-members"><label for="al-members">${T("Users (x):", "Usuarios (x):")} <strong id="al-members-out">${a.members}</strong></label><input id="al-members" type="range" min="1" max="40" value="${a.members}"></div>
-<button type="button" data-al-poster="1">⬇ ${T("Save app poster", "Guardar póster")}</button></aside></div></section>`;
+<div class="al-members"><label for="al-members">${T("Users (x):", "Usuarios (x):")} <strong id="al-members-out">${a.members}</strong></label><input id="al-members" type="range" min="1" max="40" value="${a.members}"></div></aside></div></section>`;
   }
 
   /* -------------------------------------------------------- interaction */
@@ -487,26 +383,12 @@ export function createAppLab({ getState, save }) {
     const w = t.closest("[data-al-world]") || t.closest("[data-al-go]");
     if (w) {
       const name = w.dataset.alWorld || w.dataset.alGo;
-      ptab = { design: 0, price: 2, bundle: 1, packs: 0, orders: 2 }[name] ?? ptab;
+      ptab = { design: 0, price: 2, bundle: 1, packs: 0 }[name] ?? ptab;
       showWorld(name);
       return announce("");
     }
     const pt = t.closest("[data-al-ptab]");
     if (pt) return ((ptab = Number(pt.dataset.alPtab)), renderPhone());
-    if (t.closest("[data-al-poster]")) return download();
-    const cell = t.closest("[data-cell]");
-    if (cell) {
-      if (e.detail === 0) {
-        pushUndo();
-        stroke(Number(cell.dataset.cell));
-        announce(cell.getAttribute("aria-label"));
-      }
-      return;
-    }
-    const tl = t.closest("[data-al-tool]");
-    if (tl) return tool(tl.dataset.alTool);
-    const pen2 = t.closest("[data-al-pen]");
-    if (pen2) return ((pen = Number(pen2.dataset.alPen)), renderDesign());
     const th = t.closest("[data-al-theme]");
     if (th) return (mutate((a) => (a.color = Number(th.dataset.alTheme)), "light"), renderDesign());
     const ma = t.closest("[data-al-mascot]");
@@ -532,12 +414,6 @@ export function createAppLab({ getState, save }) {
           ? T(`Idea chosen: ${c}. Matching feature ideas are waiting in Price.`, `Idea elegida: ${c}. Las funciones sugeridas te esperan en Precio.`)
           : T("Idea cleared.", "Idea borrada."),
       );
-    }
-    const pit = t.closest("[data-al-pitch]");
-    if (pit) {
-      const text = kitFor(app().concept).pitches[Number(pit.dataset.alPitch)];
-      $("#al-pitch").value = text;
-      return mutate((a) => (a.pitch = text), "light");
     }
     if (t.closest("[data-al-names]")) {
       const names = kitFor(app().concept).names;
@@ -577,12 +453,6 @@ export function createAppLab({ getState, save }) {
     const term = t.closest("[data-al-term]");
     if (term) return crushClick(Number(term.dataset.alTerm));
     if (t.closest("[data-al-crush-reset]")) return ((crush.sig = ""), renderDerived());
-    const j = t.closest("[data-al-judge]");
-    if (j) {
-      const [i, v] = j.dataset.alJudge.split(":");
-      judged[i] = v;
-      return keepFocus(renderDerived);
-    }
     for (const p of Object.values(MATH)) if (p.click(e)) return keepFocus(renderActive);
   }
   function onInput(e) {
@@ -595,7 +465,6 @@ export function createAppLab({ getState, save }) {
       }, "light");
       return renderDesign();
     }
-    if (t.id === "al-pitch") return mutate((a) => (a.pitch = t.value), "light");
     if (t.id === "al-members") return mutate((a) => (a.members = Number(t.value)));
     const f = t.closest("[data-al-f]");
     if (f) {
@@ -619,43 +488,6 @@ export function createAppLab({ getState, save }) {
       }
     e.preventDefault();
   }
-  function onKey(e) {
-    const cell = e.target.closest?.("[data-cell]");
-    if (!cell) return;
-    const i = Number(cell.dataset.cell);
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const n = i + step;
-    if (
-      (e.key === "ArrowLeft" && i % 8 === 0) ||
-      (e.key === "ArrowRight" && i % 8 === 7) ||
-      n < 0 ||
-      n > 63
-    )
-      return;
-    for (const c of host.querySelectorAll("[data-cell]")) c.tabIndex = -1;
-    const next = $(`[data-cell="${n}"]`);
-    next.tabIndex = 0;
-    next.focus();
-  }
-  const cellAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-cell]");
-  function onDown(e) {
-    const c = e.target.closest?.("[data-cell]");
-    if (!c || e.button > 0) return;
-    painting = true;
-    pushUndo();
-    stroke(Number(c.dataset.cell));
-  }
-  function onMove(e) {
-    if (!painting) return;
-    const c = cellAt(e);
-    if (c) stroke(Number(c.dataset.cell));
-  }
-  const stop = () => {
-    painting = false;
-  };
-
   return {
     html,
     render,
@@ -667,22 +499,13 @@ export function createAppLab({ getState, save }) {
       host.addEventListener("input", onInput);
       host.addEventListener("change", onInput);
       host.addEventListener("submit", onSubmit);
-      host.addEventListener("keydown", onKey);
-      host.addEventListener("pointerdown", onDown);
-      host.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", stop);
-      window.addEventListener("pointercancel", stop);
       render();
     },
     detach() {
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", stop);
-      orders.destroy();
       host = null;
     },
     restored(data) {
       if (data) getState().workbench.rules = cleanRules(data);
-      iconUndo = [];
       crush.sig = "";
       render();
     },

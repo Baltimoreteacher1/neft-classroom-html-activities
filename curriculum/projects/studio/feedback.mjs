@@ -131,6 +131,13 @@ export function verifiedFacts(project, design, checked) {
   } else if (project.family === "division") {
     if (ok("groups", "remainder")) out.push(byId.remainder === 0 ? "The seating divides evenly, so no group is partly filled." : "The last group is only partly filled, so the plan has spare room.");
     if (ok("packs", "money")) out.push(byId.money === 0 ? "The budget is spent exactly." : "Some budget stays unspent because packs are sold whole.");
+  } else if (project.id === "unit-6-b") {
+    if (ok("bundle-x", "bundle-const"))
+      out.push(`Your bundle deal is ${v.d}(${v.a}x + ${v.b}) = ${byId["bundle-x"]}x + ${byId["bundle-const"]}: the ${v.d} multiplied both parts.`);
+    if (ok("bill", "more-users"))
+      out.push(`One more user adds $${byId["more-users"] - byId.bill} to the bill, the same as the number with x.`);
+    if (ok("gift-gcf"))
+      out.push(`You can make ${byId["gift-gcf"]} identical gift ${byId["gift-gcf"] === 1 ? "pack" : "packs"} with ${v.a} and ${v.b} items.`);
   } else if (project.family === "expressions") {
     if (ok("coefficient", "constant")) {
       const sample = [2, 3, 4, 5, 7, 9].filter((x) => x !== v.c && x !== v.c + 1).slice(0, 2);

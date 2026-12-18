@@ -37,6 +37,14 @@ const check = (id, prompt, answer, unit, hint, reason) => ({
 const toCents = (x) => Math.round(Number((x * 100).toPrecision(12))) / 100;
 const median = (a) =>
   a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+/** App Pricing Engine: the numbers come from the student's own app (see app-lab.mjs designFor). */
+const APP_FIELDS = [
+  field("a", "Per-user total (the number with x)", 0, 99, true),
+  field("b", "One-time total (the plain number)", 0, 99, true),
+  field("c", "Users (x)", 1, 40, true),
+  field("d", "Bundle copies (n)", 2, 12, true),
+];
+const gcd = (x, y) => (y ? gcd(y, x % y) : x);
 export const FAMILY = {
   division: {
     label: "Division that means something",
@@ -233,10 +241,9 @@ export const FAMILY = {
   },
 };
 export function model(project, raw) {
-  const family = FAMILY[project.family];
   const errors = [];
   const v = {};
-  for (const f of family.fields) {
+  for (const f of fieldsFor(project)) {
     if (f.text) {
       const parts = String(raw[f.key] ?? "").split(",");
       const data = parts.map(number);
@@ -568,6 +575,18 @@ export function model(project, raw) {
       break;
     }
     case "expressions": {
+      if (project.id === "unit-6-b") {
+        q("bill", `Your app's price rule is ${a}x + ${b}. How much does the whole bill cost for ${c} users?`, a * c + b, "dollars", `Multiply ${a} by ${c}, then add the one-time total.`, "Per-user prices repeat for every user; one-time prices happen once.");
+        q("per-user", `How much of that bill comes from the per-user part (${a}x) when x = ${c}?`, a * c, "dollars", `Multiply ${a} by ${c}. The one-time ${b} is not part of this answer.`, `The x-term ${a}x grows with users: ${a} × ${c} = ${a * c}.`);
+        q("more-users", `${c + 1} users join instead of ${c}. What is the new bill?`, a * (c + 1) + b, "dollars", `Use x = ${c + 1}: ${a} × ${c + 1}, then add ${b}.`, `One more user adds ${a} to the bill: ${a} × ${c + 1} + ${b}.`);
+        q("bundle-x", `Bundle deal: ${d}(${a}x + ${b}). Use the distributive property. What is the coefficient of x?`, d * a, "", `Multiply ${d} by BOTH parts inside the parentheses: ${d} × ${a}x and ${d} × ${b}.`, `${d}(${a}x + ${b}) = ${d} × ${a}x + ${d} × ${b}.`);
+        q("bundle-const", `Same bundle deal ${d}(${a}x + ${b}). What is the plain number (constant) after you distribute?`, d * b, "dollars", `Multiply ${d} by ${b}.`, `The constant is multiplied too: ${d} × ${b}, not just ${d} × ${a}x.`);
+        q("gift-gcf", `Gift packs: you have ${a} items of one kind and ${b} of another. What is the greatest common factor of ${a} and ${b}? (That is how many identical packs you can make.)`, gcd(a, b), "packs", `List the factors of ${a} and of ${b}, then pick the biggest one they share.`, `The GCF of ${a} and ${b} is the largest number that divides both with nothing left over.`);
+        rule = `${a}x + ${b}; bundle ${d}(${a}x + ${b}) = ${d * a}x + ${d * b}`;
+        decision = "Explain how your price rule, bundle deal and gift packs use combining like terms, the distributive property and the greatest common factor.";
+        visual = { type: "bill", values: [a, b, c, d], labels: [] };
+        break;
+      }
       const bonus = d ** 2;
       q(
         "square",
@@ -952,6 +971,7 @@ export function model(project, raw) {
 }
 export function fieldsFor(project) {
   const fields = FAMILY[project.family].fields.map((f) => ({ ...f }));
+  if (project.id === "unit-6-b") return APP_FIELDS;
   if (project.id === "unit-3-b")
     for (const f of fields) {
       const names = {

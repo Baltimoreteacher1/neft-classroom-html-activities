@@ -276,15 +276,21 @@ export function orderFor(app, seed) {
 
 /* ---------------------------------------------------------------- quests */
 export function quests(app) {
-  const rule = rulesOf(app);
   const pack = packModel(app.pack.p, app.pack.q);
   return [
-    { id: "make", icon: "🎨", done: !!app.concept && app.name.length >= 2 && paintedCount(app.icon) >= 8 },
+    { id: "make", icon: "🎨", done: !!app.concept && app.name.length >= 2 },
     { id: "price", icon: "🧮", done: app.features.some((f) => f.kind === "member") && app.features.some((f) => f.kind === "flat") && app.features.length >= 3 },
     { id: "bundle", icon: "🎁", done: !!bundleModel(app) },
     { id: "pack", icon: "📦", done: pack.g >= 2 && app.pack.tries === pack.g },
-    { id: "launch", icon: "🚀", done: rule.a > 0 && app.name.length >= 2 && !!app.pitch },
   ];
+}
+
+/** The numbers the Test questions use, taken from the student's own app. Null until the shop has features. */
+export function designFor(app) {
+  if (!app.features.length) return null;
+  const r = rulesOf(app);
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(n)));
+  return { a: clamp(r.a, 0, 99), b: clamp(r.b, 0, 99), c: clamp(app.members, 1, 40), d: clamp(app.bundle.n, 2, 12) };
 }
 export const RANKS = ["Sketching", "Prototype", "Beta tester", "Almost live", "Featured app", "App legend"];
 export const rankOf = (done) => RANKS[Math.min(done, RANKS.length - 1)];
@@ -351,25 +357,4 @@ export function appReport(app) {
   lines.push(`Gift packs: ${pk.p} + ${pk.q} = ${pk.g}(${pk.each[0]} + ${pk.each[1]})  (${pk.g} identical packs, GCF ${pk.g})`);
   lines.push("");
   return lines;
-}
-
-/** What a Version 1 / Version 2 comparison looks at: users, prices and kinds. */
-export function appSig(app) {
-  if (!app) return "";
-  return JSON.stringify([app.members, (app.features || []).map((f) => [f.kind, f.price])]);
-}
-
-export const TWISTS = [
-  { icon: "🚀", en: "Your app goes viral: 3 times as many users", es: "Tu app se vuelve viral: el triple de usuarios" },
-  { icon: "💸", en: "Price war: every per-user price drops by $1", es: "Guerra de precios: cada precio por usuario baja $1" },
-  { icon: "🎉", en: "Launch sale: every one-time fee is cut in half", es: "Rebaja de lanzamiento: cada tarifa única a la mitad" },
-];
-
-/** Apply plot twist n to an app; returns the changed copy. */
-export function applyTwist(app, n) {
-  const a = cleanApp(app);
-  if (n === 0) a.members = Math.min(40, a.members * 3);
-  if (n === 1) for (const f of a.features) if (f.kind === "member") f.price = Math.max(0, f.price - 1);
-  if (n === 2) for (const f of a.features) if (f.kind === "flat") f.price = Math.floor(f.price / 2);
-  return a;
 }

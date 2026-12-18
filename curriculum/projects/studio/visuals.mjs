@@ -161,6 +161,18 @@ export function visualMarkup(m) {
     }
     caption =
       "The bars compare the base quantities and the scaled quantities. Check that BOTH parts use the same scale factor.";
+  } else if (type === "bill") {
+    const per = v[0] * v[2];
+    const max = Math.max(per + v[1], 1);
+    const w1 = (440 * per) / max;
+    const w2 = (440 * v[1]) / max;
+    shapes =
+      `<rect x="40" y="70" width="${w1}" height="50" rx="8" fill="#14594f"/><rect x="${40 + w1}" y="70" width="${w2}" height="50" rx="8" fill="#e8a33b"/>` +
+      text(40, 60, `${v[0]}x for ${v[2]} users`) +
+      text(40, 150, `Per user: ${format(per)}`) +
+      text(260, 150, `One time: ${format(v[1])}`) +
+      text(40, 185, `Bill: ${format(per + v[1])}`);
+    caption = "The bill is the per-user part (it grows with users) plus the one-time part (it stays the same).";
   } else if (type === "rule") {
     shapes =
       `<rect x="30" y="65" width="105" height="100" rx="12" fill="#e4efbb" stroke="#14594f"/><rect x="175" y="45" width="205" height="140" rx="12" fill="#fff" stroke="#14594f"/><rect x="420" y="65" width="105" height="100" rx="12" fill="#fce8dc" stroke="#b53e20"/>` +

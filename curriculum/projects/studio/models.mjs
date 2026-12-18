@@ -248,7 +248,8 @@ function divisionModels(project, v, ctx) {
 }
 
 const BUILDERS = { division: divisionModels, statistics: statisticsModels, ratio: ratioModels, percent: percentModels, expressions: expressionModels, area: areaModels, coordinates: coordinatesModels, equations: equationsModels, relationships: relationshipsModels, solids: solidsModels, discovery: discoveryModels, synthesis: synthesisModels };
-export const hasModels = (project) => project.family in BUILDERS;
+// The App Pricing Engine (unit-6-b) checks the student's own app, so it has no generic area/rule models.
+export const hasModels = (project) => project.id !== "unit-6-b" && project.family in BUILDERS;
 
 /** @param ctx {reveal: (checkId) => boolean, bin?: number, builder?: {A..F}, mover?: "A"|"B"} */
 export function modelsHTML(project, design, ctx) {

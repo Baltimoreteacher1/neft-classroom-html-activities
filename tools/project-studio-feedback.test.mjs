@@ -450,7 +450,9 @@ assert.ok(named > 10000, `specific named slips ran (${named})`);
 // ---------- 4. siblings differ; revision re-judges ----------
 const familiesWithSiblings = [...new Set(missions.map((p) => p.family))];
 for (const family of familiesWithSiblings) {
-  const group = missions.filter((p) => p.family === family);
+  // unit-6-b asks its own app-pricing questions, so it has no same-question siblings in its family.
+  const group = missions.filter((p) => p.family === family && p.id !== "unit-6-b");
+  if (!group.length) continue;
   for (const key of new Set([...seenCodes.keys()].map((k) => k.split("/").slice(1).join("/")))) {
     // Siblings must differ wherever the problem differs. Two missions that ask the identical question
     // (same prompt, same answer) may legitimately share a message.

@@ -186,7 +186,9 @@ const p = getProject("unit-4-a");
 }
 
 // ---- models: linked to one design, reveal only after a match
-for (const project of PROJECTS.filter((x) => V2_FAMILIES.includes(x.family))) {
+for (const project of PROJECTS.filter(
+  (x) => V2_FAMILIES.includes(x.family) && x.id !== "unit-6-b",
+)) {
   assert.ok(hasModels(project));
   const hidden = modelsHTML(project, project.defaults, { reveal: () => false });
   const shown = modelsHTML(project, project.defaults, {

@@ -1,7 +1,6 @@
 import { fieldsFor, model, matches } from "./math.mjs";
 import { analyzeEvidence } from "../../../engine/core/instructional-intelligence.js";
 import { OPEN_CHOICE_PROJECTS } from "./brainstorm.mjs";
-import { appSig, cleanApp } from "./app-lab.mjs";
 export const VERSION = 1;
 export const keyFor = (id) => `ewl-project-studio:v${VERSION}:${id}`;
 export function fresh(project) {
@@ -42,6 +41,7 @@ export function clean(project, input) {
   const out = fresh(project);
   out.stage =
     Number.isInteger(input.stage) && input.stage >= 0 && input.stage <= 4 ? input.stage : 0;
+  if (OPEN_CHOICE_PROJECTS.has(project.id) && out.stage === 3) out.stage = 4;
   for (const f of fieldsFor(project))
     if (["string", "number"].includes(typeof input.design?.[f.key]))
       out.design[f.key] = String(input.design[f.key]).slice(0, 200);
@@ -95,10 +95,7 @@ export function clean(project, input) {
     for (const f of fieldsFor(project))
       if (["string", "number"].includes(typeof input.baseline.design?.[f.key]))
         design[f.key] = String(input.baseline.design[f.key]).slice(0, 200);
-    if (!model(project, design).errors.length) {
-      out.baseline = { design };
-      if (OPEN_CHOICE_PROJECTS.has(project.id) && input.baseline.app) out.baseline.app = cleanApp(input.baseline.app);
-    }
+    if (!model(project, design).errors.length) out.baseline = { design };
   }
   return out;
 }
@@ -107,12 +104,12 @@ export function progress(project, state) {
   const passed = m.checks.filter(
     (q) => state.checked[q.id] === true && matches(state.answers[q.id], q.answer),
   ).length;
+  const open = OPEN_CHOICE_PROJECTS.has(project.id);
   const changed =
     state.baseline &&
-    (fieldsFor(project).some(
+    fieldsFor(project).some(
       (f) => String(state.design[f.key]) !== String(state.baseline.design[f.key]),
-    ) ||
-      (!!state.baseline.app && appSig(state.workbench?.rules?.app) !== appSig(state.baseline.app)));
+    );
   return {
     m,
     passed,
@@ -125,9 +122,9 @@ export function progress(project, state) {
       !!state.choice &&
       state.vision.trim().length > 0 &&
       state.evidence.every((s) => s.trim().length > 0) &&
-      !!changed &&
-      state.critique.trim().length > 0 &&
-      state.revision.trim().length > 0 &&
+      (open || !!changed) &&
+      (open || state.critique.trim().length > 0) &&
+      (open || state.revision.trim().length > 0) &&
       state.claim.trim().length > 0 &&
       state.review.every(Boolean),
   };

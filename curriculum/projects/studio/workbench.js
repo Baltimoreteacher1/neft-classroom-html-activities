@@ -7,7 +7,6 @@
 import { fieldsFor, format, model, number } from "./math.mjs";
 import { clampStep, controlsHTML, defaultBin, esc, hasModels, modelsHTML, statisticsEditor, stepFor } from "./models.mjs";
 import { createHistory } from "./history.mjs";
-import { OPEN_CHOICE_PROJECTS } from "./brainstorm.mjs";
 import { addCheckpoint, changedFields, cleanCheckpoints, reasonFrames, removeCheckpoint, restoreDesign, reviseCheckpoint } from "./checkpoints.mjs";
 import { hasV2, JUDGED, verifiedFacts } from "./feedback.mjs";
 import { BUILDER_KEYS } from "./builders.mjs";
@@ -184,8 +183,7 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
   function checkpointPanel() {
     const s = ensure();
     const frames = reasonFrames(project, s.lang);
-    const tuck = OPEN_CHOICE_PROJECTS.has(project.id);
-    return `${tuck ? '<details class="rv-more"><summary>Optional: save and compare versions of your app</summary>' : ""}<section class="card wb-checkpoints" aria-labelledby="cp-heading"><h3 id="cp-heading">Revision checkpoints</h3><div class="wb-undo" role="group" aria-label="Undo and redo design changes"><button type="button" class="secondary" data-wb="undo">Undo</button><button type="button" class="secondary" data-wb="redo">Redo</button><span id="wb-steps" class="muted"></span></div><p id="wb-status" class="notice" role="status"></p><form data-wb-form="checkpoint" novalidate><div class="evidence-field"><label for="cp-name">Checkpoint name</label><input id="cp-name" type="text" maxlength="40" autocomplete="off" placeholder="For example: Version with more seats"></div><div class="evidence-field"><label for="cp-reason">Explain your choice: why is this design worth keeping?</label><textarea id="cp-reason" maxlength="500" rows="3"></textarea></div><p class="muted" id="cp-frames-label">Sentence frames (choose one to start):</p><div class="wb-frames" role="group" aria-labelledby="cp-frames-label">${frames.map((f, i) => `<button type="button" class="secondary small" data-wb-frame="${i}">${esc(f)}</button>`).join("")}</div><p class="actions compact"><button type="submit">Save checkpoint</button></p></form><div id="wb-checkpoints" aria-live="polite">${checkpointList()}</div></section>${tuck ? "</details>" : ""}`;
+    return `<section class="card wb-checkpoints" aria-labelledby="cp-heading"><h3 id="cp-heading">Revision checkpoints</h3><div class="wb-undo" role="group" aria-label="Undo and redo design changes"><button type="button" class="secondary" data-wb="undo">Undo</button><button type="button" class="secondary" data-wb="redo">Redo</button><span id="wb-steps" class="muted"></span></div><p id="wb-status" class="notice" role="status"></p><form data-wb-form="checkpoint" novalidate><div class="evidence-field"><label for="cp-name">Checkpoint name</label><input id="cp-name" type="text" maxlength="40" autocomplete="off" placeholder="For example: Version with more seats"></div><div class="evidence-field"><label for="cp-reason">Explain your choice: why is this design worth keeping?</label><textarea id="cp-reason" maxlength="500" rows="3"></textarea></div><p class="muted" id="cp-frames-label">Sentence frames (choose one to start):</p><div class="wb-frames" role="group" aria-labelledby="cp-frames-label">${frames.map((f, i) => `<button type="button" class="secondary small" data-wb-frame="${i}">${esc(f)}</button>`).join("")}</div><p class="actions compact"><button type="submit">Save checkpoint</button></p></form><div id="wb-checkpoints" aria-live="polite">${checkpointList()}</div></section>`;
   }
   function factsList() {
     const s = ensure();
@@ -198,6 +196,7 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
   function html() {
     const s = ensure();
     const stage = s.stage;
+    if (project.id === "unit-6-b") return stage === 1 && designer ? designer.html() : "";
     if (stage === 1 && hasModels(project))
       return `${designer ? designer.html() : ""}<h3 id="wb-h">Live models: change a quantity and every picture updates</h3><p class="muted">Values you have not checked yet show as ?. They appear when your answer matches in Test.</p>${statsFamily ? `<div id="wb-editor" data-count="${dataValues().length}">${statisticsEditor(dataValues(), true)}</div>` : controlsHTML(project, s.design, true)}<div id="wb-models" class="wb-models">${modelsMarkup(true)}</div>${["expressions", "ratio"].includes(project.family) ? `<section class="card" aria-labelledby="challenge-heading"><h3 id="challenge-heading">Make a challenge for a partner</h3><p>Choose a different ${project.family === "ratio" ? "scale factor for your ratio" : "input for your rule"}, then preview the challenge. Your partner can test an answer and revise it here.</p><form data-wb-form="challenge-create" novalidate><label for="challenge-input">${project.family === "ratio" ? "Scale factor (whole number from 2 to 20)" : "Input x (whole number from 1 to 30)"}</label><input id="challenge-input" inputmode="numeric" maxlength="2" autocomplete="off"><button type="submit">Prepare preview</button><p id="challenge-status" role="status"></p></form><div id="challenge-preview"></div></section>` : ""}${checkpointPanel()}`;
     if (stage === 2 && hasModels(project))
@@ -221,10 +220,7 @@ export function createWorkbench({ project, getState, save, refreshSidebar }) {
     section.id = "workbench";
     section.className = "wb";
     section.innerHTML = markup;
-    // The App Pricing Engine opens Build with the App Studio, above the design-number form.
-    const lead = project.id === "unit-6-b" && s.stage === 1 ? panel.querySelector(".read-tools") : null;
-    if (lead) lead.after(section);
-    else footer.before(section);
+    footer.before(section);
     designer?.attach(section);
     section.addEventListener("click", onClick);
     section.addEventListener("input", onInput);

@@ -97,7 +97,7 @@ test("number tiles accept whole, decimal, fraction; reject junk", () => {
 });
 
 test("mission rule a(x + b) + d² parses to ax + (ab + d²) for every mission design and context", () => {
-  for (const p of PROJECTS.filter((p) => p.family === "expressions")) {
+  for (const p of PROJECTS.filter((p) => p.family === "expressions" && p.id !== "unit-6-b")) {
     for (const design of [p.defaults, ...(p.contextDesigns || [])]) {
       const m = model(p, design);
       if (m.errors.length) continue;

@@ -580,6 +580,8 @@ async function v2Flow(flow) {
 }
 try {
   for (const project of process.env.STUDIO_V2_ONLY === "1" ? [] : PROJECTS) {
+    // unit-6-b is the open App Studio flow (no design form, no Revise stage); it needs its own browser flow.
+    if (project.id === "unit-6-b") continue;
     const page = await newPage({ viewport: { width: 1366, height: 900 } });
     page.on("pageerror", (e) => errors.push(`${project.id}: ${e.message}`));
     page.on("response", (r) => {
