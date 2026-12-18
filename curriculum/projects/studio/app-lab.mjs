@@ -17,7 +17,7 @@ export const THEMES = [
   ["Teal", "#14907f"],
   ["Sunset", "#e8743b"],
   ["Berry", "#c2417c"],
-  ["Grape", "#6b4bc4"],
+  ["Coral", "#d4553a"],
   ["Ocean", "#1f6fb5"],
   ["Lime", "#6c9a1f"],
   ["Gold", "#d49a00"],
@@ -29,7 +29,7 @@ export const PIXELS = [
   ["Orange", "#f08a3c"],
   ["Lime", "#9ccc3c"],
   ["Pink", "#ee5fa0"],
-  ["Purple", "#7a4fd1"],
+  ["Red", "#d6403a"],
   ["Navy", "#1f3a5f"],
   ["Gold", "#f6c20a"],
 ];
