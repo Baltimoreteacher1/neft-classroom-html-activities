@@ -6,6 +6,7 @@ import { STUDIO_RUBRIC } from "./rubric.mjs";
 import { diagnose, feedbackText, hasV2 } from "./feedback.mjs";
 import { attachExtras, checkpointReport, createWorkbench } from "./workbench.js";
 import { mountCompletion } from "./completion-ui.mjs";
+import { OPEN_CHOICE_PROJECTS, SPARKS, appOf, brainstormHTML } from "./brainstorm.mjs";
 import {
   decideInstruction,
   readInstructionalEvidence,
@@ -155,6 +156,63 @@ function contextGoal() {
   const detail = project.contextDetails[contextIndex()];
   return `${detail[2]}. Name your audience and how the values in your model will show success.`;
 }
+function wireBrainstorm() {
+  if (!OPEN_CHOICE_PROJECTS.has(project.id)) return;
+  const idea = (i) => document.getElementById(`bs-idea-${i}`);
+  const app = () => appOf(state);
+  const setIdea = (i, text) => {
+    const a = app();
+    while (a.ideas.length <= i) a.ideas.push("");
+    const prev = a.ideas[i];
+    a.ideas[i] = text;
+    if (prev && state.choice === prev) {
+      state.choice = text;
+      a.concept = text;
+    }
+    save();
+  };
+  document.querySelectorAll("[data-bs-idea]").forEach((el) =>
+    el.addEventListener("input", () => {
+      setIdea(Number(el.dataset.bsIdea), el.value.slice(0, 60));
+      const pick = document.querySelector(`[data-bs-pick="${el.dataset.bsIdea}"]`);
+      if (pick) pick.disabled = !el.value.trim();
+    }),
+  );
+  document.querySelectorAll("[data-bs-spark]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const i = [0, 1, 2, 3, 4, 5].find((k) => idea(k) && !idea(k).value.trim()) ?? 0;
+      const input = idea(i);
+      if (!input) return;
+      const text = SPARKS[Number(el.dataset.bsSpark)];
+      input.value = text;
+      setIdea(i, text);
+      const pick = document.querySelector(`[data-bs-pick="${i}"]`);
+      if (pick) pick.disabled = false;
+      input.focus();
+      const at = text.indexOf("___");
+      input.setSelectionRange(at, at + 3);
+    }),
+  );
+  document.querySelectorAll("[data-bs-pick]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const text = idea(Number(el.dataset.bsPick))?.value.trim();
+      if (!text) return;
+      setIdea(Number(el.dataset.bsPick), text);
+      state.choice = text;
+      app().concept = text;
+      save();
+      render();
+    }),
+  );
+  document.querySelector("[data-bs-add]")?.addEventListener("click", () => {
+    const a = app();
+    while (a.ideas.length < 3) a.ideas.push("");
+    a.ideas.push("");
+    save();
+    render();
+    idea(a.ideas.length - 1)?.focus();
+  });
+}
 function teacherPanel() {
   return `<section class="teacher-panel card" id="teacher-panel"><h2>Teacher &amp; publisher view</h2><p><strong>Standards:</strong> CCSS-M ${project.crosswalk.ccss.join(" · ")} · ${project.crosswalk.smp.join(" · ")} · course codes ${FAMILY[project.family].standards.join(" · ")} · DOK 3</p><h3>Analytic rubric · score each dimension 1–4</h3><div class="rubric-grid">${STUDIO_RUBRIC.map((row) => `<div><strong>${esc(row.name)}</strong><p>${esc(row.levels)}</p></div>`).join("")}</div><h3>Misconceptions to notice</h3><ul>${project.misconceptions.map((item) => `<li>${esc(item)}</li>`).join("")}</ul><div class="actions">${action("exemplar", "Load Completed Exemplar Project", false)}${action("reset", "Reset to Blank Student Workspace")}</div></section>`;
 }
@@ -174,7 +232,7 @@ function render(focus = false) {
 }
 function stageTitle() {
   return [
-    "Choose a mission that matters to you",
+    OPEN_CHOICE_PROJECTS.has(project.id) ? "Brainstorm your app idea" : "Choose a mission that matters to you",
     "Build your first design",
     "Test it. Explain the math.",
     "Change the design. Defend the change.",
@@ -184,8 +242,9 @@ function stageTitle() {
 function stageContent() {
   const p = progress(project, state),
     m = p.m;
+  const open = OPEN_CHOICE_PROJECTS.has(project.id);
   if (state.stage === 0)
-    return `<section class="card accent"><p class="eyebrow">The brief</p><h3>${esc(project.role)}</h3><p><strong>Your final product:</strong> ${esc(project.product)}</p><fieldset><legend>Choose your context</legend><div class="choice-grid">${project.choices.map((c, i) => `<label class="choice"><input name="context" type="radio" value="${esc(c)}" ${state.choice === c ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")}</div></fieldset>${contextBrief()}${textField("vision", "Who is this for, and what measurable goal will your design meet?", state.vision, contextGoal())}${frame("My design is for ___. It succeeds if ___. I can check that by ___.")}<details><summary>What strong work looks like</summary><ol><li>A design with labeled quantities and units.</li><li>Six math checks, with reasoning and a representation.</li><li>A changed design and a comparison of the results.</li><li>A claim supported by math, plus one limitation.</li></ol></details></section><section class="card"><h3>Your evidence checklist</h3><ol>${project.evidence.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p>Your live SVG representation is included in the downloadable mathematical defense report.</p></section>`;
+    return `${open ? brainstormHTML(state, esc) : ""}<section class="card accent"><p class="eyebrow">The brief</p><h3>${esc(project.role)}</h3><p><strong>Your final product:</strong> ${esc(project.product)}</p>${open ? "" : `<fieldset><legend>Choose your context</legend><div class="choice-grid">${project.choices.map((c, i) => `<label class="choice"><input name="context" type="radio" value="${esc(c)}" ${state.choice === c ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")}</div></fieldset>${contextBrief()}`}${textField("vision", "Who is this for, and what measurable goal will your design meet?", state.vision, open ? "Name who will use your app and how your price rule will show it works." : contextGoal())}${frame("My design is for ___. It succeeds if ___. I can check that by ___.")}<details><summary>What strong work looks like</summary><ol><li>A design with labeled quantities and units.</li><li>Six math checks, with reasoning and a representation.</li><li>A changed design and a comparison of the results.</li><li>A claim supported by math, plus one limitation.</li></ol></details></section><section class="card"><h3>Your evidence checklist</h3><ol>${project.evidence.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p>Your live SVG representation is included in the downloadable mathematical defense report.</p></section>`;
   if (state.stage === 1)
     return `<section class="card accent"><p>Start with the supplied design or change its numbers. You own the choices. Fractions such as <strong>3/4</strong> and mixed numbers such as <strong>2 1/2</strong> are accepted.</p><form id="design-form"><fieldset><legend>Design inputs</legend><div class="field-grid">${fieldsFor(
       project,
@@ -228,7 +287,7 @@ function comparison(p) {
 }
 function readiness(p) {
   const todo = [];
-  if (!state.choice || !state.vision.trim()) todo.push("choose a context and describe your goal");
+  if (!state.choice || !state.vision.trim()) todo.push(OPEN_CHOICE_PROJECTS.has(project.id) ? "star your app idea and describe your goal" : "choose a context and describe your goal");
   if (p.m.errors.length || p.passed !== 6) todo.push("complete all six current math checks");
   if (state.evidence.some((s) => !s.trim())) todo.push("explain the three evidence prompts");
   if (!p.changed) todo.push("save a first design and change at least one input");
@@ -259,6 +318,7 @@ function bind() {
     .forEach((b) =>
       b.addEventListener("click", () => doAction(b.dataset.action, b.dataset.checkId)),
     );
+  wireBrainstorm();
   document.querySelectorAll("[name=context]").forEach((el) =>
     el.addEventListener("change", () => {
       state.choice = el.value;

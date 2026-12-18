@@ -11,6 +11,7 @@
  * Stored under `workbench.rules.app`; the rule editor ignores it and keeps it.
  */
 export const MAX_FEATURES = 8;
+export const MAX_IDEAS = 6;
 export const ICON_SIZE = 8;
 export const THEMES = [
   ["Teal", "#14907f"],
@@ -99,7 +100,8 @@ export function cleanApp(raw) {
   return {
     name: text(r.name, 24),
     pitch: text(r.pitch, 70),
-    concept: text(r.concept, 30),
+    concept: text(r.concept, 60),
+    ideas: (Array.isArray(r.ideas) ? r.ideas : []).slice(0, MAX_IDEAS).map((i) => text(i, 60)),
     color: int(r.color, 0, THEMES.length - 1, 0),
     mascot: int(r.mascot, 0, MASCOTS.length - 1, 0),
     icon,
@@ -328,7 +330,9 @@ export function appReport(app) {
   if (!hasWork) return [];
   const rule = rulesOf(app);
   const lines = ["APP LAB", `App: ${app.name || "[no name yet]"} ${MASCOTS[app.mascot]}  (${THEMES[app.color][0]} theme)`];
-  if (app.concept) lines.push(`Idea: ${app.concept}`);
+  const brain = app.ideas.filter(Boolean);
+  if (brain.length) lines.push(`Ideas I brainstormed: ${brain.join(" | ")}`);
+  if (app.concept) lines.push(`The idea I chose to build: ${app.concept}`);
   if (app.pitch) lines.push(`Pitch: ${app.pitch}`);
   if (paintedCount(app.icon)) {
     lines.push("Icon (. = blank, 1-7 = my palette colors):");

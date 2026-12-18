@@ -441,7 +441,7 @@ export function createAppLab({ getState, save }) {
 <div class="al-worlds" role="group" aria-label="${T("App Studio worlds", "Mundos del estudio")}">${tabs}</div>
 <div class="al-layout"><div class="al-main">
 <div data-al-panel="design"><h3>🎨 ${T("Design your app", "Diseña tu app")}</h3>
-<h4>1. ${T("What will your app do?", "1. ¿Qué hará tu app?")}</h4><p class="muted">${T("Pick an idea, or invent your own. Your idea fills the shop with matching features, names and pitches.", "Elige una idea o inventa la tuya. Tu idea llena la tienda con funciones, nombres y lemas que combinan.")}</p><div id="al-concepts" class="al-ideas" role="group" aria-label="${T("App ideas", "Ideas de app")}"></div><div class="al-row"><label for="al-own">${T("Or invent your own idea", "O inventa tu propia idea")}</label><input id="al-own" type="text" maxlength="30" autocomplete="off" value="${esc(a.concept && !KITS[a.concept] ? a.concept : "")}" placeholder="${T("an app that…", "una app que…")}" class="al-wide"></div><h4>2. ${T("Name it", "2. Ponle nombre")}</h4>
+<h4>1. ${T("Your app idea", "1. La idea de tu app")}</h4><p class="muted">${T("Use the idea you brainstormed, or borrow a starter kit below. A starter kit fills the shop with matching features, names and pitches, and you can change everything.", "Usa la idea que pensaste, o toma un kit inicial. Un kit llena la tienda con funciones, nombres y lemas que combinan, y puedes cambiar todo.")}</p><div id="al-concepts" class="al-ideas" role="group" aria-label="${T("App ideas", "Ideas de app")}"></div><div class="al-row"><label for="al-own">${T("My app idea", "La idea de mi app")}</label><input id="al-own" type="text" maxlength="30" autocomplete="off" value="${esc(a.concept)}" placeholder="${T("An app that…", "Una app que…")}" class="al-wide"></div><h4>2. ${T("Name it", "2. Ponle nombre")}</h4>
 <div class="al-row"><label for="al-name">${T("App name", "Nombre de la app")}</label><input id="al-name" type="text" maxlength="24" value="${esc(a.name)}" autocomplete="off"><button type="button" class="secondary small" data-al-names="1">🎲 ${T("Name ideas", "Ideas de nombre")}</button></div>
 <div class="al-row"><label for="al-pitch">${T("Pitch (one line)", "Lema (una línea)")}</label><input id="al-pitch" type="text" maxlength="70" value="${esc(a.pitch)}" class="al-wide" autocomplete="off"></div>
 <div id="al-pitches" class="al-row" role="group" aria-label="${T("Pitch ideas", "Ideas de lema")}"></div>
@@ -487,16 +487,17 @@ export function createAppLab({ getState, save }) {
     const co = t.closest("[data-al-concept]");
     if (co) {
       const c = co.dataset.alConcept;
-      const first = !app().concept;
+      const first = !KITS[app().concept];
       mutate((a) => {
         a.concept = a.concept === c ? "" : c;
+        getState().choice = a.concept;
         if (first && a.concept) {
           a.color = KITS[c].theme;
           a.mascot = KITS[c].mascot;
         }
       }, "light");
       const own = $("#al-own");
-      if (own) own.value = "";
+      if (own) own.value = app().concept;
       renderDesign();
       return announce(
         app().concept
@@ -560,7 +561,10 @@ export function createAppLab({ getState, save }) {
     const t = e.target;
     if (t.id === "al-name") return mutate((a) => (a.name = t.value), "light");
     if (t.id === "al-own") {
-      mutate((a) => (a.concept = t.value), "light");
+      mutate((a) => {
+        a.concept = t.value;
+        getState().choice = a.concept.trim();
+      }, "light");
       return renderDesign();
     }
     if (t.id === "al-pitch") return mutate((a) => (a.pitch = t.value), "light");

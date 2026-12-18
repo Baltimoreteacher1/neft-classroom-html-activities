@@ -1,5 +1,6 @@
 import { fieldsFor, model, matches } from "./math.mjs";
 import { analyzeEvidence } from "../../../engine/core/instructional-intelligence.js";
+import { OPEN_CHOICE_PROJECTS } from "./brainstorm.mjs";
 export const VERSION = 1;
 export const keyFor = (id) => `ewl-project-studio:v${VERSION}:${id}`;
 export function fresh(project) {
@@ -43,7 +44,11 @@ export function clean(project, input) {
   for (const f of fieldsFor(project))
     if (["string", "number"].includes(typeof input.design?.[f.key]))
       out.design[f.key] = String(input.design[f.key]).slice(0, 200);
-  out.choice = project.choices.includes(input.choice) ? input.choice : "";
+  out.choice = OPEN_CHOICE_PROJECTS.has(project.id)
+    ? String(input.choice ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60)
+    : project.choices.includes(input.choice)
+      ? input.choice
+      : "";
   for (const k of ["vision", "critique", "revision", "claim"]) out[k] = short(input[k]);
   out.evidence = out.evidence.map((_, i) => short(input.evidence?.[i]));
   out.review = out.review.map((_, i) => input.review?.[i] === true);
