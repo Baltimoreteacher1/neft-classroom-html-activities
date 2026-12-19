@@ -1,4 +1,6 @@
 import { PROJECTS, UNIT_NAMES, getProject, studioURL } from "./projects.mjs";
+import { MISSION_BRIEFS } from "./mission-briefs.mjs";
+import { WRITING_SUPPORT } from "./writing-support.mjs";
 import { FAMILY, fieldsFor, model, matches, format, workedExampleFor } from "./math.mjs";
 import { fresh, clean, keyFor, progress } from "./state.mjs";
 import { visualMarkup } from "./visuals.mjs";
@@ -23,6 +25,8 @@ const esc = (s) =>
 const main = $("#main");
 const id = new URL(location.href).searchParams.get("project");
 const project = simplifyBrief(getProject(id));
+const brief = project && MISSION_BRIEFS[project.id];
+const trialField = brief && fieldsFor(project).find((field) => field.key === brief[3]);
 // The identity layer (shared/projects/identity) themes the whole page from this attribute.
 if (project) document.documentElement.dataset.project = project.id;
 // Students on the open-idea mission stay on this page: the header keeps the name but loses every link.
@@ -38,6 +42,7 @@ if (project && OPEN_CHOICE_PROJECTS.has(project.id)) {
   header?.querySelector("nav")?.remove();
 }
 const stages = ["Plan", "Build", "Test", "Revise", "Explain"];
+let toolsOpen = false;
 let state,
   workbench,
   storageOK = true,
@@ -46,6 +51,21 @@ const action = (name, label, secondary = true) =>
   `<button type="button" data-action="${name}" class="${secondary ? "secondary" : ""}">${label}</button>`;
 const frame = (s) =>
   `<details class="support" ${state?.supports ? "open" : ""}><summary>Need a starting point?</summary><p>${esc(s)}</p></details>`;
+function writingSupport(task) {
+  const support = WRITING_SUPPORT[task];
+  const languages = state.lang === "es" ? ["es", "en"] : ["en", "es"];
+  const labels = {
+    en: ["English", "Say it first", "Start with a sentence", "Add your reasoning"],
+    es: ["Español", "Dilo primero", "Empieza con una oración", "Añade tu razonamiento"],
+  };
+  const words = FAMILY[project.family].vocab
+    .map(([en, es]) => `${esc(en)} · <span lang="es">${esc(es)}</span>`)
+    .join(" / ");
+  return `<details class="support writing-support" ${state.supports ? "open" : ""}><summary>Writing help · <span lang="es">Ayuda para escribir</span></summary><div class="writing-languages">${languages.map((lang) => {
+    const [language, ...steps] = labels[lang];
+    return `<section lang="${lang}" aria-label="${language}"><h4>${language}</h4><dl>${support[lang].map((line, i) => `<dt>${steps[i]}</dt><dd>${esc(line)}</dd>`).join("")}</dl></section>`;
+  }).join("")}</div><p><strong>Word bank · <span lang="es">Banco de palabras</span></strong><br>${words}</p></details>`;
+}
 function textField(key, label, value, help = "") {
   return `<div class="evidence-field"><label for="${key}">${esc(label)}</label>${help ? `<p class="hint" id="${key}-help">${esc(help)}</p>` : ""}<textarea id="${key}" name="${key}" data-text="${key}" maxlength="6000" ${help ? `aria-describedby="${key}-help"` : ""}>${esc(value)}</textarea></div>`;
 }
@@ -157,6 +177,9 @@ function load() {
 }
 function sidebar() {
   const m = model(project, state.design);
+  if (brief && !OPEN_CHOICE_PROJECTS.has(project.id)) {
+    return `<aside class="sidebar"><section class="card model-canvas" aria-label="Live mathematical representation"><h2>Live model</h2><div data-model-canvas>${modelView(m)}</div></section><details class="card mission-support" ${state.supports ? "open" : ""}><summary>Math and language help</summary><p><strong>Worked example</strong><br>${esc(workedExampleFor(project))}</p>${FAMILY[project.family].vocab.map(([en, es, definition]) => `<p><strong>${esc(en)}</strong> · <span lang="es">${esc(es)}</span><br>${esc(definition)}</p>`).join("")}${state.lang === "es" ? '<p lang="es">Elegí ___ porque ___. Mi evidencia es ___. Cambié ___, así que ___.</p>' : '<p>I chose ___ because ___. My evidence is ___. I changed ___, so ___.</p>'}<p ${state.lang === "es" ? 'lang="es"' : ""}>${esc(project.discourse[state.lang === "es" ? 1 : 0])}</p></details></aside>`;
+  }
   if (OPEN_CHOICE_PROJECTS.has(project.id))
     return `<aside class="sidebar"><section class="card soft"><h2 style="font-size:1.15rem">Your 30-minute plan</h2><ol><li>Dream it up: 3 min</li><li>Build it: 15 min</li><li>Test the math: 7 min</li><li>Show it off: 5 min</li></ol><p>Work solo or with a partner. Have fun!</p></section></aside>`;
   return `<aside class="sidebar"><section class="card model-canvas" aria-label="Live mathematical representation"><h2>Live model · ${stages[state.stage]}</h2><div data-model-canvas>${modelView(m)}</div><p class="muted">Updates from your design inputs. Diagram labels and checks use the same values.</p></section><section class="card soft"><h2 style="font-size:1.15rem">Make it yours</h2><p>${esc(project.product)}</p><p><strong>Time plan</strong><br>Day 1: choose, build, test.<br>Day 2: revise, explain, share.</p><p>Work solo or with a partner. Each person explains the math.</p></section><section class="card"><h2 style="font-size:1.15rem">Words that help</h2><details ${state.supports ? "open" : ""}><summary>See a worked example</summary><p>${esc(workedExampleFor(project))}</p><p>Use this strategy with your own numbers. All six math checks still belong to your project.</p></details>${FAMILY[project.family].vocab.map(([en, es, definition]) => `<p><strong>${esc(en)}</strong> · <span lang="es">${esc(es)}</span><br>${esc(definition)}</p>`).join("")}<details ${state.supports ? "open" : ""}><summary>Language supports · Tier 1 and Tier 2/3</summary>${state.lang === "es" ? `<p lang="es"><strong>Tier 1:</strong> Elegí ___ porque ___. Mi evidencia es ___. Cambié ___; por eso ___.</p><p lang="es"><strong>Tier 2/3:</strong> ${esc(project.discourse[1])}</p>` : `<p><strong>Tier 1:</strong> I chose ___ because ___. My evidence is ___. I changed ___, so ___.</p><p><strong>Tier 2/3:</strong> ${esc(project.discourse[0])}</p>`}</details></section></aside>`;
@@ -235,7 +258,7 @@ function render(focus = false) {
   const p = progress(project, state);
   document.title = `${project.title} — Project Studio`;
   const open = OPEN_CHOICE_PROJECTS.has(project.id);
-  main.innerHTML = `<section class="hero"><div><p class="eyebrow">${project.unit ? `Unit ${project.unit} · ` : ""}${esc(UNIT_NAMES[project.unit])}</p><h1>${esc(project.title)}</h1><p class="lede">${esc(project.question)}</p><div class="meta"><span class="chip">${open ? "Math inside your own app" : esc(FAMILY[project.family].label)}</span><span class="chip">${p.passed}/6 math checks</span>${open ? "" : project.crosswalk.ccss.map((code) => `<span class="chip standards-badge">CCSS-M ${esc(code)}</span>`).join("")}${open ? "" : project.crosswalk.smp.map((code) => `<span class="chip standards-badge">${esc(code)}</span>`).join("")}</div></div><aside class="hero-stamp"><strong>${open ? "You're the app maker!" : "You are the designer."}</strong><p>${open ? "Invent it. Price it. Launch it." : `${esc(project.role)} Make a choice, test it and show why it works.`}</p></aside></section>${restoreMessage ? `<p class="notice" role="status">${esc(restoreMessage)}</p>` : ""}<div class="toolbar"><span id="save-status" class="save-status ${storageOK ? "" : "error"}" role="status">${storageOK ? "Work stays on this device. Use Download backup to move it." : "Device saving is unavailable. Download a backup to keep your work."}</span><div class="toolbar-actions">${action("backup", "Download backup")}${action("restore", "Restore backup")}${action("supports", state.supports ? "Hide starting points" : "Show starting points")}${action("language", state.lang === "es" ? "ES | EN" : "EN | ES")}${action("teacher", state.role === "teacher" ? "Student" : "Teacher")}${action("theme", state.theme === "dark" ? "Light" : "Dark")}</div></div><input id="import-file" hidden type="file" accept=".json,application/json" aria-label="Choose a project backup"><p id="file-status" role="status"></p><nav class="journey" aria-label="Project stages">${stages.map((s, i) => (open && i === 3 ? "" : `<button type="button" data-stage="${i}" ${state.stage === i ? 'aria-current="step"' : ""}><span class="step-number">${open && i === 4 ? 4 : i + 1}</span>${s}</button>`)).join("")}</nav><div class="workspace"><section id="stage-panel" class="panel" aria-labelledby="stage-heading"><h2 id="stage-heading" tabindex="-1">${stageTitle()}</h2><div class="read-tools">${action("read", "Read directions aloud")}${action("stop-reading", "Stop reading")}</div>${stageContent()}<div class="stage-footer">${state.stage > 0 ? `<button class="secondary" type="button" data-stage="${prevStage()}">← ${stages[prevStage()]}</button>` : OPEN_CHOICE_PROJECTS.has(project.id) ? "" : '<a href="/curriculum/projects/studio/">Choose another mission</a>'}${state.stage < 4 ? `<button type="button" data-stage="${nextStage()}">${stages[nextStage()]} →</button>` : ""}</div></section>${sidebar()}</div>${state.role === "teacher" ? teacherPanel() : ""}<details class="compact"><summary>Teacher notes and companion tools</summary><p><strong>Essential standards:</strong> ${FAMILY[project.family].standards.map(esc).join(" · ")}. CCSS-M: ${project.crosswalk.ccss.join(", ")} · ${project.crosswalk.smp.join(", ")}.</p><p>Assess calculations, representations, reasoning and revision separately. On-screen checks verify numeric work; review the explanations and generated SVG representation together. Provide manipulatives, read-aloud and oral rehearsal as needed; the same core evidence applies to every student.</p><p>Use the supplied fictional data and prices. Optional outside research is never required. The generated SVG representation is embedded in the downloadable report.</p>${project.classic && !OPEN_CHOICE_PROJECTS.has(project.id) ? `<p><a href="${project.classic}">Open companion tools or continue earlier saved work</a>. This link carries the mission context; local project data remains on this device.</p>` : ""}<p>No timer, ranking or automatic grade. Download and hand in your work using your teacher’s usual method.</p></details>`;
+  main.innerHTML = `<section class="hero ${brief ? "mission-cover" : ""}"><div><p class="eyebrow">${project.unit ? `Unit ${project.unit} · ` : ""}${esc(UNIT_NAMES[project.unit])}</p><h1>${esc(project.title)}</h1><p class="lede">${esc(brief?.[0] || project.question)}</p><div class="meta"><span class="chip">${open ? "Math inside your own app" : esc(FAMILY[project.family].label)}</span><span class="chip">${p.passed}/6 math checks</span>${open || brief ? "" : project.crosswalk.ccss.map((code) => `<span class="chip standards-badge">CCSS-M ${esc(code)}</span>`).join("")}${open || brief ? "" : project.crosswalk.smp.map((code) => `<span class="chip standards-badge">${esc(code)}</span>`).join("")}</div></div>${brief ? "" : `<aside class="hero-stamp"><strong>${open ? "You're the app maker!" : "You are the designer."}</strong><p>${open ? "Invent it. Price it. Launch it." : `${esc(project.role)} Make a choice, test it and show why it works.`}</p></aside>`}</section>${restoreMessage ? `<p class="notice" role="status">${esc(restoreMessage)}</p>` : ""}<div class="toolbar ${brief ? "mission-toolbar" : ""}"><span id="save-status" class="save-status ${storageOK ? "" : "error"}" role="status">${storageOK ? "Work stays on this device. Use Download backup to move it." : "Device saving is unavailable. Download a backup to keep your work."}</span>${brief ? `<details class="mission-tools" ${toolsOpen ? "open" : ""}><summary>Project tools</summary>` : ""}<div class="toolbar-actions">${action("backup", "Download backup")}${action("restore", "Restore backup")}${action("supports", state.supports ? "Hide starting points" : "Show starting points")}${action("language", state.lang === "es" ? "ES | EN" : "EN | ES")}${action("teacher", state.role === "teacher" ? "Student" : "Teacher")}${action("theme", state.theme === "dark" ? "Light" : "Dark")}</div>${brief ? "</details>" : ""}</div><input id="import-file" hidden type="file" accept=".json,application/json" aria-label="Choose a project backup"><p id="file-status" role="status"></p><nav class="journey" aria-label="Project stages">${stages.map((s, i) => (open && i === 3 ? "" : `<button type="button" data-stage="${i}" ${state.stage === i ? 'aria-current="step"' : ""}><span class="step-number">${open && i === 4 ? 4 : i + 1}</span>${s}</button>`)).join("")}</nav><div class="workspace"><section id="stage-panel" class="panel" aria-labelledby="stage-heading"><h2 id="stage-heading" tabindex="-1">${stageTitle()}</h2><div class="read-tools">${action("read", "Read directions aloud")}${action("stop-reading", "Stop reading")}</div>${stageContent()}<div class="stage-footer">${state.stage > 0 ? `<button class="secondary" type="button" data-stage="${prevStage()}">← ${stages[prevStage()]}</button>` : OPEN_CHOICE_PROJECTS.has(project.id) ? "" : '<a href="/curriculum/projects/studio/">Choose another mission</a>'}${state.stage < 4 ? `<button type="button" data-stage="${nextStage()}">${stages[nextStage()]} →</button>` : ""}</div></section>${sidebar()}</div>${state.role === "teacher" ? teacherPanel() : ""}<details class="compact"><summary>Teacher notes and companion tools</summary><p><strong>Essential standards:</strong> ${FAMILY[project.family].standards.map(esc).join(" · ")}. CCSS-M: ${project.crosswalk.ccss.join(", ")} · ${project.crosswalk.smp.join(", ")}.</p><p>Assess calculations, representations, reasoning and revision separately. On-screen checks verify numeric work; review the explanations and generated SVG representation together. Provide manipulatives, read-aloud and oral rehearsal as needed; the same core evidence applies to every student.</p><p>Use the supplied fictional data and prices. Optional outside research is never required. The generated SVG representation is embedded in the downloadable report.</p>${project.classic && !OPEN_CHOICE_PROJECTS.has(project.id) ? `<p><a href="${project.classic}">Open companion tools or continue earlier saved work</a>. This link carries the mission context; local project data remains on this device.</p>` : ""}<p>No timer, ranking or automatic grade. Download and hand in your work using your teacher’s usual method.</p></details>`;
   bind();
   workbench?.mount();
   mountPublishCompletion(p);
@@ -249,7 +272,7 @@ const prevStage = () => (OPEN_CHOICE_PROJECTS.has(project.id) && state.stage ===
 const nextStage = () => (OPEN_CHOICE_PROJECTS.has(project.id) && state.stage === 2 ? 4 : state.stage + 1);
 function stageTitle() {
   return [
-    OPEN_CHOICE_PROJECTS.has(project.id) ? "Dream up your app" : "Choose a mission that matters to you",
+    OPEN_CHOICE_PROJECTS.has(project.id) ? "Dream up your app" : brief ? "Choose your assignment" : "Choose a mission that matters to you",
     OPEN_CHOICE_PROJECTS.has(project.id) ? "Build your app" : "Build your first design",
     OPEN_CHOICE_PROJECTS.has(project.id) ? "Test it: does the math work?" : "Test it. Explain the math.",
     OPEN_CHOICE_PROJECTS.has(project.id) ? "" : "Change the design. Defend the change.",
@@ -260,11 +283,13 @@ function stageContent() {
   const p = progress(project, state),
     m = p.m;
   const open = OPEN_CHOICE_PROJECTS.has(project.id);
+  if (state.stage === 0 && brief && !open)
+    return `<section class="card accent mission-plan"><p><strong>Make</strong> ${esc(project.product)}</p><fieldset><legend>Pick your setting</legend><div class="choice-grid">${project.choices.map((choice) => `<label class="choice"><input name="context" type="radio" value="${esc(choice)}" ${state.choice === choice ? "checked" : ""}><span>${esc(choice)}</span></label>`).join("")}</div></fieldset>${state.choice ? contextBrief() : ""}<p><strong>First move</strong> ${esc(brief[1])}</p>${textField("vision", "Who is this for? What will count as success?", state.vision)}${writingSupport("plan")}<details><summary>See what to hand in</summary><ol>${project.evidence.map((item) => `<li>${esc(item)}</li>`).join("")}</ol></details></section>`;
   if (state.stage === 0)
-    return `${open ? brainstormHTML(state, esc) + planOpenHTML() : ""}${open ? "" : `<section class="card accent"><p class="eyebrow">The brief</p><h3>${esc(project.role)}</h3><p><strong>Your final product:</strong> ${esc(project.product)}</p>${open ? "" : `<fieldset><legend>Choose your context</legend><div class="choice-grid">${project.choices.map((c, i) => `<label class="choice"><input name="context" type="radio" value="${esc(c)}" ${state.choice === c ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")}</div></fieldset>${contextBrief()}`}${textField("vision", "Who is this for, and what measurable goal will your design meet?", state.vision, open ? "Name who will use your app and how your price rule will show it works." : contextGoal())}${frame("My design is for ___. It succeeds if ___. I can check that by ___.")}<details><summary>What strong work looks like</summary><ol><li>A design with labeled quantities and units.</li><li>Six math checks, with reasoning and a representation.</li><li>A changed design and a comparison of the results.</li><li>A claim supported by math, plus one limitation.</li></ol></details></section><section class="card"><h3>Your evidence checklist</h3><ol>${project.evidence.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p>Your live SVG representation is included in the downloadable mathematical defense report.</p></section>`}`;
+    return `${open ? `<p>${esc(brief?.[1])}</p>` + brainstormHTML(state, esc) + planOpenHTML() : ""}${open ? "" : `<section class="card accent"><p class="eyebrow">The brief</p><h3>${esc(project.role)}</h3><p><strong>Your final product:</strong> ${esc(project.product)}</p>${open ? "" : `<fieldset><legend>Choose your context</legend><div class="choice-grid">${project.choices.map((c, i) => `<label class="choice"><input name="context" type="radio" value="${esc(c)}" ${state.choice === c ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")}</div></fieldset>${contextBrief()}`}${textField("vision", "Who is this for, and what measurable goal will your design meet?", state.vision, open ? "Name who will use your app and how your price rule will show it works." : contextGoal())}${frame("My design is for ___. It succeeds if ___. I can check that by ___.")}<details><summary>What strong work looks like</summary><ol><li>A design with labeled quantities and units.</li><li>Six math checks, with reasoning and a representation.</li><li>A changed design and a comparison of the results.</li><li>A claim supported by math, plus one limitation.</li></ol></details></section><section class="card"><h3>Your evidence checklist</h3><ol>${project.evidence.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p>Your live SVG representation is included in the downloadable mathematical defense report.</p></section>`}`;
   if (state.stage === 1 && open) return "";
   if (state.stage === 1)
-    return `<section class="card accent"><p>${open ? "These numbers power the math checks in Test. Change them if you like." : "Start with the supplied design or change its numbers. You own the choices. Fractions such as <strong>3/4</strong> and mixed numbers such as <strong>2 1/2</strong> are accepted."}</p><form id="design-form"><fieldset><legend>${open ? "Numbers for your math checks" : "Design inputs"}</legend><div class="field-grid">${fieldsFor(
+    return `<section class="card accent"><p>${open ? "These numbers power the math checks in Test. Change them if you like." : brief ? "Use the starter numbers or change them. Watch how the live model responds. You can type fractions like <strong>3/4</strong> or mixed numbers like <strong>2 1/2</strong>." : "Start with the supplied design or change its numbers. You own the choices. Fractions such as <strong>3/4</strong> and mixed numbers such as <strong>2 1/2</strong> are accepted."}</p><form id="design-form"><fieldset><legend>${open ? "Numbers for your math checks" : "Design inputs"}</legend><div class="field-grid">${fieldsFor(
       project,
     )
       .map(
@@ -277,11 +302,19 @@ function stageContent() {
   if (state.stage === 2) {
     if (m.errors.length)
       return `<div class="notice">Fix the design inputs before checking the math. ${action("build", "Return to Build")}</div>`;
-    return `<div class="checkpoint-meter"><progress value="${p.passed}" max="6" aria-label="Math checks completed"></progress><strong>${p.passed} of 6 checks match your current design</strong></div><p>${open ? "Type each answer. Stuck? Tap a hint." : "Enter a number, fraction or mixed number. Round to hundredths unless the prompt says otherwise. Use the hints whenever they help."}</p>${m.checks.map((q, i) => `<section class="card check-card ${state.checked[q.id] ? "passed" : ""}" id="card-${q.id}"><h3>${i + 1}. ${esc(q.prompt)}</h3><form data-check="${q.id}"><div class="answer-row"><label for="answer-${q.id}">Your answer${q.unit ? ` (${esc(q.unit)})` : ""}<input type="text" inputmode="decimal" name="answer" id="answer-${q.id}" data-answer="${q.id}" value="${esc(state.answers[q.id] || "")}" aria-describedby="feedback-${q.id}" maxlength="100"></label><button type="submit">Check answer ${i + 1}</button></div></form><p id="feedback-${q.id}" class="feedback ${state.checked[q.id] ? "correct" : ""}" role="status">${state.checked[q.id] ? "Matches this design. " + esc(q.reason) : ""}</p><div id="diagnostic-${q.id}">${diagnostic(q.id)}</div>${frame(q.hint)}<button type="button" class="secondary small" data-action="read-check" data-check-id="${q.id}">Read question ${i + 1} aloud</button></section>`).join("")}<section class="card accent"><h3>Make your thinking visible</h3>${project.evidence.map((e, i) => textField(`evidence-${i}`, e, state.evidence[i], "Explain how the live model and its labels connect to your calculations.")).join("")}${frame("I represented ___ with ___. The calculation ___ shows ___. This makes sense because ___.")}</section>`;
+    const firstPending = m.checks.findIndex((check) => !state.checked[check.id]);
+    return `<div class="checkpoint-meter"><progress value="${p.passed}" max="6" aria-label="Math checks completed"></progress><strong>${p.passed} of 6 checks match your current design</strong></div><p>${open ? "Type each answer. Stuck? Tap a hint." : "Enter a number, fraction or mixed number. Round to hundredths unless the prompt says otherwise. Use the hints whenever they help."}</p><div class="${brief ? "focus-checks" : ""}">${m.checks.map((q, i) => `<${brief ? "details" : "section"} class="card check-card ${state.checked[q.id] ? "passed" : ""}" id="card-${q.id}" ${brief && i === firstPending ? "open" : ""}><${brief ? "summary" : "h3"}><span data-check-state>${brief && state.checked[q.id] ? "✓ " : ""}</span>${i + 1}. ${esc(q.prompt)}</${brief ? "summary" : "h3"}><form data-check="${q.id}"><div class="answer-row"><label for="answer-${q.id}">Your answer${q.unit ? ` (${esc(q.unit)})` : ""}<input type="text" inputmode="decimal" name="answer" id="answer-${q.id}" data-answer="${q.id}" value="${esc(state.answers[q.id] || "")}" aria-describedby="feedback-${q.id}" maxlength="100"></label><button type="submit">Check answer ${i + 1}</button></div></form><p id="feedback-${q.id}" class="feedback ${state.checked[q.id] ? "correct" : ""}" role="status">${state.checked[q.id] ? "Matches this design. " + esc(q.reason) : ""}</p><div id="diagnostic-${q.id}">${diagnostic(q.id)}</div>${frame(q.hint)}<button type="button" class="secondary small" data-action="read-check" data-check-id="${q.id}">Read question ${i + 1} aloud</button>${brief ? ` <button type="button" class="secondary small" data-next-check="${esc(m.checks[i + 1]?.id || "")}" ${state.checked[q.id] ? "" : "hidden"}>${i + 1 === m.checks.length ? "Go to my explanation" : "Open next check"}</button>` : ""}</${brief ? "details" : "section"}>`).join("")}</div><section class="card accent"><h3 id="explain-checks" tabindex="-1">${brief ? "Explain what you found" : "Make your thinking visible"}</h3>${brief ? writingSupport("evidence") : ""}${project.evidence.map((e, i) => textField(`evidence-${i}`, e, state.evidence[i], brief ? "" : "Explain how the live model and its labels connect to your calculations.")).join("")}${brief ? "" : frame("I represented ___ with ___. The calculation ___ shows ___. This makes sense because ___.")}</section>`;
   }
+  if (state.stage === 3 && brief && !open) return fieldTest(p);
   if (state.stage === 3)
     return `<section class="card accent"><p class="eyebrow">Design update</p><h3>${esc(project.twist)}</h3><p>Save a tested Design v1, select a client twist, then revise and compare the math.</p>${state.baseline ? '<p class="notice good">Your first design is saved as locked Design v1 for comparison.</p>' : action("baseline", "Lock Design v1 baseline", false)}<p id="baseline-status" role="status"></p><div class="twist-grid" role="group" aria-label="Client constraint twists">${project.contextDetails.map((d, i) => `<button class="secondary" type="button" data-twist="${i}">Twist ${i + 1}: ${esc(d[2])}</button>`).join("")}</div><div class="actions compact">${action("build", "Change my design")}${action("test", "Recheck the math")}</div>${comparison(p)}${textField("critique", "Mathematical claim: what changed from v1 to v2, and what numeric evidence supports your conclusion?", state.critique, "Use a value from both designs and the change Δ. State the condition under which your conclusion holds.")}${frame("The value changed from ___ to ___, a difference of ___. This supports my claim because ___ .")}${textField("revision", "Model limitation: name one real-world factor this model does not capture.", state.revision, "Choose a factor that could change the decision, such as material thickness, uneven trials, access time or changing rates.")}${frame("The model assumes ___. In the real setting, ___ could change the result because ___ .")}</section><section class="card"><h3>Optional stretch: convince a skeptic</h3><p>Find a different design that works. Is yours always better, or only under your assumptions? Support your answer with a counterexample or a general argument.</p></section>`;
-  return `<section class="card accent"><h3>${open ? "Pitch your app" : "Your recommendation"}</h3>${open ? `${textField("claim", "Why should people get your app at this price?", state.claim, "Use one number from your bill.")}${frame("People should get my app because ___. For example, ___. One thing my price leaves out is ___.")}` : `${textField("claim", "What should your audience choose, and why?", state.claim, "Write a claim, support it with math from your design, explain how the evidence supports your claim, and name one limitation.")}${frame("I recommend ___ because ___. My evidence is ___ and ___. This supports my choice because ___. The model does not account for ___.")}`}<h3>${open ? "Launch checklist" : "Review before sharing"}</h3><ul class="review-list">${(open ? ["My math checks match my app.", "My app and price card look the way I want.", "My pitch has a reason and one thing my price leaves out."] : ["My quantities, units and math match the current design.", "My drawing, table, graph or physical model is labeled and ready to include.", "I explained the original and revised designs with evidence.", "My recommendation includes a reason and a limitation."]).map((s, i) => `<li><label><input type="checkbox" data-review="${i}" ${state.review[i] ? "checked" : ""}>${s}</label></li>`).join("")}</ul><div id="readiness">${readiness(p)}</div><div class="actions">${action("report", "Download my report", false)}${action("print", "Print / Save as PDF")}${action("backup", "Download editable backup")}</div><p class="hint">${open ? "Download your report any time. Your teacher reviews it." : "You can export a draft at any time. A complete checklist means ready for a human review, not an automatic grade. Attach your drawing and submit using your teacher’s usual method."}</p></section>${open ? "" : `<section class="card"><h3>What your teacher will look for</h3><div class="rubric-grid"><div><strong>Accurate mathematics</strong><p>Correct calculations, notation and units. Explain at least one check.</p></div><div><strong>Useful representations</strong><p>Labels connect the drawing, table, graph or model to the numbers.</p></div><div><strong>Reasoned decisions</strong><p>A claim uses specific evidence and acknowledges a limitation.</p></div><div><strong>Purposeful revision</strong><p>Compare both designs and explain the effect of your change.</p></div></div></section>`}<details><summary>Preview the text report</summary><pre id="report-preview" class="report-preview">${esc(report())}</pre></details>`;
+  return `<section class="card accent"><h3>${open ? "Pitch your app" : "Your recommendation"}</h3>${open && brief ? `<p>${esc(brief[2])}</p>` : ""}${open ? `${textField("claim", "Why should people get your app at this price?", state.claim, "Use one number from your bill.")}${writingSupport("claim")}` : `${textField("claim", "What should your audience choose, and why?", state.claim, brief ? "Use your checked numbers. Say what could change your advice." : "Write a claim, support it with math from your design, explain how the evidence supports your claim, and name one limitation.")}${brief ? writingSupport("claim") : frame("I recommend ___ because ___. My evidence is ___ and ___. This supports my choice because ___. The model does not account for ___.")}`}<h3>${open ? "Launch checklist" : "Review before sharing"}</h3><ul class="review-list">${(open ? ["My math checks match my app.", "My app and price card look the way I want.", "My pitch has a reason and one thing my price leaves out."] : ["My quantities, units and math match the current design.", "My drawing, table, graph or physical model is labeled and ready to include.", "I explained the original and revised designs with evidence.", "My recommendation includes a reason and a limitation."]).map((s, i) => `<li><label><input type="checkbox" data-review="${i}" ${state.review[i] ? "checked" : ""}>${s}</label></li>`).join("")}</ul><div id="readiness">${readiness(p)}</div><div class="actions">${action("report", "Download my report", false)}${action("print", "Print / Save as PDF")}${action("backup", "Download editable backup")}</div><p class="hint">${open ? "Download your report any time. Your teacher reviews it." : "You can export a draft at any time. A complete checklist means ready for a human review, not an automatic grade. Attach your drawing and submit using your teacher’s usual method."}</p></section>${open ? "" : `<section class="card"><h3>What your teacher will look for</h3><div class="rubric-grid"><div><strong>Accurate mathematics</strong><p>Correct calculations, notation and units. Explain at least one check.</p></div><div><strong>Useful representations</strong><p>Labels connect the drawing, table, graph or model to the numbers.</p></div><div><strong>Reasoned decisions</strong><p>A claim uses specific evidence and acknowledges a limitation.</p></div><div><strong>Purposeful revision</strong><p>Compare both designs and explain the effect of your change.</p></div></div></section>`}<details><summary>Preview the text report</summary><pre id="report-preview" class="report-preview">${esc(report())}</pre></details>`;
+}
+function fieldTest(p) {
+  if (!state.baseline) {
+    return `<section class="card accent"><h3>Save your first design</h3><p>Check all six answers. Then save a copy so you can compare what changes when the new request arrives.</p><div class="actions">${p.passed === 6 ? action("baseline", "Save design and open the update", false) : action("test", "Finish my math checks", false)}</div><p id="baseline-status" role="status"></p></section>`;
+  }
+  return `<section class="card accent mission-update"><p class="eyebrow">New request</p><h3 id="mission-update" tabindex="-1">${esc(brief[2])}</h3><p>Your first design is saved. Try one change, then check the new design.</p><form id="field-trial"><label for="trial-input">${esc(trialField.label)}</label><input id="trial-input" name="trial" type="text" ${trialField.text ? "" : 'inputmode="decimal"'} maxlength="200" value="${esc(state.design[trialField.key])}" aria-describedby="trial-feedback"><p id="trial-feedback" class="hint" role="status">${trialField.text ? "Change one number and keep the commas." : `Enter ${trialField.integer ? "a whole number" : "a number"} from ${trialField.min} to ${trialField.max}.`}</p><div class="actions"><button type="submit">Apply change and test</button>${action("build", "Edit other inputs")}${p.changed && p.passed < p.total ? action("test", "Finish checking my design") : ""}</div></form><details><summary>Other changes to try</summary><div class="twist-grid" role="group" aria-label="Client constraint twists">${project.contextDetails.map((d, i) => `<button class="secondary" type="button" data-twist="${i}">${esc(d[2])}</button>`).join("")}</div></details></section><section class="card">${comparison(p)}${writingSupport("revision")}${textField("critique", "What changed? Use a number from each design.", state.critique)}${textField("revision", "What could make the result different in real life?", state.revision)}</section>`;
 }
 function modelView(m) {
   return m.errors.length
@@ -292,19 +325,22 @@ function comparison(p) {
   if (!state.baseline) return "";
   const old = model(project, state.baseline.design);
   const comparable = !p.m.errors.length && p.passed === p.total;
+  const delta = (field) => field.text || !old.values || !p.m.values
+    ? "—"
+    : format(p.m.values[field.key] - old.values[field.key]);
   return `<h3 class="compact">Design v1 vs. Design v2 · Δ</h3><p>${p.changed ? "At least one design input changed." : "Change at least one input to test a revision."}</p><div class="table-scroll"><table><caption>Baseline → revised design</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Design v1</th><th scope="col">Design v2</th><th scope="col">Δ (v2 − v1)</th></tr></thead><tbody>${fieldsFor(
     project,
   )
     .map(
       (f) =>
-        `<tr><th scope="row">${esc(f.label)}</th><td>${esc(state.baseline.design[f.key])}</td><td>${esc(state.design[f.key])}</td><td>Δ ${Number(state.design[f.key]) - Number(state.baseline.design[f.key]) || 0}</td></tr>`,
+        `<tr><th scope="row">${esc(f.label)}</th><td>${esc(state.baseline.design[f.key])}</td><td>${esc(state.design[f.key])}</td><td>${delta(f)}</td></tr>`,
     )
     .join(
       "",
     )}</tbody></table></div>${comparable ? `<details open><summary>Compare checked outcomes</summary><div class="table-scroll"><table><caption>Use two of these outcomes in your explanation</caption><thead><tr><th scope="col">Math check</th><th scope="col">First</th><th scope="col">Current</th></tr></thead><tbody>${old.checks.map((q, i) => `<tr><th scope="row">${esc(q.unit || q.id)} · check ${i + 1}</th><td>${format(q.answer)}</td><td>${format(p.m.checks[i].answer)}</td></tr>`).join("")}</tbody></table></div></details>` : '<p class="notice">Recheck all current answers in Test to reveal the outcome comparison.</p>'}`;
 }
 function planOpenHTML() {
-  return `<section class="card accent"><h3>Who will love your app?</h3>${textField("vision", "Who is it for, and why will they want it?", state.vision, "One sentence is enough.")}${frame("My app is for ___ because ___.")}<p class="muted">Next you will build it, price it and prove your math works.</p></section>`;
+  return `<section class="card accent"><h3>Who will love your app?</h3>${textField("vision", "Who is it for, and why will they want it?", state.vision, "One sentence is enough.")}${writingSupport("plan")}<p class="muted">Next you will build it, price it and prove your math works.</p></section>`;
 }
 function readiness(p) {
   const todo = [];
@@ -329,6 +365,26 @@ function updatePublish() {
   if ($("#report-preview")) $("#report-preview").textContent = report();
 }
 function bind() {
+  $("#field-trial")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = $("#trial-input").value.trim();
+    const design = { ...state.design, [trialField.key]: value };
+    const revised = model(project, design);
+    if (revised.errors.length) {
+      $("#trial-feedback").textContent = revised.errors.join(" ");
+      return;
+    }
+    if (JSON.stringify(revised.values) === JSON.stringify(model(project, state.design).values)) {
+      $("#trial-feedback").textContent = "Try a different value to see what changes.";
+      return;
+    }
+    state.design = design;
+    state.checked = {};
+    state.review[0] = false;
+    doAction("test");
+  });
+  const tools = $(".mission-tools");
+  tools?.addEventListener("toggle", () => { toolsOpen = tools.open; });
   document.querySelectorAll("[data-stage]").forEach((b) =>
     b.addEventListener("click", () => {
       state.stage = Number(b.dataset.stage);
@@ -342,6 +398,18 @@ function bind() {
       b.addEventListener("click", () => doAction(b.dataset.action, b.dataset.checkId)),
     );
   wireBrainstorm();
+  document.querySelectorAll("[data-next-check]").forEach((button) => {
+    button.addEventListener("click", () => {
+      button.closest("details").open = false;
+      const next = button.dataset.nextCheck;
+      if (next) {
+        document.getElementById(`card-${next}`).open = true;
+        document.getElementById(`answer-${next}`).focus();
+      } else {
+        $("#explain-checks").focus();
+      }
+    });
+  });
   document.querySelectorAll("[name=context]").forEach((el) =>
     el.addEventListener("change", () => {
       state.choice = el.value;
@@ -353,6 +421,7 @@ function bind() {
       }
       save();
       render();
+      if (brief) $('[name="context"]:checked')?.focus();
     }),
   );
   document.querySelectorAll("[data-twist]").forEach((el) => el.addEventListener("click", () => {
@@ -409,7 +478,9 @@ function bind() {
       const feedback = $(`#feedback-${el.dataset.answer}`);
       feedback.textContent = "";
       feedback.className = "feedback";
-      $(`#card-${el.dataset.answer}`).classList.remove("passed");
+      const card = document.getElementById(`card-${el.dataset.answer}`);
+      card.classList.remove("passed");
+      showCheckStatus(card, false);
       save();
       refreshMeter();
       workbench?.checksChanged();
@@ -440,7 +511,9 @@ function bind() {
         ? `Matches this design. ${q.reason}`
         : `Not yet. ${hasV2(project) ? feedbackText(diagnose(project, state.design, q.id, state.answers[q.id])) : q.hint} Try again; your work stays here.`;
       feedback.className = `feedback ${good ? "correct" : "retry"}`;
-      $(`#card-${q.id}`).classList.toggle("passed", good);
+      const card = document.getElementById(`card-${q.id}`);
+      card.classList.toggle("passed", good);
+      showCheckStatus(card, good);
       const diagnosticPanel = $(`#diagnostic-${q.id}`);
       if (diagnosticPanel) diagnosticPanel.innerHTML = good ? "" : diagnostic(q.id);
       save();
@@ -449,6 +522,11 @@ function bind() {
     }),
   );
   $("#import-file").addEventListener("change", importBackup);
+}
+function showCheckStatus(card, good) {
+  if (brief) card.querySelector("[data-check-state]").textContent = good ? "✓ " : "";
+  const next = card.querySelector("[data-next-check]");
+  if (next) next.hidden = !good;
 }
 function refreshMeter() {
   const p = progress(project, state);
@@ -542,6 +620,7 @@ function doAction(name, checkId) {
     state.baseline = { design: { ...state.design } };
     save();
     render();
+    $("#mission-update")?.focus();
   }
   if (name === "report")
     download(`${project.id}-math-defense.html`, reportHTML(), "text/html;charset=utf-8");
@@ -664,7 +743,7 @@ function report() {
       ? fieldsFor(project).map((f) => `${f.label}: ${state.baseline.design[f.key]}`)
       : ["[not yet saved]"]),
     "",
-    `REVISION CHALLENGE: ${project.twist}`,
+    `REVISION CHALLENGE: ${trialField ? brief[2] : project.twist}`,
     `REVIEWER QUESTION: ${state.critique || "[not yet written]"}`,
     `MY REVISION AND TRADEOFF: ${state.revision || "[not yet written]"}`,
     "",

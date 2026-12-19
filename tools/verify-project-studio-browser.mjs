@@ -85,9 +85,16 @@ async function stage(page, n) {
   const rail = await page.locator(".journey").boundingBox();
   assert.ok(heading.y >= rail.y + rail.height - 1, "Focused heading is clear of sticky navigation");
 }
+async function openCheck(page, id) {
+  const card = page.locator(`details[id="card-${id}"]`);
+  if ((await card.count()) && (await card.getAttribute("open")) === null) {
+    await card.locator(":scope > summary").click();
+  }
+}
 async function checkAll(page, project, design) {
   await stage(page, 2);
   for (const q of model(project, design).checks) {
+    await openCheck(page, q.id);
     await page.locator(`[data-answer="${q.id}"]`).fill(String(Number(q.answer.toFixed(2))));
     await page.locator(`[data-check="${q.id}"] button`).click();
     assert.match(await page.locator(`#feedback-${q.id}`).innerText(), /Matches this design/);
@@ -523,6 +530,7 @@ async function v2Flow(flow) {
   await page.setViewportSize({ width: 1366, height: 900 });
   // Test: specific message for a wrong input, revision to the exact oracle answer, models reveal after a match
   await stage(page, 2);
+  await openCheck(page, flow.check);
   await page.locator(`[data-answer="${flow.check}"]`).fill(flow.wrong);
   await page.locator(`[data-check="${flow.check}"] button`).click();
   const text = await page.locator(`#feedback-${flow.check}`).innerText();
@@ -548,6 +556,7 @@ async function v2Flow(flow) {
     `${flow.id}: unchecked values show as ?`,
   );
   for (const { id, answer } of oracle(project, project.defaults)) {
+    await openCheck(page, id);
     await page.locator(`[data-answer="${id}"]`).fill(answerText(answer));
     await page.locator(`[data-check="${id}"] button`).click();
     assert.match(
@@ -629,7 +638,7 @@ try {
     assert.match(await page.locator("#stage-panel").innerText(), /first design is saved/);
     await stage(page, 4);
     await audit(page, `${project.id} publish mobile`);
-    await page.close();
+    await page.context().close();
     console.log(
       `PASS ${project.id}: launch, 390px reflow, a11y, retry, 6 checks, reload, baseline, publish`,
     );
@@ -641,15 +650,52 @@ try {
   const page = await newPage({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
   page.on("pageerror", (e) => errors.push(e.message));
   const p = getProject("unit-3-a");
+  const verifyWritingHelp = async (languages, stageName) => {
+    const panes = page.locator(".writing-support .writing-languages > section");
+    assert.deepEqual(
+      await panes.evaluateAll((sections) => sections.map((section) => section.lang)),
+      languages,
+      stageName,
+    );
+    for (const lang of languages) {
+      const pane = page.locator(`.writing-support .writing-languages > section[lang="${lang}"]`);
+      assert.equal(await pane.isVisible(), true, `${stageName}: ${lang} writing help is visible`);
+      assert.equal(
+        await pane.locator("dd").count(),
+        3,
+        `${stageName}: ${lang} has three kinds of writing help`,
+      );
+    }
+  };
   await page.goto(base + studioURL(p.id));
   await page.locator("[name=context]").first().check();
   await page
     .locator("#vision")
     .fill("Serve a fictional club with a consistent recipe and compare cost per unit.");
+  await page.locator(".mission-tools summary").click();
   await page.locator("[data-action=supports]").click();
+  await verifyWritingHelp(["en", "es"], "Plan in default order");
+  await page.locator("[data-action=language]").click();
+  await verifyWritingHelp(["es", "en"], "Plan with Spanish first");
   await stage(page, 1);
   await page.locator("#design-form button").click();
   await page.screenshot({ path: "output/playwright/project-studio/desktop-build.png" });
+  await stage(page, 2);
+  assert.equal(await page.locator(".focus-checks > details[open]").count(), 1);
+  await verifyWritingHelp(["es", "en"], "Test");
+  const [first, second] = model(p, p.defaults).checks;
+  await page
+    .locator(`[data-answer="${first.id}"]`)
+    .fill(answerText(oracle(p, p.defaults)[0].answer));
+  await page.locator(`[data-check="${first.id}"] button`).click();
+  await page.locator(`[data-next-check="${second.id}"]`).click();
+  assert.equal(await page.locator(".focus-checks > details[open]").count(), 1);
+  assert.equal(
+    await page
+      .locator(`[data-answer="${second.id}"]`)
+      .evaluate((input) => input === document.activeElement),
+    true,
+  );
   await checkAll(page, p, p.defaults);
   for (let i = 0; i < 3; i++)
     await page
@@ -659,13 +705,17 @@ try {
       );
   await stage(page, 3);
   await page.locator("[data-action=baseline]").click();
-  await page.locator("[data-action=build]").click();
-  await page.locator("[data-design=c]").fill("7");
-  await page.locator("#design-form button").click();
-  await stage(page, 2);
+  assert.match(await page.locator("#mission-update").innerText(), /next order is bigger/);
+  await page.locator("#trial-input").fill("0");
+  await page.locator("#field-trial button[type=submit]").click();
+  assert.match(await page.locator("#trial-feedback").innerText(), /whole number|use a number/);
+  assert.match(await page.locator("#mission-update").innerText(), /next order is bigger/);
+  await page.locator("#trial-input").fill("7");
+  await page.locator("#field-trial button[type=submit]").click();
   assert.match(await page.locator(".checkpoint-meter").innerText(), /0 of 6/);
   await checkAll(page, p, { ...p.defaults, c: 7 });
   await stage(page, 3);
+  await verifyWritingHelp(["es", "en"], "Revise after the update");
   await page
     .locator("#critique")
     .fill("Does the ratio remain equivalent when I change the batch size?");
@@ -675,6 +725,7 @@ try {
       "The scale factor changed from 6 to 7. A changed from 18 to 21, and B from 12 to 14. The ratio stays 3:2.",
     );
   await stage(page, 4);
+  await verifyWritingHelp(["es", "en"], "Explain");
   await page
     .locator("#claim")
     .fill(
@@ -731,6 +782,7 @@ try {
   await page.locator('[data-stage="2"]').first().focus();
   await page.keyboard.press("Enter");
   assert.match(await page.locator("#stage-heading").innerText(), /Test it/);
+  await openCheck(page, first.id);
   await page.locator("[data-answer]").first().focus();
   await page.keyboard.press("Tab");
   assert.equal(
@@ -744,7 +796,7 @@ try {
   await page.locator("[data-check] button").first().click();
   assert.match(await page.locator(".feedback").first().innerText(), /Not yet/);
   assert.equal(await page.locator("img[src=x]").count(), 0);
-  await page.close();
+  await page.context().close();
   const blocked = await browser.newContext();
   await blocked.addInitScript(() => {
     Storage.prototype.setItem = function () {
@@ -755,6 +807,7 @@ try {
   await bp.goto(base + studioURL("unit-4-a"));
   await bp.locator("#vision").fill("My draft still works");
   assert.match(await bp.locator("#save-status").innerText(), /unavailable/);
+  await bp.locator(".mission-tools summary").click();
   [download] = await Promise.all([
     bp.waitForEvent("download"),
     bp.locator("[data-action=backup]").first().click(),
@@ -767,7 +820,7 @@ try {
   await corrupt.reload();
   await corrupt.locator("#stage-heading").waitFor();
   assert.match(await corrupt.locator("main").innerText(), /could not be read/);
-  await corrupt.close();
+  await corrupt.context().close();
   const gallery = await newPage({ viewport: { width: 390, height: 844 } });
   for (const route of ["/curriculum/projects/", "/math/projects/"]) {
     await gallery.goto(base + route);
@@ -781,7 +834,7 @@ try {
   }
   await gallery.goto(base + "/curriculum/projects/studio/?project=missing");
   assert.match(await gallery.locator("h1").innerText(), /Choose an available/);
-  await gallery.close();
+  await gallery.context().close();
   assert.deepEqual(errors, [], "Browser errors");
   assert.deepEqual(failures, [], "Broken same-origin resources");
   console.log(

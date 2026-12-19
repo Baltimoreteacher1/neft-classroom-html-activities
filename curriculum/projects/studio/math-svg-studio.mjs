@@ -29,11 +29,23 @@ export function makeDataDistributionSVG(values, centerType = "mean", spreadType 
   return shell("Dot plot with mean, median and spread summary", body, 290);
 }
 
-export function makeDoubleNumberLineSVG(rateA, rateB, targetMultiple, unitLabels = ["games", "points"]) {
-  const a = n(rateA, 1), b = n(rateB, 1), t = Math.max(1, n(targetMultiple, 1)); let body = "";
-  for (let i = 0; i <= 4; i++) { const x = 100 + i * 145, mult = t * i / 4; body += `<circle cx="${x}" cy="70" r="5" fill="#14594f"/><circle cx="${x}" cy="150" r="5" fill="#b53e20"/>` + label(x - 14, 48, f(mult)) + label(x - 14, 180, f(mult * (i === 0 ? b : a))) + (i ? `<line x1="${x - 145}" y1="70" x2="${x}" y2="70" stroke="#14594f"/><line x1="${x - 145}" y1="150" x2="${x}" y2="150" stroke="#b53e20"/>` : ""); }
-  body += label(10, 75, unitLabels[0]) + label(10, 155, unitLabels[1]);
-  return shell("Equivalent ratio double number line", body, 220);
+export function makeDoubleNumberLineSVG(rateA, rateB, targetMultiple, unitLabels) {
+  const end = Math.max(1, n(targetMultiple, 1));
+  const ticks = [...new Set([0, Math.round(end / 2), end])];
+  const rows = [n(rateA, 1), n(rateB, 1)];
+  const width = 360, margin = 26, axisLength = width - 2 * margin;
+  const body = rows.map((rate, row) => {
+    const color = row === 0 ? "#14594f" : "#b53e20";
+    const y = 43 + 69 * row;
+    const axis = `<line x1="${margin}" y1="${y}" x2="${width - margin}" y2="${y}" stroke="${color}" stroke-width="2"/>`;
+    const marks = ticks.map((multiple) => {
+      const x = margin + axisLength * multiple / end;
+      return `<circle cx="${x}" cy="${y}" r="4" fill="${color}"/><g text-anchor="middle">${label(x, y + 21, f(rate * multiple), 16)}</g>`;
+    }).join("");
+    return label(margin, y - 12, unitLabels[row], 16) + axis + marks;
+  }).join("");
+  const description = rows.map((rate, row) => `${unitLabels[row]}: ${ticks.map((multiple) => f(rate * multiple)).join(", ")}`).join(". ");
+  return `<svg width="${width}" height="148" viewBox="0 0 ${width} 148" role="img" aria-label="${esc(`Equivalent ratio double number line. ${description}`)}" style="background:white" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
 
 export function makePercentGridAndBarSVG(originalPrice, discountPct, taxPct) {

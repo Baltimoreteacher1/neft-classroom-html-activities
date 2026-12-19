@@ -19,7 +19,14 @@ export function visualMarkup(m) {
   if (type === "area") return fig(makeCompositeFloorAndPrismSVG(v[0], v[1], v[2], v[3], v.slice(4, 7).length === 3 ? v.slice(4, 7) : [2, 1, 1]), "Rectangle and non-overlapping triangle with perpendicular height marker; storage prism shown separately.");
   if (type === "box" && v[3]) return fig(makeOpenTopPrismNetSVG(v[0], v[1], v[2]), "The open-top net includes one base and four walls. Compare its surface area with a closed prism.");
   if (type === "pattern") return fig(makePatternStagesSVG(v[1], v[0]), "Four stages show repeated growth and two ways to group the same pattern.");
-  if (type === "ratio") return fig(makeDoubleNumberLineSVG(v[0], v[1], v[2], labels?.length ? labels : ["units", "amount"]), "Equivalent quantities scale together on the double number line.");
+  if (type === "ratio") {
+    const [a, b, scaledA, scaledB] = v;
+    const units = labels?.slice(0, 2) || ["Amount A", "Amount B"];
+    return fig(
+      makeDoubleNumberLineSVG(a, b, scaledA / a, units),
+      `At the end of the lines: ${units[0]} = ${format(scaledA)}, ${units[1]} = ${format(scaledB)}. Each pair uses the same multiplier.`,
+    );
+  }
   if (type === "numberline") return fig(makeNumberLineAndBalanceSVG({ value: v[0], operator: "≥", inclusive: true }), "A closed circle includes the boundary; the arrow shows all allowed values.");
   let shapes = "",
     caption = "A model to help you reason. Show calculations and explain what the model means.";
@@ -153,14 +160,6 @@ export function visualMarkup(m) {
       text(50, 45, `n ≥ ${v[0]}: include the boundary`);
     caption =
       "A closed dot includes the boundary. The arrow shows the allowed direction. Sketch a second line for the strict inequality.";
-  } else if (type === "ratio") {
-    const max = Math.max(...v) || 1;
-    for (let i = 0; i < v.length; i++) {
-      shapes += text(15, 40 + i * 53, labels[i]);
-      shapes += `<rect x="125" y="${22 + i * 53}" width="${(360 * v[i]) / max}" height="27" rx="4" fill="${i % 2 ? "#b53e20" : "#14594f"}"/>`;
-    }
-    caption =
-      "The bars compare the base quantities and the scaled quantities. Check that BOTH parts use the same scale factor.";
   } else if (type === "bill") {
     const per = v[0] * v[2];
     const max = Math.max(per + v[1], 1);

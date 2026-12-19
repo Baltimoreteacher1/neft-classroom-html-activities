@@ -738,6 +738,8 @@ async function studio(id, { state, init, role } = {}) {
       (await readKey(ex.page, completeKeyFor(WIP))) === null,
     "the Completed Exemplar cannot be completed",
   );
+  const projectTools = ex.page.locator(".mission-tools summary");
+  if (await projectTools.count()) await projectTools.click();
   await ex.page.click('[data-action="teacher"]');
   check(
     (await ex.page.locator("[data-complete]").count()) === 0 &&

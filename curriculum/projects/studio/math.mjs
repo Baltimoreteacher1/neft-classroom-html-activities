@@ -455,7 +455,7 @@ export function model(project, raw) {
       visual = {
         type: "ratio",
         values: [a, b, a * c, b * c],
-        labels: ["Base A", "Base B", "Scaled A", "Scaled B"],
+        labels: sport ? ["Points", "Games"] : ["Amount A", "Amount B"],
       };
       break;
     }

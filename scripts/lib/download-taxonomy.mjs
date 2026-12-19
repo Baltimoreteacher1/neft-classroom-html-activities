@@ -397,4 +397,14 @@ export const CANONICAL_UNIT = new Map([
         "unit-10, and Unit 10 is a reflection unit with no culminating project.",
     },
   ],
+  [
+    "/math/games/engines/u9-rate-works/",
+    {
+      unit: 9,
+      title: "Rate Works",
+      because:
+        "The game teaches 6.AT.11 by connecting independent and dependent variables " +
+        "through tables, graphs, and equations. Its short heading alone suggests Unit 3.",
+    },
+  ],
 ]);

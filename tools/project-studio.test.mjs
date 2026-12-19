@@ -8,6 +8,7 @@ import {
   UNIT_NAMES,
 } from "../curriculum/projects/studio/projects.mjs";
 import { clean, fresh, progress } from "../curriculum/projects/studio/state.mjs";
+import { visualMarkup } from "../curriculum/projects/studio/visuals.mjs";
 
 const expected = {
   discovery: [7, 11, 15, 23, 4, 32],
@@ -99,6 +100,20 @@ assert.deepEqual(
 assert.ok(model(stats, { data: "1,2,3,4,5," }).errors.length);
 const p = getProject("unit-3-a"),
   s = fresh(p);
+// Ratio SVGs must show the same paired results as the math checks, even after changing the scale.
+for (const [project, scale, first, second] of [
+  [p, 6, "Amount A: 0, 9, 18", "Amount B: 0, 6, 12"],
+  [p, 7, "Amount A: 0, 12, 21", "Amount B: 0, 8, 14"],
+  [getProject("unit-3-b"), 5, "Points: 0, 54, 90", "Games: 0, 6, 10"],
+]) {
+  const svg = visualMarkup(model(project, { ...project.defaults, c: scale }));
+  assert.ok(svg.includes(`${first}. ${second}`), `Accessible ratio labels at scale ${scale}`);
+  for (const row of [first, second]) {
+    for (const value of row.split(": ")[1].split(", ")) {
+      assert.ok(svg.includes(`>${value}</text>`), `Visible ratio tick ${value} at scale ${scale}`);
+    }
+  }
+}
 s.answers = { "rate-a": "999" };
 s.checked = { "rate-a": true };
 assert.equal(clean(p, s).checked["rate-a"], undefined);
