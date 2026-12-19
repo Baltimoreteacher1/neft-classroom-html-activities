@@ -7,6 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { model } from "../curriculum/projects/studio/math.mjs";
 import { MISSION_STORY } from "../curriculum/projects/studio/mission-story.mjs";
+import { graphGeometry } from "../curriculum/projects/studio/models-algebra.mjs";
 import { getProject, PROJECTS, studioURL } from "../curriculum/projects/studio/projects.mjs";
 import { answerText, oracle } from "./lib/project-studio-oracle.mjs";
 
@@ -85,6 +86,16 @@ async function stage(page, n) {
   const heading = await page.locator("#stage-heading").boundingBox();
   const rail = await page.locator(".journey").boundingBox();
   assert.ok(heading.y >= rail.y + rail.height - 1, "Focused heading is clear of sticky navigation");
+  if (n === 1) {
+    // Optional Build parts start folded so the first screen is short; the flows below use them, so open them.
+    const folded = page.locator("details.mission-numbers, details.wb-extras");
+    assert.equal(
+      await folded.locator(":scope[open]").count(),
+      0,
+      "optional Build parts start folded",
+    );
+    await folded.evaluateAll((list) => list.forEach((d) => (d.open = true)));
+  }
 }
 async function openCheck(page, id) {
   const card = page.locator(`details[id="card-${id}"]`);
@@ -201,9 +212,11 @@ const pick = (page, key, value) => page.locator(`#wb-${key}`).selectOption(value
 const type = (page, key, value) => page.locator(`#wb-${key}`).fill(value);
 const designValue = (page, key) => page.locator(`#design-${key}`).inputValue();
 async function gridClick(page, holder, vx, vy, width) {
-  const box = await page.locator(`${holder} svg`).boundingBox();
+  // Playwright scrolls the graph into view and waits for it to settle before it clicks at this spot in the drawing.
+  const svg = page.locator(`${holder} svg`);
+  const box = await svg.boundingBox();
   const k = box.width / width;
-  await page.mouse.click(box.x + vx * k, box.y + vy * k);
+  await svg.click({ position: { x: vx * k, y: vy * k } });
 }
 // Family-specific interactions in the Build stage. Each one ends with the design back at its defaults.
 const EXTRAS = {
@@ -299,10 +312,16 @@ const EXTRAS = {
     assert.equal(await designValue(page, "b"), "5", "graph: arrow up raises the starting amount");
     await page.keyboard.press("ArrowRight");
     assert.equal(await designValue(page, "a"), "13", "graph: arrow right raises the rate");
-    await gridClick(page, "#wb-graph", 44, 32 + 180 - 10 * 1.8, 360);
+    // Aim at start = 10 using the graph's own scale (it depends on the current rate, start and x range).
+    const g = graphGeometry({
+      a: Number(await designValue(page, "a")),
+      b: Number(await designValue(page, "b")),
+      c: Number(await designValue(page, "c")),
+    });
+    await gridClick(page, "#wb-graph", g.left, g.top + g.h - 10 * g.sy, 360);
     assert.ok(
       Number(await designValue(page, "b")) >= 9 && Number(await designValue(page, "b")) <= 11,
-      "graph: a click at x = 0 sets the start",
+      `graph: a click at x = 0 sets the start (got ${await designValue(page, "b")})`,
     );
     for (let i = 0; i < 3; i++) await page.locator('[data-wb="undo"]').click();
     assert.deepEqual(

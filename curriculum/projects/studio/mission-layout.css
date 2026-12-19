@@ -101,3 +101,62 @@ html[data-project] .hero.mission-cover {
 .writing-languages dd {
   margin: 2px 0 0;
 }
+
+/* Build step, compact: optional parts fold away, fewer boxes between the student and the model. */
+.mission-numbers,
+.wb-extras {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 0 14px;
+  margin-block: 10px;
+}
+
+.mission-numbers[open] > summary,
+.wb-extras[open] > summary {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.wb-extras .card {
+  border: 0;
+  padding-inline: 0;
+  box-shadow: none;
+}
+
+.mission-constraint {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 5px solid var(--orange);
+  background: #fff7ef;
+  border-radius: 0 10px 10px 0;
+}
+
+@media (max-width: 650px) {
+  .mission-cover ~ .workspace .card {
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .mission-cover ~ .workspace .wb-controls label,
+  .mission-cover ~ .workspace .field-grid label {
+    font-size: .92rem;
+  }
+
+  .mission-cover ~ .workspace .field-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 650px) {
+  .mission-cover ~ .workspace .wb-models .wb-figure,
+  .mission-cover ~ .workspace .wb-models .model {
+    margin-block: 8px;
+    padding: 8px;
+  }
+
+  .mission-cover ~ .workspace .wb-controls {
+    gap: 8px;
+  }
+}
