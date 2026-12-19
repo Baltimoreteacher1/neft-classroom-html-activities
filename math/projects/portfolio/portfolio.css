@@ -588,3 +588,257 @@
     break-inside: avoid;
   }
 }
+
+/* ---------- Family and teacher views (views.mjs, view-family.mjs, view-teacher.mjs) ---------- */
+.pf-views {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+.pf-views[hidden],
+.pf-view[hidden] {
+  display: none;
+}
+.pf-views button {
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 2px solid #14594f;
+  border-radius: 10px;
+  background: #fff;
+  color: #142c3b;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pf-views button[aria-pressed="true"] {
+  background: #14594f;
+  color: #fff;
+}
+body[data-view="family"] :is(#unit-list, #empty-state, .pf-stats, .pf-tools),
+body[data-view="teacher"] :is(#unit-list, #empty-state, .pf-stats, .pf-tools) {
+  display: none;
+}
+.pf-view-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pf-view-actions,
+.pf-t-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pf-draft {
+  padding: 10px 14px;
+  border-left: 5px solid #b53e20;
+  background: #fff7ef;
+  border-radius: 0 10px 10px 0;
+}
+.pf-fam-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.pf-fam-card article {
+  background: #fff;
+  border: 1px solid #c1cdc9;
+  border-radius: 14px;
+  padding: 16px 18px;
+  break-inside: avoid;
+}
+.pf-fam-card[data-status="complete"] article {
+  border-left: 6px solid #14594f;
+}
+.pf-fam-card h4 {
+  margin: 14px 0 6px;
+}
+.pf-fam-checks progress {
+  margin-left: 10px;
+  width: 140px;
+  accent-color: #14594f;
+}
+.pf-fam-card dt {
+  font-weight: 700;
+  margin-top: 8px;
+}
+.pf-fam-card dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.pf-t-tools {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+}
+.pf-t-add {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+.pf-t-add input,
+.pf-view select,
+.pf-t-detail textarea {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1.5px solid #788a91;
+  border-radius: 9px;
+  background: #fff;
+  font: inherit;
+  max-width: 100%;
+}
+.pf-t-scroll {
+  overflow-x: auto;
+  margin: 14px 0;
+}
+.pf-t-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 520px;
+  background: #fff;
+}
+.pf-t-table :is(th, td) {
+  border: 1px solid #c1cdc9;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: middle;
+}
+.pf-t-table caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 6px 0;
+}
+.pf-t-cell {
+  min-height: 44px;
+  width: 100%;
+  border: 1.5px solid #82998e;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.pf-t-cell[data-status="ready"] {
+  border-color: #14594f;
+  border-width: 3px;
+}
+.pf-t-cell[aria-pressed="true"] {
+  background: #e4efbb;
+}
+.pf-t-none {
+  color: #405764;
+}
+.pf-small {
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.pf-t-detail {
+  background: #fff;
+  border: 1px solid #c1cdc9;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-top: 10px;
+}
+.pf-t-detail dt {
+  font-weight: 700;
+  margin-top: 10px;
+}
+.pf-t-detail dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pf-t-rubric {
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+}
+.pf-t-row {
+  border-top: 1px solid #c1cdc9;
+  padding: 8px 0;
+}
+.pf-t-rname {
+  font-weight: 700;
+  margin: 0;
+}
+.pf-t-levels {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: #405764;
+}
+.pf-t-choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pf-t-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #82998e;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.pf-t-choices input {
+  width: 22px;
+  height: 22px;
+  accent-color: #14594f;
+}
+@media (max-width: 650px) {
+  .pf-views button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+}
+@media print {
+  .pf-views,
+  .pf-noprint,
+  .pf-t-tools,
+  .pf-view-actions {
+    display: none !important;
+  }
+  body[data-view="family"] .pf-hero,
+  body[data-view="teacher"] .pf-hero {
+    display: none;
+  }
+  .pf-t-scroll {
+    overflow: visible;
+  }
+}
+
+.pf-t-detail label[for="pf-t-comment"] {
+  display: block;
+  font-weight: 700;
+  margin-top: 12px;
+}
+.pf-t-detail textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.pf-btn:focus-within {
+  outline: 3px solid #bc4425;
+  outline-offset: 3px;
+}
+.pf-t-confirm {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 14px;
+  border-left: 5px solid #b53e20;
+  background: #fff7ef;
+  border-radius: 0 10px 10px 0;
+  margin: 10px 0;
+}
+.pf-t-confirm p {
+  margin: 0;
+  flex: 1 1 260px;
+}

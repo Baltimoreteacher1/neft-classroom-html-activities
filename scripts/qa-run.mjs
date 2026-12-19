@@ -196,6 +196,7 @@ const EXCLUSIVE = new Set([
   "validate:project-studio-browser",
   "validate:projects-gallery-browser",
   "validate:projects-portfolio-browser",
+  "validate:projects-views-browser",
   "validate:fluency-workshops-browser",
   "validate:lesson-boot",
   "validate:palette",
@@ -1931,10 +1932,11 @@ const COVERAGE = [
   // match the Studio rule above, which lists the portfolio gate too.) Must precede the generic
   // /^math\/projects\// rule below.
   [
-    /^(math\/projects\/portfolio\/|tools\/(validate-projects-portfolio-browser\.mjs|lib\/projects-portfolio(-seed)?\.mjs)|docs\/specs\/projects-completion-record\.md)/,
+    /^(math\/projects\/portfolio\/|tools\/(validate-projects-portfolio-browser\.mjs|verify-projects-views-browser\.mjs|projects-roster\.test\.mjs|lib\/projects-portfolio(-seed)?\.mjs)|docs\/specs\/projects-completion-record\.md)/,
     [
       "validate:projects-registry",
       "validate:projects-portfolio-browser",
+      "validate:projects-views-browser",
       "validate:save-resume",
       "validate:js-syntax",
       "validate:injection",

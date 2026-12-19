@@ -7,6 +7,7 @@
  */
 import { loadPortfolio } from "./store.mjs";
 import { certificateFor } from "./certificate.mjs";
+import { initViews } from "./views.mjs";
 
 const NAME_KEY = "nt-student-name";
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -290,11 +291,14 @@ window.addEventListener("afterprint", () => {
   reopened = [];
 });
 
-window.addEventListener("storage", () => render());
-document.addEventListener("visibilitychange", () => !document.hidden && render());
-window.addEventListener("pageshow", (event) => event.persisted && render());
+window.addEventListener("storage", () => window.NTPortfolioRefresh());
+document.addEventListener("visibilitychange", () => !document.hidden && window.NTPortfolioRefresh());
+window.addEventListener("pageshow", (event) => event.persisted && window.NTPortfolioRefresh());
 
-window.NTPortfolioRefresh = render;
+window.NTPortfolioRefresh = () => {
+  render();
+  views.refresh();
+};
 if (storage) render();
 else
   $(".pf-lede").after(
@@ -304,3 +308,4 @@ else
       text: "This browser is blocking saved work, so the portfolio cannot show what you have started or finished. Every project still opens below.",
     }),
   );
+const views = initViews({ getRows: () => rows, storage: store });
