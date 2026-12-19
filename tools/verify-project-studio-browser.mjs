@@ -575,7 +575,9 @@ async function v2Flow(flow) {
   await submitCheck(page, flow.check);
   assert.match(
     await page.locator(`#feedback-${flow.check}`).innerText(),
-    /not a number the Studio can read|numbers only/,
+    project.unit === 1 || project.unit === 10
+      ? /not a number the Studio can read|numbers only/
+      : /Enter a number, fraction/,
   );
   await page.locator(".wb-test-models summary").first().click();
   assert.match(
