@@ -857,7 +857,7 @@ try {
   );
   await page.locator("[data-answer]").first().fill("<img src=x onerror=alert(1)>");
   await page.locator("[data-check] button").first().click();
-  assert.match(await page.locator(".feedback").first().innerText(), /Not yet/);
+  assert.match(await page.locator(".feedback").first().innerText(), /Enter a number, fraction/);
   assert.equal(await page.locator("img[src=x]").count(), 0);
   await page.context().close();
   const blocked = await browser.newContext();
