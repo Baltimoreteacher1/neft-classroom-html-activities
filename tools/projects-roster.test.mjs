@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import test from "node:test";
 import { getProject } from "../curriculum/projects/studio/projects.mjs";
 import { fresh } from "../curriculum/projects/studio/state.mjs";
+import { isTeacherSurface } from "../functions/_lib/teacher-surface.js";
 import {
   addBackups,
   cleanCell,
@@ -199,4 +201,13 @@ test("CSV guards formulas hidden behind leading spaces or invisible marks", () =
   assert.equal(csvCell("\u200e=1"), "'\u200e=1");
   assert.equal(csvCell("\t=1"), "'\t=1");
   assert.equal(csvCell("plain"), "plain");
+});
+
+test("every file the portfolio page loads is served to everyone (none is a gated teacher path)", () => {
+  // The Cloudflare middleware answers 401 for any path it reads as a teacher surface. The Teacher view
+  // module was once named view-teacher.mjs: every local check passed and production could not load it.
+  const dir = new URL("../math/projects/portfolio/", import.meta.url);
+  const served = readdirSync(dir).filter((f) => /\.(mjs|js|css)$/.test(f));
+  assert.ok(served.includes("view-class.mjs"));
+  for (const f of served) assert.equal(isTeacherSurface(`/math/projects/portfolio/${f}`), false, f);
 });

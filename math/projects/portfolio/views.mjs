@@ -26,7 +26,7 @@ export function initViews({ getRows, storage }) {
     }
     if (current === "student") return host.replaceChildren();
     try {
-      const module = await import(current === "family" ? "./view-family.mjs" : "./view-teacher.mjs");
+      const module = await import(current === "family" ? "./view-family.mjs" : "./view-class.mjs");
       if (mine !== token) return; // a newer choice won while this one was loading
       if (current === "family") module.mountFamily(host, getRows(), familyState);
       else module.mountTeacher(host, getRows(), storage);
