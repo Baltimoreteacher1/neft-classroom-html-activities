@@ -344,6 +344,28 @@ function planOpenHTML() {
   return `<section class="card accent"><h3>Who will love your app?</h3>${textField("vision", "Who is it for, and why will they want it?", state.vision, "One sentence is enough.")}${writingSupport("plan")}<p class="muted">Next you will build it, price it and prove your math works.</p></section>`;
 }
 function readiness(p) {
+  if (project.unit !== 1 && project.unit !== 10 && !p.ready) {
+    const todo = [];
+    const add = (needed, stage, label, target = "") => {
+      if (needed) todo.push({ stage, label, target });
+    };
+    const open = OPEN_CHOICE_PROJECTS.has(project.id);
+    add(!state.choice || !state.vision.trim(), 0, "Choose a setting and goal", state.choice ? "#vision" : "");
+    add(Boolean(p.m.errors.length), 1, "Fix the design inputs");
+    add(!p.m.errors.length && p.passed !== p.total, 2, "Finish the math checks");
+    const missingEvidence = state.evidence.findIndex((value) => !value.trim());
+    add(missingEvidence >= 0, 2, "Explain your evidence", `#evidence-${missingEvidence}`);
+    if (!open) {
+      add(!p.changed, 3, "Save and change your design");
+      add(!state.critique.trim() || !state.revision.trim(), 3, "Explain the change and limitation",
+        state.critique.trim() ? "#revision" : "#critique");
+    }
+    add(!state.claim.trim(), 4, "Write your recommendation", "#claim");
+    const review = state.review.slice(0, open ? 3 : 4);
+    add(!review.every(Boolean), 4, "Complete your self-review", `[data-review="${review.findIndex((v) => !v)}"]`);
+    return `<p class="notice" role="status">Draft · ${todo.length} ${todo.length === 1 ? "task" : "tasks"} left</p><ul class="remaining-tasks" aria-label="Remaining tasks">${todo.map(({ stage, label, target }) =>
+      `<li><button type="button" class="secondary" data-return-stage="${stage}" data-return-target="${esc(target)}"><span>${stages[stage]}</span> · ${esc(label)} →</button></li>`).join("")}</ul>`;
+  }
   const todo = [];
   if (!state.choice || !state.vision.trim()) todo.push(OPEN_CHOICE_PROJECTS.has(project.id) ? "star your app idea and describe your goal" : "choose a context and describe your goal");
   if (p.m.errors.length || p.passed !== 6) todo.push("complete all six current math checks");
@@ -357,6 +379,23 @@ function readiness(p) {
   if (!state.review.every(Boolean)) todo.push("finish your self-review");
   return `<p class="notice ${p.ready ? "good" : ""}" role="status">${p.ready ? "Ready for teacher review. Your calculations match; your teacher will review the reasoning and product." : `Draft: ${esc(todo.join("; "))}.`}</p>`;
 }
+// Readiness can update while students type, so handle its buttons through the stable main element.
+main.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-return-stage]");
+  if (!button || !project) return;
+  const stage = Number(button.dataset.returnStage);
+  if (!Number.isInteger(stage) || stage < 0 || stage > 4) return;
+  state.stage = stage;
+  save();
+  render(true);
+  const target = button.dataset.returnTarget;
+  const field = target ? $(target) : null;
+  if (field) {
+    const disclosure = field.closest("details");
+    if (disclosure) disclosure.open = true;
+    field.focus();
+  }
+});
 function mountPublishCompletion(p) {
   mountCompletion({ host: $("#stage-panel"), project, state, progress: p });
   mountMoments({ project, state, p, modelOf: (design) => model(project, design), host: $("#stage-panel") });

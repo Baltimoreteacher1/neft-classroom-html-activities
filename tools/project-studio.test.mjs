@@ -66,6 +66,23 @@ for (const p of PROJECTS) {
   assert.equal(roundtrip.projectId, p.id);
   assert.equal(progress(p, roundtrip).ready, false);
 }
+// The open-choice mission displays three self-review items.
+{
+  const project = getProject("unit-6-b");
+  const state = fresh(project);
+  state.choice = "A study app";
+  state.vision = "Help students plan study time.";
+  state.evidence = ["First", "Second", "Third"];
+  state.claim = "The price fits the rule.";
+  state.review = [true, true, true, false];
+  for (const check of model(project, state.design).checks) {
+    state.answers[check.id] = String(check.answer);
+    state.checked[check.id] = true;
+  }
+  assert.equal(progress(project, state).ready, true);
+  state.review[1] = false;
+  assert.equal(progress(project, state).ready, false);
+}
 for (let n = 0; n <= 10; n++)
   assert.ok(
     PROJECTS.some((p) => p.unit === n),

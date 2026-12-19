@@ -126,6 +126,6 @@ export function progress(project, state) {
       (open || state.critique.trim().length > 0) &&
       (open || state.revision.trim().length > 0) &&
       state.claim.trim().length > 0 &&
-      state.review.every(Boolean),
+      state.review.slice(0, open ? 3 : 4).every(Boolean),
   };
 }
