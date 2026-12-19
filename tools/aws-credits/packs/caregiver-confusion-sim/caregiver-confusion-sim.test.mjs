@@ -11,6 +11,10 @@ import { buildRequests, loadPages, outline, PACK } from "./build-input.mjs";
 import { issuePriority, parseResults, readReply } from "./parse-results.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+// One family note per lesson: the count follows the lesson set instead of a literal that breaks on every new lesson.
+const NOTES = readdirSync(join(REPO, "data/family-homework-notes")).filter((f) =>
+  f.endsWith(".json"),
+).length;
 
 test("outline picks one language and drops answer flags and comments", () => {
   const note = {
@@ -33,8 +37,8 @@ test("outline picks one language and drops answer flags and comments", () => {
 test("every family page gets an English and a Spanish run; the Spanish run never contains the English", async () => {
   const reqs = await buildRequests({ root: REPO });
   const pages = loadPages(REPO);
-  assert.equal(pages.length, 168);
-  assert.equal(reqs.length, 336);
+  assert.equal(pages.length, NOTES);
+  assert.equal(reqs.length, NOTES * 2);
   const en = reqs.find((r) => r.id === "1-1.en");
   const es = reqs.find((r) => r.id === "1-1.es");
   assert.ok(en.user.includes("[learningTonight]") && es.user.includes("[learningTonight]"));
@@ -120,7 +124,7 @@ test("mocked end to end: ranked fix list, page summary and repeated jargon", asy
     pollMs: 1,
     parseResults: (a) => parseResults({ ...a, outDir }),
   });
-  assert.equal(out.summary.pages, 168);
+  assert.equal(out.summary.pages, NOTES);
   assert.equal(out.summary.unparsed, 0);
   assert.deepEqual(readdirSync(outDir).sort(), [
     "caregiver-fix-list.csv",
@@ -140,7 +144,7 @@ test("mocked end to end: ranked fix list, page summary and repeated jargon", asy
   );
   assert.ok(fix.every((r) => r.origin === "ai_simulation" && r.review_state === "unreviewed"));
   const summ = parseCsv(readFileSync(join(outDir, "caregiver-page-summary.csv"), "utf8"));
-  assert.equal(summ.length, 168);
+  assert.equal(summ.length, NOTES);
   assert.equal(summ[0].rank, "1");
   const jargon = parseCsv(readFileSync(join(outDir, "jargon-by-term.csv"), "utf8"));
   assert.ok(
