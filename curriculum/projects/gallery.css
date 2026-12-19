@@ -656,3 +656,36 @@
     display: none;
   }
 }
+
+/* Compact controls for narrowing the gallery and removing individual filters. */
+.pg-filter-extras,
+.pg-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pg-filter-extras {
+  margin-top: 12px;
+}
+.pg-saved-filter[aria-pressed="true"] {
+  background: var(--pg-teal);
+  color: #fff;
+}
+.pg-filter-chip {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--pg-teal);
+  border-radius: 8px;
+  background: var(--pg-wash);
+  color: var(--pg-ink);
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.pg-filter-chip:focus-visible {
+  outline: 3px solid var(--pg-blue);
+  outline-offset: 2px;
+}

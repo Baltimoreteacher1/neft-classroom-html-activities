@@ -24,9 +24,24 @@
   const status = $("#pg-status");
   const empty = $("#pg-empty");
   const dialog = $("#pg-dialog");
+  controls.q.maxLength = 120;
   const total = cards.length;
   let lastOpener = null;
   let dialogFromHistory = false;
+  let savedOnly = false;
+  const filterExtras = document.createElement("div");
+  filterExtras.className = "pg-filter-extras";
+  const savedButton = document.createElement("button");
+  savedButton.type = "button";
+  savedButton.className = "pg-btn pg-saved-filter";
+  savedButton.textContent = "Saved work only";
+  savedButton.setAttribute("aria-pressed", "false");
+  const activeFilters = document.createElement("div");
+  activeFilters.className = "pg-active-filters";
+  activeFilters.setAttribute("role", "group");
+  activeFilters.setAttribute("aria-label", "Active filters");
+  filterExtras.append(savedButton, activeFilters);
+  $("#pg-form").after(filterExtras);
 
   /* ---------- filter state <-> URL ---------- */
   const optionValues = (select) => new Set([...select.options].map((o) => o.value));
@@ -37,17 +52,20 @@
       const value = params.get(key) || "";
       state[key] = optionValues(controls[key]).has(value) ? value : "";
     }
+    state.saved = params.get("saved") === "1";
     const project = params.get("project") || "";
     state.project = byId.has(project) ? project : "";
     return state;
   }
   function writeControls(state) {
     controls.q.value = state.q;
+    savedOnly = Boolean(state.saved);
     for (const key of FILTERS.slice(1)) controls[key].value = state[key];
   }
   function stateFromControls() {
     const state = {
       q: controls.q.value.trim(),
+      saved: savedOnly,
       project: dialog.open ? dialog.dataset.id || "" : "",
     };
     for (const key of FILTERS.slice(1)) state[key] = controls[key].value;
@@ -56,6 +74,7 @@
   function toURL(state) {
     const params = new URLSearchParams();
     for (const key of [...FILTERS, "project"]) if (state[key]) params.set(key, state[key]);
+    if (state.saved) params.set("saved", "1");
     const query = params.toString();
     return location.pathname + (query ? `?${query}` : "");
   }
@@ -70,6 +89,7 @@
     for (const card of cards) {
       const set = card.dataset;
       const match =
+        (!savedOnly || card.classList.contains("has-saved")) &&
         (!unit || set.unit === unit) &&
         (!topic || set.topic === topic) &&
         (!type || set.type === type) &&
@@ -78,18 +98,50 @@
       card.hidden = !match;
       if (match) shown += 1;
     }
+    savedButton.setAttribute("aria-pressed", String(savedOnly));
+    activeFilters.replaceChildren();
+    const addFilter = (label, remove) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pg-filter-chip";
+      button.textContent = `${label} ×`;
+      button.setAttribute("aria-label", `Remove filter: ${label}`);
+      button.addEventListener("click", () => {
+        clearTimeout(typingTimer);
+        remove();
+        applyFilters();
+        history.pushState(null, "", toURL(stateFromControls()));
+        savedButton.focus();
+      });
+      activeFilters.append(button);
+    };
+    if (controls.q.value.trim()) addFilter(`Search: ${controls.q.value.trim()}`, () => { controls.q.value = ""; });
+    for (const key of FILTERS.slice(1)) {
+      if (controls[key].value) {
+        const label = controls[key].selectedOptions[0].textContent.replace(/ \(\d+\)$/, "");
+        addFilter(label, () => { controls[key].value = ""; });
+      }
+    }
+    if (savedOnly) addFilter("Saved work", () => { savedOnly = false; });
     status.textContent = `Showing ${shown} of ${total} projects`;
     empty.hidden = shown !== 0;
     return shown;
   }
   const reset = () => {
-    writeControls({ q: "", unit: "", topic: "", standard: "", type: "" });
+    clearTimeout(typingTimer);
+    writeControls({ q: "", unit: "", topic: "", standard: "", type: "", saved: false });
     applyFilters();
     history.pushState(null, "", toURL(stateFromControls()));
     controls.q.focus();
   };
 
   let typingTimer = 0;
+  savedButton.addEventListener("click", () => {
+    clearTimeout(typingTimer);
+    savedOnly = !savedOnly;
+    applyFilters();
+    history.pushState(null, "", toURL(stateFromControls()));
+  });
   controls.q.addEventListener("input", () => {
     applyFilters();
     clearTimeout(typingTimer);
@@ -100,6 +152,7 @@
   });
   for (const key of FILTERS.slice(1))
     controls[key].addEventListener("change", () => {
+      clearTimeout(typingTimer);
       applyFilters();
       history.pushState(null, "", toURL(stateFromControls()));
     });
@@ -295,6 +348,7 @@
   });
 
   window.addEventListener("popstate", () => {
+    clearTimeout(typingTimer);
     const state = readURL();
     writeControls(state);
     applyFilters();
@@ -422,9 +476,14 @@
   $("#pg-tools").hidden = false;
   const initial = readURL();
   writeControls(initial);
-  applyFilters();
   markSaved();
-  window.addEventListener("pageshow", (event) => event.persisted && markSaved());
+  applyFilters();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      markSaved();
+      applyFilters();
+    }
+  });
   if (initial.project) {
     openProject(initial.project, null, false);
     history.replaceState({ pgDialog: false }, "", toURL({ ...initial }));
