@@ -1,7 +1,7 @@
 import { PROJECTS, UNIT_NAMES, getProject, studioURL } from "./projects.mjs";
 import { MISSION_BRIEFS } from "./mission-briefs.mjs";
 import { WRITING_SUPPORT } from "./writing-support.mjs";
-import { FAMILY, fieldsFor, model, matches, format, workedExampleFor } from "./math.mjs";
+import { FAMILY, fieldsFor, model, matches, number, format, workedExampleFor } from "./math.mjs";
 import { fresh, clean, keyFor, progress } from "./state.mjs";
 import { visualMarkup } from "./visuals.mjs";
 import { STUDIO_RUBRIC } from "./rubric.mjs";
@@ -517,6 +517,7 @@ function bind() {
       delete state.checked[el.dataset.answer];
       state.review[0] = false;
       const feedback = $(`#feedback-${el.dataset.answer}`);
+      el.removeAttribute("aria-invalid");
       feedback.textContent = "";
       feedback.className = "feedback";
       const card = document.getElementById(`card-${el.dataset.answer}`);
@@ -543,14 +544,30 @@ function bind() {
       e.preventDefault();
       const q = model(project, state.design).checks.find((q) => q.id === form.dataset.check);
       if (!q) return;
+      const input = form.querySelector("[data-answer]");
+      const clearEntryHelp = project.unit !== 1 && project.unit !== 10;
+      if (clearEntryHelp && !Number.isFinite(number(state.answers[q.id]))) {
+        const feedback = $(`#feedback-${q.id}`);
+        feedback.textContent = "Enter a number, fraction (3/4), or mixed number (2 1/2).";
+        feedback.className = "feedback retry";
+        input.setAttribute("aria-invalid", "true");
+        const panel = $(`#diagnostic-${q.id}`);
+        if (panel) panel.innerHTML = "";
+        input.focus();
+        return;
+      }
       const good = matches(state.answers[q.id], q.answer);
+      if (clearEntryHelp) {
+        if (good) input.removeAttribute("aria-invalid");
+        else input.setAttribute("aria-invalid", "true");
+      }
       state.checked[q.id] = good;
       const signal = state.supportSignals[q.id] || null;
       recordCheck(q.id, good, signal);
       const feedback = $(`#feedback-${q.id}`);
       feedback.textContent = good
         ? `Matches this design. ${q.reason}`
-        : `Not yet. ${hasV2(project) ? feedbackText(diagnose(project, state.design, q.id, state.answers[q.id])) : q.hint} Try again; your work stays here.`;
+        : `Not yet. ${hasV2(project) ? feedbackText(diagnose(project, state.design, q.id, state.answers[q.id])) : q.hint} ${clearEntryHelp ? "Try again." : "Try again; your work stays here."}`;
       feedback.className = `feedback ${good ? "correct" : "retry"}`;
       const card = document.getElementById(`card-${q.id}`);
       card.classList.toggle("passed", good);

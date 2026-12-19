@@ -634,6 +634,22 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     await audit(page, `${project.id} build mobile`);
     await stage(page, 2);
+    if (project.id === "unit-2-a") {
+      const input = page.locator("[data-answer]").first();
+      const eventCount = () =>
+        page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("ewl-project-studio:v1:unit-2-a")).instructionalEvidence
+              .events.length,
+        );
+      const before = await eventCount();
+      await input.fill("1/0");
+      await page.locator("[data-check] button").first().click();
+      assert.match(await page.locator(".feedback").first().innerText(), /Enter a number, fraction/);
+      assert.equal(await input.getAttribute("aria-invalid"), "true");
+      assert.equal(await input.evaluate((el) => el === document.activeElement), true);
+      assert.equal(await eventCount(), before, "invalid entry is not a math attempt");
+    }
     await page.locator("[data-answer]").first().fill("999999");
     await page.locator("[data-check] button").first().click();
     assert.match(await page.locator(".feedback").first().innerText(), /Not yet/);
