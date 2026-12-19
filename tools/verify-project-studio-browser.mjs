@@ -91,12 +91,20 @@ async function openCheck(page, id) {
     await card.locator(":scope > summary").click();
   }
 }
+async function submitCheck(page, id) {
+  const button = page.locator(`[data-check="${id}"] button`);
+  // Scroll the answer into view as a learner would when the sticky stage rail covers it.
+  await button.evaluate((element) =>
+    element.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await button.click();
+}
 async function checkAll(page, project, design) {
   await stage(page, 2);
   for (const q of model(project, design).checks) {
     await openCheck(page, q.id);
     await page.locator(`[data-answer="${q.id}"]`).fill(String(Number(q.answer.toFixed(2))));
-    await page.locator(`[data-check="${q.id}"] button`).click();
+    await submitCheck(page, q.id);
     assert.match(await page.locator(`#feedback-${q.id}`).innerText(), /Matches this design/);
   }
   assert.match(await page.locator(".checkpoint-meter").innerText(), /6 of 6/);
@@ -532,7 +540,7 @@ async function v2Flow(flow) {
   await stage(page, 2);
   await openCheck(page, flow.check);
   await page.locator(`[data-answer="${flow.check}"]`).fill(flow.wrong);
-  await page.locator(`[data-check="${flow.check}"] button`).click();
+  await submitCheck(page, flow.check);
   const text = await page.locator(`#feedback-${flow.check}`).innerText();
   assert.match(text, /^Not yet\./);
   assert.match(text, flow.message, `${flow.id}: wrong input is named specifically`);
@@ -544,7 +552,7 @@ async function v2Flow(flow) {
     `${flow.id}: message does not state the answer`,
   );
   await page.locator(`[data-answer="${flow.check}"]`).fill("not a number");
-  await page.locator(`[data-check="${flow.check}"] button`).click();
+  await submitCheck(page, flow.check);
   assert.match(
     await page.locator(`#feedback-${flow.check}`).innerText(),
     /not a number the Studio can read|numbers only/,
@@ -558,7 +566,7 @@ async function v2Flow(flow) {
   for (const { id, answer } of oracle(project, project.defaults)) {
     await openCheck(page, id);
     await page.locator(`[data-answer="${id}"]`).fill(answerText(answer));
-    await page.locator(`[data-check="${id}"] button`).click();
+    await submitCheck(page, id);
     assert.match(
       await page.locator(`#feedback-${id}`).innerText(),
       /Matches this design/,
@@ -687,7 +695,7 @@ try {
   await page
     .locator(`[data-answer="${first.id}"]`)
     .fill(answerText(oracle(p, p.defaults)[0].answer));
-  await page.locator(`[data-check="${first.id}"] button`).click();
+  await submitCheck(page, first.id);
   await page.locator(`[data-next-check="${second.id}"]`).click();
   assert.equal(await page.locator(".focus-checks > details[open]").count(), 1);
   assert.equal(
