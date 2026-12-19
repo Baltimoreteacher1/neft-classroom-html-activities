@@ -80,9 +80,12 @@ on:
 permissions:
   contents: read
 
+# Pull-request runs still cancel when a newer push supersedes them. Runs on main do NOT: the gate takes ~25 minutes and
+# main gets a push roughly hourly, so cancel-in-progress there cancelled 38 of the last 40 runs and none finished green
+# (2026-12-19). With it off, GitHub lets the running gate finish and keeps only the newest queued run behind it.
 concurrency:
   group: predeploy-gate-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   # ── Stages 1+2: validation then build, in ONE job ───────────────────────────
