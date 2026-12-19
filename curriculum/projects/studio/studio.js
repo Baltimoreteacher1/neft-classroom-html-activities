@@ -8,6 +8,7 @@ import { STUDIO_RUBRIC } from "./rubric.mjs";
 import { diagnose, feedbackText, hasV2 } from "./feedback.mjs";
 import { attachExtras, checkpointReport, createWorkbench } from "./workbench.js";
 import { mountCompletion } from "./completion-ui.mjs";
+import { mountMoments } from "./mission-moments.mjs";
 import { OPEN_CHOICE_PROJECTS, SPARKS, simplifyBrief, appOf, brainstormHTML } from "./brainstorm.mjs";
 import {
   decideInstruction,
@@ -358,6 +359,7 @@ function readiness(p) {
 }
 function mountPublishCompletion(p) {
   mountCompletion({ host: $("#stage-panel"), project, state, progress: p });
+  mountMoments({ project, state, p, modelOf: (design) => model(project, design), host: $("#stage-panel") });
 }
 function updatePublish() {
   mountPublishCompletion(progress(project, state));
@@ -534,6 +536,7 @@ function refreshMeter() {
   if (meter) {
     meter.querySelector("progress").value = p.passed;
     meter.querySelector("strong").textContent = `${p.passed} of 6 checks match your current design`;
+    mountPublishCompletion(p);
   }
   const chips = document.querySelectorAll(".meta .chip");
   if (chips[1]) chips[1].textContent = `${p.passed}/6 math checks`;

@@ -6,6 +6,7 @@ import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { model } from "../curriculum/projects/studio/math.mjs";
+import { MISSION_STORY } from "../curriculum/projects/studio/mission-story.mjs";
 import { getProject, PROJECTS, studioURL } from "../curriculum/projects/studio/projects.mjs";
 import { answerText, oracle } from "./lib/project-studio-oracle.mjs";
 
@@ -641,10 +642,27 @@ try {
     await page.reload();
     await page.locator(".checkpoint-meter").waitFor();
     assert.match(await page.locator(".checkpoint-meter").innerText(), /6 of 6/);
+    // Mission moments: present on every mission with a story, absent (and Studio unchanged) on Units 1 and 10.
+    const story = MISSION_STORY[project.id];
+    assert.equal(
+      await page.locator("#mission-reel li.on").count(),
+      story ? 3 : 0,
+      `${project.id} mission log`,
+    );
+    if (!story) assert.equal(await page.locator("#mission-reel").count(), 0);
     await stage(page, 3);
     await page.locator("[data-action=baseline]").click();
     assert.match(await page.locator("#stage-panel").innerText(), /first design is saved/);
+    if (story)
+      assert.match(await page.locator(".mission-update .eyebrow").innerText(), /incoming message/i);
+    else assert.doesNotMatch(await page.locator("#stage-panel").innerText(), /incoming message/i);
     await stage(page, 4);
+    assert.equal(
+      await page.locator("#mission-poster .poster").count(),
+      story ? 1 : 0,
+      `${project.id} poster`,
+    );
+    if (!story) assert.equal(await page.locator("#mission-poster").count(), 0);
     await audit(page, `${project.id} publish mobile`);
     await page.context().close();
     console.log(

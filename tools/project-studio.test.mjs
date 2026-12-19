@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { FAMILY, matches, model, number } from "../curriculum/projects/studio/math.mjs";
+import { MISSION_BRIEFS } from "../curriculum/projects/studio/mission-briefs.mjs";
+import { MISSION_STORY, unlockedCount } from "../curriculum/projects/studio/mission-story.mjs";
 import {
   getProject,
   PROJECTS,
@@ -143,6 +145,24 @@ assert.equal(
   for (const unit of manifest.units) {
     assert.equal(UNIT_NAMES[unit.number], unit.title.en, `Studio name for unit ${unit.number}`);
   }
+}
+{
+  // Mission moments: one story per briefed mission, bilingual, and never a number or answer in a reveal line.
+  const heldOut = /^unit-(1|10)-/;
+  for (const id of Object.keys(MISSION_BRIEFS))
+    assert.ok(MISSION_STORY[id], `${id} has no mission story`);
+  for (const [id, story] of Object.entries(MISSION_STORY)) {
+    assert.ok(MISSION_BRIEFS[id], `${id} has a story but no brief`);
+    assert.ok(!heldOut.test(id), `${id}: Units 1 and 10 keep the original Studio`);
+    assert.equal(story.unlocks.length, 3, id);
+    for (const pair of [story.crew, story.stamp, ...story.unlocks]) {
+      assert.equal(pair.length, 2, `${id}: English and Spanish`);
+      for (const text of pair) assert.ok(text.trim().length > 3, `${id}: empty text`);
+    }
+    for (const [en, es] of story.unlocks)
+      assert.ok(!/\d/.test(en + es), `${id}: an unlock line must not contain a number`);
+  }
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(unlockedCount), [0, 0, 1, 1, 2, 2, 3]);
 }
 console.log(
   "PASS: 30 mission fixtures / 180 independently computed answers; current unit and standards coverage; boundary math; fraction parsing; state validation and stale-check rejection.",
