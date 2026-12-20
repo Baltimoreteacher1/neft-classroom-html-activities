@@ -477,6 +477,68 @@
     outline-color: #fde047;
   }
 
+  /* ---- Parts as tabs ---- */
+  html[data-practice-work-mounted] .sp-page.is-part-hidden {
+    display: none;
+  }
+  .sp-part-tabs {
+    display: flex;
+    gap: 6px;
+    inline-size: calc(100% - 20px);
+    max-inline-size: 760px;
+    margin: 14px auto 0;
+    scroll-margin-top: 96px;
+  }
+  .sp-part-tab {
+    appearance: none;
+    flex: 1 1 0;
+    min-block-size: 52px;
+    padding: 6px 8px;
+    display: grid;
+    place-content: center;
+    gap: 1px;
+    text-align: center;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px 10px 0 0;
+    background: #f1f5f9;
+    color: #334155;
+    font: 700 14px/1.2 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .sp-part-tab:hover {
+    background: #e2e8f0;
+  }
+  .sp-part-tab[aria-selected="true"] {
+    background: #fff;
+    border-color: #1f5fa6;
+    border-block-end-color: #fff;
+    color: #143a6b;
+    box-shadow: inset 0 3px 0 #1f5fa6;
+  }
+  .sp-part-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .sp-part-tab.is-done .sp-part-count {
+    color: #1c7a64;
+  }
+  .sp-part-tab:focus-visible {
+    outline: 3px solid #075985;
+    outline-offset: 2px;
+  }
+  html[data-practice-work-mounted] .sp-part-tabs + .sp-page {
+    margin-top: 0;
+    border-start-start-radius: 0;
+  }
+  .sp-next-part {
+    display: flex;
+    margin: 18px auto 4px;
+    justify-content: center;
+    min-inline-size: 220px;
+  }
+
   /* ---- Progress meter: "3 of 9 answered · Next" ---- */
   .sp-progress {
     --sp-progress: 0;
@@ -621,6 +683,8 @@
 
 /* Print Overrides: preserve clean paper layout, print student work into blank lines */
 @media print {
+  .sp-part-tabs,
+  .sp-next-part,
   .sp-work-toolbar,
   .sp-tts-btn,
   .sp-hint-btn,

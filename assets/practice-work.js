@@ -32,7 +32,7 @@
   document.documentElement.setAttribute("data-practice-work-mounted", "true");
 
   const STORAGE_KEY = `ewl_practice_${lessonId || "anon"}`;
-  let store = { answers: {}, choices: {}, ratings: {}, cloze: {}, sort: {}, canvas: null };
+  let store = { answers: {}, choices: {}, ratings: {}, cloze: {}, sort: {}, canvas: null, part: 0 };
 
   function getSaveStatus() {
     try {
@@ -195,6 +195,7 @@
       if (answered) done++;
     }
     const total = tasks.length;
+    updatePartCounts(tasks);
     progressBtn.hidden = total === 0;
     const complete = total > 0 && done === total;
     const hasCheck = Boolean(document.querySelector(".sp-check table"));
@@ -227,9 +228,95 @@
     const task = answerableTasks().find((candidate) => openParts(candidate).length > 0);
     const target = task || document.querySelector(".sp-check");
     if (!target) return;
+    selectPart(partOf(target));
     target.scrollIntoView({ block: "start", behavior });
     const control = task ? openParts(task)[0] : target.querySelector(".sp-rating-check-btn");
     control?.focus({ preventScroll: true });
+  }
+
+  /* ---- 1c. The sheet's Parts as tabs: one Part on screen at a time; print still shows all four ---- */
+  let partTabs = [];
+  let partPages = [];
+
+  function partOf(el) {
+    const index = partPages.findIndex((page) => page.contains(el));
+    return index < 0 ? 0 : index;
+  }
+
+  function updatePartCounts(tasks) {
+    partTabs.forEach((tab, index) => {
+      const mine = tasks.filter((task) => partPages[index].contains(task));
+      const done = mine.filter((task) => task.classList.contains("is-answered")).length;
+      tab.querySelector(".sp-part-count").textContent = mine.length
+        ? done === mine.length
+          ? "✓ done"
+          : `${done} of ${mine.length}`
+        : "";
+      tab.classList.toggle("is-done", mine.length > 0 && done === mine.length);
+    });
+  }
+
+  function selectPart(index, { focus = false, remember = false } = {}) {
+    if (!partTabs.length) return;
+    const next = Math.max(0, Math.min(partTabs.length - 1, index));
+    partTabs.forEach((tab, i) => {
+      const on = i === next;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      partPages[i].classList.toggle("is-part-hidden", !on);
+    });
+    if (focus) partTabs[next].focus();
+    if (remember && store.part !== next) {
+      store.part = next;
+      saveStore();
+    }
+  }
+
+  function setupPartTabs() {
+    partPages = Array.from(document.querySelectorAll(".sp-page"));
+    if (partPages.length < 2) {
+      partPages = [];
+      return;
+    }
+    const list = document.createElement("div");
+    list.className = "sp-part-tabs";
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-label", "Parts of this practice set");
+    partPages.forEach((page, i) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.id = `sp-part-tab-${i + 1}`;
+      tab.className = "sp-part-tab";
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", `sp-part-${i + 1}`);
+      tab.innerHTML = `<span class="sp-part-name">Part ${i + 1}</span><span class="sp-part-count"></span>`;
+      tab.addEventListener("click", () => selectPart(i, { remember: true }));
+      tab.addEventListener("keydown", (event) => {
+        const last = partTabs.length - 1;
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: last }[event.key];
+        if (to === undefined) return;
+        event.preventDefault();
+        selectPart(to > last ? 0 : to < 0 ? last : to, { focus: true, remember: true });
+      });
+      partTabs.push(tab);
+      list.append(tab);
+      page.id = `sp-part-${i + 1}`;
+      page.setAttribute("role", "tabpanel");
+      page.setAttribute("aria-labelledby", tab.id);
+      if (i < partPages.length - 1) {
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "sp-tool-btn sp-tool-btn--accent sp-next-part";
+        more.textContent = `Next: Part ${i + 2}`;
+        more.addEventListener("click", () => {
+          selectPart(i + 1, { focus: false, remember: true });
+          list.scrollIntoView({ block: "start" });
+        });
+        page.append(more);
+      }
+    });
+    partPages[0].parentNode.insertBefore(list, partPages[0]);
+    selectPart(Number.isInteger(store.part) ? store.part : 0);
   }
 
   /* ---- 2. Audio Read-Aloud (Text-to-Speech) ---- */
@@ -792,6 +879,7 @@
   /* ---- Initialize all enhancements ---- */
   function init() {
     mountToolbar();
+    setupPartTabs();
     document.getElementById("sp-save-indicator")?.setAttribute("role", "status");
     updateStatus(initialSaveStatus);
     setupMultipleChoice();
