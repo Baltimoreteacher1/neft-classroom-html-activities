@@ -614,13 +614,16 @@ export function detectVisualMismatch(config, html) {
 
   const introOk = topic === "fallback" || checks[topic];
   const anti = ANTI_KEYWORDS[topic] || [];
+  // Ignore inlined <script> bundles (e.g. the shared vocabulary glossary, which quotes
+  // "In 2³, the exponent is 3" on every lesson) so wrongTopic inspects the rendered page.
+  const visibleHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ");
   let wrongTopic = false;
   if (topic === "equations" || topic === "inequalities") {
     wrongTopic = /Base = \d · Exponent|introduction-to-exponents|2³|Multiply 2 three times/i.test(
-      html,
+      visibleHtml,
     );
   } else if (topic !== "exponents") {
-    wrongTopic = /Base = \d · Exponent = \d · Multiply/i.test(html);
+    wrongTopic = /Base = \d · Exponent = \d · Multiply/i.test(visibleHtml);
   }
   for (const bad of anti) {
     if (bad.length > 4 && new RegExp(bad, "i").test(html.slice(0, 8000))) {

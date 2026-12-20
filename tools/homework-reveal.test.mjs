@@ -5,11 +5,13 @@
  * and a page with its own spot-the-glitch does not get a second card.
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { almostRightPick, renderAlmostRight } from "../scripts/lib/homework-almost-right.mjs";
 import { renderStaticFallback } from "../scripts/lib/homework-static-fallback.mjs";
 import { renderTalkTogether, talkPrompts } from "../scripts/lib/homework-talk.mjs";
+import { LESSONS_DIR } from "./lib/curriculum-source.mjs";
 
 const DIR = new URL("../data/family-homework-notes/", import.meta.url);
 const lessons = readdirSync(DIR)
@@ -20,7 +22,13 @@ const lessons = readdirSync(DIR)
   }))
   .map((l) => ({ ...l, lessonId: l.id }));
 
-test("sweep covers every lesson", () => assert.equal(lessons.length, 169));
+test("sweep covers every lesson", () => {
+  const shipped = readdirSync(LESSONS_DIR, { withFileTypes: true }).filter(
+    (d) => d.isDirectory() && existsSync(join(LESSONS_DIR, d.name, "homework.html")),
+  ).length;
+  assert.ok(shipped > 0, "expected shipped homework pages");
+  assert.equal(lessons.length, shipped);
+});
 
 test("Almost right: wrong is never right, both languages, none where a glitch exists", () => {
   let cards = 0;

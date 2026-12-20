@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 49. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 50. Log fields: 1.
 
 ## D1 (server)
 
@@ -640,6 +640,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_practice_*` | Autosaved answers (typed, drawn or recorded notes) on a small-group practice set, one key per lesson. | until site data is cleared | clear site data |
 | `ewl_projector_milestone` | Teacher's classroom arcade projector milestone marker. | until site data is cleared | clear site data |
 | `ewl_review_reviewed_only` | The viewer's choice to hide units that no human has finished reviewing (1 or 0). A display preference; no personal data. | until site data is cleared | clear site data |
+| `ewl_spark_v1` | Family Math Studio mystery guess and tonight's twist on homework pages: per-lesson gut guess (free text, 40 characters at most), self-rated closeness (spot, close, or off), and whether tonight's twist was done (0 or 1). Nothing is graded and nothing is sent anywhere. | until the browser clears site data | clear site data |
 | `ewl_state_v1` | Curriculum 2.0 state on this device: current lesson, stage progress, Check-Yourself flags, vocabulary tokens, evidence notebook entries, display prefs. Evidence entries can hold text the student typed. | until the student or browser clears site data | clear site data; the student can also reset in the notebook |
 | `ewl_student_name` | Student name read by the EduPulse bridge and the games dashboard when present. Nothing in this repo writes this exact key; it is read as a fallback source of the student's typed name. | until site data is cleared | clear site data |
 | `ewl_studio_a11y_v1` | Studio language, WIDA-inspired support level, contrast and reduced-motion choices. A support level is a display setting chosen on this device; it is not sent anywhere. | until site data is cleared | clear site data |
