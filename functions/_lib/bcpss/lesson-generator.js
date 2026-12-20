@@ -9,7 +9,7 @@
 import { termSlug } from "../../../bcpss-teachers/bcpss-term-match.js";
 import { TERMS } from "../../../db/seeds/bcpss/v2/terms.mjs";
 import { WORD_PICTURES } from "../../../db/seeds/bcpss/v2/word-pictures.mjs";
-import { clueWithout, hasPicture } from "../../../shared/bcpss/word-clues.js";
+import { clueWithout, hasPicture, namesWord } from "../../../shared/bcpss/word-clues.js";
 import * as B from "./lesson-builders.js";
 
 const q = (t) => `“${t}”`;
@@ -381,11 +381,17 @@ function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
     },
     "What Is Hiding?",
   );
-  // The directions stay off the goal here: it often names one of the hidden words. The lesson title is safe to name.
-  hidden.mission = cap(
-    `Play a clue, watch tiles open, and name ${words.length} hidden words for the lesson ${q(lessonTitle)}.`,
-  );
+  // The directions stay off the goal here: it often names one of the hidden words. Use the lesson title (or unit title) only when it does not name one either.
   const grade = String(unit.grade) === "K" ? "Kindergarten" : `Grade ${unit.grade}`;
+  const leaksHidden = (text) => words.some((v) => namesWord(v.term, text));
+  const safeLabel = !leaksHidden(lessonTitle)
+    ? `the lesson ${q(lessonTitle)}`
+    : unit.title && !leaksHidden(unit.title)
+      ? `the unit ${q(unit.title)}`
+      : `${q(`${grade} ${unit.subject}, Unit ${unit.unit_number}, Lesson ${seq}`)}`;
+  hidden.mission = cap(
+    `Play a clue, watch tiles open, and name ${words.length} hidden words for ${safeLabel}.`,
+  );
   const pictured = words.every((v) => hasPicture(v.icon));
   const input =
     reveal && pictured && hidden.payload.rounds.every((r) => r.clues.length >= 2) ? hidden : listen;

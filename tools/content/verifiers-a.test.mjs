@@ -270,10 +270,10 @@ test("CLI: passes against the committed baselines (exit 0)", () => {
 });
 
 test("CLI: --json reports findings with unit ids", () => {
-  const r = cli(["--verifier=readability", "--unit=gk-ss-u3", "--json"]);
+  const r = cli(["--verifier=readability", "--unit=g2-ss-u3", "--json"]);
   assert.equal(r.status, 0, r.stderr);
   const rep = JSON.parse(r.stdout).readability;
-  assert.ok(rep.findings.every((f) => f.unit === "gk-ss-u3"));
+  assert.ok(rep.findings.every((f) => f.unit === "g2-ss-u3"));
   assert.ok(rep.findings.some((f) => f.code === "READ_UNIT_OVER_CEILING"));
 });
 

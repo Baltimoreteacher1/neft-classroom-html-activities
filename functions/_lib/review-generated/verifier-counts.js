@@ -494,6 +494,7 @@ export default {
     "g4-ela-u1-l06": 1,
     "g4-ela-u1-l11": 2,
     "g4-ela-u2-l02": 1,
+    "g4-ela-u2-l09": 1,
     "g4-ela-u3-l06": 1,
     "g4-ela-u3-l07": 1,
     "g4-ela-u4-l05": 1,
