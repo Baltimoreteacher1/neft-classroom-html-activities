@@ -107,7 +107,7 @@ export default [
     ],
     model: "Native farmers taught English settlers to plant corn, | and the settlers brought metal tools, | so both groups changed how they worked.",
     say: ["Look at Baltimore today. What is one food, word, or celebration that began in another culture?", "___ began in ___, and people in Baltimore now ___.", "Lunar New Year began in Asia, and people in Baltimore now watch lion dances and share special meals."],
-    do: { sort: [["Native cultures in early Maryland", ["homes of bent poles covered with bark", "canoes made from tree trunks", "fields of corn, beans, and squash"]], ["English culture in early Maryland", ["Catholic and Protestant churches", "laws written in English", "guns and iron pots"]]] },
+    do: { sort: [["Native cultures in early Maryland", ["homes of bent poles covered with bark", "canoes made from tree trunks", "fields of corn, beans, and squash"]], ["English culture in early Maryland", ["Catholic and Protestant churches", "laws written in English", "metal tools and iron pots"]]] },
     act: ["Pretend to hollow out a log canoe.", "Pass an object to your partner to show sharing.", "Point to something in our room that came from another culture."],
     check: [
       ["What does the word “raccoon” show about early Maryland and Virginia?", "English speakers learned words from Native people.", "Raccoons came from England on ships.", "Native people stopped using their language.", "The word came into English from a Native language of this area."],

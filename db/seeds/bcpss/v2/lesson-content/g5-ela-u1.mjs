@@ -30,7 +30,7 @@ export default [
       "contrast",
       ["culture", "noun", "the language, beliefs, foods, and customs a group shares", "Losing land put a whole culture at risk.", "cultura", "true", "🥁", "People sharing food, songs, and stories together."],
     ],
-    model: "Before expansion, many Plains nations followed the buffalo, | whereas afterward, hunters had killed most of the herds, | and nations were forced | onto small areas of land.",
+    model: "Before expansion, many Plains nations followed the buffalo, | whereas afterward, hunters had wiped out most of the herds, | and nations were forced | onto small areas of land.",
     say: ["Some children were sent to government boarding schools. How could that change a culture?", "Boarding schools could change a culture because ___.", "Boarding schools could change a culture because children were often punished for speaking their own languages."],
     do: { sort: [["Before U.S. expansion", ["Families traveled to hunt and gather.", "Children learned from their own elders.", "Nations made their own rules about land."]], ["After U.S. expansion", ["Many families had to live on reservations.", "Buffalo herds nearly disappeared.", "Many children were sent to distant schools."]]] },
     act: ["Spread your arms wide to show open travel.", "Bring your hands close together to show a smaller space.", "Point to one change in a picture from class."],

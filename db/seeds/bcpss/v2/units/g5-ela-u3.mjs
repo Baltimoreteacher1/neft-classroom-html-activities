@@ -164,7 +164,7 @@ export default {
       payload: {
         title: "Key events of the Civil War",
         steps: [
-          "First, in April 1861, Confederate guns fired on Fort Sumter.",
+          "First, in April 1861, Confederate forces fired on Fort Sumter.",
           "Next, in September 1862, soldiers fought the Battle of Antietam in Maryland.",
           "Then, on January 1, 1863, the Emancipation Proclamation took effect.",
           "After that, in April 1865, General Lee surrendered at Appomattox.",
@@ -182,7 +182,7 @@ export default {
       payload: {
         goal: "Share facts about one battle so you can both write a claim about why it mattered.",
         a: { title: "Partner A: Where and when", has: [{ k: "Battle date", v: "September 17, 1862" }, { k: "Battle place", v: "near Sharpsburg, Maryland" }, { k: "Famous helper", v: "Clara Barton brought supplies and cared for wounded soldiers" }], needs: ["Battle name", "Total casualties", "Result"] },
-        b: { title: "Partner B: What happened", has: [{ k: "Battle name", v: "Antietam" }, { k: "Total casualties", v: "about 23,000 soldiers killed, wounded, or missing" }, { k: "Result", v: "the Union army stopped Lee's invasion of the North" }], needs: ["Battle date", "Battle place", "Famous helper"] },
+        b: { title: "Partner B: What happened", has: [{ k: "Battle name", v: "Antietam" }, { k: "Total casualties", v: "about 23,000 soldiers who died, were wounded, or went missing" }, { k: "Result", v: "the Union army stopped Lee's invasion of the North" }], needs: ["Battle date", "Battle place", "Famous helper"] },
         ask_frames: ["What is the ___ of the battle?", "Can you tell me the ___?"],
         tell_frames: ["According to my card, the ___ is ___.", "My card does not say. Can you check yours?"],
       },

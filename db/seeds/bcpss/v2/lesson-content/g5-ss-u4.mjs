@@ -31,7 +31,7 @@ export default [
     act: ["Move your hand from east to west across a map.", "Slide a string on a map to show the border moving south.", "Act out washing sand in a pan to look for gold."],
     check: [
       ["Which land did the United States gain from Mexico in 1848?", "California and most of the Southwest", "Florida and most of the Southeast", "Alaska and the Hawaiian Islands", "The land included all or part of several states, such as California, Nevada, Utah, and Arizona."],
-      ["What did the Gold Rush mean for many Native people in California?", "They lost land, and many were killed.", "They became the owners of the mines.", "They moved to live in New York.", "Miners and settlers attacked Native communities and took their land."],
+      ["What did the Gold Rush mean for many Native people in California?", "They lost land, and many died.", "They became the owners of the mines.", "They moved to live in New York.", "Miners and settlers attacked Native communities and took their land."],
       ["Who would most likely disagree with Manifest Destiny?", "a Mexican rancher in Texas", "a land seller in Missouri", "a President who wanted new land", "The rancher could lose land and power if the United States took over."],
     ],
     watch: "Students may treat Manifest Destiny as a fact; teach them to say “Many people believed that …” before they explain it.",
@@ -111,7 +111,7 @@ export default [
     act: ["Hold your arms level like a scale with the same number of states on each side.", "Draw a line across a map with your finger for the Missouri Compromise.", "Find Kansas on a map."],
     check: [
       ["Why did each side care about the number of states?", "More states meant more votes in the Senate.", "More states meant a much bigger flag.", "More states meant more ships for the king.", "Each state has two senators, so a new state could change which laws passed."],
-      ["What happened after settlers in Kansas had to vote on slavery?", "People fought and killed each other.", "Everyone agreed in one day.", "Kansas became part of Mexico.", "Both sides rushed in to win the vote, and the fights were called “Bleeding Kansas.”"],
+      ["What happened after settlers in Kansas had to vote on slavery?", "People fought each other, and some died.", "Everyone agreed in one day.", "Kansas became part of Mexico.", "Both sides rushed in to win the vote, and the fights were called “Bleeding Kansas.”"],
       ["Who had no voice when these compromises were made?", "enslaved people", "southern senators", "northern senators", "The laws were about their lives, but they could not vote or speak in Congress."],
     ],
     watch: "Students may praise any compromise; ask “What did this law do to people who were enslaved?” each time.",
@@ -127,11 +127,11 @@ export default [
     ],
     model: "Lincoln wanted to stop slavery from spreading west, | so when he won the election of 1860, | southern states began to secede.",
     say: ["In 1857, the Supreme Court said that Dred Scott, an enslaved man, was not a citizen and could not sue for freedom. How did this push the country closer to war?", "It pushed the country closer to war because ___.", "It pushed the country closer to war because many people in the North were angry and felt that slavery could spread anywhere."],
-    do: { title: "Five events on the way to war", steps: ["1857: The Supreme Court rules against Dred Scott.", "1859: John Brown attacks a U.S. weapons building at Harpers Ferry.", "November 1860: Abraham Lincoln wins the election.", "December 1860: South Carolina secedes.", "April 1861: Southern guns fire on Fort Sumter."] },
+    do: { title: "Five events on the way to war", steps: ["1857: The Supreme Court rules against Dred Scott.", "1859: John Brown attacks a U.S. military storehouse at Harpers Ferry.", "November 1860: Abraham Lincoln wins the election.", "December 1860: South Carolina secedes.", "April 1861: Southern forces fire on Fort Sumter."] },
     act: ["Take one step forward for each event as the country moves closer to war.", "Move one puzzle piece away from the rest to show “secede.”", "Find Harpers Ferry and Fort Sumter on a map."],
     check: [
       ["What did southern states say in 1860 and 1861 was a main reason for leaving?", "to protect slavery", "to join Canada", "to lower the price of tea", "Several states wrote papers that named slavery as their main reason."],
-      ["Where were the first shots of the Civil War fired?", "Fort Sumter, South Carolina", "Fort McHenry, Maryland", "Gettysburg, Pennsylvania", "Confederate guns fired on Fort Sumter on April 12, 1861."],
+      ["Where were the first shots of the Civil War fired?", "Fort Sumter, South Carolina", "Fort McHenry, Maryland", "Gettysburg, Pennsylvania", "Confederate forces fired on Fort Sumter on April 12, 1861."],
       ["A week later, a crowd in Baltimore attacked Union soldiers changing trains. What does this show about Maryland?", "Its people were divided.", "It had already seceded.", "It had no railroads.", "Maryland stayed in the Union, but some people there supported the South."],
     ],
     watch: "Students may say the war was about “states' rights” alone; ask “The right to do what?” and look at what the states wrote.",
@@ -151,7 +151,7 @@ export default [
     act: ["Point north for the Union and south for the Confederacy.", "Stand between two groups to show a border state.", "Find Antietam, near Sharpsburg, on a map of Maryland."],
     check: [
       ["Why did Lincoln need Maryland to stay in the Union?", "It surrounds most of Washington, D.C.", "It had the only army in the North.", "It was the home of the Confederate president.", "If Maryland had left, the capital would have been cut off from the North."],
-      ["How did factories help the Union?", "They made guns, shoes, and train parts.", "They grew cotton for southern farmers.", "They kept all soldiers at home.", "An army needs supplies, and most factories were in the North."],
+      ["How did factories help the Union?", "They made army supplies, shoes, and train parts.", "They grew cotton for southern farmers.", "They kept all soldiers at home.", "An army needs supplies, and most factories were in the North."],
       ["When did the Emancipation Proclamation take effect?", "January 1, 1863", "July 4, 1776", "April 9, 1865", "It said that enslaved people in areas fighting against the Union were free."],
     ],
     watch: "Students may think the North had no slavery at all; show the border states, with Maryland, on the map.",
@@ -171,7 +171,7 @@ export default [
     act: ["Act out writing a letter by candlelight.", "Wrap a paper strip around a pencil like a bandage.", "Stand tall like a soldier at the start of a parade."],
     check: [
       ["What is the 54th Massachusetts known for?", "its brave attack on Fort Wagner in 1863", "firing the first shots at Fort Sumter", "building the B&O Railroad to the west", "The attack failed, but the courage of these Black soldiers changed many people's minds."],
-      ["What killed more soldiers than bullets did?", "disease", "hunger", "cold rivers", "Camps were dirty and crowded, and doctors did not yet know about germs."],
+      ["What caused more soldier deaths than bullets did?", "disease", "hunger", "cold rivers", "Camps were dirty and crowded, and doctors did not yet know about germs."],
       ["A nurse's diary and a general's report describe one battle. Why read both?", "They show different perspectives.", "They always use the same words.", "One of them must be a lie.", "Each person saw a different part of the battle."],
     ],
     watch: "Students may tell only about generals; ask each group to add one voice: a nurse, a Black soldier, or a child at home.",
@@ -185,7 +185,7 @@ export default [
       ["Reconstruction", "noun", "the years after the Civil War when the country was put back together", "Reconstruction lasted from 1865 to 1877.", "Reconstrucción", "true", "🏗️", "People rebuilding a burned bridge."],
       ["freedpeople", "noun", "men, women, and children who were no longer enslaved", "Many freedpeople walked for miles to find family.", "personas liberadas", "none", "👨‍👩‍👧", "A family meets again on a dirt road."],
     ],
-    model: "Lee surrendered to Grant on April 9, 1865, | but five days later, | Lincoln was shot at Ford's Theatre.",
+    model: "Lee surrendered to Grant on April 9, 1865, | but five days later, | Lincoln was assassinated at Ford's Theatre.",
     say: ["The Freedmen's Bureau opened schools across the South. Why did so many adults and children rush to them?", "They rushed to the schools because ___.", "They rushed to the schools because reading had been forbidden, and now they could read contracts, letters, and the Bible."],
     do: { title: "The year 1865", steps: ["March: Congress creates the Freedmen's Bureau.", "April 9: Lee surrenders at Appomattox Court House.", "April 14: John Wilkes Booth shoots President Lincoln.", "June 19: Union soldiers announce freedom in Galveston, Texas.", "December: The Thirteenth Amendment becomes part of the Constitution."] },
     act: ["Act out signing a peace paper.", "Open a book and point to a word, like a new student in a freedpeople's school.", "Find Appomattox, Virginia, and Galveston, Texas, on a map."],

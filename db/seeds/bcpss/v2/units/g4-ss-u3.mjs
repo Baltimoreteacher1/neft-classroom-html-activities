@@ -7,13 +7,13 @@ export default {
     language: "I can state a claim and support it with because, according to, and as shown by.",
   },
   mentor: {
-    text: "Fort McHenry's defense in 1814 protected Baltimore, because, according to Francis Scott Key, the flag was still flying after a long night of bombs.",
+    text: "Fort McHenry's defense in 1814 protected Baltimore, because, according to Francis Scott Key, the flag was still flying after a long night of attack.",
     gist: "The writer makes a claim about Baltimore, then names a source and a fact that prove it.",
     chunks: [
       { text: "Fort McHenry's defense in 1814 protected Baltimore,", role: "The claim", tone: "concept", ask: "What does the writer say is true?" },
       { text: "because,", role: "The proof signal", tone: "connector", ask: "Which word tells you proof is coming?" },
       { text: "according to Francis Scott Key,", role: "The source signal", tone: "connector", ask: "Who is the writer using as a source?" },
-      { text: "the flag was still flying after a long night of bombs.", role: "The evidence", tone: "evidence", ask: "What fact proves the claim?" },
+      { text: "the flag was still flying after a long night of attack.", role: "The evidence", tone: "evidence", ask: "What fact proves the claim?" },
     ],
   },
   frames: {
@@ -39,7 +39,7 @@ export default {
     { term: "Loyalist", tier: 3, pos: "noun", def: "a colonist who stayed faithful to Britain and the king during the Revolution", example: "A Loyalist in Maryland might have said, 'We should obey the king.'", nonexample: "Someone who wanted independence was not a Loyalist.", es: "leal a la corona", es_note: "In Spanish, people say 'leal a la corona' (loyal to the crown) or 'lealista'.", family: ["loyal", "loyalty"], cue: "A colonist beside a British flag." },
     { term: "liberty", tier: 3, pos: "noun", def: "the freedom to make your own choices and not be ruled by someone unfair", example: "Patriots in Maryland fought for liberty from British rule.", nonexample: "Being forced to follow a ruler's every order is not liberty.", es: "libertad", es_note: "Cognate: 'libertad' and 'liberty' share the same root.", family: ["liberate", "liberal"], cue: "A bell ringing with a bright sky behind it." },
     { term: "siege", tier: 3, pos: "noun", def: "when an army surrounds a fort or city to force it to give up", example: "During a siege, an army cuts off food and water from the people inside.", nonexample: "A short parade through a town is not a siege.", es: "sitio", es_note: "'Sitio' also means a place or a website, but in history it means surrounding a city to force surrender.", family: ["besiege"], cue: "Soldiers circling a stone fort with cannons." },
-    { term: "bombard", tier: 3, pos: "verb", def: "to attack again and again with heavy shells or bombs", example: "British ships bombarded Fort McHenry for about twenty-five hours.", nonexample: "Waving a flag at a fort is not bombarding it.", es: "bombardear", es_note: "Cognate: same sound, same meaning.", family: ["bombardment"], cue: "Ships in the harbor with bursts of light over a fort." },
+    { term: "bombard", tier: 3, pos: "verb", def: "to attack again and again with heavy shells", example: "British ships bombarded Fort McHenry for about twenty-five hours.", nonexample: "Waving a flag at a fort is not bombarding it.", es: "bombardear", es_note: "Cognate: same sound, same meaning.", family: ["bombardment"], cue: "Ships in the harbor with bursts of light over a fort." },
     { term: "defend", tier: 2, pos: "verb", def: "to protect a place or a person from an attack", example: "Marylanders worked together to defend Baltimore in 1814.", nonexample: "Running away from a fort is not a way to defend it.", es: "defender", es_note: "Cognate: same sound, same meaning.", family: ["defense", "defender"], cue: "A soldier standing in front of a gate with arms spread." },
     { term: "fort", tier: 3, pos: "noun", def: "a strong building with thick walls where soldiers can protect a place", example: "Fort McHenry is a star-shaped fort that guarded Baltimore's harbor.", nonexample: "A shopping mall is not a fort, because it was not built to protect against attacks.", es: "fuerte", es_note: "'Fuerte' also means strong, which fits a place built to be strong.", family: ["fortress"], cue: "A star-shaped fort with a flag on top beside the water." },
     { term: "claim", tier: 2, pos: "noun", def: "a statement that you think is true and that you can prove", example: "My claim is that the flag over the fort gave Baltimore hope.", nonexample: "'I like pizza' is not a claim about history, because you cannot prove it with sources.", es: "afirmación", es_note: "Not a cognate. 'Reclamo' is a false friend that usually means a complaint.", family: ["claimed"], cue: "A student with a speech bubble that has a check mark." },

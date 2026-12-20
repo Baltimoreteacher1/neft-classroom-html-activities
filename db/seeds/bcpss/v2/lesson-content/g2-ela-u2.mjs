@@ -32,13 +32,13 @@ export default [
     ],
     model: "Hunters shot millions of buffalo, | and settlers plowed the grass, | so the wind blew the dry soil away.",
     say: ["How did some Americans help the buffalo come back?", "People helped when they ___.", "People helped when they made safe places where no one could hunt the buffalo."],
-    do: { title: "The prairie changes", steps: ["First, huge herds of buffalo live on the prairie.", "Next, hunters and soldiers kill most of them.", "Then, farmers plow up the grass, and dust storms come.", "After that, people set aside land to keep buffalo safe.", "Last, the herds grow again."] },
+    do: { title: "The prairie changes", steps: ["First, huge herds of buffalo live on the prairie.", "Next, hunters and soldiers hunt most of them until few are left.", "Then, farmers plow up the grass, and dust storms come.", "After that, people set aside land to keep buffalo safe.", "Last, the herds grow again."] },
     act: ["Show “many” with wide arms, then “few” with two fingers.", "Cover your face in a dust storm.", "Hold up a hand to say “Stop hunting.”"],
     check: [
       ["What was one cause of the dust storms?", "The grass was gone.", "The buffalo ran fast.", "Too much rain fell.", "Grass roots hold the soil down."],
-      ["What did killing the buffalo do to American Indian families?", "It took away their food and homes.", "It gave them more land to use.", "It made the herds grow bigger.", "Many families needed the buffalo to live."],
+      ["What did losing the buffalo do to American Indian families?", "It took away their food and homes.", "It gave them more land to use.", "It made the herds grow bigger.", "Many families needed the buffalo to live."],
     ],
-    watch: "Students may say the buffalo “ran away”; name the cause clearly: people killed them.",
+    watch: "Students may say the buffalo “ran away”; name the cause clearly: people hunted them until few were left.",
   },
   {
     ref: "FQ2",
@@ -258,7 +258,7 @@ export default [
       ["sod", "noun", "a block of grass and dirt cut from the ground", "Pioneers built walls of sod.", "césped / tepe", "none", "🟩", "Green grass with roots and dirt under it."],
     ],
     model: "Both groups used what was on the prairie: | many Plains Indians made homes from hides, | while pioneers cut blocks of grass and dirt.",
-    say: ["What happened to Plains Indians when many pioneers came to their land?", "When pioneers came, Plains Indians ___ because ___.", "When pioneers came, Plains Indians lost land and buffalo because settlers took the land and hunters killed the herds."],
+    say: ["What happened to Plains Indians when many pioneers came to their land?", "When pioneers came, Plains Indians ___ because ___.", "When pioneers came, Plains Indians lost land and buffalo because settlers took the land and hunters hunted the herds until few were left."],
     do: { sort: [["Many Plains Indians", ["lived in tipis", "followed the buffalo", "knew the land for many years"]], ["Pioneers", ["came in wagons", "built sod houses", "plowed new farms"]], ["Both", ["needed water and food", "faced cold winters"]]] },
     act: ["Make a tipi with your hands.", "Stack pretend sod blocks.", "Shiver in a cold winter wind."],
     check: [

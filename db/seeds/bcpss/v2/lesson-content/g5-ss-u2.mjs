@@ -86,7 +86,7 @@ export default [
     do: { title: "From first protest to first Congress", steps: ["1765: Nine colonies send leaders to the Stamp Act Congress.", "March 1770: British soldiers shoot into a crowd in Boston, and five men die.", "December 1773: Colonists throw tea into Boston Harbor.", "Spring 1774: Parliament passes laws to punish Boston.", "September 1774: The First Continental Congress meets in Philadelphia."] },
     act: ["Act out spinning thread on a wheel.", "Put away a pretend teacup to join the boycott.", "Write one fair complaint about recess, as a grievance, on your whiteboard."],
     check: [
-      ["Who was Crispus Attucks?", "a man of African and Native descent killed in the Boston Massacre", "a British general who closed the port of Boston in 1774", "a printer who wrote the Stamp Act for the king of Britain", "He was the first of five people to die on March 5, 1770."],
+      ["Who was Crispus Attucks?", "a man of African and Native descent who died in the Boston Massacre", "a British general who closed the port of Boston in 1774", "a printer who wrote the Stamp Act for the king of Britain", "He was the first of five people to die on March 5, 1770."],
       ["How was the First Continental Congress different from a street protest?", "Delegates met and wrote to the king.", "People broke windows and burned signs.", "Soldiers fired on a crowd.", "Leaders from twelve colonies used meetings, letters, and a plan for a boycott."],
       ["What was the opportunity cost of joining the boycott?", "giving up British goods such as cloth", "getting a seat in Parliament", "paying more tax to the king", "Families gave up things they liked so that their protest would work."],
     ],
@@ -106,7 +106,7 @@ export default [
     do: { title: "April 18 and 19, 1775", steps: ["Night: British troops leave Boston in secret.", "Late that night: Paul Revere, William Dawes, and others ride to warn people.", "Sunrise: Shots are fired in Lexington, and eight colonists die.", "Later in the morning: Militia push British troops back at Concord's North Bridge.", "Afternoon: Colonists fire at the British all the way back to Boston."] },
     act: ["Tap your desk softly like a horse running.", "Put your hand up to your mouth and call out a warning.", "Find Boston, Lexington, and Concord on a map."],
     check: [
-      ["Why did people call it “the shot heard round the world”?", "It began a war that changed many countries.", "The gun was louder than any other.", "People in Asia could hear the sound.", "The phrase, from a poem by Ralph Waldo Emerson, means that the event mattered far away."],
+      ["Why did people call it “the shot heard round the world”?", "It began a war that changed many countries.", "The noise was louder than any other.", "People in Asia could hear the sound.", "The phrase, from a poem by Ralph Waldo Emerson, means that the event mattered far away."],
       ["Why did the British march to Concord?", "to take weapons stored there", "to sell tea to the farmers", "to meet the Continental Congress", "British leaders had heard that the colonists were storing guns and gunpowder."],
       ["How did most patriots' thinking change after April 1775?", "More people prepared for war.", "Everyone wanted to pay the tax.", "The militia went home for good.", "After people died, peaceful protest seemed less likely to work."],
     ],

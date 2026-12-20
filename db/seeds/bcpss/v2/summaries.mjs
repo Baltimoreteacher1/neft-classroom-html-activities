@@ -7869,8 +7869,8 @@ export const STUDIO_SUMMARIES = {
    {
     "term": "bombard",
     "tier": 3,
-    "student_friendly_def": "to attack again and again with heavy shells or bombs",
-    "kid_def": "to attack again and again with heavy shells or bombs",
+    "student_friendly_def": "to attack again and again with heavy shells",
+    "kid_def": "to attack again and again with heavy shells",
     "cognate_es": "bombardear",
     "icon": null
    },
@@ -7916,7 +7916,7 @@ export const STUDIO_SUMMARIES = {
    }
   ],
   "mentor_sentence_unpacking": {
-   "mentor_sentence": "Fort McHenry's defense in 1814 protected Baltimore, because, according to Francis Scott Key, the flag was still flying after a long night of bombs.",
+   "mentor_sentence": "Fort McHenry's defense in 1814 protected Baltimore, because, according to Francis Scott Key, the flag was still flying after a long night of attack.",
    "chunks": [
     {
      "text": "Fort McHenry's defense in 1814 protected Baltimore,",
@@ -7937,7 +7937,7 @@ export const STUDIO_SUMMARIES = {
      "student_question": "Who is the writer using as a source?"
     },
     {
-     "text": "the flag was still flying after a long night of bombs.",
+     "text": "the flag was still flying after a long night of attack.",
      "role": "The evidence",
      "color_token": "evidence",
      "student_question": "What fact proves the claim?"

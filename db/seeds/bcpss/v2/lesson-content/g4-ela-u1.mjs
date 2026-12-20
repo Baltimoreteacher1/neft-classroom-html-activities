@@ -163,7 +163,7 @@ export default [
     do: { title: "How Jack's story about Sky opens up", steps: ["First, Jack writes a poem about a blue car and gives no details.", "Next, he tells how his family chose a yellow dog at the shelter.", "Then, he reads a poem by Walter Dean Myers that he loves.", "After that, he writes about the day Sky was hit by a car.", "Finally, he writes a joyful poem about the dog he loved."] },
     act: ["Pretend to pet a happy dog.", "Put your hand on your heart for a sad memory.", "Breathe out slowly as if you just shared something hard."],
     check: [
-      ["What does the blue car have to do with Sky?", "It hit and killed him.", "It brought him home.", "It belonged to the teacher.", "Jack hints at the car first and explains it much later."],
+      ["What does the blue car have to do with Sky?", "A car hit him, and he died.", "It brought him home.", "It belonged to the teacher.", "Jack hints at the car first and explains it much later."],
       ["Why doesn't Jack tell the whole story right away?", "It hurts to remember it.", "He forgot what happened.", "His teacher told him not to.", "He is grieving, so it takes time before he can write about it."],
     ],
     watch: "Some students have lost a pet or a person; let them pass or draw, and do not ask for private stories.",

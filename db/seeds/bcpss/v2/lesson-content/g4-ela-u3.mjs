@@ -28,7 +28,7 @@ export default [
     words: [
       "perspective",
       ["engraving", "noun", "a picture printed from lines cut into metal", "Paul Revere's engraving shows soldiers in a neat row.", "grabado", "none", "🖼️", "A metal plate and a printed picture beside it."],
-      ["massacre", "noun", "the killing of many people who cannot defend themselves", "Colonists called the event a massacre to show their anger.", "masacre", "true", "📰", "A newspaper headline in heavy black letters."],
+      ["massacre", "noun", "the deadly attack on many people who cannot defend themselves", "Colonists called the event a massacre to show their anger.", "masacre", "true", "📰", "A newspaper headline in heavy black letters."],
     ],
     model: "Paul Revere's picture makes the soldiers look | as if they planned to shoot, | but the soldiers said | that an angry crowd was attacking them.",
     say: ["Why might Paul Revere choose to show a calm crowd in his picture?", "He might show a calm crowd because ___.", "He might show a calm crowd because he wanted people to blame the soldiers and support the Patriots."],
@@ -155,7 +155,7 @@ export default [
     ],
     model: "I believe the Patriots were justified | because Britain taxed them without a vote, | and the Stamp Act | is one example.",
     say: ["What could a Loyalist say to show that the war was not justified?", "A Loyalist could say ___ because ___.", "A Loyalist could say that fighting was wrong because the army had protected the colonies and war would hurt many families."],
-    do: { sort: [["Supports “The Patriots were justified”", ["They had no vote in Parliament.", "The king would not listen to their letters.", "Soldiers were sent to live in their city."]], ["Supports “The Patriots were not justified”", ["War would kill many people.", "Britain had paid to defend the colonies.", "The protesters destroyed other people's tea."]]] },
+    do: { sort: [["Supports “The Patriots were justified”", ["They had no vote in Parliament.", "The king would not listen to their letters.", "Soldiers were sent to live in their city."]], ["Supports “The Patriots were not justified”", ["Many people would die in a war.", "Britain had paid to defend the colonies.", "The protesters destroyed other people's tea."]]] },
     act: ["Stand on the left for “justified” and the right for “not justified.”", "Hold up a finger for each reason you can say.", "Change sides if a classmate gives you a better reason."],
     check: [
       ["Which detail is evidence for the opinion “The Patriots were justified”?", "Parliament taxed them without their vote.", "Boston is a city in Massachusetts.", "King George III had many children.", "It shows a reason that Patriots gave for fighting."],
