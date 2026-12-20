@@ -67,7 +67,13 @@ test("on the lab host, every other teacher page and every student page stays ope
     assert.equal((await call(p)).status, 200, p);
 });
 
-test("the classroom host is unchanged: its teacher pages, keys included, need the password", async () => {
-  assert.equal((await call(KEYS[0], { host: "eduwonderlab.com" })).status, 401);
-  assert.equal((await call("/access-teacher/", { host: "eduwonderlab.com" })).status, 401);
+test("the classroom host sends the Teacher Hub and the keys to the lab host, where the keys keep their password", async () => {
+  // Decision lp-surfaces-live-on-thelanguagepage (Joel, 2026-12-17): /access-teacher/* on eduwonderlab.com is a 302 to the same
+  // address on thelanguagepage.com. The redirect hands out no content; the key pages still ask for the password at the end of it.
+  for (const p of [KEYS[0], "/access-teacher/"]) {
+    const sent = await call(p, { host: "eduwonderlab.com" });
+    assert.equal(sent.status, 302, p);
+    assert.equal(sent.headers.get("location"), `https://thelanguagepage.com${p}`, p);
+  }
+  assert.equal((await call(KEYS[0])).status, 401);
 });

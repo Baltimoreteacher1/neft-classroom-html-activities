@@ -199,8 +199,12 @@ await t("the real middleware answers /studios ahead of the teacher gate and leav
     seen.length = 0;
     const plain = await run("https://eduwonderlab.com/about/");
     assert.equal(plain.fell, true);
-    const gated = await run("https://eduwonderlab.com/access-teacher/");
+    // /access-teacher/ now 302s to thelanguagepage.com (decision lp-surfaces-live-on-thelanguagepage); /curriculum/planning stays gated here.
+    const gated = await run("https://eduwonderlab.com/curriculum/planning/");
     assert.equal(gated.res.status, 401);
+    const moved = await run("https://eduwonderlab.com/access-teacher/");
+    assert.equal(moved.res.status, 302);
+    assert.equal(moved.res.headers.get("location"), "https://thelanguagepage.com/access-teacher/");
     const wwwApex = await run("https://www.thelanguagepage.com/studios/language");
     assert.equal(wwwApex.res.status, 308);
     assert.equal(seen.length, 0);
