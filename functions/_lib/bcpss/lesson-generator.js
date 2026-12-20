@@ -568,9 +568,9 @@ function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
       function: fn.text,
       forms: fn.forms,
       by_level: {
-        l1_2: `I can use a word bank and a sentence frame to ${rec.goal}.`,
-        l3_4: `I can ${rec.goal} in two linked sentences with ${q(t1)} and ${q(t2)}.`,
-        l5_6: `I can ${rec.goal}, give a reason, and explain it with an example of my own.`,
+        l1_2: `I can ${rec.goal}. I use a word bank and a sentence frame.`,
+        l3_4: `I can ${rec.goal}. I write two linked sentences with ${q(t1)} and ${q(t2)}.`,
+        l5_6: `I can ${rec.goal}. I give a reason and explain it with an example of my own.`,
       },
     },
     standards: map.kind === "standard" ? [row.ref] : unit.core_standards || [],

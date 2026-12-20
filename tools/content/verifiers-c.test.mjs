@@ -123,13 +123,16 @@ test("no-manipulatives: handling is flagged, drawing and look-alike words are no
 
 test("no-manipulatives: false-positive classes from the Dec 16 language lessons are not flagged, real handling still is", () => {
   const v = (mission) => codesOf(manips.verify(mathUnit({ activities: [{ mission }] })));
-  // the generated objective's verb takes the word bank; the cubes are the lesson's mathematics
+  // the generated objective states the goal first ("I can ..."), then the scaffold ("I use a word bank ..."); both are
+  // first-person statements, and the cubes are the lesson's mathematics
   assert.equal(
-    v("I can use a word bank and a sentence frame to count the cubes in each layer.").size,
+    v("I can count the cubes in each layer. I use a word bank and a sentence frame.").size,
     0,
   );
   assert.equal(
-    v("I can use a word bank and a sentence frame to find cube roots of perfect cubes.").size,
+    v(
+      "I can find cube roots of perfect cubes. I write two linked sentences with “cube” and “root”.",
+    ).size,
     0,
   );
   assert.ok(v("Use a word bank, then use cubes to build it.").has("MANIP_DIRECTIVE"));

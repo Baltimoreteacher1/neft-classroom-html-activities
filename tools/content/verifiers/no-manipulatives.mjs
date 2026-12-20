@@ -41,9 +41,6 @@ const RANDOMIZER =
   /\b(?:roll|rolls|rolling|spin|spins|spinning|toss|tosses|tossing|flip|flips|flipping)\b[^.]{0,30}\b(?:dice|die|number cubes?|spinners?|coins?)\b/i;
 const DRAW =
   /\b(?:draw|draws|drawing|drew|drawn|sketch\w*|shade|shaded|colou?r(?:ed)? in|circle|circled|picture|pictures|diagram|illustrat\w+|on paper|write|written)\b/i;
-// The generated language objective opens "I can use a word bank and a sentence frame to ..." : its verb takes the word bank, not
-// whatever manipulative word the lesson goal later names ("find cube roots of perfect cubes", "count the cubes in each layer").
-const OBJECTIVE_LEAD = /^\s*I can use (?:a|the) word bank and (?:a|the) sentence frame to\b/i;
 // In a science lesson beans are the seeds being grown ("Why give both beans the same water?"), never counters.
 const SEEDS = /\bbeans?\b/gi;
 const LEAD = new Set(["first", "then", "next", "now", "also", "please", "and", "so", "finally"]);
@@ -142,7 +139,7 @@ export function verify(target) {
     }
     const kinds = new Set();
     for (const clause of text.replace(QUOTED, " ").split(CLAUSE)) {
-      const k = classifyClause(clause.replace(OBJECTIVE_LEAD, " "), { weakOk, science });
+      const k = classifyClause(clause, { weakOk, science });
       if (k) kinds.add(k);
     }
     if (kinds.has("directive") || kinds.has("mention")) reported.push(text);

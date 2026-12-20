@@ -21,6 +21,15 @@ test("generated lesson objectives and progression fit each subject and stay meas
       assert.ok(lesson.big_question.text.endsWith("?") || lesson.big_question.text.endsWith("."));
       assert.match(lesson.language_objective.by_level.l1_2, /word bank and a sentence frame/i);
       assert.match(lesson.language_objective.by_level.l3_4, /two (connected|linked) sentences/i);
+      // Goal first, scaffold in a second short sentence: the readability verifier measures sentence length, and a
+      // single long "I can use ... to <goal>" sentence pushed 22 unit bands over their ceilings.
+      const by = lesson.language_objective.by_level;
+      assert.match(by.l1_2, /^I can .+\. I use a word bank and a sentence frame\.$/);
+      assert.match(by.l3_4, /^I can .+\. I write two linked sentences with “.+” and “.+”\.$/);
+      assert.match(
+        by.l5_6,
+        /^I can .+\. I give a reason and explain it with an example of my own\.$/,
+      );
       // The top band asks for reasoning or elaboration.
       assert.match(lesson.language_objective.by_level.l5_6, /^I can /);
       assert.match(
