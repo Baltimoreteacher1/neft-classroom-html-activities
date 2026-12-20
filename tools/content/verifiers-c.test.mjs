@@ -195,7 +195,9 @@ test("duplicates: a shared vocabulary definition is not boilerplate, a pasted on
     ...extra,
   });
   const peer = (n, term) =>
-    Array.from({ length: n }, (_, i) => unit(`${term}-${i}`, term, def, def, { unitTitle: "Roads" }));
+    Array.from({ length: n }, (_, i) =>
+      unit(`${term}-${i}`, term, def, def, { unitTitle: "Roads" }),
+    );
   // both units teach "wagon" with the same definition: the definition and the sentence around it are shared vocabulary
   for (const text of [def, wrapped])
     assert.equal(
