@@ -22,7 +22,7 @@
 // (physical tiles) and stays flagged, `Fundations keyword cards` are paper and pass, "blocks sunlight/the view", "building
 // blocks of" (idiom) and "block of houses". Remaining uncertainty: a clause such as "Count the cubes in the picture" is
 // reported as MANIP_DIRECTIVE because the verb "count" alone is not trusted to mean "look at a drawing"; a reviewer decides.
-import { derivedPrefixes, isMathOrScience, rootOf, walkStrings } from "./lib/walk.mjs";
+import { derivedPrefixes, isMathOrScience, rootOf, subjectOf, walkStrings } from "./lib/walk.mjs";
 
 export const name = "no-manipulatives";
 export const coverageCodes = ["MANIP_CHECKED"];
@@ -32,7 +32,7 @@ const STRONG =
 const WEAK =
   /\b(?:tiles|rods|beans|coins|pennies|dimes|nickels|dice|die|spinners?|dominoes|blocks|chips|straws|paper clips|beads|toothpicks)\b/i;
 const NOT_OBJECT =
-  /\b(?:ice cubes?|bean plants?|bean seeds?|string beans?|building blocks? of|blocks? (?:of houses|sunlight|the (?:view|sun|light|road))|counter(?:-| ?)example|counterexamples?|counterargument|cube (?:root|number)|cubed|cubic)\b/gi;
+  /\b(?:(?:an?|the|each|one|two|three|tall|short|big|small|long)\s+(?:(?:tall|short|big|small|long|neat|messy)\s+)?stacks?|ice cubes?|bean plants?|bean seeds?|string beans?|building blocks? of|blocks? (?:of houses|sunlight|the (?:view|sun|light|road))|counter(?:-| ?)example|counterexamples?|counterargument|cube (?:root|number)|cubed|cubic)\b/gi;
 // Verbs that mean handling an object. Not here on purpose: make, get, compare, take (away), show, group - they are ordinary
 // mathematics words ("make a ten", "take away 3", "compare") and flooded the first sweep with false positives.
 const VERB =
@@ -41,6 +41,11 @@ const RANDOMIZER =
   /\b(?:roll|rolls|rolling|spin|spins|spinning|toss|tosses|tossing|flip|flips|flipping)\b[^.]{0,30}\b(?:dice|die|number cubes?|spinners?|coins?)\b/i;
 const DRAW =
   /\b(?:draw|draws|drawing|drew|drawn|sketch\w*|shade|shaded|colou?r(?:ed)? in|circle|circled|picture|pictures|diagram|illustrat\w+|on paper|write|written)\b/i;
+// The generated language objective opens "I can use a word bank and a sentence frame to ..." : its verb takes the word bank, not
+// whatever manipulative word the lesson goal later names ("find cube roots of perfect cubes", "count the cubes in each layer").
+const OBJECTIVE_LEAD = /^\s*I can use (?:a|the) word bank and (?:a|the) sentence frame to\b/i;
+// In a science lesson beans are the seeds being grown ("Why give both beans the same water?"), never counters.
+const SEEDS = /\bbeans?\b/gi;
 const LEAD = new Set(["first", "then", "next", "now", "also", "please", "and", "so", "finally"]);
 const IMPERATIVE = new Set(
   "use put place line lay stack grab pick count build model move arrange snap connect link sort give hold fill cover push slide trace bring set hand pass drop trade swap touch roll spin toss flip show act".split(
@@ -69,8 +74,8 @@ const hit = (code, severity, path, message, text) => ({
 });
 
 /** Classify one clause: "directive" | "mention" | "drawn" | "mention-only" | null. */
-export function classifyClause(clause, { weakOk }) {
-  const cleaned = clause.replace(NOT_OBJECT, " ");
+export function classifyClause(clause, { weakOk, science = false }) {
+  const cleaned = (science ? clause.replace(SEEDS, " ") : clause).replace(NOT_OBJECT, " ");
   const noun = (weakOk ? [STRONG, WEAK] : [STRONG]).map((re) => re.exec(cleaned)).find(Boolean);
   const strong = Boolean(STRONG.exec(cleaned));
   if (!noun) return null;
@@ -91,7 +96,23 @@ export function classifyClause(clause, { weakOk }) {
 export function verify(target) {
   const findings = [];
   const weakOk = isMathOrScience(target);
+  const science = subjectOf(target).startsWith("sci");
   let checked = 0;
+  // The curriculum's own lesson names ("Use Unit Cubes to Determine Volume") are citations, not instructions: a language
+  // lesson's title and `core_lesson_ref.label` repeat the curriculum row. A title is a citation only when the label carries it.
+  const citedTitles = new Set(
+    (target.lessons || []).flatMap((l, i) => {
+      const label = l?.core_lesson_ref?.label;
+      const title = String(l?.title || "").replace(/\s*\(\d+-\d+\)$/, "");
+      return label && title && label.includes(title) ? [`lessons[${i}].title`] : [];
+    }),
+  );
+  // A string that repeats, or is a piece of, text already reported is the same authored sentence, not another defect: the
+  // Dec 16 language lessons copy each word card and mentor sentence into a dozen activities. The first occurrence is
+  // reported; the copies are not counted again. A distinct sentence is always counted.
+  const reported = [];
+  const isCopy = (text) =>
+    text.length >= 15 && reported.some((t) => t.includes(text) || text.includes(t));
   // Derived activities (Listening Lab) copy authored strings verbatim; the authored source is scanned (see derivedPrefixes).
   const derived = derivedPrefixes(target);
   // Word cards repeat a vocabulary entry's def and example verbatim; the entry itself (studio.vocab) is scanned, so an
@@ -103,7 +124,9 @@ export function verify(target) {
     if (SKIP_PATH.test(path) || derived.some((p) => path.startsWith(p))) continue;
     if (/\.cards\[\d+\]\.(?:def|example)$/.test(path) && vocabText.has(text)) continue;
     if (WRAPPER.test(text)) continue;
+    if (citedTitles.has(path) || /(?:^|\.)core_lesson_ref\.label$/.test(path)) continue;
     checked += 1;
+    if (isCopy(text)) continue;
     if (/(?:^|\.)materials\[\d+\]$/.test(path)) {
       if (STRONG.test(text.replace(NOT_OBJECT, " ")) || (weakOk && WEAK.test(text)))
         findings.push(
@@ -119,9 +142,10 @@ export function verify(target) {
     }
     const kinds = new Set();
     for (const clause of text.replace(QUOTED, " ").split(CLAUSE)) {
-      const k = classifyClause(clause, { weakOk });
+      const k = classifyClause(clause.replace(OBJECTIVE_LEAD, " "), { weakOk, science });
       if (k) kinds.add(k);
     }
+    if (kinds.has("directive") || kinds.has("mention")) reported.push(text);
     if (kinds.has("directive"))
       findings.push(
         hit(

@@ -121,6 +121,56 @@ test("no-manipulatives: handling is flagged, drawing and look-alike words are no
   assert.equal(v("Say the sentence “Put 4 cubes on the desk” aloud.").size, 0);
 });
 
+test("no-manipulatives: false-positive classes from the Dec 16 language lessons are not flagged, real handling still is", () => {
+  const v = (mission) => codesOf(manips.verify(mathUnit({ activities: [{ mission }] })));
+  // the generated objective's verb takes the word bank; the cubes are the lesson's mathematics
+  assert.equal(
+    v("I can use a word bank and a sentence frame to count the cubes in each layer.").size,
+    0,
+  );
+  assert.equal(
+    v("I can use a word bank and a sentence frame to find cube roots of perfect cubes.").size,
+    0,
+  );
+  assert.ok(v("Use a word bank, then use cubes to build it.").has("MANIP_DIRECTIVE"));
+  // "stack" as a noun in a picture clue is not the verb
+  assert.equal(v("A tall stack of blocks next to a short stack.").size, 0);
+  assert.ok(v("Stack the blocks next to the cup.").has("MANIP_DIRECTIVE"));
+  // the same sentence copied into later activities is one finding; a different sentence is another
+  const sentence = "I put 7 counters on the ten frame.";
+  const copies = manips.verify(
+    mathUnit({
+      vocab: [{ example: sentence }],
+      activities: [
+        { say: sentence, clues: [`Say it: ${sentence}`] },
+        { say: "I put 3 counters on the ten frame." },
+      ],
+    }),
+  );
+  assert.equal(loud(copies).length, 2);
+  // beans are the seeds in a science lesson, counters in a math lesson
+  const beans = (subject) =>
+    manips.verify({
+      ...mathUnit({ activities: [{ q: "Why give both beans the same water?" }] }),
+      subject,
+    });
+  assert.equal(codesOf(beans("Science")).size, 0);
+  assert.ok(codesOf(beans("Math")).has("MANIP_DIRECTIVE"));
+  // a lesson title that cites the curriculum row is a citation; a written title is judged
+  const lesson = (title) => ({
+    title,
+    core_lesson_ref: {
+      label: "Reveal Math Grade 5, Lesson 2-2: Use Unit Cubes to Determine Volume",
+    },
+  });
+  const cited = manips.verify(
+    mathUnit({ activities: [] }, [lesson("Use Unit Cubes to Determine Volume (2-2)")]),
+  );
+  assert.equal(codesOf(cited).size, 0);
+  const written = manips.verify(mathUnit({ activities: [] }, [lesson("Put Cubes on Your Desk")]));
+  assert.ok(codesOf(written).has("MANIP_DIRECTIVE"));
+});
+
 test("no-manipulatives recall: a directive planted in a real unit and a real lesson is flagged at its path", async () => {
   const target = await loadTarget("g6-math-u2");
   const before = loud(manips.verify(target)).length;

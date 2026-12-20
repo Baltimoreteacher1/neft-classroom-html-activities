@@ -82,7 +82,7 @@ export default [
     ref: "4-2",
     goal: "sort objects into groups by color, shape, or size",
     fn: "sequence",
-    words: [["sort", "verb", "to put things that are alike in the same group", "I sort the blocks by color.", "clasificar", "none", "🗂️", "Hands putting red blocks in one box and blue in another."], ["group", "noun", "a set of things that go together", "I made a group of 4 cubes.", "grupo", "true", "🧺", "Four red cubes in a small pile."], "same"],
+    words: [["sort", "verb", "to put things that are alike in the same group", "I sort the shapes by color.", "clasificar", "none", "🗂️", "Hands putting red blocks in one box and blue in another."], ["group", "noun", "a set of things that go together", "I made a group of 4 cubes.", "grupo", "true", "🧺", "Four red cubes in a small pile."], "same"],
     model: "I look at the objects. | I put the red ones together. | Each group has the same color.",
     say: ["You have big and small buttons. How can you sort them?", "I sort them by ___.", "I sort them by size. Big ones go here and small ones go there."],
     do: { steps: ["Look at all the shapes.", "Pick one way to sort, like color.", "Put red shapes in one group.", "Then put blue shapes in another group.", "Tell how you sorted."], title: "Sort the shapes by color" },
