@@ -8,6 +8,7 @@
 //   - Drawing and notes save on this device only, under the key the page gives. Recordings are never saved.
 import { el } from "./dom.js";
 import { levelInfo } from "./level.js";
+import { createPlan, supportPicture, supportPictures } from "./receptive-support.js";
 import { createRecorder } from "./recorder.js";
 import { cleanSketch, createSketchPad, sketchEmpty, sketchPicture } from "./sketch-pad.js";
 
@@ -46,6 +47,7 @@ function load(key) {
   return {
     sketch: cleanSketch(raw?.sketch),
     notes: typeof raw?.notes === "string" ? raw.notes.slice(0, NOTE_MAX) : "",
+    plan: raw?.plan,
   };
 }
 
@@ -75,7 +77,16 @@ export function createActivityTools(opts) {
   const tx = (en, es) => t(en, es);
   const state = load(key);
   const starters = (frames.length ? frames : STARTERS[levelInfo(level).id]).slice(0, 3);
-  const tools = TOOLS.filter((x) => !omit.includes(x.id) && (x.id !== "words" || words.length));
+  const receptive = opts.receptive && ["Listening", "Reading"].includes(domain);
+  const pictures =
+    !hideMeanings && receptive && (supportPicture(opts.picture) || words.some((w) => w.icon));
+  const extra = [
+    ...(pictures ? [{ id: "pictures", icon: "🖼️", name: ["Pictures", "Imágenes"] }] : []),
+    ...(receptive ? [{ id: "plan", icon: "▦", name: ["Plan", "Organizar"] }] : []),
+  ];
+  const tools = [...extra, ...TOOLS].filter(
+    (x) => !omit.includes(x.id) && (x.id !== "words" || words.length),
+  );
   let current = null;
   let opener = null;
   let recorder = null;
@@ -87,7 +98,14 @@ export function createActivityTools(opts) {
     clearTimeout(saveTimer);
     saveTimer = 0;
     try {
-      if (sketchEmpty(state.sketch) && !state.notes.trim()) localStorage.removeItem(key);
+      if (
+        sketchEmpty(state.sketch) &&
+        !state.notes.trim() &&
+        !Object.values(state.plan?.drafts || {}).some(
+          (rows) => Array.isArray(rows) && rows.some((s) => typeof s === "string" && s.trim()),
+        )
+      )
+        localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify(state));
     } catch {
       if (saveFailed) return;
@@ -139,6 +157,17 @@ export function createActivityTools(opts) {
     wordNote.textContent = tx(`Added “${term}” to your notes.`, `“${term}” está en tus notas.`);
   };
   const views = {
+    pictures: () => supportPictures({ picture: opts.picture, words, tx }),
+    plan: () =>
+      createPlan({
+        value: state.plan,
+        domain,
+        tx,
+        onChange: (plan) => {
+          state.plan = plan;
+          save();
+        },
+      }),
     draw: () =>
       createSketchPad({
         value: state.sketch,
@@ -372,6 +401,7 @@ export function createActivityTools(opts) {
     if (!x) return;
     if (from?.dataset.where === "bar") opener = from;
     current = id;
+    opts.onUse?.(id);
     title.textContent = tx(...x.name);
     body.replaceChildren(views[id]());
     body.scrollTop = 0;

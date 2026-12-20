@@ -478,7 +478,7 @@ export function mount(root, ctx, I, cur) {
   const a = cur.activity;
   const listening = isListening(cur.domain, a);
   // Listening already has its own drawing pad beside the story, so My tools adds only what is missing there.
-  mountMyTools(root, I, { id: a.id, words: a.vocabulary || [], frames: a.frames, domain: cur.domain, omit: [...(listening ? ["draw", "notes"] : []), ...(cur.domain === "Speaking" ? ["say"] : [])] });
+  mountMyTools(root, I, { id: a.id, words: a.vocabulary || [], frames: a.frames, picture: a.picture, domain: cur.domain, omit: [...(listening ? ["draw", "notes"] : []), ...(cur.domain === "Speaking" ? ["say"] : [])] });
   helpForLevel(root, I, a.id, { extras: ".early-talk .early-frame, .early-model" });
   if (st.spokenFor === a.id || !canSpeak()) return;
   st.spokenFor = a.id;

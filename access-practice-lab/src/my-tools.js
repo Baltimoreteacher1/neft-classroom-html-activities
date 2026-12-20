@@ -6,8 +6,8 @@ import { applyHelp, levelPickerHTML, readLevel, saveLevel } from "../../shared/a
 import { mentions } from "../../shared/activity-tools/topic-pictures.js";
 import { activityGlossary } from "./glossary.js";
 import { PREFIX } from "./store.js";
-import { termPicture } from "./term-pictures.js";
-import { announce, html, raw, toHtml } from "./util.js";
+import { ensureTermPictures, termPicture } from "./term-pictures.js";
+import { announce, ensureStylesheet, html, raw, toHtml } from "./util.js";
 
 const STAGE_OF = { l1_2: "guided", l3_4: "supported", l5_6: "independent" };
 const LEVEL_OF = { guided: "l1_2", supported: "l3_4", independent: "l5_6" };
@@ -43,10 +43,14 @@ export function toolWords(vocabulary = []) {
 }
 
 let live = null;
+let generation = 0;
 const memories = new Map();
 
 /** Call after every redraw. The same activity keeps its bar, its open panel and any recording. */
-export function mountMyTools(root, I, { id, level = myLevel(), words, frames, domain, omit, home = false, hideMeanings }) {
+export async function mountMyTools(root, I, { id, level = myLevel(), words, frames, domain, omit, home = false, hideMeanings, picture, onUse }) {
+  const owner = ++generation;
+  await Promise.all([ensureTermPictures(), ensureStylesheet("../shared/activity-tools/activity-tools.css")]);
+  if (owner !== generation || !root.isConnected) return;
   const slot = root.querySelector("[data-my-tools]");
   if (!slot) return disposeMyTools();
   const key = `${id}|${level}|${I.mode}`;
@@ -63,6 +67,9 @@ export function mountMyTools(root, I, { id, level = myLevel(), words, frames, do
         omit,
         home,
         hideMeanings,
+        picture,
+        receptive: ["Listening", "Reading"].includes(domain),
+        onUse,
         t: (en, es) => I.S(en, es),
         announce,
       }),
@@ -71,6 +78,7 @@ export function mountMyTools(root, I, { id, level = myLevel(), words, frames, do
   slot.append(live.tools.bar);
 }
 export function disposeMyTools() {
+  generation++;
   live?.tools.dispose();
   live = null;
 }
@@ -89,7 +97,7 @@ export function textPicturesHTML(I, text, vocabulary) {
     .filter((w) => w.icon && mentions([text].flat().join(" "), w.term) && !seen.has(w.icon) && seen.add(w.icon))
     .slice(0, 5);
   if (words.length < 2) return "";
-  return html`<ul class="at-pics no-print" aria-label="${I.S("Pictures for this text", "Dibujos para este texto")}">
+  return html`<details class="no-print"><summary>${I.T("Optional picture words", "Palabras con imágenes: apoyo opcional")}</summary><ul class="at-pics" aria-label="${I.S("Pictures for this text", "Dibujos para este texto")}">
     ${words.map((w) => html`<li><span aria-hidden="true">${w.icon}</span><b lang="en">${w.term}</b></li>`)}
-  </ul>`;
+  </ul></details>`;
 }

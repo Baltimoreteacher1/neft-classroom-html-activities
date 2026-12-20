@@ -161,6 +161,10 @@ export function listenCardHTML(
   const currentRate = slow ? SLOW : rate > 0.8 ? rate : NORMAL;
   return html`<section class="source listen-card lc" data-lc="${key}">
     <${raw(H)} class="source-title">${icon("listening")} ${I.T("Listen first", "Escucha primero")}${genre ? html` <span class="lc-genre">${genre}</span>` : ""}</${raw(H)}>
+    <details class="helpers"><summary>${I.T("Optional listening plan", "Plan opcional para escuchar")}</summary><div class="helper-body">
+      <p>${I.T("Listen once for the main idea. Listen again for a detail that supports it. You can pause, change the speed, or replay a part.", "Escucha una vez para captar la idea principal. Escucha de nuevo para encontrar un detalle que la apoye. Puedes pausar, cambiar la velocidad o repetir una parte.")}</p>
+      <p>${I.T("Sketch what you imagine on paper, or jot a few key words. Then explain: I think ___ because I heard ___.", "Dibuja en papel lo que imaginas o anota unas palabras clave. Luego explica: Creo que ___ porque escuché ___.")}</p>
+    </div></details>
     ${
       listenFor.length
         ? html`<p class="lc-purpose">

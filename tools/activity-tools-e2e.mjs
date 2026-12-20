@@ -207,6 +207,108 @@ for (const [w, h] of [
   await step(`${w}: no page errors`, async () => assert.deepEqual(errors, []));
   await context.close();
 }
+// Receptive support is opt-in: the existing teacher tools keep their original controls.
+for (const width of [390, 1366]) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  await page.goto(`${server.origin}/shared/activity-tools/activity-tools.css`);
+  await page.setContent(
+    `<html lang="en"><head><title>Practice tools</title><link rel="stylesheet" href="${server.origin}/shared/activity-tools/activity-tools.css"></head><body><main><h1>Practice tools</h1><div id="tools"></div></main></body></html>`,
+  );
+  const mount = async (options = {}) =>
+    page.evaluate(async (options) => {
+      window.supportTools?.dispose();
+      const { createActivityTools } = await import("/shared/activity-tools/activity-tools.js");
+      window.supportTools = createActivityTools({
+        key: "support-test",
+        level: "l3_4",
+        domain: "Listening",
+        receptive: true,
+        words: [{ term: "rain", icon: "🌧️", def: "Water falling from clouds" }],
+        ...options,
+      });
+      document.querySelector("#tools").append(window.supportTools.bar);
+    }, options);
+  await step(`${width}: optional pictures, local assets and blank organizers`, async () => {
+    await mount({ picture: { src: "pictures/35-listening-classroom.svg", alt: "A classroom" } });
+    assert.equal(await page.locator(".at-drawer").isVisible(), false);
+    await page.locator('.at-bar [data-tool="pictures"]').click();
+    assert.equal(
+      await page.locator(".at-context-picture img").getAttribute("src"),
+      "/access-practice-lab/pictures/35-listening-classroom.svg",
+    );
+    assert.equal(await page.locator(".at-pics b").innerText(), "rain");
+    await page.locator('.at-drawer [data-tool="plan"]').click();
+    assert.deepEqual(
+      await page.locator(".at-plan-fields textarea").evaluateAll((els) => els.map((e) => e.value)),
+      ["", "", ""],
+    );
+    await page.getByRole("textbox", { name: "First", exact: true }).fill("My sequence note");
+    await page.getByLabel("Choose a plan").selectOption("cause");
+    await page
+      .getByRole("textbox", { name: "Cause: what happened?", exact: true })
+      .fill("My cause note");
+    await page.getByLabel("Choose a plan").selectOption("evidence");
+    await page.getByRole("textbox", { name: "My idea", exact: true }).fill("My idea note");
+    await page.getByLabel("Choose a plan").selectOption("sequence");
+    assert.equal(
+      await page.getByRole("textbox", { name: "First", exact: true }).inputValue(),
+      "My sequence note",
+    );
+    await fits(page, "new support panel");
+    await axe(page, "new support panel");
+    await page.getByRole("textbox", { name: "First", exact: true }).focus();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".at-drawer").isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.where), "bar");
+    await mount();
+    await page.locator('.at-bar [data-tool="plan"]').click();
+    assert.equal(
+      await page.getByRole("textbox", { name: "First", exact: true }).inputValue(),
+      "My sequence note",
+    );
+    await page.getByLabel("Choose a plan").selectOption("cause");
+    assert.equal(
+      await page.getByRole("textbox", { name: "Cause: what happened?", exact: true }).inputValue(),
+      "My cause note",
+    );
+    await page.getByLabel("Choose a plan").selectOption("evidence");
+    assert.equal(
+      await page.getByRole("textbox", { name: "My idea", exact: true }).inputValue(),
+      "My idea note",
+    );
+    await page.getByLabel("Choose a plan").selectOption("sequence");
+    await page.getByRole("textbox", { name: "First", exact: true }).fill("");
+    await page.getByRole("button", { name: "Close my tools", exact: true }).click();
+    // A blank active organizer must not erase work in a different organizer.
+    await mount();
+    await page.locator('.at-bar [data-tool="plan"]').click();
+    await page.getByLabel("Choose a plan").selectOption("cause");
+    assert.equal(
+      await page.getByRole("textbox", { name: "Cause: what happened?", exact: true }).inputValue(),
+      "My cause note",
+    );
+    await page.getByRole("button", { name: "Close my tools", exact: true }).click();
+  });
+  await step(`${width}: meaning checks and other hosts do not gain picture clues`, async () => {
+    await mount({ hideMeanings: true });
+    assert.equal(await page.locator('.at-bar [data-tool="pictures"]').count(), 0);
+    await mount({ receptive: false });
+    assert.equal(
+      await page.locator('.at-bar [data-tool="plan"], .at-bar [data-tool="pictures"]').count(),
+      0,
+    );
+    const rejected = await page.evaluate(async () => {
+      const { supportPicture } = await import("/shared/activity-tools/receptive-support.js");
+      return [
+        "https://example.com/picture.svg",
+        "pictures/../../secret.svg",
+        "javascript:alert(1)",
+      ].map((src) => supportPicture({ src, alt: "No" }));
+    });
+    assert.deepEqual(rejected, [null, null, null]);
+  });
+  await page.close();
+}
 await browser.close();
 await server.close();
 console.log(failed ? `${failed} failed` : "activity tools: all checks passed");

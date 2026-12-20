@@ -10,6 +10,7 @@ import * as M from "../four-domains/model.js";
 import { findQuest, questBand, questState, questsFor, resetQuest, saveQuestState } from "../four-domains/store.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { i18nFor } from "../i18n.js";
+import { disposeMyTools, mountMyTools, toolsSlot } from "../my-tools.js";
 import { canSpeak, speak } from "../speech.js";
 import { characterMotionAllowed } from "../ui/character-state.js";
 import { BASE, announce, ensureStylesheet, html, icon, toHtml } from "../util.js";
@@ -150,6 +151,7 @@ function stationHTML(ctx, I, band, quest, state, stage) {
       ${stageHeadHTML(I, quest, stage)}${pathNavHTML(I, quest, state, stage)}
       ${state.write.published && stage === "write" ? "" : directionsCardHTML(I, { learning: I.S(quest.goal, quest.goalEs), doThis: I.S(...STAGE_JOB[stage]), id: `fd-dir-${stage}` })}
       ${supportBarHTML(I, state)}
+      ${stage === "listen" || stage === "read" ? toolsSlot() : ""}
       ${stage === "listen" ? body(ctx, I, quest, state) : body(I, quest, state)}
     </article>`;
 }
@@ -502,6 +504,11 @@ export function onChange(e, ctx) {
 let pointer = null;
 export function mount(root, ctx) {
   lastCtx = ctx;
+  const active = current(ctx);
+  if (active && ["listen", "read"].includes(active.stage) && M.stageUnlocked(active.state, active.stage)) {
+    // Do not preview the hidden word-catch answer set as vocabulary.
+    mountMyTools(root, i18nFor(ctx), { id: `fd-${active.band}-${active.quest.id}-${active.stage}`, domain: active.stage === "listen" ? "Listening" : "Reading", words: [] });
+  } else disposeMyTools();
   wireHintLadders(root, i18nFor(ctx));
   if (root.querySelector("[data-fl-char]")) startPartnerRive(root);
   const model = root.querySelector("[data-fd-model]");
@@ -523,6 +530,7 @@ export function mount(root, ctx) {
 }
 
 export function unmount() {
+  disposeMyTools();
   const root = document.getElementById("app");
   if (pointer && root) root.removeEventListener("pointermove", pointer);
   pointer = null;

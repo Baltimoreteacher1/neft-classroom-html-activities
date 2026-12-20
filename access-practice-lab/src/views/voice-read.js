@@ -1,6 +1,7 @@
 // Oral reading practice (/voice/read/<id>): read a short passage aloud; speech recognition highlights the words you
 // read. The learner sees only "Words you read: N of M". No rate, no clock, no speed target. A teacher view
 // (?tab=teacher) shows the aligned accuracy kept on this device.
+import { disposeMyTools, mountMyTools, toolsSlot } from "../my-tools.js";
 import { READ_ALOUD } from "../content/voice-lab.js";
 import { dictationControlsHTML, dictating, toggleDictation } from "../dictation-ui.js";
 import { alignReading, highlightedPassage, passageWords, readingAccuracy, spokenWords } from "../lang/oral-reading.js";
@@ -45,6 +46,7 @@ export function readHTML(ctx, I, id) {
               </section>`
             : ""
         }
+        ${toolsSlot()}
         <section class="panel">
           <div class="rd-passage" lang="en" data-rd-passage>${raw(highlightedPassage(r.text, a.state))}</div>
           <p class="rd-count" role="status" aria-live="polite" data-rd-count>${I.T(`Words you read: ${a.matched} of ${words.length}`, `Palabras que leíste: ${a.matched} de ${words.length}`)}</p>
@@ -110,6 +112,13 @@ export function readClick(e, ctx, I, id) {
   return false;
 }
 
+export function readMount(root, ctx, I, id) {
+  const reading = findReading(id);
+  if (!reading) return disposeMyTools();
+  mountMyTools(root, I, { id: `voice-read-${id}`, domain: "Reading", words: reading.vocabulary || [], frames: reading.frames || [] });
+}
+
 export function readUnmount() {
+  disposeMyTools();
   live.clear();
 }

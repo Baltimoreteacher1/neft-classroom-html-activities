@@ -10,7 +10,7 @@ import { ART, BASE, html, icon } from "../util.js";
 import { VOICE_GROUPS, loadVoice, voiceCardHTML, voiceCrumbs, voiceHref } from "./voice-common.js";
 import { ladderClick, ladderHTML } from "./voice-ladder.js";
 import { keysClick, keysHTML, keysInput, keysKey } from "./voice-keys.js";
-import { readClick, readHTML, readUnmount } from "./voice-read.js";
+import { readClick, readHTML, readMount, readUnmount } from "./voice-read.js";
 import { shadowClick, shadowHTML } from "./voice-shadow.js";
 import { soundsClick, soundsHTML, soundsMount, soundsUnmount } from "./voice-sounds.js";
 import { onRetellRecorded, retellChange, retellClick, retellHTML, retellInput, retellMount, retellUnmount } from "./voice-retell.js";
@@ -20,7 +20,7 @@ const KINDS = {
   ladder: { render: ladderHTML, click: ladderClick },
   sounds: { render: soundsHTML, click: soundsClick, mount: soundsMount, unmount: soundsUnmount },
   shadow: { render: shadowHTML, click: shadowClick },
-  read: { render: readHTML, click: readClick, unmount: readUnmount },
+  read: { render: readHTML, click: readClick, mount: readMount, unmount: readUnmount },
   keys: { render: keysHTML, click: keysClick, input: keysInput, key: keysKey },
   retell: { render: retellHTML, click: retellClick, input: retellInput, change: retellChange, mount: retellMount, unmount: retellUnmount, recorded: onRetellRecorded },
 };

@@ -255,6 +255,7 @@ export async function render(ctx) {
             <span class="ring-cheer" data-ring-cheer role="status" hidden></span>
           </div>
         </header>
+        ${["Listening", "Reading"].includes(domain) ? html`<details class="helpers"><summary>${T("Optional tools while you practice", "Herramientas opcionales para practicar")}</summary><div class="helper-body"><p>${T("Open an activity to use Pictures, Plan, Draw, Words, or Notes. Choose the tools that help you. Your notes and drawings stay on this device.", "Abre una actividad para usar Imágenes, Plan, Dibujar, Palabras o Notas. Elige las herramientas que te ayuden. Tus notas y dibujos se quedan en este dispositivo.")}</p></div></details>` : ""}
         <section class="rm-start" aria-labelledby="rmStartTitle">
           <h2 id="rmStartTitle" class="visually-hidden">${T("Start here", "Empieza aquí")}</h2>
           <a class="btn btn-primary btn-big btn-next rm-go" href="${startHref}">

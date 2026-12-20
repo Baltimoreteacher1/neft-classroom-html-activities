@@ -1790,6 +1790,8 @@ const toolsFor = (a) => ({
   words: a.vocabulary || [],
   frames: a.frames,
   domain: isListening(cur.domain, a) ? "Listening" : cur.domain,
+  picture: a.picture,
+  onUse: () => noteHelp(a.id),
   omit: cur.domain === "Speaking" ? ["say"] : [],
   home: /^fam/.test(new URLSearchParams(location.search).get("intro") || ""),
 });

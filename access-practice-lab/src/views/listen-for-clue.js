@@ -1,3 +1,4 @@
+import { disposeMyTools, mountMyTools, toolsSlot } from "../my-tools.js";
 import { listenPlayerHTML } from "../components.js";
 import { loadDomain } from "../content.js";
 import { loadRecord, saveRecord } from "../store.js";
@@ -14,7 +15,10 @@ const stateId = (band) => `listen-for-clue:${band}`;
 const readState = (record, band) => record.answers[stateId(band)] || { round: 0, misses: {}, answer: null, evidence: null };
 function persist(band, level, record, state) { record.answers[stateId(band)] = state; saveRecord(band, "Listening", level, record); }
 
+let toolActivity = null;
+
 export async function render(ctx) {
+  toolActivity = null;
   const band = ctx.band === "6-8" ? "6-8" : "3-5";
   const I = i18nFor(ctx);
   const rounds = roundsByBand[`g${band}`];
@@ -30,6 +34,7 @@ export async function render(ctx) {
   const evidencePassed = saved.evidence?.id === spec.id;
   const prior = roundIndex > 0;
   const script = activity.script;
+  toolActivity = { id: `clue-${band}-${activity.id}`, domain: "Listening", words: activity.vocabulary || [], frames: activity.frames || [] };
   return {
     title: I.S("Listen for the Clue", "Escucha la pista"),
     html: html`<section class="panel listening-clue" aria-labelledby="clue-title">
@@ -37,6 +42,7 @@ export async function render(ctx) {
       <h1 id="clue-title" tabindex="-1">${I.T("Listen for the Clue", "Escucha la pista")}</h1>
       <p>${I.T("Listen. Answer the question. Then choose the exact words that prove your answer.", "Escucha. Contesta la pregunta. Luego elige las palabras exactas que prueban tu respuesta.")}</p>
       ${prior ? html`<p class="fine">${I.T("This passage is new. You start with less help. You get a clue if you need to try again.", "Este texto es nuevo. Empiezas con menos ayuda. Recibes una pista si necesitas intentarlo otra vez.")}</p>` : ""}
+      ${toolsSlot()}
       ${listenPlayerHTML(`clue-${spec.id}`, script, { label: I.S("Play passage", "Reproducir pasaje"), i18n: I })}
       <details><summary>${I.T("Show the words", "Mostrar las palabras")}</summary><p>${script}</p></details>
       <fieldset><legend>${spec.question}</legend>${spec.options.map((option, i) => html`<button type="button" class="btn" data-clue-answer="${i}" aria-pressed="${saved.answer?.id === spec.id && saved.answer.value === i}">${option}</button> `)}</fieldset>
@@ -70,4 +76,13 @@ export function onInput(e, ctx) {
   if (!e.target.matches("[data-clue-frame]")) return;
   const band = ctx.band === "6-8" ? "6-8" : "3-5", level = ctx.prefs.tiers?.Listening || "A", record = loadRecord(band, "Listening", level), state = readState(record, band);
   state.frame = e.target.value; persist(band, level, record, state);
+}
+
+export function mount(root, ctx) {
+  if (toolActivity) mountMyTools(root, i18nFor(ctx), toolActivity);
+  else disposeMyTools();
+}
+export function unmount() {
+  disposeMyTools();
+  toolActivity = null;
 }

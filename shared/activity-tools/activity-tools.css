@@ -386,3 +386,14 @@ body.at-open {
 .act-tools-row .practice-mode { margin: 0; padding: 0; border: 0; }
 .act-tools-row .at-bar { margin: 0.25rem 0; padding: 0.35rem 0.75rem; }
 .act-tools-row .at-bar__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Optional pictures and blank organizers; independent of activity answer controls. */
+.at-panel__tabs { flex-wrap: wrap; }
+.at-support { display: grid; gap: 1rem; width: 100%; }
+.at-context-picture { margin: 0; }
+.at-context-picture img { display: block; width: 100%; height: auto; max-height: 20rem; object-fit: contain; }
+.at-plan-fields { display: grid; gap: .75rem; }
+.at-plan-box { display: grid; gap: .4rem; width: 100%; }
+.at-plan-box textarea, .at-plan-select { width: 100%; max-width: 100%; min-height: 44px; padding: .6rem; border: 1.5px solid var(--at-line); border-radius: 8px; background: #fff; color: var(--at-ink); font: inherit; }
+.at-plan-box textarea:focus-visible, .at-plan-select:focus-visible { outline: 3px solid #0b63ce; outline-offset: 2px; }
+.at-plan-box + .at-plan-box::before { content: "↓"; text-align: center; color: var(--at-main); font-size: 1.5rem; }
