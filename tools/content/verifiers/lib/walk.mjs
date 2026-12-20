@@ -31,6 +31,12 @@ const SPANISH_KEYS = new Set(["es", "es_note"]);
 const ERROR_DESCRIPTION =
   /(?:^|\.)(?:watchouts|l1_watchouts|common_language_misconception)(?:\[|\.|$)|(?:^|\.)misconception\.pattern$|\.watchouts\[/;
 
+// A "which one is false?" stem keys the false statement, and a sort category named False / Not true holds false statements
+// on purpose: neither is a claim the content asserts.
+const ASKS_FALSE = /\b(?:false|not true|incorrect|wrong|not equal|not correct)\b/i;
+const FALSE_CATEGORY =
+  /^\s*(?:false|not true|incorrect|wrong|not reasonable|unreasonable|not correct)\b/i;
+
 export const optionLabel = (o) => (o && typeof o === "object" ? o.label : o);
 
 /**
@@ -49,6 +55,13 @@ export function* walkStrings(value, path = "", flags = {}) {
   }
   if (!value || typeof value !== "object") return;
   const key = Number.isInteger(value.answer) && Array.isArray(value.options) ? value.answer : -1;
+  const asksFalse = key >= 0 && ASKS_FALSE.test(String(value.q ?? value.stem ?? ""));
+  const falseCats =
+    Array.isArray(value.categories) && Array.isArray(value.items)
+      ? new Set(
+          value.categories.flatMap((c, i) => (FALSE_CATEGORY.test(String(c?.name)) ? [i] : [])),
+        )
+      : null;
   for (const [k, v] of Object.entries(value)) {
     if (SKIP_KEYS.has(k) || SPANISH_KEYS.has(k)) continue;
     const here = path ? `${path}.${k}` : k;
@@ -57,7 +70,14 @@ export function* walkStrings(value, path = "", flags = {}) {
         yield* walkStrings(
           v[i],
           `${here}[${i}]`,
-          i === key ? flags : { ...flags, distractor: true },
+          i === key && !asksFalse ? flags : { ...flags, distractor: true },
+        );
+    } else if (k === "items" && falseCats?.size && Array.isArray(v)) {
+      for (let i = 0; i < v.length; i += 1)
+        yield* walkStrings(
+          v[i],
+          `${here}[${i}]`,
+          falseCats.has(v[i]?.cat) ? { ...flags, distractor: true } : flags,
         );
     } else yield* walkStrings(v, here, flags);
   }

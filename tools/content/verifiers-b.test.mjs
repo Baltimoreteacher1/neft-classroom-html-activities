@@ -226,6 +226,21 @@ test("spanish: leakage and placeholder flagged, the Spanish word 'todo' is not a
   );
 });
 
+test("spanish: the length ratio skips one-word headwords but still fires on a phrase", () => {
+  for (const [term, es] of [
+    ["net", "desarrollo plano"],
+    ["rod", "barra de diez"],
+    ["draft", "reclutamiento obligatorio"],
+  ])
+    assert.ok(!codes(spanish, unit([{ term, es }])).includes("spanish_length_ratio"), term);
+  assert.ok(
+    codes(
+      spanish,
+      unit([{ term: "unit rate", es: "la cantidad que corresponde a cada una de las unidades" }]),
+    ).includes("spanish_length_ratio"),
+  );
+});
+
 test("spanish: decimal and register inconsistency within one unit; every gloss is a draft", () => {
   const mixed = codes(
     spanish,

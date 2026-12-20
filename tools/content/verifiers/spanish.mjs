@@ -98,7 +98,14 @@ function checkPair(p) {
     );
   const first = alternatives(p.es)[0] ?? p.es;
   const ratio = first.length / p.en.length;
-  if (Math.max(first.length, p.en.length) >= MIN_RATIO_LEN && (ratio > 4 || ratio < 1 / 3)) {
+  // A one-word headword ("net", "rod", "draft") often needs a Spanish phrase ("desarrollo plano", "barra de diez"); the ratio
+  // only means something between running text, and shortening an accurate technical gloss would make it worse.
+  const headword = !/\s/.test(p.en.trim());
+  if (
+    !headword &&
+    Math.max(first.length, p.en.length) >= MIN_RATIO_LEN &&
+    (ratio > 4 || ratio < 1 / 3)
+  ) {
     out.push(
       finding(
         "spanish_length_ratio",

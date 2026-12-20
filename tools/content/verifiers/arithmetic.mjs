@@ -25,6 +25,7 @@
 
 import { FIXTURES } from "./lib/fixtures-a.mjs";
 import {
+  UNSUPPORTED_NOTATION,
   checkRatePair,
   checkText,
   exemptReason,
@@ -42,7 +43,7 @@ export const fixtures = FIXTURES["arithmetic"];
 export const coverageCodes = ["ARITH_CHECKED"];
 const AREA_WORDS = { area: 2, "surface area": 2, volume: 3, perimeter: 1, circumference: 1 };
 const NOUN_CLAIM =
-  /\b(surface area|area|volume|perimeter|circumference)\b(?:\s+of\s+(?:the|a|an|this|that|each|one)?\s*[^,.;:=?!]{0,40}?)?\s+(?:is|are|=|equals|was)\s+((?:\d[\d,]*(?:\.\d+)?)\s*(?:square|cubic|sq\.?)?\s*[A-Za-z]*(?:\^\s?[23]|[²³])?)/gi;
+  /\b(surface area|area|volume|perimeter|circumference)\b(?:\s+of\s+(?:the|a|an|this|that|each|one)?\s*[^,.;:=?!\d]{0,40}?)?\s+(?:is|are|=|equals|was)\s+((?:\d[\d,]*(?:\.\d+)?)\s*(?:square|cubic|sq\.?)?\s*[A-Za-z]*(?:\^\s?[23]|[²³])?)/gi;
 
 const bad = (code, path, message, evidence = {}) => ({
   status: "bad",
@@ -74,8 +75,12 @@ function dimensionClaims(sentence, path) {
   return out;
 }
 
-function proseClaims(text, path) {
+// "Each sentence has a mistake. Start with “6 x 2 = 12, so 2 x 6 = 8”": the quoted words are the mistake, on purpose.
+const MISTAKE_CUE = /\b(?:mistakes?|true or false|error|incorrect|wrong)\b/i;
+
+function proseClaims(rawText, path) {
   const results = [];
+  const text = MISTAKE_CUE.test(rawText) ? rawText.replace(/“[^”]*”/g, "“…”") : rawText;
   for (const sentence of splitSentences(text)) {
     if (exemptReason(sentence)) {
       results.push(...checkText(sentence).map((r) => ({ ...r, path })));
@@ -90,6 +95,7 @@ function proseClaims(text, path) {
 }
 
 const pureValue = (label) => {
+  if (UNSUPPORTED_NOTATION.test(String(label ?? ""))) return null;
   const toks = tokenize(String(label ?? ""));
   if (!toks.length || toks.some((t) => !["num", "op", "lp", "rp", "punct"].includes(t.t)))
     return null;
@@ -231,6 +237,11 @@ function checkMatch(obj, path) {
     }
     const l = pureValue(p.l);
     const r = pureValue(p.r);
+    // Opposites ("3/4" and "-3/4") are paired on purpose; they are never the same value.
+    if (l && r && Q.eq(l.q, Q.neg(r.q)) && !Q.isZero(l.q)) {
+      out.push({ status: "skip", kind: "match", reason: "opposites" });
+      return;
+    }
     if (l && r && (l.hasOp || r.hasOp)) {
       if (Q.eq(l.q, r.q)) out.push({ status: "ok", kind: "match", path: at });
       else

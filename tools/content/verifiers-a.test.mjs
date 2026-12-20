@@ -105,6 +105,61 @@ test("arithmetic: not applicable outside math and science", () => {
   assert.deepEqual(codes(f), new Set());
 });
 
+test("arithmetic: deliberate mistakes, partial runs, notation and sorts are not asserted claims", () => {
+  const bad = (text) => arithmetic.verify(unitWith(text)).some((f) => f.severity === "error");
+  const unitWith = (...strings) => ({
+    id: "g3-math-u1",
+    grade: "3",
+    subject: "Math",
+    studio: { activities: strings.map((mission) => ({ mission })) },
+    lessons: [],
+  });
+  for (const text of [
+    "Each sentence has a mistake. Start with “6 × 2 = 12, so 2 × 6 = 8”, pick the best fix.",
+    "When I multiply a number by 10, I get that many tens, so 10 × 6 is 6 tens, or 60.",
+    "Since 5 + 2 = 7, 5 × 6 plus 2 × 6 is 7 × 6.",
+    "The related fact for 18 ÷ 3 is 3 × 6 = 18.",
+    "Then answer: Is 12 - 5 = 14 - 6 true?",
+    "Solve y - 7 = 5.",
+    "64 < 70 < 81, and √64 = 8 and √81 = 9.",
+    "The product of powers 5³ × 5² is 5⁵.",
+    "So the unit rates are 50 and 45 miles per hour, and car A goes 150 miles in 3 hours.",
+    "The book has 150 pages because 10% is 15 pages.",
+    "I split 0 to 1 into 4 parts, so 3/4 is 3 jumps of 1/4 from zero.",
+    "Look inside this sentence: “so 3/4 is 3…” and put the parts back in order.",
+  ])
+    assert.equal(bad(text), false, text);
+  // The detector still fires on a plain wrong claim and on a wrong claim that merely sits near a variable or a quote.
+  for (const text of ["So 6 × 2 = 13.", "Then 12 + 7 = 20 proves that x = 12 is correct."])
+    assert.equal(bad(text), true, text);
+  // Sort cards in a False / Not reasonable category and a "which is false?" key are wrong on purpose.
+  const sorted = {
+    id: "g3-math-u1",
+    grade: "3",
+    subject: "Math",
+    studio: {
+      activities: [
+        {
+          kind: "word_sort",
+          payload: {
+            categories: [{ name: "True" }, { name: "Not reasonable answers" }],
+            items: [
+              { text: "6 × 7 = 42", cat: 0 },
+              { text: "8 × 12 = 20", cat: 1 },
+            ],
+          },
+        },
+        { q: "Which equation is false?", options: ["6 + 4 = 10", "6 + 4 = 11"], answer: 1 },
+      ],
+    },
+    lessons: [],
+  };
+  assert.equal(
+    arithmetic.verify(sorted).some((f) => f.severity === "error"),
+    false,
+  );
+});
+
 test("arithmetic: planted errors in real unit content are caught (recall check)", async () => {
   let planted = 0;
   for (const id of ["g1-math-u1", "g2-math-u2", "g3-math-u2", "g5-math-u3", "g6-math-u5"]) {

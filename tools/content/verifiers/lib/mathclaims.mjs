@@ -13,8 +13,9 @@ const QUOTED = new RegExp(
 const NEGATED = /\b(not|never|no|isn't|doesn't|don't|cannot|can't|won't|didn't)\b|n't\b/i;
 const APPROX =
   /\b(about|approximately|around|estimate[sd]?|estimating|rounds?|rounded|rounding|nearly|almost|close to|roughly|compatible)\b|≈|~/i;
+// A question may follow a lead-in clause ("Then answer: Is 7 + 3 = 2 + 9 true?").
 const QUESTION_LEAD =
-  /^\s*(is|are|does|do|did|can|could|would|will|who|what|which|why|how)\b[^]*\?\s*$/i;
+  /(?:^|[:;]\s)\s*(is|are|does|do|did|can|could|would|will|who|what|which|why|how)\b[^]*\?\s*$/i;
 
 export const NUM = String.raw`\d+(?:,\d{3})*(?:\.\d+)?`;
 const FRAC = String.raw`\d+\/\d+`;
@@ -71,6 +72,40 @@ function roundedOf(exact, shown, places) {
   return Q.cmp(Q.cmp(diff, Q.make(0n)) < 0 ? Q.neg(diff) : diff, bound) < 0;
 }
 
+// Notation this checker cannot evaluate: superscript powers and square roots are read as plain digits.
+export const UNSUPPORTED_NOTATION = /[√∛⁰¹⁴-⁹⁺⁻]/;
+// A letter standing for a number ("x - 4 = 10", "2m + 3 = 19", "x/5 < 2"); "a" and "I" are words.
+const ALGEBRA_LETTER =
+  /(?:^|[\s(])[b-hj-zB-HJ-Z]\s*[-+×÷*/=<>]|[-+×÷*/=<>]\s*[b-hj-zB-HJ-Z](?=[\s.,;)]|$)|\d[b-hj-zB-HJ-Z]\b/;
+
+/**
+ * A run that is only part of the writer's claim: it carries on into a unit word or more terms ("6 tens, or 60", "6 x 5 plus
+ * 6 x 2"), sits inside a longer expression ("half of 4 x 5 = 10", "3 tens - 2 tens = 1 ten"), uses a variable, or uses
+ * notation the evaluator does not read. Returns the skip reason, or null when the run is a whole claim.
+ */
+function partialRun(sentence, run, rels) {
+  const before = sentence.slice(0, run[0].i0);
+  const after = sentence.slice(run[run.length - 1].i1);
+  if (UNSUPPORTED_NOTATION.test(sentence)) return "exponent_or_root_notation";
+  // A variable touching the run ("y - 7 = 2", "x/5 < 2") or a coefficient-variable term anywhere in the sentence ("2x").
+  const near = sentence.slice(Math.max(0, run[0].i0 - 4), run[run.length - 1].i1 + 4);
+  if (ALGEBRA_LETTER.test(near) || /\d[b-hj-zB-HJ-Z]\b/.test(sentence)) return "algebraic_context";
+  if (/^\s*(?:…|\.\.\.)/.test(after)) return "truncated_quotation";
+  if (
+    /^\s*(?:tens?|ones?|hundreds?|thousands?|tenths?|hundredths?|jumps?|groups?|more|less|plus|minus|times)\b/i.test(
+      after,
+    ) ||
+    /^\s*(?:and|or)\s+\d[^.]{0,20}\b(?:more|less)\b/i.test(after) ||
+    /^\s*[-+×÷*/=]/.test(after)
+  )
+    return "continued_expression";
+  if (/(?:\b(?:plus|minus|times|half of|twice|double)|[-+×÷*/−])\s*$/i.test(before))
+    return "inside_longer_expression";
+  if (rels.length > 1 && run.some((t) => /^is$/i.test(sentence.slice(t.i0, t.i1))))
+    return "chained_is";
+  return null;
+}
+
 function checkRuns(sentence) {
   const out = [];
   const tokens = tokenize(sentence);
@@ -91,6 +126,11 @@ function checkRuns(sentence) {
     const text = sentence.slice(run[0].i0, run[run.length - 1].i1).trim();
     const skip = (reason) =>
       out.push({ status: "skip", kind: "equation", reason, evidence: { text } });
+    const partial = partialRun(sentence, run, rels);
+    if (partial) {
+      skip(partial);
+      continue;
+    }
     if (sides.some((s) => !s.length)) {
       skip("incomplete relation");
       continue;
@@ -206,6 +246,20 @@ function checkValuePairs(sentence) {
     const a = valueOf(m[1]);
     const b = valueOf(m[2]);
     if (!a || !b) continue;
+    // "3/4 is 3 jumps of 1/4": a counted noun after the value means it is a quantity of something, not the other value.
+    const tail = sentence.slice(m.index + m[0].length);
+    if (
+      /^\s*(?:…|\.\.\.)/.test(tail) ||
+      /^\s+(?!(?:or|and|so|because|which|but|since|when|if|then|as|is|are)\b)[a-z]+/i.test(tail)
+    ) {
+      out.push({ status: "skip", kind: "value", reason: "value_with_a_counted_noun" });
+      continue;
+    }
+    // "10% is 15 pages": a whole number above 1 after a percent is a part of some whole, not that percent written another way.
+    if (/%|percent/i.test(m[1]) && /^\d+$/.test(m[2].trim()) && Number(m[2]) > 1) {
+      out.push({ status: "skip", kind: "value", reason: "percent_of_a_whole" });
+      continue;
+    }
     if (Q.eq(a.q, b.q)) {
       out.push({ status: "ok", kind: "value" });
       continue;
@@ -313,7 +367,17 @@ function decideRate(from, per) {
 export function checkRate(sentence) {
   const per = RATE_PER.exec(sentence);
   const from = RATE_FROM.exec(sentence);
-  return from && per && from.index !== per.index ? decideRate(from, per) : [];
+  if (!from || !per || from.index === per.index) return [];
+  // "so the unit rates are 50 and 45 miles per hour" lists two rates, and "20 x 1/4 = 5 cups for 20 muffins" is a worked step:
+  // only a direct "<amount> in <time> is <rate> per <unit>" statement is one claim.
+  const gap = sentence.slice(Math.min(from.index, per.index), Math.max(from.index, per.index));
+  if (
+    /[=×÷*]|\band\b/i.test(gap) ||
+    /\band\s*$/i.test(sentence.slice(0, per.index)) ||
+    /[=×÷*]\s*$/.test(sentence.slice(0, from.index))
+  )
+    return [{ status: "skip", kind: "rate", reason: "rate_in_a_list_or_worked_step" }];
+  return decideRate(from, per);
 }
 
 /** A match pair: left "12 dollars for 3 pounds", right "4 dollars per pound". */
