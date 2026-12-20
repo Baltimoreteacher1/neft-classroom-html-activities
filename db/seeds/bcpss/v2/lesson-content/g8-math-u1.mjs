@@ -44,7 +44,7 @@ export default [
     do: { steps: ["First, write 7/3 as a decimal: 2.333…", "Next, test 2.3: 2.3 × 2.3 = 5.29, which is more than 5, so √5 is less than 2.3.", "Then, compare 2.3 and 2.333…: 2.333… is greater.", "Last, order from least to greatest: √5, 2.3, 7/3."], title: "Order √5, 2.3 and 7/3" },
     act: ["Hold up both hands to show two numbers.", "Put the smaller one on your left and the greater one on your right.", "Say “between” and show a gap with your fingers."],
     check: [
-      ["Which list is in order from least to greatest?", "√3, 1.8, 11/6", "1.8, √3, 11/6", "11/6, 1.8, √3", "√3 ≈ 1.73, 1.8, and 11/6 ≈ 1.83."],
+      ["Which list puts the three numbers in order from least to greatest?", "√3, 1.8, 11/6", "1.8, √3, 11/6", "11/6, 1.8, √3", "√3 ≈ 1.73, 1.8, and 11/6 ≈ 1.83."],
       ["Which number is between 3 and 4?", "√11", "√8", "√17", "9 < 11 < 16, so √11 is between 3 and 4."],
     ],
     watch: "Students compare √5 and 2.3 by comparing 5 and 2.3; square both numbers first.",

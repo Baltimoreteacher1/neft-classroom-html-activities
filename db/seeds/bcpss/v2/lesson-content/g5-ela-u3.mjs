@@ -36,7 +36,7 @@ export default [
     act: ["Step forward once for each event on the time line.", "Link arms with a partner, then let go, to show “secede.”", "Point to South Carolina on a map."],
     check: [
       ["What was the main cause of the Civil War?", "the conflict over slavery", "a fight over who built railroads", "a wish to have a king", "Southern states said in their own documents that they left to protect slavery."],
-      ["What happened at Fort Sumter in April 1861?", "The first shots of the war were fired.", "Lincoln was elected president.", "South Carolina joined the Union.", "Confederate forces attacked the fort, and the war began."],
+      ["What happened at Fort Sumter in April 1861?", "The first shots of the Civil War were fired.", "Lincoln was elected president.", "South Carolina joined the Union.", "Confederate forces attacked the fort, and the war began."],
     ],
     watch: "Students may say the war was only about “states' rights”; ask, “The right to do what?”",
   },

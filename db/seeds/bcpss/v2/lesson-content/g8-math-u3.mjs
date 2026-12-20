@@ -176,7 +176,7 @@ export default [
     ],
     model: "A pool has 50 gallons and fills 10 gallons each minute, | so the model is y = 10x + 50 | and after 4 minutes it has 90 gallons.",
     say: ["A phone starts at 100% and loses 8% every hour. Write a function and predict the battery after 5 hours.", "The function is ___, so after 5 hours it is ___.", "The function is y = 100 − 8x, so after 5 hours it is 60% because 8 × 5 = 40 and 100 − 40 = 60."],
-    do: { steps: ["First, find the initial value in the story.", "Next, find the rate of change per unit.", "Then, write the equation y = mx + b.", "After that, put the input into the equation.", "Last, check that the answer makes sense in the story."], title: "Write and use a linear model" },
+    do: { steps: ["First, find the initial value in the story.", "Next, find the rate of change per unit.", "Then, write the equation y = mx + b.", "After that, put the input into the equation.", "Last, check that your answer fits the situation."], title: "Write and use a linear model" },
     act: ["Point to the starting amount.", "Show how much it changes each time with your fingers.", "Say the equation out loud."],
     check: [
       ["A taxi charges $4 plus $2 per mile. How much does a 7 mile ride cost?", "$18", "$14", "$28", "y = 2x + 4, and 2 × 7 + 4 = 18."],

@@ -9,7 +9,7 @@ export default [
       ["inverse operation", "noun", "an operation that undoes another one, like subtraction undoing addition", "I use the inverse operation to undo adding 4.", "operación inversa", "true", "↩️", "An arrow that goes forward and another that goes back."],
       ["variable", "noun", "a letter that stands for a number you do not know", "In 3x + 4 = 19, the variable is x.", "variable", "true", "🔤", "A letter x inside a box."],
     ],
-    model: "To solve 3x + 4 = 19, | I subtract 4 from both sides | and then divide both sides by 3, | so x = 5.",
+    model: "To solve 3x + 4 = 19, | I first subtract 4 from each side | and then divide each side by 3, | so x = 5.",
     say: ["Solve 6x − 5 = 2x + 11. What is the first step?", "First I ___, and then x = ___ because ___.", "First I subtract 2x from both sides to get 4x − 5 = 11, and then I add 5 and divide by 4, so x = 4."],
     do: { steps: ["First, use the distributive property: 2(x + 3) = 2x + 6.", "Next, write the equation 2x + 6 = 18.", "Then, subtract 6 from both sides: 2x = 12.", "After that, divide both sides by 2: x = 6.", "Last, check: 2(6 + 3) = 18, which is true."], title: "Solve 2(x + 3) = 18" },
     act: ["Hold your hands level like a balance.", "Move both hands down by the same amount.", "Say what you did to both sides."],
