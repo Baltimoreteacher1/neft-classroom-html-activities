@@ -1222,4 +1222,12 @@ Object.assign(ES, {
   "This will erase your stars, fact trail progress, streak, and saved records on this device. You will start fresh. This cannot be undone.": "Esto borrará tus estrellas, tu avance en el camino de operaciones, tu racha y los registros guardados en este dispositivo. Comenzarás desde el principio. Esto no se puede deshacer.",
   "Yes, start over": "Sí, empezar de nuevo",
   "All progress has been reset. You are starting fresh!": "Se ha reiniciado todo el progreso. ¡Comienzas desde el principio!",
+  "On your own": "Por tu cuenta",
+  "With help": "Con ayuda",
+  "Not yet": "Todavía no",
+  "Print and take home": "Imprimir y llevar a casa",
+  "Completed": "Completado",
+  "For your teacher: fluency profile": "Para tu maestro o maestra: perfil de fluidez",
+  "Problem {n}: {result}": "Problema {n}: {result}",
+  "Your set, problem by problem": "Tu serie, problema por problema",
 });

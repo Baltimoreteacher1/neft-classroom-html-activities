@@ -44,7 +44,10 @@
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family:
+      system-ui,
+      -apple-system,
+      sans-serif;
   }
   .sp-toolbar-title {
     display: flex;
@@ -82,7 +85,10 @@
     align-items: center;
     gap: 5px;
     min-height: 44px;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.1s ease;
   }
   .sp-tool-btn:hover {
     background: #334155;
@@ -105,7 +111,9 @@
     padding: 0;
     border-radius: 6px;
     margin: 3px 0;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
     border: 1.5px solid transparent;
   }
   .sp-choice-label {
@@ -147,7 +155,9 @@
     transform: scale(1.08);
   }
   .sp-bub {
-    transition: transform 0.15s ease, background-color 0.15s ease;
+    transition:
+      transform 0.15s ease,
+      background-color 0.15s ease;
   }
 
   /* ---- Interactive Digital Written Reasoning Inputs ---- */
@@ -167,7 +177,10 @@
     color: var(--ink);
     resize: vertical;
     min-height: 58px;
-    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .sp-digital-input:focus {
     outline: 2px solid #075985;
@@ -195,7 +208,9 @@
     border-radius: 3px 3px 0 0;
     min-width: 110px;
     text-align: center;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
   }
   .sp-cloze-input:focus {
     outline: 2px solid #075985;
@@ -203,10 +218,14 @@
     background: #e0f2fe;
     border-bottom-color: #0369a1;
   }
-  .sp-cloze-input { width: min(11em, 100%); }
+  .sp-cloze-input {
+    width: min(11em, 100%);
+  }
   .sp-cloze-print,
   .sp-sort-enhanced .sp-blank,
-  .sp-page .sp-sort-print-directions { display: none; }
+  .sp-page .sp-sort-print-directions {
+    display: none;
+  }
   .sp-sort-enhanced li {
     min-width: 0;
     display: grid;
@@ -421,10 +440,18 @@
     padding: 16px;
     font-size: 1rem;
   }
-  .sp-reference-body h3 { margin: 0; }
-  .sp-example-steps { padding-inline-start: 24px; }
-  .sp-example-steps li + li { margin-top: 8px; }
-  .sp-example-count { color: #475569; }
+  .sp-reference-body h3 {
+    margin: 0;
+  }
+  .sp-example-steps {
+    padding-inline-start: 24px;
+  }
+  .sp-example-steps li + li {
+    margin-top: 8px;
+  }
+  .sp-example-count {
+    color: #475569;
+  }
   .sp-example-actions {
     display: flex;
     flex-wrap: wrap;
@@ -438,13 +465,119 @@
   html[data-practice-work-mounted] :is(button, .sp-choice-input)[hidden] {
     display: none;
   }
-  html[data-practice-work-mounted] :is(.sp-page, .sp-work-toolbar, .sp-reference-modal)
+  html[data-practice-work-mounted]
+    :is(.sp-page, .sp-work-toolbar, .sp-reference-modal)
     button:focus-visible {
     outline: 2px solid #075985;
     outline-offset: 3px;
   }
-  html[data-practice-work-mounted] :is(.sp-scratchpad-header, .sp-work-toolbar) button:focus-visible {
+  html[data-practice-work-mounted]
+    :is(.sp-scratchpad-header, .sp-work-toolbar)
+    button:focus-visible {
     outline-color: #fde047;
+  }
+
+  /* ---- Progress meter: "3 of 9 answered · Next" ---- */
+  .sp-progress {
+    --sp-progress: 0;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 12px 4px 6px;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    background: #1e293b;
+    color: #f8fafc;
+    font:
+      700 13px/1.2 system-ui,
+      -apple-system,
+      sans-serif;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .sp-progress:hover {
+    background: #334155;
+  }
+  .sp-progress:disabled {
+    cursor: default;
+  }
+  .sp-progress-ring {
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background:
+      radial-gradient(closest-side, #1e293b 68%, transparent 70%),
+      conic-gradient(#38bdf8 calc(var(--sp-progress) * 360deg), #475569 0);
+  }
+  /* Keep the toolbar on one row on a laptop: the save note wraps under itself beside the meter. */
+  html[data-practice-work-mounted] .sp-work-toolbar {
+    padding: 8px 14px;
+  }
+  html[data-practice-work-mounted] .sp-toolbar-actions {
+    gap: 6px;
+  }
+  html[data-practice-work-mounted] .sp-tool-btn {
+    padding-inline: 10px;
+  }
+  html[data-practice-work-mounted] .sp-save-status {
+    max-inline-size: 9.5em;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .sp-progress-next:not(:empty) {
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid #475569;
+    color: #7dd3fc;
+  }
+  .sp-progress-next:not(:empty)::after {
+    content: " ›";
+  }
+  .sp-progress.is-complete {
+    border-color: #34d399;
+  }
+  .sp-progress.is-complete .sp-progress-ring {
+    background:
+      radial-gradient(closest-side, #1e293b 68%, transparent 70%),
+      conic-gradient(#34d399 360deg, #34d399 0);
+  }
+  .sp-progress.is-complete .sp-progress-next {
+    color: #6ee7b7;
+    border-color: #34d399;
+  }
+  html[data-practice-work-mounted] .sp-task,
+  html[data-practice-work-mounted] .sp-check {
+    scroll-margin-top: 84px;
+  }
+
+  /* An answered problem's number turns green with a small check, so students can see what is left. */
+  html[data-practice-work-mounted] .sp-task > .sp-num {
+    position: relative;
+    transition: background-color 0.2s ease;
+  }
+  html[data-practice-work-mounted] .sp-task.is-answered > .sp-num {
+    background: #1c7a64;
+  }
+  html[data-practice-work-mounted] .sp-task.is-answered > .sp-num::after {
+    content: "✓";
+    position: absolute;
+    inset-inline-end: -7px;
+    inset-block-end: -5px;
+    inline-size: 15px;
+    block-size: 15px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid #1c7a64;
+    color: #1c7a64;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
   }
 
   @media (max-width: 600px) {
@@ -465,7 +598,9 @@
       padding: 10px 12px;
       border-radius: 0;
     }
-    .sp-rating-check-btn { width: 28px; }
+    .sp-rating-check-btn {
+      width: 28px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     html[data-practice-work-mounted] :is(.sp-page, .sp-work-toolbar, .sp-reference-modal) * {

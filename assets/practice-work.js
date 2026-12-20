@@ -51,10 +51,11 @@
   function saveStore() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      updateStatus("Saved on this device");
+      updateStatus(wasComplete ? "All answered · saved on this device" : "Saved on this device");
     } catch (_e) {
       updateStatus("Could not save on this device");
     }
+    updateProgress();
   }
 
   function updateStatus(text) {
@@ -75,12 +76,25 @@
   function mountToolbar() {
     const existing = document.querySelector(".sp-work-toolbar");
     if (existing) {
+      const printBtn = existing.querySelector(".sp-tool-btn--accent");
+      if (printBtn) printBtn.textContent = "Print my work";
       const scratchBtn = existing.querySelector("#sp-scratchpad-btn");
-      if (scratchBtn) configureScratchpadButton(scratchBtn);
+      if (scratchBtn) {
+        scratchBtn.textContent = "Scratchpad";
+        configureScratchpadButton(scratchBtn);
+      }
       const toolsBtn = existing.querySelector("#sp-tools-btn");
       if (toolsBtn) configureReferenceButton(toolsBtn);
       const resetBtn = existing.querySelector("#sp-reset-btn");
-      if (resetBtn) resetBtn.onclick = handleReset;
+      if (resetBtn) {
+        resetBtn.textContent = "Reset";
+        resetBtn.onclick = handleReset;
+      }
+      // The printed toolbar carries a "✏️ Interactive Practice Lab ·" title; the progress meter takes its place.
+      const title = existing.querySelector(".sp-toolbar-title");
+      const indicator = title?.querySelector("#sp-save-indicator");
+      if (title && indicator) title.replaceChildren(indicator);
+      mountProgress(title);
       return;
     }
 
@@ -93,7 +107,7 @@
 
     const left = document.createElement("div");
     left.className = "sp-toolbar-title";
-    left.innerHTML = `<span>✏️ Interactive Practice Lab</span> · <span id="sp-save-indicator" class="sp-save-status">● Saved locally</span>`;
+    left.innerHTML = `<span id="sp-save-indicator" class="sp-save-status">Saved locally</span>`;
 
     const actions = document.createElement("div");
     actions.className = "sp-toolbar-actions";
@@ -102,7 +116,7 @@
     const printBtn = document.createElement("button");
     printBtn.type = "button";
     printBtn.className = "sp-tool-btn sp-tool-btn--accent";
-    printBtn.innerHTML = "🖨️ Print My Work";
+    printBtn.textContent = "Print my work";
     printBtn.title = "Print sheet with your typed answers included";
     printBtn.addEventListener("click", () => window.print());
 
@@ -111,7 +125,7 @@
     scratchBtn.type = "button";
     scratchBtn.className = "sp-tool-btn";
     scratchBtn.id = "sp-scratchpad-btn";
-    scratchBtn.innerHTML = "✏️ Scratchpad";
+    scratchBtn.textContent = "Scratchpad";
     configureScratchpadButton(scratchBtn);
 
     // Math Reference Tools button
@@ -126,13 +140,96 @@
     resetBtn.type = "button";
     resetBtn.className = "sp-tool-btn";
     resetBtn.id = "sp-reset-btn";
-    resetBtn.innerHTML = "🔄 Reset";
+    resetBtn.textContent = "Reset";
     resetBtn.title = "Clear saved work and start fresh";
     resetBtn.addEventListener("click", handleReset);
 
     actions.append(printBtn, scratchBtn, toolsBtn, resetBtn);
     toolbar.append(left, actions);
     firstPage.parentNode.insertBefore(toolbar, firstPage);
+    mountProgress(left);
+  }
+
+  /* ---- 1b. Progress: problems with an answer, and a jump to the next open one ---- */
+  // A problem counts as answered when every part of it has something in it (a choice and its explanation).
+  // This is completion, never correctness: the sheet has no answer key on screen.
+  let progressBtn = null;
+  let wasComplete = null;
+
+  function openParts(task) {
+    const parts = [];
+    const group = task.querySelector(".sp-opts");
+    if (group && !group.querySelector(".sp-choice-input:checked")) {
+      parts.push(group.querySelector(".sp-choice-input"));
+    }
+    task.querySelectorAll("textarea.sp-digital-input").forEach((field) => {
+      if (!field.value.trim()) parts.push(field);
+    });
+    return parts.filter(Boolean);
+  }
+
+  function answerableTasks() {
+    return Array.from(document.querySelectorAll(".sp-task")).filter((task) =>
+      task.querySelector(".sp-opts .sp-choice-input, textarea.sp-digital-input"),
+    );
+  }
+
+  function mountProgress(host) {
+    if (!host || progressBtn) return;
+    progressBtn = document.createElement("button");
+    progressBtn.type = "button";
+    progressBtn.className = "sp-progress";
+    progressBtn.innerHTML =
+      '<span class="sp-progress-ring" aria-hidden="true"></span><span class="sp-progress-text"></span> <span class="sp-progress-next"></span>';
+    progressBtn.addEventListener("click", goToNextOpen);
+    host.prepend(progressBtn);
+  }
+
+  function updateProgress() {
+    if (!progressBtn) return;
+    const tasks = answerableTasks();
+    let done = 0;
+    for (const task of tasks) {
+      const answered = openParts(task).length === 0;
+      task.classList.toggle("is-answered", answered);
+      if (answered) done++;
+    }
+    const total = tasks.length;
+    progressBtn.hidden = total === 0;
+    const complete = total > 0 && done === total;
+    const hasCheck = Boolean(document.querySelector(".sp-check table"));
+    progressBtn.style.setProperty("--sp-progress", String(total ? done / total : 0));
+    progressBtn.classList.toggle("is-complete", complete);
+    progressBtn.querySelector(".sp-progress-text").textContent = complete
+      ? `All ${total} done`
+      : `${done} of ${total} answered`;
+    progressBtn.querySelector(".sp-progress-next").textContent = complete
+      ? hasCheck
+        ? "Rate yourself"
+        : ""
+      : "Next";
+    // The visible words are the button's name ("3 of 9 answered Next"); the title adds where it goes.
+    progressBtn.title = complete
+      ? hasCheck
+        ? "Go to the self-check"
+        : ""
+      : "Go to the next problem without an answer";
+    progressBtn.disabled = complete && !hasCheck;
+    // Say it once when the last problem gets an answer, not on every keystroke after.
+    if (complete && wasComplete === false) updateStatus("Every problem has an answer. Nice work!");
+    wasComplete = complete;
+  }
+
+  function goToNextOpen() {
+    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+    const task = answerableTasks().find((candidate) => openParts(candidate).length > 0);
+    const target = task || document.querySelector(".sp-check");
+    if (!target) return;
+    target.scrollIntoView({ block: "start", behavior });
+    const control = task ? openParts(task)[0] : target.querySelector(".sp-rating-check-btn");
+    control?.focus({ preventScroll: true });
   }
 
   /* ---- 2. Audio Read-Aloud (Text-to-Speech) ---- */
@@ -238,6 +335,7 @@
         "aria-label",
         number ? `Explain your thinking for problem ${number}` : "One question to ask your group",
       );
+      useFrameAsPlaceholder(textarea);
       textarea.value = store.answers[index] || "";
       textarea.addEventListener("input", () => {
         store.answers[index] = textarea.value;
@@ -268,12 +366,18 @@
         "aria-label",
         number ? `Show your work for problem ${number}` : "Show your work",
       );
+      useFrameAsPlaceholder(textarea);
       textarea.value = store.answers[boxKey] || "";
       textarea.addEventListener("input", () => {
         store.answers[boxKey] = textarea.value;
         saveStore();
       });
     });
+  }
+
+  function useFrameAsPlaceholder(textarea) {
+    const frame = textarea.closest(".sp-body")?.querySelector(".sp-frame")?.textContent.trim();
+    if (frame) textarea.placeholder = `Start with: ${frame}`;
   }
 
   /* ---- 5. Type missing words and sort using the sheet’s own categories ---- */
@@ -697,6 +801,7 @@
     setupSelfCheckTable();
     setupTtsButtons();
     setupHintLadders();
+    updateProgress();
   }
 
   if (document.readyState === "loading") {

@@ -292,6 +292,8 @@ const els = {
   streakMeter: document.querySelector("#streak-meter"),
   streakLabel: document.querySelector("#streak-label"),
   progressBar: document.querySelector("#session-progress"),
+  sessionTrail: document.querySelector("#session-trail"),
+  summaryTrail: document.querySelector("#summary-trail"),
   problemNumber: document.querySelector("#problem-number"),
   question: document.querySelector("#question"),
   answerResultStatus: document.querySelector("#answer-result-status"),
@@ -7735,12 +7737,14 @@ function finalizeProblem(correct, { unsure = false } = {}) {
     } else {
       title = "Lightning Recall! 🦁⚡";
     }
+    (session.outcomes ||= []).push(isRevision ? "revised" : assisted ? "help" : "own");
     const phase = isRevision ? "revised" : sendFeedback("right", { independent: !assisted });
     showFeedback(title, copy, isRevision ? "try" : "correct", isRevision ? "try" : "correct", phase);
     paintActions(els, []);
     if (els.fixAnswerBtn) els.fixAnswerBtn.hidden = true;
   } else {
     const lostStreak = session.mode === "streak" && session.streak > 0;
+    (session.outcomes ||= []).push("missed");
     session.streak = 0;
     session.missed.push({ skill: state.item.skill, item: state.item });
     const conf = state.confidence || "certain";
@@ -8142,7 +8146,40 @@ function updateSessionHeader() {
   els.sessionAccuracy.textContent = session.mode === "diagnostic" ? "Finding a starting point" : `${session.correct} solved · ${session.independentCorrect} without help${session.revised ? ` · ${session.revised} revised` : ""}`;
   const progress = session.mode === "streak" ? (session.streak / STREAK_GOAL) * 100 : Number.isFinite(session.target) ? (session.answered / session.target) * 100 : Math.min(100, session.answered * 5);
   els.progressBar.style.width = `${Math.min(100, progress)}%`;
+  renderSessionTrail(session);
   renderStreakMeter();
+}
+
+// One stop per problem in a fixed-length set: on your own, with help, revised, or not yet. It replaces the plain bar
+// so a learner sees how the set went, not only how far along it is. The words beside it stay the accessible record.
+const TRAIL_LABELS = { own: "On your own", help: "With help", revised: "Revised", missed: "Not yet", done: "Completed" };
+function trailFits(session) {
+  return Boolean(session) && Number.isFinite(session.target) && session.target >= 3 && session.target <= 20 && !["diagnostic", "streak"].includes(session.mode);
+}
+function trailStops(session) {
+  const outcomes = session.outcomes || [];
+  // A set saved before the trail existed has answers with no recorded outcome: those show as plain "done".
+  return Array.from({ length: session.target }, (_, index) => outcomes[index] || (index < session.answered ? "done" : index === session.answered && !session.finished ? "current" : "ahead"));
+}
+function renderSessionTrail(session) {
+  const trail = els.sessionTrail;
+  if (!trail) return;
+  const show = trailFits(session);
+  trail.hidden = !show;
+  els.progressBar.parentElement.hidden = show;
+  if (!show) return;
+  trail.innerHTML = trailStops(session).map((stop) => `<li data-stop="${stop}"></li>`).join("");
+}
+function renderSummaryTrail(session) {
+  const host = els.summaryTrail;
+  if (!host) return;
+  host.hidden = !trailFits(session) || !(session.outcomes || []).length;
+  if (host.hidden) { host.innerHTML = ""; return; }
+  const stops = trailStops(session).filter((stop) => stop !== "current" && stop !== "ahead");
+  const used = Object.keys(TRAIL_LABELS).filter((key) => stops.includes(key));
+  const list = stops.map((stop, index) => `<li data-stop="${stop}"><span class="trail-sr">${escapeHtml(t("Problem {n}: {result}", { n: index + 1, result: t(TRAIL_LABELS[stop]) }))}</span></li>`).join("");
+  const legend = used.map((key) => `<span data-stop="${key}">${escapeHtml(t(TRAIL_LABELS[key]))}</span>`).join("");
+  host.innerHTML = `<h4>${escapeHtml(t("Your set, problem by problem"))}</h4><ol class="session-trail">${list}</ol><p class="trail-legend" aria-hidden="true">${legend}</p>`;
 }
 
 function streakComplete(session) {
@@ -8247,6 +8284,7 @@ function finishSession() {
   state.tutor.sessions = state.tutor.sessions.slice(-60);
   els.summaryStats.innerHTML = `<div><strong>${session.correct}</strong><span>solved</span></div><div><strong>${session.answered}</strong><span>completed</span></div><div><strong>${session.independentCorrect}</strong><span>without help on first try</span></div>${(session.revised || 0) ? `<div class="revised-stat"><strong>${session.revised}</strong><span>revised with support</span></div>` : ""}`;
   els.summaryStats.classList.toggle("has-revisions", (session.revised || 0) > 0);
+  renderSummaryTrail(session);
   if (session.unitSummary) els.summaryStats.innerHTML = session.unitSummary.map((row) => `<div data-unit-skill="${escapeHtml(row.key)}" data-confirmed="${row.confirmed}"><strong>${row.right}/${row.total}</strong><span>${escapeHtml(unitCheckSkillTitle(row.key))}: ${escapeHtml(row.confirmed ? t("Confirmed") : t("Not confirmed yet"))}</span></div>`).join("");
   const receiptHost = document.querySelector("#mastery-receipt");
   receiptHost.hidden = session.mode !== "assignment";
@@ -8255,7 +8293,7 @@ function finishSession() {
   const checkupFoundations = session.mode === "diagnostic" ? checkupSummary(session).foundationGaps : [];
   const foundations = checkupFoundations.length ? checkupFoundations : prerequisites(next.skill);
   const profileBrief = buildFluencyProfileSummary(session, accuracyPercent, next);
-  els.summaryNext.innerHTML = `<h4>A useful next step</h4><p>${escapeHtml(next.reason)}: ${escapeHtml(next.skill.title)}.</p><div class="button-row"><button class="primary-action" data-open-key="${tutorSkillKey(next.skill)}" data-open-mode="visual">Explore the visual lesson</button><button class="outline-action" data-view="path">See my learning path</button></div><div class="drill-again-actions button-row" style="margin-top:0.75rem"><button class="outline-action" type="button" data-start-quick-drill>⚡ Drill 5 more</button><button class="outline-action flashcard-btn" type="button" data-start-flashcard-drill>🃏 Flashcards</button><button class="outline-action" type="button" data-start-streak-drill>🔥 10 in a row challenge</button><button class="outline-action" type="button" data-print-flashcards>🖨️ Print Flashcards</button><button class="outline-action" type="button" data-print-practice-sheet>🖨️ Practice Sheet</button>${session.mode === "diagnostic" ? `<button class="outline-action" type="button" data-print-action-plan>${escapeHtml(t("Print my action plan"))}</button>` : ""}<button class="outline-action" type="button" data-open-print-center>🖨️ Print Center</button>${streakComplete(session) || accuracyPercent === 100 ? `<button class="outline-action" type="button" data-print-cert>🏆 Print Certificate</button>` : ''}</div>${session.mode === 'diagnostic' && foundations.length ? `<p>Helpful foundation: <button class="text-action" data-open-key="${tutorSkillKey(foundations[0])}" data-open-mode="visual">${escapeHtml(foundations[0].title)} (Grade ${foundations[0].grade})</button></p>` : ''}${state.skill ? `<p class="teach-back-prompt">${escapeHtml(transferPrompt(state.skill))}</p>` : ''}${profileBrief}`;
+  els.summaryNext.innerHTML = `<h4>A useful next step</h4><p>${escapeHtml(next.reason)}: ${escapeHtml(next.skill.title)}.</p><div class="button-row"><button class="primary-action" data-open-key="${tutorSkillKey(next.skill)}" data-open-mode="visual">Explore the visual lesson</button><button class="outline-action" data-view="path">See my learning path</button></div><div class="drill-again-actions button-row" style="margin-top:0.75rem"><button class="outline-action" type="button" data-start-quick-drill>⚡ Drill 5 more</button><button class="outline-action flashcard-btn" type="button" data-start-flashcard-drill>🃏 Flashcards</button><button class="outline-action" type="button" data-start-streak-drill>🔥 10 in a row challenge</button>${streakComplete(session) || accuracyPercent === 100 ? `<button class="outline-action" type="button" data-print-cert>🏆 Print Certificate</button>` : ''}</div><details class="summary-print"><summary>${escapeHtml(t("Print and take home"))}</summary><div class="button-row"><button class="outline-action" type="button" data-print-flashcards>🖨️ Print Flashcards</button><button class="outline-action" type="button" data-print-practice-sheet>🖨️ Practice Sheet</button>${session.mode === "diagnostic" ? `<button class="outline-action" type="button" data-print-action-plan>${escapeHtml(t("Print my action plan"))}</button>` : ""}<button class="outline-action" type="button" data-open-print-center>🖨️ Print Center</button></div></details>${session.mode === 'diagnostic' && foundations.length ? `<p>Helpful foundation: <button class="text-action" data-open-key="${tutorSkillKey(foundations[0])}" data-open-mode="visual">${escapeHtml(foundations[0].title)} (Grade ${foundations[0].grade})</button></p>` : ''}${state.skill ? `<p class="teach-back-prompt">${escapeHtml(transferPrompt(state.skill))}</p>` : ''}${profileBrief}`;
   saveProgress(); renderOverallStats();
   announce("Practice saved for this learner on this device.");
 }
@@ -10310,8 +10348,8 @@ function buildFluencyProfileSummary(session, accuracyPercent, nextRecommendation
   safeWriteJson(HISTORY_STORAGE_KEY, history.slice(-40));
   syncFluencyMasterV3({ lastFluencyProfile: tokenPayload, lastTokenHash: tokenHash });
   return `
-    <div class="fluency-profile-card" id="fluency-profile-card">
-      <h4>Fluency Profile · Diagnostic Synthesis</h4>
+    <details class="fluency-profile-card" id="fluency-profile-card">
+      <summary><h4>${escapeHtml(t("For your teacher: fluency profile"))}</h4></summary>
       <p><strong>Strengths Identified:</strong> ${escapeHtml(strengths)}</p>
       <p><strong>Growth Frontier:</strong> ${escapeHtml(frontier)}</p>
       <p><strong>Student Goal Takeaway:</strong> ${escapeHtml(takeaway)}</p>
@@ -10319,7 +10357,7 @@ function buildFluencyProfileSummary(session, accuracyPercent, nextRecommendation
       <div class="button-row">
         <button type="button" class="outline-action" data-copy-teacher-token="${escapeHtml(tokenHash)}">Copy Teacher Token</button>
       </div>
-    </div>
+    </details>
   `;
 }
 
