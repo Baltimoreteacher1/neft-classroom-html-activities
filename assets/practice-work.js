@@ -289,7 +289,7 @@
       tab.className = "sp-part-tab";
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-controls", `sp-part-${i + 1}`);
-      tab.innerHTML = `<span class="sp-part-name">Part ${i + 1}</span><span class="sp-part-count"></span>`;
+      tab.innerHTML = `<span class="sp-part-name">Part ${i + 1}</span> <span class="sp-part-count"></span>`;
       tab.addEventListener("click", () => selectPart(i, { remember: true }));
       tab.addEventListener("keydown", (event) => {
         const last = partTabs.length - 1;
