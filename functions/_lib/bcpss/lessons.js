@@ -60,9 +60,26 @@ export async function loadLessons(unitId) {
   );
   const records = await lessonRecords(unitId);
   const built = records ? generateLessons({ unit, studio, map, records }) : [];
+  // A built lesson starts each word of its own at tier 3. A word the unit's cards or a hand-written lesson already teach
+  // keeps the tier its authors chose, so one term never carries two tiers in a unit.
+  const taught = new Map(
+    [...studio.vocab, ...[...written.values()].flatMap((l) => l.vocab)].map((v) => [
+      v.term.toLowerCase(),
+      v.tier,
+    ]),
+  );
+  const withTaughtTiers = (lesson) =>
+    lesson && {
+      ...lesson,
+      vocab: lesson.vocab.map((v) =>
+        v.card && taught.has(v.term.toLowerCase())
+          ? { ...v, tier: taught.get(v.term.toLowerCase()) }
+          : v,
+      ),
+    };
   const lessons = map.lessons.map((row, i) => {
     const id = `${unitId}-l${String(i + 1).padStart(2, "0")}`;
-    const lesson = written.get(id) || built[i];
+    const lesson = written.get(id) || withTaughtTiers(built[i]);
     if (!lesson) throw new Error(`${id}: no lesson for ${coreLessonLabel(map, row)}`);
     return withScore({
       ...lesson,
