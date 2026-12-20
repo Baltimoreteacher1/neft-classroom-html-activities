@@ -148,7 +148,7 @@ const TALK_JOBS = [
 ];
 
 /** The partner activity, built from whichever shape fits this lesson's content. */
-function interactFor(rec, id, words) {
+function interactFor(rec, id, words, lessonTitle) {
   const d = rec.do;
   const base = { grouping: "Partners", minutes: 6, materials: [] };
   if (d.sort) {
@@ -181,7 +181,7 @@ function interactFor(rec, id, words) {
       domain: "Reading",
       title: "Put It in Order",
       mission: cap(
-        `Put ${d.steps.length} steps in order, then tell your partner the whole thing: ${lc1(bare(d.title))}.`,
+        `Put ${d.steps.length} steps in order for ${q(lessonTitle)}, then tell your partner the whole thing: ${lc1(bare(d.title))}.`,
       ),
       tip: "Have partners read the finished order aloud and listen for the signal words.",
       support: support(
@@ -282,6 +282,7 @@ function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
   const mentor = { text: chunks.join(" "), chunks: B.labelChunks(chunks) };
   const [question, frame, answer] = rec.say;
   const canDo = `I can ${rec.goal}.`;
+  const lessonTitle = mapTitle(map, row) || rec.t;
 
   // Neighbouring lessons never play the same way: the opening, the listening game, the sentence work and the speaking task
   // change on different counts, around the partner task the content calls for.
@@ -362,11 +363,11 @@ function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
     },
     "What Is Hiding?",
   );
-  // The directions stay off the goal here: it often names one of the hidden words.
-  const grade = String(unit.grade) === "K" ? "Kindergarten" : `Grade ${unit.grade}`;
+  // The directions stay off the goal here: it often names one of the hidden words. The lesson title is safe to name.
   hidden.mission = cap(
-    `Play a clue, watch tiles open, and name ${words.length} hidden words from ${grade} ${unit.subject}, Unit ${unit.unit_number}, Lesson ${seq}.`,
+    `Play a clue, watch tiles open, and name ${words.length} hidden words for the lesson ${q(lessonTitle)}.`,
   );
+  const grade = String(unit.grade) === "K" ? "Kindergarten" : `Grade ${unit.grade}`;
   const pictured = words.every((v) => hasPicture(v.icon));
   const input =
     reveal && pictured && hidden.payload.rounds.every((r) => r.clues.length >= 2) ? hidden : listen;
@@ -382,7 +383,7 @@ function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
     `Look inside this sentence: ${q(snip(mentor.text, 16))} Put the parts back in order and name each job.`,
   );
 
-  const interact = interactFor(rec, id, words);
+  const interact = interactFor(rec, id, words, lessonTitle);
 
   const checklist = [
     `I used the word ${q(t1)}.`,
@@ -517,7 +518,7 @@ function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
       "Write three clues that go from hard to easy, so your partner needs the last one.",
     ),
     payload: {
-      prompt: "Pick a word from the bank. Write clues for it, but do not write the word.",
+      prompt: `Pick a word from the bank, such as ${q(t2)} or ${q(words[2].term)}. Write clues for it, but do not write the word.`,
       structure: [
         { part: "First clue", frame: "I am ___." },
         { part: "Second clue", frame: "You can see or use me when ___." },
@@ -558,7 +559,7 @@ function buildLesson({ unit, studio, map, row, rec, seq, before, last }) {
     version: 1,
     sequence: seq,
     source: "draft_standards_based",
-    title: mapTitle(map, row) || rec.t,
+    title: lessonTitle,
     core_lesson_ref: { label: coreLessonLabel(map, row), source: "curriculum_map" },
     big_question: { text: question, frame },
     content_objective: `Students will ${rec.goal}.`,
