@@ -8152,7 +8152,15 @@ function updateSessionHeader() {
 
 // One stop per problem in a fixed-length set: on your own, with help, revised, or not yet. It replaces the plain bar
 // so a learner sees how the set went, not only how far along it is. The words beside it stay the accessible record.
-const TRAIL_LABELS = { own: "On your own", help: "With help", revised: "Revised", missed: "Not yet", done: "Completed" };
+// Literal t() calls so the i18n check can see every label is wired.
+const TRAIL_KEYS = ["own", "help", "revised", "missed", "done"];
+function trailLabel(stop) {
+  if (stop === "own") return t("On your own");
+  if (stop === "help") return t("With help");
+  if (stop === "revised") return t("Revised");
+  if (stop === "missed") return t("Not yet");
+  return t("Completed");
+}
 function trailFits(session) {
   return Boolean(session) && Number.isFinite(session.target) && session.target >= 3 && session.target <= 20 && !["diagnostic", "streak"].includes(session.mode);
 }
@@ -8176,9 +8184,9 @@ function renderSummaryTrail(session) {
   host.hidden = !trailFits(session) || !(session.outcomes || []).length;
   if (host.hidden) { host.innerHTML = ""; return; }
   const stops = trailStops(session).filter((stop) => stop !== "current" && stop !== "ahead");
-  const used = Object.keys(TRAIL_LABELS).filter((key) => stops.includes(key));
-  const list = stops.map((stop, index) => `<li data-stop="${stop}"><span class="trail-sr">${escapeHtml(t("Problem {n}: {result}", { n: index + 1, result: t(TRAIL_LABELS[stop]) }))}</span></li>`).join("");
-  const legend = used.map((key) => `<span data-stop="${key}">${escapeHtml(t(TRAIL_LABELS[key]))}</span>`).join("");
+  const used = TRAIL_KEYS.filter((key) => stops.includes(key));
+  const list = stops.map((stop, index) => `<li data-stop="${stop}"><span class="trail-sr">${escapeHtml(t("Problem {n}: {result}", { n: index + 1, result: trailLabel(stop) }))}</span></li>`).join("");
+  const legend = used.map((key) => `<span data-stop="${key}">${escapeHtml(trailLabel(key))}</span>`).join("");
   host.innerHTML = `<h4>${escapeHtml(t("Your set, problem by problem"))}</h4><ol class="session-trail">${list}</ol><p class="trail-legend" aria-hidden="true">${legend}</p>`;
 }
 
