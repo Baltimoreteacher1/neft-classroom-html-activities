@@ -25,7 +25,6 @@
 
 import { FIXTURES } from "./lib/fixtures-a.mjs";
 import {
-  UNSUPPORTED_NOTATION,
   checkRatePair,
   checkText,
   exemptReason,
@@ -33,6 +32,7 @@ import {
   quotedOrNegated,
   ratioEquivalent,
   splitSentences,
+  UNSUPPORTED_NOTATION,
 } from "./lib/mathclaims.mjs";
 import { evalSide, formatDims, tokenize } from "./lib/numexpr.mjs";
 import * as Q from "./lib/rational.mjs";
