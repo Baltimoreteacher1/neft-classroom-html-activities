@@ -112,6 +112,7 @@ import {
   staleSharedFiles,
   writeSharedFiles,
 } from "./lib/homework-shared-assets.mjs";
+import { sparkFiles, sparkTag } from "./lib/homework-spark.mjs";
 import { renderStudioButtons, STUDIO_JS } from "./lib/homework-studio.mjs";
 import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
@@ -4567,7 +4568,7 @@ if (document.readyState === "loading") {
 </script>
 <script type="module" src="/assets/homework-lesson-models.js"></script>
 <script type="module" src="/curriculum/family-connections/shared/family-shell.js"></script>
-${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}${popTag(unitNum)}
+${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}${popTag(unitNum)}${sparkTag(unitNum)}
 ${labTag()}
 <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
@@ -4711,7 +4712,14 @@ function main() {
       sharedVocabEntries(),
     );
     Object.assign(sharedFiles, split.files);
-    Object.assign(sharedFiles, radarAssets(id)?.files, v4Files(), popFiles(), labFiles());
+    Object.assign(
+      sharedFiles,
+      radarAssets(id)?.files,
+      v4Files(),
+      popFiles(),
+      sparkFiles(),
+      labFiles(),
+    );
     const normalizedHtml = split.html;
     // --check: report drift, write nothing. This page does NOT run in
     // `npm run build`, so it rots whenever a config field it renders is added

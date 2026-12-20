@@ -1,0 +1,177 @@
+/* Mystery guess + tonight's twist. Family tokens only, so light, dark and high-contrast reader themes all follow. */
+.hw-spark-guess {
+  margin-top: var(--fm-space-4);
+  padding: var(--fm-space-4);
+  color: var(--fm-text);
+  background: var(--fm-raised);
+  border: 1px solid var(--fm-border-strong);
+  border-radius: var(--fm-radius-md);
+  text-align: left;
+}
+.hw-spark-ico {
+  display: inline-block;
+  margin-inline-end: 0.35em;
+}
+.hw-spark-form {
+  display: grid;
+  gap: var(--fm-space-2);
+  margin: 0;
+}
+.hw-spark-label {
+  font-weight: var(--fm-fw-bold);
+}
+.hw-spark-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fm-space-2);
+}
+.hw-spark-in {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: var(--fm-target);
+  padding: 0 var(--fm-space-3);
+  font: inherit;
+  color: var(--fm-text);
+  background: var(--fm-surface);
+  border: 2px solid var(--fm-border-strong);
+  border-radius: var(--fm-radius-sm);
+}
+.hw-spark-btn,
+.hw-spark-chip {
+  min-height: var(--fm-target);
+  padding: 0 var(--fm-space-4);
+  font: inherit;
+  font-weight: var(--fm-fw-bold);
+  border-radius: var(--fm-radius-pill);
+  cursor: pointer;
+}
+.hw-spark-btn {
+  color: var(--fm-on-primary);
+  background: var(--fm-primary);
+  border: 2px solid var(--fm-primary);
+}
+.hw-spark-btn:hover {
+  background: var(--fm-primary-hover);
+}
+.hw-spark-btn[aria-pressed="true"] {
+  color: var(--fm-success-ink);
+  background: var(--fm-success-tint);
+  border-color: var(--fm-success);
+}
+.hw-spark-chip {
+  color: var(--fm-text);
+  background: var(--fm-surface);
+  border: 2px solid var(--fm-border-strong);
+}
+.hw-spark-chip[aria-pressed="true"] {
+  color: var(--fm-accent-ink);
+  background: var(--fm-accent-tint);
+  border-color: var(--fm-accent-ink);
+}
+.hw-spark-in:focus-visible,
+.hw-spark-btn:focus-visible,
+.hw-spark-chip:focus-visible,
+.hw-spark-link:focus-visible {
+  outline: 3px solid var(--fm-focus);
+  outline-offset: 2px;
+}
+.hw-spark-hint {
+  font-size: var(--fm-fs-sm);
+  color: var(--fm-text-muted);
+}
+.hw-spark-locked {
+  margin: 0;
+  font-size: var(--fm-fs-lg);
+}
+.hw-spark-link {
+  min-height: var(--fm-target-min);
+  padding: 0 var(--fm-space-2);
+  font: inherit;
+  font-size: var(--fm-fs-sm);
+  color: var(--fm-accent-ink);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.hw-spark-tease {
+  margin: var(--fm-space-3) 0 0;
+  padding-top: var(--fm-space-3);
+  border-top: 1px dashed var(--fm-border);
+  font-size: var(--fm-fs-sm);
+}
+.hw-spark-recall {
+  margin: var(--fm-space-2) 0;
+  padding: var(--fm-space-2) var(--fm-space-3);
+  color: var(--fm-text);
+  background: var(--fm-highlight-tint);
+  border-radius: var(--fm-radius-sm);
+}
+.hw-spark-card {
+  margin: var(--fm-space-4) 0;
+  padding: var(--fm-space-5);
+  color: var(--fm-text);
+  background: var(--fm-raised);
+  border: 2px solid var(--fm-accent);
+  border-radius: var(--fm-radius-lg);
+  box-shadow: var(--fm-shadow-raised);
+}
+.hw-spark-kicker {
+  margin: 0;
+  font-size: var(--fm-fs-sm);
+  font-weight: var(--fm-fw-bold);
+  color: var(--fm-accent-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.hw-spark-title {
+  margin: var(--fm-space-1) 0 var(--fm-space-2);
+  font-family: var(--fm-font-display);
+  font-size: var(--fm-fs-xl);
+}
+.hw-spark-body {
+  margin: 0 0 var(--fm-space-3);
+}
+.hw-spark-mystery {
+  margin-top: var(--fm-space-4);
+  padding-top: var(--fm-space-4);
+  border-top: 1px dashed var(--fm-border);
+}
+.hw-spark-mq {
+  margin: 0 0 var(--fm-space-2);
+}
+.hw-spark-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fm-space-2);
+}
+.hw-spark-say {
+  margin: var(--fm-space-2) 0 0;
+  font-weight: var(--fm-fw-semibold);
+}
+.hw-spark-say:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hw-spark-locked:not([hidden]),
+  .hw-spark-say:not(:empty) {
+    animation: hw-spark-pop var(--fm-dur-2) var(--fm-ease-soft);
+  }
+}
+@keyframes hw-spark-pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media print {
+  .hw-spark-guess,
+  .hw-spark-recall,
+  .hw-spark-card {
+    display: none;
+  }
+}
