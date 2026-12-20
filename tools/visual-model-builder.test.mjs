@@ -260,7 +260,7 @@ await t(
   () => {
     assert.match(
       read("access-practice-lab/src/main.js"),
-      /view: "future-language",[^\n]*tier: q\.get\("tier"\)/,
+      /view: "future-language",[\s\S]{0,300}?tier: q\.get\("tier"\)/,
     );
     const view = read("access-practice-lab/src/views/future-language.js");
     assert.match(view, /ui\.tierLinkApplied !== tierKey/);

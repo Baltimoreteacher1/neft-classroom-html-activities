@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const src = readFileSync(new URL("../access-practice-lab/src/main.js", import.meta.url), "utf8");
+// Whitespace is collapsed so the patterns below survive biome re-wrapping a long condition across lines.
+const src = readFileSync(
+  new URL("../access-practice-lab/src/main.js", import.meta.url),
+  "utf8",
+).replace(/\s+/g, " ");
 
 test("navigate() accepts keepScroll and renders in place", () => {
   assert.match(src, /export function navigate\(path, \{[^}]*keepScroll = false[^}]*\}/);

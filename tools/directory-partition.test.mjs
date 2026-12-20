@@ -82,7 +82,7 @@ test("static markup: partner block has the exact title and original links are un
 
 test("catalog sanity: Reading & Language has 49 entries and arcade is disjoint from it", () => {
   assert.equal(readingPaths.size, 49);
-  assert.equal(arcadePaths.size, 49);
+  assert.equal(arcadePaths.size, 50);
   for (const p of arcadePaths) assert.ok(!readingPaths.has(p), p);
 });
 

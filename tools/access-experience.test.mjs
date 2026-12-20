@@ -612,7 +612,7 @@ test("announce is one pattern: live region, toast, tone, a labelled close button
 });
 
 test("the stylesheet, routes and shell are wired and every new string has Spanish", () => {
-  const main = readFileSync(new URL(`${LAB}src/main.js`, ROOT), "utf8");
+  const main = readFileSync(new URL(`${LAB}src/main.js`, ROOT), "utf8").replace(/\s+/g, " ");
   for (const v of ["warmup", "search", "portfolio", "collection"]) {
     assert.match(main, new RegExp(`if \\(a === "${v}"\\) return`));
     assert.match(main, new RegExp(`${v}: \\(\\) => import\\("./views/${v}.js"\\)`));

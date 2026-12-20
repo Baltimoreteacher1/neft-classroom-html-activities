@@ -16,10 +16,17 @@ export const FISH_MAX = 200;
  */
 export function missionTargets(mission) {
   const text = String(mission?.purpose?.en || "");
-  const oxygen = text.match(/oxygen[^≥]*≥\s*(\d+(?:\.\d+)?)\s*%/i);
-  const fish = text.match(/fish[^≥]*≥\s*(\d+(?:\.\d+)?)/i);
-  if (!oxygen || !fish) return null;
-  return { oxygen: Number(oxygen[1]), fish: Number(fish[1]) };
+  // A target is written either "oxygen ≥ 65%" or in plain words, "oxygen to 65% or more".
+  const target = (word) => {
+    const m = text.match(
+      new RegExp(`${word}[^≥\\d]*(?:≥\\s*(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s*%?\\s*or more)`, "i"),
+    );
+    return m ? Number(m[1] ?? m[2]) : null;
+  };
+  const oxygen = target("oxygen");
+  const fish = target("fish");
+  if (oxygen === null || fish === null) return null;
+  return { oxygen, fish };
 }
 
 /** 0..1 position of `value` inside a mission control's own min..max. */

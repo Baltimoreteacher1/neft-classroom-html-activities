@@ -31,12 +31,12 @@ async function routeViews() {
   );
   const set = new Set();
   for (const m of body.matchAll(/view: "([a-z0-9-]+)"/g)) set.add(m[1]);
-  for (const m of body.matchAll(/\[((?:"[a-z0-9-]+",?\s*)+)\]\.includes\(a\)/g))
+  for (const m of body.matchAll(/\[\s*((?:"[a-z0-9-]+",?\s*)+)\]\.includes\(a\)/g))
     for (const x of m[1].matchAll(/"([a-z0-9-]+)"/g)) set.add(x[1]);
-  for (const m of body.matchAll(/a === "([a-z0-9-]+)"\)\s*return \{ \.\.\.r, view: a/g))
+  for (const m of body.matchAll(/a === "([a-z0-9-]+)"\)\s*return \{\s*\.\.\.r,\s*view: a/g))
     set.add(m[1]);
   for (const m of body.matchAll(
-    /a === "([a-z0-9-]+)" \|\| a === "([a-z0-9-]+)"\)\s*return \{ \.\.\.r, view: a/g,
+    /a === "([a-z0-9-]+)" \|\| a === "([a-z0-9-]+)"\)\s*return \{\s*\.\.\.r,\s*view: a/g,
   ))
     set.add(m[1]), set.add(m[2]);
   for (const m of body.matchAll(/\? "([a-z0-9-]+)"/g)) set.add(m[1]);

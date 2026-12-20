@@ -298,7 +298,7 @@ test("rules: every function has frames for every profile, and the support note i
 });
 
 test("wiring: route, loader, sitemap, stylesheet and Launch Studio link", async () => {
-  const main = readFileSync(join(LAB, "src/main.js"), "utf8");
+  const main = readFileSync(join(LAB, "src/main.js"), "utf8").replace(/\s+/g, " ");
   assert.match(main, /"lesson-builder": \(\) => import\("\.\/views\/lesson-builder\.js"\)/);
   assert.match(main, /"teacher-launch", "lesson-builder"/);
   const sm = await import(join(LAB, "src/sitemap.js"));
