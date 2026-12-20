@@ -3,8 +3,15 @@
 // A "content string" is a prose string of 8+ words, minus scaffolds that are shared on purpose (see EXEMPT). A string is
 // "term-bound" when it mentions one of its own unit's vocabulary terms or a content word of the unit title; a term-bound string
 // that repeats elsewhere is a template with the term filled in ("Say two ideas about “cause” ...") and is only counted as info.
-// A string that mentions NOTHING of its own unit is "generic". Generic strings are compared across units by exact normalized
+// A string that mentions NOTHING of its own unit is "generic", unless it is a shared vocabulary definition (next paragraph). Generic strings are compared across units by exact normalized
 // text and by shingle similarity (word 2-shingles, Jaccard >= 0.8, MinHash banding to find candidates).
+//
+// Shared vocabulary: a word bank is shared on purpose, so two units that both teach "wagon" give it the same definition, and every
+// string that wraps that definition ("Which word means: ...?", "It means ...") repeats with it. A generic string that contains the
+// verbatim definition of one of its OWN vocabulary entries is not flagged when EVERY twin unit also defines that same term with that
+// same definition. One twin that does not (a definition pasted under another word) keeps the finding. Counted in DUP_CHECKED.
+// A sentence that WRAPS an own definition ("Which word means: ...?") is a template with the definition as its slot, like a curly
+// quoted span, so it is term-bound; the definition itself is judged where it is authored (studio.vocab[].def, vocab[].card.def).
 //
 // Findings:
 //   DUP_GENERIC_BOILERPLATE warn   a generic string whose twin (exact or near) is in 3 or more other units
@@ -86,6 +93,37 @@ function bandKeys(sh) {
   return keys;
 }
 
+const MIN_DEF_WORDS = 2; // a two-word definition ("very strong") still pairs a term with its twin
+const MIN_WRAP_WORDS = 3; // but only a longer one is specific enough to make a surrounding sentence term-bound
+// What a vocabulary entry says about its term: the definition, the example sentence, the picture cue and the Spanish note.
+const TERM_FIELDS = ["def", "example", "cue", "say", "es_note"];
+
+/**
+ * Every { term, def|example|cue|say|es_note } object in the unit (studio cards, lesson cards, picture cues) and every match pair
+ * { l: term, r: definition }, as { term, def } with both sides normalized.
+ */
+function ownDefs(target) {
+  const out = new Map();
+  const visit = (v) => {
+    if (Array.isArray(v)) return v.forEach(visit);
+    if (!v || typeof v !== "object") return;
+    const keep = (term, raw) => {
+      const text = norm(typeof raw === "string" ? raw : "");
+      if (text.split(" ").length >= MIN_DEF_WORDS)
+        out.set(`${norm(term)}|${text}`, { term: norm(term), def: text });
+    };
+    if (typeof v.term === "string") for (const f of TERM_FIELDS) keep(v.term, v[f]);
+    if (typeof v.l === "string") keep(v.l, v.r);
+    Object.values(v).forEach(visit);
+  };
+  visit(target.studio);
+  visit(target.lessons);
+  return [...out.values()];
+}
+// The same wording, or one with a clause added ("a comparison ..." / "a comparison ..., without using like or as").
+const sameWords = (a, b) => a === b || a.includes(b) || b.includes(a);
+const embeds = (key, def) => ` ${key} `.includes(` ${def} `);
+
 export const unitTitleOf = (target) =>
   target.unitTitle ?? BCPSS_UNITS.find((u) => u.id === target.id)?.unit_title ?? "";
 
@@ -108,6 +146,7 @@ function ownTerms(target) {
 /** Content strings of a unit: [{ path, text, key, termBound }], one per distinct normalized text. */
 export function contentStrings(target) {
   const terms = ownTerms(target);
+  const defs = ownDefs(target);
   const seen = new Map();
   // Derived activities copy authored strings by design (see derivedPrefixes); the residue and title-leak checks below still read them.
   const derived = derivedPrefixes(target);
@@ -123,7 +162,12 @@ export function contentStrings(target) {
       path,
       text,
       key,
-      termBound: slotted || terms.some((t) => t.every((w) => stems.has(w))),
+      termBound:
+        slotted ||
+        terms.some((t) => t.every((w) => stems.has(w))) ||
+        defs.some(
+          (e) => e.def !== key && e.def.split(" ").length >= MIN_WRAP_WORDS && embeds(key, e.def),
+        ),
     });
   }
   return [...seen.values()];
@@ -135,6 +179,8 @@ export function buildIndex(targets) {
   const bound = new Map(); // term-bound key -> Set(unitId)
   const buckets = new Map(); // band key -> [{ key, units:Set, sh }]
   const entries = new Map();
+  const defPairs = new Map(); // unit id -> [{ term, def }]
+  for (const t of targets) defPairs.set(t.id, ownDefs(t));
   for (const t of targets)
     for (const s of contentStrings(t)) {
       const into = s.termBound ? bound : exact;
@@ -150,7 +196,7 @@ export function buildIndex(targets) {
         }
       }
     }
-  return { exact, bound, buckets, entries };
+  return { exact, bound, buckets, entries, defPairs };
 }
 
 function twinUnits(index, s, unitId) {
@@ -189,12 +235,26 @@ export async function verify(target) {
   let boiler = 0;
   let near = 0;
   let templateBound = 0;
+  let sharedVocab = 0;
+  const defs = ownDefs(target);
   for (const s of strings) {
     if (s.termBound) {
       if ([...(index.bound.get(s.key) || [])].some((u) => u !== target.id)) templateBound += 1;
     } else {
       const twins = twinUnits(index, s, target.id);
-      if (twins.size >= BOILERPLATE_OTHER_UNITS) {
+      const sharesVocab =
+        twins.size > 0 &&
+        defs.some(
+          (e) =>
+            embeds(s.key, e.def) &&
+            [...twins].every((u) =>
+              (index.defPairs.get(u) || []).some(
+                (x) => x.term === e.term && sameWords(x.def, e.def),
+              ),
+            ),
+        );
+      if (sharesVocab) sharedVocab += 1;
+      else if (twins.size >= BOILERPLATE_OTHER_UNITS) {
         boiler += 1;
         findings.push(
           at(
@@ -236,7 +296,12 @@ export async function verify(target) {
     }),
   );
   findings.push(
-    at("DUP_CHECKED", "info", "", "content strings examined", { n: strings.length, boiler, near }),
+    at("DUP_CHECKED", "info", "", "content strings examined", {
+      n: strings.length,
+      boiler,
+      near,
+      sharedVocab,
+    }),
   );
   return findings;
 }

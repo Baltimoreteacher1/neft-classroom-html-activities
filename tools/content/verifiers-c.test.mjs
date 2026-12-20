@@ -182,6 +182,44 @@ test("duplicates: exact and near twins across units, template-bound text, residu
   assert.equal(codesOf(await duplicates.verify(cloze)).size, 0);
 });
 
+test("duplicates: a shared vocabulary definition is not boilerplate, a pasted one still is", async () => {
+  const def = "a cart with four wheels that a horse can pull";
+  const wrapped = `Which word means: ${def}?`;
+  const unit = (id, term, def2, text, extra = {}) => ({
+    id,
+    grade: "3",
+    subject: "ELA",
+    unitTitle: "Maps",
+    studio: { vocab: [{ term, def: def2 }], activities: [{ mission: text }] },
+    lessons: [],
+    ...extra,
+  });
+  const peer = (n, term) =>
+    Array.from({ length: n }, (_, i) => unit(`${term}-${i}`, term, def, def, { unitTitle: "Roads" }));
+  // both units teach "wagon" with the same definition: the definition and the sentence around it are shared vocabulary
+  for (const text of [def, wrapped])
+    assert.equal(
+      codesOf(await duplicates.verify(unit("a", "wagon", def, text, { peers: peer(4, "wagon") })))
+        .size,
+      0,
+      text,
+    );
+  // a twin that defines a different term with that wording is a definition pasted under another word: still flagged
+  const pasted = codesOf(
+    await duplicates.verify(
+      unit("a", "wagon", def, def, { peers: [...peer(2, "wagon"), ...peer(1, "carriage")] }),
+    ),
+  );
+  assert.ok(pasted.has("DUP_GENERIC_BOILERPLATE"));
+  // a definition nobody in the unit defines is plain boilerplate
+  const stray = codesOf(
+    await duplicates.verify(
+      unit("a", "wagon", "something else entirely", def, { peers: peer(1, "wagon") }),
+    ),
+  );
+  assert.ok(stray.has("DUP_NEAR_IDENTICAL"));
+});
+
 test("duplicates: every real unit is compared and the checked count is large", async () => {
   const f = await duplicates.verify(await loadTarget("g3-math-u3"));
   const checked = f.find((x) => x.code === "DUP_CHECKED");
