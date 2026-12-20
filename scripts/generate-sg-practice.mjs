@@ -200,7 +200,12 @@ function mcTask(n, item, opts) {
     if (item.explanation) tail += `<p class="ws-keynote">${esc(item.explanation)}</p>`;
     if (watch) tail += `<p class="sp-watch"><b>Watch for:</b> ${esc(watch)}</p>`;
   }
-  return task(n, `${tagHtml}${esc(item.stem)}`, `<ol class="sp-opts">${choices}</ol>${tail}`, {
+  // Some authored stems also list the options ("\nA) … \nB) …") in their own order. The sheet draws the
+  // choices below with fresh letters, so the stem's copy disagreed with them (2.1 and 2.2 exit tickets).
+  const stem = String(item.stem ?? "")
+    .replace(/(?:\n\s*[A-H][).]\s+[^\n]*){2,}\s*$/, "")
+    .trim();
+  return task(n, `${tagHtml}${esc(stem)}`, `<ol class="sp-opts">${choices}</ol>${tail}`, {
     key,
     isExcluded,
   });

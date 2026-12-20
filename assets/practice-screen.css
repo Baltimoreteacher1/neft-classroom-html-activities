@@ -592,6 +592,16 @@
     html[data-practice-work-mounted] .sp-sort {
       grid-template-columns: minmax(0, 1fr);
     }
+    /* Phones: the meter row, then every tool on one row that scrolls sideways instead of wrapping. */
+    html[data-practice-work-mounted] .sp-toolbar-actions {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-inline-size: 100%;
+      scrollbar-width: none;
+    }
+    html[data-practice-work-mounted] .sp-toolbar-actions .sp-tool-btn {
+      flex: 0 0 auto;
+    }
     html[data-practice-work-mounted] .sp-work-toolbar {
       position: static;
       margin: 0 auto 10px;

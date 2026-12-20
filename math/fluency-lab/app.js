@@ -10306,15 +10306,17 @@ function onFluencyProblemFinalized(correct, independent, firstCorrect, countAsEv
 
 function buildFluencyProfileSummary(session, accuracyPercent, nextRecommendation) {
   const stats = FluencyTelemetryHUD.getStats();
-  const strengths =
-    accuracyPercent >= 85
-      ? `Strong independent fluency (${accuracyPercent}% accuracy, ${stats.arr}% rapid recall).`
-      : `Steady strategic persistence (${session.correct} of ${session.answered} solved, DE ${stats.de}%).`;
-  const frontier =
-    session.missed?.length > 0
-      ? `Benefited from visual 5-split decomposition on ${session.missed[0]?.skill?.title || "target facts"}.`
-      : `Ready to extend automaticity into ${nextRecommendation?.skill?.title || "next strand"}.`;
-  const takeaway = `Goal: Use strategic 5-and-10 decomposition first whenever a new fact causes a pause.`;
+  // Every line describes this set only: what was answered, what was missed, what the app recommends next.
+  // (It used to claim a "visual 5-split decomposition" and a 5-and-10 goal for every skill, rounding included.)
+  const missedTitles = [...new Set((session.missed || []).map((entry) => entry.skill?.title).filter(Boolean))];
+  const nextTitle = nextRecommendation?.skill?.title;
+  const strengths = `${session.correct} of ${session.answered} solved, ${session.independentCorrect || 0} on the first try without help.`;
+  const frontier = missedTitles.length
+    ? `Not yet: ${missedTitles.slice(0, 3).join(", ")}.`
+    : `No misses in this set.${nextTitle ? ` Ready for ${nextTitle}.` : ""}`;
+  const takeaway = missedTitles.length
+    ? `Goal: revisit ${missedTitles[0]} with the visual lesson, then try a fresh set.`
+    : `Goal: ${nextTitle ? `try ${nextTitle} next` : "keep practising on a new day to check it sticks"}.`;
   const tokenPayload = {
     g: state.grade,
     acc: accuracyPercent,
@@ -10350,9 +10352,9 @@ function buildFluencyProfileSummary(session, accuracyPercent, nextRecommendation
   return `
     <details class="fluency-profile-card" id="fluency-profile-card">
       <summary><h4>${escapeHtml(t("For your teacher: fluency profile"))}</h4></summary>
-      <p><strong>Strengths Identified:</strong> ${escapeHtml(strengths)}</p>
-      <p><strong>Growth Frontier:</strong> ${escapeHtml(frontier)}</p>
-      <p><strong>Student Goal Takeaway:</strong> ${escapeHtml(takeaway)}</p>
+      <p><strong>This set:</strong> ${escapeHtml(strengths)}</p>
+      <p><strong>To revisit:</strong> ${escapeHtml(frontier)}</p>
+      <p><strong>Next goal:</strong> ${escapeHtml(takeaway)}</p>
       <p><strong>Tri-Factor Telemetry:</strong> ARR ${stats.arr}% · DE ${stats.de}% · SRV ${stats.srv ? `${stats.srv} ms` : "Instant"}</p>
       <div class="button-row">
         <button type="button" class="outline-action" data-copy-teacher-token="${escapeHtml(tokenHash)}">Copy Teacher Token</button>
