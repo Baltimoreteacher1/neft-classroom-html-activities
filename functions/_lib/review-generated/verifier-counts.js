@@ -356,7 +356,6 @@ export default {
   sensitivity: {
     "g1-sci-u3:studio": 1,
     "g3-math-u1:studio": 1,
-    "g5-ss-u2-l06": 7,
     "gk-ss-u3:studio": 2,
   },
   spanish: {
