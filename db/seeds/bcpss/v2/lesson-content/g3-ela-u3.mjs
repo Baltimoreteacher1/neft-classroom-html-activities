@@ -137,7 +137,7 @@ export default [
       ["remind", "verb", "to help someone remember", "The cloth will remind them of family in Russia.", "recordar", "none", "🎗️", "A string tied around a finger."],
       "tradition",
     ],
-    model: "Anna's dress is too small, | so her mother sews it into a quilt | with clothes from other family members | to help them remember home.",
+    model: "Anna's dress is too small, | so her family sews it into a quilt | with clothes from other relatives | to help them remember home.",
     say: ["What other clothes go into the quilt, and why does the family choose them?", "The family uses ___ because ___.", "The family uses an uncle's shirt and an aunt's apron because those clothes remind them of people they love."],
     do: { title: "How the quilt begins", steps: ["First, Anna comes to New York with her family.", "Next, she grows too big for her dress.", "Then, her mother gathers old family clothes.", "After that, women cut and sew the cloth.", "Last, the family has a quilt to share."] },
     act: ["Pretend to cut cloth.", "Pretend to sew with a needle.", "Wrap a pretend quilt around your shoulders."],
@@ -179,7 +179,7 @@ export default [
     ],
     model: "May feels alone in her parents' village, | so she goes to the city of Osaka | and gets a job, | which shows courage.",
     say: ["How does May's English help her at the store in Osaka?", "May's English helps her because ___.", "May's English helps her because she can talk with visitors who do not speak Japanese."],
-    do: { match: [["May feels alone in the village.", "She finds work in Osaka."], ["Anna's dress is too small.", "Her mother sews it into a quilt."], ["Anna's parents do not speak English.", "Anna learns it in school and helps them."], ["Grandfather misses Japan.", "He returns with his family."]], labels: ["Challenge", "Response"] },
+    do: { match: [["May feels alone in the village.", "She finds work in Osaka."], ["Anna's dress is too small.", "Her family sews it into a quilt."], ["Anna's parents do not speak English.", "Anna learns it in school and helps them."], ["Grandfather misses Japan.", "He returns with his family."]], labels: ["Challenge", "Response"] },
     act: ["Take one brave step forward.", "Wave hello to a visitor like May in the store.", "Put two fists together to show a problem and its solution."],
     check: [
       ["What does May's choice to find a job tell us about her?", "She is brave and independent.", "She is angry at the city.", "She is afraid of visitors.", "She leaves the village by herself and starts something new."],

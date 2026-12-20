@@ -29,6 +29,10 @@ export const coverageCodes = ["SENS_CHECKED"];
 
 const VIOLENCE =
   /\b(?:guns?|rifles?|pistols?|knife|knives|swords?|bombs?|weapons?|murder\w*|stab(?:s|bed|bing)?|kill(?:s|ed|ing|er)?(?! time)|shoot(?:s|ing)? (?:at |him|her|them|you|people|someone|an? (?:animal|deer|person))|(?:was|got|were|been) shot|shot (?:him|her|them|at)|beat(?:s|ing)? (?:up|him|her|them))\b/i;
+// "Kill" with an illness or the weather as its subject, or plants and germs as its object, is cause and effect in science and
+// history ("disease killed whole villages", "the drought kills the plants"), not violence between people or toward animals.
+const NATURAL_KILL =
+  /\b(?:disease|diseases|epidemics?|smallpox|measles|illness|sickness|infection|germs?|bacteria|drought|frost|cold|flood|famine|heat|storm)\b[^.;!?]{0,40}\bkill(?:s|ed|ing)?\b|\bkill(?:s|ed|ing)? (?:\w+ ){0,2}(?:plants?|crops?|weeds?|germs?|bacteria|grass|trees)\b/gi;
 const STEREOTYPE = [
   /\b(?:all|most|every) (?:girls|boys|women|men|asians?|mexicans?|blacks?|whites?|jews|jewish people|muslims|immigrants|old people|poor people|rich people) (?:are(?! created equal)|like|love|can't|cannot|never|always|don't|do not)\b/i,
   /\b(?:girls|boys|women|men) (?:are|is) (?:bad|better|worse|weak|weaker|too emotional|naturally better) (?:at|than)\b/i,
@@ -114,12 +118,23 @@ export function verify(target) {
   let checked = 0;
   // Derived activities (Listening Lab) copy authored strings verbatim; the authored source is scanned (see derivedPrefixes).
   const derived = derivedPrefixes(target);
-  for (const { path, text } of walkStrings(rootOf(target))) {
+  const all = [...walkStrings(rootOf(target))];
+  const textAt = new Map(all.map((s) => [s.path, s.text]));
+  // A sentence split into `chunks` for a word-order activity is judged once, as the whole sentence beside it.
+  const isChunkOfSentence = (path, text) => {
+    const m = /^(.*)\.chunks\[\d+\]\.text$/.exec(path);
+    return Boolean(m) && String(textAt.get(`${m[1]}.text`) ?? "").includes(text);
+  };
+  for (const { path, text } of all) {
     if (SKIP_PATH.test(path) || derived.some((p) => path.startsWith(p))) continue;
     checked += 1;
+    if (isChunkOfSentence(path, text)) {
+      if (mathSci) names.push(text.replace(QUOTED, (q) => (q.length > 40 ? q : " "))); // names still count where they are used
+      continue;
+    }
     const plain = text.replace(QUOTED, (q) => (q.length > 40 ? q : " "));
     if (young) {
-      const v = VIOLENCE.exec(plain);
+      const v = VIOLENCE.exec(plain.replace(NATURAL_KILL, " "));
       if (v)
         push(
           hit("SENS_VIOLENCE_K5", path, "weapons or violence wording in K-5 text", {

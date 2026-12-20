@@ -32,7 +32,7 @@ export default [
       ["benefit", "noun", "a good thing you get from a choice", "One benefit of a bike is fast travel.", "beneficio", "true", "➕", "A plus sign next to a happy face."],
     ],
     model: "Rosa had five dollars, | so she bought a paint set | and gave up a ticket to the fair.",
-    say: ["You have one free hour. You can play soccer or bake with your aunt. What do you choose, and what is your opportunity cost?", "I choose ___, so my opportunity cost is ___.", "I choose to bake with my aunt, so my opportunity cost is an hour of soccer."],
+    say: ["You have one free hour. You can play soccer or bake with your cousin. What do you choose, and what is your opportunity cost?", "I choose ___, so my opportunity cost is ___.", "I choose to bake with my cousin, so my opportunity cost is an hour of soccer."],
     do: { title: "How Omar decides what to buy", steps: ["First, Omar says the problem: he has only ten dollars.", "Next, he lists his choices: a ball or a puzzle.", "Then, he thinks about what is good and bad about each one.", "After that, he chooses the ball.", "Last, he asks himself if it was a good choice."] },
     act: ["Hold out two hands, one for each choice.", "Close one hand to show the choice you give up.", "Point to your head to show you are thinking."],
     check: [

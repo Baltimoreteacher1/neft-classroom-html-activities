@@ -9,7 +9,7 @@ export default [
       ["apprentice", "noun", "a young person who learns a job from an expert", "The apprentice swept the print shop and learned to set type.", "aprendiz", "partial", "🔨", "A boy watching a blacksmith at work."],
       ["grist mill", "noun", "a building where heavy stones grind grain into flour", "Farmers took their wheat to the grist mill.", "molino de harina", "none", "🌾", "A water wheel turning beside a stone building."],
     ],
-    model: "A New England boy might learn to build ships, | while an enslaved boy in South Carolina | was forced to work in the rice fields.",
+    model: "A child in New England might learn to build ships, | while an enslaved child in South Carolina | was forced to work in the rice fields.",
     say: ["The Middle colonies were called the “breadbasket.” What can you tell about work there?", "I can tell that people ___ because ___.", "I can tell that people grew a lot of wheat and ran flour mills because bread is made from grain."],
     do: { labels: ["Person in the 1700s", "Daily life"], match: [["a fisher in Massachusetts", "dried cod to sell in other lands"], ["a miller in Pennsylvania", "used water power to grind wheat"], ["an enslaved woman in Maryland", "worked in tobacco fields with no pay or freedom"], ["an apprentice in Philadelphia", "learned a trade in a shop for several years"], ["a planter in Virginia", "owned much land and had a voice in government"]] },
     act: ["Act out hammering a ship's board.", "Turn your arms like a water wheel.", "Stand where New England, the Middle, or the South would be on a big map."],

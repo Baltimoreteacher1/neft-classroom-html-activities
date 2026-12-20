@@ -304,6 +304,43 @@ test("sensitivity: assists only on the lists it documents, never on look-alikes"
   );
 });
 
+test("sensitivity: illness and weather that kill are cause and effect; people and animals killed are still flagged; chunks follow their sentence", () => {
+  const unit = (activities) => ({
+    id: "s",
+    grade: "5",
+    subject: "Social Studies",
+    studio: { activities },
+    lessons: [],
+  });
+  const c = (text) => codesOf(sensitivity.verify(unit([{ mission: text }])));
+  assert.equal(c("Smallpox, which killed huge numbers of people, spread fast.").size, 0);
+  assert.equal(c("When he got home, disease had killed his village.").size, 0);
+  assert.equal(c("The drought kills the plants.").size, 0);
+  assert.equal(c("Hunters killed the herds.").has("SENS_VIOLENCE_K5"), true);
+  assert.equal(c("Disease spread. The soldier killed him.").has("SENS_VIOLENCE_K5"), true);
+  // a chunk is a piece of the sentence beside it: the sentence is reported once, not again per piece
+  const sentence = "The colonists hid weapons in Concord, but riders warned the towns.";
+  const chunked = sensitivity.verify(
+    unit([
+      {
+        payload: {
+          text: sentence,
+          chunks: [
+            { text: "The colonists hid weapons in Concord," },
+            { text: "but riders warned the towns." },
+          ],
+        },
+      },
+    ]),
+  );
+  assert.equal(loud(chunked).length, 1);
+  // a chunk with no sentence beside it is still judged
+  const alone = sensitivity.verify(
+    unit([{ payload: { chunks: [{ text: "The colonists hid weapons in Concord," }] } }]),
+  );
+  assert.equal(loud(alone).length, 1);
+});
+
 test("sensitivity: name skew uses the closed list, gender only, and needs enough mentions", () => {
   const tally = (names) => sensitivity.nameTally(names.map((n) => `${n} has 3 pencils.`));
   assert.equal(sensitivity.nameSkew(tally(["Marcus", "Marcus", "Marcus"])), null); // too few mentions
