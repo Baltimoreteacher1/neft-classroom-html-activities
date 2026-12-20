@@ -33,3 +33,21 @@ test("a built lesson's new word with no earlier teaching still starts at tier 3"
   assert.ok(own.length > 0);
   assert.ok(own.some((v) => v.tier === 3));
 });
+
+test("a lesson's own word takes its tier from the shared term bank; a word the bank lacks starts at tier 3", async () => {
+  const { TERMS } = await import("../db/seeds/bcpss/v2/terms.mjs");
+  const { resolveWord, bankTierOf } = await import("../functions/_lib/bcpss/lesson-generator.js");
+  const own = (term) => resolveWord({ vocab: [] }, [term, "noun", "d", "e", "es", "none", "", "c"]);
+  for (const tier of [1, 2, 3]) {
+    const banked = TERMS.find((t) => t.tier === tier && /^[a-z]+$/.test(t.term));
+    if (!banked) continue;
+    assert.equal(own(banked.term).tier, tier, `"${banked.term}" keeps bank tier ${tier}`);
+    assert.equal(own(banked.term.toUpperCase()).tier, tier, "the lookup ignores case");
+  }
+  assert.ok(
+    TERMS.some((t) => t.tier !== 3),
+    "the bank carries tiers other than 3, so this test can tell the bank from the default",
+  );
+  assert.equal(bankTierOf("zzqx not a real term"), undefined);
+  assert.equal(own("zzqx").tier, 3);
+});

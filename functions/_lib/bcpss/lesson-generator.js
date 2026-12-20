@@ -6,6 +6,8 @@
 // Every activity comes from the record, so a lesson on "Count On to Add" practises the language of counting on.
 // Record shape and writing rules: db/seeds/bcpss/v2/LESSON_CONTENT_BRIEF.md.
 
+import { termSlug } from "../../../bcpss-teachers/bcpss-term-match.js";
+import { TERMS } from "../../../db/seeds/bcpss/v2/terms.mjs";
 import { WORD_PICTURES } from "../../../db/seeds/bcpss/v2/word-pictures.mjs";
 import { clueWithout, hasPicture } from "../../../shared/bcpss/word-clues.js";
 import * as B from "./lesson-builders.js";
@@ -105,6 +107,11 @@ const mapTitle = (map, row) => {
 };
 export const needsTitle = (map, row) => mapTitle(map, row) === null;
 
+// The shared term bank already carries an authored tier for every word the units teach. A word a lesson introduces on its own
+// takes that tier when the bank has the term; a word the bank does not have starts at tier 3 (the lesson's own new word).
+const BANK_TIER = new Map(TERMS.map((t) => [t.id, t.tier]));
+export const bankTierOf = (term) => BANK_TIER.get(termSlug(term));
+
 /** A record word is either a term from the unit's own cards or [term, pos, def, example, es, cognate, icon, cue]. */
 export function resolveWord(studio, w) {
   if (typeof w === "string") {
@@ -118,7 +125,18 @@ export function resolveWord(studio, w) {
     };
   }
   const [term, pos, def, example, es, cognate, icon, cue] = w;
-  return { term, pos, def, example, es, cognate, icon, cue, tier: 3, own: true };
+  return {
+    term,
+    pos,
+    def,
+    example,
+    es,
+    cognate,
+    icon,
+    cue,
+    tier: bankTierOf(term) ?? 3,
+    own: true,
+  };
 }
 
 const COGNATE_WHY = {
