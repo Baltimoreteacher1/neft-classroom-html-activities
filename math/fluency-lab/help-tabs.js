@@ -81,7 +81,11 @@ export function wireHelpTabs() {
       if (panel.open) panels.forEach((other, j) => (other.open = j === i ? true : false));
       sync();
     });
-    new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    // Hidden-state changes only need watching where MutationObserver exists (every real browser);
+    // without it the "toggle" listener above still keeps the tabs in sync with open/close.
+    if (typeof MutationObserver === "function") {
+      new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    }
   });
   labelHelpTabs();
   sync();
