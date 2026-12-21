@@ -125,7 +125,7 @@ function fixCard(fix, n) {
             )
             .join("")}
         </div>
-        <p class="hw-trade__out" role="status" aria-live="polite" data-ok hidden>${bi("Yes, that is the mistake. The correct answer is", "Sí, ese es el error. La respuesta correcta es")} <strong>${bi(fix.answer, fix.answerEs)}</strong>. ${bi("Tell a grown-up how to avoid it.", "Cuéntele a un adulto cómo evitarlo.")}</p>
+        <p class="hw-trade__out" role="status" aria-live="polite" data-ok hidden>${bi("Yes, that is the mistake. The correct answer is", "Sí, ese es el error. La respuesta correcta es")} <strong>${bi(fix.answer, fix.answerEs)}</strong>. ${bi("Tell a grown-up how to avoid it.", "Cuéntale a un adulto cómo evitarlo.")}</p>
         <p class="hw-trade__out" role="status" aria-live="polite" data-miss hidden>${bi(
           "That reason fits a different answer. Look at what the student answered and try again.",
           "Esa razón corresponde a otra respuesta. Miren lo que respondió el estudiante e intenten otra vez.",
