@@ -408,6 +408,42 @@ for (const family of listFamilies()) {
   assert.ok(r.reasoning.length >= 1 && r.status === "complete");
 }
 
+// Regression: Fraction Factory's first level has only four "shade" items, so a player could use them all and the
+// follow-up for the next miss threw "Could not generate a new challenge" out of the click handler, freezing the game with
+// no way forward (seeds 1297, 1438 and 1566 at grade 6). The player is the one `e8/games.browser.test.mjs` uses (first
+// choice, "0", the build left as it is), which seeds from Date.now() and so failed intermittently. A follow-up is now
+// best-effort: with no new item on that idea left, the game goes on without one.
+for (let seed = 1; seed <= 2000; seed += 1) {
+  const s = new GameSession({ family: "fractionFactory", grade: 6, seed, rounds: 8 });
+  s.start();
+  const ids = [];
+  let last = null;
+  for (let step = 0; s.status === "playing" && step < 100; step += 1) {
+    const c = s.challenge;
+    if (c !== last && c.kind !== "reason") ids.push(`${c.id}|${c.prompt.en}`);
+    last = c;
+    const r =
+      c.kind === "build"
+        ? s.submit(null)
+        : c.kind === "numeric"
+          ? s.submit("0")
+          : c.kind === "reason" && c.free
+            ? s.submit("I noticed a pattern and checked it a second way.")
+            : s.submit(0);
+    if (r.status === "correct" || r.status === "missed") s.next();
+  }
+  assert.equal(
+    s.status,
+    "complete",
+    `fractionFactory g6 #${seed}: a first-choice player still reaches the end`,
+  );
+  assert.equal(
+    new Set(ids).size,
+    ids.length,
+    `fractionFactory g6 #${seed}: no item is asked twice`,
+  );
+}
+
 console.log(
   `Games: ${listFamilies().length} families, ${stats.challenges} challenges validated (${stats.build} builds solved, ${stats.numeric} numeric keys, ${stats.independentlyVerified} recomputed independently, ${stats.choice} choices), sessions played perfect / struggling / hinted / mixed / paused / restored.`,
 );

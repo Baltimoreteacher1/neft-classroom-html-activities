@@ -294,7 +294,9 @@ export class GameSession {
     return next;
   }
 
-  fresh(concept = null) {
+  // `optional` is for follow-ups: when no new item on the idea is left (Fraction Factory's first level has only four
+  // "shade" items), the game goes on without a follow-up instead of throwing out of a click handler and freezing.
+  fresh(concept = null, { optional = false } = {}) {
     for (let i = 0; i < 60; i += 1) {
       const c = this.family.make(this.rng, { grade: this.grade, level: this.level, round: this.round, concept, variant: i, seed: this.seed });
       // A follow-up keeps the idea of the missed item; after many tries any new item is accepted rather than looping.
@@ -305,6 +307,7 @@ export class GameSession {
         return c;
       }
     }
+    if (optional) return null;
     throw new Error("Could not generate a new challenge");
   }
 
@@ -426,11 +429,13 @@ export class GameSession {
       this.explained += 1;
     }
     if (!correct && c.kind !== "reason" && !c.followUp && this.followUps < 3) {
-      this.followUps += 1;
       // A miss is followed by a DIFFERENT problem on the same idea, never the same item again.
-      const follow = this.fresh(c.concept);
-      follow.followUp = true;
-      this.queue.push(follow);
+      const follow = this.fresh(c.concept, { optional: true });
+      if (follow) {
+        this.followUps += 1;
+        follow.followUp = true;
+        this.queue.push(follow);
+      }
     }
     if (!reasoning || correct) this.prev = c.kind === "reason" ? this.prev : c;
     if (c.kind !== "reason") this.round += 1;
