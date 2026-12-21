@@ -7966,3 +7966,78 @@ body.vocab-modal-open {
 /* Print Center controls meet the 44px touch minimum. */
 .tpt-tab-btn { min-height: 44px; }
 .tpt-modal-close-btn { min-width: 44px; min-height: 44px; }
+
+/* Help tools as tabs: one row, one panel open at a time (help-tabs.js). */
+.help-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0;
+}
+
+.help-tab {
+  min-block-size: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--navy);
+  border-radius: 10px 10px 0 0;
+  background: var(--blue-soft);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.help-tab:hover {
+  background: #d4e6fc;
+}
+
+.help-tab[aria-selected="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.help-tab:focus-visible {
+  outline: 3px solid #075985;
+  outline-offset: 2px;
+}
+
+.help-tabs ~ .help-panel > summary {
+  display: none;
+}
+
+.help-tabs ~ .help-panel {
+  margin: 0;
+  border: 2px solid var(--navy);
+  border-radius: 0 12px 12px 12px;
+  padding: 0;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.help-tabs ~ .help-panel:not([open]) {
+  display: none;
+}
+
+.help-tabs ~ .scratchpad-wrap[open] {
+  padding: 1rem 1.15rem;
+}
+
+.help-tabs ~ .drill-toolbox-drawer .drill-toolbox-body {
+  border-top: 0;
+}
+
+.help-tabs:not(.has-open) {
+  margin-block-end: 0.75rem;
+}
+
+.help-tabs:not(.has-open) .help-tab {
+  border-radius: 10px;
+}
+
+.help-tab-icon {
+  margin-inline-end: 0.45rem;
+}
+
+.help-tabs {
+  scroll-margin-top: 96px;
+}

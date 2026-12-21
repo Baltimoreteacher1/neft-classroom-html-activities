@@ -36,6 +36,7 @@ import { bareText, drawerSeed, extractProblem, plainProduct } from "./problem-nu
 import { clean as cleanDigits, columnSpec, verticalHtml } from "./vertical-columns.js";
 import { canMultiply, multiplyHtml, wireMultiply } from "./vertical-multiply.js";
 import { createDrillToolbox } from "./drill-toolbox.js";
+import { labelHelpTabs, wireHelpTabs } from "./help-tabs.js";
 import { StandardLongDivisionModel } from "./long-division-model.js";
 import { mountTrail } from "./trail-view.js";
 import { GAMES, mountGames } from "./games.js";
@@ -9737,6 +9738,7 @@ function applyLang() {
   toggle.lang = spanish ? "en" : "es";
   document.querySelector("#scratchpad-backgrounds")?.setAttribute("aria-label", t("Scratchpad backgrounds"));
   document.querySelector("#drill-toolbox [role='tablist']")?.setAttribute("aria-label", t("Relevant tools for this problem"));
+  labelHelpTabs();
   if (els.scratchpad)
     els.scratchpad.placeholder = t("Write a step, draw with keyboard symbols, or keep track of partial work.");
 }
@@ -10506,6 +10508,7 @@ if (drillToolbox) {
     }
   });
 }
+wireHelpTabs();
 
 els.notebook?.addEventListener("click", (event) => { // fl-teacher: Questions Log worksheet
   if (!event.target.closest("[data-print-misses]")) return;
