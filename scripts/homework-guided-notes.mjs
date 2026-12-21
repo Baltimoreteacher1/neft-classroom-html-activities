@@ -97,6 +97,7 @@ import {
 } from "./lib/homework-session-flow.mjs";
 import { renderStaticFallback } from "./lib/homework-static-fallback.mjs";
 import { renderCaregiverCopilot, renderTalkTogether } from "./lib/homework-talk.mjs";
+import { renderTradePlaces } from "./lib/homework-trade-places.mjs";
 import { renderLearnPieces, v3Of } from "./lib/homework-v3-learn.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -9076,7 +9077,7 @@ export function renderDoneTab(config = null, lessonId = "") {
     next: nextFamilyPage(lessonId),
     prereq,
     question: finishQuestion(config?.familyNotes),
-  })}${renderLearningReplayShell(config, lessonId)}${renderExplainStudio(config, lessonId)}<details class="fp-optional fp-celebrate"><summary><span class="lang-en">Certificate, photo, sign-off and badges (optional)</span><span class="lang-es" lang="es">Certificado, foto, firma e insignias (opcional)</span></summary>${inner}${renderFamilyConversationCard(config)}</details></div>`;
+  })}${renderTradePlaces(config)}${renderLearningReplayShell(config, lessonId)}${renderExplainStudio(config, lessonId)}<details class="fp-optional fp-celebrate"><summary><span class="lang-en">Certificate, photo, sign-off and badges (optional)</span><span class="lang-es" lang="es">Certificado, foto, firma e insignias (opcional)</span></summary>${inner}${renderFamilyConversationCard(config)}</details></div>`;
 }
 
 export function renderPhotoboothTab(config = null, lessonId = "") {

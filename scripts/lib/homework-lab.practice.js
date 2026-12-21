@@ -435,6 +435,22 @@ function practiceDraw() {
     drawTrail();
   });
 }
+/* ---- 6. trade places (finish page): the student judges a tip or explains a mistake; nothing is stored ---- */
+function tradeAnswer(btn) {
+  var card = btn.closest(".hw-trade__card");
+  if (!card) return;
+  var tip = btn.hasAttribute("data-trade-pick");
+  var right = tip
+    ? btn.getAttribute("data-trade-pick") === card.getAttribute("data-answer")
+    : btn.getAttribute("data-trade-reason") === "1";
+  Array.prototype.forEach.call(card.querySelectorAll("button[aria-pressed]"), function (b) {
+    b.setAttribute("aria-pressed", String(b === btn));
+  });
+  card.setAttribute("data-state", right ? "right" : "try");
+  card.querySelector("[data-ok]").hidden = !right;
+  card.querySelector("[data-miss]").hidden = right;
+}
+
 function practiceClick(e) {
   var t = e.target && e.target.closest ? e.target : null;
   if (!t) return;
@@ -476,6 +492,11 @@ function practiceClick(e) {
     var card = ideaBtn.closest(".problem-section").querySelector("[data-math-rescue] > .hw-fold");
     if (card && card.getAttribute("aria-expanded") !== "true") card.click();
     if (card) card.scrollIntoView({ block: "nearest" });
+    return;
+  }
+  var trade = t.closest("[data-trade-pick], [data-trade-reason]");
+  if (trade) {
+    tradeAnswer(trade);
     return;
   }
   var talked = t.closest("[data-talked]");
