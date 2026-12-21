@@ -11,7 +11,8 @@ export function normalizeProgram(value) {
   for (const [id, raw] of Object.entries(obj(v.lessons))) {
     const r = obj(raw);
     lessons[id] = {
-      at: Math.max(0, Number(r.at) || 0),
+      at: Math.max(0, Math.trunc(Number(r.at)) || 0),
+      tab: typeof r.tab === "string" ? r.tab : "",
       first: Object.fromEntries(
         Object.entries(obj(r.first)).map(([k, x]) => [k, x ? 1 : 0]),
       ),
@@ -26,7 +27,7 @@ export const loadProgram = () => normalizeProgram(safeJson(storage.get(PROGRAM_K
 export const saveProgram = (state) => storage.set(PROGRAM_KEY, JSON.stringify(state));
 
 export const lessonKey = (grade, lesson) => `${grade.key}:${lesson.id}`;
-const blank = () => ({ at: 0, first: {}, text: "", checks: [], done: "" });
+const blank = () => ({ at: 0, tab: "", first: {}, text: "", checks: [], done: "" });
 export const recordOf = (state, key) => state.lessons[key] || blank();
 export function patchRecord(key, patch) {
   const state = loadProgram();
@@ -40,7 +41,7 @@ export function noteFirst(key, activityId, right) {
   if (activityId in rec.first) return rec;
   return patchRecord(key, { first: { ...rec.first, [activityId]: right ? 1 : 0 } });
 }
-export const finishLesson = (key) => patchRecord(key, { done: todayISO(), at: 0 });
+export const finishLesson = (key) => patchRecord(key, { done: todayISO(), at: 0, tab: "" });
 export function rememberGrade(id) {
   const state = loadProgram();
   if (state.grade !== id) saveProgram({ ...state, grade: id });

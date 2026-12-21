@@ -584,3 +584,292 @@
     break-inside: avoid;
   }
 }
+
+/* Workshop typography and lesson navigation */
+.gp-hero,
+.gp-lesson-head {
+  color: #fff;
+  background: #17324d;
+  border: 1px solid #17324d;
+  border-radius: var(--r-xl);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.gp-hero h1,
+.gp-lesson-head h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.gp-lesson-head h1 {
+  font-size: clamp(1.8rem, 4.8vw, 3.15rem);
+}
+.gp-hero .gp-eyebrow,
+.gp-lesson-head .gp-eyebrow {
+  color: #f2c15b;
+  margin-bottom: 0.25rem;
+}
+.gp-hero .gp-lede,
+.gp-lesson-head .gp-can {
+  color: #eef5f5;
+}
+.gp-lesson-head .gp-can {
+  margin-top: 0.5rem;
+  max-width: 50ch;
+}
+.gp-lesson-head .gp-level {
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+.gp-card a {
+  border-top: 3px solid var(--room-ink);
+}
+.gp-stage {
+  padding: 0;
+}
+.gp-stage:has(> .gp-panel:first-child) {
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+}
+.gp-steps {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0.35rem;
+  gap: 0.2rem;
+  background: var(--surface-2);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+}
+.gp-steps button {
+  padding: 0.35rem 0.2rem;
+  min-width: 0;
+  min-height: 3rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.gp-steps .is-now,
+.gp-steps .is-now:hover {
+  border-color: #17324d;
+  background: #17324d;
+  color: #fff;
+}
+.gp-steps button:focus-visible,
+.gp-rounds button:focus-visible,
+.gp-compare summary:focus-visible,
+.gp-panel:focus-visible {
+  outline: 3px solid var(--focus, #16706e);
+  outline-offset: 2px;
+}
+.gp-panel {
+  min-width: 0;
+  padding: 0 clamp(0.75rem, 3vw, 1.65rem) clamp(1rem, 3vw, 1.65rem);
+}
+.gp-stage:has(> .gp-panel:first-child) .gp-panel {
+  padding: 0;
+}
+.gp-panel .gp-progress {
+  margin-block: 0.45rem 0.9rem;
+}
+.gp-rounds {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.gp-rounds button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.gp-rounds button:hover,
+.gp-rounds [aria-current="step"] {
+  border-color: var(--room-ink);
+  background: var(--room-soft);
+  color: var(--room-ink);
+}
+.gp-rounds [aria-current="step"] {
+  box-shadow: inset 0 -3px 0 var(--room-ink);
+}
+.gp-rule,
+.gp-compare,
+.gp-workshop-card {
+  background: var(--surface-2);
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+  border-inline-start: 4px solid var(--room-ink);
+  border-radius: var(--radius-md);
+}
+.gp-compare {
+  margin-top: 1rem;
+}
+.gp-compare summary {
+  min-height: 2.75rem;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gp-compare dl {
+  display: grid;
+  gap: 0.75rem;
+}
+.gp-compare dl > div {
+  display: grid;
+  grid-template-columns: minmax(7ch, 1fr) minmax(0, 3fr);
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.gp-compare dt {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.gp-compare dd {
+  margin: 0;
+}
+.gp-workshop {
+  display: grid;
+  gap: 0.85rem;
+}
+.gp-workshop-card p {
+  max-width: 58ch;
+}
+.gp-workshop-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.gp-workshop-options button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+}
+.gp-workshop-feedback {
+  padding-inline-start: 0.8rem;
+  border-inline-start: 3px solid var(--room-ink);
+}
+.gp-workbook {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.gp-workbook h2 {
+  font: 700 1.35rem Georgia, "Times New Roman", serif;
+}
+.gp-workbook p {
+  margin: 0.3rem 0 0;
+  color: var(--ink-2);
+}
+.gp-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.gp-downloads .btn {
+  min-height: 2.75rem;
+}
+@media (max-width: 42rem) {
+  .gp-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gp-steps button {
+    flex-direction: row;
+    gap: 0.3rem;
+  }
+  .gp-lesson-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gp-lesson-head > .gp-tile {
+    display: none;
+  }
+}
+@media (max-width: 23rem) {
+  .gp-steps .ico {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .gp-steps .is-now {
+    border-color: Highlight;
+  }
+}
+
+.gp-workshop-passage {
+  font: 1.25rem / 1.65 Georgia, "Times New Roman", serif;
+}
+.gp-workshop-passage mark {
+  background: #f8e4b3;
+  color: #24323f;
+  padding: 0.1em 0;
+}
+.gp-workshop-options [aria-pressed="true"] {
+  background: #17324d;
+  color: #fff;
+  border-color: #17324d;
+}
+.gp-workshop-options.is-copy {
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 52ch;
+}
+.gp-workshop-options.is-copy button {
+  justify-content: flex-start;
+  text-align: start;
+}
+.gp-workshop ul.gp-workshop-copy,
+.gp-workshop ol.gp-workshop-copy {
+  max-width: 55ch;
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+.gp-workshop-copy li {
+  padding: 0.4em 0.2em;
+  border-bottom: 1px solid var(--line);
+}
+.gp-workshop-progress progress {
+  display: block;
+  max-width: 100%;
+  accent-color: var(--room-ink);
+  margin-bottom: 0.9rem;
+}
+.gp-workshop-progress p {
+  margin-top: 0;
+}
+.gp-workshop-feedback {
+  margin-top: 0.85rem;
+}
+.gp-workshop-feedback.is-right {
+  border-color: var(--right);
+}
+.gp-workshop-feedback.is-retry {
+  border-color: #ae6414;
+}
+.gp-workshop-feedback p {
+  margin: 0.25em 0;
+}
+.gp-hero .bi-es,
+.gp-lesson-head .bi-es,
+.gp-steps .is-now .bi-es {
+  color: inherit;
+}
+.gp-hero h1,
+.gp-lesson-head h1 {
+  color: #fff;
+}
+.gp-hero h1 .bi-es,
+.gp-lesson-head h1 .bi-es {
+  color: #eef5f5;
+}

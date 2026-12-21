@@ -15,6 +15,7 @@ import {
 } from "../lang/grammar.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { announce, BASE, html, icon, raw, safeJson, storage, todayISO } from "../util.js";
+import { gradeOfSlug } from "./model.js";
 
 let I = makeI18n("en");
 let DATA = null;
@@ -24,6 +25,29 @@ const save = (state) => storage.set(GRAMMAR_KEY, JSON.stringify(state));
 const doneMap = (state) =>
   Object.fromEntries(Object.entries(state.packs).map(([n, p]) => [n, p.done]));
 const packTitle = (p) => I.TO(p.title);
+
+// Each check-in pack links to the closest Workshop lesson. Negation links to
+// contractions for don't, doesn't and didn't. The original pack covers verb order.
+const RELATED_WORKSHOP = {
+  articles: ["grade-1", "a-an-the-this"],
+  plurals: ["grade-k", "one-or-more"],
+  possessives: ["grade-3", "possessives"],
+  pronouns: ["grade-1", "pronouns"],
+  prepositions: ["grade-4", "prepositional-phrases"],
+  negation: ["grade-2", "apostrophes"],
+  questions: ["grade-1", "kinds-of-sentences"],
+};
+
+function workshopLink(pack) {
+  const related = RELATED_WORKSHOP[pack.id];
+  if (!related) return "";
+  const [grade, lesson] = related;
+  const { picker } = gradeOfSlug(grade);
+  return html`<p class="fine">
+    <a href="${BASE}/grammar/${grade}/${lesson}?grades=${picker}" data-gp-related-workshop>${I.T("Open a related Grammar Workshop lesson", "Abre una lección relacionada del Taller de gramática")}</a>
+    ${I.T("for readings, games and a downloadable workbook.", "para leer, jugar y descargar un cuaderno de práctica.")}
+  </p>`;
+}
 
 function choiceSet(name, item, pick, [attr, key], { checked = false } = {}) {
   return html`<fieldset
@@ -132,6 +156,7 @@ function packHTML(pack, state) {
     <p class="eyebrow">${I.T(`Pack ${pack.n} of 7`, `Paquete ${pack.n} de 7`)}</p>
     <h2 id="gpTitle">${packTitle(pack)}</h2>
     <p class="grammar-rule">${icon("bulb")} ${I.TO(pack.rule)}</p>
+    ${workshopLink(pack)}
     ${pack.practice.map((item, i) => {
       const pick = saved.picks[i];
       const answered = Number.isInteger(pick);

@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "e700725950c3";
+const BUILD_HASH = "27de17e10bd7";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=d26c4",
   "/access-practice-lab/home.css?v=21297",
@@ -785,7 +785,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/download/labels.js?v=7f406",
   "/access-practice-lab/src/download/menu.js?v=00cec",
   "/access-practice-lab/src/download/model.js?v=1bd1a",
-  "/access-practice-lab/src/download/mount.js?v=290af",
+  "/access-practice-lab/src/download/mount.js?v=f81d7",
   "/access-practice-lab/src/download/page.js?v=693c1",
   "/access-practice-lab/src/download/pdf.js?v=47014",
   "/access-practice-lab/src/download/print.js?v=16aed",
@@ -1103,14 +1103,17 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/grammar/art-things.js?v=22794",
   "/access-practice-lab/src/grammar/art.js?v=e7bf5",
   "/access-practice-lab/src/grammar/bits.js?v=2c238",
-  "/access-practice-lab/src/grammar/checkin.js?v=2ef26",
+  "/access-practice-lab/src/grammar/checkin.js?v=31ea1",
   "/access-practice-lab/src/grammar/drag.js?v=c02c8",
-  "/access-practice-lab/src/grammar/hub.js?v=cec66",
-  "/access-practice-lab/src/grammar/lesson.js?v=c91a2",
+  "/access-practice-lab/src/grammar/hub.js?v=9bf43",
+  "/access-practice-lab/src/grammar/lesson.js?v=d6627",
   "/access-practice-lab/src/grammar/model.js?v=687a3",
   "/access-practice-lab/src/grammar/print.js?v=a7249",
-  "/access-practice-lab/src/grammar/store.js?v=15391",
+  "/access-practice-lab/src/grammar/store.js?v=ae1dc",
   "/access-practice-lab/src/grammar/visual.js?v=9cb74",
+  "/access-practice-lab/src/grammar/workbook.js?v=c0bb4",
+  "/access-practice-lab/src/grammar/workshop-readings.js?v=283f6",
+  "/access-practice-lab/src/grammar/workshop.js?v=a114a",
   "/access-practice-lab/src/intel/bank.js?v=32d51",
   "/access-practice-lab/src/intel/book-coach.js?v=27bb2",
   "/access-practice-lab/src/intel/compare.js?v=cc5e6",

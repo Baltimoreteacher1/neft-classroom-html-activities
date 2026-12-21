@@ -1164,7 +1164,7 @@ const COVERAGE = [
   // content test runs in `test:grammar-program`; the Chromium walk (`npm run e2e:grammar-program`, `-- --all` for every lesson)
   // needs a browser, so run it by hand before shipping a change here.
   [
-    /^(access-practice-lab\/(src\/grammar\/|src\/views\/grammar\.js$|grammar-(program|activities|visual)\.css$|content\/grammar\/program\/)|tools\/access-grammar(-program(-e2e)?)?(\.test)?\.mjs$)/,
+    /^(access-practice-lab\/(src\/grammar\/|src\/views\/grammar\.js$|grammar-(program|activities|visual)\.css$|content\/grammar\/program\/|grammar-workbooks\/)|tools\/access-grammar(-program(-e2e)?|-workbooks)?(\.test)?\.mjs$)/,
     [
       "test:grammar-program",
       "validate:js-syntax",

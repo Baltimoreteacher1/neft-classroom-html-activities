@@ -31,11 +31,11 @@ function startHTML(I, grade, state) {
   return html`<section class="gp-start" aria-labelledby="gpStartH">
     <span class="gp-tile" aria-hidden="true">${open.e}</span>
     <div>
-      <p class="gp-eyebrow">${rec.at ? I.T("Keep going", "Sigue") : I.T("Start here", "Empieza aquí")}</p>
+      <p class="gp-eyebrow">${(rec.at || rec.tab) ? I.T("Keep going", "Sigue") : I.T("Start here", "Empieza aquí")}</p>
       <h2 id="gpStartH">${I.T(open.t[0], open.t[1])}</h2>
       <p>${I.T(open.can[0], open.can[1])}</p>
     </div>
-    <a class="btn btn-primary" href="${lessonHref(grade, open)}">${rec.at ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a>
+    <a class="btn btn-primary" href="${lessonHref(grade, open)}">${(rec.at || rec.tab) ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} ${icon("arrow-right")}</a>
   </section>`;
 }
 
@@ -43,7 +43,7 @@ function cardHTML(I, grade, lesson, n, state) {
   const rec = recordOf(state, lessonKey(grade, lesson));
   const status = rec.done
     ? html`<span class="gp-card-done">${icon("check")} ${I.T("Finished", "Terminada")}</span>`
-    : rec.at
+    : rec.at || rec.tab
       ? html`<span class="gp-card-now">${I.T("In progress", "En progreso")}</span>`
       : "";
   return html`<li class="gp-card ${rec.done ? "is-done" : ""}">
@@ -60,8 +60,8 @@ function aboutHTML(I, grade) {
   return html`<section class="gp-about" id="grammar-about" data-fold aria-labelledby="gpAboutH">
     <h2 id="gpAboutH">${I.T("For teachers and families", "Para docentes y familias")}</h2>
     <p>${I.T(
-      "Each lesson has four steps: learn, try it, practice and write. Plan 15 to 20 minutes, or split it over two days. The program follows the Common Core Language standards, eight lessons per grade. Where a grade has few new grammar standards, a lesson reviews a hard one from an earlier grade.",
-      "Cada lección tiene cuatro pasos: aprender, intentar, practicar y escribir. Planea de 15 a 20 minutos, o divídela en dos días. El programa sigue los estándares de lenguaje Common Core, ocho lecciones por grado. Cuando un grado tiene pocos estándares nuevos de gramática, una lección repasa uno difícil de un grado anterior.",
+      "Open any lesson to teach the rule, explore sentence changes and read for examples. Students can practice, play a review game and write independently. Each lesson includes a printable PDF and an editable Word workbook. The program follows Common Core Language standards, with eight lessons per grade.",
+      "Abre cualquier lección para enseñar la regla, explorar cambios en las oraciones y leer ejemplos. Los estudiantes pueden practicar, jugar para repasar y escribir de forma independiente. Cada lección incluye un cuaderno en PDF para imprimir y otro editable en Word. El programa sigue los estándares de lenguaje Common Core, con ocho lecciones por grado.",
     )}</p>
     <ul>
       <li>${I.T("Support: Starter keeps fewer choices on screen. Core adds typing. Stretch hides the sentence frames until the student asks.", "Apoyo: Inicial muestra menos opciones. Intermedio pide escribir. Avanzado oculta los marcos de oración hasta que el estudiante los pide.")}</li>
@@ -93,7 +93,7 @@ export function hubHTML(I, grade, state) {
         <div>
           <p class="gp-eyebrow">${icon("writing")} ${I.T("Writing", "Escritura")}</p>
           <h1 tabindex="-1">${I.T("Grammar", "Gramática")}</h1>
-          <p class="gp-lede">${I.T("Learn to build strong sentences. First, see how it works. Next, practice. Then write your own.", "Aprende a armar buenas oraciones. Primero, mira cómo funciona. Luego, practica. Después, escribe la tuya.")}</p>
+          <p class="gp-lede">${I.T("Explore how English sentences work, then use what you learn in your own writing.", "Explora cómo funcionan las oraciones en inglés y usa lo que aprendas en tus propios textos.")}</p>
         </div>
         ${gradesHTML(I, grade)}
       </header>

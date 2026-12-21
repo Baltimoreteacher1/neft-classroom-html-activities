@@ -1,4 +1,4 @@
-// The grammar lesson player and the mixed review: Learn → Try it → Practice → Write, one screen at a time.
+// The grammar workshop and mixed review share the lesson activity player.
 // The stage redraws itself, so an answer never reloads the page around it. Progress lives in src/grammar/store.js.
 import { levelPickerHTML, readLevel, saveLevel } from "../../../shared/activity-tools/level.js";
 import { activityProgressHTML, announceFeedback, feedbackPanelHTML, wireHintLadders } from "../activity-kit.js";
@@ -10,6 +10,7 @@ import { en, hearHTML, starsHTML } from "./bits.js";
 import { wireDrag } from "./drag.js";
 import { flipRows, isEarlyGrade, parseRich, reviewSet, ROLES, roundsOf, writingChecks } from "./model.js";
 import { printLesson } from "./print.js";
+import { workshopAction, workshopHTML } from "./workshop.js";
 import { finishLesson, lessonKey, loadProgram, missesIn, noteFirst, patchRecord, recordOf } from "./store.js";
 
 let I = null;
@@ -23,10 +24,23 @@ export const reviewHref = (g) => `${BASE}/grammar/grade-${g.id}/review?grades=${
 
 const STEPS = [
   ["learn", ["Learn", "Aprende"], "bulb"],
-  ["try", ["Try it", "Inténtalo"], "play"],
+  ["explore", ["Explore", "Explora"], "search"],
+  ["read", ["Read", "Lee"], "book"],
   ["practice", ["Practice", "Practica"], "grid"],
+  ["game", ["Game", "Juego"], "play"],
   ["write", ["Write", "Escribe"], "writing"],
 ];
+const WORKSHOP = ["explore", "read", "game"];
+const PRACTICE = {
+  scene: ["Match the picture", "Relaciona la imagen"],
+  tap: ["Find the words", "Encuentra las palabras"],
+  sort: ["Sort", "Clasifica"],
+  make: ["Change a sentence", "Cambia una oración"],
+  build: ["Build a sentence", "Arma una oración"],
+  pick: ["Choose", "Elige"],
+  mark: ["Punctuate", "Pon los signos"],
+  fix: ["Edit", "Corrige"],
+};
 const screensOf = (lesson) => [
   { step: "learn", type: "learn", id: "learn" },
   ...roundsOf(lesson),
@@ -35,6 +49,7 @@ const screensOf = (lesson) => [
 const level = () => readLevel() || "l3_4";
 const opts = () => ({ level: level(), early: isEarlyGrade(run.grade) });
 const here = () => run.screens[run.at];
+const activeTab = () => run.tab || (run.done ? "write" : PRACTICE[here().type] ? "practice" : here().step);
 const openNow = () => openItem(here(), stateOf);
 const stateOf = (id) => (run.states[id] ||= freshState(`${run.seed}:${id}`));
 
@@ -47,6 +62,8 @@ function start(grade, lesson, kind) {
   if (kind === "review") return newReview();
   run.screens = screensOf(lesson);
   run.at = Math.min(rec.at, run.screens.length - 1);
+  run.tab = WORKSHOP.includes(rec.tab) ? rec.tab : "";
+  run.workshop = { read: {}, game: {} };
 }
 function newReview() {
   const state = loadProgram();
@@ -68,9 +85,6 @@ export const richHTML = (text) =>
   })}`;
 
 function learnHTML(lesson) {
-  const rows = flipRows(lesson);
-  const n = lesson.flip.l.length;
-  const at = run.flip % n;
   const bridge = html`<p>${I.T(lesson.home[0], lesson.home[1])}</p>`;
   return html`<div class="gp-learn">
     <section class="gp-rule" aria-labelledby="gpStageH">
@@ -81,16 +95,6 @@ function learnHTML(lesson) {
       <h3 id="gpShowH">${I.T("See it in a sentence", "Míralo en una oración")}</h3>
       <ul>
         ${lesson.show.map((s) => html`<li>${hearHTML(I, s)}<p lang="en">${richHTML(s)}</p></li>`)}
-      </ul>
-    </section>
-    <section class="gp-machine" aria-labelledby="gpFlipH">
-      <h3 id="gpFlipH">${I.T("Change it", "Cámbialo")}</h3>
-      <p class="gp-note">${I.T("Tap each button. Watch the words change.", "Toca cada botón. Mira cómo cambian las palabras.")}</p>
-      <div class="gp-switch" role="group" aria-label="${I.S("Change the words", "Cambiar las palabras")}">
-        ${lesson.flip.l.map((l, i) => html`<button type="button" class="${i === at ? "is-on" : ""}" data-gp-flip="${i}" aria-pressed="${i === at}">${I.T(l[0], l[1])}</button>`)}
-      </div>
-      <ul class="gp-flips">
-        ${rows.map((r) => html`<li>${hearHTML(I, r[at])}<p>${starsHTML(r[at])}</p></li>`)}
       </ul>
     </section>
     <section class="gp-oops" aria-labelledby="gpOopsH">
@@ -110,7 +114,35 @@ function learnHTML(lesson) {
         ? html`<details class="gp-bridge"><summary>${icon("language")} ${I.T("If you speak Spanish", "Si hablas español")}</summary>${bridge}</details>`
         : html`<section class="gp-bridge"><h3>${icon("language")} ${I.T("If you speak Spanish", "Si hablas español")}</h3>${bridge}</section>`
     }
-    <p class="gp-go"><button type="button" class="btn btn-primary" data-gp-next>${I.T("Try it", "Inténtalo")} ${icon("arrow-right")}</button></p>
+    <p class="gp-go"><button type="button" class="btn btn-primary" data-gp-open="explore">${I.T("Explore the examples", "Explora los ejemplos")} ${icon("arrow-right")}</button></p>
+  </div>`;
+}
+
+function exploreHTML(lesson) {
+  const rows = flipRows(lesson);
+  const at = run.flip % lesson.flip.l.length;
+  const compare = at === 0 ? 1 : 0;
+  const label = lesson.flip.l[compare];
+  return html`<div class="gp-explore">
+    <section class="gp-machine" aria-labelledby="gpStageH">
+      <h2 id="gpStageH" tabindex="-1">${I.T("Change it", "Cámbialo")}</h2>
+      <p class="gp-note">${I.T("Tap each button. Watch the words change.", "Toca cada botón. Mira cómo cambian las palabras.")}</p>
+      <div class="gp-switch" role="group" aria-label="${I.S("Change the words", "Cambiar las palabras")}">
+        ${lesson.flip.l.map((l, i) => html`<button type="button" class="${i === at ? "is-on" : ""}" data-gp-flip="${i}" aria-pressed="${i === at}">${I.T(l[0], l[1])}</button>`)}
+      </div>
+      <ul class="gp-flips">
+        ${rows.map((r) => html`<li>${hearHTML(I, r[at])}<p>${starsHTML(r[at])}</p></li>`)}
+      </ul>
+    </section>
+    <details class="gp-compare">
+      <summary>${I.T("Compare two versions", "Compara dos versiones")}</summary>
+      <p>${I.T("Read each pair aloud. What changed? What stayed the same?", "Lee cada par en voz alta. ¿Qué cambió? ¿Qué quedó igual?")}</p>
+      <dl>${rows.map((r) => html`<div>
+        <dt>${I.T(...lesson.flip.l[at])}</dt><dd>${starsHTML(r[at])}</dd>
+        <dt>${I.T(...label)}</dt><dd>${starsHTML(r[compare])}</dd>
+      </div>`)}</dl>
+    </details>
+    <p class="gp-go"><button type="button" class="btn btn-primary" data-gp-open="read">${I.T("Read closely", "Lee con atención")} ${icon("arrow-right")}</button></p>
   </div>`;
 }
 
@@ -122,6 +154,7 @@ function writeHTML(lesson) {
   const fb = run.write.fb;
   return html`<div class="gp-write">
     <h2 id="gpStageH" tabindex="-1">${I.T("Your turn to write", "Te toca escribir")}</h2>
+    <p class="gp-note">${I.T("Your draft saves on this device.", "Tu borrador se guarda en este dispositivo.")}</p>
     <p class="gp-dir"><span>${I.T(w.p[0], w.p[1])}</span> ${hearHTML(I, w.p[0], { cls: "is-soft" })}</p>
     ${
       open
@@ -143,7 +176,11 @@ function writeHTML(lesson) {
       fb
         ? feedbackPanelHTML(I, {
             status: fb.ok ? "right" : "notyet",
-            title: fb.ok ? I.T("Your sentence is ready to share", "Tu oración está lista para compartir") : I.T("Look at it one more time", "Míralo una vez más"),
+            title: fb.spoken
+              ? I.T("Compare with the example", "Compara con el ejemplo")
+              : fb.ok
+                ? I.T("The basic writing checks passed", "Tu texto pasó la revisión básica")
+                : I.T("Look at it one more time", "Míralo una vez más"),
             why: fb.ok
               ? I.T("Now read the example. Then check your own work.", "Ahora lee el ejemplo. Luego revisa tu trabajo.")
               : html`<span class="gp-tolist">${fb.todo.map((t) => html`<span>${I.T(t[0], t[1])}</span>`)}</span>`,
@@ -195,17 +232,25 @@ function doneHTML() {
 // ── stage ──────────────────────────────────────────────────────────────────
 function stepsHTML() {
   if (run.kind === "review") return "";
-  const now = run.done ? "" : here().step;
-  const order = STEPS.map((s) => s[0]);
-  return html`<ol class="gp-steps" aria-label="${I.S("Lesson steps", "Pasos de la lección")}">
-    ${STEPS.map(([id, name, ic], i) => {
-      const past = run.done || order.indexOf(now) > i;
-      return html`<li><button type="button" class="${id === now ? "is-now" : past ? "is-past" : ""}" data-gp-step="${id}" ${id === now ? html`aria-current="step"` : ""}>${icon(past ? "check" : ic)}<span>${I.T(name[0], name[1])}</span></button></li>`;
-    })}
-  </ol>`;
+  const now = activeTab();
+  return html`<div class="gp-steps" role="tablist" aria-label="${I.S("Lesson sections", "Secciones de la lección")}">
+    ${STEPS.map(([id, name, ic]) => html`<button type="button" role="tab" id="gp-tab-${id}" class="${id === now ? "is-now" : ""}"
+      data-gp-step="${id}" aria-controls="gpPanel" aria-selected="${id === now}" tabindex="${id === now ? 0 : -1}">
+      ${icon(ic)}<span>${I.T(name[0], name[1])}</span></button>`)}
+  </div>`;
+}
+
+function practiceNavHTML(acts) {
+  return html`<nav class="gp-rounds" aria-label="${I.S("Practice activities", "Actividades de práctica")}">
+    ${acts.map((r) => html`<button type="button" data-gp-round="${r.id}" ${r === here() ? html`aria-current="step"` : ""}>
+      ${I.T(...PRACTICE[r.type])}</button>`)}
+  </nav>`;
 }
 function bodyHTML() {
   if (run.done) return doneHTML();
+  if (run.tab === "explore") return exploreHTML(run.lesson);
+  if (run.tab) return html`${workshopHTML(I, run.lesson, run.tab, run.workshop[run.tab])}
+    ${run.tab === "read" ? html`<p class="gp-go"><button type="button" class="btn btn-primary" data-gp-open="practice">${I.T("Start practice", "Empieza a practicar")} ${icon("arrow-right")}</button></p>` : ""}`;
   const s = here();
   if (s.type === "learn") return learnHTML(run.lesson);
   if (s.type === "write") return writeHTML(run.lesson);
@@ -214,10 +259,15 @@ function bodyHTML() {
 function stageHTML() {
   const acts = run.screens.filter((s) => s.type !== "learn" && s.type !== "write");
   const n = acts.indexOf(here()) + 1;
+  const review = run.kind === "review";
+  const tab = review ? "" : activeTab();
   return html`${stepsHTML()}
-    ${!run.done && n ? html`<div class="gp-progress">${activityProgressHTML(I, n, acts.length, { label: I.S(`Activity ${n} of ${acts.length}`, `Actividad ${n} de ${acts.length}`) })}
-      ${run.at > 0 ? html`<button type="button" class="btn small ghost" data-gp-back>${icon("arrow-left")} ${I.T("Back", "Atrás")}</button>` : ""}</div>` : ""}
-    <div class="gp-body">${bodyHTML()}</div>`;
+    <div class="gp-panel" id="gpPanel" ${review ? "" : html`role="tabpanel" aria-labelledby="gp-tab-${tab}" tabindex="0"`}>
+      ${tab === "practice" ? practiceNavHTML(acts) : ""}
+      ${!run.done && !run.tab && n ? html`<div class="gp-progress">${activityProgressHTML(I, n, acts.length, { label: I.S(`Activity ${n} of ${acts.length}`, `Actividad ${n} de ${acts.length}`) })}
+        ${run.at > 0 ? html`<button type="button" class="btn small ghost" data-gp-back>${icon("arrow-left")} ${I.T("Back", "Atrás")}</button>` : ""}</div>` : ""}
+      <div class="gp-body">${bodyHTML()}</div>
+    </div>`;
 }
 
 function draw(focus = "") {
@@ -227,12 +277,28 @@ function draw(focus = "") {
   const el = focus && stage.querySelector(focus);
   if (el) el.focus({ preventScroll: focus !== "#gpStageH" });
 }
-function go(at) {
+function go(at, focusTab = false) {
+  run.tab = "";
   run.at = Math.max(0, Math.min(run.screens.length - 1, at));
   run.done = false;
-  if (run.kind === "lesson") patchRecord(run.key, { at: run.at });
-  draw("#gpStageH");
-  stage.scrollIntoView({ block: "start", behavior: "auto" });
+  if (run.kind === "lesson") patchRecord(run.key, { at: run.at, tab: "" });
+  draw(focusTab ? `#gp-tab-${activeTab()}` : "#gpStageH");
+  if (!focusTab) stage.scrollIntoView({ block: "start", behavior: "auto" });
+}
+function openTab(id, focusTab = false) {
+  if (WORKSHOP.includes(id)) {
+    run.tab = id;
+    run.done = false;
+    patchRecord(run.key, { tab: id });
+    draw(focusTab ? `#gp-tab-${id}` : "#gpStageH");
+    if (!focusTab) stage.scrollIntoView({ block: "start", behavior: "auto" });
+    return;
+  }
+  const matches = (s) => id === "practice" ? Boolean(PRACTICE[s.type]) : s.step === id;
+  if (!run.tab && !run.done && matches(here())) return;
+  // Keep the same round when coming back from a supplemental panel.
+  const resume = matches(here()) ? run.at : run.screens.findIndex((s) => matches(s) && s.items?.some((a) => !run.states[a.id]?.over));
+  go(resume >= 0 ? resume : run.screens.findIndex(matches), focusTab);
 }
 function finish() {
   run.done = true;
@@ -266,8 +332,20 @@ export function lessonPageHTML(i18n, grade, lesson, kind) {
         <div class="gp-level" data-gp-level>${raw(levelMarkup())}</div>
       </header>
       <div class="gp-stage" id="gpStage">${raw(rawText(stageHTML()))}</div>
-      ${review ? "" : html`<p class="gp-foot no-print"><button type="button" class="btn" data-gp-print>${icon("print")} ${I.T("Print a practice page", "Imprimir una hoja de práctica")}</button></p>`}
+      ${review ? "" : workbookHTML(grade, lesson)}
     </article>`;
+}
+function workbookHTML(grade, lesson) {
+  const path = `${BASE}/grammar-workbooks/grade-${grade.id}/${lesson.id}`;
+  return html`<aside class="gp-workbook no-print" data-page-downloads aria-labelledby="gpWorkbookH">
+    <div><h2 id="gpWorkbookH">${I.T("Student workbook", "Cuaderno de práctica")}</h2>
+      <p>${I.T("Review the rule, practice your skill, and write on your own.", "Repasa la regla, practica y escribe por tu cuenta.")}</p></div>
+    <div class="gp-downloads">
+      <a class="btn" href="${path}.pdf" download>${I.T("Download PDF", "Descargar PDF")}</a>
+      <a class="btn" href="${path}.docx" download>${I.T("Editable Word", "Word editable")}</a>
+      <button type="button" class="btn" data-gp-print>${icon("print")} ${I.T("Print practice", "Imprimir práctica")}</button>
+    </div>
+  </aside>`;
 }
 const levelMarkup = () => levelPickerHTML(level(), (a, b) => toHtml(I.T(a, b)));
 
@@ -278,6 +356,29 @@ export function mountLesson(root, c) {
   stage.classList.toggle("is-early", isEarlyGrade(run.grade));
   wireHintLadders(stage.parentElement, I);
   wireDrag(stage);
+  stage.addEventListener("keydown", (event) => {
+    const button = event.target.closest("[data-gp-step]");
+    if (!button) return;
+    const index = STEPS.findIndex(([id]) => id === button.dataset.gpStep);
+    const last = STEPS.length - 1;
+    const to = { Home: 0, End: last, ArrowLeft: (index + last) % STEPS.length, ArrowRight: (index + 1) % STEPS.length }[event.key];
+    if (!Number.isInteger(to)) return;
+    event.preventDefault();
+    stage.querySelector(`#gp-tab-${STEPS[to][0]}`).focus();
+  });
+  stage.addEventListener("focusout", (event) => {
+    const list = event.target.closest('[role="tablist"]');
+    if (list && !list.contains(event.relatedTarget)) {
+      for (const button of list.querySelectorAll('[role="tab"]')) {
+        button.tabIndex = button.getAttribute("aria-selected") === "true" ? 0 : -1;
+      }
+    }
+  });
+  stage.addEventListener("focusin", (event) => {
+    const tab = event.target.closest("[data-gp-step]");
+    if (!tab) return;
+    for (const button of tab.parentElement.querySelectorAll("[data-gp-step]")) button.tabIndex = button === tab ? 0 : -1;
+  });
   stage.addEventListener("ak:hint-used", (e) => {
     stateOf(openNow().id).hints = e.detail.used;
   });
@@ -376,7 +477,7 @@ function checkWriting() {
   if (!c.end && !run.lesson.write.letter) todo.push(["End with a period, a question mark or an exclamation mark.", "Termina con punto, signo de pregunta o de exclamación."]);
   run.write.fb = { ok: !todo.length, todo };
   draw(".gp-write .ak-feedback");
-  announce(todo.length ? todo.map((t) => I.S(t[0], t[1])).join(" ") : I.S("Your sentence is ready to share.", "Tu oración está lista para compartir."), { toast: false });
+  announce(todo.length ? todo.map((t) => I.S(t[0], t[1])).join(" ") : I.S("The basic writing checks passed.", "Tu texto pasó la revisión básica."), { toast: false });
   stage.querySelector("[data-gp-write-check]")?.focus({ preventScroll: true });
 }
 
@@ -401,8 +502,19 @@ export function onLessonClick(e) {
     draw(`[data-gp-flip="${run.flip}"]`);
     announce([...stage.querySelectorAll(".gp-flips p")].map((p) => p.textContent).join(". "), { toast: false });
   } else if ("gpStep" in d) {
-    const to = run.screens.findIndex((s) => s.step === d.gpStep && !(s.items || [s]).every((a) => run.states[a.id]?.over));
-    go(to >= 0 ? to : run.screens.findIndex((s) => s.step === d.gpStep));
+    openTab(d.gpStep, true);
+  } else if ("gpOpen" in d) {
+    openTab(d.gpOpen);
+  } else if ("gpRound" in d) {
+    go(run.screens.findIndex((s) => s.id === d.gpRound));
+  } else if ("gpWorkshop" in d && run.workshop?.[run.tab]) {
+    const response = workshopAction(I, run.lesson, run.tab, run.workshop[run.tab], b);
+    if (!response) return false;
+    draw(response.focus || "#gpStageH");
+    if (response.focus === "#gpCopyHeading" || response.focus === "#gpStageH") {
+      stage.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+    if (response.message) announce(response.message, { toast: false });
   } else if ("gpNext" in d) run.at + 1 < run.screens.length ? go(run.at + 1) : finish();
   else if ("gpBack" in d) go(run.at - 1);
   else if ("gpFrame" in d) insertText(`${run.write.text.trim() ? " " : ""}${run.lesson.write.f[Number(d.gpFrame)].replace(/___/g, "____")}`);
@@ -412,7 +524,7 @@ export function onLessonClick(e) {
     draw("[data-gp-frame]");
   } else if ("gpWriteCheck" in d) checkWriting();
   else if ("gpSaid" in d) {
-    run.write.fb = { ok: true, todo: [] };
+    run.write.fb = { ok: true, spoken: true, todo: [] };
     draw("[data-gp-finish]");
   } else if ("gpFinish" in d) finish();
   else if ("gpAgain" in d) {
@@ -423,7 +535,7 @@ export function onLessonClick(e) {
       run.write.fb = null;
     }
     go(run.kind === "review" ? 0 : 1);
-  } else return answer(b);
+  } else return run.tab ? false : answer(b);
   return true;
 }
 export function onLessonInput(e) {

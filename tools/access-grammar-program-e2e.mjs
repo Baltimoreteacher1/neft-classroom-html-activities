@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import * as m from "../access-practice-lab/src/grammar/model.js";
+import { readingOf } from "../access-practice-lab/src/grammar/workshop.js";
 import { serveAccess } from "./lib/access-serve.mjs";
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
@@ -39,6 +40,9 @@ const open = async (path, { width = 1280, lang = "en", level = "l3_4" } = {}) =>
   return page;
 };
 const axe = async (page, at) => {
+  // Start each document audit at a consistent scroll position. The sticky site
+  // header can intersect a sliver of any control during a scroll.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.evaluate(AXE);
   const bad = await page.evaluate(async () =>
     (
@@ -120,11 +124,83 @@ async function solve(page, lesson, id, key, last = true) {
 async function solveRound(page, lesson, round, key) {
   for (const a of round.items) await solve(page, lesson, a.id, key, a === round.items.at(-1));
 }
+async function playWorkshop(page, lesson, { key, check }) {
+  const tab = (id) => `#gp-tab-${id}`;
+  const option = (id) => `[data-gp-workshop="${id}"]`;
+  if (key) {
+    await page.focus(tab("learn"));
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "gp-tab-explore");
+    assert.equal(await page.getAttribute(tab("learn"), "aria-selected"), "true");
+    await page.keyboard.press("Enter");
+  } else await page.click(".gp-learn [data-gp-open=explore]");
+  assert.equal(await page.getAttribute("#gpPanel", "aria-labelledby"), "gp-tab-explore");
+  for (const i of lesson.flip.l.keys()) await press(page, `[data-gp-flip="${i}"]`, key);
+  await press(page, ".gp-compare summary", key);
+  assert.equal(await page.locator(".gp-compare[open] dd").count(), lesson.flip.r.length * 2);
+  if (check) await axe(page, "explore");
+  await press(page, "[data-gp-open=read]", key);
+  if (check) {
+    await page.reload();
+    await page.waitForSelector("#gpPanel[aria-labelledby=gp-tab-read]");
+    await axe(page, "read");
+    await noOverflow(page, "read");
+    await press(page, option("read-check"), key);
+    await page.waitForSelector(".gp-workshop-feedback.is-retry");
+  }
+  const { words } = readingOf(lesson);
+  for (const [index, word] of words.entries()) {
+    if (word.on) await press(page, option(`word-${index}`), key);
+  }
+  await press(page, option("read-check"), key);
+  await page.waitForSelector(".gp-workshop-feedback.is-right");
+  if (key) {
+    await page.focus(tab("read"));
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+  } else await page.click(tab("game"));
+  if (check) {
+    await axe(page, "game");
+    await noOverflow(page, "game");
+    await page.locator("[data-gp-workshop^=edit-]:not([data-gp-workshop=edit-0])").first().click();
+    await page.waitForSelector(".gp-workshop-feedback.is-retry");
+  }
+  for (const _ of lesson.pick) {
+    await press(page, option("edit-0"), key);
+    await press(page, option("game-next"), key);
+  }
+  assert.equal(await page.locator(".gp-workshop-copy li").count(), lesson.pick.length);
+  await press(page, option("game-replay"), key);
+  assert.equal(await page.locator(".gp-workshop-progress progress").getAttribute("value"), "0");
+  if (check) await axe(page, "game replay");
+  await page.click(tab("practice"));
+}
+
 async function play(page, g, lesson, { key = false, check = false } = {}) {
   const at = `${g.key}/${lesson.id}`;
-  if (check) await axe(page, `${at} learn`);
-  for (const i of lesson.flip.l.keys()) await press(page, `[data-gp-flip="${i}"]`, key);
-  await press(page, ".gp-learn [data-gp-next]", key);
+  if (check) {
+    await axe(page, `${at} learn`);
+    assert.equal(
+      await page.locator(".dl-page").count(),
+      0,
+      `${at}: use the lesson's own workbook shelf`,
+    );
+    for (const ext of ["pdf", "docx"]) {
+      const href = await page.locator(`.gp-workbook a[href$=".${ext}"]`).getAttribute("href");
+      const file = await page.request.get(
+        href.startsWith("/") ? new URL(href, page.url()).href : href,
+      );
+      assert.equal(file.status(), 200, `${at}: ${ext} download`);
+      const magic = ext === "pdf" ? "%PDF-" : "PK";
+      assert.equal(
+        (await file.body()).subarray(0, magic.length).toString(),
+        magic,
+        `${at}: ${ext} payload`,
+      );
+    }
+  }
+  await playWorkshop(page, lesson, { key, check });
   for (const r of m.roundsOf(lesson)) {
     assert.equal(await page.getAttribute("[data-ga]", "data-ga"), r.items[0].id, at);
     if (check) await axe(page, `${at} ${r.id}`);
@@ -198,11 +274,7 @@ try {
       const page = await open(`grammar/grade-4/${lesson.id}?grades=4-5`);
       await page.click('[data-gp-step="practice"]');
       const rounds = m.roundsOf(lesson);
-      for (const r of rounds.slice(rounds.findIndex((x) => x.step === "practice"))) {
-        if (r.type === "pick") break;
-        await solveRound(page, lesson, r);
-        await page.click("[data-gp-next]");
-      }
+      await page.click('[data-gp-round="r-pick"]');
       const picks = rounds.find((r) => r.type === "pick").items;
       await page.click('[data-ga-pick="1"]');
       assert.equal(
@@ -261,7 +333,7 @@ try {
         await page.mouse.up();
         await page.waitForTimeout(20);
       };
-      await page.click(".gp-learn [data-gp-next]");
+      await page.click("#gp-tab-practice");
       for (const r of m.roundsOf(lesson)) {
         for (const a of r.items) {
           if (a.type === "sort") {
