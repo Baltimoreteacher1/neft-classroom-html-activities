@@ -4,6 +4,9 @@
       problem fixed after a miss is marked as fixed and never as a failure.
    2. "How sure are you?": an optional tap before checking, and one sentence back afterwards. Nothing is stored or sent.
    3. Calmer mistakes: the tutor and the extra help stay folded until someone opens them.
+   4. A next step that follows the confidence tap: after a miss, one button opens the folded idea; after a right answer
+      the student wasn't sure about, tap how they decided.
+   5. "Grown-up's turn": once a problem is solved, one question a grown-up can ask with no math knowledge. Nothing is stored.
    Plain ES5 like the rest of the page. */
 var P = { missed: {}, sure: {}, queued: false };
 
@@ -236,7 +239,147 @@ function sureReply(s, right) {
   }
   var words = value && SURE_REPLY[value + (right ? "-right" : "-wrong")];
   line.innerHTML = words ? practiceBi(words[0], words[1]) : "";
+  var old = body.querySelector(":scope > .hw-sure-next");
+  if (old) old.parentNode.removeChild(old);
+  if (words) {
+    var next = sureNext(s, value, right);
+    if (next) line.insertAdjacentElement("afterend", next);
+  }
   setSure(s, null);
+}
+
+/* ---- 4. a next step that follows the confidence tap ---- */
+var WHY = [
+  [
+    "I drew or modeled it",
+    "Lo dibujé o lo modelé",
+    "A picture or model is a strong way to test an idea.",
+    "Un dibujo o modelo es una buena manera de probar una idea.",
+  ],
+  [
+    "I used a rule I remembered",
+    "Usé una regla que recordaba",
+    "A rule you remember is a tool you can use again.",
+    "Una regla que recuerdas es una herramienta que puedes volver a usar.",
+  ],
+  [
+    "I checked it a second way",
+    "Lo comprobé de otra manera",
+    "Checking a second way is what careful mathematicians do.",
+    "Comprobar de una segunda manera es lo que hacen los matemáticos cuidadosos.",
+  ],
+  [
+    "I made a good estimate",
+    "Hice una buena estimación",
+    "An estimate is a real strategy. Next time, say what it was based on.",
+    "Una estimación es una estrategia real. La próxima vez, di en qué se basó.",
+  ],
+];
+function sureNext(s, value, right) {
+  var box = document.createElement("div");
+  box.className = "hw-sure-next";
+  if (right && value === "no") {
+    var html =
+      '<p class="hw-sure-next__q" id="hw_why_' +
+      problemKey(s) +
+      '">' +
+      practiceBi("How did you decide?", "¿Cómo lo decidiste?") +
+      '</p><div class="hw-sure-next__row" role="group" aria-labelledby="hw_why_' +
+      problemKey(s) +
+      '">';
+    WHY.forEach(function (w, i) {
+      html +=
+        '<button type="button" data-why="' +
+        i +
+        '" aria-pressed="false">' +
+        practiceBi(w[0], w[1]) +
+        "</button>";
+    });
+    box.innerHTML = html + '</div><p class="hw-sure-next__out" role="status"></p>';
+    return box;
+  }
+  var idea = s.querySelector("[data-math-rescue]");
+  var hint = s.querySelector("details[data-coach-levels]");
+  var pick =
+    value === "no" ? (hint ? "hint" : idea ? "idea" : "") : idea ? "idea" : hint ? "hint" : "";
+  if (!right && pick) {
+    box.innerHTML =
+      '<button type="button" data-open-' +
+      pick +
+      ">" +
+      (pick === "hint"
+        ? practiceBi("Open a hint", "Abrir una pista")
+        : practiceBi("Open a similar idea", "Abrir una idea parecida")) +
+      "</button>";
+    return box;
+  }
+  return null;
+}
+
+/* ---- 5. grown-up's turn ---- */
+var TURN = [
+  [
+    "Where did you start, and why?",
+    "¿Por dónde empezaste y por qué?",
+    "Any first step, even a guess.",
+    "Cualquier primer paso, aunque sea una prueba.",
+  ],
+  [
+    "Can you show me how you did it?",
+    "¿Puedes mostrarme cómo lo hiciste?",
+    "A drawing, objects, or numbers they point to.",
+    "Un dibujo, objetos o números que señale.",
+  ],
+  [
+    "What would you tell a friend who got stuck?",
+    "¿Qué le dirías a un amigo que se atascó?",
+    "One clear tip in their own words.",
+    "Un consejo claro con sus propias palabras.",
+  ],
+  [
+    "How could we check that this makes sense?",
+    "¿Cómo podemos comprobar que tiene sentido?",
+    "Estimating, working backward, or trying another way.",
+    "Estimar, trabajar al revés o probar de otra manera.",
+  ],
+  [
+    "What was the trickiest part?",
+    "¿Qué fue lo más difícil?",
+    "Naming a spot, even loosely.",
+    "Señalar un punto, aunque sea con poca precisión.",
+  ],
+  [
+    "Where could we see this at home?",
+    "¿Dónde podríamos ver esto en casa?",
+    "A real example, even a rough one.",
+    "Un ejemplo real, aunque sea aproximado.",
+  ],
+];
+var TURN_FIXED = [
+  "What changed when you tried again?",
+  "¿Qué cambió cuando lo intentaste otra vez?",
+  "Noticing a step they fixed.",
+  "Notar un paso que corrigieron.",
+];
+function addTurn(s, at) {
+  if (s.querySelector(".hw-turn") || s.getAttribute("data-problem-type") === "open-response")
+    return;
+  var body = s.querySelector(":scope > .problem-body");
+  if (!body) return;
+  var t = P.missed[problemKey(s)] ? TURN_FIXED : TURN[at % TURN.length];
+  var card = document.createElement("div");
+  card.className = "hw-turn";
+  card.innerHTML =
+    '<p class="hw-turn__tag">' +
+    practiceBi("Grown-up’s turn", "Turno del adulto") +
+    '</p><p class="hw-turn__ask">' +
+    practiceBi("Ask: “" + t[0] + "”", "Pregunta: «" + t[1] + "»") +
+    '</p><p class="hw-turn__hear">' +
+    practiceBi("Listen for: " + t[2], "Escucha: " + t[3]) +
+    '</p><button type="button" data-talked aria-pressed="false">' +
+    practiceBi("We talked it through", "Lo conversamos") +
+    "</button>";
+  body.appendChild(card);
 }
 
 /* ---- 3. calmer mistakes ---- */
@@ -272,6 +415,9 @@ function practiceDraw() {
       addSure(s);
       tidyProblem(s);
     });
+    practiceList().forEach(function (s, i) {
+      if (problemDone(s)) addTurn(s, i);
+    });
     drawTrail();
   });
 }
@@ -288,6 +434,39 @@ function practiceClick(e) {
   if (sure) {
     var on = sure.getAttribute("aria-pressed") === "true";
     setSure(sure.closest(".problem-section"), on ? null : sure.getAttribute("data-sure"));
+    return;
+  }
+  var why = t.closest("[data-why]");
+  if (why) {
+    var w = WHY[Number(why.getAttribute("data-why"))];
+    Array.prototype.forEach.call(why.parentNode.querySelectorAll("[data-why]"), function (b) {
+      b.setAttribute("aria-pressed", String(b === why));
+    });
+    why.parentNode.parentNode.querySelector(".hw-sure-next__out").innerHTML = practiceBi(
+      w[2],
+      w[3],
+    );
+    return;
+  }
+  var hintBtn = t.closest("[data-open-hint]");
+  if (hintBtn) {
+    var ladder = hintBtn.closest(".problem-section").querySelector("details[data-coach-levels]");
+    if (ladder) {
+      ladder.open = true;
+      ladder.scrollIntoView({ block: "nearest" });
+    }
+    return;
+  }
+  var ideaBtn = t.closest("[data-open-idea]");
+  if (ideaBtn) {
+    var card = ideaBtn.closest(".problem-section").querySelector("[data-math-rescue] > .hw-fold");
+    if (card && card.getAttribute("aria-expanded") !== "true") card.click();
+    if (card) card.scrollIntoView({ block: "nearest" });
+    return;
+  }
+  var talked = t.closest("[data-talked]");
+  if (talked) {
+    talked.setAttribute("aria-pressed", String(talked.getAttribute("aria-pressed") !== "true"));
     return;
   }
   var f = t.closest(".hw-fold");
